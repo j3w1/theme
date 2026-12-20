@@ -1,6 +1,9 @@
 import { computed, onBeforeUnmount, onMounted, reactive, ref, type Ref } from "vue";
 import { SCROLL, scrollTrack, type ScrollTrack } from "../metadata/scroll-area";
 
+/** Embedded controls with their own keyboard navigation supply the scroll area's Tab stop. */
+export const embeddedScroll = Symbol("j3-embedded-scroll");
+
 export interface ScrollBarOptions {
   /** The element that scrolls. */
   view: Readonly<Ref<HTMLElement | null>>;
@@ -14,6 +17,8 @@ export interface ScrollBarOptions {
   reduce: () => boolean;
   /** Elements whose size changes re-measure the bar (the view is always one). */
   observe?: () => (Element | null | undefined)[];
+  /** In an auto-sized rail, mounting a gutter changes the observed content height. */
+  deferResize?: boolean;
   /** Runs after every measure. */
   measured?: () => void;
 }
@@ -342,6 +347,13 @@ export function useScrollBar(options: ScrollBarOptions) {
   }
 
   let observer: ResizeObserver | undefined;
+  let frame: number | undefined;
+  function deferMeasure() {
+    frame ??= requestAnimationFrame(() => {
+      frame = undefined;
+      measure();
+    });
+  }
   // Border boxes: the touch reserve changes the content's padding inside a
   // measure, which must not notify again and loop the observer.
   /** Re-measure when this element changes size. */
@@ -350,13 +362,14 @@ export function useScrollBar(options: ScrollBarOptions) {
   }
   onMounted(() => {
     if (typeof ResizeObserver === "function") {
-      observer = new ResizeObserver(measure);
+      observer = new ResizeObserver(options.deferResize ? deferMeasure : measure);
       for (const el of [view.value, ...(options.observe?.() ?? [])]) if (el) observer.observe(el, { box: "border-box" });
     }
     measure();
   });
   onBeforeUnmount(() => {
     observer?.disconnect();
+    if (frame !== undefined) cancelAnimationFrame(frame);
     clearTimeout(idle);
     endDrag?.(true);
     touchCancel();

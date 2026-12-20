@@ -14,6 +14,7 @@
 
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import http from "node:http";
 import os from "node:os";
@@ -22,7 +23,7 @@ import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import { chromium } from "@playwright/test";
 import postcss from "postcss";
-import { execPnpmSync } from "./tooling/npm.mjs";
+import { execPnpmAsync } from "./tooling/npm.mjs";
 import { focusRings } from "../packages/ui/src/metadata/focus.ts";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -60,6 +61,8 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Fieldset: 3 * 1024, // measured 2069 B
   J3Checkbox: 4 * 1024, // measured 2942 to 2983 B across hosts (+10 % = 3282 B, next KiB)
   J3Switch: 3 * 1024, // measured 2519 to 2563 B across hosts (+10 % = 2820 B)
+  J3RadioGroup: 4 * 1024, // measured 3556 B
+  J3Segmented: 11 * 1024, // measured 9908 B (J3ScrollArea, the coarse-pointer rail, included)
   J3CopyButton: 16 * 1024, // measured 14810 B including J3Button, J3Icon and the optional value’s J3ScrollArea
   // C2 components (C2 coordinator).
   J3Text: 3 * 1024, // measured 2556 B
@@ -77,6 +80,12 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3EmptyState: 10 * 1024, // measured 8982 B (composes J3Button, J3Icon and J3Status)
   J3ErrorState: 9 * 1024, // measured 8363 B (composes J3Button and J3Icon, includes onErrorCaptured boundary)
   J3WaitState: 10 * 1024, // measured 8684 B (composes J3Button, J3Icon and J3Status)
+  // C5 components (C5 coordinator).
+  J3PlatformMark: 33 * 1024, // measured 30444 B (+10 % = 33489 B, next KiB): includes the full v1.38 brand artwork register (brand-paths.json + reference outlines + platform stroke paths), A40 app-scoped brand registry, root SVG validator, and J3Icon grid fallback
+  J3BarcodeLabel: 11 * 1024, // measured 9724 B (+10 % = 10697 B, next KiB): includes zero-dependency CODE128 auto encoder, pHYs PNG dpi writer, SVG recorder and local logo crop
+  // C6 components (C5/C6 coordinator).
+  J3DiffView: 11 * 1024, // measured 9466 B (+10 % = 10413 B, next KiB; includes J3ScrollArea)
+  J3Terminal: 10 * 1024, // measured 8520 B (+10 % = 9372 B, next KiB; includes J3ScrollArea)
 };
 
 const COMPACT_DENSITY = {
@@ -230,9 +239,77 @@ function assertDensityContract(tokensCss) {
   }
 }
 
+function resolveRegistry(argv) {
+  const idx = argv.indexOf("--registry");
+  if (idx < 0) return null;
+  const provided = argv[idx + 1];
+  if (!provided) throw new Error("--registry requires a URL");
+  return provided.replace(/\/+$/, "");
+}
+
+function resolveVersion(argv, fallback) {
+  const idx = argv.indexOf("--version");
+  if (idx < 0) return fallback;
+  const provided = argv[idx + 1];
+  if (!provided) throw new Error("--version requires a semver string");
+  return provided;
+}
+
+async function startLocalRegistry(tarball, pkg) {
+  const tarballBytes = readFileSync(tarball);
+  const tarballName = path.basename(tarball);
+  const shasum = createHash("sha1").update(tarballBytes).digest("hex");
+  const integrity = `sha512-${createHash("sha512").update(tarballBytes).digest("base64")}`;
+  const server = http.createServer((req, res) => {
+    const reqPath = (req.url || "/").split("?")[0];
+    if (reqPath.toLowerCase() === "/@j3w1%2fui" || reqPath === "/@j3w1/ui") {
+      const addr = server.address();
+      const baseUrl = `http://127.0.0.1:${addr.port}`;
+      const packument = {
+        name: pkg.name,
+        "dist-tags": { latest: pkg.version },
+        versions: {
+          [pkg.version]: {
+            ...pkg,
+            dist: {
+              tarball: `${baseUrl}/tarballs/${tarballName}`,
+              shasum,
+              integrity,
+            },
+          },
+        },
+      };
+      res.writeHead(200, { "content-type": "application/json; charset=utf-8" });
+      res.end(JSON.stringify(packument));
+      return;
+    }
+    if (reqPath === `/tarballs/${tarballName}`) {
+      res.writeHead(200, { "content-type": "application/octet-stream" });
+      res.end(tarballBytes);
+      return;
+    }
+    res.writeHead(404);
+    res.end("Not found");
+  });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const { port } = server.address();
+  return { server, url: `http://127.0.0.1:${port}` };
+}
+
 const skill = "skills/j3w1-ui/SKILL.md";
+const notices = ["LICENSE.md", "THIRD-PARTY-NOTICES.md"];
 export function verifyTarballContract(tarball) {
   assert.deepEqual(readTarEntry(tarball, `package/${skill}`), readFileSync(path.join(repoRoot, skill)), skill);
+  for (const notice of notices) {
+    assert.deepEqual(
+      readTarEntry(tarball, `package/${notice}`),
+      readFileSync(path.join(repoRoot, "packages/ui", notice)),
+      notice,
+    );
+  }
+  const packedReadme = readTarEntry(tarball, "package/README.md").toString("utf8");
+  assert.match(packedReadme, /Google,\s*CC BY 3\.0/i, "packed README.md must retain the Android CC BY 3.0 attribution");
+  assert.match(packedReadme, /https:\/\/creativecommons\.org\/licenses\/by\/3\.0\//, "packed README.md must link the CC BY 3.0 licence");
   const pkgRaw = readTarEntry(tarball, "package/package.json").toString("utf8");
   assert.doesNotMatch(pkgRaw, /workspace:/, "packed package.json must not contain workspace:* specifiers");
   const pkg = JSON.parse(pkgRaw);
@@ -272,16 +349,18 @@ export function verifyTarballContract(tarball) {
   const tokensCss = readTarEntry(tarball, "package/dist/tokens.css").toString("utf8");
   assertDensityContract(tokensCss);
 
-  console.log(`Tarball contract OK: ${path.basename(tarball)} (core JS ${gzipped.length} B gzip, report-only A46; styles.css ${stylesGzip} B gzip, report-only A51)`);
-  return { stylesGzip };
+  console.log(`Tarball contract OK: ${path.basename(tarball)} (core JS ${gzipped.length} B gzip, report-only A46; styles.css ${stylesGzip} B gzip, report-only A51; notices ${notices.join(", ")})`);
+  return { pkg, stylesGzip };
 }
 
-function writeApp(dir, tarball) {
+function writeApp(dir, { version, registryUrl }) {
   const put = (rel, content) => {
     const full = path.join(dir, rel);
     mkdirSync(path.dirname(full), { recursive: true });
     writeFileSync(full, content);
   };
+
+  put(".npmrc", `@j3w1:registry=${registryUrl}/\nverify-deps-before-run=false\n`);
 
   put(
     "package.json",
@@ -295,7 +374,7 @@ function writeApp(dir, tarball) {
           typecheck: "vue-tsc --noEmit",
         },
         dependencies: {
-          "@j3w1/ui": `file:${tarball}`,
+          "@j3w1/ui": version,
           vue: "3.5.47",
         },
         devDependencies: {
@@ -400,6 +479,12 @@ export default defineConfig({
       <J3Checkbox indeterminate label="All exports" error="Confirm the checklist before publishing." readonly required />
       <J3Field label="Terms" hint="Required before publishing."><J3Checkbox label="I accept" /></J3Field>
       <J3Switch :model-value="false" label="Auto-save" loading @update:model-value="(value: boolean) => value" />
+      <J3RadioGroup model-value="now" legend="Publish" :items="['now', { label: 'Schedule for later', value: 'later', disabled: true }]" hint="Arrow keys move and choose." orientation="horizontal" @update:model-value="(value: string | number) => value" @select="(item: unknown) => item">
+        <template #item="{ item, active }">{{ active ? "▸ " : "" }}{{ typeof item === "object" ? item.label : item }}</template>
+      </J3RadioGroup>
+      <J3Field label="Publish" error="Choose when to publish." required><J3RadioGroup :items="[1, 2]" /></J3Field>
+      <J3Segmented :model-value="'All'" label="View" :items="['All', { label: 'Open', value: 'open', count: 12 }, { label: 'Archived', disabled: true }]" @update:model-value="(value: string | number) => value" />
+      <J3Field label="View" hint="Archived issues are read-only."><J3Segmented :items="['All', 'Open']" disabled /></J3Field>
       <J3CopyButton label="Copy token" text="var(--color-action-bg)" />
       <J3CopyButton label="Copy number" :value="0" show-label state="copied" />
       <!-- C2 components (C2 coordinator). -->
@@ -426,6 +511,14 @@ export default defineConfig({
       <J3ErrorState boundary @error="(err: unknown) => err"><p>Protected</p></J3ErrorState>
       <J3ErrorState title="Could not load metrics" inline retry closable />
       <J3WaitState state="waiting" title="Awaiting confirmation" message="Lin is reviewing the shipment." details="job_id=4471" retry closable />
+      <!-- C5 components (C5 coordinator). -->
+      <J3PlatformMark platform="aliwangwang" />
+      <J3PlatformMark name="telegram" :size="20" :brand="true" />
+      <J3PlatformMark platform="github" :brand="false" />
+      <J3BarcodeLabel kind="barcode" code="NP00012345A" name="Taza de cerámica roja 350 ml" category="陶瓷杯" language="zh" />
+      <!-- C6 components (C5/C6 coordinator). -->
+      <J3DiffView label="Token diff" language="css" :lines="[{ kind: 'remove', line: 13, text: '--thumb: 6px;', mark: '6px' }, { kind: 'add', line: 13, text: '--thumb: 4px;', mark: '4px' }]" split />
+      <J3Terminal label="Build output" :height="120" cursor running="Running checks" :lines="[{ prompt: { branch: 'main' }, cmd: 'pnpm test' }, { parts: [['ok', 'ok']] }, { progress: 75, label: 'Pack', detail: '1.2 s' }, { blank: true }, { level: 'ok', text: 'Done' }]" />
     </J3Stack>
   </J3Provider>
 </template>
@@ -476,6 +569,8 @@ import type { J3FieldControl, J3FieldProps } from "@j3w1/ui";
 import type { J3FieldsetProps } from "@j3w1/ui";
 import type { J3CheckboxProps } from "@j3w1/ui";
 import type { J3SwitchProps } from "@j3w1/ui";
+import type { J3ChoiceItem, J3RadioGroupProps } from "@j3w1/ui";
+import type { J3SegmentedProps } from "@j3w1/ui";
 import type { J3CopyButtonProps, J3CopyButtonState } from "@j3w1/ui";
 // C2 components: one import type statement each (C2 coordinator).
 import type { J3TextKind, J3TextProps, J3TextTone } from "@j3w1/ui";
@@ -494,6 +589,12 @@ import type { J3CurrencyCoinProps } from "@j3w1/ui";
 import type { J3EmptyStateProps } from "@j3w1/ui";
 import type { J3ErrorStateProps } from "@j3w1/ui";
 import type { J3WaitStateProps } from "@j3w1/ui";
+// C5 components: one import type statement each (C5 coordinator).
+import { registerMarks, type J3MarkInput, type J3PlatformMarkProps } from "@j3w1/ui";
+import type { J3BarcodeError, J3BarcodeLabelKind, J3BarcodeLabelMethods, J3BarcodeLabelProps, J3BarcodeLanguage, J3BarcodeSymbology } from "@j3w1/ui";
+// C6 components: one import type statement each (C5/C6 coordinator).
+import type { J3DiffLine, J3DiffLineKind, J3DiffViewProps } from "@j3w1/ui";
+import type { J3TerminalLine, J3TerminalProps, J3TerminalTone } from "@j3w1/ui";
 
 declare module "@j3w1/ui" {
   interface J3ProviderProps {
@@ -546,6 +647,12 @@ export const checkedText: J3CheckboxProps = { modelValue: "yes" };
 export const switchProps: J3SwitchProps = { modelValue: false, label: "Auto-save", disabled: false, loading: true };
 // @ts-expect-error J3Switch has no busy prop; loading is its name, as on v1.38, J3Button and J3TextField.
 export const busySwitch: J3SwitchProps = { busy: true };
+export const radioGroupProps: J3RadioGroupProps = { modelValue: "now", items: ["now", { label: "Later", value: 2, disabled: true }], legend: "Publish", hint: "Choose one.", error: "", orientation: "vertical", disabled: false, required: true };
+// @ts-expect-error J3RadioGroup orientation is vertical or horizontal.
+export const diagonal: J3RadioGroupProps = { orientation: "diagonal" };
+export const segmentedProps: J3SegmentedProps = { modelValue: 1, label: "View", items: [1, { label: "Open", value: "open", count: 12 }], disabled: false };
+// @ts-expect-error J3Segmented has no error of its own; a J3Field's error marks it invalid.
+export const segmentedError: J3SegmentedProps = { error: "Pick one." };
 export const copyState: J3CopyButtonState = "error";
 export const copyProps: J3CopyButtonProps = { value: 0, text: "build", label: "Copy", showLabel: true, disabled: false, state: copyState, selectable: "all" };
 // @ts-expect-error The copy result is a closed list.
@@ -613,6 +720,33 @@ export const badErrorBoundary: J3ErrorStateProps = { boundary: "yes" };
 export const waitStateProps: J3WaitStateProps = { title: "Awaiting confirmation", message: "Reviewing.", state: "waiting", details: "step 2", retry: true, closable: true, inline: false };
 // @ts-expect-error J3WaitState state is a closed list.
 export const badWaitState: J3WaitStateProps = { state: "sleeping" };
+// C5 components: props checks (C5 coordinator).
+export const platformMarkProps: J3PlatformMarkProps = { platform: "aliwangwang", name: "telegram", size: 20, brand: true, selectable: false };
+export const markInput: J3MarkInput = { svg: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/></svg>', color: "#ffa2a7" };
+export const registerMarksCheck: typeof registerMarks = registerMarks;
+// @ts-expect-error J3PlatformMark size is a number.
+export const platformMarkStringSize: J3PlatformMarkProps = { platform: "telegram", size: "16px" };
+export const barcodeKind: J3BarcodeLabelKind = "mark";
+export const barcodeLanguage: J3BarcodeLanguage = "es";
+export const barcodeSymbology: J3BarcodeSymbology = "CODE128";
+export const barcodeProps: J3BarcodeLabelProps = { kind: "barcode", code: "NP00012345A", pattern: /^NP\d+[A-Z]?$/, name: "Taza", category: "陶瓷杯", language: "zh", dpi: 300, selectable: true };
+export type BarcodeErrorCode = J3BarcodeError["code"];
+export type BarcodeMethods = J3BarcodeLabelMethods;
+// @ts-expect-error J3BarcodeLabel supports CODE128 symbology only.
+export const barcodeEan: J3BarcodeLabelProps = { symbology: "EAN13" };
+// @ts-expect-error J3BarcodeLabel kind is barcode or mark only.
+export const barcodePoster: J3BarcodeLabelProps = { kind: "poster" };
+// C6 components: props checks (C5/C6 coordinator).
+export const diffKind: J3DiffLineKind = "change";
+export const diffLine: J3DiffLine = { kind: diffKind, line: 13, text: "workers = 4", mark: "4" };
+export const diffViewProps: J3DiffViewProps = { lines: [diffLine], label: "Patch", language: "ts", split: true, selectable: "all" };
+// @ts-expect-error J3DiffLine kind values are a closed list.
+export const invalidDiffKind: J3DiffLine = { kind: "modified", text: "x" };
+export const terminalTone: J3TerminalTone = "strikethrough";
+export const terminalLine: J3TerminalLine = { parts: [["done", terminalTone]] };
+export const terminalProps: J3TerminalProps = { lines: ["$ pnpm test", terminalLine], label: "Session", height: 240, cursor: true, running: "Running checks", selectable: false };
+// @ts-expect-error J3Terminal height is a number.
+export const invalidTerminalHeight: J3TerminalProps = { height: "240px" };
 // @ts-expect-error Layout justify takes CSS keywords, not the shorthand "between".
 export const shorthand: J3LayoutJustify = "between";
 // @ts-expect-error J3Icon has no colour of its own; its container supplies the role.
@@ -744,7 +878,7 @@ async function verifyRealBrowserMount(distDir) {
 }
 
 // Builds each component in the focus table alone from the installed tarball and checks its gzipped size against its budget.
-function verifyComponentBudgets(dir, stylesGzip = null) {
+async function verifyComponentBudgets(dir, stylesGzip = null) {
   assert.deepEqual(Object.keys(COMPONENT_GZIP_BUDGET_BYTES).sort(), Object.keys(focusRings).sort(),
     "every component in the focus table needs a size budget, and only those");
   const exported = readFileSync(path.join(dir, "node_modules/@j3w1/ui/dist/index.d.ts"), "utf8");
@@ -766,7 +900,7 @@ function verifyComponentBudgets(dir, stylesGzip = null) {
   for (const [name, budget] of Object.entries(COMPONENT_GZIP_BUDGET_BYTES)) {
     assert.match(exported, new RegExp(`\\b${name}\\b`), `${name} must be exported by @j3w1/ui`);
     writeFileSync(path.join(dir, `budget/${name}.js`), `export { ${name} } from "@j3w1/ui";\n`);
-    execPnpmSync(["exec", "vite", "build", "--config", "budget.config.mjs"], {
+    await execPnpmAsync(["exec", "vite", "build", "--config", "budget.config.mjs"], {
       cwd: dir,
       stdio: "inherit",
       env: { ...process.env, J3_BUDGET_COMPONENT: name },
@@ -775,8 +909,16 @@ function verifyComponentBudgets(dir, stylesGzip = null) {
     const files = readdirSync(out).filter((file) => /\.m?js$/.test(file));
     assert.equal(files.length, 1, `${name} must build to one chunk, got ${files.join(", ")}`);
     const code = readFileSync(path.join(out, files[0]));
-    assert.doesNotMatch(code.toString("utf8"), /\bfrom\s*["']@j3w1\/ui/, `${name} must be bundled, not re-imported`);
-    assert.doesNotMatch(code.toString("utf8"), /node_modules|^\s+(?:const|let|var|function|return|import|export)\b/m, `${name} must be measured fully minified, without comments or indentation`);
+    const codeText = code.toString("utf8");
+    assert.doesNotMatch(codeText, /\bfrom\s*["']@j3w1\/ui/, `${name} must be bundled, not re-imported`);
+    assert.doesNotMatch(codeText, /node_modules|^\s+(?:const|let|var|function|return|import|export)\b/m, `${name} must be measured fully minified, without comments or indentation`);
+    if (name === "J3Icon" || name === "J3Cluster") {
+      assert.doesNotMatch(
+        codeText,
+        /M145 74C139 46|M59\.5 91a16\.5|M0 11L36 0L36 96/,
+        `${name} single-import bundle must not pull in shared brand artwork geometry (A40)`,
+      );
+    }
     sizes[name] = gzipSync(code, { level: 9 }).length;
     assertComponentBudget(name, sizes[name], budget);
   }
@@ -787,24 +929,46 @@ function verifyComponentBudgets(dir, stylesGzip = null) {
 }
 
 async function main(argv) {
-  const tarball = resolveTarball(argv);
-  const { stylesGzip } = verifyTarballContract(tarball);
+  const explicitRegistry = resolveRegistry(argv);
+  let localRegistry = null;
+  let version;
+  let registryUrl;
+  let stylesGzip = null;
+  if (explicitRegistry) {
+    const pkgJson = JSON.parse(readFileSync(path.join(repoRoot, "packages/ui/package.json"), "utf8"));
+    version = resolveVersion(argv, pkgJson.version);
+    registryUrl = explicitRegistry;
+    console.log(`Installing @j3w1/ui@${version} from registry ${registryUrl}`);
+  } else {
+    const tarball = resolveTarball(argv);
+    const contract = verifyTarballContract(tarball);
+    stylesGzip = contract.stylesGzip;
+    version = contract.pkg.version;
+    localRegistry = await startLocalRegistry(tarball, contract.pkg);
+    registryUrl = localRegistry.url;
+    console.log(`Serving packed @j3w1/ui@${version} from local registry ${registryUrl}`);
+  }
 
   const tmpDir = mkdtempSync(path.join(os.tmpdir(), "j3w1-clean-install-proof-"));
   try {
-    writeApp(tmpDir, tarball);
-    execPnpmSync(["install", "--ignore-workspace", "--no-lockfile"], {
+    writeApp(tmpDir, { version, registryUrl });
+    await execPnpmAsync(["install", "--ignore-workspace", "--no-lockfile"], {
       cwd: tmpDir,
       stdio: "inherit",
     });
     const installedSkill = path.join(tmpDir, "node_modules/@j3w1/ui", skill);
     assert.deepEqual(readFileSync(installedSkill), readFileSync(path.join(repoRoot, skill)), skill);
     console.log(`Installed ${skill} matches the generated skill`);
-    execPnpmSync(["exec", "vue-tsc", "--noEmit"], {
+    for (const notice of notices) {
+      const installedNotice = path.join(tmpDir, "node_modules/@j3w1/ui", notice);
+      assert.deepEqual(readFileSync(installedNotice), readFileSync(path.join(repoRoot, "packages/ui", notice)), notice);
+    }
+    console.log(`Installed notices (${notices.join(", ")}) match packages/ui/`);
+    await execPnpmAsync(["exec", "vue-tsc", "--noEmit"], {
       cwd: tmpDir,
       stdio: "inherit",
     });
-    execPnpmSync(["exec", "vite", "build"], {
+    await execPnpmAsync(["exec", "vite", "build"], {
       cwd: tmpDir,
       stdio: "inherit",
     });
@@ -820,7 +984,7 @@ async function main(argv) {
     assert.match(builtCss, /--color-action-primary-bg/, "built CSS must include theme tokens");
 
     await verifyRealBrowserMount(path.join(tmpDir, "dist"));
-    verifyComponentBudgets(tmpDir, stylesGzip);
+    await verifyComponentBudgets(tmpDir, stylesGzip);
 
     execFileSync(process.execPath, ["src/verify-code-fallback.mjs"], {
       cwd: tmpDir,
@@ -828,6 +992,10 @@ async function main(argv) {
     });
     console.log("Clean-install proof PASSED");
   } finally {
+    if (localRegistry) {
+      localRegistry.server.closeAllConnections?.();
+      await new Promise((resolve) => localRegistry.server.close(resolve));
+    }
     rmSync(tmpDir, { recursive: true, force: true });
   }
 }

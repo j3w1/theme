@@ -7,6 +7,7 @@ import { createSSRApp, h, nextTick, ref } from "vue";
 import { afterEach, expect, it, vi } from "vitest";
 import { J3CopyButton, J3Provider } from "../src/index";
 import paths from "../src/icons/paths.json";
+import { readUiStyles } from "./helpers/styles";
 
 enableAutoUnmount(afterEach);
 afterEach(() => {
@@ -159,7 +160,7 @@ it("hydrates the server's icon, labelled button and value without a mismatch", a
 });
 
 it("uses rem text metrics for the button and the optional value", () => {
-  const css = readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../src/styles/index.css"), "utf8");
+  const css = readUiStyles();
   const rules = [...css.matchAll(/[^{}]*\.j3-copy-button[^{}]*\{([^}]*)\}/g)];
   const text = rules.flatMap(([, body]) => body.match(/(?:font|font-size|line-height):[^;]+;/g) ?? []);
   expect(text.length).toBeGreaterThan(0);
@@ -168,7 +169,7 @@ it("uses rem text metrics for the button and the optional value", () => {
 
 it("pins the copy control, value and button roles to the v1.38 rem products (D-061)", () => {
   const here = path.dirname(fileURLToPath(import.meta.url));
-  const css = readFileSync(path.resolve(here, "../src/styles/index.css"), "utf8");
+  const css = readUiStyles();
   const tokens = readFileSync(path.resolve(here, "../../../exports/tokens.css"), "utf8");
   const leading = "calc(1.384615rem * 0.8125)";
   expect(css.match(/\.j3-copy-button > \.j3-button \{([^}]*)\}/)?.[1]).toContain(`line-height: ${leading};`);

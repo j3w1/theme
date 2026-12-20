@@ -21,6 +21,8 @@ import J3Field, { type J3FieldControl, type J3FieldProps } from "./components/J3
 import J3Fieldset, { type J3FieldsetProps } from "./components/J3Fieldset.vue";
 import J3Checkbox, { type J3CheckboxProps } from "./components/J3Checkbox.vue";
 import J3Switch, { type J3SwitchProps } from "./components/J3Switch.vue";
+import J3RadioGroup, { type J3RadioGroupOrientation, type J3RadioGroupProps } from "./components/J3RadioGroup.vue";
+import J3Segmented, { type J3SegmentedItem, type J3SegmentedOption, type J3SegmentedProps } from "./components/J3Segmented.vue";
 import J3CopyButton, { type J3CopyButtonProps, type J3CopyButtonState } from "./components/J3CopyButton.vue";
 // C2 components: imports (C2 coordinator).
 import J3Text from "./components/J3Text.vue";
@@ -38,6 +40,14 @@ import J3CurrencyCoin from "./components/J3CurrencyCoin.vue";
 import J3EmptyState from "./components/J3EmptyState.vue";
 import J3ErrorState from "./components/J3ErrorState.vue";
 import J3WaitState from "./components/J3WaitState.vue";
+// C5 components: imports (C5 coordinator).
+import J3PlatformMark from "./components/J3PlatformMark.vue";
+import { ensureBrandRenderer, installAppMarksStore, registerMarks } from "./icons/brands";
+import J3BarcodeLabel from "./components/J3BarcodeLabel.vue";
+import { J3BarcodeError } from "./primitives/barcode";
+// C6 components: imports (C5/C6 coordinator).
+import J3DiffView from "./components/J3DiffView.vue";
+import J3Terminal from "./components/J3Terminal.vue";
 
 export { J3Button, J3Cluster, J3Grid, J3Icon, J3Kbd, J3Match, J3Provider, J3ScrollArea, J3Stack, J3Status, J3Thumbnail, J3Tooltip, J3Popover, J3VirtualList };
 // C1 components: one export statement each, with its types (C1 coordinator).
@@ -45,6 +55,9 @@ export { J3Field, type J3FieldControl, type J3FieldProps };
 export { J3Fieldset, type J3FieldsetProps };
 export { J3Checkbox, type J3CheckboxProps };
 export { J3Switch, type J3SwitchProps };
+export { J3RadioGroup, type J3RadioGroupOrientation, type J3RadioGroupProps };
+export type { J3ChoiceItem, J3ChoiceOption, J3ChoiceValue } from "./primitives/options";
+export { J3Segmented, type J3SegmentedItem, type J3SegmentedOption, type J3SegmentedProps };
 export { J3CopyButton, type J3CopyButtonProps, type J3CopyButtonState };
 // C2 components: one export statement each, with its types (C2 coordinator).
 export { J3Text };
@@ -77,6 +90,36 @@ export { J3ErrorState };
 export type { J3ErrorStateEvents, J3ErrorStateMethods, J3ErrorStateProps } from "./components/J3ErrorState.vue";
 export { J3WaitState };
 export type { J3WaitStateProps } from "./components/J3WaitState.vue";
+// C5 components: one export statement each, with its types (C5 coordinator).
+export { J3PlatformMark, registerMarks };
+export type { J3MarkInput, J3PlatformMarkProps } from "./components/J3PlatformMark.vue";
+export { J3BarcodeLabel, J3BarcodeError };
+export type {
+  J3BarcodeErrorCode,
+  J3BarcodeGeometry,
+  J3BarcodeLabelEvents,
+  J3BarcodeLabelKind,
+  J3BarcodeLabelMethods,
+  J3BarcodeLabelProps,
+  J3BarcodeLanguage,
+  J3BarcodeLogoSource,
+  J3BarcodeRenderResult,
+  J3BarcodeSymbology,
+} from "./components/J3BarcodeLabel.vue";
+// C6 components: one export statement each, with its types (C5/C6 coordinator).
+export { J3DiffView };
+export type { J3DiffLine, J3DiffLineKind, J3DiffViewProps, J3DiffViewSlots } from "./components/J3DiffView.vue";
+export { J3Terminal };
+export type {
+  J3TerminalLevel,
+  J3TerminalLine,
+  J3TerminalLineObject,
+  J3TerminalPart,
+  J3TerminalPrompt,
+  J3TerminalProps,
+  J3TerminalSlots,
+  J3TerminalTone,
+} from "./components/J3Terminal.vue";
 export type { J3IconProps } from "./components/J3Icon.vue";
 export type { J3KbdProps, J3KbdVariant } from "./components/J3Kbd.vue";
 export type { J3MatchProps } from "./components/J3Match.vue";
@@ -118,6 +161,8 @@ export const components: {
   readonly J3Fieldset: typeof J3Fieldset;
   readonly J3Checkbox: typeof J3Checkbox;
   readonly J3Switch: typeof J3Switch;
+  readonly J3RadioGroup: typeof J3RadioGroup;
+  readonly J3Segmented: typeof J3Segmented;
   readonly J3CopyButton: typeof J3CopyButton;
   // C2 components (C2 coordinator).
   readonly J3Text: typeof J3Text;
@@ -135,6 +180,12 @@ export const components: {
   readonly J3EmptyState: typeof J3EmptyState;
   readonly J3ErrorState: typeof J3ErrorState;
   readonly J3WaitState: typeof J3WaitState;
+  // C5 components (C5 coordinator).
+  readonly J3PlatformMark: typeof J3PlatformMark;
+  readonly J3BarcodeLabel: typeof J3BarcodeLabel;
+  // C6 components (C5/C6 coordinator).
+  readonly J3DiffView: typeof J3DiffView;
+  readonly J3Terminal: typeof J3Terminal;
 } = {
   J3Button,
   J3Cluster,
@@ -155,6 +206,8 @@ export const components: {
   J3Fieldset,
   J3Checkbox,
   J3Switch,
+  J3RadioGroup,
+  J3Segmented,
   J3CopyButton,
   // C2 components (C2 coordinator).
   J3Text,
@@ -172,9 +225,17 @@ export const components: {
   J3EmptyState,
   J3ErrorState,
   J3WaitState,
+  // C5 components (C5 coordinator).
+  J3PlatformMark,
+  J3BarcodeLabel,
+  // C6 components (C5/C6 coordinator).
+  J3DiffView,
+  J3Terminal,
 };
 
 export function install(app: App, options?: J3Config): void {
+  ensureBrandRenderer((app as App & { _context?: object })._context);
+  installAppMarksStore(app);
   app.directive?.("j3-selectable", vJ3Selectable);
   app.directive?.("j3-scroll", vJ3Scroll);
   if (options) {
@@ -215,6 +276,8 @@ declare module "vue" {
     J3Fieldset: typeof J3Fieldset;
     J3Checkbox: typeof J3Checkbox;
     J3Switch: typeof J3Switch;
+    J3RadioGroup: typeof J3RadioGroup;
+    J3Segmented: typeof J3Segmented;
     J3CopyButton: typeof J3CopyButton;
     // C2 components (C2 coordinator).
     J3Text: typeof J3Text;
@@ -232,5 +295,11 @@ declare module "vue" {
     J3EmptyState: typeof J3EmptyState;
     J3ErrorState: typeof J3ErrorState;
     J3WaitState: typeof J3WaitState;
+    // C5 components (C5 coordinator).
+    J3PlatformMark: typeof J3PlatformMark;
+    J3BarcodeLabel: typeof J3BarcodeLabel;
+    // C6 components (C5/C6 coordinator).
+    J3DiffView: typeof J3DiffView;
+    J3Terminal: typeof J3Terminal;
   }
 }
