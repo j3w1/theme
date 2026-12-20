@@ -9,6 +9,8 @@ import { J3Checkbox, J3Switch } from "../../src/index";
 // C2 components: one import statement each (C2 coordinator).
 import { J3RelativeTime, J3Text } from "../../src/index";
 import { J3Splitter } from "../../src/index";
+// C3 components: one import statement each (C3 coordinator).
+import { J3Avatar, J3Badge, J3Chip } from "../../src/index";
 
 // One instance of every component in the focus table, each in a box named after it, so the check can find each part the focus
 // table lists. A standalone J3Button is the reference for the popover's default trigger.
@@ -46,4 +48,8 @@ createApp(() => [
   box("J3Text", h(J3Text, { text: "Packed in Lyon" })),
   box("J3RelativeTime", h(J3RelativeTime, { time: Date.now() - 180000 })),
   box("J3Splitter", h(J3Splitter, { modelValue: 40 }, { first: () => "Orders", second: () => "Order 14" })),
+  // C3 components (C3 coordinator).
+  box("J3Badge", [h(J3Badge, { label: "Alerts", pressed: false }), h(J3Badge, { label: "Draft", removable: true, style: "margin-left: 16px" })]),
+  box("J3Chip", [h(J3Chip, { label: "Forms", pressed: false }), h(J3Chip, { label: "Peru", removable: true, style: "margin-left: 16px" })]),
+  box("J3Avatar", h(J3Avatar, { name: "Ana", size: 28, presence: "online" })),
 ]).use(UI).mount(target);

@@ -40,6 +40,9 @@ Reuse shipped components, layouts, sidebars and tokens as they are. Extend only 
 - [J3Text](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3text.md)
 - [J3RelativeTime](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3relativetime.md)
 - [J3Splitter](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3splitter.md)
+- [J3Badge](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3badge.md)
+- [J3Chip](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3chip.md)
+- [J3Avatar](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3avatar.md)
 
 ## Data
 
