@@ -81,6 +81,21 @@ it("scrolls the content in a scroll area named by the title when a valid height 
   wrapper.unmount();
 });
 
+it("names the scroll region by the title also under a header slot, and leaves aria-label on the main landmark (review a8)", () => {
+  const wrapper = mount(J3Page, {
+    props: { title: "Recent activity", height: 120 },
+    attrs: { "aria-label": "Activity page" },
+    slots: { header: () => h("h2", { class: "custom" }, "Activity"), default: () => h("p", "Line") },
+  });
+  expect(wrapper.find("h1").exists()).toBe(false);
+  expect(wrapper.get("h2.custom").text()).toBe("Activity");
+  expect(wrapper.attributes("aria-label")).toBe("Activity page");
+  const viewport = wrapper.get(".j3-scroll-area-viewport");
+  expect(viewport.attributes("role")).toBe("region");
+  expect(viewport.attributes("aria-label")).toBe("Recent activity");
+  wrapper.unmount();
+});
+
 it("marks a compact page with a class only, as v1.38 does, and passes attributes to the landmark", () => {
   const wrapper = mount(J3Page, { props: { compact: true }, attrs: { role: "region", "aria-label": "Preview" } });
   expect(wrapper.classes()).toEqual(["j3-page", "j3-page--compact"]);
