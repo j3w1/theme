@@ -459,6 +459,25 @@ test("J3NumberField submits the stepped value when a key corrects an invalid dra
   await expect(form.locator("output")).toHaveText("2");
 });
 
+test("J3NumberField submits the updated model when parent changes max and modelValue in one render", verification({
+  component: "j3numberfield", category: "rendering",
+  states: ["invalid", "filled"], variants: ["native-form"],
+  note: "Chromium requestSubmit inside onValidity when parent widens max (10 to 20) and sets modelValue (2 to 4) in one render over invalid draft 11.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const form = root.locator("form");
+  const input = form.locator("input");
+  await root.locator("#form-bind-model").click();
+  await expect(input).toHaveValue("2");
+  await form.evaluate(el => { el.dataset.submitOnValidity = ""; });
+  await input.fill("11");
+  await expect(form.getByRole("alert")).toBeVisible();
+  expect(await form.locator("output").textContent()).toBe("");
+  await root.locator("#form-widen-and-set").click();
+  await expect(input).toHaveValue("4");
+  await expect(form.locator("output")).toHaveText("4");
+});
+
 test("J3NumberField release below max stops the hold and accepts later Space and click", verification({
   component: "j3numberfield", category: "keyboard",
   states: ["pressed", "focus"], variants: ["hold"],

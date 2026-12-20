@@ -384,3 +384,46 @@ it.each(["pointerup", "pointercancel"])("stops repeating on %s below the limit",
   await increase.trigger("click", { detail: 0 });
   expect(emitted(wrapper)).toEqual([6, 7, 8]);
 });
+
+it("applies simultaneous max and modelValue updates before reporting validity to a synchronous form submit", async () => {
+  const max = ref(10);
+  const model = ref(2);
+  const seen: Array<{ valid: boolean; value: string; formValue: string | null }> = [];
+  const Host = defineComponent(() => () => h("form", [
+    h(J3NumberField, {
+      name: "workers",
+      label: "Workers",
+      min: 0,
+      max: max.value,
+      modelValue: model.value,
+      "onUpdate:modelValue": (next: number) => { model.value = next; },
+      onValidity(valid: boolean) {
+        const form = document.querySelector("form")!;
+        const input = form.querySelector("input")!;
+        seen.push({ valid, value: input.value, formValue: String(new FormData(form).get("workers")) });
+      },
+    }),
+  ]));
+  const wrapper = mount(Host, { attachTo: document.body });
+  const input = wrapper.get("input");
+  await input.setValue("11");
+  expect(seen).toEqual([{ valid: false, value: "11", formValue: "11" }]);
+  max.value = 20;
+  model.value = 4;
+  await nextTick();
+  expect(input.element.value).toBe("4");
+  expect(seen).toEqual([
+    { valid: false, value: "11", formValue: "11" },
+    { valid: true, value: "4", formValue: "4" },
+  ]);
+
+  // Moving to another out-of-range model while widening max must not emit a transient valid=true.
+  await input.setValue("21");
+  expect(seen.at(-1)).toEqual({ valid: false, value: "21", formValue: "21" });
+  const countBefore = seen.length;
+  max.value = 30;
+  model.value = 35;
+  await nextTick();
+  expect(input.element.value).toBe("35");
+  expect(seen).toHaveLength(countBefore);
+});

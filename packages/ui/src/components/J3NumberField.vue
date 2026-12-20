@@ -56,12 +56,12 @@ watch(value, next => {
   problem.value = false;
 });
 watch([valid, input, configurationError, rangeMessage], ([next, el, error, range], [previous]) => {
-  // A validity listener can call form.requestSubmit() before it returns, so the native input carries the draft it is
-  // about to show (a key or stepper may have just corrected it) and its validity first; Vue's patch comes later.
+  // Wait for pre-flush model sync and DOM patching so a synchronous requestSubmit inside onValidity always reads
+  // the settled input value and custom validity (including simultaneous parent prop updates like max + modelValue).
   if (el && el.value !== draft.value) el.value = draft.value;
   el?.setCustomValidity(error ?? (next ? "" : range));
   if (next !== previous) emit("validity", next);
-}, { flush: "sync" });
+}, { flush: "post" });
 
 let before: string | undefined;
 let eraseBack = false;
@@ -75,6 +75,7 @@ function typed(event: Event) {
   if (locked.value) { target.value = draft.value; return; }
   draft.value = /^[−-]?[\d,]*(?:\.\d*)?$/.test(target.value) ? groupDraft(target, before, eraseBack) : target.value;
   if (read.value !== undefined) { model.value = read.value; problem.value = false; }
+  target.setCustomValidity(configurationError.value ?? (valid.value ? "" : rangeMessage.value));
 }
 function validate() {
   problem.value = !valid.value;
