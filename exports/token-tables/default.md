@@ -2,7 +2,7 @@
 
 Theme 4.0.0 · Profile `default`
 
-Source: [resolved tokens](../tokens.resolved.json) (`sha256-n8duEEvzewR5oE7cpMmxmc5cxhXepWwNUVilZzR2xYw=`).
+Source: [resolved tokens](../tokens.resolved.json) (`sha256-2NGC6YqX1jfEx4EvjTcGZY1YEp6WJYtdEuTGQnzg4sc=`).
 
 Use the pinned approved default profile. Pending roles in that profile use-and-report their decision IDs; this does not approve them. Proposed profiles are preview-only and blocked for delivery. Heritage profiles are historical-only. Deprecated or heritage roles are blocked for new approved-profile mappings. Consume roles within their documented scope, never primitives. Release numbering does not approve profiles or tokens.
 
@@ -570,23 +570,23 @@ Use the pinned approved default profile. Pending roles in that profile use-and-r
 | `v5.size.link-underline-width` | `--v5-size-link-underline-width` | `1px` | approved | use |
 | `v5.size.link-icon-gap` | `--v5-size-link-icon-gap` | `0.25em` | approved | use |
 | `v5.size.control-icon-gap` | `--v5-size-control-icon-gap` | `8px` | approved | use |
-| `v5.type.font-ui` | `--v5-type-font-ui` | `0.71875rem` | approved | use |
-| `v5.type.font-caption` | `--v5-type-font-caption` | `0.6875rem` | approved | use |
+| `v5.type.font-ui` | `--v5-type-font-ui` | `0.7187496875rem` | approved | use |
+| `v5.type.font-caption` | `--v5-type-font-caption` | `0.687500125rem` | approved | use |
 | `v5.type.font-panel` | `--v5-type-font-panel` | `0.8125rem` | approved | use |
 | `v5.type.font-reading` | `--v5-type-font-reading` | `0.8125rem` | approved | use |
-| `v5.type.font-h1` | `--v5-type-font-h1` | `1.375rem` | approved | use |
-| `v5.type.font-h2` | `--v5-type-font-h2` | `1.125rem` | approved | use |
+| `v5.type.font-h1` | `--v5-type-font-h1` | `1.37500025rem` | approved | use |
+| `v5.type.font-h2` | `--v5-type-font-h2` | `1.1249996875rem` | approved | use |
 | `v5.type.leading-ui` | `--v5-type-leading-ui` | `1.5` | approved | use |
 | `v5.type.leading-reading` | `--v5-type-leading-reading` | `1.6` | approved | use |
 | `v5.type.leading-heading` | `--v5-type-leading-heading` | `1.3` | approved | use |
-| `v5.type.font-h3` | `--v5-type-font-h3` | `0.9375rem` | approved | use |
+| `v5.type.font-h3` | `--v5-type-font-h3` | `0.937499875rem` | approved | use |
 | `v5.type.font-h4` | `--v5-type-font-h4` | `0.8125rem` | approved | use |
 | `v5.type.measure` | `--v5-type-measure` | `72ch` | approved | use |
 | `v5.type.font-mono` | `--v5-type-font-mono` | `"Hack Nerd Font", "Hack Nerd Font Mono"` | approved | use |
 | `v5.type.font-cjk` | `--v5-type-font-cjk` | `"J3 CJK", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "HarmonyOS Sans SC", "Noto Sans CJK SC", "Source Han Sans SC"` | approved | use |
 | `v5.type.font-sans` | `--v5-type-font-sans` | `"Inter", "J3 CJK", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "HarmonyOS Sans SC", "Noto Sans CJK SC", "Source Han Sans SC", "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif` | approved | use |
-| `v5.type.font-lead` | `--v5-type-font-lead` | `0.875rem` | approved | use |
-| `v5.type.font-inline` | `--v5-type-font-inline` | `0.7875rem` | approved | use |
+| `v5.type.font-lead` | `--v5-type-font-lead` | `0.8749999375rem` | approved | use |
+| `v5.type.font-inline` | `--v5-type-font-inline` | `0.7875001875rem` | approved | use |
 | `v5.type.mono` | `--v5-type-mono` | `"Hack Nerd Font", "Hack Nerd Font Mono", "J3 CJK", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "HarmonyOS Sans SC", "Noto Sans CJK SC", "Source Han Sans SC", monospace` | approved | use |
 | `v5.motion.motion-fast` | `--v5-motion-motion-fast` | `100ms` | approved | use |
 | `v5.motion.quick` | `--v5-motion-quick` | `100ms` | approved | use |
