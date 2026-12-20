@@ -182,10 +182,10 @@ test("server-rendered J3Money and J3CurrencyCoin hydrate in Chromium with zero m
   expect(warnings.filter(text => /hydration|mismatch/i.test(text))).toEqual([]);
 });
 
-test("a2.1/a4.1: SSR + independent client hydration with J3_PRIVACY_KEY and sessionStorage j3-privacy=1 + pre-hydration guard", verification({
+test("a2.1/a4.1/a6.2/a6.3: SSR + independent client hydration with J3_PRIVACY_KEY and sessionStorage j3-privacy=1 + pre-hydration guard", verification({
   component: "j3money", category: "rendering",
-  states: ["masked", "hero"], variants: ["ssr", "hydration", "session-privacy", "injected-privacy"],
-  note: "Chromium SSR renderToString + delayed client hydration proving (a) exported J3_PRIVACY_KEY masks both server HTML and hydrated DOM with zero clear digits and zero mismatches, and (b) independent server-without-storage HTML + client-only sessionStorage j3-privacy=1 with data-j3-privacy=1 pre-hydration guard hides clear amounts before hydration and hydrates with zero Vue mismatch warnings into masked state.",
+  states: ["masked", "hero"], variants: ["ssr", "hydration", "session-privacy", "injected-privacy", "scoped-unmasked"],
+  note: "Chromium SSR renderToString + delayed client hydration proving (a) independent server-without-storage HTML + client-only sessionStorage j3-privacy=1 with data-j3-privacy=1 pre-hydration guard hides clear amounts and spoken text before hydration and hydrates with zero Vue mismatch warnings into masked state; (b) exported J3_PRIVACY_KEY=ref(true) masks server HTML, keeps its 'masked amount' spoken text accessible even when html[data-j3-privacy=1] is set pre-hydration (a6.2), and hydrates cleanly with zero mismatches and zero hero change pill (a6.3); and (c) scoped J3_PRIVACY_KEY=ref(false) stamps data-j3-hydrated=1 on mount and stays visible and spoken even while session privacy + data-j3-privacy=1 are active (a5.2).",
 }), async ({ page }) => {
   // (a) Independent server render (empty storage) -> client sets sessionStorage j3-privacy=1 + data-j3-privacy=1 before hydration.
   const warnings = [];
@@ -217,19 +217,28 @@ test("a2.1/a4.1: SSR + independent client hydration with J3_PRIVACY_KEY and sess
   expect(await page.locator("#ssr-hero .j3-change-pill").count()).toBe(0);
   expect(warnings.filter(text => /hydration|mismatch/i.test(text))).toEqual([]);
 
-  // (b) Exported J3_PRIVACY_KEY=ref(true) with empty sessionStorage masks server HTML directly.
+  // (b) Exported J3_PRIVACY_KEY=ref(true) masks server HTML, preserves pre-hydration "masked amount" under html[data-j3-privacy=1] (a6.2), and hydrates cleanly (a6.3).
   warnings.length = 0;
   await page.goto("/tests/browser/harness.html");
   await page.evaluate(() => {
     sessionStorage.removeItem("j3-privacy");
-    delete document.documentElement.dataset.j3Privacy;
+    document.documentElement.dataset.j3Privacy = "1";
     window.providePrivacy = true;
   });
   await page.evaluate(() => import("/tests/browser/money-ssr.ts").then(() => undefined));
   const injectedHtml = await page.evaluate(() => window.ssrHtml);
   expect(injectedHtml).toContain("••••");
   expect(injectedHtml).not.toContain("1,240");
+  await expect(page.locator("#ssr-inflow .j3-money-sr")).not.toHaveCSS("display", "none");
+  await expect(page.locator("#ssr-inflow")).toMatchAriaSnapshot("- text: masked amount");
   expect(await page.locator("#ssr-hero .j3-change-pill").count()).toBe(0);
+  await page.evaluate(() => window.hydrate());
+  await page.waitForFunction(() => window.ssrHydrated === true);
+  await expect(page.locator("#ssr-inflow")).toHaveClass(/j3-money--masked/);
+  await expect(page.locator("#ssr-inflow .j3-money-mask")).toHaveText("••••");
+  await expect(page.locator("#ssr-inflow")).toMatchAriaSnapshot("- text: masked amount");
+  expect(await page.locator("#ssr-hero .j3-change-pill").count()).toBe(0);
+  expect(warnings.filter(text => /hydration|mismatch/i.test(text))).toEqual([]);
   // (c) Scoped J3_PRIVACY_KEY=ref(false) stays visible after hydration even while session privacy + data-j3-privacy=1 are active (a5.2).
   warnings.length = 0;
   await page.goto("/tests/browser/harness.html");

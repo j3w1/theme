@@ -611,10 +611,11 @@ it("a4.3: miniSparkline emits only finite SVG coordinates for extreme finite end
   expect(ssrHtml).not.toMatch(/NaN|Infinity/);
 });
 
-it("a5.1–a5.4: pre-hydration guard hides sr-only/pill until hydrated, keeps scoped ref(false) visible, and usePrivacyMode reads storage without J3Money mounted", async () => {
-  // a5.3: usePrivacyMode initializes from saved sessionStorage even with no J3Money mounted, so toggle flips 1 -> 0.
-  sessionStorage.setItem("j3-privacy", "1");
+it("a5.1–a5.4 & a6.1–a6.4: pre-hydration guard preserves already-masked spoken text, keeps scoped ref(false) visible, and usePrivacyMode hydrates without mismatch", async () => {
+  // a5.3 & a6.4: write saved privacy AFTER resetPrivacyMode so standalone usePrivacyMode reads storage directly.
+  sessionStorage.clear();
   resetPrivacyMode();
+  sessionStorage.setItem("j3-privacy", "1");
   const mode = usePrivacyMode();
   expect(mode.masked.value).toBe(true);
   mode.toggle();
@@ -623,16 +624,58 @@ it("a5.1–a5.4: pre-hydration guard hides sr-only/pill until hydrated, keeps sc
   sessionStorage.clear();
   resetPrivacyMode();
 
-  // a5.1 & a5.2: pre-hydration CSS scopes strictly to :not([data-j3-hydrated="1"]) and hides .j3-money-sr + .j3-change-pill with display:none.
+  // a6.1: SSR route with ONLY a privacy toggle calling usePrivacyMode() (no J3Money) hydrates with zero mismatch and adopts saved privacy on mount.
+  const PrivacyToggle = defineComponent({
+    setup() {
+      const privacy = usePrivacyMode();
+      return () => h("button", {
+        type: "button",
+        "aria-pressed": String(privacy.masked.value),
+        onClick: privacy.toggle,
+      }, privacy.masked.value ? "Privacy on" : "Privacy off");
+    },
+  });
+  const toggleSsr = await renderToString(createSSRApp(PrivacyToggle));
+  expect(toggleSsr).toContain('aria-pressed="false"');
+  expect(toggleSsr).toContain("Privacy off");
+
+  sessionStorage.setItem("j3-privacy", "1");
+  const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+  const errSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+  const toggleHost = document.createElement("div");
+  document.body.appendChild(toggleHost);
+  toggleHost.innerHTML = toggleSsr;
+  const toggleApp = createSSRApp(PrivacyToggle);
+  toggleApp.mount(toggleHost);
+  await nextTick();
+  const hydrateWarnings = [...warnSpy.mock.calls, ...errSpy.mock.calls]
+    .map(args => args.join(" "))
+    .filter(text => /hydration|mismatch/i.test(text));
+  expect(hydrateWarnings).toEqual([]);
+  const btn = toggleHost.querySelector("button")!;
+  expect(btn.getAttribute("aria-pressed")).toBe("true");
+  expect(btn.textContent).toBe("Privacy on");
+  btn.click();
+  await nextTick();
+  expect(btn.getAttribute("aria-pressed")).toBe("false");
+  expect(sessionStorage.getItem("j3-privacy")).toBe("0");
+  toggleApp.unmount();
+  toggleHost.remove();
+  warnSpy.mockRestore();
+  errSpy.mockRestore();
+  sessionStorage.clear();
+  resetPrivacyMode();
+
+  // a5.1, a5.2 & a6.2: pre-hydration CSS scopes strictly to clear unhydrated figures (:not(.j3-money--masked):not([data-j3-hydrated="1"])).
   const css = repoFile("packages/ui/src/styles/index.css");
   const block = css.slice(css.indexOf("/* J3Money:"));
-  expect(block).toContain('.j3-money:not([data-j3-hydrated="1"]) > .j3-money-val > .j3-money-sr');
+  expect(block).toContain('.j3-money:not(.j3-money--masked):not([data-j3-hydrated="1"]) > .j3-money-val > .j3-money-sr');
   expect(block).toContain('.j3-money-hero:not([data-j3-hydrated="1"]) > .j3-money-hero-meta > .j3-change-pill');
-  expect(block).toContain('.j3-money:not([data-j3-hydrated="1"]) > .j3-money-val > .j3-money-num');
+  expect(block).toContain('.j3-money:not(.j3-money--masked):not([data-j3-hydrated="1"]) > .j3-money-val > .j3-money-num');
 
   // Mounted J3Money (both simple and hero) stamps data-j3-hydrated="1", so scoped J3_PRIVACY_KEY=ref(false) is unguarded after mount.
-  sessionStorage.setItem("j3-privacy", "1");
   resetPrivacyMode();
+  sessionStorage.setItem("j3-privacy", "1");
   const ScopedUnmasked = defineComponent({
     setup() {
       provide(J3_PRIVACY_KEY, ref(false));
