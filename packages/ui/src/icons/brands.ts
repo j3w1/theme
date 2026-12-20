@@ -252,13 +252,26 @@ interface ParsedSvg {
   readonly rootHasXmlns: boolean;
 }
 
+const SVG_NS = "http://www.w3.org/2000/svg";
+const XML_NS = "http://www.w3.org/XML/1998/namespace";
+const XMLNS_NS = "http://www.w3.org/2000/xmlns/";
 const XML_ILLEGAL_CHAR_RE = /[\x00-\x08\x0B\x0C\x0E-\x1F\uFFFE\uFFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/;
 const XML_WS_CHAR_RE = /^[ \t\r\n]$/;
-const XML_QNAME_RE = /^[A-Za-z_][A-Za-z0-9._-]*(?::[A-Za-z_][A-Za-z0-9._-]*)?$/;
-const XML_OPEN_TAG_RE = /^([A-Za-z_][A-Za-z0-9._-]*(?::[A-Za-z_][A-Za-z0-9._-]*)?)(?:([ \t\r\n][\s\S]*))?$/;
-const XML_CLOSE_TAG_RE = /^\/([A-Za-z_][A-Za-z0-9._-]*(?::[A-Za-z_][A-Za-z0-9._-]*)?)[ \t\r\n]*$/;
+// Exact XML 1.0 (5th Ed.) NCName and XML Namespaces 1.0 QName (Unicode-aware).
+const XML_NCNAME_RE =
+  /^[A-Za-z_\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u02FF\u0370-\u037D\u037F-\u1FFF\u200C-\u200D\u2070-\u218F\u2C00-\u2FEF\u3001-\uD7FF\uF900-\uFDCF\uFDF0-\uFFFD\u{10000}-\u{EFFFF}][A-Za-z0-9_.\-\u00B7\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u02FF\u0300-\u036F\u0370-\u037D\u037F-\u1FFF\u200C-\u200D\u203F-\u2040\u2070-\u218F\u2C00-\u2FEF\u3001-\uD7FF\uF900-\uFDCF\uFDF0-\uFFFD\u{10000}-\u{EFFFF}]*$/u;
+const XML_OPEN_TAG_RE = /^([^ \t\r\n/]+)(?:([ \t\r\n][\s\S]*))?$/;
+const XML_CLOSE_TAG_RE = /^\/([^ \t\r\n]+)[ \t\r\n]*$/;
+const XML_PI_RE = /^([^ \t\r\n]+)(?:[ \t\r\n]([\s\S]*))?$/;
 const XML_TRIM_RE = /^[ \t\r\n]+|[ \t\r\n]+$/g;
 const XML_SVG_START_RE = /^<svg(?=[ \t\r\n/>])/;
+
+function isXmlQName(name: string): boolean {
+  const colon = name.indexOf(":");
+  if (colon < 0) return XML_NCNAME_RE.test(name);
+  if (name.indexOf(":", colon + 1) >= 0) return false;
+  return XML_NCNAME_RE.test(name.slice(0, colon)) && XML_NCNAME_RE.test(name.slice(colon + 1));
+}
 
 function isLegalXmlChar(codePoint: number): boolean {
   return (
@@ -271,42 +284,52 @@ function isLegalXmlChar(codePoint: number): boolean {
   );
 }
 
-function validateXmlText(text: string): void {
+function validateAndDecodeXmlText(text: string): string {
   if (XML_ILLEGAL_CHAR_RE.test(text)) {
     throw new TypeError("Illegal XML character in SVG");
   }
+  let out = "";
+  let pos = 0;
   let idx = text.indexOf("&");
   while (idx >= 0) {
+    out += text.slice(pos, idx);
     const semi = text.indexOf(";", idx + 1);
     if (semi < 0) throw new TypeError("Unescaped '&' in SVG");
     const ref = text.slice(idx + 1, semi);
-    if (ref === "amp" || ref === "lt" || ref === "gt" || ref === "quot" || ref === "apos") {
-      // Valid XML 1.0 predefined entity.
-    } else if (/^#[0-9]+$/.test(ref)) {
+    if (ref === "amp") out += "&";
+    else if (ref === "lt") out += "<";
+    else if (ref === "gt") out += ">";
+    else if (ref === "quot") out += '"';
+    else if (ref === "apos") out += "'";
+    else if (/^#[0-9]+$/.test(ref)) {
       const cp = Number.parseInt(ref.slice(1), 10);
       if (!isLegalXmlChar(cp)) throw new TypeError(`Illegal XML character reference &${ref};`);
+      out += String.fromCodePoint(cp);
     } else if (/^#x[0-9A-Fa-f]+$/.test(ref)) {
       const cp = Number.parseInt(ref.slice(2), 16);
       if (!isLegalXmlChar(cp)) throw new TypeError(`Illegal XML character reference &${ref};`);
+      out += String.fromCodePoint(cp);
     } else {
       throw new TypeError(`Invalid XML entity reference &${ref};`);
     }
-    idx = text.indexOf("&", semi + 1);
+    pos = semi + 1;
+    idx = text.indexOf("&", pos);
   }
+  return out + text.slice(pos);
 }
 
-function parseTagAttributes(attrSource: string): { hasXmlns: boolean } {
+function parseTagAttributes(attrSource: string): Array<{ name: string; value: string }> {
   let i = 0;
-  let hasXmlns = false;
+  const attrs: Array<{ name: string; value: string }> = [];
   const seen = new Set<string>();
   const len = attrSource.length;
   while (i < len) {
     while (i < len && XML_WS_CHAR_RE.test(attrSource[i])) i += 1;
     if (i >= len) break;
     const nameStart = i;
-    while (i < len && /[A-Za-z0-9._:-]/.test(attrSource[i])) i += 1;
+    while (i < len && !XML_WS_CHAR_RE.test(attrSource[i]) && attrSource[i] !== "=") i += 1;
     const attrName = attrSource.slice(nameStart, i);
-    if (!XML_QNAME_RE.test(attrName)) {
+    if (!isXmlQName(attrName)) {
       throw new TypeError("Invalid SVG attribute name");
     }
     if (seen.has(attrName)) throw new TypeError(`Duplicate SVG attribute ${attrName}`);
@@ -326,14 +349,19 @@ function parseTagAttributes(attrSource: string): { hasXmlns: boolean } {
       i += 1;
     }
     if (i >= len) throw new TypeError(`Unclosed quote in SVG attribute ${attrName}`);
-    validateXmlText(attrSource.slice(valStart, i));
+    const decodedValue = validateAndDecodeXmlText(attrSource.slice(valStart, i));
     i += 1;
     if (i < len && !XML_WS_CHAR_RE.test(attrSource[i])) {
       throw new TypeError(`Missing whitespace after SVG attribute ${attrName}`);
     }
-    if (attrName === "xmlns") hasXmlns = true;
+    attrs.push({ name: attrName, value: decodedValue });
   }
-  return { hasXmlns };
+  return attrs;
+}
+
+interface NamespaceScope {
+  def: string;
+  prefixes: Map<string, string>;
 }
 
 function validateSvgMarkup(svg: string): ParsedSvg {
@@ -341,7 +369,8 @@ function validateSvgMarkup(svg: string): ParsedSvg {
   if (!XML_SVG_START_RE.test(trimmed) || !/<\/svg>$/.test(trimmed)) {
     throw new TypeError("Expected a complete SVG document");
   }
-  const stack: string[] = [];
+  const stack: Array<{ tagName: string; scope: NamespaceScope }> = [];
+  const rootParentScope: NamespaceScope = { def: "", prefixes: new Map([["xml", XML_NS]]) };
   let i = 0;
   let rootClosed = false;
   let rootHasXmlns = false;
@@ -351,7 +380,7 @@ function validateSvgMarkup(svg: string): ParsedSvg {
     if (lt < 0) {
       const tail = trimmed.slice(i);
       if (rootClosed && tail.replace(XML_TRIM_RE, "")) throw new TypeError("Unexpected trailing content after </svg>");
-      validateXmlText(tail);
+      validateAndDecodeXmlText(tail);
       break;
     }
     const textBetween = trimmed.slice(i, lt);
@@ -359,7 +388,7 @@ function validateSvgMarkup(svg: string): ParsedSvg {
       throw new TypeError("Unexpected trailing content after </svg>");
     }
     if (textBetween.includes("]]>")) throw new TypeError("Unexpected ']]>' in SVG text");
-    validateXmlText(textBetween);
+    validateAndDecodeXmlText(textBetween);
     if (trimmed.startsWith("<!--", lt)) {
       const end = trimmed.indexOf("-->", lt + 4);
       if (end < 0) throw new TypeError("Unclosed SVG comment");
@@ -371,6 +400,7 @@ function validateSvgMarkup(svg: string): ParsedSvg {
       continue;
     }
     if (trimmed.startsWith("<![CDATA[", lt)) {
+      if (stack.length === 0) throw new TypeError("CDATA section outside root SVG element");
       const end = trimmed.indexOf("]]>", lt + 9);
       if (end < 0) throw new TypeError("Unclosed SVG CDATA section");
       if (XML_ILLEGAL_CHAR_RE.test(trimmed.slice(lt + 9, end))) {
@@ -382,11 +412,19 @@ function validateSvgMarkup(svg: string): ParsedSvg {
     if (trimmed.startsWith("<?", lt)) {
       const end = trimmed.indexOf("?>", lt + 2);
       if (end < 0) throw new TypeError("Unclosed SVG processing instruction");
-      if (XML_ILLEGAL_CHAR_RE.test(trimmed.slice(lt + 2, end))) {
+      const piBody = trimmed.slice(lt + 2, end);
+      if (XML_ILLEGAL_CHAR_RE.test(piBody)) {
         throw new TypeError("Illegal XML character in processing instruction");
+      }
+      const piMatch = XML_PI_RE.exec(piBody);
+      if (!piMatch || !XML_NCNAME_RE.test(piMatch[1]) || /^xml$/i.test(piMatch[1])) {
+        throw new TypeError("Invalid SVG processing instruction target");
       }
       i = end + 2;
       continue;
+    }
+    if (trimmed.startsWith("<!", lt)) {
+      throw new TypeError("Unsupported XML declaration in SVG");
     }
     let quote: string | null = null;
     let gt = -1;
@@ -404,17 +442,13 @@ function validateSvgMarkup(svg: string): ParsedSvg {
     if (gt < 0 || quote) throw new TypeError("Malformed SVG tag");
     const raw = trimmed.slice(lt + 1, gt);
     if (!raw || XML_WS_CHAR_RE.test(raw[0])) throw new TypeError("Invalid whitespace at start of SVG tag");
-    if (raw.startsWith("!")) {
-      i = gt + 1;
-      continue;
-    }
     if (raw.startsWith("/")) {
       // XML 1.0 ETag: '</' QName S? '>' — strict XML whitespace only, none between '/' and Name.
       const closeMatch = XML_CLOSE_TAG_RE.exec(raw);
-      if (!closeMatch) throw new TypeError("Invalid SVG closing tag");
+      if (!closeMatch || !isXmlQName(closeMatch[1])) throw new TypeError("Invalid SVG closing tag");
       const closeName = closeMatch[1];
-      const openName = stack.pop();
-      if (!openName || openName !== closeName) {
+      const open = stack.pop();
+      if (!open || open.tagName !== closeName) {
         throw new TypeError(`Mismatched SVG closing tag </${closeName}>`);
       }
       if (stack.length === 0) rootClosed = true;
@@ -424,15 +458,65 @@ function validateSvgMarkup(svg: string): ParsedSvg {
       const selfClosing = raw.endsWith("/");
       const body = selfClosing ? raw.slice(0, -1) : raw;
       const nameMatch = XML_OPEN_TAG_RE.exec(body);
-      if (!nameMatch) throw new TypeError("Invalid SVG opening tag");
+      if (!nameMatch || !isXmlQName(nameMatch[1])) throw new TypeError("Invalid SVG opening tag");
       const tagName = nameMatch[1];
-      const attrInfo = parseTagAttributes(nameMatch[2] ?? "");
+      const attrs = parseTagAttributes(nameMatch[2] ?? "");
+      const parentScope = stack.length > 0 ? stack[stack.length - 1].scope : rootParentScope;
+      const scope: NamespaceScope = { def: parentScope.def, prefixes: new Map(parentScope.prefixes) };
+      let hasDefaultXmlns = false;
+      for (const { name, value } of attrs) {
+        if (name === "xmlns") {
+          if (value === XML_NS || value === XMLNS_NS) {
+            throw new TypeError("Reserved XML namespace URI in xmlns");
+          }
+          scope.def = value;
+          hasDefaultXmlns = true;
+        } else if (name.startsWith("xmlns:")) {
+          const prefix = name.slice(6);
+          if (prefix === "xmlns") throw new TypeError("Cannot bind reserved prefix xmlns");
+          if (!value) throw new TypeError(`Empty namespace URI for prefix ${prefix}`);
+          if (prefix === "xml" && value !== XML_NS) {
+            throw new TypeError("Prefix xml must bind to the XML namespace");
+          }
+          if (prefix !== "xml" && (value === XML_NS || value === XMLNS_NS)) {
+            throw new TypeError(`Cannot bind prefix ${prefix} to a reserved XML namespace`);
+          }
+          scope.prefixes.set(prefix, value);
+        }
+      }
+      const seenExpanded = new Set<string>();
+      for (const { name } of attrs) {
+        if (name === "xmlns" || name.startsWith("xmlns:")) continue;
+        const colon = name.indexOf(":");
+        if (colon >= 0) {
+          const prefix = name.slice(0, colon);
+          const local = name.slice(colon + 1);
+          const uri = scope.prefixes.get(prefix);
+          if (!uri) throw new TypeError(`Undeclared SVG namespace prefix ${prefix}`);
+          const expanded = `${uri}\0${local}`;
+          if (seenExpanded.has(expanded)) throw new TypeError(`Duplicate expanded SVG attribute ${name}`);
+          seenExpanded.add(expanded);
+        }
+      }
+      const tagColon = tagName.indexOf(":");
+      if (tagColon >= 0) {
+        const prefix = tagName.slice(0, tagColon);
+        if (prefix === "xmlns" || !scope.prefixes.has(prefix)) {
+          throw new TypeError(`Undeclared SVG namespace prefix ${prefix}`);
+        }
+      } else if (tagName === "xmlns") {
+        throw new TypeError("Invalid SVG element name xmlns");
+      }
       if (!sawRoot) {
         if (tagName !== "svg") throw new TypeError("SVG root element must be <svg>");
+        if (hasDefaultXmlns && scope.def !== SVG_NS) {
+          throw new TypeError("SVG root element must use the http://www.w3.org/2000/svg namespace");
+        }
+        if (!hasDefaultXmlns) scope.def = SVG_NS;
         sawRoot = true;
-        rootHasXmlns = attrInfo.hasXmlns;
+        rootHasXmlns = hasDefaultXmlns;
       }
-      if (!selfClosing) stack.push(tagName);
+      if (!selfClosing) stack.push({ tagName, scope });
       else if (stack.length === 0) rootClosed = true;
     }
     i = gt + 1;

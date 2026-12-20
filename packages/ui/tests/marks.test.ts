@@ -173,7 +173,9 @@ it("registerMarks validates complete SVG, injects xmlns, preserves aliwangwang, 
   expect(() => registerMarks({ bad10: { svg: "<svg><text>A & B</text></svg>" } })).toThrow(TypeError);
   expect(() => registerMarks({ bad11: { svg: "<svg><!-- a -- b --></svg>" } })).toThrow(TypeError);
   expect(() => registerMarks({ bad12: { svg: '<svg a="1" a="2"></svg>' } })).toThrow(TypeError);
-  // Reject non-XML whitespace (\v, \f, NBSP), non-XML 1.0 characters (U+FFFE/U+FFFF), and invalid QNames (<:g/>).
+  // Reject non-XML whitespace (\v, \f, NBSP), non-XML 1.0 characters (U+FFFE/U+FFFF, lone surrogates)
+  // across text, attributes, comments, CDATA, and PIs, invalid QNames, bogus declarations, empty/xml PIs,
+  // undeclared prefixes, and non-SVG root xmlns.
   expect(() => registerMarks({ bad13: { svg: "<svg><rect\v/></svg>" } })).toThrow(TypeError);
   expect(() => registerMarks({ bad14: { svg: "<svg><rect\u00A0/></svg>" } })).toThrow(TypeError);
   expect(() => registerMarks({ bad15: { svg: "<svg><g></g\f></svg>" } })).toThrow(TypeError);
@@ -182,9 +184,26 @@ it("registerMarks validates complete SVG, injects xmlns, preserves aliwangwang, 
   expect(() => registerMarks({ bad18: { svg: "<svg><:g/></svg>" } })).toThrow(TypeError);
   expect(() => registerMarks({ bad19: { svg: "<svg><a:b:c/></svg>" } })).toThrow(TypeError);
   expect(() => registerMarks({ bad20: { svg: '<svg :a="1"><rect/></svg>' } })).toThrow(TypeError);
-  // Valid XML entities and numeric references are accepted.
+  expect(() => registerMarks({ bad21: { svg: "<svg><text>\uD800</text></svg>" } })).toThrow(TypeError);
+  expect(() => registerMarks({ bad22: { svg: "<svg><text>\uDC00</text></svg>" } })).toThrow(TypeError);
+  expect(() => registerMarks({ bad23: { svg: "<svg><!-- \uFFFF --></svg>" } })).toThrow(TypeError);
+  expect(() => registerMarks({ bad24: { svg: "<svg><!-- \uD800 --></svg>" } })).toThrow(TypeError);
+  expect(() => registerMarks({ bad25: { svg: "<svg><![CDATA[\uFFFF]]></svg>" } })).toThrow(TypeError);
+  expect(() => registerMarks({ bad26: { svg: "<svg><![CDATA[\uDC00]]></svg>" } })).toThrow(TypeError);
+  expect(() => registerMarks({ bad27: { svg: "<svg><?target \uFFFF?></svg>" } })).toThrow(TypeError);
+  expect(() => registerMarks({ bad28: { svg: "<svg><?target \uD800?></svg>" } })).toThrow(TypeError);
+  expect(() => registerMarks({ bad29: { svg: "<svg><!bogus></svg>" } })).toThrow(TypeError);
+  expect(() => registerMarks({ bad30: { svg: "<svg><??></svg>" } })).toThrow(TypeError);
+  expect(() => registerMarks({ bad31: { svg: '<svg><?xml version="1.0"?></svg>' } })).toThrow(TypeError);
+  expect(() => registerMarks({ bad32: { svg: "<svg><m:g/></svg>" } })).toThrow(TypeError);
+  expect(() => registerMarks({ bad33: { svg: '<svg xmlns=""><rect/></svg>' } })).toThrow(TypeError);
+  expect(() => registerMarks({ bad34: { svg: '<svg xmlns="http://example.com/not-svg"><rect/></svg>' } })).toThrow(TypeError);
+  expect(() => registerMarks({ bad35: { svg: '<svg xmlns:m=""><m:g/></svg>' } })).toThrow(TypeError);
+  expect(() => registerMarks({ bad36: { svg: '<svg xmlns:a="urn:x" xmlns:b="urn:x" a:k="1" b:k="2"><rect/></svg>' } })).toThrow(TypeError);
+  // Valid XML entities, numeric references, valid Unicode namespace prefixes, and valid PIs are accepted.
   expect(() => registerMarks({
     "valid-entities": { svg: '<svg aria-label="A &amp; B &#38; &#x26;" viewBox="0 0 16 16"><rect width="16" height="16"/></svg>' },
+    "unicode-ns": { svg: '<svg xmlns:métadata="https://example.com/ns" viewBox="0 0 16 16"><?custom ok?><métadata:info métadata:id="1"/><rect width="16" height="16"/></svg>' },
   })).not.toThrow();
   // Quoted '>' in a root attribute must not truncate xmlns detection; text resembling xmlns in a value must not suppress injection.
   registerMarks({
@@ -403,6 +422,8 @@ it("J3Icon brand activation is app-scoped (A40): no SSR cross-app leak and clean
   expect(reverseOrder.get('[data-j3-cmp="J3Icon"] svg').attributes("viewBox")).toBe("0 0 24 24");
   showMark.value = true;
   await nextTick();
+  expect(reverseOrder.get('[data-j3-cmp="J3Icon"] svg').attributes("viewBox")).toBe("0 0 188 188");
+
   // Composite strings containing the brand-registry delimiter must NOT match as a known brand name.
   const delimiterWarnings: string[] = [];
   const delimIcon = mount(J3Icon, {
