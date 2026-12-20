@@ -4,7 +4,7 @@ import fs from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { createMarkdownProcessor } from "@astrojs/markdown-remark";
+import { createMarkdownRenderer } from "vitepress";
 import { parseFragment } from "parse5";
 import { buildTokenTables } from "../scripts/lib/exports.mjs";
 import { walkMarkup } from "../scripts/lib/markup.mjs";
@@ -15,12 +15,12 @@ import { cssVar, loadProfiles } from "../scripts/lib/tokens.mjs";
 import { validateTokens } from "../scripts/lib/validators.mjs";
 
 const file = "exports/token-tables/default.md";
-const processor = await createMarkdownProcessor();
+const processor = await createMarkdownRenderer(repoRoot);
 const textOf = (node) => node.nodeName === "#text" ? node.value : (node.childNodes ?? []).map(textOf).join("");
 
 const assertTables = async (markdown, tokens) => {
   const rows = [];
-  const { code } = await processor.render(markdown);
+  const code = processor.render(markdown);
   walkMarkup(parseFragment(code), (node) => {
     if (node.tagName !== "tr") return;
     const cells = node.childNodes.filter((cell) => cell.tagName === "td");
