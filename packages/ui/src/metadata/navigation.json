@@ -26,5 +26,10 @@
   { "id": "j3skeleton", "group": "Feedback > Progress", "route": "/components/j3skeleton/" },
   { "id": "j3loadingindicator", "group": "Feedback > Progress", "route": "/components/j3loadingindicator/" },
   { "id": "j3progress", "group": "Feedback > Progress", "route": "/components/j3progress/" },
-  { "id": "j3routeprogress", "group": "Feedback > Progress", "route": "/components/j3routeprogress/" }
+  { "id": "j3routeprogress", "group": "Feedback > Progress", "route": "/components/j3routeprogress/" },
+  { "id": "j3money", "group": "Finance > Amounts", "route": "/components/j3money/" },
+  { "id": "j3currencycoin", "group": "Finance > Amounts", "route": "/components/j3currencycoin/" },
+  { "id": "j3emptystate", "group": "Feedback > States", "route": "/components/j3emptystate/" },
+  { "id": "j3errorstate", "group": "Feedback > States", "route": "/components/j3errorstate/" },
+  { "id": "j3waitstate", "group": "Feedback > States", "route": "/components/j3waitstate/" }
 ]
