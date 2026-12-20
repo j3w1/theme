@@ -23,7 +23,7 @@ import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import { chromium } from "@playwright/test";
 import postcss from "postcss";
-import { execPnpmAsync } from "./tooling/npm.mjs";
+import { execPnpmAsync, execPnpmSync } from "./tooling/npm.mjs";
 import { focusRings } from "../packages/ui/src/metadata/focus.ts";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -323,6 +323,17 @@ export function verifyTarballContract(tarball) {
   assert.equal(pkg.peerDependenciesMeta?.shiki?.optional, true, "shiki must be an optional peer dependency");
   assert.equal(pkg.exports?.["./styles.css"], "./dist/styles.css", "./styles.css subpath export must exist");
   assert.equal(pkg.exports?.["./tokens.css"], "./dist/tokens.css", "./tokens.css subpath export must exist");
+  assert.equal(pkg.bin?.["j3w1-ui"], "./cli/j3w1-ui.mjs", "packed package.json must expose j3w1-ui bin");
+  assert.deepEqual(
+    readTarEntry(tarball, "package/cli/j3w1-ui.mjs"),
+    readFileSync(path.join(repoRoot, "packages/ui/cli/j3w1-ui.mjs")),
+    "packed cli/j3w1-ui.mjs must match packages/ui/cli/j3w1-ui.mjs",
+  );
+  assert.deepEqual(
+    readTarEntry(tarball, "package/cli/metadata.generated.json"),
+    readFileSync(path.join(repoRoot, "packages/ui/cli/metadata.generated.json")),
+    "packed cli/metadata.generated.json must match generated metadata",
+  );
 
   for (const name of ["documents", "docs"]) {
     const entry = pkg.exports[`./${name}`];
@@ -994,6 +1005,18 @@ async function main(argv) {
       assert.deepEqual(readFileSync(installedNotice), readFileSync(path.join(repoRoot, "packages/ui", notice)), notice);
     }
     console.log(`Installed notices (${notices.join(", ")}) match packages/ui/`);
+    const installedPkg = JSON.parse(readFileSync(path.join(tmpDir, "node_modules/@j3w1/ui/package.json"), "utf8"));
+    const cliVersion = execPnpmSync(["exec", "j3w1-ui", "--version"], { cwd: tmpDir, encoding: "utf8" }).trim();
+    assert.equal(cliVersion, `@j3w1/ui ${installedPkg.version}`, `installed j3w1-ui --version output: ${cliVersion}`);
+    writeFileSync(
+      path.join(tmpDir, "src/CliCleanCheck.vue"),
+      '<template><J3Button>OK</J3Button></template>\n<style scoped>.ok { color: var(--color-text-default); transition: opacity var(--motion-fast); }</style>\n',
+    );
+    const cliCheckRaw = execPnpmSync(["exec", "j3w1-ui", "check", "src/CliCleanCheck.vue", "--json"], { cwd: tmpDir, encoding: "utf8" });
+    const cliCheck = JSON.parse(cliCheckRaw);
+    assert.equal(cliCheck.ok, true, `installed j3w1-ui check failed on src/CliCleanCheck.vue: ${cliCheckRaw}`);
+    assert.equal(cliCheck.summary.files, 1, `installed j3w1-ui check must inspect 1 file: ${cliCheckRaw}`);
+    console.log(`Installed j3w1-ui bin verified (${cliVersion})`);
     await execPnpmAsync(["exec", "vue-tsc", "--noEmit"], {
       cwd: tmpDir,
       stdio: "inherit",
