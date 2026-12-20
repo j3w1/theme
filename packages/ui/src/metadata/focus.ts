@@ -103,6 +103,13 @@ export const focusRings = {
     { part: "The Retry button", selector: "button.j3-wait-state-retry", ring: "J3Button" },
     { part: "The Dismiss button", selector: "button.j3-wait-state-close", ring: "J3Button" },
   ],
+  J3Chart: [
+    { part: "The interactive chart surface (role slider)", selector: "svg.j3-point", ring: { offset: -2 } },
+    { part: "The View as table toggle button", selector: "button.j3-plot-toggle", ring: "J3Button" },
+  ],
+  J3Sparkline: [
+    { part: "The interactive sparkline surface (role slider)", selector: "svg.j3-point", ring: { offset: -2 } },
+  ],
 } as const satisfies Record<string, readonly J3FocusPart[]>;
 
 export type J3FocusTableComponent = keyof typeof focusRings;

@@ -13,6 +13,7 @@ import { J3Avatar, J3Badge, J3Chip } from "../../src/index";
 import { J3LoadingIndicator, J3Progress, J3RouteProgress, J3Skeleton } from "../../src/index";
 import { J3CurrencyCoin, J3Money } from "../../src/index";
 import { J3EmptyState, J3ErrorState, J3WaitState } from "../../src/index";
+import { J3Chart, J3Sparkline } from "../../src/index";
 
 // One instance of every component in the focus table, each in a box named after it, so the check can find each part the focus
 // table lists. A standalone J3Button is the reference for the popover's default trigger.
@@ -65,4 +66,6 @@ createApp(() => [
     h(J3ErrorState, { title: "Could not load metrics", inline: true, retry: true }),
   ]),
   box("J3WaitState", h(J3WaitState, { title: "Awaiting confirmation", message: "Lin is reviewing the shipment.", state: "waiting", details: "job_id=4471", retry: true, closable: true })),
+  box("J3Chart", h(J3Chart, { label: "Daily orders", type: "bar", height: 130, items: [{ label: "Mon", value: 14 }, { label: "Tue", value: 27 }, { label: "Wed", value: 33 }] })),
+  box("J3Sparkline", h(J3Sparkline, { label: "Latency", items: [7, 11, 10, 6, 9, 8] })),
 ]).use(UI).mount(target);

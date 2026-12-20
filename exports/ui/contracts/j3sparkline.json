@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "package": {
+    "name": "@j3w1/ui",
+    "version": "5.0.0-alpha.0"
+  },
+  "version": "4.0.0",
+  "component": {
+    "id": "j3sparkline",
+    "name": "J3Sparkline",
+    "import": "@j3w1/ui",
+    "group": "Charts > Trends",
+    "props": {
+      "items": {
+        "type": "readonly J3ChartItem[]",
+        "required": false
+      },
+      "label": {
+        "type": "string",
+        "required": false
+      },
+      "type": {
+        "type": "\"line\" | \"bar\"",
+        "required": false,
+        "default": "line"
+      },
+      "selectable": {
+        "type": "boolean | \"all\"",
+        "required": false
+      }
+    },
+    "slots": {},
+    "events": {
+      "select": {
+        "payload": [
+          "item: J3ChartItem",
+          "index: number",
+          "seriesIndex: number"
+        ]
+      }
+    },
+    "methods": {},
+    "tokens": [
+      "--color-v5-raised",
+      "--color-v5-text",
+      "--v5-size-space-4",
+      "--v5-type-font-caption",
+      "--v5-type-font-panel"
+    ],
+    "keyboard": "The sparkline surface (role slider) is one tab stop. ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End step across samples with polite aria-live readouts, and Enter or Space emits select. Keyboard focus draws a 1 px solid v5 focus ring 2 px inside its edge (Highlight under forced colours), never after a mouse press.",
+    "accessibility": "Compact inline trend chart delegating to J3Chart in compact mode (170 px max width, 44 px plot height) for line or bar sparklines with warm series tokens and empty-state delegation to J3EmptyState. Selection follows the provider and defaults to on for content.",
+    "docsUrl": "https://j3w1.github.io/theme/components/j3sparkline/",
+    "markdownUrl": "https://j3w1.github.io/theme/components/j3sparkline.md"
+  }
+}

@@ -43,5 +43,7 @@ Start with the [theme index](https://raw.githubusercontent.com/j3w1/theme/v4.0.0
 - [j3emptystate brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3emptystate.md)
 - [j3errorstate brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3errorstate.md)
 - [j3waitstate brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3waitstate.md)
+- [j3chart brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3chart.md)
+- [j3sparkline brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3sparkline.md)
 
 Run `j3w1-ui check` before finishing consumer work (available from 5.0.0).

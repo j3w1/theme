@@ -25,6 +25,7 @@ import { avatarMetadata, badgeMetadata, chipMetadata } from "../../packages/ui/s
 import { loadingIndicatorMetadata, progressMetadata, routeProgressMetadata, skeletonMetadata } from "../../packages/ui/src/metadata/progress.ts";
 import { currencyCoinMetadata, moneyMetadata } from "../../packages/ui/src/metadata/money.ts";
 import { emptyStateMetadata, errorStateMetadata, waitStateMetadata } from "../../packages/ui/src/metadata/states.ts";
+import { chartMetadata, sparklineMetadata } from "../../packages/ui/src/metadata/charts.ts";
 import { pruneOrphans, readJson, readText, stableJson, writeOrCheck } from "./fs.mjs";
 
 const layoutKeyboard = "The layout adds no tab stop. Its children keep their own keyboard behavior and source order.";
@@ -191,6 +192,16 @@ const records = [
     name: "J3WaitState", ...waitStateMetadata,
     keyboard: "Adds no tab stop when rendered without actions or details. Optional details toggle, Retry and Dismiss buttons are reachable by Tab and activated with Enter or Space; the private inline details toggle updates aria-expanded and aria-controls and draws a 1 px solid v5 focus ring 1 px inside its edge on keyboard focus only (Highlight under forced colours).",
     accessibility: "Exposed with role status (or alert when state resolves to a danger tone). Framed on the v5 canvas with a 1 px v5 line border, 8 / 12 px padding, 56 px minimum height and 11.5 px / 1.5 UI typography, with the wrapping status chip (default state queued, labelled by title) and message or default slot centred vertically and horizontally within a 32ch measure (decision 287). Optional technical details currently render through a private internal inline toggle (not exported) that matches v1.38's disclosure layout (11.5 px / 1.6 mono inline code inside the indented disclosure body) and will be swapped for J3Disclosure when the C2-10 slice lands. Optional Retry and Dismiss buttons use J3Button. Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3Chart", ...chartMetadata,
+    keyboard: "Tab reaches the View as table toggle button (a tertiary J3Button) and the chart surface (role slider). ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End step across plotted marks, announcing each reading in the polite aria-live output; Enter and Space emit select for the active mark. On keyboard focus the chart surface draws a 1 px solid v5 focus ring 2 px inside its edge (Highlight under forced colours), never after a mouse press.",
+    accessibility: "Renders one shared chart foundation with a warm-only series palette (no blue in chart series), tabular figures, missing-value dashes, optional forecast caps and utilization tracks, and a View as table toggle exposing the plotted series in an accessible data table with column headers and right-aligned numeric cells. Loading delegates to J3Skeleton, error delegates to J3ErrorState with Retry forwarding retry, and empty data delegates to J3EmptyState. Compact charts omit the header and table toggle. On touch, tapping or dragging inspects marks with pointer capture and Escape cancels a drag. Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3Sparkline", ...sparklineMetadata,
+    keyboard: "The sparkline surface (role slider) is one tab stop. ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End step across samples with polite aria-live readouts, and Enter or Space emits select. Keyboard focus draws a 1 px solid v5 focus ring 2 px inside its edge (Highlight under forced colours), never after a mouse press.",
+    accessibility: "Compact inline trend chart delegating to J3Chart in compact mode (170 px max width, 44 px plot height) for line or bar sparklines with warm series tokens and empty-state delegation to J3EmptyState. Selection follows the provider and defaults to on for content.",
   },
 ];
 

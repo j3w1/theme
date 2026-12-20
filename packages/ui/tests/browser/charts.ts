@@ -1,0 +1,180 @@
+import { createApp, h, ref } from "vue";
+import UI, { J3Chart, J3Cluster, J3Provider, J3Sparkline, type J3ChartItem } from "../../src/index";
+
+const selected = ref<Array<{ source: string; index: number; seriesIndex: number; label: string }>>([]);
+const retries = ref<string[]>([]);
+const state = window as unknown as {
+  chartEvents: { selected: typeof selected.value; retries: string[] };
+};
+state.chartEvents = { selected: selected.value, retries: retries.value };
+
+const DAILY_ORDERS: J3ChartItem[] = [14, 27, null, 33, 22, 36, 40].map((value, i) => ({
+  value,
+  label: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][i],
+  series: i === 6 ? 1 : 0,
+}));
+
+const WEEKLY_GROUPED: J3ChartItem[] = [
+  { label: "Mon", track: 72, bars: [{ value: 11, forecast: 16 }, { value: 8 }] },
+  { label: "Tue", track: 81, bars: [{ value: 14, forecast: 19 }, { value: 11 }] },
+  { label: "Wed", track: 62, bars: [{ value: 17, forecast: 22 }, { value: 13 }] },
+  { label: "Thu", track: 56, bars: [{ value: 12, forecast: 17 }, { value: 9 }] },
+  { label: "Fri", track: 92, bars: [{ value: 21, forecast: 25 }, { value: 17 }] },
+];
+
+const CAPACITY: J3ChartItem[] = [
+  { label: "Photos", value: 48 },
+  { label: "Logs", value: 26 },
+  { label: "Cache", value: 16 },
+  { label: "Free", value: 10 },
+];
+
+const BRIDGE: J3ChartItem[] = [
+  { label: "Opening", value: 42000 },
+  { label: "Receipts", value: 18400 },
+  { label: "Freight", value: -7100 },
+  { label: "Fees", value: -1250 },
+  { label: "Closing", value: 52050, total: true },
+];
+
+const record = (source: string) => (item: J3ChartItem, index: number, seriesIndex: number) => {
+  const label = typeof item === "object" && item !== null && !Array.isArray(item) && "label" in item && item.label
+    ? item.label
+    : String(index + 1);
+  selected.value.push({ source, index, seriesIndex, label });
+};
+
+document.getElementById("app")?.setAttribute("hidden", "");
+const target = document.body.appendChild(document.createElement("section"));
+target.id = "charts";
+createApp(() =>
+  h(J3Provider, null, () =>
+    h("div", { id: "charts-canvas", style: "padding: 24px; display: grid; gap: 16px; max-width: 760px" }, [
+      h(J3Chart, {
+        id: "chart-populated",
+        label: "Daily orders",
+        type: "bar",
+        height: 130,
+        items: DAILY_ORDERS,
+        onSelect: record("populated"),
+      }),
+      h(J3Chart, {
+        id: "chart-loading",
+        label: "Daily orders",
+        loading: true,
+      }),
+      h(J3Chart, {
+        id: "chart-empty",
+        label: "Daily orders",
+        type: "bar",
+        items: [],
+      }),
+      h(J3Chart, {
+        id: "chart-error",
+        label: "Daily orders",
+        error: "Metrics feed unavailable.",
+        onRetry: () => retries.value.push("chart-error"),
+      }),
+      h(J3Chart, {
+        id: "chart-grouped",
+        label: "Daily throughput",
+        type: "grouped",
+        series: ["Built", "Reviewed"],
+        items: WEEKLY_GROUPED,
+        showValues: true,
+        track: true,
+        axis: true,
+        height: 180,
+        onSelect: record("grouped"),
+      }),
+      h(J3Chart, {
+        id: "chart-line",
+        label: "Weekly orders",
+        type: "line",
+        items: [8, 13, 12, 24, 15, 17, 22],
+        axis: true,
+        onSelect: record("line"),
+      }),
+      h(J3Chart, {
+        id: "chart-donut",
+        label: "Storage split",
+        type: "donut",
+        items: CAPACITY,
+        unit: "%",
+        onSelect: record("donut"),
+      }),
+      h(J3Chart, {
+        id: "chart-treemap",
+        label: "Storage",
+        type: "treemap",
+        items: CAPACITY,
+        onSelect: record("treemap"),
+      }),
+      h(J3Chart, {
+        id: "chart-hbar",
+        label: "Aging",
+        type: "hbar",
+        items: [
+          { label: "Current", value: 31480 },
+          { label: "1-30 d", value: 15840 },
+        ],
+        onSelect: record("hbar"),
+      }),
+      h(J3Chart, {
+        id: "chart-gauge",
+        label: "Quota",
+        type: "gauge",
+        items: [{ value: 72, detail: "72 / 100" }],
+        max: 100,
+      }),
+      h(J3Chart, {
+        id: "chart-waterfall",
+        label: "Cash bridge",
+        type: "waterfall",
+        items: BRIDGE,
+        onSelect: record("waterfall"),
+      }),
+      h(J3Provider, { motion: "reduce" }, () =>
+        h(J3Chart, {
+          id: "chart-reduced-motion",
+          label: "Reduced motion",
+          type: "bar",
+          height: 100,
+          items: [12, 18, 9, 24],
+        }),
+      ),
+      h(J3Cluster, { id: "sparklines" }, () => [
+        h(J3Sparkline, {
+          id: "spark-up",
+          label: "Orders up",
+          items: [4, 7, 9, 12, 15],
+          onSelect: record("spark-up"),
+        }),
+        h(J3Sparkline, {
+          id: "spark-down",
+          label: "Errors down",
+          items: [15, 12, 8, 5, 2],
+          onSelect: record("spark-down"),
+        }),
+        h(J3Sparkline, {
+          id: "spark-flat",
+          label: "Steady",
+          items: [8, 8, 8, 8, 8],
+          onSelect: record("spark-flat"),
+        }),
+        h(J3Sparkline, {
+          id: "spark-bar",
+          label: "Orders bar",
+          type: "bar",
+          items: [4, 8, 6, 10, 13, 5, 7, 12, 8, 13, 9, 13, 14, 15],
+          onSelect: record("spark-bar"),
+        }),
+        h(J3Sparkline, {
+          id: "spark-empty",
+          label: "Empty spark",
+          items: [],
+        }),
+      ]),
+    ]),
+  ),
+).use(UI).mount(target);

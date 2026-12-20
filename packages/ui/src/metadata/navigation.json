@@ -30,5 +30,7 @@
   { "id": "j3currencycoin", "group": "Finance > Amounts", "route": "/components/j3currencycoin/" },
   { "id": "j3emptystate", "group": "Feedback > States", "route": "/components/j3emptystate/" },
   { "id": "j3errorstate", "group": "Feedback > States", "route": "/components/j3errorstate/" },
-  { "id": "j3waitstate", "group": "Feedback > States", "route": "/components/j3waitstate/" }
+  { "id": "j3waitstate", "group": "Feedback > States", "route": "/components/j3waitstate/" },
+  { "id": "j3chart", "group": "Charts > Trends", "route": "/components/j3chart/" },
+  { "id": "j3sparkline", "group": "Charts > Trends", "route": "/components/j3sparkline/" }
 ]

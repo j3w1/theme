@@ -73,6 +73,8 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3EmptyState: 10 * 1024, // measured 8982 B (composes J3Button, J3Icon and J3Status)
   J3ErrorState: 9 * 1024, // measured 8363 B (composes J3Button and J3Icon, includes onErrorCaptured boundary)
   J3WaitState: 10 * 1024, // measured 8684 B (composes J3Button, J3Icon and J3Status)
+  J3Chart: 19 * 1024, // measured 17537 B (+10 % = 19291 B, next KiB; composes J3Button, J3Skeleton, J3EmptyState, J3ErrorState)
+  J3Sparkline: 19 * 1024, // measured 17657 B (+10 % = 19423 B, next KiB; delegates to J3Chart)
 };
 
 const COMPACT_DENSITY = {
@@ -371,6 +373,8 @@ export default defineConfig({
       <J3ErrorState boundary @error="(err: unknown) => err"><p>Protected</p></J3ErrorState>
       <J3ErrorState title="Could not load metrics" inline retry closable />
       <J3WaitState state="waiting" title="Awaiting confirmation" message="Lin is reviewing the shipment." details="job_id=4471" retry closable />
+      <J3Chart label="Daily orders" type="bar" :height="130" :items="[{ label: 'Mon', value: 14 }, { label: 'Tue', value: 27 }]" @select="(_item, index: number, seriesIndex: number) => index + seriesIndex" />
+      <J3Sparkline label="Orders" type="bar" :items="[4, 8, 6, 10]" @select="(_item, index: number) => index" />
     </J3Stack>
   </J3Provider>
 </template>
@@ -438,6 +442,8 @@ import type { J3CurrencyCoinProps } from "@j3w1/ui";
 import type { J3EmptyStateProps } from "@j3w1/ui";
 import type { J3ErrorStateProps } from "@j3w1/ui";
 import type { J3WaitStateProps } from "@j3w1/ui";
+import type { J3ChartItem, J3ChartProps, J3ChartType } from "@j3w1/ui";
+import type { J3SparklineProps, J3SparklineType } from "@j3w1/ui";
 
 declare module "@j3w1/ui" {
   interface J3ProviderProps {
@@ -553,6 +559,15 @@ export const badErrorBoundary: J3ErrorStateProps = { boundary: "yes" };
 export const waitStateProps: J3WaitStateProps = { title: "Awaiting confirmation", message: "Reviewing.", state: "waiting", details: "step 2", retry: true, closable: true, inline: false };
 // @ts-expect-error J3WaitState state is a closed list.
 export const badWaitState: J3WaitStateProps = { state: "sleeping" };
+export const chartType: J3ChartType = "bar";
+export const chartItem: J3ChartItem = { label: "Mon", value: 14, series: 0 };
+export const chartProps: J3ChartProps = { items: [chartItem], label: "Daily orders", type: chartType, height: 130, axis: true, track: false, loading: false };
+// @ts-expect-error J3Chart type is a closed list.
+export const badChartType: J3ChartProps = { type: "pie" };
+export const sparklineType: J3SparklineType = "bar";
+export const sparklineProps: J3SparklineProps = { items: [4, 8, 6, 10], label: "Orders", type: sparklineType };
+// @ts-expect-error J3Sparkline type is "line" or "bar" only.
+export const badSparklineType: J3SparklineProps = { type: "donut" };
 // @ts-expect-error Layout justify takes CSS keywords, not the shorthand "between".
 export const shorthand: J3LayoutJustify = "between";
 // @ts-expect-error J3Icon has no colour of its own; its container supplies the role.

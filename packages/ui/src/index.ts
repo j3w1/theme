@@ -37,6 +37,8 @@ import J3CurrencyCoin from "./components/J3CurrencyCoin.vue";
 import J3EmptyState from "./components/J3EmptyState.vue";
 import J3ErrorState from "./components/J3ErrorState.vue";
 import J3WaitState from "./components/J3WaitState.vue";
+import J3Chart from "./components/J3Chart.vue";
+import J3Sparkline from "./components/J3Sparkline.vue";
 
 export { J3Button, J3Cluster, J3Grid, J3Icon, J3Kbd, J3Match, J3Provider, J3ScrollArea, J3Stack, J3Status, J3Thumbnail, J3Tooltip, J3Popover, J3VirtualList };
 // C1 components: one export statement each, with its types (C1 coordinator).
@@ -75,6 +77,27 @@ export { J3ErrorState };
 export type { J3ErrorStateEvents, J3ErrorStateMethods, J3ErrorStateProps } from "./components/J3ErrorState.vue";
 export { J3WaitState };
 export type { J3WaitStateProps } from "./components/J3WaitState.vue";
+export { J3Chart };
+export type {
+  J3ChartDetailSlotProps,
+  J3ChartEvents,
+  J3ChartItem,
+  J3ChartItemObject,
+  J3ChartProps,
+  J3ChartSeries,
+  J3ChartSlots,
+  J3ChartType,
+  J3ChartValueEntry,
+  J3ChartValueObject,
+  J3ChartValuesMode,
+} from "./components/J3Chart.vue";
+export { J3Sparkline };
+export type {
+  J3SparklineEvents,
+  J3SparklineProps,
+  J3SparklineSlots,
+  J3SparklineType,
+} from "./components/J3Sparkline.vue";
 export type { J3IconProps } from "./components/J3Icon.vue";
 export type { J3KbdProps, J3KbdVariant } from "./components/J3Kbd.vue";
 export type { J3MatchProps } from "./components/J3Match.vue";
@@ -132,6 +155,8 @@ export const components: {
   readonly J3EmptyState: typeof J3EmptyState;
   readonly J3ErrorState: typeof J3ErrorState;
   readonly J3WaitState: typeof J3WaitState;
+  readonly J3Chart: typeof J3Chart;
+  readonly J3Sparkline: typeof J3Sparkline;
 } = {
   J3Button,
   J3Cluster,
@@ -168,6 +193,8 @@ export const components: {
   J3EmptyState,
   J3ErrorState,
   J3WaitState,
+  J3Chart,
+  J3Sparkline,
 };
 
 export function install(app: App, options?: J3Config): void {
@@ -227,5 +254,7 @@ declare module "vue" {
     J3EmptyState: typeof J3EmptyState;
     J3ErrorState: typeof J3ErrorState;
     J3WaitState: typeof J3WaitState;
+    J3Chart: typeof J3Chart;
+    J3Sparkline: typeof J3Sparkline;
   }
 }
