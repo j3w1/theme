@@ -421,25 +421,32 @@ it("uses D-061 rem text sizes, D-074 toggle-rest, D-073 data-rule, D-062 on-hove
   for (const decl of textDecls) expect(decl, decl).not.toMatch(/\d(?:\.\d+)?px/);
 });
 
-it("keeps distinct Start/End names and no duplicate ids for range mode nested in J3Field (DOM and SSR)", async () => {
+it("keeps distinct Start/End names, working J3Field label target, required semantics, and no duplicate ids for range mode (DOM and SSR)", async () => {
   const tree = () =>
     h(J3Provider, null, () =>
-      h(J3Field, { label: "Quiet hours", hint: "Local schedule." }, () =>
+      h(J3Field, { label: "Quiet hours", hint: "Local schedule.", required: true }, () =>
         h(J3TimePicker, { mode: "range", start: "22:00", end: "07:00", days: [1, 2, 3] }),
       ),
     );
-  const wrapper = mount(tree);
+  const wrapper = mount(tree, { attachTo: document.body });
+  const label = wrapper.get("label.j3-field-label");
+  const labelFor = label.attributes("for");
+  expect(labelFor).toBeTruthy();
   const triggers = wrapper.findAll("button.j3-time-picker-trigger");
   expect(triggers.length).toBe(2);
-  expect(triggers[0].attributes("id")).toBeUndefined();
+  // Start trigger owns field.id so label[for] targets a real labelable control without duplicating IDs.
+  expect(triggers[0].attributes("id")).toBe(labelFor);
+  expect((label.element as HTMLLabelElement).control).toBe(triggers[0].element);
   expect(triggers[1].attributes("id")).toBeUndefined();
+  expect(wrapper.element.querySelectorAll(`[id="${CSS.escape(labelFor!)}"]`).length).toBe(1);
+  // Unique Start/End names preserved; both comboboxes expose aria-required when J3Field is required.
   expect(triggers[0].attributes("aria-label")).toBe("Start time 22:00");
   expect(triggers[1].attributes("aria-label")).toBe("End time 07:00");
   expect(triggers[0].attributes("aria-labelledby")).toBeUndefined();
   expect(triggers[1].attributes("aria-labelledby")).toBeUndefined();
-  expect(wrapper.get(".j3-time-picker--range").attributes("aria-labelledby")).toBe(
-    wrapper.get("label.j3-field-label").attributes("id"),
-  );
+  expect(triggers[0].attributes("aria-required")).toBe("true");
+  expect(triggers[1].attributes("aria-required")).toBe("true");
+  expect(wrapper.get(".j3-time-picker--range").attributes("aria-labelledby")).toBe(label.attributes("id"));
   wrapper.unmount();
 
   vi.stubGlobal("window", undefined);
@@ -447,8 +454,12 @@ it("keeps distinct Start/End names and no duplicate ids for range mode nested in
   vi.unstubAllGlobals();
   const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
   expect(new Set(ids).size).toBe(ids.length);
+  const forMatch = html.match(/<label[^>]*\bfor="([^"]+)"/);
+  expect(forMatch).toBeTruthy();
+  expect(ids.filter((id) => id === forMatch![1]).length).toBe(1);
   expect(html).toContain('aria-label="Start time 22:00"');
   expect(html).toContain('aria-label="End time 07:00"');
+  expect((html.match(/aria-required="true"/g) ?? []).length).toBe(2);
 });
 
 it("reconciles highlight when options shrink while open and prevents Enter form submit when empty", async () => {
@@ -601,4 +612,59 @@ it("keeps listbox Tab stops bounded via roving tabindex, marks readonly chips ar
     expect(w.findAll('[role="option"]').length, `minuteStep=${String(invalidStep)}`).toBe(48);
     w.unmount();
   }
+});
+
+it("ignores IME composition keys in the filter and confirms the current value on fresh-open Enter", async () => {
+  const duration = ref("2 h");
+  const durWrapper = mount(
+    () =>
+      h(J3TimePicker, {
+        mode: "duration",
+        modelValue: duration.value,
+        options: [
+          { value: "1 h", label: "1 小时" },
+          { value: "2 h", label: "2 小时" },
+        ],
+        "onUpdate:modelValue": (v: string) => {
+          duration.value = v;
+        },
+      }),
+    { attachTo: document.body },
+  );
+  await durWrapper.get("button.j3-time-picker-trigger").trigger("click");
+  await nextTick();
+  const filter = durWrapper.get("input.j3-time-filter");
+  const compEnter = new KeyboardEvent("keydown", { key: "Enter", isComposing: true, cancelable: true, bubbles: true });
+  filter.element.dispatchEvent(compEnter);
+  await nextTick();
+  expect(compEnter.defaultPrevented).toBe(false);
+  expect(duration.value).toBe("2 h");
+  expect(durWrapper.find(".j3-time-pop").exists()).toBe(true);
+  const compDown = new KeyboardEvent("keydown", { key: "ArrowDown", isComposing: true, cancelable: true, bubbles: true });
+  filter.element.dispatchEvent(compDown);
+  await nextTick();
+  expect(compDown.defaultPrevented).toBe(false);
+  expect(durWrapper.findAll(".j3-time-opt--hi").length).toBe(0);
+  durWrapper.unmount();
+
+  // Fresh open on 14:15 with untouched filter: Enter keeps 14:15 (does not jump to 00:00).
+  const selected = ref("14:15");
+  const timeWrapper = mount(
+    () =>
+      h(J3TimePicker, {
+        label: "Start",
+        modelValue: selected.value,
+        "onUpdate:modelValue": (v: string) => {
+          selected.value = v;
+        },
+      }),
+    { attachTo: document.body },
+  );
+  await timeWrapper.get("button.j3-time-picker-trigger").trigger("click");
+  await nextTick();
+  await timeWrapper.get("input.j3-time-filter").trigger("keydown", { key: "Enter" });
+  await nextTick();
+  expect(selected.value).toBe("14:15");
+  expect(timeWrapper.find(".j3-time-pop").exists()).toBe(false);
+  timeWrapper.unmount();
 });

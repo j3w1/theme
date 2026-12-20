@@ -62,6 +62,9 @@ const ids = {
 const isDisabled = computed(() => props.disabled || fieldsetDisabled.value || Boolean(field.value?.disabled));
 const isInvalid = computed(() => Boolean(props.error) || Boolean(field.value?.invalid));
 const isRequired = computed(() => props.required || Boolean(field.value?.required));
+const triggerId = computed<string | undefined>(() =>
+  field.value?.id ?? (inRange?.value && typeof attrs.id === "string" && attrs.id ? attrs.id : undefined),
+);
 const describedBy = computed(() => {
   const base = props.error ? ids.error : field.value?.describedBy;
   const caller = attrs["aria-describedby"] as string | undefined;
@@ -71,6 +74,7 @@ const describedBy = computed(() => {
 function rootAttrs(): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(attrs)) {
+    if (key === "id" && inRange?.value) continue;
     if (key === "class" || key === "style" || key === "id" || key.startsWith("data-")) {
       out[key] = value;
     }
@@ -367,12 +371,14 @@ function onFilterInput(event: Event): void {
 }
 
 function onFilterKeydown(event: KeyboardEvent, close: () => void): void {
+  if (event.isComposing || event.key === "Process") return;
   filterPointerFocus.value = false;
   const opts = filteredOpts.value;
   if (event.key === "Enter") {
     event.preventDefault();
     if (!opts.length) return;
-    const idx = hi.value >= 0 && hi.value < opts.length ? hi.value : 0;
+    const idx = hi.value >= 0 && hi.value < opts.length ? hi.value : rovingOptionIndex.value;
+    if (idx < 0 || idx >= opts.length) return;
     pick(opts[idx].value, close);
     return;
   }
@@ -452,12 +458,14 @@ function updateEnd(value: string): void {
     <div class="j3-time-range-row">
       <span class="j3-range-word">from</span>
       <J3TimePicker
+        :id="field?.id"
         label="Start time"
         :model-value="startModel || '22:00'"
         :use24h="use24h"
         :minute-step="minuteStep"
         :disabled="isDisabled"
         :readonly="readonly"
+        :required="isRequired"
         :selectable="selectable"
         @update:model-value="updateStart"
       />
@@ -469,6 +477,7 @@ function updateEnd(value: string): void {
         :minute-step="minuteStep"
         :disabled="isDisabled"
         :readonly="readonly"
+        :required="isRequired"
         :selectable="selectable"
         @update:model-value="updateEnd"
       />
@@ -495,7 +504,7 @@ function updateEnd(value: string): void {
       <template #trigger="{ toggle, open: popOpen }">
         <button
           v-bind="controlAttrs()"
-          :id="field?.id"
+          :id="triggerId"
           type="button"
           role="combobox"
           class="j3-time-picker-trigger"

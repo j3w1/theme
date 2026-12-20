@@ -169,13 +169,21 @@ test(
     await expect(trigger).toBeFocused();
     await expect(root.locator("#tp-rest .j3-time-val")).toHaveText("22:30");
 
-    // Reopen via Space, Tab into listbox (after scroll-area viewport if focusable), exercise ArrowDown, ArrowUp, Home, End, and Escape without changing value.
+    // Reopen via Space, Tab into the listbox's single roving option, exercise Home, ArrowDown, ArrowUp, End, and option-level Enter.
     await page.keyboard.press("Space");
     await expect(panel).toBeVisible();
     await expect(filter).toBeFocused();
     const firstOpt = root.locator('#tp-rest [role="option"]').first();
     const lastOpt = root.locator('#tp-rest [role="option"]').last();
-    await root.locator('#tp-rest [role="option"][tabindex="0"]').focus();
+    let landedOnOption = false;
+    for (let step = 0; step < 5; step += 1) {
+      await page.keyboard.press("Tab");
+      if (await page.evaluate(() => document.activeElement?.getAttribute("role") === "option")) {
+        landedOnOption = true;
+        break;
+      }
+    }
+    expect(landedOnOption).toBe(true);
     await page.keyboard.press("Home");
     await expect(firstOpt).toBeFocused();
     await page.keyboard.press("ArrowDown");
@@ -184,10 +192,18 @@ test(
     await expect(firstOpt).toBeFocused();
     await page.keyboard.press("End");
     await expect(lastOpt).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(panel).toBeHidden();
+    await expect(trigger).toBeFocused();
+    await expect(root.locator("#tp-rest .j3-time-val")).toHaveText("23:30");
+
+    // Reopen via Space and dismiss with Escape without changing the chosen value.
+    await page.keyboard.press("Space");
+    await expect(panel).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(panel).toBeHidden();
     await expect(trigger).toBeFocused();
-    await expect(root.locator("#tp-rest .j3-time-val")).toHaveText("22:30");
+    await expect(root.locator("#tp-rest .j3-time-val")).toHaveText("23:30");
 
     // Keyboard toggling of range day chips with Space and Enter.
     const sunChip = root.locator("#tp-range button.j3-day-chip").nth(0);
