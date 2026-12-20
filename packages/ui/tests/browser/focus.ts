@@ -6,6 +6,7 @@ import UI, {
 // C1 components: one import statement each (C1 coordinator).
 import { J3Field, J3Fieldset } from "../../src/index";
 import { J3Checkbox, J3Switch } from "../../src/index";
+import { J3RadioGroup, J3Segmented } from "../../src/index";
 import { J3FileInput } from "../../src/index";
 // C2 components: one import statement each (C2 coordinator).
 import { J3RelativeTime, J3Text } from "../../src/index";
@@ -47,6 +48,9 @@ createApp(() => [
   box("J3Fieldset", h(J3Fieldset, { legend: "Release target" }, () => h("span", "Deploy docs"))),
   box("J3Checkbox", h(J3Checkbox, { label: "Wrap long lines" })),
   box("J3Switch", h(J3Switch, { label: "Auto-save", modelValue: true })),
+  // Each group is one tab stop: the chosen option; the disabled option and the others are skipped.
+  box("J3RadioGroup", h(J3RadioGroup, { legend: "Sort order", modelValue: "Oldest first", items: ["Newest first", "Oldest first", { label: "Manual order (locked)", disabled: true }] })),
+  box("J3Segmented", h(J3Segmented, { label: "View", modelValue: "New", items: ["All", "New", { label: "Changed", disabled: true }] })),
   box("J3FileInput", h(J3FileInput, { label: "Attachment", modelValue: [new File([], "release-notes-for-the-current-version.txt")], "onUpdate:modelValue": () => {} })),
   // C2 components (C2 coordinator).
   box("J3Text", h(J3Text, { text: "Packed in Lyon" })),
