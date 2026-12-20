@@ -249,14 +249,14 @@
       overflow-wrap: anywhere;
     }
 
-    .j3-timeline.j3-timeline--progress-nodes:not(.j3-timeline--day):has(> .j3-timeline-item > .j3-timeline-meta) {
+    .j3-timeline:not(.j3-timeline--day):has(> .j3-timeline-item > .j3-timeline-meta) {
       display: block;
       min-width: 0;
       padding-left: 0;
       width: 100%;
     }
 
-    .j3-timeline.j3-timeline--progress-nodes:not(.j3-timeline--day):has(> .j3-timeline-item > .j3-timeline-meta) > .j3-timeline-item {
+    .j3-timeline:not(.j3-timeline--day):has(> .j3-timeline-item > .j3-timeline-meta) > .j3-timeline-item {
       display: flex;
       flex-wrap: wrap;
       gap: var(--v5-size-space-4) var(--v5-size-gap);
@@ -265,6 +265,52 @@
 
     .j3-timeline.j3-timeline--day > .j3-timeline-item {
       grid-template-columns: minmax(5em, max-content) minmax(0, 1fr);
+    }
+  }
+
+  /* Narrow fine-pointer viewports (e.g. 320 px WCAG reflow at 200% text) wrap metadata,
+     non-day rows and day lanes without altering parity viewports (412 px and wider). */
+  @media (max-width: 400px) {
+    .j3-timeline {
+      min-width: 0;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+    }
+
+    .j3-timeline:not(.j3-timeline--day):not(.j3-timeline--steps),
+    .j3-timeline:not(.j3-timeline--day):has(> .j3-timeline-item > .j3-timeline-meta) {
+      display: block;
+      min-width: 0;
+      width: 100%;
+    }
+
+    .j3-timeline:not(.j3-timeline--day):not(.j3-timeline--steps) > .j3-timeline-item,
+    .j3-timeline:not(.j3-timeline--day):has(> .j3-timeline-item > .j3-timeline-meta) > .j3-timeline-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--v5-size-space-4) var(--v5-size-gap);
+    }
+
+    .j3-timeline:not(.j3-timeline--day):not(.j3-timeline--steps) > .j3-timeline-item + .j3-timeline-item,
+    .j3-timeline:not(.j3-timeline--day):has(> .j3-timeline-item > .j3-timeline-meta) > .j3-timeline-item + .j3-timeline-item {
+      margin-top: var(--v5-size-gap);
+    }
+
+    .j3-timeline > .j3-timeline-item > .j3-timeline-label,
+    .j3-timeline > .j3-timeline-item > .j3-timeline-meta {
+      min-width: 0;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+    }
+
+    .j3-timeline.j3-timeline--day > .j3-timeline-item {
+      grid-template-columns: minmax(5ch, max-content) minmax(0, 1fr);
+      gap: var(--v5-size-space-4) var(--v5-size-gap);
+    }
+
+    .j3-timeline.j3-timeline--day > .j3-timeline-item > .j3-timeline-day-lane {
+      grid-column: 1 / -1;
     }
   }
 }

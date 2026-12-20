@@ -28,6 +28,11 @@ const review = {
   ],
 };
 
+const A50_ROOT_LINE_HEIGHT =
+  "Analyst A50 (A15 + A25 / A53): v1.38 .j3-board inherits docs-page article unitless line-height 1.6 (18.4px at s1) while kit inherits J3Provider's A25 body line-height (18px at s1); root holds no direct text and hint measures 16 px on both sides (0 changed pixels)";
+const A71_TOUCH_SCROLLBAR =
+  "Analyst A71 (2)+(3) / decision 134: J3ScrollArea hides its coarse-pointer horizontal scroll indicator at rest instead of v1.38's red rest thumb";
+
 export default {
   id: "j3board",
   route: "/components/j3board/",
@@ -58,5 +63,37 @@ export default {
       props: { columns: [queue], disabled: true },
     },
   },
-  allow: [],
+  allow: [
+    ...["at-capacity", "read-only"].flatMap((state) =>
+      [
+        [0.8, "s0-8", "14.72px", "14.4px"],
+        [1, "s1", "18.4px", "18px"],
+        [1.15, "s1-15", "21.16px", "20.7px"],
+        [1.3, "s1-3", "23.92px", "23.4px"],
+        [2, "s2", "36.8px", "36px"],
+      ].map(([scale, slug, v138, kitValue]) => ({
+        id: `a50-${state}-root-line-height-${slug}`,
+        ruling: A50_ROOT_LINE_HEIGHT,
+        cause:
+          "Board root inherits J3Provider A25 body line-height instead of v1.38's docs article unitless 1.6 line-height; root holds no direct text and hint measures 16 px on both sides (0 changed pixels).",
+        removalTrigger: "permanent",
+        state,
+        scale,
+        part: "root",
+        property: "line-height",
+        v138,
+        kit: kitValue,
+      })),
+    ),
+    {
+      id: "a71-board-touch-scrollbar-rest",
+      kind: "named",
+      ruling: A71_TOUCH_SCROLLBAR,
+      cause:
+        "On at-capacity w412-touch captures where the horizontal column rail overflows, v1.38 paints a 4 px red resting horizontal scrollbar strip (836 px at DPR 1, maxDelta 200) whereas J3ScrollArea hides its touch scroll indicator at rest (decision 134).",
+      removalTrigger: "permanent",
+      scope: { states: ["at-capacity"], widths: [412], touch: [true] },
+      count: 20,
+    },
+  ],
 };

@@ -14,6 +14,7 @@ import {
   type J3BoardEvents,
   type J3BoardProps,
   type J3BoardSlots,
+  type J3BoardTask,
 } from "../metadata/board";
 
 defineOptions({ name: "J3Board" });
@@ -27,6 +28,18 @@ export type {
   J3BoardTask,
 } from "../metadata/board";
 
+interface InternalBoardEntry {
+  key: string;
+  task: J3BoardTask;
+}
+
+interface InternalBoardColumn {
+  label: string;
+  limit?: number | null;
+  entries: InternalBoardEntry[];
+  raw: J3BoardColumn;
+}
+
 const DEFAULT_HINT = "Drag a task or use ← and → to move it.";
 
 const props = withDefaults(defineProps<J3BoardProps>(), boardDefaults);
@@ -38,16 +51,81 @@ const fieldsetDisabled = useFieldsetDisabled();
 const isDisabled = computed(() => Boolean(props.disabled || fieldsetDisabled.value));
 const boardLabel = computed(() => props.label || "Work board");
 
+const entryIds = new WeakMap<J3BoardTask, string>();
+let nextEntrySeq = 0;
+
+function toInternalColumns(columns: readonly J3BoardColumn[] | undefined): InternalBoardColumn[] {
+  const seen = new Map<J3BoardTask, number>();
+  return cloneBoardColumns(columns).map((col, idx) => {
+    const raw = columns?.[idx] ?? col;
+    const entries = col.items.map((task) => {
+      if (task && typeof task === "object") {
+        let base = entryIds.get(task);
+        if (!base) {
+          base = `j3b-${++nextEntrySeq}`;
+          entryIds.set(task, base);
+        }
+        const occ = seen.get(task) ?? 0;
+        seen.set(task, occ + 1);
+        return { key: occ === 0 ? base : `${base}-${occ}`, task };
+      }
+      return { key: `j3b-${++nextEntrySeq}`, task };
+    });
+    return { label: col.label, limit: col.limit, entries, raw };
+  });
+}
+
+function columnToPublic(col: InternalBoardColumn): J3BoardColumn {
+  return {
+    ...col.raw,
+    label: col.label,
+    limit: col.limit,
+    items: col.entries.map((entry) => entry.task),
+  };
+}
+
+function isColumnAtLimit(col: InternalBoardColumn): boolean {
+  return isBoardColumnAtLimit(columnToPublic(col));
+}
+
 const root = ref<HTMLDivElement | null>(null);
-const localColumns = ref(cloneBoardColumns(props.columns));
+const localColumns = ref<InternalBoardColumn[]>(toInternalColumns(props.columns));
 const hint = ref("");
 const dropTarget = ref(-1);
 const isCoarse = ref(false);
 
+function findEntryByKey(entryKey: string): { colIndex: number; taskIndex: number; entry: InternalBoardEntry } | null {
+  for (let colIndex = 0; colIndex < localColumns.value.length; colIndex += 1) {
+    const entries = localColumns.value[colIndex].entries;
+    for (let taskIndex = 0; taskIndex < entries.length; taskIndex += 1) {
+      if (entries[taskIndex].key === entryKey) {
+        return { colIndex, taskIndex, entry: entries[taskIndex] };
+      }
+    }
+  }
+  return null;
+}
+
+// One pointer transaction at a time, matching v1.38 drag.js (Escape / pointercancel / lostpointercapture cancel cleanly).
+type EndDrag = (event: PointerEvent | null, reason?: "commit" | "cancel" | "lost") => void;
+interface ActiveDrag {
+  pointerId: number;
+  entryKey: string;
+  end: EndDrag;
+}
+let activeDrag: ActiveDrag | null = null;
+
+function cancelDrag(): void {
+  activeDrag?.end(null, "cancel");
+}
+
 watch(
   () => props.columns,
   (next) => {
-    localColumns.value = cloneBoardColumns(next);
+    localColumns.value = toInternalColumns(next);
+    if (activeDrag && !findEntryByKey(activeDrag.entryKey)) {
+      cancelDrag();
+    }
   },
   { deep: true },
 );
@@ -59,27 +137,30 @@ function effectivelyDisabled(element?: EventTarget | null): boolean {
   return false;
 }
 
-function moveTask(fromIndex: number, taskIndex: number, toIndex: number, trigger?: EventTarget | null): void {
+function moveEntry(entryKey: string, toIndex: number, trigger?: EventTarget | null): void {
+  const located = findEntryByKey(entryKey);
+  if (!located) return;
+  const { colIndex: fromIndex, taskIndex } = located;
   const source = localColumns.value[fromIndex];
   const dest = localColumns.value[toIndex];
   if (!source || !dest || fromIndex === toIndex || effectivelyDisabled(trigger)) return;
-  if (taskIndex < 0 || taskIndex >= source.items.length) return;
-  if (isBoardColumnAtLimit(dest)) {
+  if (taskIndex < 0 || taskIndex >= source.entries.length) return;
+  if (isColumnAtLimit(dest)) {
     hint.value = `${dest.label} is at its limit.`;
     return;
   }
-  const [item] = source.items.splice(taskIndex, 1);
-  if (!item) return;
-  dest.items.push(item);
-  hint.value = `${item.label} moved to ${dest.label}.`;
-  const snapshot: J3BoardColumn[] = localColumns.value.map((col) => ({ ...col, items: [...col.items] }));
-  emit("move", { item, from: fromIndex, to: toIndex });
+  const [moved] = source.entries.splice(taskIndex, 1);
+  if (!moved) return;
+  dest.entries.push(moved);
+  hint.value = `${moved.task.label} moved to ${dest.label}.`;
+  const snapshot: J3BoardColumn[] = localColumns.value.map(columnToPublic);
+  emit("move", { item: moved.task, from: fromIndex, to: toIndex });
   emit("update:columns", snapshot);
   void nextTick(() => {
-    const tasks = root.value?.querySelectorAll<HTMLElement>("[data-task]");
+    const tasks = root.value?.querySelectorAll<HTMLElement>("[data-j3-board-entry]");
     if (!tasks) return;
     for (const node of tasks) {
-      if (node.dataset.task === item.id) {
+      if (node.dataset.j3BoardEntry === moved.key) {
         node.focus();
         break;
       }
@@ -87,30 +168,39 @@ function moveTask(fromIndex: number, taskIndex: number, toIndex: number, trigger
   });
 }
 
-// One pointer transaction at a time, matching v1.38 drag.js (Escape / pointercancel / lostpointercapture cancel cleanly).
-type EndDrag = (event: PointerEvent | null, reason?: "commit" | "cancel" | "lost") => void;
-const activeDrags = new Map<number, EndDrag>();
-
-function cancelDrags(): void {
-  for (const end of [...activeDrags.values()]) end(null, "cancel");
+function hitTestColumn(clientX: number, clientY: number): number {
+  const cols = root.value?.querySelectorAll<HTMLElement>(".j3-board-column");
+  if (!cols) return -1;
+  for (let i = 0; i < cols.length; i += 1) {
+    const rect = cols[i].getBoundingClientRect();
+    if (
+      rect.width > 0
+      && rect.height > 0
+      && clientX >= rect.left
+      && clientX <= rect.right
+      && clientY >= rect.top
+      && clientY <= rect.bottom
+    ) {
+      return i;
+    }
+  }
+  return -1;
 }
 
 function onWindowKeydown(event: KeyboardEvent): void {
-  if (event.key !== "Escape" || !activeDrags.size) return;
+  if (event.key !== "Escape" || !activeDrag) return;
   event.preventDefault();
   event.stopImmediatePropagation();
-  cancelDrags();
+  cancelDrag();
 }
 
-function onTaskPointerDown(event: PointerEvent, colIndex: number, taskIndex: number): void {
+function onTaskPointerDown(event: PointerEvent, entryKey: string): void {
   if (effectivelyDisabled(event.currentTarget)) return;
-  if (event.button !== 0 || activeDrags.has(event.pointerId)) return;
+  if (event.button !== 0 || activeDrag !== null) return;
+  if (!findEntryByKey(entryKey)) return;
   const node = event.currentTarget as HTMLElement | null;
   if (!node || !root.value) return;
   const pointerId = event.pointerId;
-  const boxes = [...root.value.querySelectorAll<HTMLElement>(".j3-board-column")].map((col) =>
-    col.getBoundingClientRect(),
-  );
   if (typeof node.setPointerCapture === "function") {
     try {
       node.setPointerCapture(pointerId);
@@ -120,34 +210,35 @@ function onTaskPointerDown(event: PointerEvent, colIndex: number, taskIndex: num
   }
 
   const onMove = (ev: PointerEvent) => {
-    if (ev.pointerId !== pointerId) return;
-    dropTarget.value = boxes.findIndex(
-      (rect) => ev.clientX >= rect.left && ev.clientX <= rect.right && ev.clientY >= rect.top && ev.clientY <= rect.bottom,
-    );
+    if (!activeDrag || activeDrag.pointerId !== ev.pointerId) return;
+    dropTarget.value = hitTestColumn(ev.clientX, ev.clientY);
   };
 
   const end: EndDrag = (ev, reason) => {
-    if (!activeDrags.has(pointerId) || (ev && ev.pointerId !== pointerId)) return;
-    activeDrags.delete(pointerId);
+    if (!activeDrag || activeDrag.pointerId !== pointerId || (ev && ev.pointerId !== pointerId)) return;
+    const draggedKey = activeDrag.entryKey;
+    activeDrag = null;
     node.removeEventListener("pointermove", onMove);
     node.removeEventListener("pointerup", onEnd);
     node.removeEventListener("pointercancel", onEnd);
     node.removeEventListener("lostpointercapture", onEnd);
-    if (!activeDrags.size) window.removeEventListener("keydown", onWindowKeydown, true);
+    window.removeEventListener("keydown", onWindowKeydown, true);
     if (typeof node.hasPointerCapture === "function" && node.hasPointerCapture(pointerId)) {
       node.releasePointerCapture(pointerId);
     }
     const result = reason ?? (ev?.type === "pointerup" ? "commit" : ev?.type === "pointercancel" ? "cancel" : "lost");
-    const destIndex = dropTarget.value;
     dropTarget.value = -1;
-    if (result === "commit" && destIndex >= 0) {
-      moveTask(colIndex, taskIndex, destIndex, node);
+    if (result === "commit" && ev) {
+      const destIndex = hitTestColumn(ev.clientX, ev.clientY);
+      if (destIndex >= 0) {
+        moveEntry(draggedKey, destIndex, node);
+      }
     }
   };
 
   const onEnd = (ev: PointerEvent) => end(ev);
 
-  activeDrags.set(pointerId, end);
+  activeDrag = { pointerId, entryKey, end };
   node.addEventListener("pointermove", onMove);
   node.addEventListener("pointerup", onEnd);
   node.addEventListener("pointercancel", onEnd);
@@ -155,10 +246,21 @@ function onTaskPointerDown(event: PointerEvent, colIndex: number, taskIndex: num
   window.addEventListener("keydown", onWindowKeydown, true);
 }
 
-function onTaskKeydown(event: KeyboardEvent, colIndex: number, taskIndex: number): void {
+function onTaskKeydown(event: KeyboardEvent, entryKey: string): void {
   if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+  const located = findEntryByKey(entryKey);
+  if (!located) return;
   event.preventDefault();
-  moveTask(colIndex, taskIndex, colIndex + (event.key === "ArrowRight" ? 1 : -1), event.currentTarget);
+  moveEntry(entryKey, located.colIndex + (event.key === "ArrowRight" ? 1 : -1), event.currentTarget);
+}
+
+function taskButtonAttrs(entry: InternalBoardEntry): Record<string, unknown> {
+  return {
+    "data-task": entry.task.id,
+    "data-j3-board-entry": entry.key,
+    onPointerdown: (event: PointerEvent) => onTaskPointerDown(event, entry.key),
+    onKeydown: (event: KeyboardEvent) => onTaskKeydown(event, entry.key),
+  };
 }
 
 let pointerMedia: MediaQueryList | null = null;
@@ -175,7 +277,7 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
-  for (const end of [...activeDrags.values()]) end(null, "lost");
+  activeDrag?.end(null, "lost");
   pointerMedia?.removeEventListener?.("change", syncCoarse);
 });
 </script>
@@ -193,6 +295,7 @@ onBeforeUnmount(() => {
       v-if="isCoarse"
       :label="boardLabel"
       horizontal
+      :selectable="resolvedSelectable"
       class="j3-board-scroll"
     >
       <div class="j3-board-columns">
@@ -204,50 +307,52 @@ onBeforeUnmount(() => {
           <div class="j3-board-head">
             <strong class="j3-board-title">{{ column.label }}</strong>
             <J3Status
-              :state="isBoardColumnAtLimit(column) ? 'warning' : 'idle'"
-              :label="formatBoardCount(column.items.length, column.limit)"
+              :state="isColumnAtLimit(column) ? 'warning' : 'idle'"
+              :label="formatBoardCount(column.entries.length, column.limit)"
+              :selectable="resolvedSelectable"
             />
           </div>
           <div
-            v-for="(item, taskIndex) in column.items"
-            :key="item.id"
+            v-for="entry in column.entries"
+            :key="entry.key"
             class="j3-board-entry"
           >
             <J3Button
+              v-bind="taskButtonAttrs(entry)"
               variant="tertiary"
               class="j3-board-task"
-              :data-task="item.id"
+              :selectable="resolvedSelectable"
               :disabled="isDisabled"
-              @pointerdown="onTaskPointerDown($event, colIndex, taskIndex)"
-              @keydown="onTaskKeydown($event, colIndex, taskIndex)"
             >
               <span class="j3-board-task-body">
-                <small class="j3-board-task-id">{{ item.id }}</small>
-                <span class="j3-board-task-label">{{ item.label }}</span>
+                <small class="j3-board-task-id">{{ entry.task.id }}</small>
+                <span class="j3-board-task-label">{{ entry.task.label }}</span>
               </span>
             </J3Button>
             <div class="j3-board-moves">
               <J3Button
                 variant="tertiary"
                 class="j3-board-move"
+                :selectable="resolvedSelectable"
                 :disabled="colIndex === 0 || isDisabled"
-                :aria-label="`Move ${item.label} to previous column`"
-                @click="moveTask(colIndex, taskIndex, colIndex - 1, $event.currentTarget)"
+                :aria-label="`Move ${entry.task.label} to previous column`"
+                @click="moveEntry(entry.key, colIndex - 1, $event.currentTarget)"
               >
                 ←
               </J3Button>
               <J3Button
                 variant="tertiary"
                 class="j3-board-move"
+                :selectable="resolvedSelectable"
                 :disabled="colIndex === localColumns.length - 1 || isDisabled"
-                :aria-label="`Move ${item.label} to next column`"
-                @click="moveTask(colIndex, taskIndex, colIndex + 1, $event.currentTarget)"
+                :aria-label="`Move ${entry.task.label} to next column`"
+                @click="moveEntry(entry.key, colIndex + 1, $event.currentTarget)"
               >
                 →
               </J3Button>
             </div>
           </div>
-          <small v-if="!column.items.length" class="j3-board-empty">No tasks</small>
+          <small v-if="!column.entries.length" class="j3-board-empty">No tasks</small>
         </section>
       </div>
     </J3ScrollArea>
@@ -261,50 +366,52 @@ onBeforeUnmount(() => {
         <div class="j3-board-head">
           <strong class="j3-board-title">{{ column.label }}</strong>
           <J3Status
-            :state="isBoardColumnAtLimit(column) ? 'warning' : 'idle'"
-            :label="formatBoardCount(column.items.length, column.limit)"
+            :state="isColumnAtLimit(column) ? 'warning' : 'idle'"
+            :label="formatBoardCount(column.entries.length, column.limit)"
+            :selectable="resolvedSelectable"
           />
         </div>
         <div
-          v-for="(item, taskIndex) in column.items"
-          :key="item.id"
+          v-for="entry in column.entries"
+          :key="entry.key"
           class="j3-board-entry"
         >
           <J3Button
+            v-bind="taskButtonAttrs(entry)"
             variant="tertiary"
             class="j3-board-task"
-            :data-task="item.id"
+            :selectable="resolvedSelectable"
             :disabled="isDisabled"
-            @pointerdown="onTaskPointerDown($event, colIndex, taskIndex)"
-            @keydown="onTaskKeydown($event, colIndex, taskIndex)"
           >
             <span class="j3-board-task-body">
-              <small class="j3-board-task-id">{{ item.id }}</small>
-              <span class="j3-board-task-label">{{ item.label }}</span>
+              <small class="j3-board-task-id">{{ entry.task.id }}</small>
+              <span class="j3-board-task-label">{{ entry.task.label }}</span>
             </span>
           </J3Button>
           <div class="j3-board-moves">
             <J3Button
               variant="tertiary"
               class="j3-board-move"
+              :selectable="resolvedSelectable"
               :disabled="colIndex === 0 || isDisabled"
-              :aria-label="`Move ${item.label} to previous column`"
-              @click="moveTask(colIndex, taskIndex, colIndex - 1, $event.currentTarget)"
+              :aria-label="`Move ${entry.task.label} to previous column`"
+              @click="moveEntry(entry.key, colIndex - 1, $event.currentTarget)"
             >
               ←
             </J3Button>
             <J3Button
               variant="tertiary"
               class="j3-board-move"
+              :selectable="resolvedSelectable"
               :disabled="colIndex === localColumns.length - 1 || isDisabled"
-              :aria-label="`Move ${item.label} to next column`"
-              @click="moveTask(colIndex, taskIndex, colIndex + 1, $event.currentTarget)"
+              :aria-label="`Move ${entry.task.label} to next column`"
+              @click="moveEntry(entry.key, colIndex + 1, $event.currentTarget)"
             >
               →
             </J3Button>
           </div>
         </div>
-        <small v-if="!column.items.length" class="j3-board-empty">No tasks</small>
+        <small v-if="!column.entries.length" class="j3-board-empty">No tasks</small>
       </section>
     </div>
 

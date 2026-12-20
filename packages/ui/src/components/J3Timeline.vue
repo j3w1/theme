@@ -36,8 +36,8 @@ const currentIndex = computed(() =>
     : entries.value.findIndex((item) => timelineItemKey(item) === props.current),
 );
 
-function isCurrent(item: J3TimelineItem): boolean {
-  return props.current !== undefined && timelineItemKey(item) === props.current;
+function isCurrent(index: number): boolean {
+  return currentIndex.value >= 0 && index === currentIndex.value;
 }
 
 function itemClasses(item: J3TimelineItem, index: number): string[] {
@@ -71,7 +71,7 @@ function dayStyle(item: J3TimelineItem): { left: string; width: string } {
       v-for="(item, index) in entries"
       :key="`${String(timelineItemKey(item))}-${index}`"
       :class="itemClasses(item, index)"
-      :aria-current="isCurrent(item) ? 'step' : undefined"
+      :aria-current="isCurrent(index) ? 'step' : undefined"
     >
       <slot v-if="slots.item" name="item" :item="item" />
       <template v-else>
@@ -81,6 +81,7 @@ function dayStyle(item: J3TimelineItem): { left: string; width: string } {
           v-if="timelineItemObject(item)?.state"
           :state="timelineItemObject(item)!.state"
           :label="timelineItemObject(item)?.stateLabel"
+          :selectable="resolvedSelectable"
         />
         <small v-if="timelineItemObject(item)?.meta" class="j3-timeline-meta">{{ timelineItemObject(item)?.meta }}</small>
         <div v-if="day" class="j3-timeline-day-lane" aria-hidden="true">

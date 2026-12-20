@@ -91,6 +91,29 @@ describe("J3Timeline", () => {
       props: { progress: true, items: [{ id: "a", label: "Alpha" }, { id: "b", label: "Beta" }], current: "missing" },
     });
     expect(unmatched.findAll("li").map(li => li.classes().includes("j3-timeline-item--pending"))).toEqual([true, true]);
+
+    // Duplicate primitive labels and duplicate object keys resolve to a single aria-current="step" matching progress current.
+    const repeatedPrimitives = mount(J3Timeline, {
+      props: { progress: true, items: ["Draft", "Verify", "Verify", "Ship"], current: "Verify" },
+    });
+    const primRows = repeatedPrimitives.findAll("li");
+    expect(primRows.map(li => li.attributes("aria-current"))).toEqual([undefined, "step", undefined, undefined]);
+    expect(primRows.map(li => li.classes().includes("j3-timeline-item--current"))).toEqual([false, true, false, false]);
+
+    const repeatedKeys = mount(J3Timeline, {
+      props: {
+        progress: true,
+        items: [
+          { id: "step", label: "First step" },
+          { id: "step", label: "Second step" },
+          { id: "done", label: "Done" },
+        ],
+        current: "step",
+      },
+    });
+    const keyRows = repeatedKeys.findAll("li");
+    expect(keyRows.map(li => li.attributes("aria-current"))).toEqual(["step", undefined, undefined]);
+    expect(keyRows.map(li => li.classes().includes("j3-timeline-item--current"))).toEqual([true, false, false]);
   });
 
   it("renders horizontal stepper mode with progress-node classes and connector siblings", () => {
@@ -148,15 +171,17 @@ describe("J3Timeline", () => {
 
     const inherited = mount(J3Provider, {
       props: { selectable: false },
-      slots: { default: () => h(J3Timeline, { items: ["One"] }) },
+      slots: { default: () => h(J3Timeline, { items: [{ id: "one", label: "One", state: "ok", stateLabel: "done" }] }) },
     });
     expect(inherited.get('[data-j3-cmp="J3Timeline"]').attributes("data-j3-selectable")).toBe("false");
+    expect(inherited.get('[data-j3-cmp="J3Status"]').attributes("data-j3-selectable")).toBe("false");
 
     const override = mount(J3Provider, {
       props: { selectable: false },
-      slots: { default: () => h(J3Timeline, { items: ["One"], selectable: "all" }) },
+      slots: { default: () => h(J3Timeline, { items: [{ id: "one", label: "One", state: "ok", stateLabel: "done" }], selectable: "all" }) },
     });
     expect(override.get('[data-j3-cmp="J3Timeline"]').attributes("data-j3-selectable")).toBe("all");
+    expect(override.get('[data-j3-cmp="J3Status"]').attributes("data-j3-selectable")).toBe("all");
   });
 
   it("renders on the server and hydrates cleanly without mismatch warnings", async () => {

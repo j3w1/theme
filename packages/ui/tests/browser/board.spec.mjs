@@ -2,6 +2,7 @@ import { expect, test } from "../../../../tests/browser/evidence-fixture.mjs";
 import { verification } from "../../../../tests/browser/verification.mjs";
 
 const V138 = {
+  bright: "rgb(255, 162, 167)",
   text: "rgb(233, 148, 153)",
   heading: "rgb(244, 238, 238)",
   subtle: "rgb(189, 120, 125)",
@@ -38,7 +39,7 @@ test("J3Board computed styles, WIP status counts and read-only disabled state ma
   await expect(buildingHead.locator('[data-j3-cmp="J3Status"]')).toHaveText("2 / 2");
 
   const task = live.locator('button[data-task="Q08"]');
-  await expect(task).toHaveCSS("color", V138.text);
+  await expect(task).toHaveCSS("color", V138.bright);
   await expect(task).toHaveCSS("cursor", "grab");
   await expect(task.locator(".j3-board-task-id")).toHaveCSS("color", V138.subtle);
   await expect(task.locator(".j3-board-task-id")).toHaveCSS("font-size", "11px");
@@ -102,4 +103,16 @@ test("J3Board reflows without horizontal overflow at 1440, 412 and 320 px and at
   await page.evaluate(() => { document.documentElement.style.fontSize = "32px"; });
   const scaledOverflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(scaledOverflow, "overflow at 320px / 200% text").toBeLessThanOrEqual(0);
+  const unbrokenCardOverflow = await page.evaluate(() => {
+    const board = document.getElementById("board-unbroken");
+    if (!board) return 9999;
+    const col = board.querySelector(".j3-board-column");
+    const task = board.querySelector("button.j3-board-task");
+    if (!col || !task) return 9999;
+    return Math.max(
+      col.scrollWidth - col.clientWidth,
+      task.scrollWidth - task.clientWidth,
+    );
+  });
+  expect(unbrokenCardOverflow, "unbroken task card overflow at 320px / 200% text").toBeLessThanOrEqual(0);
 });

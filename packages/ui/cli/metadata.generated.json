@@ -1318,6 +1318,7 @@
     "j3-board-task",
     "j3-board-task-body",
     "j3-board-task-id",
+    "j3-board-task-label",
     "j3-board-title",
     "j3-button",
     "j3-button--busy",

@@ -230,7 +230,11 @@ export const focusRings = {
   J3DescriptionList: [],
   J3Timeline: [],
   J3Board: [
-    { part: "Each enabled task button (and coarse-pointer move buttons on touch screens)", selector: "button.j3-board-task", ring: "J3Button" },
+    {
+      part: "Each enabled task button (and each enabled ←/→ move button on coarse pointers)",
+      selector: ":is(button.j3-board-task, button.j3-board-move):not(:disabled)",
+      ring: "J3Button",
+    },
   ],
   // C5 components (C5 coordinator).
   J3PlatformMark: [],

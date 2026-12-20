@@ -14,6 +14,20 @@ const readonlyColumns: J3BoardColumn[] = [
   { label: "Queue", limit: 4, items: [{ id: "R14", label: "Inspect slow queries" }, { id: "R17", label: "Document retries" }] },
 ];
 
+const longUnbrokenColumns: J3BoardColumn[] = [
+  {
+    label: "Superlongunbrokencolumntitlewithoutanyspaces",
+    limit: 2,
+    items: [
+      {
+        id: "UNBROKEN-TASK-ID-0123456789ABCDEF",
+        label: "Superlongunbrokentasklabelwithoutanyspaces0123456789abcdef",
+      },
+    ],
+  },
+  { label: "Done", limit: 2, items: [] },
+];
+
 document.getElementById("app")?.setAttribute("hidden", "");
 const target = document.body.appendChild(document.createElement("section"));
 target.id = "board-harness";
@@ -36,5 +50,10 @@ createApp(() => h(J3Provider, null, () => h("div", {
     label: "Read only board",
     columns: readonlyColumns,
     disabled: true,
+  }),
+  h(J3Board, {
+    id: "board-unbroken",
+    label: "Unbroken labels board",
+    columns: longUnbrokenColumns,
   }),
 ]))).use(UI).mount(target);
