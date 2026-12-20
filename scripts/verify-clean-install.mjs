@@ -200,7 +200,7 @@ function writeApp(dir, tarball) {
         devDependencies: {
           "@vitejs/plugin-vue": "6.1.1",
           typescript: "5.9.3",
-          vite: "8.4.2",
+          vite: "8.4.4",
           "vue-tsc": "3.4.1",
         },
       },
