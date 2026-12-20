@@ -11,13 +11,19 @@ test("committed generated artifacts are current (npm run check)", () => {
 
 test("exports carry the version, no timestamps, no commit hashes, and no main URLs", async () => {
   const manifest = await loadManifest();
+  const uiPkg = await readJson("packages/ui/package.json");
+  // Temporary A49.3 split: @j3w1/ui package exports carry uiPkg.version (5.0.0-alpha.0) while
+  // theme-spec exports carry manifest.version (4.0.0). Removal trigger: Job F bumps theme.json
+  // to 5.0.0, after which both versions equal and this split collapses back to one rule.
+  const isUiExport = (file) => file.startsWith("exports/ui/") || file === "exports/llms-full.txt";
   for (const file of await listFiles("exports")) {
     const text = await readText(file);
+    const expectedVersion = isUiExport(file) ? uiPkg.version : manifest.version;
     if (file.endsWith(".json")) {
       const json = JSON.parse(text);
-      assert.equal(json.version, manifest.version, file);
+      assert.equal(json.version, expectedVersion, file);
     } else if (!file.endsWith(".css")) {
-      assert.ok(text.includes(manifest.version), `${file} lacks the version`);
+      assert.ok(text.includes(expectedVersion), `${file} lacks the version`);
     }
     assert.doesNotMatch(text, /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/, `${file} contains a timestamp`);
     assert.doesNotMatch(text, /raw\.githubusercontent\.com\/j3w1\/theme\/main\//, `${file} links to main`);

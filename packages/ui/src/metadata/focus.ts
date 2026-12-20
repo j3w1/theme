@@ -63,6 +63,16 @@ export const focusRings = {
   J3Switch: [
     { part: "The switch row: the track and its label", selector: "button.j3-switch", ring: { offset: 2 } },
   ],
+  // v1.38 html:1480 (.j3-rad[role=radio]:focus-visible, outline-offset 1px !important), measured on the real J3RadioGroup
+  // under Tab: the ring goes around the whole row. One tab stop: the chosen row, else the first enabled one.
+  J3RadioGroup: [
+    { part: "The group's one tab stop: the chosen row, else the first enabled row", selector: 'button.j3-radio[tabindex="0"]', ring: { offset: 1 } },
+  ],
+  // v1.38 html:3596 (segments button:focus-visible, outline-offset -1px !important; A14 inset inside groups), measured on
+  // the real J3Segmented under Tab. One tab stop: the chosen segment, else the first enabled one.
+  J3Segmented: [
+    { part: "The group's one tab stop: the chosen segment, else the first enabled segment", selector: 'button.j3-segmented-option[tabindex="0"]', ring: { offset: -1 } },
+  ],
   // C2 components (C2 coordinator).
   J3Text: [],
   J3RelativeTime: [
@@ -86,6 +96,23 @@ export const focusRings = {
   J3RouteProgress: [],
   J3Money: [],
   J3CurrencyCoin: [],
+  J3EmptyState: [
+    { part: "The inline details toggle button", selector: "button.j3-empty-state-details-toggle", ring: { offset: -1 } },
+    { part: "The inline Retry button", selector: "button.j3-empty-state-retry", ring: "J3Button" },
+    { part: "The inline Dismiss button", selector: "button.j3-empty-state-close", ring: "J3Button" },
+  ],
+  J3ErrorState: [
+    { part: "The Retry button (primary J3Button)", selector: "button.j3-error-state-retry", ring: { offset: 1 } },
+    { part: "The inline Retry button (tertiary J3Button)", selector: "button.j3-error-state-quiet-retry", ring: "J3Button" },
+    { part: "The Show details toggle button", selector: "button.j3-error-state-toggle", ring: "J3Button" },
+    { part: "The Dismiss button", selector: "button.j3-error-state-close", ring: "J3Button" },
+  ],
+  // Private inline details toggle matches v1.38 html:4677 (outline-offset -1 px); swapped for J3Disclosure when C2-10 lands.
+  J3WaitState: [
+    { part: "The details toggle button", selector: "button.j3-wait-state-details-toggle", ring: { offset: -1 } },
+    { part: "The Retry button", selector: "button.j3-wait-state-retry", ring: "J3Button" },
+    { part: "The Dismiss button", selector: "button.j3-wait-state-close", ring: "J3Button" },
+  ],
 } as const satisfies Record<string, readonly J3FocusPart[]>;
 
 export type J3FocusTableComponent = keyof typeof focusRings;
