@@ -36,7 +36,7 @@ export default {
   },
   allow: [
     {
-      id: "a26-2-default-w412-touch-dpr1-s0.8-thumb-edge",
+      id: "a26-2-default-w412-touch-dpr1-s0-8-thumb-edge",
       ruling: A26_2_RULING,
       cause: A26_2_CAUSE,
       removalTrigger: "permanent",

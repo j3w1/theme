@@ -25,15 +25,5 @@ export default {
     removed: { inventory: "Removed (#3a1110)", drive: "rest", v138: stateUnit(2), kit: "#pd-diff-removed" },
     changed: { inventory: "Changed (#2a2210)", drive: "rest", v138: stateUnit(3), kit: "#pd-diff-changed" },
   },
-  allow: [
-    {
-      id: "a50-2-diff-syntax-pixels",
-      kind: "named",
-      ruling: "Analyst A50.2: syntax-coloured glyph pixels inside .j3-diff-text differ until C6-01 (#296) lands the role-mapped Shiki TextMate theme",
-      cause: "Syntax-coloured glyph pixels inside .j3-diff-text wait for C6-01 (#296) to land the Shiki TextMate theme; values, rects, border, stripe, gutter, marker, and row fill match.",
-      removalTrigger: 296,
-      scope: { states: ["added", "removed", "changed"] },
-      count: 300,
-    },
-  ],
+  allow: [],
 };

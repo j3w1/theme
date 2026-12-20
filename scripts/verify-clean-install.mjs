@@ -73,6 +73,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3ToggleButton: 9 * 1024, // measured 8067 B
   J3ButtonGroup: 3 * 1024, // measured 2054 B
   J3Select: 23 * 1024, // measured 21030 B including J3Popover and its scroll area
+  J3TimePicker: 24 * 1024, // measured 21443 B in hosted clean-install-proof (+10 % = 23588 B, next KiB; composes J3Popover and J3ScrollArea)
   J3Range: 5 * 1024, // measured 3930 B (+10 % = 4323 B, next KiB)
   J3RangeSlider: 5 * 1024, // measured 4442 B (+10 % = 4887 B, next KiB)
   // C2 components (C2 coordinator).
@@ -531,6 +532,9 @@ export default defineConfig({
       <J3Select label="Supplier" :options="['Lin', { label: 'Chen', disabled: true }]" model-value="Lin" searchable :open="false" @update:open="(open: boolean) => open" @select="(item: unknown) => item">
         <template #option="{ option, selected }">{{ selected ? '✓ ' : '' }}{{ typeof option === 'object' ? option.label : option }}</template>
       </J3Select>
+      <J3TimePicker model-value="09:30" label="Start time" :minute-step="30" @update:model-value="(value: string) => value" />
+      <J3TimePicker mode="duration" model-value="1 h" label="Break reminder" />
+      <J3TimePicker mode="range" label="Quiet hours" start="22:00" end="07:00" :days="[1, 2, 3, 4, 5]" @update:days="(days: number[]) => days.length" />
       <J3Range :model-value="40" label="Preview volume" :min="0" :max="100" :step="5" unit="%" @update:model-value="(value: number) => value" />
       <J3Field label="Reply delay" hint="Bounds in seconds."><J3RangeSlider :model-value="[20, 45]" :min="0" :max="100" :step="5" unit="s" @update:model-value="(value: [number, number]) => value[0] + value[1]" /></J3Field>
       <!-- C2 components (C2 coordinator). -->
@@ -638,6 +642,7 @@ import type { J3CopyButtonProps, J3CopyButtonState } from "@j3w1/ui";
 import type { J3ToggleButtonProps } from "@j3w1/ui";
 import type { J3ButtonGroupProps } from "@j3w1/ui";
 import type { J3SelectProps } from "@j3w1/ui";
+import type { J3TimePickerMode, J3TimePickerOption, J3TimePickerProps } from "@j3w1/ui";
 import type { J3RangeProps, J3RangeSliderProps, J3RangeTuple } from "@j3w1/ui";
 // C2 components: one import type statement each (C2 coordinator).
 import type { J3TextKind, J3TextProps, J3TextTone } from "@j3w1/ui";
@@ -764,6 +769,26 @@ export const groupNumber: J3ButtonGroupProps = { label: 1 };
 export const selectProps: J3SelectProps<number> = { label: "Supplier", options: [{ label: "Lin", value: 1 }], modelValue: 1, searchable: true, open: false };
 // @ts-expect-error A numeric selection cannot be a string.
 export const selectText: J3SelectProps<number> = { modelValue: "Lin" };
+export const timePickerMode: J3TimePickerMode = "range";
+export const timePickerOption: J3TimePickerOption = { value: "30m", label: "30 min" };
+export const timePickerProps: J3TimePickerProps = {
+  modelValue: "14:15",
+  mode: timePickerMode,
+  use24h: true,
+  minuteStep: 30,
+  options: [timePickerOption],
+  start: "22:00",
+  end: "07:00",
+  days: [1, 2, 3, 4, 5],
+  showDays: true,
+  label: "Quiet hours",
+  disabled: false,
+  readonly: false,
+  required: false,
+  error: "",
+};
+// @ts-expect-error J3TimePicker mode is a closed list.
+export const badTimePickerMode: J3TimePickerProps = { mode: "clock" };
 export const rangeProps: J3RangeProps = { modelValue: 40, label: "Preview volume", min: 0, max: 100, step: 5, unit: "%", readonly: false, disabled: false, required: false, error: "" };
 // @ts-expect-error J3Range's v-model is a number.
 export const rangeText: J3RangeProps = { modelValue: "40" };
