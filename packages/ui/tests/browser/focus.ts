@@ -14,6 +14,8 @@ import { J3Avatar, J3Badge, J3Chip } from "../../src/index";
 import { J3LoadingIndicator, J3Progress, J3RouteProgress, J3Skeleton } from "../../src/index";
 import { J3CurrencyCoin, J3Money } from "../../src/index";
 import { J3EmptyState, J3ErrorState, J3WaitState } from "../../src/index";
+// C6 components: one import statement each (C5/C6 coordinator).
+import { J3DiffView, J3Terminal } from "../../src/index";
 
 // One instance of every component in the focus table, each in a box named after it, so the check can find each part the focus
 // table lists. A standalone J3Button is the reference for the popover's default trigger.
@@ -69,4 +71,19 @@ createApp(() => [
     h(J3ErrorState, { title: "Could not load metrics", inline: true, retry: true }),
   ]),
   box("J3WaitState", h(J3WaitState, { title: "Awaiting confirmation", message: "Lin is reviewing the shipment.", state: "waiting", details: "job_id=4471", retry: true, closable: true })),
+  // C6 components (C5/C6 coordinator).
+  box("J3DiffView", h(J3DiffView, {
+    label: "Release diff",
+    style: "max-height: 120px",
+    lines: Array.from({ length: 20 }, (_, index) => ({
+      kind: index % 3 === 0 ? ("add" as const) : index % 3 === 1 ? ("remove" as const) : ("context" as const),
+      line: index + 1,
+      text: `const line_${index + 1} = ${index + 1};`,
+    })),
+  })),
+  box("J3Terminal", h(J3Terminal, {
+    label: "Build log",
+    height: 120,
+    lines: Array.from({ length: 20 }, (_, index) => ({ level: "ok", text: `Checked step ${index + 1}` })),
+  })),
 ]).use(UI).mount(target);
