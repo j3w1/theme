@@ -79,7 +79,7 @@ portability:
     - Qt QTabBar stylesheet; QTabBar::tab:selected draws the 2px bottom border.
     - "Terminal UI: the selected tab underlined with a 2-cell heavy line; other tabs plain."
 fixtures: [FX-LONG, FX-320, FX-ZOOM-200, FX-I18N, FX-RTL, FX-RM, FX-HC, FX-OVERFLOW, FX-STATE-MATRIX]
-related: [sidebar-nav, toolbar, segmented-control, disclosure]
+related: [sidebar-nav, toolbar, disclosure]
 specimens: [settings-panel, i3-window-frame]
 keywords: [tabs, tablist, tabpanel, navigation, indicator, roving tabindex, sections]
 sources: [j3w1-web]
@@ -89,8 +89,7 @@ compact: true
 ## Purpose
 
 Navigation between peer panels within one view. Between views use
-sidebar-nav; for exclusive options in a form use radio-group or
-segmented-control.
+sidebar-nav; for exclusive options in a form use radio-group.
 
 ## Anatomy
 

@@ -63,6 +63,16 @@ export const focusRings = {
   J3Switch: [
     { part: "The switch row: the track and its label", selector: "button.j3-switch", ring: { offset: 2 } },
   ],
+  // v1.38 html:1480 (.j3-rad[role=radio]:focus-visible, outline-offset 1px !important), measured on the real J3RadioGroup
+  // under Tab: the ring goes around the whole row. One tab stop: the chosen row, else the first enabled one.
+  J3RadioGroup: [
+    { part: "The group's one tab stop: the chosen row, else the first enabled row", selector: 'button.j3-radio[tabindex="0"]', ring: { offset: 1 } },
+  ],
+  // v1.38 html:3596 (segments button:focus-visible, outline-offset -1px !important; A14 inset inside groups), measured on
+  // the real J3Segmented under Tab. One tab stop: the chosen segment, else the first enabled one.
+  J3Segmented: [
+    { part: "The group's one tab stop: the chosen segment, else the first enabled segment", selector: 'button.j3-segmented-option[tabindex="0"]', ring: { offset: -1 } },
+  ],
   // C2 components (C2 coordinator).
   J3Text: [],
   J3RelativeTime: [
