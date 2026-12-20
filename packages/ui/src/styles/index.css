@@ -70,6 +70,10 @@
   :where(:is(.j3-badge, .j3-chip, .j3-avatar, .j3-skeleton, .j3-loading-indicator, .j3-progress, .j3-route-progress)[data-j3-selectable="true"]) { user-select: text; }
   :where(:is(.j3-badge, .j3-chip, .j3-avatar, .j3-skeleton, .j3-loading-indicator, .j3-progress, .j3-route-progress)[data-j3-selectable="false"]) { user-select: none; }
   :where(:is(.j3-badge, .j3-chip, .j3-avatar, .j3-skeleton, .j3-loading-indicator, .j3-progress, .j3-route-progress)[data-j3-selectable="all"]) { user-select: all; }
+  /* C4 selectable roots: the same three rules for C4 root classes. */
+  :where(:is(.j3-message-bubble, .j3-message-list)[data-j3-selectable="true"]) { user-select: text; }
+  :where(:is(.j3-message-bubble, .j3-message-list)[data-j3-selectable="false"]) { user-select: none; }
+  :where(:is(.j3-message-bubble, .j3-message-list)[data-j3-selectable="all"]) { user-select: all; }
   :where(.j3-provider, .j3-selectable, .j3-stack, .j3-cluster, .j3-grid, .j3-scroll-area) :is(input, textarea, [contenteditable]:not([contenteditable="false"])),
   :is(input, textarea, [contenteditable]:not([contenteditable="false"])).j3-selectable {
     user-select: text;
@@ -1703,6 +1707,7 @@
     overflow-wrap: anywhere;
   }
   .j3-message-bubble:not(.j3-message-bubble--own) > .j3-message-bubble-row > .j3-message-bubble-card:not(.j3-message-bubble-card--square) {
+    gap: normal;
     padding: var(--v5-size-space-8) var(--v5-size-space-12);
     line-height: calc(1.538462rem * 0.8125);
   }
@@ -2310,7 +2315,8 @@
   .j3-message-list .j3-message-bubble > .j3-message-bubble-row {
     margin-inline: var(--v5-size-space-8);
   }
-  .j3-message-list .j3-message-bubble > .j3-message-bubble-row > .j3-message-bubble-card {
+  .j3-message-list .j3-message-bubble > .j3-message-bubble-row > .j3-message-bubble-card,
+  .j3-message-list .j3-message-bubble:not(.j3-message-bubble--own) > .j3-message-bubble-row > .j3-message-bubble-card:not(.j3-message-bubble-card--square) {
     padding-block: 5px;
   }
   .j3-message-list .j3-message-bubble > .j3-message-bubble-row > .j3-message-bubble-card--media {

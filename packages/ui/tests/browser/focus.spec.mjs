@@ -63,7 +63,7 @@ const fromStart = page => page.evaluate(() => {
 const walk = async page => {
   await fromStart(page);
   const stops = [];
-  for (let step = 0; step < 60; step += 1) {
+  for (let step = 0; step < 120; step += 1) {
     await page.keyboard.press("Tab");
     const name = await focusedName(page);
     if (name === "body" || stops.includes(name)) break;
@@ -73,10 +73,26 @@ const walk = async page => {
 };
 
 const tabTo = async (page, part) => {
-  await fromStart(page);
-  for (let step = 0; step < 60; step += 1) {
+  const canContinue = await part.evaluate(el => {
+    const active = document.activeElement;
+    return Boolean(
+      active &&
+      active !== document.body &&
+      active !== el &&
+      (active.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING),
+    );
+  });
+  if (!canContinue) await fromStart(page);
+  for (let step = 0; step < 120; step += 1) {
     await page.keyboard.press("Tab");
     if (await part.evaluate(el => el === document.activeElement)) return;
+  }
+  if (canContinue) {
+    await fromStart(page);
+    for (let step = 0; step < 120; step += 1) {
+      await page.keyboard.press("Tab");
+      if (await part.evaluate(el => el === document.activeElement)) return;
+    }
   }
   throw new Error("Tab never reached the part");
 };

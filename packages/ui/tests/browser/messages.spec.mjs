@@ -142,7 +142,7 @@ test("J3MessageList renders day pill, typing pill (D-070), latest count (D-071),
 
 test("J3MessageBubble and J3MessageList hydrate from SSR with zero warnings and zero overflow at 1440 px and 412 px", verification({
   component: "j3messagelist",
-  category: "ssr",
+  category: "rendering",
   states: ["ssr", "hydrated", "responsive-1440", "responsive-412"],
   variants: ["1440px", "412px"],
   note: "Chromium SSR renderToString + client hydration with zero console warnings/errors, plus zero horizontal document overflow at 1440 px and 412 px.",

@@ -66,8 +66,8 @@ const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Progress: 11 * 1024, // measured 9703 B, includes J3Status and J3Button for failed item Retry
   J3RouteProgress: 4 * 1024, // measured 3255 B
   // C4 components (C4 coordinator).
-  J3MessageBubble: 24 * 1024, // temporary ceiling before first production pack measurement
-  J3MessageList: 32 * 1024, // temporary ceiling before first production pack measurement
+  J3MessageBubble: 14 * 1024, // measured 13011 B (+10 % = 14312 B, next KiB): includes J3Button, J3Icon, J3LoadingIndicator, J3Status, J3Tooltip
+  J3MessageList: 23 * 1024, // measured 21226 B (+10 % = 23349 B, next KiB): includes J3MessageBubble, J3ScrollArea, J3VirtualList, J3Checkbox, J3LoadingIndicator
 };
 
 const COMPACT_DENSITY = {
