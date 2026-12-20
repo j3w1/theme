@@ -1687,6 +1687,45 @@ test("A59(b): scrollerContentSize preserves v1.38 scrollWidth/scrollHeight at sc
   );
 });
 
+// Issue #423 + Analyst A77: J3Segmented parity fixture propagates v1.38 state-card width and pins the 4 exact w1024-dpr2-s2 glyph-edge pixels.
+test("j3segmented parity fixture sets kit.width container and exact A77 glyph-edge pins (#423)", async () => {
+  const segmented = await loadComponent("j3segmented");
+  assert.equal(segmented.kit.width, "container");
+  validateComponent(segmented, "j3segmented", { strictAllowances: true });
+  assert.equal(segmented.allow.length, 4);
+  const expectedStates = ["default", "hover", "pressed", "focus"];
+  assert.deepEqual(segmented.allow.map(e => e.state), expectedStates);
+  for (const entry of segmented.allow) {
+    assert.equal(entry.removalTrigger, "permanent");
+    assert.equal(entry.cause, "Skia glyph antialiasing at integer DPR");
+    assert.deepEqual(Object.keys(entry.pixels), ["w1024-dpr2-s2"]);
+    const pin = entry.pixels["w1024-dpr2-s2"];
+    assert.equal(pin.changed, 1);
+    assert.equal(pin.maxChannelDelta, 37);
+    const exactCap = {
+      state: entry.state,
+      inventory: segmented.states[entry.state].inventory,
+      profile: { width: 1024, touch: false, dpr: 2, scale: 2 },
+      differences: [],
+      pixels: { ...pin },
+      facts: { valuesEqual: true, rectsEqual: true, rectDifferences: [], maxChannelDelta: 37 },
+    };
+    const passVerdict = judge([exactCap], [entry], [entry.state]);
+    assert.equal(passVerdict.pass, true, `${entry.state} exact pin passes`);
+    // Any other count, SHA, delta, or value/rect mismatch must fail.
+    for (const mutated of [
+      { ...exactCap, pixels: { ...pin, changed: 2 } },
+      { ...exactCap, pixels: { ...pin, maxChannelDelta: 38 }, facts: { ...exactCap.facts, maxChannelDelta: 38 } },
+      { ...exactCap, pixels: { ...pin, kitSha256: "0".repeat(64) } },
+      { ...exactCap, pixels: { ...pin, v138Sha256: "f".repeat(64) } },
+      { ...exactCap, facts: { ...exactCap.facts, rectsEqual: false, rectDifferences: ["firstText"] } },
+    ]) {
+      const failVerdict = judge([mutated], [entry], [entry.state]);
+      assert.equal(failVerdict.pass, false, `${entry.state} mutated capture must fail`);
+    }
+  }
+});
+
 test("stale-value checks respect exercised profile scopes while preserving exact match and stale detection (#284 a4.5)", () => {
   const allow = [
     { ruling: "scale 0.8 back line-height", scale: 0.8, part: "back", property: "line-height", v138: "14.4px", kit: "17.6px" },

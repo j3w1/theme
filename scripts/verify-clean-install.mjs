@@ -73,6 +73,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3ToggleButton: 9 * 1024, // measured 8067 B
   J3ButtonGroup: 3 * 1024, // measured 2054 B
   J3Select: 23 * 1024, // measured 21030 B including J3Popover and its scroll area
+  J3TimePicker: 24 * 1024, // measured 21443 B in hosted clean-install-proof (+10 % = 23588 B, next KiB; composes J3Popover and J3ScrollArea)
   // C2 components (C2 coordinator).
   J3Text: 3 * 1024, // measured 2556 B
   J3RelativeTime: 6 * 1024, // measured 4838 B
@@ -98,6 +99,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3PlatformMark: 33 * 1024, // measured 30444 B (+10 % = 33489 B, next KiB): includes the full v1.38 brand artwork register (brand-paths.json + reference outlines + platform stroke paths), A40 app-scoped brand registry, root SVG validator, and J3Icon grid fallback
   J3BarcodeLabel: 11 * 1024, // measured 9724 B (+10 % = 10697 B, next KiB): includes zero-dependency CODE128 auto encoder, pHYs PNG dpi writer, SVG recorder and local logo crop
   // C6 components (C5/C6 coordinator).
+  J3Code: 22 * 1024, // measured 19689 B (+10 % = 21658 B, next KiB; includes J3Button, J3Icon, J3CopyButton and J3ScrollArea)
   J3DiffView: 11 * 1024, // measured 9466 B (+10 % = 10413 B, next KiB; includes J3ScrollArea)
   J3Terminal: 10 * 1024, // measured 8520 B (+10 % = 9372 B, next KiB; includes J3ScrollArea)
 };
@@ -528,6 +530,9 @@ export default defineConfig({
       <J3Select label="Supplier" :options="['Lin', { label: 'Chen', disabled: true }]" model-value="Lin" searchable :open="false" @update:open="(open: boolean) => open" @select="(item: unknown) => item">
         <template #option="{ option, selected }">{{ selected ? '✓ ' : '' }}{{ typeof option === 'object' ? option.label : option }}</template>
       </J3Select>
+      <J3TimePicker model-value="09:30" label="Start time" :minute-step="30" @update:model-value="(value: string) => value" />
+      <J3TimePicker mode="duration" model-value="1 h" label="Break reminder" />
+      <J3TimePicker mode="range" label="Quiet hours" start="22:00" end="07:00" :days="[1, 2, 3, 4, 5]" @update:days="(days: number[]) => days.length" />
       <!-- C2 components (C2 coordinator). -->
       <J3Text kind="h2" tone="bright" text="Shipment 4471" />
       <J3Text kind="small" tone="waiting" :text="-1280.5" truncate lang="en" :selectable="false" />
@@ -567,6 +572,8 @@ export default defineConfig({
       <J3PlatformMark platform="github" :brand="false" />
       <J3BarcodeLabel kind="barcode" code="NP00012345A" name="Taza de cerámica roja 350 ml" category="陶瓷杯" language="zh" />
       <!-- C6 components (C5/C6 coordinator). -->
+      <J3Code lang="ts" language="TypeScript" label="dispatch.ts" text="const pickup = { order: 'R22', boxes: 12 };" line-numbers :highlights="[1]" @copy="(value: string) => value" @error="(err: unknown) => err" />
+      <J3Code inline lang="ts" text="packages/ui/src/index.ts" />
       <J3DiffView label="Token diff" language="css" :lines="[{ kind: 'remove', line: 13, text: '--thumb: 6px;', mark: '6px' }, { kind: 'add', line: 13, text: '--thumb: 4px;', mark: '4px' }]" split />
       <J3Terminal label="Build output" :height="120" cursor running="Running checks" :lines="[{ prompt: { branch: 'main' }, cmd: 'pnpm test' }, { parts: [['ok', 'ok']] }, { progress: 75, label: 'Pack', detail: '1.2 s' }, { blank: true }, { level: 'ok', text: 'Done' }]" />
     </J3Stack>
@@ -631,6 +638,7 @@ import type { J3CopyButtonProps, J3CopyButtonState } from "@j3w1/ui";
 import type { J3ToggleButtonProps } from "@j3w1/ui";
 import type { J3ButtonGroupProps } from "@j3w1/ui";
 import type { J3SelectProps } from "@j3w1/ui";
+import type { J3TimePickerMode, J3TimePickerOption, J3TimePickerProps } from "@j3w1/ui";
 // C2 components: one import type statement each (C2 coordinator).
 import type { J3TextKind, J3TextProps, J3TextTone } from "@j3w1/ui";
 import type { J3RelativeTimeProps } from "@j3w1/ui";
@@ -657,6 +665,7 @@ import type { J3WaitStateProps } from "@j3w1/ui";
 import { registerMarks, type J3MarkInput, type J3PlatformMarkProps } from "@j3w1/ui";
 import type { J3BarcodeError, J3BarcodeLabelKind, J3BarcodeLabelMethods, J3BarcodeLabelProps, J3BarcodeLanguage, J3BarcodeSymbology } from "@j3w1/ui";
 // C6 components: one import type statement each (C5/C6 coordinator).
+import type { J3CodeEvents, J3CodeProps, J3CodeSlots, J3CodeTab } from "@j3w1/ui";
 import type { J3DiffLine, J3DiffLineKind, J3DiffViewProps } from "@j3w1/ui";
 import type { J3TerminalLine, J3TerminalProps, J3TerminalTone } from "@j3w1/ui";
 
@@ -755,6 +764,26 @@ export const groupNumber: J3ButtonGroupProps = { label: 1 };
 export const selectProps: J3SelectProps<number> = { label: "Supplier", options: [{ label: "Lin", value: 1 }], modelValue: 1, searchable: true, open: false };
 // @ts-expect-error A numeric selection cannot be a string.
 export const selectText: J3SelectProps<number> = { modelValue: "Lin" };
+export const timePickerMode: J3TimePickerMode = "range";
+export const timePickerOption: J3TimePickerOption = { value: "30m", label: "30 min" };
+export const timePickerProps: J3TimePickerProps = {
+  modelValue: "14:15",
+  mode: timePickerMode,
+  use24h: true,
+  minuteStep: 30,
+  options: [timePickerOption],
+  start: "22:00",
+  end: "07:00",
+  days: [1, 2, 3, 4, 5],
+  showDays: true,
+  label: "Quiet hours",
+  disabled: false,
+  readonly: false,
+  required: false,
+  error: "",
+};
+// @ts-expect-error J3TimePicker mode is a closed list.
+export const badTimePickerMode: J3TimePickerProps = { mode: "clock" };
 // C2 components: props checks (C2 coordinator).
 export const textKind: J3TextKind = "small";
 export const textTone: J3TextTone = "violet";
@@ -855,6 +884,12 @@ export const barcodeEan: J3BarcodeLabelProps = { symbology: "EAN13" };
 // @ts-expect-error J3BarcodeLabel kind is barcode or mark only.
 export const barcodePoster: J3BarcodeLabelProps = { kind: "poster" };
 // C6 components: props checks (C5/C6 coordinator).
+export const codeTab: J3CodeTab = { label: "Script", text: "const x = 1;", lang: "ts", highlights: [1] };
+export const codeProps: J3CodeProps = { text: "const x = 1;", lang: "ts", language: "TypeScript", label: "app.ts", lineNumbers: true, highlights: [1], tabs: [codeTab], inline: false, copyable: true, wrap: false, selectable: "all" };
+export type CodeEvents = J3CodeEvents;
+export type CodeSlots = J3CodeSlots;
+// @ts-expect-error J3Code lineNumbers is a boolean.
+export const invalidCodeLineNumbers: J3CodeProps = { lineNumbers: "yes" };
 export const diffKind: J3DiffLineKind = "change";
 export const diffLine: J3DiffLine = { kind: diffKind, line: 13, text: "workers = 4", mark: "4" };
 export const diffViewProps: J3DiffViewProps = { lines: [diffLine], label: "Patch", language: "ts", split: true, selectable: "all" };

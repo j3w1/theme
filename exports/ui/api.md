@@ -529,6 +529,35 @@ Import from `@j3w1/ui`.
 | `select` | `option: J3SelectItem` |
 | `update:open` | `open: boolean` |
 
+## J3TimePicker
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `modelValue` | `string` | No | — |
+| `mode` | `"time" \| "duration" \| "range"` | No | `"time"` |
+| `use24h` | `boolean` | No | `true` |
+| `minuteStep` | `number` | No | `30` |
+| `options` | `readonly (string \| { value?: string; label?: string })[]` | No | — |
+| `start` | `string` | No | `"22:00"` |
+| `end` | `string` | No | `"07:00"` |
+| `days` | `readonly number[]` | No | — |
+| `showDays` | `boolean` | No | `true` |
+| `label` | `string` | No | — |
+| `disabled` | `boolean` | No | `false` |
+| `readonly` | `boolean` | No | `false` |
+| `required` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `value: string` |
+| `update:start` | `value: string` |
+| `update:end` | `value: string` |
+| `update:days` | `value: number[]` |
+
 ## J3VirtualList
 
 Import from `@j3w1/ui`.
@@ -1037,6 +1066,33 @@ Import from `@j3w1/ui`.
 | `render` | — | `Promise<void>` |
 | `toBlob` | — | `Promise<Blob \| null>` |
 | `toSVG` | — | `string` |
+
+## J3Code
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `text` | `string` | No | — |
+| `lang` | `string` | No | — |
+| `language` | `string` | No | — |
+| `label` | `string` | No | `"Example"` |
+| `lineNumbers` | `boolean` | No | `false` |
+| `highlights` | `readonly number[]` | No | — |
+| `tabs` | `readonly J3CodeTab[]` | No | — |
+| `inline` | `boolean` | No | `false` |
+| `copyable` | `boolean` | No | `true` |
+| `wrap` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+
+| Event | Payload |
+| --- | --- |
+| `copy` | `value: string` |
+| `error` | `error: unknown` |
 
 ## J3DiffView
 
