@@ -118,18 +118,24 @@ test("the layered v5 token projection matches the frozen v1.38 bundle", async ()
       profiles.push(rule);
     }
   }
-  // Issue #262 (A29) adds the 1.25, 1.5 and 1.75 dppx --hair steps in CSS
-  // (v1.38 set --hair to 1/devicePixelRatio at runtime, so the frozen static
-  // media fixture only carries 2dppx and 3dppx).
-  const a29Media = {
-    "(min-resolution: 1.25dppx)": { "--hair": "0.8px" },
-    "(min-resolution: 1.5dppx)": { "--hair": "0.666667px" },
-    "(min-resolution: 1.75dppx)": { "--hair": "0.571429px" },
+  // Issue #262 (A29) adds the 1.25, 1.5 and 1.75 dppx --hair steps in CSS, and
+  // issue #273 (A32) emits all five steps as exact calc(1px / N) values,
+  // overriding the frozen static fixture's rounded 2dppx and 3dppx entries.
+  const hairMedia = {
+    "(min-resolution: 1.25dppx)": { "--hair": "calc(1px / 1.25)" },
+    "(min-resolution: 1.5dppx)": { "--hair": "calc(1px / 1.5)" },
+    "(min-resolution: 1.75dppx)": { "--hair": "calc(1px / 1.75)" },
+    "(min-resolution: 2dppx)": { "--hair": "calc(1px / 2)" },
+    "(min-resolution: 3dppx)": { "--hair": "calc(1px / 3)" },
   };
-  for (const query of Object.keys(a29Media)) {
+  for (const query of [
+    "(min-resolution: 1.25dppx)",
+    "(min-resolution: 1.5dppx)",
+    "(min-resolution: 1.75dppx)",
+  ]) {
     assert.ok(!Object.hasOwn(media, query), `the frozen bundle does not set ${query}`);
   }
-  const expectedMedia = { ...media, ...a29Media };
+  const expectedMedia = { ...media, ...hairMedia };
   assert.deepEqual(overrides, expectedMedia);
   assert.deepEqual(Object.keys(overrides), [
     "(width > 1440px)",
