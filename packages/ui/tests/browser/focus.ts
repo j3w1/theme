@@ -6,6 +6,7 @@ import UI, {
 // C1 components: one import statement each (C1 coordinator).
 import { J3Field, J3Fieldset } from "../../src/index";
 // C2 components: one import statement each (C2 coordinator).
+import { J3Breadcrumbs, J3SkipLink } from "../../src/index";
 
 // One instance of every component in the focus table, each in a box named after it, so the check can find each part the focus
 // table lists. A standalone J3Button is the reference for the popover's default trigger.
@@ -38,4 +39,18 @@ createApp(() => [
   box("J3Field", h(J3Field, { label: "Branch", hint: "Protected default." }, { default: ({ id }: { id: string }) => h("output", { id }, "main") })),
   box("J3Fieldset", h(J3Fieldset, { legend: "Release target" }, () => h("span", "Deploy docs"))),
   // C2 components (C2 coordinator).
+  // The skip link is hidden and takes no pointer until it has focus, so the shared mouse-press step could never press it.
+  // This box alone keeps it in its focused look at rest (setup only; the keyboard ring is the component's own), so the
+  // press lands: it moves focus to the target, and the link shows no ring.
+  box("J3SkipLink", [
+    h("style", ".j3-skip-link-pressable .j3-skip-link:not(:focus) { clip-path: none; pointer-events: auto; }"),
+    h("div", { class: "j3-skip-link-pressable", style: "position: relative; height: 32px" }, [h(J3SkipLink, { href: "#focus-skip-target" })]),
+    h("p", { id: "focus-skip-target", style: "margin: 0" }, "Main content"),
+  ]),
+  // One level link and the collapse button: the walk names a stop by its part, so a second link would read as a repeat.
+  box("J3Breadcrumbs", h(J3Breadcrumbs, { items: [
+    { label: "Theme", href: "#focus-crumb-theme" },
+    { hidden: [{ label: "Components", href: "#focus-crumb-components" }] },
+    { label: "J3TimePicker" },
+  ] })),
 ]).use(UI).mount(target);

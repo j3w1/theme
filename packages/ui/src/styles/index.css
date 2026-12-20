@@ -57,6 +57,9 @@
   :where(:is(.j3-field, .j3-fieldset)[data-j3-selectable="false"]) { user-select: none; }
   :where(:is(.j3-field, .j3-fieldset)[data-j3-selectable="all"]) { user-select: all; }
   /* C2 selectable roots (C2 coordinator): the same three rules for C2 root classes. */
+  :where(:is(.j3-skip-link, .j3-breadcrumbs)[data-j3-selectable="true"]) { user-select: text; }
+  :where(:is(.j3-skip-link, .j3-breadcrumbs)[data-j3-selectable="false"]) { user-select: none; }
+  :where(:is(.j3-skip-link, .j3-breadcrumbs)[data-j3-selectable="all"]) { user-select: all; }
   :where(.j3-provider, .j3-selectable, .j3-stack, .j3-cluster, .j3-grid, .j3-scroll-area) :is(input, textarea, [contenteditable]:not([contenteditable="false"])),
   :is(input, textarea, [contenteditable]:not([contenteditable="false"])).j3-selectable {
     user-select: text;
@@ -789,3 +792,183 @@
 }
 
 /* C2 components, navigation, layout, text and overlays (C2 coordinator): each in its own @layer j3.components block. */
+
+/* J3SkipLink: v1.38's skip link (C2 row 12), its final computed cascade measured in Chromium in its own context (A15):
+   absolute at 4 px from the top-left of its positioned ancestor, above the page, and clipped to nothing with no pointer
+   events until it has focus. Focused: a 24 px box, 0 / 10 px padding, a 1 px v5 control frame on the v5 primary fill,
+   12 px / 18 px bold v5 heading text, and the link focus ring (1 px solid v5 focus red, 2 px outside). The fill and frame
+   change with v5.motion-quick, as v1.38's links do. Text sizes are rem (A16). */
+@layer j3.components {
+  .j3-skip-link {
+    position: absolute;
+    top: var(--v5-size-space-4);
+    left: var(--v5-size-space-4);
+    z-index: 20;
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    height: var(--v5-size-control-height);
+    max-width: 100%;
+    padding: 0 var(--v5-size-space-10);
+    border: 0 none;
+    border-radius: var(--radius-none);
+    background-color: var(--color-v5-message-own);
+    color: var(--color-v5-heading);
+    font-family: var(--v5-type-mono);
+    font-size: 0.75rem;
+    font-weight: var(--font-weight-bold);
+    line-height: 1.125rem;
+    letter-spacing: normal;
+    text-decoration: none;
+    box-shadow: none;
+    outline: 0;
+    transition:
+      background-color var(--v5-motion-quick),
+      border-color var(--v5-motion-quick),
+      color var(--v5-motion-quick);
+  }
+  .j3-skip-link:not(:focus) {
+    clip-path: inset(50%);
+    pointer-events: none;
+  }
+  .j3-skip-link:focus {
+    border: var(--v5-size-hair) solid var(--color-v5-control);
+    background-color: var(--color-v5-primary);
+  }
+  .j3-skip-link:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: 2px;
+  }
+  /* A refused destination: the text without a link, never shown (it takes no focus). */
+  .j3-skip-link--plain {
+    color: inherit;
+    cursor: default;
+  }
+}
+
+/* J3Breadcrumbs: v1.38's trail (C2 row 14), its final computed cascade measured in Chromium (A15). One wrapping row of
+   levels, 4 px between lines and 8 px between items, aligned on their text baseline, in 11 px / 18 px mono v5 muted;
+   links in v5 link with no underline; the current page bold in v5 heading; a 10 px chevron between levels in the row's
+   colour. Links take the link focus ring: 1 px solid v5 focus red, 2 px outside. The collapse button is a tertiary
+   icon-only J3Button drawn as v1.38's trail draws it: a 24 px square with no frame, its 18 px three-dot glyph in v5 icon,
+   v5 text at rest, the v5 selected fill with v5 heading on hover and keyboard focus, and J3Button's own ring. A trail
+   with the button centres its levels on the button's line. Text sizes are rem (A16). */
+@layer j3.components {
+  .j3-breadcrumbs {
+    display: block;
+    min-width: 0;
+    color: var(--color-v5-muted);
+    font-family: var(--v5-type-mono);
+    font-size: var(--v5-type-font-caption);
+    font-weight: var(--font-weight-regular);
+    line-height: 1.125rem;
+    letter-spacing: normal;
+  }
+  .j3-breadcrumbs > .j3-breadcrumbs-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--v5-size-space-4) var(--v5-size-space-8);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .j3-breadcrumbs > .j3-breadcrumbs-list--collapsed { align-items: center; }
+  .j3-breadcrumbs .j3-breadcrumbs-item {
+    display: flex;
+    align-items: inherit;
+    gap: var(--v5-size-space-8);
+    min-width: 0;
+  }
+  .j3-breadcrumbs .j3-breadcrumbs-separator {
+    width: 10px;
+    height: 10px;
+  }
+  /* A link's underline is v1.38's reading-link strip (html:3226-3232): one screen pixel (--link-underline-width) in v5
+     link at 60 %, full on hover and focus, drawn as a background so it sits clear of the text; LinkText in forced
+     colours. */
+  .j3-breadcrumbs .j3-breadcrumbs-link {
+    --_j3-breadcrumbs-ink: color-mix(in srgb, var(--color-v5-link) 60%, transparent);
+    display: inline-flex;
+    align-items: center;
+    color: var(--color-v5-link);
+    text-decoration: none;
+    outline: 0;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    background-image: linear-gradient(var(--_j3-breadcrumbs-ink) 0 var(--link-underline-width), transparent var(--link-underline-width));
+    background-size: calc(100% - 0.25em) 8px;
+    background-position: 0.125em calc(50% + 0.36em + 0.24em + 4px);
+    background-repeat: no-repeat;
+    background-origin: content-box;
+  }
+  .j3-breadcrumbs .j3-breadcrumbs-link:focus { --_j3-breadcrumbs-ink: var(--color-v5-link); }
+  @media (hover: hover) {
+    .j3-breadcrumbs .j3-breadcrumbs-link:hover { --_j3-breadcrumbs-ink: var(--color-v5-link); }
+  }
+  @media (forced-colors: active) {
+    .j3-breadcrumbs .j3-breadcrumbs-link { --_j3-breadcrumbs-ink: LinkText; }
+  }
+  .j3-breadcrumbs .j3-breadcrumbs-link:focus-visible,
+  .j3-breadcrumbs .j3-breadcrumbs-parent:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: 2px;
+  }
+  .j3-breadcrumbs .j3-breadcrumbs-current {
+    color: var(--color-v5-heading);
+    font-weight: var(--font-weight-bold);
+  }
+  /* On a coarse pointer a parent level with no link is a button, as v1.38 draws it: text only, in ui text on the
+     trail's line. */
+  .j3-breadcrumbs .j3-breadcrumbs-parent {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-none);
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: var(--v5-type-font-ui);
+    cursor: pointer;
+    outline: 0;
+  }
+  /* Touch reach (v1.38 html:5364-5381, WCAG 2.2 target size): on a coarse pointer the parent level, the trail's only
+     control there, answers across at least 24 x 24 px through a transparent extension. A trail packs its levels, so
+     the extension adds no reach beyond the level's own box. */
+  @media (pointer: coarse) {
+    .j3-breadcrumbs .j3-breadcrumbs-parent-item > :is(a, button) { position: relative; }
+    .j3-breadcrumbs .j3-breadcrumbs-parent-item > :is(a, button)::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, var(--v5-size-control-height));
+      height: max(100%, var(--v5-size-control-height));
+      transform: translate(-50%, -50%);
+    }
+  }
+  .j3-breadcrumbs .j3-breadcrumbs-more {
+    width: var(--v5-size-control-height);
+    height: var(--v5-size-control-height);
+    padding: 0;
+    border: 0;
+    background-color: transparent;
+    color: var(--color-v5-text);
+  }
+  .j3-breadcrumbs .j3-breadcrumbs-more > .j3-breadcrumbs-more-glyph {
+    width: 18px;
+    height: 18px;
+    color: var(--color-v5-icon);
+  }
+  .j3-breadcrumbs .j3-breadcrumbs-more:focus-visible:not(:disabled) {
+    background-color: var(--color-v5-selected);
+    color: var(--color-v5-heading);
+  }
+  @media (hover: hover) {
+    .j3-breadcrumbs .j3-breadcrumbs-more:hover:not(:disabled) {
+      background-color: var(--color-v5-selected);
+      color: var(--color-v5-heading);
+    }
+  }
+}

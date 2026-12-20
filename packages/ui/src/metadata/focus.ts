@@ -56,6 +56,14 @@ export const focusRings = {
   J3Field: [],
   J3Fieldset: [],
   // C2 components (C2 coordinator).
+  // Links take v1.38's link ring, 1 px solid at 2 px outside (html:3424), measured on the skip link and a trail link.
+  J3SkipLink: [
+    { part: "The link, shown while it has focus", selector: "a.j3-skip-link", ring: { offset: 2 } },
+  ],
+  J3Breadcrumbs: [
+    { part: "Each level's link", selector: "a.j3-breadcrumbs-link", ring: { offset: 2 } },
+    { part: "The collapse button", selector: ".j3-breadcrumbs-more", ring: "J3Button" },
+  ],
 } as const satisfies Record<string, readonly J3FocusPart[]>;
 
 export type J3FocusTableComponent = keyof typeof focusRings;

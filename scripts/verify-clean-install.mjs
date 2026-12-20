@@ -53,6 +53,8 @@ const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Field: 3 * 1024, // measured 2531 B
   J3Fieldset: 3 * 1024, // measured 2069 B
   // C2 components (C2 coordinator).
+  J3SkipLink: 3 * 1024, // measured 2644 B
+  J3Breadcrumbs: 10 * 1024, // measured 8857 B: its collapse button is a J3Button, which brings J3Icon's path data and the row look
 };
 
 const COMPACT_DENSITY = {
@@ -282,6 +284,10 @@ export default defineConfig({
         </J3Field>
       </J3Fieldset>
       <!-- C2 components (C2 coordinator). -->
+      <J3SkipLink href="#main" label="Skip to content" />
+      <J3Breadcrumbs :items="[{ label: 'Library', href: '#library' }, { hidden: [{ label: 'Gallery', href: '#gallery' }] }, 'Workboard']" @select="(item) => item">
+        <template #item="{ item }">{{ typeof item === "string" ? item : item.label }}</template>
+      </J3Breadcrumbs>
     </J3Stack>
   </J3Provider>
 </template>
@@ -331,6 +337,8 @@ import type { J3ButtonProps, J3ButtonVariant } from "@j3w1/ui";
 import type { J3FieldControl, J3FieldProps } from "@j3w1/ui";
 import type { J3FieldsetProps } from "@j3w1/ui";
 // C2 components: one import type statement each (C2 coordinator).
+import type { J3SkipLinkProps } from "@j3w1/ui";
+import type { J3BreadcrumbItem, J3BreadcrumbsProps } from "@j3w1/ui";
 
 declare module "@j3w1/ui" {
   interface J3ProviderProps {
@@ -378,6 +386,13 @@ export const fieldsetProps: J3FieldsetProps = { legend: "Release target", disabl
 // @ts-expect-error J3Fieldset disabled is a boolean.
 export const lockedText: J3FieldsetProps = { legend: "Release target", disabled: "yes" };
 // C2 components: props checks (C2 coordinator).
+export const skipLinkProps: J3SkipLinkProps = { href: "#main", label: "Skip to content", selectable: false };
+// @ts-expect-error J3SkipLink's label is text, not a node.
+export const skipLinkNode: J3SkipLinkProps = { label: 1 };
+export const breadcrumbItems: J3BreadcrumbItem[] = ["Home", { label: "Projects", href: "/projects" }, { hidden: [{ label: "Theme" }] }];
+export const breadcrumbsProps: J3BreadcrumbsProps = { items: breadcrumbItems, selectable: "all" };
+// @ts-expect-error J3Breadcrumbs needs its items.
+export const breadcrumbsEmpty: J3BreadcrumbsProps = {};
 // @ts-expect-error Layout justify takes CSS keywords, not the shorthand "between".
 export const shorthand: J3LayoutJustify = "between";
 // @ts-expect-error J3Icon has no colour of its own; its container supplies the role.

@@ -1,0 +1,29 @@
+import type { J3Selectable } from "../config";
+import type { ComponentMetadata } from "./component";
+
+// J3SkipLink: the frozen v1.38 kit's skip link (layout.js J3SkipLink).
+
+export interface J3SkipLinkProps {
+  /** Where the link goes, usually the id of the main content: "#main". A refused destination renders plain text. */
+  href?: string;
+  /** The link text. */
+  label?: string;
+  selectable?: J3Selectable;
+}
+
+export const skipLinkDefaults = {
+  href: "#main",
+  label: "Skip to content",
+  selectable: undefined,
+} as const satisfies Partial<J3SkipLinkProps>;
+
+export const skipLinkMetadata = {
+  props: {
+    href: { required: false, type: "string", default: skipLinkDefaults.href },
+    label: { required: false, type: "string", default: skipLinkDefaults.label },
+    selectable: { required: false, type: 'boolean | "all"' },
+  },
+  slots: {},
+  events: {},
+  methods: {},
+} satisfies ComponentMetadata<J3SkipLinkProps, Record<never, never>, Record<never, never>>;
