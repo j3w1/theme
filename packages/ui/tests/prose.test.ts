@@ -190,7 +190,7 @@ it("renders on the server without window and hydrates without mismatch warnings"
 });
 
 it("J3Prose draws the fenced-code title bar on the D-060 strip role, never the pointer hover role (A17)", () => {
-  const css = readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../src/styles/index.css"), "utf8");
+  const css = readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../src/styles/components/j3prose.css"), "utf8");
   const from = css.indexOf(".j3-prose .j3-prose-code-bar {");
   expect(from).toBeGreaterThan(-1);
   const rule = css.slice(from, css.indexOf("}", from));

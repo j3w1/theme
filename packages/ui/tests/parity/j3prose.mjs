@@ -10,6 +10,7 @@
 // 1 capture w412-touch-dpr2-s0.8 varies in whole-pixel placement between runs and stays unpinned per A54)
 // has equal computed values except the 2 CSS px root height from v1.38's .component-doc .source margin reset (A25.3(a) / A15).
 const card = "#states .state-render";
+const A25_3A_CAUSE = "v1.38's docs page resets .component-doc .source margin to 0 (html:5662), which is docs-page layout (A15); the kit keeps the component's 14 px 0 margin (html:409), so the Markdown root is 2 CSS px taller";
 const kit = "#parity .j3-prose";
 
 // A25.3(a,c): integer DPR 1 and 2 captures where every pixel above the fenced code block is 0 changed and every pixel
@@ -127,8 +128,6 @@ export default {
     // fenced code, table, callout) in its usage frame; no v1.38 specimen holds a task item or a rule.
     markdown: { inventory: "Standard (68 ch)", drive: "rest", v138: "#example .usage-spec > .j3-prose", kit },
   },
-  // A25.3(a), A15. The docs page resets .source's margins. In the kit the 14px margin collapses
-  // with the adjacent 12px flow gap. Remove these pins when the specimen leaves .component-doc.
   // A25.3(b) / A32.4. At 412px and scale 2 (w412-dpr{1,1.25,1.5,2}-s2, w412-touch-dpr{1,2}-s2) the tool
   // cannot tile a crop that runs below the viewport; those 6 captures are not comparable and stay unpinned.
   allow: [
@@ -138,24 +137,39 @@ export default {
       [1, 454.765625, 456.765625],
       [2, 731.546875, 733.546875],
       [2, 856.328125, 858.328125],
-    ].map(([scale, v138, kitHeight]) => ({
-      ruling: "A25.3(a) / A15: remove when the docs .source margin reset no longer applies",
+    ].map(([scale, v138, kitHeight], i) => ({
+      id: `a25-3a-markdown-root-height-${i + 1}`,
+      ruling: "A25.3(a) / A15",
+      cause: A25_3A_CAUSE,
+      removalTrigger: "permanent",
       state: "markdown", part: "root", property: "height", scale, v138, kit: kitHeight,
     })),
     {
-      ruling: "A25.3(a,c): held J3Code toolbar/syntax and 2 px .source margin shift; remove when J3Code lands (C6) or the docs .source margin reset ends",
+      id: "a25-3ac-markdown-clean-pixels",
+      ruling: "A25.3(a,c)",
+      cause: "J3Code's toolbar and syntax colours inside the fenced block are held until J3Code lands (A25.3(c)), and every row below the fence sits 2 CSS px lower from the docs page's .source margin reset (A25.3(a)); 0 changed pixels above the fence and 0 below it after the shift",
+      removalTrigger: 296,
       state: "markdown", pixels: markdownCleanPixels,
     },
     {
-      ruling: "A25.3(a,c) + A26.2 / A32.3: held J3Code + 2 px margin shift + 1-level link-underline antialias above fence (max delta 1, 0 below); remove when J3Code lands (C6) or the docs .source margin reset ends",
+      id: "a25-3ac-a26-2-markdown-antialias-pixels",
+      ruling: "A25.3(a,c) + A26.2 / A32.3",
+      cause: "The held J3Code fence (A25.3(c)) and the 2 CSS px .source margin shift (A25.3(a)), plus link-underline gradient antialiasing above the fence with max channel delta 1 (A26.2 / A32.3); 0 changed pixels below the fence after the shift",
+      removalTrigger: 296,
       state: "markdown", pixels: markdownAntialiasPixels,
     },
     {
-      ruling: "A25.3(a,c) + A29 / A32.1 / A32.3: held J3Code + 2 px margin shift + A29 fractional title-line hairline step at 1.5 dppx (max delta 1 elsewhere); remove when J3Code lands (C6) or the docs .source margin reset ends",
+      id: "a25-3ac-a29-markdown-dpr1-5-pixels",
+      ruling: "A25.3(a,c) + A29 / A32.1 / A32.3",
+      cause: "The held J3Code fence (A25.3(c)) and the 2 CSS px .source margin shift (A25.3(a)), plus the A29 title-line hairline step at 1.5 dppx, where v1.38 draws 1 CSS px and the kit 1 device px (max channel delta 1 elsewhere)",
+      removalTrigger: 296,
       state: "markdown", pixels: markdownDpr15HairlinePixels,
     },
     {
-      ruling: "A25.3(a,c) + A29 / A32.1 / A32.2 / A32.3: held J3Code + 2 px margin shift (2.5 device px below fence at 1.25 dppx) + A29 fractional title-line hairline step (max delta 1 elsewhere); remove when J3Code lands (C6) or the docs .source margin reset ends",
+      id: "a25-3ac-a29-markdown-dpr1-25-pixels",
+      ruling: "A25.3(a,c) + A29 / A32.1 / A32.2 / A32.3",
+      cause: "The held J3Code fence (A25.3(c)) and the 2 CSS px .source margin shift (A25.3(a)), 2.5 device px below the fence at 1.25 dppx, plus the A29 title-line hairline step where v1.38 draws 1 CSS px and the kit 1 device px (max channel delta 1 elsewhere)",
+      removalTrigger: 296,
       state: "markdown", pixels: markdownDpr125ShiftPixels,
     },
   ],
