@@ -2521,6 +2521,132 @@
           }
         }
       },
+      "print-surface": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1,
+            1,
+            1
+          ],
+          "alpha": 1,
+          "hex": "#ffffff"
+        },
+        "$description": "Theme 5.0 colour role print-surface: approved white surface of printed artefacts only (J3BarcodeLabel canvas and print label); never an interface surface (D-064).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-064"
+            }
+          }
+        }
+      },
+      "aliwangwang": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0863,
+            0.4588,
+            0.7961
+          ],
+          "alpha": 1,
+          "hex": "#1675cb"
+        },
+        "$description": "Theme 5.0 brand identity colour role aliwangwang (#1675cb): brand mark only, never text (D-065).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-065"
+            }
+          }
+        }
+      },
+      "diff-remove-text": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1,
+            0.6157,
+            0.6
+          ],
+          "alpha": 1,
+          "hex": "#ff9d99"
+        },
+        "$description": "Theme 5.0 colour role diff-remove-text (#ff9d99): foreground text of a removed diff line in J3DiffView on color.v5.diff-remove (D-066).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-066"
+            }
+          }
+        }
+      },
+      "diff-word-add": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1216,
+            0.3529,
+            0.1961
+          ],
+          "alpha": 1,
+          "hex": "#1f5a32"
+        },
+        "$description": "Theme 5.0 colour role diff-word-add (#1f5a32): changed-word highlight fill inside an added diff line in J3DiffView behind color.v5.heading (D-067).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-067"
+            }
+          }
+        }
+      },
+      "diff-word-remove": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.4784,
+            0.1216,
+            0.1098
+          ],
+          "alpha": 1,
+          "hex": "#7a1f1c"
+        },
+        "$description": "Theme 5.0 colour role diff-word-remove (#7a1f1c): changed-word highlight fill inside a removed diff line in J3DiffView behind color.v5.heading (D-068).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-068"
+            }
+          }
+        }
+      },
+      "terminal-text": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9647,
+            0.7569,
+            0.7647
+          ],
+          "alpha": 1,
+          "hex": "#f6c1c3"
+        },
+        "$description": "Theme 5.0 colour role terminal-text (#f6c1c3): plain terminal output line text and root foreground in J3Terminal on color.v5.canvas (D-069).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-069"
+            }
+          }
+        }
+      },
       "typing-pill": {
         "$value": "{color.primitive.ramp.wine-100}",
         "$description": "Theme 5.0 colour role typing-pill aliasing ramp step wine-100: the fill of the three-dot typing indicator pill in J3MessageList; its own role, separate from color.v5.hover, color.v5.strip and color.v5.zebra at the same hex; bright dots color.v5.bright on it pass at 10.45:1 (D-070).",

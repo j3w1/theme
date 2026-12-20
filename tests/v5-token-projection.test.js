@@ -94,14 +94,31 @@ test("the layered v5 token projection matches the frozen v1.38 bundle", async ()
   assert.equal(root["--divider-start"], d062["--on-hover"]);
   assert.equal(root["--diff-remove"], d062["--on-press"]);
   for (const name of Object.keys(d062)) assert.ok(!Object.hasOwn(root, name), `the frozen bundle does not set ${name}`);
-  // D-070, D-071 and D-072 add v1.38's typing pill (#0d0707, wine-100), jump-to-latest
-  // unread count badge (#9e1d1a), and 2x2 media grid +N scrim (rgb(0 0 0 / 55%)) as
-  // approved v5 roles (Analyst A43, census v15 rows 104-106).
+  // D-064 adds the approved white print surface for J3BarcodeLabel canvas and
+  // print labels only (A38, value census v12 row 98; i6.css:36, media.css:5).
+  const d064 = { "--print-surface": "#ffffff" };
+  for (const name of Object.keys(d064)) assert.ok(!Object.hasOwn(root, name), `the frozen bundle does not set ${name}`);
+  // D-065 adds AliWangwang's brand-mark identity colour beside the platform
+  // tokens (A38, value census v12 row 99; icons-i6.js:82, mark only).
+  const d065 = { "--aliwangwang": "#1675cb" };
+  for (const name of Object.keys(d065)) assert.ok(!Object.hasOwn(root, name), `the frozen bundle does not set ${name}`);
+  // D-066..D-068 add J3DiffView's removed-line text and added/removed word
+  // highlight colours (A39, value census v13 rows 100-102;
+  // docs-site-v1.38.html lines 584, 2262 and 2263).
+  const d066 = { "--diff-remove-text": "#ff9d99" };
+  const d067 = { "--diff-word-add": "#1f5a32" };
+  const d068 = { "--diff-word-remove": "#7a1f1c" };
+  // D-069 adds J3Terminal's plain output line and root text colour (A41, value
+  // census v14 row 103; docs-site-v1.38.html line 577).
+  const d069 = { "--terminal-text": "#f6c1c3" };
+  // D-070..D-072 add J3MessageList typing pill (#0d0707, wine-100), jump-to-latest
+  // unread count badge (#9e1d1a), and J3MessageBubble 2x2 media grid +N scrim
+  // (rgb(0 0 0 / 55%)) as approved v5 roles (Analyst A43, census v15 rows 104-106).
   const d070 = { "--typing-pill": "var(--wine-100)" };
   assert.equal(root["--hover"], d070["--typing-pill"]);
   const d071 = { "--latest-count": "#9e1d1a" };
   const d072 = { "--media-scrim": "rgb(0 0 0 / 55%)" };
-  for (const name of [...Object.keys(d070), ...Object.keys(d071), ...Object.keys(d072)]) {
+  for (const name of [...Object.keys(d066), ...Object.keys(d067), ...Object.keys(d068), ...Object.keys(d069), ...Object.keys(d070), ...Object.keys(d071), ...Object.keys(d072)]) {
     assert.ok(!Object.hasOwn(root, name), `the frozen bundle does not set ${name}`);
   }
   // D-056 writes the ten frozen px font sizes in rem so they follow the
@@ -112,7 +129,7 @@ test("the layered v5 token projection matches the frozen v1.38 bundle", async ()
     assert.match(root[name], /^\d+(?:\.\d+)?px$/);
     return [name, `${v138Product(rem)}rem`];
   }));
-  const expectedRoot = { ...canonical, ...root, ...d051, ...d053, ...d055, ...d061, ...d057, ...d058, ...d059, ...d060, ...d062, ...d070, ...d071, ...d072 };
+  const expectedRoot = { ...canonical, ...root, ...d051, ...d053, ...d055, ...d061, ...d057, ...d058, ...d059, ...d060, ...d062, ...d064, ...d065, ...d066, ...d067, ...d068, ...d069, ...d070, ...d071, ...d072 };
   assert.deepEqual(Object.keys(actual).sort(), Object.keys(expectedRoot).sort());
   for (const [name, value] of Object.entries(expectedRoot)) assert.equal(actual[name], value, name);
 

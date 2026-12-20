@@ -434,6 +434,12 @@
     --color-v5-strip: #0d0707;
     --color-v5-on-hover: #4a1614;
     --color-v5-on-press: #3a1110;
+    --color-v5-print-surface: #ffffff;
+    --color-v5-aliwangwang: #1675cb;
+    --color-v5-diff-remove-text: #ff9d99;
+    --color-v5-diff-word-add: #1f5a32;
+    --color-v5-diff-word-remove: #7a1f1c;
+    --color-v5-terminal-text: #f6c1c3;
     --color-v5-typing-pill: #0d0707;
     --color-v5-latest-count: #9e1d1a;
     --color-v5-media-scrim: rgb(0 0 0 / 55%);
@@ -775,6 +781,12 @@
     --strip: var(--wine-100);
     --on-hover: var(--wine-425);
     --on-press: var(--wine-375);
+    --print-surface: #ffffff;
+    --aliwangwang: #1675cb;
+    --diff-remove-text: #ff9d99;
+    --diff-word-add: #1f5a32;
+    --diff-word-remove: #7a1f1c;
+    --terminal-text: #f6c1c3;
     --typing-pill: var(--wine-100);
     --latest-count: #9e1d1a;
     --media-scrim: rgb(0 0 0 / 55%);

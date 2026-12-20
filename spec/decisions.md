@@ -66,9 +66,15 @@ ordered by topic.
 | D-059 | Theme 5.0 time underline role | accepted | 2026-12-19 | owner (j3w1, decision 236 v1.38 final look) |
 | D-060 | Theme 5.0 header strip role | accepted | 2026-12-19 | owner (j3w1, decision 236 v1.38 final look) |
 | D-062 | color.v5.on-hover and color.v5.on-press | accepted | 2026-12-19 | owner (j3w1, decision 236 v1.38 final look) |
-| D-070 | color.v5.typing-pill | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look; Analyst A43) |
-| D-071 | color.v5.latest-count | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look; Analyst A43) |
-| D-072 | color.v5.media-scrim | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look; Analyst A43) |
+| D-064 | color.v5.print-surface | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A38) |
+| D-065 | color.v5.aliwangwang | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A38) |
+| D-066 | color.v5.diff-remove-text | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A39) |
+| D-067 | color.v5.diff-word-add | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A39) |
+| D-068 | color.v5.diff-word-remove | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A39) |
+| D-069 | color.v5.terminal-text | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A41) |
+| D-070 | color.v5.typing-pill | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A43) |
+| D-071 | color.v5.latest-count | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A43) |
+| D-072 | color.v5.media-scrim | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A43) |
 
 ### Typography and density
 
@@ -1490,6 +1496,74 @@ rows 95–96 (`VALUE-CENSUS-v9.md`, sha256
 
 **Status.** accepted · 2026-12-19 · owner (j3w1, decision 236 v1.38 final look).
 
+## D-064 color.v5.print-surface
+
+**Decision.** `color.v5.print-surface` = `#ffffff`, the approved white surface
+of printed artefacts only: the `J3BarcodeLabel` canvas and the print label
+(barcode and carton). Never used for an interface surface. Numbering skips
+withdrawn D-063 (A28). Source: `design/build/v138/i6.css:36`
+(`.j3-barcode-label canvas`) and `design/build/v138/media.css:5`
+(`.j3-print-label[data-print-content=barcode]`). Census v12 row 98
+(`VALUE-CENSUS-v12.md`, sha256
+`74347beda991b4e0eeb73254f987bf6946c0b9cdb18552703927a57a43f58933`).
+
+**Status.** accepted · 2026-12-20 · owner (j3w1, decision 236 v1.38 final look, Analyst A38).
+
+## D-065 color.v5.aliwangwang
+
+**Decision.** `color.v5.aliwangwang` = `#1675cb`, the AliWangwang brand-mark
+identity colour beside the existing platform tokens: used on the brand mark
+only, never on text or interface chrome (rule 225). Source:
+`design/build/v138/icons-i6.js:82`, `SPEC-5.0-final-v2.md:1083`. Census v12 row
+99 (`VALUE-CENSUS-v12.md`, sha256
+`74347beda991b4e0eeb73254f987bf6946c0b9cdb18552703927a57a43f58933`).
+
+**Status.** accepted · 2026-12-20 · owner (j3w1, decision 236 v1.38 final look, Analyst A38).
+
+## D-066 color.v5.diff-remove-text
+
+**Decision.** `color.v5.diff-remove-text` = `#ff9d99`, the foreground text of a
+removed line in `J3DiffView` on `color.v5.diff-remove` (`#3a1110`); hue 2° (not
+orange, rule 225); contrast on `#3a1110` is `8.31:1` (passes). Source:
+`design/docs-site-v1.38.html:584` (`.j3-diff.remove`). Census v13 row 100
+(`VALUE-CENSUS-v13.md`, sha256
+`2813b8c083c58050d7e9d9845963ad9d74319c6e48943e99ae059338edab68ec`).
+
+**Status.** accepted · 2026-12-20 · owner (j3w1, decision 236 v1.38 final look, Analyst A39).
+
+## D-067 color.v5.diff-word-add
+
+**Decision.** `color.v5.diff-word-add` = `#1f5a32`, the changed-word highlight
+fill inside an added line in `J3DiffView` behind `color.v5.heading` (`#f4eeee`,
+`7.13:1`, passes). Source: `design/docs-site-v1.38.html:2262`,
+`SPEC-5.0-final-v2.md:1118`. Census v13 row 101 (`VALUE-CENSUS-v13.md`, sha256
+`2813b8c083c58050d7e9d9845963ad9d74319c6e48943e99ae059338edab68ec`).
+
+**Status.** accepted · 2026-12-20 · owner (j3w1, decision 236 v1.38 final look, Analyst A39).
+
+## D-068 color.v5.diff-word-remove
+
+**Decision.** `color.v5.diff-word-remove` = `#7a1f1c`, the changed-word
+highlight fill inside a removed line in `J3DiffView` behind `color.v5.heading`
+(`#f4eeee`, `8.97:1`, passes). Source: `design/docs-site-v1.38.html:2263`,
+`SPEC-5.0-final-v2.md:1118`. Census v13 row 102 (`VALUE-CENSUS-v13.md`, sha256
+`2813b8c083c58050d7e9d9845963ad9d74319c6e48943e99ae059338edab68ec`).
+
+**Status.** accepted · 2026-12-20 · owner (j3w1, decision 236 v1.38 final look, Analyst A39).
+
+## D-069 color.v5.terminal-text
+
+**Decision.** `color.v5.terminal-text` = `#f6c1c3`, the plain output line text
+and root foreground of `J3Terminal` on `color.v5.canvas` (`#000000`, `13.34:1`,
+passes). The v1.38 root declaration `#f2d6d8` (`design/docs-site-v1.38.html:840`)
+reaches no visible pixel because every terminal glyph renders inside
+`.j3-terminal-line` (`:577`), so one role covers both root and line text.
+Source: `design/docs-site-v1.38.html:577` (`.j3-terminal-line`). Census v14 row
+103 (`VALUE-CENSUS-v14.md`, sha256
+`e94a5c9d49a06e0a03600cd47868d0127480b12bbae4e8a63028b9588d2410ea`).
+
+**Status.** accepted · 2026-12-20 · owner (j3w1, decision 236 v1.38 final look, Analyst A41).
+
 ## D-070 color.v5.typing-pill
 
 **Decision.** `color.v5.typing-pill` = ramp step wine-100 (`#0d0707`): the fill
@@ -1500,7 +1574,7 @@ pills in chat rows), framed by 1 px `color.v5.line`. Source:
 typing pill can change independently. Bright dots (`color.v5.bright` `#ffa2a7`)
 on it pass at `10.45:1`. Census v15 row 104 (Analyst A43).
 
-**Status.** accepted · 2026-12-20 · owner (j3w1, decision 236 v1.38 final look; Analyst A43).
+**Status.** accepted · 2026-12-20 · owner (j3w1, decision 236 v1.38 final look, Analyst A43).
 
 ## D-071 color.v5.latest-count
 
@@ -1510,7 +1584,7 @@ text. Source: `design/docs-site-v1.38.html:1787`. No existing ramp step holds
 `#9e1d1a`, so the role carries its exact v1.38 value. `color.v5.heading` on it
 passes at `6.92:1`. Census v15 row 105 (Analyst A43).
 
-**Status.** accepted · 2026-12-20 · owner (j3w1, decision 236 v1.38 final look; Analyst A43).
+**Status.** accepted · 2026-12-20 · owner (j3w1, decision 236 v1.38 final look, Analyst A43).
 
 ## D-072 color.v5.media-scrim
 
@@ -1523,4 +1597,4 @@ scrims and modal dimming serve distinct roles and can change independently. The
 over arbitrary imagery has no single background colour, so no contrast pair
 applies. Census v15 row 106 (Analyst A43).
 
-**Status.** accepted · 2026-12-20 · owner (j3w1, decision 236 v1.38 final look; Analyst A43).
+**Status.** accepted · 2026-12-20 · owner (j3w1, decision 236 v1.38 final look, Analyst A43).
