@@ -149,8 +149,35 @@ version together when upgrading Playwright.
 
 `pnpm run ui:parity --v138 <docs-site-v1.38.html> --out <directory> --component <id>` compares one component
 with the pinned v1.38 docs page, which it refuses unless the file's SHA-256 is
-`84219155f71cec216df92aa094a9cbcc12388e34c9db8add71e6c23786dbdb10`. CI does not run it, because the repository does
-not hold that page. [parity.mjs](../scripts/tooling/parity.mjs) renders each inventory state of the
+`84219155f71cec216df92aa094a9cbcc12388e34c9db8add71e6c23786dbdb10`. The repository does not hold that page;
+instead, the hosted on-demand workflow [`.github/workflows/parity.yml`](../.github/workflows/parity.yml) (`ui-parity`,
+`workflow_dispatch` only, never in `release-gate`) runs the P5 A48 raster-only matrix on GitHub Actions using the
+same pinned Playwright Ubuntu 24.04 image as `ui-browser`, serially per component with one worker. Changes to
+`.github/workflows/parity.yml` or `scripts/ci/hosted-parity.mjs` are selected as CI controls by `scripts/ci/select.mjs`
+without making `ui-parity` a required check.
+
+To dispatch a hosted parity run and inspect its artifacts:
+
+```sh
+gh workflow run parity.yml --ref v5 -f components=j3radiogroup -f ref=<commit-or-branch> -f scales=0.8,1,2
+gh run download <run-id> -n parity-report-<run-id>-1
+```
+
+Inputs: `components` (comma-separated kebab-case IDs; leave blank to run parity components changed relative to
+`origin/v5`, resolving shared browser fixtures directly from `packages/ui/tests/parity/*.mjs`), `ref` (target git ref
+or SHA in this repository; defaults to the dispatched commit), and `scales` (default `0.8,1,2`; pass
+`0.8,1,1.15,1.3,2` for full Job C). Trust model: `workflow_dispatch` requires repository write access and runs only
+trusted repository refs in a single-user container (same trust model as `ci.yml`, not an OS sandbox against hostile
+target-ref code). As accidental-leak hygiene, the job checks out `docs-site-v1.38.html` from the private repository
+named in repository variable `vars.V138_REFERENCE_REPO` using the read-only deploy key in
+`secrets.V138_REFERENCE_DEPLOY_KEY` (`sparse-checkout` to `reference/`, `persist-credentials: false`), verifies exact
+SHA-256 `84219155...` via `hosted-parity.mjs --stage-reference` before target-ref install, stages it into
+`$RUNNER_TEMP/j3w1-parity-ref`, removes `reference/`, strips reference/runner env vars from child processes, and copies
+only allowlisted, validated `parity-report.json`, `allowances.json`, `<component>/summary.json`,
+`<component>/summary.md`, and per-capture `<component>/<state>/<profile>/values.json` and `diff.png` files (excluding
+raw `v138.png`/`kit.png` captures and HTML) into `$RUNNER_TEMP/j3w1-parity-upload` for artifact upload.
+
+[parity.mjs](../scripts/tooling/parity.mjs) renders each inventory state of the
 [description](../packages/ui/tests/parity/j3thumbnail.mjs) on that page and on the kit fixture
 `packages/ui/tests/browser/parity.ts`, driven by a real pointer, Tab or held button, and both sides must reach the
 driven state. Both run in the `visual.mjs` environment, with the real `fonts/fonts.css` faces checked against
@@ -206,7 +233,10 @@ paint, and the kit root is placed at the same point inside a scroller preserving
 and sub-pixel phase; `v138.placement` records the shift, or why the capture kept its fractional point. And by ruling B6 each
 capture records `facts` in `values.json` and `summary.json`: whether the computed values are equal, whether every
 listed part's rect is equal (`rectDifferences` names the others), and `maxChannelDelta`, the largest per-channel
-colour delta (0 to 255) over the changed pixels, where a pixel only one crop holds counts 255.
+colour delta (0 to 255) over the changed pixels, where a pixel only one crop holds counts 255. Value comparison skips
+non-drawing properties when both sides agree the stroke is absent: `outline-{color,offset,width}` when both sides have
+`outline-style: none`, and `border-{top,right,bottom,left}-color` on any side whose computed width is `0` or whose
+style is `none` on both sides (A68(2); text `color` and visible border sides always compare).
 
 By ruling A15, rules scoped to docs-page containers (`.usage-spec`, `.state-render`, `.demo-view`, `.thumb-set`,
 `.state-render.hold-*`) are page layout and state simulation and never define a component. A description renders the

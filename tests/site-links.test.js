@@ -1023,9 +1023,10 @@ test("built site emits valid redirect pages and real prerendered 404.html under 
     "contrast-report",
   ];
   assert.equal(historicalAnchors.length, fixtureAnchors.length + 10);
-  // Lowered from 1118 by b6eb3eca (rule 238, #225, 9 segmented-control anchors deleted on purpose);
+  // Lowered from 1118 by b6eb3eca (rule 238, #225, 9 segmented-control anchors deleted on purpose)
+  // and from 1109 by be5b95b1 (rule 238, #226, 9 number-field anchors deleted on purpose);
   // any further 4.x cleanup lowers it again in the SAME PR that deletes the anchors.
-  assert.ok(historicalAnchors.length >= 1109, `expected full historical anchor inventory, got ${historicalAnchors.length}`);
+  assert.ok(historicalAnchors.length >= 1100, `expected full historical anchor inventory, got ${historicalAnchors.length}`);
   for (const anchorId of historicalAnchors) {
     const hash = `#${anchorId}`;
     const resolved = resolveLegacyHash("/theme/reference/", hash, "", routeIndex);

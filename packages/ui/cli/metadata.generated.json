@@ -51,6 +51,11 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3CommandPalette",
+      "id": "j3commandpalette",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3CopyButton",
       "id": "j3copybutton",
       "import": "@j3w1/ui"
@@ -121,6 +126,11 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3NumberField",
+      "id": "j3numberfield",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3Page",
       "id": "j3page",
       "import": "@j3w1/ui"
@@ -171,8 +181,18 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3SearchField",
+      "id": "j3searchfield",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3Segmented",
       "id": "j3segmented",
+      "import": "@j3w1/ui"
+    },
+    {
+      "name": "J3Select",
+      "id": "j3select",
       "import": "@j3w1/ui"
     },
     {
@@ -206,6 +226,11 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3Tabs",
+      "id": "j3tabs",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3Terminal",
       "id": "j3terminal",
       "import": "@j3w1/ui"
@@ -213,6 +238,16 @@
     {
       "name": "J3Text",
       "id": "j3text",
+      "import": "@j3w1/ui"
+    },
+    {
+      "name": "J3Textarea",
+      "id": "j3textarea",
+      "import": "@j3w1/ui"
+    },
+    {
+      "name": "J3TextField",
+      "id": "j3textfield",
       "import": "@j3w1/ui"
     },
     {
@@ -238,6 +273,11 @@
     {
       "name": "J3WaitState",
       "id": "j3waitstate",
+      "import": "@j3w1/ui"
+    },
+    {
+      "name": "J3Wizard",
+      "id": "j3wizard",
       "import": "@j3w1/ui"
     }
   ],
@@ -275,12 +315,12 @@
     {
       "tag": "select",
       "type": null,
-      "kit": null
+      "kit": "J3Select"
     },
     {
       "tag": "textarea",
       "type": null,
-      "kit": null
+      "kit": "J3Textarea"
     },
     {
       "tag": "dialog",
@@ -1208,6 +1248,36 @@
     "j3-chip--warn",
     "j3-chip-remove",
     "j3-cluster",
+    "j3-command-palette",
+    "j3-command-palette--inline",
+    "j3-command-palette-body",
+    "j3-command-palette-body--underflow",
+    "j3-command-palette-clear",
+    "j3-command-palette-close",
+    "j3-command-palette-content",
+    "j3-command-palette-count",
+    "j3-command-palette-details",
+    "j3-command-palette-empty",
+    "j3-command-palette-field",
+    "j3-command-palette-footer",
+    "j3-command-palette-group",
+    "j3-command-palette-header",
+    "j3-command-palette-input",
+    "j3-command-palette-input-box",
+    "j3-command-palette-key",
+    "j3-command-palette-keys",
+    "j3-command-palette-label",
+    "j3-command-palette-mark",
+    "j3-command-palette-option",
+    "j3-command-palette-option-keys",
+    "j3-command-palette-results",
+    "j3-command-palette-scroll",
+    "j3-command-palette-search-icon",
+    "j3-command-palette-sr",
+    "j3-command-palette-text",
+    "j3-command-palette-text--matched",
+    "j3-command-palette-tick",
+    "j3-command-palette-title",
     "j3-copy-button",
     "j3-copy-button--copied",
     "j3-copy-button--error",
@@ -1346,6 +1416,16 @@
     "j3-money-sym",
     "j3-money-val",
     "j3-money-val--masked",
+    "j3-number-field",
+    "j3-number-field-addon",
+    "j3-number-field-box",
+    "j3-number-field-box--disabled",
+    "j3-number-field-box--invalid",
+    "j3-number-field-error",
+    "j3-number-field-glyph",
+    "j3-number-field-input",
+    "j3-number-field-label",
+    "j3-number-field-step",
     "j3-page",
     "j3-page-footer",
     "j3-page-header",
@@ -1394,6 +1474,7 @@
     "j3-radio-group-help",
     "j3-radio-group-legend",
     "j3-radio-group-list",
+    "j3-radio-label",
     "j3-radio-mark",
     "j3-relative-time",
     "j3-relative-time-label",
@@ -1419,6 +1500,11 @@
     "j3-scroll-area-thumb",
     "j3-scroll-area-viewport",
     "j3-scroll-overlay",
+    "j3-search-field",
+    "j3-search-field-count",
+    "j3-search-field-glyph",
+    "j3-search-field-hidden",
+    "j3-search-field-label",
     "j3-segmented",
     "j3-segmented--ready",
     "j3-segmented--thumb",
@@ -1428,6 +1514,24 @@
     "j3-segmented-rail",
     "j3-segmented-text",
     "j3-segmented-thumb",
+    "j3-select",
+    "j3-select-content",
+    "j3-select-divider",
+    "j3-select-end",
+    "j3-select-error",
+    "j3-select-filter",
+    "j3-select-icon",
+    "j3-select-keys",
+    "j3-select-label",
+    "j3-select-option",
+    "j3-select-placeholder",
+    "j3-select-popup",
+    "j3-select-search",
+    "j3-select-text",
+    "j3-select-tick",
+    "j3-select-trigger",
+    "j3-select-trigger--ghost",
+    "j3-select-value",
     "j3-selectable",
     "j3-sidebar-nav",
     "j3-sidebar-nav--groups",
@@ -1474,6 +1578,13 @@
     "j3-switch",
     "j3-switch-thumb",
     "j3-switch-track",
+    "j3-tabs",
+    "j3-tabs-count",
+    "j3-tabs-ink",
+    "j3-tabs-ink--ready",
+    "j3-tabs-list",
+    "j3-tabs-list--ink",
+    "j3-tabs-tab",
     "j3-terminal",
     "j3-terminal--wrap",
     "j3-terminal-bar",
@@ -1522,6 +1633,25 @@
     "j3-text--truncate",
     "j3-text--violet",
     "j3-text--warn",
+    "j3-text-field",
+    "j3-text-field-addon",
+    "j3-text-field-box",
+    "j3-text-field-box--action",
+    "j3-text-field-box--disabled",
+    "j3-text-field-box--invalid",
+    "j3-text-field-box--readonly",
+    "j3-text-field-busy",
+    "j3-text-field-clear",
+    "j3-text-field-error",
+    "j3-text-field-input",
+    "j3-text-field-label",
+    "j3-textarea",
+    "j3-textarea-box",
+    "j3-textarea-box--disabled",
+    "j3-textarea-box--invalid",
+    "j3-textarea-error",
+    "j3-textarea-input",
+    "j3-textarea-label",
     "j3-thumbnail",
     "j3-thumbnail--contain",
     "j3-thumbnail--fallback",
@@ -1554,6 +1684,16 @@
     "j3-wait-state-details-label",
     "j3-wait-state-details-toggle",
     "j3-wait-state-message",
-    "j3-wait-state-title"
+    "j3-wait-state-title",
+    "j3-wizard",
+    "j3-wizard-actions",
+    "j3-wizard-body",
+    "j3-wizard-gap",
+    "j3-wizard-line",
+    "j3-wizard-mark",
+    "j3-wizard-sr",
+    "j3-wizard-step",
+    "j3-wizard-step--done",
+    "j3-wizard-steps"
   ]
 }

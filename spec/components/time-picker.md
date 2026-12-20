@@ -119,7 +119,6 @@ fixtures:
 related:
   - text-field
   - date-picker
-  - number-field
 specimens:
   - admin-form
   - settings-panel
