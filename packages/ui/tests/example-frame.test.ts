@@ -37,9 +37,11 @@ describe("J3ExampleFrame", () => {
     // Playground link is omitted when playground prop is unset.
     expect(wrapper.find("a.j3-example-frame-link").exists()).toBe(false);
 
-    // Source panel stays in the DOM hidden via display: none (v-show).
+    // Source panel stays in the DOM hidden via display: none (v-show) and is linked via aria-controls.
     const codePanel = wrapper.find(".j3-example-frame-code");
     expect(codePanel.exists()).toBe(true);
+    expect(codePanel.attributes("id")).toBeTruthy();
+    expect(toggle.attributes("aria-controls")).toBe(codePanel.attributes("id"));
     expect((codePanel.element as HTMLElement).style.display).toBe("none");
 
     // Default source slot renders J3Code with lang="vue" and text from code prop.

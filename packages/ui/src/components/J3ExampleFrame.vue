@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed, ref, useId, watch } from "vue";
 import { useSelectable } from "../config";
 import {
   exampleFrameDefaults,
@@ -24,6 +24,7 @@ const emit = defineEmits<J3ExampleFrameEvents>();
 defineSlots<J3ExampleFrameSlots>();
 
 const resolvedSelectable = useSelectable("content", () => props.selectable);
+const sourceId = useId();
 const shown = ref(Boolean(props.expanded));
 const linkEl = ref<HTMLAnchorElement | null>(null);
 
@@ -80,6 +81,7 @@ function onToggle(): void {
         icon="code"
         :selectable="false"
         :aria-expanded="String(shown)"
+        :aria-controls="sourceId"
         @click="onToggle"
       ><span class="j3-example-frame-toggle-label">{{ shown ? "Hide code" : "Show code" }}</span></J3Button>
       <a
@@ -90,6 +92,7 @@ function onToggle(): void {
       >Open in Playground<J3Icon name="arrow" class="j3-example-frame-arrow" /></a>
     </div>
     <div
+      :id="sourceId"
       v-show="shown"
       class="j3-example-frame-code"
     >

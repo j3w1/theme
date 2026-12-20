@@ -27,6 +27,11 @@ export default {
       drive: "rest",
       v138: "#states .state-render > .example-frame",
       kit: "#pe-source-open",
+      props: {
+        code: '<J3Status state="ok" label="Delivered" />',
+        playground: "playground-j3status",
+        expanded: true,
+      },
     },
   },
   allow: [],
