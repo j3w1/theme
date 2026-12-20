@@ -2671,6 +2671,48 @@
           }
         }
       },
+      "device-bezel": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.3529,
+            0.0902,
+            0.0784
+          ],
+          "alpha": 1,
+          "hex": "#5a1714"
+        },
+        "$description": "Theme 5.0 colour role device-bezel (#5a1714): resting 1 px border of the phone bezel in J3RemoteFrame (connecting, lost, paused); decorative device frame (1.57:1 on black), separate from color.v5.selection, color.v5.structure and color.v5.frame-hover (D-077).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-077"
+            }
+          }
+        }
+      },
+      "remote-scrim": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.78,
+          "hex": "#000000"
+        },
+        "$description": "Theme 5.0 colour role remote-scrim (rgb(0 0 0 / 78%)): scrim over the J3RemoteFrame screen in overlay states (connecting, lost, paused, disconnected) so status text stays readable over a live screen image; distinct from color.v5.backdrop (65%, D-055) and color.v5.media-scrim (55%, D-072) (D-078).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-078"
+            }
+          }
+        }
+      },
       "sky": {
         "$value": "{color.primitive.ramp.sky-200}",
         "$description": "Theme 5.0 colour role sky aliasing ramp step sky-200 (D-048).",

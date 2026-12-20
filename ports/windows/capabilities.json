@@ -2439,6 +2439,16 @@
       "surface": "unsupported",
       "reason": "color.v5.toggle-rest: Outside Windows visual adapter scope; preserve host semantics."
     },
+    "color.v5.device-bezel": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "color.v5.device-bezel: Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.remote-scrim": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "color.v5.remote-scrim: Outside Windows visual adapter scope; preserve host semantics."
+    },
     "color.v5.sky": {
       "state": "unsupported",
       "surface": "unsupported",

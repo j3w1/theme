@@ -79,6 +79,8 @@ ordered by topic.
 | D-073 | color.v5.data-rule | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A45, widened A49) |
 | D-074 | color.v5.toggle-rest | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A49) |
 | D-075 | color.v5.tool-frame | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A72) |
+| D-077 | color.v5.device-bezel | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A92) |
+| D-078 | color.v5.remote-scrim | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A92) |
 
 ### Typography and density
 
@@ -1619,3 +1621,15 @@ Source: `design/docs-site-v1.38.html:577` (`.j3-terminal-line`). Census v14 row
 A delta of 2–3 at integer DPR stays an exact pin, and above 3 goes to the Analyst. Non-integer DPR keeps A48. The tool is #426 (parity-lib.mjs).
 
 **Status.** accepted · 2026-12-20 · owner (j3w1, Telegram card oq-ce4b77edd037a33147a9640a theme-parity-delta1, verified update 250261474: "Allow delta 1 with those limits"; Analyst A74).
+
+## D-077 color.v5.device-bezel
+
+**Decision.** `color.v5.device-bezel` = `#5a1714`: the resting 1 px border of the phone bezel in J3RemoteFrame (connecting, lost, paused). When connected, the bezel uses `color.v5.active` (`#e53935`, html:2822); the desktop device frame keeps `color.v5.line` (`#482b2b`, html:2809). It is not `color.v5.selection` (`#5a1512`, a different meaning), `color.v5.structure` (`#6a1c1a`) or `color.v5.frame-hover` (`#6b2a28`). It is a decorative device frame (1.57:1 on black); the status text and controls carry the state. Source: `design/docs-site-v1.38.html:2810`. Census v19 row 110 (`VALUE-CENSUS-v19.md`, sha256 `422f9207961fe6f775bee573c8a124bed9b82095a40d3a28ef514b9df58cf35d`).
+
+**Status.** accepted · 2026-12-20 · owner (j3w1, decision 236 v1.38 final look, Analyst A92).
+
+## D-078 color.v5.remote-scrim
+
+**Decision.** `color.v5.remote-scrim` = `rgb(0 0 0 / 78%)`: the scrim over the J3RemoteFrame screen in its overlay states (connecting, lost, paused, disconnected), so the status text stays readable over a live screen image. It is not the modal backdrop (`color.v5.backdrop`, 65 %, D-055) or the media-tile scrim (55 %, D-072). Source: `design/docs-site-v1.38.html:4476`, which wins over :2818's 72 %. Census v19 row 111 (`VALUE-CENSUS-v19.md`, sha256 `422f9207961fe6f775bee573c8a124bed9b82095a40d3a28ef514b9df58cf35d`).
+
+**Status.** accepted · 2026-12-20 · owner (j3w1, decision 236 v1.38 final look, Analyst A92).

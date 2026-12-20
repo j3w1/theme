@@ -442,6 +442,8 @@
     --color-v5-terminal-text: #f6c1c3;
     --color-v5-data-rule: #241414;
     --color-v5-toggle-rest: #0d0707;
+    --color-v5-device-bezel: #5a1714;
+    --color-v5-remote-scrim: rgb(0 0 0 / 78%);
     --color-v5-sky: #82b4ff;
     --color-v5-gold: #f2c672;
     --color-v5-violet: #d9a6ff;
@@ -788,6 +790,8 @@
     --terminal-text: #f6c1c3;
     --data-rule: var(--wine-300);
     --toggle-rest: var(--wine-100);
+    --device-bezel: #5a1714;
+    --remote-scrim: rgb(0 0 0 / 78%);
     --sky: var(--sky-200);
     --gold: var(--gold-200);
     --violet: var(--violet-200);
