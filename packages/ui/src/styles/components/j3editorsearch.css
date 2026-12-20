@@ -154,7 +154,7 @@
   .j3-editor-search .j3-editor-search-close.j3-button {
     position: absolute;
     top: 0;
-    right: 0;
+    inset-inline-end: 0;
     width: 30px;
     min-width: 32px;
     height: 30px;

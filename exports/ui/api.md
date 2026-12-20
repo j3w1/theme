@@ -959,6 +959,7 @@ Import from `@j3w1/ui`.
 | `replaceText` | `string` | No | — |
 | `replaceOpen` | `boolean` | No | `false` |
 | `modes` | `readonly J3EditorSearchMode[]` | No | — |
+| `readonly` | `boolean` | No | `false` |
 | `selectable` | `boolean \| "all"` | No | — |
 
 | Event | Payload |

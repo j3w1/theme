@@ -93,7 +93,7 @@ function onReplaceKeydown(event: KeyboardEvent): void {
     emit("close");
     return;
   }
-  if (event.key === "Enter" && summary.value.total > 0) {
+  if (event.key === "Enter" && !props.readonly && summary.value.total > 0) {
     event.preventDefault();
     emit("replace", replaceLocal.value);
   }
@@ -185,20 +185,21 @@ defineExpose<J3EditorSearchMethods>({
           label="Replace"
           placeholder="Replace"
           :model-value="replaceLocal"
+          :readonly="readonly"
           v-bind="replaceKeyAttrs"
           @update:model-value="onReplaceUpdate"
         />
         <J3Button
           variant="tertiary"
-          class="j3-editor-search-action"
-          :disabled="!summary.total"
+          class="j3-editor-search-action j3-editor-search-replace"
+          :disabled="readonly || !summary.total"
           :selectable="false"
           @click="emit('replace', replaceLocal)"
         >Replace</J3Button>
         <J3Button
           variant="tertiary"
-          class="j3-editor-search-action"
-          :disabled="!summary.total"
+          class="j3-editor-search-action j3-editor-search-replace-all"
+          :disabled="readonly || !summary.total"
           :selectable="false"
           @click="emit('replace-all', replaceLocal)"
         >All</J3Button>

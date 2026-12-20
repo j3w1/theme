@@ -63,15 +63,14 @@ Match and replace actions wrap below the query when the row is full.
 
 ## Keyboard
 
-Tab moves through the Replace disclosure toggle, the Find input, the Aa / ab / .* mode toggle buttons, Previous match, Next match, Close search, and when expanded the Replace input, Replace and All buttons. Inside the Find input, Enter emits next, Shift+Enter emits previous, and Escape stops propagation and emits close. Inside the Replace input, Enter emits replace when matches exist and Escape emits close.
+Tab moves through the Replace disclosure toggle, the Find input, the Aa / ab / .* mode toggle buttons, Previous match, Next match, Close search, and when expanded the Replace input, Replace and All buttons. Inside the Find input, Enter emits next, Shift+Enter emits previous, and Escape stops propagation and emits close. Inside the Replace input, Enter emits replace when matches exist and readonly is false, and Escape emits close.
 
 ## Accessibility
 
-Compact find-and-replace bar on v5 canvas with a 1 px v5 tool-frame border (D-075), 3 px padding and a flush 30 x 30 px top-right close button (40 px end inset on coarse pointers). The disclosure button exposes aria-expanded and links to the expanded replace row with aria-controls (useId). The Find and Replace J3TextField inputs keep visually hidden labels for screen readers; when a non-empty query has zero matches, the Find box border turns v5 active red and the polite live match counter announces "No results" in bold danger text instead of "X of Y". Mode buttons expose aria-pressed and adopt the D-062 pressed toggle fill (v5 select, v5 on-hover, v5 on-press) with bold heading text. Previous, Next, Replace and All disable cleanly when count is zero. Selection defaults to off for bar chrome while the inputs remain selectable.
+Compact find-and-replace bar on v5 canvas with a 1 px v5 tool-frame border (D-075), 3 px padding and a flush 32 x 30 px inline-end close button (30 px height with 32 px minimum width; 40 px end inset on coarse pointers). The disclosure button exposes aria-expanded and links to the expanded replace row with aria-controls (useId). The Find and Replace J3TextField inputs keep visually hidden labels for screen readers; when a non-empty query has zero matches, the Find box border turns v5 active red and the polite live match counter announces "No results" in bold danger text instead of "X of Y". Mode buttons expose aria-pressed and adopt the D-062 pressed toggle fill (v5 select, v5 on-hover, v5 on-press) with bold heading text. Previous and Next disable cleanly when count is zero; Replace and All also disable (and the Replace input becomes read-only) when readonly is true. Selection defaults to off for bar chrome while the inputs remain selectable.
 
 ## Focus ring
 
-- The Replace disclosure toggle: 1 px solid v5 focus red, 1 px inside its edge.
 - The Find input: no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer.
 - The Match case option button: J3Button's ring.
 - The Whole words option button: J3Button's ring.
@@ -79,6 +78,10 @@ Compact find-and-replace bar on v5 canvas with a 1 px v5 tool-frame border (D-07
 - The Previous match button: J3Button's ring.
 - The Next match button: J3Button's ring.
 - The Close search button: J3Button's ring.
+- The Replace input: no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer.
+- The Replace button: J3Button's ring.
+- The Replace all button: J3Button's ring.
+- The Replace disclosure toggle: 1 px solid v5 focus red, 1 px inside its edge.
 
 ## API
 
@@ -92,6 +95,7 @@ Import from `@j3w1/ui`.
 | `replaceText` | `string` | No | — |
 | `replaceOpen` | `boolean` | No | `false` |
 | `modes` | `readonly J3EditorSearchMode[]` | No | — |
+| `readonly` | `boolean` | No | `false` |
 | `selectable` | `boolean \| "all"` | No | — |
 
 | Event | Payload |

@@ -6,6 +6,8 @@ import {
   countLeadingSpaces,
   editorGutterMark,
   findEditorMatches,
+  mapNormalizedRangesToRaw,
+  normalizeEditorNewlines,
   replaceAllEditorRanges,
   replaceEditorRange,
   resolveEditorHeight,
@@ -48,10 +50,12 @@ defineSlots<J3CodeEditorSlots>();
 
 const selectable = useSelectable("content", () => props.selectable);
 const textarea = useTemplateRef<HTMLTextAreaElement>("textarea");
+const findBtn = useTemplateRef<InstanceType<typeof J3Button>>("findBtn");
 const searchBar = useTemplateRef<InstanceType<typeof J3EditorSearch>>("searchBar");
 
 const source = computed(() => props.modelValue ?? "");
-const sourceLines = computed(() => source.value.split("\n"));
+const normalizedSource = computed(() => normalizeEditorNewlines(source.value));
+const sourceLines = computed(() => normalizedSource.value.split("\n"));
 const accessibleLabel = computed(() => props.label || "Source");
 const viewStyle = computed(() => ({ "--_j3-editor-height": `${resolveEditorHeight(props.rows)}px` }));
 
@@ -78,7 +82,7 @@ async function refreshHighlight(): Promise<void> {
   highlighted.value = null;
   if (isPlainLanguage(props.language)) return;
   const lang = props.language!.trim().toLowerCase();
-  const snapshot = source.value;
+  const snapshot = normalizedSource.value;
   const expected = snapshot.split("\n");
   const highlight = await loadDiffHighlighter();
   if (!highlight || current !== generation) return;
@@ -100,13 +104,13 @@ onMounted(() => {
 });
 
 watch(
-  [source, () => props.language, getCodeHighlighterLoader],
+  [normalizedSource, () => props.language, getCodeHighlighterLoader],
   () => {
     if (mounted) void refreshHighlight();
   },
 );
 
-const matches = computed(() => findEditorMatches(source.value, query.value, searchModes.value));
+const matches = computed(() => findEditorMatches(normalizedSource.value, query.value, searchModes.value));
 
 watch(matches, (next) => {
   if (!next.length) matchIndex.value = 0;
@@ -138,6 +142,17 @@ function onKeydown(event: KeyboardEvent): void {
   }
 }
 
+function closeFind(): void {
+  findOpen.value = false;
+  void nextTick(() => {
+    if (!props.disabled && textarea.value) {
+      textarea.value.focus();
+    } else {
+      findBtn.value?.focus();
+    }
+  });
+}
+
 function toggleFind(): void {
   findOpen.value = !findOpen.value;
   if (findOpen.value) {
@@ -160,7 +175,7 @@ function jump(delta: number): void {
   if (!total) return;
   matchIndex.value = (matchIndex.value + total + delta) % total;
   const [start, length] = matches.value[matchIndex.value];
-  caretLine.value = lineAtOffset(source.value, start);
+  caretLine.value = lineAtOffset(normalizedSource.value, start);
   const el = textarea.value;
   if (el && !props.disabled) {
     el.focus();
@@ -171,13 +186,15 @@ function jump(delta: number): void {
 function onReplace(replacement: string): void {
   if (props.readonly || props.disabled || !matches.value.length) return;
   const idx = Math.min(matchIndex.value, matches.value.length - 1);
-  const next = replaceEditorRange(source.value, matches.value[idx], replacement);
+  const [rawRange] = mapNormalizedRangesToRaw(source.value, [matches.value[idx]]);
+  const next = replaceEditorRange(source.value, rawRange, replacement);
   emit("update:modelValue", next);
 }
 
 function onReplaceAll(replacement: string): void {
   if (props.readonly || props.disabled || !matches.value.length) return;
-  const next = replaceAllEditorRanges(source.value, matches.value, replacement);
+  const rawRanges = mapNormalizedRangesToRaw(source.value, matches.value);
+  const next = replaceAllEditorRanges(source.value, rawRanges, replacement);
   matchIndex.value = 0;
   emit("update:modelValue", next);
 }
@@ -200,7 +217,7 @@ interface PaintedRow {
 const paintedRows = computed<PaintedRow[]>(() => {
   const cache = highlighted.value;
   const lang = (props.language ?? "").trim().toLowerCase();
-  const validCache = cache && cache.source === source.value && cache.language === lang ? cache.lines : null;
+  const validCache = cache && cache.source === normalizedSource.value && cache.language === lang ? cache.lines : null;
   const activeTarget = caretLine.value ?? props.activeLine;
   return sourceLines.value.map((line, index) => {
     const number = index + 1;
@@ -241,6 +258,7 @@ defineExpose<J3CodeEditorMethods>({
       </small>
       <slot name="toolbar" />
       <J3Button
+        ref="findBtn"
         variant="secondary"
         icon="search"
         class="j3-code-editor-find-btn"
@@ -259,6 +277,7 @@ defineExpose<J3CodeEditorMethods>({
       :modes="searchModes"
       :replace-text="replaceText"
       :replace-open="replaceOpen"
+      :readonly="readonly || disabled"
       @update:model-value="onQueryChange"
       @update:replace-text="replaceText = $event"
       @update:replace-open="replaceOpen = $event"
@@ -267,7 +286,7 @@ defineExpose<J3CodeEditorMethods>({
       @previous="jump(-1)"
       @replace="onReplace"
       @replace-all="onReplaceAll"
-      @close="findOpen = false"
+      @close="closeFind"
     />
     <J3ScrollArea
       :label="accessibleLabel"

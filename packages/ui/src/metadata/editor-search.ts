@@ -31,6 +31,8 @@ export interface J3EditorSearchProps {
   replaceOpen?: boolean;
   /** Active search modes ("Aa", "ab", ".*"). */
   modes?: readonly J3EditorSearchMode[];
+  /** Disables replace mutations and makes the Replace input read-only while keeping find navigation active. */
+  readonly?: boolean;
   /** Controls text selection (defaults to chrome non-selectable; inputs stay editable). */
   selectable?: J3Selectable;
 }
@@ -60,6 +62,7 @@ export const editorSearchDefaults = {
   replaceText: undefined,
   replaceOpen: false,
   modes: undefined,
+  readonly: false,
   selectable: undefined,
 } as const satisfies Partial<J3EditorSearchProps>;
 
@@ -71,6 +74,7 @@ export const editorSearchMetadata = {
     replaceText: { required: false, type: "string" },
     replaceOpen: { required: false, type: "boolean", default: editorSearchDefaults.replaceOpen },
     modes: { required: false, type: "readonly J3EditorSearchMode[]" },
+    readonly: { required: false, type: "boolean", default: editorSearchDefaults.readonly },
     selectable: { required: false, type: 'boolean | "all"' },
   },
   slots: {},

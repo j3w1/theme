@@ -16,6 +16,9 @@ import { registerCodeHighlighter } from "../src/primitives/code-registry";
 import { setDiffHighlighter } from "../src/primitives/diff";
 import {
   findEditorMatches,
+  isSafeEditorRegex,
+  mapNormalizedRangesToRaw,
+  normalizeEditorNewlines,
   replaceAllEditorRanges,
   replaceEditorRange,
   sliceLeadingTokens,
@@ -109,6 +112,16 @@ describe("J3EditorSearch", () => {
     await wrapper.setProps({ count: 0 });
     expect(actions[0].attributes("disabled")).toBeDefined();
     expect(actions[1].attributes("disabled")).toBeDefined();
+
+    // Readonly mode disables Replace and All, makes Replace input readonly, and blocks Enter replace while keeping Find active.
+    await wrapper.setProps({ count: 4, readonly: true });
+    expect(replaceInput.attributes("readonly")).toBeDefined();
+    expect(actions[0].attributes("disabled")).toBeDefined();
+    expect(actions[1].attributes("disabled")).toBeDefined();
+    expect(wrapper.find('button[aria-label="Next match"]').attributes("disabled")).toBeUndefined();
+    const replaceBefore = wrapper.emitted("replace")?.length ?? 0;
+    await replaceInput.trigger("keydown", { key: "Enter" });
+    expect(wrapper.emitted("replace")?.length ?? 0).toBe(replaceBefore);
   });
 
   it("handles keyboard journeys (Enter, Shift+Enter, Escape) and emits option toggles", async () => {
@@ -307,8 +320,11 @@ describe("J3CodeEditor", () => {
       "const bar = 1;\nconst Foo = bar + 2;\nconst foobar = 3;",
     ]);
 
-    // Read-only editor blocks replace mutations.
+    // Read-only editor passes readonly to search (disables Replace/All and blocks mutations).
     await wrapper.setProps({ readonly: true });
+    expect(search.find(".j3-editor-search-replace-row input").attributes("readonly")).toBeDefined();
+    expect(search.find("button.j3-editor-search-replace").attributes("disabled")).toBeDefined();
+    expect(search.find("button.j3-editor-search-replace-all").attributes("disabled")).toBeDefined();
     const emittedBefore = wrapper.emitted("update:modelValue")?.length ?? 0;
     await search.findAll("button.j3-editor-search-action")[0].trigger("click");
     await search.findAll("button.j3-editor-search-action")[1].trigger("click");
@@ -317,6 +333,81 @@ describe("J3CodeEditor", () => {
     // Escape closes the search bar.
     await search.find("input").trigger("keydown", { key: "Escape" });
     expect(wrapper.findComponent(J3EditorSearch).exists()).toBe(false);
+  });
+
+  it("restores focus when inline search closes, aligns CRLF offsets with textarea, handles >10k matches, and guards against ReDoS", async () => {
+    // 1. Focus restoration on Escape and Close button (textarea when enabled, Find button when disabled).
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const enabled = mount(J3CodeEditor, {
+      attachTo: host,
+      props: { modelValue: "alpha\nbeta", label: "focus.ts" },
+    });
+    await enabled.find("button.j3-code-editor-find-btn").trigger("click");
+    const searchInput = enabled.find('[data-j3-cmp="J3EditorSearch"] input');
+    (searchInput.element as HTMLInputElement).focus();
+    await searchInput.trigger("keydown", { key: "Escape" });
+    await flushAsync();
+    expect(document.activeElement).toBe(enabled.find("textarea.j3-code-editor-input").element);
+
+    await enabled.find("button.j3-code-editor-find-btn").trigger("click");
+    await enabled.find("button.j3-editor-search-close").trigger("click");
+    await flushAsync();
+    expect(document.activeElement).toBe(enabled.find("textarea.j3-code-editor-input").element);
+    enabled.unmount();
+
+    const disabled = mount(J3CodeEditor, {
+      attachTo: host,
+      props: { modelValue: "alpha\nbeta", label: "locked.ts", disabled: true },
+    });
+    await disabled.find("button.j3-code-editor-find-btn").trigger("click");
+    const disSearch = disabled.findComponent(J3EditorSearch);
+    await disSearch.find("button.j3-editor-search-toggle").trigger("click");
+    expect(disSearch.find("button.j3-editor-search-replace").attributes("disabled")).toBeDefined();
+    expect(disSearch.find("button.j3-editor-search-replace-all").attributes("disabled")).toBeDefined();
+    await disSearch.find("input").trigger("keydown", { key: "Escape" });
+    await flushAsync();
+    expect(document.activeElement).toBe(disabled.find("button.j3-code-editor-find-btn").element);
+    disabled.unmount();
+    host.remove();
+
+    // 2. CRLF offsets match native textarea's LF-normalised selection space while replacements preserve CRLF.
+    const crlf = "const a = 1;\r\nconst foo = 2;\r\nconst foo = 3;";
+    expect(normalizeEditorNewlines(crlf)).toBe("const a = 1;\nconst foo = 2;\nconst foo = 3;");
+    const crlfWrap = mount(J3CodeEditor, { props: { modelValue: crlf, label: "win.ts" } });
+    await crlfWrap.find("button.j3-code-editor-find-btn").trigger("click");
+    const crlfSearch = crlfWrap.findComponent(J3EditorSearch);
+    await crlfSearch.find("input").setValue("foo");
+    expect(crlfSearch.find(".j3-editor-search-count").text()).toBe("1 of 2");
+    const crlfTa = crlfWrap.find("textarea.j3-code-editor-input").element as HTMLTextAreaElement;
+    const setSel = vi.spyOn(crlfTa, "setSelectionRange");
+    await crlfSearch.find('button[aria-label="Next match"]').trigger("click");
+    // In LF-normalised textarea space, second "foo" starts at 34 ("const a = 1;\nconst foo = 2;\nconst ".length === 34).
+    expect(setSel).toHaveBeenCalledWith(34, 37);
+    await crlfSearch.find("button.j3-editor-search-toggle").trigger("click");
+    await crlfSearch.find(".j3-editor-search-replace-row input").setValue("bar");
+    await crlfSearch.find("button.j3-editor-search-replace").trigger("click");
+    expect(crlfWrap.emitted("update:modelValue")?.[0]).toEqual(["const a = 1;\r\nconst foo = 2;\r\nconst bar = 3;"]);
+    await crlfSearch.find("button.j3-editor-search-replace-all").trigger("click");
+    expect(crlfWrap.emitted("update:modelValue")?.[1]).toEqual(["const a = 1;\r\nconst bar = 2;\r\nconst bar = 3;"]);
+    expect(mapNormalizedRangesToRaw(crlf, [[19, 3], [34, 3]])).toEqual([[20, 3], [36, 3]]);
+    crlfWrap.unmount();
+
+    // 3. >10,000 matches are counted and replaced completely without silent truncation.
+    const big = "a".repeat(10_005);
+    const bigMatches = findEditorMatches(big, "a", []);
+    expect(bigMatches).toHaveLength(10_005);
+    expect(replaceAllEditorRanges(big, bigMatches, "b")).toBe("b".repeat(10_005));
+
+    // 4. Catastrophic-backtracking (ReDoS) regexes are rejected immediately without hanging.
+    const evil = "a".repeat(35) + "!";
+    for (const bad of ["(a+)+$", "(a*)*b", "(a|aa)+$", "(\\w+)+$", "((a+))+b", "(a{1,5})+b", ".*.*.*!$", "(\\w+)\\1+"]) {
+      expect(isSafeEditorRegex(bad), bad).toBe(false);
+      expect(findEditorMatches(evil, bad, [".*"])).toEqual([]);
+    }
+    for (const good of ["foo", "const\\s+\\w+", "a*", "\\b\\d{2,4}\\b", "(foo|bar)", "https?://\\S+"]) {
+      expect(isSafeEditorRegex(good), good).toBe(true);
+    }
   });
 
   it("highlights lazily via code-registry while preserving indent guides, skips plain languages, and clears stale tokens", async () => {

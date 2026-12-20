@@ -116,10 +116,12 @@ createApp(() => [
   box("J3CodeEditor", h(J3CodeEditor, {
     label: "clamp.ts",
     rows: 4,
-    modelValue: "const x = 42;\nreturn x;",
+    modelValue: Array.from({ length: 12 }, (_, index) => `const line_${index + 1} = ${index + 1};`).join("\n"),
   })),
   box("J3EditorSearch", h(J3EditorSearch, {
     modelValue: "radius",
+    replaceText: "border-radius",
+    replaceOpen: true,
     count: 12,
     index: 2,
     modes: ["Aa"],

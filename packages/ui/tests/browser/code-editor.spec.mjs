@@ -82,6 +82,15 @@ test("J3CodeEditor matches v1.38 computed styles for Editable, Read-only, active
   await expect(editable.locator(".j3-code-editor-row--info .j3-code-editor-code-text")).toHaveCSS("text-decoration-style", "dotted");
   await expect(editable.locator(".j3-code-editor-indent").first()).toHaveCSS("color", V138.line);
 
+  // Scale 0.8: painted row height matches 16 px textarea/paint line-height (no vertical caret drift).
+  await page.evaluate(() => { document.documentElement.style.fontSize = "80%"; });
+  expect(await styleOf(textarea, ["line-height"])).toEqual({ "line-height": "16px" });
+  expect(await styleOf(editable.locator(".j3-code-editor-row").first(), ["min-height", "height"])).toEqual({
+    "min-height": "16px",
+    height: "16px",
+  });
+  await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+
   // Focusing the textarea turns the editor frame active red with no outline.
   await textarea.scrollIntoViewIfNeeded();
   await textarea.focus();
@@ -103,7 +112,7 @@ test("J3EditorSearch matches v1.38 computed styles for Matches found, Replace op
   category: "appearance",
   states: ["matches-found", "zero-matches", "replace-open"],
   variants: ["find-only", "find-and-replace"],
-  note: "Chromium computed styles for J3EditorSearch inventory states (C6 row 13): canvas fill, 3 px padding with flush 30 x 30 px close cell, D-062 pressed mode fill, subtle count vs bold danger No results, and active-red zero-match field frame.",
+  note: "Chromium computed styles for J3EditorSearch inventory states (C6 row 13): canvas fill, 3 px padding with flush 32 x 30 px inline-end close cell (RTL-safe), D-062 pressed mode fill and v5 text unpressed ink, subtle count vs bold danger No results, and active-red zero-match field frame.",
 }), async ({ page }) => {
   const root = await fixture(page);
   const found = root.locator("#es-found");
@@ -120,7 +129,7 @@ test("J3EditorSearch matches v1.38 computed styles for Matches found, Replace op
     "border-radius": "0px",
   });
 
-  // Pressed mode button uses D-062 select fill and bold heading ink; unpressed uses muted ink.
+  // Pressed mode button uses D-062 select fill and bold heading ink; unpressed uses v5 text ink (v1.38 html:3087).
   const aa = found.locator('button[aria-label="Match case"]');
   const ab = found.locator('button[aria-label="Whole words"]');
   expect(await styleOf(aa, ["background-color", "color", "font-weight"])).toEqual({
@@ -128,7 +137,7 @@ test("J3EditorSearch matches v1.38 computed styles for Matches found, Replace op
     color: V138.heading,
     "font-weight": "700",
   });
-  await expect(ab).toHaveCSS("color", V138.muted);
+  await expect(ab).toHaveCSS("color", V138.text);
 
   const count = found.locator(".j3-editor-search-count");
   await expect(count).toHaveText("3 of 12");
@@ -140,9 +149,24 @@ test("J3EditorSearch matches v1.38 computed styles for Matches found, Replace op
     position: "absolute",
     top: "0px",
     right: "0px",
-    width: "30px",
+    width: "32px",
     height: "30px",
   });
+
+  // In RTL, logical inset-inline-end places the close button on the left without overlapping the disclosure toggle on the right.
+  const rtlOverlap = await found.evaluate((el) => {
+    const prev = el.getAttribute("dir");
+    el.setAttribute("dir", "rtl");
+    const toggle = el.querySelector(".j3-editor-search-toggle").getBoundingClientRect();
+    const closeRect = el.querySelector(".j3-editor-search-close").getBoundingClientRect();
+    if (prev == null) el.removeAttribute("dir");
+    else el.setAttribute("dir", prev);
+    return {
+      closeLeftOfToggle: closeRect.right <= toggle.left,
+      closeWidth: Math.round(closeRect.width),
+    };
+  });
+  expect(rtlOverlap).toEqual({ closeLeftOfToggle: true, closeWidth: 32 });
 
   // Zero matches state shows bold danger "No results" and active-red border on the Find box.
   const zero = root.locator("#es-zero");
@@ -184,10 +208,11 @@ test("J3CodeEditor and J3EditorSearch support keyboard save, find toggle, Enter/
   await expect(search.locator(".j3-editor-search-count")).toHaveText("2 of 2");
   await expect(textarea).toBeFocused();
 
-  // Escape inside Find closes inline search.
+  // Escape inside Find closes inline search and restores focus to the textarea.
   await searchInput.focus();
   await page.keyboard.press("Escape");
   await expect(search).toHaveCount(0);
+  await expect(textarea).toBeFocused();
 });
 
 test("J3CodeEditor and J3EditorSearch hydrate from SSR cleanly and have zero horizontal overflow at 1440 and 412", verification({

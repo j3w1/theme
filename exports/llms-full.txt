@@ -4880,17 +4880,18 @@ Lines stay whole. Swipe sideways for long ones and scroll down for longer files.
 
 ## Keyboard
 
-Tab moves through toolbar actions (any toolbar slot controls, Find, Copy source) and into the editable textarea. Pressing Find toggles the inline J3EditorSearch bar and moves focus to the Find input; inside search, Enter jumps to the next match and selects it in the textarea, Shift+Enter jumps to the previous match, and Escape closes the bar. Control or Command plus S inside the textarea prevents browser save and emits save with the current source string.
+Tab moves through toolbar actions (any toolbar slot controls, Find, Copy source), the scrolling viewport when lines overflow, and the editable textarea. Pressing Find toggles the inline J3EditorSearch bar and moves focus to the Find input; inside search, Enter jumps to the next match and selects it in the textarea, Shift+Enter jumps to the previous match, and Escape or Close closes the bar and restores focus to the textarea (or the Find button when disabled). Control or Command plus S inside the textarea prevents browser save and emits save with the current source string.
 
 ## Accessibility
 
-Pairs an aria-hidden painted code overlay with a native spellcheck-off textarea inside J3ScrollArea named by label (default "Source"). Uses approved v5 roles on true-black canvas with a 1 px v5 edge border that turns v5 active red on focus (no outline, no resize grip), tabular 12 / 20 px mono rows (D-061 rem products), active-line lift on v5 hover, 36 px gutter line numbers with severity markers (× error in danger, ! warning in gold, i info in sky, ▾ block-open fold mark) paired with wavy or dotted line underlines, and quiet leading-space indent guides in v5 line colour. Read-only mode shows the Read-only lock tag and prevents edits and replacements while keeping syntax colours and copy; disabled mode fades the editor view to 38 % with the disabled border and not-allowed cursor. Syntax highlighting loads lazily through the @j3w1/ui/code registry without bundling Shiki into the main entry, rendering plain text immediately on SSR and fallback. Selection defaults to on for editor content while toolbar chrome stays non-selectable.
+Pairs an aria-hidden painted code overlay with a native spellcheck-off textarea inside J3ScrollArea named by label (default "Source"). Uses approved v5 roles on true-black canvas with a 1 px v5 edge border that turns v5 active red on focus (no outline, no resize grip), tabular 12 / 20 px mono rows (D-061 rem products scaled together so caret and overlay align across text scales), active-line lift on v5 hover, 36 px gutter line numbers with severity markers (× error in danger, ! warning in gold, i info in sky, ▾ block-open fold mark) paired with wavy or dotted line underlines, and quiet leading-space indent guides in v5 line colour. Read-only mode shows the Read-only lock tag, keeps syntax colours and copy, and passes readonly to the embedded search bar so replace actions are disabled; disabled mode fades the editor view to 38 % with the disabled border and not-allowed cursor. Syntax highlighting loads lazily through the @j3w1/ui/code registry without bundling Shiki into the main entry, rendering plain text immediately on SSR and fallback. Selection defaults to on for editor content while toolbar chrome stays non-selectable.
 
 ## Focus ring
 
-- The Find toggle button in the toolbar: J3Button's ring.
 - The Copy source button in the toolbar: J3Button's ring.
+- Its scroll area's viewport, when the source scrolls (tabindex 0): J3ScrollArea's ring.
 - The editable source textarea: no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer.
+- The Find toggle button in the toolbar: J3Button's ring.
 
 ## API
 
@@ -5036,15 +5037,14 @@ Match and replace actions wrap below the query when the row is full.
 
 ## Keyboard
 
-Tab moves through the Replace disclosure toggle, the Find input, the Aa / ab / .* mode toggle buttons, Previous match, Next match, Close search, and when expanded the Replace input, Replace and All buttons. Inside the Find input, Enter emits next, Shift+Enter emits previous, and Escape stops propagation and emits close. Inside the Replace input, Enter emits replace when matches exist and Escape emits close.
+Tab moves through the Replace disclosure toggle, the Find input, the Aa / ab / .* mode toggle buttons, Previous match, Next match, Close search, and when expanded the Replace input, Replace and All buttons. Inside the Find input, Enter emits next, Shift+Enter emits previous, and Escape stops propagation and emits close. Inside the Replace input, Enter emits replace when matches exist and readonly is false, and Escape emits close.
 
 ## Accessibility
 
-Compact find-and-replace bar on v5 canvas with a 1 px v5 tool-frame border (D-075), 3 px padding and a flush 30 x 30 px top-right close button (40 px end inset on coarse pointers). The disclosure button exposes aria-expanded and links to the expanded replace row with aria-controls (useId). The Find and Replace J3TextField inputs keep visually hidden labels for screen readers; when a non-empty query has zero matches, the Find box border turns v5 active red and the polite live match counter announces "No results" in bold danger text instead of "X of Y". Mode buttons expose aria-pressed and adopt the D-062 pressed toggle fill (v5 select, v5 on-hover, v5 on-press) with bold heading text. Previous, Next, Replace and All disable cleanly when count is zero. Selection defaults to off for bar chrome while the inputs remain selectable.
+Compact find-and-replace bar on v5 canvas with a 1 px v5 tool-frame border (D-075), 3 px padding and a flush 32 x 30 px inline-end close button (30 px height with 32 px minimum width; 40 px end inset on coarse pointers). The disclosure button exposes aria-expanded and links to the expanded replace row with aria-controls (useId). The Find and Replace J3TextField inputs keep visually hidden labels for screen readers; when a non-empty query has zero matches, the Find box border turns v5 active red and the polite live match counter announces "No results" in bold danger text instead of "X of Y". Mode buttons expose aria-pressed and adopt the D-062 pressed toggle fill (v5 select, v5 on-hover, v5 on-press) with bold heading text. Previous and Next disable cleanly when count is zero; Replace and All also disable (and the Replace input becomes read-only) when readonly is true. Selection defaults to off for bar chrome while the inputs remain selectable.
 
 ## Focus ring
 
-- The Replace disclosure toggle: 1 px solid v5 focus red, 1 px inside its edge.
 - The Find input: no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer.
 - The Match case option button: J3Button's ring.
 - The Whole words option button: J3Button's ring.
@@ -5052,6 +5052,10 @@ Compact find-and-replace bar on v5 canvas with a 1 px v5 tool-frame border (D-07
 - The Previous match button: J3Button's ring.
 - The Next match button: J3Button's ring.
 - The Close search button: J3Button's ring.
+- The Replace input: no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer.
+- The Replace button: J3Button's ring.
+- The Replace all button: J3Button's ring.
+- The Replace disclosure toggle: 1 px solid v5 focus red, 1 px inside its edge.
 
 ## API
 
@@ -5065,6 +5069,7 @@ Import from `@j3w1/ui`.
 | `replaceText` | `string` | No | — |
 | `replaceOpen` | `boolean` | No | `false` |
 | `modes` | `readonly J3EditorSearchMode[]` | No | — |
+| `readonly` | `boolean` | No | `false` |
 | `selectable` | `boolean \| "all"` | No | — |
 
 | Event | Payload |

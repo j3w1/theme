@@ -15,7 +15,8 @@ export type J3CodeEditorMarker = "error" | "warning" | "info";
 export type J3CodeEditorMarkers = Readonly<Record<number, J3CodeEditorMarker>>;
 
 const VALID_MARKERS: ReadonlySet<string> = new Set(["error", "warning", "info"]);
-const MAX_MATCHES = 10_000;
+const MAX_REGEX_LENGTH = 512;
+const MAX_QUANTIFIER_REPEAT = 200;
 
 export interface J3CodeEditorProps {
   /** Source text bound with v-model. */
@@ -151,7 +152,180 @@ export function sliceLeadingTokens(
   return out;
 }
 
-/** Finds non-empty match ranges [start, length] in `source`, catching invalid regular expressions safely. */
+/** Normalises CRLF and CR line endings to LF to match native <textarea> selection offset space. */
+export function normalizeEditorNewlines(source: string): string {
+  return source.includes("\r") ? source.replace(/\r\n?/g, "\n") : source;
+}
+
+/** Maps sorted LF-normalised [start, length] ranges back into raw source offsets in one linear pass. */
+export function mapNormalizedRangesToRaw(
+  raw: string,
+  ranges: readonly (readonly [start: number, length: number])[],
+): Array<[start: number, length: number]> {
+  if (!ranges.length) return [];
+  if (!raw.includes("\r")) return ranges.map(([start, length]) => [start, length]);
+  const out: Array<[number, number]> = [];
+  let rawIdx = 0;
+  let normIdx = 0;
+  const advanceTo = (target: number): number => {
+    while (normIdx < target && rawIdx < raw.length) {
+      if (raw.charCodeAt(rawIdx) === 13 && raw.charCodeAt(rawIdx + 1) === 10) rawIdx += 2;
+      else rawIdx += 1;
+      normIdx += 1;
+    }
+    return rawIdx;
+  };
+  for (const [start, length] of ranges) {
+    const rawStart = advanceTo(start);
+    const rawEnd = advanceTo(start + length);
+    out.push([rawStart, rawEnd - rawStart]);
+  }
+  return out;
+}
+
+interface QuantifierToken {
+  end: number;
+  repeating: boolean;
+  tooLarge: boolean;
+}
+
+function readQuantifier(pattern: string, index: number): QuantifierToken | null {
+  const ch = pattern[index];
+  if (ch === "*" || ch === "+") {
+    const end = pattern[index + 1] === "?" ? index + 2 : index + 1;
+    return { end, repeating: true, tooLarge: false };
+  }
+  if (ch === "?") {
+    const end = pattern[index + 1] === "?" ? index + 2 : index + 1;
+    return { end, repeating: false, tooLarge: false };
+  }
+  if (ch === "{") {
+    const match = /^\{(\d+)(?:,(\d*))?\}/.exec(pattern.slice(index));
+    if (!match) return null;
+    const min = Number(match[1]);
+    const hasComma = match[0].includes(",");
+    const max = match[2] ? Number(match[2]) : hasComma ? Infinity : min;
+    let end = index + match[0].length;
+    if (pattern[end] === "?") end += 1;
+    const tooLarge = min > MAX_QUANTIFIER_REPEAT || (Number.isFinite(max) && max > MAX_QUANTIFIER_REPEAT);
+    const repeating = hasComma ? max > 1 : min > 1;
+    return { end, repeating, tooLarge };
+  }
+  return null;
+}
+
+/** Rejects regular-expression patterns prone to catastrophic backtracking (ReDoS) before execution. */
+export function isSafeEditorRegex(pattern: string): boolean {
+  if (pattern.length > MAX_REGEX_LENGTH) return false;
+  interface GroupFrame {
+    hasRepeating: boolean;
+    hasAlternation: boolean;
+    lastQuantifiedAtom: string | null;
+  }
+  const stack: GroupFrame[] = [{ hasRepeating: false, hasAlternation: false, lastQuantifiedAtom: null }];
+  let i = 0;
+  while (i < pattern.length) {
+    const frame = stack[stack.length - 1];
+    const ch = pattern[i];
+    if (ch === "|") {
+      frame.hasAlternation = true;
+      frame.lastQuantifiedAtom = null;
+      i += 1;
+      continue;
+    }
+    if (ch === "(") {
+      if (pattern[i + 1] === "?") {
+        const next = pattern[i + 2];
+        // Reject lookahead/lookbehind assertions; allow non-capturing (?:...) and named groups (?<name>...).
+        if (next === "=" || next === "!") return false;
+        if (next === "<") {
+          const after = pattern[i + 3];
+          if (after === "=" || after === "!") return false;
+          const closeAngle = pattern.indexOf(">", i + 3);
+          if (closeAngle === -1) return false;
+          i = closeAngle + 1;
+        } else if (next === ":") {
+          i += 3;
+        } else {
+          return false;
+        }
+      } else {
+        i += 1;
+      }
+      stack.push({ hasRepeating: false, hasAlternation: false, lastQuantifiedAtom: null });
+      continue;
+    }
+    if (ch === ")") {
+      if (stack.length <= 1) return false;
+      const closed = stack.pop()!;
+      const parent = stack[stack.length - 1];
+      i += 1;
+      const quant = readQuantifier(pattern, i);
+      if (quant) {
+        if (quant.tooLarge) return false;
+        if (quant.repeating) {
+          // Reject nested quantifiers such as (a+)+ and quantified alternations such as (a|aa)+.
+          if (closed.hasRepeating || closed.hasAlternation) return false;
+          parent.hasRepeating = true;
+          parent.lastQuantifiedAtom = "()";
+        } else {
+          parent.lastQuantifiedAtom = null;
+        }
+        i = quant.end;
+      } else {
+        if (closed.hasRepeating) parent.hasRepeating = true;
+        parent.lastQuantifiedAtom = null;
+      }
+      continue;
+    }
+    let atomTag = ch;
+    if (ch === "\\") {
+      const escaped = pattern[i + 1];
+      if (!escaped) return false;
+      // Reject backreferences (\1..\9 and \k<name>).
+      if ((escaped >= "1" && escaped <= "9") || escaped === "k") return false;
+      atomTag = `\\${escaped}`;
+      i += 2;
+    } else if (ch === "[") {
+      const start = i;
+      i += 1;
+      if (pattern[i] === "^") i += 1;
+      if (pattern[i] === "]") i += 1;
+      while (i < pattern.length && pattern[i] !== "]") {
+        if (pattern[i] === "\\") i += 2;
+        else i += 1;
+      }
+      if (i >= pattern.length) return false;
+      i += 1;
+      atomTag = pattern.slice(start, i);
+    } else {
+      i += 1;
+    }
+    const quant = readQuantifier(pattern, i);
+    if (quant) {
+      if (quant.tooLarge) return false;
+      if (quant.repeating) {
+        // Reject chained overlapping quantifiers such as .*.* or a+a+ or \w+\w+.
+        if (
+          frame.lastQuantifiedAtom !== null &&
+          (atomTag === "." || frame.lastQuantifiedAtom === "." || atomTag === frame.lastQuantifiedAtom)
+        ) {
+          return false;
+        }
+        frame.hasRepeating = true;
+        frame.lastQuantifiedAtom = atomTag;
+      } else {
+        frame.lastQuantifiedAtom = null;
+      }
+      i = quant.end;
+    } else {
+      frame.lastQuantifiedAtom = null;
+    }
+  }
+  return stack.length === 1;
+}
+
+/** Finds all non-empty match ranges [start, length] in `source`, rejecting invalid or unsafe regular expressions. */
 export function findEditorMatches(
   source: string,
   query: string,
@@ -159,9 +333,29 @@ export function findEditorMatches(
 ): Array<[start: number, length: number]> {
   if (!query) return [];
   const useRegex = modes.includes(".*");
+  const wholeWord = modes.includes("ab");
+  const matchCase = modes.includes("Aa");
+
+  // Fast linear-time path for plain literal search (no regex overhead, exact match count with no truncation).
+  if (!useRegex && !wholeWord) {
+    const haystack = matchCase ? source : source.toLowerCase();
+    const needle = matchCase ? query : query.toLowerCase();
+    if (!needle) return [];
+    const matches: Array<[number, number]> = [];
+    let pos = 0;
+    while (pos <= haystack.length - needle.length) {
+      const found = haystack.indexOf(needle, pos);
+      if (found === -1) break;
+      matches.push([found, needle.length]);
+      pos = found + needle.length;
+    }
+    return matches;
+  }
+
+  if (useRegex && !isSafeEditorRegex(query)) return [];
   const needle = useRegex ? query : query.replace(/[.*+?^{}()|[\]\\$]/g, (ch) => "\\" + ch);
-  const pattern = modes.includes("ab") ? `\\b(?:${needle})\\b` : needle;
-  const flags = modes.includes("Aa") ? "g" : "gi";
+  const pattern = wholeWord ? `\\b(?:${needle})\\b` : needle;
+  const flags = matchCase ? "g" : "gi";
   let regex: RegExp;
   try {
     regex = new RegExp(pattern, flags);
@@ -172,7 +366,6 @@ export function findEditorMatches(
   for (const match of source.matchAll(regex)) {
     if (match[0].length === 0) continue;
     matches.push([match.index ?? 0, match[0].length]);
-    if (matches.length >= MAX_MATCHES) break;
   }
   return matches;
 }

@@ -209,7 +209,7 @@
 
   .j3-code-editor .j3-code-editor-row {
     position: relative;
-    min-height: 20px;
+    min-height: calc(1.538462rem * 0.8125);
   }
 
   .j3-code-editor .j3-code-editor-row--active {
