@@ -76,6 +76,11 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3FileInput",
+      "id": "j3fileinput",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3Grid",
       "id": "j3grid",
       "import": "@j3w1/ui"
@@ -1242,6 +1247,26 @@
     "j3-field-required",
     "j3-fieldset",
     "j3-fieldset-legend",
+    "j3-file-input",
+    "j3-file-input--disabled",
+    "j3-file-input-bar",
+    "j3-file-input-done",
+    "j3-file-input-drop",
+    "j3-file-input-drop--compact",
+    "j3-file-input-drop--dragging",
+    "j3-file-input-drop--invalid",
+    "j3-file-input-error",
+    "j3-file-input-icon",
+    "j3-file-input-label",
+    "j3-file-input-line",
+    "j3-file-input-list",
+    "j3-file-input-name",
+    "j3-file-input-picker",
+    "j3-file-input-row",
+    "j3-file-input-row--error",
+    "j3-file-input-size",
+    "j3-file-input-status",
+    "j3-file-input-text",
     "j3-fin-icon",
     "j3-fin-icon--in",
     "j3-fin-icon--initials",

@@ -29,6 +29,9 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3Switch | The switch row: the track and its label | 1 px solid v5 focus red, 2 px outside its edge |
 | J3RadioGroup | The group's one tab stop: the chosen row, else the first enabled row | 1 px solid v5 focus red, 1 px outside its edge |
 | J3Segmented | The group's one tab stop: the chosen segment, else the first enabled segment | 1 px solid v5 focus red, 1 px inside its edge |
+| J3FileInput | The native file input, with the ring drawn on Browse or Choose file | J3Button's ring |
+| J3FileInput | A shortened file name | 1 px solid v5 focus red, 2 px outside its edge |
+| J3FileInput | Remove file | J3Button's ring |
 | J3Text | none | no focusable element of its own |
 | J3RelativeTime | The time (tabindex 0) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Page | Its scroll area's viewport, when height is set and the content scrolls (tabindex 0) | J3ScrollArea's ring |
