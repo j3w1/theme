@@ -113,17 +113,19 @@ defineExpose({
         ref="input"
         class="j3-inline-edit-field"
         v-model="draft"
-        v-bind="attrs.control.value"
-        :id="wiring.inField ? undefined : wiring.id"
+        v-bind="{
+          ...attrs.control.value,
+          id: wiring.inField ? undefined : wiring.id,
+          lang,
+          'aria-describedby': externalDescribedBy,
+          onKeydown,
+        }"
         :label="wiring.inField ? undefined : (label || origin || 'Value')"
         :placeholder="placeholder"
         :error="problem || error"
         :required="wiring.required"
-        :aria-describedby="externalDescribedBy"
-        :lang="lang"
         :name="name"
         :autocomplete="autocomplete"
-        @keydown="onKeydown"
       />
       <J3Button
         class="j3-inline-edit-save"
@@ -143,12 +145,14 @@ defineExpose({
         class="j3-inline-edit-trigger"
         variant="tertiary"
         icon="edit"
-        v-bind="attrs.control.value"
-        :id="wiring.id"
-        :lang="lang"
+        v-bind="{
+          ...attrs.control.value,
+          id: wiring.id,
+          lang,
+          'aria-invalid': wiring.invalid || undefined,
+          'aria-describedby': wiring.describedBy,
+        }"
         :disabled="locked"
-        :aria-invalid="wiring.invalid || undefined"
-        :aria-describedby="wiring.describedBy"
         @click="startEdit"
       >{{ currentValue || placeholder || "Edit" }}</J3Button>
       <span

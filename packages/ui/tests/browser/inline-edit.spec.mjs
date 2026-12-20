@@ -64,9 +64,12 @@ test("J3InlineEdit Read, Hover, Focus, Editing, Origin, Invalid and Disabled mat
     color: V138.bright, background: V138.none, fontSize: "11.5px", cursor: "pointer",
   });
 
-  // Read hover: v5 hover fill and v5 line border
-  await root.locator(".ie-read .j3-inline-edit-trigger").hover();
-  const readHover = await readBox(root.locator(".ie-read .j3-inline-edit-trigger"));
+  // Read hover: v5 hover fill and v5 line border (wait for CSS color transition to settle before reading computed box)
+  const readBtn = root.locator(".ie-read .j3-inline-edit-trigger");
+  await readBtn.hover();
+  await expect(readBtn).toHaveCSS("background-color", V138.hover);
+  await expect(readBtn).toHaveCSS("border-top-color", V138.line);
+  const readHover = await readBox(readBtn);
   expect(readHover).toMatchObject({ color: V138.bright, background: V138.hover, border: `1px solid ${V138.line}` });
 
   // Disabled state (38%): keeps look under pointer (A18 B2)
