@@ -388,3 +388,44 @@ test("j3w1-ui check regression tests for D3-01 a2.1-a2.9 (HTML entities & decode
   // a2.8
   assert.equal(find("src/A2.vue", 15, "core-style-copy"), undefined);
 });
+
+test("j3w1-ui check regression tests for D3-01 a3.1-a3.7 (exact-case &NUM;, PascalCase </Template>, escaped linear-gradient, escaped var(--stop\\20 red), hex-escape ident durations, 80k-digit & 80k-space linear time)", (t) => {
+  const dir = makeTmpDir(t, "j3w1-d301-a3-");
+  writeFiles(dir, {
+    "src/A3.vue": [
+      "<template>",
+      '  <div style="--label: &NUM;123456">Exact-case entity stays literal</div>',
+      "  <Template><J3Button /></Template><button>Native sibling after PascalCase Template</button>",
+      "</template>",
+      "<style scoped>",
+      ".a { --gradient: linear\\-gradient(red, blue); }",
+      ".b { --label: shade\\ linear-gradient(red, blue); }",
+      ".c { --gradient: linear-gradient(var(--stop\\20 red), var(--other)); }",
+      ".d { --label: wide\\20 250ms; --speed: var(--fast\\3a 250ms); --hash: #250ms; --accent: 250msé; }",
+      ".e { --delay: 250\\6d s; }",
+      `.perf { --big: ${"9".repeat(80000)}; --empty:${" ".repeat(80000)}; }`,
+      "</style>",
+      "",
+    ].join("\n"),
+  });
+
+  const t0 = Date.now();
+  const res = runCli(["check", "--dir", dir, "--json"]);
+  assert.ok(Date.now() - t0 < 3000, `80k-digit & 80k-space scan took ${Date.now() - t0}ms (expected < 3000ms)`);
+  assert.equal(res.status, 1);
+  const report = JSON.parse(res.stdout);
+  const find = (file, line, rule) => report.findings.find((f) => f.file === file && f.line === line && f.rule === rule);
+
+  // a3.1: &NUM; is NOT decoded to #
+  assert.equal(find("src/A3.vue", 2, "palette-color"), undefined);
+  // a3.2: </Template> does NOT close <template>; sibling <button> is caught
+  assert.ok(find("src/A3.vue", 3, "native-control"));
+  // a3.3: escaped linear\-gradient(red, blue) caught; shade\ linear-gradient(...) NOT falsely caught
+  assert.equal(report.findings.filter((f) => f.file === "src/A3.vue" && f.line === 6 && f.rule === "palette-color").length, 2);
+  assert.equal(find("src/A3.vue", 7, "palette-color"), undefined);
+  // a3.4: var(--stop\20 red) does NOT trigger red named-colour error
+  assert.equal(find("src/A3.vue", 8, "palette-color"), undefined);
+  // a3.5: hex-escape ident durations, #250ms, 250msé are NOT flagged; 250\6d s IS flagged
+  assert.equal(find("src/A3.vue", 9, "hardcoded-duration"), undefined);
+  assert.ok(find("src/A3.vue", 10, "hardcoded-duration"));
+});

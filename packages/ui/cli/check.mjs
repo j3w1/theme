@@ -150,20 +150,24 @@ function isTagStartAt(source, idx) {
 
 const NAMED_HTML_ENTITIES = new Map([
   ["amp", "&"],
+  ["AMP", "&"],
   ["lt", "<"],
+  ["LT", "<"],
   ["gt", ">"],
+  ["GT", ">"],
   ["quot", '"'],
+  ["QUOT", '"'],
   ["apos", "'"],
   ["num", "#"],
   ["colon", ":"],
   ["semi", ";"],
   ["lpar", "("],
   ["rpar", ")"],
-  ["newline", "\n"],
-  ["tab", "\t"],
+  ["NewLine", "\n"],
+  ["Tab", "\t"],
 ]);
 
-// Decode HTML character references (named, decimal, uppercase/lowercase hex, optional semicolon on numeric refs).
+// Decode HTML character references (exact-case named entities, decimal, uppercase/lowercase hex, optional semicolon on numeric refs).
 // When preserveSingleLine is true (for inline style attributes), decoded CR/LF become spaces so source line numbers never drift.
 function decodeHtmlEntities(str, preserveSingleLine = false) {
   return str.replace(/&(?:#[xX]([0-9a-fA-F]+);?|#([0-9]+);?|([a-zA-Z]+);)/g, (match, hex, dec, named) => {
@@ -175,7 +179,7 @@ function decodeHtmlEntities(str, preserveSingleLine = false) {
       const cp = Number.parseInt(dec, 10);
       if (Number.isFinite(cp) && cp >= 0 && cp <= 0x10ffff) decoded = String.fromCodePoint(cp);
     } else if (named) {
-      const found = NAMED_HTML_ENTITIES.get(named.toLowerCase());
+      const found = NAMED_HTML_ENTITIES.get(named);
       if (found !== undefined) decoded = found;
     }
     if (preserveSingleLine && (decoded === "\n" || decoded === "\r")) return " ";
@@ -317,7 +321,8 @@ function scanDocumentBlocks(source, isVue, extractTopTemplates = isVue) {
             continue;
           }
           if (source[cursor] === "<") {
-            const closeAfter = matchClosingTagAt(lower, cursor, "template");
+            // Exact-case `</template>` in Vue so `</Template>` never closes the SFC `<template>`.
+            const closeAfter = matchClosingTagAt(source, cursor, "template");
             if (closeAfter !== -1) {
               depth -= 1;
               if (depth === 0) {
@@ -565,8 +570,51 @@ function maskCssStringsAndUrls(text) {
   return units.join("");
 }
 
+function scanCssIdentEnd(text, start) {
+  let j = start;
+  const n = text.length;
+  while (j < n) {
+    if (text[j] === "\\" && j + 1 < n) {
+      if (text[j + 1] === "\n" || text[j + 1] === "\r") break;
+      const hex = text.slice(j + 1).match(/^[0-9a-fA-F]{1,6}(?:\r\n|[ \t\r\n\f])?/);
+      j += 1 + (hex ? hex[0].length : 1);
+      continue;
+    }
+    if (isCssIdentChar(text.charCodeAt(j))) {
+      j += 1;
+      continue;
+    }
+    break;
+  }
+  return j;
+}
+
 function stripVarTokenNamesPreserveFallbacks(value) {
-  return value.replace(/\bvar\(\s*--[a-z0-9_-]+/gi, (m) => m.replace(/[^\n\r]/g, " "));
+  // Linear escape-aware `var(--custom-ident` stripper: skips complete CSS custom-property identifiers
+  // (including `\20 ` hex escapes) while preserving `, fallback)` arguments and newlines.
+  const units = value.split("");
+  const n = value.length;
+  let i = 0;
+  while (i < n) {
+    if ((isCssIdentChar(value.charCodeAt(i)) || value[i] === "\\")
+      && (i === 0 || (!isCssIdentChar(value.charCodeAt(i - 1)) && value[i - 1] !== "\\"))) {
+      const fnEnd = scanCssIdentEnd(value, i);
+      if (fnEnd > i && value[fnEnd] === "(" && decodeCssIdent(value.slice(i, fnEnd)).toLowerCase() === "var") {
+        let j = fnEnd + 1;
+        while (j < n && /\s/.test(value[j])) j += 1;
+        if (value[j] === "-" && value[j + 1] === "-") {
+          const identEnd = scanCssIdentEnd(value, j);
+          maskUtf16Range(units, i, identEnd);
+          i = identEnd;
+          continue;
+        }
+      }
+      i = Math.max(fnEnd, i + 1);
+      continue;
+    }
+    i += 1;
+  }
+  return units.join("");
 }
 
 function decodeCssIdent(raw) {
@@ -655,30 +703,33 @@ function checkColorDeclaration(prop, rawValue, baseLine, relFile, ctx, findings)
   };
 
   const checkColorBearingFunctions = () => {
-    // Balance nested parentheses so `drop-shadow(var(--x, 0px) 0 2px red)` is scanned completely.
+    // Scan complete CSS identifiers (with escapes) and balance nested parens so
+    // `linear\-gradient(red, blue)` matches and `shade\ linear-gradient(red, blue)` does not.
     let i = 0;
-    while (i < masked.length) {
-      if (isCssIdentChar(masked.charCodeAt(i)) && (i === 0 || !isCssIdentChar(masked.charCodeAt(i - 1)))) {
+    const n = masked.length;
+    while (i < n) {
+      if (isCssIdentChar(masked.charCodeAt(i)) || masked[i] === "\\") {
         const nameStart = i;
-        while (i < masked.length && isCssIdentChar(masked.charCodeAt(i))) i += 1;
-        if (masked[i] === "(") {
-          const fnName = masked.slice(nameStart, i).toLowerCase();
+        const nameEnd = scanCssIdentEnd(masked, i);
+        if (nameEnd > nameStart && masked[nameEnd] === "(") {
+          const fnName = decodeCssIdent(masked.slice(nameStart, nameEnd)).toLowerCase();
           if (COLOR_BEARING_FN_NAMES.has(fnName)) {
-            const innerStart = i + 1;
+            const innerStart = nameEnd + 1;
             let depth = 1;
             let j = innerStart;
-            while (j < masked.length && depth > 0) {
-              if (masked[j] === "\\" && j + 1 < masked.length) { j += 2; continue; }
+            while (j < n && depth > 0) {
+              if (masked[j] === "\\" && j + 1 < n) { j += 2; continue; }
               if (masked[j] === "(") depth += 1;
               else if (masked[j] === ")") depth -= 1;
               j += 1;
             }
-            const innerEnd = depth === 0 ? j - 1 : masked.length;
+            const innerEnd = depth === 0 ? j - 1 : n;
             checkNamedInSpan(masked.slice(innerStart, innerEnd), innerStart);
             i = j;
             continue;
           }
         }
+        i = Math.max(nameEnd, i + 1);
         continue;
       }
       i += 1;
@@ -688,11 +739,12 @@ function checkColorDeclaration(prop, rawValue, baseLine, relFile, ctx, findings)
   if (COLOR_PROPERTY_RE.test(prop)) {
     checkNamedInSpan(masked, 0);
   } else if (prop.startsWith("--")) {
-    // Strip trailing `!important` before checking standalone named colour values (`--brand: red !important`).
-    const withoutImportant = masked.replace(/\s*!\s*important\s*$/i, "");
-    const trimmed = withoutImportant.trim();
+    // Strip trailing `!important` in O(n) without leading-whitespace backtracking.
+    const rtrimmed = masked.trimEnd();
+    const withoutImportant = rtrimmed.replace(/!\s*important$/i, "").trimEnd();
+    const trimmed = withoutImportant.trimStart();
     if (/^[a-z]+$/i.test(trimmed) && CSS_NAMED_COLORS.has(trimmed.toLowerCase())) {
-      const leadOffset = withoutImportant.indexOf(trimmed);
+      const leadOffset = withoutImportant.length - trimmed.length;
       const line = baseLine + lineAt(lineStarts, leadOffset) - 1;
       findings.push({
         file: relFile,
@@ -709,7 +761,7 @@ function checkColorDeclaration(prop, rawValue, baseLine, relFile, ctx, findings)
   }
 }
 
-// Scan CSS value tokens linearly and emit only genuine CSS `<dimension-token>` times (never parts of escaped identifiers).
+// Linear O(n) CSS token scanner for genuine `<dimension-token>` times.
 function checkDurationDeclaration(prop, rawValue, baseLine, relFile, ctx, findings) {
   if (!DURATION_PROPERTY_RE.test(prop) && !prop.startsWith("--")) return;
   const masked = maskCssStringsAndUrls(rawValue);
@@ -719,55 +771,67 @@ function checkDurationDeclaration(prop, rawValue, baseLine, relFile, ctx, findin
 
   while (i < n) {
     const ch = masked[i];
-    // Skip CSS identifiers (including `--var\:250ms` and `wide\ 250ms` with backslash escapes).
-    if (isCssIdentChar(masked.charCodeAt(i)) && !/[0-9]/.test(ch)) {
-      // Allow signed number starting with `-` only when followed by digit or `.digit`, not an identifier!
-      if (ch === "-" && (/[0-9]/.test(masked[i + 1] ?? "") || (masked[i + 1] === "." && /[0-9]/.test(masked[i + 2] ?? "")))) {
-        // fall through to number scanner below
-      } else {
-        while (i < n) {
-          if (masked[i] === "\\" && i + 1 < n) { i += 2; continue; }
-          if (isCssIdentChar(masked.charCodeAt(i))) { i += 1; continue; }
-          break;
-        }
-        continue;
-      }
-    }
-    if (ch === "\\" && i + 1 < n) {
-      i += 2;
-      while (i < n) {
-        if (masked[i] === "\\" && i + 1 < n) { i += 2; continue; }
-        if (isCssIdentChar(masked.charCodeAt(i))) { i += 1; continue; }
-        break;
-      }
+    // Skip hash tokens (`#250ms` is a hash token, not a time dimension).
+    if (ch === "#") {
+      i = scanCssIdentEnd(masked, i + 1);
       continue;
     }
-    // Check for CSS `<dimension-token>` starting with optional +/-, digits or .digits, optional exponent, then unit.
-    if (/[0-9]/.test(ch)
+    // Check for CSS `<number-token>` / `<dimension-token>` start.
+    const isNumberStart = /[0-9]/.test(ch)
       || ((ch === "+" || ch === "-") && (/[0-9]/.test(masked[i + 1] ?? "") || (masked[i + 1] === "." && /[0-9]/.test(masked[i + 2] ?? ""))))
-      || (ch === "." && /[0-9]/.test(masked[i + 1] ?? ""))) {
+      || (ch === "." && /[0-9]/.test(masked[i + 1] ?? ""));
+
+    if (isNumberStart) {
       const start = i;
-      const numMatch = masked.slice(i).match(/^([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?)(ms|s)(?![a-z0-9_\\-])/i);
-      if (numMatch) {
-        const numeric = Number(numMatch[1]);
-        const unit = numMatch[2].toLowerCase();
-        if (numeric !== 0 && !(unit === "ms" && numeric === 0.01)) {
-          const line = baseLine + lineAt(lineStarts, start) - 1;
-          const tokenHint = ctx.durationHint
-            ? `use a generated motion token such as ${ctx.durationHint}`
-            : "use a generated motion token";
-          findings.push({
-            file: relFile,
-            line,
-            rule: "hardcoded-duration",
-            severity: "warn",
-            message: `Hard-coded duration ${numMatch[0]} in ${prop}; ${tokenHint}.`,
-          });
-        }
-        i += numMatch[0].length;
-        continue;
+      if (ch === "+" || ch === "-") i += 1;
+      while (i < n && /[0-9]/.test(masked[i])) i += 1;
+      if (masked[i] === "." && /[0-9]/.test(masked[i + 1] ?? "")) {
+        i += 1;
+        while (i < n && /[0-9]/.test(masked[i])) i += 1;
       }
+      if ((masked[i] === "e" || masked[i] === "E")) {
+        let expEnd = i + 1;
+        if (masked[expEnd] === "+" || masked[expEnd] === "-") expEnd += 1;
+        if (/[0-9]/.test(masked[expEnd] ?? "")) {
+          while (expEnd < n && /[0-9]/.test(masked[expEnd])) expEnd += 1;
+          i = expEnd;
+        }
+      }
+      const numStr = masked.slice(start, i);
+      // If followed by a CSS identifier, read the COMPLETE unit identifier (decoding escapes like `250\6d s`).
+      if (i < n && (isCssIdentChar(masked.charCodeAt(i)) || masked[i] === "\\")) {
+        const unitStart = i;
+        const unitEnd = scanCssIdentEnd(masked, unitStart);
+        const unit = decodeCssIdent(masked.slice(unitStart, unitEnd)).toLowerCase();
+        i = unitEnd;
+        if (unit === "ms" || unit === "s") {
+          const numeric = Number(numStr);
+          if (numeric !== 0 && !(unit === "ms" && numeric === 0.01)) {
+            const line = baseLine + lineAt(lineStarts, start) - 1;
+            const tokenHint = ctx.durationHint
+              ? `use a generated motion token such as ${ctx.durationHint}`
+              : "use a generated motion token";
+            findings.push({
+              file: relFile,
+              line,
+              rule: "hardcoded-duration",
+              severity: "warn",
+              message: `Hard-coded duration ${masked.slice(start, unitEnd)} in ${prop}; ${tokenHint}.`,
+            });
+          }
+        }
+      }
+      // Always advances past the full number token even without a unit (O(n) linear time).
+      continue;
     }
+
+    // Skip full CSS identifiers (including hex-escape terminators like `wide\20 250ms` and `--fast\3a 250ms`).
+    if (isCssIdentChar(masked.charCodeAt(i)) || ch === "\\") {
+      const identEnd = scanCssIdentEnd(masked, i);
+      i = Math.max(identEnd, i + 1);
+      continue;
+    }
+
     i += 1;
   }
 }
