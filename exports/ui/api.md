@@ -454,3 +454,60 @@ Import from `@j3w1/ui`.
 | `size` | `number` | No | `28` |
 | `presence` | `"online" \| "away" \| "busy" \| "offline"` | No | — |
 | `selectable` | `boolean \| "all"` | No | — |
+
+## J3Skeleton
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `lines` | `number` | No | `3` |
+| `avatar` | `boolean` | No | `false` |
+| `label` | `string` | No | `"Loading"` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+## J3LoadingIndicator
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | No | `"Loading"` |
+| `size` | `"sm" \| "md" \| "lg"` | No | `"md"` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+## J3Progress
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | No | — |
+| `value` | `number` | No | — |
+| `max` | `number` | No | `100` |
+| `unit` | `string` | No | `"%"` |
+| `items` | `readonly J3ProgressItem[]` | No | — |
+| `caption` | `string` | No | — |
+| `loadingText` | `string` | No | `"Loading"` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `item` | `scope: { item: J3ProgressItem; index: number }` |
+
+| Event | Payload |
+| --- | --- |
+| `retry` | `item: J3ProgressItem` |
+
+## J3RouteProgress
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `loading` | `boolean` | No | `false` |
+| `state` | `"idle" \| "loading" \| "finish" \| "error"` | No | — |
+| `label` | `string` | No | `"Page loading"` |
+| `inline` | `boolean` | No | `false` |
+| `progress` | `number` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |

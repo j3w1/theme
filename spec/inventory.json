@@ -45,7 +45,6 @@
     { "id": "alert", "family": "feedback", "priority": "R1" },
     { "id": "toast", "family": "feedback", "priority": "R1" },
     { "id": "progress", "family": "feedback", "priority": "R1" },
-    { "id": "loading-indicator", "family": "feedback", "priority": "R1" },
     { "id": "skeleton", "family": "feedback", "priority": "R2" },
     { "id": "tooltip", "family": "feedback", "priority": "R1" },
     { "id": "popover", "family": "feedback", "priority": "R2" },
