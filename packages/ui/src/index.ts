@@ -40,6 +40,8 @@ import J3TimePicker, {
   type J3TimePickerOptionObject,
   type J3TimePickerProps,
 } from "./components/J3TimePicker.vue";
+import J3Range, { type J3RangeProps } from "./components/J3Range.vue";
+import J3RangeSlider, { type J3RangeSliderProps } from "./components/J3RangeSlider.vue";
 import Multiselect from "./components/J3Multiselect.vue";
 // C2 components: imports (C2 coordinator).
 import J3Text from "./components/J3Text.vue";
@@ -101,6 +103,9 @@ export {
   type J3TimePickerOptionObject,
   type J3TimePickerProps,
 };
+export { J3Range, type J3RangeProps };
+export { J3RangeSlider, type J3RangeSliderProps };
+export type { J3RangeTuple } from "./metadata/range";
 export const J3Multiselect = Multiselect as typeof Multiselect & Pick<import("vue").ComponentOptions, "props" | "emits">;
 export type { J3MultiselectEvents, J3MultiselectProps, J3MultiselectSlots } from "./metadata/multiselect";
 // C2 components: one export statement each, with its types (C2 coordinator).
@@ -236,6 +241,8 @@ export const components: {
   readonly J3ButtonGroup: typeof J3ButtonGroup;
   readonly J3Select: typeof J3Select;
   readonly J3TimePicker: typeof J3TimePicker;
+  readonly J3Range: typeof J3Range;
+  readonly J3RangeSlider: typeof J3RangeSlider;
   readonly J3Multiselect: typeof J3Multiselect;
   // C2 components (C2 coordinator).
   readonly J3Text: typeof J3Text;
@@ -298,6 +305,8 @@ export const components: {
   J3ButtonGroup,
   J3Select,
   J3TimePicker,
+  J3Range,
+  J3RangeSlider,
   J3Multiselect,
   // C2 components (C2 coordinator).
   J3Text,
@@ -385,6 +394,8 @@ declare module "vue" {
     J3ButtonGroup: typeof J3ButtonGroup;
     J3Select: typeof J3Select;
     J3TimePicker: typeof J3TimePicker;
+    J3Range: typeof J3Range;
+    J3RangeSlider: typeof J3RangeSlider;
     J3Multiselect: typeof J3Multiselect;
     // C2 components (C2 coordinator).
     J3Text: typeof J3Text;
