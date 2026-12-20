@@ -78,6 +78,10 @@ export const focusRings = {
   J3RelativeTime: [
     { part: "The time (tabindex 0)", selector: "time.j3-relative-time-label", ring: { offset: 2 } },
   ],
+  // While closed J3CommandPalette renders no trigger or page tab stop; when open its Close button uses J3Button's
+  // 2 px ring, Clear uses a -1 px inset ring, the search box highlights its border in v5 active red, and overflowing
+  // results use J3ScrollArea's -3 px ring (verified in packages/ui/tests/browser/command-palette.spec.mjs).
+  J3CommandPalette: [],
   // C3 components (C3 coordinator).
   J3Badge: [
     { part: "A toggle badge (when pressed is set)", selector: "button.j3-badge", ring: { offset: 2 } },

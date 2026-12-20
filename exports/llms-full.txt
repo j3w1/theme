@@ -460,6 +460,7 @@ Import from `@j3w1/ui`.
 ## Tokens
 
 - `--color-v5-heading`
+- `--color-v5-rose`
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Button
 
@@ -1568,6 +1569,114 @@ Import from `@j3w1/ui`.
 - `--color-v5-text`
 - `--color-v5-time-rule`
 - `--v5-size-hair`
+
+# @j3w1/ui 5.0.0-alpha.0 — J3CommandPalette
+
+Theme 5.0.0-alpha.0 · Navigation > Commands
+
+[Documentation](https://j3w1.github.io/theme/components/j3commandpalette/)
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3Button, J3CommandPalette, type J3CommandPaletteItem } from "@j3w1/ui";
+
+const visible = ref(false);
+const lastSelected = ref("");
+
+const commands: J3CommandPaletteItem[] = [
+  { label: "Colour roles", group: "Foundations", icon: "arrow", details: "Tokens › Colour", shortcut: ["G", "C"] },
+  { label: "Scrollbar spec", group: "Foundations", icon: "arrow", details: "Tokens › Scroll", shortcut: ["G", "S"] },
+  { label: "Copy link", group: "Actions", icon: "copy", shortcut: ["Ctrl", "C"] },
+];
+
+function runCommand(item: J3CommandPaletteItem): void {
+  lastSelected.value = typeof item === "object" ? (item.label ?? "") : String(item);
+}
+</script>
+
+<template>
+  <J3Button @click="visible = true">Open commands</J3Button>
+  <J3CommandPalette
+    v-model:open="visible"
+    title="Commands"
+    :items="commands"
+    @select="runCommand"
+  />
+  <span v-if="lastSelected">Selected: {{ lastSelected }}</span>
+</template>
+```
+
+## Keyboard
+
+While closed, the palette adds no tab stop; open it from your own trigger or shortcut via v-model:open. Opening opens a modal dialog and moves focus to the search combobox. Type to filter; ArrowDown and ArrowUp move through enabled results with wrapping while Home, End, ArrowLeft and ArrowRight edit the query; Enter selects the active option and closes; Escape, clicking the backdrop or activating Close closes the dialog and returns focus to the element that was focused before opening. Tab cycles within the dialog: the Close button draws J3Button's 1 px solid v5 focus ring 2 px outside its edge, the Clear button draws a 1 px solid v5 focus ring 1 px inside its edge, the search box highlights its border in v5 active red while the input shows no outline, and an overflowing results list draws J3ScrollArea's 1 px solid v5 focus ring 3 px inside its viewport.
+
+## Accessibility
+
+Renders a native modal dialog teleported to body (aria-modal true, named by its heading, defaulting to "Commands") on v5 canvas with a 1 px v5 control frame over color.v5.backdrop (D-055), opening 12 dvh from the top on desktop and taking the full viewport with zero border and a sticky footer on coarse-pointer phones. The search input exposes role combobox with aria-expanded true, aria-autocomplete list, aria-controls pointing to the results listbox and aria-activedescendant pointing to the active option (omitted when empty), plus a formatted match count and an optional Clear button when the query is non-empty. Results scroll inside J3ScrollArea (named "Search results") with role listbox (named "Results"), omitting disabled items, matching across label, tags, details and group with accent-folded direct matches and fuzzy fallback, highlighting matched characters in bold v5 heading ink, grouping adjacent items under uppercase v5 subtle headings with counts, showing leading 14 px icons (or a check on the active option when no icon is set), truncating details with an ellipsis while keeping command names visible, and rendering validated item.shortcut arrays (up to four individual key names, or deprecated item.keys strings) as quiet J3Kbd caps. Empty results announce "No matches. Try a shorter search." in a role status paragraph. A footer legend shows quiet J3Kbd hints for Move, Open and Close. Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+It adds no focusable element of its own, so it draws no focus ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `open` | `boolean` | No | `false` |
+| `title` | `string` | No | — |
+| `items` | `readonly J3CommandPaletteItem[]` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `item` | `scope: { item: J3CommandPaletteItem }` |
+
+| Event | Payload |
+| --- | --- |
+| `update:open` | `open: boolean` |
+| `select` | `item: J3CommandPaletteItem` |
+
+## Tokens
+
+- `--color-v5-active`
+- `--color-v5-backdrop`
+- `--color-v5-bright`
+- `--color-v5-canvas`
+- `--color-v5-control`
+- `--color-v5-edge`
+- `--color-v5-focus`
+- `--color-v5-heading`
+- `--color-v5-hover`
+- `--color-v5-line`
+- `--color-v5-muted`
+- `--color-v5-rose`
+- `--color-v5-subtle`
+- `--color-v5-text`
+- `--color-v5-title-line`
+- `--v5-motion-motion`
+- `--v5-motion-motion-ease`
+- `--v5-motion-motion-regular`
+- `--v5-motion-quick`
+- `--v5-size-check-slot`
+- `--v5-size-control-height`
+- `--v5-size-gutter`
+- `--v5-size-option-height`
+- `--v5-size-option-inset`
+- `--v5-size-space-12`
+- `--v5-size-space-16`
+- `--v5-size-space-4`
+- `--v5-size-space-8`
+- `--v5-type-font-caption`
+- `--v5-type-font-panel`
+- `--v5-type-font-ui`
+- `--v5-type-leading-reading`
+- `--v5-type-leading-ui`
+- `--v5-type-mono`
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Badge
 

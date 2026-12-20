@@ -8,7 +8,7 @@ import { J3Field, J3Fieldset } from "../../src/index";
 import { J3Checkbox, J3Switch } from "../../src/index";
 import { J3RadioGroup, J3Segmented } from "../../src/index";
 // C2 components: one import statement each (C2 coordinator).
-import { J3RelativeTime, J3Text } from "../../src/index";
+import { J3CommandPalette, J3RelativeTime, J3Text } from "../../src/index";
 // C3 components: one import statement each (C3 coordinator).
 import { J3Avatar, J3Badge, J3Chip } from "../../src/index";
 import { J3LoadingIndicator, J3Progress, J3RouteProgress, J3Skeleton } from "../../src/index";
@@ -58,6 +58,7 @@ createApp(() => [
   // C2 components (C2 coordinator).
   box("J3Text", h(J3Text, { text: "Packed in Lyon" })),
   box("J3RelativeTime", h(J3RelativeTime, { time: Date.now() - 180000 })),
+  box("J3CommandPalette", h(J3CommandPalette, { open: false, title: "Commands", items: [] })),
   // C3 components (C3 coordinator).
   box("J3Badge", [h(J3Badge, { label: "Alerts", pressed: false }), h(J3Badge, { label: "Draft", removable: true, style: "margin-left: 16px" })]),
   box("J3Chip", [h(J3Chip, { label: "Forms", pressed: false }), h(J3Chip, { label: "Peru", removable: true, style: "margin-left: 16px" })]),

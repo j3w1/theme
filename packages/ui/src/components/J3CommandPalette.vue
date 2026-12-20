@@ -1,0 +1,418 @@
+<script setup lang="ts">
+import {
+  computed,
+  inject,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  useAttrs,
+  useId,
+  useTemplateRef,
+  watch,
+} from "vue";
+import { useJ3Config, useSelectable } from "../config";
+import {
+  commandLabel,
+  commandOption,
+  commandPaletteDefaults,
+  countResultsLabel,
+  filterCommandItems,
+  resolveCommandShortcut,
+  type J3CommandPaletteEvents,
+  type J3CommandPaletteProps,
+  type J3CommandPaletteSlots,
+} from "../metadata/command-palette";
+import { matchRuns } from "../metadata/display";
+import { textOf } from "../metadata/text";
+import { returnFocus } from "../primitives/interaction";
+import J3Button from "./J3Button.vue";
+import J3Icon from "./J3Icon.vue";
+import J3Kbd from "./J3Kbd.vue";
+import J3ScrollArea from "./J3ScrollArea.vue";
+
+export type {
+  J3CommandPaletteEvents,
+  J3CommandPaletteItem,
+  J3CommandPaletteOption,
+  J3CommandPaletteProps,
+  J3CommandPaletteSlots,
+} from "../metadata/command-palette";
+
+defineOptions({ inheritAttrs: false });
+
+const props = withDefaults(defineProps<J3CommandPaletteProps>(), commandPaletteDefaults);
+const emit = defineEmits<J3CommandPaletteEvents>();
+defineSlots<J3CommandPaletteSlots>();
+
+const attrs = useAttrs();
+const config = useJ3Config();
+const selectable = useSelectable("content", () => props.selectable);
+const specimen = inject<boolean>("j3-specimen", false);
+
+const titleId = useId();
+const inputId = useId();
+const listId = useId();
+
+const surface = useTemplateRef<HTMLElement>("surface");
+const inputEl = useTemplateRef<HTMLInputElement>("inputEl");
+
+const query = ref("");
+const active = ref(0);
+const coarsePointer = ref(false);
+const bodyUnderflow = ref(false);
+
+const warnedShortcuts = new WeakSet<object>();
+let previousFocus: HTMLElement | null = null;
+let pointerQuery: MediaQueryList | null = null;
+let cleanupViewport: (() => void) | null = null;
+
+const resolvedTitle = computed(() => props.title || "Commands");
+const preserveGroups = computed(() => coarsePointer.value && props.title === "Search docs");
+const results = computed(() =>
+  filterCommandItems(props.items ?? [], query.value, { preserveGroups: preserveGroups.value }),
+);
+const formattedCount = computed(() => textOf(results.value.length, config.value.locale));
+const countAriaLabel = computed(() => countResultsLabel(results.value.length, formattedCount.value));
+const activeDescendant = computed(() =>
+  results.value.length ? `${listId}-${active.value}` : undefined,
+);
+
+const rows = computed(() => {
+  const list = results.value;
+  const counts = new Map<string, number>();
+  for (const item of list) {
+    const group = commandOption(item)?.group;
+    if (group) counts.set(group, (counts.get(group) ?? 0) + 1);
+  }
+  return list.map((item, index) => {
+    const opt = commandOption(item);
+    const group = opt?.group;
+    const prevGroup = index > 0 ? commandOption(list[index - 1]!)?.group : undefined;
+    const showGroup = Boolean(group && (index === 0 || prevGroup !== group));
+    const groupCount = group ? textOf(counts.get(group) ?? 0, config.value.locale) : "";
+    const labelText = commandLabel(item);
+    const detailsText = opt?.details ?? "";
+    return {
+      item,
+      index,
+      optionId: `${listId}-${index}`,
+      showGroup,
+      group: group ?? "",
+      groupCount,
+      icon: opt?.icon,
+      labelText,
+      labelRuns: matchRuns(labelText, query.value),
+      detailsText,
+      detailsRuns: detailsText ? matchRuns(detailsText, query.value) : [],
+      shortcuts: resolveCommandShortcut(item, warnedShortcuts),
+    };
+  });
+});
+
+watch(() => results.value.length, (len) => {
+  if (active.value >= len) active.value = Math.max(0, len - 1);
+});
+
+function close(): void {
+  if (props.open) emit("update:open", false);
+}
+
+function hideDialog(): void {
+  cleanupViewport?.();
+  cleanupViewport = null;
+  const el = surface.value as HTMLDialogElement | null;
+  if (el && el.open) {
+    if (typeof el.close === "function") el.close();
+    else el.removeAttribute("open");
+  }
+  if (previousFocus) {
+    const target = previousFocus;
+    previousFocus = null;
+    returnFocus(target);
+  }
+}
+
+function bindPhoneViewport(el: HTMLElement): void {
+  cleanupViewport?.();
+  if (typeof window === "undefined") return;
+  const view = window.visualViewport;
+  const update = () => {
+    if (view && view.scale > 1.02) return;
+    const height = Math.round(view?.height ?? window.innerHeight);
+    el.style.setProperty("--_j3-view-height", `${height}px`);
+    el.style.setProperty("--_j3-view-top", `${view?.offsetTop ?? 0}px`);
+  };
+  update();
+  window.addEventListener("resize", update);
+  view?.addEventListener("resize", update);
+  view?.addEventListener("scroll", update);
+  cleanupViewport = () => {
+    window.removeEventListener("resize", update);
+    view?.removeEventListener("resize", update);
+    view?.removeEventListener("scroll", update);
+  };
+}
+
+watch(
+  () => props.open,
+  async (yes) => {
+    if (yes) {
+      query.value = "";
+      active.value = 0;
+    }
+    if (specimen) return;
+    if (!yes) {
+      hideDialog();
+      return;
+    }
+    previousFocus = typeof document !== "undefined" ? (document.activeElement as HTMLElement | null) : null;
+    await nextTick();
+    if (!props.open || !surface.value) return;
+    const el = surface.value as HTMLDialogElement;
+    if (!el.open) {
+      if (typeof el.showModal === "function") el.showModal();
+      else el.setAttribute("open", "");
+    }
+    bindPhoneViewport(el);
+    inputEl.value?.focus();
+  },
+  { immediate: true, flush: "post" },
+);
+
+function updateCoarse(): void {
+  coarsePointer.value = Boolean(pointerQuery?.matches);
+}
+
+onMounted(() => {
+  if (typeof window !== "undefined" && typeof window.matchMedia === "function") {
+    pointerQuery = window.matchMedia("(pointer: coarse)");
+    updateCoarse();
+    pointerQuery.addEventListener?.("change", updateCoarse);
+  }
+});
+
+onBeforeUnmount(() => {
+  pointerQuery?.removeEventListener?.("change", updateCoarse);
+  hideDialog();
+});
+
+function move(index: number): void {
+  active.value = index;
+  void nextTick(() => {
+    const el = surface.value?.ownerDocument.getElementById(`${listId}-${index}`);
+    if (el && typeof el.scrollIntoView === "function") {
+      el.scrollIntoView({ block: "nearest" });
+    }
+  });
+}
+
+function pick(index: number): void {
+  const chosen = results.value[index];
+  if (chosen == null) return;
+  emit("update:open", false);
+  emit("select", chosen);
+}
+
+function onInput(event: Event): void {
+  query.value = (event.target as HTMLInputElement).value;
+  active.value = 0;
+}
+
+function clearQuery(): void {
+  query.value = "";
+  active.value = 0;
+  inputEl.value?.focus();
+}
+
+function onInputKeydown(event: KeyboardEvent): void {
+  if (event.isComposing) return;
+  if (event.key === "Enter") {
+    event.preventDefault();
+    pick(active.value);
+    return;
+  }
+  if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+    const count = results.value.length;
+    if (!count) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const delta = event.key === "ArrowDown" ? 1 : -1;
+    move((active.value + delta + count) % count);
+  }
+}
+
+function onDialogKeydown(event: KeyboardEvent): void {
+  if (specimen) return;
+  if (event.key === "Escape" && !event.defaultPrevented) {
+    event.preventDefault();
+    close();
+    return;
+  }
+  if (event.key !== "Tab" || !surface.value) return;
+  const controls = [
+    ...surface.value.querySelectorAll<HTMLElement>(
+      'button:not(:disabled), input:not(:disabled), a[href], [tabindex="0"]',
+    ),
+  ].filter((node) => node.tabIndex >= 0 && node.getClientRects().length > 0);
+  if (!controls.length) return;
+  const first = controls[0]!;
+  const last = controls[controls.length - 1]!;
+  const doc = surface.value.ownerDocument;
+  if (doc.activeElement === (event.shiftKey ? first : last)) {
+    event.preventDefault();
+    (event.shiftKey ? last : first).focus();
+  }
+}
+
+function onBackdropClick(event: MouseEvent): void {
+  if (!specimen && event.target === surface.value) close();
+}
+
+function onCancel(event: Event): void {
+  event.preventDefault();
+  close();
+}
+
+function onBodyScroll(event: Event): void {
+  const target = event.target as HTMLElement | null;
+  if (
+    !target ||
+    !target.classList.contains("j3-scroll-area-viewport") ||
+    !target.parentElement?.classList.contains("j3-command-palette-body")
+  ) {
+    return;
+  }
+  bodyUnderflow.value = target.scrollHeight - target.clientHeight - target.scrollTop > 1;
+}
+</script>
+
+<template>
+  <Teleport to="body" :disabled="specimen">
+    <component
+      :is="specimen ? 'section' : 'dialog'"
+      v-bind="attrs"
+      ref="surface"
+      data-j3-cmp="J3CommandPalette"
+      :aria-labelledby="titleId"
+      :aria-modal="specimen ? undefined : 'true'"
+      :class="['j3-command-palette', { 'j3-command-palette--inline': specimen }]"
+      :data-j3-selectable="String(selectable)"
+      @cancel="onCancel"
+      @click="onBackdropClick"
+      @keydown="onDialogKeydown"
+    >
+      <div v-if="open" class="j3-command-palette-content" @scroll.capture="onBodyScroll">
+        <header class="j3-command-palette-header">
+          <h3 :id="titleId" class="j3-command-palette-title">{{ resolvedTitle }}</h3>
+          <J3Button
+            class="j3-command-palette-close"
+            variant="tertiary"
+            icon="close"
+            aria-label="Close dialog"
+            @click="close"
+          />
+        </header>
+        <J3ScrollArea
+          :class="['j3-command-palette-body', { 'j3-command-palette-body--underflow': bodyUnderflow }]"
+          :label="resolvedTitle"
+        >
+          <div class="j3-command-palette-field" :data-j3-selectable="String(selectable)">
+            <label :for="inputId" class="j3-command-palette-sr">{{ resolvedTitle }}</label>
+            <div class="j3-command-palette-input-box">
+              <J3Icon name="search" :size="18" class="j3-command-palette-search-icon" />
+              <input
+                :id="inputId"
+                ref="inputEl"
+                class="j3-command-palette-input"
+                :value="query"
+                placeholder="Search by name or task"
+                role="combobox"
+                aria-expanded="true"
+                aria-autocomplete="list"
+                :aria-controls="listId"
+                :aria-activedescendant="activeDescendant"
+                inputmode="search"
+                enterkeyhint="search"
+                @input="onInput"
+                @keydown="onInputKeydown"
+              />
+              <span class="j3-command-palette-count" :aria-label="countAriaLabel">{{ formattedCount }}</span>
+              <J3Button
+                v-if="query"
+                class="j3-command-palette-clear"
+                variant="tertiary"
+                icon="close"
+                :aria-label="`Clear ${resolvedTitle}`"
+                @click="clearQuery"
+              />
+            </div>
+          </div>
+          <J3ScrollArea class="j3-command-palette-scroll" label="Search results">
+            <div
+              :id="listId"
+              role="listbox"
+              aria-label="Results"
+              class="j3-command-palette-results"
+            >
+              <template v-for="row in rows" :key="row.optionId">
+                <div
+                  v-if="row.showGroup"
+                  role="presentation"
+                  class="j3-command-palette-group"
+                >{{ row.group }}<small>{{ row.groupCount }}</small></div>
+                <div
+                  :id="row.optionId"
+                  role="option"
+                  :aria-label="row.labelText"
+                  :aria-selected="active === row.index ? 'true' : 'false'"
+                  class="j3-command-palette-option"
+                  @pointermove="active = row.index"
+                  @click="pick(row.index)"
+                >
+                  <span class="j3-command-palette-tick" aria-hidden="true">
+                    <J3Icon v-if="row.icon" :name="row.icon" :size="14" />
+                    <J3Icon v-else-if="active === row.index" name="check" :size="14" />
+                  </span>
+                  <slot name="item" :item="row.item">
+                    <span class="j3-command-palette-text">
+                      <span class="j3-command-palette-label">
+                        <template v-for="(run, ri) in row.labelRuns" :key="ri">
+                          <mark v-if="run.marked" class="j3-match">{{ run.text }}</mark>
+                          <template v-else>{{ run.text }}</template>
+                        </template>
+                      </span>
+                      <small v-if="row.detailsText" class="j3-command-palette-details">
+                        <template v-for="(run, di) in row.detailsRuns" :key="di">
+                          <mark v-if="run.marked" class="j3-match">{{ run.text }}</mark>
+                          <template v-else>{{ run.text }}</template>
+                        </template>
+                      </small>
+                    </span>
+                    <span v-if="row.shortcuts" class="j3-command-palette-option-keys">
+                      <J3Kbd v-for="(k, ki) in row.shortcuts" :key="ki" variant="quiet">{{ k }}</J3Kbd>
+                    </span>
+                  </slot>
+                </div>
+              </template>
+            </div>
+          </J3ScrollArea>
+          <p v-if="!results.length" role="status" class="j3-command-palette-empty">
+            No matches. Try a shorter search.
+          </p>
+        </J3ScrollArea>
+        <footer class="j3-command-palette-footer">
+          <div class="j3-command-palette-keys">
+            <J3Kbd variant="quiet">↑</J3Kbd>
+            <J3Kbd variant="quiet">↓</J3Kbd>
+            Move
+            <J3Kbd variant="quiet">Enter</J3Kbd>
+            Open
+            <J3Kbd variant="quiet">Esc</J3Kbd>
+            Close
+          </div>
+        </footer>
+      </div>
+    </component>
+  </Teleport>
+</template>
