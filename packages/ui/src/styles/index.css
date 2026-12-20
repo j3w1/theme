@@ -2524,11 +2524,10 @@
     gap: var(--v5-size-space-8);
   }
 
-  .j3-plot-key i {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
+  .j3-plot-swatch {
+    display: inline-block;
     flex: none;
+    overflow: visible;
   }
 
   .j3-plot-body {
@@ -2839,9 +2838,18 @@
   }
 
   .j3-hbar-track {
+    position: relative;
     height: 16px;
     display: block;
     background-color: var(--color-v5-track);
+  }
+
+  .j3-hbar-zero {
+    position: absolute;
+    inset-block: 0;
+    width: var(--v5-size-hair);
+    background-color: var(--color-v5-subtle);
+    pointer-events: none;
   }
 
   .j3-hbar-track > i {
@@ -2849,6 +2857,10 @@
     height: 100%;
     border-radius: 0 3px 3px 0;
     background-color: var(--color-v5-rose);
+  }
+
+  .j3-hbar-track > i[data-negative="true"] {
+    border-radius: 3px 0 0 3px;
   }
 
   @media (hover: hover) {
@@ -2970,6 +2982,10 @@
       stroke-width: 1px;
     }
 
+    .j3-chart-pattern {
+      forced-color-adjust: none;
+    }
+
     .j3-chart-pattern-line {
       stroke: CanvasText;
       stroke-opacity: 1;
@@ -2987,16 +3003,6 @@
     .j3-plot-mark:not([data-series="0"]) {
       fill: Canvas;
       stroke: CanvasText;
-    }
-
-    .j3-plot-key i {
-      forced-color-adjust: none;
-      border: 1px solid CanvasText;
-      background: CanvasText !important;
-    }
-
-    .j3-plot-key i:not([data-series="0"]) {
-      background: Canvas !important;
     }
   }
 }

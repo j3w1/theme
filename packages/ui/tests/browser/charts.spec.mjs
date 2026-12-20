@@ -92,11 +92,26 @@ test(
     await root.locator("#chart-error button.j3-error-state-retry").click();
     expect(await page.evaluate(() => window.chartEvents.retries)).toEqual(["chart-error"]);
 
-    // Reduced motion via provider motion="reduce" and system prefers-reduced-motion: reduce
-    const reducedChart = root.locator("#chart-reduced-motion");
-    await expect(reducedChart).toHaveCSS("animation-name", "none");
-    await expect(reducedChart).toHaveCSS("transition-property", "none");
+    // Reduced motion via provider motion="reduce" and system prefers-reduced-motion: reduce:
+    // assert active animation/transition rules exist at rest and are suppressed under reduced motion (a4.11).
+    const loadingRoot = root.locator("#chart-loading");
+    const toggleBtn = populated.locator("button.j3-plot-toggle");
+    const restLoadingAnim = await styleOf(loadingRoot, ["animation-name", "animation-duration"]);
+    expect(restLoadingAnim["animation-name"]).toBe("j3-skeleton-sweep");
+    expect(parseFloat(restLoadingAnim["animation-duration"])).toBeGreaterThan(0.5);
+    const restToggleTrans = await styleOf(toggleBtn, ["transition-duration"]);
+    expect(parseFloat(restToggleTrans["transition-duration"])).toBeGreaterThan(0.01);
+
+    const reducedToggle = root.locator("#chart-reduced-motion button.j3-plot-toggle");
+    const reducedLoadingRoot = root.locator("#chart-reduced-motion-loading");
+    const providerReducedToggle = await styleOf(reducedToggle, ["transition-duration"]);
+    expect(parseFloat(providerReducedToggle["transition-duration"])).toBeLessThanOrEqual(0.001);
+    await expect(reducedLoadingRoot).toHaveCSS("animation-name", "none");
+
     await page.emulateMedia({ reducedMotion: "reduce" });
+    const mediaReducedToggle = await styleOf(toggleBtn, ["transition-duration"]);
+    expect(parseFloat(mediaReducedToggle["transition-duration"])).toBeLessThanOrEqual(0.001);
+    await expect(loadingRoot).toHaveCSS("animation-name", "none");
     await expect(populated).toHaveCSS("animation-name", "none");
     await expect(populated).toHaveCSS("transition-property", "none");
     await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -263,7 +278,7 @@ test(
     category: "appearance",
     states: ["focus-visible", "forced-colors"],
     variants: ["bar", "grouped", "stacked", "multi-line", "sparkline", "table-toggle"],
-    note: "Chromium forcedColors: active emulation verifying Highlight outline color on svg.j3-point (offset -2 px) and View as table J3Button toggle (offset 2 px) under real keyboard focus, plus non-colour SVG patterns on grouped/stacked bars and distinct stroke-dasharray styles on multi-line series surviving forced colours.",
+    note: "Chromium forcedColors: active emulation verifying Highlight outline color on svg.j3-point (offset -2 px) for both J3Chart and J3Sparkline plus View as table J3Button toggle (offset 2 px) under real keyboard focus, rendered pattern overlays via computed fill on grouped/stacked bars and legend swatches, and distinct stroke-dasharray + marker shapes on multi-line series and legend swatches surviving forced colours.",
   }),
   async ({ page }) => {
     await page.emulateMedia({ forcedColors: "active" });
@@ -297,52 +312,113 @@ test(
     });
     expect(svgRing).toEqual({ style: "solid", width: "1px", color: colors.highlight, offset: "-2px" });
 
-    // Multi-series non-colour distinction under forced-colors: active
+    // J3Sparkline forced-colors Highlight focus ring (a4.11 alignment with variants annotation)
+    const sparkSvg = root.locator("#spark-up svg.j3-point");
+    await sparkSvg.focus();
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Tab");
+    const sparkRing = await sparkSvg.evaluate((el) => {
+      const s = getComputedStyle(el);
+      return { style: s.outlineStyle, width: s.outlineWidth, color: s.outlineColor, offset: s.outlineOffset };
+    });
+    expect(sparkRing).toEqual({ style: "solid", width: "1px", color: colors.highlight, offset: "-2px" });
+
+    // Multi-series non-colour distinction under forced-colors: active (rendered computed fill + legend swatches + distinct markers)
     const groupedCheck = await root.locator("#chart-grouped").evaluate(() => {
-      const s0 = document.querySelector('#chart-grouped rect.j3-chart-bar[data-series="0"]');
-      const s1 = document.querySelector('#chart-grouped rect.j3-chart-bar[data-series="1"]');
-      const pat = document.querySelector('#chart-grouped rect.j3-chart-pattern[data-series="1"]');
-      const patLine = document.querySelector("#chart-grouped .j3-chart-pattern-line");
+      const s0 = document.querySelector('#chart-grouped svg.j3-point rect.j3-chart-bar[data-series="0"]');
+      const s1 = document.querySelector('#chart-grouped svg.j3-point rect.j3-chart-bar[data-series="1"]');
+      const pat = document.querySelector('#chart-grouped svg.j3-point rect.j3-chart-pattern[data-series="1"]');
+      const patLine = document.querySelector("#chart-grouped svg.j3-point .j3-chart-pattern-line");
+      const sw0 = document.querySelector('#chart-grouped .j3-plot-key svg.j3-plot-swatch[data-series="0"] rect.j3-chart-bar');
+      const sw1 = document.querySelector('#chart-grouped .j3-plot-key svg.j3-plot-swatch[data-series="1"] rect.j3-chart-bar');
+      const sw1Pat = document.querySelector('#chart-grouped .j3-plot-key svg.j3-plot-swatch[data-series="1"] rect.j3-chart-pattern');
       return {
         s0Fill: s0 ? getComputedStyle(s0).fill : null,
         s1Fill: s1 ? getComputedStyle(s1).fill : null,
-        patFill: pat?.getAttribute("fill") ?? null,
+        patComputedFill: pat ? getComputedStyle(pat).fill : null,
         patStroke: patLine ? getComputedStyle(patLine).stroke : null,
+        sw0Fill: sw0 ? getComputedStyle(sw0).fill : null,
+        sw1Fill: sw1 ? getComputedStyle(sw1).fill : null,
+        sw1PatComputedFill: sw1Pat ? getComputedStyle(sw1Pat).fill : null,
       };
     });
     expect(groupedCheck.s0Fill).toBe(colors.canvasText);
     expect(groupedCheck.s1Fill).toBe(colors.canvas);
-    expect(groupedCheck.patFill).toMatch(/^url\(#.+\)$/);
+    expect(groupedCheck.patComputedFill).toMatch(/^url\(/);
     expect(groupedCheck.patStroke).toBe(colors.canvasText);
+    expect(groupedCheck.sw0Fill).toBe(colors.canvasText);
+    expect(groupedCheck.sw1Fill).toBe(colors.canvas);
+    expect(groupedCheck.sw1PatComputedFill).toMatch(/^url\(/);
 
     const stackedCheck = await root.locator("#chart-stacked").evaluate(() => {
-      const s0 = document.querySelector('#chart-stacked rect.j3-plot-bar[data-series="0"]');
-      const s1 = document.querySelector('#chart-stacked rect.j3-plot-bar[data-series="1"]');
-      const pat = document.querySelector('#chart-stacked rect.j3-chart-pattern[data-series="1"]');
+      const s0 = document.querySelector('#chart-stacked svg.j3-plot-svg rect.j3-plot-bar[data-series="0"]');
+      const s1 = document.querySelector('#chart-stacked svg.j3-plot-svg rect.j3-plot-bar[data-series="1"]');
+      const pat = document.querySelector('#chart-stacked svg.j3-plot-svg rect.j3-chart-pattern[data-series="1"]');
+      const sw1Pat = document.querySelector('#chart-stacked .j3-plot-key svg.j3-plot-swatch[data-series="1"] rect.j3-chart-pattern');
       return {
         s0Fill: s0 ? getComputedStyle(s0).fill : null,
         s1Fill: s1 ? getComputedStyle(s1).fill : null,
-        patFill: pat?.getAttribute("fill") ?? null,
+        patComputedFill: pat ? getComputedStyle(pat).fill : null,
+        sw1PatComputedFill: sw1Pat ? getComputedStyle(sw1Pat).fill : null,
       };
     });
     expect(stackedCheck.s0Fill).toBe(colors.canvasText);
     expect(stackedCheck.s1Fill).toBe(colors.canvas);
-    expect(stackedCheck.patFill).toMatch(/^url\(#.+\)$/);
+    expect(stackedCheck.patComputedFill).toMatch(/^url\(/);
+    expect(stackedCheck.sw1PatComputedFill).toMatch(/^url\(/);
 
-    const multiLineDashes = await root.locator("#chart-multiline svg.j3-plot-svg polyline.j3-plot-line").evaluateAll((els) =>
-      els.map((el) => ({
+    const multiLineCheck = await root.locator("#chart-multiline").evaluate(() => {
+      const lines = [...document.querySelectorAll("#chart-multiline svg.j3-plot-svg polyline.j3-plot-line")].map((el) => ({
         dash: getComputedStyle(el).strokeDasharray,
         stroke: getComputedStyle(el).stroke,
-      })),
-    );
-    expect(multiLineDashes).toHaveLength(3);
-    expect(multiLineDashes[0].dash).toBe("none");
-    expect(multiLineDashes[1].dash).not.toBe("none");
-    expect(multiLineDashes[2].dash).not.toBe("none");
-    expect(multiLineDashes[1].dash).not.toBe(multiLineDashes[2].dash);
-    for (const line of multiLineDashes) {
+      }));
+      const swatches = [...document.querySelectorAll("#chart-multiline .j3-plot-key svg.j3-plot-swatch")].map((sw) => {
+        const ln = sw.querySelector("line.j3-plot-line");
+        const mk = sw.querySelector(".j3-plot-mark");
+        return {
+          dash: ln ? getComputedStyle(ln).strokeDasharray : null,
+          stroke: ln ? getComputedStyle(ln).stroke : null,
+          markerTag: mk?.tagName.toLowerCase() ?? null,
+          markerShape: mk?.getAttribute("data-marker") ?? null,
+          markerFill: mk ? getComputedStyle(mk).fill : null,
+        };
+      });
+      const plotMarkers = ["0", "1", "2"].map((s) => {
+        const mk = document.querySelector(`#chart-multiline svg.j3-plot-svg .j3-plot-mark[data-series="${s}"]`);
+        return {
+          tag: mk?.tagName.toLowerCase() ?? null,
+          shape: mk?.getAttribute("data-marker") ?? null,
+          fill: mk ? getComputedStyle(mk).fill : null,
+        };
+      });
+      return { lines, swatches, plotMarkers };
+    });
+    expect(multiLineCheck.lines).toHaveLength(3);
+    expect(multiLineCheck.lines[0].dash).toBe("none");
+    expect(multiLineCheck.lines[1].dash).not.toBe("none");
+    expect(multiLineCheck.lines[2].dash).not.toBe("none");
+    expect(multiLineCheck.lines[1].dash).not.toBe(multiLineCheck.lines[2].dash);
+    for (const line of multiLineCheck.lines) {
       expect(line.stroke).toBe(colors.canvasText);
     }
+
+    // Legend swatches mirror line dash + distinct marker shapes in forced colors
+    expect(multiLineCheck.swatches).toHaveLength(3);
+    expect(multiLineCheck.swatches[0].dash).toBe("none");
+    expect(multiLineCheck.swatches[1].dash).not.toBe("none");
+    expect(multiLineCheck.swatches[2].dash).not.toBe("none");
+    expect(multiLineCheck.swatches[1].dash).not.toBe(multiLineCheck.swatches[2].dash);
+    expect(multiLineCheck.swatches.map((s) => s.markerShape)).toEqual(["circle", "square", "diamond"]);
+    expect(multiLineCheck.swatches[0].markerFill).toBe(colors.canvasText);
+    expect(multiLineCheck.swatches[1].markerFill).toBe(colors.canvas);
+    expect(multiLineCheck.swatches[2].markerFill).toBe(colors.canvas);
+
+    // Point markers carry distinct shapes per series in forced colors
+    expect(multiLineCheck.plotMarkers.map((m) => m.shape)).toEqual(["circle", "square", "diamond"]);
+    expect(multiLineCheck.plotMarkers.map((m) => m.tag)).toEqual(["circle", "rect", "polygon"]);
+    expect(multiLineCheck.plotMarkers[0].fill).toBe(colors.canvasText);
+    expect(multiLineCheck.plotMarkers[1].fill).toBe(colors.canvas);
+    expect(multiLineCheck.plotMarkers[2].fill).toBe(colors.canvas);
   },
 );
 

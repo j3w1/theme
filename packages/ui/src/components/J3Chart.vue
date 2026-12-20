@@ -23,6 +23,9 @@ import {
   EXTRA_CHART_TYPES,
   SPECIAL_CHART_TYPES,
   bounded,
+  computeCoreExtents,
+  domainLerp,
+  domainRatio,
   drawSpecialSeries,
   finiteNumber,
   finiteValue,
@@ -36,8 +39,10 @@ import {
   paintSeries,
   press,
   renderExtraChart,
+  renderLegendSwatch,
   resolveChartColor,
   resolveSeriesColor,
+  roundTick,
   seriesMoneyFill,
   seriesName,
   seriesPatternId,
@@ -74,6 +79,81 @@ export type {
 } from "../metadata/charts";
 
 const LINE_TYPES: readonly J3ChartType[] = ["line", "area", "forecast", "sparkline", "scatter"];
+
+const objectIds = new WeakMap<object, number>();
+let nextObjectId = 1;
+
+function objectIdentity(obj: object): number {
+  let id = objectIds.get(obj);
+  if (id === undefined) {
+    id = nextObjectId++;
+    objectIds.set(obj, id);
+  }
+  return id;
+}
+
+function mixString(hash: number, text: string): number {
+  let h = hash;
+  for (let i = 0; i < text.length; i++) {
+    h = (Math.imul(h, 31) + text.charCodeAt(i)) | 0;
+  }
+  return h;
+}
+
+function mixUnknown(hash: number, value: unknown): number {
+  if (value === null) return (Math.imul(hash, 31) + 1) | 0;
+  if (value === undefined) return (Math.imul(hash, 31) + 2) | 0;
+  if (typeof value === "number") {
+    return (Math.imul(hash, 31) + (Number.isFinite(value) ? Math.round(value * 1000) : 7)) | 0;
+  }
+  if (typeof value === "string") return mixString(hash, value);
+  if (typeof value === "boolean") return (Math.imul(hash, 31) + (value ? 3 : 4)) | 0;
+  if (typeof value === "object") {
+    let h = (Math.imul(hash, 31) + objectIdentity(value)) | 0;
+    if (isValueObject(value)) {
+      h = mixUnknown(h, value.value);
+      h = mixUnknown(h, value.label);
+    }
+    return h;
+  }
+  return hash;
+}
+
+/** Order- and identity-sensitive reactive fingerprint so in-place array/item edits cancel active drags. */
+function itemsFingerprint(items: readonly J3ChartItem[] | undefined): number {
+  if (!items) return 0;
+  let hash = items.length | 0;
+  for (let i = 0; i < items.length; i++) {
+    const it = items[i];
+    if (Array.isArray(it)) {
+      hash = (Math.imul(hash, 31) + objectIdentity(it)) | 0;
+      hash = (Math.imul(hash, 31) + it.length) | 0;
+      for (let j = 0; j < it.length; j++) {
+        hash = mixUnknown(hash, it[j]);
+      }
+    } else if (isItemObject(it)) {
+      hash = (Math.imul(hash, 31) + objectIdentity(it)) | 0;
+      hash = mixUnknown(hash, it.value);
+      hash = mixUnknown(hash, it.label);
+      hash = mixUnknown(hash, it.open);
+      hash = mixUnknown(hash, it.high);
+      hash = mixUnknown(hash, it.low);
+      hash = mixUnknown(hash, it.close);
+      hash = mixUnknown(hash, it.total);
+      if (it.bars) {
+        hash = (Math.imul(hash, 31) + it.bars.length) | 0;
+        for (let j = 0; j < it.bars.length; j++) hash = mixUnknown(hash, it.bars[j]);
+      }
+      if (it.values) {
+        hash = (Math.imul(hash, 31) + it.values.length) | 0;
+        for (let j = 0; j < it.values.length; j++) hash = mixUnknown(hash, it.values[j]);
+      }
+    } else {
+      hash = mixUnknown(hash, it);
+    }
+  }
+  return hash;
+}
 
 export default /* @__PURE__ */ defineComponent({
   name: "J3Chart",
@@ -156,8 +236,9 @@ export default /* @__PURE__ */ defineComponent({
       { flush: "post" },
     );
 
-    // Keyboard-scrollable table wrapper overflow state (a2.14)
+    // Keyboard-scrollable table wrapper overflow state (a2.14, a4.9)
     const tableWrap = ref<HTMLElement | null>(null);
+    const tableEl = ref<HTMLElement | null>(null);
     const tableOverflow = ref(false);
     let tableObserver: ResizeObserver | undefined;
 
@@ -169,29 +250,54 @@ export default /* @__PURE__ */ defineComponent({
     }
 
     watch(
-      tableWrap,
-      (el) => {
+      [tableWrap, tableEl],
+      ([wrap, tbl]) => {
         tableObserver?.disconnect();
         tableObserver = undefined;
         measureTableOverflow();
-        if (!el || typeof ResizeObserver === "undefined") return;
+        if (!wrap || typeof ResizeObserver === "undefined") return;
         tableObserver = new ResizeObserver(() => measureTableOverflow());
-        tableObserver.observe(el);
+        tableObserver.observe(wrap);
+        if (tbl) tableObserver.observe(tbl);
       },
       { flush: "post" },
     );
 
+    const tableContentKey = computed(() => {
+      if (!tableView.value) return "";
+      const norm = normalizePlotData({
+        items: props.items ?? [],
+        type: props.type,
+        grouped: props.grouped,
+        series: props.series ?? [],
+        unit: props.unit,
+      });
+      return `${norm.columns.join("\0")}\x01${norm.rows.map((r) => r.join("\0")).join("\x02")}`;
+    });
+
     watch(
-      () => [tableView.value, props.items, props.items?.length ?? 0] as const,
+      [tableView, tableContentKey],
       () => {
         if (tableView.value) measureTableOverflow();
+        else tableOverflow.value = false;
       },
       { flush: "post" },
     );
 
-    // Cancel active pointer transactions whenever source data or chart mode changes (a2.8).
+    // Cancel active pointer transactions whenever source data, in-place items, loading/error, or chart mode changes (a2.8, a4.7).
     watch(
-      () => [props.items, props.items?.length ?? 0, props.type, props.grouped, props.compact, tableView.value] as const,
+      () =>
+        [
+          props.items,
+          itemsFingerprint(props.items),
+          props.type,
+          props.grouped,
+          props.compact,
+          props.loading,
+          Boolean(props.error),
+          props.error,
+          tableView.value,
+        ] as const,
       () => {
         if (coreDrag.cancel()) coreSuppressClick = true;
         if (plotDrag.cancel()) plotSuppressClick = true;
@@ -201,6 +307,7 @@ export default /* @__PURE__ */ defineComponent({
         cursor.value = -1;
         plotActive.value = -1;
       },
+      { flush: "sync" },
     );
 
     onUnmounted(() => {
@@ -222,14 +329,6 @@ export default /* @__PURE__ */ defineComponent({
       const unit = props.unit || "";
       if (!n) {
         return h(J3EmptyState, { title: "No chart data", selectable: selectable.value });
-      }
-      if (EXTRA_CHART_TYPES.includes(props.type)) {
-        const extra = renderExtraChart(
-          { items: data, type: props.type, label: props.label, max: props.max, unit, compact: props.compact },
-          pick,
-          selectableAttr.value,
-        );
-        if (extra) return extra;
       }
 
       const compact = props.compact || props.type === "sparkline";
@@ -262,28 +361,7 @@ export default /* @__PURE__ */ defineComponent({
         return h(J3EmptyState, { title: "No series values", selectable: selectable.value });
       }
 
-      let minVal = Infinity;
-      let maxVal = -Infinity;
-      let total = 0;
-      let maxDigits = 1;
-      for (let k = 0; k < cells.length; k++) {
-        const entry = cells[k]!;
-        const fv = entry.num;
-        if (fv !== null) {
-          if (fv < minVal) minVal = fv;
-          if (fv > maxVal) maxVal = fv;
-          if (fv > 0) total += fv;
-          const dLen = numberText(fv).length;
-          if (dLen > maxDigits) maxDigits = dLen;
-        }
-        if (isValueObject(entry.v)) {
-          const fc = finiteNumber(entry.v.forecast);
-          if (fc !== null) {
-            if (fc < minVal) minVal = fc;
-            if (fc > maxVal) maxVal = fc;
-          }
-        }
-      }
+      const { minVal, maxVal, donutScale, donutScaledTotal, maxDigits } = computeCoreExtents(cells);
 
       const validMax = finiteNumber(props.max);
       const hasFinite = Number.isFinite(minVal) && Number.isFinite(maxVal);
@@ -306,7 +384,6 @@ export default /* @__PURE__ */ defineComponent({
         if (domainMax <= domainMin) domainMax = domainMin + 1;
       }
       const maximum = domainMax;
-      const domainSpan = domainMax - domainMin || 1;
 
       const activeIndex = bounded(cursor.value, cells.length - 1, 0);
       const cell = cells[activeIndex]!;
@@ -323,6 +400,7 @@ export default /* @__PURE__ */ defineComponent({
           .join(" · ");
       };
       const activate = (k: number) => {
+        if (k < 0) return;
         const chosen = cells[k];
         if (chosen) {
           cursor.value = k;
@@ -339,6 +417,21 @@ export default /* @__PURE__ */ defineComponent({
         h("output", { "aria-live": "polite", role: "tooltip" }, detailContent ?? (selected ? description(cell) : "")),
       ]);
 
+      if (EXTRA_CHART_TYPES.includes(props.type)) {
+        const extra = renderExtraChart(
+          { items: data, type: props.type, label: props.label, max: props.max, unit, compact: props.compact },
+          pick,
+          selectableAttr.value,
+          {
+            caption: props.type === "hbar" ? caption : null,
+            onActive: (idx) => {
+              cursor.value = idx;
+            },
+          },
+        );
+        if (extra) return extra;
+      }
+
       if (props.type === "treemap") {
         const indexed = data.map((v, idx) => ({
           v,
@@ -349,30 +442,54 @@ export default /* @__PURE__ */ defineComponent({
         const mid = Math.ceil(n / 2);
         const rows = [indexed.slice(0, mid), indexed.slice(mid)].filter((r) => r.length);
         return h(
-          "div",
+          "figure",
           {
-            class: "j3-treemap",
+            class: ["j3-chart", "j3-chart-treemap", { "j3-chart--compact": compact }],
             "data-j3-cmp": "J3Chart",
             "data-j3-selectable": selectableAttr.value,
-            style: props.height ? { height: `${props.height}px` } : undefined,
           },
-          rows.map((row) =>
+          [
+            caption,
             h(
               "div",
-              { style: { flexGrow: row.reduce<number>((acc, entry) => acc + entry.weight, 0) || 1 } },
-              row.map(({ v, idx, num, weight }) =>
+              {
+                class: "j3-treemap",
+                style: props.height ? { height: `${props.height}px` } : undefined,
+              },
+              rows.map((row) =>
                 h(
-                  "button",
-                  {
-                    type: "button",
-                    style: { flexGrow: weight || 1, "--_j3-series": paintSeries(v, idx) },
-                    onClick: () => pick(v, idx, 0),
-                  },
-                  description({ i: idx, v: v as J3ChartValueEntry, j: 0, num }),
+                  "div",
+                  { style: { flexGrow: row.reduce<number>((acc, entry) => acc + entry.weight, 0) || 1 } },
+                  row.map(({ v, idx, num, weight }) =>
+                    h(
+                      "button",
+                      {
+                        type: "button",
+                        style: { flexGrow: weight || 1, "--_j3-series": paintSeries(v, idx) },
+                        onFocus: () => {
+                          cursor.value = idx;
+                        },
+                        onBlur: () => {
+                          cursor.value = -1;
+                        },
+                        onPointerenter: () => {
+                          cursor.value = idx;
+                        },
+                        onPointerleave: () => {
+                          cursor.value = -1;
+                        },
+                        onKeydown: (e: KeyboardEvent) => {
+                          if (e.key === "Escape") cursor.value = -1;
+                        },
+                        onClick: () => activate(idx),
+                      },
+                      description({ i: idx, v: v as J3ChartValueEntry, j: 0, num }),
+                    ),
+                  ),
                 ),
               ),
             ),
-          ),
+          ],
         );
       }
 
@@ -381,7 +498,7 @@ export default /* @__PURE__ */ defineComponent({
       const axis = props.axis && !compact && !donut;
       const all = props.values === "all" || (props.values == null && cells.length <= 24 && props.showValues !== false);
       const labels = !line && !donut && props.values !== "none" && (props.values === "all" || (!compact && (props.showValues || all)));
-      const midTick = Math.round((domainMin + domainSpan * 0.5) * 10) / 10;
+      const midTick = roundTick(hasNegative ? domainLerp(domainMin, domainMax, 0.5) : maximum * 0.5);
       const x0 = axis
         ? Math.min(
             100,
@@ -406,7 +523,7 @@ export default /* @__PURE__ */ defineComponent({
       const stride = axis ? Math.max(1, Math.ceil((maxNameLen * 7 + 12) / Math.max(1, step))) : 1;
       const yNum = (num: number) =>
         hasNegative
-          ? bottom - (bottom - top) * bounded((num - domainMin) / domainSpan, 1, 0)
+          ? bottom - (bottom - top) * bounded(domainRatio(num, domainMin, domainMax), 1, 0)
           : bottom - (bottom - top) * bounded(num / maximum, 1, 0);
       const baselineY = hasNegative ? yNum(bounded(0, domainMax, domainMin)) : bottom;
       const x = (i: number) => (line && n > 1 ? x0 + ((w - x0) * i) / (n - 1) : x0 + step * (i + 0.5));
@@ -416,17 +533,19 @@ export default /* @__PURE__ */ defineComponent({
         const px = ((e.clientX - r.left) * w) / (r.width || 1);
         const py = ((e.clientY - r.top) * ht) / (r.height || 1);
         if (donut) {
-          if (total <= 0) return 0;
-          let theta = ((((Math.atan2(py - 80, px - 80) + Math.PI * 2.5) % (2 * Math.PI)) / (2 * Math.PI)) * total);
+          if (donutScaledTotal <= 0) return -1;
+          let theta =
+            (((Math.atan2(py - 80, px - 80) + Math.PI * 2.5) % (2 * Math.PI)) / (2 * Math.PI)) * donutScaledTotal;
           let fallback = -1;
           for (let idx = 0; idx < data.length; idx++) {
-            const sv = Math.max(0, finiteValue(data[idx]) ?? 0);
-            if (sv <= 0) continue;
+            const raw = finiteValue(data[idx]);
+            if (raw === null || raw <= 0) continue;
+            const sv = raw / donutScale;
             fallback = idx;
             theta -= sv;
             if (theta <= 0) return idx;
           }
-          return fallback >= 0 ? fallback : 0;
+          return fallback;
         }
         if (line) {
           let minDist = Infinity;
@@ -460,11 +579,11 @@ export default /* @__PURE__ */ defineComponent({
 
       if (!compact && !donut) {
         for (const f of [0, 0.25, 0.5, 0.75, 1]) {
-          const tickVal = hasNegative ? domainMin + domainSpan * f : maximum * f;
+          const tickVal = hasNegative ? domainLerp(domainMin, domainMax, f) : maximum * f;
           const yy = yNum(tickVal);
           chart.push(h("path", { d: `M${x0} ${yy}H${w}`, stroke: "var(--color-v5-line)" }));
           if (axis && f % 0.5 === 0) {
-            chart.push(svgText(x0 - 6, yy + 4, numberText(Math.round(tickVal * 10) / 10), "end"));
+            chart.push(svgText(x0 - 6, yy + 4, numberText(roundTick(tickVal)), "end"));
           }
         }
       }
@@ -533,7 +652,7 @@ export default /* @__PURE__ */ defineComponent({
       }
 
       let acc = 0;
-      if (donut && total <= 0) {
+      if (donut && donutScaledTotal <= 0) {
         chart.push(
           h("circle", {
             cx: 80,
@@ -563,10 +682,10 @@ export default /* @__PURE__ */ defineComponent({
             group ? seriesList[j] : undefined,
           );
         if (donut) {
-          if (total > 0) {
+          if (donutScaledTotal > 0) {
             const segVal = Math.max(0, num ?? 0);
             if (segVal > 0) {
-              const len = Math.max(0, Math.min(100, (100 * segVal) / total));
+              const len = Math.max(0, Math.min(100, (100 * (segVal / donutScale)) / donutScaledTotal));
               chart.push(
                 h("circle", {
                   cx: 80,
@@ -737,6 +856,8 @@ export default /* @__PURE__ */ defineComponent({
           onPointerdown: (e: PointerEvent) => {
             e.preventDefault();
             coreSuppressClick = false;
+            const initialHit = hit(e);
+            if (initialHit < 0) return;
             const before = cursor.value;
             if (
               !coreDrag.start(e, {
@@ -746,7 +867,7 @@ export default /* @__PURE__ */ defineComponent({
                 commit: (ev) => {
                   const idx = ev ? hit(ev) : cursor.value;
                   coreSuppressClick = true;
-                  activate(idx);
+                  if (idx >= 0) activate(idx);
                 },
                 restore: () => {
                   cursor.value = before;
@@ -764,7 +885,7 @@ export default /* @__PURE__ */ defineComponent({
               return;
             }
             coreDragging.value = true;
-            cursor.value = hit(e);
+            cursor.value = initialHit;
           },
           onPointermove: (e: PointerEvent) => {
             if (!coreDragging.value && !e.buttons) cursor.value = hit(e);
@@ -780,7 +901,8 @@ export default /* @__PURE__ */ defineComponent({
               coreSuppressClick = false;
               return;
             }
-            activate(hit(e));
+            const idx = hit(e);
+            if (idx >= 0) activate(idx);
           },
           onKeydown: (e: KeyboardEvent) => {
             if (e.key === "Escape") {
@@ -870,7 +992,7 @@ export default /* @__PURE__ */ defineComponent({
           tabindex: tableOverflow.value ? 0 : undefined,
         },
         [
-          h("table", { class: "j3-plot-table" }, [
+          h("table", { class: "j3-plot-table", ref: tableEl }, [
             h("caption", { class: "j3-chart-sr" }, title),
             h(
               "thead",
@@ -1127,11 +1249,13 @@ export default /* @__PURE__ */ defineComponent({
                       { class: "j3-plot-key" },
                       legend.map((v, j) =>
                         h("span", [
-                          h("i", {
-                            "data-series": v.seriesIndex,
-                            style: { background: v.color || PLOT_SERIES_PALETTE[j % PLOT_SERIES_PALETTE.length] },
-                            "aria-hidden": "true",
-                          }),
+                          renderLegendSwatch(
+                            {
+                              ...v,
+                              color: v.color || PLOT_SERIES_PALETTE[j % PLOT_SERIES_PALETTE.length]!,
+                            },
+                            patternId,
+                          ),
                           v.label,
                         ]),
                       ),

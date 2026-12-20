@@ -167,7 +167,7 @@ createApp(() =>
         unit: "%",
         onSelect: record("donut-compact"),
       }),
-      h(J3Provider, { motion: "reduce" }, () =>
+      h(J3Provider, { motion: "reduce" }, () => [
         h(J3Chart, {
           id: "chart-reduced-motion",
           label: "Reduced motion",
@@ -175,7 +175,12 @@ createApp(() =>
           height: 100,
           items: [12, 18, 9, 24],
         }),
-      ),
+        h(J3Chart, {
+          id: "chart-reduced-motion-loading",
+          label: "Reduced motion loading",
+          loading: true,
+        }),
+      ]),
       h(J3Cluster, { id: "sparklines" }, () => [
         h(J3Sparkline, {
           id: "spark-up",

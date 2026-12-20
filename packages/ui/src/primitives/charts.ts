@@ -35,15 +35,55 @@ export const MULTI_CHART_TYPES: readonly J3ChartType[] = [
 ];
 
 export const SERIES_DASH_PATTERNS = [undefined, "6 3", "2 3", "8 3 2 3"] as const;
+export const SERIES_MARKER_SHAPES = ["circle", "square", "diamond", "triangle"] as const;
+export type SeriesMarkerShape = (typeof SERIES_MARKER_SHAPES)[number];
 
 export function finiteNumber(raw: unknown): number | null {
-  if (raw === null || raw === undefined || raw === "" || typeof raw === "boolean") return null;
-  const n = typeof raw === "number" ? raw : Number(raw);
-  return Number.isFinite(n) ? n : null;
+  if (typeof raw === "number") return Number.isFinite(raw) ? raw : null;
+  if (typeof raw === "string") {
+    const trimmed = raw.trim();
+    if (!trimmed) return null;
+    const n = Number(trimmed);
+    return Number.isFinite(n) ? n : null;
+  }
+  return null;
 }
 
 export function finiteValue(x: unknown): number | null {
   return finiteNumber(isValueObject(x) ? x.value : x);
+}
+
+/** Overflow-safe normalized ratio (value - low) / (high - low) for any finite range including ±Number.MAX_VALUE. */
+export function domainRatio(value: number, low: number, high: number): number {
+  if (!Number.isFinite(value) || !Number.isFinite(low) || !Number.isFinite(high)) return 0;
+  const rawSpan = high - low;
+  if (Number.isFinite(rawSpan)) {
+    if (rawSpan === 0) return 0;
+    const diff = value - low;
+    if (Number.isFinite(diff)) return diff / rawSpan;
+  }
+  const halfSpan = high / 2 - low / 2;
+  if (!Number.isFinite(halfSpan) || halfSpan === 0) return 0;
+  const r = (value / 2 - low / 2) / halfSpan;
+  return Number.isFinite(r) ? r : 0;
+}
+
+/** Overflow-safe linear interpolation between finite low and high for t in [0, 1]. */
+export function domainLerp(low: number, high: number, t: number): number {
+  if (t <= 0) return low;
+  if (t >= 1) return high;
+  const rawSpan = high - low;
+  if (Number.isFinite(rawSpan)) {
+    const v = low + rawSpan * t;
+    if (Number.isFinite(v)) return v;
+  }
+  const v = low * (1 - t) + high * t;
+  return Number.isFinite(v) ? v : 0;
+}
+
+export function roundTick(v: number): number {
+  const scaled = v * 10;
+  return Number.isFinite(scaled) ? Math.round(scaled) / 10 : v;
 }
 
 export function bounded(n: unknown, max = 100, min = 0): number {
@@ -138,38 +178,147 @@ export function seriesPatternId(prefix: string, seriesIndex: number): string | n
   return `${prefix}-s${((seriesIndex - 1) % 4) + 1}`;
 }
 
-export function seriesPatternNodes(prefix: string): VNode[] {
+export function seriesPatternNode(id: string, seriesIndex: number): VNode | null {
+  if (seriesIndex < 1) return null;
   const strokeProps = {
     class: "j3-chart-pattern-line",
     stroke: "var(--color-v5-canvas)",
     "stroke-width": 1.25,
     "stroke-opacity": 0.65,
   };
-  return [
-    h(
-      "pattern",
-      { id: `${prefix}-s1`, width: 6, height: 6, patternUnits: "userSpaceOnUse" },
+  const variant = ((seriesIndex - 1) % 4) + 1;
+  if (variant === 1) {
+    return h("pattern", { id, width: 6, height: 6, patternUnits: "userSpaceOnUse" }, h("path", { d: "M0 6 6 0", ...strokeProps }));
+  }
+  if (variant === 2) {
+    return h("pattern", { id, width: 6, height: 6, patternUnits: "userSpaceOnUse" }, h("path", { d: "M0 0 6 6", ...strokeProps }));
+  }
+  if (variant === 3) {
+    return h("pattern", { id, width: 6, height: 6, patternUnits: "userSpaceOnUse" }, [
       h("path", { d: "M0 6 6 0", ...strokeProps }),
-    ),
-    h(
-      "pattern",
-      { id: `${prefix}-s2`, width: 6, height: 6, patternUnits: "userSpaceOnUse" },
       h("path", { d: "M0 0 6 6", ...strokeProps }),
-    ),
-    h(
-      "pattern",
-      { id: `${prefix}-s3`, width: 6, height: 6, patternUnits: "userSpaceOnUse" },
+    ]);
+  }
+  return h("pattern", { id, width: 6, height: 6, patternUnits: "userSpaceOnUse" }, h("path", { d: "M0 3 H6", ...strokeProps }));
+}
+
+export function seriesPatternNodes(prefix: string): VNode[] {
+  return [1, 2, 3, 4].map((variant) => seriesPatternNode(`${prefix}-s${variant}`, variant)!);
+}
+
+/** Distinct marker geometry per series (circle, square, diamond, triangle) so isolated points stay distinguishable in forced colors. */
+export function seriesMarkerNode(
+  seriesIndex: number,
+  cx: number,
+  cy: number,
+  r: number,
+  color: string,
+  extraProps: Record<string, unknown> = {},
+): VNode {
+  const shape = SERIES_MARKER_SHAPES[seriesIndex % SERIES_MARKER_SHAPES.length]!;
+  const common = {
+    class: "j3-plot-mark",
+    fill: seriesIndex === 0 ? color : "var(--color-v5-canvas)",
+    stroke: seriesIndex === 0 ? undefined : color,
+    "stroke-width": seriesIndex === 0 ? undefined : 1.75,
+    "data-series": seriesIndex,
+    "data-marker": shape,
+    ...extraProps,
+  };
+  if (shape === "circle") {
+    return h("circle", { cx, cy, r, ...common });
+  }
+  if (shape === "square") {
+    const s = r * 0.85;
+    return h("rect", { x: cx - s, y: cy - s, width: s * 2, height: s * 2, ...common });
+  }
+  if (shape === "diamond") {
+    const d = r * 1.15;
+    return h("polygon", {
+      points: `${cx},${cy - d} ${cx + d},${cy} ${cx},${cy + d} ${cx - d},${cy}`,
+      ...common,
+    });
+  }
+  const d = r * 1.15;
+  return h("polygon", {
+    points: `${cx},${cy - d} ${cx + d},${cy + d * 0.85} ${cx - d},${cy + d * 0.85}`,
+    ...common,
+  });
+}
+
+/** Inline mini SVG legend swatch matching exact bar pattern or line dash + marker geometry. */
+export function renderLegendSwatch(entry: PlotLegendEntry, patternPrefix: string): VNode {
+  if (entry.kind === "line") {
+    const dash = SERIES_DASH_PATTERNS[entry.seriesIndex % SERIES_DASH_PATTERNS.length];
+    const shape = SERIES_MARKER_SHAPES[entry.seriesIndex % SERIES_MARKER_SHAPES.length]!;
+    return h(
+      "svg",
+      {
+        class: ["j3-plot-swatch", "j3-plot-swatch--line"],
+        viewBox: "0 0 24 12",
+        width: 24,
+        height: 12,
+        "data-series": entry.seriesIndex,
+        "data-swatch": "line",
+        "data-marker": shape,
+        "aria-hidden": "true",
+      },
       [
-        h("path", { d: "M0 6 6 0", ...strokeProps }),
-        h("path", { d: "M0 0 6 6", ...strokeProps }),
+        h("line", {
+          class: "j3-plot-line",
+          x1: 1,
+          y1: 6,
+          x2: 23,
+          y2: 6,
+          stroke: entry.color,
+          "stroke-width": 2,
+          "stroke-dasharray": dash,
+          "data-series": entry.seriesIndex,
+        }),
+        seriesMarkerNode(entry.seriesIndex, 12, 6, 3, entry.color),
       ],
-    ),
-    h(
-      "pattern",
-      { id: `${prefix}-s4`, width: 6, height: 6, patternUnits: "userSpaceOnUse" },
-      h("path", { d: "M0 3 H6", ...strokeProps }),
-    ),
-  ];
+    );
+  }
+  const patId = entry.seriesIndex >= 1 ? `${patternPrefix}-key-s${entry.seriesIndex}` : null;
+  const patNode = patId ? seriesPatternNode(patId, entry.seriesIndex) : null;
+  return h(
+    "svg",
+    {
+      class: ["j3-plot-swatch", "j3-plot-swatch--bar"],
+      viewBox: "0 0 18 12",
+      width: 18,
+      height: 12,
+      "data-series": entry.seriesIndex,
+      "data-swatch": "bar",
+      "data-pattern": entry.seriesIndex >= 1 ? `s${((entry.seriesIndex - 1) % 4) + 1}` : "solid",
+      "aria-hidden": "true",
+    },
+    [
+      patNode ? h("defs", [patNode]) : null,
+      h("rect", {
+        class: "j3-chart-bar",
+        x: 1,
+        y: 1,
+        width: 16,
+        height: 10,
+        rx: 1.5,
+        fill: entry.color,
+        "data-series": entry.seriesIndex,
+      }),
+      patId
+        ? h("rect", {
+            class: "j3-chart-pattern",
+            x: 1,
+            y: 1,
+            width: 16,
+            height: 10,
+            rx: 1.5,
+            fill: `url(#${patId})`,
+            "data-series": entry.seriesIndex,
+          })
+        : null,
+    ],
+  );
 }
 
 export function navigation(
@@ -322,18 +471,32 @@ export function renderExtraChart(
   },
   onSelect: (item: J3ChartItem, index: number, seriesIndex: number) => void,
   selectableAttr: string,
+  options?: {
+    caption?: VNode | null;
+    onActive?: (index: number) => void;
+  },
 ): VNode | null {
   const data = p.items || [];
   const unit = p.unit || "";
 
   if (p.type === "hbar") {
-    let maxVal = 1;
+    let minVal = Infinity;
+    let maxVal = -Infinity;
     for (let i = 0; i < data.length; i++) {
       const fv = finiteValue(data[i]);
-      if (fv !== null && fv > maxVal) maxVal = fv;
+      if (fv !== null) {
+        if (fv < minVal) minVal = fv;
+        if (fv > maxVal) maxVal = fv;
+      }
     }
     const validMax = finiteNumber(p.max);
-    const maximum = validMax !== null && validMax > 0 ? validMax : maxVal;
+    const hasFinite = Number.isFinite(minVal) && Number.isFinite(maxVal);
+    const hasNegative = hasFinite && minVal < 0;
+    const positiveMax = validMax !== null && validMax > 0 ? validMax : Math.max(1, hasFinite ? maxVal : 1);
+    const signedMin = hasNegative ? Math.min(0, minVal) : 0;
+    const signedMax = hasNegative ? (validMax !== null ? Math.max(0, validMax) : Math.max(0, maxVal)) : positiveMax;
+    const zeroPct = hasNegative ? bounded(domainRatio(0, signedMin, signedMax) * 100, 100, 0) : 0;
+
     return h(
       "figure",
       {
@@ -342,6 +505,7 @@ export function renderExtraChart(
         "data-j3-selectable": selectableAttr,
       },
       [
+        options?.caption ?? null,
         h(
           "div",
           { class: "j3-hbars", role: "group", "aria-label": p.label || "Horizontal bar chart" },
@@ -349,33 +513,62 @@ export function renderExtraChart(
             const obj = isItemObject(x) ? x : null;
             const name = obj?.label ?? String(i + 1);
             const fv = finiteValue(x);
-            const pct = fv !== null ? bounded((fv / maximum) * 100, 100, 0) : 0;
             const fill = moneyFill(obj) || resolveChartColor(obj?.color) || HBAR_SERIES_PALETTE[Math.min(i, 2)];
+            let barStyle: Record<string, string>;
+            let isNeg = false;
+            if (hasNegative) {
+              if (fv === null) {
+                barStyle = { width: "0%", marginInlineStart: `${zeroPct}%`, background: fill };
+              } else {
+                const valPct = bounded(domainRatio(fv, signedMin, signedMax) * 100, 100, 0);
+                const leftPct = Math.min(zeroPct, valPct);
+                const widthPct = Math.abs(valPct - zeroPct);
+                isNeg = fv < 0;
+                barStyle = { width: `${widthPct}%`, marginInlineStart: `${leftPct}%`, background: fill };
+              }
+            } else {
+              const pct = fv !== null ? bounded((fv / positiveMax) * 100, 100, 0) : 0;
+              barStyle = { width: `${pct}%`, background: fill };
+            }
             return h(
               "button",
               {
                 type: "button",
                 class: "j3-hbar",
+                onFocus: () => options?.onActive?.(i),
+                onBlur: () => options?.onActive?.(-1),
+                onPointerenter: () => options?.onActive?.(i),
+                onPointerleave: () => options?.onActive?.(-1),
                 onKeydown: (e: KeyboardEvent) => {
+                  if (e.key === "Escape") {
+                    options?.onActive?.(-1);
+                    return;
+                  }
                   const target = e.currentTarget as HTMLElement | null;
                   const parent = target?.parentElement;
                   navigation(e, i, data.length, (k) => {
                     (parent?.children[k] as HTMLElement | undefined)?.focus();
                   });
                 },
-                onClick: () => onSelect(x, i, 0),
+                onClick: () => {
+                  options?.onActive?.(i);
+                  onSelect(x, i, 0);
+                },
               },
               [
                 h("span", { class: "j3-hbar-name" }, name),
                 h(
                   "span",
-                  { class: "j3-hbar-track", "aria-hidden": "true" },
-                  h("i", {
-                    style: {
-                      width: `${pct}%`,
-                      background: fill,
-                    },
-                  }),
+                  { class: ["j3-hbar-track", { "j3-hbar-track--signed": hasNegative }], "aria-hidden": "true" },
+                  [
+                    hasNegative
+                      ? h("span", { class: "j3-hbar-zero", style: { insetInlineStart: `${zeroPct}%` } })
+                      : null,
+                    h("i", {
+                      "data-negative": isNeg ? "true" : undefined,
+                      style: barStyle,
+                    }),
+                  ],
                 ),
                 h("span", { class: "j3-hbar-value" }, fv === null ? "—" : withUnit(fv, unit)),
               ],
@@ -473,6 +666,7 @@ export interface PlotLegendEntry {
   readonly label: string;
   readonly color: string;
   readonly seriesIndex: number;
+  readonly kind: "bar" | "line";
 }
 
 export interface NormalizedPlotData {
@@ -484,7 +678,53 @@ export interface NormalizedPlotData {
   readonly bars: readonly (readonly (number | null)[])[];
   readonly candles: readonly NormalizedCandle[];
   readonly waterfallSteps: readonly NormalizedWaterfallStep[];
+  readonly waterfallScale: number;
   readonly describe: (index: number) => string;
+}
+
+export interface CoreExtents {
+  readonly minVal: number;
+  readonly maxVal: number;
+  readonly donutScale: number;
+  readonly donutScaledTotal: number;
+  readonly maxDigits: number;
+}
+
+/** Iterative, overflow-safe domain and donut-share scan (never uses argument spreads). */
+export function computeCoreExtents(
+  cells: readonly { v: J3ChartValueEntry; num: number | null }[],
+): CoreExtents {
+  let minVal = Infinity;
+  let maxVal = -Infinity;
+  let maxPos = 0;
+  let maxDigits = 1;
+  for (let k = 0; k < cells.length; k++) {
+    const entry = cells[k]!;
+    const fv = entry.num;
+    if (fv !== null) {
+      if (fv < minVal) minVal = fv;
+      if (fv > maxVal) maxVal = fv;
+      if (fv > maxPos) maxPos = fv;
+      const dLen = numberText(fv).length;
+      if (dLen > maxDigits) maxDigits = dLen;
+    }
+    if (isValueObject(entry.v)) {
+      const fc = finiteNumber(entry.v.forecast);
+      if (fc !== null) {
+        if (fc < minVal) minVal = fc;
+        if (fc > maxVal) maxVal = fc;
+      }
+    }
+  }
+  const donutScale = maxPos > 0 ? maxPos : 1;
+  let donutScaledTotal = 0;
+  if (maxPos > 0) {
+    for (let k = 0; k < cells.length; k++) {
+      const fv = cells[k]!.num;
+      if (fv !== null && fv > 0) donutScaledTotal += fv / donutScale;
+    }
+  }
+  return { minVal, maxVal, donutScale, donutScaledTotal, maxDigits };
 }
 
 /** Single shared normalization for plot geometry, accessible table, legend, and slider readings. */
@@ -496,8 +736,38 @@ export function normalizePlotData(p: {
   unit?: string;
 }): NormalizedPlotData {
   const { items, type, grouped, series = [], unit } = p;
+  const unitSuffix = unit?.trim() || "";
+  const fmtVal = (v: number | null): string => (v === null ? "—" : unitSuffix ? withUnit(v, unitSuffix) : numeric(v));
+  const colWithUnit = (name: string): string => (unitSuffix ? `${name} (${unitSuffix})` : name);
   const special = SPECIAL_CHART_TYPES.includes(type);
   const multi = MULTI_CHART_TYPES.includes(type) || Boolean(grouped);
+
+  if (type === "gauge") {
+    const hasFirst = items.length > 0;
+    const first = hasFirst ? items[0]! : undefined;
+    const label = hasFirst ? plotName(first!, 0) : "";
+    const fv = hasFirst ? finiteValue(first) : null;
+    const labels = hasFirst ? [label] : [];
+    const columns = ["Period", colWithUnit("Value")];
+    const rows: (string | number | null)[][] = hasFirst ? [[label, fv]] : [];
+    const describe = (k: number): string => {
+      if (k !== 0 || !hasFirst) return "";
+      return `${label} · ${fv === null ? "No data" : fmtVal(fv)}`;
+    };
+    return {
+      labels,
+      columns,
+      rows,
+      legend: [],
+      seriesCount: 1,
+      bars: hasFirst ? [[fv]] : [],
+      candles: [],
+      waterfallSteps: [],
+      waterfallScale: 1,
+      describe,
+    };
+  }
+
   const labels: string[] = new Array(items.length);
 
   if (type === "candlestick") {
@@ -515,11 +785,11 @@ export function normalizePlotData(p: {
       candles[i] = { label, open, high, low, close };
       rows[i] = [label, open, high, low, close];
     }
-    const columns = ["Period", "Open", "High", "Low", "Close"];
+    const columns = ["Period", colWithUnit("Open"), colWithUnit("High"), colWithUnit("Low"), colWithUnit("Close")];
     const describe = (k: number): string => {
       const c = candles[k];
       if (!c) return "";
-      return `${c.label} · Open ${numeric(c.open)} · High ${numeric(c.high)} · Low ${numeric(c.low)} · Close ${numeric(c.close)}`;
+      return `${c.label} · Open ${fmtVal(c.open)} · High ${fmtVal(c.high)} · Low ${fmtVal(c.low)} · Close ${fmtVal(c.close)}`;
     };
     return {
       labels,
@@ -530,25 +800,34 @@ export function normalizePlotData(p: {
       bars: [],
       candles,
       waterfallSteps: [],
+      waterfallScale: 1,
       describe,
     };
   }
 
   if (type === "waterfall") {
-    const waterfallSteps: NormalizedWaterfallStep[] = new Array(items.length);
+    const rawValues: (number | null)[] = new Array(items.length);
+    const isTotals: boolean[] = new Array(items.length);
     const rows: (string | number | null)[][] = new Array(items.length);
-    let running = 0;
+    let probe = 0;
+    let overflowed = false;
+    let maxAbs = 0;
+
     for (let i = 0; i < items.length; i++) {
       const it = items[i]!;
       const label = plotName(it, i);
       labels[i] = label;
-      const rawVals = seriesValues(it);
-      const value = finiteValue(rawVals[0]);
+      const value = finiteValue(it);
       const isTotal = isItemObject(it) && Boolean(it.total);
-      const from = isTotal ? 0 : running;
-      const to = value === null ? running : from + value;
-      running = to;
-      waterfallSteps[i] = { label, value, isTotal, from, to };
+      rawValues[i] = value;
+      isTotals[i] = isTotal;
+      if (value !== null) {
+        const abs = Math.abs(value);
+        if (abs > maxAbs) maxAbs = abs;
+        const next = (isTotal ? 0 : probe) + value;
+        if (!Number.isFinite(next)) overflowed = true;
+        else probe = next;
+      }
       if (isTotal) {
         rows[i] = [label, null, null, value];
       } else if (value !== null && value < 0) {
@@ -559,19 +838,33 @@ export function normalizePlotData(p: {
         rows[i] = [label, null, null, null];
       }
     }
+
+    const waterfallScale = overflowed && maxAbs > 0 ? maxAbs : 1;
+    const waterfallSteps: NormalizedWaterfallStep[] = new Array(items.length);
+    let running = 0;
+    for (let i = 0; i < items.length; i++) {
+      const value = rawValues[i]!;
+      const isTotal = isTotals[i]!;
+      const scaled = value === null ? null : value / waterfallScale;
+      const from = isTotal ? 0 : running;
+      const to = scaled === null ? running : from + scaled;
+      running = to;
+      waterfallSteps[i] = { label: labels[i]!, value, isTotal, from, to };
+    }
+
     const legend: PlotLegendEntry[] = [
-      { label: "Increase", color: PLOT_SERIES_PALETTE[0]!, seriesIndex: 0 },
-      { label: "Decrease", color: PLOT_SERIES_PALETTE[1]!, seriesIndex: 1 },
-      { label: "Total", color: PLOT_SERIES_PALETTE[3]!, seriesIndex: 2 },
+      { label: "Increase", color: PLOT_SERIES_PALETTE[0]!, seriesIndex: 0, kind: "bar" },
+      { label: "Decrease", color: PLOT_SERIES_PALETTE[1]!, seriesIndex: 1, kind: "bar" },
+      { label: "Total", color: PLOT_SERIES_PALETTE[3]!, seriesIndex: 2, kind: "bar" },
     ];
-    const columns = ["Period", "Increase", "Decrease", "Total"];
+    const columns = ["Period", colWithUnit("Increase"), colWithUnit("Decrease"), colWithUnit("Total")];
     const describe = (k: number): string => {
       const step = waterfallSteps[k];
       if (!step) return "";
       if (step.value === null) return `${step.label} · No data`;
-      if (step.isTotal) return `${step.label} · Total ${numeric(step.value)}`;
-      if (step.value < 0) return `${step.label} · Decrease ${numeric(step.value)}`;
-      return `${step.label} · Increase ${numeric(step.value)}`;
+      if (step.isTotal) return `${step.label} · Total ${fmtVal(step.value)}`;
+      if (step.value < 0) return `${step.label} · Decrease ${fmtVal(step.value)}`;
+      return `${step.label} · Increase ${fmtVal(step.value)}`;
     };
     return {
       labels,
@@ -582,6 +875,7 @@ export function normalizePlotData(p: {
       bars: waterfallSteps.map((s) => [s.value]),
       candles: [],
       waterfallSteps,
+      waterfallScale,
       describe,
     };
   }
@@ -593,6 +887,9 @@ export function normalizePlotData(p: {
       const len = seriesValues(items[i]!).length;
       if (len > seriesCount) seriesCount = len;
     }
+    if (type === "combo" && seriesCount > 2) {
+      seriesCount = 2;
+    }
   }
 
   const bars: (number | null)[][] = new Array(items.length);
@@ -601,10 +898,23 @@ export function normalizePlotData(p: {
     const it = items[i]!;
     const label = plotName(it, i);
     labels[i] = label;
-    const rawVals = seriesValues(it);
     const normalizedRow: (number | null)[] = new Array(seriesCount);
-    for (let j = 0; j < seriesCount; j++) {
-      normalizedRow[j] = j < rawVals.length ? finiteValue(rawVals[j]) : null;
+    if (multi) {
+      const rawVals = seriesValues(it);
+      for (let j = 0; j < seriesCount; j++) {
+        normalizedRow[j] = j < rawVals.length ? finiteValue(rawVals[j]) : null;
+      }
+    } else if (type === "histogram") {
+      normalizedRow[0] =
+        isItemObject(it) && it.value !== undefined
+          ? finiteNumber(it.value)
+          : isItemObject(it) && it.bars
+            ? finiteValue(it.bars[0])
+            : isItemObject(it) && it.values
+              ? finiteValue(it.values[0])
+              : finiteValue(it);
+    } else {
+      normalizedRow[0] = finiteValue(it);
     }
     bars[i] = normalizedRow;
     rows[i] = [label, ...normalizedRow];
@@ -620,20 +930,27 @@ export function normalizePlotData(p: {
             ? PLOT_SERIES_PALETTE[j % PLOT_SERIES_PALETTE.length]!
             : CHART_SERIES_PALETTE[j % CHART_SERIES_PALETTE.length]!),
         seriesIndex: j,
+        kind: type === "multi-line" || (type === "combo" && j === 1) ? ("line" as const) : ("bar" as const),
       }))
     : [];
 
   const columns = [
     "Period",
-    ...(legend.length ? legend.map((l) => l.label) : [`Value${unit ? ` (${unit.trim()})` : ""}`]),
+    ...(legend.length ? legend.map((l) => colWithUnit(l.label)) : [colWithUnit("Value")]),
   ];
 
   const describe = (k: number): string => {
     const row = rows[k];
     if (!row) return "";
     const parts: string[] = [String(row[0] ?? "")];
-    for (let j = 1; j < columns.length; j++) {
-      parts.push(`${columns[j]} ${numeric(row[j])}`);
+    if (legend.length) {
+      for (let j = 0; j < legend.length; j++) {
+        const val = row[j + 1];
+        parts.push(`${legend[j]!.label} ${typeof val === "number" ? fmtVal(val) : numeric(val)}`);
+      }
+    } else {
+      const val = row[1];
+      parts.push(`${unitSuffix ? "Value" : columns[1]} ${typeof val === "number" ? fmtVal(val) : numeric(val)}`);
     }
     return parts.join(" · ");
   };
@@ -647,6 +964,7 @@ export function normalizePlotData(p: {
     bars,
     candles: [],
     waterfallSteps: [],
+    waterfallScale: 1,
     describe,
   };
 }
@@ -660,16 +978,16 @@ export function plotAxes(
   digits?: number,
 ) {
   const fmt = (v: number) => numberText(v, digits);
-  const left = 10 + Math.max(fmt(low).length, fmt(high).length) * 7;
+  const rawLeft = 10 + Math.max(fmt(low).length, fmt(high).length) * 7;
+  const left = Math.min(Math.max(10, Math.floor(width * 0.4)), rawLeft);
   const right = width - 8;
   const top = 12;
   const bottom = height - 28;
   const step = (right - left) / Math.max(1, labels.length);
   const x = (i: number) => left + step * (i + 0.5);
-  const span = high - low;
-  const y = (v: number) => bottom - ((v - low) / (span || 1)) * (bottom - top);
+  const y = (v: number) => bottom - domainRatio(v, low, high) * (bottom - top);
   const grid: VNode[] = [0, 0.5, 1].map((t) => {
-    const value = low + (high - low) * t;
+    const value = domainLerp(low, high, t);
     const yy = y(value);
     return h("g", [
       h("line", { x1: left, x2: right, y1: yy, y2: yy, stroke: "var(--color-v5-track)" }),
@@ -727,7 +1045,7 @@ export function drawSpecialSeries(
   const hist = type === "histogram";
   const combo = type === "combo";
   const hgt = compact ? Math.max(44, height || 80) : Math.max(144, height || 184);
-  const { bars, candles, waterfallSteps, labels, seriesCount } = normalized;
+  const { bars, candles, waterfallSteps, waterfallScale, labels, seriesCount } = normalized;
 
   let minVal = Infinity;
   let maxVal = -Infinity;
@@ -736,6 +1054,9 @@ export function drawSpecialSeries(
     if (v < minVal) minVal = v;
     if (v > maxVal) maxVal = v;
   };
+
+  let stackScale = 1;
+  let stackedSegments: { from: number; to: number; j: number }[][] = [];
 
   if (candle) {
     for (let i = 0; i < candles.length; i++) {
@@ -755,7 +1076,8 @@ export function drawSpecialSeries(
       }
     }
   } else if (stack) {
-    include(0);
+    let overflowed = false;
+    let maxAbs = 0;
     for (let i = 0; i < bars.length; i++) {
       let posAcc = 0;
       let negAcc = 0;
@@ -763,9 +1085,40 @@ export function drawSpecialSeries(
       for (let j = 0; j < row.length; j++) {
         const val = row[j];
         if (val === null || val === undefined) continue;
-        if (val >= 0) posAcc += val;
-        else negAcc += val;
+        const abs = Math.abs(val);
+        if (abs > maxAbs) maxAbs = abs;
+        if (val >= 0) {
+          posAcc += val;
+          if (!Number.isFinite(posAcc)) overflowed = true;
+        } else {
+          negAcc += val;
+          if (!Number.isFinite(negAcc)) overflowed = true;
+        }
       }
+    }
+    stackScale = overflowed && maxAbs > 0 ? maxAbs : 1;
+    stackedSegments = new Array(bars.length);
+    include(0);
+    for (let i = 0; i < bars.length; i++) {
+      let posAcc = 0;
+      let negAcc = 0;
+      const row = bars[i]!;
+      const segs: { from: number; to: number; j: number }[] = [];
+      for (let j = 0; j < row.length; j++) {
+        const val = row[j];
+        if (val === null || val === undefined) continue;
+        const scaled = val / stackScale;
+        if (scaled >= 0) {
+          const next = posAcc + scaled;
+          segs.push({ from: posAcc, to: next, j });
+          posAcc = next;
+        } else {
+          const next = negAcc + scaled;
+          segs.push({ from: negAcc, to: next, j });
+          negAcc = next;
+        }
+      }
+      stackedSegments[i] = segs;
       include(posAcc);
       include(negAcc);
     }
@@ -780,7 +1133,10 @@ export function drawSpecialSeries(
   }
 
   const validMax = finiteNumber(p.max);
-  if (validMax !== null) include(validMax);
+  if (validMax !== null) {
+    const activeScale = stack ? stackScale : water ? waterfallScale : 1;
+    include(validMax / activeScale);
+  }
 
   let low: number;
   let high: number;
@@ -794,7 +1150,7 @@ export function drawSpecialSeries(
   }
 
   const { grid, x, y, step, left, right, cross } = plotAxes(width, hgt, low, high, labels, candle ? 4 : undefined);
-  const defs = stack ? h("defs", seriesPatternNodes(patternId)) : null;
+  const defs = stack || water ? h("defs", seriesPatternNodes(patternId)) : null;
   const marks: VNode[] = [];
 
   const seriesColor = (j: number): string =>
@@ -879,16 +1235,8 @@ export function drawSpecialSeries(
       const cy = y(val);
       segment.push(`${cx},${cy}`);
       marks.push(
-        h("circle", {
-          class: "j3-plot-mark",
-          cx,
-          cy,
-          r: i === hot ? 4 : 2.5,
-          fill: j === 0 ? color : "var(--color-v5-canvas)",
-          stroke: j === 0 ? undefined : color,
-          "stroke-width": j === 0 ? undefined : 1.75,
+        seriesMarkerNode(j, cx, cy, i === hot ? 4 : 2.5, color, {
           "data-plot-index": i,
-          "data-series": j,
         }),
       );
     }
@@ -942,21 +1290,13 @@ export function drawSpecialSeries(
           : wf.to >= wf.from
             ? PLOT_SERIES_PALETTE[0]!
             : PLOT_SERIES_PALETTE[1]!;
-        marks.push(...bar(i, wf.from, wf.to, wfColor, step * 0.58, x(i), wf.isTotal ? 2 : wf.to >= wf.from ? 0 : 1));
+        const wfSeries = wf.isTotal ? 2 : wf.to >= wf.from ? 0 : 1;
+        marks.push(...bar(i, wf.from, wf.to, wfColor, step * 0.58, x(i), wfSeries, wfSeries >= 1));
       } else if (stack) {
-        let posAcc = 0;
-        let negAcc = 0;
-        const row = bars[i]!;
-        for (let j = 0; j < row.length; j++) {
-          const val = row[j];
-          if (val === null || val === undefined) continue;
-          if (val >= 0) {
-            marks.push(...bar(i, posAcc, posAcc + val, seriesColor(j), step * 0.58, x(i), j, j >= 1));
-            posAcc += val;
-          } else {
-            marks.push(...bar(i, negAcc, negAcc + val, seriesColor(j), step * 0.58, x(i), j, j >= 1));
-            negAcc += val;
-          }
+        const segs = stackedSegments[i]!;
+        for (let k = 0; k < segs.length; k++) {
+          const seg = segs[k]!;
+          marks.push(...bar(i, seg.from, seg.to, seriesColor(seg.j), step * 0.58, x(i), seg.j, seg.j >= 1));
         }
       } else {
         const val = bars[i]?.[0] ?? null;
@@ -976,7 +1316,7 @@ export function drawSpecialSeries(
       }
     }
   }
-  if (combo) drawLine(1, seriesColor(1));
+  if (combo && seriesCount >= 2) drawLine(1, seriesColor(1));
 
   const children: (VNode | null)[] = [];
   if (defs) children.push(defs);

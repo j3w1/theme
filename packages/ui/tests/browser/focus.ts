@@ -1,4 +1,4 @@
-import { createApp, h } from "vue";
+import { createApp, h, nextTick } from "vue";
 import UI, {
   J3Button, J3Cluster, J3Grid, J3Icon, J3Kbd, J3Match, J3Popover, J3Provider, J3ScrollArea, J3Stack, J3Status,
   J3Thumbnail, J3Tooltip, J3VirtualList,
@@ -67,7 +67,13 @@ createApp(() => [
   ]),
   box("J3WaitState", h(J3WaitState, { title: "Awaiting confirmation", message: "Lin is reviewing the shipment.", state: "waiting", details: "job_id=4471", retry: true, closable: true })),
   box("J3Chart", [
-    h(J3Chart, { label: "Daily orders", type: "bar", height: 130, items: [{ label: "Mon", value: 14 }, { label: "Tue", value: 27 }, { label: "Wed", value: 33 }] }),
+    h(J3Chart, {
+      label: "Daily orders",
+      type: "bar",
+      height: 130,
+      items: Array.from({ length: 18 }, (_, i) => ({ label: `Day ${i + 1}`, value: (i + 1) * 7 })),
+    }),
+    h(J3Chart, { label: "Daily trend", type: "bar", compact: true, items: [{ label: "Mon", value: 14 }, { label: "Tue", value: 27 }, { label: "Wed", value: 33 }] }),
     h(J3Chart, { label: "Cash bridge", type: "waterfall", compact: true, items: [{ label: "Open", value: 42 }, { label: "Fee", value: -7 }] }),
     h(J3Chart, { label: "Aging", type: "hbar", compact: true, items: [{ label: "Current", value: 31480 }] }),
     h(J3Chart, { label: "Storage", type: "treemap", compact: true, items: [{ label: "Photos", value: 48 }] }),
@@ -75,3 +81,10 @@ createApp(() => [
   ]),
   box("J3Sparkline", h(J3Sparkline, { label: "Latency", items: [7, 11, 10, 6, 9, 8] })),
 ]).use(UI).mount(target);
+
+// Open the overflowing table view on the first J3Chart so focus.spec.mjs verifies .j3-plot-table-wrap[tabindex="0"].
+const chartToggle = target.querySelector('[data-c0="J3Chart"] button.j3-plot-toggle') as HTMLButtonElement | null;
+chartToggle?.click();
+await nextTick();
+await nextTick();
+(document.activeElement as HTMLElement | null)?.blur?.();
