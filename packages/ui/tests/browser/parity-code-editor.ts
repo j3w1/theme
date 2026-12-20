@@ -5,7 +5,7 @@ import { assertParityProps } from "./parity-guard";
 // Kit side of the C6-05 v1.38 parity descriptions (tests/parity/{j3codeeditor,j3editorsearch}.mjs).
 export const parityInputs: readonly string[] = [];
 
-type Box = { x: number; y: number; width: number; height: number; top: number; left: number };
+type Box = { x: number; y: number; width: number; height: number; top: number; left: number; scrollWidth?: number; scrollHeight?: number };
 type ParityInput = {
   component: string;
   props?: Record<string, unknown>;
@@ -59,6 +59,15 @@ if (input) {
           index: 2,
           modes: [],
         }),
+        mount(J3EditorSearch, {
+          id: "pc-es-replace",
+          modelValue: "radius",
+          replaceText: "border-radius",
+          replaceOpen: true,
+          count: 12,
+          index: 2,
+          modes: ["Aa"],
+        }),
       ];
     }
     throw new Error(`parity-code-editor.ts renders J3CodeEditor or J3EditorSearch, not ${componentName}`);
@@ -87,7 +96,10 @@ if (input) {
     Object.assign(scroller.style, { left: `${box.x}px`, top: `${box.y}px`, width: `${box.width}px`, height: `${box.height}px` });
     const content = document.getElementById("parity-content")!;
     content.style.cssText = "position: relative";
-    Object.assign(content.style, { width: `${box.left + box.width}px`, height: `${box.top + box.height}px` });
+    Object.assign(content.style, {
+      width: `${Math.max(0, box.left + box.width, Number.isFinite(box.scrollWidth) ? box.scrollWidth! : 0)}px`,
+      height: `${Math.max(0, box.top + box.height, Number.isFinite(box.scrollHeight) ? box.scrollHeight! : 0)}px`,
+    });
     const holder = document.getElementById("parity-at")!;
     holder.style.cssText = typeof input.width === "number"
       ? `position: absolute; display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; width: ${input.width}px; transition-property: none`

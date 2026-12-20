@@ -8,6 +8,7 @@ import type { J3EditorSearchMode } from "./editor-search";
 export interface J3CodeEditorToken {
   text: string;
   style?: string;
+  italic?: boolean;
 }
 
 export type J3CodeEditorMarker = "error" | "warning" | "info";
@@ -140,7 +141,12 @@ export function sliceLeadingTokens(
     }
     const text = token.text.slice(remaining);
     remaining = 0;
-    if (text) out.push(token.style ? { text, style: token.style } : { text });
+    if (text) {
+      const next: J3CodeEditorToken = { text };
+      if (token.style) next.style = token.style;
+      if (token.italic) next.italic = true;
+      out.push(next);
+    }
   }
   return out;
 }

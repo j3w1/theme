@@ -41,7 +41,7 @@ createApp({
 
     return () =>
       h(J3Provider, null, () =>
-        h("div", { style: "display: grid; gap: 16px; min-width: 0" }, [
+        h("div", { style: "display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0" }, [
           h(J3CodeEditor, {
             id: "ce-editable",
             label: "clamp.ts",

@@ -295,7 +295,7 @@ defineExpose<J3CodeEditorMethods>({
                 'j3-code-editor-line-num--info': row.marker === 'info',
               }]"
             ><i class="j3-code-editor-gutter-mark">{{ row.gutterMark }}</i>{{ row.number }}</span>
-            <span class="j3-code-editor-code-text"><template v-if="row.empty"> </template><template v-else><span v-if="row.lead > 0" class="j3-code-editor-indent" aria-hidden="true" v-bind="indentDots(row.lead)" /><template v-for="(token, ti) in row.tokens" :key="ti"><span v-if="token.style" :style="{ color: token.style }">{{ token.text }}</span><template v-else>{{ token.text }}</template></template></template></span>
+            <span class="j3-code-editor-code-text"><template v-if="row.empty"> </template><template v-else><span v-if="row.lead > 0" class="j3-code-editor-indent" aria-hidden="true" v-bind="indentDots(row.lead)" /><template v-for="(token, ti) in row.tokens" :key="ti"><span v-if="token.style || token.italic" :style="{ color: token.style, fontStyle: token.italic ? 'italic' : undefined }">{{ token.text }}</span><template v-else>{{ token.text }}</template></template></template></span>
           </div>
         </div>
         <textarea

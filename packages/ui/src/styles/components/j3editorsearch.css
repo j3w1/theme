@@ -111,7 +111,6 @@
   }
 
   .j3-editor-search .j3-editor-search-mode.j3-button[aria-pressed="false"]:not(:disabled) {
-    color: var(--color-v5-muted);
     font-weight: 400;
   }
 

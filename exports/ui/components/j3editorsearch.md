@@ -117,7 +117,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-focus`
 - `--color-v5-heading`
 - `--color-v5-money-out`
-- `--color-v5-muted`
 - `--color-v5-on-hover`
 - `--color-v5-on-press`
 - `--color-v5-select`

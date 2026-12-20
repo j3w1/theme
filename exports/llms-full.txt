@@ -1921,6 +1921,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-edge`
 - `--color-v5-green`
 - `--color-v5-hairline`
+- `--color-v5-heading`
 - `--color-v5-rose`
 - `--color-v5-text`
 - `--font-weight-regular`
@@ -4939,14 +4940,18 @@ Import from `@j3w1/ui`.
 - `--color-v5-select`
 - `--color-v5-sky`
 - `--color-v5-subtle`
+- `--color-v5-syntax-bracket`
 - `--color-v5-syntax-comment`
 - `--color-v5-syntax-function`
 - `--color-v5-syntax-keyword`
 - `--color-v5-syntax-number`
+- `--color-v5-syntax-operator`
 - `--color-v5-syntax-plain`
 - `--color-v5-syntax-property`
 - `--color-v5-syntax-punctuation`
 - `--color-v5-syntax-string`
+- `--color-v5-syntax-tag`
+- `--color-v5-syntax-type`
 - `--color-v5-text`
 - `--v5-motion-motion-ease`
 - `--v5-motion-motion-fast`
@@ -5085,7 +5090,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-focus`
 - `--color-v5-heading`
 - `--color-v5-money-out`
-- `--color-v5-muted`
 - `--color-v5-on-hover`
 - `--color-v5-on-press`
 - `--color-v5-select`

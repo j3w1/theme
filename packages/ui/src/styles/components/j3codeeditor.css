@@ -15,7 +15,12 @@
     --j3-code-token-comment: var(--color-v5-syntax-comment);
     --j3-code-token-keyword: var(--color-v5-syntax-keyword);
     --j3-code-token-parameter: var(--color-v5-syntax-property);
+    --j3-code-token-property: var(--color-v5-syntax-property);
     --j3-code-token-function: var(--color-v5-syntax-function);
+    --j3-code-token-type: var(--color-v5-syntax-type);
+    --j3-code-token-tag: var(--color-v5-syntax-tag);
+    --j3-code-token-bracket: var(--color-v5-syntax-bracket);
+    --j3-code-token-operator: var(--color-v5-syntax-operator);
     --j3-code-token-punctuation: var(--color-v5-syntax-punctuation);
     --j3-code-token-link: var(--color-v5-sky);
     --j3-code-token-inserted: var(--color-v5-green);
@@ -30,8 +35,8 @@
     max-width: 100%;
     color: var(--color-v5-text);
     font-family: var(--v5-type-mono);
-    font-size: var(--v5-type-font-ui);
-    line-height: var(--v5-type-leading-ui);
+    font-size: calc(1rem * 0.8125);
+    line-height: calc(1.384615rem * 0.8125);
   }
 
   .j3-code-editor .j3-code-editor-toolbar {
@@ -47,6 +52,25 @@
 
   .j3-code-editor .j3-code-editor-toolbar > .j3-button {
     margin-block: 0;
+  }
+
+  /* Toolbar J3CopyButton shares the horizontal action row with Find (A18 B1, v1.38 action-row rule). */
+  .j3-code-editor .j3-code-editor-toolbar .j3-copy-button:not(.j3-copy-button--result) > .j3-button:not(:disabled) {
+    color: var(--color-v5-text);
+  }
+
+  .j3-code-editor .j3-code-editor-toolbar .j3-copy-button:not(.j3-copy-button--result) > .j3-button:not(:disabled) > [data-j3-cmp="J3Icon"]:not(.j3-icon-brand) {
+    color: inherit;
+  }
+
+  @media (hover: hover) {
+    .j3-code-editor .j3-code-editor-toolbar .j3-copy-button:not(.j3-copy-button--result) > .j3-button:not(:disabled):hover {
+      color: var(--color-v5-heading);
+    }
+  }
+
+  .j3-code-editor .j3-code-editor-toolbar .j3-copy-button:not(.j3-copy-button--result) > .j3-button:not(:disabled):focus-visible {
+    color: var(--color-v5-heading);
   }
 
   .j3-code-editor .j3-code-editor-readonly {
@@ -154,6 +178,10 @@
     top: 0;
     left: 0;
     pointer-events: none;
+    color: var(--color-v5-text);
+  }
+
+  .j3-code-editor .j3-code-editor-code-text {
     color: var(--color-v5-syntax-plain);
   }
 

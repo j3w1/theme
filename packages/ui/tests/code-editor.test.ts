@@ -326,26 +326,30 @@ describe("J3CodeEditor", () => {
       return {
         lang: lang ?? "text",
         fallback: false,
-        html: '<pre class="shiki"><code><span class="line"><span style="color:var(--j3-code-token-keyword)">  const</span><span style="color:var(--j3-code-foreground)"> x = </span><span style="color:var(--j3-code-token-constant)">42</span></span></code></pre>',
+        html: '<pre class="shiki"><code><span class="line"><span style="color:var(--j3-code-token-comment);font-style:italic">  // note</span></span>\n<span class="line"><span style="color:var(--j3-code-token-keyword)">  const</span><span style="color:var(--j3-code-foreground)"> x = </span><span style="color:var(--j3-code-token-constant)">42</span></span></code></pre>',
       };
     });
 
     const wrapper = mount(J3CodeEditor, {
-      props: { modelValue: "  const x = 42", language: "ts", label: "x.ts" },
+      props: { modelValue: "  // note\n  const x = 42", language: "ts", label: "x.ts" },
     });
 
     // Synchronous initial render is plain text with indent guide intact.
     expect(wrapper.find(".j3-code-editor-indent").attributes("data-dots")).toBe("··");
-    expect(wrapper.find(".j3-code-editor-code-text").text()).toBe("const x = 42");
+    expect(wrapper.findAll(".j3-code-editor-code-text")[1].text()).toBe("const x = 42");
 
     await vi.waitFor(() => {
       expect(wrapper.findAll(".j3-code-editor-code-text span[style]").length).toBeGreaterThan(0);
     }, { timeout: 2000 });
-    expect(calls).toEqual([{ code: "  const x = 42", lang: "ts" }]);
+    expect(calls).toEqual([{ code: "  // note\n  const x = 42", lang: "ts" }]);
     // Leading 2 spaces stripped from the first token so indent-guide + tokens align 1:1.
-    expect(wrapper.find(".j3-code-editor-indent").attributes("data-dots")).toBe("··");
-    expect(wrapper.find(".j3-code-editor-code-text").text()).toBe("const x = 42");
-    expect(wrapper.findAll(".j3-code-editor-code-text span[style]")[0].attributes("style")).toContain("--j3-code-token-keyword");
+    expect(wrapper.findAll(".j3-code-editor-indent")[0].attributes("data-dots")).toBe("··");
+    expect(wrapper.findAll(".j3-code-editor-code-text")[0].text()).toBe("// note");
+    const commentStyle = wrapper.findAll(".j3-code-editor-code-text")[0].find("span[style]").attributes("style");
+    expect(commentStyle).toContain("--j3-code-token-comment");
+    expect(commentStyle).toContain("italic");
+    expect(wrapper.findAll(".j3-code-editor-code-text")[1].text()).toBe("const x = 42");
+    expect(wrapper.findAll(".j3-code-editor-code-text")[1].findAll("span[style]")[0].attributes("style")).toContain("--j3-code-token-keyword");
 
     // Plain language skips highlighter calls.
     wrapper.unmount();
