@@ -71,6 +71,11 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3DatePicker",
+      "id": "j3datepicker",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3DiffView",
       "id": "j3diffview",
       "import": "@j3w1/ui"
@@ -1326,6 +1331,16 @@
     "j3-currency-coin-mark--quote",
     "j3-currency-coin-mark--sgd",
     "j3-currency-coin-mark--usd",
+    "j3-date-picker",
+    "j3-date-picker-cal",
+    "j3-date-picker-chevron",
+    "j3-date-picker-day",
+    "j3-date-picker-days",
+    "j3-date-picker-end",
+    "j3-date-picker-footer",
+    "j3-date-picker-head",
+    "j3-date-picker-month",
+    "j3-date-picker-trigger",
     "j3-day-chip",
     "j3-day-chip--readonly",
     "j3-day-chips",
@@ -1653,6 +1668,7 @@
     "j3-text--warn",
     "j3-text-field",
     "j3-text-field-addon",
+    "j3-text-field-addon--suffix",
     "j3-text-field-box",
     "j3-text-field-box--action",
     "j3-text-field-box--disabled",

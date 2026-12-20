@@ -1,0 +1,506 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { mount } from "@vue/test-utils";
+import { renderToString } from "@vue/server-renderer";
+import { createSSRApp, h, nextTick, ref } from "vue";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import UI, { J3DatePicker, J3Field, J3Fieldset, J3Provider } from "../src/index";
+
+const rect = (top: number, left: number, height = 32, width = 32) => ({
+  top,
+  left,
+  height,
+  width,
+  bottom: top + height,
+  right: left + width,
+});
+
+let openPopovers: Set<Element>;
+
+beforeEach(() => {
+  openPopovers = new Set();
+  vi.spyOn(HTMLElement.prototype, "matches").mockImplementation(function (this: HTMLElement, selector: string) {
+    if (selector === ":popover-open") return openPopovers.has(this);
+    return Element.prototype.matches.call(this, selector);
+  });
+  Object.assign(HTMLElement.prototype, {
+    showPopover(this: HTMLElement) {
+      openPopovers.add(this);
+    },
+    hidePopover(this: HTMLElement) {
+      openPopovers.delete(this);
+    },
+  });
+  vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+    const r = this.classList.contains("j3-popover-panel") ? rect(0, 0, 230, 230) : rect(200, 300);
+    return { ...r, x: r.left, y: r.top, toJSON() {} } as DOMRect;
+  });
+  vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(800);
+  vi.spyOn(document.documentElement, "clientHeight", "get").mockReturnValue(600);
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+  document.body.innerHTML = "";
+});
+
+it("displays short date in current year vs other year when blurred, raw ISO when focused, and defaults placeholder to All", async () => {
+  const currentYear = new Date().getFullYear();
+  const otherYear = currentYear - 1;
+  const sameYearIso = `${currentYear}-12-12`;
+  const otherYearIso = `${otherYear}-12-12`;
+
+  const chosen = mount(J3DatePicker, {
+    props: { label: "Release date", modelValue: sameYearIso },
+    attachTo: document.body,
+  });
+  expect(chosen.classes()).toContain("j3-date-picker");
+  expect(chosen.attributes("data-j3-cmp")).toBe("J3DatePicker");
+  const input = chosen.get("input.j3-text-field-input");
+  expect((input.element as HTMLInputElement).value).toBe("Dec 12");
+  expect(input.attributes("placeholder")).toBe("All");
+
+  // Focusing shows raw ISO for editing; blurring returns to short date.
+  await input.trigger("focus");
+  expect((input.element as HTMLInputElement).value).toBe(sameYearIso);
+  await input.trigger("blur");
+  expect((input.element as HTMLInputElement).value).toBe("Dec 12");
+
+  // Different year appends year to short display.
+  await chosen.setProps({ modelValue: otherYearIso });
+  expect((input.element as HTMLInputElement).value).toBe(`Dec 12 ${otherYear}`);
+  chosen.unmount();
+
+  // Explicit placeholder overrides "All", empty string falls back to "All".
+  const customPlaceholder = mount(J3DatePicker, {
+    props: { label: "Ship by", placeholder: "Pick a ship date", modelValue: "" },
+  });
+  expect(customPlaceholder.get("input.j3-text-field-input").attributes("placeholder")).toBe("Pick a ship date");
+  const emptyPlaceholder = mount(J3DatePicker, {
+    props: { label: "All dates", placeholder: "", modelValue: "" },
+  });
+  expect(emptyPlaceholder.get("input.j3-text-field-input").attributes("placeholder")).toBe("All");
+});
+
+it("parses ISO and short/full month names on blur or Enter, rejects impossible dates and out-of-range dates", async () => {
+  const currentYear = new Date().getFullYear();
+  const value = ref("");
+  const validEvents: boolean[] = [];
+  const wrapper = mount(
+    () =>
+      h(J3DatePicker, {
+        label: "Window",
+        modelValue: value.value,
+        min: `${currentYear}-12-01`,
+        max: `${currentYear}-12-31`,
+        "onUpdate:modelValue": (v: string) => {
+          value.value = v;
+        },
+        onValidity: (ok: boolean) => {
+          validEvents.push(ok);
+        },
+      }),
+    { attachTo: document.body },
+  );
+  const input = wrapper.get("input.j3-text-field-input");
+
+  // Month short name without year -> current year ISO.
+  await input.trigger("focus");
+  await input.setValue("Dec 12");
+  await input.trigger("keydown", { key: "Enter" });
+  expect(value.value).toBe(`${currentYear}-12-12`);
+  expect(validEvents.at(-1)).toBe(true);
+  expect(wrapper.find(".j3-text-field-error").exists()).toBe(false);
+
+  // Full month name with comma & year.
+  await input.setValue(`December 5, ${currentYear}`);
+  await input.trigger("blur");
+  expect(value.value).toBe(`${currentYear}-12-05`);
+  expect((input.element as HTMLInputElement).value).toBe("Dec 5");
+
+  // Abbreviated month with period.
+  await input.trigger("focus");
+  await input.setValue(`Dec. 18 ${currentYear}`);
+  await input.trigger("blur");
+  expect(value.value).toBe(`${currentYear}-12-18`);
+
+  // Impossible calendar date (Feb 30) -> invalid, does not update modelValue.
+  await input.trigger("focus");
+  await input.setValue(`${currentYear}-02-30`);
+  await input.trigger("blur");
+  expect(value.value).toBe(`${currentYear}-12-18`);
+  expect(validEvents.at(-1)).toBe(false);
+  expect((input.element as HTMLInputElement).value).toBe(`${currentYear}-02-30`);
+  expect(wrapper.get(".j3-text-field-error").text()).toBe("× Enter a valid date within range.");
+
+  // Out-of-range date -> invalid, does not update modelValue.
+  await input.trigger("focus");
+  await input.setValue(`${currentYear}-11-30`);
+  await input.trigger("blur");
+  expect(value.value).toBe(`${currentYear}-12-18`);
+  expect(validEvents.at(-1)).toBe(false);
+
+  // Empty string clears internal error and emits validity(true) + "".
+  await input.trigger("focus");
+  await input.setValue("");
+  await input.trigger("blur");
+  expect(value.value).toBe("");
+  expect(validEvents.at(-1)).toBe(true);
+  expect(wrapper.find(".j3-text-field-error").exists()).toBe(false);
+  wrapper.unmount();
+});
+
+it("prefers external error prop over internal validation message", async () => {
+  const wrapper = mount(J3DatePicker, {
+    props: { label: "Due", modelValue: "", error: "Server rejected date." },
+    attachTo: document.body,
+  });
+  const input = wrapper.get("input.j3-text-field-input");
+  await input.trigger("focus");
+  await input.setValue("not-a-date");
+  await input.trigger("blur");
+  expect(wrapper.get(".j3-text-field-error").text()).toBe("× Server rejected date.");
+  await wrapper.setProps({ error: "" });
+  expect(wrapper.get(".j3-text-field-error").text()).toBe("× Enter a valid date within range.");
+  wrapper.unmount();
+});
+
+it("commits empty string immediately on clear × click (even when unfocused) and focuses input", async () => {
+  const value = ref("2026-12-12");
+  const validEvents: boolean[] = [];
+  const wrapper = mount(
+    () =>
+      h(J3DatePicker, {
+        label: "Release date",
+        modelValue: value.value,
+        "onUpdate:modelValue": (v: string) => {
+          value.value = v;
+        },
+        onValidity: (ok: boolean) => {
+          validEvents.push(ok);
+        },
+      }),
+    { attachTo: document.body },
+  );
+  const input = wrapper.get("input.j3-text-field-input");
+  const clearBtn = wrapper.get("button.j3-text-field-clear");
+  expect(document.activeElement).not.toBe(input.element);
+  await clearBtn.trigger("click");
+  await nextTick();
+  expect(value.value).toBe("");
+  expect(validEvents).toEqual([true]);
+  expect(document.activeElement).toBe(input.element);
+  expect(wrapper.find("button.j3-text-field-clear").exists()).toBe(false);
+  wrapper.unmount();
+});
+
+it("guards IME composition on input Enter and ArrowDown", async () => {
+  const wrapper = mount(J3DatePicker, {
+    props: { label: "Date", modelValue: "2026-12-12" },
+    attachTo: document.body,
+  });
+  const input = wrapper.get("input.j3-text-field-input");
+  await input.trigger("focus");
+  await input.setValue("invalid");
+  const compEnter = new KeyboardEvent("keydown", { key: "Enter", isComposing: true, cancelable: true, bubbles: true });
+  input.element.dispatchEvent(compEnter);
+  const procEnter = new KeyboardEvent("keydown", { key: "Process", cancelable: true, bubbles: true });
+  input.element.dispatchEvent(procEnter);
+  await nextTick();
+  expect(wrapper.emitted("validity")).toBeUndefined();
+
+  const compDown = new KeyboardEvent("keydown", { key: "ArrowDown", isComposing: true, cancelable: true, bubbles: true });
+  input.element.dispatchEvent(compDown);
+  await nextTick();
+  expect(compDown.defaultPrevented).toBe(false);
+  expect(wrapper.find(".j3-date-picker-cal").exists()).toBe(false);
+
+  // Non-composing ArrowDown opens the calendar popover.
+  const realDown = new KeyboardEvent("keydown", { key: "ArrowDown", cancelable: true, bubbles: true });
+  input.element.dispatchEvent(realDown);
+  await nextTick();
+  expect(realDown.defaultPrevented).toBe(true);
+  expect(wrapper.find(".j3-date-picker-cal").exists()).toBe(true);
+  wrapper.unmount();
+});
+
+it("supports Monday-first calendar grid, month stepping, roving tabindex, keyboard arrows/Home/End/PageUp/PageDown, All and Today", async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date("2026-12-20T12:00:00"));
+
+  const value = ref("2026-12-12");
+  const wrapper = mount(
+    () =>
+      h(J3DatePicker, {
+        label: "Release",
+        modelValue: value.value,
+        min: "2026-12-05",
+        max: "2027-01-20",
+        "onUpdate:modelValue": (v: string) => {
+          value.value = v;
+        },
+      }),
+    { attachTo: document.body },
+  );
+
+  const trigger = wrapper.get("button.j3-date-picker-trigger");
+  expect(trigger.attributes("aria-label")).toBe("Choose date");
+  expect(trigger.attributes("aria-expanded")).toBe("false");
+  expect(trigger.attributes("aria-haspopup")).toBe("dialog");
+
+  await trigger.trigger("click");
+  await nextTick();
+  expect(trigger.attributes("aria-expanded")).toBe("true");
+  expect(wrapper.get(".j3-date-picker-month").text()).toBe("December 2026");
+  expect(wrapper.get(".j3-date-picker-month").attributes("aria-live")).toBe("polite");
+  expect(wrapper.findAll(".j3-date-picker-days > small").map((s) => s.text())).toEqual([
+    "Mo", "Tu", "We", "Th", "Fr", "Sa", "Su",
+  ]);
+
+  const days = wrapper.findAll("button.j3-date-picker-day");
+  expect(days.length).toBe(31);
+  // Dec 1, 2026 is Tuesday -> Monday-first gridColumnStart = 2.
+  expect((days[0].element as HTMLElement).style.gridColumnStart).toBe("2");
+  // Days 1..4 disabled (< min 2026-12-05), day 5 enabled.
+  expect(days[0].attributes("disabled")).toBeDefined();
+  expect(days[3].attributes("disabled")).toBeDefined();
+  expect(days[4].attributes("disabled")).toBeUndefined();
+  // Exactly one roving tabindex="0" day button per month (selected day 12).
+  expect(days.filter((d) => d.attributes("tabindex") === "0").map((d) => d.attributes("aria-label"))).toEqual([
+    "2026-12-12",
+  ]);
+  expect(days[11].attributes("aria-pressed")).toBe("true");
+
+  // Keyboard navigation inside day grid: ArrowLeft, ArrowRight, ArrowDown, ArrowUp, Home, End.
+  (days[11].element as HTMLButtonElement).focus();
+  await days[11].trigger("keydown", { key: "ArrowLeft" });
+  expect(document.activeElement?.getAttribute("aria-label")).toBe("2026-12-11");
+  await days[10].trigger("keydown", { key: "ArrowRight" });
+  expect(document.activeElement?.getAttribute("aria-label")).toBe("2026-12-12");
+  await days[11].trigger("keydown", { key: "ArrowDown" });
+  expect(document.activeElement?.getAttribute("aria-label")).toBe("2026-12-19");
+  await days[18].trigger("keydown", { key: "ArrowUp" });
+  expect(document.activeElement?.getAttribute("aria-label")).toBe("2026-12-12");
+  await days[11].trigger("keydown", { key: "Home" });
+  expect(document.activeElement?.getAttribute("aria-label")).toBe("2026-12-05");
+  await days[4].trigger("keydown", { key: "End" });
+  expect(document.activeElement?.getAttribute("aria-label")).toBe("2026-12-31");
+
+  // PageDown steps to January 2027 and focuses an enabled roving day.
+  await days[30].trigger("keydown", { key: "PageDown" });
+  await nextTick();
+  expect(wrapper.get(".j3-date-picker-month").text()).toBe("January 2027");
+  expect(document.activeElement?.getAttribute("aria-label")).toBe("2027-01-01");
+
+  // PageUp steps back to December 2026.
+  const janDay1 = wrapper.get('button.j3-date-picker-day[aria-label="2027-01-01"]');
+  await janDay1.trigger("keydown", { key: "PageUp" });
+  await nextTick();
+  expect(wrapper.get(".j3-date-picker-month").text()).toBe("December 2026");
+
+  // Step month buttons ‹ / › work.
+  await wrapper.get('button[aria-label="Next month"]').trigger("click");
+  expect(wrapper.get(".j3-date-picker-month").text()).toBe("January 2027");
+  await wrapper.get('button[aria-label="Previous month"]').trigger("click");
+  expect(wrapper.get(".j3-date-picker-month").text()).toBe("December 2026");
+
+  // Clicking a day commits and closes.
+  await wrapper.get('button.j3-date-picker-day[aria-label="2026-12-15"]').trigger("click");
+  await nextTick();
+  expect(value.value).toBe("2026-12-15");
+  expect(wrapper.find(".j3-date-picker-cal").exists()).toBe(false);
+
+  // Reopen and click All -> commits "" and closes.
+  await trigger.trigger("click");
+  await nextTick();
+  const footerButtons = wrapper.findAll(".j3-date-picker-footer button");
+  expect(footerButtons.map((b) => b.text())).toEqual(["All", "Today"]);
+  expect(footerButtons[0].classes()).toContain("j3-button--tertiary");
+  await footerButtons[0].trigger("click");
+  await nextTick();
+  expect(value.value).toBe("");
+  expect(wrapper.find(".j3-date-picker-cal").exists()).toBe(false);
+
+  // Reopen and click Today -> commits 2026-12-20 and closes.
+  await trigger.trigger("click");
+  await nextTick();
+  await wrapper.findAll(".j3-date-picker-footer button")[1].trigger("click");
+  await nextTick();
+  expect(value.value).toBe("2026-12-20");
+  wrapper.unmount();
+});
+
+it("disables Today footer button when today is outside min/max range", async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date("2026-12-20T12:00:00"));
+  const wrapper = mount(J3DatePicker, {
+    props: { label: "Past", modelValue: "2026-01-10", min: "2026-01-01", max: "2026-01-31" },
+    attachTo: document.body,
+  });
+  await wrapper.get("button.j3-date-picker-trigger").trigger("click");
+  await nextTick();
+  const todayBtn = wrapper.findAll(".j3-date-picker-footer button")[1];
+  expect(todayBtn.attributes("disabled")).toBeDefined();
+  wrapper.unmount();
+});
+
+it("isolates companion J3TimePicker from enclosing J3Field (zero duplicate IDs in DOM and SSR) and emits update:time", async () => {
+  const dateVal = ref("2026-12-10");
+  const timeVal = ref("08:30");
+  const tree = () =>
+    h(J3Provider, null, () =>
+      h(J3Field, { label: "Release window", hint: "UTC schedule.", required: true }, () =>
+        h(J3DatePicker, {
+          label: "Release window",
+          modelValue: dateVal.value,
+          time: timeVal.value,
+          "onUpdate:modelValue": (v: string) => {
+            dateVal.value = v;
+          },
+          "onUpdate:time": (v: string) => {
+            timeVal.value = v;
+          },
+        }),
+      ),
+    );
+
+  const wrapper = mount(tree, { attachTo: document.body });
+  // Date input inherits J3Field id/label/description/required and drops duplicate date label.
+  const fieldLabel = wrapper.get("label.j3-field-label");
+  const fieldFor = fieldLabel.attributes("for")!;
+  expect(fieldFor).toBeTruthy();
+  const dateInput = wrapper.get("input.j3-text-field-input");
+  expect(dateInput.attributes("id")).toBe(fieldFor);
+  expect(dateInput.attributes("required")).toBeDefined();
+  expect(dateInput.attributes("aria-describedby")).toBe(`${fieldFor}-message`);
+  expect(wrapper.findAll(".j3-text-field-label").length).toBe(0);
+
+  // Companion J3TimePicker is isolated from outer J3Field: keeps own "Time" label, never steals field.id.
+  const timeTrigger = wrapper.get("button.j3-time-picker-trigger");
+  expect(timeTrigger.attributes("id")).toBeUndefined();
+  expect(timeTrigger.attributes("aria-label")).toBe("Time 08:30");
+  expect(timeTrigger.attributes("aria-required")).toBe("true");
+  expect(wrapper.get(".j3-time-picker-label").text()).toBe("Time");
+  expect(wrapper.element.querySelectorAll(`[id="${CSS.escape(fieldFor)}"]`).length).toBe(1);
+
+  // Picking a new time emits update:time.
+  await timeTrigger.trigger("click");
+  await nextTick();
+  await wrapper.findAll('[role="option"]').find((o) => o.text().includes("09:00"))!.trigger("click");
+  await nextTick();
+  expect(timeVal.value).toBe("09:00");
+  wrapper.unmount();
+
+  // SSR proof: zero duplicate IDs and label[for] matches exactly one element.
+  vi.stubGlobal("window", undefined);
+  const html = await renderToString(createSSRApp(tree).use(UI));
+  vi.unstubAllGlobals();
+  const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
+  expect(new Set(ids).size).toBe(ids.length);
+  const forMatch = html.match(/<label[^>]*\bfor="([^"]+)"/);
+  expect(forMatch).toBeTruthy();
+  expect(ids.filter((id) => id === forMatch![1]).length).toBe(1);
+  expect(html).toContain('aria-label="Time 09:00"');
+});
+
+it("wires J3Fieldset disabled, blocks edits when disabled or readonly, forwards attrs without duplicate id, and exposes focus()", async () => {
+  const locked = ref(true);
+  const wrapper = mount(() =>
+    h(J3Fieldset, { legend: "Archive", disabled: locked.value }, () =>
+      h(J3DatePicker, { label: "Date", modelValue: "2026-12-12", time: "08:30" }),
+    ),
+  );
+  expect(wrapper.get("input.j3-text-field-input").attributes("disabled")).toBeDefined();
+  expect(wrapper.get("button.j3-date-picker-trigger").attributes("disabled")).toBeDefined();
+  expect(wrapper.get("button.j3-time-picker-trigger").attributes("disabled")).toBeDefined();
+  locked.value = false;
+  await nextTick();
+  expect(wrapper.get("input.j3-text-field-input").attributes("disabled")).toBeUndefined();
+  expect(wrapper.get("button.j3-date-picker-trigger").attributes("disabled")).toBeUndefined();
+
+  // Readonly keeps input focusable, disables trigger, ignores edits/ArrowDown.
+  const ro = mount(J3DatePicker, {
+    props: { label: "Locked", modelValue: "2026-12-12", readonly: true },
+    attachTo: document.body,
+  });
+  const roInput = ro.get("input.j3-text-field-input");
+  expect(roInput.attributes("readonly")).toBeDefined();
+  expect(roInput.attributes("disabled")).toBeUndefined();
+  expect(ro.get("button.j3-date-picker-trigger").attributes("disabled")).toBeDefined();
+  await roInput.trigger("keydown", { key: "ArrowDown" });
+  expect(ro.find(".j3-date-picker-cal").exists()).toBe(false);
+  ro.unmount();
+
+  // Attr forwarding & defineExpose({ focus }).
+  const exposed = mount(J3DatePicker, {
+    props: { label: "Ship", modelValue: "2026-12-12" },
+    attrs: { id: "ship-date", name: "shipDate", class: "extra-cls", "data-test": "dp" },
+    attachTo: document.body,
+  });
+  expect(exposed.classes()).toContain("extra-cls");
+  expect(exposed.attributes("data-test")).toBe("dp");
+  expect(exposed.attributes("id")).toBeUndefined();
+  expect(exposed.get("input.j3-text-field-input").attributes("id")).toBe("ship-date");
+  expect(exposed.get("input.j3-text-field-input").attributes("name")).toBe("shipDate");
+  (exposed.vm as unknown as { focus: () => void }).focus();
+  expect(document.activeElement).toBe(exposed.get("input.j3-text-field-input").element);
+  exposed.unmount();
+});
+
+it("respects selectable prop and J3Provider inheritance", () => {
+  expect(mount(J3DatePicker).attributes("data-j3-selectable")).toBe("true");
+  const wrapper = mount(() =>
+    h(J3Provider, { selectable: false }, () => [h(J3DatePicker), h(J3DatePicker, { selectable: "all" })]),
+  );
+  expect(wrapper.findAll(".j3-date-picker").map((el) => el.attributes("data-j3-selectable"))).toEqual(["false", "all"]);
+});
+
+it("renders deterministically on the server and hydrates without mismatch warnings", async () => {
+  const tree = () =>
+    h(J3Provider, null, () => [
+      h(J3Field, { label: "Release date", hint: "ISO date.", required: true }, () =>
+        h(J3DatePicker, { modelValue: "2026-12-12" }),
+      ),
+      h(J3DatePicker, {
+        label: "Release window",
+        modelValue: "2026-12-10",
+        min: "2026-12-01",
+        max: "2026-12-31",
+        time: "08:30",
+      }),
+      h(J3DatePicker, { label: "Ship by", placeholder: "Pick a ship date", modelValue: "" }),
+    ]);
+  vi.stubGlobal("window", undefined);
+  const html = await renderToString(createSSRApp(tree).use(UI));
+  expect(await renderToString(createSSRApp(tree).use(UI))).toBe(html);
+  vi.unstubAllGlobals();
+  expect(html).toContain("Dec 12");
+  expect(html).toContain("08:30");
+  expect(html).toContain("Pick a ship date");
+
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  const host = document.body.appendChild(document.createElement("div"));
+  host.innerHTML = html;
+  const app = createSSRApp(tree).use(UI);
+  app.mount(host);
+  expect(warn.mock.calls.map((args) => String(args[0])).filter((text) => /hydration|mismatch/i.test(text))).toEqual([]);
+  app.unmount();
+  host.remove();
+});
+
+it("uses D-061 rem text sizes and zero literal colours in j3datepicker.css", () => {
+  const css = readFileSync(
+    path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), "src/styles/components/j3datepicker.css"),
+    "utf8",
+  );
+  const rules = [...css.matchAll(/\n  ([^{}\n@]*\.j3-date-picker(?![\w-])[^{]*)\{([^}]*)\}/g)].map((m) => m[2]);
+  expect(rules.length).toBeGreaterThan(8);
+  const joined = rules.join("\n");
+  expect(joined).not.toMatch(/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i);
+  const textDecls = rules.flatMap((body) => body.match(/(?:font|font-size|line-height):[^;]+;/g) ?? []);
+  expect(textDecls.length).toBeGreaterThanOrEqual(5);
+  for (const decl of textDecls) expect(decl, decl).not.toMatch(/\d(?:\.\d+)?px/);
+});

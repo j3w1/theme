@@ -40,6 +40,11 @@ import J3TimePicker, {
   type J3TimePickerOptionObject,
   type J3TimePickerProps,
 } from "./components/J3TimePicker.vue";
+import J3DatePicker, {
+  type J3DatePickerEvents,
+  type J3DatePickerMethods,
+  type J3DatePickerProps,
+} from "./components/J3DatePicker.vue";
 // C2 components: imports (C2 coordinator).
 import J3Text from "./components/J3Text.vue";
 import J3RelativeTime from "./components/J3RelativeTime.vue";
@@ -99,6 +104,12 @@ export {
   type J3TimePickerOption,
   type J3TimePickerOptionObject,
   type J3TimePickerProps,
+};
+export {
+  J3DatePicker,
+  type J3DatePickerEvents,
+  type J3DatePickerMethods,
+  type J3DatePickerProps,
 };
 // C2 components: one export statement each, with its types (C2 coordinator).
 export { J3Text };
@@ -233,6 +244,7 @@ export const components: {
   readonly J3ButtonGroup: typeof J3ButtonGroup;
   readonly J3Select: typeof J3Select;
   readonly J3TimePicker: typeof J3TimePicker;
+  readonly J3DatePicker: typeof J3DatePicker;
   // C2 components (C2 coordinator).
   readonly J3Text: typeof J3Text;
   readonly J3RelativeTime: typeof J3RelativeTime;
@@ -294,6 +306,7 @@ export const components: {
   J3ButtonGroup,
   J3Select,
   J3TimePicker,
+  J3DatePicker,
   // C2 components (C2 coordinator).
   J3Text,
   J3RelativeTime,
@@ -380,6 +393,7 @@ declare module "vue" {
     J3ButtonGroup: typeof J3ButtonGroup;
     J3Select: typeof J3Select;
     J3TimePicker: typeof J3TimePicker;
+    J3DatePicker: typeof J3DatePicker;
     // C2 components (C2 coordinator).
     J3Text: typeof J3Text;
     J3RelativeTime: typeof J3RelativeTime;

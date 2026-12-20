@@ -1,0 +1,131 @@
+# @j3w1/ui 5.0.0-alpha.0 — J3DatePicker
+
+Theme 5.0.0-alpha.0 · Forms > Pickers and ranges
+
+[Documentation](https://j3w1.github.io/theme/components/j3datepicker/)
+
+Choose a day or type a date within a permitted window.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3DatePicker, J3Stack } from "@j3w1/ui";
+
+const releaseDate = ref("2026-12-12");
+const windowDate = ref("2026-12-10");
+const windowTime = ref("08:30");
+</script>
+
+<template>
+  <J3Stack :gap="16">
+    <J3DatePicker v-model="releaseDate" label="Release date" />
+    <J3DatePicker
+      v-model="windowDate"
+      v-model:time="windowTime"
+      label="Release window"
+      min="2026-12-01"
+      max="2026-12-31"
+    />
+  </J3Stack>
+</template>
+```
+
+## Usage
+
+The model uses YYYY-MM-DD. Check on blur or Enter. Arrow keys move between days in the displayed month.
+
+### Do and don't
+
+- Do: Keep the field compact; let the calendar open at its width.
+- Don't: Stretch the field or the calendar across the column.
+- Don't: The rejected large picker is not drawn.
+
+### On phones
+
+Use the sheet calendar. The month controls and date grid stay inside the viewport.
+
+## States
+
+- a date chosen
+- empty
+- focus-visible
+- calendar open
+- invalid
+- disabled
+
+## Keyboard
+
+Tab reaches the date input, the clear × button (when a date is chosen), the calendar trigger button, and any companion J3TimePicker trigger. Typing edits the raw draft without committing on every keystroke; Enter or blur parses ISO YYYY-MM-DD or short/full month names, validates real calendar dates and inclusive min/max bounds, and commits valid dates or empty string (ignored during IME composition). ArrowDown on the input or Enter/Space on the trigger opens the Monday-first calendar popover. Inside the calendar, Tab moves between Previous month (‹), Next month (›), the single roving tabindex 0 enabled day cell, All and Today; ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home, End, PageUp and PageDown navigate days and months; Enter or Space selects a day and closes the popover; Escape closes without changing the date and returns focus to the trigger. Clearing via × commits empty string immediately and focuses the input. Disabled controls are skipped; readonly keeps the input focusable while disabling the trigger and ignoring edits.
+
+## Accessibility
+
+Composes a 230 px J3TextField (at least 34 px box height, placeholder defaulting to "All") with short-date display when blurred ("Dec 12" in the current year, "Dec 12 2025" in other years) and raw ISO or draft text while focused or invalid, a 32 x 32 px calendar trigger button named "Choose date" with aria-expanded and aria-haspopup dialog containing an 8 x 5 px rose chevron (v5 bright on hover, v5 active rotated 180 degrees while open), a J3Popover calendar panel on v5 canvas with a 1 px v5 line frame (borderless on the joined edge, centred at 224 px in a mobile sheet), a polite live-region month-and-year heading, a Monday-first 7-column grid of 32 x 24 px day buttons named by ISO YYYY-MM-DD with aria-pressed and disabled state outside min/max, footer All (tertiary) and Today buttons, and an optional companion J3TimePicker when time is supplied. Inside a J3Field, the date input inherits field id, labelId, description, invalid, required and disabled state while dropping its duplicate label, and the companion J3TimePicker is isolated from the enclosing J3Field so ids and labels never duplicate in DOM or SSR. Invalid input sets internal error "Enter a valid date within range." (overridden by an external error prop), emits validity false without emitting an invalid model value, and announces the error in a role alert × line. Keyboard focus turns the input box frame v5 active red on any focus or while open, and draws the 1 px solid v5 focus ring 1 px inside the clear ×, calendar trigger and day cells, never after a mouse press. Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+- The date input: no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer.
+- The clear ×, while a date is chosen: 1 px solid v5 focus red, 1 px inside its edge.
+- The calendar trigger button: 1 px solid v5 focus red, 1 px inside its edge.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `modelValue` | `string` | No | — |
+| `label` | `string` | No | — |
+| `placeholder` | `string` | No | — |
+| `min` | `string` | No | — |
+| `max` | `string` | No | — |
+| `time` | `string` | No | — |
+| `disabled` | `boolean` | No | `false` |
+| `readonly` | `boolean` | No | `false` |
+| `required` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `value: string` |
+| `update:time` | `value: string` |
+| `validity` | `valid: boolean` |
+
+| Method | Parameters | Returns |
+| --- | --- | --- |
+| `focus` | — | `void` |
+
+## Tokens
+
+- `--color-v5-active`
+- `--color-v5-bright`
+- `--color-v5-canvas`
+- `--color-v5-focus`
+- `--color-v5-heading`
+- `--color-v5-hover`
+- `--color-v5-line`
+- `--color-v5-rose`
+- `--color-v5-text`
+- `--radius-none`
+- `--v5-motion-motion-ease`
+- `--v5-motion-motion-fast`
+- `--v5-size-gap`
+- `--v5-size-hair`
+- `--v5-size-option-height`
+- `--v5-size-option-inset`
+- `--v5-size-space-2`
+- `--v5-size-space-4`
+- `--v5-size-space-8`
+- `--v5-state-disabled-opacity`
+- `--v5-type-font-caption`
+- `--v5-type-font-ui`
+- `--v5-type-leading-ui`
+- `--v5-type-mono`
+
+## Related
+
+- [J3TimePicker](https://j3w1.github.io/theme/components/j3timepicker/)
+- J3ColorField
+- J3Range

@@ -45,6 +45,7 @@ Reuse shipped components, layouts, sidebars and tokens as they are. Extend only 
 - [J3ButtonGroup](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3buttongroup.md)
 - [J3Select](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3select.md)
 - [J3TimePicker](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3timepicker.md)
+- [J3DatePicker](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3datepicker.md)
 - [J3VirtualList](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3virtuallist.md)
 - [J3Status](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3status.md)
 - [J3Thumbnail](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3thumbnail.md)
