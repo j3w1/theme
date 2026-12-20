@@ -1,0 +1,130 @@
+/* J3Progress (C3 row 30): 3 px pill track in v5 track with solid v5 accent fill. Determinate width
+   transitions over v5 motion-fast; indeterminate slides a 30% bar over v5 progress-slide (1100 ms) and rests
+   centred under reduced motion. Caption layout hugs 416 px with a 12 / 18 px head and 12 / 16 px tabular readout
+   (D-061 rem products). Item breakdown rows use v1.38 ListRow spacing, UI font/leading and single-line ellipsis. */
+@layer j3.components {
+  @keyframes j3-progress-slide {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(334%); }
+  }
+  .j3-progress {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    color: var(--color-v5-text);
+    font-size: var(--v5-type-font-ui);
+    font-weight: 400;
+    line-height: var(--v5-type-leading-ui);
+  }
+  .j3-progress--caption {
+    display: grid;
+    gap: var(--v5-size-gap);
+    width: min(100%, 416px);
+  }
+  .j3-progress > .j3-progress-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--v5-size-space-16);
+    min-width: 0;
+    color: var(--color-v5-text);
+    font-size: calc(0.923077rem * 0.8125);
+    line-height: calc(1.384615rem * 0.8125);
+  }
+  .j3-progress > .j3-progress-head > small {
+    color: var(--color-v5-text);
+    font-size: calc(0.923077rem * 0.8125);
+    line-height: calc(1.230769rem * 0.8125);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .j3-progress > .j3-progress-line {
+    display: flex;
+    align-items: center;
+    gap: var(--v5-size-gap);
+    min-width: 0;
+  }
+  .j3-progress > .j3-progress-line > .j3-progress-track {
+    flex: 1;
+    min-width: 48px;
+  }
+  .j3-progress > .j3-progress-line > .j3-progress-readout {
+    color: var(--color-v5-text);
+    font-size: var(--v5-type-font-caption);
+    line-height: calc(1.230769rem * 0.8125);
+    font-variant-numeric: tabular-nums;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .j3-progress .j3-progress-track {
+    width: 100%;
+    height: var(--v5-size-progress-height);
+    border-radius: 999px;
+    background-color: var(--color-v5-track);
+    overflow: hidden;
+  }
+  .j3-progress .j3-progress-fill {
+    display: block;
+    width: 30%;
+    height: 100%;
+    border-radius: 999px;
+    background-color: var(--color-v5-accent);
+    animation: j3-progress-slide var(--v5-motion-progress-slide) ease-in-out infinite;
+  }
+  .j3-progress .j3-progress-track--determinate > .j3-progress-fill {
+    animation: none;
+    transition: width var(--v5-motion-motion-fast) ease;
+    margin: 0;
+  }
+  .j3-progress > .j3-progress-item {
+    display: flex;
+    align-items: center;
+    gap: var(--v5-size-gap);
+    min-width: 0;
+    padding: 5px var(--v5-size-space-10);
+    border-bottom: var(--v5-size-hair) solid var(--color-v5-line);
+  }
+  .j3-progress .j3-progress-item-content {
+    flex: 1;
+    display: grid;
+    gap: 0;
+    min-width: 0;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+  .j3-progress .j3-progress-item-content > strong {
+    color: var(--color-v5-heading);
+    font-size: var(--v5-type-font-ui);
+    line-height: var(--v5-type-leading-ui);
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+  .j3-progress .j3-progress-item-content > small {
+    color: var(--color-v5-muted);
+    font-size: var(--v5-type-font-caption);
+    line-height: calc(1.230769rem * 0.8125);
+  }
+  .j3-progress .j3-progress-item-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--v5-size-gap);
+    flex: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .j3-progress .j3-progress-track:not(.j3-progress-track--determinate) > .j3-progress-fill {
+      animation: none !important;
+      margin: auto;
+    }
+    .j3-progress .j3-progress-track--determinate > .j3-progress-fill { transition: none !important; }
+  }
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-progress .j3-progress-track:not(.j3-progress-track--determinate) > .j3-progress-fill {
+    animation: none !important;
+    margin: auto;
+  }
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-progress .j3-progress-track--determinate > .j3-progress-fill {
+    transition: none !important;
+  }
+}

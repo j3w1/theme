@@ -14,8 +14,9 @@ import { pathToFileURL } from "node:url";
 import { PNG } from "pngjs";
 import { assertVisualBrowser, assertVisualEnvironment, pixelDifference, visualClock, visualOptions, visualSystem } from "../ci/visual.mjs";
 import {
-  captureFacts, checkOutput, compareValues, driveOf, holderWidth, judge, KIT_MOTION_CSS, kitProps, loadComponent, MARGIN, matrixName,
-  parseArgs, profileName, profiles, readReference, Refusal, splitInputs, fixtureInputs, REFERENCE_SHA256, repoRoot, summaryMarkdown, targetOf, wholePixelShift,
+  captureFacts, checkOutput, compareValues, cropBox, declaredProps, driveOf, holderWidth, judge, KIT_MOTION_CSS, kitProps,
+  loadComponent, loadPreviousSummary, matrixName, NOT_COMPARABLE_OVERFLOW, parseArgs, profileName, profiles, readReference,
+  rectDeltas, Refusal, splitInputs, fixtureInputs, REFERENCE_SHA256, repoRoot, summarizeRasterOnly, summaryMarkdown, targetOf, wholePixelShift,
 } from "./parity-lib.mjs";
 
 const sha = bytes => createHash("sha256").update(bytes).digest("hex");
@@ -225,12 +226,23 @@ async function wholePixel(page, selector, dpr) {
   }, { selector, dx, dy, step, before });
 }
 
-function crop(rect, viewport) {
-  const clip = { x: rect.x - MARGIN, y: rect.y - MARGIN, width: rect.width + 2 * MARGIN, height: rect.height + 2 * MARGIN };
-  if (clip.x < 0 || clip.y < 0 || clip.x + clip.width > viewport.width || clip.y + clip.height > viewport.height) {
-    throw new Error(`The crop ${JSON.stringify(clip)} leaves the ${viewport.width} x ${viewport.height} viewport`);
+class CropOverflow extends Error {
+  constructor(side, info) {
+    super(info.reason);
+    this.side = side;
+    this.info = info;
   }
-  return clip;
+}
+
+function crop(rect, viewport, side) {
+  const box = cropBox(rect, viewport);
+  // Only a v1.38 reference crop exceeding the viewport is not comparable (A32.4); if v1.38 fit and kit overflowed,
+  // the kit grew past the reference and must fail.
+  if (box.overflow && side === "v138") throw new CropOverflow(side, box);
+  if (box.overflow || box.outOfBounds) {
+    throw new Error(`The crop ${JSON.stringify(box.clip)} leaves the ${viewport.width} x ${viewport.height} viewport`);
+  }
+  return box.clip;
 }
 
 const shot = (page, clip) => page.screenshot({ clip, animations: "disabled", caret: "hide", scale: "device" });
@@ -358,7 +370,9 @@ async function captureV138(browser, { origin, reference, fonts, component, state
       }
       return null;
     }, state.v138);
-    const png = await shot(page, crop(result.rect, result.viewport));
+    // Check recorded reference request failures BEFORE classifying viewport overflow so HTTP/blocked failures are never swallowed (#267 a3.3).
+    requestsClean("v1.38");
+    const png = await shot(page, crop(result.rect, result.viewport, "v138"));
     requestsClean("v1.38");
     return { ...result, png, copy, scroller, root, placement, ...(widths ? { widths } : {}), blocked, fonts: [...served].sort() };
   } finally {
@@ -366,7 +380,35 @@ async function captureV138(browser, { origin, reference, fonts, component, state
   }
 }
 
-async function captureKit(browser, { origin, fonts, component, state, profile, at, scroller, copy, width, breakKitBorder }) {
+/** Hands split props and fixture inputs to the browser page with a frozen declared-props list (#267 R1, A3). */
+export async function mountFixtureInPage(page, { component, state, copy, at, scroller, width, declared }) {
+  // The state's props over kit.props, then the copied values; one named slot becomes the default slot's text.
+  const { slot = component.kit.slot, ...copied } = copy;
+  // A fixture's own inputs travel apart from the props, so a fixture that forwards its props cannot pass one on.
+  const { props, inputs } = splitInputs(kitProps(component, state, copied), fixtureInputs(component.kit.fixture));
+  try {
+    await page.evaluate(async ({ input, fixture, declaredProps: allowed }) => {
+      Object.defineProperty(window, "__parityDeclaredProps", {
+        value: Object.freeze([...allowed]),
+        writable: false,
+        configurable: false,
+      });
+      window.parityInput = input;
+      await import(fixture);
+    }, { input: { component: component.kit.component, props, inputs, slot, at, scroller, width }, fixture: component.kit.fixture, declaredProps: [...declared] });
+  } catch (error) {
+    const refusal = await page.evaluate(() => window.__parityRefusal ?? null).catch(() => null);
+    const text = refusal ?? String(error.message ?? error);
+    const marker = text.indexOf("PARITY_REFUSAL: ");
+    if (refusal || marker >= 0) {
+      const detail = refusal ?? text.slice(marker + "PARITY_REFUSAL: ".length).split("\n")[0];
+      throw new Refusal(`Parity mount refused for ${component.kit.component}: ${detail}`);
+    }
+    throw error;
+  }
+}
+
+async function captureKit(browser, { origin, fonts, component, state, profile, at, scroller, copy, width, breakKitBorder, declared }) {
   const ctx = await context(browser, profile, origin);
   const blocked = [];
   const served = new Set();
@@ -385,14 +427,7 @@ async function captureKit(browser, { origin, fonts, component, state, profile, a
     await page.goto("/tests/browser/harness.html");
     await page.addStyleTag({ url: `${KIT_FONTS}fonts.css` });
     await page.addStyleTag({ content: KIT_MOTION_CSS });
-    // The state's props over kit.props, then the copied values; one named slot becomes the default slot's text.
-    const { slot = component.kit.slot, ...copied } = copy;
-    // A fixture's own inputs travel apart from the props, so a fixture that forwards its props cannot pass one on.
-    const { props, inputs } = splitInputs(kitProps(component, state, copied), fixtureInputs(component.kit.fixture));
-    await page.evaluate(async ({ input, fixture }) => {
-      window.parityInput = input;
-      await import(fixture);
-    }, { input: { component: component.kit.component, props, inputs, slot, at, scroller, width }, fixture: component.kit.fixture });
+    await mountFixtureInPage(page, { component, state, copy, at, scroller, width, declared });
     await page.locator('#parity[data-parity-ready="true"]').waitFor({ state: "attached", timeout: 15_000 });
     await assertVisualEnvironment(page, { ...visualOptions, deviceScaleFactor: profile.dpr });
     const root = await prepare(page, profile.scale);
@@ -445,7 +480,7 @@ async function captureKit(browser, { origin, fonts, component, state, profile, a
     if (result.rect.x !== placed.x || result.rect.y !== placed.y) {
       throw new Error(`Kit root moved from ${placed.x}, ${placed.y} to ${result.rect.x}, ${result.rect.y} after placement`);
     }
-    const png = await shot(page, crop(result.rect, result.viewport));
+    const png = await shot(page, crop(result.rect, result.viewport, "kit"));
     requestsClean("Kit");
     return { ...result, png, root, holder: { ...holder, given: width }, blocked, fonts: [...served].sort() };
   } finally {
@@ -458,8 +493,10 @@ async function run(argv) {
   const out = checkOutput(options.out, { reference: options.reference });
   const reference = readReference(options.reference);
   const component = await loadComponent(options.component);
+  const declared = declaredProps(component.kit.component);
   const stateNames = options.states ?? Object.keys(component.states);
   for (const name of stateNames) if (!component.states[name]) throw new Refusal(`${component.id} has no state ${name}`);
+  const previous = options.previous ? loadPreviousSummary(options.previous) : null;
   const fonts = realFonts();
 
   const { chromium } = await import("@playwright/test");
@@ -468,6 +505,8 @@ async function run(argv) {
   const cacheDir = mkdtempSync(path.join(os.tmpdir(), "j3w1-parity-vite-"));
   const origin = `http://127.0.0.1:${options.port}`;
   const captures = [];
+  const artifacts = new Map();
+  let environment;
   let server;
   let browser;
   try {
@@ -480,7 +519,7 @@ async function run(argv) {
     await server.listen();
     browser = await chromium.launch({ headless: true });
     assertVisualBrowser(browser);
-    const environment = {
+    environment = {
       browser: browser.version(), ...visualSystem(), clock: visualClock, locale: visualOptions.locale,
       timezoneId: visualOptions.timezoneId, reducedMotion: visualOptions.reducedMotion, colorScheme: visualOptions.colorScheme,
       fonts: fonts.digest, reference: REFERENCE_SHA256,
@@ -488,20 +527,19 @@ async function run(argv) {
     for (const profile of profiles(options)) {
       for (const name of stateNames) {
         const state = component.states[name];
-        const capture = { state: name, inventory: state.inventory, profile, differences: [], pixels: { changed: 0 } };
+        const capture = {
+          state: name, inventory: state.inventory, profile, differences: [], pixels: { changed: 0 },
+          ...(state.scrollLayer === true ? { scrollLayer: true } : {}),
+        };
         captures.push(capture);
-        const dir = path.join(out, name, profileName(profile));
-        mkdirSync(dir, { recursive: true });
         try {
           const v138 = await captureV138(browser, { origin, reference, fonts, component, state, profile });
           const kit = await captureKit(browser, {
             origin, fonts, component, state, profile, at: { x: v138.rect.x, y: v138.rect.y }, scroller: v138.scroller, copy: v138.copy,
-            width: holderWidth(component, v138.widths), breakKitBorder: options.breakKitBorder,
+            width: holderWidth(component, v138.widths), breakKitBorder: options.breakKitBorder, declared,
           });
           const diff = diffImages(v138.png, kit.png);
-          writeFileSync(path.join(dir, "v138.png"), v138.png);
-          writeFileSync(path.join(dir, "kit.png"), kit.png);
-          writeFileSync(path.join(dir, "diff.png"), diff.png);
+          artifacts.set(capture, { v138: v138.png, kit: kit.png, diff: diff.png });
           // A held v1.38 copy is at rest while the kit is driven, so their input facts are not compared.
           const held = driveOf(state, "v138") !== driveOf(state, "kit");
           capture.differences = compareValues(v138.values, kit.values, { skip: held ? ["input"] : [] });
@@ -510,10 +548,18 @@ async function run(argv) {
             v138Sha256: sha(v138.png), kitSha256: sha(kit.png),
           };
           capture.facts = captureFacts(capture.differences, v138.rects, kit.rects, capture.pixels);
+          capture.rectDeltas = rectDeltas(v138.rects, kit.rects);
           const side = ({ png, copy, ...rest }) => { void png; void copy; return rest; };
           capture.record = { environment, v138: side(v138), kit: side(kit) };
         } catch (error) {
-          capture.error = String(error.message ?? error).split("\n")[0];
+          if (error instanceof Refusal) throw error;
+          if (error instanceof CropOverflow) {
+            capture.status = NOT_COMPARABLE_OVERFLOW;
+            capture.notComparable = { reason: NOT_COMPARABLE_OVERFLOW, side: error.side, clip: error.info.clip, viewport: error.info.viewport };
+            capture.record = { environment };
+          } else {
+            capture.error = String(error.message ?? error).split("\n")[0];
+          }
         }
       }
     }
@@ -522,18 +568,29 @@ async function run(argv) {
     await server?.close();
     rmSync(cacheDir, { recursive: true, force: true });
   }
+  const matrix = matrixName(options, stateNames, Object.keys(component.states));
   const verdict = judge(captures, component.allow, stateNames);
+  const rasterOnly = summarizeRasterOnly(captures, { componentId: component.id, browser: environment.browser, previous, states: stateNames, matrix });
   for (const capture of captures) {
+    const dir = path.join(out, capture.state, profileName(capture.profile));
+    mkdirSync(dir, { recursive: true });
+    const pngs = artifacts.get(capture);
+    if (pngs) {
+      writeFileSync(path.join(dir, "v138.png"), pngs.v138);
+      writeFileSync(path.join(dir, "kit.png"), pngs.kit);
+      writeFileSync(path.join(dir, "diff.png"), pngs.diff);
+    }
     const { record, ...rest } = capture;
-    writeFileSync(path.join(out, capture.state, profileName(capture.profile), "values.json"),
+    writeFileSync(path.join(dir, "values.json"),
       JSON.stringify({ component: component.id, ...rest, ...record }, null, 2) + "\n");
   }
   const fontsUsed = "Hack Nerd Font and the rest of fonts/fonts.css from the repository's fonts/ (every file checked against " +
     "fonts/manifest.json), served to v1.38 at its own ./dist/theme-5.0.0-v1.38/fonts/fonts.css link and to the kit as the same stylesheet.";
-  const summary = summaryMarkdown({ component, options, states: stateNames, captures, verdict, fonts: fontsUsed });
+  const summary = summaryMarkdown({ component, options, states: stateNames, captures, verdict, fonts: fontsUsed, browser: environment.browser, previous });
   writeFileSync(path.join(out, "summary.md"), summary);
   writeFileSync(path.join(out, "summary.json"), JSON.stringify({
-    component: component.id, matrix: matrixName(options, stateNames, Object.keys(component.states)), pass: verdict.pass, problems: verdict.problems,
+    component: component.id, environment, matrix,
+    pass: verdict.pass, problems: verdict.problems, rasterOnly,
     captures: captures.map(({ record, ...rest }) => { void record; return rest; }),
   }, null, 2) + "\n");
   process.stdout.write(summary);

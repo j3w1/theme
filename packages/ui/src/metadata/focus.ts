@@ -67,6 +67,16 @@ export const focusRings = {
     { part: "The copy button, icon-only or labelled", selector: "button.j3-button", ring: { offset: 2 } },
     { part: "The value viewport when it scrolls", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
   ],
+  // v1.38 html:1480 (.j3-rad[role=radio]:focus-visible, outline-offset 1px !important), measured on the real J3RadioGroup
+  // under Tab: the ring goes around the whole row. One tab stop: the chosen row, else the first enabled one.
+  J3RadioGroup: [
+    { part: "The group's one tab stop: the chosen row, else the first enabled row", selector: 'button.j3-radio[tabindex="0"]', ring: { offset: 1 } },
+  ],
+  // v1.38 html:3596 (segments button:focus-visible, outline-offset -1px !important; A14 inset inside groups), measured on
+  // the real J3Segmented under Tab. One tab stop: the chosen segment, else the first enabled one.
+  J3Segmented: [
+    { part: "The group's one tab stop: the chosen segment, else the first enabled segment", selector: 'button.j3-segmented-option[tabindex="0"]', ring: { offset: -1 } },
+  ],
   // C2 components (C2 coordinator).
   J3Text: [],
   J3RelativeTime: [
@@ -106,6 +116,16 @@ export const focusRings = {
     { part: "The details toggle button", selector: "button.j3-wait-state-details-toggle", ring: { offset: -1 } },
     { part: "The Retry button", selector: "button.j3-wait-state-retry", ring: "J3Button" },
     { part: "The Dismiss button", selector: "button.j3-wait-state-close", ring: "J3Button" },
+  ],
+  // C5 components (C5 coordinator).
+  J3PlatformMark: [],
+  J3BarcodeLabel: [],
+  // C6 components (C5/C6 coordinator).
+  J3DiffView: [
+    { part: "Its scroll area's viewport, when the diff scrolls (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
+  ],
+  J3Terminal: [
+    { part: "Its scroll area's viewport, when the terminal scrolls (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
   ],
 } as const satisfies Record<string, readonly J3FocusPart[]>;
 

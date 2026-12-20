@@ -30,9 +30,11 @@ bundles are also supported.
 Choose `copy` to own the full source, or `mapping` for a host the package does
 not fit; native hosts need mapping mode. Kits include the canonical contracts,
 their dependency closure and the shared accessibility/identity rules; they do
-not declare your app verified. Until npm publication (an
-owner release action), use the release tarball and its published integrity
-metadata. Canonical mappings keep the lock and deviation workflow below.
+not declare your app verified. Starting at the `5.0.0` release (Job F), install
+`@j3w1/ui@<version>` from npm and commit the lockfile; each GitHub release also
+carries the same `.tgz` digest and `release.json` provenance metadata. Before
+`5.0.0` is published, build and pack `@j3w1/ui` locally (`pnpm run ui:pack`).
+Canonical mappings keep the lock and deviation workflow below.
 
 ## Entry points
 
