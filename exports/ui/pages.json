@@ -7,7 +7,7 @@
   "version": "5.0.0-alpha.0",
   "counts": {
     "components": 153,
-    "shippedComponents": 45,
+    "shippedComponents": 47,
     "pages": 41,
     "total": 194
   },
@@ -3740,9 +3740,9 @@
         "j3searchfield"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3textarea/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3textarea.md"
     },
     {
       "id": "j3textfield",
@@ -3773,9 +3773,9 @@
         "forms"
       ],
       "change": "Use one labelled input. Pass external validation through error.",
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3textfield/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3textfield.md"
     },
     {
       "id": "j3textviewer",

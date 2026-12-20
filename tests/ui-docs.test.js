@@ -6,12 +6,24 @@ import { focusRings } from "../packages/ui/src/metadata/focus.ts";
 
 const manifest = await readJson("theme.json");
 const pkg = await readJson("packages/ui/package.json");
+for (const id of ["j3textfield", "j3textarea"]) {
+  test(`${id} documents default input timing and the supported string modifiers`, async () => {
+    const { component } = await readJson(`exports/ui/contracts/${id}.json`);
+    assert.match(component.keyboard, /by default.*update:modelValue.*input/i);
+    assert.match(component.keyboard, /\.lazy.*change/);
+    assert.match(component.keyboard, /\.trim/);
+    assert.match(component.keyboard, /:model-modifiers=/);
+    assert.match(component.keyboard, /omit \.number/i);
+  });
+}
+
 // In navigation order: C1 components follow J3Button, C2 components come last.
 const names = [
   "J3Provider", "J3ScrollArea", "J3Stack", "J3Cluster", "J3Grid", "J3Icon", "J3Kbd", "J3Match", "J3Button",
   // C1 components (C1 coordinator).
   "J3Field", "J3Fieldset",
   "J3Checkbox", "J3Switch",
+  "J3TextField", "J3Textarea",
   "J3RadioGroup", "J3Segmented",
   "J3FileInput",
   "J3CopyButton",
@@ -47,6 +59,8 @@ const requiredTokens = {
   J3Fieldset: ["--v5-size-space-12", "--v5-size-space-4", "--v5-size-hair", "--color-v5-line", "--color-v5-canvas", "--color-v5-text", "--color-v5-heading", "--color-v5-disabled-border", "--v5-state-disabled-opacity", "--v5-type-font-panel"], // C1 row 27
   J3Checkbox: ["--v5-size-space-4", "--v5-size-space-8", "--v5-size-control-height", "--v5-size-hair", "--color-v5-text", "--color-v5-control", "--color-v5-canvas", "--color-v5-bright", "--color-v5-primary", "--color-v5-danger", "--color-v5-active", "--color-v5-track", "--color-v5-focus", "--color-v5-disabled-border", "--v5-state-disabled-opacity", "--v5-type-font-ui", "--v5-type-mono", "--v5-motion-quick", "--v5-motion-slow", "--v5-motion-motion-ease"], // C1 row 14
   J3Switch: ["--v5-size-space-2", "--v5-size-space-8", "--v5-size-control-height", "--v5-size-hair", "--color-v5-text", "--color-v5-control", "--color-v5-canvas", "--color-v5-primary", "--color-v5-bright", "--color-v5-heading", "--color-v5-track", "--color-v5-focus", "--v5-state-disabled-opacity", "--v5-type-font-ui", "--v5-type-mono", "--v5-motion-regular", "--v5-motion-motion-ease", "--v5-motion-busy-turn"], // C1 row 16
+  J3TextField: ["--v5-size-hair", "--v5-size-control-height", "--color-v5-edge", "--color-v5-canvas", "--color-v5-heading", "--color-v5-muted", "--color-v5-control", "--color-v5-active", "--color-v5-danger", "--color-v5-disabled-border", "--v5-state-disabled-opacity", "--v5-type-font-ui", "--v5-size-arc-size"], // C1 row 8
+  J3Textarea: ["--v5-size-hair", "--color-v5-edge", "--color-v5-canvas", "--color-v5-heading", "--color-v5-bright", "--color-v5-muted", "--color-v5-active", "--color-v5-danger", "--v5-state-disabled-opacity", "--v5-type-font-ui", "--v5-type-leading-ui"], // C1 row 9
   J3RadioGroup: ["--v5-size-space-4", "--v5-size-space-8", "--v5-size-space-16", "--v5-size-control-height", "--v5-size-hair", "--color-v5-text", "--color-v5-muted", "--color-v5-subtle", "--color-v5-control", "--color-v5-canvas", "--color-v5-bright", "--color-v5-danger", "--color-v5-active", "--color-v5-focus", "--color-v5-disabled-border", "--v5-state-disabled-opacity", "--v5-type-font-panel", "--v5-type-font-caption", "--v5-type-mono", "--v5-motion-quick", "--v5-motion-motion-ease"], // C1 row 15
   J3Segmented: ["--color-v5-active", "--v5-size-space-4", "--v5-size-space-8", "--v5-size-control-height", "--v5-size-hair", "--color-v5-structure", "--color-v5-canvas", "--color-v5-text", "--color-v5-muted", "--color-v5-heading", "--color-v5-select", "--color-v5-selected", "--color-v5-bright", "--color-v5-on-hover", "--color-v5-on-press", "--color-v5-focus", "--v5-state-disabled-opacity", "--v5-type-font-panel", "--v5-type-font-ui", "--v5-type-mono", "--v5-motion-regular", "--v5-motion-motion-ease"], // C1 row 17
   J3FileInput: ["--v5-size-space-12", "--color-v5-line", "--color-v5-canvas", "--color-v5-structure", "--color-v5-rose", "--color-v5-active", "--v5-state-disabled-opacity", "--v5-type-font-ui", "--v5-type-font-panel", "--v5-type-font-caption"], // C1 row 25
@@ -178,6 +192,7 @@ const focusSection = (name) => {
   if (!parts.length) return ["## Focus ring", "", "It adds no focusable element of its own, so it draws no focus ring.", ""];
   return ["## Focus ring", "", parts.map(({ part, ring }) => `- ${part}: ${ring === null ? "no ring, as a programmatic focus target"
     : typeof ring === "string" ? `${ring}'s ring`
+    : "frame" in ring ? "no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer"
     : `1 px solid v5 focus red, ${Math.abs(ring.offset)} px ${ring.offset < 0 ? "inside" : "outside"} its edge`}.`).join("\n"), ""];
 };
 
@@ -188,6 +203,7 @@ test("the focus table covers every shipped component in it and only them", async
     "J3Button",
     "J3Field", "J3Fieldset",
     "J3Checkbox", "J3Switch",
+    "J3TextField", "J3Textarea",
     "J3RadioGroup", "J3Segmented",
     "J3FileInput",
     "J3CopyButton",
