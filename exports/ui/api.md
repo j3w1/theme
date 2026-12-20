@@ -230,7 +230,7 @@ Import from `@j3w1/ui`.
 
 | Prop | Type | Required | Default |
 | --- | --- | --- | --- |
-| `steps` | `readonly J3WizardStep[]` | No | — |
+| `steps` | `readonly J3WizardStep[]` | Yes | — |
 | `modelValue` | `number` | No | `0` |
 | `disabled` | `boolean` | No | `false` |
 | `busy` | `boolean` | No | `false` |

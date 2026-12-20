@@ -4,7 +4,7 @@ import type { ComponentMetadata } from "./component";
 export type J3WizardStep = string | number | { label?: string; title?: string; name?: string; [key: string]: unknown };
 
 export interface J3WizardProps {
-  steps?: readonly J3WizardStep[];
+  steps: readonly J3WizardStep[];
   /** Zero-based index controlled by the parent. */
   modelValue?: number;
   /** Prevents advancing or finishing. Back remains available. */
@@ -28,7 +28,6 @@ export interface J3WizardEvents {
 }
 
 export const wizardDefaults = {
-  steps: (): J3WizardStep[] => [],
   modelValue: 0,
   disabled: false,
   busy: false,
@@ -40,7 +39,7 @@ export const wizardDefaults = {
 
 export const wizardMetadata = {
   props: {
-    steps: { required: false, type: "readonly J3WizardStep[]" },
+    steps: { required: true, type: "readonly J3WizardStep[]" },
     modelValue: { required: false, type: "number", default: wizardDefaults.modelValue },
     disabled: { required: false, type: "boolean", default: wizardDefaults.disabled },
     busy: { required: false, type: "boolean", default: wizardDefaults.busy },

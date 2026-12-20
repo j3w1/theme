@@ -1,6 +1,6 @@
 # @j3w1/ui 5.0.0-alpha.0 — J3Wizard
 
-Theme 4.0.0 · Forms > Form structure
+Theme 5.0.0-alpha.0 · Forms > Form structure
 
 [Documentation](https://j3w1.github.io/theme/components/j3wizard/)
 
@@ -54,7 +54,7 @@ Import from `@j3w1/ui`.
 
 | Prop | Type | Required | Default |
 | --- | --- | --- | --- |
-| `steps` | `readonly J3WizardStep[]` | No | — |
+| `steps` | `readonly J3WizardStep[]` | Yes | — |
 | `modelValue` | `number` | No | `0` |
 | `disabled` | `boolean` | No | `false` |
 | `busy` | `boolean` | No | `false` |

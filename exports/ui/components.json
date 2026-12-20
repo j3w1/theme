@@ -750,7 +750,7 @@
       "name": "J3Wizard",
       "props": {
         "steps": {
-          "required": false,
+          "required": true,
           "type": "readonly J3WizardStep[]"
         },
         "modelValue": {
