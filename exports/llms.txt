@@ -4,7 +4,7 @@
 
 Pin a tag or commit and use the same revision for every file. Never read `main`.
 
-Reuse shipped components, layouts, sidebars and tokens as they are. Extend only through props, slots, tokens and scoped styles. Do not restyle a core component. Fonts live in `fonts/`. Run `j3w1-ui check` before finishing consumer work (available from 5.0.0).
+Reuse shipped components, layouts, sidebars and tokens as they are. Extend only through props, slots, tokens and scoped styles. Do not restyle a core component. Fonts live in `fonts/`. Run `j3w1-ui check` before finishing consumer work.
 
 ## Start here
 
@@ -43,6 +43,7 @@ Reuse shipped components, layouts, sidebars and tokens as they are. Extend only 
 - [J3Popover](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3popover.md)
 - [J3Text](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3text.md)
 - [J3RelativeTime](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3relativetime.md)
+- [J3Splitter](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3splitter.md)
 - [J3Page](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3page.md)
 - [J3PageHeader](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3pageheader.md)
 - [J3Badge](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3badge.md)

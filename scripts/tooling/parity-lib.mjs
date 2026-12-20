@@ -489,6 +489,20 @@ export const kitProps = (component, state, copied = {}) => ({ ...component.kit.p
 /** The kit holder's width for a capture, from the v1.38 widths measured in it, or null without kit.width. */
 export const holderWidth = (component, widths) => component.kit.width ? widths[component.kit.width] : null;
 
+/** The kit scroller content size matching v1.38's scrollable dimensions even when scrollTop/scrollLeft are 0 (A59b). */
+export const scrollerContentSize = box => {
+  const left = Number.isFinite(box?.left) ? box.left : 0;
+  const top = Number.isFinite(box?.top) ? box.top : 0;
+  const width = Number.isFinite(box?.width) ? box.width : 0;
+  const height = Number.isFinite(box?.height) ? box.height : 0;
+  const scrollWidth = Number.isFinite(box?.scrollWidth) ? box.scrollWidth : 0;
+  const scrollHeight = Number.isFinite(box?.scrollHeight) ? box.scrollHeight : 0;
+  return {
+    width: Math.max(0, left + width, scrollWidth),
+    height: Math.max(0, top + height, scrollHeight),
+  };
+};
+
 /**
  * The smallest CSS step that is a whole number of device pixels and that layout holds exactly (1/64 px units): 1 at
  * DPR 1, 4 at 1.25, 2 at 1.5, 0.5 at 2.

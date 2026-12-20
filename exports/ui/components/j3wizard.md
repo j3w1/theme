@@ -77,6 +77,7 @@ Import from `@j3w1/ui`.
 
 - `--color-v5-active`
 - `--color-v5-canvas`
+- `--color-v5-focus`
 - `--color-v5-heading`
 - `--color-v5-line`
 - `--color-v5-money-in`
