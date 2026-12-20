@@ -4,6 +4,8 @@ Theme 5.0.0-alpha.0 · Navigation > In the page
 
 [Documentation](https://j3w1.github.io/theme/components/j3tabs/)
 
+Switch between sibling views and keep live counts visible.
+
 ## Example
 
 ```vue
@@ -25,6 +27,24 @@ const items = [
   </J3Provider>
 </template>
 ```
+
+## Usage
+
+Arrow keys move between enabled tabs. Preserve the selected key when counts change.
+
+### Do and don't
+
+- Do: Keep tab labels to 1–2 words and keep the active tab scrolled in view.
+- Don't: Don’t wrap tabs onto 3 rows; scroll horizontally in one compact strip.
+
+### On phones
+
+Swipe the tab strip sideways. The edge cue indicates more destinations.
+
+## States
+
+- Active & idle
+- Disabled tab (38%)
 
 ## Keyboard
 
@@ -84,3 +104,9 @@ Import from `@j3w1/ui`.
 - `--v5-type-font-panel`
 - `--v5-type-leading-reading`
 - `--v5-type-mono`
+
+## Related
+
+- J3Breadcrumbs
+- J3Pagination
+- J3Toolbar

@@ -4,6 +4,8 @@ Theme 5.0.0-alpha.0 · Data display > Labels and status
 
 [Documentation](https://j3w1.github.io/theme/components/j3chip/)
 
+Keep a version, identifier or removable label compact.
+
 ## Example
 
 ```vue
@@ -45,6 +47,26 @@ const filters = ref(["Ready", "Peru", "In stock"]);
   </J3Stack>
 </template>
 ```
+
+## Usage
+
+Code and version variants have a raised surface. Give removable chips a useful label for their remove action.
+
+### Do and don't
+
+- Do: Keep chip labels to 1–2 words.
+- Don't: Don’t use chips for primary submit actions; use J3Button.
+
+### On phones
+
+Swipe long filter strips to see more chips and tap a label to change the filter.
+
+## States
+
+- Default
+- Selected
+- Focus
+- Disabled (38%)
 
 ## Keyboard
 
@@ -116,3 +138,9 @@ Import from `@j3w1/ui`.
 - `--v5-type-font-caption`
 - `--v5-type-font-h3`
 - `--v5-type-mono`
+
+## Related
+
+- [J3Badge](https://j3w1.github.io/theme/components/j3badge/)
+- [J3Status](https://j3w1.github.io/theme/components/j3status/)
+- [J3Avatar](https://j3w1.github.io/theme/components/j3avatar/)

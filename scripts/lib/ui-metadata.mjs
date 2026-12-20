@@ -39,6 +39,7 @@ import { barcodeMetadata } from "../../packages/ui/src/metadata/barcode.ts";
 // C6 components: metadata imports (C5/C6 coordinator).
 import { diffViewMetadata, terminalMetadata } from "../../packages/ui/src/metadata/devtools.ts";
 import { pruneOrphans, readJson, readText, stableJson, writeOrCheck } from "./fs.mjs";
+import { buildPagesExport, getComponentPageText, loadPageText, renderComponentTwinText } from "./ui-page-text.mjs";
 
 const layoutKeyboard = "The layout adds no tab stop. Its children keep their own keyboard behavior and source order.";
 const records = [
@@ -312,7 +313,7 @@ const readUiStylesheet = async (rel = "packages/ui/src/styles/index.css") => {
   return parts.join("\n");
 };
 
-const loadComponents = async (manifest) => {
+const loadComponents = async (manifest, pageText) => {
   const navigation = await readJson("packages/ui/src/metadata/navigation.json");
   const css = postcss.parse(await readUiStylesheet("packages/ui/src/styles/index.css"));
   const remaining = new Map(records.map((record) => [record.name.toLowerCase(), record]));
@@ -322,7 +323,8 @@ const loadComponents = async (manifest) => {
     if (!record || route !== `/components/${id}/` || !group) throw new Error(`Invalid UI navigation entry: ${id}`);
     remaining.delete(id);
     const docsUrl = new URL(route.slice(1), manifest.site.url).href;
-    return { ...record, id, group, import: ui.name, tokens: tokensUsed(css, record.name),
+    const text = getComponentPageText(pageText, id);
+    return { ...record, ...text, id, group, import: ui.name, tokens: tokensUsed(css, record.name),
       docsUrl, markdownUrl: docsUrl.slice(0, -1) + ".md" };
   });
   if (remaining.size) throw new Error(`Missing UI navigation: ${[...remaining.keys()].join(", ")}`);
@@ -427,23 +429,30 @@ const focusTable = (version) => [
   "",
 ].join("\n");
 
-const twin = async (item, version) => {
+const twin = async (item, version, ctx) => {
   const example = await readText(`packages/ui/examples/${item.name}.vue`);
+  const { usageLines, statesLines, relatedLines, changeLines } = renderComponentTwinText(item, ctx);
   return [
     `# ${ui.name} ${ui.version} — ${item.name}`, "", `Theme ${version} · ${item.group}`, "",
-    `[Documentation](${item.docsUrl})`, "", "## Example", "", "```vue", example.trimEnd(), "```", "",
+    `[Documentation](${item.docsUrl})`, "", item.purpose, "", "## Example", "", "```vue", example.trimEnd(), "```", "",
+    ...usageLines, ...statesLines,
     "## Keyboard", "", item.keyboard, "", "## Accessibility", "", item.accessibility, "", ...focusSection(item.name),
     "## API", "", apiSection(item), "## Tokens", "", ...item.tokens.map((token) => `- ${code(token)}`), "",
+    ...relatedLines, ...changeLines,
   ].join("\n");
 };
 
 export const uiMetadataGenerator = {
   name: "ui metadata",
   async run({ manifest, check }) {
-    const components = await loadComponents(manifest);
-    const twins = await Promise.all(components.map((item) => twin(item, ui.version)));
+    const pageText = await loadPageText();
+    const components = await loadComponents(manifest, pageText);
+    const shippedIds = new Set(components.map((c) => c.id));
+    const twinCtx = { pageText, shippedIds, siteUrl: manifest.site.url };
+    const twins = await Promise.all(components.map((item) => twin(item, ui.version, twinCtx)));
     const outputs = {
       "exports/ui/components.json": stableJson({ schemaVersion: 1, package: { name: ui.name, version: ui.version }, version: ui.version, components }),
+      "exports/ui/pages.json": stableJson(buildPagesExport({ pageText, pkg: ui, manifest, shippedIds })),
       "exports/ui/focus.md": focusTable(ui.version),
       "exports/ui/api.md": [
         `# ${ui.name} ${ui.version} — Component API`, "", `Theme ${ui.version}`, "",

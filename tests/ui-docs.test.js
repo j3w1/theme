@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readJson, readText } from "../scripts/lib/fs.mjs";
+import { loadPageText, renderComponentTwinText } from "../scripts/lib/ui-page-text.mjs";
 import { focusRings } from "../packages/ui/src/metadata/focus.ts";
 
 const manifest = await readJson("theme.json");
@@ -147,21 +148,27 @@ test("catalogue and Markdown twins share the public API, examples and usage note
   const { components } = catalogue;
   assert.deepEqual(components.map((item) => item.name), names);
   const api = await readText("exports/ui/api.md");
+  const pageText = await loadPageText();
+  const shippedIds = new Set(components.map((item) => item.id));
+  const twinCtx = { pageText, shippedIds, siteUrl: manifest.site.url };
   for (const item of components) {
     const url = `${manifest.site.url}components/${item.name.toLowerCase()}/`;
     assert.equal(item.docsUrl, url);
     assert.equal(item.markdownUrl, url.slice(0, -1) + ".md");
     assertTokens(item.name, item.tokens);
     assert.ok(item.tokens.every((token) => !token.startsWith("--_")));
-    assert.ok(item.keyboard && item.accessibility);
+    assert.ok(item.keyboard && item.accessibility && item.purpose && item.usage && item.onPhones && item.states.length > 0);
     const example = await readText(`packages/ui/examples/${item.name}.vue`);
     const section = api.split(`## ${item.name}\n`)[1].split("\n## ")[0].trim();
+    const { usageLines, statesLines, relatedLines, changeLines } = renderComponentTwinText(item, twinCtx);
     assert.equal(await readText(pathOf(item.name)), [
       `# ${title} — ${item.name}`, "", `Theme ${pkg.version} · ${item.group}`, "",
-      `[Documentation](${url})`, "", "## Example", "", "```vue", example.trimEnd(), "```", "",
+      `[Documentation](${url})`, "", item.purpose, "", "## Example", "", "```vue", example.trimEnd(), "```", "",
+      ...usageLines, ...statesLines,
       "## Keyboard", "", item.keyboard, "", "## Accessibility", "", item.accessibility, "",
       ...focusSection(item.name),
       "## API", "", section, "", "## Tokens", "", ...item.tokens.map((token) => `- \`${token}\``), "",
+      ...relatedLines, ...changeLines,
     ].join("\n"));
   }
 });
