@@ -21,7 +21,11 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3Thumbnail | The zoom button | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Tooltip | none | no focusable element of its own |
 | J3VirtualList | Its scroll area's viewport, when the list scrolls (tabindex 0) | J3ScrollArea's ring |
+| J3Button | The button (secondary, tertiary and danger) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3Button | A primary button, whose frame clears while the ring shows | 1 px solid v5 focus red, 1 px outside its edge |
 | J3Field | none | no focusable element of its own |
 | J3Fieldset | none | no focusable element of its own |
 | J3RadioGroup | The group's one tab stop: the chosen row, else the first enabled row | 1 px solid v5 focus red, 1 px outside its edge |
 | J3Segmented | The group's one tab stop: the chosen segment, else the first enabled segment | 1 px solid v5 focus red, 1 px inside its edge |
+| J3Text | none | no focusable element of its own |
+| J3RelativeTime | The time (tabindex 0) | 1 px solid v5 focus red, 2 px outside its edge |
