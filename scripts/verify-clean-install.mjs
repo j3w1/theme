@@ -61,6 +61,8 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Fieldset: 3 * 1024, // measured 2069 B
   J3Checkbox: 4 * 1024, // measured 2942 to 2983 B across hosts (+10 % = 3282 B, next KiB)
   J3Switch: 3 * 1024, // measured 2519 to 2563 B across hosts (+10 % = 2820 B)
+  J3RadioGroup: 4 * 1024, // measured 3556 B
+  J3Segmented: 11 * 1024, // measured 9908 B (J3ScrollArea, the coarse-pointer rail, included)
   // C2 components (C2 coordinator).
   J3Text: 3 * 1024, // measured 2556 B
   J3RelativeTime: 6 * 1024, // measured 4838 B
@@ -472,6 +474,12 @@ export default defineConfig({
       <J3Checkbox indeterminate label="All exports" error="Confirm the checklist before publishing." readonly required />
       <J3Field label="Terms" hint="Required before publishing."><J3Checkbox label="I accept" /></J3Field>
       <J3Switch :model-value="false" label="Auto-save" loading @update:model-value="(value: boolean) => value" />
+      <J3RadioGroup model-value="now" legend="Publish" :items="['now', { label: 'Schedule for later', value: 'later', disabled: true }]" hint="Arrow keys move and choose." orientation="horizontal" @update:model-value="(value: string | number) => value" @select="(item: unknown) => item">
+        <template #item="{ item, active }">{{ active ? "▸ " : "" }}{{ typeof item === "object" ? item.label : item }}</template>
+      </J3RadioGroup>
+      <J3Field label="Publish" error="Choose when to publish." required><J3RadioGroup :items="[1, 2]" /></J3Field>
+      <J3Segmented :model-value="'All'" label="View" :items="['All', { label: 'Open', value: 'open', count: 12 }, { label: 'Archived', disabled: true }]" @update:model-value="(value: string | number) => value" />
+      <J3Field label="View" hint="Archived issues are read-only."><J3Segmented :items="['All', 'Open']" disabled /></J3Field>
       <!-- C2 components (C2 coordinator). -->
       <J3Text kind="h2" tone="bright" text="Shipment 4471" />
       <J3Text kind="small" tone="waiting" :text="-1280.5" truncate lang="en" :selectable="false" />
@@ -550,6 +558,8 @@ import type { J3FieldControl, J3FieldProps } from "@j3w1/ui";
 import type { J3FieldsetProps } from "@j3w1/ui";
 import type { J3CheckboxProps } from "@j3w1/ui";
 import type { J3SwitchProps } from "@j3w1/ui";
+import type { J3ChoiceItem, J3RadioGroupProps } from "@j3w1/ui";
+import type { J3SegmentedProps } from "@j3w1/ui";
 // C2 components: one import type statement each (C2 coordinator).
 import type { J3TextKind, J3TextProps, J3TextTone } from "@j3w1/ui";
 import type { J3RelativeTimeProps } from "@j3w1/ui";
@@ -621,6 +631,12 @@ export const checkedText: J3CheckboxProps = { modelValue: "yes" };
 export const switchProps: J3SwitchProps = { modelValue: false, label: "Auto-save", disabled: false, loading: true };
 // @ts-expect-error J3Switch has no busy prop; loading is its name, as on v1.38, J3Button and J3TextField.
 export const busySwitch: J3SwitchProps = { busy: true };
+export const radioGroupProps: J3RadioGroupProps = { modelValue: "now", items: ["now", { label: "Later", value: 2, disabled: true }], legend: "Publish", hint: "Choose one.", error: "", orientation: "vertical", disabled: false, required: true };
+// @ts-expect-error J3RadioGroup orientation is vertical or horizontal.
+export const diagonal: J3RadioGroupProps = { orientation: "diagonal" };
+export const segmentedProps: J3SegmentedProps = { modelValue: 1, label: "View", items: [1, { label: "Open", value: "open", count: 12 }], disabled: false };
+// @ts-expect-error J3Segmented has no error of its own; a J3Field's error marks it invalid.
+export const segmentedError: J3SegmentedProps = { error: "Pick one." };
 // C2 components: props checks (C2 coordinator).
 export const textKind: J3TextKind = "small";
 export const textTone: J3TextTone = "violet";
