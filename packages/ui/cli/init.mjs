@@ -429,15 +429,16 @@ function resolveModuleSrcFromHtml(rawSrc) {
 
 const HTML_RAW_SKIP_TAGS = new Set(["style", "textarea", "title", "iframe", "noscript"]);
 
-const HTML_INTEGRATION_TAGS = new Set(["foreignobject", "desc", "title", "annotation-xml"]);
+const SVG_HTML_INTEGRATION_TAGS = new Set(["foreignobject", "desc", "title"]);
+const MATHML_HTML_ENCODINGS = new Set(["text/html", "application/xhtml+xml"]);
 
-// Real HTML opening-tag scanner: skips comments, inert <template> content, tracks HTML/foreign namespaces
-// (including SVG/MathML HTML integration points like <foreignObject>), and skips raw bodies.
+// Real HTML opening-tag scanner: skips comments, inert <template> content, tracks HTML/SVG/MathML namespaces
+// (matching HTML5 integration-point rules and frame-matched closing tags), and skips raw bodies.
 function findModuleScriptInHtml(html) {
   const lower = asciiLower(html);
   let i = 0;
   let templateDepth = 0;
-  const nsStack = ["html"];
+  const nsStack = [{ ns: "html", tag: null, depth: 0 }];
   let hasInlineModule = false;
   while (i < html.length) {
     if (lower.startsWith("<!--", i)) {
@@ -452,18 +453,15 @@ function findModuleScriptInHtml(html) {
         i = closeTemplate;
         continue;
       }
-      let closedNs = -1;
-      for (const nsTag of ["svg", "math", "foreignobject", "desc", "title", "annotation-xml"]) {
-        const after = matchClosingTagAt(lower, i, nsTag);
-        if (after !== -1) {
-          closedNs = after;
-          if (nsStack.length > 1) nsStack.pop();
-          break;
+      const top = nsStack[nsStack.length - 1];
+      if (nsStack.length > 1 && top.tag) {
+        const afterTop = matchClosingTagAt(lower, i, top.tag);
+        if (afterTop !== -1) {
+          if (top.depth > 0) top.depth -= 1;
+          else nsStack.pop();
+          i = afterTop;
+          continue;
         }
-      }
-      if (closedNs !== -1) {
-        i = closedNs;
-        continue;
       }
       i += 2;
       continue;
@@ -476,17 +474,40 @@ function findModuleScriptInHtml(html) {
       const tag = lower.slice(i + 1, nameEnd);
       const attrText = html.slice(nameEnd, tagEnd);
       const selfClosing = html[tagEnd - 1] === "/";
-      const inForeign = nsStack[nsStack.length - 1] === "foreign";
+      const top = nsStack[nsStack.length - 1];
+      const inForeign = top.ns !== "html";
 
-      if ((tag === "svg" || tag === "math") && !selfClosing) {
-        nsStack.push("foreign");
-        i = tagEnd + 1;
-        continue;
-      }
-      if (inForeign && HTML_INTEGRATION_TAGS.has(tag) && !selfClosing) {
-        nsStack.push("html");
-        i = tagEnd + 1;
-        continue;
+      if (!inForeign) {
+        if ((tag === "svg" || tag === "math") && !selfClosing) {
+          nsStack.push({ ns: tag, tag, depth: 0 });
+          i = tagEnd + 1;
+          continue;
+        }
+        if (top.tag && tag === top.tag && !selfClosing) {
+          top.depth += 1;
+          i = tagEnd + 1;
+          continue;
+        }
+      } else {
+        if (tag === top.tag && !selfClosing) {
+          top.depth += 1;
+          i = tagEnd + 1;
+          continue;
+        }
+        if (top.ns === "svg" && SVG_HTML_INTEGRATION_TAGS.has(tag) && !selfClosing) {
+          nsStack.push({ ns: "html", tag, depth: 0 });
+          i = tagEnd + 1;
+          continue;
+        }
+        if (top.ns === "math" && tag === "annotation-xml" && !selfClosing) {
+          const attrs = parseHtmlAttributes(attrText);
+          const enc = (attrs.get("encoding") ?? "").trim().toLowerCase();
+          if (MATHML_HTML_ENCODINGS.has(enc)) {
+            nsStack.push({ ns: "html", tag: "annotation-xml", depth: 0 });
+            i = tagEnd + 1;
+            continue;
+          }
+        }
       }
       if (tag === "template" && !selfClosing && !inForeign) {
         templateDepth += 1;
@@ -1063,8 +1084,9 @@ async function resolveLocalImport(realRoot, fromFile, specifier) {
     if (!isInsideRoot(realRoot, candidate)) continue;
     try {
       const stat = await fs.lstat(candidate);
-      if (stat.isFile()) {
-        // Resolve the winning file first (matching Vite precedence), then decide whether to scan it.
+      if (stat.isFile() || stat.isSymbolicLink()) {
+        // Stop fallback at the winning file or symlink (matching Vite);
+        // only scan supported JS/TS/CSS extensions (symlinks still rejected by readSnapshotIfExists).
         return SUPPORTED_SCAN_EXTS.has(path.extname(candidate).toLowerCase()) ? candidate : null;
       }
     } catch {
@@ -1751,6 +1773,8 @@ async function ensureDirTracked(realRoot, dirPath, createdDirs, rootIdentity = n
   for (const d of missing.reverse()) {
     await assertSafePath(realRoot, path.dirname(d), rootIdentity);
     await fs.mkdir(d);
+    const entry = { dirPath: d, dev: null, ino: null, handle: null, verified: false };
+    createdDirs.push(entry);
     let dHandle = null;
     try {
       // Pin the created directory's inode until runInit finishes/rolls back so the OS cannot reuse it.
@@ -1760,7 +1784,10 @@ async function ensureDirTracked(realRoot, dirPath, createdDirs, rootIdentity = n
       if (!dStat.isDirectory()) {
         throw new Error(`Created path is no longer a directory: ${d}`);
       }
-      createdDirs.push({ dirPath: d, dev: dStat.dev, ino: dStat.ino, handle: dHandle });
+      entry.dev = dStat.dev;
+      entry.ino = dStat.ino;
+      entry.handle = dHandle;
+      entry.verified = true;
     } catch (err) {
       await dHandle?.close().catch(() => {});
       throw err;
@@ -1972,6 +1999,10 @@ export async function runInit(options = {}) {
     }
     for (const entry of createdDirs.reverse()) {
       try {
+        if (!entry.verified) {
+          rollbackErrors.push(`${entry.dirPath}: skipped directory cleanup because directory identity could not be verified`);
+          continue;
+        }
         await assertSafePath(plan.dir, entry.dirPath, plan.rootIdentity);
         const dirStat = await fs.lstat(entry.dirPath);
         if (dirStat.isSymbolicLink() || !dirStat.isDirectory()
@@ -1981,7 +2012,9 @@ export async function runInit(options = {}) {
         }
         await fs.rmdir(entry.dirPath);
       } catch (dirErr) {
-        if (dirErr.code !== "ENOENT" && dirErr.code !== "ENOTEMPTY") {
+        if (dirErr.code === "ENOTEMPTY") {
+          rollbackErrors.push(`${entry.dirPath}: skipped directory cleanup because directory is not empty`);
+        } else if (dirErr.code !== "ENOENT") {
           rollbackErrors.push(`${entry.dirPath}: ${dirErr.message}`);
         }
       } finally {

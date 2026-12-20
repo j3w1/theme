@@ -1041,37 +1041,58 @@ test("j3w1-ui init regression tests for D3-02 a3.4-a3.9 (package.json BOM, <svg>
   assert.equal(asiExportRes.status, 0, asiExportRes.stderr);
   assert.equal(readFileSync(path.join(asiExportDir, "src/main.ts"), "utf8").match(/@j3w1\/ui\/styles\.css/g)?.length, 1);
 
-  // a3.7 + a3.8 + a4.5 + a4.6: `const setup = {}\nasync function start() {}\n/\(/;` + binary `./hero.png` with sibling `./hero.png.ts`
-  const asiDir = makeTmpDir(t, "j3w1-d302-asi-");
-  writeFiles(asiDir, {
-    "package.json": JSON.stringify({ name: "asi", private: true, devDependencies: { vite: "^8.0.0" } }, null, 2) + "\n",
+  // a3.7 + a4.5 + a5.4: ASI-separated `async function start() {}` followed by regex `/\(/;` AND `async function() {} / 2`
+  // followed by an existing stylesheet import MUST preserve src/main.ts unchanged (no duplicate import)
+  const asyncLexDir = makeTmpDir(t, "j3w1-d302-asynclex-");
+  const asyncMainSrc = [
+    "const setup = {}",
+    "async function start() {}",
+    "/\\(/;",
+    'const n = async function() {} / 2; import "@j3w1/ui/styles.css";',
+    "console.log(setup, start, n);",
+    "",
+  ].join("\n");
+  writeFiles(asyncLexDir, {
+    "package.json": JSON.stringify({ name: "asynclex", private: true, devDependencies: { vite: "^8.0.0" } }, null, 2) + "\n",
+    "index.html": '<!doctype html><html><body><script type="module" src="/src/main.ts"></script></body></html>\n',
+    "src/main.ts": asyncMainSrc,
+  });
+  const asyncLexRes = runCli(["init", "--dir", asyncLexDir, "--apply", "--json"]);
+  assert.equal(asyncLexRes.status, 0, asyncLexRes.stderr);
+  assert.equal(readFileSync(path.join(asyncLexDir, "src/main.ts"), "utf8"), asyncMainSrc);
+
+  // a3.8 + a4.6 + a5.3: binary `./hero.png` AND symlinked `./hero-link.png` win over sibling `.png.ts` and are NOT scanned
+  const assetDir = makeTmpDir(t, "j3w1-d302-asset-");
+  writeFiles(assetDir, {
+    "package.json": JSON.stringify({ name: "asset", private: true, devDependencies: { vite: "^8.0.0" } }, null, 2) + "\n",
     "index.html": '<!doctype html><html><body><script type="module" src="/src/main.ts"></script></body></html>\n',
     "src/hero.png.ts": 'import "@j3w1/ui/styles.css";\n',
-    "src/main.ts": [
-      'import hero from "./hero.png";',
-      "const setup = {}",
-      "async function start() {}",
-      "/\\(/;",
-      "const n = async function() {} / 2;",
-      "console.log(hero, setup, start, n);",
-      "",
-    ].join("\n"),
+    "src/hero-link.png.ts": 'import "@j3w1/ui/styles.css";\n',
+    "src/main.ts": 'import hero from "./hero.png";\nimport heroLink from "./hero-link.png";\nconsole.log(hero, heroLink);\n',
   });
-  // Write real non-UTF-8 PNG magic bytes: ./hero.png wins over ./hero.png.ts and is NOT scanned, so init adds the styles import
-  writeFileSync(path.join(asiDir, "src/hero.png"), Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0xff, 0xfe]));
-  const asiRes = runCli(["init", "--dir", asiDir, "--apply", "--json"]);
-  assert.equal(asiRes.status, 0, asiRes.stderr);
-  assert.ok(readFileSync(path.join(asiDir, "src/main.ts"), "utf8").startsWith('import "@j3w1/ui/styles.css";\n'));
+  writeFileSync(path.join(assetDir, "src/hero.png"), Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0xff, 0xfe]));
+  symlinkSync(path.join(assetDir, "src/hero.png"), path.join(assetDir, "src/hero-link.png"));
+  const assetRes = runCli(["init", "--dir", assetDir, "--apply", "--json"]);
+  assert.equal(assetRes.status, 0, assetRes.stderr);
+  assert.ok(readFileSync(path.join(assetDir, "src/main.ts"), "utf8").startsWith('import "@j3w1/ui/styles.css";\n'));
 
-  // a4.4: SVG <foreignObject> HTML integration point contains an HTML module script that IS found
+  // a4.4 + a5.2: MathML <annotation-xml encoding="application/xml"> stays foreign (skipped),
+  // while SVG <foreignObject><desc></desc><script type="module" src="/src/fo.ts"></script></foreignObject> finds /src/fo.ts
   const foDir = makeTmpDir(t, "j3w1-d302-fo-");
   writeFiles(foDir, {
     "package.json": JSON.stringify({ name: "fo", private: true, devDependencies: { vite: "^8.0.0" } }, null, 2) + "\n",
-    "index.html": '<!doctype html><html><body><svg><foreignObject><script type="module" src="/src/fo.ts"></script></foreignObject></svg></body></html>\n',
+    "index.html": [
+      "<!doctype html><html><body>",
+      '<math><annotation-xml encoding="application/xml"><script type="module" src="/src/fake.ts"/></annotation-xml></math>',
+      '<svg><foreignObject><desc></desc><script type="module" src="/src/fo.ts"></script></foreignObject></svg>',
+      "</body></html>",
+      "",
+    ].join("\n"),
     "src/fo.ts": 'console.log("fo");\n',
   });
   const foRes = runCli(["init", "--dir", foDir, "--apply", "--json"]);
   assert.equal(foRes.status, 0, foRes.stderr);
+  assert.equal(existsSync(path.join(foDir, "src/fake.ts")), false);
   assert.ok(readFileSync(path.join(foDir, "src/fo.ts"), "utf8").startsWith('import "@j3w1/ui/styles.css";\n'));
 
   // a3.9 + a4.7: Nuxt `async css() {}`, `*css() {}`, `async css<T>() {}`, and `*css<T>() {}` overrides are rejected
