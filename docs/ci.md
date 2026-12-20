@@ -27,7 +27,8 @@ run whole root test files in parallel jobs. Each selected shard needs both
 | `linux-windows` | Windows | Windows files except the long generated port suite |
 | `linux-windows-port` | Windows | All of `tests/windows-port.test.js` on Linux |
 | `pack` | After `check` | Build the UI package, run `tests/density-default.test.js` and `tests/css-prefix.test.js` with `REQUIRE_UI_DIST=1`, run `pnpm run ui:pack` and upload the tarball and `release.json` |
-| `clean-install-proof` | After `pack` | Install Chromium, download that artifact and run `node scripts/verify-clean-install.mjs` outside the workspace in a fresh Vue/Vite app. Check declarations with `vue-tsc --noEmit` and `skipLibCheck: false`, CSS, production build, a real click and the optional code entry without Shiki |
+| `clean-install-proof` | After `pack` | Install Chromium, download that artifact and run `node scripts/verify-clean-install.mjs` outside the workspace in a fresh Vue/Vite app (installing `@j3w1/ui` through a local registry). Check declarations with `vue-tsc --noEmit` and `skipLibCheck: false`, CSS, production build, a real click, notices, and the optional code entry without Shiki |
+| `release-dry-run` | After `pack` | Read-only dry run (`node scripts/ci/release-dry-run.mjs --dry-run`) verifying one pack, digest, and notices on every push and PR with no publish, environment, or secrets |
 | `ui-browser` | After `check` | Use the pinned Playwright image and run `pnpm run test:browser:ui` for the Vue harness and visual self-test and `pnpm run test:browser:ports` for generated Markdown and Search CSS |
 | `windows-port` | Native Windows group selected | Run `tests/windows-port.test.js` serially excluding names matching `lock-screen` |
 | `windows-lockscreen` | Native Windows group selected | Run the complementary `lock-screen` subset serially |

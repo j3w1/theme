@@ -21,7 +21,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 const registryPath = path.join(root, "scripts/ci/proofs.json");
 const SHA = /^[0-9a-f]{40}$/;
 
-const CORE = ["select", "check", "pack", "clean-install-proof", "ui-browser"];
+const CORE = ["select", "check", "pack", "clean-install-proof", "release-dry-run", "ui-browser"];
 const DOC_GENERATORS = new Set([
   "scripts/generate.mjs",
   "scripts/lib/exports.mjs",

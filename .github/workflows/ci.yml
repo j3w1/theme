@@ -181,6 +181,28 @@ jobs:
       - name: Verify clean install outside the workspace
         run: node scripts/verify-clean-install.mjs
 
+  release-dry-run:
+    needs: [pack]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - *pnpm
+      - *node
+      - *store
+      - *cache
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v8
+        with:
+          name: ui-package-tarball
+          path: .cache/packages
+      - name: Dry-run release pack, digest, and notices verification
+        run: node scripts/ci/release-dry-run.mjs --dry-run
+
   ui-browser:
     needs: [check]
     runs-on: ubuntu-24.04
@@ -346,7 +368,7 @@ jobs:
 
   release-gate:
     name: ${{ github.event_name == 'pull_request' && 'release-gate' || 'release-gate (non-PR)' }}
-    needs: [select, check, pack, clean-install-proof, ui-browser, linux-core, linux-exports, linux-ports, linux-host, linux-orca, linux-windows, linux-windows-port, windows-port, windows-lockscreen, windows-install, windows-native]
+    needs: [select, check, pack, clean-install-proof, release-dry-run, ui-browser, linux-core, linux-exports, linux-ports, linux-host, linux-orca, linux-windows, linux-windows-port, windows-port, windows-lockscreen, windows-install, windows-native]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -375,32 +397,49 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - *node-only
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24.22.3"
+          registry-url: "https://registry.npmjs.org"
       - uses: actions/download-artifact@v8
         with:
           name: ui-package-tarball
           path: .cache/packages
-      - name: Verify single pack, digest, and notices
+      - name: Verify single pack, digest, notices, version alignment, and main reachability
         run: node scripts/ci/release-dry-run.mjs --tag "${GITHUB_REF_NAME}" ${{ vars.NPM_PUBLISH_DRY_RUN == 'true' && '--dry-run' || '' }}
-      - name: Publish verified tarball to npm (trusted publishing / provenance)
+      - name: Publish verified tarball to npm (trusted publishing / provenance, idempotent on retry)
         if: ${{ vars.NPM_PUBLISH_DRY_RUN != 'true' }}
         env:
           # Empty for OIDC trusted publishing; temporarily set in the npm environment only for the initial 5.0.0 bootstrap publish.
           NODE_AUTH_TOKEN: ${{ secrets.NPM_BOOTSTRAP_TOKEN }}
         run: |
+          state=$(node scripts/ci/release-dry-run.mjs --check-npm-state)
+          if [ "$state" = "matched" ]; then
+            echo "Package version already published on npm with matching integrity; skipping npm publish."
+            exit 0
+          fi
           tarball=$(node -e 'const r = JSON.parse(require("node:fs").readFileSync(".cache/packages/release.json", "utf8")); console.log(".cache/packages/" + r.file);')
-          npm publish "$tarball" --provenance --access public
-      - name: Create GitHub release and upload the exact same tarball
+          dist_tag=$(node -e 'const r = JSON.parse(require("node:fs").readFileSync(".cache/packages/release.json", "utf8")); console.log(r.version.includes("-") ? "next" : "");')
+          if [ -n "$dist_tag" ]; then
+            npm publish "$tarball" --provenance --access public --tag "$dist_tag"
+          else
+            npm publish "$tarball" --provenance --access public
+          fi
+      - name: Create GitHub release and upload the exact same tarball (idempotent on retry)
         if: ${{ vars.NPM_PUBLISH_DRY_RUN != 'true' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           tarball=$(node -e 'const r = JSON.parse(require("node:fs").readFileSync(".cache/packages/release.json", "utf8")); console.log(".cache/packages/" + r.file);')
-          gh release create "${GITHUB_REF_NAME}" \
-            "$tarball" \
-            .cache/packages/release.json \
-            --verify-tag \
-            --generate-notes
+          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
+            gh release upload "${GITHUB_REF_NAME}" "$tarball" .cache/packages/release.json --clobber
+          else
+            gh release create "${GITHUB_REF_NAME}" \
+              "$tarball" \
+              .cache/packages/release.json \
+              --verify-tag \
+              --generate-notes
+          fi
 
   # Owner opt-in only. Telegram artifacts can change without a Pages deployment.
   # The decision runs in a job without an environment, so a refusal or a no-op

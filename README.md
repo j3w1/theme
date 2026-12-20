@@ -111,9 +111,10 @@ complete copy distributions. For the official
 implementations, read `packages/ui/dist/index.json`, then the
 `contracts/<id>.json` and `examples/<id>.json` you need; the installed
 `j3w1-ui kit` command prepares bounded framework, package, copy or mapping
-kits. `@j3w1/ui` is distributed publicly on npm (with provenance via trusted
-publishing) and each GitHub release carries the same `.tgz` digest and
-`release.json` metadata. No purchased template source or
+kits. Starting with `5.0.0` (Job F), `@j3w1/ui` is distributed publicly on npm
+(with provenance via trusted publishing) and each GitHub release carries the
+same `.tgz` digest and `release.json` metadata; before `5.0.0` publishes, pack
+locally with `pnpm run ui:pack`. No purchased template source or
 assets are included, and `j3w1/j3w1.github.io` stays a separate downstream app.
 
 **Use the tokens.** `exports/tokens.css` exposes every role as a CSS custom

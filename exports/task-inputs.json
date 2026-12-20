@@ -1660,7 +1660,7 @@
     "z.toast": []
   },
   "files": {
-    "agents/consume.md": "sha256-hSUEsB+2UN1wjnnLfZFtiZLPO7DGzkAxq5gsh2P5uYA=",
+    "agents/consume.md": "sha256-tKM2enfM3GyzQn4nJ7g2tfrXFvZ0LhQELhg/WsRW0sk=",
     "exports/components/admin-form.json": "sha256-kHisOGJqo3f3IN/TenZ503s4iCnsMH8zFDnc9zOPDVQ=",
     "exports/components/alert.json": "sha256-1EStNz/3E3yy+JSRmDh23YW61gFdhI4/5O6ecDJ3WaQ=",
     "exports/components/avatar.json": "sha256-YVCf+Yn6dso2dgppPQC86mrKvh2l9LUz6V9Z8dIK0ps=",

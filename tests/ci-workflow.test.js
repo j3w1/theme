@@ -74,7 +74,7 @@ test("ci.yml keeps all required port and ops jobs listed and wired into release-
   );
 
   const gateNeeds = workflow.jobs["release-gate"].needs;
-  for (const job of ["check", "pack", "clean-install-proof", "ui-browser", "windows-port", "windows-lockscreen", "windows-install", "windows-native"]) {
+  for (const job of ["check", "pack", "clean-install-proof", "release-dry-run", "ui-browser", "windows-port", "windows-lockscreen", "windows-install", "windows-native"]) {
     assert.ok(gateNeeds.includes(job), `release-gate must require ${job}`);
   }
   assert.ok(!gateNeeds.includes("dependabot-refresh"), "dependabot-refresh must never gate release-gate");
@@ -100,6 +100,19 @@ test("release runs only on v* tag pushes after proof and gate pass, with no draf
   const createStep = release.steps.find((s) => s.run?.includes("gh release create"));
   assert.ok(createStep, "release creates a GitHub release");
   assert.doesNotMatch(createStep.run, /--draft/, "CI must not create draft releases");
+
+  const dryRunJob = workflow.jobs["release-dry-run"];
+  assert.ok(dryRunJob, "release-dry-run job present");
+  assert.deepEqual(dryRunJob.needs, ["pack"]);
+  assert.deepEqual(dryRunJob.permissions, { contents: "read" });
+  assert.equal(dryRunJob.environment, undefined, "release-dry-run must not use an environment");
+  const dryRunText = JSON.stringify(dryRunJob);
+  assert.doesNotMatch(dryRunText, /secrets\./, "release-dry-run must not reference secrets");
+  assert.doesNotMatch(dryRunText, /npm publish|gh release create|gh release upload/, "release-dry-run must never publish or upload");
+  assert.ok(
+    dryRunJob.steps.some((s) => s.run?.includes("scripts/ci/release-dry-run.mjs --dry-run")),
+    "release-dry-run runs release-dry-run.mjs --dry-run",
+  );
 
   for (const [name, job] of Object.entries(workflow.jobs)) {
     if (name === "release") continue;

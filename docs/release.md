@@ -1,8 +1,13 @@
 # Release process and SemVer policy (`@j3w1/ui` and `j3w1/theme`)
 
-The theme specification and `@j3w1/ui` share one version number (for example,
-`5.0.0` for tag `v5.0.0`). Every public change carries a changeset under
-`.changeset/`.
+The theme specification (`theme.json`) and `@j3w1/ui` (`packages/ui/package.json`)
+share one version number (for example, `5.0.0` for tag `v5.0.0`). Every public
+change carries a changeset under `.changeset/`. Because Changesets versions
+`packages/ui/package.json` only, the release PR must also synchronize
+`theme.json`'s `version` and run `pnpm run generate`; live publication refuses
+to proceed if `theme.json`, the packed `package.json`, `release.json`, and the
+`v*` tag do not all match, or if the tagged commit is not reachable from
+`origin/main`.
 
 ## SemVer boundaries
 
