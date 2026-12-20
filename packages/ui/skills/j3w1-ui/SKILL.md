@@ -24,6 +24,8 @@ Start with the [theme index](https://raw.githubusercontent.com/j3w1/theme/v4.0.0
 - [j3fieldset brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3fieldset.md)
 - [j3checkbox brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3checkbox.md)
 - [j3switch brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3switch.md)
+- [j3radiogroup brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3radiogroup.md)
+- [j3segmented brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3segmented.md)
 - [j3virtuallist brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3virtuallist.md)
 - [j3status brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3status.md)
 - [j3thumbnail brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3thumbnail.md)
@@ -40,5 +42,10 @@ Start with the [theme index](https://raw.githubusercontent.com/j3w1/theme/v4.0.0
 - [j3routeprogress brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3routeprogress.md)
 - [j3money brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3money.md)
 - [j3currencycoin brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3currencycoin.md)
+- [j3emptystate brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3emptystate.md)
+- [j3errorstate brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3errorstate.md)
+- [j3waitstate brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3waitstate.md)
+- [j3diffview brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3diffview.md)
+- [j3terminal brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3terminal.md)
 
 Run `j3w1-ui check` before finishing consumer work (available from 5.0.0).

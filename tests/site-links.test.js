@@ -1005,11 +1005,12 @@ test("built site emits valid redirect pages and real prerendered 404.html under 
   assertFragmentExists(contrastOut, "reference/contrast/index.html #contrast-report");
 
   // Crawl EVERY historical published anchor from tests/fixtures/reference-anchors.txt + retired figma-bridge & TOC anchors (a4.2, a4.3, a5.3)
+  const fixtureAnchors = (await readText("tests/fixtures/reference-anchors.txt"))
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
   const historicalAnchors = [
-    ...(await readText("tests/fixtures/reference-anchors.txt"))
-      .split(/\r?\n/)
-      .map((line) => line.trim())
-      .filter(Boolean),
+    ...fixtureAnchors,
     "d-figma-bridge",
     "d-figma-bridge--supported-mapping",
     "d-figma-bridge--generate-a-pinned-payload",
@@ -1021,7 +1022,10 @@ test("built site emits valid redirect pages and real prerendered 404.html under 
     "references",
     "contrast-report",
   ];
-  assert.ok(historicalAnchors.length >= 1118, `expected full historical anchor inventory, got ${historicalAnchors.length}`);
+  assert.equal(historicalAnchors.length, fixtureAnchors.length + 10);
+  // Lowered from 1118 by b6eb3eca (rule 238, #225, 9 segmented-control anchors deleted on purpose);
+  // any further 4.x cleanup lowers it again in the SAME PR that deletes the anchors.
+  assert.ok(historicalAnchors.length >= 1109, `expected full historical anchor inventory, got ${historicalAnchors.length}`);
   for (const anchorId of historicalAnchors) {
     const hash = `#${anchorId}`;
     const resolved = resolveLegacyHash("/theme/reference/", hash, "", routeIndex);

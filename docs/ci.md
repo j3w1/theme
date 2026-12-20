@@ -27,7 +27,8 @@ run whole root test files in parallel jobs. Each selected shard needs both
 | `linux-windows` | Windows | Windows files except the long generated port suite |
 | `linux-windows-port` | Windows | All of `tests/windows-port.test.js` on Linux |
 | `pack` | After `check` | Build the UI package, run `tests/density-default.test.js` and `tests/css-prefix.test.js` with `REQUIRE_UI_DIST=1`, run `pnpm run ui:pack` and upload the tarball and `release.json` |
-| `clean-install-proof` | After `pack` | Install Chromium, download that artifact and run `node scripts/verify-clean-install.mjs` outside the workspace in a fresh Vue/Vite app. Check declarations with `vue-tsc --noEmit` and `skipLibCheck: false`, CSS, production build, a real click and the optional code entry without Shiki |
+| `clean-install-proof` | After `pack` | Install Chromium, download that artifact and run `node scripts/verify-clean-install.mjs` outside the workspace in a fresh Vue/Vite app (installing `@j3w1/ui` through a local registry). Check declarations with `vue-tsc --noEmit` and `skipLibCheck: false`, CSS, production build, a real click, notices, and the optional code entry without Shiki |
+| `release-dry-run` | After `pack` | Read-only dry run (`node scripts/ci/release-dry-run.mjs --dry-run`) verifying one pack, digest, and notices on every push and PR with no publish, environment, or secrets |
 | `ui-browser` | After `check` | Use the pinned Playwright image and run `pnpm run test:browser:ui` for the Vue harness and visual self-test and `pnpm run test:browser:ports` for generated Markdown and Search CSS |
 | `windows-port` | Native Windows group selected | Run `tests/windows-port.test.js` serially excluding names matching `lock-screen` |
 | `windows-lockscreen` | Native Windows group selected | Run the complementary `lock-screen` subset serially |
@@ -79,9 +80,12 @@ consumer receives the tarball from the same run via artifact.
 
 None of these jobs contributes to the gate.
 
-- `release` creates a GitHub release on a `v*` tag push after `pack`,
-  `clean-install-proof` and `release-gate` succeed. It uploads the verified
-  tarball and release metadata. Only this job has write access to contents.
+- `release` runs only on `v*` tag pushes after `pack`, `clean-install-proof`
+  and `release-gate` succeed, in the `npm` GitHub environment. It verifies the
+  packed `.tgz` digest from `release.json`, publishes that exact tarball to npm
+  via trusted publishing (`id-token: write`, `--provenance --access public`),
+  and creates the GitHub release with the same `.tgz` and `release.json`. Only
+  this job has write access to `contents` and `id-token`. See `docs/release.md`.
 - `telegram-gate` runs on successful gated pushes to `main` with
   `vars.TELEGRAM_PUBLISH == 'enabled'`. It permits only the current tip and
   either a first deployment or changed `ports/telegram/dist` bytes relative to
@@ -109,15 +113,19 @@ Warp-only selection on `linux-ports`. Empty shards and shards with zero
 passes fail. The file partition test compares full coverage to the root glob.
 `pnpm test` still runs the complete root suite.
 
-Run `pnpm run test:all` for the active Linux suites. The four native runner
-jobs require `windows-latest`. Local runs can skip platform-specific tests
+`pnpm run test:all` remains the defined whole-suite command in `package.json`
+for the active Linux suites, while hosted CI (PR selection and
+`workflow_dispatch`) runs those suites as separate jobs (do not run `test:all`
+or parallel Playwright suites locally; see `AGENTS.md`). The four native runner
+jobs require `windows-latest`. Local unit runs can skip platform-specific tests
 or tests requiring PowerShell. Check the reported skip counts.
 
 ## Visual harness self-test
 
 `node --test tests/ci-visual.test.js` exercises the exact RGBA and geometry
-comparison in [visual.mjs](../scripts/ci/visual.mjs). To render the synthetic
-fixtures, run `pnpm --filter @j3w1/ui exec playwright test visual.spec.mjs`
+comparison in [visual.mjs](../scripts/ci/visual.mjs). The synthetic Playwright
+fixtures run hosted in `ui-browser`; to debug a single failing spec locally,
+run `nice -n 10 pnpm --filter @j3w1/ui exec playwright test visual.spec.mjs --workers=1`
 with the same Playwright Chromium installed by `ui-browser`. This exercises
 only the harness. Activate each ported check with its batch.
 
@@ -165,10 +173,17 @@ A description may also use these options; without them a run is the same as befo
   the kit or run code before the capture: `style` and `class` in any spelling, a binding prefix (`^style`, `.style`),
   `data-*` attributes and every handler. The one attribute allowed is `id`, the kit's hook (a class hook is refused);
   the one extra copy name is `slot`, the default slot's text. A component's own fixture may take inputs it consumes
-  before it mounts the component (parity-text.ts turns `v138Class` into a tone); it names them in its source as
+  before it mounts the component (`parity-text.ts` turns `v138Class` into a tone); it names them in its source as
   `export const parityInputs = ["v138Class"]`, reviewed with the fixture, and a description may set those names too.
-  Every value is plain data: no function, no class instance and no Vue internal (a `__v_` key) at any depth, so a
-  VNode-shaped object cannot mount an element; `kit.slot` is text. A component name must match its contract's name.
+  The tool separates declared fixture inputs into `input.inputs` before invoking the fixture, and the mount boundary
+  (`packages/ui/tests/browser/parity-guard.ts`, called by `parity.ts` and self-mounting fixtures) validates the final
+  `input.props` against the frozen declared props plus `id` and bounded plain data (max depth 32, valid array indices
+  below `2^32 - 1`, case-insensitive reserved input names), refusing undeclared keys or non-plain data with exit 2.
+  When migrating C2 fixtures (such as Page, PageHeader, SkipLink, Breadcrumbs), move fixture-specific reads from
+  `input.props` to `input.inputs`, never spread unvalidated objects into `input.props`, and review any adapter layout
+  styles or nested specimen props during code review. Every value is plain data: no function, no class instance, no
+  accessor, no cycle and no Vue internal (a `__v_` key) at any depth, so a VNode-shaped object cannot mount an element;
+  `kit.slot` is text. A component name must match its contract's name.
 - `kit.width: "container"`: the kit holder takes, per capture, the measured width of the v1.38 specimen's parent
   content box, as one `minmax(0, 1fr)` grid column whose item stretches. By A15 the container width is page layout,
   so the kit takes the same width. Use it only for a component that stretches to its container in v1.38 (a field);
@@ -210,9 +225,24 @@ description is refused otherwise:
   contradict its own pin names.
 
 Any other value, crop size, kit image, count or channel delta, or a profile the entry does not pin, fails. A stale allowance
-(including a pinned profile that ran without a difference), a missing specimen or zero captures fail; a pin for a
-profile the run did not capture is not exercised. The summary prints each unexpected crop's kit SHA-256 to pin.
-`--break-kit-border` widens the kit border by 1 px to show a failure. The v1.38, kit and diff PNGs, `values.json`
+(including a pinned profile that ran without a difference), a missing specimen or zero comparable captures fail; a pin for a
+profile the run did not capture is not exercised. Two tool-managed statuses apply without hand-authored pins:
+
+- **Not comparable (A32.4):** when the `v1.38` reference crop with its 4 px margin exceeds the viewport width or
+  height (for example tall 412 px scale-2 prose captures), the capture gets status `not comparable (crop exceeds
+  viewport)`. It is reported apart from passes and failures, never counts as a pass, and cannot be pinned in `allow`.
+  If the `v1.38` crop fits and only the kit crop overflows the viewport, the capture still fails as a regression.
+- **Fractional-DPR raster-only (A48, A55.1):** when a capture at a non-integer DPR (`1.25` or `1.5`; DPR `1` and `2` stay
+  exact) has no matching explicit pin, `valuesEqual === true` and `rectsEqual === true` for every measured part, and
+  changed pixels are at most 1 % of the capture and at most 2,000 px (any channel delta up to 255), it passes with
+  status `raster-only`. Per A55.1, a specimen that explicitly declares `scrollLayer: true` on its state entry drops
+  the 2,000 px cap while keeping the 1 % cap and every other A48 condition (captures above 1 % use A54 shift compare
+  #354 when the whole layer shifted, or require an Analyst ruling). Per capture the report records status `raster-only`,
+  changed count, max channel delta and both crop SHA-256s; `summary.md` and `summary.json` list every `raster-only`
+  capture with counts per component and state plus the count change against `--previous <summary.json|dir>` on the
+  same Chromium version.
+
+The summary prints each unexpected crop's kit SHA-256 to pin. `--break-kit-border` widens the kit border by 1 px to show a failure. The v1.38, kit and diff PNGs, `values.json`
 for every state and profile, and `summary.md` go to the given directory, which must be empty and outside both the
 repository and the reference's folder: use the job's evidence folder. Vite's dependency cache goes to a directory
 of the run under the OS temp folder and is removed after it.
@@ -224,7 +254,7 @@ Until the portal is replaced, the workflow and
 `pnpm run test:all` exclude the following suites.
 
 - `tests/dist/*.test.js` (`base-paths.test.js`, `consistency.test.js`, `hex-swatches.test.js`, `payload.test.js`, `portal.test.js`, `private-material-dist.test.js`, `reference-hub.test.js`, `release-comparison.test.js`)
-- Site-dependent root Playwright specs in `tests/browser/` (`choice-helper.spec.js`, `chrome-controls.spec.js`, `eligibility.spec.js`, `hex-swatches.spec.js`, `hover-popups.spec.js`, `page.spec.js`, `portal.spec.js`, `ports.spec.js`, `recipes.spec.js`, `reference-hub.spec.js`, `release-comparison.spec.js`, `spec-tables.spec.js`, `usage.spec.js`, `validation-recovery.spec.js`) and `tests/browser/components/*.spec.js`. (`choice-helper.spec.js`, `hover-popups.spec.js`, and `portal.spec.js` also reference retired v4 `/theme/ui/enhance/*` subpaths.)
+- Site-dependent root Playwright specs in `tests/browser/` (`choice-helper.spec.js`, `chrome-controls.spec.js`, `eligibility.spec.js`, `hex-swatches.spec.js`, `hover-popups.spec.js`, `page.spec.js`, `portal.spec.js`, `ports.spec.js`, `recipes.spec.js`, `reference-hub.spec.js`, `release-comparison.spec.js`, `spec-tables.spec.js`, `usage.spec.js`) and `tests/browser/components/*.spec.js`. (`choice-helper.spec.js`, `hover-popups.spec.js`, and `portal.spec.js` also reference retired v4 `/theme/ui/enhance/*` subpaths.)
 
 Both active configs (`packages/ui/playwright.config.mjs` and
 `playwright.ui.config.mjs`) use the list reporter. All four active specs

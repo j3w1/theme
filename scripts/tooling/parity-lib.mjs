@@ -19,6 +19,10 @@ export const TEXT_SCALES = [0.8, 1, 1.15, 1.3, 2];
 export const TOUCH_WIDTH = 412;
 export const DRIVES = ["rest", "hover", "focus", "pressed"];
 export const MARGIN = 4;
+export const MAX_DATA_DEPTH = 32;
+export const RASTER_ONLY_MAX_PIXELS = 2000;
+export const RASTER_ONLY_MAX_PERCENT = 1;
+export const NOT_COMPARABLE_OVERFLOW = "not comparable (crop exceeds viewport)";
 // What a description's kit.width gives the kit holder: the v1.38 specimen's parent content box (A15: the container width
 // is page layout, so the kit takes the same width). The specimen's own width is never given to the kit: the kit would
 // then be compared with v1.38's width instead of its own (#214 review a2.1).
@@ -35,7 +39,7 @@ export class Refusal extends Error {}
 
 const USAGE = `Usage: node scripts/tooling/parity.mjs --v138 <docs-site-v1.38.html> --out <directory> --component <id>
   [--states rest,hover,...] [--widths ${DEFAULT_WIDTHS.join(",")}] [--dpr 1] [--scale ${TEXT_SCALES.join(",")}] [--touch]
-  [--port 4183] [--break-kit-border]`;
+  [--port 4183] [--previous <summary.json|directory>] [--break-kit-border]`;
 
 function list(value, allowed, name, parse = Number) {
   const items = String(value).split(",").map(item => item.trim()).filter(Boolean).map(parse);
@@ -63,6 +67,7 @@ export function parseArgs(argv) {
     else if (flag === "--scale") options.scales = list(value(), TEXT_SCALES, "scale");
     else if (flag === "--touch") options.touch = true;
     else if (flag === "--port") options.port = list(value(), null, "port")[0];
+    else if (flag === "--previous") options.previous = value();
     else if (flag === "--break-kit-border") options.breakKitBorder = true;
     else throw new Refusal(`Unknown argument ${flag}\n${USAGE}`);
   }
@@ -128,8 +133,20 @@ export function readReference(file) {
 // Vue or the DOM gives meaning to. Every value a description passes is data: no function, no class instance, no
 // accessor, no cycle and no Vue internal (__v_ key) at any depth, so a VNode-shaped object cannot mount an element,
 // and the slot is text (#214 reviews a5 and a6).
-const RESERVED_INPUTS = ["style", "class", "className", "key", "ref", "id", "slot", "is", "innerHTML", "outerHTML", "innerText", "textContent"];
-const inputName = name => /^[a-z][A-Za-z0-9]*$/.test(name) && !RESERVED_INPUTS.includes(name) && !/^on/i.test(name);
+const RESERVED_INPUTS = new Set(["style", "class", "classname", "key", "ref", "id", "slot", "is", "innerhtml", "outerhtml", "innertext", "textcontent"]);
+const inputName = name => /^[a-z][A-Za-z0-9]*$/.test(name) && !RESERVED_INPUTS.has(name.toLowerCase()) && !/^on/i.test(name);
+const patternNames = (pattern, names = []) => {
+  if (!pattern || typeof pattern !== "object") return names;
+  if (pattern.type === "Identifier") { names.push(pattern.name); return names; }
+  if (pattern.type === "RestElement") return patternNames(pattern.argument, names);
+  if (pattern.type === "AssignmentPattern") return patternNames(pattern.left, names);
+  if (pattern.type === "ArrayPattern") { for (const element of pattern.elements ?? []) patternNames(element, names); return names; }
+  if (pattern.type === "ObjectPattern") {
+    for (const prop of pattern.properties ?? []) patternNames(prop.type === "RestElement" ? prop.argument : prop.value, names);
+    return names;
+  }
+  return names;
+};
 /** The inputs a fixture declares in its own source; [] when it declares none. */
 export const fixtureInputs = (fixture, root = path.join(repoRoot, "packages/ui")) => {
   const file = path.join(root, fixture);
@@ -145,12 +162,26 @@ export const fixtureInputs = (fixture, root = path.join(repoRoot, "packages/ui")
   const refuse = why => { throw new Refusal(`The kit fixture ${fixture} ${why}`); };
   const declarations = [];
   for (const node of program.body) {
+    if (node.type === "ExportAllDeclaration") {
+      if ((node.exported?.name ?? node.exported?.value) === "parityInputs") {
+        refuse("must declare parityInputs as export const parityInputs = [...]");
+      }
+      continue;
+    }
     if (node.type !== "ExportNamedDeclaration") continue;
     if ((node.specifiers ?? []).some(spec => (spec.exported?.name ?? spec.exported?.value) === "parityInputs")) {
       refuse("must declare parityInputs as export const parityInputs = [...]");
     }
+    if (node.declaration && node.declaration.type !== "VariableDeclaration" &&
+      (node.declaration.id?.name ?? node.declaration.id?.value) === "parityInputs") {
+      refuse("must declare parityInputs as export const parityInputs = [...]");
+    }
     for (const declaration of node.declaration?.declarations ?? []) {
-      if (declaration.id?.name === "parityInputs") declarations.push({ kind: node.declaration.kind, init: declaration.init });
+      if (declaration.id?.type === "Identifier" && declaration.id.name === "parityInputs") {
+        declarations.push({ kind: node.declaration.kind, init: declaration.init });
+      } else if (patternNames(declaration.id).includes("parityInputs")) {
+        refuse("must declare parityInputs as export const parityInputs = [...]");
+      }
     }
   }
   if (!declarations.length) return [];
@@ -182,25 +213,37 @@ export const declaredProps = (componentName, root = repoRoot) => {
   if (contract?.name !== componentName) return null;
   return new Set(Object.keys(contract.props ?? {}));
 };
+const isArrayIndex = key => /^(0|[1-9][0-9]*)$/.test(key) && Number(key) < 4294967295;
 /** The path of the first value in a description's input that is not plain data, and why, or null. */
-export const notData = (value, where, seen = new Set()) => {
-  if (value === null || ["string", "number", "boolean"].includes(typeof value)) return null;
-  if (typeof value !== "object") return `${where} is not plain data`;
-  if (seen.has(value)) return `${where} is cyclic`;
-  const array = Array.isArray(value);
-  if (array ? Object.getPrototypeOf(value) !== Array.prototype : !plain(value)) return `${where} is not plain data`;
-  seen.add(value);
-  try {
-    for (const key of Reflect.ownKeys(value)) {
+export const notData = (root, rootWhere, maxDepth = MAX_DATA_DEPTH) => {
+  const seen = new Set();
+  const stack = [{ kind: "visit", value: root, where: rootWhere, depth: 0 }];
+  while (stack.length) {
+    const frame = stack.pop();
+    if (frame.kind === "exit") {
+      seen.delete(frame.object);
+      continue;
+    }
+    const { value, where, depth } = frame;
+    if (value === null || ["string", "number", "boolean"].includes(typeof value)) continue;
+    if (typeof value !== "object") return `${where} is not plain data`;
+    if (seen.has(value)) return `${where} is cyclic`;
+    if (depth >= maxDepth) return `${where} exceeds the maximum data depth (${maxDepth})`;
+    const array = Array.isArray(value);
+    if (array ? Object.getPrototypeOf(value) !== Array.prototype : !plain(value)) return `${where} is not plain data`;
+    seen.add(value);
+    stack.push({ kind: "exit", object: value });
+    const keys = Reflect.ownKeys(value);
+    for (let i = keys.length - 1; i >= 0; i--) {
+      const key = keys[i];
       if (array && key === "length") continue;
       const at = array ? `${where}[${String(key)}]` : `${where}.${String(key)}`;
-      if (typeof key !== "string" || (array && !/^(0|[1-9][0-9]*)$/.test(key)) || key.startsWith("__v")) return `${at} is not plain data`;
+      if (typeof key !== "string" || (array && !isArrayIndex(key)) || key.startsWith("__v")) return `${at} is not plain data`;
       const descriptor = Object.getOwnPropertyDescriptor(value, key);
       if (!("value" in descriptor)) return `${at} is an accessor, not plain data`;
-      const found = notData(descriptor.value, at, seen);
-      if (found) return found;
+      stack.push({ kind: "visit", value: descriptor.value, where: at, depth: depth + 1 });
     }
-  } finally { seen.delete(value); }
+  }
   return null;
 };
 export const undeclaredKeys = (props, declared, extra = ["id"]) => Object.keys(props).filter(key => !extra.includes(key) && !declared.has(key));
@@ -280,6 +323,10 @@ export function validateComponent(spec, id) {
         fail(`state ${name} target must name a listed part, or { v138, kit } parts`);
       }
     }
+    // A55.1: per-specimen scroll-container layer flag (declared boolean only, never heuristic).
+    if ("scrollLayer" in state && typeof state.scrollLayer !== "boolean") {
+      fail(`state ${name} scrollLayer must be a boolean`);
+    }
   }
   if (!Array.isArray(spec.allow)) fail("allow must be a list");
   for (const entry of spec.allow) {
@@ -292,7 +339,9 @@ export function validateComponent(spec, id) {
     // An allowance pins exactly what it rules on, so a later kit change it did not rule on still fails (#193 a2.2).
     // A present pixels key, null included, is a pixel entry and must be a non-empty plain object (#193 a4.1).
     if ("pixels" in entry) {
-      if (entry.part || entry.property || "v138" in entry || "kit" in entry) fail(`allow entry "${entry.ruling}" mixes pixels with a value`);
+      if (entry.part || entry.property || "v138" in entry || "kit" in entry) {
+        fail(`allow entry "${entry.ruling}" mixes pixels with a value`);
+      }
       const pins = entry.pixels;
       if (!plain(pins) || !Object.keys(pins).length) {
         fail(`allow entry "${entry.ruling}" pixels must map each profile name to its exact crop sizes and kit SHA-256`);
@@ -319,8 +368,12 @@ const PIN_KEYS = ["v138Size", "kitSize", "v138Sha256", "kitSha256", "changed", "
 
 /** A profile name's width, touch, DPR and scale, or null when it is not one. */
 function parseProfileName(name) {
-  const match = /^w(\d+)(-touch)?-dpr([\d.]+)-s([\d.]+)$/.exec(name);
-  return match && { width: Number(match[1]), touch: Boolean(match[2]), dpr: Number(match[3]), scale: Number(match[4]) };
+  const match = /^w(\d+)(-touch)?-dpr(\d+(?:\.\d+)?)-s(\d+(?:\.\d+)?)$/.exec(name);
+  if (!match) return null;
+  const parsed = { width: Number(match[1]), touch: Boolean(match[2]), dpr: Number(match[3]), scale: Number(match[4]) };
+  if (!Number.isFinite(parsed.width) || !Number.isFinite(parsed.dpr) || !Number.isFinite(parsed.scale)) return null;
+  if (profileName(parsed) !== name) return null;
+  return parsed;
 }
 
 /** Why a pixel pin is not exact, or null: a profile of the Job C matrix, both crop sizes, and the kit SHA-256. */
@@ -448,17 +501,96 @@ function pixelMatches(entry, capture) {
     (pin.kitSha256 === undefined || pin.kitSha256 === kitSha256) && (pin.changed === undefined || pin.changed === changed) && noise;
 }
 
+/** Computes the capture clip box with margin, separating viewport overflow (A32.4) from positioning errors. */
+export function cropBox(rect, viewport) {
+  const clip = { x: rect.x - MARGIN, y: rect.y - MARGIN, width: rect.width + 2 * MARGIN, height: rect.height + 2 * MARGIN };
+  if (clip.width > viewport.width || clip.height > viewport.height) {
+    return { overflow: true, clip, viewport, reason: NOT_COMPARABLE_OVERFLOW };
+  }
+  if (clip.x < 0 || clip.y < 0 || clip.x + clip.width > viewport.width || clip.y + clip.height > viewport.height) {
+    return { outOfBounds: true, clip, viewport };
+  }
+  return { clip };
+}
+
+/** Parses a positive non-zero crop size string "WxH" with safe-integer dimensions, or null. */
+function parseCropSize(size) {
+  if (typeof size !== "string") return null;
+  const m = /^([1-9]\d*)x([1-9]\d*)$/.exec(size);
+  if (!m) return null;
+  const w = Number(m[1]);
+  const h = Number(m[2]);
+  if (!Number.isSafeInteger(w) || !Number.isSafeInteger(h) || !Number.isSafeInteger(w * h)) return null;
+  return [w, h];
+}
+
+/** Union total pixel count and minimum non-overlap changed pixel count for two crops, or null if invalid. */
+function cropPixelBounds(pixels) {
+  const a = parseCropSize(pixels?.v138Size);
+  const b = parseCropSize(pixels?.kitSize);
+  if (!a || !b) return null;
+  const maxW = Math.max(a[0], b[0]);
+  const maxH = Math.max(a[1], b[1]);
+  const total = maxW * maxH;
+  if (!Number.isSafeInteger(total) || total <= 0) return null;
+  const overlap = Math.min(a[0], b[0]) * Math.min(a[1], b[1]);
+  return { total, nonOverlap: total - overlap };
+}
+
+/** Total pixel count of a capture crop (the max union width x height used by diffImages), or 0 if unreadable. */
+export function cropTotalPixels(pixels) {
+  return cropPixelBounds(pixels)?.total ?? 0;
+}
+
+const isFractionalMatrixDpr = dpr => typeof dpr === "number" && Number.isFinite(dpr) && DPRS.includes(dpr) && !Number.isInteger(dpr);
+
+/**
+ * Analyst A48 + A55.1: fractional-DPR raster-only status. Passes only when ALL hold:
+ * (1) fractional matrix DPR (1.25, 1.5); DPR 1 and 2 stay exact;
+ * (2) valuesEqual AND rectsEqual for every measured part (zero value differences);
+ * (3) changed pixels > 0, >= non-overlap area, valid maxChannelDelta in 1..255 (255 when non-overlap > 0),
+ *     <= 1 % of capture, AND (unless declared scrollLayer: true per A55.1) <= 2,000 px.
+ */
+export function isRasterOnly(capture) {
+  if (capture.error || capture.notComparable) return false;
+  if (!isFractionalMatrixDpr(capture.profile?.dpr)) return false;
+  const diffs = capture.differences === undefined ? [] : capture.differences;
+  if (!Array.isArray(diffs) || diffs.length > 0) return false;
+  if (capture.facts?.valuesEqual !== true || capture.facts?.rectsEqual !== true) return false;
+  const changed = capture.pixels?.changed ?? 0;
+  const bounds = cropPixelBounds(capture.pixels);
+  if (!bounds || !Number.isSafeInteger(changed) || changed <= 0 || changed < bounds.nonOverlap) return false;
+  const delta = capture.pixels?.maxChannelDelta;
+  if (!Number.isInteger(delta) || delta < 1 || delta > 255) return false;
+  if (bounds.nonOverlap > 0 && delta !== 255) return false;
+  if (BigInt(changed) * 100n > BigInt(bounds.total) * BigInt(RASTER_ONLY_MAX_PERCENT)) return false;
+  return capture.scrollLayer === true ? true : changed <= RASTER_ONLY_MAX_PIXELS;
+}
+
 /**
  * Applies the allow-list to the captures. A capture passes when every value difference and any pixel difference
- * is allowed by an entry naming its ruling. An entry that matches nothing fails, as do zero captures.
+ * is allowed by an entry naming its ruling, or (A48/A55.1) qualifies as fractional-DPR raster-only. Crops
+ * exceeding the viewport (A32.4) are reported apart as not comparable, never pass, and cannot be pinned. An entry
+ * that matches nothing fails, as do zero comparable captures.
  */
 export function judge(captures, allow, statesRun) {
   const used = new Set();
   const usedPins = new Set();
+  const problems = [];
   for (const capture of captures) {
     capture.unexpected = [];
     capture.allowed = [];
-    if (capture.error) continue;
+    capture.rasterOnly = false;
+    if (capture.notComparable) {
+      capture.status = NOT_COMPARABLE_OVERFLOW;
+      capture.pass = false;
+      continue;
+    }
+    if (capture.error) {
+      capture.status = "FAIL";
+      capture.pass = false;
+      continue;
+    }
     for (const difference of capture.differences) {
       const index = allow.findIndex(entry => !entry.pixels && applies(entry, capture) && valueMatches(entry, difference));
       if (index < 0) capture.unexpected.push(difference);
@@ -472,36 +604,293 @@ export function judge(captures, allow, statesRun) {
         ...(capture.pixels.kitSha256 ? { kitSha256: capture.pixels.kitSha256 } : {}),
         ...(capture.pixels.maxChannelDelta !== undefined ? { maxChannelDelta: capture.pixels.maxChannelDelta } : {}),
       };
-      if (index < 0) capture.unexpected.push(difference);
-      else {
+      if (index >= 0) {
         used.add(index);
         usedPins.add(`${index} ${profileName(capture.profile)}`);
         capture.allowed.push({ ...difference, ruling: allow[index].ruling });
+      } else if (capture.unexpected.length === 0 && isRasterOnly(capture)) {
+        capture.rasterOnly = true;
+        const total = cropTotalPixels(capture.pixels);
+        capture.pixels.totalPixels = total;
+        capture.pixels.changedPercent = Number(((capture.pixels.changed / total) * 100).toFixed(4));
+      } else {
+        capture.unexpected.push(difference);
       }
     }
+    capture.pass = capture.unexpected.length === 0;
+    capture.status = !capture.pass ? "FAIL" : capture.rasterOnly ? "raster-only" : "pass";
   }
-  for (const capture of captures) capture.pass = !capture.error && capture.unexpected.length === 0;
-  // Entries for states this run did not capture are not exercised; every other entry must match something. A pixel
-  // pin for a profile this run captured in a state it applies to must match too; one for a profile not run is not
-  // exercised.
   const exercised = entry => !entry.state || entry.state === "*" || statesRun.includes(entry.state);
   const pinned = entry => typeof entry.pixels === "object" && entry.pixels !== null;
   const stale = allow.filter((entry, index) => !used.has(index) && exercised(entry) && !pinned(entry));
-  const problems = [];
   if (!captures.length) problems.push("Zero specimens were captured");
+  else if (captures.every(capture => Boolean(capture.notComparable))) problems.push("Zero comparable specimens were captured");
   for (const entry of stale) problems.push(`Stale allow-list entry: "${entry.ruling}" matched no difference`);
   allow.forEach((entry, index) => {
     if (!pinned(entry) || !exercised(entry)) return;
     for (const name of Object.keys(entry.pixels)) {
-      const ran = captures.some(capture => !capture.error && profileName(capture.profile) === name && applies(entry, capture));
+      const notComp = captures.some(capture => Boolean(capture.notComparable) && profileName(capture.profile) === name && applies(entry, capture));
+      if (notComp) {
+        problems.push(`Cannot pin a not-comparable capture: "${entry.ruling}" at ${name}`);
+        continue;
+      }
+      const ran = captures.some(capture => !capture.error && !capture.notComparable && profileName(capture.profile) === name && applies(entry, capture));
       if (ran && !usedPins.has(`${index} ${name}`)) {
         stale.push(entry);
         problems.push(`Stale allow-list entry: "${entry.ruling}" matched no difference at ${name}`);
       }
     }
   });
-  const pass = problems.length === 0 && captures.every(capture => capture.pass);
+  const pass = problems.length === 0 && captures.every(capture => capture.pass || Boolean(capture.notComparable));
   return { pass, problems, stale };
+}
+
+const signed = n => (n > 0 ? `+${n}` : String(n));
+const plural = (n, word) => `${n} ${word}${Math.abs(n) === 1 ? "" : "s"}`;
+
+/** Parses and validates a capture profile from a saved summary.json (profile name string or plain profile object). */
+function parseSavedProfile(profile) {
+  let name;
+  if (typeof profile === "string") {
+    name = profile;
+  } else if (plain(profile)) {
+    if (typeof profile.width !== "number" || !Number.isFinite(profile.width)) return null;
+    if (typeof profile.dpr !== "number" || !Number.isFinite(profile.dpr)) return null;
+    if (typeof profile.scale !== "number" || !Number.isFinite(profile.scale)) return null;
+    if (typeof profile.touch !== "boolean") return null;
+    name = profileName(profile);
+  } else {
+    return null;
+  }
+  const parsed = parseProfileName(name);
+  if (!parsed) return null;
+  if (!WIDTHS.includes(parsed.width) || !DPRS.includes(parsed.dpr) || !TEXT_SCALES.includes(parsed.scale) || (parsed.touch && parsed.width !== TOUCH_WIDTH)) {
+    return null;
+  }
+  return { ...parsed, name };
+}
+
+/** Validates that a loaded JSON value has the structure of a parity summary.json and A48-eligible raster-only rows. */
+function previousSummaryProblem(parsed) {
+  if (!plain(parsed)) return "expected a JSON object";
+  if (typeof parsed.component !== "string" || !parsed.component) return "missing string component";
+  if (!plain(parsed.environment) || typeof parsed.environment.browser !== "string" || !parsed.environment.browser) {
+    return "missing environment.browser";
+  }
+  if (!Array.isArray(parsed.captures)) return "missing captures array";
+  let runningChanged = 0;
+  const seenKeys = new Set();
+  for (let i = 0; i < parsed.captures.length; i++) {
+    const item = parsed.captures[i];
+    if (!plain(item) || typeof item.state !== "string" || !item.state) return `captures[${i}] is not a capture summary`;
+    const parsedProfile = item.profile === undefined ? null : parseSavedProfile(item.profile);
+    if (item.profile !== undefined && !parsedProfile) return `captures[${i}].profile is invalid`;
+    if (parsedProfile) {
+      const rowKey = `${item.state}::${parsedProfile.name}`;
+      if (seenKeys.has(rowKey)) return `captures[${i}] duplicates ${item.state} at ${parsedProfile.name}`;
+      seenKeys.add(rowKey);
+    }
+    if (item.status === "raster-only") {
+      if (!parsedProfile) return `captures[${i}].profile is missing or invalid`;
+      if (item.scrollLayer !== undefined && typeof item.scrollLayer !== "boolean") {
+        return `captures[${i}].scrollLayer must be a boolean`;
+      }
+      if (item.rasterOnly !== undefined && item.rasterOnly !== true) {
+        return `captures[${i}].rasterOnly contradicts status raster-only`;
+      }
+      if (item.allowed !== undefined) {
+        if (!Array.isArray(item.allowed) || item.allowed.length > 0) {
+          return `captures[${i}].allowed must be empty on a raster-only capture`;
+        }
+      }
+      if (!plain(item.pixels) || !Number.isSafeInteger(item.pixels.changed) || item.pixels.changed <= 0) {
+        return `captures[${i}].pixels.changed must be a positive safe integer`;
+      }
+      const bounds = cropPixelBounds(item.pixels);
+      if (!bounds) {
+        return `captures[${i}].pixels must include valid positive v138Size and kitSize`;
+      }
+      if (item.pixels.changed < bounds.nonOverlap) {
+        return `captures[${i}].pixels.changed (${item.pixels.changed}) is below non-overlap area (${bounds.nonOverlap})`;
+      }
+      if (!Number.isInteger(item.pixels.maxChannelDelta) || item.pixels.maxChannelDelta < 1 || item.pixels.maxChannelDelta > 255) {
+        return `captures[${i}].pixels.maxChannelDelta must be a whole number from 1 to 255`;
+      }
+      if (bounds.nonOverlap > 0 && item.pixels.maxChannelDelta !== 255) {
+        return `captures[${i}].pixels.maxChannelDelta must be 255 when crop sizes differ`;
+      }
+      if (item.differences !== undefined && (!Array.isArray(item.differences) || item.differences.length > 0)) {
+        return `captures[${i}].differences must be empty on a raster-only capture`;
+      }
+      const diffs = item.differences === undefined ? [] : item.differences;
+      if (!plain(item.facts)) return `captures[${i}].facts is missing or invalid`;
+      if (!Number.isInteger(item.facts.maxChannelDelta) || item.facts.maxChannelDelta !== item.pixels.maxChannelDelta) {
+        return `captures[${i}].facts.maxChannelDelta must match pixels.maxChannelDelta`;
+      }
+      if (item.facts.valuesEqual !== true || item.facts.rectsEqual !== true) {
+        return `captures[${i}].facts must have valuesEqual: true and rectsEqual: true`;
+      }
+      if (item.facts.rectDifferences !== undefined && (!Array.isArray(item.facts.rectDifferences) || item.facts.rectDifferences.length > 0)) {
+        return `captures[${i}].facts.rectDifferences must be empty when rectsEqual is true`;
+      }
+      if (item.pass !== undefined && item.pass !== true) return `captures[${i}].pass must be true`;
+      if (item.unexpected !== undefined && (!Array.isArray(item.unexpected) || item.unexpected.length > 0)) {
+        return `captures[${i}].unexpected must be empty`;
+      }
+      const eligible = isRasterOnly({
+        error: item.error,
+        notComparable: item.notComparable,
+        scrollLayer: item.scrollLayer === true,
+        profile: parsedProfile,
+        facts: item.facts,
+        differences: diffs,
+        pixels: item.pixels,
+      });
+      if (!eligible) return `captures[${i}] is not A48 raster-only eligible`;
+      if (!Number.isSafeInteger(runningChanged + item.pixels.changed)) {
+        return `captures[${i}].pixels.changed overflows safe integer total`;
+      }
+      runningChanged += item.pixels.changed;
+    }
+  }
+  return null;
+}
+
+/** Summarises A48 raster-only captures per component and state, with same-Chromium delta against a previous run. */
+export function summarizeRasterOnly(captures, { componentId, browser, previous, states, matrix } = {}) {
+  const list = captures.filter(c => c.status === "raster-only");
+  const totalChanged = list.reduce((sum, c) => sum + (c.pixels?.changed ?? 0), 0);
+  let compared = false;
+  let coverageChanged = null;
+  let comparisonNote = browser ? `no previous run on Chromium ${browser}` : "no previous run";
+  const prevByKey = new Map();
+  const prevByState = new Map();
+  let previousCount = 0;
+  let previousTotalChanged = 0;
+  if (previous) {
+    const prevProblem = previousSummaryProblem(previous);
+    const prevBrowser = previous?.environment?.browser;
+    if (previous?.component && componentId && previous.component !== componentId) {
+      comparisonNote = `previous run was for ${previous.component}, not ${componentId}`;
+    } else if (!browser || !prevBrowser) {
+      comparisonNote = "previous or current run has no recorded Chromium version";
+    } else if (prevBrowser !== browser) {
+      comparisonNote = `previous run used Chromium ${prevBrowser}, not ${browser}`;
+    } else if (prevProblem) {
+      comparisonNote = `previous run summary is invalid (${prevProblem})`;
+    } else {
+      compared = true;
+      const currentStates = new Set([...(states ?? []), ...captures.map(c => c.state)]);
+      const currentCoverage = new Set(captures.map(c => `${c.state}::${profileName(c.profile)}`));
+      const prevCoverage = new Set();
+      const prevUnprofiledStates = new Set();
+      let prevAllProfiled = previous.captures.length > 0;
+      for (const prev of previous.captures) {
+        const parsedProfile = prev.profile === undefined ? null : parseSavedProfile(prev.profile);
+        if (parsedProfile) prevCoverage.add(`${prev.state}::${parsedProfile.name}`);
+        else { prevAllProfiled = false; prevUnprofiledStates.add(prev.state); }
+        if (prev.status !== "raster-only") continue;
+        const pName = parsedProfile.name;
+        const changed = prev.pixels.changed;
+        previousCount += 1;
+        previousTotalChanged += changed;
+        prevByKey.set(`${prev.state}::${pName}`, changed);
+        const s = prevByState.get(prev.state) ?? { count: 0, totalChanged: 0 };
+        s.count += 1;
+        s.totalChanged += changed;
+        prevByState.set(prev.state, s);
+      }
+      if (prevAllProfiled) {
+        coverageChanged = prevCoverage.size !== currentCoverage.size || [...currentCoverage].some(key => !prevCoverage.has(key));
+      } else if ([...prevCoverage].some(key => !currentCoverage.has(key)) || [...prevUnprofiledStates].some(state => !currentStates.has(state))) {
+        coverageChanged = true;
+      } else if (matrix && typeof previous.matrix === "string") {
+        coverageChanged = previous.matrix !== matrix;
+      } else if (previous.captures.length === 0) {
+        coverageChanged = false;
+      } else {
+        coverageChanged = null;
+      }
+      comparisonNote = coverageChanged === true ? `vs previous Chromium ${browser} (different capture coverage)` :
+        coverageChanged === null ? `vs previous Chromium ${browser} (capture coverage unknown)` :
+          `vs previous Chromium ${browser}`;
+    }
+  }
+  const stateNames = [...new Set([
+    ...(states ?? []),
+    ...captures.map(c => c.state),
+    ...(compared ? [...prevByState.keys()] : []),
+  ])];
+  const byState = {};
+  for (const state of stateNames) {
+    const items = list.filter(c => c.state === state);
+    const count = items.length;
+    const changed = items.reduce((sum, c) => sum + (c.pixels?.changed ?? 0), 0);
+    const prev = prevByState.get(state) ?? { count: 0, totalChanged: 0 };
+    Object.defineProperty(byState, state, {
+      value: {
+        count,
+        totalChanged: changed,
+        ...(compared ? { deltaCount: count - prev.count, deltaChanged: changed - prev.totalChanged } : {}),
+      },
+      enumerable: true,
+      writable: true,
+      configurable: true,
+    });
+  }
+  const rows = list.map(c => {
+    const pName = profileName(c.profile);
+    const key = `${c.state}::${pName}`;
+    const prevChanged = prevByKey.get(key);
+    const totalPixels = c.pixels.totalPixels ?? cropTotalPixels(c.pixels);
+    const changedPercent = c.pixels.changedPercent ?? (totalPixels ? Number(((c.pixels.changed / totalPixels) * 100).toFixed(4)) : 0);
+    return {
+      state: c.state,
+      profile: pName,
+      changed: c.pixels.changed,
+      totalPixels,
+      changedPercent,
+      maxChannelDelta: c.pixels.maxChannelDelta,
+      v138Sha256: c.pixels.v138Sha256 ?? null,
+      kitSha256: c.pixels.kitSha256 ?? null,
+      ...(compared ? { deltaChanged: prevChanged === undefined ? null : c.pixels.changed - prevChanged } : {}),
+    };
+  });
+  return {
+    component: componentId ?? null,
+    browser: browser ?? null,
+    count: list.length,
+    totalChanged,
+    compared,
+    coverageChanged,
+    comparisonNote,
+    previousCount: compared ? previousCount : null,
+    previousTotalChanged: compared ? previousTotalChanged : null,
+    deltaCount: compared ? list.length - previousCount : null,
+    deltaChanged: compared ? totalChanged - previousTotalChanged : null,
+    byState,
+    captures: rows,
+  };
+}
+
+/** Loads an explicit --previous summary.json (or directory containing summary.json) for A48 comparison. */
+export function loadPreviousSummary(previousArg) {
+  if (!previousArg) return null;
+  const resolved = path.resolve(previousArg);
+  let file = resolved;
+  try {
+    if (statSync(resolved).isDirectory()) file = path.join(resolved, "summary.json");
+  } catch {
+    throw new Refusal(`Cannot read --previous ${previousArg}`);
+  }
+  try {
+    const parsed = JSON.parse(readFileSync(file, "utf8"));
+    const problem = previousSummaryProblem(parsed);
+    if (problem) throw new Error(problem);
+    return parsed;
+  } catch (error) {
+    throw new Refusal(`Cannot read --previous ${file}: ${error.message}`);
+  }
 }
 
 const cell = value => String(value ?? "").replaceAll("|", "\\|").replaceAll("\n", " ");
@@ -517,19 +906,32 @@ export function matrixName(options, states, allStates = states) {
 }
 
 /** One Markdown table for the run; its first line names the matrix run. */
-export function summaryMarkdown({ component, options, states, allStates = Object.keys(component.states ?? {}), captures, verdict, fonts }) {
+export function summaryMarkdown({ component, options, states, allStates = Object.keys(component.states ?? {}), captures, verdict, fonts, browser, previous }) {
+  const passCount = captures.filter(c => c.pass).length;
+  const matrix = matrixName(options, states, allStates);
+  const rasterSummary = summarizeRasterOnly(captures, { componentId: component.id, browser, previous, states, matrix });
+  const notComparable = captures.filter(c => Boolean(c.notComparable));
+  const failCount = captures.filter(c => !c.pass && !c.notComparable).length;
+  const resultParts = [`${passCount} of ${captures.length} captures pass`];
+  if (rasterSummary.count) resultParts[0] += ` (${rasterSummary.count} raster-only)`;
+  if (notComparable.length) resultParts.push(`${notComparable.length} ${NOT_COMPARABLE_OVERFLOW}`);
+  if (failCount) resultParts.push(`${failCount} fail`);
   const lines = [
     `# v1.38 parity: ${component.kit.component}: ${matrixName(options, states, allStates)}`,
     "",
     `Route ${component.route} (v1.38 #${component.v138.hash}); kit ${component.kit.fixture}.` +
       (options.breakKitBorder ? " The kit border was deliberately widened by 1 px (--break-kit-border)." : ""),
-    `Result: **${verdict.pass ? "PASS" : "FAIL"}**, ${captures.filter(c => c.pass).length} of ${captures.length} captures pass.`,
+    `Result: **${verdict.pass ? "PASS" : "FAIL"}**, ${resultParts.join(", ")}.`,
     ...(fonts ? [`Fonts: ${fonts}`] : []),
     "",
     "| State | Profile | Values | Pixels | Allowed (ruling) | Unexpected | Result |",
     "|---|---|---|---|---|---|---|",
   ];
   for (const c of captures) {
+    if (c.notComparable) {
+      lines.push(`| ${cell(c.state)} | ${cell(profileName(c.profile))} | – | – | – | – | ${NOT_COMPARABLE_OVERFLOW} |`);
+      continue;
+    }
     const unexpected = c.error ? `error: ${c.error}` :
       c.unexpected.map(d => d.property === "pixels" ?
         `pixels: ${d.changed} changed (${d.v138} vs ${d.kit}${d.v138Sha256 ? `, v1.38 sha256 ${d.v138Sha256}` : ""}` +
@@ -538,8 +940,58 @@ export function summaryMarkdown({ component, options, states, allStates = Object
         `${d.part} ${d.property}: ${d.v138} vs ${d.kit}`).join("; ");
     const allowed = (c.allowed ?? []).map(d => `${d.part} ${d.property} (${d.ruling})`).join("; ");
     const values = c.error ? "–" : c.differences.length ? `${c.differences.length} differ` : "equal";
-    const pixels = c.error ? "–" : c.pixels.changed ? `${c.pixels.changed} changed` : "0 changed";
-    lines.push(`| ${cell(c.state)} | ${cell(profileName(c.profile))} | ${values} | ${pixels} | ${cell(allowed) || "–"} | ${cell(unexpected) || "–"} | ${c.pass ? "pass" : "FAIL"} |`);
+    const pixels = c.error ? "–" :
+      c.status === "raster-only" ?
+        `${c.pixels.changed} changed (max channel delta ${c.pixels.maxChannelDelta}` +
+          `${c.pixels.v138Sha256 ? `, v1.38 sha256 ${c.pixels.v138Sha256}` : ""}` +
+          `${c.pixels.kitSha256 ? `, kit sha256 ${c.pixels.kitSha256}` : ""})` :
+        c.pixels.changed ? `${c.pixels.changed} changed` : "0 changed";
+    const statusLabel = c.status ?? (c.pass ? "pass" : "FAIL");
+    lines.push(`| ${cell(c.state)} | ${cell(profileName(c.profile))} | ${values} | ${cell(pixels)} | ${cell(allowed) || "–"} | ${cell(unexpected) || "–"} | ${statusLabel} |`);
+  }
+  if (captures.length > 0 || (rasterSummary.compared && rasterSummary.previousCount > 0)) {
+    const idLabel = component.id ?? component.kit.component;
+    const compDelta = rasterSummary.compared ?
+      `${rasterSummary.comparisonNote}: ${signed(rasterSummary.deltaCount)} ${Math.abs(rasterSummary.deltaCount) === 1 ? "capture" : "captures"}, ${signed(rasterSummary.deltaChanged)} changed px` :
+      rasterSummary.comparisonNote;
+    lines.push(
+      "",
+      "## Raster-only captures (A48)",
+      "",
+      `Component ${idLabel}: ${plural(rasterSummary.count, "raster-only capture")} (${rasterSummary.totalChanged} changed px); ${compDelta}.`,
+    );
+    for (const [state, info] of Object.entries(rasterSummary.byState)) {
+      const stateDelta = rasterSummary.compared ?
+        ` (vs previous: ${signed(info.deltaCount)} ${Math.abs(info.deltaCount) === 1 ? "capture" : "captures"}, ${signed(info.deltaChanged)} changed px)` :
+        "";
+      lines.push(`- state ${state}: ${plural(info.count, "capture")}, ${info.totalChanged} changed px${stateDelta}`);
+    }
+    if (rasterSummary.captures.length) {
+      lines.push(
+        "",
+        "| State | Profile | Changed | Share | Max delta | v1.38 sha256 | kit sha256 | Delta vs previous |",
+        "|---|---|---|---|---|---|---|---|",
+      );
+      for (const row of rasterSummary.captures) {
+        const delta = !rasterSummary.compared ? "–" : row.deltaChanged === null ? "new" : `${signed(row.deltaChanged)} px`;
+        lines.push(`| ${cell(row.state)} | ${cell(row.profile)} | ${row.changed} | ${row.changedPercent}% | ${row.maxChannelDelta} | ${cell(row.v138Sha256 ?? "–")} | ${cell(row.kitSha256 ?? "–")} | ${delta} |`);
+      }
+    }
+  }
+  if (notComparable.length) {
+    lines.push(
+      "",
+      `## Not comparable (crop exceeds viewport)`,
+      "",
+      "These captures were not compared, never count as passes, and cannot be pinned (A32.4).",
+      "",
+      "| State | Profile | Side | Crop | Viewport |",
+      "|---|---|---|---|---|",
+    );
+    for (const c of notComparable) {
+      const { side, clip, viewport } = c.notComparable;
+      lines.push(`| ${cell(c.state)} | ${cell(profileName(c.profile))} | ${cell(side ?? "–")} | ${clip ? `${clip.width}x${clip.height}` : "–"} | ${viewport ? `${viewport.width}x${viewport.height}` : "–"} |`);
+    }
   }
   if (verdict.problems.length) lines.push("", ...verdict.problems.map(problem => `- ${problem}`));
   return lines.join("\n") + "\n";
