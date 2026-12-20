@@ -802,49 +802,56 @@ describe("J3Code inline mode", () => {
     expect(document.body.querySelector(".j3-code--copy-result")).toBeNull();
     pendingWrapper.unmount();
 
-    // 9. Fallthrough attributes added after mounting with empty attrs stay reactive on block and inline J3Code (a5.1).
+    // 9. Fallthrough attributes absent at mount stay reactive when added later on block and inline J3Code (a5.1, a6.1).
     const vue = await import("vue");
-    const dynBlockDescribedBy = vue.ref<string | undefined>(undefined);
+    const dynBlockExtra = vue.ref<Record<string, string>>({});
     const dynBlockWrapper = mount(
       {
         components: { J3Code },
-        setup: () => ({ dynBlockDescribedBy }),
-        template: `<J3Code label="block.ts" lang="ts" text="const a = 1;" :aria-describedby="dynBlockDescribedBy" />`,
+        setup: () => ({ dynBlockExtra }),
+        template: `<J3Code label="block.ts" lang="ts" text="const a = 1;" v-bind="dynBlockExtra" />`,
       },
       { attachTo: document.body },
     );
     expect(dynBlockWrapper.find(".j3-code").attributes("aria-describedby")).toBeUndefined();
-    dynBlockDescribedBy.value = "block-hint";
+    dynBlockExtra.value = { "aria-describedby": "block-hint" };
     await flushAsync();
     expect(dynBlockWrapper.find(".j3-code").attributes("aria-describedby")).toBe("block-hint");
     dynBlockWrapper.unmount();
 
-    const dynInlineId = vue.ref<string | undefined>(undefined);
+    const dynInlineExtra = vue.ref<Record<string, string>>({});
     const dynInlineWrapper = mount(
       {
         components: { J3Code },
-        setup: () => ({ dynInlineId }),
-        template: `<J3Code inline text="chip-val" :id="dynInlineId" />`,
+        setup: () => ({ dynInlineExtra }),
+        template: `<J3Code inline text="chip-val" v-bind="dynInlineExtra" />`,
       },
       { attachTo: document.body },
     );
     expect(dynInlineWrapper.find("code.j3-code--inline").attributes("id")).toBeUndefined();
-    dynInlineId.value = "late-chip-id";
+    dynInlineExtra.value = { id: "late-chip-id" };
     await flushAsync();
     expect(dynInlineWrapper.find("code.j3-code--inline").attributes("id")).toBe("late-chip-id");
     dynInlineWrapper.unmount();
 
-    // 10. Reordering tabs while a surviving tab holds focus preserves focus on that tab (a5.2).
+    // 10. Reordering tabs restores focus if DOM patching dropped it, without overriding deliberate parent focus transfers (a5.2, a6.2).
     const reorderTabs = vue.ref([
       { label: "A", lang: "ts", text: "const a = 1;" },
       { label: "B", lang: "ts", text: "const b = 2;" },
       { label: "C", lang: "ts", text: "const c = 3;" },
     ]);
+    let moveFocusToSibling = false;
     const reorderWrapper = mount(
       {
         components: { J3Code },
-        setup: () => ({ reorderTabs }),
-        template: `<J3Code label="Reorder.vue" :tabs="reorderTabs" />`,
+        setup() {
+          const sibling = vue.ref<HTMLButtonElement | null>(null);
+          vue.onUpdated(() => {
+            if (moveFocusToSibling) sibling.value?.focus();
+          });
+          return { reorderTabs, sibling };
+        },
+        template: `<div><J3Code label="Reorder.vue" :tabs="reorderTabs" /><button ref="sibling" type="button" class="sibling-btn">Next</button></div>`,
       },
       { attachTo: document.body },
     );
@@ -852,11 +859,26 @@ describe("J3Code inline mode", () => {
     await tabB.trigger("click");
     tabB.element.focus();
     expect(document.activeElement).toBe(tabB.element);
+    // Simulate a real browser dropping focus to document.body when Vue moves the focused tab via insertBefore.
+    const tablistEl = reorderWrapper.find<HTMLElement>(".j3-code-tabs").element;
+    const origInsertBefore = tablistEl.insertBefore.bind(tablistEl);
+    tablistEl.insertBefore = function <T extends Node>(node: T, child: Node | null): T {
+      const moved = origInsertBefore(node, child);
+      if ((document.activeElement as Node | null) === node) (node as unknown as HTMLElement).blur();
+      return moved;
+    };
     reorderTabs.value = [reorderTabs.value[1], reorderTabs.value[0], reorderTabs.value[2]];
     await flushAsync();
     const reorderedActive = reorderWrapper.find<HTMLButtonElement>('.j3-code-tab[aria-selected="true"]');
     expect(reorderedActive.text()).toBe("B");
     expect(document.activeElement).toBe(reorderedActive.element);
+
+    // When a parent onUpdated hook deliberately moves focus to an adjacent control during reorder, J3Code must not steal it back.
+    moveFocusToSibling = true;
+    reorderTabs.value = [reorderTabs.value[1], reorderTabs.value[0], reorderTabs.value[2]];
+    await flushAsync();
+    const siblingBtn = reorderWrapper.find<HTMLButtonElement>(".sibling-btn").element;
+    expect(document.activeElement).toBe(siblingBtn);
     reorderWrapper.unmount();
 
     // 11. Native dialog.close() restores the live scroll offset even when no scroll event fired after the last change (a5.3).

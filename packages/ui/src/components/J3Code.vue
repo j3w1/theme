@@ -497,12 +497,17 @@ watch(
       void nextTick(() => {
         const nextTablist = activeBlockRoot()?.querySelector<HTMLElement>(".j3-code-tabs");
         if (!nextTablist) return;
+        const doc = nextTablist.ownerDocument;
         const nextRootNode = nextTablist.getRootNode();
-        const nextActive =
+        const rootActive =
           (nextRootNode && "activeElement" in nextRootNode
             ? (nextRootNode as Document | ShadowRoot).activeElement
-            : nextTablist.ownerDocument.activeElement) ?? null;
-        if (!nextActive || !nextTablist.contains(nextActive)) {
+            : doc.activeElement) ?? null;
+        const docActive = doc.activeElement ?? null;
+        const focusLost =
+          (rootActive === null || rootActive === doc.body || rootActive === doc.documentElement) &&
+          (docActive === null || docActive === doc.body || docActive === doc.documentElement);
+        if (focusLost) {
           const surviving = nextTablist.querySelectorAll<HTMLElement>(".j3-code-tab")[targetIndex];
           surviving?.focus({ preventScroll: true });
         }

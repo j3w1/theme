@@ -86,6 +86,7 @@ describe("@j3w1/ui/code optional Shiki subpath", () => {
     expect(docstringSpans.map((s) => s.text).join("")).toContain('"""Explain f."""');
     for (const s of docstringSpans) {
       expect(s.style).toContain("var(--j3-code-token-comment)");
+      expect(s.style).toMatch(/font-style:\s*italic/);
       expect(s.style).not.toContain("var(--j3-code-token-string)");
     }
     const returnStr = pySpans.find((s) => s.text.includes("ok"));
