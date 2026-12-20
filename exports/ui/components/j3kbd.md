@@ -4,6 +4,8 @@ Theme 5.0.0-alpha.0 · Text and content > Text
 
 [Documentation](https://j3w1.github.io/theme/components/j3kbd/)
 
+Show a single physical key inside a shortcut.
+
 ## Example
 
 ```vue
@@ -16,6 +18,24 @@ import { J3Kbd } from "@j3w1/ui";
   <p>Held: <J3Kbd pressed>Shift</J3Kbd> · Showcase: <J3Kbd variant="lit">Esc</J3Kbd></p>
 </template>
 ```
+
+## Usage
+
+Render each key separately. Use the default black cap in a shortcut. Choose the lit variant only when the key itself needs emphasis.
+
+### Do and don't
+
+- Do: Use J3Kbd consistently in command palettes, menus, search bars, and keyboard tables.
+- Don't: Don’t fall back to raised grey keycaps or remove the dark #050303 cap contrast.
+
+### On phones
+
+Key names remain readable hints. The nearby control performs the action on touch.
+
+## States
+
+- Rest · black face
+- Pressed · 1 px sink
 
 ## Keyboard
 
@@ -62,3 +82,9 @@ Import from `@j3w1/ui`.
 - `--v5-size-key-radius`
 - `--v5-type-font-caption`
 - `--v5-type-mono`
+
+## Related
+
+- [J3Text](https://j3w1.github.io/theme/components/j3text/)
+- [J3Prose](https://j3w1.github.io/theme/components/j3prose/)
+- [J3Match](https://j3w1.github.io/theme/components/j3match/)

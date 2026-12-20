@@ -4,6 +4,8 @@ Theme 5.0.0-alpha.0 · Data display > Lists
 
 [Documentation](https://j3w1.github.io/theme/components/j3virtuallist/)
 
+Render only the visible slice of a large fixed-height list.
+
 ## Example
 
 ```vue
@@ -23,6 +25,24 @@ const shown = ref<J3VirtualListRange>({ start: 0, end: 0 });
   <p>Drawing rows {{ shown.start + 1 }} to {{ shown.end }} of {{ orders.length }}</p>
 </template>
 ```
+
+## Usage
+
+Choose an item height that fits one row without wrapping. Increase overscan for quick scrolling and inspect the range event.
+
+### Do and don't
+
+- Do: Use J3VirtualList whenever a table, chat log, or list can exceed 200 rows.
+- Don't: Don’t mount 5,000 unvirtualised DOM rows inside a settings or log pane.
+
+### On phones
+
+Only nearby rows mount as you scroll through a long list.
+
+## States
+
+- Windowed rows
+- Empty list
 
 ## Keyboard
 
@@ -71,3 +91,9 @@ Import from `@j3w1/ui`.
 - `--color-v5-zebra`
 - `--v5-size-hair`
 - `--v5-size-space-8`
+
+## Related
+
+- J3List
+- J3ListRow
+- J3ActivityRow

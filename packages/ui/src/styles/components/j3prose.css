@@ -1,0 +1,370 @@
+/* J3Prose, rules type sizes and type reading: one document style for all reading text, rebuilt from v5 roles with the
+   values of v1.38's final cascade (measured in Chromium at 1440, DPR 1). The root holds
+   the colour and size roles; the element rules run in a scope that stops at any other kit component, so a component
+   placed in the default slot keeps its own look. D-061 keeps the exact v1.38 rem products for Compact (html:5808)
+   and the code block and bar (html:3270–3271). */
+@layer j3.components {
+  .j3-prose {
+    --_j3-prose-body: var(--color-v5-text);
+    --_j3-prose-em: var(--color-v5-bright);
+    --_j3-prose-heading: var(--color-v5-heading);
+    --_j3-prose-marker: var(--color-v5-subtle);
+    --_j3-prose-link: var(--color-v5-link);
+    --_j3-prose-quote: var(--color-v5-primary);
+    --_j3-prose-title-line: var(--color-v5-title-line);
+    --_j3-prose-code: var(--color-v5-bright);
+    --_j3-prose-code-tint: var(--color-v5-inline-tint);
+    --_j3-prose-code-frame: var(--color-v5-inline-frame);
+    --_j3-prose-canvas: var(--color-v5-canvas);
+    --_j3-prose-header-line: var(--color-v5-structure);
+    --_j3-prose-row-line: var(--color-v5-hairline);
+    --_j3-prose-header-separator: var(--color-v5-header-separator);
+    --_j3-prose-zebra: var(--color-v5-zebra);
+    --_j3-prose-focus: var(--color-v5-focus);
+    --_j3-prose-measure: var(--measure);
+    --_j3-prose-hair: var(--hair);
+    --_j3-prose-underline: var(--link-underline-width);
+    --_j3-prose-icon-gap: var(--v5-size-link-icon-gap);
+    --_j3-prose-ring: var(--v5-size-hair);
+    --_j3-prose-h1: var(--v5-type-font-h1);
+    --_j3-prose-h2: var(--v5-type-font-h2);
+    --_j3-prose-h3: var(--v5-type-font-h3);
+    --_j3-prose-h4: var(--v5-type-font-h4);
+    --_j3-prose-heading-leading: var(--v5-type-leading-heading);
+    --_j3-prose-inline: var(--v5-type-font-inline);
+    --_j3-prose-table-size: var(--v5-type-font-ui);
+    --_j3-prose-table-leading: var(--v5-type-leading-ui);
+    --_j3-prose-caption: var(--v5-type-font-caption);
+    --_j3-prose-flow: var(--v5-size-space-12);
+    --_j3-prose-item: var(--v5-size-space-6);
+    --_j3-prose-rule-gap: var(--v5-size-space-8);
+    --_j3-prose-quote-pad: var(--v5-size-space-2);
+    --_j3-prose-quote-bar: var(--v5-size-space-4);
+    --_j3-prose-cell-y: var(--v5-size-space-6);
+    --_j3-prose-cell-x: var(--v5-size-space-12);
+    display: block;
+    box-sizing: border-box;
+    max-width: var(--_j3-prose-measure);
+    color: var(--_j3-prose-body);
+    font-family: var(--v5-type-mono);
+    font-size: var(--v5-type-font-reading);
+    font-weight: 400;
+    line-height: var(--v5-type-leading-reading);
+  }
+  /* Compact (cards): v1.38's held compact state sets the root's own text to 12 / 18 px with 6 px padding; paragraphs,
+     list items and quotes keep the reading size, as they do in v1.38. */
+  .j3-prose--compact {
+    padding: var(--v5-size-space-6);
+    font-size: calc(0.923077rem * 0.8125);
+    line-height: calc(1.384615rem * 0.8125);
+  }
+  /* Paragraphs, lists, quotes, tables, code and callouts follow each other 12 px apart. Ruling A23: a component placed
+     in the prose is never styled by it, so its root takes the gap only where it sets no margin of its own. A kit
+     component root carries data-j3-cmp; J3Button's root carries none, so it is named by its own class. The
+     v-j3-selectable directive marks plain elements too, so its attribute never ends the prose. */
+  .j3-prose > * + :not([data-j3-cmp], .j3-button) { margin-block-start: var(--_j3-prose-flow); }
+  .j3-prose > :first-child:not([data-j3-cmp], .j3-button) { margin-block-start: 0; }
+  :where(.j3-prose > * + :is([data-j3-cmp], .j3-button)) { margin-block-start: var(--_j3-prose-flow); }
+
+  @scope (.j3-prose) to (:is([data-j3-cmp], .j3-button):not(.j3-prose-table, .j3-prose-code-scroll)) {
+    /* The scope ends at every component root but the prose's own scroll areas (ruling A23), so a slotted component's
+       headings, paragraphs and parts keep their own look. */
+    :scope.j3-prose :is(p, li, blockquote) {
+      max-width: var(--_j3-prose-measure);
+      color: var(--_j3-prose-body);
+      font-size: var(--v5-type-font-reading);
+      line-height: var(--v5-type-leading-reading);
+    }
+    /* Margins stay below the 12 px flow between the root's children, so they are written without specificity. */
+    :where(:scope.j3-prose) :is(p, blockquote, ul, ol) { margin-block: 0; }
+    :where(:scope.j3-prose) p + p { margin-block-start: var(--_j3-prose-flow); }
+    :scope.j3-prose :is(strong, b) { color: var(--_j3-prose-body); font-weight: 700; }
+    :scope.j3-prose :is(em, i) { color: var(--_j3-prose-em); font-style: italic; }
+    :scope.j3-prose small { color: var(--_j3-prose-marker); font-size: var(--_j3-prose-caption); }
+    :scope.j3-prose :is(h1, h2, h3, h4, h5, h6) { color: var(--_j3-prose-heading); font-weight: 700; }
+    :scope.j3-prose :is(h1, h2, h3, h4) { line-height: var(--_j3-prose-heading-leading); }
+    :where(:scope.j3-prose) :is(h1, h2, h3, h4, h5, h6) { margin-inline: 0; }
+    :where(:scope.j3-prose) h1 { margin-block: 0; }
+    :scope.j3-prose h1 { font-size: var(--_j3-prose-h1); }
+    :scope.j3-prose h2 { font-size: var(--_j3-prose-h2); }
+    :scope.j3-prose h3 { font-size: var(--_j3-prose-h3); }
+    :scope.j3-prose h4 { font-size: var(--_j3-prose-h4); }
+    /* H5 and H6 keep v1.38's browser sizes and bottom margins in em, so they follow the text they sit in, and the
+       inherited line height. */
+    :scope.j3-prose h5 { font-size: 0.83em; }
+    :scope.j3-prose h6 { font-size: 0.67em; }
+    :where(:scope.j3-prose) :is(h2, h3, h4, h5, h6) { margin-block: var(--_j3-prose-flow); }
+    :where(:scope.j3-prose) h5 { margin-block-end: 1.67em; }
+    :where(:scope.j3-prose) h6 { margin-block-end: 2.33em; }
+    /* The H2 and rule title lines (D-058): the full width at the bottom, one device pixel, as J3PageHeader draws its
+       level 2 line. The H2 keeps 8 px under its text for it. */
+    :scope.j3-prose h2 { position: relative; padding-block-end: var(--_j3-prose-rule-gap); }
+    :scope.j3-prose hr { position: relative; height: 1px; border: 0; background: none; }
+    :where(:scope.j3-prose) hr { margin: var(--v5-size-space-16) 0; }
+    :scope.j3-prose :is(h2, hr)::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      height: 1px;
+      background: var(--_j3-prose-title-line);
+      pointer-events: none;
+    }
+    /* A29: title lines follow the hairline steps, one device pixel at 1.25, 1.5 and 1.75 dppx too (v1.38 draws them
+       only at 2 and 3). */
+    @media (min-resolution: 1.25dppx) {
+      :scope.j3-prose :is(h2, hr)::after { transform: scaleY(calc(1 / 1.25)); transform-origin: center bottom; }
+    }
+    @media (min-resolution: 1.5dppx) {
+      :scope.j3-prose :is(h2, hr)::after { transform: scaleY(calc(1 / 1.5)); transform-origin: center bottom; }
+    }
+    @media (min-resolution: 1.75dppx) {
+      :scope.j3-prose :is(h2, hr)::after { transform: scaleY(calc(1 / 1.75)); transform-origin: center bottom; }
+    }
+    @media (min-resolution: 2dppx) {
+      :scope.j3-prose :is(h2, hr)::after { transform: scaleY(0.5); transform-origin: center bottom; }
+    }
+    @media (min-resolution: 3dppx) {
+      :scope.j3-prose :is(h2, hr)::after { transform: scaleY(0.3334); transform-origin: center bottom; }
+    }
+    :scope.j3-prose :is(ul, ol) { padding-inline-start: 2ch; }
+    :scope.j3-prose :is(ul, ol) > li + li { margin-block-start: var(--_j3-prose-item); }
+    :scope.j3-prose :is(ul, ol) > li::marker { color: var(--_j3-prose-marker); }
+    :where(:scope.j3-prose) blockquote { margin-inline: 0; }
+    :scope.j3-prose blockquote {
+      padding: var(--_j3-prose-quote-pad) 0 var(--_j3-prose-quote-pad) 14px;
+      border: 0;
+      border-inline-start: var(--_j3-prose-quote-bar) solid var(--_j3-prose-quote);
+    }
+    :scope.j3-prose blockquote > * + * { margin-block-start: var(--_j3-prose-flow); }
+    /* Inline code: the bright chip on the inline tint with a 1 px inset frame, which keeps the text's advance. */
+    :scope.j3-prose :not(pre) > code {
+      display: inline;
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
+      padding: 0.1em 0.3em;
+      border: 0;
+      border-radius: 2px;
+      background: var(--_j3-prose-code-tint);
+      box-shadow: inset 0 0 0 var(--_j3-prose-ring) var(--_j3-prose-code-frame);
+      color: var(--_j3-prose-code);
+      font-family: var(--v5-type-mono);
+      font-size: var(--_j3-prose-inline);
+      font-weight: 400;
+      line-height: inherit;
+      white-space: normal;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+    :scope.j3-prose a :not(pre) > code { padding: 0; background: none; box-shadow: none; color: inherit; }
+    /* Links (rule link text): v5 link red with a one-screen-pixel underline at 60 %, full red on hover and focus. */
+    :scope.j3-prose a[href]:is(.j3-prose-link, :not([class])) {
+      --_j3-prose-ink: color-mix(in srgb, var(--_j3-prose-link) 60%, transparent);
+      inline-size: fit-content;
+      padding-block: 0.2em;
+      color: var(--_j3-prose-link);
+      text-decoration: none;
+      outline: 0;
+    }
+    :scope.j3-prose a[href]:is(.j3-prose-link, :not([class])):is(:hover, :focus) { --_j3-prose-ink: var(--_j3-prose-link); }
+    :scope.j3-prose a[href]:is(.j3-prose-link, :not([class])):active { opacity: 0.8; }
+    :scope.j3-prose a[href]:is(.j3-prose-link, :not([class])):focus-visible {
+      outline: var(--_j3-prose-ring) solid var(--_j3-prose-focus);
+      outline-offset: 2px;
+    }
+    :scope.j3-prose :is(a[href]:not([class]), .j3-prose-ink) {
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
+      padding-block: 0.2em;
+      background-image: linear-gradient(var(--_j3-prose-ink) 0 var(--_j3-prose-underline), transparent var(--_j3-prose-underline));
+      background-size: calc(100% - 0.25em) 8px;
+      background-position: 0.125em calc(50% + 0.36em + 0.24em + 4px);
+      background-repeat: no-repeat;
+      background-origin: content-box;
+    }
+    /* v1.38 html:5340-5346. Paragraph and list links drop block padding and move the underline on phones and narrow viewports. */
+    @media (pointer: coarse), (max-width: 800px) {
+      :scope.j3-prose :is(p, li) a[href]:is(.j3-prose-link, :not([class])),
+      :scope.j3-prose :is(p, li) a[href].j3-prose-link .j3-prose-ink {
+        display: inline;
+        vertical-align: baseline;
+        padding: 0;
+        margin-block: 0;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        background-position: 0.125em calc(100% + 7px);
+      }
+    }
+    :scope.j3-prose .j3-prose-out {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      margin-inline-start: var(--_j3-prose-icon-gap);
+      vertical-align: -0.11em;
+    }
+    /* v1.38 paints the arrow as a mask (html:3248). An inline path alone snaps differently at fractional
+       scales. Keep the SVG for forced colours, where the browser may suppress a background fill. */
+    @media (forced-colors: none) {
+      :scope.j3-prose .j3-prose-out {
+        stroke: none;
+        background: currentColor;
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww%2Ew3%2Eorg%2F2000%2Fsvg' viewBox='0 0 12 12'%3E%3Cpath d='M1 11L11 1M2 1h9v9' fill='none' stroke='currentColor' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") left center / 70% 70% no-repeat;
+      }
+    }
+    @media (forced-colors: active) {
+      :scope.j3-prose a[href]:is(.j3-prose-link, :not([class])) { --_j3-prose-ink: LinkText; }
+    }
+    /* Tables (rule table lines): ui text, one header line, hairlines between short bodies, zebra from 6 rows. */
+    :scope.j3-prose table {
+      width: 100%;
+      border: 0;
+      border-collapse: separate;
+      border-spacing: 0;
+      background: transparent;
+      color: var(--_j3-prose-body);
+      font: 400 var(--_j3-prose-table-size) / var(--_j3-prose-table-leading) var(--v5-type-mono);
+      font-variant-numeric: tabular-nums;
+    }
+    :scope.j3-prose :is(th, td) {
+      padding: var(--_j3-prose-cell-y) var(--_j3-prose-cell-x);
+      border: 0;
+      background: transparent;
+      color: var(--_j3-prose-body);
+      font: inherit;
+      text-align: start;
+      vertical-align: middle;
+    }
+    :scope.j3-prose th { color: var(--_j3-prose-marker); font-size: var(--_j3-prose-caption); font-weight: 400; }
+    /* One flexible column, the last: the others fit their content on one line. */
+    :scope.j3-prose :is(th, td):not(:last-child) { width: 1px; white-space: nowrap; overflow-wrap: normal; word-break: normal; }
+    :scope.j3-prose :is(th, td):last-child { min-width: 10ch; }
+    /* v1.38 html:5184 and html:5351. Keep horizontal table swipes from chaining and let the sticky first column share the width on touch. */
+    @media (pointer: coarse) {
+      :scope.j3-prose .j3-prose-table > .j3-scroll-area-viewport { overscroll-behavior-inline: contain; }
+      :scope.j3-prose .j3-prose-table :is(th, td):first-child:not(:last-child) {
+        width: auto;
+        min-width: min(12ch, 38vw);
+        max-width: min(28ch, 40vw);
+        white-space: normal;
+        overflow-wrap: break-word;
+      }
+    }
+    :scope.j3-prose tr { position: relative; }
+    :scope.j3-prose thead > tr:first-child > th:not(:first-child) { position: relative; }
+    :scope.j3-prose :is(th, td):first-child { position: sticky; inset-inline-start: 0; z-index: 1; background-color: var(--_j3-prose-canvas); }
+    :scope.j3-prose :is(thead > tr:first-child, tbody:not(:has(tr:nth-child(6))) tr:not(:last-child))::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      z-index: 2;
+      height: var(--v5-size-hair);
+      background: var(--_j3-prose-header-line);
+      pointer-events: none;
+    }
+    :scope.j3-prose tbody:not(:has(tr:nth-child(6))) tr:not(:last-child)::after { background: var(--_j3-prose-row-line); }
+    :scope.j3-prose thead > tr:first-child > th + th::before {
+      content: "";
+      position: absolute;
+      inset-block: 25% 1px;
+      inset-inline-start: -1.5px;
+      z-index: 2;
+      width: 3px;
+      --_j3-prose-stop: calc(1px + var(--_j3-prose-hair));
+      background: linear-gradient(to right, transparent 1px, var(--_j3-prose-header-separator) 1px var(--_j3-prose-stop), transparent var(--_j3-prose-stop));
+      pointer-events: none;
+    }
+    :scope.j3-prose tbody:has(tr:nth-child(6)) tr:nth-child(even),
+    :scope.j3-prose tbody:has(tr:nth-child(6)) tr:nth-child(even) > td:first-child { background-color: var(--_j3-prose-zebra); }
+  }
+
+  .j3-prose .j3-prose-table { max-width: 100%; }
+  /* Fenced code, until J3Code (C6): the v1.38 code-block frame, its 28 px bar with the language label, plain text. */
+  .j3-prose .j3-prose-code {
+    position: relative;
+    max-width: 100%;
+    margin-block-end: 14px;
+    border: var(--v5-size-hair) solid var(--color-v5-code-line);
+    background: var(--color-v5-code-surface);
+    color: var(--color-v5-syntax-plain);
+    font: 400 calc(0.923077rem * 0.8125) / calc(1.538462rem * 0.8125) var(--v5-type-mono);
+  }
+  .j3-prose .j3-prose-code-bar {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    min-height: 28px;
+    padding: var(--v5-size-space-4) var(--v5-size-space-4) var(--v5-size-space-4) var(--v5-size-space-12);
+    background: var(--color-v5-strip);
+    color: var(--color-v5-subtle);
+    font-size: calc(0.923077rem * 0.8125);
+    line-height: calc(1.384615rem * 0.8125);
+  }
+  /* The bar's title line (D-058), inset 12 px each side, one device pixel. */
+  .j3-prose .j3-prose-code-bar::after {
+    content: "";
+    position: absolute;
+    inset: auto var(--v5-size-space-12) 0;
+    height: 1px;
+    background: var(--color-v5-title-line);
+    pointer-events: none;
+  }
+  @media (min-resolution: 1.25dppx) {
+    .j3-prose .j3-prose-code-bar::after { transform: scaleY(calc(1 / 1.25)); transform-origin: center bottom; }
+  }
+  @media (min-resolution: 1.5dppx) {
+    .j3-prose .j3-prose-code-bar::after { transform: scaleY(calc(1 / 1.5)); transform-origin: center bottom; }
+  }
+  @media (min-resolution: 1.75dppx) {
+    .j3-prose .j3-prose-code-bar::after { transform: scaleY(calc(1 / 1.75)); transform-origin: center bottom; }
+  }
+  @media (min-resolution: 2dppx) {
+    .j3-prose .j3-prose-code-bar::after { transform: scaleY(0.5); transform-origin: center bottom; }
+  }
+  @media (min-resolution: 3dppx) {
+    .j3-prose .j3-prose-code-bar::after { transform: scaleY(0.3334); transform-origin: center bottom; }
+  }
+  .j3-prose .j3-prose-code-label { min-width: 0; overflow-wrap: anywhere; }
+  .j3-prose .j3-prose-code pre {
+    margin: 0;
+    padding: var(--v5-size-space-8) 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    white-space: pre;
+  }
+  .j3-prose .j3-prose-code pre > code { padding: 0; border: 0; background: none; box-shadow: none; color: inherit; font: inherit; }
+  /* Each code line is at least 20 px tall and 12 px in from each side, as v1.38's are, so a smaller text size keeps the
+     line's height. */
+  .j3-prose .j3-prose-code-line { display: block; min-height: 20px; padding-inline: var(--v5-size-space-12); }
+  /* Callouts: a tint and frame of the kind's ink on the canvas, the title in that ink. */
+  .j3-prose .j3-prose-callout {
+    --_j3-prose-note: var(--color-v5-sky);
+    display: grid;
+    gap: var(--v5-size-space-4);
+    padding: var(--v5-size-space-8) var(--v5-size-space-12);
+    border: var(--v5-size-hair) solid color-mix(in srgb, var(--_j3-prose-note) 30%, var(--color-v5-canvas));
+    background: color-mix(in srgb, var(--_j3-prose-note) 8%, var(--color-v5-canvas));
+    color: var(--color-v5-text);
+  }
+  .j3-prose .j3-prose-callout:is([data-callout="tip"], [data-callout="success"]) { --_j3-prose-note: var(--color-v5-green); }
+  .j3-prose .j3-prose-callout[data-callout="warning"] { --_j3-prose-note: var(--color-v5-gold); }
+  .j3-prose .j3-prose-callout[data-callout="error"] { --_j3-prose-note: var(--color-v5-danger); }
+  .j3-prose .j3-prose-callout > * { margin: 0; }
+  .j3-prose .j3-prose-callout-title {
+    display: flex;
+    align-items: center;
+    gap: var(--v5-size-space-8);
+    color: var(--_j3-prose-note);
+    font-weight: 700;
+  }
+  .j3-prose .j3-prose-glyph { flex: none; margin-inline-end: var(--v5-size-space-6); vertical-align: middle; }
+  /* Task items (ruling A24): a visible, disabled native checkbox in v5 active keeps each item's state, 18 px into the
+     list inset and 6 px before the text. */
+  .j3-prose .j3-prose-task { list-style: none; }
+  .j3-prose .j3-prose-task > input {
+    appearance: auto;
+    margin-inline: -18px var(--v5-size-space-6);
+    accent-color: var(--color-v5-active);
+  }
+}

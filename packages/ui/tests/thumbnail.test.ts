@@ -1,6 +1,4 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { readUiStyles } from "./helpers/styles";
 import { mount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
 import { createSSRApp, h } from "vue";
@@ -8,7 +6,6 @@ import { afterEach, expect, it, vi } from "vitest";
 import UI, { J3Provider, J3Thumbnail } from "../src/index";
 import { THUMBNAIL, thumbnailLabel, thumbnailView } from "../src/metadata/thumbnail";
 
-const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const src = "/scans/receipt-4471.png";
 
 afterEach(() => {
@@ -148,7 +145,7 @@ it("renders on the server without window and hydrates without mismatch warnings"
 });
 
 it("sizes the boxes in CSS from the same constants the metadata documents", () => {
-  const css = readFileSync(path.join(pkgRoot, "src/styles/index.css"), "utf8");
+  const css = readUiStyles();
   const rule = (selector: string) => css.match(new RegExp(`\\n  ${selector.replace(/[.:()-]/g, "\\$&")} \\{([^}]*)\\}`))?.[1] ?? "";
   const root = rule(".j3-thumbnail");
   expect(root.match(/(?:^|;)\s*width:\s*([\d.]+)px/)?.[1]).toBe(String(THUMBNAIL.width));

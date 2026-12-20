@@ -4,6 +4,8 @@ Theme 5.0.0-alpha.0 · Text and content > Text
 
 [Documentation](https://j3w1.github.io/theme/components/j3prose/)
 
+Render reading text in the j3w1 document style: guides, notes, changelogs and Markdown.
+
 ## Example
 
 ```vue
@@ -26,6 +28,24 @@ Every carton gets **one label** and *one mark*. Read [the label guide](#j3barcod
   <J3Prose compact as="section"><p>Review the latest draft before sending it to your supplier.</p></J3Prose>
 </template>
 ```
+
+## Usage
+
+Pass content in the default slot or supply Markdown. Raw HTML appears as text. Code blocks keep their own copy button.
+
+### Do and don't
+
+- Do: Sanitise Markdown HTML before passing to J3Prose so @j3w1/ui stays at zero runtime dependencies.
+- Don't: Don’t bundle a heavy client-side Markdown parser into @j3w1/ui.
+
+### On phones
+
+Keep headings, list markers and body text inside the same reading column.
+
+## States
+
+- Standard (68 ch)
+- Compact (cards)
 
 ## Keyboard
 
@@ -104,3 +124,9 @@ Import from `@j3w1/ui`.
 - `--v5-type-leading-reading`
 - `--v5-type-leading-ui`
 - `--v5-type-mono`
+
+## Related
+
+- [J3Text](https://j3w1.github.io/theme/components/j3text/)
+- [J3Kbd](https://j3w1.github.io/theme/components/j3kbd/)
+- [J3Match](https://j3w1.github.io/theme/components/j3match/)

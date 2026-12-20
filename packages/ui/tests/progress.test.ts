@@ -1,9 +1,7 @@
+import { readUiStyles } from "./helpers/styles";
 import { mount } from "@vue/test-utils";
 import { createSSRApp, h, nextTick } from "vue";
 import { renderToString } from "@vue/server-renderer";
-import { readFileSync } from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { afterEach, expect, it, vi } from "vitest";
 import UI, {
   J3LoadingIndicator,
@@ -14,8 +12,6 @@ import UI, {
   type J3ProgressItem,
 } from "../src/index";
 
-const repoFile = (file: string) =>
-  readFileSync(fileURLToPath(new URL(path.posix.join("../../..", file), import.meta.url)), "utf8");
 
 afterEach(() => {
   vi.useRealTimers();
@@ -312,7 +308,7 @@ it("all four components render on SSR with zero server timers and hydrate withou
 });
 
 it("C3 progress/skeleton CSS uses approved v5 tokens, zero literal colours, and D-061 rem text sizes", () => {
-  const css = repoFile("packages/ui/src/styles/index.css");
+  const css = readUiStyles();
   const start = css.indexOf("/* C3 components (C3 coordinator):");
   expect(start).toBeGreaterThan(-1);
   const block = css.slice(start).replace(/\/\*[\s\S]*?\*\//g, "");

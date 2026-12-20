@@ -4,6 +4,8 @@ Theme 5.0.0-alpha.0 · Overlays > Floating
 
 [Documentation](https://j3w1.github.io/theme/components/j3popover/)
 
+Reveal short contextual details beside a trigger.
+
 ## Example
 
 ```vue
@@ -31,6 +33,24 @@ const open = ref(false);
   </div>
 </template>
 ```
+
+## Usage
+
+Keep actions inside the panel. Escape dismisses it and restores focus. Use a dialog for a blocking decision.
+
+### Do and don't
+
+- Do: Use J3Popover for compact secondary forms, filters, and pickers anchored to a button.
+- Don't: Don’t nest popovers inside popovers or use a popover for destructive confirmations (use J3Dialog).
+
+### On phones
+
+The content opens from the bottom and scrolls inside the sheet.
+
+## States
+
+- Closed trigger
+- Open trigger
 
 ## Keyboard
 
@@ -81,3 +101,8 @@ Import from `@j3w1/ui`.
 - `--v5-motion-motion-regular`
 - `--v5-size-hair`
 - `--v5-type-font-ui`
+
+## Related
+
+- [J3Tooltip](https://j3w1.github.io/theme/components/j3tooltip/)
+- J3HoverCard

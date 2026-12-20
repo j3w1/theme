@@ -32,10 +32,12 @@
     "ui:pack": "node scripts/pack-ui.mjs",
     "ui:proof": "node scripts/verify-clean-install.mjs",
     "ui:parity": "node scripts/tooling/parity.mjs",
+    "ui:parity:allowances": "node scripts/tooling/parity-allowances.mjs",
     "telegram:publish": "node ports/telegram/publish.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
+    "@changesets/cli": "3.2.0",
     "@playwright/test": "1.66.0",
     "@vitejs/plugin-vue": "6.1.1",
     "es-module-lexer": "3.0.6",

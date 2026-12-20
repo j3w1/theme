@@ -4,6 +4,8 @@ Theme 5.0.0-alpha.0 · Text and content > Text
 
 [Documentation](https://j3w1.github.io/theme/components/j3text/)
 
+Give a short line the right typography and semantic weight.
+
 ## Example
 
 ```vue
@@ -19,6 +21,18 @@ import { J3Cluster, J3Stack, J3Text } from "@j3w1/ui";
   </J3Stack>
 </template>
 ```
+
+## Usage
+
+Choose a semantic heading for sections. Use code for an identifier and selectable all for one-click selection.
+
+### On phones
+
+Long text wraps within its column as the reading size increases.
+
+## States
+
+- The component has one state; the examples above show it.
 
 ## Keyboard
 
@@ -66,3 +80,9 @@ Import from `@j3w1/ui`.
 - `--v5-type-font-h4`
 - `--v5-type-leading-heading`
 - `--v5-type-mono`
+
+## Related
+
+- [J3Prose](https://j3w1.github.io/theme/components/j3prose/)
+- [J3Kbd](https://j3w1.github.io/theme/components/j3kbd/)
+- [J3Match](https://j3w1.github.io/theme/components/j3match/)

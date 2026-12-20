@@ -4,6 +4,8 @@ Theme 5.0.0-alpha.0 · Text and content > Text
 
 [Documentation](https://j3w1.github.io/theme/components/j3relativetime/)
 
+Show an elapsed interval while keeping the original instant available.
+
 ## Example
 
 ```vue
@@ -24,6 +26,24 @@ const tagged = Date.UTC(2026, 10, 9, 20, 45);
   </J3Cluster>
 </template>
 ```
+
+## Usage
+
+Focus the time to see its short local time. The display updates in whole minutes.
+
+### Do and don't
+
+- Do: Show short local time on hover and never print raw ISO-8601 strings in UI prose.
+- Don't: Don’t display raw ISO-8601 UTC timestamps directly to users.
+
+### On phones
+
+Focus or tap the time to reveal its full value.
+
+## States
+
+- Relative (recent)
+- Tooltip (short local time)
 
 ## Keyboard
 
@@ -52,3 +72,9 @@ Import from `@j3w1/ui`.
 - `--color-v5-text`
 - `--color-v5-time-rule`
 - `--v5-size-hair`
+
+## Related
+
+- [J3Text](https://j3w1.github.io/theme/components/j3text/)
+- [J3Prose](https://j3w1.github.io/theme/components/j3prose/)
+- [J3Kbd](https://j3w1.github.io/theme/components/j3kbd/)

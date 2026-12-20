@@ -1,0 +1,129 @@
+# @j3w1/ui 5.0.0-alpha.0 — J3Terminal
+
+Theme 5.0.0-alpha.0 · Developer tools > Runtime
+
+[Documentation](https://j3w1.github.io/theme/components/j3terminal/)
+
+Display recorded command output with restrained severity colours.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { J3Terminal, type J3TerminalLine } from "@j3w1/ui";
+
+const lines: J3TerminalLine[] = [
+  { prompt: { user: "j3w1@workstation", path: "~/dev/theme", branch: "v5" }, cmd: "pnpm run test:ui" },
+  {
+    parts: [
+      " ", ["✓", "ok"], " ", ["diff-terminal.test.ts", "hi"], " ", ["+12", "add"], " ", ["−2", "del"], " ", ["0 skipped", "skip"], " ", ["(140 ms)", "dim"],
+    ],
+  },
+  {
+    parts: [
+      " ", ["warn", "warn"], " ", ["fail", "fail"], " ", ["err", "err"], " ", ["error", "error"], " ",
+      ["target", "key"], "=", ['"v5"', "str"], " ", ["jobs", "key"], "=", ["4", "num"], " ", ["strict", "key"], "=", ["true", "bool"], " ",
+      ["https://j3w1.github.io/theme/", "link"],
+    ],
+  },
+  {
+    parts: [
+      " ", ["bold", "bold"], " · ", ["dim", "dim"], " · ", ["italic", "italic"], " · ",
+      ["underline", "underline"], " · ", ["inverse", "inverse"], " · ", ["select", "select"], " · ", ["strikethrough", "strikethrough"],
+    ],
+  },
+  { progress: 75, label: "Packing", detail: "1.4 s" },
+  { blank: true },
+  { level: "ok", text: "Ready for review" },
+];
+</script>
+
+<template>
+  <J3Terminal label="Build output" :lines="lines" :height="240" cursor />
+</template>
+```
+
+## Usage
+
+This is a read-only transcript. Supply a label and separate the severity word from the rest of the line.
+
+### Do and don't
+
+- Do: Use solid 3 px #f73f35 progress bars and A · Ember ANSI tokens inside terminal views.
+- Don't: Don’t use grey ANSI dim text below 4.50:1 contrast or white progress glows.
+
+### On phones
+
+Scroll the transcript inside its panel. The height follows the visible viewport.
+
+## States
+
+- Running (3 px bar)
+- Exit 0
+- Exit 1
+
+## Keyboard
+
+Scrolls inside J3ScrollArea: when lines overflow height (default 240 px), the viewport is one tab stop and arrow keys, Page Up, Page Down, Home, End and Space scroll it natively. Transcript lines add no tab stops of their own.
+
+## Accessibility
+
+Renders a read-only command session transcript inside J3ScrollArea on v5 canvas with a 1 px v5 track frame, 10 / 12 px padding, 12 px content end gutter and tabular 12 / 18 px mono lines (D-061 rem products). Supports plain strings, structured shell prompts (user, path, branch, $ sigil and command), inline ANSI and session tones drawn directly from approved v5 colour roles (no Shiki), determinate inline progress bars (120 x 6 px), blank spacer lines, 7 ch severity level columns with an 8 px end margin, and an optional trailing block cursor (hidden from assistive technology). When running is provided, draws a 3 px indeterminate progressbar inside the bottom edge with role progressbar and aria-label set to running; under prefers-reduced-motion or a provider with motion reduce, the bar becomes a static 100 % bar at 60 % opacity. The scrolling region is named by label (default "Terminal"). Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+- Its scroll area's viewport, when the terminal scrolls (tabindex 0): J3ScrollArea's ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `lines` | `readonly J3TerminalLine[]` | No | — |
+| `label` | `string` | No | `"Terminal"` |
+| `height` | `number` | No | `240` |
+| `cursor` | `boolean` | No | `false` |
+| `running` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `line` | `scope: { line: J3TerminalLine; index: number }` |
+
+## Tokens
+
+- `--color-v5-accent`
+- `--color-v5-active`
+- `--color-v5-bright`
+- `--color-v5-canvas`
+- `--color-v5-danger`
+- `--color-v5-gold`
+- `--color-v5-green`
+- `--color-v5-heading`
+- `--color-v5-money-in`
+- `--color-v5-money-out`
+- `--color-v5-muted`
+- `--color-v5-select`
+- `--color-v5-sky`
+- `--color-v5-syntax-number`
+- `--color-v5-syntax-property`
+- `--color-v5-syntax-string`
+- `--color-v5-terminal-text`
+- `--color-v5-text`
+- `--color-v5-track`
+- `--v5-motion-progress-slide`
+- `--v5-size-gutter`
+- `--v5-size-hair`
+- `--v5-size-progress-height`
+- `--v5-size-space-10`
+- `--v5-size-space-12`
+- `--v5-size-space-2`
+- `--v5-size-space-8`
+- `--v5-type-mono`
+
+## Related
+
+- J3LogViewer
+- J3JsonViewer
+- J3Diagnostics
