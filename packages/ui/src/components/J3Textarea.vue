@@ -19,7 +19,9 @@ const area = useTemplateRef<HTMLTextAreaElement>("area");
 const height = computed(() => `${textareaHeight(props.rows)}px`);
 
 // v-model as defineModel does it: a bound value follows the parent, an unbound one keeps its own.
-const model = useModel(props, "modelValue");
+// Its modifiers are declared, so none reaches the inner control as an attribute: Vue's emit already applies .trim, and
+// .lazy sends the value on change instead of on every keystroke, as on a native input.
+const [model, modifiers] = useModel(props, "modelValue");
 const value = computed(() => model.value ?? "");
 function update(next: string) {
   model.value = next;
@@ -63,7 +65,11 @@ defineExpose({ focus: () => area.value?.focus() });
         :required="wiring.required || undefined"
         :aria-invalid="wiring.invalid || undefined"
         :aria-describedby="wiring.describedBy"
-        @input="update(($event.target as HTMLTextAreaElement).value)"
+        :autocomplete="autocomplete"
+        :name="name"
+        :inputmode="inputmode"
+        @input="modifiers.lazy || update(($event.target as HTMLTextAreaElement).value)"
+        @change="modifiers.lazy && update(($event.target as HTMLTextAreaElement).value)"
         @keydown="keydown"
       ></textarea>
     </div>

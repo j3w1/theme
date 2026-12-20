@@ -57,6 +57,22 @@
         "type": "string",
         "required": false
       },
+      "modelModifiers": {
+        "type": "{ trim?: boolean; lazy?: boolean }",
+        "required": false
+      },
+      "autocomplete": {
+        "type": "string",
+        "required": false
+      },
+      "name": {
+        "type": "string",
+        "required": false
+      },
+      "inputmode": {
+        "type": "\"none\" | \"text\" | \"decimal\" | \"numeric\" | \"tel\" | \"search\" | \"email\" | \"url\"",
+        "required": false
+      },
       "selectable": {
         "type": "boolean | \"all\"",
         "required": false

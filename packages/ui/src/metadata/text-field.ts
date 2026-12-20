@@ -7,6 +7,9 @@ import type { ComponentMetadata } from "./component";
 
 /** The input types a text field takes. Number, date, time and colour have their own fields. */
 export type J3TextFieldType = "text" | "email" | "url" | "tel" | "password" | "search";
+/** The v-model modifiers J3TextField and J3Textarea honour. */
+export interface J3TextModelModifiers { trim?: boolean; lazy?: boolean }
+export type J3TextInputMode = "none" | "text" | "decimal" | "numeric" | "tel" | "search" | "email" | "url";
 
 export interface J3TextFieldProps {
   /** The value, for v-model. Unset reads as empty. */
@@ -29,6 +32,15 @@ export interface J3TextFieldProps {
   loading?: boolean;
   /** The error under the field; marks it invalid and describes the input. */
   error?: string;
+  /** v-model's modifiers, as Vue passes them: trim sends the value without surrounding spaces; lazy sends it on change
+   * instead of on every keystroke. */
+  modelModifiers?: J3TextModelModifiers;
+  /** The browser's autofill hint, the autocomplete attribute ("username", "off" and the like). */
+  autocomplete?: string;
+  /** The name the value submits under in a form. */
+  name?: string;
+  /** The keyboard a phone shows when the type does not imply one, the inputmode attribute. */
+  inputmode?: J3TextInputMode;
   selectable?: J3Selectable;
 }
 
@@ -58,6 +70,10 @@ export const textFieldDefaults = {
   clearable: false,
   loading: false,
   error: undefined,
+  modelModifiers: undefined,
+  autocomplete: undefined,
+  name: undefined,
+  inputmode: undefined,
   selectable: undefined,
 } as const satisfies Partial<J3TextFieldProps>;
 
@@ -73,6 +89,10 @@ export const textFieldMetadata = {
     clearable: { required: false, type: "boolean", default: textFieldDefaults.clearable },
     loading: { required: false, type: "boolean", default: textFieldDefaults.loading },
     error: { required: false, type: "string" },
+    modelModifiers: { required: false, type: "{ trim?: boolean; lazy?: boolean }" },
+    autocomplete: { required: false, type: "string" },
+    name: { required: false, type: "string" },
+    inputmode: { required: false, type: '"none" | "text" | "decimal" | "numeric" | "tel" | "search" | "email" | "url"' },
     selectable: { required: false, type: 'boolean | "all"' },
   },
   slots: { prefix: { props: [] }, suffix: { props: [] } },
@@ -101,6 +121,15 @@ export interface J3TextareaProps {
   maxLength?: number;
   /** The language of the text, for spelling and screen readers. */
   lang?: string;
+  /** v-model's modifiers, as Vue passes them: trim sends the value without surrounding spaces; lazy sends it on change
+   * instead of on every keystroke. */
+  modelModifiers?: J3TextModelModifiers;
+  /** The browser's autofill hint, the autocomplete attribute ("username", "off" and the like). */
+  autocomplete?: string;
+  /** The name the value submits under in a form. */
+  name?: string;
+  /** The keyboard a phone shows when the type does not imply one, the inputmode attribute. */
+  inputmode?: J3TextInputMode;
   selectable?: J3Selectable;
 }
 
@@ -127,6 +156,10 @@ export const textareaDefaults = {
   rows: 3,
   maxLength: undefined,
   lang: undefined,
+  modelModifiers: undefined,
+  autocomplete: undefined,
+  name: undefined,
+  inputmode: undefined,
   selectable: undefined,
 } as const satisfies Partial<J3TextareaProps>;
 
@@ -142,6 +175,10 @@ export const textareaMetadata = {
     rows: { required: false, type: "number", default: textareaDefaults.rows },
     maxLength: { required: false, type: "number" },
     lang: { required: false, type: "string" },
+    modelModifiers: { required: false, type: "{ trim?: boolean; lazy?: boolean }" },
+    autocomplete: { required: false, type: "string" },
+    name: { required: false, type: "string" },
+    inputmode: { required: false, type: '"none" | "text" | "decimal" | "numeric" | "tel" | "search" | "email" | "url"' },
     selectable: { required: false, type: 'boolean | "all"' },
   },
   slots: {},

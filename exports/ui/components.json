@@ -635,6 +635,22 @@
           "required": false,
           "type": "string"
         },
+        "modelModifiers": {
+          "required": false,
+          "type": "{ trim?: boolean; lazy?: boolean }"
+        },
+        "autocomplete": {
+          "required": false,
+          "type": "string"
+        },
+        "name": {
+          "required": false,
+          "type": "string"
+        },
+        "inputmode": {
+          "required": false,
+          "type": "\"none\" | \"text\" | \"decimal\" | \"numeric\" | \"tel\" | \"search\" | \"email\" | \"url\""
+        },
         "selectable": {
           "required": false,
           "type": "boolean | \"all\""
@@ -742,6 +758,22 @@
         "lang": {
           "required": false,
           "type": "string"
+        },
+        "modelModifiers": {
+          "required": false,
+          "type": "{ trim?: boolean; lazy?: boolean }"
+        },
+        "autocomplete": {
+          "required": false,
+          "type": "string"
+        },
+        "name": {
+          "required": false,
+          "type": "string"
+        },
+        "inputmode": {
+          "required": false,
+          "type": "\"none\" | \"text\" | \"decimal\" | \"numeric\" | \"tel\" | \"search\" | \"email\" | \"url\""
         },
         "selectable": {
           "required": false,

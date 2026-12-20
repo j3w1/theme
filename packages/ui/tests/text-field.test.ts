@@ -306,3 +306,40 @@ it("Inside a J3Field the clear × is named Clear and the field's label; alone it
   expect(alone.get(".j3-text-field-clear").attributes("aria-label")).toBe("Clear Release tag");
   expect(alone.get(".j3-text-field-clear").attributes("aria-labelledby")).toBeUndefined();
 });
+
+for (const [name, Control, selector] of [["J3TextField", J3TextField, "input"], ["J3Textarea", J3Textarea, "textarea"]] as const) {
+  it(`${name}: autocomplete, name, inputmode and modelModifiers are declared props; the first three reach the control, the modifiers do not`, () => {
+    const wrapper = mount(Control, {
+      props: { label: "Repository", autocomplete: "username", name: "repo", inputmode: "email", modelModifiers: { trim: true } },
+    });
+    expect(wrapper.props()).toMatchObject({ autocomplete: "username", name: "repo", inputmode: "email", modelModifiers: { trim: true } });
+    const control = wrapper.get(selector);
+    expect(control.attributes()).toMatchObject({ autocomplete: "username", name: "repo", inputmode: "email" });
+    expect(control.attributes("modelmodifiers")).toBeUndefined();
+    expect(wrapper.get(`.j3-${name === "J3TextField" ? "text-field" : "textarea"}`).attributes("modelmodifiers")).toBeUndefined();
+  });
+
+  it(`${name}: v-model.lazy sends the value on change, not on every keystroke`, async () => {
+    const value = ref("");
+    const Host = defineComponent(() => () => h(Control, {
+      label: "Repository", modelValue: value.value, modelModifiers: { lazy: true }, "onUpdate:modelValue": (next: string) => { value.value = next; },
+    }));
+    const wrapper = mount(Host);
+    const control = wrapper.get(selector);
+    (control.element as HTMLInputElement).value = "theme";
+    await control.trigger("input");
+    expect(value.value).toBe("");
+    await control.trigger("change");
+    expect(value.value).toBe("theme");
+  });
+
+  it(`${name}: v-model.trim still strips the outer spaces with the modifiers declared`, async () => {
+    const value = ref("");
+    const Host = defineComponent(() => () => h(Control, {
+      label: "Repository", modelValue: value.value, modelModifiers: { trim: true }, "onUpdate:modelValue": (next: string) => { value.value = next; },
+    }));
+    const wrapper = mount(Host);
+    await wrapper.get(selector).setValue("  theme  ");
+    expect(value.value).toBe("theme");
+  });
+}

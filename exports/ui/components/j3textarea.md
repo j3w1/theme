@@ -53,6 +53,10 @@ Import from `@j3w1/ui`.
 | `rows` | `number` | No | `3` |
 | `maxLength` | `number` | No | — |
 | `lang` | `string` | No | — |
+| `modelModifiers` | `{ trim?: boolean; lazy?: boolean }` | No | — |
+| `autocomplete` | `string` | No | — |
+| `name` | `string` | No | — |
+| `inputmode` | `"none" \| "text" \| "decimal" \| "numeric" \| "tel" \| "search" \| "email" \| "url"` | No | — |
 | `selectable` | `boolean \| "all"` | No | — |
 
 | Event | Payload |

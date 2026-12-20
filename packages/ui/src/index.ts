@@ -19,7 +19,7 @@ import { vJ3Scroll } from "./scroll";
 // C1 components: imports (C1 coordinator).
 import J3Field, { type J3FieldControl, type J3FieldProps } from "./components/J3Field.vue";
 import J3Fieldset, { type J3FieldsetProps } from "./components/J3Fieldset.vue";
-import J3TextField, { type J3TextFieldProps, type J3TextFieldType } from "./components/J3TextField.vue";
+import J3TextField, { type J3TextFieldProps, type J3TextFieldType, type J3TextInputMode, type J3TextModelModifiers } from "./components/J3TextField.vue";
 import J3Textarea, { type J3TextareaProps } from "./components/J3Textarea.vue";
 // C2 components: imports (C2 coordinator).
 
@@ -27,7 +27,7 @@ export { J3Button, J3Cluster, J3Grid, J3Icon, J3Kbd, J3Match, J3Provider, J3Scro
 // C1 components: one export statement each, with its types (C1 coordinator).
 export { J3Field, type J3FieldControl, type J3FieldProps };
 export { J3Fieldset, type J3FieldsetProps };
-export { J3TextField, type J3TextFieldProps, type J3TextFieldType };
+export { J3TextField, type J3TextFieldProps, type J3TextFieldType, type J3TextInputMode, type J3TextModelModifiers };
 export { J3Textarea, type J3TextareaProps };
 // C2 components: one export statement each, with its types (C2 coordinator).
 export type { J3IconProps } from "./components/J3Icon.vue";

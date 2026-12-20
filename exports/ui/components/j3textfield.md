@@ -55,6 +55,10 @@ Import from `@j3w1/ui`.
 | `clearable` | `boolean` | No | `false` |
 | `loading` | `boolean` | No | `false` |
 | `error` | `string` | No | — |
+| `modelModifiers` | `{ trim?: boolean; lazy?: boolean }` | No | — |
+| `autocomplete` | `string` | No | — |
+| `name` | `string` | No | — |
+| `inputmode` | `"none" \| "text" \| "decimal" \| "numeric" \| "tel" \| "search" \| "email" \| "url"` | No | — |
 | `selectable` | `boolean \| "all"` | No | — |
 
 | Slot | Props |
