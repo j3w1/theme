@@ -4,13 +4,15 @@
 // "container" per A15). Unit 2 in v1.38's state-demo.js renders a standalone J3TextField stand-in rather than
 // .j3-inline-edit.editing, so editing mode (with/without origin, Enter/Esc, Save/Cancel, invalid, narrow wrap) is
 // measured directly against v1.38's real live edit mode in packages/ui/tests/browser/inline-edit.spec.mjs (A47.2).
-// The read trigger reuses J3Button tertiary (A63(b)/A65: 22 px line-height at scale 1 vs v1.38 ghost's 18 px, while
-// both remain 24 px tall at every scale).
+// The read trigger reuses J3Button tertiary: A63(b) approves the value-only line-height difference (22 px at scale 1
+// vs v1.38 ghost's inherited 18 px, while both stay 24 px tall at every scale). The 121 pixel-only label-baseline
+// pins below are temporary under Analyst A78 (removalTrigger: 430) until J3Button wraps its slot in a label span.
 const PERMANENT = "permanent";
-const triggerLineRuling = "Analyst A63(b) / A65, permanent. J3Button tertiary uses a 22 px line-height at scale 1 (17.6 / 25.3 / 28.6 / 44 px across scales) while v1.38 ghost inherits 18 px (14.4 / 20.7 / 23.4 / 36 px). Both stay 24 px tall at every scale.";
-const triggerLineCause = "J3Button tertiary keeps its 22 px line-height at scale 1 while v1.38's ghost inline-edit trigger inherits body 18 px (A63(b)/A65).";
-const triggerPixelsRuling = "Analyst A65 (extends A63(b), permanent). J3Button tertiary uses a taller line-height than v1.38's inherited ghost line-height, shifting the trigger label 1 px vertically inside the 24 px button at scales 0.8 (DPR 2), 1.15 (DPR 2) and 1.3 (0 changed px at scales 1 and 2).";
-const triggerPixelsCause = "J3Button tertiary's line-height vs v1.38 ghost's inherited line-height shifts the read trigger label 1 px vertically inside the 24 px button at affected scale/DPR captures (A63(b)/A65).";
+const TRIGGER_LABEL_SPAN_ISSUE = 430;
+const triggerLineRuling = "Analyst A63(b), permanent. J3Button tertiary uses a 22 px line-height at scale 1 (17.6 / 25.3 / 28.6 / 44 px across scales) while v1.38 ghost inherits 18 px (14.4 / 20.7 / 23.4 / 36 px). Both stay 24 px tall at every scale.";
+const triggerLineCause = "J3Button tertiary keeps its 22 px line-height at scale 1 while v1.38's ghost inline-edit trigger inherits body 18 px (A63(b)).";
+const triggerPixelsRuling = "Analyst A78, temporary (wait on #430). Until J3Button wraps its slot in a .j3-button-label inline-flex span as v1.38 does (#430), bare label text in the 24 px read trigger rounds half-leading 1 px differently at fractional scales 0.8 (DPR 2), 1.15 (DPR 2) and 1.3 (0 changed px at scales 1 and 2).";
+const triggerPixelsCause = "J3Button puts bare label text directly inside the button rather than an inline-flex label span as v1.38 does (#430, A78), shifting the read trigger label 1 px vertically at affected scale/DPR captures.";
 const unit = n => `#states .state-unit:nth-child(${n}) > .state-render > .j3-inline-edit`;
 const kit = '[data-j3-cmp="J3InlineEdit"]:has(#parity-inline-edit)';
 
@@ -40,54 +42,54 @@ export default {
     { id: "a63b-trigger-line-height-s1-15", ruling: triggerLineRuling, cause: triggerLineCause, removalTrigger: PERMANENT, scale: 1.15, part: "trigger", property: "line-height", v138: "20.7px", kit: "25.3px" },
     { id: "a63b-trigger-line-height-s1-3", ruling: triggerLineRuling, cause: triggerLineCause, removalTrigger: PERMANENT, scale: 1.3, part: "trigger", property: "line-height", v138: "23.4px", kit: "28.6px" },
     { id: "a63b-trigger-line-height-s2", ruling: triggerLineRuling, cause: triggerLineCause, removalTrigger: PERMANENT, scale: 2, part: "trigger", property: "line-height", v138: "36px", kit: "44px" },
-    { id: "a65-trigger-label-shift-s0-8-disabled", ruling: triggerPixelsRuling, cause: triggerPixelsCause, removalTrigger: PERMANENT, state: "disabled", scale: 0.8, pixels: {
+    { id: "a78-trigger-label-shift-s0-8-disabled", ruling: triggerPixelsRuling, cause: triggerPixelsCause, removalTrigger: TRIGGER_LABEL_SPAN_ISSUE, state: "disabled", scale: 0.8, pixels: {
       "w1024-dpr2-s0.8": { v138Size: "212x68", kitSize: "212x68", v138Sha256: "ed195ef2e80d8bdb2ce507e458fb56b004e4b551030cf7c8e071eb0798ce0c55", kitSha256: "b71dfbb24e89ea3f23874dbfccbaef7e3af77f58baffcd61b7668b94b0111411", changed: 625 },
       "w1280-dpr2-s0.8": { v138Size: "212x68", kitSize: "212x68", v138Sha256: "d6d958353a76a483dd73d62d6ce2f952801103d06f84a8c6797bc8d2f90ab018", kitSha256: "dee1bc346d1b24ffb13702a53318b0aa19f0e34c4995ae04543ff15b34ed950e", changed: 625 },
       "w1440-dpr2-s0.8": { v138Size: "212x68", kitSize: "212x68", v138Sha256: "d6d958353a76a483dd73d62d6ce2f952801103d06f84a8c6797bc8d2f90ab018", kitSha256: "dee1bc346d1b24ffb13702a53318b0aa19f0e34c4995ae04543ff15b34ed950e", changed: 625 },
       "w412-dpr2-s0.8": { v138Size: "212x68", kitSize: "212x68", v138Sha256: "1c9acd30855fdeb9d1366712da3ebb83c04050c320cc3d72d6bcbe9f1d26ae7f", kitSha256: "7d944bf6be9fededa70ecbfd5402fa6ce4ab50ade18e703551557863106bdabe", changed: 625 },
       "w412-touch-dpr2-s0.8": { v138Size: "212x68", kitSize: "212x68", v138Sha256: "33f0953549c2b75ec0528bccdb544214076945d0623f90a38feead57e5e9ae50", kitSha256: "9a1f5e4f9cf48d8fdf13b013905e98d9b2bd2e598a4fcb200b496b8f564fd801", changed: 625 },
     } },
-    { id: "a65-trigger-label-shift-s0-8-disabled-hover", ruling: triggerPixelsRuling, cause: triggerPixelsCause, removalTrigger: PERMANENT, state: "disabled-hover", scale: 0.8, pixels: {
+    { id: "a78-trigger-label-shift-s0-8-disabled-hover", ruling: triggerPixelsRuling, cause: triggerPixelsCause, removalTrigger: TRIGGER_LABEL_SPAN_ISSUE, state: "disabled-hover", scale: 0.8, pixels: {
       "w1024-dpr2-s0.8": { v138Size: "212x68", kitSize: "212x68", v138Sha256: "ed195ef2e80d8bdb2ce507e458fb56b004e4b551030cf7c8e071eb0798ce0c55", kitSha256: "b71dfbb24e89ea3f23874dbfccbaef7e3af77f58baffcd61b7668b94b0111411", changed: 625 },
       "w1280-dpr2-s0.8": { v138Size: "212x68", kitSize: "212x68", v138Sha256: "d6d958353a76a483dd73d62d6ce2f952801103d06f84a8c6797bc8d2f90ab018", kitSha256: "dee1bc346d1b24ffb13702a53318b0aa19f0e34c4995ae04543ff15b34ed950e", changed: 625 },
       "w1440-dpr2-s0.8": { v138Size: "212x68", kitSize: "212x68", v138Sha256: "d6d958353a76a483dd73d62d6ce2f952801103d06f84a8c6797bc8d2f90ab018", kitSha256: "dee1bc346d1b24ffb13702a53318b0aa19f0e34c4995ae04543ff15b34ed950e", changed: 625 },
       "w412-dpr2-s0.8": { v138Size: "212x68", kitSize: "212x68", v138Sha256: "1c9acd30855fdeb9d1366712da3ebb83c04050c320cc3d72d6bcbe9f1d26ae7f", kitSha256: "7d944bf6be9fededa70ecbfd5402fa6ce4ab50ade18e703551557863106bdabe", changed: 625 },
       "w412-touch-dpr2-s0.8": { v138Size: "212x68", kitSize: "212x68", v138Sha256: "33f0953549c2b75ec0528bccdb544214076945d0623f90a38feead57e5e9ae50", kitSha256: "9a1f5e4f9cf48d8fdf13b013905e98d9b2bd2e598a4fcb200b496b8f564fd801", changed: 625 },
     } },
-    { id: "a65-trigger-label-shift-s0-8-read", ruling: triggerPixelsRuling, cause: triggerPixelsCause, removalTrigger: PERMANENT, state: "read", scale: 0.8, pixels: {
+    { id: "a78-trigger-label-shift-s0-8-read", ruling: triggerPixelsRuling, cause: triggerPixelsCause, removalTrigger: TRIGGER_LABEL_SPAN_ISSUE, state: "read", scale: 0.8, pixels: {
       "w1024-dpr2-s0.8": { v138Size: "212x68", kitSize: "212x68", v138Sha256: "99ce676d5cd165d9753de7b8f77c961eb2caabd956d3abfdf37cd55c27828639", kitSha256: "f71a5375e0cf8c056afba5eac943ab38199b10dcf21e82ebd1b6f14819f6b20d", changed: 632 },
       "w1280-dpr2-s0.8": { v138Size: "212x68", kitSize: "212x68", v138Sha256: "b69331e89947da478249d4fa59317a662421b29e07f424fa941f457f92075420", kitSha256: "34de4cd3fa145ee371df2d987b8d5cfd377adb98e84a13121183dc6242e8f827", changed: 632 },
       "w1440-dpr2-s0.8": { v138Size: "212x68", kitSize: "212x68", v138Sha256: "b69331e89947da478249d4fa59317a662421b29e07f424fa941f457f92075420", kitSha256: "34de4cd3fa145ee371df2d987b8d5cfd377adb98e84a13121183dc6242e8f827", changed: 632 },
       "w412-dpr2-s0.8": { v138Size: "212x68", kitSize: "212x68", v138Sha256: "4280db639ef782bed71c076cb902e238b7ecbecc2439d29e9478c137e69a843c", kitSha256: "1c0dfdbaf784eaf32705b7f969b25dbe3b99ed05aba4dc9b7890efdbc78094f1", changed: 632 },
       "w412-touch-dpr2-s0.8": { v138Size: "212x68", kitSize: "212x68", v138Sha256: "d7b7902da32221d638915c3ba0bd921d6cbfad06a6dbbe776cb16e1c09f58e56", kitSha256: "d6d2fca2cb62bf6643c7a3f91615555d5c5fbb181229d6345843a8a73a103c59", changed: 632 },
     } },
-    { id: "a65-trigger-label-shift-s0-8-read-focus", ruling: triggerPixelsRuling, cause: triggerPixelsCause, removalTrigger: PERMANENT, state: "read-focus", scale: 0.8, pixels: {
+    { id: "a78-trigger-label-shift-s0-8-read-focus", ruling: triggerPixelsRuling, cause: triggerPixelsCause, removalTrigger: TRIGGER_LABEL_SPAN_ISSUE, state: "read-focus", scale: 0.8, pixels: {
       "w1024-dpr2-s0.8": { v138Size: "212x68", kitSize: "212x68", v138Sha256: "93a241cb2ca0f9c5ada7e0587bc98067dbe61ac0ef72dc689e74d2418f097d23", kitSha256: "9cf57aa28d0bf6cc94ef6c354e1d95c1183a5bcf7ea01940950bf9c55359ee7f", changed: 632 },
       "w1280-dpr2-s0.8": { v138Size: "212x68", kitSize: "212x68", v138Sha256: "9599d690c81f2acb3e3ff77625f408f8c6c9bede515512d7c571794bcd6413ca", kitSha256: "0d531c9441739a7d27230d555de29e8aba8947b38ee2ed74e5270703914af464", changed: 632 },
       "w1440-dpr2-s0.8": { v138Size: "212x68", kitSize: "212x68", v138Sha256: "9599d690c81f2acb3e3ff77625f408f8c6c9bede515512d7c571794bcd6413ca", kitSha256: "0d531c9441739a7d27230d555de29e8aba8947b38ee2ed74e5270703914af464", changed: 632 },
       "w412-dpr2-s0.8": { v138Size: "212x68", kitSize: "212x68", v138Sha256: "f85cdf6f2bbebf77edf67f04e9d5f17d936f6205973856753e60cce49c06984f", kitSha256: "eb36e38af655bb4788a47b681669e69a491ce469c1380dc21a21c16cbe3c4da5", changed: 632 },
       "w412-touch-dpr2-s0.8": { v138Size: "212x68", kitSize: "212x68", v138Sha256: "1d04117f6e3a78207a989170a0fa2e693d3459fce16e105711ac7f41a01badc8", kitSha256: "2eee4de9050fe0247af91c600c7dd2a9a3399bee892d6bbd22e1a4ab6a3da0cf", changed: 632 },
     } },
-    { id: "a65-trigger-label-shift-s0-8-read-hover", ruling: triggerPixelsRuling, cause: triggerPixelsCause, removalTrigger: PERMANENT, state: "read-hover", scale: 0.8, pixels: {
+    { id: "a78-trigger-label-shift-s0-8-read-hover", ruling: triggerPixelsRuling, cause: triggerPixelsCause, removalTrigger: TRIGGER_LABEL_SPAN_ISSUE, state: "read-hover", scale: 0.8, pixels: {
       "w1024-dpr2-s0.8": { v138Size: "212x68", kitSize: "212x68", v138Sha256: "362c9a8da3abd111f3767757dc12c8d76e2c04e26aa1fa51096597d2ab785ca7", kitSha256: "6d8b9e6e177fa7a49ee13a468445520198b43be1863dee06964bb88953b44046", changed: 625 },
       "w1280-dpr2-s0.8": { v138Size: "212x68", kitSize: "212x68", v138Sha256: "2b634b5caf1499f1cbe926a29f74376e63746e595a3c440334435e9a85cb979c", kitSha256: "bceebec0cc97e3a72fd8cddde0177a2a73d2556d86195ecdc317bc3ab96fb35b", changed: 625 },
       "w1440-dpr2-s0.8": { v138Size: "212x68", kitSize: "212x68", v138Sha256: "2b634b5caf1499f1cbe926a29f74376e63746e595a3c440334435e9a85cb979c", kitSha256: "bceebec0cc97e3a72fd8cddde0177a2a73d2556d86195ecdc317bc3ab96fb35b", changed: 625 },
       "w412-dpr2-s0.8": { v138Size: "212x68", kitSize: "212x68", v138Sha256: "e09fdcc07c2b076cd004c52f420f4adff6696c7cf4c62ba0e3daeeed5d5ce4fb", kitSha256: "376aa2e149b608c36acaec6ef427962897bb7c1a7dda8b1392fac8f5d4665607", changed: 625 },
       "w412-touch-dpr2-s0.8": { v138Size: "212x68", kitSize: "212x68", v138Sha256: "d7b7902da32221d638915c3ba0bd921d6cbfad06a6dbbe776cb16e1c09f58e56", kitSha256: "d6d2fca2cb62bf6643c7a3f91615555d5c5fbb181229d6345843a8a73a103c59", changed: 632 },
     } },
-    { id: "a65-trigger-label-shift-s1-15-read", ruling: triggerPixelsRuling, cause: triggerPixelsCause, removalTrigger: PERMANENT, state: "read", scale: 1.15, pixels: {
+    { id: "a78-trigger-label-shift-s1-15-read", ruling: triggerPixelsRuling, cause: triggerPixelsCause, removalTrigger: TRIGGER_LABEL_SPAN_ISSUE, state: "read", scale: 1.15, pixels: {
       "w412-dpr2-s1.15": { v138Size: "240x68", kitSize: "240x68", v138Sha256: "dac0ca0761f75b6bdd82fa6e0a223c9d157b29601919b4a8b59e31df2dc7e2de", kitSha256: "fbd36174345462e443920d768baeb2c2845aaa89e2df8884235bbf0ad179e453", changed: 1378 },
       "w412-touch-dpr2-s1.15": { v138Size: "240x68", kitSize: "240x68", v138Sha256: "dac0ca0761f75b6bdd82fa6e0a223c9d157b29601919b4a8b59e31df2dc7e2de", kitSha256: "fbd36174345462e443920d768baeb2c2845aaa89e2df8884235bbf0ad179e453", changed: 1378 },
     } },
-    { id: "a65-trigger-label-shift-s1-15-read-focus", ruling: triggerPixelsRuling, cause: triggerPixelsCause, removalTrigger: PERMANENT, state: "read-focus", scale: 1.15, pixels: {
+    { id: "a78-trigger-label-shift-s1-15-read-focus", ruling: triggerPixelsRuling, cause: triggerPixelsCause, removalTrigger: TRIGGER_LABEL_SPAN_ISSUE, state: "read-focus", scale: 1.15, pixels: {
       "w412-dpr2-s1.15": { v138Size: "240x68", kitSize: "240x68", v138Sha256: "da0026aa6b95c788ef2cd62e2acc2e19793fbc7505cba2ced34cb56e4c38e58f", kitSha256: "5c1a0c564cb310a8fa0213eabf14fc1bf8e577d0b2996a459e9e02023139b3d5", changed: 1378 },
       "w412-touch-dpr2-s1.15": { v138Size: "240x68", kitSize: "240x68", v138Sha256: "da0026aa6b95c788ef2cd62e2acc2e19793fbc7505cba2ced34cb56e4c38e58f", kitSha256: "5c1a0c564cb310a8fa0213eabf14fc1bf8e577d0b2996a459e9e02023139b3d5", changed: 1378 },
     } },
-    { id: "a65-trigger-label-shift-s1-15-read-hover", ruling: triggerPixelsRuling, cause: triggerPixelsCause, removalTrigger: PERMANENT, state: "read-hover", scale: 1.15, pixels: {
+    { id: "a78-trigger-label-shift-s1-15-read-hover", ruling: triggerPixelsRuling, cause: triggerPixelsCause, removalTrigger: TRIGGER_LABEL_SPAN_ISSUE, state: "read-hover", scale: 1.15, pixels: {
       "w412-dpr2-s1.15": { v138Size: "240x68", kitSize: "240x68", v138Sha256: "18a56e41900aa0422138d99898aac532973bffd933fcd51f733b5e093adf61e3", kitSha256: "697c4feed0811cd75259b0b012733d757a836b1a3a0ba92425acaadb9857153b", changed: 1374 },
       "w412-touch-dpr2-s1.15": { v138Size: "240x68", kitSize: "240x68", v138Sha256: "dac0ca0761f75b6bdd82fa6e0a223c9d157b29601919b4a8b59e31df2dc7e2de", kitSha256: "fbd36174345462e443920d768baeb2c2845aaa89e2df8884235bbf0ad179e453", changed: 1378 },
     } },
-    { id: "a65-trigger-label-shift-s1-3-disabled", ruling: triggerPixelsRuling, cause: triggerPixelsCause, removalTrigger: PERMANENT, state: "disabled", scale: 1.3, pixels: {
+    { id: "a78-trigger-label-shift-s1-3-disabled", ruling: triggerPixelsRuling, cause: triggerPixelsCause, removalTrigger: TRIGGER_LABEL_SPAN_ISSUE, state: "disabled", scale: 1.3, pixels: {
       "w1024-dpr1-s1.3": { v138Size: "127x34", kitSize: "127x34", v138Sha256: "ba32db5202e913586048057e0c6fde73852d6018460df4f95315539f312811ad", kitSha256: "e161d65664fa240d61a82cf6c74f03af3612f44d584c62501fe0cbc27930a6e7", changed: 392 },
       "w1024-dpr1.25-s1.3": { v138Size: "159x43", kitSize: "159x43", v138Sha256: "73527dfe090a53e32fd4322cd337f42a005ed0baaaa2362972242f5d7fdf0288", kitSha256: "0ec6d2f31e965650d496c559fd46a8407127e0aaeafaa274ad4690e509b521d9", changed: 680 },
       "w1024-dpr1.5-s1.3": { v138Size: "191x51", kitSize: "191x51", v138Sha256: "5e30d663bcb91886bae9b7312be5c205f3ac3a70e8ed419ed8e48038e7506a05", kitSha256: "6063f584d3d057e0fe5a0c862fc7255e61db477a5eb7a62c6781a6f12c238d44", changed: 692 },
@@ -107,7 +109,7 @@ export default {
       "w412-touch-dpr1.25-s1.3": { v138Size: "159x43", kitSize: "159x43", v138Sha256: "73527dfe090a53e32fd4322cd337f42a005ed0baaaa2362972242f5d7fdf0288", kitSha256: "0ec6d2f31e965650d496c559fd46a8407127e0aaeafaa274ad4690e509b521d9", changed: 680 },
       "w412-touch-dpr1.5-s1.3": { v138Size: "191x51", kitSize: "191x51", v138Sha256: "5e30d663bcb91886bae9b7312be5c205f3ac3a70e8ed419ed8e48038e7506a05", kitSha256: "6063f584d3d057e0fe5a0c862fc7255e61db477a5eb7a62c6781a6f12c238d44", changed: 692 },
     } },
-    { id: "a65-trigger-label-shift-s1-3-disabled-hover", ruling: triggerPixelsRuling, cause: triggerPixelsCause, removalTrigger: PERMANENT, state: "disabled-hover", scale: 1.3, pixels: {
+    { id: "a78-trigger-label-shift-s1-3-disabled-hover", ruling: triggerPixelsRuling, cause: triggerPixelsCause, removalTrigger: TRIGGER_LABEL_SPAN_ISSUE, state: "disabled-hover", scale: 1.3, pixels: {
       "w1024-dpr1-s1.3": { v138Size: "127x34", kitSize: "127x34", v138Sha256: "ba32db5202e913586048057e0c6fde73852d6018460df4f95315539f312811ad", kitSha256: "e161d65664fa240d61a82cf6c74f03af3612f44d584c62501fe0cbc27930a6e7", changed: 392 },
       "w1024-dpr1.25-s1.3": { v138Size: "159x43", kitSize: "159x43", v138Sha256: "73527dfe090a53e32fd4322cd337f42a005ed0baaaa2362972242f5d7fdf0288", kitSha256: "0ec6d2f31e965650d496c559fd46a8407127e0aaeafaa274ad4690e509b521d9", changed: 680 },
       "w1024-dpr1.5-s1.3": { v138Size: "191x51", kitSize: "191x51", v138Sha256: "5e30d663bcb91886bae9b7312be5c205f3ac3a70e8ed419ed8e48038e7506a05", kitSha256: "6063f584d3d057e0fe5a0c862fc7255e61db477a5eb7a62c6781a6f12c238d44", changed: 692 },
@@ -127,7 +129,7 @@ export default {
       "w412-touch-dpr1.25-s1.3": { v138Size: "159x43", kitSize: "159x43", v138Sha256: "73527dfe090a53e32fd4322cd337f42a005ed0baaaa2362972242f5d7fdf0288", kitSha256: "0ec6d2f31e965650d496c559fd46a8407127e0aaeafaa274ad4690e509b521d9", changed: 680 },
       "w412-touch-dpr1.5-s1.3": { v138Size: "191x51", kitSize: "191x51", v138Sha256: "5e30d663bcb91886bae9b7312be5c205f3ac3a70e8ed419ed8e48038e7506a05", kitSha256: "6063f584d3d057e0fe5a0c862fc7255e61db477a5eb7a62c6781a6f12c238d44", changed: 692 },
     } },
-    { id: "a65-trigger-label-shift-s1-3-read", ruling: triggerPixelsRuling, cause: triggerPixelsCause, removalTrigger: PERMANENT, state: "read", scale: 1.3, pixels: {
+    { id: "a78-trigger-label-shift-s1-3-read", ruling: triggerPixelsRuling, cause: triggerPixelsCause, removalTrigger: TRIGGER_LABEL_SPAN_ISSUE, state: "read", scale: 1.3, pixels: {
       "w1024-dpr1-s1.3": { v138Size: "127x34", kitSize: "127x34", v138Sha256: "890061877b75bffea60c27d20803124275b1bd718236a868412705e099fc5a3f", kitSha256: "6477e094b97842dd381de249156fdb9d9bed25c2df41ef9865c63d670f12c31c", changed: 392 },
       "w1024-dpr1.25-s1.3": { v138Size: "159x43", kitSize: "159x43", v138Sha256: "9696f6d785eac2b6a5a4a59f3a5599a6898c4909227aeb5303780a0c2456ee14", kitSha256: "2d529a0043bbaef6e08473b6d67b009ce6e58cfc34f24d17e53ced96ccfa90c8", changed: 682 },
       "w1024-dpr1.5-s1.3": { v138Size: "191x51", kitSize: "191x51", v138Sha256: "7c84573dfc410354fe7ebbedfcd713d8855439a4bd2b244468ebece269d891e1", kitSha256: "208aa30c77858d253ec9e21b500151ce3c4e6c222dbf7827a0a1326f3060c56c", changed: 706 },
@@ -147,7 +149,7 @@ export default {
       "w412-touch-dpr1.25-s1.3": { v138Size: "159x43", kitSize: "159x43", v138Sha256: "9696f6d785eac2b6a5a4a59f3a5599a6898c4909227aeb5303780a0c2456ee14", kitSha256: "2d529a0043bbaef6e08473b6d67b009ce6e58cfc34f24d17e53ced96ccfa90c8", changed: 682 },
       "w412-touch-dpr1.5-s1.3": { v138Size: "191x51", kitSize: "191x51", v138Sha256: "7c84573dfc410354fe7ebbedfcd713d8855439a4bd2b244468ebece269d891e1", kitSha256: "208aa30c77858d253ec9e21b500151ce3c4e6c222dbf7827a0a1326f3060c56c", changed: 706 },
     } },
-    { id: "a65-trigger-label-shift-s1-3-read-focus", ruling: triggerPixelsRuling, cause: triggerPixelsCause, removalTrigger: PERMANENT, state: "read-focus", scale: 1.3, pixels: {
+    { id: "a78-trigger-label-shift-s1-3-read-focus", ruling: triggerPixelsRuling, cause: triggerPixelsCause, removalTrigger: TRIGGER_LABEL_SPAN_ISSUE, state: "read-focus", scale: 1.3, pixels: {
       "w1024-dpr1-s1.3": { v138Size: "127x34", kitSize: "127x34", v138Sha256: "2a976ead3ee7d9584b091c236e8c17c4bec89ecbdde4aa996532be16720ec05f", kitSha256: "d24c354c578e1c8745cae9f04fe2e8e1a6419891621b1d0c51d13d9cc356132d", changed: 392 },
       "w1024-dpr1.25-s1.3": { v138Size: "159x43", kitSize: "159x43", v138Sha256: "cc89f02fc95c1522214fad52556e4badc0438ddc13ae3f6305ac8b7f0c753fde", kitSha256: "410f442def4b8d4f5b5bf807e7e9a963fb9260d532e24e9a84070c125b9cf65c", changed: 682 },
       "w1024-dpr1.5-s1.3": { v138Size: "191x51", kitSize: "191x51", v138Sha256: "0fe1ce8c40caef5f5707e2202eb57960f6fa8ad6e2f423d729f146b8f05a8d1c", kitSha256: "1e118353f1caa72ef3c9c4c48ec4ac00ce9f6455f58ff24a6effe34805ef515f", changed: 706 },
@@ -167,7 +169,7 @@ export default {
       "w412-touch-dpr1.25-s1.3": { v138Size: "159x43", kitSize: "159x43", v138Sha256: "cc89f02fc95c1522214fad52556e4badc0438ddc13ae3f6305ac8b7f0c753fde", kitSha256: "410f442def4b8d4f5b5bf807e7e9a963fb9260d532e24e9a84070c125b9cf65c", changed: 682 },
       "w412-touch-dpr1.5-s1.3": { v138Size: "191x51", kitSize: "191x51", v138Sha256: "0fe1ce8c40caef5f5707e2202eb57960f6fa8ad6e2f423d729f146b8f05a8d1c", kitSha256: "1e118353f1caa72ef3c9c4c48ec4ac00ce9f6455f58ff24a6effe34805ef515f", changed: 706 },
     } },
-    { id: "a65-trigger-label-shift-s1-3-read-hover", ruling: triggerPixelsRuling, cause: triggerPixelsCause, removalTrigger: PERMANENT, state: "read-hover", scale: 1.3, pixels: {
+    { id: "a78-trigger-label-shift-s1-3-read-hover", ruling: triggerPixelsRuling, cause: triggerPixelsCause, removalTrigger: TRIGGER_LABEL_SPAN_ISSUE, state: "read-hover", scale: 1.3, pixels: {
       "w1024-dpr1-s1.3": { v138Size: "127x34", kitSize: "127x34", v138Sha256: "6eac4d9a0784fb866957d02bca2673182507e1757658482cd2b24d5dd2e33b3b", kitSha256: "94e770d4866c0a0a5ed8b822e41a2b4e973c7e8a82131a355bd45ba7d7eedcea", changed: 392 },
       "w1024-dpr1.25-s1.3": { v138Size: "159x43", kitSize: "159x43", v138Sha256: "3b78a008be0bda4770f1c6595cfe97cd6475d5fa344ffbb58e5b820e0ba0d26e", kitSha256: "75acd38362298f45e6aff6896a6ac56a7bf88700e0937855c3dbf84453e97d83", changed: 681 },
       "w1024-dpr1.5-s1.3": { v138Size: "191x51", kitSize: "191x51", v138Sha256: "2b85c4597c4c9b9fc924be3114b868468894cf0bcbaee0edd691e17deb1c5939", kitSha256: "7d8873b4d6822a6d069bcecdec81c720d275b68ac9d93b905c6351dd7795306e", changed: 695 },
