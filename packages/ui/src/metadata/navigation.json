@@ -23,5 +23,9 @@
   { "id": "j3relativetime", "group": "Text and content > Text", "route": "/components/j3relativetime/" },
   { "id": "j3badge", "group": "Data display > Labels and status", "route": "/components/j3badge/" },
   { "id": "j3chip", "group": "Data display > Labels and status", "route": "/components/j3chip/" },
-  { "id": "j3avatar", "group": "Data display > Labels and status", "route": "/components/j3avatar/" }
+  { "id": "j3avatar", "group": "Data display > Labels and status", "route": "/components/j3avatar/" },
+  { "id": "j3skeleton", "group": "Feedback > Progress", "route": "/components/j3skeleton/" },
+  { "id": "j3loadingindicator", "group": "Feedback > Progress", "route": "/components/j3loadingindicator/" },
+  { "id": "j3progress", "group": "Feedback > Progress", "route": "/components/j3progress/" },
+  { "id": "j3routeprogress", "group": "Feedback > Progress", "route": "/components/j3routeprogress/" }
 ]
