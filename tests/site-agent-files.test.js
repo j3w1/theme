@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -185,15 +185,14 @@ test("checkAgentDrift, checkDocsLint, and checkAnchors all pass on clean built d
     lint.inheritedD1Warnings.length,
     "checkDocsLint must report inheritedD1WarningsCount matching inheritedD1Warnings.length",
   );
-  assert.ok(
-    lint.inheritedD1Warnings.length > 0,
-    "clean build must surface non-zero inheritedD1Warnings from verbatim D1 component docs (never silent pass)",
-  );
   for (const warning of lint.inheritedD1Warnings) {
     assert.ok(
       warning.file.startsWith("components/") || warning.file === "llms-full.txt",
       `inheritedD1Warnings must only come from verbatim D1 component sources, got ${warning.file}`,
     );
+    assert.equal(typeof warning.line, "number");
+    assert.equal(typeof warning.rule, "string");
+    assert.equal(typeof warning.message, "string");
   }
 
   const anchors = await checkAnchors(distDir);
@@ -248,7 +247,7 @@ test("checkAgentDrift detects modified twin, missing twin, orphan .md, modified 
     assert.ok(res.errors.some((e) => e.file === "llms-full.txt"), "must report llms-full.txt drift");
   }
 
-  // Modified components.json (including unprojected D1 components.json carrying "version": "4.0.0")
+  // Modified components.json (including fixture carrying stale top-level "version": "4.0.0")
   {
     const { copyDir } = await copyDist(t);
     await fs.writeFile(path.join(copyDir, "components.json"), "{}\n", "utf8");
@@ -258,10 +257,11 @@ test("checkAgentDrift detects modified twin, missing twin, orphan .md, modified 
   }
   {
     const { copyDir } = await copyDist(t);
-    const rawD1 = await fs.readFile(path.join(repoRoot, "exports/ui/components.json"));
-    await fs.writeFile(path.join(copyDir, "components.json"), rawD1);
+    const builtCatalogue = JSON.parse(await fs.readFile(path.join(copyDir, "components.json"), "utf8"));
+    builtCatalogue.version = "4.0.0";
+    await fs.writeFile(path.join(copyDir, "components.json"), `${JSON.stringify(builtCatalogue, null, 2)}\n`, "utf8");
     const res = await checkAgentDrift(copyDir);
-    assert.equal(res.ok, false, "must fail when dist/components.json carries unprojected 4.0.0 version");
+    assert.equal(res.ok, false, "must fail when dist/components.json carries stale 4.0.0 version");
     assert.ok(res.errors.some((e) => e.file === "components.json"), "must report components.json projection drift");
   }
 
@@ -307,13 +307,57 @@ test("checkAgentDrift detects modified twin, missing twin, orphan .md, modified 
     assert.ok(res.errors.some((e) => e.file === "404.html"), "must report 404.html broken alternate link");
   }
 
-  // Symlink entry inside dist/ must fail closed (a2.5)
+  // 404.html with misplaced Markdown alternate in <body> must fail (a4.10)
+  {
+    const { copyDir } = await copyDist(t);
+    const notFoundPath = path.join(copyDir, "404.html");
+    const html = await fs.readFile(notFoundPath, "utf8");
+    const patched = html.replace(
+      "</body>",
+      '<link rel="alternate" type="text/markdown" href="/theme/404.md"></body>',
+    );
+    await fs.writeFile(notFoundPath, patched, "utf8");
+    const res = await checkAgentDrift(copyDir);
+    assert.equal(res.ok, false, "404.html misplaced body alternate link must fail checkAgentDrift");
+    assert.ok(
+      res.errors.some((e) => e.file === "404.html" && e.rule === "misplaced-alternate-link"),
+      "must report 404.html misplaced-alternate-link",
+    );
+  }
+
+  // Symlink entry inside dist/ must fail closed and expected canonical/root symlinks must never be opened (a2.5, a4.4)
   {
     const { copyDir } = await copyDist(t);
     await fs.symlink(path.join(copyDir, "introduction.md"), path.join(copyDir, "orphan.md"));
     const res = await checkAgentDrift(copyDir);
     assert.equal(res.ok, false, "symlink orphan.md in dist/ must fail checkAgentDrift");
-    assert.ok(res.errors.some((e) => e.file === "orphan.md"), "must report symlink orphan.md");
+    assert.ok(res.errors.some((e) => e.file === "orphan.md" && e.rule === "symlink-entry"), "must report symlink orphan.md");
+  }
+  {
+    const { scratch, copyDir } = await copyDist(t);
+    const externalRegular = path.join(scratch, "external-intro.md");
+    await fs.copyFile(path.join(copyDir, "introduction.md"), externalRegular);
+    await fs.unlink(path.join(copyDir, "introduction.md"));
+    await fs.symlink(externalRegular, path.join(copyDir, "introduction.md"));
+    const externalDir = path.join(scratch, "dir-target");
+    await fs.mkdir(externalDir, { recursive: true });
+    await fs.unlink(path.join(copyDir, "components.json"));
+    await fs.symlink(externalDir, path.join(copyDir, "components.json"));
+    const res = await checkAgentDrift(copyDir);
+    assert.equal(res.ok, false, "canonical and root symlinks must fail closed without throwing");
+    assert.ok(
+      res.errors.some((e) => e.file === "introduction.md" && e.rule === "symlink-entry"),
+      "must report introduction.md as symlink-entry",
+    );
+    assert.ok(
+      res.errors.some((e) => e.file === "components.json" && e.rule === "symlink-entry"),
+      "must report components.json as symlink-entry without opening directory target",
+    );
+    assert.equal(
+      res.errors.some((e) => e.file === "introduction.md" && e.rule === "twin-drift"),
+      false,
+      "must not read through symlinked introduction.md",
+    );
   }
 });
 
@@ -334,6 +378,10 @@ test("checkDocsLint rejects stale/internal labels, split inline HTML, reader att
     ["injected non-verbatim C1-02 in component twin", "components/j3button.md", "\nSite-authored note mentioning C1-02.\n"],
     ["injected v4.0.0 in component twin", "components/j3button.md", "\nSite-authored note mentioning v4.0.0.\n"],
     ["injected non-verbatim v1.38 in llms-full.txt", "llms-full.txt", "\nSite-authored note mentioning v1.38.\n"],
+    ["line-wrapped Without\\nVue in Markdown twin (a4.2)", "introduction.md", "\nUse Without\nVue mode.\n"],
+    ["inline HTML <span>D-</span>042 in Markdown twin (a4.2)", "introduction.md", "\nPer <span>D-</span>042.\n"],
+    ["inline HTML <span class='badge'>New</span> in Markdown twin (a4.2)", "introduction.md", '\n<span class="badge">New</span>\n'],
+    ["line-wrapped Without\\nVue in llms-full.txt (a4.2)", "llms-full.txt", "\nUse Without\nVue mode.\n"],
   ];
 
   for (const [label, relFile, injection] of markdownCases) {
@@ -360,6 +408,10 @@ test("checkDocsLint rejects stale/internal labels, split inline HTML, reader att
     ["img[alt*='Figma'] attribute (a2.3)", "introduction/index.html", '<img src="/theme/favicon.svg" alt="Open Figma preview">'],
     ["aria-label Without Vue attribute (a2.3)", "introduction/index.html", '<button aria-label="Without Vue mode">Go</button>'],
     ["title 4.0.0 attribute (a2.3)", "introduction/index.html", '<a href="#principles-at-a-glance" title="Version 4.0.0">Link</a>'],
+    ["split inline <label>D-</label>042 (a4.3)", "introduction/index.html", "<p><label>D-</label>042</p>"],
+    ["input placeholder containing Figma (a4.3)", "introduction/index.html", '<input type="text" placeholder="Search Figma tokens">'],
+    ["visible submit input value containing Without Vue (a4.3)", "introduction/index.html", '<input type="submit" value="Without Vue">'],
+    ["VitePress VPBadge emitting New (a4.3)", "introduction/index.html", '<span class="VPBadge tip">New</span>'],
   ];
 
   for (const [label, relFile, snippet] of htmlCases) {
@@ -389,18 +441,54 @@ test("checkDocsLint rejects stale/internal labels, split inline HTML, reader att
     assert.ok(res.errors.some((e) => e.file.endsWith(fileName) && e.rule === "raw-colour-literal"), `must report ${fileName} for ${label}`);
   }
 
-  // Selector matching hex-like ID (#face) with token values and allowed CSS keywords MUST be accepted (a2.4)
+  // Fixture-driven positive inheritedD1Warnings test (stays valid even after Job F scrubs live D1 warnings) (a4.1)
+  {
+    const scratch = await fs.mkdtemp(path.join(tmpdir(), "site-inherited-fixture-"));
+    t.after(() => fs.rm(scratch, { recursive: true, force: true }));
+    const fixtureDist = path.join(scratch, "dist");
+    await fs.mkdir(path.join(fixtureDist, "components"), { recursive: true });
+    await fs.writeFile(
+      path.join(fixtureDist, "index.html"),
+      '<!doctype html><html><head><title>Fixture</title></head><body><main id="main"><p>Clean page</p></main></body></html>',
+      "utf8",
+    );
+    const inheritedLine = "Inherited component note referencing v1.38 fixture.";
+    await fs.writeFile(
+      path.join(fixtureDist, "components/j3button.md"),
+      `---\ntitle: J3Button\n---\n\n# J3Button\n\n${inheritedLine}\n`,
+      "utf8",
+    );
+    const fixtureInherited = new Map([["j3button", new Map([[inheritedLine, 1]])]]);
+    const res = await checkDocsLint(fixtureDist, { inheritedByComponent: fixtureInherited });
+    assert.equal(res.ok, true, `verbatim fixture D1 line must warn rather than error, got:\n${JSON.stringify(res.errors, null, 2)}`);
+    assert.equal(res.inheritedD1WarningsCount, 1);
+    assert.equal(res.inheritedD1Warnings[0].file, "components/j3button.md");
+    assert.equal(res.inheritedD1Warnings[0].rule, "internal-mockup-version");
+    assert.equal(res.inheritedD1Warnings[0].line, 7);
+
+    // A clean component twin with no inherited stale lines reports zero warnings and passes.
+    await fs.writeFile(
+      path.join(fixtureDist, "components/j3button.md"),
+      "---\ntitle: J3Button\n---\n\n# J3Button\n\nClean current description.\n",
+      "utf8",
+    );
+    const cleanRes = await checkDocsLint(fixtureDist, { inheritedByComponent: new Map() });
+    assert.equal(cleanRes.ok, true, `clean fixture must pass, got:\n${JSON.stringify(cleanRes.errors, null, 2)}`);
+    assert.equal(cleanRes.inheritedD1WarningsCount, 0);
+  }
+
+  // Selector matching hex-like ID (#face), non-colour animation-name: white, token values and allowed CSS keywords MUST be accepted (a2.4, a4.8)
   {
     const { scratch, copyDir } = await copyDist(t);
     const fakeThemeDir = path.join(scratch, "theme-good");
     await fs.mkdir(fakeThemeDir, { recursive: true });
     await fs.writeFile(
       path.join(fakeThemeDir, "good.css"),
-      "#face { color: var(--color-text-default); background: transparent; border-color: currentColor; outline: none; }\n",
+      "@keyframes white { from { opacity: 0; } to { opacity: 1; } }\n#face { animation-name: white; color: var(--color-text-default); background: transparent; border-color: currentColor; outline: none; }\n",
       "utf8",
     );
     const res = await checkDocsLint(copyDir, { themeDir: fakeThemeDir });
-    assert.equal(res.ok, true, `selector #face with token values must be accepted, got:\n${JSON.stringify(res.errors, null, 2)}`);
+    assert.equal(res.ok, true, `selector #face and animation-name: white with token values must be accepted, got:\n${JSON.stringify(res.errors, null, 2)}`);
   }
 
   // Absent themeDir must fail closed (a2.5)
@@ -551,6 +639,43 @@ test("checkAnchors rejects broken internal links and missing #fragment anchors",
     assert.ok(res.errors.some((e) => e.file === "introduction/index.html" && e.message.includes("#template-only")));
   }
 
+  // Image-map <area href="/theme/missing/"> must be checked alongside <a> (a4.5)
+  {
+    const { copyDir } = await copyDist(t);
+    const full = path.join(copyDir, "introduction/index.html");
+    const html = await fs.readFile(full, "utf8");
+    await fs.writeFile(
+      full,
+      html.replace("</main>", '<map name="demo"><area shape="rect" coords="0,0,10,10" href="/theme/missing/" alt="Missing"></map></main>'),
+      "utf8",
+    );
+    const res = await checkAnchors(copyDir);
+    assert.equal(res.ok, false, "checkAnchors must fail on broken image-map <area href>");
+    assert.ok(
+      res.errors.some((e) => e.file === "introduction/index.html" && e.message.includes("/theme/missing/")),
+      "must report broken <area href='/theme/missing/'>",
+    );
+  }
+
+  // Same-origin explicit URL outside /theme/ must fail consistently with root-relative /outside/ (a4.9)
+  {
+    const { copyDir } = await copyDist(t);
+    const full = path.join(copyDir, "introduction/index.html");
+    const html = await fs.readFile(full, "utf8");
+    const outsideSameOriginUrl = new URL("/outside/", "https://example.test/theme/").href;
+    await fs.writeFile(
+      full,
+      html.replace("</main>", `<a href="${outsideSameOriginUrl}">Outside</a></main>`),
+      "utf8",
+    );
+    const res = await checkAnchors(copyDir, { siteOrigin: "https://example.test", siteBase: "/theme/" });
+    assert.equal(res.ok, false, "same-origin link outside /theme/ must fail checkAnchors");
+    assert.ok(
+      res.errors.some((e) => e.file === "introduction/index.html" && e.rule === "outside-site-base"),
+      "must report outside-site-base for same-origin link outside /theme/",
+    );
+  }
+
   // Empty dist/ and symlink inside dist/ must fail closed in checkAnchors (a2.5)
   {
     const scratch = await fs.mkdtemp(path.join(tmpdir(), "site-empty-anchors-"));
@@ -567,8 +692,8 @@ test("checkAnchors rejects broken internal links and missing #fragment anchors",
   }
 });
 
-test("scripts/site-check.mjs CLI passes on clean dist, prints inheritedD1Warnings count, fails on broken dist, and rejects malformed flags before loading agent-files", async (t) => {
-  const { parseArgs } = await import("../scripts/site-check.mjs");
+test("scripts/site-check.mjs CLI passes on clean dist, prints inheritedD1Warnings details, flushes large JSON failures, and rejects malformed flags before loading agent-files", async (t) => {
+  const { formatTextReport, parseArgs } = await import("../scripts/site-check.mjs");
   assert.deepEqual(parseArgs([]), { asJson: false, distDir: null });
   assert.deepEqual(parseArgs(["--json"]), { asJson: true, distDir: null });
   assert.throws(() => parseArgs(["--json", "--json"]), /Duplicate --json/);
@@ -582,6 +707,32 @@ test("scripts/site-check.mjs CLI passes on clean dist, prints inheritedD1Warning
     "scripts/site-check.mjs must defer importing ../site/lib/agent-files.mjs until after parseArgs succeeds",
   );
 
+  // Fixture text report always verifies count + per-warning file, line, rule, and message (a4.1, a4.6)
+  const fixtureText = formatTextReport({
+    ok: true,
+    errorCount: 0,
+    inheritedD1WarningsCount: 1,
+    checks: {
+      agentDrift: { ok: true, check: "agent-drift", errors: [] },
+      docsLint: {
+        ok: true,
+        check: "docs-lint",
+        errors: [],
+        inheritedD1Warnings: [
+          {
+            file: "components/j3button.md",
+            line: 42,
+            rule: "internal-mockup-version",
+            message: 'Inherited D1 internal mockup version (v1.##) found ("v1.38")',
+          },
+        ],
+      },
+      anchors: { ok: true, check: "anchors", errors: [] },
+    },
+  });
+  assert.match(fixtureText, /inheritedD1Warnings: 1/);
+  assert.match(fixtureText, /\[internal-mockup-version\] components\/j3button\.md:42: Inherited D1/);
+
   const pass = spawnSync(process.execPath, [siteCheckScript, "--dist", distDir, "--json"], {
     cwd: repoRoot,
     encoding: "utf8",
@@ -592,16 +743,12 @@ test("scripts/site-check.mjs CLI passes on clean dist, prints inheritedD1Warning
   assert.equal(report.checks.agentDrift.ok, true);
   assert.equal(report.checks.docsLint.ok, true);
   assert.equal(report.checks.anchors.ok, true);
-  assert.ok(
-    report.checks.docsLint.inheritedD1WarningsCount > 0,
-    "site-check.mjs --json must report inheritedD1WarningsCount",
-  );
   assert.equal(
     report.checks.docsLint.inheritedD1WarningsCount,
     report.checks.docsLint.inheritedD1Warnings.length,
   );
 
-  // Plain text output must also print inheritedD1Warnings count (a2.2)
+  // Plain text output must print inheritedD1Warnings count and each warning's file, line, rule, and message (a2.2, a4.6)
   const passText = spawnSync(process.execPath, [siteCheckScript, "--dist", distDir], {
     cwd: repoRoot,
     encoding: "utf8",
@@ -612,6 +759,12 @@ test("scripts/site-check.mjs CLI passes on clean dist, prints inheritedD1Warning
     new RegExp(`inheritedD1Warnings\\D*${report.checks.docsLint.inheritedD1WarningsCount}`),
     `site-check.mjs text output must print inheritedD1Warnings count (${report.checks.docsLint.inheritedD1WarningsCount}), got:\n${passText.stdout}`,
   );
+  for (const warn of report.checks.docsLint.inheritedD1Warnings) {
+    assert.ok(
+      passText.stdout.includes(`[${warn.rule}] ${warn.file}:${warn.line}: ${warn.message}`),
+      `text output missing inherited D1 warning detail for ${warn.file}:${warn.line}`,
+    );
+  }
 
   // Fails with non-zero exit on broken copy
   const { copyDir } = await copyDist(t);
@@ -624,6 +777,52 @@ test("scripts/site-check.mjs CLI passes on clean dist, prints inheritedD1Warning
   const failReport = JSON.parse(fail.stdout);
   assert.equal(failReport.ok, false);
   assert.equal(failReport.checks.agentDrift.ok, false);
+
+  // Large JSON failure report on a pipe with a delayed reader must flush completely without truncation (a4.7)
+  {
+    const partialDist = await fs.mkdtemp(path.join(tmpdir(), "site-partial-dist-"));
+    t.after(() => fs.rm(partialDist, { recursive: true, force: true }));
+    await fs.writeFile(
+      path.join(partialDist, "index.html"),
+      '<!doctype html><html><head></head><body><main id="main">Partial</main></body></html>',
+      "utf8",
+    );
+    const { code, stdout } = await new Promise((resolve, reject) => {
+      const child = spawn(process.execPath, [siteCheckScript, "--dist", partialDist, "--json"], {
+        cwd: repoRoot,
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+      child.stdout.pause();
+      let out = "";
+      let exitedCode = null;
+      let ended = false;
+      const done = () => {
+        if (ended && exitedCode !== null) resolve({ code: exitedCode, stdout: out });
+      };
+      child.on("error", reject);
+      child.stdout.setEncoding("utf8");
+      child.stdout.on("data", (chunk) => {
+        out += chunk;
+      });
+      child.stdout.on("end", () => {
+        ended = true;
+        done();
+      });
+      // Delay reading stdout until after the writer has begun flushing to catch synchronous process.exit() truncation.
+      setTimeout(() => {
+        child.stdout.resume();
+      }, 150);
+      child.on("close", (status) => {
+        exitedCode = status;
+        done();
+      });
+    });
+    assert.equal(code, 1, "partial dist must exit with status 1");
+    assert.ok(stdout.length > 16384, `expected large JSON failure report (>16 KiB), got ${stdout.length} bytes`);
+    const parsedPartial = JSON.parse(stdout);
+    assert.equal(parsedPartial.ok, false);
+    assert.ok(parsedPartial.errorCount > 100);
+  }
 
   // Rejects malformed flags strictly with stderr diagnostics before reading/writing (a2.8)
   for (const [badArgs, expectedPattern] of [

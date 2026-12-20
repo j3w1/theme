@@ -52,13 +52,39 @@ export async function runSiteChecks(distDir) {
   };
 }
 
+export function formatTextReport(report) {
+  const lines = [];
+  const entries = [
+    ["llms-proof (agent-drift)", report.checks.agentDrift],
+    ["content.current-only (docs-lint)", report.checks.docsLint],
+    ["anchor-check (anchors)", report.checks.anchors],
+  ];
+  for (const [label, result] of entries) {
+    const warningSuffix =
+      result.check === "docs-lint"
+        ? ` (inheritedD1Warnings: ${result.inheritedD1Warnings.length})`
+        : "";
+    lines.push(`${result.ok ? "PASS" : "FAIL"} ${label}${warningSuffix}`);
+    for (const err of result.errors) {
+      lines.push(`  - [${err.rule}] ${err.file}: ${err.message}`);
+    }
+    if (result.check === "docs-lint" && result.inheritedD1Warnings.length > 0) {
+      for (const warn of result.inheritedD1Warnings) {
+        lines.push(`  ! [${warn.rule}] ${warn.file}:${warn.line}: ${warn.message}`);
+      }
+    }
+  }
+  return `${lines.join("\n")}\n`;
+}
+
 async function main(argv) {
   let options;
   try {
     options = parseArgs(argv);
   } catch (error) {
     console.error(error.message);
-    process.exit(1);
+    process.exitCode = 1;
+    return;
   }
 
   const report = await runSiteChecks(options.distDir);
@@ -66,25 +92,11 @@ async function main(argv) {
   if (options.asJson) {
     process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
   } else {
-    const entries = [
-      ["llms-proof (agent-drift)", report.checks.agentDrift],
-      ["content.current-only (docs-lint)", report.checks.docsLint],
-      ["anchor-check (anchors)", report.checks.anchors],
-    ];
-    for (const [label, result] of entries) {
-      const warningSuffix =
-        result.check === "docs-lint"
-          ? ` (inheritedD1Warnings: ${result.inheritedD1Warnings.length})`
-          : "";
-      process.stdout.write(`${result.ok ? "PASS" : "FAIL"} ${label}${warningSuffix}\n`);
-      for (const err of result.errors) {
-        process.stdout.write(`  - [${err.rule}] ${err.file}: ${err.message}\n`);
-      }
-    }
+    process.stdout.write(formatTextReport(report));
   }
 
   if (!report.ok) {
-    process.exit(1);
+    process.exitCode = 1;
   }
 }
 

@@ -20,11 +20,20 @@ const HEX_COLOUR_RE = /^#[0-9a-f]{3,8}$/i;
 
 const INERT_TAGS = new Set(["template", "script", "style", "noscript"]);
 const INLINE_HTML_TAGS = new Set([
-  "a", "abbr", "b", "bdi", "bdo", "cite", "code", "data", "del", "dfn",
-  "em", "i", "ins", "kbd", "mark", "q", "rp", "rt", "ruby", "s", "samp",
-  "small", "span", "strong", "sub", "sup", "time", "u", "var", "wbr",
+  "a", "abbr", "b", "bdi", "bdo", "button", "cite", "code", "data", "del", "dfn",
+  "em", "i", "ins", "kbd", "label", "mark", "meter", "output", "progress", "q",
+  "rp", "rt", "ruby", "s", "samp", "slot", "small", "span", "strong", "sub", "sup",
+  "time", "u", "var", "wbr",
 ]);
-const BADGE_CLASS_TOKENS = new Set(["badge", "j3-badge", "tag", "pill", "chip"]);
+const BADGE_CLASS_TOKENS = new Set(["badge", "j3-badge", "vpbadge", "tag", "pill", "chip"]);
+const BADGE_TAG_NAMES = new Set(["badge", "vpbadge", "j3badge", "j3-badge"]);
+const NON_COLOUR_CSS_PROPS = new Set([
+  "animation", "animation-name", "content", "counter-increment", "counter-reset",
+  "counter-set", "font-family", "grid-area", "grid-column", "grid-column-end",
+  "grid-column-start", "grid-row", "grid-row-end", "grid-row-start",
+  "grid-template-areas", "list-style-type", "scroll-timeline-name",
+  "view-timeline-name", "view-transition-name", "will-change",
+]);
 const COLOUR_FUNCTIONS = new Set([
   "rgb", "rgba", "hsl", "hsla", "hwb", "lab", "lch", "oklab", "oklch", "color", "color-mix",
 ]);
@@ -349,26 +358,55 @@ export async function agentFilesTransformHead(context) {
   return [["link", { rel: "alternate", type: "text/markdown", href: route.markdownFullPath }]];
 }
 
-function collectHeadMarkdownLinks(html) {
+let mdRendererPromise = null;
+
+async function getMarkdownRenderer() {
+  if (!mdRendererPromise) {
+    mdRendererPromise = import("vitepress").then(({ createMarkdownRenderer }) =>
+      createMarkdownRenderer(path.join(repoRoot, "site")),
+    );
+  }
+  return mdRendererPromise;
+}
+
+function isMarkdownAlternateLink(node) {
+  if (node.tagName !== "link") return false;
+  const relTokens = (attribute(node, "rel") ?? "")
+    .trim()
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean);
+  const type = (attribute(node, "type") ?? "").trim().toLowerCase();
+  return relTokens.includes("alternate") && type === "text/markdown";
+}
+
+function collectMarkdownAlternateLinks(html) {
   const doc = parse(html);
-  const links = [];
+  const headLinks = [];
+  const misplacedLinks = [];
   let headNode = null;
   walkActiveMarkup(doc, (node) => {
     if (node.tagName === "head" && !headNode) headNode = node;
   });
-  walkActiveMarkup(headNode ?? doc, (node) => {
-    if (node.tagName !== "link") return;
-    const relTokens = (attribute(node, "rel") ?? "")
-      .trim()
-      .toLowerCase()
-      .split(/\s+/)
-      .filter(Boolean);
-    const type = (attribute(node, "type") ?? "").trim().toLowerCase();
-    if (relTokens.includes("alternate") && type === "text/markdown") {
-      links.push(attribute(node, "href") ?? "");
+
+  const walk = (node, insideHead) => {
+    if (node.tagName && INERT_TAGS.has(node.tagName)) return;
+    const nowInsideHead = insideHead || node === headNode;
+    if (isMarkdownAlternateLink(node)) {
+      const href = attribute(node, "href") ?? "";
+      if (nowInsideHead) {
+        headLinks.push(href);
+      } else {
+        misplacedLinks.push(href);
+      }
     }
-  });
-  return links;
+    for (const child of node.childNodes ?? []) {
+      walk(child, nowInsideHead);
+    }
+  };
+
+  walk(doc, false);
+  return { headLinks, misplacedLinks };
 }
 
 function safeDecode(value) {
@@ -418,6 +456,17 @@ export async function checkAgentDrift(distDir = DEFAULT_DIST_DIR, options = {}) 
     });
   }
 
+  const allDistFiles = distWalk.files;
+  const allDistFileSet = new Set(allDistFiles);
+  const symlinkSet = new Set(distWalk.symlinks);
+  const hasSymlinkPath = (relPath) => {
+    const parts = relPath.split("/");
+    for (let i = 1; i <= parts.length; i += 1) {
+      if (symlinkSet.has(parts.slice(0, i).join("/"))) return true;
+    }
+    return false;
+  };
+
   const expected = await generateAgentFiles(options.inputs);
   const siteUrlObj = new URL(expected.siteUrl);
   const siteOrigin = siteUrlObj.origin;
@@ -425,10 +474,18 @@ export async function checkAgentDrift(distDir = DEFAULT_DIST_DIR, options = {}) 
   const siteBaseNoSlash = siteBase === "/" ? "" : siteBase.slice(0, -1);
 
   for (const route of expected.routes) {
-    // 1. Check .md twin exists and matches expected bytes byte-for-byte.
-    const twinFullPath = path.join(resolvedDist, route.markdownPath);
-    const expectedTwinBytes = Buffer.from(expected.twins.get(route.markdownPath) ?? "", "utf8");
-    try {
+    // 1. Check .md twin exists as a regular file in inventory and matches expected bytes byte-for-byte.
+    if (!allDistFileSet.has(route.markdownPath)) {
+      if (!hasSymlinkPath(route.markdownPath)) {
+        errors.push({
+          file: route.markdownPath,
+          rule: "missing-twin",
+          message: `Missing Markdown twin for route ${route.path}: ${route.markdownPath}`,
+        });
+      }
+    } else {
+      const twinFullPath = path.join(resolvedDist, route.markdownPath);
+      const expectedTwinBytes = Buffer.from(expected.twins.get(route.markdownPath) ?? "", "utf8");
       const actualTwinBytes = await fs.readFile(twinFullPath);
       if (!actualTwinBytes.equals(expectedTwinBytes)) {
         errors.push({
@@ -437,38 +494,39 @@ export async function checkAgentDrift(distDir = DEFAULT_DIST_DIR, options = {}) 
           message: `Markdown twin does not match generated output: ${route.markdownPath}`,
         });
       }
-    } catch {
-      errors.push({
-        file: route.markdownPath,
-        rule: "missing-twin",
-        message: `Missing Markdown twin for route ${route.path}: ${route.markdownPath}`,
-      });
     }
 
-    // 2. Check HTML page exists and carries exact active <link rel="alternate" type="text/markdown" href="..."> in <head>.
-    const htmlFullPath = path.join(resolvedDist, route.outputHtml);
-    try {
+    // 2. Check HTML page exists as a regular file and carries exact active <link rel="alternate" type="text/markdown" href="..."> in <head>.
+    if (!allDistFileSet.has(route.outputHtml)) {
+      if (!hasSymlinkPath(route.outputHtml)) {
+        errors.push({
+          file: route.outputHtml,
+          rule: "missing-html",
+          message: `Missing built HTML page for route ${route.path}: ${route.outputHtml}`,
+        });
+      }
+    } else {
+      const htmlFullPath = path.join(resolvedDist, route.outputHtml);
       const html = await fs.readFile(htmlFullPath, "utf8");
-      const altLinks = collectHeadMarkdownLinks(html);
-      if (altLinks.length !== 1 || altLinks[0] !== route.markdownFullPath) {
+      const { headLinks, misplacedLinks } = collectMarkdownAlternateLinks(html);
+      if (headLinks.length !== 1 || headLinks[0] !== route.markdownFullPath) {
         errors.push({
           file: route.outputHtml,
           rule: "alternate-link-mismatch",
-          message: `Expected exactly one <link rel="alternate" type="text/markdown" href="${route.markdownFullPath}">, found ${JSON.stringify(altLinks)}`,
+          message: `Expected exactly one <link rel="alternate" type="text/markdown" href="${route.markdownFullPath}"> in <head>, found ${JSON.stringify(headLinks)}`,
         });
       }
-    } catch {
-      errors.push({
-        file: route.outputHtml,
-        rule: "missing-html",
-        message: `Missing built HTML page for route ${route.path}: ${route.outputHtml}`,
-      });
+      for (const rawHref of misplacedLinks) {
+        errors.push({
+          file: route.outputHtml,
+          rule: "misplaced-alternate-link",
+          message: `Alternate markdown link "${rawHref}" must be placed inside <head>, not document body`,
+        });
+      }
     }
   }
 
-  // 3. Check for orphan .md files and broken alternate markdown links on non-canonical HTML pages (e.g. 404.html).
-  const allDistFiles = distWalk.files;
-  const allDistFileSet = new Set(allDistFiles);
+  // 3. Check for orphan .md files and broken/misplaced alternate markdown links on non-canonical HTML pages (e.g. 404.html).
   const canonicalHtmlSet = new Set(expected.routes.map((route) => route.outputHtml));
   let orphansFound = 0;
 
@@ -482,9 +540,16 @@ export async function checkAgentDrift(distDir = DEFAULT_DIST_DIR, options = {}) 
       });
     } else if (rel.endsWith(".html") && !canonicalHtmlSet.has(rel)) {
       const html = await fs.readFile(path.join(resolvedDist, rel), "utf8");
-      const altLinks = collectHeadMarkdownLinks(html);
+      const { headLinks, misplacedLinks } = collectMarkdownAlternateLinks(html);
+      for (const rawHref of misplacedLinks) {
+        errors.push({
+          file: rel,
+          rule: "misplaced-alternate-link",
+          message: `Non-canonical HTML page has misplaced alternate markdown link "${rawHref}" outside <head>`,
+        });
+      }
       const pageUrl = pageUrlForHtml(rel, siteOrigin, siteBase);
-      for (const rawHref of altLinks) {
+      for (const rawHref of headLinks) {
         let targetRel = null;
         try {
           const resolved = new URL(rawHref.trim(), pageUrl);
@@ -519,7 +584,7 @@ export async function checkAgentDrift(distDir = DEFAULT_DIST_DIR, options = {}) 
     }
   }
 
-  // 4. Verify projected components.json, llms.txt, and llms-full.txt byte-for-byte.
+  // 4. Verify projected components.json, llms.txt, and llms-full.txt as regular files byte-for-byte.
   const rootArtifacts = [
     ["components.json", expected.componentsJsonBytes, "projected exports/ui/components.json (version -> package.version)"],
     ["llms.txt", Buffer.from(expected.llmsTxt, "utf8"), "generated llms.txt"],
@@ -527,21 +592,23 @@ export async function checkAgentDrift(distDir = DEFAULT_DIST_DIR, options = {}) 
   ];
 
   for (const [relFile, expectedBytes, sourceLabel] of rootArtifacts) {
-    const full = path.join(resolvedDist, relFile);
-    try {
-      const actualBytes = await fs.readFile(full);
-      if (!actualBytes.equals(expectedBytes)) {
+    if (!allDistFileSet.has(relFile)) {
+      if (!hasSymlinkPath(relFile)) {
         errors.push({
           file: relFile,
-          rule: "root-artifact-drift",
-          message: `${relFile} does not match ${sourceLabel} byte-for-byte`,
+          rule: "missing-root-artifact",
+          message: `Missing site-root agent file: ${relFile}`,
         });
       }
-    } catch {
+      continue;
+    }
+    const full = path.join(resolvedDist, relFile);
+    const actualBytes = await fs.readFile(full);
+    if (!actualBytes.equals(expectedBytes)) {
       errors.push({
         file: relFile,
-        rule: "missing-root-artifact",
-        message: `Missing site-root agent file: ${relFile}`,
+        rule: "root-artifact-drift",
+        message: `${relFile} does not match ${sourceLabel} byte-for-byte`,
       });
     }
   }
@@ -601,7 +668,16 @@ function cloneLineCountMap(sourceMap) {
   return sourceMap ? new Map(sourceMap) : null;
 }
 
-function scanMarkdownWithInheritedD1(relFile, text, rules, { inheritedByComponent, errors, inheritedD1Warnings }) {
+function stripFrontmatterForRender(markdown) {
+  return markdown.replace(/^---\n[\s\S]*?\n---\n?/, "");
+}
+
+function scanMarkdownWithInheritedD1(
+  relFile,
+  text,
+  rules,
+  { inheritedByComponent, mdRenderer, errors, inheritedD1Warnings },
+) {
   // Removal trigger: scrub ui-metadata.mjs and bump theme.json to 5.0.0 at Job F (Job F release gate fails while inheritedD1Warnings.length > 0).
   const lines = text.replaceAll("\r\n", "\n").split("\n");
   const componentMatch = /^components\/(j3[a-z0-9]+)\.md$/.exec(relFile);
@@ -611,6 +687,7 @@ function scanMarkdownWithInheritedD1(relFile, text, rules, { inheritedByComponen
   /** @type {Map<string, Map<string, number>>} */
   const llmsComponentCounts = new Map();
   const seenErrorRules = new Set();
+  const siteAuthoredLines = [];
 
   for (let i = 0; i < lines.length; i += 1) {
     const line = lines[i];
@@ -629,36 +706,64 @@ function scanMarkdownWithInheritedD1(relFile, text, rules, { inheritedByComponen
       countsForLine = null;
     }
 
-    const lineMatches = [];
-    for (const ruleDef of rules) {
-      const matches = [...line.matchAll(ruleDef.pattern)];
-      if (matches.length > 0) {
-        lineMatches.push({ ruleDef, sample: matches[0][0].trim() });
-      }
-    }
-    if (lineMatches.length === 0) continue;
-
     const remainingInherited = countsForLine?.get(line) ?? 0;
     if (remainingInherited > 0) {
       countsForLine.set(line, remainingInherited - 1);
-      for (const { ruleDef, sample } of lineMatches) {
-        inheritedD1Warnings.push({
-          file: relFile,
-          line: i + 1,
-          rule: ruleDef.rule,
-          message: `Inherited D1 ${ruleDef.label} found (${JSON.stringify(sample)})`,
-        });
+      siteAuthoredLines.push("");
+      for (const ruleDef of rules) {
+        const matches = [...line.matchAll(ruleDef.pattern)];
+        if (matches.length > 0) {
+          inheritedD1Warnings.push({
+            file: relFile,
+            line: i + 1,
+            rule: ruleDef.rule,
+            message: `Inherited D1 ${ruleDef.label} found (${JSON.stringify(matches[0][0].trim())})`,
+          });
+        }
       }
-    } else {
-      for (const { ruleDef, sample } of lineMatches) {
-        if (seenErrorRules.has(ruleDef.rule)) continue;
-        seenErrorRules.add(ruleDef.rule);
-        errors.push({
-          file: relFile,
-          rule: ruleDef.rule,
-          message: `Banned ${ruleDef.label} found (${JSON.stringify(sample)})`,
-        });
+      continue;
+    }
+
+    siteAuthoredLines.push(isLlmsFull && line === SECTION_RULE ? "" : line);
+  }
+
+  const siteAuthoredRaw = siteAuthoredLines.join("\n");
+  const rawErrors = [];
+  scanBannedRules(relFile, siteAuthoredRaw, rules, rawErrors);
+  for (const err of rawErrors) {
+    if (seenErrorRules.has(err.rule)) continue;
+    seenErrorRules.add(err.rule);
+    errors.push(err);
+  }
+
+  // Render site-authored Markdown via VitePress's Markdown renderer and inspect rendered prose/markup.
+  // For llms-full.txt, render each PAGE section independently so identical explicit heading IDs across pages do not collide.
+  const sectionsToRender = [];
+  if (isLlmsFull) {
+    let currentSection = [];
+    for (const line of siteAuthoredLines) {
+      if (line.startsWith("PAGE: ")) {
+        if (currentSection.length > 0) sectionsToRender.push(currentSection.join("\n"));
+        currentSection = [line];
+      } else {
+        currentSection.push(line);
       }
+    }
+    if (currentSection.length > 0) sectionsToRender.push(currentSection.join("\n"));
+  } else {
+    sectionsToRender.push(siteAuthoredRaw);
+  }
+
+  for (const section of sectionsToRender) {
+    const bodyToRender = stripFrontmatterForRender(section);
+    if (!bodyToRender.trim()) continue;
+    const renderedHtml = mdRenderer.render(bodyToRender, {});
+    const renderedErrors = [];
+    inspectHtmlForLint(relFile, renderedHtml, renderedErrors);
+    for (const err of renderedErrors) {
+      if (seenErrorRules.has(err.rule)) continue;
+      seenErrorRules.add(err.rule);
+      errors.push(err);
     }
   }
 }
@@ -716,15 +821,30 @@ function inspectHtmlForLint(relFile, html, errors) {
       if (attribute(node, "data-new") !== undefined) {
         hasDataNewAttr = true;
       }
-      if (classTokens.some((token) => BADGE_CLASS_TOKENS.has(token))) {
-        if (/^new$/i.test(extractElementText(node).trim())) {
+      const isBadgeElement =
+        classTokens.some((token) => BADGE_CLASS_TOKENS.has(token)) ||
+        BADGE_TAG_NAMES.has(node.tagName);
+      if (isBadgeElement) {
+        const badgeText = extractElementText(node).trim() || (attribute(node, "text") ?? "").trim();
+        if (/^new$/i.test(badgeText)) {
           hasBadgeNewSemantic = true;
         }
       }
 
-      for (const attrName of ["alt", "aria-label", "title"]) {
+      for (const attrName of ["alt", "aria-label", "title", "placeholder"]) {
         const val = attribute(node, attrName);
         if (val) attrSegments.push(val);
+      }
+      if (node.tagName === "input") {
+        const inputType = (attribute(node, "type") ?? "text").trim().toLowerCase();
+        if (inputType !== "hidden" && inputType !== "password") {
+          const val = attribute(node, "value");
+          if (val) attrSegments.push(val);
+        }
+      }
+      if (node.tagName === "optgroup" || node.tagName === "option") {
+        const label = attribute(node, "label");
+        if (label) attrSegments.push(label);
       }
       if (node.tagName === "meta" && (attribute(node, "name") ?? "").toLowerCase() === "description") {
         const desc = attribute(node, "content");
@@ -815,6 +935,7 @@ function lintCssBlockForColourLiterals(cssText, displayFile, errors) {
   let reported = false;
   root.walkDecls((decl) => {
     if (reported) return;
+    if (NON_COLOUR_CSS_PROPS.has(decl.prop.toLowerCase())) return;
     const literal = findColourLiteralInCssValue(decl.value);
     if (literal) {
       reported = true;
@@ -873,7 +994,8 @@ export async function checkDocsLint(distDir = DEFAULT_DIST_DIR, options = {}) {
     });
   }
 
-  const inheritedByComponent = await loadInheritedD1ComponentLines();
+  const inheritedByComponent = options.inheritedByComponent ?? (await loadInheritedD1ComponentLines());
+  const mdRenderer = await getMarkdownRenderer();
   const markdownRules = [...BANNED_TEXT_RULES, ...BANNED_MARKDOWN_EXTRA_RULES];
 
   let htmlScanned = 0;
@@ -889,6 +1011,7 @@ export async function checkDocsLint(distDir = DEFAULT_DIST_DIR, options = {}) {
       const text = await fs.readFile(path.join(resolvedDist, rel), "utf8");
       scanMarkdownWithInheritedD1(rel, text, markdownRules, {
         inheritedByComponent,
+        mdRenderer,
         errors,
         inheritedD1Warnings,
       });
@@ -1047,7 +1170,7 @@ export async function checkAnchors(distDir = DEFAULT_DIST_DIR, options = {}) {
     walkActiveMarkup(doc, (node) => {
       const id = attribute(node, "id");
       if (id) ids.add(id);
-      if (node.tagName === "a") {
+      if (node.tagName === "a" || node.tagName === "area") {
         const href = attribute(node, "href");
         if (href !== undefined) hrefs.push(href);
       }
@@ -1085,7 +1208,7 @@ export async function checkAnchors(distDir = DEFAULT_DIST_DIR, options = {}) {
 
       if (hasExplicitOriginOrScheme) {
         const isHttp = resolved.protocol === "http:" || resolved.protocol === "https:";
-        if (!isHttp || resolved.origin !== siteOrigin || !isWithinSiteBase(resolved.pathname)) {
+        if (!isHttp || resolved.origin !== siteOrigin) {
           continue;
         }
       }
