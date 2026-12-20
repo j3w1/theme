@@ -3,11 +3,15 @@
    A59a rectDelta, compareValues, judge) with A61.1 structured allow metadata and A52
    file-scoped diagnostics. No browser imports here so unit tests run directly in Node. */
 
+import { readFileSync, statSync } from "node:fs";
+import path from "node:path";
+import { PNG } from "pngjs";
 import {
   compareValues,
   DEFAULT_WIDTHS,
   DPRS,
   judge,
+  loadPreviousSummary,
   NOT_COMPARABLE_OVERFLOW,
   profileName,
   Refusal,
@@ -18,7 +22,9 @@ import {
 } from "../../scripts/tooling/parity-lib.mjs";
 
 export const PAGE_CHECK_MODES = Object.freeze(["both", "page", "leak"]);
-export const CHROME_MODES = Object.freeze(["docs-chrome", "placeholder"]);
+export const CHROME_MODES = Object.freeze(["docs-chrome", "placeholder", "unknown"]);
+export const DEFAULT_TIMEOUT_MS = 120_000;
+export const CLEANUP_TIMEOUT_MS = 5_000;
 
 const RECT_PROPERTIES = new Set(["x", "y", "width", "height"]);
 const A61_ALLOW_KEYS = new Set([
@@ -61,8 +67,9 @@ const PROFILE_NAME_RE = /^w(\d+)(-touch)?-dpr(\d+(?:\.\d+)?)-s(\d+(?:\.\d+)?)$/;
 const USAGE = `Usage: node scripts/tooling/page-check.mjs [--list-map] [--mode both|page|leak]
   --route <path-or-id> [--v138 <docs-site-v1.38.html>] [--dist <site-dist-dir>]
   [--out <evidence-dir>] [--allow <allow.json>] [--component <j3id>] [--state <name>]
-  [--selector <css>] [--widths ${DEFAULT_WIDTHS.join(",")}] [--dpr 1]
-  [--scale ${TEXT_SCALES.join(",")}] [--touch] [--port 4187] [--previous <summary.json>] [--json]`;
+  [--selector <css>] [--scroll-layer] [--widths ${DEFAULT_WIDTHS.join(",")}] [--dpr 1]
+  [--scale ${TEXT_SCALES.join(",")}] [--touch] [--port 4187] [--timeout ${DEFAULT_TIMEOUT_MS}]
+  [--previous <summary.json|dir>] [--json]`;
 
 const isPlainObject = (value) =>
   value !== null && typeof value === "object" && [Object.prototype, null].includes(Object.getPrototypeOf(value));
@@ -70,16 +77,36 @@ const isPlainObject = (value) =>
 const isFractionalMatrixDpr = (dpr) =>
   typeof dpr === "number" && Number.isFinite(dpr) && DPRS.includes(dpr) && !Number.isInteger(dpr);
 
+/** Create a Refusal carrying A52 file and line metadata. */
+export function fileRefusal(message, file = "scripts/tooling/page-check.mjs", line = 1) {
+  const err = new Refusal(message);
+  err.file = file;
+  err.line = line;
+  return err;
+}
+
+/** Extract a 1-based line number from a JSON SyntaxError message when available. */
+export function jsonErrorLine(text, error) {
+  const lineMatch = /line\s+(\d+)/i.exec(String(error?.message ?? ""));
+  if (lineMatch) return Math.max(1, Number(lineMatch[1]));
+  const posMatch = /position\s+(\d+)/i.exec(String(error?.message ?? ""));
+  if (posMatch && typeof text === "string") {
+    const pos = Math.min(text.length, Number(posMatch[1]));
+    return text.slice(0, pos).split("\n").length;
+  }
+  return 1;
+}
+
 function parseNumberList(raw, allowed, name) {
   const items = String(raw)
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean)
     .map(Number);
-  if (!items.length) throw new Refusal(`--${name} needs at least one value`);
+  if (!items.length) throw fileRefusal(`--${name} needs at least one value`);
   for (const item of items) {
     if (!Number.isFinite(item) || (allowed && !allowed.includes(item))) {
-      throw new Refusal(`--${name} ${item} is not one of ${allowed ? allowed.join(", ") : "valid numbers"}`);
+      throw fileRefusal(`--${name} ${item} is not one of ${allowed ? allowed.join(", ") : "valid numbers"}`);
     }
   }
   return [...new Set(items)];
@@ -102,27 +129,29 @@ export function parsePageCheckArgs(argv) {
     state: null,
     selector: null,
     previous: null,
+    scrollLayer: false,
     widths: DEFAULT_WIDTHS,
     dprs: [1],
     scales: [1],
     touch: false,
     port: 4187,
+    timeout: DEFAULT_TIMEOUT_MS,
     asJson: false,
   };
 
   for (let i = 0; i < argv.length; i += 1) {
     const flag = argv[i];
     const markOnce = () => {
-      if (seen.has(flag)) throw new Refusal(`Duplicate ${flag} option\n${USAGE}`);
+      if (seen.has(flag)) throw fileRefusal(`Duplicate ${flag} option\n${USAGE}`);
       seen.add(flag);
     };
     const nextValue = () => {
       markOnce();
       if (i + 1 >= argv.length || argv[i + 1].startsWith("--")) {
-        throw new Refusal(`${flag} needs a value\n${USAGE}`);
+        throw fileRefusal(`${flag} needs a value\n${USAGE}`);
       }
       const val = argv[++i];
-      if (!val.trim()) throw new Refusal(`${flag} value must not be empty\n${USAGE}`);
+      if (!val.trim()) throw fileRefusal(`${flag} value must not be empty\n${USAGE}`);
       return val;
     };
 
@@ -135,10 +164,13 @@ export function parsePageCheckArgs(argv) {
     } else if (flag === "--touch") {
       markOnce();
       options.touch = true;
+    } else if (flag === "--scroll-layer") {
+      markOnce();
+      options.scrollLayer = true;
     } else if (flag === "--mode") {
       const mode = nextValue();
       if (!PAGE_CHECK_MODES.includes(mode)) {
-        throw new Refusal(`--mode ${mode} must be one of ${PAGE_CHECK_MODES.join(", ")}\n${USAGE}`);
+        throw fileRefusal(`--mode ${mode} must be one of ${PAGE_CHECK_MODES.join(", ")}\n${USAGE}`);
       }
       options.mode = mode;
     } else if (flag === "--route") {
@@ -154,7 +186,7 @@ export function parsePageCheckArgs(argv) {
     } else if (flag === "--component") {
       const comp = nextValue().toLowerCase();
       if (!/^j3[a-z0-9]+$/.test(comp)) {
-        throw new Refusal(`--component ${comp} must be a j3 component id`);
+        throw fileRefusal(`--component ${comp} must be a j3 component id`);
       }
       options.component = comp;
     } else if (flag === "--state") {
@@ -172,18 +204,165 @@ export function parsePageCheckArgs(argv) {
     } else if (flag === "--port") {
       const port = Number(nextValue());
       if (!Number.isInteger(port) || port < 1024 || port > 65535) {
-        throw new Refusal("--port must be an integer between 1024 and 65535");
+        throw fileRefusal("--port must be an integer between 1024 and 65535");
       }
       options.port = port;
+    } else if (flag === "--timeout") {
+      const timeout = Number(nextValue());
+      if (!Number.isInteger(timeout) || timeout < 1000 || timeout > 3_600_000) {
+        throw fileRefusal("--timeout must be an integer between 1000 and 3600000 ms");
+      }
+      options.timeout = timeout;
     } else {
-      throw new Refusal(`Unknown argument ${flag}\n${USAGE}`);
+      throw fileRefusal(`Unknown argument ${flag}\n${USAGE}`);
     }
   }
 
   if (!options.listMap && !options.route) {
-    throw new Refusal(`Missing --route\n${USAGE}`);
+    throw fileRefusal(`Missing --route\n${USAGE}`);
   }
   return options;
+}
+
+/**
+ * Load a previous page-check summary.json (or directory containing summary.json)
+ * for A48.4 same-Chromium raster-only delta reporting. Accepts both page-check's own
+ * summary schema ({ routeId, pageCompare: { captures } } / { component, captures })
+ * and P5's parity summary schema, delegating validation to P5's loadPreviousSummary().
+ */
+export function loadPreviousPageSummary(previousArg) {
+  if (!previousArg) return null;
+  const resolved = path.resolve(previousArg);
+  let file = resolved;
+  try {
+    if (statSync(resolved).isDirectory()) file = path.join(resolved, "summary.json");
+  } catch {
+    throw fileRefusal(`Cannot read --previous ${previousArg}`, previousArg, 1);
+  }
+  let text;
+  try {
+    text = readFileSync(file, "utf8");
+  } catch (error) {
+    throw fileRefusal(`Cannot read --previous ${file}: ${error.message}`, file, 1);
+  }
+  let parsed;
+  try {
+    parsed = JSON.parse(text);
+  } catch (error) {
+    throw fileRefusal(`Cannot parse --previous ${file}: ${error.message}`, file, jsonErrorLine(text, error));
+  }
+  if (!isPlainObject(parsed)) {
+    throw fileRefusal(`Cannot read --previous ${file}: expected a JSON object`, file, 1);
+  }
+  // If already a P5 summary with top-level component & captures, validate directly via P5.
+  if (typeof parsed.component === "string" && Array.isArray(parsed.captures)) {
+    try {
+      return loadPreviousSummary(file);
+    } catch (error) {
+      throw fileRefusal(error.message, file, 1);
+    }
+  }
+  // Normalize page-check summary shape ({ routeId, pageCompare.captures }) into P5 summary shape
+  // and validate through summarizeRasterOnly's strict checks.
+  const component = typeof parsed.component === "string" ? parsed.component : parsed.routeId;
+  const captures = Array.isArray(parsed.captures)
+    ? parsed.captures
+    : Array.isArray(parsed.pageCompare?.captures)
+      ? parsed.pageCompare.captures
+      : null;
+  if (typeof component !== "string" || !component || !Array.isArray(captures)) {
+    throw fileRefusal(
+      `Cannot read --previous ${file}: expected component/routeId and captures/pageCompare.captures`,
+      file,
+      1,
+    );
+  }
+  const normalized = {
+    component,
+    environment: parsed.environment,
+    matrix: parsed.matrix,
+    captures,
+  };
+  const probe = summarizeRasterOnly([], {
+    componentId: component,
+    browser: parsed.environment?.browser ?? null,
+    previous: normalized,
+  });
+  if (!probe.compared) {
+    throw fileRefusal(`Cannot read --previous ${file}: ${probe.comparisonNote}`, file, 1);
+  }
+  return normalized;
+}
+
+/**
+ * Stitch vertical viewport PNG tiles into a single full-page PNG for below-fold
+ * pixel comparison (A61.3). Each tile is `{ png: Buffer, offsetY: number }` where
+ * `offsetY` is in device pixels from the top of the full scrolled document.
+ */
+export function stitchVerticalPngs(tiles, totalDeviceHeight) {
+  if (!Array.isArray(tiles) || tiles.length === 0) {
+    throw new Error("stitchVerticalPngs requires at least one tile");
+  }
+  if (tiles.length === 1) {
+    return tiles[0].png;
+  }
+  const decoded = tiles.map((tile) => ({
+    offsetY: Math.max(0, Math.round(tile.offsetY)),
+    img: PNG.sync.read(tile.png),
+  }));
+  const width = Math.max(...decoded.map((t) => t.img.width));
+  const computedHeight = Math.max(
+    Math.round(totalDeviceHeight || 0),
+    ...decoded.map((t) => t.offsetY + t.img.height),
+  );
+  const out = new PNG({ width, height: computedHeight });
+  for (const { offsetY, img } of decoded) {
+    const copyHeight = Math.min(img.height, computedHeight - offsetY);
+    for (let y = 0; y < copyHeight; y += 1) {
+      const srcStart = y * img.width * 4;
+      const dstStart = ((offsetY + y) * width) * 4;
+      img.data.copy(out.data, dstStart, srcStart, srcStart + img.width * 4);
+    }
+  }
+  return PNG.sync.write(out);
+}
+
+/** Bound an async operation by a deadline (A52). */
+export async function withDeadline(promise, remainingMs, label) {
+  if (!Number.isFinite(remainingMs) || remainingMs <= 0) {
+    throw new Error(`Deadline exceeded before ${label}`);
+  }
+  let timer;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error(`Deadline exceeded during ${label} (${remainingMs} ms)`)), remainingMs);
+        timer.unref?.();
+      }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+/**
+ * Run every cleanup callback concurrently within a bounded timeout so one failing
+ * or stuck close never skips later cleanups (A52).
+ */
+export async function runCleanupAll(steps, timeoutMs = CLEANUP_TIMEOUT_MS) {
+  const results = await Promise.allSettled(
+    steps.map(({ label, fn }) =>
+      withDeadline(Promise.resolve().then(fn), timeoutMs, `cleanup:${label}`),
+    ),
+  );
+  return results
+    .map((res, idx) =>
+      res.status === "rejected"
+        ? { label: steps[idx].label, error: String(res.reason?.message ?? res.reason) }
+        : null,
+    )
+    .filter(Boolean);
 }
 
 function parseProfileKey(name) {
@@ -214,7 +393,7 @@ function parseProfileKey(name) {
  */
 export function validatePageAllowList(allow, { states = ["page"], file = "<allow>" } = {}) {
   const fail = (message) => {
-    throw new Refusal(`Page allow list (${file}): ${message}`);
+    throw fileRefusal(`Page allow list (${file}): ${message}`, file, 1);
   };
   if (!Array.isArray(allow)) fail("must be an array");
 
@@ -370,9 +549,9 @@ export function judgePageCaptures({
   file = null,
 }) {
   if (!routeEntry) {
-    throw new Refusal("judgePageCaptures requires a routeEntry from site/lib/page-map.mjs");
+    throw fileRefusal("judgePageCaptures requires a routeEntry from site/lib/page-map.mjs");
   }
-  const diagFile = file ?? routeEntry.fullPath ?? routeEntry.path;
+  const diagFile = file ?? routeEntry.outputHtml ?? routeEntry.path;
 
   if (routeEntry.status === "no-v138-reference") {
     return {
@@ -458,9 +637,41 @@ export function judgePageCaptures({
 }
 
 /**
+ * Compute affirmative A61/A62 gate eligibility for a measured specimen:
+ * requires affirmative final J3DocsLayout chrome AND specimen mounted inside
+ * the layout's main content (and inside J3Prose when proseContext is asserted).
+ */
+export function isLeakGateEligible({ chromeMode, inDocsLayout = false, inMain = false, inProse = false } = {}) {
+  return chromeMode === "docs-chrome" && Boolean(inDocsLayout) && Boolean(inMain) && Boolean(inProse);
+}
+
+/**
+ * Aggregate per-profile A61 leak-check results across every checked profile.
+ * Gate eligibility requires EVERY checked profile to be gate-eligible (A61/A62).
+ */
+export function aggregateLeakProfiles({ componentId, route, state, profiles: leakProfiles }) {
+  const allDiffs = leakProfiles.flatMap((p) => p.differences ?? []);
+  const allDiags = leakProfiles.flatMap((p) => p.diagnostics ?? []);
+  const chromeModes = [...new Set(leakProfiles.map((p) => p.chromeMode).filter(Boolean))];
+  const chromeMode = chromeModes.length === 1 ? chromeModes[0] : chromeModes.includes("placeholder") ? "placeholder" : "unknown";
+  const gateEligible = leakProfiles.length > 0 && leakProfiles.every((p) => p.gateEligible === true);
+  return {
+    ok: leakProfiles.length > 0 && leakProfiles.every((p) => p.ok === true),
+    component: componentId,
+    route,
+    state,
+    chromeMode,
+    gateEligible,
+    profiles: leakProfiles,
+    differences: allDiffs,
+    diagnostics: allDiags,
+  };
+}
+
+/**
  * A61 docs-CSS leak check: compares a component's computed values inside its site page
  * against its standalone values through P5's compareValues(). Explicitly records
- * chromeMode so placeholder-layout runs are tagged gateEligible: false.
+ * affirmative chrome context so placeholder or unrecognized chrome is never gateEligible.
  */
 export function evaluateLeakCheck({
   componentId,
@@ -469,11 +680,14 @@ export function evaluateLeakCheck({
   standaloneValues,
   sitePageValues,
   chromeMode = "docs-chrome",
+  inDocsLayout = chromeMode === "docs-chrome",
+  inMain = chromeMode === "docs-chrome",
+  inProse = chromeMode === "docs-chrome",
   skip = [],
   file = null,
 }) {
   if (!CHROME_MODES.includes(chromeMode)) {
-    throw new Refusal(`Invalid chromeMode ${JSON.stringify(chromeMode)}; expected ${CHROME_MODES.join(" or ")}`);
+    throw fileRefusal(`Invalid chromeMode ${JSON.stringify(chromeMode)}; expected ${CHROME_MODES.join(", ")}`);
   }
   const diagFile = file ?? route ?? componentId;
   const rawDiffs = compareValues(standaloneValues, sitePageValues, { skip });
@@ -495,13 +709,18 @@ export function evaluateLeakCheck({
     message: `A61 docs-CSS leak on ${componentId} (${route}, state ${state}) ${d.part}.${d.property}: standalone=${JSON.stringify(d.standalone)} vs in-page=${JSON.stringify(d.inPage)}`,
   }));
 
+  const gateEligible = isLeakGateEligible({ chromeMode, inDocsLayout, inMain, inProse });
+
   return {
     ok: differences.length === 0,
     component: componentId,
     route,
     state,
     chromeMode,
-    gateEligible: chromeMode === "docs-chrome",
+    inDocsLayout: Boolean(inDocsLayout),
+    inMain: Boolean(inMain),
+    inProse: Boolean(inProse),
+    gateEligible,
     differences,
     diagnostics,
   };
@@ -520,7 +739,11 @@ export function formatPageCheckMarkdown(report) {
     ...(report.v138Hash !== undefined
       ? [`- v1.38 reference: ${report.v138Hash ? `\`docs-site-v1.38.html#${report.v138Hash}\`` : "none (A47.2)"}`]
       : []),
-    ...(report.chromeMode ? [`- Chrome mode: \`${report.chromeMode}\`${report.chromeMode === "placeholder" ? " (plumbing only, not gate-eligible)" : ""}`] : []),
+    ...(report.chromeMode
+      ? [
+          `- Chrome mode: \`${report.chromeMode}\`${report.chromeMode === "docs-chrome" ? "" : " (plumbing only, not gate-eligible)"}`,
+        ]
+      : []),
     "",
   ];
 
@@ -540,13 +763,20 @@ export function formatPageCheckMarkdown(report) {
         }
         lines.push("");
       }
+      if (report.pageCompare.rasterOnly?.compared) {
+        const ro = report.pageCompare.rasterOnly;
+        lines.push(
+          `Raster-only delta (${ro.comparisonNote}): ${ro.deltaCount >= 0 ? `+${ro.deltaCount}` : ro.deltaCount} captures, ${ro.deltaChanged >= 0 ? `+${ro.deltaChanged}` : ro.deltaChanged} changed px`,
+          "",
+        );
+      }
     }
   }
 
   if (report.leakCheck) {
     lines.push("## A61 docs-CSS leak check", "");
     lines.push(
-      `Component: \`${report.leakCheck.component}\` · State: \`${report.leakCheck.state}\` · Status: **${report.leakCheck.ok ? "PASS" : "FAIL"}** · Gate-eligible: ${report.leakCheck.gateEligible ? "yes" : "no (placeholder chrome)"}`,
+      `Component: \`${report.leakCheck.component}\` · State: \`${report.leakCheck.state}\` · Status: **${report.leakCheck.ok ? "PASS" : "FAIL"}** · Gate-eligible: ${report.leakCheck.gateEligible ? "yes" : `no (${report.leakCheck.chromeMode} chrome)`}`,
       "",
     );
     if (report.leakCheck.differences?.length) {

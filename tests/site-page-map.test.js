@@ -16,13 +16,19 @@ import {
   verifyPageMap,
 } from "../site/lib/page-map.mjs";
 import {
+  aggregateLeakProfiles,
   checkOpenAllowances,
   evaluateLeakCheck,
   formatPageCheckJson,
   formatPageCheckMarkdown,
+  isLeakGateEligible,
   judgePageCaptures,
+  loadPreviousPageSummary,
   parsePageCheckArgs,
+  runCleanupAll,
+  stitchVerticalPngs,
   validatePageAllowList,
+  withDeadline,
 } from "../site/lib/page-check.mjs";
 import { REFERENCE_SHA256, Refusal } from "../scripts/tooling/parity-lib.mjs";
 
@@ -551,4 +557,194 @@ test("CLI argument parser and JSON/Markdown formatters enforce A52 contract", as
   };
   assert.deepEqual(JSON.parse(formatPageCheckJson(report)), report);
   assert.match(formatPageCheckMarkdown(report), /Page check: \/introduction\//);
+});
+
+test("A48.4 round-trip: loadPreviousPageSummary reads page-check summary.json and computes same-Chromium delta (a1.1)", async (t) => {
+  const fs = await import("node:fs/promises");
+  const os = await import("node:os");
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "page-check-prev-"));
+  t.after(() => fs.rm(dir, { recursive: true, force: true }));
+
+  const prevSummary = {
+    ok: true,
+    mode: "page",
+    route: "/introduction/",
+    routeId: "introduction",
+    environment: { browser: "136.0.7103.25" },
+    matrix: "widths 1440; DPR 1.25; touch no; scales 1; states page; narrow run, not the full Job C matrix",
+    pageCompare: {
+      pass: true,
+      status: "raster-only",
+      captures: [
+        {
+          state: "page",
+          status: "raster-only",
+          rasterOnly: true,
+          pass: true,
+          profile: { width: 1440, touch: false, dpr: 1.25, scale: 1 },
+          differences: [],
+          rectDeltas: [],
+          allowed: [],
+          unexpected: [],
+          facts: { valuesEqual: true, rectsEqual: true, rectDifferences: [], maxChannelDelta: 4 },
+          pixels: { changed: 100, maxChannelDelta: 4, v138Size: "1800x1125", kitSize: "1800x1125" },
+        },
+      ],
+    },
+  };
+  const summaryPath = path.join(dir, "summary.json");
+  await fs.writeFile(summaryPath, JSON.stringify(prevSummary, null, 2));
+
+  const loaded = loadPreviousPageSummary(dir);
+  assert.equal(loaded.component, "introduction");
+  assert.equal(loaded.captures.length, 1);
+
+  const pageMap = await buildPageMap();
+  const verdict = judgePageCaptures({
+    routeEntry: pageMap.byId.introduction,
+    captures: [
+      {
+        state: "page",
+        profile: { width: 1440, touch: false, dpr: 1.25, scale: 1 },
+        differences: [],
+        rectDeltas: [],
+        facts: { valuesEqual: true, rectsEqual: true, rectDifferences: [], maxChannelDelta: 4 },
+        pixels: { changed: 130, maxChannelDelta: 4, v138Size: "1800x1125", kitSize: "1800x1125" },
+      },
+    ],
+    browser: "136.0.7103.25",
+    previous: loaded,
+    file: "dist/introduction/index.html",
+  });
+  assert.equal(verdict.pass, true);
+  assert.equal(verdict.rasterOnly.compared, true);
+  assert.equal(verdict.rasterOnly.deltaChanged, 30);
+});
+
+test("A55.1 --scroll-layer flag, below-fold stitchVerticalPngs, and affirmative chrome eligibility (a1.2, a1.3, a1.5)", async () => {
+  const { PNG } = await import("pngjs");
+  const parsed = parsePageCheckArgs([
+    "--mode", "page",
+    "--route", "/introduction/",
+    "--scroll-layer",
+    "--timeout", "30000",
+  ]);
+  assert.equal(parsed.scrollLayer, true);
+  assert.equal(parsed.timeout, 30000);
+
+  // Build two 4x4 tiles where tile 2 (below the fold) has a distinct red pixel at (2, 2).
+  const makeTile = (rgba) => {
+    const img = new PNG({ width: 4, height: 4 });
+    for (let i = 0; i < img.data.length; i += 4) img.data.set(rgba, i);
+    return PNG.sync.write(img);
+  };
+  const topPng = makeTile([0, 0, 0, 255]);
+  const bottomPngA = makeTile([0, 0, 0, 255]);
+  const bottomImgB = PNG.sync.read(bottomPngA);
+  bottomImgB.data.set([229, 57, 53, 255], (2 * 4 + 2) * 4);
+  const bottomPngB = PNG.sync.write(bottomImgB);
+
+  const stitchedA = PNG.sync.read(stitchVerticalPngs([{ png: topPng, offsetY: 0 }, { png: bottomPngA, offsetY: 4 }], 8));
+  const stitchedB = PNG.sync.read(stitchVerticalPngs([{ png: topPng, offsetY: 0 }, { png: bottomPngB, offsetY: 4 }], 8));
+  assert.equal(stitchedA.height, 8);
+  assert.equal(stitchedB.height, 8);
+  const pxOffset = (6 * 4 + 2) * 4;
+  assert.deepEqual([...stitchedA.data.slice(pxOffset, pxOffset + 4)], [0, 0, 0, 255]);
+  assert.deepEqual([...stitchedB.data.slice(pxOffset, pxOffset + 4)], [229, 57, 53, 255]);
+
+  // Affirmative chrome eligibility: unknown chrome or missing J3Prose/J3DocsLayout is NEVER gateEligible.
+  assert.equal(isLeakGateEligible({ chromeMode: "docs-chrome", inDocsLayout: true, inMain: true, inProse: true }), true);
+  assert.equal(isLeakGateEligible({ chromeMode: "docs-chrome", inDocsLayout: true, inMain: true, inProse: false }), false);
+  assert.equal(isLeakGateEligible({ chromeMode: "unknown", inDocsLayout: false, inMain: true, inProse: true }), false);
+  assert.equal(isLeakGateEligible({ chromeMode: "placeholder", inDocsLayout: false, inMain: true, inProse: false }), false);
+
+  // Aggregate across profiles: one ineligible profile makes the whole leak check ineligible.
+  const agg = aggregateLeakProfiles({
+    componentId: "j3button",
+    route: "/components/j3button/",
+    state: "alone-primary-rest",
+    profiles: [
+      { profile: "w1440-dpr1-s1", ok: true, chromeMode: "docs-chrome", gateEligible: true, differences: [], diagnostics: [] },
+      { profile: "w412-dpr1-s1", ok: true, chromeMode: "unknown", gateEligible: false, differences: [], diagnostics: [] },
+    ],
+  });
+  assert.equal(agg.ok, true);
+  assert.equal(agg.gateEligible, false);
+});
+
+test("A52 static import boundary, file-scoped diagnostics, fixture-input refusal, and bounded cleanup (a1.4, a1.7, a1.8, a1.9)", async (t) => {
+  const fs = await import("node:fs/promises");
+  const os = await import("node:os");
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "page-check-a52-"));
+  t.after(() => fs.rm(dir, { recursive: true, force: true }));
+
+  // a1.7: scripts/tooling/page-check.mjs statically imports ONLY node:* built-ins.
+  const src = await fs.readFile(PAGE_CHECK_BIN, "utf8");
+  const staticImports = [...src.matchAll(/^import\s+[\s\S]*?\s+from\s+["']([^"']+)["'];/gm)].map((m) => m[1]);
+  assert.ok(staticImports.length > 0);
+  for (const spec of staticImports) {
+    assert.ok(spec.startsWith("node:"), `Static import ${spec} must be dynamic inside run() for A52 --json boundary`);
+  }
+
+  // a1.4 + a1.8: j3text requires kit.copy from --v138 -> refuses cleanly with parity spec path in JSON.
+  let copyErr;
+  try {
+    await execFileAsync(
+      process.execPath,
+      [PAGE_CHECK_BIN, "--mode", "leak", "--route", "/components/j3text/", "--out", path.join(dir, "out1"), "--json"],
+      { cwd: repoRoot },
+    );
+  } catch (err) {
+    copyErr = err;
+  }
+  assert.ok(copyErr);
+  assert.equal(copyErr.code, 2);
+  const copyJson = JSON.parse(copyErr.stdout);
+  assert.equal(copyJson.ok, false);
+  assert.equal(copyJson.diagnostics[0].file, "packages/ui/tests/parity/j3text.mjs");
+
+  // a1.8: malformed --allow JSON reports exact allow file path and line number.
+  const badAllow = path.join(dir, "bad-allow.json");
+  await fs.writeFile(badAllow, "{\n  \"broken\": \n");
+  const fakeDist = path.join(dir, "dist");
+  await fs.mkdir(fakeDist, { recursive: true });
+  let allowErr;
+  try {
+    await execFileAsync(
+      process.execPath,
+      [
+        PAGE_CHECK_BIN,
+        "--mode", "leak",
+        "--route", "/components/j3button/",
+        "--dist", fakeDist,
+        "--out", path.join(dir, "out2"),
+        "--allow", badAllow,
+        "--json",
+      ],
+      { cwd: repoRoot },
+    );
+  } catch (err) {
+    allowErr = err;
+  }
+  assert.ok(allowErr);
+  assert.equal(allowErr.code, 2);
+  const allowJson = JSON.parse(allowErr.stdout);
+  assert.equal(allowJson.diagnostics[0].file, badAllow);
+
+  // a1.9: withDeadline enforces timeout and runCleanupAll runs all steps even when one throws or hangs.
+  await assert.rejects(
+    () => withDeadline(new Promise(() => {}), 30, "stuck-op"),
+    /Deadline exceeded during stuck-op/,
+  );
+  const ran = [];
+  const errs = await runCleanupAll(
+    [
+      { label: "first-throws", fn: () => { ran.push("first"); throw new Error("boom"); } },
+      { label: "second-hangs", fn: () => { ran.push("second"); return new Promise(() => {}); } },
+      { label: "third-succeeds", fn: () => { ran.push("third"); } },
+    ],
+    40,
+  );
+  assert.deepEqual(ran.sort(), ["first", "second", "third"]);
+  assert.equal(errs.length, 2);
 });

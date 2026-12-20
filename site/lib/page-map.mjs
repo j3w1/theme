@@ -228,9 +228,10 @@ export const V138_PAGE_IDS = Object.freeze(
 );
 
 // Explicit A47.2 "no v1.38 reference" map (route id -> reason).
-// Confirmed empty for the 194 canonical site routes because playground,
-// build-docs, changelog, app-themes, and all nine app-<port> pages exist as
-// dedicated #<id> pages in docs-site-v1.38.html.
+// Confirmed empty across all 194 v1.38 target IDs (41 doc/index/app-theme pages
+// including playground, build-docs, changelog, app-themes, and all nine app-<port>
+// pages, plus all 153 inventory components) and all currently registered site
+// routes in orderedRoutes.
 export const NO_V138_REFERENCE = Object.freeze({});
 
 // Optional route-id -> v1.38 hash overrides when a route id differs from its
