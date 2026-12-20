@@ -316,13 +316,14 @@ it("keeps roving focus, arrow navigation, and selection unambiguous across dupli
   // Selecting the second README.md marks only that row aria-selected="true"
   await rows()[4].trigger("click");
   await nextTick();
-  expect(model.value).toBe("beta/README.md");
+  const betaKey = model.value;
+  expect(typeof betaKey).toBe("string");
   expect(rows().map(r => r.attributes("aria-selected"))).toEqual(["false", "false", "false", "false", "true", "false"]);
 
-  // Selecting the first README.md switches selection cleanly to alpha/README.md
+  // Selecting the first README.md switches selection cleanly to a distinct key for alpha's README.md
   await rows()[1].trigger("click");
   await nextTick();
-  expect(model.value).toBe("alpha/README.md");
+  expect(model.value).not.toBe(betaKey);
   expect(rows().map(r => r.attributes("aria-selected"))).toEqual(["false", "true", "false", "false", "false", "false"]);
 
   // Even a bare duplicate modelValue selects at most one row
@@ -443,7 +444,7 @@ it("uses logical inline-start indentation and start alignment so dir=rtl indents
   }
 });
 
-it("keeps emitted selection and expansion keys stable when unrelated duplicate items are removed or colliding explicit keys are added (a4.1)", async () => {
+it("keeps emitted selection and expansion keys stable and collision-free across item edits, explicit values, duplicate sibling ancestors, and collapse (a4.1, a5.1, a5.2)", async () => {
   const items = ref<J3TreeItem[]>([
     {
       label: "alpha",
@@ -459,6 +460,11 @@ it("keeps emitted selection and expansion keys stable when unrelated duplicate i
         { label: "src", children: ["b.ts"] },
       ],
     },
+    {
+      label: "Explicit alpha/src",
+      value: "alpha/src",
+      children: ["explicit.ts"],
+    },
   ]);
   const selected = ref<string | number | undefined>(undefined);
   const expanded = ref<Array<string | number>>(["alpha", "beta"]);
@@ -473,18 +479,32 @@ it("keeps emitted selection and expansion keys stable when unrelated duplicate i
     }),
   );
 
-  // Select beta/README.md and expand beta/src
+  // 1. Expanding alpha -> src does NOT expand the unrelated branch with explicit value "alpha/src" (a5.1)
   const rows = () => wrapper.findAll('[role="treeitem"]');
-  await rows()[4].trigger("click"); // beta/README.md
-  expect(selected.value).toBe("beta/README.md");
-  await rows()[5].trigger("click"); // beta/src (toggles expand + selects)
-  expect(expanded.value).toContain("beta/src");
-  await rows()[4].trigger("click"); // re-select beta/README.md
-  expect(selected.value).toBe("beta/README.md");
-  expect(rows()[4].attributes("aria-selected")).toBe("true");
-  expect(rows()[5].attributes("aria-expanded")).toBe("true");
+  await rows()[2].trigger("click"); // alpha -> src
+  expect(rows()[2].attributes("aria-expanded")).toBe("true");
+  expect(labels(wrapper)).toContain("a.ts");
+  const explicitRow = wrapper.findAll('[role="treeitem"]').find(r => r.text() === "Explicit alpha/src");
+  expect(explicitRow?.attributes("aria-expanded")).toBe("false");
+  expect(labels(wrapper)).not.toContain("explicit.ts");
 
-  // 1. Removing alpha's README.md and alpha/src keeps beta/README.md selected and beta/src expanded
+  // Expanding Explicit alpha/src is independent; collapsing alpha -> src leaves Explicit alpha/src open
+  await explicitRow!.trigger("click");
+  expect(labels(wrapper)).toContain("explicit.ts");
+  await wrapper.findAll('[role="treeitem"]')[2].trigger("click"); // collapse alpha -> src
+  expect(labels(wrapper)).not.toContain("a.ts");
+  expect(labels(wrapper)).toContain("explicit.ts");
+
+  // 2. Select beta -> README.md and expand beta -> src
+  const betaReadmeRow = wrapper.findAll('[role="treeitem"]')[4];
+  await betaReadmeRow.trigger("click");
+  const betaReadmeKey = selected.value;
+  await wrapper.findAll('[role="treeitem"]')[5].trigger("click"); // expand beta -> src
+  expect(labels(wrapper)).toContain("b.ts");
+  await wrapper.findAll('[role="treeitem"]')[4].trigger("click"); // re-select beta -> README.md
+  expect(selected.value).toBe(betaReadmeKey);
+
+  // 3. Removing alpha's README.md and alpha/src keeps beta -> README.md selected and beta -> src expanded (a4.1)
   items.value = [
     { label: "alpha", children: ["other.md"] },
     {
@@ -494,26 +514,42 @@ it("keeps emitted selection and expansion keys stable when unrelated duplicate i
         { label: "src", children: ["b.ts"] },
       ],
     },
+    { label: "Colliding", value: "beta/README.md" },
   ];
   await nextTick();
   const afterRemove = wrapper.findAll('[role="treeitem"]');
   const betaReadme = afterRemove.find(r => r.text() === "README.md");
   const betaSrc = afterRemove.find(r => r.text() === "src");
+  const collidingRow = afterRemove.find(r => r.text() === "Colliding");
   expect(betaReadme?.attributes("aria-selected")).toBe("true");
+  expect(collidingRow?.attributes("aria-selected")).toBe("false");
   expect(betaSrc?.attributes("aria-expanded")).toBe("true");
   expect(labels(wrapper)).toContain("b.ts");
 
-  // 2. Adding an unrelated row with explicit value "beta/README.md" does not steal selection from beta/README.md
-  items.value = [
-    ...items.value,
-    { label: "Colliding", value: "beta/README.md" },
-  ];
+  // 4. Collapsing beta -> src after its emitted id key and current flat key ("src") differ still closes it cleanly (a5.2)
+  await betaSrc!.trigger("click");
   await nextTick();
-  const afterCollide = wrapper.findAll('[role="treeitem"]');
-  const betaReadmeAfter = afterCollide.find(r => r.text() === "README.md");
-  const collidingRow = afterCollide.find(r => r.text() === "Colliding");
-  expect(betaReadmeAfter?.attributes("aria-selected")).toBe("true");
-  expect(collidingRow?.attributes("aria-selected")).toBe("false");
+  expect(wrapper.findAll('[role="treeitem"]').find(r => r.text() === "src")?.attributes("aria-expanded")).toBe("false");
+  expect(labels(wrapper)).not.toContain("b.ts");
+
+  // 5. Duplicate sibling ancestors with identical child names expand independently (a5.1)
+  const dupExpanded = ref<Array<string | number>>([]);
+  const dupWrapper = mount(() =>
+    h(J3Tree, {
+      label: "Duplicates",
+      items: [
+        { label: "dup", children: [{ label: "src", children: ["first.ts"] }] },
+        { label: "dup", children: [{ label: "src", children: ["second.ts"] }] },
+      ],
+      expanded: dupExpanded.value,
+      "onUpdate:expanded": (next: Array<string | number>) => { dupExpanded.value = next; },
+    }),
+  );
+  await dupWrapper.findAll('[role="treeitem"]')[0].trigger("click"); // expand first dup
+  await dupWrapper.findAll('[role="treeitem"]')[2].trigger("click"); // expand second dup
+  expect(labels(dupWrapper)).toEqual(["dup", "src", "dup", "src"]);
+  await dupWrapper.findAll('[role="treeitem"]')[1].trigger("click"); // expand first dup's src only
+  expect(labels(dupWrapper)).toEqual(["dup", "src", "first.ts", "dup", "src"]);
 });
 
 it("ships layered, prefixed, zero-literal tree CSS with red open triangle, logical padding, forced-colors selected focus ring, and no .j3-match selectors", () => {

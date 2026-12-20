@@ -64,7 +64,7 @@ interface IndexedNode {
   item: J3TreeItem;
   id: string;
   key: J3ChoiceValue;
-  pathKey: J3ChoiceValue;
+  hasExplicitValue: boolean;
   selectKey: J3ChoiceValue;
   label: string;
   level: number;
@@ -78,7 +78,7 @@ interface TreeRow {
   item: J3TreeItem;
   id: string;
   key: J3ChoiceValue;
-  pathKey: J3ChoiceValue;
+  hasExplicitValue: boolean;
   selectKey: J3ChoiceValue;
   label: string;
   level: number;
@@ -92,10 +92,14 @@ interface TreeRow {
 
 const indexedTree = computed(() => {
   const keyCounts = new Map<J3ChoiceValue, number>();
+  const explicitKeys = new Set<J3ChoiceValue>();
   const countKeys = (items: readonly J3TreeItem[]): void => {
     for (const item of items) {
       const key = optionValue(item);
       keyCounts.set(key, (keyCounts.get(key) ?? 0) + 1);
+      if (typeof item === "object" && item !== null && "value" in item && item.value !== undefined) {
+        explicitKeys.add(key);
+      }
       const kids = childrenOf(item);
       if (kids.length) countKeys(kids);
     }
@@ -125,20 +129,17 @@ const indexedTree = computed(() => {
 
       const hasExplicitValue =
         typeof item === "object" && item !== null && "value" in item && item.value !== undefined;
-      const basePath: J3ChoiceValue =
-        !hasExplicitValue && ancestorKeys.length ? `${ancestorKeys.join("/")}/${String(key)}` : key;
-      const pathKey: J3ChoiceValue = occ > 0 ? `${String(basePath)}#${occ + 1}` : basePath;
       const selectKey: J3ChoiceValue = hasExplicitValue
         ? key
         : (keyCounts.get(key) ?? 0) > 1
-          ? pathKey
+          ? id
           : key;
 
       const node: IndexedNode = {
         item,
         id,
         key,
-        pathKey,
+        hasExplicitValue,
         selectKey,
         label,
         level,
@@ -153,7 +154,7 @@ const indexedTree = computed(() => {
     return built;
   };
 
-  return { roots: build(props.items ?? [], 1, "", [], []), byId };
+  return { roots: build(props.items ?? [], 1, "", [], []), byId, explicitKeys };
 });
 
 const activeQuery = computed(() => (props.query?.trim() ? props.query : ""));
@@ -168,17 +169,18 @@ const rows = computed<TreeRow[]>(() => {
   function visit(nodes: readonly IndexedNode[], parent: number): void {
     for (const node of nodes) {
       if (!keep(node)) continue;
+      const ownFlatKey = node.hasExplicitValue || !indexedTree.value.explicitKeys.has(node.key);
       const expanded = Boolean(query)
+        || openSet.has(node.id)
         || openSet.has(node.selectKey)
-        || openSet.has(node.pathKey)
-        || openSet.has(node.key);
+        || (ownFlatKey && openSet.has(node.key));
       const runs = matchRuns(node.label, query || undefined);
       const hasMatch = Boolean(query) && runs.some(run => run.marked);
       const index = all.push({
         item: node.item,
         id: node.id,
         key: node.key,
-        pathKey: node.pathKey,
+        hasExplicitValue: node.hasExplicitValue,
         selectKey: node.selectKey,
         label: node.label,
         level: node.level,
@@ -214,16 +216,16 @@ let pendingFocusId: string | undefined;
 const selectedId = computed<string | undefined>(() => {
   const model = props.modelValue;
   if (model === undefined) return undefined;
+  const byId = rows.value.find(row => row.id === model);
+  if (byId) return byId.id;
   if (lastSelectedId.value !== undefined) {
     const remembered = rows.value.find(
-      row => row.id === lastSelectedId.value && (row.selectKey === model || row.pathKey === model || row.key === model),
+      row => row.id === lastSelectedId.value && (row.selectKey === model || row.key === model),
     );
     if (remembered) return remembered.id;
   }
   const exact = rows.value.find(row => row.selectKey === model);
   if (exact) return exact.id;
-  const byPath = rows.value.find(row => row.pathKey === model);
-  if (byPath) return byPath.id;
   return rows.value.find(row => row.key === model)?.id;
 });
 
@@ -317,9 +319,10 @@ onUpdated(() => {
 
 function toggle(row: TreeRow): void {
   const targetKey = row.selectKey;
-  const isExpanded = open.value.includes(targetKey) || open.value.includes(row.pathKey) || open.value.includes(row.key);
+  const ownFlatKey = row.hasExplicitValue || !indexedTree.value.explicitKeys.has(row.key);
+  const isExpanded = open.value.includes(row.id) || open.value.includes(targetKey) || (ownFlatKey && open.value.includes(row.key));
   open.value = isExpanded
-    ? open.value.filter(entry => entry !== targetKey && entry !== row.pathKey && entry !== row.key)
+    ? open.value.filter(entry => entry !== row.id && entry !== targetKey && (!ownFlatKey || entry !== row.key))
     : [...open.value, targetKey];
   emit("update:expanded", open.value);
 }
