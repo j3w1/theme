@@ -269,11 +269,20 @@ export function loadPreviousPageSummary(previousArg) {
   }
 
   const component = typeof parsed.component === "string" ? parsed.component : parsed.routeId;
-  const captures = Array.isArray(parsed.pageCompare?.captures)
-    ? parsed.pageCompare.captures
-    : Array.isArray(parsed.captures)
-      ? parsed.captures
-      : null;
+  const hasPageCompare = isPlainObject(parsed.pageCompare);
+  const pageCompareCaptures = hasPageCompare && Array.isArray(parsed.pageCompare.captures) ? parsed.pageCompare.captures : null;
+  const topLevelCaptures = Array.isArray(parsed.captures) ? parsed.captures : null;
+  if (hasPageCompare && !pageCompareCaptures) {
+    throw fileRefusal(`Cannot read --previous ${file}: pageCompare.captures must be an array`, file, 1);
+  }
+  if (pageCompareCaptures && topLevelCaptures && pageCompareCaptures.length !== topLevelCaptures.length) {
+    throw fileRefusal(
+      `Cannot read --previous ${file}: captures and pageCompare.captures disagree in length`,
+      file,
+      1,
+    );
+  }
+  const captures = pageCompareCaptures ?? topLevelCaptures;
 
   if (typeof component !== "string" || !component || !Array.isArray(captures)) {
     throw fileRefusal(
@@ -284,6 +293,23 @@ export function loadPreviousPageSummary(previousArg) {
   }
   if (captures.length === 0) {
     throw fileRefusal(`Cannot use --previous ${file}: summary has zero page-compare captures`, file, 1);
+  }
+  const nonPageIdx = captures.findIndex((item) => !isPlainObject(item) || item.state !== "page");
+  if (nonPageIdx !== -1) {
+    const badState = captures[nonPageIdx]?.state;
+    throw fileRefusal(
+      `Cannot use --previous ${file}: captures[${nonPageIdx}] has state ${JSON.stringify(badState)}, expected "page" (component parity summaries are not page baselines)`,
+      file,
+      1,
+    );
+  }
+  const completedCount = captures.filter((item) => !item.error && !item.notComparable).length;
+  if (completedCount === 0) {
+    throw fileRefusal(
+      `Cannot use --previous ${file}: summary has zero completed comparable page captures`,
+      file,
+      1,
+    );
   }
 
   // If P5 native shape with top-level component & captures, validate via P5's loader too.

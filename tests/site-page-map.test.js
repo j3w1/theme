@@ -1028,3 +1028,138 @@ test("A52 standalone cleanup timeout keeps reporting alive and real CLI --timeou
   assert.equal(timeoutJson.ok, false);
   assert.match(timeoutJson.diagnostics[0].message, /Deadline exceeded/);
 });
+
+test("A48.4 rejects component-parity summaries, all-error baselines, and mismatched arrays; A61 rejects unmarked component fallback; bounded handle dispose and single-decode diffImages (a3.2, a3.3, a3.4, a3.7)", async (t) => {
+  const fs = await import("node:fs/promises");
+  const os = await import("node:os");
+  const { PNG } = await import("pngjs");
+  const { buildLeakSpecimenSelectors, diffImages, disposeHandleBounded } = await import(
+    "../scripts/tooling/page-check.mjs"
+  );
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "page-check-a3-"));
+  t.after(() => fs.rm(dir, { recursive: true, force: true }));
+
+  // a3.4: component parity summary (state !== "page", e.g. J3Wizard first/busy/final) MUST be refused.
+  const compParity = path.join(dir, "j3wizard-summary.json");
+  await fs.writeFile(
+    compParity,
+    JSON.stringify({
+      component: "j3wizard",
+      environment: { browser: "136.0.7103.25" },
+      captures: [
+        {
+          state: "first",
+          status: "raster-only",
+          rasterOnly: true,
+          pass: true,
+          profile: { width: 1440, touch: false, dpr: 1.25, scale: 1 },
+          differences: [],
+          rectDeltas: [],
+          allowed: [],
+          unexpected: [],
+          facts: { valuesEqual: true, rectsEqual: true, rectDifferences: [], maxChannelDelta: 2 },
+          pixels: { changed: 10, maxChannelDelta: 2, v138Size: "400x200", kitSize: "400x200" },
+        },
+      ],
+    }),
+  );
+  assert.throws(() => loadPreviousPageSummary(compParity), (err) => {
+    assert.ok(err instanceof Refusal);
+    assert.match(err.message, /expected "page"/i);
+    return true;
+  });
+
+  // a3.4: all-error page summary MUST be refused (zero completed comparable captures).
+  const allErrSummary = path.join(dir, "all-error.json");
+  await fs.writeFile(
+    allErrSummary,
+    JSON.stringify({
+      ok: false,
+      mode: "page",
+      component: "introduction",
+      routeId: "introduction",
+      pageCompare: {
+        pass: false,
+        captures: [
+          {
+            state: "page",
+            profile: { width: 1440, touch: false, dpr: 1, scale: 1 },
+            error: "Site route failed",
+            differences: [],
+            pixels: { changed: 0 },
+          },
+        ],
+      },
+    }),
+  );
+  assert.throws(() => loadPreviousPageSummary(allErrSummary), (err) => {
+    assert.ok(err instanceof Refusal);
+    assert.match(err.message, /zero completed comparable page captures/i);
+    return true;
+  });
+
+  // a3.4: inconsistent captures vs pageCompare.captures lengths MUST be refused.
+  const mismatchSummary = path.join(dir, "mismatch.json");
+  await fs.writeFile(
+    mismatchSummary,
+    JSON.stringify({
+      ok: true,
+      mode: "page",
+      component: "introduction",
+      captures: [],
+      pageCompare: {
+        captures: [{ state: "page", profile: { width: 1440, touch: false, dpr: 1, scale: 1 }, differences: [], pixels: { changed: 0 } }],
+      },
+    }),
+  );
+  assert.throws(() => loadPreviousPageSummary(mismatchSummary), (err) => {
+    assert.ok(err instanceof Refusal);
+    assert.match(err.message, /disagree in length/i);
+    return true;
+  });
+
+  // a3.2: buildLeakSpecimenSelectors NEVER falls back to generic [data-j3-component="J3Button"]
+  // when a state shares its kit selector or is unmarked.
+  const btnSpec = {
+    kit: { component: "J3Button" },
+    states: {
+      "alone-primary-rest": { kit: "#pb-primary" },
+      "alone-primary-hover": { kit: "#pb-primary" },
+      "disabled-secondary-rest": { kit: "#pb-disabled-secondary" },
+    },
+  };
+  const sharedSel = buildLeakSpecimenSelectors(btnSpec, "alone-primary-hover", btnSpec.states["alone-primary-hover"], null);
+  assert.deepEqual(sharedSel, ['[data-j3-component="J3Button"][data-j3-state="alone-primary-hover"]']);
+  assert.ok(!sharedSel.includes('[data-j3-component="J3Button"]'));
+
+  const uniqueSel = buildLeakSpecimenSelectors(btnSpec, "disabled-secondary-rest", btnSpec.states["disabled-secondary-rest"], null);
+  assert.deepEqual(uniqueSel, [
+    '[data-j3-component="J3Button"][data-j3-state="disabled-secondary-rest"]',
+    "#pb-disabled-secondary",
+  ]);
+  assert.ok(!uniqueSel.includes('[data-j3-component="J3Button"]'));
+
+  // a3.3: disposeHandleBounded returns promptly when handle.dispose() hangs forever.
+  const t0 = Date.now();
+  await disposeHandleBounded({ dispose: () => new Promise(() => {}) }, 60, withDeadline);
+  assert.ok(Date.now() - t0 < 2000, "disposeHandleBounded must not hang on stuck dispose()");
+
+  // a3.7: single-decode diffImages computes exact inside/outside scroll-layer counts.
+  const makeSolid = (w, h, rgba) => {
+    const img = new PNG({ width: w, height: h });
+    for (let i = 0; i < img.data.length; i += 4) img.data.set(rgba, i);
+    return img;
+  };
+  const imgA = makeSolid(4, 4, [0, 0, 0, 255]);
+  const imgB = makeSolid(4, 4, [0, 0, 0, 255]);
+  imgB.data.set([255, 0, 0, 255], (0 * 4 + 0) * 4); // outside scroll layer (0,0)
+  imgB.data.set([0, 255, 0, 255], (2 * 4 + 2) * 4); // inside scroll layer (2,2)
+  const diffRes = diffImages(PNG.sync.write(imgA), PNG.sync.write(imgB), {
+    PNG,
+    scrollLayerRegion: { x: 1, y: 1, width: 3, height: 3 },
+  });
+  assert.equal(diffRes.changed, 2);
+  assert.equal(diffRes.changedInsideScrollLayer, 1);
+  assert.equal(diffRes.changedOutsideScrollLayer, 1);
+  assert.equal(diffRes.maxChannelDelta, 255);
+});

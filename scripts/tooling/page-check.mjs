@@ -58,10 +58,17 @@ function displayPath(filePath) {
   return resolved.split(path.sep).join("/");
 }
 
+/** Find the 1-based line number of a JSON key in source text (fallback 1). */
+function findJsonKeyLine(text, key) {
+  const idx = text.indexOf(`"${key}"`);
+  if (idx === -1) return 1;
+  return text.slice(0, idx).split("\n").length;
+}
+
 /**
- * Read and parse a repository JSON input while preserving its exact path and 1-based error line (a2.8).
+ * Read and parse a repository JSON input while preserving its exact path and 1-based error line (a2.8, a3.5).
  */
-function readRepoJsonInput(relPath, { fileRefusal, jsonErrorLine }) {
+function readRepoJsonInputWithText(relPath, { fileRefusal, jsonErrorLine }) {
   const absPath = path.join(REPO_ROOT, relPath);
   let text;
   try {
@@ -70,10 +77,14 @@ function readRepoJsonInput(relPath, { fileRefusal, jsonErrorLine }) {
     throw fileRefusal(`Cannot read ${relPath}: ${error.message}`, relPath, 1);
   }
   try {
-    return JSON.parse(text);
+    return { data: JSON.parse(text), text };
   } catch (error) {
     throw fileRefusal(`Cannot parse ${relPath}: ${error.message}`, relPath, jsonErrorLine(text, error));
   }
+}
+
+function readRepoJsonInput(relPath, deps) {
+  return readRepoJsonInputWithText(relPath, deps).data;
 }
 
 function realFonts(repoRoot, { fileRefusal, jsonErrorLine }) {
@@ -124,7 +135,7 @@ function watchRequests(ctx, blocked) {
 
 /**
  * Create a Playwright browser context within the run deadline, closing it automatically
- * if it resolves after the run has already aborted/timed out (a2.10).
+ * if it resolves after its own race times out OR after the run aborts (a2.10, a3.3).
  */
 async function openContextWithDeadline(
   browser,
@@ -136,6 +147,7 @@ async function openContextWithDeadline(
   const { browserName, headless, ...options } = visualOptions;
   void browserName;
   void headless;
+  let expired = false;
   const ctxPromise = browser.newContext({
     ...options,
     deviceScaleFactor: profile.dpr,
@@ -146,13 +158,31 @@ async function openContextWithDeadline(
   });
   ctxPromise.then(
     (lateCtx) => {
-      if (isAborted()) lateCtx.close().catch(() => {});
+      if (expired || isAborted()) lateCtx.close().catch(() => {});
     },
     () => {},
   );
-  const ctx = await withDeadline(ctxPromise, remaining(), "browser-new-context");
-  activeContexts.add(ctx);
-  return ctx;
+  try {
+    const ctx = await withDeadline(ctxPromise, remaining(), "browser-new-context");
+    activeContexts.add(ctx);
+    return ctx;
+  } catch (error) {
+    expired = true;
+    throw error;
+  }
+}
+
+/**
+ * Dispose a Playwright JSHandle/ElementHandle within a tight bounded timeout so a stuck
+ * dispose never blocks context or browser cleanup (a3.3).
+ */
+export async function disposeHandleBounded(handle, cleanupTimeoutMs, withDeadline) {
+  if (!handle) return;
+  try {
+    await withDeadline(handle.dispose(), Math.min(cleanupTimeoutMs, 250), "handle-dispose");
+  } catch {
+    // Bounded context teardown will release any remaining remote handles.
+  }
 }
 
 /**
@@ -294,8 +324,9 @@ async function measurePageLandmarks(page, rootSelector, families, remaining, wit
         if (h1 && isVisibleHeading(h1)) recordNode("h1", h1, values, rects);
 
         // Reuse v1.38 heading rules + VitePress prose/section headings, filter hidden headings,
-        // and produce stable distinct keys across guide and component pages (a2.4).
+        // and reserve every emitted key so explicit section-name-2 never collides (a2.4, a3.6).
         const seenNodes = new Set();
+        const usedKeys = new Set();
         const keyCounts = new Map();
         const sectionKeys = [];
         let idx = 0;
@@ -320,9 +351,16 @@ async function measurePageLandmarks(page, rootSelector, families, remaining, wit
             (parentIsSection ? parent.id : "") ||
             `section-${idx}`;
 
-          const count = (keyCounts.get(baseKey) ?? 0) + 1;
-          keyCounts.set(baseKey, count);
-          const stableKey = count === 1 ? baseKey : `${baseKey}-${count}`;
+          let stableKey = baseKey;
+          if (usedKeys.has(stableKey)) {
+            let n = Math.max(2, (keyCounts.get(baseKey) ?? 1) + 1);
+            while (usedKeys.has(`${baseKey}-${n}`)) n += 1;
+            stableKey = `${baseKey}-${n}`;
+            keyCounts.set(baseKey, n);
+          } else {
+            keyCounts.set(baseKey, 1);
+          }
+          usedKeys.add(stableKey);
           recordNode(`section:${stableKey}`, heading, values, rects);
           sectionKeys.push(stableKey);
           idx += 1;
@@ -355,7 +393,7 @@ async function measurePageLandmarks(page, rootSelector, families, remaining, wit
  *   pixels for localized A55.1 checking (a2.2) and fails belowFoldCovered on any truncation
  *   or scroll gap.
  */
-async function captureFullScrollablePng(page, { rootSelector, dpr, remaining, withDeadline, stitchVerticalPngs }) {
+async function captureFullScrollablePng(page, { rootSelector, dpr, remaining, withDeadline, stitchVerticalPngs, PNG }) {
   const scrollInfo = await withDeadline(
     page.evaluate(({ rootSelector: sel, maxCssHeight }) => {
       const root = document.querySelector(sel);
@@ -474,7 +512,8 @@ async function captureFullScrollablePng(page, { rootSelector, dpr, remaining, wi
 
   // Inner scroll container: Tile 0 is full viewport (fixed chrome ONCE + top of scrollport);
   // Tiles 1..N are clipped strictly to the scrollport rect so fixed chrome never repeats
-  // over scrolled body pixels (a2.3).
+  // over scrolled body pixels (a2.3). Measure actual scrollTop AFTER settle and require
+  // continuous decoded device-pixel coverage with zero gaps through the final row (a3.1).
   const setInnerScroll = async (targetY, label) =>
     withDeadline(
       page.evaluate(({ rootSelector: sel, y }) => {
@@ -492,37 +531,70 @@ async function captureFullScrollablePng(page, { rootSelector, dpr, remaining, wi
       label,
     );
 
+  const readInnerScroll = async (label) =>
+    withDeadline(
+      page.evaluate((sel) => {
+        const root = document.querySelector(sel);
+        for (let node = root?.parentElement; node && node !== document.body; node = node.parentElement) {
+          const st = getComputedStyle(node);
+          if (/(auto|scroll|overlay)/.test(st.overflowY) && node.scrollHeight > node.clientHeight + 1) {
+            return node.scrollTop;
+          }
+        }
+        return 0;
+      }, rootSelector),
+      remaining(),
+      label,
+    );
+
   const tiles = [];
   await setInnerScroll(0, "scroll-tile-0");
   await settle(page, remaining, withDeadline);
+  const actualStartScroll = await readInnerScroll("read-scroll-tile-0");
   const firstPng = await withDeadline(
     page.screenshot({ animations: "disabled", caret: "hide", scale: "device" }),
     remaining(),
     "screenshot-tile-0",
   );
+  const firstImg = PNG.sync.read(firstPng);
   tiles.push({ png: firstPng, offsetX: 0, offsetY: 0, cropTop: 0 });
 
   const tileStepCss = scrollInfo.clipHeight;
-  let prevActualScroll = 0;
-  let prevCoveredBottomCss = Math.min(scrollInfo.clampedHeight, tileStepCss);
-  let scrollGap = false;
-  let gapReason = null;
+  const clipXDev = Math.round(scrollInfo.clipX * dpr);
+  const clipYDev = Math.round(scrollInfo.clipY * dpr);
+  const clipHeightDev = Math.round(scrollInfo.clipHeight * dpr);
+  const targetScrollDeviceHeight = Math.round(scrollInfo.clampedHeight * dpr);
+  const fullScrollDeviceHeight = Math.round(scrollInfo.scrollHeight * dpr);
+
+  let prevActualScroll = actualStartScroll;
+  let scrollGap = actualStartScroll > 0;
+  let gapReason = scrollGap
+    ? `Inner scroll container did not reset to 0 before tile 0 (scrollTop=${actualStartScroll}px)`
+    : null;
+  let coveredRowsDevice = Math.min(
+    targetScrollDeviceHeight,
+    Math.max(0, Math.min(firstImg.height - clipYDev, clipHeightDev)),
+  );
 
   const maxSteps = Math.ceil(scrollInfo.clampedHeight / Math.max(1, tileStepCss)) + 4;
   let stepIdx = 1;
-  while (prevCoveredBottomCss < scrollInfo.clampedHeight - 1 && stepIdx <= maxSteps) {
-    const targetScroll = Math.min(prevCoveredBottomCss, Math.max(0, scrollInfo.clampedHeight - tileStepCss));
-    const actualScroll = await setInnerScroll(targetScroll, `scroll-tile-${stepIdx}`);
+  while (!scrollGap && coveredRowsDevice < targetScrollDeviceHeight && stepIdx <= maxSteps) {
+    const nextCssTarget = Math.floor(coveredRowsDevice / dpr);
+    const targetScroll = Math.min(nextCssTarget, Math.max(0, scrollInfo.clampedHeight - tileStepCss));
+    await setInnerScroll(targetScroll, `scroll-tile-${stepIdx}`);
     await settle(page, remaining, withDeadline);
+    const actualScroll = await readInnerScroll(`read-scroll-tile-${stepIdx}`);
 
     if (actualScroll <= prevActualScroll) {
       scrollGap = true;
       gapReason = `Inner scroll container stalled at scrollTop=${actualScroll}px (target ${targetScroll}px, scrollHeight ${scrollInfo.scrollHeight}px)`;
       break;
     }
-    if (actualScroll > prevCoveredBottomCss + 1) {
+
+    const tileStartDev = Math.round(actualScroll * dpr);
+    if (tileStartDev > coveredRowsDevice) {
       scrollGap = true;
-      gapReason = `Inner scroll container jumped to scrollTop=${actualScroll}px leaving a gap after ${prevCoveredBottomCss}px`;
+      gapReason = `Inner scroll capture skipped ${tileStartDev - coveredRowsDevice} device rows at scrollTop=${actualScroll}px (covered ${coveredRowsDevice} device rows)`;
       break;
     }
 
@@ -541,15 +613,25 @@ async function captureFullScrollablePng(page, { rootSelector, dpr, remaining, wi
       remaining(),
       `screenshot-tile-${stepIdx}`,
     );
+    const tileImg = PNG.sync.read(tilePng);
 
-    const overlapCss = Math.max(0, prevCoveredBottomCss - actualScroll);
-    const cropTop = Math.round(overlapCss * dpr);
-    const offsetX = Math.round(scrollInfo.clipX * dpr);
-    const offsetY = Math.round((scrollInfo.clipY + prevCoveredBottomCss) * dpr);
-    tiles.push({ png: tilePng, offsetX, offsetY, cropTop });
+    const cropTop = coveredRowsDevice - tileStartDev;
+    const newRows = Math.max(0, tileImg.height - cropTop);
+    if (newRows <= 0) {
+      scrollGap = true;
+      gapReason = `Inner scroll tile ${stepIdx} added 0 new device rows at scrollTop=${actualScroll}px (tileHeight=${tileImg.height}, cropTop=${cropTop})`;
+      break;
+    }
+
+    tiles.push({
+      png: tilePng,
+      offsetX: clipXDev,
+      offsetY: clipYDev + coveredRowsDevice,
+      cropTop,
+    });
 
     prevActualScroll = actualScroll;
-    prevCoveredBottomCss = Math.min(scrollInfo.clampedHeight, Math.max(prevCoveredBottomCss, actualScroll + tileStepCss));
+    coveredRowsDevice = Math.min(targetScrollDeviceHeight, coveredRowsDevice + newRows);
     stepIdx += 1;
   }
 
@@ -557,7 +639,7 @@ async function captureFullScrollablePng(page, { rootSelector, dpr, remaining, wi
   await setInnerScroll(0, "restore-scroll");
   await settle(page, remaining, withDeadline);
 
-  const reachedEnd = prevCoveredBottomCss >= scrollInfo.scrollHeight - 1;
+  const reachedEnd = coveredRowsDevice >= fullScrollDeviceHeight;
   const belowFoldCovered = !scrollInfo.truncated && !scrollGap && reachedEnd;
   let coverageError = null;
   if (scrollInfo.truncated) {
@@ -565,7 +647,7 @@ async function captureFullScrollablePng(page, { rootSelector, dpr, remaining, wi
   } else if (scrollGap) {
     coverageError = gapReason;
   } else if (!reachedEnd) {
-    coverageError = `Inner scroll capture covered ${prevCoveredBottomCss}px of ${scrollInfo.scrollHeight}px`;
+    coverageError = `Inner scroll capture covered ${coveredRowsDevice} of ${fullScrollDeviceHeight} device rows`;
   }
 
   const totalCssHeight = Math.max(scrollInfo.viewportHeight, scrollInfo.clipY + scrollInfo.clampedHeight);
@@ -575,10 +657,10 @@ async function captureFullScrollablePng(page, { rootSelector, dpr, remaining, wi
   });
 
   const scrollLayerRect = {
-    x: Math.round(scrollInfo.clipX * dpr),
-    y: Math.round(scrollInfo.clipY * dpr),
+    x: clipXDev,
+    y: clipYDev,
     width: Math.round(scrollInfo.clipWidth * dpr),
-    height: Math.round(scrollInfo.clampedHeight * dpr),
+    height: targetScrollDeviceHeight,
   };
 
   return {
@@ -594,17 +676,20 @@ async function captureFullScrollablePng(page, { rootSelector, dpr, remaining, wi
 
 /**
  * Build candidate CSS selectors for locating the exact state-specific component specimen
- * inside <main>, avoiding ambiguous matches across multiple specimens of the same component (a2.5).
+ * inside <main>. Never falls back to an unmarked generic component marker (a2.5, a3.2).
  */
-function buildLeakSpecimenSelectors(componentSpec, leakStateName, leakState, explicitSelector) {
+export function buildLeakSpecimenSelectors(componentSpec, leakStateName, leakState, explicitSelector) {
   if (explicitSelector) return [explicitSelector];
   const compName = componentSpec.kit.component;
   const candidates = [`[data-j3-component="${compName}"][data-j3-state="${leakStateName}"]`];
-  if (leakState?.kit && leakState.kit !== "#parity" && !candidates.includes(leakState.kit)) {
+  const stateList = Object.values(componentSpec.states ?? {});
+  const isUniqueKitSelector =
+    Boolean(leakState?.kit) &&
+    leakState.kit !== "#parity" &&
+    stateList.filter((st) => st?.kit === leakState.kit).length === 1;
+  if (isUniqueKitSelector && !candidates.includes(leakState.kit)) {
     candidates.push(leakState.kit);
   }
-  const fallback = `[data-j3-component="${compName}"]`;
-  if (!candidates.includes(fallback)) candidates.push(fallback);
   return candidates;
 }
 
@@ -676,7 +761,7 @@ async function resolveUniqueVisibleSpecimen(page, candidates, remaining, withDea
   );
   const handle = jsHandle.asElement();
   if (!handle) {
-    await jsHandle.dispose().catch(() => {});
+    await disposeHandleBounded(jsHandle, 250, withDeadline);
     throw new Error(`Resolved specimen for ${probe.selector} is not a DOM element`);
   }
   return { ...probe, handle };
@@ -684,9 +769,9 @@ async function resolveUniqueVisibleSpecimen(page, candidates, remaining, withDea
 
 /**
  * Drive interaction state on the exact resolved specimen ElementHandle, scrolling the target
- * into the viewport before computing bounding-box coordinates or sending input (a2.5).
+ * into the viewport before computing bounding-box coordinates or sending input (a2.5, a3.3).
  */
-async function driveSpecimenHandle(page, rootHandle, how, partSelector, remaining, withDeadline) {
+async function driveSpecimenHandle(page, rootHandle, how, partSelector, remaining, withDeadline, { cleanupTimeoutMs = 250 } = {}) {
   if (!how || how === "rest") return;
   const partJsHandle = await withDeadline(
     rootHandle.evaluateHandle((root, partSel) => {
@@ -699,7 +784,7 @@ async function driveSpecimenHandle(page, rootHandle, how, partSelector, remainin
   );
   const part = partJsHandle.asElement();
   if (!part) {
-    await partJsHandle.dispose().catch(() => {});
+    await disposeHandleBounded(partJsHandle, cleanupTimeoutMs, withDeadline);
     throw new Error(`Drive target ${partSelector} is not a DOM element`);
   }
   try {
@@ -747,7 +832,7 @@ async function driveSpecimenHandle(page, rootHandle, how, partSelector, remainin
     }
     await settle(page, remaining, withDeadline);
   } finally {
-    await partJsHandle.dispose().catch(() => {});
+    await disposeHandleBounded(partJsHandle, cleanupTimeoutMs, withDeadline);
   }
 }
 
@@ -831,15 +916,14 @@ async function measureSpecimenHandle(page, rootHandle, parts, families, targetPa
 const reachedOn = (result, how) => (result.driven ?? result.values.input)?.[REACHED[how]] === "true";
 
 /**
- * Diff two PNG buffers and localize changed pixels relative to scrollLayerRegion in O(1) memory (a2.2).
+ * Diff two PNG buffers in a single decode and O(1) extra memory, localizing changed pixels
+ * relative to scrollLayerRegion (a2.2, a3.7).
  */
-function diffImages(v138Png, sitePng, { PNG, pixelDifference, scrollLayerRegion = null }) {
+export function diffImages(v138Png, sitePng, { PNG, scrollLayerRegion = null }) {
   const a = PNG.sync.read(v138Png);
   const b = PNG.sync.read(sitePng);
   const width = Math.max(a.width, b.width);
   const height = Math.max(a.height, b.height);
-  const same = a.width === b.width && a.height === b.height;
-  const changed = new Set(same ? pixelDifference(v138Png, sitePng).changed : []);
   const out = new PNG({ width, height });
 
   const hasRegion = Boolean(scrollLayerRegion && scrollLayerRegion.width > 0 && scrollLayerRegion.height > 0);
@@ -858,9 +942,8 @@ function diffImages(v138Png, sitePng, { PNG, pixelDifference, scrollLayerRegion 
       const inA = x < a.width && y < a.height;
       const inB = x < b.width && y < b.height;
       const ia = (y * a.width + x) * 4;
-      const differs = same
-        ? changed.has(y * width + x)
-        : !(inA && inB) || a.data.readUInt32BE(ia) !== b.data.readUInt32BE((y * b.width + x) * 4);
+      const ib = (y * b.width + x) * 4;
+      const differs = !(inA && inB) || a.data.readUInt32BE(ia) !== b.data.readUInt32BE(ib);
       if (differs) {
         count += 1;
         if (hasRegion && x >= rx0 && x < rx1 && y >= ry0 && y < ry1) {
@@ -869,7 +952,6 @@ function diffImages(v138Png, sitePng, { PNG, pixelDifference, scrollLayerRegion 
           changedOutsideScrollLayer += 1;
         }
         out.data.set([255, 0, 255, 255], o);
-        const ib = (y * b.width + x) * 4;
         for (let ch = 0; ch < 4; ch += 1) {
           maxChannelDelta = Math.max(
             maxChannelDelta,
@@ -1068,6 +1150,7 @@ async function captureV138Page(
     remaining,
     withDeadline,
     stitchVerticalPngs,
+    PNG,
     extractSpec,
     activeContexts,
     isAborted,
@@ -1127,6 +1210,7 @@ async function captureV138Page(
       remaining,
       withDeadline,
       stitchVerticalPngs,
+      PNG,
     });
     requestsClean("v1.38");
     return { ...measured, ...full, extractedInputs, blocked, fonts: [...served].sort() };
@@ -1152,6 +1236,7 @@ async function captureSitePage(
     remaining,
     withDeadline,
     stitchVerticalPngs,
+    PNG,
     needFullPng,
     activeContexts,
     isAborted,
@@ -1222,6 +1307,7 @@ async function captureSitePage(
           remaining,
           withDeadline,
           stitchVerticalPngs,
+          PNG,
         })
       : {
           png: null,
@@ -1260,6 +1346,7 @@ async function captureSitePage(
               leakParts?.[leakTargetPart] ?? ":scope",
               remaining,
               withDeadline,
+              { cleanupTimeoutMs },
             );
           }
           leak = await measureSpecimenHandle(
@@ -1278,7 +1365,7 @@ async function captureSitePage(
             throw err;
           }
         } finally {
-          await resolved.handle.dispose().catch(() => {});
+          await disposeHandleBounded(resolved.handle, cleanupTimeoutMs, withDeadline);
         }
       }
     }
@@ -1378,7 +1465,15 @@ async function captureStandaloneComponent(
     }
     try {
       if (how && how !== "rest") {
-        await driveSpecimenHandle(page, resolved.handle, how, component.parts[targetPart] ?? ":scope", remaining, withDeadline);
+        await driveSpecimenHandle(
+          page,
+          resolved.handle,
+          how,
+          component.parts[targetPart] ?? ":scope",
+          remaining,
+          withDeadline,
+          { cleanupTimeoutMs },
+        );
       }
       const measured = await measureSpecimenHandle(
         page,
@@ -1395,7 +1490,7 @@ async function captureStandaloneComponent(
       requestsClean("Standalone");
       return measured;
     } finally {
-      await resolved.handle.dispose().catch(() => {});
+      await disposeHandleBounded(resolved.handle, cleanupTimeoutMs, withDeadline);
     }
   } finally {
     await closeContextBounded(ctx, { activeContexts, cleanupTimeoutMs, withDeadline, cleanupErrors });
@@ -1427,12 +1522,54 @@ export async function run(argv) {
   const remaining = () => Math.max(0, deadline - Date.now());
   const cleanupTimeoutMs = Math.min(5_000, Math.max(250, options.timeout));
 
-  // Stage 2: pre-parse repo JSON inputs BEFORE importing routes.mjs / page-map.mjs so
-  // malformed theme.json, packages/ui/package.json, or exports/ui/components.json report
-  // their exact file path and 1-based line number (a2.8).
-  const manifest = readRepoJsonInput("theme.json", { fileRefusal, jsonErrorLine });
-  const uiPkg = readRepoJsonInput("packages/ui/package.json", { fileRefusal, jsonErrorLine });
-  const componentsExport = readRepoJsonInput("exports/ui/components.json", { fileRefusal, jsonErrorLine });
+  // Stage 2: pre-parse AND structurally validate repo JSON inputs BEFORE importing
+  // routes.mjs / page-map.mjs so malformed theme.json (including missing/invalid site.url),
+  // packages/ui/package.json, or exports/ui/components.json report exact file & line (a2.8, a3.5).
+  const manifestInput = readRepoJsonInputWithText("theme.json", { fileRefusal, jsonErrorLine });
+  const manifest = manifestInput.data;
+  if (!manifest || typeof manifest !== "object" || typeof manifest.site?.url !== "string") {
+    throw fileRefusal(
+      "Invalid theme.json: site.url must be a valid URL string",
+      "theme.json",
+      findJsonKeyLine(manifestInput.text, "site"),
+    );
+  }
+  try {
+    new URL(manifest.site.url);
+  } catch (error) {
+    throw fileRefusal(
+      `Invalid site.url in theme.json: ${error.message}`,
+      "theme.json",
+      findJsonKeyLine(manifestInput.text, "url"),
+    );
+  }
+  if (typeof manifest.site?.base !== "string") {
+    throw fileRefusal(
+      "Invalid theme.json: site.base must be a string",
+      "theme.json",
+      findJsonKeyLine(manifestInput.text, "base"),
+    );
+  }
+
+  const uiPkgInput = readRepoJsonInputWithText("packages/ui/package.json", { fileRefusal, jsonErrorLine });
+  const uiPkg = uiPkgInput.data;
+  if (!uiPkg || typeof uiPkg !== "object" || typeof uiPkg.version !== "string" || !uiPkg.version) {
+    throw fileRefusal(
+      "Invalid packages/ui/package.json: version must be a non-empty string",
+      "packages/ui/package.json",
+      findJsonKeyLine(uiPkgInput.text, "version"),
+    );
+  }
+
+  const componentsInput = readRepoJsonInputWithText("exports/ui/components.json", { fileRefusal, jsonErrorLine });
+  const componentsExport = componentsInput.data;
+  if (!componentsExport || typeof componentsExport !== "object" || !Array.isArray(componentsExport.components)) {
+    throw fileRefusal(
+      "Invalid exports/ui/components.json: components must be an array",
+      "exports/ui/components.json",
+      findJsonKeyLine(componentsInput.text, "components"),
+    );
+  }
 
   const [parityLib, pageMapMod, routesMod, visualMod, parityMod, staticServerMod, pngjsMod] =
     await Promise.all([
@@ -1463,7 +1600,7 @@ export async function run(argv) {
   } = parityLib;
   const { buildPageMap, findPageMapEntry, verifyPageMap } = pageMapMod;
   const { SITE_BASE } = routesMod;
-  const { assertVisualBrowser, assertVisualEnvironment, pixelDifference, visualClock, visualOptions, visualSystem } = visualMod;
+  const { assertVisualBrowser, assertVisualEnvironment, visualClock, visualOptions, visualSystem } = visualMod;
   const { mountFixtureInPage } = parityMod;
   const { listen, serveTree } = staticServerMod;
   const { PNG } = pngjsMod;
@@ -1539,10 +1676,20 @@ export async function run(argv) {
 
   if (runLeakCheck) {
     componentSpecFile = `packages/ui/tests/parity/${componentId}.mjs`;
+    // Pre-parse exports/ui/contracts/<componentId>.json before P5 loadComponent() so any
+    // syntax error in the contract JSON preserves its exact file path and line (a3.5).
+    const contractRel = `exports/ui/contracts/${componentId}.json`;
+    if (existsSync(path.join(REPO_ROOT, contractRel))) {
+      readRepoJsonInput(contractRel, { fileRefusal, jsonErrorLine });
+    }
     try {
       componentSpec = await loadComponent(componentId);
     } catch (error) {
       throw fileRefusal(error.message, componentSpecFile, 1);
+    }
+    const kitContractRel = `exports/ui/contracts/${String(componentSpec.kit?.component ?? "").toLowerCase()}.json`;
+    if (kitContractRel !== contractRel && existsSync(path.join(REPO_ROOT, kitContractRel))) {
+      readRepoJsonInput(kitContractRel, { fileRefusal, jsonErrorLine });
     }
     componentDeclared = declaredProps(componentSpec.kit.component);
     const stateKeys = Object.keys(componentSpec.states);
@@ -1655,6 +1802,7 @@ export async function run(argv) {
     if (runLeakCheck) {
       const { createServer } = await import("vite");
       cacheDir = mkdtempSync(path.join(os.tmpdir(), "j3w1-pagecheck-vite-"));
+      let serverExpired = false;
       const serverPromise = createServer({
         configFile: path.join(repoRoot, "packages/ui/vite.browser.config.ts"),
         cacheDir,
@@ -1664,24 +1812,35 @@ export async function run(argv) {
       });
       serverPromise.then(
         (lateServer) => {
-          if (aborted) lateServer.close().catch(() => {});
+          if (serverExpired || aborted) lateServer.close().catch(() => {});
         },
         () => {},
       );
-      harnessServer = await withDeadline(serverPromise, remaining(), "vite-create-server");
+      try {
+        harnessServer = await withDeadline(serverPromise, remaining(), "vite-create-server");
+      } catch (error) {
+        serverExpired = true;
+        throw error;
+      }
       await withDeadline(harnessServer.listen(), remaining(), "vite-listen");
       const addr = harnessServer.httpServer.address();
       harnessOrigin = `http://127.0.0.1:${addr.port}`;
     }
 
+    let browserExpired = false;
     const browserPromise = chromium.launch({ headless: true });
     browserPromise.then(
       (lateBrowser) => {
-        if (aborted) lateBrowser.close().catch(() => {});
+        if (browserExpired || aborted) lateBrowser.close().catch(() => {});
       },
       () => {},
     );
-    browser = await withDeadline(browserPromise, remaining(), "chromium-launch");
+    try {
+      browser = await withDeadline(browserPromise, remaining(), "chromium-launch");
+    } catch (error) {
+      browserExpired = true;
+      throw error;
+    }
     assertVisualBrowser(browser);
     environment = {
       browser: browser.version(),
@@ -1733,6 +1892,7 @@ export async function run(argv) {
           remaining,
           withDeadline,
           stitchVerticalPngs,
+          PNG,
           needFullPng: needsV138Page,
           activeContexts,
           isAborted,
@@ -1761,6 +1921,7 @@ export async function run(argv) {
             remaining,
             withDeadline,
             stitchVerticalPngs,
+            PNG,
             extractSpec: canReusePageV138ForCopy ? componentExtractSpec : null,
             activeContexts,
             isAborted,
@@ -1805,7 +1966,6 @@ export async function run(argv) {
           const scrollLayerRegion = intersectRects(v138Cap.scrollLayerRect, siteCap.scrollLayerRect);
           const diff = diffImages(v138Cap.png, siteCap.png, {
             PNG,
-            pixelDifference,
             scrollLayerRegion,
           });
           const qualifiedScrollLayer = Boolean(
