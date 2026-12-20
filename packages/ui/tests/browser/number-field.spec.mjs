@@ -443,6 +443,22 @@ test("J3NumberField updates native validity before a synchronous submit in the v
   await expect(form.locator("output")).toHaveText("8");
 });
 
+test("J3NumberField submits the stepped value when a key corrects an invalid draft", verification({
+  component: "j3numberfield", category: "keyboard",
+  states: ["invalid", "filled"], variants: ["native-form"],
+  note: "Chromium ArrowUp on an invalid draft with requestSubmit inside onValidity; the named input's submitted FormData.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const form = root.locator("form");
+  await form.evaluate(el => { el.dataset.submitOnValidity = ""; });
+  const input = form.locator("input");
+  await input.fill("11");
+  await expect(form.getByRole("alert")).toBeVisible();
+  await input.press("ArrowUp");
+  await expect(input).toHaveValue("2");
+  await expect(form.locator("output")).toHaveText("2");
+});
+
 test("J3NumberField release below max stops the hold and accepts later Space and click", verification({
   component: "j3numberfield", category: "keyboard",
   states: ["pressed", "focus"], variants: ["hold"],

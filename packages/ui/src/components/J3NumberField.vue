@@ -56,7 +56,9 @@ watch(value, next => {
   problem.value = false;
 });
 watch([valid, input, configurationError, rangeMessage], ([next, el, error, range], [previous]) => {
-  // A validity listener can call form.requestSubmit() before it returns.
+  // A validity listener can call form.requestSubmit() before it returns, so the native input carries the draft it is
+  // about to show (a key or stepper may have just corrected it) and its validity first; Vue's patch comes later.
+  if (el && el.value !== draft.value) el.value = draft.value;
   el?.setCustomValidity(error ?? (next ? "" : range));
   if (next !== previous) emit("validity", next);
 }, { flush: "sync" });
