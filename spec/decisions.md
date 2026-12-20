@@ -65,6 +65,7 @@ ordered by topic.
 | D-058 | Theme 5.0 title line role | accepted | 2026-12-19 | owner (j3w1, decision 236 v1.38 final look) |
 | D-059 | Theme 5.0 time underline role | accepted | 2026-12-19 | owner (j3w1, decision 236 v1.38 final look) |
 | D-060 | Theme 5.0 header strip role | accepted | 2026-12-19 | owner (j3w1, decision 236 v1.38 final look) |
+| D-062 | color.v5.on-hover and color.v5.on-press | accepted | 2026-12-19 | owner (j3w1, decision 236 v1.38 final look) |
 
 ### Typography and density
 
@@ -1466,5 +1467,22 @@ Census v8 row 94 (`VALUE-CENSUS-v8.md`, sha256
 kit's 11.5 px differs from v1.38's computed 11.499995 px by a fraction Chromium
 renders as different glyph pixels. Keeping v1.38's own rem product removes the
 gap for every text component at once.
+
+**Status.** accepted · 2026-12-19 · owner (j3w1, decision 236 v1.38 final look).
+
+## D-062 color.v5.on-hover and color.v5.on-press
+
+**Decision.** `color.v5.on-hover` = ramp step wine-425 (`#4a1614`), the fill of
+a chosen, pressed or current item under the pointer; `color.v5.on-press` = ramp
+step wine-375 (`#3a1110`), the same item while pressed. Used by the J3Segmented
+thumb, J3ToggleButton when pressed, J3ButtonGroup, current pagination, chips
+and toolbar toggles. Source: `design/docs-site-v1.38.html:3680`
+(`--on-hover: var(--wine-425)`; `--on-down: var(--wine-375)`), `:3694` and
+`:3698` (the chosen item under the pointer and pressed), `:3695` and `:3699`
+(segmented thumb). Not `color.v5.divider-start` or `color.v5.diff-remove`:
+same hex, different meaning. Labels pass on both: `#f4eeee` 12.93:1 and
+14.44:1, `#ffa2a7` 7.75:1 and 8.66:1, `#e99499` 6.47:1 and 7.23:1. Census v9
+rows 95–96 (`VALUE-CENSUS-v9.md`, sha256
+`3b17a4dcac2e900f45cab9731c4d9e50e8b20f4ec5bab82bb3bd7178c3f5fe76`).
 
 **Status.** accepted · 2026-12-19 · owner (j3w1, decision 236 v1.38 final look).
