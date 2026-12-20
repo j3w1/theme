@@ -1,0 +1,153 @@
+name: parity
+
+# Hosted v1.38 parity matrix (A48 raster-only, serial per component, one worker).
+# Dispatched on demand via workflow_dispatch (requires repository write access);
+# never a required check and never gates release-gate.
+
+on:
+  workflow_dispatch:
+    inputs:
+      components:
+        description: "Comma-separated parity component IDs (e.g. j3radiogroup). Leave blank for components changed since origin/v5."
+        required: false
+        default: ""
+        type: string
+      ref:
+        description: "Git ref or commit SHA in this repository to test (defaults to the dispatched commit)."
+        required: false
+        default: ""
+        type: string
+      scales:
+        description: "Comma-separated text scales (default 0.8,1,2; use 0.8,1,1.15,1.3,2 for full Job C)."
+        required: false
+        default: "0.8,1,2"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.run_id }}-${{ github.run_attempt }}
+  cancel-in-progress: false
+
+jobs:
+  ui-parity:
+    runs-on: ubuntu-24.04
+    container:
+      image: &visual-image mcr.microsoft.com/playwright:v1.66.0-noble@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe
+    env:
+      VISUAL_RUNNER_IMAGE: *visual-image
+    timeout-minutes: 45
+    steps:
+      - name: Verify private v1.38 reference configuration is present
+        shell: bash
+        env:
+          V138_REFERENCE_REPO: ${{ vars.V138_REFERENCE_REPO }}
+          HAS_DEPLOY_KEY: ${{ secrets.V138_REFERENCE_DEPLOY_KEY != '' }}
+        run: |
+          if [ -z "$V138_REFERENCE_REPO" ]; then
+            echo "::error::Missing repository variable vars.V138_REFERENCE_REPO (private repo holding docs-site-v1.38.html)."
+            exit 1
+          fi
+          if [ "$HAS_DEPLOY_KEY" != "true" ]; then
+            echo "::error::Missing repository secret secrets.V138_REFERENCE_DEPLOY_KEY (read-only deploy key for vars.V138_REFERENCE_REPO)."
+            exit 1
+          fi
+      - name: Checkout workflow revision
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Stage hosted parity runner outside the workspace
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/j3w1-parity-runner"
+          cp scripts/ci/hosted-parity.mjs "$RUNNER_TEMP/j3w1-parity-runner/hosted-parity.mjs"
+      - name: Checkout private v1.38 reference snapshot (read-only deploy key)
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ vars.V138_REFERENCE_REPO }}
+          ssh-key: ${{ secrets.V138_REFERENCE_DEPLOY_KEY }}
+          path: reference
+          sparse-checkout: docs-site-v1.38.html
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Setup Node for reference SHA-256 verification
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24.22.3"
+          package-manager-cache: false
+      - name: Stage verified v1.38 reference into RUNNER_TEMP and remove workspace checkout
+        shell: bash
+        env:
+          PARITY_REF_SOURCE: reference/docs-site-v1.38.html
+          PARITY_REF_DIR: ${{ runner.temp }}/j3w1-parity-ref
+          PARITY_OUT: ${{ runner.temp }}/j3w1-parity-out
+          PARITY_UPLOAD_DIR: ${{ runner.temp }}/j3w1-parity-upload
+        run: |
+          trap 'rm -rf reference' EXIT
+          node "$RUNNER_TEMP/j3w1-parity-runner/hosted-parity.mjs" --stage-reference
+      - name: Checkout requested target ref
+        if: inputs.ref != ''
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 0
+          clean: true
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24.22.3"
+          package-manager-cache: false
+      - id: store
+        shell: bash
+        run: |
+          echo "path=$(pnpm store path)" >> "$GITHUB_OUTPUT"
+          echo "runtime=${VISUAL_RUNNER_IMAGE:-$ImageOS}-$(node -v)-$(pnpm -v)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v5
+        with:
+          path: ${{ steps.store.outputs.path }}
+          key: pnpm-${{ runner.os }}-${{ runner.arch }}-${{ steps.store.outputs.runtime }}-${{ github.event_name }}-${{ github.ref_type }}-${{ github.job }}-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml', 'package.json') }}
+      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/playwright
+        with:
+          browsers: chromium
+          system-deps: "false"
+      - name: Install Noto Sans CJK SC and disable subpixel LCD font AA for parity determinism
+        shell: bash
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends fonts-noto-cjk
+          cat <<'EOF' > /etc/fonts/conf.d/99-j3w1-parity-no-subpixel.conf
+          <?xml version="1.0"?>
+          <!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
+          <fontconfig>
+            <match target="font">
+              <edit name="rgba" mode="assign"><const>none</const></edit>
+            </match>
+          </fontconfig>
+          EOF
+          fc-cache -f
+          fc-match -v "Hack Nerd Font" | grep -iE 'rgba|hint|antialias|lcdfilter' || true
+      - name: Build @j3w1/ui
+        run: pnpm --filter @j3w1/ui build
+      - name: Run hosted parity matrix and stage verified artifacts
+        id: parity
+        env:
+          PARITY_COMPONENTS: ${{ inputs.components }}
+          PARITY_SCALES: ${{ inputs.scales }}
+          PARITY_OUT: ${{ runner.temp }}/j3w1-parity-out
+          PARITY_UPLOAD_DIR: ${{ runner.temp }}/j3w1-parity-upload
+          PARITY_REF_DIR: ${{ runner.temp }}/j3w1-parity-ref
+          GH_TOKEN: ${{ github.token }}
+        run: node "$RUNNER_TEMP/j3w1-parity-runner/hosted-parity.mjs"
+      - name: Upload verified parity summary, diffs, and allowance report
+        if: always() && steps.parity.outputs.has_artifacts == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: parity-report-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/j3w1-parity-upload/
+          retention-days: 14
+          if-no-files-found: error
