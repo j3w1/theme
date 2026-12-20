@@ -66,10 +66,10 @@ watch([backDisabled, forwardDisabled], async () => {
       && (doc.activeElement === doc.body || doc.activeElement === null || ("host" in root && doc.activeElement === root.host)));
   if (!stayedOrLost) return;
   const available = row.querySelectorAll<HTMLElement>(
-    'button:not(:disabled), input[type="button"]:not(:disabled), input[type="submit"]:not(:disabled), input[type="reset"]:not(:disabled), input[type="image"]:not(:disabled), a[href], [tabindex="0"]',
+    'button:not(:disabled), input:not([type="hidden"]):not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], summary, [tabindex]:not([tabindex^="-"])',
   );
   for (const action of available) {
-    if (action.matches(':disabled, [aria-disabled="true"]')) continue;
+    if (action.tabIndex < 0 || action.matches(':disabled, [aria-disabled="true"], [hidden], [inert], [inert] *')) continue;
     action.focus();
     if (root.activeElement === action) return;
   }
