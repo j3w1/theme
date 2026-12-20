@@ -27,16 +27,19 @@ const INLINE_HTML_TAGS = new Set([
 ]);
 const BADGE_CLASS_TOKENS = new Set(["badge", "j3-badge", "vpbadge", "tag", "pill", "chip"]);
 const BADGE_TAG_NAMES = new Set(["badge", "vpbadge", "j3badge", "j3-badge"]);
-const NON_COLOUR_CSS_PROPS = new Set([
-  "animation", "animation-name", "content", "counter-increment", "counter-reset",
-  "counter-set", "font-family", "grid-area", "grid-column", "grid-column-end",
-  "grid-column-start", "grid-row", "grid-row-end", "grid-row-start",
-  "grid-template-areas", "list-style-type", "scroll-timeline-name",
-  "view-timeline-name", "view-transition-name", "will-change",
+const TEXT_VALUE_INPUT_TYPES = new Set([
+  "text", "search", "url", "tel", "email", "submit", "button", "reset",
 ]);
 const COLOUR_FUNCTIONS = new Set([
-  "rgb", "rgba", "hsl", "hsla", "hwb", "lab", "lch", "oklab", "oklch", "color", "color-mix",
+  "rgb", "rgba", "hsl", "hsla", "hwb", "lab", "lch", "oklab", "oklch", "color", "color-mix", "light-dark",
 ]);
+const COLOUR_BEARING_IMAGE_FUNCTIONS = new Set([
+  "linear-gradient", "radial-gradient", "conic-gradient",
+  "repeating-linear-gradient", "repeating-radial-gradient", "repeating-conic-gradient",
+  "drop-shadow",
+]);
+const COLOUR_ACCEPTING_CSS_PROP_RE =
+  /^(?:--|(?:background|border|outline|column-rule|text-decoration|text-emphasis|-webkit-text-stroke)(?:-|$)|(?:color|box-shadow|text-shadow|fill|stroke|stop-color|flood-color|lighting-color|accent-color|caret-color|scrollbar-color|-webkit-text-fill-color|-webkit-tap-highlight-color)$)/i;
 
 // Complete CSS Color Module Level 4 named colour keyword set (148 keywords).
 // Excludes transparent, currentColor, inherit, initial, unset, revert, revert-layer, and none.
@@ -486,12 +489,20 @@ export async function checkAgentDrift(distDir = DEFAULT_DIST_DIR, options = {}) 
     } else {
       const twinFullPath = path.join(resolvedDist, route.markdownPath);
       const expectedTwinBytes = Buffer.from(expected.twins.get(route.markdownPath) ?? "", "utf8");
-      const actualTwinBytes = await fs.readFile(twinFullPath);
-      if (!actualTwinBytes.equals(expectedTwinBytes)) {
+      try {
+        const actualTwinBytes = await fs.readFile(twinFullPath);
+        if (!actualTwinBytes.equals(expectedTwinBytes)) {
+          errors.push({
+            file: route.markdownPath,
+            rule: "twin-drift",
+            message: `Markdown twin does not match generated output: ${route.markdownPath}`,
+          });
+        }
+      } catch (error) {
         errors.push({
           file: route.markdownPath,
-          rule: "twin-drift",
-          message: `Markdown twin does not match generated output: ${route.markdownPath}`,
+          rule: "read-error",
+          message: `Failed to read Markdown twin ${route.markdownPath}: ${error.message}`,
         });
       }
     }
@@ -507,20 +518,28 @@ export async function checkAgentDrift(distDir = DEFAULT_DIST_DIR, options = {}) 
       }
     } else {
       const htmlFullPath = path.join(resolvedDist, route.outputHtml);
-      const html = await fs.readFile(htmlFullPath, "utf8");
-      const { headLinks, misplacedLinks } = collectMarkdownAlternateLinks(html);
-      if (headLinks.length !== 1 || headLinks[0] !== route.markdownFullPath) {
+      try {
+        const html = await fs.readFile(htmlFullPath, "utf8");
+        const { headLinks, misplacedLinks } = collectMarkdownAlternateLinks(html);
+        if (headLinks.length !== 1 || headLinks[0] !== route.markdownFullPath) {
+          errors.push({
+            file: route.outputHtml,
+            rule: "alternate-link-mismatch",
+            message: `Expected exactly one <link rel="alternate" type="text/markdown" href="${route.markdownFullPath}"> in <head>, found ${JSON.stringify(headLinks)}`,
+          });
+        }
+        for (const rawHref of misplacedLinks) {
+          errors.push({
+            file: route.outputHtml,
+            rule: "misplaced-alternate-link",
+            message: `Alternate markdown link "${rawHref}" must be placed inside <head>, not document body`,
+          });
+        }
+      } catch (error) {
         errors.push({
           file: route.outputHtml,
-          rule: "alternate-link-mismatch",
-          message: `Expected exactly one <link rel="alternate" type="text/markdown" href="${route.markdownFullPath}"> in <head>, found ${JSON.stringify(headLinks)}`,
-        });
-      }
-      for (const rawHref of misplacedLinks) {
-        errors.push({
-          file: route.outputHtml,
-          rule: "misplaced-alternate-link",
-          message: `Alternate markdown link "${rawHref}" must be placed inside <head>, not document body`,
+          rule: "read-error",
+          message: `Failed to read built HTML page ${route.outputHtml}: ${error.message}`,
         });
       }
     }
@@ -603,12 +622,20 @@ export async function checkAgentDrift(distDir = DEFAULT_DIST_DIR, options = {}) 
       continue;
     }
     const full = path.join(resolvedDist, relFile);
-    const actualBytes = await fs.readFile(full);
-    if (!actualBytes.equals(expectedBytes)) {
+    try {
+      const actualBytes = await fs.readFile(full);
+      if (!actualBytes.equals(expectedBytes)) {
+        errors.push({
+          file: relFile,
+          rule: "root-artifact-drift",
+          message: `${relFile} does not match ${sourceLabel} byte-for-byte`,
+        });
+      }
+    } catch (error) {
       errors.push({
         file: relFile,
-        rule: "root-artifact-drift",
-        message: `${relFile} does not match ${sourceLabel} byte-for-byte`,
+        rule: "read-error",
+        message: `Failed to read site-root agent file ${relFile}: ${error.message}`,
       });
     }
   }
@@ -672,6 +699,18 @@ function stripFrontmatterForRender(markdown) {
   return markdown.replace(/^---\n[\s\S]*?\n---\n?/, "");
 }
 
+function isLlmsFullPageHeaderAt(lines, startIndex) {
+  return (
+    startIndex >= 0 &&
+    startIndex + 4 < lines.length &&
+    lines[startIndex] === SECTION_RULE &&
+    /^PAGE: \/(?:.*\/)?$/.test(lines[startIndex + 1]) &&
+    lines[startIndex + 2].startsWith("URL: ") &&
+    lines[startIndex + 3].startsWith("MARKDOWN: ") &&
+    lines[startIndex + 4] === SECTION_RULE
+  );
+}
+
 function scanMarkdownWithInheritedD1(
   relFile,
   text,
@@ -687,13 +726,23 @@ function scanMarkdownWithInheritedD1(
   /** @type {Map<string, Map<string, number>>} */
   const llmsComponentCounts = new Map();
   const seenErrorRules = new Set();
-  const siteAuthoredLines = [];
+
+  /** @type {Array<{ startLine: number, lines: string[] }>} */
+  const siteAuthoredSections = [];
+  let currentSection = { startLine: 1, lines: [] };
 
   for (let i = 0; i < lines.length; i += 1) {
     const line = lines[i];
-    let countsForLine = activeCounts;
-    if (isLlmsFull && line.startsWith("PAGE: ")) {
-      const pageCompMatch = /^PAGE: \/components\/(j3[a-z0-9]+)\/$/.exec(line);
+
+    // Recognize ONLY the exact generated llms-full.txt 5-line page header framing
+    // (SECTION_RULE / PAGE: ... / URL: ... / MARKDOWN: ... / SECTION_RULE)
+    // so fenced code examples containing "PAGE: " never split sections.
+    if (isLlmsFull && isLlmsFullPageHeaderAt(lines, i)) {
+      if (currentSection.lines.length > 0) {
+        siteAuthoredSections.push(currentSection);
+      }
+      const pageLine = lines[i + 1];
+      const pageCompMatch = /^PAGE: \/components\/(j3[a-z0-9]+)\/$/.exec(pageLine);
       if (pageCompMatch) {
         const compId = pageCompMatch[1];
         if (!llmsComponentCounts.has(compId)) {
@@ -703,16 +752,22 @@ function scanMarkdownWithInheritedD1(
       } else {
         activeCounts = null;
       }
-      countsForLine = null;
+      // Skip all 5 framing lines (opening rule, PAGE, URL, MARKDOWN, closing rule).
+      i += 4;
+      currentSection = { startLine: i + 2, lines: [] };
+      continue;
     }
 
-    const remainingInherited = countsForLine?.get(line) ?? 0;
+    const remainingInherited = activeCounts?.get(line) ?? 0;
     if (remainingInherited > 0) {
-      countsForLine.set(line, remainingInherited - 1);
-      siteAuthoredLines.push("");
+      activeCounts.set(line, remainingInherited - 1);
+      currentSection.lines.push("");
+
+      const warnedRulesForLine = new Set();
       for (const ruleDef of rules) {
         const matches = [...line.matchAll(ruleDef.pattern)];
         if (matches.length > 0) {
+          warnedRulesForLine.add(ruleDef.rule);
           inheritedD1Warnings.push({
             file: relFile,
             line: i + 1,
@@ -721,43 +776,65 @@ function scanMarkdownWithInheritedD1(
           });
         }
       }
+      // Also render the exact verbatim D1 line via VitePress's Markdown renderer so
+      // Markdown-formatted D1 phrases (e.g. `With**out** Vue`) stay visible in inheritedD1Warnings.
+      if (line.trim()) {
+        try {
+          const renderedD1 = mdRenderer.render(line, {});
+          const renderedD1Findings = [];
+          inspectHtmlForLint(relFile, renderedD1, renderedD1Findings);
+          for (const finding of renderedD1Findings) {
+            if (warnedRulesForLine.has(finding.rule)) continue;
+            warnedRulesForLine.add(finding.rule);
+            inheritedD1Warnings.push({
+              file: relFile,
+              line: i + 1,
+              rule: finding.rule,
+              message: `Inherited D1 ${finding.message}`,
+            });
+          }
+        } catch (error) {
+          errors.push({
+            file: relFile,
+            line: i + 1,
+            rule: "markdown-render-error",
+            message: `Failed to render Markdown line: ${error.message}`,
+          });
+        }
+      }
       continue;
     }
 
-    siteAuthoredLines.push(isLlmsFull && line === SECTION_RULE ? "" : line);
+    currentSection.lines.push(line);
+  }
+  if (currentSection.lines.length > 0) {
+    siteAuthoredSections.push(currentSection);
   }
 
-  const siteAuthoredRaw = siteAuthoredLines.join("\n");
-  const rawErrors = [];
-  scanBannedRules(relFile, siteAuthoredRaw, rules, rawErrors);
-  for (const err of rawErrors) {
-    if (seenErrorRules.has(err.rule)) continue;
-    seenErrorRules.add(err.rule);
-    errors.push(err);
-  }
-
-  // Render site-authored Markdown via VitePress's Markdown renderer and inspect rendered prose/markup.
-  // For llms-full.txt, render each PAGE section independently so identical explicit heading IDs across pages do not collide.
-  const sectionsToRender = [];
-  if (isLlmsFull) {
-    let currentSection = [];
-    for (const line of siteAuthoredLines) {
-      if (line.startsWith("PAGE: ")) {
-        if (currentSection.length > 0) sectionsToRender.push(currentSection.join("\n"));
-        currentSection = [line];
-      } else {
-        currentSection.push(line);
-      }
+  for (const section of siteAuthoredSections) {
+    const sectionRaw = section.lines.join("\n");
+    const rawErrors = [];
+    scanBannedRules(relFile, sectionRaw, rules, rawErrors);
+    for (const err of rawErrors) {
+      if (seenErrorRules.has(err.rule)) continue;
+      seenErrorRules.add(err.rule);
+      errors.push(err);
     }
-    if (currentSection.length > 0) sectionsToRender.push(currentSection.join("\n"));
-  } else {
-    sectionsToRender.push(siteAuthoredRaw);
-  }
 
-  for (const section of sectionsToRender) {
-    const bodyToRender = stripFrontmatterForRender(section);
+    const bodyToRender = stripFrontmatterForRender(sectionRaw);
     if (!bodyToRender.trim()) continue;
-    const renderedHtml = mdRenderer.render(bodyToRender, {});
+    let renderedHtml;
+    try {
+      renderedHtml = mdRenderer.render(bodyToRender, {});
+    } catch (error) {
+      errors.push({
+        file: relFile,
+        line: section.startLine,
+        rule: "markdown-render-error",
+        message: `Failed to render Markdown content: ${error.message}`,
+      });
+      continue;
+    }
     const renderedErrors = [];
     inspectHtmlForLint(relFile, renderedHtml, renderedErrors);
     for (const err of renderedErrors) {
@@ -837,7 +914,7 @@ function inspectHtmlForLint(relFile, html, errors) {
       }
       if (node.tagName === "input") {
         const inputType = (attribute(node, "type") ?? "text").trim().toLowerCase();
-        if (inputType !== "hidden" && inputType !== "password") {
+        if (TEXT_VALUE_INPUT_TYPES.has(inputType)) {
           const val = attribute(node, "value");
           if (val) attrSegments.push(val);
         }
@@ -895,28 +972,36 @@ function inspectHtmlForLint(relFile, html, errors) {
   scanBannedRules(relFile, combined, BANNED_TEXT_RULES, errors);
 }
 
-function findColourLiteralInCssValue(value) {
-  let found = null;
-  valueParser(value).walk((node) => {
-    if (found) return false;
-    if (node.type === "comment" || node.type === "string") return false;
+function findColourLiteralInNodes(nodes, checkNamedWords) {
+  for (const node of nodes) {
+    if (node.type === "comment" || node.type === "string") continue;
     if (node.type === "function") {
       const fn = node.value.toLowerCase();
-      if (fn === "url") return false;
+      if (fn === "url") continue;
       if (COLOUR_FUNCTIONS.has(fn)) {
-        found = valueParser.stringify(node);
-        return false;
+        return valueParser.stringify(node);
       }
-      return;
+      const childCheckNamed = checkNamedWords || COLOUR_BEARING_IMAGE_FUNCTIONS.has(fn);
+      const nested = findColourLiteralInNodes(node.nodes ?? [], childCheckNamed);
+      if (nested) return nested;
+      continue;
     }
     if (node.type === "word") {
-      if (HEX_COLOUR_RE.test(node.value) || CSS_NAMED_COLOURS.has(node.value.toLowerCase())) {
-        found = node.value;
-        return false;
+      if (HEX_COLOUR_RE.test(node.value)) {
+        return node.value;
+      }
+      if (checkNamedWords && CSS_NAMED_COLOURS.has(node.value.toLowerCase())) {
+        return node.value;
       }
     }
-  });
-  return found;
+  }
+  return null;
+}
+
+function findColourLiteralInCssValue(prop, value) {
+  const checkNamedAtTop = COLOUR_ACCEPTING_CSS_PROP_RE.test(prop);
+  const parsed = valueParser(value);
+  return findColourLiteralInNodes(parsed.nodes, checkNamedAtTop);
 }
 
 function lintCssBlockForColourLiterals(cssText, displayFile, errors) {
@@ -935,8 +1020,7 @@ function lintCssBlockForColourLiterals(cssText, displayFile, errors) {
   let reported = false;
   root.walkDecls((decl) => {
     if (reported) return;
-    if (NON_COLOUR_CSS_PROPS.has(decl.prop.toLowerCase())) return;
-    const literal = findColourLiteralInCssValue(decl.value);
+    const literal = findColourLiteralInCssValue(decl.prop, decl.value);
     if (literal) {
       reported = true;
       errors.push({
@@ -1004,17 +1088,25 @@ export async function checkDocsLint(distDir = DEFAULT_DIST_DIR, options = {}) {
   for (const rel of distWalk.files) {
     if (rel.endsWith(".html")) {
       htmlScanned += 1;
-      const html = await fs.readFile(path.join(resolvedDist, rel), "utf8");
-      inspectHtmlForLint(rel, html, errors);
+      try {
+        const html = await fs.readFile(path.join(resolvedDist, rel), "utf8");
+        inspectHtmlForLint(rel, html, errors);
+      } catch (error) {
+        errors.push({ file: rel, rule: "read-error", message: `Failed to read HTML file ${rel}: ${error.message}` });
+      }
     } else if (rel.endsWith(".md") || rel === "llms.txt" || rel === "llms-full.txt") {
       markdownScanned += 1;
-      const text = await fs.readFile(path.join(resolvedDist, rel), "utf8");
-      scanMarkdownWithInheritedD1(rel, text, markdownRules, {
-        inheritedByComponent,
-        mdRenderer,
-        errors,
-        inheritedD1Warnings,
-      });
+      try {
+        const text = await fs.readFile(path.join(resolvedDist, rel), "utf8");
+        scanMarkdownWithInheritedD1(rel, text, markdownRules, {
+          inheritedByComponent,
+          mdRenderer,
+          errors,
+          inheritedD1Warnings,
+        });
+      } catch (error) {
+        errors.push({ file: rel, rule: "read-error", message: `Failed to read Markdown file ${rel}: ${error.message}` });
+      }
     }
   }
 

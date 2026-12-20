@@ -441,7 +441,7 @@ test("checkDocsLint rejects stale/internal labels, split inline HTML, reader att
     assert.ok(res.errors.some((e) => e.file.endsWith(fileName) && e.rule === "raw-colour-literal"), `must report ${fileName} for ${label}`);
   }
 
-  // Fixture-driven positive inheritedD1Warnings test (stays valid even after Job F scrubs live D1 warnings) (a4.1)
+  // Fixture-driven positive inheritedD1Warnings test (including Markdown-formatted D1 phrases like `With**out** Vue`) (a4.1, a5.1)
   {
     const scratch = await fs.mkdtemp(path.join(tmpdir(), "site-inherited-fixture-"));
     t.after(() => fs.rm(scratch, { recursive: true, force: true }));
@@ -453,20 +453,74 @@ test("checkDocsLint rejects stale/internal labels, split inline HTML, reader att
       "utf8",
     );
     const inheritedLine = "Inherited component note referencing v1.38 fixture.";
+    const inheritedFormattedLine = "Use With**out** Vue mode.";
     await fs.writeFile(
       path.join(fixtureDist, "components/j3button.md"),
-      `---\ntitle: J3Button\n---\n\n# J3Button\n\n${inheritedLine}\n`,
+      `---\ntitle: J3Button\n---\n\n# J3Button\n\n${inheritedLine}\n\n${inheritedFormattedLine}\n`,
       "utf8",
     );
-    const fixtureInherited = new Map([["j3button", new Map([[inheritedLine, 1]])]]);
+    const fixtureInherited = new Map([
+      [
+        "j3button",
+        new Map([
+          [inheritedLine, 1],
+          [inheritedFormattedLine, 1],
+        ]),
+      ],
+    ]);
     const res = await checkDocsLint(fixtureDist, { inheritedByComponent: fixtureInherited });
-    assert.equal(res.ok, true, `verbatim fixture D1 line must warn rather than error, got:\n${JSON.stringify(res.errors, null, 2)}`);
-    assert.equal(res.inheritedD1WarningsCount, 1);
-    assert.equal(res.inheritedD1Warnings[0].file, "components/j3button.md");
-    assert.equal(res.inheritedD1Warnings[0].rule, "internal-mockup-version");
-    assert.equal(res.inheritedD1Warnings[0].line, 7);
+    assert.equal(res.ok, true, `verbatim fixture D1 lines must warn rather than error, got:\n${JSON.stringify(res.errors, null, 2)}`);
+    assert.equal(res.inheritedD1WarningsCount, 2);
+    assert.ok(
+      res.inheritedD1Warnings.some((w) => w.file === "components/j3button.md" && w.rule === "internal-mockup-version" && w.line === 7),
+      "must record raw verbatim D1 warning",
+    );
+    assert.ok(
+      res.inheritedD1Warnings.some((w) => w.file === "components/j3button.md" && w.rule === "without-vue" && w.line === 9),
+      "must record Markdown-formatted verbatim D1 phrase (`With**out** Vue`) in inheritedD1Warnings",
+    );
+
+    // A fenced code example in llms-full.txt containing a literal `PAGE: /example/` line must NOT split the fence (a5.2).
+    const sectionRule = "=".repeat(80);
+    await fs.writeFile(
+      path.join(fixtureDist, "llms-full.txt"),
+      [
+        sectionRule,
+        "PAGE: /introduction/",
+        "URL: https://j3w1.github.io/theme/introduction/",
+        "MARKDOWN: https://j3w1.github.io/theme/introduction.md",
+        sectionRule,
+        "",
+        "```html",
+        "PAGE: /example/",
+        '<span class="badge">New</span>',
+        "```",
+        "",
+      ].join("\n"),
+      "utf8",
+    );
+    const fencedRes = await checkDocsLint(fixtureDist, { inheritedByComponent: fixtureInherited });
+    assert.equal(
+      fencedRes.ok,
+      true,
+      `fenced PAGE: /example/ inside llms-full.txt must not split fence and false-flag New badge, got:\n${JSON.stringify(fencedRes.errors, null, 2)}`,
+    );
+
+    // Radio/checkbox submission values are NOT reader-facing text and must not be flagged (a5.3).
+    await fs.writeFile(
+      path.join(fixtureDist, "index.html"),
+      '<!doctype html><html><head><title>Fixture</title></head><body><main id="main"><label><input type="radio" name="src" value="figma">External design file</label><label><input type="checkbox" value="Without Vue">Standalone</label></main></body></html>',
+      "utf8",
+    );
+    const radioRes = await checkDocsLint(fixtureDist, { inheritedByComponent: fixtureInherited });
+    assert.equal(
+      radioRes.ok,
+      true,
+      `radio/checkbox hidden submission values must not trigger docs-lint, got:\n${JSON.stringify(radioRes.errors, null, 2)}`,
+    );
 
     // A clean component twin with no inherited stale lines reports zero warnings and passes.
+    await fs.rm(path.join(fixtureDist, "llms-full.txt"));
     await fs.writeFile(
       path.join(fixtureDist, "components/j3button.md"),
       "---\ntitle: J3Button\n---\n\n# J3Button\n\nClean current description.\n",
@@ -477,18 +531,36 @@ test("checkDocsLint rejects stale/internal labels, split inline HTML, reader att
     assert.equal(cleanRes.inheritedD1WarningsCount, 0);
   }
 
-  // Selector matching hex-like ID (#face), non-colour animation-name: white, token values and allowed CSS keywords MUST be accepted (a2.4, a4.8)
+  // Colour-bearing image function inside non-colour property (`content: linear-gradient(red, white)`) MUST be rejected (a5.4)
+  {
+    const { scratch, copyDir } = await copyDist(t);
+    const fakeThemeDir = path.join(scratch, "theme-gradient");
+    await fs.mkdir(fakeThemeDir, { recursive: true });
+    await fs.writeFile(
+      path.join(fakeThemeDir, "bad-gradient.css"),
+      ".x::before { content: linear-gradient(red, white); }\n",
+      "utf8",
+    );
+    const res = await checkDocsLint(copyDir, { themeDir: fakeThemeDir });
+    assert.equal(res.ok, false, "content: linear-gradient(red, white) must be rejected");
+    assert.ok(
+      res.errors.some((e) => e.file.endsWith("bad-gradient.css") && e.rule === "raw-colour-literal"),
+      "must report raw-colour-literal for linear-gradient inside content",
+    );
+  }
+
+  // Selector matching hex-like ID (#face), non-colour identifiers (animation-name: white, container-name: white), token values and allowed CSS keywords MUST be accepted (a2.4, a4.8, a5.4)
   {
     const { scratch, copyDir } = await copyDist(t);
     const fakeThemeDir = path.join(scratch, "theme-good");
     await fs.mkdir(fakeThemeDir, { recursive: true });
     await fs.writeFile(
       path.join(fakeThemeDir, "good.css"),
-      "@keyframes white { from { opacity: 0; } to { opacity: 1; } }\n#face { animation-name: white; color: var(--color-text-default); background: transparent; border-color: currentColor; outline: none; }\n",
+      "@keyframes white { from { opacity: 0; } to { opacity: 1; } }\n#face { container-name: white; animation-name: white; color: var(--color-text-default); background: transparent; border-color: currentColor; outline: none; }\n",
       "utf8",
     );
     const res = await checkDocsLint(copyDir, { themeDir: fakeThemeDir });
-    assert.equal(res.ok, true, `selector #face and animation-name: white with token values must be accepted, got:\n${JSON.stringify(res.errors, null, 2)}`);
+    assert.equal(res.ok, true, `selector #face, container-name: white and animation-name: white must be accepted, got:\n${JSON.stringify(res.errors, null, 2)}`);
   }
 
   // Absent themeDir must fail closed (a2.5)
@@ -822,6 +894,27 @@ test("scripts/site-check.mjs CLI passes on clean dist, prints inheritedD1Warning
     const parsedPartial = JSON.parse(stdout);
     assert.equal(parsedPartial.ok, false);
     assert.ok(parsedPartial.errorCount > 100);
+  }
+
+  // Duplicate explicit heading ID in Markdown twin must return a file-scoped diagnostic with valid --json output (a5.5)
+  {
+    const { copyDir } = await copyDist(t);
+    await fs.appendFile(
+      path.join(copyDir, "introduction.md"),
+      "\n## First {#dup-id}\n\n## Second {#dup-id}\n",
+      "utf8",
+    );
+    const dupRes = spawnSync(process.execPath, [siteCheckScript, "--dist", copyDir, "--json"], {
+      cwd: repoRoot,
+      encoding: "utf8",
+    });
+    assert.equal(dupRes.status, 1, "duplicate explicit heading ID must fail CLI with status 1");
+    const dupReport = JSON.parse(dupRes.stdout);
+    assert.equal(dupReport.ok, false);
+    assert.ok(
+      dupReport.checks.docsLint.errors.some((e) => e.file === "introduction.md" && e.rule === "markdown-render-error"),
+      `must report file-scoped markdown-render-error for introduction.md, got: ${JSON.stringify(dupReport.checks.docsLint.errors)}`,
+    );
   }
 
   // Rejects malformed flags strictly with stderr diagnostics before reading/writing (a2.8)
