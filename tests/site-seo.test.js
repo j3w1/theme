@@ -498,8 +498,23 @@ test("buildSeoReport fails on injected duplicate title, missing canonical, or in
     const report = await buildSeoReport(dir);
     assert.equal(report.ok, false);
     assert.ok(
-      report.errors.some((e) => /introduction\/index\.html.*outside explicit <\/head>|canonical link mismatch/i.test(e)),
-      `expected after-</head> canonical rejection, got: ${JSON.stringify(report.errors)}`,
+      report.errors.some((e) => /introduction\/index\.html:\d+:.*outside explicit <\/head>/i.test(e)),
+      `expected line-scoped after-</head> canonical rejection, got: ${JSON.stringify(report.errors)}`,
+    );
+  }
+
+  // 13b. Stray canonical placed inside <body> alongside a valid <head> canonical must be rejected with line number (a5.7)
+  {
+    const dir = await copyDist("body-canonical");
+    const target = path.join(dir, "introduction", "index.html");
+    const html = await fs.readFile(target, "utf8");
+    const injected = html.replace("</body>", '<link rel="canonical" href="https://j3w1.github.io/theme/introduction/"></body>');
+    await fs.writeFile(target, injected, "utf8");
+    const report = await buildSeoReport(dir);
+    assert.equal(report.ok, false);
+    assert.ok(
+      report.errors.some((e) => /introduction\/index\.html:\d+: unexpected <link rel="canonical"> inside <body>/i.test(e)),
+      `expected line-scoped body canonical rejection, got: ${JSON.stringify(report.errors)}`,
     );
   }
 
@@ -528,7 +543,46 @@ test("buildSeoReport fails on injected duplicate title, missing canonical, or in
     );
   }
 
-  // 15. robots.txt moving Allow: /theme/ into another bot's User-agent group must fail wildcard policy check (a4.5)
+  // 14b. Duplicate xmlns attribute, bare ampersand, out-of-range numeric entity (no RangeError), and unexpected extra <loc> URL (a5.2, a5.3, a5.5)
+  {
+    const { parseSitemapXml } = await import("../site/lib/seo.mjs");
+    const dupAttr = parseSitemapXml(
+      '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>\n',
+    );
+    assert.ok(dupAttr.errors.some((e) => /sitemap\.xml:2:.*duplicate XML attribute/i.test(e)), `expected duplicate attribute diagnostic, got: ${JSON.stringify(dupAttr.errors)}`);
+
+    const bareAmp = parseSitemapXml(
+      '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://j3w1.github.io/theme/?a=1&b=2</loc></url>\n</urlset>\n',
+    );
+    assert.ok(bareAmp.errors.some((e) => /sitemap\.xml:3:.*entity/i.test(e)), `expected bare-ampersand diagnostic at line 3, got: ${JSON.stringify(bareAmp.errors)}`);
+
+    const dir = await copyDist("bad-entity-sitemap");
+    const sitemapPath = path.join(dir, "sitemap.xml");
+    await fs.writeFile(
+      sitemapPath,
+      '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://j3w1.github.io/theme/&#x110000;</loc></url>\n</urlset>\n',
+      "utf8",
+    );
+    const entityReport = await buildSeoReport(dir);
+    assert.equal(entityReport.ok, false);
+    assert.ok(entityReport.errors.some((e) => /sitemap\.xml:3:.*invalid XML hex character reference/i.test(e)), `expected line-3 invalid entity diagnostic, got: ${JSON.stringify(entityReport.errors)}`);
+    assert.ok(entityReport.errors.some((e) => /sitemap\.xml:1: content does not match deterministic/i.test(e)), "byte-exact check must still run after XML parse error");
+    assert.equal(entityReport.errors.some((e) => /missing or unreadable/i.test(e)), false, "parse error must not be mislabeled as missing/unreadable");
+
+    const extraDir = await copyDist("extra-url-sitemap");
+    const extraPath = path.join(extraDir, "sitemap.xml");
+    const rawSitemap = await fs.readFile(extraPath, "utf8");
+    const withExtra = rawSitemap.replace("</urlset>", "  <url><loc>https://j3w1.github.io/theme/not-a-route/</loc></url>\n</urlset>");
+    await fs.writeFile(extraPath, withExtra, "utf8");
+    const extraReport = await buildSeoReport(extraDir);
+    assert.equal(extraReport.ok, false);
+    assert.ok(
+      extraReport.errors.some((e) => /sitemap\.xml:\d+: unexpected <loc> URL outside canonical route table.*not-a-route/i.test(e)),
+      `expected line-scoped unexpected <loc> URL diagnostic, got: ${JSON.stringify(extraReport.errors)}`,
+    );
+  }
+
+  // 15. robots.txt moving Allow: /theme/ into another bot's User-agent group fails wildcard check, while blank/comment lines inside a group preserve membership (a4.5, a5.4, a5.5)
   {
     const dir = await copyDist("robots-wrong-group");
     const robotsPath = path.join(dir, "robots.txt");
@@ -548,8 +602,34 @@ test("buildSeoReport fails on injected duplicate title, missing canonical, or in
     const report = await buildSeoReport(dir);
     assert.equal(report.ok, false);
     assert.ok(
-      report.errors.some((e) => /robots\.txt.*missing "Allow: \/theme\/" inside User-agent: \* group/i.test(e)),
-      `expected missing wildcard Allow error when Allow is in another bot's group, got: ${JSON.stringify(report.errors)}`,
+      report.errors.some((e) => /robots\.txt:\d+: missing "Allow: \/theme\/" inside User-agent: \* group/i.test(e)),
+      `expected line-scoped missing wildcard Allow error when Allow is in another bot's group, got: ${JSON.stringify(report.errors)}`,
+    );
+
+    // Blank and comment-only lines between User-agent: * and Allow: /theme/ must NOT detach Allow from the wildcard group (a5.4)
+    const commentDir = await copyDist("robots-comment-line");
+    await fs.writeFile(
+      path.join(commentDir, "robots.txt"),
+      [
+        "User-agent: *",
+        "",
+        "# Allow theme docs",
+        "Allow: /theme/",
+        "Sitemap: https://j3w1.github.io/theme/sitemap.xml",
+        "",
+      ].join("\n"),
+      "utf8",
+    );
+    const commentReport = await buildSeoReport(commentDir);
+    assert.equal(commentReport.ok, false, "non-canonical comment line still fails deterministic byte check");
+    assert.equal(
+      commentReport.errors.some((e) => /missing "Allow:/i.test(e)),
+      false,
+      `blank/comment line must not detach Allow from User-agent: *, got: ${JSON.stringify(commentReport.errors)}`,
+    );
+    assert.ok(
+      commentReport.errors.some((e) => /robots\.txt:1: content does not match deterministic/i.test(e)),
+      "deterministic byte check must still flag extra comment line",
     );
   }
 });
@@ -653,6 +733,34 @@ test("acquireVitePressBuildLock never steals aged live-PID locks and verifies to
   });
   relTmp();
   await assert.rejects(fs.stat(tmpLockDir), { code: "ENOENT" });
+
+  // 5. Waiter with pollIntervalMs > timeoutMs caps sleep and never acquires after deadline when live holder releases late (a5.1)
+  const capLockDir = path.join(scratch, "deadline-cap.lock");
+  const releaseLive = await acquireVitePressBuildLock({ lockDir: capLockDir, timeoutMs: 2000, pollIntervalMs: 10 });
+  let fakeNow = 1000;
+  const observedSleeps = [];
+  try {
+    await assert.rejects(
+      acquireVitePressBuildLock({
+        lockDir: capLockDir,
+        timeoutMs: 35,
+        pollIntervalMs: 150,
+        now: () => fakeNow,
+        sleep: async (ms) => {
+          observedSleeps.push(ms);
+          fakeNow += ms;
+          // Holder releases right as the capped wait reaches the deadline; waiter must still time out rather than acquire.
+          releaseLive();
+        },
+      }),
+      /Timed out waiting for VitePress build lock/,
+      "waiter with pollIntervalMs > timeoutMs must reject at deadline instead of acquiring after release",
+    );
+    assert.deepEqual(observedSleeps, [35], "sleep duration must be capped at remaining timeoutMs (35ms, not 150ms)");
+    await assert.rejects(fs.stat(capLockDir), { code: "ENOENT" }, "timed-out waiter must not acquire released lock");
+  } finally {
+    releaseLive();
+  }
 });
 
 test("lighthouserc.json is valid JSON with base-aware server, sampled canonical routes, filesystem upload, and calibrated budgets", async () => {
