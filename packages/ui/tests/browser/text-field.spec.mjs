@@ -211,6 +211,37 @@ test("J3TextField clearable: a mouse press on the clear × shows v1.38's pressed
   await page.mouse.up();
 });
 
+for (const [id, draft, edits] of [
+  ["trim-lazy", " draft ", []],
+  ["trim-lazy", "   ", []],
+  ["trim", "   ", []],
+  // Eager trim already offered the edit to the parent, which kept its empty model.
+  ["declined", " draft ", ["draft"]],
+]) {
+  test(`J3TextField pointer Clear keeps focus and sends only the clear for a ${id} ${draft.trim() ? "draft" : "whitespace draft"}`, verification({
+    component: "j3textfield", category: "enhancements",
+    states: ["filled", "pressed", "focus"], variants: ["clearable", id],
+    note: "Chromium mouse down and up on Clear with an initially empty model. Checks focus during the press, the parent's update events and the final input state. Touch and pen are outside this test.",
+  }), async ({ page }) => {
+    const root = await fixture(page);
+    const field = root.locator(`#${id}`);
+    const input = field.locator("input");
+    const clear = field.locator("button");
+    await input.fill(draft);
+    await expect(field.locator("output")).toHaveText(JSON.stringify(edits));
+    await clear.scrollIntoViewIfNeeded();
+    await page.mouse.move(...await centre(clear));
+    await page.mouse.down();
+    const focusedDuringPress = await input.evaluate(el => el === document.activeElement);
+    await page.mouse.up();
+    expect.soft(await field.locator("output").textContent()).toBe(JSON.stringify([...edits, ""]));
+    expect.soft(focusedDuringPress).toBe(true);
+    await expect(input).toBeFocused();
+    await expect(input).toHaveValue("");
+    await expect(clear).toHaveCount(0);
+  });
+}
+
 test("Inside a J3Field the clear × is announced as Clear and the field's label (#222 review a3 A2)", verification({
   component: "j3textfield", category: "structure",
   states: ["filled"], variants: ["clearable"],

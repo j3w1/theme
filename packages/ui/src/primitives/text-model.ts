@@ -32,10 +32,5 @@ export function useTextModel(props: { modelValue?: string; modelModifiers?: J3Te
     if (props.modelModifiers?.lazy) model.value = normalize((event.target as HTMLInputElement | HTMLTextAreaElement).value);
   }
 
-  function clear() {
-    resetDraft();
-    model.value = "";
-  }
-
-  return { value, onInput, onChange, resetDraft, clear, normalize };
+  return { model, value, onInput, onChange, resetDraft, normalize };
 }

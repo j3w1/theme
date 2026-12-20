@@ -10,16 +10,19 @@ export type { J3TextFieldProps, J3TextFieldType, J3TextInputMode, J3TextModelMod
 
 defineOptions({ inheritAttrs: false });
 const props = withDefaults(defineProps<J3TextFieldProps>(), textFieldDefaults);
-defineEmits<J3TextFieldEvents>();
+const emit = defineEmits<J3TextFieldEvents>();
 const slots = defineSlots<J3TextFieldSlots>();
 const selectable = useSelectable("content", () => props.selectable);
 const wiring = useFieldControl(props, "J3TextField");
 const attrs = useControlAttrs();
 const input = useTemplateRef<HTMLInputElement>("input");
 
-const { value, onInput, onChange, resetDraft, clear: clearValue } = useTextModel(props);
+const { model, value, onInput, onChange, resetDraft } = useTextModel(props);
 function clear() {
-  clearValue();
+  resetDraft();
+  // Clearing a draft still sends one update when useModel would skip an unchanged empty value.
+  if (model.value === "") emit("update:modelValue", "");
+  else model.value = "";
   input.value?.focus();
 }
 
@@ -72,6 +75,7 @@ defineExpose({ focus: () => input.value?.focus() });
         :id="`${wiring.id}-clear`"
         :aria-label="wiring.labelId ? 'Clear' : `Clear ${label ?? ''}`.trim()"
         :aria-labelledby="wiring.labelId ? `${wiring.id}-clear ${wiring.labelId}` : undefined"
+        @pointerdown.prevent
         @click="clear"
       >
         <J3Icon name="close" :size="18" />

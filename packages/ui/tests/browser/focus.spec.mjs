@@ -110,8 +110,11 @@ const tabTo = async (page, part, maxSteps = 60) => {
 
 /** A field's frame: the box its part names turns v5 active red on focus, and neither the box nor the part draws an outline. */
 const frameOf = (part, selector) => part.evaluate((el, selector) => {
-  const frame = el.closest(selector);
-  return { border: getComputedStyle(frame).borderTopColor, frame: getComputedStyle(frame).outlineStyle, part: getComputedStyle(el).outlineStyle };
+  const style = getComputedStyle(el.closest(selector));
+  return {
+    border: style.borderTopColor, width: style.borderWidth, style: style.borderStyle,
+    frame: style.outlineStyle, part: getComputedStyle(el).outlineStyle,
+  };
 }, selector);
 
 const isFrame = ring => ring !== null && typeof ring === "object" && "frame" in ring;
@@ -124,7 +127,9 @@ const expectedRing = (ring, references) => (
 const expectRing = async (part, ring, references, label) => {
   if (isFrame(ring)) {
     // The frame's colour eases in over v5.motion-fast, so it is read once it settles.
-    await expect.poll(() => frameOf(part, ring.frame), { message: label }).toEqual({ border: FOCUS_RED, frame: "none", part: "none" });
+    await expect.poll(() => frameOf(part, ring.frame), { message: label }).toEqual({
+      border: FOCUS_RED, width: "1px", style: "solid", frame: "none", part: "none",
+    });
     return;
   }
   expect(await ringOf(part), label).toEqual(expectedRing(ring, references));
@@ -138,10 +143,10 @@ const expectNoMouseRing = async (page, part, label) => {
   expect(mouse.style, `${label}: no ring after a mouse press`).toBe("none");
 };
 
-test("Every component in the focus table draws the ring its table entry gives, on keyboard focus only", verification({
+test("Focus table outlines appear only on keyboard focus, while field frames turn red on Tab and pointer focus and reset on blur", verification({
   component: "c0", category: "keyboard",
-  states: ["focus-visible"], variants: ["default", "open"],
-  note: "Chromium: one instance of each component in the focus table. Tabbing the whole page stops at exactly the table's listed parts and nothing else in any of them; opening the popover by keyboard focuses its panel, and Tab inside it stops at exactly the listed open parts. Each part with an offset computes a 1 px solid #e53935 outline at exactly that offset (v1.38's values: the scroll area viewport -3 px, the thumbnail 2 px, J3Button 2 px, a primary J3Button 1 px); a part named after another component computes that component's ring; a mouse press leaves no ring; a programmatic target (tabindex -1) computes no outline. Not Firefox or WebKit.",
+  states: ["focus-visible", "focus", "blur"], variants: ["default", "open"],
+  note: "Chromium covers one instance of each focus table entry. Tab reaches exactly the listed stops. Opening the popover by keyboard focuses its panel, then Tab reaches its listed open parts. Outline entries match the 1 px solid #e53935 ring at their listed offset or the named component's ring. A mouse press leaves those entries without a ring. Programmatic targets draw no outline. For frame entries, Tab focuses the native control and turns the frame solid red (#e53935, 1 px). The red clears on blur. A mouse click focuses the control and restores the same frame. Neither the frame nor the control draws an outline on focus. Firefox and WebKit are outside this test.",
 }), async ({ page }) => {
   const root = await fixture(page);
   const names = await root.locator("[data-c0]").evaluateAll(boxes => boxes.map(box => box.dataset.c0));
@@ -178,6 +183,7 @@ test("Every component in the focus table draws the ring its table entry gives, o
       // The frame must clear when focus leaves, or a frame that is always red would pass.
       await expect.poll(() => frameOf(part, ring.frame).then(({ border }) => border), { message: `${name}: ${selector} frame clears on blur` }).not.toBe(FOCUS_RED);
       await part.click();
+      await expect(part).toBeFocused();
       await expectRing(part, ring, references, `${name}: ${selector} after a mouse press`);
     } else {
       expect(ringsByStop.get(`${name} ${selector}`), `${name}: ${selector}`).toEqual(expectedRing(ring, references));
