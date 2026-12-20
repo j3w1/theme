@@ -1,20 +1,22 @@
 import { mount } from "@vue/test-utils";
-import { createSSRApp, h, nextTick } from "vue";
+import { createSSRApp, defineComponent, h, nextTick, ref } from "vue";
 import { renderToString } from "@vue/server-renderer";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import UI, {
+  J3Avatar,
   J3Button,
   J3MessageBubble,
   J3MessageList,
   J3Provider,
+  J3Status,
   type J3MessageItem,
   type J3MessageLink,
   type J3MessageQuote,
 } from "../src/index";
-import { linkAttrs, safeUrl, senderColour, unreadText } from "../src/primitives/messages";
+import { buildRowOffsets, computeMessageWindow, linkAttrs, safeUrl, senderColour, unreadText } from "../src/primitives/messages";
 
 const repoFile = (file: string) =>
   readFileSync(fileURLToPath(new URL(path.posix.join("../../..", file), import.meta.url)), "utf8");
@@ -216,7 +218,7 @@ describe("J3MessageBubble", () => {
     const cells = withListener.findAll("button.j3-message-bubble-media-cell");
     expect(cells).toHaveLength(4);
     expect(cells[3].get(".j3-message-bubble-media-more").text()).toBe("+2");
-    expect(cells[3].attributes("aria-label")).toBe("Open 3 more photos");
+    expect(cells[3].attributes("aria-label")).toBe("Open photo 4 of 6 (+2 more)");
     await cells[0].trigger("click");
     expect(withListener.emitted("zoom")?.[0]).toEqual(["/a.png"]);
     expect(withListener.find(".j3-message-bubble-lightbox").exists()).toBe(false);
@@ -417,5 +419,436 @@ describe("J3MessageList", () => {
     expect(block).toContain("font-optical-sizing: none;");
     expect(block).toContain(".j3-message-bubble-meta--in-actions");
     expect(block).toContain("white-space: normal;");
+  });
+
+  it("a2.1: J3MessageBubble updates square state, actions container, default slot, and meta placement reactively when slots are added/removed after mount", async () => {
+    const showActions = ref(false);
+    const showMeta = ref(false);
+    const showDefault = ref(false);
+    const Host = defineComponent({
+      setup() {
+        return () => {
+          const slots: Record<string, () => unknown> = {};
+          if (showDefault.value) slots.default = () => h("strong", { class: "custom-body" }, "Slotted body");
+          if (showActions.value) slots.actions = () => [h(J3Button, { variant: "primary" }, () => "Approve")];
+          if (showMeta.value) slots.meta = () => h("span", { class: "custom-meta" }, "Custom meta");
+          return h(
+            J3MessageBubble,
+            { image: "/photo.png", time: "15:20", state: "held" },
+            slots,
+          );
+        };
+      },
+    });
+    const w = mount(Host);
+    // Initial: image only (no text, no default/actions/meta slots) -> media-only & overlay meta, no actions container.
+    expect(w.get(".j3-message-bubble-card").classes()).toContain("j3-message-bubble-card--media");
+    expect(w.get(".j3-message-bubble-card").classes()).toContain("j3-message-bubble-card--square");
+    expect(w.find(".j3-message-bubble-actions").exists()).toBe(false);
+    expect(w.find(".j3-message-bubble-text").exists()).toBe(false);
+    expect(w.get(".j3-message-bubble-meta").classes()).toContain("j3-message-bubble-meta--overlay");
+
+    // Dynamically add default slot -> no longer media-only, renders text with trailing meta.
+    showDefault.value = true;
+    await nextTick();
+    expect(w.find(".j3-message-bubble-text").exists()).toBe(true);
+    expect(w.get(".custom-body").text()).toBe("Slotted body");
+    expect(w.get(".j3-message-bubble-card").classes()).not.toContain("j3-message-bubble-card--media");
+    expect(w.get(".j3-message-bubble-meta").classes()).toContain("j3-message-bubble-meta--trailing");
+
+    // Dynamically add actions slot -> actions container appears with meta moved inside actions.
+    showActions.value = true;
+    await nextTick();
+    expect(w.find(".j3-message-bubble-actions").exists()).toBe(true);
+    expect(w.find(".j3-message-bubble-actions > .j3-message-bubble-meta--in-actions").exists()).toBe(true);
+
+    // Dynamically add meta slot -> replaces built-in meta inside actions and below card.
+    showMeta.value = true;
+    await nextTick();
+    expect(w.find(".custom-meta").exists()).toBe(true);
+    expect(w.find(".j3-message-bubble-meta--in-actions").exists()).toBe(false);
+
+    // Dynamically remove all three slots -> reverts back to media-only with overlay meta and no actions container.
+    showMeta.value = false;
+    showActions.value = false;
+    showDefault.value = false;
+    await nextTick();
+    expect(w.find(".j3-message-bubble-actions").exists()).toBe(false);
+    expect(w.find(".custom-meta").exists()).toBe(false);
+    expect(w.find(".j3-message-bubble-text").exists()).toBe(false);
+    expect(w.get(".j3-message-bubble-card").classes()).toContain("j3-message-bubble-card--media");
+    expect(w.get(".j3-message-bubble-meta").classes()).toContain("j3-message-bubble-meta--overlay");
+
+    // Text-only bubble: adding and removing actions slot toggles j3-message-bubble-card--square reactively.
+    const textActions = ref(false);
+    const TextHost = defineComponent({
+      setup() {
+        return () =>
+          h(
+            J3MessageBubble,
+            { text: "Plain text", time: "15:21" },
+            textActions.value ? { actions: () => h(J3Button, null, () => "Hold") } : {},
+          );
+      },
+    });
+    const tw = mount(TextHost);
+    expect(tw.get(".j3-message-bubble-card").classes()).not.toContain("j3-message-bubble-card--square");
+    expect(tw.find(".j3-message-bubble-actions").exists()).toBe(false);
+    textActions.value = true;
+    await nextTick();
+    expect(tw.get(".j3-message-bubble-card").classes()).toContain("j3-message-bubble-card--square");
+    expect(tw.find(".j3-message-bubble-actions").exists()).toBe(true);
+    textActions.value = false;
+    await nextTick();
+    expect(tw.get(".j3-message-bubble-card").classes()).not.toContain("j3-message-bubble-card--square");
+    expect(tw.find(".j3-message-bubble-actions").exists()).toBe(false);
+  });
+
+  it("a2.2: J3MessageList forwards selectable to J3ScrollArea, fallback J3MessageBubble, and slotted children including true override under J3Provider selectable=false", () => {
+    for (const mode of [false, "all", true] as const) {
+      const expected = String(mode);
+      const fallback = mount(J3Provider, {
+        props: { selectable: false },
+        slots: {
+          default: () =>
+            h(J3MessageList, {
+              selectable: mode,
+              messages: [{ id: 1, sender: "Ana", text: "Hello", time: "09:00", state: "held" }],
+            }),
+        },
+      });
+      expect(fallback.get("[data-j3-cmp='J3MessageList']").attributes("data-j3-selectable"), `list ${expected}`).toBe(expected);
+      expect(fallback.get("[data-j3-cmp='J3ScrollArea']").attributes("data-j3-selectable"), `scroll ${expected}`).toBe(expected);
+      expect(fallback.get("[data-j3-cmp='J3MessageBubble']").attributes("data-j3-selectable"), `bubble ${expected}`).toBe(expected);
+      expect(fallback.get("[data-j3-cmp='J3Status']").attributes("data-j3-selectable"), `status ${expected}`).toBe(expected);
+
+      const slotted = mount(J3Provider, {
+        props: { selectable: false },
+        slots: {
+          default: () =>
+            h(
+              J3MessageList,
+              {
+                selectable: mode,
+                messages: [{ id: 1, sender: "Ana", text: "Custom", time: "09:00" }],
+              },
+              {
+                message: () => [
+                  h(J3Avatar, { name: "Ana" }),
+                  h(J3Status, { state: "ok", label: "Synced" }),
+                ],
+              },
+            ),
+        },
+      });
+      expect(slotted.get("[data-j3-cmp='J3Avatar']").attributes("data-j3-selectable"), `slotted avatar ${expected}`).toBe(expected);
+      expect(slotted.get("[data-j3-cmp='J3Status']").attributes("data-j3-selectable"), `slotted status ${expected}`).toBe(expected);
+    }
+  });
+
+  it("a2.3: J3MessageBubble forwards selectable to J3Status, J3LoadingIndicator, slotted J3Avatar, and CSS omits forced user-select on quote text", () => {
+    for (const mode of [false, "all", true] as const) {
+      const expected = String(mode);
+      const statusBubble = mount(J3Provider, {
+        props: { selectable: false },
+        slots: {
+          default: () =>
+            h(
+              J3MessageBubble,
+              { selectable: mode, state: "held", time: "09:10", quote: { sender: "Lin", text: "Quoted" } },
+              { default: () => h(J3Avatar, { name: "Ana" }) },
+            ),
+        },
+      });
+      expect(statusBubble.get("[data-j3-cmp='J3MessageBubble']").attributes("data-j3-selectable")).toBe(expected);
+      for (const st of statusBubble.findAll("[data-j3-cmp='J3Status']")) {
+        expect(st.attributes("data-j3-selectable"), `bubble J3Status ${expected}`).toBe(expected);
+      }
+      expect(statusBubble.get("[data-j3-cmp='J3Avatar']").attributes("data-j3-selectable"), `bubble slotted J3Avatar ${expected}`).toBe(expected);
+
+      const sendingBubble = mount(J3Provider, {
+        props: { selectable: false },
+        slots: {
+          default: () =>
+            h(J3MessageBubble, { selectable: mode, own: true, state: "sending", text: "Sending...", time: "09:11" }),
+        },
+      });
+      expect(
+        sendingBubble.get("[data-j3-cmp='J3LoadingIndicator']").attributes("data-j3-selectable"),
+        `bubble J3LoadingIndicator ${expected}`,
+      ).toBe(expected);
+    }
+
+    const css = repoFile("packages/ui/src/styles/index.css");
+    const quoteRule = css.match(/\.j3-message-bubble \.j3-message-bubble-quote-text > span\s*\{[^}]*\}/);
+    expect(quoteRule).not.toBeNull();
+    expect(quoteRule![0]).not.toContain("user-select");
+  });
+
+  it("a2.4: J3MessageList renders all rows at <= 200 messages and windows > 200 messages with bounded DOM and aria-setsize/aria-posinset", async () => {
+    const makeMessages = (count: number): J3MessageItem[] =>
+      Array.from({ length: count }, (_, i) => ({
+        id: `m-${i + 1}`,
+        day: i < count / 2 ? "Day 1" : "Day 2",
+        sender: i % 3 === 0 ? "Ana" : "Lin",
+        text: `Message ${i + 1}`,
+        time: "09:00",
+      }));
+
+    // At exactly 200 messages, windowing stays OFF: every message renders natively in the DOM.
+    const exact200 = mount(J3MessageList, {
+      props: { messages: makeMessages(200), height: 360 },
+    });
+    await nextTick();
+    expect(exact200.findAll('[role="listitem"]')).toHaveLength(200);
+    expect(exact200.find(".j3-message-list-spacer").exists()).toBe(false);
+
+    // At 1,000 messages, windowing activates: renders a bounded subset (< 100 DOM rows) with accurate aria-setsize/aria-posinset.
+    const big = mount(J3MessageList, {
+      props: { messages: makeMessages(1000), height: 360 },
+    });
+    await nextTick();
+    const items = big.findAll('[role="listitem"]');
+    expect(items.length).toBeGreaterThan(0);
+    expect(items.length).toBeLessThan(100);
+    for (const item of items) {
+      expect(item.attributes("aria-setsize")).toBe("1000");
+      const pos = Number(item.attributes("aria-posinset"));
+      expect(pos).toBeGreaterThanOrEqual(1);
+      expect(pos).toBeLessThanOrEqual(1000);
+    }
+    expect(big.findAll(".j3-message-list-spacer").length).toBe(2);
+    expect(big.get(".j3-message-list-items").attributes("aria-live")).toBe("off");
+
+    // Prefix sums & one-viewport overscan math for mixed heights.
+    const heights = Array.from({ length: 1000 }, (_, i) => (i % 5 === 0 ? 140 : 48));
+    const prefix = buildRowOffsets(heights);
+    const win = computeMessageWindow(prefix, heights.length, prefix[500], 360);
+    expect(prefix[win.start]).toBeLessThanOrEqual(prefix[500] - 360);
+    expect(prefix[win.end]).toBeGreaterThanOrEqual(prefix[500] + 720);
+    expect(win.topSpacer + (prefix[win.end] - prefix[win.start]) + win.bottomSpacer).toBe(win.totalHeight);
+
+    // Polite live region announces only newly appended tail messages (not prepended older messages).
+    const initial = makeMessages(250);
+    const live = mount(J3MessageList, { props: { messages: initial, height: 360 } });
+    await nextTick();
+    expect(live.find(".j3-message-list-log > .j3-message-list-sr").exists()).toBe(false);
+    // Prepend older message -> must not trigger live announcement.
+    await live.setProps({ messages: [{ id: "older-0", sender: "Ana", text: "Older history", time: "08:00" }, ...initial] });
+    await nextTick();
+    expect(live.find(".j3-message-list-log > .j3-message-list-sr").exists()).toBe(false);
+    // Append new message at tail -> announces politely.
+    await live.setProps({
+      messages: [
+        { id: "older-0", sender: "Ana", text: "Older history", time: "08:00" },
+        ...initial,
+        { id: "tail-251", sender: "Lin", text: "Arrived now", time: "10:15" },
+      ],
+    });
+    await nextTick();
+    const sr = live.get(".j3-message-list-log > .j3-message-list-sr");
+    expect(sr.attributes("aria-live")).toBe("polite");
+    expect(sr.text()).toBe("Lin: Arrived now");
+  });
+
+  it("a2.5: J3MessageBubble preview modal traps Tab and Shift+Tab and Escape closes and restores focus", async () => {
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const outsideBefore = document.createElement("button");
+    outsideBefore.textContent = "Before";
+    host.appendChild(outsideBefore);
+    const mountTarget = document.createElement("div");
+    host.appendChild(mountTarget);
+    const outsideAfter = document.createElement("button");
+    outsideAfter.textContent = "After";
+    host.appendChild(outsideAfter);
+
+    const w = mount(J3MessageBubble, {
+      props: { image: "/single.png", alt: "Receipt" },
+      attachTo: mountTarget,
+    });
+    const trigger = w.get("button.j3-message-bubble-media-cell").element as HTMLButtonElement;
+    trigger.focus();
+    await w.get("button.j3-message-bubble-media-cell").trigger("click");
+    await nextTick();
+    const closeBtn = w.get("button.j3-message-bubble-lightbox-close").element as HTMLButtonElement;
+    expect(document.activeElement).toBe(closeBtn);
+
+    const tabEvt = new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true });
+    window.dispatchEvent(tabEvt);
+    expect(tabEvt.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(closeBtn);
+
+    const shiftTabEvt = new KeyboardEvent("keydown", { key: "Tab", shiftKey: true, bubbles: true, cancelable: true });
+    window.dispatchEvent(shiftTabEvt);
+    expect(shiftTabEvt.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(closeBtn);
+
+    const escEvt = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
+    window.dispatchEvent(escEvt);
+    await nextTick();
+    expect(w.find(".j3-message-bubble-lightbox").exists()).toBe(false);
+    expect(document.activeElement).toBe(trigger);
+    w.unmount();
+  });
+
+  it("a2.6: J3MessageList recovers focus deterministically on BOTH jump-to-latest disappearance paths", async () => {
+    // Path 1: scrolled up (below = true) with unreadCount = 0 -> activating button unmounts it and moves focus inside the list (never document.body).
+    const protoScrollHeight = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "scrollHeight");
+    const protoClientHeight = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "clientHeight");
+    Object.defineProperty(HTMLElement.prototype, "scrollHeight", {
+      configurable: true,
+      get() {
+        return this.classList?.contains("j3-scroll-area-viewport") ? 1000 : 0;
+      },
+    });
+    Object.defineProperty(HTMLElement.prototype, "clientHeight", {
+      configurable: true,
+      get() {
+        return this.classList?.contains("j3-scroll-area-viewport") ? 240 : 0;
+      },
+    });
+    try {
+      const host1 = document.createElement("div");
+      document.body.appendChild(host1);
+      const w1 = mount(J3MessageList, {
+        props: { messages: sample, height: 240 },
+        attachTo: host1,
+      });
+      await nextTick();
+      const view1 = w1.get(".j3-scroll-area-viewport").element as HTMLDivElement;
+      view1.scrollTop = 100;
+      view1.dispatchEvent(new Event("scroll"));
+      await nextTick();
+      const btn1 = w1.get("button.j3-message-list-latest").element as HTMLButtonElement;
+      btn1.focus();
+      expect(document.activeElement).toBe(btn1);
+      await w1.get("button.j3-message-list-latest").trigger("click");
+      await nextTick();
+      expect(w1.find("button.j3-message-list-latest").exists()).toBe(false);
+      expect(document.activeElement).not.toBe(document.body);
+      expect(w1.element.contains(document.activeElement)).toBe(true);
+      w1.unmount();
+
+      // Path 2: @latest handler resets unreadCount from > 0 to 0 while already at bottom -> button unmounts and focus recovers inside the list.
+      const host2 = document.createElement("div");
+      document.body.appendChild(host2);
+      const unreadCount = ref(3);
+      const Host2 = defineComponent({
+        setup() {
+          return () =>
+            h(J3MessageList, {
+              messages: sample,
+              unreadCount: unreadCount.value,
+              height: 240,
+              onLatest: () => {
+                unreadCount.value = 0;
+              },
+            });
+        },
+      });
+      const w2 = mount(Host2, { attachTo: host2 });
+      await nextTick();
+      const btn2 = w2.get("button.j3-message-list-latest").element as HTMLButtonElement;
+      btn2.focus();
+      expect(document.activeElement).toBe(btn2);
+      await w2.get("button.j3-message-list-latest").trigger("click");
+      await nextTick();
+      expect(w2.find("button.j3-message-list-latest").exists()).toBe(false);
+      expect(document.activeElement).not.toBe(document.body);
+      expect(w2.element.contains(document.activeElement)).toBe(true);
+      w2.unmount();
+    } finally {
+      if (protoScrollHeight) Object.defineProperty(HTMLElement.prototype, "scrollHeight", protoScrollHeight);
+      else delete (HTMLElement.prototype as { scrollHeight?: number }).scrollHeight;
+      if (protoClientHeight) Object.defineProperty(HTMLElement.prototype, "clientHeight", protoClientHeight);
+      else delete (HTMLElement.prototype as { clientHeight?: number }).clientHeight;
+    }
+  });
+
+  it("a2.7: J3MessageList owns one role=listitem per row for default fallback, custom #message slot, and selection mode with zero nested listitems", () => {
+    // Default fallback
+    const fallback = mount(J3MessageList, { props: { messages: sample } });
+    const fallbackItems = fallback.findAll('[role="list"] [role="listitem"]');
+    expect(fallbackItems).toHaveLength(sample.length);
+    for (const item of fallbackItems) {
+      expect(item.classes()).toContain("j3-message-list-slot");
+      expect(item.findAll('[role="listitem"]')).toHaveLength(0);
+    }
+
+    // Custom #message slot (plain div)
+    const custom = mount(J3MessageList, {
+      props: { messages: sample },
+      slots: {
+        message: ({ message }: { message: J3MessageItem }) => h("div", { class: "custom-row" }, message.text),
+      },
+    });
+    const customItems = custom.findAll('[role="list"] [role="listitem"]');
+    expect(customItems).toHaveLength(sample.length);
+    for (const item of customItems) {
+      expect(item.find(".custom-row").exists()).toBe(true);
+      expect(item.findAll('[role="listitem"]')).toHaveLength(0);
+    }
+
+    // Selection mode: checkbox lives inside the single listitem with zero nested listitems
+    const sel = mount(J3MessageList, { props: { messages: sample, selection: true, selected: [] } });
+    const selItems = sel.findAll('[role="list"] [role="listitem"]');
+    expect(selItems).toHaveLength(sample.length);
+    for (const item of selItems) {
+      expect(item.find("[data-j3-cmp='J3Checkbox']").exists()).toBe(true);
+      expect(item.find("[data-j3-cmp='J3MessageBubble']").exists()).toBe(true);
+      expect(item.findAll('[role="listitem"]')).toHaveLength(0);
+    }
+
+    // Standalone J3MessageBubble keeps its own role="listitem"
+    const standalone = mount(J3MessageBubble, { props: { text: "Solo", time: "10:00" } });
+    expect(standalone.attributes("role")).toBe("listitem");
+  });
+
+  it("a2.8: J3MessageList preserves restored scrollTop from useScrollMemory fallback cache when history.state is opaque", async () => {
+    const prevState = window.history.state;
+    const protoScrollHeight = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "scrollHeight");
+    const protoClientHeight = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "clientHeight");
+    Object.defineProperty(HTMLElement.prototype, "scrollHeight", {
+      configurable: true,
+      get() {
+        return this.classList?.contains("j3-scroll-area-viewport") ? 1200 : 0;
+      },
+    });
+    Object.defineProperty(HTMLElement.prototype, "clientHeight", {
+      configurable: true,
+      get() {
+        return this.classList?.contains("j3-scroll-area-viewport") ? 240 : 0;
+      },
+    });
+    try {
+      // Opaque primitive history.state forces useScrollMemory into its internal fallback WeakMap cache (not history.state).
+      window.history.replaceState("opaque-router-state", "");
+      const first = mount(J3MessageList, {
+        props: { messages: sample, height: 240, scrollKey: "opaque-chat-a28" },
+      });
+      await nextTick();
+      const view1 = first.get(".j3-scroll-area-viewport").element as HTMLDivElement;
+      view1.scrollTop = 180;
+      view1.dispatchEvent(new Event("scroll"));
+      await nextTick();
+      first.unmount();
+
+      // Remount with the same scrollKey while history.state is still opaque: scrollTop must stay restored at 180, not clobbered to 1200.
+      const second = mount(J3MessageList, {
+        props: { messages: sample, height: 240, scrollKey: "opaque-chat-a28" },
+      });
+      await nextTick();
+      await nextTick();
+      const view2 = second.get(".j3-scroll-area-viewport").element as HTMLDivElement;
+      expect(view2.scrollTop).toBe(180);
+      second.unmount();
+    } finally {
+      window.history.replaceState(prevState, "");
+      if (protoScrollHeight) Object.defineProperty(HTMLElement.prototype, "scrollHeight", protoScrollHeight);
+      else delete (HTMLElement.prototype as { scrollHeight?: number }).scrollHeight;
+      if (protoClientHeight) Object.defineProperty(HTMLElement.prototype, "clientHeight", protoClientHeight);
+      else delete (HTMLElement.prototype as { clientHeight?: number }).clientHeight;
+    }
   });
 });

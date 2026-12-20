@@ -61,13 +61,15 @@ test("J3MessageBubble computes approved v5 fills, 2 px failed border, media scri
   });
   await expect(root.locator("#mb-own-read .j3-message-bubble-meta .j3-message-bubble-ticks")).toHaveCSS("color", V5.green);
 
-  // A43.5: own failed bubble draws full 2 px danger border (1 px border + 1 px inset shadow).
-  const failedStyle = await styleOf(root.locator("#mb-failed .j3-message-bubble-card"), [
-    "border-top-color", "border-top-width", "box-shadow",
-  ]);
-  expect(failedStyle["border-top-color"]).toBe(V5.danger);
-  expect(failedStyle["border-top-width"]).toBe("1px");
-  expect(failedStyle["box-shadow"]).toContain(V5.danger);
+  // A43.5: own AND incoming failed bubbles draw full 2 px danger border (1 px border + 1 px inset shadow).
+  for (const selector of ["#mb-failed .j3-message-bubble-card", "#mb-incoming-failed .j3-message-bubble-card"]) {
+    const failedStyle = await styleOf(root.locator(selector), [
+      "border-top-color", "border-top-width", "box-shadow",
+    ]);
+    expect(failedStyle["border-top-color"], selector).toBe(V5.danger);
+    expect(failedStyle["border-top-width"], selector).toBe("1px");
+    expect(failedStyle["box-shadow"], selector).toContain(V5.danger);
+  }
 
   // Inter on message text; Hack Nerd Font on metadata.
   const textFont = await root.locator("#mb-incoming .j3-message-bubble-text").evaluate(el => getComputedStyle(el).fontFamily);
@@ -83,12 +85,19 @@ test("J3MessageBubble computes approved v5 fills, 2 px failed border, media scri
     color: V5.heading,
   });
 
-  // Built-in zoom opens when no parent zoom listener is attached and closes on Escape, restoring focus.
+  // Built-in zoom opens when no parent zoom listener is attached, traps Tab/Shift+Tab, and closes on Escape returning focus.
   const firstCell = root.locator("#mb-media button.j3-message-bubble-media-cell").first();
   await firstCell.click();
-  await expect(root.locator("#mb-media .j3-message-bubble-lightbox")).toBeVisible();
+  const lightbox = root.locator("#mb-media .j3-message-bubble-lightbox");
+  const closeBtn = root.locator("#mb-media .j3-message-bubble-lightbox-close");
+  await expect(lightbox).toBeVisible();
+  await expect(closeBtn).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(closeBtn).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(closeBtn).toBeFocused();
   await page.keyboard.press("Escape");
-  await expect(root.locator("#mb-media .j3-message-bubble-lightbox")).toHaveCount(0);
+  await expect(lightbox).toHaveCount(0);
   await expect(firstCell).toBeFocused();
 
   // Safe link renders anchor; unsafe link renders plain group with zero anchors.
@@ -140,6 +149,130 @@ test("J3MessageList renders day pill, typing pill (D-070), latest count (D-071),
   await expect(reducedRoot.locator("#ml-thread .j3-message-list-typing-dots > i").first()).toHaveCSS("animation-name", "none");
 });
 
+test("J3MessageList jump-to-latest recovers focus on both disappearance paths without dropping to document.body (a2.6)", verification({
+  component: "j3messagelist",
+  category: "keyboard",
+  states: ["jump-to-latest-below-zero-unread", "jump-to-latest-unread-reset"],
+  variants: ["below-path", "unread-reset-path"],
+  note: "Chromium keyboard activation of Jump to latest verifies focus moves deterministically inside the message list (never document.body) when the button unmounts via below->false with unreadCount=0 AND when @latest resets unreadCount>0 to 0.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+
+  // Path 1: scrolled up with unreadCount = 0 -> Enter activates jump-to-latest -> button unmounts -> focus inside #ml-focus-below.
+  const belowView = root.locator("#ml-focus-below .j3-scroll-area-viewport");
+  await belowView.evaluate(el => {
+    el.scrollTop = 0;
+    el.dispatchEvent(new Event("scroll"));
+  });
+  const btnBelow = root.locator("#ml-focus-below button.j3-message-list-latest");
+  await expect(btnBelow).toBeVisible();
+  await btnBelow.focus();
+  await page.keyboard.press("Enter");
+  await expect(btnBelow).toHaveCount(0);
+  const path1Focus = await page.evaluate(() => {
+    const active = document.activeElement;
+    const host = document.getElementById("ml-focus-below");
+    return {
+      isBody: active === document.body,
+      inside: Boolean(host && active && host.contains(active)),
+    };
+  });
+  expect(path1Focus).toEqual({ isBody: false, inside: true });
+
+  // Path 2: @latest handler resets unreadCount from 3 to 0 -> button unmounts -> focus inside #ml-focus-unread.
+  const btnUnread = root.locator("#ml-focus-unread button.j3-message-list-latest");
+  await expect(btnUnread).toBeVisible();
+  await btnUnread.focus();
+  await page.keyboard.press("Enter");
+  await expect(btnUnread).toHaveCount(0);
+  const path2Focus = await page.evaluate(() => {
+    const active = document.activeElement;
+    const host = document.getElementById("ml-focus-unread");
+    return {
+      isBody: active === document.body,
+      inside: Boolean(host && active && host.contains(active)),
+    };
+  });
+  expect(path2Focus).toEqual({ isBody: false, inside: true });
+});
+
+test("J3MessageList windows 1,000 mixed-height messages with bounded DOM, unread scroll, sticky day pill, and zero layout jump on append (a2.4)", verification({
+  component: "j3messagelist",
+  category: "rendering",
+  states: ["windowed-1000", "scroll-to-unread", "append-while-scrolled-up"],
+  variants: ["mixed-height-1000"],
+  note: "Chromium measured variable-height windowing (Analyst A57): 1,000 mixed-height messages render < 100 DOM listitems with accurate aria-setsize/aria-posinset, scrolling to unread id 700 renders the unread divider and sticky day pill, and appending a live message while scrolled up preserves the anchored visible row's viewport position with zero jump.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const windowed = root.locator("#ml-windowed");
+  const viewport = windowed.locator(".j3-scroll-area-viewport");
+
+  await expect(windowed).toBeVisible();
+  const initialCount = await windowed.locator('[role="listitem"]').count();
+  expect(initialCount).toBeGreaterThan(0);
+  expect(initialCount).toBeLessThan(100);
+  await expect(windowed.locator('[role="listitem"]').first()).toHaveAttribute("aria-setsize", "1000");
+
+  // Scroll up to the unread message (id 700, ~70% down the thread) in a couple of steps so rows settle and unread renders.
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    const found = await windowed.locator(".j3-message-list-day--unread").count();
+    if (found > 0) break;
+    await viewport.evaluate((el, step) => {
+      const target = Math.round(el.scrollHeight * (0.68 + step * 0.015));
+      el.scrollTop = target;
+      el.dispatchEvent(new Event("scroll"));
+    }, attempt);
+    await page.waitForTimeout(50);
+  }
+  const unreadDivider = windowed.locator(".j3-message-list-day--unread");
+  await expect(unreadDivider).toHaveCount(1);
+  await expect(unreadDivider).toContainText("300 unread messages");
+
+  // Bring the unread divider cleanly inside the viewport and let measurements settle.
+  await unreadDivider.evaluate(el => el.scrollIntoView({ block: "center" }));
+  await page.waitForTimeout(80);
+  const countAtUnread = await windowed.locator('[role="listitem"]').count();
+  expect(countAtUnread).toBeGreaterThan(0);
+  expect(countAtUnread).toBeLessThan(100);
+
+  // Sticky day pill exists in DOM with position: sticky.
+  const stickyDay = windowed.locator(".j3-message-list-day:not(.j3-message-list-day--unread)").first();
+  await expect(stickyDay).toBeVisible();
+  await expect(stickyDay).toHaveCSS("position", "sticky");
+
+  // Record the viewport-relative top of the unread divider before appending a new live message while scrolled up.
+  const before = await page.evaluate(() => {
+    const vp = document.querySelector("#ml-windowed .j3-scroll-area-viewport");
+    const marker = document.querySelector("#ml-windowed .j3-message-list-day--unread");
+    if (!vp || !marker) return null;
+    return {
+      scrollTop: vp.scrollTop,
+      relativeTop: marker.getBoundingClientRect().top - vp.getBoundingClientRect().top,
+    };
+  });
+  expect(before).not.toBeNull();
+
+  // Append a new message while scrolled up -> visible anchor must not jump and DOM stays bounded (< 100).
+  await root.locator("#ml-windowed-append").click();
+  await page.waitForTimeout(80);
+  const after = await page.evaluate(() => {
+    const vp = document.querySelector("#ml-windowed .j3-scroll-area-viewport");
+    const marker = document.querySelector("#ml-windowed .j3-message-list-day--unread");
+    if (!vp || !marker) return null;
+    return {
+      scrollTop: vp.scrollTop,
+      relativeTop: marker.getBoundingClientRect().top - vp.getBoundingClientRect().top,
+      items: document.querySelectorAll('#ml-windowed [role="listitem"]').length,
+      setsize: document.querySelector('#ml-windowed [role="listitem"]')?.getAttribute("aria-setsize"),
+    };
+  });
+  expect(after).not.toBeNull();
+  expect(Math.abs(after.relativeTop - before.relativeTop)).toBeLessThanOrEqual(1);
+  expect(after.items).toBeGreaterThan(0);
+  expect(after.items).toBeLessThan(100);
+  expect(after.setsize).toBe("1001");
+});
+
 test("J3MessageBubble and J3MessageList hydrate from SSR with zero warnings and zero overflow at 1440 px and 412 px", verification({
   component: "j3messagelist",
   category: "rendering",
@@ -167,4 +300,24 @@ test("J3MessageBubble and J3MessageList hydrate from SSR with zero warnings and 
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow, `zero horizontal overflow at ${width} px`).toBeLessThanOrEqual(0);
   }
+
+  // a2.11: 200% text scale checks box-level overflow on the square actions card & actions footer, not just document width.
+  await page.setViewportSize({ width: 412, height: 900 });
+  await fixture(page);
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = "200%";
+  });
+  const scaled = await page.evaluate(() => {
+    const docOverflow = document.documentElement.scrollWidth - document.documentElement.clientWidth;
+    const card = document.querySelector("#mb-square .j3-message-bubble-card");
+    const actions = document.querySelector("#mb-square .j3-message-bubble-actions");
+    return {
+      docOverflow,
+      cardOverflow: card ? card.scrollWidth - card.clientWidth : -1,
+      actionsOverflow: actions ? actions.scrollWidth - actions.clientWidth : -1,
+    };
+  });
+  expect(scaled.docOverflow, "200% text scale document overflow").toBeLessThanOrEqual(0);
+  expect(scaled.cardOverflow, "200% text scale #mb-square card box overflow").toBeLessThanOrEqual(0);
+  expect(scaled.actionsOverflow, "200% text scale #mb-square actions footer box overflow").toBeLessThanOrEqual(0);
 });

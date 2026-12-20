@@ -203,7 +203,7 @@ export interface J3MessageItem extends Omit<J3MessageBubbleProps, "position" | "
 }
 
 export interface J3MessageListProps {
-  /** Chronological conversation messages grouped by day and consecutive sender. */
+  /** Chronological conversation messages grouped by day and consecutive sender. Threads above 200 messages use measured variable-height windowing (above 200 messages, browser find-in-page searches only rendered rows). */
   messages?: readonly J3MessageItem[];
   /** Name of the participant currently typing; renders the three-dot typing indicator. */
   typing?: string;

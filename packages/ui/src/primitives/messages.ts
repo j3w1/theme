@@ -1,5 +1,90 @@
 // Shared messaging helpers ported from v1.38 url.js, count.js and chat-i6.js.
 // Tree-shakeable pure functions with zero side effects.
+import type { InjectionKey } from "vue";
+
+/** Internal injection key so J3MessageList owns role="listitem" without nested listitems on J3MessageBubble. */
+export const MESSAGE_LIST_ITEM_KEY: InjectionKey<boolean> = Symbol("j3-message-list-item");
+
+/** Analyst A57: measured variable-height windowing activates strictly above 200 messages. */
+export const MESSAGE_WINDOW_THRESHOLD = 200;
+export const MESSAGE_ROW_ESTIMATE = 56;
+export const MESSAGE_DAY_ESTIMATE = 28;
+export const MESSAGE_UNREAD_ESTIMATE = 34;
+
+export interface MessageWindow {
+  start: number;
+  end: number;
+  topSpacer: number;
+  bottomSpacer: number;
+  totalHeight: number;
+  firstVisible: number;
+}
+
+/** Builds prefix-sum offsets (length count + 1) where prefix[i] is the top offset of row i. */
+export function buildRowOffsets(heights: readonly number[]): Float64Array {
+  const count = heights.length;
+  const prefix = new Float64Array(count + 1);
+  let sum = 0;
+  for (let i = 0; i < count; i += 1) {
+    sum += heights[i];
+    prefix[i + 1] = sum;
+  }
+  return prefix;
+}
+
+/** First row index i in [0, count - 1] whose bottom (prefix[i + 1]) is greater than offset. */
+export function findFirstRowEndingAfter(prefix: ArrayLike<number>, count: number, offset: number): number {
+  if (count <= 0 || offset <= 0) return 0;
+  let lo = 0;
+  let hi = count - 1;
+  while (lo < hi) {
+    const mid = (lo + hi) >>> 1;
+    if (prefix[mid + 1] <= offset) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo;
+}
+
+/** First row index j in [0, count] whose top (prefix[j]) is at least offset. */
+export function findFirstRowStartingAtOrAfter(prefix: ArrayLike<number>, count: number, offset: number): number {
+  if (count <= 0 || offset <= 0) return 0;
+  if (offset >= prefix[count]) return count;
+  let lo = 0;
+  let hi = count;
+  while (lo < hi) {
+    const mid = (lo + hi) >>> 1;
+    if (prefix[mid] < offset) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo;
+}
+
+/**
+ * Computes the rendered row window [start, end) with one viewport of overscan above and below
+ * (Analyst A57).
+ */
+export function computeMessageWindow(
+  prefix: ArrayLike<number>,
+  count: number,
+  scrollTop: number,
+  viewportHeight: number,
+): MessageWindow {
+  const totalHeight = count > 0 ? prefix[count] : 0;
+  if (count <= 0) {
+    return { start: 0, end: 0, topSpacer: 0, bottomSpacer: 0, totalHeight: 0, firstVisible: 0 };
+  }
+  const view = Math.max(0, Number.isFinite(viewportHeight) ? viewportHeight : 0);
+  const maxScroll = Math.max(0, totalHeight - view);
+  const clampedTop = Math.min(Math.max(0, Number.isFinite(scrollTop) ? scrollTop : 0), maxScroll);
+  const overscanTop = Math.max(0, clampedTop - view);
+  const overscanBottom = clampedTop + view * 2;
+  const firstVisible = findFirstRowEndingAfter(prefix, count, clampedTop);
+  const start = findFirstRowEndingAfter(prefix, count, overscanTop);
+  const end = Math.max(start + 1, Math.min(count, findFirstRowStartingAtOrAfter(prefix, count, overscanBottom)));
+  const topSpacer = prefix[start];
+  const bottomSpacer = Math.max(0, totalHeight - prefix[end]);
+  return { start, end, topSpacer, bottomSpacer, totalHeight, firstVisible };
+}
 
 const CONTROL = /[\u0000-\u001f\u007f-\u009f]/;
 const EDGE = /^[\u0000- ]+|[\u0000- ]+$/g;
@@ -85,12 +170,4 @@ export function reactionLabel(item: unknown): string {
     }
   }
   return String(item ?? "");
-}
-
-/** Whether history.state already stores a remembered scroll position for scrollKey. */
-export function hasStoredScroll(scrollKey: string | undefined): boolean {
-  if (!scrollKey || typeof window === "undefined") return false;
-  const state = window.history.state;
-  if (state == null || typeof state !== "object") return false;
-  return Object.prototype.hasOwnProperty.call(state, `j3:scroll:${scrollKey}`);
 }

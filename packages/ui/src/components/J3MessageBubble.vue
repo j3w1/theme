@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, getCurrentInstance, nextTick, onBeforeUnmount, ref, useSlots, useTemplateRef } from "vue";
-import { useSelectable } from "../config";
+import { computed, getCurrentInstance, inject, nextTick, onBeforeUnmount, provide, ref, useSlots, useTemplateRef } from "vue";
+import { selectionKey, useSelectable } from "../config";
 import {
   BUBBLE_STATUS_MAP,
   messageBubbleDefaults,
@@ -9,7 +9,8 @@ import {
   type J3MessageBubbleSlots,
   type J3MessageQuote,
 } from "../metadata/messages";
-import { linkAttrs, reactionLabel, senderColour } from "../primitives/messages";
+import { returnFocus } from "../primitives/interaction";
+import { MESSAGE_LIST_ITEM_KEY, linkAttrs, reactionLabel, senderColour } from "../primitives/messages";
 import J3Button from "./J3Button.vue";
 import J3Icon from "./J3Icon.vue";
 import J3LoadingIndicator from "./J3LoadingIndicator.vue";
@@ -32,16 +33,50 @@ const emit = defineEmits<J3MessageBubbleEvents>();
 defineSlots<J3MessageBubbleSlots>();
 const slots = useSlots();
 const selectable = useSelectable("content", () => props.selectable);
+provide(selectionKey, selectable);
+const insideListItem = inject(MESSAGE_LIST_ITEM_KEY, false);
 const instance = getCurrentInstance();
 
 const zoomedSrc = ref<string | null>(null);
+const lightbox = useTemplateRef<HTMLDivElement>("lightbox");
 const closeBtn = useTemplateRef<HTMLButtonElement>("closeBtn");
 let zoomReturnFocus: HTMLElement | null = null;
 
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+function focusableIn(container: HTMLElement): HTMLElement[] {
+  return Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
+    el => !el.hasAttribute("hidden") && el.getAttribute("aria-hidden") !== "true" && !el.closest("[inert]"),
+  );
+}
+
 function onKeydown(event: KeyboardEvent): void {
-  if (event.key === "Escape" && zoomedSrc.value) {
+  if (!zoomedSrc.value) return;
+  if (event.key === "Escape") {
+    event.preventDefault();
     event.stopPropagation();
     closeZoom();
+    return;
+  }
+  if (event.key === "Tab") {
+    const modal = lightbox.value;
+    if (!modal) return;
+    event.preventDefault();
+    const nodes = focusableIn(modal);
+    if (!nodes.length) {
+      closeBtn.value?.focus();
+      return;
+    }
+    const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const index = active ? nodes.indexOf(active) : -1;
+    if (nodes.length === 1) {
+      nodes[0].focus();
+      return;
+    }
+    const next = event.shiftKey
+      ? nodes[index <= 0 ? nodes.length - 1 : index - 1]
+      : nodes[index === -1 || index >= nodes.length - 1 ? 0 : index + 1];
+    next.focus();
   }
 }
 
@@ -59,8 +94,9 @@ function openZoom(src: string, event: MouseEvent): void {
 function closeZoom(): void {
   zoomedSrc.value = null;
   if (typeof window !== "undefined") window.removeEventListener("keydown", onKeydown);
-  zoomReturnFocus?.focus();
+  const target = zoomReturnFocus;
   zoomReturnFocus = null;
+  returnFocus(target);
 }
 
 onBeforeUnmount(() => {
@@ -79,21 +115,21 @@ const shownPics = computed(() => pics.value.slice(0, 4));
 const extraPics = computed(() => Math.max(0, pics.value.length - 4));
 
 const hasMeta = computed(() => Boolean(props.time || props.state || props.group));
-const hasActionsSlot = computed(() => Boolean(slots.actions));
-const hasDefaultSlot = computed(() => Boolean(slots.default));
-const hasMetaSlot = computed(() => Boolean(slots.meta));
+// Evaluate slot presence during render (never cached in computed) so dynamically added/removed slots update reactively.
+const hasActionsSlot = () => Boolean(slots.actions);
+const hasDefaultSlot = () => Boolean(slots.default);
+const hasMetaSlot = () => Boolean(slots.meta);
 
-const isSquare = computed(() => Boolean(pics.value.length || hasActionsSlot.value));
-const isMediaOnly = computed(() => Boolean(pics.value.length && !props.text && !hasDefaultSlot.value));
-const isTrailing = computed(() =>
+const isSquare = () => Boolean(pics.value.length || hasActionsSlot());
+const isMediaOnly = () => Boolean(pics.value.length && !props.text && !hasDefaultSlot());
+const isTrailing = () =>
   Boolean(
     hasMeta.value &&
-      !hasMetaSlot.value &&
-      !hasActionsSlot.value &&
-      (props.text || hasDefaultSlot.value || props.translation || isDeleted.value),
-  ),
-);
-const isOverlayMeta = computed(() => Boolean(pics.value.length && !isTrailing.value && !isDeleted.value));
+      !hasMetaSlot() &&
+      !hasActionsSlot() &&
+      (props.text || hasDefaultSlot() || props.translation || isDeleted.value),
+  );
+const isOverlayMeta = () => Boolean(pics.value.length && !isTrailing() && !isDeleted.value);
 
 const isOwnTickState = computed(
   () => Boolean(props.own && props.state && ["sending", "sent", "delivered", "read"].includes(props.state)),
@@ -145,7 +181,7 @@ const accessibleLabel = computed(() =>
   <div
     v-if="system"
     class="j3-message-bubble j3-message-bubble--system"
-    role="listitem"
+    :role="insideListItem ? undefined : 'listitem'"
     data-j3-cmp="J3MessageBubble"
     :data-j3-selectable="String(selectable)"
   >
@@ -162,7 +198,7 @@ const accessibleLabel = computed(() =>
       },
       position ? `j3-message-bubble--${position}` : undefined,
     ]"
-    role="listitem"
+    :role="insideListItem ? undefined : 'listitem'"
     :aria-label="accessibleLabel"
     data-j3-cmp="J3MessageBubble"
     :data-j3-selectable="String(selectable)"
@@ -172,8 +208,8 @@ const accessibleLabel = computed(() =>
         :class="[
           'j3-message-bubble-card',
           {
-            'j3-message-bubble-card--square': isSquare,
-            'j3-message-bubble-card--media': isMediaOnly,
+            'j3-message-bubble-card--square': isSquare(),
+            'j3-message-bubble-card--media': isMediaOnly(),
             'j3-message-bubble-card--draft': state === 'draft',
             'j3-message-bubble-card--failed': state === 'failed',
             'j3-message-bubble-card--deleted': isDeleted,
@@ -209,7 +245,7 @@ const accessibleLabel = computed(() =>
             :key="`${index}-${src}`"
             type="button"
             class="j3-message-bubble-media-cell"
-            :aria-label="index === 3 && extraPics > 0 ? `Open ${extraPics + 1} more photos` : `Open photo ${index + 1}`"
+            :aria-label="index === 3 && extraPics > 0 ? `Open photo 4 of ${pics.length} (+${extraPics} more)` : `Open photo ${index + 1}`"
             @click="openZoom(src, $event)"
           >
             <img :src="src" :alt="alt || ''" />
@@ -259,7 +295,7 @@ const accessibleLabel = computed(() =>
 
         <span v-if="isDeleted" class="j3-message-bubble-deleted">
           <span aria-hidden="true">⊘ </span>{{ own ? "You deleted this message" : "This message was deleted" }}<span
-            v-if="isTrailing"
+            v-if="isTrailing()"
             class="j3-message-bubble-meta-spacer"
             aria-hidden="true"
           >
@@ -268,16 +304,16 @@ const accessibleLabel = computed(() =>
             <time v-if="time">{{ time }}</time>
             <span v-if="isOwnTickState && state === 'sending'" class="j3-message-bubble-sending-ghost">Sending</span>
             <span v-else-if="isOwnTickState && tickGlyph" :class="['j3-message-bubble-ticks', { 'j3-message-bubble-ticks--read': state === 'read' }]">{{ tickGlyph }}</span>
-            <J3Status v-else-if="statusEntry" :state="statusEntry[0]" :label="statusEntry[1]" />
+            <J3Status v-else-if="statusEntry" :state="statusEntry[0]" :label="statusEntry[1]" :selectable="selectable" />
           </span>
         </span>
         <span
-          v-else-if="text || hasDefaultSlot"
+          v-else-if="text || hasDefaultSlot()"
           class="j3-message-bubble-text"
-          :lang="hasDefaultSlot ? undefined : lang"
+          :lang="hasDefaultSlot() ? undefined : lang"
         >
           <slot>{{ text }}</slot><span
-            v-if="isTrailing && !translation"
+            v-if="isTrailing() && !translation"
             class="j3-message-bubble-meta-spacer"
             aria-hidden="true"
           >
@@ -286,13 +322,13 @@ const accessibleLabel = computed(() =>
             <time v-if="time">{{ time }}</time>
             <span v-if="isOwnTickState && state === 'sending'" class="j3-message-bubble-sending-ghost">Sending</span>
             <span v-else-if="isOwnTickState && tickGlyph" :class="['j3-message-bubble-ticks', { 'j3-message-bubble-ticks--read': state === 'read' }]">{{ tickGlyph }}</span>
-            <J3Status v-else-if="statusEntry" :state="statusEntry[0]" :label="statusEntry[1]" />
+            <J3Status v-else-if="statusEntry" :state="statusEntry[0]" :label="statusEntry[1]" :selectable="selectable" />
           </span>
         </span>
 
         <span v-if="translation && !isDeleted" class="j3-message-bubble-translation">
           <span aria-hidden="true">↳ </span><span class="j3-message-bubble-sr">Translation </span>{{ translation }}<span
-            v-if="isTrailing"
+            v-if="isTrailing()"
             class="j3-message-bubble-meta-spacer"
             aria-hidden="true"
           >
@@ -301,47 +337,47 @@ const accessibleLabel = computed(() =>
             <time v-if="time">{{ time }}</time>
             <span v-if="isOwnTickState && state === 'sending'" class="j3-message-bubble-sending-ghost">Sending</span>
             <span v-else-if="isOwnTickState && tickGlyph" :class="['j3-message-bubble-ticks', { 'j3-message-bubble-ticks--read': state === 'read' }]">{{ tickGlyph }}</span>
-            <J3Status v-else-if="statusEntry" :state="statusEntry[0]" :label="statusEntry[1]" />
+            <J3Status v-else-if="statusEntry" :state="statusEntry[0]" :label="statusEntry[1]" :selectable="selectable" />
           </span>
         </span>
 
-        <div v-if="hasActionsSlot" class="j3-message-bubble-actions">
+        <div v-if="hasActionsSlot()" class="j3-message-bubble-actions">
           <slot name="actions" />
-          <small v-if="!hasMetaSlot && hasMeta" class="j3-message-bubble-meta j3-message-bubble-meta--in-actions">
+          <small v-if="!hasMetaSlot() && hasMeta" class="j3-message-bubble-meta j3-message-bubble-meta--in-actions">
             <span v-if="group">{{ group }}</span>
             <em v-if="state === 'edited'" class="j3-message-bubble-edited">edited</em>
             <time v-if="time">{{ time }}</time>
-            <J3LoadingIndicator v-if="isOwnTickState && state === 'sending'" size="sm" label="Sending" />
+            <J3LoadingIndicator v-if="isOwnTickState && state === 'sending'" size="sm" label="Sending" :selectable="selectable" />
             <span
               v-else-if="isOwnTickState && tickGlyph"
               :class="['j3-message-bubble-ticks', { 'j3-message-bubble-ticks--read': state === 'read' }]"
               :aria-label="tickLabel"
             >{{ tickGlyph }}</span>
-            <J3Status v-else-if="statusEntry" :state="statusEntry[0]" :label="statusEntry[1]" />
+            <J3Status v-else-if="statusEntry" :state="statusEntry[0]" :label="statusEntry[1]" :selectable="selectable" />
           </small>
         </div>
 
         <slot name="meta">
           <small
-            v-if="hasMeta && !hasActionsSlot"
+            v-if="hasMeta && !hasActionsSlot()"
             :class="[
               'j3-message-bubble-meta',
               {
-                'j3-message-bubble-meta--trailing': isTrailing,
-                'j3-message-bubble-meta--overlay': isOverlayMeta,
+                'j3-message-bubble-meta--trailing': isTrailing(),
+                'j3-message-bubble-meta--overlay': isOverlayMeta(),
               },
             ]"
           >
             <span v-if="group">{{ group }}</span>
             <em v-if="state === 'edited'" class="j3-message-bubble-edited">edited</em>
             <time v-if="time">{{ time }}</time>
-            <J3LoadingIndicator v-if="isOwnTickState && state === 'sending'" size="sm" label="Sending" />
+            <J3LoadingIndicator v-if="isOwnTickState && state === 'sending'" size="sm" label="Sending" :selectable="selectable" />
             <span
               v-else-if="isOwnTickState && tickGlyph"
               :class="['j3-message-bubble-ticks', { 'j3-message-bubble-ticks--read': state === 'read' }]"
               :aria-label="tickLabel"
             >{{ tickGlyph }}</span>
-            <J3Status v-else-if="statusEntry" :state="statusEntry[0]" :label="statusEntry[1]" />
+            <J3Status v-else-if="statusEntry" :state="statusEntry[0]" :label="statusEntry[1]" :selectable="selectable" />
           </small>
         </slot>
       </div>
@@ -376,6 +412,7 @@ const accessibleLabel = computed(() =>
 
     <div
       v-if="zoomedSrc"
+      ref="lightbox"
       class="j3-message-bubble-lightbox"
       role="dialog"
       aria-modal="true"

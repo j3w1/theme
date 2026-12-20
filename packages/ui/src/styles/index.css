@@ -2703,7 +2703,6 @@
     letter-spacing: normal;
     font-size: var(--v5-type-font-ui);
     line-height: var(--v5-type-leading-ui);
-    user-select: text;
   }
   .j3-message-bubble .j3-message-bubble-quote > img {
     flex: none;
@@ -3129,10 +3128,29 @@
     padding-inline-end: var(--v5-size-gutter);
     overflow-x: hidden;
   }
+  .j3-message-list--windowed > .j3-message-list-thread > .j3-scroll-area-viewport {
+    overflow-anchor: none;
+  }
+  .j3-message-list .j3-message-list-log:focus:not(:focus-visible) {
+    outline: none;
+  }
+  .j3-message-list .j3-message-list-log:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: -1px;
+  }
+  .j3-message-list .j3-message-list-spacer {
+    flex: none;
+    pointer-events: none;
+  }
   .j3-message-list > .j3-message-list-thread > .j3-scroll-area-viewport > .j3-scroll-area-content {
     min-width: 0;
     max-width: 100%;
     padding: var(--v5-size-space-4) 5px var(--v5-size-space-8) var(--v5-size-space-6);
+  }
+  @media (pointer: fine) and (forced-colors: none) {
+    .j3-message-list > .j3-message-list-thread:has(> .j3-scroll-area-gutter:not(.j3-scroll-area-gutter--across)) > .j3-scroll-area-viewport > .j3-scroll-area-content {
+      padding-inline-end: var(--v5-size-gutter);
+    }
   }
   .j3-message-list .j3-message-list-items {
     display: flex;
@@ -3185,6 +3203,9 @@
     align-self: center;
     margin: var(--v5-size-space-8) auto 0;
     pointer-events: none;
+  }
+  .j3-message-list .j3-message-list-day--carried {
+    margin-top: 0;
   }
   .j3-message-list .j3-message-list-day > span {
     padding: var(--v5-size-space-2) var(--v5-size-space-8);
@@ -3339,6 +3360,7 @@
     opacity: 0.8;
   }
   @media (forced-colors: active) {
+    .j3-message-list .j3-message-list-log:focus-visible,
     .j3-message-list .j3-message-list-latest:focus-visible {
       outline-color: Highlight;
     }

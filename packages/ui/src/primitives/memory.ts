@@ -137,23 +137,35 @@ const navigationApi = () => (window as Window & { navigation?: Navigation }).nav
 // empty key reads and writes nothing.
 function useEntry<T>(name: string | (() => string), parse: (value: unknown) => T, routerKey?: () => string, options: EntryOptions<T> = {}) {
   const value = shallowRef<T>(parse(null));
+  const hasStored = shallowRef(false);
   let mounted = false;
   const keyOf = () => (typeof name === "string" ? name : name());
   // Where this caller last read or wrote, to keep what it showed there on leaving.
   let seen: { entry: unknown; owner: object; field: string } | null = null;
   function read() {
     const key = keyOf();
-    if (!mounted || !key) return;
+    if (!mounted || !key) {
+      hasStored.value = false;
+      return;
+    }
     const state = window.history.state;
     const { owner, field } = cacheAddress(key, state, routerKey);
     seen = { entry: entryId(), owner, field };
     const waiting = pending.get(key);
     if (waiting && entryId() === pendingEntry) {
+      hasStored.value = true;
       value.value = parse(waiting.value);
       return;
     }
     const cached = fallback.get(owner)?.get(field);
-    value.value = parse(cached ?? (record(state) ? state[key] : null));
+    if (cached !== undefined) {
+      hasStored.value = true;
+      value.value = parse(cached);
+      return;
+    }
+    const fromHistory = record(state) && Object.prototype.hasOwnProperty.call(state, key) ? state[key] : undefined;
+    hasStored.value = fromHistory !== undefined;
+    value.value = parse(fromHistory ?? null);
   }
   function save(next: T) {
     const key = keyOf();
@@ -164,6 +176,7 @@ function useEntry<T>(name: string | (() => string), parse: (value: unknown) => T
     const { owner, field } = cacheAddress(key, window.history.state, routerKey);
     seen = { entry: entryId(), owner, field };
     pending.set(key, { value: clean, owner, field });
+    hasStored.value = true;
     value.value = clean;
     schedule(!!options.urgent);
     window.dispatchEvent(new CustomEvent(changed, { detail: key }));
@@ -204,7 +217,7 @@ function useEntry<T>(name: string | (() => string), parse: (value: unknown) => T
   });
   // Only call restore after pushState. Unlike traversal it starts fresh,
   // even if a router spread the previous entry into the new one.
-  return { state: value, save, read, restore: () => save(parse(null)) };
+  return { state: value, hasStored, save, read, restore: () => save(parse(null)) };
 }
 
 export function useSidebarMemory(id: string, routerKey?: () => string) {
@@ -285,5 +298,5 @@ export function useScrollMemory(
       for (const type of inputs) el.removeEventListener(type, cancel);
     });
   }, { immediate: true }));
-  return Object.assign(entry.restore, { reread: entry.read });
+  return Object.assign(entry.restore, { reread: entry.read, restored: entry.hasStored });
 }

@@ -31,6 +31,54 @@ createApp({
       { id: 4, day: "Dec 12", text: "Confirmed.", own: true, state: "read", time: "09:14" },
     ];
 
+    // Path 1 (a2.6): overflowing thread with unreadCount = 0 so jump-to-latest unmounts when below becomes false.
+    const focusBelowMessages: J3MessageItem[] = Array.from({ length: 24 }, (_, i) => ({
+      id: `fb-${i + 1}`,
+      day: i < 12 ? "Dec 11" : "Dec 12",
+      sender: i % 2 === 0 ? "Ana" : "Lin",
+      text: `Overflow line ${i + 1} to keep the thread scrollable for focus recovery.`,
+      time: `09:${String(i).padStart(2, "0")}`,
+    }));
+
+    // Path 2 (a2.6): thread where @latest resets unreadCount from > 0 to 0.
+    const focusUnreadCount = ref(3);
+
+    // Windowed 1,000 mixed-height thread (a2.4).
+    const makeBigMessages = (): J3MessageItem[] =>
+      Array.from({ length: 1000 }, (_, i) => {
+        const idx = i + 1;
+        const day = `Day ${Math.floor(i / 200) + 1}`;
+        const long =
+          i % 4 === 0
+            ? `Message ${idx}: detailed shipment confirmation with extra wrapped lines so variable-height measurement differs materially from uniform estimates across the thread.`
+            : i % 4 === 2
+              ? `Message ${idx}: medium status update with quote context.`
+              : `Message ${idx}`;
+        return {
+          id: idx,
+          day,
+          sender: i % 3 === 0 ? "Ana" : i % 3 === 1 ? "Lin" : "You",
+          own: i % 3 === 2,
+          text: long,
+          translation: i % 7 === 0 ? `Translated note for message ${idx}.` : undefined,
+          time: `${String(8 + Math.floor(i / 60) % 12).padStart(2, "0")}:${String(i % 60).padStart(2, "0")}`,
+        };
+      });
+    const bigMessages = ref<J3MessageItem[]>(makeBigMessages());
+    const appendBigMessage = () => {
+      const nextId = bigMessages.value.length + 1;
+      bigMessages.value = [
+        ...bigMessages.value,
+        {
+          id: nextId,
+          day: "Day 6",
+          sender: "Lin",
+          text: `Live appended message ${nextId}`,
+          time: "19:59",
+        },
+      ];
+    };
+
     return () =>
       h(J3Provider, null, () => [
         h("div", { id: "mb-counters", "data-retries": retries.value, "data-reacts": reacts.value.join(","), "data-forwards": forwards.value, "data-quotes": quotes.value, "data-latest": latestClicks.value }),
@@ -45,6 +93,15 @@ createApp({
             time: "09:18",
             error: "Network timeout",
             onRetry: () => { retries.value += 1; },
+          }),
+          h(J3MessageBubble, {
+            id: "mb-incoming-failed",
+            sender: "Ana",
+            text: "Incoming relay failed",
+            own: false,
+            state: "failed",
+            time: "09:19",
+            error: "Relay rejected",
           }),
           h(
             J3MessageBubble,
@@ -118,6 +175,35 @@ createApp({
             }),
           ]),
         ),
+        h("div", { style: "max-width: 480px; margin-top: 16px" }, [
+          h(J3MessageList, {
+            id: "ml-focus-below",
+            messages: focusBelowMessages,
+            height: 200,
+          }),
+        ]),
+        h("div", { style: "max-width: 480px; margin-top: 16px" }, [
+          h(J3MessageList, {
+            id: "ml-focus-unread",
+            messages: threadMessages,
+            unreadCount: focusUnreadCount.value,
+            height: 200,
+            onLatest: () => {
+              focusUnreadCount.value = 0;
+            },
+          }),
+        ]),
+        h("div", { style: "max-width: 480px; margin-top: 16px" }, [
+          h("button", { id: "ml-windowed-append", type: "button", onClick: appendBigMessage }, "Append message"),
+          h(J3MessageList, {
+            id: "ml-windowed",
+            messages: bigMessages.value,
+            unread: 700,
+            unreadCount: 300,
+            typing: "Lin",
+            height: 320,
+          }),
+        ]),
       ]);
   },
 })

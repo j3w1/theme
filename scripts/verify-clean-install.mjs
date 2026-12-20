@@ -77,8 +77,8 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3ErrorState: 9 * 1024, // measured 8363 B (composes J3Button and J3Icon, includes onErrorCaptured boundary)
   J3WaitState: 10 * 1024, // measured 8684 B (composes J3Button, J3Icon and J3Status)
   // C4 components (C4 coordinator).
-  J3MessageBubble: 14 * 1024, // measured 13011 B (+10 % = 14312 B, next KiB): includes J3Button, J3Icon, J3LoadingIndicator, J3Status, J3Tooltip
-  J3MessageList: 23 * 1024, // measured 21226 B (+10 % = 23349 B, next KiB): includes J3MessageBubble, J3ScrollArea, J3VirtualList, J3Checkbox, J3LoadingIndicator
+  J3MessageBubble: 15 * 1024, // measured 13404 B (+10 % = 14745 B, next KiB): includes J3Button, J3Icon, J3LoadingIndicator, J3Status, J3Tooltip, modal focus trap
+  J3MessageList: 25 * 1024, // measured 23234 B (+10 % = 25558 B, next KiB): includes J3MessageBubble, J3ScrollArea, J3Checkbox, J3Skeleton, J3LoadingIndicator, built-in measured windowing (A57)
 };
 
 const COMPACT_DENSITY = {
