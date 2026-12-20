@@ -16,6 +16,15 @@ export function mountChoices(segmented: boolean) {
     await nextTick();
     document.body.tabIndex = -1;
     document.body.focus();
+  }, async reorderAndRemoveBody() {
+    state.items.push(...state.items.splice(1, 1));
+    await nextTick();
+    const body = document.body;
+    body.remove();
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const missing = document.body === null;
+    document.documentElement.append(body);
+    return missing;
   }, async reorderAndFocus(id: string, name: string) {
     state.items.push(...state.items.splice(1, 1));
     await nextTick();

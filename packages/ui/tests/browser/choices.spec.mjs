@@ -109,6 +109,17 @@ for (const component of ["j3radiogroup", "j3segmented"]) {
     expect(await page.evaluate(() => window.choices.events)).toEqual([]);
   });
 
+  test(`${component} reordering survives the page removing its body before recovery`, scope("keyboard", ["focused", "chosen"], ["in-field"],
+    "The parent moves the focused choice to the end, then removes document.body after Vue patches (#225 review a8)."), async ({ page }) => {
+    const errors = [];
+    page.on("pageerror", error => errors.push(error.message));
+    const field = await fixture(page);
+    await field.getByRole("radio", { name: "One" }).focus();
+    expect(await page.evaluate(() => window.reorderAndRemoveBody())).toBe(true);
+    expect(errors).toEqual([]);
+    await expect(field.locator('[aria-checked="true"]')).toHaveAccessibleName("Two");
+  });
+
   test(`${component} an external model update keeps one stop until Tab leaves`, scope("keyboard", ["focused", "chosen"], ["in-field"],
     "Real Tab and Shift+Tab across a model update in Chromium."), async ({ page }) => {
     const field = await fixture(page);
