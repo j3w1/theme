@@ -591,7 +591,10 @@ test("A provider's reduced motion drops the rise and the leave fade", verificati
   const leaving = await leave(panel);
   expect(leaving.classes).toContain("j3-popover-leave-active");
   expect(leaving.property).toBe("none");
-  expect(leaving.connected).toBe(false);
+  // The leave is instant: Vue removes a leaving element with no transition two frames after the leave starts, and the
+  // close follows the popover's toggle, so the panel is read until it is gone, within 100 ms. That is below the 140 ms
+  // regular fade, so a fade left running under reduced motion still fails (#265).
+  await expect.poll(() => panel.count(), { timeout: 100, intervals: [10] }).toBe(0);
 });
 
 test.describe("reduced motion", () => {
