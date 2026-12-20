@@ -546,6 +546,11 @@
       "bg": "color.v5.canvas"
     },
     {
+      "label": "v5 unchosen toggle chip label: text on toggle-rest (D-074)",
+      "fg": "color.v5.text",
+      "bg": "color.v5.toggle-rest"
+    },
+    {
       "label": "v5 tooltip text: heading on the canvas surface (J3Tooltip, overlay look)",
       "fg": "color.v5.heading",
       "bg": "color.v5.canvas"
