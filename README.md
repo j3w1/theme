@@ -165,15 +165,14 @@ the palette came from, and the three profiles (`default`, `heritage-ansi`,
 
 - **Specification:** [identity](spec/identity.md),
   [foundations](spec/foundations.md), [accessibility](spec/accessibility.md),
-  [portability](spec/portability.md), the [decision log](spec/decisions.md),
-  [form patterns](spec/form-patterns.md) and one file per component under
+  [portability](spec/portability.md), the [decision log](spec/decisions.md)
+  and one file per component under
   `spec/components/`.
 - **Portal tools:** the
   [token usage explorer](https://j3w1.github.io/theme/tokens/),
   [standalone recipes](https://j3w1.github.io/theme/recipes/), the
-  [release comparison](https://j3w1.github.io/theme/releases/), the
-  [port capability explorer](https://j3w1.github.io/theme/ports/) and the
-  [validation and recovery pattern](https://j3w1.github.io/theme/patterns/validation-recovery/).
+  [release comparison](https://j3w1.github.io/theme/releases/) and the
+  [port capability explorer](https://j3w1.github.io/theme/ports/).
   Each page states its own limits; canonical specimens and normative content
   work without JavaScript.
 - **Ports:** [`ports/README.md`](ports/README.md) says which guide you need.
@@ -267,7 +266,6 @@ the sources.
 | `file-browser` | composed | R2 | yes | yes | — |
 | `file-input` | forms-advanced | R1 | yes | yes | — |
 | `filterable-table` | composed | R1 | yes | yes | — |
-| `form-builder` | forms-advanced | L | yes | yes | — |
 | `i3-window-frame` | composed | R1 | yes | yes | — |
 | `icon-button` | actions | R1 | yes | yes | — |
 | `link` | actions | R1 | yes | yes | yes |
