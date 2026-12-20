@@ -267,7 +267,7 @@ const currentDraft = vueComputed(() => draft.value ?? selectedIso.value);
 const displayedValue = vueComputed(() => (editing.value || bad.value ? currentDraft.value : formatShort(currentDraft.value)));
 const effectiveError = vueComputed(() => props.error || (bad.value ? INVALID_MESSAGE : undefined));
 
-function syncNativeValidity(): void {
+function syncNativeValidity(rawDraft: string = currentDraft.value): void {
   const inputEl = rootEl.value?.querySelector<HTMLInputElement>("input.j3-text-field-input");
   if (!inputEl) return;
   if (isDisabled.value || props.readonly) {
@@ -278,7 +278,7 @@ function syncNativeValidity(): void {
     inputEl.setCustomValidity(props.error);
     return;
   }
-  const normalized = normalizeInput(currentDraft.value);
+  const normalized = normalizeInput(rawDraft);
   if (normalized === "") {
     inputEl.setCustomValidity(isRequired.value && inputEl.value !== "" ? INVALID_MESSAGE : "");
     return;
@@ -329,7 +329,7 @@ function commit(keepEditing = false): void {
   } else {
     draft.value = normalized;
   }
-  syncNativeValidity();
+  syncNativeValidity(normalized);
 }
 
 function onTextFieldUpdate(next: string): void {

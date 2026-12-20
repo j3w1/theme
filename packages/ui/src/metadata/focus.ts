@@ -141,6 +141,13 @@ export const focusRings = {
   J3Multiselect: [
     { part: "The multiple selection trigger", selector: ".j3-multiselect-trigger", ring: { offset: 2 } },
   ],
+  J3TagInput: [
+    { part: "Each tag's remove button (when populated and editable)", selector: ".j3-chip-remove", ring: { offset: 0 } },
+    { part: "The input", selector: ".j3-tag-input-input", ring: { frame: ".j3-tag-input-box" } },
+  ],
+  J3InlineEdit: [
+    { part: "The read-mode edit trigger", selector: "button.j3-inline-edit-trigger", ring: "J3Button" },
+  ],
   // v1.38 html:1447 (.j3-date .field .input-box:has(>input:focus)), :1355/:1697 (.j3-date .input-box .j3-date-end:focus-visible, -1px).
   J3DatePicker: [
     { part: "The date input", selector: ".j3-text-field-input", ring: { frame: ".j3-text-field-box" } },
