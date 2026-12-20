@@ -9,13 +9,19 @@
  * - the scroll area's .viewport: -3 px (inside, so a ring on a clipped viewport is never cut off);
  * - the thumbnail's button.j3-thumb: 2 px (outside, the default);
  * - J3Button's button.btn: 2 px for secondary, tertiary and danger, and 1 px for primary, whose frame turns
- *   transparent while the ring shows (theme.css:1512).
+ *   transparent while the ring shows (theme.css:1512);
+ * - the text field's clear button (.input-box > .btn.icon-only): -1 px (inside).
+ *
+ * A field's own control draws no ring (spec focus.ring, field.look): the frame its part names, the field's box, turns
+ * its 1 px border v5 active red on any focus, keyboard or pointer, inside the same box (v1.38 .input-box:focus-within
+ * and .j3-scroll-input:focus-within, outline none).
  *
  * A component with no parts adds no focusable element of its own. A part with ring null is a programmatic focus
  * target (tabindex -1) and shows no ring. A part whose ring is another component's name draws that component's ring.
  */
 export type J3FocusRing =
   | { offset: number }
+  | { frame: string }
   | { border: string; target: string }
   | null
   | "J3Button"
@@ -67,6 +73,13 @@ export const focusRings = {
   // v1.38 html:3453 (.toggle[role=switch]:focus-visible, outline-offset 2px !important), measured on the real J3Switch.
   J3Switch: [
     { part: "The switch row: the track and its label", selector: "button.j3-switch", ring: { offset: 2 } },
+  ],
+  J3TextField: [
+    { part: "The input", selector: ".j3-text-field-input", ring: { frame: ".j3-text-field-box" } },
+    { part: "The clear ×, while there is a value to clear", selector: ".j3-text-field-clear", ring: { offset: -1 } },
+  ],
+  J3Textarea: [
+    { part: "The textarea", selector: ".j3-textarea-input", ring: { frame: ".j3-textarea-box" } },
   ],
   // v1.38 html:1480 (.j3-rad[role=radio]:focus-visible, outline-offset 1px !important), measured on the real J3RadioGroup
   // under Tab: the ring goes around the whole row. One tab stop: the chosen row, else the first enabled one.
