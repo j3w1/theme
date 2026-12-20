@@ -4,8 +4,8 @@ import { assertParityProps } from "./parity-guard";
 
 // Kit side of the J3AppBar v1.38 parity description (packages/ui/tests/parity/j3appbar.mjs); no spec imports it.
 // Mounts J3AppBar with inline J3Tabs inside a box matching the v1.38 .appbar-usage container width (kit.width "container",
-// page layout per A15). For the route-navigating state, mounts inline J3RouteProgress as a sibling inside the positioned
-// host (spec shell.app-bar: pinned under the bar, not copying v1.38's docs-page .appbar-route top:0 wrapper).
+// page layout per A15). For the route-navigating state, mounts inline J3RouteProgress in J3AppBar's #route slot
+// (spec shell.app-bar / A84.2: immediately below the header's bottom border, never covering it).
 export const parityInputs = ["tabs", "activeTab", "tabsLabel", "routeProgress"];
 
 type Box = {
@@ -49,20 +49,16 @@ if (input) {
   const barNode = () =>
     h(J3AppBar, props, {
       default: () => h(J3Tabs, { label: tabsLabel, items: tabs, modelValue: activeTab }),
+      ...(typeof routeProgress === "number"
+        ? { route: () => h(J3RouteProgress, { inline: true, progress: routeProgress, label: "Route" }) }
+        : {}),
     });
 
   createApp(() =>
     h(J3Provider, { style: "position: absolute; inset: 0" }, () => [
       h("div", { id: "parity-scroller" }, [
         h("div", { id: "parity-content" }, [
-          h("div", { id: "parity-at" }, [
-            typeof routeProgress === "number"
-              ? h("div", { style: "position: relative; width: 100%" }, [
-                  barNode(),
-                  h(J3RouteProgress, { inline: true, progress: routeProgress, label: "Route" }),
-                ])
-              : barNode(),
-          ]),
+          h("div", { id: "parity-at" }, [barNode()]),
         ]),
       ]),
     ]),

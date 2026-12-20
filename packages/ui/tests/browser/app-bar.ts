@@ -48,7 +48,7 @@ createApp(() =>
         },
       ),
     ]),
-    h("div", { "data-id": "route-navigating", style: "position: relative; width: 640px; max-width: 100%" }, [
+    h("div", { "data-id": "route-navigating", style: "width: 640px; max-width: 100%" }, [
       h(
         J3AppBar,
         { brand: "app" },
@@ -60,14 +60,15 @@ createApp(() =>
               modelValue: routeTab.value,
               "onUpdate:modelValue": (v: string | number) => { routeTab.value = v; },
             }),
+          route: () =>
+            h(J3RouteProgress, {
+              inline: true,
+              progress: routeProgress.value,
+              state: routeState.value,
+              label: "Route",
+            }),
         },
       ),
-      h(J3RouteProgress, {
-        inline: true,
-        progress: routeProgress.value,
-        state: routeState.value,
-        label: "Route",
-      }),
     ]),
     h("div", { "data-id": "overflow", style: `width: ${narrowWidth.value}px; max-width: 100%` }, [
       h(

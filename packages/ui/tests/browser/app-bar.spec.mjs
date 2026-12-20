@@ -17,7 +17,7 @@ const openFixture = async page => {
   await page.goto("/tests/browser/harness.html");
   await page.evaluate(() => import("/tests/browser/app-bar.ts").then(() => undefined));
   const root = page.locator("#app-bar-fixture");
-  await expect(root.locator('[data-id="idle"] header.j3-app-bar')).toBeVisible();
+  await expect(root).toBeVisible();
   return root;
 };
 
@@ -29,6 +29,7 @@ test("J3AppBar Idle and Route navigating states match v1.38 computed cascade and
   const root = await openFixture(page);
 
   const idleBar = root.locator('[data-id="idle"] header.j3-app-bar');
+  await expect(idleBar).toBeVisible();
   const headerStyle = await idleBar.evaluate(el => {
     const cs = getComputedStyle(el);
     return {
@@ -61,8 +62,9 @@ test("J3AppBar Idle and Route navigating states match v1.38 computed cascade and
   });
   expect(versionStyle).toEqual({ color: V138.muted, fontSize: "11px", lineHeight: "16px", whiteSpace: "nowrap" });
 
-  // Route navigating state hosts visible 2 px J3RouteProgress pinned at bottom of the host
+  // Route navigating state hosts visible 2 px J3RouteProgress immediately below the header's bottom border (A84.2)
   const routeHost = root.locator('[data-id="route-navigating"]');
+  const routeHeader = routeHost.locator("header.j3-app-bar");
   const progressBar = routeHost.locator('[role="progressbar"]');
   await expect(progressBar).toHaveAttribute("aria-valuenow", "58");
   const fillStyle = await routeHost.locator(".j3-route-progress-fill").evaluate(el => {
@@ -70,6 +72,31 @@ test("J3AppBar Idle and Route navigating states match v1.38 computed cascade and
     return { bg: cs.backgroundColor, height: cs.height };
   });
   expect(fillStyle).toEqual({ bg: V138.accent, height: "2px" });
+
+  const routeGeom = await routeHeader.evaluate(el => {
+    const headerRect = el.getBoundingClientRect();
+    const progressEl = el.querySelector('[role="progressbar"]');
+    const fillEl = el.querySelector(".j3-route-progress-fill");
+    const progressRect = progressEl.getBoundingClientRect();
+    const fillRect = fillEl.getBoundingClientRect();
+    return {
+      headerHeight: headerRect.height,
+      headerBottom: headerRect.bottom,
+      headerLeft: headerRect.left,
+      headerRight: headerRect.right,
+      progressTop: progressRect.top,
+      progressHeight: progressRect.height,
+      progressLeft: progressRect.left,
+      progressRight: progressRect.right,
+      fillTop: fillRect.top,
+    };
+  });
+  expect(routeGeom.headerHeight).toBe(36);
+  expect(Math.abs(routeGeom.progressTop - routeGeom.headerBottom)).toBeLessThanOrEqual(0.5);
+  expect(Math.abs(routeGeom.fillTop - routeGeom.headerBottom)).toBeLessThanOrEqual(0.5);
+  expect(routeGeom.progressHeight).toBe(2);
+  expect(Math.abs(routeGeom.progressLeft - routeGeom.headerLeft)).toBeLessThanOrEqual(0.5);
+  expect(Math.abs(routeGeom.progressRight - routeGeom.headerRight)).toBeLessThanOrEqual(0.5);
 });
 
 test("J3AppBar version stamp keyboard focus ring, compact/tight steps, and fallback More keyboard open/Escape return", verification({
@@ -80,6 +107,7 @@ test("J3AppBar version stamp keyboard focus ring, compact/tight steps, and fallb
   const root = await openFixture(page);
   const idleBar = root.locator('[data-id="idle"] header.j3-app-bar');
   const stamp = idleBar.locator("small.j3-app-bar-version");
+  await expect(stamp).toBeVisible();
 
   // Mouse click leaves no focus-visible outline
   await stamp.click();
@@ -247,6 +275,78 @@ test.describe("J3AppBar phone coarse pointer and bottomTabs", () => {
     expect(before.delta).toBeLessThanOrEqual(1);
     expect(after.delta).toBeLessThanOrEqual(1);
     expect(Math.abs(after.top - before.top)).toBeLessThanOrEqual(1);
+  });
+
+  test("coarse pointer 320 px at 200 % text keeps the full version stamp inside the row in both LTR and RTL", verification({
+    component: "j3appbar", category: "reflow",
+    states: ["idle", "wrap"], variants: ["phone-touch-ltr-320-200%", "phone-touch-rtl-320-200%"],
+    note: "Chromium 412x915 touch (pointer: coarse): 320 px LTR and RTL bars at 200 % text with appVersion='China v21.1' wrap cleanly with row.scrollWidth <= clientWidth and the full version stamp contained inside the row while retaining aria-label and tooltip text.",
+  }), async ({ page }) => {
+    const root = await openFixture(page);
+    await page.evaluate(() => window.setRootScale(2));
+    try {
+      for (const id of ["reflow-ltr", "reflow-rtl"]) {
+        const host = root.locator(`[data-id="${id}"]`);
+        const header = host.locator("header.j3-app-bar");
+        const row = host.locator(".j3-app-bar-row");
+        const stamp = host.locator("small.j3-app-bar-version");
+        await expect(row).toHaveAttribute("data-fit", "full");
+        await expect(row).toHaveAttribute("data-wrap", "true");
+        await expect(stamp).toBeVisible();
+
+        const metrics = await header.evaluate(el => {
+          const rowEl = el.querySelector(".j3-app-bar-row");
+          const stampEl = el.querySelector("small.j3-app-bar-version");
+          const fullSpan = el.querySelector(".j3-app-bar-stamp-full");
+          const tooltipEl = el.querySelector('[role="tooltip"]');
+          const rowBounds = rowEl.getBoundingClientRect();
+          const stampRect = stampEl.getBoundingClientRect();
+          const fullRect = fullSpan.getBoundingClientRect();
+          const offenders = [];
+          for (const child of rowEl.querySelectorAll(":scope > *, .j3-app-bar-end > *, .j3-app-bar-version")) {
+            if (child.closest(".j3-popover-panel")) continue;
+            const r = child.getBoundingClientRect();
+            if (!r.width) continue;
+            if (r.left < rowBounds.left - 0.5 || r.right > rowBounds.right + 0.5) {
+              offenders.push({
+                tag: child.tagName,
+                cls: child.className,
+                left: r.left,
+                right: r.right,
+                rowLeft: rowBounds.left,
+                rowRight: rowBounds.right,
+              });
+            }
+          }
+          return {
+            headerWidth: el.getBoundingClientRect().width,
+            headerOverflowX: el.scrollWidth - el.clientWidth,
+            rowOverflowX: rowEl.scrollWidth - rowEl.clientWidth,
+            stampLeft: stampRect.left,
+            stampRight: stampRect.right,
+            fullLeft: fullRect.left,
+            fullRight: fullRect.right,
+            rowLeft: rowBounds.left,
+            rowRight: rowBounds.right,
+            ariaLabel: stampEl.getAttribute("aria-label"),
+            tooltipText: tooltipEl?.textContent?.trim() ?? "",
+            offenders,
+          };
+        });
+        expect(metrics.headerWidth).toBeLessThanOrEqual(320.5);
+        expect(metrics.headerOverflowX).toBeLessThanOrEqual(0);
+        expect(metrics.rowOverflowX).toBeLessThanOrEqual(0);
+        expect(metrics.stampLeft).toBeGreaterThanOrEqual(metrics.rowLeft - 0.5);
+        expect(metrics.stampRight).toBeLessThanOrEqual(metrics.rowRight + 0.5);
+        expect(metrics.fullLeft).toBeGreaterThanOrEqual(metrics.rowLeft - 0.5);
+        expect(metrics.fullRight).toBeLessThanOrEqual(metrics.rowRight + 0.5);
+        expect(metrics.ariaLabel).toContain("China v21.1");
+        expect(metrics.tooltipText).toBe(metrics.ariaLabel);
+        expect(metrics.offenders).toEqual([]);
+      }
+    } finally {
+      await page.evaluate(() => window.setRootScale(1));
+    }
   });
 });
 

@@ -8,15 +8,15 @@ const loading = ref(true);
 
 <template>
   <J3Provider>
-    <div style="position: relative">
-      <J3AppBar brand="j3w1 / app">
-        <J3Tabs v-model="selected" label="App sections" :items="['Overview', 'Releases', 'Settings']" />
-        <template #actions>
-          <J3Text tone="ok" text="✓ ready" />
-          <J3Button variant="tertiary" icon="search" aria-label="Search" />
-        </template>
-      </J3AppBar>
-      <J3RouteProgress inline :loading="loading" label="Opening route" />
-    </div>
+    <J3AppBar brand="j3w1 / app">
+      <J3Tabs v-model="selected" label="App sections" :items="['Overview', 'Releases', 'Settings']" />
+      <template #actions>
+        <J3Text tone="ok" text="✓ ready" />
+        <J3Button variant="tertiary" icon="search" aria-label="Search" />
+      </template>
+      <template #route>
+        <J3RouteProgress inline :loading="loading" label="Opening route" />
+      </template>
+    </J3AppBar>
   </J3Provider>
 </template>

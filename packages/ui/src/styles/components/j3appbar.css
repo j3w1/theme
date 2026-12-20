@@ -6,9 +6,12 @@
    or moving into an inline More menu / fallback J3Popover at more/dense/fallback) and actions/agents.
    Inline J3Tabs shrink to 88 px before wrapping onto a full-width second row via data-wrap="true".
    Keyboard focus on the version stamp draws a 1 px solid v5 focus ring 2 px outside its edge, never after
-   a mouse press. On coarse-pointer phones, bottomTabs pins the #tabs nav to the bottom edge. */
+   a mouse press. The #route slot anchors an inline J3RouteProgress immediately below the header's bottom
+   border without covering it. On coarse-pointer phones, bottomTabs pins the #tabs nav to the bottom edge
+   and wrapped full version stamps wrap inside the row without overflowing. */
 @layer j3.components {
   .j3-app-bar {
+    position: relative;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -186,6 +189,15 @@
     color: var(--color-v5-muted);
   }
 
+  .j3-app-bar > .j3-app-bar-route {
+    position: absolute;
+    top: calc(100% + var(--v5-size-hair));
+    left: calc(-1 * var(--v5-size-hair));
+    right: calc(-1 * var(--v5-size-hair));
+    height: 2px;
+    pointer-events: none;
+  }
+
   @media (max-width: 600px) {
     .j3-app-bar > .j3-app-bar-place {
       min-height: 44px;
@@ -220,6 +232,24 @@
       max-width: 100%;
       gap: var(--v5-size-gap);
       overflow-wrap: anywhere;
+    }
+
+    .j3-app-bar > .j3-app-bar-row[data-wrap="true"] .j3-app-bar-stamp-host > *,
+    .j3-app-bar > .j3-app-bar-row[data-wrap="true"] .j3-app-bar-version {
+      flex: 0 1 auto;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .j3-app-bar > .j3-app-bar-row[data-wrap="true"] .j3-app-bar-version {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    .j3-app-bar > .j3-app-bar-row[data-wrap="true"] .j3-app-bar-stamp-full,
+    .j3-app-bar > .j3-app-bar-row[data-wrap="true"] .j3-app-bar-stamp-short {
+      min-width: 0;
+      max-width: 100%;
     }
   }
 

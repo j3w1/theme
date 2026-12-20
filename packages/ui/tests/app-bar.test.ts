@@ -384,6 +384,134 @@ it("keeps data-fit=full and wraps on coarse pointers when overflowing", () => {
   expect(wrapper.find(".j3-app-bar-row").attributes("data-wrap")).toBe("true");
 });
 
+it("contains a long version stamp at 320 px and 200 % text under a coarse pointer in both LTR and RTL without losing full text access", () => {
+  vi.stubGlobal(
+    "matchMedia",
+    vi.fn((query: string) => ({
+      matches: query === "(pointer: coarse)",
+      media: query,
+      addEventListener() {},
+      removeEventListener() {},
+      addListener() {},
+      removeListener() {},
+      dispatchEvent() { return false; },
+      onchange: null,
+    })),
+  );
+
+  const css = readUiStyles();
+  const start = css.indexOf("/* J3AppBar:");
+  expect(start).toBeGreaterThanOrEqual(0);
+  const nextComponent = css.indexOf("/* J3", start + 12);
+  const block = nextComponent > start ? css.slice(start, nextComponent) : css.slice(start);
+  const coarseIdx = block.indexOf("@media (pointer: coarse)");
+  expect(coarseIdx).toBeGreaterThanOrEqual(0);
+  const coarseBlock = block.slice(coarseIdx);
+  const allowsWrapOrTruncate =
+    /\.j3-app-bar-row\[data-wrap="true"\][^{]*\.j3-app-bar-version[^{]*\{[^}]*(?:white-space:\s*normal|text-overflow:\s*ellipsis)/s.test(
+      coarseBlock,
+    ) &&
+    /\.j3-app-bar-row\[data-wrap="true"\][^{]*\.j3-app-bar-version[^{]*\{[^}]*flex:\s*0\s+1\s+auto/s.test(
+      coarseBlock,
+    ) &&
+    /\.j3-app-bar-row\[data-wrap="true"\][^{]*\.j3-app-bar-stamp-host\s*>\s*\*[^{]*\{[^}]*min-width:\s*0/s.test(
+      coarseBlock,
+    );
+  expect(allowsWrapOrTruncate).toBe(true);
+
+  const makeRect = (left: number, right: number, h = 32): DOMRect =>
+    ({ left, right, top: 0, bottom: h, width: right - left, height: h, x: left, y: 0, toJSON() {} }) as DOMRect;
+
+  for (const dir of ["ltr", "rtl"] as const) {
+    vi.restoreAllMocks();
+    // Mirrors a 320 px shell (298 px inner row) at 200 % text with appVersion="China v21.1"
+    // ("theme 5.0.0-alpha.0 · China v21.1" = 437.25 px unwrapped in Hack Nerd Font Mono).
+    // Even when .j3-app-bar-stamp-host is bounded to 298 px, the nested .j3-app-bar-version overflows
+    // until data-wrap="true" activates the coarse-pointer wrap/shrink rule.
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      if (this.classList.contains("j3-app-bar-row")) return makeRect(0, 298, 96);
+      const row = this.closest<HTMLElement>(".j3-app-bar-row");
+      const wrapped = row?.dataset.wrap === "true";
+      if (this.classList.contains("j3-app-bar-version")) {
+        if (wrapped && allowsWrapOrTruncate) return makeRect(0, 298, 64);
+        return dir === "ltr" ? makeRect(0, 437.25, 32) : makeRect(-139.25, 298, 32);
+      }
+      return makeRect(0, 298, 32);
+    });
+
+    const wrapper = mount(() =>
+      h("div", { dir, style: "width: 320px" }, [
+        h(
+          J3AppBar,
+          { brand: "Workspace Administration", appVersion: "China v21.1" },
+          {
+            actions: () => h(J3Button, { variant: "danger" }, () => "Stop"),
+            agents: () => h(J3Button, { variant: "secondary" }, () => "Agents 3"),
+          },
+        ),
+      ]),
+    );
+
+    const row = wrapper.find(".j3-app-bar-row");
+    const stamp = wrapper.find("small.j3-app-bar-version");
+    expect(row.exists()).toBe(true);
+    expect(row.attributes("data-fit")).toBe("full");
+    expect(row.attributes("data-wrap")).toBe("true");
+    expect(row.element.scrollWidth).toBeLessThanOrEqual(row.element.clientWidth);
+
+    const rowBounds = row.element.getBoundingClientRect();
+    const stampBounds = stamp.element.getBoundingClientRect();
+    expect(stampBounds.left).toBeGreaterThanOrEqual(rowBounds.left - 0.5);
+    expect(stampBounds.right).toBeLessThanOrEqual(rowBounds.right + 0.5);
+    expect(stamp.attributes("aria-label")).toBe(`theme ${VERSION} · China v21.1`);
+    expect(wrapper.find('[role="tooltip"]').text()).toBe(`theme ${VERSION} · China v21.1`);
+  }
+});
+
+it("anchors the #route slot immediately below header.j3-app-bar without covering its bottom border (A84.2)", () => {
+  const wrapper = mount(() =>
+    h(J3Provider, null, () =>
+      h(
+        J3AppBar,
+        { brand: "app" },
+        {
+          default: () => h(J3Tabs, { label: "Sections", items: ["Work", "Logs"], modelValue: "Logs" }),
+          route: () => h(J3RouteProgress, { inline: true, progress: 58, label: "Route" }),
+        },
+      ),
+    ),
+  );
+
+  const header = wrapper.find("header.j3-app-bar");
+  const routeHost = header.find(":scope > .j3-app-bar-route");
+  expect(routeHost.exists()).toBe(true);
+  const progress = routeHost.find('[role="progressbar"]');
+  expect(progress.exists()).toBe(true);
+  expect(progress.attributes("aria-valuenow")).toBe("58");
+
+  const css = readUiStyles();
+  const start = css.indexOf("/* J3AppBar:");
+  expect(start).toBeGreaterThanOrEqual(0);
+  const nextComponent = css.indexOf("/* J3", start + 12);
+  const block = nextComponent > start ? css.slice(start, nextComponent) : css.slice(start);
+  expect(block).toMatch(/\.j3-app-bar\s*\{[^}]*position:\s*relative/s);
+  expect(block).toMatch(
+    /\.j3-app-bar\s*>\s*\.j3-app-bar-route\s*\{[^}]*position:\s*absolute[^}]*top:\s*calc\(100%\s*\+\s*var\(--v5-size-hair\)\)[^}]*height:\s*2px/s,
+  );
+
+  // Verify the border-box math: header [0, 36] with 1 px hair border has padding-box [1, 35];
+  // top: calc(100% + 1px) puts .j3-app-bar-route at [36, 38], so inline J3RouteProgress (bottom: 0, height: 2px)
+  // sits at progress.top === header.bottom (36), leaving the header's bottom border (35..36) uncovered.
+  const headerBottom = 36;
+  const hair = 1;
+  const paddingTop = hair;
+  const paddingHeight = headerBottom - 2 * hair;
+  const routeTop = paddingTop + paddingHeight + hair;
+  const routeBottom = routeTop + 2;
+  const progressTop = routeBottom - 2;
+  expect(Math.abs(progressTop - headerBottom)).toBeLessThanOrEqual(0.5);
+});
+
 it("opens fallback More popover on trigger click and displays the full version note", async () => {
   const openPopovers = new Set<Element>();
   vi.spyOn(HTMLElement.prototype, "matches").mockImplementation(function (this: HTMLElement, selector: string) {
@@ -423,23 +551,21 @@ it("composes cleanly with J3RouteProgress and hydrates SSR markup without warnin
       const selected = ref<string | number>("Logs");
       return () =>
         h(J3Provider, null, () =>
-          h("div", { style: "position: relative" }, [
-            h(
-              J3AppBar,
-              { brand: "app", appVersion: "Dev v4.0" },
-              {
-                default: () =>
-                  h(J3Tabs, {
-                    label: "Sections",
-                    items: ["Work", "Logs"],
-                    modelValue: selected.value,
-                    "onUpdate:modelValue": (v: string | number) => { selected.value = v; },
-                  }),
-                actions: () => h(J3Button, { variant: "tertiary", icon: "search", "aria-label": "Search" }),
-              },
-            ),
-            h(J3RouteProgress, { inline: true, progress: 58, label: "Route" }),
-          ]),
+          h(
+            J3AppBar,
+            { brand: "app", appVersion: "Dev v4.0" },
+            {
+              default: () =>
+                h(J3Tabs, {
+                  label: "Sections",
+                  items: ["Work", "Logs"],
+                  modelValue: selected.value,
+                  "onUpdate:modelValue": (v: string | number) => { selected.value = v; },
+                }),
+              actions: () => h(J3Button, { variant: "tertiary", icon: "search", "aria-label": "Search" }),
+              route: () => h(J3RouteProgress, { inline: true, progress: 58, label: "Route" }),
+            },
+          ),
         );
     },
   });

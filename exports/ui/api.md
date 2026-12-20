@@ -780,6 +780,7 @@ Import from `@j3w1/ui`.
 | `place` | — |
 | `tabs` | — |
 | `agents` | — |
+| `route` | — |
 
 ## J3Badge
 

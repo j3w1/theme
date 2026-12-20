@@ -63,8 +63,11 @@ function measure(): void {
     // Re-read both row edges on every step because tighter fit levels narrow the outer padding
     // and RTL layouts overflow across the physical left edge.
     const fits = (): boolean => {
+      if (row.scrollWidth > row.clientWidth + 1) return false;
       const bounds = row.getBoundingClientRect();
-      return [...row.querySelectorAll<HTMLElement>(":scope > *, .j3-app-bar-end > *, .j3-cluster > *")].every((el) => {
+      return [
+        ...row.querySelectorAll<HTMLElement>(":scope > *, .j3-app-bar-end > *, .j3-app-bar-version, .j3-cluster > *"),
+      ].every((el) => {
         if (el.closest(".j3-popover-panel")) return true;
         const rect = el.getBoundingClientRect();
         if (!rect.width) return true;
@@ -226,5 +229,6 @@ onBeforeUnmount(() => {
       <slot name="tabs" />
     </nav>
     <slot v-else name="tabs" />
+    <div v-if="$slots.route" class="j3-app-bar-route"><slot name="route" /></div>
   </header>
 </template>

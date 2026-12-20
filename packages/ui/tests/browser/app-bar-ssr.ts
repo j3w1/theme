@@ -13,7 +13,7 @@ const App = {
     const selected = ref<string | number>("Work");
     return () =>
       h(J3Provider, null, () =>
-        h("div", { id: "ssr-app-bar-wrap", style: "position: relative; width: 640px; max-width: 100%" }, [
+        h("div", { id: "ssr-app-bar-wrap", style: "width: 640px; max-width: 100%" }, [
           h(
             J3AppBar,
             { id: "ssr-app-bar", brand: "app", appVersion: "Dev v4.0" },
@@ -25,9 +25,9 @@ const App = {
                   modelValue: selected.value,
                   "onUpdate:modelValue": (next: string | number) => { selected.value = next; },
                 }),
+              route: () => h(J3RouteProgress, { inline: true, progress: 58, label: "Route" }),
             },
           ),
-          h(J3RouteProgress, { inline: true, progress: 58, label: "Route" }),
           h("output", { id: "ssr-selected" }, String(selected.value)),
         ]),
       );

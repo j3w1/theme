@@ -79,6 +79,7 @@ export interface J3AppBarSlots {
   place?: () => unknown;
   tabs?: () => unknown;
   agents?: () => unknown;
+  route?: () => unknown;
 }
 
 export const appBarDefaults = {
@@ -104,6 +105,7 @@ export const appBarMetadata = {
     place: { props: [] },
     tabs: { props: [] },
     agents: { props: [] },
+    route: { props: [] },
   },
   events: {},
   methods: {},
