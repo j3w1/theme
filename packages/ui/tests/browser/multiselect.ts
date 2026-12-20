@@ -19,9 +19,11 @@ export function render(golden = false) {
   const empty = control("empty", "Colours", colours, []);
   const disabled = control("disabled", "Colours", colours, ["Red", "Rose"], false, true);
   const long = control("long", "Branch", Array.from({ length: 80 }, (_, n) => "Branch " + n), []);
+  const labels = ["Release notes for the next version", "Guides"];
+  const wrapped = control("wrapped", "Updates", labels, labels);
   document.getElementById("app")?.setAttribute("hidden", "");
   const host = document.body.appendChild(document.createElement("section"));
   createApp(() => h(J3Provider, { style: "position:absolute;inset:0;padding:16px" }, () => golden
     ? h("div", { class: "example-frame" }, [h("div", { class: "usage" }, [selected()])])
-    : h("div", { style: "display:grid;gap:16px" }, [empty(), selected(), disabled(), long()]))).mount(host);
+    : h("div", { style: "display:grid;gap:16px" }, [empty(), selected(), disabled(), long(), wrapped()]))).mount(host);
 }

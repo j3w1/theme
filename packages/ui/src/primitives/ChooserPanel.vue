@@ -48,7 +48,7 @@ function onKey(event: KeyboardEvent, row: Row) {
     <button v-if="multiple" type="button" class="j3-multiselect-clear" :disabled="!canClear" @click="clear">Clear</button>
   </div>
   <div
-    v-if="hasOptions" :id="listId" :ref="chooser.list" role="listbox" :aria-multiselectable="multiple || undefined" :aria-label="label || 'Options'" :aria-labelledby="labelId"
+    v-if="multiple || hasOptions" :id="listId" :ref="chooser.list" role="listbox" :aria-multiselectable="multiple || undefined" :aria-label="label || 'Options'" :aria-labelledby="labelId"
     :aria-required="wiring.required || undefined" :aria-invalid="wiring.invalid || undefined"
   >
     <template v-for="(row, index) in rows" :key="rowKey(row, index)">
@@ -73,5 +73,5 @@ function onKey(event: KeyboardEvent, row: Row) {
       </button>
     </template>
   </div>
-  <span v-else :id="listId" role="status">No matches</span>
+  <span v-if="!hasOptions" :id="multiple ? undefined : listId" role="status">No matches</span>
 </template>

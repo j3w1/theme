@@ -1,3 +1,4 @@
+import path from "node:path";
 import { mount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
 import { createSSRApp, h, nextTick, reactive, shallowRef, toRaw } from "vue";
@@ -46,6 +47,66 @@ it("registers an array model and toggles only enabled choices without closing or
   expect(wrapper.emitted("select")).toEqual([["Rose"], ["Red"]]);
   expect(wrapper.emitted("update:open")).toEqual([[true]]);
   expect(props.modelValue).toEqual(["Red"]);
+  wrapper.unmount();
+});
+
+it("keeps both controls linked to the same multi listbox while announcing no matches outside it", async () => {
+  const wrapper = mount(J3Multiselect, { props: { ...props, searchable: true, open: true }, attachTo: document.body });
+  const trigger = wrapper.get("[aria-haspopup]");
+  const filter = wrapper.get("input");
+  const list = wrapper.get("[role=listbox]").element;
+  await filter.setValue("xyz");
+  expect(trigger.attributes("aria-expanded")).toBe("true");
+  for (const control of [trigger, filter]) {
+    expect(document.getElementById(control.attributes("aria-controls") ?? "")).toBe(list);
+  }
+  expect(wrapper.findAll("[role=listbox]")).toHaveLength(1);
+  expect(list.getAttribute("aria-multiselectable")).toBe("true");
+  expect(list.childElementCount).toBe(0);
+  const status = wrapper.get("[role=status]");
+  expect(status.text()).toBe("No matches");
+  expect(list.contains(status.element)).toBe(false);
+  await filter.setValue("");
+  expect(wrapper.get("[role=listbox]").element).toBe(list);
+  expect(wrapper.find("[role=status]").exists()).toBe(false);
+  wrapper.unmount();
+});
+
+function applyMultiselectStyles() {
+  // Happy DOM does not parse cascade layers. Exercise the component rules against the mounted controls.
+  const css = readUiStyles(path.join(import.meta.dirname, "../src/styles/components/j3multiselect.css"));
+  const style = document.createElement("style");
+  style.textContent = css.split("@layer j3.components {")[1].trim().slice(0, -1);
+  document.body.append(style);
+}
+
+it.each(["below", "above"])("keeps the joined edge open %s when Clear removes the last chip", async side => {
+  const wrapper = mount(J3Multiselect, {
+    props: { ...props, searchable: true, open: true }, attachTo: document.body,
+    global: { stubs: { transition: false } },
+  });
+  const trigger = wrapper.get("[aria-haspopup]").element;
+  const panel = wrapper.get<HTMLElement>(".j3-popover-panel").element;
+  await wrapper.get(".j3-multiselect-clear").trigger("click");
+  await wrapper.setProps({ modelValue: [] });
+  expect(wrapper.findComponent(J3Chip).exists()).toBe(false);
+  expect(wrapper.get("[aria-haspopup]").element).toBe(trigger);
+  expect(trigger.getAttribute("aria-expanded")).toBe("true");
+  // Supply the popup's placement here. Chromium checks the actual flip and overhangs.
+  panel.setAttribute("data-attach", "join");
+  panel.setAttribute("data-side", side);
+  applyMultiselectStyles();
+  const edge = side === "below" ? "borderTopWidth" : "borderBottomWidth";
+  expect(getComputedStyle(panel)[edge]).toBe("0px");
+  wrapper.unmount();
+});
+
+it("uses the compact chip height as a minimum so scaled lines can grow", () => {
+  applyMultiselectStyles();
+  const wrapper = mount(J3Multiselect, { props, attachTo: document.body });
+  const chip = getComputedStyle(wrapper.get(".j3-chip").element);
+  expect(chip.height).toBe("auto");
+  expect(chip.minHeight).toBe("18px");
   wrapper.unmount();
 });
 

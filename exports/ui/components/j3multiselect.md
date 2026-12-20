@@ -88,9 +88,12 @@ Import from `@j3w1/ui`.
 - `--color-v5-bright`
 - `--color-v5-canvas`
 - `--color-v5-control`
+- `--color-v5-disabled-border`
+- `--color-v5-edge`
 - `--color-v5-focus`
 - `--color-v5-heading`
 - `--color-v5-hover`
+- `--color-v5-line`
 - `--color-v5-muted`
 - `--color-v5-primary`
 - `--color-v5-rose`

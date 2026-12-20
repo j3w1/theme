@@ -104,6 +104,86 @@ test("search takes printable keys, preserves selections and lets Space toggle th
   await expect(trigger).toHaveAccessibleName("Topics · 2 selected items");
 });
 
+for (const side of ["below", "above"]) {
+  test(`the ${side} popup borders only the overhangs before and after Clear`, verification({
+    component: "j3multiselect", category: "appearance", states: ["open", "selected", "empty"],
+    variants: ["searchable", side], note: "Chromium geometry and computed borders of a framed trigger.",
+  }), async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await fixture(page);
+    const field = page.locator(".j3-multiselect:has(#topics)");
+    await field.evaluate((el, side) => {
+      if (side === "above") el.style.cssText = "position:fixed;bottom:16px;right:16px";
+      el.style.maxWidth = "190px"; // Clearing a wrapped row changes both dimensions of the anchor.
+    }, side);
+    const trigger = field.locator("#topics");
+    await trigger.locator("svg").click();
+    const panel = field.locator(".j3-popover-panel");
+    for (const state of ["filled", "cleared", "empty"]) {
+      if (state === "cleared") await panel.getByRole("button", { name: "Clear", exact: true }).click();
+      if (state === "empty") {
+        await page.keyboard.press("Escape");
+        await expect(panel).toHaveCount(0);
+        await trigger.click();
+      }
+      await expect(field.locator(".j3-chip")).toHaveCount(state === "filled" ? 2 : 0);
+      await expect(trigger).toHaveAttribute("data-j3-join", side);
+      await expect(trigger).toHaveCSS("border-color", "rgb(229, 57, 53)");
+      await expect(panel).toHaveAttribute("data-side", side);
+      const edge = side === "above" ? "bottom" : "top";
+      await expect(panel).toHaveCSS(`border-${edge}-width`, "0px");
+      // Allow the popup's ResizeObserver to follow the changed trigger.
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      const anchor = await trigger.boundingBox();
+      const box = await panel.boundingBox();
+      if (side === "above") expect(box.y + box.height).toBe(anchor.y);
+      else expect(box.y).toBe(anchor.y + anchor.height);
+      expect(box.width).toBeGreaterThan(anchor.width);
+      const overhangs = await panel.evaluate((el, edge) => ["::before", "::after"].map(pseudo => {
+        const style = getComputedStyle(el, pseudo);
+        return [style[edge], style.height, style.backgroundColor, parseFloat(style.width)];
+      }), edge);
+      const left = anchor.x - box.x;
+      const right = box.x + box.width - anchor.x - anchor.width;
+      expect(overhangs).toEqual([
+        ["0px", "1px", "rgb(200, 26, 26)", left],
+        ["0px", "1px", "rgb(200, 26, 26)", right],
+      ]);
+    }
+  });
+}
+
+test("a long chip wraps inside a narrow field at 200% text size", verification({
+  component: "j3multiselect", category: "reflow", states: ["selected"],
+  variants: ["narrow"], note: "Chromium text ranges at a 32 px root font size, without page zoom.",
+}), async ({ page }) => {
+  await fixture(page);
+  const field = page.locator(".j3-multiselect:has(#wrapped)");
+  await field.evaluate(el => {
+    document.documentElement.style.fontSize = "32px";
+    el.style.width = "184px";
+  });
+  const chips = field.locator(".j3-chip");
+  const chip = chips.first();
+  await expect(chip).toHaveCSS("font-size", "22px");
+  const lines = await chip.evaluate(el => {
+    const text = document.createRange();
+    text.selectNodeContents(el);
+    text.setEndBefore(el.querySelector("button"));
+    return Array.from(text.getClientRects(), rect => rect.toJSON());
+  });
+  expect(lines.length).toBeGreaterThan(1);
+  const box = await chip.boundingBox();
+  for (const line of lines) {
+    expect(line.top).toBeGreaterThanOrEqual(box.y);
+    expect(line.bottom).toBeLessThanOrEqual(box.y + box.height);
+    expect(line.left).toBeGreaterThanOrEqual(box.x);
+    expect(line.right).toBeLessThanOrEqual(box.x + box.width);
+  }
+  expect((await chips.nth(1).boundingBox()).y).toBeGreaterThan(box.y + box.height);
+  expect(await field.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+});
+
 test.describe("coarse pointer", () => {
   test.use({ hasTouch: true, viewport: { width: 412, height: 800 } });
   test("long choices open in a searchable bottom sheet at desktop sizes", verification({

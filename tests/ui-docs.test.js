@@ -17,6 +17,13 @@ for (const id of ["j3textfield", "j3textarea"]) {
   });
 }
 
+test("J3Multiselect exports its disabled frame, chevron and chip border roles", async () => {
+  const { component } = await readJson("exports/ui/contracts/j3multiselect.json");
+  for (const token of ["--color-v5-edge", "--color-v5-disabled-border", "--color-v5-line"]) {
+    assert.ok(component.tokens.includes(token), token);
+  }
+});
+
 // In navigation order: C1 components follow J3Button, C2 components come last.
 const names = [
   "J3Provider", "J3ScrollArea", "J3Stack", "J3Cluster", "J3Grid", "J3Icon", "J3Kbd", "J3Match", "J3Button",

@@ -13,6 +13,9 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .j3-multiselect-frame > * { grid-area: 1 / 1; }
+  /* The popup measures the border on open. Even the reduced-motion duration
+     can leave the closed focus state’s transparent border in that first frame. */
+  .j3-multiselect .j3-multiselect-trigger { transition-property: none; }
   .j3-multiselect .j3-multiselect-filled .j3-multiselect-trigger {
     min-width: 0;
     min-height: var(--v5-size-control-height);
@@ -36,16 +39,16 @@
   }
   .j3-multiselect-chevron svg { flex: none; }
   .j3-multiselect-filled .j3-select-content { overflow: visible; }
-  .j3-multiselect-filled .j3-multiselect-trigger:disabled {
+  .j3-multiselect .j3-multiselect-filled .j3-multiselect-trigger:disabled {
     border-color: var(--color-v5-edge);
     background: var(--color-v5-canvas);
   }
   /* In the disabled specimen the nested actions dim inside the faded frame. */
-  .j3-multiselect-filled .j3-multiselect-trigger:disabled .j3-select-end {
+  .j3-multiselect .j3-multiselect-filled .j3-multiselect-trigger:disabled .j3-select-end {
     border: var(--v5-size-hair) solid var(--color-v5-disabled-border);
     opacity: var(--v5-state-disabled-opacity);
   }
-  .j3-multiselect-chips .j3-chip-remove:disabled { opacity: var(--v5-state-disabled-opacity); }
+  .j3-multiselect .j3-multiselect-chips .j3-chip-remove:disabled { opacity: var(--v5-state-disabled-opacity); }
   .j3-multiselect .j3-multiselect-chips {
     display: flex;
     flex-wrap: wrap;
@@ -59,7 +62,9 @@
     position: relative;
   }
   .j3-multiselect .j3-multiselect-chips > .j3-chip {
-    height: 18px;
+    min-height: 18px;
+    height: auto;
+    overflow-wrap: anywhere;
     padding-inline: 6px 0;
     line-height: 0.9999998125rem;
     cursor: default;
@@ -70,26 +75,32 @@
     opacity: var(--v5-state-disabled-opacity);
     cursor: not-allowed;
   }
-  .j3-multiselect-filled .j3-multiselect-trigger:disabled,
-  .j3-multiselect-chips > .j3-chip[aria-disabled="true"] { opacity: 1; }
-  .j3-multiselect-chips > .j3-chip[aria-disabled="true"] { border-color: var(--color-v5-line); }
+  .j3-multiselect .j3-multiselect-filled .j3-multiselect-trigger:disabled,
+  .j3-multiselect .j3-multiselect-chips > .j3-chip[aria-disabled="true"] { opacity: 1; }
+  .j3-multiselect .j3-multiselect-chips > .j3-chip[aria-disabled="true"] { border-color: var(--color-v5-line); }
   .j3-multiselect .j3-multiselect-filled:focus-within .j3-multiselect-trigger:enabled {
     border-color: var(--color-v5-active);
   }
-  /* Golden v3 keeps the filled trigger's active frame. The list completes its
-     outline only where it extends past the trigger, including when shifted. */
-  .j3-multiselect .j3-multiselect-filled .j3-multiselect-trigger[data-j3-join] {
+  /* Undo the popup's one-pixel overlap on either side. Keep the trigger's
+     active frame and draw the facing edge only where the list extends past it. */
+  .j3-multiselect .j3-multiselect-frame .j3-multiselect-trigger[data-j3-join] {
     border-color: var(--color-v5-active) !important;
   }
-  .j3-multiselect .j3-select-popup:has(.j3-multiselect-filled) > .j3-popover-panel[data-attach="join"][data-side="below"] {
+  .j3-multiselect .j3-select-popup:has(.j3-multiselect-frame) > .j3-popover-panel[data-attach="join"][data-side="below"] {
     margin-top: var(--v5-size-hair);
     border-top: 0;
+    --_j3-seam: 0 auto;
   }
-  .j3-multiselect .j3-select-popup:has(.j3-multiselect-filled) > .j3-popover-panel[data-attach="join"][data-side="below"]::before,
-  .j3-multiselect .j3-select-popup:has(.j3-multiselect-filled) > .j3-popover-panel[data-attach="join"][data-side="below"]::after {
+  .j3-multiselect .j3-select-popup:has(.j3-multiselect-frame) > .j3-popover-panel[data-attach="join"][data-side="above"] {
+    margin-top: calc(-1 * var(--v5-size-hair));
+    border-bottom: 0;
+    --_j3-seam: auto 0;
+  }
+  .j3-multiselect .j3-select-popup:has(.j3-multiselect-frame) > .j3-popover-panel[data-attach="join"]::before,
+  .j3-multiselect .j3-select-popup:has(.j3-multiselect-frame) > .j3-popover-panel[data-attach="join"]::after {
     content: "";
     position: absolute;
-    top: 0;
+    inset-block: var(--_j3-seam);
     height: var(--v5-size-hair);
     background: var(--color-v5-control);
   }
