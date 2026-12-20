@@ -1926,6 +1926,141 @@
       "markdownUrl": "https://j3w1.github.io/theme/components/j3buttongroup.md"
     },
     {
+      "name": "J3Select",
+      "props": {
+        "label": {
+          "required": false,
+          "type": "string"
+        },
+        "options": {
+          "required": false,
+          "type": "readonly J3SelectItem[]"
+        },
+        "modelValue": {
+          "required": false,
+          "type": "string | number | object"
+        },
+        "disabled": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "placeholder": {
+          "required": false,
+          "type": "string"
+        },
+        "error": {
+          "required": false,
+          "type": "string"
+        },
+        "searchable": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "icon": {
+          "required": false,
+          "type": "string"
+        },
+        "variant": {
+          "required": false,
+          "type": "string"
+        },
+        "open": {
+          "required": false,
+          "type": "boolean"
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {
+        "trigger": {
+          "props": [
+            "scope: { open: boolean; toggle: () => void }"
+          ]
+        },
+        "option": {
+          "props": [
+            "scope: { option: J3SelectItem; selected: boolean; query: string; highlight: (value: string | number) => VNodeChild }"
+          ]
+        }
+      },
+      "events": {
+        "update:modelValue": {
+          "payload": [
+            "value: string | number | object"
+          ]
+        },
+        "select": {
+          "payload": [
+            "option: J3SelectItem"
+          ]
+        },
+        "update:open": {
+          "payload": [
+            "open: boolean"
+          ]
+        }
+      },
+      "methods": {},
+      "keyboard": "Tab reaches the trigger. Up, Down, Enter or Space opens the list. Arrow keys wrap through enabled options. Home and End jump to the first and last. In a list without search, type-ahead moves focus by prefix without choosing. Repeat an initial to cycle through matches. Enter chooses the focused option. In a list without search, Space also chooses it. In a searchable list, printable keys, Space included, move to the filter and edit it. Down moves from the filter to the first enabled match. Enter chooses the focused option or the first enabled match from the filter. With no enabled match, Enter in the filter leaves the form unsubmitted. Choosing or pressing Escape returns focus to the trigger.",
+      "accessibility": "Use label or place the select in a J3Field. The trigger names the current choice and exposes aria-expanded and aria-controls for the open listbox or empty status. One enabled option takes Tab focus. Every option has a 16 px leading slot. The chosen option has aria-selected and a check. Only divider entries separate groups. Options can be strings, numbers or objects. For objects, supply a unique value, id or key and a label, title or name. You can omit the key when the display text is a valid model value. The model receives the key before select emits the original item. Bind v-model:open to control the popup. A custom trigger gets open and toggle and must provide its own accessible name and expanded state. The option slot gets option, selected, query and highlight. Hover brightens the trigger border and leaves the fill unchanged. The default trigger has a 2 px outside focus offset and options draw the ring 1 px inside. Disabled controls fade to 38%. Errors appear below the trigger and describe it. On phones the popover opens a bottom sheet with search for five or more options. Set searchable to show the filter for any list. The trigger and rows stay 24 px tall.",
+      "purpose": "Choose one option from a named list.",
+      "usage": "Down opens the list. Navigate with the arrows, commit with Enter and close without changing the selection with Escape.",
+      "onPhones": "Choose from a bottom sheet. Longer lists include a search field.",
+      "doAndDont": {
+        "do": [
+          "Use J3Select searchable with scoped swatch slots."
+        ],
+        "dont": [
+          "Never emit a native HTML `<select>` (OS blue popup breaks theme)."
+        ]
+      },
+      "states": [
+        "Default",
+        "Invalid",
+        "Disabled (38%)"
+      ],
+      "related": [
+        "j3checkbox",
+        "j3radiogroup",
+        "j3switch"
+      ],
+      "change": "Added listbox type-ahead so keyboard users can move to an option by typing its prefix without selecting it. In searchable lists, printable keys edit the filter.",
+      "id": "j3select",
+      "group": "Forms > Choices",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-active",
+        "--color-v5-bright",
+        "--color-v5-canvas",
+        "--color-v5-danger",
+        "--color-v5-disabled-border",
+        "--color-v5-edge",
+        "--color-v5-focus",
+        "--color-v5-heading",
+        "--color-v5-hover",
+        "--color-v5-line",
+        "--color-v5-muted",
+        "--color-v5-rose",
+        "--color-v5-selected",
+        "--color-v5-text",
+        "--v5-size-control-height",
+        "--v5-size-hair",
+        "--v5-size-space-16",
+        "--v5-size-space-2",
+        "--v5-size-space-4",
+        "--v5-size-space-8",
+        "--v5-state-disabled-opacity",
+        "--v5-type-font-ui",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3select/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3select.md"
+    },
+    {
       "name": "J3VirtualList",
       "props": {
         "items": {
