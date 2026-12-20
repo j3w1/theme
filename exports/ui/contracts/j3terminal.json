@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "package": {
+    "name": "@j3w1/ui",
+    "version": "5.0.0-alpha.0"
+  },
+  "version": "5.0.0-alpha.0",
+  "component": {
+    "id": "j3terminal",
+    "name": "J3Terminal",
+    "import": "@j3w1/ui",
+    "group": "Developer tools > Runtime",
+    "props": {
+      "lines": {
+        "type": "readonly J3TerminalLine[]",
+        "required": false
+      },
+      "label": {
+        "type": "string",
+        "required": false,
+        "default": "Terminal"
+      },
+      "height": {
+        "type": "number",
+        "required": false,
+        "default": 240
+      },
+      "cursor": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "running": {
+        "type": "string",
+        "required": false
+      },
+      "selectable": {
+        "type": "boolean | \"all\"",
+        "required": false
+      }
+    },
+    "slots": {
+      "line": {
+        "props": [
+          "scope: { line: J3TerminalLine; index: number }"
+        ]
+      }
+    },
+    "events": {},
+    "methods": {},
+    "tokens": [
+      "--color-v5-accent",
+      "--color-v5-active",
+      "--color-v5-bright",
+      "--color-v5-canvas",
+      "--color-v5-danger",
+      "--color-v5-gold",
+      "--color-v5-green",
+      "--color-v5-heading",
+      "--color-v5-money-in",
+      "--color-v5-money-out",
+      "--color-v5-muted",
+      "--color-v5-select",
+      "--color-v5-sky",
+      "--color-v5-syntax-number",
+      "--color-v5-syntax-property",
+      "--color-v5-syntax-string",
+      "--color-v5-terminal-text",
+      "--color-v5-text",
+      "--color-v5-track",
+      "--v5-motion-progress-slide",
+      "--v5-size-gutter",
+      "--v5-size-hair",
+      "--v5-size-progress-height",
+      "--v5-size-space-10",
+      "--v5-size-space-12",
+      "--v5-size-space-2",
+      "--v5-size-space-8",
+      "--v5-type-mono"
+    ],
+    "keyboard": "Scrolls inside J3ScrollArea: when lines overflow height (default 240 px), the viewport is one tab stop and arrow keys, Page Up, Page Down, Home, End and Space scroll it natively. Transcript lines add no tab stops of their own.",
+    "accessibility": "Renders a read-only command session transcript inside J3ScrollArea on v5 canvas with a 1 px v5 track frame, 10 / 12 px padding, 12 px content end gutter and tabular 12 / 18 px mono lines (D-061 rem products). Supports plain strings, structured shell prompts (user, path, branch, $ sigil and command), inline ANSI and session tones drawn directly from approved v5 colour roles (no Shiki), determinate inline progress bars (120 x 6 px), blank spacer lines, 7 ch severity level columns with an 8 px end margin, and an optional trailing block cursor (hidden from assistive technology). When running is provided, draws a 3 px indeterminate progressbar inside the bottom edge with role progressbar and aria-label set to running; under prefers-reduced-motion or a provider with motion reduce, the bar becomes a static 100 % bar at 60 % opacity. The scrolling region is named by label (default \"Terminal\"). Selection follows the provider and defaults to on for content.",
+    "docsUrl": "https://j3w1.github.io/theme/components/j3terminal/",
+    "markdownUrl": "https://j3w1.github.io/theme/components/j3terminal.md"
+  }
+}

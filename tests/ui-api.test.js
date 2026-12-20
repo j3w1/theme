@@ -38,6 +38,8 @@ test("UI API tables and catalogue regenerate together and report drift without w
     "J3EmptyState", "J3ErrorState", "J3WaitState",
     // C5 components (C5 coordinator).
     "J3PlatformMark",
+    // C6 components (C5/C6 coordinator).
+    "J3DiffView", "J3Terminal",
   ];
   const twinPaths = names.map((name) => `exports/ui/components/${name.toLowerCase()}.md`);
   const briefPaths = names.map((name) => `exports/ui/briefs/${name.toLowerCase()}.md`);

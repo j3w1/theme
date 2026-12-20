@@ -81,6 +81,9 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3WaitState: 10 * 1024, // measured 8684 B (composes J3Button, J3Icon and J3Status)
   // C5 components (C5 coordinator).
   J3PlatformMark: 33 * 1024, // measured 30444 B (+10 % = 33489 B, next KiB): includes the full v1.38 brand artwork register (brand-paths.json + reference outlines + platform stroke paths), A40 app-scoped brand registry, root SVG validator, and J3Icon grid fallback
+  // C6 components (C5/C6 coordinator).
+  J3DiffView: 11 * 1024, // measured 9466 B (+10 % = 10413 B, next KiB; includes J3ScrollArea)
+  J3Terminal: 10 * 1024, // measured 8520 B (+10 % = 9372 B, next KiB; includes J3ScrollArea)
 };
 
 const COMPACT_DENSITY = {
@@ -508,6 +511,9 @@ export default defineConfig({
       <J3PlatformMark platform="aliwangwang" />
       <J3PlatformMark name="telegram" :size="20" :brand="true" />
       <J3PlatformMark platform="github" :brand="false" />
+      <!-- C6 components (C5/C6 coordinator). -->
+      <J3DiffView label="Token diff" language="css" :lines="[{ kind: 'remove', line: 13, text: '--thumb: 6px;', mark: '6px' }, { kind: 'add', line: 13, text: '--thumb: 4px;', mark: '4px' }]" split />
+      <J3Terminal label="Build output" :height="120" cursor running="Running checks" :lines="[{ prompt: { branch: 'main' }, cmd: 'pnpm test' }, { parts: [['ok', 'ok']] }, { progress: 75, label: 'Pack', detail: '1.2 s' }, { blank: true }, { level: 'ok', text: 'Done' }]" />
     </J3Stack>
   </J3Provider>
 </template>
@@ -579,6 +585,9 @@ import type { J3ErrorStateProps } from "@j3w1/ui";
 import type { J3WaitStateProps } from "@j3w1/ui";
 // C5 components: one import type statement each (C5 coordinator).
 import { registerMarks, type J3MarkInput, type J3PlatformMarkProps } from "@j3w1/ui";
+// C6 components: one import type statement each (C5/C6 coordinator).
+import type { J3DiffLine, J3DiffLineKind, J3DiffViewProps } from "@j3w1/ui";
+import type { J3TerminalLine, J3TerminalProps, J3TerminalTone } from "@j3w1/ui";
 
 declare module "@j3w1/ui" {
   interface J3ProviderProps {
@@ -706,6 +715,17 @@ export const markInput: J3MarkInput = { svg: '<svg viewBox="0 0 16 16"><circle c
 export const registerMarksCheck: typeof registerMarks = registerMarks;
 // @ts-expect-error J3PlatformMark size is a number.
 export const platformMarkStringSize: J3PlatformMarkProps = { platform: "telegram", size: "16px" };
+// C6 components: props checks (C5/C6 coordinator).
+export const diffKind: J3DiffLineKind = "change";
+export const diffLine: J3DiffLine = { kind: diffKind, line: 13, text: "workers = 4", mark: "4" };
+export const diffViewProps: J3DiffViewProps = { lines: [diffLine], label: "Patch", language: "ts", split: true, selectable: "all" };
+// @ts-expect-error J3DiffLine kind values are a closed list.
+export const invalidDiffKind: J3DiffLine = { kind: "modified", text: "x" };
+export const terminalTone: J3TerminalTone = "strikethrough";
+export const terminalLine: J3TerminalLine = { parts: [["done", terminalTone]] };
+export const terminalProps: J3TerminalProps = { lines: ["$ pnpm test", terminalLine], label: "Session", height: 240, cursor: true, running: "Running checks", selectable: false };
+// @ts-expect-error J3Terminal height is a number.
+export const invalidTerminalHeight: J3TerminalProps = { height: "240px" };
 // @ts-expect-error Layout justify takes CSS keywords, not the shorthand "between".
 export const shorthand: J3LayoutJustify = "between";
 // @ts-expect-error J3Icon has no colour of its own; its container supplies the role.
