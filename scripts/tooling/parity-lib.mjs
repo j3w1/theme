@@ -1285,6 +1285,9 @@ export function judge(captures, allow, statesRun, options = {}) {
     capture.pass = capture.unexpected.length === 0;
     capture.status = !capture.pass ? "FAIL" : capture.rasterOnly ? "raster-only" : "pass";
   }
+  const pinned = entry => typeof entry.pixels === "object" && entry.pixels !== null;
+  const hasProfileScope = entry =>
+    entry.width !== undefined || entry.dpr !== undefined || entry.scale !== undefined || entry.touch !== undefined;
   const exercised = entry => {
     if (entry.state && entry.state !== "*" && !statesRun.includes(entry.state)) return false;
     if (entry.scope?.states && !entry.scope.states.some(s => statesRun.includes(s))) return false;
@@ -1295,12 +1298,11 @@ export function judge(captures, allow, statesRun, options = {}) {
     if (isShiftEntry(entry)) {
       return captures.some(capture => !capture.error && !capture.notComparable && applies(entry, capture));
     }
-    if (entry.scope) {
+    if (entry.scope || (!pinned(entry) && hasProfileScope(entry))) {
       return captures.some(capture => !capture.error && !capture.notComparable && applies(entry, capture));
     }
     return true;
   };
-  const pinned = entry => typeof entry.pixels === "object" && entry.pixels !== null;
   const stale = allow.filter((entry, index) => !used.has(index) && exercised(entry) && !pinned(entry) && !isShiftEntry(entry) && !isNamedEntry(entry));
   if (!captures.length) problems.push("Zero specimens were captured");
   else if (captures.every(capture => Boolean(capture.notComparable))) problems.push("Zero comparable specimens were captured");

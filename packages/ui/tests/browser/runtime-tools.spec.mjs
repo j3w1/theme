@@ -94,7 +94,7 @@ test("J3LogViewer matches v1.38 styles, filters lines, toggles Follow tail and p
   const search = log.locator('.j3-search-field input[type="text"]');
   await search.fill("Missing metadata");
   await expect(log.locator('.j3-search-field-count span[aria-hidden="true"]')).toHaveText("10");
-  await expect(log.locator(".j3-log-viewer-text mark.j3-match").first()).toHaveText("Missing metadata");
+  await expect(log.locator(".j3-log-viewer-line").first().locator(".j3-log-viewer-text mark.j3-match")).toHaveText(["Missing", "metadata"]);
 });
 
 test("J3JsonViewer matches v1.38 syntax roles and supports keyboard tree navigation and selection", verification({
@@ -162,11 +162,12 @@ test("J3Diagnostics matches v1.38 row colours, focus-visible heading shift, sele
   const diag = root.locator("#diag-populated");
 
   expect(await styleOf(diag, ["background-color", "border-top-width", "border-top-color"])).toEqual({
-    "background-color": V138.canvas,
+    "background-color": "rgba(0, 0, 0, 0)",
     "border-top-width": "1px",
     "border-top-color": V138.line,
   });
   await expect(diag.locator(".j3-diagnostics-summary")).toHaveText("1 error · 1 warning");
+  await expect(diag.locator(".j3-diagnostics-rows")).toHaveCSS("background-color", V138.canvas);
   await expect(diag.locator(".j3-diagnostics-rows")).toHaveCSS("border-top-color", V138.track);
 
   const errorRow = diag.locator(".j3-diagnostics-row--error");

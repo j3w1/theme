@@ -15,7 +15,7 @@
     max-width: 100%;
     border: var(--v5-size-hair) solid var(--color-v5-line);
     border-radius: 0;
-    background-color: var(--color-v5-canvas);
+    background-color: transparent;
     color: var(--color-v5-text);
     font-family: var(--v5-type-mono);
     font-size: var(--v5-type-font-panel);

@@ -29,9 +29,9 @@ type ParityInput = {
 };
 const input = (window as unknown as { parityInput?: ParityInput }).parityInput;
 
-const logItems: J3LogViewerItem[] = Array.from({ length: 40 }, (_, index) => ({
-  level: (["info", "ok", "warning", "error"] as const)[index % 4],
-  text: `19:01:${String(12 + index).padStart(2, "0")}  ${["Read design tokens", "Finished rendering", "Source unavailable", "Missing metadata"][index % 4]}`,
+const logItems: J3LogViewerItem[] = Array.from({ length: 18 }, (_, index) => ({
+  level: index % 5 ? "ok" : "warning",
+  text: `Batch ${index + 1}`,
 }));
 
 if (input) {

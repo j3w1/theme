@@ -126,7 +126,6 @@
     min-height: var(--v5-size-space-20);
     border: 0;
     color: var(--color-v5-text);
-    font-size: var(--v5-type-font-caption);
   }
 
   @media (forced-colors: active) {

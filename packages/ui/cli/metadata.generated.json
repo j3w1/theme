@@ -284,6 +284,11 @@
       "name": "J3WaitState",
       "id": "j3waitstate",
       "import": "@j3w1/ui"
+    },
+    {
+      "name": "J3Wizard",
+      "id": "j3wizard",
+      "import": "@j3w1/ui"
     }
   ],
   "nativeControls": [
@@ -1714,6 +1719,16 @@
     "j3-wait-state-details-label",
     "j3-wait-state-details-toggle",
     "j3-wait-state-message",
-    "j3-wait-state-title"
+    "j3-wait-state-title",
+    "j3-wizard",
+    "j3-wizard-actions",
+    "j3-wizard-body",
+    "j3-wizard-gap",
+    "j3-wizard-line",
+    "j3-wizard-mark",
+    "j3-wizard-sr",
+    "j3-wizard-step",
+    "j3-wizard-step--done",
+    "j3-wizard-steps"
   ]
 }
