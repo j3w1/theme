@@ -943,12 +943,16 @@ test("j3w1-ui init regression tests for D3-02 a2.1-a2.11 (BOM, &#X2f;, <iframe/>
     "index.html": '<!doctype html><html><body><script type="module" src="/src/main.ts"></script></body></html>\n',
   });
   const origLink = fsPromises.link;
+  let origDirIno = null;
   let replacedDirIno = null;
   fsPromises.link = async function patchedLinkDir(existingPath, newPath) {
     if (String(newPath).endsWith("AGENTS.md")) {
-      // Remove init's created src/main.ts and src/, then recreate a brand new empty src/ with a different inode.
+      // Rename init's created src/ aside so its inode stays alive (cannot be reused), then create a brand new empty src/.
       const srcDir = path.join(dirRaceRoot, "src");
-      rmSync(srcDir, { recursive: true, force: true });
+      const srcAside = path.join(dirRaceRoot, "src-aside");
+      origDirIno = statSync(srcDir).ino;
+      const { renameSync } = await import("node:fs");
+      renameSync(srcDir, srcAside);
       mkdirSync(srcDir);
       replacedDirIno = statSync(srcDir).ino;
       writeFileSync(newPath, "# Concurrent AGENTS\n", "utf8");
@@ -961,6 +965,7 @@ test("j3w1-ui init regression tests for D3-02 a2.1-a2.11 (BOM, &#X2f;, <iframe/>
   } finally {
     fsPromises.link = origLink;
   }
+  assert.notEqual(replacedDirIno, origDirIno, "replacement directory must have a distinct inode");
   assert.equal(existsSync(path.join(dirRaceRoot, "src")), true, "rollback must not remove a replaced directory");
   assert.equal(statSync(path.join(dirRaceRoot, "src")).ino, replacedDirIno);
 
@@ -986,4 +991,69 @@ test("j3w1-ui init regression tests for D3-02 a2.1-a2.11 (BOM, &#X2f;, <iframe/>
     fsPromises.rename = origRename;
   }
   assert.equal(readFileSync(path.join(nuxtProbeDir, "nuxt.config.js"), "utf8"), "export default defineNuxtConfig({});\n");
+});
+
+test("j3w1-ui init regression tests for D3-02 a3.4-a3.9 (package.json BOM, <svg><script/></svg>, ASI export {}, async function expr /, binary .png import, async/* Nuxt css methods)", (t) => {
+  // a3.4: package.json with UTF-8 BOM parses and preserves BOM
+  const pkgBomDir = makeTmpDir(t, "j3w1-d302-pkgbom-");
+  writeFiles(pkgBomDir, {
+    "index.html": '<!doctype html><html><body><script type="module" src="/src/main.ts"></script></body></html>\n',
+    "src/main.ts": 'import "@j3w1/ui/styles.css";\n',
+  });
+  writeFileSync(
+    path.join(pkgBomDir, "package.json"),
+    Buffer.concat([
+      Buffer.from([0xef, 0xbb, 0xbf]),
+      Buffer.from(JSON.stringify({ name: "pkgbom", private: true, devDependencies: { vite: "^8.0.0" } }, null, 2) + "\n", "utf8"),
+    ]),
+  );
+  const pkgBomRes = runCli(["init", "--dir", pkgBomDir, "--apply", "--json"]);
+  assert.equal(pkgBomRes.status, 0, pkgBomRes.stderr);
+  assert.deepEqual(readFileSync(path.join(pkgBomDir, "package.json")).subarray(0, 3), Buffer.from([0xef, 0xbb, 0xbf]));
+
+  // a3.5: inline <svg><script/></svg> is self-closing in foreign content and does NOT swallow the real module script
+  const svgDir = makeTmpDir(t, "j3w1-d302-svg-");
+  writeFiles(svgDir, {
+    "package.json": JSON.stringify({ name: "svg", private: true, devDependencies: { vite: "^8.0.0" } }, null, 2) + "\n",
+    "index.html": '<!doctype html><html><body><svg><script/></svg><script type="module" src="/src/real.ts"></script></body></html>\n',
+    "src/real.ts": 'console.log("real");\n',
+  });
+  const svgRes = runCli(["init", "--dir", svgDir, "--apply", "--json"]);
+  assert.equal(svgRes.status, 0, svgRes.stderr);
+  assert.ok(readFileSync(path.join(svgDir, "src/real.ts"), "utf8").startsWith('import "@j3w1/ui/styles.css";\n'));
+
+  // a3.6 + a3.7 + a3.8: ASI `export { ready }`, `const n = async function() {} / 2`, and binary `./hero.png` import
+  const asiDir = makeTmpDir(t, "j3w1-d302-asi-");
+  writeFiles(asiDir, {
+    "package.json": JSON.stringify({ name: "asi", private: true, devDependencies: { vite: "^8.0.0" } }, null, 2) + "\n",
+    "index.html": '<!doctype html><html><body><script type="module" src="/src/main.ts"></script></body></html>\n',
+    "src/main.ts": [
+      'import hero from "./hero.png";',
+      "const ready = true;",
+      "export { ready }",
+      'const n = async function() {} / 2; import "@j3w1/ui/styles.css";',
+      "console.log(hero, n);",
+      "",
+    ].join("\n"),
+  });
+  // Write real non-UTF-8 PNG magic bytes
+  writeFileSync(path.join(asiDir, "src/hero.png"), Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0xff, 0xfe]));
+  const asiRes = runCli(["init", "--dir", asiDir, "--apply", "--json"]);
+  assert.equal(asiRes.status, 0, asiRes.stderr);
+  assert.equal(readFileSync(path.join(asiDir, "src/main.ts"), "utf8").match(/@j3w1\/ui\/styles\.css/g)?.length, 1);
+
+  // a3.9: Nuxt `async css() {}` and `*css() {}` overrides are rejected
+  const nuxtAsyncDir = makeTmpDir(t, "j3w1-d302-nuxtasync-");
+  writeFiles(nuxtAsyncDir, {
+    "package.json": JSON.stringify({ name: "nuxtasync", private: true, devDependencies: { nuxt: "^3.16.0" } }, null, 2) + "\n",
+    "nuxt.config.ts": 'export default defineNuxtConfig({\n  css: [],\n  async css() { return []; },\n});\n',
+  });
+  assert.equal(runCli(["init", "--dir", nuxtAsyncDir, "--apply"]).status, 2);
+
+  const nuxtGenDir = makeTmpDir(t, "j3w1-d302-nuxtgen-");
+  writeFiles(nuxtGenDir, {
+    "package.json": JSON.stringify({ name: "nuxtgen", private: true, devDependencies: { nuxt: "^3.16.0" } }, null, 2) + "\n",
+    "nuxt.config.ts": 'export default defineNuxtConfig({\n  css: [],\n  *css() { yield "x"; },\n});\n',
+  });
+  assert.equal(runCli(["init", "--dir", nuxtGenDir, "--apply"]).status, 2);
 });
