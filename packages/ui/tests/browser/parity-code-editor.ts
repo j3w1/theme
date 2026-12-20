@@ -74,6 +74,16 @@ if (input) {
   };
 
   document.getElementById("app")?.setAttribute("hidden", "");
+  if (componentName === "J3EditorSearch" && !document.getElementById("parity-es-state-grid")) {
+    // Analyst A73 (A15): v1.38 #states .state-grid narrows the find field to 72 px (docs-site-v1.38.html:6145-6146).
+    // Apply the same page layout rule strictly to the #states zero specimen in the fixture, never in the component.
+    const style = document.createElement("style");
+    style.id = "parity-es-state-grid";
+    style.textContent =
+      "#pc-es-zero .j3-editor-search-row > .j3-editor-search-field { min-width: 0; width: 72px; flex: none; }\n" +
+      "#pc-es-zero .j3-editor-search-row > .j3-editor-search-field > .j3-text-field-box { width: 100%; min-width: 0; }";
+    document.head.appendChild(style);
+  }
   const target = document.body.appendChild(document.createElement("section"));
   target.id = "parity";
   target.style.cssText = "position: fixed; inset: 0; margin: 0";

@@ -1,5 +1,6 @@
 // J3EditorSearch against the pinned v1.38 docs page, for scripts/tooling/parity.mjs (docs/ci.md).
-// Inventory C6 row 13: Matches found and Zero matches in #states, plus #example Find/Replace at true 150 px field width.
+// Inventory C6 row 13 (Analyst A73): Matches found and Replace via #example (.find-examples, 150 px field);
+// Zero matches via #states with matching fixture-only .state-grid 72 px layout (docs-site-v1.38.html:6145-6146).
 const stateUnit = (n) => `#states .state-grid > .state-unit:nth-child(${n}) > .state-render > .j3-find`;
 const exampleUnit = (n) => `#example .find-examples > .j3-find:nth-of-type(${n})`;
 
@@ -22,10 +23,9 @@ export default {
     count: ":is(.j3-find-count, .j3-editor-search-count)",
   },
   states: {
-    matches: { inventory: "Matches found", drive: "rest", v138: stateUnit(1), kit: "#pc-es-matches" },
+    matches: { inventory: "Matches found", drive: "rest", v138: exampleUnit(1), kit: "#pc-es-matches" },
+    replace: { inventory: "Replace (#example)", drive: "rest", v138: exampleUnit(2), kit: "#pc-es-replace" },
     zero: { inventory: "Zero matches", drive: "rest", v138: stateUnit(2), kit: "#pc-es-zero" },
-    "example-find": { inventory: "Find (#example, 150 px field)", drive: "rest", v138: exampleUnit(1), kit: "#pc-es-matches" },
-    "example-replace": { inventory: "Replace (#example, 150 px field)", drive: "rest", v138: exampleUnit(2), kit: "#pc-es-replace" },
   },
   allow: [],
 };
