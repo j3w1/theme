@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "package": {
+    "name": "@j3w1/ui",
+    "version": "5.0.0-alpha.0"
+  },
+  "version": "4.0.0",
+  "component": {
+    "id": "j3money",
+    "name": "J3Money",
+    "import": "@j3w1/ui",
+    "group": "Finance > Amounts",
+    "props": {
+      "amount": {
+        "type": "number",
+        "required": false
+      },
+      "currency": {
+        "type": "string",
+        "required": false,
+        "default": "USD"
+      },
+      "locale": {
+        "type": "string",
+        "required": false
+      },
+      "kind": {
+        "type": "\"in\" | \"out\" | \"neutral\" | \"balance\" | \"total\" | \"own\" | \"bill\" | \"credit\" | \"fee\" | \"charge\" | \"loan\" | \"refund\"",
+        "required": false
+      },
+      "size": {
+        "type": "\"row\" | \"list\" | \"card\" | \"hero\"",
+        "required": false,
+        "default": "list"
+      },
+      "note": {
+        "type": "string",
+        "required": false
+      },
+      "code": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "masked": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "tint": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "disabled": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "signed": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "flash": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "change": {
+        "type": "J3MoneyChange",
+        "required": false
+      },
+      "sparkline": {
+        "type": "readonly number[]",
+        "required": false
+      },
+      "selectable": {
+        "type": "boolean | \"all\"",
+        "required": false
+      }
+    },
+    "slots": {},
+    "events": {},
+    "methods": {},
+    "tokens": [
+      "--color-v5-canvas",
+      "--color-v5-hover",
+      "--color-v5-line",
+      "--color-v5-money-in",
+      "--color-v5-money-label",
+      "--color-v5-money-neutral",
+      "--color-v5-money-note",
+      "--color-v5-money-out",
+      "--color-v5-surface",
+      "--color-v5-text",
+      "--v5-size-hair",
+      "--v5-size-space-2",
+      "--v5-size-space-4",
+      "--v5-size-space-6",
+      "--v5-state-disabled-opacity",
+      "--v5-type-font-caption",
+      "--v5-type-font-lead"
+    ],
+    "keyboard": "The amount adds no tab stop.",
+    "accessibility": "Formats a monetary balance or movement in one consistent convention across every locale: comma thousands with no spaces, dot decimals, S/ for Peruvian soles (PEN), a true minus sign (−) and the sign before the currency symbol, with the numeric run isolated left-to-right so RTL containers keep host direction on the unit code or note. Movements never rely on colour alone: inflows carry a + sign in v5 money-in green, outflows a − sign in v5 money-out red, and zero, neutral, balance, category and masked amounts stay neutral in v5 money-neutral without a plus sign; directly disabled amounts render in v5 money-note at 38 % opacity with aria-disabled, while figures inside an aria-disabled ancestor shift to v5 money-note without adding a local opacity or aria-disabled attribute. Every figure exposes its spoken wording (or \"masked amount\" when masked) through visually hidden screen-reader text with aria-hidden on the visual digits and mask, never through a prohibited aria-label on a bare span. Four sizes follow v1.38 on D-061 rem scales with weight 700 and tabular figures: row 12 / 16 px, list 14 / 18 px (default), card 20 / 24 px and hero 32 / 36 px (−0.02em tracking); decimals sit at 0.72em in 75 % of the amount's colour mixed with canvas (77 % on outflow per A42 / D-048 to meet 4.5:1 contrast), aligned to the top on card and hero. code adds a non-interactive unit chip sized with clamp(caption, 0.70em, 15 px) and centred on the digits (hovering takes v5 hover); masked (or an injected Ref<boolean> provided under the exported J3_PRIVACY_KEY) hides the digits behind width-preserving dots (••••) sized via CSS grid so short figures never overflow, omitting clear amounts and change pills from both server HTML and hydrated DOM deterministically. Amount changes hold a 22 % money tint for 600 ms and then ease out over 600 ms once the flash class clears (matching v1.38; no --v5-motion-flash-hold token exists yet), suppressing both tint and transition immediately when masked or disabled, and skipping under non-finite values, prefers-reduced-motion or provider motion reduce. At hero size, change renders a wrapping J3Status change pill with one decorative arrow, visually hidden direction text (Up, Down or Unchanged) and unsigned magnitudes (hidden while masked or non-finite), and sparkline renders a compact SVG trend line from finite points. Selection follows the provider and defaults to on for content.",
+    "docsUrl": "https://j3w1.github.io/theme/components/j3money/",
+    "markdownUrl": "https://j3w1.github.io/theme/components/j3money.md"
+  }
+}
