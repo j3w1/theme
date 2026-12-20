@@ -51,6 +51,8 @@ const COMPONENT_GZIP_BUDGET_BYTES = {
   // C1 components (C1 coordinator).
   J3Field: 3 * 1024, // measured 2503 B
   J3Fieldset: 3 * 1024, // measured 2043 B
+  J3RadioGroup: 4 * 1024, // measured 3556 B
+  J3Segmented: 11 * 1024, // measured 9908 B (J3ScrollArea, the coarse-pointer rail, included)
   // C2 components (C2 coordinator).
 };
 
@@ -277,6 +279,12 @@ export default defineConfig({
           <template #default="{ id, describedBy, invalid, required, disabled }"><input :id="id" :aria-describedby="describedBy" :aria-invalid="invalid" :required="required" :disabled="disabled" value="v5.0.0" /></template>
         </J3Field>
       </J3Fieldset>
+      <J3RadioGroup model-value="now" legend="Publish" :items="['now', { label: 'Schedule for later', value: 'later', disabled: true }]" hint="Arrow keys move and choose." orientation="horizontal" @update:model-value="(value: string | number) => value" @select="(item: unknown) => item">
+        <template #item="{ item, active }">{{ active ? "▸ " : "" }}{{ typeof item === "object" ? item.label : item }}</template>
+      </J3RadioGroup>
+      <J3Field label="Publish" error="Choose when to publish." required><J3RadioGroup :items="[1, 2]" /></J3Field>
+      <J3Segmented :model-value="'All'" label="View" :items="['All', { label: 'Open', value: 'open', count: 12 }, { label: 'Archived', disabled: true }]" @update:model-value="(value: string | number) => value" />
+      <J3Field label="View" hint="Archived issues are read-only."><J3Segmented :items="['All', 'Open']" disabled /></J3Field>
       <!-- C2 components (C2 coordinator). -->
     </J3Stack>
   </J3Provider>
@@ -325,6 +333,8 @@ createApp(App).use(J3w1UI).mount("#app");
 // C1 components: one import type statement each (C1 coordinator).
 import type { J3FieldControl, J3FieldProps } from "@j3w1/ui";
 import type { J3FieldsetProps } from "@j3w1/ui";
+import type { J3ChoiceItem, J3RadioGroupProps } from "@j3w1/ui";
+import type { J3SegmentedProps } from "@j3w1/ui";
 // C2 components: one import type statement each (C2 coordinator).
 
 declare module "@j3w1/ui" {
@@ -363,6 +373,12 @@ export const unlabelled: J3FieldProps = { hint: "Pushed with the release." };
 export const fieldsetProps: J3FieldsetProps = { legend: "Release target", disabled: true };
 // @ts-expect-error J3Fieldset disabled is a boolean.
 export const lockedText: J3FieldsetProps = { legend: "Release target", disabled: "yes" };
+export const radioGroupProps: J3RadioGroupProps = { modelValue: "now", items: ["now", { label: "Later", value: 2, disabled: true }], legend: "Publish", hint: "Choose one.", error: "", orientation: "vertical", disabled: false, required: true };
+// @ts-expect-error J3RadioGroup orientation is vertical or horizontal.
+export const diagonal: J3RadioGroupProps = { orientation: "diagonal" };
+export const segmentedProps: J3SegmentedProps = { modelValue: 1, label: "View", items: [1, { label: "Open", value: "open", count: 12 }], disabled: false };
+// @ts-expect-error J3Segmented has no error of its own; a J3Field's error marks it invalid.
+export const segmentedError: J3SegmentedProps = { error: "Pick one." };
 // C2 components: props checks (C2 coordinator).
 // @ts-expect-error Layout justify takes CSS keywords, not the shorthand "between".
 export const shorthand: J3LayoutJustify = "between";
