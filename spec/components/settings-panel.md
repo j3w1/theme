@@ -94,7 +94,7 @@ portability:
     - "Qt: QListWidget beside a QStackedWidget of QGroupBox forms; the busy state is a QProgressBar in the button row."
     - "Terminal UI: a two-pane layout whose left list uses the selection fill; below 60 columns the list becomes a top tab row."
 fixtures: [FX-STATE-MATRIX, FX-320, FX-360, FX-ZOOM-200, FX-RM, FX-HC, FX-I18N, FX-RTL, FX-DENSITY]
-related: [sidebar-nav, switch, select, radio-group, text-field, checkbox, button, tabs]
+related: [sidebar-nav, select, radio-group, text-field, checkbox, button, tabs]
 specimens: []
 keywords: [settings, preferences, sidebar, form, composed, screen, container query]
 sources: [j3w1-web]
