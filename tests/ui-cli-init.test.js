@@ -1191,3 +1191,35 @@ test("j3w1-ui init regression tests for D3-02 a7.1-a7.4 (foreign CDATA, mrow par
   assert.equal(titleSlashRes.status, 0, titleSlashRes.stderr);
   assert.ok(readFileSync(path.join(titleSlashDir, "src/after-title.ts"), "utf8").startsWith('import "@j3w1/ui/styles.css";\n'));
 });
+
+test("j3w1-ui init regression tests for D3-02 a8.1-a8.3 (foreignObject CDATA, mtext->span->svg->foreignObject, quoted > in RCDATA end tag)", (t) => {
+  // a8.1 + a8.3: CDATA inside SVG <foreignObject> is skipped; quoted `>` in `</title x="> ...">` is consumed
+  const foCdataDir = makeTmpDir(t, "j3w1-d302-a8fo-");
+  writeFiles(foCdataDir, {
+    "package.json": JSON.stringify({ name: "a8fo", private: true, devDependencies: { vite: "^8.0.0" } }, null, 2) + "\n",
+    "index.html": [
+      "<!doctype html><html><body>",
+      "<svg><foreignObject><![CDATA[<script type='module' src='/src/fake1.ts'></script>]]></foreignObject></svg>",
+      `<svg><title><title>label</title x="> <script type='module' src='/src/fake2.ts'></script>"><script type="module" src="/src/real.ts"></script></title></svg>`,
+      "</body></html>",
+      "",
+    ].join("\n"),
+    "src/real.ts": 'console.log("real");\n',
+  });
+  const foCdataRes = runCli(["init", "--dir", foCdataDir, "--apply", "--json"]);
+  assert.equal(foCdataRes.status, 0, foCdataRes.stderr);
+  assert.equal(existsSync(path.join(foCdataDir, "src/fake1.ts")), false);
+  assert.equal(existsSync(path.join(foCdataDir, "src/fake2.ts")), false);
+  assert.ok(readFileSync(path.join(foCdataDir, "src/real.ts"), "utf8").startsWith('import "@j3w1/ui/styles.css";\n'));
+
+  // a8.2: `<math><mtext><span><svg><foreignObject><script type="module" src="/src/main.ts">` finds main.ts
+  const mtextSpanDir = makeTmpDir(t, "j3w1-d302-a8mtext-");
+  writeFiles(mtextSpanDir, {
+    "package.json": JSON.stringify({ name: "a8mtext", private: true, devDependencies: { vite: "^8.0.0" } }, null, 2) + "\n",
+    "index.html": "<!doctype html><html><body><math><mtext><span><svg><foreignObject><script type='module' src='/src/main.ts'></script></foreignObject></svg></span></mtext></math></body></html>\n",
+    "src/main.ts": 'console.log("main");\n',
+  });
+  const mtextSpanRes = runCli(["init", "--dir", mtextSpanDir, "--apply", "--json"]);
+  assert.equal(mtextSpanRes.status, 0, mtextSpanRes.stderr);
+  assert.ok(readFileSync(path.join(mtextSpanDir, "src/main.ts"), "utf8").startsWith('import "@j3w1/ui/styles.css";\n'));
+});

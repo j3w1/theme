@@ -330,7 +330,7 @@ function matchClosingTagAt(lower, idx, tagName) {
   const after = lower[idx + prefix.length];
   if (after === ">") return idx + prefix.length + 1;
   if (after && /[\t\n\f\r /]/.test(after)) {
-    const closeGt = lower.indexOf(">", idx + prefix.length + 1);
+    const closeGt = findTagEnd(lower, idx + prefix.length + 1);
     return closeGt === -1 ? lower.length : closeGt + 1;
   }
   return -1;
@@ -443,23 +443,24 @@ function findModuleScriptInHtml(html) {
   const lower = asciiLower(html);
   let i = 0;
   let templateDepth = 0;
-  const nsStack = [{ ns: "html", tag: null, depth: 0 }];
+  const nsStack = [{ childNs: "html", elemNs: "html", tag: null, depth: 0, mathText: false }];
   let hasInlineModule = false;
   while (i < html.length) {
     const top = nsStack[nsStack.length - 1];
-    const inForeign = top.ns !== "html";
+    const inForeignChildren = top.childNs !== "html";
+    const inForeignElem = top.elemNs !== "html";
     if (lower.startsWith("<!--", i)) {
       const end = html.indexOf("-->", i + 4);
       i = end === -1 ? html.length : end + 3;
       continue;
     }
-    if (inForeign && html.startsWith("<![CDATA[", i)) {
+    if (inForeignElem && html.startsWith("<![CDATA[", i)) {
       const end = html.indexOf("]]>", i + 9);
       i = end === -1 ? html.length : end + 3;
       continue;
     }
     if (html[i] === "<" && html[i + 1] === "/") {
-      const closeTemplate = !inForeign ? matchClosingTagAt(lower, i, "template") : -1;
+      const closeTemplate = !inForeignChildren ? matchClosingTagAt(lower, i, "template") : -1;
       if (closeTemplate !== -1) {
         if (templateDepth > 0) templateDepth -= 1;
         i = closeTemplate;
@@ -470,10 +471,10 @@ function findModuleScriptInHtml(html) {
       const closeTag = lower.slice(i + 2, nameEnd);
       const closeAfter = closeTag ? matchClosingTagAt(lower, i, closeTag) : -1;
       if (closeAfter !== -1) {
-        if (inForeign) {
+        if (inForeignChildren || top.mathText) {
           // Unwind foreign stack through the nearest matching open ancestor within the current foreign subtree.
           for (let k = nsStack.length - 1; k >= 1; k -= 1) {
-            if (nsStack[k].ns === "html") break;
+            if (nsStack[k].elemNs === "html") break;
             if (nsStack[k].tag === closeTag) {
               nsStack.length = k;
               break;
@@ -498,9 +499,14 @@ function findModuleScriptInHtml(html) {
       const attrText = html.slice(nameEnd, tagEnd);
       const selfClosing = html[tagEnd - 1] === "/";
 
-      if (!inForeign) {
+      if (!inForeignChildren) {
+        if (top.mathText && (tag === "mglyph" || tag === "malignmark") && !selfClosing) {
+          nsStack.push({ childNs: "math", elemNs: "math", tag, depth: 0, mathText: false });
+          i = tagEnd + 1;
+          continue;
+        }
         if ((tag === "svg" || tag === "math") && !selfClosing) {
-          nsStack.push({ ns: tag, tag, depth: 0 });
+          nsStack.push({ childNs: tag, elemNs: tag, tag, depth: 0, mathText: false });
           i = tagEnd + 1;
           continue;
         }
@@ -515,14 +521,19 @@ function findModuleScriptInHtml(html) {
           i = tagEnd + 1;
           continue;
         }
-        if (top.ns === "svg" && SVG_HTML_INTEGRATION_TAGS.has(tag)) {
-          nsStack.push({ ns: "html", tag, depth: 0 });
+        if (top.childNs === "svg" && SVG_HTML_INTEGRATION_TAGS.has(tag)) {
+          nsStack.push({ childNs: "html", elemNs: "svg", tag, depth: 0, mathText: false });
           i = tagEnd + 1;
           continue;
         }
-        if (top.ns === "math") {
-          if (tag === "svg" && (top.tag === "annotation-xml" || MATHML_TEXT_INTEGRATION_TAGS.has(top.tag))) {
-            nsStack.push({ ns: "svg", tag: "svg", depth: 0 });
+        if (top.childNs === "math") {
+          if (tag === "svg" && top.tag === "annotation-xml") {
+            nsStack.push({ childNs: "svg", elemNs: "svg", tag: "svg", depth: 0, mathText: false });
+            i = tagEnd + 1;
+            continue;
+          }
+          if (MATHML_TEXT_INTEGRATION_TAGS.has(tag)) {
+            nsStack.push({ childNs: "html", elemNs: "math", tag, depth: 0, mathText: true });
             i = tagEnd + 1;
             continue;
           }
@@ -530,24 +541,30 @@ function findModuleScriptInHtml(html) {
             const attrs = parseHtmlAttributes(attrText);
             // HTML5 compares annotation-xml encoding ASCII case-insensitively without trimming whitespace.
             const enc = asciiLower(attrs.get("encoding") ?? "");
-            nsStack.push({ ns: MATHML_HTML_ENCODINGS.has(enc) ? "html" : "math", tag: "annotation-xml", depth: 0 });
+            nsStack.push({
+              childNs: MATHML_HTML_ENCODINGS.has(enc) ? "html" : "math",
+              elemNs: "math",
+              tag: "annotation-xml",
+              depth: 0,
+              mathText: false,
+            });
             i = tagEnd + 1;
             continue;
           }
         }
         // Push every non-self-closing foreign element so top.tag is always the actual direct parent.
-        nsStack.push({ ns: top.ns, tag, depth: 0 });
+        nsStack.push({ childNs: top.childNs, elemNs: top.childNs, tag, depth: 0, mathText: false });
         i = tagEnd + 1;
         continue;
       }
-      if (tag === "template" && !selfClosing && !inForeign) {
+      if (tag === "template" && !selfClosing && !inForeignChildren) {
         templateDepth += 1;
         i = tagEnd + 1;
         continue;
       }
 
       if (tag === "script") {
-        if (templateDepth === 0 && !inForeign) {
+        if (templateDepth === 0 && !inForeignChildren) {
           const attrs = parseHtmlAttributes(attrText);
           if ((attrs.get("type") ?? "").trim().toLowerCase() === "module") {
             if (attrs.has("src")) {
@@ -556,7 +573,7 @@ function findModuleScriptInHtml(html) {
             hasInlineModule = true;
           }
         }
-        if (inForeign && selfClosing) {
+        if (inForeignChildren && selfClosing) {
           i = tagEnd + 1;
           continue;
         }
@@ -570,7 +587,7 @@ function findModuleScriptInHtml(html) {
         i = cursor;
         continue;
       } else if (HTML_RAW_SKIP_TAGS.has(tag)) {
-        if (inForeign && selfClosing) {
+        if (inForeignChildren && selfClosing) {
           i = tagEnd + 1;
           continue;
         }
