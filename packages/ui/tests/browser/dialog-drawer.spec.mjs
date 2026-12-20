@@ -205,6 +205,7 @@ test("J3Drawer covers right and left full-height sides on desktop, phone bottom 
     const b = await rightDrawer.boundingBox();
     return b ? { width: Math.round(b.width), height: Math.round(b.height), right: Math.round(b.x + b.width) } : null;
   }).toEqual({ width: 320, height: 900, right: 1440 });
+  await expect(rightDrawer).toHaveCSS("border-top-color", V138.control);
   expect(await rightDrawer.evaluate((el) => getComputedStyle(el, "::backdrop").backgroundColor)).toBe(V138.backdrop);
 
   const resetBtn = rightDrawer.locator("#drawer-right-reset");
@@ -231,6 +232,8 @@ test("J3Drawer covers right and left full-height sides on desktop, phone bottom 
   await leftTrigger.click();
   const leftDrawer = page.locator("dialog#live-drawer-left[open]");
   await expect(leftDrawer).toBeVisible();
+  // Advisory 11 (A15): generic live start drawer carries v1.38 html:2194 --line frame.
+  await expect(leftDrawer).toHaveCSS("border-top-color", V138.line);
   await expect.poll(async () => {
     const b = await leftDrawer.boundingBox();
     return b ? { width: Math.round(b.width), height: Math.round(b.height), x: Math.round(b.x) } : null;
@@ -400,6 +403,8 @@ test("J3Dialog and J3Drawer disable modal, backdrop and footer divider motion un
   await root.locator("#open-left-drawer").click();
   const leftDrawer = page.locator("dialog#live-drawer-left[open]");
   await expect(leftDrawer).toBeVisible();
+  // Advisory 11 (A15): generic live start drawer carries v1.38 html:2194 --line frame.
+  await expect(leftDrawer).toHaveCSS("border-top-color", V138.line);
   expect(await readMotion(leftDrawer)).toEqual(EXPECTED_REDUCED);
   await page.keyboard.press("Escape");
   await expect(leftDrawer).toBeHidden();
@@ -479,108 +484,224 @@ test("J3Dialog and J3Drawer hydrate cleanly from SSR for every state (standard, 
   expect(warnings.filter((w) => /hydration|mismatch/i.test(w))).toEqual([]);
 });
 
-test("J3Dialog and J3Drawer keep close buttons inside the frame, clip nothing horizontally, and scroll overflowing bodies at high text scales (A87.2 / WCAG 1.4.4)", verification({
+test("J3Dialog and J3Drawer keep titles unclipped, footer buttons and close inside the frame, and scroll overflowing bodies at high text scales on 1440 DPR 2 and real narrow touch viewports (A87.2 / WCAG 1.4.4)", verification({
   component: "j3dialog",
   category: "reflow",
-  states: ["submitting", "right-side", "left-side", "open"],
-  variants: ["text-scale-130", "text-scale-200", "desktop-1440", "phone-412"],
-  note: "Chromium high text scale proof for ruling A87.2 (WCAG 1.4.4): at 130 % and 200 % root font size on 1440x900 and 412x915 viewports (and at the 300 px dialog / 120 px drawer specimen widths), J3Dialog and J3Drawer keep root/content/header/footer unclipped horizontally, keep the header close button inside the frame and hit-test reachable, and scroll overflowing dialog and drawer bodies.",
-}), async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  const root = await fixture(page);
+  states: ["submitting", "right-side", "left-side", "open", "phone-bottom-sheet"],
+  variants: ["text-scale-130", "text-scale-200", "desktop-1440-dpr2", "phone-412-touch-dpr2"],
+  note: "Chromium high text scale proof for ruling A87.2 (WCAG 1.4.4): at 130 % and 200 % root font size in a 1440x900 DPR 2 desktop context and a real 412x915 DPR 2 mobile/touch context (hasTouch, isMobile), J3Dialog and J3Drawer wrap titles without clipping (scrollWidth <= clientWidth and scrollHeight <= clientHeight), keep footer buttons and the Close button inside the frame and hit-test reachable, scroll overflowing dialog and drawer bodies in both live and constrained 120 px parity specimen states, and lift the phone bottom sheet above a shrunken visual viewport.",
+}), async ({ browser }, testInfo) => {
+  const baseURL = testInfo.project.use.baseURL;
 
-  const assertFrameAndClose = async (locator, label) => {
+  const assertContainment = async (locator, label) => {
     await locator.scrollIntoViewIfNeeded();
     const metrics = await locator.evaluate((el) => {
       const box = el.getBoundingClientRect();
       const content = el.querySelector(".j3-dialog-content");
       const header = el.querySelector(".j3-dialog-header");
+      const headerBox = header.getBoundingClientRect();
+      const title = el.querySelector(".j3-dialog-title");
+      const titleBox = title.getBoundingClientRect();
       const close = el.querySelector("button.j3-dialog-close");
       const closeBox = close.getBoundingClientRect();
       const hit = document.elementFromPoint(closeBox.left + closeBox.width / 2, closeBox.top + closeBox.height / 2);
+      const footer = el.querySelector(".j3-dialog-footer");
+      const footerBox = footer ? footer.getBoundingClientRect() : null;
+      const footerButtons = footer
+        ? [...footer.querySelectorAll("button")].map((btn) => {
+            const b = btn.getBoundingClientRect();
+            return {
+              text: btn.textContent?.trim() ?? "",
+              overflowX: btn.scrollWidth - btn.clientWidth,
+              inside:
+                b.left >= box.left - 0.5 &&
+                b.right <= box.right + 0.5 &&
+                b.top >= box.top - 0.5 &&
+                b.bottom <= box.bottom + 0.5,
+            };
+          })
+        : [];
       return {
         rootOverflowX: el.scrollWidth - el.clientWidth,
         contentOverflowX: content.scrollWidth - content.clientWidth,
         headerOverflowX: header.scrollWidth - header.clientWidth,
+        titleOverflowX: title.scrollWidth - title.clientWidth,
+        titleOverflowY: title.scrollHeight - title.clientHeight,
+        titleInsideHeader:
+          titleBox.left >= headerBox.left - 0.5 &&
+          titleBox.right <= headerBox.right + 0.5 &&
+          titleBox.top >= headerBox.top - 0.5 &&
+          titleBox.bottom <= headerBox.bottom + 0.5,
+        titleInsideFrame:
+          titleBox.left >= box.left - 0.5 &&
+          titleBox.right <= box.right + 0.5 &&
+          titleBox.top >= box.top - 0.5 &&
+          titleBox.bottom <= box.bottom + 0.5,
         closeInside:
           closeBox.left >= box.left - 0.5 &&
           closeBox.right <= box.right + 0.5 &&
           closeBox.top >= box.top - 0.5 &&
           closeBox.bottom <= box.bottom + 0.5,
         closeReachable: Boolean(hit && (hit === close || close.contains(hit))),
+        footerOverflowX: footer ? footer.scrollWidth - footer.clientWidth : 0,
+        footerInsideFrame: footerBox
+          ? footerBox.left >= box.left - 0.5 &&
+            footerBox.right <= box.right + 0.5 &&
+            footerBox.top >= box.top - 0.5 &&
+            footerBox.bottom <= box.bottom + 0.5
+          : true,
+        footerButtons,
       };
     });
     expect(metrics.rootOverflowX, `${label}: root horizontal overflow`).toBeLessThanOrEqual(1);
     expect(metrics.contentOverflowX, `${label}: content horizontal overflow`).toBeLessThanOrEqual(1);
     expect(metrics.headerOverflowX, `${label}: header horizontal overflow`).toBeLessThanOrEqual(1);
+    expect(metrics.titleOverflowX, `${label}: title horizontal clipping`).toBeLessThanOrEqual(1);
+    expect(metrics.titleOverflowY, `${label}: title vertical clipping`).toBeLessThanOrEqual(1);
+    expect(metrics.titleInsideHeader, `${label}: title inside header`).toBe(true);
+    expect(metrics.titleInsideFrame, `${label}: title inside frame`).toBe(true);
     expect(metrics.closeInside, `${label}: close button inside frame`).toBe(true);
     expect(metrics.closeReachable, `${label}: close button hit-test reachable`).toBe(true);
+    expect(metrics.footerOverflowX, `${label}: footer horizontal overflow`).toBeLessThanOrEqual(1);
+    expect(metrics.footerInsideFrame, `${label}: footer inside frame`).toBe(true);
+    for (const btn of metrics.footerButtons) {
+      expect(btn.inside, `${label}: footer button "${btn.text}" inside frame`).toBe(true);
+      expect(btn.overflowX, `${label}: footer button "${btn.text}" unclipped`).toBeLessThanOrEqual(1);
+    }
   };
 
-  for (const scalePct of [130, 200]) {
-    await page.evaluate((pct) => {
-      document.documentElement.style.fontSize = `${pct}%`;
-    }, scalePct);
-
-    // Constrained inline specimens matching v1.38 parity widths (300 px dialog, 120 px drawers).
-    await page.evaluate(() => {
-      document.getElementById("specimen-dialog-busy").style.width = "300px";
-      document.getElementById("specimen-drawer-right").style.width = "120px";
-      document.getElementById("specimen-drawer-left").style.width = "120px";
+  const assertBodyScrolls = async (locator, label) => {
+    const vp = locator.locator(".j3-dialog-body > .j3-scroll-area-viewport");
+    await expect(vp, `${label}: viewport focusable when overflowing`).toHaveAttribute("tabindex", "0");
+    const scrolled = await vp.evaluate((el) => {
+      el.scrollTop = 120;
+      return { canScroll: el.scrollHeight > el.clientHeight, scrollTop: el.scrollTop };
     });
-    await assertFrameAndClose(root.locator("#specimen-dialog-busy"), `specimen-dialog-busy @ ${scalePct}%`);
-    await assertFrameAndClose(root.locator("#specimen-drawer-right"), `specimen-drawer-right @ ${scalePct}%`);
-    await assertFrameAndClose(root.locator("#specimen-drawer-left"), `specimen-drawer-left @ ${scalePct}%`);
+    expect(scrolled.canScroll, `${label}: body overflows vertically`).toBe(true);
+    expect(scrolled.scrollTop, `${label}: body scrollTop advances`).toBeGreaterThan(0);
+  };
 
-    // Live overflowing J3Dialog: frame intact, close reachable and clickable, body scrolls.
-    await root.locator("#open-long").click();
-    const longDlg = page.locator("dialog#live-dialog-long[open]");
-    await expect(longDlg).toBeVisible();
-    await assertFrameAndClose(longDlg, `live-dialog-long @ ${scalePct}%`);
-    const dlgVp = longDlg.locator(".j3-dialog-body > .j3-scroll-area-viewport");
-    await expect(dlgVp).toHaveAttribute("tabindex", "0");
-    const dlgScroll = await dlgVp.evaluate((vp) => {
-      vp.scrollTop = 120;
-      return {
-        canScroll: vp.scrollHeight > vp.clientHeight,
-        scrollTop: vp.scrollTop,
-      };
-    });
-    expect(dlgScroll.canScroll, `live-dialog-long body scrolls @ ${scalePct}%`).toBe(true);
-    expect(dlgScroll.scrollTop, `live-dialog-long scrollTop advances @ ${scalePct}%`).toBeGreaterThan(0);
-    await longDlg.locator("button.j3-dialog-close").click();
-    await expect(longDlg).toBeHidden();
+  // 1. Desktop 1440x900 DPR 2 at 130 % and 200 % text scales.
+  const desktopCtx = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+    deviceScaleFactor: 2,
+    baseURL,
+  });
+  try {
+    const page = await desktopCtx.newPage();
+    const root = await fixture(page);
 
-    // Live overflowing J3Drawer (left): frame intact, close reachable and clickable, body scrolls.
-    await root.locator("#open-left-drawer").click();
-    const leftDrawer = page.locator("dialog#live-drawer-left[open]");
-    await expect(leftDrawer).toBeVisible();
-    await assertFrameAndClose(leftDrawer, `live-drawer-left @ ${scalePct}%`);
-    const drawerVp = leftDrawer.locator(".j3-dialog-body > .j3-scroll-area-viewport");
-    await expect(drawerVp).toHaveAttribute("tabindex", "0");
-    const drawerScroll = await drawerVp.evaluate((vp) => {
-      vp.scrollTop = 120;
-      return {
-        canScroll: vp.scrollHeight > vp.clientHeight,
-        scrollTop: vp.scrollTop,
-      };
-    });
-    expect(drawerScroll.canScroll, `live-drawer-left body scrolls @ ${scalePct}%`).toBe(true);
-    expect(drawerScroll.scrollTop, `live-drawer-left scrollTop advances @ ${scalePct}%`).toBeGreaterThan(0);
-    await leftDrawer.locator("button.j3-dialog-close").click();
-    await expect(leftDrawer).toBeHidden();
+    for (const scalePct of [130, 200]) {
+      await page.evaluate((pct) => {
+        document.documentElement.style.fontSize = `${pct}%`;
+      }, scalePct);
+
+      // Constrained inline specimens matching v1.38 parity widths (300 px dialog, 120 px Right/Left drawers).
+      await page.evaluate(() => {
+        document.getElementById("specimen-dialog-busy").style.width = "300px";
+        document.getElementById("specimen-drawer-right").style.width = "120px";
+        document.getElementById("specimen-drawer-left").style.width = "120px";
+      });
+      await assertContainment(root.locator("#specimen-dialog-busy"), `specimen-dialog-busy 1440/dpr2 @ ${scalePct}%`);
+      await assertContainment(root.locator("#specimen-drawer-right"), `specimen-drawer-right 1440/dpr2 @ ${scalePct}%`);
+      await assertContainment(root.locator("#specimen-drawer-left"), `specimen-drawer-left 1440/dpr2 @ ${scalePct}%`);
+
+      // Parity-width (120 px) Right and Left drawer specimens with overflowing body scroll cleanly.
+      await assertContainment(root.locator("#specimen-drawer-right-scroll"), `specimen-drawer-right-scroll 1440/dpr2 @ ${scalePct}%`);
+      await assertBodyScrolls(root.locator("#specimen-drawer-right-scroll"), `specimen-drawer-right-scroll 1440/dpr2 @ ${scalePct}%`);
+      await assertContainment(root.locator("#specimen-drawer-left-scroll"), `specimen-drawer-left-scroll 1440/dpr2 @ ${scalePct}%`);
+      await assertBodyScrolls(root.locator("#specimen-drawer-left-scroll"), `specimen-drawer-left-scroll 1440/dpr2 @ ${scalePct}%`);
+
+      // Live overflowing J3Dialog: title, footer buttons, close button, and body scroll.
+      await root.locator("#open-long").click();
+      const longDlg = page.locator("dialog#live-dialog-long[open]");
+      await expect(longDlg).toBeVisible();
+      await assertContainment(longDlg, `live-dialog-long 1440/dpr2 @ ${scalePct}%`);
+      await assertBodyScrolls(longDlg, `live-dialog-long 1440/dpr2 @ ${scalePct}%`);
+      await longDlg.locator("button.j3-dialog-close").click();
+      await expect(longDlg).toBeHidden();
+
+      // Live busy J3Dialog: title and Cancel + Publish footer buttons inside frame.
+      await root.locator("#open-busy").click();
+      const busyDlg = page.locator("dialog#live-dialog-busy[open]");
+      await expect(busyDlg).toBeVisible();
+      await assertContainment(busyDlg, `live-dialog-busy 1440/dpr2 @ ${scalePct}%`);
+      await page.evaluate(() => window.__setBusySubmitting(false));
+      await busyDlg.locator("button.j3-dialog-close").click();
+      await expect(busyDlg).toBeHidden();
+
+      // Live overflowing J3Drawer (left).
+      await root.locator("#open-left-drawer").click();
+      const leftDrawer = page.locator("dialog#live-drawer-left[open]");
+      await expect(leftDrawer).toBeVisible();
+      await assertContainment(leftDrawer, `live-drawer-left 1440/dpr2 @ ${scalePct}%`);
+      await assertBodyScrolls(leftDrawer, `live-drawer-left 1440/dpr2 @ ${scalePct}%`);
+      await leftDrawer.locator("button.j3-dialog-close").click();
+      await expect(leftDrawer).toBeHidden();
+
+      // Live overflowing J3Drawer (right) with Reset + Apply footer.
+      await root.locator("#open-right-drawer-long").click();
+      const rightDrawer = page.locator("dialog#live-drawer-right-long[open]");
+      await expect(rightDrawer).toBeVisible();
+      await assertContainment(rightDrawer, `live-drawer-right-long 1440/dpr2 @ ${scalePct}%`);
+      await assertBodyScrolls(rightDrawer, `live-drawer-right-long 1440/dpr2 @ ${scalePct}%`);
+      await rightDrawer.locator("button.j3-dialog-close").click();
+      await expect(rightDrawer).toBeHidden();
+    }
+  } finally {
+    await desktopCtx.close();
   }
 
-  // Phone 412x915 at 200 % text scale: right drawer bottom sheet keeps close inside frame and reachable.
-  await page.setViewportSize({ width: 412, height: 915 });
-  await root.locator("#open-right-drawer").click();
-  const phoneSheet = page.locator("dialog#live-drawer-right[open]");
-  await expect(phoneSheet).toBeVisible();
-  await assertFrameAndClose(phoneSheet, "live-drawer-right phone sheet @ 200%");
-  await phoneSheet.locator("button.j3-dialog-close").click();
-  await expect(phoneSheet).toBeHidden();
-
-  await page.evaluate(() => {
-    document.documentElement.style.fontSize = "";
+  // 2. Real narrow mobile/touch viewport (412x915, DPR 2, hasTouch + isMobile -> pointer: coarse) at 200 % text scale.
+  const phoneCtx = await browser.newContext({
+    viewport: { width: 412, height: 915 },
+    deviceScaleFactor: 2,
+    hasTouch: true,
+    isMobile: true,
+    baseURL,
   });
+  try {
+    const page = await phoneCtx.newPage();
+    const root = await fixture(page);
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = "200%";
+    });
+
+    // Phone right drawer bottom sheet: title unclipped, Reset + Apply footer buttons inside frame, body scrolls.
+    await root.locator("#open-right-drawer-long").click();
+    const phoneSheet = page.locator("dialog#live-drawer-right-long[open]");
+    await expect(phoneSheet).toBeVisible();
+    await assertContainment(phoneSheet, "live-drawer-right-long phone-touch @ 200%");
+    await assertBodyScrolls(phoneSheet, "live-drawer-right-long phone-touch @ 200%");
+
+    // Advisory 12: when visualViewport shrinks (on-screen keyboard), --_j3-view-bottom lifts the sheet above the keyboard.
+    await phoneSheet.evaluate((el) => {
+      el.style.setProperty("--_j3-view-height", "550px");
+      el.style.setProperty("--_j3-view-bottom", "365px");
+    });
+    const liftedBox = await phoneSheet.boundingBox();
+    expect(Math.round(liftedBox.y + liftedBox.height), "phone sheet anchored above visual viewport bottom").toBeLessThanOrEqual(551);
+    await phoneSheet.locator("button.j3-dialog-close").click();
+    await expect(phoneSheet).toBeHidden();
+
+    // Phone left drawer at 200 %.
+    await root.locator("#open-left-drawer").click();
+    const phoneLeft = page.locator("dialog#live-drawer-left[open]");
+    await expect(phoneLeft).toBeVisible();
+    await assertContainment(phoneLeft, "live-drawer-left phone-touch @ 200%");
+    await assertBodyScrolls(phoneLeft, "live-drawer-left phone-touch @ 200%");
+    await phoneLeft.locator("button.j3-dialog-close").click();
+    await expect(phoneLeft).toBeHidden();
+
+    // Phone live overflowing dialog at 200 %.
+    await root.locator("#open-long").click();
+    const phoneDialog = page.locator("dialog#live-dialog-long[open]");
+    await expect(phoneDialog).toBeVisible();
+    await assertContainment(phoneDialog, "live-dialog-long phone-touch @ 200%");
+    await assertBodyScrolls(phoneDialog, "live-dialog-long phone-touch @ 200%");
+    await phoneDialog.locator("button.j3-dialog-close").click();
+    await expect(phoneDialog).toBeHidden();
+  } finally {
+    await phoneCtx.close();
+  }
 });

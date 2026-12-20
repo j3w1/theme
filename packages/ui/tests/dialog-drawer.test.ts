@@ -1,14 +1,18 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createSSRApp, defineComponent, h, nextTick, provide, ref } from "vue";
+import { createSSRApp, defineComponent, h, KeepAlive, nextTick, provide, ref } from "vue";
 import { renderToString } from "@vue/server-renderer";
-import { mount } from "@vue/test-utils";
+import { enableAutoUnmount, mount } from "@vue/test-utils";
 import UI, {
   J3Button,
   J3Dialog,
   J3Drawer,
+  J3Popover,
   J3Provider,
   J3Text,
 } from "../src/index";
+import { bindModalViewport } from "../src/primitives/modal";
 import { buildA87DialogButtonEntries } from "./helpers/a87-dialog-button-guard.mjs";
 
 // Red-first behavioural suite for C2-16 (J3Drawer built on J3Dialog):
@@ -40,6 +44,8 @@ function installDialogPolyfill(el: HTMLElement): void {
     };
   }
 }
+
+enableAutoUnmount(afterEach);
 
 afterEach(() => {
   document.body.innerHTML = "";
@@ -612,5 +618,554 @@ describe("J3Dialog and J3Drawer (C2-16)", () => {
         buttonCssSource: cssWithToneHook,
       }),
     ).toThrow(/Stale A87\.1 entry \(#450\)/);
+  });
+
+  // Review a3 finding 1: topmost popup (J3Popover) gets first refusal on Escape, persistent dialogs keep their behaviour.
+  it("gives an open J3Popover inside J3Dialog first refusal on Escape, returns focus to trigger, then closes dialog on next Escape (finding 1)", async () => {
+    const rect = (top: number, left: number, height = 24, width = 80) => ({
+      top, left, height, width, bottom: top + height, right: left + width, x: left, y: top, toJSON() {},
+    });
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      return (this.classList.contains("j3-popover-panel") ? rect(0, 0, 90, 160) : rect(200, 300)) as DOMRect;
+    });
+    vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(800);
+    vi.spyOn(document.documentElement, "clientHeight", "get").mockReturnValue(600);
+
+    const dialogOpen = ref(true);
+    const popoverOpen = ref(false);
+    const persistent = ref(false);
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          return () =>
+            h(J3Provider, null, () =>
+              h(
+                J3Dialog,
+                {
+                  open: dialogOpen.value,
+                  persistent: persistent.value,
+                  title: "Filter settings",
+                  "onUpdate:open": (v: boolean) => { dialogOpen.value = v; },
+                },
+                {
+                  default: () =>
+                    h(
+                      J3Popover,
+                      {
+                        open: popoverOpen.value,
+                        label: "Status filter",
+                        "onUpdate:open": (v: boolean) => { popoverOpen.value = v; },
+                      },
+                      {
+                        default: () => h(J3Button, { id: "pop-action" }, () => "Apply filter"),
+                      },
+                    ),
+                },
+              ),
+            );
+        },
+      }),
+      { attachTo: document.body, global: { plugins: [UI] } },
+    );
+    const dialogEl = wrapper.find('[data-j3-cmp="J3Dialog"]').element as HTMLElement;
+    installDialogPolyfill(dialogEl);
+    await nextTick();
+    await nextTick();
+
+    // Open popover inside the dialog.
+    const popTrigger = dialogEl.querySelector(".j3-popover-trigger button") as HTMLButtonElement;
+    expect(popTrigger).toBeTruthy();
+    popTrigger.click();
+    await nextTick();
+    await nextTick();
+    expect(popoverOpen.value).toBe(true);
+    expect(dialogOpen.value).toBe(true);
+
+    // Pressing Escape on the popover trigger button closes only the popover; dialog stays open.
+    popTrigger.focus();
+    popTrigger.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    await nextTick();
+    await nextTick();
+    expect(popoverOpen.value).toBe(false);
+    expect(dialogOpen.value).toBe(true);
+
+    // Reopen popover, focus inside popover panel, Escape closes only popover and returns focus to trigger.
+    popTrigger.click();
+    await nextTick();
+    await nextTick();
+    const popAction = dialogEl.querySelector("#pop-action") as HTMLButtonElement;
+    popAction.focus();
+    popAction.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    await nextTick();
+    await nextTick();
+    expect(popoverOpen.value).toBe(false);
+    expect(dialogOpen.value).toBe(true);
+    expect(document.activeElement).toBe(popTrigger);
+
+    // Next Escape closes the non-persistent dialog.
+    popTrigger.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    await nextTick();
+    expect(dialogOpen.value).toBe(false);
+
+    // Persistent dialog: first Escape still closes the popover; second Escape leaves the persistent dialog open.
+    persistent.value = true;
+    dialogOpen.value = true;
+    await nextTick();
+    await nextTick();
+    const popTrigger2 = dialogEl.querySelector(".j3-popover-trigger button") as HTMLButtonElement;
+    popTrigger2.click();
+    await nextTick();
+    await nextTick();
+    expect(popoverOpen.value).toBe(true);
+    popTrigger2.focus();
+    popTrigger2.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    await nextTick();
+    await nextTick();
+    expect(popoverOpen.value).toBe(false);
+    expect(dialogOpen.value).toBe(true);
+
+    popTrigger2.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    await nextTick();
+    expect(dialogOpen.value).toBe(true);
+    wrapper.unmount();
+  });
+
+  // Review a3 finding 2: focus trap uses actual sequential tab stops (contenteditable, summary, audio[controls], tabindex>=0) in both directions.
+  it("wraps focus across actual sequential tab stops including contenteditable, summary, audio[controls], and tabindex>=0 in both directions (finding 2)", async () => {
+    const open = ref(true);
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          return () =>
+            h(J3Provider, null, () =>
+              h(
+                J3Dialog,
+                {
+                  open: open.value,
+                  title: "Rich editor",
+                  "onUpdate:open": (v: boolean) => { open.value = v; },
+                },
+                {
+                  default: () => [
+                    h(J3Button, { id: "body-btn" }, () => "Format"),
+                    h("details", [h("summary", { id: "body-summary" }, "Advanced"), h("p", "Hidden details")]),
+                    h("audio", { id: "body-audio", controls: true }),
+                    h("div", { id: "body-editor", contenteditable: "true" }, "Editable notes"),
+                  ],
+                },
+              ),
+            );
+        },
+      }),
+      { attachTo: document.body, global: { plugins: [UI] } },
+    );
+    const dialogEl = wrapper.find('[data-j3-cmp="J3Dialog"]').element as HTMLElement;
+    installDialogPolyfill(dialogEl);
+    await nextTick();
+    await nextTick();
+
+    const closeBtn = dialogEl.querySelector('header button[aria-label="Close dialog"]') as HTMLButtonElement;
+    const bodyBtn = dialogEl.querySelector("#body-btn") as HTMLButtonElement;
+    const summaryEl = dialogEl.querySelector("#body-summary") as HTMLElement;
+    const audioEl = dialogEl.querySelector("#body-audio") as HTMLElement;
+    const editorEl = dialogEl.querySelector("#body-editor") as HTMLElement;
+
+    // Tab on J3Button must NOT be prevented when contenteditable / summary / audio[controls] follow it.
+    bodyBtn.focus();
+    const tabFromBtn = new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true });
+    dialogEl.dispatchEvent(tabFromBtn);
+    expect(tabFromBtn.defaultPrevented).toBe(false);
+
+    // Tab on summary and audio[controls] also must NOT wrap early.
+    summaryEl.focus();
+    const tabFromSummary = new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true });
+    dialogEl.dispatchEvent(tabFromSummary);
+    expect(tabFromSummary.defaultPrevented).toBe(false);
+
+    audioEl.focus();
+    const tabFromAudio = new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true });
+    dialogEl.dispatchEvent(tabFromAudio);
+    expect(tabFromAudio.defaultPrevented).toBe(false);
+
+    // Tab on the actual last sequential stop (contenteditable editor) wraps forward to Close.
+    editorEl.focus();
+    const tabFromLast = new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true });
+    dialogEl.dispatchEvent(tabFromLast);
+    expect(tabFromLast.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(closeBtn);
+
+    // Shift+Tab on the first stop (Close) wraps backward to the actual last sequential stop (contenteditable editor).
+    closeBtn.focus();
+    const shiftTabFromFirst = new KeyboardEvent("keydown", { key: "Tab", shiftKey: true, bubbles: true, cancelable: true });
+    dialogEl.dispatchEvent(shiftTabFromFirst);
+    expect(shiftTabFromFirst.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(editorEl);
+
+    // Shift+Tab on contenteditable must NOT be prevented (lets native focus move back to audio/summary/button).
+    const shiftTabFromLast = new KeyboardEvent("keydown", { key: "Tab", shiftKey: true, bubbles: true, cancelable: true });
+    dialogEl.dispatchEvent(shiftTabFromLast);
+    expect(shiftTabFromLast.defaultPrevented).toBe(false);
+    wrapper.unmount();
+  });
+
+  // Review a3 finding 3: native dialog closure (<form method="dialog"> and native close) syncs model & releases scroll lock without duplicate prop-driven emits.
+  it("syncs update:open and releases scroll lock on <form method=\"dialog\"> submit and native close without double-emitting on prop-driven close (finding 3)", async () => {
+    const open = ref(true);
+    const updates: boolean[] = [];
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          return () =>
+            h(J3Provider, null, () =>
+              h(
+                J3Dialog,
+                {
+                  open: open.value,
+                  title: "Apply filter",
+                  "onUpdate:open": (v: boolean) => {
+                    updates.push(v);
+                    open.value = v;
+                  },
+                },
+                {
+                  default: () =>
+                    h("form", { id: "dialog-form", method: "dialog" }, [
+                      h(J3Button, { id: "form-apply", type: "submit", variant: "primary" }, () => "Apply"),
+                    ]),
+                },
+              ),
+            );
+        },
+      }),
+      { attachTo: document.body, global: { plugins: [UI] } },
+    );
+    const dialogEl = wrapper.find('[data-j3-cmp="J3Dialog"]').element as HTMLDialogElement;
+    // Ensure native close() dispatches a real non-bubbling close event like Chromium does.
+    dialogEl.showModal = () => {
+      dialogEl.setAttribute("open", "");
+      Object.defineProperty(dialogEl, "open", { value: true, configurable: true, writable: true });
+    };
+    dialogEl.close = () => {
+      const wasOpen = dialogEl.open || dialogEl.hasAttribute("open");
+      dialogEl.removeAttribute("open");
+      Object.defineProperty(dialogEl, "open", { value: false, configurable: true, writable: true });
+      if (wasOpen) dialogEl.dispatchEvent(new Event("close"));
+    };
+    await nextTick();
+    await nextTick();
+    expect(document.documentElement.style.overflow).toBe("hidden");
+
+    // Simulate browser <form method="dialog"> submission: clicking submit closes the native dialog and fires close.
+    const form = dialogEl.querySelector("#dialog-form") as HTMLFormElement;
+    form.addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      dialogEl.close();
+    });
+    (dialogEl.querySelector("#form-apply") as HTMLButtonElement).click();
+    await nextTick();
+    await nextTick();
+    expect(dialogEl.open).toBe(false);
+    expect(open.value).toBe(false);
+    expect(updates).toEqual([false]);
+    expect(document.documentElement.style.overflow).toBe("");
+    expect(document.body.style.overflow).toBe("");
+
+    // Re-open, then close via prop: must NOT emit a duplicate update:open(false).
+    updates.length = 0;
+    open.value = true;
+    await nextTick();
+    await nextTick();
+    expect(document.documentElement.style.overflow).toBe("hidden");
+
+    open.value = false;
+    await nextTick();
+    await nextTick();
+    expect(updates).toEqual([]);
+    expect(document.documentElement.style.overflow).toBe("");
+    wrapper.unmount();
+  });
+
+  // Review a3 finding 4: KeepAlive deactivation releases scroll lock; reactivation resumes open dialog and re-locks scroll.
+  it("releases scroll lock on KeepAlive deactivation and re-opens + re-locks on reactivation when open stays true (finding 4)", async () => {
+    const activeTab = ref<"drawer" | "other">("drawer");
+    const drawerOpen = ref(true);
+    const DrawerPage = defineComponent({
+      name: "DrawerPage",
+      setup() {
+        return () =>
+          h(
+            J3Drawer,
+            {
+              open: drawerOpen.value,
+              title: "Inspector",
+              "onUpdate:open": (v: boolean) => { drawerOpen.value = v; },
+            },
+            { default: () => "Drawer details" },
+          );
+      },
+    });
+    const OtherPage = defineComponent({
+      name: "OtherPage",
+      setup() {
+        return () => h("div", { id: "other-page" }, "Other page");
+      },
+    });
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          return () =>
+            h(J3Provider, null, () =>
+              h(KeepAlive, null, {
+                default: () => (activeTab.value === "drawer" ? h(DrawerPage) : h(OtherPage)),
+              }),
+            );
+        },
+      }),
+      { attachTo: document.body, global: { plugins: [UI] } },
+    );
+    await nextTick();
+    await nextTick();
+    expect(document.documentElement.style.overflow).toBe("hidden");
+    expect(document.body.style.overflow).toBe("hidden");
+
+    // Deactivate DrawerPage via KeepAlive swap: scroll lock must be released, model remains true.
+    activeTab.value = "other";
+    await nextTick();
+    await nextTick();
+    expect(wrapper.find("#other-page").exists()).toBe(true);
+    expect(document.documentElement.style.overflow).toBe("");
+    expect(document.body.style.overflow).toBe("");
+    expect(drawerOpen.value).toBe(true);
+
+    // Reactivate DrawerPage while open is still true: dialog re-opens and scroll re-locks.
+    activeTab.value = "drawer";
+    await nextTick();
+    await nextTick();
+    await nextTick();
+    const drawerEl = wrapper.find('[data-j3-cmp="J3Drawer"]').element as HTMLDialogElement;
+    expect(drawerEl.hasAttribute("open") || drawerEl.open).toBe(true);
+    expect(document.documentElement.style.overflow).toBe("hidden");
+    expect(document.body.style.overflow).toBe("hidden");
+    wrapper.unmount();
+  });
+
+  // Review a3 finding 5: slot close callback routes through busy guard on both J3Dialog and J3Drawer.
+  it("guards the footer and header-actions slot close callbacks while busy=true on both J3Dialog and J3Drawer (finding 5)", async () => {
+    const dialogOpen = ref(true);
+    const dialogBusy = ref(true);
+    const drawerOpen = ref(true);
+    const drawerBusy = ref(true);
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          return () =>
+            h(J3Provider, null, () => [
+              h(
+                J3Dialog,
+                {
+                  id: "busy-slot-dialog",
+                  open: dialogOpen.value,
+                  busy: dialogBusy.value,
+                  title: "Saving",
+                  "onUpdate:open": (v: boolean) => { dialogOpen.value = v; },
+                },
+                {
+                  "header-actions": ({ close }: { close: () => void }) =>
+                    h(J3Button, { id: "dlg-head-close", onClick: close }, () => "Dismiss"),
+                  footer: ({ close }: { close: () => void }) =>
+                    h(J3Button, { id: "dlg-slot-cancel", onClick: close }, () => "Cancel"),
+                },
+              ),
+              h(
+                J3Drawer,
+                {
+                  id: "busy-slot-drawer",
+                  open: drawerOpen.value,
+                  busy: drawerBusy.value,
+                  title: "Saving drawer",
+                  "onUpdate:open": (v: boolean) => { drawerOpen.value = v; },
+                },
+                {
+                  footer: ({ close }: { close: () => void }) =>
+                    h(J3Button, { id: "drw-slot-cancel", onClick: close }, () => "Cancel"),
+                },
+              ),
+            ]);
+        },
+      }),
+      { attachTo: document.body, global: { plugins: [UI] } },
+    );
+    await nextTick();
+    await nextTick();
+
+    // While busy=true, slot close callbacks must do nothing.
+    (wrapper.find("#dlg-slot-cancel").element as HTMLButtonElement).click();
+    (wrapper.find("#dlg-head-close").element as HTMLButtonElement).click();
+    (wrapper.find("#drw-slot-cancel").element as HTMLButtonElement).click();
+    await nextTick();
+    expect(dialogOpen.value).toBe(true);
+    expect(drawerOpen.value).toBe(true);
+
+    // Clearing busy lets the slot close callback close normally.
+    dialogBusy.value = false;
+    drawerBusy.value = false;
+    await nextTick();
+    (wrapper.find("#dlg-slot-cancel").element as HTMLButtonElement).click();
+    (wrapper.find("#drw-slot-cancel").element as HTMLButtonElement).click();
+    await nextTick();
+    expect(dialogOpen.value).toBe(false);
+    expect(drawerOpen.value).toBe(false);
+    wrapper.unmount();
+  });
+
+  // Review a3 finding 6: accessible name when title is omitted (label / aria-label / aria-labelledby, never empty heading, dev warning).
+  it("names titleless J3Dialog via label or aria-label, never points aria-labelledby at an empty heading, and warns in dev when unnamed (finding 6)", async () => {
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    // 1. Omitted title with label prop -> aria-label, no aria-labelledby, no empty h3, no warning.
+    const wLabel = mount(
+      defineComponent({
+        setup() {
+          return () => h(J3Provider, null, () => h(J3Dialog, { open: true, label: "Quick actions" }, () => "Body"));
+        },
+      }),
+      { attachTo: document.body, global: { plugins: [UI] } },
+    );
+    await nextTick();
+    const dlgLabel = wLabel.find('[data-j3-cmp="J3Dialog"]');
+    expect(dlgLabel.attributes("aria-label")).toBe("Quick actions");
+    expect(dlgLabel.attributes("aria-labelledby")).toBeUndefined();
+    expect(dlgLabel.find("h3").exists()).toBe(false);
+    expect(warnSpy).not.toHaveBeenCalled();
+    wLabel.unmount();
+
+    // 2. Omitted title with fallthrough aria-label -> aria-label preserved, no aria-labelledby, no warning.
+    const wAttr = mount(
+      defineComponent({
+        setup() {
+          return () => h(J3Provider, null, () => h(J3Dialog, { open: true, "aria-label": "Export choices" }, () => "Body"));
+        },
+      }),
+      { attachTo: document.body, global: { plugins: [UI] } },
+    );
+    await nextTick();
+    const dlgAttr = wAttr.find('[data-j3-cmp="J3Dialog"]');
+    expect(dlgAttr.attributes("aria-label")).toBe("Export choices");
+    expect(dlgAttr.attributes("aria-labelledby")).toBeUndefined();
+    expect(dlgAttr.find("h3").exists()).toBe(false);
+    expect(warnSpy).not.toHaveBeenCalled();
+    wAttr.unmount();
+
+    // 3. Omitted title with no label / aria-label / aria-labelledby -> no aria-labelledby to empty h3 + dev warning.
+    const wUnnamed = mount(
+      defineComponent({
+        setup() {
+          return () => h(J3Provider, null, () => h(J3Dialog, { open: true }, () => "Body"));
+        },
+      }),
+      { attachTo: document.body, global: { plugins: [UI] } },
+    );
+    await nextTick();
+    const dlgUnnamed = wUnnamed.find('[data-j3-cmp="J3Dialog"]');
+    expect(dlgUnnamed.attributes("aria-labelledby")).toBeUndefined();
+    expect(dlgUnnamed.find("h3").exists()).toBe(false);
+    expect(warnSpy.mock.calls.some((args) => String(args[0]).includes("J3Dialog:"))).toBe(true);
+    wUnnamed.unmount();
+  });
+
+  // Review a3 finding 7: busy=true exposes aria-busy="true" and polite status announcement even without a loading button.
+  it("exposes aria-busy=\"true\" and a polite status announcement when busy=true on J3Dialog and J3Drawer without a loading button (finding 7)", async () => {
+    const busy = ref(true);
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          return () =>
+            h(J3Provider, null, () => [
+              h(J3Dialog, { id: "a11y-busy-dialog", open: true, busy: busy.value, title: "Syncing" }, () => "Please wait."),
+              h(J3Drawer, { id: "a11y-busy-drawer", open: true, busy: busy.value, title: "Syncing drawer" }, () => "Please wait."),
+            ]);
+        },
+      }),
+      { attachTo: document.body, global: { plugins: [UI] } },
+    );
+    await nextTick();
+
+    for (const sel of ["#a11y-busy-dialog", "#a11y-busy-drawer"]) {
+      const el = wrapper.find(sel);
+      expect(el.attributes("aria-busy")).toBe("true");
+      const status = el.find('[role="status"]');
+      expect(status.exists()).toBe(true);
+      expect(status.attributes("aria-live")).toBe("polite");
+      expect(status.text().trim().length).toBeGreaterThan(0);
+    }
+
+    busy.value = false;
+    await nextTick();
+    for (const sel of ["#a11y-busy-dialog", "#a11y-busy-drawer"]) {
+      const el = wrapper.find(sel);
+      expect(el.attributes("aria-busy")).toBeUndefined();
+      expect(el.find('[role="status"]').text().trim()).toBe("");
+    }
+    wrapper.unmount();
+  });
+
+  // Review a3 finding 8 & advisories 11/12: title wraps without ellipsis clipping, start drawer uses --color-v5-line, sheet anchors to visual viewport bottom.
+  it("wraps dialog titles without nowrap/ellipsis clipping, styles live start drawer with --color-v5-line, and tracks visual viewport bottom (finding 8, advisories 11-12)", () => {
+    const dialogCss = readFileSync(path.resolve(__dirname, "../src/styles/components/j3dialog.css"), "utf8");
+    const titleBlock = dialogCss.match(/\.j3-dialog\s+\.j3-dialog-title\s*\{([^}]+)\}/)?.[1] ?? "";
+    expect(titleBlock).not.toMatch(/white-space:\s*nowrap/);
+    expect(titleBlock).not.toMatch(/text-overflow:\s*ellipsis/);
+    expect(titleBlock).not.toMatch(/overflow:\s*hidden/);
+    expect(titleBlock).toMatch(/overflow-wrap:\s*anywhere/);
+
+    const drawerCss = readFileSync(path.resolve(__dirname, "../src/styles/components/j3drawer.css"), "utf8");
+    expect(drawerCss).toMatch(/\.j3-drawer\.j3-drawer--start:not\(\.j3-dialog--inline\)\s*\{[^}]*var\(--color-v5-line\)/s);
+    expect(drawerCss).toMatch(/--_j3-view-bottom/);
+
+    // bindModalViewport sets --_j3-view-bottom when visualViewport shrinks (e.g. on-screen keyboard).
+    const prevVV = window.visualViewport;
+    vi.spyOn(window, "innerHeight", "get").mockReturnValue(915);
+    Object.defineProperty(window, "visualViewport", {
+      configurable: true,
+      value: { height: 550, offsetTop: 0, scale: 1, addEventListener: () => {}, removeEventListener: () => {} },
+    });
+    const host = document.createElement("dialog");
+    const stop = bindModalViewport(host);
+    expect(host.style.getPropertyValue("--_j3-view-height")).toBe("550px");
+    expect(host.style.getPropertyValue("--_j3-view-bottom")).toBe("365px");
+    stop();
+    Object.defineProperty(window, "visualViewport", { configurable: true, value: prevVV });
+  });
+
+  // Review a3 finding 9: parity descriptions measure closeGlyph & busyArc rects and record per-capture measured maxChannelDelta on A67/A77/A32.5 pins.
+  it("measures closeGlyph and busyArc parts and records per-capture measured maxChannelDelta on A67/A77/A32.5 pins (finding 9)", async () => {
+    const j3dialogParity = (await import("./parity/j3dialog.mjs" as string)).default;
+    const j3drawerParity = (await import("./parity/j3drawer.mjs" as string)).default;
+    expect(j3dialogParity.parts).toHaveProperty("closeGlyph");
+    expect(j3dialogParity.parts).toHaveProperty("busyArc");
+    expect(j3drawerParity.parts).toHaveProperty("closeGlyph");
+
+    const checkPerCaptureDeltaPins = (entries: Array<Record<string, unknown>>) => {
+      const aaPins = entries.filter(
+        (e) =>
+          typeof e.id === "string" &&
+          /^(a67-a77-|a32-5-)/.test(e.id) &&
+          typeof e.pixels === "object" &&
+          e.pixels !== null,
+      );
+      expect(aaPins.length).toBeGreaterThan(0);
+      for (const entry of aaPins) {
+        const profiles = Object.keys(entry.pixels as Record<string, unknown>);
+        expect(profiles).toHaveLength(1);
+        const pin = (entry.pixels as Record<string, Record<string, unknown>>)[profiles[0]!]!;
+        expect(pin.v138Sha256).toMatch(/^[0-9a-f]{64}$/);
+        expect(pin.kitSha256).toMatch(/^[0-9a-f]{64}$/);
+        // Exact per-capture measured maxChannelDelta recorded (never a class-wide "<=" bound).
+        expect(String(entry.ruling)).not.toMatch(/maxChannelDelta\s*<=/);
+        expect(String(entry.ruling)).toMatch(/maxChannelDelta\s+\d+/);
+      }
+    };
+    checkPerCaptureDeltaPins(j3dialogParity.allow as Array<Record<string, unknown>>);
+    checkPerCaptureDeltaPins(j3drawerParity.allow as Array<Record<string, unknown>>);
   });
 });

@@ -1,5 +1,5 @@
-import { nextTick, onBeforeUnmount, ref, watch, type Ref } from "vue";
-import { returnFocus } from "./interaction";
+import { nextTick, onActivated, onBeforeUnmount, onDeactivated, ref, watch, type Ref } from "vue";
+import { pushOverlayLayer, returnFocus, type OverlayLayerHandle } from "./interaction";
 
 /**
  * Shared modal overlay lifecycle for J3Dialog, J3Drawer, and upcoming modal overlays
@@ -74,8 +74,11 @@ export function bindModalViewport(el: HTMLElement): () => void {
   const update = () => {
     if (view && view.scale > 1.02) return;
     const height = Math.round(view?.height ?? window.innerHeight);
+    const top = Math.round(view?.offsetTop ?? 0);
+    const bottom = Math.max(0, Math.round(window.innerHeight - top - height));
     el.style.setProperty("--_j3-view-height", `${height}px`);
-    el.style.setProperty("--_j3-view-top", `${view?.offsetTop ?? 0}px`);
+    el.style.setProperty("--_j3-view-top", `${top}px`);
+    el.style.setProperty("--_j3-view-bottom", `${bottom}px`);
   };
   update();
   window.addEventListener("resize", update);
@@ -88,19 +91,112 @@ export function bindModalViewport(el: HTMLElement): () => void {
   };
 }
 
-const FOCUSABLE_SELECTOR =
-  'button:not(:disabled), input:not(:disabled):not([type="hidden"]), select:not(:disabled), textarea:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])';
+function isEditableHost(node: HTMLElement): boolean {
+  if (node.hasAttribute("contenteditable")) {
+    const value = node.getAttribute("contenteditable")!.toLowerCase();
+    if (value === "" || value === "true" || value === "plaintext-only") {
+      const parent = node.parentElement;
+      return !parent || !isEditableHost(parent);
+    }
+    return false;
+  }
+  return Boolean(node.isContentEditable && !node.parentElement?.isContentEditable);
+}
+
+function isHiddenInAncestry(node: HTMLElement, root: HTMLElement, hasLayout: boolean, view: Window | null): boolean {
+  for (let cur: HTMLElement | null = node; cur && cur !== root; cur = cur.parentElement) {
+    if (cur.hasAttribute("inert") || cur.hasAttribute("hidden")) return true;
+    const parent: HTMLElement | null = cur.parentElement;
+    if (parent?.tagName === "DETAILS" && !parent.hasAttribute("open") && cur !== parent.querySelector(":scope > summary")) {
+      return true;
+    }
+    if (!hasLayout) {
+      const style = view?.getComputedStyle(cur);
+      if (style && (style.display === "none" || style.visibility === "hidden")) return true;
+    }
+  }
+  if (hasLayout) {
+    if (node.getClientRects().length === 0) return true;
+    const style = view?.getComputedStyle(node);
+    if (style && style.visibility === "hidden") return true;
+  }
+  return false;
+}
+
+function isSequentiallyTabbable(node: HTMLElement, root: HTMLElement): { tabbable: boolean; order: number } {
+  if (node.matches(":disabled")) return { tabbable: false, order: 0 };
+  if (node.tagName === "INPUT" && (node as HTMLInputElement).type === "hidden") return { tabbable: false, order: 0 };
+
+  const rawTabIndex = node.getAttribute("tabindex");
+  if (rawTabIndex !== null) {
+    const parsed = Number.parseInt(rawTabIndex.trim(), 10);
+    if (!Number.isNaN(parsed)) {
+      if (parsed < 0) return { tabbable: false, order: 0 };
+      return { tabbable: true, order: parsed };
+    }
+  }
+
+  // Named radio groups: when one radio is checked, only the checked radio is a sequential tab stop.
+  if (node.tagName === "INPUT" && (node as HTMLInputElement).type === "radio") {
+    const radio = node as HTMLInputElement;
+    if (radio.name && !radio.checked) {
+      const scope = radio.form ?? root;
+      const checked = scope.querySelector<HTMLInputElement>(
+        `input[type="radio"][name="${CSS.escape ? CSS.escape(radio.name) : radio.name}"]:checked:not(:disabled)`,
+      );
+      if (checked && checked !== radio) return { tabbable: false, order: 0 };
+    }
+    return { tabbable: true, order: 0 };
+  }
+
+  const tag = node.tagName;
+  if (tag === "BUTTON" || tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || tag === "IFRAME" || tag === "OBJECT" || tag === "EMBED") {
+    return { tabbable: true, order: 0 };
+  }
+  if ((tag === "A" || tag === "AREA") && node.hasAttribute("href")) {
+    return { tabbable: true, order: 0 };
+  }
+  if ((tag === "AUDIO" || tag === "VIDEO") && node.hasAttribute("controls")) {
+    return { tabbable: true, order: 0 };
+  }
+  if (tag === "SUMMARY") {
+    const parent = node.parentElement;
+    return {
+      tabbable: Boolean(parent?.tagName === "DETAILS" && node === parent.querySelector(":scope > summary")),
+      order: 0,
+    };
+  }
+  if (tag === "DETAILS") {
+    return { tabbable: !node.querySelector(":scope > summary"), order: 0 };
+  }
+  if (isEditableHost(node)) {
+    return { tabbable: true, order: 0 };
+  }
+  // Catch any other host-native sequential tab stop (e.g. custom form-associated elements), excluding inner editing children.
+  if (node.tabIndex >= 0 && !(node.isContentEditable && node.parentElement?.isContentEditable)) {
+    return { tabbable: true, order: node.tabIndex };
+  }
+  return { tabbable: false, order: 0 };
+}
 
 export function modalFocusables(root: HTMLElement): HTMLElement[] {
   const view = root.ownerDocument.defaultView;
   const hasLayout = root.getClientRects().length > 0;
-  return [...root.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)].filter((node) => {
-    if (node.tabIndex < 0) return false;
-    if (node.closest("[inert], [hidden]")) return false;
-    if (hasLayout) return node.getClientRects().length > 0;
-    const style = view?.getComputedStyle(node);
-    return !style || (style.display !== "none" && style.visibility !== "hidden");
+  const found: Array<{ node: HTMLElement; order: number; index: number }> = [];
+  let index = 0;
+  for (const el of root.querySelectorAll<HTMLElement>("*")) {
+    const { tabbable, order } = isSequentiallyTabbable(el, root);
+    if (!tabbable) continue;
+    if (isHiddenInAncestry(el, root, hasLayout, view)) continue;
+    found.push({ node: el, order, index: index++ });
+  }
+  // Sequential keyboard focus order: positive tabindex ascending first, then order 0 in DOM order.
+  found.sort((a, b) => {
+    const ka = a.order > 0 ? a.order : Number.POSITIVE_INFINITY;
+    const kb = b.order > 0 ? b.order : Number.POSITIVE_INFINITY;
+    return ka !== kb ? ka - kb : a.index - b.index;
   });
+  return found.map((entry) => entry.node);
 }
 
 export function focusModalInitial(root: HTMLElement): void {
@@ -123,10 +219,29 @@ export function trapModalTab(event: KeyboardEvent, root: HTMLElement): void {
   }
   const first = controls[0]!;
   const last = controls[controls.length - 1]!;
-  const active = root.ownerDocument.activeElement;
-  if (!root.contains(active) || active === (event.shiftKey ? first : last)) {
+  const active = root.ownerDocument.activeElement as HTMLElement | null;
+  if (!active || !root.contains(active) || active === root) {
     event.preventDefault();
     (event.shiftKey ? last : first).focus({ preventScroll: true });
+    return;
+  }
+  if (active === (event.shiftKey ? first : last)) {
+    event.preventDefault();
+    (event.shiftKey ? last : first).focus({ preventScroll: true });
+    return;
+  }
+  // If focus sits on a non-tab-stop inside root (e.g. tabindex="-1") with no tab stop further in that direction, wrap.
+  if (!controls.includes(active)) {
+    const hasMore = controls.some((ctrl) => {
+      const pos = active.compareDocumentPosition(ctrl);
+      return event.shiftKey
+        ? Boolean(pos & Node.DOCUMENT_POSITION_PRECEDING)
+        : Boolean(pos & Node.DOCUMENT_POSITION_FOLLOWING);
+    });
+    if (!hasMore) {
+      event.preventDefault();
+      (event.shiftKey ? last : first).focus({ preventScroll: true });
+    }
   }
 }
 
@@ -217,10 +332,13 @@ export function useModalDialog(options: UseModalDialogOptions) {
   const bodyUnderflow = ref(false);
   let previousFocus: HTMLElement | null = null;
   let cleanupViewport: (() => void) | null = null;
+  let overlayHandle: OverlayLayerHandle | null = null;
   let lockedDoc: Document | null = null;
   let lockedEl: HTMLElement | null = null;
   let pointerStartedInside = false;
   let bodyResize: ResizeObserver | null = null;
+  let deactivated = false;
+  let unmounted = false;
 
   function isBusyNow(): boolean {
     if (options.busy()) return true;
@@ -258,27 +376,56 @@ export function useModalDialog(options: UseModalDialogOptions) {
     if (content) bodyResize.observe(content);
   }
 
-  function hideDialog(): void {
+  function cleanupOpenState(restoreFocus = true): void {
     bodyResize?.disconnect();
     bodyResize = null;
     bodyUnderflow.value = false;
     cleanupViewport?.();
     cleanupViewport = null;
+    overlayHandle?.remove();
+    overlayHandle = null;
     if (lockedDoc && lockedEl) {
       unlockModalScroll(lockedDoc, lockedEl);
       lockedDoc = null;
       lockedEl = null;
     }
+    if (previousFocus) {
+      const target = previousFocus;
+      previousFocus = null;
+      if (restoreFocus) returnFocus(target);
+    }
+  }
+
+  function hideDialog(restoreFocus = true): void {
+    cleanupOpenState(restoreFocus);
     const el = options.surface.value as HTMLDialogElement | null;
     if (el && (el.open || el.hasAttribute("open"))) {
       if (typeof el.close === "function") el.close();
       else el.removeAttribute("open");
     }
-    if (previousFocus) {
-      const target = previousFocus;
-      previousFocus = null;
-      returnFocus(target);
+  }
+
+  async function showDialog(): Promise<void> {
+    if (options.specimen || deactivated || unmounted) return;
+    if (typeof document !== "undefined") {
+      previousFocus = document.activeElement as HTMLElement | null;
     }
+    await nextTick();
+    const el = options.surface.value as HTMLDialogElement | null;
+    if (!options.open() || deactivated || unmounted || !el || !el.isConnected) return;
+    if (!el.open && !el.hasAttribute("open")) {
+      if (typeof el.showModal === "function") el.showModal();
+      else el.setAttribute("open", "");
+    }
+    lockedDoc = el.ownerDocument;
+    lockedEl = el;
+    lockModalScroll(lockedDoc, lockedEl);
+    overlayHandle?.remove();
+    overlayHandle = pushOverlayLayer(options.surface);
+    cleanupViewport?.();
+    cleanupViewport = bindModalViewport(el);
+    focusModalInitial(el);
+    watchBodyUnderflow();
   }
 
   watch(
@@ -295,29 +442,38 @@ export function useModalDialog(options: UseModalDialogOptions) {
         hideDialog();
         return;
       }
-      if (typeof document !== "undefined") {
-        previousFocus = document.activeElement as HTMLElement | null;
-      }
-      await nextTick();
-      const el = options.surface.value as HTMLDialogElement | null;
-      if (!options.open() || !el) return;
-      if (!el.open && !el.hasAttribute("open")) {
-        if (typeof el.showModal === "function") el.showModal();
-        else el.setAttribute("open", "");
-      }
-      lockedDoc = el.ownerDocument;
-      lockedEl = el;
-      lockModalScroll(lockedDoc, lockedEl);
-      cleanupViewport = bindModalViewport(el);
-      focusModalInitial(el);
-      watchBodyUnderflow();
+      await showDialog();
     },
     { immediate: true, flush: "post" },
   );
 
-  onBeforeUnmount(() => {
-    hideDialog();
+  onDeactivated(() => {
+    deactivated = true;
+    hideDialog(false);
   });
+
+  onActivated(() => {
+    deactivated = false;
+    if (options.open()) {
+      void showDialog();
+    }
+  });
+
+  onBeforeUnmount(() => {
+    unmounted = true;
+    hideDialog(false);
+  });
+
+  function onClose(event: Event): void {
+    if (options.specimen || event.target !== options.surface.value) return;
+    const el = options.surface.value as HTMLDialogElement | null;
+    // Ignore stale close events if the dialog has already been reopened.
+    if (el && (el.open || el.hasAttribute("open"))) return;
+    cleanupOpenState(!deactivated && !unmounted);
+    if (!deactivated && !unmounted && options.open()) {
+      options.emitClose();
+    }
+  }
 
   function onPointerDown(event: PointerEvent): void {
     pointerStartedInside = event.target !== options.surface.value;
@@ -334,12 +490,15 @@ export function useModalDialog(options: UseModalDialogOptions) {
 
   function onCancel(event: Event): void {
     event.preventDefault();
+    if (overlayHandle && !overlayHandle.isTop()) return;
     requestDismiss("escape");
   }
 
   function onKeydown(event: KeyboardEvent): void {
     if (options.specimen || event.isComposing) return;
     if (event.key === "Escape" && !event.defaultPrevented) {
+      // Give any topmost popup/overlay (e.g. J3Popover) first refusal on Escape.
+      if (overlayHandle && !overlayHandle.isTop()) return;
       event.preventDefault();
       requestDismiss("escape");
       return;
@@ -366,6 +525,7 @@ export function useModalDialog(options: UseModalDialogOptions) {
     bodyUnderflow,
     isBusyNow,
     requestDismiss,
+    onClose,
     onPointerDown,
     onClick,
     onCancel,

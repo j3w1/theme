@@ -9,6 +9,8 @@ export interface J3DialogProps {
   open?: boolean;
   /** Heading text shown in the header and referenced by aria-labelledby. */
   title?: string;
+  /** Accessible name for the dialog when title is omitted (applied as aria-label). */
+  label?: string;
   /** Dialog width preset: sm (400 px), md (560 px), or lg (720 px). */
   width?: J3DialogWidth;
   /** Prevents Escape, backdrop presses, and drawer swipes from closing the dialog. */
@@ -31,13 +33,16 @@ export interface J3DialogEvents {
 }
 
 export interface J3DialogMethods {
+  /** Requests opening by emitting update:open(true) to the parent-owned model (v-model:open). */
   open(): void;
+  /** Requests closing by emitting update:open(false) to the parent-owned model (v-model:open). */
   close(): void;
 }
 
 export const dialogDefaults = {
   open: false,
   title: undefined,
+  label: undefined,
   width: "sm" as J3DialogWidth,
   persistent: false,
   busy: false,
@@ -49,6 +54,7 @@ export const dialogMetadata = {
   props: {
     open: { required: false, type: "boolean", default: dialogDefaults.open },
     title: { required: false, type: "string" },
+    label: { required: false, type: "string" },
     width: { required: false, type: '"sm" | "md" | "lg"', default: dialogDefaults.width },
     persistent: { required: false, type: "boolean", default: dialogDefaults.persistent },
     busy: { required: false, type: "boolean", default: dialogDefaults.busy },

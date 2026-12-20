@@ -22,30 +22,26 @@ const A87_2_RULING =
   "A87.2: v1.38 defect: modal content overflows its frame at high text scale (star 156, WCAG 1.4.4); kit constrains content to the frame with nothing clipped, close button inside frame and reachable, and scrollable body (verified in dialog-drawer.spec.mjs)";
 const A87_2_CAUSE =
   "v1.38 modal content overflows its 300 px frame at text scale 2 (360 px desktop / 352 px at 412 px) while kit clamps content cleanly to 298 px inside the frame (WCAG 1.4.4).";
-const A67_A77_CLOSE_RULING =
-  "A67; A77 (permanent): DPR 2 Skia glyph-edge antialiasing on the header close X glyph tips (y=39..62, x=530..553; 14-51 px, maxChannelDelta <= 14)";
 const A67_A77_CLOSE_CAUSE =
-  "Skia antialiasing of identical close-icon SVG glyph tips at DPR 2 (y=39..62, x=530..553; maxChannelDelta <= 14).";
-const A32_5_SPINNER_RULING =
-  "A32.5 (permanent): DPR 2 round-mark antialiasing on the Submitting busy spinner arc (y=205..240, x=497..540; 43-59 px, maxChannelDelta <= 35)";
+  "Skia antialiasing of identical close-icon SVG glyph tips at DPR 2 (y=39..62, x=530..553; closeGlyph rects equal).";
 const A32_5_SPINNER_CAUSE =
-  "Skia round-mark antialiasing of identical 12 px circular busy spinner arc at DPR 2 (y=205..240, x=497..540; maxChannelDelta <= 35).";
+  "Skia round-mark antialiasing of identical 12 px circular busy spinner arc at DPR 2 (y=205..240, x=497..540; busyArc rects equal).";
 const A87_1_A32_5_RULING =
-  "A87.1 (as A86.2); A32.5: Cancel top border from v1.38 dialog-context footer override (y=191..195, x=312..439; #450) combined with DPR 2 busy spinner arc round-mark antialiasing (y=204..225, x=514..533; worst case w412-dpr2-s1 300 px delta 35, w412-touch-dpr2-s1 279 px delta 36)";
+  "A87.1 (as A86.2); A32.5: Cancel top border from v1.38 dialog-context footer override (y=191..195, x=312..439; #450) combined with DPR 2 busy spinner arc round-mark antialiasing (y=204..225, x=514..533; busyArc rects equal)";
 const A87_1_A32_5_CAUSE =
-  "Cancel top border difference in Submitting state (#450) combined with DPR 2 busy spinner arc antialiasing (maxChannelDelta <= 36).";
+  "Cancel top border difference in Submitting state (#450) combined with DPR 2 busy spinner arc antialiasing (busyArc rects equal).";
 const A29_A67_BORDER_RULING =
-  "A29; A67 (permanent): fractional-DPR 1.5 header::after title line (A29) plus 1 px outer modal frame border subpixel edge (A67, y=67..142 x=7..454; maxChannelDelta <= 63)";
+  "A29; A67 (permanent): fractional-DPR 1.5 header::after title line (A29) plus 1 px outer modal frame border subpixel edge (A67, y=67..142 x=7..454; measured maxChannelDelta 63)";
 const A29_A67_BORDER_CAUSE =
-  "Unscaled v1.38 header::after title line at DPR 1.5 (A29) plus 1 px modal frame border subpixel edge (A67, maxChannelDelta <= 63).";
-const A29_A32_5_RULING =
-  "A29; A32.5; A67 (permanent): fractional-DPR header::after title line (A29) plus busy spinner arc round-mark edge (A32.5, y=134..180 x=321..388; maxChannelDelta <= 63)";
-const A29_A32_5_CAUSE =
-  "Unscaled v1.38 header::after title line (A29) plus busy spinner arc round-mark edge (A32.5) at fractional DPR (maxChannelDelta <= 63).";
+  "Unscaled v1.38 header::after title line at DPR 1.5 (A29) plus 1 px modal frame border subpixel edge (A67, measured maxChannelDelta 63).";
+const A29_A32_5_RULING_15 =
+  "A29; A32.5; A67 (permanent): w1024-dpr1.5-s1 header::after title line (A29) plus busy spinner arc round-mark edge (A32.5, y=134..180 x=321..388; 429 px, measured maxChannelDelta 63, busyArc rects equal)";
+const A29_A32_5_RULING_125 =
+  "A29; A32.5; A67 (permanent): w412-touch-dpr1.25-s1 header::after title line (A29) plus busy spinner arc round-mark edge (A32.5; 355 px, measured maxChannelDelta 31, busyArc rects equal)";
 const A29_A67_A77_RULING =
-  "A29; A67; A77 (permanent): DPR 1.5 header::after title line (A29), frame border edge (A67), and header close glyph tips (A77, y=29..45 x=397..415; 916 px, maxChannelDelta <= 63)";
+  "A29; A67; A77 (permanent): w1024-dpr1.5-s1.3 header::after title line (A29), frame border edge (A67), and header close glyph tips (A77, y=29..45 x=397..415; 916 px, measured maxChannelDelta 63, closeGlyph rects equal)";
 const A29_A67_A77_CAUSE =
-  "Unscaled v1.38 header::after title line (A29), frame border edge (A67), and close-icon glyph tips (A77) at w1024-dpr1.5-s1.3 (maxChannelDelta <= 63).";
+  "Unscaled v1.38 header::after title line (A29), frame border edge (A67), and close-icon glyph tips (A77) at w1024-dpr1.5-s1.3 (measured maxChannelDelta 63, closeGlyph rects equal).";
 
 const LINE_HEIGHT_SCALES = [
   [0.8, "s0-8", "16.64px", "14.4px"],
@@ -63,6 +59,7 @@ const A87_1_ENTRIES = buildA87DialogButtonEntries([
     { id: `a87-1-close-border-${side}-color`, ruling: A87_1_RULING, cause: A87_1_CLOSE_CAUSE, removalTrigger: 450, state: "*", part: "close", property: `border-${side}-color`, v138: "rgb(255, 162, 167)", kit: "rgba(0, 0, 0, 0)" },
   ]),
   { id: "a87-1-close-color", ruling: A87_1_RULING, cause: A87_1_CLOSE_CAUSE, removalTrigger: 450, state: "*", part: "close", property: "color", v138: "rgb(255, 162, 167)", kit: "rgb(233, 148, 153)" },
+  { id: "a87-1-close-glyph-color", ruling: A87_1_RULING, cause: A87_1_CLOSE_CAUSE, removalTrigger: 450, state: "*", part: "closeGlyph", property: "color", v138: "rgb(255, 162, 167)", kit: "rgb(233, 148, 153)" },
   { id: "a87-1-standard-cancel-color", ruling: A87_1_RULING, cause: A87_1_CANCEL_CAUSE, removalTrigger: 450, state: "standard", part: "cancel", property: "color", v138: "rgb(255, 162, 167)", kit: "rgb(233, 148, 153)" },
   {
     id: "a87-1-standard-cancel-integer-dpr-pixels",
@@ -183,13 +180,22 @@ const A87_1_ENTRIES = buildA87DialogButtonEntries([
     },
   },
   {
-    id: "a87-1-a32-5-submitting-cancel-border-spinner-dpr2-pixels",
-    ruling: A87_1_A32_5_RULING,
-    cause: A87_1_A32_5_CAUSE,
+    id: "a87-1-a32-5-submitting-w412-dpr2-s1-pixels",
+    ruling: `${A87_1_A32_5_RULING} (w412-dpr2-s1: 300 px, measured maxChannelDelta 35)`,
+    cause: `${A87_1_A32_5_CAUSE} (w412-dpr2-s1: measured maxChannelDelta 35).`,
     removalTrigger: 450,
     state: "submitting",
     pixels: {
       "w412-dpr2-s1": { v138Size: "616x264", kitSize: "616x264", changed: 300, v138Sha256: "819bf403dbf8a7cfce6548fafe75f42d54a16536b5ecf0397c49a40cc1b876d4", kitSha256: "f47b5460bc08305bcb5468e7c6cbf1a2c1152cb3b03c5c5e239532f711a3657e" },
+    },
+  },
+  {
+    id: "a87-1-a32-5-submitting-w412-touch-dpr2-s1-pixels",
+    ruling: `${A87_1_A32_5_RULING} (w412-touch-dpr2-s1: 279 px, measured maxChannelDelta 36)`,
+    cause: `${A87_1_A32_5_CAUSE} (w412-touch-dpr2-s1: measured maxChannelDelta 36).`,
+    removalTrigger: 450,
+    state: "submitting",
+    pixels: {
       "w412-touch-dpr2-s1": { v138Size: "616x264", kitSize: "616x264", changed: 279, v138Sha256: "2464735f07ce04a829cb94e8d2943c43f4f7f5635ec83a8a34f44ef3906289a7", kitSha256: "001d35184314a2fb0aef10d181b22cc238d9b47c74f2906106db4b01ab1b3236" },
     },
   },
@@ -229,10 +235,12 @@ export default {
     header: ":scope > div > header",
     title: ":scope > div > header > h3",
     close: ":scope > div > header > button",
+    closeGlyph: ":scope > div > header > button svg",
     body: ":is(.scrolled, .j3-scroll-area-content)",
     footer: ":scope > div > footer",
     cancel: ":scope > div > footer > button:first-child",
     confirm: ":scope > div > footer > button:last-child",
+    busyArc: ":scope > div > footer > button:last-child > svg, :scope > div > footer > button:last-child:not(:has(> svg))",
   },
   states: {
     standard: {
@@ -319,27 +327,72 @@ export default {
       },
     },
     {
-      id: "a67-a77-submitting-close-glyph-dpr2-pixels",
-      ruling: A67_A77_CLOSE_RULING,
-      cause: A67_A77_CLOSE_CAUSE,
+      id: "a67-a77-submitting-close-glyph-w1024-dpr2-s1-15",
+      ruling: "A67; A77; A87.3 (permanent): w1024-dpr2-s1.15 Skia glyph-edge antialiasing on the header close X glyph tips (y=39..62, x=530..553; 51 px, measured maxChannelDelta 14, closeGlyph rects equal)",
+      cause: `${A67_A77_CLOSE_CAUSE} (w1024-dpr2-s1.15: measured maxChannelDelta 14).`,
       removalTrigger: "permanent",
       state: "submitting",
       pixels: {
         "w1024-dpr2-s1.15": { v138Size: "616x284", kitSize: "616x284", changed: 51, v138Sha256: "b0c367324c9cca6f061b75b1d725a5a53c917ab8ea6cfba110ed119491395fd2", kitSha256: "2416ed966aa0e8f5468d09b4ae66f39e625f4f59e3e7b0d96e6e1f2a4b6dc21e" },
+      },
+    },
+    {
+      id: "a67-a77-submitting-close-glyph-w1280-dpr2-s1-15",
+      ruling: "A67; A77; A87.3 (permanent): w1280-dpr2-s1.15 Skia glyph-edge antialiasing on the header close X glyph tips (y=39..62, x=530..553; 14 px, measured maxChannelDelta 13, closeGlyph rects equal)",
+      cause: `${A67_A77_CLOSE_CAUSE} (w1280-dpr2-s1.15: measured maxChannelDelta 13).`,
+      removalTrigger: "permanent",
+      state: "submitting",
+      pixels: {
         "w1280-dpr2-s1.15": { v138Size: "616x284", kitSize: "616x284", changed: 14, v138Sha256: "733b2f9cb7682e31b110d21fa8aba36a77cee987ee9f0fd815600bfa923368c0", kitSha256: "2416ed966aa0e8f5468d09b4ae66f39e625f4f59e3e7b0d96e6e1f2a4b6dc21e" },
+      },
+    },
+    {
+      id: "a67-a77-submitting-close-glyph-w1440-dpr2-s1-15",
+      ruling: "A67; A77; A87.3 (permanent): w1440-dpr2-s1.15 Skia glyph-edge antialiasing on the header close X glyph tips (y=39..62, x=530..553; 14 px, measured maxChannelDelta 13, closeGlyph rects equal)",
+      cause: `${A67_A77_CLOSE_CAUSE} (w1440-dpr2-s1.15: measured maxChannelDelta 13).`,
+      removalTrigger: "permanent",
+      state: "submitting",
+      pixels: {
         "w1440-dpr2-s1.15": { v138Size: "616x284", kitSize: "616x284", changed: 14, v138Sha256: "733b2f9cb7682e31b110d21fa8aba36a77cee987ee9f0fd815600bfa923368c0", kitSha256: "2416ed966aa0e8f5468d09b4ae66f39e625f4f59e3e7b0d96e6e1f2a4b6dc21e" },
       },
     },
     {
-      id: "a32-5-submitting-spinner-arc-dpr2-pixels",
-      ruling: A32_5_SPINNER_RULING,
-      cause: A32_5_SPINNER_CAUSE,
+      id: "a32-5-submitting-spinner-arc-w1024-dpr2-s1",
+      ruling: "A32.5; A87.3 (permanent): w1024-dpr2-s1 round-mark antialiasing on the Submitting busy spinner arc (y=205..240, x=497..540; 44 px, measured maxChannelDelta 35, busyArc rects equal)",
+      cause: `${A32_5_SPINNER_CAUSE} (w1024-dpr2-s1: measured maxChannelDelta 35).`,
       removalTrigger: "permanent",
       state: "submitting",
       pixels: {
         "w1024-dpr2-s1": { v138Size: "616x280", kitSize: "616x280", changed: 44, v138Sha256: "0ebf1c09b5feb78bdbf9f33c06ec67c1870a597d8f24b0a90c3765e5a66b133c", kitSha256: "86332af6e407a1b3f3e0d96cb97922297eeba00d9e7f9f6509a17b442d8f89d1" },
+      },
+    },
+    {
+      id: "a32-5-submitting-spinner-arc-w412-dpr2-s0-8",
+      ruling: "A32.5; A87.3 (permanent): w412-dpr2-s0.8 round-mark antialiasing on the Submitting busy spinner arc (y=205..240, x=497..540; 59 px, measured maxChannelDelta 35, busyArc rects equal)",
+      cause: `${A32_5_SPINNER_CAUSE} (w412-dpr2-s0.8: measured maxChannelDelta 35).`,
+      removalTrigger: "permanent",
+      state: "submitting",
+      pixels: {
         "w412-dpr2-s0.8": { v138Size: "616x256", kitSize: "616x256", changed: 59, v138Sha256: "4db5442c78f2b64f4f2137b5adbd8352d2203cbe9c69922aa2342a6a25f9dd03", kitSha256: "2108e8edccc514cb5ec04787399f31ec461f9658083068802d04221cd6a6f01c" },
+      },
+    },
+    {
+      id: "a32-5-submitting-spinner-arc-w412-touch-dpr2-s0-8",
+      ruling: "A32.5; A87.3 (permanent): w412-touch-dpr2-s0.8 round-mark antialiasing on the Submitting busy spinner arc (y=205..240, x=497..540; 43 px, measured maxChannelDelta 32, busyArc rects equal)",
+      cause: `${A32_5_SPINNER_CAUSE} (w412-touch-dpr2-s0.8: measured maxChannelDelta 32).`,
+      removalTrigger: "permanent",
+      state: "submitting",
+      pixels: {
         "w412-touch-dpr2-s0.8": { v138Size: "616x256", kitSize: "616x256", changed: 43, v138Sha256: "ba451aff9ad4d7bd2251ee9e7bf01cf522bccda4fe607aa09d25222dbcfa8912", kitSha256: "5e07182d4be5b3d1307c49ec93fe3877e5316e5e79f5687eb17fc79547871e88" },
+      },
+    },
+    {
+      id: "a32-5-submitting-spinner-arc-w412-touch-dpr2-s1-15",
+      ruling: "A32.5; A87.3 (permanent): w412-touch-dpr2-s1.15 round-mark antialiasing on the Submitting busy spinner arc (y=205..240, x=497..540; 44 px, measured maxChannelDelta 31, busyArc rects equal)",
+      cause: `${A32_5_SPINNER_CAUSE} (w412-touch-dpr2-s1.15: measured maxChannelDelta 31).`,
+      removalTrigger: "permanent",
+      state: "submitting",
+      pixels: {
         "w412-touch-dpr2-s1.15": { v138Size: "616x268", kitSize: "616x268", changed: 44, v138Sha256: "6d1432573f2ad08e6b8a7cca2360b2431ce99fc3b95d3ae4be1510371d7f378c", kitSha256: "75b3ed859e43df9e7fb6586ba6ade91b75f788eb777952380375cde758a5d1c4" },
       },
     },
@@ -396,13 +449,22 @@ export default {
       },
     },
     {
-      id: "a29-a32-5-submitting-fractional-dpr-pixels",
-      ruling: A29_A32_5_RULING,
-      cause: A29_A32_5_CAUSE,
+      id: "a29-a32-5-submitting-w1024-dpr1-5-s1",
+      ruling: A29_A32_5_RULING_15,
+      cause: "Unscaled v1.38 header::after title line (A29) plus busy spinner arc round-mark edge (A32.5) at w1024-dpr1.5-s1 (measured maxChannelDelta 63, busyArc rects equal).",
       removalTrigger: "permanent",
       state: "submitting",
       pixels: {
         "w1024-dpr1.5-s1": { v138Size: "462x210", kitSize: "462x210", changed: 429, v138Sha256: "5c8650af73455daf2b12d4271ba10868ae207c783cbcbcdc54a23b7d8b46da8e", kitSha256: "04ffa2f881e79a50baf295d26abaf6bef4eeeae48a0cd98669e192dee6722e49" },
+      },
+    },
+    {
+      id: "a29-a32-5-submitting-w412-touch-dpr1-25-s1",
+      ruling: A29_A32_5_RULING_125,
+      cause: "Unscaled v1.38 header::after title line (A29) plus busy spinner arc round-mark edge (A32.5) at w412-touch-dpr1.25-s1 (measured maxChannelDelta 31, busyArc rects equal).",
+      removalTrigger: "permanent",
+      state: "submitting",
+      pixels: {
         "w412-touch-dpr1.25-s1": { v138Size: "385x165", kitSize: "385x165", changed: 355, v138Sha256: "ea913df1450dee1029b7214b4e4f4ba446fdde87a90ac800d4d40707d5a75b57", kitSha256: "75d89bd28878a3f8b843709ced4631ed51391b85a47a5a6f6e3b153d46c854dc" },
       },
     },

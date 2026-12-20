@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, inject, useAttrs, useId, useSlots, useTemplateRef } from "vue";
+import { computed, inject, onMounted, useAttrs, useId, useSlots, useTemplateRef, warn } from "vue";
 import { useSelectable } from "../config";
 import {
   dialogDefaults,
@@ -33,11 +33,34 @@ const specimen = inject<boolean>("j3-specimen", false);
 const titleId = useId();
 const surface = useTemplateRef<HTMLElement>("surface");
 
-const resolvedTitle = computed(() => props.title ?? "");
+const resolvedTitle = computed(() => props.title?.trim() ?? "");
+const hasTitle = computed(() => Boolean(resolvedTitle.value));
+const explicitAriaLabel = computed(() => {
+  const raw = attrs["aria-label"] ?? attrs["ariaLabel"];
+  return typeof raw === "string" && raw.trim() ? raw.trim() : undefined;
+});
+const explicitAriaLabelledby = computed(() => {
+  const raw = attrs["aria-labelledby"] ?? attrs["ariaLabelledby"];
+  return typeof raw === "string" && raw.trim() ? raw.trim() : undefined;
+});
+const resolvedLabel = computed(() => props.label?.trim() || explicitAriaLabel.value);
 const widthClass = computed(() => (props.width === "md" || props.width === "lg" ? `j3-dialog--${props.width}` : "j3-dialog--sm"));
 const rootAttrs = computed(() => {
-  const { class: _cls, ...rest } = attrs;
+  const {
+    class: _cls,
+    "aria-label": _ariaLabel,
+    ariaLabel: _ariaLabelCamel,
+    "aria-labelledby": _ariaLabelledby,
+    ariaLabelledby: _ariaLabelledbyCamel,
+    ...rest
+  } = attrs;
   return rest;
+});
+
+onMounted(() => {
+  if (!hasTitle.value && !resolvedLabel.value && !explicitAriaLabelledby.value) {
+    warn("J3Dialog: a dialog needs an accessible name. Set title or label, or pass aria-label or aria-labelledby.");
+  }
 });
 
 function openDialog(): void {
@@ -52,6 +75,7 @@ const {
   bodyUnderflow,
   isBusyNow,
   requestDismiss,
+  onClose,
   onPointerDown,
   onClick,
   onCancel,
@@ -65,6 +89,10 @@ const {
   surface,
   emitClose: close,
 });
+
+function dismissClose(): void {
+  requestDismiss("close");
+}
 
 const capture = useDrag();
 
@@ -111,8 +139,10 @@ defineExpose<J3DialogMethods>({ open: openDialog, close });
     data-j3-cmp="J3Dialog"
     v-bind="rootAttrs"
     :role="specimen ? undefined : 'dialog'"
-    :aria-labelledby="titleId"
+    :aria-labelledby="explicitAriaLabelledby ?? (hasTitle ? titleId : undefined)"
+    :aria-label="explicitAriaLabelledby || hasTitle ? undefined : (resolvedLabel || undefined)"
     :aria-modal="specimen ? undefined : 'true'"
+    :aria-busy="busy ? 'true' : undefined"
     :class="[
       'j3-dialog',
       widthClass,
@@ -123,6 +153,7 @@ defineExpose<J3DialogMethods>({ open: openDialog, close });
       },
     ]"
     :data-j3-selectable="String(selectable)"
+    @close="onClose"
     @pointerdown="onPointerDown"
     @click="onClick"
     @cancel="onCancel"
@@ -133,28 +164,36 @@ defineExpose<J3DialogMethods>({ open: openDialog, close });
         :class="['j3-dialog-header', { 'j3-dialog-header--actions': Boolean(slots['header-actions']) }]"
         @pointerdown="onHeaderPointerDown"
       >
-        <h3 :id="titleId" class="j3-dialog-title">{{ resolvedTitle }}</h3>
+        <h3 v-if="hasTitle" :id="titleId" class="j3-dialog-title">{{ resolvedTitle }}</h3>
+        <span v-else class="j3-dialog-title" aria-hidden="true" />
         <div v-if="slots['header-actions']" class="j3-dialog-header-actions">
-          <slot name="header-actions" :close="close" />
+          <slot name="header-actions" :close="dismissClose" />
         </div>
         <J3Button
           class="j3-dialog-close"
           variant="tertiary"
           icon="close"
           aria-label="Close dialog"
-          @click="requestDismiss('close')"
+          @click="dismissClose"
         />
       </header>
       <J3ScrollArea
         :class="['j3-dialog-body', { 'j3-dialog-body--underflow': bodyUnderflow }]"
-        :label="resolvedTitle || 'Dialog'"
+        :label="resolvedTitle || resolvedLabel || 'Dialog'"
         :selectable="selectable"
       >
         <slot />
       </J3ScrollArea>
       <footer v-if="slots.footer" class="j3-dialog-footer">
-        <slot name="footer" :close="close" />
+        <slot name="footer" :close="dismissClose" />
       </footer>
     </div>
+    <span
+      v-if="!specimen"
+      class="j3-dialog-sr"
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+    >{{ open && busy ? "Working" : "" }}</span>
   </component>
 </template>

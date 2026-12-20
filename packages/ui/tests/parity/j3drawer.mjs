@@ -20,14 +20,12 @@ const A87_2_RULING =
   "A87.2: v1.38 defect: modal content overflows its frame at high text scale (star 156, WCAG 1.4.4); kit constrains content to the frame with nothing clipped, close button inside frame and reachable, and scrollable body (verified in dialog-drawer.spec.mjs)";
 const A87_2_CAUSE =
   "v1.38 drawer content overflows its 120 px stage frame at text scale 1.3 and 2 (122-152 px) while kit clamps content cleanly to 118 px inside the frame (WCAG 1.4.4).";
-const A67_A77_CLOSE_RULING =
-  "A67; A77 (permanent): DPR 2 Skia glyph-edge antialiasing on the header close X glyph tips (y=39..62, x=186..209; 14 px, maxChannelDelta <= 13)";
 const A67_A77_CLOSE_CAUSE =
-  "Skia antialiasing of identical close-icon SVG glyph tips on w412-touch DPR 2 (y=39..62, x=186..209; 14 px, maxChannelDelta <= 13).";
+  "Skia antialiasing of identical close-icon SVG glyph tips on w412-touch DPR 2 (y=39..62, x=186..209; closeGlyph rects equal).";
 const A29_A67_BORDER_RULING =
-  "A29; A67 (permanent): DPR 1.5 header::after title line (A29, y=66, 130 px) plus 1 px top drawer frame border subpixel edge (A67, y=7 x=7..184, 178 px; total 308 px, maxChannelDelta <= 63)";
+  "A29; A67 (permanent): DPR 1.5 header::after title line (A29, y=66, 130 px) plus 1 px top drawer frame border subpixel edge (A67, y=7 x=7..184, 178 px; total 308 px, measured maxChannelDelta 63)";
 const A29_A67_BORDER_CAUSE =
-  "Unscaled v1.38 header::after title line (A29, 130 px) plus 1 px top frame border edge (A67, 178 px) on leftSide desktop DPR 1.5 at s0.8/s1 (maxChannelDelta <= 63).";
+  "Unscaled v1.38 header::after title line (A29, 130 px) plus 1 px top frame border edge (A67, 178 px) on leftSide desktop DPR 1.5 at s0.8/s1 (measured maxChannelDelta 63).";
 
 const LINE_HEIGHT_SCALES = [
   [0.8, "s0-8", "16.64px", "14.4px"],
@@ -45,6 +43,7 @@ const A87_1_ENTRIES = buildA87DialogButtonEntries([
     { id: `a87-1-close-border-${side}-color`, ruling: A87_1_RULING, cause: A87_1_CLOSE_CAUSE, removalTrigger: 450, state: "*", part: "close", property: `border-${side}-color`, v138: "rgb(255, 162, 167)", kit: "rgba(0, 0, 0, 0)" },
   ]),
   { id: "a87-1-close-color", ruling: A87_1_RULING, cause: A87_1_CLOSE_CAUSE, removalTrigger: 450, state: "*", part: "close", property: "color", v138: "rgb(255, 162, 167)", kit: "rgb(233, 148, 153)" },
+  { id: "a87-1-close-glyph-color", ruling: A87_1_RULING, cause: A87_1_CLOSE_CAUSE, removalTrigger: 450, state: "*", part: "closeGlyph", property: "color", v138: "rgb(255, 162, 167)", kit: "rgb(233, 148, 153)" },
 ]);
 
 export default {
@@ -69,6 +68,7 @@ export default {
     header: ":scope > div > header",
     title: ":scope > div > header > h3",
     close: ":scope > div > header > button",
+    closeGlyph: ":scope > div > header > button svg",
     body: ":is(.scrolled, .j3-scroll-area-content)",
     text: ":is(.scrolled, .j3-scroll-area-content) > small",
   },
@@ -203,13 +203,22 @@ export default {
       },
     },
     {
-      id: "a67-a77-right-side-close-glyph-dpr2-pixels",
-      ruling: A67_A77_CLOSE_RULING,
-      cause: A67_A77_CLOSE_CAUSE,
+      id: "a67-a77-right-side-close-glyph-w412-touch-dpr2-s0-8",
+      ruling: "A67; A77; A87.3 (permanent): w412-touch-dpr2-s0.8 Skia glyph-edge antialiasing on the header close X glyph tips (y=39..62, x=186..209; 14 px, measured maxChannelDelta 13, closeGlyph rects equal)",
+      cause: `${A67_A77_CLOSE_CAUSE} (w412-touch-dpr2-s0.8: measured maxChannelDelta 13).`,
       removalTrigger: "permanent",
       state: "rightSide",
       pixels: {
         "w412-touch-dpr2-s0.8": { v138Size: "256x204", kitSize: "256x204", changed: 14, v138Sha256: "c85939965215ae79548a1d11261ce80206c7c8951e8b77d43a0614146b254e4a", kitSha256: "35a188bc71372ab859000372b66356e05b5d11ba18322eb5707ae492f90e0dcb" },
+      },
+    },
+    {
+      id: "a67-a77-right-side-close-glyph-w412-touch-dpr2-s1-3",
+      ruling: "A67; A77; A87.3 (permanent): w412-touch-dpr2-s1.3 Skia glyph-edge antialiasing on the header close X glyph tips (y=39..62, x=186..209; 14 px, measured maxChannelDelta 13, closeGlyph rects equal)",
+      cause: `${A67_A77_CLOSE_CAUSE} (w412-touch-dpr2-s1.3: measured maxChannelDelta 13).`,
+      removalTrigger: "permanent",
+      state: "rightSide",
+      pixels: {
         "w412-touch-dpr2-s1.3": { v138Size: "256x204", kitSize: "256x204", changed: 14, v138Sha256: "63de30d2127067788b4208f6b5ef584036a651efa11a08386937a92ac7c22b1d", kitSha256: "829d41c7f5ae65ccd97572a9ebfeb4b7616138ffa7a4e841140602207a90cb87" },
       },
     },

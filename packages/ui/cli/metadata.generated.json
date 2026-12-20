@@ -1421,6 +1421,7 @@
     "j3-dialog-footer",
     "j3-dialog-header",
     "j3-dialog-header-actions",
+    "j3-dialog-sr",
     "j3-dialog-title",
     "j3-diff-line",
     "j3-diff-line--add",

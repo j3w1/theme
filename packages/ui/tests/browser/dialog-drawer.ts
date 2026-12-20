@@ -7,6 +7,7 @@ const openBusy = ref(false);
 const busySubmitting = ref(true);
 const openLong = ref(false);
 const openRightDrawer = ref(false);
+const openRightDrawerLong = ref(false);
 const openLeftDrawer = ref(false);
 const openPersistentDrawer = ref(false);
 const openReducedDialog = ref(false);
@@ -61,6 +62,34 @@ createApp(() => [
         { id: "specimen-drawer-left", open: true, side: "left", title: "Left" },
         { default: () => h(J3Text, { kind: "small", text: "320 px" }) },
       ),
+      h(
+        J3Drawer,
+        {
+          id: "specimen-drawer-right-scroll",
+          open: true,
+          side: "right",
+          title: "Right",
+          style: "width: 120px; height: 240px;",
+        },
+        {
+          default: () =>
+            Array.from({ length: 20 }, (_, i) => h("p", { style: "margin: 0 0 6px" }, `Right item ${i + 1}`)),
+        },
+      ),
+      h(
+        J3Drawer,
+        {
+          id: "specimen-drawer-left-scroll",
+          open: true,
+          side: "left",
+          title: "Left",
+          style: "width: 120px; height: 240px;",
+        },
+        {
+          default: () =>
+            Array.from({ length: 20 }, (_, i) => h("p", { style: "margin: 0 0 6px" }, `Left item ${i + 1}`)),
+        },
+      ),
     ]),
 
     // Live triggers and a background target to verify dim presses never leak behind the modal (#190).
@@ -70,6 +99,7 @@ createApp(() => [
       h(J3Button, { id: "open-busy", onClick: () => { busySubmitting.value = true; openBusy.value = true; } }, () => "Open busy"),
       h(J3Button, { id: "open-long", onClick: () => { openLong.value = true; } }, () => "Open long"),
       h(J3Button, { id: "open-right-drawer", onClick: () => { openRightDrawer.value = true; } }, () => "Open right drawer"),
+      h(J3Button, { id: "open-right-drawer-long", onClick: () => { openRightDrawerLong.value = true; } }, () => "Open long right drawer"),
       h(J3Button, { id: "open-left-drawer", onClick: () => { openLeftDrawer.value = true; } }, () => "Open left drawer"),
       h(J3Button, { id: "open-persistent-drawer", onClick: () => { openPersistentDrawer.value = true; } }, () => "Open persistent drawer"),
       h(
@@ -174,6 +204,24 @@ createApp(() => [
         footer: ({ close }: { close: () => void }) => [
           h(J3Button, { id: "drawer-right-reset", variant: "tertiary", onClick: close }, () => "Reset"),
           h(J3Button, { id: "drawer-right-apply", variant: "primary", onClick: close }, () => "Apply"),
+        ],
+      },
+    ),
+
+    h(
+      J3Drawer,
+      {
+        id: "live-drawer-right-long",
+        open: openRightDrawerLong.value,
+        side: "right",
+        title: "Filters and options",
+        "onUpdate:open": (v: boolean) => { openRightDrawerLong.value = v; },
+      },
+      {
+        default: () => Array.from({ length: 30 }, (_, i) => h("p", { style: "margin: 0 0 8px" }, `Filter option ${i + 1}`)),
+        footer: ({ close }: { close: () => void }) => [
+          h(J3Button, { id: "drawer-right-long-reset", variant: "tertiary", onClick: close }, () => "Reset"),
+          h(J3Button, { id: "drawer-right-long-apply", variant: "primary", onClick: close }, () => "Apply"),
         ],
       },
     ),

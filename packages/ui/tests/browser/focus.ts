@@ -48,15 +48,12 @@ const paletteItems = Array.from({ length: 24 }, (_, index) => ({
   details: `Action ${index + 1}`,
 }));
 const paletteOpen = ref(false);
-const dialogOpen = ref(false);
-const drawerOpen = ref(false);
-(window as unknown as {
-  __setFocusPaletteOpen?: (value: boolean) => void;
-  __setFocusDialogOpen?: (value: boolean) => void;
-  __setFocusDrawerOpen?: (value: boolean) => void;
-}).__setFocusPaletteOpen = (value) => {
+(window as unknown as { __setFocusPaletteOpen?: (value: boolean) => void }).__setFocusPaletteOpen = (value) => {
   paletteOpen.value = value;
 };
+// C2 components (C2 coordinator): dialog and drawer focus fixture setters.
+const dialogOpen = ref(false);
+const drawerOpen = ref(false);
 (window as unknown as { __setFocusDialogOpen?: (value: boolean) => void }).__setFocusDialogOpen = (value) => {
   dialogOpen.value = value;
 };

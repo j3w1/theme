@@ -936,6 +936,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- |
 | `open` | `boolean` | No | `false` |
 | `title` | `string` | No | — |
+| `label` | `string` | No | — |
 | `width` | `"sm" \| "md" \| "lg"` | No | `"sm"` |
 | `persistent` | `boolean` | No | `false` |
 | `busy` | `boolean` | No | `false` |
