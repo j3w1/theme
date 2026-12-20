@@ -888,8 +888,8 @@
     --_j3-prose-zebra: var(--color-v5-zebra);
     --_j3-prose-focus: var(--color-v5-focus);
     --_j3-prose-measure: var(--measure);
-    --_j3-prose-hair: var(--hair);
-    --_j3-prose-underline: var(--link-underline-width);
+    --_j3-prose-hair: var(--_j3-prose-pixel, var(--hair));
+    --_j3-prose-underline: var(--_j3-prose-pixel, var(--link-underline-width));
     --_j3-prose-icon-gap: var(--v5-size-link-icon-gap);
     --_j3-prose-ring: var(--v5-size-hair);
     --_j3-prose-h1: var(--v5-type-font-h1);
@@ -1087,7 +1087,7 @@
       position: absolute;
       inset: auto 0 0;
       z-index: 2;
-      height: var(--_j3-prose-hair);
+      height: var(--v5-size-hair);
       background: var(--_j3-prose-header-line);
       pointer-events: none;
     }
@@ -1099,7 +1099,8 @@
       inset-inline-start: -1.5px;
       z-index: 2;
       width: 3px;
-      background: linear-gradient(to right, transparent 1px, var(--_j3-prose-header-separator) 1px 2px, transparent 2px);
+      --_j3-prose-stop: calc(1px + var(--_j3-prose-hair));
+      background: linear-gradient(to right, transparent 1px, var(--_j3-prose-header-separator) 1px var(--_j3-prose-stop), transparent var(--_j3-prose-stop));
       pointer-events: none;
     }
     :scope.j3-prose tbody:has(tr:nth-child(6)) tr:nth-child(even),
