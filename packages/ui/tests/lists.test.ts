@@ -826,7 +826,7 @@ describe("Review a4 regressions (a4.1-a4.6, a4.10-a4.11)", () => {
     wrapper.unmount();
   });
 
-  it("a4.5: disabled rows make slotted controls in leading/trailing/actions inert while keeping static text accessible", async () => {
+  it("a4.5: disabled rows block slotted controls in leading/trailing/actions while keeping static text accessible", async () => {
     const disabled = ref(true);
     const Host = defineComponent({
       setup() {
@@ -845,15 +845,21 @@ describe("Review a4 regressions (a4.1-a4.6, a4.10-a4.11)", () => {
     // Static text containers must NOT be inert (AT can still read title/meta)
     expect(wrapper.get(".j3-row-content").attributes("inert")).toBeUndefined();
     expect((wrapper.get(".j3-row-content").element as HTMLElement).inert).not.toBe(true);
-    // Slotted interactive controls in leading & trailing MUST be inert
-    expect((wrapper.get("#lead-cb").element as HTMLElement).inert).toBe(true);
-    expect((wrapper.get("#trail-sel").element as HTMLElement).inert).toBe(true);
+    // Slotted interactive controls in leading & trailing are removed from tab order and cannot hold focus
+    const cb = wrapper.get("#lead-cb").element as HTMLElement;
+    const sel = wrapper.get("#trail-sel").element as HTMLElement;
+    expect(cb.getAttribute("tabindex")).toBe("-1");
+    expect(sel.getAttribute("tabindex")).toBe("-1");
+    cb.focus();
+    expect(document.activeElement).not.toBe(cb);
+    sel.focus();
+    expect(document.activeElement).not.toBe(sel);
 
     // Toggling disabled back to false restores them cleanly
     disabled.value = false;
     await nextTick();
-    expect((wrapper.get("#lead-cb").element as HTMLElement).inert).toBe(false);
-    expect((wrapper.get("#trail-sel").element as HTMLElement).inert).toBe(false);
+    expect(cb.getAttribute("tabindex")).toBeNull();
+    expect(sel.getAttribute("tabindex")).toBeNull();
     wrapper.unmount();
   });
 
@@ -905,5 +911,166 @@ describe("Review a4 regressions (a4.1-a4.6, a4.10-a4.11)", () => {
     } finally {
       window.matchMedia = origMatchMedia;
     }
+  });
+});
+
+describe("Review a5 regressions (a5.1-a5.3, a5.5)", () => {
+  it("a5.1: latches drag cancellation on mid-drag mutation even if original order is restored, and handles NaN items", async () => {
+    const a = { id: "a", label: "A" };
+    const b = { id: "b", label: "B" };
+    const c = { id: "c", label: "C" };
+    const d = { id: "d", label: "D" };
+    const items = ref<unknown[]>([a, b, c, d]);
+    const reorders: unknown[] = [];
+    const Host = defineComponent({
+      setup() {
+        return () =>
+          h(J3List, {
+            items: items.value,
+            sortable: true,
+            onReorder: (payload: unknown) => reorders.push(payload),
+          });
+      },
+    });
+    const wrapper = mount(Host, { attachTo: document.body });
+    const setRects = () => {
+      wrapper.findAll(".j3-sort-row").forEach((row, idx) => {
+        row.element.getBoundingClientRect = () => ({
+          top: idx * 40,
+          bottom: (idx + 1) * 40,
+          left: 0,
+          right: 200,
+          width: 200,
+          height: 40,
+          x: 0,
+          y: idx * 40,
+          toJSON: () => ({}),
+        });
+      });
+    };
+    setRects();
+    const grip1 = wrapper.findAll("button.j3-sort-grip")[1].element as HTMLElement;
+    let captured: number | null = null;
+    grip1.setPointerCapture = (id: number) => { captured = id; };
+    grip1.hasPointerCapture = (id: number) => captured === id;
+    grip1.releasePointerCapture = () => { captured = null; };
+    grip1.dispatchEvent(new PointerEvent("pointerdown", { button: 0, pointerId: 21, clientY: 60, bubbles: true }));
+    grip1.dispatchEvent(new PointerEvent("pointermove", { pointerId: 21, clientY: 100, bubbles: true }));
+    // Mutate mid-drag, move, then restore original order and move again before pointerup
+    items.value = [b, c, d];
+    await nextTick();
+    grip1.dispatchEvent(new PointerEvent("pointermove", { pointerId: 21, clientY: 100, bubbles: true }));
+    items.value = [a, b, c, d];
+    await nextTick();
+    setRects();
+    grip1.dispatchEvent(new PointerEvent("pointermove", { pointerId: 21, clientY: 100, bubbles: true }));
+    grip1.dispatchEvent(new PointerEvent("pointerup", { pointerId: 21, clientY: 100, bubbles: true }));
+    await nextTick();
+    expect(reorders).toEqual([]);
+
+    // Unchanged list containing NaN still commits normally via Object.is equality
+    items.value = [Number.NaN, "X", "Y"];
+    await nextTick();
+    setRects();
+    const grip0 = wrapper.findAll("button.j3-sort-grip")[0].element as HTMLElement;
+    grip0.setPointerCapture = (id: number) => { captured = id; };
+    grip0.hasPointerCapture = (id: number) => captured === id;
+    grip0.releasePointerCapture = () => { captured = null; };
+    grip0.dispatchEvent(new PointerEvent("pointerdown", { button: 0, pointerId: 22, clientY: 10, bubbles: true }));
+    grip0.dispatchEvent(new PointerEvent("pointermove", { pointerId: 22, clientY: 60, bubbles: true }));
+    grip0.dispatchEvent(new PointerEvent("pointerup", { pointerId: 22, clientY: 60, bubbles: true }));
+    await nextTick();
+    expect(reorders).toHaveLength(1);
+    wrapper.unmount();
+  });
+
+  it("a5.2: disabled rows disable native <details><summary> and controls dynamically added by slotted child components", async () => {
+    const showLateBtn = ref(false);
+    const ChildSlot = defineComponent({
+      setup() {
+        return () =>
+          h("div", [
+            h("details", { id: "row-details" }, [h("summary", { id: "row-summary" }, "More info"), h("p", "Body")]),
+            showLateBtn.value ? h("button", { id: "late-child-btn", type: "button" }, "Late") : null,
+          ]);
+      },
+    });
+    const wrapper = mount(J3ListRow, {
+      props: { title: "Frozen", disabled: true },
+      slots: { default: () => h(ChildSlot) },
+      attachTo: document.body,
+    });
+    await nextTick();
+    const summary = wrapper.get("#row-summary").element as HTMLElement;
+    expect(summary.getAttribute("tabindex")).toBe("-1");
+    summary.focus();
+    expect(document.activeElement).not.toBe(summary);
+    summary.click();
+    expect((wrapper.get("#row-details").element as HTMLDetailsElement).open).toBe(false);
+
+    // Child component updates independently without updating RowCore
+    showLateBtn.value = true;
+    await nextTick();
+    await new Promise((r) => setTimeout(r, 0));
+    const lateBtn = wrapper.get("#late-child-btn").element as HTMLElement;
+    expect(lateBtn.getAttribute("tabindex")).toBe("-1");
+    lateBtn.focus();
+    expect(document.activeElement).not.toBe(lateBtn);
+    wrapper.unmount();
+  });
+
+  it("a5.3: enabling a disabled row preserves an owner's independent inert=true set while the row was disabled", async () => {
+    const rowDisabled = ref(true);
+    const btnInert = ref(false);
+    const Host = defineComponent({
+      setup() {
+        return () =>
+          h(
+            J3ListRow,
+            { title: "Row", disabled: rowDisabled.value },
+            {
+              leading: () => h("button", { id: "owner-btn", type: "button", inert: btnInert.value || undefined }, "Act"),
+            },
+          );
+      },
+    });
+    const wrapper = mount(Host, { attachTo: document.body });
+    const btn = wrapper.get("#owner-btn").element as HTMLElement;
+    // Owner sets inert=true while the row is disabled
+    btnInert.value = true;
+    await nextTick();
+    // Row becomes enabled — owner's inert=true MUST remain intact
+    rowDisabled.value = false;
+    await nextTick();
+    expect(btn.inert).toBe(true);
+    wrapper.unmount();
+  });
+
+  it("a5.5: J3List does not jump grip focus to an adjacent same-label keyed item when swap is rejected", async () => {
+    const items = ref([
+      { id: "1", label: "Same" },
+      { id: "2", label: "Same" },
+      { id: "3", label: "Other" },
+    ]);
+    const Host = defineComponent({
+      setup() {
+        return () =>
+          h(J3List, {
+            items: items.value,
+            sortable: true,
+            onReorder: () => {
+              // Reject the swap of 1 and 2, but mutate item 3 in place
+              items.value.splice(2, 1, { id: "4", label: "Replaced" });
+            },
+          });
+      },
+    });
+    const wrapper = mount(Host, { attachTo: document.body });
+    const grips = wrapper.findAll("button.j3-sort-grip");
+    (grips[0].element as HTMLElement).focus();
+    await grips[0].trigger("keydown", { key: "ArrowDown" });
+    await nextTick();
+    expect(document.activeElement).toBe(grips[0].element);
+    wrapper.unmount();
   });
 });

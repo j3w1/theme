@@ -2687,7 +2687,7 @@
     z-index: 2;
   }
 
-  @media (hover: hover) {
+  @media (hover: hover) and (forced-colors: none) {
     .j3-list-row.j3-row-has-action:not([aria-disabled="true"]):has(> .j3-row-action:hover),
     .j3-activity-row.j3-row-has-action:not([aria-disabled="true"]):has(> .j3-row-action:hover) {
       background-color: var(--color-v5-hover);
@@ -2751,18 +2751,18 @@
       background-color: Highlight;
       color: HighlightText;
     }
-    .j3-list-row--active:not([aria-disabled="true"]) > .j3-row-content > strong,
-    .j3-activity-row--active:not([aria-disabled="true"]) > .j3-row-content > strong,
-    .j3-list-row--active:not([aria-disabled="true"]) > .j3-row-content > small,
-    .j3-activity-row--active:not([aria-disabled="true"]) > .j3-row-content > small,
-    .j3-list-row--active:not([aria-disabled="true"]) > .j3-row-content > span,
-    .j3-activity-row--active:not([aria-disabled="true"]) > .j3-row-content > span,
-    .j3-list-row--active:not([aria-disabled="true"]) > .j3-end,
-    .j3-activity-row--active:not([aria-disabled="true"]) > .j3-end,
-    .j3-list-row--active:not([aria-disabled="true"]) > .j3-end > small,
-    .j3-activity-row--active:not([aria-disabled="true"]) > .j3-end > small,
-    .j3-list-row--active:not([aria-disabled="true"]) > :is([data-j3-cmp="J3Icon"], svg),
-    .j3-activity-row--active:not([aria-disabled="true"]) > :is([data-j3-cmp="J3Icon"], svg) {
+    .j3-list-row.j3-list-row--active:not([aria-disabled="true"]) > .j3-row-content > strong,
+    .j3-activity-row.j3-activity-row--active:not([aria-disabled="true"]) > .j3-row-content > strong,
+    .j3-list-row.j3-list-row--active:not([aria-disabled="true"]) > .j3-row-content > small,
+    .j3-activity-row.j3-activity-row--active:not([aria-disabled="true"]) > .j3-row-content > small,
+    .j3-list-row.j3-list-row--active:not([aria-disabled="true"]) > .j3-row-content > span,
+    .j3-activity-row.j3-activity-row--active:not([aria-disabled="true"]) > .j3-row-content > span,
+    .j3-list-row.j3-list-row--active:not([aria-disabled="true"]) > .j3-end,
+    .j3-activity-row.j3-activity-row--active:not([aria-disabled="true"]) > .j3-end,
+    .j3-list-row.j3-list-row--active:not([aria-disabled="true"]) > .j3-end > small,
+    .j3-activity-row.j3-activity-row--active:not([aria-disabled="true"]) > .j3-end > small,
+    .j3-list-row.j3-list-row--active:not([aria-disabled="true"]) > :is([data-j3-cmp="J3Icon"], svg),
+    .j3-activity-row.j3-activity-row--active:not([aria-disabled="true"]) > :is([data-j3-cmp="J3Icon"], svg) {
       color: HighlightText;
     }
   }

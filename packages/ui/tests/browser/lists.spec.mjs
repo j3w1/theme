@@ -155,9 +155,9 @@ test(
   verification({
     component: "j3listrow",
     category: "appearance",
-    states: ["default", "hover", "focus-visible", "unread", "disabled"],
-    variants: ["J3ListRow", "J3ActivityRow", "href-safe", "href-refused"],
-    note: "Chromium verification of standalone J3ListRow and J3ActivityRow computed styles, clickable hover lift, A31 disabled no-hover-lift, keyboard focus ring, and F01 URL safety.",
+    states: ["default", "hover", "focus-visible", "unread", "disabled", "active+disabled"],
+    variants: ["J3ListRow", "J3ActivityRow", "href-safe", "href-refused", "forced-colors"],
+    note: "Chromium verification of standalone J3ListRow and J3ActivityRow computed styles, clickable hover lift, A31 disabled no-hover-lift, disabled slotted controls, forced-colors active vs active+disabled contrast, keyboard focus ring, and F01 URL safety.",
   }),
   async ({ page }) => {
     const root = await fixture(page);
@@ -231,32 +231,51 @@ test(
     await root.locator("#row-trailing-select").selectOption("urgent");
     await expect(root.locator("#lists-event")).toHaveText("select:urgent");
 
-    // Disabled row keeps static text exposed while slotted leading/trailing controls are inert and unreachable (a4.5)
+    // Disabled row keeps static text exposed while slotted leading/trailing controls are unreachable via Tab/focus (a4.5, a5.2)
     await expect(root.locator("#row-disabled-controls .j3-row-content")).not.toHaveAttribute("inert", "");
-    const disabledControlsInert = await page.evaluate(() => {
+    const disabledControlsBlocked = await page.evaluate(() => {
       const cb = document.getElementById("row-disabled-lead-check");
       const sel = document.getElementById("row-disabled-trailing-select");
       cb?.focus();
       const cbFocused = document.activeElement === cb;
       sel?.focus();
       const selFocused = document.activeElement === sel;
-      return { cbInert: cb?.inert, selInert: sel?.inert, cbFocused, selFocused };
-    });
-    expect(disabledControlsInert).toEqual({ cbInert: true, selInert: true, cbFocused: false, selFocused: false });
-
-    // Forced-colors active+disabled row does not force HighlightText onto transparent background (a4.6)
-    await page.emulateMedia({ forcedColors: "active" });
-    const fcStyles = await page.evaluate(() => {
-      const activeEnabled = getComputedStyle(document.querySelector("#row-active-standalone"));
-      const activeDisabled = getComputedStyle(document.querySelector("#row-active-disabled"));
       return {
-        enabledBg: activeEnabled.backgroundColor,
-        enabledColor: activeEnabled.color,
-        disabledBg: activeDisabled.backgroundColor,
-        disabledColor: activeDisabled.color,
+        cbTabIndex: cb?.getAttribute("tabindex"),
+        selTabIndex: sel?.getAttribute("tabindex"),
+        cbFocused,
+        selFocused,
       };
     });
-    expect(fcStyles.disabledColor).not.toBe(fcStyles.disabledBg);
+    expect(disabledControlsBlocked).toEqual({
+      cbTabIndex: "-1",
+      selTabIndex: "-1",
+      cbFocused: false,
+      selFocused: false,
+    });
+
+    // Forced-colors: enabled active row opts into Highlight/HighlightText; active+disabled follows system palette (a4.6, a5.4)
+    await page.emulateMedia({ forcedColors: "active" });
+    const fcProbe = await page.evaluate(() => {
+      const probe = document.createElement("div");
+      probe.style.cssText = "forced-color-adjust:none;background-color:Highlight;color:HighlightText;position:absolute;visibility:hidden";
+      document.body.appendChild(probe);
+      const probeCs = getComputedStyle(probe);
+      const highlightBg = probeCs.backgroundColor;
+      const highlightText = probeCs.color;
+      probe.remove();
+      const normalStrong = document.querySelector("#row-interactive .j3-row-content > strong");
+      return { highlightBg, highlightText, normalStrongColor: getComputedStyle(normalStrong).color };
+    });
+    const activeEnabled = root.locator("#row-active-standalone");
+    const activeDisabled = root.locator("#row-active-disabled");
+    await expect(activeEnabled).toHaveCSS("forced-color-adjust", "none");
+    await expect(activeEnabled).toHaveCSS("background-color", fcProbe.highlightBg);
+    await expect(activeEnabled).toHaveCSS("color", fcProbe.highlightText);
+    await expect(activeEnabled.locator(".j3-row-content > strong")).toHaveCSS("color", fcProbe.highlightText);
+    await expect(activeDisabled).toHaveCSS("forced-color-adjust", "auto");
+    await expect(activeDisabled).not.toHaveCSS("background-color", fcProbe.highlightBg);
+    await expect(activeDisabled.locator(".j3-row-content > strong")).toHaveCSS("color", fcProbe.normalStrongColor);
     await page.emulateMedia({ forcedColors: "none" });
 
     // Safe vs refused href

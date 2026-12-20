@@ -88,33 +88,85 @@ export default /* @__PURE__ */ defineComponent({
     const selectable = useSelectable("content", () => props.selectable);
     const rowActions = useRowActions();
     const rootRef = ref<HTMLElement | null>(null);
-    const inertedControls = new Set<HTMLElement>();
+    const savedTabindex = new Map<HTMLElement, string | null>();
+    let observer: MutationObserver | null = null;
+    let syncing = false;
     let hadActions = false;
 
     const CONTROL_SELECTOR =
-      'button:not(.j3-row-action):not(.j3-row-more), input, select, textarea, a[href]:not(.j3-row-action), [tabindex]:not([tabindex="-1"]), [contenteditable]:not([contenteditable="false"])';
+      'button:not(.j3-row-action):not(.j3-row-more), input, select, textarea, a[href]:not(.j3-row-action), summary, area[href], audio[controls], video[controls], iframe, object, embed, [tabindex]:not([tabindex="-1"]), [contenteditable]:not([contenteditable="false"])';
+
+    function restoreTabindex(el: HTMLElement, prev: string | null): void {
+      if (prev === null) el.removeAttribute("tabindex");
+      else el.setAttribute("tabindex", prev);
+    }
+
+    function stopObserving(): void {
+      observer?.disconnect();
+      observer = null;
+    }
 
     function syncDisabledControls(): void {
       const root = rootRef.value;
       if (!root) return;
-      if (!props.disabled) {
-        for (const el of inertedControls) el.inert = false;
-        inertedControls.clear();
-        return;
-      }
-      const current = new Set(root.querySelectorAll<HTMLElement>(CONTROL_SELECTOR));
-      for (const el of inertedControls) {
-        if (!current.has(el)) {
-          el.inert = false;
-          inertedControls.delete(el);
+      syncing = true;
+      try {
+        if (!props.disabled) {
+          stopObserving();
+          for (const [el, prev] of savedTabindex) restoreTabindex(el, prev);
+          savedTabindex.clear();
+          return;
         }
-      }
-      for (const el of current) {
-        if (!el.inert) {
-          el.inert = true;
-          inertedControls.add(el);
+        const current = new Set(root.querySelectorAll<HTMLElement>(CONTROL_SELECTOR));
+        for (const [el, prev] of savedTabindex) {
+          if (!current.has(el) && !root.contains(el)) {
+            restoreTabindex(el, prev);
+            savedTabindex.delete(el);
+          }
         }
+        for (const el of current) {
+          if (!savedTabindex.has(el)) {
+            savedTabindex.set(el, el.getAttribute("tabindex"));
+          }
+          if (el.getAttribute("tabindex") !== "-1") {
+            el.setAttribute("tabindex", "-1");
+          }
+        }
+        if (!observer && typeof MutationObserver === "function") {
+          observer = new MutationObserver((records) => {
+            if (syncing || !props.disabled) return;
+            for (const rec of records) {
+              if (rec.type === "attributes" && rec.attributeName === "tabindex" && rec.target instanceof HTMLElement) {
+                const nextAttr = rec.target.getAttribute("tabindex");
+                if (nextAttr !== "-1") savedTabindex.set(rec.target, nextAttr);
+              }
+            }
+            syncDisabledControls();
+          });
+          observer.observe(root, {
+            childList: true,
+            subtree: true,
+            attributes: true,
+            attributeFilter: ["tabindex", "href", "contenteditable", "controls"],
+          });
+        }
+      } finally {
+        syncing = false;
       }
+    }
+
+    function onDisabledFocusin(event: FocusEvent): void {
+      if (!props.disabled) return;
+      const target = event.target as HTMLElement | null;
+      if (target && target !== rootRef.value && typeof target.blur === "function") {
+        target.blur();
+      }
+    }
+
+    function onDisabledBlock(event: Event): void {
+      if (!props.disabled) return;
+      event.preventDefault();
+      event.stopPropagation();
     }
 
     onMounted(syncDisabledControls);
@@ -123,8 +175,11 @@ export default /* @__PURE__ */ defineComponent({
       syncDisabledControls();
     });
     onBeforeUnmount(() => {
-      for (const el of inertedControls) el.inert = false;
-      inertedControls.clear();
+      stopObserving();
+      syncing = true;
+      for (const [el, prev] of savedTabindex) restoreTabindex(el, prev);
+      savedTabindex.clear();
+      syncing = false;
     });
 
     function onActionClick(event: MouseEvent): void {
@@ -261,6 +316,9 @@ export default /* @__PURE__ */ defineComponent({
           onTouchstart: !props.disabled && hasActions ? rowActions.onTouchstart : undefined,
           onTouchend: !props.disabled && hasActions ? rowActions.onTouchend : undefined,
           onTouchcancel: rowActions.onTouchcancel,
+          onFocusinCapture: props.disabled ? onDisabledFocusin : undefined,
+          onClickCapture: props.disabled ? onDisabledBlock : undefined,
+          onKeydownCapture: props.disabled ? onDisabledBlock : undefined,
         },
         [leading, content, trailing, action, moreToggle, actionsEl],
       );

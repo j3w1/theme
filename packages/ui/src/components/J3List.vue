@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, useSlots } from "vue";
+import { computed, nextTick, onBeforeUnmount, ref, useSlots, watch } from "vue";
 import { useSelectable } from "../config";
 import type { J3StatusState } from "../metadata/display";
 import {
@@ -48,6 +48,31 @@ function reorder(from: number, to: number): void {
   emit("reorder", { from, to, items: next });
 }
 
+function sameArrayElements(a: readonly unknown[], b: readonly unknown[]): boolean {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i += 1) {
+    if ((i in a) !== (i in b) || !Object.is(a[i], b[i])) return false;
+  }
+  return true;
+}
+
+function hasStableIdOrKey(item: unknown): boolean {
+  if (item === null || typeof item !== "object") return false;
+  const record = item as Record<string, unknown>;
+  return (
+    typeof record.id === "string" ||
+    typeof record.id === "number" ||
+    typeof record.key === "string" ||
+    typeof record.key === "number"
+  );
+}
+
+let stopDragWatch: (() => void) | null = null;
+onBeforeUnmount(() => {
+  stopDragWatch?.();
+  stopDragWatch = null;
+});
+
 function startDrag(event: PointerEvent, index: number): void {
   if (event.button !== 0 || activePointerId !== null) return;
   const grip = event.currentTarget as HTMLElement | null;
@@ -55,17 +80,18 @@ function startDrag(event: PointerEvent, index: number): void {
   if (!listEl) return;
   const startSnapshot = listItems.value.slice();
   if (index < 0 || index >= startSnapshot.length) return;
-  const isUnchanged = (): boolean => {
-    const current = listItems.value;
-    return current.length === startSnapshot.length && current.every((item, i) => item === startSnapshot[i]);
+  let cancelled = false;
+  const checkCancelled = (): boolean => {
+    if (!cancelled && !sameArrayElements(listItems.value, startSnapshot)) {
+      cancelled = true;
+      target.value = -1;
+    }
+    return cancelled;
   };
   const pointerId = event.pointerId;
   const started = capture(event, {
     move: (ev) => {
-      if (!isUnchanged()) {
-        target.value = -1;
-        return;
-      }
+      if (checkCancelled()) return;
       const rows = Array.from(listEl.children);
       if (!rows.length) {
         target.value = -1;
@@ -75,10 +101,12 @@ function startDrag(event: PointerEvent, index: number): void {
       target.value = next < 0 ? rows.length - 1 : next;
     },
     commit: () => {
-      if (!isUnchanged()) return;
+      if (checkCancelled()) return;
       reorder(index, target.value);
     },
     finish: () => {
+      stopDragWatch?.();
+      stopDragWatch = null;
       if (activePointerId === pointerId) activePointerId = null;
       target.value = -1;
     },
@@ -86,6 +114,14 @@ function startDrag(event: PointerEvent, index: number): void {
   if (started) {
     activePointerId = pointerId;
     target.value = index;
+    stopDragWatch?.();
+    stopDragWatch = watch(
+      () => listItems.value.slice(),
+      () => {
+        checkCancelled();
+      },
+      { flush: "sync" },
+    );
   }
 }
 
@@ -96,15 +132,19 @@ function onGripKeydown(event: KeyboardEvent, index: number): void {
   const prevOrder = listItems.value.slice();
   if (to < 0 || to >= prevOrder.length) return;
   const movedItem = prevOrder[index];
+  const movedKey = listItemKey(movedItem, index);
+  const stableId = hasStableIdOrKey(movedItem);
   const movedLabel = listItemLabel(movedItem);
   reorder(index, to);
   void nextTick(() => {
     const current = listItems.value;
     if (to >= current.length) return;
-    const changed = current.length !== prevOrder.length || current.some((item, i) => item !== prevOrder[i]);
-    if (!changed) return;
+    if (sameArrayElements(current, prevOrder)) return;
     const atTarget = current[to];
-    if (atTarget !== movedItem && listItemLabel(atTarget) !== movedLabel) return;
+    const matchesMoved = stableId
+      ? Object.is(atTarget, movedItem) || listItemKey(atTarget, to) === movedKey
+      : Object.is(atTarget, movedItem) || listItemLabel(atTarget) === movedLabel;
+    if (!matchesMoved) return;
     const grip = listRef.value?.querySelectorAll<HTMLElement>(":scope > .j3-sort-row > .j3-sort-grip")[to];
     grip?.focus({ preventScroll: true });
   });
