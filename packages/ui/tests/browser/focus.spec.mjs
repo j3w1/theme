@@ -41,8 +41,8 @@ const expectedStops = page => page.evaluate(({ rings, references }) => {
   const found = [];
   for (const box of document.querySelectorAll("#focus-rings [data-c0]")) {
     const name = box.dataset.c0;
-    for (const { selector, ring } of rings[name]) {
-      if (ring === null) continue;
+    for (const { selector, ring, tabStop } of rings[name]) {
+      if (ring === null || tabStop === false) continue;
       for (const el of box.querySelectorAll(selector)) if (el.checkVisibility()) found.push([el, `${name} ${selector}`]);
     }
   }
@@ -156,8 +156,8 @@ test("Focus table outlines appear only on keyboard focus, while field frames tur
   const closed = [];
   const open = [];
   for (const [name, parts] of Object.entries(focusRings)) {
-    for (const { selector, ring } of parts) {
-      (await partOf(root, name, selector).isVisible() ? closed : open).push({ name, selector, ring });
+    for (const { selector, ring, tabStop } of parts) {
+      (await partOf(root, name, selector).isVisible() ? closed : open).push({ name, selector, ring, tabStop });
     }
   }
 
@@ -171,8 +171,14 @@ test("Focus table outlines appear only on keyboard focus, while field frames tur
   }
   expect(references.J3ScrollArea).toEqual({ visible: true, style: "solid", width: "1px", color: FOCUS_RED, offset: "-3px" });
 
-  for (const { name, selector, ring } of closed) {
+  for (const { name, selector, ring, tabStop } of closed) {
     if (ring === null) continue;
+    if (tabStop === false) {
+      const part = partOf(root, name, selector);
+      await expect(part).toHaveAttribute("tabindex", "-1");
+      await expectNoMouseRing(page, part, name);
+      continue;
+    }
     const part = partOf(root, name, selector);
     if (isFrame(ring)) {
       // A field's frame paints on its box, not as an outline on the stop the walk read, so it is checked on the part.
@@ -194,14 +200,16 @@ test("Focus table outlines appear only on keyboard focus, while field frames tur
   expect(closed.filter(({ ring }) => ring === null), "every programmatic target is checked while open").toEqual([]);
   await expect(partOf(root, "J3Popover", ".j3-popover-panel")).toBeHidden();
 
-  // Open: keyboard opening focuses the panel; Tab inside it stops at exactly the listed open parts, in order.
+  // Open: keyboard opening focuses the popover panel; Tab inside it stops at exactly the listed open parts, in order.
+  const openPopover = open.filter(({ name }) => name === "J3Popover");
+  const openPalette = open.filter(({ name }) => name === "J3CommandPalette");
   const trigger = partOf(root, "J3Popover", ".j3-popover-trigger > .j3-button");
   await tabTo(page, trigger, maxSteps);
   await page.keyboard.press("Enter");
   const panel = partOf(root, "J3Popover", ".j3-popover-panel");
   await expect(panel).toBeFocused();
   await expect(partOf(root, "J3Popover", ".j3-popover-panel .j3-scroll-area-viewport")).toHaveAttribute("tabindex", "0");
-  const inside = open.filter(({ ring }) => ring !== null);
+  const inside = openPopover.filter(({ ring }) => ring !== null);
   for (const { name, selector, ring } of inside) {
     await page.keyboard.press("Tab");
     expect(await focusedName(page)).toBe(`${name} ${selector}`);
@@ -211,7 +219,7 @@ test("Focus table outlines appear only on keyboard focus, while field frames tur
   // The next stop is outside the popover: the reference J3Button after it, never another part of a C0 component.
   expect(await focusedName(page), "no other tab stop inside the open panel").toBe("J3Button button.j3-button:not(.j3-button--primary)");
   await page.keyboard.press("Shift+Tab");
-  for (const { name, selector, ring } of open) {
+  for (const { name, selector, ring } of openPopover) {
     const part = partOf(root, name, selector);
     await expect(part).toBeVisible();
     if (ring === null) {
@@ -229,5 +237,57 @@ test("Focus table outlines appear only on keyboard focus, while field frames tur
       expect(mouse.style, `${name}: no ring after a mouse press`).toBe("none");
     }
   }
-  expect(open.map(({ selector }) => selector)).toEqual([".j3-popover-panel", ".j3-popover-panel .j3-scroll-area-viewport"]);
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+
+  // Open J3CommandPalette: input receives initial focus (active border on its search box, no input outline),
+  // typing reveals Clear while keeping overflowing results scrollable, and Tab cycles through every listed part.
+  await page.evaluate(() => window.__setFocusPaletteOpen(true));
+  const paletteInput = partOf(root, "J3CommandPalette", "input.j3-command-palette-input");
+  await expect(paletteInput).toBeFocused();
+  await page.keyboard.type("Command");
+  const paletteClear = partOf(root, "J3CommandPalette", "button.j3-command-palette-clear");
+  const paletteViewport = partOf(root, "J3CommandPalette", ".j3-command-palette-scroll > .j3-scroll-area-viewport");
+  const paletteClose = partOf(root, "J3CommandPalette", "button.j3-command-palette-close");
+  await expect(paletteClear).toBeVisible();
+  await expect(paletteViewport).toHaveAttribute("tabindex", "0");
+
+  const paletteCycle = [
+    openPalette.find(({ selector }) => selector === "button.j3-command-palette-clear"),
+    openPalette.find(({ selector }) => selector === ".j3-command-palette-scroll > .j3-scroll-area-viewport"),
+    openPalette.find(({ selector }) => selector === "button.j3-command-palette-close"),
+    openPalette.find(({ selector }) => selector === "input.j3-command-palette-input"),
+  ];
+  for (const entry of paletteCycle) {
+    expect(entry, "every J3CommandPalette open part is listed in focusRings").toBeDefined();
+    await page.keyboard.press("Tab");
+    expect(await focusedName(page)).toBe(`J3CommandPalette ${entry.selector}`);
+    const part = partOf(root, "J3CommandPalette", entry.selector);
+    if (entry.ring && typeof entry.ring === "object" && "border" in entry.ring) {
+      expect((await ringOf(part)).style, `J3CommandPalette: ${entry.selector} draws no outline`).toBe("none");
+      await expect(partOf(root, "J3CommandPalette", entry.ring.target)).toHaveCSS("border-top-color", FOCUS_RED);
+    } else {
+      await expectRing(part, entry.ring, references, `J3CommandPalette: ${entry.selector}`);
+    }
+  }
+  // Clicking non-interactive group chrome inside the scroll viewport focuses it without a keyboard ring.
+  const groupHeader = root.locator('[data-c0="J3CommandPalette"] .j3-command-palette-group').first();
+  const groupBox = await groupHeader.boundingBox();
+  await page.mouse.click(groupBox.x + groupBox.width / 2, groupBox.y + groupBox.height / 2);
+  await expect(paletteViewport).toBeFocused();
+  const vpMouse = await ringOf(paletteViewport);
+  expect(vpMouse.visible, "J3CommandPalette viewport: no ring after a mouse press").toBe(false);
+  expect(vpMouse.style, "J3CommandPalette viewport: no ring after a mouse press").toBe("none");
+  await page.keyboard.press("Escape");
+  await expect(paletteClose).toBeHidden();
+
+  expect(open.map(({ name, selector }) => `${name} ${selector}`)).toEqual([
+    "J3Popover .j3-popover-panel",
+    "J3Popover .j3-popover-panel .j3-scroll-area-viewport",
+    "J3CommandPalette button.j3-command-palette-close",
+    "J3CommandPalette input.j3-command-palette-input",
+    "J3CommandPalette button.j3-command-palette-clear",
+    "J3CommandPalette .j3-command-palette-body > .j3-scroll-area-viewport",
+    "J3CommandPalette .j3-command-palette-scroll > .j3-scroll-area-viewport",
+  ]);
 });

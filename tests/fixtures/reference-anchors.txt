@@ -510,15 +510,6 @@ c-fieldset--keyboard
 c-fieldset--accessibility
 c-fieldset--portability
 c-fieldset--non-examples
-c-number-field
-number-field-states
-c-number-field--purpose
-c-number-field--anatomy
-c-number-field--states
-c-number-field--keyboard
-c-number-field--accessibility
-c-number-field--portability
-c-number-field--non-examples
 c-search-field
 search-field-states
 c-search-field--purpose
