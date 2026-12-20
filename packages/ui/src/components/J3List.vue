@@ -56,15 +56,12 @@ function sameArrayElements(a: readonly unknown[], b: readonly unknown[]): boolea
   return true;
 }
 
-function hasStableIdOrKey(item: unknown): boolean {
-  if (item === null || typeof item !== "object") return false;
+function stableIdOrKey(item: unknown): string | number | undefined {
+  if (item === null || typeof item !== "object") return undefined;
   const record = item as Record<string, unknown>;
-  return (
-    typeof record.id === "string" ||
-    typeof record.id === "number" ||
-    typeof record.key === "string" ||
-    typeof record.key === "number"
-  );
+  if (typeof record.id === "string" || typeof record.id === "number") return record.id;
+  if (typeof record.key === "string" || typeof record.key === "number") return record.key;
+  return undefined;
 }
 
 let stopDragWatch: (() => void) | null = null;
@@ -132,8 +129,8 @@ function onGripKeydown(event: KeyboardEvent, index: number): void {
   const prevOrder = listItems.value.slice();
   if (to < 0 || to >= prevOrder.length) return;
   const movedItem = prevOrder[index];
-  const movedKey = listItemKey(movedItem, index);
-  const stableId = hasStableIdOrKey(movedItem);
+  const movedStableKey = stableIdOrKey(movedItem);
+  const isPrimitive = movedItem === null || typeof movedItem !== "object";
   const movedLabel = listItemLabel(movedItem);
   reorder(index, to);
   void nextTick(() => {
@@ -141,9 +138,13 @@ function onGripKeydown(event: KeyboardEvent, index: number): void {
     if (to >= current.length) return;
     if (sameArrayElements(current, prevOrder)) return;
     const atTarget = current[to];
-    const matchesMoved = stableId
-      ? Object.is(atTarget, movedItem) || listItemKey(atTarget, to) === movedKey
-      : Object.is(atTarget, movedItem) || listItemLabel(atTarget) === movedLabel;
+    const targetStableKey = stableIdOrKey(atTarget);
+    const matchesMoved =
+      movedStableKey !== undefined
+        ? Object.is(atTarget, movedItem) || (targetStableKey !== undefined && targetStableKey === movedStableKey)
+        : isPrimitive
+          ? Object.is(atTarget, movedItem) || listItemLabel(atTarget) === movedLabel
+          : Object.is(atTarget, movedItem);
     if (!matchesMoved) return;
     const grip = listRef.value?.querySelectorAll<HTMLElement>(":scope > .j3-sort-row > .j3-sort-grip")[to];
     grip?.focus({ preventScroll: true });

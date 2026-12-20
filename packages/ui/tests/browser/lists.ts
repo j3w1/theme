@@ -178,6 +178,12 @@ createApp({
           },
         ),
         h(J3ListRow, {
+          id: "row-active-title-only",
+          title: "Title-only active shipment",
+          interactive: true,
+          active: true,
+        }),
+        h(J3ListRow, {
           id: "row-active-disabled",
           title: "Selected frozen shipment",
           meta: "Active and disabled specimen",

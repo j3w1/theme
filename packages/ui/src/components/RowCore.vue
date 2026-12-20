@@ -106,41 +106,61 @@ export default /* @__PURE__ */ defineComponent({
       observer = null;
     }
 
+    function recordOwnerTabindexMutations(records: readonly MutationRecord[]): void {
+      for (const rec of records) {
+        if (rec.type === "attributes" && rec.attributeName === "tabindex" && rec.target instanceof HTMLElement) {
+          const nextAttr = rec.target.getAttribute("tabindex");
+          if (nextAttr !== "-1") savedTabindex.set(rec.target, nextAttr);
+        }
+      }
+    }
+
     function syncDisabledControls(): void {
       const root = rootRef.value;
       if (!root) return;
+      if (observer) {
+        recordOwnerTabindexMutations(observer.takeRecords());
+      }
       syncing = true;
       try {
         if (!props.disabled) {
           stopObserving();
-          for (const [el, prev] of savedTabindex) restoreTabindex(el, prev);
+          for (const [el, prev] of savedTabindex) {
+            // Only restore when our "-1" suppression is still in place; if the owner wrote
+            // a new value during the same render that enabled the row, preserve that value.
+            if (el.getAttribute("tabindex") === "-1") {
+              restoreTabindex(el, prev);
+            }
+          }
           savedTabindex.clear();
           return;
         }
         const current = new Set(root.querySelectorAll<HTMLElement>(CONTROL_SELECTOR));
         for (const [el, prev] of savedTabindex) {
           if (!current.has(el) && !root.contains(el)) {
-            restoreTabindex(el, prev);
+            if (el.getAttribute("tabindex") === "-1") restoreTabindex(el, prev);
             savedTabindex.delete(el);
           }
         }
         for (const el of current) {
+          const attr = el.getAttribute("tabindex");
           if (!savedTabindex.has(el)) {
-            savedTabindex.set(el, el.getAttribute("tabindex"));
+            savedTabindex.set(el, attr);
+          } else if (attr !== "-1") {
+            savedTabindex.set(el, attr);
           }
-          if (el.getAttribute("tabindex") !== "-1") {
+          if (attr !== "-1") {
             el.setAttribute("tabindex", "-1");
           }
+        }
+        const activeEl = typeof document !== "undefined" ? document.activeElement : null;
+        if (activeEl instanceof HTMLElement && activeEl !== root && root.contains(activeEl)) {
+          activeEl.blur();
         }
         if (!observer && typeof MutationObserver === "function") {
           observer = new MutationObserver((records) => {
             if (syncing || !props.disabled) return;
-            for (const rec of records) {
-              if (rec.type === "attributes" && rec.attributeName === "tabindex" && rec.target instanceof HTMLElement) {
-                const nextAttr = rec.target.getAttribute("tabindex");
-                if (nextAttr !== "-1") savedTabindex.set(rec.target, nextAttr);
-              }
-            }
+            recordOwnerTabindexMutations(records);
             syncDisabledControls();
           });
           observer.observe(root, {
@@ -165,6 +185,7 @@ export default /* @__PURE__ */ defineComponent({
 
     function onDisabledBlock(event: Event): void {
       if (!props.disabled) return;
+      if (event.type === "keydown" && (event as KeyboardEvent).key === "Tab") return;
       event.preventDefault();
       event.stopPropagation();
     }

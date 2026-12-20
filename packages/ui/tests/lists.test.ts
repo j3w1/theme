@@ -1074,3 +1074,151 @@ describe("Review a5 regressions (a5.1-a5.3, a5.5)", () => {
     wrapper.unmount();
   });
 });
+
+describe("Review a6 regressions (a6.1, a6.2, a6.4, a6.6)", () => {
+  it("a6.1: disabling a row moves existing focus out of a focused slotted input and never traps Tab", async () => {
+    const disabled = ref(false);
+    const Host = defineComponent({
+      setup() {
+        return () =>
+          h(
+            J3ListRow,
+            { title: "Row", disabled: disabled.value },
+            { leading: () => h("input", { id: "focused-lead", type: "text" }) },
+          );
+      },
+    });
+    const wrapper = mount(Host, { attachTo: document.body });
+    const input = wrapper.get("#focused-lead").element as HTMLInputElement;
+    input.focus();
+    expect(document.activeElement).toBe(input);
+
+    // Disabling the row must immediately blur existing focus
+    disabled.value = true;
+    await nextTick();
+    expect(document.activeElement).not.toBe(input);
+
+    // Tab keydown on the disabled row must NOT be defaultPrevented (no keyboard trap)
+    const tabEv = new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true });
+    input.dispatchEvent(tabEv);
+    expect(tabEv.defaultPrevented).toBe(false);
+    wrapper.unmount();
+  });
+
+  it("a6.2: preserves owner tabindex updates both while row stays disabled and in the same render that enables it", async () => {
+    // Sequence 1: omitted -> "0" while row stays disabled, then enabled later
+    const disabled = ref(true);
+    const tab = ref<string | undefined>(undefined);
+    const Host = defineComponent({
+      setup() {
+        return () =>
+          h(
+            J3ListRow,
+            { title: "Row", disabled: disabled.value },
+            { leading: () => h("button", { id: "tab-btn", type: "button", tabindex: tab.value }, "Go") },
+          );
+      },
+    });
+    const wrapper = mount(Host, { attachTo: document.body });
+    const btn = wrapper.get("#tab-btn").element as HTMLElement;
+    expect(btn.getAttribute("tabindex")).toBe("-1");
+
+    tab.value = "0";
+    await nextTick();
+    expect(btn.getAttribute("tabindex")).toBe("-1");
+
+    disabled.value = false;
+    await nextTick();
+    expect(btn.getAttribute("tabindex")).toBe("0");
+
+    // Sequence 2: disable again, then change tabindex to "2" AND enable in the same render
+    disabled.value = true;
+    await nextTick();
+    expect(btn.getAttribute("tabindex")).toBe("-1");
+
+    tab.value = "2";
+    disabled.value = false;
+    await nextTick();
+    expect(btn.getAttribute("tabindex")).toBe("2");
+    wrapper.unmount();
+  });
+
+  it("a6.4: synchronous watcher cancels drag even when list mutates and restores with no pointermove in between", async () => {
+    const a = { id: "a", label: "A" };
+    const b = { id: "b", label: "B" };
+    const c = { id: "c", label: "C" };
+    const items = ref([a, b, c]);
+    const reorders: unknown[] = [];
+    const Host = defineComponent({
+      setup() {
+        return () =>
+          h(J3List, {
+            items: items.value,
+            sortable: true,
+            onReorder: (payload: unknown) => reorders.push(payload),
+          });
+      },
+    });
+    const wrapper = mount(Host, { attachTo: document.body });
+    const setRects = () => {
+      wrapper.findAll(".j3-sort-row").forEach((row, idx) => {
+        row.element.getBoundingClientRect = () => ({
+          top: idx * 40,
+          bottom: (idx + 1) * 40,
+          left: 0,
+          right: 200,
+          width: 200,
+          height: 40,
+          x: 0,
+          y: idx * 40,
+          toJSON: () => ({}),
+        });
+      });
+    };
+    setRects();
+    const grip0 = wrapper.findAll("button.j3-sort-grip")[0].element as HTMLElement;
+    let captured: number | null = null;
+    grip0.setPointerCapture = (id: number) => { captured = id; };
+    grip0.hasPointerCapture = (id: number) => captured === id;
+    grip0.releasePointerCapture = () => { captured = null; };
+    grip0.dispatchEvent(new PointerEvent("pointerdown", { button: 0, pointerId: 31, clientY: 10, bubbles: true }));
+    grip0.dispatchEvent(new PointerEvent("pointermove", { pointerId: 31, clientY: 60, bubbles: true }));
+    // Mutate and restore with Vue flushes and ZERO pointer events in between
+    items.value = [b, c];
+    await nextTick();
+    items.value = [a, b, c];
+    await nextTick();
+    setRects();
+    grip0.dispatchEvent(new PointerEvent("pointerup", { pointerId: 31, clientY: 60, bubbles: true }));
+    await nextTick();
+    expect(reorders).toEqual([]);
+    wrapper.unmount();
+  });
+
+  it("a6.6: does not let an unkeyed item at index 1 impersonate numeric id 1, or match distinct unkeyed objects by label", async () => {
+    const items = ref<unknown[]>([
+      { id: 1, label: "First" },
+      { id: 2, label: "Second" },
+    ]);
+    const Host = defineComponent({
+      setup() {
+        return () =>
+          h(J3List, {
+            items: items.value,
+            sortable: true,
+            onReorder: () => {
+              // Remove id:1 and leave an unkeyed item at index 1 (whose index fallback key is 1!)
+              items.value = [{ label: "Zero" }, { label: "Imposter" }];
+            },
+          });
+      },
+    });
+    const wrapper = mount(Host, { attachTo: document.body });
+    const grips = wrapper.findAll("button.j3-sort-grip");
+    (grips[0].element as HTMLElement).focus();
+    await grips[0].trigger("keydown", { key: "ArrowDown" });
+    await nextTick();
+    expect(document.activeElement).not.toBe(wrapper.findAll("button.j3-sort-grip")[1].element);
+    wrapper.unmount();
+  });
+});

@@ -227,12 +227,12 @@ export function listItemLabel(item: unknown): string {
   return String(item ?? "");
 }
 
-/** Extracts stable key from a list item (v1.38 parts.js item). */
-export function listItemKey(item: unknown, index: number): string | number {
+/** Extracts namespaced stable key from a list item so numeric ids never collide with index fallbacks. */
+export function listItemKey(item: unknown, index: number): string {
   if (item !== null && typeof item === "object") {
     const record = item as Record<string, unknown>;
-    if (typeof record.id === "string" || typeof record.id === "number") return record.id;
-    if (typeof record.key === "string" || typeof record.key === "number") return record.key;
+    if (typeof record.id === "string" || typeof record.id === "number") return `id:${typeof record.id}:${record.id}`;
+    if (typeof record.key === "string" || typeof record.key === "number") return `key:${typeof record.key}:${record.key}`;
   }
-  return index;
+  return `idx:${index}`;
 }

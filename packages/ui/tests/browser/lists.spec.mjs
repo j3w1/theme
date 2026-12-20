@@ -268,14 +268,24 @@ test(
       return { highlightBg, highlightText, normalStrongColor: getComputedStyle(normalStrong).color };
     });
     const activeEnabled = root.locator("#row-active-standalone");
+    const activeTitleOnly = root.locator("#row-active-title-only");
     const activeDisabled = root.locator("#row-active-disabled");
     await expect(activeEnabled).toHaveCSS("forced-color-adjust", "none");
     await expect(activeEnabled).toHaveCSS("background-color", fcProbe.highlightBg);
     await expect(activeEnabled).toHaveCSS("color", fcProbe.highlightText);
     await expect(activeEnabled.locator(".j3-row-content > strong")).toHaveCSS("color", fcProbe.highlightText);
+    await expect(activeTitleOnly).toHaveCSS("forced-color-adjust", "none");
+    await expect(activeTitleOnly).toHaveCSS("background-color", fcProbe.highlightBg);
+    await expect(activeTitleOnly.locator(".j3-row-content > strong")).toHaveCSS("color", fcProbe.highlightText);
     await expect(activeDisabled).toHaveCSS("forced-color-adjust", "auto");
     await expect(activeDisabled).not.toHaveCSS("background-color", fcProbe.highlightBg);
     await expect(activeDisabled.locator(".j3-row-content > strong")).toHaveCSS("color", fcProbe.normalStrongColor);
+    // Sortable drop target over a disabled row keeps system HighlightText foreground (a6.5)
+    const sortTargetRow = root.locator("#list-sortable .j3-sort-row").last();
+    await sortTargetRow.evaluate((el) => el.classList.add("j3-sort-row--target"));
+    await expect(sortTargetRow).toHaveCSS("background-color", fcProbe.highlightBg);
+    await expect(sortTargetRow.locator(".j3-row-content > strong")).toHaveCSS("color", fcProbe.highlightText);
+    await sortTargetRow.evaluate((el) => el.classList.remove("j3-sort-row--target"));
     await page.emulateMedia({ forcedColors: "none" });
 
     // Safe vs refused href
