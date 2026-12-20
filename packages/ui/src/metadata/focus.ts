@@ -60,6 +60,10 @@ export const focusRings = {
   J3RelativeTime: [
     { part: "The time (tabindex 0)", selector: "time.j3-relative-time-label", ring: { offset: 2 } },
   ],
+  J3Menu: [
+    { part: "The default trigger", selector: ".j3-popover-trigger > .j3-button", ring: "J3Button" },
+    { part: "A menu item (roving tabindex)", selector: '[role="menuitem"]', ring: { offset: -1 } },
+  ],
 } as const satisfies Record<string, readonly J3FocusPart[]>;
 
 export type J3FocusTableComponent = keyof typeof focusRings;

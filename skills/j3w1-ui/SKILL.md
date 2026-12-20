@@ -29,5 +29,6 @@ Start with the [theme index](https://raw.githubusercontent.com/j3w1/theme/v4.0.0
 - [j3popover brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3popover.md)
 - [j3text brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3text.md)
 - [j3relativetime brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3relativetime.md)
+- [j3menu brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3menu.md)
 
 Run `j3w1-ui check` before finishing consumer work (available from 5.0.0).

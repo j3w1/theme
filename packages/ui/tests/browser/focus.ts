@@ -7,6 +7,7 @@ import UI, {
 import { J3Field, J3Fieldset } from "../../src/index";
 // C2 components: one import statement each (C2 coordinator).
 import { J3RelativeTime, J3Text } from "../../src/index";
+import { J3Menu } from "../../src/index";
 
 // One instance of every component in the focus table, each in a box named after it, so the check can find each part the focus
 // table lists. A standalone J3Button is the reference for the popover's default trigger.
@@ -41,4 +42,5 @@ createApp(() => [
   // C2 components (C2 coordinator).
   box("J3Text", h(J3Text, { text: "Packed in Lyon" })),
   box("J3RelativeTime", h(J3RelativeTime, { time: Date.now() - 180000 })),
+  box("J3Menu", h(J3Menu, { label: "Commands", items: [{ label: "Rename", value: "rename" }, { label: "Delete", value: "delete" }] })),
 ]).use(UI).mount(target);

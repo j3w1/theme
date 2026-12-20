@@ -16,5 +16,6 @@
   { "id": "j3tooltip", "group": "Overlays > Floating", "route": "/components/j3tooltip/" },
   { "id": "j3popover", "group": "Overlays > Floating", "route": "/components/j3popover/" },
   { "id": "j3text", "group": "Text and content > Text", "route": "/components/j3text/" },
-  { "id": "j3relativetime", "group": "Text and content > Text", "route": "/components/j3relativetime/" }
+  { "id": "j3relativetime", "group": "Text and content > Text", "route": "/components/j3relativetime/" },
+  { "id": "j3menu", "group": "Navigation > Commands", "route": "/components/j3menu/" }
 ]

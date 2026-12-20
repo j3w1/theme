@@ -60,9 +60,9 @@
   :where(:is(.j3-field, .j3-fieldset)[data-j3-selectable="false"]) { user-select: none; }
   :where(:is(.j3-field, .j3-fieldset)[data-j3-selectable="all"]) { user-select: all; }
   /* C2 selectable roots (C2 coordinator): the same three rules for C2 root classes. */
-  :where(:is(.j3-text, .j3-relative-time)[data-j3-selectable="true"]) { user-select: text; }
-  :where(:is(.j3-text, .j3-relative-time)[data-j3-selectable="false"]) { user-select: none; }
-  :where(:is(.j3-text, .j3-relative-time)[data-j3-selectable="all"]) { user-select: all; }
+  :where(:is(.j3-text, .j3-relative-time, .j3-menu)[data-j3-selectable="true"]) { user-select: text; }
+  :where(:is(.j3-text, .j3-relative-time, .j3-menu)[data-j3-selectable="false"]) { user-select: none; }
+  :where(:is(.j3-text, .j3-relative-time, .j3-menu)[data-j3-selectable="all"]) { user-select: all; }
   :where(.j3-provider, .j3-selectable, .j3-stack, .j3-cluster, .j3-grid, .j3-scroll-area) :is(input, textarea, [contenteditable]:not([contenteditable="false"])),
   :is(input, textarea, [contenteditable]:not([contenteditable="false"])).j3-selectable {
     user-select: text;
@@ -862,4 +862,161 @@
   }
   .j3-relative-time > .j3-relative-time-label:focus:not(:focus-visible) { outline: 0; }
   .j3-relative-time > .j3-relative-time-label:focus-visible { outline: var(--v5-size-hair) solid var(--color-v5-focus); outline-offset: 2px; }
+}
+
+/* J3Menu: a command menu opened from a trigger through J3Popover (desktop anchor, phone bottom sheet). v1.38's final
+   computed cascade (A15), measured in Chromium at 1440 px: the desktop panel is a black v5 canvas surface in a 1 px
+   v5 control-red frame with 2 px padding (--v5-size-option-inset), 11.5 px mono text (--v5-type-font-ui) on a 16 px
+   line (calc(1.230769rem * 0.8125), D-061), square corners and no shadow; its list viewport caps at min(240 px, 48 dvh).
+   Each menuitem row is 24 px tall (--v5-size-option-height) with 4 / 8 px padding, 4 px gap, rose v5 text at rest,
+   v5 hover lift with v5 heading text under a hovering pointer, v5 selected fill with v5 heading text and a 1 px solid
+   v5 focus ring 1 px inside its edge (-1 px, A14) on keyboard focus, 38 % opacity with not-allowed cursor and no hover
+   lift when disabled (A31), v5 danger text on danger items, and v5 hover + bold v5 heading text on current/checked items.
+   Leading icons sit at 14 px in a 16 px slot (--v5-size-check-slot, v5 icon colour) only when an item carries an icon or
+   check (the pickers rule); trailing J3Kbd caps are 16 px tall on a 14 px line (calc(1.076923rem * 0.8125), D-061) with 4 px
+   gap and 8 px leading space; submenu chevrons are 12 px in v5 bright; dividers are a 1 device-pixel v5 line
+   (--v5-size-hair, A29) with 2 px vertical margin. */
+@layer j3.components {
+  .j3-menu {
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+  }
+  .j3-menu .j3-menu-trigger-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .j3-menu > .j3-popover > .j3-popover-panel:not([data-sheet]) {
+    padding: var(--v5-size-option-inset);
+    font-size: var(--v5-type-font-ui);
+    line-height: calc(1.230769rem * 0.8125);
+  }
+  .j3-menu > .j3-popover > .j3-popover-panel:not([data-sheet]) > .j3-scroll-area > .j3-scroll-area-viewport {
+    max-height: min(240px, 48dvh);
+  }
+  .j3-menu > .j3-popover > .j3-popover-panel > .j3-scroll-area:has(> .j3-scroll-area-gutter) > .j3-scroll-area-viewport > .j3-scroll-area-content {
+    padding-inline-end: var(--v5-size-gutter);
+  }
+  .j3-menu .j3-menu-list {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .j3-menu .j3-menu-item {
+    display: flex;
+    align-items: center;
+    gap: var(--v5-size-space-4);
+    box-sizing: border-box;
+    width: 100%;
+    height: var(--v5-size-option-height);
+    min-height: 0;
+    margin: 0;
+    padding: var(--v5-size-space-4) var(--v5-size-space-8);
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--color-v5-text);
+    font-family: var(--v5-type-mono);
+    font-size: var(--v5-type-font-ui);
+    font-weight: var(--font-weight-regular);
+    line-height: calc(1.230769rem * 0.8125);
+    text-align: start;
+    text-decoration: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    outline: 0;
+    transition:
+      background-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease),
+      color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
+  }
+  .j3-menu .j3-menu-item[data-current="true"] {
+    background-color: var(--color-v5-hover);
+    color: var(--color-v5-heading);
+    font-weight: var(--font-weight-bold);
+  }
+  .j3-menu .j3-menu-item--danger:not(:disabled, [aria-disabled="true"]) {
+    color: var(--color-v5-danger);
+  }
+  @media (hover: hover) {
+    .j3-menu .j3-menu-item:hover:not(:disabled, [aria-disabled="true"]) {
+      background-color: var(--color-v5-hover);
+      color: var(--color-v5-heading);
+    }
+    .j3-menu .j3-menu-item--danger:hover:not(:disabled, [aria-disabled="true"]) {
+      color: var(--color-v5-danger);
+    }
+  }
+  .j3-menu .j3-menu-item:focus:not(:focus-visible) {
+    outline: 0;
+  }
+  .j3-menu .j3-menu-item:focus-visible:not(:disabled, [aria-disabled="true"]) {
+    background-color: var(--color-v5-selected);
+    color: var(--color-v5-heading);
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: -1px;
+  }
+  .j3-menu .j3-menu-item:is(:disabled, [aria-disabled="true"]) {
+    background-color: transparent;
+    color: var(--color-v5-text);
+    opacity: var(--v5-state-disabled-opacity);
+    cursor: not-allowed;
+  }
+  .j3-menu .j3-menu-icon {
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 var(--v5-size-check-slot);
+    width: var(--v5-size-check-slot);
+    height: var(--v5-size-check-slot);
+    color: var(--color-v5-icon);
+  }
+  .j3-menu .j3-menu-label {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .j3-menu .j3-menu-count {
+    margin-inline-start: auto;
+    color: var(--color-v5-muted);
+  }
+  .j3-menu .j3-menu-keys {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    gap: var(--v5-size-space-4);
+    margin-inline-start: auto;
+    padding-inline-start: var(--v5-size-space-8);
+  }
+  .j3-menu .j3-menu-item .j3-kbd {
+    height: 16px;
+    min-height: 0;
+    padding-block: 0;
+    line-height: calc(1.076923rem * 0.8125);
+  }
+  .j3-menu .j3-menu-submenu {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    margin-inline-start: auto;
+    padding-inline-start: var(--v5-size-space-8);
+    color: var(--color-v5-bright);
+  }
+  .j3-menu .j3-menu-keys + .j3-menu-submenu {
+    margin-inline-start: 0;
+  }
+  .j3-menu .j3-menu-divider {
+    height: var(--v5-size-hair);
+    margin: var(--v5-size-space-2) 0;
+    background-color: var(--color-v5-line);
+  }
+  @media (forced-colors: active) {
+    .j3-menu .j3-menu-item:focus-visible:not(:disabled, [aria-disabled="true"]) {
+      outline-color: Highlight;
+    }
+  }
 }

@@ -55,6 +55,7 @@ const COMPONENT_GZIP_BUDGET_BYTES = {
   // C2 components (C2 coordinator).
   J3Text: 3 * 1024, // measured 2556 B
   J3RelativeTime: 6 * 1024, // measured 4838 B
+  J3Menu: 24 * 1024, // measured pending first pack
 };
 
 const COMPACT_DENSITY = {
@@ -287,6 +288,7 @@ export default defineConfig({
       <J3Text kind="h2" tone="bright" text="Shipment 4471" />
       <J3Text kind="small" tone="waiting" :text="-1280.5" truncate lang="en" :selectable="false" />
       <J3RelativeTime :time="new Date(0)" selectable="all" />
+      <J3Menu label="File" :items="[{ label: 'Rename', value: 'rename', icon: 'edit', keys: ['F2'] }, '-', { label: 'Delete', value: 'delete', danger: true }]" @select="(item) => item.label" />
     </J3Stack>
   </J3Provider>
 </template>
@@ -338,6 +340,7 @@ import type { J3FieldsetProps } from "@j3w1/ui";
 // C2 components: one import type statement each (C2 coordinator).
 import type { J3TextKind, J3TextProps, J3TextTone } from "@j3w1/ui";
 import type { J3RelativeTimeProps } from "@j3w1/ui";
+import type { J3MenuDivider, J3MenuEntry, J3MenuItem, J3MenuProps } from "@j3w1/ui";
 
 declare module "@j3w1/ui" {
   interface J3ProviderProps {
@@ -395,6 +398,14 @@ export const textRed: J3TextProps = { tone: "red" };
 export const relativeTimeProps: J3RelativeTimeProps = { time: "2026-01-01T00:00:00Z", selectable: false };
 // @ts-expect-error J3RelativeTime needs its time.
 export const missingTime: J3RelativeTimeProps = {};
+export const menuDivider: J3MenuDivider = { divider: true };
+export const menuItem: J3MenuItem = { label: "Rename", value: "rename", icon: "edit", keys: ["F2"], disabled: false, danger: false };
+export const menuEntries: J3MenuEntry[] = [menuItem, "-", menuDivider, "Plain"];
+export const menuProps: J3MenuProps = { label: "Actions", items: menuEntries, variant: "secondary", open: false, disabled: false };
+// @ts-expect-error J3Menu needs its items.
+export const missingMenuItems: J3MenuProps = { label: "Actions" };
+// @ts-expect-error J3Menu variant follows J3Button levels.
+export const badMenuVariant: J3MenuProps = { items: [], variant: "ghost" };
 // @ts-expect-error Layout justify takes CSS keywords, not the shorthand "between".
 export const shorthand: J3LayoutJustify = "between";
 // @ts-expect-error J3Icon has no colour of its own; its container supplies the role.
