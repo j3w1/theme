@@ -4,6 +4,7 @@ import UI, { J3AppBar, J3Button, J3Provider, J3RouteProgress, J3Tabs, J3Text } f
 const host = window as unknown as {
   setNarrowWidth: (px: number) => void;
   setRouteProgress: (progress: number | undefined, state?: "idle" | "loading" | "finish" | "error") => void;
+  setRootScale: (scale: number) => void;
 };
 
 document.getElementById("app")?.setAttribute("hidden", "");
@@ -24,6 +25,9 @@ host.setNarrowWidth = (px: number) => {
 host.setRouteProgress = (progress, state) => {
   routeProgress.value = progress;
   routeState.value = state;
+};
+host.setRootScale = (scale: number) => {
+  document.documentElement.style.fontSize = scale === 1 ? "" : `${scale * 100}%`;
 };
 
 createApp(() =>
@@ -75,25 +79,53 @@ createApp(() =>
         },
       ),
     ]),
-    h("div", { "data-id": "full-slots", style: "width: 640px; max-width: 100%" }, [
+    h("div", { "data-id": "reflow-ltr", dir: "ltr", style: "width: 320px; max-width: 100%" }, [
       h(
         J3AppBar,
-        { brand: "j3w1 / app", bottomTabs: true },
+        { brand: "Workspace Administration", appVersion: "China v21.1" },
         {
-          actions: () => [
-            h(J3Text, { tone: "ok", text: "✓ ready" }),
-            h(J3Button, { variant: "tertiary", icon: "search", "aria-label": "Search" }),
-          ],
-          place: () => h(J3Text, { kind: "small", text: "Orders / 4471" }),
-          tabs: () =>
-            h(J3Tabs, {
-              label: "Bottom destinations",
-              items: ["Queue", "Shipments", "Reports"],
-              modelValue: bottomTab.value,
-              "onUpdate:modelValue": (v: string | number) => { bottomTab.value = v; },
-            }),
+          actions: () => h(J3Button, { variant: "danger" }, () => "Stop"),
+          agents: () => h(J3Button, { variant: "secondary" }, () => "Agents 3"),
         },
       ),
     ]),
+    h("div", { "data-id": "reflow-rtl", dir: "rtl", style: "width: 320px; max-width: 100%" }, [
+      h(
+        J3AppBar,
+        { brand: "Workspace Administration", appVersion: "China v21.1" },
+        {
+          actions: () => h(J3Button, { variant: "danger" }, () => "Stop"),
+          agents: () => h(J3Button, { variant: "secondary" }, () => "Agents 3"),
+        },
+      ),
+    ]),
+    h(
+      "div",
+      {
+        "data-id": "full-slots",
+        style: "width: 640px; max-width: 100%; height: 360px; overflow-y: auto; display: flex; flex-direction: column",
+      },
+      [
+        h(
+          J3AppBar,
+          { brand: "j3w1 / app", bottomTabs: true },
+          {
+            actions: () => [
+              h(J3Text, { tone: "ok", text: "✓ ready" }),
+              h(J3Button, { variant: "tertiary", icon: "search", "aria-label": "Search" }),
+            ],
+            place: () => h(J3Text, { kind: "small", text: "Orders / 4471" }),
+            tabs: () =>
+              h(J3Tabs, {
+                label: "Bottom destinations",
+                items: ["Queue", "Shipments", "Reports"],
+                modelValue: bottomTab.value,
+                "onUpdate:modelValue": (v: string | number) => { bottomTab.value = v; },
+              }),
+          },
+        ),
+        h("div", { "data-id": "scroll-body", style: "flex: 0 0 900px" }, "Scrollable workspace content"),
+      ],
+    ),
   ]),
 ).use(UI).mount(target);

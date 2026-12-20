@@ -1,25 +1,34 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { readUiStyles } from "./helpers/styles";
 import { mount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
-import { createSSRApp, defineComponent, h, inject, nextTick, ref } from "vue";
+import { createSSRApp, defineComponent, h, inject, nextTick, ref, type Component, type InjectionKey } from "vue";
 import { afterEach, expect, it, vi } from "vitest";
-import UI, {
-  J3AppBar,
-  J3Button,
-  J3Provider,
-  J3RouteProgress,
-  J3Tabs,
-  J3_APP_BAR_VERSION_KEY,
-  VERSION,
-  type J3AppBarVersionContext,
-} from "../src/index";
+import UI, * as ui from "../src/index";
 import { version as pkgVersion } from "../package.json";
-import {
-  appBarAppPart,
-  appBarFullVersion,
-  appBarShortVersion,
-  appBarThemeVersion,
-} from "../src/metadata/app-bar";
+
+const MissingAppBar = defineComponent({
+  name: "MissingAppBar",
+  render: () => h("div", { "data-missing": "J3AppBar" }),
+});
+
+type VersionContext = {
+  readonly menu: { value: HTMLElement | null };
+  readonly text: { value: string };
+};
+
+const ns = ui as Record<string, unknown>;
+const J3AppBar = (ns.J3AppBar as Component | undefined) ?? MissingAppBar;
+const J3Button = ui.J3Button;
+const J3Provider = ui.J3Provider;
+const J3RouteProgress = ui.J3RouteProgress;
+const J3Tabs = ui.J3Tabs;
+const VERSION = ui.VERSION;
+const J3_APP_BAR_VERSION_KEY =
+  (ns.J3_APP_BAR_VERSION_KEY as InjectionKey<VersionContext> | undefined) ??
+  (Symbol("missing-j3-app-bar-version") as InjectionKey<VersionContext>);
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -27,28 +36,33 @@ afterEach(() => {
 });
 
 it("keeps the app bar version in sync with the exported VERSION constant", () => {
-  const themeVersion = appBarThemeVersion(pkgVersion);
   expect(pkgVersion).toBe(VERSION);
-  expect(themeVersion).toBe(`theme ${VERSION}`);
-  expect(appBarShortVersion(themeVersion)).toBe(VERSION);
-  expect(appBarShortVersion("theme 5.0.0 · v1.38")).toBe("v1.38");
-  expect(appBarShortVersion("theme 5.0.0")).toBe("5.0.0");
+  const wrapper = mount(J3AppBar, { props: { brand: "app" } });
+  const stamp = wrapper.find("small.j3-app-bar-version");
+  expect(stamp.exists()).toBe(true);
+  expect(stamp.attributes("aria-label")).toBe(`theme ${VERSION}`);
+  expect(stamp.find(".j3-app-bar-stamp-full").text()).toBe(`theme ${VERSION}`);
+  expect(stamp.find(".j3-app-bar-stamp-short").text()).toBe(VERSION);
 });
 
 it("parses legacy version and explicit appVersion exactly like v1.38 appbar.js", () => {
-  expect(appBarAppPart("theme 5.0.0 · v1.38")).toBe("");
-  expect(appBarAppPart("theme 4.0.0 · v1.19")).toBe("");
-  expect(appBarAppPart("theme 5.0.0 · v1.20-f · China v21.1")).toBe("China v21.1");
-  expect(appBarAppPart("theme 5.0.0 · Dev v4.0 · EU")).toBe("Dev v4.0 · EU");
-  expect(appBarAppPart("v1.38 · Ops v2")).toBe("Ops v2");
-  expect(appBarFullVersion("theme 5.0.0-alpha.0", "theme 4.0.0 · v1.19")).toBe("theme 5.0.0-alpha.0");
-  expect(appBarFullVersion("theme 5.0.0-alpha.0", "theme 4.0.0 · v1.19 · China v21.1")).toBe(
-    "theme 5.0.0-alpha.0 · China v21.1",
-  );
-  expect(appBarFullVersion("theme 5.0.0-alpha.0", "theme 4.0.0 · Stale", "  Dev v4.0  ")).toBe(
-    "theme 5.0.0-alpha.0 · Dev v4.0",
-  );
-  expect(appBarFullVersion("theme 5.0.0-alpha.0", "theme 4.0.0 · Ignored", "   ")).toBe("theme 5.0.0-alpha.0");
+  const cases: ReadonlyArray<{ props: Record<string, unknown>; full: string }> = [
+    { props: { version: "theme 5.0.0 · v1.38" }, full: `theme ${VERSION}` },
+    { props: { version: "theme 4.0.0 · v1.19" }, full: `theme ${VERSION}` },
+    { props: { version: "theme 5.0.0 · v1.20-f · China v21.1" }, full: `theme ${VERSION} · China v21.1` },
+    { props: { version: "theme 5.0.0 · Dev v4.0 · EU" }, full: `theme ${VERSION} · Dev v4.0 · EU` },
+    { props: { version: "v1.38 · Ops v2" }, full: `theme ${VERSION} · Ops v2` },
+    { props: { version: "theme 4.0.0 · Stale", appVersion: "  Dev v4.0  " }, full: `theme ${VERSION} · Dev v4.0` },
+    { props: { version: "theme 4.0.0 · Ignored", appVersion: "   " }, full: `theme ${VERSION}` },
+  ];
+  for (const item of cases) {
+    const wrapper = mount(J3AppBar, { props: { brand: "app", ...item.props } });
+    const stamp = wrapper.find("small.j3-app-bar-version");
+    expect(stamp.exists()).toBe(true);
+    expect(stamp.find(".j3-app-bar-stamp-full").text()).toBe(item.full);
+    expect(stamp.attributes("aria-label")).toBe(item.full);
+    expect(wrapper.find('[role="tooltip"]').text()).toBe(item.full);
+  }
 });
 
 it("renders header landmark, brand, inline tabs, version stamp, tooltip, and chrome selectable default", () => {
@@ -131,6 +145,7 @@ it("respects selectable override and provider scope", () => {
   const inherited = mount(() =>
     h(J3Provider, { selectable: true }, () => h(J3AppBar, { brand: "App" })),
   );
+  expect(inherited.find("header.j3-app-bar").exists()).toBe(true);
   expect(inherited.find("header.j3-app-bar").attributes("data-j3-selectable")).toBe("true");
 
   const explicit = mount(J3AppBar, { props: { brand: "App", selectable: "all" } });
@@ -138,7 +153,7 @@ it("respects selectable override and provider scope", () => {
 });
 
 it("steps through fit levels (compact -> tight -> fallback -> fallback-dense) and provides J3_APP_BAR_VERSION_KEY", async () => {
-  let provided: J3AppBarVersionContext | null = null;
+  let provided: VersionContext | null = null;
   const Probe = defineComponent({
     setup() {
       provided = inject(J3_APP_BAR_VERSION_KEY, null);
@@ -146,8 +161,8 @@ it("steps through fit levels (compact -> tight -> fallback -> fallback-dense) an
     },
   });
 
-  // Case 1: without an inline .j3-menu, overflows into fallback / fallback-dense
-  let barRight = 200;
+  // Case 1: without an inline .j3-menu, overflows into fallback
+  const barRight = 200;
   let overflowAt = new Set(["full", "compact", "tight"]);
   const rectSpy = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
     if (this.classList.contains("j3-app-bar-row")) {
@@ -160,6 +175,7 @@ it("steps through fit levels (compact -> tight -> fallback -> fallback-dense) an
   });
 
   const fallbackBar = mount(J3AppBar, { props: { brand: "App" } });
+  expect(fallbackBar.find(".j3-app-bar-row").exists()).toBe(true);
   expect(fallbackBar.find(".j3-app-bar-row").attributes("data-fit")).toBe("fallback");
 
   // Case 2: with an inline .j3-menu, overflows into "more" and exposes that menu + full text via J3_APP_BAR_VERSION_KEY
@@ -178,7 +194,6 @@ it("steps through fit levels (compact -> tight -> fallback -> fallback-dense) an
   expect(compactBar.find(".j3-app-bar-row").attributes("data-fit")).toBe("compact");
 
   // Case 4: inline J3Tabs wraps when even fallback-dense overflows
-  overflowAt = new Set(["full", "compact", "tight", "fallback", "fallback-dense"]);
   rectSpy.mockImplementation(function (this: HTMLElement) {
     if (this.classList.contains("j3-app-bar-row")) {
       return { left: 0, right: 200, top: 0, bottom: 34, width: 200, height: 34, x: 0, y: 0, toJSON() {} } as DOMRect;
@@ -194,6 +209,153 @@ it("steps through fit levels (compact -> tight -> fallback -> fallback-dense) an
   });
   expect(wrappedBar.find(".j3-app-bar-row").attributes("data-wrap")).toBe("true");
   expect(wrappedBar.find(".j3-app-bar-row").attributes("data-fit")).toBe("full");
+});
+
+it("checks both physical row edges so a narrow 320 px RTL bar compacts and stays inside its row", () => {
+  // Mirrors a 320 px shell (298 px row [0, 298]) with Workspace / Stop / Agents 3:
+  // at data-fit="full" the RTL end group extends across the physical left edge to [-134, 166];
+  // at data-fit="compact" it fits inside [12, 166].
+  const makeRect = (left: number, right: number, h = 24): DOMRect =>
+    ({ left, right, top: 0, bottom: h, width: right - left, height: h, x: left, y: 0, toJSON() {} }) as DOMRect;
+
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+    if (this.classList.contains("j3-app-bar-row")) return makeRect(0, 298, 34);
+    const row = this.closest<HTMLElement>(".j3-app-bar-row");
+    const fit = row?.dataset.fit ?? "full";
+    if (this.classList.contains("j3-app-bar-brand")) return makeRect(226, 298);
+    if (this.classList.contains("j3-app-bar-end")) return fit === "full" ? makeRect(-134, 166) : makeRect(12, 166);
+    if (this.closest(".j3-app-bar-end")) return fit === "full" ? makeRect(-134, 80) : makeRect(12, 166);
+    return makeRect(174, 218);
+  });
+
+  const rtlBar = mount(() =>
+    h("div", { dir: "rtl", style: "width: 320px" }, [
+      h(
+        J3AppBar,
+        { brand: "Workspace", appVersion: "China v21.1" },
+        {
+          actions: () => h(J3Button, { variant: "danger" }, () => "Stop"),
+          agents: () => h(J3Button, { variant: "secondary" }, () => "Agents 3"),
+        },
+      ),
+    ]),
+  );
+
+  const row = rtlBar.find(".j3-app-bar-row");
+  expect(row.exists()).toBe(true);
+  expect(row.attributes("data-fit")).toBe("compact");
+  const rowBounds = row.element.getBoundingClientRect();
+  for (const el of row.element.querySelectorAll<HTMLElement>(":scope > *, .j3-app-bar-end > *")) {
+    const r = el.getBoundingClientRect();
+    if (!r.width) continue;
+    expect(r.left).toBeGreaterThanOrEqual(rowBounds.left - 0.25);
+    expect(r.right).toBeLessThanOrEqual(rowBounds.right + 0.25);
+  }
+});
+
+it("reflows control groups without inline J3Tabs at 320 px with 200 % / long text in both LTR and RTL", () => {
+  const makeRect = (left: number, right: number, h = 24): DOMRect =>
+    ({ left, right, top: 0, bottom: h, width: right - left, height: h, x: left, y: 0, toJSON() {} }) as DOMRect;
+
+  for (const dir of ["ltr", "rtl"] as const) {
+    vi.restoreAllMocks();
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      if (this.classList.contains("j3-app-bar-row")) return makeRect(0, 310, 68);
+      const row = this.closest<HTMLElement>(".j3-app-bar-row");
+      const wrapped = row?.dataset.wrap === "true";
+      const fit = row?.dataset.fit ?? "full";
+      // At 200 % text in a 320 px shell (310 px inner row), single-row Workspace + Stop + Agents 3 overflows
+      // even at fallback-dense (LTR end reaches 399; RTL end reaches -89). Once data-wrap="true" allows the
+      // control groups to reflow onto additional rows, full overflows on the long stamp, while compact fits inside [0, 310].
+      if (!wrapped) {
+        if (this.classList.contains("j3-app-bar-end") || this.closest(".j3-app-bar-end")) {
+          return dir === "ltr" ? makeRect(200, 399) : makeRect(-89, 110);
+        }
+        return dir === "ltr" ? makeRect(0, 190) : makeRect(120, 310);
+      }
+      if (fit === "full" && (this.classList.contains("j3-app-bar-end") || this.closest(".j3-app-bar-end"))) {
+        return dir === "ltr" ? makeRect(0, 340) : makeRect(-30, 310);
+      }
+      return dir === "ltr" ? makeRect(0, 290) : makeRect(20, 310);
+    });
+
+    const wrapper = mount(() =>
+      h("div", { dir, style: "width: 320px" }, [
+        h(
+          J3AppBar,
+          { brand: "Workspace Administration", appVersion: "China v21.1" },
+          {
+            actions: () => h(J3Button, { variant: "danger" }, () => "Stop"),
+            agents: () => h(J3Button, { variant: "secondary" }, () => "Agents 3"),
+          },
+        ),
+      ]),
+    );
+
+    const row = wrapper.find(".j3-app-bar-row");
+    expect(row.exists()).toBe(true);
+    expect(row.attributes("data-wrap")).toBe("true");
+    expect(row.attributes("data-fit")).toBe("compact");
+    const rowBounds = row.element.getBoundingClientRect();
+    for (const el of row.element.querySelectorAll<HTMLElement>(":scope > *, .j3-app-bar-end > *")) {
+      const r = el.getBoundingClientRect();
+      if (!r.width) continue;
+      expect(r.left).toBeGreaterThanOrEqual(rowBounds.left - 0.25);
+      expect(r.right).toBeLessThanOrEqual(rowBounds.right + 0.25);
+    }
+  }
+
+  // Stylesheet itself must allow both row and end group to wrap within 100 % width when data-wrap="true"
+  const css = readUiStyles();
+  const start = css.indexOf("/* J3AppBar:");
+  expect(start).toBeGreaterThanOrEqual(0);
+  const block = css.slice(start);
+  expect(block).toMatch(/\.j3-app-bar-row\[data-wrap="true"\]\s+\.j3-app-bar-end\s*\{[^}]*flex-wrap:\s*wrap/);
+  expect(block).toMatch(/\.j3-app-bar-row\[data-wrap="true"\]\s+\.j3-app-bar-end\s*\{[^}]*max-width:\s*100%/);
+});
+
+it("does not restyle shipped J3Button, J3Tabs, J3Switch, or J3Select internals in j3appbar.css", () => {
+  const css = readUiStyles();
+  const start = css.indexOf("/* J3AppBar:");
+  expect(start).toBeGreaterThanOrEqual(0);
+  const nextComponent = css.indexOf("/* J3", start + 12);
+  const block = nextComponent > start ? css.slice(start, nextComponent) : css.slice(start);
+  expect(block).not.toContain(".j3-button");
+  expect(block).not.toContain(".j3-tabs-tab");
+  expect(block).not.toContain(".j3-switch");
+  expect(block).not.toContain(".j3-select");
+});
+
+it("remeasures fit when a slotted child changes width via an attribute mutation (e.g. style width)", async () => {
+  const makeRect = (left: number, right: number, h = 24): DOMRect =>
+    ({ left, right, top: 0, bottom: h, width: right - left, height: h, x: left, y: 0, toJSON() {} }) as DOMRect;
+
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+    if (this.classList.contains("j3-app-bar-row")) return makeRect(0, 300, 34);
+    const row = this.closest<HTMLElement>(".j3-app-bar-row");
+    const action = row?.querySelector<HTMLElement>(".dynamic-action");
+    const wide = action?.style.width === "250px";
+    const fit = row?.dataset.fit ?? "full";
+    if (wide && fit === "full" && this.classList.contains("j3-app-bar-end")) {
+      return makeRect(180, 360);
+    }
+    return makeRect(0, 260);
+  });
+
+  const wrapper = mount(J3AppBar, {
+    props: { brand: "App" },
+    slots: { actions: () => h("button", { type: "button", class: "dynamic-action", style: "width: 40px" }, "Act") },
+  });
+  const row = wrapper.find(".j3-app-bar-row");
+  expect(row.exists()).toBe(true);
+  expect(row.attributes("data-fit")).toBe("full");
+
+  const actionEl = wrapper.find(".dynamic-action").element as HTMLElement;
+  actionEl.style.width = "250px";
+  await nextTick();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  expect(row.attributes("data-fit")).toBe("compact");
+  wrapper.unmount();
 });
 
 it("keeps data-fit=full and wraps on coarse pointers when overflowing", () => {
@@ -217,6 +379,7 @@ it("keeps data-fit=full and wraps on coarse pointers when overflowing", () => {
     return { left: 0, right: 360, top: 0, bottom: 24, width: 360, height: 24, x: 0, y: 0, toJSON() {} } as DOMRect;
   });
   const wrapper = mount(J3AppBar, { props: { brand: "App" } });
+  expect(wrapper.find(".j3-app-bar-row").exists()).toBe(true);
   expect(wrapper.find(".j3-app-bar-row").attributes("data-fit")).toBe("full");
   expect(wrapper.find(".j3-app-bar-row").attributes("data-wrap")).toBe("true");
 });
@@ -245,6 +408,7 @@ it("opens fallback More popover on trigger click and displays the full version n
     attachTo: document.body,
   });
   const trigger = wrapper.find(".j3-app-bar-stamp-fallback button.j3-button");
+  expect(trigger.exists()).toBe(true);
   await trigger.trigger("click");
   await nextTick();
   expect(trigger.attributes("aria-expanded")).toBe("true");
@@ -302,7 +466,9 @@ it("composes cleanly with J3RouteProgress and hydrates SSR markup without warnin
 
 it("uses only approved v5 tokens and D-061 rem products with zero literal colours in j3appbar.css", () => {
   const css = readUiStyles();
-  const block = css.slice(css.indexOf("/* J3AppBar:"));
+  const start = css.indexOf("/* J3AppBar:");
+  expect(start).toBeGreaterThanOrEqual(0);
+  const block = css.slice(start);
   expect(block).toContain("--color-v5-canvas");
   expect(block).toContain("--color-v5-line");
   expect(block).toContain("--color-v5-focus");
@@ -310,4 +476,32 @@ it("uses only approved v5 tokens and D-061 rem products with zero literal colour
   expect(block).toContain("calc(1.230769rem * 0.8125)");
   expect(block).toContain("calc(0.769231rem * 0.8125)");
   expect(block).not.toMatch(/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i);
+});
+
+it("fails A84.1 parity self-check when package version has no prerelease part and builds A84 entries for prerelease versions", async () => {
+  const parityFile = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "parity/j3appbar.mjs");
+  const mod = existsSync(parityFile)
+    ? ((await import(/* @vite-ignore */ parityFile)) as {
+        buildAppBarAllow?: (version: string) => Array<Record<string, unknown>>;
+      })
+    : {};
+  expect(typeof mod.buildAppBarAllow).toBe("function");
+  const build = mod.buildAppBarAllow!;
+
+  expect(() => build("5.0.0")).toThrow(/A84\.1 is stale/);
+  expect(() => build("5.0.0+build.1")).toThrow(/A84\.1 is stale/);
+  expect(() => build("")).toThrow(/A84\.1 is stale/);
+
+  const entries = build("5.0.0-alpha.0");
+  expect(entries).toHaveLength(13);
+  const widthEntries = entries.filter((e) => e.property === "width");
+  expect(widthEntries).toHaveLength(10);
+  expect(widthEntries.every((e) => e.removalTrigger === 319 && (e.part === "end" || e.part === "version"))).toBe(true);
+  const pixelEntries = entries.filter((e) => typeof e.pixels === "object" && e.pixels !== null);
+  expect(pixelEntries).toHaveLength(3);
+  const routeEntry = pixelEntries.find((e) => e.state === "route-navigating");
+  expect(routeEntry).toBeDefined();
+  expect(String(routeEntry?.ruling)).toContain("A84.1");
+  expect(String(routeEntry?.ruling)).toContain("A84.2");
+  expect(routeEntry?.count).toBe(80);
 });

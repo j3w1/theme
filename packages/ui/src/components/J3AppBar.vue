@@ -60,13 +60,15 @@ function measure(): void {
     );
     const more = options.find((el) => el.querySelector('[aria-label="More"]')) ?? options.at(-1) ?? null;
 
-    // Re-read the bar's right edge on every step because tighter fit levels narrow the outer padding.
+    // Re-read both row edges on every step because tighter fit levels narrow the outer padding
+    // and RTL layouts overflow across the physical left edge.
     const fits = (): boolean => {
-      const edge = row.getBoundingClientRect().right;
+      const bounds = row.getBoundingClientRect();
       return [...row.querySelectorAll<HTMLElement>(":scope > *, .j3-app-bar-end > *, .j3-cluster > *")].every((el) => {
         if (el.closest(".j3-popover-panel")) return true;
         const rect = el.getBoundingClientRect();
-        return !rect.width || rect.right <= edge + 0.25;
+        if (!rect.width) return true;
+        return rect.left >= bounds.left - 0.25 && rect.right <= bounds.right + 0.25;
       });
     };
 
@@ -104,8 +106,9 @@ function measure(): void {
       nextFit = level;
     }
 
-    // Last-resort wrap: inline tabs move onto their own full-width row below the brand and end group.
-    if ((!fits() || clipped()) && row.querySelector(":scope > .j3-tabs")) {
+    // Last-resort wrap: inline tabs move onto their own full-width row below the brand and end group,
+    // and bars without inline tabs reflow their control groups so nothing overflows in LTR or RTL.
+    if (!fits() || clipped()) {
       row.dataset.wrap = "true";
       nextWrap = true;
       const wrapLevels: readonly J3AppBarFit[] = [
@@ -138,8 +141,21 @@ onMounted(() => {
     observer.observe(row);
   }
   if (typeof MutationObserver === "function") {
-    changes = new MutationObserver(measure);
-    changes.observe(row, { childList: true, characterData: true, subtree: true });
+    changes = new MutationObserver((records) => {
+      const relevant = records.some((record) => {
+        const target = record.target instanceof Element ? record.target : record.target.parentElement;
+        if (!target) return true;
+        return !target.closest(".j3-popover-panel, .j3-tooltip-tip");
+      });
+      if (relevant) measure();
+    });
+    changes.observe(row, {
+      childList: true,
+      characterData: true,
+      attributes: true,
+      attributeFilter: ["style", "class", "hidden", "dir"],
+      subtree: true,
+    });
   }
   void document.fonts?.ready.then(() => {
     if (!unmounted) measure();

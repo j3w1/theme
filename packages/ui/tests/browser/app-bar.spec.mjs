@@ -72,10 +72,10 @@ test("J3AppBar Idle and Route navigating states match v1.38 computed cascade and
   expect(fillStyle).toEqual({ bg: V138.accent, height: "2px" });
 });
 
-test("J3AppBar version stamp keyboard focus ring (2px keyboard-only), tooltip, Escape, and overflow fallback popover", verification({
+test("J3AppBar version stamp keyboard focus ring, compact/tight steps, and fallback More keyboard open/Escape return", verification({
   component: "j3appbar", category: "keyboard",
-  states: ["focus-visible", "compact", "fallback"], variants: ["default"],
-  note: "Chromium: Tab reaches version stamp with 1px solid focus-red ring at 2px offset (none on mouse click), opens J3Tooltip immediately and dismisses on Escape; narrowing the bar steps through compact/tight to fallback More popover.",
+  states: ["focus-visible", "compact", "tight", "fallback"], variants: ["default"],
+  note: "Chromium: Tab reaches version stamp with 1px solid focus-red ring at 2px offset (none on mouse click), opens J3Tooltip and dismisses on Escape; narrowing steps through compact and tight to fallback More popover activated by Enter/Space with Escape focus return.",
 }), async ({ page }) => {
   const root = await openFixture(page);
   const idleBar = root.locator('[data-id="idle"] header.j3-app-bar');
@@ -109,32 +109,109 @@ test("J3AppBar version stamp keyboard focus ring (2px keyboard-only), tooltip, E
   await expect(tip).toBeHidden();
   await expect(stamp).toBeFocused();
 
-  // Narrowing triggers compact/tight and eventually fallback More popover
+  // Narrowing steps through intermediate compact and tight states before reaching fallback More popover
   const overflowWrap = root.locator('[data-id="overflow"]');
+  const overflowHeader = overflowWrap.locator("header.j3-app-bar");
   const overflowRow = overflowWrap.locator(".j3-app-bar-row");
   await expect(overflowRow).toHaveAttribute("data-fit", "full");
 
-  await page.evaluate(() => window.setNarrowWidth(220));
+  // Measure the exact widths where compact and tight activate
+  const fullContentWidth = await overflowRow.evaluate(el => {
+    const brand = el.querySelector(".j3-app-bar-brand").getBoundingClientRect().width;
+    const action = el.querySelector(":scope > .j3-button").getBoundingClientRect().width;
+    const end = el.querySelector(".j3-app-bar-end").getBoundingClientRect().width;
+    return Math.ceil(brand + action + end + 16 + 22);
+  });
+
+  await page.evaluate(w => window.setNarrowWidth(w), fullContentWidth - 20);
+  await expect(overflowRow).toHaveAttribute("data-fit", "compact");
+  await expect(overflowWrap.locator(".j3-app-bar-stamp-short")).toBeVisible();
+  expect(await overflowWrap.locator("small.j3-app-bar-version").evaluate(el => getComputedStyle(el).fontSize)).toBe("10px");
+
+  // Narrow slightly past compact's width so tight activates (header inline padding narrows from 10 px to 4 px)
+  const compactContentWidth = await overflowRow.evaluate(el => {
+    const brand = el.querySelector(".j3-app-bar-brand").getBoundingClientRect().width;
+    const action = el.querySelector(":scope > .j3-button").getBoundingClientRect().width;
+    const end = el.querySelector(".j3-app-bar-end").getBoundingClientRect().width;
+    return Math.ceil(brand + action + end + 16 + 22);
+  });
+  await page.evaluate(w => window.setNarrowWidth(w), compactContentWidth - 6);
+  await expect(overflowRow).toHaveAttribute("data-fit", "tight");
+  expect(await overflowHeader.evaluate(el => getComputedStyle(el).paddingLeft)).toBe("4px");
+
+  // Narrow further to trigger fallback More popover and verify Tab + Enter/Space + Escape focus return
+  await page.evaluate(() => window.setNarrowWidth(240));
   await expect(overflowRow).toHaveAttribute("data-fit", /^(fallback|fallback-dense)$/);
   const moreBtn = overflowWrap.locator(".j3-app-bar-stamp-fallback button.j3-button");
   await expect(moreBtn).toBeVisible();
-  await moreBtn.click();
+  const agentsBtn = overflowWrap.locator(".j3-app-bar-end > button.j3-button");
+  await agentsBtn.focus();
+  await page.keyboard.press("Tab");
+  await expect(moreBtn).toBeFocused();
+
+  await page.keyboard.press("Enter");
   await expect(overflowWrap.locator(".j3-app-bar-version-note")).toBeVisible();
   await expect(overflowWrap.locator(".j3-app-bar-version-note")).toContainText("China v21.1");
   await page.keyboard.press("Escape");
   await expect(overflowWrap.locator(".j3-app-bar-version-note")).toBeHidden();
+  await expect(moreBtn).toBeFocused();
+
+  await page.keyboard.press("Space");
+  await expect(overflowWrap.locator(".j3-app-bar-version-note")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(overflowWrap.locator(".j3-app-bar-version-note")).toBeHidden();
+  await expect(moreBtn).toBeFocused();
+});
+
+test("J3AppBar contains controls inside 320 px with long and 200 % text in both LTR and RTL without inline tabs", verification({
+  component: "j3appbar", category: "reflow",
+  states: ["compact", "fallback", "wrap"], variants: ["ltr-320-200%", "rtl-320-200%"],
+  note: "Chromium: 320 px LTR and RTL bars without inline J3Tabs reflow cleanly at 200 % text with zero horizontal overflow across either physical edge.",
+}), async ({ page }) => {
+  const root = await openFixture(page);
+  await page.evaluate(() => window.setRootScale(2));
+  try {
+    for (const id of ["reflow-ltr", "reflow-rtl"]) {
+      const host = root.locator(`[data-id="${id}"]`);
+      const header = host.locator("header.j3-app-bar");
+      const row = host.locator(".j3-app-bar-row");
+      await expect(row).toHaveAttribute("data-wrap", "true");
+      const metrics = await header.evaluate(el => {
+        const rowEl = el.querySelector(".j3-app-bar-row");
+        const bounds = rowEl.getBoundingClientRect();
+        const offenders = [];
+        for (const child of rowEl.querySelectorAll(":scope > *, .j3-app-bar-end > *")) {
+          if (child.closest(".j3-popover-panel")) continue;
+          const r = child.getBoundingClientRect();
+          if (!r.width) continue;
+          if (r.left < bounds.left - 0.5 || r.right > bounds.right + 0.5) {
+            offenders.push({ tag: child.tagName, cls: child.className, left: r.left, right: r.right, rowLeft: bounds.left, rowRight: bounds.right });
+          }
+        }
+        return {
+          overflowX: el.scrollWidth - el.clientWidth,
+          offenders,
+        };
+      });
+      expect(metrics.overflowX).toBeLessThanOrEqual(0);
+      expect(metrics.offenders).toEqual([]);
+    }
+  } finally {
+    await page.evaluate(() => window.setRootScale(1));
+  }
 });
 
 test.describe("J3AppBar phone coarse pointer and bottomTabs", () => {
   test.use({ viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true });
 
-  test("coarse pointer keeps data-fit=full and pins bottomTabs sticky at bottom", verification({
+  test("coarse pointer keeps data-fit=full and pins bottomTabs sticky at the bottom while scrolling", verification({
     component: "j3appbar", category: "reflow",
     states: ["idle", "bottom-tabs"], variants: ["phone-touch"],
-    note: "Chromium 412x915 touch (pointer: coarse): J3AppBar keeps data-fit=full and bottomTabs exposes sticky Main destinations nav.",
+    note: "Chromium 412x915 touch (pointer: coarse): J3AppBar keeps data-fit=full and bottomTabs stays pinned to the bottom edge of a scrolling shell.",
   }), async ({ page }) => {
     const root = await openFixture(page);
-    const fullSlots = root.locator('[data-id="full-slots"] header.j3-app-bar');
+    const shell = root.locator('[data-id="full-slots"]');
+    const fullSlots = shell.locator("header.j3-app-bar");
     const nav = fullSlots.locator('nav.j3-bottom-tabs[aria-label="Main destinations"]');
     await expect(nav).toBeVisible();
     const styles = await fullSlots.evaluate(el => {
@@ -153,6 +230,23 @@ test.describe("J3AppBar phone coarse pointer and bottomTabs", () => {
       navBottom: "0px",
       fit: "full",
     });
+
+    // Measure sticky nav bottom edge inside the scrolling shell before and after scrolling down
+    const before = await shell.evaluate(el => {
+      const shellRect = el.getBoundingClientRect();
+      const navRect = el.querySelector("nav.j3-bottom-tabs").getBoundingClientRect();
+      return { delta: Math.abs(navRect.bottom - shellRect.bottom), top: navRect.top };
+    });
+    await shell.evaluate(el => { el.scrollTop = 320; });
+    const after = await shell.evaluate(el => {
+      const shellRect = el.getBoundingClientRect();
+      const navRect = el.querySelector("nav.j3-bottom-tabs").getBoundingClientRect();
+      return { scrollTop: el.scrollTop, delta: Math.abs(navRect.bottom - shellRect.bottom), top: navRect.top };
+    });
+    expect(after.scrollTop).toBeGreaterThan(200);
+    expect(before.delta).toBeLessThanOrEqual(1);
+    expect(after.delta).toBeLessThanOrEqual(1);
+    expect(Math.abs(after.top - before.top)).toBeLessThanOrEqual(1);
   });
 });
 
