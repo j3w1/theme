@@ -610,6 +610,93 @@ Import from `@j3w1/ui`.
 | --- | --- | --- |
 | `focus` | `thumb?: "min" \| "max"` | `void` |
 
+## J3Multiselect
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | No | — |
+| `options` | `readonly J3SelectItem[]` | No | — |
+| `modelValue` | `readonly J3SelectValue[]` | No | — |
+| `disabled` | `boolean` | No | `false` |
+| `placeholder` | `string` | No | — |
+| `error` | `string` | No | — |
+| `searchable` | `boolean` | No | `false` |
+| `icon` | `string` | No | — |
+| `variant` | `string` | No | — |
+| `open` | `boolean` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `trigger` | `scope: { open: boolean; toggle: () => void }` |
+| `option` | `scope: { option: J3SelectItem; selected: boolean; query: string; highlight: (value: string \| number) => VNodeChild }` |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `value: J3SelectValue[]` |
+| `select` | `option: J3SelectItem` |
+| `update:open` | `open: boolean` |
+
+## J3TagInput
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `modelValue` | `readonly string[]` | No | — |
+| `label` | `string` | No | — |
+| `placeholder` | `string` | No | — |
+| `suggestions` | `readonly string[]` | No | — |
+| `disabled` | `boolean` | No | `false` |
+| `readonly` | `boolean` | No | `false` |
+| `required` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `name` | `string` | No | — |
+| `autocomplete` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `tags: string[]` |
+
+| Method | Parameters | Returns |
+| --- | --- | --- |
+| `focus` | — | `void` |
+
+## J3InlineEdit
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `modelValue` | `string` | No | — |
+| `label` | `string` | No | — |
+| `placeholder` | `string` | No | — |
+| `origin` | `string` | No | — |
+| `disabled` | `boolean` | No | `false` |
+| `readonly` | `boolean` | No | `false` |
+| `required` | `boolean` | No | `false` |
+| `maxLength` | `number` | No | — |
+| `lang` | `string` | No | — |
+| `error` | `string` | No | — |
+| `editing` | `boolean` | No | — |
+| `name` | `string` | No | — |
+| `autocomplete` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `value: string` |
+| `update:editing` | `editing: boolean` |
+| `save` | `value: string` |
+| `cancel` | — |
+
+| Method | Parameters | Returns |
+| --- | --- | --- |
+| `focus` | — | `void` |
+
 ## J3VirtualList
 
 Import from `@j3w1/ui`.
@@ -1200,3 +1287,82 @@ Import from `@j3w1/ui`.
 | Slot | Props |
 | --- | --- |
 | `line` | `scope: { line: J3TerminalLine; index: number }` |
+
+## J3LogViewer
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `items` | `readonly J3LogViewerItem[]` | No | — |
+| `height` | `number` | No | `240` |
+| `follow` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `line` | `scope: { item: J3LogViewerItem; index: number }` |
+
+| Event | Payload |
+| --- | --- |
+| `update:follow` | `follow: boolean` |
+
+## J3JsonViewer
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `value` | `unknown` | No | — |
+| `label` | `string` | No | — |
+| `expandDepth` | `number` | No | `2` |
+| `copyable` | `boolean` | No | `true` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `select` | `payload: J3JsonSelectPayload` |
+
+## J3Diagnostics
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `items` | `readonly J3DiagnosticItem[]` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `item` | `scope: { item: J3DiagnosticItem; index: number }` |
+
+| Event | Payload |
+| --- | --- |
+| `select` | `item: J3DiagnosticItem` |
+
+## J3ExampleFrame
+
+Import from `@j3w1/ui/docs`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `playground` | `string` | No | — |
+| `code` | `string` | No | — |
+| `lang` | `string` | No | `"vue"` |
+| `tabs` | `readonly J3CodeTab[]` | No | — |
+| `label` | `string` | No | — |
+| `lineNumbers` | `boolean` | No | `false` |
+| `highlights` | `readonly number[]` | No | — |
+| `copyable` | `boolean` | No | `true` |
+| `wrap` | `boolean` | No | `false` |
+| `expanded` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+| `source` | — |
+
+| Event | Payload |
+| --- | --- |
+| `toggle` | `shown: boolean` |

@@ -34,6 +34,9 @@
 @import "./components/j3timepicker.css";
 @import "./components/j3range.css";
 @import "./components/j3rangeslider.css";
+@import "./components/j3multiselect.css";
+@import "./components/j3taginput.css";
+@import "./components/j3inlineedit.css";
 /* C2 components, navigation, layout, text and overlays (C2 coordinator): each in its own @layer j3.components block. */
 @import "./components/j3text.css";
 @import "./components/j3relativetime.css";
@@ -63,3 +66,7 @@
 @import "./components/j3code.css";
 @import "./components/j3diffview.css";
 @import "./components/j3terminal.css";
+@import "./components/j3logviewer.css";
+@import "./components/j3jsonviewer.css";
+@import "./components/j3diagnostics.css";
+@import "./components/j3exampleframe.css";
