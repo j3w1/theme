@@ -23,7 +23,8 @@ import {
   replaceEditorRange,
   sliceLeadingTokens,
 } from "../src/metadata/code-editor";
-import { compileEditorRegex, executeEditorRegex } from "../src/metadata/code-editor";
+import { compileEditorRegex, executeEditorRegex, executeEditorRegexWithStatus, searchEditorMatches } from "../src/metadata/code-editor";
+import { formatSearchCount } from "../src/metadata/editor-search";
 
 afterEach(() => {
   setDiffHighlighter(null);
@@ -400,13 +401,19 @@ describe("J3CodeEditor", () => {
     expect(bigMatches).toHaveLength(10_005);
     expect(replaceAllEditorRanges(big, bigMatches, "b")).toBe("b".repeat(10_005));
 
-    // 4. Unicode case-insensitive literal search preserves exact UTF-16 offsets when lowercasing expands characters (a3.2).
+    // 4. Unicode case-insensitive literal search preserves exact UTF-16 offsets and full Unicode case folding (a3.2, a4.1).
     const unicodeSource = "İx x";
     const unicodeMatches = findEditorMatches(unicodeSource, "x", []);
     expect(unicodeMatches).toEqual([[1, 1], [3, 1]]);
     expect(replaceAllEditorRanges(unicodeSource, unicodeMatches, "Y")).toBe("İY Y");
+    // Kelvin sign (K U+212A) matches 'k', and astral Deseret (𐐀 U+10400) matches lowercase '𐐨' with 2-code-unit UTF-16 range.
+    expect(findEditorMatches("K", "k", [])).toEqual([[0, 1]]);
+    expect(findEditorMatches("aKb", "k", [])).toEqual([[1, 1]]);
+    expect(findEditorMatches("𐐀", "𐐨", [])).toEqual([[0, 2]]);
+    expect(findEditorMatches("x𐐀y", "𐐨", [])).toEqual([[1, 2]]);
+    expect(replaceAllEditorRanges("x𐐀y", findEditorMatches("x𐐀y", "𐐨", []), "Z")).toBe("xZy");
 
-    // 5. Bounded Thompson NFA executes pathological ReDoS patterns in linear time without hanging, and enforces a hard step budget (a3.3).
+    // 5. Bounded Pike VM regex engine preserves lazy/alternation priority, escapes, syntax validation, O(1) classes, and incomplete status (a3.3, a4.2..a4.5).
     const evil = "a".repeat(35) + "!";
     const startMs = performance.now();
     for (const tricky of ["(a+)+$", "(a*)*b", "(a|aa)+$", "(\\w+)+$", "((a+))+b", "(a{1,5})+b", ".*.*.*b$", "([a-z]+)*$", "(\\w+|\\d+)+$"]) {
@@ -416,14 +423,52 @@ describe("J3CodeEditor", () => {
     // Classic optional-quantifier ReDoS pattern completes in linear time and finds the exact match.
     expect(findEditorMatches("a".repeat(30), "(a?){30}a{30}", [".*"])).toEqual([[0, 30]]);
     expect(performance.now() - startMs).toBeLessThan(200);
-    // Unsupported backreferences / lookarounds return [] safely.
-    for (const unsupported of ["(\\w+)\\1+", "(?=a)a", "(?!b)a", "(?<=a)b"]) {
-      expect(isSafeEditorRegex(unsupported), unsupported).toBe(false);
-      expect(findEditorMatches("aa ab", unsupported, [".*"])).toEqual([]);
+
+    // Lazy quantifiers and left-to-right alternation priority (a4.2).
+    const lazyMatches = findEditorMatches("aa aa", "a+?", [".*"]);
+    expect(lazyMatches).toEqual([[0, 1], [1, 1], [3, 1], [4, 1]]);
+    expect(replaceAllEditorRanges("aa aa", lazyMatches, "Y")).toBe("YY YY");
+    expect(findEditorMatches("foobar", "foo|foobar", [".*"])).toEqual([[0, 3]]);
+    expect(findEditorMatches("foobar", "foobar|foo", [".*"])).toEqual([[0, 6]]);
+    expect(findEditorMatches("aaa", "a{1,3}?", [".*"])).toEqual([[0, 1], [1, 1], [2, 1]]);
+
+    // Supported escapes (\xHH, \uHHHH, \u{...}, Unicode \s) and rejection of invalid or unsupported syntax (a4.3).
+    expect(findEditorMatches("! x21", "\\x21", [".*"])).toEqual([[0, 1]]);
+    expect(findEditorMatches("a\u2003b", "a\\sb", [".*"])).toEqual([[0, 3]]);
+    expect(findEditorMatches("!", "\\u0021", [".*"])).toEqual([[0, 1]]);
+    expect(findEditorMatches("!", "\\u{21}", [".*"])).toEqual([[0, 1]]);
+    for (const bad of ["(\\w+)\\1+", "(?=a)a", "(?!b)a", "(?<=a)b", "a{1}{2}", "\\q", "\\xZZ", "\\u12", "\\p{L}"]) {
+      expect(isSafeEditorRegex(bad), bad).toBe(false);
+      expect(findEditorMatches("aa ab a{2} q xZZ", bad, [".*"])).toEqual([]);
     }
-    // Hard work-step budget aborts cleanly when exceeded.
+
+    // Bounded O(1) character-class matching work (a4.4): wide case-insensitive range stays fast and respects step budget.
+    const wideClass = compileEditorRegex("[\\u0000-\\uffff]+", true, false)!;
+    expect(wideClass).not.toBeNull();
+    const wideStart = performance.now();
+    const wideRes = executeEditorRegexWithStatus("x".repeat(2000), wideClass, 400);
+    expect(performance.now() - wideStart).toBeLessThan(50);
+    expect(wideRes.incomplete).toBe(true);
+    // Oversized character classes (>64 items) are rejected at compile time.
+    expect(compileEditorRegex(`[${"a".repeat(70)}]`, false, false)).toBeNull();
+
+    // Literal-prefix skipping finds matches past 500,000 code units; genuine budget exhaustion reports incomplete rather than "No results" (a4.5).
+    const longDoc = "a".repeat(500_000) + "end";
+    const endRes = searchEditorMatches(longDoc, "end", [".*"]);
+    expect(endRes).toEqual({ matches: [[500_000, 3]], incomplete: false });
     const budgeted = compileEditorRegex("a+", false, false)!;
+    expect(executeEditorRegexWithStatus("aaa" + "b".repeat(500) + "aaa", budgeted, 50)).toEqual({
+      matches: [[0, 3]],
+      incomplete: true,
+    });
     expect(executeEditorRegex("b".repeat(500) + "aaa", budgeted, 50)).toEqual([]);
+    expect(formatSearchCount("a+", 0, 0, true)).toEqual({ none: false, total: 0, text: "Search limit reached" });
+    expect(formatSearchCount("a+", 3, 0, true)).toEqual({ none: false, total: 3, text: "1 of 3+" });
+    const incBar = mount(J3EditorSearch, { props: { modelValue: "a+", count: 0, index: 0, incomplete: true } });
+    expect(incBar.classes()).not.toContain("j3-editor-search--empty");
+    expect(incBar.find(".j3-editor-search-count").text()).toBe("Search limit reached");
+    incBar.unmount();
+
     for (const good of ["foo", "const\\s+\\w+", "a*", "\\b\\d{2,4}\\b", "(foo|bar)", "https?://\\S+"]) {
       expect(isSafeEditorRegex(good), good).toBe(true);
     }
@@ -523,10 +568,13 @@ describe("J3CodeEditor", () => {
       .replace(/\/\*[\s\S]*?\*\//g, "");
 
     expect(combined).not.toMatch(/#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(/i);
-    for (const match of combined.matchAll(/:where\(\.j3-provider\[data-j3-motion="reduce"\]\)[^{]*\{([^}]*)\}/g)) {
+    // Check all reduced-motion blocks (both :where(.j3-provider[data-j3-motion="reduce"]) and bare [data-j3-motion="reduce"], a4.6).
+    for (const match of combined.matchAll(/\[data-j3-motion="reduce"\][^{]*\{([^}]*)\}/g)) {
       expect(match[1]).not.toContain("var(--");
     }
-    const textProps = [...combined.matchAll(/(font-size|line-height):\s*([^;]+);/g)].map((m) => `${m[1]}: ${m[2].trim()}`);
+    const textProps = [...combined.matchAll(/(?:^|[;{\s])(font|font-size|line-height):\s*([^;]+);/g)].map(
+      (m) => `${m[1]}: ${m[2].trim()}`,
+    );
     const pxEntries = textProps.filter((entry) => /\dpx/.test(entry));
     // Analyst A80 allows exactly the two 20 px minimum line-height floors on J3CodeEditor (textarea + wrapped paint).
     expect(pxEntries).toEqual([

@@ -179,12 +179,15 @@ export function mapNormalizedRangesToRaw(
   return out;
 }
 
-// Bounded Thompson NFA regular-expression engine for J3CodeEditor search.
-// Guarantees linear O(n * states) matching per start position (no exponential backtracking)
-// plus a hard work-step budget so arbitrary user patterns never freeze the UI thread.
+// Bounded Pike VM (ordered Thompson NFA) regular-expression engine for J3CodeEditor search.
+// Guarantees linear O(n * states) matching per start position (no exponential backtracking),
+// preserves lazy quantifier and left-to-right alternation priority, uses O(1) character-class
+// checks, skips directly to literal prefixes when present, and enforces a hard work-step budget
+// returning `{ matches, incomplete }` so budget exhaustion never masquerades as "No results".
 
 const MAX_PATTERN_LENGTH = 512;
 const MAX_NFA_STATES = 512;
+const MAX_CLASS_ITEMS = 64;
 const MAX_QUANTIFIER_REPEAT = 100;
 const DEFAULT_MAX_STEPS = 500_000;
 
@@ -192,11 +195,11 @@ type AnchorKind = "^" | "$" | "b" | "B";
 
 type AstNode =
   | { kind: "empty" }
-  | { kind: "char"; test: (code: number) => boolean }
+  | { kind: "char"; test: (code: number) => boolean; literal?: string }
   | { kind: "anchor"; anchor: AnchorKind }
   | { kind: "concat"; items: AstNode[] }
   | { kind: "alt"; branches: AstNode[] }
-  | { kind: "repeat"; node: AstNode; min: number; max: number };
+  | { kind: "repeat"; node: AstNode; min: number; max: number; lazy: boolean };
 
 type NfaState =
   | { kind: "match" }
@@ -209,7 +212,16 @@ export interface CompiledEditorRegex {
   readonly start: number;
   readonly match: number;
   readonly anchoredStart: boolean;
+  readonly literalPrefix: string;
+  readonly ignoreCase: boolean;
 }
+
+export interface EditorSearchResult {
+  readonly matches: Array<[start: number, length: number]>;
+  readonly incomplete: boolean;
+}
+
+const UNICODE_SPACE_RE = /^\s$/u;
 
 function isWordCode(code: number): boolean {
   return (
@@ -225,16 +237,14 @@ function isDigitCode(code: number): boolean {
 }
 
 function isSpaceCode(code: number): boolean {
-  return (
-    code === 32 ||
-    code === 9 ||
-    code === 10 ||
-    code === 13 ||
-    code === 11 ||
-    code === 12 ||
-    code === 160 ||
-    code === 0xfeff
-  );
+  if (code < 128) {
+    return code === 32 || code === 9 || code === 10 || code === 13 || code === 11 || code === 12;
+  }
+  return UNICODE_SPACE_RE.test(String.fromCharCode(code));
+}
+
+function isLineTerminatorCode(code: number): boolean {
+  return code === 10 || code === 13 || code === 0x2028 || code === 0x2029;
 }
 
 function foldCharCode(code: number): number {
@@ -248,7 +258,8 @@ function literalTest(ch: string, ignoreCase: boolean): (code: number) => boolean
   const raw = ch.charCodeAt(0);
   if (!ignoreCase) return (code) => code === raw;
   const folded = foldCharCode(raw);
-  return (code) => code === raw || foldCharCode(code) === folded;
+  const re = new RegExp(`^${ch.replace(/[.*+?^{}()|[\]\\$]/g, "\\$&")}$`, "iu");
+  return (code) => code === raw || foldCharCode(code) === folded || re.test(String.fromCharCode(code));
 }
 
 function shorthandTest(esc: string): ((code: number) => boolean) | null {
@@ -263,16 +274,100 @@ function shorthandTest(esc: string): ((code: number) => boolean) | null {
   }
 }
 
-function decodeEscapeChar(esc: string): string {
-  switch (esc) {
-    case "n": return "\n";
-    case "r": return "\r";
-    case "t": return "\t";
-    case "f": return "\f";
-    case "v": return "\v";
-    case "0": return "\0";
-    default: return esc;
+function isHexDigit(ch: string): boolean {
+  const code = ch.charCodeAt(0);
+  return (code >= 48 && code <= 57) || (code >= 65 && code <= 70) || (code >= 97 && code <= 102);
+}
+
+function isAsciiLetter(ch: string): boolean {
+  const code = ch.charCodeAt(0);
+  return (code >= 65 && code <= 90) || (code >= 97 && code <= 122);
+}
+
+type DecodedEscape =
+  | { kind: "shorthand"; test: (code: number) => boolean }
+  | { kind: "anchor"; anchor: AnchorKind }
+  | { kind: "literal"; text: string };
+
+function readEscape(pattern: string, startPos: number, inCharClass: boolean): { value: DecodedEscape; nextPos: number } | null {
+  if (startPos >= pattern.length) return null;
+  const esc = pattern[startPos];
+  const after = startPos + 1;
+
+  if (!inCharClass && (esc === "b" || esc === "B")) {
+    return { value: { kind: "anchor", anchor: esc }, nextPos: after };
   }
+  if (inCharClass && esc === "b") {
+    return { value: { kind: "literal", text: "\b" }, nextPos: after };
+  }
+  const short = shorthandTest(esc);
+  if (short) {
+    return { value: { kind: "shorthand", test: short }, nextPos: after };
+  }
+  switch (esc) {
+    case "n": return { value: { kind: "literal", text: "\n" }, nextPos: after };
+    case "r": return { value: { kind: "literal", text: "\r" }, nextPos: after };
+    case "t": return { value: { kind: "literal", text: "\t" }, nextPos: after };
+    case "f": return { value: { kind: "literal", text: "\f" }, nextPos: after };
+    case "v": return { value: { kind: "literal", text: "\v" }, nextPos: after };
+    case "0": {
+      const next = pattern[after];
+      if (next && next >= "0" && next <= "9") return null;
+      return { value: { kind: "literal", text: "\0" }, nextPos: after };
+    }
+    case "x": {
+      const hex = pattern.slice(after, after + 2);
+      if (hex.length !== 2 || !isHexDigit(hex[0]) || !isHexDigit(hex[1])) return null;
+      return { value: { kind: "literal", text: String.fromCharCode(parseInt(hex, 16)) }, nextPos: after + 2 };
+    }
+    case "u": {
+      if (pattern[after] === "{") {
+        const close = pattern.indexOf("}", after + 1);
+        if (close === -1) return null;
+        const hex = pattern.slice(after + 1, close);
+        if (!hex.length || hex.length > 6) return null;
+        for (let i = 0; i < hex.length; i += 1) {
+          if (!isHexDigit(hex[i])) return null;
+        }
+        const cp = parseInt(hex, 16);
+        if (cp > 0x10ffff) return null;
+        if (inCharClass && cp > 0xffff) return null;
+        return { value: { kind: "literal", text: String.fromCodePoint(cp) }, nextPos: close + 1 };
+      }
+      const hex = pattern.slice(after, after + 4);
+      if (hex.length !== 4) return null;
+      for (let i = 0; i < 4; i += 1) {
+        if (!isHexDigit(hex[i])) return null;
+      }
+      return { value: { kind: "literal", text: String.fromCharCode(parseInt(hex, 16)) }, nextPos: after + 4 };
+    }
+    case "c": {
+      const ctrl = pattern[after];
+      if (!ctrl || !isAsciiLetter(ctrl)) return null;
+      return { value: { kind: "literal", text: String.fromCharCode(ctrl.charCodeAt(0) & 31) }, nextPos: after + 1 };
+    }
+    default: {
+      // Reject backreferences (\1-\9, \k), Unicode property escapes (\p/\P), and unknown letter escapes.
+      if ((esc >= "1" && esc <= "9") || isAsciiLetter(esc)) return null;
+      return { value: { kind: "literal", text: esc }, nextPos: after };
+    }
+  }
+}
+
+function escapeLiteralForRegex(text: string): string {
+  return text.replace(/[.*+?^{}()|[\]\\$]/g, (ch) => "\\" + ch);
+}
+
+function literalStringToAst(text: string, ignoreCase: boolean): AstNode {
+  if (text.length === 1) {
+    return { kind: "char", test: literalTest(text, ignoreCase), literal: text };
+  }
+  const items: AstNode[] = [];
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i];
+    items.push({ kind: "char", test: literalTest(ch, ignoreCase), literal: ch });
+  }
+  return { kind: "concat", items };
 }
 
 function parsePatternAst(pattern: string, ignoreCase: boolean): AstNode | null {
@@ -304,27 +399,28 @@ function parsePatternAst(pattern: string, ignoreCase: boolean): AstNode | null {
   }
 
   function parseCharClass(): AstNode | null {
+    const classStart = pos;
     pos += 1; // skip '['
-    let negated = false;
     if (pattern[pos] === "^") {
-      negated = true;
       pos += 1;
     }
-    const preds: Array<(code: number) => boolean> = [];
+    let itemCount = 0;
     let first = true;
     while (pos < pattern.length && (first || pattern[pos] !== "]")) {
       first = false;
+      itemCount += 1;
+      if (itemCount > MAX_CLASS_ITEMS) return null;
+
       let startChar: string | null = null;
       if (pattern[pos] === "\\") {
-        pos += 1;
-        if (pos >= pattern.length) return null;
-        const esc = pattern[pos++];
-        const short = shorthandTest(esc);
-        if (short) {
-          preds.push(short);
+        const decoded = readEscape(pattern, pos + 1, true);
+        if (!decoded) return null;
+        pos = decoded.nextPos;
+        if (decoded.value.kind === "shorthand") {
           continue;
         }
-        startChar = decodeEscapeChar(esc);
+        if (decoded.value.kind !== "literal" || decoded.value.text.length !== 1) return null;
+        startChar = decoded.value.text;
       } else {
         startChar = pattern[pos++];
       }
@@ -332,42 +428,27 @@ function parsePatternAst(pattern: string, ignoreCase: boolean): AstNode | null {
         pos += 1; // skip '-'
         let endChar: string;
         if (pattern[pos] === "\\") {
-          pos += 1;
-          if (pos >= pattern.length) return null;
-          const esc = pattern[pos++];
-          if (shorthandTest(esc)) return null;
-          endChar = decodeEscapeChar(esc);
+          const decoded = readEscape(pattern, pos + 1, true);
+          if (!decoded || decoded.value.kind !== "literal" || decoded.value.text.length !== 1) return null;
+          pos = decoded.nextPos;
+          endChar = decoded.value.text;
         } else {
           endChar = pattern[pos++];
         }
-        const lo = startChar.charCodeAt(0);
-        const hi = endChar.charCodeAt(0);
-        if (lo > hi) return null;
-        if (!ignoreCase) {
-          preds.push((c) => c >= lo && c <= hi);
-        } else {
-          preds.push((c) => {
-            if (c >= lo && c <= hi) return true;
-            const fc = foldCharCode(c);
-            for (let k = lo; k <= hi; k += 1) {
-              if (foldCharCode(k) === fc) return true;
-            }
-            return false;
-          });
-        }
-      } else {
-        preds.push(literalTest(startChar, ignoreCase));
+        if (startChar.charCodeAt(0) > endChar.charCodeAt(0)) return null;
       }
     }
     if (pos >= pattern.length || pattern[pos] !== "]") return null;
     pos += 1; // skip ']'
-    const test = (code: number): boolean => {
-      for (const pred of preds) {
-        if (pred(code)) return !negated;
-      }
-      return negated;
-    };
-    return { kind: "char", test };
+    const rawClass = pattern.slice(classStart, pos);
+    let classRe: RegExp;
+    try {
+      classRe = new RegExp(`^${rawClass}$`, ignoreCase ? "i" : "");
+    } catch {
+      return null;
+    }
+    // Single-code-unit compiled character-class matcher: guaranteed O(1) per character visit with no loops.
+    return { kind: "char", test: (code) => classRe.test(String.fromCharCode(code)) };
   }
 
   function parseAtom(): AstNode | null {
@@ -392,7 +473,7 @@ function parsePatternAst(pattern: string, ignoreCase: boolean): AstNode | null {
     if (ch === "[") return parseCharClass();
     if (ch === ".") {
       pos += 1;
-      return { kind: "char", test: (c) => c !== 10 && c !== 13 };
+      return { kind: "char", test: (c) => !isLineTerminatorCode(c) };
     }
     if (ch === "^") {
       pos += 1;
@@ -403,17 +484,15 @@ function parsePatternAst(pattern: string, ignoreCase: boolean): AstNode | null {
       return { kind: "anchor", anchor: "$" };
     }
     if (ch === "\\") {
-      pos += 1;
-      if (pos >= pattern.length) return null;
-      const esc = pattern[pos++];
-      if ((esc >= "1" && esc <= "9") || esc === "k") return null;
-      if (esc === "b" || esc === "B") return { kind: "anchor", anchor: esc };
-      const short = shorthandTest(esc);
-      if (short) return { kind: "char", test: short };
-      return { kind: "char", test: literalTest(decodeEscapeChar(esc), ignoreCase) };
+      const decoded = readEscape(pattern, pos + 1, false);
+      if (!decoded) return null;
+      pos = decoded.nextPos;
+      if (decoded.value.kind === "anchor") return { kind: "anchor", anchor: decoded.value.anchor };
+      if (decoded.value.kind === "shorthand") return { kind: "char", test: decoded.value.test };
+      return literalStringToAst(decoded.value.text, ignoreCase);
     }
     pos += 1;
-    return { kind: "char", test: literalTest(ch, ignoreCase) };
+    return { kind: "char", test: literalTest(ch, ignoreCase), literal: ch };
   }
 
   function parseQuantified(): AstNode | null {
@@ -450,10 +529,18 @@ function parsePatternAst(pattern: string, ignoreCase: boolean): AstNode | null {
       return atom;
     }
     if (atom.kind === "anchor") return null;
-    if (pattern[pos] === "?") pos += 1; // accept lazy modifier without backtracking risk
-    // Reject double quantifiers like a++ or a*?+
-    if (pattern[pos] === "*" || pattern[pos] === "+" || pattern[pos] === "?") return null;
-    return { kind: "repeat", node: atom, min, max };
+    const lazy = pattern[pos] === "?";
+    if (lazy) pos += 1;
+    // Reject chained quantifiers such as a++, a*?+, or a{1}{2}.
+    if (
+      pattern[pos] === "*" ||
+      pattern[pos] === "+" ||
+      pattern[pos] === "?" ||
+      (pattern[pos] === "{" && /^\{(\d+)(?:,(\d*))?\}/.test(pattern.slice(pos)))
+    ) {
+      return null;
+    }
+    return { kind: "repeat", node: atom, min, max, lazy };
   }
 
   const ast = parseAlt();
@@ -461,14 +548,39 @@ function parsePatternAst(pattern: string, ignoreCase: boolean): AstNode | null {
   return ast;
 }
 
+function extractLiteralPrefix(node: AstNode): string {
+  if (node.kind === "char") return node.literal ?? "";
+  if (node.kind === "concat") {
+    let prefix = "";
+    for (const item of node.items) {
+      if (item.kind === "anchor") {
+        if (prefix.length > 0) break;
+        continue;
+      }
+      const part = extractLiteralPrefix(item);
+      if (!part) break;
+      prefix += part;
+      if (item.kind !== "char" && item.kind !== "concat") break;
+    }
+    return prefix;
+  }
+  return "";
+}
+
 interface Frag {
   start: number;
   outs: Array<(target: number) => void>;
 }
 
-/** Compiles an editor search regular expression into a bounded Thompson NFA, returning null if invalid or oversized. */
+/** Compiles an editor search regular expression into a bounded Pike VM NFA, returning null if invalid or oversized. */
 export function compileEditorRegex(pattern: string, ignoreCase: boolean, wholeWord: boolean): CompiledEditorRegex | null {
   if (!pattern || pattern.length > MAX_PATTERN_LENGTH) return null;
+  // Validate against JS RegExp syntax first so invalid patterns (e.g. a{1}{2}) are rejected cleanly.
+  try {
+    new RegExp(pattern, ignoreCase ? "i" : "");
+  } catch {
+    return null;
+  }
   const inner = parsePatternAst(pattern, ignoreCase);
   if (!inner) return null;
   const root: AstNode = wholeWord
@@ -520,12 +632,13 @@ export function compileEditorRegex(pattern: string, ignoreCase: boolean, wholeWo
         return acc;
       }
       case "alt": {
-        let acc = emit(node.branches[0]);
-        for (let i = 1; i < node.branches.length; i += 1) {
-          const rhs = emit(node.branches[i]);
-          const split: NfaState = { kind: "split", out1: acc.start, out2: rhs.start };
+        // Left-to-right alternation priority: out1 is earlier branch, out2 is later branch.
+        let acc = emit(node.branches[node.branches.length - 1]);
+        for (let i = node.branches.length - 2; i >= 0; i -= 1) {
+          const lhs = emit(node.branches[i]);
+          const split: NfaState = { kind: "split", out1: lhs.start, out2: acc.start };
           const id = addState(split);
-          acc = { start: id, outs: [...acc.outs, ...rhs.outs] };
+          acc = { start: id, outs: [...lhs.outs, ...acc.outs] };
         }
         return acc;
       }
@@ -537,16 +650,26 @@ export function compileEditorRegex(pattern: string, ignoreCase: boolean, wholeWo
         }
         if (node.max === Infinity) {
           const body = emit(node.node);
-          const split: NfaState = { kind: "split", out1: body.start, out2: -1 };
+          const split: NfaState = node.lazy
+            ? { kind: "split", out1: -1, out2: body.start }
+            : { kind: "split", out1: body.start, out2: -1 };
           const splitId = addState(split);
           patch(body.outs, splitId);
-          parts.push({ start: splitId, outs: [(t) => { split.out2 = t; }] });
+          parts.push({
+            start: splitId,
+            outs: [node.lazy ? (t) => { split.out1 = t; } : (t) => { split.out2 = t; }],
+          });
         } else {
           for (let i = node.min; i < node.max; i += 1) {
             const body = emit(node.node);
-            const split: NfaState = { kind: "split", out1: body.start, out2: -1 };
+            const split: NfaState = node.lazy
+              ? { kind: "split", out1: -1, out2: body.start }
+              : { kind: "split", out1: body.start, out2: -1 };
             const splitId = addState(split);
-            parts.push({ start: splitId, outs: [...body.outs, (t) => { split.out2 = t; }] });
+            parts.push({
+              start: splitId,
+              outs: [...body.outs, node.lazy ? (t) => { split.out1 = t; } : (t) => { split.out2 = t; }],
+            });
             if (overflow) return { start: 0, outs: [] };
           }
         }
@@ -569,8 +692,9 @@ export function compileEditorRegex(pattern: string, ignoreCase: boolean, wholeWo
   const anchoredStart = root.kind === "anchor"
     ? root.anchor === "^"
     : root.kind === "concat" && root.items[0]?.kind === "anchor" && root.items[0].anchor === "^";
+  const literalPrefix = extractLiteralPrefix(root);
 
-  return { states, start: frag.start, match: matchId, anchoredStart };
+  return { states, start: frag.start, match: matchId, anchoredStart, literalPrefix, ignoreCase };
 }
 
 function anchorMatches(anchor: AnchorKind, source: string, pos: number): boolean {
@@ -581,13 +705,13 @@ function anchorMatches(anchor: AnchorKind, source: string, pos: number): boolean
   return anchor === "b" ? before !== after : before === after;
 }
 
-/** Runs a compiled Thompson NFA against `source` with a strict step budget, returning non-empty [start, length] matches. */
-export function executeEditorRegex(
+/** Runs a compiled Pike VM NFA against `source` with a strict step budget, preserving matches and flagging incomplete runs. */
+export function executeEditorRegexWithStatus(
   source: string,
   program: CompiledEditorRegex,
   maxSteps = DEFAULT_MAX_STEPS,
-): Array<[start: number, length: number]> {
-  const { states, start, match } = program;
+): EditorSearchResult {
+  const { states, start, literalPrefix, ignoreCase } = program;
   const visited = new Uint32Array(states.length);
   let epoch = 0;
   let steps = 0;
@@ -611,6 +735,7 @@ export function executeEditorRegex(
       }
       const st = states[id];
       if (st.kind === "split") {
+        // Push out2 first so out1 (higher priority) is popped and explored first.
         if (st.out2 >= 0) stack.push(st.out2);
         if (st.out1 >= 0) stack.push(st.out1);
       } else if (st.kind === "anchor") {
@@ -623,9 +748,37 @@ export function executeEditorRegex(
     }
   }
 
+  let prefixRe: RegExp | null = null;
+  if (literalPrefix && ignoreCase) {
+    try {
+      prefixRe = new RegExp(escapeLiteralForRegex(literalPrefix), "giu");
+    } catch {
+      try {
+        prefixRe = new RegExp(escapeLiteralForRegex(literalPrefix), "gi");
+      } catch {
+        prefixRe = null;
+      }
+    }
+  }
+
+  function nextCandidateStart(from: number): number {
+    if (program.anchoredStart) return from === 0 ? 0 : source.length + 1;
+    if (!literalPrefix) return from;
+    if (!ignoreCase) {
+      const idx = source.indexOf(literalPrefix, from);
+      return idx === -1 ? source.length + 1 : idx;
+    }
+    if (prefixRe) {
+      prefixRe.lastIndex = from;
+      const found = prefixRe.exec(source);
+      return found ? found.index : source.length + 1;
+    }
+    return from;
+  }
+
   const matches: Array<[number, number]> = [];
   const limitStart = program.anchoredStart ? 0 : source.length;
-  let startPos = 0;
+  let startPos = nextCandidateStart(0);
 
   while (startPos <= limitStart && !budgetExceeded) {
     epoch += 1;
@@ -633,62 +786,85 @@ export function executeEditorRegex(
     addClosure(current, start, startPos);
     if (budgetExceeded) break;
 
-    let lastMatchEnd = -1;
+    let bestEnd = -1;
     let pos = startPos;
 
     while (current.length > 0 && !budgetExceeded) {
-      if (visited[match] === epoch && pos > startPos) {
-        lastMatchEnd = pos;
-      }
-      if (pos >= source.length) break;
-      const code = source.charCodeAt(pos);
+      const hasChar = pos < source.length;
+      const code = hasChar ? source.charCodeAt(pos) : -1;
       epoch += 1;
       next.length = 0;
       for (let i = 0; i < current.length; i += 1) {
         const st = states[current[i]];
-        if (st.kind === "char" && st.test(code)) {
-          addClosure(next, st.out, pos + 1);
-          if (budgetExceeded) break;
+        if (st.kind === "match") {
+          if (pos > startPos) {
+            bestEnd = pos;
+            // Higher-priority threads are before `i`; lower-priority threads after `i` cannot beat this match.
+            break;
+          }
+          continue;
+        }
+        if (hasChar && st.kind === "char") {
+          steps += 1;
+          if (steps > maxSteps) {
+            budgetExceeded = true;
+            break;
+          }
+          if (st.test(code)) {
+            addClosure(next, st.out, pos + 1);
+            if (budgetExceeded) break;
+          }
         }
       }
+      if (budgetExceeded || !hasChar) break;
       const tmp = current;
       current = next;
       next = tmp;
       pos += 1;
     }
 
-    if (budgetExceeded) return [];
-    if (lastMatchEnd > startPos) {
-      matches.push([startPos, lastMatchEnd - startPos]);
-      startPos = lastMatchEnd;
+    if (budgetExceeded) break;
+    if (bestEnd > startPos) {
+      matches.push([startPos, bestEnd - startPos]);
+      startPos = nextCandidateStart(bestEnd);
     } else {
-      startPos += 1;
+      startPos = nextCandidateStart(startPos + 1);
     }
   }
 
-  return budgetExceeded ? [] : matches;
+  return { matches, incomplete: budgetExceeded };
 }
 
-/** Returns true if `pattern` compiles into the bounded Thompson NFA regex engine (safe against ReDoS). */
+/** Runs a compiled Pike VM NFA against `source` with a strict step budget, returning non-empty [start, length] matches. */
+export function executeEditorRegex(
+  source: string,
+  program: CompiledEditorRegex,
+  maxSteps = DEFAULT_MAX_STEPS,
+): Array<[start: number, length: number]> {
+  return executeEditorRegexWithStatus(source, program, maxSteps).matches;
+}
+
+/** Returns true if `pattern` compiles into the bounded Pike VM regex engine (safe against ReDoS). */
 export function isSafeEditorRegex(pattern: string): boolean {
   return compileEditorRegex(pattern, false, false) !== null;
 }
 
-/** Finds all non-empty match ranges [start, length] in `source` using original UTF-16 offsets and a bounded NFA for regex mode. */
-export function findEditorMatches(
+/** Finds all non-empty match ranges [start, length] in `source` and reports whether regex execution hit the step budget. */
+export function searchEditorMatches(
   source: string,
   query: string,
   modes: readonly J3EditorSearchMode[],
-): Array<[start: number, length: number]> {
-  if (!query) return [];
+  maxSteps = DEFAULT_MAX_STEPS,
+): EditorSearchResult {
+  if (!query) return { matches: [], incomplete: false };
   const useRegex = modes.includes(".*");
   const wholeWord = modes.includes("ab");
   const matchCase = modes.includes("Aa");
 
   if (useRegex) {
     const compiled = compileEditorRegex(query, !matchCase, wholeWord);
-    if (!compiled) return [];
-    return executeEditorRegex(source, compiled);
+    if (!compiled) return { matches: [], incomplete: false };
+    return executeEditorRegexWithStatus(source, compiled, maxSteps);
   }
 
   // Exact case-sensitive plain literal search in O(n) without regex overhead.
@@ -701,26 +877,40 @@ export function findEditorMatches(
       matches.push([found, query.length]);
       pos = found + query.length;
     }
-    return matches;
+    return { matches, incomplete: false };
   }
 
-  // Escaped literal RegExp operates directly on original UTF-16 offsets (immune to Unicode case-folding length shifts such as 'İ')
-  // with zero backtracking.
-  const escaped = query.replace(/[.*+?^{}()|[\]\\$]/g, (ch) => "\\" + ch);
+  // Escaped literal RegExp with Unicode mode (`u`) preserves Unicode case folding (e.g. k/K, 𐐨/𐐀)
+  // while returning exact original UTF-16 offsets (immune to case-expansion shifts such as 'İ').
+  const escaped = escapeLiteralForRegex(query);
   const pattern = wholeWord ? `\\b(?:${escaped})\\b` : escaped;
-  const flags = matchCase ? "g" : "gi";
+  const unicodeFlags = matchCase ? "gu" : "giu";
+  const fallbackFlags = matchCase ? "g" : "gi";
   let regex: RegExp;
   try {
-    regex = new RegExp(pattern, flags);
+    regex = new RegExp(pattern, unicodeFlags);
   } catch {
-    return [];
+    try {
+      regex = new RegExp(pattern, fallbackFlags);
+    } catch {
+      return { matches: [], incomplete: false };
+    }
   }
   const matches: Array<[number, number]> = [];
   for (const match of source.matchAll(regex)) {
     if (match[0].length === 0) continue;
     matches.push([match.index ?? 0, match[0].length]);
   }
-  return matches;
+  return { matches, incomplete: false };
+}
+
+/** Finds all non-empty match ranges [start, length] in `source` using original UTF-16 offsets and a bounded NFA for regex mode. */
+export function findEditorMatches(
+  source: string,
+  query: string,
+  modes: readonly J3EditorSearchMode[],
+): Array<[start: number, length: number]> {
+  return searchEditorMatches(source, query, modes).matches;
 }
 
 /** Replaces one [start, length] range with a literal replacement string. */

@@ -43,6 +43,11 @@
         "required": false,
         "default": false
       },
+      "incomplete": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
       "selectable": {
         "type": "boolean | \"all\"",
         "required": false

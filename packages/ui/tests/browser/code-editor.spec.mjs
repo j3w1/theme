@@ -238,16 +238,19 @@ test("J3CodeEditor and J3EditorSearch support keyboard save, find toggle, Enter/
   await expect(search).toBeVisible();
   const searchInput = search.locator("input").first();
   await expect(searchInput).toBeFocused();
-  await searchInput.fill("val");
-  await expect(search.locator(".j3-editor-search-count")).toHaveText("1 of 2");
+  await searchInput.fill("lo");
+  await expect(search.locator(".j3-editor-search-count")).toHaveText("1 of 3");
   await page.keyboard.press("Enter");
-  await expect(search.locator(".j3-editor-search-count")).toHaveText("2 of 2");
+  await expect(search.locator(".j3-editor-search-count")).toHaveText("2 of 3");
   await expect(textarea).toBeFocused();
+  await searchInput.focus();
+  await page.keyboard.press("Enter");
+  await expect(search.locator(".j3-editor-search-count")).toHaveText("3 of 3");
 
-  // Shift+Enter inside Find jumps to the previous match and selects it in the textarea (a3.8).
+  // Shift+Enter inside Find jumps to the previous match (3 of 3 -> 2 of 3, distinct from Enter wrapping to 1 of 3; a3.8/a4.7).
   await searchInput.focus();
   await page.keyboard.press("Shift+Enter");
-  await expect(search.locator(".j3-editor-search-count")).toHaveText("1 of 2");
+  await expect(search.locator(".j3-editor-search-count")).toHaveText("2 of 3");
   await expect(textarea).toBeFocused();
 
   // Escape inside Find closes inline search and restores focus to the textarea.

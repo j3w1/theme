@@ -31,6 +31,8 @@ export interface J3EditorSearchProps {
   modes?: readonly J3EditorSearchMode[];
   /** Disables replace mutations and makes the Replace input read-only while keeping find navigation active. */
   readonly?: boolean;
+  /** Marks the parent search as stopped at its work budget so count does not report "No results". */
+  incomplete?: boolean;
   /** Controls text selection (defaults to chrome non-selectable; inputs stay editable). */
   selectable?: J3Selectable;
 }
@@ -61,6 +63,7 @@ export const editorSearchDefaults = {
   replaceOpen: false,
   modes: undefined,
   readonly: false,
+  incomplete: false,
   selectable: undefined,
 } as const satisfies Partial<J3EditorSearchProps>;
 
@@ -73,6 +76,7 @@ export const editorSearchMetadata = {
     replaceOpen: { required: false, type: "boolean", default: editorSearchDefaults.replaceOpen },
     modes: { required: false, type: "readonly J3EditorSearchMode[]" },
     readonly: { required: false, type: "boolean", default: editorSearchDefaults.readonly },
+    incomplete: { required: false, type: "boolean", default: editorSearchDefaults.incomplete },
     selectable: { required: false, type: 'boolean | "all"' },
   },
   slots: {},
@@ -110,16 +114,28 @@ export function normalizeSearchModes(modes: readonly string[] | undefined): J3Ed
   return out;
 }
 
-/** Formats the live match summary ("No results" when query is non-empty and count is 0, else "X of Y"). */
-export function formatSearchCount(query: string | undefined, count: number | undefined, index: number | undefined): {
+/** Formats the live match summary ("No results" when query is non-empty and count is 0, else "X of Y", or a bounded status when incomplete). */
+export function formatSearchCount(
+  query: string | undefined,
+  count: number | undefined,
+  index: number | undefined,
+  incomplete = false,
+): {
   none: boolean;
   total: number;
   text: string;
 } {
   const total = typeof count === "number" && Number.isFinite(count) && count > 0 ? Math.floor(count) : 0;
-  const none = Boolean(query) && total === 0;
-  if (none) return { none: true, total: 0, text: "No results" };
   const safeIndex = typeof index === "number" && Number.isFinite(index) && index >= 0 ? Math.floor(index) : 0;
   const current = total > 0 ? Math.min(total, safeIndex + 1) : 0;
+  if (incomplete) {
+    return {
+      none: false,
+      total,
+      text: total > 0 ? `${current} of ${total}+` : "Search limit reached",
+    };
+  }
+  const none = Boolean(query) && total === 0;
+  if (none) return { none: true, total: 0, text: "No results" };
   return { none: false, total, text: `${current} of ${total}` };
 }

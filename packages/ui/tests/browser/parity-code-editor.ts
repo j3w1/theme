@@ -1,5 +1,6 @@
 import { createApp, h, nextTick, type Component } from "vue";
 import UI, { J3CodeEditor, J3EditorSearch, J3Provider } from "../../src/index";
+import { highlightCode } from "../../src/code";
 import { assertParityProps } from "./parity-guard";
 
 // Kit side of the C6-05 v1.38 parity descriptions (tests/parity/{j3codeeditor,j3editorsearch}.mjs).
@@ -100,7 +101,29 @@ if (input) {
     ]),
   ).use(UI).mount(target);
 
-  void nextTick(() => {
+  void (async () => {
+    if (componentName === "J3CodeEditor") {
+      const warmed = await highlightCode("const x = 42;", "js");
+      if (warmed.fallback) {
+        throw new Error("parity-code-editor.ts: Shiki failed to highlight js");
+      }
+      await nextTick();
+      let ready = false;
+      for (let i = 0; i < 80; i += 1) {
+        const editableTokens = target.querySelectorAll("#pc-ce-editable .j3-code-editor-code-text span[style]").length;
+        const readonlyTokens = target.querySelectorAll("#pc-ce-readonly .j3-code-editor-code-text span[style]").length;
+        if (editableTokens > 0 && readonlyTokens > 0) {
+          ready = true;
+          break;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 25));
+      }
+      if (!ready) {
+        throw new Error("parity-code-editor.ts: timed out waiting for Shiki tokens on J3CodeEditor specimens");
+      }
+    } else {
+      await nextTick();
+    }
     const box = input.scroller ?? { x: 0, y: 0, width: innerWidth, height: innerHeight, top: 0, left: 0 };
     const scroller = document.getElementById("parity-scroller")!;
     scroller.style.cssText = "position: absolute; overflow: auto; scrollbar-width: none";
@@ -122,5 +145,5 @@ if (input) {
     scroller.scrollTop = box.top;
     scroller.scrollLeft = box.left;
     target.dataset.parityReady = "true";
-  });
+  })();
 }

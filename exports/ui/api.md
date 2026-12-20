@@ -1038,6 +1038,33 @@ Import from `@j3w1/ui`.
 | `toBlob` | — | `Promise<Blob \| null>` |
 | `toSVG` | — | `string` |
 
+## J3Code
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `text` | `string` | No | — |
+| `lang` | `string` | No | — |
+| `language` | `string` | No | — |
+| `label` | `string` | No | `"Example"` |
+| `lineNumbers` | `boolean` | No | `false` |
+| `highlights` | `readonly number[]` | No | — |
+| `tabs` | `readonly J3CodeTab[]` | No | — |
+| `inline` | `boolean` | No | `false` |
+| `copyable` | `boolean` | No | `true` |
+| `wrap` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+
+| Event | Payload |
+| --- | --- |
+| `copy` | `value: string` |
+| `error` | `error: unknown` |
+
 ## J3DiffView
 
 Import from `@j3w1/ui`.
@@ -1114,6 +1141,7 @@ Import from `@j3w1/ui`.
 | `replaceOpen` | `boolean` | No | `false` |
 | `modes` | `readonly J3EditorSearchMode[]` | No | — |
 | `readonly` | `boolean` | No | `false` |
+| `incomplete` | `boolean` | No | `false` |
 | `selectable` | `boolean \| "all"` | No | — |
 
 | Event | Payload |

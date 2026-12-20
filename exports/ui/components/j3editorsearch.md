@@ -96,6 +96,7 @@ Import from `@j3w1/ui`.
 | `replaceOpen` | `boolean` | No | `false` |
 | `modes` | `readonly J3EditorSearchMode[]` | No | — |
 | `readonly` | `boolean` | No | `false` |
+| `incomplete` | `boolean` | No | `false` |
 | `selectable` | `boolean \| "all"` | No | — |
 
 | Event | Payload |
@@ -136,6 +137,6 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- J3Code
+- [J3Code](https://j3w1.github.io/theme/components/j3code/)
 - [J3CodeEditor](https://j3w1.github.io/theme/components/j3codeeditor/)
 - [J3DiffView](https://j3w1.github.io/theme/components/j3diffview/)

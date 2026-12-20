@@ -149,6 +149,6 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- J3Code
+- [J3Code](https://j3w1.github.io/theme/components/j3code/)
 - [J3EditorSearch](https://j3w1.github.io/theme/components/j3editorsearch/)
 - [J3DiffView](https://j3w1.github.io/theme/components/j3diffview/)

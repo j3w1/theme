@@ -73,15 +73,6 @@ export default {
       kit: "20px",
     },
     {
-      id: "a50-2-code-editor-syntax-pixels",
-      kind: "named",
-      ruling: "Analyst A50.2 + A50.3: syntax-coloured glyph pixels inside .j3-code-editor-paint wait for C6-01 (#296) to land @j3w1/ui/code Shiki registration",
-      cause: "Syntax-coloured glyph pixels inside .j3-code-editor-paint wait for C6-01 (#296) to land @j3w1/ui/code Shiki registration; values, rects, gutter, and frames match (16 toolbar icon captures in hosted run 50656259371 are tracked separately under a78-code-editor-toolbar-button-label).",
-      removalTrigger: 296,
-      scope: { states: ["editable", "readonly"] },
-      count: 200,
-    },
-    {
       id: "a78-code-editor-toolbar-button-label",
       kind: "named",
       ruling: "Analyst A78 (#430): J3Button omits v1.38's <span class=label> wrapper, causing sub-pixel icon edge diffs on the toolbar Find button and adjacent Copy icon until C1 lands #430",

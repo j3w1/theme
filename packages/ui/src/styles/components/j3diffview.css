@@ -11,7 +11,12 @@
     --j3-code-token-comment: var(--color-v5-syntax-comment);
     --j3-code-token-keyword: var(--color-v5-syntax-keyword);
     --j3-code-token-parameter: var(--color-v5-syntax-property);
+    --j3-code-token-property: var(--color-v5-syntax-property);
     --j3-code-token-function: var(--color-v5-syntax-function);
+    --j3-code-token-type: var(--color-v5-syntax-type);
+    --j3-code-token-tag: var(--color-v5-syntax-tag);
+    --j3-code-token-bracket: var(--color-v5-syntax-bracket);
+    --j3-code-token-operator: var(--color-v5-syntax-operator);
     --j3-code-token-punctuation: var(--color-v5-syntax-punctuation);
     --j3-code-token-link: var(--color-v5-sky);
     --j3-code-token-inserted: var(--color-v5-green);

@@ -47,7 +47,7 @@ watch(() => props.replaceText, (next) => {
   replaceLocal.value = next ?? "";
 });
 
-const summary = computed(() => formatSearchCount(props.modelValue, props.count, props.index));
+const summary = computed(() => formatSearchCount(props.modelValue, props.count, props.index, Boolean(props.incomplete)));
 
 function toggleReplace(): void {
   const next = !openLocal.value;

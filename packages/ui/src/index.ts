@@ -60,6 +60,7 @@ import { ensureBrandRenderer, installAppMarksStore, registerMarks } from "./icon
 import J3BarcodeLabel from "./components/J3BarcodeLabel.vue";
 import { J3BarcodeError } from "./primitives/barcode";
 // C6 components: imports (C5/C6 coordinator).
+import J3Code from "./components/J3Code.vue";
 import J3DiffView from "./components/J3DiffView.vue";
 import J3Terminal from "./components/J3Terminal.vue";
 import J3CodeEditor from "./components/J3CodeEditor.vue";
@@ -150,6 +151,8 @@ export type {
   J3BarcodeSymbology,
 } from "./components/J3BarcodeLabel.vue";
 // C6 components: one export statement each, with its types (C5/C6 coordinator).
+export { J3Code };
+export type { J3CodeEvents, J3CodeProps, J3CodeSlots, J3CodeTab } from "./components/J3Code.vue";
 export { J3DiffView };
 export type { J3DiffLine, J3DiffLineKind, J3DiffViewProps, J3DiffViewSlots } from "./components/J3DiffView.vue";
 export { J3Terminal };
@@ -258,6 +261,7 @@ export const components: {
   readonly J3PlatformMark: typeof J3PlatformMark;
   readonly J3BarcodeLabel: typeof J3BarcodeLabel;
   // C6 components (C5/C6 coordinator).
+  readonly J3Code: typeof J3Code;
   readonly J3DiffView: typeof J3DiffView;
   readonly J3Terminal: typeof J3Terminal;
   readonly J3CodeEditor: typeof J3CodeEditor;
@@ -319,6 +323,7 @@ export const components: {
   J3PlatformMark,
   J3BarcodeLabel,
   // C6 components (C5/C6 coordinator).
+  J3Code,
   J3DiffView,
   J3Terminal,
   J3CodeEditor,
@@ -405,6 +410,7 @@ declare module "vue" {
     J3PlatformMark: typeof J3PlatformMark;
     J3BarcodeLabel: typeof J3BarcodeLabel;
     // C6 components (C5/C6 coordinator).
+    J3Code: typeof J3Code;
     J3DiffView: typeof J3DiffView;
     J3Terminal: typeof J3Terminal;
     J3CodeEditor: typeof J3CodeEditor;

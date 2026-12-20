@@ -5,13 +5,13 @@ import {
   codeEditorDefaults,
   countLeadingSpaces,
   editorGutterMark,
-  findEditorMatches,
   mapNormalizedRangesToRaw,
   normalizeEditorNewlines,
   replaceAllEditorRanges,
   replaceEditorRange,
   resolveEditorHeight,
   resolveEditorMarker,
+  searchEditorMatches,
   sliceLeadingTokens,
   type J3CodeEditorEvents,
   type J3CodeEditorMarker,
@@ -110,7 +110,9 @@ watch(
   },
 );
 
-const matches = computed(() => findEditorMatches(normalizedSource.value, query.value, searchModes.value));
+const searchResult = computed(() => searchEditorMatches(normalizedSource.value, query.value, searchModes.value));
+const matches = computed(() => searchResult.value.matches);
+const searchIncomplete = computed(() => searchResult.value.incomplete);
 
 watch(matches, (next) => {
   if (!next.length) matchIndex.value = 0;
@@ -274,6 +276,7 @@ defineExpose<J3CodeEditorMethods>({
       :model-value="query"
       :count="matches.length"
       :index="matchIndex"
+      :incomplete="searchIncomplete"
       :modes="searchModes"
       :replace-text="replaceText"
       :replace-open="replaceOpen"
