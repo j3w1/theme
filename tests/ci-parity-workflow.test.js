@@ -55,6 +55,10 @@ test("parity.yml is workflow_dispatch-only, pinned to ui-browser's Playwright im
   const pwStep = job.steps.find(s => s.uses === "./.github/actions/playwright");
   assert.equal(pwStep?.with?.browsers, "chromium");
   assert.equal(pwStep?.with?.["system-deps"], "false");
+  assert.ok(
+    job.steps.some(s => typeof s.run === "string" && s.run.includes("fonts-noto-cjk") && s.run.includes("fc-cache")),
+    "ui-parity must install fonts-noto-cjk so v1.38's local() J3 CJK face resolves in the Playwright container",
+  );
 
   const runStep = job.steps.find(s => s.id === "parity");
   assert.ok(runStep, "parity runner step present");
