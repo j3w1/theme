@@ -30,6 +30,9 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3TextField | The input | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
 | J3TextField | The clear ×, while there is a value to clear | 1 px solid v5 focus red, 1 px inside its edge |
 | J3Textarea | The textarea | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
+| J3NumberField | The input (the − and + buttons sit outside the tab order) | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
+| J3SearchField | The input | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
+| J3SearchField | The clear ×, while there is a query to clear | 1 px solid v5 focus red, 1 px inside its edge |
 | J3RadioGroup | The group's one tab stop: the chosen row, else the first enabled row | 1 px solid v5 focus red, 1 px outside its edge |
 | J3Segmented | The group's one tab stop: the chosen segment, else the first enabled segment | 1 px solid v5 focus red, 1 px inside its edge |
 | J3FileInput | The native file input, with the ring drawn on Browse or Choose file | J3Button's ring |
@@ -45,6 +48,11 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3Splitter | The divider | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Page | Its scroll area's viewport, when height is set and the content scrolls (tabindex 0) | J3ScrollArea's ring |
 | J3PageHeader | none | no focusable element of its own |
+| J3CommandPalette | The close button (when open) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3CommandPalette | The search combobox (when open) | 1 px solid v5 active red border on the search box (no outline on the input) |
+| J3CommandPalette | The clear button (when open with a query) | 1 px solid v5 focus red, 1 px inside its edge |
+| J3CommandPalette | The body scroll area viewport, when the modal is shorter than its content (tabindex 0) | J3ScrollArea's ring |
+| J3CommandPalette | The results scroll area viewport, when results overflow (tabindex 0) | J3ScrollArea's ring |
 | J3Tabs | The tablist's one tab stop: the selected tab, else the first enabled tab | 1 px solid v5 focus red, 3 px inside its edge |
 | J3Badge | A toggle badge (when pressed is set) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Badge | The remove button (when removable) | J3Button's ring |

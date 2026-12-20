@@ -7,7 +7,7 @@
   "version": "5.0.0-alpha.0",
   "counts": {
     "components": 153,
-    "shippedComponents": 49,
+    "shippedComponents": 52,
     "pages": 41,
     "total": 194
   },
@@ -804,9 +804,9 @@
         "j3menu"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3commandpalette/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3commandpalette.md"
     },
     {
       "id": "j3composer",
@@ -2468,9 +2468,9 @@
         "forms"
       ],
       "change": "Side buttons replace stacked browser arrows. The input takes its width from the bounds. Hold a button for 400 ms to repeat every 80 ms.",
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3numberfield/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3numberfield.md"
     },
     {
       "id": "j3page",
@@ -3096,9 +3096,9 @@
         "j3numberfield"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3searchfield/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3searchfield.md"
     },
     {
       "id": "j3segmented",
