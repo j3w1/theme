@@ -14,6 +14,7 @@
 
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import http from "node:http";
 import os from "node:os";
@@ -22,7 +23,7 @@ import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import { chromium } from "@playwright/test";
 import postcss from "postcss";
-import { execPnpmSync } from "./tooling/npm.mjs";
+import { execPnpmAsync } from "./tooling/npm.mjs";
 import { focusRings } from "../packages/ui/src/metadata/focus.ts";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -230,9 +231,74 @@ function assertDensityContract(tokensCss) {
   }
 }
 
+function resolveRegistry(argv) {
+  const idx = argv.indexOf("--registry");
+  if (idx < 0) return null;
+  const provided = argv[idx + 1];
+  if (!provided) throw new Error("--registry requires a URL");
+  return provided.replace(/\/+$/, "");
+}
+
+function resolveVersion(argv, fallback) {
+  const idx = argv.indexOf("--version");
+  if (idx < 0) return fallback;
+  const provided = argv[idx + 1];
+  if (!provided) throw new Error("--version requires a semver string");
+  return provided;
+}
+
+async function startLocalRegistry(tarball, pkg) {
+  const tarballBytes = readFileSync(tarball);
+  const tarballName = path.basename(tarball);
+  const shasum = createHash("sha1").update(tarballBytes).digest("hex");
+  const integrity = `sha512-${createHash("sha512").update(tarballBytes).digest("base64")}`;
+  const server = http.createServer((req, res) => {
+    const reqPath = (req.url || "/").split("?")[0];
+    if (reqPath.toLowerCase() === "/@j3w1%2fui" || reqPath === "/@j3w1/ui") {
+      const addr = server.address();
+      const baseUrl = `http://127.0.0.1:${addr.port}`;
+      const packument = {
+        name: pkg.name,
+        "dist-tags": { latest: pkg.version },
+        versions: {
+          [pkg.version]: {
+            ...pkg,
+            dist: {
+              tarball: `${baseUrl}/tarballs/${tarballName}`,
+              shasum,
+              integrity,
+            },
+          },
+        },
+      };
+      res.writeHead(200, { "content-type": "application/json; charset=utf-8" });
+      res.end(JSON.stringify(packument));
+      return;
+    }
+    if (reqPath === `/tarballs/${tarballName}`) {
+      res.writeHead(200, { "content-type": "application/octet-stream" });
+      res.end(tarballBytes);
+      return;
+    }
+    res.writeHead(404);
+    res.end("Not found");
+  });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const { port } = server.address();
+  return { server, url: `http://127.0.0.1:${port}` };
+}
+
 const skill = "skills/j3w1-ui/SKILL.md";
+const notices = ["LICENSE.md", "THIRD-PARTY-NOTICES.md"];
 export function verifyTarballContract(tarball) {
   assert.deepEqual(readTarEntry(tarball, `package/${skill}`), readFileSync(path.join(repoRoot, skill)), skill);
+  for (const notice of notices) {
+    assert.deepEqual(
+      readTarEntry(tarball, `package/${notice}`),
+      readFileSync(path.join(repoRoot, "packages/ui", notice)),
+      notice,
+    );
+  }
   const pkgRaw = readTarEntry(tarball, "package/package.json").toString("utf8");
   assert.doesNotMatch(pkgRaw, /workspace:/, "packed package.json must not contain workspace:* specifiers");
   const pkg = JSON.parse(pkgRaw);
@@ -272,16 +338,18 @@ export function verifyTarballContract(tarball) {
   const tokensCss = readTarEntry(tarball, "package/dist/tokens.css").toString("utf8");
   assertDensityContract(tokensCss);
 
-  console.log(`Tarball contract OK: ${path.basename(tarball)} (core JS ${gzipped.length} B gzip, report-only A46; styles.css ${stylesGzip} B gzip, report-only A51)`);
-  return { stylesGzip };
+  console.log(`Tarball contract OK: ${path.basename(tarball)} (core JS ${gzipped.length} B gzip, report-only A46; styles.css ${stylesGzip} B gzip, report-only A51; notices ${notices.join(", ")})`);
+  return { pkg, stylesGzip };
 }
 
-function writeApp(dir, tarball) {
+function writeApp(dir, { version, registryUrl }) {
   const put = (rel, content) => {
     const full = path.join(dir, rel);
     mkdirSync(path.dirname(full), { recursive: true });
     writeFileSync(full, content);
   };
+
+  put(".npmrc", `@j3w1:registry=${registryUrl}/\nverify-deps-before-run=false\n`);
 
   put(
     "package.json",
@@ -295,7 +363,7 @@ function writeApp(dir, tarball) {
           typecheck: "vue-tsc --noEmit",
         },
         dependencies: {
-          "@j3w1/ui": `file:${tarball}`,
+          "@j3w1/ui": version,
           vue: "3.5.47",
         },
         devDependencies: {
@@ -743,7 +811,7 @@ async function verifyRealBrowserMount(distDir) {
 }
 
 // Builds each component in the focus table alone from the installed tarball and checks its gzipped size against its budget.
-function verifyComponentBudgets(dir, stylesGzip = null) {
+async function verifyComponentBudgets(dir, stylesGzip = null) {
   assert.deepEqual(Object.keys(COMPONENT_GZIP_BUDGET_BYTES).sort(), Object.keys(focusRings).sort(),
     "every component in the focus table needs a size budget, and only those");
   const exported = readFileSync(path.join(dir, "node_modules/@j3w1/ui/dist/index.d.ts"), "utf8");
@@ -765,7 +833,7 @@ function verifyComponentBudgets(dir, stylesGzip = null) {
   for (const [name, budget] of Object.entries(COMPONENT_GZIP_BUDGET_BYTES)) {
     assert.match(exported, new RegExp(`\\b${name}\\b`), `${name} must be exported by @j3w1/ui`);
     writeFileSync(path.join(dir, `budget/${name}.js`), `export { ${name} } from "@j3w1/ui";\n`);
-    execPnpmSync(["exec", "vite", "build", "--config", "budget.config.mjs"], {
+    await execPnpmAsync(["exec", "vite", "build", "--config", "budget.config.mjs"], {
       cwd: dir,
       stdio: "inherit",
       env: { ...process.env, J3_BUDGET_COMPONENT: name },
@@ -786,24 +854,46 @@ function verifyComponentBudgets(dir, stylesGzip = null) {
 }
 
 async function main(argv) {
-  const tarball = resolveTarball(argv);
-  const { stylesGzip } = verifyTarballContract(tarball);
+  const explicitRegistry = resolveRegistry(argv);
+  let localRegistry = null;
+  let version;
+  let registryUrl;
+  let stylesGzip = null;
+  if (explicitRegistry) {
+    const pkgJson = JSON.parse(readFileSync(path.join(repoRoot, "packages/ui/package.json"), "utf8"));
+    version = resolveVersion(argv, pkgJson.version);
+    registryUrl = explicitRegistry;
+    console.log(`Installing @j3w1/ui@${version} from registry ${registryUrl}`);
+  } else {
+    const tarball = resolveTarball(argv);
+    const contract = verifyTarballContract(tarball);
+    stylesGzip = contract.stylesGzip;
+    version = contract.pkg.version;
+    localRegistry = await startLocalRegistry(tarball, contract.pkg);
+    registryUrl = localRegistry.url;
+    console.log(`Serving packed @j3w1/ui@${version} from local registry ${registryUrl}`);
+  }
 
   const tmpDir = mkdtempSync(path.join(os.tmpdir(), "j3w1-clean-install-proof-"));
   try {
-    writeApp(tmpDir, tarball);
-    execPnpmSync(["install", "--ignore-workspace", "--no-lockfile"], {
+    writeApp(tmpDir, { version, registryUrl });
+    await execPnpmAsync(["install", "--ignore-workspace", "--no-lockfile"], {
       cwd: tmpDir,
       stdio: "inherit",
     });
     const installedSkill = path.join(tmpDir, "node_modules/@j3w1/ui", skill);
     assert.deepEqual(readFileSync(installedSkill), readFileSync(path.join(repoRoot, skill)), skill);
     console.log(`Installed ${skill} matches the generated skill`);
-    execPnpmSync(["exec", "vue-tsc", "--noEmit"], {
+    for (const notice of notices) {
+      const installedNotice = path.join(tmpDir, "node_modules/@j3w1/ui", notice);
+      assert.deepEqual(readFileSync(installedNotice), readFileSync(path.join(repoRoot, "packages/ui", notice)), notice);
+    }
+    console.log(`Installed notices (${notices.join(", ")}) match packages/ui/`);
+    await execPnpmAsync(["exec", "vue-tsc", "--noEmit"], {
       cwd: tmpDir,
       stdio: "inherit",
     });
-    execPnpmSync(["exec", "vite", "build"], {
+    await execPnpmAsync(["exec", "vite", "build"], {
       cwd: tmpDir,
       stdio: "inherit",
     });
@@ -819,7 +909,7 @@ async function main(argv) {
     assert.match(builtCss, /--color-action-primary-bg/, "built CSS must include theme tokens");
 
     await verifyRealBrowserMount(path.join(tmpDir, "dist"));
-    verifyComponentBudgets(tmpDir, stylesGzip);
+    await verifyComponentBudgets(tmpDir, stylesGzip);
 
     execFileSync(process.execPath, ["src/verify-code-fallback.mjs"], {
       cwd: tmpDir,
@@ -827,6 +917,10 @@ async function main(argv) {
     });
     console.log("Clean-install proof PASSED");
   } finally {
+    if (localRegistry) {
+      localRegistry.server.closeAllConnections?.();
+      await new Promise((resolve) => localRegistry.server.close(resolve));
+    }
     rmSync(tmpDir, { recursive: true, force: true });
   }
 }

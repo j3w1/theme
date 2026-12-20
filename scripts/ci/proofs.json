@@ -6,6 +6,7 @@
     "check",
     "pack",
     "clean-install-proof",
+    "release-dry-run",
     "ui-browser",
     "linux-core",
     "linux-exports"
@@ -32,6 +33,7 @@
     "linux-windows": "node scripts/ci/shards.mjs \"$GITHUB_JOB\"",
     "linux-windows-port": "node scripts/ci/shards.mjs \"$GITHUB_JOB\"",
     "pack": "pnpm --filter @j3w1/ui build && REQUIRE_UI_DIST=1 node --test tests/density-default.test.js tests/css-prefix.test.js && pnpm run ui:pack",
+    "release-dry-run": "node scripts/ci/release-dry-run.mjs --dry-run",
     "select": "node scripts/ci/select.mjs --event \"$GITHUB_EVENT_NAME\" --base \"$BASE\" --head \"$HEAD_SHA\" --ref \"$GITHUB_REF\"",
     "ui-browser": "pnpm run test:browser:ui && pnpm run test:browser:ports",
     "windows-install": "windows-latest: node --test --test-concurrency=1 tests/windows-install.test.js tests/windows-font.test.js tests/windows-compatibility.test.js tests/windows-setup.test.js",
@@ -46,7 +48,7 @@
       ],
       "condition": "push to refs/tags/v* after pack, clean-install-proof, and release-gate succeed",
       "gatesRelease": false,
-      "command": "gh release create <tag> .cache/packages/*.tgz .cache/packages/release.json --verify-tag --generate-notes"
+      "command": "node scripts/ci/release-dry-run.mjs --tag <tag>, npm publish <tarball> --provenance --access public (idempotent), gh release create <tag> <tarball> .cache/packages/release.json --verify-tag --generate-notes"
     },
     "telegram-gate": {
       "events": [

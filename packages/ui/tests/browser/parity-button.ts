@@ -1,5 +1,6 @@
 import { createApp, h, nextTick } from "vue";
 import UI, { J3Button, J3Cluster, J3Provider } from "../../src/index";
+import { assertParityProps } from "./parity-guard";
 
 // The kit side of J3Button's v1.38 parity description (tests/parity/j3button.mjs); no spec imports it. It rebuilds
 // the v1.38 page's own button specimens in their own contexts (A15): the Variants, Busy and Disabled rows of
@@ -10,17 +11,21 @@ import UI, { J3Button, J3Cluster, J3Provider } from "../../src/index";
 // enough apart that no other button enters its crop, and they never wrap, so moving the holder moves every button
 // with it. Geometry follows tests/browser/parity.ts.
 type Box = { x: number; y: number; width: number; height: number; top: number; left: number };
-type ParityInput = { component: string; at: { x: number; y: number }; scroller: Box | null };
+type ParityInput = { component: string; props?: Record<string, unknown>; at: { x: number; y: number }; scroller: Box | null };
 const input = (window as unknown as { parityInput: ParityInput }).parityInput;
-if (input.component !== "J3Button") throw new Error(`parity-button.ts renders J3Button, not ${input.component}`);
+const componentName = input.component;
+if (componentName !== "J3Button") throw new Error(`parity-button.ts renders J3Button, not ${componentName}`);
+const baseProps = assertParityProps(componentName, input.props ?? {});
 
 const refresh = () => h("svg", {
   viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", "stroke-width": "1.35", "stroke-linejoin": "round",
   "stroke-linecap": "round", "aria-hidden": "true", focusable: "false",
 }, [h("path", { d: "M13 8a5 5 0 1 1-1.6-3.7M13 2.5v3h-3" })]);
 
-const button = (id: string, props: Record<string, unknown>, label?: string) =>
-  h(J3Button, { id: `pb-${id}`, ...props }, label === undefined ? undefined : () => label);
+const button = (id: string, props: Record<string, unknown>, label?: string) => {
+  const checked = assertParityProps(componentName, { ...baseProps, ...props, id: `pb-${id}` });
+  return h(J3Button, checked, label === undefined ? undefined : () => label);
+};
 
 const groups = () => [
   h(J3Cluster, { gap: 8 }, () => [
@@ -35,14 +40,14 @@ const groups = () => [
     button("busy-secondary", { variant: "secondary", loading: true }, "Loading"),
     button("busy-tertiary", { variant: "tertiary", loading: true }, "Cancelling"),
     button("busy-danger", { variant: "danger", loading: true }, "Deleting"),
-    button("busy-icon", { variant: "secondary", loading: true, icon: "refresh", "aria-label": "Refreshing" }),
+    button("busy-icon", { variant: "secondary", loading: true, icon: "refresh" }),
   ]),
   h(J3Cluster, { gap: 8 }, () => [
     button("disabled-primary", { variant: "primary", disabled: true }, "Save changes"),
     button("disabled-secondary", { variant: "secondary", disabled: true }, "Preview"),
     button("disabled-tertiary", { variant: "tertiary", disabled: true }, "Cancel"),
     button("disabled-danger", { variant: "danger", disabled: true }, "Delete"),
-    button("disabled-icon", { variant: "secondary", disabled: true, icon: "refresh", "aria-label": "Refresh" }),
+    button("disabled-icon", { variant: "secondary", disabled: true, icon: "refresh" }),
   ]),
   h("div", [button("alone-primary", { variant: "primary" }, "Save changes")]),
 ];
@@ -58,6 +63,9 @@ createApp(() => h(J3Provider, { style: "position: absolute; inset: 0" }, () => [
     ]),
   ]),
 ])).use(UI, { icons: { refresh } }).mount(target);
+// Preserve accessible names on the icon-only specimens without passing undeclared attrs through the mount guard (#267).
+document.getElementById("pb-busy-icon")?.setAttribute("aria-label", "Refreshing");
+document.getElementById("pb-disabled-icon")?.setAttribute("aria-label", "Refresh");
 
 void nextTick(() => {
   const box = input.scroller ?? { x: 0, y: 0, width: innerWidth, height: innerHeight, top: 0, left: 0 };

@@ -1,6 +1,6 @@
 /* What this repository needs from the package manager that launched it. */
 
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync, spawn, spawnSync } from "node:child_process";
 import path from "node:path";
 
 /* The absolute path of the package manager CLI that runs the current script,
@@ -57,6 +57,16 @@ export const execPnpmSync = (args, options = {}, launchContext) => {
   const launch = pnpmLaunch(args, launchContext);
   return execFileSync(launch.command, launch.args, { ...launch.options, ...options });
 };
+
+export const execPnpmAsync = (args, options = {}, launchContext) => new Promise((resolve, reject) => {
+  const launch = pnpmLaunch(args, launchContext);
+  const child = spawn(launch.command, launch.args, { ...launch.options, ...options });
+  child.on("error", reject);
+  child.on("close", (code, signal) => {
+    if (code === 0) resolve();
+    else reject(new Error(`Command failed: pnpm ${args.join(" ")} (exit ${code ?? signal})`));
+  });
+});
 
 export const spawnPnpmSync = (args, options = {}, launchContext) => {
   const launch = pnpmLaunch(args, launchContext);

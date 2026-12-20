@@ -20,6 +20,7 @@ const EXPECTED_MANDATORY = [
   "linux-core",
   "linux-exports",
   "pack",
+  "release-dry-run",
   "select",
   "ui-browser",
 ];
