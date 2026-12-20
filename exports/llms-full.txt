@@ -1441,6 +1441,127 @@ Import from `@j3w1/ui`.
 - [J3RadioGroup](https://j3w1.github.io/theme/components/j3radiogroup/)
 - [J3Switch](https://j3w1.github.io/theme/components/j3switch/)
 
+# @j3w1/ui 5.0.0-alpha.0 — J3FileInput
+
+Theme 5.0.0-alpha.0 · Forms > Pickers and ranges
+
+[Documentation](https://j3w1.github.io/theme/components/j3fileinput/)
+
+Choose, drop or paste local files and reject unsupported types before transfer.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3Field, J3FileInput, type J3FileInputFile } from "@j3w1/ui";
+
+const files = ref<J3FileInputFile[]>([]);
+</script>
+
+<template>
+  <J3Field label="Attachments" required>
+    <J3FileInput v-model="files" accept=".png,.svg,.json" multiple :max-files="5" :max-bytes="10485760" />
+  </J3Field>
+</template>
+```
+
+## Usage
+
+The model receives File objects. The caller owns upload progress and retry. This preview never transfers a file.
+
+### Do and don't
+
+- Do: Show per-file 3 px solid red progress bars and clear size/type limits before drop.
+- Don't: Don’t render browser-default “Choose File · No file chosen” chrome.
+
+### On phones
+
+Tap Browse to open the device picker. Selected names wrap inside the list.
+
+## States
+
+- Idle drop card
+- Drag-over glow
+- Disabled (38%)
+
+## Keyboard
+
+Tab reaches the visually hidden native file input. Enter or Space opens the chooser. Its keyboard ring appears on Browse or, in compact mode, Choose file. Tab also reaches a shortened name to show the full name and each Remove button. Disabled and readonly pickers are skipped. Paste files while the picker has focus.
+
+## Accessibility
+
+Give the input a label or place it alone in a J3Field for its label, description, error, required and disabled states. Picks, drops and pastes replace the selection or append with multiple. The model starts empty and holds native File objects, each optionally carrying progress, done and error. File progress overrides the progress array. A polite status announces each accepted selection, including replacements with the same filename. Each row has its full filename and describes any upload error. Each rejected file emits reject and has an alert explaining the directory, format, size or count restriction. A zero maxFiles allows no files. A zero maxBytes allows only empty files. The native selection is ready for submission when update:modelValue fires. Readonly keeps selected files in form data while disabled excludes them. An uncancelled reset of the owning form clears the selection and rejection messages, including when the form attribute names the owner. One known limit affects native resets in the same task as a pending FileList update (#315). Cleared files can reappear or join the next selection. Remove emits the removed file. Compact shows the first file and clears the selection on removal. The v1.38 card measures up to 448 px wide with 12 px padding and gaps, a 1 px line frame on canvas, a 32 px rose icon, a bold 13/16 px heading and an 11/16 px hint. Dragging changes the border to v5 structure and raises the active red icon 2 px unless motion is reduced. Disabled fades the control to 38%.
+
+## Focus ring
+
+- The native file input, with the ring drawn on Browse or Choose file: J3Button's ring.
+- A shortened file name: 1 px solid v5 focus red, 2 px outside its edge.
+- Remove file: J3Button's ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `modelValue` | `J3FileInputFile[]` | No | — |
+| `label` | `string` | No | — |
+| `disabled` | `boolean` | No | `false` |
+| `readonly` | `boolean` | No | `false` |
+| `required` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `accept` | `string` | No | — |
+| `maxBytes` | `number` | No | — |
+| `maxFiles` | `number` | No | — |
+| `hint` | `string` | No | — |
+| `dragging` | `boolean` | No | `false` |
+| `multiple` | `boolean` | No | `false` |
+| `progress` | `readonly number[]` | No | — |
+| `compact` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `files: J3FileInputFile[]` |
+| `reject` | `file: File` |
+| `remove` | `file: J3FileInputFile` |
+
+## Tokens
+
+- `--color-v5-accent`
+- `--color-v5-active`
+- `--color-v5-canvas`
+- `--color-v5-danger`
+- `--color-v5-focus`
+- `--color-v5-green`
+- `--color-v5-heading`
+- `--color-v5-line`
+- `--color-v5-muted`
+- `--color-v5-rose`
+- `--color-v5-structure`
+- `--color-v5-text`
+- `--color-v5-track`
+- `--v5-motion-motion-fast`
+- `--v5-size-hair`
+- `--v5-size-progress-height`
+- `--v5-size-space-12`
+- `--v5-size-space-2`
+- `--v5-size-space-4`
+- `--v5-size-space-8`
+- `--v5-state-disabled-opacity`
+- `--v5-type-font-caption`
+- `--v5-type-font-panel`
+- `--v5-type-font-ui`
+- `--v5-type-leading-ui`
+- `--v5-type-mono`
+
+## Related
+
+- J3DatePicker
+- J3TimePicker
+- J3ColorField
+
 # @j3w1/ui 5.0.0-alpha.0 — J3VirtualList
 
 Theme 5.0.0-alpha.0 · Data display > Lists

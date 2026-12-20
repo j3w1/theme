@@ -7,7 +7,7 @@
   "version": "5.0.0-alpha.0",
   "counts": {
     "components": 153,
-    "shippedComponents": 40,
+    "shippedComponents": 41,
     "pages": 41,
     "total": 194
   },
@@ -1574,9 +1574,9 @@
         "j3colorfield"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3fileinput/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3fileinput.md"
     },
     {
       "id": "j3filterbar",
