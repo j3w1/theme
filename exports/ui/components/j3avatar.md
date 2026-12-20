@@ -4,6 +4,8 @@ Theme 5.0.0-alpha.0 · Data display > Labels and status
 
 [Documentation](https://j3w1.github.io/theme/components/j3avatar/)
 
+Identify a person or conversation in a small round slot.
+
 ## Example
 
 ```vue
@@ -20,6 +22,27 @@ import { J3Avatar, J3Cluster } from "@j3w1/ui";
   </J3Cluster>
 </template>
 ```
+
+## Usage
+
+Supply a name for the accessible label and fallback initials. Keep delivery state outside the portrait.
+
+### Do and don't
+
+- Do: Always pass
+- Do: name
+- Do: so initials render crisply whenever an image is missing.
+- Don't: Don’t use square avatars — circular 50% shape is reserved semantically for people.
+
+### On phones
+
+The circular mark keeps its proportions as the adjacent name wraps.
+
+## States
+
+- Small (24 px)
+- Medium (32 px)
+- Alt tint
 
 ## Keyboard
 
@@ -56,3 +79,9 @@ Import from `@j3w1/ui`.
 - `--color-v5-muted`
 - `--v5-size-hair`
 - `--v5-type-mono`
+
+## Related
+
+- [J3Badge](https://j3w1.github.io/theme/components/j3badge/)
+- [J3Chip](https://j3w1.github.io/theme/components/j3chip/)
+- [J3Status](https://j3w1.github.io/theme/components/j3status/)

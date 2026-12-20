@@ -4,6 +4,8 @@ Theme 5.0.0-alpha.0 · Text and content > Icons and marks
 
 [Documentation](https://j3w1.github.io/theme/components/j3icon/)
 
+Use a familiar symbol at a consistent optical size.
+
 ## Example
 
 ```vue
@@ -20,6 +22,18 @@ import { J3Icon } from "@j3w1/ui";
   <p><J3Icon name="j3w1" :size="24" /> j3w1</p>
 </template>
 ```
+
+## Usage
+
+Icons are decorative. For an action, use a named J3IconButton. Browse all available symbols on the Icons page.
+
+### On phones
+
+Keep the icon next to its label when a group wraps.
+
+## States
+
+- The component has one state; the examples above show it.
 
 ## Keyboard
 
@@ -48,3 +62,7 @@ Import from `@j3w1/ui`.
 
 - `--density-icon`
 - `--icon-stroke`
+
+## Related
+
+- J3PlatformMark
