@@ -16,13 +16,19 @@ Read the shipped component briefs in `exports/ui/briefs/` and their matching JSO
 
 ## Official web implementations
 
-For compatible Vue 3.5 web apps, install `@j3w1/ui` from npm at its exact
-pinned version (copy mode was removed in 5.0).
+For compatible Vue 3.5 web apps, use `@j3w1/ui` at an exact pinned version
+(copy mode was removed in 5.0):
 
 1. At your pinned revision, read `exports/ui/components.json` and the briefs in
    `exports/ui/briefs/`.
-2. Install `@j3w1/ui` at its exact pinned version and import `@j3w1/ui/styles.css`
-   once in your app entry (Vite `src/main.ts` or Nuxt `nuxt.config.ts` `css`).
+2. Install `@j3w1/ui` at an exact pinned version and commit the lockfile:
+   - Starting at the `5.0.0` release (Job F), install `@j3w1/ui@<version>` from
+     npm (each GitHub release also carries the same `.tgz` digest and
+     `release.json` provenance metadata).
+   - Before `5.0.0` is published, build and pack `@j3w1/ui` locally
+     (`pnpm run ui:pack`) and install the resulting `.tgz` tarball.
+   Import `@j3w1/ui/styles.css` once in your app entry (Vite `src/main.ts` or
+   Nuxt `nuxt.config.ts` `css`).
 3. Check consumer code for native controls, off-palette colours, core style
    copies and hard-coded durations before finishing:
 
@@ -30,12 +36,8 @@ pinned version (copy mode was removed in 5.0).
    j3w1-ui check
    ```
 
-Starting at the `5.0.0` release (Job F), install `@j3w1/ui@<version>` from npm
-and commit the lockfile; each GitHub release also carries the same `.tgz` digest
-and `release.json` provenance metadata. Before `5.0.0` is published, build and
-pack `@j3w1/ui` locally (`pnpm run ui:pack`). Web fonts and user-level font
-installers stay separate (`fonts/`). Native hosts keep the mapping, lock and
-deviation workflow below.
+Web fonts and user-level font installers stay separate (`fonts/`). Native hosts
+keep the mapping, lock and deviation workflow below.
 
 ## Entry points
 
