@@ -28,7 +28,7 @@ export interface J3SplitterEvents {
 }
 
 /** Geometry and words from the frozen v1.38 J3Splitter and its stylesheet; none of these is a colour. */
-export const SPLITTER = Object.freeze({
+export const SPLITTER = /* @__PURE__ */ Object.freeze({
   /** Width of the divider's column, in pixels; the first pane gives up half of it. */
   handle: 10,
   /** Lowest height of the divider, in pixels. */
