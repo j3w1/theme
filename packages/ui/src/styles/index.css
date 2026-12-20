@@ -58,6 +58,9 @@
 @import "./components/j3emptystate.css";
 @import "./components/j3errorstate.css";
 @import "./components/j3waitstate.css";
+@import "./components/j3stat.css";
+@import "./components/j3statlist.css";
+@import "./components/j3descriptionlist.css";
 /* C5 components (C5 coordinator): each in its own @layer j3.components block. */
 @import "./components/j3platformmark.css";
 @import "./components/j3barcodelabel.css";
