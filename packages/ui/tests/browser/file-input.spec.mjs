@@ -151,6 +151,36 @@ test("successive same-name drops update the persistent polite status", verificat
   }
 });
 
+test("a declined same-name replacement leaves the polite status unchanged", verification({
+  component: "j3fileinput", category: "structure", states: ["chosen", "replaced", "declined"],
+  variants: ["single", "controlled"], note: "Chromium FileList and live region mutations; the parent refuses, then accepts (#239 review a6). No screen reader pass.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const picker = root.locator(".j3-file-input").first();
+  const status = picker.getByRole("status");
+  await picker.locator(".j3-file-input-drop").dispatchEvent("drop", { dataTransfer: await transfer(page, "same.png") });
+  await expect(status).toHaveText("Selected same.png");
+  const before = await picker.locator("input").evaluate(el => el.files[0].text());
+  for (const [content, decline] of [["declined", true], ["accepted", false]]) {
+    const result = await status.evaluate(async (region, [content, decline]) => {
+      const picker = region.closest(".j3-file-input");
+      document.body.toggleAttribute("data-decline", decline);
+      let changed = false;
+      const observer = new MutationObserver(() => { changed = true; });
+      observer.observe(region, { childList: true, characterData: true, subtree: true });
+      const dataTransfer = new DataTransfer();
+      dataTransfer.items.add(new File([content], "same.png"));
+      picker.querySelector(".j3-file-input-drop").dispatchEvent(new DragEvent("drop", { dataTransfer }));
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      observer.disconnect();
+      document.body.removeAttribute("data-decline");
+      return { text: await picker.querySelector("input").files[0].text(), changed };
+    }, [content, decline]);
+    expect(result).toEqual(decline ? { text: before, changed: false } : { text: "accepted", changed: true });
+    await expect(status).toHaveText("Selected same.png");
+  }
+});
+
 async function formFixture(page, external = false) {
   await fixture(page);
   await page.evaluate(async outside => (await import("/tests/browser/file-input.ts")).mountForm(outside), external);

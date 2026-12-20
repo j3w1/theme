@@ -26,8 +26,12 @@ const browseAttrs: ButtonHTMLAttributes = { tabindex: -1 };
 const model = useModel(props, "modelValue");
 const files = computed(() => model.value ?? []);
 const status = computed(() => files.value.length ? "Selected " + files.value.map(file => file.name).join(", ") : "");
-// Replace the message inside the mounted live region even when the filenames repeat.
+// Replace the message inside the mounted live region even when the filenames repeat, but only once the
+// committed File identities change: a controlled parent that declines a replacement announces nothing.
 const selectionId = ref(0);
+watch(files, (now, before) => {
+  if (now.length !== before.length || now.some((file, i) => file !== before[i])) selectionId.value++;
+});
 const over = ref(false);
 watch(locked, () => { over.value = false; });
 const drag = computed(() => !locked.value && (over.value || props.dragging));
@@ -86,7 +90,6 @@ function add(incoming?: FileList | null, items?: DataTransferItemList) {
     } else if (props.multiple || !accepted.length) accepted.push(file);
   }
   if (accepted.length > before) {
-    selectionId.value++;
     update(accepted);
   } else syncFiles(files.value);
 }

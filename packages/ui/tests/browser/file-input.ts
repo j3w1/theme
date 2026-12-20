@@ -9,7 +9,7 @@ document.getElementById("app")?.setAttribute("hidden", "");
 createApp(() => h(J3Provider, null, () => [
   h("button", { id: "before" }, "Before"),
   h(J3FileInput, { ...types, "aria-label": "Artwork", name: "art", modelValue: files.value,
-    "onUpdate:modelValue": (next: File[]) => { files.value = next; } }),
+    "onUpdate:modelValue": (next: File[]) => { if (!document.body.hasAttribute("data-decline")) files.value = next; } }),
   h(J3FileInput, { ...types, label: "Locked", disabled: true }),
   h(J3Field, { label: "Report", required: true, error: "Attach a report" }, () => h(J3FileInput, { compact: true })),
   h("button", { id: "after" }, "After"),
