@@ -1,5 +1,5 @@
 j3w1/theme implementation brief — scrollbar
-theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-BQA2AyrAMZOUv36+MPMs2DXpqavI85rZxtIZEoIYlec=
+theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-uRE3El9zCfe3+H5XF+VqJkAb/2qoqyMWQlM74kb93i4=
 pin: https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/components/scrollbar.json
 spec: spec/components/scrollbar.md  site: https://j3w1.github.io/theme/reference/#c-scrollbar
 maturity: stable  priority: R1

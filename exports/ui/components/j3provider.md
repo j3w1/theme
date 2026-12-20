@@ -57,7 +57,6 @@ Import from `@j3w1/ui`.
 
 - `--color-surface-canvas`
 - `--color-text-default`
-- `--color-v5-skeleton`
 - `--heading`
 - `--mono`
 - `--selection`

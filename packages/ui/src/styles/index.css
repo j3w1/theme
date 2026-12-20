@@ -931,14 +931,12 @@
     .j3-skeleton > .j3-skeleton-avatar,
     .j3-skeleton > .j3-skeleton-lines > .j3-skeleton-line {
       background-image: none;
-      background-color: var(--color-v5-skeleton);
     }
   }
   :where(.j3-provider[data-j3-motion="reduce"]) .j3-skeleton { animation: none !important; }
   :where(.j3-provider[data-j3-motion="reduce"]) .j3-skeleton > .j3-skeleton-avatar,
   :where(.j3-provider[data-j3-motion="reduce"]) .j3-skeleton > .j3-skeleton-lines > .j3-skeleton-line {
     background-image: none;
-    background-color: var(--color-v5-skeleton);
   }
 }
 

@@ -8,8 +8,8 @@ import UI, {
 } from "../../src/index";
 
 // The kit side of the C3-02 v1.38 parity descriptions (tests/parity/j3{skeleton,loadingindicator,progress,routeprogress}.mjs);
-// no spec imports it. Declares its own parityInputs contract for P5.
-export const parityInputs = ["component", "props", "at", "scroller", "containerWidth"] as const;
+// no spec imports it. Declares no custom parityInputs for P5 (#221).
+export const parityInputs: readonly string[] = [];
 
 type Box = { x: number; y: number; width: number; height: number; top: number; left: number };
 type ParityInput = {
