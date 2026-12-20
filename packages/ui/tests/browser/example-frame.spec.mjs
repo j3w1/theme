@@ -86,7 +86,7 @@ test("J3ExampleFrame matches v5 token styles, keyboard toggle, and focus rings",
   await expect(link).toHaveCSS("color", V5.heading);
 
   await page.keyboard.press("Tab");
-  const firstCodeControl = codePanel.locator(".j3-code-head button").first();
+  const firstCodeControl = codePanel.locator(".j3-code-bar button").first();
   await expect(firstCodeControl).toBeFocused();
 
   // Shift+Tab back to toggle and close with Space.

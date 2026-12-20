@@ -34,11 +34,20 @@ export default {
     {
       id: "a71-example-frame-shiki-vue-tag-role",
       kind: "named",
-      ruling: "Analyst A71 (1d) / A50.2 / decision 293: Shiki Vue grammar scopes component tag J3Status as entity.name.tag (red #f07178) and attribute quotes as punctuation.definition.string (muted #d4868b) where v1.38 regex painted them violet/green",
-      cause: "Inside source-open <pre>, Shiki's Vue grammar emits entity.name.tag (#f07178) on J3Status and punctuation.definition.string (#d4868b) on attribute quotes; all values, rects, bar, toggle, link, and every pixel outside <pre> match v1.38.",
+      ruling: "Analyst A71 (1d) / A50.2 / decision 293: Shiki Vue grammar scopes component tag J3Status as entity.name.tag (red #f07178) where v1.38 regex painted it violet (#d9a6ff)",
+      cause: "Inside source-open <pre>, Shiki's Vue grammar emits entity.name.tag (#f07178) on J3Status (maxChannelDelta 135) where v1.38's regex painted it violet (#d9a6ff); all values, rects, bar, toggle, link, quotes, attributes, and every pixel outside <pre> match v1.38.",
       removalTrigger: "permanent",
       scope: { states: ["source-open"] },
       count: 100,
+    },
+    {
+      id: "a71-example-frame-touch-scrollbar",
+      kind: "named",
+      ruling: "Analyst A71 (2)+(3) / decision 134: J3ScrollArea hides its coarse-pointer horizontal scroll indicator at rest instead of v1.38's red rest thumb",
+      cause: "On w412-touch scales 1.15/1.3/2 where source-open <pre> overflows horizontally, v1.38 painted a 4 px red thumb at rest below <pre> (maxChannelDelta 193) whereas J3ScrollArea hides its touch indicator until scrolled (decision 134); scrollbar-strip pixels only.",
+      removalTrigger: "permanent",
+      scope: { states: ["source-open"], widths: [412], scales: [1.15, 1.3, 2], touch: [true] },
+      count: 12,
     },
   ],
 };
