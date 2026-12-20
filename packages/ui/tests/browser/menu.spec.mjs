@@ -303,8 +303,22 @@ test.describe("touch", () => {
     expect(box.width).toBe(Math.min(size.width, 38 * 16));
     expect(Math.round(box.bottom)).toBe(size.height);
     expect(await panel.evaluate(el => getComputedStyle(el, "::backdrop").backgroundColor)).toBe(V138.backdrop);
-    // Rows stay compact 24 px on phones (phones never resize component rows).
+    // Rows stay compact 24 px on phones (phones never resize component rows), and disabled rows keep v1.38 interior styles (A55.4 / A26).
     expect(await styleOf(panel.locator('[role="menuitem"]').nth(0), ["height"])).toEqual({ height: "24px" });
+    expect(await styleOf(panel.locator('[role="menuitem"]').nth(3), [
+      "height", "padding-top", "padding-right", "padding-bottom", "padding-left",
+      "background-color", "color", "opacity", "cursor",
+    ])).toEqual({
+      height: "24px",
+      "padding-top": "4px",
+      "padding-right": "8px",
+      "padding-bottom": "4px",
+      "padding-left": "8px",
+      "background-color": "rgba(0, 0, 0, 0)",
+      color: V138.text,
+      opacity: "0.38",
+      cursor: "not-allowed",
+    });
     // Tap the scrim above the sheet to dismiss
     await page.touchscreen.tap(200, 100);
     await expect(panel).toBeHidden();
