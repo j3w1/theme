@@ -1219,9 +1219,9 @@
    12 / 14 px padding, 12 px gap, 16 px danger warning icon with v5 accent 26.67% drop-shadow, 13 / 20 px bold heading
    title, 13 / 18 px rose message, primary Retry, tertiary Show/Hide details toggle with rotating triangle, black pre
    details block with 1 px v5 track border at 12 / 18 px), centred both ways with 32 ch measure per Analyst A35 /
-   decision 287 (v1.38 html:4491 targeted .j3-error:not(.inline) while the demo rendered .j3-notice.error). Inline
-   one-line quiet alert (v1.38 html:2051-2054, 2073-2074, 5395: frameless flex row, 14 px danger warning icon, danger
-   title, muted middot separator, heading tertiary Retry) stays start-aligned. */
+   decision 287 (v1.38 html:4491 targeted the wrong selector and missed the block error notice). Inline one-line quiet
+   alert (v1.38 html:2051-2054, 2073-2074, 5395: frameless flex row, 14 px danger warning icon, danger title, muted
+   middot separator, heading tertiary Retry) stays start-aligned. */
 @layer j3.components {
   .j3-error-state {
     box-sizing: border-box;
