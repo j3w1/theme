@@ -83,8 +83,10 @@ export function useChoiceFocus<T extends J3ChoiceItem>(
       if (!root) return;
       const { activeElement, body } = root.ownerDocument;
       // Recover only when the patch left focus on the document fallback; any live
-      // focus, inside the group or outside it, was assigned after the patch.
+      // focus, inside the group or outside it, was assigned after the patch. A body
+      // the page focused on purpose (tabindex -1) matches :focus; the fallback does not.
       if (activeElement && activeElement !== body) return;
+      if (body.matches(":focus")) return;
       const target = enabled.value.find(item => optionValue(item) === key) ?? stop.value;
       if (target !== undefined) focusItem(target);
     });

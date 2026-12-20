@@ -11,6 +11,11 @@ export function mountChoices(segmented: boolean) {
     state.items.pop();
     await nextTick();
     document.getElementById("before")!.focus();
+  }, async reorderAndFocusBody() {
+    state.items.push(...state.items.splice(1, 1));
+    await nextTick();
+    document.body.tabIndex = -1;
+    document.body.focus();
   }, async reorderAndFocus(id: string, name: string) {
     state.items.push(...state.items.splice(1, 1));
     await nextTick();
