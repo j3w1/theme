@@ -890,6 +890,7 @@
     display: flex;
     align-items: center;
     gap: var(--v5-size-gap);
+    direction: ltr;
     width: 100%;
     min-width: 96px;
     container-type: inline-size;
@@ -947,7 +948,7 @@
     to { transform: rotate(1turn); }
   }
   .j3-loading-indicator {
-    display: inline-flex;
+    display: flex;
     align-items: center;
     flex-wrap: wrap;
     gap: var(--v5-size-gap);
@@ -957,6 +958,9 @@
     font-size: var(--v5-type-font-ui);
     font-weight: 400;
     line-height: var(--v5-type-leading-ui);
+  }
+  .j3-loading-indicator--sm {
+    display: inline-flex;
   }
   .j3-loading-indicator > .j3-loading-indicator-ring {
     display: block;
@@ -987,8 +991,8 @@
 
 /* J3Progress (C3 row 30): 3 px pill track in v5 track with solid v5 accent fill. Determinate width
    transitions over v5 motion-fast; indeterminate slides a 30% bar over v5 progress-slide (1100 ms) and rests
-   centred under reduced motion. Caption layout hugs 416 px with a 12 / 18 px head (D-061 rem product) and 11 / 16 px
-   tabular readout. Item breakdown rows use v1 38 list-row spacing and dividers. */
+   centred under reduced motion. Caption layout hugs 416 px with a 12 / 18 px head and 12 / 16 px tabular readout
+   (D-061 rem products). Item breakdown rows use v1.38 ListRow spacing, UI font/leading and single-line ellipsis. */
 @layer j3.components {
   @keyframes j3-progress-slide {
     from { transform: translateX(-100%); }
@@ -1020,8 +1024,8 @@
   }
   .j3-progress > .j3-progress-head > small {
     color: var(--color-v5-text);
-    font-size: var(--v5-type-font-caption);
-    line-height: 1rem;
+    font-size: calc(0.923077rem * 0.8125);
+    line-height: calc(1.230769rem * 0.8125);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
@@ -1038,9 +1042,10 @@
   .j3-progress > .j3-progress-line > .j3-progress-readout {
     color: var(--color-v5-text);
     font-size: var(--v5-type-font-caption);
-    line-height: 1rem;
+    line-height: calc(1.230769rem * 0.8125);
     font-variant-numeric: tabular-nums;
-    white-space: nowrap;
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
   .j3-progress .j3-progress-track {
     width: 100%;
@@ -1065,7 +1070,7 @@
   .j3-progress > .j3-progress-item {
     display: flex;
     align-items: center;
-    gap: var(--v5-size-space-12);
+    gap: var(--v5-size-gap);
     min-width: 0;
     padding: 5px var(--v5-size-space-10);
     border-bottom: var(--v5-size-hair) solid var(--color-v5-line);
@@ -1080,14 +1085,18 @@
   }
   .j3-progress .j3-progress-item-content > strong {
     color: var(--color-v5-heading);
-    font-size: calc(0.923077rem * 0.8125);
-    line-height: calc(1.384615rem * 0.8125);
+    font-size: var(--v5-type-font-ui);
+    line-height: var(--v5-type-leading-ui);
     font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
   }
   .j3-progress .j3-progress-item-content > small {
     color: var(--color-v5-muted);
     font-size: var(--v5-type-font-caption);
-    line-height: 1rem;
+    line-height: calc(1.230769rem * 0.8125);
   }
   .j3-progress .j3-progress-item-actions {
     display: flex;
@@ -1138,7 +1147,12 @@
   }
   .j3-route-progress--visible { opacity: 1; }
   .j3-route-progress--fading { opacity: 0; }
-  .j3-route-progress > .j3-route-progress-fill {
+  .j3-route-progress > .j3-route-progress-bar {
+    display: block;
+    width: 100%;
+    height: 2px;
+  }
+  .j3-route-progress .j3-route-progress-fill {
     display: block;
     width: 100%;
     height: 2px;
@@ -1148,7 +1162,7 @@
       transform var(--v5-motion-motion-regular) var(--v5-motion-motion-ease),
       background-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
   }
-  .j3-route-progress--error > .j3-route-progress-fill {
+  .j3-route-progress--error .j3-route-progress-fill {
     background-color: var(--color-v5-danger);
   }
   .j3-route-progress > .j3-route-progress-sr {
@@ -1164,8 +1178,8 @@
   }
   @media (prefers-reduced-motion: reduce) {
     .j3-route-progress,
-    .j3-route-progress > .j3-route-progress-fill { transition: none !important; }
+    .j3-route-progress .j3-route-progress-fill { transition: none !important; }
   }
   :where(.j3-provider[data-j3-motion="reduce"]) .j3-route-progress,
-  :where(.j3-provider[data-j3-motion="reduce"]) .j3-route-progress > .j3-route-progress-fill { transition: none !important; }
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-route-progress .j3-route-progress-fill { transition: none !important; }
 }

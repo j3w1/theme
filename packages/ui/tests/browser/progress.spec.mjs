@@ -74,6 +74,21 @@ test("J3Skeleton draws v1.38 lines, avatar and 2 s synchronized sweep and stops 
   await expect(reduced).toHaveCSS("animation-name", "none");
   await expect(reduced.locator(".j3-skeleton-line").first()).toHaveCSS("background-image", "none");
   await expect(reduced.locator(".j3-skeleton-line").first()).toHaveCSS("background-color", V138.skeleton);
+
+  // a2.9: Inside an RTL host, J3Skeleton keeps direction: ltr so avatar and every line share the same physical x sweep phase.
+  const rtl = root.locator("#skel-rtl");
+  await expect(rtl).toHaveCSS("direction", "ltr");
+  const rtlSweep = await rtl.evaluate(el => {
+    const avatarEl = el.querySelector(".j3-skeleton-avatar");
+    const lineEls = [...el.querySelectorAll(".j3-skeleton-line")];
+    const phaseOf = node => node.getBoundingClientRect().left + parseFloat(getComputedStyle(node).backgroundPositionX);
+    const avatarPhase = phaseOf(avatarEl);
+    const linePhases = lineEls.map(phaseOf);
+    return { avatarPhase, linePhases };
+  });
+  for (const linePhase of rtlSweep.linePhases) {
+    expect(Math.abs(linePhase - rtlSweep.avatarPhase)).toBeLessThan(1);
+  }
 });
 
 test("J3LoadingIndicator draws 12 px, 16 px and 24 px rings on v1.38 tokens and stops under reduced motion", verification({
@@ -112,6 +127,11 @@ test("J3LoadingIndicator draws 12 px, 16 px and 24 px rings on v1.38 tokens and 
   }
   await expect(root.locator("#load-empty")).toHaveText("");
   await expect(root.locator("#reduced-load .j3-loading-indicator-ring")).toHaveCSS("animation-name", "none");
+
+  // a2.12: Standalone layout keeps sm as inline-flex between sibling text and md/lg as block-level flex.
+  await expect(root.locator("#load-standalone-sm")).toHaveCSS("display", "inline-flex");
+  await expect(root.locator("#load-standalone-md")).toHaveCSS("display", "flex");
+  await expect(root.locator("#load-standalone-lg")).toHaveCSS("display", "flex");
 });
 
 test("J3Progress draws determinate, indeterminate, caption and items layouts with keyboard Retry", verification({
@@ -161,7 +181,7 @@ test("J3Progress draws determinate, indeterminate, caption and items layouts wit
     gap: "16px",
   });
   expect(await styleOf(cap.locator(".j3-progress-head > small"), ["font-size", "line-height", "color", "font-variant-numeric"])).toEqual({
-    "font-size": "11px",
+    "font-size": "12px",
     "line-height": "16px",
     color: V138.rose,
     "font-variant-numeric": "tabular-nums",
@@ -181,6 +201,51 @@ test("J3Progress draws determinate, indeterminate, caption and items layouts wit
   expect(await page.evaluate(() => window.retried())).toEqual(["tokens.css"]);
 });
 
+test("J3Progress narrow uncaptioned readout wraps inside 200 px container without overflow (a2.8)", verification({
+  component: "j3progress",
+  category: "reflow",
+  states: ["indeterminate"],
+  variants: ["200px-narrow-loadingText"],
+  note: "Chromium reflow check for uncaptioned J3Progress with long loadingText in a 200 px container (v1.38 normal wrap).",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const narrowOverflow = await root.locator("#prog-narrow-box").evaluate(el => ({
+    scrollWidth: el.scrollWidth,
+    clientWidth: el.clientWidth,
+    whiteSpace: getComputedStyle(el.querySelector(".j3-progress-readout")).whiteSpace,
+  }));
+  expect(narrowOverflow.whiteSpace).not.toBe("nowrap");
+  expect(narrowOverflow.scrollWidth).toBeLessThanOrEqual(narrowOverflow.clientWidth);
+});
+
+test("J3Progress item rows match v1.38 ListRow gap, UI font/leading and single-line ellipsis (a2.11)", verification({
+  component: "j3progress",
+  category: "appearance",
+  states: ["items"],
+  variants: ["long-label-ellipsis"],
+  note: "Chromium computed styles for temporary J3Progress item rows against v1.38 ListRow (8 px gap, UI font/leading, single-line ellipsis, exact 16 px D-061 small leading).",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const firstRow = root.locator("#prog-items .j3-progress-item").first();
+  await expect(firstRow).toHaveCSS("gap", "8px");
+  const longStrong = root.locator("#prog-items .j3-progress-item").nth(3).locator(".j3-progress-item-content > strong");
+  expect(await styleOf(longStrong, ["font-size", "line-height", "white-space", "overflow", "text-overflow"])).toEqual({
+    "font-size": "11.5px",
+    "line-height": "17.25px",
+    "white-space": "nowrap",
+    overflow: "hidden",
+    "text-overflow": "ellipsis",
+  });
+  const longMetrics = await longStrong.evaluate(el => ({
+    scrollWidth: el.scrollWidth,
+    clientWidth: el.clientWidth,
+    height: el.getBoundingClientRect().height,
+  }));
+  expect(longMetrics.scrollWidth).toBeGreaterThan(longMetrics.clientWidth);
+  expect(longMetrics.height).toBeLessThanOrEqual(18);
+  await expect(root.locator("#prog-items .j3-progress-item-content > small").first()).toHaveCSS("line-height", "16px");
+});
+
 test("J3RouteProgress pins 2 px line without layout shift, trickles, finishes, errors and honours reduced motion", verification({
   component: "j3routeprogress",
   category: "rendering",
@@ -191,8 +256,35 @@ test("J3RouteProgress pins 2 px line without layout shift, trickles, finishes, e
   const root = await fixture(page, { clock: true });
   const main = root.locator("main[data-page='progress']");
   const fixed = root.locator("#route-fixed");
+  const fixedBar = fixed.locator('[role="progressbar"]');
   const fill = fixed.locator(".j3-route-progress-fill");
   const beforeTop = (await boxOf(root.locator("#skeleton-box"))).top;
+
+  const assertLiveRegionExposed = async () => {
+    const info = await fixed.evaluate(el => {
+      const sr = el.querySelector(".j3-route-progress-sr");
+      return {
+        rootRole: el.getAttribute("role"),
+        rootAriaHidden: el.getAttribute("aria-hidden"),
+        srPresent: Boolean(sr),
+        srRole: sr?.getAttribute("role") ?? null,
+        srLive: sr?.getAttribute("aria-live") ?? null,
+        srAtomic: sr?.getAttribute("aria-atomic") ?? null,
+        insideProgressbar: Boolean(sr?.closest('[role="progressbar"]')),
+        insideAriaHidden: Boolean(sr?.closest('[aria-hidden="true"]')),
+      };
+    });
+    expect(info).toEqual({
+      rootRole: null,
+      rootAriaHidden: null,
+      srPresent: true,
+      srRole: "status",
+      srLive: "polite",
+      srAtomic: "true",
+      insideProgressbar: false,
+      insideAriaHidden: false,
+    });
+  };
 
   expect(await styleOf(fixed, ["position", "top", "height", "z-index", "opacity", "pointer-events"])).toEqual({
     position: "fixed",
@@ -202,6 +294,7 @@ test("J3RouteProgress pins 2 px line without layout shift, trickles, finishes, e
     opacity: "0",
     "pointer-events": "none",
   });
+  await assertLiveRegionExposed();
 
   const inline = root.locator("#route-inline");
   expect(await styleOf(inline, ["position", "bottom", "height", "z-index", "opacity"])).toEqual({
@@ -218,25 +311,38 @@ test("J3RouteProgress pins 2 px line without layout shift, trickles, finishes, e
   await expect(fill).toHaveCSS("background-color", V138.accent);
   await expect(main).toHaveAttribute("aria-busy", "true");
   expect((await boxOf(root.locator("#skeleton-box"))).top).toBe(beforeTop);
+  await assertLiveRegionExposed();
 
   await page.clock.runFor(540);
-  expect(Number(await fixed.getAttribute("aria-valuenow"))).toBeGreaterThan(14);
+  expect(Number(await fixedBar.getAttribute("aria-valuenow"))).toBeGreaterThan(14);
 
   await page.evaluate(() => window.setRoute({ loading: false }));
   await expect(fixed).toHaveAttribute("data-state", "finishing");
   await expect(fixed.locator(".j3-route-progress-sr")).toHaveText("Loaded");
   await expect(main).not.toHaveAttribute("aria-busy");
-  await page.clock.runFor(280);
+  await assertLiveRegionExposed();
+  await page.clock.runFor(80);
+  await expect(fixed).toHaveAttribute("data-state", "fading");
+  await assertLiveRegionExposed();
+  await page.clock.runFor(200);
   await expect(fixed).toHaveAttribute("data-state", "idle");
+  await assertLiveRegionExposed();
 
   await page.evaluate(() => window.setRoute({ state: "error" }));
   await expect(fixed).toHaveAttribute("data-state", "error");
   await expect(fill).toHaveCSS("background-color", V138.danger);
   await expect(fixed.locator(".j3-route-progress-sr")).toHaveText("Navigation failed");
-  await page.clock.runFor(520);
+  await assertLiveRegionExposed();
+  await page.clock.runFor(320);
+  await expect(fixed).toHaveAttribute("data-state", "fading");
+  await expect(fixed).toHaveClass(/j3-route-progress--error/);
+  await expect(fill).toHaveCSS("background-color", V138.danger);
+  await assertLiveRegionExposed();
+  await page.clock.runFor(200);
   await expect(fixed).toHaveAttribute("data-state", "idle");
+  await expect(fixed).not.toHaveClass(/j3-route-progress--error/);
 
-  await expect(root.locator("#reduced-route")).toHaveAttribute("aria-valuenow", "48");
+  await expect(root.locator('#reduced-route [role="progressbar"]')).toHaveAttribute("aria-valuenow", "48");
   await expect(root.locator("#reduced-route")).toHaveCSS("transition-property", "none");
 
   await page.evaluate(() => window.setRoute({ state: "loading" }));
@@ -261,7 +367,7 @@ test("all four components hydrate from SSR in Chromium with zero mismatch warnin
   await expect(page.locator("#ssr-skel")).toBeVisible();
   await expect(page.locator("#ssr-load")).toHaveText("Checking status");
   await expect(page.locator("#ssr-prog .j3-progress-head > small")).toHaveText("68%");
-  await expect(page.locator("#ssr-route")).toHaveAttribute("aria-valuenow", "14");
+  await expect(page.locator('#ssr-route [role="progressbar"]')).toHaveAttribute("aria-valuenow", "14");
   await page.evaluate(() => window.hydrate());
   await page.waitForFunction(() => window.ssrHydrated === true);
   expect(warnings.filter(text => /hydrat|mismatch/i.test(text))).toEqual([]);

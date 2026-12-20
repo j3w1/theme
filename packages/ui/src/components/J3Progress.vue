@@ -25,16 +25,34 @@ defineSlots<J3ProgressSlots>();
 const config = useJ3Config();
 const selectable = useSelectable("content", () => props.selectable);
 
-const itemList = computed(() => props.items ?? []);
+const isItemsArray = computed(() => Array.isArray(props.items));
+const itemList = computed(() => (isItemsArray.value ? props.items! : []));
 const hasItems = computed(() => itemList.value.length > 0);
-const progressValue = computed(() => (hasItems.value ? progressDoneCount(itemList.value) : props.value));
-const effectiveMax = computed(() => (hasItems.value ? itemList.value.length : props.max || 1));
-const determinate = computed(() => progressValue.value != null);
+const isExplicitEmptyItems = computed(
+  () => isItemsArray.value && itemList.value.length === 0 && props.value === undefined,
+);
+const useItems = computed(() => hasItems.value || isExplicitEmptyItems.value);
+
+const effectiveMax = computed(() => {
+  if (useItems.value) return itemList.value.length;
+  return typeof props.max === "number" && Number.isFinite(props.max) && props.max > 0 ? props.max : 100;
+});
+
+const progressValue = computed<number | undefined>(() => {
+  if (hasItems.value) return clampProgress(progressDoneCount(itemList.value), effectiveMax.value, 0);
+  if (isExplicitEmptyItems.value) return 0;
+  if (typeof props.value === "number" && Number.isFinite(props.value)) {
+    return clampProgress(props.value, effectiveMax.value, 0);
+  }
+  return undefined;
+});
+
+const determinate = computed(() => progressValue.value !== undefined);
 
 const readout = computed(() => {
   if (!determinate.value) return props.loadingText;
   const val = progressValue.value!;
-  if (hasItems.value) {
+  if (useItems.value) {
     return `${textOf(val, config.value.locale)}/${textOf(effectiveMax.value, config.value.locale)} ${props.label || "sent"}`;
   }
   return progressWithUnit(val, props.unit, config.value.locale);
@@ -42,7 +60,9 @@ const readout = computed(() => {
 
 const fillStyle = computed(() => {
   if (!determinate.value) return undefined;
-  const pct = clampProgress((100 * progressValue.value!) / effectiveMax.value, 100, 0);
+  const pct = effectiveMax.value > 0
+    ? clampProgress((100 * progressValue.value!) / effectiveMax.value, 100, 0)
+    : 0;
   return { width: `${pct}%` };
 });
 

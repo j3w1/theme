@@ -67,6 +67,12 @@ const specimens = () => {
       h("div", { style: hostStyle }, [
         h(J3RouteProgress, { id: "pp-route-idle", inline: true, state: "idle", label: "Opening route" }),
       ]),
+      h("div", { style: hostStyle }, [
+        h(J3RouteProgress, { id: "pp-route-active", inline: true, progress: 54, label: "Opening route" }),
+      ]),
+      h("div", { style: hostStyle }, [
+        h(J3RouteProgress, { id: "pp-route-trickle", inline: true, loading: true, label: "Opening route" }),
+      ]),
     ];
   }
   throw new Error(`parity-progress.ts does not render ${input.component}`);

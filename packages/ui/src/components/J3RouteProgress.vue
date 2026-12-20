@@ -1,3 +1,13 @@
+<script lang="ts">
+interface BusyEntry {
+  owners: Set<symbol>;
+  hadBusy: boolean;
+  prevValue: string | null;
+}
+
+const busyMains = new WeakMap<Element, BusyEntry>();
+</script>
+
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useJ3Config, useSelectable } from "../config";
@@ -15,84 +25,133 @@ const props = withDefaults(defineProps<J3RouteProgressProps>(), routeProgressDef
 const config = useJ3Config();
 const selectable = useSelectable("content", () => props.selectable);
 
+const root = ref<HTMLElement | null>(null);
+const owner = Symbol("j3-route-progress");
+let activeMain: Element | null = null;
+
 const pct = ref(0);
 const phase = ref<Phase>("idle");
+const errorTone = ref(false);
 const announced = ref("");
 const mounted = ref(false);
+const osReduced = ref(false);
+let mediaQuery: MediaQueryList | null = null;
 let trickleTimer: ReturnType<typeof setInterval> | null = null;
 let fadeTimer: ReturnType<typeof setTimeout> | null = null;
-let busyApplied = false;
 
-const clearTimers = () => {
+const hasExplicitProgress = (prog: number | undefined): prog is number =>
+  typeof prog === "number" && Number.isFinite(prog);
+const isPositiveProgress = (prog: number | undefined): prog is number =>
+  hasExplicitProgress(prog) && prog > 0;
+
+const stopTrickle = () => {
   if (trickleTimer !== null) {
     clearInterval(trickleTimer);
     trickleTimer = null;
   }
+};
+
+const clearTimers = () => {
+  stopTrickle();
   if (fadeTimer !== null) {
     clearTimeout(fadeTimer);
     fadeTimer = null;
   }
 };
 
-const reduced = () =>
-  config.value.motion === "reduce" ||
-  (mounted.value &&
-    typeof window !== "undefined" &&
-    typeof window.matchMedia === "function" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+const isReduced = computed(() => config.value.motion === "reduce" || (mounted.value && osReduced.value));
+
+const onMediaChange = (event: MediaQueryListEvent) => {
+  osReduced.value = event.matches;
+};
+
+function releaseMainBusy() {
+  if (!activeMain) return;
+  const main = activeMain;
+  activeMain = null;
+  const entry = busyMains.get(main);
+  if (!entry) return;
+  entry.owners.delete(owner);
+  if (entry.owners.size === 0) {
+    if (entry.hadBusy && entry.prevValue !== null) main.setAttribute("aria-busy", entry.prevValue);
+    else main.removeAttribute("aria-busy");
+    busyMains.delete(main);
+  }
+}
 
 function setMainBusy(busy: boolean) {
   if (typeof document === "undefined") return;
-  if (busy && props.inline) return;
-  if (!busy && !busyApplied) return;
-  const main = document.querySelector("main[data-page]");
-  if (main) {
-    if (busy) {
-      main.setAttribute("aria-busy", "true");
-      busyApplied = true;
-    } else {
-      main.removeAttribute("aria-busy");
-      busyApplied = false;
-    }
-  } else if (!busy) {
-    busyApplied = false;
+  if (!busy || props.inline) {
+    releaseMainBusy();
+    return;
   }
+  const main = root.value?.closest("main") ?? document.querySelector("main[data-page]");
+  if (activeMain && activeMain !== main) releaseMainBusy();
+  if (!main) return;
+  let entry = busyMains.get(main);
+  if (!entry) {
+    entry = {
+      owners: new Set<symbol>(),
+      hadBusy: main.hasAttribute("aria-busy"),
+      prevValue: main.getAttribute("aria-busy"),
+    };
+    busyMains.set(main, entry);
+  } else if (entry.owners.size === 0) {
+    entry.hadBusy = main.hasAttribute("aria-busy");
+    entry.prevValue = main.getAttribute("aria-busy");
+  }
+  entry.owners.add(owner);
+  main.setAttribute("aria-busy", "true");
+  activeMain = main;
 }
 
 function scheduleFade(holdMs: number) {
   if (!mounted.value) return;
-  const isReduced = reduced();
+  const reducedNow = isReduced.value;
   fadeTimer = setTimeout(() => {
     phase.value = "fading";
     fadeTimer = setTimeout(() => {
       phase.value = "idle";
+      errorTone.value = false;
       pct.value = 0;
       fadeTimer = null;
-    }, isReduced ? 0 : 200);
-  }, isReduced ? 0 : holdMs);
+    }, reducedNow ? 0 : 200);
+  }, reducedNow ? 0 : holdMs);
 }
 
 function startTrickle() {
-  if (!mounted.value || props.progress != null) return;
-  if (reduced()) {
+  if (!mounted.value || hasExplicitProgress(props.progress)) return;
+  stopTrickle();
+  if (isReduced.value) {
     pct.value = 48;
     return;
   }
+  if (pct.value >= 90) {
+    pct.value = 90;
+    return;
+  }
   trickleTimer = setInterval(() => {
-    if (pct.value < 90) pct.value = Math.min(90, +(pct.value + (90 - pct.value) * 0.22).toFixed(1));
+    const next = Math.min(90, +(pct.value + (90 - pct.value) * 0.22).toFixed(1));
+    if (next <= pct.value || next >= 90) {
+      pct.value = 90;
+      stopTrickle();
+    } else {
+      pct.value = next;
+    }
   }, 180);
 }
 
 function start() {
   clearTimers();
   phase.value = "loading";
+  errorTone.value = false;
   announced.value = "";
-  if (mounted.value) setMainBusy(true);
-  if (props.progress != null) {
+  if (mounted.value) setMainBusy(!props.inline);
+  if (hasExplicitProgress(props.progress)) {
     pct.value = clampProgress(props.progress, 100, 0);
     return;
   }
-  if (reduced()) {
+  if (isReduced.value) {
     pct.value = 48;
     return;
   }
@@ -104,6 +163,7 @@ function finish() {
   clearTimers();
   setMainBusy(false);
   phase.value = "finishing";
+  errorTone.value = false;
   pct.value = 100;
   announced.value = "Loaded";
   scheduleFade(80);
@@ -113,6 +173,7 @@ function fail() {
   clearTimers();
   setMainBusy(false);
   phase.value = "error";
+  errorTone.value = true;
   pct.value = 100;
   announced.value = "Navigation failed";
   scheduleFade(320);
@@ -122,41 +183,72 @@ function reset() {
   clearTimers();
   setMainBusy(false);
   phase.value = "idle";
+  errorTone.value = false;
   pct.value = 0;
   announced.value = "";
 }
 
 watch(
-  () => [props.loading, props.state, props.progress] as const,
-  ([loading, st, prog], prev) => {
-    const [prevLoading, prevSt] = prev ?? [false, undefined, undefined];
-    if (st === "error") fail();
-    else if (st === "finish") finish();
-    else if (st === "loading" || loading) start();
-    else if (st === "idle" && prevSt && prevSt !== "idle") reset();
-    else if (!loading && prevLoading) finish();
-    else if (prog != null && prog > 0) {
-      clearTimers();
-      phase.value = "loading";
-      pct.value = clampProgress(prog, 100, 0);
+  () => [props.loading, props.state, props.progress, props.inline] as const,
+  ([loading, st, prog, inline], prev) => {
+    const [prevLoading, prevSt, prevProg] = prev ?? [false, undefined, undefined, false];
+    if (st === "error") {
+      if (!prev || prevSt !== "error") fail();
+      else setMainBusy(false);
+    } else if (st === "finish") {
+      if (!prev || prevSt !== "finish") finish();
+      else setMainBusy(false);
+    } else if (st === "loading" || loading || isPositiveProgress(prog)) {
+      if (hasExplicitProgress(prog)) {
+        clearTimers();
+        phase.value = "loading";
+        errorTone.value = false;
+        announced.value = "";
+        pct.value = clampProgress(prog, 100, 0);
+        if (mounted.value) setMainBusy(!inline);
+      } else if (phase.value !== "loading" || hasExplicitProgress(prevProg)) {
+        start();
+      } else if (mounted.value) {
+        setMainBusy(!inline);
+      }
+    } else if (st === "idle") {
+      if (phase.value !== "idle" || (prevSt && prevSt !== "idle") || prevLoading || isPositiveProgress(prevProg)) reset();
+      else setMainBusy(false);
+    } else if (!loading && prevLoading) {
+      finish();
+    } else if (prevSt === "loading" || isPositiveProgress(prevProg)) {
+      reset();
+    } else {
+      setMainBusy(false);
     }
   },
   { immediate: true },
 );
 
-watch(
-  () => props.inline,
-  inline => {
-    if (inline) setMainBusy(false);
-    else if (mounted.value && phase.value === "loading") setMainBusy(true);
-  },
-);
+watch(isReduced, (reducedNow) => {
+  if (!mounted.value || phase.value !== "loading" || hasExplicitProgress(props.progress)) return;
+  if (reducedNow) {
+    stopTrickle();
+    pct.value = 48;
+  } else if (trickleTimer === null) {
+    startTrickle();
+  }
+});
 
 onMounted(() => {
   mounted.value = true;
+  if (typeof window !== "undefined" && typeof window.matchMedia === "function") {
+    mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    osReduced.value = mediaQuery.matches;
+    if (typeof mediaQuery.addEventListener === "function") {
+      mediaQuery.addEventListener("change", onMediaChange);
+    } else if (typeof mediaQuery.addListener === "function") {
+      mediaQuery.addListener(onMediaChange);
+    }
+  }
   if (phase.value === "loading") {
-    setMainBusy(true);
-    if (props.progress == null) startTrickle();
+    setMainBusy(!props.inline);
+    if (!hasExplicitProgress(props.progress)) startTrickle();
   } else if (phase.value === "finishing") {
     scheduleFade(80);
   } else if (phase.value === "error") {
@@ -166,12 +258,20 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   mounted.value = false;
+  if (mediaQuery) {
+    if (typeof mediaQuery.removeEventListener === "function") {
+      mediaQuery.removeEventListener("change", onMediaChange);
+    } else if (typeof mediaQuery.removeListener === "function") {
+      mediaQuery.removeListener(onMediaChange);
+    }
+    mediaQuery = null;
+  }
   clearTimers();
-  setMainBusy(false);
+  releaseMainBusy();
 });
 
 const visible = computed(() => phase.value !== "idle");
-const isError = computed(() => phase.value === "error");
+const isError = computed(() => errorTone.value && (phase.value === "error" || phase.value === "fading"));
 const isFading = computed(() => phase.value === "fading");
 const accessibleLabel = computed(() => props.label || "Page loading");
 const stateAttr = computed<Record<string, string>>(() => ({ "data-state": phase.value }));
@@ -182,6 +282,7 @@ const fillStyle = computed(() => ({
 
 <template>
   <div
+    ref="root"
     :class="[
       'j3-route-progress',
       {
@@ -191,17 +292,21 @@ const fillStyle = computed(() => ({
         'j3-route-progress--fading': isFading,
       },
     ]"
-    role="progressbar"
-    :aria-label="accessibleLabel"
-    :aria-valuemin="0"
-    :aria-valuemax="100"
-    :aria-valuenow="visible ? Math.round(pct) : undefined"
-    :aria-hidden="visible ? undefined : 'true'"
     v-bind="stateAttr"
     data-j3-cmp="J3RouteProgress"
     :data-j3-selectable="String(selectable)"
   >
-    <span class="j3-route-progress-fill" :style="fillStyle" />
-    <span class="j3-route-progress-sr" aria-live="polite" aria-atomic="true">{{ announced }}</span>
+    <div
+      class="j3-route-progress-bar"
+      role="progressbar"
+      :aria-label="accessibleLabel"
+      :aria-valuemin="0"
+      :aria-valuemax="100"
+      :aria-valuenow="visible ? Math.round(pct) : undefined"
+      :aria-hidden="visible ? undefined : 'true'"
+    >
+      <span class="j3-route-progress-fill" :style="fillStyle" />
+    </div>
+    <span class="j3-route-progress-sr" role="status" aria-live="polite" aria-atomic="true">{{ announced }}</span>
   </div>
 </template>
