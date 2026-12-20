@@ -31,3 +31,12 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3RelativeTime | The time (tabindex 0) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Menu | The default trigger | J3Button's ring |
 | J3Menu | A menu item (roving tabindex) | 1 px solid v5 focus red, 1 px inside its edge |
+| J3Badge | A toggle badge (when pressed is set) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3Badge | The remove button (when removable) | J3Button's ring |
+| J3Chip | A toggle chip (when pressed is set) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3Chip | The remove button (when removable is set) | 1 px solid v5 focus red, 0 px outside its edge |
+| J3Avatar | none | no focusable element of its own |
+| J3Skeleton | none | no focusable element of its own |
+| J3LoadingIndicator | none | no focusable element of its own |
+| J3Progress | The retry button on a failed item | J3Button's ring |
+| J3RouteProgress | none | no focusable element of its own |

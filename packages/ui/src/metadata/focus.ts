@@ -72,6 +72,22 @@ export const focusRings = {
     { part: "The default trigger", selector: ".j3-popover-trigger > .j3-button", ring: "J3Button" },
     { part: "A menu item (roving tabindex)", selector: '[role="menuitem"]', ring: { offset: -1 } },
   ],
+  // C3 components (C3 coordinator).
+  J3Badge: [
+    { part: "A toggle badge (when pressed is set)", selector: "button.j3-badge", ring: { offset: 2 } },
+    { part: "The remove button (when removable)", selector: ".j3-badge-remove", ring: "J3Button" },
+  ],
+  J3Chip: [
+    { part: "A toggle chip (when pressed is set)", selector: "button.j3-chip", ring: { offset: 2 } },
+    { part: "The remove button (when removable is set)", selector: "button.j3-chip-remove", ring: { offset: 0 } },
+  ],
+  J3Avatar: [],
+  J3Skeleton: [],
+  J3LoadingIndicator: [],
+  J3Progress: [
+    { part: "The retry button on a failed item", selector: ".j3-progress-item-actions > .j3-button", ring: "J3Button" },
+  ],
+  J3RouteProgress: [],
 } as const satisfies Record<string, readonly J3FocusPart[]>;
 
 export type J3FocusTableComponent = keyof typeof focusRings;

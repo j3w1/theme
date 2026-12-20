@@ -117,8 +117,9 @@ it("writes every J3Switch text size and line height in rem (D-056, A16)", () => 
   const text = rules.flatMap(body => body.match(/(?:font|font-size|line-height):[^;]+;/g) ?? []);
   expect(text.length).toBeGreaterThan(0);
   for (const declaration of text) expect(declaration, declaration).not.toMatch(/\d(?:\.\d+)?px/);
-  // v1.38's 11.5 px label on an 18 px line.
-  expect(css.match(/\n  \.j3-switch \{[^}]*font:[^;]*\/ ([\d.]+)rem/)?.[1]).toBe("1.125");
+  // v1.38's 11.5 px label on an 18 px line (1.384615rem * 0.8125) and 12 px track font-size (0.923077rem * 0.8125, D-061).
+  expect(css.match(/\n  \.j3-switch \{[^}]*font:[^;]*\/ ([\d.]+)rem/)?.[1]).toBe("1.1249996875");
+  expect(css.match(/\n  \.j3-switch \.j3-switch-track \{[^}]*font-size: ([\d.]+)rem;/)?.[1]).toBe("0.7500000625");
 });
 
 it("keeps its own state when unbound and follows the parent when bound, as defineModel does (A3)", async () => {

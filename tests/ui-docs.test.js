@@ -14,6 +14,9 @@ const names = [
   "J3VirtualList", "J3Status", "J3Thumbnail", "J3Tooltip", "J3Popover",
   // C2 components (C2 coordinator).
   "J3Text", "J3RelativeTime", "J3Menu",
+  // C3 components (C3 coordinator).
+  "J3Badge", "J3Chip", "J3Avatar",
+  "J3Skeleton", "J3LoadingIndicator", "J3Progress", "J3RouteProgress",
 ];
 const requiredTokens = {
   J3Provider: ["--mono", "--selection"], // C0 row 1
@@ -39,6 +42,14 @@ const requiredTokens = {
   J3Text: ["--color-v5-text", "--color-v5-heading", "--color-v5-violet", "--color-v5-green", "--color-v5-gold", "--color-v5-danger", "--color-v5-sky", "--color-v5-muted", "--v5-type-font-h1", "--v5-type-font-h2", "--v5-type-font-h3", "--v5-type-font-h4", "--v5-type-font-caption", "--v5-type-leading-heading", "--v5-type-mono"], // C2 row 6
   J3RelativeTime: ["--color-v5-text", "--color-v5-time-rule", "--color-v5-focus", "--v5-size-hair"], // C2 row 8
   J3Menu: ["--color-v5-text", "--color-v5-hover", "--color-v5-heading", "--color-v5-selected", "--color-v5-focus", "--color-v5-danger", "--color-v5-line", "--color-v5-icon", "--color-v5-bright", "--color-v5-muted", "--v5-size-option-height", "--v5-size-option-inset", "--v5-size-check-slot", "--v5-size-hair", "--v5-state-disabled-opacity", "--v5-type-font-ui"], // C2 row 19
+  // C3 components (C3 coordinator).
+  J3Badge: ["--color-v5-canvas", "--color-v5-line", "--color-v5-muted", "--color-v5-green", "--color-v5-gold", "--color-v5-danger", "--color-v5-sky", "--color-v5-accent", "--color-v5-track", "--color-v5-heading", "--color-v5-focus", "--v5-size-hair", "--v5-size-space-4", "--v5-type-font-caption", "--v5-type-mono"], // C3 row 1
+  J3Chip: ["--color-v5-canvas", "--color-v5-line", "--color-v5-edge", "--color-v5-text", "--color-v5-heading", "--color-v5-raised", "--color-v5-hover", "--color-v5-ghost-hover", "--color-v5-select", "--color-v5-on-hover", "--color-v5-on-press", "--color-v5-selected", "--color-v5-chip-remove", "--color-v5-accent", "--color-v5-focus", "--color-v5-disabled-border", "--v5-state-disabled-opacity", "--v5-size-chip-height", "--v5-size-hair", "--v5-type-font-caption", "--v5-type-font-h3", "--v5-type-mono"], // C3 row 2
+  J3Avatar: ["--color-v5-canvas", "--color-v5-line", "--color-v5-heading", "--color-v5-muted", "--color-v5-green", "--color-v5-gold", "--color-v5-danger", "--v5-size-hair", "--v5-type-mono"], // C3 row 3
+  J3Skeleton: ["--v5-size-gap", "--color-v5-skeleton", "--color-v5-track"], // C3 row 33
+  J3LoadingIndicator: ["--v5-size-gap", "--color-v5-text", "--v5-type-font-ui", "--v5-type-leading-ui", "--color-v5-track", "--color-v5-accent", "--v5-motion-busy-turn"], // C3 row 32
+  J3Progress: ["--color-v5-text", "--v5-type-font-ui", "--v5-type-leading-ui", "--v5-size-gap", "--v5-size-space-16", "--v5-type-font-caption", "--v5-size-progress-height", "--color-v5-track", "--color-v5-accent", "--v5-motion-progress-slide", "--v5-motion-motion-fast", "--v5-size-hair", "--color-v5-line", "--color-v5-heading", "--color-v5-muted"], // C3 row 30
+  J3RouteProgress: ["--v5-motion-collapse-time", "--v5-motion-motion-ease", "--color-v5-accent", "--v5-motion-motion-regular", "--v5-motion-motion-fast", "--color-v5-danger"], // C3 row 31
 };
 
 function assertTokens(name, tokens) {
@@ -106,7 +117,12 @@ test("the focus table covers every shipped component in it and only them", async
     // C2 components (C2 coordinator).
     "J3Text", "J3RelativeTime", "J3Menu",
   ];
-  const listed = [...c0, ...c1, ...c2].sort();
+  const c3 = [
+    // C3 components (C3 coordinator).
+    "J3Badge", "J3Chip", "J3Avatar",
+    "J3Skeleton", "J3LoadingIndicator", "J3Progress", "J3RouteProgress",
+  ];
+  const listed = [...c0, ...c1, ...c2, ...c3].sort();
   assert.deepEqual(Object.keys(focusRings).sort(), listed);
   const table = await readText("exports/ui/focus.md");
   for (const name of listed) assert.match(table, new RegExp(`^\\| ${name} \\|`, "m"));

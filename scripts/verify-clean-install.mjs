@@ -58,6 +58,14 @@ const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Text: 3 * 1024, // measured 2556 B
   J3RelativeTime: 6 * 1024, // measured 4838 B
   J3Menu: 20 * 1024, // measured 18617 B (#274), +10 % to the next KiB: opens through J3Popover and uses J3Button, J3Icon and J3Kbd
+  // C3 components (C3 coordinator).
+  J3Badge: 10 * 1024, // measured 8758 B, +10 % to the next KiB: removable badge reuses J3Button (and its J3Icon path data)
+  J3Chip: 4 * 1024, // measured 3097 B
+  J3Avatar: 3 * 1024, // measured 2504 B
+  J3Skeleton: 3 * 1024, // measured 2436 B
+  J3LoadingIndicator: 3 * 1024, // measured 2305 B
+  J3Progress: 11 * 1024, // measured 9703 B, includes J3Status and J3Button for failed item Retry
+  J3RouteProgress: 4 * 1024, // measured 3255 B
 };
 
 const COMPACT_DENSITY = {
@@ -295,6 +303,17 @@ export default defineConfig({
       <J3Text kind="small" tone="waiting" :text="-1280.5" truncate lang="en" :selectable="false" />
       <J3RelativeTime :time="new Date(0)" selectable="all" />
       <J3Menu label="File" :items="[{ label: 'Rename', value: 'rename', icon: 'edit', keys: ['F2'] }, '-', { label: 'Delete', value: 'delete', danger: true }]" @select="(item) => item.label" />
+      <!-- C3 components (C3 coordinator). -->
+      <J3Badge :label="24" tone="action" />
+      <J3Chip label="Forms" :pressed="true" />
+      <J3Chip label="Peru" removable />
+      <J3Chip label="USD" variant="unit" />
+      <J3Avatar name="Ana" :size="32" presence="online" />
+      <J3Popover label="Filters" :count="3"><p>Active</p></J3Popover>
+      <J3Skeleton :lines="3" avatar label="Loading card" />
+      <J3LoadingIndicator size="sm" label="Checking status" />
+      <J3Progress caption="Packing tarball" label="Packing release" :value="68" @retry="(item) => item.label" />
+      <J3RouteProgress inline :loading="false" state="idle" label="Opening route" />
     </J3Stack>
   </J3Provider>
 </template>
@@ -349,6 +368,14 @@ import type { J3SwitchProps } from "@j3w1/ui";
 import type { J3TextKind, J3TextProps, J3TextTone } from "@j3w1/ui";
 import type { J3RelativeTimeProps } from "@j3w1/ui";
 import type { J3MenuDivider, J3MenuEntry, J3MenuItem, J3MenuProps } from "@j3w1/ui";
+// C3 components: one import type statement each (C3 coordinator).
+import type { J3BadgeProps, J3BadgeTone, J3BadgeVariant } from "@j3w1/ui";
+import type { J3ChipProps, J3ChipTone, J3ChipVariant } from "@j3w1/ui";
+import type { J3AvatarPresence, J3AvatarProps } from "@j3w1/ui";
+import type { J3SkeletonProps } from "@j3w1/ui";
+import type { J3LoadingIndicatorProps, J3LoadingIndicatorSize } from "@j3w1/ui";
+import type { J3ProgressItem, J3ProgressProps } from "@j3w1/ui";
+import type { J3RouteProgressProps, J3RouteProgressState } from "@j3w1/ui";
 
 declare module "@j3w1/ui" {
   interface J3ProviderProps {
@@ -420,6 +447,37 @@ export const menuProps: J3MenuProps = { label: "Actions", items: menuEntries, va
 export const missingMenuItems: J3MenuProps = { label: "Actions" };
 // @ts-expect-error J3Menu variant follows J3Button levels.
 export const badMenuVariant: J3MenuProps = { items: [], variant: "ghost" };
+// C3 components: props checks (C3 coordinator).
+export const popoverCountProps: J3PopoverProps = { label: "Filter", count: 8 };
+export const badgeTone: J3BadgeTone = "action";
+export const badgeVariant: J3BadgeVariant = "count";
+export const badgeProps: J3BadgeProps = { label: 24, tone: "warning", variant: "count", removable: false, disabled: false, pressed: false };
+// @ts-expect-error J3Badge tones are a closed list.
+export const badgePurple: J3BadgeProps = { tone: "purple" };
+export const chipTone: J3ChipTone = "violet";
+export const chipVariant: J3ChipVariant = "unit";
+export const chipProps: J3ChipProps = { label: "USD", tone: "bright", variant: "unit", removable: false, disabled: false, pressed: true };
+// @ts-expect-error J3Chip variants are a closed list.
+export const chipPill: J3ChipProps = { variant: "pill" };
+export const avatarPresence: J3AvatarPresence = "online";
+export const avatarProps: J3AvatarProps = { name: "Ana", src: "/ana.png", size: 32, presence: "away", selectable: false };
+// @ts-expect-error J3Avatar presence values are a closed list.
+export const avatarIdle: J3AvatarProps = { presence: "idle" };
+export const skeletonProps: J3SkeletonProps = { lines: 4, avatar: true, label: "Loading", selectable: false };
+// @ts-expect-error J3Skeleton lines is a number.
+export const skeletonLinesText: J3SkeletonProps = { lines: "four" };
+export const loadingIndicatorSize: J3LoadingIndicatorSize = "sm";
+export const loadingIndicatorProps: J3LoadingIndicatorProps = { label: "", size: "lg", selectable: true };
+// @ts-expect-error J3LoadingIndicator sizes are a closed list.
+export const loadingIndicatorHuge: J3LoadingIndicatorProps = { size: "xl" };
+export const progressItem: J3ProgressItem = { id: "a", label: "index.js", state: "failed" };
+export const progressProps: J3ProgressProps = { caption: "Packing", value: 68, max: 100, unit: "%", items: [progressItem], loadingText: "Working" };
+// @ts-expect-error J3Progress value is a number.
+export const progressStringValue: J3ProgressProps = { value: "68%" };
+export const routeProgressState: J3RouteProgressState = "finish";
+export const routeProgressProps: J3RouteProgressProps = { loading: true, state: "loading", label: "Opening", inline: true, progress: 54 };
+// @ts-expect-error J3RouteProgress state is a closed list.
+export const routeProgressBadState: J3RouteProgressProps = { state: "done" };
 // @ts-expect-error Layout justify takes CSS keywords, not the shorthand "between".
 export const shorthand: J3LayoutJustify = "between";
 // @ts-expect-error J3Icon has no colour of its own; its container supplies the role.
