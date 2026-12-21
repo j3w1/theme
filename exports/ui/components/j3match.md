@@ -59,9 +59,10 @@ Import from `@j3w1/ui`.
 ## Tokens
 
 - `--color-v5-heading`
+- `--color-v5-rose`
 
 ## Related
 
 - [J3SearchField](https://j3w1.github.io/theme/components/j3searchfield/)
-- J3DataTable
+- [J3DataTable](https://j3w1.github.io/theme/components/j3datatable/)
 - J3Tree

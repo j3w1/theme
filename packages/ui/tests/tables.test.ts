@@ -1,0 +1,562 @@
+import { mount } from "@vue/test-utils";
+import { describe, expect, it, vi } from "vitest";
+import { createSSRApp, defineComponent, h, nextTick } from "vue";
+import { renderToString } from "@vue/server-renderer";
+import UI, {
+  J3DataTable,
+  J3FilterBar,
+  J3Provider,
+  J3Table,
+  type J3TableColumn,
+  type J3TableRow,
+} from "../src/index";
+import {
+  isTableMoneyCell,
+  paginationTokens,
+  resolveTableMoneyKind,
+  TABLE_NEUTRAL_MONEY_KINDS,
+  tableFillIndex,
+} from "../src/metadata/tables";
+import {
+  filterTableRows,
+  formatTableCellText,
+  tableCountText,
+} from "../src/primitives/table-rules";
+
+const sampleColumns: J3TableColumn[] = [
+  { key: "id", label: "Order" },
+  { key: "supplier", label: "Supplier", fill: true },
+  { key: "items", label: "Items", numeric: true },
+];
+
+const sampleRows: J3TableRow[] = [
+  { id: "R14", supplier: "North Pier", items: 18 },
+  { id: "R15", supplier: "Alder Quay", items: 8 },
+  { id: "R16", supplier: "Pine Basin", items: 42 },
+];
+
+function withProvider(render: () => ReturnType<typeof h>, providerProps: Record<string, unknown> = {}) {
+  return mount(defineComponent({
+    setup() {
+      return () => h(J3Provider, providerProps, render);
+    },
+  }));
+}
+
+describe("tables metadata helpers", () => {
+  it("computes flexible fill index from explicit fill or last non-numeric non-fixed column", () => {
+    expect(tableFillIndex(sampleColumns, false)).toBe(1);
+    expect(tableFillIndex(sampleColumns, true)).toBe(2);
+    expect(tableFillIndex([
+      { key: "id", label: "ID", width: 80 },
+      { key: "name", label: "Name" },
+      { key: "amount", label: "Amount", numeric: true, money: true },
+    ], false)).toBe(1);
+    expect(tableFillIndex([{ key: "a", numeric: true }, { key: "b", numeric: true }], false)).toBe(-1);
+  });
+
+  it("formats cell text, counts, exact-first filtering and pagination ellipsis tokens", () => {
+    expect(formatTableCellText("")).toBe("—");
+    expect(formatTableCellText(null)).toBe("—");
+    expect(formatTableCellText(1240)).toBe("1,240");
+    expect(tableCountText(1, "selected item")).toBe("1 selected item");
+    expect(tableCountText(3, "selected item")).toBe("3 selected items");
+    expect(filterTableRows(["J3Table", "J3Tabs", "J3Button"], "tab", (v) => v)).toEqual(["J3Table", "J3Tabs"]);
+    expect(filterTableRows(["J3Table", "J3Tabs", "J3Button"], "jtb", (v) => v)).toEqual(["J3Table", "J3Tabs"]);
+    expect(paginationTokens(1, 3)).toEqual([1, 2, 3]);
+    expect(paginationTokens(1, 8)).toEqual([1, 2, "…", 8]);
+    expect(paginationTokens(4, 8)).toEqual([1, "…", 3, 4, 5, "…", 8]);
+    expect(paginationTokens(8, 8)).toEqual([1, "…", 7, 8]);
+  });
+
+  it("identifies money cells and preserves neutral money kinds over row direction", () => {
+    const amountCol: J3TableColumn = { key: "amount", label: "Amount", numeric: true };
+    const totalCol: J3TableColumn = { key: "total", label: "Total", money: "balance" };
+    expect(isTableMoneyCell(amountCol, 120)).toBe(true);
+    expect(isTableMoneyCell(totalCol, 0)).toBe(true);
+    expect(isTableMoneyCell(totalCol, "120")).toBe(false);
+    expect(isTableMoneyCell({ key: "count", numeric: true }, 12)).toBe(false);
+
+    for (const kind of TABLE_NEUTRAL_MONEY_KINDS) {
+      expect(resolveTableMoneyKind(amountCol, { amount: 20, kind, direction: "out" })).toBe(kind);
+    }
+    expect(resolveTableMoneyKind(amountCol, { amount: 20, direction: "in" })).toBe("in");
+    expect(resolveTableMoneyKind(totalCol, { total: 20 })).toBe("balance");
+  });
+});
+
+describe("J3Table", () => {
+  it("renders static rows inside horizontal J3ScrollArea with fill index, numeric alignment and showNumbers", () => {
+    const wrapper = withProvider(() =>
+      h(J3Table, {
+        label: "Order totals",
+        columns: sampleColumns,
+        rows: sampleRows,
+        showNumbers: true,
+        selected: ["R15"],
+      }),
+    );
+
+    const wrap = wrapper.find(".j3-table-wrap");
+    expect(wrap.exists()).toBe(true);
+    expect(wrap.attributes("data-j3-cmp")).toBe("J3Table");
+    const table = wrapper.find("table.j3-table");
+    expect(table.attributes("aria-label")).toBe("Order totals");
+    expect(table.attributes("data-fill")).toBe("2");
+
+    const headers = wrapper.findAll("thead th");
+    expect(headers.map((th) => th.text())).toEqual(["#", "Order", "Supplier", "Items"]);
+    expect(headers[0]!.classes()).toContain("j3-table-numeric");
+    expect(headers[2]!.attributes("data-flexible")).toBe("");
+    expect(headers[3]!.classes()).toContain("j3-table-numeric");
+
+    const rows = wrapper.findAll("tbody tr");
+    expect(rows).toHaveLength(3);
+    expect(rows[0]!.findAll("td")[0]!.text()).toBe("1");
+    expect(rows[1]!.attributes("aria-selected")).toBe("true");
+    expect(rows[0]!.attributes("aria-selected")).toBeUndefined();
+  });
+
+  it("renders collapsed aria-hidden inert columnSet tbody for stable column widths", () => {
+    const wrapper = withProvider(() =>
+      h(J3Table, {
+        label: "Components",
+        columns: sampleColumns,
+        rows: [sampleRows[0]!],
+        columnSet: sampleRows,
+      }),
+    );
+
+    const colSet = wrapper.find("tbody.j3-table-column-set");
+    expect(colSet.exists()).toBe(true);
+    expect(colSet.attributes("aria-hidden")).toBe("true");
+    expect(colSet.attributes("inert")).toBeDefined();
+    expect(colSet.findAll("tr")).toHaveLength(3);
+  });
+
+  it("renders J3Money cells for amount/money columns and honours neutralKinds over direction", () => {
+    const wrapper = withProvider(() =>
+      h(J3Table, {
+        label: "Statement",
+        columns: [
+          { key: "title", label: "Entry" },
+          { key: "amount", label: "Amount (USD)", numeric: true },
+        ],
+        rows: [
+          { id: 1, title: "Loan", amount: 1800, kind: "loan" },
+          { id: 2, title: "Fee", amount: 20, kind: "fee", direction: "out" },
+          { id: 3, title: "Refund", amount: 80, kind: "refund", direction: "in" },
+          { id: 4, title: "Credit", amount: -150, kind: "credit", direction: "out" },
+          { id: 5, title: "Payment", amount: 450, direction: "in" },
+          { id: 6, title: "Unavailable", amount: 420, disabled: true },
+        ],
+      }),
+    );
+
+    const moneys = wrapper.findAll(".j3-money");
+    expect(moneys).toHaveLength(6);
+    // Neutral kinds keep neutral styling (never tinted in/out) even when direction is present.
+    expect(moneys[0]!.classes()).toContain("j3-money--neutral");
+    expect(moneys[1]!.classes()).toContain("j3-money--neutral");
+    expect(moneys[2]!.classes()).toContain("j3-money--neutral");
+    expect(moneys[3]!.classes()).toContain("j3-money--neutral");
+    expect(moneys[4]!.classes()).toContain("j3-money--in");
+    expect(moneys[5]!.attributes("aria-disabled")).toBe("true");
+    expect(wrapper.findAll("tbody tr")[5]!.attributes("aria-disabled")).toBe("true");
+  });
+
+  it("renders loading skeleton, error state with retry emit, empty fallback and phone-stack mode", async () => {
+    const loading = withProvider(() => h(J3Table, { label: "Orders", columns: sampleColumns, loading: true }));
+    const skeleton = loading.find(".j3-table-skeleton");
+    expect(skeleton.exists()).toBe(true);
+    expect(skeleton.attributes("role")).toBe("status");
+    expect(skeleton.attributes("aria-label")).toBe("Orders: loading rows");
+    expect(skeleton.findAll(".j3-table-skeleton-cell")).toHaveLength(12);
+
+    const onRetry = vi.fn();
+    const errored = withProvider(() =>
+      h(J3Table, { label: "Orders", columns: sampleColumns, error: "Orders unavailable", onRetry }),
+    );
+    expect(errored.find(".j3-table-error").exists()).toBe(true);
+    expect(errored.text()).toContain("Orders unavailable");
+    await errored.find(".j3-error-state-retry").trigger("click");
+    expect(onRetry).toHaveBeenCalledTimes(1);
+
+    const empty = withProvider(() =>
+      h(J3Table, { label: "Orders", columns: sampleColumns, rows: [], empty: "No rows to display." }),
+    );
+    expect(empty.find(".j3-table-empty-row").text()).toBe("No rows to display.");
+    expect(empty.find(".j3-table-empty-row td").attributes("colspan")).toBe("3");
+
+    const stacked = withProvider(() =>
+      h(J3Table, { label: "Orders", columns: sampleColumns, rows: [sampleRows[0]!], stack: true }),
+    );
+    expect(stacked.find("table.j3-table").classes()).toContain("j3-table--stack");
+    expect(stacked.find("tbody td").attributes("data-column")).toBe("Order");
+  });
+
+  it("supports custom default, header, filters, cell, row and empty slots and selectable propagation", () => {
+    const customSlots = withProvider(() =>
+      h(
+        J3Table,
+        { label: "Custom", columns: sampleColumns, rows: [sampleRows[0]!], selectable: "all" },
+        {
+          header: ({ column }: { column: J3TableColumn }) => `H:${typeof column === "string" ? column : column.label}`,
+          filters: () => h("tr", { class: "custom-filters" }, [h("th", { colspan: 3 }, "Filter row")]),
+          cell: ({ value }: { value: unknown }) => `[${String(value)}]`,
+        },
+      ),
+    );
+    expect(customSlots.find("table.j3-table").attributes("data-j3-selectable")).toBe("all");
+    expect(customSlots.find("thead th").text()).toBe("H:Order");
+    expect(customSlots.find("tr.custom-filters").exists()).toBe(true);
+    expect(customSlots.find("tbody td").text()).toBe("[R14]");
+
+    const customRow = withProvider(() =>
+      h(
+        J3Table,
+        { label: "Row slot", columns: sampleColumns, rows: [sampleRows[0]!] },
+        { row: ({ row }: { row: J3TableRow }) => h("td", { colspan: 3 }, `Row:${String(row.id)}`) },
+      ),
+    );
+    expect(customRow.find("tbody td").text()).toBe("Row:R14");
+
+    const customDefault = withProvider(() =>
+      h(J3Table, { label: "Raw" }, { default: () => h("tbody", [h("tr", [h("td", "Raw cell")])]) }),
+    );
+    expect(customDefault.find("tbody td").text()).toBe("Raw cell");
+  });
+});
+
+describe("J3DataTable", () => {
+  const columns: J3TableColumn[] = [
+    { key: "id", label: "Component", filter: "text" },
+    { key: "group", label: "Group", filter: ["Navigation", "Data display", "Actions"] },
+    { key: "states", label: "States", numeric: true },
+  ];
+
+  const rows: J3TableRow[] = [
+    { id: "J3Tabs", group: "Navigation", states: 7 },
+    { id: "J3Table", group: "Data display", states: 5 },
+    { id: "J3DataTable", group: "Data display", states: 8 },
+    { id: "J3Button", group: "Actions", states: 6, disabled: true },
+    { id: "J3Menu", group: "Navigation", states: 4 },
+  ];
+
+  it("filters via toolbar J3SearchField when no column defines filter and highlights matches with J3Match", async () => {
+    const queries: string[] = [];
+    const wrapper = withProvider(() =>
+      h(J3DataTable, {
+        label: "Orders",
+        columns: sampleColumns,
+        rows: sampleRows,
+        filterable: true,
+        "onUpdate:query": (q: string) => queries.push(q),
+      }),
+    );
+
+    const search = wrapper.find(".j3-search-field input");
+    expect(search.exists()).toBe(true);
+    expect(wrapper.find(".j3-data-table-filters").exists()).toBe(false);
+
+    await search.setValue("alder");
+    await nextTick();
+    expect(queries).toEqual(["alder"]);
+    expect(wrapper.findAll("tbody tr")).toHaveLength(1);
+    expect(wrapper.find("tbody tr").text()).toContain("Alder Quay");
+    expect(wrapper.find("mark.j3-match").exists()).toBe(true);
+
+    // Fuzzy fallback when direct substring has no match.
+    await search.setValue("npir");
+    await nextTick();
+    expect(wrapper.findAll("tbody tr")).toHaveLength(1);
+    expect(wrapper.find("tbody tr").text()).toContain("North Pier");
+  });
+
+  it("renders inline column filters (J3TextField and J3Select) and omits toolbar search", async () => {
+    const filterUpdates: Array<Record<string, unknown>> = [];
+    const wrapper = withProvider(() =>
+      h(J3DataTable, {
+        label: "Component states",
+        columns,
+        rows,
+        filterable: true,
+        filters: { id: "tab", group: "" },
+        "onUpdate:filters": (next: Record<string, unknown>) => filterUpdates.push(next),
+      }),
+    );
+
+    expect(wrapper.find(".j3-search-field").exists()).toBe(false);
+    expect(wrapper.find(".j3-data-table-filters").exists()).toBe(true);
+    expect(wrapper.findAll("tbody tr")).toHaveLength(3); // J3Tabs, J3Table, J3DataTable
+    expect(wrapper.find("mark.j3-match").exists()).toBe(true);
+
+    const textFilter = wrapper.find(".j3-data-table-filters input");
+    await textFilter.setValue("data");
+    await nextTick();
+    expect(filterUpdates.at(-1)).toEqual({ id: "data", group: "" });
+    expect(wrapper.findAll("tbody tr")).toHaveLength(1);
+    expect(wrapper.find("tbody tr").text()).toContain("J3DataTable");
+  });
+
+  it("sorts columns with aria-sort and arrow left of numeric header and right of text header", async () => {
+    const sorts: Array<{ key: string; direction: string }> = [];
+    const wrapper = withProvider(() =>
+      h(J3DataTable, {
+        label: "Orders",
+        columns: [
+          { key: "id", label: "Order" },
+          { key: "supplier", label: "Supplier", sortable: false },
+          { key: "items", label: "Items", numeric: true },
+        ],
+        rows: sampleRows,
+        "onUpdate:sort": (next: { key: string; direction: string }) => sorts.push(next),
+      }),
+    );
+
+    const headers = wrapper.findAll("thead th");
+    expect(headers[1]!.find("button.j3-table-sort-btn").exists()).toBe(false);
+    expect(headers[1]!.text()).toBe("Supplier");
+
+    const idSortBtn = headers[0]!.find("button.j3-table-sort-btn");
+    await idSortBtn.trigger("click");
+    await nextTick();
+    expect(sorts.at(-1)).toEqual({ key: "id", direction: "asc" });
+    expect(headers[0]!.attributes("aria-sort")).toBe("ascending");
+    expect(idSortBtn.text()).toBe("Order ↑");
+
+    await idSortBtn.trigger("click");
+    await nextTick();
+    expect(sorts.at(-1)).toEqual({ key: "id", direction: "desc" });
+    expect(headers[0]!.attributes("aria-sort")).toBe("descending");
+    expect(idSortBtn.text()).toBe("Order ↓");
+    expect(wrapper.findAll("tbody tr")[0]!.text()).toContain("R16");
+
+    const numSortBtn = headers[2]!.find("button.j3-table-sort-btn");
+    await numSortBtn.trigger("click");
+    await nextTick();
+    expect(headers[2]!.attributes("aria-sort")).toBe("ascending");
+    expect(numSortBtn.text()).toBe("↑ Items");
+    expect(wrapper.findAll("tbody tr")[0]!.text()).toContain("8");
+  });
+
+  it("handles row selection, indeterminate select-all, disabled rows (A31), bulk actions and Clear selection", async () => {
+    let selected: Array<string | number> = ["J3Tabs"];
+    const bulkEvents: Array<Array<string | number>> = [];
+    const wrapper = mount(defineComponent({
+      setup() {
+        return () => h(J3Provider, null, () =>
+          h(J3DataTable, {
+            label: "Components",
+            columns,
+            rows,
+            selectRows: true,
+            selected,
+            bulkLabel: "Archive",
+            "onUpdate:selected": (next: Array<string | number>) => {
+              selected = next;
+              wrapper.vm.$forceUpdate();
+            },
+            onBulk: (ids: Array<string | number>) => bulkEvents.push(ids),
+          }),
+        );
+      },
+    }));
+
+    // Bulk bar shows count, custom bulkLabel, and Clear selection.
+    const bulk = wrapper.find(".j3-data-table-bulk");
+    expect(bulk.exists()).toBe(true);
+    expect(bulk.find(".j3-data-table-bulk-count").text()).toBe("1 selected item");
+    expect(bulk.find(".j3-data-table-bulk-apply").text()).toBe("Archive");
+
+    // Header select-all checkbox is indeterminate (1 of 4 enabled rows selected).
+    const headerCheck = wrapper.find("thead th button.j3-checkbox-control");
+    expect(headerCheck.attributes("aria-checked")).toBe("mixed");
+
+    // Disabled row (J3Button, index 3) has aria-disabled="true" and a disabled checkbox (A31).
+    const bodyRows = wrapper.findAll("tbody tr");
+    expect(bodyRows[3]!.attributes("aria-disabled")).toBe("true");
+    const disabledCheck = bodyRows[3]!.find("button.j3-checkbox-control");
+    expect(disabledCheck.attributes("disabled")).toBeDefined();
+
+    // Clicking Apply emits bulk with selected keys.
+    await bulk.find(".j3-data-table-bulk-apply").trigger("click");
+    expect(bulkEvents).toEqual([["J3Tabs"]]);
+
+    // Clicking select-all selects all enabled rows and skips disabled J3Button.
+    await headerCheck.trigger("click");
+    await nextTick();
+    expect(selected).toEqual(["J3Tabs", "J3Table", "J3DataTable", "J3Menu"]);
+    expect(selected).not.toContain("J3Button");
+    expect(headerCheck.attributes("aria-checked")).toBe("true");
+
+    // Clicking Clear selection resets selection and hides the bulk bar.
+    await wrapper.find(".j3-data-table-bulk-clear").trigger("click");
+    await nextTick();
+    expect(selected).toEqual([]);
+    expect(wrapper.find(".j3-data-table-bulk").exists()).toBe(false);
+  });
+
+  it("toggles row numbers with Show numbers switch and paginates client-side with Previous/Next/page controls", async () => {
+    const wrapper = withProvider(() =>
+      h(J3DataTable, {
+        label: "Components",
+        columns: sampleColumns,
+        rows: [
+          ...sampleRows,
+          { id: "R17", supplier: "South Dock", items: 11 },
+          { id: "R18", supplier: "West Yard", items: 5 },
+        ],
+        pageSize: 2,
+      }),
+    );
+
+    expect(wrapper.findAll("tbody tr")).toHaveLength(2);
+    expect(wrapper.findAll("thead th").map((th) => th.text())).toEqual(["Order", "Supplier", "Items"]);
+
+    await wrapper.find("button.j3-switch").trigger("click");
+    await nextTick();
+    expect(wrapper.findAll("thead th")[0]!.text()).toBe("#");
+
+    const nav = wrapper.find("nav.j3-data-table-pagination");
+    expect(nav.exists()).toBe(true);
+    const prev = nav.find("button.j3-data-table-page-prev");
+    const next = nav.find("button.j3-data-table-page-next");
+    expect(prev.attributes("disabled")).toBeDefined();
+    expect(next.attributes("disabled")).toBeUndefined();
+    expect(nav.find('button.j3-data-table-page-btn[aria-current="page"]').text()).toBe("1");
+
+    await next.trigger("click");
+    await nextTick();
+    expect(nav.find('button.j3-data-table-page-btn[aria-current="page"]').text()).toBe("2");
+    expect(wrapper.findAll("tbody tr")[0]!.text()).toContain("R16");
+
+    await nav.findAll("button.j3-data-table-page-btn")[2]!.trigger("click");
+    await nextTick();
+    expect(wrapper.findAll("tbody tr")).toHaveLength(1);
+    expect(wrapper.find("tbody tr").text()).toContain("R18");
+    expect(next.attributes("disabled")).toBeDefined();
+  });
+
+  it("forwards loading, error and retry through J3Table and hides pagination during loading/error", async () => {
+    const onRetry = vi.fn();
+    const loading = withProvider(() =>
+      h(J3DataTable, { label: "Orders", columns: sampleColumns, rows: sampleRows, pageSize: 1, loading: true }),
+    );
+    expect(loading.find(".j3-table-skeleton").exists()).toBe(true);
+    expect(loading.find(".j3-data-table-pagination").exists()).toBe(false);
+
+    const errored = withProvider(() =>
+      h(J3DataTable, { label: "Orders", columns: sampleColumns, rows: sampleRows, pageSize: 1, error: "Timeout", onRetry }),
+    );
+    expect(errored.find(".j3-table-error").exists()).toBe(true);
+    expect(errored.find(".j3-data-table-pagination").exists()).toBe(false);
+    await errored.find(".j3-error-state-retry").trigger("click");
+    expect(onRetry).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("J3FilterBar", () => {
+  it("combines J3SearchField, optional J3Tabs, slots and Clear action resetting query and active filter", async () => {
+    const queries: string[] = [];
+    const actives: Array<string | number | undefined> = [];
+    const cleared = vi.fn();
+
+    const wrapper = withProvider(() =>
+      h(
+        J3FilterBar,
+        {
+          modelValue: "red",
+          filters: ["All", "Open", { label: "Failed", value: "failed" }],
+          active: "failed",
+          label: "Find a shipment",
+          count: 4,
+          selectable: false,
+          "onUpdate:modelValue": (v: string) => queries.push(v),
+          "onUpdate:active": (v: string | number | undefined) => actives.push(v),
+          onClear: cleared,
+        },
+        {
+          default: () => h("span", { class: "slot-extra" }, "Extra"),
+          actions: () => h("span", { class: "slot-action" }, "Export"),
+        },
+      ),
+    );
+
+    expect(wrapper.find(".j3-filter-bar").attributes("data-j3-cmp")).toBe("J3FilterBar");
+    expect(wrapper.find(".j3-filter-bar").attributes("data-j3-selectable")).toBe("false");
+    expect(wrapper.find(".j3-search-field input").attributes("placeholder")).toBe("Find a shipment");
+    expect(wrapper.find(".j3-tabs").exists()).toBe(true);
+    expect(wrapper.find(".slot-extra").text()).toBe("Extra");
+    expect(wrapper.find(".slot-action").text()).toBe("Export");
+
+    await wrapper.find(".j3-search-field input").setValue("blue");
+    expect(queries.at(-1)).toBe("blue");
+
+    const openTab = wrapper.findAll("button.j3-tabs-tab")[1]!;
+    await openTab.trigger("click");
+    expect(actives.at(-1)).toBe("Open");
+
+    await wrapper.find("button.j3-filter-bar-clear").trigger("click");
+    expect(queries.at(-1)).toBe("");
+    expect(actives.at(-1)).toBe("All");
+    expect(cleared).toHaveBeenCalledTimes(1);
+  });
+
+  it("omits J3Tabs when filters are empty and emits undefined active on Clear", async () => {
+    const actives: Array<string | number | undefined> = [];
+    const wrapper = withProvider(() =>
+      h(J3FilterBar, {
+        modelValue: "abc",
+        "onUpdate:active": (v: string | number | undefined) => actives.push(v),
+      }),
+    );
+
+    expect(wrapper.find(".j3-tabs").exists()).toBe(false);
+    await wrapper.find("button.j3-filter-bar-clear").trigger("click");
+    expect(actives).toEqual([undefined]);
+  });
+});
+
+describe("SSR renderToString", () => {
+  it("renders J3Table, J3DataTable and J3FilterBar cleanly on the server with unique IDs", async () => {
+    const app = createSSRApp({
+      render() {
+        return h(J3Provider, null, () => [
+          h(J3Table, {
+            label: "Orders",
+            columns: sampleColumns,
+            rows: sampleRows,
+            columnSet: sampleRows,
+            showNumbers: true,
+          }),
+          h(J3DataTable, {
+            label: "Interactive orders",
+            columns: sampleColumns,
+            rows: sampleRows,
+            filterable: true,
+            selectRows: true,
+            selected: ["R14"],
+            pageSize: 2,
+          }),
+          h(J3FilterBar, {
+            modelValue: "",
+            filters: ["All", "Open", "Failed"],
+            active: "All",
+            label: "Find a shipment",
+          }),
+        ]);
+      },
+    }).use(UI);
+
+    const html = await renderToString(app);
+    expect(html).toContain('data-j3-cmp="J3Table"');
+    expect(html).toContain('data-j3-cmp="J3DataTable"');
+    expect(html).toContain('data-j3-cmp="J3FilterBar"');
+    expect(html).toContain("j3-table-column-set");
+    expect(html).toContain("j3-data-table-pagination");
+
+    const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]!);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+});

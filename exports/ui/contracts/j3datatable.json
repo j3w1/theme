@@ -1,0 +1,195 @@
+{
+  "schemaVersion": 1,
+  "package": {
+    "name": "@j3w1/ui",
+    "version": "5.0.0-alpha.0"
+  },
+  "version": "5.0.0-alpha.0",
+  "component": {
+    "id": "j3datatable",
+    "name": "J3DataTable",
+    "import": "@j3w1/ui",
+    "group": "Data display > Tables",
+    "props": {
+      "stack": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "columns": {
+        "type": "readonly J3TableColumn[]",
+        "required": false
+      },
+      "columnSet": {
+        "type": "readonly J3TableRow[]",
+        "required": false
+      },
+      "rows": {
+        "type": "readonly J3TableRow[]",
+        "required": false
+      },
+      "rowKey": {
+        "type": "string",
+        "required": false,
+        "default": "id"
+      },
+      "label": {
+        "type": "string",
+        "required": false
+      },
+      "empty": {
+        "type": "string",
+        "required": false
+      },
+      "loading": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "error": {
+        "type": "string",
+        "required": false
+      },
+      "showNumbers": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "sort": {
+        "type": "J3TableSort",
+        "required": false
+      },
+      "selected": {
+        "type": "readonly J3TableRowKey[]",
+        "required": false
+      },
+      "selectRows": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "filterable": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "filters": {
+        "type": "Readonly<Record<string, J3ChoiceValue>>",
+        "required": false
+      },
+      "query": {
+        "type": "string",
+        "required": false
+      },
+      "pageSize": {
+        "type": "number",
+        "required": false
+      },
+      "bulkLabel": {
+        "type": "string",
+        "required": false
+      },
+      "selectable": {
+        "type": "boolean | \"all\"",
+        "required": false
+      }
+    },
+    "slots": {
+      "cell": {
+        "props": [
+          "scope: { row: J3TableRow; column: J3TableColumn; value: unknown; index: number; highlight: (value: unknown) => unknown }"
+        ]
+      },
+      "bulk": {
+        "props": [
+          "scope: { selected: readonly J3TableRowKey[] }"
+        ]
+      },
+      "empty": {
+        "props": []
+      },
+      "actions": {
+        "props": []
+      }
+    },
+    "events": {
+      "update:sort": {
+        "payload": [
+          "sort: J3TableSort"
+        ]
+      },
+      "update:selected": {
+        "payload": [
+          "selected: J3TableRowKey[]"
+        ]
+      },
+      "update:query": {
+        "payload": [
+          "query: string"
+        ]
+      },
+      "update:filters": {
+        "payload": [
+          "filters: Record<string, J3ChoiceValue>"
+        ]
+      },
+      "bulk": {
+        "payload": [
+          "selected: J3TableRowKey[]"
+        ]
+      },
+      "retry": {
+        "payload": []
+      }
+    },
+    "methods": {},
+    "tokens": [
+      "--color-v5-canvas",
+      "--color-v5-edge",
+      "--color-v5-focus",
+      "--color-v5-heading",
+      "--color-v5-hover",
+      "--color-v5-muted",
+      "--color-v5-on-hover",
+      "--color-v5-on-press",
+      "--color-v5-select",
+      "--color-v5-structure",
+      "--color-v5-text",
+      "--v5-size-control-height",
+      "--v5-size-gap",
+      "--v5-size-hair",
+      "--v5-size-space-20",
+      "--v5-size-space-4",
+      "--v5-size-space-6",
+      "--v5-size-space-8",
+      "--v5-state-disabled-opacity",
+      "--v5-type-font-panel",
+      "--v5-type-font-ui",
+      "--v5-type-leading-ui"
+    ],
+    "purpose": "Sort, filter and select multiple records before applying an action.",
+    "usage": "Keep ids stable across sorting. The header checkbox targets the filtered set. Listen for bulk before changing records.",
+    "onPhones": "Use stacked rows to compare fields within one record. The table view supports horizontal scrolling.",
+    "doAndDont": {
+      "do": [
+        "Use J3DataTable whenever rows can be sorted, filtered or selected."
+      ],
+      "dont": [
+        "Don’t render 10,000 DOM rows without enabling virtual mode."
+      ]
+    },
+    "states": [
+      "Selected row (checked, #0d0707 lift)",
+      "Clickable hover (#0d0707 lift)"
+    ],
+    "related": [
+      "j3table",
+      "j3filterbar"
+    ],
+    "change": null,
+    "keyboard": "Tab moves in source order through the toolbar J3SearchField (when filterable without inline column filters), the Show numbers J3Switch, any actions-slot controls, bulk-bar actions (Apply and Clear selection when rows are selected), inline column filters (when columns declare filter), the select-all J3Checkbox, sortable column header buttons (Enter and Space toggle ascending/descending order and update aria-sort), enabled row checkboxes, and the private internal pagination buttons (Previous, page numbers and Next when pageSize produces more than one page). Controls inside the table draw a 1 px solid v5 focus ring 3 px inside their edge; pagination buttons draw a 1 px solid v5 focus ring 1 px inside their edge. Disabled rows and their checkboxes are skipped.",
+    "accessibility": "Composes J3Table with client-side searching, inline per-column filtering (J3Select for option arrays, J3TextField for text filters), Show numbers toggle, sortable headers (arrow ↑/↓ placed on the side away from the alignment edge: left of numeric headers, right of text headers, with zero horizontal inset), match highlighting via J3Match (preserving original spelling and accent/case-insensitive word matching), multi-row selection with an indeterminate header checkbox targeting only enabled filtered rows, a bulk bar reporting the pluralized selected count with Apply and Clear selection actions, and client-side pagination through a private internal nav (not exported; removal trigger C2-09 #389 J3Pagination; switches to Load more on coarse pointers). Interactive non-disabled rows lift to v5 hover under hover pointers; disabled rows (row.disabled true) keep their rest look under the pointer with aria-disabled=\"true\" and disabled checkboxes (A31). Selection follows the provider and defaults to on for content.",
+    "docsUrl": "https://j3w1.github.io/theme/components/j3datatable/",
+    "markdownUrl": "https://j3w1.github.io/theme/components/j3datatable.md"
+  }
+}

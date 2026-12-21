@@ -1,0 +1,18 @@
+/* J3FilterBar (C3 row 14): search query paired with optional quick-filter tabs, caller controls and a Clear action
+   matching v1.38 final cascade. */
+@layer j3.components {
+  .j3-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--v5-size-gap);
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  @media (pointer: coarse) {
+    .j3-filter-bar {
+      overflow-wrap: anywhere;
+    }
+  }
+}

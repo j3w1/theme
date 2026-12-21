@@ -1,0 +1,347 @@
+/* J3Table (C3 row 12): static tabular data inside horizontal J3ScrollArea matching v1.38 final cascade.
+   Caption-tone headers over a 1 px v5 structure rule, one-device-pixel v5 header-separator hairlines centred
+   between header cells (brightening to v5 structure on sortable hover), near-invisible v5 hairline row dividers
+   under 6 body rows (none after the last) or v5 zebra stripes from 6 body rows, sticky first column, collapsed
+   column-set width sizing, phone-stack card layout on coarse pointers, and synchronized two-row table skeleton.
+   Static J3Table rows never take a pointer hover fill. */
+@layer j3.components {
+  .j3-table-wrap {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .j3-table-wrap > .j3-scroll-area-viewport {
+    height: auto;
+  }
+
+  .j3-table {
+    width: 100%;
+    table-layout: auto;
+    max-width: none;
+    border: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+    font: 400 var(--v5-type-font-ui) / var(--v5-type-leading-ui) var(--v5-type-mono);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-v5-text);
+    background: transparent;
+    white-space: nowrap;
+    text-align: start;
+  }
+
+  .j3-table :is(td, th) {
+    padding: var(--v5-size-space-6) var(--v5-size-space-12);
+    border: 0;
+    vertical-align: middle;
+    background: transparent;
+    color: var(--color-v5-text);
+    font: inherit;
+    text-align: start;
+  }
+
+  .j3-table th {
+    color: var(--color-v5-subtle);
+    font-size: var(--v5-type-font-caption);
+    font-weight: 400;
+    line-height: var(--v5-type-leading-ui);
+  }
+
+  .j3-table .j3-table-numeric {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .j3-table :is(th, td):not([data-flexible]) {
+    width: 1px;
+    white-space: nowrap;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+
+  .j3-table [data-flexible] {
+    min-width: 10ch;
+  }
+
+  .j3-table tbody.j3-table-column-set {
+    visibility: collapse;
+    pointer-events: none;
+  }
+
+  .j3-table :is(th, td):first-child {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+    background-color: var(--color-v5-canvas);
+  }
+
+  .j3-table tr {
+    position: relative;
+  }
+
+  .j3-table thead > tr:first-child::after,
+  .j3-table tbody:not(.j3-table-column-set):not(:has(> tr:nth-child(6))) > tr:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: var(--v5-size-hair);
+    background: var(--color-v5-structure);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .j3-table tbody:not(.j3-table-column-set):not(:has(> tr:nth-child(6))) > tr:not(:last-child)::after {
+    background: var(--color-v5-hairline);
+  }
+
+  .j3-table thead > tr:first-child > th {
+    position: relative;
+  }
+
+  .j3-table thead > tr:first-child > th + th::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: -1.5px;
+    top: 25%;
+    bottom: 1px;
+    width: 3px;
+    height: auto;
+    pointer-events: none;
+    z-index: 2;
+    --_j3-sep-ink: var(--color-v5-header-separator);
+    --_j3-sep-stop: calc(1px + var(--_j3-sep-pixel, var(--_j3-sep-dpr, 1px)));
+    background: linear-gradient(
+      to right,
+      transparent 1px,
+      var(--_j3-sep-ink) 1px var(--_j3-sep-stop),
+      transparent var(--_j3-sep-stop)
+    );
+  }
+
+  @media (min-resolution: 1.25dppx) {
+    .j3-table thead > tr:first-child {
+      --_j3-sep-dpr: calc(1px / 1.25);
+    }
+  }
+
+  @media (min-resolution: 1.5dppx) {
+    .j3-table thead > tr:first-child {
+      --_j3-sep-dpr: calc(1px / 1.5);
+    }
+  }
+
+  @media (min-resolution: 1.75dppx) {
+    .j3-table thead > tr:first-child {
+      --_j3-sep-dpr: calc(1px / 1.75);
+    }
+  }
+
+  @media (min-resolution: 2dppx) {
+    .j3-table thead > tr:first-child {
+      --_j3-sep-dpr: 0.5px;
+    }
+  }
+
+  @media (min-resolution: 3dppx) {
+    .j3-table thead > tr:first-child {
+      --_j3-sep-dpr: 0.3334px;
+    }
+  }
+
+  @media (hover: hover) {
+    .j3-table thead > tr:first-child > th:is([aria-sort], [data-resizable], :has(button, [role="separator"])):hover + th::before,
+    .j3-table thead > tr:first-child > th + th:is([aria-sort], [data-resizable], :has(button, [role="separator"])):hover::before {
+      --_j3-sep-ink: var(--color-v5-structure);
+    }
+  }
+
+  .j3-table tbody:not(.j3-table-column-set):has(> tr:nth-child(6)) > tr:nth-child(even) {
+    background-color: var(--color-v5-zebra);
+  }
+
+  .j3-table tbody:not(.j3-table-column-set):has(> tr:nth-child(6)) > tr:nth-child(even) > td:first-child {
+    background-color: var(--color-v5-zebra);
+  }
+
+  .j3-table tbody:not(.j3-table-column-set) > tr[aria-selected="true"] {
+    background-color: var(--color-v5-selected);
+  }
+
+  .j3-table tbody:not(.j3-table-column-set) > tr[aria-selected="true"] > td:first-child {
+    background-color: var(--color-v5-selected);
+  }
+
+  .j3-table tbody:not(.j3-table-column-set) > tr[aria-disabled="true"] {
+    opacity: var(--v5-state-disabled-opacity);
+    cursor: not-allowed;
+  }
+
+  .j3-table .j3-money {
+    font-size: var(--v5-type-font-panel);
+  }
+
+  .j3-table td > .j3-status {
+    white-space: nowrap;
+  }
+
+  .j3-table td:has(mark.j3-match) {
+    color: var(--color-v5-rose);
+  }
+
+  .j3-table :is(th, td):has(.j3-checkbox) {
+    min-width: 42px;
+  }
+
+  .j3-table .j3-checkbox,
+  .j3-table .j3-checkbox > .j3-checkbox-control {
+    width: max-content;
+    max-width: none;
+    white-space: nowrap;
+  }
+
+  .j3-table thead th .j3-checkbox > .j3-checkbox-control,
+  .j3-table tbody td .j3-checkbox > .j3-checkbox-control {
+    padding: 0 var(--v5-size-space-4) 0 0;
+    margin: 0;
+  }
+
+  .j3-table :is(button, a, [tabindex]):not(.j3-text-field-input):focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: -3px;
+  }
+
+  .j3-table-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* Synchronized two-row table skeleton (A17 D-057, A25 G). */
+  .j3-table.j3-table--skeleton {
+    display: grid;
+    grid-template-columns: repeat(var(--_j3-table-cols, 4), 1fr);
+    gap: var(--v5-size-space-12) var(--v5-size-space-16);
+    padding: var(--v5-size-space-10) var(--v5-size-space-12);
+    border: var(--v5-size-hair) solid var(--color-v5-line);
+    container-type: inline-size;
+    --_j3-skel-p: -0.4;
+    animation: j3-skeleton-sweep 2s linear infinite;
+  }
+
+  .j3-table.j3-table--skeleton > .j3-table-skeleton-cell {
+    display: block;
+    height: 10px;
+    border-radius: 999px;
+    background-color: var(--color-v5-skeleton);
+    background-image: linear-gradient(90deg, var(--color-v5-skeleton) 0%, var(--color-v5-track) 50%, var(--color-v5-skeleton) 100%);
+    background-size: 40cqi 100%;
+    background-repeat: no-repeat;
+    background-position-x: calc(var(--_j3-skel-p) * 100cqi);
+    background-position-y: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .j3-table.j3-table--skeleton {
+      animation: none !important;
+    }
+
+    .j3-table.j3-table--skeleton > .j3-table-skeleton-cell {
+      background-image: none;
+    }
+  }
+
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-table.j3-table--skeleton {
+    animation: none !important;
+  }
+
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-table.j3-table--skeleton > .j3-table-skeleton-cell {
+    background-image: none;
+  }
+
+  @media (pointer: coarse) {
+    .j3-table-wrap > .j3-scroll-area-viewport {
+      overscroll-behavior-inline: contain;
+    }
+
+    .j3-table:not(.j3-table--stack) {
+      width: max-content;
+      min-width: 100%;
+      max-width: none;
+      table-layout: auto;
+    }
+
+    .j3-table:not(.j3-table--stack) thead :is(th, .j3-table-sort-btn, .j3-button-label) {
+      white-space: nowrap;
+      overflow-wrap: normal;
+      word-break: normal;
+    }
+
+    .j3-table:not(.j3-table--stack) :is(td, th):first-child {
+      position: sticky;
+      left: 0;
+      z-index: 1;
+      background: var(--color-v5-canvas);
+      max-width: 40vw;
+      overflow-wrap: break-word;
+      white-space: normal;
+    }
+
+    .j3-table-wrap:has(.j3-table--stack) > .j3-scroll-area-viewport > .j3-scroll-area-content {
+      width: 100%;
+    }
+
+    .j3-table.j3-table--stack,
+    .j3-table.j3-table--stack tbody:not(.j3-table-column-set) {
+      display: block;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .j3-table.j3-table--stack :is(tr, thead) {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--v5-size-gap);
+    }
+
+    .j3-table.j3-table--stack tbody:not(.j3-table-column-set) > tr {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+      padding-block: var(--v5-size-space-8);
+    }
+
+    .j3-table.j3-table--stack tbody:not(.j3-table-column-set) > tr > td {
+      display: grid;
+      grid-template-columns: minmax(6ch, 36%) minmax(0, 1fr);
+      text-align: end;
+      white-space: normal;
+      width: 100%;
+      position: static;
+      gap: var(--v5-size-gap);
+    }
+
+    .j3-table.j3-table--stack td::before {
+      content: attr(data-column);
+      font-size: var(--v5-type-font-caption);
+      color: var(--color-v5-subtle);
+      text-align: start;
+    }
+
+    .j3-table.j3-table--stack .j3-table-column-set {
+      display: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .j3-table :is(button, a, [tabindex]):not(.j3-text-field-input):focus-visible {
+      outline-color: Highlight;
+    }
+  }
+}

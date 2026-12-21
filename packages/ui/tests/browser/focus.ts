@@ -34,6 +34,7 @@ import { J3EmptyState, J3ErrorState, J3WaitState } from "../../src/index";
 import { J3DescriptionList, J3Stat, J3StatList } from "../../src/index";
 import { J3Board, J3Timeline } from "../../src/index";
 import { J3Alert, J3Banner, J3Toast } from "../../src/index";
+import { J3DataTable, J3FilterBar, J3Table } from "../../src/index";
 // C5 components: one import statement each (C5 coordinator).
 import { J3PlatformMark } from "../../src/index";
 import { J3BarcodeLabel } from "../../src/index";
@@ -159,6 +160,46 @@ createApp(() => [
   box("J3Alert", h(J3Alert, { state: "warning", title: "Unsaved changes.", message: "Draft stays local.", details: "draft=local", retry: true, closable: true })),
   box("J3Banner", h(J3Banner, { state: "warning", title: "Read only", message: "Editing is paused.", details: "lock=maintenance", retry: true, closable: true })),
   box("J3Toast", h(J3Toast, { state: "error", title: "Upload timed out.", details: "ETIMEDOUT", retry: true, closable: true })),
+  // Wide 5-column table so J3ScrollArea's horizontal viewport overflows 320 px and becomes J3Table's one tab stop.
+  box("J3Table", h(J3Table, {
+    label: "Components",
+    columns: [
+      { key: "id", label: "Component" },
+      { key: "family", label: "Family" },
+      { key: "group", label: "Group" },
+      { key: "priority", label: "Priority" },
+      { key: "states", label: "States", numeric: true },
+    ],
+    rows: [
+      { id: "j3datatable", family: "data-display", group: "Tables", priority: "R1", states: 8 },
+      { id: "j3filterbar", family: "data-display", group: "Tables", priority: "R1", states: 3 },
+    ],
+  })),
+  // Compact 2-column table with one sortable header, controlled selection (so Clear stays mounted), and 2 pages of 1 row
+  // so every interactive stop is distinct and the table fits within 320 px without adding a horizontal scroll stop.
+  box("J3DataTable", h(J3DataTable, {
+    label: "Orders",
+    columns: [
+      { key: "id", label: "ID" },
+      { key: "qty", label: "Qty", numeric: true, sortable: false },
+    ],
+    rows: [
+      { id: "R14", qty: 18 },
+      { id: "R15", qty: 8 },
+    ],
+    filterable: true,
+    query: "",
+    selectRows: true,
+    selected: ["R14"],
+    "onUpdate:selected": () => undefined,
+    pageSize: 1,
+  })),
+  box("J3FilterBar", h(J3FilterBar, {
+    modelValue: "",
+    filters: ["All", "Open", "Failed"],
+    active: "All",
+    label: "Find a shipment",
+  })),
   // C5 components (C5 coordinator).
   box("J3PlatformMark", h(J3PlatformMark, { platform: "aliwangwang" })),
   box("J3BarcodeLabel", h(J3BarcodeLabel, { kind: "barcode", code: "NP00012345A", name: "Taza de cerámica roja 350 ml", category: "陶瓷杯", language: "zh" })),

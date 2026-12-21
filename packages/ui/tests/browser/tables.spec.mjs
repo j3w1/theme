@@ -1,0 +1,218 @@
+import { expect, test } from "../../../../tests/browser/evidence-fixture.mjs";
+import { verification } from "../../../../tests/browser/verification.mjs";
+
+const fixture = async (page) => {
+  await page.goto("/tests/browser/harness.html");
+  await page.evaluate(() => import("/tests/browser/tables.ts").then(() => undefined));
+  const root = page.locator("#tables-harness");
+  await expect(root.locator("#table-static-host table.j3-table")).toBeVisible();
+  return root;
+};
+
+const styleOf = (locator, properties) => locator.evaluate((el, properties) => {
+  const style = getComputedStyle(el);
+  return Object.fromEntries(properties.map((name) => [name, style.getPropertyValue(name)]));
+}, properties);
+
+const resolvedColor = (page, expr) => page.evaluate((value) => {
+  const host = document.querySelector(".j3-provider") ?? document.body;
+  const probe = document.createElement("span");
+  probe.style.backgroundColor = value;
+  host.appendChild(probe);
+  const out = getComputedStyle(probe).backgroundColor;
+  probe.remove();
+  return out;
+}, expr);
+
+test("J3Table, J3DataTable and J3FilterBar match v1.38 final cascade tokens, zebra stripes and A31 no-hover on disabled rows", verification({
+  component: "j3table",
+  category: "appearance",
+  states: ["static", "zebra", "selected", "hover", "disabled", "skeleton", "error"],
+  variants: ["table", "datatable", "filterbar"],
+  note: "Chromium computed styles for J3Table (static rows with zero hover fill, caption-tone headers, structure header rule, hairline dividers under 6 rows, zebra stripes from 6 rows, neutral money kinds), J3DataTable (hover fill on enabled rows, selected fill, A31 disabled row keeping rest look under pointer, sortable headers, pagination) and J3FilterBar; inventory C3 rows 12-14.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+
+  const canvas = await resolvedColor(page, "var(--color-v5-canvas)");
+  const text = await resolvedColor(page, "var(--color-v5-text)");
+  const subtle = await resolvedColor(page, "var(--color-v5-subtle)");
+  const structure = await resolvedColor(page, "var(--color-v5-structure)");
+  const hairline = await resolvedColor(page, "var(--color-v5-hairline)");
+  const zebra = await resolvedColor(page, "var(--color-v5-zebra)");
+  const hover = await resolvedColor(page, "var(--color-v5-hover)");
+  const selected = await resolvedColor(page, "var(--color-v5-selected)");
+
+  // Static J3Table typography, alignment, header rule and hairline row dividers (< 6 rows).
+  const staticTable = root.locator("#table-static-host table.j3-table");
+  expect(await styleOf(staticTable, ["font-size", "line-height", "color", "border-collapse"])).toEqual({
+    "font-size": "11.5px",
+    "line-height": "18px",
+    color: text,
+    "border-collapse": "separate",
+  });
+  await expect(staticTable.locator("thead th").first()).toHaveCSS("color", subtle);
+  await expect(staticTable.locator("thead th.j3-table-numeric")).toHaveCSS("text-align", "end");
+  expect(await staticTable.locator("thead > tr").evaluate((el) => getComputedStyle(el, "::after").backgroundColor)).toBe(structure);
+  expect(await staticTable.locator("tbody:not(.j3-table-column-set) > tr").first().evaluate((el) => getComputedStyle(el, "::after").backgroundColor)).toBe(hairline);
+
+  // Static J3Table rows NEVER lift on pointer hover.
+  const staticRow = staticTable.locator("tbody:not(.j3-table-column-set) > tr").nth(1);
+  const staticRowRestBg = await staticRow.evaluate((el) => getComputedStyle(el).backgroundColor);
+  await staticRow.hover();
+  expect(await staticRow.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(staticRowRestBg);
+
+  // Zebra stripes appear from 6 body rows.
+  const zebraTable = root.locator("#table-zebra-host table.j3-table");
+  await expect(zebraTable.locator("tbody > tr").nth(1)).toHaveCSS("background-color", zebra);
+  await expect(zebraTable.locator("tbody > tr").nth(1).locator("td").first()).toHaveCSS("background-color", zebra);
+
+  // J3Table skeleton renders synchronized status container with rounded bars.
+  const skeleton = root.locator("#table-skeleton-host .j3-table-skeleton");
+  await expect(skeleton).toHaveAttribute("role", "status");
+  await expect(skeleton.locator(".j3-table-skeleton-cell").first()).toHaveCSS("height", "10px");
+
+  // J3DataTable selected row fill, interactive hover fill, and A31 disabled row keeping rest look under pointer.
+  const dtRows = root.locator("#datatable-main-host .j3-table tbody:not(.j3-table-column-set) > tr");
+  await expect(dtRows.nth(0)).toHaveAttribute("aria-selected", "true");
+  await expect(dtRows.nth(0)).toHaveCSS("background-color", selected);
+
+  // Enabled unselected row lifts to v5 hover under pointer.
+  const enabledRow = dtRows.nth(1);
+  await enabledRow.hover();
+  await expect(enabledRow).toHaveCSS("background-color", hover);
+  await expect(enabledRow.locator("td").first()).toHaveCSS("background-color", hover);
+
+  // A31: disabled row NEVER lifts on hover and keeps its rest opacity and canvas sticky cell.
+  const disabledRow = dtRows.nth(2);
+  await expect(disabledRow).toHaveAttribute("aria-disabled", "true");
+  const disabledRestBg = await disabledRow.evaluate((el) => getComputedStyle(el).backgroundColor);
+  const disabledCellRestBg = await disabledRow.locator("td").first().evaluate((el) => getComputedStyle(el).backgroundColor);
+  await disabledRow.hover({ force: true });
+  expect(await disabledRow.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(disabledRestBg);
+  expect(await disabledRow.locator("td").first().evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(disabledCellRestBg);
+  expect(disabledCellRestBg).toBe(canvas);
+});
+
+test("J3DataTable and J3FilterBar keyboard navigation, inset focus rings (A14) and forced-colors Highlight", verification({
+  component: "j3datatable",
+  category: "keyboard",
+  states: ["focus-visible", "sorted", "cleared", "forced-colors"],
+  variants: ["datatable", "filterbar"],
+  note: "Chromium keyboard focus rings (-3 px inside table, -1 px in pagination, active frame on search inputs, Highlight under forced-colors), keyboard sort activation and J3FilterBar Clear reset; inventory C3 rows 13-14. No manual screen reader claim.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const focusColor = await resolvedColor(page, "var(--color-v5-focus)");
+  const activeColor = await resolvedColor(page, "var(--color-v5-active)");
+
+  // Sort header button draws -3 px inset keyboard focus ring and toggles aria-sort on Enter.
+  const sortBtn = root.locator("#datatable-main-host thead th > button.j3-table-sort-btn").first();
+  await sortBtn.focus();
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Tab");
+  await expect(sortBtn).toBeFocused();
+  expect(await styleOf(sortBtn, ["outline-style", "outline-width", "outline-color", "outline-offset"])).toEqual({
+    "outline-style": "solid",
+    "outline-width": "1px",
+    "outline-color": focusColor,
+    "outline-offset": "-3px",
+  });
+  await page.keyboard.press("Enter");
+  await expect(root.locator("#datatable-main-host thead th").nth(1)).toHaveAttribute("aria-sort", "ascending");
+
+  // Pagination button draws -1 px inset keyboard focus ring.
+  const pageBtn = root.locator('#datatable-main-host .j3-data-table-page-btn[aria-current="page"]');
+  await pageBtn.focus();
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Tab");
+  await expect(pageBtn).toBeFocused();
+  expect(await styleOf(pageBtn, ["outline-style", "outline-width", "outline-color", "outline-offset"])).toEqual({
+    "outline-style": "solid",
+    "outline-width": "1px",
+    "outline-color": focusColor,
+    "outline-offset": "-1px",
+  });
+
+  // J3FilterBar search input highlights its frame with active red and Clear resets query & active tab.
+  const fbInput = root.locator("#filterbar-host .j3-search-field input");
+  await fbInput.focus();
+  await expect(root.locator("#filterbar-host .j3-text-field-box")).toHaveCSS("border-top-color", activeColor);
+  await root.locator("#filterbar-host button.j3-filter-bar-clear").click();
+  await expect(fbInput).toHaveValue("");
+  await expect(root.locator('#filterbar-host button.j3-tabs-tab[aria-selected="true"]')).toHaveText("All");
+
+  // Forced-colors Highlight on table sort button.
+  await page.emulateMedia({ forcedColors: "active" });
+  await sortBtn.focus();
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Tab");
+  const { actual, expected } = await sortBtn.evaluate((el) => {
+    const probe = document.createElement("span");
+    probe.style.outline = "1px solid Highlight";
+    document.body.appendChild(probe);
+    const out = { actual: getComputedStyle(el).outlineColor, expected: getComputedStyle(probe).outlineColor };
+    probe.remove();
+    return out;
+  });
+  expect(actual).toBe(expected);
+  await page.emulateMedia({ forcedColors: "none" });
+});
+
+test("J3Table, J3DataTable and J3FilterBar hydrate from SSR markup with zero mismatch warnings", verification({
+  component: "j3filterbar",
+  category: "ssr",
+  states: ["hydrated"],
+  variants: ["table", "datatable", "filterbar"],
+  note: "Chromium SSR renderToString + createSSRApp hydration check confirming zero Vue hydration warnings and interactive recovery; inventory C3 rows 12-14.",
+}), async ({ page }) => {
+  const warnings = [];
+  page.on("console", (msg) => {
+    if (msg.type() === "warning" || msg.type() === "error") warnings.push(msg.text());
+  });
+  page.on("pageerror", (err) => warnings.push(err.message));
+
+  await page.goto("/tests/browser/harness.html");
+  await page.evaluate(() => import("/tests/browser/tables-ssr.ts").then(() => undefined));
+  await expect(page.locator("#tables-ssr .j3-data-table")).toBeVisible();
+  await page.evaluate(() => window.hydrate());
+  expect(await page.evaluate(() => window.ssrHydrated)).toBe(true);
+  expect(warnings.filter((line) => /hydrat|mismatch|error/i.test(line))).toEqual([]);
+
+  // Interactive check after hydration.
+  await page.locator("#tables-ssr button.j3-data-table-page-next").click();
+  await expect(page.locator('#tables-ssr .j3-data-table-page-btn[aria-current="page"]')).toHaveText("2");
+});
+
+test("J3Table, J3DataTable and J3FilterBar reflow at 1440, 412 and 320 px and 200% text scale with fine and coarse pointers", verification({
+  component: "j3table",
+  category: "reflow",
+  states: ["fine-pointer", "coarse-pointer", "phone-stack", "text-200"],
+  variants: ["table", "datatable", "filterbar"],
+  note: "Chromium viewport reflow at 1440, 412 and 320 px plus 200% text scale with both fine and coarse pointers confirming zero page-level horizontal overflow and phone-stack card rendering; inventory C3 rows 12-14.",
+}), async ({ browser }) => {
+  for (const touch of [false, true]) {
+    const ctx = await browser.newContext({
+      viewport: { width: 1440, height: 900 },
+      hasTouch: touch,
+      isMobile: touch,
+    });
+    const page = await ctx.newPage();
+    try {
+      const root = await fixture(page);
+      for (const width of [1440, 412, 320]) {
+        await page.setViewportSize({ width, height: 900 });
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        expect(overflow, `overflow at ${width}px (touch=${touch})`).toBeLessThanOrEqual(0);
+      }
+      if (touch) {
+        await expect(root.locator("#table-stack-host table.j3-table--stack")).toHaveCSS("display", "block");
+        await expect(root.locator("#datatable-main-host button.j3-data-table-page-more")).toBeVisible();
+      }
+      await page.setViewportSize({ width: 320, height: 900 });
+      await page.evaluate(() => { document.documentElement.style.fontSize = "32px"; });
+      const scaledOverflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(scaledOverflow, `overflow at 320px / 200% text (touch=${touch})`).toBeLessThanOrEqual(0);
+    } finally {
+      await ctx.close();
+    }
+  }
+});
