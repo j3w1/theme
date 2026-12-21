@@ -11,8 +11,10 @@
  * apart and its count never joins the pass total.
  *
  * Exit 0 only when every raw failure is accounted for in the exclusions
- * manifest, every comparable capture passes, manifest validation succeeds, and
- * the unexpected failures list is empty.
+ * manifest, every comparable capture passes, manifest validation succeeds,
+ * the unexpected failures list is empty, and no runner-level problems
+ * (summary.problems, stale allowances, or unexplained runner failures /
+ * non-zero component exits) are present.
  */
 
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
@@ -335,9 +337,11 @@ export function classifyParityReports({
   const seenKeys = new Map();
   const unexpectedFailures = [];
   const comparableFailures = [];
+  const runnerProblems = [];
   const temporaryTriggers = new Set();
   const excludedBuckets = new Map();
   const comparableBuckets = new Map();
+  const reportSummaries = [];
   let totalCaptures = 0;
   let rawPasses = 0;
   let rawFailures = 0;
@@ -357,117 +361,215 @@ export function classifyParityReports({
   const matchedGroupIds = new Set();
 
   for (const rep of loaded) {
+    const compMeta = rep.reportMeta?.components?.find(c => c.component === component) ?? null;
+    const repRunnerProblems = [];
+    const addRunnerProblem = (kind, message) => {
+      const entry = { source: rep.source, kind, message };
+      repRunnerProblems.push(entry);
+      runnerProblems.push(entry);
+    };
+
+    let hasSummaryProblems = false;
+    if (rep.summary?.problems !== undefined) {
+      if (!Array.isArray(rep.summary.problems)) {
+        hasSummaryProblems = true;
+        addRunnerProblem("invalid-summary", `Report ${rep.source} has non-array summary.problems.`);
+      } else {
+        for (const rawProblem of rep.summary.problems) {
+          const message = String(rawProblem).trim() || "(empty runner problem)";
+          hasSummaryProblems = true;
+          const kind = /^Stale allow-list entry:/i.test(message) ? "stale-allowance" : "summary-problem";
+          addRunnerProblem(kind, message);
+        }
+      }
+    }
+
+    const allowMeta = rep.reportMeta?.allowances;
+    if (allowMeta && allowMeta.skipped !== true && allowMeta.ok === false) {
+      addRunnerProblem(
+        "allowances-report",
+        `Hosted allowances gate failed (exit ${allowMeta.exitCode ?? "unknown"}, schemaErrors: ${allowMeta.schemaErrors ?? 0}, commentOnlyErrors: ${allowMeta.commentOnlyErrors ?? 0}, evidenceErrors: ${allowMeta.evidenceErrors ?? 0}, nonOpenProblems: ${allowMeta.nonOpenProblems ?? 0}).`,
+      );
+    }
+
     const captures = rep.summary?.captures;
+    let repRawCaptureFailures = 0;
     if (!Array.isArray(captures)) {
       manifestErrors.push(`Report ${rep.source} has no captures array for ${component}.`);
-      continue;
-    }
-    for (const capture of captures) {
-      totalCaptures += 1;
-      const key = captureKey(capture);
-      if (seenKeys.has(key)) {
-        manifestErrors.push(`Duplicate capture "${key}" across reports (${seenKeys.get(key)} and ${rep.source}).`);
-        continue;
-      }
-      seenKeys.set(key, rep.source);
-
-      // 1. Tool-reported notComparable (A32.4 / A25.3(b))
-      if (capture.notComparable) {
-        rawFailures += 1;
-        const ncGroups = groups.filter(g => g.status === "not comparable" && g.scope && matchesScope(capture, g.scope));
-        const g = ncGroups[0] ?? null;
-        if (g) matchedGroupIds.add(g.id);
-        statusCounts["not comparable"] += 1;
-        const ruling = g?.ruling ?? "A32.4 / A25.3(b)";
-        const bucketKey = `not comparable|${ruling}|${g?.id ?? "tool-not-comparable"}`;
-        bumpBucket(excludedBuckets, bucketKey, {
-          id: g?.id ?? "tool-not-comparable",
-          status: "not comparable",
-          ruling,
-          removalTrigger: g?.removalTrigger ?? null,
-          reason: g?.reason ?? capture.notComparable.reason ?? "not comparable",
-        });
-        continue;
-      }
-
-      // 2. Comparable passing capture in summary.json
-      if (capture.pass === true) {
-        rawPasses += 1;
-        const allowedList = Array.isArray(capture.allowed) ? capture.allowed : [];
-        if (allowedList.length > 0) {
-          const resolved = resolveAllowedStatus(capture, allowanceIndex);
-          if (!resolved.status) {
-            comparableFailures.push({
-              key,
-              reason: `Could not resolve permanent/temporary trigger for allowed capture: ${resolved.unresolved.join(", ")}`,
-            });
-            unexpectedFailures.push({
-              key,
-              status: capture.status ?? "pass",
-              reason: `Unresolved allowance trigger (${resolved.unresolved.join(", ")})`,
-            });
-            continue;
-          }
-          statusCounts[resolved.status] += 1;
-          for (const t of resolved.triggers) temporaryTriggers.add(t);
-          const rulings = [...new Set(allowedList.map(a => a.ruling).filter(Boolean))].join("; ");
-          const triggerSuffix = resolved.triggers.length ? resolved.triggers.map(t => `#${t}`).join(",") : "";
-          const bucketKey = `${resolved.status}|${triggerSuffix}|${rulings}`;
-          bumpBucket(comparableBuckets, bucketKey, {
-            status: resolved.status,
-            triggers: resolved.triggers,
-            ruling: rulings || "(allowance)",
-          });
-        } else if (capture.rasterOnly === true) {
-          statusCounts["raster-only"] += 1;
-        } else {
-          statusCounts.pass += 1;
+    } else {
+      for (const capture of captures) {
+        totalCaptures += 1;
+        const key = captureKey(capture);
+        if (seenKeys.has(key)) {
+          manifestErrors.push(`Duplicate capture "${key}" across reports (${seenKeys.get(key)} and ${rep.source}).`);
+          continue;
         }
-        continue;
-      }
+        seenKeys.set(key, rep.source);
 
-      // 3. Raw failure: must match exactly one non-passing manifest group
-      rawFailures += 1;
-      const matches = groups.filter(g => g.scope && matchesScope(capture, g.scope));
-      if (matches.length === 0) {
-        const entry = {
-          key,
-          state: capture.state,
-          profile: capture.profile,
-          status: capture.status ?? "FAIL",
-          error: capture.error ?? null,
-          unexpectedCount: Array.isArray(capture.unexpected) ? capture.unexpected.length : 0,
-        };
-        comparableFailures.push(entry);
-        unexpectedFailures.push(entry);
-        continue;
+        // 1. Tool-reported notComparable (A32.4 / A25.3(b))
+        if (capture.notComparable) {
+          rawFailures += 1;
+          const ncGroups = groups.filter(g => g.status === "not comparable" && g.scope && matchesScope(capture, g.scope));
+          const g = ncGroups[0] ?? null;
+          if (g) matchedGroupIds.add(g.id);
+          statusCounts["not comparable"] += 1;
+          const ruling = g?.ruling ?? "A32.4 / A25.3(b)";
+          const bucketKey = `not comparable|${ruling}|${g?.id ?? "tool-not-comparable"}`;
+          bumpBucket(excludedBuckets, bucketKey, {
+            id: g?.id ?? "tool-not-comparable",
+            status: "not comparable",
+            ruling,
+            removalTrigger: g?.removalTrigger ?? null,
+            reason: g?.reason ?? capture.notComparable.reason ?? "not comparable",
+          });
+          continue;
+        }
+
+        // 2. Comparable passing capture in summary.json
+        if (capture.pass === true) {
+          rawPasses += 1;
+          const allowedList = Array.isArray(capture.allowed) ? capture.allowed : [];
+          if (allowedList.length > 0) {
+            const resolved = resolveAllowedStatus(capture, allowanceIndex);
+            if (!resolved.status) {
+              comparableFailures.push({
+                key,
+                reason: `Could not resolve permanent/temporary trigger for allowed capture: ${resolved.unresolved.join(", ")}`,
+              });
+              unexpectedFailures.push({
+                key,
+                status: capture.status ?? "pass",
+                reason: `Unresolved allowance trigger (${resolved.unresolved.join(", ")})`,
+              });
+              continue;
+            }
+            statusCounts[resolved.status] += 1;
+            for (const t of resolved.triggers) temporaryTriggers.add(t);
+            const rulings = [...new Set(allowedList.map(a => a.ruling).filter(Boolean))].join("; ");
+            const triggerSuffix = resolved.triggers.length ? resolved.triggers.map(t => `#${t}`).join(",") : "";
+            const bucketKey = `${resolved.status}|${triggerSuffix}|${rulings}`;
+            bumpBucket(comparableBuckets, bucketKey, {
+              status: resolved.status,
+              triggers: resolved.triggers,
+              ruling: rulings || "(allowance)",
+            });
+          } else if (capture.rasterOnly === true) {
+            statusCounts["raster-only"] += 1;
+          } else {
+            statusCounts.pass += 1;
+          }
+          continue;
+        }
+
+        // 3. Raw failure: must match exactly one non-passing manifest group
+        rawFailures += 1;
+        repRawCaptureFailures += 1;
+        const matches = groups.filter(g => g.scope && matchesScope(capture, g.scope));
+        if (matches.length === 0) {
+          const entry = {
+            key,
+            state: capture.state,
+            profile: capture.profile,
+            status: capture.status ?? "FAIL",
+            error: capture.error ?? null,
+            unexpectedCount: Array.isArray(capture.unexpected) ? capture.unexpected.length : 0,
+          };
+          comparableFailures.push(entry);
+          unexpectedFailures.push(entry);
+          continue;
+        }
+        if (matches.length > 1) {
+          manifestErrors.push(
+            `Capture "${key}" matches multiple exclusion groups: ${matches.map(m => m.id).join(", ")}.`,
+          );
+          continue;
+        }
+        const group = matches[0];
+        matchedGroupIds.add(group.id);
+        if (CLOSED_STATUS_SET.has(group.status)) {
+          statusCounts[group.status] += 1;
+        }
+        if (group.status === "temporary" && Number.isInteger(group.removalTrigger)) {
+          temporaryTriggers.add(group.removalTrigger);
+        }
+        const bucketKey = `${group.status}|${group.ruling}|${group.id}`;
+        bumpBucket(excludedBuckets, bucketKey, {
+          id: group.id,
+          status: group.status,
+          ruling: group.ruling,
+          removalTrigger: group.removalTrigger ?? null,
+          proofMode: group.proofMode ?? null,
+          script: group.script ?? null,
+          record: group.record ?? null,
+          reason: group.reason ?? null,
+        });
       }
-      if (matches.length > 1) {
-        manifestErrors.push(
-          `Capture "${key}" matches multiple exclusion groups: ${matches.map(m => m.id).join(", ")}.`,
-        );
-        continue;
-      }
-      const group = matches[0];
-      matchedGroupIds.add(group.id);
-      if (CLOSED_STATUS_SET.has(group.status)) {
-        statusCounts[group.status] += 1;
-      }
-      if (group.status === "temporary" && Number.isInteger(group.removalTrigger)) {
-        temporaryTriggers.add(group.removalTrigger);
-      }
-      const bucketKey = `${group.status}|${group.ruling}|${group.id}`;
-      bumpBucket(excludedBuckets, bucketKey, {
-        id: group.id,
-        status: group.status,
-        ruling: group.ruling,
-        removalTrigger: group.removalTrigger ?? null,
-        proofMode: group.proofMode ?? null,
-        script: group.script ?? null,
-        record: group.record ?? null,
-        reason: group.reason ?? null,
-      });
     }
+
+    const summaryPass = typeof rep.summary?.pass === "boolean" ? rep.summary.pass : null;
+    const componentPass = typeof compMeta?.pass === "boolean" ? compMeta.pass : null;
+    const componentExitCode = Number.isInteger(compMeta?.exitCode) ? compMeta.exitCode : null;
+
+    if (
+      Number.isInteger(rep.summary?.shiftedCompares?.failed)
+      && rep.summary.shiftedCompares.failed > 0
+      && repRawCaptureFailures === 0
+    ) {
+      addRunnerProblem(
+        "runner-verdict",
+        `Report shiftedCompares reports ${rep.summary.shiftedCompares.failed} failed shift compare(s) with 0 raw capture failures.`,
+      );
+    }
+
+    if (componentExitCode !== null && componentExitCode !== 0) {
+      if (summaryPass === true) {
+        addRunnerProblem(
+          "component-exit",
+          `Component "${component}" exited ${componentExitCode} even though summary.pass is true.`,
+        );
+      } else if (componentExitCode !== 1) {
+        addRunnerProblem(
+          "component-exit",
+          `Component "${component}" exited with unexpected code ${componentExitCode} (expected 0, or 1 for capture/problem failure).`,
+        );
+      } else if (repRawCaptureFailures === 0 && !hasSummaryProblems) {
+        addRunnerProblem(
+          "component-exit",
+          `Component "${component}" exited ${componentExitCode} with 0 raw capture failures and no summary.problems.`,
+        );
+      }
+    }
+
+    if (summaryPass === false && repRawCaptureFailures === 0 && !hasSummaryProblems) {
+      addRunnerProblem(
+        "runner-verdict",
+        "Report summary.pass is false with 0 raw capture failures and no summary.problems.",
+      );
+    }
+
+    if (
+      componentPass === false
+      && repRawCaptureFailures === 0
+      && !hasSummaryProblems
+      && summaryPass !== false
+      && !(componentExitCode !== null && componentExitCode !== 0)
+    ) {
+      addRunnerProblem(
+        "runner-verdict",
+        `parity-report.json reports component "${component}" pass=false with 0 raw capture failures.`,
+      );
+    }
+
+    reportSummaries.push({
+      source: rep.source,
+      kind: rep.kind,
+      scales: rep.reportMeta?.scales ?? null,
+      captures: Array.isArray(captures) ? captures.length : 0,
+      summaryPass,
+      componentPass,
+      componentExitCode,
+      runnerProblems: repRunnerProblems.length,
+    });
   }
 
   // 4. Unexecuted "not compared yet" groups declared in the manifest (A88 / A95 / A97 / A99)
@@ -493,7 +595,8 @@ export function classifyParityReports({
   const ok = totalCaptures > 0
     && unexpectedFailures.length === 0
     && comparableFailures.length === 0
-    && manifestErrors.length === 0;
+    && manifestErrors.length === 0
+    && runnerProblems.length === 0;
 
   return {
     schemaVersion: 1,
@@ -502,12 +605,7 @@ export function classifyParityReports({
     closedStatuses: [...PARITY_STATUSES],
     passingStatuses: [...PASSING_STATUSES],
     artifacts: [...artifacts],
-    reports: loaded.map(r => ({
-      source: r.source,
-      kind: r.kind,
-      scales: r.reportMeta?.scales ?? null,
-      captures: r.summary?.captures?.length ?? 0,
-    })),
+    reports: reportSummaries,
     exclusionsPath: exclusionsPath ? path.resolve(exclusionsPath) : null,
     totalCaptures,
     rawPasses,
@@ -528,6 +626,7 @@ export function classifyParityReports({
     excludedGroups: [...excludedBuckets.values()],
     temporaryTriggers: [...temporaryTriggers].sort((a, b) => a - b),
     unexpectedFailures,
+    runnerProblems,
     manifestErrors,
   };
 }
@@ -547,6 +646,9 @@ export function formatMarkdownReport(result) {
   lines.push(`- **Captures inspected:** ${result.totalCaptures} (raw passes: ${result.rawPasses}, raw failures: ${result.rawFailures})`);
   lines.push(`- **Passing total (ONLY \`pass\` + \`raster-only\`):** ${result.passingCount} (\`pass\`: ${result.statusCounts.pass}, \`raster-only\`: ${result.statusCounts["raster-only"]})`);
   lines.push(`- **Listed apart (never counted as passing):** ${result.nonPassingTotal}`);
+  if ((result.runnerProblems?.length ?? 0) > 0) {
+    lines.push(`- **Runner problems:** ${result.runnerProblems.length}`);
+  }
   if (result.exclusionsPath) {
     lines.push(`- **Exclusions manifest:** \`${result.exclusionsPath}\``);
   }
@@ -559,7 +661,13 @@ export function formatMarkdownReport(result) {
   lines.push("- **Report inputs:**");
   for (const rep of result.reports) {
     const scaleNote = rep.scales ? ` (scales ${rep.scales.join(",")})` : "";
-    lines.push(`  - \`${rep.source}\` [${rep.kind}, ${rep.captures} captures${scaleNote}]`);
+    const exitNote = rep.componentExitCode !== null && rep.componentExitCode !== undefined
+      ? `, exit ${rep.componentExitCode}`
+      : "";
+    const probNote = rep.runnerProblems
+      ? `, ${rep.runnerProblems} runner problem${rep.runnerProblems === 1 ? "" : "s"}`
+      : "";
+    lines.push(`  - \`${rep.source}\` [${rep.kind}, ${rep.captures} captures${scaleNote}${exitNote}${probNote}]`);
   }
   lines.push("");
 
@@ -625,6 +733,18 @@ export function formatMarkdownReport(result) {
   } else {
     for (const fail of result.unexpectedFailures) {
       lines.push(`- \`${fail.key}\`: ${fail.error ?? fail.reason ?? fail.status}`);
+    }
+  }
+  lines.push("");
+
+  const runnerProblems = result.runnerProblems ?? [];
+  lines.push(`## Runner problems (${runnerProblems.length})`);
+  lines.push("");
+  if (runnerProblems.length === 0) {
+    lines.push("None.");
+  } else {
+    for (const prob of runnerProblems) {
+      lines.push(`- \`${prob.kind}\`: ${prob.message} (\`${prob.source}\`)`);
     }
   }
   lines.push("");

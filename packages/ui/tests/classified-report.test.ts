@@ -11,6 +11,7 @@ const scriptPath = path.join(pkgRoot, "tests/parity/tools/classified-report.mjs"
 const fixturesRoot = path.join(pkgRoot, "tests/parity/tools/fixtures");
 const sampleReportDir = path.join(fixturesRoot, "sample-report");
 const sampleExclusionsPath = path.join(fixturesRoot, "j3sample-exclusions.json");
+const staleAllowanceReportDir = path.join(fixturesRoot, "stale-allowance-report");
 
 function crc32(buf: Buffer): number {
   let c = 0xffffffff;
@@ -107,6 +108,7 @@ describe("classified-report.mjs (A91(2) / A99)", () => {
     expect(result.ok).toBe(true);
     expect(result.unexpectedFailures).toEqual([]);
     expect(result.manifestErrors).toEqual([]);
+    expect(result.runnerProblems).toEqual([]);
     expect(result.comparable.failed).toBe(0);
     // ONLY pass (1) + raster-only (1) join passingCount (2); permanent (1), temporary (1), and excluded statuses stay apart.
     expect(result.passingCount).toBe(2);
@@ -171,6 +173,7 @@ describe("classified-report.mjs (A91(2) / A99)", () => {
       expect(md).toContain("not comparable");
       expect(md).toContain("not compared yet");
       expect(md).toContain("Unexpected failures (0)");
+      expect(md).toContain("Runner problems (0)");
     } finally {
       rmSync(tmp, { recursive: true, force: true });
     }
@@ -246,6 +249,177 @@ describe("classified-report.mjs (A91(2) / A99)", () => {
       ], { encoding: "utf8" });
       expect(res5.status).toBe(1);
       expect(JSON.parse(res5.stdout).manifestErrors.some((e: string) => /Duplicate capture/.test(e))).toBe(true);
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it("carries runner-level summary.problems, stale allowances, and unexplained runner failures into verdict and report while keeping A91 scoped exclusions", async () => {
+    const mod = await import(/* @vite-ignore */ pathToFileURL(scriptPath).href);
+
+    // 1. Stale-allowance report modelled on hosted J3SidebarNav parity-50668251618:
+    //    all captures pass, but summary.pass=false, component exitCode=1, and 4 stale allow-list problems.
+    const staleResult = mod.classifyParityReports({
+      component: "j3sidebarnav",
+      reports: [staleAllowanceReportDir],
+    });
+    expect(staleResult.ok).toBe(false);
+    expect(staleResult.passingCount).toBe(2);
+    expect(staleResult.statusCounts.permanent).toBe(1);
+    expect(staleResult.unexpectedFailures).toEqual([]);
+    expect(staleResult.manifestErrors).toEqual([]);
+    expect(staleResult.runnerProblems).toHaveLength(4);
+    expect(staleResult.runnerProblems.every((p: { kind: string; message: string }) =>
+      p.kind === "stale-allowance" && /Stale allow-list entry/.test(p.message))).toBe(true);
+    expect(staleResult.reports[0]).toMatchObject({
+      summaryPass: false,
+      componentPass: false,
+      componentExitCode: 1,
+      runnerProblems: 4,
+    });
+
+    const staleCliJson = spawnSync(process.execPath, [
+      scriptPath, "--component", "j3sidebarnav", "--report", staleAllowanceReportDir, "--json",
+    ], { encoding: "utf8" });
+    expect(staleCliJson.status).toBe(1);
+    const parsedStale = JSON.parse(staleCliJson.stdout);
+    expect(parsedStale.ok).toBe(false);
+    expect(parsedStale.runnerProblems).toHaveLength(4);
+
+    const staleCliMd = spawnSync(process.execPath, [
+      scriptPath, "--component", "j3sidebarnav", "--report", staleAllowanceReportDir,
+    ], { encoding: "utf8" });
+    expect(staleCliMd.status).toBe(1);
+    expect(staleCliMd.stdout).toContain("FAIL (exit 1)");
+    expect(staleCliMd.stdout).toContain("Runner problems (4)");
+    expect(staleCliMd.stdout).toContain("Stale allow-list entry:");
+
+    const tmp = mkdtempSync(path.join(os.tmpdir(), "j3-classified-runner-"));
+    try {
+      // 2. Scoped A91 exclusions must NEVER mask runner-level summary.problems.
+      const summaryWithProblem = JSON.parse(readFileSync(path.join(sampleReportDir, "j3sample/summary.json"), "utf8"));
+      summaryWithProblem.problems = [
+        "Stale allow-list entry: \"Analyst A89: sample permanent pin\" matched no difference",
+      ];
+      const problemZip = path.join(tmp, "scoped-plus-problem.zip");
+      writeFileSync(problemZip, buildZip([
+        { name: "parity-report.json", data: readFileSync(path.join(sampleReportDir, "parity-report.json")) },
+        { name: "allowances.json", data: readFileSync(path.join(sampleReportDir, "allowances.json")) },
+        { name: "j3sample/summary.json", data: JSON.stringify(summaryWithProblem) },
+      ]));
+      const resProblem = spawnSync(process.execPath, [
+        scriptPath, "--component", "j3sample", "--report", problemZip, "--exclusions", sampleExclusionsPath, "--json",
+      ], { encoding: "utf8" });
+      expect(resProblem.status).toBe(1);
+      const parsedProblem = JSON.parse(resProblem.stdout);
+      expect(parsedProblem.ok).toBe(false);
+      expect(parsedProblem.unexpectedFailures).toEqual([]);
+      expect(parsedProblem.runnerProblems).toHaveLength(1);
+      expect(parsedProblem.runnerProblems[0].kind).toBe("stale-allowance");
+
+      // 3. Unexplained summary.pass=false / exitCode=1 when 0 raw capture failures occurred and summary.problems is empty.
+      const cleanSummaryFail = {
+        component: "j3sidebarnav",
+        pass: false,
+        problems: [],
+        captures: [
+          {
+            state: "active-row",
+            profile: { width: 1440, touch: false, dpr: 1, scale: 1 },
+            differences: [],
+            pixels: { changed: 0, maxChannelDelta: 0 },
+            unexpected: [],
+            allowed: [],
+            rasterOnly: false,
+            pass: true,
+            status: "pass",
+          },
+        ],
+      };
+      const cleanMetaFail = {
+        schemaVersion: 1,
+        ok: false,
+        scales: ["1"],
+        components: [
+          {
+            component: "j3sidebarnav",
+            exitCode: 1,
+            pass: false,
+            counts: { total: 1, passed: 1, rasterOnly: 0, failed: 0, notComparable: 0, other: 0 },
+            summaryPath: "j3sidebarnav/summary.json",
+          },
+        ],
+      };
+      const unexplainedZip = path.join(tmp, "unexplained-fail.zip");
+      writeFileSync(unexplainedZip, buildZip([
+        { name: "parity-report.json", data: JSON.stringify(cleanMetaFail) },
+        { name: "j3sidebarnav/summary.json", data: JSON.stringify(cleanSummaryFail) },
+      ]));
+      const resUnexplained = spawnSync(process.execPath, [
+        scriptPath, "--component", "j3sidebarnav", "--report", unexplainedZip, "--json",
+      ], { encoding: "utf8" });
+      expect(resUnexplained.status).toBe(1);
+      const parsedUnexplained = JSON.parse(resUnexplained.stdout);
+      expect(parsedUnexplained.ok).toBe(false);
+      expect(parsedUnexplained.runnerProblems.some((p: { kind: string }) => p.kind === "runner-verdict")).toBe(true);
+      expect(parsedUnexplained.runnerProblems.some((p: { kind: string }) => p.kind === "component-exit")).toBe(true);
+
+      // 4. Component exited non-zero even though summary.pass=true.
+      const exitMismatchZip = path.join(tmp, "exit-mismatch.zip");
+      writeFileSync(exitMismatchZip, buildZip([
+        { name: "parity-report.json", data: JSON.stringify(cleanMetaFail) },
+        { name: "j3sidebarnav/summary.json", data: JSON.stringify({ ...cleanSummaryFail, pass: true }) },
+      ]));
+      const resExitMismatch = spawnSync(process.execPath, [
+        scriptPath, "--component", "j3sidebarnav", "--report", exitMismatchZip, "--json",
+      ], { encoding: "utf8" });
+      expect(resExitMismatch.status).toBe(1);
+      const parsedExitMismatch = JSON.parse(resExitMismatch.stdout);
+      expect(parsedExitMismatch.ok).toBe(false);
+      expect(parsedExitMismatch.runnerProblems.some((p: { kind: string }) => p.kind === "component-exit")).toBe(true);
+
+      // 5. Refusal exitCode=2 fails even when raw capture failures are covered by A91 scoped exclusions.
+      const refusalMeta = JSON.parse(readFileSync(path.join(sampleReportDir, "parity-report.json"), "utf8"));
+      refusalMeta.components[0].exitCode = 2;
+      const refusalZip = path.join(tmp, "refusal-exit.zip");
+      writeFileSync(refusalZip, buildZip([
+        { name: "parity-report.json", data: JSON.stringify(refusalMeta) },
+        { name: "allowances.json", data: readFileSync(path.join(sampleReportDir, "allowances.json")) },
+        { name: "j3sample/summary.json", data: readFileSync(path.join(sampleReportDir, "j3sample/summary.json")) },
+      ]));
+      const resRefusal = spawnSync(process.execPath, [
+        scriptPath, "--component", "j3sample", "--report", refusalZip, "--exclusions", sampleExclusionsPath, "--json",
+      ], { encoding: "utf8" });
+      expect(resRefusal.status).toBe(1);
+      const parsedRefusal = JSON.parse(resRefusal.stdout);
+      expect(parsedRefusal.ok).toBe(false);
+      expect(parsedRefusal.runnerProblems.some((p: { kind: string }) => p.kind === "component-exit")).toBe(true);
+
+      // 6. Hosted allowances gate failure (allowances.ok === false) fails closed.
+      const badAllowMeta = JSON.parse(readFileSync(path.join(sampleReportDir, "parity-report.json"), "utf8"));
+      badAllowMeta.allowances = {
+        ok: false,
+        skipped: false,
+        exitCode: 1,
+        schemaErrors: 1,
+        commentOnlyErrors: 0,
+        evidenceErrors: 0,
+        openTriggers: 0,
+        nonOpenProblems: 1,
+      };
+      const badAllowZip = path.join(tmp, "bad-allowances-gate.zip");
+      writeFileSync(badAllowZip, buildZip([
+        { name: "parity-report.json", data: JSON.stringify(badAllowMeta) },
+        { name: "allowances.json", data: readFileSync(path.join(sampleReportDir, "allowances.json")) },
+        { name: "j3sample/summary.json", data: readFileSync(path.join(sampleReportDir, "j3sample/summary.json")) },
+      ]));
+      const resBadAllow = spawnSync(process.execPath, [
+        scriptPath, "--component", "j3sample", "--report", badAllowZip, "--exclusions", sampleExclusionsPath, "--json",
+      ], { encoding: "utf8" });
+      expect(resBadAllow.status).toBe(1);
+      const parsedBadAllow = JSON.parse(resBadAllow.stdout);
+      expect(parsedBadAllow.ok).toBe(false);
+      expect(parsedBadAllow.runnerProblems.some((p: { kind: string }) => p.kind === "allowances-report")).toBe(true);
     } finally {
       rmSync(tmp, { recursive: true, force: true });
     }
