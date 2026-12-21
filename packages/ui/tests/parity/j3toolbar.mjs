@@ -13,6 +13,7 @@ export default {
   kit: {
     fixture: "/tests/browser/parity-pagination-toolbar.ts",
     component: "J3Toolbar",
+    width: "container", // v1.38 .state-render stretches the whole action line across its grid cell.
     props: { label: "Layout", items: ["List", "Grid"], modelValue: "List", toolbarLine: true, saveBusy: false },
   },
   parts: {

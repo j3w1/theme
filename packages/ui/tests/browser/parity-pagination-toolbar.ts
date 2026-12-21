@@ -41,7 +41,7 @@ if (input) {
       // Matches v1.38 docs-site-v1.38.html:6067 (.toolbar-line) for the state-demo.js:61 Busy action specimen.
       return h("div", {
         id: "parity-toolbar-line",
-        style: "display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0",
+        style: "display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; font-size: 1rem; line-height: 1.6",
       }, [
         h(J3Toolbar, { ...checked, style: "flex: none" }),
         h(J3Button, { loading: saveBusy }, () => "Save"),
