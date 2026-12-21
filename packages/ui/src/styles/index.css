@@ -44,6 +44,8 @@
 @import "./components/j3splitter.css";
 @import "./components/j3page.css";
 @import "./components/j3pageheader.css";
+@import "./components/j3skiplink.css";
+@import "./components/j3breadcrumbs.css";
 @import "./components/j3commandpalette.css";
 @import "./components/j3tabs.css";
 @import "./components/j3appbar.css";
