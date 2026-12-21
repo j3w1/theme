@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import {
   computed,
-  h,
   onBeforeUnmount,
   onMounted,
   onUpdated,
@@ -9,7 +8,6 @@ import {
   ref,
   shallowRef,
   watch,
-  type FunctionalComponent,
 } from "vue";
 import { version as pkgVersion } from "../../package.json";
 import { useSelectable } from "../config";
@@ -39,12 +37,6 @@ const props = withDefaults(defineProps<J3AppBarProps>(), appBarDefaults);
 defineSlots<J3AppBarSlots>();
 
 const selectable = useSelectable("chrome", () => props.selectable);
-
-// Wraps the top-bar chrome whenever #tabs is present so toggling bottomTabs never replaces the top row,
-// slotted controls, or #route, while coarse pointers keep a positioned top-bar box when <header> uses display: contents.
-const TopChrome: FunctionalComponent<{ wrap: boolean }> = (p, { slots }) =>
-  p.wrap ? h("div", { class: "j3-app-bar-chrome" }, slots.default?.()) : slots.default?.();
-TopChrome.props = ["wrap"];
 
 const bar = ref<HTMLElement | null>(null);
 const menu = shallowRef<HTMLElement | null>(null);
@@ -227,7 +219,7 @@ onBeforeUnmount(() => {
 
 <template>
   <header class="j3-app-bar" data-j3-cmp="J3AppBar" :data-j3-selectable="String(selectable)">
-    <TopChrome :wrap="Boolean($slots.tabs)">
+    <div class="j3-app-bar-chrome">
       <div ref="bar" class="j3-app-bar-row" v-bind="rowAttrs">
         <slot v-if="$slots.brand" name="brand" />
         <strong v-else-if="brand" class="j3-app-bar-brand">{{ brand }}</strong>
@@ -276,7 +268,7 @@ onBeforeUnmount(() => {
       </div>
       <div v-if="$slots.place" class="j3-app-bar-place"><slot name="place" /></div>
       <div v-if="$slots.route" class="j3-app-bar-route"><slot name="route" /></div>
-    </TopChrome>
+    </div>
     <nav
       v-if="$slots.tabs"
       :class="bottomTabs ? 'j3-bottom-tabs' : 'j3-app-bar-tabs'"

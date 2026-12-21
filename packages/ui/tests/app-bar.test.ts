@@ -596,6 +596,76 @@ it("keeps top row, focused uncontrolled #actions input (element, focus, unsaved 
   }
 });
 
+it("keeps top row, focused uncontrolled #actions input (element, focus, unsaved value), and #route mounted when #tabs is added or removed with bottomTabs false", async () => {
+  const showTabs = ref(false);
+  const Host = defineComponent({
+    setup() {
+      return () =>
+        h(J3Provider, null, () =>
+          h(
+            J3AppBar,
+            { brand: "app", bottomTabs: false },
+            {
+              actions: () => h("input", { type: "text", class: "unsaved-action-input", "aria-label": "Filter" }),
+              route: () => h(J3RouteProgress, { inline: true, progress: 58, label: "Route" }),
+              ...(showTabs.value
+                ? { tabs: () => h(J3Tabs, { label: "Sections", items: ["Work", "Logs"], modelValue: "Work" }) }
+                : {}),
+            },
+          ),
+        );
+    },
+  });
+
+  const wrapper = mount(Host, { attachTo: document.body });
+  try {
+    const rowBefore = wrapper.find(".j3-app-bar-row").element;
+    const inputBefore = wrapper.find("input.unsaved-action-input").element as HTMLInputElement;
+    const routeBefore = wrapper.find(".j3-app-bar-route").element;
+    const chromeBefore = wrapper.find(".j3-app-bar-chrome").exists()
+      ? wrapper.find(".j3-app-bar-chrome").element
+      : null;
+
+    inputBefore.focus();
+    inputBefore.value = "unsaved workspace filter";
+    expect(document.activeElement).toBe(inputBefore);
+    expect(wrapper.find("nav.j3-app-bar-tabs").exists()).toBe(false);
+    expect(wrapper.find("nav.j3-bottom-tabs").exists()).toBe(false);
+
+    // Add #tabs (bottomTabs false): input (element, focus, value), chrome, top row, and #route stay mounted
+    showTabs.value = true;
+    await nextTick();
+    const inputAfterAdd = wrapper.find("input.unsaved-action-input").element as HTMLInputElement;
+    expect(inputAfterAdd).toBe(inputBefore);
+    expect(document.activeElement).toBe(inputBefore);
+    expect(inputAfterAdd.value).toBe("unsaved workspace filter");
+    expect(chromeBefore).not.toBeNull();
+    expect(wrapper.find(".j3-app-bar-chrome").element).toBe(chromeBefore);
+    expect(wrapper.find(".j3-app-bar-row").element).toBe(rowBefore);
+    expect(wrapper.find(".j3-app-bar-route").element).toBe(routeBefore);
+    const inertTabs = wrapper.find("nav.j3-app-bar-tabs");
+    expect(inertTabs.exists()).toBe(true);
+    expect(inertTabs.attributes("role")).toBe("none");
+    expect(inertTabs.attributes("aria-label")).toBeUndefined();
+    expect(wrapper.find("nav.j3-bottom-tabs").exists()).toBe(false);
+
+    // Remove #tabs (bottomTabs false): input (element, focus, value), chrome, top row, and #route stay mounted
+    showTabs.value = false;
+    await nextTick();
+    const inputAfterRemove = wrapper.find("input.unsaved-action-input").element as HTMLInputElement;
+    expect(inputAfterRemove).toBe(inputBefore);
+    expect(document.activeElement).toBe(inputBefore);
+    expect(inputAfterRemove.value).toBe("unsaved workspace filter");
+    expect(wrapper.find(".j3-app-bar-chrome").element).toBe(chromeBefore);
+    expect(wrapper.find(".j3-app-bar-row").element).toBe(rowBefore);
+    expect(wrapper.find(".j3-app-bar-route").element).toBe(routeBefore);
+    expect(wrapper.find("nav.j3-app-bar-tabs").exists()).toBe(false);
+    expect(wrapper.find("nav.j3-bottom-tabs").exists()).toBe(false);
+  } finally {
+    wrapper.unmount();
+  }
+});
+
 it("keeps data-fit=full and wraps on coarse pointers when overflowing", () => {
   vi.stubGlobal(
     "matchMedia",
@@ -721,7 +791,7 @@ it("anchors the #route slot immediately below header.j3-app-bar without covering
   );
 
   const header = wrapper.find("header.j3-app-bar");
-  const routeHost = header.find(":scope > .j3-app-bar-route");
+  const routeHost = header.find(":scope > .j3-app-bar-chrome > .j3-app-bar-route");
   expect(routeHost.exists()).toBe(true);
   const progress = routeHost.find('[role="progressbar"]');
   expect(progress.exists()).toBe(true);
@@ -734,7 +804,7 @@ it("anchors the #route slot immediately below header.j3-app-bar without covering
   const block = nextComponent > start ? css.slice(start, nextComponent) : css.slice(start);
   expect(block).toMatch(/\.j3-app-bar\s*\{[^}]*position:\s*relative/s);
   expect(block).toMatch(
-    /\.j3-app-bar\s*>\s*\.j3-app-bar-route\s*\{[^}]*position:\s*absolute[^}]*top:\s*calc\(100%\s*\+\s*var\(--v5-size-hair\)\)[^}]*height:\s*2px/s,
+    /\.j3-app-bar\s*>\s*\.j3-app-bar-chrome\s*>\s*\.j3-app-bar-route\s*\{[^}]*position:\s*absolute[^}]*top:\s*calc\(100%\s*\+\s*var\(--v5-size-hair\)\)[^}]*height:\s*2px/s,
   );
 
   // Verify the border-box math: header [0, 36] with 1 px hair border has padding-box [1, 35];

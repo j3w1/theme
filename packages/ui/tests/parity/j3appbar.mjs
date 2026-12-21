@@ -481,11 +481,11 @@ export default {
   },
   parts: {
     root: ":scope",
-    bar: ":scope > div:first-child",
-    brand: ":scope > div:first-child > strong",
+    bar: ":scope > .j3-bar, :scope > .j3-app-bar-chrome > .j3-app-bar-row",
+    brand: ":scope > .j3-bar > strong, :scope > .j3-app-bar-chrome > .j3-app-bar-row > strong",
     tablist: '[role="tablist"]',
-    end: ":scope > div:first-child > div:last-child",
-    version: ":scope > div:first-child > div:last-child small[tabindex]",
+    end: ":scope > .j3-bar > .j3-bar-end, :scope > .j3-app-bar-chrome > .j3-app-bar-row > .j3-app-bar-end",
+    version: ":scope > .j3-bar > .j3-bar-end small[tabindex], :scope > .j3-app-bar-chrome > .j3-app-bar-row > .j3-app-bar-end small[tabindex]",
   },
   states: {
     idle: {
