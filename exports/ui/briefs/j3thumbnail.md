@@ -1,6 +1,6 @@
 # @j3w1/ui 5.0.0-alpha.0 — J3Thumbnail brief
 
-Theme 4.0.0 · Documents and media > Files
+Theme 5.0.0-alpha.0 · Documents and media > Files
 
 Import `J3Thumbnail` from `@j3w1/ui`.
 

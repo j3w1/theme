@@ -14,22 +14,17 @@ import { pathToFileURL } from "node:url";
 import { PNG } from "pngjs";
 import { assertVisualBrowser, assertVisualEnvironment, pixelDifference, visualClock, visualOptions, visualSystem } from "../ci/visual.mjs";
 import {
-  checkOutput, compareValues, driveOf, judge, loadComponent, MARGIN, matrixName, parseArgs, profileName, profiles, readReference,
-  Refusal, REFERENCE_SHA256, repoRoot, summaryMarkdown,
+  captureFacts, checkOutput, compareValues, cropBox, declaredProps, driveOf, holderWidth, judge, KIT_MOTION_CSS, kitProps,
+  loadComponent, loadPreviousSummary, matrixName, MEASURED_STYLE_PROPERTIES, NOT_COMPARABLE_OVERFLOW, parseArgs, profileName, profiles, readReference,
+  rectDeltas, Refusal, scrollerContentSize, splitInputs, fixtureInputs, REFERENCE_SHA256, repoRoot, summarizeRasterOnly,
+  summarizeShiftCompares, summaryMarkdown, targetOf, wholePixelShift,
 } from "./parity-lib.mjs";
 
 const sha = bytes => createHash("sha256").update(bytes).digest("hex");
 const V138_PAGE = "/__parity/v138/index.html";
 const V138_FONTS = "/__parity/v138/dist/theme-5.0.0-v1.38/fonts/";
 const KIT_FONTS = "/__parity/fonts/";
-const PROPERTIES = [
-  "padding-top", "padding-right", "padding-bottom", "padding-left",
-  ...["top", "right", "bottom", "left"].flatMap(side => [`border-${side}-width`, `border-${side}-style`, `border-${side}-color`]),
-  "border-top-left-radius", "border-top-right-radius", "border-bottom-right-radius", "border-bottom-left-radius",
-  "outline-style", "outline-width", "outline-color", "outline-offset",
-  "font-family", "font-size", "font-weight", "font-style", "line-height", "color",
-  "background-color", "background-image", "box-shadow", "opacity",
-];
+const PROPERTIES = [...MEASURED_STYLE_PROPERTIES];
 
 /** fonts/fonts.css and every manifest file, each checked against its manifest SHA-256. */
 function realFonts() {
@@ -107,19 +102,24 @@ async function loadPartFonts(page, selector, parts) {
  * family when fonts/fonts.css declares it, otherwise "system font (<family>)", which is always a difference:
  * document.fonts.check is true for a host face, so it proves nothing on its own.
  */
-async function measure(page, selector, parts, families) {
+async function measure(page, selector, parts, families, target = "root") {
   await loadPartFonts(page, selector, parts);
-  return page.evaluate(({ selector, parts, properties, families }) => {
+  return page.evaluate(({ selector, parts, properties, families, target }) => {
     const matches = document.querySelectorAll(selector);
     if (matches.length !== 1) throw new Error(`${selector} matched ${matches.length}, expected 1`);
     const root = matches[0];
     if (!root.checkVisibility({ visibilityProperty: true, opacityProperty: false })) throw new Error(`${selector} is hidden`);
     const values = {};
+    // Every listed part's rect in the viewport, which both sides share once the kit root sits where v1.38's does (B6).
+    const rects = {};
+    const nodes = {};
     for (const [name, partSelector] of Object.entries(parts)) {
       const found = partSelector === ":scope" ? [root] : [...root.querySelectorAll(partSelector)];
       if (found.length !== 1) throw new Error(`Part ${name} (${partSelector}) matched ${found.length}, expected 1`);
+      nodes[name] = found[0];
       const style = getComputedStyle(found[0]);
-      const { width, height } = found[0].getBoundingClientRect();
+      const { x: left, y: top, width, height } = found[0].getBoundingClientRect();
+      rects[name] = { x: left, y: top, width, height };
       values[name] = { width, height, ...Object.fromEntries(properties.map(property => [property, style.getPropertyValue(property)])) };
       const first = style.fontFamily.split(",")[0].trim().replace(/^(["'])(.*)\1$/, "$2");
       values[name]["font-face"] = families.includes(first) ? first : `system font (${first})`;
@@ -133,10 +133,19 @@ async function measure(page, selector, parts, families) {
       hover: String(root.matches(":hover")), focus: String(focused),
       "focus-visible": String(focused && active.matches(":focus-visible")), active: String(root.matches(":active")),
     };
+    // The input facts of the part a state drives, when that is not the root.
+    const node = nodes[target];
+    const driven = target === "root" ? null : {
+      part: target, hover: String(node.matches(":hover")), focus: String(node === active || node.contains(active)),
+      "focus-visible": String((node === active || node.contains(active)) && active.matches(":focus-visible")), active: String(node.matches(":active")),
+    };
     const { x, y, width, height } = root.getBoundingClientRect();
-    return { values, rect: { x, y, width, height }, viewport: { width: innerWidth, height: innerHeight } };
-  }, { selector, parts, properties: PROPERTIES, families });
+    return { values, rects, driven, rect: { x, y, width, height }, viewport: { width: innerWidth, height: innerHeight } };
+  }, { selector, parts, properties: PROPERTIES, families, target });
 }
+
+/** Whether a driven state reached its input fact, on the root or on the state's target part. */
+const reachedOn = (result, how) => (result.driven ?? result.values.input)[REACHED[how]] === "true";
 
 // The input fact a driven state must show on each side.
 const REACHED = { hover: "hover", pressed: "active", focus: "focus-visible" };
@@ -152,28 +161,82 @@ function watchRequests(ctx, blocked) {
   };
 }
 
-/** Real input: a pointer move for hover, Shift+Tab then Tab for keyboard focus, a held button for pressed. */
-async function drive(page, selector, how) {
+/**
+ * Real input: a pointer move for hover, Shift+Tab then Tab for keyboard focus, a held button for pressed, on the root
+ * or on the listed part the state names as its target.
+ */
+async function drive(page, selector, how, partSelector = ":scope") {
+  const part = await page.locator(selector).evaluateHandle((root, partSelector) => {
+    const found = partSelector === ":scope" ? [root] : [...root.querySelectorAll(partSelector)];
+    if (found.length !== 1) throw new Error(`Drive target ${partSelector} matched ${found.length}, expected 1`);
+    return found[0];
+  }, partSelector);
   const center = async () => {
-    const box = await page.locator(selector).boundingBox();
+    const box = await part.boundingBox();
     return [box.x + box.width / 2, box.y + box.height / 2];
   };
   if (how === "hover") await page.mouse.move(...await center());
   if (how === "pressed") { await page.mouse.move(...await center()); await page.mouse.down(); }
   if (how === "focus") {
-    await page.locator(selector).evaluate(element => element.focus());
+    await part.evaluate(element => element.focus());
     await page.keyboard.press("Shift+Tab");
     await page.keyboard.press("Tab");
   }
   await settle(page);
 }
 
-function crop(rect, viewport) {
-  const clip = { x: rect.x - MARGIN, y: rect.y - MARGIN, width: rect.width + 2 * MARGIN, height: rect.height + 2 * MARGIN };
-  if (clip.x < 0 || clip.y < 0 || clip.x + clip.width > viewport.width || clip.y + clip.height > viewport.height) {
-    throw new Error(`The crop ${JSON.stringify(clip)} leaves the ${viewport.width} x ${viewport.height} viewport`);
+/**
+ * Moves the v1.38 specimen to the nearest whole device pixel without touching any layout: the shift goes on its
+ * nearest ancestor that is already position: relative (the States card is), as a relative offset, which moves only
+ * paint and makes no new containing block or stacking context. The kit root is then placed at the same whole-pixel
+ * point, so the same content cannot rasterise differently by sub-pixel position. When no such ancestor exists, or the
+ * specimen does not land exactly, the shift is undone and the capture keeps the fractional point, recorded as such.
+ */
+async function wholePixel(page, selector, dpr) {
+  const before = await page.evaluate(selector => {
+    const { x, y } = document.querySelector(selector).getBoundingClientRect();
+    return { x, y };
+  }, selector);
+  const { dx, dy, step } = wholePixelShift(before, dpr);
+  return page.evaluate(({ selector, dx, dy, step, before }) => {
+    const node = document.querySelector(selector);
+    const result = { from: before, step };
+    if (!dx && !dy) return { ...result, to: before, whole: true, shifted: null };
+    let host = node.parentElement;
+    while (host && getComputedStyle(host).position !== "relative") host = host.parentElement;
+    if (!host) return { ...result, to: before, whole: false, reason: "no relatively positioned ancestor" };
+    const style = getComputedStyle(host);
+    const old = { top: host.style.top, left: host.style.left };
+    const size = node.getBoundingClientRect();
+    host.style.top = `${parseFloat(style.top) + dy}px`;
+    host.style.left = `${parseFloat(style.left) + dx}px`;
+    const after = node.getBoundingClientRect();
+    const name = `${host.localName}${host.id ? `#${host.id}` : ""}${[...host.classList].map(item => `.${item}`).join("")}`;
+    if (after.x !== before.x + dx || after.y !== before.y + dy || after.width !== size.width || after.height !== size.height) {
+      Object.assign(host.style, old);
+      return { ...result, to: before, whole: false, reason: `shifting ${name} did not land the specimen exactly` };
+    }
+    return { ...result, to: { x: after.x, y: after.y }, whole: true, shifted: { host: name, dx, dy } };
+  }, { selector, dx, dy, step, before });
+}
+
+class CropOverflow extends Error {
+  constructor(side, info) {
+    super(info.reason);
+    this.side = side;
+    this.info = info;
   }
-  return clip;
+}
+
+function crop(rect, viewport, side) {
+  const box = cropBox(rect, viewport);
+  // Only a v1.38 reference crop exceeding the viewport is not comparable (A32.4); if v1.38 fit and kit overflowed,
+  // the kit grew past the reference and must fail.
+  if (box.overflow && side === "v138") throw new CropOverflow(side, box);
+  if (box.overflow || box.outOfBounds) {
+    throw new Error(`The crop ${JSON.stringify(box.clip)} leaves the ${viewport.width} x ${viewport.height} viewport`);
+  }
+  return box.clip;
 }
 
 const shot = (page, clip) => page.screenshot({ clip, animations: "disabled", caret: "hide", scale: "device" });
@@ -188,6 +251,8 @@ function diffImages(v138Png, kitPng) {
   const changed = new Set(same ? pixelDifference(v138Png, kitPng).changed : []);
   const out = new PNG({ width, height });
   let count = 0;
+  // The largest per-channel colour delta over the changed pixels (B6); a pixel only one crop holds counts 255.
+  let maxChannelDelta = 0;
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const o = (y * width + x) * 4;
@@ -195,12 +260,20 @@ function diffImages(v138Png, kitPng) {
       const inB = x < b.width && y < b.height;
       const ia = (y * a.width + x) * 4;
       const differs = same ? changed.has(y * width + x) : !(inA && inB) || a.data.readUInt32BE(ia) !== b.data.readUInt32BE((y * b.width + x) * 4);
-      if (differs) { count++; out.data.set([255, 0, 255, 255], o); continue; }
+      if (differs) {
+        count++;
+        out.data.set([255, 0, 255, 255], o);
+        const ib = (y * b.width + x) * 4;
+        for (let channel = 0; channel < 4; channel++) {
+          maxChannelDelta = Math.max(maxChannelDelta, inA && inB ? Math.abs(a.data[ia + channel] - b.data[ib + channel]) : 255);
+        }
+        continue;
+      }
       const grey = Math.round((a.data[ia] * 0.299 + a.data[ia + 1] * 0.587 + a.data[ia + 2] * 0.114) * 0.35);
       out.data.set([grey, grey, grey, 255], o);
     }
   }
-  return { changed: count, png: PNG.sync.write(out), v138Size: `${a.width}x${a.height}`, kitSize: `${b.width}x${b.height}` };
+  return { changed: count, maxChannelDelta, png: PNG.sync.write(out), v138Size: `${a.width}x${a.height}`, kitSize: `${b.width}x${b.height}` };
 }
 
 async function context(browser, profile, origin) {
@@ -249,6 +322,21 @@ async function captureV138(browser, { origin, reference, fonts, component, state
       await Promise.all([...matches[0].querySelectorAll("img")].map(image => image.decode()));
     }, state.v138);
     await centre();
+    const placement = await wholePixel(page, state.v138, profile.dpr);
+    // The width of the specimen's parent content box, which kit.width "container" gives the kit (A15), and the
+    // specimen's own margin box, recorded only: it is never given to the kit (#214 review a2.1).
+    const widths = component.kit.width ? await page.evaluate(selector => {
+      const node = document.querySelector(selector);
+      const parent = node.parentElement;
+      const own = getComputedStyle(node);
+      const box = getComputedStyle(parent);
+      const edges = ["border-left-width", "border-right-width", "padding-left", "padding-right"].reduce((sum, key) => sum + parseFloat(box.getPropertyValue(key)), 0);
+      const scrollbar = parent.offsetWidth - parent.clientWidth - parseFloat(box.borderLeftWidth) - parseFloat(box.borderRightWidth);
+      return {
+        container: parent.getBoundingClientRect().width - edges - Math.max(0, scrollbar),
+        specimen: node.getBoundingClientRect().width + parseFloat(own.marginLeft) + parseFloat(own.marginRight),
+      };
+    }, state.v138) : null;
     await loadPartFonts(page, state.v138, component.parts);
     const copy = await page.evaluate(({ selector, parts, copy }) => {
       const root = document.querySelector(selector);
@@ -258,12 +346,13 @@ async function captureV138(browser, { origin, reference, fonts, component, state
       }));
     }, { selector: state.v138, parts: component.parts, copy: component.kit.copy ?? {} });
     const how = driveOf(state, "v138");
-    await drive(page, state.v138, how);
-    // Keyboard focus may scroll the page; bring the specimen back to the middle without moving focus.
+    const target = targetOf(state, "v138");
+    await drive(page, state.v138, how, component.parts[target]);
+    // Keyboard focus may scroll the page; bring the specimen back to the middle without moving focus. The scroll moves
+    // in whole steps of the placement's step, so a whole-pixel specimen stays whole.
     if (how === "focus") { await centre(); await settle(page); }
-    const result = await measure(page, state.v138, component.parts, fonts.families);
-    const reached = REACHED[how];
-    if (reached && result.values.input[reached] !== "true") throw new Error(`v1.38 specimen did not reach ${how} by real input`);
+    const result = await measure(page, state.v138, component.parts, fonts.families, target);
+    if (REACHED[how] && !reachedOn(result, how)) throw new Error(`v1.38 specimen did not reach ${how} by real input${target === "root" ? "" : ` on ${target}`}`);
     // The specimen's nearest scroller that scrolls, which the kit fixture reproduces at the same place and offset.
     const scroller = await page.evaluate(selector => {
       for (let node = document.querySelector(selector).parentElement; node && node !== document.body; node = node.parentElement) {
@@ -271,19 +360,52 @@ async function captureV138(browser, { origin, reference, fonts, component, state
         if (!/(auto|scroll|overlay)/.test(style.overflowX + style.overflowY)) continue;
         if (node.scrollHeight <= node.clientHeight && node.scrollWidth <= node.clientWidth) continue;
         const { x, y } = node.getBoundingClientRect();
-        return { x: x + node.clientLeft, y: y + node.clientTop, width: node.clientWidth, height: node.clientHeight, top: node.scrollTop, left: node.scrollLeft };
+        return {
+          x: x + node.clientLeft, y: y + node.clientTop, width: node.clientWidth, height: node.clientHeight,
+          top: node.scrollTop, left: node.scrollLeft, scrollWidth: node.scrollWidth, scrollHeight: node.scrollHeight,
+        };
       }
       return null;
     }, state.v138);
-    const png = await shot(page, crop(result.rect, result.viewport));
+    // Check recorded reference request failures BEFORE classifying viewport overflow so HTTP/blocked failures are never swallowed (#267 a3.3).
     requestsClean("v1.38");
-    return { ...result, png, copy, scroller, root, blocked, fonts: [...served].sort() };
+    const png = await shot(page, crop(result.rect, result.viewport, "v138"));
+    requestsClean("v1.38");
+    return { ...result, png, copy, scroller, root, placement, ...(widths ? { widths } : {}), blocked, fonts: [...served].sort() };
   } finally {
     await ctx.close();
   }
 }
 
-async function captureKit(browser, { origin, fonts, component, state, profile, at, scroller, copy, breakKitBorder }) {
+/** Hands split props and fixture inputs to the browser page with a frozen declared-props list (#267 R1, A3). */
+export async function mountFixtureInPage(page, { component, state, copy, at, scroller, width, declared }) {
+  // The state's props over kit.props, then the copied values; one named slot becomes the default slot's text.
+  const { slot = component.kit.slot, ...copied } = copy;
+  // A fixture's own inputs travel apart from the props, so a fixture that forwards its props cannot pass one on.
+  const { props, inputs } = splitInputs(kitProps(component, state, copied), fixtureInputs(component.kit.fixture));
+  try {
+    await page.evaluate(async ({ input, fixture, declaredProps: allowed }) => {
+      Object.defineProperty(window, "__parityDeclaredProps", {
+        value: Object.freeze([...allowed]),
+        writable: false,
+        configurable: false,
+      });
+      window.parityInput = input;
+      await import(fixture);
+    }, { input: { component: component.kit.component, props, inputs, slot, at, scroller, width }, fixture: component.kit.fixture, declaredProps: [...declared] });
+  } catch (error) {
+    const refusal = await page.evaluate(() => window.__parityRefusal ?? null).catch(() => null);
+    const text = refusal ?? String(error.message ?? error);
+    const marker = text.indexOf("PARITY_REFUSAL: ");
+    if (refusal || marker >= 0) {
+      const detail = refusal ?? text.slice(marker + "PARITY_REFUSAL: ".length).split("\n")[0];
+      throw new Refusal(`Parity mount refused for ${component.kit.component}: ${detail}`);
+    }
+    throw error;
+  }
+}
+
+async function captureKit(browser, { origin, fonts, component, state, profile, at, scroller, copy, width, breakKitBorder, declared }) {
   const ctx = await context(browser, profile, origin);
   const blocked = [];
   const served = new Set();
@@ -301,13 +423,8 @@ async function captureKit(browser, { origin, fonts, component, state, profile, a
     await page.clock.setFixedTime(visualClock);
     await page.goto("/tests/browser/harness.html");
     await page.addStyleTag({ url: `${KIT_FONTS}fonts.css` });
-    // Copied values become props; one named slot becomes the default slot's text.
-    const { slot = component.kit.slot, ...copied } = copy;
-    const props = { ...component.kit.props, ...copied };
-    await page.evaluate(async ({ input, fixture }) => {
-      window.parityInput = input;
-      await import(fixture);
-    }, { input: { component: component.kit.component, props, slot, at, scroller }, fixture: component.kit.fixture });
+    await page.addStyleTag({ content: KIT_MOTION_CSS });
+    await mountFixtureInPage(page, { component, state, copy, at, scroller, width, declared });
     await page.locator('#parity[data-parity-ready="true"]').waitFor({ state: "attached", timeout: 15_000 });
     await assertVisualEnvironment(page, { ...visualOptions, deviceScaleFactor: profile.dpr });
     const root = await prepare(page, profile.scale);
@@ -315,11 +432,21 @@ async function captureKit(browser, { origin, fonts, component, state, profile, a
       await Promise.all([...(document.querySelector(selector)?.querySelectorAll("img") ?? [])].map(image => image.decode()));
     }, state.kit);
     await loadPartFonts(page, state.kit, component.parts);
-    // Put the kit root exactly where the v1.38 root sits, so both crops share the same sub-pixel phase.
-    const placed = await page.evaluate(({ selector, at }) => {
+    // Put the kit root exactly where the v1.38 root sits, and preserve v1.38's scrollable dimensions on #parity-content
+    // even when scrollTop/scrollLeft are 0 (A59b), so both crops share the same composited scroll layer and sub-pixel phase.
+    const contentSize = scroller ? scrollerContentSize(scroller) : null;
+    const placed = await page.evaluate(({ selector, at, scroller, contentSize }) => {
       const root = document.querySelector(selector);
       const holder = document.getElementById("parity-at");
       if (!root || !holder) throw new Error(`Kit ${selector} is missing`);
+      const scrollerEl = document.getElementById("parity-scroller");
+      const contentEl = document.getElementById("parity-content");
+      if (scroller && contentSize && scrollerEl && contentEl) {
+        contentEl.style.width = `${contentSize.width}px`;
+        contentEl.style.height = `${contentSize.height}px`;
+        scrollerEl.scrollTop = scroller.top;
+        scrollerEl.scrollLeft = scroller.left;
+      }
       // Correct by the measured offset from the exact numbers the fixture recorded, never from the style text,
       // which Chromium serialises to six significant digits.
       const now = root.getBoundingClientRect();
@@ -331,7 +458,7 @@ async function captureKit(browser, { origin, fonts, component, state, profile, a
       }
       const { x, y } = root.getBoundingClientRect();
       return { x, y };
-    }, { selector: state.kit, at });
+    }, { selector: state.kit, at, scroller, contentSize });
     if (Math.abs(placed.x - at.x) > 1e-3 || Math.abs(placed.y - at.y) > 1e-3) {
       throw new Error(`Kit root could not be placed at ${at.x}, ${at.y} (got ${placed.x}, ${placed.y})`);
     }
@@ -344,17 +471,25 @@ async function captureKit(browser, { origin, fonts, component, state, profile, a
     }
     await settle(page);
     const how = driveOf(state, "kit");
-    await drive(page, state.kit, how);
-    const result = await measure(page, state.kit, component.parts, fonts.families);
+    const target = targetOf(state, "kit");
+    await drive(page, state.kit, how, component.parts[target]);
+    const result = await measure(page, state.kit, component.parts, fonts.families, target);
     // The kit must reach its driven state by real input too, also when the v1.38 side is a held copy (#193 a2.4).
-    const reached = REACHED[how];
-    if (reached && result.values.input[reached] !== "true") throw new Error(`Kit root did not reach ${how} by real input`);
+    if (REACHED[how] && !reachedOn(result, how)) throw new Error(`Kit ${target} did not reach ${how} by real input`);
+    // The holder's measured width and the reduced motion the holder reads, recorded for values.json.
+    const holder = await page.evaluate(selector => {
+      const root = document.querySelector(selector);
+      return {
+        width: document.getElementById("parity-at").getBoundingClientRect().width,
+        reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches, transitionDuration: getComputedStyle(root).transitionDuration,
+      };
+    }, state.kit);
     if (result.rect.x !== placed.x || result.rect.y !== placed.y) {
       throw new Error(`Kit root moved from ${placed.x}, ${placed.y} to ${result.rect.x}, ${result.rect.y} after placement`);
     }
-    const png = await shot(page, crop(result.rect, result.viewport));
+    const png = await shot(page, crop(result.rect, result.viewport, "kit"));
     requestsClean("Kit");
-    return { ...result, png, root, blocked, fonts: [...served].sort() };
+    return { ...result, png, root, holder: { ...holder, given: width }, blocked, fonts: [...served].sort() };
   } finally {
     await ctx.close();
   }
@@ -365,8 +500,10 @@ async function run(argv) {
   const out = checkOutput(options.out, { reference: options.reference });
   const reference = readReference(options.reference);
   const component = await loadComponent(options.component);
+  const declared = declaredProps(component.kit.component);
   const stateNames = options.states ?? Object.keys(component.states);
   for (const name of stateNames) if (!component.states[name]) throw new Refusal(`${component.id} has no state ${name}`);
+  const previous = options.previous ? loadPreviousSummary(options.previous) : null;
   const fonts = realFonts();
 
   const { chromium } = await import("@playwright/test");
@@ -375,6 +512,8 @@ async function run(argv) {
   const cacheDir = mkdtempSync(path.join(os.tmpdir(), "j3w1-parity-vite-"));
   const origin = `http://127.0.0.1:${options.port}`;
   const captures = [];
+  const artifacts = new Map();
+  let environment;
   let server;
   let browser;
   try {
@@ -387,7 +526,7 @@ async function run(argv) {
     await server.listen();
     browser = await chromium.launch({ headless: true });
     assertVisualBrowser(browser);
-    const environment = {
+    environment = {
       browser: browser.version(), ...visualSystem(), clock: visualClock, locale: visualOptions.locale,
       timezoneId: visualOptions.timezoneId, reducedMotion: visualOptions.reducedMotion, colorScheme: visualOptions.colorScheme,
       fonts: fonts.digest, reference: REFERENCE_SHA256,
@@ -395,30 +534,39 @@ async function run(argv) {
     for (const profile of profiles(options)) {
       for (const name of stateNames) {
         const state = component.states[name];
-        const capture = { state: name, inventory: state.inventory, profile, differences: [], pixels: { changed: 0 } };
+        const capture = {
+          state: name, inventory: state.inventory, profile, differences: [], pixels: { changed: 0 },
+          ...(state.scrollLayer === true ? { scrollLayer: true } : {}),
+        };
         captures.push(capture);
-        const dir = path.join(out, name, profileName(profile));
-        mkdirSync(dir, { recursive: true });
         try {
           const v138 = await captureV138(browser, { origin, reference, fonts, component, state, profile });
           const kit = await captureKit(browser, {
             origin, fonts, component, state, profile, at: { x: v138.rect.x, y: v138.rect.y }, scroller: v138.scroller, copy: v138.copy,
-            breakKitBorder: options.breakKitBorder,
+            width: holderWidth(component, v138.widths), breakKitBorder: options.breakKitBorder, declared,
           });
           const diff = diffImages(v138.png, kit.png);
-          writeFileSync(path.join(dir, "v138.png"), v138.png);
-          writeFileSync(path.join(dir, "kit.png"), kit.png);
-          writeFileSync(path.join(dir, "diff.png"), diff.png);
+          artifacts.set(capture, { v138: v138.png, kit: kit.png, diff: diff.png });
           // A held v1.38 copy is at rest while the kit is driven, so their input facts are not compared.
           const held = driveOf(state, "v138") !== driveOf(state, "kit");
           capture.differences = compareValues(v138.values, kit.values, { skip: held ? ["input"] : [] });
           capture.pixels = {
-            changed: diff.changed, v138Size: diff.v138Size, kitSize: diff.kitSize, v138Sha256: sha(v138.png), kitSha256: sha(kit.png),
+            changed: diff.changed, maxChannelDelta: diff.maxChannelDelta, v138Size: diff.v138Size, kitSize: diff.kitSize,
+            v138Sha256: sha(v138.png), kitSha256: sha(kit.png),
           };
+          capture.facts = captureFacts(capture.differences, v138.rects, kit.rects, capture.pixels);
+          capture.rectDeltas = rectDeltas(v138.rects, kit.rects);
           const side = ({ png, copy, ...rest }) => { void png; void copy; return rest; };
           capture.record = { environment, v138: side(v138), kit: side(kit) };
         } catch (error) {
-          capture.error = String(error.message ?? error).split("\n")[0];
+          if (error instanceof Refusal) throw error;
+          if (error instanceof CropOverflow) {
+            capture.status = NOT_COMPARABLE_OVERFLOW;
+            capture.notComparable = { reason: NOT_COMPARABLE_OVERFLOW, side: error.side, clip: error.info.clip, viewport: error.info.viewport };
+            capture.record = { environment };
+          } else {
+            capture.error = String(error.message ?? error).split("\n")[0];
+          }
         }
       }
     }
@@ -427,18 +575,30 @@ async function run(argv) {
     await server?.close();
     rmSync(cacheDir, { recursive: true, force: true });
   }
-  const verdict = judge(captures, component.allow, stateNames);
+  const matrix = matrixName(options, stateNames, Object.keys(component.states));
+  const verdict = judge(captures, component.allow, stateNames, { images: artifacts });
+  const rasterOnly = summarizeRasterOnly(captures, { componentId: component.id, browser: environment.browser, previous, states: stateNames, matrix });
+  const shiftedCompares = summarizeShiftCompares(captures);
   for (const capture of captures) {
+    const dir = path.join(out, capture.state, profileName(capture.profile));
+    mkdirSync(dir, { recursive: true });
+    const pngs = artifacts.get(capture);
+    if (pngs) {
+      writeFileSync(path.join(dir, "v138.png"), pngs.v138);
+      writeFileSync(path.join(dir, "kit.png"), pngs.kit);
+      writeFileSync(path.join(dir, "diff.png"), pngs.diff);
+    }
     const { record, ...rest } = capture;
-    writeFileSync(path.join(out, capture.state, profileName(capture.profile), "values.json"),
+    writeFileSync(path.join(dir, "values.json"),
       JSON.stringify({ component: component.id, ...rest, ...record }, null, 2) + "\n");
   }
   const fontsUsed = "Hack Nerd Font and the rest of fonts/fonts.css from the repository's fonts/ (every file checked against " +
     "fonts/manifest.json), served to v1.38 at its own ./dist/theme-5.0.0-v1.38/fonts/fonts.css link and to the kit as the same stylesheet.";
-  const summary = summaryMarkdown({ component, options, states: stateNames, captures, verdict, fonts: fontsUsed });
+  const summary = summaryMarkdown({ component, options, states: stateNames, captures, verdict, fonts: fontsUsed, browser: environment.browser, previous });
   writeFileSync(path.join(out, "summary.md"), summary);
   writeFileSync(path.join(out, "summary.json"), JSON.stringify({
-    component: component.id, matrix: matrixName(options, stateNames, Object.keys(component.states)), pass: verdict.pass, problems: verdict.problems,
+    component: component.id, environment, matrix,
+    pass: verdict.pass, problems: verdict.problems, rasterOnly, shiftedCompares,
     captures: captures.map(({ record, ...rest }) => { void record; return rest; }),
   }, null, 2) + "\n");
   process.stdout.write(summary);

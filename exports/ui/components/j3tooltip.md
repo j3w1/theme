@@ -1,8 +1,10 @@
 # @j3w1/ui 5.0.0-alpha.0 — J3Tooltip
 
-Theme 4.0.0 · Overlays > Floating
+Theme 5.0.0-alpha.0 · Overlays > Floating
 
 [Documentation](https://j3w1.github.io/theme/components/j3tooltip/)
+
+Provide an extra hint for a control whose name already makes sense.
 
 ## Example
 
@@ -29,6 +31,24 @@ function copy() {
   </p>
 </template>
 ```
+
+## Usage
+
+Hover briefly or focus the child to reveal the hint. Escape dismisses it. Use a popover for interactive content.
+
+### Do and don't
+
+- Do: Keep tooltips to 1–4 words and pair icon-only buttons with shortcut hints.
+- Don't: Don’t put links, buttons, or critical error messages inside a tooltip.
+
+### On phones
+
+Tap or focus the trigger to read the hint without hovering.
+
+## States
+
+- Visible (#0d0707)
+- With shortcut
 
 ## Keyboard
 
@@ -65,3 +85,8 @@ Import from `@j3w1/ui`.
 - `--v5-motion-motion-ease`
 - `--v5-motion-motion-fast`
 - `--v5-size-hair`
+
+## Related
+
+- [J3Popover](https://j3w1.github.io/theme/components/j3popover/)
+- J3HoverCard

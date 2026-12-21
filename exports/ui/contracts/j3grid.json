@@ -4,7 +4,7 @@
     "name": "@j3w1/ui",
     "version": "5.0.0-alpha.0"
   },
-  "version": "4.0.0",
+  "version": "5.0.0-alpha.0",
   "component": {
     "id": "j3grid",
     "name": "J3Grid",
@@ -51,6 +51,21 @@
     "tokens": [
       "--v5-size-gap"
     ],
+    "purpose": "Lay out equally important summaries in columns.",
+    "usage": "Use a minimum width to allow columns to wrap automatically. A fixed count works when every cell is short.",
+    "onPhones": "Columns fall back to one when their minimum width no longer fits.",
+    "doAndDont": {
+      "do": [],
+      "dont": []
+    },
+    "states": [
+      "The component has one state; the examples above show it."
+    ],
+    "related": [
+      "j3stack",
+      "j3cluster"
+    ],
+    "change": null,
     "keyboard": "The layout adds no tab stop. Its children keep their own keyboard behavior and source order.",
     "accessibility": "Arranges children in equal columns without adding a role or landmark. Reading and focus order follow the source. Columns take a count (a number or a string of digits) or a grid template; a min above 0 makes as many columns of at least that many pixels as fit. Cells may shrink below their content width. The gap defaults to v5.size.gap; gap and padding take pixels. Selection follows the provider and defaults to on for content.",
     "docsUrl": "https://j3w1.github.io/theme/components/j3grid/",

@@ -73,8 +73,48 @@ const emitPackageStyles = (): Plugin => ({
   },
 });
 
+const WORKER_SRC_RE = /new\s+Worker\(\s*new\s+URL\(\s*["']\.\.\/primitives\/regex-worker\.ts["']\s*,\s*import\.meta\.url\s*\)\s*,\s*\{\s*type:\s*["']module["']\s*\}\s*\)/g;
+const WORKER_PLACEHOLDER = "__J3_REGEX_WORKER_CTOR__()";
+const WORKER_DIST_EXPR = 'new Worker(new URL("./regex-worker.js", import.meta.url), { type: "module" })';
+
+const emitRegexWorker = (): Plugin => ({
+  name: "j3w1-emit-regex-worker",
+  apply: "build",
+  enforce: "pre",
+  transform(code, id) {
+    if (!id.endsWith("/src/metadata/code-editor.ts") && !id.endsWith("\\src\\metadata\\code-editor.ts")) {
+      return null;
+    }
+    if (!WORKER_SRC_RE.test(code)) return null;
+    WORKER_SRC_RE.lastIndex = 0;
+    return { code: code.replace(WORKER_SRC_RE, WORKER_PLACEHOLDER), map: null };
+  },
+  renderChunk(code) {
+    if (!code.includes(WORKER_PLACEHOLDER)) return null;
+    return { code: code.replaceAll(WORKER_PLACEHOLDER, WORKER_DIST_EXPR), map: null };
+  },
+  async closeBundle() {
+    await viteBuild({
+      configFile: false,
+      root: pkgRoot,
+      logLevel: "silent",
+      build: {
+        outDir: "dist",
+        emptyOutDir: false,
+        sourcemap: false,
+        minify: true,
+        lib: {
+          entry: path.resolve(pkgRoot, "src/primitives/regex-worker.ts"),
+          formats: ["es"],
+          fileName: () => "regex-worker.js",
+        },
+      },
+    });
+  },
+});
+
 export default defineConfig({
-  plugins: [vue(), emitPackageStyles()],
+  plugins: [emitRegexWorker(), vue(), emitPackageStyles()],
   build: {
     outDir: "dist",
     emptyOutDir: true,
@@ -92,6 +132,9 @@ export default defineConfig({
     },
     rollupOptions: {
       external: ["vue", /^pdfjs-dist(?:\/|$)/, "shiki", /^shiki\//],
+      // Metadata modules define top-level *Metadata objects that read *Defaults.<prop>; without this,
+      // Rollup retains dead *Defaults objects and bare property reads in dist/index.js, bloating single-component imports.
+      treeshake: { propertyReadSideEffects: false },
     },
   },
 });

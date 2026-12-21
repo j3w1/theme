@@ -1,8 +1,10 @@
 # @j3w1/ui 5.0.0-alpha.0 — J3Provider
 
-Theme 4.0.0 · Layout > Page
+Theme 5.0.0-alpha.0 · Layout > Page
 
 [Documentation](https://j3w1.github.io/theme/components/j3provider/)
+
+Set shared defaults for a subtree without changing every child.
 
 ## Example
 
@@ -23,6 +25,29 @@ const content = useSelectable("content");
   </J3Provider>
 </template>
 ```
+
+## Usage
+
+Explicit child settings take precedence. Editable values stay selectable. Reduced motion can be forced locally.
+
+### Do and don't
+
+- Do: Mount one root J3Provider at app entry and nest a second only where a pane needs different defaults.
+- Don't: Don’t prop-drill
+- Don't: selectable
+- Don't: and
+- Don't: motion
+- Don't: manually through 20 leaf components.
+
+### On phones
+
+Keep motion and selection preferences on the outer provider so nested panels share them.
+
+## States
+
+- Chrome scope (false)
+- Content scope (true)
+- Reduced motion forced
 
 ## Keyboard
 
@@ -62,3 +87,9 @@ Import from `@j3w1/ui`.
 - `--selection`
 - `--selection-inactive`
 - `--v5-type-font-panel`
+
+## Related
+
+- [J3Page](https://j3w1.github.io/theme/components/j3page/)
+- [J3PageHeader](https://j3w1.github.io/theme/components/j3pageheader/)
+- J3Panel

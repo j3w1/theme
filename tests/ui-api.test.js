@@ -9,7 +9,7 @@ import { repoRoot } from "../scripts/lib/fs.mjs";
 test("UI API tables and catalogue regenerate together and report drift without writing", async (t) => {
   const root = await mkdtemp(join(tmpdir(), "theme-ui-"));
   t.after(() => rm(root, { recursive: true, force: true }));
-  for (const file of ["schemas/ui-contract.mjs", "scripts/lib/ui-rules.mjs", "scripts/lib/fs.mjs", "scripts/lib/ui-metadata.mjs", "packages/ui/src/metadata", "packages/ui/src/styles", "packages/ui/examples"]) {
+  for (const file of ["schemas/ui-contract.mjs", "scripts/lib/ui-rules.mjs", "scripts/lib/ui-page-text.mjs", "scripts/lib/fs.mjs", "scripts/lib/ui-metadata.mjs", "packages/ui/src/metadata", "packages/ui/src/styles", "packages/ui/examples"]) {
     await cp(join(repoRoot, file), join(root, file), { recursive: true });
   }
   await symlink(join(repoRoot, "node_modules"), join(root, "node_modules"), "junction");
@@ -25,8 +25,54 @@ test("UI API tables and catalogue regenerate together and report drift without w
   const names = [
     "J3Provider", "J3ScrollArea", "J3Stack", "J3Cluster", "J3Grid", "J3Icon", "J3Kbd", "J3Match", "J3Button",
     // C1 components (C1 coordinator).
+    "J3Field", "J3Fieldset",
+    "J3Checkbox", "J3Switch",
+    "J3TextField", "J3Textarea",
+    "J3NumberField", "J3SearchField",
+    "J3Wizard",
+    "J3RadioGroup", "J3Segmented",
+    "J3FileInput",
+    "J3CopyButton",
+    "J3ToggleButton", "J3ButtonGroup",
+    "J3Select",
+    "J3TimePicker",
+    "J3Range", "J3RangeSlider",
+    "J3Multiselect",
+    "J3TagInput", "J3InlineEdit",
+    "J3DatePicker",
+    "J3ColorField",
     "J3VirtualList", "J3Status", "J3Thumbnail", "J3Tooltip", "J3Popover",
     // C2 components (C2 coordinator).
+    "J3Text", "J3RelativeTime",
+    "J3Splitter",
+    "J3Page", "J3PageHeader",
+    "J3CommandPalette",
+    "J3Tabs",
+    "J3AppBar",
+    "J3Disclosure", "J3Tree",
+    // C3 components (C3 coordinator).
+    "J3Badge", "J3Chip", "J3Avatar",
+    "J3Skeleton", "J3LoadingIndicator", "J3Progress", "J3RouteProgress",
+    "J3Money", "J3CurrencyCoin",
+    "J3EmptyState", "J3ErrorState", "J3WaitState",
+    "J3Stat", "J3StatList", "J3DescriptionList",
+    "J3Timeline", "J3Board",
+    "J3Alert", "J3Banner", "J3Toast",
+    "J3Chart",
+    "J3ListRow", "J3ActivityRow",
+    "J3Sparkline",
+    "J3StackBar", "J3Gauge", "J3Latency",
+    // C5 components (C5 coordinator).
+    "J3PlatformMark",
+    "J3BarcodeLabel",
+    // C6 components (C5/C6 coordinator).
+    "J3Code", "J3DiffView", "J3Terminal",
+    "J3CodeEditor", "J3EditorSearch",
+    "J3LogViewer", "J3JsonViewer", "J3Diagnostics", "J3ExampleFrame",
+    // C2 components (C2 coordinator), appended.
+    "J3SkipLink", "J3Breadcrumbs",
+    // C4 components (C4 coordinator).
+    "J3MessageList", "J3MessageBubble",
   ];
   const twinPaths = names.map((name) => `exports/ui/components/${name.toLowerCase()}.md`);
   const briefPaths = names.map((name) => `exports/ui/briefs/${name.toLowerCase()}.md`);
@@ -38,7 +84,7 @@ test("UI API tables and catalogue regenerate together and report drift without w
   }
   assert.deepEqual((await run(true)).orphans, strays);
   assert.deepEqual((await run(true)).changed.sort(),
-    [api, json, ...twinPaths, "exports/llms.txt", "exports/llms-full.txt", "exports/ui/focus.md", ...briefPaths, ...contractPaths].sort());
+    [api, json, "exports/ui/pages.json", ...twinPaths, "exports/llms.txt", "exports/llms-full.txt", "exports/ui/focus.md", ...briefPaths, ...contractPaths].sort());
   await run(false);
   for (const path of strays) await assert.rejects(readFile(join(root, path)), { code: "ENOENT" });
   for (const path of [...briefPaths, ...contractPaths]) assert.ok((await readFile(join(root, path))).length);
@@ -46,7 +92,7 @@ test("UI API tables and catalogue regenerate together and report drift without w
   const tables = await read(api);
   assert.ok(tables.startsWith(`# ${pkg.name} ${pkg.version} `));
   assert.deepEqual(JSON.parse(await read(json)).package, pkg);
-  assert.ok(tables.includes("Theme 1.0.0"));
+  assert.ok(tables.includes(`Theme ${pkg.version}`));
   assert.ok(tables.includes('| `variant` | `"primary" \\| "secondary" \\| "tertiary" \\| "danger"` | No | `"secondary"` |'));
   assert.ok(tables.includes('| `disabled` | `boolean` | No | `false` |'));
   assert.ok(tables.includes('| `click` | `event: MouseEvent` |'));

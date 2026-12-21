@@ -1,0 +1,150 @@
+{
+  "schemaVersion": 1,
+  "package": {
+    "name": "@j3w1/ui",
+    "version": "5.0.0-alpha.0"
+  },
+  "version": "5.0.0-alpha.0",
+  "component": {
+    "id": "j3codeeditor",
+    "name": "J3CodeEditor",
+    "import": "@j3w1/ui",
+    "group": "Developer tools > Code",
+    "props": {
+      "modelValue": {
+        "type": "string",
+        "required": false
+      },
+      "language": {
+        "type": "string",
+        "required": false
+      },
+      "label": {
+        "type": "string",
+        "required": false
+      },
+      "readonly": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "disabled": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "rows": {
+        "type": "number",
+        "required": false,
+        "default": 8
+      },
+      "markers": {
+        "type": "J3CodeEditorMarkers",
+        "required": false
+      },
+      "activeLine": {
+        "type": "number",
+        "required": false
+      },
+      "wrap": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "selectable": {
+        "type": "boolean | \"all\"",
+        "required": false
+      }
+    },
+    "slots": {
+      "toolbar": {
+        "props": []
+      }
+    },
+    "events": {
+      "update:modelValue": {
+        "payload": [
+          "value: string"
+        ]
+      },
+      "save": {
+        "payload": [
+          "value: string"
+        ]
+      }
+    },
+    "methods": {
+      "focus": {
+        "parameters": [],
+        "returns": "void"
+      }
+    },
+    "tokens": [
+      "--color-v5-active",
+      "--color-v5-bright",
+      "--color-v5-canvas",
+      "--color-v5-danger",
+      "--color-v5-disabled-border",
+      "--color-v5-edge",
+      "--color-v5-gold",
+      "--color-v5-green",
+      "--color-v5-heading",
+      "--color-v5-hover",
+      "--color-v5-line",
+      "--color-v5-money-out",
+      "--color-v5-muted",
+      "--color-v5-select",
+      "--color-v5-sky",
+      "--color-v5-subtle",
+      "--color-v5-syntax-bracket",
+      "--color-v5-syntax-comment",
+      "--color-v5-syntax-function",
+      "--color-v5-syntax-keyword",
+      "--color-v5-syntax-number",
+      "--color-v5-syntax-operator",
+      "--color-v5-syntax-plain",
+      "--color-v5-syntax-property",
+      "--color-v5-syntax-punctuation",
+      "--color-v5-syntax-string",
+      "--color-v5-syntax-tag",
+      "--color-v5-syntax-type",
+      "--color-v5-text",
+      "--v5-motion-motion-ease",
+      "--v5-motion-motion-fast",
+      "--v5-size-gap",
+      "--v5-size-hair",
+      "--v5-size-space-16",
+      "--v5-size-space-4",
+      "--v5-state-disabled-opacity",
+      "--v5-type-font-caption",
+      "--v5-type-font-ui",
+      "--v5-type-leading-ui",
+      "--v5-type-mono"
+    ],
+    "purpose": "Edit a small source file while keeping search and copy nearby.",
+    "usage": "Use Find to step through matches. Control or Command plus S emits save with the current source. The parent handles persistence.",
+    "onPhones": "Lines stay whole. Swipe sideways for long ones and scroll down for longer files.",
+    "doAndDont": {
+      "do": [
+        "Pair J3CodeEditor with J3EditorSearch and J3Diagnostics for complete code workflows."
+      ],
+      "dont": [
+        "Don’t inject light editor themes or dim grey comments below 4.50:1 contrast."
+      ]
+    },
+    "states": [
+      "Editable (#000)",
+      "Read-only"
+    ],
+    "related": [
+      "j3code",
+      "j3editorsearch",
+      "j3diffview"
+    ],
+    "change": null,
+    "keyboard": "Tab moves through toolbar actions (any toolbar slot controls, Find, Copy source), the scrolling viewport when lines overflow, and the editable textarea. Pressing Find toggles the inline J3EditorSearch bar and moves focus to the Find input; entering a query, toggling modes, or pressing Enter / Shift+Enter selects the current match in the textarea and scrolls the outer J3ScrollArea to reveal offscreen hits while keeping focus in Find, and Escape or Close closes the bar and restores focus to the textarea (or the Find button when disabled). Control or Command plus S inside the textarea prevents browser save and emits save with the current source string.",
+    "accessibility": "Pairs an aria-hidden painted code overlay with a native spellcheck-off textarea inside J3ScrollArea named by label (default \"Source\"). Uses approved v5 roles on true-black canvas with a 1 px v5 edge border that turns v5 active red on focus (no outline, no resize grip), tabular 12 / 20 px mono rows (D-061 rem products with Analyst A80 20 px floor on textarea and wrapped paint lines so caret and overlay align across text scales), active-line lift on v5 hover, 36 px gutter line numbers with severity markers (× error in danger, ! warning in gold, i info in sky, ▾ block-open fold mark) paired with wavy or dotted line underlines, and quiet leading-space indent guides in v5 line colour. Inline search supports full-Unicode literal matching and native JS regular expressions without the u flag (matching v1.38, guarded against runaway backtracking, time, and match-count limits so incomplete runs disable Replace All); replacements preserve untouched CRLF line endings while direct typing/pasting emits the native textarea's LF-normalised value. Read-only mode shows the Read-only lock tag, keeps syntax colours and copy, and passes readonly to the embedded search bar so replace actions are disabled; disabled mode fades the editor view to 38 % with the disabled border and not-allowed cursor. Syntax highlighting loads lazily through the @j3w1/ui/code registry without bundling Shiki into the main entry, rendering plain text immediately on SSR and fallback. Selection defaults to on for editor content while toolbar chrome stays non-selectable.",
+    "docsUrl": "https://j3w1.github.io/theme/components/j3codeeditor/",
+    "markdownUrl": "https://j3w1.github.io/theme/components/j3codeeditor.md"
+  }
+}

@@ -1,14 +1,11 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { readUiStyles } from "./helpers/styles";
 import { mount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
 import { createSSRApp, defineComponent, h, KeepAlive, nextTick, ref } from "vue";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { J3Popover, J3Provider } from "../src/index";
+import { J3Button, J3ButtonGroup, J3Popover, J3Provider } from "../src/index";
 import { headOf, POPUP_MARGIN, POPUP_MAX_WIDTH, popupPlace, popupWidth } from "../src/primitives/popup";
 
-const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const view = { x: 0, y: 0, width: 800, height: 600 };
 const rect = (top: number, left: number, height = 24, width = 80) => ({ top, left, height, width, bottom: top + height, right: left + width });
 
@@ -111,7 +108,24 @@ it("renders a J3Button trigger with the label, a chevron, aria-expanded and aria
   expect(button.attributes("aria-expanded")).toBe("false");
   expect(button.attributes("aria-controls")).toMatch(/.+/);
   expect(button.get("svg.j3-popover-chevron").attributes("aria-hidden")).toBe("true");
+  expect(button.find(".j3-badge").exists()).toBe(false);
   expect(panelOf()).toBeNull();
+});
+
+it("renders a J3Badge inside the default trigger when count is set, including 0, and formats numbers", () => {
+  const counted = mountPopover({ label: "Filters", count: 3 });
+  const badge = counted.get(".j3-popover-trigger > button.j3-button > .j3-button-label > .j3-badge");
+  expect(badge.text()).toBe("3");
+  expect(badge.attributes("data-j3-cmp")).toBe("J3Badge");
+
+  const zero = mountPopover({ label: "Filters", count: 0 });
+  expect(zero.get(".j3-popover-trigger .j3-badge").text()).toBe("0");
+
+  const grouped = mountPopover({ label: "Filters", count: 1200 });
+  expect(grouped.get(".j3-popover-trigger .j3-badge").text()).toBe("1,200");
+
+  const textCount = mountPopover({ label: "Filters", count: "99+" });
+  expect(textCount.get(".j3-popover-trigger .j3-badge").text()).toBe("99+");
 });
 
 it("opens a named group panel in the top layer, joined to the framed trigger, and focuses its first button", async () => {
@@ -379,6 +393,63 @@ it("on a coarse pointer is a bottom sheet with no join, and leaves an input unfo
   expect(document.activeElement).toBe(panel);
 });
 
+it("as a sheet shows a hidden scrim just under the panel, which takes the dim's press and closes it on its own click", async () => {
+  coarse = true;
+  const shown: Element[] = [];
+  Object.assign(HTMLElement.prototype, { showPopover(this: HTMLElement) { open.add(this); shown.push(this); } });
+  const wrapper = mountPopover();
+  const button = wrapper.get("button.j3-button");
+  await button.trigger("click");
+  await nextTick();
+  const panel = panelOf()!;
+  const scrim = panel.querySelector<HTMLElement>(":scope > .j3-popover-scrim")!;
+  expect(scrim.getAttribute("popover")).toBe("manual");
+  expect(scrim.getAttribute("aria-hidden")).toBe("true");
+  expect(scrim.hasAttribute("data-j3-scrim")).toBe(true);
+  expect(scrim.childNodes.length).toBe(0);
+  // Shown first, so the panel lies above it in the top layer.
+  expect(shown).toEqual([scrim, panel]);
+  expect(document.activeElement).toBe(panel.querySelector("button.done"));
+  // Its press neither moves focus nor bubbles; only its click closes, and focus goes back to the trigger.
+  const heard: string[] = [];
+  panel.addEventListener("pointerdown", () => heard.push("pointerdown"));
+  panel.addEventListener("click", () => heard.push("click"));
+  const down = new Event("pointerdown", { bubbles: true, cancelable: true });
+  scrim.dispatchEvent(down);
+  expect(down.defaultPrevented).toBe(true);
+  await nextTick();
+  expect(wrapper.emitted("update:open")).toEqual([[true]]);
+  scrim.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+  await nextTick();
+  expect(heard).toEqual([]);
+  expect(wrapper.emitted("update:open")).toEqual([[true], [false]]);
+  expect(document.activeElement).toBe(button.element);
+});
+
+it("as a sheet keeps swallowing the dim's press and click while it fades out, without closing again", async () => {
+  coarse = true;
+  // The real Transition, so the panel stays in the page while it leaves.
+  const wrapper = mount(J3Popover, { props: { label: "Shipment" }, slots: { default: content }, attachTo: document.body, global: { stubs: { transition: false } } });
+  await wrapper.get("button.j3-button").trigger("click");
+  await nextTick();
+  const panel = panelOf()!;
+  const scrim = panel.querySelector<HTMLElement>(":scope > .j3-popover-scrim")!;
+  const heard: string[] = [];
+  for (const type of ["pointerdown", "touchstart", "click"]) wrapper.element.addEventListener(type, () => heard.push(type));
+  // Closed from outside the scrim (as Escape or the slot's close does), the panel and its scrim stay while they fade.
+  await wrapper.setProps({ open: false });
+  await nextTick();
+  expect(scrim.isConnected).toBe(true);
+  const down = new Event("pointerdown", { bubbles: true, cancelable: true });
+  scrim.dispatchEvent(down);
+  scrim.dispatchEvent(new Event("touchstart", { bubbles: true }));
+  scrim.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+  await nextTick();
+  expect(down.defaultPrevented).toBe(true);
+  expect(heard).toEqual([]);
+  expect(wrapper.emitted("update:open")).toEqual([[true]]);
+});
+
 it("follows the provider's selection on the panel", async () => {
   const off = mount(J3Provider, { props: { selectable: false }, slots: { default: () => h(J3Popover, { label: "Hint", open: true }, () => "Text") } });
   await nextTick();
@@ -390,14 +461,14 @@ it("follows the provider's selection on the panel", async () => {
 
 it("renders on the server: a closed trigger with no panel, and an open one with a manual popover panel", async () => {
   const closed = await renderToString(createSSRApp({ render: () => h(J3Popover, { label: "Shipment" }, () => "Text") }));
-  expect(closed).toMatch(/^<div class="j3-popover" data-j3-cmp="J3Popover"><div class="j3-popover-trigger"><!--\[--><button type="button" class="j3-button j3-button--secondary" data-j3-selectable="true" aria-expanded="false" aria-controls="[^"]+"><!--\[-->Shipment<svg class="j3-popover-chevron"[^>]*>.*<\/svg><!--\]--><\/button><!--\]--><\/div><!--v-if--><\/div>$/);
+  expect(closed).toMatch(/^<div class="j3-popover" data-j3-cmp="J3Popover"><div class="j3-popover-trigger"><!--\[--><button type="button" class="j3-button j3-button--secondary" data-j3-selectable="true" aria-expanded="false" aria-controls="[^"]+"><span class="j3-button-label"><!--\[-->Shipment<svg class="j3-popover-chevron"[^>]*>.*<\/svg><!--\]--><\/span><\/button><!--\]--><\/div><!--v-if--><\/div>$/);
   const shown = await renderToString(createSSRApp({ render: () => h(J3Popover, { label: "Shipment", open: true }, () => "Text") }));
   expect(shown).toMatch(/<div id="([^"]+)" popover="manual" class="j3-popover-panel" role="group" aria-label="Shipment" tabindex="-1" data-j3-selectable="true">/);
   expect(shown).toContain("Text");
 });
 
 it("draws the overlay look from v5 roles only", () => {
-  const css = readFileSync(path.join(pkgRoot, "src/styles/index.css"), "utf8");
+  const css = readUiStyles();
   const start = css.indexOf(".j3-popover > .j3-popover-panel {");
   expect(start).toBeGreaterThan(-1);
   const block = css.slice(start, css.indexOf("}", start));
@@ -410,9 +481,33 @@ it("draws the overlay look from v5 roles only", () => {
   expect(block).toContain(`max-width: min(${POPUP_MAX_WIDTH}px, calc(100vw - ${2 * POPUP_MARGIN}px));`);
   expect(css).toContain(".j3-popover > .j3-popover-trigger [data-j3-join] { border-color: var(--color-v5-control) !important; }");
   expect(css).toContain(".j3-popover > .j3-popover-panel[data-sheet]::backdrop { background: var(--color-v5-backdrop); }");
-  expect(css).toContain(".j3-popover :hover:not(:disabled) > .j3-popover-chevron { color: var(--color-v5-bright); }");
-  expect(css).toContain('.j3-popover [aria-expanded="true"]:not(:disabled) > .j3-popover-chevron { color: var(--color-v5-active); }');
+  expect(css).toContain(".j3-popover :hover:not(:disabled) > .j3-button-label > .j3-popover-chevron { color: var(--color-v5-bright); }");
+  expect(css).toContain('.j3-popover [aria-expanded="true"]:not(:disabled) > .j3-button-label > .j3-popover-chevron { color: var(--color-v5-active); }');
   expect(css).not.toContain(":disabled > .j3-popover-chevron");
+  expect(css).not.toContain(":disabled > .j3-button-label > .j3-popover-chevron");
   expect(css).toContain(".j3-popover > .j3-popover-panel[data-sheet] { translate: none !important; }");
   expect(css.slice(css.indexOf("/* J3Popover:"))).not.toMatch(/#[0-9a-f]{3,8}\b/i);
+});
+
+it("keeps its trigger's chevron state styling inside a J3ButtonGroup (#430 review a5)", async () => {
+  // A popover is not a joined-row member: its trigger's chevron stays directly inside .j3-button-label,
+  // beside the label text, where the hover, open and rotation selectors match, and buttons in its panel
+  // get no grouped text box either.
+  const row = mount(J3ButtonGroup, {
+    props: { label: "Row" },
+    slots: { default: () => [h(J3Button, null, () => "Save"), h(J3Popover, { label: "More", open: true }, () => h(J3Button, null, () => "Inside"))] },
+    attachTo: document.body,
+  });
+  await nextTick();
+  const chevron = row.get(".j3-popover-chevron").element;
+  expect(chevron.parentElement?.classList.contains("j3-button-label")).toBe(true);
+  expect(chevron.matches('.j3-popover [aria-expanded="true"] > .j3-button-label > .j3-popover-chevron')).toBe(true);
+  const trigger = chevron.closest("button");
+  expect(trigger?.querySelector(".j3-button-text")).toBeNull();
+  const inside = [...document.querySelectorAll(".j3-popover-panel button")];
+  expect(inside.length).toBe(1);
+  expect(inside[0].querySelector(".j3-button-text")).toBeNull();
+  const member = row.findAll("button").find(button => button.text() === "Save");
+  expect(member?.find(".j3-button-label > .j3-button-text").exists()).toBe(true);
+  row.unmount();
 });
