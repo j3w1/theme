@@ -2252,69 +2252,76 @@ test("A117 #4: A48, D-076, and A54 ignore a value difference only when a ruled v
   assert.equal(nestedScopeGetterCalls, 0, "nested scope getter must never be invoked (a4.2)");
   assert.ok(nestedScopeVerdict.problems.some(p => p.includes("Invalid allow-list entry at index 0")));
 
-  // Judge reads only the frozen snapshot during matching (zero live Proxy reads during matching) and handles revoked Proxies without throwing (a4.1).
-  let proxyGetCalls = 0;
+  // Judge rejects Proxy containers and nested Proxies (zero Proxy traps invoked), sparse allow arrays, non-string rulings, and independent contradictory equal-rect facts (a4.1, a5.1-a5.4, a6.1-a6.4).
+  let proxyPinTrapCalls = 0;
   const targetPin = { v138Size: "400x200", kitSize: "400x200", v138Sha256: "1".repeat(64), kitSha256: "2".repeat(64), changed: 12, maxChannelDelta: 1 };
   const proxyPin = new Proxy(targetPin, {
-    get(target, prop, receiver) {
-      proxyGetCalls++;
-      return Reflect.get(target, prop, receiver);
-    },
+    get(target, prop, receiver) { proxyPinTrapCalls++; return Reflect.get(target, prop, receiver); },
+    ownKeys(target) { proxyPinTrapCalls++; return Reflect.ownKeys(target); },
+    getOwnPropertyDescriptor(target, prop) { proxyPinTrapCalls++; return Reflect.getOwnPropertyDescriptor(target, prop); },
   });
-  const proxyAllow = [{ ruling: "A116 proxied pin", state: "rest", pixels: { "w412-touch-dpr1-s1.3": proxyPin } }];
-  const proxyVerdict = judge(
-    [mkCap({ dpr: 1, changed: 12, maxChannelDelta: 1, differences: [] }), mkCap({ dpr: 1, changed: 12, maxChannelDelta: 1, differences: [] })],
-    proxyAllow,
+  const proxyPinVerdict = judge(
+    [mkCap({ dpr: 1, changed: 12, maxChannelDelta: 1, differences: [] })],
+    [{ ruling: "A116 proxied pin", state: "rest", pixels: { "w412-touch-dpr1-s1.3": proxyPin } }],
     ["rest"],
   );
-  assert.equal(proxyVerdict.pass, true);
-  assert.equal(proxyGetCalls, 0, "snapshotPlainData uses descriptors and judge matches on the frozen snapshot (zero Proxy get traps)");
+  assert.equal(proxyPinVerdict.pass, false, "nested Proxy pin is rejected as non-plain data");
+  assert.equal(proxyPinTrapCalls, 0, "zero Proxy traps invoked on nested Proxy pin");
+  assert.ok(proxyPinVerdict.problems.includes("Invalid allow-list entry at index 0"));
+
   const { proxy: revokedEntry, revoke } = Proxy.revocable({ ruling: "A116 revoked" }, {});
   revoke();
   const revokedVerdict = judge([mkCap({ dpr: 1, changed: 0, maxChannelDelta: 0, differences: [] })], [revokedEntry], ["rest"]);
   assert.equal(revokedVerdict.pass, false, "revoked Proxy entry fails closed without throwing");
-  assert.ok(revokedVerdict.problems.some(p => p.includes("Invalid allow-list entry at index 0")));
+  assert.ok(revokedVerdict.problems.includes("Invalid allow-list entry at index 0"));
 
-  // Guarded allow-list container checks: revoked array Proxy, lying-length Proxy, mid-loop truncation, nested array length get, non-string ruling, and contradictory equal-rect facts (a5.1-a5.4).
   const { proxy: revokedAllow, revoke: revokeAllow } = Proxy.revocable([exactAllow], {});
   revokeAllow();
   const revokedAllowVerdict = judge([mkCap({ dpr: 1, changed: 0, maxChannelDelta: 0, differences: [] })], revokedAllow, ["rest"]);
   assert.equal(revokedAllowVerdict.pass, false, "revoked array Proxy fails closed without throwing");
   assert.ok(revokedAllowVerdict.problems.includes("Invalid allow-list container"));
-  const lyingLengthAllow = new Proxy([exactAllow], {
+
+  let hidingProxyTraps = 0;
+  const hidingAllow = new Proxy([exactAllow], {
+    ownKeys() { hidingProxyTraps++; return ["length"]; },
+    getOwnPropertyDescriptor(target, prop) {
+      hidingProxyTraps++;
+      if (prop === "length") return { value: 0, writable: true, enumerable: false, configurable: false };
+      return undefined;
+    },
     get(target, prop, receiver) {
+      hidingProxyTraps++;
       if (prop === "length") return 0;
       return Reflect.get(target, prop, receiver);
     },
   });
-  const lyingLenVerdict = judge([mkCap({ dpr: 1, changed: 0, maxChannelDelta: 0, differences: [] })], lyingLengthAllow, ["rest"]);
-  assert.equal(lyingLenVerdict.pass, false, "lying-length array Proxy cannot skip stale entry");
-  assert.ok(lyingLenVerdict.problems.some(p => p.includes("Stale allow-list entry")));
-  const truncatingAllow = [];
-  const truncatingSlot = new Proxy({ ruling: "A113 slot0", state: "rest", part: "root", property: "color", v138: "a", kit: "b" }, {
-    ownKeys(target) {
-      truncatingAllow.length = 1;
-      return Reflect.ownKeys(target);
-    },
-  });
-  truncatingAllow.push(truncatingSlot, exactAllow);
-  const truncVerdict = judge([mkCap({ dpr: 1, changed: 0, maxChannelDelta: 0, differences: [] })], truncatingAllow, ["rest"]);
-  assert.equal(truncVerdict.pass, false, "mid-loop array truncation cannot drop later stale slots");
-  assert.equal(truncVerdict.stale.length, 2, "both snapshotted slots are evaluated even if slot 0 truncates allow");
-  let nestedArrGetCalls = 0;
+  const hidingVerdict = judge([mkCap({ dpr: 1, changed: 0, maxChannelDelta: 0, differences: [] })], hidingAllow, ["rest"]);
+  assert.equal(hidingVerdict.pass, false, "hiding-slot array Proxy cannot silently drop stale entries (a6.1)");
+  assert.equal(hidingProxyTraps, 0, "zero Proxy traps invoked on array Proxy container");
+  assert.ok(hidingVerdict.problems.includes("Invalid allow-list container"));
+
+  const sparseAllow = new Array(5);
+  sparseAllow[0] = exactAllow;
+  const sparseVerdict = judge([mkCap({ dpr: 1, changed: 0, maxChannelDelta: 0, differences: [] })], sparseAllow, ["rest"]);
+  assert.equal(sparseVerdict.pass, false, "sparse allow array rejected before slot traversal (a6.2)");
+  assert.deepEqual(sparseVerdict.problems, ["Invalid allow-list container"]);
+
+  let nestedArrTrapCalls = 0;
   const proxiedStates = new Proxy(["rest"], {
-    get(target, prop, receiver) {
-      nestedArrGetCalls++;
-      return Reflect.get(target, prop, receiver);
-    },
+    get(target, prop, receiver) { nestedArrTrapCalls++; return Reflect.get(target, prop, receiver); },
+    ownKeys(target) { nestedArrTrapCalls++; return Reflect.ownKeys(target); },
+    getOwnPropertyDescriptor(target, prop) { nestedArrTrapCalls++; return Reflect.getOwnPropertyDescriptor(target, prop); },
   });
   const proxiedScopeVerdict = judge(
     [mkCap({ dpr: 1, changed: 0, maxChannelDelta: 0, differences: [] })],
     [{ id: "a50-proxied", kind: "named", ruling: "A50", cause: "test", removalTrigger: 1, scope: { states: proxiedStates } }],
     ["rest"],
   );
-  assert.equal(proxiedScopeVerdict.pass, true);
-  assert.equal(nestedArrGetCalls, 0, "snapshotPlainData reads nested array length via descriptor with zero Proxy get traps (a5.2)");
+  assert.equal(proxiedScopeVerdict.pass, false, "nested Proxy array in scope is rejected (a6.1/a6.3)");
+  assert.equal(nestedArrTrapCalls, 0, "zero Proxy traps invoked on nested Proxy array");
+  assert.ok(proxiedScopeVerdict.problems.includes("Invalid allow-list entry at index 0"));
+  assert.throws(() => parityLib.snapshotPlainData(proxiedStates, "scope.states"), Refusal, "snapshotPlainData refuses Proxy directly with Refusal (a6.3)");
+
   const badRulingObj = Object.create(null);
   badRulingObj.toString = null;
   badRulingObj.valueOf = null;
@@ -2325,14 +2332,22 @@ test("A117 #4: A48, D-076, and A54 ignore a value difference only when a ruled v
   );
   assert.equal(badRulingVerdict.pass, false, "non-string ruling fails closed without throwing in stale reporting (a5.3)");
   assert.ok(badRulingVerdict.problems.includes("Invalid allow-list entry at index 0"));
-  const contraRectCap = mkCap({
-    dpr: 1,
-    changed: 12,
-    maxChannelDelta: 1,
-    rectDeltas: [{ part: "title", property: "x", v138: 0, kit: 4, delta: 4 }],
-  });
-  contraRectCap.facts.rectDifferences = ["title"];
-  assert.equal(judge([contraRectCap], [exactAllow], ["rest"]).pass, false, "contradictory rectsEqual=true with rectDifferences/rectDeltas fails live D-076 (a5.4)");
+
+  // Contradictory equal-rect facts tested independently (rectDifferences alone vs rectDeltas alone) on D-076, A48, and A54 (a5.4, a6.4).
+  for (const [label, applyContra] of [
+    ["rectDifferences-only", c => { c.facts.rectDifferences = ["title"]; }],
+    ["rectDeltas-only", c => { c.rectDeltas = [{ part: "title", property: "x", v138: 0, kit: 4, delta: 4 }]; }],
+  ]) {
+    const d076Cap = mkCap({ dpr: 1, changed: 12, maxChannelDelta: 1 });
+    applyContra(d076Cap);
+    assert.equal(judge([d076Cap], [exactAllow], ["rest"]).pass, false, `D-076 rejects ${label}`);
+    const a48Cap = mkCap({ dpr: 1.5, width: 1440, touch: false, scale: 1.3, changed: 40, maxChannelDelta: 120 });
+    applyContra(a48Cap);
+    assert.equal(judge([a48Cap], [exactAllow], ["rest"]).pass, false, `A48 rejects ${label}`);
+    const a54Cap = mkCap({ dpr: 1.5, width: 1440, touch: false, scale: 1.3, changed: 8, maxChannelDelta: 237, v138Size: "16x16", kitSize: "16x16" });
+    applyContra(a54Cap);
+    assert.equal(judge([a54Cap], [allowShift, exactAllow], ["rest"], { images: new Map([[a54Cap, { v138: basePng, kit: shift1Down }]]) }).pass, false, `A54 rejects ${label}`);
+  }
 
   // (4) Negative / fail-closed matrix across ALL three gates (D-076, A48, A54).
   const getterAllow = { state: "rest", scale: 1.3, part: "root", property: "line-height", v138: "27.04px", kit: "23.4px" };
@@ -2493,6 +2508,8 @@ test("A117 #4: A48, D-076, and A54 ignore a value difference only when a ruled v
         ],
       })],
       ["valuesEqual-true-contradiction", validSavedRow({ facts: { valuesEqual: true, rectsEqual: true, rectDifferences: [], maxChannelDelta: 1 } })],
+      ["saved-rectDifferences-only", validSavedRow({ facts: { valuesEqual: false, rectsEqual: true, rectDifferences: ["title"], maxChannelDelta: 1 } })],
+      ["saved-rectDeltas-only", validSavedRow({ rectDeltas: [{ part: "title", property: "x", v138: 0, kit: 4, delta: 4 }] })],
       ["present-property", validSavedRow({ differences: [presentDiff], allowed: [{ ...presentDiff, ruling: "A116 #4" }] })],
       ["system-font", validSavedRow({ differences: [sysFontDiff], allowed: [{ ...sysFontDiff, ruling: "A116 #4" }] })],
       ["a59-unruled-extra", validA59Row({

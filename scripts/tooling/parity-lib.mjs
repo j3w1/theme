@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { types } from "node:util";
 import { PNG } from "pngjs";
 import { parseAst } from "vite";
 
@@ -258,6 +259,7 @@ export function snapshotPlainData(root, rootWhere, maxDepth = MAX_DATA_DEPTH) {
   const clone = (value, where, depth) => {
     if (value === undefined || value === null || ["string", "number", "boolean"].includes(typeof value)) return value;
     if (typeof value !== "object") throw new Refusal(`${where} is not plain data`);
+    if (types.isProxy(value)) throw new Refusal(`${where} is not plain data`);
     if (seen.has(value)) throw new Refusal(`${where} is cyclic`);
     if (depth >= maxDepth) throw new Refusal(`${where} exceeds the maximum data depth (${maxDepth})`);
     const array = Array.isArray(value);
@@ -269,7 +271,9 @@ export function snapshotPlainData(root, rootWhere, maxDepth = MAX_DATA_DEPTH) {
       const keys = Reflect.ownKeys(value);
       if (array) {
         const lenDesc = Object.getOwnPropertyDescriptor(value, "length");
-        if (!lenDesc || !("value" in lenDesc) || typeof lenDesc.value !== "number" || !Number.isSafeInteger(lenDesc.value) || lenDesc.value < 0) {
+        if (!lenDesc || !("value" in lenDesc) || typeof lenDesc.value !== "number" ||
+          !Number.isInteger(lenDesc.value) || lenDesc.value < 0 || lenDesc.value > 0xffffffff ||
+          keys.length - 1 !== lenDesc.value) {
           throw new Refusal(`${where} is not plain data`);
         }
         const out = new Array(lenDesc.value);
@@ -1052,28 +1056,35 @@ function classifyAllowEntry(rawEntry) {
 
 /**
  * Snapshots the allow-list array container once via guarded own-property descriptors before classifying any element,
- * so revoked/lying array proxies or mid-loop truncation never throw or silently drop slots (a5.1).
+ * rejecting Proxy containers (with zero traps invoked), sparse arrays, and non-plain arrays (a5.1, a6.1, a6.2).
  */
 function snapshotAllowEntries(allow, problems) {
   let len;
   let slotDescs;
   try {
-    if (!Array.isArray(allow) || Object.getPrototypeOf(allow) !== Array.prototype) {
+    if (types.isProxy(allow) || !Array.isArray(allow) || Object.getPrototypeOf(allow) !== Array.prototype) {
       problems.push("Invalid allow-list container");
       return [];
     }
     const lenDesc = Object.getOwnPropertyDescriptor(allow, "length");
-    if (!lenDesc || !("value" in lenDesc) || typeof lenDesc.value !== "number" || !Number.isSafeInteger(lenDesc.value) || lenDesc.value < 0) {
+    if (!lenDesc || !("value" in lenDesc) || typeof lenDesc.value !== "number" ||
+      !Number.isInteger(lenDesc.value) || lenDesc.value < 0 || lenDesc.value > 0xffffffff) {
       problems.push("Invalid allow-list container");
       return [];
     }
     len = lenDesc.value;
+    let indexCount = 0;
     for (const key of Reflect.ownKeys(allow)) {
       if (key === "length") continue;
       if (typeof key !== "string" || !isArrayIndex(key) || Number(key) >= len) {
         problems.push("Invalid allow-list container");
         return [];
       }
+      indexCount += 1;
+    }
+    if (indexCount !== len) {
+      problems.push("Invalid allow-list container");
+      return [];
     }
     slotDescs = new Array(len);
     for (let i = 0; i < len; i++) {
