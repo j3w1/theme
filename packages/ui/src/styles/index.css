@@ -71,6 +71,7 @@
 @import "./components/j3alert.css";
 @import "./components/j3banner.css";
 @import "./components/j3toast.css";
+@import "./components/j3chart.css";
 @import "./components/j3table.css";
 @import "./components/j3datatable.css";
 @import "./components/j3filterbar.css";
@@ -85,3 +86,5 @@
 @import "./components/j3jsonviewer.css";
 @import "./components/j3diagnostics.css";
 @import "./components/j3exampleframe.css";
+@import "./components/j3messagebubble.css";
+@import "./components/j3messagelist.css";

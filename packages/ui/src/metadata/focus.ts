@@ -285,6 +285,16 @@ export const focusRings = {
     { part: "The Retry button", selector: "button.j3-toast-retry", ring: "J3Button" },
     { part: "The Dismiss button", selector: "button.j3-toast-close", ring: "J3Button" },
   ],
+  J3Chart: [
+    { part: "The interactive chart surface (role slider)", selector: "figure.j3-chart:not(.j3-chart--donut) > svg.j3-point", ring: { offset: -2 } },
+    { part: "The accessible data table region, when its content overflows (tabindex 0)", selector: '.j3-plot-table-wrap[tabindex="0"]', ring: { offset: -2 } },
+    { part: "The View as table toggle button", selector: "button.j3-plot-toggle", ring: "J3Button" },
+    { part: "The special-plot slider surface (multi-line, combo, waterfall, stacked, histogram, candlestick)", selector: '.j3-plot-body[role="slider"]', ring: { offset: 2 } },
+    { part: "A horizontal bar row (hbar)", selector: "button.j3-hbar", ring: { offset: -1 } },
+    { part: "A treemap tile (treemap)", selector: ".j3-treemap button", ring: { offset: -1 } },
+    { part: "The interactive donut surface (role slider, when at least one drawable slice exists)", selector: 'figure.j3-chart--donut > svg.j3-point[role="slider"]', ring: { offset: -2 } },
+    { part: "Each enabled donut legend item button (donut)", selector: ".j3-donut-key > .j3-button:not(:disabled)", ring: "J3Button" },
+  ],
   J3Table: [
     { part: "Its horizontal scroll area viewport, when columns overflow (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
   ],
@@ -344,6 +354,21 @@ export const focusRings = {
   J3ExampleFrame: [
     { part: "The Show code / Hide code toggle button", selector: "button.j3-example-frame-toggle", ring: "J3Button" },
     { part: "The Open in Playground link (when playground is set)", selector: "a.j3-example-frame-link", ring: { offset: 2 } },
+  ],
+  // C4 components (C4 coordinator).
+  J3MessageBubble: [
+    { part: "A reply quote button", selector: "button.j3-message-bubble-quote", ring: { offset: -3 } },
+    { part: "A media grid photo button", selector: "button.j3-message-bubble-media-cell", ring: { offset: -2 } },
+    { part: "A validated link card anchor", selector: "a.j3-message-bubble-link-card", ring: { offset: 2 } },
+    { part: "The forward button", selector: "button.j3-message-bubble-forward", ring: { offset: 2 } },
+    { part: "A reaction chip button", selector: "button.j3-message-bubble-reaction", ring: { offset: 2 } },
+    { part: "The Retry button on a failed message", selector: ".j3-message-bubble-failed-row > .j3-button", ring: "J3Button" },
+  ],
+  J3MessageList: [
+    { part: "Its scroll area's viewport, when the thread scrolls (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
+    { part: "The Load earlier button (when hasMore is set)", selector: "button.j3-message-list-older", ring: "J3Button" },
+    { part: "A message selection checkbox (when selection is enabled)", selector: ".j3-message-list-slot > .j3-checkbox > button.j3-checkbox-control", ring: { offset: 1 } },
+    { part: "The jump-to-latest button", selector: "button.j3-message-list-latest", ring: { offset: 2 } },
   ],
 } as const satisfies Record<string, readonly J3FocusPart[]>;
 
