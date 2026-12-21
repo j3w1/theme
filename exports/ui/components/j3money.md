@@ -44,7 +44,7 @@ Incoming funds use green and a plus sign. Outgoing funds use red and a minus sig
 
 ### On phones
 
-The currency code stays with the amount. Long integers wrap within the available width.
+Amounts stay unbroken on one line and scroll horizontally if narrower than the figure; the unit code or note wraps onto another line when space is tight.
 
 ## States
 
@@ -99,6 +99,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-money-out`
 - `--color-v5-surface`
 - `--color-v5-text`
+- `--j3-money-out-dec-mix`
 - `--v5-size-hair`
 - `--v5-size-space-2`
 - `--v5-size-space-4`

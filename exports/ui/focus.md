@@ -61,6 +61,8 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3ColorField | The open-picker button | 1 px solid v5 focus red, 1 px inside its edge |
 | J3ColorField | The saturation and value plane (while open) | 1 px solid v5 focus red, 1 px inside its edge |
 | J3ColorField | The swatches group's one tab stop: the selected swatch, else the first | 1 px solid v5 focus red, 3 px inside its edge |
+| J3SplitButton | The main action button | 1 px solid v5 focus red, 1 px inside its edge |
+| J3SplitButton | The menu trigger button | 1 px solid v5 focus red, 1 px inside its edge |
 | J3Text | none | no focusable element of its own |
 | J3RelativeTime | The time (tabindex 0) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3SkipLink | The link, shown while it has focus | 1 px solid v5 focus red, 2 px outside its edge |
@@ -76,6 +78,12 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3Tabs | The tablist's one tab stop: the selected tab, else the first enabled tab | 1 px solid v5 focus red, 3 px inside its edge |
 | J3AppBar | The version stamp (tabindex 0, while shown inline) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3AppBar | The fallback More popover trigger (when the bar overflows with no inline menu) | J3Button's ring |
+| J3Disclosure | The disclosure trigger button | 1 px solid v5 focus red, 1 px inside its edge |
+| J3Tree | The tree's one tab stop: the focused or first enabled tree item | 1 px solid v5 focus red, 3 px inside its edge |
+| J3Menu | The default trigger | J3Button's ring |
+| J3Menu | A menu item (roving tabindex) | 1 px solid v5 focus red, 1 px inside its edge |
+| J3Panel | The content, when the panel has a height and its content scrolls (the browser makes the scroller a tab stop) | 1 px solid v5 focus red, 3 px inside its edge |
+| J3Card | The link card (href) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Badge | A toggle badge (when pressed is set) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Badge | The remove button (when removable) | J3Button's ring |
 | J3Chip | A toggle chip (when pressed is set) | 1 px solid v5 focus red, 2 px outside its edge |
@@ -119,16 +127,41 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3Chart | A treemap tile (treemap) | 1 px solid v5 focus red, 1 px inside its edge |
 | J3Chart | The interactive donut surface (role slider, when at least one drawable slice exists) | 1 px solid v5 focus red, 2 px inside its edge |
 | J3Chart | Each enabled donut legend item button (donut) | J3Button's ring |
+| J3List | The reorder grip (when sortable) | J3Button's ring |
 | J3ListRow | The row action overlay (when interactive, href, or activate is set) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3ListRow | The mobile actions toggle (coarse pointer, when actions slot is set) | J3Button's ring |
 | J3ActivityRow | The row action overlay (when interactive, href, or activate is set) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3ActivityRow | The mobile actions toggle (coarse pointer, when actions slot is set) | J3Button's ring |
-| J3BalanceHero | The session privacy toggle button (in the live state) | J3Button's ring |
-| J3AmountField | The Max shortcut button (when max is set) | J3Button's ring |
-| J3AmountField | The amount input | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
-| J3AmountField | The currency selector trigger (when multiple currencies are configured) | 1 px solid v5 focus red, 2 px outside its edge |
-| J3AmountField | Each quick-amount preset button (when quickAmounts is set) | J3Button's ring |
-| J3QuickActions | Each enabled circular action button | J3Button's ring |
+| J3Sparkline | The interactive sparkline surface (role slider) | 1 px solid v5 focus red, 2 px inside its edge |
+| J3StackBar | Each legend segment button (populated) | J3Button's ring |
+| J3Gauge | none | no focusable element of its own |
+| J3Latency | The recent-samples sparkline surface (when items contains at least one finite sample) | 1 px solid v5 focus red, 2 px inside its edge |
+| J3Table | Its horizontal scroll area viewport, when columns overflow (tabindex 0) | J3ScrollArea's ring |
+| J3DataTable | The toolbar search input (when filterable without inline column filters) | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
+| J3DataTable | The Show numbers switch | 1 px solid v5 focus red, 2 px outside its edge |
+| J3DataTable | The bulk apply button (when rows are selected) | J3Button's ring |
+| J3DataTable | The Clear selection button (when rows are selected) | J3Button's ring |
+| J3DataTable | The select-all header checkbox (when selectRows is enabled) | 1 px solid v5 focus red, 3 px inside its edge |
+| J3DataTable | Each sortable column header button | 1 px solid v5 focus red, 3 px inside its edge |
+| J3DataTable | Each enabled row selection checkbox (when selectRows is enabled) | 1 px solid v5 focus red, 3 px inside its edge |
+| J3DataTable | The Next page button (when paginated) | 1 px solid v5 focus red, 1 px inside its edge |
+| J3DataTable | The current page button (when paginated) | 1 px solid v5 focus red, 1 px inside its edge |
+| J3DataTable | An inactive page button (when paginated) | 1 px solid v5 focus red, 1 px inside its edge |
+| J3FilterBar | The search input | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
+| J3FilterBar | The active quick-filter tab stop (when filters are provided) | 1 px solid v5 focus red, 3 px inside its edge |
+| J3FilterBar | The Clear button | J3Button's ring |
+| J3FxRate | none | no focusable element of its own |
+| J3FxConverter | The send amount input | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
+| J3FxConverter | The source currency selector trigger | 1 px solid v5 focus red, 2 px outside its edge |
+| J3FxConverter | The currency swap button | J3Button's ring |
+| J3FxConverter | The target currency selector trigger | 1 px solid v5 focus red, 2 px outside its edge |
+| J3FxConverter | The primary convert or refresh button | 1 px solid v5 focus red, 1 px outside its edge |
+| J3TimeRange | The group's one tab stop: the chosen period, else the first enabled period | 1 px solid v5 focus red, 1 px inside its edge |
+| J3Ledger | Its scroll area's viewport, when height is set and the list scrolls (tabindex 0) | J3ScrollArea's ring |
+| J3Ledger | Each movement row select button | 1 px solid v5 focus red, 2 px inside its edge |
+| J3Ledger | A movement's evidence link (when evidence is set) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3Reconcile | Secondary or tertiary action button (Resolve, Unlink) | J3Button's ring |
+| J3Reconcile | Primary action button (Confirm match, Find match) | 1 px solid v5 focus red, 1 px outside its edge |
 | J3PlatformMark | none | no focusable element of its own |
 | J3BarcodeLabel | none | no focusable element of its own |
 | J3Code | The active header tab (when tabs are provided) | 1 px solid v5 focus red, 3 px inside its edge |
@@ -141,6 +174,21 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3Code | An inline copyable code chip | 1 px solid v5 focus red, 2 px outside its edge |
 | J3DiffView | Its scroll area's viewport, when the diff scrolls (tabindex 0) | J3ScrollArea's ring |
 | J3Terminal | Its scroll area's viewport, when the terminal scrolls (tabindex 0) | J3ScrollArea's ring |
+| J3CodeEditor | The Copy source button in the toolbar | J3Button's ring |
+| J3CodeEditor | Its scroll area's viewport, when the source scrolls (tabindex 0) | J3ScrollArea's ring |
+| J3CodeEditor | The editable source textarea | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
+| J3CodeEditor | The Find toggle button in the toolbar | J3Button's ring |
+| J3EditorSearch | The Find input | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
+| J3EditorSearch | The Match case option button | J3Button's ring |
+| J3EditorSearch | The Whole words option button | J3Button's ring |
+| J3EditorSearch | The Regular expression option button | J3Button's ring |
+| J3EditorSearch | The Previous match button | J3Button's ring |
+| J3EditorSearch | The Next match button | J3Button's ring |
+| J3EditorSearch | The Close search button | J3Button's ring |
+| J3EditorSearch | The Replace input | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
+| J3EditorSearch | The Replace button | J3Button's ring |
+| J3EditorSearch | The Replace all button | J3Button's ring |
+| J3EditorSearch | The Replace disclosure toggle | 1 px solid v5 focus red, 1 px inside its edge |
 | J3LogViewer | The filter search input | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
 | J3LogViewer | The Follow tail switch | 1 px solid v5 focus red, 2 px outside its edge |
 | J3LogViewer | The log window viewport, when the list scrolls (tabindex 0) | J3ScrollArea's ring |

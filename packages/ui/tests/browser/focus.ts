@@ -21,6 +21,7 @@ import { J3Multiselect } from "../../src/index";
 import { J3InlineEdit, J3TagInput } from "../../src/index";
 import { J3DatePicker } from "../../src/index";
 import { J3ColorField } from "../../src/index";
+import { J3SplitButton } from "../../src/index";
 // C2 components: one import statement each (C2 coordinator).
 import { J3RelativeTime, J3Text } from "../../src/index";
 import { J3Breadcrumbs, J3SkipLink } from "../../src/index";
@@ -29,6 +30,9 @@ import { J3Page, J3PageHeader } from "../../src/index";
 import { J3CommandPalette } from "../../src/index";
 import { J3Tabs } from "../../src/index";
 import { J3AppBar } from "../../src/index";
+import { J3Disclosure, J3Tree } from "../../src/index";
+import { J3Menu } from "../../src/index";
+import { J3Card, J3Panel } from "../../src/index";
 // C3 components: one import statement each (C3 coordinator).
 import { J3Avatar, J3Badge, J3Chip } from "../../src/index";
 import { J3LoadingIndicator, J3Progress, J3RouteProgress, J3Skeleton } from "../../src/index";
@@ -37,14 +41,18 @@ import { J3EmptyState, J3ErrorState, J3WaitState } from "../../src/index";
 import { J3DescriptionList, J3Stat, J3StatList } from "../../src/index";
 import { J3Board, J3Timeline } from "../../src/index";
 import { J3Alert, J3Banner, J3Toast } from "../../src/index";
-import { J3Chart } from "../../src/index";
-import { J3ActivityRow, J3ListRow } from "../../src/index";
+import { J3Chart, J3Sparkline } from "../../src/index";
+import { J3ActivityRow, J3List, J3ListRow } from "../../src/index";
+import { J3Gauge, J3Latency, J3StackBar } from "../../src/index";
+import { J3DataTable, J3FilterBar, J3Table } from "../../src/index";
+import { J3FxConverter, J3FxRate, J3TimeRange } from "../../src/index";
+import { J3Ledger, J3Reconcile } from "../../src/index";
 import { J3AmountField, J3BalanceHero, J3QuickActions } from "../../src/index";
 // C5 components: one import statement each (C5 coordinator).
 import { J3PlatformMark } from "../../src/index";
 import { J3BarcodeLabel } from "../../src/index";
 // C6 components: one import statement each (C5/C6 coordinator).
-import { J3Code, J3Diagnostics, J3DiffView, J3JsonViewer, J3LogViewer, J3Terminal } from "../../src/index";
+import { J3Code, J3CodeEditor, J3Diagnostics, J3DiffView, J3EditorSearch, J3JsonViewer, J3LogViewer, J3Terminal } from "../../src/index";
 import { J3ExampleFrame } from "../../src/docs";
 // C4 components: one import statement each (C4 coordinator).
 import { J3MessageBubble, J3MessageList } from "../../src/index";
@@ -118,6 +126,7 @@ createApp(() => [
   box("J3DatePicker", h(J3DatePicker, { label: "Release date", modelValue: "2026-12-12", "onUpdate:modelValue": () => undefined })),
   // Controlled off-swatch hex keeps swatch 0 unchecked on mouse click so mouse-ring absence is verified cleanly.
   box("J3ColorField", h(J3ColorField, { label: "Accent", modelValue: "#123456", "onUpdate:modelValue": () => undefined })),
+  box("J3SplitButton", h(J3SplitButton, { label: "Sync now", options: ["From a date", "Full history"] })),
   // C2 components (C2 coordinator).
   box("J3Text", h(J3Text, { text: "Packed in Lyon" })),
   box("J3RelativeTime", h(J3RelativeTime, { time: Date.now() - 180000 })),
@@ -153,6 +162,20 @@ createApp(() => [
       { brand: () => h("span", { style: "display: inline-block; width: 110px" }, "Workspace") },
     ),
   ]),
+  box("J3Disclosure", h(J3Disclosure, { label: "Details" }, { default: () => "No unresolved changes." })),
+  box("J3Tree", h(J3Tree, {
+    label: "Evidence",
+    expanded: ["release"],
+    modelValue: "draft",
+    items: [
+      { id: "release", label: "Release notes", children: [{ id: "draft", label: "draft.md" }, { id: "locked", label: "locked.md", disabled: true }] },
+      { id: "report", label: "checks.json" },
+    ],
+  })),
+  box("J3Menu", h(J3Menu, { label: "Commands", items: [{ label: "Rename", value: "rename" }, { label: "Delete", value: "delete" }] })),
+  // Content taller than its height, so the browser makes the panel's scrolling content a tab stop.
+  box("J3Panel", h(J3Panel, { height: 120, label: "Log" }, () => lines)),
+  box("J3Card", h(J3Card, { href: "#shipments" }, () => "All shipments")),
   // C3 components (C3 coordinator).
   box("J3Badge", [h(J3Badge, { label: "Alerts", pressed: false }), h(J3Badge, { label: "Draft", removable: true, style: "margin-left: 16px" })]),
   box("J3Chip", [h(J3Chip, { label: "Forms", pressed: false }), h(J3Chip, { label: "Peru", removable: true, style: "margin-left: 16px" })]),
@@ -196,8 +219,89 @@ createApp(() => [
     h(J3Chart, { label: "Storage", type: "treemap", compact: true, items: [{ label: "Photos", value: 48 }] }),
     h(J3Chart, { label: "Split", type: "donut", compact: true, items: [{ label: "Photos", value: 60 }] }),
   ]),
+  box("J3List", h(J3List, { sortable: true, items: [{ id: "default", label: "Default" }] })),
   box("J3ListRow", h(J3ListRow, { title: "Order R14", meta: "18 labels · Today", value: "$84", interactive: true }, { actions: () => h("span", "Row action") })),
   box("J3ActivityRow", h(J3ActivityRow, { title: "Packing list", meta: "Last sync", time: "14:25", state: "ok", interactive: true }, { actions: () => h("span", "Activity action") })),
+  box("J3Sparkline", h(J3Sparkline, { label: "Latency", items: [7, 11, 10, 6, 9, 8] })),
+  // One segment so the focus walk sees one legend button stop without a repeated part name.
+  box("J3StackBar", h(J3StackBar, { label: "Capacity", items: [{ label: "Photos", value: 48 }] })),
+  box("J3Gauge", h(J3Gauge, { label: "Disk storage", caption: "Resets monthly", value: 48, max: 100, marker: 70, markerLabel: "Limit" })),
+  box("J3Latency", h(J3Latency, { label: "Sync API", value: 148, max: 500, items: [122, 135, 181, 115, 152, 142, 148] })),
+  // Wide 5-column table so J3ScrollArea's horizontal viewport overflows 320 px and becomes J3Table's one tab stop.
+  box("J3Table", h(J3Table, {
+    label: "Components",
+    columns: [
+      { key: "id", label: "Component" },
+      { key: "family", label: "Family" },
+      { key: "group", label: "Group" },
+      { key: "priority", label: "Priority" },
+      { key: "states", label: "States", numeric: true },
+    ],
+    rows: [
+      { id: "j3datatable", family: "data-display", group: "Tables", priority: "R1", states: 8 },
+      { id: "j3filterbar", family: "data-display", group: "Tables", priority: "R1", states: 3 },
+    ],
+  })),
+  // Compact 2-column table with one sortable header, controlled selection (so Clear stays mounted), and 2 pages of 1 row
+  // so every interactive stop is distinct and the table fits within 320 px without adding a horizontal scroll stop.
+  box("J3DataTable", h(J3DataTable, {
+    label: "Orders",
+    columns: [
+      { key: "id", label: "ID" },
+      { key: "qty", label: "Qty", numeric: true, sortable: false },
+    ],
+    rows: [
+      { id: "R14", qty: 18 },
+      { id: "R15", qty: 8 },
+    ],
+    filterable: true,
+    query: "",
+    selectRows: true,
+    selected: ["R14"],
+    "onUpdate:selected": () => undefined,
+    pageSize: 1,
+  })),
+  box("J3FilterBar", h(J3FilterBar, {
+    modelValue: "",
+    filters: ["All", "Open", "Failed"],
+    active: "All",
+    label: "Find a shipment",
+  })),
+  box("J3FxRate", h(J3FxRate, {
+    base: "USD",
+    quote: "CNY",
+    rate: 7.2485,
+    bid: 7.2473,
+    ask: 7.2497,
+    changePct: 0.42,
+    sparkline: [7.21, 7.22, 7.218, 7.232, 7.241, 7.239, 7.2485],
+  })),
+  box("J3FxConverter", h(J3FxConverter, { amount: 10000, from: "USD", to: "CNY" })),
+  box("J3TimeRange", h(J3TimeRange, { modelValue: "1M", label: "Time range" })),
+  box("J3Ledger", h(J3Ledger, {
+    height: 76,
+    items: [
+      {
+        id: "mv-focus-1",
+        day: "Today · Dec 14",
+        title: "Container deposit settlement for port clearing",
+        counterparty: "Bramblequay Freight Ltd",
+        time: "14:08",
+        kind: "out",
+        amount: 18400,
+        currency: "USD",
+        status: "matched",
+        statusLabel: "Matched · R12",
+        evidence: "Wire #W12",
+      },
+    ],
+  })),
+  box("J3Reconcile", h(J3Reconcile, {
+    left: { kind: "Wire W14", ref: "MT103-8910", title: "Tallowbox packaging transfer", party: "Alderstone Sample Bank", date: "Dec 13", amount: 4320.5, currency: "USD" },
+    right: { kind: "Receipt R14", ref: "RCPT-4421", title: "Tallowbox bank receipt", party: "East Bay Bank", date: "Dec 13", amount: 4295.5, currency: "USD" },
+    state: "partial",
+    note: "$25.00 intermediary lifting fee deducted before credit.",
+  })),
   box("J3BalanceHero", h(J3BalanceHero, {
     label: "Treasury balance",
     amount: 126480.5,
@@ -257,6 +361,19 @@ createApp(() => [
     label: "Build log",
     height: 120,
     lines: Array.from({ length: 20 }, (_, index) => ({ level: "ok", text: `Checked step ${index + 1}` })),
+  })),
+  box("J3CodeEditor", h(J3CodeEditor, {
+    label: "clamp.ts",
+    rows: 4,
+    modelValue: Array.from({ length: 12 }, (_, index) => `const line_${index + 1} = ${index + 1};`).join("\n"),
+  })),
+  box("J3EditorSearch", h(J3EditorSearch, {
+    modelValue: "radius",
+    replaceText: "border-radius",
+    replaceOpen: true,
+    count: 12,
+    index: 2,
+    modes: ["Aa"],
   })),
   box("J3LogViewer", h(J3LogViewer, {
     height: 120,

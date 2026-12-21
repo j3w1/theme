@@ -216,6 +216,7 @@ test("Focus table outlines appear only on keyboard focus, while field frames tur
   // Open: keyboard opening focuses the popover panel; Tab inside it stops at exactly the listed open parts, in order.
   const openPopover = open.filter(({ name }) => name === "J3Popover");
   const openPalette = open.filter(({ name }) => name === "J3CommandPalette");
+  const openMenu = open.filter(({ name }) => name === "J3Menu");
   const trigger = partOf(root, "J3Popover", ".j3-popover-trigger > .j3-button");
   await tabTo(page, trigger, maxSteps);
   await page.keyboard.press("Enter");
@@ -252,7 +253,6 @@ test("Focus table outlines appear only on keyboard focus, while field frames tur
   }
   await page.keyboard.press("Escape");
   await expect(panel).toBeHidden();
-
   // Open J3CommandPalette: input receives initial focus (active border on its search box, no input outline),
   // typing reveals Clear while keeping overflowing results scrollable, and Tab cycles through every listed part.
   await page.evaluate(() => window.__setFocusPaletteOpen(true));
@@ -309,6 +309,23 @@ test("Focus table outlines appear only on keyboard focus, while field frames tur
   await expectRing(cfSv, { offset: -1 }, references, "J3ColorField: .j3-color-field-sv on Tab");
   await page.keyboard.press("Escape");
   await expect(cfSv).toBeHidden();
+  // C2 open check (J3Menu): keyboard opening focuses the first menuitem with the -1 px inset ring; a mouse open leaves no ring.
+  const menuTrigger = partOf(root, "J3Menu", ".j3-popover-trigger > .j3-button");
+  await tabTo(page, menuTrigger, maxSteps);
+  await page.keyboard.press("Enter");
+  const menuItem = partOf(root, "J3Menu", '[role="menuitem"]');
+  await expect(menuItem).toBeFocused();
+  await expectRing(menuItem, openMenu[0].ring, references, 'J3Menu: [role="menuitem"]');
+  await page.keyboard.press("Escape");
+  await expect(menuItem).toBeHidden();
+  await page.evaluate(() => document.activeElement?.blur());
+  await menuTrigger.click();
+  await expect(menuItem).toBeFocused();
+  const menuMouse = await ringOf(menuItem);
+  expect(menuMouse.visible, "J3Menu: no ring after a mouse press").toBe(false);
+  expect(menuMouse.style, "J3Menu: no ring after a mouse press").toBe("none");
+  await page.keyboard.press("Escape");
+  await expect(menuItem).toBeHidden();
 
   expect(open.map(({ name, selector }) => `${name} ${selector}`)).toEqual([
     "J3Popover .j3-popover-panel",
@@ -319,6 +336,7 @@ test("Focus table outlines appear only on keyboard focus, while field frames tur
     "J3CommandPalette button.j3-command-palette-clear",
     "J3CommandPalette .j3-command-palette-body > .j3-scroll-area-viewport",
     "J3CommandPalette .j3-command-palette-scroll > .j3-scroll-area-viewport",
+    'J3Menu [role="menuitem"]',
   ]);
 });
 

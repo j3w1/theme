@@ -91,4 +91,4 @@ Import from `@j3w1/ui`.
 
 - [J3Provider](https://j3w1.github.io/theme/components/j3provider/)
 - [J3Page](https://j3w1.github.io/theme/components/j3page/)
-- J3Panel
+- [J3Panel](https://j3w1.github.io/theme/components/j3panel/)

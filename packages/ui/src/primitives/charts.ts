@@ -1,4 +1,4 @@
-import { h, onBeforeUnmount, type VNode } from "vue";
+import { h, onBeforeUnmount, type InjectionKey, type VNode } from "vue";
 import { moneyFill, numberText } from "./money";
 import {
   CHART_COLOR_ROLES,
@@ -13,6 +13,9 @@ import {
   type J3ChartValueEntry,
   type J3ChartValueObject,
 } from "../metadata/charts";
+
+/** Internal opt-in signal provided solely by J3Sparkline so plain J3Chart paint stays unchanged. */
+export const SPARKLINE_HOST_KEY: InjectionKey<boolean> = Symbol("j3-sparkline-host");
 
 // Shared chart primitives ported from frozen v1.38 parts.js, drag.js, numbers.js, plot.js and chart-i4.js.
 // Every colour reference uses approved v5 tokens; zero blue tokens in chart series (star 314).
@@ -131,6 +134,54 @@ export function normalizeFlexWeights(rawWeights: readonly number[]): number[] {
     if (!Number.isFinite(w) || w <= 0) return ZERO_FALLBACK_WEIGHT;
     return Math.max(w / maxPos, MIN_POSITIVE_WEIGHT);
   });
+}
+
+export interface ResolvedStackBarEntry<T> {
+  readonly item: T;
+  readonly index: number;
+  readonly numeric: number;
+  readonly positive: number;
+}
+
+export interface ResolvedStackBarScale<T> {
+  readonly entries: ResolvedStackBarEntry<T>[];
+  readonly validMax: number | null;
+  readonly maxPositive: number;
+  readonly hasPositive: boolean;
+  readonly scale: number;
+  readonly scaledDenom: number;
+}
+
+/** Overflow-safe O(n) iterative scaling for J3StackBar across arbitrary finite numbers and huge arrays (never spreads onto the call stack). */
+export function resolveStackBarScale<T>(items: readonly T[] | undefined, max?: number): ResolvedStackBarScale<T> {
+  const list = Array.isArray(items) ? items : [];
+  const rawMax = finiteNumber(max);
+  const validMax = rawMax !== null && rawMax > 0 ? rawMax : null;
+  let maxPositive = validMax ?? 0;
+  let hasPositive = false;
+  const entries: ResolvedStackBarEntry<T>[] = [];
+
+  for (let i = 0; i < list.length; i++) {
+    if (!(i in list) || list[i] == null) continue;
+    const item = list[i]!;
+    const v = finiteValue(item);
+    const numeric = v ?? 0;
+    const positive = v !== null && v > 0 ? v : 0;
+    entries.push({ item, index: i, numeric, positive });
+    if (positive > 0) {
+      hasPositive = true;
+      if (positive > maxPositive) maxPositive = positive;
+    }
+  }
+
+  const scale = maxPositive > 0 ? maxPositive : 1;
+  let scaledSum = 0;
+  for (let i = 0; i < entries.length; i++) {
+    scaledSum += entries[i]!.positive / scale;
+  }
+  const scaledMax = validMax !== null ? validMax / scale : 0;
+  const scaledDenom = Math.max(scaledSum, scaledMax) || 1;
+  return { entries, validMax, maxPositive, hasPositive, scale, scaledDenom };
 }
 
 export function finiteNumber(raw: unknown): number | null {
