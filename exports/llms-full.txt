@@ -5970,6 +5970,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-money-out`
 - `--color-v5-surface`
 - `--color-v5-text`
+- `--j3-money-out-dec-mix`
 - `--v5-size-hair`
 - `--v5-size-space-2`
 - `--v5-size-space-4`
@@ -7850,7 +7851,7 @@ Renders a framed financial movement ledger with role list named by label (defaul
 ## Focus ring
 
 - Its scroll area's viewport, when height is set and the list scrolls (tabindex 0): J3ScrollArea's ring.
-- Each movement row (tabindex 0): 1 px solid v5 focus red, 2 px outside its edge.
+- Each movement row select button: 1 px solid v5 focus red, 2 px inside its edge.
 - A movement's evidence link (when evidence is set): 1 px solid v5 focus red, 2 px outside its edge.
 
 ## API
@@ -7892,11 +7893,14 @@ Import from `@j3w1/ui`.
 - `--color-v5-text`
 - `--v5-motion-motion-ease`
 - `--v5-motion-motion-fast`
+- `--v5-size-control-height`
 - `--v5-size-gap`
 - `--v5-size-hair`
+- `--v5-size-link-icon-gap`
 - `--v5-size-panel-padding`
 - `--v5-size-space-10`
 - `--v5-size-space-12`
+- `--v5-size-space-16`
 - `--v5-size-space-2`
 - `--v5-size-space-20`
 - `--v5-size-space-4`
@@ -8034,6 +8038,7 @@ Import from `@j3w1/ui`.
 - `--v5-type-font-caption`
 - `--v5-type-font-panel`
 - `--v5-type-font-ui`
+- `--v5-type-leading-reading`
 - `--v5-type-mono`
 
 ## Related

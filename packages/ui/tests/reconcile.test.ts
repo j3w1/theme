@@ -1,8 +1,9 @@
 import { mount } from "@vue/test-utils";
-import { createSSRApp, defineComponent, h } from "vue";
+import { createSSRApp, defineComponent, h, provide, ref } from "vue";
 import { renderToString } from "@vue/server-renderer";
 import { afterEach, expect, it, vi } from "vitest";
-import UI, { J3Provider, J3Reconcile, type J3ReconcileRecord } from "../src/index";
+import UI, { J3_PRIVACY_KEY, J3Provider, J3Reconcile, type J3ReconcileRecord } from "../src/index";
+import { reconcileDiff } from "../src/metadata/ledger";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -210,6 +211,81 @@ it("J3Reconcile suppresses diff when currencies disagree and hides Confirm match
     props: { left: WIRE_W14, right: null, state: "partial" },
   });
   expect(partialNoRight.findAll(".j3-reconcile-actions button").map((b) => b.text())).toEqual(["Resolve"]);
+});
+
+it("J3Reconcile normalizes currencies and computes variance using currency minor-unit precision", () => {
+  // Omitted currency defaults to USD and matches trimmed/lowercase explicit " usd "
+  const omittedVsExplicit = mount(J3Reconcile, {
+    props: {
+      left: { title: "Outgoing", amount: 100 },
+      right: { title: "Receipt", amount: 105, currency: " usd " },
+      state: "partial",
+    },
+  });
+  expect(omittedVsExplicit.find(".j3-reconcile-diff .j3-money-num").text()).toBe("+$5.00");
+
+  // 3-decimal currency (KWD): 10.001 vs 10.004 preserves 0.003 variance
+  expect(reconcileDiff({ amount: 10.001, currency: "KWD" }, { amount: 10.004, currency: " kwd " })).toBe(0.003);
+  const kwd = mount(J3Reconcile, {
+    props: {
+      left: { title: "Kuwait wire", amount: 10.001, currency: "KWD" },
+      right: { title: "Kuwait receipt", amount: 10.004, currency: "kwd" },
+      state: "partial",
+    },
+  });
+  expect(kwd.find(".j3-reconcile-diff").exists()).toBe(true);
+  expect(kwd.find(".j3-reconcile-diff .j3-money-num").text()).toContain("0.003");
+
+  // 0-decimal currency (JPY)
+  expect(reconcileDiff({ amount: 1000, currency: "JPY" }, { amount: 1050, currency: "JPY" })).toBe(50);
+});
+
+it("J3Reconcile masks custom note amounts under scoped J3_PRIVACY_KEY (DOM and SSR)", async () => {
+  const secretNote = "5.00 intermediary lifting fee deducted from $4,320.50 wire.";
+  const masked = ref(true);
+
+  const Wrapper = defineComponent({
+    setup() {
+      provide(J3_PRIVACY_KEY, masked);
+      return () =>
+        h(J3Reconcile, {
+          left: WIRE_W14,
+          right: RECEIPT_R14,
+          state: "partial",
+          note: secretNote,
+        });
+    },
+  });
+
+  const mounted = mount(Wrapper);
+  expect(mounted.find(".j3-reconcile-note").text()).toBe("Details hidden in privacy mode.");
+  expect(mounted.text()).not.toContain("5.00");
+  expect(mounted.text()).not.toContain("4,320.50");
+
+  // Unmasking restores the original note reactively
+  masked.value = false;
+  await mounted.vm.$nextTick();
+  expect(mounted.find(".j3-reconcile-note").text()).toBe(secretNote);
+
+  // SSR with scoped J3_PRIVACY_KEY must never leak clear note amounts into HTML
+  const SsrApp = defineComponent({
+    setup() {
+      provide(J3_PRIVACY_KEY, ref(true));
+      return () =>
+        h(J3Provider, null, () =>
+          h(J3Reconcile, {
+            left: WIRE_W14,
+            right: RECEIPT_R14,
+            state: "partial",
+            note: secretNote,
+          }),
+        );
+    },
+  });
+  const html = await renderToString(createSSRApp(SsrApp).use(UI));
+  expect(html).toContain("Details hidden in privacy mode.");
+  expect(html).not.toContain("5.00");
+  expect(html).not.toContain("4,320.50");
 });
 
 it("J3Reconcile renders loading, error with retry, and empty states", async () => {

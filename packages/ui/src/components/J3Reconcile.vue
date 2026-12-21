@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, inject, type Ref } from "vue";
 import { useSelectable } from "../config";
 import {
+  normalizeCurrency,
   reconcileDiff,
   reconcileNote,
   resolveReconcileState,
@@ -9,6 +10,7 @@ import {
   type J3ReconcileProps,
   type J3ReconcileRecord,
 } from "../metadata/ledger";
+import { J3_PRIVACY_KEY, usePrivacyMode } from "../primitives/money";
 import J3Button from "./J3Button.vue";
 import J3Chip from "./J3Chip.vue";
 import J3ErrorState from "./J3ErrorState.vue";
@@ -36,9 +38,23 @@ const props = withDefaults(defineProps<J3ReconcileProps>(), {
 const emit = defineEmits<J3ReconcileEvents>();
 const selectable = useSelectable("content", () => props.selectable);
 
+const injectedPrivacy = inject<Ref<boolean> | null>(J3_PRIVACY_KEY, null) ?? inject<Ref<boolean> | null>("j3-privacy", null);
+const { masked: sessionPrivacy } = usePrivacyMode();
+const isPrivacyMasked = computed(() => {
+  if (injectedPrivacy !== null) return Boolean(injectedPrivacy.value);
+  return Boolean(sessionPrivacy.value);
+});
+
 const cfg = computed(() => resolveReconcileState(props.state));
+const leftCurrency = computed(() => normalizeCurrency(props.left?.currency));
+const rightCurrency = computed(() => normalizeCurrency(props.right?.currency));
 const diff = computed(() => reconcileDiff(props.left, props.right));
-const resolvedNote = computed(() => reconcileNote(props.state, props.note));
+const resolvedNote = computed(() => {
+  if (isPrivacyMasked.value && props.note) {
+    return "Details hidden in privacy mode.";
+  }
+  return reconcileNote(props.state, props.note);
+});
 const showFooter = computed(() => Boolean(props.note) || props.state !== "matched");
 const stateAttr = computed<Record<string, string>>(() => ({ "data-state": props.state }));
 const statusRoleAttr: Record<string, string> = { role: "status" };
@@ -103,7 +119,7 @@ function recordMeta(rec: J3ReconcileRecord): string {
         <div class="j3-reconcile-amt">
           <J3Money
             :amount="left.amount"
-            :currency="left.currency || 'USD'"
+            :currency="leftCurrency"
             size="list"
             kind="out"
             code
@@ -127,7 +143,7 @@ function recordMeta(rec: J3ReconcileRecord): string {
           Diff
           <J3Money
             :amount="diff"
-            :currency="left?.currency || 'USD'"
+            :currency="leftCurrency"
             size="row"
             :kind="diff > 0 ? 'in' : 'out'"
             signed
@@ -146,7 +162,7 @@ function recordMeta(rec: J3ReconcileRecord): string {
         <div class="j3-reconcile-amt">
           <J3Money
             :amount="right.amount"
-            :currency="right.currency || 'USD'"
+            :currency="rightCurrency"
             size="list"
             kind="in"
             code

@@ -16,7 +16,7 @@
     font-family: var(--v5-type-mono);
     font-size: var(--v5-type-font-panel);
     font-weight: 400;
-    line-height: calc(1.384615rem * 0.8125);
+    line-height: var(--v5-type-leading-reading);
     container-type: inline-size;
   }
   .j3-reconcile:last-child {
@@ -76,7 +76,16 @@
   }
   .j3-reconcile .j3-reconcile-meta {
     font-size: var(--v5-type-font-caption);
+    line-height: calc(1.230769rem * 0.8125);
     color: var(--color-v5-subtle);
+  }
+  .j3-reconcile .j3-reconcile-side--missing > strong {
+    color: var(--color-v5-heading);
+    font-weight: 700;
+  }
+  .j3-reconcile .j3-reconcile-side--missing > small {
+    font-size: var(--v5-type-font-caption);
+    line-height: calc(1.230769rem * 0.8125);
   }
   .j3-reconcile .j3-reconcile-amt {
     padding-top: var(--v5-size-space-4);
@@ -108,6 +117,7 @@
   }
   .j3-reconcile .j3-reconcile-diff {
     font-size: var(--v5-type-font-caption);
+    line-height: calc(1.230769rem * 0.8125);
     color: var(--color-v5-subtle);
     display: inline-flex;
     align-items: center;
@@ -125,6 +135,7 @@
   }
   .j3-reconcile .j3-reconcile-note {
     font-size: var(--v5-type-font-ui);
+    line-height: calc(1.230769rem * 0.8125);
     color: var(--color-v5-subtle);
   }
   .j3-reconcile .j3-reconcile-actions {

@@ -236,22 +236,77 @@ it("J3Ledger validates evidenceHref through row-url.ts and emits evidence withou
   expect(wrapper.emitted("select")).toBeUndefined();
 });
 
-it("J3Ledger emits select on row click, Enter, and Space without firing when keys target inner links", async () => {
+it("J3Ledger keeps listitem non-focusable and exposes a named native row select button independent of evidence", async () => {
   const items = SAMPLE_ITEMS.slice(0, 2);
   const wrapper = mount(J3Ledger, { props: { items, grouped: false } });
   const row0 = wrapper.findAll(".j3-ledger-row")[0]!;
 
-  await row0.trigger("click");
-  await row0.trigger("keydown", { key: "Enter" });
-  await row0.trigger("keydown", { key: " " });
-  await row0.trigger("keydown", { key: "Escape" });
+  expect(row0.attributes("role")).toBe("listitem");
+  expect(row0.attributes("tabindex")).toBeUndefined();
 
-  expect(wrapper.emitted("select")).toHaveLength(3);
+  const selectBtn = row0.find("button.j3-ledger-select");
+  expect(selectBtn.exists()).toBe(true);
+  expect(selectBtn.attributes("type")).toBe("button");
+  expect(selectBtn.attributes("aria-label")).toBe("Container deposit settlement — Bramblequay Freight Ltd");
+
+  // No nested interactive controls: evidence is a sibling branch, never a descendant of the select button
+  const ev0 = row0.find(".j3-ledger-ev");
+  expect(ev0.exists()).toBe(true);
+  expect(selectBtn.element.contains(ev0.element)).toBe(false);
+
+  await selectBtn.trigger("click");
+  expect(wrapper.emitted("select")).toHaveLength(1);
   expect(wrapper.emitted("select")![0]).toEqual([items[0]]);
 
-  // Keydown originating on the nested evidence link must not fire row select
-  await row0.find(".j3-ledger-ev").trigger("keydown", { key: "Enter" });
-  expect(wrapper.emitted("select")).toHaveLength(3);
+  // Clicking evidence does not trigger row select
+  await ev0.trigger("click");
+  expect(wrapper.emitted("evidence")).toHaveLength(1);
+  expect(wrapper.emitted("select")).toHaveLength(1);
+});
+
+it("J3Ledger separates mixed-currency day totals by normalized currency in first-appearance order (DOM and SSR)", async () => {
+  const mixedItems: readonly J3LedgerItem[] = [
+    { id: "mx-1", day: "Today · Dec 14", title: "US wire receipt", kind: "in", amount: 100, currency: " usd ", status: "settled" },
+    { id: "mx-2", day: "Today · Dec 14", title: "CNY supplier rebate", kind: "in", amount: 100, currency: "cny", status: "settled" },
+    { id: "mx-3", day: "Yesterday · Dec 13", title: "Single currency fee", kind: "out", amount: 25, status: "matched" },
+  ];
+  const wrapper = mount(J3Ledger, {
+    props: { items: mixedItems, currency: " usd ", grouped: true },
+  });
+
+  const groups = wrapper.findAll(".j3-ledger-day-group");
+  expect(groups).toHaveLength(2);
+
+  // Mixed-currency day renders separate per-currency totals ordered USD then CNY (never +$200.00)
+  const mixedHead = groups[0]!.find(".j3-ledger-day-head");
+  expect(mixedHead.find(".j3-ledger-day-totals").exists()).toBe(true);
+  const mixedTotals = mixedHead.findAll('[data-j3-cmp="J3Money"]');
+  expect(mixedTotals).toHaveLength(2);
+  expect(mixedTotals[0]!.find(".j3-money-num").text()).toBe("+$100.00");
+  expect(mixedTotals[0]!.find(".j3-money-code").text()).toBe("USD");
+  expect(mixedTotals[1]!.find(".j3-money-num").text()).toBe("+¥100.00");
+  expect(mixedTotals[1]!.find(".j3-money-code").text()).toBe("CNY");
+  expect(mixedHead.text()).not.toContain("200");
+
+  // Single-currency day renders one direct J3Money total identically to v1.38 (no wrapper, no code chip)
+  const singleHead = groups[1]!.find(".j3-ledger-day-head");
+  expect(singleHead.find(".j3-ledger-day-totals").exists()).toBe(false);
+  const singleTotals = singleHead.findAll('[data-j3-cmp="J3Money"]');
+  expect(singleTotals).toHaveLength(1);
+  expect(singleTotals[0]!.find(".j3-money-num").text()).toBe("−$25.00");
+  expect(singleTotals[0]!.find(".j3-money-code").exists()).toBe(false);
+
+  // SSR output also separates +100 USD and +100 CNY without summing across currencies
+  const App = defineComponent({
+    render: () => h(J3Provider, null, () => h(J3Ledger, { items: mixedItems, currency: "USD", grouped: true })),
+  });
+  const html = await renderToString(createSSRApp(App).use(UI));
+  expect(html).toContain("j3-ledger-day-totals");
+  expect(html).toContain("plus 100.00 US dollars");
+  expect(html).toContain('<span class="j3-money-code">USD</span>');
+  expect(html).toContain("plus 100.00 Chinese yuan");
+  expect(html).toContain('<span class="j3-money-code">CNY</span>');
+  expect(html).not.toContain("200.00");
 });
 
 it("J3Ledger wraps content in J3ScrollArea when height is set", () => {

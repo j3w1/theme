@@ -127,7 +127,7 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3ActivityRow | The mobile actions toggle (coarse pointer, when actions slot is set) | J3Button's ring |
 | J3Sparkline | The interactive sparkline surface (role slider) | 1 px solid v5 focus red, 2 px inside its edge |
 | J3Ledger | Its scroll area's viewport, when height is set and the list scrolls (tabindex 0) | J3ScrollArea's ring |
-| J3Ledger | Each movement row (tabindex 0) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3Ledger | Each movement row select button | 1 px solid v5 focus red, 2 px inside its edge |
 | J3Ledger | A movement's evidence link (when evidence is set) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Reconcile | Secondary or tertiary action button (Resolve, Unlink) | J3Button's ring |
 | J3Reconcile | Primary action button (Confirm match, Find match) | 1 px solid v5 focus red, 1 px outside its edge |

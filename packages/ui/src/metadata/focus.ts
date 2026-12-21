@@ -319,7 +319,7 @@ export const focusRings = {
   ],
   J3Ledger: [
     { part: "Its scroll area's viewport, when height is set and the list scrolls (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
-    { part: "Each movement row (tabindex 0)", selector: ".j3-ledger-row", ring: { offset: 2 } },
+    { part: "Each movement row select button", selector: "button.j3-ledger-select", ring: { offset: -2 } },
     { part: "A movement's evidence link (when evidence is set)", selector: ".j3-ledger-ev", ring: { offset: 2 } },
   ],
   J3Reconcile: [

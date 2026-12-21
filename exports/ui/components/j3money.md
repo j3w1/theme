@@ -99,6 +99,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-money-out`
 - `--color-v5-surface`
 - `--color-v5-text`
+- `--j3-money-out-dec-mix`
 - `--v5-size-hair`
 - `--v5-size-space-2`
 - `--v5-size-space-4`

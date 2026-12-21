@@ -125,33 +125,81 @@ export function ledgerInitials(name: string | undefined): string {
   return result || "?";
 }
 
+export function normalizeCurrency(currency: string | undefined, fallback = "USD"): string {
+  const trimmed = typeof currency === "string" ? currency.trim().toUpperCase() : "";
+  if (trimmed) return trimmed;
+  const fallbackTrimmed = typeof fallback === "string" ? fallback.trim().toUpperCase() : "";
+  return fallbackTrimmed || "USD";
+}
+
+export function currencyFractionDigits(currency: string): number {
+  try {
+    const nf = new Intl.NumberFormat("en-US", { style: "currency", currency });
+    const digits = nf.resolvedOptions().maximumFractionDigits;
+    return typeof digits === "number" && Number.isFinite(digits) ? digits : 2;
+  } catch {
+    return 2;
+  }
+}
+
+function roundToCurrency(value: number, currency: string): number {
+  const digits = currencyFractionDigits(currency);
+  const factor = 10 ** digits;
+  const rounded = Math.round(value * factor) / factor;
+  return Object.is(rounded, -0) ? 0 : rounded;
+}
+
+export interface J3LedgerDayTotal {
+  readonly currency: string;
+  net: number;
+}
+
 export interface J3LedgerDayGroup {
   readonly day: string;
   readonly rows: J3LedgerItem[];
+  readonly totals: J3LedgerDayTotal[];
   net: number;
   readonly cur: string;
 }
 
 export function groupLedgerItems(
   items: readonly J3LedgerItem[],
-  fallbackCurrency: string,
+  fallbackCurrency = "USD",
 ): J3LedgerDayGroup[] {
   const groups: J3LedgerDayGroup[] = [];
-  const byDay = new Map<string, J3LedgerDayGroup>();
+  const byDay = new Map<string, { group: J3LedgerDayGroup; byCurrency: Map<string, J3LedgerDayTotal> }>();
   for (const row of items) {
     const day = row.day || "Recent";
-    let group = byDay.get(day);
-    if (!group) {
-      group = { day, rows: [], net: 0, cur: row.currency || fallbackCurrency };
-      byDay.set(day, group);
+    const rowCurrency = normalizeCurrency(row.currency, fallbackCurrency);
+    let entry = byDay.get(day);
+    if (!entry) {
+      const group: J3LedgerDayGroup = { day, rows: [], totals: [], net: 0, cur: rowCurrency };
+      entry = { group, byCurrency: new Map() };
+      byDay.set(day, entry);
       groups.push(group);
     }
-    group.rows.push(row);
+    entry.group.rows.push(row);
     if (row.status !== "declined") {
       const amount = typeof row.amount === "number" && Number.isFinite(row.amount) ? row.amount : 0;
       const signedVal = row.kind === "out" ? -Math.abs(amount) : row.kind === "in" ? Math.abs(amount) : amount;
-      group.net += signedVal;
+      let total = entry.byCurrency.get(rowCurrency);
+      if (!total) {
+        total = { currency: rowCurrency, net: 0 };
+        entry.byCurrency.set(rowCurrency, total);
+        entry.group.totals.push(total);
+      }
+      total.net += signedVal;
     }
+  }
+  for (const { group } of byDay.values()) {
+    if (!group.totals.length) {
+      group.totals.push({ currency: group.cur, net: 0 });
+    } else {
+      for (const total of group.totals) {
+        total.net = roundToCurrency(total.net, total.currency);
+      }
+    }
+    group.net = group.totals[0]!.net;
   }
   return groups;
 }
@@ -251,11 +299,13 @@ export function reconcileDiff(
   right: J3ReconcileRecord | null | undefined,
 ): number | null {
   if (!left || !right) return null;
-  if (left.currency !== right.currency) return null;
+  const leftCur = normalizeCurrency(left.currency);
+  const rightCur = normalizeCurrency(right.currency);
+  if (leftCur !== rightCur) return null;
   const leftAmt = typeof left.amount === "number" && Number.isFinite(left.amount) ? left.amount : Number.NaN;
   const rightAmt = typeof right.amount === "number" && Number.isFinite(right.amount) ? right.amount : Number.NaN;
   if (!Number.isFinite(leftAmt) || !Number.isFinite(rightAmt)) return null;
-  return Math.round((rightAmt - leftAmt) * 100) / 100;
+  return roundToCurrency(rightAmt - leftAmt, leftCur);
 }
 
 export function reconcileNote(state: string | undefined, note: string | undefined): string {

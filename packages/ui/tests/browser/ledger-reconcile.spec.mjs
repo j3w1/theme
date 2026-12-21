@@ -72,9 +72,19 @@ test(
     });
 
     const row0 = ledger.locator(".j3-ledger-row").nth(0);
+    await expect(row0).toHaveAttribute("role", "listitem");
+    expect(await row0.getAttribute("tabindex")).toBeNull();
     await expect(row0).toHaveCSS("border-bottom-color", V5.hairline);
     await expect(row0.locator(".j3-ledger-title")).toHaveCSS("color", V5.heading);
     await expect(row0.locator(".j3-ledger-ev")).toHaveCSS("color", V5.accent);
+
+    // Evidence link hit-target ::after expands to at least 24x24 CSS px
+    const evHit = await row0.locator(".j3-ledger-ev").evaluate((el) => {
+      const s = getComputedStyle(el, "::after");
+      return { width: parseFloat(s.width), height: parseFloat(s.height) };
+    });
+    expect(evHit.width).toBeGreaterThanOrEqual(24);
+    expect(evHit.height).toBeGreaterThanOrEqual(24);
 
     // Muted pending row title uses color-v5-rose
     await expect(ledger.locator(".j3-ledger-row").nth(2).locator(".j3-ledger-title")).toHaveCSS("color", V5.rose);
@@ -83,12 +93,14 @@ test(
     await row0.hover();
     await expect(row0).toHaveCSS("background-color", V5.hover);
 
-    // Clicking evidence emits evidence without select; keyboard Enter on row emits select
+    // Clicking evidence emits evidence without select; keyboard Enter on row select button emits select
     await page.evaluate(() => window.__clearLedgerEvents());
     await row0.locator(".j3-ledger-ev").click();
     expect(await page.evaluate(() => window.__ledgerEvents())).toEqual(["evidence:mv-1"]);
 
-    await row0.focus();
+    const selectBtn0 = row0.locator("button.j3-ledger-select");
+    await expect(selectBtn0).toHaveAttribute("type", "button");
+    await selectBtn0.focus();
     await page.keyboard.press("Enter");
     expect(await page.evaluate(() => window.__ledgerEvents())).toEqual(["evidence:mv-1", "select:mv-1"]);
 
@@ -160,13 +172,143 @@ test(
 );
 
 test(
-  "J3Ledger and J3Reconcile have zero horizontal overflow at 1440 px and 412 px and pass axe-core",
+  "J3Ledger and J3Reconcile full keyboard activation journey walks forward/backward past sticky day headers",
+  verification({
+    component: "j3ledger",
+    category: "keyboard",
+    states: ["scroll", "focus-visible", "sticky-headers"],
+    variants: ["j3ledger", "j3reconcile"],
+    note: "Verifies forward Tab and backward Shift+Tab traversal through a height-constrained J3Ledger past sticky day headers without obscuring focused controls, inset row focus ring (-2px), Enter/Space activation of row select buttons, Tab+Enter on evidence links, and keyboard activation of J3Reconcile actions and retry buttons.",
+  }),
+  async ({ page }) => {
+    const root = await fixture(page);
+    await page.evaluate(() => window.__clearLedgerEvents());
+
+    const scrollLedger = root.locator("#lg-scroll");
+    const viewport = scrollLedger.locator(".j3-scroll-area-viewport");
+    await expect(viewport).toHaveAttribute("tabindex", "0");
+
+    const assertNotObscuredBySticky = async (direction) => {
+      const check = await scrollLedger.evaluate((el) => {
+        const vp = el.querySelector(".j3-scroll-area-viewport");
+        const active = document.activeElement;
+        if (!vp || !active || !vp.contains(active)) return { inside: false };
+        const vpRect = vp.getBoundingClientRect();
+        const actRect = active.getBoundingClientRect();
+        const heads = [...el.querySelectorAll(".j3-ledger-day-head")];
+        // A sticky head obscures active if it sits above active in the DOM/group and overlaps its top edge
+        let obscured = false;
+        for (const head of heads) {
+          const hr = head.getBoundingClientRect();
+          const isStuck = Math.abs(hr.top - vpRect.top) <= 1.5;
+          if (isStuck && actRect.top < hr.bottom - 1 && actRect.bottom > hr.top + 1) {
+            obscured = true;
+          }
+        }
+        return {
+          inside: true,
+          tag: active.tagName.toLowerCase(),
+          cls: active.className,
+          obscured,
+          aboveTop: actRect.top < vpRect.top - 1,
+          belowBottom: actRect.bottom > vpRect.bottom + 1,
+        };
+      });
+      expect(check.inside, `${direction}: active element inside scroll viewport`).toBe(true);
+      expect(check.obscured, `${direction}: focused ${check.tag}.${check.cls} obscured by sticky day header`).toBe(false);
+      expect(check.aboveTop, `${direction}: focused ${check.tag}.${check.cls} clipped above viewport`).toBe(false);
+      expect(check.belowBottom, `${direction}: focused ${check.tag}.${check.cls} clipped below viewport`).toBe(false);
+    };
+
+    // Focus scroll viewport, then walk forward through all 5 rows + 3 evidence links (8 stops)
+    await viewport.focus();
+    const forwardStops = [];
+    for (let i = 0; i < 8; i++) {
+      await page.keyboard.press("Tab");
+      await assertNotObscuredBySticky(`forward[${i}]`);
+      const info = await page.evaluate(() => {
+        const el = document.activeElement;
+        const s = el ? getComputedStyle(el) : null;
+        return {
+          cls: el?.className ?? "",
+          ariaLabel: el?.getAttribute("aria-label") ?? "",
+          text: el?.textContent?.trim() ?? "",
+          outlineOffset: s?.outlineOffset ?? "",
+        };
+      });
+      if (info.cls.includes("j3-ledger-select")) {
+        expect(info.outlineOffset).toBe("-2px");
+      }
+      forwardStops.push(info);
+    }
+    expect(forwardStops.filter((s) => s.cls.includes("j3-ledger-select"))).toHaveLength(5);
+    expect(forwardStops.filter((s) => s.cls.includes("j3-ledger-ev"))).toHaveLength(3);
+
+    // Activate last row (mv-5) via Space
+    await page.keyboard.press("Space");
+    // Walk backward with Shift+Tab all the way back to the first row select button
+    for (let i = 0; i < 7; i++) {
+      await page.keyboard.press("Shift+Tab");
+      await assertNotObscuredBySticky(`backward[${i}]`);
+    }
+    // Now focused on row 1 select button (mv-1): activate with Enter
+    await page.keyboard.press("Enter");
+    // Tab once to row 1 evidence link (Wire #W12) and activate with Enter
+    await page.keyboard.press("Tab");
+    await assertNotObscuredBySticky("evidence-enter");
+    await page.keyboard.press("Enter");
+
+    expect(await page.evaluate(() => window.__ledgerEvents())).toEqual([
+      "scroll-select:mv-5",
+      "scroll-select:mv-1",
+      "scroll-evidence:mv-1",
+    ]);
+
+    // Keyboard activation of ledger retry, reconcile actions, and reconcile retry
+    await page.evaluate(() => window.__clearLedgerEvents());
+    const ledgerRetry = root.locator("#lg-error button.j3-error-state-retry");
+    await ledgerRetry.focus();
+    await page.keyboard.press("Enter");
+
+    const unlinkBtn = root.locator("#rec-matched").getByRole("button", { name: "Unlink" });
+    await unlinkBtn.focus();
+    await page.keyboard.press("Space");
+
+    const resolveBtn = root.locator("#rec-partial").getByRole("button", { name: "Resolve" });
+    await resolveBtn.focus();
+    await page.keyboard.press("Enter");
+
+    const confirmBtn = root.locator("#rec-partial").getByRole("button", { name: "Confirm match" });
+    await confirmBtn.focus();
+    await page.keyboard.press("Space");
+
+    const findMatchBtn = root.locator("#rec-unmatched").getByRole("button", { name: "Find match" });
+    await findMatchBtn.focus();
+    await page.keyboard.press("Enter");
+
+    const recRetry = root.locator("#rec-error button.j3-error-state-retry");
+    await recRetry.focus();
+    await page.keyboard.press("Enter");
+
+    expect(await page.evaluate(() => window.__ledgerEvents())).toEqual([
+      "ledger:retry",
+      "rec:unlink",
+      "rec:resolve",
+      "rec:confirm",
+      "rec:unmatched-resolve",
+      "rec:retry",
+    ]);
+  },
+);
+
+test(
+  "J3Ledger and J3Reconcile have zero horizontal overflow at 1440 px and 412 px and pass axe-core at both widths",
   verification({
     component: "j3ledger",
     category: "reflow",
     states: ["desktop-1440", "phone-412"],
     variants: ["j3ledger", "j3reconcile"],
-    note: "Verifies zero document or component horizontal overflow at 1440 px desktop and 412 px phone widths, container-query reflow of J3Ledger rows and J3Reconcile side cards, minimum 10 px font size, and zero axe-core violations.",
+    note: "Verifies zero document or component horizontal overflow (measuring actual component scrollWidth <= clientWidth and bounding-box right edge <= container right edge) at 1440 px desktop and 412 px phone widths, container-query reflow of J3Ledger rows and J3Reconcile side cards, minimum 10 px font size, and zero axe-core violations at both widths.",
   }),
   async ({ page }) => {
     for (const width of [1440, 412]) {
@@ -180,19 +322,55 @@ test(
       expect(overflow.docOverflow, `document overflow at ${width}px`).toBeLessThanOrEqual(0);
       expect(overflow.bodyOverflow, `body overflow at ${width}px`).toBeLessThanOrEqual(0);
 
-      // Every visible text element owned by J3Ledger and J3Reconcile (excluding J3Money's 0.72em decimal suffix) must be >= 10px (D-061)
-      const minFontSize = await root.evaluate((el) => {
-        let min = Infinity;
+      // Measure actual component bounding boxes (scrollWidth <= clientWidth and right <= container right)
+      const boxViolations = await root.evaluate((el) => {
+        const container = el.querySelector("#lr-body");
+        const containerRect = container.getBoundingClientRect();
+        const containerContentRight = containerRect.right - parseFloat(getComputedStyle(container).paddingRight);
+        const failures = [];
+        for (const cmp of el.querySelectorAll(".j3-ledger, .j3-reconcile, .j3-ledger-row, .j3-reconcile-side")) {
+          if (!cmp.checkVisibility()) continue;
+          const r = cmp.getBoundingClientRect();
+          if (cmp.scrollWidth > cmp.clientWidth + 1) {
+            failures.push(`${cmp.id || cmp.className}: scrollWidth ${cmp.scrollWidth} > clientWidth ${cmp.clientWidth}`);
+          }
+          if (r.right > containerContentRight + 1) {
+            failures.push(`${cmp.id || cmp.className}: right ${r.right} > container ${containerContentRight}`);
+          }
+        }
+        return failures;
+      });
+      expect(boxViolations, `component bounding-box overflow at ${width}px`).toEqual([]);
+
+      // Every visible non-decimal text element must be >= 10px (D-061), and every visible .j3-money-dec must match
+      // 0.72 * its parent .j3-money font-size within 0.1px rounding tolerance (Analyst A122, stars 273 & 298).
+      const fontAudit = await root.evaluate((el) => {
+        let minNonDec = Infinity;
+        const decMismatches = [];
+        let decChecked = 0;
         for (const node of el.querySelectorAll(".j3-ledger *, .j3-reconcile *")) {
-          if (!node.checkVisibility() || node.matches(".j3-money-dec")) continue;
+          if (!node.checkVisibility()) continue;
           const text = [...node.childNodes].some((c) => c.nodeType === Node.TEXT_NODE && c.textContent?.trim());
           if (!text) continue;
           const fs = parseFloat(getComputedStyle(node).fontSize);
-          if (Number.isFinite(fs) && fs < min) min = fs;
+          if (!Number.isFinite(fs)) continue;
+          if (node.matches(".j3-money-dec")) {
+            const money = node.closest(".j3-money");
+            const parentFs = money ? parseFloat(getComputedStyle(money).fontSize) : NaN;
+            const expected = parentFs * 0.72;
+            decChecked += 1;
+            if (!Number.isFinite(expected) || Math.abs(fs - expected) > 0.1) {
+              decMismatches.push({ text: node.textContent?.trim(), fs, parentFs, expected });
+            }
+          } else if (fs < minNonDec) {
+            minNonDec = fs;
+          }
         }
-        return min;
+        return { minNonDec, decChecked, decMismatches };
       });
-      expect(minFontSize, `minimum font size at ${width}px`).toBeGreaterThanOrEqual(10);
+      expect(fontAudit.minNonDec, `minimum non-decimal font size at ${width}px`).toBeGreaterThanOrEqual(10);
+      expect(fontAudit.decChecked, `visible .j3-money-dec nodes checked at ${width}px`).toBeGreaterThan(0);
+      expect(fontAudit.decMismatches, `Analyst A122 0.72x decimal font-size ratio at ${width}px`).toEqual([]);
 
       if (width === 412) {
         // Under 550px container width, J3Reconcile hides bridge lines and stacks cards in one column
@@ -200,9 +378,9 @@ test(
         const cols = await root.locator("#rec-matched .j3-reconcile-grid").evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(" ").length);
         expect(cols).toBe(1);
       }
-    }
 
-    const axe = await new AxeBuilder({ page }).include("#ledger-reconcile").analyze();
-    expect(axe.violations).toEqual([]);
+      const axe = await new AxeBuilder({ page }).include("#ledger-reconcile").analyze();
+      expect(axe.violations, `axe violations at ${width}px`).toEqual([]);
+    }
   },
 );

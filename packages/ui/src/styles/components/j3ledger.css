@@ -26,7 +26,13 @@
     overflow-wrap: anywhere;
   }
 
+  .j3-ledger > .j3-ledger-scroll > .j3-scroll-area-viewport {
+    scroll-padding-top: calc(1.384615rem * 0.8125 + var(--v5-size-space-16));
+  }
+
   .j3-ledger .j3-ledger-day-head {
+    /* Analyst A122: 80% outflow decimal mix on color-v5-strip achieves 4.65:1 via J3Money's child-owned hook. */
+    --j3-money-out-dec-mix: 80%;
     position: sticky;
     top: 0;
     z-index: 2;
@@ -42,19 +48,22 @@
     font-weight: 700;
     color: var(--color-v5-subtle);
   }
-  /* Outflow decimals on color-v5-strip use 80% mix to clear the WCAG AA 4.5:1 floor (matching A42 on canvas). */
-  .j3-ledger .j3-ledger-day-head .j3-money[data-money="out"] .j3-money-dec {
-    color: color-mix(in srgb, currentColor 80%, var(--color-v5-canvas));
+  .j3-ledger .j3-ledger-day-totals {
+    display: inline-flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: var(--v5-size-space-8);
   }
 
   .j3-ledger .j3-ledger-row {
+    position: relative;
+    isolation: isolate;
     display: grid;
     grid-template-columns: 32px minmax(0, 1fr) auto;
     align-items: center;
     gap: var(--v5-size-space-10);
     padding: 9px var(--v5-size-space-12);
     border-bottom: var(--v5-size-hair) solid var(--color-v5-hairline);
-    outline: 0;
     transition: background-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
   }
   .j3-ledger .j3-ledger-row:last-child {
@@ -65,15 +74,35 @@
   }
   @media (hover: hover) {
     .j3-ledger .j3-ledger-row--clickable:hover {
+      /* Analyst A122: 80% outflow decimal mix on color-v5-hover achieves 4.65:1 via J3Money's child-owned hook. */
+      --j3-money-out-dec-mix: 80%;
       background-color: var(--color-v5-hover);
     }
   }
-  .j3-ledger .j3-ledger-row:focus:not(:focus-visible) {
+  .j3-ledger .j3-ledger-select {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    appearance: none;
+    cursor: inherit;
     outline: 0;
   }
-  .j3-ledger .j3-ledger-row:focus-visible {
+  .j3-ledger .j3-ledger-select:focus:not(:focus-visible) {
+    outline: 0;
+  }
+  .j3-ledger .j3-ledger-select:focus-visible {
     outline: var(--v5-size-hair) solid var(--color-v5-focus);
-    outline-offset: var(--v5-size-space-2);
+    outline-offset: -2px;
     box-shadow: none;
   }
   .j3-ledger .j3-ledger-row--muted .j3-ledger-title {
@@ -101,9 +130,11 @@
     white-space: normal;
   }
   .j3-ledger .j3-ledger-ev {
+    position: relative;
+    z-index: 2;
     display: inline-flex;
     align-items: center;
-    gap: var(--v5-size-space-4);
+    gap: var(--v5-size-space-4) var(--v5-size-link-icon-gap);
     padding: 0;
     border: 0;
     background: transparent;
@@ -113,10 +144,25 @@
     color: var(--color-v5-accent);
     text-decoration: none;
     cursor: pointer;
-    outline: 0;
+  }
+  .j3-ledger .j3-ledger-ev::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, var(--v5-size-control-height));
+    height: max(100%, var(--v5-size-control-height));
+    transform: translate(-50%, -50%);
+  }
+  .j3-ledger .j3-ledger-ev > .j3-ledger-ev-icon {
+    width: 1em;
+    height: 1em;
+    flex: none;
+    vertical-align: middle;
   }
   .j3-ledger .j3-ledger-ev:active {
-    opacity: 0.8;
+    color: var(--color-v5-heading);
+    text-decoration: underline;
   }
   .j3-ledger .j3-ledger-ev:focus:not(:focus-visible) {
     outline: 0;
@@ -200,8 +246,17 @@
     }
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    .j3-ledger .j3-ledger-row {
+      transition: none;
+    }
+  }
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-ledger .j3-ledger-row {
+    transition: none;
+  }
+
   @media (forced-colors: active) {
-    .j3-ledger .j3-ledger-row:focus-visible,
+    .j3-ledger .j3-ledger-select:focus-visible,
     .j3-ledger .j3-ledger-ev:focus-visible {
       outline-color: Highlight;
     }

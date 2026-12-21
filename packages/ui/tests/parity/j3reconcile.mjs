@@ -15,6 +15,12 @@ export default {
   },
   parts: {
     root: ":scope",
+    content: ":scope > :first-child",
+    leftSide: ":scope :is(.rec-side.rec-left, .j3-reconcile-side--left, .j3-skeleton > div > span:nth-child(1), .j3-notice.error strong, .j3-error-state-title)",
+    bridge: ":scope :is(.rec-bridge, .j3-reconcile-bridge, .j3-skeleton > div > span:nth-child(2), .j3-notice.error svg, .j3-error-state svg)",
+    rightSide: ":scope :is(.rec-side.rec-right, .j3-reconcile-side--right, .j3-skeleton > div > span:nth-child(3), .j3-notice.error button, .j3-error-state-retry)",
+    meta: ":scope :is(.rec-side.rec-left .rec-meta, .j3-reconcile-side--left .j3-reconcile-meta, .j3-skeleton > div, .j3-notice.error .j3-notice-copy, .j3-error-state-copy)",
+    footer: ":scope :is(.rec-foot, .j3-reconcile-foot, .j3-skeleton, .j3-notice.error, .j3-error-state)",
   },
   states: {
     matched: {

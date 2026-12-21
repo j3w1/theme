@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { computed, h, type VNode } from "vue";
+import { computed, h, onMounted, onUpdated, ref, type VNode } from "vue";
 import { useSelectable } from "../config";
 import {
   groupLedgerItems,
   ledgerInitials,
+  normalizeCurrency,
   resolveLedgerStatus,
+  type J3LedgerDayTotal,
   type J3LedgerEvents,
   type J3LedgerItem,
   type J3LedgerProps,
@@ -46,6 +48,33 @@ const useGroups = computed(() => props.grouped && rows.value.some((row) => Boole
 const dayGroups = computed(() => (useGroups.value ? groupLedgerItems(rows.value, props.currency) : []));
 const hasHeight = computed(() => typeof props.height === "number" && Number.isFinite(props.height) && props.height > 0);
 const scrollStyle = computed(() => (hasHeight.value ? { height: `${props.height}px` } : undefined));
+const rootEl = ref<HTMLElement | null>(null);
+
+// Match v1.38's start link-icon treatment (docs-site-v1.38.html:3259 + id()): tight-crop the file glyph to its
+// ink bounds plus half stroke so the 1em icon matches v1.38 across every text scale.
+function cropEvidenceIcons(): void {
+  const root = rootEl.value;
+  if (!root) return;
+  for (const svg of root.querySelectorAll<SVGSVGElement>(".j3-ledger-ev-icon svg")) {
+    if (typeof svg.getBBox !== "function") continue;
+    const box = svg.getBBox();
+    if (!box.width || !box.height) continue;
+    const style = getComputedStyle(svg);
+    const pad = style.stroke === "none" ? 0 : (parseFloat(style.strokeWidth) || 0) / 2 || 0.9;
+    const viewBox = `${box.x - pad} ${box.y - pad} ${box.width + 2 * pad} ${box.height + 2 * pad}`;
+    if (svg.getAttribute("viewBox") !== viewBox) svg.setAttribute("viewBox", viewBox);
+    if (svg.getAttribute("preserveAspectRatio") !== "xMaxYMid meet") {
+      svg.setAttribute("preserveAspectRatio", "xMaxYMid meet");
+    }
+  }
+}
+
+onMounted(cropEvidenceIcons);
+onUpdated(cropEvidenceIcons);
+
+function rowSelectLabel(row: J3LedgerItem): string {
+  return [row.title, row.counterparty].filter(Boolean).join(" — ") || "Inspect movement";
+}
 
 function isRowMuted(row: J3LedgerItem): boolean {
   return row.status === "pending" || row.status === "declined";
@@ -70,19 +99,11 @@ function onEvidenceClick(event: MouseEvent, row: J3LedgerItem): void {
   emit("evidence", row);
 }
 
-function onRowKeydown(event: KeyboardEvent, row: J3LedgerItem): void {
-  if (event.key !== "Enter" && event.key !== " ") return;
-  const target = event.target as HTMLElement | null;
-  if (target && target !== event.currentTarget && target.closest("a, button")) return;
-  event.preventDefault();
-  emit("select", row);
-}
-
 function renderEvidence(row: J3LedgerItem): VNode | null {
   if (!row.evidence) return null;
   const link = resolveEvidenceLink(row);
   const children = [
-    h(J3Icon, { name: "file", size: 12 }),
+    h(J3Icon, { name: "file", class: "j3-ledger-ev-icon" }),
     h("span", { class: "j3-link-ink" }, row.evidence),
   ];
   if (link) {
@@ -133,11 +154,14 @@ function renderRow(row: J3LedgerItem, rowIndex: number): VNode {
       key: row.id ?? `${row.title}-${rowIndex}`,
       class: ["j3-ledger-row", { "j3-ledger-row--muted": muted, "j3-ledger-row--clickable": Boolean(row.id) }],
       role: "listitem",
-      tabindex: 0,
-      onClick: () => emit("select", row),
-      onKeydown: (event: KeyboardEvent) => onRowKeydown(event, row),
     },
     [
+      h("button", {
+        type: "button",
+        class: "j3-ledger-select",
+        "aria-label": rowSelectLabel(row),
+        onClick: () => emit("select", row),
+      }),
       leading,
       h("div", { class: "j3-ledger-body" }, [
         h("div", { class: "j3-ledger-line1" }, [
@@ -153,7 +177,7 @@ function renderRow(row: J3LedgerItem, rowIndex: number): VNode {
       h("div", { class: "j3-ledger-end" }, [
         h(J3Money, {
           amount: row.amount,
-          currency: row.currency || props.currency,
+          currency: normalizeCurrency(row.currency, props.currency),
           size: "list",
           kind: rowMoneyKind(row),
           signed: !muted,
@@ -171,6 +195,19 @@ function renderRow(row: J3LedgerItem, rowIndex: number): VNode {
   );
 }
 
+function renderDayTotal(total: J3LedgerDayTotal, showCode: boolean): VNode {
+  return h(J3Money, {
+    key: total.currency,
+    amount: total.net,
+    currency: total.currency,
+    size: "row",
+    kind: total.net > 0 ? "in" : total.net < 0 ? "out" : "neutral",
+    signed: true,
+    code: showCode,
+    selectable: selectable.value,
+  });
+}
+
 const listNode = computed<VNode>(() => {
   if (useGroups.value) {
     return h(
@@ -180,14 +217,13 @@ const listNode = computed<VNode>(() => {
         h("div", { key: group.day, class: "j3-ledger-day-group" }, [
           h("div", { class: "j3-ledger-day-head" }, [
             h("span", { class: "j3-ledger-day-label" }, group.day),
-            h(J3Money, {
-              amount: group.net,
-              currency: group.cur,
-              size: "row",
-              kind: group.net > 0 ? "in" : group.net < 0 ? "out" : "neutral",
-              signed: true,
-              selectable: selectable.value,
-            }),
+            group.totals.length === 1
+              ? renderDayTotal(group.totals[0]!, false)
+              : h(
+                  "div",
+                  { class: "j3-ledger-day-totals" },
+                  group.totals.map((total) => renderDayTotal(total, true)),
+                ),
           ]),
           ...group.rows.map((row, idx) => renderRow(row, idx)),
         ]),
@@ -245,11 +281,12 @@ const RenderNode = (p: { node: VNode }) => p.node;
   </section>
   <section
     v-else
+    ref="rootEl"
     class="j3-ledger"
     data-j3-cmp="J3Ledger"
     :data-j3-selectable="String(selectable)"
   >
-    <J3ScrollArea v-if="hasHeight" :label="label" :style="scrollStyle" :selectable="selectable">
+    <J3ScrollArea v-if="hasHeight" class="j3-ledger-scroll" :label="label" :style="scrollStyle" :selectable="selectable">
       <RenderNode :node="listNode" />
     </J3ScrollArea>
     <RenderNode v-else :node="listNode" />

@@ -183,6 +183,8 @@ createApp(() =>
           currency: "USD",
           grouped: true,
           height: 220,
+          onSelect: (row: J3LedgerItem) => events.value.push(`scroll-select:${row.id}`),
+          onEvidence: (row: J3LedgerItem) => events.value.push(`scroll-evidence:${row.id}`),
         }),
         h(J3Ledger, { id: "lg-loading", loading: true }),
         h(J3Ledger, { id: "lg-empty", items: [], empty: "No settlements recorded yet" }),

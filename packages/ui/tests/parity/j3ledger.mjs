@@ -1,5 +1,8 @@
 // J3Ledger against the pinned v1.38 docs page, for scripts/tooling/parity.mjs (docs/ci.md).
 // Inventory C3-17 draws Grouped by day, Loading, Empty, and Error in the page's States card (#states).
+// Note (A32.4): at width 412 scale 2 (8 profiles: 4 DPRs desktop + 4 DPRs touch), the v1.38 #states grouped
+// specimen itself renders ~1355 px / ~1309 px tall inside the 900 px / 915 px viewport, so parity.mjs reports
+// those 8 captures as tool-managed `not comparable (crop exceeds viewport)` (cannot be pinned; never fails).
 const unit = (n) => `#states .state-grid > .state-unit:nth-child(${n}) > .state-render > .j3-ledger`;
 const kit = "#parity-ledger";
 
@@ -22,6 +25,10 @@ export default {
   },
   parts: {
     root: ":scope",
+    content: ":scope > :first-child",
+    dayHead: ":scope :is(.ledger-day-group:first-child > .ledger-day-head, .j3-ledger-day-group:first-child > .j3-ledger-day-head, .j3-skeleton:first-child > i, .j3-fin-empty > .j3-empty-hairline, .j3-notice.error strong, .j3-error-state-title)",
+    row: ":scope :is(.ledger-day-group:first-child > .j3-ledger-row:nth-child(2), .j3-ledger-day-group:first-child > .j3-ledger-row:nth-child(2), .j3-skeleton:first-child > div, .j3-fin-empty > .j3-fin-empty-zero, .j3-notice.error svg, .j3-error-state svg)",
+    evidence: ":scope :is(.ledger-day-group:first-child > .j3-ledger-row:nth-child(2) .ledger-ev, .j3-ledger-day-group:first-child > .j3-ledger-row:nth-child(2) .j3-ledger-ev, .j3-skeleton:first-child > div > span:first-child, .j3-fin-empty > .j3-fin-empty-title, .j3-notice.error button, .j3-error-state-retry)",
   },
   states: {
     grouped: {
