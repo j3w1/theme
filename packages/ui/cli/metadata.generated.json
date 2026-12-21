@@ -166,6 +166,11 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3Menu",
+      "id": "j3menu",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3Money",
       "id": "j3money",
       "import": "@j3w1/ui"
