@@ -97,6 +97,9 @@ import J3Sparkline from "./components/J3Sparkline.vue";
 import J3StackBar from "./components/J3StackBar.vue";
 import J3Gauge from "./components/J3Gauge.vue";
 import J3Latency from "./components/J3Latency.vue";
+import J3Table from "./components/J3Table.vue";
+import J3DataTable from "./components/J3DataTable.vue";
+import J3FilterBar from "./components/J3FilterBar.vue";
 import J3FxRate from "./components/J3FxRate.vue";
 import J3FxConverter from "./components/J3FxConverter.vue";
 import J3TimeRange from "./components/J3TimeRange.vue";
@@ -294,6 +297,24 @@ export { J3Gauge };
 export type { J3GaugeItem, J3GaugeProps } from "./components/J3Gauge.vue";
 export { J3Latency };
 export type { J3LatencyProps } from "./components/J3Latency.vue";
+export { J3Table };
+export type {
+  J3TableAriaSort,
+  J3TableColumn,
+  J3TableColumnFilter,
+  J3TableColumnObject,
+  J3TableEvents,
+  J3TableProps,
+  J3TableRow,
+  J3TableRowKey,
+  J3TableSlots,
+  J3TableSort,
+  J3TableSortDirection,
+} from "./components/J3Table.vue";
+export { J3DataTable };
+export type { J3DataTableEvents, J3DataTableProps, J3DataTableSlots } from "./components/J3DataTable.vue";
+export { J3FilterBar };
+export type { J3FilterBarEvents, J3FilterBarProps, J3FilterBarSlots } from "./components/J3FilterBar.vue";
 export { J3FxRate };
 export type {
   J3FxRateEvents,
@@ -510,6 +531,9 @@ export const components: {
   readonly J3StackBar: typeof J3StackBar;
   readonly J3Gauge: typeof J3Gauge;
   readonly J3Latency: typeof J3Latency;
+  readonly J3Table: typeof J3Table;
+  readonly J3DataTable: typeof J3DataTable;
+  readonly J3FilterBar: typeof J3FilterBar;
   readonly J3FxRate: typeof J3FxRate;
   readonly J3FxConverter: typeof J3FxConverter;
   readonly J3TimeRange: typeof J3TimeRange;
@@ -610,6 +634,9 @@ export const components: {
   J3StackBar,
   J3Gauge,
   J3Latency,
+  J3Table,
+  J3DataTable,
+  J3FilterBar,
   J3FxRate,
   J3FxConverter,
   J3TimeRange,
@@ -735,6 +762,9 @@ declare module "vue" {
     J3StackBar: typeof J3StackBar;
     J3Gauge: typeof J3Gauge;
     J3Latency: typeof J3Latency;
+    J3Table: typeof J3Table;
+    J3DataTable: typeof J3DataTable;
+    J3FilterBar: typeof J3FilterBar;
     J3FxRate: typeof J3FxRate;
     J3FxConverter: typeof J3FxConverter;
     J3TimeRange: typeof J3TimeRange;

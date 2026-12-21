@@ -81,6 +81,9 @@
 @import "./components/j3stackbar.css";
 @import "./components/j3gauge.css";
 @import "./components/j3latency.css";
+@import "./components/j3table.css";
+@import "./components/j3datatable.css";
+@import "./components/j3filterbar.css";
 @import "./components/j3fxrate.css";
 @import "./components/j3fxconverter.css";
 @import "./components/j3timerange.css";
