@@ -5,6 +5,7 @@ import {
   finiteAmount,
   normalizeFinanceCurrency,
   resolveAllocationColor,
+  useMixedFinanceCurrencies,
   type J3AllocationSplitEvents,
   type J3AllocationSplitProps,
 } from "../metadata/finance-planning";
@@ -50,12 +51,13 @@ const listEl = ref<HTMLElement | null>(null);
 
 const normalizedCurrency = computed(() => normalizeFinanceCurrency(props.currency));
 const rows = computed(() => props.items ?? []);
+const mixedCurrencies = useMixedFinanceCurrencies("J3AllocationSplit", normalizedCurrency, rows);
 const amounts = computed(() => rows.value.map((item) => finiteAmount(item.amount)));
 const total = computed(() =>
   amounts.value.reduce((sum, amount) => sum + amount, 0),
 );
 const magnitude = computed(() =>
-  amounts.value.reduce((sum, amount) => sum + Math.abs(amount), 0),
+  mixedCurrencies.value ? 0 : amounts.value.reduce((sum, amount) => sum + Math.abs(amount), 0),
 );
 
 const entries = computed(() => {
@@ -81,15 +83,15 @@ const barAriaLabel = computed(
 
 const tableColumns = computed(() => [
   { key: "col0", label: "Category", numeric: false },
-  { key: "col1", label: normalizedCurrency.value, numeric: !isPrivacyMasked.value },
+  { key: "col1", label: mixedCurrencies.value ? "Amount" : normalizedCurrency.value, numeric: !isPrivacyMasked.value && !mixedCurrencies.value },
   { key: "col2", label: "Share", numeric: false },
 ]);
 
 const tableRows = computed(() =>
   entries.value.map((entry) => ({
     col0: entry.item.label,
-    col1: isPrivacyMasked.value ? "••••" : entry.amount,
-    col2: `${entry.pctLabel}%`,
+    col1: isPrivacyMasked.value ? "••••" : mixedCurrencies.value ? `${numberText(entry.amount, 2)} ${entry.currency}` : entry.amount,
+    col2: mixedCurrencies.value ? "—" : `${entry.pctLabel}%`,
   })),
 );
 
@@ -128,7 +130,7 @@ function onRowKeydown(event: KeyboardEvent, index: number): void {
     />
   </section>
   <section
-    v-else-if="!rows.length || magnitude === 0"
+    v-else-if="!rows.length || (!mixedCurrencies && magnitude === 0)"
     class="j3-allocation-split j3-allocation-split--empty"
     data-j3-cmp="J3AllocationSplit"
     :data-j3-selectable="String(selectable)"
@@ -159,6 +161,9 @@ function onRowKeydown(event: KeyboardEvent, index: number): void {
           {{ tableView ? "View as chart" : "View as table" }}
         </J3Button>
       </div>
+      <div v-if="mixedCurrencies" class="j3-allocation-split-head">
+        <span role="img" aria-label="Mixed currencies">—</span>
+      </div>
       <J3Table
         v-if="tableView"
         :label="title"
@@ -167,7 +172,7 @@ function onRowKeydown(event: KeyboardEvent, index: number): void {
         :selectable="selectable"
       />
       <div v-else class="j3-plot-body">
-        <div class="j3-allocation-split-head">
+        <div v-if="!mixedCurrencies" class="j3-allocation-split-head">
           <J3Money
             :amount="total"
             :currency="normalizedCurrency"
@@ -177,7 +182,7 @@ function onRowKeydown(event: KeyboardEvent, index: number): void {
             :selectable="selectable"
           />
         </div>
-        <div class="j3-allocation-split-bar" role="img" :aria-label="barAriaLabel">
+        <div v-if="!mixedCurrencies" class="j3-allocation-split-bar" role="img" :aria-label="barAriaLabel">
           <span
             v-for="(entry, index) in entries"
             :key="entry.key"
@@ -211,7 +216,7 @@ function onRowKeydown(event: KeyboardEvent, index: number): void {
                 aria-hidden="true"
               />
               <span class="j3-allocation-split-name">{{ entry.item.label }}</span>
-              <span class="j3-allocation-split-pct">{{ entry.pctLabel }}%</span>
+              <span class="j3-allocation-split-pct">{{ mixedCurrencies ? "—" : `${entry.pctLabel}%` }}</span>
               <J3Money
                 :amount="entry.amount"
                 :currency="entry.currency"

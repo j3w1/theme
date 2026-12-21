@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, inject, ref, watch, type Ref } from "vue";
+import { computed, inject, onMounted, ref, watch, type Ref } from "vue";
 import { useSelectable } from "../config";
 import {
   finiteAmount,
   normalizeFinanceCurrency,
   resolvePnLCellPaint,
+  useMixedFinanceCurrencies,
   type J3PnLCalendarEvents,
   type J3PnLCalendarProps,
   type J3PnLDay,
@@ -49,6 +50,10 @@ const tableView = ref(false);
 const activeIdx = ref(-1);
 const pickedDay = ref<number | null>(null);
 const drag = useDrag();
+const hydrated = ref(false);
+onMounted(() => {
+  hydrated.value = true;
+});
 
 const normalizedCurrency = computed(() => normalizeFinanceCurrency(props.currency));
 const rows = computed(() => {
@@ -61,6 +66,7 @@ const rows = computed(() => {
   return [...byDay.values()].sort((a, b) => a.day - b.day);
 });
 const picked = computed(() => rows.value.find((entry) => entry.day === pickedDay.value));
+const mixedCurrencies = useMixedFinanceCurrencies("J3PnLCalendar", normalizedCurrency, rows);
 watch(() => props.month, () => {
   drag.cancel();
   pickedDay.value = null;
@@ -70,7 +76,7 @@ watch(rows, () => {
   drag.cancel();
   if (!picked.value) pickedDay.value = null;
 });
-const plotTitle = computed(() => `Daily result · ${normalizedCurrency.value}`);
+const plotTitle = computed(() => mixedCurrencies.value ? "Daily result" : `Daily result · ${normalizedCurrency.value}`);
 const safeOffset = computed(() => {
   const n = Math.trunc(finiteAmount(props.startOffset));
   return ((n % 7) + 7) % 7;
@@ -84,16 +90,18 @@ const peak = computed(() =>
 const cells = computed(() =>
   rows.value.map((entry, index) => {
     const amount = finiteAmount(entry.amount);
-    const paint = resolvePnLCellPaint(amount, peak.value);
+    const currency = normalizeFinanceCurrency(entry.currency, normalizedCurrency.value);
+    const paint = mixedCurrencies.value ? resolvePnLCellPaint(0, 1) : resolvePnLCellPaint(amount, peak.value);
     const dateLabel = `${props.month} · ${entry.day}`;
     return {
       index,
       entry,
       amount,
+      currency,
       dateLabel,
       kind: paint.kind,
       levelStyle: paint.level > 0 ? { "--_j3-pnl-level": `${paint.level}%` } : undefined,
-      shortValue: amount ? `${amount > 0 ? "+" : ""}${numberText(amount)}` : "",
+      shortValue: amount ? `${amount > 0 ? "+" : ""}${numberText(amount)}${mixedCurrencies.value ? ` ${currency}` : ""}` : "",
     };
   }),
 );
@@ -113,19 +121,19 @@ const clampedIndex = computed(() =>
 function describeIndex(index: number): string {
   const cell = cells.value[index];
   if (!cell) return "";
-  const val = isPrivacyMasked.value ? "••••" : numberText(cell.amount);
+  const val = isPrivacyMasked.value ? "••••" : mixedCurrencies.value ? `${numberText(cell.amount)} ${cell.currency}` : numberText(cell.amount);
   return `${cell.dateLabel} · Value ${val}`;
 }
 
 const tableColumns = computed(() => [
   { key: "col0", label: "Date", numeric: false },
-  { key: "col1", label: "Value", numeric: !isPrivacyMasked.value },
+  { key: "col1", label: "Value", numeric: !isPrivacyMasked.value && !mixedCurrencies.value },
 ]);
 
 const tableRows = computed(() =>
   cells.value.map((cell) => ({
     col0: cell.dateLabel,
-    col1: isPrivacyMasked.value ? "••••" : cell.amount,
+    col1: isPrivacyMasked.value ? "••••" : mixedCurrencies.value ? `${numberText(cell.amount, 2)} ${cell.currency}` : cell.amount,
   })),
 );
 
@@ -237,7 +245,9 @@ function onSliderPointerleave(): void {
       <strong>{{ month }}</strong>
       <div class="j3-pnl-cal-net">
         <small>Month net </small>
+        <span v-if="mixedCurrencies" role="img" aria-label="Mixed currencies">—</span>
         <J3Money
+          v-else
           :amount="net"
           :currency="normalizedCurrency"
           size="row"
@@ -272,6 +282,8 @@ function onSliderPointerleave(): void {
       <div
         v-else
         class="j3-plot-body"
+        :class="{ 'j3-private-until-hydrated': !isPrivacyMasked }"
+        :data-j3-hydrated="hydrated ? '1' : undefined"
         role="slider"
         tabindex="0"
         :aria-label="plotTitle"
@@ -317,7 +329,7 @@ function onSliderPointerleave(): void {
       <span>{{ month }} {{ picked.day }}</span>
       <J3Money
         :amount="picked.amount"
-        :currency="normalizedCurrency"
+        :currency="normalizeFinanceCurrency(picked.currency, normalizedCurrency)"
         size="row"
         :kind="picked.amount > 0 ? 'in' : picked.amount < 0 ? 'out' : 'neutral'"
         signed

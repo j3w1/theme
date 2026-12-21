@@ -4,6 +4,7 @@ import { useSelectable } from "../config";
 import {
   finiteAmount,
   normalizeFinanceCurrency,
+  useMixedFinanceCurrencies,
   type J3CashFlowEvents,
   type J3CashFlowPeriod,
   type J3CashFlowProps,
@@ -48,6 +49,7 @@ const tableView = ref(false);
 const activeIdx = ref(-1);
 const barsEl = ref<HTMLElement | null>(null);
 const isCoarse = ref(false);
+const hydrated = ref(false);
 
 let coarseQuery: MediaQueryList | null = null;
 function syncCoarse(): void {
@@ -55,6 +57,7 @@ function syncCoarse(): void {
 }
 
 onMounted(() => {
+  hydrated.value = true;
   if (typeof matchMedia !== "function") return;
   coarseQuery = matchMedia("(pointer: coarse)");
   syncCoarse();
@@ -68,36 +71,39 @@ onBeforeUnmount(() => {
 
 const normalizedCurrency = computed(() => normalizeFinanceCurrency(props.currency));
 const rows = computed(() => props.periods ?? []);
+const mixedCurrencies = useMixedFinanceCurrencies("J3CashFlow", normalizedCurrency, rows);
 const movements = computed(() => rows.value.map((period) => ({
   period,
   inVal: Math.abs(finiteAmount(period.in)),
   outVal: Math.abs(finiteAmount(period.out)),
+  currency: normalizeFinanceCurrency(period.currency, normalizedCurrency.value),
 })));
 
 const totIn = computed(() => movements.value.reduce((sum, p) => sum + p.inVal, 0));
 const totOut = computed(() => movements.value.reduce((sum, p) => sum + p.outVal, 0));
 const net = computed(() => totIn.value - totOut.value);
 const maxVal = computed(() =>
-  Math.max(
+  mixedCurrencies.value ? 1 : Math.max(
     1,
     ...movements.value.flatMap(({ inVal, outVal }) => [inVal, outVal]),
   ),
 );
 
 const entries = computed(() =>
-  movements.value.map(({ period, inVal, outVal }, index) => {
-    const hIn = Math.max(2, Math.round((inVal / maxVal.value) * 100));
-    const hOut = Math.max(2, Math.round((outVal / maxVal.value) * 100));
+  movements.value.map(({ period, inVal, outVal, currency }, index) => {
+    const hIn = mixedCurrencies.value ? 0 : Math.max(2, Math.round((inVal / maxVal.value) * 100));
+    const hOut = mixedCurrencies.value ? 0 : Math.max(2, Math.round((outVal / maxVal.value) * 100));
     return {
       key: `${period.label}-${index}`,
       period,
       inVal,
       outVal,
+      currency,
       hIn,
       hOut,
       ariaLabel: isPrivacyMasked.value
         ? `${period.label}: amounts hidden in privacy mode`
-        : `${period.label}: in ${numberText(inVal)}, out ${numberText(outVal)} ${normalizedCurrency.value}`,
+        : `${period.label}: in ${numberText(inVal)}, out ${numberText(outVal)} ${currency}`,
     };
   }),
 );
@@ -112,17 +118,22 @@ const railLabel = computed(() => `${props.title} by period`);
 
 const tableColumns = computed(() => [
   { key: "col0", label: "Period", numeric: false },
-  { key: "col1", label: "In", numeric: !isPrivacyMasked.value },
-  { key: "col2", label: "Out", numeric: !isPrivacyMasked.value },
-  { key: "col3", label: "Net", numeric: !isPrivacyMasked.value },
+  { key: "col1", label: "In", numeric: !isPrivacyMasked.value && !mixedCurrencies.value },
+  { key: "col2", label: "Out", numeric: !isPrivacyMasked.value && !mixedCurrencies.value },
+  { key: "col3", label: "Net", numeric: !isPrivacyMasked.value && !mixedCurrencies.value },
 ]);
+
+function periodAmount(amount: number, currency: string): string | number {
+  if (isPrivacyMasked.value) return "••••";
+  return mixedCurrencies.value ? `${numberText(amount, 2)} ${currency}` : amount;
+}
 
 const tableRows = computed(() =>
   entries.value.map((entry) => ({
     col0: entry.period.label,
-    col1: isPrivacyMasked.value ? "••••" : entry.inVal,
-    col2: isPrivacyMasked.value ? "••••" : -entry.outVal,
-    col3: isPrivacyMasked.value ? "••••" : entry.inVal - entry.outVal,
+    col1: periodAmount(entry.inVal, entry.currency),
+    col2: periodAmount(-entry.outVal, entry.currency),
+    col3: periodAmount(entry.inVal - entry.outVal, entry.currency),
   })),
 );
 
@@ -197,6 +208,9 @@ function selectPeriod(period: J3CashFlowPeriod, index: number): void {
           {{ tableView ? "View as chart" : "View as table" }}
         </J3Button>
       </div>
+      <div v-if="mixedCurrencies" class="j3-cash-flow-head">
+        <span role="img" aria-label="Mixed currencies">—</span>
+      </div>
       <J3Table
         v-if="tableView"
         :label="title"
@@ -205,7 +219,7 @@ function selectPeriod(period: J3CashFlowPeriod, index: number): void {
         :selectable="selectable"
       />
       <div v-else class="j3-plot-body">
-        <div class="j3-cash-flow-head">
+        <div v-if="!mixedCurrencies" class="j3-cash-flow-head">
           <div class="j3-cash-flow-totals">
             <span class="j3-cash-flow-tot">
               <small>In </small>
@@ -260,7 +274,9 @@ function selectPeriod(period: J3CashFlowPeriod, index: number): void {
             >
               <button
                 type="button"
-                :class="['j3-cash-flow-col', { 'j3-cash-flow-col--active': activeIdx === index }]"
+                class="j3-cash-flow-col"
+                :class="{ 'j3-cash-flow-col--active': activeIdx === index, 'j3-private-until-hydrated': !isPrivacyMasked }"
+                :data-j3-hydrated="hydrated ? '1' : undefined"
                 :aria-label="entry.ariaLabel"
                 @pointerenter="activeIdx = index"
                 @pointerleave="activeIdx = -1"
@@ -269,7 +285,7 @@ function selectPeriod(period: J3CashFlowPeriod, index: number): void {
                 @keydown="onColKeydown($event, index)"
                 @click="selectPeriod(entry.period, index)"
               >
-                <span class="j3-cash-flow-pair" aria-hidden="true">
+                <span v-if="!mixedCurrencies" class="j3-cash-flow-pair" aria-hidden="true">
                   <span class="j3-cash-flow-track">
                     <i class="j3-cash-flow-bar j3-cash-flow-bar--in" :style="{ height: `${entry.hIn}%` }" />
                   </span>
@@ -292,7 +308,9 @@ function selectPeriod(period: J3CashFlowPeriod, index: number): void {
           >
             <button
               type="button"
-              :class="['j3-cash-flow-col', { 'j3-cash-flow-col--active': activeIdx === index }]"
+              class="j3-cash-flow-col"
+              :class="{ 'j3-cash-flow-col--active': activeIdx === index, 'j3-private-until-hydrated': !isPrivacyMasked }"
+              :data-j3-hydrated="hydrated ? '1' : undefined"
               :aria-label="entry.ariaLabel"
               @pointerenter="activeIdx = index"
               @pointerleave="activeIdx = -1"
@@ -301,7 +319,7 @@ function selectPeriod(period: J3CashFlowPeriod, index: number): void {
               @keydown="onColKeydown($event, index)"
               @click="selectPeriod(entry.period, index)"
             >
-              <span class="j3-cash-flow-pair" aria-hidden="true">
+              <span v-if="!mixedCurrencies" class="j3-cash-flow-pair" aria-hidden="true">
                 <span class="j3-cash-flow-track">
                   <i class="j3-cash-flow-bar j3-cash-flow-bar--in" :style="{ height: `${entry.hIn}%` }" />
                 </span>
@@ -318,7 +336,7 @@ function selectPeriod(period: J3CashFlowPeriod, index: number): void {
           <strong>{{ activeEntry.period.label }}</strong>
           <J3Money
             :amount="activeEntry.inVal"
-            :currency="normalizedCurrency"
+            :currency="activeEntry.currency"
             size="row"
             kind="in"
             signed
@@ -326,7 +344,7 @@ function selectPeriod(period: J3CashFlowPeriod, index: number): void {
           />
           <J3Money
             :amount="activeEntry.outVal"
-            :currency="normalizedCurrency"
+            :currency="activeEntry.currency"
             size="row"
             kind="out"
             signed

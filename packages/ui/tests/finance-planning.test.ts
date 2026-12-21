@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { mount } from "@vue/test-utils";
 import { createSSRApp, defineComponent, h, nextTick, provide, ref } from "vue";
 import { renderToString } from "@vue/server-renderer";
@@ -48,6 +50,80 @@ const PNL_DAYS: readonly J3PnLDay[] = [
   { day: 7, amount: 640 },
   { day: 8, amount: -1120 },
 ];
+
+it("suppresses mixed-currency aggregates and keeps each displayed row in its original unit", async () => {
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  const allocation = mount(J3AllocationSplit, {
+    props: { currency: "USD", items: [{ label: "Foreign settlement", amount: 123, currency: " eur " }] },
+  });
+  const cash = mount(J3CashFlow, {
+    props: { currency: "USD", periods: [{ label: "May", in: 200, out: 75, currency: "EUR" }] },
+  });
+  const calendar = mount(J3PnLCalendar, {
+    props: { currency: "USD", days: [{ day: 1, amount: -120, currency: "EUR" }] },
+  });
+  for (const wrapper of [allocation, cash, calendar]) {
+    expect(wrapper.get('[aria-label="Mixed currencies"]').text()).toBe("—");
+    await wrapper.get("button.j3-plot-toggle").trigger("click");
+    expect(wrapper.get("table").text()).toContain("EUR");
+    expect(wrapper.get("table").text()).not.toContain("USD");
+    wrapper.unmount();
+  }
+  expect(warn).toHaveBeenCalledTimes(3);
+});
+
+it("keeps a peak calendar loss at 32% and above the text contrast floor", () => {
+  const wrapper = mount(J3PnLCalendar, { props: { days: [{ day: 1, amount: -100 }] } });
+  const style = wrapper.get<HTMLElement>(".j3-heat-cell").element.style;
+  const level = parseFloat(style.getPropertyValue("--_j3-pnl-level"));
+  expect(level).toBe(32);
+
+  const resolved = JSON.parse(
+    readFileSync(resolve(import.meta.dirname, "../../../exports/tokens.resolved.json"), "utf8"),
+  ) as { profiles: { default: { tokens: Record<string, { value: { components: number[] } }> } } };
+  const tokens = resolved.profiles.default.tokens;
+  const ink = tokens["color.v5.money-out"]!.value.components;
+  const canvas = tokens["color.v5.canvas"]!.value.components;
+  const fill = ink.map((channel, index) => (channel * level + canvas[index]! * (100 - level)) / 100);
+  const weights = [0.2126, 0.7152, 0.0722];
+  const luminance = (channels: number[]) => channels.reduce((sum, channel, index) => {
+    const linear = channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+    return sum + linear * weights[index]!;
+  }, 0);
+  expect((luminance(ink) + 0.05) / (luminance(fill) + 0.05)).toBeGreaterThanOrEqual(4.5);
+  wrapper.unmount();
+});
+
+it("guards clear finance SSR surfaces and resolves them on client hydration", async () => {
+  const App = defineComponent({
+    setup: () => () => h("div", [
+      h(J3CashFlow, { periods: [{ label: "May", in: 2417, out: 37 }] }),
+      h(J3Budget, { spent: 561, limit: 1811, variant: "bar" }),
+      h(J3PnLCalendar, { days: [{ day: 1, amount: -827 }] }),
+    ]),
+  });
+  const host = document.body.appendChild(document.createElement("div"));
+  host.innerHTML = await renderToString(createSSRApp(App));
+  expect(host.querySelector(".j3-cash-flow-col.j3-private-until-hydrated")?.getAttribute("aria-label"))
+    .toContain("2,417");
+  expect(host.querySelector('[role="meter"].j3-private-until-hydrated')?.getAttribute("aria-valuemax")).toBe("1811");
+  expect(host.querySelector('[role="slider"].j3-private-until-hydrated')?.getAttribute("aria-valuetext"))
+    .toContain("827");
+  expect(host.querySelector("[data-j3-hydrated]")).toBeNull();
+
+  sessionStorage.setItem("j3-privacy", "1");
+  document.documentElement.dataset.j3Privacy = "1";
+  const app = createSSRApp(App);
+  app.mount(host);
+  await nextTick();
+  expect(host.querySelector(".j3-cash-flow-col")?.getAttribute("aria-label")).toContain("amounts hidden");
+  expect(host.querySelector('[role="meter"]')?.getAttribute("aria-valuemax")).toBe("100");
+  expect(host.querySelector('[role="slider"]')?.getAttribute("aria-valuetext")).toContain("••••");
+  expect(host.querySelector(".j3-private-until-hydrated")).toBeNull();
+  expect(host.innerHTML).not.toMatch(/2,417|1811|827/);
+  app.unmount();
+  sessionStorage.removeItem("j3-privacy");
+});
 
 describe("J3AllocationSplit", () => {
   it("renders total, proportional segments, tabular rows, hover highlight, and select emission", async () => {

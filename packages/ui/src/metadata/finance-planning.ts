@@ -1,3 +1,4 @@
+import { computed, onMounted, watch, type Ref } from "vue";
 import type { J3Selectable } from "../config";
 import type { ComponentMetadata } from "./component";
 import type { J3StatusState } from "./display";
@@ -51,6 +52,28 @@ export function normalizeFinanceCurrency(currency: string | undefined, fallback 
   if (trimmed) return trimmed;
   const fallbackTrimmed = typeof fallback === "string" ? fallback.trim().toUpperCase() : "";
   return fallbackTrimmed || "USD";
+}
+
+export function useMixedFinanceCurrencies(
+  component: string,
+  currency: Readonly<Ref<string>>,
+  rows: Readonly<Ref<readonly { currency?: string }[]>>,
+) {
+  const mixed = computed(() =>
+    rows.value.some((row) => normalizeFinanceCurrency(row.currency, currency.value) !== currency.value),
+  );
+  if ((import.meta as ImportMeta & { env: { DEV: boolean } }).env.DEV) {
+    let warned = false;
+    onMounted(() => {
+      watch(mixed, (value) => {
+        if (value && !warned) {
+          warned = true;
+          console.warn(`[${component}] Mixed currencies. Supply amounts in ${currency.value} to show a total.`);
+        }
+      }, { immediate: true });
+    });
+  }
+  return mixed;
 }
 
 export function finiteAmount(value: unknown): number {
@@ -120,8 +143,10 @@ export const allocationSplitMetadata = {
 
 export interface J3CashFlowPeriod {
   label: string;
+  /** Incoming and outgoing magnitudes. Direction comes from the field. */
   in: number;
   out: number;
+  currency?: string;
   [key: string]: unknown;
 }
 
@@ -264,6 +289,7 @@ export function resolveBudgetState(
 export interface J3PnLDay {
   day: number;
   amount: number;
+  currency?: string;
   [key: string]: unknown;
 }
 
@@ -326,7 +352,7 @@ export interface PnLCellPaint {
 
 /**
  * Maps a daily P&L amount to approved v5 tokens matching v1.38 operations.js:62-64.
- * Loss fill caps at 33 % into canvas so color-v5-money-out text keeps >= 4.5:1 AA contrast even on all-loss months.
+ * A150 (decision 193): this helper's old 33 % loss cap gave 4.495:1. A 32 % cap keeps the text at 4.596:1.
  */
 export function resolvePnLCellPaint(amount: number, peak: number): PnLCellPaint {
   const n = finiteAmount(amount);
@@ -334,7 +360,7 @@ export function resolvePnLCellPaint(amount: number, peak: number): PnLCellPaint 
   const safePeak = peak > 0 && Number.isFinite(peak) ? peak : 1;
   const rawLevel = Math.round((34 * Math.abs(n)) / safePeak) + 8;
   if (n < 0) {
-    const level = Math.min(33, rawLevel);
+    const level = Math.min(32, rawLevel);
     return {
       kind: "out",
       level,

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, inject, type Ref } from "vue";
+import { computed, inject, onMounted, ref, type Ref } from "vue";
 import { useSelectable } from "../config";
 import {
   finiteAmount,
@@ -37,6 +37,10 @@ const { masked: sessionPrivacy } = usePrivacyMode();
 const isPrivacyMasked = computed(() => {
   if (injectedPrivacy !== null) return Boolean(injectedPrivacy.value);
   return Boolean(sessionPrivacy.value);
+});
+const hydrated = ref(false);
+onMounted(() => {
+  hydrated.value = true;
 });
 
 const RING_RADIUS = 34;
@@ -152,6 +156,8 @@ const paceLeft = computed(() =>
       >
         <div
           class="j3-budget-bar-track"
+          :class="{ 'j3-private-until-hydrated': !isPrivacyMasked }"
+          :data-j3-hydrated="hydrated ? '1' : undefined"
           role="meter"
           :aria-label="label"
           :aria-valuemin="0"

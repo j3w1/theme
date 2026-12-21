@@ -59,5 +59,22 @@ export default {
       props: { error: "Cash flow data timed out." },
     },
   },
-  allow: [],
+  allow: [
+    {
+      id: "a150-error-root-height-w1440-dpr1-s1",
+      ruling: "Analyst A150 and A35 (decision 287): centred error state with 32ch text measure",
+      cause: "v1.38 missed its own .j3-notice.error selector. The A35 centred layout increases this card from 124px to 148px.",
+      removalTrigger: "permanent",
+      state: "error", width: 1440, dpr: 1, scale: 1, touch: false,
+      part: "root", property: "height", v138: 124, kit: 148,
+    },
+    {
+      id: "a150-error-content-height-w1440-dpr1-s1",
+      ruling: "Analyst A150 and A35 (decision 287): centred error state with 32ch text measure",
+      cause: "The nested A35 error state accounts for the full height increase, from 98px to 122px, while outer padding remains 13px on each side.",
+      removalTrigger: "permanent",
+      state: "error", width: 1440, dpr: 1, scale: 1, touch: false,
+      part: "content", property: "height", v138: 98, kit: 122,
+    },
+  ],
 };
