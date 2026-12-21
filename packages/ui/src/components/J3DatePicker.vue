@@ -215,15 +215,30 @@ function scheduleMidnightRefresh(): void {
   }, delay);
 }
 
+interface PendingReset {
+  event: Event;
+  form: HTMLFormElement;
+  bubbleTarget: EventTarget;
+  timer: ReturnType<typeof setTimeout> | null;
+}
+
 let submitTarget: EventTarget | null = null;
 let unmounted = false;
-let pendingReset: { event: Event; bubbleTarget: EventTarget } | null = null;
+let pendingReset: PendingReset | null = null;
+
+function clearPendingReset(): void {
+  const pending = pendingReset;
+  if (!pending) return;
+  pendingReset = null;
+  pending.form.removeEventListener("reset", onFormResetTarget, false);
+  pending.bubbleTarget.removeEventListener("reset", onFormResetBubble, false);
+  if (pending.timer !== null) clearTimeout(pending.timer);
+}
 
 function flushPendingReset(): void {
   const pending = pendingReset;
   if (!pending) return;
-  pendingReset = null;
-  pending.bubbleTarget.removeEventListener("reset", onFormResetBubble, false);
+  clearPendingReset();
   if (unmounted) return;
   if (pending.event.defaultPrevented) {
     const inputEl = rootEl.value?.querySelector<HTMLInputElement>("input.j3-text-field-input");
@@ -244,6 +259,19 @@ function flushPendingReset(): void {
   syncNativeValidity(selectedIso.value);
 }
 
+function flushPendingResetIfFinished(event: Event): void {
+  if (pendingReset?.event !== event) return;
+  if (event.eventPhase !== 0) return;
+  flushPendingReset();
+}
+
+function onFormResetTarget(event: Event): void {
+  if (pendingReset?.event !== event) return;
+  if (event.cancelBubble) {
+    flushPendingReset();
+  }
+}
+
 function onFormResetBubble(event: Event): void {
   if (pendingReset?.event !== event) return;
   flushPendingReset();
@@ -252,7 +280,9 @@ function onFormResetBubble(event: Event): void {
 function onSubmitCapture(event: Event): void {
   const inputEl = rootEl.value?.querySelector<HTMLInputElement>("input.j3-text-field-input");
   if (!inputEl || !inputEl.form || event.target !== inputEl.form) return;
-  flushPendingReset();
+  if (pendingReset && pendingReset.event.eventPhase === 0) {
+    flushPendingReset();
+  }
   if (isDisabled.value || props.readonly) return;
   if (draft.value !== undefined) {
     commit(editing.value);
@@ -268,16 +298,16 @@ function setInputDefaultValue(inputEl: HTMLInputElement, nextDefault: string): v
 function onFormResetCapture(event: Event): void {
   const inputEl = rootEl.value?.querySelector<HTMLInputElement>("input.j3-text-field-input");
   if (!inputEl || !inputEl.form || event.target !== inputEl.form) return;
-  if (pendingReset) {
-    pendingReset.bubbleTarget.removeEventListener("reset", onFormResetBubble, false);
-    pendingReset = null;
-  }
+  const form = inputEl.form;
+  clearPendingReset();
   setInputDefaultValue(inputEl, editing.value ? selectedIso.value : formatShort(selectedIso.value));
   const bubbleTarget: EventTarget =
-    submitTarget === document && typeof window !== "undefined" ? window : (submitTarget ?? inputEl.form);
-  pendingReset = { event, bubbleTarget };
+    submitTarget === document && typeof window !== "undefined" ? window : (submitTarget ?? form);
+  const timer = setTimeout(() => flushPendingResetIfFinished(event), 0);
+  pendingReset = { event, form, bubbleTarget, timer };
+  form.addEventListener("reset", onFormResetTarget, false);
   bubbleTarget.addEventListener("reset", onFormResetBubble, false);
-  queueMicrotask(flushPendingReset);
+  queueMicrotask(() => flushPendingResetIfFinished(event));
 }
 
 function bindSubmitTarget(): void {
@@ -292,10 +322,7 @@ function bindSubmitTarget(): void {
 
 onBeforeUnmount(() => {
   unmounted = true;
-  if (pendingReset) {
-    pendingReset.bubbleTarget.removeEventListener("reset", onFormResetBubble, false);
-    pendingReset = null;
-  }
+  clearPendingReset();
   clearMidnightTimer();
   submitTarget?.removeEventListener("submit", onSubmitCapture, true);
   submitTarget?.removeEventListener("reset", onFormResetCapture, true);

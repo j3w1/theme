@@ -1346,7 +1346,10 @@ it("keeps in-flight commit authoritative across same-stack blur+submit, uses tim
   document.removeEventListener("reset", lateDocPrevent);
   expect((resetInput.element as HTMLInputElement).value).toBe("2026-12-21");
 
-  // Accepted reset with stopPropagation() clears draft and submits bound date (a7.3)
+  // Accepted reset with stopPropagation() clears invalid draft + custom validity and submits bound date synchronously (a7.3)
+  await resetInput.setValue("not-a-date");
+  await nextTick();
+  expect((resetInput.element as HTMLInputElement).checkValidity()).toBe(false);
   const formStopOnly = (e: Event) => e.stopPropagation();
   resetForm.addEventListener("reset", formStopOnly);
   resetForm.reset();
