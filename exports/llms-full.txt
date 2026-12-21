@@ -6805,6 +6805,7 @@ Import from `@j3w1/ui`.
 - `--v5-motion-motion-regular`
 - `--v5-size-gap`
 - `--v5-size-hair`
+- `--v5-size-progress-height`
 - `--v5-size-space-12`
 - `--v5-size-space-2`
 - `--v5-size-space-24`
