@@ -2,6 +2,7 @@ import { mount } from "@vue/test-utils";
 import { createSSRApp, defineComponent, h, nextTick, ref } from "vue";
 import { renderToString } from "@vue/server-renderer";
 import { describe, expect, it, vi } from "vitest";
+import { resolveStackBarScale } from "../src/primitives/charts";
 import UI, {
   J3Gauge,
   J3Latency,
@@ -153,11 +154,27 @@ describe("J3StackBar", () => {
     expect(wrapper.attributes("data-j3-selectable")).toBe("false");
     expect(wrapper.find('[data-j3-cmp="J3Skeleton"]').attributes("data-j3-selectable")).toBe("false");
 
-    // Large array (10,000 items) does not overflow stack
-    const large = Array.from({ length: 10_000 }, (_, i) => i + 1);
-    const largeWrap = mount(J3StackBar, { props: { items: large } });
-    expect(largeWrap.findAll(".j3-stack-bar-seg")).toHaveLength(10_000);
-    largeWrap.unmount();
+    // Prove stack-overflow immunity at 150,000 items (above V8's Math.max(...arr) argument-stack limit)
+    // without instantiating 10,000+ Happy DOM J3Button instances that flake the 5,000 ms CI timeout (#506).
+    const huge = Array.from({ length: 150_000 }, (_, i) => i + 1);
+    expect(() => Math.max(...huge)).toThrow(RangeError);
+    const scaled = resolveStackBarScale(huge);
+    expect(scaled.entries).toHaveLength(150_000);
+    expect(scaled.maxPositive).toBe(150_000);
+    expect(scaled.scaledDenom).toBeCloseTo(75_000.5, 6);
+
+    // Also prove full J3StackBar component SSR render (2,000 segments) and Happy DOM mount (250 segments with default J3Button legends).
+    const ssrMany = Array.from({ length: 2_000 }, (_, i) => i + 1);
+    const ssrHtml = await renderToString(
+      createSSRApp({ render: () => h(J3StackBar, { items: ssrMany }, { legend: () => null }) }),
+    );
+    expect((ssrHtml.match(/class="j3-stack-bar-seg"/g) ?? []).length).toBe(2_000);
+
+    const mountedMany = Array.from({ length: 250 }, (_, i) => i + 1);
+    const manyWrap = mount(J3StackBar, { props: { items: mountedMany } });
+    expect(manyWrap.findAll(".j3-stack-bar-seg")).toHaveLength(250);
+    expect(manyWrap.findAll(".j3-stack-bar-legend button.j3-button")).toHaveLength(250);
+    manyWrap.unmount();
   });
 
   it("skips sparse holes without phantom legend buttons, scales over-capacity totals proportionally, forwards selectable, and supports direction='out' (a2.3, a2.5, a2.11, a2.13)", async () => {
