@@ -100,7 +100,8 @@ export default /* @__PURE__ */ defineComponent({
       const explicitMax = finiteNumber(props.max);
       const scaleMax = explicitMax !== null && explicitMax > 0 ? explicitMax : dataMax;
       const todayVal = finiteNumber(props.today);
-      const todayPct = todayVal !== null ? bounded((100 * todayVal) / scaleMax, 100, 0) : null;
+      const percent = (value: number) => (bounded(value, scaleMax, 0) / scaleMax) * 100;
+      const todayPct = todayVal !== null ? percent(todayVal) : null;
       const title = props.label || "Schedule";
 
       const rows: (string | number | null)[][] = entries.map((entry) => [
@@ -120,10 +121,8 @@ export default /* @__PURE__ */ defineComponent({
         body: (hot) => {
           const grid = h("div", { class: "j3-gantt-grid" }, [
             ...entries.map((entry, i) => {
-              const rawStart = Math.min(entry.start, entry.end);
-              const rawEnd = Math.max(entry.start, entry.end);
-              const leftPct = bounded((100 * rawStart) / scaleMax, 100, 0);
-              const rightPct = bounded((100 * rawEnd) / scaleMax, 100, leftPct);
+              const leftPct = percent(entry.start);
+              const rightPct = percent(entry.end);
               const widthPct = Math.max(0, rightPct - leftPct);
               const progressPct = entry.progress !== null ? bounded(entry.progress * 100, 100, 0) : 0;
 
@@ -169,7 +168,7 @@ export default /* @__PURE__ */ defineComponent({
             h("div", { class: ["j3-plot-key", "j3-gantt-key"] }, [
               h("span", [
                 h("i", {
-                  class: "j3-plot-dot",
+                  class: "j3-plot-dot j3-gantt-complete-key",
                   style: { backgroundColor: PLOT_SERIES_PALETTE[0] },
                   "aria-hidden": "true",
                 }),
@@ -177,13 +176,13 @@ export default /* @__PURE__ */ defineComponent({
               ]),
               h("span", [
                 h("i", {
-                  class: "j3-plot-dot",
+                  class: "j3-plot-dot j3-gantt-planned-key",
                   style: { backgroundColor: PLOT_SERIES_PALETTE[3] },
                   "aria-hidden": "true",
                 }),
                 "Planned",
               ]),
-              todayVal !== null ? h("span", `Today · day ${todayVal}`) : null,
+              todayVal !== null ? h("span", `Today · day ${numberText(todayVal)}`) : null,
             ]),
           ]);
 

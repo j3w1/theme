@@ -32,6 +32,21 @@ const styleOf = (locator, properties) =>
     return Object.fromEntries(props.map((name) => [name, style.getPropertyValue(name)]));
   }, properties);
 
+async function checkPlotTips(page, gap) {
+  for (const id of ["hm", "fn", "gn", "mt", "ub"]) {
+    const plot = page.locator(`#${id}-populated`);
+    // v1.38:3495 html body :is(...):not(...) wins over :4881 .plot-top>.btn.
+    // --font-ui at :159 is 0.884615rem on the 81.25% root (D-061).
+    await expect(plot.locator("button.j3-plot-toggle")).toHaveCSS("font-size", "11.5px");
+    await plot.getByRole("slider").focus();
+    const tip = plot.getByRole("tooltip");
+    await expect(tip).toBeVisible();
+    expect(await tip.evaluate((el) =>
+      el.parentElement.getBoundingClientRect().top - el.getBoundingClientRect().bottom,
+    ), id).toBe(gap);
+  }
+}
+
 test(
   "C3-11 operations charts match v1.38 final computed cascade and semantic styling (A15)",
   verification({
@@ -53,6 +68,7 @@ test(
       "container-type": "inline-size",
     });
     await expect(hm.locator("button.j3-plot-toggle")).toHaveCSS("font-size", "11.5px");
+    await checkPlotTips(page, 4);
     await expect(hm.locator(".j3-heatmap-scale")).toHaveCSS("height", "6px");
     await expect(root.locator("#hm-calendar .j3-heatmap-cell").first()).toHaveCSS("height", "44px");
 
@@ -143,7 +159,7 @@ test(
     category: "reflow",
     states: ["desktop-1440", "mobile-412", "narrow-320", "scale-200", "rtl"],
     variants: ["j3heatmap", "j3funnel", "j3gantt", "j3milestonetrack", "j3uptimebar"],
-    note: "Verifies zero horizontal document overflow (scrollWidth <= clientWidth) across 1440 px, 412 px, 320 px, and 200% root text scale with long labels and RTL direction.",
+    note: "Checks document overflow and all 288 five-minute checks at 1440, 412 and 320 px, plus calendar readings and weekday label bounds at 412 px with 200% text.",
   }),
   async ({ page }) => {
     for (const width of [1440, 412, 320]) {
@@ -151,6 +167,16 @@ test(
       await fixture(page);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect(overflow, `horizontal overflow at ${width}px`).toBeLessThanOrEqual(0);
+      const marks = page.locator("#ub-dense .j3-uptime-bar-cell");
+      await expect(marks).toHaveCount(288);
+      expect(await marks.evaluateAll((cells) => {
+        const bounds = cells[0].parentElement.getBoundingClientRect();
+        return cells.every((cell) => {
+          const box = cell.getBoundingClientRect();
+          return box.width > 0 && box.height > 0 && box.left >= bounds.left && box.right <= bounds.right
+            && box.top >= bounds.top && box.bottom <= bounds.bottom;
+        });
+      }), `all five-minute checks fit at ${width}px`).toBe(true);
     }
 
     // 200% text scale at 412 px
@@ -162,6 +188,19 @@ test(
     await page.waitForTimeout(50);
     const scaleOverflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(scaleOverflow, "horizontal overflow at 412px 200% text scale").toBeLessThanOrEqual(0);
+    await expect(page.locator("#hm-calendar .j3-heatmap-cell small").nth(1)).toHaveText("+205");
+    const labels = page.locator("#hm-populated .j3-heatmap-row-label");
+    await expect(labels).toHaveText(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]);
+    const clipped = await page.locator("#hm-calendar .j3-heatmap-cell, #hm-populated .j3-heatmap-row-label")
+      .evaluateAll((parts) => parts.filter((part) => {
+        const box = part.getBoundingClientRect();
+        const range = document.createRange();
+        range.selectNodeContents(part);
+        return part.scrollWidth > part.clientWidth || part.scrollHeight > part.clientHeight ||
+          Array.from(range.getClientRects()).some((rect) =>
+            rect.left < box.left || rect.right > box.right || rect.top < box.top || rect.bottom > box.bottom);
+      }).map((part) => part.textContent));
+    expect(clipped).toEqual([]);
 
     // RTL container check
     await expect(page.locator("#gn-rtl")).toBeVisible();
@@ -174,8 +213,8 @@ test(
     component: "j3gantt",
     category: "rendering",
     states: ["coarse-pointer"],
-    variants: ["j3gantt"],
-    note: "Verifies J3Gantt coarse-pointer behavior: wraps schedule in .j3-gantt-scroll J3ScrollArea, pins task labels sticky, and keeps document overflow at 0 on a 412 px touch viewport.",
+    variants: ["j3heatmap", "j3funnel", "j3gantt", "j3milestonetrack", "j3uptimebar"],
+    note: "Checks the five touch tooltip positions and toggle sizes, native keyboard scrolling and sticky task labels inside J3Gantt, and document overflow at 412 px.",
   }),
   async ({ browser }) => {
     const context = await browser.newContext({
@@ -190,6 +229,12 @@ test(
       await expect(ganttScroll).toBeVisible();
       const canScroll = await ganttScroll.evaluate((el) => el.scrollWidth > el.clientWidth);
       expect(canScroll).toBe(true);
+      await checkPlotTips(page, 0);
+      await ganttScroll.focus();
+      await expect(ganttScroll).toBeFocused();
+      await page.keyboard.press("ArrowRight");
+      await expect.poll(() => ganttScroll.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+      await expect(page.locator("#gn-populated [role=slider]")).toHaveAttribute("aria-valuenow", "1");
       await expect(page.locator("#gn-populated .j3-gantt-label").first()).toHaveCSS("position", "sticky");
       const docOverflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect(docOverflow).toBeLessThanOrEqual(0);
@@ -218,6 +263,42 @@ test(
     await expect(page.locator("#fn-populated .j3-funnel-track").first()).toHaveCSS("border-top-width", "1px");
     await expect(page.locator("#gn-populated .j3-gantt-line").first()).toHaveCSS("border-top-width", "1px");
     await expect(page.locator("#ub-populated .j3-uptime-bar-cell").first()).toHaveCSS("border-top-width", "1px");
+    const system = await page.locator("#hm-calendar").evaluate((plot) => {
+      const probe = plot.appendChild(document.createElement("span"));
+      probe.style.cssText = "forced-color-adjust:none;color:CanvasText;background:Canvas";
+      const { color, backgroundColor } = getComputedStyle(probe);
+      probe.remove();
+      return { color, "background-color": backgroundColor };
+    });
+    for (const [i, reading] of ["−120", "+205"].entries()) {
+      const cell = page.locator("#hm-calendar .j3-heatmap-cell").nth(i);
+      await expect(cell.locator("small")).toHaveText(reading);
+      expect(await cell.evaluate((el) => getComputedStyle(el).backgroundImage)).toContain("repeating-linear-gradient");
+      for (const child of ["span", "small"]) {
+        expect(await styleOf(cell.locator(child), Object.keys(system))).toEqual(system);
+      }
+    }
+    const paints = ["background-color", "background-image", "border-top-style", "border-top-width"];
+    for (const [id, states] of [
+      ["gn-populated", { Complete: ".j3-gantt-progress", Planned: ".j3-gantt-window" }],
+      ["ub-populated", { up: "[data-state=up]", degraded: "[data-state=degraded]", down: "[data-state=down]" }],
+      ["ub-dense", { unknown: "[data-state=unknown]" }],
+    ]) {
+      const plot = page.locator(`#${id}`);
+      const distinct = new Set();
+      for (const [name, selector] of Object.entries(states)) {
+        const dot = plot.locator(".j3-plot-key").getByText(name, { exact: true }).locator("i");
+        const mark = plot.locator(`.j3-plot-body ${selector}`).first();
+        const paint = await styleOf(mark, paints);
+        expect(await styleOf(dot, paints), name).toEqual(paint);
+        if (paint["border-top-style"] !== "none") {
+          await expect(mark).toHaveCSS("border-top-color", system.color);
+          await expect(dot).toHaveCSS("border-top-color", system.color);
+        }
+        distinct.add(JSON.stringify(paint));
+      }
+      expect(distinct.size).toBe(Object.keys(states).length);
+    }
     await page.emulateMedia({ forcedColors: "none" });
   },
 );

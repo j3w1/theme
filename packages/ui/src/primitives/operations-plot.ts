@@ -28,6 +28,7 @@ export interface OperationsPlotRenderOptions {
   readonly columns: readonly string[];
   readonly rows: readonly (readonly (string | number | null)[])[];
   readonly legend?: readonly OperationsPlotLegendItem[];
+  readonly marksOnly?: boolean;
   readonly choose: (index: number) => void;
   readonly body: (hot: number) => VNode;
   readonly describe?: (index: number) => string;
@@ -211,6 +212,11 @@ export function useOperationsPlot(config: {
           if (Number.isFinite(idx)) return update(idx);
         }
       }
+      // A horizontal fraction cannot identify a mark in a two-dimensional grid.
+      if (options.marksOnly) {
+        active.value = -1;
+        return -1;
+      }
       const box = target.getBoundingClientRect();
       if (!box.width || !Number.isFinite(box.width)) return update(0);
       const isRtl = typeof getComputedStyle === "function" && getComputedStyle(target).direction === "rtl";
@@ -231,6 +237,7 @@ export function useOperationsPlot(config: {
         active.value = -1;
       },
       onKeydown: (e: KeyboardEvent) => {
+        if (e.target !== e.currentTarget) return;
         if (e.key === "Escape") {
           active.value = -1;
           return;
@@ -348,6 +355,7 @@ export function useOperationsPlot(config: {
                     h("span", { key: `${entry.label}-${idx}` }, [
                       h("i", {
                         class: "j3-plot-dot",
+                        "data-state": entry.label,
                         style: { backgroundColor: entry.color || PLOT_SERIES_PALETTE[idx % PLOT_SERIES_PALETTE.length] },
                         "aria-hidden": "true",
                       }),
@@ -359,7 +367,7 @@ export function useOperationsPlot(config: {
             h("div", { class: "j3-plot-body", ...sliderAttrs }, [
               body(active.value >= 0 ? activeIdx : -1),
               active.value >= 0
-                ? h("output", { class: "j3-plot-tip", role: "tooltip", "aria-live": "polite" }, describeRow(activeIdx))
+                ? h("output", { class: "j3-plot-tip j3-plot-tip--operations", role: "tooltip", "aria-live": "polite" }, describeRow(activeIdx))
                 : null,
             ]),
           ],

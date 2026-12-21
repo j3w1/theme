@@ -76,7 +76,7 @@ export default /* @__PURE__ */ defineComponent({
         const dayText =
           obj && obj.day !== undefined && obj.day !== null
             ? String(obj.day)
-            : String(entries.length + 1);
+            : String(i + 1);
         entries.push({ item, originalIndex: i, label, value, dayText });
       }
 
@@ -93,6 +93,7 @@ export default /* @__PURE__ */ defineComponent({
 
       return plot.renderDiagram({
         rootClass: "j3-heatmap",
+        marksOnly: true,
         columns: [props.calendar ? "Date" : "Interval", "Value"],
         rows,
         choose: (i) => {
@@ -111,6 +112,7 @@ export default /* @__PURE__ */ defineComponent({
             const ratio = peak > 0 ? Math.abs(n) / peak : 0;
             const level = Math.round((props.calendar ? 34 : 90) * ratio) + 8;
             const intensity = n ? String(Math.min(4, Math.max(1, Math.ceil(ratio * 4)))) : "0";
+            const day = safeOffset + entry.originalIndex;
             return h(
               "div",
               {
@@ -120,6 +122,8 @@ export default /* @__PURE__ */ defineComponent({
                 "data-sign": props.calendar && n !== 0 ? (n < 0 ? "neg" : "pos") : undefined,
                 class: ["j3-heatmap-cell", { "j3-plot-hot": i === hot }],
                 style: {
+                  gridColumnStart: props.calendar ? String(day % 7 + 1) : undefined,
+                  gridRowStart: props.calendar ? String(Math.floor(day / 7) + 2) : undefined,
                   background: n
                     ? `color-mix(in srgb, ${ink} ${level}%, var(--color-v5-canvas))`
                     : "var(--color-v5-track)",
@@ -154,17 +158,27 @@ export default /* @__PURE__ */ defineComponent({
             return h("div", { class: "j3-heatmap-calendar" }, calendarNodes);
           }
 
-          const rowCount = Math.ceil(entries.length / cols);
+          // Geometry follows the source slots. Only observations participate in
+          // the slider, tooltip and table, even when a whole interval is missing.
+          const rowCount = Math.ceil(raw.length / cols);
+          const byRow: number[][] = [];
+          entries.forEach(({ originalIndex }, i) => {
+            const row: number[] = (byRow[originalIndex % rowCount] ??= []);
+            row[Math.floor(originalIndex / rowCount)] = i;
+          });
           const gridRows: VNode[] = [];
           for (let r = 0; r < rowCount; r++) {
+            // Retain named rows and the weekday grid without materializing
+            // thousands of unnamed empty rows for large sparse arrays.
+            if (!byRow[r] && !rowNames[r] && rowCount > WEEKDAYS.length) continue;
             const rowName =
               r in rowNames && typeof rowNames[r] === "string" && rowNames[r]
                 ? rowNames[r]!
                 : WEEKDAYS[(r + 1) % 7]!;
             const cells: VNode[] = [];
             for (let c = 0; c < cols; c++) {
-              const idx = c * rowCount + r;
-              cells.push(idx < entries.length ? renderCell(idx) : h("span", { key: `pad-${r}-${c}`, "aria-hidden": "true" }));
+              const idx = byRow[r]?.[c];
+              cells.push(idx !== undefined ? renderCell(idx) : h("span", { key: `pad-${r}-${c}`, "aria-hidden": "true" }));
             }
             gridRows.push(
               h("div", { key: `row-${r}`, class: "j3-heatmap-row" }, [

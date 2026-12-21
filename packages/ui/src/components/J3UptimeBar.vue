@@ -103,6 +103,7 @@ export default /* @__PURE__ */ defineComponent({
 
       return plot.renderDiagram({
         rootClass: "j3-uptime-bar-plot",
+        marksOnly: true,
         columns: ["Check", "Status", "Latency (ms)"],
         rows,
         legend,
