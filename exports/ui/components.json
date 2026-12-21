@@ -654,6 +654,7 @@
         "--v5-size-control-icon-gap",
         "--v5-size-control-padding",
         "--v5-size-hair",
+        "--v5-size-space-4",
         "--v5-size-space-6",
         "--v5-size-space-8",
         "--v5-state-disabled-opacity",
@@ -9301,6 +9302,262 @@
       "markdownUrl": "https://j3w1.github.io/theme/components/j3barcodelabel.md"
     },
     {
+      "name": "J3DocumentGallery",
+      "props": {
+        "items": {
+          "required": false,
+          "type": "readonly J3DocumentGalleryItem[]"
+        },
+        "selected": {
+          "required": false,
+          "type": "readonly string[]"
+        },
+        "view": {
+          "required": false,
+          "type": "\"grid\" | \"list\"",
+          "default": "grid"
+        },
+        "height": {
+          "required": false,
+          "type": "number",
+          "default": 420
+        },
+        "label": {
+          "required": false,
+          "type": "string",
+          "default": "Document gallery"
+        },
+        "loading": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "error": {
+          "required": false,
+          "type": "string"
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {},
+      "events": {
+        "update:selected": {
+          "payload": [
+            "ids: string[]"
+          ]
+        },
+        "update:view": {
+          "payload": [
+            "view: J3DocumentCardView"
+          ]
+        },
+        "open": {
+          "payload": [
+            "item: J3DocumentGalleryItem"
+          ]
+        },
+        "bulk": {
+          "payload": [
+            "payload: J3DocumentGalleryBulkPayload"
+          ]
+        },
+        "retry": {
+          "payload": []
+        }
+      },
+      "methods": {},
+      "keyboard": "Tab moves across the filter J3SearchField, Type and Status J3Select triggers, grid/list J3Segmented control, any active bulk selection actions (Compare selected and Clear), the J3ScrollArea viewport when rows overflow, and the rendered document cards. Inside the gallery grid, ArrowLeft, ArrowRight, ArrowUp and ArrowDown move focus across cards while scrolling the viewport; Enter opens the focused document and Space toggles selection.",
+      "accessibility": "Wraps a toolbar (J3SearchField with live match count, Type and Status J3Select filters, and grid/list J3Segmented switcher), an optional polite bulk-action bar (role status showing the selected count, Compare selected disabled until two or more records are chosen, and Clear), a virtualized J3ScrollArea window (border color.v5.data-rule on color.v5.raised with always-visible scrollbar gutter and ResizeObserver column/row calculation supporting 500+ documents), a J3EmptyState when no documents match, and a footer summary inside J3Card. Loading renders a two-line J3Skeleton and error renders J3ErrorState with a Retry button emitting retry. Selection follows the provider and defaults to on for content.",
+      "purpose": "Browse, filter and multi-select hundreds of documents in grid or list view using virtual scrolling and lazy thumbnails.",
+      "usage": "Arrow keys move across cards, Space toggles selection and Enter opens the focused document. Virtual windowing keeps 500+ cards responsive inside J3ScrollArea.",
+      "onPhones": "The virtual grid uses fewer columns. Selection actions wrap as whole controls.",
+      "doAndDont": {
+        "do": [],
+        "dont": []
+      },
+      "states": [
+        "Grid view · multi-select",
+        "List view",
+        "Loading",
+        "Error"
+      ],
+      "related": [
+        "j3filebrowser",
+        "j3documentcard",
+        "j3thumbnail"
+      ],
+      "change": null,
+      "id": "j3documentgallery",
+      "group": "Documents and media > Files",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-data-rule",
+        "--color-v5-heading",
+        "--color-v5-line",
+        "--color-v5-raised",
+        "--color-v5-subtle",
+        "--v5-size-gutter",
+        "--v5-size-hair",
+        "--v5-size-space-10",
+        "--v5-size-space-6",
+        "--v5-size-space-8",
+        "--v5-type-font-caption"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3documentgallery/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3documentgallery.md"
+    },
+    {
+      "name": "J3DocumentCard",
+      "props": {
+        "id": {
+          "required": false,
+          "type": "string"
+        },
+        "type": {
+          "required": false,
+          "type": "string",
+          "default": "PDF"
+        },
+        "title": {
+          "required": false,
+          "type": "string",
+          "default": "Document"
+        },
+        "parties": {
+          "required": false,
+          "type": "string"
+        },
+        "date": {
+          "required": false,
+          "type": "string"
+        },
+        "account": {
+          "required": false,
+          "type": "string"
+        },
+        "amount": {
+          "required": false,
+          "type": "number"
+        },
+        "currency": {
+          "required": false,
+          "type": "string",
+          "default": "USD"
+        },
+        "status": {
+          "required": false,
+          "type": "J3StatusState",
+          "default": "ok"
+        },
+        "statusLabel": {
+          "required": false,
+          "type": "string"
+        },
+        "supersededBy": {
+          "required": false,
+          "type": "string"
+        },
+        "thumb": {
+          "required": false,
+          "type": "string"
+        },
+        "redacted": {
+          "required": false,
+          "type": "boolean",
+          "default": true
+        },
+        "selected": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "active": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "view": {
+          "required": false,
+          "type": "\"grid\" | \"list\"",
+          "default": "grid"
+        },
+        "query": {
+          "required": false,
+          "type": "string"
+        },
+        "loading": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {},
+      "events": {
+        "open": {
+          "payload": [
+            "id: string | undefined"
+          ]
+        },
+        "select": {
+          "payload": [
+            "id: string | undefined"
+          ]
+        }
+      },
+      "methods": {},
+      "keyboard": "The card is a tab stop (tabindex 0): Enter emits open and Space emits select. Tab then moves to the corner selection J3Checkbox and, when redacted is true, the press-and-hold reveal J3Button (holding Space or Enter reveals the thumbnail only while held; releasing restores redaction).",
+      "accessibility": "Builds on J3Card to present one financial or trade document in vertical grid or side-by-side list layout. Thumbnails sit on color.v5.raised above a 1 px color.v5.data-rule (D-073) divider and default to redacted (7 px blur at 42 % brightness); reveal is strictly press-and-hold via pointer capture or key hold and clears on release, blur or pointer cancel so previews never remain unredacted. Unsafe thumbnail URL schemes (such as javascript:, vbscript:, data:text/html, or protocol-relative paths) fall back to a 24 px type icon. Shows a corner J3Checkbox with a visually hidden accessible name, a J3Badge type tag, a bold title and metadata line with J3Match highlighting when query is set, a row-sized J3Money amount with currency code (dimmed neutral when supersededBy is set), and a J3Status footer switching to a warning Superseded revision block when supersededBy is provided. Selected cards fill color.v5.select and set aria-selected true; loading renders a three-line J3Skeleton. Selection follows the provider and defaults to on for content.",
+      "purpose": "Represent one financial or trade document with a redaction-safe thumbnail, type badge, parties, masked account, J3Money and J3Status.",
+      "usage": "Thumbnails stay redacted by default; reveal is press-and-hold only and never stays toggled on. Superseded versions show which revision replaced them.",
+      "onPhones": "Hold the eye to reveal a thumbnail. Release to restore redaction.",
+      "doAndDont": {
+        "do": [],
+        "dont": []
+      },
+      "states": [
+        "Redacted default · matched",
+        "Selected · awaiting",
+        "Superseded version",
+        "List layout",
+        "Loading"
+      ],
+      "related": [
+        "j3filebrowser",
+        "j3documentgallery",
+        "j3thumbnail"
+      ],
+      "change": null,
+      "id": "j3documentcard",
+      "group": "Documents and media > Files",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-canvas",
+        "--color-v5-data-rule",
+        "--color-v5-focus",
+        "--color-v5-heading",
+        "--color-v5-raised",
+        "--color-v5-select",
+        "--color-v5-subtle",
+        "--font-weight-bold",
+        "--v5-motion-motion-ease",
+        "--v5-motion-motion-fast",
+        "--v5-size-hair",
+        "--v5-size-space-2",
+        "--v5-size-space-4",
+        "--v5-size-space-6",
+        "--v5-size-space-8",
+        "--v5-type-font-caption"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3documentcard/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3documentcard.md"
+    },
+    {
       "name": "J3Code",
       "props": {
         "text": {
@@ -10858,12 +11115,14 @@
         "--color-v5-focus",
         "--color-v5-hover",
         "--color-v5-line",
+        "--color-v5-select",
         "--color-v5-surface",
         "--color-v5-text",
         "--font-weight-regular",
         "--v5-size-gap",
         "--v5-size-hair",
         "--v5-size-panel-padding",
+        "--v5-size-space-8",
         "--v5-type-font-panel"
       ],
       "docsUrl": "https://j3w1.github.io/theme/components/j3card/",
