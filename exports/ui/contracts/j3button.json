@@ -72,6 +72,7 @@
       "--color-v5-danger",
       "--color-v5-disabled-border",
       "--color-v5-focus",
+      "--color-v5-green",
       "--color-v5-heading",
       "--color-v5-hint",
       "--color-v5-hover",
@@ -101,8 +102,11 @@
       "--v5-size-control-icon-gap",
       "--v5-size-control-padding",
       "--v5-size-hair",
+      "--v5-size-space-8",
       "--v5-state-disabled-opacity",
-      "--v5-type-font-ui"
+      "--v5-type-font-caption",
+      "--v5-type-font-ui",
+      "--v5-type-mono"
     ],
     "purpose": "Use a button to change something on this page. Use a link to take the reader somewhere else.",
     "usage": "Reserve primary for the main action in a group. Use secondary for standard actions, tertiary for quiet actions, and danger for destructive operations. Keep labels concise and verb-led.",

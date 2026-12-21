@@ -1,0 +1,206 @@
+/* J3PageActions: docs-page action strip (Copy Markdown, View as Markdown, Edit on GitHub, Open in Playground,
+   and narrow container overflow menu; C6 row 6, RULEBOOK §18, v1.38 docs-kit.js:19-31 and
+   docs-site-v1.38.html:3248-3263, 3640, 6257-6261, 6421-6484, 6748, 6779, 7083-7090). */
+@layer j3.components {
+  .j3-page-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--v5-size-space-8);
+    width: fit-content;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  /* Copy wrapper draws nothing; its inner button carries the 24 px action-chip frame. */
+  .j3-page-actions > .j3-copy-button.j3-page-actions-copy {
+    border: 0;
+    padding: 0;
+    height: auto;
+    background: none;
+  }
+
+  .j3-page-actions > .j3-copy-button.j3-page-actions-copy > .j3-button,
+  .j3-page-actions > .j3-button.j3-page-actions-toggle:not(:disabled),
+  .j3-page-actions > .j3-page-actions-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--v5-size-control-icon-gap);
+    box-sizing: border-box;
+    height: 24px;
+    min-height: 24px;
+    padding: 0 var(--v5-size-space-8);
+    border: var(--v5-size-hair) solid var(--color-v5-line);
+    border-radius: 0;
+    background-color: var(--color-v5-canvas);
+    color: var(--color-v5-text);
+    font-family: var(--v5-type-mono);
+    font-size: var(--v5-type-font-caption);
+    font-weight: var(--font-weight-regular);
+    text-decoration: none;
+    white-space: nowrap;
+    outline: 0;
+    transition:
+      background-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease),
+      border-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease),
+      color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
+  }
+
+  .j3-page-actions > .j3-page-actions-link {
+    /* v1.38 caption line-height inside 24 px anchor chips (1.384615rem at 13 px root = 18 px at 16 px root, D-061). */
+    line-height: calc(1.384615rem * 0.8125);
+  }
+
+  .j3-page-actions .j3-copy-button.j3-page-actions-copy .j3-copy-button-label {
+    color: inherit;
+  }
+
+  .j3-page-actions > .j3-copy-button.j3-page-actions-copy > .j3-button > .j3-button-label,
+  .j3-page-actions > .j3-button.j3-page-actions-toggle > .j3-button-label {
+    gap: var(--v5-size-control-icon-gap);
+  }
+
+  /* Icons inherit chip text colour at rest and hover/focus, except copy result state (green/danger). */
+  .j3-page-actions > .j3-copy-button.j3-page-actions-copy:not(.j3-copy-button--result) > .j3-button > .j3-button-label > [data-j3-cmp="J3Icon"]:not(.j3-icon-brand),
+  .j3-page-actions > .j3-button.j3-page-actions-toggle > .j3-button-label > [data-j3-cmp="J3Icon"]:not(.j3-icon-brand),
+  .j3-page-actions > .j3-page-actions-link > [data-j3-cmp="J3Icon"]:not(.j3-icon-brand) {
+    color: inherit;
+  }
+
+  .j3-page-actions > .j3-copy-button.j3-page-actions-copy.j3-copy-button--copied > .j3-button {
+    color: var(--color-v5-heading);
+    border-color: var(--color-v5-line);
+  }
+
+  .j3-page-actions > .j3-copy-button.j3-page-actions-copy.j3-copy-button--copied > .j3-button svg {
+    color: var(--color-v5-green);
+  }
+
+  .j3-page-actions > .j3-button.j3-page-actions-toggle:not(:disabled)[aria-pressed="true"] {
+    color: var(--color-v5-heading);
+    border-color: var(--color-v5-active);
+  }
+
+  @media (hover: hover) {
+    .j3-page-actions > .j3-copy-button.j3-page-actions-copy > .j3-button:hover:not(:disabled),
+    .j3-page-actions > .j3-button.j3-page-actions-toggle:not(:disabled):hover,
+    .j3-page-actions > .j3-page-actions-link:hover {
+      color: var(--color-v5-heading);
+      border-color: var(--color-v5-active);
+    }
+
+    .j3-page-actions > .j3-copy-button.j3-page-actions-copy.j3-copy-button--copied > .j3-button:hover:not(:disabled) {
+      color: var(--color-v5-heading);
+      border-color: var(--color-v5-active);
+    }
+  }
+
+  .j3-page-actions > .j3-copy-button.j3-page-actions-copy > .j3-button:focus-visible:not(:disabled),
+  .j3-page-actions > .j3-button.j3-page-actions-toggle:not(:disabled):focus-visible,
+  .j3-page-actions > .j3-page-actions-link:focus-visible {
+    color: var(--color-v5-heading);
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: 2px;
+  }
+
+  .j3-page-actions > .j3-page-actions-link:active {
+    opacity: 0.8;
+  }
+
+  .j3-page-actions .j3-page-actions-external-label {
+    display: inline-flex;
+    align-items: center;
+    column-gap: var(--v5-size-link-icon-gap);
+    white-space: nowrap;
+    line-height: inherit;
+  }
+
+  /* External link arrow matching v1.38's 12x12 glyph at 70 % in a 1em atomic box. */
+  .j3-page-actions .j3-page-actions-link-out {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 1em;
+    height: 1em;
+    vertical-align: 0.03em;
+    translate: 0 -0.06em;
+    background-color: currentColor;
+    pointer-events: none;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M1 11L11 1M2 1h9v9' fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") left center / 70% 70% no-repeat;
+  }
+
+  .j3-page-actions .j3-page-actions-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Overflow menu appears only inside a narrow named page-actions container (<= 540 px). */
+  .j3-page-actions > .j3-page-actions-more {
+    display: none;
+  }
+
+  .j3-page-actions .j3-page-actions-more .j3-button.j3-page-actions-more-btn {
+    width: 24px;
+    min-width: 24px;
+    height: 24px;
+    min-height: 24px;
+    padding: 0;
+    justify-content: center;
+    border: var(--v5-size-hair) solid var(--color-v5-line);
+    background-color: var(--color-v5-canvas);
+    color: var(--color-v5-text);
+  }
+
+  @media (hover: hover) {
+    .j3-page-actions .j3-page-actions-more .j3-button.j3-page-actions-more-btn:hover:not(:disabled) {
+      color: var(--color-v5-heading);
+      border-color: var(--color-v5-active);
+    }
+  }
+
+  .j3-page-actions .j3-page-actions-more .j3-button.j3-page-actions-more-btn:focus-visible:not(:disabled) {
+    color: var(--color-v5-heading);
+  }
+
+  .j3-page-actions .j3-page-actions-more .j3-button.j3-page-actions-more-btn .j3-button-label > svg {
+    width: 16px;
+    height: 16px;
+    color: inherit;
+  }
+
+  @container page-actions (max-width: 540px) {
+    .j3-page-actions:has(> .j3-page-actions-more) > .j3-page-actions-extra {
+      display: none;
+    }
+
+    .j3-page-actions > .j3-page-actions-more {
+      display: inline-flex;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .j3-page-actions > .j3-copy-button.j3-page-actions-copy > .j3-button,
+    .j3-page-actions > .j3-button.j3-page-actions-toggle,
+    .j3-page-actions > .j3-page-actions-link {
+      transition: none;
+    }
+  }
+
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-page-actions > .j3-copy-button.j3-page-actions-copy > .j3-button,
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-page-actions > .j3-button.j3-page-actions-toggle,
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-page-actions > .j3-page-actions-link {
+    transition: none;
+  }
+
+  @media (forced-colors: active) {
+    .j3-page-actions > .j3-page-actions-link:focus-visible {
+      outline-color: Highlight;
+    }
+  }
+}

@@ -98,6 +98,6 @@ Import from `@j3w1/ui/docs`.
 
 ## Related
 
-- J3PageActions
+- [J3PageActions](https://j3w1.github.io/theme/components/j3pageactions/)
 - J3ApiTable
 - J3DosAndDonts

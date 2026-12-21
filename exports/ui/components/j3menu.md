@@ -113,6 +113,7 @@ Import from `@j3w1/ui`.
 - `--v5-size-option-inset`
 - `--v5-size-space-2`
 - `--v5-size-space-4`
+- `--v5-size-space-6`
 - `--v5-size-space-8`
 - `--v5-state-disabled-opacity`
 - `--v5-type-font-caption`
