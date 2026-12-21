@@ -138,6 +138,9 @@
   :where(:is(.j3-fx-rate, .j3-fx-converter, .j3-time-range)[data-j3-selectable="true"]) { user-select: text; }
   :where(:is(.j3-fx-rate, .j3-fx-converter, .j3-time-range)[data-j3-selectable="false"]) { user-select: none; }
   :where(:is(.j3-fx-rate, .j3-fx-converter, .j3-time-range)[data-j3-selectable="all"]) { user-select: all; }
+  :where(:is(.j3-ledger, .j3-reconcile)[data-j3-selectable="true"]) { user-select: text; }
+  :where(:is(.j3-ledger, .j3-reconcile)[data-j3-selectable="false"]) { user-select: none; }
+  :where(:is(.j3-ledger, .j3-reconcile)[data-j3-selectable="all"]) { user-select: all; }
   /* C5 selectable roots (C5 coordinator): the same three rules for C5 root classes. */
   /* C5 selectable roots (C5 coordinator): the same three rules for C5 root classes. */
   :where(:is(.j3-platform-mark, .j3-barcode-label, .j3-print-label)[data-j3-selectable="true"]) { user-select: text; }

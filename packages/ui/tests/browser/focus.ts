@@ -45,6 +45,7 @@ import { J3ActivityRow, J3List, J3ListRow } from "../../src/index";
 import { J3Gauge, J3Latency, J3StackBar } from "../../src/index";
 import { J3DataTable, J3FilterBar, J3Table } from "../../src/index";
 import { J3FxConverter, J3FxRate, J3TimeRange } from "../../src/index";
+import { J3Ledger, J3Reconcile } from "../../src/index";
 // C5 components: one import statement each (C5 coordinator).
 import { J3PlatformMark } from "../../src/index";
 import { J3BarcodeLabel } from "../../src/index";
@@ -275,6 +276,30 @@ createApp(() => [
   })),
   box("J3FxConverter", h(J3FxConverter, { amount: 10000, from: "USD", to: "CNY" })),
   box("J3TimeRange", h(J3TimeRange, { modelValue: "1M", label: "Time range" })),
+  box("J3Ledger", h(J3Ledger, {
+    height: 76,
+    items: [
+      {
+        id: "mv-focus-1",
+        day: "Today · Dec 14",
+        title: "Container deposit settlement for port clearing",
+        counterparty: "Bramblequay Freight Ltd",
+        time: "14:08",
+        kind: "out",
+        amount: 18400,
+        currency: "USD",
+        status: "matched",
+        statusLabel: "Matched · R12",
+        evidence: "Wire #W12",
+      },
+    ],
+  })),
+  box("J3Reconcile", h(J3Reconcile, {
+    left: { kind: "Wire W14", ref: "MT103-8910", title: "Tallowbox packaging transfer", party: "Alderstone Sample Bank", date: "Dec 13", amount: 4320.5, currency: "USD" },
+    right: { kind: "Receipt R14", ref: "RCPT-4421", title: "Tallowbox bank receipt", party: "East Bay Bank", date: "Dec 13", amount: 4295.5, currency: "USD" },
+    state: "partial",
+    note: "$25.00 intermediary lifting fee deducted before credit.",
+  })),
   // C5 components (C5 coordinator).
   box("J3PlatformMark", h(J3PlatformMark, { platform: "aliwangwang" })),
   box("J3BarcodeLabel", h(J3BarcodeLabel, { kind: "barcode", code: "NP00012345A", name: "Taza de cerámica roja 350 ml", category: "陶瓷杯", language: "zh" })),
