@@ -68,6 +68,7 @@ Reuse shipped components, layouts, sidebars and tokens as they are. Extend only 
 - [J3AppBar](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3appbar.md)
 - [J3Disclosure](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3disclosure.md)
 - [J3Tree](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3tree.md)
+- [J3Menu](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3menu.md)
 - [J3Badge](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3badge.md)
 - [J3Chip](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3chip.md)
 - [J3Avatar](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3avatar.md)
