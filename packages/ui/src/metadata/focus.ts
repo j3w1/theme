@@ -192,6 +192,19 @@ export const focusRings = {
   J3Tabs: [
     { part: "The tablist's one tab stop: the selected tab, else the first enabled tab", selector: 'button.j3-tabs-tab[tabindex="0"]', ring: { offset: -3 } },
   ],
+  // v1.38 html:1128 (.j3-bar .j3-stamp-host small:focus-visible, outline-offset 2px) and J3Button fallback More trigger.
+  J3AppBar: [
+    {
+      part: "The version stamp (tabindex 0, while shown inline)",
+      selector: '.j3-app-bar-row:not([data-fit="more"], [data-fit="dense"], [data-fit^="fallback"]) small.j3-app-bar-version',
+      ring: { offset: 2 },
+    },
+    {
+      part: "The fallback More popover trigger (when the bar overflows with no inline menu)",
+      selector: '.j3-app-bar-row[data-fit^="fallback"] .j3-app-bar-stamp-fallback .j3-button',
+      ring: "J3Button",
+    },
+  ],
   // C3 components (C3 coordinator).
   J3Badge: [
     { part: "A toggle badge (when pressed is set)", selector: "button.j3-badge", ring: { offset: 2 } },
@@ -230,6 +243,14 @@ export const focusRings = {
   J3Stat: [],
   J3StatList: [],
   J3DescriptionList: [],
+  J3Timeline: [],
+  J3Board: [
+    {
+      part: "Each enabled task button (and each enabled ←/→ move button on coarse pointers)",
+      selector: ":is(button.j3-board-task, button.j3-board-move):not(:disabled)",
+      ring: "J3Button",
+    },
+  ],
   J3ListRow: [
     { part: "The row action overlay (when interactive, href, or activate is set)", selector: ".j3-row-action", ring: { offset: 2 } },
     { part: "The mobile actions toggle (coarse pointer, when actions slot is set)", selector: ".j3-row-more", ring: "J3Button", coarse: true },
