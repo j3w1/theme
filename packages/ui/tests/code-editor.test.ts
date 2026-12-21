@@ -549,9 +549,13 @@ describe("J3CodeEditor", () => {
     expect(html).toContain("j3-code-editor-row--active");
 
     const distIndex = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../dist/index.js");
+    const distWorker = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../dist/regex-worker.js");
     if (existsSync(distIndex)) {
       const bundle = readFileSync(distIndex, "utf8");
       expect(bundle).not.toMatch(/shiki/i);
+      expect(existsSync(distWorker)).toBe(true);
+      expect(bundle).toContain('new Worker(new URL("./regex-worker.js", import.meta.url), { type: "module" })');
+      expect(bundle).not.toContain("data:video/mp2t");
     }
   });
 
@@ -583,7 +587,7 @@ describe("J3CodeEditor", () => {
     ]);
   });
 
-  it("resolves a5–a8 native non-u regex semantics, interruptible execution, Find reveal, and Find focus regressions", async () => {
+  it("resolves a5–a9 native non-u regex semantics, same-origin worker fallback, Find reveal, and Find focus regressions", async () => {
     // a5.1: partial prefix inside nested concat finds exact match.
     expect(searchEditorMatches("acb", "(?:a.)b", [".*"])).toEqual({ matches: [[0, 3]], incomplete: false });
 
@@ -652,18 +656,21 @@ describe("J3CodeEditor", () => {
       nowSpy.mockRestore();
     }
 
-    // a8.1: cancellable Web Worker runner interrupts hanging native exec on deadline, propagates incomplete while
-    // pending so Replace All stays disabled, and terminates superseded workers cleanly.
+    // a8.1 & a9.1: same-origin module Worker interrupts hanging native exec on deadline, propagates incomplete while
+    // pending so Replace All stays disabled, terminates superseded workers, and falls back strictly to the bounded
+    // Pike VM (never unrestricted native RegExp.exec on the UI thread) when Worker construction or startup fails.
     const originalWorker = globalThis.Worker;
-    const originalCreateObjectURL = URL.createObjectURL;
-    const originalRevokeObjectURL = URL.revokeObjectURL;
-    const spawned: Array<{ terminated: boolean; posted: unknown[]; onmessage: ((e: MessageEvent) => void) | null }> = [];
+    const spawned: Array<{ url: unknown; opts: unknown; terminated: boolean; posted: unknown[]; onmessage: ((e: MessageEvent) => void) | null; onerror: ((e: Event) => void) | null }> = [];
     class HangingWorker {
       onmessage: ((e: MessageEvent) => void) | null = null;
       onerror: ((e: Event) => void) | null = null;
       terminated = false;
       posted: unknown[] = [];
-      constructor() {
+      url: unknown;
+      opts: unknown;
+      constructor(url: unknown, opts?: unknown) {
+        this.url = url;
+        this.opts = opts;
         spawned.push(this);
       }
       postMessage(data: unknown) {
@@ -674,8 +681,6 @@ describe("J3CodeEditor", () => {
       }
     }
     vi.stubGlobal("Worker", HangingWorker);
-    URL.createObjectURL = () => "blob:j3-test-worker";
-    URL.revokeObjectURL = () => {};
     try {
       let workerResult: { matches: Array<[number, number]>; incomplete: boolean } | null = null;
       runEditorRegexAsync("hello world", "needle", [".*"], {
@@ -685,10 +690,46 @@ describe("J3CodeEditor", () => {
         },
       });
       expect(spawned).toHaveLength(1);
+      // Same-origin module worker (never a blob: URL).
+      expect(String(spawned[0].url)).not.toMatch(/^blob:/);
+      expect(spawned[0].opts).toEqual({ type: "module" });
       expect(workerResult).toBeNull();
       await new Promise((resolve) => setTimeout(resolve, 40));
       expect(spawned[0].terminated).toBe(true);
       expect(workerResult).toEqual({ matches: [], incomplete: true });
+
+      // Async worker startup error on ordinary query `app.e` falls back strictly to bounded Pike VM (exact match, no native exec).
+      let asyncErrResult: { matches: Array<[number, number]>; incomplete: boolean } | null = null;
+      let asyncNonVm: { matches: Array<[number, number]>; incomplete: boolean } | null = null;
+      let asyncSimpleExecCalls = -1;
+      let asyncNonVmExecCalls = -1;
+      const execSpyAsync = vi.spyOn(RegExp.prototype, "exec");
+      try {
+        runEditorRegexAsync("apple pie", "app.e", [".*"], {
+          onResult(res) {
+            asyncErrResult = res;
+          },
+        });
+        const errWorker = spawned[spawned.length - 1];
+        execSpyAsync.mockClear();
+        errWorker.onerror?.(new Event("error"));
+        asyncSimpleExecCalls = execSpyAsync.mock.calls.length;
+        // Async worker error on non-VM query fails closed as incomplete without running native exec on UI thread.
+        runEditorRegexAsync("café", "é+", [".*"], {
+          onResult(res) {
+            asyncNonVm = res;
+          },
+        });
+        execSpyAsync.mockClear();
+        spawned[spawned.length - 1].onerror?.(new Event("error"));
+        asyncNonVmExecCalls = execSpyAsync.mock.calls.length;
+      } finally {
+        execSpyAsync.mockRestore();
+      }
+      expect(asyncErrResult).toEqual({ matches: [[0, 5]], incomplete: false });
+      expect(asyncSimpleExecCalls).toBe(0);
+      expect(asyncNonVm).toEqual({ matches: [], incomplete: true });
+      expect(asyncNonVmExecCalls).toBe(0);
 
       // Inside J3CodeEditor, while a regex worker is pending (and after timeout), All stays disabled.
       const asyncEd = mount(J3CodeEditor, { props: { modelValue: "alpha needle beta", language: "text", label: "async.txt" } });
@@ -712,10 +753,43 @@ describe("J3CodeEditor", () => {
       expect(asyncSearch.find(".j3-editor-search-count").text()).toBe("1 of 1");
       expect(asyncSearch.find("button.j3-editor-search-replace-all").attributes("disabled")).toBeUndefined();
       asyncEd.unmount();
+
+      // Synchronous Worker construction throw (e.g. strict CSP) falls back strictly to bounded Pike VM (no native exec on UI thread).
+      class ThrowingWorker {
+        constructor() {
+          throw new Error("CSP worker-src blocked");
+        }
+      }
+      vi.stubGlobal("Worker", ThrowingWorker);
+      let syncThrowResult: { matches: Array<[number, number]>; incomplete: boolean } | null = null;
+      let syncNonVm: { matches: Array<[number, number]>; incomplete: boolean } | null = null;
+      let syncSimpleExecCalls = -1;
+      let syncNonVmExecCalls = -1;
+      const execSpySync = vi.spyOn(RegExp.prototype, "exec");
+      try {
+        execSpySync.mockClear();
+        runEditorRegexAsync("apple pie", "app.e", [".*"], {
+          onResult(res) {
+            syncThrowResult = res;
+          },
+        });
+        syncSimpleExecCalls = execSpySync.mock.calls.length;
+        execSpySync.mockClear();
+        runEditorRegexAsync("café", "é+", [".*"], {
+          onResult(res) {
+            syncNonVm = res;
+          },
+        });
+        syncNonVmExecCalls = execSpySync.mock.calls.length;
+      } finally {
+        execSpySync.mockRestore();
+      }
+      expect(syncThrowResult).toEqual({ matches: [[0, 5]], incomplete: false });
+      expect(syncSimpleExecCalls).toBe(0);
+      expect(syncNonVm).toEqual({ matches: [], incomplete: true });
+      expect(syncNonVmExecCalls).toBe(0);
     } finally {
       vi.stubGlobal("Worker", originalWorker);
-      URL.createObjectURL = originalCreateObjectURL;
-      URL.revokeObjectURL = originalRevokeObjectURL;
     }
 
     // a5.4: J3EditorSearch disables All when incomplete=true, and J3CodeEditor refuses partial Replace All.

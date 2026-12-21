@@ -307,14 +307,37 @@ function measureMatchRect(
   domRange.setStart(startNode, startOff);
   domRange.setEnd(endNode, endOff);
   const rects = domRange.getClientRects();
-  let chosen: DOMRect | null = null;
+  // Union every fragment on the first visual line so a match crossing multiple highlighted <span>
+  // tokens measures its full first-line width rather than only its opening fragment (a9.2).
+  let firstLineTop: number | null = null;
+  let top = Infinity;
+  let bottom = -Infinity;
+  let left = Infinity;
+  let right = -Infinity;
   for (let i = 0; i < rects.length; i += 1) {
-    if (rects[i].width > 0 || rects[i].height > 0) {
-      chosen = rects[i];
+    const r = rects[i];
+    if (r.width === 0 && r.height === 0) continue;
+    if (firstLineTop === null) {
+      firstLineTop = r.top;
+    } else if (Math.abs(r.top - firstLineTop) > Math.max(4, (bottom - top) * 0.5)) {
       break;
     }
+    if (r.top < top) top = r.top;
+    if (r.bottom > bottom) bottom = r.bottom;
+    if (r.left < left) left = r.left;
+    if (r.right > right) right = r.right;
   }
-  const rect = chosen ?? domRange.getBoundingClientRect();
+  if (firstLineTop !== null) {
+    return {
+      top,
+      bottom,
+      left,
+      right,
+      width: right - left,
+      height: bottom - top,
+    };
+  }
+  const rect = domRange.getBoundingClientRect();
   if (!rect || (rect.width === 0 && rect.height === 0)) return null;
   return {
     top: rect.top,
@@ -366,16 +389,19 @@ function revealMatch(index: number): void {
   }
 
   if (!props.wrap && viewport.scrollWidth > viewport.clientWidth && vpRect.width > 0 && hitRect && hitRect.width > 0) {
-    const left = hitRect.left - vpRect.left + viewport.scrollLeft;
-    const right = hitRect.right - vpRect.left + viewport.scrollLeft;
-    if (left < viewport.scrollLeft) {
-      viewport.scrollLeft = colStart === 0 ? 0 : Math.max(0, left - 16);
-    } else if (right > viewport.scrollLeft + viewport.clientWidth) {
-      if (hitRect.width > viewport.clientWidth) {
-        viewport.scrollLeft = Math.max(0, left - 16);
-      } else {
-        viewport.scrollLeft = Math.max(0, right - viewport.clientWidth + 16);
+    // Bound padding by available viewport headroom so a near-viewport-width hit is never clipped (a9.2),
+    // and apply signed geometry deltas so horizontal scroll works in both LTR and inherited RTL (a9.3).
+    const pad = Math.min(16, Math.max(0, Math.floor((vpRect.width - hitRect.width) / 2)));
+    const leftDelta = hitRect.left - vpRect.left;
+    const rightDelta = hitRect.right - vpRect.right;
+    if (hitRect.width >= vpRect.width) {
+      if (leftDelta < 0 || leftDelta > 16) {
+        viewport.scrollLeft += leftDelta;
       }
+    } else if (leftDelta < 0) {
+      viewport.scrollLeft += colStart === 0 ? -viewport.scrollLeft : leftDelta - pad;
+    } else if (rightDelta > 0) {
+      viewport.scrollLeft += rightDelta + pad;
     }
   }
 }
@@ -539,6 +565,7 @@ defineExpose<J3CodeEditorMethods>({
     />
     <J3ScrollArea
       ref="scrollArea"
+      dir="ltr"
       :label="accessibleLabel"
       :both="!wrap"
       :selectable="selectable"

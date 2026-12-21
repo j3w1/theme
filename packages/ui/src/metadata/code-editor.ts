@@ -821,13 +821,13 @@ export function executeEditorRegexWithStatus(
     }
   }
 
-  // Non-Unicode "gi" prefix scan matches the VM's strict ASCII non-Unicode case folding identically.
-  let prefixRe: RegExp | null = null;
+  // Strict non-Unicode ASCII case-insensitive prefix scan without invoking RegExp.prototype.exec.
+  let prefixLowerCodes: Uint8Array | null = null;
   if (literalPrefix && ignoreCase) {
-    try {
-      prefixRe = new RegExp(escapeLiteralForRegex(literalPrefix), "gi");
-    } catch {
-      prefixRe = null;
+    prefixLowerCodes = new Uint8Array(literalPrefix.length);
+    for (let i = 0; i < literalPrefix.length; i += 1) {
+      const c = literalPrefix.charCodeAt(i);
+      prefixLowerCodes[i] = c >= 65 && c <= 90 ? c | 32 : c;
     }
   }
 
@@ -838,10 +838,21 @@ export function executeEditorRegexWithStatus(
       const idx = source.indexOf(literalPrefix, from);
       return idx === -1 ? source.length + 1 : idx;
     }
-    if (prefixRe) {
-      prefixRe.lastIndex = from;
-      const found = prefixRe.exec(source);
-      return found ? found.index : source.length + 1;
+    if (prefixLowerCodes) {
+      const len = prefixLowerCodes.length;
+      const maxStart = source.length - len;
+      if (from > maxStart) return source.length + 1;
+      const first = prefixLowerCodes[0];
+      outer: for (let i = from; i <= maxStart; i += 1) {
+        const c0 = source.charCodeAt(i);
+        if ((c0 >= 65 && c0 <= 90 ? c0 | 32 : c0) !== first) continue;
+        for (let j = 1; j < len; j += 1) {
+          const cj = source.charCodeAt(i + j);
+          if ((cj >= 65 && cj <= 90 ? cj | 32 : cj) !== prefixLowerCodes[j]) continue outer;
+        }
+        return i;
+      }
+      return source.length + 1;
     }
     return from;
   }
@@ -1208,22 +1219,6 @@ export function replaceAllEditorRanges(
   return out + source.slice(cursor);
 }
 
-const REGEX_WORKER_SOURCE = [
-  "self.onmessage=function(e){",
-  "var d=e.data,re=new RegExp(d.effective,d.flags),src=d.source,maxM=d.maxMatches,maxI=d.maxSteps,dl=d.deadlineMs;",
-  "var now=function(){return typeof performance!=='undefined'?performance.now():Date.now();};",
-  "var t0=now(),matches=[],it=0,inc=false,m;",
-  "while((m=re.exec(src))!==null){",
-  "it+=1;if(now()-t0>dl){inc=true;break;}",
-  "if(m[0].length===0){if(re.lastIndex>=src.length)break;re.lastIndex+=1;if(it>maxI){inc=true;break;}continue;}",
-  "if(matches.length>=maxM){inc=true;break;}",
-  "matches.push([m.index,m[0].length]);",
-  "}",
-  "if(now()-t0>dl)inc=true;",
-  "self.postMessage({matches:matches,incomplete:inc});",
-  "};",
-].join("");
-
 export interface AsyncEditorSearchHandle {
   cancel(): void;
 }
@@ -1236,9 +1231,31 @@ export interface AsyncEditorSearchOptions {
 }
 
 /**
- * Runs native non-u RegExp search off the UI thread inside a cancellable Web Worker with a hard
- * `worker.terminate()` deadline so in-flight slow exec calls can be interrupted without blocking UI.
- * Falls back cleanly to guarded synchronous `searchEditorMatches` when Workers are unavailable (SSR/CSP).
+ * Strictly bounded UI-thread fallback when Web Workers are unavailable or fail at startup (a9.1):
+ * uses only the linear-time Pike VM (never unrestricted native RegExp.exec on the UI thread) so
+ * ordinary expressions like `app.e` still match cleanly while non-VM expressions fail closed as incomplete.
+ */
+function fallbackBoundedRegex(
+  source: string,
+  query: string,
+  ignoreCase: boolean,
+  wholeWord: boolean,
+  maxSteps: number,
+  deadlineMs: number,
+): EditorSearchResult {
+  const compiled = compileEditorRegex(query, ignoreCase, wholeWord);
+  if (!compiled) {
+    return { matches: [], incomplete: true };
+  }
+  return executeEditorRegexWithStatus(source, compiled, maxSteps, deadlineMs);
+}
+
+/**
+ * Runs native non-u RegExp search off the UI thread inside a same-origin module Web Worker
+ * (`worker-src 'self'` compatible, no Blob URLs) with a hard `worker.terminate()` deadline so
+ * in-flight slow exec calls can be interrupted without blocking UI. When Workers are unavailable
+ * or fail to start, falls back strictly to the linear-time bounded Pike VM (never unrestricted
+ * native exec on the UI thread).
  */
 export function runEditorRegexAsync(
   source: string,
@@ -1277,21 +1294,13 @@ export function runEditorRegexAsync(
     }
   }
 
-  const WorkerCtor = typeof Worker === "function" ? Worker : null;
-  const canSpawnWorker =
-    WorkerCtor !== null &&
-    typeof Blob === "function" &&
-    typeof URL !== "undefined" &&
-    typeof URL.createObjectURL === "function";
-
-  if (!canSpawnWorker) {
-    options.onResult(searchEditorMatches(source, query, modes, maxSteps, deadlineMs));
+  if (typeof Worker !== "function") {
+    options.onResult(fallbackBoundedRegex(source, query, !matchCase, wholeWord, maxSteps, deadlineMs));
     return noop;
   }
 
   let settled = false;
   let worker: Worker | null = null;
-  let blobUrl: string | null = null;
   let timer: ReturnType<typeof setTimeout> | null = null;
 
   const cleanup = () => {
@@ -1307,22 +1316,13 @@ export function runEditorRegexAsync(
       }
       worker = null;
     }
-    if (blobUrl && typeof URL.revokeObjectURL === "function") {
-      try {
-        URL.revokeObjectURL(blobUrl);
-      } catch {
-        // Ignore revoke errors.
-      }
-      blobUrl = null;
-    }
   };
 
   try {
-    blobUrl = URL.createObjectURL(new Blob([REGEX_WORKER_SOURCE], { type: "text/javascript" }));
-    worker = new WorkerCtor(blobUrl);
+    worker = new Worker(new URL("../primitives/regex-worker.ts", import.meta.url), { type: "module" });
   } catch {
     cleanup();
-    options.onResult(searchEditorMatches(source, query, modes, maxSteps, deadlineMs));
+    options.onResult(fallbackBoundedRegex(source, query, !matchCase, wholeWord, maxSteps, deadlineMs));
     return noop;
   }
 
@@ -1338,11 +1338,11 @@ export function runEditorRegexAsync(
     if (data && Array.isArray(data.matches)) {
       finish({ matches: data.matches, incomplete: Boolean(data.incomplete) });
     } else {
-      finish({ matches: [], incomplete: true });
+      finish(fallbackBoundedRegex(source, query, !matchCase, wholeWord, maxSteps, deadlineMs));
     }
   };
   worker.onerror = () => {
-    finish({ matches: [], incomplete: true });
+    finish(fallbackBoundedRegex(source, query, !matchCase, wholeWord, maxSteps, deadlineMs));
   };
 
   timer = setTimeout(() => {
@@ -1352,7 +1352,7 @@ export function runEditorRegexAsync(
   try {
     worker.postMessage({ source, effective, flags, maxMatches, maxSteps, deadlineMs });
   } catch {
-    finish({ matches: [], incomplete: true });
+    finish(fallbackBoundedRegex(source, query, !matchCase, wholeWord, maxSteps, deadlineMs));
   }
 
   return {

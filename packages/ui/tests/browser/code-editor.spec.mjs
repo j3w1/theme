@@ -395,14 +395,148 @@ test("J3CodeEditor and J3EditorSearch support keyboard save, find toggle, Enter/
     await expect(horizSearch.locator(".j3-editor-search-count")).toHaveText("1 of 1");
     const horizStart = await measureRangeInViewport(wideHoriz, "startHit", 0);
     expect(horizStart.horizontallyVisible).toBe(true);
-    // a8.1: Real Chromium Web Worker regex mode matches native non-u regexes and interrupts catastrophic regexes without freezing.
+    // a9.2: Near-viewport-width match with scroll room to the right must not be clipped by excess 16 px padding.
+    const narrowFit = await wideHoriz.evaluate(async (el) => {
+      const prevWidth = el.style.width;
+      const vp = el.querySelector(".j3-scroll-area-viewport");
+      const row = el.querySelector(".j3-code-editor-row");
+      const code = row.querySelector(".j3-code-editor-code-text");
+      // Measure "horizNeedle" width first, then set viewport just 6 px wider so 16 px padding would clip its start.
+      const measureHit = () => {
+        const walker = document.createTreeWalker(code, NodeFilter.SHOW_TEXT);
+        let full = "";
+        const nodes = [];
+        for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+          nodes.push({ node: n, start: full.length, end: full.length + n.data.length });
+          full += n.data;
+        }
+        const idx = full.indexOf("horizNeedle");
+        const end = idx + "horizNeedle".length;
+        const sRec = nodes.find((r) => idx >= r.start && idx < r.end);
+        const eRec = nodes.find((r) => end > r.start && end <= r.end);
+        const rng = document.createRange();
+        rng.setStart(sRec.node, idx - sRec.start);
+        rng.setEnd(eRec.node, end - eRec.start);
+        return rng.getBoundingClientRect();
+      };
+      const baseW = Math.ceil(measureHit().width);
+      el.style.width = `${baseW + 8}px`;
+      vp.scrollLeft = 0;
+      const input = el.querySelector('[data-j3-cmp="J3EditorSearch"] input');
+      const setVal = (v) => {
+        input.value = v;
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+      };
+      setVal("horizNeedle");
+      await new Promise((r) => setTimeout(r, 30));
+      const vpRect = vp.getBoundingClientRect();
+      const hitRect = measureHit();
+      const out = {
+        fitsViewport: hitRect.width <= vpRect.width,
+        fullyVisible: hitRect.left >= vpRect.left - 1 && hitRect.right <= vpRect.right + 1,
+      };
+      el.style.width = prevWidth;
+      return out;
+    });
+    expect(narrowFit.fitsViewport).toBe(true);
+    expect(narrowFit.fullyVisible).toBe(true);
+
+    // a9.2: Cross-span match (crossing two highlighted <span> tokens on the same visual line) must reveal its full range.
+    const crossSpan = await wideHoriz.evaluate(async (el) => {
+      const vp = el.querySelector(".j3-scroll-area-viewport");
+      const code = el.querySelector(".j3-code-editor-code-text");
+      const origHtml = code.innerHTML;
+      // Split "horizNeedle" across two highlighted token spans ("horiz" + "Needle") while keeping text identical.
+      const text = code.textContent || "";
+      const splitAt = text.indexOf("horizNeedle") + 5;
+      code.textContent = "";
+      const s1 = document.createElement("span");
+      s1.style.color = "var(--color-v5-syntax-keyword)";
+      s1.textContent = text.slice(0, splitAt);
+      const s2 = document.createElement("span");
+      s2.style.color = "var(--color-v5-syntax-plain)";
+      s2.textContent = text.slice(splitAt);
+      code.append(s1, s2);
+      // Scroll so the first span ("horiz") is inside the right edge while the second span ("Needle") is clipped offscreen.
+      const rng1 = document.createRange();
+      rng1.setStart(s1.firstChild, s1.textContent.length - 5);
+      rng1.setEnd(s1.firstChild, s1.textContent.length);
+      const r1 = rng1.getBoundingClientRect();
+      const vpRect0 = vp.getBoundingClientRect();
+      vp.scrollLeft += r1.right - vpRect0.right + 2;
+      const input = el.querySelector('[data-j3-cmp="J3EditorSearch"] input');
+      const setVal = (v) => {
+        input.value = v;
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+      };
+      setVal("startHit");
+      await new Promise((r) => setTimeout(r, 20));
+      vp.scrollLeft += rng1.getBoundingClientRect().right - vp.getBoundingClientRect().right + 2;
+      setVal("horizNeedle");
+      await new Promise((r) => setTimeout(r, 30));
+      const rngFull = document.createRange();
+      rngFull.setStart(s1.firstChild, s1.textContent.length - 5);
+      rngFull.setEnd(s2.firstChild, 6);
+      const fullRect = rngFull.getBoundingClientRect();
+      const vpRect = vp.getBoundingClientRect();
+      const visible = fullRect.left >= vpRect.left - 1 && fullRect.right <= vpRect.right + 1;
+      code.innerHTML = origHtml;
+      return { visible };
+    });
+    expect(crossSpan.visible).toBe(true);
+
+    // a9.3: Inherited dir="rtl" ancestor must still reveal long unwrapped hits at the far end (negative scrollLeft in RTL).
+    const rtlHit = await wideHoriz.evaluate(async (el) => {
+      const prevDir = el.getAttribute("dir");
+      el.setAttribute("dir", "rtl");
+      const vp = el.querySelector(".j3-scroll-area-viewport");
+      const code = el.querySelector(".j3-code-editor-code-text");
+      vp.scrollLeft = 0;
+      const input = el.querySelector('[data-j3-cmp="J3EditorSearch"] input');
+      const setVal = (v) => {
+        input.value = v;
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+      };
+      setVal("startHit");
+      await new Promise((r) => setTimeout(r, 20));
+      setVal("horizNeedle");
+      await new Promise((r) => setTimeout(r, 30));
+      const vpRect = vp.getBoundingClientRect();
+      const walker = document.createTreeWalker(code, NodeFilter.SHOW_TEXT);
+      let full = "";
+      const nodes = [];
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        nodes.push({ node: n, start: full.length, end: full.length + n.data.length });
+        full += n.data;
+      }
+      const idx = full.indexOf("horizNeedle");
+      const end = idx + "horizNeedle".length;
+      const sRec = nodes.find((r) => idx >= r.start && idx < r.end);
+      const eRec = nodes.find((r) => end > r.start && end <= r.end);
+      const rng = document.createRange();
+      rng.setStart(sRec.node, idx - sRec.start);
+      rng.setEnd(eRec.node, end - eRec.start);
+      const hitRect = rng.getBoundingClientRect();
+      const visible = hitRect.left >= vpRect.left - 1 && hitRect.right <= vpRect.right + 1;
+      if (prevDir == null) el.removeAttribute("dir");
+      else el.setAttribute("dir", prevDir);
+      return { visible };
+    });
+    expect(rtlHit.visible).toBe(true);
+
+    // a8.1 & a9.4: Real Chromium same-origin Web Worker regex mode matches native non-u regexes and interrupts
+    // catastrophic regexes past the 50 ms deadline without freezing Chromium.
     await horizSearch.locator('button[aria-label="Regular expression"]').click();
     await horizInput.fill("日+");
     await expect(horizSearch.locator(".j3-editor-search-count")).toHaveText("1 of 1");
     await horizSearch.locator("button.j3-editor-search-toggle").click();
     await horizInput.fill("((?:漢|.)+)+!$");
+    await page.waitForTimeout(100);
     await expect(horizSearch.locator(".j3-editor-search-count")).toHaveText("Search limit reached");
     await expect(horizSearch.locator("button.j3-editor-search-replace-all")).toBeDisabled();
+    // Subsequent ordinary regex recovers cleanly after termination.
+    await horizInput.fill("日+");
+    await expect(horizSearch.locator(".j3-editor-search-count")).toHaveText("1 of 1");
     await page.keyboard.press("Escape");
     await expect(horizSearch).toHaveCount(0);
   } finally {

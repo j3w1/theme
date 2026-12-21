@@ -30,7 +30,7 @@ const tallDoc = Array.from({ length: 30 }, (_, i) => {
   return `const fillerLine${n} = ${n};`;
 }).join("\n");
 const tallWrappedLine = `const header = 1;\nwrapStartHit ${"wrappedSegmentToken ".repeat(140)}wrapEndHit`;
-const wideHorizLine = `startHit\t\t日本語表示確認テキスト\t${"漢字テスト項目・".repeat(45)}horizNeedle`;
+const wideHorizLine = `startHit\t\t日本語表示確認テキスト\t${"漢字テスト項目・".repeat(45)}horizNeedle trailingPaddingAfterNeedleForScrollRoom`;
 
 document.getElementById("app")?.setAttribute("hidden", "");
 const host = document.body.appendChild(document.createElement("section"));
