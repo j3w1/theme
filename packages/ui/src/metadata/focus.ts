@@ -235,6 +235,9 @@ export const focusRings = {
     { part: "The Retry button", selector: "button.j3-wait-state-retry", ring: "J3Button" },
     { part: "The Dismiss button", selector: "button.j3-wait-state-close", ring: "J3Button" },
   ],
+  J3Stat: [],
+  J3StatList: [],
+  J3DescriptionList: [],
   // C5 components (C5 coordinator).
   J3PlatformMark: [],
   J3BarcodeLabel: [],
