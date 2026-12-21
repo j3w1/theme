@@ -92,6 +92,21 @@ describe("J3AllocationSplit", () => {
     expect(wrapper.emitted("select")).toEqual([[ALLOCATION_ITEMS[2]], [ALLOCATION_ITEMS[0]]]);
   });
 
+  it("keeps signed allocations in the total and table while sizing positive segment widths", async () => {
+    const wrapper = mount(J3AllocationSplit, {
+      props: { items: [
+        { label: "Settlement", amount: 100 },
+        { label: "Adjustment", amount: -35 },
+      ] },
+    });
+    expect(wrapper.get(".j3-allocation-split-head .j3-money-num").text()).toBe("$65.00");
+    expect(wrapper.findAll(".j3-allocation-split-row")[1]!.get(".j3-money-num").text()).toBe("−$35.00");
+    expect(wrapper.findAll(".j3-allocation-split-seg")[1]!.attributes("style")).toContain("25.93%");
+    await wrapper.get("button.j3-plot-toggle").trigger("click");
+    expect(wrapper.findAll("tbody tr")[1]!.text()).toContain("−35");
+    wrapper.unmount();
+  });
+
   it("enforces the v1.38 color role allowlist and rejects arbitrary CSS color injection", () => {
     const items: J3AllocationSplitItem[] = [
       { id: "1", label: "Allowed gold", amount: 100, color: "gold" },
@@ -271,6 +286,21 @@ describe("J3CashFlow", () => {
     wrapper.unmount();
   });
 
+  it("uses the outflow magnitude consistently for signed and unsigned periods", async () => {
+    const wrapper = mount(J3CashFlow, {
+      props: { periods: [{ label: "April", in: 50, out: 20 }, { label: "May", in: 3, out: -70 }] },
+    });
+    expect(wrapper.findAll(".j3-cash-flow-tot .j3-money-num").map((total) => total.text()))
+      .toEqual(["+$53.00", "−$90.00", "−$37.00"]);
+    const may = wrapper.findAll("button.j3-cash-flow-col")[1]!;
+    expect(may.attributes("aria-label")).toBe("May: in 3, out 70 USD");
+    expect(may.get(".j3-cash-flow-bar--out").attributes("style")).toContain("100%");
+    await wrapper.get("button.j3-plot-toggle").trigger("click");
+    expect(wrapper.findAll("tbody tr")[1]!.findAll("td").map((cell) => cell.text()))
+      .toEqual(["May", "3", "−70", "−67"]);
+    wrapper.unmount();
+  });
+
   it("masks amounts in ARIA labels, table view, inspect readout, and SSR under privacy mode", async () => {
     const masked = ref(true);
     const Wrapper = defineComponent({
@@ -385,6 +415,34 @@ describe("J3Budget", () => {
     expect(overBar.find(".j3-budget-rem").text()).toContain("$900.00");
   });
 
+  it("keeps the over-budget meter within its range while announcing actual usage", async () => {
+    const masked = ref(false);
+    const Wrapper = defineComponent({
+      setup() {
+        provide(J3_PRIVACY_KEY, masked);
+        return () => h(J3Budget, { spent: 5400, limit: 4500, variant: "bar" });
+      },
+    });
+    const wrapper = mount(Wrapper);
+    const meter = wrapper.get('[role="meter"]');
+    expect(meter.attributes()).toMatchObject({
+      "aria-valuemin": "0",
+      "aria-valuemax": "4500",
+      "aria-valuenow": "4500",
+      "aria-valuetext": "120% used, Over budget",
+    });
+
+    masked.value = true;
+    await nextTick();
+    expect(meter.attributes()).toMatchObject({
+      "aria-valuemin": "0",
+      "aria-valuemax": "100",
+      "aria-valuenow": "100",
+      "aria-valuetext": "120% used, Over budget",
+    });
+    wrapper.unmount();
+  });
+
   it("masks spent and limit amounts in DOM, ARIA meter attributes, and SSR under privacy mode", async () => {
     const Wrapper = defineComponent({
       setup() {
@@ -489,6 +547,44 @@ describe("J3PnLCalendar", () => {
     await wrapper.find("button.j3-plot-toggle").trigger("click");
     expect(wrapper.find('[data-j3-cmp="J3Table"]').exists()).toBe(true);
     expect(wrapper.find("table").text()).toContain("1,420");
+  });
+
+  it("resolves a selected date from the current data and clears it when the date disappears", async () => {
+    const wrapper = mount(J3PnLCalendar, { props: { month: "Jan 2027", days: [{ day: 1, amount: 510 }] } });
+    const slider = wrapper.get('[role="slider"]');
+    await slider.trigger("keydown", { key: "Enter" });
+    expect(wrapper.get(".j3-pnl-cal-detail .j3-money-num").text()).toBe("+$510.00");
+    await wrapper.setProps({ days: [{ day: 1, amount: 120 }] });
+    expect(wrapper.get(".j3-pnl-cal-detail .j3-money-num").text()).toBe("+$120.00");
+    await wrapper.setProps({ month: "Feb 2027", days: [{ day: 1, amount: -35 }] });
+    expect(wrapper.find(".j3-pnl-cal-detail").exists()).toBe(false);
+    await slider.trigger("keydown", { key: "Enter" });
+    expect(wrapper.get(".j3-pnl-cal-detail .j3-money-num").text()).toBe("−$35.00");
+    await wrapper.setProps({ days: [{ day: 2, amount: -45 }] });
+    expect(wrapper.find(".j3-pnl-cal-detail").exists()).toBe(false);
+    wrapper.unmount();
+  });
+
+  it("places sparse days in their weekday slots and ignores a tap on a blank slot", async () => {
+    const days = [{ day: 3, amount: 72 }, { day: 5, amount: 18 }];
+    const wrapper = mount(J3PnLCalendar, { props: { days, startOffset: 2 } });
+    const slider = wrapper.get('[role="slider"]');
+    const grid = wrapper.get(".j3-heat-calendar");
+    const cells = grid.findAll(".j3-heat-cell");
+    expect(Array.from(grid.element.children).indexOf(cells[0]!.element)).toBe(11);
+    expect(Array.from(grid.element.children).indexOf(cells[1]!.element)).toBe(13);
+
+    vi.spyOn(slider.element, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 700, 100));
+    const blank = grid.get("span[aria-hidden='true']");
+    await blank.trigger("pointerdown", { button: 0, pointerId: 1, clientX: 25 });
+    await slider.trigger("pointerup", { pointerId: 1 });
+    expect(wrapper.emitted("select")).toBeUndefined();
+
+    await cells[0]!.trigger("pointerdown", { button: 0, pointerId: 2 });
+    await blank.trigger("pointermove", { pointerId: 2, clientX: 690 });
+    await blank.trigger("pointerup", { pointerId: 2 });
+    expect(wrapper.emitted("select")).toEqual([[days[0]]]);
+    wrapper.unmount();
   });
 
   it("masks daily values in cells, ARIA valuetext, tooltip, table view, detail readout, and SSR under privacy mode", async () => {

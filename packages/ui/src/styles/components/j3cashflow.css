@@ -134,7 +134,7 @@
     font-family: inherit;
     font-size: var(--v5-type-font-ui);
     font-weight: 400;
-    line-height: calc(1.692308rem * 0.8125);
+    line-height: calc(1.384615rem * 0.8125);
     white-space: normal;
     cursor: pointer;
     outline: 0;

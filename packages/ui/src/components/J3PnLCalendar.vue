@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, inject, ref, type Ref } from "vue";
+import { computed, inject, ref, watch, type Ref } from "vue";
 import { useSelectable } from "../config";
 import {
   finiteAmount,
@@ -47,12 +47,29 @@ const isPrivacyMasked = computed(() => {
 
 const tableView = ref(false);
 const activeIdx = ref(-1);
-const picked = ref<J3PnLDay | null>(null);
+const pickedDay = ref<number | null>(null);
 const drag = useDrag();
-let tracking = false;
 
 const normalizedCurrency = computed(() => normalizeFinanceCurrency(props.currency));
-const rows = computed(() => props.days ?? []);
+const rows = computed(() => {
+  const byDay = new Map<number, J3PnLDay>();
+  for (const entry of props.days ?? []) {
+    if (Number.isInteger(entry.day) && entry.day >= 1 && entry.day <= 31) {
+      byDay.set(entry.day, entry);
+    }
+  }
+  return [...byDay.values()].sort((a, b) => a.day - b.day);
+});
+const picked = computed(() => rows.value.find((entry) => entry.day === pickedDay.value));
+watch(() => props.month, () => {
+  drag.cancel();
+  pickedDay.value = null;
+  activeIdx.value = -1;
+});
+watch(rows, () => {
+  drag.cancel();
+  if (!picked.value) pickedDay.value = null;
+});
 const plotTitle = computed(() => `Daily result · ${normalizedCurrency.value}`);
 const safeOffset = computed(() => {
   const n = Math.trunc(finiteAmount(props.startOffset));
@@ -70,7 +87,7 @@ const cells = computed(() =>
     const paint = resolvePnLCellPaint(amount, peak.value);
     const dateLabel = `${props.month} · ${entry.day}`;
     return {
-      key: `${entry.day}-${index}`,
+      index,
       entry,
       amount,
       dateLabel,
@@ -80,6 +97,14 @@ const cells = computed(() =>
     };
   }),
 );
+
+const calendarSlots = computed(() => {
+  const byDay = new Map(cells.value.map((cell) => [cell.entry.day, cell]));
+  const lastDay = rows.value.at(-1)?.day ?? 0;
+  return Array.from({ length: safeOffset.value + lastDay }, (_, index) =>
+    byDay.get(index - safeOffset.value + 1),
+  );
+});
 
 const clampedIndex = computed(() =>
   rows.value.length ? bounded(activeIdx.value, rows.value.length - 1, 0) : 0,
@@ -112,31 +137,20 @@ function updateActive(index: number): void {
 function chooseDay(index: number): void {
   const item = rows.value[index];
   if (!item) return;
-  picked.value = item;
+  pickedDay.value = item.day;
   emit("select", item);
 }
 
-function hitFromPointer(event: PointerEvent): void {
-  const count = rows.value.length;
-  if (!count) return;
-  const host = event.currentTarget as HTMLElement | null;
-  if (typeof document !== "undefined" && typeof document.elementFromPoint === "function") {
-    const target = document
-      .elementFromPoint(event.clientX, event.clientY)
-      ?.closest<HTMLElement>("[data-plot-index]");
-    if (target && host?.contains(target)) {
-      const idx = Number(target.dataset.plotIndex);
-      if (Number.isInteger(idx)) {
-        updateActive(idx);
-        return;
-      }
-    }
-  }
-  if (!host) return;
-  const box = host.getBoundingClientRect();
-  if (box.width > 0) {
-    updateActive(Math.floor(((event.clientX - box.left) / box.width) * count));
-  }
+function cellIndex(event: PointerEvent, target: EventTarget | null): number | undefined {
+  const cell = target instanceof Element ? target.closest<HTMLElement>("[data-plot-index]") : null;
+  const host = event.currentTarget as Element | null;
+  if (!cell || !host?.contains(cell)) return;
+  return Number(cell.dataset.plotIndex);
+}
+
+function trackCell(event: PointerEvent): void {
+  const index = cellIndex(event, document.elementFromPoint?.(event.clientX, event.clientY) ?? event.target);
+  if (index !== undefined) updateActive(index);
 }
 
 function onSliderKeydown(event: KeyboardEvent): void {
@@ -151,30 +165,28 @@ function onSliderKeydown(event: KeyboardEvent): void {
 }
 
 function onSliderPointerdown(event: PointerEvent): void {
-  if (!rows.value.length) return;
+  const index = cellIndex(event, event.target);
+  if (index === undefined) return;
   const before = activeIdx.value;
   if (
     drag.start(event, {
-      move: hitFromPointer,
-      commit: () => {
-        if (activeIdx.value >= 0) chooseDay(activeIdx.value);
+      move: trackCell,
+      commit: (release) => {
+        if (release) trackCell(release);
+        chooseDay(activeIdx.value);
       },
       restore: () => {
         activeIdx.value = before;
       },
-      finish: () => {
-        tracking = false;
-      },
     })
   ) {
-    tracking = true;
-    hitFromPointer(event);
+    updateActive(index);
   }
 }
 
 function onSliderPointermove(event: PointerEvent): void {
-  if (!tracking && !event.buttons) {
-    hitFromPointer(event);
+  if (!drag.isActive() && !event.buttons) {
+    activeIdx.value = cellIndex(event, event.target) ?? -1;
   }
 }
 
@@ -186,7 +198,7 @@ function cellDataAttrs(index: number, kind: "in" | "out" | "flat"): Record<strin
 }
 
 function onSliderPointerleave(): void {
-  if (!tracking) {
+  if (!drag.isActive()) {
     activeIdx.value = -1;
   }
 }
@@ -276,20 +288,20 @@ function onSliderPointerleave(): void {
       >
         <div class="j3-heat-calendar">
           <small v-for="weekday in WEEKDAYS" :key="weekday">{{ weekday }}</small>
-          <span v-for="pad in safeOffset" :key="`pad-${pad}`" aria-hidden="true" />
-          <div
-            v-for="(cell, index) in cells"
-            :key="cell.key"
-            v-bind="cellDataAttrs(index, cell.kind)"
-            :class="['j3-heat-cell', { 'j3-heat-cell--hot': index === activeIdx }]"
-            :style="cell.levelStyle"
-            @pointermove.stop="activeIdx = index"
-          >
-            <span>{{ cell.entry.day }}</span>
-            <small v-if="cell.amount && !isPrivacyMasked">
-              {{ cell.shortValue }}
-            </small>
-          </div>
+          <template v-for="(cell, slot) in calendarSlots" :key="slot">
+            <div
+              v-if="cell"
+              v-bind="cellDataAttrs(cell.index, cell.kind)"
+              :class="['j3-heat-cell', { 'j3-heat-cell--hot': cell.index === activeIdx }]"
+              :style="cell.levelStyle"
+            >
+              <span>{{ cell.entry.day }}</span>
+              <small v-if="cell.amount && !isPrivacyMasked">
+                {{ cell.shortValue }}
+              </small>
+            </div>
+            <span v-else aria-hidden="true" />
+          </template>
         </div>
         <output
           v-if="activeIdx >= 0"

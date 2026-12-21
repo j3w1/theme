@@ -50,15 +50,19 @@ const listEl = ref<HTMLElement | null>(null);
 
 const normalizedCurrency = computed(() => normalizeFinanceCurrency(props.currency));
 const rows = computed(() => props.items ?? []);
+const amounts = computed(() => rows.value.map((item) => finiteAmount(item.amount)));
 const total = computed(() =>
-  rows.value.reduce((sum, item) => sum + Math.max(0, finiteAmount(item.amount)), 0),
+  amounts.value.reduce((sum, amount) => sum + amount, 0),
+);
+const magnitude = computed(() =>
+  amounts.value.reduce((sum, amount) => sum + Math.abs(amount), 0),
 );
 
 const entries = computed(() => {
-  const denom = total.value;
+  const denom = magnitude.value;
   return rows.value.map((item, index) => {
-    const amount = Math.max(0, finiteAmount(item.amount));
-    const pct = denom > 0 ? (amount / denom) * 100 : 0;
+    const amount = amounts.value[index]!;
+    const pct = denom > 0 ? (Math.abs(amount) / denom) * 100 : 0;
     return {
       key: item.id ?? `${item.label}-${index}`,
       item,
@@ -124,7 +128,7 @@ function onRowKeydown(event: KeyboardEvent, index: number): void {
     />
   </section>
   <section
-    v-else-if="!rows.length || total <= 0"
+    v-else-if="!rows.length || magnitude === 0"
     class="j3-allocation-split j3-allocation-split--empty"
     data-j3-cmp="J3AllocationSplit"
     :data-j3-selectable="String(selectable)"

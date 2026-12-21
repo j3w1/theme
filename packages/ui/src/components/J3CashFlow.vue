@@ -68,23 +68,26 @@ onBeforeUnmount(() => {
 
 const normalizedCurrency = computed(() => normalizeFinanceCurrency(props.currency));
 const rows = computed(() => props.periods ?? []);
+const movements = computed(() => rows.value.map((period) => ({
+  period,
+  inVal: Math.abs(finiteAmount(period.in)),
+  outVal: Math.abs(finiteAmount(period.out)),
+})));
 
-const totIn = computed(() => rows.value.reduce((sum, p) => sum + finiteAmount(p.in), 0));
-const totOut = computed(() => rows.value.reduce((sum, p) => sum + finiteAmount(p.out), 0));
+const totIn = computed(() => movements.value.reduce((sum, p) => sum + p.inVal, 0));
+const totOut = computed(() => movements.value.reduce((sum, p) => sum + p.outVal, 0));
 const net = computed(() => totIn.value - totOut.value);
 const maxVal = computed(() =>
   Math.max(
     1,
-    ...rows.value.flatMap((p) => [Math.abs(finiteAmount(p.in)), Math.abs(finiteAmount(p.out))]),
+    ...movements.value.flatMap(({ inVal, outVal }) => [inVal, outVal]),
   ),
 );
 
 const entries = computed(() =>
-  rows.value.map((period, index) => {
-    const inVal = finiteAmount(period.in);
-    const outVal = finiteAmount(period.out);
-    const hIn = Math.max(2, Math.round((Math.max(0, inVal) / maxVal.value) * 100));
-    const hOut = Math.max(2, Math.round((Math.max(0, outVal) / maxVal.value) * 100));
+  movements.value.map(({ period, inVal, outVal }, index) => {
+    const hIn = Math.max(2, Math.round((inVal / maxVal.value) * 100));
+    const hOut = Math.max(2, Math.round((outVal / maxVal.value) * 100));
     return {
       key: `${period.label}-${index}`,
       period,
@@ -118,7 +121,7 @@ const tableRows = computed(() =>
   entries.value.map((entry) => ({
     col0: entry.period.label,
     col1: isPrivacyMasked.value ? "••••" : entry.inVal,
-    col2: isPrivacyMasked.value ? "••••" : -Math.abs(entry.outVal),
+    col2: isPrivacyMasked.value ? "••••" : -entry.outVal,
     col3: isPrivacyMasked.value ? "••••" : entry.inVal - entry.outVal,
   })),
 );

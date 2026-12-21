@@ -156,7 +156,7 @@ const paceLeft = computed(() =>
           :aria-label="label"
           :aria-valuemin="0"
           :aria-valuemax="isPrivacyMasked ? 100 : safeLimit"
-          :aria-valuenow="isPrivacyMasked ? Math.round(budgetState.pct) : safeSpent"
+          :aria-valuenow="isPrivacyMasked ? Math.round(budgetState.clamped) : bounded(safeSpent, safeLimit, 0)"
           :aria-valuetext="meterValueText"
         >
           <i
