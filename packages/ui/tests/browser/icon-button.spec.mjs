@@ -71,13 +71,16 @@ const focusBefore = (page, locator) => locator.evaluate(el => {
 
 const lookOf = locator => locator.evaluate(el => {
   const s = getComputedStyle(el);
-  const icon = el.querySelector(":scope > .j3-icon");
+  // J3Button draws the icon inside its label span (A78, #430).
+  const icon = el.querySelector(":scope > .j3-button-label > .j3-icon");
   const arc = el.querySelector(":scope > .j3-button-arc");
   const visible = el.matches(":focus-visible");
   return {
     color: s.color, bg: s.backgroundColor, border: s.borderTopColor,
-    // A busy button hides its content (opacity 0, keeping the accessible name); the arc shows instead.
-    icon: icon && getComputedStyle(icon).visibility === "visible" && getComputedStyle(icon).opacity !== "0" ? getComputedStyle(icon).color : null,
+    // A busy button hides its content (opacity 0 on the label span that holds the icon, keeping the accessible name);
+    // the arc shows instead.
+    icon: icon && getComputedStyle(icon).visibility === "visible" && getComputedStyle(icon).opacity !== "0"
+      && getComputedStyle(icon.parentElement).opacity !== "0" ? getComputedStyle(icon).color : null,
     opacity: s.opacity,
     ring: visible && s.outlineStyle !== "none" ? { style: s.outlineStyle, width: s.outlineWidth, color: s.outlineColor, offset: s.outlineOffset } : null,
     ...(arc ? { arc: getComputedStyle(arc).color } : {}),
