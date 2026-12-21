@@ -10,8 +10,9 @@ export type { J3PageProps } from "../metadata/page";
 const props = withDefaults(defineProps<J3PageProps>(), pageDefaults);
 const slots = defineSlots<J3PageSlots>();
 const selectable = useSelectable("content", () => props.selectable);
-// A height scrolls the content in a J3ScrollArea named by the title. Its viewport is a tab stop, so a page with a
-// height and no title needs an aria-label (or aria-labelledby) on the page for the region to have a name.
+// A height scrolls the content in a J3ScrollArea named by the title. Its viewport is a tab stop named only by the title,
+// so a page with a height needs a title, also when a header slot draws the visible heading; aria-label and
+// aria-labelledby on the page name the main landmark, not the viewport.
 const height = computed(() => pageHeight(props.height));
 </script>
 
@@ -22,7 +23,7 @@ const height = computed(() => pageHeight(props.height));
     :data-j3-selectable="String(selectable)"
   >
     <slot name="header">
-      <J3PageHeader v-if="title || slots.actions" :title="title" :description="description" :level="1">
+      <J3PageHeader v-if="title || slots.actions" :title="title" :description="description" :count="count" :level="1">
         <template v-if="slots.actions" #actions><slot name="actions" /></template>
       </J3PageHeader>
     </slot>

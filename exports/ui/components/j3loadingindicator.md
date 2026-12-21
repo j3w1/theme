@@ -1,0 +1,80 @@
+# @j3w1/ui 5.0.0-alpha.0 — J3LoadingIndicator
+
+Theme 5.0.0-alpha.0 · Feedback > Progress
+
+[Documentation](https://j3w1.github.io/theme/components/j3loadingindicator/)
+
+Explain a short wait when a percentage would be misleading.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { J3Cluster, J3LoadingIndicator } from "@j3w1/ui";
+</script>
+
+<template>
+  <J3Cluster :gap="16">
+    <J3LoadingIndicator size="sm" label="Inline 12 px" />
+    <J3LoadingIndicator label="Checking status" />
+    <J3LoadingIndicator size="lg" label="Block 24 px" />
+  </J3Cluster>
+</template>
+```
+
+## Usage
+
+Name the operation and replace the indicator with the result. Reduced motion leaves a static arc.
+
+### Do and don't
+
+- Do: Match ring size to context (12 px inline, 16 px default, 24 px block) and omit ellipses.
+- Don't: Don’t append ellipsis characters to loading labels or put a second spinner inside a busy J3Button.
+
+### On phones
+
+The compact indicator keeps its text label and honours reduced motion.
+
+## States
+
+- 12 px inline
+- 16 px default
+- 24 px block
+
+## Keyboard
+
+The indicator adds no tab stop.
+
+## Accessibility
+
+Exposes role status with a decorative spinning ring (aria-hidden) and a visible text label (default "Loading"); pass an empty string for icon-only placement inside a busy toast or control that supplies its own name. The ring draws a solid color.v5.accent top arc on color.v5.track sides, turning once every v5.motion-busy-turn (650 ms), at 16 px (default md), 12 px inline (sm, 1.5 px stroke) or 24 px block (lg), paired with v5.type.font-ui (11.5 px) text on 1.5 leading in v5 text rose with an 8 px gap. Under prefers-reduced-motion or a provider with motion reduce the ring stops turning and stays static. Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+It adds no focusable element of its own, so it draws no focus ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | No | `"Loading"` |
+| `size` | `"sm" \| "md" \| "lg"` | No | `"md"` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+## Tokens
+
+- `--color-v5-accent`
+- `--color-v5-text`
+- `--color-v5-track`
+- `--v5-motion-busy-turn`
+- `--v5-size-gap`
+- `--v5-type-font-ui`
+- `--v5-type-leading-ui`
+
+## Related
+
+- [J3Progress](https://j3w1.github.io/theme/components/j3progress/)
+- [J3RouteProgress](https://j3w1.github.io/theme/components/j3routeprogress/)
+- [J3Skeleton](https://j3w1.github.io/theme/components/j3skeleton/)

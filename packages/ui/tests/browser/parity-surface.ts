@@ -15,18 +15,32 @@ import UI, { J3Button, J3Card, J3Panel, J3Provider } from "../../src/index";
 // specimen sits. The geometry follows parity.ts, which runs on import and exports nothing to share.
 type Box = { x: number; y: number; width: number; height: number; top: number; left: number };
 type ParityInput = {
-  component: string; props: Record<string, unknown>; slot?: string; at: { x: number; y: number }; scroller: Box | null;
+  component: string;
+  props: Record<string, unknown>;
+  inputs: {
+    text?: string;
+    action?: string;
+    footer?: string;
+    cell?: Record<string, number>;
+    caseCell?: Record<string, number>;
+  };
+  slot?: string;
+  at: { x: number; y: number };
+  scroller: Box | null;
 };
 const input = (window as unknown as { parityInput: ParityInput }).parityInput;
 if (input.component !== "J3Panel" && input.component !== "J3Card") {
   throw new Error(`parity-surface.ts mounts J3Panel or J3Card, not ${input.component}`);
 }
-// title, text (the whole specimen's text), action (the actions box's text) and footer (the footer button's label) are
+// Hide the harness's own wide button row before reading innerWidth: on a mobile/touch viewport (isMobile: true),
+// Chromium expands the layout viewport to fit visible content wider than 412 px.
+document.getElementById("app")?.setAttribute("hidden", "");
+// text (the whole specimen's text), action (the actions box's text) and footer (the footer button's label) are
 // copied; cell and caseCell are the v1.38 container widths by viewport ("412-touch" on a touch screen).
-const { title, text, action, footer, cell, caseCell, ...props } = input.props as {
-  title?: string; text?: string; action?: string; footer?: string;
-  cell?: Record<string, number>; caseCell?: Record<string, number>;
-} & Record<string, unknown>;
+// Declared below in parityInputs and passed apart from component props.
+const { text, action, footer, cell, caseCell } = input.inputs;
+const props = input.props;
+const title = props.title;
 const shape = `${innerWidth}${matchMedia("(pointer: coarse)").matches ? "-touch" : ""}`;
 const widthOf = (table?: Record<string, number>) => {
   const width = table?.[shape];
@@ -38,9 +52,9 @@ if (typeof title !== "string") throw new Error("parity-surface.ts needs the copi
 let content: () => VNode[];
 if (input.component === "J3Panel") {
   if (typeof footer !== "string") throw new Error("parity-surface.ts needs J3Panel's footer button label");
-  // The v1.38 panel's count badge (J3Badge) and its two J3DataRow rows are not ported; the kit panel draws neither.
-  content = () => [h("div", { style: { width: widthOf(cell), fontSize: "0.8125rem", lineHeight: "1.125rem" } }, [
-    h(J3Panel, { ...props, title }, { footer: () => h(J3Button, null, () => footer) }),
+  // The v1.38 panel's count badge is forwarded to J3PageHeader (J3Badge); its two J3DataRow rows are not ported.
+  content = () => [h("div", { style: { width: widthOf(cell) } }, [
+    h(J3Panel, props, { footer: () => h(J3Button, null, () => footer) }),
   ])];
 } else {
   if (typeof text !== "string" || typeof action !== "string") throw new Error("parity-surface.ts needs J3Card's copied text and actions");
@@ -53,16 +67,15 @@ if (input.component === "J3Panel") {
   };
   content = () => [
     h("div", { style: { width: widthOf(cell), display: "grid", gap: "16px" } }, [
-      h(J3Card, { ...props, id: "parity-card", title }, slots),
-      h(J3Card, { ...props, id: "parity-card-link", title, href: "#components" }, slots),
+      h(J3Card, { ...props, id: "parity-card" }, slots),
+      h(J3Card, { ...props, id: "parity-card-link", href: "#components" }, slots),
     ]),
     h("div", { style: { width: widthOf(caseCell), display: "grid", marginTop: "16px" } }, [
-      h(J3Card, { ...props, id: "parity-card-loading", title, loading: true }, slots),
+      h(J3Card, { ...props, id: "parity-card-loading", loading: true }, slots),
     ]),
   ];
 }
 
-document.getElementById("app")?.setAttribute("hidden", "");
 const target = document.body.appendChild(document.createElement("section"));
 target.id = "parity";
 target.style.cssText = "position: fixed; inset: 0; margin: 0";
@@ -92,3 +105,6 @@ void nextTick(() => {
   scroller.scrollLeft = box.left;
   target.dataset.parityReady = "true";
 });
+
+// The inputs this fixture consumes apart from component props (scripts/tooling/parity-lib.mjs reads it).
+export const parityInputs = ["text", "action", "footer", "cell", "caseCell"];

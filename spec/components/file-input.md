@@ -102,7 +102,7 @@ portability:
     - Qt QFileDialog from a QPushButton; the list is a QListWidget.
     - "Terminal UI: a path line editor with completion; no drop zone."
 fixtures: [FX-LONG, FX-320, FX-ZOOM-200, FX-I18N, FX-RTL, FX-RM, FX-HC, FX-OVERFLOW, FX-STATE-MATRIX]
-related: [button, text-field, progress, list, field]
+related: [button, text-field, progress, list]
 specimens: [admin-form]
 keywords: [file, upload, attachment, drop zone, drag and drop, chooser]
 sources: [j3w1-web]

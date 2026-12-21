@@ -1,0 +1,104 @@
+/* J3Stat (C3 row 4): compact metric block with optional framed card, status label, responsive clamped tabular value,
+   gain/loss delta tinting, warning-icon alert error state, and two-line loading skeleton. Values follow the frozen
+   final computed cascade (A15) with exact D-061 rem * 0.8125 text scales and approved v5 colour roles. */
+@layer j3.components {
+  .j3-stat {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    align-items: center;
+    min-width: 0;
+    gap: var(--v5-size-space-4);
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background-color: transparent;
+    box-shadow: none;
+    color: var(--color-v5-text);
+    font-size: calc(1rem * 0.8125);
+    font-weight: 400;
+    line-height: calc(1.384615rem * 0.8125);
+    letter-spacing: normal;
+    font-variant-numeric: tabular-nums;
+    text-decoration-line: none;
+  }
+  .j3-stat--framed {
+    background-color: var(--color-v5-canvas);
+    border: var(--v5-size-hair) solid var(--color-v5-line);
+    padding: var(--v5-size-space-12);
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  .j3-card .j3-stat {
+    background-color: transparent;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+  }
+  .j3-stat--error.j3-stat--framed {
+    border-color: var(--color-v5-active);
+    width: fit-content;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  .j3-stat > .j3-stat-error {
+    display: flex;
+    align-items: center;
+    gap: var(--v5-size-gap);
+    min-width: 0;
+    color: var(--color-v5-money-out);
+    font-size: calc(1.076923rem * 0.8125);
+    line-height: calc(1.384615rem * 0.8125);
+    overflow-wrap: anywhere;
+  }
+  .j3-stat > .j3-stat-error > .j3-icon { flex: none; }
+  .j3-stat > small {
+    min-width: 0;
+    font-size: calc(0.923077rem * 0.8125);
+    line-height: calc(1.384615rem * 0.8125);
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: anywhere;
+  }
+  .j3-stat > small:last-child { justify-self: start; }
+  .j3-stat:has(.j3-money) > small:first-child { color: var(--color-v5-money-label); }
+  .j3-stat > strong {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    min-width: 0;
+    font-size: clamp(calc(1.230769rem * 0.8125), 3vw, calc(1.846154rem * 0.8125));
+    font-weight: 700;
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    background-color: transparent;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .j3-stat > strong .j3-money { font-size: inherit; }
+  .j3-stat:not(.j3-stat--has-status) > strong { color: var(--color-v5-heading); }
+  .j3-stat--has-status > small:first-child {
+    display: flex;
+    align-items: center;
+    color: inherit;
+  }
+  .j3-stat--has-status > strong,
+  .j3-stat--has-status > small:first-child .j3-status { color: inherit; }
+  .j3-stat .j3-status { min-width: 0; }
+  .j3-stat--has-status.j3-stat--tone-danger,
+  .j3-stat:not(.j3-stat--has-status) > strong.j3-stat-value--danger { color: var(--color-v5-danger); }
+  .j3-stat--has-status.j3-stat--tone-warn,
+  .j3-stat:not(.j3-stat--has-status) > strong.j3-stat-value--warn { color: var(--color-v5-gold); }
+  .j3-stat--has-status.j3-stat--tone-ok,
+  .j3-stat:not(.j3-stat--has-status) > strong.j3-stat-value--ok { color: var(--color-v5-green); }
+  .j3-stat--has-status.j3-stat--tone-info,
+  .j3-stat:not(.j3-stat--has-status) > strong.j3-stat-value--info { color: var(--color-v5-status-info); }
+  .j3-stat--has-status.j3-stat--tone-quiet,
+  .j3-stat:not(.j3-stat--has-status) > strong.j3-stat-value--quiet { color: var(--color-v5-muted); }
+  .j3-stat > strong + small:not(.j3-stat-gain, .j3-stat-loss) { color: var(--color-v5-muted); }
+  .j3-stat > small.j3-stat-gain { color: var(--color-v5-money-in); }
+  .j3-stat > small.j3-stat-loss { color: var(--color-v5-money-out); }
+}

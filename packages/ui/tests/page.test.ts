@@ -5,7 +5,7 @@ import { mount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
 import { createSSRApp, h } from "vue";
 import { afterEach, expect, it, vi } from "vitest";
-import UI, { J3Button, J3Page, J3PageHeader, J3Provider, J3ScrollArea } from "../src/index";
+import UI, { J3Badge, J3Button, J3Page, J3PageHeader, J3Provider, J3ScrollArea } from "../src/index";
 
 const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -81,6 +81,21 @@ it("scrolls the content in a scroll area named by the title when a valid height 
   wrapper.unmount();
 });
 
+it("names the scroll region by the title also under a header slot, and leaves aria-label on the main landmark (review a8)", () => {
+  const wrapper = mount(J3Page, {
+    props: { title: "Recent activity", height: 120 },
+    attrs: { "aria-label": "Activity page" },
+    slots: { header: () => h("h2", { class: "custom" }, "Activity"), default: () => h("p", "Line") },
+  });
+  expect(wrapper.find("h1").exists()).toBe(false);
+  expect(wrapper.get("h2.custom").text()).toBe("Activity");
+  expect(wrapper.attributes("aria-label")).toBe("Activity page");
+  const viewport = wrapper.get(".j3-scroll-area-viewport");
+  expect(viewport.attributes("role")).toBe("region");
+  expect(viewport.attributes("aria-label")).toBe("Recent activity");
+  wrapper.unmount();
+});
+
 it("marks a compact page with a class only, as v1.38 does, and passes attributes to the landmark", () => {
   const wrapper = mount(J3Page, { props: { compact: true }, attrs: { role: "region", "aria-label": "Preview" } });
   expect(wrapper.classes()).toEqual(["j3-page", "j3-page--compact"]);
@@ -111,8 +126,49 @@ it("renders the page header as a header row with a heading, its description, lea
 
   const plain = mount(J3PageHeader, { props: { title: "Shipments" } });
   expect(plain.find("small").exists()).toBe(false);
+  expect(plain.find(".j3-badge").exists()).toBe(false);
   expect(plain.get(".j3-page-header-actions").element.childElementCount).toBe(0);
   plain.unmount();
+});
+
+it("renders J3PageHeader count through J3Badge between the title and actions, formats numbers in the provider locale, and forwards it from J3Page", async () => {
+  const header = mount(J3PageHeader, {
+    props: { title: "Shipments", level: 2, count: 8 },
+    slots: { actions: () => h(J3Button, null, () => "Refresh") },
+  });
+  const children = [...header.element.children].map(node => `${node.tagName.toLowerCase()}.${node.className}`);
+  expect(children).toEqual(["div.j3-page-header-text", "span.j3-badge j3-badge--quiet", "div.j3-page-header-actions"]);
+  const badge = header.getComponent(J3Badge);
+  expect(badge.props("label")).toBe(8);
+  expect(badge.text()).toBe("8");
+  expect(badge.attributes("data-j3-selectable")).toBe("false");
+
+  await header.setProps({ count: 0 });
+  expect(header.getComponent(J3Badge).text()).toBe("0");
+  await header.setProps({ count: "8 open" });
+  expect(header.getComponent(J3Badge).text()).toBe("8 open");
+  for (const empty of [undefined, null, ""]) {
+    await header.setProps({ count: empty as never });
+    expect(header.findComponent(J3Badge).exists()).toBe(false);
+  }
+  header.unmount();
+
+  const localized = mount(J3Provider, {
+    props: { locale: "de-DE" },
+    slots: { default: () => h(J3PageHeader, { title: "Shipments", count: 1200 }) },
+  });
+  expect(localized.getComponent(J3Badge).text()).toBe("1.200");
+  localized.unmount();
+
+  const pageWithCount = mount(J3Page, { props: { title: "Batch review", count: 5 } });
+  expect(pageWithCount.getComponent(J3PageHeader).props("count")).toBe(5);
+  expect(pageWithCount.getComponent(J3Badge).text()).toBe("5");
+  pageWithCount.unmount();
+
+  const pageCountOnly = mount(J3Page, { props: { count: 5 }, slots: { default: () => "Body" } });
+  expect(pageCountOnly.find("header").exists()).toBe(false);
+  expect(pageCountOnly.findComponent(J3Badge).exists()).toBe(false);
+  pageCountOnly.unmount();
 });
 
 it("draws heading levels 1 to 6 from a number or its numeric string, falls back to 1 otherwise, and lets the default slot replace the title", async () => {
@@ -153,12 +209,13 @@ it("hydrates a page with its header, scroll area and footer without mismatches",
       default: () => [h("p", "Order 4471")],
       footer: () => h(J3Button, { variant: "primary" }, () => "Sign off"),
     }),
-    h("section", [h(J3PageHeader, { title: "Shipments", level: 2 }, { leading: () => h("span", "◆") })]),
+    h("section", [h(J3PageHeader, { title: "Shipments", level: 2, count: 8 }, { leading: () => h("span", "◆") })]),
   ]);
   const html = await renderToString(createSSRApp(tree).use(UI));
   expect(html).toContain('<main class="j3-page" data-j3-cmp="J3Page" data-j3-selectable="true">');
   expect(html).toContain('<h1 class="j3-page-header-title"><!--[-->Batch review<!--]--></h1>');
   expect(html).toContain('<h2 class="j3-page-header-title"><!--[-->Shipments<!--]--></h2>');
+  expect(html).toContain('<span class="j3-badge j3-badge--quiet" data-j3-cmp="J3Badge" data-j3-selectable="false"><!--[-->8<!--]--><!--v-if--></span>');
   const host = document.body.appendChild(document.createElement("div"));
   host.innerHTML = html;
   const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
@@ -172,11 +229,12 @@ it("hydrates a page with its header, scroll area and footer without mismatches",
   host.remove();
 });
 
-it("writes every font size and text line height of the page blocks in rem or unitless, as D-056 requires", () => {
-  const css = readFileSync(path.join(pkgRoot, "src/styles/index.css"), "utf8");
+it("writes every font size and text line height of the page blocks as D-061 rem products, tokens or unitless leadings", () => {
+  // A60: the page blocks live in their own stylesheets, read in their cascade order.
+  const css = ["j3page", "j3pageheader"].map(id => "\n" + readFileSync(path.join(pkgRoot, `src/styles/components/${id}.css`), "utf8")).join("");
   const start = css.indexOf("/* J3Page, from v1.38");
   const header = css.indexOf("/* J3PageHeader, from v1.38", start);
-  const end = css.indexOf("\n}\n", header);
+  const end = css.indexOf("\n}", header);
   expect([start, header, end].every(index => index > 0)).toBe(true);
   const block = css.slice(start, end);
   const tokens = readFileSync(path.join(pkgRoot, "../../exports/tokens.css"), "utf8");
@@ -188,6 +246,13 @@ it("writes every font size and text line height of the page blocks in rem or uni
   };
   const declarations = [...block.matchAll(/(font-size|line-height):\s*([^;]+);/g)].map(([, property, value]) => [property, value.trim(), resolve(value.trim())]);
   expect(declarations.length).toBeGreaterThanOrEqual(10);
-  const wrong = declarations.filter(([property, , value]) => !(/^\d*\.?\d+rem$/.test(value) || (property === "line-height" && /^\d*\.?\d+$/.test(value))));
+  // Every declaration is either a resolved v5 token (rem or unitless leading) or an exact calc(<v1.38-rem> * 0.8125)
+  // product per D-061; bare rounded rem literals (such as 1.125rem or 1rem) fail.
+  const wrong = declarations.filter(([property, raw, resolved]) => {
+    if (raw.startsWith("var(")) {
+      return !(/^\d*\.?\d+rem$/.test(resolved) || (property === "line-height" && /^\d*\.?\d+$/.test(resolved)));
+    }
+    return !/^calc\(\d*\.?\d+rem \* 0\.8125\)$/.test(raw);
+  });
   expect(wrong).toEqual([]);
 });

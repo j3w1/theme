@@ -430,6 +430,27 @@
     --color-v5-backdrop: rgb(0 0 0 / 65%);
     --color-v5-skeleton: #160b0b;
     --color-v5-title-line: #7d1310;
+    --color-v5-time-rule: #9e231f;
+    --color-v5-strip: #0d0707;
+    --color-v5-on-hover: #4a1614;
+    --color-v5-on-press: #3a1110;
+    --color-v5-print-surface: #ffffff;
+    --color-v5-aliwangwang: #1675cb;
+    --color-v5-diff-remove-text: #ff9d99;
+    --color-v5-diff-word-add: #1f5a32;
+    --color-v5-diff-word-remove: #7a1f1c;
+    --color-v5-terminal-text: #f6c1c3;
+    --color-v5-typing-pill: #0d0707;
+    --color-v5-latest-count: #9e1d1a;
+    --color-v5-media-scrim: rgb(0 0 0 / 55%);
+    --color-v5-data-rule: #241414;
+    --color-v5-toggle-rest: #0d0707;
+    --color-v5-tool-frame: #1f1212;
+    --color-v5-device-bezel: #5a1714;
+    --color-v5-remote-scrim: rgb(0 0 0 / 78%);
+    --color-v5-explorer-selected: #4a1010;
+    --color-v5-explorer-selected-border: #b23a32;
+    --color-v5-optical-white: #ffffff;
     --color-v5-sky: #82b4ff;
     --color-v5-gold: #f2c672;
     --color-v5-violet: #d9a6ff;
@@ -627,23 +648,23 @@
     --v5-size-link-underline-width: 1px;
     --v5-size-link-icon-gap: 0.25em;
     --v5-size-control-icon-gap: 8px;
-    --v5-type-font-ui: 0.71875rem;
-    --v5-type-font-caption: 0.6875rem;
+    --v5-type-font-ui: 0.7187496875rem;
+    --v5-type-font-caption: 0.687500125rem;
     --v5-type-font-panel: 0.8125rem;
     --v5-type-font-reading: 0.8125rem;
-    --v5-type-font-h1: 1.375rem;
-    --v5-type-font-h2: 1.125rem;
+    --v5-type-font-h1: 1.37500025rem;
+    --v5-type-font-h2: 1.1249996875rem;
     --v5-type-leading-ui: 1.5;
     --v5-type-leading-reading: 1.6;
     --v5-type-leading-heading: 1.3;
-    --v5-type-font-h3: 0.9375rem;
+    --v5-type-font-h3: 0.937499875rem;
     --v5-type-font-h4: 0.8125rem;
     --v5-type-measure: 72ch;
     --v5-type-font-mono: "Hack Nerd Font", "Hack Nerd Font Mono";
     --v5-type-font-cjk: "J3 CJK", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "HarmonyOS Sans SC", "Noto Sans CJK SC", "Source Han Sans SC";
     --v5-type-font-sans: "Inter", "J3 CJK", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "HarmonyOS Sans SC", "Noto Sans CJK SC", "Source Han Sans SC", "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
-    --v5-type-font-lead: 0.875rem;
-    --v5-type-font-inline: 0.7875rem;
+    --v5-type-font-lead: 0.8749999375rem;
+    --v5-type-font-inline: 0.7875001875rem;
     --v5-type-mono: "Hack Nerd Font", "Hack Nerd Font Mono", "J3 CJK", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "HarmonyOS Sans SC", "Noto Sans CJK SC", "Source Han Sans SC", monospace;
     --v5-motion-motion-fast: 100ms;
     --v5-motion-quick: 100ms;
@@ -764,6 +785,27 @@
     --backdrop: rgb(0 0 0 / 65%);
     --skeleton: #160b0b;
     --title-line: #7d1310;
+    --time-rule: var(--wine-750);
+    --strip: var(--wine-100);
+    --on-hover: var(--wine-425);
+    --on-press: var(--wine-375);
+    --print-surface: #ffffff;
+    --aliwangwang: #1675cb;
+    --diff-remove-text: #ff9d99;
+    --diff-word-add: #1f5a32;
+    --diff-word-remove: #7a1f1c;
+    --terminal-text: #f6c1c3;
+    --typing-pill: var(--wine-100);
+    --latest-count: #9e1d1a;
+    --media-scrim: rgb(0 0 0 / 55%);
+    --data-rule: var(--wine-300);
+    --toggle-rest: var(--wine-100);
+    --tool-frame: #1f1212;
+    --device-bezel: #5a1714;
+    --remote-scrim: rgb(0 0 0 / 78%);
+    --explorer-selected: #4a1010;
+    --explorer-selected-border: #b23a32;
+    --optical-white: #ffffff;
     --sky: var(--sky-200);
     --gold: var(--gold-200);
     --violet: var(--violet-200);
@@ -875,23 +917,23 @@
     --link-underline-width: var(--hair);
     --link-icon-gap: 0.25em;
     --control-icon-gap: 8px;
-    --font-ui: 0.71875rem;
-    --font-caption: 0.6875rem;
+    --font-ui: 0.7187496875rem;
+    --font-caption: 0.687500125rem;
     --font-panel: 0.8125rem;
     --font-reading: 0.8125rem;
-    --font-h1: 1.375rem;
-    --font-h2: 1.125rem;
+    --font-h1: 1.37500025rem;
+    --font-h2: 1.1249996875rem;
     --leading-ui: 1.5;
     --leading-reading: 1.6;
     --leading-heading: 1.3;
-    --font-h3: 0.9375rem;
+    --font-h3: 0.937499875rem;
     --font-h4: 0.8125rem;
     --measure: 72ch;
     --font-mono: "Hack Nerd Font", "Hack Nerd Font Mono";
     --font-cjk: "J3 CJK", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "HarmonyOS Sans SC", "Noto Sans CJK SC", "Source Han Sans SC";
     --font-sans: "Inter", var(--font-cjk), "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
-    --font-lead: 0.875rem;
-    --font-inline: 0.7875rem;
+    --font-lead: 0.8749999375rem;
+    --font-inline: 0.7875001875rem;
     --mono: var(--font-mono), var(--font-cjk), monospace;
     --motion-fast: 100ms;
     --quick: var(--motion-fast);
@@ -916,15 +958,33 @@
     }
   }
 
+  @media (min-resolution: 1.25dppx) {
+    :root {
+      --hair: calc(1px / 1.25);
+    }
+  }
+
+  @media (min-resolution: 1.5dppx) {
+    :root {
+      --hair: calc(1px / 1.5);
+    }
+  }
+
+  @media (min-resolution: 1.75dppx) {
+    :root {
+      --hair: calc(1px / 1.75);
+    }
+  }
+
   @media (min-resolution: 2dppx) {
     :root {
-      --hair: 0.5px;
+      --hair: calc(1px / 2);
     }
   }
 
   @media (min-resolution: 3dppx) {
     :root {
-      --hair: 0.334px;
+      --hair: calc(1px / 3);
     }
   }
 

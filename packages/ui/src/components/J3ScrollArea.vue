@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { computed, onMounted, useTemplateRef } from "vue";
+import { computed, inject, onMounted, useTemplateRef } from "vue";
 import { useJ3Config, useSelectable } from "../config";
 import { SCROLL, scrollAreaDefaults, type J3ScrollAreaProps } from "../metadata/scroll-area";
 import { useScrollMemory } from "../primitives/memory";
-import { useScrollBar } from "../primitives/scroll-bar";
+import { embeddedScroll, useScrollBar } from "../primitives/scroll-bar";
 import { useAreaKey } from "../primitives/scroll-keys";
 import ScrollGutters from "./ScrollGutters.vue";
 
@@ -13,6 +13,7 @@ const props = withDefaults(defineProps<J3ScrollAreaProps>(), scrollAreaDefaults)
 defineSlots<{ default?(): unknown }>();
 const selectable = useSelectable("content", () => props.selectable);
 const config = useJ3Config();
+const embedded = inject(embeddedScroll, false);
 const view = useTemplateRef<HTMLDivElement>("view");
 const content = useTemplateRef<HTMLDivElement>("content");
 
@@ -22,6 +23,7 @@ const bar = useScrollBar({
   both: () => props.both,
   reduce: () => config.value.motion === "reduce",
   observe: () => [content.value],
+  deferResize: embedded,
   measured: () => reserve(),
 });
 const { tracks, small, inside } = bar;
@@ -56,7 +58,7 @@ onMounted(() => {
   reserve();
 });
 
-defineExpose({ view, measure: bar.measure, toTop: bar.toTop });
+defineExpose({ view, measure: bar.measure, toTop: bar.toTop, restored: memory.restored, hush: bar.hush });
 </script>
 
 <template>
@@ -77,7 +79,7 @@ defineExpose({ view, measure: bar.measure, toTop: bar.toTop });
     <div
       ref="view"
       class="j3-scroll-area-viewport"
-      :tabindex="tracks.length ? 0 : undefined"
+      :tabindex="embedded ? -1 : tracks.length ? 0 : undefined"
       :role="label ? 'region' : undefined"
       :aria-label="label"
       @scroll.passive="bar.onScroll"

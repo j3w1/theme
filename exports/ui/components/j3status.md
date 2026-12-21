@@ -1,8 +1,10 @@
 # @j3w1/ui 5.0.0-alpha.0 — J3Status
 
-Theme 4.0.0 · Data display > Labels and status
+Theme 5.0.0-alpha.0 · Data display > Labels and status
 
 [Documentation](https://j3w1.github.io/theme/components/j3status/)
+
+Describe a live state with both a glyph and a word.
 
 ## Example
 
@@ -16,6 +18,25 @@ import { J3Status } from "@j3w1/ui";
   <p><J3Status state="working" /> <J3Status state="failed" boxed /> <J3Status state="waiting" variant="solid" :count="3" /></p>
 </template>
 ```
+
+## Usage
+
+Change the state to compare the full mark set. Keep unknown separate from idle and absent.
+
+### Do and don't
+
+- Do: Always pair glyph + word.
+- Don't: Never use colour alone to communicate state.
+
+### On phones
+
+The word and glyph stay together so colour is never the only indicator.
+
+## States
+
+- Inline
+- Live pulse
+- Boxed
 
 ## Keyboard
 
@@ -70,3 +91,9 @@ Import from `@j3w1/ui`.
 - `--v5-type-font-caption`
 - `--v5-type-font-ui`
 - `--v5-type-mono`
+
+## Related
+
+- [J3Badge](https://j3w1.github.io/theme/components/j3badge/)
+- [J3Chip](https://j3w1.github.io/theme/components/j3chip/)
+- [J3Avatar](https://j3w1.github.io/theme/components/j3avatar/)

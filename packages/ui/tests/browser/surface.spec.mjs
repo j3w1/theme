@@ -224,32 +224,34 @@ const pills = locator => locator.evaluate(el => [...el.children].map(line => {
   };
 }));
 
-test("card loading: v1.38's three synchronized skeleton lines on the v5 skeleton and track roles, busy, never for empty content", verification({
+test("card loading: v1.38's three synchronized skeleton lines via J3Skeleton on the v5 skeleton and track roles, busy, never for empty content", verification({
   component: "j3card", category: "appearance",
   states: ["loading"], variants: ["title", "actions", "empty"],
-  note: "Chromium computed style and two samples 400 ms apart at 1280 px: three pills 86/100/67 % wide, 10 px tall, 999px radius, 7 px apart, base #160b0b with one 40 % band to #241414, the same band position on every line, moving; animation 2 s linear infinite. aria-busy on the card, the skeleton a status named Loading (role and accessible name, as v1.38's J3Skeleton) with its pills aria-hidden, the content replaced; an empty card without loading draws none. No manual screen reader claim.",
+  note: "Chromium computed style and two samples 400 ms apart at 1280 px: J3Skeleton renders three pills 86/100/67 % wide, 10 px tall, 999px radius, 7 px apart, base #160b0b with one 40 % band to #241414, the same band position on every line, moving; animation 2 s linear infinite. aria-busy on the card, the skeleton a status named Loading (role and accessible name, as v1.38's J3Skeleton), the content replaced; an empty card without loading draws none. No manual screen reader claim.",
 }), async ({ page }) => {
   const root = await fixture(page);
   const card = root.locator("#card-skeleton");
   await expect(card).toHaveAttribute("aria-busy", "true");
   await expect(card).not.toContainText("Delivered");
-  const skeleton = card.locator(":scope > .j3-card-skeleton");
-  // As v1.38's J3Skeleton: the loading state is announced as a status named Loading; the pills stay hidden.
+  const skeleton = card.locator(":scope > .j3-skeleton");
+  const lines = skeleton.locator(":scope > .j3-skeleton-lines");
+  // Delegates to J3Skeleton: the loading state is announced as a status named Loading.
+  await expect(skeleton).toHaveAttribute("data-j3-cmp", "J3Skeleton");
   await expect(skeleton).toHaveAttribute("role", "status");
   await expect(skeleton).toHaveAccessibleName("Loading");
   await expect(skeleton).not.toHaveAttribute("aria-hidden", /.*/);
   await expect(card.getByRole("status", { name: "Loading" })).toHaveCount(1);
-  expect(await skeleton.evaluate(el => [...el.children].map(line => line.getAttribute("aria-hidden")))).toEqual(["true", "true", "true"]);
   expect((await skeleton.ariaSnapshot()).trim()).toBe('- status "Loading"');
-  await expect(skeleton).toHaveCSS("display", "grid");
-  await expect(skeleton).toHaveCSS("row-gap", "7px");
+  await expect(skeleton).toHaveCSS("display", "flex");
   await expect(skeleton).toHaveCSS("min-width", "96px");
   await expect(skeleton).toHaveCSS("container-type", "inline-size");
   await expect(skeleton).toHaveCSS("animation-duration", "2s");
   await expect(skeleton).toHaveCSS("animation-timing-function", "linear");
   await expect(skeleton).toHaveCSS("animation-iteration-count", "infinite");
+  await expect(lines).toHaveCSS("display", "grid");
+  await expect(lines).toHaveCSS("row-gap", "7px");
   const width = await skeleton.evaluate(el => el.getBoundingClientRect().width);
-  const first = await pills(skeleton);
+  const first = await pills(lines);
   expect(first.map(line => line.width)).toEqual([86, 100, 67]);
   for (const line of first) {
     expect(line).toMatchObject({ height: "10px", radius: "999px", color: SKELETON, image: BAND, repeat: "no-repeat", size: `${+(width * 0.4).toFixed(2)}px 100%` });
@@ -258,11 +260,11 @@ test("card loading: v1.38's three synchronized skeleton lines on the v5 skeleton
   expect(first[1].top - first[0].top).toBe(17);
   expect(first[2].top - first[1].top).toBe(17);
   await page.waitForTimeout(400);
-  const later = await pills(skeleton);
+  const later = await pills(lines);
   expect(new Set(later.map(line => line.x)).size).toBe(1);
   expect(later[0].x).not.toBe(first[0].x);
   const empty = root.locator("#card-empty");
-  await expect(empty.locator(".j3-card-skeleton")).toHaveCount(0);
+  await expect(empty.locator(".j3-skeleton")).toHaveCount(0);
   await expect(empty).not.toHaveAttribute("aria-busy", /.*/);
 });
 
@@ -274,12 +276,12 @@ test("card loading under reduced motion draws the static skeleton base, with no 
   let root = await fixture(page);
   const still = async locator => {
     await expect(locator).toHaveCSS("animation-name", "none");
-    for (const line of await pills(locator)) expect(line).toMatchObject({ color: SKELETON, image: "none", height: "10px" });
+    for (const line of await pills(locator.locator(":scope > .j3-skeleton-lines"))) expect(line).toMatchObject({ color: SKELETON, image: "none", height: "10px" });
   };
-  await still(root.locator("#card-skeleton-reduce > .j3-card-skeleton"));
+  await still(root.locator("#card-skeleton-reduce > .j3-skeleton"));
   await page.emulateMedia({ reducedMotion: "reduce" });
   root = page.locator("#surfaces");
-  await still(root.locator("#card-skeleton > .j3-card-skeleton"));
+  await still(root.locator("#card-skeleton > .j3-skeleton"));
 });
 
 test("card text is v1.38's 13 px on 18 px in rem and follows the reader's text size; skeleton heights stay px", verification({
@@ -297,9 +299,9 @@ test("card text is v1.38's 13 px on 18 px in rem and follows the reader's text s
     await expect(card).toHaveCSS("color", "rgb(233, 148, 153)");
     await expect(card).toHaveCSS("padding-top", "12px");
     await expect(card).toHaveCSS("border-top-width", "1px");
-    const skeleton = root.locator("#card-skeleton > .j3-card-skeleton");
-    await expect(skeleton).toHaveCSS("row-gap", "7px");
-    for (const line of await pills(skeleton)) expect(line.height).toBe("10px");
+    const lines = root.locator("#card-skeleton > .j3-skeleton > .j3-skeleton-lines");
+    await expect(lines).toHaveCSS("row-gap", "7px");
+    for (const line of await pills(lines)) expect(line.height).toBe("10px");
   }
 });
 

@@ -14,7 +14,8 @@ const parts = {
 };
 
 it("exports and registers J3Panel and J3Card", () => {
-  expect(Object.keys(components).slice(-2)).toEqual(["J3Panel", "J3Card"]);
+  expect(Object.keys(components)).toContain("J3Panel");
+  expect(Object.keys(components)).toContain("J3Card");
   expect(J3Panel.name ?? J3Panel.__name).toBe("J3Panel");
   expect(J3Card.name ?? J3Card.__name).toBe("J3Card");
   expect(components.J3Panel).toBe(J3Panel);
@@ -186,25 +187,39 @@ it("names a scrolling panel by its title unless label is given, and draws no scr
   wrapper.unmount();
 });
 
-it("draws v1.38's three skeleton lines in place of the content while a card loads, and never for empty content", async () => {
+it("draws v1.38's three skeleton lines through J3Skeleton in place of the content while a card loads, and never for empty content", async () => {
   const wrapper = mount(J3Card, { props: { title: "Delivery", loading: true }, slots: { default: () => "Delivered", footer: () => "Done" } });
   expect(wrapper.attributes("aria-busy")).toBe("true");
-  const skeleton = wrapper.get(".j3-card-skeleton");
-  // As v1.38's J3Skeleton: a status named Loading; the pills stay hidden.
+  expect(wrapper.find(".j3-card-skeleton").exists()).toBe(false);
+  const skeleton = wrapper.get('[data-j3-cmp="J3Skeleton"]');
+  // As v1.38's J3Skeleton: a status named Loading with three decorative lines.
+  expect(skeleton.classes()).toContain("j3-skeleton");
   expect(skeleton.attributes("role")).toBe("status");
   expect(skeleton.attributes("aria-label")).toBe("Loading");
   expect(skeleton.attributes("aria-hidden")).toBeUndefined();
-  expect(skeleton.findAll(":scope > span")).toHaveLength(3);
-  expect(skeleton.findAll(":scope > span").map(line => line.attributes("aria-hidden"))).toEqual(["true", "true", "true"]);
+  expect(skeleton.findAll(".j3-skeleton-line")).toHaveLength(3);
   expect(skeleton.text()).toBe("");
-  expect([...wrapper.element.children].map(child => child.className)).toEqual(["j3-page-header", "j3-card-skeleton", "j3-card-footer"]);
+  expect([...wrapper.element.children].map(child => child.className)).toEqual(["j3-page-header", "j3-skeleton", "j3-card-footer"]);
   expect(wrapper.text()).not.toContain("Delivered");
   await wrapper.setProps({ loading: false });
-  expect(wrapper.find(".j3-card-skeleton").exists()).toBe(false);
+  expect(wrapper.find('[data-j3-cmp="J3Skeleton"]').exists()).toBe(false);
   expect(wrapper.text()).toContain("Delivered");
   wrapper.unmount();
   const empty = mount(J3Card, { props: { title: "Delivery" } });
-  expect(empty.find(".j3-card-skeleton").exists()).toBe(false);
+  expect(empty.find('[data-j3-cmp="J3Skeleton"]').exists()).toBe(false);
   expect(empty.attributes("aria-busy")).toBeUndefined();
   empty.unmount();
+});
+
+it("forwards count from J3Panel and J3Card to J3PageHeader (J3Badge), drawing no header for count alone", () => {
+  for (const component of [J3Panel, J3Card]) {
+    const wrapper = mount(component, { props: { title: "Packing list", count: 5 } });
+    const badge = wrapper.get('[data-j3-cmp="J3Badge"]');
+    expect(badge.text()).toBe("5");
+    wrapper.unmount();
+    const countOnly = mount(component, { props: { count: 5 }, slots: { default: () => "Body" } });
+    expect(countOnly.find("header").exists()).toBe(false);
+    expect(countOnly.find('[data-j3-cmp="J3Badge"]').exists()).toBe(false);
+    countOnly.unmount();
+  }
 });

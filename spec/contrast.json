@@ -483,6 +483,91 @@
       "waiver": "color.v5.title-line is a one-device-pixel decorative structural line under section, dialog, drawer, card, panel and level-2 page titles; the title text and its heading level carry the meaning, so the line is never the only boundary or channel (D-058)"
     },
     {
+      "label": "v5 time underline on canvas (decorative; D-059)",
+      "fg": "color.v5.time-rule",
+      "bg": "color.v5.canvas",
+      "min": 3,
+      "kind": "ui",
+      "waiver": "color.v5.time-rule is the 1 px decorative underline under every J3RelativeTime, a cue that the time has a tooltip; the text in color.v5.text, the tooltip and the datetime attribute carry the time, so the underline is never the only channel (D-059)"
+    },
+    {
+      "label": "v5 header strip label: subtle on strip (D-060)",
+      "fg": "color.v5.subtle",
+      "bg": "color.v5.strip"
+    },
+    {
+      "label": "v5 chosen item label: heading on on-hover (D-062)",
+      "fg": "color.v5.heading",
+      "bg": "color.v5.on-hover"
+    },
+    {
+      "label": "v5 chosen item label: bright on on-hover (D-062)",
+      "fg": "color.v5.bright",
+      "bg": "color.v5.on-hover"
+    },
+    {
+      "label": "v5 chosen item label: text on on-hover (D-062)",
+      "fg": "color.v5.text",
+      "bg": "color.v5.on-hover"
+    },
+    {
+      "label": "v5 chosen item label: heading on on-press (D-062)",
+      "fg": "color.v5.heading",
+      "bg": "color.v5.on-press"
+    },
+    {
+      "label": "v5 chosen item label: bright on on-press (D-062)",
+      "fg": "color.v5.bright",
+      "bg": "color.v5.on-press"
+    },
+    {
+      "label": "v5 chosen item label: text on on-press (D-062)",
+      "fg": "color.v5.text",
+      "bg": "color.v5.on-press"
+    },
+    {
+      "label": "v5 diff removed line: diff-remove-text on diff-remove (D-066)",
+      "fg": "color.v5.diff-remove-text",
+      "bg": "color.v5.diff-remove"
+    },
+    {
+      "label": "v5 diff added word mark: heading on diff-word-add (D-067)",
+      "fg": "color.v5.heading",
+      "bg": "color.v5.diff-word-add"
+    },
+    {
+      "label": "v5 diff removed word mark: heading on diff-word-remove (D-068)",
+      "fg": "color.v5.heading",
+      "bg": "color.v5.diff-word-remove"
+    },
+    {
+      "label": "v5 terminal output text: terminal-text on canvas (D-069)",
+      "fg": "color.v5.terminal-text",
+      "bg": "color.v5.canvas"
+    },
+    {
+      "label": "v5 typing indicator dots: bright on typing-pill (D-070)",
+      "fg": "color.v5.bright",
+      "bg": "color.v5.typing-pill",
+      "min": 3,
+      "kind": "ui"
+    },
+    {
+      "label": "v5 jump-to-latest unread count: heading on latest-count (D-071)",
+      "fg": "color.v5.heading",
+      "bg": "color.v5.latest-count"
+    },
+    {
+      "label": "v5 unchosen toggle chip label: text on toggle-rest (D-074)",
+      "fg": "color.v5.text",
+      "bg": "color.v5.toggle-rest"
+    },
+    {
+      "label": "v5 selected explorer row label: heading on explorer-selected (D-079)",
+      "fg": "color.v5.heading",
+      "bg": "color.v5.explorer-selected"
+    },
+    {
       "label": "v5 tooltip text: heading on the canvas surface (J3Tooltip, overlay look)",
       "fg": "color.v5.heading",
       "bg": "color.v5.canvas"

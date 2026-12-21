@@ -10,6 +10,7 @@ export type J3PageHeaderLevel = 1 | 2 | 3 | 4 | 5 | 6 | "1" | "2" | "3" | "4" | 
 export interface J3PageProps {
   title?: string;
   description?: string;
+  count?: string | number;
   compact?: boolean;
   height?: number | string;
   selectable?: J3Selectable;
@@ -25,6 +26,7 @@ export interface J3PageSlots {
 export interface J3PageHeaderProps {
   title?: string;
   description?: string;
+  count?: string | number;
   level?: J3PageHeaderLevel;
   selectable?: J3Selectable;
 }
@@ -35,13 +37,14 @@ export interface J3PageHeaderSlots {
   leading?(): unknown;
 }
 
-export const pageDefaults = { compact: false, selectable: undefined } as const satisfies Partial<J3PageProps>;
-export const pageHeaderDefaults = { level: 1, selectable: undefined } as const satisfies Partial<J3PageHeaderProps>;
+export const pageDefaults = { count: undefined, compact: false, selectable: undefined } as const satisfies Partial<J3PageProps>;
+export const pageHeaderDefaults = { count: undefined, level: 1, selectable: undefined } as const satisfies Partial<J3PageHeaderProps>;
 
 export const pageMetadata = {
   props: {
     title: { required: false, type: "string" },
     description: { required: false, type: "string" },
+    count: { required: false, type: "string | number" },
     compact: { required: false, type: "boolean", default: pageDefaults.compact },
     height: { required: false, type: "number | string" },
     selectable: { required: false, type: 'boolean | "all"' },
@@ -55,6 +58,7 @@ export const pageHeaderMetadata = {
   props: {
     title: { required: false, type: "string" },
     description: { required: false, type: "string" },
+    count: { required: false, type: "string | number" },
     level: { required: false, type: '1 | 2 | 3 | 4 | 5 | 6 | "1" | "2" | "3" | "4" | "5" | "6"', default: pageHeaderDefaults.level },
     selectable: { required: false, type: 'boolean | "all"' },
   },
@@ -80,3 +84,7 @@ export const pageHeight = (height: number | string | undefined) => {
   if (typeof height === "number") return Number.isFinite(height) && height > 0 ? height + "px" : undefined;
   return typeof height === "string" && height.trim() ? height.trim() : undefined;
 };
+
+/** Whether a header count renders a J3Badge: 0 and non-empty strings render; undefined, null and "" draw none. */
+export const hasPageCount = (count: string | number | null | undefined): count is string | number =>
+  count !== undefined && count !== null && count !== "";

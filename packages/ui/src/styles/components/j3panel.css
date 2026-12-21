@@ -1,0 +1,38 @@
+/* J3Panel: a framed section from v1.38 (components stylesheet lines 16, 22-25 and layout.js panel()). Content with a
+   fixed height scrolls through v-j3-scroll: the browser's bar shows until the directive mounts. */
+@layer j3.components {
+  .j3-panel {
+    display: grid;
+    align-content: start;
+    gap: var(--v5-size-gap);
+    min-width: 0;
+    max-width: 100%;
+    margin: 0;
+    padding: var(--v5-size-panel-padding);
+    border: var(--v5-size-hair) solid var(--color-v5-line);
+    border-radius: 0;
+    background: var(--color-v5-canvas);
+    box-shadow: none;
+  }
+  .j3-panel.j3-panel--compact { padding: var(--v5-size-gap); }
+  .j3-panel :is(.j3-panel, .j3-card) { border-color: transparent; border-width: 0; background: transparent; padding: 0; }
+  /* As v1.38's scroll area content: a plain block, so its children take no gap. */
+  .j3-panel > .j3-panel-body { display: block; min-width: 0; min-height: 0; overflow: auto; }
+  /* A scrolling body the browser makes a tab stop draws the scroll area's ring, 3 px inside its edge. */
+  .j3-panel > .j3-panel-body:focus:not(:focus-visible) { outline: 0; }
+  .j3-panel > .j3-panel-body:focus-visible { outline: var(--v5-size-hair) solid var(--color-v5-focus); outline-offset: -3px; }
+  .j3-panel > .j3-panel-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--v5-size-gap);
+    min-width: 0;
+    margin: 0;
+    padding: var(--v5-size-gap) 0 0;
+    border-top: var(--v5-size-hair) solid var(--color-v5-line);
+  }
+  /* Phones: placement only, the single column never grows past the frame (the v1.38 mobile stylesheet line 69). */
+  @media (pointer: coarse) {
+    .j3-panel { grid-template-columns: minmax(0, 1fr); }
+  }
+}

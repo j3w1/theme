@@ -1,874 +1,96 @@
 @layer j3.tokens, j3.base, j3.components;
 
 @import "../../../../exports/tokens.css";
-
-@layer j3.tokens {
-  :root,
-  [data-density="compact"] {
-    --density-control-height: var(--density-compact-control-height);
-    --density-row-height: var(--density-compact-row-height);
-    --density-control-padding-x: var(--density-compact-control-padding-x);
-    --density-icon: var(--density-compact-icon);
-    --density-gap: var(--density-compact-gap);
-  }
-
-  [data-density="comfortable"] {
-    --density-control-height: var(--density-comfortable-control-height);
-    --density-row-height: var(--density-comfortable-row-height);
-    --density-control-padding-x: var(--density-comfortable-control-padding-x);
-    --density-icon: var(--density-comfortable-icon);
-    --density-gap: var(--density-comfortable-gap);
-  }
-}
-
-@layer j3.base {
-  :where(.j3-provider) {
-    --_j3-selection: var(--selection);
-    color-scheme: dark;
-    color: var(--color-text-default);
-    background-color: var(--color-surface-canvas);
-    font-family: var(--mono);
-    font-size: var(--v5-type-font-panel);
-    font-synthesis: none;
-  }
-
-  :where(.j3-provider),
-  :where(.j3-provider) *,
-  :where(.j3-provider) *::before,
-  :where(.j3-provider) *::after {
-    box-sizing: border-box;
-  }
-
-  :where([data-window-inactive] .j3-provider, .j3-provider[data-window-inactive]) {
-    --_j3-selection: var(--selection-inactive);
-  }
-
-  :where(.j3-provider)::selection,
-  :where(.j3-provider) ::selection {
-    background-color: var(--_j3-selection);
-    color: var(--heading);
-  }
-
-  :where(:is(.j3-provider, .j3-provider *, .j3-selectable, .j3-icon, .j3-button, .j3-stack, .j3-cluster, .j3-grid, .j3-scroll-area, .j3-kbd, .j3-match-text, .j3-status, .j3-thumbnail, .j3-tooltip-tip, .j3-popover-panel)[data-j3-selectable="true"]) { user-select: text; }
-  :where(:is(.j3-provider, .j3-provider *, .j3-selectable, .j3-icon, .j3-button, .j3-stack, .j3-cluster, .j3-grid, .j3-scroll-area, .j3-kbd, .j3-match-text, .j3-status, .j3-thumbnail, .j3-tooltip-tip, .j3-popover-panel)[data-j3-selectable="false"]) { user-select: none; }
-  :where(:is(.j3-provider, .j3-provider *, .j3-selectable, .j3-icon, .j3-button, .j3-stack, .j3-cluster, .j3-grid, .j3-scroll-area, .j3-kbd, .j3-match-text, .j3-status, .j3-thumbnail, .j3-tooltip-tip, .j3-popover-panel)[data-j3-selectable="all"]) { user-select: all; }
-  /* C1 selectable roots (C1 coordinator): the same three rules for C1 root classes. */
-  /* C2 selectable roots (C2 coordinator): the same three rules for C2 root classes. */
-  :where(:is(.j3-page, .j3-page-header)[data-j3-selectable="true"]) { user-select: text; }
-  :where(:is(.j3-page, .j3-page-header)[data-j3-selectable="false"]) { user-select: none; }
-  :where(:is(.j3-page, .j3-page-header)[data-j3-selectable="all"]) { user-select: all; }
-  :where(:is(.j3-panel, .j3-card)[data-j3-selectable="true"]) { user-select: text; }
-  :where(:is(.j3-panel, .j3-card)[data-j3-selectable="false"]) { user-select: none; }
-  :where(:is(.j3-panel, .j3-card)[data-j3-selectable="all"]) { user-select: all; }
-  :where(.j3-panel, .j3-card) :is(input, textarea, [contenteditable]:not([contenteditable="false"])) { user-select: text; }
-  :where(.j3-provider, .j3-selectable, .j3-stack, .j3-cluster, .j3-grid, .j3-scroll-area) :is(input, textarea, [contenteditable]:not([contenteditable="false"])),
-  :is(input, textarea, [contenteditable]:not([contenteditable="false"])).j3-selectable {
-    user-select: text;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    :where(.j3-provider),
-    :where(.j3-provider) * {
-      transition-duration: 0.01ms !important;
-      animation-duration: 0.01ms !important;
-    }
-  }
-
-  :where(.j3-provider[data-j3-motion="reduce"]),
-  :where(.j3-provider[data-j3-motion="reduce"]) * {
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
-  }
-}
-
-@layer j3.components {
-  .j3-button {
-    --_j3-ring: var(--color-interaction-focus-ring);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--control-icon-gap);
-    min-height: var(--density-control-height, var(--control-height));
-    padding: 0 var(--density-control-padding-x, var(--control-padding));
-    border: var(--border-width-default) solid var(--color-action-secondary-border);
-    border-radius: var(--radius-none);
-    background-color: var(--color-action-secondary-bg);
-    color: var(--color-action-secondary-text);
-    font-family: var(--mono);
-    font-size: var(--font-ui);
-    font-weight: var(--font-weight-regular);
-    line-height: var(--leading-ui);
-    cursor: pointer;
-    outline: 0;
-  }
-
-  .j3-button:focus:not(:focus-visible) {
-    outline: 0;
-  }
-
-  .j3-button:focus-visible {
-    outline: var(--border-width-default) dashed var(--_j3-ring);
-    outline-offset: var(--focus-offset);
-  }
-
-  @media (hover: hover) {
-    .j3-button:hover:not(:disabled) {
-      background-color: var(--color-action-secondary-hover-bg);
-    }
-  }
-
-  .j3-button:active:not(:disabled, [data-j3-press-cancelled]) {
-    background-color: var(--color-action-secondary-pressed-bg);
-    border-color: var(--color-border-active);
-  }
-
-  .j3-button--primary {
-    --_j3-ring: var(--color-interaction-focus-ring-container);
-    background-color: var(--color-action-primary-bg);
-    border-color: var(--color-action-primary-border);
-    color: var(--color-action-primary-text);
-  }
-
-  @media (hover: hover) {
-    .j3-button--primary:hover:not(:disabled) {
-      background-color: var(--color-action-primary-hover-bg);
-    }
-  }
-
-  .j3-button--primary:active:not(:disabled, [data-j3-press-cancelled]) {
-    background-color: var(--color-action-primary-pressed-bg);
-    border-color: var(--color-action-primary-border);
-  }
-
-  .j3-button--tertiary {
-    border-color: transparent;
-    background-color: transparent;
-    color: var(--color-action-tertiary-text);
-  }
-
-  @media (hover: hover) {
-    .j3-button--tertiary:hover:not(:disabled) {
-      background-color: var(--color-action-tertiary-hover-bg);
-    }
-  }
-
-  .j3-button--tertiary:active:not(:disabled, [data-j3-press-cancelled]) {
-    background-color: var(--color-interaction-pressed-bg);
-    border-color: var(--color-border-active);
-  }
-
-  .j3-button--danger {
-    border-color: var(--color-action-destructive-border);
-    background-color: var(--color-surface-default);
-    color: var(--color-action-destructive-text);
-  }
-
-  @media (hover: hover) {
-    .j3-button--danger:hover:not(:disabled) {
-      --_j3-ring: var(--color-action-destructive-hover-text);
-      background-color: var(--color-action-destructive-hover-bg);
-      color: var(--color-action-destructive-hover-text);
-    }
-  }
-
-  .j3-button--danger:active:not(:disabled, [data-j3-press-cancelled]) {
-    --_j3-ring: var(--color-action-destructive-hover-text);
-    background-color: var(--color-action-destructive-pressed-bg);
-    border-color: var(--color-action-destructive-border);
-    color: var(--color-action-destructive-hover-text);
-  }
-
-  .j3-button:disabled {
-    border-color: var(--color-border-disabled);
-    background-color: var(--color-interaction-disabled-bg);
-    color: var(--color-text-disabled);
-    cursor: not-allowed;
-  }
-
-  @media (forced-colors: active) {
-    .j3-button:focus-visible {
-      outline-color: Highlight;
-    }
-  }
-}
-
-@layer j3.components {
-  .j3-icon {
-    display: inline-flex;
-    flex: none;
-    vertical-align: middle;
-    width: var(--density-icon);
-    height: var(--density-icon);
-  }
-  .j3-icon--mark { width: auto; aspect-ratio: 290 / 318; }
-  .j3-icon > * { width: 100%; height: 100%; }
-  .j3-icon > .j3-icon-glyph { stroke-width: var(--icon-stroke); }
-}
-
-@layer j3.components {
-  .j3-stack,
-  .j3-grid {
-    display: grid;
-    align-content: start;
-    align-items: start;
-    gap: var(--v5-size-gap);
-    min-width: 0;
-    max-width: 100%;
-  }
-  .j3-grid > * { min-width: 0; }
-  .j3-cluster {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--v5-size-gap);
-    min-width: 0;
-    max-width: 100%;
-  }
-}
-
-/* The scroll-bar spec rule: the j3w1 bar replaces the native one; forced colours keep the system bar.
-   v-j3-scroll draws the same gutters in an overlay beside its element and hides the native bar only once mounted. */
-@layer j3.components {
-  .j3-scroll-area { position: relative; min-width: 0; min-height: 0; }
-  .j3-scroll-area > .j3-scroll-area-viewport {
-    height: 100%;
-    overflow: hidden auto;
-    overscroll-behavior: auto;
-  }
-  @media (forced-colors: none) {
-    .j3-scroll-area > .j3-scroll-area-viewport { scrollbar-width: none; }
-    .j3-scroll-area > .j3-scroll-area-viewport::-webkit-scrollbar { display: none; }
-  }
-  @media (forced-colors: none) {
-    .j3-scroll { scrollbar-width: none; }
-    .j3-scroll::-webkit-scrollbar { display: none; }
-  }
-  .j3-scroll-overlay { position: absolute; top: 0; left: 0; pointer-events: none; }
-  /* A viewport that scrolls takes keyboard focus; its ring sits 3 px inside, as in v1.38, so the viewport's own
-     clipping never cuts it off. */
-  .j3-scroll-area > .j3-scroll-area-viewport:focus:not(:focus-visible) { outline: 0; }
-  .j3-scroll-area > .j3-scroll-area-viewport:focus-visible { outline: var(--v5-size-hair) solid var(--color-v5-focus); outline-offset: -3px; }
-  .j3-scroll-area--horizontal > .j3-scroll-area-viewport { overflow: auto hidden; }
-  .j3-scroll-area--both > .j3-scroll-area-viewport { overflow: auto; }
-  .j3-scroll-area--horizontal > .j3-scroll-area-viewport > .j3-scroll-area-content { width: max-content; min-width: 100%; }
-  /* Room for the gutters, only while they are drawn (forced colours hide them). */
-  @media (forced-colors: none) {
-    .j3-scroll-area--horizontal:has(> .j3-scroll-area-gutter) > .j3-scroll-area-viewport > .j3-scroll-area-content { padding-bottom: var(--v5-size-gutter); }
-    .j3-scroll-area--both:has(> .j3-scroll-area-gutter--across) > .j3-scroll-area-viewport { height: calc(100% - var(--v5-size-gutter)); }
-    .j3-scroll-area--both:has(> .j3-scroll-area-gutter:not(.j3-scroll-area-gutter--across)) > .j3-scroll-area-viewport { width: calc(100% - var(--v5-size-gutter)); }
-    :is(.j3-scroll-area--both, .j3-scroll-overlay):has(> .j3-scroll-area-gutter:not(.j3-scroll-area-gutter--across)) > .j3-scroll-area-gutter--across { right: var(--v5-size-gutter); }
-    :is(.j3-scroll-area--both, .j3-scroll-overlay):has(> .j3-scroll-area-gutter--across) > .j3-scroll-area-gutter:not(.j3-scroll-area-gutter--across) { bottom: var(--v5-size-gutter); }
-  }
-  :is(.j3-scroll-area, .j3-scroll-overlay) > .j3-scroll-area-gutter {
-    position: absolute;
-    z-index: 3;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    width: var(--v5-size-gutter);
-    opacity: 0;
-    transition: opacity var(--v5-motion-slow) ease;
-    user-select: none;
-    touch-action: none;
-  }
-  /* A hidden overlay gutter is inert, so one left behind by a layout shift never takes a press. */
-  .j3-scroll-overlay > .j3-scroll-area-gutter--shown { pointer-events: auto; }
-  :is(.j3-scroll-area, .j3-scroll-overlay) > .j3-scroll-area-gutter--shown { opacity: 1; transition-duration: var(--v5-motion-expand-time); }
-  :is(.j3-scroll-area, .j3-scroll-overlay) > .j3-scroll-area-gutter--across { top: auto; left: 0; width: auto; height: var(--v5-size-gutter); }
-  :is(.j3-scroll-area, .j3-scroll-overlay) .j3-scroll-area-thumb,
-  :is(.j3-scroll-area, .j3-scroll-overlay) .j3-scroll-area-arrow {
-    position: absolute;
-    display: grid;
-    place-items: center;
-    width: var(--v5-size-gutter);
-    color: var(--color-v5-control);
-  }
-  :is(.j3-scroll-area, .j3-scroll-overlay) .j3-scroll-area-thumb::before {
-    content: "";
-    display: block;
-    width: var(--v5-size-indicator);
-    height: 100%;
-    border-radius: 999px;
-    background: var(--color-v5-thumb-indicator);
-  }
-  :is(.j3-scroll-area, .j3-scroll-overlay) .j3-scroll-area-thumb::before,
-  :is(.j3-scroll-area, .j3-scroll-overlay) .j3-scroll-area-arrow {
-    transition-property: width, height, background-color, opacity;
-    transition-duration: var(--v5-motion-collapse-time);
-    transition-timing-function: ease-out;
-  }
-  :is(.j3-scroll-area, .j3-scroll-overlay) .j3-scroll-area-arrow { height: 9px; opacity: 0; pointer-events: none; }
-  :is(.j3-scroll-area, .j3-scroll-overlay) .j3-scroll-area-arrow--end { bottom: 0; transform: rotate(180deg); }
-  :is(.j3-scroll-area, .j3-scroll-overlay) .j3-scroll-area-gutter--expanded .j3-scroll-area-thumb::before,
-  :is(.j3-scroll-area, .j3-scroll-overlay) .j3-scroll-area-gutter--expanded .j3-scroll-area-arrow { transition-duration: var(--v5-motion-expand-time); }
-  :is(.j3-scroll-area, .j3-scroll-overlay) .j3-scroll-area-gutter--expanded .j3-scroll-area-thumb::before {
-    width: var(--v5-size-expanded);
-    background: var(--color-v5-thumb-expanded);
-  }
-  :is(.j3-scroll-area, .j3-scroll-overlay) .j3-scroll-area-gutter--expanded .j3-scroll-area-arrow { opacity: 1; pointer-events: auto; cursor: pointer; }
-  :is(.j3-scroll-area, .j3-scroll-overlay) .j3-scroll-area-gutter--across .j3-scroll-area-thumb { height: var(--v5-size-gutter); }
-  :is(.j3-scroll-area, .j3-scroll-overlay) .j3-scroll-area-gutter--across .j3-scroll-area-thumb::before { width: 100%; height: var(--v5-size-indicator); }
-  :is(.j3-scroll-area, .j3-scroll-overlay) .j3-scroll-area-gutter--across.j3-scroll-area-gutter--expanded .j3-scroll-area-thumb::before { height: var(--v5-size-expanded); }
-  :is(.j3-scroll-area, .j3-scroll-overlay) .j3-scroll-area-gutter--across .j3-scroll-area-arrow { top: 1.5px; left: -1.5px; transform: rotate(-90deg); }
-  :is(.j3-scroll-area, .j3-scroll-overlay) .j3-scroll-area-gutter--across .j3-scroll-area-arrow--end { right: -1.5px; left: auto; transform: rotate(90deg); }
-
-  /* Touch: on a coarse pointer the indicator only shows while scrolling, never takes a tap outside the
-     gutter, and a vertical thumb is at least 44 px along; horizontal strips swipe. */
-  @media (pointer: coarse) and (not (forced-colors: active)) {
-    :is(.j3-scroll-area, .j3-scroll-overlay) > .j3-scroll-area-gutter { pointer-events: none; }
-    :is(.j3-scroll-area, .j3-scroll-overlay) > .j3-scroll-area-gutter:not(.j3-scroll-area-gutter--shown) {
-      visibility: hidden;
-      transition: opacity var(--v5-motion-slow) ease, visibility var(--v5-motion-quick) linear var(--v5-motion-slow);
-    }
-    :is(.j3-scroll-area, .j3-scroll-overlay) > .j3-scroll-area-gutter--shown:not(.j3-scroll-area-gutter--across),
-    :is(.j3-scroll-area, .j3-scroll-overlay) > .j3-scroll-area-gutter--shown:not(.j3-scroll-area-gutter--across) .j3-scroll-area-thumb { pointer-events: auto; }
-    :is(.j3-scroll-area, .j3-scroll-overlay) .j3-scroll-area-gutter:not(.j3-scroll-area-gutter--across) .j3-scroll-area-thumb::after {
-      content: "";
-      position: absolute;
-      inset: min(0px, calc((100% - 44px) / 2)) 0;
-    }
-    :is(.j3-scroll-area, .j3-scroll-overlay) .j3-scroll-area-arrow { display: none; }
-  }
-
-  @media (forced-colors: active) {
-    :is(.j3-scroll-area, .j3-scroll-overlay) > .j3-scroll-area-gutter { display: none; }
-  }
-}
-
-/* J3VirtualList: rows inside J3ScrollArea; row lines and zebra follow the table lines rule on the approved v5 hairline and zebra roles. */
-@layer j3.components {
-  /* 240 px tall (v1.38) unless the height prop or the app's own CSS sizes it,
-     for example height: 100% in a sized parent or flex: 1 in a column; without
-     a bound the list would grow to every row and stop windowing. */
-  .j3-virtual-list { position: relative; min-width: 0; min-height: 0; height: 240px; }
-  .j3-virtual-list > .j3-scroll-area { height: 100%; }
-  .j3-virtual-list .j3-virtual-list-rows { position: relative; width: 100%; }
-  .j3-virtual-list .j3-virtual-list-row {
-    position: absolute;
-    left: 0;
-    right: 0;
-    display: flex;
-    align-items: center;
-    box-sizing: border-box;
-    padding-inline: var(--v5-size-space-8);
-    overflow: hidden;
-    white-space: nowrap;
-  }
-  .j3-virtual-list .j3-virtual-list-rows--zebra > .j3-virtual-list-row--even { background-color: var(--color-v5-zebra); }
-  .j3-virtual-list .j3-virtual-list-rows--lined > .j3-virtual-list-row:not(.j3-virtual-list-row--last) {
-    border-block-end: var(--v5-size-hair) solid var(--color-v5-hairline);
-  }
-  .j3-virtual-list .j3-virtual-list-empty { padding: var(--v5-size-space-8); color: var(--color-v5-muted); }
-
-  /* J3Kbd, the keycaps rule: one minimal black key; pressed lights the legend red with a faint glare. */
-  .j3-kbd {
-    /* The two keycap colours (D-053). */
-    --_j3-key-pressed: var(--color-v5-key-legend-pressed);
-    --_j3-key-lit-edge: var(--color-v5-key-lit-edge);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    box-sizing: border-box;
-    min-width: 20px;
-    height: 20px;
-    padding: 0 5px;
-    border: var(--v5-size-hair) solid var(--color-v5-line);
-    border-radius: var(--v5-size-key-radius);
-    background: var(--color-v5-canvas);
-    color: var(--color-v5-text);
-    font: 400 var(--v5-type-font-caption) / 1rem var(--v5-type-mono);
-    transition: color var(--v5-motion-motion-fast) ease-out, text-shadow var(--v5-motion-motion-fast) ease-out,
-      box-shadow var(--v5-motion-motion-fast) ease-out, border-color var(--v5-motion-motion-fast) ease-out;
-  }
-  .j3-kbd:not(.j3-kbd--lit):is(:active, .j3-kbd--pressed) {
-    transform: translateY(1px);
-    border-color: var(--color-v5-control);
-    background: var(--color-v5-canvas);
-    color: var(--_j3-key-pressed);
-    text-shadow: 0 0 4px color-mix(in srgb, var(--color-v5-accent) 70.2%, transparent), 0 0 1px var(--color-v5-danger);
-    box-shadow: 0 0 2px 1px color-mix(in srgb, var(--color-v5-active) 25.1%, transparent);
-  }
-  /* The opt-in showcase key. */
-  .j3-kbd--lit {
-    border-color: color-mix(in srgb, var(--color-v5-accent) 60%, transparent);
-    border-bottom: 2px solid var(--_j3-key-lit-edge);
-    background: var(--color-v5-cap);
-    color: var(--color-v5-ember);
-    font-weight: inherit;
-    text-shadow: 0 0 5px color-mix(in srgb, var(--color-v5-accent) 40%, transparent);
-    box-shadow: inset 0 0 5px color-mix(in srgb, var(--color-v5-accent) 16.9%, transparent),
-      0 2px 4px color-mix(in srgb, var(--color-v5-accent) 26.7%, transparent);
-  }
-  .j3-kbd--lit:is(:active, .j3-kbd--pressed) {
-    transform: translateY(1px);
-    border-color: var(--color-v5-keyword);
-    color: var(--color-v5-keyword);
-  }
-  /* Reduced motion: colour only, with no glow, glare or sink. */
-  /* Each selector matches the specificity of the pressed rule it overrides. */
-  @media (prefers-reduced-motion: reduce) {
-    .j3-kbd:not(.j3-kbd--lit):is(:active, .j3-kbd--pressed) { transform: none; text-shadow: none; box-shadow: none; }
-    .j3-kbd--lit:is(:active, .j3-kbd--pressed) { transform: none; }
-  }
-  :where(.j3-provider[data-j3-motion="reduce"]) .j3-kbd:not(.j3-kbd--lit):is(:active, .j3-kbd--pressed) { transform: none; text-shadow: none; box-shadow: none; }
-  :where(.j3-provider[data-j3-motion="reduce"]) .j3-kbd--lit:is(:active, .j3-kbd--pressed) { transform: none; }
-
-  /* J3Match: matched characters in the heading colour and bold, with no fill. */
-  .j3-match-text mark.j3-match {
-    margin: 0;
-    padding: 0;
-    background: none;
-    color: var(--color-v5-heading);
-    font-size: inherit;
-    font-weight: 700;
-    line-height: inherit;
-  }
-
-  /* J3Status, the status chip rule: glyph and word on a 12 % tint of the status tone. */
-  .j3-status {
-    --_j3-status: var(--color-v5-status-quiet);
-    --_j3-solid: var(--color-v5-primary);
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    gap: 3px;
-    box-sizing: border-box;
-    width: max-content;
-    max-width: none;
-    height: 16px;
-    padding: 0 4px;
-    overflow: visible;
-    border: 0;
-    border-radius: 2px;
-    vertical-align: middle;
-    white-space: nowrap;
-    background: color-mix(in srgb, var(--_j3-status) 12%, transparent);
-    color: var(--_j3-status);
-    font: 400 var(--v5-type-font-ui) / 1 var(--v5-type-mono);
-  }
-  .j3-status--info { --_j3-status: var(--color-v5-status-info); --_j3-solid: var(--color-v5-sky-solid); }
-  .j3-status--ok { --_j3-status: var(--color-v5-status-ok); --_j3-solid: var(--color-v5-green-solid); }
-  .j3-status--warn { --_j3-status: var(--color-v5-status-warn); --_j3-solid: var(--color-v5-gold-solid); }
-  .j3-status--danger { --_j3-status: var(--color-v5-status-danger); --_j3-solid: var(--color-v5-red-solid); }
-  .j3-status--violet { --_j3-status: var(--color-v5-status-violet); --_j3-solid: var(--color-v5-violet-solid); }
-  .j3-status--bright { --_j3-status: var(--color-v5-heading); }
-  .j3-status--sm { height: 14px; font-size: var(--v5-type-font-caption); }
-  .j3-status--plain { padding: 0; background: none; }
-  .j3-status--boxed { background: none; box-shadow: inset 0 0 0 var(--v5-size-hair) currentColor; }
-  .j3-status--solid { background: var(--_j3-solid); }
-  /* The glyph follows the chip's text size: 9 px at the chip's 11.5 px text, 8 px at sm's 11 px. */
-  .j3-status-glyph { flex: none; width: auto; height: calc(9em / 11.5); aspect-ratio: 1; }
-  .j3-status--sm .j3-status-glyph { height: calc(8em / 11); }
-  .j3-status-count { font-weight: 700; line-height: 1; }
-  /* Presence: an 8 px dot told apart by shape (filled, half, bar, hollow ring). */
-  .j3-status-presence {
-    position: relative;
-    display: inline-block;
-    flex: none;
-    box-sizing: border-box;
-    width: 8px;
-    height: 8px;
-    border: var(--v5-size-hair) solid currentColor;
-    border-radius: 50%;
-    background: none;
-  }
-  .j3-status-presence--online, .j3-status-presence--busy { background: currentColor; }
-  .j3-status-presence--away { background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
-  .j3-status-presence--busy::before { content: ""; position: absolute; inset: 2px 0; background: var(--color-v5-canvas); }
-  /* live pulses the one glyph or presence dot; it never adds a second dot. */
-  .j3-status--live > :is(.j3-status-presence, .j3-status-glyph) { animation: j3-status-live var(--v5-motion-progress-slide) ease-in-out infinite; }
-  @keyframes j3-status-live { 50% { opacity: 0.35; } }
-  @media (prefers-reduced-motion: reduce) {
-    .j3-status--live > :is(.j3-status-presence, .j3-status-glyph) { animation: none; }
-  }
-  :where(.j3-provider[data-j3-motion="reduce"]) .j3-status--live > :is(.j3-status-presence, .j3-status-glyph) { animation: none; }
-}
-
-/* J3Thumbnail: a 72 px wide 4:3 image preview that opens the image when pressed (the documents viewers rule).
-   Fallback boxes (empty, failed, loading) are 100 px wide with 11 px muted centred text. */
-@layer j3.components {
-  .j3-thumbnail {
-    display: inline-grid;
-    place-items: center;
-    box-sizing: border-box;
-    width: 72px;
-    height: auto;
-    aspect-ratio: 4 / 3;
-    margin: 0;
-    padding: 0;
-    overflow: hidden;
-    border: var(--v5-size-hair) solid var(--color-v5-edge);
-    border-radius: 0;
-    background: none;
-    color: inherit;
-    vertical-align: middle;
-    appearance: none;
-    transition: border-color var(--v5-motion-quick);
-  }
-  button.j3-thumbnail { max-width: 100%; cursor: pointer; outline: 0; }
-  .j3-thumbnail .j3-thumbnail-image { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .j3-thumbnail--contain .j3-thumbnail-image { object-fit: contain; }
-  @media (hover: hover) {
-    button.j3-thumbnail:hover:not(:disabled) { border-color: var(--color-v5-active); }
-  }
-  /* The one keyboard ring: 1 px solid, 2 px outside the edge as v1.38 draws it, never after a mouse press. */
-  button.j3-thumbnail:focus:not(:focus-visible) { outline: 0; }
-  button.j3-thumbnail:focus-visible { outline: var(--v5-size-hair) solid var(--color-v5-focus); outline-offset: 2px; }
-  /* Disabled: faded, no fill or hover, the dark red border and the not-allowed cursor. */
-  button.j3-thumbnail:disabled {
-    border-color: var(--color-v5-disabled-border);
-    background: none;
-    color: var(--color-v5-text);
-    opacity: var(--v5-state-disabled-opacity);
-    cursor: not-allowed;
-  }
-  .j3-thumbnail--fallback {
-    width: 100px;
-    color: var(--color-v5-muted);
-    font-size: var(--v5-type-font-caption);
-    line-height: 1rem;
-    text-align: center;
-  }
-}
-
-/* J3Tooltip: the hint for a control (the overlay look rule). A black surface in a 1 px control-red frame, heading
-   text at 12 / 16 px with 4 / 8 px padding, no arrow, no shadow, at most 320 px wide; it never takes the pointer, so
-   it never holds buttons or links. These follow the last v1.38 rules for an open tip, which override its first one. */
-@layer j3.components {
-  .j3-tooltip { display: inline-flex; align-items: center; vertical-align: middle; }
-  .j3-tooltip > .j3-tooltip-tip {
-    position: fixed;
-    inset: auto;
-    margin: 0;
-    box-sizing: border-box;
-    width: max-content;
-    max-width: min(320px, calc(100vw - 16px));
-    padding: 4px 8px;
-    overflow: visible;
-    border: var(--v5-size-hair) solid var(--color-v5-control);
-    border-radius: 0;
-    background: var(--color-v5-canvas);
-    color: var(--color-v5-heading);
-    box-shadow: none;
-    font: inherit;
-    font-size: 0.75rem;
-    font-weight: 400;
-    font-style: normal;
-    line-height: 1rem;
-    letter-spacing: normal;
-    text-transform: none;
-    white-space: normal;
-    overflow-wrap: anywhere;
-    text-align: start;
-    pointer-events: none;
-  }
-  .j3-tooltip > .j3-tooltip-tip:not(:popover-open) { display: none; }
-  .j3-tooltip > .j3-tooltip-tip .j3-kbd { margin-inline-start: 2px; vertical-align: middle; }
-  /* It rises 4 px into place as it fades in, as v1.38 does; under reduced motion it just appears. */
-  .j3-tooltip > .j3-tooltip-tip:popover-open { animation: j3-tooltip-in var(--v5-motion-motion-fast) var(--v5-motion-motion-ease); }
-  @keyframes j3-tooltip-in { from { opacity: 0; translate: 0 4px; } to { opacity: 1; translate: 0 0; } }
-  @media (prefers-reduced-motion: reduce) {
-    .j3-tooltip > .j3-tooltip-tip:popover-open { animation: none; }
-  }
-  :where(.j3-provider[data-j3-motion="reduce"]) .j3-tooltip > .j3-tooltip-tip:popover-open { animation: none; }
-}
-
-/* J3Popover: content anchored to its trigger (the overlay look rule). A black surface in one 1 px control-red frame on
-   all four sides, 8 px padding, square corners, no shadow, at least the trigger's width and at most 320 px less 6 px
-   viewport margins. The popup primitive places it: a framed trigger shares its border with the panel and takes the
-   control border while open; a frameless one opens 2 px clear. On a coarse pointer it is a bottom sheet over a dim
-   backdrop. The content scrolls inside its scroll area, never past the viewport. */
-@layer j3.components {
-  .j3-popover { display: inline-flex; align-items: center; vertical-align: middle; }
-  .j3-popover > .j3-popover-trigger { display: contents; }
-  .j3-popover > .j3-popover-trigger [data-j3-join] { border-color: var(--color-v5-control) !important; }
-  .j3-popover .j3-popover-chevron {
-    flex: none;
-    width: 8px;
-    height: 5px;
-    color: var(--color-v5-rose);
-    transition: transform var(--v5-motion-motion-fast) var(--v5-motion-motion-ease), color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
-  }
-  /* Rose at rest and when disabled, bright on hover, active while open (hovered or not). */
-  @media (hover: hover) {
-    .j3-popover :hover:not(:disabled) > .j3-popover-chevron { color: var(--color-v5-bright); }
-  }
-  .j3-popover [aria-expanded="true"] > .j3-popover-chevron { transform: rotate(180deg); }
-  .j3-popover [aria-expanded="true"]:not(:disabled) > .j3-popover-chevron { color: var(--color-v5-active); }
-  .j3-popover > .j3-popover-panel {
-    position: fixed;
-    inset: auto;
-    margin: 0;
-    box-sizing: border-box;
-    width: max-content;
-    min-width: 0;
-    max-width: min(320px, calc(100vw - 12px));
-    max-height: calc(100dvh - 12px);
-    padding: 8px;
-    overflow: hidden;
-    border: var(--v5-size-hair) solid var(--color-v5-control);
-    border-radius: 0;
-    background: var(--color-v5-canvas);
-    color: var(--color-v5-text);
-    box-shadow: none;
-    font: inherit;
-    font-size: var(--v5-type-font-ui);
-    line-height: 1rem;
-    outline: none;
-  }
-  .j3-popover > .j3-popover-panel:not(:popover-open) { display: none; }
-  .j3-popover > .j3-popover-panel:popover-open { display: flex; flex-direction: column; }
-  .j3-popover > .j3-popover-panel > .j3-scroll-area { display: flex; flex-direction: column; flex: 0 1 auto; min-height: 0; }
-  .j3-popover > .j3-popover-panel > .j3-scroll-area > .j3-scroll-area-viewport { flex: 0 1 auto; height: auto; min-height: 0; }
-  .j3-popover > .j3-popover-panel[data-sheet] {
-    inset: auto 0 0;
-    margin: 0 auto;
-    width: min(100%, 38rem);
-    min-width: 0;
-    max-width: 100%;
-    padding: 8px max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
-    overscroll-behavior: contain;
-  }
-  /* The sheet dims the page like every dialog and drawer, with the v5 backdrop role (D-055). */
-  .j3-popover > .j3-popover-panel[data-sheet]::backdrop { background: var(--color-v5-backdrop); }
-  /* It rises 2 px into place as it fades in, and leaves with a fade and a 4 px move away from its side; under reduced
-     motion it appears and goes at once. */
-  .j3-popover > .j3-popover-panel:popover-open { animation: j3-popover-in var(--v5-motion-motion-fast) var(--v5-motion-motion-ease); }
-  .j3-popover > .j3-popover-panel.j3-popover-leave-active {
-    transition: opacity var(--v5-motion-motion-regular) var(--v5-motion-motion-ease), translate var(--v5-motion-motion-regular) var(--v5-motion-motion-ease);
-    pointer-events: none;
-  }
-  .j3-popover > .j3-popover-panel.j3-popover-leave-to { opacity: 0; translate: 0 -4px; }
-  .j3-popover > .j3-popover-panel.j3-popover-leave-to[data-side="above"] { translate: 0 4px; }
-  /* A sheet only fades: it never moves off its bottom edge. */
-  .j3-popover > .j3-popover-panel[data-sheet] { translate: none !important; }
-  @keyframes j3-popover-in { from { opacity: 0; translate: 0 2px; } to { opacity: 1; translate: 0 0; } }
-  @media (prefers-reduced-motion: reduce) {
-    .j3-popover > .j3-popover-panel:popover-open { animation: none; }
-    .j3-popover > .j3-popover-panel.j3-popover-leave-active { transition: none; }
-    .j3-popover .j3-popover-chevron { transition: none; }
-  }
-  :where(.j3-provider[data-j3-motion="reduce"]) .j3-popover > .j3-popover-panel:popover-open { animation: none; }
-  :where(.j3-provider[data-j3-motion="reduce"]) .j3-popover > .j3-popover-panel.j3-popover-leave-active { transition: none; }
-  :where(.j3-provider[data-j3-motion="reduce"]) .j3-popover .j3-popover-chevron { transition: none; }
-}
-
+@import "./base.css";
+@import "./components/j3button.css";
+@import "./components/j3icon.css";
+@import "./layout.css";
+@import "./components/j3cluster.css";
+@import "./components/j3scrollarea.css";
+@import "./components/j3virtuallist.css";
+@import "./components/j3kbd.css";
+@import "./components/j3match.css";
+@import "./components/j3status.css";
+@import "./components/j3thumbnail.css";
+@import "./components/j3tooltip.css";
+@import "./components/j3popover.css";
 /* C1 components, actions and forms (C1 coordinator): each in its own @layer j3.components block. */
-
+@import "./components/j3field.css";
+@import "./components/j3fieldset.css";
+@import "./components/j3checkbox.css";
+@import "./components/j3switch.css";
+@import "./components/j3copybutton.css";
+@import "./components/j3textfield.css";
+@import "./components/j3textarea.css";
+@import "./components/j3numberfield.css";
+@import "./components/j3searchfield.css";
+@import "./components/j3wizard.css";
+@import "./components/j3radiogroup.css";
+@import "./components/j3segmented.css";
+@import "./components/j3fileinput.css";
+@import "./components/j3togglebutton.css";
+@import "./components/j3buttongroup.css";
+@import "./components/j3select.css";
+@import "./components/j3timepicker.css";
+@import "./components/j3range.css";
+@import "./components/j3rangeslider.css";
+@import "./components/j3multiselect.css";
+@import "./components/j3taginput.css";
+@import "./components/j3inlineedit.css";
+@import "./components/j3datepicker.css";
+@import "./components/j3colorfield.css";
 /* C2 components, navigation, layout, text and overlays (C2 coordinator): each in its own @layer j3.components block. */
-
-/* J3Page, from v1.38's layout source: the page frame, a main landmark. Text follows v1.38's page context: 13 px on 18 px at the
-   16 px default, in rem (D-056), in the v5 text colour. On touch the one column may shrink below its content, as on v1.38 phones. */
-@layer j3.components {
-  .j3-page {
-    display: grid;
-    align-content: start;
-    gap: var(--v5-size-space-lg);
-    padding: var(--v5-size-space-lg);
-    min-width: 0;
-    max-width: 100%;
-    overflow-wrap: anywhere;
-    color: var(--color-v5-text);
-    font-size: 0.8125rem;
-    line-height: 1.125rem;
-  }
-  .j3-page > .j3-page-footer {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: var(--v5-size-gap);
-    min-width: 0;
-    border-top: var(--v5-size-hair) solid var(--color-v5-line);
-    padding-top: var(--v5-size-gap);
-  }
-  @media (pointer: coarse) {
-    .j3-page { grid-template-columns: minmax(0, 1fr); }
-  }
-}
-
-/* J3PageHeader, from v1.38's layout source: the title row. Headings 1 to 4 take the v5 heading sizes at 1.3; 5 and 6,
-   which v1.38 renders but does not style, keep the browser's heading look and inherit the rest; a level 2 header
-   (a section title) takes the row's free width and 8 px below, over a one-device-pixel title line. Actions sit at the end and wrap below on a narrow row. */
-@layer j3.components {
-  .j3-page-header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--v5-size-gap);
-    min-width: 0;
-    min-height: var(--density-row-height);
-    color: var(--color-v5-text);
-    font-size: 0.8125rem;
-    line-height: 1.125rem;
-  }
-  .j3-page-header:has(> .j3-page-header-text > h2) { position: relative; padding-bottom: var(--v5-size-space-8); }
-  /* The level 2 title line (D-058): full width at the bottom, one device pixel: 1 px, scaled from the bottom at 2 and 3 dppx. */
-  .j3-page-header:has(> .j3-page-header-text > h2)::after {
-    content: "";
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    height: var(--v5-size-hair);
-    background: var(--color-v5-title-line);
-    pointer-events: none;
-  }
-  @media (min-resolution: 2dppx) {
-    .j3-page-header:has(> .j3-page-header-text > h2)::after { transform: scaleY(0.5); transform-origin: center bottom; }
-  }
-  @media (min-resolution: 3dppx) {
-    .j3-page-header:has(> .j3-page-header-text > h2)::after { transform: scaleY(0.3334); transform-origin: center bottom; }
-  }
-  .j3-page-header > .j3-page-header-text:has(> h2) { flex: 1 1 auto; min-width: 0; }
-  .j3-page-header :is(h1, h2, h3, h4).j3-page-header-title {
-    margin: 0;
-    color: var(--color-v5-heading);
-    font-size: var(--v5-type-font-h1);
-    font-weight: var(--font-weight-bold);
-    line-height: var(--v5-type-leading-heading);
-  }
-  .j3-page-header h2.j3-page-header-title { font-size: var(--v5-type-font-h2); }
-  .j3-page-header h3.j3-page-header-title { font-size: var(--v5-type-font-h3); }
-  .j3-page-header h4.j3-page-header-title { font-size: var(--v5-type-font-h4); }
-  .j3-page-header .j3-page-header-description {
-    font-size: var(--v5-type-font-caption);
-    line-height: 1rem;
-  }
-  .j3-page-header > .j3-page-header-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--v5-size-gap);
-    min-width: 0;
-    margin-inline-start: auto;
-    font-size: var(--v5-type-font-ui);
-    line-height: var(--v5-type-leading-ui);
-  }
-  @media (pointer: coarse) {
-    .j3-page-header { max-width: 100%; }
-  }
-}
-
-/* J3Panel: a framed section (the v1.38 components stylesheet lines 16, 22-23 and 25 and details lines 97-98, measured in Chromium): a grid of its
-   header, content and footer with the v5 gap, a 1 px v5 line border on the v5 canvas, v5 panel padding (12 px, the v5
-   gap when compact) and square corners. A panel or card inside a panel draws no frame, fill or padding. Content with a
-   fixed height scrolls through v-j3-scroll: the browser's bar shows until the directive mounts. */
-@layer j3.components {
-  .j3-panel {
-    display: grid;
-    align-content: start;
-    gap: var(--v5-size-gap);
-    min-width: 0;
-    max-width: 100%;
-    margin: 0;
-    padding: var(--v5-size-panel-padding);
-    border: var(--v5-size-hair) solid var(--color-v5-line);
-    border-radius: 0;
-    background: var(--color-v5-canvas);
-    box-shadow: none;
-  }
-  .j3-panel.j3-panel--compact { padding: var(--v5-size-gap); }
-  .j3-panel :is(.j3-panel, .j3-card) { border-color: transparent; border-width: 0; background: transparent; padding: 0; }
-  /* As v1.38's scroll area content: a plain block, so its children take no gap. */
-  .j3-panel > .j3-panel-body { display: block; min-width: 0; min-height: 0; overflow: auto; }
-  /* A scrolling body the browser makes a tab stop draws the scroll area's ring, 3 px inside its edge. */
-  .j3-panel > .j3-panel-body:focus:not(:focus-visible) { outline: 0; }
-  .j3-panel > .j3-panel-body:focus-visible { outline: var(--v5-size-hair) solid var(--color-v5-focus); outline-offset: -3px; }
-  .j3-panel > .j3-panel-footer {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: var(--v5-size-gap);
-    min-width: 0;
-    margin: 0;
-    padding: var(--v5-size-gap) 0 0;
-    border-top: var(--v5-size-hair) solid var(--color-v5-line);
-  }
-  /* Phones: placement only, the single column never grows past the frame (the v1.38 mobile stylesheet line 69). */
-  @media (pointer: coarse) {
-    .j3-panel { grid-template-columns: minmax(0, 1fr); }
-  }
-}
-
-/* J3Card: a framed surface (the v1.38 components stylesheet lines 16 and 22-25, i5 line 74 and review line 137, measured in Chromium): the
-   resting frame is 1 px v5 control red (ruling 2) on the v5 surface, with v5 panel padding (the v5 gap when compact),
-   square corners and no shadow. A static card has no hover. A link card (href) lifts on hover to the v5 hover fill with
-   the v5 edge border (the v1.38 docs stylesheet line 500, a hovered card link) and draws the one 1 px focus ring 2 px outside its edge
-   on keyboard focus. A card inside a card draws no frame, fill or padding. Its own text is v1.38's (the pinned card rule):
-   v5 text at 13 px on 18 px, regular, in rem (D-056). */
-@layer j3.components {
-  .j3-card {
-    display: grid;
-    align-content: start;
-    gap: var(--v5-size-gap);
-    min-width: 0;
-    max-width: 100%;
-    margin: 0;
-    padding: var(--v5-size-panel-padding);
-    border: var(--v5-size-hair) solid var(--color-v5-control);
-    border-radius: 0;
-    background: var(--color-v5-surface);
-    box-shadow: none;
-    color: var(--color-v5-text);
-    font-size: 0.8125rem;
-    font-weight: var(--font-weight-regular);
-    line-height: 1.125rem;
-  }
-  .j3-card.j3-card--compact { padding: var(--v5-size-gap); }
-  .j3-card .j3-card { border-color: transparent; border-width: 0; background: transparent; padding: 0; }
-  a.j3-card { text-decoration: none; cursor: pointer; outline: 0; }
-  @media (hover: hover) {
-    a.j3-card:hover { background: var(--color-v5-hover); border-color: var(--color-v5-edge); }
-  }
-  a.j3-card:focus:not(:focus-visible) { outline: 0; }
-  a.j3-card:focus-visible { outline: var(--v5-size-hair) solid var(--color-v5-focus); outline-offset: 2px; }
-  .j3-card > .j3-card-footer {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: var(--v5-size-gap);
-    min-width: 0;
-    margin: 0;
-    padding: var(--v5-size-gap) 0 0;
-    border-top: var(--v5-size-hair) solid var(--color-v5-line);
-  }
-  /* Loading (D-057, the v1.38 foundations stylesheet lines 766-803, measured on the v1.38 card): three 10 px pills at 86, 100 and
-     67 % with a 7 px gap on the v5 skeleton base. One soft band, 40 % of the skeleton's width and peaking at v5 track,
-     sweeps across every line at the same x (container query units): 1.6 s of sweep then 0.4 s of rest, linear, for ever.
-     Under reduced motion the lines are the static base. */
-  @property --_j3-card-skeleton-sweep { syntax: "<number>"; inherits: true; initial-value: -0.4; }
-  @keyframes j3-card-skeleton-sweep {
-    0% { --_j3-card-skeleton-sweep: -0.4; }
-    80%, 100% { --_j3-card-skeleton-sweep: 1; }
-  }
-  .j3-card > .j3-card-skeleton {
-    display: grid;
-    gap: 7px;
-    min-width: 96px;
-    container-type: inline-size;
-    --_j3-card-skeleton-sweep: -0.4;
-    animation: j3-card-skeleton-sweep 2s linear infinite;
-  }
-  .j3-card > .j3-card-skeleton > span {
-    display: block;
-    height: var(--v5-size-space-10);
-    border-radius: 999px;
-    background-color: var(--color-v5-skeleton);
-    background-image: linear-gradient(90deg, var(--color-v5-skeleton) 0%, var(--color-v5-track) 50%, var(--color-v5-skeleton) 100%);
-    background-size: 40cqi 100%;
-    background-repeat: no-repeat;
-    background-position: calc(var(--_j3-card-skeleton-sweep) * 100cqi) 0;
-  }
-  .j3-card > .j3-card-skeleton > span:nth-child(1) { width: 86%; }
-  .j3-card > .j3-card-skeleton > span:nth-child(3) { width: 67%; }
-  @media (prefers-reduced-motion: reduce) {
-    .j3-card > .j3-card-skeleton { animation: none; }
-    .j3-card > .j3-card-skeleton > span { background-image: none; }
-  }
-  :where(.j3-provider[data-j3-motion="reduce"]) .j3-card > .j3-card-skeleton { animation: none; }
-  :where(.j3-provider[data-j3-motion="reduce"]) .j3-card > .j3-card-skeleton > span { background-image: none; }
-  /* Phones: placement only, as for J3Panel (the v1.38 mobile stylesheet lines 69 and 74). */
-  @media (pointer: coarse) {
-    .j3-card { grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }
-  }
-}
+@import "./components/j3text.css";
+@import "./components/j3relativetime.css";
+@import "./components/j3splitter.css";
+@import "./components/j3page.css";
+@import "./components/j3pageheader.css";
+@import "./components/j3skiplink.css";
+@import "./components/j3breadcrumbs.css";
+@import "./components/j3commandpalette.css";
+@import "./components/j3tabs.css";
+@import "./components/j3appbar.css";
+@import "./components/j3disclosure.css";
+@import "./components/j3tree.css";
+@import "./components/j3panel.css";
+@import "./components/j3card.css";
+/* C3 components (C3 coordinator): each in its own @layer j3.components block. */
+@import "./components/j3badge.css";
+@import "./components/j3chip.css";
+@import "./components/j3avatar.css";
+@import "./components/j3skeleton.css";
+@import "./components/j3loadingindicator.css";
+@import "./components/j3progress.css";
+@import "./components/j3routeprogress.css";
+@import "./components/j3money.css";
+@import "./components/j3currencycoin.css";
+@import "./components/j3emptystate.css";
+@import "./components/j3errorstate.css";
+@import "./components/j3waitstate.css";
+@import "./components/j3stat.css";
+@import "./components/j3statlist.css";
+@import "./components/j3descriptionlist.css";
+@import "./components/j3timeline.css";
+@import "./components/j3board.css";
+@import "./components/j3alert.css";
+@import "./components/j3banner.css";
+@import "./components/j3toast.css";
+@import "./components/j3chart.css";
+@import "./components/j3listrow.css";
+@import "./components/j3activityrow.css";
+@import "./components/j3sparkline.css";
+/* C5 components (C5 coordinator): each in its own @layer j3.components block. */
+@import "./components/j3platformmark.css";
+@import "./components/j3barcodelabel.css";
+/* C6 components (C5/C6 coordinator): each in its own @layer j3.components block. */
+@import "./components/j3code.css";
+@import "./components/j3diffview.css";
+@import "./components/j3terminal.css";
+@import "./components/j3editorsearch.css";
+@import "./components/j3codeeditor.css";
+@import "./components/j3logviewer.css";
+@import "./components/j3jsonviewer.css";
+@import "./components/j3diagnostics.css";
+@import "./components/j3exampleframe.css";
+@import "./components/j3messagebubble.css";
+@import "./components/j3messagelist.css";

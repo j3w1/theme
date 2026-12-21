@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "package": {
+    "name": "@j3w1/ui",
+    "version": "5.0.0-alpha.0"
+  },
+  "version": "5.0.0-alpha.0",
+  "component": {
+    "id": "j3disclosure",
+    "name": "J3Disclosure",
+    "import": "@j3w1/ui",
+    "group": "Navigation > In the page",
+    "props": {
+      "label": {
+        "type": "string",
+        "required": false
+      },
+      "open": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "disabled": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "variant": {
+        "type": "\"default\" | \"summary\"",
+        "required": false,
+        "default": "default"
+      },
+      "summaryPrefix": {
+        "type": "string",
+        "required": false,
+        "default": "Included"
+      },
+      "summaryItems": {
+        "type": "readonly string[]",
+        "required": false
+      },
+      "previewCount": {
+        "type": "number",
+        "required": false,
+        "default": 3
+      },
+      "selectable": {
+        "type": "boolean | \"all\"",
+        "required": false
+      }
+    },
+    "slots": {
+      "summary": {
+        "props": []
+      },
+      "default": {
+        "props": []
+      }
+    },
+    "events": {
+      "update:open": {
+        "payload": [
+          "open: boolean"
+        ]
+      }
+    },
+    "methods": {},
+    "tokens": [
+      "--color-v5-focus",
+      "--color-v5-heading",
+      "--color-v5-rose",
+      "--color-v5-selected",
+      "--color-v5-subtle",
+      "--color-v5-text",
+      "--measure",
+      "--radius-none",
+      "--v5-motion-motion-fast",
+      "--v5-motion-motion-regular",
+      "--v5-size-hair",
+      "--v5-size-space-12",
+      "--v5-size-space-16",
+      "--v5-size-space-2",
+      "--v5-size-space-24",
+      "--v5-size-space-4",
+      "--v5-size-space-6",
+      "--v5-size-space-8",
+      "--v5-state-disabled-opacity",
+      "--v5-type-font-panel",
+      "--v5-type-font-ui",
+      "--v5-type-leading-reading",
+      "--v5-type-leading-ui",
+      "--v5-type-measure",
+      "--v5-type-mono"
+    ],
+    "purpose": "Reveal secondary details in a full-width row or a compact summary line.",
+    "usage": "Enter and Space toggle the row. Use variant=\"summary\" with summaryItems for compact \"Included: … and N more\" lists.",
+    "onPhones": "Tap the whole summary to open the indented details.",
+    "doAndDont": {
+      "do": [
+        "Use for optional details and collapsible diagnostics."
+      ],
+      "dont": [
+        "Don’t hide required form fields or primary errors inside a closed disclosure."
+      ]
+    },
+    "states": [
+      "Closed",
+      "Open",
+      "Disabled (38%)"
+    ],
+    "related": [
+      "j3tabs",
+      "j3breadcrumbs",
+      "j3pagination"
+    ],
+    "change": null,
+    "keyboard": "The disclosure trigger is a native button tab stop. Enter and Space toggle the expanded state and emit update:open. Disabled disclosures cannot be focused or toggled.",
+    "accessibility": "Renders a native button with aria-expanded true or false (and aria-controls pointing to the expanded body) above a conditionally rendered content body. The default full-width row draws a bold 13 px / 1.4 v5 heading trigger with 6 x 12 px padding, a trailing 16 px v5 rose chevron (›) that rotates 90 deg when open, v5 selected hover fill on hover-capable pointers, and an indented 11.5 px / 1.6 v5 rose reading body bounded by the reading measure. Setting variant=\"summary\" or passing summaryItems switches to the compact summary form with a leading 14 px v5 rose chevron, 12 px / 1.4 v5 rose trigger (lifting to v5 heading on v5 selected under hover) formatted as \"<summaryPrefix>: <first items> and N more\", and a 12 px v5 subtle indented body listing all items unless the default slot overrides it. Disabled disclosures dim to 38 % with cursor not-allowed and no hover lift. Keyboard focus draws a 1 px solid v5 focus ring 1 px inside the trigger (Highlight under forced colours), never after a mouse press. Reduced motion disables chevron and background transitions. Selection follows the provider and defaults to on for content.",
+    "docsUrl": "https://j3w1.github.io/theme/components/j3disclosure/",
+    "markdownUrl": "https://j3w1.github.io/theme/components/j3disclosure.md"
+  }
+}

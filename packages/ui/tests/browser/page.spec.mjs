@@ -1,12 +1,15 @@
 import { expect, test } from "../../../../tests/browser/evidence-fixture.mjs";
 import { verification } from "../../../../tests/browser/verification.mjs";
+import { PNG } from "pngjs";
 
 // v1.38 values for inventory C2 rows 1 and 2 (J3Page, J3PageHeader), measured by hand in Playwright's Chromium 159 from
 // the pinned docs-site-v1.38.html (84219155…) with its own fonts, at 1440 and 412 px, the specimens placed directly in
 // the page body (A15: no docs-container rule applies). Geometry is in CSS pixels, rounded to 0.01 px.
 const TEXT = "rgb(233, 148, 153)"; // v5 text
 const HEADING = "rgb(244, 238, 238)"; // v5 heading
+const MUTED = "rgb(212, 134, 139)"; // v5 muted
 const LINE = "rgb(72, 43, 43)"; // v5 line
+const CANVAS = "rgb(0, 0, 0)"; // v5 canvas
 const WIDTHS = [1440, 412];
 
 const fixture = async (page, width) => {
@@ -45,7 +48,7 @@ for (const width of WIDTHS) {
   test(`J3Page at ${width} px: a main landmark with one level 1 heading and v1.38's frame, header and type values`, verification({
     component: "j3page", category: "appearance",
     states: ["default"], variants: ["default", "footer"],
-    note: `Chromium computed style and geometry at ${width} × 1000 with the kit fonts, compared with values measured on v1.38; the accessibility tree's main landmark and headings; no horizontal overflow. The pixel comparison waits for the parity tool (#193). No manual screen reader claim.`,
+    note: `Chromium computed style and geometry at ${width} × 1000 with the kit fonts, compared with values measured on v1.38; the accessibility tree's main landmark and headings; no horizontal overflow. Pixel comparison runs in packages/ui/tests/parity/j3page.mjs. No manual screen reader claim.`,
   }), async ({ page }) => {
     const root = await fixture(page, width);
     // Landmarks and headings: the default page is the one main; its header is no banner; its title is the one h1.
@@ -109,8 +112,8 @@ for (const width of WIDTHS) {
 
   test(`J3PageHeader at ${width} px: v1.38's heading levels 1 to 4, a level 2 section row and the actions at its end`, verification({
     component: "j3pageheader", category: "appearance",
-    states: ["default"], variants: ["level-1", "level-2", "level-3", "level-4", "actions", "loose"],
-    note: `Chromium computed style and geometry at ${width} × 1000 with the kit fonts, compared with values measured on v1.38; the accessibility tree's headings and banner; no horizontal overflow. The pixel comparison waits for the parity tool (#193). No manual screen reader claim.`,
+    states: ["default"], variants: ["level-1", "level-2", "level-3", "level-4", "count", "actions", "loose"],
+    note: `Chromium computed style and geometry at ${width} × 1000 with the kit fonts, compared with values measured on v1.38 (including the J3Badge count "8" between title and actions); the accessibility tree's headings and banner; no horizontal overflow. Pixel comparison runs in packages/ui/tests/parity/j3pageheader.mjs. No manual screen reader claim.`,
   }), async ({ page }) => {
     const root = await fixture(page, width);
     // A header in a section is no landmark; one placed outside any page or section is the browser's banner.
@@ -119,17 +122,28 @@ for (const width of WIDTHS) {
     await expect(page.getByRole("banner")).toHaveAttribute("id", "loose");
     await expect(page.getByRole("heading", { level: 2, name: "Shipments" })).toHaveCount(2);
 
-    // The docs example: level 2 with a Refresh action. The title takes the free width; 8 px below the row.
+    // The docs example: level 2 with count 8 (J3Badge) and a Refresh action. The title takes the free width; 8 px below the row.
     const header = root.locator("#header > .j3-page-header");
     expect(await css(header, ["padding-bottom", "min-height", "row-gap", "column-gap", "align-items", "flex-wrap"])).toEqual({
       "padding-bottom": "8px", "min-height": "28px", "row-gap": "8px", "column-gap": "8px", "align-items": "center", "flex-wrap": "wrap",
     });
     const text = header.locator("> .j3-page-header-text");
     expect(await css(text, ["flex-grow", "flex-shrink", "flex-basis", "min-width"])).toEqual({ "flex-grow": "1", "flex-shrink": "1", "flex-basis": "auto", "min-width": "0px" });
-    const [h, t, title, a, button] = await Promise.all([header, text, text.locator("h2"), header.locator("> .j3-page-header-actions"),
+    const badge = header.locator("> span.j3-badge.j3-badge--quiet");
+    await expect(badge).toHaveText("8");
+    expect(await css(badge, ["min-height", "height", "padding-top", "padding-right", "padding-bottom", "padding-left",
+      "border-top-width", "border-top-style", "border-top-color", "border-radius", "background-color", "color",
+      "font-size", "line-height", "font-weight", "user-select"])).toEqual({
+      "min-height": "16px", height: "16px", "padding-top": "0px", "padding-right": "4px", "padding-bottom": "0px", "padding-left": "4px",
+      "border-top-width": "1px", "border-top-style": "solid", "border-top-color": LINE, "border-radius": "0px",
+      "background-color": CANVAS, color: MUTED, "font-size": "11px", "line-height": "14px", "font-weight": "400", "user-select": "none",
+    });
+    const [h, t, title, b, a, button] = await Promise.all([header, text, text.locator("h2"), badge, header.locator("> .j3-page-header-actions"),
       header.locator("button")].map(box));
     expect(title.height).toBe(23.39);
-    expect({ right: a.right, left: round(a.x - t.right), height: round(h.height) }).toEqual({ right: h.right, left: 8, height: round(Math.max(23.39, button.height) + 8) });
+    expect({ width: b.width, height: b.height, fromTitle: round(b.x - t.right), toActions: round(a.x - b.right), top: round(b.y - h.y) })
+      .toEqual({ width: 17, height: 16, fromTitle: 8, toActions: 8, top: 4 });
+    expect({ right: a.right, height: round(h.height) }).toEqual({ right: h.right, height: round(Math.max(23.39, button.height) + 8) });
     expect(round(t.y - h.y)).toBe(round((h.height - 8 - 23.39) / 2));
 
     // Each level with a description, as v1.38 draws them outside a page.
@@ -231,9 +245,13 @@ test("J3Page and J3PageHeader text follows the reader's text size at 0.8 and 2 (
   }
 });
 
-// v1.38's title line under a level 2 header (.j3-page-head:has(>div>h2)::after): full width, 1 px at bottom 0 in the
-// title-line colour, scaled to one device pixel from 2 dppx. D-058 names the colour role.
+// The level 2 title line (.j3-page-header:has(> .j3-page-header-text > h2)::after): full width, bottom 0, a 1 px box in
+// the title-line colour (D-058) scaled from the bottom to one device pixel at every A29 step, as v1.38 draws it
+// (foundations.css:47-62; v1.38 scales only at 2 and 3 dppx).
 const TITLE_LINE = "rgb(125, 19, 16)"; // v5 title line
+const TITLE_RGB = [125, 19, 16];
+// The scale at each step, as Chromium serialises calc(1 / dppx), and v1.38's 0.5 and 0.3334.
+const SCALE_STEPS = [[1, null], [1.25, 0.8], [1.5, 0.666667], [1.75, 0.571429], [2, 0.5], [3, 0.3334]];
 const titleLine = (locator) => locator.evaluate(el => {
   const after = getComputedStyle(el, "::after");
   return {
@@ -243,25 +261,37 @@ const titleLine = (locator) => locator.evaluate(el => {
   };
 });
 
-for (const dpr of [1, 2]) {
+for (const [dpr, scale] of SCALE_STEPS) {
   test.describe(`at device pixel ratio ${dpr}`, () => {
     test.use({ deviceScaleFactor: dpr });
 
-    test(`J3PageHeader level 2 draws v1.38's one-device-pixel title line across its width (${dpr} dppx)`, verification({
+    test(`J3PageHeader level 2 draws its title line as one device pixel across its width (${dpr} dppx)`, verification({
       component: "j3pageheader", category: "appearance",
       states: ["default"], variants: ["level-2"],
-      note: `Chromium computed style of the header's ::after at 1440 × 1000 and device scale factor ${dpr}: the title line is a 1 px absolute bar at bottom 0 across the header's full width in the v5 title-line colour, scaled by 0.5 from the bottom at 2 dppx so it stays one device pixel; levels 1, 3 and 4 draw none. No manual display claim.`,
+      note: `Chromium at 1440 × 1000 and device scale factor ${dpr}. Computed style of the header's ::after: an absolute 1 px bar at bottom 0 across the header's full width in the v5 title-line colour (D-058), ${scale === null ? "unscaled" : `scaled from the bottom by ${scale}`} (A29 step); levels 1, 3 and 4 draw none. Raster: with the header placed on whole device pixels (left 200, top 300, width 734 CSS px), a screenshot column through the line holds exactly one device row of the title-line colour and the page background on every other row (the review's two-row defect at 2 dppx fails here). No manual display claim.`,
     }), async ({ page }) => {
       const root = await fixture(page, 1440);
       expect(await page.evaluate(() => devicePixelRatio)).toBe(dpr);
       const header = root.locator("#header > .j3-page-header");
       const line = await titleLine(header);
+      // Raster: place the header so its bottom edge falls on a device pixel at every step, then sample one column from 4 CSS px
+      // above the bottom to 4 below (whole device rows at every step); the line is the last device row above the bottom.
+      await root.locator("#header").evaluate(el => Object.assign(el.style, { position: "absolute", left: "200px", top: "300px", width: "734px" }));
+      const box = await header.boundingBox();
+      const bottom = box.y + box.height;
+      expect(Number.isInteger(bottom * dpr), `header bottom ${bottom} on a device pixel at ${dpr}`).toBe(true);
+      const png = PNG.sync.read(await page.screenshot({ fullPage: true, clip: { x: box.x + 360, y: bottom - 4, width: 1, height: 8 } }));
+      const rows = Array.from({ length: png.height }, (_, y) => Array.from(png.data.subarray(y * png.width * 4, y * png.width * 4 + 3)));
+      const lineRows = rows.map((rgb, y) => (rgb.join() === TITLE_RGB.join() ? y : -1)).filter(y => y >= 0);
+      expect(lineRows, `rows ${JSON.stringify(rows)}`).toEqual([4 * dpr - 1]);
+      const background = rows[0];
+      for (const [y, rgb] of rows.entries()) if (y !== 4 * dpr - 1) expect(rgb, `row ${y} of ${JSON.stringify(rows)}`).toEqual(background);
       expect(line).toEqual({
         content: '""', position: "absolute", bottom: "0px", left: "0px", right: "0px", height: "1px", width: line.header,
-        background: TITLE_LINE, transform: dpr === 2 ? "matrix(1, 0, 0, 0.5, 0, 0)" : "none",
-        // The origin is set with the scale (bottom edge); without a scale it stays the default centre.
-        origin: `${parseFloat(line.header) / 2}px ${dpr === 2 ? 1 : 0.5}px`, pointer: "none", own: "relative", header: line.header,
+        background: TITLE_LINE, transform: scale === null ? "none" : `matrix(1, 0, 0, ${scale}, 0, 0)`, origin: line.origin,
+        pointer: "none", own: "relative", header: line.header,
       });
+      expect(line.origin.endsWith(" 1px")).toBe(true);
       for (const other of ["#page > .j3-page-header", "#level-3 > .j3-page-header", "#level-4 > .j3-page-header", "#loose"]) {
         expect((await titleLine(root.locator(other))).content, other).toBe("none");
       }

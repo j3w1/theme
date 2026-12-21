@@ -1,0 +1,260 @@
+/* J3TagInput (C1 row 12): removable tags typed into one field with optional filtered suggestions (field look and
+   tag input rules). Rebuilt from v1.38's final computed cascade (A15) with D-061 rem text metrics (A16),
+   v5 roles only, and A18 B2 disabled parity: 1 px v5 edge frame on v5 canvas with 2 / 6 px padding, 4 px row gap
+   and 8 px column gap so chip remove buttons stay >= 8 px from the typing area; focus or invalid turns the frame
+   v5 active red with no outline; disabled dims the whole box to 38 % with cursor not-allowed and hides remove buttons.
+   Tags reuse the shipped J3Chip component as-is (A78/A81). */
+@layer j3.components {
+  .j3-tag-input {
+    display: grid;
+    align-content: start;
+    gap: var(--v5-size-space-4);
+    box-sizing: border-box;
+    min-width: 0;
+    margin: 0;
+    color: var(--color-v5-text);
+    font: 400 var(--v5-type-font-ui) / var(--v5-type-leading-ui) var(--v5-type-mono);
+  }
+  .j3-tag-input > .j3-tag-input-label {
+    display: block;
+    min-width: 0;
+    margin: 0;
+    color: inherit;
+    font: inherit;
+    overflow-wrap: anywhere;
+  }
+  .j3-tag-input > .j3-tag-input-box {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    row-gap: var(--v5-size-space-4);
+    column-gap: var(--v5-size-space-8);
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    margin: 0;
+    padding: var(--v5-size-space-2) var(--v5-size-space-6);
+    border: var(--v5-size-hair) solid var(--color-v5-edge);
+    border-radius: 0;
+    background-color: var(--color-v5-canvas);
+    color: var(--color-v5-text);
+    font-size: var(--v5-type-font-panel);
+    font-weight: 400;
+    line-height: calc(1.384615rem * 0.8125);
+    letter-spacing: normal;
+    box-shadow: none;
+    outline: none;
+    transition: background-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease),
+      border-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease),
+      color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
+  }
+  .j3-tag-input > .j3-tag-input-box.j3-tag-input-box--invalid {
+    border-color: var(--color-v5-active);
+  }
+  .j3-tag-input > .j3-tag-input-box:focus-within {
+    border-color: var(--color-v5-active);
+    outline: none;
+    box-shadow: none;
+  }
+  .j3-tag-input > .j3-tag-input-box.j3-tag-input-box--disabled {
+    opacity: var(--v5-state-disabled-opacity);
+    cursor: not-allowed;
+  }
+  .j3-tag-input > .j3-tag-input-box.j3-tag-input-box--disabled * {
+    cursor: not-allowed;
+  }
+  @media (hover: hover) {
+    .j3-tag-input > .j3-tag-input-box.j3-tag-input-box--disabled > span.j3-chip:hover {
+      background-color: var(--color-v5-canvas);
+    }
+  }
+  .j3-tag-input > .j3-tag-input-box > .j3-chip {
+    min-width: 0;
+  }
+  .j3-tag-input .j3-tag-input-tag-text {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    padding: 1px;
+    margin: -1px;
+  }
+  .j3-tag-input .j3-tag-input-input {
+    flex: 1 1 0%;
+    box-sizing: border-box;
+    min-width: 64px;
+    height: 20px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    appearance: none;
+    background-color: transparent;
+    color: var(--color-v5-heading);
+    font: inherit;
+    font-size: calc(0.923077rem * 0.8125);
+    font-weight: 400;
+    line-height: normal;
+    letter-spacing: normal;
+    outline: none;
+    box-shadow: none;
+  }
+  .j3-tag-input .j3-tag-input-input::placeholder {
+    color: var(--color-v5-muted);
+    font: inherit;
+    line-height: inherit;
+    opacity: 1;
+  }
+  .j3-tag-input .j3-tag-input-input:read-only:not(:disabled) {
+    color: var(--color-v5-muted);
+  }
+  .j3-tag-input .j3-tag-input-input:disabled {
+    opacity: var(--v5-state-disabled-opacity);
+    cursor: not-allowed;
+  }
+  .j3-tag-input > .j3-tag-input-error {
+    display: block;
+    min-width: 0;
+    margin: 0;
+    color: var(--color-v5-danger);
+    overflow-wrap: anywhere;
+  }
+
+  /* Attached suggestion listbox: v1.38 .j3-fly.j3-suggestions cascade. */
+  .j3-tag-input > .j3-tag-input-suggestions {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    box-sizing: border-box;
+    width: max-content;
+    min-width: 0;
+    max-width: min(320px, calc(100vw - 12px));
+    max-height: calc(100dvh - 12px);
+    padding: var(--v5-size-option-inset);
+    overflow: hidden;
+    border: var(--v5-size-hair) solid var(--color-v5-control);
+    border-radius: 0;
+    background-color: var(--color-v5-canvas);
+    color: var(--color-v5-text);
+    box-shadow: none;
+    font-family: var(--v5-type-mono);
+    font-size: var(--v5-type-font-ui);
+    font-weight: 400;
+    line-height: calc(1.230769rem * 0.8125);
+    outline: none;
+  }
+  .j3-tag-input > .j3-tag-input-suggestions:not(:popover-open) { display: none; }
+  .j3-tag-input > .j3-tag-input-suggestions:popover-open {
+    display: flex;
+    flex-direction: column;
+    animation: j3-tag-input-in var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
+  }
+  .j3-tag-input > .j3-tag-input-suggestions > .j3-tag-input-scroll {
+    display: flex;
+    flex-direction: column;
+    flex: 0 1 auto;
+    min-height: 0;
+  }
+  .j3-tag-input > .j3-tag-input-suggestions .j3-scroll-area-viewport {
+    flex: 0 1 auto;
+    height: auto;
+    min-height: 0;
+  }
+  .j3-tag-input > .j3-tag-input-suggestions:not([data-sheet]) .j3-scroll-area-viewport {
+    max-height: min(240px, 48dvh);
+  }
+  .j3-tag-input > .j3-tag-input-suggestions[data-sheet] {
+    inset: auto 0 0;
+    margin: 0 auto;
+    width: min(100%, 38rem);
+    min-width: 0;
+    max-width: 100%;
+    padding: var(--v5-size-space-8) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    overscroll-behavior: contain;
+    translate: none !important;
+  }
+  .j3-tag-input > .j3-tag-input-suggestions[data-sheet]::backdrop {
+    background: var(--color-v5-backdrop);
+  }
+  .j3-tag-input > .j3-tag-input-suggestions > .j3-tag-input-scrim {
+    position: fixed;
+    inset: 0;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    pointer-events: auto;
+  }
+  .j3-tag-input > .j3-tag-input-suggestions:not([data-sheet]) > .j3-tag-input-scrim,
+  .j3-tag-input > .j3-tag-input-suggestions > .j3-tag-input-scrim:not(:popover-open) {
+    display: none;
+  }
+  .j3-tag-input .j3-tag-input-option {
+    display: flex;
+    align-items: center;
+    gap: var(--v5-size-space-4);
+    box-sizing: border-box;
+    width: 100%;
+    height: var(--v5-size-option-height);
+    min-width: 0;
+    margin: 0;
+    padding: var(--v5-size-space-4) var(--v5-size-space-8);
+    border: 0;
+    border-radius: 0;
+    appearance: none;
+    background-color: transparent;
+    color: var(--color-v5-text);
+    font: inherit;
+    text-align: start;
+    white-space: nowrap;
+    overflow: hidden;
+    cursor: pointer;
+    outline: none;
+    transition: background-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease),
+      color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
+  }
+  @media (hover: hover) {
+    .j3-tag-input .j3-tag-input-option:hover:not(:disabled) {
+      background-color: var(--color-v5-hover);
+      color: var(--color-v5-heading);
+    }
+  }
+  .j3-tag-input .j3-tag-input-option[aria-selected="true"] {
+    background-color: var(--color-v5-hover);
+    color: var(--color-v5-heading);
+    font-weight: 700;
+  }
+  .j3-tag-input .j3-tag-input-tick {
+    display: grid;
+    place-items: center;
+    flex: 0 0 var(--v5-size-check-slot);
+    color: var(--color-v5-heading);
+  }
+  .j3-tag-input .j3-tag-input-option-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .j3-tag-input > .j3-tag-input-suggestions.j3-tag-input-fly-leave-active {
+    transition: opacity var(--v5-motion-motion-regular) var(--v5-motion-motion-ease),
+      translate var(--v5-motion-motion-regular) var(--v5-motion-motion-ease);
+    pointer-events: none;
+  }
+  .j3-tag-input > .j3-tag-input-suggestions.j3-tag-input-fly-leave-to { opacity: 0; translate: 0 -4px; }
+  .j3-tag-input > .j3-tag-input-suggestions.j3-tag-input-fly-leave-to[data-side="above"] { translate: 0 4px; }
+  @keyframes j3-tag-input-in { from { opacity: 0; translate: 0 2px; } to { opacity: 1; translate: 0 0; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .j3-tag-input > .j3-tag-input-box,
+    .j3-tag-input .j3-tag-input-option,
+    .j3-tag-input > .j3-tag-input-suggestions.j3-tag-input-fly-leave-active { transition: none; }
+    .j3-tag-input > .j3-tag-input-suggestions:popover-open { animation: none; }
+  }
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-tag-input > .j3-tag-input-box,
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-tag-input .j3-tag-input-option,
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-tag-input > .j3-tag-input-suggestions.j3-tag-input-fly-leave-active { transition: none; }
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-tag-input > .j3-tag-input-suggestions:popover-open { animation: none; }
+}
