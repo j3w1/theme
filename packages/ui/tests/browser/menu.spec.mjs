@@ -391,7 +391,6 @@ test.describe("touch", () => {
       cursor: "not-allowed",
     });
     // Keyboard focus-visible inside the sheet matches v1.38 selected fill + -1 px inset focus ring.
-    await filterInput.press("ArrowDown");
     await expect(first).toBeFocused();
     await page.keyboard.press("ArrowDown");
     await expect(second).toBeFocused();

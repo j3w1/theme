@@ -236,7 +236,6 @@ watch(isOpen, (open) => {
   query.value = "";
   if (pendingCursor !== null) {
     setCursor(pendingCursor);
-    pendingCursor = null;
   } else if (props.open !== undefined) {
     setCursor(defaultCursor());
   }
@@ -323,6 +322,10 @@ onMounted(() => {
         doc.removeEventListener("focusin", onDocFocusin, true);
       });
     }
+    // The popover initially chooses the filter (desktop) or panel (touch).
+    // Arrow opens and phone sheets instead start on the roving command.
+    const focusCommand = pendingCursor !== null || coarse.value;
+    pendingCursor = null;
     const listEl = list.value;
     if (!listEl) return;
     const activeTarget = listEl.querySelector<HTMLElement>('[role="menuitem"][tabindex="0"]');
@@ -331,7 +334,9 @@ onMounted(() => {
     // mounts (after J3Menu's own watch), so re-apply revealItem on the next tick once the panel's mount settles.
     void nextTick(() => {
       if (!isOpen.value || list.value !== listEl) return;
-      revealItem(listEl.querySelector<HTMLElement>('[role="menuitem"][tabindex="0"]'));
+      const command = listEl.querySelector<HTMLElement>('[role="menuitem"][tabindex="0"]');
+      if (focusCommand) command?.focus({ preventScroll: true });
+      revealItem(command);
     });
   }, { immediate: true, flush: "post" });
 });

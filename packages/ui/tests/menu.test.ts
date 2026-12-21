@@ -1075,6 +1075,11 @@ describe("J3Menu", () => {
     await trigger.trigger("keydown", { key: "ArrowUp" });
     await nextTick();
     expect(wrapper.get('[role="menuitem"][tabindex="0"]').text()).toBe("Go to Last");
+    const commands = wrapper.findAll('[role="menuitem"]');
+    expect(document.activeElement).toBe(commands[1].element);
+    await commands[1].trigger("keydown", { key: "ArrowDown" });
+    await nextTick();
+    expect(document.activeElement).toBe(commands[0].element);
     wrapper.unmount();
   });
 
@@ -1131,7 +1136,7 @@ describe("J3Menu", () => {
     expect(longMenu.find(".j3-menu-search label").text()).toBe("Filter options");
     expect(longMenu.find('.j3-menu-search .j3-search-field-count span[aria-hidden="true"]').text()).toBe("6");
     expect(document.activeElement).not.toBe(input.element);
-    expect(document.activeElement).toBe(longMenu.get(".j3-popover-panel").element);
+    expect(document.activeElement).toBe(longMenu.get('[role="menuitem"]').element);
 
     // Filtering removes dividers, updates count, highlights matches, handles empty state, ArrowDown and Enter.
     await input.setValue("dup");

@@ -6,7 +6,7 @@ for (const component of ["j3menu", "j3select", "j3multiselect"]) {
     test.describe(component + (touch ? " sheet" : " desktop popup"), () => {
       test.use({ hasTouch: touch, viewport: { width: touch ? 412 : 1280, height: 800 } });
       test("A145 filters explicit searches and coarse lists of five or more", verification({
-        component, category: "keyboard", states: ["open", "filtered", "selected"],
+        component, category: "keyboard", states: touch ? ["open", "filtered", "selected"] : ["open", "closed"],
         variants: [touch ? "sheet" : "desktop"],
         note: "Live Chromium popovers with emulated pointer type. No physical keyboard or device claim.",
       }), async ({ page }) => {
@@ -33,6 +33,20 @@ for (const component of ["j3menu", "j3select", "j3multiselect"]) {
             }
           } else {
             await expect(panel.getByRole("textbox")).toHaveCount(0);
+          }
+          if (component === "j3menu") {
+            if (!touch && id === "explicit") await expect(input).toBeFocused();
+            else await expect(panel.getByRole("menuitem").first()).toBeFocused();
+            await page.keyboard.press("Escape");
+            await expect(panel).toBeHidden();
+            await trigger.press("ArrowUp");
+            await expect(panel.getByRole("menuitem").last()).toBeFocused();
+            await page.keyboard.press("ArrowDown");
+            await expect(panel.getByRole("menuitem").first()).toBeFocused();
+            await page.keyboard.press("Escape");
+            await expect(panel).toBeHidden();
+            await trigger.press("ArrowDown");
+            await expect(panel.getByRole("menuitem").first()).toBeFocused();
           }
           if (touch && id === "five") {
             await page.evaluate(() => { document.documentElement.style.fontSize = "12.8px"; });
