@@ -87,6 +87,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3RelativeTime: 6 * 1024, // measured 4838 B
   J3SkipLink: 3 * 1024, // measured 2563 B in hosted clean-install-proof (PR CI 50730312294 on 1d0089c1; +10 % = 2819.3 B, next KiB)
   J3Breadcrumbs: 9 * 1024, // measured 7911 B in hosted clean-install-proof (PR CI 50730312294 on 1d0089c1; +10 % = 8702.1 B, next KiB; includes J3Icon chevron path data and shared external-link/route-link primitives)
+  J3Prose: 27 * 1024, // measured 24909 B in hosted clean-install-proof (single import, gzip 9; exact-head run cited in PR; #207, +10 % = 27399.9 B, next KiB; composes J3Code -> J3Button, J3Icon, J3CopyButton, J3ScrollArea and J3Checkbox; +804 B A24.2 J3Checkbox in 485dc577, +100 B v5 shared primitives in 3e65cc32)
   J3Splitter: 3 * 1024, // measured 2471 B after v5's tree-shaking (+10 % = 2718 B, next KiB)
   J3Page: 16 * 1024, // measured 14554 B (+10 % = 16010 B, next KiB; includes J3ScrollArea for height and J3PageHeader's J3Badge -> J3Button + J3Icon)
   J3PageHeader: 10 * 1024, // measured 8516 B (+10 % = 9368 B, next KiB; count renders through J3Badge -> J3Button + J3Icon)
@@ -611,6 +612,8 @@ export default defineConfig({
       <J3Breadcrumbs :items="[{ label: 'Library', href: '#library' }, { label: 'Gallery', href: '#gallery' }, 'Workboard']" @select="(item) => item">
         <template #item="{ item }">{{ typeof item === "string" ? item : item.label }}</template>
       </J3Breadcrumbs>
+      <J3Prose :markdown="'## Notes\\n\\nRead [the guide](#guide) before you **print**.'" as="section" />
+      <J3Prose compact selectable="all"><p>Review the latest draft.</p></J3Prose>
       <J3Splitter :model-value="40" :min="20" :max="80" label="Resize the order list" stack @update:model-value="(value: number) => value"><template #first>Orders</template><template #second>Order 14</template></J3Splitter>
       <J3Page title="Batch review" description="5 orders awaiting sign-off" :count="5" :height="200" role="region" aria-label="Batch review">
         <template #actions><button type="button">Export</button></template>
@@ -773,6 +776,7 @@ import type { J3TextKind, J3TextProps, J3TextTone } from "@j3w1/ui";
 import type { J3RelativeTimeProps } from "@j3w1/ui";
 import type { J3SkipLinkProps } from "@j3w1/ui";
 import type { J3BreadcrumbItem, J3Breadcrumbs, J3BreadcrumbsProps, J3BreadcrumbsSlots } from "@j3w1/ui";
+import type { J3ProseElement, J3ProseProps } from "@j3w1/ui";
 import type { J3SplitterProps } from "@j3w1/ui";
 import type { J3PageProps } from "@j3w1/ui";
 import type { J3PageHeaderLevel, J3PageHeaderProps } from "@j3w1/ui";
@@ -1014,6 +1018,12 @@ export function renderBreadcrumbsItemSlot(breadcrumbs: InstanceType<typeof J3Bre
   const misspelled = breadcrumbs.$slots.item?.({ itme: breadcrumbItems[0] });
   return [valid, misspelled];
 }
+export const proseElement: J3ProseElement = "aside";
+export const proseProps: J3ProseProps = { markdown: "# Notes", compact: true, as: proseElement, selectable: "all" };
+// @ts-expect-error J3Prose renders only article, section, div, aside or main.
+export const proseScript: J3ProseProps = { as: "script" };
+// @ts-expect-error J3Prose markdown is a string.
+export const proseNode: J3ProseProps = { markdown: { innerHTML: "<b>x</b>" } };
 export const splitterProps: J3SplitterProps = { modelValue: 45, min: 25, max: 70, label: "Resize order list", stack: true };
 // @ts-expect-error J3Splitter takes its share as a number of percent.
 export const splitterText: J3SplitterProps = { modelValue: "45%" };

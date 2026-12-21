@@ -326,6 +326,11 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3Prose",
+      "id": "j3prose",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3Provider",
       "id": "j3provider",
       "import": "@j3w1/ui"
@@ -2208,6 +2213,17 @@
     "j3-progress-readout",
     "j3-progress-track",
     "j3-progress-track--determinate",
+    "j3-prose",
+    "j3-prose--compact",
+    "j3-prose-callout",
+    "j3-prose-callout-title",
+    "j3-prose-code",
+    "j3-prose-glyph",
+    "j3-prose-ink",
+    "j3-prose-link",
+    "j3-prose-out",
+    "j3-prose-table",
+    "j3-prose-task",
     "j3-provider",
     "j3-radio",
     "j3-radio-group",

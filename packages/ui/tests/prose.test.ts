@@ -1,0 +1,852 @@
+import { mount } from "@vue/test-utils";
+import { renderToString } from "@vue/server-renderer";
+import { createSSRApp, h, withDirectives } from "vue";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { afterEach, expect, it, vi } from "vitest";
+import UI, { J3Button, J3Checkbox, J3Code, J3CopyButton, J3Prose, J3Provider, J3Stack, vJ3Selectable } from "../src/index";
+import { safeUrl } from "../src/primitives/url";
+import { HOSTILE, SAMPLE } from "./prose-samples";
+
+afterEach(() => vi.restoreAllMocks());
+
+const ALLOWED_TAGS = new Set(["ARTICLE", "SECTION", "DIV", "ASIDE", "MAIN", "H1", "H2", "H3", "H4", "H5", "H6", "P", "STRONG", "EM", "CODE",
+  "WBR", "A", "SPAN", "svg", "path", "HR", "PRE", "BLOCKQUOTE", "TABLE", "THEAD", "TBODY", "TR", "TH", "TD", "UL", "OL", "LI",
+  "DIALOG", "BUTTON"]);
+
+/** Nothing executable: only the renderer's own elements, no event-handler attribute, every href accepted by the link rule. */
+export function assertInert(root: Element) {
+  for (const el of [root, ...root.querySelectorAll("*")]) {
+    expect(ALLOWED_TAGS.has(el.tagName), el.tagName).toBe(true);
+    for (const { name, value } of el.attributes) {
+      expect(name.toLowerCase().startsWith("on"), `${el.tagName} ${name}`).toBe(false);
+      expect(["src", "srcdoc", "formaction", "xlink:href", "action", "autofocus"].includes(name.toLowerCase()), name).toBe(false);
+      if (name === "style") expect(value).not.toMatch(/url\(|expression|javascript/i);
+    }
+    if (el.hasAttribute("href")) {
+      const href = el.getAttribute("href")!;
+      expect(el.tagName).toBe("A");
+      expect(safeUrl(href), href).toBe(href);
+    }
+  }
+}
+
+it("renders its default slot in an article with the content selection default", () => {
+  const wrapper = mount(J3Prose, { slots: { default: () => h("p", "Review the latest draft.") } });
+  expect(wrapper.element.tagName).toBe("ARTICLE");
+  expect(wrapper.classes()).toEqual(["j3-prose"]);
+  expect(wrapper.attributes("data-j3-cmp")).toBe("J3Prose");
+  expect(wrapper.attributes("data-j3-selectable")).toBe("true");
+  expect(wrapper.attributes("data-inline")).toBe("true");
+  expect(wrapper.element.innerHTML).toBe("<p>Review the latest draft.</p><!--v-if--><!--v-if-->");
+});
+
+it("sets compact, a closed list of outer elements and selectable", async () => {
+  const wrapper = mount(J3Prose, { props: { compact: true, as: "section", selectable: "all" }, slots: { default: () => "Note" } });
+  expect(wrapper.element.tagName).toBe("SECTION");
+  expect(wrapper.classes()).toEqual(["j3-prose", "j3-prose--compact"]);
+  expect(wrapper.attributes("data-j3-selectable")).toBe("all");
+  for (const as of ["div", "aside", "main"] as const) {
+    await wrapper.setProps({ as });
+    expect(wrapper.element.tagName).toBe(as.toUpperCase());
+  }
+  // Anything else falls back to article, so the element is never a script, iframe or form.
+  for (const as of ["script", "iframe", "form", "a", "svg"]) {
+    await wrapper.setProps({ as: as as "div" });
+    expect(wrapper.element.tagName).toBe("ARTICLE");
+  }
+});
+
+it("renders markdown in place of the slot, as Vue nodes in the v1.38 structure", () => {
+  const wrapper = mount(J3Prose, { props: { markdown: SAMPLE }, slots: { default: () => "slot text" } });
+  const el = wrapper.element;
+  expect(wrapper.text()).not.toContain("slot text");
+  expect([...el.children].map((child) => child.tagName)).toEqual(["H2", "P", "UL", "BLOCKQUOTE", "DIV", "DIV", "DIV"]);
+  expect(el.children[4]!.classList.contains("j3-code")).toBe(true);
+  expect(el.children[4]!.classList.contains("j3-prose-code")).toBe(true);
+  expect(el.children[5]!.classList.contains("j3-prose-table")).toBe(true);
+  expect(el.children[6]!.classList.contains("j3-prose-callout")).toBe(true);
+  expect(el.querySelector("h2")!.textContent).toBe("Packing notes");
+  expect(el.querySelector("p strong")!.textContent).toBe("one label");
+  expect(el.querySelector("p em")!.textContent).toBe("one mark");
+  const [anchor, external] = el.querySelectorAll("a");
+  expect(anchor!.outerHTML).toBe('<a class="j3-prose-link" href="#j3barcodelabel"><span class="j3-prose-ink">the label guide</span></a>');
+  expect(external!.getAttribute("href")).toBe("https://www.1688.com/");
+  expect(external!.getAttribute("target")).toBe("_blank");
+  expect(external!.getAttribute("rel")).toBe("noopener noreferrer");
+  expect(external!.getAttribute("aria-label")).toBe("1688 seller page (opens in new tab)");
+  expect(external!.querySelector("svg.j3-prose-out")!.getAttribute("aria-hidden")).toBe("true");
+  const inlineCode = el.querySelector("li code")!;
+  expect(inlineCode.textContent).toBe("40 × 20 mm");
+  expect(inlineCode.getAttribute("role")).toBe("button");
+  expect(inlineCode.getAttribute("tabindex")).toBe("0");
+  expect(inlineCode.hasAttribute("data-copy-chip")).toBe(true);
+  const code = el.querySelector(".j3-code")!;
+  expect(code.getAttribute("data-j3-cmp")).toBe("J3Code");
+  expect(code.getAttribute("data-lang")).toBe("shell");
+  expect(code.querySelector(".j3-code-label")!.textContent).toBe("shell");
+  expect(code.querySelector(".j3-scroll-area-viewport")!.getAttribute("aria-label")).toBe("shell");
+  expect(code.querySelector("pre > code")!.textContent).toBe("pnpm add @j3w1/ui");
+  expect([...code.querySelectorAll("pre > code > *")].map((line) => line.className)).toEqual(["j3-code-line"]);
+  expect(code.querySelector(".j3-code-wrap")).not.toBeNull();
+  expect(code.querySelector(".j3-code-screen")).not.toBeNull();
+  expect(code.querySelector(".j3-copy-button")).not.toBeNull();
+  const table = el.querySelector(".j3-prose-table")!;
+  expect(table.querySelector(".j3-scroll-area-viewport")!.getAttribute("aria-label")).toBe("Markdown table");
+  expect([...table.querySelectorAll("th")].map((cell) => cell.textContent)).toEqual(["Size", "Use"]);
+  expect([...table.querySelectorAll("tbody tr")].map((row) => row.textContent)).toEqual(["40 × 20Product", "100 × 70Carton"]);
+  const callout = el.querySelector(".j3-prose-callout")!;
+  expect(callout.getAttribute("data-callout")).toBe("warning");
+  expect(callout.querySelector(".j3-prose-callout-title")!.textContent).toBe("▲Before you print");
+  expect(callout.querySelector(".j3-prose-glyph")!.getAttribute("aria-hidden")).toBe("true");
+  expect(callout.querySelector(":scope > p")!.textContent).toBe("Load the 40 mm roll.");
+  assertInert(el);
+});
+
+it("draws the tip glyph with the idea icon, path code with break points, and task items with readonly J3Checkbox controls", () => {
+  const wrapper = mount(J3Prose, { props: { markdown: "> [!tip]\n> Hint\n\nSee `packages/ui/src/index.ts`.\n\n- [x] Done\n- [ ] Open" } });
+  const el = wrapper.element;
+  expect(el.querySelector(".j3-prose-callout-title .j3-icon.j3-prose-glyph svg")).not.toBeNull();
+  expect(el.querySelector(".j3-prose-callout-title")!.textContent).toBe("Tip");
+  const path = el.querySelector("code[data-path]")!;
+  expect(path.textContent).toBe("packages/ui/src/index.ts");
+  expect(path.querySelectorAll("wbr")).toHaveLength(4);
+  const boxes = [...(el as HTMLElement).querySelectorAll<HTMLButtonElement>('li.j3-prose-task .j3-checkbox button[role="checkbox"]')];
+  expect(boxes.map((box) => [box.getAttribute("aria-checked"), box.getAttribute("aria-readonly"), box.disabled])).toEqual([
+    ["true", "true", false],
+    ["false", "true", false],
+  ]);
+  expect(el.querySelectorAll("li.j3-prose-task input")).toHaveLength(0);
+});
+
+it("renders fenced code blocks through a real J3Code instance with its public API (A25.3(c))", () => {
+  const wrapper = mount(J3Prose, { props: { markdown: SAMPLE } });
+  const codeComponent = wrapper.findComponent(J3Code);
+  expect(codeComponent.exists()).toBe(true);
+  expect(codeComponent.props("lang")).toBe("shell");
+  expect(codeComponent.props("label")).toBe("shell");
+  expect(codeComponent.props("language")).toBeUndefined();
+  expect(codeComponent.props("text")).toBe("pnpm add @j3w1/ui");
+  expect(codeComponent.props("copyable")).toBe(true);
+  expect(codeComponent.attributes("data-j3-cmp")).toBe("J3Code");
+  expect(codeComponent.find(".j3-code-label").text()).toBe("shell");
+  expect(codeComponent.find(".j3-code-wrap").exists()).toBe(true);
+  expect(codeComponent.find(".j3-code-screen").exists()).toBe(true);
+  expect(codeComponent.find(".j3-copy-button").exists()).toBe(true);
+});
+
+it("renders Markdown task items through J3Checkbox in readonly mode and deletes the disabled native input fallback (A24.2)", async () => {
+  const wrapper = mount(J3Prose, { props: { markdown: "- [x] Done task\n- [ ] Open task" } });
+  const checkboxes = wrapper.findAllComponents(J3Checkbox);
+  expect(checkboxes).toHaveLength(2);
+  expect(checkboxes.map((box) => [box.props("modelValue"), box.props("readonly"), box.props("disabled")])).toEqual([
+    [true, true, false],
+    [false, true, false],
+  ]);
+  expect(wrapper.element.querySelectorAll("input")).toHaveLength(0);
+  const controls = wrapper.findAll('li.j3-prose-task button[role="checkbox"]');
+  expect(controls).toHaveLength(2);
+  expect(controls.map((btn) => [btn.attributes("aria-checked"), btn.attributes("aria-readonly"), btn.attributes("disabled"), btn.attributes("aria-label")])).toEqual([
+    ["true", "true", undefined, "Done task"],
+    ["false", "true", undefined, "Open task"],
+  ]);
+  await controls[0]!.trigger("click");
+  await controls[1]!.trigger("click");
+  expect(controls.map((btn) => btn.attributes("aria-checked"))).toEqual(["true", "false"]);
+  expect(checkboxes[0]!.emitted("update:modelValue")).toBeUndefined();
+  expect(checkboxes[1]!.emitted("update:modelValue")).toBeUndefined();
+  const dir = path.dirname(fileURLToPath(import.meta.url));
+  const proseCss = readFileSync(path.resolve(dir, "../src/styles/components/j3prose.css"), "utf8");
+  expect(proseCss).not.toContain(".j3-prose-task > input");
+  expect(proseCss).not.toContain("appearance: auto");
+  expect(proseCss).not.toContain("accent-color:");
+  // Prose never restyles J3Checkbox or its internals.
+  const rules = parseProseCss();
+  const checkboxEl = wrapper.element.querySelector(".j3-checkbox")!;
+  const controlEl = wrapper.element.querySelector(".j3-checkbox-control")!;
+  const boxEl = wrapper.element.querySelector(".j3-checkbox-box")!;
+  expect(matchingProseRules(checkboxEl, rules)).toEqual([]);
+  expect(matchingProseRules(controlEl, rules)).toEqual([]);
+  expect(matchingProseRules(boxEl, rules)).toEqual([]);
+});
+
+it("draws each fenced code line as its own line and keeps the code's text exactly, newlines included", () => {
+  const source = "const a = 1;\n  indented <b>\n\nlast";
+  const wrapper = mount(J3Prose, { props: { markdown: "```ts\n" + source + "\n```" } });
+  const code = wrapper.element.querySelector("pre > code")!;
+  const lines = [...code.children];
+  expect(lines.map((line) => [line.tagName, line.className])).toEqual(Array.from({ length: 4 }, () => ["SPAN", "j3-code-line"]));
+  expect(lines.map((line) => line.textContent)).toEqual(["const a = 1;\n", "  indented <b>\n", "\n", "last"]);
+  expect(code.textContent).toBe(source);
+  expect(code.querySelectorAll("b")).toHaveLength(0);
+});
+
+it("renders an empty tree for empty markdown and switches between slot and markdown", async () => {
+  const wrapper = mount(J3Prose, { props: { markdown: "" }, slots: { default: () => "slot text" } });
+  expect(wrapper.element.children).toHaveLength(0);
+  expect(wrapper.text()).toBe("");
+  await wrapper.setProps({ markdown: undefined });
+  expect(wrapper.text()).toBe("slot text");
+  await wrapper.setProps({ markdown: "# Now" });
+  expect(wrapper.element.querySelector("h1")?.outerHTML).toBe("<h1>Now</h1>");
+});
+
+it("lets nothing executable through: raw HTML, unsafe links and controls stay text", () => {
+  const wrapper = mount(J3Prose, { props: { markdown: HOSTILE }, attachTo: document.body });
+  const el = wrapper.element;
+  assertInert(el);
+  expect(el.querySelectorAll("script, iframe, img, object, embed, style, link, form, math, use")).toHaveLength(0);
+  expect([...el.querySelectorAll("svg")].filter((svg) => !svg.classList.contains("j3-prose-out") && !svg.closest(".j3-code-actions") && !svg.closest(".j3-checkbox-box"))).toHaveLength(0);
+  // Raw markup reads as its own text.
+  for (const raw of ["<script>window.__pwned = 1</script>", "<img src=x onerror=\"window.__pwned = 1\">", "<svg onload=\"window.__pwned = 1\">"]) {
+    expect(el.textContent).toContain(raw);
+  }
+  // Refused links keep their label as plain text, never a link.
+  const hrefs = [...el.querySelectorAll("a")].map((a) => a.getAttribute("href"));
+  expect(hrefs).toEqual([
+    "&#106;avascript:window.__pwned=1", "javascript&colon;window.__pwned=1", "%6Aavascript:x",
+    "https://en.wikipedia.org/wiki/Code_128_(barcode)", "https://x.y/\"onmouseover=\"alert(1)",
+  ]);
+  for (const label of ["js", "JS", "data", "vb", "edge", "inner", "net", "back"]) {
+    expect([...el.querySelectorAll("a")].some((a) => a.textContent === label), label).toBe(false);
+    expect(el.textContent).toContain(label);
+  }
+  expect(el.textContent).toContain("[unbalanced](https://a.b/(c)");
+  expect(el.textContent).toContain("[deep](/a(b(c(d(e)))))");
+  expect(el.textContent).not.toMatch(/[\u0000-\u0008\u000b-\u001f\u007f]/);
+  expect(el.querySelector(".j3-code")!.getAttribute("data-lang")).toBe("html");
+  expect((window as unknown as { __pwned?: number }).__pwned).toBeUndefined();
+  wrapper.unmount();
+});
+
+it("renders on the server without window and hydrates without mismatch warnings", async () => {
+  const tree = () => h(J3Provider, null, () => [
+    h(J3Prose, { markdown: SAMPLE }),
+    h(J3Prose, { compact: true, as: "section" }, () => h("p", "Review the latest draft.")),
+    h(J3Prose, { markdown: HOSTILE }),
+  ]);
+  vi.stubGlobal("window", undefined);
+  expect(typeof window).toBe("undefined");
+  const html = await renderToString(createSSRApp(tree).use(UI));
+  vi.unstubAllGlobals();
+  expect(html).toContain('<article class="j3-prose" data-j3-cmp="J3Prose" data-inline="true" data-j3-selectable="true"><!--[--><h2>Packing notes</h2>');
+  expect(html).toContain('<section class="j3-prose j3-prose--compact" data-j3-cmp="J3Prose" data-inline="true" data-j3-selectable="true"><!--[--><p>Review the latest draft.</p><!--]-->');
+  expect(html).toContain("&lt;script&gt;window.__pwned = 1&lt;/script&gt;");
+  expect(html).not.toMatch(/<(script|img|iframe|object|embed|style|link|form|math)\b/i);
+  // The server HTML, parsed, holds the same inert elements as the client render.
+  const parsed = document.createElement("template");
+  parsed.innerHTML = html;
+  for (const prose of parsed.content.querySelectorAll(".j3-prose")) assertInert(prose);
+  expect(html).toContain('href="&amp;#106;avascript:window.__pwned=1"');
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  const host = document.body.appendChild(document.createElement("div"));
+  host.innerHTML = html;
+  const app = createSSRApp(tree).use(UI);
+  app.mount(host);
+  expect(warn.mock.calls.filter((args) => String(args[0]).includes("Hydration"))).toEqual([]);
+  expect(host.querySelectorAll(".j3-prose")).toHaveLength(3);
+  for (const prose of host.querySelectorAll(".j3-prose")) assertInert(prose);
+  app.unmount();
+  host.remove();
+});
+
+it("delegates fenced-code styling to J3Code without interim code-block frame rules in j3prose.css (A25.3(c))", () => {
+  const dir = path.dirname(fileURLToPath(import.meta.url));
+  const proseCss = readFileSync(path.resolve(dir, "../src/styles/components/j3prose.css"), "utf8");
+  expect(proseCss).not.toContain(".j3-prose-code-bar");
+  expect(proseCss).not.toContain(".j3-prose-code-label");
+  expect(proseCss).not.toContain(".j3-prose-code-line");
+  expect(proseCss).not.toContain("margin-block-end: 14px");
+  const codeCss = readFileSync(path.resolve(dir, "../src/styles/components/j3code.css"), "utf8");
+  const from = codeCss.indexOf(".j3-code > .j3-code-bar {");
+  expect(from).toBeGreaterThan(-1);
+  const rule = codeCss.slice(from, codeCss.indexOf("}", from));
+  expect(rule).toContain("background-color: var(--color-v5-strip);");
+  expect(rule).not.toContain("--color-v5-hover");
+});
+
+interface ParsedRule {
+  selector: string;
+  body: string;
+  scope?: { root: string; limit?: string };
+  media?: string;
+}
+
+/** Splits a CSS selector list or argument list on top-level commas, respecting parentheses and quotes. */
+function splitTopLevel(input: string, sep = ","): string[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let quote = "";
+  let start = 0;
+  for (let i = 0; i < input.length; i++) {
+    const ch = input[i];
+    if (quote) {
+      if (ch === "\\" ) { i++; continue; }
+      if (ch === quote) quote = "";
+      continue;
+    }
+    if (ch === '"' || ch === "'") { quote = ch; continue; }
+    if (ch === "(" || ch === "[") depth++;
+    else if (ch === ")" || ch === "]") depth--;
+    else if (ch === sep && depth === 0) {
+      parts.push(input.slice(start, i).trim());
+      start = i + 1;
+    }
+  }
+  const tail = input.slice(start).trim();
+  if (tail) parts.push(tail);
+  return parts;
+}
+
+/** Parses j3prose.css into flat rules with their enclosing @scope and @media headers. */
+function parseProseCss(): ParsedRule[] {
+  const raw = readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../src/styles/components/j3prose.css"), "utf8")
+    .replace(/\/\*[\s\S]*?\*\//g, "");
+  const rules: ParsedRule[] = [];
+  function walk(text: string, ctx: { scope?: { root: string; limit?: string }; media?: string }) {
+    let i = 0;
+    while (i < text.length) {
+      while (i < text.length && /\s/.test(text[i])) i++;
+      if (i >= text.length) break;
+      const start = i;
+      let quote = "";
+      let paren = 0;
+      while (i < text.length) {
+        const ch = text[i];
+        if (quote) { if (ch === "\\") { i += 2; continue; } if (ch === quote) quote = ""; i++; continue; }
+        if (ch === '"' || ch === "'") { quote = ch; i++; continue; }
+        if (ch === "(" || ch === "[") paren++;
+        else if (ch === ")" || ch === "]") paren--;
+        else if ((ch === "{" || ch === ";") && paren === 0) break;
+        i++;
+      }
+      if (i >= text.length) break;
+      const header = text.slice(start, i).trim();
+      if (text[i] === ";") { i++; continue; }
+      let depth = 1;
+      const bodyStart = ++i;
+      while (i < text.length && depth > 0) {
+        const ch = text[i];
+        if (quote) { if (ch === "\\") { i += 2; continue; } if (ch === quote) quote = ""; i++; continue; }
+        if (ch === '"' || ch === "'") { quote = ch; i++; continue; }
+        if (ch === "{") depth++;
+        else if (ch === "}") depth--;
+        i++;
+      }
+      const body = text.slice(bodyStart, i - 1).trim();
+      if (header.startsWith("@layer")) {
+        walk(body, ctx);
+      } else if (header.startsWith("@media")) {
+        walk(body, { ...ctx, media: header.slice("@media".length).trim() });
+      } else if (header.startsWith("@scope")) {
+        const rest = header.slice("@scope".length).trim();
+        const toIdx = rest.indexOf(") to (");
+        const scope = toIdx >= 0
+          ? { root: rest.slice(1, toIdx).trim(), limit: rest.slice(toIdx + ") to (".length, -1).trim() }
+          : { root: rest.slice(1, -1).trim() };
+        walk(body, { ...ctx, scope });
+      } else if (header && !header.startsWith("@")) {
+        rules.push({ selector: header, body, ...ctx });
+      }
+    }
+  }
+  walk(raw, {});
+  return rules;
+}
+
+/** Exact Selectors Level 4 matcher supporting combinators inside :is/:where/:not, :scope, and pseudo-class states. */
+function matchesComplex(el: Element, selectorList: string, opts: { scopeRoot?: Element; pseudos?: Set<string> } = {}): boolean {
+  return splitTopLevel(selectorList, ",").some((sel) => matchesSingleComplex(el, sel, opts));
+}
+
+function tokenizeComplex(sel: string): Array<{ type: "comb"; value: " " | ">" | "+" } | { type: "compound"; value: string }> {
+  const tokens: Array<{ type: "comb"; value: " " | ">" | "+" } | { type: "compound"; value: string }> = [];
+  let i = 0;
+  const n = sel.length;
+  const pushComb = (c: " " | ">" | "+") => {
+    const prev = tokens[tokens.length - 1];
+    if (!prev) return;
+    if (prev.type === "comb") { if (c !== " ") prev.value = c; }
+    else tokens.push({ type: "comb", value: c });
+  };
+  while (i < n) {
+    if (/\s/.test(sel[i])) {
+      while (i < n && /\s/.test(sel[i])) i++;
+      pushComb(" ");
+      continue;
+    }
+    if (sel[i] === ">" || sel[i] === "+") {
+      pushComb(sel[i] as ">" | "+");
+      i++;
+      continue;
+    }
+    const start = i;
+    let depth = 0;
+    let quote = "";
+    while (i < n) {
+      const ch = sel[i];
+      if (quote) { if (ch === "\\") { i += 2; continue; } if (ch === quote) quote = ""; i++; continue; }
+      if (ch === '"' || ch === "'") { quote = ch; i++; continue; }
+      if (ch === "(" || ch === "[") depth++;
+      else if (ch === ")" || ch === "]") depth--;
+      else if (depth === 0 && (/\s/.test(ch) || ch === ">" || ch === "+")) break;
+      i++;
+    }
+    tokens.push({ type: "compound", value: sel.slice(start, i) });
+  }
+  if (tokens[tokens.length - 1]?.type === "comb") tokens.pop();
+  return tokens;
+}
+
+function matchesSingleComplex(el: Element, sel: string, opts: { scopeRoot?: Element; pseudos?: Set<string> }): boolean {
+  const tokens = tokenizeComplex(sel.trim());
+  if (!tokens.length) return false;
+  const check = (node: Element, idx: number): boolean => {
+    const tok = tokens[idx];
+    if (tok.type !== "compound" || !matchesCompound(node, tok.value, opts)) return false;
+    if (idx === 0) return true;
+    const comb = tokens[idx - 1];
+    if (comb.type !== "comb") return false;
+    if (comb.value === ">") return node.parentElement ? check(node.parentElement, idx - 2) : false;
+    if (comb.value === "+") return node.previousElementSibling ? check(node.previousElementSibling, idx - 2) : false;
+    for (let p = node.parentElement; p; p = p.parentElement) {
+      if (check(p, idx - 2)) return true;
+    }
+    return false;
+  };
+  return check(el, tokens.length - 1);
+}
+
+function matchesCompound(el: Element, compound: string, opts: { scopeRoot?: Element; pseudos?: Set<string> }): boolean {
+  let i = 0;
+  const n = compound.length;
+  while (i < n) {
+    if (compound[i] === "*") { i++; continue; }
+    if (compound[i] === ".") {
+      const start = ++i;
+      while (i < n && /[A-Za-z0-9_-]/.test(compound[i])) i++;
+      if (!el.classList.contains(compound.slice(start, i))) return false;
+      continue;
+    }
+    if (compound[i] === "[") {
+      const start = ++i;
+      let quote = "";
+      while (i < n && (quote || compound[i] !== "]")) {
+        if (quote) { if (compound[i] === quote) quote = ""; }
+        else if (compound[i] === '"' || compound[i] === "'") quote = compound[i];
+        i++;
+      }
+      const expr = compound.slice(start, i).trim();
+      i++;
+      const eq = expr.indexOf("=");
+      if (eq < 0) {
+        if (!el.hasAttribute(expr)) return false;
+      } else {
+        const rawAttr = expr.slice(0, eq).trim();
+        const val = expr.slice(eq + 1).trim().replace(/^["']|["']$/g, "");
+        if (rawAttr.endsWith("~")) {
+          const attr = rawAttr.slice(0, -1).trim();
+          if (!(el.getAttribute(attr) ?? "").split(/\s+/).includes(val)) return false;
+        } else {
+          if (el.getAttribute(rawAttr) !== val) return false;
+        }
+      }
+      continue;
+    }
+    if (compound[i] === ":") {
+      if (compound[i + 1] === ":") return false; // pseudo-element rule does not match an element directly
+      const start = ++i;
+      while (i < n && /[A-Za-z0-9_-]/.test(compound[i])) i++;
+      const name = compound.slice(start, i);
+      let arg: string | null = null;
+      if (compound[i] === "(") {
+        let depth = 1;
+        const argStart = ++i;
+        let quote = "";
+        while (i < n && depth > 0) {
+          const ch = compound[i];
+          if (quote) { if (ch === quote) quote = ""; }
+          else if (ch === '"' || ch === "'") quote = ch;
+          else if (ch === "(") depth++;
+          else if (ch === ")") depth--;
+          i++;
+        }
+        arg = compound.slice(argStart, i - 1).trim();
+      }
+      if (name === "scope") {
+        if (opts.scopeRoot && el !== opts.scopeRoot) return false;
+      } else if (name === "first-child") {
+        if (el.previousElementSibling !== null) return false;
+      } else if (name === "last-child") {
+        if (el.nextElementSibling !== null) return false;
+      } else if (name === "is" || name === "where") {
+        if (!arg || !matchesComplex(el, arg, opts)) return false;
+      } else if (name === "not") {
+        if (!arg || matchesComplex(el, arg, opts)) return false;
+      } else if (name === "hover" || name === "focus" || name === "focus-visible" || name === "active") {
+        if (!opts.pseudos?.has(name)) return false;
+      } else {
+        return false;
+      }
+      continue;
+    }
+    const start = i;
+    while (i < n && /[A-Za-z0-9_-]/.test(compound[i])) i++;
+    const tag = compound.slice(start, i);
+    if (!tag || el.tagName.toLowerCase() !== tag.toLowerCase()) return false;
+  }
+  return true;
+}
+
+/** Returns all rules in j3prose.css matching `el` under the optional media and pseudo-class filters. */
+function matchingProseRules(
+  el: Element,
+  rules: ParsedRule[],
+  opts: { media?: string; pseudos?: string[] } = {},
+): ParsedRule[] {
+  const pseudos = new Set(opts.pseudos ?? []);
+  return rules.filter((rule) => {
+    if ((rule.media ?? undefined) !== opts.media) return false;
+    if (rule.scope) {
+      let scopeRoot: Element | null = null;
+      for (let node: Element | null = el; node; node = node.parentElement) {
+        if (matchesComplex(node, rule.scope.root)) { scopeRoot = node; break; }
+      }
+      if (!scopeRoot) return false;
+      if (rule.scope.limit) {
+        for (let node: Element | null = el; node && node !== scopeRoot; node = node.parentElement) {
+          if (matchesComplex(node, rule.scope.limit, { scopeRoot })) return false;
+        }
+      }
+      return matchesComplex(el, rule.selector, { scopeRoot, pseudos });
+    }
+    return matchesComplex(el, rule.selector, { pseudos });
+  });
+}
+
+it("excludes nested J3Button and component roots from prose flow margins while keeping prose tables (A23, finding 1)", async () => {
+  const rules = parseProseCss();
+  const wrapper = mount(() => h("div", [
+    h(J3Prose, { id: "nested-prose" }, () => [
+      h("p", { id: "lead" }, "Lead paragraph."),
+      h(J3Button, { id: "nested-btn", variant: "primary" }, () => [h("strong", "Save"), " ", h("code", "pnpm")]),
+      h(J3CopyButton, { id: "nested-copy", value: "pnpm add @j3w1/ui" }),
+      h(J3Stack, { id: "nested-stack" }, () => h("p", "Stack text.")),
+      h(J3Code, { id: "nested-code", lang: "ts", label: "slotted.ts", text: "const x = 1;" }),
+      h("p", { id: "after" }, "After components."),
+    ]),
+    h(J3Prose, { id: "md-table-prose", markdown: "Intro.\n\n```shell\npnpm add @j3w1/ui\n```\n\n| A | B |\n| --- | --- |\n| 1 | 2 |" }),
+    h(J3Button, { id: "outside-btn", variant: "primary" }, () => [h("strong", "Save"), " ", h("code", "pnpm")]),
+  ]), { global: { plugins: [UI] } });
+  const marginRules = (el: Element) => matchingProseRules(el, rules).filter((r) => /\bmargin/.test(r.body));
+  const nestedBtn = wrapper.element.querySelector("#nested-btn")!;
+  const outsideBtn = wrapper.element.querySelector("#outside-btn")!;
+  expect(marginRules(nestedBtn)).toEqual(marginRules(outsideBtn));
+  expect(marginRules(nestedBtn)).toEqual([]);
+  expect(marginRules(wrapper.element.querySelector("#nested-copy")!)).toEqual([]);
+  expect(marginRules(wrapper.element.querySelector("#nested-stack")!)).toEqual([]);
+  expect(marginRules(wrapper.element.querySelector("#nested-code")!)).toEqual([]);
+  // Component internals remain outside the @scope boundary.
+  expect(matchingProseRules(nestedBtn.querySelector("strong")!, rules)).toEqual([]);
+  expect(matchingProseRules(nestedBtn.querySelector("code")!, rules)).toEqual([]);
+  expect(matchingProseRules(wrapper.element.querySelector("#nested-copy code")!, rules)).toEqual([]);
+  expect(matchingProseRules(wrapper.element.querySelector("#nested-code pre")!, rules)).toEqual([]);
+  expect(matchingProseRules(wrapper.element.querySelector("#md-table-prose .j3-code pre")!, rules)).toEqual([]);
+  expect(matchingProseRules(wrapper.element.querySelector("#md-table-prose .j3-code code")!, rules)).toEqual([]);
+  // Prose siblings, Markdown tables and Markdown fenced code blocks still receive the 12 px flow margin.
+  expect(marginRules(wrapper.element.querySelector("#after")!).some((r) => r.body.includes("margin-block-start: var(--_j3-prose-flow)"))).toBe(true);
+  expect(marginRules(wrapper.element.querySelector("#md-table-prose .j3-prose-table")!).some((r) => r.body.includes("margin-block-start: var(--_j3-prose-flow)"))).toBe(true);
+  expect(marginRules(wrapper.element.querySelector("#md-table-prose .j3-prose-code")!).some((r) => r.body.includes("margin-block-start: var(--_j3-prose-flow)"))).toBe(true);
+  wrapper.unmount();
+});
+
+it("keeps prose link styling, underline, A14 focus ring and phone rules on v-j3-selectable slotted links (finding 2)", async () => {
+  const rules = parseProseCss();
+  const select = (node: ReturnType<typeof h>, value: unknown) => withDirectives(node, [[vJ3Selectable, value]]);
+  const tree = () => h(J3Prose, null, () => [
+    h("p", [
+      h("a", { id: "plain-a", href: "#plain" }, "Plain"),
+      " ",
+      select(h("a", { id: "dir-a", href: "#dir" }, "Dir"), false),
+      " ",
+      select(h("a", { id: "custom-a", class: "custom-card-link", href: "#custom" }, "Custom"), false),
+      " ",
+      select(h("a", { id: "md-dir-a", class: "j3-prose-link", href: "#md" }, [h("span", { class: "j3-prose-ink" }, "MD")]), false),
+    ]),
+    h("ul", [
+      h("li", [
+        h("a", { id: "li-plain-a", href: "#li-plain" }, "Plain"),
+        " ",
+        select(h("a", { id: "li-dir-a", href: "#li-dir" }, "Dir"), "all"),
+      ]),
+    ]),
+  ]);
+  const ssrHtml = await renderToString(createSSRApp(tree).use(UI));
+  expect(ssrHtml).toContain('class="j3-selectable" data-j3-selectable="false"');
+  const wrapper = mount(tree, { global: { plugins: [UI] } });
+  const plainA = wrapper.element.querySelector("#plain-a")!;
+  const dirA = wrapper.element.querySelector("#dir-a")!;
+  const customA = wrapper.element.querySelector("#custom-a")!;
+  const mdDirA = wrapper.element.querySelector("#md-dir-a")!;
+  const liPlainA = wrapper.element.querySelector("#li-plain-a")!;
+  const liDirA = wrapper.element.querySelector("#li-dir-a")!;
+  expect(dirA.getAttribute("class")).toBe("j3-selectable");
+  // Rest, hover, active, A14 focus-visible, phone/narrow media and forced-colors all match identically.
+  for (const state of [
+    {},
+    { pseudos: ["hover"] },
+    { pseudos: ["focus"] },
+    { pseudos: ["active"] },
+    { pseudos: ["focus-visible"] },
+    { media: "(pointer: coarse), (max-width: 800px)" },
+    { media: "(forced-colors: active)" },
+  ]) {
+    expect(matchingProseRules(dirA, rules, state), JSON.stringify(state)).toEqual(matchingProseRules(plainA, rules, state));
+  }
+  expect(matchingProseRules(dirA, rules).some((r) => r.body.includes("color: var(--_j3-prose-link)"))).toBe(true);
+  expect(matchingProseRules(dirA, rules).some((r) => r.body.includes("background-image: linear-gradient"))).toBe(true);
+  expect(matchingProseRules(dirA, rules, { pseudos: ["focus-visible"] }).some((r) => r.body.includes("outline: var(--_j3-prose-ring) solid var(--_j3-prose-focus)"))).toBe(true);
+  expect(matchingProseRules(dirA, rules, { media: "(pointer: coarse), (max-width: 800px)" }).some((r) => r.body.includes("padding: 0"))).toBe(true);
+  expect(matchingProseRules(liDirA, rules, { media: "(pointer: coarse), (max-width: 800px)" })).toEqual(
+    matchingProseRules(liPlainA, rules, { media: "(pointer: coarse), (max-width: 800px)" }),
+  );
+  // A custom-classed link with v-j3-selectable is not hijacked; a Markdown .j3-prose-link with v-j3-selectable is not double-underlined.
+  expect(matchingProseRules(customA, rules)).toEqual([]);
+  expect(matchingProseRules(mdDirA, rules).some((r) => r.body.includes("background-image: linear-gradient"))).toBe(false);
+  wrapper.unmount();
+});
+
+it("applies the inline code chip to a direct v-j3-selectable code child and clears it inside a plain anchor (v1.38 html:3181, 3197; finding 3)", async () => {
+  const rules = parseProseCss();
+  const select = (node: ReturnType<typeof h>, value: unknown) => withDirectives(node, [[vJ3Selectable, value]]);
+  const tree = () => h(J3Prose, null, () => [
+    select(h("code", { id: "direct-code" }, "INV-123"), "all"),
+    h("p", [
+      h("a", { id: "plain-anchor", href: "#ref" }, [h("code", { id: "linked-code" }, "token")]),
+      " ",
+      select(h("a", { id: "dir-anchor", href: "#ref2" }, [h("code", { id: "dir-linked-code" }, "token2")]), false),
+    ]),
+    h("pre", [h("code", { id: "pre-code" }, "const x = 1;")]),
+  ]);
+  const ssrHtml = await renderToString(createSSRApp(tree).use(UI));
+  expect(ssrHtml).toContain('<code id="direct-code" class="j3-selectable" data-j3-selectable="all">INV-123</code>');
+  const wrapper = mount(tree, { global: { plugins: [UI] } });
+  const directCode = wrapper.element.querySelector("#direct-code")!;
+  const linkedCode = wrapper.element.querySelector("#linked-code")!;
+  const dirLinkedCode = wrapper.element.querySelector("#dir-linked-code")!;
+  const preCode = wrapper.element.querySelector("#pre-code")!;
+  const hasChip = (el: Element) => matchingProseRules(el, rules).some((r) => r.body.includes("box-shadow: inset 0 0 0 var(--_j3-prose-ring) var(--_j3-prose-code-frame)"));
+  const hasReset = (el: Element) => matchingProseRules(el, rules).some((r) => r.body.includes("padding: 0; background: none; box-shadow: none; color: inherit;"));
+  expect(hasChip(directCode)).toBe(true);
+  expect(hasReset(directCode)).toBe(false);
+  expect(hasChip(linkedCode)).toBe(true);
+  expect(hasReset(linkedCode)).toBe(true);
+  expect(hasChip(dirLinkedCode)).toBe(true);
+  expect(hasReset(dirLinkedCode)).toBe(true);
+  expect(hasChip(preCode)).toBe(false);
+  expect(hasReset(preCode)).toBe(false);
+  wrapper.unmount();
+});
+
+it("classifies the 4 desktop w412 s2 out-of-bounds captures as not comparable and 1600 px as not compared yet without hiding comparable failures (A99)", async () => {
+  const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+  const exclusionsPath = path.join(pkgRoot, "tests/parity/j3prose-exclusions.json");
+  const exclusions = JSON.parse(readFileSync(exclusionsPath, "utf8"));
+  expect(exclusions.component).toBe("j3prose");
+  expect(exclusions.totalNonMatrixComparable).toBe(64);
+  expect(exclusions.countedAsPassing).toBe(0);
+  expect(exclusions.groups.map((g: { id: string; status: string; count: number; countedAsPassing: boolean; removalTrigger?: number }) => ({
+    id: g.id, status: g.status, count: g.count, countedAsPassing: g.countedAsPassing, removalTrigger: g.removalTrigger,
+  }))).toEqual([
+    { id: "a25-3b-markdown-w412-s2-not-comparable", status: "not comparable", count: 4, countedAsPassing: false, removalTrigger: undefined },
+    { id: "a99-wide-1600-not-compared-yet", status: "not compared yet", count: 60, countedAsPassing: false, removalTrigger: 451 },
+  ]);
+
+  const classifierUrl = pathToFileURL(path.join(pkgRoot, "tests/parity/tools/classified-report.mjs")).href;
+  const { classifyParityReports } = await import(/* @vite-ignore */ classifierUrl);
+  const tmp = mkdtempSync(path.join(os.tmpdir(), "j3prose-a99-"));
+  try {
+    const repDir = path.join(tmp, "report");
+    mkdirSync(path.join(repDir, "j3prose"), { recursive: true });
+    const baseCaptures = [
+      { state: "standard", profile: { width: 1440, touch: false, dpr: 1, scale: 1 }, differences: [], pixels: { changed: 0 }, unexpected: [], allowed: [], rasterOnly: false, pass: true, status: "pass" },
+      { state: "markdown", profile: { width: 412, touch: false, dpr: 1.25, scale: 1.3 }, differences: [], pixels: { changed: 1615 }, unexpected: [], allowed: [], rasterOnly: true, pass: true, status: "raster-only" },
+      ...[1, 1.25, 1.5, 2].map((dpr) => ({
+        state: "markdown",
+        profile: { width: 412, touch: false, dpr, scale: 2 },
+        error: 'The crop {"x":21,"y":38,"width":374,"height":864.328125} leaves the 412 x 900 viewport',
+        pass: false,
+        status: "FAIL",
+      })),
+    ];
+    writeFileSync(path.join(repDir, "parity-report.json"), JSON.stringify({
+      schemaVersion: 1,
+      ok: false,
+      scales: ["1", "1.3", "2"],
+      components: [{ component: "j3prose", exitCode: 1, pass: false, summaryPath: "j3prose/summary.json" }],
+    }));
+    writeFileSync(path.join(repDir, "j3prose/summary.json"), JSON.stringify({
+      component: "j3prose",
+      pass: false,
+      problems: [],
+      captures: baseCaptures,
+    }));
+
+    const okResult = classifyParityReports({ component: "j3prose", reports: [repDir], exclusionsPath });
+    expect(okResult.ok).toBe(true);
+    expect(okResult.passingCount).toBe(2);
+    expect(okResult.statusCounts["not comparable"]).toBe(4);
+    expect(okResult.statusCounts["not compared yet"]).toBe(60);
+    expect(okResult.unexpectedFailures).toEqual([]);
+    expect(okResult.manifestErrors).toEqual([]);
+    expect(okResult.runnerProblems).toEqual([]);
+
+    // A comparable failure must never be hidden by the exclusions manifest.
+    writeFileSync(path.join(repDir, "j3prose/summary.json"), JSON.stringify({
+      component: "j3prose",
+      pass: false,
+      problems: [],
+      captures: [
+        ...baseCaptures,
+        { state: "markdown", profile: { width: 1440, touch: false, dpr: 1, scale: 1 }, unexpected: [{ part: "root", property: "color" }], allowed: [], rasterOnly: false, pass: false, status: "FAIL" },
+      ],
+    }));
+    const failResult = classifyParityReports({ component: "j3prose", reports: [repDir], exclusionsPath });
+    expect(failResult.ok).toBe(false);
+    expect(failResult.unexpectedFailures.map((f: { key: string }) => f.key)).toEqual(["markdown@w1440-dpr1-s1"]);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+it("makes standalone Markdown and slotted inline code copyable by default, supports copyable=false, and keeps linked or nested-component code non-copyable (a16.1)", async () => {
+  const writes: string[] = [];
+  const origClipboard = navigator.clipboard;
+  Object.defineProperty(navigator, "clipboard", {
+    configurable: true,
+    value: { writeText: async (text: string) => { writes.push(text); } },
+  });
+  try {
+    const md = mount(J3Prose, { props: { markdown: "Install with `pnpm install` or read [`docs`](#guide)." }, attachTo: document.body });
+    const slot = mount(() => h(J3Prose, null, () => [
+      h("p", [h("code", { id: "slot-chip" }, "release-2026"), " ", h("a", { href: "#ref" }, [h("code", { id: "slot-link-code" }, "nav-code")])]),
+      h(J3Button, { id: "slot-btn" }, () => [h("code", { id: "btn-code" }, "in-button")]),
+    ]), { global: { plugins: [UI] }, attachTo: document.body });
+    const optOut = mount(J3Prose, { props: { markdown: "Plain `no-copy`.", copyable: false }, attachTo: document.body });
+
+    const mdChip = md.element.querySelector("p > code") as HTMLElement;
+    const mdLinked = md.element.querySelector("a code") as HTMLElement;
+    const slotChip = slot.element.querySelector("#slot-chip") as HTMLElement;
+    const slotLinked = slot.element.querySelector("#slot-link-code") as HTMLElement;
+    const btnCode = slot.element.querySelector("#btn-code") as HTMLElement;
+    const optOutChip = optOut.element.querySelector("code") as HTMLElement;
+
+    expect(mdChip.getAttribute("role")).toBe("button");
+    expect(mdChip.getAttribute("tabindex")).toBe("0");
+    expect(mdChip.hasAttribute("data-copy-chip")).toBe(true);
+    expect(slotChip.getAttribute("role")).toBe("button");
+    expect(slotChip.getAttribute("tabindex")).toBe("0");
+    expect(slotChip.hasAttribute("data-copy-chip")).toBe(true);
+
+    expect(mdLinked.getAttribute("role")).toBeNull();
+    expect(mdLinked.getAttribute("tabindex")).toBeNull();
+    expect(slotLinked.getAttribute("role")).toBeNull();
+    expect(slotLinked.getAttribute("tabindex")).toBeNull();
+    expect(btnCode.getAttribute("role")).toBeNull();
+    expect(btnCode.getAttribute("tabindex")).toBeNull();
+    expect(optOutChip.getAttribute("role")).toBeNull();
+    expect(optOutChip.getAttribute("tabindex")).toBeNull();
+
+    mdChip.click();
+    await Promise.resolve();
+    slotChip.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+    await Promise.resolve();
+    mdLinked.click();
+    optOutChip.click();
+    await Promise.resolve();
+    expect(writes).toEqual(["pnpm install", "release-2026"]);
+
+    await md.setProps({ copyable: false });
+    expect(mdChip.getAttribute("role")).toBeNull();
+    expect(mdChip.getAttribute("tabindex")).toBeNull();
+
+    md.unmount();
+    slot.unmount();
+    optOut.unmount();
+  } finally {
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: origClipboard });
+  }
+});
+
+it("sizes slotted inline code chips to their content inside grid and flex containers (a16.2)", () => {
+  const rules = parseProseCss();
+  const wrapper = mount(() => h(J3Prose, null, () => [
+    h("div", { style: "display:grid" }, [h("code", { id: "grid-chip" }, "compact-name")]),
+  ]), { global: { plugins: [UI] } });
+  const chip = wrapper.element.querySelector("#grid-chip")!;
+  const matched = matchingProseRules(chip, rules).map((r) => r.body).join("\n");
+  expect(matched).toContain("align-self: start;");
+  expect(matched).toContain("justify-self: start;");
+  expect(matched).toContain("flex: none;");
+  expect(matched).toContain("width: fit-content;");
+  wrapper.unmount();
+});
+
+it("restores v1.38 native pre/code styling in the default slot while leaving Markdown J3Code untouched (a16.3)", () => {
+  const rules = parseProseCss();
+  const wrapper = mount(() => h("div", [
+    h(J3Prose, { id: "slot-prose" }, () => [
+      h("p", "Intro"),
+      h("pre", { id: "slot-pre" }, [h("code", { id: "slot-pre-code" }, "x".repeat(900))]),
+    ]),
+    h(J3Prose, { id: "md-prose", markdown: "```shell\npnpm add @j3w1/ui\n```" }),
+  ]), { global: { plugins: [UI] } });
+  const slotPre = wrapper.element.querySelector("#slot-pre")!;
+  const slotPreCode = wrapper.element.querySelector("#slot-pre-code")!;
+  const preBody = matchingProseRules(slotPre, rules).map((r) => r.body).join("\n");
+  const preCodeBody = matchingProseRules(slotPreCode, rules).map((r) => r.body).join("\n");
+  expect(preBody).toContain("background: var(--_j3-prose-code-tint);");
+  expect(preBody).toContain("border: var(--_j3-prose-ring) solid var(--_j3-prose-code-line);");
+  expect(preBody).toContain("padding: 12px 14px;");
+  expect(preBody).toContain("white-space: pre-wrap;");
+  expect(preBody).toContain("overflow-wrap: anywhere;");
+  expect(preCodeBody).toContain("background: none;");
+  expect(preCodeBody).toContain("border: 0;");
+  expect(preCodeBody).toContain("padding: 0;");
+  expect(preCodeBody).toContain("color: inherit;");
+  expect(matchingProseRules(wrapper.element.querySelector("#md-prose .j3-code pre")!, rules)).toEqual([]);
+  expect(matchingProseRules(wrapper.element.querySelector("#md-prose .j3-code code")!, rules)).toEqual([]);
+  wrapper.unmount();
+});
+
+it("preserves v1.38 link styling, external arrow rule, and new-tab accessible suffix for slotted external anchors while respecting A23 (a16.4)", () => {
+  const rules = parseProseCss();
+  const wrapper = mount(() => h(J3Prose, null, () => [
+    h("p", [h("a", { id: "slot-ext", class: "external", href: "https://example.com/reference", target: "_blank", rel: "noopener noreferrer" }, "Reference")]),
+    h(J3Stack, { id: "nested-stack" }, () => [
+      h("a", { id: "nested-ext", class: "external", href: "https://example.com/nested", target: "_blank", rel: "noopener noreferrer" }, "Nested"),
+    ]),
+  ]), { global: { plugins: [UI] }, attachTo: document.body });
+  const ext = wrapper.element.querySelector("#slot-ext")!;
+  const nestedExt = wrapper.element.querySelector("#nested-ext")!;
+  const matched = matchingProseRules(ext, rules);
+  expect(matched.some((r) => r.body.includes("color: var(--_j3-prose-link)"))).toBe(true);
+  expect(matched.some((r) => r.body.includes("background-image: linear-gradient"))).toBe(true);
+  expect(matchingProseRules(ext, rules, { pseudos: ["focus-visible"] }).some((r) => r.body.includes("outline: var(--_j3-prose-ring) solid var(--_j3-prose-focus)"))).toBe(true);
+  expect(rules.some((r) => r.selector.includes('[target="_blank"]') && r.selector.includes("::after") && r.body.includes("mask:"))).toBe(true);
+  expect(ext.getAttribute("aria-label")).toBe("Reference (opens in new tab)");
+  // A23 boundary: anchors inside nested kit components are not styled or labeled by J3Prose.
+  expect(matchingProseRules(nestedExt, rules)).toEqual([]);
+  expect(nestedExt.getAttribute("aria-label")).toBeNull();
+  wrapper.unmount();
+});
+
+it("does not ship the four A25.3(b)/A32.4 not-comparable captures as permanent differences in j3prose.mjs or permanent-differences.md (a16.5)", () => {
+  const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+  const paritySrc = readFileSync(path.join(pkgRoot, "tests/parity/j3prose.mjs"), "utf8");
+  const permDoc = readFileSync(path.resolve(pkgRoot, "../../exports/parity/permanent-differences.md"), "utf8");
+  expect(paritySrc).not.toContain("a25-3b-markdown-w412-s2-not-comparable");
+  expect(permDoc).not.toContain("a25-3b-markdown-w412-s2-not-comparable");
+});
