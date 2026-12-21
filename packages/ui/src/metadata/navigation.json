@@ -77,6 +77,7 @@
   { "id": "j3latency", "group": "Charts > Status", "route": "/components/j3latency/" },
   { "id": "j3platformmark", "group": "Text and content > Icons and marks", "route": "/components/j3platformmark/" },
   { "id": "j3barcodelabel", "group": "Documents and media > Media", "route": "/components/j3barcodelabel/" },
+  { "id": "j3filebrowser", "group": "Documents and media > Files", "route": "/components/j3filebrowser/" },
   { "id": "j3code", "group": "Developer tools > Code", "route": "/components/j3code/" },
   { "id": "j3diffview", "group": "Developer tools > Code", "route": "/components/j3diffview/" },
   { "id": "j3terminal", "group": "Developer tools > Runtime", "route": "/components/j3terminal/" },

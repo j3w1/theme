@@ -72,6 +72,7 @@ import {
 // C5 components: metadata imports (C5 coordinator).
 import { platformMarkMetadata } from "../../packages/ui/src/metadata/marks.ts";
 import { barcodeMetadata } from "../../packages/ui/src/metadata/barcode.ts";
+import { fileBrowserMetadata } from "../../packages/ui/src/metadata/file-browser.ts";
 // C6 components: metadata imports (C5/C6 coordinator).
 import { codeMetadata } from "../../packages/ui/src/metadata/code.ts";
 import { diffViewMetadata, terminalMetadata } from "../../packages/ui/src/metadata/devtools.ts";
@@ -493,6 +494,11 @@ const records = [
     keyboard: "The barcode label adds no tab stop. Put print, download or export controls in the surrounding view.",
     accessibility: "Renders a figure holding a print-resolution canvas with role img and an accessible name from label (else \"Barcode label <code>\" or \"Carton mark <code>\"). The white printed artefact uses D-064 color.v5.print-surface inside a 1 px v5 line outline at a 3 px offset, and prints at exact widthMm by heightMm while hiding the on-screen 11 px v5 rose metadata caption. Encodes real CODE128 bars with a zero-dependency auto-mode encoder (JsBarcode 3.12.3 MIT); label canvas typography keeps Arial and Microsoft YaHei per the carton-label font exception. Generic ASCII CODE128 validation accepts an optional pattern RegExp or anchored pattern string; invalid input or a dpi outside 1 to 1,200 draws nothing, emits error with the message, and announces it in a 12 px v5 danger figcaption with role alert. Exposed methods toBlob() (writes a PNG pHYs chunk, e.g. 300 dpi = 11,811 px/m, and returns null when no label is drawn) and toSVG() (self-contained SVG with mm dimensions, bars, text and cropped logo data URL) reject or throw J3BarcodeError (code invalid-dpi) on out-of-range dpi. logo accepts only local data (a data:image/... URL, an image Blob or File, or an ImageBitmap) and never fetches remote URLs. When src is set, renders an img.j3-print-label with alt from label (else \"Barcode\"). Selection follows the provider and defaults to on for content.",
   },
+  {
+    name: "J3FileBrowser", ...fileBrowserMetadata,
+    keyboard: "In classic mode, Tab moves through any pinned place buttons, the J3Tree folder stop (arrow keys navigate and expand/collapse branches, Enter opens), and the J3Splitter divider. In explorer mode, Tab moves through window tabs (ArrowLeft/ArrowRight switch tabs), Back/Forward/Up/Refresh buttons, clickable breadcrumb segments, command bar menus and actions, navigation pane places and folders, sortable column headers, collapsible date groups, and file rows (ArrowUp/ArrowDown move between rows, Enter/Space select, double-click opens); pressing Backspace navigates up to the parent folder.",
+    accessibility: "Supports two layouts: classic tree-and-detail view inside J3Splitter (30 % initial split, stacking on narrow screens, optional Pinned places list, treeLabel, bar slot, detail slot with J3EmptyState fallback, and polite status footer) and Windows 11-style Explorer mode (explorer true) with a tablist with Close and New tab buttons, Back/Forward/Up/Refresh controls with themed J3Tooltip hints (no native title attributes), clickable Address breadcrumbs (aria-current=\"location\" on the current segment), a scrollable command toolbar with J3Menu triggers (New, Sort, View) and selection-gated actions (Cut, Copy, Paste, Rename, Share, Delete), a collapsible Navigation pane (Locations with color.v5.select current highlight, Folders J3Tree, and Pinned items), a role grid details view with sortable aria-sort columns, pointer-capture resizable separators (Escape cancels), collapsible date groups (aria-expanded), D-079/D-080 selected rows (color.v5.explorer-selected fill and color.v5.explorer-selected-border frame), and a status bar. Container queries hide the navigation pane at 720 px and hide the Type column and resize handles at 480 px. Selection follows the provider and defaults to on for content.",
+  },
   // C6 components (C5/C6 coordinator).
   {
     name: "J3Code", ...codeMetadata,
@@ -557,6 +563,7 @@ const twinPath = (id) => `exports/ui/components/${id}.md`;
 
 const EXTRA_CSS_SELECTORS = {
   J3Chart: /\.(?:j3-plot(?:-[\w-]+)?|j3-axis|j3-donut-key|j3-treemap(?:-[\w-]+)?|j3-hbar(?:-[\w-]+)?)(?=--|[^\w-]|$)/,
+  J3FileBrowser: /\.(?:j3-files(?:-[\w-]+)?|j3-explorer|j3-ex-[\w-]+)(?=--|[^\w-]|$)/,
 };
 
 const RUNTIME_TOKENS = {
