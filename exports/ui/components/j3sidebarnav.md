@@ -123,6 +123,6 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- J3AppBar
+- [J3AppBar](https://j3w1.github.io/theme/components/j3appbar/)
 - J3WorkspaceSwitcher
 - J3SkipLink
