@@ -14,7 +14,7 @@ import J3SearchField from "./J3SearchField.vue";
 import { matches } from "../metadata/display";
 import {
   isMenuDivider, menuDefaults, normalizeMenuItem,
-  type J3MenuEntry, type J3MenuEvents, type J3MenuItem, type J3MenuProps, type J3MenuSlots,
+  type J3MenuEvents, type J3MenuItem, type J3MenuProps, type J3MenuSlots,
 } from "../metadata/menu";
 
 export type { J3MenuDivider, J3MenuEntry, J3MenuItem, J3MenuProps } from "../metadata/menu";
@@ -76,15 +76,9 @@ type MenuRow =
   | { kind: "item"; key: string; item: J3MenuItem; enabledIndex: number; link: J3LinkAttrs | null };
 
 const rows = computed<MenuRow[]>(() => {
-  let source: readonly J3MenuEntry[] = props.items;
-  if (hasQuery.value) {
-    const entries = props.items.filter((entry): entry is string | J3MenuItem => !isMenuDivider(entry));
-    const direct = entries.filter(entry => matches(normalizeMenuItem(entry).label, query.value));
-    source = direct.length ? direct : entries.filter(entry => matches(normalizeMenuItem(entry).label, query.value, true));
-  }
+  // Count duplicates in the original list so a filtered row keeps its slot state.
   const seen = new Map<string, number>();
-  let enabledIndex = 0;
-  return source.map((entry, index): MenuRow => {
+  const all = props.items.map((entry, index): MenuRow => {
     if (isMenuDivider(entry)) return { kind: "divider", key: `d:${index}` };
     const item = normalizeMenuItem(entry);
     const rawValue = item.value ?? item.label;
@@ -92,11 +86,21 @@ const rows = computed<MenuRow[]>(() => {
     const count = seen.get(rawTag) ?? 0;
     seen.set(rawTag, count + 1);
     const key = `i:${count}:${rawTag}`;
-    const currentIndex = item.disabled ? -1 : enabledIndex++;
-    const link = item.disabled ? null : linkAttrs(item.href);
-    return { kind: "item", key, item, enabledIndex: currentIndex, link };
+    return { kind: "item", key, item, enabledIndex: -1, link: item.disabled ? null : linkAttrs(item.href) };
   });
+  let visible = all;
+  if (hasQuery.value) {
+    const matching = (fuzzy: boolean) => all.filter(row => row.kind === "item" && matches(row.item.label, query.value, fuzzy));
+    visible = matching(false);
+    if (!visible.length) visible = matching(true);
+  }
+  let index = 0;
+  for (const row of visible) {
+    if (row.kind === "item" && !row.item.disabled) row.enabledIndex = index++;
+  }
+  return visible;
 });
+const controls = computed(() => rows.value.length ? menuId : undefined);
 
 const enabledRows = computed(() => rows.value.filter((row): row is Extract<MenuRow, { kind: "item" }> => row.kind === "item" && row.enabledIndex >= 0));
 const hasLead = computed(() => rows.value.some(row => row.kind === "item" && Boolean(row.item.checked || row.item.icon)));
@@ -525,7 +529,7 @@ const currentAttr: Record<string, string> = { "data-current": "true" };
     >
       <template #trigger="{ toggle, open }">
         <TriggerSlotScope v-if="slots.default">
-          <slot :toggle="toggle" :open="open" :controls="open ? menuId : undefined" />
+          <slot :toggle="toggle" :open="open" :controls="open ? controls : undefined" />
         </TriggerSlotScope>
         <J3Button
           v-else
@@ -535,7 +539,7 @@ const currentAttr: Record<string, string> = { "data-current": "true" };
           :selectable="selectable"
           aria-haspopup="menu"
           :aria-expanded="String(open)"
-          :aria-controls="open ? menuId : undefined"
+          :aria-controls="open ? controls : undefined"
           @click="toggle"
         >
           <span class="j3-menu-trigger-label">{{ label }}</span>
@@ -562,7 +566,7 @@ const currentAttr: Record<string, string> = { "data-current": "true" };
                 label="Filter options"
                 :count="rows.length"
                 :selectable="selectable"
-                :aria-controls="menuId"
+                :aria-controls="controls"
                 autocomplete="off"
               />
             </div>
@@ -615,7 +619,7 @@ const currentAttr: Record<string, string> = { "data-current": "true" };
                 </component>
               </template>
             </div>
-            <span v-else :id="menuId" class="j3-menu-empty" role="status">No matches</span>
+            <span v-else class="j3-menu-empty" role="status">No matches</span>
           </div>
         </PanelContentScope>
       </template>

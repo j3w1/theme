@@ -1160,6 +1160,29 @@ describe("J3Menu", () => {
     wrapper.unmount();
   });
 
+  it("keeps duplicate-value rows stable and drops menu controls when filtering leaves no commands", async () => {
+    const wrapper = mount(J3Menu, {
+      props: {
+        label: "Actions", searchable: true,
+        items: [{ label: "First", value: "same" }, { label: "Second", value: "same" }],
+      },
+      attachTo: document.body,
+    });
+    const trigger = wrapper.get("button.j3-button");
+    await trigger.trigger("click");
+    const input = wrapper.get(".j3-menu-search input");
+    const second = wrapper.findAll('[role="menuitem"]')[1].element;
+    await input.setValue("Second");
+    expect(wrapper.get('[role="menuitem"]').element).toBe(second);
+    await input.setValue("missing");
+    expect(trigger.attributes("aria-controls")).toBeUndefined();
+    expect(input.attributes("aria-controls")).toBeUndefined();
+    expect(wrapper.get('.j3-menu-empty[role="status"]').text()).toBe("No matches");
+    await input.setValue("");
+    expect(trigger.attributes("aria-controls")).toBe(wrapper.get('[role="menu"]').attributes("id"));
+    wrapper.unmount();
+  });
+
   it("A145: shows the Filter options search bar on coarse-pointer sheets when items.length >= 5 without auto-focusing the input, and omits it below 5", async () => {
     vi.stubGlobal("matchMedia", (q: string) => ({
       matches: q === "(pointer: coarse)",
