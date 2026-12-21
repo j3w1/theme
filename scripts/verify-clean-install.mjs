@@ -154,11 +154,17 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3JsonViewer: 20 * 1024, // measured 18510 B local / 18674 B hosted CI 50674392011 (18595 B baseline 50670373425; 20 KiB = 20480 B limit; composes J3CopyButton -> J3Button + J3Icon + J3ScrollArea)
   J3Diagnostics: 3 * 1024, // measured 2366 B local / 2402 B hosted CI 50674392011 (2402 B baseline 50670373425)
   J3ExampleFrame: 23 * 1024, // measured 21084 B CI from @j3w1/ui/docs (+10 % = 23193 B, next KiB; includes J3Code, J3Button, J3Icon, J3CopyButton and J3ScrollArea)
+  J3DocsSearch: 20 * 1024, // measured 18256 B hosted CI 156695998417 from @j3w1/ui/docs (+10 % = 20082 B, next KiB; includes J3CommandPalette, J3Button, J3Kbd, J3Icon and J3ScrollArea)
+  J3VersionSwitch: 23 * 1024, // measured 21140 B hosted CI 156695998417 from @j3w1/ui/docs (+10 % = 23254 B, next KiB; includes J3Menu -> J3Popover, J3Button, J3Icon, J3Kbd and J3ScrollArea)
+  J3PageActions: 25 * 1024, // measured 23071 B hosted CI 156695998417 from @j3w1/ui/docs (+10 % = 25379 B, next KiB; includes J3CopyButton, J3Button, J3Icon and J3Menu overflow)
 };
 
 // Components exported from an optional subpath instead of the main @j3w1/ui entry (e.g. docs kit).
 export const SUBPATH_EXPORTS = {
   J3ExampleFrame: "docs",
+  J3DocsSearch: "docs",
+  J3VersionSwitch: "docs",
+  J3PageActions: "docs",
 };
 
 const COMPACT_DENSITY = {
@@ -705,7 +711,7 @@ export default defineConfig({
     `<script setup lang="ts">
 import { ref } from "vue";
 import { J3Button, J3Provider, J3Status } from "@j3w1/ui";
-import { J3ExampleFrame } from "@j3w1/ui/docs";
+import { J3DocsSearch, J3ExampleFrame, J3PageActions, J3VersionSwitch } from "@j3w1/ui/docs";
 import GlobalUsage from "./GlobalUsage.vue";
 
 const count = ref(0);
@@ -723,6 +729,9 @@ function onSave(): void {
     >
       <J3Status state="ok" label="Delivered" />
     </J3ExampleFrame>
+    <J3DocsSearch :items="[{ label: 'Tokens', group: 'Foundations' }]" title="Search docs" />
+    <J3VersionSwitch label="5.0.0" :options="[{ id: 'current', label: '5.0 · current', checked: true }]" />
+    <J3PageActions text="# Welcome" edit-href="https://github.com/j3w1/theme/edit/v5/README.md" playground="playground-j3status" />
     <div data-density="comfortable" data-test="comfortable-zone">
       <GlobalUsage />
     </div>
@@ -827,7 +836,26 @@ import type { J3EditorSearchMode, J3EditorSearchProps } from "@j3w1/ui";
 import type { J3LogLevel, J3LogViewerItem, J3LogViewerProps } from "@j3w1/ui";
 import type { J3JsonSelectPayload, J3JsonViewerProps } from "@j3w1/ui";
 import type { J3DiagnosticItem, J3DiagnosticsProps, J3DiagnosticState } from "@j3w1/ui";
-import { J3ExampleFrame, type J3ExampleFrameEvents, type J3ExampleFrameProps, type J3ExampleFrameSlots } from "@j3w1/ui/docs";
+import {
+  J3DocsSearch,
+  J3ExampleFrame,
+  J3PageActions,
+  J3VersionSwitch,
+  type J3DocsSearchEvents,
+  type J3DocsSearchProps,
+  type J3DocsSearchSlots,
+  type J3ExampleFrameEvents,
+  type J3ExampleFrameProps,
+  type J3ExampleFrameSlots,
+  type J3PageActionsEvents,
+  type J3PageActionsProps,
+  type J3PageActionsSlots,
+  type J3VersionOption,
+  type J3VersionOptionObject,
+  type J3VersionSwitchEvents,
+  type J3VersionSwitchProps,
+  type J3VersionSwitchSlots,
+} from "@j3w1/ui/docs";
 // C4 components: one import type statement each (C4 coordinator).
 import type { J3MessageBubbleProps, J3MessageBubbleState, J3MessagePosition } from "@j3w1/ui";
 import type { J3MessageItem, J3MessageListProps } from "@j3w1/ui";
@@ -1271,6 +1299,23 @@ export type ExampleFrameEvents = J3ExampleFrameEvents;
 export type ExampleFrameSlots = J3ExampleFrameSlots;
 // @ts-expect-error J3ExampleFrame expanded is a boolean.
 export const invalidExampleFrameExpanded: J3ExampleFrameProps = { expanded: "yes" };
+export const docsSearchComponent = J3DocsSearch;
+export const docsSearchProps: J3DocsSearchProps = { items: [{ label: "Tokens", group: "Foundations" }], open: false, title: "Search docs", selectable: false };
+export type DocsSearchCheck = [J3DocsSearchEvents, J3DocsSearchSlots];
+// @ts-expect-error J3DocsSearch open is a boolean.
+export const invalidDocsSearchOpen: J3DocsSearchProps = { open: "yes" };
+export const versionSwitchComponent = J3VersionSwitch;
+export const versionOptionObject: J3VersionOptionObject = { id: "current", label: "5.0 · current", checked: true };
+export const versionOptionEntry: J3VersionOption = versionOptionObject;
+export const versionSwitchProps: J3VersionSwitchProps = { label: "5.0.0", options: [versionOptionEntry, "4.0.0"], open: false, disabled: false, selectable: false };
+export type VersionSwitchCheck = [J3VersionSwitchEvents, J3VersionSwitchSlots];
+// @ts-expect-error J3VersionSwitch disabled is a boolean.
+export const invalidVersionSwitchDisabled: J3VersionSwitchProps = { disabled: "yes" };
+export const pageActionsComponent = J3PageActions;
+export const pageActionsProps: J3PageActionsProps = { text: "# Welcome", markdown: false, editHref: "https://github.com/j3w1/theme/edit/v5/README.md", playground: "playground-j3status", selectable: false };
+export type PageActionsCheck = [J3PageActionsEvents, J3PageActionsSlots];
+// @ts-expect-error J3PageActions markdown is a boolean.
+export const invalidPageActionsMarkdown: J3PageActionsProps = { markdown: "yes" };
 // C4 components: props checks (C4 coordinator).
 export const messagePosition: J3MessagePosition = "first";
 export const messageBubbleState: J3MessageBubbleState = "read";

@@ -1,0 +1,44 @@
+/* J3VersionSwitch: compact release selector menu for docs headers and guides (C6 row 4, RULEBOOK §18,
+   v1.38 docs-kit source and docs-site line 5615). */
+@layer j3.components {
+  .j3-menu.j3-version-switch {
+    display: inline-flex;
+    align-items: center;
+    min-height: 18px;
+    padding: 0 var(--v5-size-space-6);
+    border: var(--v5-size-hair) solid var(--color-v5-line);
+    color: var(--color-v5-bright);
+    font-size: var(--v5-type-font-caption);
+    line-height: 1.5;
+  }
+
+  .j3-menu.j3-version-switch > .j3-menu-popup > .j3-popover-trigger > .j3-button:not(:disabled):not(:hover):not(:focus-visible):not([aria-expanded="true"]) {
+    border-color: var(--color-v5-structure);
+    color: var(--color-v5-text);
+  }
+
+  .j3-menu.j3-version-switch > .j3-menu-popup > .j3-popover-trigger > .j3-button > .j3-button-label {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .j3-menu.j3-version-switch .j3-menu-trigger-label {
+    line-height: calc(1.384615rem * 0.8125);
+  }
+
+  .j3-menu.j3-version-switch .j3-popover-chevron {
+    margin-inline-start: auto;
+  }
+
+  .j3-version-switch-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
