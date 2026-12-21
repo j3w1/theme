@@ -82,6 +82,8 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   // C2 components (C2 coordinator).
   J3Text: 3 * 1024, // measured 2556 B
   J3RelativeTime: 6 * 1024, // measured 4838 B
+  J3SkipLink: 3 * 1024, // measured 2563 B in hosted clean-install-proof (PR CI 50730312294 on 1d0089c1; +10 % = 2819.3 B, next KiB)
+  J3Breadcrumbs: 9 * 1024, // measured 7911 B in hosted clean-install-proof (PR CI 50730312294 on 1d0089c1; +10 % = 8702.1 B, next KiB; includes J3Icon chevron path data and shared external-link/route-link primitives)
   J3Splitter: 3 * 1024, // measured 2471 B after v5's tree-shaking (+10 % = 2718 B, next KiB)
   J3Page: 16 * 1024, // measured 14554 B (+10 % = 16010 B, next KiB; includes J3ScrollArea for height and J3PageHeader's J3Badge -> J3Button + J3Icon)
   J3PageHeader: 10 * 1024, // measured 8516 B (+10 % = 9368 B, next KiB; count renders through J3Badge -> J3Button + J3Icon)
@@ -572,6 +574,10 @@ export default defineConfig({
       <J3Text kind="h2" tone="bright" text="Shipment 4471" />
       <J3Text kind="small" tone="waiting" :text="-1280.5" truncate lang="en" :selectable="false" />
       <J3RelativeTime :time="new Date(0)" selectable="all" />
+      <J3SkipLink href="#main" label="Skip to content" />
+      <J3Breadcrumbs :items="[{ label: 'Library', href: '#library' }, { label: 'Gallery', href: '#gallery' }, 'Workboard']" @select="(item) => item">
+        <template #item="{ item }">{{ typeof item === "string" ? item : item.label }}</template>
+      </J3Breadcrumbs>
       <J3Splitter :model-value="40" :min="20" :max="80" label="Resize the order list" stack @update:model-value="(value: number) => value"><template #first>Orders</template><template #second>Order 14</template></J3Splitter>
       <J3Page title="Batch review" description="5 orders awaiting sign-off" :count="5" :height="200" role="region" aria-label="Batch review">
         <template #actions><button type="button">Export</button></template>
@@ -703,6 +709,8 @@ import type { J3InlineEditEvents, J3InlineEditMethods, J3InlineEditProps } from 
 // C2 components: one import type statement each (C2 coordinator).
 import type { J3TextKind, J3TextProps, J3TextTone } from "@j3w1/ui";
 import type { J3RelativeTimeProps } from "@j3w1/ui";
+import type { J3SkipLinkProps } from "@j3w1/ui";
+import type { J3BreadcrumbItem, J3Breadcrumbs, J3BreadcrumbsProps, J3BreadcrumbsSlots } from "@j3w1/ui";
 import type { J3SplitterProps } from "@j3w1/ui";
 import type { J3PageProps } from "@j3w1/ui";
 import type { J3PageHeaderLevel, J3PageHeaderProps } from "@j3w1/ui";
@@ -886,6 +894,20 @@ export const textRed: J3TextProps = { tone: "red" };
 export const relativeTimeProps: J3RelativeTimeProps = { time: "2026-01-01T00:00:00Z", selectable: false };
 // @ts-expect-error J3RelativeTime needs its time.
 export const missingTime: J3RelativeTimeProps = {};
+export const skipLinkProps: J3SkipLinkProps = { href: "#main", label: "Skip to content", selectable: false };
+// @ts-expect-error J3SkipLink's label is text, not a node.
+export const skipLinkNode: J3SkipLinkProps = { label: 1 };
+export const breadcrumbItems: J3BreadcrumbItem[] = ["Home", { label: "Projects", href: "/projects" }, { label: "Docs", to: { name: "docs" } }, { label: "Theme" }];
+export const breadcrumbsProps: J3BreadcrumbsProps = { items: breadcrumbItems, selectable: "all" };
+// @ts-expect-error J3Breadcrumbs needs its items.
+export const breadcrumbsEmpty: J3BreadcrumbsProps = {};
+export const breadcrumbsSlots: J3BreadcrumbsSlots = { item: ({ item }) => (typeof item === "string" ? item : item.label) };
+export function renderBreadcrumbsItemSlot(breadcrumbs: InstanceType<typeof J3Breadcrumbs>) {
+  const valid = breadcrumbs.$slots.item?.({ item: breadcrumbItems[0] });
+  // @ts-expect-error J3Breadcrumbs item slot payload only accepts { item: J3BreadcrumbItem }.
+  const misspelled = breadcrumbs.$slots.item?.({ itme: breadcrumbItems[0] });
+  return [valid, misspelled];
+}
 export const splitterProps: J3SplitterProps = { modelValue: 45, min: 25, max: 70, label: "Resize order list", stack: true };
 // @ts-expect-error J3Splitter takes its share as a number of percent.
 export const splitterText: J3SplitterProps = { modelValue: "45%" };

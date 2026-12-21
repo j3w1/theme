@@ -64,6 +64,8 @@ const names = [
   // C6 components (C5/C6 coordinator).
   "J3Code", "J3DiffView", "J3Terminal",
   "J3LogViewer", "J3JsonViewer", "J3Diagnostics", "J3ExampleFrame",
+  // C2 components (C2 coordinator), appended.
+  "J3SkipLink", "J3Breadcrumbs",
 ];
 const requiredTokens = {
   J3Provider: ["--mono", "--selection"], // C0 row 1
@@ -144,6 +146,9 @@ const requiredTokens = {
   J3JsonViewer: ["--color-v5-canvas", "--color-v5-line", "--color-v5-text", "--color-v5-hover", "--color-v5-focus", "--color-v5-muted", "--color-v5-syntax-property", "--color-v5-syntax-string", "--color-v5-syntax-number", "--color-v5-syntax-bracket", "--color-v5-syntax-operator", "--color-v5-sky", "--v5-size-hair", "--v5-size-gap", "--v5-size-space-16", "--v5-type-font-ui", "--v5-type-font-caption", "--v5-type-mono"], // C6 row 17
   J3Diagnostics: ["--color-v5-canvas", "--color-v5-line", "--color-v5-track", "--color-v5-text", "--color-v5-rose", "--color-v5-heading", "--color-v5-muted", "--color-v5-subtle", "--color-v5-hover", "--color-v5-focus", "--color-v5-sky", "--color-v5-money-out", "--color-v5-gold", "--color-v5-money-in", "--v5-size-hair", "--v5-size-gap", "--v5-size-control-height", "--v5-type-font-panel", "--v5-type-font-ui", "--v5-type-font-caption", "--v5-type-mono"], // C6 row 18
   J3ExampleFrame: ["--color-v5-line", "--color-v5-canvas", "--color-v5-text", "--color-v5-rose", "--color-v5-heading", "--color-v5-focus", "--v5-size-hair", "--v5-size-panel-padding", "--v5-size-space-4", "--v5-size-space-8", "--v5-size-space-12", "--v5-size-link-icon-gap", "--v5-type-mono", "--v5-type-font-panel", "--v5-type-font-caption", "--v5-type-leading-reading", "--v5-motion-motion-fast", "--v5-motion-motion-ease"], // C6 row 7
+  // C2 components (C2 coordinator), appended.
+  J3SkipLink: ["--v5-size-space-4", "--v5-size-space-10", "--v5-size-control-height", "--v5-size-hair", "--v5-size-link-icon-gap", "--color-v5-heading", "--color-v5-primary", "--color-v5-control", "--color-v5-focus", "--color-v5-message-own", "--v5-type-mono", "--v5-motion-quick"], // C2 row 12
+  J3Breadcrumbs: ["--v5-size-space-4", "--v5-size-space-8", "--v5-size-hair", "--v5-size-link-icon-gap", "--color-v5-muted", "--color-v5-link", "--color-v5-heading", "--color-v5-focus", "--v5-type-font-caption", "--v5-type-font-ui", "--v5-type-mono", "--v5-size-control-height", "--hair"], // C2 row 14
 };
 
 function assertTokens(name, tokens) {
@@ -278,6 +283,7 @@ test("the focus table covers every shipped component in it and only them", async
     "J3CommandPalette",
     "J3Tabs",
     "J3AppBar",
+    "J3SkipLink", "J3Breadcrumbs",
   ];
   const c3 = [
     // C3 components (C3 coordinator).
@@ -318,6 +324,9 @@ test("the focus table covers every shipped component in it and only them", async
   assert.match(table, /\| J3Multiselect \| .* \| 1 px solid v5 focus red, 2 px outside its edge \|/);
   assert.match(table, /\| J3TagInput \| .* \| 1 px solid v5 focus red, 0 px outside its edge \|/);
   assert.match(table, /\| J3InlineEdit \| .* \| J3Button's ring \|/);
+  // C2 components (C2 coordinator).
+  assert.match(table, /\| J3SkipLink \| The link, shown while it has focus \| 1 px solid v5 focus red, 2 px outside its edge \|/);
+  assert.match(table, /\| J3Breadcrumbs \| Each level's link, or the parent link or button on a coarse pointer \| 1 px solid v5 focus red, 2 px outside its edge \|/);
 });
 
 test("llms links use the release tag and full text preserves exact twins in navigation order", async () => {
