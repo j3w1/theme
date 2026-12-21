@@ -1378,3 +1378,260 @@ it("keeps in-flight commit authoritative across same-stack blur+submit, uses tim
   expect(resetSubmits).toEqual(["2026-12-12", "2026-12-12"]);
   resetWrap.unmount();
 });
+
+it("handles synchronous reset+blur, out-of-range reset+submit, same-stack Enter+reset+submit, caller pattern preservation, and detached form reset (#479)", async () => {
+  // 1. Synchronous form.reset() followed immediately by input.blur() discards draft instead of committing it
+  const blurVal = ref("2026-12-12");
+  const blurEmitted: string[] = [];
+  const blurWrap = mount(
+    () =>
+      h("form", null, [
+        h(J3DatePicker, {
+          label: "Due",
+          name: "due",
+          modelValue: blurVal.value,
+          "onUpdate:modelValue": (v: string) => {
+            blurEmitted.push(v);
+            blurVal.value = v;
+          },
+        }),
+      ]),
+    { attachTo: document.body },
+  );
+  const blurForm = blurWrap.get("form").element as HTMLFormElement;
+  const blurInput = blurWrap.get("input.j3-text-field-input");
+  const blurEl = blurInput.element as HTMLInputElement;
+  blurEl.focus();
+  await blurInput.setValue("2026-12-21");
+  blurForm.reset();
+  blurEl.blur();
+  expect(blurEmitted).toEqual([]);
+  expect(blurVal.value).toBe("2026-12-12");
+  await nextTick();
+  expect(blurVal.value).toBe("2026-12-12");
+  expect(new FormData(blurForm).get("due")).toBe("2026-12-12");
+  blurWrap.unmount();
+
+  // 2. Synchronous form.reset() + requestSubmit() blocks out-of-range bound value even when focused draft was valid
+  const oorSubmits: string[] = [];
+  const oorWrap = mount(
+    () =>
+      h(
+        "form",
+        {
+          onSubmit: (e: Event) => {
+            e.preventDefault();
+            oorSubmits.push(String(new FormData(e.target as HTMLFormElement).get("due")));
+          },
+        },
+        [
+          h(J3DatePicker, {
+            label: "Bounded",
+            name: "due",
+            modelValue: "2026-12-20",
+            max: "2026-12-15",
+          }),
+        ],
+      ),
+    { attachTo: document.body },
+  );
+  const oorForm = oorWrap.get("form").element as HTMLFormElement;
+  const oorInput = oorWrap.get("input.j3-text-field-input");
+  const oorEl = oorInput.element as HTMLInputElement;
+  oorEl.focus();
+  await oorInput.setValue("2026-12-12");
+  expect(oorEl.checkValidity()).toBe(true);
+  oorForm.reset();
+  expect(oorEl.checkValidity()).toBe(false);
+  oorForm.requestSubmit();
+  expect(oorSubmits).toEqual([]);
+  await nextTick();
+  expect(oorEl.checkValidity()).toBe(false);
+  expect(oorEl.validationMessage).toBe("Enter a valid date within range.");
+  oorWrap.unmount();
+
+  // 3. Controlled same-stack Enter -> form.reset() -> form.requestSubmit() keeps newly committed date
+  const enterResetVal = ref("2026-12-12");
+  const enterResetSubmits: string[] = [];
+  const enterResetWrap = mount(
+    () =>
+      h(
+        "form",
+        {
+          onSubmit: (e: Event) => {
+            e.preventDefault();
+            enterResetSubmits.push(String(new FormData(e.target as HTMLFormElement).get("due")));
+          },
+        },
+        [
+          h(J3DatePicker, {
+            label: "Due",
+            name: "due",
+            modelValue: enterResetVal.value,
+            "onUpdate:modelValue": (v: string) => {
+              enterResetVal.value = v;
+            },
+          }),
+        ],
+      ),
+    { attachTo: document.body },
+  );
+  const enterResetForm = enterResetWrap.get("form").element as HTMLFormElement;
+  const enterResetEl = enterResetWrap.get("input.j3-text-field-input").element as HTMLInputElement;
+  enterResetEl.focus();
+  enterResetEl.value = "2026-12-21";
+  enterResetEl.dispatchEvent(new Event("input", { bubbles: true }));
+  enterResetEl.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+  enterResetForm.reset();
+  enterResetForm.requestSubmit();
+  expect(enterResetVal.value).toBe("2026-12-21");
+  expect(enterResetSubmits).toEqual(["2026-12-21"]);
+  await nextTick();
+  expect(enterResetVal.value).toBe("2026-12-21");
+  expect(enterResetEl.value).toBe("2026-12-21");
+  enterResetWrap.unmount();
+
+  // 4. Caller-supplied pattern attribute and invalid validationMessage survive cancelled and accepted resets
+  const cancelPatternReset = ref(true);
+  const patWrap = mount(
+    () =>
+      h(
+        "form",
+        {
+          onReset: (e: Event) => {
+            if (cancelPatternReset.value) e.preventDefault();
+          },
+        },
+        [
+          h(J3DatePicker, {
+            label: "Due",
+            name: "due",
+            pattern: "[0-9-]+",
+            modelValue: "2026-12-12",
+          }),
+        ],
+      ),
+    { attachTo: document.body },
+  );
+  const patForm = patWrap.get("form").element as HTMLFormElement;
+  const patInput = patWrap.get("input.j3-text-field-input");
+  const patEl = patInput.element as HTMLInputElement;
+  patEl.focus();
+  await patInput.setValue("not-a-date");
+  expect(patEl.getAttribute("pattern")).toBe("[0-9-]+");
+  expect(patEl.validationMessage).toBe("Enter a valid date within range.");
+  // Cancelled reset preserves both caller pattern and custom validationMessage synchronously
+  patForm.reset();
+  expect(patEl.getAttribute("pattern")).toBe("[0-9-]+");
+  expect(patEl.validationMessage).toBe("Enter a valid date within range.");
+  await nextTick();
+  expect(patEl.getAttribute("pattern")).toBe("[0-9-]+");
+  expect(patEl.validationMessage).toBe("Enter a valid date within range.");
+  // Accepted reset also preserves caller pattern after settlement
+  cancelPatternReset.value = false;
+  await nextTick();
+  patForm.reset();
+  await nextTick();
+  expect(patEl.getAttribute("pattern")).toBe("[0-9-]+");
+  expect(patEl.value).toBe("2026-12-12");
+  expect(patEl.checkValidity()).toBe(true);
+  patWrap.unmount();
+
+  // 5. Detached form reset clears stale invalid customError so submission succeeds after reattach
+  const detachSubmits: string[] = [];
+  const detachWrap = mount(
+    () =>
+      h(
+        "form",
+        {
+          onSubmit: (e: Event) => {
+            e.preventDefault();
+            detachSubmits.push(String(new FormData(e.target as HTMLFormElement).get("due")));
+          },
+        },
+        [
+          h(J3DatePicker, {
+            label: "Due",
+            name: "due",
+            modelValue: "2026-12-12",
+          }),
+        ],
+      ),
+    { attachTo: document.body },
+  );
+  const detachForm = detachWrap.get("form").element as HTMLFormElement;
+  const detachInput = detachWrap.get("input.j3-text-field-input");
+  const detachEl = detachInput.element as HTMLInputElement;
+  detachEl.focus();
+  await detachInput.setValue("not-a-date");
+  detachEl.blur();
+  await nextTick();
+  expect(detachEl.checkValidity()).toBe(false);
+  const parent = detachForm.parentNode!;
+  detachForm.remove();
+  detachForm.reset();
+  await nextTick();
+  parent.appendChild(detachForm);
+  expect(detachEl.checkValidity()).toBe(true);
+  detachForm.requestSubmit();
+  expect(detachSubmits).toEqual(["2026-12-12"]);
+  detachWrap.unmount();
+
+  // 6. Consecutive cancelled-then-accepted resets without a tick settle cleanly on first nextTick
+  const consecWrap = mount(
+    () =>
+      h("form", null, [
+        h(J3DatePicker, {
+          label: "Due",
+          name: "due",
+          modelValue: "2026-12-12",
+        }),
+      ]),
+    { attachTo: document.body },
+  );
+  const consecForm = consecWrap.get("form").element as HTMLFormElement;
+  const consecInput = consecWrap.get("input.j3-text-field-input");
+  const consecEl = consecInput.element as HTMLInputElement;
+  consecEl.focus();
+  await consecInput.setValue("2026-12-21");
+  let resetCalls = 0;
+  const cancelFirst = (e: Event) => {
+    resetCalls += 1;
+    if (resetCalls === 1) e.preventDefault();
+  };
+  consecForm.addEventListener("reset", cancelFirst);
+  consecForm.reset();
+  consecForm.reset();
+  await nextTick();
+  consecForm.removeEventListener("reset", cancelFirst);
+  expect(consecEl.value).toBe("2026-12-12");
+  consecWrap.unmount();
+
+  // 7. Empty form="" forwards form="" to both visible and hidden inputs and ignores ancestor form reset
+  const emptyFormEmitted: string[] = [];
+  const emptyFormWrap = mount(
+    () =>
+      h("form", null, [
+        h(J3DatePicker, {
+          label: "Detached",
+          name: "due",
+          form: "",
+          modelValue: "2026-12-12",
+          "onUpdate:modelValue": (v: string) => emptyFormEmitted.push(v),
+        }),
+      ]),
+    { attachTo: document.body },
+  );
+  const ancestorForm = emptyFormWrap.get("form").element as HTMLFormElement;
+  const hiddenEl = emptyFormWrap.get('input[type="hidden"]').element as HTMLInputElement;
+  const visibleInput = emptyFormWrap.get("input.j3-text-field-input");
+  const visibleEl = visibleInput.element as HTMLInputElement;
+  expect(visibleEl.getAttribute("form")).toBe("");
+  expect(hiddenEl.getAttribute("form")).toBe("");
+  visibleEl.focus();
+  await visibleInput.setValue("2026-12-21");
+  ancestorForm.reset();
+  visibleEl.blur();
+  expect(emptyFormEmitted).toEqual(["2026-12-21"]);
+  emptyFormWrap.unmount();
+});
