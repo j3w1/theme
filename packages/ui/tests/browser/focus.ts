@@ -44,6 +44,8 @@ import { J3BarcodeLabel } from "../../src/index";
 // C6 components: one import statement each (C5/C6 coordinator).
 import { J3Code, J3Diagnostics, J3DiffView, J3JsonViewer, J3LogViewer, J3Terminal } from "../../src/index";
 import { J3ExampleFrame } from "../../src/docs";
+// C4 components: one import statement each (C4 coordinator).
+import { J3MessageBubble, J3MessageList } from "../../src/index";
 
 // One instance of every component in the focus table, each in a box named after it, so the check can find each part the focus
 // table lists. A standalone J3Button is the reference for the popover's default trigger.
@@ -250,6 +252,33 @@ createApp(() => [
     code: '<J3Status state="ok" label="Delivered" />',
     playground: "playground-j3status",
   }, () => h(J3Status, { state: "ok", label: "Delivered" }))),
+  // C4 components (C4 coordinator).
+  box("J3MessageBubble", h(J3MessageBubble, {
+    sender: "Ana",
+    text: "Uploading build",
+    time: "09:18",
+    state: "failed",
+    error: "Network timeout",
+    quote: { sender: "Lin", text: "Ships today." },
+    image,
+    alt: "Receipt",
+    link: { url: "#theme-guide", title: "Theme guide", description: "Tokens and components" },
+    forward: true,
+    reactions: ["✓ 2"],
+    onZoom: () => {},
+  })),
+  box("J3MessageList", h(J3MessageList, {
+    height: 80,
+    hasMore: true,
+    selection: true,
+    unreadCount: 2,
+    messages: [{
+      id: 1,
+      sender: "Ana",
+      text: Array.from({ length: 8 }, (_, index) => `Line ${index + 1} of the scrollable thread message.`).join("\n"),
+      time: "09:01",
+    }],
+  })),
 ]).use(UI).mount(target);
 
 // Expand the single long J3Code specimen so both expand/collapse (.j3-code-expand) and fullscreen (.j3-code-screen)
