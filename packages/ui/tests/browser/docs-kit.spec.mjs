@@ -66,6 +66,11 @@ test("C6-02 docs-kit base components render v5 styles, keyboard focus rings, and
     await expect(name).toHaveCSS("margin-inline-start", "0px");
     await expect(name).toHaveCSS("margin-inline-end", "0px");
     await expect(name).toHaveCSS("white-space", "normal");
+    const row = root.locator(".j3-api-table-row").first();
+    await expect(row).toHaveCSS("align-items", "baseline");
+    for (const cell of await row.locator('[role="cell"]').all()) {
+      await expect(cell).toHaveCSS("align-self", "auto");
+    }
   } else {
     await expect(root.locator(".j3-api-table-head")).toBeVisible();
   }

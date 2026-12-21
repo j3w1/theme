@@ -173,7 +173,7 @@
       width: 100%;
     }
 
-    .j3-api-table > .j3-api-table-row > * {
+    .j3-api-table > .j3-api-table-row > [role="cell"] {
       flex: 0 1 auto;
       align-self: auto;
       min-width: 0;
