@@ -370,4 +370,21 @@ describe("J3ExampleFrame", () => {
       expect(docsDts).toMatch(/\bJ3ExampleFrame\b/);
     }
   });
+
+  it("styles the toggle through J3Button's .j3-button-label wrapper (#430 / #471)", () => {
+    const wrapper = mount(J3ExampleFrame, { props: { code: "<J3Status />", expanded: true } });
+    const label = wrapper.find("button.j3-example-frame-toggle > .j3-button-label");
+    expect(label.exists()).toBe(true);
+    expect(label.find(":scope > [data-j3-cmp='J3Icon']").exists()).toBe(true);
+    expect(label.find(":scope > .j3-example-frame-toggle-label").exists()).toBe(true);
+    wrapper.unmount();
+
+    const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+    const css = readFileSync(path.join(pkgRoot, "src/styles/components/j3exampleframe.css"), "utf8");
+    expect(css).toContain(".j3-example-frame-toggle > .j3-button-label {");
+    expect(css).toContain(".j3-example-frame-toggle > .j3-button-label > .j3-example-frame-toggle-label");
+    expect(css).toContain(".j3-example-frame-toggle > .j3-button-label > [data-j3-cmp=\"J3Icon\"]:not(.j3-icon-brand)");
+    expect(css).not.toContain(".j3-example-frame-toggle > .j3-example-frame-toggle-label");
+    expect(css).not.toContain(".j3-example-frame-toggle > [data-j3-cmp=\"J3Icon\"]");
+  });
 });

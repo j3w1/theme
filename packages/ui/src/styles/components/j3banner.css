@@ -1,0 +1,178 @@
+/* J3Banner (C3 row 28): workspace-wide status banner from v1.38 final cascade (lines 422, 426, 454, 499-500, 504,
+   950-951, 2060-2061, 3645-3654): 8% tinted fill and 1 px 30% frame from its own hue over v5 canvas, 6 / 9 px padding,
+   8 px gap, 11.5 px / 1.5 UI typography, stacked grid copy column (flex wrap when inline), bold hue-tinted title with
+   14 px icon inside 12 px glyph slot, v5 rose body copy. Private inline details disclosure matches C3-03 until C2-10
+   (J3Disclosure) lands. */
+@layer j3.components {
+  .j3-banner {
+    --_j3-notice-ink: var(--color-v5-sky);
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--v5-size-gap);
+    min-width: 0;
+    padding: var(--v5-size-space-6) 9px;
+    border: var(--v5-size-hair) solid color-mix(in srgb, var(--_j3-notice-ink) 30%, var(--color-v5-canvas));
+    border-radius: var(--radius-none);
+    background-color: color-mix(in srgb, var(--_j3-notice-ink) 8%, var(--color-v5-canvas));
+    box-shadow: none;
+    color: var(--color-v5-rose);
+    font-size: var(--v5-type-font-ui);
+    font-weight: var(--font-weight-regular);
+    line-height: var(--v5-type-leading-ui);
+  }
+
+  .j3-banner--info,
+  .j3-banner--quiet { --_j3-notice-ink: var(--color-v5-sky); }
+  .j3-banner--ok { --_j3-notice-ink: var(--color-v5-green); }
+  .j3-banner--warn { --_j3-notice-ink: var(--color-v5-gold); }
+  .j3-banner--danger { --_j3-notice-ink: var(--color-v5-danger); }
+
+  .j3-banner--inline {
+    padding: var(--v5-size-space-4) var(--v5-size-space-8);
+  }
+
+  .j3-banner .j3-banner-copy {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    flex: 1 1 min(120px, 100%);
+    gap: var(--v5-size-space-4);
+    align-content: start;
+    justify-items: start;
+    min-width: 0;
+    max-width: 100%;
+    color: var(--color-v5-rose);
+    overflow-wrap: anywhere;
+  }
+
+  .j3-banner--inline .j3-banner-copy {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--v5-size-space-4) var(--v5-size-gap);
+  }
+
+  .j3-banner .j3-banner-title {
+    display: flex;
+    align-items: center;
+    gap: var(--v5-size-gap);
+    min-width: 0;
+    max-width: 100%;
+    color: var(--_j3-notice-ink);
+    font-weight: var(--font-weight-bold);
+    overflow-wrap: anywhere;
+  }
+
+  .j3-banner .j3-banner-glyph {
+    flex: none;
+    width: 12px;
+    text-align: center;
+    color: var(--_j3-notice-ink);
+  }
+
+  .j3-banner .j3-banner-message {
+    min-width: 0;
+    max-width: 100%;
+    color: var(--color-v5-rose);
+    overflow-wrap: anywhere;
+  }
+
+  .j3-banner .j3-banner-details {
+    display: flex;
+    flex-direction: column;
+    flex-basis: 100%;
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    background-color: transparent;
+    text-align: start;
+  }
+
+  .j3-banner .j3-banner-details-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--v5-size-space-12);
+    width: 100%;
+    padding: var(--v5-size-space-6) var(--v5-size-space-12);
+    border: 0;
+    border-radius: var(--radius-none);
+    background-color: transparent;
+    color: var(--color-v5-heading);
+    font-family: var(--v5-type-mono);
+    font-size: var(--v5-type-font-panel);
+    font-weight: var(--font-weight-bold);
+    line-height: 1.4;
+    text-align: start;
+    cursor: pointer;
+    outline: 0;
+    transition: background-color var(--v5-motion-motion-fast);
+  }
+
+  @media (hover: hover) {
+    .j3-banner .j3-banner-details-toggle:hover {
+      background-color: var(--color-v5-selected);
+    }
+  }
+
+  .j3-banner .j3-banner-details-toggle:focus:not(:focus-visible) { outline: 0; }
+  .j3-banner .j3-banner-details-toggle:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: -1px;
+  }
+
+  @media (forced-colors: active) {
+    .j3-banner .j3-banner-details-toggle:focus-visible {
+      outline-color: Highlight;
+    }
+  }
+
+  .j3-banner .j3-banner-details-label { overflow-wrap: anywhere; }
+
+  .j3-banner .j3-banner-details-chev {
+    display: inline-block;
+    flex: none;
+    color: var(--color-v5-rose);
+    font-size: calc(1.230769rem * 0.8125);
+    line-height: 1;
+    transition: transform var(--v5-motion-motion-regular) ease-out;
+  }
+
+  .j3-banner .j3-banner-details--open > .j3-banner-details-toggle > .j3-banner-details-chev {
+    transform: rotate(90deg);
+  }
+
+  .j3-banner .j3-banner-details-body {
+    min-width: 0;
+    padding: var(--v5-size-space-2) var(--v5-size-space-12) var(--v5-size-space-12) var(--v5-size-space-24);
+    color: var(--color-v5-rose);
+    font-family: var(--v5-type-mono);
+    font-size: var(--v5-type-font-ui);
+    font-weight: var(--font-weight-regular);
+    line-height: 1.6;
+  }
+
+  .j3-banner .j3-banner-details-body[hidden] { display: none; }
+
+  .j3-banner .j3-banner-details-code {
+    display: inline;
+    padding: 0;
+    background-color: transparent;
+    color: var(--color-v5-text);
+    font-family: var(--v5-type-mono);
+    font-size: inherit;
+    line-height: inherit;
+    overflow-wrap: anywhere;
+  }
+
+  .j3-banner .j3-banner-close { flex: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .j3-banner .j3-banner-details-toggle,
+    .j3-banner .j3-banner-details-chev { transition: none; }
+  }
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-banner .j3-banner-details-toggle,
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-banner .j3-banner-details-chev { transition: none; }
+}

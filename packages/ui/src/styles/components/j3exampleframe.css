@@ -50,22 +50,29 @@
     color: var(--color-v5-heading);
   }
 
-  .j3-example-frame[data-j3-cmp] > .j3-example-frame-bar > .j3-example-frame-toggle > .j3-example-frame-toggle-label,
-  .j3-example-frame[data-j3-cmp] > .j3-example-frame-bar > .j3-example-frame-toggle > [data-j3-cmp="J3Icon"]:not(.j3-icon-brand) {
+  .j3-example-frame[data-j3-cmp] > .j3-example-frame-bar > .j3-example-frame-toggle > .j3-button-label {
+    gap: var(--v5-size-link-icon-gap);
+    color: var(--color-v5-rose);
+  }
+
+  .j3-example-frame[data-j3-cmp] > .j3-example-frame-bar > .j3-example-frame-toggle > .j3-button-label > .j3-example-frame-toggle-label,
+  .j3-example-frame[data-j3-cmp] > .j3-example-frame-bar > .j3-example-frame-toggle > .j3-button-label > [data-j3-cmp="J3Icon"]:not(.j3-icon-brand) {
     color: var(--color-v5-rose);
   }
 
   @media (hover: hover) {
     .j3-example-frame[data-j3-cmp] > .j3-example-frame-bar > .j3-example-frame-toggle:hover:not(:disabled),
-    .j3-example-frame[data-j3-cmp] > .j3-example-frame-bar > .j3-example-frame-toggle:hover:not(:disabled) > .j3-example-frame-toggle-label,
-    .j3-example-frame[data-j3-cmp] > .j3-example-frame-bar > .j3-example-frame-toggle:hover:not(:disabled) > [data-j3-cmp="J3Icon"]:not(.j3-icon-brand) {
+    .j3-example-frame[data-j3-cmp] > .j3-example-frame-bar > .j3-example-frame-toggle:hover:not(:disabled) > .j3-button-label,
+    .j3-example-frame[data-j3-cmp] > .j3-example-frame-bar > .j3-example-frame-toggle:hover:not(:disabled) > .j3-button-label > .j3-example-frame-toggle-label,
+    .j3-example-frame[data-j3-cmp] > .j3-example-frame-bar > .j3-example-frame-toggle:hover:not(:disabled) > .j3-button-label > [data-j3-cmp="J3Icon"]:not(.j3-icon-brand) {
       color: var(--color-v5-heading);
     }
   }
 
   .j3-example-frame[data-j3-cmp] > .j3-example-frame-bar > .j3-example-frame-toggle:is(:focus-visible, :active):not(:disabled),
-  .j3-example-frame[data-j3-cmp] > .j3-example-frame-bar > .j3-example-frame-toggle:is(:focus-visible, :active):not(:disabled) > .j3-example-frame-toggle-label,
-  .j3-example-frame[data-j3-cmp] > .j3-example-frame-bar > .j3-example-frame-toggle:is(:focus-visible, :active):not(:disabled) > [data-j3-cmp="J3Icon"]:not(.j3-icon-brand) {
+  .j3-example-frame[data-j3-cmp] > .j3-example-frame-bar > .j3-example-frame-toggle:is(:focus-visible, :active):not(:disabled) > .j3-button-label,
+  .j3-example-frame[data-j3-cmp] > .j3-example-frame-bar > .j3-example-frame-toggle:is(:focus-visible, :active):not(:disabled) > .j3-button-label > .j3-example-frame-toggle-label,
+  .j3-example-frame[data-j3-cmp] > .j3-example-frame-bar > .j3-example-frame-toggle:is(:focus-visible, :active):not(:disabled) > .j3-button-label > [data-j3-cmp="J3Icon"]:not(.j3-icon-brand) {
     color: var(--color-v5-heading);
   }
 
