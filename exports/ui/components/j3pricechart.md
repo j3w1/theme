@@ -49,7 +49,7 @@ Compare against the opening level. Use candlestick mode to expose the full tradi
 
 ### On phones
 
-Tap the curve or candle to inspect a date. The table preserves quote precision.
+Tap the curve or candle to inspect a date. The table shows candlestick prices to four decimal places and up to 15 decimal places for area prices.
 
 ## States
 

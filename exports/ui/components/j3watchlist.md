@@ -58,7 +58,7 @@ Swipe the market tabs to change filters without compressing asset values.
 
 ## Keyboard
 
-Tab moves from the active J3Tabs market filter tab (ArrowLeft, ArrowRight, Home and End switch between Watchlist, Gainers, Losers and All with roving tabindex and a 1 px focus ring inset by 3 px) to each interactive J3AssetRow button in source order (Enter or Space emits select with a 1 px focus ring offset 2 px outward). In the error state, the J3ErrorState Retry button is reachable by Tab.
+Tab moves from the active J3Tabs market filter tab (ArrowLeft, ArrowRight, Home and End switch between Watchlist, Gainers, Losers and All with roving tabindex and a 1 px focus ring inset by 3 px) to each interactive J3AssetRow button in displayed order (Enter or Space emits select with a 1 px focus ring offset 2 px outward). In the error state, the J3ErrorState Retry button is reachable by Tab.
 
 ## Accessibility
 
