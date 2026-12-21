@@ -12,6 +12,9 @@ const openLeftDrawer = ref(false);
 const openPersistentDrawer = ref(false);
 const openReducedDialog = ref(false);
 const openReducedDrawer = ref(false);
+const openBareDialog = ref(false);
+const openBusyFormDialog = ref(false);
+const busyFormActive = ref(true);
 const behindClicks = ref(0);
 
 const SpecimenBox = defineComponent({
@@ -102,6 +105,8 @@ createApp(() => [
       h(J3Button, { id: "open-right-drawer-long", onClick: () => { openRightDrawerLong.value = true; } }, () => "Open long right drawer"),
       h(J3Button, { id: "open-left-drawer", onClick: () => { openLeftDrawer.value = true; } }, () => "Open left drawer"),
       h(J3Button, { id: "open-persistent-drawer", onClick: () => { openPersistentDrawer.value = true; } }, () => "Open persistent drawer"),
+      h(J3Button, { id: "open-bare-dialog", onClick: () => { openBareDialog.value = true; } }, () => "Open bare dialog"),
+      h(J3Button, { id: "open-busy-form-dialog", onClick: () => { busyFormActive.value = true; openBusyFormDialog.value = true; } }, () => "Open busy form dialog"),
       h(
         "button",
         {
@@ -257,6 +262,34 @@ createApp(() => [
         ],
       },
     ),
+
+    // Review a5 findings 2-4 browser probes: bare <J3Dialog open>, busy toggle without loading button, and <form method="dialog"> under busy.
+    h(
+      J3Dialog,
+      {
+        id: "live-dialog-bare",
+        open: openBareDialog.value,
+        "onUpdate:open": (v: boolean) => { openBareDialog.value = v; },
+      },
+      { default: () => "Dialog without title or label." },
+    ),
+
+    h(
+      J3Dialog,
+      {
+        id: "live-dialog-busy-form",
+        open: openBusyFormDialog.value,
+        busy: busyFormActive.value,
+        title: "Form submission guard",
+        "onUpdate:open": (v: boolean) => { openBusyFormDialog.value = v; },
+      },
+      {
+        default: () =>
+          h("form", { id: "live-method-dialog-form", method: "dialog" }, [
+            h(J3Button, { id: "live-method-dialog-submit", type: "submit", variant: "primary" }, () => "Submit dialog form"),
+          ]),
+      },
+    ),
   ]),
 
   // Reduced-motion provider section (verifies J3Provider motion="reduce" independently of OS media).
@@ -299,6 +332,16 @@ createApp(() => [
   ]),
 ]).use(UI).mount(target);
 
-(window as unknown as { __setBusySubmitting?: (v: boolean) => void }).__setBusySubmitting = (v: boolean) => {
+(window as unknown as {
+  __setBusySubmitting?: (v: boolean) => void;
+  __setBusyFormActive?: (v: boolean) => void;
+  __closeBusyFormFromParent?: () => void;
+}).__setBusySubmitting = (v: boolean) => {
   busySubmitting.value = v;
+};
+(window as unknown as { __setBusyFormActive?: (v: boolean) => void }).__setBusyFormActive = (v: boolean) => {
+  busyFormActive.value = v;
+};
+(window as unknown as { __closeBusyFormFromParent?: () => void }).__closeBusyFormFromParent = () => {
+  openBusyFormDialog.value = false;
 };

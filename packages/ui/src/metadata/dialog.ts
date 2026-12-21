@@ -9,7 +9,7 @@ export interface J3DialogProps {
   open?: boolean;
   /** Heading text shown in the header and referenced by aria-labelledby. */
   title?: string;
-  /** Accessible name for the dialog when title is omitted (applied as aria-label). */
+  /** Accessible name for the dialog when title is omitted (applied as aria-label; falls back to "Dialog"). */
   label?: string;
   /** Dialog width preset: sm (400 px), md (560 px), or lg (720 px). */
   width?: J3DialogWidth;

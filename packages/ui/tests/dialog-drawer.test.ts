@@ -1056,7 +1056,7 @@ describe("J3Dialog and J3Drawer (C2-16)", () => {
     expect(warnSpy).not.toHaveBeenCalled();
     wAttr.unmount();
 
-    // 3. Omitted title with no label / aria-label / aria-labelledby -> no aria-labelledby to empty h3 + dev warning.
+    // 3. Omitted title with no label / aria-label / aria-labelledby -> no aria-labelledby to empty h3, nonempty "Dialog" fallback, + dev warning.
     const wUnnamed = mount(
       defineComponent({
         setup() {
@@ -1068,13 +1068,14 @@ describe("J3Dialog and J3Drawer (C2-16)", () => {
     await nextTick();
     const dlgUnnamed = wUnnamed.find('[data-j3-cmp="J3Dialog"]');
     expect(dlgUnnamed.attributes("aria-labelledby")).toBeUndefined();
+    expect(dlgUnnamed.attributes("aria-label")).toBe("Dialog");
     expect(dlgUnnamed.find("h3").exists()).toBe(false);
     expect(warnSpy.mock.calls.some((args) => String(args[0]).includes("J3Dialog:"))).toBe(true);
     wUnnamed.unmount();
   });
 
-  // Review a3 finding 7: busy=true exposes aria-busy="true" and polite status announcement even without a loading button.
-  it("exposes aria-busy=\"true\" and a polite status announcement when busy=true on J3Dialog and J3Drawer without a loading button (finding 7)", async () => {
+  // Review a3 finding 7 + a5 finding 3: busy=true exposes aria-busy="true" on dialog content and keeps the polite status inside the modal boundary but outside the busy subtree.
+  it("exposes aria-busy=\"true\" on content and keeps polite status inside modal boundary outside busy subtree when busy=true (finding 7 / a5.3)", async () => {
     const busy = ref(true);
     const wrapper = mount(
       defineComponent({
@@ -1092,9 +1093,13 @@ describe("J3Dialog and J3Drawer (C2-16)", () => {
 
     for (const sel of ["#a11y-busy-dialog", "#a11y-busy-drawer"]) {
       const el = wrapper.find(sel);
-      expect(el.attributes("aria-busy")).toBe("true");
+      const content = el.find(".j3-dialog-content");
+      expect(el.attributes("aria-busy")).toBeUndefined();
+      expect(content.attributes("aria-busy")).toBe("true");
       const status = el.find('[role="status"]');
       expect(status.exists()).toBe(true);
+      expect(el.element.contains(status.element)).toBe(true);
+      expect(status.element.closest('[aria-busy="true"]')).toBeNull();
       expect(status.attributes("aria-live")).toBe("polite");
       expect(status.text().trim().length).toBeGreaterThan(0);
     }
@@ -1104,6 +1109,7 @@ describe("J3Dialog and J3Drawer (C2-16)", () => {
     for (const sel of ["#a11y-busy-dialog", "#a11y-busy-drawer"]) {
       const el = wrapper.find(sel);
       expect(el.attributes("aria-busy")).toBeUndefined();
+      expect(el.find(".j3-dialog-content").attributes("aria-busy")).toBeUndefined();
       expect(el.find('[role="status"]').text().trim()).toBe("");
     }
     wrapper.unmount();
@@ -1167,5 +1173,288 @@ describe("J3Dialog and J3Drawer (C2-16)", () => {
     };
     checkPerCaptureDeltaPins(j3dialogParity.allow as Array<Record<string, unknown>>);
     checkPerCaptureDeltaPins(j3drawerParity.allow as Array<Record<string, unknown>>);
+  });
+
+  // Review a5 finding 2 (A102): an open J3Dialog always has a nonempty accessible name, even when mounted as <J3Dialog open> or with blank title/label.
+  it("always exposes a nonempty accessible name on an open J3Dialog including bare <J3Dialog open> and whitespace title/label (a5 finding 2)", async () => {
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          return () =>
+            h(J3Provider, null, () => [
+              h(J3Dialog, { id: "bare-open-dialog", open: true }, () => "Bare open dialog"),
+              h(J3Dialog, { id: "blank-open-dialog", open: true, title: "   ", label: "  " }, () => "Blank props dialog"),
+            ]);
+        },
+      }),
+      { attachTo: document.body, global: { plugins: [UI] } },
+    );
+    await nextTick();
+    await nextTick();
+
+    for (const sel of ["#bare-open-dialog", "#blank-open-dialog"]) {
+      const dlg = wrapper.find(sel);
+      const label = dlg.attributes("aria-label")?.trim() ?? "";
+      const labelledBy = dlg.attributes("aria-labelledby")?.trim() ?? "";
+      expect(Boolean(label || labelledBy)).toBe(true);
+      expect(label).toBe("Dialog");
+      expect(labelledBy).toBe("");
+      expect(dlg.find("h3").exists()).toBe(false);
+    }
+    expect(warnSpy.mock.calls.some((args) => String(args[0]).includes("J3Dialog:"))).toBe(true);
+    wrapper.unmount();
+  });
+
+  // Review a5 finding 3 (A102): toggling busy false->true on J3Drawer/J3Dialog with no loading button announces in a polite live region inside the modal boundary and outside the aria-busy subtree.
+  it("announces busy transition false->true inside the modal boundary and outside the aria-busy subtree on J3Drawer and J3Dialog (a5 finding 3)", async () => {
+    const busy = ref(false);
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          return () =>
+            h(J3Provider, null, () => [
+              h(J3Drawer, { id: "a5-busy-drawer", open: true, busy: busy.value, title: "Export" }, () => "Preparing archive."),
+              h(J3Dialog, { id: "a5-busy-dialog", open: true, busy: busy.value, title: "Export" }, () => "Preparing archive."),
+            ]);
+        },
+      }),
+      { attachTo: document.body, global: { plugins: [UI] } },
+    );
+    await nextTick();
+    await nextTick();
+
+    for (const sel of ["#a5-busy-drawer", "#a5-busy-dialog"]) {
+      const dlgEl = wrapper.find(sel).element as HTMLElement;
+      const statusEl = dlgEl.querySelector('[role="status"]') as HTMLElement | null;
+      expect(statusEl).toBeTruthy();
+      expect(dlgEl.contains(statusEl)).toBe(true);
+      expect(statusEl!.textContent?.trim()).toBe("");
+      expect(dlgEl.getAttribute("aria-busy")).toBeNull();
+    }
+
+    // Transition busy false -> true: live region updates to "Working" while strictly outside any aria-busy="true" ancestor.
+    busy.value = true;
+    await nextTick();
+    await nextTick();
+    for (const sel of ["#a5-busy-drawer", "#a5-busy-dialog"]) {
+      const dlgEl = wrapper.find(sel).element as HTMLElement;
+      const contentEl = dlgEl.querySelector(".j3-dialog-content") as HTMLElement;
+      const statusEl = dlgEl.querySelector('[role="status"]') as HTMLElement;
+      expect(dlgEl.getAttribute("aria-busy")).toBeNull();
+      expect(contentEl.getAttribute("aria-busy")).toBe("true");
+      expect(dlgEl.contains(statusEl)).toBe(true);
+      expect(contentEl.contains(statusEl)).toBe(false);
+      expect(statusEl.closest('[aria-busy="true"]')).toBeNull();
+      expect(statusEl.getAttribute("aria-live")).toBe("polite");
+      expect(statusEl.textContent?.trim()).toBe("Working");
+    }
+
+    busy.value = false;
+    await nextTick();
+    for (const sel of ["#a5-busy-drawer", "#a5-busy-dialog"]) {
+      const dlgEl = wrapper.find(sel).element as HTMLElement;
+      const contentEl = dlgEl.querySelector(".j3-dialog-content") as HTMLElement;
+      const statusEl = dlgEl.querySelector('[role="status"]') as HTMLElement;
+      expect(contentEl.getAttribute("aria-busy")).toBeNull();
+      expect(statusEl.textContent?.trim()).toBe("");
+    }
+    wrapper.unmount();
+  });
+
+  // Review a5 finding 4 (A102): guard <form method="dialog"> and formmethod="dialog" submit while busy before default action, keep idle native close sync and parent-driven completion working.
+  it("guards <form method=\"dialog\"> and formmethod=\"dialog\" submit while busy before default action, preserving idle sync and parent-driven completion (a5 finding 4)", async () => {
+    const open = ref(true);
+    const busy = ref(true);
+    const updates: boolean[] = [];
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          return () =>
+            h(J3Provider, null, () =>
+              h(
+                J3Dialog,
+                {
+                  id: "a5-busy-form-dialog",
+                  open: open.value,
+                  busy: busy.value,
+                  title: "Apply changes",
+                  "onUpdate:open": (v: boolean) => {
+                    updates.push(v);
+                    open.value = v;
+                  },
+                },
+                {
+                  default: () => [
+                    h("form", { id: "a5-dialog-form", method: "dialog" }, [
+                      h(J3Button, { id: "a5-dialog-submit", type: "submit", variant: "primary" }, () => "Apply"),
+                    ]),
+                    h("form", { id: "a5-post-form", method: "post" }, [
+                      h(J3Button, { id: "a5-formmethod-submit", type: "submit", formmethod: "dialog" }, () => "Dismiss via formmethod"),
+                    ]),
+                  ],
+                },
+              ),
+            );
+        },
+      }),
+      { attachTo: document.body, global: { plugins: [UI] } },
+    );
+    const dialogEl = wrapper.find("#a5-busy-form-dialog").element as HTMLDialogElement;
+    dialogEl.showModal = () => {
+      dialogEl.setAttribute("open", "");
+      Object.defineProperty(dialogEl, "open", { value: true, configurable: true, writable: true });
+    };
+    dialogEl.close = () => {
+      const wasOpen = dialogEl.open || dialogEl.hasAttribute("open");
+      dialogEl.removeAttribute("open");
+      Object.defineProperty(dialogEl, "open", { value: false, configurable: true, writable: true });
+      if (wasOpen) dialogEl.dispatchEvent(new Event("close"));
+    };
+    // Simulate HTML spec default action for dialog-method form submission: runs AFTER dispatch ONLY if !defaultPrevented.
+    const defaultSubmitAction = (ev: Event) => {
+      if (ev.defaultPrevented) return;
+      const submitter = (ev as SubmitEvent).submitter as HTMLElement | null | undefined;
+      const effectiveMethod = (
+        submitter?.getAttribute?.("formmethod") ??
+        (ev.target as HTMLFormElement | null)?.getAttribute?.("method") ??
+        ""
+      ).trim().toLowerCase();
+      if (effectiveMethod === "dialog") {
+        dialogEl.close();
+      }
+    };
+    document.addEventListener("submit", defaultSubmitAction);
+    try {
+      await nextTick();
+      await nextTick();
+      expect(dialogEl.open).toBe(true);
+      expect(document.documentElement.style.overflow).toBe("hidden");
+
+      // 1. Busy + <form method="dialog"> submit click -> prevented before default action; dialog, model, and scroll lock stay intact.
+      const form1 = dialogEl.querySelector("#a5-dialog-form") as HTMLFormElement;
+      const btn1 = dialogEl.querySelector("#a5-dialog-submit") as HTMLButtonElement;
+      const ev1 = new Event("submit", { bubbles: true, cancelable: true });
+      Object.defineProperty(ev1, "submitter", { value: btn1 });
+      form1.dispatchEvent(ev1);
+      await nextTick();
+      expect(ev1.defaultPrevented).toBe(true);
+      expect(dialogEl.open).toBe(true);
+      expect(open.value).toBe(true);
+      expect(updates).toEqual([]);
+      expect(document.documentElement.style.overflow).toBe("hidden");
+
+      // 2. Busy + <form method="post"> with formmethod="dialog" submitter -> also prevented before default action.
+      const form2 = dialogEl.querySelector("#a5-post-form") as HTMLFormElement;
+      const btn2 = dialogEl.querySelector("#a5-formmethod-submit") as HTMLButtonElement;
+      const ev2 = new Event("submit", { bubbles: true, cancelable: true });
+      Object.defineProperty(ev2, "submitter", { value: btn2 });
+      form2.dispatchEvent(ev2);
+      await nextTick();
+      expect(ev2.defaultPrevented).toBe(true);
+      expect(dialogEl.open).toBe(true);
+      expect(open.value).toBe(true);
+      expect(document.documentElement.style.overflow).toBe("hidden");
+
+      // 3. Parent-driven completion while busy=true still closes cleanly and releases scroll lock.
+      open.value = false;
+      await nextTick();
+      await nextTick();
+      expect(dialogEl.open).toBe(false);
+      expect(document.documentElement.style.overflow).toBe("");
+
+      // 4. Re-open when idle (busy=false): <form method="dialog"> submit is NOT prevented and syncs update:open(false) + releases scroll lock.
+      busy.value = false;
+      open.value = true;
+      await nextTick();
+      await nextTick();
+      expect(dialogEl.open).toBe(true);
+      expect(document.documentElement.style.overflow).toBe("hidden");
+
+      const form1Idle = dialogEl.querySelector("#a5-dialog-form") as HTMLFormElement;
+      const btn1Idle = dialogEl.querySelector("#a5-dialog-submit") as HTMLButtonElement;
+      const evIdle = new Event("submit", { bubbles: true, cancelable: true });
+      Object.defineProperty(evIdle, "submitter", { value: btn1Idle });
+      form1Idle.dispatchEvent(evIdle);
+      await nextTick();
+      await nextTick();
+      expect(evIdle.defaultPrevented).toBe(false);
+      expect(dialogEl.open).toBe(false);
+      expect(open.value).toBe(false);
+      expect(updates).toEqual([false]);
+      expect(document.documentElement.style.overflow).toBe("");
+    } finally {
+      document.removeEventListener("submit", defaultSubmitAction);
+      wrapper.unmount();
+    }
+  });
+
+  // Review a5 finding 5 (A102): scroll lock saves and restores complete declaration values and !important priorities.
+  it("saves and restores inline CSS values and !important priorities across J3Dialog open/close over html { overflow: clip !important } (a5 finding 5)", async () => {
+    vi.spyOn(window, "innerWidth", "get").mockReturnValue(1015);
+    vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(1000);
+
+    const styleEl = document.createElement("style");
+    styleEl.textContent = "html { overflow: clip !important; }";
+    document.head.appendChild(styleEl);
+
+    document.documentElement.style.setProperty("overflow", "auto", "important");
+    document.documentElement.style.setProperty("overscroll-behavior", "contain", "important");
+    document.body.style.setProperty("overflow", "scroll", "important");
+    document.body.style.setProperty("overscroll-behavior", "contain", "important");
+    document.body.style.setProperty("padding-right", "10px", "important");
+
+    expect(document.documentElement.style.getPropertyValue("overflow")).toBe("auto");
+    expect(document.documentElement.style.getPropertyPriority("overflow")).toBe("important");
+    expect(getComputedStyle(document.documentElement).overflow).toBe("auto");
+
+    const open = ref(false);
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          return () =>
+            h(J3Provider, null, () =>
+              h(
+                J3Dialog,
+                { open: open.value, title: "Priority test", "onUpdate:open": (v: boolean) => { open.value = v; } },
+                () => "Body",
+              ),
+            );
+        },
+      }),
+      { attachTo: document.body, global: { plugins: [UI] } },
+    );
+    try {
+      installDialogPolyfill(wrapper.find('[data-j3-cmp="J3Dialog"]').element as HTMLElement);
+
+      open.value = true;
+      await nextTick();
+      await nextTick();
+      expect(document.documentElement.style.getPropertyValue("overflow")).toBe("hidden");
+      expect(getComputedStyle(document.documentElement).overflow).toBe("hidden");
+
+      open.value = false;
+      await nextTick();
+      await nextTick();
+      expect(document.documentElement.style.getPropertyValue("overflow")).toBe("auto");
+      expect(document.documentElement.style.getPropertyPriority("overflow")).toBe("important");
+      expect(getComputedStyle(document.documentElement).overflow).toBe("auto");
+      expect(document.documentElement.style.getPropertyValue("overscroll-behavior")).toBe("contain");
+      expect(document.documentElement.style.getPropertyPriority("overscroll-behavior")).toBe("important");
+      expect(document.body.style.getPropertyValue("overflow")).toBe("scroll");
+      expect(document.body.style.getPropertyPriority("overflow")).toBe("important");
+      expect(document.body.style.getPropertyValue("overscroll-behavior")).toBe("contain");
+      expect(document.body.style.getPropertyPriority("overscroll-behavior")).toBe("important");
+      expect(document.body.style.getPropertyValue("padding-right")).toBe("10px");
+      expect(document.body.style.getPropertyPriority("padding-right")).toBe("important");
+    } finally {
+      wrapper.unmount();
+      styleEl.remove();
+      document.documentElement.style.removeProperty("overflow");
+      document.documentElement.style.removeProperty("overscroll-behavior");
+      document.body.style.removeProperty("overflow");
+      document.body.style.removeProperty("overscroll-behavior");
+      document.body.style.removeProperty("padding-right");
+    }
   });
 });

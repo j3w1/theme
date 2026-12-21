@@ -22,10 +22,10 @@ const A87_2_CAUSE =
   "v1.38 drawer content overflows its 120 px stage frame at text scale 1.3 and 2 (122-152 px) while kit clamps content cleanly to 118 px and wraps titles without clipping (WCAG 1.4.4).";
 const A67_A77_CLOSE_CAUSE =
   "Skia antialiasing of identical close-icon SVG glyph tips on w412-touch DPR 2 (y=39..62, x=186..209; closeGlyph rects equal).";
-const A29_A67_BORDER_RULING =
-  "A29; A67 (permanent): DPR 1.5 header::after title line (A29, y=66, 130 px) plus 1 px top drawer frame border subpixel edge (A67, y=7 x=7..184, 178 px; total 308 px, measured maxChannelDelta 63)";
-const A29_A67_BORDER_CAUSE =
-  "Unscaled v1.38 header::after title line (A29, 130 px) plus 1 px top frame border edge (A67, 178 px) on leftSide desktop DPR 1.5 at s0.8/s1 (measured maxChannelDelta 63).";
+const A102_B_FRAME_PHASE_RULING =
+  "A102(B) case (b) / A89; A29 / A87.4 (permanent): both sides draw a 1 CSS px root border (1px solid rgb(72, 43, 43)) with all 8 part rects equal (only already-ruled A50.1 line-height and A87.1 #450 close values differ; integer DPR is 0 px). On leftSide desktop DPR 1.5 s0.8/s1, v1.38's in-flow div.state-render transform snap (dx=1, dy=-0.6875 at s0.8; dx=1, dy=+0.1875 at s1 onto y=422) vs kit direct integer placement shifts sub-pixel raster phase at the y=7.5 border/content seam (row y=7 x=7..184, 178 px), combined with the A29 header::after title line (row y=66 x=31..160, 130 px; total 308 px, measured maxChannelDelta 63, byte-stable across 4 hosted runs per A54.2)";
+const A102_B_FRAME_PHASE_CAUSE =
+  "A102(B) case (b) / A89 fractional-DPR 1.5 raster phase of the 1 CSS px top frame border seam (row y=7 x=7..184, 178 px; equal 1 CSS px borders and equal rects, v1.38 div.state-render shift dx=1 dy=-0.6875 at s0.8 / +0.1875 at s1, integer DPR 0 px, byte-stable per A54.2) combined with unscaled v1.38 header::after title line (A29, row y=66 x=31..160, 130 px; measured maxChannelDelta 63).";
 
 const LINE_HEIGHT_SCALES = [
   [0.8, "s0-8", "16.64px", "14.4px"],
@@ -330,9 +330,9 @@ export default {
       },
     },
     {
-      id: "a29-a67-left-side-fractional-dpr-pixels",
-      ruling: A29_A67_BORDER_RULING,
-      cause: A29_A67_BORDER_CAUSE,
+      id: "a102-b-a29-left-side-frame-phase-fractional-dpr-pixels",
+      ruling: A102_B_FRAME_PHASE_RULING,
+      cause: A102_B_FRAME_PHASE_CAUSE,
       removalTrigger: "permanent",
       state: "leftSide",
       pixels: {

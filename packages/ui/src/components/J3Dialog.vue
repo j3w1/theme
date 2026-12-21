@@ -44,6 +44,9 @@ const explicitAriaLabelledby = computed(() => {
   return typeof raw === "string" && raw.trim() ? raw.trim() : undefined;
 });
 const resolvedLabel = computed(() => props.label?.trim() || explicitAriaLabel.value);
+const accessibleLabel = computed(() =>
+  explicitAriaLabelledby.value || hasTitle.value ? undefined : resolvedLabel.value || "Dialog",
+);
 const widthClass = computed(() => (props.width === "md" || props.width === "lg" ? `j3-dialog--${props.width}` : "j3-dialog--sm"));
 const rootAttrs = computed(() => {
   const {
@@ -75,6 +78,7 @@ const {
   bodyUnderflow,
   isBusyNow,
   requestDismiss,
+  onSubmit,
   onClose,
   onPointerDown,
   onClick,
@@ -140,9 +144,8 @@ defineExpose<J3DialogMethods>({ open: openDialog, close });
     v-bind="rootAttrs"
     :role="specimen ? undefined : 'dialog'"
     :aria-labelledby="explicitAriaLabelledby ?? (hasTitle ? titleId : undefined)"
-    :aria-label="explicitAriaLabelledby || hasTitle ? undefined : (resolvedLabel || undefined)"
+    :aria-label="accessibleLabel"
     :aria-modal="specimen ? undefined : 'true'"
-    :aria-busy="busy ? 'true' : undefined"
     :class="[
       'j3-dialog',
       widthClass,
@@ -153,13 +156,20 @@ defineExpose<J3DialogMethods>({ open: openDialog, close });
       },
     ]"
     :data-j3-selectable="String(selectable)"
+    @submit.capture="onSubmit"
+    @submit="onSubmit"
     @close="onClose"
     @pointerdown="onPointerDown"
     @click="onClick"
     @cancel="onCancel"
     @keydown="onKeydown"
   >
-    <div v-if="open" class="j3-dialog-content" @scroll.capture="onBodyScroll">
+    <div
+      v-if="open"
+      class="j3-dialog-content"
+      :aria-busy="busy ? 'true' : undefined"
+      @scroll.capture="onBodyScroll"
+    >
       <header
         :class="['j3-dialog-header', { 'j3-dialog-header--actions': Boolean(slots['header-actions']) }]"
         @pointerdown="onHeaderPointerDown"

@@ -14,16 +14,79 @@ import { pushOverlayLayer, returnFocus, type OverlayLayerHandle } from "./intera
  * - Pointer-captured swipe-to-dismiss drag primitive (v1.38 drag.js).
  */
 
+interface SavedStyleProp {
+  property: string;
+  value: string;
+  priority: string;
+}
+
+interface SavedShorthandProp {
+  shorthand: SavedStyleProp;
+  longhands: SavedStyleProp[];
+}
+
 interface ScrollLockRecord {
   holders: Set<HTMLElement>;
-  htmlOverflow: string;
-  htmlOverscroll: string;
-  bodyOverflow: string;
-  bodyOverscroll: string;
-  bodyPaddingRight: string;
+  htmlOverflow: SavedShorthandProp;
+  htmlOverscroll: SavedShorthandProp;
+  bodyOverflow: SavedShorthandProp;
+  bodyOverscroll: SavedShorthandProp;
+  bodyPaddingRight: SavedStyleProp;
 }
 
 const scrollLocks = new WeakMap<Document, ScrollLockRecord>();
+
+function saveStyleProp(style: CSSStyleDeclaration, property: string): SavedStyleProp {
+  return {
+    property,
+    value: style.getPropertyValue(property),
+    priority: style.getPropertyPriority(property),
+  };
+}
+
+function restoreStyleProp(style: CSSStyleDeclaration, saved: SavedStyleProp): void {
+  if (saved.value) {
+    style.setProperty(saved.property, saved.value, saved.priority);
+  } else {
+    style.removeProperty(saved.property);
+  }
+}
+
+function saveShorthandProp(
+  style: CSSStyleDeclaration,
+  property: string,
+  longhandNames: readonly string[],
+): SavedShorthandProp {
+  return {
+    shorthand: saveStyleProp(style, property),
+    longhands: longhandNames.map((name) => saveStyleProp(style, name)),
+  };
+}
+
+function restoreShorthandProp(style: CSSStyleDeclaration, saved: SavedShorthandProp): void {
+  style.removeProperty(saved.shorthand.property);
+  const [first, second] = saved.longhands;
+  const splitLonghands =
+    Boolean(first && second) &&
+    (first.value !== second.value || first.priority !== second.priority);
+  if (saved.shorthand.value && !splitLonghands) {
+    restoreStyleProp(style, saved.shorthand);
+    return;
+  }
+  if (saved.longhands.some((lh) => Boolean(lh.value))) {
+    for (const lh of saved.longhands) {
+      restoreStyleProp(style, lh);
+    }
+    return;
+  }
+  restoreStyleProp(style, saved.shorthand);
+}
+
+function savedShorthandPriority(saved: SavedShorthandProp): string {
+  if (saved.shorthand.priority === "important") return "important";
+  if (saved.longhands.some((lh) => lh.priority === "important")) return "important";
+  return "";
+}
 
 export function lockModalScroll(doc: Document, holder: HTMLElement): void {
   let record = scrollLocks.get(doc);
@@ -34,21 +97,27 @@ export function lockModalScroll(doc: Document, holder: HTMLElement): void {
     const scrollbarWidth = Math.max(0, (view?.innerWidth ?? 0) - html.clientWidth);
     record = {
       holders: new Set(),
-      htmlOverflow: html.style.overflow,
-      htmlOverscroll: html.style.overscrollBehavior,
-      bodyOverflow: body.style.overflow,
-      bodyOverscroll: body.style.overscrollBehavior,
-      bodyPaddingRight: body.style.paddingRight,
+      htmlOverflow: saveShorthandProp(html.style, "overflow", ["overflow-x", "overflow-y"]),
+      htmlOverscroll: saveShorthandProp(html.style, "overscroll-behavior", [
+        "overscroll-behavior-x",
+        "overscroll-behavior-y",
+      ]),
+      bodyOverflow: saveShorthandProp(body.style, "overflow", ["overflow-x", "overflow-y"]),
+      bodyOverscroll: saveShorthandProp(body.style, "overscroll-behavior", [
+        "overscroll-behavior-x",
+        "overscroll-behavior-y",
+      ]),
+      bodyPaddingRight: saveStyleProp(body.style, "padding-right"),
     };
     scrollLocks.set(doc, record);
     if (scrollbarWidth > 0) {
       const current = view ? parseFloat(view.getComputedStyle(body).paddingRight) || 0 : 0;
-      body.style.paddingRight = `${current + scrollbarWidth}px`;
+      body.style.setProperty("padding-right", `${current + scrollbarWidth}px`, record.bodyPaddingRight.priority);
     }
-    html.style.overflow = "hidden";
-    html.style.overscrollBehavior = "none";
-    body.style.overflow = "hidden";
-    body.style.overscrollBehavior = "none";
+    html.style.setProperty("overflow", "hidden", savedShorthandPriority(record.htmlOverflow));
+    html.style.setProperty("overscroll-behavior", "none", savedShorthandPriority(record.htmlOverscroll));
+    body.style.setProperty("overflow", "hidden", savedShorthandPriority(record.bodyOverflow));
+    body.style.setProperty("overscroll-behavior", "none", savedShorthandPriority(record.bodyOverscroll));
   }
   record.holders.add(holder);
 }
@@ -61,11 +130,11 @@ export function unlockModalScroll(doc: Document, holder: HTMLElement): void {
   scrollLocks.delete(doc);
   const html = doc.documentElement;
   const body = doc.body;
-  html.style.overflow = record.htmlOverflow;
-  html.style.overscrollBehavior = record.htmlOverscroll;
-  body.style.overflow = record.bodyOverflow;
-  body.style.overscrollBehavior = record.bodyOverscroll;
-  body.style.paddingRight = record.bodyPaddingRight;
+  restoreShorthandProp(html.style, record.htmlOverflow);
+  restoreShorthandProp(html.style, record.htmlOverscroll);
+  restoreShorthandProp(body.style, record.bodyOverflow);
+  restoreShorthandProp(body.style, record.bodyOverscroll);
+  restoreStyleProp(body.style, record.bodyPaddingRight);
 }
 
 export function bindModalViewport(el: HTMLElement): () => void {
@@ -464,6 +533,22 @@ export function useModalDialog(options: UseModalDialogOptions) {
     hideDialog(false);
   });
 
+  function isDialogMethodSubmit(event: Event): boolean {
+    const submitter = (event as SubmitEvent).submitter as (HTMLButtonElement | HTMLInputElement | null) | undefined;
+    const submitterMethod = submitter?.getAttribute?.("formmethod")?.trim().toLowerCase();
+    if (submitterMethod) return submitterMethod === "dialog";
+    const target = event.target as Element | null;
+    if (!target || target.tagName !== "FORM") return false;
+    return target.getAttribute("method")?.trim().toLowerCase() === "dialog";
+  }
+
+  function onSubmit(event: Event): void {
+    if (options.specimen || event.defaultPrevented) return;
+    if (isBusyNow() && isDialogMethodSubmit(event)) {
+      event.preventDefault();
+    }
+  }
+
   function onClose(event: Event): void {
     if (options.specimen || event.target !== options.surface.value) return;
     const el = options.surface.value as HTMLDialogElement | null;
@@ -525,6 +610,7 @@ export function useModalDialog(options: UseModalDialogOptions) {
     bodyUnderflow,
     isBusyNow,
     requestDismiss,
+    onSubmit,
     onClose,
     onPointerDown,
     onClick,

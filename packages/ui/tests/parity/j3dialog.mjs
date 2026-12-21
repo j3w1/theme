@@ -30,18 +30,18 @@ const A87_1_A32_5_RULING =
   "A87.1 (as A86.2); A32.5: Cancel top border from v1.38 dialog-context footer override (y=191..195, x=312..439; #450) combined with DPR 2 busy spinner arc round-mark antialiasing (y=204..225, x=514..533; busyArc rects equal)";
 const A87_1_A32_5_CAUSE =
   "Cancel top border difference in Submitting state (#450) combined with DPR 2 busy spinner arc antialiasing (busyArc rects equal).";
-const A29_A67_BORDER_RULING =
-  "A29; A67 (permanent): fractional-DPR 1.5 header::after title line (A29) plus 1 px outer modal frame border subpixel edge (A67, y=67..142 x=7..454; measured maxChannelDelta 63)";
-const A29_A67_BORDER_CAUSE =
-  "Unscaled v1.38 header::after title line at DPR 1.5 (A29) plus 1 px modal frame border subpixel edge (A67, measured maxChannelDelta 63).";
-const A29_A32_5_RULING_15 =
-  "A29; A32.5; A67 (permanent): w1024-dpr1.5-s1 header::after title line (A29) plus busy spinner arc round-mark edge (A32.5, y=134..180 x=321..388; 429 px, measured maxChannelDelta 63, busyArc rects equal)";
+const A102_B_FRAME_PHASE_RULING =
+  "A102(B) case (b) / A89; A29 / A87.4 (permanent): both sides draw a 1 CSS px root border (1px solid rgb(72, 43, 43)) with all 11 part rects equal (only already-ruled A50.1 line-height and A87.1 #450 close values differ; integer DPR has 0 frame-edge px). At DPR 1.5, v1.38's in-flow div.state-render transform snap (dx=0 dy=-0.109375 at w1280/w1440 s1; dx=1 dy=+0.28125 at w412/w412-touch s0.8; dx=0 dy=+0.4375 at w1280/w1440 s1.3) vs kit direct integer placement shifts sub-pixel raster phase at the 2 inner left/right frame-border seam pixels (x=7, 454 at row y=142 for s1, y=124 for s0.8, y=67 for s1.3; byte-stable across hosted runs per A54.2), combined with the A29 header::after title line (row y=66, and y=67 x=31..430 at s1.3; measured maxChannelDelta 63)";
+const A102_B_FRAME_PHASE_CAUSE =
+  "A102(B) case (b) / A89 fractional-DPR 1.5 raster phase of the 1 CSS px left/right frame border seam (2 px at x=7, 454 on row y=142 at s1, y=124 at s0.8, y=67 at s1.3; equal 1 CSS px borders and equal rects, v1.38 div.state-render shift dx=0 dy=-0.109375 / dx=1 dy=+0.28125 / dx=0 dy=+0.4375, integer DPR 0 frame-edge px, byte-stable per A54.2) combined with unscaled v1.38 header::after title line (A29; measured maxChannelDelta 63).";
+const A102_B_A29_A32_5_RULING_15 =
+  "A102(B) case (b) / A89; A29; A32.5 (permanent): w1024-dpr1.5-s1 header::after title line (A29, y=66 x=31..430, 400 px), 1 CSS px left/right frame border seam phase (A102(B) case (b) / A89, y=142 x=7,454, 2 px; equal 1 CSS px borders and rects, v1.38 shift dx=0 dy=-0.109375, byte-stable per A54.2), and busy spinner arc round-mark edge (A32.5, y=172..180 x=373..388, 27 px; total 429 px, measured maxChannelDelta 63, busyArc rects equal)";
 const A29_A32_5_RULING_125 =
-  "A29; A32.5; A67 (permanent): w412-touch-dpr1.25-s1 header::after title line (A29) plus busy spinner arc round-mark edge (A32.5; 355 px, measured maxChannelDelta 31, busyArc rects equal)";
-const A29_A67_A77_RULING =
-  "A29; A67; A77 (permanent): w1024-dpr1.5-s1.3 header::after title line (A29), frame border edge (A67), and header close glyph tips (A77, y=29..45 x=397..415; 916 px, measured maxChannelDelta 63, closeGlyph rects equal)";
-const A29_A67_A77_CAUSE =
-  "Unscaled v1.38 header::after title line (A29), frame border edge (A67), and close-icon glyph tips (A77) at w1024-dpr1.5-s1.3 (measured maxChannelDelta 63, closeGlyph rects equal).";
+  "A29; A32.5 (permanent): w412-touch-dpr1.25-s1 header::after title line (A29, y=55 x=21..363, 343 px) plus busy spinner arc round-mark edge (A32.5, y=134..138 x=321..333, 12 px; total 355 px, measured maxChannelDelta 31, busyArc rects equal)";
+const A102_B_A29_A67_A77_RULING =
+  "A102(B) case (b) / A89; A29; A67; A77 (permanent): w1024-dpr1.5-s1.3 header::after title line (A29, y=66..67 x=31..430, 800 px), 1 CSS px left/right frame border seam phase (A102(B) case (b) / A89, y=67 x=7,454, 2 px; equal 1 CSS px borders and rects, v1.38 shift dx=0 dy=+0.4375, byte-stable per A54.2), and header close glyph tips (A67/A77, y=29..45 x=397..415, 114 px; total 916 px, measured maxChannelDelta 63, closeGlyph rects equal)";
+const A102_B_A29_A67_A77_CAUSE =
+  "A102(B) case (b) / A89 fractional-DPR 1.5 frame border seam phase (y=67 x=7,454, 2 px; v1.38 shift dx=0 dy=+0.4375, byte-stable per A54.2), unscaled v1.38 header::after title line (A29, 800 px), and close-icon glyph tips (A67/A77, 114 px) at w1024-dpr1.5-s1.3 (measured maxChannelDelta 63, closeGlyph rects equal).";
 
 const LINE_HEIGHT_SCALES = [
   [0.8, "s0-8", "16.64px", "14.4px"],
@@ -439,9 +439,9 @@ export default {
       },
     },
     {
-      id: "a29-a67-submitting-fractional-dpr-pixels",
-      ruling: A29_A67_BORDER_RULING,
-      cause: A29_A67_BORDER_CAUSE,
+      id: "a102-b-a29-submitting-frame-phase-fractional-dpr-pixels",
+      ruling: A102_B_FRAME_PHASE_RULING,
+      cause: A102_B_FRAME_PHASE_CAUSE,
       removalTrigger: "permanent",
       state: "submitting",
       pixels: {
@@ -454,9 +454,9 @@ export default {
       },
     },
     {
-      id: "a29-a32-5-submitting-w1024-dpr1-5-s1",
-      ruling: A29_A32_5_RULING_15,
-      cause: "Unscaled v1.38 header::after title line (A29) plus busy spinner arc round-mark edge (A32.5) at w1024-dpr1.5-s1 (measured maxChannelDelta 63, busyArc rects equal).",
+      id: "a102-b-a29-a32-5-submitting-w1024-dpr1-5-s1",
+      ruling: A102_B_A29_A32_5_RULING_15,
+      cause: "A102(B) case (b) / A89 fractional-DPR 1.5 frame border seam phase (y=142 x=7,454, 2 px; v1.38 shift dx=0 dy=-0.109375, byte-stable per A54.2), unscaled v1.38 header::after title line (A29, 400 px), and busy spinner arc round-mark edge (A32.5, 27 px) at w1024-dpr1.5-s1 (measured maxChannelDelta 63, busyArc rects equal).",
       removalTrigger: "permanent",
       state: "submitting",
       pixels: {
@@ -474,9 +474,9 @@ export default {
       },
     },
     {
-      id: "a29-a67-a77-submitting-fractional-dpr-pixels",
-      ruling: A29_A67_A77_RULING,
-      cause: A29_A67_A77_CAUSE,
+      id: "a102-b-a29-a67-a77-submitting-w1024-dpr1-5-s1-3",
+      ruling: A102_B_A29_A67_A77_RULING,
+      cause: A102_B_A29_A67_A77_CAUSE,
       removalTrigger: "permanent",
       state: "submitting",
       pixels: {

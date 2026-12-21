@@ -705,3 +705,98 @@ test("J3Dialog and J3Drawer keep titles unclipped, footer buttons and close insi
     await phoneCtx.close();
   }
 });
+
+test("J3Dialog satisfies a5 findings 2-5 in Chromium: nonempty fallback name, live status outside aria-busy subtree, busy <form method=dialog> guard, and !important scroll-lock restore", verification({
+  component: "j3dialog",
+  category: "keyboard",
+  states: ["open", "submitting", "closed"],
+  variants: ["desktop-1440", "titleless", "form-dialog", "important-scroll-lock"],
+  note: "Chromium real-DOM proof for review a5 findings 2-5: bare <J3Dialog open> exposes nonempty aria-label='Dialog', busy=true sets aria-busy='true' on .j3-dialog-content while keeping role=status aria-live=polite inside <dialog> and outside any aria-busy ancestor, clicking an enabled J3Button type=submit in <form method=dialog> is blocked while busy and closes natively when idle while parent-driven completion still works, and opening/closing over html { overflow: clip !important } + inline overflow: auto !important restores computed overflow='auto' with priority='important'.",
+}), async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const root = await fixture(page);
+
+  // Finding 2: bare <J3Dialog open> always exposes a nonempty accessible name.
+  await root.locator("#open-bare-dialog").click();
+  const bareDlg = page.locator("dialog#live-dialog-bare[open]");
+  await expect(bareDlg).toBeVisible();
+  await expect(bareDlg).toHaveAttribute("aria-label", "Dialog");
+  expect(await bareDlg.getAttribute("aria-labelledby")).toBeNull();
+  await page.keyboard.press("Escape");
+  await expect(bareDlg).toBeHidden();
+
+  // Finding 3 + Finding 4: busy <form method="dialog"> submit blocked, status outside aria-busy subtree, idle submit closes natively.
+  await root.locator("#open-busy-form-dialog").click();
+  const busyFormDlg = page.locator("dialog#live-dialog-busy-form[open]");
+  await expect(busyFormDlg).toBeVisible();
+
+  const busyStructure = await busyFormDlg.evaluate((el) => {
+    const content = el.querySelector(".j3-dialog-content");
+    const status = el.querySelector('[role="status"]');
+    return {
+      dialogBusy: el.getAttribute("aria-busy"),
+      contentBusy: content?.getAttribute("aria-busy") ?? null,
+      statusInsideDialog: Boolean(status && el.contains(status)),
+      statusBusyAncestor: Boolean(status?.closest('[aria-busy="true"]')),
+      statusLive: status?.getAttribute("aria-live") ?? null,
+      statusText: status?.textContent?.trim() ?? "",
+    };
+  });
+  expect(busyStructure).toEqual({
+    dialogBusy: null,
+    contentBusy: "true",
+    statusInsideDialog: true,
+    statusBusyAncestor: false,
+    statusLive: "polite",
+    statusText: "Working",
+  });
+
+  // Clicking enabled submit button in <form method="dialog"> while busy must NOT dismiss the dialog or unlock scroll.
+  await busyFormDlg.locator("#live-method-dialog-submit").click();
+  await expect(busyFormDlg).toBeVisible();
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).toBe("hidden");
+
+  // Parent-driven completion while busy still closes cleanly and unlocks scroll.
+  await page.evaluate(() => window.__closeBusyFormFromParent());
+  await expect(busyFormDlg).toBeHidden();
+  expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe("");
+
+  // Re-open, clear busy, and verify native <form method="dialog"> submit closes and syncs model cleanly.
+  await root.locator("#open-busy-form-dialog").click();
+  await expect(busyFormDlg).toBeVisible();
+  await page.evaluate(() => window.__setBusyFormActive(false));
+  await busyFormDlg.locator("#live-method-dialog-submit").click();
+  await expect(busyFormDlg).toBeHidden();
+  expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe("");
+
+  // Finding 5: scroll lock preserves inline !important priority over html { overflow: clip !important }.
+  await page.evaluate(() => {
+    const s = document.createElement("style");
+    s.id = "a5-important-overflow-rule";
+    s.textContent = "html { overflow: clip !important; }";
+    document.head.appendChild(s);
+    document.documentElement.style.setProperty("overflow", "auto", "important");
+  });
+  expect(await page.evaluate(() => ({
+    computed: getComputedStyle(document.documentElement).overflow,
+    priority: document.documentElement.style.getPropertyPriority("overflow"),
+  }))).toEqual({ computed: "auto", priority: "important" });
+
+  await root.locator("#open-standard").click();
+  const stdDlg = page.locator("dialog#live-dialog-standard[open]");
+  await expect(stdDlg).toBeVisible();
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).toBe("hidden");
+
+  await page.keyboard.press("Escape");
+  await expect(stdDlg).toBeHidden();
+  expect(await page.evaluate(() => ({
+    computed: getComputedStyle(document.documentElement).overflow,
+    value: document.documentElement.style.getPropertyValue("overflow"),
+    priority: document.documentElement.style.getPropertyPriority("overflow"),
+  }))).toEqual({ computed: "auto", value: "auto", priority: "important" });
+
+  await page.evaluate(() => {
+    document.getElementById("a5-important-overflow-rule")?.remove();
+    document.documentElement.style.removeProperty("overflow");
+  });
+});
