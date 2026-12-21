@@ -566,7 +566,7 @@ export default defineConfig({
       <J3Field label="Project tags"><J3TagInput :model-value="['tokens']" /></J3Field>
       <J3InlineEdit label="Name" model-value="Release" origin="Agent guess" :max-length="24" required @update:model-value="(value: string) => value.length" @save="(value: string) => value.length" @cancel="() => undefined" />
       <J3Field label="Branch"><J3InlineEdit model-value="main" :editing="false" @update:editing="(editing: boolean) => editing" /></J3Field>
-      <J3ColorField model-value="#f73f35" label="Series colour" :opacity="false" :swatches-only="false" @update:model-value="(value: string) => value.length" />
+      <J3ColorField model-value="#f73f35" label="Series colour" :opacity="false" :swatches-only="false" @update:model-value="(value: string | undefined) => value?.length ?? 0" />
       <!-- C2 components (C2 coordinator). -->
       <J3Text kind="h2" tone="bright" text="Shipment 4471" />
       <J3Text kind="small" tone="waiting" :text="-1280.5" truncate lang="en" :selectable="false" />
@@ -695,7 +695,7 @@ import type { J3RangeProps, J3RangeSliderProps, J3RangeTuple } from "@j3w1/ui";
 import type { J3MultiselectProps } from "@j3w1/ui";
 import type { J3TagInputEvents, J3TagInputMethods, J3TagInputProps } from "@j3w1/ui";
 import type { J3InlineEditEvents, J3InlineEditMethods, J3InlineEditProps } from "@j3w1/ui";
-import type { J3ColorFieldProps } from "@j3w1/ui";
+import type { J3ColorFieldEvents, J3ColorFieldMethods, J3ColorFieldProps } from "@j3w1/ui";
 // C2 components: one import type statement each (C2 coordinator).
 import type { J3TextKind, J3TextProps, J3TextTone } from "@j3w1/ui";
 import type { J3RelativeTimeProps } from "@j3w1/ui";
@@ -871,6 +871,8 @@ export type InlineEditCheck = [J3InlineEditEvents, J3InlineEditMethods];
 // @ts-expect-error J3InlineEdit maxLength is a number.
 export const inlineEditMaxText: J3InlineEditProps = { maxLength: "16" };
 export const colorFieldProps: J3ColorFieldProps = { modelValue: "#f73f35", label: "Series colour", placeholder: "#rrggbb", colors: ["#f73f35", "#000000"], opacity: true, swatchesOnly: false, names: { "#f73f35": "Red" }, disabled: false, readonly: false, required: false, error: "" };
+export type ColorFieldCheck = [J3ColorFieldEvents, J3ColorFieldMethods];
+export const colorFieldUpdateUnset: J3ColorFieldEvents["update:modelValue"] = [undefined];
 // @ts-expect-error J3ColorField's v-model is a hex string.
 export const colorFieldNumber: J3ColorFieldProps = { modelValue: 0xff0000 };
 // C2 components: props checks (C2 coordinator).
