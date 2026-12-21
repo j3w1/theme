@@ -163,6 +163,11 @@ export const focusRings = {
     { part: "The saturation and value plane (while open)", selector: ".j3-color-field-sv", ring: { offset: -1 } },
     { part: "The swatches group's one tab stop: the selected swatch, else the first", selector: 'button.j3-color-field-swatch[tabindex="0"]', ring: { offset: -3 } },
   ],
+  // v1.38 html:3596 (.j3-split-button button:focus-visible, outline-offset -1px !important; SPEC A14 inset inside joined rows).
+  J3SplitButton: [
+    { part: "The main action button", selector: "button.j3-split-button-main", ring: { offset: -1 } },
+    { part: "The menu trigger button", selector: "button.j3-split-button-trigger", ring: { offset: -1 } },
+  ],
   // C2 components (C2 coordinator).
   J3Text: [],
   J3RelativeTime: [
@@ -369,6 +374,15 @@ export const focusRings = {
   ],
   J3TimeRange: [
     { part: "The group's one tab stop: the chosen period, else the first enabled period", selector: 'button.j3-segmented-option[tabindex="0"]', ring: { offset: -1 } },
+  ],
+  J3Ledger: [
+    { part: "Its scroll area's viewport, when height is set and the list scrolls (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
+    { part: "Each movement row select button", selector: "button.j3-ledger-select", ring: { offset: -2 } },
+    { part: "A movement's evidence link (when evidence is set)", selector: ".j3-ledger-ev", ring: { offset: 2 } },
+  ],
+  J3Reconcile: [
+    { part: "Secondary or tertiary action button (Resolve, Unlink)", selector: ".j3-reconcile-actions > button.j3-button:not(.j3-button--primary)", ring: "J3Button" },
+    { part: "Primary action button (Confirm match, Find match)", selector: ".j3-reconcile-actions > button.j3-button--primary", ring: { offset: 1 } },
   ],
   // C5 components (C5 coordinator).
   J3PlatformMark: [],

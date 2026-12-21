@@ -1,0 +1,317 @@
+import type { J3Selectable } from "../config";
+import type { ComponentMetadata } from "./component";
+import type { J3StatusState } from "./display";
+
+// J3Ledger and J3Reconcile: day-grouped financial ledger and side-by-side wire/receipt
+// reconciliation promoted from frozen v1.38 (finance.js:369-532).
+
+export type J3LedgerStatus =
+  | "matched"
+  | "settled"
+  | "confirmed"
+  | "pending"
+  | "awaiting"
+  | "partial"
+  | "declined"
+  | "unmatched"
+  | "failed"
+  | (string & {});
+
+export interface J3LedgerItem {
+  id?: string | number;
+  day?: string;
+  title: string;
+  counterparty?: string;
+  time?: string;
+  kind?: string;
+  amount: number;
+  currency?: string;
+  status?: J3LedgerStatus;
+  statusLabel?: string;
+  evidence?: string;
+  evidenceHref?: string;
+  initials?: string;
+  avatar?: boolean | string;
+  showCode?: boolean;
+  [key: string]: unknown;
+}
+
+export interface J3LedgerProps {
+  /** Financial movement rows to display. */
+  items?: readonly J3LedgerItem[];
+  /** Fallback ISO 4217 currency code when a row omits currency. */
+  currency?: string;
+  /** Group rows under sticky day headers with net day totals when rows carry a day. */
+  grouped?: boolean;
+  /** Accessible name for the movements list and optional scroll region. */
+  label?: string;
+  /** Optional viewport height in pixels; wraps the list in a J3ScrollArea. */
+  height?: number;
+  /** Render three avatar-equipped J3Skeleton placeholders inside the framed card. */
+  loading?: boolean;
+  /** Error message rendered through J3ErrorState with a Retry button. */
+  error?: string;
+  /** Custom title for the centred finance empty state when items is empty. */
+  empty?: string;
+  selectable?: J3Selectable;
+}
+
+export interface J3LedgerEvents {
+  select: [row: J3LedgerItem];
+  evidence: [row: J3LedgerItem];
+  retry: [];
+}
+
+export const ledgerDefaults = {
+  items: undefined,
+  currency: "USD",
+  grouped: true,
+  label: "Ledger movements",
+  height: undefined,
+  loading: false,
+  error: undefined,
+  empty: undefined,
+  selectable: undefined,
+} as const satisfies Partial<J3LedgerProps>;
+
+export const ledgerMetadata = {
+  props: {
+    items: { required: false, type: "readonly J3LedgerItem[]" },
+    currency: { required: false, type: "string", default: "USD" },
+    grouped: { required: false, type: "boolean", default: true },
+    label: { required: false, type: "string", default: "Ledger movements" },
+    height: { required: false, type: "number" },
+    loading: { required: false, type: "boolean", default: false },
+    error: { required: false, type: "string" },
+    empty: { required: false, type: "string" },
+    selectable: { required: false, type: 'boolean | "all"' },
+  },
+  slots: {},
+  events: {
+    select: { payload: ["row: J3LedgerItem"] },
+    evidence: { payload: ["row: J3LedgerItem"] },
+    retry: { payload: [] },
+  },
+  methods: {},
+} satisfies ComponentMetadata<J3LedgerProps, Record<never, never>, J3LedgerEvents>;
+
+export const LEDGER_STATUS_MAP: Readonly<Record<string, readonly [J3StatusState, string]>> = {
+  matched: ["ok", "Matched"],
+  settled: ["ok", "Settled"],
+  confirmed: ["ok", "Confirmed"],
+  pending: ["queued", "Pending"],
+  awaiting: ["waiting", "Awaiting"],
+  partial: ["warning", "Partial"],
+  declined: ["absent", "Declined"],
+  unmatched: ["failed", "Unmatched"],
+  failed: ["failed", "Failed"],
+};
+
+export function resolveLedgerStatus(status: string | undefined): readonly [J3StatusState, string] {
+  if (status && Object.hasOwn(LEDGER_STATUS_MAP, status)) {
+    return LEDGER_STATUS_MAP[status]!;
+  }
+  return ["queued", status || "Recorded"];
+}
+
+export function ledgerInitials(name: string | undefined): string {
+  const result = String(name ?? "")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word[0]?.toUpperCase() ?? "")
+    .join("");
+  return result || "?";
+}
+
+export function normalizeCurrency(currency: string | undefined, fallback = "USD"): string {
+  const trimmed = typeof currency === "string" ? currency.trim().toUpperCase() : "";
+  if (trimmed) return trimmed;
+  const fallbackTrimmed = typeof fallback === "string" ? fallback.trim().toUpperCase() : "";
+  return fallbackTrimmed || "USD";
+}
+
+export function currencyFractionDigits(currency: string): number {
+  try {
+    const nf = new Intl.NumberFormat("en-US", { style: "currency", currency });
+    const digits = nf.resolvedOptions().maximumFractionDigits;
+    return typeof digits === "number" && Number.isFinite(digits) ? digits : 2;
+  } catch {
+    return 2;
+  }
+}
+
+function roundToCurrency(value: number, currency: string): number {
+  const digits = currencyFractionDigits(currency);
+  const factor = 10 ** digits;
+  const rounded = Math.round(value * factor) / factor;
+  return Object.is(rounded, -0) ? 0 : rounded;
+}
+
+export interface J3LedgerDayTotal {
+  readonly currency: string;
+  net: number;
+}
+
+export interface J3LedgerDayGroup {
+  readonly day: string;
+  readonly rows: J3LedgerItem[];
+  readonly totals: J3LedgerDayTotal[];
+  net: number;
+  readonly cur: string;
+}
+
+export function groupLedgerItems(
+  items: readonly J3LedgerItem[],
+  fallbackCurrency = "USD",
+): J3LedgerDayGroup[] {
+  const groups: J3LedgerDayGroup[] = [];
+  const byDay = new Map<string, { group: J3LedgerDayGroup; byCurrency: Map<string, J3LedgerDayTotal> }>();
+  for (const row of items) {
+    const day = row.day || "Recent";
+    const rowCurrency = normalizeCurrency(row.currency, fallbackCurrency);
+    let entry = byDay.get(day);
+    if (!entry) {
+      const group: J3LedgerDayGroup = { day, rows: [], totals: [], net: 0, cur: rowCurrency };
+      entry = { group, byCurrency: new Map() };
+      byDay.set(day, entry);
+      groups.push(group);
+    }
+    entry.group.rows.push(row);
+    if (row.status !== "declined") {
+      const amount = typeof row.amount === "number" && Number.isFinite(row.amount) ? row.amount : 0;
+      const signedVal = row.kind === "out" ? -Math.abs(amount) : row.kind === "in" ? Math.abs(amount) : amount;
+      let total = entry.byCurrency.get(rowCurrency);
+      if (!total) {
+        total = { currency: rowCurrency, net: 0 };
+        entry.byCurrency.set(rowCurrency, total);
+        entry.group.totals.push(total);
+      }
+      total.net += signedVal;
+    }
+  }
+  for (const { group } of byDay.values()) {
+    if (!group.totals.length) {
+      group.totals.push({ currency: group.cur, net: 0 });
+    } else {
+      for (const total of group.totals) {
+        total.net = roundToCurrency(total.net, total.currency);
+      }
+    }
+    group.net = group.totals[0]!.net;
+  }
+  return groups;
+}
+
+// --- J3Reconcile ---
+
+export type J3ReconcileState = "matched" | "partial" | "awaiting" | "unmatched";
+
+export interface J3ReconcileRecord {
+  kind?: string;
+  ref?: string;
+  title?: string;
+  party?: string;
+  date?: string;
+  account?: string;
+  amount: number;
+  currency?: string;
+  [key: string]: unknown;
+}
+
+export interface J3ReconcileProps {
+  /** Outgoing wire or left-hand record to compare. */
+  left?: J3ReconcileRecord | null;
+  /** Counterpart receipt or right-hand record to compare. */
+  right?: J3ReconcileRecord | null;
+  /** Match status driving the link line colour, glyph, default note, and actions. */
+  state?: J3ReconcileState;
+  /** Optional reconciliation note; shown in the footer alongside state actions. */
+  note?: string;
+  /** Render a three-line J3Skeleton placeholder. */
+  loading?: boolean;
+  /** Error message rendered through J3ErrorState with a Retry button. */
+  error?: string;
+  selectable?: J3Selectable;
+}
+
+export interface J3ReconcileEvents {
+  confirm: [];
+  unlink: [];
+  resolve: [];
+  retry: [];
+}
+
+export const reconcileDefaults = {
+  left: undefined,
+  right: undefined,
+  state: "matched",
+  note: undefined,
+  loading: false,
+  error: undefined,
+  selectable: undefined,
+} as const satisfies Partial<J3ReconcileProps>;
+
+export const reconcileMetadata = {
+  props: {
+    left: { required: false, type: "J3ReconcileRecord | null" },
+    right: { required: false, type: "J3ReconcileRecord | null" },
+    state: { required: false, type: '"matched" | "partial" | "awaiting" | "unmatched"', default: "matched" },
+    note: { required: false, type: "string" },
+    loading: { required: false, type: "boolean", default: false },
+    error: { required: false, type: "string" },
+    selectable: { required: false, type: 'boolean | "all"' },
+  },
+  slots: {},
+  events: {
+    confirm: { payload: [] },
+    unlink: { payload: [] },
+    resolve: { payload: [] },
+    retry: { payload: [] },
+  },
+  methods: {},
+} satisfies ComponentMetadata<J3ReconcileProps, Record<never, never>, J3ReconcileEvents>;
+
+export interface J3ReconcileStateConfig {
+  readonly st: J3StatusState;
+  readonly glyph: string;
+  readonly label: string;
+  readonly cls: string;
+}
+
+export const RECONCILE_STATE_MAP: Readonly<Record<J3ReconcileState, J3ReconcileStateConfig>> = {
+  matched: { st: "ok", glyph: "✓", label: "Matched", cls: "j3-reconcile--matched" },
+  partial: { st: "warning", glyph: "◐", label: "Partial match", cls: "j3-reconcile--partial" },
+  awaiting: { st: "idle", glyph: "○", label: "Awaiting receipt", cls: "j3-reconcile--awaiting" },
+  unmatched: { st: "failed", glyph: "✕", label: "Unmatched", cls: "j3-reconcile--unmatched" },
+};
+
+export function resolveReconcileState(state: string | undefined): J3ReconcileStateConfig {
+  if (state && Object.hasOwn(RECONCILE_STATE_MAP, state)) {
+    return RECONCILE_STATE_MAP[state as J3ReconcileState];
+  }
+  return RECONCILE_STATE_MAP.awaiting;
+}
+
+export function reconcileDiff(
+  left: J3ReconcileRecord | null | undefined,
+  right: J3ReconcileRecord | null | undefined,
+): number | null {
+  if (!left || !right) return null;
+  const leftCur = normalizeCurrency(left.currency);
+  const rightCur = normalizeCurrency(right.currency);
+  if (leftCur !== rightCur) return null;
+  const leftAmt = typeof left.amount === "number" && Number.isFinite(left.amount) ? left.amount : Number.NaN;
+  const rightAmt = typeof right.amount === "number" && Number.isFinite(right.amount) ? right.amount : Number.NaN;
+  if (!Number.isFinite(leftAmt) || !Number.isFinite(rightAmt)) return null;
+  return roundToCurrency(rightAmt - leftAmt, leftCur);
+}
+
+export function reconcileNote(state: string | undefined, note: string | undefined): string {
+  if (note) return note;
+  if (state === "partial") return "Amount differs; check bank fees or split settlement.";
+  if (state === "awaiting") return "Awaiting counterpart confirmation.";
+  if (state === "unmatched") return "Reference does not match any open receipt.";
+  return "Verified against counterpart evidence.";
+}

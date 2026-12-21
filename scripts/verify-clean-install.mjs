@@ -81,6 +81,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3InlineEdit: 14 * 1024, // measured 12912 B (+10 % = 14204 B, next KiB; composes J3TextField, J3Button, J3Chip and J3Tooltip)
   J3DatePicker: 28 * 1024, // measured 25745 B in hosted clean-install-proof (+10 % = 28320 B, next KiB; composes J3TextField, J3Popover, J3Button, and optional J3TimePicker)
   J3ColorField: 28 * 1024, // measured 25510 B in hosted clean-install-proof (+10 % = 28061 B, next KiB; composes J3TextField, J3Popover, J3Button, J3Range, J3Tooltip and J3Icon)
+  J3SplitButton: 24 * 1024, // measured 21747 B (+10 % = 23922 B, next KiB; composes J3Button and J3Menu -> J3Popover, J3ScrollArea, J3Icon and J3Kbd; was 10 KiB / 9023 B in part 1 before J3Menu)
   // C2 components (C2 coordinator).
   J3Text: 3 * 1024, // measured 2556 B
   J3RelativeTime: 6 * 1024, // measured 4838 B
@@ -129,6 +130,8 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3FxRate: 15 * 1024, // measured 13946 B (+10 % = 15341 B, next KiB; composes J3CurrencyCoin, J3Status change pill, mini sparkline, J3Skeleton, and J3ErrorState)
   J3FxConverter: 33 * 1024, // measured 30488 B (+10 % = 33537 B, next KiB; composes J3Select, J3Button, J3CurrencyCoin, J3Money, J3Skeleton, and J3ErrorState)
   J3TimeRange: 12 * 1024, // measured 10586 B (+10 % = 11645 B, next KiB; delegates to J3Segmented with D-062 chosen hover/press tokens)
+  J3Ledger: 24 * 1024, // measured 21573 B (+10 % = 23731 B, next KiB; composes J3ScrollArea, J3Money, J3Status, J3Skeleton, J3ErrorState, J3Icon and row-url)
+  J3Reconcile: 18 * 1024, // measured 16023 B (+10 % = 17626 B, next KiB; composes J3Money, J3Status, J3Chip, J3Button, J3Skeleton and J3ErrorState)
   // C4 components (C4 coordinator).
   J3MessageBubble: 15 * 1024, // measured 13404 B (+10 % = 14745 B, next KiB): includes J3Button, J3Icon, J3LoadingIndicator, J3Status, J3Tooltip, modal focus trap
   J3MessageList: 30 * 1024, // measured 27680 B in hosted CI 50705695234 (+10 % = 30448 B, next KiB): includes J3MessageBubble, J3ScrollArea, J3Checkbox, J3Skeleton, J3LoadingIndicator, built-in measured windowing (A57)
@@ -604,6 +607,8 @@ export default defineConfig({
       <J3Field label="Branch"><J3InlineEdit model-value="main" :editing="false" @update:editing="(editing: boolean) => editing" /></J3Field>
       <J3DatePicker model-value="2026-12-12" label="Release date" min="2026-12-01" max="2026-12-31" time="08:30" @update:model-value="(value: string) => value" @update:time="(value: string) => value" @validity="(valid: boolean) => !valid" />
       <J3ColorField model-value="#f73f35" label="Series colour" :opacity="false" :swatches-only="false" @update:model-value="(value: string | undefined) => value?.length ?? 0" />
+      <J3SplitButton label="Sync now" variant="primary" :options="['From a date', 'Full history']" :open="false" @click="(event: MouseEvent) => event.type" @select="(option) => option" @update:open="(open: boolean) => open" />
+      <J3SplitButton label="Rotate" icon="rotate" icon-only variant="outline" :options="[{ label: 'Reload' }]" />
       <!-- C2 components (C2 coordinator). -->
       <J3Text kind="h2" tone="bright" text="Shipment 4471" />
       <J3Text kind="small" tone="waiting" :text="-1280.5" truncate lang="en" :selectable="false" />
@@ -771,6 +776,7 @@ import type { J3TagInputEvents, J3TagInputMethods, J3TagInputProps } from "@j3w1
 import type { J3InlineEditEvents, J3InlineEditMethods, J3InlineEditProps } from "@j3w1/ui";
 import type { J3DatePickerEvents, J3DatePickerMethods, J3DatePickerProps } from "@j3w1/ui";
 import type { J3ColorFieldEvents, J3ColorFieldMethods, J3ColorFieldProps } from "@j3w1/ui";
+import type { J3SplitButtonEvents, J3SplitButtonOption, J3SplitButtonProps, J3SplitButtonSlots, J3SplitButtonVariant } from "@j3w1/ui";
 // C2 components: one import type statement each (C2 coordinator).
 import type { J3TextKind, J3TextProps, J3TextTone } from "@j3w1/ui";
 import type { J3RelativeTimeProps } from "@j3w1/ui";
@@ -1005,6 +1011,12 @@ export type ColorFieldCheck = [J3ColorFieldEvents, J3ColorFieldMethods];
 export const colorFieldUpdateUnset: J3ColorFieldEvents["update:modelValue"] = [undefined];
 // @ts-expect-error J3ColorField's v-model is a hex string.
 export const colorFieldNumber: J3ColorFieldProps = { modelValue: 0xff0000 };
+export const splitButtonVariant: J3SplitButtonVariant = "outline";
+export const splitButtonOption: J3SplitButtonOption = { label: "Full history", icon: "rotate" };
+export const splitButtonProps: J3SplitButtonProps = { label: "Sync now", options: ["From a date", splitButtonOption], loading: false, disabled: false, icon: "play", iconOnly: false, variant: splitButtonVariant, open: false, selectable: false };
+export type SplitButtonCheck = [J3SplitButtonEvents, J3SplitButtonSlots];
+// @ts-expect-error J3SplitButton variant is a closed list.
+export const badSplitButtonVariant: J3SplitButtonProps = { variant: "secondary" };
 // C2 components: props checks (C2 coordinator).
 export const textKind: J3TextKind = "small";
 export const textTone: J3TextTone = "violet";

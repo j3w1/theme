@@ -21,6 +21,7 @@ import { J3Multiselect } from "../../src/index";
 import { J3InlineEdit, J3TagInput } from "../../src/index";
 import { J3DatePicker } from "../../src/index";
 import { J3ColorField } from "../../src/index";
+import { J3SplitButton } from "../../src/index";
 // C2 components: one import statement each (C2 coordinator).
 import { J3RelativeTime, J3Text } from "../../src/index";
 import { J3Breadcrumbs, J3SkipLink } from "../../src/index";
@@ -45,6 +46,7 @@ import { J3ActivityRow, J3List, J3ListRow } from "../../src/index";
 import { J3Gauge, J3Latency, J3StackBar } from "../../src/index";
 import { J3DataTable, J3FilterBar, J3Table } from "../../src/index";
 import { J3FxConverter, J3FxRate, J3TimeRange } from "../../src/index";
+import { J3Ledger, J3Reconcile } from "../../src/index";
 // C5 components: one import statement each (C5 coordinator).
 import { J3PlatformMark } from "../../src/index";
 import { J3BarcodeLabel } from "../../src/index";
@@ -123,6 +125,7 @@ createApp(() => [
   box("J3DatePicker", h(J3DatePicker, { label: "Release date", modelValue: "2026-12-12", "onUpdate:modelValue": () => undefined })),
   // Controlled off-swatch hex keeps swatch 0 unchecked on mouse click so mouse-ring absence is verified cleanly.
   box("J3ColorField", h(J3ColorField, { label: "Accent", modelValue: "#123456", "onUpdate:modelValue": () => undefined })),
+  box("J3SplitButton", h(J3SplitButton, { label: "Sync now", options: ["From a date", "Full history"] })),
   // C2 components (C2 coordinator).
   box("J3Text", h(J3Text, { text: "Packed in Lyon" })),
   box("J3RelativeTime", h(J3RelativeTime, { time: Date.now() - 180000 })),
@@ -274,6 +277,30 @@ createApp(() => [
   })),
   box("J3FxConverter", h(J3FxConverter, { amount: 10000, from: "USD", to: "CNY" })),
   box("J3TimeRange", h(J3TimeRange, { modelValue: "1M", label: "Time range" })),
+  box("J3Ledger", h(J3Ledger, {
+    height: 76,
+    items: [
+      {
+        id: "mv-focus-1",
+        day: "Today · Dec 14",
+        title: "Container deposit settlement for port clearing",
+        counterparty: "Bramblequay Freight Ltd",
+        time: "14:08",
+        kind: "out",
+        amount: 18400,
+        currency: "USD",
+        status: "matched",
+        statusLabel: "Matched · R12",
+        evidence: "Wire #W12",
+      },
+    ],
+  })),
+  box("J3Reconcile", h(J3Reconcile, {
+    left: { kind: "Wire W14", ref: "MT103-8910", title: "Tallowbox packaging transfer", party: "Alderstone Sample Bank", date: "Dec 13", amount: 4320.5, currency: "USD" },
+    right: { kind: "Receipt R14", ref: "RCPT-4421", title: "Tallowbox bank receipt", party: "East Bay Bank", date: "Dec 13", amount: 4295.5, currency: "USD" },
+    state: "partial",
+    note: "$25.00 intermediary lifting fee deducted before credit.",
+  })),
   // C5 components (C5 coordinator).
   box("J3PlatformMark", h(J3PlatformMark, { platform: "aliwangwang" })),
   box("J3BarcodeLabel", h(J3BarcodeLabel, { kind: "barcode", code: "NP00012345A", name: "Taza de cerámica roja 350 ml", category: "陶瓷杯", language: "zh" })),
