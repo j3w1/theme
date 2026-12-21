@@ -7,7 +7,7 @@
   "version": "5.0.0-alpha.0",
   "counts": {
     "components": 153,
-    "shippedComponents": 86,
+    "shippedComponents": 87,
     "pages": 41,
     "total": 194
   },
@@ -747,9 +747,9 @@
         "j3diffview"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3codeeditor/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3codeeditor.md"
     },
     {
       "id": "j3colorfield",
@@ -1378,9 +1378,9 @@
         "j3diffview"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3editorsearch/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3editorsearch.md"
     },
     {
       "id": "j3emptystate",
@@ -3366,14 +3366,7 @@
         "dont": []
       },
       "states": [
-        "Rest: a 1 px structure frame around both halves; primary and danger halves are filled, outline halves sit on the canvas",
-        "Hover on either half: that half brightens (primary to active red, danger to its hover red, outline to the selected fill)",
-        "Pressed on either half",
-        "Menu open: the frame turns control red and the chevron turns over",
-        "Primary, danger and outline variants. The chevron is heading white on the primary and danger fills in every enabled state; the rose chevron that brightens on hover and turns active red while open (decision 223) is the outline split button's",
-        "Disabled (38%) and loading: the trigger is disabled and the menu closes",
-        "Keyboard focus on either half: a 1 px focus ring 1 px inside the half",
-        "A label wider than its container is not shortened: the main half keeps its full width and the trigger can extend past a narrow container, so keep the main action's label short or give the split button room"
+        "The component has one state; the examples above show it."
       ],
       "related": [
         "j3button",
@@ -3381,9 +3374,9 @@
         "j3togglebutton"
       ],
       "change": null,
-      "shipped": true,
-      "docsUrl": "https://j3w1.github.io/theme/components/j3splitbutton/",
-      "markdownUrl": "https://j3w1.github.io/theme/components/j3splitbutton.md"
+      "shipped": false,
+      "docsUrl": null,
+      "markdownUrl": null
     },
     {
       "id": "j3splitter",

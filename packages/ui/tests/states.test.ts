@@ -227,7 +227,9 @@ it("C3 state styles use approved tokens only (no literal colours, no px font-siz
   const css = readUiStyles();
   const start = css.indexOf("/* C3 components (C3 coordinator):");
   expect(start).toBeGreaterThan(-1);
-  const block = css.slice(start).replace(/\/\*[\s\S]*?\*\//g, "");
+  const end = css.indexOf("/* C5 components (C5 coordinator):", start);
+  expect(end).toBeGreaterThan(start);
+  const block = css.slice(start, end).replace(/\/\*[\s\S]*?\*\//g, "");
   expect(block).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(/);
   const textSizes = [...block.matchAll(/(font-size|line-height):\s*([^;]+);/g)].map(match => `${match[1]}: ${match[2]}`);
   expect(textSizes.filter(size => /\dpx/.test(size))).toEqual([]);
