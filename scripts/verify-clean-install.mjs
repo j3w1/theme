@@ -114,6 +114,8 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Banner: 10 * 1024, // measured 8870 B (+10 % = 9757 B, next KiB; composes J3Button and J3Icon)
   J3Toast: 13 * 1024, // measured 11210 B (+10 % = 12332 B, next KiB; composes J3Button, J3Icon, J3LoadingIndicator and J3Progress)
   J3Chart: 32 * 1024, // measured 29783 B (+10 % = 32762 B, next KiB; composes J3Button, J3Skeleton, J3EmptyState, J3ErrorState, plus normalized plot, overflow guards, legend swatches, badge collision avoidance, rotated/multi-pointer/per-pointer click isolation, RTL LTR direction lock, and wide-glyph axis bounds)
+  J3ListRow: 16 * 1024, // measured 14820 B in hosted CI 50701074360 (+10 % = 16302 B, next KiB = 16 KiB): reuses RowCore, J3Status, J3Badge and J3Button (mobile actions toggle)
+  J3ActivityRow: 16 * 1024, // measured ~14820 B in hosted CI 50701074360 (+10 % = 16302 B, next KiB = 16 KiB): reuses RowCore, J3Status, J3Badge and J3Button (mobile actions toggle)
   J3Sparkline: 33 * 1024, // measured 30041 B (+10 % = 33046 B, next KiB; delegates to J3Chart in compact mode with approved v5 colour role filtering and loading/error/empty state delegation)
   // C4 components (C4 coordinator).
   J3MessageBubble: 15 * 1024, // measured 13404 B (+10 % = 14745 B, next KiB): includes J3Button, J3Icon, J3LoadingIndicator, J3Status, J3Tooltip, modal focus trap
@@ -642,6 +644,8 @@ export default defineConfig({
         <template #value="{ item }">{{ item.value }}</template>
       </J3DescriptionList>
       <J3Chart label="Daily orders" type="bar" :height="130" :items="[{ label: 'Mon', value: 14 }, { label: 'Tue', value: 27 }]" @select="(_item, index: number, seriesIndex: number) => index + seriesIndex" />
+      <J3ListRow title="Order R14" meta="18 labels" value="$84" interactive />
+      <J3ActivityRow title="Packing list" meta="Last sync" time="14:25" state="ok" />
       <J3Sparkline label="Orders" type="bar" color="gold" :items="[4, 8, 6, 10]" @select="(_item, index: number, seriesIndex: number) => index + seriesIndex" @retry="() => undefined" />
       <!-- C4 components (C4 coordinator). -->
       <J3MessageBubble sender="Ana" text="Please confirm." time="15:20" :reactions="['✓ 2']" @retry="() => undefined" />
@@ -755,6 +759,8 @@ import type { J3TimelineItem, J3TimelineNodeState, J3TimelineProps, J3TimelineSl
 import type { J3BoardColumn, J3BoardEvents, J3BoardMovePayload, J3BoardProps, J3BoardTask } from "@j3w1/ui";
 import type { J3AlertProps, J3BannerProps, J3MessageEvents, J3MessageSlots, J3MessageState, J3MessageTone, J3ToastProps } from "@j3w1/ui";
 import type { J3ChartItem, J3ChartProps, J3ChartType } from "@j3w1/ui";
+import type { J3ListRowProps } from "@j3w1/ui";
+import type { J3ActivityRowProps } from "@j3w1/ui";
 import type { J3SparklineEvents, J3SparklineProps, J3SparklineType } from "@j3w1/ui";
 // C5 components: one import type statement each (C5 coordinator).
 import { registerMarks, type J3MarkInput, type J3PlatformMarkProps } from "@j3w1/ui";
@@ -991,6 +997,8 @@ export const chipProps: J3ChipProps = { label: "USD", tone: "bright", variant: "
 export const chipPill: J3ChipProps = { variant: "pill" };
 export const avatarPresence: J3AvatarPresence = "online";
 export const avatarProps: J3AvatarProps = { name: "Ana", src: "/ana.png", size: 32, presence: "away", selectable: false };
+export const j3ListRowProps: J3ListRowProps = { title: "Order R14", meta: "Today", value: "$84", interactive: true, href: "/orders/14" };
+export const j3ActivityRowProps: J3ActivityRowProps = { title: "Sync", time: "14:25", state: "failed", unread: true };
 // @ts-expect-error J3Avatar presence values are a closed list.
 export const avatarIdle: J3AvatarProps = { presence: "idle" };
 export const skeletonProps: J3SkeletonProps = { lines: 4, avatar: true, label: "Loading", selectable: false };
