@@ -53,9 +53,11 @@ stylesheet hides marked elements from display and the accessibility tree while
 reserving their space. Set `data-j3-hydrated="1"` on each marked element when
 the owning component has applied its resolved privacy state.
 
-The CSS guard only affects display and accessibility. Components that
-consume `J3_PRIVACY_KEY`, such as `J3Money`, mask their values in HTTP markup
-when given a request-scoped `ref(true)`. Use the same value for client hydration.
+The CSS guard only affects display and accessibility. To mask `J3Money`
+amounts in server-rendered markup, provide `J3_PRIVACY_KEY` with a
+request-scoped `ref(true)` and use the same value for client hydration.
+Sensitive fields outside `J3Money` amounts need their own masking, including
+record details such as titles and references in `J3Reconcile`.
 For generic fields, omit or replace sensitive text and ARIA labels during
 server rendering and the initial client render using the same privacy state.
 
