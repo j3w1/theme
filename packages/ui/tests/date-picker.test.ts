@@ -1336,7 +1336,7 @@ it("keeps in-flight commit authoritative across same-stack blur+submit, uses tim
   await nextTick();
   expect((resetInput.element as HTMLInputElement).value).toBe("2026-12-21");
 
-  // Cancelled reset at late document listener also preserves typed draft (a7.3)
+  // Cancelled reset at late document listener and dynamically installed window listener also preserve typed draft (a7.3)
   preventReset.value = false;
   await nextTick();
   const lateDocPrevent = (e: Event) => e.preventDefault();
@@ -1346,17 +1346,27 @@ it("keeps in-flight commit authoritative across same-stack blur+submit, uses tim
   document.removeEventListener("reset", lateDocPrevent);
   expect((resetInput.element as HTMLInputElement).value).toBe("2026-12-21");
 
-  // Accepted reset with stopPropagation() clears invalid draft + custom validity and submits bound date synchronously (a7.3)
+  const installLateWinCancel = () => {
+    window.addEventListener("reset", (e: Event) => e.preventDefault(), { once: true });
+  };
+  resetForm.addEventListener("reset", installLateWinCancel);
+  resetForm.reset();
+  await nextTick();
+  resetForm.removeEventListener("reset", installLateWinCancel);
+  expect((resetInput.element as HTMLInputElement).value).toBe("2026-12-21");
+
+  // Accepted reset with stopImmediatePropagation() clears invalid draft + custom validity and submits bound date synchronously (a7.3)
   await resetInput.setValue("not-a-date");
   await nextTick();
   expect((resetInput.element as HTMLInputElement).checkValidity()).toBe(false);
-  const formStopOnly = (e: Event) => e.stopPropagation();
+  const formStopOnly = (e: Event) => e.stopImmediatePropagation();
   resetForm.addEventListener("reset", formStopOnly);
   resetForm.reset();
   resetForm.removeEventListener("reset", formStopOnly);
   resetForm.requestSubmit();
   expect(resetVal.value).toBe("2026-12-12");
   expect(resetSubmits).toEqual(["2026-12-12"]);
+  await nextTick();
 
   // a7.2: Backspace required picker to empty, let Vue render, then call form.reset() + form.requestSubmit() synchronously (zero nextTick)
   await resetInput.setValue("");

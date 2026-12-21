@@ -217,10 +217,11 @@ function scheduleMidnightRefresh(): void {
 
 interface PendingReset {
   event: Event;
-  form: HTMLFormElement;
-  bubbleTarget: EventTarget;
   timer: ReturnType<typeof setTimeout> | null;
 }
+
+const resetTick = ref(0);
+watch(resetTick, () => {});
 
 let submitTarget: EventTarget | null = null;
 let unmounted = false;
@@ -230,8 +231,6 @@ function clearPendingReset(): void {
   const pending = pendingReset;
   if (!pending) return;
   pendingReset = null;
-  pending.form.removeEventListener("reset", onFormResetTarget, false);
-  pending.bubbleTarget.removeEventListener("reset", onFormResetBubble, false);
   if (pending.timer !== null) clearTimeout(pending.timer);
 }
 
@@ -240,16 +239,17 @@ function flushPendingReset(): void {
   if (!pending) return;
   clearPendingReset();
   if (unmounted) return;
+  const inputEl = rootEl.value?.querySelector<HTMLInputElement>("input.j3-text-field-input");
+  inputEl?.removeAttribute("pattern");
   if (pending.event.defaultPrevented) {
-    const inputEl = rootEl.value?.querySelector<HTMLInputElement>("input.j3-text-field-input");
     if (inputEl && inputEl.value !== displayedValue.value) inputEl.value = displayedValue.value;
+    syncNativeValidity();
     return;
   }
   draft.value = undefined;
   bad.value = false;
   lastSelfCommit = undefined;
   pendingCommitIso.value = undefined;
-  const inputEl = rootEl.value?.querySelector<HTMLInputElement>("input.j3-text-field-input");
   const resetText = editing.value ? selectedIso.value : formatShort(selectedIso.value);
   if (inputEl) {
     inputEl.defaultValue = resetText;
@@ -262,18 +262,6 @@ function flushPendingReset(): void {
 function flushPendingResetIfFinished(event: Event): void {
   if (pendingReset?.event !== event) return;
   if (event.eventPhase !== 0) return;
-  flushPendingReset();
-}
-
-function onFormResetTarget(event: Event): void {
-  if (pendingReset?.event !== event) return;
-  if (event.cancelBubble) {
-    flushPendingReset();
-  }
-}
-
-function onFormResetBubble(event: Event): void {
-  if (pendingReset?.event !== event) return;
   flushPendingReset();
 }
 
@@ -298,19 +286,23 @@ function setInputDefaultValue(inputEl: HTMLInputElement, nextDefault: string): v
 function onFormResetCapture(event: Event): void {
   const inputEl = rootEl.value?.querySelector<HTMLInputElement>("input.j3-text-field-input");
   if (!inputEl || !inputEl.form || event.target !== inputEl.form) return;
-  const form = inputEl.form;
   if (pendingReset && pendingReset.event.eventPhase === 0) {
     flushPendingReset();
   }
   clearPendingReset();
-  setInputDefaultValue(inputEl, editing.value ? selectedIso.value : formatShort(selectedIso.value));
-  const bubbleTarget: EventTarget =
-    submitTarget === document && typeof window !== "undefined" ? window : (submitTarget ?? form);
+  const resetText = editing.value ? selectedIso.value : formatShort(selectedIso.value);
+  setInputDefaultValue(inputEl, resetText);
+  // Swap draft-only customValidity for a pattern matching resetText so native reset updates validity
+  // synchronously even if stopPropagation/stopImmediatePropagation skips bubble listeners.
+  const boundValid = selectedIso.value === "" || parseIso(selectedIso.value) !== null;
+  if (!isDisabled.value && !props.readonly && !props.error && boundValid && inputEl.validity.customError) {
+    inputEl.setAttribute("pattern", resetText || "$^");
+    inputEl.setCustomValidity("");
+  }
   const timer = setTimeout(() => flushPendingResetIfFinished(event), 0);
-  pendingReset = { event, form, bubbleTarget, timer };
-  form.addEventListener("reset", onFormResetTarget, false);
-  bubbleTarget.addEventListener("reset", onFormResetBubble, false);
+  pendingReset = { event, timer };
   queueMicrotask(() => flushPendingResetIfFinished(event));
+  resetTick.value += 1;
 }
 
 function bindSubmitTarget(): void {
