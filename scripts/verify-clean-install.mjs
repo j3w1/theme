@@ -119,6 +119,9 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3ListRow: 16 * 1024, // measured 14820 B in hosted CI 50701074360 (+10 % = 16302 B, next KiB = 16 KiB): reuses RowCore, J3Status, J3Badge and J3Button (mobile actions toggle)
   J3ActivityRow: 16 * 1024, // measured ~14820 B in hosted CI 50701074360 (+10 % = 16302 B, next KiB = 16 KiB): reuses RowCore, J3Status, J3Badge and J3Button (mobile actions toggle)
   J3Sparkline: 33 * 1024, // measured 30041 B (+10 % = 33046 B, next KiB; delegates to J3Chart in compact mode with approved v5 colour role filtering and loading/error/empty state delegation)
+  J3StackBar: 11 * 1024, // measured 9710 B (+10 % = 10681 B, next KiB; composes J3Button and J3Skeleton)
+  J3Gauge: 4 * 1024, // measured 2967 B (+10 % = 3264 B, next KiB)
+  J3Latency: 34 * 1024, // measured 30885 B (+10 % = 33974 B, next KiB; composes J3Gauge and J3Chart compact sparkline)
   J3Graph: 26 * 1024, // measured 23328 B (+10 % = 25661 B, next KiB; composes J3Button, J3NodeChip, J3Status, rectilinear visibility-grid router, comet animation, pan/zoom/touch, and contrast-enforced region colours)
   J3NodeChip: 13 * 1024, // measured 11235 B (+10 % = 12359 B, next KiB; composes J3Icon, J3Status, J3Tooltip, compact/default densities, and strict identity colour validation)
   // C4 components (C4 coordinator).
@@ -657,6 +660,9 @@ export default defineConfig({
       <J3ListRow title="Order R14" meta="18 labels" value="$84" interactive />
       <J3ActivityRow title="Packing list" meta="Last sync" time="14:25" state="ok" />
       <J3Sparkline label="Orders" type="bar" color="gold" :items="[4, 8, 6, 10]" @select="(_item, index: number, seriesIndex: number) => index + seriesIndex" @retry="() => undefined" />
+      <J3StackBar label="Capacity" :items="[{ label: 'Photos', value: 48 }, { label: 'Logs', value: 26 }]" @select="(item) => item" />
+      <J3Gauge label="Weekly compute" caption="Resets Thu 04:00" :value="73" :max="100" :marker="71" marker-label="Now · day 5 of 7" pace-warning="At this pace it runs out Wed 22:00" />
+      <J3Latency label="Sync API" :value="148" :max="500" :items="[122, 135, 181, 115, 152, 142, 148]" />
       <J3Graph label="Review handoffs" :height="280" :nodes="[{ id: 'plan', label: 'Planner', state: 'working', x: 0, y: 0 }, { id: 'review', label: 'Verifier', state: 'review', x: 300, y: 0 }]" :links="[{ id: 'r1', from: 'plan', to: 'review', label: 'Review' }]" model-value="plan" @select="(node) => node.id" />
       <J3NodeChip label="Verifier" role="Scout" model="Neon" state="review" density="compact" :selected="false" @select="() => undefined" />
       <!-- C4 components (C4 coordinator). -->
@@ -776,6 +782,7 @@ import type { J3ChartItem, J3ChartProps, J3ChartType } from "@j3w1/ui";
 import type { J3ListRowProps } from "@j3w1/ui";
 import type { J3ActivityRowProps } from "@j3w1/ui";
 import type { J3SparklineEvents, J3SparklineProps, J3SparklineType } from "@j3w1/ui";
+import type { J3GaugeItem, J3GaugeProps, J3LatencyProps, J3StackBarItem, J3StackBarProps } from "@j3w1/ui";
 import type { J3GraphDensity, J3GraphGroup, J3GraphLink, J3GraphMethods, J3GraphNode, J3GraphProps, J3NodeChipProps } from "@j3w1/ui";
 // C5 components: one import type statement each (C5 coordinator).
 import { registerMarks, type J3MarkInput, type J3PlatformMarkProps } from "@j3w1/ui";
@@ -1116,6 +1123,19 @@ export type SparklineEventsCheck = J3SparklineEvents;
 export const badSparklineType: J3SparklineProps = { type: "donut" };
 // @ts-expect-error J3Sparkline color is restricted to approved v5 colour role keys.
 export const badSparklineColor: J3SparklineProps = { color: "blue" };
+export const stackBarItem: J3StackBarItem = { label: "Photos", value: 48, color: "accent" };
+export const stackBarProps: J3StackBarProps = { items: [stackBarItem], label: "Capacity", max: 100, empty: "No allocation yet", loading: false, selectable: true };
+// @ts-expect-error J3StackBar max is a number.
+export const badStackBarMax: J3StackBarProps = { max: "100" };
+// @ts-expect-error J3StackBar item color is restricted to approved v5 series roles.
+export const badStackBarColor: J3StackBarItem = { label: "Raw", value: 10, color: "#123456" };
+export const gaugeItem: J3GaugeItem = { label: "Weekly compute", caption: "Resets Thu 04:00", value: 73, max: 100, marker: 71, markerLabel: "Now · day 5 of 7" };
+export const gaugeProps: J3GaugeProps = { value: 73, max: 100, unit: "%", marker: 71, paceWarning: "Ahead of pace", items: [gaugeItem], selectable: true };
+// @ts-expect-error J3Gauge max is a number.
+export const badGaugeMax: J3GaugeProps = { max: "100%" };
+export const latencyProps: J3LatencyProps = { label: "Sync API", value: 148, max: 500, items: [122, 135, 181], selectable: false };
+// @ts-expect-error J3Latency max is a number.
+export const badLatencyMax: J3LatencyProps = { max: "500ms" };
 export const graphDensity: J3GraphDensity = "compact";
 export const graphNode: J3GraphNode = { id: "plan", label: "Planner", role: "Lead", model: "Opus", state: "working", x: 0, y: 0 };
 export const graphGroup: J3GraphGroup = { id: "lead", label: "Routing", nodes: ["plan"] };
