@@ -32,6 +32,7 @@
   { "id": "j3inlineedit", "group": "Forms > Text entry", "route": "/components/j3inlineedit/" },
   { "id": "j3datepicker", "group": "Forms > Pickers and ranges", "route": "/components/j3datepicker/" },
   { "id": "j3colorfield", "group": "Forms > Pickers and ranges", "route": "/components/j3colorfield/" },
+  { "id": "j3splitbutton", "group": "Actions > Buttons", "route": "/components/j3splitbutton/" },
   { "id": "j3virtuallist", "group": "Data display > Lists", "route": "/components/j3virtuallist/" },
   { "id": "j3status", "group": "Data display > Labels and status", "route": "/components/j3status/" },
   { "id": "j3thumbnail", "group": "Documents and media > Files", "route": "/components/j3thumbnail/" },
