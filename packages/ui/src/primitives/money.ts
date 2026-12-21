@@ -368,6 +368,10 @@ export function syncPrivacyFromStorage(): void {
   if (!read.ok) {
     if (hasExplicitChoice || storageWriteFallback) {
       applyPrivacyDocumentAttr(sessionPrivacy.value);
+    } else if (typeof document !== "undefined" && document.documentElement?.dataset.j3Privacy === "1") {
+      if (!sessionPrivacy.value) {
+        sessionPrivacy.value = true;
+      }
     }
     return;
   }

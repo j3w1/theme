@@ -1282,38 +1282,109 @@ it("C3-04b (#312, a8.1): establishes fallback baseline on first recovery read af
   }
 });
 
-it("C3-04b (#312, a8.2): preserves pre-existing html[data-j3-privacy='1'] when initial storage read throws SecurityError with no explicit choice", async () => {
+it("C3-04b (#312, a8.2, a10.1): hands off pre-existing html[data-j3-privacy='1'] into client ref on denied storage read while keeping scoped/explicit unmasked precedence and recovery resync", async () => {
+  let storedRaw: string | null = "0";
+  let outage = true;
   const securityError = () => { throw new DOMException("Storage access denied", "SecurityError"); };
   const storageMock = vi.spyOn(window, "sessionStorage", "get").mockReturnValue({
-    getItem: securityError,
-    setItem: securityError,
+    getItem: (key: string) => {
+      if (outage) securityError();
+      return key === "j3-privacy" ? storedRaw : null;
+    },
+    setItem: (key: string, value: string) => {
+      if (outage) securityError();
+      if (key === "j3-privacy") storedRaw = value;
+    },
+    removeItem: (key: string) => {
+      if (outage) securityError();
+      if (key === "j3-privacy") storedRaw = null;
+    },
   } as unknown as Storage);
 
   try {
-    // Host pre-paint script set data-j3-privacy="1" before hydration.
+    // Host pre-paint script set data-j3-privacy="1" before hydration while storage reads throw SecurityError.
     document.documentElement.dataset.j3Privacy = "1";
 
-    // Standalone usePrivacyMode() and direct syncPrivacyFromStorage() must NOT erase the pre-hydration marker on read failure.
-    const mode = usePrivacyMode();
-    expect(document.documentElement.dataset.j3Privacy).toBe("1");
-    expect(() => syncPrivacyFromStorage()).not.toThrow();
-    expect(document.documentElement.dataset.j3Privacy).toBe("1");
-
-    // Mounting J3Money while storage reads still throw also leaves pre-hydration marker intact.
-    const money = mount(J3Money, { props: { amount: 500 } });
+    // Cold-mounting J3Money (unscoped + hero with change) hands off the pre-hydration marker into client state on mount,
+    // keeping unscoped figures masked after data-j3-hydrated="1" releases the CSS guard while scoped/explicit overrides stay unmasked.
+    const unscoped = mount(J3Money, { props: { amount: 500 } });
+    const hero = mount(J3Money, { props: { amount: 1240, size: "hero", change: { pct: 2.4, amount: 1240 } } });
+    const scoped = mount(J3Money, {
+      props: { amount: 500 },
+      global: { provide: { [J3_PRIVACY_KEY as symbol]: ref(false) } },
+    });
+    const explicitUnmasked = mount(J3Money, { props: { amount: 500, masked: false } });
     await nextTick();
-    expect(document.documentElement.dataset.j3Privacy).toBe("1");
-    money.unmount();
 
-    // Once the user makes an explicit choice, applyPrivacyDocumentAttr reflects it even while storage throws.
-    expect(() => mode.set(false)).not.toThrow();
+    expect(document.documentElement.dataset.j3Privacy).toBe("1");
+
+    expect(unscoped.attributes("data-j3-hydrated")).toBe("1");
+    expect(unscoped.attributes("data-money")).toBe("neutral");
+    expect(unscoped.classes()).toContain("j3-money--masked");
+    expect(unscoped.find(".j3-money-sr").text()).toBe("masked amount");
+
+    expect(hero.attributes("data-j3-hydrated")).toBe("1");
+    expect(hero.attributes("data-money")).toBe("neutral");
+    expect(hero.classes()).toContain("j3-money--masked");
+    expect(hero.find(".j3-money-sr").text()).toBe("masked amount");
+    expect(hero.find(".j3-change-pill").exists()).toBe(false);
+
+    expect(scoped.attributes("data-j3-hydrated")).toBe("1");
+    expect(scoped.attributes("data-money")).toBe("in");
+    expect(scoped.classes()).not.toContain("j3-money--masked");
+    expect(scoped.find(".j3-money-sr").text()).toBe("plus 500.00 US dollars");
+
+    expect(explicitUnmasked.attributes("data-j3-hydrated")).toBe("1");
+    expect(explicitUnmasked.attributes("data-money")).toBe("in");
+    expect(explicitUnmasked.classes()).not.toContain("j3-money--masked");
+    expect(explicitUnmasked.find(".j3-money-sr").text()).toBe("plus 500.00 US dollars");
+
+    unscoped.unmount();
+    hero.unmount();
+    scoped.unmount();
+    explicitUnmasked.unmount();
+
+    // Standalone usePrivacyMode() and direct syncPrivacyFromStorage() reflect the preserved marker on read failure.
+    const mode = usePrivacyMode();
+    expect(mode.masked.value).toBe(true);
+    expect(document.documentElement.dataset.j3Privacy).toBe("1");
+    expect(() => syncPrivacyFromStorage()).not.toThrow();
+    expect(mode.masked.value).toBe(true);
+    expect(document.documentElement.dataset.j3Privacy).toBe("1");
+
+    // If storage later recovers cleanly before any explicit choice, sync resynchronizes to the real stored value.
+    outage = false;
+    storedRaw = "0";
+    expect(() => syncPrivacyFromStorage()).not.toThrow();
+    expect(mode.masked.value).toBe(false);
+    expect(document.documentElement.dataset.j3Privacy).toBeUndefined();
+
+    // Without a pre-hydration marker, a denied read leaves both DOM attribute and ref unmasked.
+    resetPrivacyMode();
+    outage = true;
+    const unmaskedMode = usePrivacyMode();
+    expect(unmaskedMode.masked.value).toBe(false);
+    expect(document.documentElement.dataset.j3Privacy).toBeUndefined();
+
+    // Once the user makes an explicit choice after a pre-hydration handoff, applyPrivacyDocumentAttr reflects it even while storage throws.
+    resetPrivacyMode();
+    document.documentElement.dataset.j3Privacy = "1";
+    const explicitMode = usePrivacyMode();
+    expect(explicitMode.masked.value).toBe(true);
+    expect(document.documentElement.dataset.j3Privacy).toBe("1");
+
+    expect(() => explicitMode.set(false)).not.toThrow();
+    expect(explicitMode.masked.value).toBe(false);
     expect(document.documentElement.dataset.j3Privacy).toBeUndefined();
     expect(() => syncPrivacyFromStorage()).not.toThrow();
+    expect(explicitMode.masked.value).toBe(false);
     expect(document.documentElement.dataset.j3Privacy).toBeUndefined();
 
-    expect(() => mode.set(true)).not.toThrow();
+    expect(() => explicitMode.set(true)).not.toThrow();
+    expect(explicitMode.masked.value).toBe(true);
     expect(document.documentElement.dataset.j3Privacy).toBe("1");
     expect(() => syncPrivacyFromStorage()).not.toThrow();
+    expect(explicitMode.masked.value).toBe(true);
     expect(document.documentElement.dataset.j3Privacy).toBe("1");
   } finally {
     storageMock.mockRestore();
