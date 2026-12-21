@@ -2838,26 +2838,31 @@ test("A131(b): compareValues and valuesEqual compare sRGB colour values numerica
     valuesEqual("background-color", "color(srgb 0 0 0 / 0)", "transparent"),
     true,
   );
-  // Space-separated rgb() and percentage syntax + srgb-linear conversion.
+  // Space-separated rgb() and percentage syntax; unsupported colour spaces (srgb-linear, display-p3) fail closed.
   assert.equal(
     valuesEqual("color", "rgb(229 57 53 / 25%)", "rgba(229, 57, 53, 0.25)"),
     true,
   );
+  assert.equal(parseCssColorToSrgb("color(srgb-linear 1 0 0 / 0.5)"), null);
   assert.equal(
     valuesEqual("color", "color(srgb-linear 1 0 0 / 0.5)", "rgba(255, 0, 0, 0.5)"),
-    true,
+    false,
   );
 
-  // 2. Embedded colours in box-shadow and explicit-space gradients compare numerically while keeping geometry/interpolation exact.
-  const v138Shadow = "rgba(229, 57, 53, 0.25) 0px 0px 0px 2px, rgba(0, 0, 0, 0.5) 0px 4px 12px 0px";
-  const kitShadow = "color(srgb 0.898039 0.223529 0.207843 / 0.25) 0px 0px 0px 2px, color(srgb 0 0 0 / 0.5) 0px 4px 12px 0px";
+  // 2. Embedded colours in structured box-shadow compare numerically while keeping geometry/order exact.
+  const v138Shadow = "rgba(229, 57, 53, 0.25) 0px 0px 0px 2px, inset rgba(0, 0, 0, 0.5) 0px 4px 12px 0px";
+  const kitShadow = "color(srgb 0.898039 0.223529 0.207843 / 0.25) 0px 0px 0px 2px, inset color(srgb 0 0 0 / 0.5) 0px 4px 12px 0px";
   assert.equal(valuesEqual("box-shadow", v138Shadow, kitShadow), true);
-  // Different shadow geometry still fails.
+  // Different shadow geometry or unsupported tokens in box-shadow fail closed.
   assert.equal(
     valuesEqual("box-shadow", v138Shadow, kitShadow.replace("2px", "3px")),
     false,
   );
-  // a1.1 regression: gradient interpolation space must be preserved (legacy defaults to srgb; color() defaults to oklab).
+  assert.equal(
+    valuesEqual("box-shadow", "paint(transparent) 0px 0px 0px 2px", "paint(TRANSPARENT) 0px 0px 0px 2px"),
+    false,
+  );
+  // background-image stays strictly exact string (never rewrites gradients, url(), u\72l(), paint(), or relative colours).
   assert.equal(
     valuesEqual(
       "background-image",
@@ -2866,33 +2871,6 @@ test("A131(b): compareValues and valuesEqual compare sRGB colour values numerica
     ),
     false,
   );
-  assert.equal(
-    valuesEqual(
-      "background-image",
-      "linear-gradient(180deg, rgba(229, 57, 53, 0.25) 0%, rgb(13, 7, 7) 100%)",
-      "linear-gradient(180deg, color(srgb 0.898039 0.223529 0.207843 / 0.25) 0%, color(srgb 0.0509804 0.027451 0.027451) 100%)",
-    ),
-    false,
-  );
-  // Matching explicit interpolation space (or implicit srgb vs explicit in srgb) compares equal.
-  assert.equal(
-    valuesEqual(
-      "background-image",
-      "linear-gradient(180deg in srgb, rgba(229, 57, 53, 0.25) 0%, rgb(13, 7, 7) 100%)",
-      "linear-gradient(180deg in srgb, color(srgb 0.898039 0.223529 0.207843 / 0.25) 0%, color(srgb 0.0509804 0.027451 0.027451) 100%)",
-    ),
-    true,
-  );
-  assert.equal(
-    valuesEqual(
-      "background-image",
-      "linear-gradient(180deg, rgba(229, 57, 53, 0.25) 0%, rgb(13, 7, 7) 100%)",
-      "linear-gradient(180deg in srgb, color(srgb 0.898039 0.223529 0.207843 / 0.25) 0%, color(srgb 0.0509804 0.027451 0.027451) 100%)",
-    ),
-    true,
-  );
-
-  // a1.2 & a1.3 regressions: url() (quoted, escaped, CSS-escaped u\72l), paint(), and unsupported relative colour syntax stay opaque.
   assert.equal(
     valuesEqual(
       "background-image",
@@ -2952,7 +2930,7 @@ test("A131(b): compareValues and valuesEqual compare sRGB colour values numerica
     false,
   );
 
-  // a1.4 & a1.5 regressions: strict CSS Syntax 3 numbers/whitespace and exact BigInt alpha/gamut boundaries.
+  // a1.4, a1.5, a2.1 & a2.2 regressions: strict CSS Syntax 3 numbers/whitespace, exact BigInt alpha/gamut, srgb-linear fail-closed.
   assert.equal(parseCssColorToSrgb("rgb(1. 2 3)"), null);
   assert.equal(parseCssColorToSrgb("rgb(1\u00a02 3)"), null);
   assert.equal(valuesEqual("color", "rgb(1. 2 3)", "rgb(1 2 3)"), false);
@@ -2961,53 +2939,8 @@ test("A131(b): compareValues and valuesEqual compare sRGB colour values numerica
   assert.equal(valuesEqual("color", "rgba(229, 57, 53, 0.50000000000000001)", "rgba(229, 57, 53, 0.5)"), false);
   assert.equal(parseCssColorToSrgb("color(srgb 1.00000000000000001 0 0)"), null);
   assert.equal(valuesEqual("color", "color(srgb 1.00000000000000001 0 0)", "rgb(255 0 0)"), false);
-
-  // a2.1 regression: invalid/unsupported first stop in a 3-stop gradient must never be swallowed as a gradient prefix.
-  for (const badFirst of [
-    "color(from red srgb r g b)",
-    "rgb(1. 2 3)",
-    "rgb(1\u00a02 3)",
-    "color(srgb 1.00000000000000001 0 0)",
-  ]) {
-    assert.equal(
-      valuesEqual(
-        "background-image",
-        `linear-gradient(${badFirst}, rgb(255, 0, 0), rgb(0, 0, 255))`,
-        `linear-gradient(${badFirst}, rgb(255 0 0), rgb(0 0 255))`,
-      ),
-      false,
-      `bad first stop ${badFirst} must keep 3-stop gradient opaque`,
-    );
-  }
-  assert.equal(
-    valuesEqual(
-      "background-image",
-      "radial-gradient(circle at 50% 50% in srgb, rgba(229, 57, 53, 0.25), rgb(13, 7, 7))",
-      "radial-gradient(circle at 50% 50% in srgb, color(srgb 0.898039 0.223529 0.207843 / 0.25), color(srgb 0.0509804 0.027451 0.027451))",
-    ),
-    true,
-  );
-  assert.equal(
-    valuesEqual(
-      "background-image",
-      "conic-gradient(from 90deg at 50% 50% in srgb, rgb(255, 0, 0) 0deg, rgb(0, 0, 255) 180deg)",
-      "conic-gradient(from 90deg at 50% 50% in srgb, color(srgb 1 0 0) 0deg, color(srgb 0 0 1) 180deg)",
-    ),
-    true,
-  );
-
-  // a2.2 regression: exact BigInt srgb-linear -> 8-bit sRGB rounding at linear and power thresholds.
-  assert.deepEqual(parseCssColorToSrgb("color(srgb-linear 0.00015176349177441874 0 0)"), { r: 0, g: 0, b: 0, a: "1" });
-  assert.deepEqual(parseCssColorToSrgb("color(srgb-linear 0.00015176349177441875 0 0)"), { r: 1, g: 0, b: 0, a: "1" });
   assert.equal(
     valuesEqual("color", "color(srgb-linear 0.00015176349177441874 0 0)", "color(srgb-linear 0.00015176349177441875 0 0)"),
-    false,
-  );
-  // Power segment threshold for k=127 vs 128: exact ((127.5/255 + 0.055)/1.055)^2.4 = 0.214041140482232442... (identical in IEEE-754 double).
-  assert.deepEqual(parseCssColorToSrgb("color(srgb-linear 0.214041140482232442 0 0)"), { r: 127, g: 0, b: 0, a: "1" });
-  assert.deepEqual(parseCssColorToSrgb("color(srgb-linear 0.214041140482232443 0 0)"), { r: 128, g: 0, b: 0, a: "1" });
-  assert.equal(
-    valuesEqual("color", "color(srgb-linear 0.214041140482232442 0 0)", "color(srgb-linear 0.214041140482232443 0 0)"),
     false,
   );
 
