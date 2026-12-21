@@ -268,11 +268,15 @@ export function snapshotPlainData(root, rootWhere, maxDepth = MAX_DATA_DEPTH) {
     try {
       const keys = Reflect.ownKeys(value);
       if (array) {
-        const out = new Array(value.length);
+        const lenDesc = Object.getOwnPropertyDescriptor(value, "length");
+        if (!lenDesc || !("value" in lenDesc) || typeof lenDesc.value !== "number" || !Number.isSafeInteger(lenDesc.value) || lenDesc.value < 0) {
+          throw new Refusal(`${where} is not plain data`);
+        }
+        const out = new Array(lenDesc.value);
         for (const key of keys) {
           if (key === "length") continue;
           const at = `${where}[${String(key)}]`;
-          if (typeof key !== "string" || !isArrayIndex(key)) throw new Refusal(`${at} is not plain data`);
+          if (typeof key !== "string" || !isArrayIndex(key) || Number(key) >= lenDesc.value) throw new Refusal(`${at} is not plain data`);
           const desc = Object.getOwnPropertyDescriptor(value, key);
           if (!desc || !("value" in desc) || !desc.enumerable) throw new Refusal(`${at} must be an enumerable plain data property`);
           out[Number(key)] = clone(desc.value, at, depth + 1);
@@ -1003,7 +1007,7 @@ function isPlainShiftEntry(entry) {
 /**
  * Classifies and snapshots an allow-list entry by own-key presence and recursive plain-data descriptors BEFORE any
  * scope lookup. Returns `{ kind, entry }` where `entry` is a frozen plain-data snapshot (or `null` when invalid).
- * Never invokes getters (top-level or nested) and never throws on revoked proxies or exotic objects (a4.1).
+ * Never invokes getters (top-level or nested) and never throws on revoked proxies or exotic objects (a4.1, a5.3).
  */
 function classifyAllowEntry(rawEntry) {
   let snap;
@@ -1014,6 +1018,7 @@ function classifyAllowEntry(rawEntry) {
     return { kind: "invalid", entry: null };
   }
   if (!Object.keys(snap).every(k => ALLOW_KEYS.includes(k))) return { kind: "invalid", entry: null };
+  if (typeof snap.ruling !== "string" || !snap.ruling.trim()) return { kind: "invalid", entry: null };
   const hasPixels = Object.hasOwn(snap, "pixels");
   const hasRectDelta = Object.hasOwn(snap, "rectDelta");
   const hasShift = Object.hasOwn(snap, "shift");
@@ -1043,6 +1048,62 @@ function classifyAllowEntry(rawEntry) {
     return isPlainRectDeltaEntry(snap) ? { kind: "rectDelta", entry: snap } : { kind: "invalid", entry: null };
   }
   return { kind: "value", entry: snap };
+}
+
+/**
+ * Snapshots the allow-list array container once via guarded own-property descriptors before classifying any element,
+ * so revoked/lying array proxies or mid-loop truncation never throw or silently drop slots (a5.1).
+ */
+function snapshotAllowEntries(allow, problems) {
+  let len;
+  let slotDescs;
+  try {
+    if (!Array.isArray(allow) || Object.getPrototypeOf(allow) !== Array.prototype) {
+      problems.push("Invalid allow-list container");
+      return [];
+    }
+    const lenDesc = Object.getOwnPropertyDescriptor(allow, "length");
+    if (!lenDesc || !("value" in lenDesc) || typeof lenDesc.value !== "number" || !Number.isSafeInteger(lenDesc.value) || lenDesc.value < 0) {
+      problems.push("Invalid allow-list container");
+      return [];
+    }
+    len = lenDesc.value;
+    for (const key of Reflect.ownKeys(allow)) {
+      if (key === "length") continue;
+      if (typeof key !== "string" || !isArrayIndex(key) || Number(key) >= len) {
+        problems.push("Invalid allow-list container");
+        return [];
+      }
+    }
+    slotDescs = new Array(len);
+    for (let i = 0; i < len; i++) {
+      slotDescs[i] = Object.getOwnPropertyDescriptor(allow, String(i));
+    }
+  } catch {
+    problems.push("Invalid allow-list container");
+    return [];
+  }
+  const classified = [];
+  for (let i = 0; i < len; i++) {
+    const desc = slotDescs[i];
+    const item = desc && "value" in desc && desc.enumerable ? classifyAllowEntry(desc.value) : { kind: "invalid", entry: null };
+    classified.push(item);
+    if (item.kind === "invalid") problems.push(`Invalid allow-list entry at index ${i}`);
+  }
+  return classified;
+}
+
+/** Validates equal-rectangle evidence when rectsAllowed is not true (shared by isRasterOnly, A54 shift, and previousSummaryProblem, a5.4). */
+function equalRectsEvidenceProblem(item) {
+  if (!plain(item.facts)) return "facts is missing or invalid";
+  if (item.facts.rectsEqual !== true) return "facts.rectsEqual must be true when rectsAllowed is not true";
+  if (item.rectDeltas !== undefined && (!Array.isArray(item.rectDeltas) || item.rectDeltas.length > 0)) {
+    return "rectDeltas must be empty when rectsAllowed is not true";
+  }
+  if (item.facts.rectDifferences !== undefined && (!Array.isArray(item.facts.rectDifferences) || item.facts.rectDifferences.length > 0)) {
+    return "facts.rectDifferences must be empty when rectsEqual is true";
+  }
+  return null;
 }
 
 /**
@@ -1301,7 +1362,7 @@ export function isRasterOnly(capture) {
   if (!Array.isArray(diffs)) return false;
   if (integer) {
     if (capture.rectsAllowed === true) return false;
-    if (capture.facts?.rectsEqual !== true) return false;
+    if (equalRectsEvidenceProblem(capture)) return false;
     if (ruledValueDifferencesProblem(capture)) return false;
     const changed = capture.pixels?.changed ?? 0;
     const bounds = cropPixelBounds(capture.pixels);
@@ -1315,7 +1376,7 @@ export function isRasterOnly(capture) {
     if (capture.unexpected !== undefined && (!Array.isArray(capture.unexpected) || capture.unexpected.length > 0)) return false;
     if (rectDeltaEvidenceProblem(capture)) return false;
   } else {
-    if (capture.facts?.rectsEqual !== true) return false;
+    if (equalRectsEvidenceProblem(capture)) return false;
     if (ruledValueDifferencesProblem(capture)) return false;
   }
   const changed = capture.pixels?.changed ?? 0;
@@ -1339,18 +1400,7 @@ export function judge(captures, allow, statesRun, options = {}) {
   const used = new Set();
   const usedPins = new Set();
   const problems = [];
-  const classified = [];
-  for (let i = 0; i < allow.length; i++) {
-    let desc;
-    try {
-      desc = Object.getOwnPropertyDescriptor(allow, String(i));
-    } catch {
-      desc = null;
-    }
-    const item = desc && "value" in desc && desc.enumerable ? classifyAllowEntry(desc.value) : { kind: "invalid", entry: null };
-    classified.push(item);
-    if (item.kind === "invalid") problems.push(`Invalid allow-list entry at index ${i}`);
-  }
+  const classified = snapshotAllowEntries(allow, problems);
   const kinds = classified.map(item => item.kind);
   const safeAllow = classified.map(item => item.entry);
   for (const capture of captures) {
@@ -1403,7 +1453,7 @@ export function judge(captures, allow, statesRun, options = {}) {
         let allShiftsPassed = true;
         const resolvedValues = capture.unexpected.length === 0 ? resolveExactRuledValues(capture.differences, safeAllow, kinds, capture) : null;
         const cleanGeometry = capture.unexpected.length === 0 && Boolean(resolvedValues) &&
-          capture.facts?.rectsEqual === true &&
+          equalRectsEvidenceProblem(capture) === null &&
           ruledValueDifferencesProblem({ ...capture, allowed: resolvedValues.allowed }) === null;
         for (const sIdx of shiftIndices) {
           const entry = safeAllow[sIdx];
@@ -1697,15 +1747,8 @@ function previousSummaryProblem(parsed) {
         const rectErr = rectDeltaEvidenceProblem(item);
         if (rectErr) return `captures[${i}]: ${rectErr}`;
       } else {
-        if (item.rectDeltas !== undefined && (!Array.isArray(item.rectDeltas) || item.rectDeltas.length > 0)) {
-          return `captures[${i}].rectDeltas must be empty when rectsAllowed is not true`;
-        }
-        if (item.facts.rectsEqual !== true) {
-          return `captures[${i}].facts.rectsEqual must be true when rectsAllowed is not true`;
-        }
-        if (item.facts.rectDifferences !== undefined && (!Array.isArray(item.facts.rectDifferences) || item.facts.rectDifferences.length > 0)) {
-          return `captures[${i}].facts.rectDifferences must be empty when rectsEqual is true`;
-        }
+        const eqRectErr = equalRectsEvidenceProblem(item);
+        if (eqRectErr) return `captures[${i}]: ${eqRectErr}`;
         const valErr = ruledValueDifferencesProblem(item);
         if (valErr) return `captures[${i}]: ${valErr}`;
       }

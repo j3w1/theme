@@ -2036,13 +2036,13 @@ test("A117 #4: A48, D-076, and A54 ignore a value difference only when a ruled v
   const pinnedAloneVerdict = judge([pinnedAlone], [legacyDpr1Override, broadA113Rule, hashPinDpr1], ["rest"]);
   assert.equal(pinnedAloneVerdict.pass, false);
   assert.equal(pinnedAlone.allowed[0]?.ruling, "legacy DPR-1 override");
-  assert.deepEqual(pinnedAloneVerdict.stale.map(e => e.ruling), [broadA113Rule.ruling]);
+  assert.deepEqual(pinnedAloneVerdict.stale, [broadA113Rule]);
   assert.deepEqual(pinnedAloneVerdict.problems, [`Stale allow-list entry: "${broadA113Rule.ruling}" matched no difference`]);
   const failingDpr1 = mkCap({ state: "rest", dpr: 1, scale: 1.3, changed: 40, maxChannelDelta: 2 });
   const failingOrderVerdict = judge([failingDpr1], [legacyDpr1Override, broadA113Rule], ["rest"]);
   assert.equal(failingOrderVerdict.pass, false);
   assert.equal(failingDpr1.allowed[0]?.ruling, "legacy DPR-1 override");
-  assert.deepEqual(failingOrderVerdict.stale.map(e => e.ruling), [broadA113Rule.ruling]);
+  assert.deepEqual(failingOrderVerdict.stale, [broadA113Rule]);
   assert.deepEqual(failingOrderVerdict.problems, [`Stale allow-list entry: "${broadA113Rule.ruling}" matched no difference`]);
 
   // (2) A48 fractional DPR passes both standalone and combined with A59(a) rectDelta.
@@ -2274,6 +2274,65 @@ test("A117 #4: A48, D-076, and A54 ignore a value difference only when a ruled v
   const revokedVerdict = judge([mkCap({ dpr: 1, changed: 0, maxChannelDelta: 0, differences: [] })], [revokedEntry], ["rest"]);
   assert.equal(revokedVerdict.pass, false, "revoked Proxy entry fails closed without throwing");
   assert.ok(revokedVerdict.problems.some(p => p.includes("Invalid allow-list entry at index 0")));
+
+  // Guarded allow-list container checks: revoked array Proxy, lying-length Proxy, mid-loop truncation, nested array length get, non-string ruling, and contradictory equal-rect facts (a5.1-a5.4).
+  const { proxy: revokedAllow, revoke: revokeAllow } = Proxy.revocable([exactAllow], {});
+  revokeAllow();
+  const revokedAllowVerdict = judge([mkCap({ dpr: 1, changed: 0, maxChannelDelta: 0, differences: [] })], revokedAllow, ["rest"]);
+  assert.equal(revokedAllowVerdict.pass, false, "revoked array Proxy fails closed without throwing");
+  assert.ok(revokedAllowVerdict.problems.includes("Invalid allow-list container"));
+  const lyingLengthAllow = new Proxy([exactAllow], {
+    get(target, prop, receiver) {
+      if (prop === "length") return 0;
+      return Reflect.get(target, prop, receiver);
+    },
+  });
+  const lyingLenVerdict = judge([mkCap({ dpr: 1, changed: 0, maxChannelDelta: 0, differences: [] })], lyingLengthAllow, ["rest"]);
+  assert.equal(lyingLenVerdict.pass, false, "lying-length array Proxy cannot skip stale entry");
+  assert.ok(lyingLenVerdict.problems.some(p => p.includes("Stale allow-list entry")));
+  const truncatingAllow = [];
+  const truncatingSlot = new Proxy({ ruling: "A113 slot0", state: "rest", part: "root", property: "color", v138: "a", kit: "b" }, {
+    ownKeys(target) {
+      truncatingAllow.length = 1;
+      return Reflect.ownKeys(target);
+    },
+  });
+  truncatingAllow.push(truncatingSlot, exactAllow);
+  const truncVerdict = judge([mkCap({ dpr: 1, changed: 0, maxChannelDelta: 0, differences: [] })], truncatingAllow, ["rest"]);
+  assert.equal(truncVerdict.pass, false, "mid-loop array truncation cannot drop later stale slots");
+  assert.equal(truncVerdict.stale.length, 2, "both snapshotted slots are evaluated even if slot 0 truncates allow");
+  let nestedArrGetCalls = 0;
+  const proxiedStates = new Proxy(["rest"], {
+    get(target, prop, receiver) {
+      nestedArrGetCalls++;
+      return Reflect.get(target, prop, receiver);
+    },
+  });
+  const proxiedScopeVerdict = judge(
+    [mkCap({ dpr: 1, changed: 0, maxChannelDelta: 0, differences: [] })],
+    [{ id: "a50-proxied", kind: "named", ruling: "A50", cause: "test", removalTrigger: 1, scope: { states: proxiedStates } }],
+    ["rest"],
+  );
+  assert.equal(proxiedScopeVerdict.pass, true);
+  assert.equal(nestedArrGetCalls, 0, "snapshotPlainData reads nested array length via descriptor with zero Proxy get traps (a5.2)");
+  const badRulingObj = Object.create(null);
+  badRulingObj.toString = null;
+  badRulingObj.valueOf = null;
+  const badRulingVerdict = judge(
+    [mkCap({ dpr: 1, changed: 0, maxChannelDelta: 0, differences: [] })],
+    [{ ruling: badRulingObj, state: "rest", part: "root", property: "line-height", v138: "27.04px", kit: "23.4px" }],
+    ["rest"],
+  );
+  assert.equal(badRulingVerdict.pass, false, "non-string ruling fails closed without throwing in stale reporting (a5.3)");
+  assert.ok(badRulingVerdict.problems.includes("Invalid allow-list entry at index 0"));
+  const contraRectCap = mkCap({
+    dpr: 1,
+    changed: 12,
+    maxChannelDelta: 1,
+    rectDeltas: [{ part: "title", property: "x", v138: 0, kit: 4, delta: 4 }],
+  });
+  contraRectCap.facts.rectDifferences = ["title"];
+  assert.equal(judge([contraRectCap], [exactAllow], ["rest"]).pass, false, "contradictory rectsEqual=true with rectDifferences/rectDeltas fails live D-076 (a5.4)");
 
   // (4) Negative / fail-closed matrix across ALL three gates (D-076, A48, A54).
   const getterAllow = { state: "rest", scale: 1.3, part: "root", property: "line-height", v138: "27.04px", kit: "23.4px" };
