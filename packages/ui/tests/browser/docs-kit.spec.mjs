@@ -60,6 +60,7 @@ test("C6-02 docs-kit base components render v5 styles, keyboard focus rings, and
 
   // J3ApiTable stacks cleanly on <=600 px viewports and renders 3-col header on desktop.
   const width = page.viewportSize()?.width ?? 1440;
+  await expect(root.locator(".j3-api-table-name").first()).toHaveCSS("min-height", "0px");
   if (width <= 600) {
     await expect(root.locator(".j3-api-table-head")).toBeHidden();
     const name = root.locator(".j3-api-table-name").first();

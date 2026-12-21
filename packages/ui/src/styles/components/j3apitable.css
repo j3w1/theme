@@ -101,6 +101,7 @@
     justify-self: start;
     align-self: center;
     width: fit-content;
+    min-height: 0;
     margin-inline: var(--v5-size-space-12);
     padding: 0.1em 0.3em;
     border: 0;
