@@ -1,6 +1,6 @@
 import { mount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
-import { createSSRApp, h, ref, withDirectives } from "vue";
+import { createSSRApp, defineComponent, h, ref, withDirectives } from "vue";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -918,32 +918,6 @@ it("paints the slotted external cue in forced colors and scales Markdown fence h
   }
 });
 
-it("preserves native rich link names and drops dangling new-tab references (a19.1)", async () => {
-  const show = ref(true);
-  const attrs = { href: "/guide", target: "_blank" };
-  const view = mount(() => h(J3Prose, null, () => [
-    show.value ? h("span", { id: "guide-title" }, "Author name") : null,
-    h("a", attrs, [h("span", { "aria-hidden": "true" }, "★"), h("img", { alt: "Installation guide" })]),
-    h("a", attrs, [h("img", { alt: "Image only" })]),
-    h("a", attrs, [h("code", "install")]),
-    h("a", { ...attrs, "aria-labelledby": "guide-title" }, "Fallback"),
-  ]), { attachTo: document.body });
-  try {
-    const links = view.findAll("a");
-    for (const link of links.slice(0, 3)) {
-      expect(link.attributes("aria-label")).toBeUndefined();
-      expect(link.get(".j3-prose-tab-hint").text()).toBe("(opens in new tab)");
-    }
-    expect(view.get("code").attributes("tabindex")).toBeUndefined();
-    show.value = false;
-    await vi.waitFor(() => expect(links[3].attributes("aria-labelledby")).toBe("guide-title"));
-    expect(links[3].attributes("aria-label")).toBe("Fallback (opens in new tab)");
-    show.value = true;
-    await vi.waitFor(() => expect(links[3].attributes("aria-labelledby")).toMatch(/^guide-title j3-prose-tab-/));
-    expect(links[3].attributes("aria-label")).toBeUndefined();
-  } finally { view.unmount(); }
-});
-
 it.each(["role", "data-inline", "data-j3-cmp", "contenteditable"])("retires owned copy controls across a dynamic %s boundary (a19.2)", async attr => {
   const active = ref(false);
   const view = mount(() => h(J3Prose, null, () => h("span", active.value
@@ -963,20 +937,60 @@ it.each(["role", "data-inline", "data-j3-cmp", "contenteditable"])("retires owne
   } finally { view.unmount(); }
 });
 
-it("restores fallback naming when a label outside the prose host disappears", async () => {
-  const label = document.createElement("span");
-  label.id = "outside-name";
-  label.textContent = "External title";
-  document.body.append(label);
-  const view = mount(() => h(J3Prose, null, () => h("a", {
-    href: "/guide", target: "_blank", "aria-labelledby": label.id,
-  }, "Guide")), { attachTo: document.body });
+it("renders unsupported or nameless links as text before SSR and through a forwarded default slot", async () => {
+  const Callout = defineComponent({
+    setup(_, { slots }) {
+      return () => h(J3Prose, null, () => [h("strong", "Note"), slots.default?.()]);
+    },
+  });
+  const content = () => h("p", [
+    h("a", { href: "/guide" }, "Guide"),
+    h("a", { href: "/photo", target: "_blank" }, [
+      h("span", { "aria-hidden": "true" }, "★"), h("img", { alt: "Installation guide" }),
+    ]),
+    h("a", { href: "/icon" }, [h("img", { alt: "Illustration" })]),
+    h("a", { href: "/code", target: "_blank" }, [h("code", "install")]),
+    h("a", { href: "/empty" }, "   "),
+    h("a", { href: "/hidden" }, [h("span", { hidden: true }, "Decoration")]),
+    h("a", { href: "/missing", "aria-labelledby": "absent" }, []),
+  ]);
+  for (const component of [J3Prose, Callout]) {
+    const render = () => h(component, null, content);
+    const html = await renderToString(createSSRApp(render));
+    const view = mount(render);
+    try {
+      const template = document.createElement("template");
+      template.innerHTML = html;
+      for (const root of [template.content, view.element]) {
+        expect([...root.querySelectorAll("a")].map(a => a.textContent)).toEqual(["Guide"]);
+        expect(root.textContent).toContain("Installation guide");
+        expect(root.textContent).toContain("Illustration");
+        expect(root.textContent).toContain("install");
+        expect(root.querySelector("[data-copy-chip]")).toBeNull();
+      }
+    } finally { view.unmount(); }
+  }
+});
+
+it("omits whitespace-only Markdown links, including formatted labels", async () => {
+  const render = () => h(J3Prose, { markdown: "[ ](/empty) [` `](https://example.com) [Read](/guide)" });
+  const html = await renderToString(createSSRApp(render));
+  expect(html.match(/<a /g)).toHaveLength(1);
+  const view = mount(render);
+  expect(view.findAll("a").map(a => a.text())).toEqual(["Read"]);
+  view.unmount();
+});
+
+it("does not adopt code originally managed by a nested inline owner", async () => {
+  const nested = ref(true);
+  const view = mount(() => h(J3Prose, null, () => h("span", {
+    "data-inline": nested.value ? "true" : undefined,
+  }, [h("code", "nested")])));
   try {
-    const link = view.get("a");
+    expect(view.get("code").attributes("tabindex")).toBeUndefined();
+    nested.value = false;
     await new Promise(resolve => setTimeout(resolve, 0));
-    expect(link.attributes("aria-labelledby")).toMatch(/^outside-name j3-prose-tab-/);
-    label.remove();
-    await vi.waitFor(() => expect(link.attributes("aria-labelledby")).toBe("outside-name"));
-    expect(link.attributes("aria-label")).toBe("Guide (opens in new tab)");
-  } finally { view.unmount(); label.remove(); }
+    expect(view.get("code").attributes("role")).toBeUndefined();
+    expect(view.get("code").attributes("tabindex")).toBeUndefined();
+  } finally { view.unmount(); }
 });

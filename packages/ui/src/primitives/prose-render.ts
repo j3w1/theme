@@ -41,6 +41,7 @@ function inlines(nodes: readonly J3MarkdownInline[]): VNodeChild[] {
           ? h("code", { "data-path": "" }, pathParts(node.text).flatMap((part, index) => (index ? [h("wbr"), part] : [part])))
           : h("code", node.text);
       case "link":
+        if (!textOf(node.children).trim()) return null;
         return node.external
           ? h("a", {
             class: "j3-prose-link j3-prose-link--external", href: node.href, target: "_blank", rel: "noopener noreferrer",

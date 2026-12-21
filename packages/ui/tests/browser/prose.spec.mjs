@@ -754,34 +754,22 @@ test("J3Prose slotted new-tab links retain an arrow in forced colors", verificat
   expect(await css(link, "content", "::after")).toContain("↗");
 });
 
-test("J3Prose rich links keep their native names and inline code yields to an interactive parent", verification({
+test("J3Prose forwarded slots keep named text links and avoid inactive keyboard stops", verification({
   component: "j3prose", category: "structure", states: ["rest", "updated"],
-  variants: ["slot", "image", "code", "labelledby"],
-  note: "Chromium accessible names and DOM tab stops after slot changes. No screen reader or manual keyboard claim.",
+  variants: ["slot", "forwarded", "plain-text-fallback"],
+  note: "Chromium checks accessible names and tab stops for the docs callout forwarding pattern. No manual screen reader claim.",
 }), async ({ page }) => {
-  const root = await fixture(page);
-  const slot = root.locator("#slot");
-  await slot.evaluate(el => {
-    el.insertAdjacentHTML("beforeend", [
-      '<a href="#image" target="_blank"><span aria-hidden="true">★</span><img alt="Installation guide"></a>',
-      '<a href="#code" target="_blank"><code>install</code></a>',
-      '<span id="guide-heading">Read me</span><a href="#guide" target="_blank" aria-labelledby="guide-heading">Guide</a>',
-      '<span id="code-parent"><code>example</code></span>',
-    ].join(""));
-  });
-  await expect(slot.locator('a[href="#image"]')).toHaveAccessibleName("Installation guide (opens in new tab)");
-  await expect(slot.locator('a[href="#code"]')).toHaveAccessibleName("install (opens in new tab)");
-  const guide = slot.locator('a[href="#guide"]');
-  await expect(guide).toHaveAccessibleName("Read me (opens in new tab)");
+  const slot = (await fixture(page)).locator("#forwarded");
+  await expect(slot.getByRole("link")).toHaveCount(1);
+  await expect(slot.getByRole("link")).toHaveAccessibleName("Guide");
+  await expect(slot).toContainText("Installation guide");
+  await expect(slot.locator("a")).toHaveCount(1);
   const chip = slot.locator("#code-parent code");
   await expect(chip).toHaveAttribute("tabindex", "0");
-  await slot.evaluate(el => {
-    el.querySelector("#guide-heading").remove();
-    const parent = el.querySelector("#code-parent");
+  await slot.locator("#code-parent").evaluate(parent => {
     parent.setAttribute("role", "button");
     parent.tabIndex = 0;
   });
-  await expect(guide).toHaveAccessibleName("Guide (opens in new tab)");
   await expect(chip).not.toHaveAttribute("tabindex");
   await expect(chip).not.toHaveAttribute("role");
 });

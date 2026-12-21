@@ -1,4 +1,4 @@
-import { createApp, h, withDirectives } from "vue";
+import { createApp, defineComponent, h, withDirectives } from "vue";
 import UI, { J3Button, J3Prose, J3Provider, J3Stack, vJ3Selectable } from "../../src/index";
 import { HOSTILE, SAMPLE } from "../prose-samples";
 
@@ -26,6 +26,12 @@ const target = document.body.appendChild(document.createElement("section"));
 target.id = "prose";
 document.getElementById("app")?.setAttribute("hidden", "");
 const box = (id: string, child: unknown, style = "") => h("div", { id, style: `margin: 0 0 24px; ${style}` }, [child as never]);
+// Same ordinary slot forwarding pattern as J3Callout in the docs kit.
+const Forwarded = defineComponent({
+  setup(_, { slots }) {
+    return () => h(J3Prose, { id: "forwarded" }, () => [h("strong", "Note"), slots.default?.()]);
+  },
+});
 createApp(() => h(J3Provider, null, () => [
   box("standard-box", h(J3Prose, { id: "standard" }, () => "Review the latest draft before sending it to your supplier.")),
   box("compact-box", h(J3Prose, { id: "compact", compact: true }, () => "Review the latest draft before sending it to your supplier.")),
@@ -70,4 +76,11 @@ createApp(() => h(J3Provider, null, () => [
   // The same button outside any prose, for comparison: a J3Button root marks itself only with data-j3-selectable.
   box("button-box", h(J3Button, { id: "plain-button", variant: "primary" }, () => [h("strong", "Save"), " ", h("code", "pnpm")])),
   box("hostile-box", h(J3Prose, { id: "hostile", markdown: HOSTILE })),
+  box("forwarded-box", h(Forwarded, null, () => [
+    h("a", { href: "#guide" }, "Guide"),
+    h("a", { href: "#image", target: "_blank" }, [h("img", { alt: "Installation guide" })]),
+    h("a", { href: "#decorative" }, [h("span", { "aria-hidden": "true" }, "★")]),
+    h("a", { href: "#empty" }, " "),
+    h("span", { id: "code-parent" }, [h("code", "example")]),
+  ])),
 ])).use(UI).mount(target);
