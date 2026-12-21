@@ -449,13 +449,13 @@ test(
 );
 
 test(
-  "J3Chart treemap preserves proportional unfocused rows and expands focused tiny rows inside bounds in Chromium (a12.3, a14.4, a14.6)",
+  "J3Chart treemap preserves proportional unfocused rows and expands focused tiny rows inside bounds in Chromium (a12.3, a14.4, a14.6, a16.3)",
   verification({
     component: "j3chart",
     category: "rendering",
     states: ["populated", "focused"],
     variants: ["treemap"],
-    note: "Chromium bounding-box geometry and Tab-focus verification of mounted 160 px treemaps for [0, 0, 20, 10] (all-zero fallback row), [1, 0, 20, 10] and [20, 10, 1, 0] (proportional 1:30 positive rows), and [1_000_000, 1_000_000, 1, 0] (ultra-skewed positive row), asserting zero overlap, strict unfocused proportionality, and visible >= 20 px height and focus outline when Tab-focusing buttons inside tiny positive rows.",
+    note: "Chromium bounding-box geometry and Tab-focus verification of mounted 160 px treemaps for [0, 0, 20, 10] (all-zero fallback row), [1, 0, 20, 10] and [20, 10, 1, 0] (proportional 1:30 positive rows), [1_000_000, 1_000_000, 1, 0] (ultra-skewed positive row), and a 170 px 16-tile compact treemap (8 buttons per row) walking all 16 tiles in Tab order, asserting zero overlap, strict unfocused proportionality, and visible >= 20 px width and height, two-axis horizontal and vertical containment, and focus outline on every focused tile.",
   }),
   async ({ page }) => {
     const root = await fixture(page);
@@ -690,5 +690,66 @@ test(
         expect(overlaps, `badges '${ba.text}' and '${bb.text}' must not overlap`).toBe(false);
       }
     }
+  },
+);
+
+test(
+  "J3Chart compact 170x44 histogram keeps .j3-plot-svg overflow visible and avoids clipping 1,000,000 tick at 200% root text scale in Chromium (a18.3)",
+  verification({
+    component: "j3chart",
+    category: "reflow",
+    states: ["scale-200", "populated"],
+    variants: ["histogram"],
+    note: "Chromium 200% root text scale verification on a 170x44 compact histogram with value 1,000,000 asserting .j3-plot-svg has computed overflow visible and the rendered 1,000,000 axis tick label is unclipped within the SVG and viewport bounds.",
+  }),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const root = await fixture(page);
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = "200%";
+    });
+    await page.waitForTimeout(100);
+
+    const chart = root.locator("#chart-histogram-compact-1m");
+    await expect(chart.locator("svg.j3-plot-svg")).toBeVisible();
+
+    const report = await chart.evaluate((chartRoot) => {
+      const svg = chartRoot.querySelector("svg.j3-plot-svg");
+      const svgCs = getComputedStyle(svg);
+      const svgRect = svg.getBoundingClientRect();
+      const tickEl = [...svg.querySelectorAll("text")].find((el) => el.textContent === "1,000,000");
+      const tickRect = tickEl ? tickEl.getBoundingClientRect() : null;
+      return {
+        overflow: svgCs.overflow,
+        overflowX: svgCs.overflowX,
+        overflowY: svgCs.overflowY,
+        svg: {
+          left: svgRect.left,
+          right: svgRect.right,
+          width: svgRect.width,
+          height: svgRect.height,
+        },
+        tick: tickRect
+          ? {
+              left: tickRect.left,
+              right: tickRect.right,
+              width: tickRect.width,
+              height: tickRect.height,
+              anchor: tickEl.getAttribute("text-anchor"),
+            }
+          : null,
+      };
+    });
+
+    expect(report.overflowX).toBe("visible");
+    expect(report.overflowY).toBe("visible");
+    expect(report.svg.width).toBeLessThanOrEqual(170.5);
+    expect(report.svg.height).toBeLessThanOrEqual(44.5);
+    expect(report.tick).not.toBeNull();
+    expect(report.tick.width).toBeGreaterThan(50);
+    expect(report.tick.height).toBeGreaterThan(10);
+    expect(report.tick.left).toBeGreaterThanOrEqual(0);
+    expect(report.tick.left).toBeGreaterThanOrEqual(report.svg.left - 0.5);
+    expect(report.tick.right).toBeLessThanOrEqual(report.svg.right + 0.5);
   },
 );

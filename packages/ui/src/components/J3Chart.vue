@@ -174,10 +174,97 @@ const CAPTION_REM_RATIO = 0.687500125;
 const DEFAULT_BADGE_FONT_PX = 11;
 
 interface LiveBoxMetrics {
-  width: number;
-  height: number;
+  bcrWidth: number;
+  bcrHeight: number;
+  contentWidth: number;
+  contentHeight: number;
+  clientContentWidth: number | null;
+  clientContentHeight: number | null;
   trimX: number;
   trimY: number;
+  contentReliable: boolean;
+}
+
+interface DragStartSnapshot {
+  live: LiveBoxMetrics;
+  pressContentWidth: number | null;
+  pressContentHeight: number | null;
+}
+
+function parseTransformScale(cs: CSSStyleDeclaration): [number, number] {
+  let sx = 1;
+  let sy = 1;
+  const scaleProp = cs.scale;
+  if (scaleProp && scaleProp !== "none") {
+    const nums = scaleProp.trim().split(/\s+/).map(Number);
+    if (nums.length >= 1 && Number.isFinite(nums[0]) && Math.abs(nums[0]!) > 0) {
+      const x = Math.abs(nums[0]!);
+      sx *= x;
+      sy *= nums.length >= 2 && Number.isFinite(nums[1]) && Math.abs(nums[1]!) > 0 ? Math.abs(nums[1]!) : x;
+    }
+  }
+  const t = cs.transform;
+  if (t && t !== "none") {
+    const m3d = t.match(/^matrix3d\(\s*([^)]+)\)/);
+    if (m3d) {
+      const v = m3d[1]!.split(",").map(Number);
+      if (v.length === 16 && v.every(Number.isFinite)) {
+        const mx = Math.hypot(v[0]!, v[1]!, v[2]!);
+        const my = Math.hypot(v[4]!, v[5]!, v[6]!);
+        if (mx > 0) sx *= mx;
+        if (my > 0) sy *= my;
+        return [sx, sy];
+      }
+    }
+    const m2d = t.match(/^matrix\(\s*([^)]+)\)/);
+    if (m2d) {
+      const v = m2d[1]!.split(",").map(Number);
+      if (v.length === 6 && v.every(Number.isFinite)) {
+        const mx = Math.hypot(v[0]!, v[1]!);
+        const my = Math.hypot(v[2]!, v[3]!);
+        if (mx > 0) sx *= mx;
+        if (my > 0) sy *= my;
+        return [sx, sy];
+      }
+    }
+    const fnRe = /\b(scale3d|scaleX|scaleY|scale)\(\s*([^)]+)\)/g;
+    let match: RegExpExecArray | null;
+    while ((match = fnRe.exec(t)) !== null) {
+      const fn = match[1];
+      const nums = match[2]!.split(",").map((s) => parseFloat(s.trim()));
+      if (fn === "scaleX" && Number.isFinite(nums[0]) && Math.abs(nums[0]!) > 0) {
+        sx *= Math.abs(nums[0]!);
+      } else if (fn === "scaleY" && Number.isFinite(nums[0]) && Math.abs(nums[0]!) > 0) {
+        sy *= Math.abs(nums[0]!);
+      } else if ((fn === "scale" || fn === "scale3d") && Number.isFinite(nums[0]) && Math.abs(nums[0]!) > 0) {
+        const x = Math.abs(nums[0]!);
+        sx *= x;
+        const y = nums.length >= 2 && Number.isFinite(nums[1]) && Math.abs(nums[1]!) > 0 ? Math.abs(nums[1]!) : x;
+        sy *= y;
+      }
+    }
+  }
+  return [sx, sy];
+}
+
+function readTransformScale(el: Element): [number, number] {
+  if (typeof getComputedStyle !== "function") return [1, 1];
+  let sx = 1;
+  let sy = 1;
+  let cur: Element | null = el;
+  while (cur) {
+    const [cx, cy] = parseTransformScale(getComputedStyle(cur));
+    sx *= cx;
+    sy *= cy;
+    const parent: Element | null = cur.parentElement;
+    if (parent) {
+      cur = parent;
+    } else {
+      const rootNode: Node | undefined = cur.getRootNode?.();
+      cur = rootNode && "host" in rootNode ? ((rootNode as ShadowRoot).host ?? null) : null;
+    }
+  }
+  return [sx, sy];
 }
 
 function measureLiveBox(el: Element | null): LiveBoxMetrics | null {
@@ -186,45 +273,123 @@ function measureLiveBox(el: Element | null): LiveBoxMetrics | null {
   if (!Number.isFinite(rect.width) || !Number.isFinite(rect.height) || rect.width <= 0 || rect.height <= 0) {
     return null;
   }
-  let trimX = 0;
-  let trimY = 0;
+  let padX = 0;
+  let padY = 0;
+  let borderX = 0;
+  let borderY = 0;
   if (typeof getComputedStyle === "function") {
     const cs = getComputedStyle(el);
-    trimX =
-      (parseFloat(cs.paddingLeft) || 0) +
-      (parseFloat(cs.paddingRight) || 0) +
-      (parseFloat(cs.borderLeftWidth) || 0) +
-      (parseFloat(cs.borderRightWidth) || 0);
-    trimY =
-      (parseFloat(cs.paddingTop) || 0) +
-      (parseFloat(cs.paddingBottom) || 0) +
-      (parseFloat(cs.borderTopWidth) || 0) +
-      (parseFloat(cs.borderBottomWidth) || 0);
+    padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+    padY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+    borderX = (parseFloat(cs.borderLeftWidth) || 0) + (parseFloat(cs.borderRightWidth) || 0);
+    borderY = (parseFloat(cs.borderTopWidth) || 0) + (parseFloat(cs.borderBottomWidth) || 0);
   }
-  return { width: rect.width, height: rect.height, trimX, trimY };
+  const trimX = padX + borderX;
+  const trimY = padY + borderY;
+  const [scaleX, scaleY] = readTransformScale(el);
+  const contentWidth = rect.width / scaleX - trimX;
+  const contentHeight = rect.height / scaleY - trimY;
+  const clientContentWidth = Number.isFinite(el.clientWidth) && el.clientWidth > 0 ? el.clientWidth - padX : null;
+  const clientContentHeight = Number.isFinite(el.clientHeight) && el.clientHeight > 0 ? el.clientHeight - padY : null;
+  const widthMismatch = clientContentWidth !== null && Math.abs(contentWidth - clientContentWidth) > 1.5;
+  const heightMismatch = clientContentHeight !== null && Math.abs(contentHeight - clientContentHeight) > 1.5;
+  return {
+    bcrWidth: rect.width,
+    bcrHeight: rect.height,
+    contentWidth,
+    contentHeight,
+    clientContentWidth,
+    clientContentHeight,
+    trimX,
+    trimY,
+    contentReliable: !widthMismatch && !heightMismatch,
+  };
 }
 
 function hasLiveBoxChanged(cur: LiveBoxMetrics | null, start: LiveBoxMetrics): boolean {
   if (!cur) return true;
-  return (
-    Math.abs(cur.width - start.width) > RESIZE_EPSILON ||
-    Math.abs(cur.height - start.height) > RESIZE_EPSILON ||
+  if (
+    Math.abs(cur.bcrWidth - start.bcrWidth) > RESIZE_EPSILON ||
+    Math.abs(cur.bcrHeight - start.bcrHeight) > RESIZE_EPSILON ||
+    Math.abs(cur.contentWidth - start.contentWidth) > RESIZE_EPSILON ||
+    Math.abs(cur.contentHeight - start.contentHeight) > RESIZE_EPSILON ||
     Math.abs(cur.trimX - start.trimX) > RESIZE_EPSILON ||
     Math.abs(cur.trimY - start.trimY) > RESIZE_EPSILON
-  );
+  ) {
+    return true;
+  }
+  if (
+    cur.clientContentWidth !== null &&
+    start.clientContentWidth !== null &&
+    Math.abs(cur.clientContentWidth - start.clientContentWidth) > RESIZE_EPSILON
+  ) {
+    return true;
+  }
+  if (
+    cur.clientContentHeight !== null &&
+    start.clientContentHeight !== null &&
+    Math.abs(cur.clientContentHeight - start.clientContentHeight) > RESIZE_EPSILON
+  ) {
+    return true;
+  }
+  return false;
+}
+
+function captureDragStartSnapshot(
+  el: Element | null,
+  wasObserved: boolean,
+  observedW: number | null,
+  observedH: number | null,
+  observedBox: LiveBoxMetrics | null,
+): DragStartSnapshot | null {
+  const live = measureLiveBox(el);
+  if (!live) return null;
+  if (
+    wasObserved &&
+    observedW !== null &&
+    observedH !== null &&
+    observedBox !== null &&
+    !hasLiveBoxChanged(live, observedBox)
+  ) {
+    return {
+      live,
+      pressContentWidth: observedW,
+      pressContentHeight: observedH,
+    };
+  }
+  return {
+    live,
+    pressContentWidth: live.contentReliable ? live.contentWidth : null,
+    pressContentHeight: live.contentReliable ? live.contentHeight : null,
+  };
 }
 
 function hasObservedSizeChanged(
-  el: Element,
+  curLiveBox: LiveBoxMetrics | null,
   nextW: number | null,
   nextH: number | null,
   prevW: number | null,
   prevH: number | null,
   wasObserved: boolean,
-  dragStartBox: LiveBoxMetrics | null,
+  dragStart: DragStartSnapshot | null,
 ): boolean {
-  if (dragStartBox !== null) {
-    return hasLiveBoxChanged(measureLiveBox(el), dragStartBox);
+  if (dragStart !== null) {
+    if (hasLiveBoxChanged(curLiveBox, dragStart.live)) return true;
+    if (
+      dragStart.pressContentWidth !== null &&
+      nextW !== null &&
+      Math.abs(nextW - dragStart.pressContentWidth) > RESIZE_EPSILON
+    ) {
+      return true;
+    }
+    if (
+      dragStart.pressContentHeight !== null &&
+      nextH !== null &&
+      Math.abs(nextH - dragStart.pressContentHeight) > RESIZE_EPSILON
+    ) {
+      return true;
+    }
+    return false;
   }
   if (!wasObserved) return false;
   const widthChanged = nextW !== null && prevW !== null && Math.abs(nextW - prevW) > RESIZE_EPSILON;
@@ -240,7 +405,7 @@ function readBadgeFontPx(host?: Element | null): number {
   const rootScaled =
     Number.isFinite(rootSize) && rootSize > 0 ? rootSize * CAPTION_REM_RATIO : DEFAULT_BADGE_FONT_PX;
   let measured = rootScaled;
-  const badge = host?.querySelector?.(".j3-plot-series-badge") ?? null;
+  const badge = host?.querySelector?.(".j3-plot-series-badge, .j3-plot-svg text") ?? null;
   if (badge) {
     const badgeSize = parseFloat(getComputedStyle(badge).fontSize);
     if (Number.isFinite(badgeSize) && badgeSize > measured) {
@@ -338,8 +503,9 @@ export default /* @__PURE__ */ defineComponent({
     const coreWidth = ref(560);
     let rawCoreWidth: number | null = null;
     let rawCoreHeight: number | null = null;
+    let lastCoreObservedBox: LiveBoxMetrics | null = null;
     let hasInitialCoreResizeObservation = false;
-    let coreDragStartBox: LiveBoxMetrics | null = null;
+    let coreDragStartBox: DragStartSnapshot | null = null;
     let coreObserver: ResizeObserver | undefined;
 
     watch(
@@ -349,6 +515,7 @@ export default /* @__PURE__ */ defineComponent({
         coreObserver = undefined;
         rawCoreWidth = null;
         rawCoreHeight = null;
+        lastCoreObservedBox = null;
         hasInitialCoreResizeObservation = false;
         if (!el) return;
         const initW = measureBoxSize(el, "width");
@@ -363,8 +530,10 @@ export default /* @__PURE__ */ defineComponent({
           const prevW = rawCoreWidth;
           const prevH = rawCoreHeight;
           const wasObserved = hasInitialCoreResizeObservation;
+          const curLiveBox = measureLiveBox(el);
           rawCoreWidth = nextW;
           rawCoreHeight = nextH;
+          lastCoreObservedBox = curLiveBox;
           hasInitialCoreResizeObservation = true;
           if (nextW !== null && nextW > 0) {
             coreWidth.value = Math.round(nextW);
@@ -372,7 +541,7 @@ export default /* @__PURE__ */ defineComponent({
           syncBadgeFontPx();
           if (!coreDrag.isActive()) return;
           if (
-            hasObservedSizeChanged(el, nextW, nextH, prevW, prevH, wasObserved, coreDragStartBox) &&
+            hasObservedSizeChanged(curLiveBox, nextW, nextH, prevW, prevH, wasObserved, coreDragStartBox) &&
             coreDrag.cancel()
           ) {
             coreSuppressClick = true;
@@ -392,8 +561,9 @@ export default /* @__PURE__ */ defineComponent({
     const plotWidth = ref<number | null>(null);
     let rawPlotWidth: number | null = null;
     let rawPlotHeight: number | null = null;
+    let lastPlotObservedBox: LiveBoxMetrics | null = null;
     let hasInitialPlotResizeObservation = false;
-    let plotDragStartBox: LiveBoxMetrics | null = null;
+    let plotDragStartBox: DragStartSnapshot | null = null;
     const plotHost = ref<HTMLElement | null>(null);
     let plotObserver: ResizeObserver | undefined;
     const plotDrag = useDrag();
@@ -407,6 +577,7 @@ export default /* @__PURE__ */ defineComponent({
         plotObserver = undefined;
         rawPlotWidth = null;
         rawPlotHeight = null;
+        lastPlotObservedBox = null;
         hasInitialPlotResizeObservation = false;
         if (!el) return;
         const initW = measureBoxSize(el, "width");
@@ -423,8 +594,10 @@ export default /* @__PURE__ */ defineComponent({
           const prevW = rawPlotWidth;
           const prevH = rawPlotHeight;
           const wasObserved = hasInitialPlotResizeObservation;
+          const curLiveBox = measureLiveBox(el);
           rawPlotWidth = nextW;
           rawPlotHeight = nextH;
+          lastPlotObservedBox = curLiveBox;
           hasInitialPlotResizeObservation = true;
           if (nextW !== null && nextW > 0) {
             plotWidth.value = Math.max(120, Math.floor(nextW));
@@ -432,7 +605,7 @@ export default /* @__PURE__ */ defineComponent({
           syncBadgeFontPx();
           if (!plotDrag.isActive()) return;
           if (
-            hasObservedSizeChanged(el, nextW, nextH, prevW, prevH, wasObserved, plotDragStartBox) &&
+            hasObservedSizeChanged(curLiveBox, nextW, nextH, prevW, prevH, wasObserved, plotDragStartBox) &&
             plotDrag.cancel()
           ) {
             plotSuppressClick = true;
@@ -550,6 +723,10 @@ export default /* @__PURE__ */ defineComponent({
       if (typeof window !== "undefined") {
         window.removeEventListener("resize", syncBadgeFontPx);
       }
+      lastCoreObservedBox = null;
+      lastPlotObservedBox = null;
+      coreDragStartBox = null;
+      plotDragStartBox = null;
       hasInitialCoreResizeObservation = false;
       hasInitialPlotResizeObservation = false;
     });
@@ -1246,12 +1423,23 @@ export default /* @__PURE__ */ defineComponent({
             const initialHit = hit(e);
             if (initialHit < 0) return;
             const before = cursor.value;
+            let cancelledOnRelease = false;
             if (
               !coreDrag.start(e, {
                 move: (ev) => {
                   cursor.value = hit(ev);
                 },
                 commit: (ev) => {
+                  if (
+                    coreDragStartBox !== null &&
+                    hasLiveBoxChanged(measureLiveBox(coreRoot.value), coreDragStartBox.live)
+                  ) {
+                    cancelledOnRelease = true;
+                    coreSuppressClick = true;
+                    coreInspecting.value = false;
+                    cursor.value = -1;
+                    return;
+                  }
                   const idx = ev ? hit(ev) : cursor.value;
                   coreSuppressClick = true;
                   if (idx >= 0) activate(idx);
@@ -1262,7 +1450,7 @@ export default /* @__PURE__ */ defineComponent({
                 finish: (result) => {
                   coreDragStartBox = null;
                   coreDragging.value = false;
-                  if (result === "commit") {
+                  if (result === "commit" && !cancelledOnRelease) {
                     coreInspecting.value = true;
                   } else {
                     coreSuppressClick = true;
@@ -1272,7 +1460,13 @@ export default /* @__PURE__ */ defineComponent({
             ) {
               return;
             }
-            coreDragStartBox = measureLiveBox(coreRoot.value);
+            coreDragStartBox = captureDragStartSnapshot(
+              coreRoot.value,
+              hasInitialCoreResizeObservation,
+              rawCoreWidth,
+              rawCoreHeight,
+              lastCoreObservedBox,
+            );
             coreDragging.value = true;
             cursor.value = initialHit;
           },
@@ -1545,6 +1739,14 @@ export default /* @__PURE__ */ defineComponent({
                 plotDrag.start(e, {
                   move: hitPlot,
                   commit: (ev) => {
+                    if (
+                      plotDragStartBox !== null &&
+                      hasLiveBoxChanged(measureLiveBox(plotHost.value), plotDragStartBox.live)
+                    ) {
+                      plotSuppressClick = true;
+                      plotActive.value = -1;
+                      return;
+                    }
                     const idx = ev ? hitPlot(ev) : plotActive.value;
                     plotSuppressClick = true;
                     const currentItems = props.items ?? [];
@@ -1564,7 +1766,13 @@ export default /* @__PURE__ */ defineComponent({
                   },
                 })
               ) {
-                plotDragStartBox = measureLiveBox(plotHost.value);
+                plotDragStartBox = captureDragStartSnapshot(
+                  plotHost.value,
+                  hasInitialPlotResizeObservation,
+                  rawPlotWidth,
+                  rawPlotHeight,
+                  lastPlotObservedBox,
+                );
                 plotTracking = true;
                 hitPlot(e);
               }

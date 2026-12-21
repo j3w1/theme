@@ -164,6 +164,14 @@ createApp(() =>
         }),
       ]),
       h(J3Chart, {
+        id: "chart-histogram-compact-1m",
+        label: "Compact 1M histogram",
+        type: "histogram",
+        compact: true,
+        height: 44,
+        items: [{ label: "P1", value: 1_000_000 }],
+      }),
+      h(J3Chart, {
         id: "chart-hbar",
         label: "Aging",
         type: "hbar",

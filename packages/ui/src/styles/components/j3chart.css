@@ -116,7 +116,7 @@
   .j3-plot-svg {
     display: block;
     width: 100%;
-    overflow: hidden;
+    overflow: visible;
   }
 
   .j3-plot-svg text {

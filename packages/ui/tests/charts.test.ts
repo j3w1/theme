@@ -9,6 +9,8 @@ import UI, {
 } from "../src/index";
 import { CHART_SERIES_PALETTE, PLOT_SERIES_PALETTE } from "../src/metadata/charts";
 import {
+  badgeBoxHeight,
+  badgeBoxWidth,
   computeCoreExtents,
   formatCssFlexGrow,
   normalizeFlexWeights,
@@ -2933,6 +2935,305 @@ describe("J3Chart (C3-05)", () => {
       expect(bx).toBeLessThanOrEqual(svgW - 17);
       expect(by).toBeGreaterThanOrEqual(17);
       expect(by).toBeLessThanOrEqual(svgH - 17);
+      w.unmount();
+    } finally {
+      document.documentElement.style.fontSize = prevFontSize;
+    }
+  });
+
+  // --- Red-first regression tests for review a18 (a18.1 – a18.4) ---
+
+  it("a18.1: cancels active drag on transformed 480->600 (scaleX(0.8)) resize and on pre-release resize before ResizeObserver fires", async () => {
+    const observers: Array<{ cb: ResizeObserverCallback; targets: Element[] }> = [];
+    const origRO = globalThis.ResizeObserver;
+    class DeferredRO {
+      cb: ResizeObserverCallback;
+      targets: Element[] = [];
+      constructor(cb: ResizeObserverCallback) {
+        this.cb = cb;
+        observers.push(this);
+      }
+      observe(el: Element) {
+        this.targets.push(el);
+      }
+      unobserve(el: Element) {
+        this.targets = this.targets.filter((t) => t !== el);
+      }
+      disconnect() {
+        this.targets = [];
+      }
+    }
+    const triggerResize = (el: Element, width: number, height = 160) => {
+      for (const obs of observers) {
+        if (obs.targets.includes(el)) {
+          obs.cb(
+            [{ target: el, contentRect: { width, height } } as unknown as ResizeObserverEntry],
+            obs as unknown as ResizeObserver,
+          );
+        }
+      }
+    };
+    const mockBox = (el: HTMLElement, bcrW: number, bcrH: number, clientW = 0, clientH = 0) => {
+      Object.defineProperty(el, "clientWidth", { value: clientW, configurable: true });
+      Object.defineProperty(el, "clientHeight", { value: clientH, configurable: true });
+      vi.spyOn(el, "getBoundingClientRect").mockReturnValue({
+        left: 0,
+        top: 0,
+        width: bcrW,
+        height: bcrH,
+        right: bcrW,
+        bottom: bcrH,
+        x: 0,
+        y: 0,
+        toJSON: () => ({}),
+      });
+    };
+
+    const mountDragSubject = async (kind: "core" | "multi-line", title: string) => {
+      const host = document.createElement("div");
+      document.body.appendChild(host);
+      const wrapper =
+        kind === "core"
+          ? mount(J3Chart, {
+              attachTo: host,
+              props: { items: [14, 27], type: "bar", label: title },
+            })
+          : mount(J3Chart, {
+              attachTo: host,
+              props: {
+                items: [
+                  { label: "Jan", bars: [10, 14] },
+                  { label: "Feb", bars: [16, 12] },
+                ],
+                type: "multi-line",
+                series: ["Primary", "Baseline"],
+                label: title,
+              },
+            });
+      await wrapper.vm.$nextTick();
+      const observedEl = (
+        kind === "core"
+          ? wrapper.find("figure.j3-chart").element
+          : wrapper.find(".j3-plot").element
+      ) as HTMLElement;
+      const dragSurface = (
+        kind === "core"
+          ? wrapper.find("svg.j3-point").element
+          : wrapper.find('.j3-plot-body[role="slider"]').element
+      ) as HTMLElement;
+      const cleanup = () => {
+        wrapper.unmount();
+        host.remove();
+      };
+      return { wrapper, host, observedEl, dragSurface, cleanup };
+    };
+
+    vi.stubGlobal("ResizeObserver", DeferredRO);
+    try {
+      let nextPointerId = 81;
+      for (const kind of ["core", "multi-line"] as const) {
+        // 1a. Layout resize 480 -> 600 with CSS transform: scaleX(0.8) keeps visual BCR at 480px; RO delivery during drag MUST cancel!
+        for (const preObserved of [false, true]) {
+          const { wrapper, host, observedEl, dragSurface, cleanup } = await mountDragSubject(
+            kind,
+            `${kind} 480->600 scaleX(0.8) preObserved=${preObserved}`,
+          );
+          try {
+            mockBox(observedEl, 480, 160, 480, 160);
+            vi.spyOn(dragSurface, "getBoundingClientRect").mockReturnValue({
+              left: 0, top: 0, width: 480, height: 160, right: 480, bottom: 160, x: 0, y: 0, toJSON: () => ({}),
+            });
+            if (preObserved) {
+              triggerResize(observedEl, 480, 160);
+              await wrapper.vm.$nextTick();
+            }
+            const pid = nextPointerId++;
+            dragSurface.dispatchEvent(new PointerEvent("pointerdown", { button: 0, pointerId: pid, clientX: 120, clientY: 80, bubbles: true }));
+            // Layout widens 480 -> 600 while ancestor scaleX(0.8) holds visual BCR width at 480px
+            host.style.transform = "scaleX(0.8)";
+            mockBox(observedEl, 480, 160, 600, 160);
+            triggerResize(observedEl, 600, 160);
+            await wrapper.vm.$nextTick();
+            dragSurface.dispatchEvent(new PointerEvent("pointerup", { button: 0, pointerId: pid, clientX: 120, clientY: 80, bubbles: true }));
+            dragSurface.dispatchEvent(new MouseEvent("click", { clientX: 120, clientY: 80, bubbles: true }));
+            expect(wrapper.emitted("select"), `${kind} 480->600 scaleX(0.8) preObserved=${preObserved}`).toBeUndefined();
+          } finally {
+            cleanup();
+          }
+        }
+
+        // 2. Layout resize BEFORE pointerup with ResizeObserver firing AFTER release -> release-time check cancels drag, no select emitted!
+        for (const withTransform of [false, true]) {
+          const { wrapper, host, observedEl, dragSurface, cleanup } = await mountDragSubject(
+            kind,
+            `${kind} pre-release resize before RO transform=${withTransform}`,
+          );
+          try {
+            mockBox(observedEl, 480, 160, 480, 160);
+            vi.spyOn(dragSurface, "getBoundingClientRect").mockReturnValue({
+              left: 0, top: 0, width: 480, height: 160, right: 480, bottom: 160, x: 0, y: 0, toJSON: () => ({}),
+            });
+            triggerResize(observedEl, 480, 160);
+            await wrapper.vm.$nextTick();
+
+            const pid = nextPointerId++;
+            dragSurface.dispatchEvent(new PointerEvent("pointerdown", { button: 0, pointerId: pid, clientX: 120, clientY: 80, bubbles: true }));
+
+            // Resize happens BEFORE pointerup, but ResizeObserver callback has NOT arrived yet!
+            if (withTransform) {
+              host.style.transform = "scaleX(0.8)";
+              mockBox(observedEl, 480, 160, 0, 0);
+            } else {
+              mockBox(observedEl, 520, 160, 520, 160);
+            }
+
+            dragSurface.dispatchEvent(new PointerEvent("pointerup", { button: 0, pointerId: pid, clientX: 120, clientY: 80, bubbles: true }));
+            dragSurface.dispatchEvent(new MouseEvent("click", { clientX: 120, clientY: 80, bubbles: true }));
+            // ResizeObserver callback arrives AFTER release
+            triggerResize(observedEl, withTransform ? 600 : 520, 160);
+            await wrapper.vm.$nextTick();
+
+            expect(wrapper.emitted("select"), `${kind} pre-release resize before RO transform=${withTransform}`).toBeUndefined();
+          } finally {
+            cleanup();
+          }
+        }
+      }
+    } finally {
+      vi.stubGlobal("ResizeObserver", origRO);
+    }
+  });
+
+  it("a18.2: places non-overlapping in-bounds badges for all 10 identical-value series on compact 170x44 multi-line via edge-aligned fallback", () => {
+    const tenSeries = Array.from({ length: 10 }, (_, idx) => `Series ${idx + 1}`);
+    const items: J3ChartItem[] = [{ label: "P1", bars: Array.from({ length: 10 }, () => 10) }];
+    const w = mount(J3Chart, {
+      props: {
+        items,
+        type: "multi-line",
+        series: tenSeries,
+        compact: true,
+        height: 44,
+        label: "10-series single-period compact multi-line",
+      },
+    });
+    const svg = w.find("svg.j3-plot-svg");
+    const [, , svgW, svgH] = (svg.attributes("viewBox") ?? "").split(/\s+/).map(Number) as [number, number, number, number];
+    expect([svgW, svgH]).toEqual([170, 44]);
+
+    const badges = svg.findAll("text.j3-plot-series-badge");
+    expect(badges).toHaveLength(10);
+    const labels = badges.map((el) => el.text()).sort((a, b) => Number(a) - Number(b));
+    expect(labels).toEqual(["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]);
+
+    const bh = badgeBoxHeight(11);
+    const boxes = badges.map((el) => {
+      const label = el.text();
+      const x = Number(el.attributes("x"));
+      const y = Number(el.attributes("y"));
+      const bw = badgeBoxWidth(label, 11);
+      expect(x - bw / 2, `badge ${label} left in bounds`).toBeGreaterThanOrEqual(0);
+      expect(x + bw / 2, `badge ${label} right in bounds`).toBeLessThanOrEqual(svgW);
+      expect(y - bh / 2, `badge ${label} top in bounds`).toBeGreaterThanOrEqual(0);
+      expect(y + bh / 2, `badge ${label} bottom in bounds`).toBeLessThanOrEqual(svgH);
+      return { label, x, y, w: bw, h: bh };
+    });
+
+    for (let a = 0; a < boxes.length; a++) {
+      for (let b = a + 1; b < boxes.length; b++) {
+        const ba = boxes[a]!;
+        const bb = boxes[b]!;
+        const overlaps =
+          Math.abs(ba.x - bb.x) < (ba.w + bb.w) / 2 &&
+          Math.abs(ba.y - bb.y) < (ba.h + bb.h) / 2;
+        expect(overlaps, `badges ${ba.label} and ${bb.label} must not overlap`).toBe(false);
+      }
+    }
+    w.unmount();
+  });
+
+  it("a18.3: keeps .j3-plot-svg overflow visible and anchors large scaled histogram ticks without left-edge clipping at 200% root text size", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { resolve } = await import("node:path");
+    const css = readFileSync(resolve(process.cwd(), "src/styles/components/j3chart.css"), "utf8");
+    const plotSvgRule = css.match(/\.j3-plot-svg\s*\{[^}]*\}/)?.[0] ?? "";
+    expect(plotSvgRule).toContain("overflow: visible");
+    expect(plotSvgRule).not.toContain("overflow: hidden");
+
+    const prevFontSize = document.documentElement.style.fontSize;
+    document.documentElement.style.fontSize = "32px";
+    try {
+      const w = mount(J3Chart, {
+        props: {
+          items: [{ label: "P1", value: 1_000_000 }],
+          type: "histogram",
+          compact: true,
+          height: 44,
+          label: "Compact 1M histogram at 200%",
+        },
+      });
+      await w.vm.$nextTick();
+
+      const svg = w.find("svg.j3-plot-svg");
+      expect(svg.attributes("viewBox")).toBe("0 0 170 44");
+      const millionTick = svg.findAll("text").find((t) => t.text() === "1,000,000");
+      expect(millionTick).toBeDefined();
+      expect(millionTick!.attributes("text-anchor")).toBe("start");
+      expect(Number(millionTick!.attributes("x"))).toBeGreaterThanOrEqual(0);
+      w.unmount();
+    } finally {
+      document.documentElement.style.fontSize = prevFontSize;
+    }
+  });
+
+  it("a18.4: routes stacked-bar badges through collision-free in-bounds placement at 22px text size instead of piling onto identical coordinates", async () => {
+    const prevFontSize = document.documentElement.style.fontSize;
+    document.documentElement.style.fontSize = "32px";
+    try {
+      const tenSeries = Array.from({ length: 10 }, (_, idx) => `Bucket ${idx + 1}`);
+      const items: J3ChartItem[] = [{ label: "Q1", bars: Array.from({ length: 10 }, () => 10) }];
+      const w = mount(J3Chart, {
+        props: {
+          items,
+          type: "stacked",
+          series: tenSeries,
+          compact: true,
+          height: 44,
+          label: "Compact 10-series stacked at 200%",
+        },
+      });
+      await w.vm.$nextTick();
+
+      const svg = w.find("svg.j3-plot-svg");
+      const [, , svgW, svgH] = (svg.attributes("viewBox") ?? "").split(/\s+/).map(Number) as [number, number, number, number];
+      expect([svgW, svgH]).toEqual([170, 44]);
+
+      const badges = svg.findAll("text.j3-plot-series-badge");
+      expect(badges.length).toBeGreaterThan(1);
+      const fontPx = 32 * 0.687500125;
+      const bh = badgeBoxHeight(fontPx);
+      const boxes = badges.map((el) => {
+        const label = el.text();
+        const x = Number(el.attributes("x"));
+        const y = Number(el.attributes("y"));
+        const bw = badgeBoxWidth(label, fontPx);
+        expect(x - bw / 2, `stacked badge ${label} left in bounds`).toBeGreaterThanOrEqual(0);
+        expect(x + bw / 2, `stacked badge ${label} right in bounds`).toBeLessThanOrEqual(svgW);
+        expect(y - bh / 2, `stacked badge ${label} top in bounds`).toBeGreaterThanOrEqual(0);
+        expect(y + bh / 2, `stacked badge ${label} bottom in bounds`).toBeLessThanOrEqual(svgH);
+        return { label, x, y, w: bw, h: bh };
+      });
+
+      for (let a = 0; a < boxes.length; a++) {
+        for (let b = a + 1; b < boxes.length; b++) {
+          const ba = boxes[a]!;
+          const bb = boxes[b]!;
+          const overlaps =
+            Math.abs(ba.x - bb.x) < (ba.w + bb.w) / 2 &&
+            Math.abs(ba.y - bb.y) < (ba.h + bb.h) / 2;
+          expect(overlaps, `stacked badges ${ba.label} (${ba.x},${ba.y}) and ${bb.label} (${bb.x},${bb.y}) overlap`).toBe(false);
+        }
+      }
       w.unmount();
     } finally {
       document.documentElement.style.fontSize = prevFontSize;
