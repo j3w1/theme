@@ -1,0 +1,323 @@
+import { mount } from "@vue/test-utils";
+import { createSSRApp, defineComponent, h } from "vue";
+import { renderToString } from "@vue/server-renderer";
+import { afterEach, expect, it, vi } from "vitest";
+import UI, { J3Ledger, J3Provider, type J3LedgerItem } from "../src/index";
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  document.body.innerHTML = "";
+});
+
+const SAMPLE_ITEMS: readonly J3LedgerItem[] = [
+  {
+    id: "mv-1",
+    day: "Today · Dec 14",
+    title: "Container deposit settlement",
+    counterparty: "Bramblequay Freight Ltd",
+    time: "14:08",
+    kind: "out",
+    amount: 18400,
+    currency: "USD",
+    status: "matched",
+    statusLabel: "Matched · R12",
+    evidence: "Wire #W12",
+    showCode: false,
+  },
+  {
+    id: "mv-2",
+    day: "Today · Dec 14",
+    title: "Inbound retail sweep",
+    counterparty: "Larkspur Port Clearing",
+    time: "11:42",
+    kind: "in",
+    amount: 26500,
+    currency: "USD",
+    status: "settled",
+    statusLabel: "Settled",
+    evidence: "Receipt #R09",
+    showCode: false,
+  },
+  {
+    id: "mv-3",
+    day: "Today · Dec 14",
+    title: "FX conversion USD → CNY",
+    counterparty: "Alderstone Treasury Desk",
+    time: "09:15",
+    kind: "exchange",
+    amount: 10000,
+    currency: "USD",
+    status: "pending",
+    statusLabel: "Pending",
+    initials: "MT",
+    showCode: true,
+  },
+  {
+    id: "mv-4",
+    day: "Yesterday · Dec 13",
+    title: "Carton printing balance",
+    counterparty: "Tallowbox Packaging Co",
+    time: "17:20",
+    kind: "out",
+    amount: 4320.5,
+    currency: "USD",
+    status: "matched",
+    statusLabel: "Matched",
+    evidence: "Inv #SP-441",
+    showCode: false,
+  },
+  {
+    id: "mv-5",
+    day: "Yesterday · Dec 13",
+    title: "Customs brokerage hold",
+    counterparty: "Pacific Basin Agency",
+    time: "15:05",
+    kind: "fee",
+    amount: 640,
+    currency: "USD",
+    status: "declined",
+    statusLabel: "Declined",
+    initials: "PB",
+    showCode: false,
+  },
+];
+
+it("J3Ledger renders grouped day headers, net totals (excluding declined), and rows", () => {
+  const wrapper = mount(J3Ledger, {
+    props: { items: SAMPLE_ITEMS, currency: "USD", grouped: true },
+  });
+
+  expect(wrapper.attributes("data-j3-cmp")).toBe("J3Ledger");
+  expect(wrapper.attributes("data-j3-selectable")).toBe("true");
+  expect(wrapper.classes()).toContain("j3-ledger");
+
+  const list = wrapper.find('.j3-ledger-groups[role="list"]');
+  expect(list.exists()).toBe(true);
+  expect(list.attributes("aria-label")).toBe("Ledger movements");
+
+  const groups = wrapper.findAll(".j3-ledger-day-group");
+  expect(groups).toHaveLength(2);
+
+  // Day 1 net: -18400 + 26500 + 10000 = +18,100.00
+  expect(groups[0]!.find(".j3-ledger-day-label").text()).toBe("Today · Dec 14");
+  const day1Money = groups[0]!.find('.j3-ledger-day-head [data-j3-cmp="J3Money"]');
+  expect(day1Money.attributes("data-money")).toBe("in");
+  expect(day1Money.find(".j3-money-num").text()).toBe("+$18,100.00");
+
+  // Day 2 net: -4320.50 (declined mv-5 excluded)
+  expect(groups[1]!.find(".j3-ledger-day-label").text()).toBe("Yesterday · Dec 13");
+  const day2Money = groups[1]!.find('.j3-ledger-day-head [data-j3-cmp="J3Money"]');
+  expect(day2Money.attributes("data-money")).toBe("out");
+  expect(day2Money.find(".j3-money-num").text()).toBe("−$4,320.50");
+
+  const rows = wrapper.findAll('.j3-ledger-row[role="listitem"]');
+  expect(rows).toHaveLength(5);
+  expect(rows[0]!.classes()).toContain("j3-ledger-row--clickable");
+  expect(rows[0]!.classes()).not.toContain("j3-ledger-row--muted");
+  expect(rows[0]!.find(".j3-ledger-title").text()).toBe("Container deposit settlement");
+  expect(rows[0]!.find(".j3-ledger-meta").text()).toContain("Bramblequay Freight Ltd");
+  expect(rows[0]!.find(".j3-ledger-meta").text()).toContain("14:08");
+  expect(rows[0]!.find('[data-j3-cmp="J3Status"]').text()).toBe("Matched · R12");
+});
+
+it("J3Ledger renders flat list when grouped is false or no items carry a day", () => {
+  const flatByProp = mount(J3Ledger, {
+    props: { items: SAMPLE_ITEMS.slice(0, 2), grouped: false, label: "Recent wires" },
+  });
+  expect(flatByProp.find(".j3-ledger-groups").exists()).toBe(false);
+  const flatList = flatByProp.find('.j3-ledger-list[role="list"]');
+  expect(flatList.exists()).toBe(true);
+  expect(flatList.attributes("aria-label")).toBe("Recent wires");
+  expect(flatByProp.findAll(".j3-ledger-day-head")).toHaveLength(0);
+  expect(flatByProp.findAll(".j3-ledger-row")).toHaveLength(2);
+
+  const flatNoDay = mount(J3Ledger, {
+    props: {
+      items: [{ id: "u-1", title: "Wire fee", amount: -15, currency: "USD", status: "settled" }],
+      grouped: true,
+    },
+  });
+  expect(flatNoDay.find(".j3-ledger-list").exists()).toBe(true);
+  expect(flatNoDay.find(".j3-ledger-day-head").exists()).toBe(false);
+});
+
+it("J3Ledger styles pending and declined rows as muted and disables declined amounts", () => {
+  const wrapper = mount(J3Ledger, {
+    props: { items: SAMPLE_ITEMS, grouped: false },
+  });
+  const rows = wrapper.findAll(".j3-ledger-row");
+
+  // Pending row (mv-3): muted, neutral money, showCode=true, initials="MT"
+  const pendingRow = rows[2]!;
+  expect(pendingRow.classes()).toContain("j3-ledger-row--muted");
+  expect(pendingRow.find(".j3-fin-icon--initials").text()).toBe("MT");
+  const pendingMoney = pendingRow.find('[data-j3-cmp="J3Money"]');
+  expect(pendingMoney.attributes("data-money")).toBe("neutral");
+  expect(pendingMoney.attributes("aria-disabled")).toBeUndefined();
+  expect(pendingMoney.find(".j3-money-code").text()).toBe("USD");
+  expect(pendingRow.find('[data-j3-cmp="J3Status"]').text()).toBe("Pending");
+
+  // Declined row (mv-5): muted, disabled money (data-money="note", aria-disabled="true")
+  const declinedRow = rows[4]!;
+  expect(declinedRow.classes()).toContain("j3-ledger-row--muted");
+  expect(declinedRow.find(".j3-fin-icon--initials").text()).toBe("PB");
+  const declinedMoney = declinedRow.find('[data-j3-cmp="J3Money"]');
+  expect(declinedMoney.attributes("data-money")).toBe("note");
+  expect(declinedMoney.attributes("aria-disabled")).toBe("true");
+  expect(declinedRow.find('[data-j3-cmp="J3Status"]').text()).toBe("Declined");
+});
+
+it("J3Ledger derives initials from counterparty or title when avatar is set and renders circular kind icon otherwise", () => {
+  const wrapper = mount(J3Ledger, {
+    props: {
+      grouped: false,
+      items: [
+        { id: "a-1", title: "Payout", counterparty: "Larkspur Clearing", avatar: true, amount: 500, kind: "in", status: "confirmed" },
+        { id: "a-2", title: "Treasury Sweep", avatar: true, amount: 250, kind: "transfer", status: "awaiting" },
+        { id: "a-3", title: "Wire out", amount: 1200, kind: "out", status: "unmatched" },
+        { id: "a-4", title: "Partial settle", amount: 300, kind: "in", status: "partial" },
+        { id: "a-5", title: "Custom status", amount: 100, kind: "fee", status: "custom" },
+      ],
+    },
+  });
+
+  const rows = wrapper.findAll(".j3-ledger-row");
+  expect(rows[0]!.find(".j3-fin-icon--initials").text()).toBe("LC");
+  expect(rows[1]!.find(".j3-fin-icon--initials").text()).toBe("TS");
+  expect(rows[2]!.find(".j3-fin-icon--out svg").exists()).toBe(true);
+  expect(rows[2]!.find('[data-j3-cmp="J3Status"]').text()).toBe("Unmatched");
+  expect(rows[3]!.find('[data-j3-cmp="J3Status"]').text()).toBe("Partial");
+  expect(rows[4]!.find('[data-j3-cmp="J3Status"]').text()).toBe("custom");
+});
+
+it("J3Ledger validates evidenceHref through row-url.ts and emits evidence without bubbling select", async () => {
+  const items: readonly J3LedgerItem[] = [
+    { id: "e-1", title: "Default href", amount: 100, evidence: "Wire #W12" },
+    { id: "e-2", title: "External safe href", amount: 200, evidence: "Receipt #R09", evidenceHref: "https://example.invalid/receipts/r09" },
+    { id: "e-3", title: "Relative safe href", amount: 300, evidence: "Inv #441", evidenceHref: "/docs/inv-441" },
+    { id: "e-4", title: "Unsafe javascript href", amount: 400, evidence: "Bad link", evidenceHref: "javascript:alert(1)" },
+    { id: "e-5", title: "Unsafe protocol-relative href", amount: 500, evidence: "Evil host", evidenceHref: "//evil.example/x" },
+  ];
+  const wrapper = mount(J3Ledger, { props: { items, grouped: false } });
+  const rows = wrapper.findAll(".j3-ledger-row");
+
+  const ev0 = rows[0]!.find(".j3-ledger-ev");
+  expect(ev0.element.tagName).toBe("A");
+  expect(ev0.attributes("href")).toBe("#j3documentviewer");
+  expect(ev0.attributes("target")).toBeUndefined();
+
+  const ev1 = rows[1]!.find(".j3-ledger-ev");
+  expect(ev1.element.tagName).toBe("A");
+  expect(ev1.attributes("href")).toBe("https://example.invalid/receipts/r09");
+  expect(ev1.attributes("target")).toBe("_blank");
+  expect(ev1.attributes("rel")).toBe("noopener noreferrer");
+
+  const ev2 = rows[2]!.find(".j3-ledger-ev");
+  expect(ev2.element.tagName).toBe("A");
+  expect(ev2.attributes("href")).toBe("/docs/inv-441");
+  expect(ev2.attributes("target")).toBeUndefined();
+
+  // Unsafe URLs must never emit an href attribute
+  const ev3 = rows[3]!.find(".j3-ledger-ev");
+  expect(ev3.element.tagName).toBe("BUTTON");
+  expect(ev3.attributes("href")).toBeUndefined();
+  expect(wrapper.html()).not.toContain("javascript:");
+
+  const ev4 = rows[4]!.find(".j3-ledger-ev");
+  expect(ev4.element.tagName).toBe("BUTTON");
+  expect(ev4.attributes("href")).toBeUndefined();
+
+  // Clicking evidence emits evidence and stops propagation so select does not fire
+  await ev0.trigger("click");
+  await ev3.trigger("click");
+  expect(wrapper.emitted("evidence")).toHaveLength(2);
+  expect(wrapper.emitted("evidence")![0]).toEqual([items[0]]);
+  expect(wrapper.emitted("evidence")![1]).toEqual([items[3]]);
+  expect(wrapper.emitted("select")).toBeUndefined();
+});
+
+it("J3Ledger emits select on row click, Enter, and Space without firing when keys target inner links", async () => {
+  const items = SAMPLE_ITEMS.slice(0, 2);
+  const wrapper = mount(J3Ledger, { props: { items, grouped: false } });
+  const row0 = wrapper.findAll(".j3-ledger-row")[0]!;
+
+  await row0.trigger("click");
+  await row0.trigger("keydown", { key: "Enter" });
+  await row0.trigger("keydown", { key: " " });
+  await row0.trigger("keydown", { key: "Escape" });
+
+  expect(wrapper.emitted("select")).toHaveLength(3);
+  expect(wrapper.emitted("select")![0]).toEqual([items[0]]);
+
+  // Keydown originating on the nested evidence link must not fire row select
+  await row0.find(".j3-ledger-ev").trigger("keydown", { key: "Enter" });
+  expect(wrapper.emitted("select")).toHaveLength(3);
+});
+
+it("J3Ledger wraps content in J3ScrollArea when height is set", () => {
+  const withoutHeight = mount(J3Ledger, { props: { items: SAMPLE_ITEMS } });
+  expect(withoutHeight.find('[data-j3-cmp="J3ScrollArea"]').exists()).toBe(false);
+
+  const withHeight = mount(J3Ledger, { props: { items: SAMPLE_ITEMS, height: 320 } });
+  const scrollArea = withHeight.find('[data-j3-cmp="J3ScrollArea"]');
+  expect(scrollArea.exists()).toBe(true);
+  expect(scrollArea.attributes("style")).toContain("height: 320px");
+  expect(scrollArea.find(".j3-scroll-area-viewport").attributes("aria-label")).toBe("Ledger movements");
+});
+
+it("J3Ledger renders loading, error with retry, and empty states", async () => {
+  const loading = mount(J3Ledger, { props: { loading: true } });
+  expect(loading.classes()).toContain("j3-ledger--loading");
+  expect(loading.attributes("aria-busy")).toBe("true");
+  expect(loading.findAll('[data-j3-cmp="J3Skeleton"]')).toHaveLength(3);
+  expect(loading.findAll(".j3-skeleton--avatar")).toHaveLength(3);
+
+  const errored = mount(J3Ledger, { props: { error: "Ledger service unavailable." } });
+  expect(errored.classes()).toContain("j3-ledger--error");
+  const errorState = errored.find('[data-j3-cmp="J3ErrorState"]');
+  expect(errorState.exists()).toBe(true);
+  expect(errorState.text()).toContain("Could not load movements");
+  expect(errorState.text()).toContain("Ledger service unavailable.");
+  await errorState.find("button.j3-error-state-retry").trigger("click");
+  expect(errored.emitted("retry")).toHaveLength(1);
+
+  const emptyDefault = mount(J3Ledger, { props: { items: [] } });
+  expect(emptyDefault.classes()).toContain("j3-ledger--empty");
+  expect(emptyDefault.find(".j3-empty-hairline").exists()).toBe(true);
+  expect(emptyDefault.find(".j3-fin-empty-zero").text()).toBe("0");
+  expect(emptyDefault.find(".j3-fin-empty-title").text()).toBe("No movements yet");
+  expect(emptyDefault.find(".j3-fin-empty-cap").text()).toBe("Transfers, fees and settlements appear here.");
+
+  const emptyCustom = mount(J3Ledger, { props: { items: [], empty: "No settlements recorded yet" } });
+  expect(emptyCustom.find(".j3-fin-empty-title").text()).toBe("No settlements recorded yet");
+});
+
+it("J3Ledger renders via SSR and hydrates cleanly without warnings", async () => {
+  const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+  const App = defineComponent({
+    render: () =>
+      h(J3Provider, null, () =>
+        h(J3Ledger, {
+          items: SAMPLE_ITEMS.slice(0, 3),
+          currency: "USD",
+          grouped: true,
+          height: 240,
+        }),
+      ),
+  });
+
+  const html = await renderToString(createSSRApp(App).use(UI));
+  expect(html).toContain('data-j3-cmp="J3Ledger"');
+  expect(html).toContain("Container deposit settlement");
+  expect(html).toContain("Today · Dec 14");
+
+  const host = document.createElement("div");
+  host.innerHTML = html;
+  document.body.appendChild(host);
+
+  const app = createSSRApp(App).use(UI);
+  app.mount(host);
+  expect(host.querySelectorAll(".j3-ledger-row")).toHaveLength(3);
+  expect(warnSpy).not.toHaveBeenCalled();
+  app.unmount();
+});

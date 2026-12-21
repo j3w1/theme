@@ -118,6 +118,8 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Chart: 32 * 1024, // measured 29783 B (+10 % = 32762 B, next KiB; composes J3Button, J3Skeleton, J3EmptyState, J3ErrorState, plus normalized plot, overflow guards, legend swatches, badge collision avoidance, rotated/multi-pointer/per-pointer click isolation, RTL LTR direction lock, and wide-glyph axis bounds)
   J3ListRow: 16 * 1024, // measured 14820 B in hosted CI 50701074360 (+10 % = 16302 B, next KiB = 16 KiB): reuses RowCore, J3Status, J3Badge and J3Button (mobile actions toggle)
   J3ActivityRow: 16 * 1024, // measured ~14820 B in hosted CI 50701074360 (+10 % = 16302 B, next KiB = 16 KiB): reuses RowCore, J3Status, J3Badge and J3Button (mobile actions toggle)
+  J3Ledger: 24 * 1024, // measured 21573 B (+10 % = 23731 B, next KiB; composes J3ScrollArea, J3Money, J3Status, J3Skeleton, J3ErrorState, J3Icon and row-url)
+  J3Reconcile: 18 * 1024, // measured 16023 B (+10 % = 17626 B, next KiB; composes J3Money, J3Status, J3Chip, J3Button, J3Skeleton and J3ErrorState)
   // C4 components (C4 coordinator).
   J3MessageBubble: 15 * 1024, // measured 13404 B (+10 % = 14745 B, next KiB): includes J3Button, J3Icon, J3LoadingIndicator, J3Status, J3Tooltip, modal focus trap
   J3MessageList: 30 * 1024, // measured 27680 B in hosted CI 50705695234 (+10 % = 30448 B, next KiB): includes J3MessageBubble, J3ScrollArea, J3Checkbox, J3Skeleton, J3LoadingIndicator, built-in measured windowing (A57)
