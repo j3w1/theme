@@ -8,6 +8,8 @@
   .j3-table-wrap {
     max-width: 100%;
     min-width: 0;
+    font-size: var(--v5-type-font-ui);
+    line-height: var(--v5-type-leading-ui);
   }
 
   .j3-table-wrap > .j3-scroll-area-viewport {
