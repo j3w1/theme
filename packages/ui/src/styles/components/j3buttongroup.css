@@ -17,10 +17,12 @@
 
   .j3-button-group > .j3-button { border: 0; min-width: 0; white-space: nowrap; }
   .j3-button-group > .j3-button.j3-toggle-button[aria-pressed="false"] { border-color: currentColor; }
+  /* v1.38 fixes a grouped button at 22 px (the control height less the group's frame) with no vertical padding, at
+     every text scale. */
   .j3-button-group > .j3-button:not(.j3-button--icon-only) {
-    height: auto;
+    height: calc(var(--density-control-height, var(--v5-size-control-height)) - 2 * var(--v5-size-hair));
     min-height: calc(var(--density-control-height, var(--v5-size-control-height)) - 2 * var(--v5-size-hair));
-    padding-block: 3px;
+    padding-block: 0;
   }
 
   /* A15, D-061: group labels use v1.38's 16 px line at the default root.
