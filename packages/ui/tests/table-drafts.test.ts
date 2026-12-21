@@ -1,0 +1,52 @@
+import { mount } from "@vue/test-utils";
+import { h } from "vue";
+import { describe, expect, it } from "vitest";
+import { J3DataTable } from "../src/index";
+
+describe("static data table draft ownership", () => {
+  it("keeps a draft with its column when columns share the same field", async () => {
+    const net = { key: "price", label: "Net" };
+    const gross = { key: "price", label: "Gross" };
+    const table = mount(J3DataTable, {
+      attachTo: document.body,
+      props: { rows: [{ id: "a", price: 5 }], columns: [net, gross] },
+      slots: { cell: () => h("input") },
+    });
+    try {
+      const editor = table.get<HTMLInputElement>('td[data-column="Net"] input');
+      editor.element.focus();
+      await editor.setValue("Unsubmitted");
+      await table.setProps({ columns: [gross, net] });
+      const current = table.get<HTMLInputElement>('td[data-column="Net"] input').element;
+      expect.soft(current.value).toBe("Unsubmitted");
+      expect.soft(document.activeElement === current).toBe(true);
+      expect(table.get<HTMLInputElement>('td[data-column="Gross"] input').element.value).toBe("");
+    } finally { table.unmount(); }
+  });
+
+  it("preserves a markup-only edit and its live range when the search changes", async () => {
+    const table = mount(J3DataTable, {
+      attachTo: document.body,
+      attrs: { contenteditable: "true" },
+      props: { rows: [{ id: 1, name: "Original" }], columns: ["name"], query: "Original" },
+    });
+    const selection = document.getSelection()!;
+    try {
+      const mark = table.get("tbody mark").element;
+      const text = mark.firstChild!;
+      const br = document.createElement("br");
+      mark.appendChild(br);
+      const range = document.createRange();
+      range.setStart(text, 2);
+      range.setEnd(text, 7);
+      selection.removeAllRanges();
+      selection.addRange(range);
+      await table.setProps({ query: "Orig" });
+      expect.soft(br.isConnected).toBe(true);
+      await table.setProps({ query: "" });
+      expect.soft(br.isConnected).toBe(true);
+      expect.soft(text.isConnected).toBe(true);
+      expect(selection.getRangeAt(0).startContainer === text).toBe(true);
+    } finally { selection.removeAllRanges(); table.unmount(); }
+  });
+});
