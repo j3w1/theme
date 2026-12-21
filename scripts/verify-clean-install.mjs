@@ -590,6 +590,7 @@ export default defineConfig({
       <J3IconButton label="Refresh" icon="reset" variant="secondary" :aria-pressed="false" @click="(event: MouseEvent) => event.type" />
       <J3IconButton label="Saving" loading><template #icon><J3Icon name="save" :size="18" /></template></J3IconButton>
       <J3Link href="https://github.com/j3w1/theme/releases" label="Releases" @click="(event: MouseEvent) => event.type" />
+      <J3Link :to="{ name: 'tokens' }" label="Tokens" />
       <J3Link href="/archive" disabled>Archived</J3Link>
       <!-- C2 components (C2 coordinator). -->
       <J3Text kind="h2" tone="bright" text="Shipment 4471" />
@@ -741,7 +742,7 @@ import type { J3InlineEditEvents, J3InlineEditMethods, J3InlineEditProps } from 
 import type { J3DatePickerEvents, J3DatePickerMethods, J3DatePickerProps } from "@j3w1/ui";
 import type { J3ColorFieldEvents, J3ColorFieldMethods, J3ColorFieldProps } from "@j3w1/ui";
 import type { J3IconButton, J3IconButtonProps } from "@j3w1/ui";
-import type { J3LinkProps } from "@j3w1/ui";
+import type { J3LinkProps, J3RouteLocation } from "@j3w1/ui";
 // C2 components: one import type statement each (C2 coordinator).
 import type { J3TextKind, J3TextProps, J3TextTone } from "@j3w1/ui";
 import type { J3RelativeTimeProps } from "@j3w1/ui";
@@ -959,7 +960,8 @@ export const ghostIconButton: J3IconButtonProps = { label: "Refresh", variant: "
 export function focusIconButton(button: InstanceType<typeof J3IconButton>) {
   button.focus();
 }
-export const linkProps: J3LinkProps = { href: "https://github.com/j3w1/theme", label: "Theme", external: true, disabled: false, selectable: "all" };
+export const linkRoute: J3RouteLocation = { name: "tokens" };
+export const linkProps: J3LinkProps = { href: "https://github.com/j3w1/theme", to: linkRoute, label: "Theme", external: true, disabled: false, selectable: "all" };
 // @ts-expect-error J3Link disabled is a boolean.
 export const lockedLink: J3LinkProps = { href: "/archive", disabled: "yes" };
 // C2 components: props checks (C2 coordinator).

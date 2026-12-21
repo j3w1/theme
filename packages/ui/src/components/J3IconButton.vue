@@ -2,7 +2,7 @@
 import { defineComponent, h, onMounted, warn, type PropType } from "vue";
 import J3Button from "./J3Button.vue";
 import type { J3Selectable } from "../config";
-import { iconButtonDefaults, type J3IconButtonProps } from "../metadata/icon-button";
+import type { J3IconButtonProps } from "../metadata/icon-button";
 import type { J3ButtonVariant } from "../metadata/button";
 
 export type { J3IconButtonProps } from "../metadata/icon-button";
@@ -14,12 +14,12 @@ export default /* @__PURE__ */ defineComponent({
   name: "J3IconButton",
   props: {
     label: { type: String, required: true },
-    icon: { type: String, default: iconButtonDefaults.icon },
-    variant: { type: String as PropType<J3ButtonVariant>, default: iconButtonDefaults.variant },
-    type: { type: String as PropType<NonNullable<J3IconButtonProps["type"]>>, default: iconButtonDefaults.type },
-    disabled: { type: Boolean, default: iconButtonDefaults.disabled },
-    loading: { type: Boolean, default: iconButtonDefaults.loading },
-    selectable: { type: [Boolean, String] as PropType<J3Selectable>, default: iconButtonDefaults.selectable },
+    icon: { type: String, default: undefined },
+    variant: { type: String as PropType<J3ButtonVariant>, default: "tertiary" },
+    type: { type: String as PropType<NonNullable<J3IconButtonProps["type"]>>, default: "button" },
+    disabled: { type: Boolean, default: false },
+    loading: { type: Boolean, default: false },
+    selectable: { type: [Boolean, String] as PropType<J3Selectable>, default: undefined },
   },
   emits: { click: (event: MouseEvent) => event instanceof Event },
   methods: {

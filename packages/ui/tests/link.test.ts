@@ -3,7 +3,7 @@ import { readUiStyles } from "./helpers/styles";
 import { renderToString } from "@vue/server-renderer";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createSSRApp, h, nextTick } from "vue";
-import UI, { J3Link, J3Provider } from "../src/index";
+import UI, { J3Link, J3Provider, type J3RouteLocation } from "../src/index";
 import { isExternal, safeUrl } from "../src/primitives/url";
 
 afterEach(() => {
@@ -141,8 +141,10 @@ describe("J3Link", () => {
   });
 
   it("renders on the server with no comments and hydrates without mismatch warnings", async () => {
+    const dest: J3RouteLocation = "/docs";
     const tree = () => h("p", [
       h(J3Link, { href: "#tokens", label: "Tokens" }),
+      h(J3Link, { to: dest, label: "Docs" }),
       h(J3Link, { href: "https://github.com/j3w1/theme", label: "Theme" }),
       h(J3Link, { href: "#tokens", label: "Archived", disabled: true }),
       h(J3Link, { href: "javascript:void 0", label: "Plain" }),
@@ -152,7 +154,7 @@ describe("J3Link", () => {
     const html = await renderToString(createSSRApp(tree).use(UI));
     vi.unstubAllGlobals();
     expect(html).not.toContain("<!--");
-    expect(html.match(/<a /g)).toHaveLength(3);
+    expect(html.match(/<a /g)).toHaveLength(4);
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const host = document.body.appendChild(document.createElement("div"));
     host.innerHTML = html;
@@ -178,27 +180,29 @@ describe("J3Link", () => {
   });
 });
 
-describe("J3Link screen pixel", () => {
-  it("sets --_j3-pixel on the root to one device pixel when a link mounts, and follows a new pixel ratio", async () => {
-    vi.resetModules();
-    const listeners: Array<() => void> = [];
-    const queries: string[] = [];
-    vi.stubGlobal("devicePixelRatio", 1.25);
-    vi.stubGlobal("matchMedia", (query: string) => {
-      queries.push(query);
-      return { matches: true, media: query, addEventListener: (_: string, fn: () => void) => listeners.push(fn), removeEventListener: () => undefined };
-    });
-    const { J3Link: Fresh } = await import("../src/index");
+describe("J3Link A29 hairline, forced-colors and reduced-motion", () => {
+  it("uses CSS-only --hair from foundations (A29) without a runtime --_j3-pixel setter", () => {
+    expect(css).toContain("linear-gradient(var(--_j3-link-ink) 0 var(--hair), transparent var(--hair))");
+    expect(css).not.toContain("--_j3-pixel");
+    expect(css).not.toContain("--_j3-link-hair");
     const root = document.documentElement;
     root.style.removeProperty("--_j3-pixel");
-    mount(Fresh, { props: { href: "/x", label: "One" } });
-    mount(Fresh, { props: { href: "/x", label: "Two" } });
-    expect(root.style.getPropertyValue("--_j3-pixel")).toBe("0.8");
-    expect(queries.filter(query => query.startsWith("(resolution"))).toEqual(["(resolution: 1.25dppx)"]);
-    vi.stubGlobal("devicePixelRatio", 1.5);
-    listeners.at(-1)?.();
-    expect(root.style.getPropertyValue("--_j3-pixel")).toBe(String(1 / 1.5));
-    expect(queries.at(-1)).toBe("(resolution: 1.5dppx)");
-    root.style.removeProperty("--_j3-pixel");
+    mount(J3Link, { props: { href: "/x", label: "One" } });
+    expect(root.style.getPropertyValue("--_j3-pixel")).toBe("");
+  });
+
+  it("renders an inline SVG arrow masked only when forced-colors is none and restores underline in forced-colors active", () => {
+    const wrapper = mount(J3Link, { props: { href: "https://github.com/j3w1/theme", label: "Theme" } });
+    const arrow = wrapper.get(".j3-link-out");
+    expect(arrow.element.tagName.toLowerCase()).toBe("svg");
+    expect(arrow.attributes("aria-hidden")).toBe("true");
+    expect(css).toMatch(/@media \(forced-colors: none\)\s*\{\s*\.j3-link > \.j3-link-out\s*\{[^}]*mask:/s);
+    const activeBlock = css.slice(css.indexOf("@media (forced-colors: active) {\n    .j3-link {"));
+    expect(activeBlock).toMatch(/\.j3-link:not\(\.j3-link--plain\) > \.j3-link-label > \.j3-link-ink\s*\{[^}]*text-decoration:\s*underline/s);
+  });
+
+  it("disables J3Link transitions under prefers-reduced-motion even outside J3Provider", () => {
+    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*\{\s*\.j3-link\s*\{\s*transition:\s*none;/s);
+    expect(css).toMatch(/:where\(\.j3-provider\[data-j3-motion="reduce"\]\) \.j3-link\s*\{\s*transition:\s*none;/s);
   });
 });

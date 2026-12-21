@@ -12,7 +12,6 @@
 
 @layer j3.components {
   .j3-link {
-    --_j3-link-hair: calc(var(--v5-size-link-underline-width) * var(--_j3-pixel, 1));
     --_j3-link-ink: color-mix(in srgb, var(--color-v5-link) 60%, transparent);
     display: inline-flex;
     align-items: center;
@@ -61,21 +60,12 @@
     }
   }
 
-  /* One screen pixel at every pixel ratio (v1.38 --hair): --_j3-pixel is 1 / devicePixelRatio, set on the root by
-     the screen-pixel primitive once a link mounts; before that, v1.38's 2 and 3 dppx steps. */
-  @media (min-resolution: 2dppx) {
-    .j3-link { --_j3-link-hair: calc(var(--v5-size-link-underline-width) * var(--_j3-pixel, 0.5)); }
-  }
-
-  @media (min-resolution: 3dppx) {
-    .j3-link { --_j3-link-hair: calc(var(--v5-size-link-underline-width) * var(--_j3-pixel, 0.334)); }
-  }
-
+  /* One screen pixel at every pixel ratio via foundations' CSS-only --hair steps (A29/A32). */
   .j3-link > .j3-link-label > .j3-link-ink {
     padding-block: 0.2em;
     -webkit-box-decoration-break: clone;
     box-decoration-break: clone;
-    background-image: linear-gradient(var(--_j3-link-ink) 0 var(--_j3-link-hair), transparent var(--_j3-link-hair));
+    background-image: linear-gradient(var(--_j3-link-ink) 0 var(--hair), transparent var(--hair));
     background-size: calc(100% - 0.25em) 8px;
     background-position: 0.125em calc(50% + 0.6em + 4px);
     background-repeat: no-repeat;
@@ -104,9 +94,15 @@
     vertical-align: 0.03em;
     line-height: 1;
     transform: translateY(-0.06em);
-    background: currentColor;
     pointer-events: none;
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www%2Ew3%2Eorg/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M1 11L11 1M2 1h9v9' fill='none' stroke='currentColor' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") left center / 70% 70% no-repeat;
+  }
+
+  @media (forced-colors: none) {
+    .j3-link > .j3-link-out {
+      stroke: none;
+      background: currentColor;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www%2Ew3%2Eorg/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M1 11L11 1M2 1h9v9' fill='none' stroke='currentColor' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") left center / 70% 70% no-repeat;
+    }
   }
 
   .j3-link > .j3-link-sr {
@@ -131,7 +127,30 @@
     cursor: default;
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    .j3-link {
+      transition: none;
+    }
+  }
+
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-link {
+    transition: none;
+  }
+
   @media (forced-colors: active) {
-    .j3-link { --_j3-link-ink: LinkText; }
+    .j3-link {
+      --_j3-link-ink: LinkText;
+    }
+
+    .j3-link:not(.j3-link--plain) > .j3-link-label > .j3-link-ink {
+      background-image: none;
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.24em;
+    }
+
+    .j3-link[href]:focus-visible {
+      outline-color: Highlight;
+    }
   }
 }

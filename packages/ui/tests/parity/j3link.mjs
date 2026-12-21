@@ -37,6 +37,7 @@ export default {
   kit: {
     fixture: "/tests/browser/parity-link.ts",
     component: "J3Link",
+    width: "container",
     props: {},
   },
   parts: { root: ":scope", ink: ".j3-link-ink" },

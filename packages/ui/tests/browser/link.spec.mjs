@@ -157,3 +157,33 @@ test("J3Link shows no ring after a mouse press, as v1.38", verification({
     expect((await lookOf(link)).ink, id).toBe(FULL);
   }
 });
+
+test("J3Link keeps its underline and external arrow in forced-colors mode and stops transitions under reduced motion", verification({
+  component: "j3link", category: "appearance",
+  states: ["default", "external"], variants: ["forced-colors", "reduced-motion"],
+  note: "Chromium with emulated forcedColors active and reducedMotion reduce on standalone J3Link outside J3Provider: the ink span restores a native underline, the external arrow falls back to its stroked SVG without a mask, and reduced motion suppresses transitions. Not Firefox or WebKit.",
+}), async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active", reducedMotion: "reduce" });
+  const root = await fixture(page);
+  const state = await root.evaluate(section => {
+    const def = section.querySelector("#default");
+    const ink = def.querySelector(".j3-link-ink");
+    const ext = section.querySelector("#external");
+    const arrow = ext.querySelector(".j3-link-out");
+    const defStyle = getComputedStyle(def);
+    const inkStyle = getComputedStyle(ink);
+    const arrowStyle = getComputedStyle(arrow);
+    return {
+      transition: defStyle.transitionProperty,
+      underline: inkStyle.textDecorationLine,
+      arrowTag: arrow.tagName.toLowerCase(),
+      arrowMask: arrowStyle.maskImage,
+      arrowStroke: arrowStyle.stroke,
+    };
+  });
+  expect(state.transition).toBe("none");
+  expect(state.underline).toContain("underline");
+  expect(state.arrowTag).toBe("svg");
+  expect(state.arrowMask).toBe("none");
+  expect(state.arrowStroke).not.toBe("none");
+});

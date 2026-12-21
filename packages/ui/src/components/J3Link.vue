@@ -1,8 +1,7 @@
 <script lang="ts">
-import { defineComponent, h, onMounted, type PropType } from "vue";
+import { defineComponent, h, type PropType } from "vue";
 import { useSelectable, type J3Selectable } from "../config";
-import { linkDefaults } from "../metadata/link";
-import { trackScreenPixel } from "../primitives/screen-pixel";
+import { externalLinkArrow } from "../primitives/external-link";
 import { routeLink, type J3RouteLocation } from "../primitives/route-link";
 
 export type { J3LinkProps, J3RouteLocation } from "../metadata/link";
@@ -14,18 +13,16 @@ export type { J3LinkProps, J3RouteLocation } from "../metadata/link";
 export default /* @__PURE__ */ defineComponent({
   name: "J3Link",
   props: {
-    href: { type: String, default: linkDefaults.href },
-    to: { type: [String, Object] as PropType<J3RouteLocation>, default: linkDefaults.to },
-    label: { type: String, default: linkDefaults.label },
-    external: { type: Boolean, default: linkDefaults.external },
-    disabled: { type: Boolean, default: linkDefaults.disabled },
-    selectable: { type: [Boolean, String] as PropType<J3Selectable>, default: linkDefaults.selectable },
+    href: { type: String, default: undefined },
+    to: { type: [String, Object] as PropType<J3RouteLocation>, default: undefined },
+    label: { type: String, default: undefined },
+    external: { type: Boolean, default: false },
+    disabled: { type: Boolean, default: false },
+    selectable: { type: [Boolean, String] as PropType<J3Selectable>, default: undefined },
   },
   emits: { click: (event: MouseEvent) => event instanceof Event },
   setup(props, { slots, emit }) {
     const selectable = useSelectable("content", () => props.selectable);
-    // The underline is one screen pixel at every pixel ratio (spec link.text, v1.38 --hair).
-    onMounted(trackScreenPixel);
 
     return () => {
       // href wins over to; with $router on the app, to resolves through it and a plain left click calls router.push
@@ -46,7 +43,7 @@ export default /* @__PURE__ */ defineComponent({
       }
       const children = [
         h("span", { class: "j3-link-label" }, [h("span", { class: "j3-link-ink" }, text)]),
-        external ? h("span", { class: "j3-link-out", "aria-hidden": "true" }) : null,
+        external ? externalLinkArrow("j3-link-out") : null,
         external ? h("span", { class: "j3-link-sr" }, " (opens in a new tab)") : null,
       ].filter(child => child != null);
       // A disabled link keeps its place and look but has no destination, so it takes no focus and does nothing.

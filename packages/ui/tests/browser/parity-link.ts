@@ -8,7 +8,7 @@ import UI, { J3Cluster, J3Link, J3Provider } from "../../src/index";
 // destinations that leave the page are never followed.
 // Geometry follows tests/browser/parity-button.ts.
 type Box = { x: number; y: number; width: number; height: number; top: number; left: number };
-type ParityInput = { component: string; at: { x: number; y: number }; scroller: Box | null };
+type ParityInput = { component: string; at: { x: number; y: number }; scroller: Box | null; width?: number | null };
 const input = (window as unknown as { parityInput: ParityInput }).parityInput;
 if (input.component !== "J3Link") throw new Error(`parity-link.ts renders J3Link, not ${input.component}`);
 
@@ -19,8 +19,8 @@ const groups = () => [
   h("div", { style: "display: grid; justify-items: start" }, [link("external", { href: "#tokens", label: "Release notes", external: true })]),
   h("div", { style: "display: grid; justify-items: start" }, [link("disabled", { href: "#tokens", label: "Archived link", disabled: true })]),
   h(J3Cluster, { gap: 16 }, () => [link("releases", { href: "https://github.com/j3w1/theme/releases", label: "GitHub releases" })]),
-  // v1.38's paragraph: 13 px mono text on a 20 px line in the body colour, 734 px wide in its grid cell.
-  h("p", { style: "margin: 0; width: 734px; font-family: var(--v5-type-mono); font-size: 0.8125rem; line-height: 1.25rem; color: var(--color-v5-text)" }, ["Check the ", link("prose", { href: "#contrast", label: "colour contrast table" }), " before changing the palette."]),
+  // v1.38's paragraph: 13 px mono text on a 20 px line in the body colour, matching v1.38's measured container width.
+  h("p", { style: `margin: 0; width: ${typeof input.width === "number" ? input.width : 734}px; font-family: var(--v5-type-mono); font-size: 0.8125rem; line-height: 1.25rem; color: var(--color-v5-text)` }, ["Check the ", link("prose", { href: "#contrast", label: "colour contrast table" }), " before changing the palette."]),
 ];
 
 document.getElementById("app")?.setAttribute("hidden", "");
