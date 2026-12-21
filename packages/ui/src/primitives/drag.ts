@@ -1,4 +1,4 @@
-import { onBeforeUnmount } from "vue";
+import { onBeforeUnmount, toRaw } from "vue";
 
 // Pointer-capture drag transaction and list item identity helpers ported from v1.38 drag.js and parts.js.
 
@@ -128,4 +128,126 @@ export function listItemRenderKeys(items: readonly unknown[]): string[] {
     seen.set(base, occurrence + 1);
     return `${base}#${occurrence}`;
   });
+}
+
+export interface ListKeyEntry {
+  baseKey: string;
+  hasExplicitKey: boolean;
+  renderKey: string;
+}
+
+/**
+ * Per-instance render key resolver for J3List.
+ * - Unique explicit keys (id/key) stay deterministic across clones so cloned-item reorders preserve DOM/focus.
+ * - Colliding object items receive stable per-instance WeakMap tokens (`dup-obj:<n>`) so sibling key mutations
+ *   never shift keys between rows and same-ref reorders preserve row-local component state.
+ * - Previously unique objects that later encounter a duplicate keep their existing render key while the new
+ *   colliding object receives a fresh `dup-obj:<n>` token.
+ * - Repeated identical object references (`[A, A]`) and colliding primitives are disambiguated per render so
+ *   every rendered row always has a strictly unique Vue key.
+ */
+export function createListKeyResolver(): {
+  resolve: (items: readonly unknown[]) => ListKeyEntry[];
+  clear: () => void;
+} {
+  const objectTokens = new WeakMap<object, string>();
+  let prevObjectKeys = new Map<object, { baseKey: string; renderKey: string }>();
+  let tokenSeq = 0;
+
+  function allocateToken(rawObj: object): string {
+    let token = objectTokens.get(rawObj);
+    if (!token) {
+      tokenSeq += 1;
+      token = `dup-obj:${tokenSeq}`;
+      objectTokens.set(rawObj, token);
+    }
+    return token;
+  }
+
+  function claimUnique(candidate: string, used: Set<string>): string {
+    if (!used.has(candidate)) {
+      used.add(candidate);
+      return candidate;
+    }
+    let suffix = 1;
+    while (used.has(`${candidate}#${suffix}`)) {
+      suffix += 1;
+    }
+    const unique = `${candidate}#${suffix}`;
+    used.add(unique);
+    return unique;
+  }
+
+  function resolve(items: readonly unknown[]): ListKeyEntry[] {
+    const count = items.length;
+    const baseKeys = new Array<string>(count);
+    const hasExplicit = new Array<boolean>(count);
+    const rawObjects = new Array<object | null>(count);
+    const baseCounts = new Map<string, number>();
+
+    for (let i = 0; i < count; i += 1) {
+      const item = items[i];
+      const base = listItemKey(item, i);
+      baseKeys[i] = base;
+      hasExplicit[i] = base.startsWith("id:") || base.startsWith("key:");
+      rawObjects[i] = item !== null && typeof item === "object" ? toRaw(item) : null;
+      baseCounts.set(base, (baseCounts.get(base) ?? 0) + 1);
+    }
+
+    const renderKeys = new Array<string>(count);
+    const used = new Set<string>();
+
+    // Pass 1: preserve stable keys for objects that already have a collision token in `objectTokens`,
+    // or that rendered with the same explicit baseKey in the immediately preceding render.
+    for (let i = 0; i < count; i += 1) {
+      const rawObj = rawObjects[i];
+      if (!rawObj) continue;
+      const existingToken = objectTokens.get(rawObj);
+      if (existingToken && !used.has(existingToken)) {
+        renderKeys[i] = existingToken;
+        used.add(existingToken);
+        continue;
+      }
+      const prev = prevObjectKeys.get(rawObj);
+      if (prev && hasExplicit[i] && prev.baseKey === baseKeys[i] && !used.has(prev.renderKey)) {
+        renderKeys[i] = prev.renderKey;
+        used.add(prev.renderKey);
+      }
+    }
+
+    // Pass 2: assign keys to all remaining entries.
+    for (let i = 0; i < count; i += 1) {
+      if (renderKeys[i] !== undefined) continue;
+      const base = baseKeys[i];
+      const rawObj = rawObjects[i];
+      const collides = (baseCounts.get(base) ?? 0) > 1 || used.has(base);
+      if (rawObj && collides) {
+        const token = allocateToken(rawObj);
+        renderKeys[i] = claimUnique(token, used);
+      } else {
+        renderKeys[i] = claimUnique(base, used);
+      }
+    }
+
+    const nextPrev = new Map<object, { baseKey: string; renderKey: string }>();
+    for (let i = 0; i < count; i += 1) {
+      const rawObj = rawObjects[i];
+      if (rawObj && !nextPrev.has(rawObj)) {
+        nextPrev.set(rawObj, { baseKey: baseKeys[i], renderKey: renderKeys[i] });
+      }
+    }
+    prevObjectKeys = nextPrev;
+
+    return baseKeys.map((baseKey, i) => ({
+      baseKey,
+      hasExplicitKey: hasExplicit[i],
+      renderKey: renderKeys[i],
+    }));
+  }
+
+  function clear(): void {
+    prevObjectKeys = new Map();
+  }
+
+  return { resolve, clear };
 }

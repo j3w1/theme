@@ -149,6 +149,22 @@ createApp(() =>
         id: "list-sparse",
         items: sparseItems,
       }),
+
+      // 8. Bounded scroll sortable list that rejects drops (verifies origin reveal on Escape & rejected drop)
+      h(
+        "div",
+        { id: "list-bounded-scroll", style: "height: 60px; max-width: 340px; overflow: auto" },
+        [
+          h(J3List, {
+            id: "list-bounded-reject",
+            sortable: true,
+            items: Array.from({ length: 8 }, (_, idx) => ({ id: `b-${idx}`, label: `Bounded item ${idx + 1}` })),
+            onReorder: () => {
+              // Intentionally reject reorder to verify origin grip is revealed back into view.
+            },
+          }),
+        ],
+      ),
     ]),
   ),
 )

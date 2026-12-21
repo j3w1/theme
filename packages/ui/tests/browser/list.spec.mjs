@@ -107,8 +107,8 @@ test(
     component: "j3list",
     category: "keyboard",
     states: ["focus-visible", "grabbed", "reordered", "cancelled"],
-    variants: ["sortable", "in-place-mutation"],
-    note: "Chromium keyboard verification on #list-sortable and #list-strings: direct ArrowDown/ArrowUp moves and preserves grip focus (including in-place splice mutation on string arrays), Space/Enter grabs and drops with target highlight and polite aria-live announcements, and Escape cancels without reordering. Firefox and WebKit are outside this test.",
+    variants: ["sortable", "in-place-mutation", "bounded-scroll"],
+    note: "Chromium keyboard verification on #list-sortable, #list-strings, and #list-bounded-reject: direct ArrowDown/ArrowUp moves and preserves grip focus (including in-place splice mutation on string arrays), Space/Enter grabs and drops with target highlight and polite aria-live announcements, Escape cancels without reordering, and both Escape and rejected drops scroll an offscreen origin grip back into a bounded scroll container. Firefox and WebKit are outside this test.",
   }),
   async ({ page }) => {
     const root = await mountListFixture(page);
@@ -151,6 +151,45 @@ test(
     await expect(strings.locator(".j3-list-row .j3-row-content > strong").nth(0)).toHaveText("Beta");
     await expect(strings.locator(".j3-list-row .j3-row-content > strong").nth(1)).toHaveText("Alpha");
     await expect(strings.locator(".j3-sort-grip").nth(1)).toBeFocused();
+
+    // Bounded scroll container: Escape and rejected drop both reveal an offscreen still-focused origin grip.
+    const boundedBox = root.locator("#list-bounded-scroll");
+    const boundedList = root.locator("#list-bounded-reject");
+    const boundedGrip0 = boundedList.locator(".j3-sort-grip").nth(0);
+    const gripVisibleInContainer = () =>
+      boundedBox.evaluate((container) => {
+        const grip = container.querySelector(".j3-sort-grip");
+        const c = container.getBoundingClientRect();
+        const g = grip.getBoundingClientRect();
+        return {
+          scrollTop: container.scrollTop,
+          visible: g.top >= c.top - 1 && g.bottom <= c.bottom + 1,
+          offscreenAbove: g.bottom <= c.top + 1,
+        };
+      });
+
+    await boundedGrip0.focus();
+    await page.keyboard.press("Space");
+    for (let step = 0; step < 6; step += 1) {
+      await page.keyboard.press("ArrowDown");
+    }
+    const scrolledAway = await gripVisibleInContainer();
+    expect(scrolledAway.scrollTop).toBeGreaterThan(0);
+    expect(scrolledAway.offscreenAbove).toBe(true);
+
+    await page.keyboard.press("Escape");
+    await expect(boundedGrip0).toBeFocused();
+    await expect.poll(() => gripVisibleInContainer().then((s) => s.visible)).toBe(true);
+
+    await page.keyboard.press("Space");
+    for (let step = 0; step < 6; step += 1) {
+      await page.keyboard.press("ArrowDown");
+    }
+    expect((await gripVisibleInContainer()).offscreenAbove).toBe(true);
+
+    await page.keyboard.press("Space");
+    await expect(boundedGrip0).toBeFocused();
+    await expect.poll(() => gripVisibleInContainer().then((s) => s.visible)).toBe(true);
   },
 );
 

@@ -977,3 +977,311 @@ describe("Review a2 regressions (a2.1-a2.6)", () => {
     ]);
   });
 });
+
+describe("Review a4 regressions (a4.1 and a4.2)", () => {
+  it("a4.1(1): keeps focus on B without jumping to C when [A,B,C,D] share id='dup', ArrowDown is rejected, and A.id mutates", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const A = { id: "dup", label: "A" };
+    const B = { id: "dup", label: "B" };
+    const C = { id: "dup", label: "C" };
+    const D = { id: "dup", label: "D" };
+    const list = ref([A, B, C, D]);
+
+    const wrapper = mount(
+      defineComponent({
+        render: () =>
+          h(J3List, {
+            items: list.value,
+            sortable: true,
+            onReorder: () => {
+              // Parent rejects reorder and only changes A.id in place.
+              list.value[0].id = "a1";
+            },
+          }),
+      }),
+      { attachTo: document.body },
+    );
+    try {
+      const gripBBefore = wrapper.findAll(".j3-sort-grip")[1].element as HTMLElement;
+      gripBBefore.focus();
+      expect(document.activeElement).toBe(gripBBefore);
+
+      await wrapper.findAll(".j3-sort-grip")[1].trigger("keydown", { key: "ArrowDown" });
+      await nextTick();
+
+      const gripsAfter = wrapper.findAll(".j3-sort-grip");
+      expect(wrapper.findAll('[data-j3-cmp="J3ListRow"]').map((r) => r.text())).toEqual(["A", "B", "C", "D"]);
+      expect(gripsAfter[1].element).toBe(gripBBefore);
+      expect(document.activeElement).toBe(gripsAfter[1].element);
+      expect(document.activeElement).not.toBe(gripsAfter[2].element);
+      expect(warn).not.toHaveBeenCalled();
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("a4.1(2): [A,B] sharing id='dup' keeps focus on B without remounting when A.id mutates to 'a1'", async () => {
+    const mounts: string[] = [];
+    const StatefulRow = defineComponent({
+      props: { label: { type: String, required: true } },
+      setup(props) {
+        const initial = props.label;
+        mounts.push(initial);
+        return () => h("span", { class: "stateful-row", "data-origin": initial }, props.label);
+      },
+    });
+
+    const list = ref([
+      { id: "dup", label: "A" },
+      { id: "dup", label: "B" },
+    ]);
+
+    const wrapper = mount(
+      defineComponent({
+        render: () =>
+          h(
+            J3List,
+            { items: list.value, sortable: true },
+            {
+              item: ({ item }: { item: { label: string } }) => h(StatefulRow, { label: item.label }),
+            },
+          ),
+      }),
+      { attachTo: document.body },
+    );
+    try {
+      const gripBBefore = wrapper.findAll(".j3-sort-grip")[1].element as HTMLElement;
+      gripBBefore.focus();
+      expect(mounts).toEqual(["A", "B"]);
+
+      list.value[0].id = "a1";
+      await nextTick();
+
+      const gripBAfter = wrapper.findAll(".j3-sort-grip")[1].element as HTMLElement;
+      expect(gripBAfter).toBe(gripBBefore);
+      expect(document.activeElement).toBe(gripBAfter);
+      expect(mounts).toEqual(["A", "B"]);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("a4.1(3): accepting [A,C,B,D] via cloned items sharing id='dup' moves focus to B (index 2), not C (index 1)", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const list = ref([
+      { id: "dup", label: "A" },
+      { id: "dup", label: "B" },
+      { id: "dup", label: "C" },
+      { id: "dup", label: "D" },
+    ]);
+
+    const wrapper = mount(
+      defineComponent({
+        render: () =>
+          h(J3List, {
+            items: list.value,
+            sortable: true,
+            "onUpdate:items": (next: unknown[]) => {
+              // Parent accepts the reorder by returning fresh cloned objects.
+              list.value = (next as Array<{ id: string; label: string }>).map((entry) => ({ ...entry }));
+            },
+          }),
+      }),
+      { attachTo: document.body },
+    );
+    try {
+      const gripB = wrapper.findAll(".j3-sort-grip")[1].element as HTMLElement;
+      gripB.focus();
+
+      // Direct ArrowDown: B moves from index 1 -> index 2 via clones.
+      await wrapper.findAll(".j3-sort-grip")[1].trigger("keydown", { key: "ArrowDown" });
+      await nextTick();
+
+      expect(wrapper.findAll('[data-j3-cmp="J3ListRow"]').map((r) => r.text())).toEqual(["A", "C", "B", "D"]);
+      expect(document.activeElement).toBe(wrapper.findAll(".j3-sort-grip")[2].element);
+      expect(document.activeElement).not.toBe(wrapper.findAll(".j3-sort-grip")[1].element);
+
+      // Space grab -> ArrowUp -> Space drop: B moves back from index 2 -> index 1 via clones.
+      await wrapper.findAll(".j3-sort-grip")[2].trigger("keydown", { key: " " });
+      await wrapper.findAll(".j3-sort-grip")[2].trigger("keydown", { key: "ArrowUp" });
+      await wrapper.findAll(".j3-sort-grip")[2].trigger("keydown", { key: " " });
+      await nextTick();
+
+      expect(wrapper.findAll('[data-j3-cmp="J3ListRow"]').map((r) => r.text())).toEqual(["A", "B", "C", "D"]);
+      expect(document.activeElement).toBe(wrapper.findAll(".j3-sort-grip")[1].element);
+      expect(warn).not.toHaveBeenCalled();
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("a4.1(4): reordering duplicate-id references [A,B,C,D] -> [A,C,B,D] through #item preserves row-local component state in both sortable and non-sortable loops", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const StatefulRow = defineComponent({
+      props: { label: { type: String, required: true } },
+      setup(props) {
+        const localToken = ref(`state-of-${props.label}`);
+        return () =>
+          h("div", { class: "stateful-slot-row" }, [
+            h("span", { class: "row-label" }, props.label),
+            h("span", { class: "row-state" }, localToken.value),
+          ]);
+      },
+    });
+
+    for (const sortable of [true, false]) {
+      const A = { id: "dup", label: "A" };
+      const B = { id: "dup", label: "B" };
+      const C = { id: "dup", label: "C" };
+      const D = { id: "dup", label: "D" };
+      const list = ref([A, B, C, D]);
+
+      const wrapper = mount(
+        defineComponent({
+          render: () =>
+            h(
+              J3List,
+              { items: list.value, sortable },
+              {
+                item: ({ item }: { item: { label: string } }) => h(StatefulRow, { label: item.label }),
+              },
+            ),
+        }),
+      );
+      try {
+        expect(wrapper.findAll(".row-state").map((el) => el.text())).toEqual([
+          "state-of-A",
+          "state-of-B",
+          "state-of-C",
+          "state-of-D",
+        ]);
+
+        list.value = [A, C, B, D];
+        await nextTick();
+
+        expect(wrapper.findAll(".row-label").map((el) => el.text())).toEqual(["A", "C", "B", "D"]);
+        expect(wrapper.findAll(".row-state").map((el) => el.text())).toEqual([
+          "state-of-A",
+          "state-of-C",
+          "state-of-B",
+          "state-of-D",
+        ]);
+      } finally {
+        wrapper.unmount();
+      }
+    }
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it("a4.1(extra): never steals focus moved outside J3List before nextTick, preserves previously-unique keys on new collision, and disambiguates [A, A]", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const outsideButton = document.createElement("button");
+    outsideButton.textContent = "Outside";
+    document.body.appendChild(outsideButton);
+
+    const list = ref([
+      { id: "a", label: "A" },
+      { id: "b", label: "B" },
+    ]);
+    const wrapper = mount(
+      defineComponent({
+        render: () =>
+          h(J3List, {
+            items: list.value,
+            sortable: true,
+            "onUpdate:items": (next: unknown[]) => {
+              list.value = next as typeof list.value;
+              // Parent synchronously moves focus outside J3List.
+              outsideButton.focus();
+            },
+          }),
+      }),
+      { attachTo: document.body },
+    );
+    try {
+      const grip0 = wrapper.findAll(".j3-sort-grip")[0].element as HTMLElement;
+      grip0.focus();
+      await wrapper.findAll(".j3-sort-grip")[0].trigger("keydown", { key: "ArrowDown" });
+      await nextTick();
+      expect(document.activeElement).toBe(outsideButton);
+
+      // Reverse collision: unique B already mounted, then duplicate B2 with id='b' is added -> B's grip stays mounted.
+      const gripBBefore = wrapper.findAll(".j3-sort-grip")[0].element as HTMLElement;
+      gripBBefore.focus();
+      list.value = [{ id: "b", label: "B2" }, ...list.value];
+      await nextTick();
+      expect(wrapper.findAll(".j3-sort-grip")[1].element).toBe(gripBBefore);
+      expect(document.activeElement).toBe(gripBBefore);
+
+      // Repeated identical object reference [A, A] renders without warnings.
+      const sameRef = { id: "same", label: "Same" };
+      list.value = [sameRef, sameRef];
+      await nextTick();
+      expect(wrapper.findAll(".j3-sort-row")).toHaveLength(2);
+      expect(warn).not.toHaveBeenCalled();
+    } finally {
+      wrapper.unmount();
+      outsideButton.remove();
+    }
+  });
+
+  it("a4.2: reveals the still-focused origin grip with scrollIntoView({ block: 'nearest', inline: 'nearest' }) on Escape and rejected keyboard drop", async () => {
+    const list = ref([
+      { id: "a", label: "Alpha" },
+      { id: "b", label: "Beta" },
+      { id: "c", label: "Gamma" },
+      { id: "d", label: "Delta" },
+    ]);
+
+    const wrapper = mount(
+      defineComponent({
+        render: () =>
+          h(J3List, {
+            items: list.value,
+            sortable: true,
+            // Intentionally reject drops (do not mutate list).
+            onReorder: () => {},
+          }),
+      }),
+      { attachTo: document.body },
+    );
+    try {
+      const rows = wrapper.findAll(".j3-sort-row");
+      const grips = wrapper.findAll(".j3-sort-grip");
+      const grip0El = grips[0].element as HTMLElement;
+      const grip0Scroll = vi.fn();
+      grip0El.scrollIntoView = grip0Scroll;
+      const row1Scroll = vi.fn();
+      const row2Scroll = vi.fn();
+      (rows[1].element as HTMLElement).scrollIntoView = row1Scroll;
+      (rows[2].element as HTMLElement).scrollIntoView = row2Scroll;
+
+      // 1. Grab origin 0 -> move target down twice -> Escape cancels and reveals origin grip 0.
+      grip0El.focus();
+      await grips[0].trigger("keydown", { key: " " });
+      await grips[0].trigger("keydown", { key: "ArrowDown" });
+      await grips[0].trigger("keydown", { key: "ArrowDown" });
+      expect(row1Scroll).toHaveBeenCalledWith({ block: "nearest", inline: "nearest" });
+      expect(row2Scroll).toHaveBeenCalledWith({ block: "nearest", inline: "nearest" });
+      expect(grip0Scroll).not.toHaveBeenCalled();
+
+      await grips[0].trigger("keydown", { key: "Escape" });
+      expect(grip0Scroll).toHaveBeenCalledTimes(1);
+      expect(grip0Scroll).toHaveBeenCalledWith({ block: "nearest", inline: "nearest" });
+      expect(document.activeElement).toBe(grip0El);
+
+      // 2. Grab origin 0 -> move target down twice -> Space drop rejected by parent -> reveals origin grip 0.
+      grip0Scroll.mockClear();
+      await grips[0].trigger("keydown", { key: " " });
+      await grips[0].trigger("keydown", { key: "ArrowDown" });
+      await grips[0].trigger("keydown", { key: "ArrowDown" });
+      await grips[0].trigger("keydown", { key: " " });
+      await nextTick();
+      expect(grip0Scroll).toHaveBeenCalledTimes(1);
+      expect(grip0Scroll).toHaveBeenCalledWith({ block: "nearest", inline: "nearest" });
+      expect(document.activeElement).toBe(grip0El);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+});

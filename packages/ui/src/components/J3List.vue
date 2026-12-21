@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref, useAttrs, useSlots, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, ref, toRaw, useAttrs, useSlots, watch } from "vue";
 import { useSelectable } from "../config";
 import type { J3StatusState } from "../metadata/display";
 import type {
@@ -8,7 +8,7 @@ import type {
   J3ListRowProps,
   J3ListSlots,
 } from "../metadata/lists";
-import { listItemLabel, listItemRenderKeys, useDrag } from "../primitives/drag";
+import { createListKeyResolver, listItemLabel, useDrag } from "../primitives/drag";
 import J3Button from "./J3Button.vue";
 import J3EmptyState from "./J3EmptyState.vue";
 import J3ListRow from "./J3ListRow.vue";
@@ -33,11 +33,15 @@ const selectable = useSelectable("content", () => props.selectable);
 interface ListEntry {
   item: unknown;
   sourceIndex: number;
+  baseKey: string;
+  hasExplicitKey: boolean;
   renderKey: string;
 }
 
+const keyResolver = createListKeyResolver();
+
 // Densify incoming arrays so sparse holes (e.g. [, a]) are skipped cleanly during SSR and mount
-// while preserving each entry's original sourceIndex and collision-free render identity.
+// while preserving each entry's original sourceIndex and stable collision-free render identity.
 const denseEntries = computed<ListEntry[]>(() => {
   const raw = props.items;
   if (!Array.isArray(raw)) return [];
@@ -49,11 +53,13 @@ const denseEntries = computed<ListEntry[]>(() => {
       sourceIndices.push(i);
     }
   }
-  const renderKeys = listItemRenderKeys(items);
+  const resolved = keyResolver.resolve(items);
   return items.map((item, idx) => ({
     item,
     sourceIndex: sourceIndices[idx],
-    renderKey: renderKeys[idx],
+    baseKey: resolved[idx].baseKey,
+    hasExplicitKey: resolved[idx].hasExplicitKey,
+    renderKey: resolved[idx].renderKey,
   }));
 });
 
@@ -125,13 +131,41 @@ function announce(message: string): void {
   }
 }
 
+function rawIdentity(item: unknown): unknown {
+  return item !== null && typeof item === "object" ? toRaw(item) : item;
+}
+
+function sameShallowItem(a: unknown, b: unknown): boolean {
+  const ra = rawIdentity(a);
+  const rb = rawIdentity(b);
+  if (Object.is(ra, rb)) return true;
+  if (ra === null || rb === null || typeof ra !== "object" || typeof rb !== "object") return false;
+  const recA = ra as Record<string, unknown>;
+  const recB = rb as Record<string, unknown>;
+  const keysA = Object.keys(recA);
+  const keysB = Object.keys(recB);
+  if (keysA.length !== keysB.length) return false;
+  for (const k of keysA) {
+    if (!Object.prototype.hasOwnProperty.call(recB, k)) return false;
+    if (!Object.is(recA[k], recB[k])) return false;
+  }
+  return true;
+}
+
+function sameIdentityHint(a: ListEntry, b: ListEntry): boolean {
+  if (a.hasExplicitKey !== b.hasExplicitKey) return false;
+  if (a.hasExplicitKey && a.baseKey !== b.baseKey) return false;
+  return listItemLabel(a.item) === listItemLabel(b.item);
+}
+
 function sameEntrySnapshot(a: readonly ListEntry[], b: readonly ListEntry[]): boolean {
   if (a.length !== b.length) return false;
   for (let i = 0; i < a.length; i += 1) {
     if (
       a[i].sourceIndex !== b[i].sourceIndex ||
+      a[i].baseKey !== b[i].baseKey ||
       a[i].renderKey !== b[i].renderKey ||
-      !Object.is(a[i].item, b[i].item)
+      !Object.is(rawIdentity(a[i].item), rawIdentity(b[i].item))
     ) {
       return false;
     }
@@ -175,22 +209,147 @@ function reorder(fromVisible: number, toVisible: number): boolean {
   return true;
 }
 
-function restoreFocusAfterMove(prevEntries: readonly ListEntry[], from: number, to: number): void {
+interface FocusContext {
+  wasFocusedInList: boolean;
+  wasFocusedOutside: boolean;
+}
+
+let focusRestoreSeq = 0;
+
+function captureFocusContext(): FocusContext {
+  const listEl = listRef.value;
+  const active = typeof document !== "undefined" ? document.activeElement : null;
+  const wasFocusedInList = Boolean(listEl && active && listEl.contains(active));
+  const wasFocusedOutside =
+    active !== null &&
+    active !== document.body &&
+    active !== document.documentElement &&
+    !wasFocusedInList;
+  return { wasFocusedInList, wasFocusedOutside };
+}
+
+function resolveMovedIndex(
+  prevEntries: readonly ListEntry[],
+  current: readonly ListEntry[],
+  from: number,
+  to: number,
+): number {
+  const movedEntry = prevEntries[from];
+  if (!movedEntry || current.length === 0) return -1;
+  if (sameEntrySnapshot(current, prevEntries)) return from < current.length ? from : -1;
+
+  // 1. Same object reference: locate its exact new visible index (handles accepted moves, rejected
+  //    moves with sibling mutations, and constrained drops).
+  if (movedEntry.item !== null && typeof movedEntry.item === "object") {
+    const rawMoved = toRaw(movedEntry.item);
+    let prevCount = 0;
+    for (let i = 0; i < prevEntries.length; i += 1) {
+      if (Object.is(rawIdentity(prevEntries[i].item), rawMoved)) prevCount += 1;
+    }
+    if (prevCount === 1) {
+      let matchIdx = -1;
+      let matchCount = 0;
+      for (let i = 0; i < current.length; i += 1) {
+        if (Object.is(rawIdentity(current[i].item), rawMoved)) {
+          matchIdx = i;
+          matchCount += 1;
+        }
+      }
+      if (matchCount === 1) return matchIdx;
+    }
+  }
+
+  // 2. Cloned object with a unique explicit id/key: locate by explicit baseKey.
+  if (movedEntry.hasExplicitKey) {
+    let prevKeyCount = 0;
+    for (let i = 0; i < prevEntries.length; i += 1) {
+      if (prevEntries[i].baseKey === movedEntry.baseKey) prevKeyCount += 1;
+    }
+    if (prevKeyCount === 1) {
+      let matchIdx = -1;
+      let matchCount = 0;
+      for (let i = 0; i < current.length; i += 1) {
+        if (current[i].baseKey === movedEntry.baseKey) {
+          matchIdx = i;
+          matchCount += 1;
+        }
+      }
+      if (matchCount === 1) return matchIdx;
+    }
+  }
+
+  // 3. Cloned duplicate-keyed objects or primitives: compare the affected range against the
+  //    expected reordered permutation vs the pre-move order.
+  const expected = prevEntries.slice();
+  const [spliced] = expected.splice(from, 1);
+  expected.splice(to, 0, spliced);
+  const lo = Math.min(from, to);
+  const hi = Math.max(from, to);
+  if (lo >= 0 && hi < current.length) {
+    let matchesPrev = true;
+    let matchesExpected = true;
+    for (let i = lo; i <= hi; i += 1) {
+      if (!sameShallowItem(current[i].item, prevEntries[i].item)) matchesPrev = false;
+      if (!sameShallowItem(current[i].item, expected[i].item)) matchesExpected = false;
+    }
+    if (matchesExpected && !matchesPrev) return to;
+    if (matchesPrev) return from;
+
+    let matchesPrevHint = true;
+    let matchesExpectedHint = true;
+    for (let i = lo; i <= hi; i += 1) {
+      if (!sameIdentityHint(current[i], prevEntries[i])) matchesPrevHint = false;
+      if (!sameIdentityHint(current[i], expected[i])) matchesExpectedHint = false;
+    }
+    if (matchesExpectedHint && !matchesPrevHint) return to;
+    if (matchesPrevHint) return from;
+  }
+
+  return -1;
+}
+
+function restoreFocusAfterMove(
+  prevEntries: readonly ListEntry[],
+  from: number,
+  to: number,
+  focusCtx: FocusContext,
+): void {
   const movedEntry = prevEntries[from];
   if (!movedEntry) return;
+  const activeAfterEmit = typeof document !== "undefined" ? document.activeElement : null;
+  const listElBeforeFlush = listRef.value;
+  // If focus was in the list before emitting and already left synchronously during parent handlers
+  // (e.g. parent focused a dialog/control or explicitly blurred), do not steal it back after flush.
+  const leftDuringEmit =
+    focusCtx.wasFocusedInList &&
+    (!listElBeforeFlush || !activeAfterEmit || !listElBeforeFlush.contains(activeAfterEmit));
+  const outsideAfterEmit =
+    activeAfterEmit !== null &&
+    activeAfterEmit !== document.body &&
+    activeAfterEmit !== document.documentElement &&
+    !(listElBeforeFlush && listElBeforeFlush.contains(activeAfterEmit));
+  if (focusCtx.wasFocusedOutside || leftDuringEmit || outsideAfterEmit) return;
+
+  const seq = ++focusRestoreSeq;
   void nextTick(() => {
-    const current = denseEntries.value;
-    if (to < 0 || to >= current.length) return;
-    if (sameEntrySnapshot(current, prevEntries)) return;
-    const atTarget = current[to];
-    const matchesMoved =
-      Object.is(atTarget.item, movedEntry.item) || atTarget.renderKey === movedEntry.renderKey;
-    if (!matchesMoved) return;
-    const grip = listRef.value?.querySelectorAll<HTMLElement>(":scope > .j3-sort-row > .j3-sort-grip")[to];
-    if (grip) {
+    if (seq !== focusRestoreSeq) return;
+    const listEl = listRef.value;
+    if (!listEl) return;
+    const activeAfter = typeof document !== "undefined" ? document.activeElement : null;
+    const outsideFocused =
+      activeAfter !== null &&
+      activeAfter !== document.body &&
+      activeAfter !== document.documentElement &&
+      !listEl.contains(activeAfter);
+    if (outsideFocused) return;
+    const targetIdx = resolveMovedIndex(prevEntries, denseEntries.value, from, to);
+    if (targetIdx < 0) return;
+    const grip = listEl.querySelectorAll<HTMLElement>(":scope > .j3-sort-row > .j3-sort-grip")[targetIdx];
+    if (!grip) return;
+    if (activeAfter !== grip) {
       grip.focus({ preventScroll: true });
-      revealElement(grip);
     }
+    revealElement(grip);
   });
 }
 
@@ -216,10 +375,12 @@ watch(
 );
 
 onBeforeUnmount(() => {
+  focusRestoreSeq += 1;
   stopDragWatch?.();
   stopDragWatch = null;
   stopGrabWatch?.();
   stopGrabWatch = null;
+  keyResolver.clear();
 });
 
 function startDrag(event: PointerEvent, index: number): void {
@@ -290,8 +451,12 @@ function onGripKeydown(event: KeyboardEvent, index: number): void {
     if (keyboardGrab !== null) {
       event.preventDefault();
       event.stopPropagation();
-      const { label } = keyboardGrab;
+      const { originIndex, label } = keyboardGrab;
       clearKeyboardGrab(`Cancelled moving ${label}.`);
+      const originGrip =
+        listRef.value?.querySelectorAll<HTMLElement>(":scope > .j3-sort-row > .j3-sort-grip")[originIndex] ??
+        (event.currentTarget as HTMLElement | null);
+      revealElement(originGrip);
     }
     return;
   }
@@ -331,12 +496,17 @@ function onGripKeydown(event: KeyboardEvent, index: number): void {
       return;
     }
     if (originIndex === targetIndex) {
+      const originGrip =
+        listRef.value?.querySelectorAll<HTMLElement>(":scope > .j3-sort-row > .j3-sort-grip")[originIndex] ??
+        (event.currentTarget as HTMLElement | null);
+      revealElement(originGrip);
       announce(`Dropped ${label} at position ${originIndex + 1} of ${snapshot.length}.`);
       return;
     }
+    const focusCtx = captureFocusContext();
     if (reorder(originIndex, targetIndex)) {
       announce(`Dropped ${label} at position ${targetIndex + 1} of ${snapshot.length}.`);
-      restoreFocusAfterMove(snapshot, originIndex, targetIndex);
+      restoreFocusAfterMove(snapshot, originIndex, targetIndex, focusCtx);
     }
     return;
   }
@@ -371,9 +541,10 @@ function onGripKeydown(event: KeyboardEvent, index: number): void {
   const to = index + delta;
   if (to < 0 || to >= prevEntries.length) return;
   const label = itemDisplayName(prevEntries[index].item, index);
+  const focusCtx = captureFocusContext();
   if (reorder(index, to)) {
     announce(`Moved ${label} to position ${to + 1} of ${prevEntries.length}.`);
-    restoreFocusAfterMove(prevEntries, index, to);
+    restoreFocusAfterMove(prevEntries, index, to, focusCtx);
   }
 }
 
