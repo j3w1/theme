@@ -490,6 +490,12 @@ test(
       inertMutations: 0,
     });
 
+    // Verify shadow static text is actually exposed in Playwright's accessibility tree (a17.4).
+    await expect(root.locator("#radio-skip-ce")).toMatchAriaSnapshot(`
+      - paragraph: Shadow details
+    `);
+    await expect(root.locator("#radio-skip-ce").locator("p")).toBeVisible();
+
     // Programmatic .focus() on the suppressed control blurs without jumping to the radio group.
     await root.locator("#radio-skip-before").focus();
     await expect(root.locator("#radio-skip-before")).toBeFocused();
@@ -511,5 +517,184 @@ test(
     // Real Chromium Shift+Tab returns across the disabled row to the preceding button.
     await page.keyboard.press("Shift+Tab");
     await expect(root.locator("#radio-skip-before")).toBeFocused();
+  },
+);
+
+test(
+  "disabled J3ListRow does not redirect focus when consumer cancels Tab keydown and focuses a restoring host (a17.1)",
+  verification({
+    component: "j3listrow",
+    category: "keyboard",
+    states: ["disabled"],
+    variants: ["J3ListRow", "canceled-tab", "restoring-custom-element"],
+    note: "Chromium verification that when a consumer keydown handler intercepts real Tab with event.preventDefault() and programmatically focuses a restoring tabindex='0' host inside a disabled J3ListRow, the row blurs focus without redirecting to an unrelated external control.",
+  }),
+  async ({ page }) => {
+    const root = await fixture(page);
+    await page.evaluate(async () => {
+      const disabledRow = document.getElementById("row-disabled");
+      const beforeBtn = document.createElement("button");
+      beforeBtn.id = "cancel-tab-before";
+      beforeBtn.type = "button";
+      beforeBtn.textContent = "Cancel Tab Before";
+      const afterBtn = document.createElement("button");
+      afterBtn.id = "cancel-tab-after";
+      afterBtn.type = "button";
+      afterBtn.textContent = "Cancel Tab After";
+      disabledRow.before(beforeBtn);
+      disabledRow.after(afterBtn);
+
+      const ce = document.createElement("x-cancel-tab-host");
+      ce.id = "cancel-tab-ce";
+      ce.setAttribute("tabindex", "0");
+      const origSetAttr = ce.setAttribute.bind(ce);
+      ce.setAttribute = (name, value) => {
+        origSetAttr(name, value);
+        if (name === "tabindex" && value === "-1") {
+          origSetAttr("tabindex", "0");
+        }
+      };
+      disabledRow.querySelector(".j3-row-content").appendChild(ce);
+      await new Promise((r) => setTimeout(r, 50));
+
+      window.__cancelTabFired = 0;
+      const cancelHandler = (event) => {
+        if (event.key === "Tab") {
+          window.__cancelTabFired += 1;
+          event.preventDefault();
+          ce.focus();
+        }
+      };
+      window.__detachCancelTab = () => beforeBtn.removeEventListener("keydown", cancelHandler);
+      beforeBtn.addEventListener("keydown", cancelHandler);
+    });
+
+    await root.locator("#cancel-tab-before").focus();
+    await expect(root.locator("#cancel-tab-before")).toBeFocused();
+    await page.keyboard.press("Tab");
+
+    const afterCancel = await page.evaluate(() => ({
+      fired: window.__cancelTabFired,
+      activeId: document.activeElement?.id ?? null,
+    }));
+    expect(afterCancel.fired).toBe(1);
+    expect(afterCancel.activeId).not.toBe("cancel-tab-ce");
+    expect(afterCancel.activeId).not.toBe("cancel-tab-after");
+
+    // Once the consumer stops canceling Tab, normal Tab traversal skips the disabled row to #cancel-tab-after.
+    await page.evaluate(() => window.__detachCancelTab());
+    await root.locator("#cancel-tab-before").focus();
+    await page.keyboard.press("Tab");
+    await expect(root.locator("#cancel-tab-after")).toBeFocused();
+  },
+);
+
+test(
+  "disabled J3ListRow traverses open shadow roots and exits a shadow-mounted disabled row on Tab and Shift+Tab (a17.2)",
+  verification({
+    component: "j3listrow",
+    category: "keyboard",
+    states: ["disabled"],
+    variants: ["J3ListRow", "shadow-dom-target", "shadow-mounted-row"],
+    note: "Chromium verification that a disabled J3ListRow redirects Tab into an immediately following enabled custom element's open shadow-DOM button (and Shift+Tab back across it), and that a disabled J3ListRow mounted inside an open shadow root redirects Tab cleanly to light-DOM controls outside.",
+  }),
+  async ({ page }) => {
+    const root = await fixture(page);
+
+    // 1. Enabled custom-element host (no tabindex, open shadow root with button) immediately after disabled row
+    await page.evaluate(async () => {
+      const disabledRow = document.getElementById("row-disabled");
+      const beforeBtn = document.createElement("button");
+      beforeBtn.id = "shadow-seq-before";
+      beforeBtn.type = "button";
+      beforeBtn.textContent = "Before shadow host";
+
+      const enabledHost = document.createElement("x-enabled-shadow-btn");
+      enabledHost.id = "shadow-seq-host";
+      const shadow = enabledHost.attachShadow({ mode: "open" });
+      const shadowBtn = document.createElement("button");
+      shadowBtn.id = "shadow-seq-btn";
+      shadowBtn.type = "button";
+      shadowBtn.textContent = "Inside open shadow";
+      shadow.appendChild(shadowBtn);
+
+      const lightAfter = document.createElement("button");
+      lightAfter.id = "shadow-seq-light-after";
+      lightAfter.type = "button";
+      lightAfter.textContent = "Light after shadow";
+
+      disabledRow.before(beforeBtn);
+      disabledRow.after(enabledHost, lightAfter);
+
+      const ce = document.createElement("x-shadow-seq-rogue");
+      ce.id = "shadow-seq-rogue";
+      ce.setAttribute("tabindex", "0");
+      const origSetAttr = ce.setAttribute.bind(ce);
+      ce.setAttribute = (name, value) => {
+        origSetAttr(name, value);
+        if (name === "tabindex" && value === "-1") {
+          origSetAttr("tabindex", "0");
+        }
+      };
+      disabledRow.querySelector(".j3-row-content").appendChild(ce);
+      await new Promise((r) => setTimeout(r, 50));
+    });
+
+    await root.locator("#shadow-seq-before").focus();
+    await expect(root.locator("#shadow-seq-before")).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(page.locator("#shadow-seq-btn")).toBeFocused();
+
+    await root.locator("#shadow-seq-light-after").focus();
+    await expect(root.locator("#shadow-seq-light-after")).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await expect(page.locator("#shadow-seq-btn")).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await expect(root.locator("#shadow-seq-before")).toBeFocused();
+
+    // 2. Disabled J3ListRow mounted INSIDE an open shadow root redirects Tab cleanly to light-DOM controls outside
+    await page.evaluate(async () => {
+      const { mountShadowDisabledRow } = await import("/tests/browser/lists.ts");
+      const section = document.getElementById("lists");
+      const outerBefore = document.createElement("button");
+      outerBefore.id = "outer-shadow-before";
+      outerBefore.type = "button";
+      outerBefore.textContent = "Outer before shadow row";
+
+      const shadowWrap = document.createElement("div");
+      shadowWrap.id = "outer-shadow-wrap";
+      const shadow = shadowWrap.attachShadow({ mode: "open" });
+      const mountEl = document.createElement("div");
+      shadow.appendChild(mountEl);
+
+      const outerAfter = document.createElement("button");
+      outerAfter.id = "outer-shadow-after";
+      outerAfter.type = "button";
+      outerAfter.textContent = "Outer after shadow row";
+
+      section.append(outerBefore, shadowWrap, outerAfter);
+      mountShadowDisabledRow(mountEl, "row-disabled-in-shadow");
+
+      const shadowRow = shadow.getElementById("row-disabled-in-shadow");
+      const ce = document.createElement("x-in-shadow-rogue");
+      ce.id = "in-shadow-rogue";
+      ce.setAttribute("tabindex", "0");
+      const origSetAttr = ce.setAttribute.bind(ce);
+      ce.setAttribute = (name, value) => {
+        origSetAttr(name, value);
+        if (name === "tabindex" && value === "-1") {
+          origSetAttr("tabindex", "0");
+        }
+      };
+      shadowRow.querySelector(".j3-row-content").appendChild(ce);
+      await new Promise((r) => setTimeout(r, 50));
+    });
+
+    await root.locator("#outer-shadow-before").focus();
+    await expect(root.locator("#outer-shadow-before")).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(root.locator("#outer-shadow-after")).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await expect(root.locator("#outer-shadow-before")).toBeFocused();
   },
 );

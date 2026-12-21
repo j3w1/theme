@@ -106,7 +106,9 @@ export default /* @__PURE__ */ defineComponent({
     let needsDeferredSync = false;
     let unmounted = false;
     let trackedDoc: Document | null = null;
+    let trackedWin: Window | null = null;
     let tabDirection: "forward" | "backward" | null = null;
+    let pendingTabEvent: KeyboardEvent | null = null;
     let tabDirectionTimer: ReturnType<typeof setTimeout> | null = null;
 
     const MAX_SYNC_PASSES = 8;
@@ -118,6 +120,7 @@ export default /* @__PURE__ */ defineComponent({
 
     function clearTabDirection(): void {
       tabDirection = null;
+      pendingTabEvent = null;
       if (tabDirectionTimer !== null) {
         clearTimeout(tabDirectionTimer);
         tabDirectionTimer = null;
@@ -125,12 +128,14 @@ export default /* @__PURE__ */ defineComponent({
     }
 
     function onDocumentKeydown(event: KeyboardEvent): void {
-      if (event.key === "Tab" && !event.altKey && !event.ctrlKey && !event.metaKey) {
+      if (event.key === "Tab" && !event.altKey && !event.ctrlKey && !event.metaKey && !event.defaultPrevented) {
         tabDirection = event.shiftKey ? "backward" : "forward";
+        pendingTabEvent = event;
         if (tabDirectionTimer !== null) clearTimeout(tabDirectionTimer);
         tabDirectionTimer = setTimeout(() => {
           tabDirectionTimer = null;
           tabDirection = null;
+          pendingTabEvent = null;
         }, 0);
       } else {
         clearTabDirection();
@@ -150,20 +155,27 @@ export default /* @__PURE__ */ defineComponent({
       if (!doc || trackedDoc === doc) return;
       detachTabTracking();
       trackedDoc = doc;
+      trackedWin = doc.defaultView ?? null;
       doc.addEventListener("keydown", onDocumentKeydown, true);
       doc.addEventListener("pointerdown", onDocumentPointerdown, true);
       doc.addEventListener("mousedown", onDocumentPointerdown, true);
       doc.addEventListener("focusin", onDocumentFocusin, false);
+      trackedWin?.addEventListener("blur", onDocumentPointerdown);
     }
 
     function detachTabTracking(): void {
       clearTabDirection();
-      if (!trackedDoc) return;
-      trackedDoc.removeEventListener("keydown", onDocumentKeydown, true);
-      trackedDoc.removeEventListener("pointerdown", onDocumentPointerdown, true);
-      trackedDoc.removeEventListener("mousedown", onDocumentPointerdown, true);
-      trackedDoc.removeEventListener("focusin", onDocumentFocusin, false);
-      trackedDoc = null;
+      if (trackedDoc) {
+        trackedDoc.removeEventListener("keydown", onDocumentKeydown, true);
+        trackedDoc.removeEventListener("pointerdown", onDocumentPointerdown, true);
+        trackedDoc.removeEventListener("mousedown", onDocumentPointerdown, true);
+        trackedDoc.removeEventListener("focusin", onDocumentFocusin, false);
+        trackedDoc = null;
+      }
+      if (trackedWin) {
+        trackedWin.removeEventListener("blur", onDocumentPointerdown);
+        trackedWin = null;
+      }
     }
 
     function cancelBurstReset(): void {
@@ -217,8 +229,6 @@ export default /* @__PURE__ */ defineComponent({
       "p, div, section, article, aside, main, nav, header, footer, blockquote, ul, ol, dl, table, figure, figcaption, details, dialog, address, pre, h1, h2, h3, h4, h5, h6";
     const NATIVELY_FOCUSABLE_SELECTOR =
       'a[href], area[href], button, input:not([type="hidden"]), select, textarea, summary, audio[controls], video[controls], iframe, object, embed, [contenteditable]:not([contenteditable="false"])';
-    const EXTERNAL_FOCUSABLE_SELECTOR =
-      'a[href], area[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), summary, audio[controls], video[controls], iframe, object, embed, [contenteditable]:not([contenteditable="false"]), [tabindex]:not([tabindex="-1"])';
 
     function hasStaticTextContainerDescendant(el: HTMLElement): boolean {
       const containers = el.querySelectorAll(STATIC_TEXT_CONTAINER_SELECTOR);
@@ -370,18 +380,33 @@ export default /* @__PURE__ */ defineComponent({
       return sawMutation;
     }
 
+    function getDeepActiveElement(startRoot: Document | ShadowRoot | null): Element | null {
+      let active = startRoot?.activeElement ?? null;
+      while (active && active.shadowRoot && active.shadowRoot.activeElement) {
+        active = active.shadowRoot.activeElement;
+      }
+      return active;
+    }
+
     function blurActiveInside(root: HTMLElement): boolean {
-      const activeEl = typeof document !== "undefined" ? document.activeElement : null;
-      if (
-        activeEl instanceof Element &&
-        activeEl !== root &&
-        root.contains(activeEl) &&
-        typeof (activeEl as HTMLElement).blur === "function"
-      ) {
-        const preMut = drainConsumerMutations();
-        (activeEl as HTMLElement).blur();
-        const postMut = drainConsumerMutations();
-        return preMut || postMut;
+      const rootNode = root.getRootNode();
+      const activeRoot: Document | ShadowRoot | null =
+        "activeElement" in rootNode ? (rootNode as Document | ShadowRoot) : root.ownerDocument;
+      const shallowActive = activeRoot?.activeElement ?? (typeof document !== "undefined" ? document.activeElement : null);
+      if (shallowActive instanceof Element && shallowActive !== root && root.contains(shallowActive)) {
+        const deepActive = getDeepActiveElement(activeRoot) ?? shallowActive;
+        const blurTarget =
+          typeof (deepActive as HTMLElement).blur === "function"
+            ? (deepActive as HTMLElement)
+            : typeof (shallowActive as HTMLElement).blur === "function"
+              ? (shallowActive as HTMLElement)
+              : null;
+        if (blurTarget) {
+          const preMut = drainConsumerMutations();
+          blurTarget.blur();
+          const postMut = drainConsumerMutations();
+          return preMut || postMut;
+        }
       }
       return false;
     }
@@ -444,7 +469,31 @@ export default /* @__PURE__ */ defineComponent({
         if (sawActionable && followUpSteps < MAX_FOLLOWUP_STEPS) {
           scheduleFallbackFollowup();
         } else {
-          if (!sawActionable) {
+          if (sawActionable) {
+            const finalControls = root.querySelectorAll<Element>(CONTROL_SELECTOR);
+            for (const el of finalControls) {
+              if (
+                el === root ||
+                quarantinedInert.has(el) ||
+                exhaustedElements.has(el) ||
+                (elementRetries.get(el) ?? 0) > 0
+              ) {
+                continue;
+              }
+              const attr = el.getAttribute("tabindex");
+              if (!savedTabindex.has(el) || attr !== "-1") {
+                savedTabindex.set(el, attr);
+              }
+              if (attr !== "-1") {
+                elementRetries.set(el, 1);
+                drainConsumerMutations();
+                el.setAttribute("tabindex", "-1");
+                drainConsumerMutations(el, "tabindex");
+              }
+            }
+            blurActiveInside(root);
+            cleanupDetached(root);
+          } else {
             followUpSteps = 0;
           }
           if (pendingToken === null) {
@@ -633,69 +682,215 @@ export default /* @__PURE__ */ defineComponent({
       }
     }
 
-    function getSequentialTabIndex(el: Element): number {
+    function parseExplicitTabIndex(el: Element): number | null {
       const tabAttr = el.getAttribute("tabindex");
-      if (tabAttr !== null) {
-        const parsed = Number.parseInt(tabAttr.trim(), 10);
-        if (!Number.isNaN(parsed)) return parsed;
-        return el.matches(NATIVELY_FOCUSABLE_SELECTOR) ? 0 : -1;
-      }
+      if (tabAttr === null) return null;
+      const parsed = Number.parseInt(tabAttr.trim(), 10);
+      return Number.isNaN(parsed) ? null : parsed;
+    }
+
+    function getSequentialTabIndex(el: Element): number {
+      const explicit = parseExplicitTabIndex(el);
+      if (explicit !== null) return explicit;
       return el.matches(NATIVELY_FOCUSABLE_SELECTOR) ? 0 : -1;
     }
 
-    function isFocusableCandidate(el: Element, root: HTMLElement): boolean {
-      if (root.contains(el)) return false;
+    function isSubtreeHiddenOrInert(el: Element): boolean {
+      if (el.hasAttribute("inert") || (el as HTMLElement).inert === true || el.hasAttribute("hidden")) return true;
+      if (typeof getComputedStyle === "function" && getComputedStyle(el).display === "none") return true;
+      return false;
+    }
+
+    function isSelfFocusableCandidate(el: Element, explicitTab: number | null): boolean {
       if (typeof (el as HTMLElement).focus !== "function") return false;
-      if (getSequentialTabIndex(el) < 0) return false;
-      if (el.matches(":disabled, [inert], [inert] *, [hidden], [hidden] *")) return false;
+      const tabIndex = explicitTab !== null ? explicitTab : el.matches(NATIVELY_FOCUSABLE_SELECTOR) ? 0 : -1;
+      if (tabIndex < 0) return false;
+      if (el.tagName === "INPUT" && (el as HTMLInputElement).type === "hidden") return false;
+      if (el.matches(":disabled")) return false;
       if (typeof getComputedStyle === "function") {
-        const ownCs = getComputedStyle(el);
-        if (ownCs.visibility === "hidden" || ownCs.visibility === "collapse") return false;
-        let cur: Element | null = el;
-        while (cur) {
-          if (getComputedStyle(cur).display === "none") return false;
-          cur = cur.parentElement;
-        }
+        const vis = getComputedStyle(el).visibility;
+        if (vis === "hidden" || vis === "collapse") return false;
       }
       return true;
     }
 
-    function compareSequentialOrder(
-      a: { el: Element; tabIndex: number },
-      b: { el: Element; tabIndex: number },
-    ): number {
-      const aPos = a.tabIndex > 0;
-      const bPos = b.tabIndex > 0;
-      if (aPos !== bPos) return aPos ? -1 : 1;
-      if (aPos && bPos && a.tabIndex !== b.tabIndex) return a.tabIndex - b.tabIndex;
-      if (a.el === b.el) return 0;
-      const pos = a.el.compareDocumentPosition(b.el);
-      if ((pos & 4) !== 0) return -1;
-      if ((pos & 2) !== 0) return 1;
-      return 0;
+    function isHiddenByIntermediateSlot(node: Node, targetSlot: HTMLSlotElement): boolean {
+      if (!(node instanceof Element)) return false;
+      let slot = node.assignedSlot;
+      while (slot && slot !== targetSlot) {
+        if (isSubtreeHiddenOrInert(slot)) return true;
+        slot = slot.assignedSlot;
+      }
+      return false;
     }
 
     function findExternalFocusable(root: HTMLElement, target: Element, direction: 1 | -1): Element | null {
-      const rootNode = root.getRootNode();
-      const queryRoot: Document | ShadowRoot =
-        (typeof Document !== "undefined" && rootNode instanceof Document) ||
-        (typeof ShadowRoot !== "undefined" && rootNode instanceof ShadowRoot)
-          ? rootNode
-          : root.ownerDocument;
-      const raw = queryRoot.querySelectorAll<Element>(EXTERNAL_FOCUSABLE_SELECTOR);
-      const valid: Element[] = [];
-      const radioGroups = new Map<HTMLFormElement | Document | ShadowRoot, Map<string, HTMLInputElement[]>>();
+      const rootAncestors = new Set<Node>();
+      const ancestorQueue: Node[] = [root];
+      let topRoot: Document | ShadowRoot | Element = root.ownerDocument;
+      while (ancestorQueue.length > 0) {
+        const node = ancestorQueue.pop()!;
+        if (node instanceof Element && node.assignedSlot && !rootAncestors.has(node.assignedSlot)) {
+          rootAncestors.add(node.assignedSlot);
+          ancestorQueue.push(node.assignedSlot);
+        }
+        const parent = node.parentNode;
+        if (parent) {
+          if (!rootAncestors.has(parent)) {
+            rootAncestors.add(parent);
+            if (typeof Document !== "undefined" && parent instanceof Document) {
+              topRoot = parent;
+            } else {
+              ancestorQueue.push(parent);
+            }
+          }
+        } else if (typeof ShadowRoot !== "undefined" && node instanceof ShadowRoot) {
+          if (node.host && !rootAncestors.has(node.host)) {
+            rootAncestors.add(node.host);
+            ancestorQueue.push(node.host);
+          } else if (!node.host) {
+            topRoot = node;
+          }
+        } else if (node !== root && node instanceof Element && topRoot === root.ownerDocument && !root.isConnected) {
+          topRoot = node;
+        }
+      }
 
-      for (const el of raw) {
-        if (!isFocusableCandidate(el, root)) continue;
-        valid.push(el);
+      const targetTab = Math.max(0, getSequentialTabIndex(target));
+      const visited = new Set<Element>();
+
+      type SeqLeaf = { el: Element; isAnchor: boolean };
+      type ScopeItem = { tabIndex: number; order: number; entries: SeqLeaf[] };
+
+      function collectScope(nodes: Iterable<Node>): SeqLeaf[] {
+        const items: ScopeItem[] = [];
+
+        function walkNode(node: Node): void {
+          if (!(node instanceof Element) || visited.has(node)) return;
+          visited.add(node);
+
+          if (node === root) {
+            items.push({ tabIndex: targetTab, order: items.length, entries: [{ el: root, isAnchor: true }] });
+            return;
+          }
+
+          const isAncestorOfRoot = rootAncestors.has(node);
+          if (!isAncestorOfRoot && isSubtreeHiddenOrInert(node)) return;
+
+          const inShadow = typeof ShadowRoot !== "undefined" && node.getRootNode() instanceof ShadowRoot;
+          if (
+            inShadow &&
+            typeof HTMLSlotElement !== "undefined" &&
+            node instanceof HTMLSlotElement &&
+            typeof node.assignedNodes === "function"
+          ) {
+            const assigned = node.assignedNodes({ flatten: true });
+            const slotChildren: Node[] =
+              assigned.length > 0
+                ? assigned.filter(
+                    (child) =>
+                      child === root || rootAncestors.has(child) || !isHiddenByIntermediateSlot(child, node),
+                  )
+                : Array.from(node.childNodes);
+            const slotEntries = collectScope(slotChildren);
+            if (slotEntries.length > 0) {
+              items.push({ tabIndex: 0, order: items.length, entries: slotEntries });
+            }
+            return;
+          }
+
+          const shadow = node.shadowRoot;
+          if (shadow) {
+            const explicitTab = parseExplicitTabIndex(node);
+            if (shadow.delegatesFocus && explicitTab !== null && explicitTab < 0 && !isAncestorOfRoot) {
+              return;
+            }
+            const shadowEntries = collectScope(shadow.childNodes);
+            const hostEntries: SeqLeaf[] = [];
+            if (!shadow.delegatesFocus && isSelfFocusableCandidate(node, explicitTab)) {
+              hostEntries.push({ el: node, isAnchor: false });
+            }
+            for (const entry of shadowEntries) {
+              hostEntries.push(entry);
+            }
+            if (hostEntries.length > 0) {
+              const scopeTab = explicitTab !== null && explicitTab > 0 ? explicitTab : 0;
+              items.push({ tabIndex: scopeTab, order: items.length, entries: hostEntries });
+            }
+            return;
+          }
+
+          const explicitTab = parseExplicitTabIndex(node);
+          if (isSelfFocusableCandidate(node, explicitTab)) {
+            items.push({
+              tabIndex: explicitTab !== null ? explicitTab : 0,
+              order: items.length,
+              entries: [{ el: node, isAnchor: false }],
+            });
+          }
+
+          if (
+            typeof HTMLDetailsElement !== "undefined" &&
+            node instanceof HTMLDetailsElement &&
+            !node.open
+          ) {
+            let firstSummary: Element | null = null;
+            for (const child of node.children) {
+              if (!firstSummary && child.tagName === "SUMMARY") {
+                firstSummary = child;
+                walkNode(child);
+              } else if (child === root || rootAncestors.has(child)) {
+                walkNode(child);
+              }
+            }
+            return;
+          }
+
+          for (const child of node.children) {
+            walkNode(child);
+          }
+        }
+
+        for (const n of nodes) {
+          walkNode(n);
+        }
+
+        items.sort((a, b) => {
+          const aPos = a.tabIndex > 0;
+          const bPos = b.tabIndex > 0;
+          if (aPos !== bPos) return aPos ? -1 : 1;
+          if (aPos && bPos && a.tabIndex !== b.tabIndex) return a.tabIndex - b.tabIndex;
+          return a.order - b.order;
+        });
+
+        const result: SeqLeaf[] = [];
+        for (const item of items) {
+          for (const entry of item.entries) {
+            result.push(entry);
+          }
+        }
+        return result;
+      }
+
+      const startNodes: Node[] =
+        typeof Document !== "undefined" && topRoot instanceof Document
+          ? topRoot.documentElement
+            ? [topRoot.documentElement]
+            : Array.from(topRoot.children)
+          : Array.from(topRoot.childNodes);
+
+      const allEntries = collectScope(startNodes);
+      const radioGroups = new Map<HTMLFormElement | Node, Map<string, HTMLInputElement[]>>();
+      for (const entry of allEntries) {
+        if (entry.isAnchor) continue;
+        const el = entry.el;
         if (
           typeof HTMLInputElement !== "undefined" &&
           el instanceof HTMLInputElement &&
           el.type === "radio" &&
           el.name !== ""
         ) {
-          const scope: HTMLFormElement | Document | ShadowRoot = el.form ?? queryRoot;
+          const scope: HTMLFormElement | Node = el.form ?? el.getRootNode();
           let byName = radioGroups.get(scope);
           if (!byName) {
             byName = new Map<string, HTMLInputElement[]>();
@@ -722,8 +917,9 @@ export default /* @__PURE__ */ defineComponent({
         }
       }
 
-      const items: Array<{ el: Element; tabIndex: number; isAnchor: boolean }> = [];
-      for (const el of valid) {
+      const filtered = allEntries.filter((entry) => {
+        if (entry.isAnchor) return true;
+        const el = entry.el;
         if (
           typeof HTMLInputElement !== "undefined" &&
           el instanceof HTMLInputElement &&
@@ -731,20 +927,16 @@ export default /* @__PURE__ */ defineComponent({
           el.name !== "" &&
           !allowedRadios.has(el)
         ) {
-          continue;
+          return false;
         }
-        items.push({ el, tabIndex: getSequentialTabIndex(el), isAnchor: false });
-      }
+        return true;
+      });
 
-      const targetTab = Math.max(0, getSequentialTabIndex(target));
-      const anchor = { el: root as Element, tabIndex: targetTab, isAnchor: true };
-      items.push(anchor);
-      items.sort(compareSequentialOrder);
-
-      const anchorIndex = items.indexOf(anchor);
+      const anchorIndex = filtered.findIndex((entry) => entry.isAnchor);
+      if (anchorIndex < 0) return null;
       const nextIndex = anchorIndex + direction;
-      if (nextIndex < 0 || nextIndex >= items.length) return null;
-      return items[nextIndex].el;
+      if (nextIndex < 0 || nextIndex >= filtered.length) return null;
+      return filtered[nextIndex].el;
     }
 
     function onDisabledFocusin(event: FocusEvent): void {
@@ -754,6 +946,7 @@ export default /* @__PURE__ */ defineComponent({
       if (!root || !target || target === root) return;
 
       const activeTab = tabDirection;
+      const tabEvent = pendingTabEvent;
       clearTabDirection();
       const targetTabAttr = target.getAttribute("tabindex");
       const targetNegTab =
@@ -761,7 +954,7 @@ export default /* @__PURE__ */ defineComponent({
         !Number.isNaN(Number.parseInt(targetTabAttr.trim(), 10)) &&
         Number.parseInt(targetTabAttr.trim(), 10) < 0;
 
-      if (activeTab !== null && !targetNegTab) {
+      if (activeTab !== null && tabEvent !== null && !tabEvent.defaultPrevented && !targetNegTab) {
         const direction: 1 | -1 = activeTab === "forward" ? 1 : -1;
         const next = findExternalFocusable(root, target, direction);
         if (next) {
@@ -769,14 +962,25 @@ export default /* @__PURE__ */ defineComponent({
           const rootNode = root.getRootNode();
           const activeRoot: Document | ShadowRoot =
             "activeElement" in rootNode ? (rootNode as Document | ShadowRoot) : root.ownerDocument;
-          if (root.contains(activeRoot.activeElement) && typeof (target as HTMLElement).blur === "function") {
-            (target as HTMLElement).blur();
+          if (root.contains(activeRoot.activeElement)) {
+            const deepActive = getDeepActiveElement(activeRoot);
+            if (deepActive && typeof (deepActive as HTMLElement).blur === "function") {
+              (deepActive as HTMLElement).blur();
+            } else if (typeof (target as HTMLElement).blur === "function") {
+              (target as HTMLElement).blur();
+            }
           }
           return;
         }
       }
 
-      if (typeof (target as HTMLElement).blur === "function") {
+      const rootNode = root.getRootNode();
+      const activeRoot: Document | ShadowRoot =
+        "activeElement" in rootNode ? (rootNode as Document | ShadowRoot) : root.ownerDocument;
+      const deepActive = root.contains(activeRoot.activeElement) ? getDeepActiveElement(activeRoot) : null;
+      if (deepActive && typeof (deepActive as HTMLElement).blur === "function") {
+        (deepActive as HTMLElement).blur();
+      } else if (typeof (target as HTMLElement).blur === "function") {
         (target as HTMLElement).blur();
       }
     }

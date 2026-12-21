@@ -257,3 +257,21 @@ createApp({
 })
   .use(UI)
   .mount(target);
+
+export function mountShadowDisabledRow(mountTarget: HTMLElement, id = "row-disabled-in-shadow"): () => void {
+  const app = createApp({
+    setup() {
+      return () =>
+        h(J3Provider, null, () =>
+          h(J3ListRow, {
+            id,
+            title: "Shadow-mounted locked row",
+            meta: "Inside open shadow root",
+            disabled: true,
+          }),
+        );
+    },
+  }).use(UI);
+  app.mount(mountTarget);
+  return () => app.unmount();
+}
