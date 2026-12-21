@@ -736,6 +736,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-danger`
 - `--color-v5-disabled-border`
 - `--color-v5-focus`
+- `--color-v5-green`
 - `--color-v5-heading`
 - `--color-v5-hint`
 - `--color-v5-hover`
@@ -766,8 +767,11 @@ Import from `@j3w1/ui`.
 - `--v5-size-control-padding`
 - `--v5-size-hair`
 - `--v5-size-space-6`
+- `--v5-size-space-8`
 - `--v5-state-disabled-opacity`
+- `--v5-type-font-caption`
 - `--v5-type-font-ui`
+- `--v5-type-mono`
 
 ## Related
 
@@ -2280,20 +2284,28 @@ Import from `@j3w1/ui`.
 
 - `--color-v5-active`
 - `--color-v5-bright`
+- `--color-v5-canvas`
 - `--color-v5-code-surface`
 - `--color-v5-danger`
 - `--color-v5-edge`
+- `--color-v5-focus`
 - `--color-v5-green`
 - `--color-v5-hairline`
 - `--color-v5-heading`
+- `--color-v5-line`
 - `--color-v5-rose`
 - `--color-v5-text`
 - `--font-weight-regular`
+- `--v5-motion-motion-ease`
 - `--v5-motion-motion-fast`
 - `--v5-size-control-height`
+- `--v5-size-control-icon-gap`
 - `--v5-size-hair`
 - `--v5-size-space-6`
+- `--v5-size-space-8`
+- `--v5-type-font-caption`
 - `--v5-type-font-panel`
+- `--v5-type-font-ui`
 - `--v5-type-mono`
 
 ## Related
@@ -5394,6 +5406,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-line`
 - `--color-v5-muted`
 - `--color-v5-selected`
+- `--color-v5-structure`
 - `--color-v5-text`
 - `--font-weight-bold`
 - `--font-weight-regular`
@@ -5406,6 +5419,7 @@ Import from `@j3w1/ui`.
 - `--v5-size-option-inset`
 - `--v5-size-space-2`
 - `--v5-size-space-4`
+- `--v5-size-space-6`
 - `--v5-size-space-8`
 - `--v5-state-disabled-opacity`
 - `--v5-type-font-caption`
@@ -10830,7 +10844,287 @@ Import from `@j3w1/ui/docs`.
 
 ## Related
 
-- J3PageActions
+- [J3PageActions](https://j3w1.github.io/theme/components/j3pageactions/)
+- J3ApiTable
+- J3DosAndDonts
+
+# @j3w1/ui 5.0.0-alpha.0 — J3DocsSearch
+
+Theme 5.0.0-alpha.0 · Docs kit > Navigation
+
+[Documentation](https://j3w1.github.io/theme/components/j3docssearch/)
+
+Find an app guide by its name or task.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3DocsSearch } from "@j3w1/ui/docs";
+
+const open = ref(false);
+const items = [
+  { label: "Tokens", group: "Foundations", details: "Colours, typography and spacing" },
+  { label: "J3Button", group: "Components", details: "Actions and forms" },
+];
+</script>
+
+<template>
+  <J3DocsSearch v-model:open="open" :items="items" title="Search docs" />
+</template>
+```
+
+## Usage
+
+Keep the current page open until the reader selects a result.
+
+### On phones
+
+The search palette fills the screen with the query above scrollable results.
+
+## States
+
+- No entries
+
+## Keyboard
+
+Tab reaches the Search trigger button, and Ctrl+K or Cmd+K toggles J3CommandPalette from anywhere on the page. Enter or Space on the trigger opens J3CommandPalette and focuses its search combobox; ArrowUp, ArrowDown and Enter choose a result while Home and End move the query caret, and Escape closes the palette and restores focus to the opener (or the trigger when opened from the document body). The trigger draws J3Button's 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only.
+
+## Accessibility
+
+Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components. Pairs a display: contents wrapper holding a 32 px secondary J3Button trigger (width min(220 px, 100 %), leading search icon, "Search" label and trailing quiet J3Kbd "Ctrl K" cap) with J3CommandPalette for searchable documentation entries. The trigger carries aria-label set to title (default "Search docs"), matching the palette dialog heading. open supports controlled v-model:open or uncontrolled internal state; select forwards the chosen entry while keeping the current page open until the caller navigates. Selection follows the provider and defaults to off for chrome.
+
+## Focus ring
+
+- The Search trigger button (opens J3CommandPalette): J3Button's ring.
+
+## API
+
+Import from `@j3w1/ui/docs`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `items` | `readonly J3CommandPaletteItem[]` | No | — |
+| `open` | `boolean` | No | — |
+| `title` | `string` | No | `"Search docs"` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `item` | `scope: { item: J3CommandPaletteItem }` |
+
+| Event | Payload |
+| --- | --- |
+| `update:open` | `open: boolean` |
+| `select` | `item: J3CommandPaletteItem` |
+
+## Tokens
+
+- `--v5-size-control-icon-gap`
+- `--v5-size-control-padding`
+
+## Related
+
+- J3DocsLayout
+- J3DocsOutline
+- [J3VersionSwitch](https://j3w1.github.io/theme/components/j3versionswitch/)
+
+# @j3w1/ui 5.0.0-alpha.0 — J3VersionSwitch
+
+Theme 5.0.0-alpha.0 · Docs kit > Navigation
+
+[Documentation](https://j3w1.github.io/theme/components/j3versionswitch/)
+
+Choose a documentation release from a compact menu.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { computed, ref } from "vue";
+import { J3VersionSwitch, type J3VersionOptionObject } from "@j3w1/ui/docs";
+
+const releases = [
+  { id: "latest", short: "5.0", label: "5.0 · latest" },
+  { id: "previous", short: "2.1", label: "2.1 · archive" },
+];
+
+const selectedId = ref("latest");
+const current = computed(() => releases.find((r) => r.id === selectedId.value)?.short ?? "5.0");
+const options = computed(() =>
+  releases.map((r) => ({ id: r.id, label: r.label, checked: r.id === selectedId.value })),
+);
+
+function onSelect(option: J3VersionOptionObject): void {
+  if (option.id) selectedId.value = option.id;
+}
+</script>
+
+<template>
+  <J3VersionSwitch :label="current" :options="options" @select="onSelect" />
+</template>
+```
+
+## Usage
+
+Show the current version in the trigger and label archived releases.
+
+### On phones
+
+Choose another release from the bottom sheet.
+
+## States
+
+- Archive
+
+## Keyboard
+
+Tab reaches the version trigger button. Enter, Space, ArrowDown or ArrowUp opens the J3Menu popover (or bottom sheet on coarse pointers), Arrow keys move across releases, Enter or Space selects a release, and Escape closes the menu and restores focus to the trigger. The trigger draws J3Button's 1 px solid v5 focus ring 2 px outside its edge and menu items draw J3Menu's 1 px inset ring, on keyboard focus only.
+
+## Accessibility
+
+Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components. Wraps J3Menu in a compact version-chip shell (min-height 18 px, 0 6 px padding, 1 px v5 line frame, v5 bright caption text) showing the active release label (falling back to "Version" when label is omitted so the trigger always has an accessible name) and listing available releases with optional id, href, disabled and checked flags. Unsafe href schemes, network-path URLs and raw C0/C1 control characters are stripped at the wrapper boundary before menu rendering or option-slot exposure, and checked releases append visually hidden " (current version)" text so current-release state is exposed independently of label text. select emits the normalized release option with its preserved id; open supports controlled v-model:open or uncontrolled state. Selection follows the provider and defaults to off for chrome.
+
+## Focus ring
+
+- The version switch trigger button (opens J3Menu): J3Button's ring.
+
+## API
+
+Import from `@j3w1/ui/docs`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | No | — |
+| `options` | `readonly J3VersionOption[]` | No | — |
+| `open` | `boolean` | No | — |
+| `disabled` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `option` | `scope: { option: J3VersionOptionObject; disabled: boolean }` |
+
+| Event | Payload |
+| --- | --- |
+| `select` | `option: J3VersionOptionObject` |
+| `update:open` | `open: boolean` |
+
+## Tokens
+
+- `--color-v5-bright`
+- `--color-v5-line`
+- `--color-v5-structure`
+- `--color-v5-text`
+- `--v5-size-hair`
+- `--v5-size-space-6`
+- `--v5-type-font-caption`
+
+## Related
+
+- J3DocsLayout
+- J3DocsOutline
+- [J3DocsSearch](https://j3w1.github.io/theme/components/j3docssearch/)
+
+# @j3w1/ui 5.0.0-alpha.0 — J3PageActions
+
+Theme 5.0.0-alpha.0 · Docs kit > Page content
+
+[Documentation](https://j3w1.github.io/theme/components/j3pageactions/)
+
+Copy a page, read its Markdown or propose an edit.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3PageActions } from "@j3w1/ui/docs";
+
+const markdown = ref(false);
+const text = "# Welcome\n\nCopy or read this page as Markdown.";
+</script>
+
+<template>
+  <J3PageActions
+    :text="text"
+    :markdown="markdown"
+    edit-href="https://github.com/j3w1/theme/edit/v5/README.md"
+    playground="playground-j3status"
+    @toggle="(next) => { markdown = next; }"
+  />
+</template>
+```
+
+## Usage
+
+Offer edit and playground links only when they have a destination.
+
+### On phones
+
+Copy and Read stay visible. In a narrow header, the edit and Playground links move into the More menu.
+
+## States
+
+- Read only
+- Markdown open
+
+## Keyboard
+
+Tab reaches Copy page as Markdown, View as Markdown (or View page), and when present Edit on GitHub and Open in Playground in source order. Inside a narrow page-actions container (540 px or narrower), Edit on GitHub and Open in Playground move into the More page actions J3Menu button, which opens with Enter, Space, ArrowDown or ArrowUp and closes with Escape. Buttons draw J3Button's 1 px solid v5 focus ring 2 px outside their edge and links draw a 1 px solid v5 focus ring 2 px outside their edge, on keyboard focus only.
+
+## Accessibility
+
+Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components. Composes J3CopyButton (24 px framed chip with show-label), a secondary J3Button toggle carrying aria-pressed for Markdown view (emitting toggle with the next boolean state and syncing with the markdown prop), an optional Edit on GitHub anchor and an optional Open in Playground anchor both validated against raw C0/C1 control characters, network paths and the shared safe URL allowlist (omitted when refused; external http(s) destinations open in a new tab with rel="noopener noreferrer" and visually hidden " (opens in new tab)" text in both wide and narrow layouts, with the external arrow glyph shown on wide links), and a 24 x 24 px More page actions J3Menu revealed under @container page-actions (max-width: 540px). On coarse pointers (pointer: coarse), labels shorten to "Copy Markdown", "Read Markdown" and "Playground" while keeping Copy and Read visible. Reduced motion suppresses chip colour and border transitions. Selection follows the provider and defaults to off for chrome.
+
+## Focus ring
+
+- The Copy page as Markdown button: J3Button's ring.
+- The View as Markdown / View page toggle button: J3Button's ring.
+- The Edit on GitHub link (when editHref is set): 1 px solid v5 focus red, 2 px outside its edge.
+- The Open in Playground link (when playground is set): 1 px solid v5 focus red, 2 px outside its edge.
+
+## API
+
+Import from `@j3w1/ui/docs`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `text` | `string` | No | — |
+| `markdown` | `boolean` | No | `false` |
+| `editHref` | `string` | No | — |
+| `playground` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `toggle` | `markdown: boolean` |
+| `copy` | `text: string` |
+
+## Tokens
+
+- `--color-v5-active`
+- `--color-v5-canvas`
+- `--color-v5-focus`
+- `--color-v5-green`
+- `--color-v5-heading`
+- `--color-v5-line`
+- `--color-v5-text`
+- `--font-weight-regular`
+- `--v5-motion-motion-ease`
+- `--v5-motion-motion-fast`
+- `--v5-size-control-icon-gap`
+- `--v5-size-hair`
+- `--v5-size-link-icon-gap`
+- `--v5-size-space-8`
+- `--v5-type-font-caption`
+- `--v5-type-font-ui`
+- `--v5-type-mono`
+
+## Related
+
+- [J3ExampleFrame](https://j3w1.github.io/theme/components/j3exampleframe/)
 - J3ApiTable
 - J3DosAndDonts
 
