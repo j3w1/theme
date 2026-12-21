@@ -381,6 +381,19 @@ test("packages/ui/src/styles/index.css uses @layer j3.* in order, .j3- prefixes 
   assert.deepEqual(literals, [], `source stylesheet must not contain raw colour literals: ${literals.join(", ")}`);
 });
 
+test("the shared privacy guard is opt-in and keeps unhydrated markup in layout", async () => {
+  const css = await readText("packages/ui/src/styles/base.css");
+  const tree = postcss.parse(css);
+  const selector = '[data-j3-privacy="1"] .j3-private-until-hydrated:not([data-j3-hydrated="1"])';
+  const rules = [];
+  tree.walkRules((rule) => {
+    if (rule.selector === selector) rules.push(rule);
+  });
+  assert.equal(rules.length, 1);
+  assert.equal(rules[0].parent.params, "j3.base");
+  assert.deepEqual(rules[0].nodes.map(({ prop, value }) => [prop, value]), [["visibility", "hidden"]]);
+});
+
 test("generated token stylesheets are fully layered inside @layer j3.tokens", async () => {
   for (const rel of ["exports/tokens.css", "site/src/styles/tokens.generated.css"]) {
     const css = await readText(rel);

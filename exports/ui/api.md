@@ -2002,6 +2002,104 @@ Import from `@j3w1/ui`.
 | `toBlob` | — | `Promise<Blob \| null>` |
 | `toSVG` | — | `string` |
 
+## J3DocumentGallery
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `items` | `readonly J3DocumentGalleryItem[]` | No | — |
+| `selected` | `readonly string[]` | No | — |
+| `view` | `"grid" \| "list"` | No | `"grid"` |
+| `height` | `number` | No | `420` |
+| `label` | `string` | No | `"Document gallery"` |
+| `loading` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:selected` | `ids: string[]` |
+| `update:view` | `view: J3DocumentCardView` |
+| `open` | `item: J3DocumentGalleryItem` |
+| `bulk` | `payload: J3DocumentGalleryBulkPayload` |
+| `retry` | — |
+
+## J3DocumentCard
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `id` | `string` | No | — |
+| `type` | `string` | No | `"PDF"` |
+| `title` | `string` | No | `"Document"` |
+| `parties` | `string` | No | — |
+| `date` | `string` | No | — |
+| `account` | `string` | No | — |
+| `amount` | `number` | No | — |
+| `currency` | `string` | No | `"USD"` |
+| `status` | `J3StatusState` | No | `"ok"` |
+| `statusLabel` | `string` | No | — |
+| `supersededBy` | `string` | No | — |
+| `thumb` | `string` | No | — |
+| `redacted` | `boolean` | No | `true` |
+| `selected` | `boolean` | No | `false` |
+| `active` | `boolean` | No | `false` |
+| `view` | `"grid" \| "list"` | No | `"grid"` |
+| `query` | `string` | No | — |
+| `loading` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `open` | `id: string \| undefined` |
+| `select` | `id: string \| undefined` |
+
+## J3FileBrowser
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `items` | `readonly J3TreeItem[]` | No | — |
+| `modelValue` | `string \| number` | No | — |
+| `expanded` | `readonly (string \| number)[]` | No | — |
+| `places` | `readonly J3FileBrowserPlace[]` | No | — |
+| `treeLabel` | `string` | No | — |
+| `footer` | `string` | No | — |
+| `explorer` | `boolean` | No | `false` |
+| `tabs` | `readonly J3FileBrowserTab[]` | No | — |
+| `path` | `readonly J3FileBrowserPathSegment[]` | No | — |
+| `rows` | `readonly J3FileBrowserRow[]` | No | — |
+| `selected` | `string \| number` | No | — |
+| `pinned` | `readonly J3FileBrowserPlace[]` | No | — |
+| `total` | `number` | No | — |
+| `clipboard` | `boolean` | No | `false` |
+| `canBack` | `boolean` | No | `true` |
+| `canForward` | `boolean` | No | `false` |
+| `canUp` | `boolean` | No | — |
+| `currentPlace` | `string` | No | — |
+| `stack` | `boolean` | No | `true` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `detail` | `scope: { id: string \| number \| undefined }` |
+| `bar` | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `value: string \| number` |
+| `update:expanded` | `keys: Array<string \| number>` |
+| `open` | `item: J3TreeItem \| J3FileBrowserRow` |
+| `place` | `place: J3FileBrowserPlace` |
+| `update:selected` | `id: string \| number` |
+| `command` | `name: string` |
+| `navigate` | `target: J3FileBrowserPathSegment` |
+| `tab` | `tab: J3FileBrowserTab` |
+| `close-tab` | `tab: J3FileBrowserTab` |
+
 ## J3Code
 
 Import from `@j3w1/ui`.
