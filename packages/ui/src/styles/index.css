@@ -102,6 +102,7 @@
 @import "./components/j3barcodelabel.css";
 @import "./components/j3documentcard.css";
 @import "./components/j3documentgallery.css";
+@import "./components/j3filebrowser.css";
 /* C6 components (C5/C6 coordinator): each in its own @layer j3.components block. */
 @import "./components/j3code.css";
 @import "./components/j3diffview.css";
