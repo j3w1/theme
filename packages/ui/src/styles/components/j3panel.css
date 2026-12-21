@@ -1,4 +1,4 @@
-/* J3Panel: a framed section from v1.38 (components stylesheet lines 16, 22-25 and layout.js panel()). Content with a
+/* J3Panel: a framed section from v1.38 (components stylesheet lines 16, 22-25 and layout script panel()). Content with a
    fixed height scrolls through v-j3-scroll: the browser's bar shows until the directive mounts. */
 @layer j3.components {
   .j3-panel {

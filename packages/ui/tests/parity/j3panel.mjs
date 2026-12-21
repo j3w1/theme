@@ -7,8 +7,8 @@
 // 1.384615rem), which the panel inherits. The kit fixture applies both for the viewport, measured in Chromium on the
 // pinned page (the same at every DPR and text scale).
 //
-// Both sides draw the count as a J3Badge between the title and the actions; the two J3DataRow rows are not ported, so
-// they are not listed. Parts are selected by structure, which both sides share: the header, its title, count badge and
+// Both sides draw the count as a J3Badge between the title and the actions and the two J3ListRow records in the body
+// (A25 2D / A28). Parts are selected by structure, which both sides share: the header, its title, count badge and
 // actions box, the footer and its button.
 const live = "#example .example-frame > .usage-spec > .j3-panel";
 const kit = "#parity-panel";

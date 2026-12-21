@@ -61,6 +61,7 @@ test("UI API tables and catalogue regenerate together and report drift without w
     "J3Chart",
     "J3ListRow", "J3ActivityRow",
     "J3Sparkline",
+    "J3StackBar", "J3Gauge", "J3Latency",
     // C5 components (C5 coordinator).
     "J3PlatformMark",
     "J3BarcodeLabel",

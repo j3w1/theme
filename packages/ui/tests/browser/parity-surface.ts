@@ -1,5 +1,5 @@
 import { createApp, h, nextTick, type VNode } from "vue";
-import UI, { J3Button, J3Card, J3Panel, J3Provider } from "../../src/index";
+import UI, { J3Button, J3Card, J3ListRow, J3Panel, J3Provider } from "../../src/index";
 
 // The kit side of the v1.38 parity tool (scripts/tooling/parity.mjs) for J3Panel and J3Card (packages/ui/tests/parity/
 // j3panel.mjs and j3card.mjs); no spec imports it. parity.ts mounts a component with one default-slot string; the v1.38
@@ -52,9 +52,15 @@ if (typeof title !== "string") throw new Error("parity-surface.ts needs the copi
 let content: () => VNode[];
 if (input.component === "J3Panel") {
   if (typeof footer !== "string") throw new Error("parity-surface.ts needs J3Panel's footer button label");
-  // The v1.38 panel's count badge is forwarded to J3PageHeader (J3Badge); its two J3DataRow rows are not ported.
+  // v1.38's live J3Panel example holds count via J3PageHeader (J3Badge), two J3ListRow records (A25 2D / A28), and a footer J3Button.
   content = () => [h("div", { style: { width: widthOf(cell) } }, [
-    h(J3Panel, props, { footer: () => h(J3Button, null, () => footer) }),
+    h(J3Panel, props, {
+      default: () => [
+        h(J3ListRow, { title: "Labels", value: "18" }),
+        h(J3ListRow, { title: "Receipts", value: "8" }),
+      ],
+      footer: () => h(J3Button, null, () => footer),
+    }),
   ])];
 } else {
   if (typeof text !== "string" || typeof action !== "string") throw new Error("parity-surface.ts needs J3Card's copied text and actions");
