@@ -1,6 +1,6 @@
 {
   "component": "j3menu",
-  "note": "Machine-readable real status for the 80 J3Menu parity matrix captures that scripts/tooling/parity.mjs reports as raw FAILs because the tool has no exclusion or placement-proof status (parity.mjs:118, 469-471, 568-577; parity-lib.mjs:1129-1140, 1307, 1685-1713). None of these captures are counted as passing.",
+  "note": "Machine-readable real status for the 80 J3Menu parity matrix captures that scripts/tooling/parity.mjs reports as raw FAILs because the tool has no exclusion or placement-proof status (parity.mjs:118, 469-471, 568-577; parity-lib.mjs:1129-1140, 1307, 1685-1713). None of these captures are counted as passing. The classified A99 companion for any hosted parity report is generated from this manifest by `node packages/ui/tests/parity/tools/classified-report.mjs --component j3menu --report <dir-or-zip> --exclusions packages/ui/tests/parity/j3menu-exclusions.json --markdown`; it lists these 80 captures apart under their rulings, and the companion for each delivered head is published on its pull request.",
   "totalNonMatrixComparable": 80,
   "countedAsPassing": 0,
   "groups": [
