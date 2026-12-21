@@ -125,12 +125,15 @@ const rootAttrs = computed(() => {
   return out;
 });
 
+const HEX_INPUT_PATTERN = "#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?";
+
 const controlAttrs = computed(() => {
   const out: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(rawAttrs)) {
     if (key === "class" || key === "style" || key === "name" || key.startsWith("data-")) continue;
     out[key] = value;
   }
+  out.pattern = !isComposing.value && !isDisabled.value && !props.readonly ? HEX_INPUT_PATTERN : undefined;
   return out;
 });
 
@@ -290,7 +293,6 @@ function outerInputEl(): HTMLInputElement | null {
   ) ?? null;
 }
 
-const HEX_INPUT_PATTERN = "#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?";
 const resetTick = ref(0);
 watch(resetTick, () => {});
 
@@ -836,7 +838,6 @@ defineExpose<J3ColorFieldMethods>({ focus });
         :model-value="draft"
         :label="field ? undefined : (label || 'Colour')"
         :placeholder="placeholder || '#rrggbb'"
-        :pattern="!isComposing && !isDisabled && !readonly ? HEX_INPUT_PATTERN : undefined"
         :disabled="isDisabled"
         :readonly="readonly"
         :required="isRequired || (!isComposing && hasValidModel && draft === '')"
