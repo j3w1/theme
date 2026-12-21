@@ -1,17 +1,14 @@
 name: rc-site-quality
 
 # Release-candidate site quality job (Theme 5.0 #368, ADDENDA A61.2-3).
-# Runs ONCE on demand via workflow_dispatch on the release candidate, never per PR
-# and never gates release-gate. Opens each site page once for both the adapted A61.2
+# Runs on demand via workflow_dispatch on the release candidate and never gates
+# release-gate. Opens each site page once for both the adapted A61.2
 # core mockup suite and P5 page compare against docs-site-v1.38.html.
-#
-# GitHub workflow_dispatch registration: GitHub only allows dispatching a workflow
-# registered on the default branch (main). Register this workflow on main via a
-# placeholder PR (same pattern as parity.yml), then dispatch with workflow_dispatch
-# ref=v5 (or the RC branch) so the workflow and scripts/ci/hosted-parity.mjs both
-# come from the v5 candidate revision.
 
 on:
+  # Temporary #368 acceptance trigger. Remove before merge.
+  pull_request:
+    branches: [v5]
   workflow_dispatch:
     inputs:
       groups:
@@ -39,6 +36,11 @@ concurrency:
 
 jobs:
   rc-site-quality:
+    # Temporary #368 acceptance guard. Remove with pull_request before merge.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.pull_request.head.repo.full_name == github.repository &&
+      github.head_ref == 'theme5/rc-368-site-quality')
     runs-on: ubuntu-24.04
     container:
       image: &visual-image mcr.microsoft.com/playwright:v1.66.0-noble@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe
@@ -63,7 +65,7 @@ jobs:
       - name: Checkout target revision
         uses: actions/checkout@v7
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0
           persist-credentials: false
       - name: Stage private v1.38 reference helper outside workspace
@@ -140,11 +142,10 @@ jobs:
         env:
           RC_QUALITY_GROUPS: ${{ inputs.groups }}
           RC_QUALITY_ALLOW: ${{ inputs.allow }}
-          RC_QUALITY_MAX_MINUTES: ${{ inputs.max_minutes }}
+          RC_QUALITY_MAX_MINUTES: ${{ inputs.max_minutes || '30' }}
           RC_QUALITY_REF: ${{ runner.temp }}/j3w1-rc-quality-ref/docs-site-v1.38.html
           RC_QUALITY_OUT: ${{ runner.temp }}/j3w1-rc-quality-out
           RC_QUALITY_UPLOAD: ${{ runner.temp }}/j3w1-rc-quality-upload
-          GH_TOKEN: ${{ github.token }}
         run: |
           rm -rf "$RC_QUALITY_OUT" "$RC_QUALITY_UPLOAD"
           args=(--dist dist --v138 "$RC_QUALITY_REF" --out "$RC_QUALITY_OUT" --upload-dir "$RC_QUALITY_UPLOAD" --max-minutes "$RC_QUALITY_MAX_MINUTES")
@@ -155,7 +156,7 @@ jobs:
             args+=(--allow "$RC_QUALITY_ALLOW")
           fi
           node scripts/ci/rc-site-quality.mjs "${args[@]}"
-      - name: Upload verified RC site quality reports and paired images
+      - name: Upload verified RC site quality reports, candidate images and diffs
         if: always() && steps.quality.outputs.has_artifacts == 'true'
         uses: actions/upload-artifact@v7
         with:

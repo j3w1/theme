@@ -638,6 +638,9 @@ async function runCoreSuiteProbes(page, route, applicableChecks, { themeVersion,
 }
 
 export async function runRcSiteQuality(options) {
+  if (options.privateImages && options.uploadDir) {
+    throw new Error("Private image captures cannot be staged for upload");
+  }
   const pageMap = await buildPageMap();
   const allGroups = partitionRouteGroups(pageMap.routes, { groupSize: options.groupSize });
   const selectedGroups = selectPlannedGroups(allGroups, { groups: options.groups, routes: options.routes });
@@ -816,7 +819,9 @@ export async function runRcSiteQuality(options) {
                     if (diff.changed > 0) {
                       const pairDir = path.join(safe.out, "page-compare", `${route.id}-w${width}`);
                       mkdirSync(pairDir, { recursive: true, mode: 0o700 });
-                      writeExclusiveNoFollow(path.join(pairDir, "v138.png"), refShot.png, 0o600);
+                      if (options.privateImages) {
+                        writeExclusiveNoFollow(path.join(pairDir, "v138.png"), refShot.png, 0o600);
+                      }
                       writeExclusiveNoFollow(path.join(pairDir, "site.png"), siteShot.png, 0o600);
                       writeExclusiveNoFollow(path.join(pairDir, "diff.png"), diff.png, 0o600);
                     }

@@ -41,7 +41,7 @@ const EXPECTED_REPORT_FILES = new Set([
   "page-compare-report.json",
   "dropped-mockup-checks.json",
 ]);
-const ALLOWED_IMAGE_NAMES = new Set(["v138.png", "site.png", "diff.png"]);
+const ALLOWED_IMAGE_NAMES = new Set(["site.png", "diff.png"]);
 
 // A61.2 every-version core mockup suite adapted to /theme/.../ site routes.
 export const CORE_SUITE_CHECKS = Object.freeze([
@@ -313,6 +313,7 @@ export function parseRcQualityArgs(argv) {
     v138Path: null,
     outDir: null,
     uploadDir: null,
+    privateImages: false,
     allowPath: null,
     groups: null,
     routes: null,
@@ -346,6 +347,10 @@ export function parseRcQualityArgs(argv) {
     else if (arg === "--out") { options.outDir = take(arg, i); i += 1; }
     else if (arg === "--upload-dir") { options.uploadDir = take(arg, i); i += 1; }
     else if (arg === "--allow") { options.allowPath = take(arg, i); i += 1; }
+    else if (arg === "--private-images") {
+      markOnce(arg);
+      options.privateImages = true;
+    }
     else if (arg === "--groups") {
       options.groups = parseStrictCsv(take(arg, i), arg);
       i += 1;
@@ -394,6 +399,9 @@ export function parseRcQualityArgs(argv) {
   }
   if (options.listGroups && options.dryRun) {
     throw Object.assign(new Error("--list-groups and --dry-run are mutually exclusive"), { code: "CLI_USAGE" });
+  }
+  if (options.privateImages && options.uploadDir) {
+    throw Object.assign(new Error("--private-images cannot be combined with --upload-dir"), { code: "CLI_USAGE" });
   }
   return options;
 }
@@ -751,8 +759,8 @@ export function stageRcQualityArtifacts({ outDir, uploadDir, repoDir = REPO_ROOT
     }
   }
   for (const [dirRel, names] of imageDirs.entries()) {
-    if (!names.has("v138.png") || !names.has("site.png") || !names.has("diff.png")) {
-      throw new Error(`Incomplete paired image set in ${dirRel}: found ${[...names].sort().join(", ")}`);
+    if (!names.has("site.png") || !names.has("diff.png")) {
+      throw new Error(`Incomplete candidate and diff image set in ${dirRel}: found ${[...names].sort().join(", ")}`);
     }
     if (!expectedImageDirs.has(dirRel)) {
       throw new Error(`Unreferenced image directory in RC quality output: ${dirRel}`);
@@ -760,7 +768,7 @@ export function stageRcQualityArtifacts({ outDir, uploadDir, repoDir = REPO_ROOT
   }
   for (const expectedDir of expectedImageDirs) {
     if (!imageDirs.has(expectedDir)) {
-      throw new Error(`Missing paired image set for reported diff: ${expectedDir}`);
+      throw new Error(`Missing candidate and diff image set for reported diff: ${expectedDir}`);
     }
   }
 

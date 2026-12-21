@@ -54,6 +54,13 @@ the tag-only `release` workflow repeats the allowances check before publication:
 - **Pre-tag operator requirement:** the release-candidate site quality job
   (`#368`, core mockup suite + page compare vs v1.38) has passed on the
   release-candidate build.
+- Confirm the RC workflow's temporary `pull_request` trigger is gone and
+  its `workflow_dispatch` inputs are unchanged.
+
+The RC workflow uploads candidate page images, diffs, and reports. In a
+private run, use `--private-images` with an output directory under the task's
+private evidence path to save paired captures for review. The runner refuses
+to combine that flag with `--upload-dir`.
 
 ## Staged GitHub repository About (A13, applied at 5.0.0 release only)
 

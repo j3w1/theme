@@ -47,19 +47,22 @@ const PNG_BLACK = makeSolidPng(0, 0, 0);
 const PNG_NEAR_BLACK = makeSolidPng(0, 0, 0, { singlePixelDelta: 1 });
 const PNG_RED = makeSolidPng(200, 26, 26);
 
-test("rc-site-quality.yml is workflow_dispatch-only, uses bash + dist + bounded runner budget + allow input, never gates release-gate", () => {
+test("rc-site-quality.yml restricts temporary PR acceptance, uses bash and root dist, and never gates release-gate", () => {
   const rcYaml = parseYaml(readFileSync(".github/workflows/rc-site-quality.yml", "utf8"));
-  assert.deepEqual(Object.keys(rcYaml.on), ["workflow_dispatch"], "rc-site-quality must run only on workflow_dispatch (never per PR)");
+  assert.deepEqual(Object.keys(rcYaml.on), ["pull_request", "workflow_dispatch"]);
+  assert.deepEqual(rcYaml.on.pull_request.branches, ["v5"]);
   assert.ok("allow" in rcYaml.on.workflow_dispatch.inputs, "workflow_dispatch exposes route allowance input");
   assert.equal(Number(rcYaml.on.workflow_dispatch.inputs.max_minutes.default), 30, "default runner budget leaves setup/upload headroom under 45m");
   assert.deepEqual(rcYaml.permissions, { contents: "read" });
   const job = rcYaml.jobs["rc-site-quality"];
   assert.ok(job, "rc-site-quality job present");
+  assert.match(job.if, /github.event.pull_request.head.repo.full_name == github.repository/);
+  assert.match(job.if, /github.head_ref == 'theme5\/rc-368-site-quality'/);
   assert.equal(job["timeout-minutes"], 45, "capped runtime <= 45m");
   assert.match(job.container.image, /^mcr\.microsoft\.com\/playwright:v1\.66\.0-noble@sha256:[0-9a-f]{64}$/);
 
   const checkoutStep = job.steps.find((s) => s.uses?.startsWith("actions/checkout@") && s.with?.ref);
-  assert.equal(checkoutStep.with.ref, "${{ github.sha }}", "checks out the dispatched commit before staging the private reference helper");
+  assert.equal(checkoutStep.with.ref, "${{ github.event.pull_request.head.sha || github.sha }}");
 
   const qualityStep = job.steps.find((s) => s.id === "quality");
   assert.ok(qualityStep, "quality step present");
@@ -69,7 +72,7 @@ test("rc-site-quality.yml is workflow_dispatch-only, uses bash + dist + bounded 
   assert.doesNotMatch(qualityStep.run, /has_artifacts=true/, "has_artifacts must only be emitted by the runner after staging succeeds");
 
   const uploadStep = job.steps.find((s) => s.uses?.startsWith("actions/upload-artifact@"));
-  assert.ok(uploadStep, "uploads reports and paired images");
+  assert.ok(uploadStep, "uploads reports, candidate images and diffs");
   assert.match(uploadStep.if, /steps\.quality\.outputs\.has_artifacts == 'true'/);
   assert.ok(job.steps.some((s) => s.run?.includes("trap 'rm -rf reference' EXIT")), "removes private v1.38 checkout before build/run");
 
@@ -138,6 +141,8 @@ test("parseRcQualityArgs enforces strict CLI contract, rejects duplicates and un
   assert.ok(ALLOWED_WIDTHS.includes(1600), "supports P5 width 1600");
   assert.ok(!ALLOWED_WIDTHS.includes(360), "rejects unsupported page-check width 360");
   assert.deepEqual(parseRcQualityArgs(["--widths", "1600,1440"]).widths, [1600, 1440]);
+  assert.equal(parseRcQualityArgs(["--private-images"]).privateImages, true);
+  assert.throws(() => parseRcQualityArgs(["--private-images", "--upload-dir", "/tmp/upload"]), /cannot be combined/);
   assert.throws(() => parseRcQualityArgs(["--widths", "1440,1440"]), /duplicate item/);
   assert.throws(() => parseRcQualityArgs(["--widths", "1440.0"]), /is not in/);
   assert.throws(() => parseRcQualityArgs(["--widths", "360"]), /is not in/);
@@ -291,12 +296,19 @@ test("stageRcQualityArtifacts decodes real PNGs, rejects unicode-escaped HTML in
       JSON.stringify({ routes: [{ id: "home", pageCompare: { captures: [{ profile: { width: 1440 }, pixels: { changed: 4 } }] } }] }) + "\n",
     );
     writeFileSync(path.join(outDir, "dropped-mockup-checks.json"), JSON.stringify({ dropped: [] }) + "\n");
-    writeFileSync(path.join(outDir, "page-compare/home-w1440/v138.png"), PNG_BLACK);
     writeFileSync(path.join(outDir, "page-compare/home-w1440/site.png"), PNG_RED);
     writeFileSync(path.join(outDir, "page-compare/home-w1440/diff.png"), PNG_RED);
 
     const staged = stageRcQualityArtifacts({ outDir, uploadDir, repoDir: REPO_ROOT });
-    assert.equal(staged.files.length, 7);
+    assert.equal(staged.files.length, 6);
+
+    const rawCapture = path.join(outDir, "page-compare/home-w1440/v138.png");
+    writeFileSync(rawCapture, PNG_BLACK);
+    assert.throws(
+      () => stageRcQualityArtifacts({ outDir, uploadDir: path.join(root, "raw-capture"), repoDir: REPO_ROOT }),
+      /Unexpected file.*v138\.png/,
+    );
+    rmSync(rawCapture);
 
     // Fake 12-byte magic-only PNG must be rejected by real PNG decoder.
     writeFileSync(path.join(outDir, "page-compare/home-w1440/diff.png"), Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]));
