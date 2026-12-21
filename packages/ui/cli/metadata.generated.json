@@ -131,6 +131,11 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3Dialog",
+      "id": "j3dialog",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3DiffView",
       "id": "j3diffview",
       "import": "@j3w1/ui"
@@ -138,6 +143,11 @@
     {
       "name": "J3Disclosure",
       "id": "j3disclosure",
+      "import": "@j3w1/ui"
+    },
+    {
+      "name": "J3Drawer",
+      "id": "j3drawer",
       "import": "@j3w1/ui"
     },
     {
@@ -490,7 +500,7 @@
     {
       "tag": "dialog",
       "type": null,
-      "kit": null
+      "kit": "J3Dialog"
     },
     {
       "tag": "progress",
@@ -1674,6 +1684,20 @@
     "j3-diagnostics-rows",
     "j3-diagnostics-sr",
     "j3-diagnostics-summary",
+    "j3-dialog",
+    "j3-dialog--fullscreen-mobile",
+    "j3-dialog--inline",
+    "j3-dialog--lg",
+    "j3-dialog--md",
+    "j3-dialog-body",
+    "j3-dialog-body--underflow",
+    "j3-dialog-close",
+    "j3-dialog-content",
+    "j3-dialog-footer",
+    "j3-dialog-header",
+    "j3-dialog-header-actions",
+    "j3-dialog-sr",
+    "j3-dialog-title",
     "j3-diff-line",
     "j3-diff-line--add",
     "j3-diff-line--change",
@@ -1698,6 +1722,8 @@
     "j3-disclosure-title",
     "j3-disclosure-trigger",
     "j3-donut-key",
+    "j3-drawer",
+    "j3-drawer--start",
     "j3-editor-search",
     "j3-editor-search--empty",
     "j3-editor-search-close",
