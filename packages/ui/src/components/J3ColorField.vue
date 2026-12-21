@@ -337,10 +337,9 @@ function setInputDefaultValue(input: HTMLInputElement | null, nextDefault: strin
 
 function owningForm(): HTMLFormElement | null {
   const outer = outerInputEl();
-  const controlForm = hiddenInput.value?.form ?? outer?.form ?? swatchesValidityInput.value?.form;
-  if (controlForm) return controlForm;
-  if (hiddenInput.value || outer || swatchesValidityInput.value) return null;
+  const controlForm = hiddenInput.value?.form ?? outer?.form ?? swatchesValidityInput.value?.form ?? null;
   if (formAttr.value) {
+    if (controlForm && controlForm.id === formAttr.value) return controlForm;
     const root = rootEl.value?.getRootNode();
     if (root && "getElementById" in root) {
       const byId = (root as Document | ShadowRoot).getElementById(formAttr.value);
@@ -348,6 +347,8 @@ function owningForm(): HTMLFormElement | null {
     }
     return null;
   }
+  if (controlForm) return controlForm;
+  if (hiddenInput.value || outer || swatchesValidityInput.value) return null;
   return rootEl.value?.closest("form") ?? null;
 }
 
