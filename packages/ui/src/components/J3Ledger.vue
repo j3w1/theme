@@ -141,7 +141,6 @@ function renderRow(row: J3LedgerItem, rowIndex: number): VNode {
         "span",
         {
           class: "j3-fin-icon j3-fin-icon--neutral j3-fin-icon--initials",
-          style: { width: "32px", height: "32px" },
           "aria-hidden": "true",
         },
         row.initials || ledgerInitials(row.counterparty || row.title),
