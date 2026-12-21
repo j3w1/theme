@@ -21,10 +21,15 @@ type EventFields<Events> = keyof Events extends never ? Record<string, never> : 
 };
 
 type MethodFields<Methods> = keyof Methods extends never ? Record<string, never> : {
-  [Name in keyof Methods]-?: {
-    parameters: ParameterLabels<ParametersOf<Methods[Name]>>;
-    returns: string;
-  };
+  [Name in keyof Methods]-?: Methods[Name] extends (...args: infer Args) => unknown
+    ? {
+        parameters: ParameterLabels<Args>;
+        returns: string;
+      }
+    : {
+        parameters: readonly [`readonly property${string}`];
+        returns: string;
+      };
 };
 
 export type ComponentMetadata<Props, Slots, Events, Methods = Record<never, never>> = {

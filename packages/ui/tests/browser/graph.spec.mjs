@@ -1,9 +1,11 @@
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import AxeBuilder from "@axe-core/playwright";
-import { createSSRApp, h } from "vue";
-import { renderToString } from "@vue/server-renderer";
-import UI, { J3Graph, J3NodeChip, J3Provider, J3Status } from "../../dist/index.js";
+import { createServer } from "vite";
 import { expect, test } from "../../../../tests/browser/evidence-fixture.mjs";
 import { verification } from "../../../../tests/browser/verification.mjs";
+
+const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
 const V138 = {
   black: "rgb(0, 0, 0)",
@@ -60,11 +62,15 @@ test(
     await expect(root.locator("#chip-default .j3-node-chip-body")).toHaveCSS("border-top-color", V138.green);
     await expect(root.locator("#chip-weak .j3-node-chip-body")).toHaveCSS("border-top-color", V138.line);
 
-    // A120 edge-hot paint takes precedence over selected-in-graph AND identity colour
+    // A120 edge-hot paint highlights unselected endpoints (including identity-coloured nodes) with heading border + selected fill,
+    // while keeping v1.38's exact cascade where selected-in-graph [aria-pressed="true"] retains hover fill + accent border.
     const firstEdgeMain = root.locator("#graph-main g.j3-graph-edge-group").first();
+    const unselectedEndpointBody = root.locator("#graph-main button.j3-node-chip").nth(1).locator(".j3-node-chip-body");
     await firstEdgeMain.focus();
-    await expect(selectedChipBody).toHaveCSS("background-color", V138.selected);
-    await expect(selectedChipBody).toHaveCSS("border-top-color", V138.heading);
+    await expect(selectedChipBody).toHaveCSS("background-color", V138.hover);
+    await expect(selectedChipBody).toHaveCSS("border-top-color", V138.accent);
+    await expect(unselectedEndpointBody).toHaveCSS("background-color", V138.selected);
+    await expect(unselectedEndpointBody).toHaveCSS("border-top-color", V138.heading);
 
     const staticEdge = root.locator("#graph-static g.j3-graph-edge-group").first();
     const identityBody = root.locator("#graph-static button.j3-node-chip").first().locator(".j3-node-chip-body");
@@ -310,55 +316,30 @@ test(
 );
 
 test(
-  "J3Graph and J3NodeChip hydrate from real Node-rendered SSR HTML with zero mismatch warnings and post-mount CSS var lightening",
+  "J3Graph and J3NodeChip hydrate from real Node-rendered SSR HTML with zero mismatch warnings under reduced-motion and post-mount CSS var lightening",
   verification({
     component: "j3graph",
     category: "rendering",
-    states: ["ssr-hydration"],
+    states: ["ssr-hydration", "reduced-motion-hydration"],
     variants: ["default", "compact"],
-    note: "Renders J3Graph and compact J3NodeChip in Node (no window/document) via @vue/server-renderer, injects the exact server HTML into Chromium with dark :root and locally scoped CSS custom properties, and hydrates with zero warnings.",
+    note: "Renders J3Graph (with a pulse: true link) and compact J3NodeChip in Node (no window/document/matchMedia, zero dist/ dependency via Vite ssrLoadModule), injects the exact server HTML into a reduced-motion Chromium client with dark :root and locally scoped CSS custom properties, and hydrates with zero warnings.",
   }),
   async ({ page }) => {
-    // True server-side render in Node.js (window/document absent)
-    const serverTree = () =>
-      h(J3Provider, null, () =>
-        h("div", { id: "ssr-graph-root" }, [
-          h(
-            "div",
-            { id: "ssr-local-scope", style: { "--j3-local-dark": "#2a0a0a" } },
-            h(J3Graph, {
-              label: "Review handoffs",
-              height: 300,
-              layout: "fixed",
-              nodes: [
-                { id: "plan", label: "Planner", role: "Lead", model: "Opus", state: "working", time: "14:15", x: 0, y: 20, color: "var(--j3-ssr-dark)" },
-                { id: "review", label: "Verifier", role: "Scout", model: "Neon", state: "review", time: "14:18", x: 300, y: 20 },
-              ],
-              groups: [{ id: "lead", label: "Routing", nodes: ["plan"], color: "var(--j3-local-dark)" }],
-              links: [{ id: "review", from: "plan", to: "review", label: "Review" }],
-              modelValue: "plan",
-            }),
-          ),
-          h(
-            J3NodeChip,
-            {
-              id: "ssr-chip-compact",
-              density: "compact",
-              state: "working",
-              selected: false,
-              color: "var(--j3-ssr-dark)",
-            },
-            {
-              title: () => "Documentation reviewer",
-              state: () => h(J3Status, { state: "working" }),
-              time: () => "14:15",
-              meta: () => "Local preview · high",
-              counts: () => "2 requests · 4 checks",
-            },
-          ),
-        ]),
-      );
-    const serverHtml = await renderToString(createSSRApp(serverTree).use(UI));
+    // True server-side render in Node.js (window/document/matchMedia absent; loaded directly from src/ via Vite SSR)
+    const vite = await createServer({
+      configFile: path.join(pkgRoot, "vite.browser.config.ts"),
+      server: { middlewareMode: true, hmr: false },
+      appType: "custom",
+      logLevel: "error",
+    });
+    let serverHtml;
+    try {
+      const { renderGraphSsr } = await vite.ssrLoadModule("/tests/browser/graph-ssr-tree.ts");
+      serverHtml = await renderGraphSsr();
+    } finally {
+      await vite.close();
+    }
+    expect(serverHtml).toContain('stroke="var(--color-v5-edge)"');
 
     const warnings = [];
     page.on("console", (msg) => {
@@ -366,6 +347,8 @@ test(
     });
     page.on("pageerror", (err) => warnings.push(err.message));
 
+    // Hydrate into a prefers-reduced-motion: reduce client (a4.4): first client render must match Node SSR, then post-mount switches live pulse edge to bright
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/tests/browser/harness.html");
     await page.evaluate((html) => {
       document.documentElement.style.setProperty("--j3-ssr-dark", "#2a0a0a");
@@ -377,6 +360,10 @@ test(
     await expect(page.locator("#ssr-chip-compact")).toBeVisible();
 
     expect(warnings.filter((w) => /hydration|mismatch|error/i.test(w))).toEqual([]);
+
+    // Post-mount reduced-motion sync switches pulse: true edge stroke to bright and keeps zero comets
+    await expect(page.locator("#graph-ssr path.j3-graph-edge").first()).toHaveAttribute("stroke", "var(--color-v5-bright)");
+    await expect(page.locator("#graph-ssr .j3-graph-comet")).toHaveCount(0);
 
     // Post-mount CSS custom property resolution lightens both root-scoped and locally scoped dark variables
     await expect(page.locator("#ssr-chip-compact .j3-node-chip-body")).toHaveClass(/j3-node-chip-body--weak-color/);

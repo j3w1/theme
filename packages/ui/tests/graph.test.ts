@@ -29,6 +29,7 @@ import {
   route,
   sampleComet,
   simplify,
+  validateSerializedOrthogonalPath,
 } from "../src/primitives/graph";
 
 const SAMPLE_NODES: J3GraphNode[] = [
@@ -151,6 +152,72 @@ describe("graph primitives: strict colour validation and contrast", () => {
       }
     } finally {
       document.documentElement.style.removeProperty("--j3-test-dark");
+    }
+  });
+
+  it("enforces 5-50 & 190-250 hue exclusions on mounted host var(--j3-...) resolving to blue or rgba(51, 120, 204, 1) (a4.5)", async () => {
+    expect(parseSafeColorLiteral("rgba(51, 120, 204, 1)")).toEqual([51, 120, 204]);
+    expect(parseSafeColorLiteral("rgba(51, 120, 204)")).toEqual([51, 120, 204]);
+    expect(parseSafeColorLiteral("rgba(126, 227, 168, 1)")).toEqual([126, 227, 168]);
+
+    for (const computedValue of ["blue", "rgba(51, 120, 204, 1)", "rgba(224, 112, 32, 1)"]) {
+      const host = document.createElement("div");
+      const getComputedStyleSpy = vi.spyOn(window, "getComputedStyle").mockReturnValue({
+        getPropertyValue: (prop: string) => (prop === "--j3-id" ? computedValue : ""),
+      } as CSSStyleDeclaration);
+
+      try {
+        expect(resolveGraphColor("var(--j3-id)", host)?.css, `edge ${computedValue}`).toBe("var(--color-v5-rose)");
+        expect(resolveNodeColor("var(--j3-id)", host)?.css, `node ${computedValue}`).toBe("var(--color-v5-rose)");
+        const region = resolveRegionColor("var(--j3-id)", host);
+        expect(region?.frame, `region frame ${computedValue}`).toBe("var(--color-v5-rose)");
+        expect(region?.ink, `region ink ${computedValue}`).toBe("var(--color-v5-rose)");
+
+        const chip = mount(J3NodeChip, {
+          props: { label: "Blue var node", state: "working", color: "var(--j3-id)" },
+        });
+        await nextTick();
+        expect(chip.find(".j3-node-chip-body").attributes("style")).toContain("--_j3-node-color: var(--color-v5-rose)");
+        expect(chip.find('[data-j3-cmp="J3Status"]').exists()).toBe(true);
+        chip.unmount();
+
+        const graph = mount(J3Graph, {
+          props: {
+            nodes: [
+              { id: "a", label: "Alpha", state: "working", x: 0, y: 0, color: "var(--j3-id)" },
+              { id: "b", label: "Beta", state: "ok", x: 320, y: 0 },
+            ],
+            groups: [{ id: "g", label: "Group", nodes: ["a"], color: "var(--j3-id)" }],
+            links: [{ id: "l", from: "a", to: "b", label: "Edge", color: "var(--j3-id)" }],
+            layout: "fixed",
+          },
+        });
+        await nextTick();
+        await nextTick();
+        expect(graph.find(".j3-graph-region").attributes("style")).toContain("--_j3-region-frame: var(--color-v5-rose)");
+        expect(graph.find(".j3-graph-region").attributes("style")).toContain("--_j3-region-ink: var(--color-v5-rose)");
+        expect(graph.find("path.j3-graph-edge").attributes("stroke")).toBe("var(--color-v5-rose)");
+        expect(graph.find(".j3-node-chip-body").attributes("style")).toContain("--_j3-node-color: var(--color-v5-rose)");
+        graph.unmount();
+      } finally {
+        getComputedStyleSpy.mockRestore();
+      }
+    }
+
+    // Valid non-banned rgba(--j3-id) on mounted host passes through with contrast checks intact
+    const validSpy = vi.spyOn(window, "getComputedStyle").mockReturnValue({
+      getPropertyValue: (prop: string) => (prop === "--j3-id" ? "rgba(126, 227, 168, 1)" : ""),
+    } as CSSStyleDeclaration);
+    try {
+      const host = document.createElement("div");
+      expect(resolveGraphColor("var(--j3-id)", host)?.css).toBe("var(--j3-id)");
+      expect(resolveNodeColor("var(--j3-id)", host)).toEqual({
+        css: "var(--j3-id)",
+        weak: false,
+        dotCss: undefined,
+      });
+    } finally {
+      validSpy.mockRestore();
     }
   });
 });
@@ -314,6 +381,63 @@ describe("graph primitives: rectilinear routing and coordinate guards", () => {
     expect(pts.length).toBeGreaterThanOrEqual(3);
     expect(isStrictlyOrthogonal(pts)).toBe(true);
     expect(finalStraightRun(pts, 8)).toBeGreaterThanOrEqual(16);
+    expect(validateSerializedOrthogonalPath(roundedPath(pts, 8), 16)).toBe(true);
+  });
+
+  it("preserves exact shared axes in roundedPath and validates rendered SVG geometry for (0.006, 0) -> (136.006, 200.006) (a4.1)", () => {
+    const a = { x: 0.006, y: 0, w: 224, h: 60 };
+    const b = { x: 136.006, y: 200.006, w: 224, h: 60 };
+    const pts = route(a, b, [a, b]);
+    expect(pts.length).toBeGreaterThanOrEqual(3);
+    const d = roundedPath(pts, 8);
+    expect(d).toBe("M112.006 60 L112.006 222.006 Q112.006 230.006 120.006 230.006 L136.006 230.006");
+    expect(validateSerializedOrthogonalPath(d, 16)).toBe(true);
+    // Reject diagonal or short serialized paths
+    expect(validateSerializedOrthogonalPath("M112.006 60 L112.01 222.01 Q112.006 230.006 120.01 230.01 L136.006 230.006", 16)).toBe(false);
+    expect(validateSerializedOrthogonalPath("M0 0 L0 10 Q0 18 8 18 L23.99 18", 16)).toBe(false);
+  });
+
+  it("supports valid same-side self-loops when top and bottom are blocked (a4.2)", () => {
+    const card = { x: 0, y: 0, w: 224, h: 60 };
+    const topBlocker = { x: -40, y: -85, w: 304, h: 67 };
+    const bottomBlocker = { x: -40, y: 78, w: 304, h: 67 };
+    const pts = route(card, card, [card, topBlocker, bottomBlocker]);
+    expect(pts).toEqual([
+      [224, 18],
+      [248, 18],
+      [248, 42],
+      [224, 42],
+    ]);
+    expect(isStrictlyOrthogonal(pts)).toBe(true);
+    expect(finalStraightRun(pts, 8)).toBeGreaterThanOrEqual(16);
+    expect(validateSerializedOrthogonalPath(roundedPath(pts, 8), 16)).toBe(true);
+
+    // Same-side self-loop also survives computeGraphEdges port spacing without collapsing ports
+    const coords = computeGraphCoords({
+      nodes: [
+        { id: "self", label: "Self", x: 0, y: 0, width: 224 },
+        { id: "top", label: "Top", x: -40, y: -85, width: 304 },
+        { id: "bot", label: "Bot", x: -40, y: 78, width: 304 },
+      ],
+      groups: [],
+      nodePlacements: new Map(),
+      groupPlacements: new Map(),
+      dimensions: [60, 67, 67],
+      compact: false,
+      fixed: true,
+      custom: false,
+      narrow: false,
+      coarse: false,
+    });
+    const edges = computeGraphEdges([{ id: "loop", from: "self", to: "self", label: "Retry" }], coords, []);
+    expect(edges).toHaveLength(1);
+    expect(edges[0].pts).toEqual([
+      [224, 18],
+      [248, 18],
+      [248, 42],
+      [224, 42],
+    ]);
+    expect(validateSerializedOrthogonalPath(edges[0].path, 16)).toBe(true);
   });
 
   it("samples comet head and tapered tail segments along a mock SVG path", () => {
@@ -432,6 +556,40 @@ describe("J3NodeChip", () => {
     expect(wrapper.text()).toContain("Local preview · high");
     expect(wrapper.text()).toContain("2 requests · 4 checks");
     expect(wrapper.text()).toContain("14:15");
+    wrapper.unmount();
+  });
+
+  it("clears measured aria-label when compact title slot becomes empty while preserving label prop fallback (a4.7)", async () => {
+    const titleText = ref("Old title");
+    const labelProp = ref<string | undefined>(undefined);
+    const Host = defineComponent({
+      render() {
+        return h(
+          J3NodeChip,
+          { density: "compact", label: labelProp.value },
+          {
+            title: () => titleText.value,
+            state: () => "",
+          },
+        );
+      },
+    });
+    const wrapper = mount(Host);
+    await nextTick();
+    await nextTick();
+    expect(wrapper.find("button.j3-node-chip").attributes("aria-label")).toBe("Old title");
+
+    // Clearing title slot to empty clears stale aria-label
+    titleText.value = "";
+    await nextTick();
+    await nextTick();
+    expect(wrapper.find("button.j3-node-chip").attributes("aria-label")).toBeUndefined();
+
+    // Caller label prop fallback applies when slot is empty
+    labelProp.value = "Caller label";
+    await nextTick();
+    await nextTick();
+    expect(wrapper.find("button.j3-node-chip").attributes("aria-label")).toBe("Caller label");
     wrapper.unmount();
   });
 });
@@ -873,5 +1031,99 @@ describe("J3Graph", () => {
     expect(queued.size).toBe(1);
     wrapper.unmount();
     expect(queued.size).toBe(0);
+  });
+
+  it("observes ancestor [data-j3-motion='reduce'] reactively to cancel active layout animations & comets and restart live pulses (a4.6)", async () => {
+    let nextRafId = 1;
+    const queued = new Map<number, FrameRequestCallback>();
+    vi.spyOn(globalThis, "requestAnimationFrame").mockImplementation((cb: FrameRequestCallback) => {
+      const id = nextRafId++;
+      queued.set(id, cb);
+      return id;
+    });
+    vi.spyOn(globalThis, "cancelAnimationFrame").mockImplementation((id: number) => {
+      queued.delete(id);
+    });
+
+    const cancelSpy = vi.fn();
+    const origAnimate = Element.prototype.animate;
+    Element.prototype.animate = vi.fn(
+      () =>
+        ({
+          cancel: cancelSpy,
+          finished: Promise.resolve(),
+          onfinish: null,
+          oncancel: null,
+        }) as unknown as Animation,
+    );
+
+    const ancestor = document.createElement("div");
+    document.body.appendChild(ancestor);
+
+    const nodesRef = ref<J3GraphNode[]>([
+      { id: "plan", label: "Planner", x: 0, y: 20 },
+      { id: "review", label: "Verifier", x: 330, y: 20 },
+    ]);
+
+    const Host = defineComponent({
+      render() {
+        return h(J3Graph, {
+          nodes: nodesRef.value,
+          links: [{ id: "l1", from: "plan", to: "review", label: "Review", pulse: true }],
+          layout: "fixed",
+          controls: false,
+        });
+      },
+    });
+
+    const wrapper = mount(Host, { attachTo: ancestor });
+    try {
+      const vp = wrapper.find(".j3-graph").element as HTMLElement;
+      Object.defineProperty(vp, "clientWidth", { value: 700, configurable: true });
+      Object.defineProperty(vp, "clientHeight", { value: 400, configurable: true });
+      const edgeEl = wrapper.find("path.j3-graph-edge").element as unknown as {
+        getTotalLength?: () => number;
+        getPointAtLength?: (d: number) => { x: number; y: number };
+      };
+      edgeEl.getTotalLength = () => 100;
+      edgeEl.getPointAtLength = (d: number) => ({ x: d, y: 20 });
+
+      await nextTick();
+      await nextTick();
+      await nextTick();
+
+      // Trigger a second measure so ready === true and flip() starts an active layout animation
+      nodesRef.value = [
+        { id: "plan", label: "Planner", x: 40, y: 20 },
+        { id: "review", label: "Verifier", x: 380, y: 20 },
+      ];
+      await nextTick();
+      await nextTick();
+      await nextTick();
+      await nextTick();
+      expect(queued.size).toBe(1);
+      expect(Element.prototype.animate).toHaveBeenCalled();
+
+      // Adding [data-j3-motion="reduce"] on ancestor cancels running layout animations & comet RAF reactively
+      ancestor.setAttribute("data-j3-motion", "reduce");
+      await nextTick();
+      await Promise.resolve();
+      await nextTick();
+      expect(cancelSpy).toHaveBeenCalled();
+      expect(queued.size).toBe(0);
+      expect(wrapper.find("path.j3-graph-edge").attributes("stroke")).toBe("var(--color-v5-bright)");
+
+      // Removing [data-j3-motion] restarts live pulse RAF and restores edge stroke
+      ancestor.removeAttribute("data-j3-motion");
+      await nextTick();
+      await Promise.resolve();
+      await nextTick();
+      expect(queued.size).toBe(1);
+      expect(wrapper.find("path.j3-graph-edge").attributes("stroke")).toBe("var(--color-v5-edge)");
+    } finally {
+      wrapper.unmount();
+      ancestor.remove();
+      Element.prototype.animate = origAnimate;
+    }
   });
 });

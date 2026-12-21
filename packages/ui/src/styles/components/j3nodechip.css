@@ -107,9 +107,8 @@
     border-color: var(--color-v5-accent);
   }
 
-  .j3-node-chip.j3-node-chip--edge-hot .j3-node-chip-body,
-  .j3-node-chip.j3-node-chip--edge-hot[aria-pressed="true"] .j3-node-chip-body,
-  .j3-node-chip.j3-node-chip--edge-hot .j3-node-chip-body.j3-node-chip-body--has-color {
+  .j3-node-chip.j3-node-chip--edge-hot:not([aria-pressed="true"]) .j3-node-chip-body,
+  .j3-node-chip.j3-node-chip--edge-hot:not([aria-pressed="true"]) .j3-node-chip-body.j3-node-chip-body--has-color {
     border-color: var(--color-v5-heading);
     /* Analyst A120: edge-hot fill mapped to --color-v5-selected (no near-identical role). */
     background: var(--color-v5-selected);

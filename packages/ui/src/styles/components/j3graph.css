@@ -172,12 +172,11 @@
     background: var(--color-v5-edge);
   }
 
-  .j3-graph .j3-node-chip.j3-node-chip--edge-hot .j3-node-chip-body,
-  .j3-graph .j3-node-chip.j3-node-chip--edge-hot[aria-pressed="true"] .j3-node-chip-body,
-  .j3-graph .j3-node-chip.j3-node-chip--edge-hot.j3-node-chip--dim .j3-node-chip-body,
-  .j3-graph .j3-node-chip.j3-node-chip--edge-hot .j3-node-chip-body.j3-node-chip-body--has-color {
+  .j3-graph .j3-node-chip.j3-node-chip--edge-hot:not([aria-pressed="true"]) .j3-node-chip-body,
+  .j3-graph .j3-node-chip.j3-node-chip--edge-hot.j3-node-chip--dim:not([aria-pressed="true"]) .j3-node-chip-body,
+  .j3-graph .j3-node-chip.j3-node-chip--edge-hot:not([aria-pressed="true"]) .j3-node-chip-body.j3-node-chip-body--has-color {
     border-color: var(--color-v5-heading);
-    /* Analyst A120: edge-hot fill mapped to --color-v5-selected (precedes selection, identity colour, and dimming). */
+    /* Analyst A120: edge-hot fill mapped to --color-v5-selected (precedes identity colour and dimming; selected [aria-pressed="true"] keeps v1.38 hover+accent cascade). */
     background: var(--color-v5-selected);
   }
 

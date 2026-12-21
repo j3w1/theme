@@ -384,6 +384,19 @@ test("the focus table covers every shipped component in it and only them", async
   assert.match(table, /\| J3ColorField \| .*swatch.* \| 1 px solid v5 focus red, 3 px inside its edge \|/);
 });
 
+test("J3Graph encodes zoom as a non-callable readonly exposed property in its contract and docs (a4.8)", async () => {
+  const { component } = await readJson("exports/ui/contracts/j3graph.json");
+  assert.deepEqual(component.methods.zoom, {
+    parameters: ["readonly property (not callable)"],
+    returns: "number",
+  });
+  const twin = await readText("exports/ui/components/j3graph.md");
+  assert.match(twin, /\| Exposed property \| Access \| Type \|/);
+  assert.match(twin, /\| `zoom` \| `readonly property \(not callable\)` \| `number` \|/);
+  const methodTable = twin.split("| Method | Parameters | Returns |")[1].split("\n\n")[0];
+  assert.ok(!methodTable.includes("| `zoom` |"), "zoom must not appear in the callable Method table");
+});
+
 test("llms links use the release tag and full text preserves exact twins in navigation order", async () => {
   const index = await readText("exports/llms.txt");
   const raw = manifest.sourceRevision.rawBase.replace("{rev}", `v${manifest.version}`);

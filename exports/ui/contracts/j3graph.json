@@ -152,7 +152,9 @@
         "returns": "boolean"
       },
       "zoom": {
-        "parameters": [],
+        "parameters": [
+          "readonly property (not callable)"
+        ],
         "returns": "number"
       },
       "zoomIn": {

@@ -336,7 +336,7 @@ export const graphMetadata = {
     fit: { parameters: [], returns: "void" },
     focus: { parameters: ["index: number"], returns: "void" },
     pulse: { parameters: ["linkId: string | number", "options?: J3GraphPulseOptions"], returns: "boolean" },
-    zoom: { parameters: [], returns: "number" },
+    zoom: { parameters: ["readonly property (not callable)"], returns: "number" },
     zoomIn: { parameters: [], returns: "void" },
     zoomOut: { parameters: [], returns: "void" },
   },

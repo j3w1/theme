@@ -107,9 +107,12 @@ Import from `@j3w1/ui`.
 | `fit` | — | `void` |
 | `focus` | `index: number` | `void` |
 | `pulse` | `linkId: string \| number, options?: J3GraphPulseOptions` | `boolean` |
-| `zoom` | — | `number` |
 | `zoomIn` | — | `void` |
 | `zoomOut` | — | `void` |
+
+| Exposed property | Access | Type |
+| --- | --- | --- |
+| `zoom` | `readonly property (not callable)` | `number` |
 
 ## Tokens
 

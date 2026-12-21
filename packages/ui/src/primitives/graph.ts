@@ -123,9 +123,13 @@ const PULSE_KIND_COLORS: Readonly<Record<J3GraphPulseKind, string>> = {
 
 const VAR_TOKEN_RE = /^var\(\s*(--[a-z0-9-]+)\s*\)$/;
 const HEX3_RE = /^#([0-9a-f]{3})$/i;
+const HEX4_RE = /^#([0-9a-f]{4})$/i;
 const HEX6_RE = /^#([0-9a-f]{6})$/i;
-const RGB_RE = /^rgb\(\s*(\d{1,3})\s*(?:,\s*|\s+)(\d{1,3})\s*(?:,\s*|\s+)(\d{1,3})\s*\)$/i;
-const HSL_RE = /^hsl\(\s*(-?\d+(?:\.\d+)?)\s*(?:deg)?\s*(?:,\s*|\s+)(\d+(?:\.\d+)?)%\s*(?:,\s*|\s+)(\d+(?:\.\d+)?)%\s*\)$/i;
+const HEX8_RE = /^#([0-9a-f]{8})$/i;
+const RGB_COMMA_RE = /^rgba?\(\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)(?:\s*,\s*(\d*\.?\d+%?))?\s*\)$/i;
+const RGB_SPACE_RE = /^rgba?\(\s*(\d+(?:\.\d+)?)\s+(\d+(?:\.\d+)?)\s+(\d+(?:\.\d+)?)(?:\s*\/\s*(\d*\.?\d+%?))?\s*\)$/i;
+const HSL_COMMA_RE = /^hsla?\(\s*(-?\d+(?:\.\d+)?)\s*(?:deg)?\s*,\s*(\d+(?:\.\d+)?)%\s*,\s*(\d+(?:\.\d+)?)%(?:\s*,\s*(\d*\.?\d+%?))?\s*\)$/i;
+const HSL_SPACE_RE = /^hsla?\(\s*(-?\d+(?:\.\d+)?)\s*(?:deg)?\s+(\d+(?:\.\d+)?)%\s+(\d+(?:\.\d+)?)%(?:\s*\/\s*(\d*\.?\d+%?))?\s*\)$/i;
 
 export function typedIdKey(id: string | number): string {
   return typeof id === "number" ? `n:${id}` : `s:${id}`;
@@ -195,37 +199,74 @@ function hslToRgb(hDeg: number, sPct: number, lPct: number): RgbTriple {
   return [Math.round((r + m) * 255), Math.round((g + m) * 255), Math.round((b + m) * 255)];
 }
 
-/** Pure JS parser for validated #rgb, #rrggbb, rgb(...), hsl(...) identity colour literals. Rejects any CSS injection. */
+function parseAlphaValue(raw: string | undefined): number | null {
+  if (raw === undefined) return 1;
+  if (raw.endsWith("%")) {
+    const pct = Number(raw.slice(0, -1));
+    if (!Number.isFinite(pct) || pct < 0 || pct > 100) return null;
+    return pct / 100;
+  }
+  const num = Number(raw);
+  if (!Number.isFinite(num) || num < 0 || num > 1) return null;
+  return num;
+}
+
+function compositeOnBlack(rgb: RgbTriple, alpha: number): RgbTriple | null {
+  if (!Number.isFinite(alpha) || alpha < 0.01 || alpha > 1) return null;
+  if (alpha >= 0.999) return [Math.round(rgb[0]), Math.round(rgb[1]), Math.round(rgb[2])];
+  return [Math.round(rgb[0] * alpha), Math.round(rgb[1] * alpha), Math.round(rgb[2] * alpha)];
+}
+
+/** Pure JS parser for validated #rgb/#rgba/#rrggbb/#rrggbbaa, rgb/rgba(...), hsl/hsla(...) identity colour literals. Rejects any CSS injection. */
 export function parseSafeColorLiteral(raw: string): RgbTriple | null {
   if (/[\r\n]/.test(raw)) return null;
   const trimmed = raw.trim();
   if (!trimmed || trimmed.length > 64) return null;
-  if (/[;{}'"\\<>()\n\r\t]/.test(trimmed.replace(/^(?:rgb|hsl)\(/i, "").replace(/\)$/, ""))) return null;
+  if (/[;{}'"\\<>()\n\r\t]/.test(trimmed.replace(/^(?:rgba?|hsla?)\(/i, "").replace(/\)$/, ""))) return null;
   const m3 = trimmed.match(HEX3_RE);
   if (m3) {
     const [a, b, c] = m3[1];
     return [parseInt(a + a, 16), parseInt(b + b, 16), parseInt(c + c, 16)];
+  }
+  const m4 = trimmed.match(HEX4_RE);
+  if (m4) {
+    const [a, b, c, d] = m4[1];
+    const alpha = parseInt(d + d, 16) / 255;
+    return compositeOnBlack([parseInt(a + a, 16), parseInt(b + b, 16), parseInt(c + c, 16)], alpha);
   }
   const m6 = trimmed.match(HEX6_RE);
   if (m6) {
     const h = m6[1];
     return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
   }
-  const mRgb = trimmed.match(RGB_RE);
+  const m8 = trimmed.match(HEX8_RE);
+  if (m8) {
+    const h = m8[1];
+    const alpha = parseInt(h.slice(6, 8), 16) / 255;
+    return compositeOnBlack(
+      [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)],
+      alpha,
+    );
+  }
+  const mRgb = trimmed.match(RGB_COMMA_RE) ?? trimmed.match(RGB_SPACE_RE);
   if (mRgb) {
     const r = Number(mRgb[1]);
     const g = Number(mRgb[2]);
     const b = Number(mRgb[3]);
-    if (r <= 255 && g <= 255 && b <= 255) return [r, g, b];
+    const alpha = parseAlphaValue(mRgb[4]);
+    if (alpha !== null && r <= 255 && g <= 255 && b <= 255) {
+      return compositeOnBlack([r, g, b], alpha);
+    }
     return null;
   }
-  const mHsl = trimmed.match(HSL_RE);
+  const mHsl = trimmed.match(HSL_COMMA_RE) ?? trimmed.match(HSL_SPACE_RE);
   if (mHsl) {
     const h = Number(mHsl[1]);
     const s = Number(mHsl[2]);
     const l = Number(mHsl[3]);
-    if (Number.isFinite(h) && s >= 0 && s <= 100 && l >= 0 && l <= 100) {
-      return hslToRgb(h, s, l);
+    const alpha = parseAlphaValue(mHsl[4]);
+    if (alpha !== null && Number.isFinite(h) && s >= 0 && s <= 100 && l >= 0 && l <= 100) {
+      return compositeOnBlack(hslToRgb(h, s, l), alpha);
     }
     return null;
   }
@@ -332,9 +373,11 @@ export function resolveGraphColor(
       if (Object.hasOwn(ROLE_RGB, shortName)) {
         return redirectBannedIdentity(`var(${prop})`, ROLE_RGB[shortName as J3GraphColorRole]);
       }
-      // Allow any strictly formatted --color-v5-* token; read computed value only when host is mounted
-      const computedRgb = readHostCustomPropertyRgb(prop, host);
-      return redirectBannedIdentity(`var(${prop})`, computedRgb);
+      // Allow any strictly formatted --color-v5-* token; enforce hue/contrast after mount (fail closed if unresolved)
+      const probed = readHostCustomPropertyRgb(prop, host);
+      if (!probed.checked) return { css: `var(${prop})`, rgb: null };
+      if (!probed.rgb) return { css: "var(--color-v5-rose)", rgb: ROLE_RGB.rose };
+      return redirectBannedIdentity(`var(${prop})`, probed.rgb);
     }
     // Short approved v5 alias var(--accent) -> canonical var(--color-v5-accent)
     const bareName = prop.slice(2);
@@ -342,10 +385,12 @@ export function resolveGraphColor(
       const role = bareName as J3GraphColorRole;
       return redirectBannedIdentity(GRAPH_COLOR_ROLES[role], ROLE_RGB[role]);
     }
-    // Consumer-scoped --j3-* custom property
+    // Consumer-scoped --j3-* custom property: deterministic pre-mount, strictly checked post-mount (fail closed)
     if (prop.startsWith("--j3-")) {
-      const computedRgb = readHostCustomPropertyRgb(prop, host);
-      return redirectBannedIdentity(`var(${prop})`, computedRgb);
+      const probed = readHostCustomPropertyRgb(prop, host);
+      if (!probed.checked) return { css: `var(${prop})`, rgb: null };
+      if (!probed.rgb) return { css: "var(--color-v5-rose)", rgb: ROLE_RGB.rose };
+      return redirectBannedIdentity(`var(${prop})`, probed.rgb);
     }
     return null;
   }
@@ -359,10 +404,36 @@ export function resolveGraphColor(
   return null;
 }
 
-function readHostCustomPropertyRgb(prop: string, host?: Element | null): RgbTriple | null {
-  if (!host || typeof window === "undefined" || typeof getComputedStyle !== "function") return null;
-  const value = getComputedStyle(host).getPropertyValue(prop).trim();
-  return value ? parseSafeColorLiteral(value) : null;
+function readHostCustomPropertyRgb(prop: string, host?: Element | null): { checked: boolean; rgb: RgbTriple | null } {
+  if (!host || typeof window === "undefined" || typeof getComputedStyle !== "function") {
+    return { checked: false, rgb: null };
+  }
+  const style = getComputedStyle(host);
+  const visited = new Set<string>();
+  let currentProp = prop;
+  for (let depth = 0; depth < 4; depth += 1) {
+    if (visited.has(currentProp)) return { checked: true, rgb: null };
+    visited.add(currentProp);
+    const value = style.getPropertyValue(currentProp).trim();
+    if (!value) return { checked: true, rgb: null };
+    const literal = parseSafeColorLiteral(value);
+    if (literal) return { checked: true, rgb: literal };
+    const nextVar = value.match(VAR_TOKEN_RE);
+    if (!nextVar) return { checked: true, rgb: null };
+    const nextProp = nextVar[1];
+    if (nextProp.startsWith("--color-v5-")) {
+      const shortName = nextProp.slice("--color-v5-".length);
+      if (Object.hasOwn(ROLE_RGB, shortName)) {
+        return { checked: true, rgb: ROLE_RGB[shortName as J3GraphColorRole] };
+      }
+    }
+    const bareName = nextProp.slice(2);
+    if (Object.hasOwn(ROLE_RGB, bareName)) {
+      return { checked: true, rgb: ROLE_RGB[bareName as J3GraphColorRole] };
+    }
+    currentProp = nextProp;
+  }
+  return { checked: true, rgb: null };
 }
 
 export function resolvePulseKindColor(kind: unknown): string | null {
@@ -514,9 +585,14 @@ export function simplify(pts: readonly GraphPoint[]): GraphPoint[] {
   return clean;
 }
 
-/** Convert orthogonal polyline into an SVG path with 8 px quadratic rounded bends (clamped to half segment length). */
+const cleanCoord = (n: number): number => {
+  const rounded = Math.round(n * 1e6) / 1e6;
+  return Object.is(rounded, -0) ? 0 : rounded;
+};
+
+/** Convert orthogonal polyline into an SVG path with 8 px quadratic rounded bends while preserving exact shared axes. */
 export function roundedPath(pts: readonly GraphPoint[], radius = 8): string {
-  const p = simplify(pts);
+  const p = simplify(pts).map(([x, y]): GraphPoint => [cleanCoord(x), cleanCoord(y)]);
   if (p.length < 2) return "";
   if (p.length === 2) return `M${p[0][0]} ${p[0][1]} L${p[1][0]} ${p[1][1]}`;
   let out = `M${p[0][0]} ${p[0][1]}`;
@@ -535,15 +611,59 @@ export function roundedPath(pts: readonly GraphPoint[], radius = 8): string {
       out += ` L${cur[0]} ${cur[1]}`;
       continue;
     }
-    const bx = +(cur[0] - (dx1 / len1) * r).toFixed(2);
-    const by = +(cur[1] - (dy1 / len1) * r).toFixed(2);
-    const ax = +(cur[0] + (dx2 / len2) * r).toFixed(2);
-    const ay = +(cur[1] + (dy2 / len2) * r).toFixed(2);
+    const bx = dx1 === 0 ? cur[0] : cleanCoord(cur[0] - (dx1 / len1) * r);
+    const by = dy1 === 0 ? cur[1] : cleanCoord(cur[1] - (dy1 / len1) * r);
+    const ax = dx2 === 0 ? cur[0] : cleanCoord(cur[0] + (dx2 / len2) * r);
+    const ay = dy2 === 0 ? cur[1] : cleanCoord(cur[1] + (dy2 / len2) * r);
     out += ` L${bx} ${by} Q${cur[0]} ${cur[1]} ${ax} ${ay}`;
   }
   const last = p[p.length - 1];
   out += ` L${last[0]} ${last[1]}`;
   return out;
+}
+
+const SVG_CMD_RE = /([MLQ])([^MLQ]*)/g;
+
+/** Validate the exact serialized SVG path string: strict axis-aligned L segments, orthogonal Q tangents, and final run >= minFinalRun. */
+export function validateSerializedOrthogonalPath(d: string, minFinalRun = 16): boolean {
+  if (!d) return false;
+  const tokens = [...d.matchAll(SVG_CMD_RE)];
+  if (tokens.length < 2 || tokens[0][1] !== "M") return false;
+  let cx = Number.NaN;
+  let cy = Number.NaN;
+  let lastCmd = "";
+  let lastRun = 0;
+
+  for (let i = 0; i < tokens.length; i += 1) {
+    const cmd = tokens[i][1];
+    const nums = tokens[i][2].trim().split(/\s+/).map(Number);
+    if (nums.some((n) => !Number.isFinite(n))) return false;
+    if (cmd === "M") {
+      if (i !== 0 || nums.length !== 2) return false;
+      [cx, cy] = nums;
+    } else if (cmd === "L") {
+      if (nums.length !== 2) return false;
+      const [x, y] = nums;
+      const dx = Math.abs(x - cx);
+      const dy = Math.abs(y - cy);
+      if (dx !== 0 && dy !== 0) return false;
+      lastRun = dx + dy;
+      cx = x;
+      cy = y;
+    } else if (cmd === "Q") {
+      if (nums.length !== 4) return false;
+      const [qx, qy, ax, ay] = nums;
+      if (qx !== cx && qy !== cy) return false;
+      if (ax !== qx && ay !== qy) return false;
+      cx = ax;
+      cy = ay;
+    } else {
+      return false;
+    }
+    lastCmd = cmd;
+  }
+
+  return lastCmd === "L" && cleanCoord(lastRun) >= minFinalRun;
 }
 
 /** Orthogonal visibility-grid router with strict 12 px frame clearance, 8 px bends, distinct ports, and >= 16 px post-rounding final run. */
@@ -595,20 +715,28 @@ export function route(
   const isValidRoute = (pts: readonly GraphPoint[]): GraphPoint[] | null => {
     const clean = simplify(pts);
     if (!isStrictlyOrthogonal(clean) || finalStraightRun(clean, 8) < 16) return null;
+    if (!validateSerializedOrthogonalPath(roundedPath(clean, 8), 16)) return null;
     for (let i = 1; i < clean.length; i += 1) {
       if (blocked(clean[i - 1], clean[i], 12)) return null;
     }
     return clean;
   };
 
-  // Self-loop guard: try clean external orthogonal loops around all 4 corners with strict 12 px clearance & >= 16 px post-rounding final run.
+  // Self-loop guard: try corner loops AND same-side (right/left/top/bottom) loops with strict 12 px clearance & >= 16 px post-rounding final run.
   const isSelfLoop =
     a === b ||
     (Math.abs(a.x - b.x) < 0.5 && Math.abs(a.y - b.y) < 0.5 && Math.abs(a.w - b.w) < 0.5 && Math.abs(a.h - b.h) < 0.5);
   if (isSelfLoop) {
-    const midY = Math.round(a.y + a.h * 0.5);
+    const midX = cleanCoord(a.x + a.w * 0.5);
+    const midY = cleanCoord(a.y + a.h * 0.5);
     const rightX = Math.min(a.x + a.w - 12, Math.max(a.x + 12, Math.round(a.x + a.w * 0.65)));
     const leftX = Math.min(a.x + a.w - 12, Math.max(a.x + 12, Math.round(a.x + a.w * 0.35)));
+    const sideY1 = cleanCoord(midY - 12);
+    const sideY2 = cleanCoord(midY + 12);
+    const sideX1 = cleanCoord(midX - 12);
+    const sideX2 = cleanCoord(midX + 12);
+    const canSideVertical = a.h >= 28;
+    const canSideHorizontal = a.w >= 28;
     let fallbackValid: GraphPoint[] | null = null;
     for (const out of [24, 36, 48]) {
       const candidates: GraphPoint[][] = [
@@ -641,6 +769,38 @@ export function route(
           [a.x, midY],
         ],
       ];
+      if (canSideVertical) {
+        candidates.push(
+          [
+            [a.x + a.w, sideY1],
+            [a.x + a.w + out, sideY1],
+            [a.x + a.w + out, sideY2],
+            [a.x + a.w, sideY2],
+          ],
+          [
+            [a.x, sideY1],
+            [a.x - out, sideY1],
+            [a.x - out, sideY2],
+            [a.x, sideY2],
+          ],
+        );
+      }
+      if (canSideHorizontal) {
+        candidates.push(
+          [
+            [sideX1, a.y],
+            [sideX1, a.y - out],
+            [sideX2, a.y - out],
+            [sideX2, a.y],
+          ],
+          [
+            [sideX1, a.y + a.h],
+            [sideX1, a.y + a.h + out],
+            [sideX2, a.y + a.h + out],
+            [sideX2, a.y + a.h],
+          ],
+        );
+      }
       for (const cand of candidates) {
         const valid = isValidRoute(cand);
         if (!valid) continue;
@@ -731,20 +891,8 @@ export function route(
     }
   }
 
-  // Binary-heap visibility grid A* keeping exact port coordinates, >= 12 px frame clearance, and >= 16 px post-rounding final run
-  const allRects = [...boxes, ...outerFrames];
-  const xs = sortUniqueExact([
-    ...allRects.flatMap((r) => [r.x - 24, r.x - 14, r.x + r.w + 14, r.x + r.w + 24]),
-    ...start.map((pt) => pt[0]),
-    ...end.map((pt) => pt[0]),
-  ]);
-  const ys = sortUniqueExact([
-    ...allRects.flatMap((r) => [r.y - 24, r.y - 14, r.y + r.h + 14, r.y + r.h + 24]),
-    ...start.map((pt) => pt[1]),
-    ...end.map((pt) => pt[1]),
-  ]);
-  const xMap = new Map<number, number>(xs.map((v, i) => [v, i]));
-  const yMap = new Map<number, number>(ys.map((v, i) => [v, i]));
+  // Binary-heap visibility grid A*: try v1.38 +-14 corridors first (including label boxes), then expand with +-24 corridors if needed (always strict pad=12 & >= 16 px final run).
+  const allRects = [...boxes, ...outerFrames, ...labelBoxes];
   const isEndPoint = (pt: GraphPoint): boolean =>
     end.some((q) => Math.abs(pt[0] - q[0]) < 1e-6 && Math.abs(pt[1] - q[1]) < 1e-6);
 
@@ -757,89 +905,111 @@ export function route(
   }
 
   const pad = 12;
-  const heap: HeapItem[] = [];
-  const best = new Map<string, number>();
-  const hPush = (item: HeapItem): void => {
-    heap.push(item);
-    let i = heap.length - 1;
-    while (i > 0) {
-      const p = (i - 1) >> 1;
-      if (heap[p].score <= heap[i].score) break;
-      [heap[p], heap[i]] = [heap[i], heap[p]];
-      i = p;
-    }
-  };
-  const hPop = (): HeapItem => {
-    const top = heap[0];
-    const last = heap.pop()!;
-    if (heap.length) {
-      heap[0] = last;
-      let i = 0;
-      const n = heap.length;
-      while (true) {
-        const l = 2 * i + 1;
-        const r = l + 1;
-        let m = i;
-        if (l < n && heap[l].score < heap[m].score) m = l;
-        if (r < n && heap[r].score < heap[m].score) m = r;
-        if (m === i) break;
-        [heap[i], heap[m]] = [heap[m], heap[i]];
-        i = m;
+  const searchGrid = (offsets: readonly number[]): GraphPoint[] => {
+    const xs = sortUniqueExact([
+      ...allRects.flatMap((r) => offsets.flatMap((o) => [r.x - o, r.x + r.w + o])),
+      ...start.map((pt) => pt[0]),
+      ...end.map((pt) => pt[0]),
+    ]);
+    const ys = sortUniqueExact([
+      ...allRects.flatMap((r) => offsets.flatMap((o) => [r.y - o, r.y + r.h + o])),
+      ...start.map((pt) => pt[1]),
+      ...end.map((pt) => pt[1]),
+    ]);
+    const xMap = new Map<number, number>(xs.map((v, i) => [v, i]));
+    const yMap = new Map<number, number>(ys.map((v, i) => [v, i]));
+    const heap: HeapItem[] = [];
+    const best = new Map<string, number>();
+    const hPush = (item: HeapItem): void => {
+      heap.push(item);
+      let i = heap.length - 1;
+      while (i > 0) {
+        const p = (i - 1) >> 1;
+        if (heap[p].score <= heap[i].score) break;
+        [heap[p], heap[i]] = [heap[i], heap[p]];
+        i = p;
+      }
+    };
+    const hPop = (): HeapItem => {
+      const top = heap[0];
+      const last = heap.pop()!;
+      if (heap.length) {
+        heap[0] = last;
+        let i = 0;
+        const n = heap.length;
+        while (true) {
+          const l = 2 * i + 1;
+          const r = l + 1;
+          let m = i;
+          if (l < n && heap[l].score < heap[m].score) m = l;
+          if (r < n && heap[r].score < heap[m].score) m = r;
+          if (m === i) break;
+          [heap[i], heap[m]] = [heap[m], heap[i]];
+          i = m;
+        }
+      }
+      return top;
+    };
+    const push = (point: GraphPoint, path: GraphPoint[], cost: number, dir: "" | "h" | "v"): void => {
+      if (isEndPoint(point)) {
+        const clean = simplify(path);
+        if (!isStrictlyOrthogonal(clean) || finalStraightRun(clean, 8) < 16) return;
+        if (!validateSerializedOrthogonalPath(roundedPath(clean, 8), 16)) return;
+      }
+      const prevCorner = path.length >= 2 ? path[path.length - 2] : point;
+      const runLen = manhattan(prevCorner, point);
+      const runKey = runLen >= 24 ? 24 : Math.floor(runLen);
+      const id = `${point[0]},${point[1]}${dir}:${runKey}`;
+      const existing = best.get(id);
+      if (existing !== undefined && existing <= cost) return;
+      best.set(id, cost);
+      let h = Infinity;
+      for (const q of end) {
+        const dd = manhattan(point, q);
+        if (dd < h) h = dd;
+      }
+      hPush({ point, path, cost, dir, score: cost + h });
+    };
+
+    for (const pt of start) push(pt, [pt], 0, "");
+    let steps = 0;
+    while (heap.length && steps++ < 4000) {
+      const { point, path, cost, dir } = hPop();
+      if (isEndPoint(point)) {
+        const valid = isValidRoute(path);
+        if (valid) return valid;
+        continue;
+      }
+      const [x, y] = point;
+      const xi = xMap.get(x);
+      const yi = yMap.get(y);
+      if (xi === undefined || yi === undefined) continue;
+      const neighbors: [number | undefined, number | undefined][] = [
+        [xs[xi - 1], y],
+        [xs[xi + 1], y],
+        [x, ys[yi - 1]],
+        [x, ys[yi + 1]],
+      ];
+      for (const [nx, ny] of neighbors) {
+        if (nx === undefined || ny === undefined) continue;
+        const q: GraphPoint = [nx, ny];
+        if (blocked(point, q, pad)) continue;
+        const turn: "h" | "v" = nx === x ? "v" : "h";
+        const overlapPen = overlapsUsed(point, q) ? 240 : 0;
+        push(
+          q,
+          [...path.slice(0, turn === dir ? -1 : path.length), q],
+          cost + manhattan(point, q) + (dir && turn !== dir ? 24 : 0) + overlapPen,
+          turn,
+        );
       }
     }
-    return top;
-  };
-  const push = (point: GraphPoint, path: GraphPoint[], cost: number, dir: "" | "h" | "v"): void => {
-    if (isEndPoint(point)) {
-      const clean = simplify(path);
-      if (!isStrictlyOrthogonal(clean) || finalStraightRun(clean, 8) < 16) return;
-    }
-    const id = `${point[0]},${point[1]}${dir}`;
-    const existing = best.get(id);
-    if (existing !== undefined && existing <= cost) return;
-    best.set(id, cost);
-    let h = Infinity;
-    for (const q of end) {
-      const dd = manhattan(point, q);
-      if (dd < h) h = dd;
-    }
-    hPush({ point, path, cost, dir, score: cost + h });
+    return [];
   };
 
-  for (const pt of start) push(pt, [pt], 0, "");
-  let steps = 0;
-  while (heap.length && steps++ < 4000) {
-    const { point, path, cost, dir } = hPop();
-    if (isEndPoint(point)) {
-      const valid = isValidRoute(path);
-      if (valid) return valid;
-      continue;
-    }
-    const [x, y] = point;
-    const xi = xMap.get(x);
-    const yi = yMap.get(y);
-    if (xi === undefined || yi === undefined) continue;
-    const neighbors: [number | undefined, number | undefined][] = [
-      [xs[xi - 1], y],
-      [xs[xi + 1], y],
-      [x, ys[yi - 1]],
-      [x, ys[yi + 1]],
-    ];
-    for (const [nx, ny] of neighbors) {
-      if (nx === undefined || ny === undefined) continue;
-      const q: GraphPoint = [nx, ny];
-      if (blocked(point, q, pad)) continue;
-      const turn: "h" | "v" = nx === x ? "v" : "h";
-      const overlapPen = overlapsUsed(point, q) ? 240 : 0;
-      push(
-        q,
-        [...path.slice(0, turn === dir ? -1 : path.length), q],
-        cost + manhattan(point, q) + (dir && turn !== dir ? 24 : 0) + overlapPen,
-        turn,
-      );
-    }
-  }
-  return [];
+  const v138Path = searchGrid([14]);
+  if (v138Path.length) return v138Path;
+  return searchGrid([14, 24]);
 }
 
 /** Place edge label strictly on the longest straight segment, on a black pill, clear of frames. */
@@ -988,14 +1158,13 @@ export function computeGraphEdges(
   coords: readonly PositionedGraphNode[],
   regions: readonly PositionedGraphRegion[],
 ): RoutedGraphEdge[] {
-  const nodeBoxes: GraphRect[] = [...coords];
   const regionTitleBoxes: GraphRect[] = regions.map((r) => ({
     x: r.x + 6,
     y: r.y + 4,
     w: Math.min(r.w - 12, graphLabel(r.group).length * 8 + 8),
     h: 18,
   }));
-  const allLabelObstacles: GraphRect[] = [...nodeBoxes, ...regionTitleBoxes];
+  const allBoxes: GraphRect[] = [...coords];
   const regionFrames: GraphRect[] = regions.map((r) => ({ x: r.x, y: r.y, w: r.w, h: r.h }));
   const usedSegs: [GraphPoint, GraphPoint][] = [];
   const byId = new Map<J3GraphNodeId, PositionedGraphNode>(coords.map((c) => [c.id, c]));
@@ -1006,12 +1175,13 @@ export function computeGraphEdges(
   const isEdgePathValid = (pts: readonly GraphPoint[], a: GraphRect, b: GraphRect): boolean => {
     const clean = simplify(pts);
     if (!isStrictlyOrthogonal(clean) || finalStraightRun(clean, 8) < 16) return false;
+    if (!validateSerializedOrthogonalPath(roundedPath(clean, 8), 16)) return false;
     const outerFrames = regionFrames.filter((f) => !containsBox(f, a) && !containsBox(f, b));
     for (let i = 1; i < clean.length; i += 1) {
       const p = clean[i - 1];
       const q = clean[i];
       if (
-        nodeBoxes.some((r) =>
+        allBoxes.some((r) =>
           r === a || r === b
             ? crosses(p, q, r) || nearFrame(p, q, r, 12, true)
             : crosses(p, q, r, 12) || nearFrame(p, q, r, 12, false),
@@ -1045,7 +1215,7 @@ export function computeGraphEdges(
     const a = byId.get(link.from);
     const b = byId.get(link.to);
     if (!a || !b) continue;
-    const path = route(a, b, nodeBoxes, true, regionFrames, usedSegs, regionTitleBoxes);
+    const path = route(a, b, allBoxes, true, regionFrames, usedSegs, regionTitleBoxes);
     if (path.length > 1 && path.some(([x, y]) => x !== path[0][0] || y !== path[0][1])) {
       const pts = simplify(path);
       if (pts.length < 2 || !isEdgePathValid(pts, a, b)) continue;
@@ -1142,13 +1312,20 @@ export function computeGraphEdges(
     if (group.length < 2) continue;
     const { s, node } = group[0];
     const horiz = s === 0 || s === 2;
+    const axis: 0 | 1 = horiz ? 0 : 1;
+    const currentPos = (o: PortEntry): number =>
+      o.end === "to" ? o.e.path[o.e.path.length - 1][axis] : o.e.path[0][axis];
     const along = (o: PortEntry): number => (horiz ? o.other.x + o.other.w / 2 : o.other.y + o.other.h / 2);
-    const ordered = group.slice().sort((u, v) => along(u) - along(v));
+    const ordered = group.slice().sort((u, v) => along(u) - along(v) || currentPos(u) - currentPos(v));
     const span = horiz ? node.w : node.h;
+    const center = horiz ? node.x + node.w / 2 : node.y + node.h / 2;
     const n = ordered.length;
     const gap = Math.max(24, Math.min(48, (span - 16) / n));
     const fit = (n - 1) * gap > span - 12 ? (span - 12) / (n - 1) : gap;
-    ordered.forEach((o, j) => shift(o, (j - (n - 1) / 2) * fit));
+    ordered.forEach((o, j) => {
+      const desired = center + (j - (n - 1) / 2) * fit;
+      shift(o, desired - currentPos(o));
+    });
   }
 
   const validRaw: RawEdge[] = [];
@@ -1158,7 +1335,7 @@ export function computeGraphEdges(
       continue;
     }
     if (e.shiftedFrom || e.shiftedTo) {
-      const rerouted = route(e.a, e.b, nodeBoxes, true, regionFrames, [], regionTitleBoxes, {
+      const rerouted = route(e.a, e.b, allBoxes, true, regionFrames, [], regionTitleBoxes, {
         start: [e.shiftedFrom ?? e.plain[0]],
         end: [e.shiftedTo ?? e.plain[e.plain.length - 1]],
       });
@@ -1177,7 +1354,7 @@ export function computeGraphEdges(
   const placed: GraphRect[] = [];
   return validRaw.map((e) => {
     const pts = simplify(e.path);
-    const [x, y, lw, lh] = labelPoint(pts, e.link.label ?? "", [...allLabelObstacles, ...placed]);
+    const [x, y, lw, lh] = labelPoint(pts, e.link.label ?? "", [...allBoxes, ...regionTitleBoxes, ...placed]);
     if (e.link.label) placed.push({ x: x - lw / 2, y: y - lh / 2, w: lw, h: lh });
     return {
       link: e.link,

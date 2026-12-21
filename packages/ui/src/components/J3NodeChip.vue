@@ -116,7 +116,7 @@ export default /* @__PURE__ */ defineComponent({
         .map((line) => collectLineText(line, false, " "))
         .filter(Boolean)
         .join(" ");
-      if (full && full !== shown.value) shown.value = full;
+      if (full !== shown.value) shown.value = full;
 
       const cut = lines
         .filter((line) => isLineClipped(line))
@@ -149,14 +149,14 @@ export default /* @__PURE__ */ defineComponent({
     onMounted(() => {
       syncColor();
       syncObserver();
-      queueRead();
+      readRenderedLines();
       if (typeof document !== "undefined" && document.fonts?.ready) {
         void document.fonts.ready.then(() => {
           if (!unmounted) queueRead();
         });
       }
     });
-    onUpdated(queueRead);
+    onUpdated(readRenderedLines);
     watch(compact, () => {
       syncObserver();
       queueRead();

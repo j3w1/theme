@@ -5,8 +5,8 @@ import {
   defineComponent,
   h,
   nextTick,
+  onBeforeUnmount,
   onMounted,
-  onUnmounted,
   ref,
   shallowRef,
   useId,
@@ -143,7 +143,9 @@ export default /* @__PURE__ */ defineComponent({
     const focusedEdge = ref<string | null>(null);
     const comets = ref<Record<string, GraphCometFrame>>({});
     const inks = ref<Record<string, ResolvedRegionColor>>({});
+    const mounted = ref(false);
     const mediaReduced = ref(false);
+    const ancestorReduced = ref(false);
     const uid = useId();
 
     const pointers = new Map<number, { x: number; y: number }>();
@@ -155,6 +157,7 @@ export default /* @__PURE__ */ defineComponent({
 
     let cometRaf = 0;
     let resizer: ResizeObserver | null = null;
+    let ancestorMotionObserver: MutationObserver | null = null;
     let reducedMql: MediaQueryList | null = null;
     let coarseMql: MediaQueryList | null = null;
     let ready = false;
@@ -191,7 +194,8 @@ export default /* @__PURE__ */ defineComponent({
     });
 
     const isReduced = (): boolean => {
-      if (config.value.motion === "reduce" || mediaReduced.value) return true;
+      if (config.value.motion === "reduce" || mediaReduced.value || ancestorReduced.value) return true;
+      if (!mounted.value) return false;
       if (viewport.value?.closest('[data-j3-motion="reduce"]')) return true;
       if (typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches) return true;
       return false;
@@ -845,8 +849,9 @@ export default /* @__PURE__ */ defineComponent({
       scheduleMeasure();
     }
 
-    const onReducedMotionChange = (): void => {
+    const syncMotionState = (): void => {
       mediaReduced.value = Boolean(reducedMql?.matches);
+      ancestorReduced.value = Boolean(viewport.value?.closest('[data-j3-motion="reduce"]'));
       if (isReduced()) {
         stopMotion();
         stopComets();
@@ -860,14 +865,21 @@ export default /* @__PURE__ */ defineComponent({
     };
 
     onMounted(() => {
+      mounted.value = true;
       if (typeof matchMedia === "function") {
         reducedMql = matchMedia("(prefers-reduced-motion: reduce)");
-        mediaReduced.value = reducedMql.matches;
-        reducedMql.addEventListener?.("change", onReducedMotionChange);
+        reducedMql.addEventListener?.("change", syncMotionState);
         coarseMql = matchMedia("(pointer: coarse)");
         coarse.value = coarseMql.matches;
         coarseMql.addEventListener?.("change", onCoarseChange);
       }
+      if (typeof MutationObserver === "function" && viewport.value) {
+        ancestorMotionObserver = new MutationObserver(syncMotionState);
+        for (let node: Element | null = viewport.value; node; node = node.parentElement) {
+          ancestorMotionObserver.observe(node, { attributes: true, attributeFilter: ["data-j3-motion"] });
+        }
+      }
+      syncMotionState();
       if (typeof ResizeObserver === "function") {
         resizer = new ResizeObserver(scheduleMeasure);
         observe();
@@ -885,11 +897,13 @@ export default /* @__PURE__ */ defineComponent({
       });
     });
 
-    onUnmounted(() => {
+    onBeforeUnmount(() => {
       unmounted = true;
       resizer?.disconnect();
       resizer = null;
-      reducedMql?.removeEventListener?.("change", onReducedMotionChange);
+      ancestorMotionObserver?.disconnect();
+      ancestorMotionObserver = null;
+      reducedMql?.removeEventListener?.("change", syncMotionState);
       coarseMql?.removeEventListener?.("change", onCoarseChange);
       stopMotion();
       stopComets();
@@ -926,14 +940,7 @@ export default /* @__PURE__ */ defineComponent({
 
     watch(
       () => config.value.motion,
-      () => {
-        if (isReduced()) {
-          stopMotion();
-          stopComets();
-        } else {
-          reconcileLiveComets();
-        }
-      },
+      syncMotionState,
       { flush: "post" },
     );
 

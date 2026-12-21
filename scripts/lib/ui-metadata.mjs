@@ -624,8 +624,18 @@ const apiSection = (component) => {
     (prop) => [code(prop.type), prop.required ? "Yes" : "No", propDefault(prop)]);
   table(["Slot", "Props"], component.slots, (slot) => [parameters(slot.props)]);
   table(["Event", "Payload"], component.events, (event) => [parameters(event.payload)]);
-  table(["Method", "Parameters", "Returns"], component.methods,
+  const isReadonlyProperty = (member) =>
+    member.parameters.length === 1 && member.parameters[0].startsWith("readonly property");
+  const callableMethods = Object.fromEntries(
+    Object.entries(component.methods).filter(([, member]) => !isReadonlyProperty(member)),
+  );
+  const exposedProperties = Object.fromEntries(
+    Object.entries(component.methods).filter(([, member]) => isReadonlyProperty(member)),
+  );
+  table(["Method", "Parameters", "Returns"], callableMethods,
     (method) => [parameters(method.parameters), code(method.returns)]);
+  table(["Exposed property", "Access", "Type"], exposedProperties,
+    (prop) => [code(prop.parameters[0]), code(prop.returns)]);
   return lines.join("\n");
 };
 
