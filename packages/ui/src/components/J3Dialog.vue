@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, inject, onBeforeUnmount, onMounted, ref, useAttrs, useId, useSlots, useTemplateRef, warn, watch } from "vue";
+import { computed, inject, onMounted, ref, useAttrs, useId, useSlots, useTemplateRef, warn, watch } from "vue";
 import { useSelectable } from "../config";
 import {
   dialogDefaults,
@@ -41,24 +41,10 @@ function readTrimmedAttr(k1: string, k2: string): string | undefined {
 const explicitAriaLabelledby = computed(() => readTrimmedAttr("aria-labelledby", "ariaLabelledby"));
 const resolvedLabel = computed(() => props.label?.trim() || readTrimmedAttr("aria-label", "ariaLabel"));
 const labelTick = ref(0);
-let labelObserver: MutationObserver | null = null;
 
 function labelRoot(): Document | null {
   const root = surface.value?.getRootNode();
   return (root && "getElementById" in root ? root : typeof document !== "undefined" ? document : null) as Document | null;
-}
-
-function stopLabelObserver(): void {
-  labelObserver?.disconnect();
-  labelObserver = null;
-}
-
-function syncLabelObserver(): void {
-  stopLabelObserver();
-  const root = explicitAriaLabelledby.value && typeof MutationObserver === "function" ? labelRoot() : null;
-  if (!root) return;
-  labelObserver = new MutationObserver(() => { labelTick.value++; });
-  labelObserver.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ["id", "aria-label", "alt"], characterData: true });
 }
 
 const activeAriaLabelledby = computed(() => {
@@ -100,14 +86,16 @@ onMounted(() => {
 
 watch(
   [explicitAriaLabelledby, () => props.open],
-  () => {
+  (_, __, onCleanup) => {
     labelTick.value++;
-    syncLabelObserver();
+    const root = explicitAriaLabelledby.value && typeof MutationObserver === "function" ? labelRoot() : null;
+    if (!root) return;
+    const obs = new MutationObserver(() => { labelTick.value++; });
+    obs.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ["id", "aria-label", "alt"], characterData: true });
+    onCleanup(() => obs.disconnect());
   },
   { immediate: true, flush: "post" },
 );
-
-onBeforeUnmount(stopLabelObserver);
 
 function openDialog(): void {
   if (!props.open) emit("update:open", true);
