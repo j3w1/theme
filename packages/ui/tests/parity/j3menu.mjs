@@ -12,7 +12,7 @@ const exampleFly = "#example .usage-spec[data-example=J3Menu] > .open-sample .j3
 const kit = "#parity-menu .j3-popover-panel";
 
 const A89_RULING = "Analyst A89 (A55 amendment, A15): fractional-DPR sub-pixel phase of the menu-list scroll layer inside the top-layer J3Popover vs v1.38's in-flow static docs sample";
-const A89_CAUSE = "wholePixel() aligns the kit panel root, so the inner J3ScrollArea viewport (3 CSS px inset) sits at +3.75 device px at DPR 1.25 and +4.5 at DPR 1.5 and Chromium rasterises the list interior at a fractional phase, while v1.38 draws .open-sample .j3-fly in flow inside <main>, integer-snapped; at DPR 1.5 scale 2 v1.38's <main> also starts at y=35 (a further 0.5 device px). Values and rects are equal; byte-stable across hosted runs 50682979734/50682983611 and 50682987105/50682990397";
+const A89_CAUSE = "wholePixel() aligns the kit panel root, so the inner J3ScrollArea viewport (3 CSS px inset) sits at +3.75 device px at DPR 1.25 and +4.5 at DPR 1.5 and Chromium rasterises the list interior at a fractional phase, while v1.38 draws .open-sample .j3-fly in flow inside <main> (or live .j3-fly:popover-open without an inner scroll layer at example/w412), integer-snapped; at DPR 1.5 scale 2 v1.38's <main> also starts at y=35 (a further 0.5 device px). Values and rects are equal; byte-stable across hosted runs 50682979734/50682983611, 50682987105/50682990397, and 50820642289/50820649015";
 
 export default {
   id: "j3menu",
@@ -60,6 +60,11 @@ export default {
       drive: "rest",
       scrollLayer: true,
       v138: exampleFly,
+      v138Open: {
+        trigger: "#example .usage-spec[data-example=J3Menu] > :not(.open-sample):not(.popup-stage) button",
+        selector: ".j3-fly:popover-open",
+        whenHidden: true,
+      },
       kit,
       props: {
         label: "File",
@@ -145,7 +150,7 @@ export default {
       removalTrigger: "permanent",
       state: "example",
       dpr: 1.25,
-      count: 15,
+      count: 20,
       pixels: {
         "w1024-dpr1.25-s0.8": { v138Size: "183x174", kitSize: "183x174", v138Sha256: "4dccf7cb055ee2c66761c8b45ffd20d2310c8b65c6d4ad96121e10e04594519a", kitSha256: "1a718e37d68a03515d112ad5f44811eee4eb071f2f9cb8b3c784976c35392394", changed: 1993, maxChannelDelta: 233 },
         "w1024-dpr1.25-s1": { v138Size: "203x174", kitSize: "203x174", v138Sha256: "00265ddbb7478dcace52f6b0c6edd4aea07c5243c4ed048cd19c400fd944ffae", kitSha256: "1185cd04704fd3f3d39f49b691a5986afe6762280576bc5f0f98716cdf9c3694", changed: 1715, maxChannelDelta: 231 },
@@ -162,6 +167,11 @@ export default {
         "w1440-dpr1.25-s1.15": { v138Size: "223x174", kitSize: "223x174", v138Sha256: "1a339830191986574bc0ac2c9135ac2eda8abd946b7f9ac584c305a5bc7f2bfb", kitSha256: "8d7fd0036e7f0e9d872a28b39458cbd17526ac4c44e918425302b92e3b396a46", changed: 1411, maxChannelDelta: 221 },
         "w1440-dpr1.25-s1.3": { v138Size: "243x174", kitSize: "243x174", v138Sha256: "68c62f5dfcaacd6a787531ef364051a38adab9eff4d6fc73138f4b149005e49d", kitSha256: "46e94d66e471e7fbe6b32eadb144c565408776a503d9446d3c187117dc4af3d7", changed: 3254, maxChannelDelta: 240 },
         "w1440-dpr1.25-s2": { v138Size: "343x174", kitSize: "343x174", v138Sha256: "949fffe3e30ddc0aba9d9a9faea6a8a1494c896fe0dd83072de23bce501f5f67", kitSha256: "c7a68d9b3bf6fa73a17bf9d8f3499e49e7c092026a3b475e399dccd62b78b9ae", changed: 3967, maxChannelDelta: 236 },
+        "w412-dpr1.25-s0.8": { v138Size: "173x164", kitSize: "173x164", v138Sha256: "1633d463dcf0ae673f43d83c38a5c6fe76757a83f59a97857c6d853ddbf4d37d", kitSha256: "e5766bf35c83a4fb0f661794ec0b34ab5cfef3edad84287195c305f00ab12dfd", changed: 2050, maxChannelDelta: 233 },
+        "w412-dpr1.25-s1": { v138Size: "193x164", kitSize: "193x164", v138Sha256: "3492235a05b46d3b2ea8274821f93f44c83f051769b37c42ba162dc446dde611", kitSha256: "44bba9bfa1c5d347f1469b2cbeb236265725278b02bfaa132943cf28a7e1aeb6", changed: 1797, maxChannelDelta: 231 },
+        "w412-dpr1.25-s1.15": { v138Size: "213x164", kitSize: "213x164", v138Sha256: "cd76a9cfa14c499678ffe551ba7ba8a7537ef7ba9058417eed8e42716384b600", kitSha256: "bcd6639eb6fc205b768fe9cc4b31e9533d4dbaab641fc8a05ede05bc0f4dbb11", changed: 1430, maxChannelDelta: 221 },
+        "w412-dpr1.25-s1.3": { v138Size: "233x164", kitSize: "233x164", v138Sha256: "dccf1d553ad6f8617fbbe553559dfd04c1af09783f99fa97c64db583fc353aeb", kitSha256: "431eccaaeea165e8a755ac2b6f4100e18da91caff3976a5390401d62f6fdf745", changed: 3282, maxChannelDelta: 240 },
+        "w412-dpr1.25-s2": { v138Size: "333x164", kitSize: "333x164", v138Sha256: "cfc7a7a48fad544c5a1dddcdf9640919bcf3e8a2aea293aec6b667c859311b31", kitSha256: "2ab8b23ff5d96e0e15116720fd387ca89c314760a548350031ba89c2ea5af9d5", changed: 3979, maxChannelDelta: 236 },
       },
     },
     {
@@ -171,7 +181,7 @@ export default {
       removalTrigger: "permanent",
       state: "example",
       dpr: 1.5,
-      count: 15,
+      count: 20,
       pixels: {
         "w1024-dpr1.5-s0.8": { v138Size: "219x209", kitSize: "219x209", v138Sha256: "206aa96411cac0174cddbb94330815968071551e72ee55d0eaf20ef4605c0aa3", kitSha256: "c77a49f76b058043ee527a282dddedcd14bf78fc0198b7d0f4d7e4c01c1cb88b", changed: 2594, maxChannelDelta: 233 },
         "w1024-dpr1.5-s1": { v138Size: "243x209", kitSize: "243x209", v138Sha256: "bd4b91ab89a1dfd01cc000e3864aa8caba4311c0016a056bcc003230d7f93bd0", kitSha256: "d4a31574198d7314418c9e48f2ee92833baf164d791bf1014ff343379dced26c", changed: 3909, maxChannelDelta: 240 },
@@ -188,6 +198,11 @@ export default {
         "w1440-dpr1.5-s1.15": { v138Size: "267x209", kitSize: "267x209", v138Sha256: "42d88a41960d8617d3d23410f75597b0c47b51cf9edab3185475af3284f75eb2", kitSha256: "110abf2cbf3aacef32bb147b730f1fe35128823429bac75a593f6408419c033e", changed: 3055, maxChannelDelta: 240 },
         "w1440-dpr1.5-s1.3": { v138Size: "291x209", kitSize: "291x209", v138Sha256: "a3d821c16835d7199bb0f80d5dd91e887f073b006a160b3c2b213a96d038ae09", kitSha256: "d15acebf99a030c9be5810436c51ed7f7027f16084a53cc820543a18d0710a33", changed: 5179, maxChannelDelta: 233 },
         "w1440-dpr1.5-s2": { v138Size: "411x209", kitSize: "411x209", v138Sha256: "afe4a3c77b9662f8230adbca0ca9a001e862dc7480c1bdc0d64fc01319007f61", kitSha256: "6999323019422b107362242003f007a10f9630621b3e2a18db33d3812c0ef9f0", changed: 6980, maxChannelDelta: 233 },
+        "w412-dpr1.5-s0.8": { v138Size: "207x197", kitSize: "207x197", v138Sha256: "7482037600e34ddd03a8517f300df5c7d039307318b10366c52087bf090fa877", kitSha256: "3259daaec899542514d1d86fbb05ca00c0b24bf43138ecab5118c99197afbcfd", changed: 2801, maxChannelDelta: 233 },
+        "w412-dpr1.5-s1": { v138Size: "231x197", kitSize: "231x197", v138Sha256: "57a6f189ace4b2ba922c02eef22dec7694b46d8ff4be1e6bd137e21d5cfdb600", kitSha256: "1757049ae299bc0dbcf2c5f61a161a6ed8dddbe3f61d78e7b28883072da02841", changed: 4140, maxChannelDelta: 240 },
+        "w412-dpr1.5-s1.15": { v138Size: "255x197", kitSize: "255x197", v138Sha256: "b6649ca035763341d4b3a98103a56e6d9479f38230f510236e1be845aef7a52c", kitSha256: "e91387cb39d95c1c951debbe2836338c6c2837571579d5e4743c9fec4944ecc9", changed: 3310, maxChannelDelta: 240 },
+        "w412-dpr1.5-s1.3": { v138Size: "279x197", kitSize: "279x197", v138Sha256: "9af49d7ced33e1a28019e02785259dc04d86335f9d945db54847435b90ec3b7b", kitSha256: "7a7bd1a6025f18b98cfb802a792d2f509b4c57b0204bd7ee1c3ef96e81244ac7", changed: 5458, maxChannelDelta: 233 },
+        "w412-dpr1.5-s2": { v138Size: "399x197", kitSize: "399x197", v138Sha256: "b73db7166eba95ac791183833eb647e16d2d60f0738f18315a7b16892aad9bbf", kitSha256: "d07d2368bed65afa8c3f02a574e08194ae1a21d816280288b8b2baa13ce6b0b6", changed: 5032, maxChannelDelta: 240 },
       },
     },
     {
@@ -253,52 +268,22 @@ export default {
       },
     },
     {
-      id: "a47-2-example-w412-no-reference",
-      kind: "named",
-      ruling: "Analyst A55.3 / A47.2: v1.38 hides the open J3Menu example sample at 600 px and below, so w412 and w412-touch examples are excluded as having no v1.38 reference; phone menu behaviour is covered by browser specs",
-      cause: "v1.38 hides the open example sample at 600 px and below, leaving no reference at w412 or w412-touch",
+      id: "a133-touch-sheet-vs-static",
+      kind: "not-comparable",
+      reason: "not comparable: kit phone sheet vs v1.38 static specimen (A133)",
+      ruling: "Analyst A133 (A47.2, A25 F, approval 326): J3Menu at 412 touch hover/disabled opens as a phone bottom sheet while v1.38's #states menus are static open-sample specimens",
+      cause: "v1.38's #states hover and disabled menus are static .open-sample specimens (and pointer hover is unreachable on coarse touch, A25 F) while the kit opens a P1 bottom sheet on phones (approval 326); sheet geometry and item row values are asserted in packages/ui/tests/browser/menu.spec.mjs (A47.2).",
       removalTrigger: "permanent",
-      scope: { states: ["example"], widths: [412], touch: [false, true] },
+      scope: { states: ["hover", "disabled"], widths: [412], touch: [true] },
     },
     {
-      id: "a25-f-hover-touch-unreachable",
-      kind: "named",
-      ruling: "Analyst A55.4 / A25 F: touch profiles have no pointer hover, so w412-touch hover is unreachable and skipped",
-      cause: "Pointer hover is unreachable on coarse-pointer touch profiles (w412-touch)",
-      removalTrigger: "permanent",
-      scope: { states: ["hover"], widths: [412], touch: [true] },
-    },
-    {
-      id: "a55-4-disabled-touch-bottom-sheet",
-      ruling: "Analyst A55.4 / A90 / A91 (owner approval 326): on coarse-pointer touch profiles J3Menu opens as the P1 bottom sheet at (0, 869) over the D-055 backdrop instead of v1.38's static popup; interior geometry, disabled look, cursor (A26) and backdrop are proved offline",
-      cause: "Proof mode: offline, tool limit (scripts/tooling/parity.mjs:469-471 aborts on sheet placement). Script: packages/ui/tests/parity/proofs/j3menu-disabled-touch.mjs (record: packages/ui/tests/parity/proofs/j3menu-disabled-touch-record.json). Verified across all 20 w412-touch captures (DPR 1/1.25/1.5/2 x scales 0.8/1/1.15/1.3/2): 0 interior value diffs across item/icon/kbd, row height 24 px, content-relative item origin (0, 0), iconInRow (8, 4, 16x16), kbdInRow (relY 4, height 16), disabled color rgb(233, 148, 153), opacity 0.38, cursor not-allowed (A26), sheet rect (0, 869, 412x46) with data-sheet, D-055 ::backdrop rgba(0, 0, 0, 0.65). Both PNG SHA-256s pinned per profile.",
-      removalTrigger: 451,
-      state: "disabled",
-      width: 412,
-      touch: true,
-      count: 20,
-      pixels: {
-        "w412-touch-dpr1-s0.8": { v138Size: "156x30", kitSize: "412x46", v138Sha256: "bdb6f7e8f4c3808ede35faf3f40fd11532bf69ce041be93b8aea19caa9263b24", kitSha256: "3b67b4237ab2bc07c11c03c8994407f08ba9a90a6023375dae3a00141978c843" },
-        "w412-touch-dpr1-s1": { v138Size: "156x30", kitSize: "412x46", v138Sha256: "0c5e1291357de70a6ef4094048a2add2f94e80132ff6422d7297dab9c5c0ea3b", kitSha256: "9ee034ec571ec31444db50175f5d0e63643d94026ab0dc64d5e74ff603d4df5f" },
-        "w412-touch-dpr1-s1.15": { v138Size: "162x30", kitSize: "412x46", v138Sha256: "5df407fb2090ebdce61b8d1611f0a81cfedefb7994035ff0b38312200b2addf8", kitSha256: "53344bfd47abc8985ac61482ca67286292539dac3afa2640298cd312aa4e0b9b" },
-        "w412-touch-dpr1-s1.3": { v138Size: "172x30", kitSize: "412x46", v138Sha256: "a5940a3be8e8a9e646a58ead558d0c81e04fb5a5cb8aa234801498cb3381ab95", kitSha256: "4b90fb547d8348b5733dfa627bdd741f8a6e8540b7719a6652e7cbee822f295e" },
-        "w412-touch-dpr1-s2": { v138Size: "217x30", kitSize: "412x46", v138Sha256: "46d7d1f3ef6f969f6fbbe5183610cc9428b204d39f05ba90d3f1451fb39d54b0", kitSha256: "a0087ec86ed0c36adb6395d2c683c68f8f8d601af38d3f519ac97988835b170a" },
-        "w412-touch-dpr1.25-s0.8": { v138Size: "195x38", kitSize: "515x58", v138Sha256: "b22734ea82aee1f3d4bc870b569f538a55d677d3d2af4dc034ef345c6aed9c73", kitSha256: "14319aea79d47e085e73a7154f6fa27f060fcccb96e815ae17b4259d15b9c560" },
-        "w412-touch-dpr1.25-s1": { v138Size: "195x38", kitSize: "515x58", v138Sha256: "23499e6c7d302af00727d5887f7a0c1d24bdf3dcf8920c381d149afa0a900eab", kitSha256: "08fbe223d9a050fa3b8ccd752019c167c7e7879b492905bf7ccbaea0e45ee062" },
-        "w412-touch-dpr1.25-s1.15": { v138Size: "203x38", kitSize: "515x58", v138Sha256: "64a1acca6f9854ffc9eaee83397c0ba1ac5c79589e461711ca388662dbea8321", kitSha256: "0a41275bd00499ae86f857cf747a9fb161fd8636a1dc47532116c0188a7d02bb" },
-        "w412-touch-dpr1.25-s1.3": { v138Size: "215x38", kitSize: "515x58", v138Sha256: "079fdb92d42b216adda4529f00f59efa811f6d3981f4d9d8bfa15c5cc5cbd6c5", kitSha256: "0103fa8595c315ec9c18728e8921c11805a86fe1452a6ece36405b1bde3e0ade" },
-        "w412-touch-dpr1.25-s2": { v138Size: "271x38", kitSize: "515x58", v138Sha256: "4172939e4c03759cc5156a177ff47f761001bfbb3334ee6dc0977e4c91f57a6b", kitSha256: "2707becb9a130724359f9bad62781a4fcca3818644c1f54f982633dd81a59213" },
-        "w412-touch-dpr1.5-s0.8": { v138Size: "234x45", kitSize: "618x69", v138Sha256: "243c54c45b5620517abfb948a0ba79b1749d6929d87ff09bf3777cc4d112ca6c", kitSha256: "30b291f1bf40fe29c29526033c710ec6d30de1206b4431235e51f104b93a21ad" },
-        "w412-touch-dpr1.5-s1": { v138Size: "234x45", kitSize: "618x69", v138Sha256: "82df4b9330eafca179f5029595589ee802adccd8cd4a899c2c8aa5f7d5fe7b6a", kitSha256: "6526e89c52ad80f2358bbd202895772300295de92b3a4f45b4afb2321da2f60c" },
-        "w412-touch-dpr1.5-s1.15": { v138Size: "243x45", kitSize: "618x69", v138Sha256: "b1ae8c4a3bc3ec983bc19fa8027a2620ffbbc6b4f9bd2e291699cfe314cd6145", kitSha256: "f88e4e6e42eab3015e85c2076a6d48efcd623d6d73403812f9980f31e98e0152" },
-        "w412-touch-dpr1.5-s1.3": { v138Size: "258x45", kitSize: "618x69", v138Sha256: "9f297159977422e841641cde2074f9a90942dd02e656f84d2c04f810a2e49e21", kitSha256: "d698b8305ea009a04a9cfaa9a2ea9df2c7e17ab8f364341110645f8b7ce6f927" },
-        "w412-touch-dpr1.5-s2": { v138Size: "326x45", kitSize: "618x69", v138Sha256: "dad9c14add9eea3e2b6ec6823f10fd550c6ee8443b202f3b7fc6c5aab7a53903", kitSha256: "ebc23a908dca47429df92e269f4bf2bbbdd47b8290b7f46c498cef0c0f12dd0f" },
-        "w412-touch-dpr2-s0.8": { v138Size: "312x60", kitSize: "824x92", v138Sha256: "d5c1741e8407ffd30645747d474f22eaabd0c59b2ad75f69894b10fa74e88df2", kitSha256: "18244f82c95d408f6d0ce072caa84682dcfaf9782a92d0ee5f11c1a296c001e0" },
-        "w412-touch-dpr2-s1": { v138Size: "312x60", kitSize: "824x92", v138Sha256: "dbedc939f412b2fcafaf1fd7dd1f7cc93ed30122d26d1a9ee0761970610cbd50", kitSha256: "e9ed8c30cba403ad0808b4f72a8b253f1f0e9b49e5dd10c2bad074175134b83e" },
-        "w412-touch-dpr2-s1.15": { v138Size: "324x60", kitSize: "824x92", v138Sha256: "347ae96757e424e93222e6bc8d6f1a9a5b6e35c23a0833bb4f168aa320630fa8", kitSha256: "ab69afcda3f61554143c3178f1f66d4636bba48d3d19ca85c83364df9e491914" },
-        "w412-touch-dpr2-s1.3": { v138Size: "344x60", kitSize: "824x92", v138Sha256: "f50a19d449fec526a8c849d79cc6f9cf352881f9e5828b834682a858dc845a28", kitSha256: "f2dce0dcfda3d7247e3a8b027e16da17efad68f77f66a01a3a9783ba1387213d" },
-        "w412-touch-dpr2-s2": { v138Size: "434x60", kitSize: "824x92", v138Sha256: "123feda9209b5f683cea388bdfb729e540a67591274aac7544ff6b9b039e650b", kitSha256: "97e1b76df8a76a0d86d1e97acade22f4052d78de6d4f71e4e99929532d8071a7" },
-      },
+      id: "a145-example-touch-sheet-followup",
+      kind: "not-comparable",
+      reason: "not comparable: kit sheet lacks v1.38's phone filter field and width (A145), follow-up #517",
+      ruling: "Analyst A145 (A133/A141): J3Menu example at 412 touch opens as a phone bottom sheet on both sides, but kit lacks v1.38's 42 px .j3-fly-search filter field (>= 5 options on coarse pointer) and D-061 30.875rem sheet max-width (38rem unconverted); tracked as Job-F-blocking follow-up #517",
+      cause: "v1.38 renders a 42 px .j3-fly-search filter bar above options when (!specimen && pointer:coarse && options.length >= 5) (height 189 vs kit 147) and uses 38*13=494 px sheet max-width (395.2 px at s0.8 vs kit 38rem = 486.4 px); tracked in #517 (BLOCKS Job F).",
+      removalTrigger: 517,
+      scope: { states: ["example"], widths: [412], touch: [true] },
     },
   ],
 };
