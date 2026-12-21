@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, h, nextTick, onMounted, provide, useTemplateRef, watch } from "vue";
+import { computed, h, nextTick, onBeforeUnmount, onMounted, provide, ref, useTemplateRef, watch } from "vue";
 import { selectionKey, useSelectable } from "../config";
 import {
   COMPOSER_STATE_LABELS,
@@ -8,6 +8,7 @@ import {
   type J3ComposerProps,
   type J3ComposerSlots,
 } from "../metadata/composer";
+import { embeddedScroll } from "../primitives/scroll-bar";
 import { useTextModel } from "../primitives/text-model";
 import J3Button from "./J3Button.vue";
 import J3ScrollArea from "./J3ScrollArea.vue";
@@ -26,14 +27,15 @@ defineSlots<J3ComposerSlots>();
 
 const selectable = useSelectable("content", () => props.selectable);
 provide(selectionKey, selectable);
+provide(embeddedScroll, true);
 
 const area = useTemplateRef<HTMLTextAreaElement>("area");
-const { value, onInput, onChange, resetDraft, normalize } = useTextModel(props);
+const { model, value, onInput, onChange, resetDraft, normalize } = useTextModel(props);
 
 const resolvedLabel = computed(() => props.label || "Message");
 const resolvedPlaceholder = computed(() => props.placeholder || "Message");
 const stateLabel = computed(() =>
-  props.state ? COMPOSER_STATE_LABELS[props.state] ?? props.state : "",
+  props.state && Object.hasOwn(COMPOSER_STATE_LABELS, props.state) ? COMPOSER_STATE_LABELS[props.state] : props.state ?? "",
 );
 
 const isTyping = computed(() => Boolean(value.value.trim()) || props.loading);
@@ -76,17 +78,48 @@ function syncHeight(): void {
 watch(value, () => {
   void nextTick(syncHeight);
 });
-onMounted(syncHeight);
+let resize: ResizeObserver | undefined;
+onMounted(() => {
+  syncHeight();
+  if (!area.value || supportsFieldSizing() || typeof ResizeObserver === "undefined") return;
+  let width = -1;
+  resize = new ResizeObserver(([entry]) => {
+    if (!entry || entry.contentRect.width === width) return;
+    width = entry.contentRect.width;
+    syncHeight();
+  });
+  resize.observe(area.value);
+});
+onBeforeUnmount(() => resize?.disconnect());
+
+const composing = ref(false);
+const submitted = ref<string>();
+let submitting = false;
+const lockedActions = computed(() => isLocked.value || props.loading);
+watch(model, next => {
+  if (next !== submitted.value) submitted.value = undefined;
+});
+
+function edit(event: Event): void {
+  if (lockedActions.value) return;
+  submitted.value = undefined;
+  onInput(event);
+}
 
 function send(): void {
   const current = normalize(value.value);
-  if (current.trim() && !props.disabled && !props.loading && !props.readonly) {
-    emit("send", current);
-  }
+  if (submitting || !current.trim() || composing.value || lockedActions.value || submitted.value === current) return;
+  // Commit lazy edits before notifying the caller, even if it clears back to the original value.
+  submitting = true;
+  submitted.value = current;
+  if (props.modelModifiers?.lazy) model.value = current;
+  resetDraft();
+  emit("send", current);
+  void nextTick(() => { submitting = false; });
 }
 
 function onPrimaryClick(): void {
-  if (props.disabled || props.readonly) return;
+  if (lockedActions.value || composing.value) return;
   if (showMic.value) {
     emit("record");
   } else {
@@ -96,9 +129,10 @@ function onPrimaryClick(): void {
 
 function onKeydown(event: KeyboardEvent): void {
   // Jobs ruling 3 / VALUE-CENSUS row 5: Enter sends on every device (phones too) unless IME-composing or Shift is held.
-  if (event.key === "Enter" && !event.isComposing && !event.shiftKey) {
+  if (composing.value || event.isComposing || event.keyCode === 229) return;
+  if (event.key === "Enter" && !event.shiftKey) {
     event.preventDefault();
-    send();
+    if (!event.repeat) send();
   }
 }
 
@@ -126,7 +160,7 @@ defineExpose({ focus: () => area.value?.focus() });
           variant="tertiary"
           icon="emoji"
           class="j3-composer-pill-btn j3-composer-emoji"
-          :disabled="isLocked"
+          :disabled="lockedActions"
           aria-label="Emoji"
           @click="emit('emoji')"
         />
@@ -142,19 +176,23 @@ defineExpose({ focus: () => area.value?.focus() });
             :placeholder="resolvedPlaceholder"
             :disabled="disabled"
             :readonly="readonly || loading"
-            @input="onInput"
-            @change="onChange"
+            @input="edit"
+            @compositionstart="composing = true"
+            @compositionend="composing = false"
+            @change="!lockedActions && onChange($event)"
             @blur="resetDraft"
             @keydown="onKeydown"
           />
         </J3ScrollArea>
-        <slot name="actions" />
+        <span v-if="$slots.actions" class="j3-composer-actions" :inert="lockedActions || undefined">
+          <slot name="actions" />
+        </span>
         <J3Button
           v-if="attach"
           variant="tertiary"
           icon="paperclip"
           class="j3-composer-pill-btn j3-composer-attach"
-          :disabled="isLocked"
+          :disabled="lockedActions"
           aria-label="Attach file"
           @click="emit('attach')"
         />
@@ -163,7 +201,7 @@ defineExpose({ focus: () => area.value?.focus() });
           variant="tertiary"
           icon="camera"
           class="j3-composer-pill-btn j3-composer-camera"
-          :disabled="isLocked"
+          :disabled="lockedActions"
           aria-label="Camera"
           @click="emit('camera')"
         />
@@ -175,7 +213,7 @@ defineExpose({ focus: () => area.value?.focus() });
         :icon="showMic ? undefined : 'send'"
         :aria-label="showMic ? 'Record voice message' : 'Send'"
         :loading="loading"
-        :disabled="isLocked || (!voice && !isTyping)"
+        :disabled="isLocked || (!voice && !isTyping) || (!loading && !showMic && submitted === normalize(value))"
         @click="onPrimaryClick"
       >
         <template v-if="showMic" #icon><component :is="voiceIcon" /></template>

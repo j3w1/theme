@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, h, provide, useSlots } from "vue";
+import { computed, h, provide, useId, useSlots } from "vue";
 import { selectionKey, useJ3Config, useSelectable } from "../config";
 import {
   chatRowDefaults,
@@ -28,6 +28,7 @@ const props = withDefaults(defineProps<J3ChatRowProps>(), chatRowDefaults);
 const emit = defineEmits<J3ChatRowEvents>();
 defineSlots<J3ChatRowSlots>();
 const slots = useSlots();
+const rowId = useId();
 const config = useJ3Config();
 const selectable = useSelectable("content", () => props.selectable);
 provide(selectionKey, selectable);
@@ -104,10 +105,8 @@ const archivedLabel = computed(() =>
     .join(" · "),
 );
 
-const rowLabel = computed(() =>
+const rowStatus = computed(() =>
   [
-    displayName.value,
-    props.typing ? "typing" : previewText.value || null,
     isUnread.value ? unreadText(numericCount.value, config.value.locale) : null,
     props.time,
     props.muted ? "muted" : null,
@@ -116,6 +115,13 @@ const rowLabel = computed(() =>
     .filter(Boolean)
     .join(" · "),
 );
+
+const rowLabel = computed(() => {
+  const preview = shownText.value || mediaEntry.value?.[1] || "";
+  const content = props.typing ? "typing" : [props.sender, preview].filter(Boolean).join(": ");
+  return [displayName.value, content, rowStatus.value].filter(Boolean).join(" · ");
+});
+const hasSlottedName = () => Boolean(slots.default || slots.meta);
 
 const hasActionsSlot = () => Boolean(slots.actions);
 const hasLeadingSlot = () => Boolean(slots.leading);
@@ -203,7 +209,8 @@ function onTouchcancel(): void {
       :type="safeLink ? undefined : 'button'"
       :disabled="safeLink ? undefined : disabled"
       :aria-current="isSelected ? 'true' : undefined"
-      :aria-label="rowLabel || undefined"
+      :aria-label="hasSlottedName() ? undefined : rowLabel || undefined"
+      :aria-labelledby="hasSlottedName() ? [rowId + '-name', rowId + '-preview', rowId + '-status'].join(' ') : undefined"
       @click="onHitClick"
     >
       <slot v-if="hasLeadingSlot()" name="leading" />
@@ -218,7 +225,7 @@ function onTouchcancel(): void {
 
       <span class="j3-chat-row-main">
         <span class="j3-chat-row-top">
-          <strong class="j3-chat-row-name">
+          <strong :id="rowId + '-name'" class="j3-chat-row-name">
             <slot v-if="hasDefaultSlot()" />
             <template v-else>
               <template v-for="(run, index) in nameRuns" :key="index">
@@ -231,7 +238,7 @@ function onTouchcancel(): void {
         </span>
 
         <span class="j3-chat-row-bottom">
-          <span class="j3-chat-row-preview">
+          <span :id="rowId + '-preview'" class="j3-chat-row-preview">
             <template v-if="typing">
               <span class="j3-chat-row-typing-dots" aria-hidden="true">
                 <i />
@@ -319,6 +326,7 @@ function onTouchcancel(): void {
           </span>
         </span>
       </span>
+      <span v-if="hasSlottedName()" :id="rowId + '-status'" hidden>{{ rowStatus }}</span>
     </component>
 
     <J3Button

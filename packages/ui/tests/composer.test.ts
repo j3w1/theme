@@ -1,5 +1,5 @@
 import { mount } from "@vue/test-utils";
-import { createSSRApp, defineComponent, h, nextTick } from "vue";
+import { createSSRApp, defineComponent, h, nextTick, ref } from "vue";
 import { renderToString } from "@vue/server-renderer";
 import { describe, expect, it, vi } from "vitest";
 import UI, { J3Button, J3Composer, J3Provider, components } from "../src/index";
@@ -217,5 +217,88 @@ describe("J3Composer", () => {
     expect(html).toContain('data-j3-selectable="false"');
     expect(html).toContain("Draft");
     expect(html).toContain("Las cajas salen hoy.");
+  });
+});
+
+describe("Composer interaction boundaries", () => {
+  it("leaves composition and repeated Enter events to the editor", async () => {
+    const wrapper = mount(J3Composer, { props: { modelValue: "待つ" } });
+    const area = wrapper.get("textarea");
+    await area.trigger("compositionstart");
+    await area.trigger("keydown", { key: "Enter", ctrlKey: true });
+    await area.trigger("compositionend");
+    const enter = new KeyboardEvent("keydown", { key: "Enter", cancelable: true, metaKey: true });
+    Object.defineProperty(enter, "keyCode", { value: 229 });
+    area.element.dispatchEvent(enter);
+    expect(enter.defaultPrevented).toBe(false);
+    await area.trigger("keydown", { key: "Enter", repeat: true });
+    expect(wrapper.emitted("send")).toBeUndefined();
+    wrapper.unmount();
+  });
+
+  it.each([true, false])("commits the lazy draft once when the caller accepts=%s", async accepted => {
+    const value = ref("");
+    const sent: string[] = [];
+    const wrapper = mount(defineComponent({
+      setup: () => () => h(J3Composer, {
+        modelValue: value.value, modelModifiers: { lazy: true, trim: true },
+        "onUpdate:modelValue": (text: string) => { value.value = text; },
+        onSend: (text: string) => { sent.push(text); if (accepted) value.value = ""; },
+      }),
+    }));
+    const area = wrapper.get("textarea");
+    area.element.value = " first ";
+    await area.trigger("input");
+    expect(value.value).toBe("");
+    await area.trigger("keydown", { key: "Enter" });
+    await area.trigger("keydown", { key: "Enter" });
+    expect(sent).toEqual(["first"]);
+    expect(area.element.value).toBe(accepted ? "" : "first");
+    area.element.value = "next";
+    await area.trigger("input");
+    await wrapper.get(".j3-composer-send").trigger("click");
+    expect(sent).toEqual(["first", "next"]);
+    wrapper.unmount();
+  });
+
+  it("blocks simultaneous click and Enter submissions of the same draft", async () => {
+    const wrapper = mount(J3Composer, { props: { modelValue: "once" } });
+    wrapper.get(".j3-composer-send").element.dispatchEvent(new MouseEvent("click"));
+    await wrapper.get("textarea").trigger("keydown", { key: "Enter" });
+    expect(wrapper.emitted("send")).toEqual([["once"]]);
+    wrapper.unmount();
+  });
+
+  it.each(["disabled", "readonly", "loading"])("locks slotted actions when %s", flag => {
+    const wrapper = mount(J3Composer, { props: { [flag]: true }, slots: { actions: () => h("button", { id: "extra" }) } });
+    expect(wrapper.get("#extra").element.closest("[inert]")).not.toBeNull();
+    wrapper.unmount();
+  });
+
+  it("embeds the scroll viewport outside the tab order", () => {
+    const wrapper = mount(J3Composer, { props: { modelValue: "long\n".repeat(50) } });
+    expect(wrapper.get(".j3-scroll-area-viewport").attributes("tabindex")).toBe("-1");
+    wrapper.unmount();
+  });
+
+  it("remeasures fallback height when the textarea width changes", async () => {
+    const observers = new Map<Element, ResizeObserverCallback>();
+    vi.stubGlobal("CSS", { supports: () => false });
+    vi.stubGlobal("ResizeObserver", class {
+      constructor(private callback: ResizeObserverCallback) {}
+      observe(el: Element) { observers.set(el, this.callback); }
+      unobserve(el: Element) { observers.delete(el); }
+      disconnect() { for (const [el, fn] of observers) if (fn === this.callback) observers.delete(el); }
+    });
+    try {
+      const wrapper = mount(J3Composer);
+      const el = wrapper.get("textarea").element;
+      Object.defineProperty(el, "scrollHeight", { configurable: true, value: 124 });
+      observers.get(el)?.([{ target: el, contentRect: { width: 120 } } as ResizeObserverEntry], {} as ResizeObserver);
+      await nextTick();
+      expect(el.style.height).toBe("124px");
+      wrapper.unmount();
+      expect(observers.has(el)).toBe(false);
+    } finally { vi.unstubAllGlobals(); }
   });
 });

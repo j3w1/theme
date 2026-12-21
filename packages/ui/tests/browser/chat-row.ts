@@ -42,6 +42,7 @@ createApp({
           }),
           h(J3ChatRow, {
             id: "cr-read",
+            selectable: false,
             name: "Tienda Cayma",
             time: "09:58",
             own: true,
@@ -181,6 +182,7 @@ createApp({
           }),
           h(J3Composer, {
             id: "cmp-overflow",
+            emoji: true,
             modelValue: longDraft.value,
             label: "Long reply",
             "onUpdate:modelValue": (next: string) => { longDraft.value = next; },

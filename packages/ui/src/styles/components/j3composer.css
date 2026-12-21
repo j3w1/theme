@@ -2,6 +2,7 @@
    inside J3ScrollArea, attach, optional camera, and round 40 px primary mic/send action beside the pill.
    Uses approved v5 roles and D-061 rem products only. */
 @layer j3.components {
+  .j3-composer-actions { display: contents; }
   @keyframes j3-composer-send-in {
     from { opacity: 0.25; transform: rotate(-15deg) scale(0.75); }
   }

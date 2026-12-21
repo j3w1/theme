@@ -1,3 +1,4 @@
+import { readUiStyles } from "./helpers/styles";
 import { mount } from "@vue/test-utils";
 import { createSSRApp, defineComponent, h, nextTick } from "vue";
 import { renderToString } from "@vue/server-renderer";
@@ -341,4 +342,29 @@ describe("J3ChatRow", () => {
     expect(html).toContain("Lin · Yiwu supplier");
     expect(html).toContain('data-j3-selectable="false"');
   });
+});
+
+it("uses the sender and media fallback in the accessible name", () => {
+  const row = mount(J3ChatRow, { props: { name: "Team", sender: "Luis", media: "photo", count: 5 } });
+  expect(row.get(".j3-chat-row-hit").attributes("aria-label")).toContain("Luis: Photo");
+  row.unmount();
+});
+
+it("associates the rendered slotted title and preview with the hit target", () => {
+  const row = mount(J3ChatRow, {
+    props: { name: "Old", count: 2 },
+    slots: { default: () => "New title", meta: () => "New preview" },
+  });
+  const ids = row.get(".j3-chat-row-hit").attributes("aria-labelledby")?.split(" ") ?? [];
+  const text = ids.map(id => row.get('[id="' + id + '"]').text()).join(" ");
+  expect(text).toContain("New title");
+  expect(text).toContain("New preview");
+  expect(text).toContain("2 unread messages");
+  row.unmount();
+});
+
+it("keeps selected focus visible and respects the row selection policy", () => {
+  const css = readUiStyles();
+  expect(css).toMatch(/\.j3-chat-row--selected[^{}]*\.j3-chat-row-hit:focus-visible\s*\{[^}]*outline-color:\s*HighlightText/);
+  expect(css).toContain('.j3-chat-row[data-j3-selectable="false"] .j3-chat-row-text');
 });

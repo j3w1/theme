@@ -241,3 +241,37 @@ test("J3ChatRow and J3Composer hydrate from SSR with zero warnings and zero hori
   const scaledOverflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(scaledOverflow, "zero horizontal overflow at 412 px and 200% text scale").toBeLessThanOrEqual(0);
 });
+
+test("J3ChatRow exposes media text, honors selection and contrasts selected focus", verification({
+  component: "j3chatrow", category: "keyboard",
+  states: ["selected", "focus-visible", "muted-media"], variants: ["forced-colors", "non-selectable"],
+  note: "Chromium focus and accessibility tree with system colors. No manual screen reader claim.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  await expect(root.locator("#cr-muted .j3-chat-row-hit")).toHaveAccessibleName(/Luis: Photo.*5 unread/);
+  const text = root.locator("#cr-read .j3-chat-row-text");
+  await expect(text).toHaveCSS("user-select", "none");
+  await text.dblclick();
+  expect(await page.evaluate(() => window.getSelection()?.toString())).toBe("");
+  await page.emulateMedia({ forcedColors: "active" });
+  await root.locator("#cr-typing .j3-chat-row-hit").focus();
+  await page.keyboard.press("Tab");
+  const selected = root.locator("#cr-selected .j3-chat-row-hit");
+  await expect(selected).toBeFocused();
+  await expect(selected).toHaveCSS("outline-style", "solid");
+  const colors = await styleOf(selected, ["outline-color", "background-color"]);
+  expect(colors["outline-color"]).not.toBe(colors["background-color"]);
+});
+
+test("Overflowing J3Composer keeps one editing tab stop", verification({
+  component: "j3composer", category: "keyboard",
+  states: ["typing", "overflow"], variants: ["long-draft"],
+  note: "Keyboard order at the 170 px scroll cap in Chromium.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  await root.locator("#cmp-overflow .j3-composer-emoji").focus();
+  await page.keyboard.press("Tab");
+  await expect(root.locator("#cmp-overflow textarea")).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(root.locator("#cmp-overflow .j3-composer-attach")).toBeFocused();
+});
