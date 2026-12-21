@@ -85,6 +85,7 @@ Reuse shipped components, layouts, sidebars and tokens as they are. Extend only 
 - [J3Alert](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3alert.md)
 - [J3Banner](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3banner.md)
 - [J3Toast](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3toast.md)
+- [J3Chart](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3chart.md)
 - [J3PlatformMark](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3platformmark.md)
 - [J3BarcodeLabel](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3barcodelabel.md)
 - [J3Code](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3code.md)
