@@ -244,8 +244,8 @@ async function wholePixel(page, selector, dpr) {
   }, { selector, dx, dy, step, before });
 }
 
-function crop(rect, viewport, side, margin = MARGIN) {
-  const box = cropBox(rect, viewport, margin);
+function crop(rect, viewport, side, margin = MARGIN, referenceSheet = null) {
+  const box = cropBox(rect, viewport, margin, referenceSheet);
   // Only a v1.38 reference crop exceeding the viewport is not comparable (A32.4); if v1.38 fit and kit overflowed,
   // the kit grew past the reference and must fail.
   if (box.overflow && side === "v138") throw new CropOverflow(side, box);
@@ -423,7 +423,12 @@ async function captureV138(browser, { origin, reference, fonts, component, state
     let zeroMargin = null;
     let overflow4 = null;
     let outOfBounds4 = null;
-    if (openedViaTrigger) {
+    // A164 uses visible margins for live touch sheets, not A141's zero-margin crop.
+    const referenceSheet = openedViaTrigger && profile.touch && result.rect.y + result.rect.height === result.viewport.height
+      ? result.rect : null;
+    if (referenceSheet) {
+      png = await shot(page, crop(result.rect, result.viewport, "v138", MARGIN, referenceSheet));
+    } else if (openedViaTrigger) {
       // a2.4: verify the post-input measured origin sits on the whole-device-pixel grid (not just pre-drive placement.whole).
       zeroMargin = evaluateZeroMarginPaint(zeroMarginSnap, {
         expectedRect: result.rect,
@@ -443,7 +448,7 @@ async function captureV138(browser, { origin, reference, fonts, component, state
     }
     requestsClean("v1.38");
     return {
-      ...result, png, png0, openedViaTrigger, ...(zeroMargin ? { zeroMargin } : {}), overflow4, outOfBounds4,
+      ...result, png, png0, openedViaTrigger, referenceSheet, ...(zeroMargin ? { zeroMargin } : {}), overflow4, outOfBounds4,
       copy, scroller, root, placement, ...(widths ? { widths } : {}), blocked, fonts: [...served].sort(),
     };
   } finally {
@@ -481,7 +486,7 @@ export async function mountFixtureInPage(page, { component, state, copy, at, scr
 
 async function captureKit(browser, {
   origin, fonts, component, state, profile, at, scroller, copy, width, breakKitBorder, declared,
-  openedViaTrigger = false, v138ZeroMargin = null, v138HasPng4 = true, v138Overflow4 = null, v138OutOfBounds4 = null, v138Viewport = null,
+  openedViaTrigger = false, referenceSheet = null, v138ZeroMargin = null, v138HasPng4 = true, v138Overflow4 = null, v138OutOfBounds4 = null, v138Viewport = null,
 }) {
   const ctx = await context(browser, profile, origin);
   const blocked = [];
@@ -578,7 +583,7 @@ async function captureKit(browser, {
       if (v138Overflow4) throw new CropOverflow("v138", v138Overflow4);
       throw new Error(`The crop ${JSON.stringify(v138OutOfBounds4?.clip)} leaves the ${v138Viewport?.width} x ${v138Viewport?.height} viewport`);
     }
-    const png = await shot(page, crop(result.rect, result.viewport, "kit", cropMargin));
+    const png = await shot(page, crop(result.rect, result.viewport, "kit", cropMargin, referenceSheet));
     requestsClean("Kit");
     return { ...result, png, cropMargin, ...(zeroMargin ? { zeroMargin } : {}), root, holder: { ...holder, given: width }, blocked, fonts: [...served].sort() };
   } finally {
@@ -649,7 +654,7 @@ async function run(argv) {
           const kit = await captureKit(browser, {
             origin, fonts, component, state, profile, at: { x: v138.rect.x, y: v138.rect.y }, scroller: v138.scroller, copy: v138.copy,
             width: holderWidth(component, v138.widths), breakKitBorder: options.breakKitBorder, declared,
-            openedViaTrigger: v138.openedViaTrigger, v138ZeroMargin: v138.zeroMargin,
+            openedViaTrigger: v138.openedViaTrigger, referenceSheet: v138.referenceSheet, v138ZeroMargin: v138.zeroMargin,
             v138HasPng4: Boolean(v138.png), v138Overflow4: v138.overflow4, v138OutOfBounds4: v138.outOfBounds4, v138Viewport: v138.viewport,
           });
           if (kit.cropMargin !== 0 && !v138.png) {

@@ -1498,11 +1498,25 @@ function isZeroAllowedByRunnerClass(entry, capture, runnerClass) {
 }
 
 /** Computes the capture clip box with margin, separating viewport overflow (A32.4) from positioning errors. */
-export function cropBox(rect, viewport, margin = MARGIN) {
+export function cropBox(rect, viewport, margin = MARGIN, referenceSheet = null) {
   if (typeof margin !== "number" || !Number.isFinite(margin) || margin < 0) {
     throw new RangeError(`cropBox margin must be a non-negative finite number, got ${String(margin)}`);
   }
   const clip = { x: rect.x - margin, y: rect.y - margin, width: rect.width + 2 * margin, height: rect.height + 2 * margin };
+  // A164: the live sheet backdrop is visible beyond its border. Compare the
+  // entire visible strip, trimming only offscreen margin, never panel pixels.
+  if (referenceSheet) {
+    if (!finiteBox(rect) || rect.x < 0 || rect.y < 0 || rect.x + rect.width > viewport.width ||
+        rect.y + rect.height !== viewport.height ||
+        ["x", "y", "width", "height"].some(key => rect[key] !== referenceSheet[key])) {
+      throw new Error("Live sheet must fit the viewport and match the reference edges exactly");
+    }
+    const right = Math.min(viewport.width, clip.x + clip.width);
+    clip.x = Math.max(0, clip.x);
+    clip.y = Math.max(0, clip.y);
+    clip.width = right - clip.x;
+    clip.height = viewport.height - clip.y;
+  }
   if (clip.width > viewport.width || clip.height > viewport.height) {
     return { overflow: true, clip, viewport, reason: NOT_COMPARABLE_OVERFLOW };
   }

@@ -3064,6 +3064,29 @@ test("A133: v138Open validation and kind='not-comparable' exemption, summary, an
   assert.ok(resOverlap.problems.some(p => /Cannot pin a not-comparable capture/i.test(p)));
 });
 
+test("A164: live sheet crops compare all 20 touch profiles including the fractional 0.8 edges", () => {
+  const { cropBox, profiles, MARGIN } = parityLib;
+  const viewport = { width: 412, height: 915 };
+  const matrix = profiles({ widths: [], touch: true, dprs: [1, 1.25, 1.5, 2], scales: [0.8, 1, 1.15, 1.3, 2] });
+  assert.equal(matrix.length, 20);
+  for (const profile of matrix) {
+    const x = profile.scale === 0.8 ? 8.40625 : 0;
+    const sheet = { x, y: 726, width: 412 - 2 * x, height: 189 };
+    const clip = { x: x ? 4.40625 : 0, y: 722, width: x ? 403.1875 : 412, height: 193 };
+    assert.deepEqual(cropBox(sheet, viewport, MARGIN, sheet), { clip }, parityLib.profileName(profile));
+    assert.deepEqual(cropBox({ ...sheet }, viewport, MARGIN, sheet), { clip });
+    // No fractional drift, content clipping or detached sheet is excused.
+    for (const change of [{ x: x + 1 / 64 }, { width: sheet.width - 1 }, { y: 725 }]) {
+      assert.throws(() => cropBox({ ...sheet, ...change }, viewport, MARGIN, sheet), /sheet/);
+    }
+  }
+  const clipped = { x: -1, y: 726, width: 412, height: 189 };
+  assert.throws(() => cropBox(clipped, viewport, MARGIN, clipped), /sheet/);
+  const floating = { x: 0, y: 700, width: 412, height: 189 };
+  assert.throws(() => cropBox(floating, viewport, MARGIN, floating), /sheet/);
+  assert.equal(cropBox(floating, viewport).overflow, true);
+});
+
 test("A141: zero-margin crop for v138Open live top-layer popover requires paint containment on both sides (#451)", () => {
   const { cropBox, collectZeroMarginPaintSnapshot, evaluateZeroMarginPaint, isWholeDevicePixelOrigin, chooseCropMargin, MARGIN } = parityLib;
 
