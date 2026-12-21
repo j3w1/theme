@@ -2218,6 +2218,34 @@ Import from `@j3w1/ui`.
 | `default` | — |
 | `footer` | — |
 
+## J3HoverCard
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | No | — |
+| `delay` | `number` | No | `300` |
+| `width` | `number` | No | `300` |
+| `maxWidth` | `number` | No | `420` |
+| `disabled` | `boolean` | No | `false` |
+| `open` | `boolean` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+| `card` | `scope: { close: () => void }` |
+
+| Event | Payload |
+| --- | --- |
+| `update:open` | `open: boolean` |
+
+| Method | Parameters | Returns |
+| --- | --- | --- |
+| `show` | — | `void` |
+| `hide` | — | `void` |
+
 ## J3MessageList
 
 Import from `@j3w1/ui`.

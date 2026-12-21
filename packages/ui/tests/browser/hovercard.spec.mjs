@@ -1,0 +1,353 @@
+import { expect, test } from "../../../../tests/browser/evidence-fixture.mjs";
+import { verification } from "../../../../tests/browser/verification.mjs";
+
+const fixture = async page => {
+  await page.goto("/tests/browser/harness.html");
+  await page.evaluate(() => import("/tests/browser/hovercard.ts").then(() => undefined));
+  const root = page.locator("#hovercards");
+  await expect(root.locator("#trigger-accent")).toBeVisible();
+  return root;
+};
+
+const colour = (root, name) => root.evaluate((el, token) => {
+  const probe = el.appendChild(document.createElement("i"));
+  probe.style.color = `var(${token})`;
+  const value = getComputedStyle(probe).color;
+  probe.remove();
+  return value;
+}, name);
+
+const rect = locator => locator.evaluate(el => {
+  const { left, top, right, bottom, width, height } = el.getBoundingClientRect();
+  return { left, top, right, bottom, width, height };
+});
+
+const cardOf = (root, id) => root.locator(`#${id} .j3-hovercard`);
+// evaluateAll checks immediately without auto-waiting for a v-if card to mount.
+const isOpen = locator => locator.evaluateAll(els => els.some(el => el.matches(":popover-open")));
+
+const underlay = page => page.evaluate(() => {
+  const row = document.body.appendChild(document.createElement("div"));
+  row.style.cssText = "position: fixed; top: 10px; left: 10px; display: flex; gap: 12px";
+  row.innerHTML = '<button type="button" id="under-button">Under</button><input id="under-text" aria-label="Under text" style="width: 80px"><input type="range" id="under-range" aria-label="Under range" min="0" max="100" value="50" style="width: 120px">';
+  window.underEvents = [];
+  for (const el of row.children) {
+    for (const type of ["pointerdown", "touchstart", "mousedown", "focus", "click", "input", "change"]) {
+      el.addEventListener(type, () => window.underEvents.push(`${el.id} ${type}`));
+    }
+  }
+});
+
+const pointOn = (page, selector) => page.evaluate(sel => {
+  const { left, top, width, height } = document.querySelector(sel).getBoundingClientRect();
+  return { x: left + width / 4, y: top + height / 2 };
+}, selector);
+
+test("J3HoverCard desktop: closed by default, opens after 300 ms hover, bridges into card, closes 150 ms after leaving", verification({
+  component: "j3hovercard",
+  category: "appearance",
+  states: ["closed", "open"],
+  variants: ["desktop"],
+  note: "Chromium 1440x900: verifies closed initial state, valid ARIA (aria-describedby on trigger link, none on roleless span), 300 ms hover delay, v5 canvas/text/active-border/D-061 typography, pointer bridge into card, 150 ms leave grace, single-open exclusivity, and zero horizontal overflow.",
+}), async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const root = await fixture(page);
+  const trigger = root.locator("#trigger-accent");
+  const card = cardOf(root, "hc-accent");
+
+  await expect(card).toHaveCount(0);
+  await expect(root.locator("#hc-accent .j3-hovercard-trigger")).not.toHaveAttribute("aria-expanded", /.*/);
+  await expect(trigger).not.toHaveAttribute("aria-describedby", /.+/);
+
+  // Hover opens after 300 ms (still closed immediately and at 80 ms after pointerenter).
+  await page.mouse.move(2, 2);
+  const triggerBox = await rect(trigger);
+  await page.mouse.move(triggerBox.left + triggerBox.width / 2, triggerBox.top + triggerBox.height / 2);
+  expect(await isOpen(card)).toBe(false);
+  await page.waitForTimeout(80);
+  expect(await isOpen(card)).toBe(false);
+  await expect.poll(() => isOpen(card), { timeout: 1500 }).toBe(true);
+  await page.waitForTimeout(180);
+
+  // Valid ARIA and v5 token styles.
+  const id = await card.getAttribute("id");
+  await expect(trigger).toHaveAttribute("aria-describedby", id);
+  await expect(card).toHaveAttribute("role", "dialog");
+  await expect(card).toHaveAttribute("aria-label", "Token accent");
+  await expect(card).toHaveCSS("background-color", await colour(root, "--color-v5-canvas"));
+  await expect(card).toHaveCSS("color", await colour(root, "--color-v5-text"));
+  await expect(card).toHaveCSS("border-top-color", await colour(root, "--color-v5-active"));
+  await expect(card).toHaveCSS("border-radius", "0px");
+  await expect(card).toHaveCSS("box-shadow", "none");
+  await expect(card).toHaveCSS("font-size", "12px");
+  await expect(card).toHaveCSS("line-height", "18px");
+
+  // Pointer bridge into card keeps it open.
+  await card.hover();
+  await page.waitForTimeout(300);
+  expect(await isOpen(card)).toBe(true);
+
+  // Opening a second card closes the first.
+  await root.locator("#trigger-second").focus();
+  await expect.poll(() => isOpen(cardOf(root, "hc-second"))).toBe(true);
+  await expect(card).toHaveCount(0);
+
+  // Leaving via mouse move closes after 150 ms grace.
+  await page.evaluate(() => document.activeElement?.blur());
+  await page.mouse.move(2, 2);
+  await expect(cardOf(root, "hc-second")).toHaveCount(0);
+
+  // No horizontal overflow.
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
+  expect(overflow).toBe(true);
+});
+
+test("J3HoverCard desktop: keyboard focus opens immediately, Escape restores focus without reopening and stops propagation", verification({
+  component: "j3hovercard",
+  category: "keyboard",
+  states: ["open", "closed"],
+  variants: ["desktop"],
+  note: "Chromium 1440x900: focusin opens immediately (0 ms), Escape stops propagation so outer listeners do not run, restores focus to trigger without reopening, and Escape during pending hover delay cancels opening.",
+}), async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const root = await fixture(page);
+  const trigger = root.locator("#trigger-accent");
+  const card = cardOf(root, "hc-accent");
+
+  // Escape during pending hover delay cancels opening.
+  await page.mouse.move(2, 2);
+  await trigger.hover();
+  await page.waitForTimeout(100);
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(350);
+  await expect(card).toHaveCount(0);
+
+  // Focus opens immediately.
+  await page.mouse.move(2, 2);
+  await trigger.focus();
+  await expect.poll(() => isOpen(card)).toBe(true);
+
+  // Escape closes, restores focus without reopening, and stops propagation.
+  await page.evaluate(() => {
+    window.outerEscCount = 0;
+    document.body.addEventListener("keydown", e => { if (e.key === "Escape") window.outerEscCount += 1; });
+  });
+  await page.keyboard.press("Escape");
+  await expect(card).toHaveCount(0);
+  await page.waitForTimeout(250);
+  await expect(card).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+  expect(await page.evaluate(() => window.outerEscCount)).toBe(0);
+});
+
+test("J3HoverCard desktop: anchored 6 px below or above without following pointer, clamped to 8 px margins, and scrolls long content inside J3ScrollArea", verification({
+  component: "j3hovercard",
+  category: "reflow",
+  states: ["open"],
+  variants: ["desktop", "long-content"],
+  note: "Chromium 1440x900: verifies D-054 anchored placement (6 px below, flips 6 px above near bottom, 8 px viewport margin clamp, never follows pointer) and inner J3ScrollArea scrolling without viewport overflow.",
+}), async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const root = await fixture(page);
+
+  // Anchored 6 px below and does not follow pointer.
+  const trigger = root.locator("#trigger-accent");
+  const card = cardOf(root, "hc-accent");
+  await trigger.focus();
+  await expect.poll(() => isOpen(card)).toBe(true);
+  await page.waitForTimeout(180);
+  const trigBox = await rect(trigger);
+  const initialBox = await rect(card);
+  expect(initialBox.top).toBe(Math.round(trigBox.bottom + 6));
+  expect(initialBox.left).toBe(Math.round(trigBox.left));
+  await page.mouse.move(trigBox.left + trigBox.width - 2, trigBox.top + 4);
+  await page.waitForTimeout(80);
+  const movedBox = await rect(card);
+  expect(movedBox.left).toBe(initialBox.left);
+  expect(movedBox.top).toBe(initialBox.top);
+  await page.keyboard.press("Escape");
+  await expect(card).toHaveCount(0);
+
+  // Flips 6 px above near bottom edge.
+  const bottomTrigger = root.locator("#trigger-bottom");
+  const bottomCard = cardOf(root, "hc-bottom");
+  await bottomTrigger.focus();
+  await expect.poll(() => isOpen(bottomCard)).toBe(true);
+  await page.waitForTimeout(180);
+  await expect(bottomCard).toHaveAttribute("data-side", "above");
+  const bTrig = await rect(bottomTrigger);
+  const bBox = await rect(bottomCard);
+  expect(Math.round(bBox.bottom)).toBe(Math.round(bTrig.top - 6));
+  await page.keyboard.press("Escape");
+  await expect(bottomCard).toHaveCount(0);
+
+  // Clamped 8 px inside right edge.
+  const rightTrigger = root.locator("#trigger-right");
+  const rightCard = cardOf(root, "hc-right");
+  await rightTrigger.focus();
+  await expect.poll(() => isOpen(rightCard)).toBe(true);
+  await page.waitForTimeout(180);
+  const rBox = await rect(rightCard);
+  expect(rBox.right).toBeLessThanOrEqual(1440 - 8 + 0.5);
+  await page.keyboard.press("Escape");
+  await expect(rightCard).toHaveCount(0);
+
+  // Long content scrolls inside J3ScrollArea, never past viewport.
+  const longTrigger = root.locator("#trigger-long");
+  const longCard = cardOf(root, "hc-long");
+  await longTrigger.focus();
+  await expect.poll(() => isOpen(longCard)).toBe(true);
+  await page.waitForTimeout(180);
+  const lBox = await rect(longCard);
+  expect(lBox.bottom).toBeLessThanOrEqual(900 - 8 + 1);
+  const viewport = longCard.locator(":scope > .j3-hovercard-scroll > .j3-scroll-area-viewport");
+  const metrics = await viewport.evaluate(el => ({ scroll: el.scrollHeight, client: el.clientHeight }));
+  expect(metrics.scroll).toBeGreaterThan(metrics.client);
+  await viewport.evaluate(el => { el.scrollTop = 200; });
+  expect(await viewport.evaluate(el => el.scrollTop)).toBe(200);
+});
+
+test.describe("reduced motion", () => {
+  test.use({ reducedMotion: "reduce" });
+  test("J3HoverCard disables enter and leave motion under prefers-reduced-motion and J3Provider motion reduce", verification({
+    component: "j3hovercard",
+    category: "motion",
+    states: ["open"],
+    variants: ["reduced-motion"],
+    note: "Chromium: verifies animation-name none under prefers-reduced-motion: reduce and under J3Provider motion reduce without the media query.",
+  }), async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const root = await fixture(page);
+    const card = cardOf(root, "hc-accent");
+    await root.locator("#trigger-accent").focus();
+    await expect.poll(() => isOpen(card)).toBe(true);
+    await expect(card).toHaveCSS("animation-name", "none");
+    await page.keyboard.press("Escape");
+    await expect(card).toHaveCount(0);
+
+    // Without media query: normal card animates (140 ms), provider motion="reduce" card has animation none.
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.evaluate(() => document.activeElement?.blur());
+    await root.locator("#trigger-accent").focus();
+    await expect.poll(() => isOpen(card)).toBe(true);
+    await expect(card).toHaveCSS("animation-name", "j3-hovercard-in");
+    await expect(card).toHaveCSS("animation-duration", "0.14s");
+    await page.keyboard.press("Escape");
+    await expect(card).toHaveCount(0);
+
+    const calm = cardOf(root, "hc-calm");
+    await root.locator("#trigger-calm").focus();
+    await expect.poll(() => isOpen(calm)).toBe(true);
+    await expect(calm).toHaveCSS("animation-name", "none");
+  });
+});
+
+test.describe("touch phone bottom sheet", () => {
+  test.use({ viewport: { width: 412, height: 900 }, hasTouch: true, isMobile: true });
+
+  test("J3HoverCard coarse touch: tap opens persistent bottom sheet (finger, pen, mouse-tap), stays open on blur/scroll/in-card control, eats scrim presses, closes on Close/Escape/link", verification({
+    component: "j3hovercard",
+    category: "enhancements",
+    states: ["open", "closed"],
+    variants: ["sheet", "coarse-pointer"],
+    note: "Chromium mobile emulation (412x900, hasTouch, isMobile): replays star-339 / hovercard-persist checks across finger tap, CDP pen tap, CDP mouse tap on coarse screen, blur to nothing, page scroll, inner button click, D-055 backdrop and press-eating scrim, Close button and Escape focus restoration without reopening, inner link navigation dismiss, and zero horizontal overflow.",
+  }), async ({ page }) => {
+    const root = await fixture(page);
+    await underlay(page);
+    const trigger = root.locator("#trigger-accent");
+    const card = cardOf(root, "hc-accent");
+    const cdp = await page.context().newCDPSession(page);
+
+    const holds = async () => {
+      for (const ms of [170, 160, 700]) {
+        await page.waitForTimeout(ms);
+        expect(await isOpen(card)).toBe(true);
+      }
+    };
+
+    // 1. Finger tap opens sheet without navigating and holds past 1 s.
+    await trigger.tap();
+    await expect.poll(() => isOpen(card)).toBe(true);
+    await expect(card).toHaveAttribute("data-sheet", "");
+    expect(await page.evaluate(() => location.hash)).toBe("");
+    await expect(card.locator(".j3-hovercard-close")).toBeFocused();
+
+    // Verify D-055 backdrop and control border and bottom-pinned width.
+    const backdropColor = await root.evaluate(el => {
+      const probe = el.appendChild(document.createElement("i"));
+      probe.style.backgroundColor = "var(--color-v5-backdrop)";
+      const value = getComputedStyle(probe).backgroundColor;
+      probe.remove();
+      return value;
+    });
+    expect(await card.evaluate(el => getComputedStyle(el, "::backdrop").backgroundColor)).toBe(backdropColor);
+    await expect(card).toHaveCSS("border-top-color", await colour(root, "--color-v5-control"));
+    const sheetBox = await rect(card);
+    expect(Math.round(sheetBox.bottom)).toBe(900);
+    expect(Math.round(sheetBox.width)).toBe(412);
+
+    // Zero horizontal overflow at 412 px.
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+
+    // Holds past 150 ms, 300 ms, 1 s; holds after blur to nothing; holds on scroll; holds when clicking inner Copy button.
+    await holds();
+    await page.evaluate(() => document.activeElement?.blur());
+    await page.waitForTimeout(220);
+    expect(await isOpen(card)).toBe(true);
+    await page.evaluate(() => { window.scrollBy(0, 240); window.dispatchEvent(new Event("scroll")); });
+    await page.waitForTimeout(220);
+    expect(await isOpen(card)).toBe(true);
+    await card.locator("#hc-copy").tap();
+    await page.waitForTimeout(220);
+    expect(await isOpen(card)).toBe(true);
+    expect(await page.evaluate(() => window.hcCopyCount.value)).toBe(1);
+
+    // 2. Press-eating scrim: tapping dim over underlying controls closes sheet and reaches NOTHING underneath.
+    const underPt = await pointOn(page, "#under-button");
+    await page.touchscreen.tap(underPt.x, underPt.y);
+    await expect(card).toHaveCount(0);
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => window.underEvents)).toEqual([]);
+    expect(await page.locator("#under-range").inputValue()).toBe("50");
+
+    // 3. Pen-type tap and mouse-reported tap on coarse screen both open pinned and hold past 1 s.
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(50);
+    for (const pointerType of ["pen", "mouse"]) {
+      const box = await trigger.boundingBox();
+      const x = box.x + box.width / 2;
+      const y = box.y + box.height / 2;
+      await cdp.send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y, pointerType, button: "none" });
+      await cdp.send("Input.dispatchMouseEvent", { type: "mousePressed", x, y, pointerType, button: "left", buttons: 1, clickCount: 1 });
+      await page.waitForTimeout(30);
+      await cdp.send("Input.dispatchMouseEvent", { type: "mouseReleased", x, y, pointerType, button: "left", buttons: 0, clickCount: 1 });
+      await cdp.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 4, y: 4, pointerType, button: "none" });
+      await expect.poll(() => isOpen(card)).toBe(true);
+      await holds();
+      // Close button dismisses and returns focus without reopening.
+      await card.locator(".j3-hovercard-close").tap();
+      await expect(card).toHaveCount(0);
+      await page.waitForTimeout(300);
+      await expect(card).toHaveCount(0);
+      await expect(trigger).toBeFocused();
+    }
+
+    // 4. Escape dismisses sheet and returns focus without reopening.
+    await trigger.tap();
+    await expect.poll(() => isOpen(card)).toBe(true);
+    await page.keyboard.press("Escape");
+    await expect(card).toHaveCount(0);
+    await page.waitForTimeout(300);
+    await expect(card).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+
+    // 5. Following an a[href] inside card updates hash and closes sheet.
+    await trigger.tap();
+    await expect.poll(() => isOpen(card)).toBe(true);
+    await card.locator("#hc-open-link").tap();
+    await expect(card).toHaveCount(0);
+    expect(await page.evaluate(() => location.hash)).toBe("#token-accent-detail");
+
+    await cdp.detach();
+  });
+});

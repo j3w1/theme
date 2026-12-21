@@ -100,6 +100,7 @@
   { "id": "j3breadcrumbs", "group": "Navigation > In the page", "route": "/components/j3breadcrumbs/" },
   { "id": "j3panel", "group": "Layout > Page", "route": "/components/j3panel/" },
   { "id": "j3card", "group": "Layout > Surface", "route": "/components/j3card/" },
+  { "id": "j3hovercard", "group": "Overlays > Floating", "route": "/components/j3hovercard/" },
   { "id": "j3messagelist", "group": "Messaging > Conversations", "route": "/components/j3messagelist/" },
   { "id": "j3messagebubble", "group": "Messaging > Conversations", "route": "/components/j3messagebubble/" }
 ]

@@ -98,6 +98,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Menu: 23 * 1024, // measured 20938 B in hosted clean-install-proof (single import, gzip 9; exact-head run cited in PR #465; #274, +10 % = 23031.8 B, next KiB; opens through J3Popover and uses J3Button, J3Icon and J3Kbd)
   J3Panel: 18 * 1024, // measured 16463 B in hosted clean-install-proof (job 156705224896 on fc2da4d4; +10 % = 18109.3 B, next KiB; includes J3PageHeader's J3Badge -> J3Button + J3Icon and v-j3-scroll)
   J3Card: 11 * 1024, // measured 9990 B in hosted clean-install-proof (job 156705224896 on fc2da4d4; +10 % = 10989.0 B, next KiB; includes J3PageHeader's J3Badge and J3Skeleton)
+  J3HoverCard: 19 * 1024, // measured 16955 B locally (+10 % = 18651 B, next KiB; composes J3ScrollArea and J3Button for sheet close)
   // C3 components (C3 coordinator).
   J3Badge: 10 * 1024, // measured 8758 B, +10 % to the next KiB: removable badge reuses J3Button (and its J3Icon path data)
   J3Chip: 4 * 1024, // measured 3097 B
@@ -628,6 +629,7 @@ export default defineConfig({
       <J3Card href="#shipments" :loading="false"><template #header><h3>Shipments</h3></template><p>Open the list</p></J3Card>
       <J3Panel title="Packing list" description="2 rows" :count="5"><template #actions><button type="button">Refresh</button></template><p>Labels</p></J3Panel>
       <J3Card title="Delivery" :count="3" loading><p>Delivered</p></J3Card>
+      <J3HoverCard label="Token accent" :delay="300" :width="300" :max-width="420" :open="false" @update:open="(open: boolean) => open"><a href="#tokens">--accent</a><template #card="{ close }"><button type="button" @click="close">Close</button></template></J3HoverCard>
       <!-- C3 components (C3 coordinator). -->
       <J3Badge :label="24" tone="action" />
       <J3Chip label="Forms" :pressed="true" />
@@ -785,6 +787,7 @@ import type { J3TreeItem, J3TreeOption, J3TreeProps } from "@j3w1/ui";
 import type { J3MenuDivider, J3MenuEntry, J3MenuItem, J3MenuProps } from "@j3w1/ui";
 import type { J3PanelProps } from "@j3w1/ui";
 import type { J3CardProps } from "@j3w1/ui";
+import type { J3HoverCardEvents, J3HoverCardMethods, J3HoverCardProps, J3HoverCardSlots } from "@j3w1/ui";
 // C3 components: one import type statement each (C3 coordinator).
 import type { J3BadgeProps, J3BadgeTone, J3BadgeVariant } from "@j3w1/ui";
 import type { J3ChipProps, J3ChipTone, J3ChipVariant } from "@j3w1/ui";
@@ -1068,6 +1071,12 @@ export const titledCard: J3CardProps = { title: "Delivery", description: "Window
 export const cardTitle: J3CardProps = { title: 2 };
 // @ts-expect-error J3Card loading is a boolean.
 export const cardLoading: J3CardProps = { loading: "yes" };
+export const hoverCardProps: J3HoverCardProps = { label: "Token accent", delay: 300, width: 300, maxWidth: 420, disabled: false, open: false, selectable: true };
+export const hoverCardEvents: J3HoverCardEvents = { "update:open": [true] };
+export const hoverCardSlots: J3HoverCardSlots = {};
+export const hoverCardMethods: J3HoverCardMethods = { show() {}, hide() {} };
+// @ts-expect-error J3HoverCard delay is a number.
+export const hoverCardDelay: J3HoverCardProps = { delay: "300ms" };
 // C3 components: props checks (C3 coordinator).
 export const popoverCountProps: J3PopoverProps = { label: "Filter", count: 8 };
 export const badgeTone: J3BadgeTone = "action";

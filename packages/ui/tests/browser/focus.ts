@@ -32,7 +32,7 @@ import { J3Tabs } from "../../src/index";
 import { J3AppBar } from "../../src/index";
 import { J3Disclosure, J3Tree } from "../../src/index";
 import { J3Menu } from "../../src/index";
-import { J3Card, J3Panel } from "../../src/index";
+import { J3Card, J3HoverCard, J3Panel } from "../../src/index";
 // C3 components: one import statement each (C3 coordinator).
 import { J3Avatar, J3Badge, J3Chip } from "../../src/index";
 import { J3LoadingIndicator, J3Progress, J3RouteProgress, J3Skeleton } from "../../src/index";
@@ -175,6 +175,7 @@ createApp(() => [
   // Content taller than its height, so the browser makes the panel's scrolling content a tab stop.
   box("J3Panel", h(J3Panel, { height: 120, label: "Log" }, () => lines)),
   box("J3Card", h(J3Card, { href: "#shipments" }, () => "All shipments")),
+  box("J3HoverCard", h(J3HoverCard, { label: "Token accent" }, { default: () => h("span", "--accent"), card: () => h("p", "Primary accent token.") })),
   // C3 components (C3 coordinator).
   box("J3Badge", [h(J3Badge, { label: "Alerts", pressed: false }), h(J3Badge, { label: "Draft", removable: true, style: "margin-left: 16px" })]),
   box("J3Chip", [h(J3Chip, { label: "Forms", pressed: false }), h(J3Chip, { label: "Peru", removable: true, style: "margin-left: 16px" })]),

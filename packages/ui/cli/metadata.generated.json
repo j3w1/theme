@@ -211,6 +211,11 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3HoverCard",
+      "id": "j3hovercard",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3Icon",
       "id": "j3icon",
       "import": "@j3w1/ui"
@@ -1945,6 +1950,15 @@
     "j3-hbar-value",
     "j3-hbar-zero",
     "j3-hbars",
+    "j3-hovercard",
+    "j3-hovercard-close",
+    "j3-hovercard-leave-active",
+    "j3-hovercard-leave-to",
+    "j3-hovercard-scrim",
+    "j3-hovercard-scroll",
+    "j3-hovercard-sheet-head",
+    "j3-hovercard-trigger",
+    "j3-hovercard-wrap",
     "j3-icon",
     "j3-icon--mark",
     "j3-icon-brand",

@@ -249,6 +249,7 @@ export const focusRings = {
   J3Card: [
     { part: "The link card (href)", selector: "a.j3-card", ring: { offset: 2 } },
   ],
+  J3HoverCard: [],
   // C3 components (C3 coordinator).
   J3Badge: [
     { part: "A toggle badge (when pressed is set)", selector: "button.j3-badge", ring: { offset: 2 } },
