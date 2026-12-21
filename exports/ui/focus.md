@@ -61,6 +61,8 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3ColorField | The open-picker button | 1 px solid v5 focus red, 1 px inside its edge |
 | J3ColorField | The saturation and value plane (while open) | 1 px solid v5 focus red, 1 px inside its edge |
 | J3ColorField | The swatches group's one tab stop: the selected swatch, else the first | 1 px solid v5 focus red, 3 px inside its edge |
+| J3SplitButton | The main action button | 1 px solid v5 focus red, 1 px inside its edge |
+| J3SplitButton | The menu trigger button | 1 px solid v5 focus red, 1 px inside its edge |
 | J3Text | none | no focusable element of its own |
 | J3RelativeTime | The time (tabindex 0) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3SkipLink | The link, shown while it has focus | 1 px solid v5 focus red, 2 px outside its edge |

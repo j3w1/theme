@@ -396,6 +396,11 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3SplitButton",
+      "id": "j3splitbutton",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3Splitter",
       "id": "j3splitter",
       "import": "@j3w1/ui"
@@ -2341,6 +2346,15 @@
     "j3-sort-row",
     "j3-sort-row--target",
     "j3-sparkline",
+    "j3-split-button",
+    "j3-split-button--disabled",
+    "j3-split-button--open",
+    "j3-split-button--outline",
+    "j3-split-button-chevron",
+    "j3-split-button-chevron-wrap",
+    "j3-split-button-main",
+    "j3-split-button-menu",
+    "j3-split-button-trigger",
     "j3-splitter",
     "j3-splitter--stack",
     "j3-splitter-handle",
