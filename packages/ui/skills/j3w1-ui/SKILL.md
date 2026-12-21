@@ -82,6 +82,7 @@ Start with the [theme index](https://raw.githubusercontent.com/j3w1/theme/v4.0.0
 - [j3chart brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3chart.md)
 - [j3listrow brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3listrow.md)
 - [j3activityrow brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3activityrow.md)
+- [j3sparkline brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3sparkline.md)
 - [j3ledger brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3ledger.md)
 - [j3reconcile brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3reconcile.md)
 - [j3platformmark brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3platformmark.md)

@@ -1539,6 +1539,25 @@ Import from `@j3w1/ui`.
 | `select` | — |
 | `activate` | `event: MouseEvent` |
 
+## J3Sparkline
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `items` | `readonly J3ChartItem[]` | No | — |
+| `label` | `string` | No | — |
+| `type` | `"line" \| "bar"` | No | `"line"` |
+| `color` | `J3ChartColorRole` | No | — |
+| `loading` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `select` | `item: J3ChartItem, index: number, seriesIndex: number` |
+| `retry` | — |
+
 ## J3Ledger
 
 Import from `@j3w1/ui`.

@@ -57,7 +57,9 @@ import { boardMetadata } from "../../packages/ui/src/metadata/board.ts";
 import { alertMetadata, bannerMetadata, toastMetadata } from "../../packages/ui/src/metadata/messages.ts";
 import {
   CHART_RUNTIME_TOKENS,
+  SPARKLINE_RUNTIME_TOKENS,
   chartMetadata,
+  sparklineMetadata,
 } from "../../packages/ui/src/metadata/charts.ts";
 import { activityRowMetadata, listRowMetadata } from "../../packages/ui/src/metadata/lists.ts";
 import { ledgerMetadata, reconcileMetadata } from "../../packages/ui/src/metadata/ledger.ts";
@@ -448,6 +450,11 @@ const records = [
     accessibility: "Shares the compact row layout (5 / 10 px padding, 8 px gaps, 1 px v5 line bottom border, 11.5 px mono text at 1.5 line height) tailored for activity and sync history: leading J3Status state (or leading slot), bold v5 bright title at rest switching to bold v5 heading when unread, 11 / 16 px v5 text rose metadata and short trailing timestamp, and an actions slot for recovery actions such as Retry. Active rows expose aria-current=\"true\" (with Highlight/HighlightText under forced-colors on enabled rows). Safe href handling, clickable v5 hover lift, A31 disabled guard (38 % opacity, 1 px v5 disabled border, not-allowed cursor on the hit-testable root, never lifts on hover), and coarse-pointer swipe/toggle row actions match J3ListRow. Selection follows the provider and defaults to on for content.",
   },
   {
+    name: "J3Sparkline", ...sparklineMetadata,
+    keyboard: "The sparkline surface (role slider) is one tab stop. ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End step across samples with polite aria-live readouts, Enter or Space emits select, and Escape cancels an active drag or cursor. Keyboard focus draws a 1 px solid v5 focus ring 2 px inside its edge (Highlight under forced colours), never after a mouse press.",
+    accessibility: "Compact inline trend chart delegating to J3Chart in compact mode (170 px max width, 44 px plot height) for line or bar sparklines with warm approved v5 series roles (optional color prop and item overrides restricted to approved v5 role keys; arbitrary CSS colours ignored), single-point resting markers, overflow-safe negative/non-finite handling, forced-colors legibility, and state delegation to J3Skeleton (loading), J3ErrorState (error with Retry forwarding retry), and J3EmptyState (empty). Selection follows the provider and defaults to on for content.",
+  },
+  {
     name: "J3Ledger", ...ledgerMetadata,
     keyboard: "Each movement row is one tab stop (tabindex 0) with a 1 px solid v5 focus ring 2 px outside its edge; pressing Enter or Space emits select for that movement. Evidence links sit in Tab order inside the row with the same 2 px focus ring and emit evidence without triggering select. When height is set and the list overflows, the J3ScrollArea viewport is a tab stop with J3ScrollArea's 3 px inset focus ring.",
     accessibility: "Renders a framed financial movement ledger with role list named by label (default \"Ledger movements\") and role listitem per movement. Grouped mode renders sticky day headers on color.v5.strip (D-060) with color.v5.data-rule dividers (D-073) and net day totals excluding declined rows; flat mode renders a single list. Pending and declined rows stay muted in color.v5.rose with neutral or disabled J3Money figures and explicit J3Status glyphs, never colour alone. Evidence links validate evidenceHref through row-url.ts, refusing unsafe schemes and network paths so refused URLs render a button with no href. Loading renders three avatar J3Skeleton blocks with aria-busy; error delegates to J3ErrorState with Retry; empty renders the centred finance zero-state with a color.v5.data-rule hairline. Below 550 px container width, amounts and status pills reflow cleanly under the body column. Selection follows the provider and defaults to on for content.",
@@ -526,6 +533,7 @@ const EXTRA_CSS_SELECTORS = {
 
 const RUNTIME_TOKENS = {
   J3Chart: CHART_RUNTIME_TOKENS,
+  J3Sparkline: SPARKLINE_RUNTIME_TOKENS,
 };
 
 const tokensUsed = (css, name) => {

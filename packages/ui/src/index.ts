@@ -92,6 +92,7 @@ import J3Toast from "./components/J3Toast.vue";
 import J3Chart from "./components/J3Chart.vue";
 import J3ListRow from "./components/J3ListRow.vue";
 import J3ActivityRow from "./components/J3ActivityRow.vue";
+import J3Sparkline from "./components/J3Sparkline.vue";
 import J3Ledger from "./components/J3Ledger.vue";
 import J3Reconcile from "./components/J3Reconcile.vue";
 // C5 components: imports (C5 coordinator).
@@ -264,6 +265,13 @@ export { J3ListRow };
 export type { J3ListRowEvents, J3ListRowProps, J3ListRowSlots } from "./components/J3ListRow.vue";
 export { J3ActivityRow };
 export type { J3ActivityRowEvents, J3ActivityRowProps, J3ActivityRowSlots } from "./components/J3ActivityRow.vue";
+export { J3Sparkline };
+export type {
+  J3SparklineEvents,
+  J3SparklineProps,
+  J3SparklineSlots,
+  J3SparklineType,
+} from "./components/J3Sparkline.vue";
 export { J3Ledger };
 export type { J3LedgerEvents, J3LedgerItem, J3LedgerProps, J3LedgerStatus } from "./components/J3Ledger.vue";
 export { J3Reconcile };
@@ -443,6 +451,7 @@ export const components: {
   readonly J3Chart: typeof J3Chart;
   readonly J3ListRow: typeof J3ListRow;
   readonly J3ActivityRow: typeof J3ActivityRow;
+  readonly J3Sparkline: typeof J3Sparkline;
   readonly J3Ledger: typeof J3Ledger;
   readonly J3Reconcile: typeof J3Reconcile;
   // C5 components (C5 coordinator).
@@ -535,6 +544,7 @@ export const components: {
   J3Chart,
   J3ListRow,
   J3ActivityRow,
+  J3Sparkline,
   J3Ledger,
   J3Reconcile,
   // C5 components (C5 coordinator).
@@ -652,6 +662,7 @@ declare module "vue" {
     J3Chart: typeof J3Chart;
     J3ListRow: typeof J3ListRow;
     J3ActivityRow: typeof J3ActivityRow;
+    J3Sparkline: typeof J3Sparkline;
     J3Ledger: typeof J3Ledger;
     J3Reconcile: typeof J3Reconcile;
     // C5 components (C5 coordinator).

@@ -7130,6 +7130,103 @@
       "markdownUrl": "https://j3w1.github.io/theme/components/j3activityrow.md"
     },
     {
+      "name": "J3Sparkline",
+      "props": {
+        "items": {
+          "required": false,
+          "type": "readonly J3ChartItem[]"
+        },
+        "label": {
+          "required": false,
+          "type": "string"
+        },
+        "type": {
+          "required": false,
+          "type": "\"line\" | \"bar\"",
+          "default": "line"
+        },
+        "color": {
+          "required": false,
+          "type": "J3ChartColorRole"
+        },
+        "loading": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "error": {
+          "required": false,
+          "type": "string"
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {},
+      "events": {
+        "select": {
+          "payload": [
+            "item: J3ChartItem",
+            "index: number",
+            "seriesIndex: number"
+          ]
+        },
+        "retry": {
+          "payload": []
+        }
+      },
+      "methods": {},
+      "keyboard": "The sparkline surface (role slider) is one tab stop. ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End step across samples with polite aria-live readouts, Enter or Space emits select, and Escape cancels an active drag or cursor. Keyboard focus draws a 1 px solid v5 focus ring 2 px inside its edge (Highlight under forced colours), never after a mouse press.",
+      "accessibility": "Compact inline trend chart delegating to J3Chart in compact mode (170 px max width, 44 px plot height) for line or bar sparklines with warm approved v5 series roles (optional color prop and item overrides restricted to approved v5 role keys; arbitrary CSS colours ignored), single-point resting markers, overflow-safe negative/non-finite handling, forced-colors legibility, and state delegation to J3Skeleton (loading), J3ErrorState (error with Retry forwarding retry), and J3EmptyState (empty). Selection follows the provider and defaults to on for content.",
+      "purpose": "Add a short trend beside a summary.",
+      "usage": "Name the metric and retain its current value nearby. Use J3Chart when the reader needs every category label.",
+      "onPhones": "The compact trend stays next to its value and scales to the containing row.",
+      "doAndDont": {
+        "do": [],
+        "dont": []
+      },
+      "states": [
+        "Resting (populated line or bar)",
+        "Inspected (focused, hovered, or tapped readout)",
+        "Loading (skeleton)",
+        "Error (with Retry)",
+        "Empty"
+      ],
+      "related": [
+        "j3chart"
+      ],
+      "change": null,
+      "id": "j3sparkline",
+      "group": "Charts > Trends",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-accent",
+        "--color-v5-bright",
+        "--color-v5-canvas",
+        "--color-v5-edge",
+        "--color-v5-focus",
+        "--color-v5-gold",
+        "--color-v5-green",
+        "--color-v5-heading",
+        "--color-v5-money-in",
+        "--color-v5-money-label",
+        "--color-v5-money-out",
+        "--color-v5-money-out-fill",
+        "--color-v5-muted",
+        "--color-v5-raised",
+        "--color-v5-rose",
+        "--color-v5-text",
+        "--color-v5-violet",
+        "--v5-size-hair",
+        "--v5-size-space-4",
+        "--v5-type-font-caption",
+        "--v5-type-font-panel"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3sparkline/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3sparkline.md"
+    },
+    {
       "name": "J3Ledger",
       "props": {
         "items": {

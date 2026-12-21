@@ -76,6 +76,7 @@
 @import "./components/j3chart.css";
 @import "./components/j3listrow.css";
 @import "./components/j3activityrow.css";
+@import "./components/j3sparkline.css";
 @import "./components/j3ledger.css";
 @import "./components/j3reconcile.css";
 /* C5 components (C5 coordinator): each in its own @layer j3.components block. */
