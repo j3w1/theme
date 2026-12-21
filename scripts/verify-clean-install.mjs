@@ -79,6 +79,8 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Multiselect: 25 * 1024, // measured 22599 B including J3Chip and the shared chooser
   J3TagInput: 20 * 1024, // measured 18186 B (+10 % = 20005 B, next KiB; composes J3Chip, J3Match, J3Icon, J3ScrollArea and usePopup)
   J3InlineEdit: 14 * 1024, // measured 12912 B (+10 % = 14204 B, next KiB; composes J3TextField, J3Button, J3Chip and J3Tooltip)
+  J3DatePicker: 28 * 1024, // measured 25745 B in hosted clean-install-proof (+10 % = 28320 B, next KiB; composes J3TextField, J3Popover, J3Button, and optional J3TimePicker)
+  J3ColorField: 28 * 1024, // measured 25510 B in hosted clean-install-proof (+10 % = 28061 B, next KiB; composes J3TextField, J3Popover, J3Button, J3Range, J3Tooltip and J3Icon)
   // C2 components (C2 coordinator).
   J3Text: 3 * 1024, // measured 2556 B
   J3RelativeTime: 6 * 1024, // measured 4838 B
@@ -118,8 +120,8 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Code: 22 * 1024, // measured 19689 B (+10 % = 21658 B, next KiB; includes J3Button, J3Icon, J3CopyButton and J3ScrollArea)
   J3DiffView: 11 * 1024, // measured 9466 B (+10 % = 10413 B, next KiB; includes J3ScrollArea)
   J3Terminal: 10 * 1024, // measured 8520 B (+10 % = 9372 B, next KiB; includes J3ScrollArea)
-  J3CodeEditor: 26 * 1024, // measured 24171 B local / 24019 B CI (+10 % = 26589 B, next KiB; includes bounded Pike VM, J3EditorSearch, J3Button, J3CopyButton, J3TextField, J3Icon and J3ScrollArea; Shiki excluded)
-  J3EditorSearch: 13 * 1024, // measured 11097 B local / 11251 B CI (+10 % = 12377 B on CI, next KiB; includes J3Button, J3TextField and J3Icon)
+  J3CodeEditor: 27 * 1024, // measured 24574 B local (+10 % = 27032 B, next KiB; includes bounded ASCII Pike VM, J3EditorSearch, J3Button, J3CopyButton, J3TextField, J3Icon and J3ScrollArea; Shiki excluded)
+  J3EditorSearch: 13 * 1024, // measured 11139 B local / 11298 B CI (+10 % = 12428 B on CI, next KiB; includes J3Button, J3TextField and J3Icon)
   J3LogViewer: 19 * 1024, // measured 16867 B local / 17064 B hosted CI 50674392011 (17080 B baseline 50670373425; composes J3SearchField, J3Switch, J3VirtualList and J3Match)
   J3JsonViewer: 20 * 1024, // measured 18510 B local / 18674 B hosted CI 50674392011 (18595 B baseline 50670373425; 20 KiB = 20480 B limit; composes J3CopyButton -> J3Button + J3Icon + J3ScrollArea)
   J3Diagnostics: 3 * 1024, // measured 2366 B local / 2402 B hosted CI 50674392011 (2402 B baseline 50670373425)
@@ -572,6 +574,8 @@ export default defineConfig({
       <J3Field label="Project tags"><J3TagInput :model-value="['tokens']" /></J3Field>
       <J3InlineEdit label="Name" model-value="Release" origin="Agent guess" :max-length="24" required @update:model-value="(value: string) => value.length" @save="(value: string) => value.length" @cancel="() => undefined" />
       <J3Field label="Branch"><J3InlineEdit model-value="main" :editing="false" @update:editing="(editing: boolean) => editing" /></J3Field>
+      <J3DatePicker model-value="2026-12-12" label="Release date" min="2026-12-01" max="2026-12-31" time="08:30" @update:model-value="(value: string) => value" @update:time="(value: string) => value" @validity="(valid: boolean) => !valid" />
+      <J3ColorField model-value="#f73f35" label="Series colour" :opacity="false" :swatches-only="false" @update:model-value="(value: string | undefined) => value?.length ?? 0" />
       <!-- C2 components (C2 coordinator). -->
       <J3Text kind="h2" tone="bright" text="Shipment 4471" />
       <J3Text kind="small" tone="waiting" :text="-1280.5" truncate lang="en" :selectable="false" />
@@ -710,6 +714,8 @@ import type { J3RangeProps, J3RangeSliderProps, J3RangeTuple } from "@j3w1/ui";
 import type { J3MultiselectProps } from "@j3w1/ui";
 import type { J3TagInputEvents, J3TagInputMethods, J3TagInputProps } from "@j3w1/ui";
 import type { J3InlineEditEvents, J3InlineEditMethods, J3InlineEditProps } from "@j3w1/ui";
+import type { J3DatePickerEvents, J3DatePickerMethods, J3DatePickerProps } from "@j3w1/ui";
+import type { J3ColorFieldEvents, J3ColorFieldMethods, J3ColorFieldProps } from "@j3w1/ui";
 // C2 components: one import type statement each (C2 coordinator).
 import type { J3TextKind, J3TextProps, J3TextTone } from "@j3w1/ui";
 import type { J3RelativeTimeProps } from "@j3w1/ui";
@@ -889,6 +895,27 @@ export const inlineEditProps: J3InlineEditProps = { label: "Name", modelValue: "
 export type InlineEditCheck = [J3InlineEditEvents, J3InlineEditMethods];
 // @ts-expect-error J3InlineEdit maxLength is a number.
 export const inlineEditMaxText: J3InlineEditProps = { maxLength: "16" };
+export const datePickerProps: J3DatePickerProps = {
+  modelValue: "2026-12-12",
+  label: "Release window",
+  placeholder: "All",
+  min: "2026-12-01",
+  max: "2026-12-31",
+  time: "08:30",
+  disabled: false,
+  readonly: false,
+  required: false,
+  error: "",
+};
+export const datePickerFocus: J3DatePickerMethods["focus"] = () => undefined;
+export const datePickerEvents: J3DatePickerEvents["validity"] = [true];
+// @ts-expect-error J3DatePicker modelValue is an ISO date string.
+export const badDatePickerModel: J3DatePickerProps = { modelValue: 20261212 };
+export const colorFieldProps: J3ColorFieldProps = { modelValue: "#f73f35", label: "Series colour", placeholder: "#rrggbb", colors: ["#f73f35", "#000000"], opacity: true, swatchesOnly: false, names: { "#f73f35": "Red" }, disabled: false, readonly: false, required: false, error: "" };
+export type ColorFieldCheck = [J3ColorFieldEvents, J3ColorFieldMethods];
+export const colorFieldUpdateUnset: J3ColorFieldEvents["update:modelValue"] = [undefined];
+// @ts-expect-error J3ColorField's v-model is a hex string.
+export const colorFieldNumber: J3ColorFieldProps = { modelValue: 0xff0000 };
 // C2 components: props checks (C2 coordinator).
 export const textKind: J3TextKind = "small";
 export const textTone: J3TextTone = "violet";

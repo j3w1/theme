@@ -447,6 +447,7 @@
     --color-v5-remote-scrim: rgb(0 0 0 / 78%);
     --color-v5-explorer-selected: #4a1010;
     --color-v5-explorer-selected-border: #b23a32;
+    --color-v5-optical-white: #ffffff;
     --color-v5-sky: #82b4ff;
     --color-v5-gold: #f2c672;
     --color-v5-violet: #d9a6ff;
@@ -798,6 +799,7 @@
     --remote-scrim: rgb(0 0 0 / 78%);
     --explorer-selected: #4a1010;
     --explorer-selected-border: #b23a32;
+    --optical-white: #ffffff;
     --sky: var(--sky-200);
     --gold: var(--gold-200);
     --violet: var(--violet-200);

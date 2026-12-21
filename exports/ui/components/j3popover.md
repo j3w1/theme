@@ -94,12 +94,15 @@ Import from `@j3w1/ui`.
 - `--color-v5-bright`
 - `--color-v5-canvas`
 - `--color-v5-control`
+- `--color-v5-line`
 - `--color-v5-rose`
 - `--color-v5-text`
 - `--v5-motion-motion-ease`
 - `--v5-motion-motion-fast`
 - `--v5-motion-motion-regular`
 - `--v5-size-hair`
+- `--v5-size-option-inset`
+- `--v5-size-panel-padding`
 - `--v5-type-font-ui`
 
 ## Related

@@ -133,7 +133,10 @@ test("the layered v5 token projection matches the frozen v1.38 bundle", async ()
   // A93, value census v20 rows 112-113; docs-site-v1.38.html line 2511).
   const d079 = { "--explorer-selected": "#4a1010" };
   const d080 = { "--explorer-selected-border": "#b23a32" };
-  for (const name of [...Object.keys(d066), ...Object.keys(d067), ...Object.keys(d068), ...Object.keys(d069), ...Object.keys(d073), ...Object.keys(d074), ...Object.keys(d075), ...Object.keys(d077), ...Object.keys(d078), ...Object.keys(d079), ...Object.keys(d080)]) {
+  // D-081 adds J3ColorField's pure white colour-model optics (A104, value
+  // census v21 row 114; docs-site-v1.38.html lines 1405, 1406 and 7319).
+  const d081 = { "--optical-white": "#ffffff" };
+  for (const name of [...Object.keys(d066), ...Object.keys(d067), ...Object.keys(d068), ...Object.keys(d069), ...Object.keys(d073), ...Object.keys(d074), ...Object.keys(d075), ...Object.keys(d077), ...Object.keys(d078), ...Object.keys(d079), ...Object.keys(d080), ...Object.keys(d081)]) {
     assert.ok(!Object.hasOwn(root, name), `the frozen bundle does not set ${name}`);
   }
   // D-056 writes the ten frozen px font sizes in rem so they follow the
@@ -144,7 +147,7 @@ test("the layered v5 token projection matches the frozen v1.38 bundle", async ()
     assert.match(root[name], /^\d+(?:\.\d+)?px$/);
     return [name, `${v138Product(rem)}rem`];
   }));
-  const expectedRoot = { ...canonical, ...root, ...d051, ...d053, ...d055, ...d061, ...d057, ...d058, ...d059, ...d060, ...d062, ...d064, ...d065, ...d066, ...d067, ...d068, ...d069, ...d073, ...d074, ...d075, ...d077, ...d078, ...d079, ...d080 };
+  const expectedRoot = { ...canonical, ...root, ...d051, ...d053, ...d055, ...d061, ...d057, ...d058, ...d059, ...d060, ...d062, ...d064, ...d065, ...d066, ...d067, ...d068, ...d069, ...d073, ...d074, ...d075, ...d077, ...d078, ...d079, ...d080, ...d081 };
   assert.deepEqual(Object.keys(actual).sort(), Object.keys(expectedRoot).sort());
   for (const [name, value] of Object.entries(expectedRoot)) assert.equal(actual[name], value, name);
 
