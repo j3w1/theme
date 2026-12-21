@@ -288,6 +288,10 @@ description is refused otherwise:
   and failures (never counted as passing, exempt from failing `verdict.pass`, never pinnable/shiftable, and still
   failing if zero comparable captures remain). A state may also declare `v138Open: { trigger, selector?, whenHidden? }`
   so `parity.mjs` clicks/taps the live v1.38 trigger and captures its live popover when the static specimen is hidden.
+  For a live top-layer `:popover-open` popover opened via `v138Open`, `parity.mjs` uses `margin: 0` (exact panel border
+  box, A141) only when both sides satisfy the paint-containment check (computed `box-shadow: none`, `outline-style: none`,
+  no `::before`/`::after`, no unclipped scroll overflow, and no painting descendant outside the panel's border box); if
+  either side fails, both sides fall back to `MARGIN = 4`.
 
 Every committed allow entry in `packages/ui/tests/parity/*.mjs` carries A61.1 machine data: a unique kebab-case `id`,
 an Analyst A-number in `ruling`, a `removalTrigger` (positive integer GitHub issue number or `"permanent"`), a plain-word

@@ -14,8 +14,8 @@ import { pathToFileURL } from "node:url";
 import { PNG } from "pngjs";
 import { assertVisualBrowser, assertVisualEnvironment, pixelDifference, visualClock, visualOptions, visualSystem } from "../ci/visual.mjs";
 import {
-  captureFacts, checkOutput, compareValues, cropBox, declaredProps, driveOf, holderWidth, judge, KIT_MOTION_CSS, kitProps,
-  loadComponent, loadPreviousSummary, matrixName, MEASURED_STYLE_PROPERTIES, NOT_COMPARABLE_OVERFLOW, notComparableFor, parseArgs, profileName, profiles, readReference,
+  captureFacts, checkOutput, chooseCropMargin, compareValues, cropBox, declaredProps, driveOf, evaluateZeroMarginPaint, holderWidth, judge, KIT_MOTION_CSS, kitProps,
+  loadComponent, loadPreviousSummary, MARGIN, matrixName, MEASURED_STYLE_PROPERTIES, NOT_COMPARABLE_OVERFLOW, notComparableFor, parseArgs, profileName, profiles, readReference,
   rectDeltas, Refusal, runnerClassOf, scrollerContentSize, splitInputs, fixtureInputs, REFERENCE_SHA256, repoRoot, summarizeRasterOnly,
   summarizeShiftCompares, summaryMarkdown, targetOf, wholePixelShift,
 } from "./parity-lib.mjs";
@@ -228,8 +228,8 @@ class CropOverflow extends Error {
   }
 }
 
-function crop(rect, viewport, side) {
-  const box = cropBox(rect, viewport);
+function crop(rect, viewport, side, margin = MARGIN) {
+  const box = cropBox(rect, viewport, margin);
   // Only a v1.38 reference crop exceeding the viewport is not comparable (A32.4); if v1.38 fit and kit overflowed,
   // the kit grew past the reference and must fail.
   if (box.overflow && side === "v138") throw new CropOverflow(side, box);
@@ -237,6 +237,128 @@ function crop(rect, viewport, side) {
     throw new Error(`The crop ${JSON.stringify(box.clip)} leaves the ${viewport.width} x ${viewport.height} viewport`);
   }
   return box.clip;
+}
+
+/**
+ * Collects the A141 zero-margin paint containment snapshot for a live top-layer popover panel and its subtree.
+ * Non-painting boxes (display: none, visibility: hidden, or empty transparent/borderless/shadowless/outlineless
+ * non-replaced hit-target boxes such as J3Popover's sheet scrim) are flagged `paints: false`.
+ */
+async function inspectZeroMarginPaint(page, selector) {
+  return page.evaluate(sel => {
+    const root = document.querySelector(sel);
+    if (!root) throw new Error(`Zero-margin paint check: ${sel} not found`);
+    const rootStyle = getComputedStyle(root);
+    const rootBefore = getComputedStyle(root, "::before").content;
+    const rootAfter = getComputedStyle(root, "::after").content;
+    const rr = root.getBoundingClientRect();
+    const panelRect = { left: rr.left, top: rr.top, right: rr.right, bottom: rr.bottom };
+    const PAINT_TAGS = new Set([
+      "svg", "path", "circle", "ellipse", "rect", "line", "polyline", "polygon", "text", "tspan", "use", "image",
+      "img", "picture", "canvas", "video", "audio", "iframe", "embed", "object", "input", "textarea", "select",
+      "button", "hr",
+    ]);
+    const isTransparent = c => !c || c === "transparent" || c === "rgba(0, 0, 0, 0)";
+    const clipsAxis = ov => ov !== "visible";
+    const paddingBoxOf = el => {
+      const b = el.getBoundingClientRect();
+      if (el instanceof HTMLElement) {
+        return {
+          left: b.left + el.clientLeft,
+          top: b.top + el.clientTop,
+          right: b.left + el.clientLeft + el.clientWidth,
+          bottom: b.top + el.clientTop + el.clientHeight,
+        };
+      }
+      return { left: b.left, top: b.top, right: b.right, bottom: b.bottom };
+    };
+    const descendants = [];
+    for (const el of root.querySelectorAll("*")) {
+      const style = getComputedStyle(el);
+      const beforeContent = getComputedStyle(el, "::before").content;
+      const afterContent = getComputedStyle(el, "::after").content;
+      const tag = el.localName.toLowerCase();
+      const label = `${tag}${el.id ? `#${el.id}` : ""}${[...el.classList].slice(0, 2).map(c => `.${c}`).join("")}`;
+      const visible = style.display !== "none" && style.visibility !== "hidden" &&
+        el.checkVisibility({ checkVisibilityCSS: true, checkOpacity: false });
+      if (!visible) {
+        descendants.push({ label, paints: false });
+        continue;
+      }
+      const hasDirectText = [...el.childNodes].some(n => n.nodeType === Node.TEXT_NODE && n.textContent.trim().length > 0);
+      const hasBorder = ["borderTopWidth", "borderRightWidth", "borderBottomWidth", "borderLeftWidth"]
+        .some(prop => parseFloat(style[prop]) > 0);
+      const paints = PAINT_TAGS.has(tag) || hasDirectText || !isTransparent(style.backgroundColor) ||
+        style.backgroundImage !== "none" || hasBorder || style.boxShadow !== "none" ||
+        style.outlineStyle !== "none" || beforeContent !== "none" || afterContent !== "none";
+      if (!paints) {
+        descendants.push({ label, paints: false });
+        continue;
+      }
+      const r = el.getBoundingClientRect();
+      let left = r.left;
+      let top = r.top;
+      let right = r.right;
+      let bottom = r.bottom;
+      const escapes = style.position === "fixed" || el.matches(":popover-open");
+      let clippedX = false;
+      let clippedY = false;
+      if (!escapes) {
+        for (let anc = el.parentElement; anc; anc = anc.parentElement) {
+          const as = getComputedStyle(anc);
+          const box = paddingBoxOf(anc);
+          if (clipsAxis(as.overflowX)) {
+            left = Math.max(left, box.left);
+            right = Math.min(right, box.right);
+            if (box.left >= panelRect.left - 0.01 && box.right <= panelRect.right + 0.01) clippedX = true;
+          }
+          if (clipsAxis(as.overflowY)) {
+            top = Math.max(top, box.top);
+            bottom = Math.min(bottom, box.bottom);
+            if (box.top >= panelRect.top - 0.01 && box.bottom <= panelRect.bottom + 0.01) clippedY = true;
+          }
+          if (anc === root) break;
+        }
+      }
+      if (right < left) right = left;
+      if (bottom < top) bottom = top;
+      let scrollOverflowsOutsidePanel = false;
+      if (el instanceof HTMLElement) {
+        if (style.overflowX === "visible" && !clippedX && r.left + el.clientLeft + el.scrollWidth > panelRect.right + 0.01) {
+          scrollOverflowsOutsidePanel = true;
+        }
+        if (style.overflowY === "visible" && !clippedY && r.top + el.clientTop + el.scrollHeight > panelRect.bottom + 0.01) {
+          scrollOverflowsOutsidePanel = true;
+        }
+      }
+      descendants.push({
+        label,
+        paints: true,
+        clippedByPanel: clippedX && clippedY,
+        paintedRect: { left, top, right, bottom },
+        scrollOverflowsOutsidePanel,
+        boxShadow: style.boxShadow,
+        outlineStyle: style.outlineStyle,
+        beforeContent,
+        afterContent,
+      });
+    }
+    return {
+      popoverOpen: root.matches(":popover-open"),
+      boxShadow: rootStyle.boxShadow,
+      outlineStyle: rootStyle.outlineStyle,
+      beforeContent: rootBefore,
+      afterContent: rootAfter,
+      overflowX: rootStyle.overflowX,
+      overflowY: rootStyle.overflowY,
+      clientWidth: root.clientWidth,
+      clientHeight: root.clientHeight,
+      scrollWidth: root.scrollWidth,
+      scrollHeight: root.scrollHeight,
+      rect: panelRect,
+      descendants,
+    };
+  }, selector);
 }
 
 const shot = (page, clip) => page.screenshot({ clip, animations: "disabled", caret: "hide", scale: "device" });
@@ -306,6 +428,7 @@ async function captureV138(browser, { origin, reference, fonts, component, state
     await assertVisualEnvironment(page, { ...visualOptions, deviceScaleFactor: profile.dpr });
     const root = await prepare(page, profile.scale);
     let v138Selector = state.v138;
+    let openedViaTrigger = false;
     if (state.v138Open) {
       const shouldOpen = state.v138Open.whenHidden === false || await page.evaluate(selector => {
         const node = document.querySelector(selector);
@@ -320,9 +443,16 @@ async function captureV138(browser, { origin, reference, fonts, component, state
         await triggerLoc.scrollIntoViewIfNeeded();
         if (profile.touch) await triggerLoc.tap();
         else await triggerLoc.click();
+        openedViaTrigger = true;
         v138Selector = state.v138Open.selector ?? state.v138;
         await page.locator(v138Selector).waitFor({ state: "visible", timeout: 5_000 });
         await settle(page);
+        if (driveOf(state, "v138") === "rest") {
+          // Clear focus/hover left by clicking the live trigger so rest captures match the kit's blurred rest state.
+          await page.evaluate(() => { document.activeElement?.blur?.(); });
+          if (!profile.touch) await page.mouse.move(0, 0);
+          await settle(page);
+        }
       }
     }
     const centre = () => page.evaluate(async selector => {
@@ -389,9 +519,30 @@ async function captureV138(browser, { origin, reference, fonts, component, state
     }, v138Selector);
     // Check recorded reference request failures BEFORE classifying viewport overflow so HTTP/blocked failures are never swallowed (#267 a3.3).
     requestsClean("v1.38");
-    const png = await shot(page, crop(result.rect, result.viewport, "v138"));
+    let png = null;
+    let png0 = null;
+    let zeroMargin = null;
+    let overflow4 = null;
+    let outOfBounds4 = null;
+    if (openedViaTrigger) {
+      zeroMargin = evaluateZeroMarginPaint(await inspectZeroMarginPaint(page, v138Selector));
+      const box4 = cropBox(result.rect, result.viewport, MARGIN);
+      if (zeroMargin.eligible) {
+        png0 = await shot(page, crop(result.rect, result.viewport, "v138", 0));
+        if (!box4.overflow && !box4.outOfBounds) png = await shot(page, box4.clip);
+        else if (box4.overflow) overflow4 = box4;
+        else outOfBounds4 = box4;
+      } else {
+        png = await shot(page, crop(result.rect, result.viewport, "v138", MARGIN));
+      }
+    } else {
+      png = await shot(page, crop(result.rect, result.viewport, "v138", MARGIN));
+    }
     requestsClean("v1.38");
-    return { ...result, png, copy, scroller, root, placement, ...(widths ? { widths } : {}), blocked, fonts: [...served].sort() };
+    return {
+      ...result, png, png0, openedViaTrigger, ...(zeroMargin ? { zeroMargin } : {}), overflow4, outOfBounds4,
+      copy, scroller, root, placement, ...(widths ? { widths } : {}), blocked, fonts: [...served].sort(),
+    };
   } finally {
     await ctx.close();
   }
@@ -425,7 +576,7 @@ export async function mountFixtureInPage(page, { component, state, copy, at, scr
   }
 }
 
-async function captureKit(browser, { origin, fonts, component, state, profile, at, scroller, copy, width, breakKitBorder, declared }) {
+async function captureKit(browser, { origin, fonts, component, state, profile, at, scroller, copy, width, breakKitBorder, declared, openedViaTrigger = false, v138ZeroMargin = null }) {
   const ctx = await context(browser, profile, origin);
   const blocked = [];
   const served = new Set();
@@ -507,9 +658,11 @@ async function captureKit(browser, { origin, fonts, component, state, profile, a
     if (result.rect.x !== placed.x || result.rect.y !== placed.y) {
       throw new Error(`Kit root moved from ${placed.x}, ${placed.y} to ${result.rect.x}, ${result.rect.y} after placement`);
     }
-    const png = await shot(page, crop(result.rect, result.viewport, "kit"));
+    const zeroMargin = openedViaTrigger ? evaluateZeroMarginPaint(await inspectZeroMarginPaint(page, state.kit)) : null;
+    const cropMargin = chooseCropMargin({ openedViaTrigger, v138ZeroMargin, kitZeroMargin: zeroMargin });
+    const png = await shot(page, crop(result.rect, result.viewport, "kit", cropMargin));
     requestsClean("Kit");
-    return { ...result, png, root, holder: { ...holder, given: width }, blocked, fonts: [...served].sort() };
+    return { ...result, png, cropMargin, ...(zeroMargin ? { zeroMargin } : {}), root, holder: { ...holder, given: width }, blocked, fonts: [...served].sort() };
   } finally {
     await ctx.close();
   }
@@ -577,20 +730,28 @@ async function run(argv) {
           const kit = await captureKit(browser, {
             origin, fonts, component, state, profile, at: { x: v138.rect.x, y: v138.rect.y }, scroller: v138.scroller, copy: v138.copy,
             width: holderWidth(component, v138.widths), breakKitBorder: options.breakKitBorder, declared,
+            openedViaTrigger: v138.openedViaTrigger, v138ZeroMargin: v138.zeroMargin,
           });
-          const diff = diffImages(v138.png, kit.png);
-          artifacts.set(capture, { v138: v138.png, kit: kit.png, diff: diff.png });
+          if (kit.cropMargin !== 0 && !v138.png) {
+            if (v138.overflow4) throw new CropOverflow("v138", v138.overflow4);
+            throw new Error(`The crop ${JSON.stringify(v138.outOfBounds4?.clip)} leaves the ${v138.viewport.width} x ${v138.viewport.height} viewport`);
+          }
+          const v138Png = kit.cropMargin === 0 ? v138.png0 : v138.png;
+          const diff = diffImages(v138Png, kit.png);
+          artifacts.set(capture, { v138: v138Png, kit: kit.png, diff: diff.png });
           // A held v1.38 copy is at rest while the kit is driven, so their input facts are not compared.
           const held = driveOf(state, "v138") !== driveOf(state, "kit");
           capture.differences = compareValues(v138.values, kit.values, { skip: held ? ["input"] : [] });
           capture.pixels = {
             changed: diff.changed, maxChannelDelta: diff.maxChannelDelta, v138Size: diff.v138Size, kitSize: diff.kitSize,
-            v138Sha256: sha(v138.png), kitSha256: sha(kit.png),
+            v138Sha256: sha(v138Png), kitSha256: sha(kit.png),
           };
           capture.facts = captureFacts(capture.differences, v138.rects, kit.rects, capture.pixels);
           capture.rectDeltas = rectDeltas(v138.rects, kit.rects);
-          const side = ({ png, copy, ...rest }) => { void png; void copy; return rest; };
-          capture.record = { environment, v138: side(v138), kit: side(kit) };
+          const side = ({ png, png0, overflow4, outOfBounds4, copy, ...rest }) => {
+            void png; void png0; void overflow4; void outOfBounds4; void copy; return rest;
+          };
+          capture.record = { environment, cropMargin: kit.cropMargin, v138: side(v138), kit: side(kit) };
         } catch (error) {
           if (error instanceof Refusal) throw error;
           if (error instanceof CropOverflow) {

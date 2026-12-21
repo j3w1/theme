@@ -827,8 +827,12 @@ test("mount-boundary guard refuses undeclared keys, freezes a single-read clone,
   assert.match(labelsSrc, /h\(comp,\s*assertParityProps\(componentName,\s*\{\s*\.\.\.baseProps,\s*\.\.\.specimenProps\s*\}\)/);
   // captureV138 checks reference requests before classifying A32.4 overflow so HTTP failures are never swallowed.
   const cliSrc = readFileSync(tool, "utf8");
-  const reqBeforeCrop = cliSrc.indexOf('requestsClean("v1.38");\n    const png = await shot(page, crop(result.rect, result.viewport, "v138"));');
-  assert.ok(reqBeforeCrop >= 0, "captureV138 must check requestsClean before crop(..., 'v138')");
+  const captureV138Src = cliSrc.slice(cliSrc.indexOf("async function captureV138("), cliSrc.indexOf("export async function mountFixtureInPage("));
+  const reqIdx = captureV138Src.indexOf('requestsClean("v1.38");');
+  const firstCropIdx = captureV138Src.indexOf("crop(");
+  const firstCropBoxIdx = captureV138Src.indexOf("cropBox(");
+  assert.ok(reqIdx >= 0 && firstCropIdx > reqIdx && (firstCropBoxIdx < 0 || firstCropBoxIdx > reqIdx),
+    "captureV138 must check requestsClean before crop/cropBox(..., 'v138')");
   const parityDir = path.join(repo, "packages/ui/tests/parity");
   const files = readdirSync(parityDir).filter(f => f.endsWith(".mjs")).sort();
   assert.ok(files.length > 0);
@@ -2911,6 +2915,82 @@ test("A133: v138Open validation and kind='not-comparable' exemption, summary, an
   const resOverlap = judge([{ ...deskCap }, { ...touchCap, notComparable: undefined }], withOverlapPin, ["hover"]);
   assert.equal(resOverlap.pass, false);
   assert.ok(resOverlap.problems.some(p => /Cannot pin a not-comparable capture/i.test(p)));
+});
+
+test("A141: zero-margin crop for v138Open live top-layer popover requires paint containment on both sides (#451)", () => {
+  const { cropBox, evaluateZeroMarginPaint, chooseCropMargin, MARGIN } = parityLib;
+
+  // 1. cropBox supports explicit margin=0 (exact panel box, e.g. 412x189 phone sheet on 412x915 viewport) and rejects negative/NaN.
+  const sheetRect = { x: 0, y: 726, width: 412, height: 189 };
+  const sheetViewport = { width: 412, height: 915 };
+  assert.equal(cropBox(sheetRect, sheetViewport).overflow, true);
+  assert.deepEqual(cropBox(sheetRect, sheetViewport, 0), { clip: sheetRect });
+  assert.throws(() => cropBox(sheetRect, sheetViewport, -1), RangeError);
+  assert.throws(() => cropBox(sheetRect, sheetViewport, Number.NaN), RangeError);
+
+  const cleanSnapshot = () => ({
+    popoverOpen: true,
+    boxShadow: "none",
+    outlineStyle: "none",
+    beforeContent: "none",
+    afterContent: "none",
+    overflowX: "hidden",
+    overflowY: "hidden",
+    clientWidth: 410,
+    clientHeight: 187,
+    scrollWidth: 410,
+    scrollHeight: 187,
+    rect: { left: 0, top: 726, right: 412, bottom: 915 },
+    descendants: [
+      { label: "div.j3-popover-scrim", paints: false },
+      {
+        label: "button.j3-menu-item",
+        paints: true,
+        clippedByPanel: true,
+        paintedRect: { left: 12, top: 734, right: 400, bottom: 758 },
+        scrollOverflowsOutsidePanel: false,
+        boxShadow: "none",
+        outlineStyle: "none",
+        beforeContent: "none",
+        afterContent: "none",
+      },
+    ],
+  });
+
+  // 2. Clean live top-layer popover (including non-painting transparent sheet scrim) passes.
+  const ok = evaluateZeroMarginPaint(cleanSnapshot());
+  assert.equal(ok.eligible, true);
+  assert.deepEqual(ok.reasons, []);
+
+  // 3. Every A141 condition failure makes eligible=false.
+  const failCases = [
+    ["not-popover-open", s => { s.popoverOpen = false; }],
+    ["panel-box-shadow", s => { s.boxShadow = "rgba(0, 0, 0, 0.4) 0px 2px 8px 0px"; }],
+    ["panel-outline", s => { s.outlineStyle = "solid"; }],
+    ["panel-before", s => { s.beforeContent = '""'; }],
+    ["panel-after", s => { s.afterContent = '""'; }],
+    ["unclipped-panel-scroll-x", s => { s.overflowX = "visible"; s.scrollWidth = 430; }],
+    ["unclipped-panel-scroll-y", s => { s.overflowY = "visible"; s.scrollHeight = 200; }],
+    ["descendant-paints-outside", s => { s.descendants[1].paintedRect = { left: -2, top: 734, right: 400, bottom: 758 }; }],
+    ["descendant-unclipped-scroll", s => { s.descendants[1].scrollOverflowsOutsidePanel = true; }],
+    ["descendant-unclipped-shadow", s => { s.descendants[1].clippedByPanel = false; s.descendants[1].boxShadow = "rgb(0, 0, 0) 0px 2px 4px 0px"; }],
+    ["descendant-unclipped-outline", s => { s.descendants[1].clippedByPanel = false; s.descendants[1].outlineStyle = "solid"; }],
+    ["descendant-unclipped-before", s => { s.descendants[1].clippedByPanel = false; s.descendants[1].beforeContent = '""'; }],
+  ];
+  for (const [label, mutate] of failCases) {
+    const snap = cleanSnapshot();
+    mutate(snap);
+    const res = evaluateZeroMarginPaint(snap);
+    assert.equal(res.eligible, false, `expected ineligible for ${label}`);
+    assert.ok(res.reasons.length > 0, `expected reason for ${label}`);
+  }
+
+  // 4. chooseCropMargin picks 0 ONLY when openedViaTrigger AND both sides pass; otherwise MARGIN (4).
+  const fail = { eligible: false, reasons: ["panel box-shadow is 0 2px 4px black"] };
+  assert.equal(chooseCropMargin({ openedViaTrigger: true, v138ZeroMargin: ok, kitZeroMargin: ok }), 0);
+  assert.equal(chooseCropMargin({ openedViaTrigger: true, v138ZeroMargin: ok, kitZeroMargin: fail }), MARGIN);
+  assert.equal(chooseCropMargin({ openedViaTrigger: true, v138ZeroMargin: fail, kitZeroMargin: ok }), MARGIN);
+  assert.equal(chooseCropMargin({ openedViaTrigger: false, v138ZeroMargin: ok, kitZeroMargin: ok }), MARGIN);
 });
 
 test("A131(b): compareValues and valuesEqual compare sRGB colour values numerically (1/255 rounding, exact alpha) (#451)", () => {

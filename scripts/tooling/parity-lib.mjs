@@ -1379,8 +1379,11 @@ function isZeroAllowedByRunnerClass(entry, capture, runnerClass) {
 }
 
 /** Computes the capture clip box with margin, separating viewport overflow (A32.4) from positioning errors. */
-export function cropBox(rect, viewport) {
-  const clip = { x: rect.x - MARGIN, y: rect.y - MARGIN, width: rect.width + 2 * MARGIN, height: rect.height + 2 * MARGIN };
+export function cropBox(rect, viewport, margin = MARGIN) {
+  if (typeof margin !== "number" || !Number.isFinite(margin) || margin < 0) {
+    throw new RangeError(`cropBox margin must be a non-negative finite number, got ${String(margin)}`);
+  }
+  const clip = { x: rect.x - margin, y: rect.y - margin, width: rect.width + 2 * margin, height: rect.height + 2 * margin };
   if (clip.width > viewport.width || clip.height > viewport.height) {
     return { overflow: true, clip, viewport, reason: NOT_COMPARABLE_OVERFLOW };
   }
@@ -1388,6 +1391,84 @@ export function cropBox(rect, viewport) {
     return { outOfBounds: true, clip, viewport };
   }
   return { clip };
+}
+
+const ZERO_MARGIN_EPS = 0.01;
+const finiteRect = r =>
+  r && typeof r === "object" &&
+  [r.left, r.top, r.right, r.bottom].every(v => typeof v === "number" && Number.isFinite(v)) &&
+  r.right >= r.left && r.bottom >= r.top;
+
+/**
+ * Evaluates Analyst A141's zero-margin crop condition on one side of a live top-layer popover opened via v138Open:
+ * the panel must be a live :popover-open popover with computed box-shadow none, outline-style none, no ::before/::after,
+ * no unclipped panel scroll overflow, and no painting descendant extending outside the panel's border box.
+ */
+export function evaluateZeroMarginPaint(snapshot) {
+  const reasons = [];
+  if (!snapshot || typeof snapshot !== "object") {
+    return { eligible: false, reasons: ["missing paint snapshot"] };
+  }
+  if (snapshot.popoverOpen !== true) reasons.push("panel is not a live :popover-open top-layer popover");
+  if (snapshot.boxShadow !== "none") reasons.push(`panel box-shadow is ${String(snapshot.boxShadow)}`);
+  if (snapshot.outlineStyle !== "none") reasons.push(`panel outline-style is ${String(snapshot.outlineStyle)}`);
+  if (snapshot.beforeContent !== "none") reasons.push(`panel ::before has content ${String(snapshot.beforeContent)}`);
+  if (snapshot.afterContent !== "none") reasons.push(`panel ::after has content ${String(snapshot.afterContent)}`);
+  if (!finiteRect(snapshot.rect)) {
+    reasons.push("panel border rect is invalid");
+    return { eligible: false, reasons };
+  }
+  const pr = snapshot.rect;
+  if (
+    typeof snapshot.scrollWidth === "number" && typeof snapshot.clientWidth === "number" &&
+    snapshot.overflowX === "visible" && snapshot.scrollWidth > snapshot.clientWidth + ZERO_MARGIN_EPS
+  ) {
+    reasons.push(`panel unclipped scrollWidth (${snapshot.scrollWidth}) exceeds clientWidth (${snapshot.clientWidth})`);
+  }
+  if (
+    typeof snapshot.scrollHeight === "number" && typeof snapshot.clientHeight === "number" &&
+    snapshot.overflowY === "visible" && snapshot.scrollHeight > snapshot.clientHeight + ZERO_MARGIN_EPS
+  ) {
+    reasons.push(`panel unclipped scrollHeight (${snapshot.scrollHeight}) exceeds clientHeight (${snapshot.clientHeight})`);
+  }
+  if (!Array.isArray(snapshot.descendants)) {
+    reasons.push("descendants list missing");
+    return { eligible: false, reasons };
+  }
+  for (const desc of snapshot.descendants) {
+    if (!desc || typeof desc !== "object") {
+      reasons.push("invalid descendant entry");
+      continue;
+    }
+    if (desc.paints === false) continue;
+    const label = typeof desc.label === "string" && desc.label ? desc.label : "descendant";
+    if (!finiteRect(desc.paintedRect)) {
+      reasons.push(`${label} has invalid paintedRect`);
+      continue;
+    }
+    const r = desc.paintedRect;
+    if (
+      r.left < pr.left - ZERO_MARGIN_EPS || r.top < pr.top - ZERO_MARGIN_EPS ||
+      r.right > pr.right + ZERO_MARGIN_EPS || r.bottom > pr.bottom + ZERO_MARGIN_EPS
+    ) {
+      reasons.push(`${label} paints outside panel border box`);
+    }
+    if (desc.scrollOverflowsOutsidePanel === true) {
+      reasons.push(`${label} unclipped scroll box extends outside panel border box`);
+    }
+    if (desc.clippedByPanel !== true) {
+      if (desc.boxShadow && desc.boxShadow !== "none") reasons.push(`${label} has unclipped box-shadow ${desc.boxShadow}`);
+      if (desc.outlineStyle && desc.outlineStyle !== "none") reasons.push(`${label} has unclipped outline-style ${desc.outlineStyle}`);
+      if (desc.beforeContent && desc.beforeContent !== "none") reasons.push(`${label} has unclipped ::before`);
+      if (desc.afterContent && desc.afterContent !== "none") reasons.push(`${label} has unclipped ::after`);
+    }
+  }
+  return { eligible: reasons.length === 0, reasons };
+}
+
+/** Picks crop margin 0 iff a capture opened a live v138Open popover AND both sides pass A141; otherwise MARGIN (4). */
+export function chooseCropMargin({ openedViaTrigger, v138ZeroMargin, kitZeroMargin }) {
+  return openedViaTrigger === true && v138ZeroMargin?.eligible === true && kitZeroMargin?.eligible === true ? 0 : MARGIN;
 }
 
 /** Parses a positive non-zero crop size string "WxH" with safe-integer dimensions, or null. */
