@@ -7,7 +7,7 @@
   "version": "5.0.0-alpha.0",
   "counts": {
     "components": 153,
-    "shippedComponents": 88,
+    "shippedComponents": 91,
     "pages": 41,
     "total": 194
   },
@@ -1727,9 +1727,9 @@
         "j3uptimebar"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3gauge/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3gauge.md"
     },
     {
       "id": "j3graph",
@@ -2012,9 +2012,9 @@
         "j3uptimebar"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3latency/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3latency.md"
     },
     {
       "id": "j3ledger",
@@ -3453,9 +3453,9 @@
         "j3heatmap"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3stackbar/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3stackbar.md"
     },
     {
       "id": "j3stat",

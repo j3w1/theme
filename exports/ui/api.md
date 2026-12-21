@@ -1558,6 +1558,58 @@ Import from `@j3w1/ui`.
 | `select` | `item: J3ChartItem, index: number, seriesIndex: number` |
 | `retry` | — |
 
+## J3StackBar
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `items` | `readonly J3StackBarItem[]` | No | — |
+| `label` | `string` | No | — |
+| `max` | `number` | No | — |
+| `empty` | `string` | No | — |
+| `loading` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `legend` | `props: J3StackBarLegendSlotProps` |
+
+| Event | Payload |
+| --- | --- |
+| `select` | `item: J3StackBarItem` |
+
+## J3Gauge
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `value` | `number \| null` | No | — |
+| `max` | `number` | No | `100` |
+| `label` | `string` | No | — |
+| `caption` | `string` | No | — |
+| `unit` | `string` | No | `"%"` |
+| `valueText` | `string` | No | — |
+| `forecast` | `number` | No | — |
+| `marker` | `number` | No | — |
+| `markerLabel` | `string` | No | — |
+| `paceWarning` | `string` | No | — |
+| `items` | `readonly J3GaugeItem[]` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+## J3Latency
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `value` | `number \| null` | No | — |
+| `label` | `string` | No | — |
+| `max` | `number` | No | `500` |
+| `items` | `readonly J3ChartItem[]` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
 ## J3PlatformMark
 
 Import from `@j3w1/ui`.
