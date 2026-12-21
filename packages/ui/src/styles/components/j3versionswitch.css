@@ -1,5 +1,5 @@
 /* J3VersionSwitch: compact release selector menu for docs headers and guides (C6 row 4, RULEBOOK §18,
-   v1.38 docs-kit.js:60 and docs-site-v1.38.html:5615). */
+   v1.38 docs-kit source and docs-site line 5615). */
 @layer j3.components {
   .j3-menu.j3-version-switch {
     display: inline-flex;
@@ -9,5 +9,11 @@
     border: var(--v5-size-hair) solid var(--color-v5-line);
     color: var(--color-v5-bright);
     font-size: var(--v5-type-font-caption);
+    line-height: 1.5;
+  }
+
+  .j3-menu.j3-version-switch > .j3-menu-popup > .j3-popover-trigger > .j3-button:not(:disabled):not(:hover):not(:focus-visible):not([aria-expanded="true"]) {
+    border-color: var(--color-v5-structure);
+    color: var(--color-v5-text);
   }
 }

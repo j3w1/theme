@@ -7,7 +7,6 @@ export default {
   kit: {
     fixture: "/tests/browser/parity-docs-nav.ts",
     component: "J3DocsSearch",
-    width: "container",
     props: {},
   },
   parts: {

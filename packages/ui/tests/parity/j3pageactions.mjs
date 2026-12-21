@@ -1,6 +1,6 @@
 // J3PageActions against the pinned v1.38 docs page, for scripts/tooling/parity.mjs (docs/ci.md).
 // Inventory C6 row 6: Read only and Markdown open in #states.
-const unit = (n) => `#states .state-grid > .state-unit:nth-child(${n}) > .state-render > .page-actions`;
+const unit = (n) => `#states .state-grid > .state-unit:nth-child(${n}) > .state-render > .page-chips`;
 
 export default {
   id: "j3pageactions",

@@ -96,7 +96,7 @@ function onCopy(copied: string): void {
       class="j3-page-actions-chip j3-page-actions-copy"
       :label="copyLabel"
       show-label
-      :text="text"
+      :text="text ?? ''"
       :selectable="resolvedSelectable"
       @copy="onCopy"
     />

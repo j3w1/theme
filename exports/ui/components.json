@@ -4918,6 +4918,7 @@
         "--color-v5-line",
         "--color-v5-muted",
         "--color-v5-selected",
+        "--color-v5-structure",
         "--color-v5-text",
         "--font-weight-bold",
         "--font-weight-regular",
@@ -8984,6 +8985,8 @@
       "tokens": [
         "--color-v5-bright",
         "--color-v5-line",
+        "--color-v5-structure",
+        "--color-v5-text",
         "--v5-size-hair",
         "--v5-size-space-6",
         "--v5-type-font-caption"

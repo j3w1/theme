@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { mount } from "@vue/test-utils";
@@ -274,12 +274,23 @@ describe("J3PageActions", () => {
 });
 
 describe("C6-03 @j3w1/ui/docs isolation and stylesheet contracts", () => {
-  it("ships J3DocsSearch, J3VersionSwitch and J3PageActions in dist/docs.js and keeps them out of dist/index.js", () => {
-    const indexJs = readFileSync(path.join(rootDir, "dist/index.js"), "utf8");
-    const docsJs = readFileSync(path.join(rootDir, "dist/docs.js"), "utf8");
+  it("ships J3DocsSearch, J3VersionSwitch and J3PageActions in @j3w1/ui/docs and keeps them out of @j3w1/ui", async () => {
+    const core = await import("../src/index");
+    const docs = await import("../src/docs");
     for (const name of ["J3DocsSearch", "J3VersionSwitch", "J3PageActions"]) {
-      expect(indexJs).not.toContain(name);
-      expect(docsJs).toContain(name);
+      expect(name in core).toBe(false);
+      expect(name in core.components).toBe(false);
+      expect(name in docs).toBe(true);
+    }
+    const indexPath = path.join(rootDir, "dist/index.js");
+    const docsPath = path.join(rootDir, "dist/docs.js");
+    if (existsSync(indexPath) && existsSync(docsPath)) {
+      const indexJs = readFileSync(indexPath, "utf8");
+      const docsJs = readFileSync(docsPath, "utf8");
+      for (const name of ["J3DocsSearch", "J3VersionSwitch", "J3PageActions"]) {
+        expect(indexJs).not.toContain(name);
+        expect(docsJs).toContain(name);
+      }
     }
   });
 

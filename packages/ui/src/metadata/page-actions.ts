@@ -24,7 +24,7 @@ export interface J3PageActionsEvents {
 export interface J3PageActionsSlots {}
 
 export const pageActionsDefaults = {
-  text: "",
+  text: undefined,
   markdown: false,
   editHref: undefined,
   playground: undefined,
