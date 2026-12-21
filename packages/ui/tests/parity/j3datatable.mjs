@@ -66,6 +66,20 @@ export default {
     { id: "a113-root-line-height-s1-15", ruling: A113_LINE_HEIGHT, cause: A113_LINE_HEIGHT_CAUSE, removalTrigger: PERMANENT, scale: 1.15, part: "root", property: "line-height", v138: "23.92px", kit: "20.7px" },
     { id: "a113-root-line-height-s1-3", ruling: A113_LINE_HEIGHT, cause: A113_LINE_HEIGHT_CAUSE, removalTrigger: PERMANENT, scale: 1.3, part: "root", property: "line-height", v138: "27.04px", kit: "23.4px" },
     { id: "a113-root-line-height-s2", ruling: A113_LINE_HEIGHT, cause: A113_LINE_HEIGHT_CAUSE, removalTrigger: PERMANENT, scale: 2, part: "root", property: "line-height", v138: "41.6px", kit: "36px" },
+    ...[1024, 1280, 1440].map((width) => ({
+      id: `a54-rest-w${width}-dpr1-5-s2-shift`,
+      ruling:
+        "Analyst A54 + A55.1 + A117 #4: 1-device-pixel vertical compositor shift at DPR 1.5 scale 2 (v1.38 div.viewport shifted to align on an even step; 0 changed pixels after dy +1 shift, enabled alongside permanent A113 root line-height by #483)",
+      cause:
+        "At DPR 1.5 scale 2, v1.38's scroll container shifts by a fractional CSS offset to align on an even step, rasterising the whole data table 1 device pixel lower than the unshifted kit crop; every unruled value, rect, and shifted overlap pixel matches (0 changed).",
+      removalTrigger: PERMANENT,
+      state: "rest",
+      width,
+      dpr: 1.5,
+      scale: 2,
+      touch: false,
+      shift: { dx: 0, dy: 1 },
+    })),
     {
       id: "a116-sticky-order-w412-s2",
       ruling: A116_STICKY_RULING,
