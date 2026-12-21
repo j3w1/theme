@@ -3,7 +3,7 @@ import { computed, defineComponent, h, type PropType, type SlotsType, type VNode
 import { useSelectable, type J3Selectable } from "../config";
 import J3Button from "./J3Button.vue";
 import J3Skeleton from "./J3Skeleton.vue";
-import { finiteNumber, finiteValue, itemLabel, paintSeries } from "../primitives/charts";
+import { itemLabel, paintSeries, resolveStackBarScale } from "../primitives/charts";
 import { numberText } from "../primitives/money";
 import type {
   J3StackBarItem,
@@ -64,32 +64,7 @@ export default /* @__PURE__ */ defineComponent({
         );
       }
 
-      const list = Array.isArray(props.items) ? props.items : [];
-      const rawMax = finiteNumber(props.max);
-      const validMax = rawMax !== null && rawMax > 0 ? rawMax : null;
-
-      // Overflow-safe scaling across arbitrary finite numbers (including Number.MAX_VALUE and large arrays).
-      let maxPositive = validMax ?? 0;
-      let hasPositive = false;
-      const entries: {
-        readonly item: J3StackBarItem;
-        readonly index: number;
-        readonly numeric: number;
-        readonly positive: number;
-      }[] = [];
-
-      for (let i = 0; i < list.length; i++) {
-        if (!(i in list) || list[i] == null) continue;
-        const item = list[i]!;
-        const v = finiteValue(item);
-        const numeric = v ?? 0;
-        const positive = v !== null && v > 0 ? v : 0;
-        entries.push({ item, index: i, numeric, positive });
-        if (positive > 0) {
-          hasPositive = true;
-          if (positive > maxPositive) maxPositive = positive;
-        }
-      }
+      const { entries, validMax, hasPositive, scale, scaledDenom } = resolveStackBarScale(props.items, props.max);
 
       if (!hasPositive && validMax === null) {
         const emptyText = props.empty || "No allocation yet";
@@ -116,13 +91,6 @@ export default /* @__PURE__ */ defineComponent({
         );
       }
 
-      const scale = maxPositive > 0 ? maxPositive : 1;
-      let scaledSum = 0;
-      for (let i = 0; i < entries.length; i++) {
-        scaledSum += entries[i]!.positive / scale;
-      }
-      const scaledMax = validMax !== null ? validMax / scale : 0;
-      const scaledDenom = Math.max(scaledSum, scaledMax) || 1;
       const legendSelectable = props.selectable !== undefined ? selectable.value : undefined;
 
       const summaryParts: string[] = [];

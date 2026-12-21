@@ -1,0 +1,114 @@
+{
+  "component": "j3sample",
+  "pass": false,
+  "problems": [],
+  "captures": [
+    {
+      "state": "rest",
+      "profile": { "width": 1440, "touch": false, "dpr": 1, "scale": 1 },
+      "differences": [],
+      "pixels": { "changed": 0, "maxChannelDelta": 0 },
+      "unexpected": [],
+      "allowed": [],
+      "rasterOnly": false,
+      "pass": true,
+      "status": "pass"
+    },
+    {
+      "state": "hover",
+      "profile": { "width": 1440, "touch": false, "dpr": 1.25, "scale": 1 },
+      "differences": [],
+      "pixels": { "changed": 4, "maxChannelDelta": 12 },
+      "unexpected": [],
+      "allowed": [],
+      "rasterOnly": true,
+      "pass": true,
+      "status": "raster-only"
+    },
+    {
+      "state": "focus",
+      "profile": { "width": 1440, "touch": false, "dpr": 1.25, "scale": 1 },
+      "differences": [],
+      "pixels": { "changed": 8, "maxChannelDelta": 30 },
+      "unexpected": [],
+      "allowed": [
+        {
+          "part": "crop",
+          "property": "pixels",
+          "ruling": "Analyst A89: sample permanent pin"
+        }
+      ],
+      "rasterOnly": false,
+      "pass": true,
+      "status": "pass"
+    },
+    {
+      "state": "disabled",
+      "profile": { "width": 1440, "touch": false, "dpr": 1, "scale": 1 },
+      "differences": [],
+      "pixels": { "changed": 12, "maxChannelDelta": 40 },
+      "unexpected": [],
+      "allowed": [
+        {
+          "part": "crop",
+          "property": "pixels",
+          "ruling": "Analyst A18: sample temporary pin"
+        }
+      ],
+      "rasterOnly": false,
+      "pass": true,
+      "status": "pass"
+    },
+    {
+      "state": "overflow",
+      "profile": { "width": 412, "touch": false, "dpr": 1, "scale": 2 },
+      "differences": [],
+      "pixels": { "changed": 0 },
+      "unexpected": [],
+      "allowed": [],
+      "rasterOnly": false,
+      "notComparable": {
+        "reason": "not comparable (crop exceeds viewport)",
+        "side": "v138"
+      },
+      "pass": false,
+      "status": "not comparable"
+    },
+    {
+      "state": "example",
+      "profile": { "width": 412, "touch": false, "dpr": 1, "scale": 1 },
+      "differences": [],
+      "pixels": { "changed": 0 },
+      "error": "reference hidden at <=600px",
+      "unexpected": [],
+      "allowed": [],
+      "rasterOnly": false,
+      "pass": false,
+      "status": "FAIL"
+    },
+    {
+      "state": "hover",
+      "profile": { "width": 412, "touch": true, "dpr": 1, "scale": 1 },
+      "differences": [],
+      "pixels": { "changed": 0 },
+      "error": "hover unreachable on coarse pointer",
+      "unexpected": [],
+      "allowed": [],
+      "rasterOnly": false,
+      "pass": false,
+      "status": "FAIL"
+    },
+    {
+      "state": "disabled",
+      "profile": { "width": 412, "touch": true, "dpr": 1, "scale": 1 },
+      "differences": [],
+      "pixels": { "changed": 0 },
+      "error": "Kit root could not be placed at 25, 466 (got 0, 869)",
+      "unexpected": [],
+      "allowed": [],
+      "rasterOnly": false,
+      "pass": false,
+      "status": "FAIL"
+    }
+  ]
+}

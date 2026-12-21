@@ -4815,6 +4815,120 @@
       "markdownUrl": "https://j3w1.github.io/theme/components/j3tree.md"
     },
     {
+      "name": "J3Menu",
+      "props": {
+        "items": {
+          "required": true,
+          "type": "readonly (string | J3MenuItem | J3MenuDivider)[]"
+        },
+        "label": {
+          "required": false,
+          "type": "string"
+        },
+        "open": {
+          "required": false,
+          "type": "boolean"
+        },
+        "disabled": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "variant": {
+          "required": false,
+          "type": "\"primary\" | \"secondary\" | \"tertiary\" | \"danger\"",
+          "default": "secondary"
+        },
+        "icon": {
+          "required": false,
+          "type": "string"
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {
+        "default": {
+          "props": [
+            "scope: { toggle: () => void; open: boolean; controls: string | undefined }"
+          ]
+        },
+        "item": {
+          "props": [
+            "scope: { item: J3MenuItem; disabled: boolean }"
+          ]
+        }
+      },
+      "events": {
+        "select": {
+          "payload": [
+            "item: J3MenuItem"
+          ]
+        },
+        "update:open": {
+          "payload": [
+            "open: boolean"
+          ]
+        }
+      },
+      "methods": {},
+      "keyboard": "Tab reaches the trigger button. Enter, Space, Arrow Down or Arrow Up opens the menu (Arrow Up focuses and reveals the last enabled item). Inside the menu, Arrow Down / Arrow Right and Arrow Up / Arrow Left wrap through enabled items, Home and End jump to the first and last enabled item, disabled items are skipped, Enter and Space activate the focused command (including link items on Space), Escape closes the menu and returns focus to the trigger, and Tab closes the menu (including empty or all-disabled menus) while leaving focus on the next or previous page control. The scrolling list adds no extra tab stop. No type-ahead, matching v1.38.",
+      "accessibility": "Opens a role menu list of role menuitem commands and role separator dividers through the shared J3Popover: anchored to the trigger on desktop (joining framed triggers, 2 px clear of frameless triggers, flipping above to stay in view, capped at min(240 px, 48 dvh) inside an embedded J3ScrollArea) and a bottom sheet over the v5 backdrop dim on coarse pointers. The default trigger is a J3Button with aria-haspopup menu, aria-expanded and aria-controls naming the menu; a default slot replaces the trigger with toggle, open and controls, and needs aria-haspopup and aria-expanded on its own control. Development builds warn when neither label nor a default trigger slot is given. Items carry label, optional value (defaulting to label), disabled (native disabled and aria-disabled, 38 % opacity, not-allowed cursor, no hover lift), icon (14 px J3Icon in a 16 px leading slot shown only when at least one item has an icon or check), href (validated by the safe link rule; external http(s) links open in a new tab with noopener noreferrer, refused schemes render as a button), danger (v5 danger ink), keys (16 px J3Kbd caps), checked (check icon and bold heading ink), submenu (aria-haspopup menu and trailing 12 px chevron) and count (locale-formatted in 11 / 16 px v5 caption muted ink). Dividers are a 1 device-pixel v5 line (--v5-size-hair). Rows are 24 px tall with 4 / 8 px padding, 4 px gap, 11.5 px mono text on a 16 px line, v5 hover (#0d0707) lift with v5 heading text under a hovering pointer, and v5 selected (#140808) fill with a 1 px solid v5 focus ring 1 px inside the row (-1 px) on keyboard focus. Selection follows the provider and defaults to off for chrome.",
+      "purpose": "Offer commands from a trigger that has a clear action name.",
+      "usage": "Use arrows and Home or End to browse enabled items. Enter chooses one item and Escape restores trigger focus.",
+      "onPhones": "Commands appear in a bottom sheet, with related rows together.",
+      "doAndDont": {
+        "do": [
+          "Put destructive items last after a 1 px divider."
+        ],
+        "dont": [
+          "Don’t use J3Menu for form selection; use J3Select."
+        ]
+      },
+      "states": [
+        "Hover (#0d0707 lift)",
+        "Disabled (38%)"
+      ],
+      "related": [
+        "j3commandpalette"
+      ],
+      "change": null,
+      "id": "j3menu",
+      "group": "Navigation > Commands",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-bright",
+        "--color-v5-danger",
+        "--color-v5-focus",
+        "--color-v5-heading",
+        "--color-v5-hover",
+        "--color-v5-icon",
+        "--color-v5-line",
+        "--color-v5-muted",
+        "--color-v5-selected",
+        "--color-v5-text",
+        "--font-weight-bold",
+        "--font-weight-regular",
+        "--v5-motion-motion-ease",
+        "--v5-motion-motion-fast",
+        "--v5-size-check-slot",
+        "--v5-size-gutter",
+        "--v5-size-hair",
+        "--v5-size-option-height",
+        "--v5-size-option-inset",
+        "--v5-size-space-2",
+        "--v5-size-space-4",
+        "--v5-size-space-8",
+        "--v5-state-disabled-opacity",
+        "--v5-type-font-caption",
+        "--v5-type-font-ui",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3menu/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3menu.md"
+    },
+    {
       "name": "J3Badge",
       "props": {
         "label": {
