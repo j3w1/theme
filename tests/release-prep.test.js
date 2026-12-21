@@ -30,12 +30,16 @@ test("packages/ui ships LICENSE.md and THIRD-PARTY-NOTICES.md covering all requi
     "Inter",
     "SIL Open Font License 1.1",
     "Hack Nerd Font",
-    "JsBarcode",
+    "portions adapted from JsBarcode",
+    "Copyright (c) 2016 Johan Lindell",
+    "Permission is hereby granted, free of charge",
+    "Vue",
     "Shiki",
     "pdfjs-dist",
     "Apache License 2.0",
     "Android",
     "Creative Commons Attribution 3.0",
+    "Product names, logos and brands are property of",
   ]) {
     assert.ok(notices.includes(required), `THIRD-PARTY-NOTICES.md missing required attribution: ${required}`);
   }
@@ -43,7 +47,19 @@ test("packages/ui ships LICENSE.md and THIRD-PARTY-NOTICES.md covering all requi
 
 test("release docs document SemVer boundaries, synchronized theme.json bump, and A37 npm distribution starting at 5.0.0", () => {
   const doc = readFileSync("docs/release.md", "utf8");
-  for (const phrase of ["Vue component API", "Design tokens", "CLI", "trusted publishing", "id-token: write", "NPM_BOOTSTRAP_TOKEN", "theme.json", "node scripts/ci/release-dry-run.mjs --dry-run"]) {
+  for (const phrase of [
+    "Vue component API",
+    "Design tokens",
+    "CLI",
+    "trusted publishing",
+    "id-token: write",
+    "NPM_BOOTSTRAP_TOKEN",
+    "theme.json",
+    "node scripts/ci/release-dry-run.mjs --dry-run",
+    "pnpm run ui:parity:allowances",
+    "exports/parity/permanent-differences.md",
+    "#368",
+  ]) {
     assert.ok(doc.includes(phrase), `docs/release.md missing: ${phrase}`);
   }
   const consume = readFileSync("agents/consume.md", "utf8");
