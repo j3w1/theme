@@ -1,27 +1,43 @@
 // Shared messaging helpers ported from v1.38 url.js, count.js and chat-i6.js.
 // Tree-shakeable pure functions with zero side effects.
-import type { InjectionKey } from "vue";
+import { toRaw, type InjectionKey } from "vue";
 
 /** Internal injection key so J3MessageList owns role="listitem" without nested listitems on J3MessageBubble. */
 export const MESSAGE_LIST_ITEM_KEY: InjectionKey<boolean> = Symbol("j3-message-list-item");
 
+let anonymousMessageIds: WeakMap<object, number> | undefined;
+let nextAnonymousMessageId = 0;
+
+function anonymousMessageKey(item: object): string {
+  const raw = toRaw(item);
+  if (!anonymousMessageIds) anonymousMessageIds = new WeakMap<object, number>();
+  let seq = anonymousMessageIds.get(raw);
+  if (seq === undefined) {
+    seq = ++nextAnonymousMessageId;
+    anonymousMessageIds.set(raw, seq);
+  }
+  return `anon:${seq}`;
+}
+
 /**
  * Builds collision-free internal row identity keys separating explicit item.id values
- * (typed and disambiguated if duplicated) from anonymous array indices (a4.6).
+ * (typed and disambiguated if duplicated) from stable per-object identities for anonymous items (a4.6, a6.2).
  */
 export function buildMessageRowKeys(items: readonly { id?: string | number }[]): string[] {
   const seen = new Map<string, number>();
   const keys = new Array<string>(items.length);
   for (let i = 0; i < items.length; i += 1) {
-    const id = items[i]?.id;
+    const item = items[i];
+    const id = item?.id;
+    let base: string;
     if (id == null) {
-      keys[i] = `idx:${i}`;
+      base = item && typeof item === "object" ? anonymousMessageKey(item) : `idx:${i}`;
     } else {
-      const base = `id:${typeof id}:${JSON.stringify(String(id))}`;
-      const count = seen.get(base) ?? 0;
-      seen.set(base, count + 1);
-      keys[i] = count === 0 ? base : `${base}#${count}`;
+      base = `id:${typeof id}:${JSON.stringify(String(id))}`;
     }
+    const count = seen.get(base) ?? 0;
+    seen.set(base, count + 1);
+    keys[i] = count === 0 ? base : `${base}#${count}`;
   }
   return keys;
 }
@@ -171,13 +187,14 @@ export function senderColour(name: string | undefined): string {
   return SENDER_HUES[hash % SENDER_HUES.length];
 }
 
-const pluralEn = new Intl.PluralRules("en");
+let pluralEn: Intl.PluralRules | undefined;
 
 /** Formats an unread message count with Intl.PluralRules and Intl.NumberFormat. */
 export function unreadText(count: number | undefined, locale = "en"): string {
   if (!count) return "Unread messages";
   const n = Number(count);
   const formatted = Number.isFinite(n) ? new Intl.NumberFormat(locale).format(n) : String(count);
+  if (!pluralEn) pluralEn = new Intl.PluralRules("en");
   return `${formatted} ${pluralEn.select(n) === "one" ? "unread message" : "unread messages"}`;
 }
 

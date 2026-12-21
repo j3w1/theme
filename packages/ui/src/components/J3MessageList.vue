@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import {
   computed,
+  getCurrentInstance,
   nextTick,
   onBeforeUnmount,
   onMounted,
   provide,
   ref,
+  toRaw,
   useTemplateRef,
   watch,
   type ComponentPublicInstance,
@@ -21,6 +23,7 @@ import {
   type J3MessagePosition,
 } from "../metadata/messages";
 import { useMessageAnchorMemory } from "../primitives/memory";
+import { useAreaKey } from "../primitives/scroll-keys";
 import {
   MESSAGE_DAY_ESTIMATE,
   MESSAGE_LIST_ITEM_KEY,
@@ -51,6 +54,7 @@ const props = withDefaults(defineProps<J3MessageListProps>(), messageListDefault
 const emit = defineEmits<J3MessageListEvents>();
 defineSlots<J3MessageListSlots>();
 const config = useJ3Config();
+const instance = getCurrentInstance();
 const selectable = useSelectable("content", () => props.selectable);
 provide(selectionKey, selectable);
 provide(MESSAGE_LIST_ITEM_KEY, true);
@@ -66,7 +70,21 @@ const scrollTopRef = ref(0);
 const viewportHeightRef = ref<number | null>(null);
 const carriedHeightRef = ref(24);
 const measureVersion = ref(0);
-const measuredHeights = new Map<string, number>();
+
+interface MeasuredRow {
+  total: number;
+  slot: number;
+  day: number;
+  unread: number;
+  showDay: boolean;
+  showUnread: boolean;
+  grouped: boolean;
+}
+const measuredHeights = new Map<string, MeasuredRow>();
+const dirtyRowKeys = new Set<string>();
+let lastMeasuredDayHeight = MESSAGE_DAY_ESTIMATE;
+let lastMeasuredUnreadHeight = MESSAGE_UNREAD_ESTIMATE;
+let pendingChromeAnchor: { rowKey: string; oldTop: number } | null = null;
 
 type RowPart = "day" | "unread" | "slot";
 interface RowParts {
@@ -98,11 +116,28 @@ let programmaticScrollTop: number | null = null;
 // Focused internal row key kept pinned in the rendered set while scrolling a windowed thread (a4.5).
 const focusedRowKey = ref<string | null>(null);
 
-// Polite announcement text for newly appended tail messages while windowed (a2.4, a4.4).
+// Polite announcement text for newly appended tail messages while windowed (a2.4, a4.4, a6.5).
 const latestAnnouncement = ref("");
+let turnAnnouncements: string[] = [];
+let turnAnnouncementResetScheduled = false;
+let announcementDeferredForMount = false;
+let announcementDeferredForRepeat = false;
+
+// Register anchor save before useAreaKey/useMessageAnchorMemory unmount hooks release the key (a6.4).
+onBeforeUnmount(() => {
+  saveAnchorMemory();
+});
+
+const activeScrollKey = useAreaKey(
+  () => props.scrollKey ?? "",
+  () => {
+    anchorMemory.read();
+    if (viewportEl) restoreInitialScroll();
+  },
+);
 
 const anchorMemory = useMessageAnchorMemory(
-  () => props.scrollKey ?? "",
+  activeScrollKey,
   () =>
     currentAnchor && viewportEl?.isConnected
       ? {
@@ -128,7 +163,7 @@ function sameGroup(a: J3MessageItem | undefined, b: J3MessageItem | undefined): 
       a.sender === b.sender &&
       Boolean(a.own) === Boolean(b.own) &&
       a.day === b.day &&
-      b.id !== props.unread,
+      (props.unread == null || b.id !== props.unread),
   );
 }
 
@@ -185,11 +220,19 @@ function estimatedRowHeight(row: MessageRow): number {
   );
 }
 
+function hasStaleChrome(row: MessageRow, entry: MeasuredRow): boolean {
+  return (
+    entry.showDay !== row.showDay ||
+    entry.showUnread !== row.showUnread ||
+    entry.grouped !== row.grouped
+  );
+}
+
 function computePrefixOffsets(list: readonly MessageRow[]): Float64Array {
   const heights = new Array<number>(list.length);
   for (let i = 0; i < list.length; i += 1) {
     const row = list[i];
-    heights[i] = measuredHeights.get(row.rowKey) ?? estimatedRowHeight(row);
+    heights[i] = measuredHeights.get(row.rowKey)?.total ?? estimatedRowHeight(row);
   }
   return buildRowOffsets(heights);
 }
@@ -267,6 +310,9 @@ function setRowPartRef(rowKey: string, part: RowPart, el: Element | ComponentPub
         rowElements.delete(rowKey);
       }
     }
+    if (part === "day" || part === "unread") {
+      dirtyRowKeys.add(rowKey);
+    }
   }
   if (htmlEl) {
     const entry = rowElements.get(rowKey) ?? {};
@@ -274,6 +320,9 @@ function setRowPartRef(rowKey: string, part: RowPart, el: Element | ComponentPub
     rowElements.set(rowKey, entry);
     elementToRowKey.set(htmlEl, rowKey);
     observeElement(htmlEl);
+    if ((part === "day" || part === "unread") && prevEl !== htmlEl) {
+      dirtyRowKeys.add(rowKey);
+    }
   } else {
     rowRefCallbacks.delete(`${part}:${rowKey}`);
   }
@@ -321,25 +370,85 @@ function syncMountedRowHeights(targetKeys?: Iterable<string>, entryHeights?: Map
   }
   const list = rows.value;
   const rowByKey = new Map<string, MessageRow>();
+  const keySet = new Set<string>(targetKeys ?? rowElements.keys());
+  for (const rk of dirtyRowKeys) keySet.add(rk);
   for (let i = 0; i < list.length; i += 1) {
-    rowByKey.set(list[i].rowKey, list[i]);
+    const row = list[i];
+    rowByKey.set(row.rowKey, row);
+    const cached = measuredHeights.get(row.rowKey);
+    if (cached && hasStaleChrome(row, cached)) {
+      keySet.add(row.rowKey);
+    }
   }
-  const keys = targetKeys ? Array.from(new Set(targetKeys)) : Array.from(rowElements.keys());
   let changed = false;
-  for (const rowKey of keys) {
+  for (const rowKey of keySet) {
     const row = rowByKey.get(rowKey);
-    if (!row || isRowPinned(row)) continue;
-    const parts = rowElements.get(rowKey);
-    if (!parts) continue;
-    let sum = 0;
-    if (parts.day) sum += outerHeight(parts.day, entryHeights?.get(parts.day) ?? 0);
-    if (parts.unread) sum += outerHeight(parts.unread, entryHeights?.get(parts.unread) ?? 0);
-    if (parts.slot) sum += outerHeight(parts.slot, entryHeights?.get(parts.slot) ?? 0);
-    if (!(sum > 0)) continue;
-    const prev = measuredHeights.get(rowKey) ?? estimatedRowHeight(row);
-    if (Math.abs(sum - prev) >= 0.5) {
-      measuredHeights.set(rowKey, sum);
-      changed = true;
+    dirtyRowKeys.delete(rowKey);
+    if (!row) continue;
+    const cached = measuredHeights.get(rowKey);
+    const parts = !isRowPinned(row) ? rowElements.get(rowKey) : undefined;
+    if (parts) {
+      const dayMeasured = row.showDay && parts.day ? outerHeight(parts.day, entryHeights?.get(parts.day) ?? 0) : 0;
+      const unreadMeasured =
+        row.showUnread && parts.unread ? outerHeight(parts.unread, entryHeights?.get(parts.unread) ?? 0) : 0;
+      const slotMeasured = parts.slot ? outerHeight(parts.slot, entryHeights?.get(parts.slot) ?? 0) : 0;
+      if (dayMeasured > 0) lastMeasuredDayHeight = dayMeasured;
+      if (unreadMeasured > 0) lastMeasuredUnreadHeight = unreadMeasured;
+      if (!(slotMeasured > 0 || dayMeasured > 0 || unreadMeasured > 0)) {
+        if (cached && hasStaleChrome(row, cached)) {
+          measuredHeights.delete(rowKey);
+          changed = true;
+        }
+        continue;
+      }
+      const slotH = slotMeasured > 0 ? slotMeasured : cached?.slot && cached.slot > 0 ? cached.slot : MESSAGE_ROW_ESTIMATE;
+      const dayH = row.showDay
+        ? dayMeasured > 0
+          ? dayMeasured
+          : cached?.showDay && cached.day > 0
+            ? cached.day
+            : lastMeasuredDayHeight
+        : 0;
+      const unreadH = row.showUnread
+        ? unreadMeasured > 0
+          ? unreadMeasured
+          : cached?.showUnread && cached.unread > 0
+            ? cached.unread
+            : lastMeasuredUnreadHeight
+        : 0;
+      const sum = dayH + unreadH + slotH;
+      if (!(sum > 0)) continue;
+      const prev = cached?.total ?? estimatedRowHeight(row);
+      measuredHeights.set(rowKey, {
+        total: sum,
+        slot: slotH,
+        day: dayH,
+        unread: unreadH,
+        showDay: row.showDay,
+        showUnread: row.showUnread,
+        grouped: row.grouped,
+      });
+      if (Math.abs(sum - prev) >= 0.5) {
+        changed = true;
+      }
+    } else if (cached && hasStaleChrome(row, cached)) {
+      const dayH = row.showDay ? (cached.day > 0 ? cached.day : lastMeasuredDayHeight) : 0;
+      const unreadH = row.showUnread ? (cached.unread > 0 ? cached.unread : lastMeasuredUnreadHeight) : 0;
+      const slotH = cached.slot > 0 ? cached.slot : MESSAGE_ROW_ESTIMATE;
+      const sum = dayH + unreadH + slotH;
+      const prev = cached.total;
+      measuredHeights.set(rowKey, {
+        total: sum,
+        slot: slotH,
+        day: dayH,
+        unread: unreadH,
+        showDay: row.showDay,
+        showUnread: row.showUnread,
+        grouped: row.grouped,
+      });
+      if (Math.abs(sum - prev) >= 0.5) {
+        changed = true;
+      }
     }
   }
   if (changed) measureVersion.value += 1;
@@ -355,15 +464,21 @@ function measureVisibleRows(targetKeys?: Iterable<string>, entryHeights?: Map<El
     below.value && currentAnchor ? list.findIndex(r => r.rowKey === currentAnchor!.rowKey) : -1;
   const anchorOffset = Math.max(0, viewportEl.scrollTop - itemsOffsetTop());
   const oldPrefix = isWindowed.value || anchorIdxBefore >= 0 ? computePrefixOffsets(list) : null;
+  const chromeBaseline =
+    pendingChromeAnchor && currentAnchor && pendingChromeAnchor.rowKey === currentAnchor.rowKey
+      ? pendingChromeAnchor.oldTop
+      : null;
+  pendingChromeAnchor = null;
 
   const changed = syncMountedRowHeights(targetKeys, entryHeights);
-  if (!changed || !isWindowed.value || restoringAnchor) return;
+  if ((!changed && chromeBaseline === null) || !isWindowed.value || restoringAnchor) return;
 
   if (below.value && oldPrefix) {
     const newPrefix = computePrefixOffsets(list);
     let aboveDelta = 0;
     if (anchorIdxBefore >= 0) {
-      aboveDelta = newPrefix[anchorIdxBefore] - oldPrefix[anchorIdxBefore];
+      const baseline = chromeBaseline ?? oldPrefix[anchorIdxBefore];
+      aboveDelta = newPrefix[anchorIdxBefore] - baseline;
     } else {
       const idx = findFirstRowEndingAfter(oldPrefix, list.length, anchorOffset);
       aboveDelta = newPrefix[idx] - oldPrefix[idx];
@@ -371,7 +486,7 @@ function measureVisibleRows(targetKeys?: Iterable<string>, entryHeights?: Map<El
     if (aboveDelta !== 0) {
       setProgrammaticScrollTop(viewportEl.scrollTop + aboveDelta);
     }
-  } else if (!below.value) {
+  } else if (!below.value && changed) {
     void nextTick(() => {
       if (!below.value && viewportEl) {
         const maxScroll = Math.max(0, viewportEl.scrollHeight - viewportEl.clientHeight);
@@ -385,7 +500,7 @@ function measureVisibleRows(targetKeys?: Iterable<string>, entryHeights?: Map<El
 }
 
 function saveAnchorMemory(): void {
-  if (!props.scrollKey || !viewportEl || !currentAnchor) return;
+  if (!activeScrollKey() || !viewportEl || !currentAnchor) return;
   anchorMemory.save({
     rowKey: currentAnchor.rowKey,
     index: currentAnchor.index,
@@ -434,12 +549,17 @@ function restoreAnchor(anchor: ViewportAnchor, passesLeft = 3): void {
     offsetInRow: anchor.offsetInRow,
   };
   currentAnchor = resolvedAnchor;
+  pendingChromeAnchor = null;
   restoringAnchor = true;
   const seq = ++restoreSeq;
 
   const prefix = computePrefixOffsets(list);
   const targetContentTop = prefix[targetIdx] + resolvedAnchor.offsetInRow;
   scrollTopRef.value = targetContentTop;
+  if (!isWindowed.value && viewportEl) {
+    setProgrammaticScrollTop(Math.max(0, itemsOffsetTop() + targetContentTop));
+    scrollTopRef.value = targetContentTop;
+  }
 
   const applyPass = (remaining: number) => {
     void nextTick(() => {
@@ -499,6 +619,7 @@ function scrollToEnd(emitEvent: boolean): void {
   }
   restoreSeq += 1;
   restoringAnchor = false;
+  pendingChromeAnchor = null;
   const view = scrollArea.value?.view;
   if (view) {
     const maxScroll = Math.max(0, view.scrollHeight - view.clientHeight);
@@ -539,6 +660,7 @@ function onViewportScroll(): void {
   programmaticScrollTop = null;
   restoreSeq += 1;
   restoringAnchor = false;
+  pendingChromeAnchor = null;
   below.value = viewportEl.scrollHeight - viewportEl.scrollTop - viewportEl.clientHeight > 40;
   if (viewportEl.clientHeight > 0) viewportHeightRef.value = viewportEl.clientHeight;
   captureAnchor();
@@ -562,7 +684,7 @@ function onItemsFocusOut(event: FocusEvent): void {
 
 function restoreInitialScroll(): void {
   if (!viewportEl) return;
-  if (isWindowed.value && props.scrollKey && anchorMemory.hasStored.value && anchorMemory.state.value) {
+  if (activeScrollKey() && anchorMemory.hasStored.value && anchorMemory.state.value) {
     const saved = anchorMemory.state.value;
     if (!saved.below) {
       scrollToEnd(false);
@@ -572,12 +694,7 @@ function restoreInitialScroll(): void {
     }
     return;
   }
-  if (scrollArea.value?.restored) {
-    programmaticScrollTop = null;
-    onViewportScroll();
-  } else {
-    scrollToEnd(false);
-  }
+  scrollToEnd(false);
 }
 
 onMounted(() => {
@@ -646,12 +763,13 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
-  saveAnchorMemory();
   resizeObserver?.disconnect();
   resizeObserver = null;
   observedElements.clear();
   rowElements.clear();
   rowRefCallbacks.clear();
+  dirtyRowKeys.clear();
+  pendingChromeAnchor = null;
   viewportEl?.removeEventListener("scroll", onViewportScroll);
   viewportEl = null;
   contentEl = null;
@@ -669,15 +787,6 @@ watch(
 );
 
 watch(
-  () => props.scrollKey,
-  (nextKey, prevKey) => {
-    if (nextKey === prevKey || !viewportEl || !isWindowed.value) return;
-    anchorMemory.read();
-    restoreInitialScroll();
-  },
-);
-
-watch(
   [() => windowState.value.start, () => windowState.value.end, isWindowed],
   () => {
     if (isWindowed.value && !restoringAnchor) void nextTick(() => measureVisibleRows());
@@ -685,14 +794,62 @@ watch(
   { flush: "post" },
 );
 
-let previousRowKeys: string[] = rows.value.map(r => r.rowKey);
-let previousItems = new WeakSet<J3MessageItem>(rows.value.map(r => r.item));
+function queueTailAnnouncements(lines: string[], crossingIntoWindowed: boolean): void {
+  if (!lines.length) return;
+  turnAnnouncements.push(...lines);
+  if (crossingIntoWindowed || announcementDeferredForMount) {
+    if (!announcementDeferredForMount) {
+      announcementDeferredForMount = true;
+      void nextTick(() => {
+        announcementDeferredForMount = false;
+        const spoken = turnAnnouncements.join(". ");
+        turnAnnouncements = [];
+        turnAnnouncementResetScheduled = false;
+        if (spoken) latestAnnouncement.value = spoken;
+      });
+    }
+    return;
+  }
+  const spoken = turnAnnouncements.join(". ");
+  if (!spoken) return;
+  if (spoken === latestAnnouncement.value) {
+    latestAnnouncement.value = "";
+    if (!announcementDeferredForRepeat) {
+      announcementDeferredForRepeat = true;
+      void nextTick(() => {
+        announcementDeferredForRepeat = false;
+        const pendingSpoken = turnAnnouncements.join(". ");
+        turnAnnouncements = [];
+        turnAnnouncementResetScheduled = false;
+        if (pendingSpoken && latestAnnouncement.value === "") {
+          latestAnnouncement.value = pendingSpoken;
+        }
+      });
+    }
+    return;
+  }
+  announcementDeferredForRepeat = false;
+  latestAnnouncement.value = spoken;
+  if (!turnAnnouncementResetScheduled) {
+    turnAnnouncementResetScheduled = true;
+    void nextTick(() => {
+      turnAnnouncementResetScheduled = false;
+      if (!announcementDeferredForMount && !announcementDeferredForRepeat) {
+        turnAnnouncements = [];
+      }
+    });
+  }
+}
+
+let previousRows: MessageRow[] = rows.value;
+let previousItems = new WeakSet<J3MessageItem>(rows.value.map(r => toRaw(r.item)));
 let wasWindowed = isWindowed.value;
 
 watch(
   rows,
   (nextRows) => {
-    const prevKeys = previousRowKeys;
+    const prevRows = previousRows;
+    const prevKeys = prevRows.map(r => r.rowKey);
     const prevKeySet = new Set(prevKeys);
 
     // a4.5: if the focused row's backing message is removed, move focus deterministically before unmount.
@@ -711,7 +868,7 @@ watch(
       }
     }
 
-    // a4.4: detect all newly appended tail messages across both array replacement and in-place mutations.
+    // a4.4, a6.5: detect all newly appended tail messages across array replacement and multiple sync in-place mutations.
     const appended: MessageRow[] = [];
     if (prevKeys.length > 0 && nextRows.length > 0) {
       const nextIndexByKey = new Map<string, number>();
@@ -729,7 +886,7 @@ watch(
       if (lastAnchorIdx >= 0 && lastAnchorIdx < nextRows.length - 1) {
         for (let i = lastAnchorIdx + 1; i < nextRows.length; i += 1) {
           const row = nextRows[i];
-          if (!prevKeySet.has(row.rowKey) && !previousItems.has(row.item)) {
+          if (!prevKeySet.has(row.rowKey) && !previousItems.has(toRaw(row.item))) {
             appended.push(row);
           }
         }
@@ -738,39 +895,48 @@ watch(
 
     const nowWindowed = nextRows.length > MESSAGE_WINDOW_THRESHOLD;
     if (appended.length > 0 && nowWindowed) {
-      const spoken = appended
+      const lines = appended
         .map(r => [r.item.sender, r.item.text].filter(Boolean).join(": "))
-        .filter(Boolean)
-        .join(". ");
-      if (spoken) {
-        if (!wasWindowed) {
-          void nextTick(() => {
-            latestAnnouncement.value = spoken;
-          });
-        } else if (spoken === latestAnnouncement.value) {
-          latestAnnouncement.value = "";
-          void nextTick(() => {
-            latestAnnouncement.value = spoken;
-          });
-        } else {
-          latestAnnouncement.value = spoken;
-        }
-      }
+        .filter(Boolean);
+      queueTailAnnouncements(lines, !wasWindowed);
     }
 
     const lengthChanged = nextRows.length !== prevKeys.length;
     const thresholdCrossed = nowWindowed !== wasWindowed;
-    previousRowKeys = nextRows.map(r => r.rowKey);
-    previousItems = new WeakSet<J3MessageItem>(nextRows.map(r => r.item));
+    const orderChanged = lengthChanged || thresholdCrossed || nextRows.some((r, i) => r.rowKey !== prevKeys[i]);
+    const chromeChanged =
+      !orderChanged &&
+      nextRows.some((r, i) => {
+        const p = prevRows[i];
+        return !p || r.showDay !== p.showDay || r.showUnread !== p.showUnread || r.grouped !== p.grouped;
+      });
+
+    if (chromeChanged && nowWindowed && below.value && currentAnchor) {
+      const oldAnchorIdx = prevRows.findIndex(r => r.rowKey === currentAnchor!.rowKey);
+      if (oldAnchorIdx >= 0 && (!pendingChromeAnchor || pendingChromeAnchor.rowKey !== currentAnchor.rowKey)) {
+        pendingChromeAnchor = {
+          rowKey: currentAnchor.rowKey,
+          oldTop: computePrefixOffsets(prevRows)[oldAnchorIdx],
+        };
+      }
+    }
+
+    previousRows = nextRows;
+    previousItems = new WeakSet<J3MessageItem>(nextRows.map(r => toRaw(r.item)));
     wasWindowed = nowWindowed;
 
-    // a4.1: preserve viewport anchor across prepends, insertions, deletions, and <=200 <-> >200 transitions while scrolled up.
+    // a4.1, a6.2: preserve viewport anchor across prepends, insertions, deletions, and <=200 <-> >200 transitions while scrolled up.
     if (below.value && currentAnchor) {
-      if (lengthChanged || thresholdCrossed || nextRows.some((r, i) => r.rowKey !== prevKeys[i])) {
+      if (orderChanged) {
+        pendingChromeAnchor = null;
         restoreAnchor(currentAnchor, 2);
+      } else if (chromeChanged && nowWindowed) {
+        void nextTick(() => measureVisibleRows());
       }
     } else if (!below.value && lengthChanged) {
       void nextTick(() => scrollToEnd(false));
+    } else if (chromeChanged && nowWindowed) {
+      void nextTick(() => measureVisibleRows());
     }
   },
   { flush: "sync" },
@@ -808,6 +974,11 @@ function toggleSelect(id: J3MessageId, checked: boolean): void {
   emit("update:selected", next);
 }
 
+function hasZoomListener(): boolean {
+  const vnodeProps = instance?.vnode.props;
+  return Boolean(vnodeProps && (vnodeProps.onZoom || vnodeProps.onZoomOnce));
+}
+
 function bubblePropsOf(item: J3MessageItem, position: J3MessagePosition) {
   return {
     text: item.text,
@@ -834,6 +1005,7 @@ function bubblePropsOf(item: J3MessageItem, position: J3MessagePosition) {
     link: item.link,
     forward: item.forward,
     system: item.system,
+    ...(hasZoomListener() ? { onZoom: (src: string) => emit("zoom", item, src) } : {}),
   };
 }
 </script>
@@ -848,7 +1020,6 @@ function bubblePropsOf(item: J3MessageItem, position: J3MessagePosition) {
       ref="scrollArea"
       class="j3-message-list-thread"
       :label="label || 'Messages'"
-      :scroll-key="isWindowed ? undefined : scrollKey"
       :selectable="selectable"
       :style="{ '--_j3-thread-limit': `${height}px` }"
     >
@@ -940,7 +1111,6 @@ function bubblePropsOf(item: J3MessageItem, position: J3MessagePosition) {
                   v-bind="bubblePropsOf(row.item, row.position)"
                   :selectable="selectable"
                   @retry="emit('retry', row.item)"
-                  @zoom="emit('zoom', row.item, $event)"
                   @react="emit('react', row.item, $event)"
                   @forward="emit('forward', row.item)"
                   @quote="emit('quote', row.item, $event)"
