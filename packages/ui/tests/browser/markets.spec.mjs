@@ -1,4 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
+import { PNG } from "pngjs";
 import { expect, test } from "../../../../tests/browser/evidence-fixture.mjs";
 import { verification } from "../../../../tests/browser/verification.mjs";
 
@@ -285,6 +286,7 @@ test(
     await page.locator('#ssr-watchlist button[role="tab"]', { hasText: "All" }).click();
     await expect(page.locator("#ssr-watchlist .j3-asset-row")).toHaveCount(2);
 
+    await expect(page.locator("#ssr-price-chart .j3-price-chart-svg > text")).toHaveText(["Nov 15", "Dec 14"]);
     await page.locator("#ssr-price-chart button.j3-price-chart-toggle").click();
     await expect(page.locator("#ssr-price-chart table.j3-price-chart-table")).toBeVisible();
   },
@@ -400,6 +402,77 @@ test(
     await expect(candles.locator(".j3-price-chart-key-dot--out")).toHaveCSS("border-top-style", "solid");
     await expect(candles.locator(".j3-price-chart-key-dot--out")).toHaveCSS("border-top-color", sys.canvasText);
     await page.emulateMedia({ forcedColors: "none" });
+  },
+);
+
+test(
+  "J3PriceChart keeps endpoint dates separate when the axis text doubles",
+  verification({
+    component: "j3pricechart",
+    category: "rendering",
+    states: ["live", "scale-200"],
+    variants: ["area"],
+    note: "Chromium SVG date bounds at 275 and 520 px plot widths with the inventory dates and font.",
+  }),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 640, height: 900 });
+    const root = await fixture(page);
+    const plot = root.locator("#pc-live .j3-price-chart-canvas");
+    const dates = plot.locator("svg > text");
+    for (const [width, scale] of [[275, 1], [275, 2], [520, 2]]) {
+      await plot.evaluate(async (el, [w, s]) => {
+        el.style.width = `${w}px`;
+        document.documentElement.style.fontSize = `${16 * s}px`;
+        await document.fonts.ready;
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      }, [width, scale]);
+      await expect(plot.locator("svg")).toHaveAttribute("viewBox", `0 0 ${width} 180`);
+      const expected = width === 275 && scale === 2 ? ["Dec 14"] : ["Nov 15", "Dec 14"];
+      await expect(dates).toHaveText(expected);
+      const boxes = await dates.evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().toJSON()));
+      if (boxes.length === 2) expect(boxes[0].right).toBeLessThan(boxes[1].left);
+    }
+  },
+);
+
+test(
+  "J3PriceChart paints a hollow lower close even for one-pixel FX candles",
+  verification({
+    component: "j3pricechart",
+    category: "appearance",
+    states: ["live", "forced-colors"],
+    variants: ["candlestick"],
+    note: "Chromium forced colours at DPR 1. Sample across the body away from the wick to check the painted interior.",
+  }),
+  async ({ page }) => {
+    await page.emulateMedia({ forcedColors: "active" });
+    const root = await fixture(page);
+    const svg = root.locator("#pc-small-moves .j3-price-chart-candle-svg");
+    const down = svg.locator(".j3-price-chart-candle--out");
+    const up = svg.locator(".j3-price-chart-candle--in");
+    await expect(down).toHaveAttribute("height", "1");
+    await expect(up).toHaveAttribute("height", "1");
+    await svg.scrollIntoViewIfNeeded();
+    const image = PNG.sync.read(await svg.screenshot({ scale: "css" }));
+    const ink = await up.evaluate((el) => getComputedStyle(el).fill);
+    const paper = await down.evaluate((el) => getComputedStyle(el).fill);
+    expect(ink).not.toEqual(paper);
+    for (const body of [down, up]) {
+      const { x, y, width } = await body.evaluate((el) => {
+        const rect = el.getBoundingClientRect();
+        const plot = el.ownerSVGElement.getBoundingClientRect();
+        return { x: rect.left - plot.left, y: rect.top - plot.top, width: rect.width };
+      });
+      const column = Math.floor(x + width / 4);
+      const pixels = [];
+      for (let row = Math.floor(y) - 2; row <= Math.ceil(y) + 3; row++) {
+        const i = (row * image.width + column) * 4;
+        pixels.push(`rgb(${image.data[i]}, ${image.data[i + 1]}, ${image.data[i + 2]})`);
+      }
+      const hollow = pixels.some((pixel, i) => pixel === paper && pixels[i - 1] === ink && pixels[i + 1] === ink);
+      expect(pixels.some((pixel) => pixel !== paper)).toBe(true);
+      expect(hollow, pixels.join(" / ")).toBe(body === down);
+    }
   },
 );
 

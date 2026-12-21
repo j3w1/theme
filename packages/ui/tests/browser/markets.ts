@@ -384,6 +384,18 @@ createApp(() =>
     ]),
     h("div", { style: "width: 640px; max-width: 100%;" }, [
       h(J3PriceChart, {
+        id: "pc-small-moves",
+        title: "USD / CNY small moves",
+        mode: "candlestick",
+        currency: "CNY",
+        points: [
+          { label: "Dec 10", open: 7.2412, close: 7.2411, low: 7.19, high: 7.25 },
+          { label: "Dec 11", open: 7.2411, close: 7.2412, low: 7.20, high: 7.26 },
+        ],
+      }),
+    ]),
+    h("div", { style: "width: 640px; max-width: 100%;" }, [
+      h(J3PriceChart, {
         id: "pc-stale",
         title: "Treasury net value",
         currency: "USD",
