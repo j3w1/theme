@@ -107,8 +107,8 @@ function focusTrigger(): void {
 }
 
 // Bind trigger fallback strictly to the committed false -> true opening's actual focus origin
-// (so a declined open request never leaks stale focus state), and restore only on a committed
-// true -> false close transition.
+// (so a declined open request never leaks stale focus state), and restore after J3CommandPalette
+// finishes closing its modal dialog on a committed true -> false transition.
 watch(
   isOpen,
   (next, prev) => {
@@ -118,13 +118,20 @@ watch(
       restoreToTriggerOnClose = !active || active === document.body || active === document.documentElement;
     } else if (prev && !next) {
       openedOrder = 0;
-      if (restoreToTriggerOnClose) {
-        restoreToTriggerOnClose = false;
-        void nextTick(focusTrigger);
-      }
     }
   },
   { flush: "sync" },
+);
+
+watch(
+  isOpen,
+  (next, prev) => {
+    if (prev && !next && restoreToTriggerOnClose) {
+      restoreToTriggerOnClose = false;
+      void nextTick(focusTrigger);
+    }
+  },
+  { flush: "post" },
 );
 
 function setOpen(next: boolean): void {
