@@ -62,12 +62,12 @@ test(
     await expect(root.locator("#chip-default .j3-node-chip-body")).toHaveCSS("border-top-color", V138.green);
     await expect(root.locator("#chip-weak .j3-node-chip-body")).toHaveCSS("border-top-color", V138.line);
 
-    // A120 edge-hot paint highlights unselected endpoints (including identity-coloured nodes) with heading border + selected fill,
-    // while keeping v1.38's exact cascade where selected-in-graph [aria-pressed="true"] retains hover fill + accent border.
+    // A120 edge-hot paint highlights all endpoints with selected fill (#140808, matching v1.38 foundations.css:1304 !important background),
+    // while keeping v1.38 foundations.css:1309 accent border on selected [aria-pressed="true"] and heading border on unselected endpoints.
     const firstEdgeMain = root.locator("#graph-main g.j3-graph-edge-group").first();
     const unselectedEndpointBody = root.locator("#graph-main button.j3-node-chip").nth(1).locator(".j3-node-chip-body");
     await firstEdgeMain.focus();
-    await expect(selectedChipBody).toHaveCSS("background-color", V138.hover);
+    await expect(selectedChipBody).toHaveCSS("background-color", V138.selected);
     await expect(selectedChipBody).toHaveCSS("border-top-color", V138.accent);
     await expect(unselectedEndpointBody).toHaveCSS("background-color", V138.selected);
     await expect(unselectedEndpointBody).toHaveCSS("border-top-color", V138.heading);

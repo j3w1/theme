@@ -1126,4 +1126,62 @@ describe("J3Graph", () => {
       Element.prototype.animate = origAnimate;
     }
   });
+
+  it("re-runs fitPlane after document.fonts.ready even when node heights are unchanged (a6)", async () => {
+    let resolveFonts!: () => void;
+    const fontsReady = new Promise<void>((resolve) => {
+      resolveFonts = resolve;
+    });
+    const origFonts = Object.getOwnPropertyDescriptor(document, "fonts");
+    Object.defineProperty(document, "fonts", {
+      value: { ready: fontsReady },
+      configurable: true,
+    });
+
+    const wrapper = mount(J3Graph, {
+      attachTo: document.body,
+      props: {
+        nodes: SAMPLE_NODES,
+        groups: SAMPLE_GROUPS,
+        links: SAMPLE_LINKS,
+        modelValue: "plan",
+        height: 520,
+      },
+    });
+    try {
+      const vp = wrapper.find(".j3-graph").element as HTMLElement;
+      Object.defineProperty(vp, "clientWidth", { value: 362, configurable: true });
+      Object.defineProperty(vp, "clientHeight", { value: 628, configurable: true });
+      for (const body of wrapper.findAll(".j3-node-chip-body")) {
+        Object.defineProperty(body.element, "offsetHeight", { value: 73, configurable: true });
+      }
+
+      // First measure runs before web fonts finish loading (simulate narrower fallback Draft label bbox)
+      let draftWidth = 25.65625;
+      const texts = wrapper.findAll("svg text");
+      const draftText = texts.find((t) => t.text() === "Draft")!;
+      (draftText.element as unknown as { getBBox: () => DOMRect }).getBBox = () =>
+        ({ x: -32 - draftWidth / 2, y: 200, width: draftWidth, height: 14 }) as DOMRect;
+
+      await nextTick();
+      await nextTick();
+      await nextTick();
+      const beforeTransform = wrapper.find(".j3-graph-plane").attributes("style");
+      expect(beforeTransform).toContain("translate(79.4140625px,");
+
+      // Web font loads: SVG text widens to 35 px while node offsetHeight stays 73 px
+      draftWidth = 35;
+      resolveFonts();
+      await fontsReady;
+      await nextTick();
+      await nextTick();
+      await nextTick();
+      const afterTransform = wrapper.find(".j3-graph-plane").attributes("style");
+      expect(afterTransform).toContain("translate(81.75px,");
+    } finally {
+      wrapper.unmount();
+      if (origFonts) Object.defineProperty(document, "fonts", origFonts);
+      else delete (document as unknown as { fonts?: unknown }).fonts;
+    }
+  });
 });

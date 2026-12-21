@@ -888,7 +888,11 @@ export default /* @__PURE__ */ defineComponent({
       }
       regionInks();
       if (typeof document !== "undefined" && document.fonts?.ready) {
-        void document.fonts.ready.then(scheduleMeasure);
+        void document.fonts.ready.then(() => {
+          if (unmounted) return;
+          previousSignature = "";
+          scheduleMeasure();
+        });
       }
       void nextTick(() => {
         if (unmounted) return;
