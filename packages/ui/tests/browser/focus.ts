@@ -40,11 +40,12 @@ import { J3Board, J3Timeline } from "../../src/index";
 import { J3Alert, J3Banner, J3Toast } from "../../src/index";
 import { J3Chart, J3Sparkline } from "../../src/index";
 import { J3ActivityRow, J3List, J3ListRow } from "../../src/index";
+import { J3Gauge, J3Latency, J3StackBar } from "../../src/index";
 // C5 components: one import statement each (C5 coordinator).
 import { J3PlatformMark } from "../../src/index";
 import { J3BarcodeLabel } from "../../src/index";
 // C6 components: one import statement each (C5/C6 coordinator).
-import { J3Code, J3Diagnostics, J3DiffView, J3JsonViewer, J3LogViewer, J3Terminal } from "../../src/index";
+import { J3Code, J3CodeEditor, J3Diagnostics, J3DiffView, J3EditorSearch, J3JsonViewer, J3LogViewer, J3Terminal } from "../../src/index";
 import { J3ExampleFrame } from "../../src/docs";
 // C4 components: one import statement each (C4 coordinator).
 import { J3MessageBubble, J3MessageList } from "../../src/index";
@@ -210,6 +211,10 @@ createApp(() => [
   box("J3ListRow", h(J3ListRow, { title: "Order R14", meta: "18 labels · Today", value: "$84", interactive: true }, { actions: () => h("span", "Row action") })),
   box("J3ActivityRow", h(J3ActivityRow, { title: "Packing list", meta: "Last sync", time: "14:25", state: "ok", interactive: true }, { actions: () => h("span", "Activity action") })),
   box("J3Sparkline", h(J3Sparkline, { label: "Latency", items: [7, 11, 10, 6, 9, 8] })),
+  // One segment so the focus walk sees one legend button stop without a repeated part name.
+  box("J3StackBar", h(J3StackBar, { label: "Capacity", items: [{ label: "Photos", value: 48 }] })),
+  box("J3Gauge", h(J3Gauge, { label: "Disk storage", caption: "Resets monthly", value: 48, max: 100, marker: 70, markerLabel: "Limit" })),
+  box("J3Latency", h(J3Latency, { label: "Sync API", value: 148, max: 500, items: [122, 135, 181, 115, 152, 142, 148] })),
   // C5 components (C5 coordinator).
   box("J3PlatformMark", h(J3PlatformMark, { platform: "aliwangwang" })),
   box("J3BarcodeLabel", h(J3BarcodeLabel, { kind: "barcode", code: "NP00012345A", name: "Taza de cerámica roja 350 ml", category: "陶瓷杯", language: "zh" })),
@@ -246,6 +251,19 @@ createApp(() => [
     label: "Build log",
     height: 120,
     lines: Array.from({ length: 20 }, (_, index) => ({ level: "ok", text: `Checked step ${index + 1}` })),
+  })),
+  box("J3CodeEditor", h(J3CodeEditor, {
+    label: "clamp.ts",
+    rows: 4,
+    modelValue: Array.from({ length: 12 }, (_, index) => `const line_${index + 1} = ${index + 1};`).join("\n"),
+  })),
+  box("J3EditorSearch", h(J3EditorSearch, {
+    modelValue: "radius",
+    replaceText: "border-radius",
+    replaceOpen: true,
+    count: 12,
+    index: 2,
+    modes: ["Aa"],
   })),
   box("J3LogViewer", h(J3LogViewer, {
     height: 120,

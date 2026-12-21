@@ -94,6 +94,9 @@ import J3List from "./components/J3List.vue";
 import J3ListRow from "./components/J3ListRow.vue";
 import J3ActivityRow from "./components/J3ActivityRow.vue";
 import J3Sparkline from "./components/J3Sparkline.vue";
+import J3StackBar from "./components/J3StackBar.vue";
+import J3Gauge from "./components/J3Gauge.vue";
+import J3Latency from "./components/J3Latency.vue";
 // C5 components: imports (C5 coordinator).
 import J3PlatformMark from "./components/J3PlatformMark.vue";
 import { ensureBrandRenderer, installAppMarksStore, registerMarks } from "./icons/brands";
@@ -103,6 +106,8 @@ import { J3BarcodeError } from "./primitives/barcode";
 import J3Code from "./components/J3Code.vue";
 import J3DiffView from "./components/J3DiffView.vue";
 import J3Terminal from "./components/J3Terminal.vue";
+import J3CodeEditor from "./components/J3CodeEditor.vue";
+import J3EditorSearch from "./components/J3EditorSearch.vue";
 import J3LogViewer from "./components/J3LogViewer.vue";
 import J3JsonViewer from "./components/J3JsonViewer.vue";
 import J3Diagnostics from "./components/J3Diagnostics.vue";
@@ -273,6 +278,19 @@ export type {
   J3SparklineSlots,
   J3SparklineType,
 } from "./components/J3Sparkline.vue";
+export { J3StackBar };
+export type {
+  J3StackBarEvents,
+  J3StackBarItem,
+  J3StackBarItemObject,
+  J3StackBarLegendSlotProps,
+  J3StackBarProps,
+  J3StackBarSlots,
+} from "./components/J3StackBar.vue";
+export { J3Gauge };
+export type { J3GaugeItem, J3GaugeProps } from "./components/J3Gauge.vue";
+export { J3Latency };
+export type { J3LatencyProps } from "./components/J3Latency.vue";
 // C5 components: one export statement each, with its types (C5 coordinator).
 export { J3PlatformMark, registerMarks };
 export type { J3MarkInput, J3PlatformMarkProps } from "./components/J3PlatformMark.vue";
@@ -305,6 +323,23 @@ export type {
   J3TerminalSlots,
   J3TerminalTone,
 } from "./components/J3Terminal.vue";
+export { J3CodeEditor };
+export type {
+  J3CodeEditorEvents,
+  J3CodeEditorMarker,
+  J3CodeEditorMarkers,
+  J3CodeEditorMethods,
+  J3CodeEditorProps,
+  J3CodeEditorSlots,
+} from "./components/J3CodeEditor.vue";
+export { J3EditorSearch };
+export type {
+  J3EditorSearchEvents,
+  J3EditorSearchMethods,
+  J3EditorSearchMode,
+  J3EditorSearchProps,
+  J3EditorSearchSlots,
+} from "./components/J3EditorSearch.vue";
 export { J3LogViewer };
 export type {
   J3LogLevel,
@@ -450,6 +485,9 @@ export const components: {
   readonly J3ListRow: typeof J3ListRow;
   readonly J3ActivityRow: typeof J3ActivityRow;
   readonly J3Sparkline: typeof J3Sparkline;
+  readonly J3StackBar: typeof J3StackBar;
+  readonly J3Gauge: typeof J3Gauge;
+  readonly J3Latency: typeof J3Latency;
   // C5 components (C5 coordinator).
   readonly J3PlatformMark: typeof J3PlatformMark;
   readonly J3BarcodeLabel: typeof J3BarcodeLabel;
@@ -457,6 +495,8 @@ export const components: {
   readonly J3Code: typeof J3Code;
   readonly J3DiffView: typeof J3DiffView;
   readonly J3Terminal: typeof J3Terminal;
+  readonly J3CodeEditor: typeof J3CodeEditor;
+  readonly J3EditorSearch: typeof J3EditorSearch;
   readonly J3LogViewer: typeof J3LogViewer;
   readonly J3JsonViewer: typeof J3JsonViewer;
   readonly J3Diagnostics: typeof J3Diagnostics;
@@ -542,6 +582,9 @@ export const components: {
   J3ListRow,
   J3ActivityRow,
   J3Sparkline,
+  J3StackBar,
+  J3Gauge,
+  J3Latency,
   // C5 components (C5 coordinator).
   J3PlatformMark,
   J3BarcodeLabel,
@@ -549,6 +592,8 @@ export const components: {
   J3Code,
   J3DiffView,
   J3Terminal,
+  J3CodeEditor,
+  J3EditorSearch,
   J3LogViewer,
   J3JsonViewer,
   J3Diagnostics,
@@ -659,6 +704,9 @@ declare module "vue" {
     J3ListRow: typeof J3ListRow;
     J3ActivityRow: typeof J3ActivityRow;
     J3Sparkline: typeof J3Sparkline;
+    J3StackBar: typeof J3StackBar;
+    J3Gauge: typeof J3Gauge;
+    J3Latency: typeof J3Latency;
     // C5 components (C5 coordinator).
     J3PlatformMark: typeof J3PlatformMark;
     J3BarcodeLabel: typeof J3BarcodeLabel;
@@ -666,6 +714,8 @@ declare module "vue" {
     J3Code: typeof J3Code;
     J3DiffView: typeof J3DiffView;
     J3Terminal: typeof J3Terminal;
+    J3CodeEditor: typeof J3CodeEditor;
+    J3EditorSearch: typeof J3EditorSearch;
     J3LogViewer: typeof J3LogViewer;
     J3JsonViewer: typeof J3JsonViewer;
     J3Diagnostics: typeof J3Diagnostics;
