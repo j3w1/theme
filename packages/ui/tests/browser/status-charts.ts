@@ -1,3 +1,4 @@
+import "../../../../fonts/fonts.css";
 import { createApp, h } from "vue";
 import UI, {
   J3Gauge,
@@ -130,6 +131,15 @@ createApp(() =>
         max: 100,
         marker: 92,
         markerLabel: "Projected monthly enterprise budget threshold limit",
+      }),
+      h(J3Gauge, {
+        id: "gauge-center-cap",
+        label: "Early pace",
+        caption: "Resets weekly",
+        value: 14,
+        max: 100,
+        marker: 16,
+        markerLabel: "Expected weekly allocation checkpoint label",
       }),
       h(J3Gauge, {
         id: "gauge-stacked-mixed",

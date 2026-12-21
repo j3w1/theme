@@ -302,6 +302,23 @@ describe("J3Gauge", () => {
     expect(rows[1]!.find(".j3-gauge-mark-cap").classes()).toContain("j3-gauge-mark-cap--end");
     expect(rows[1]!.find(".j3-gauge-mark-cap").attributes("style")).toContain("left: 88%");
 
+    // Centered marker caption caps width strictly to 2 * min(p, 100 - p)% (a4.1)
+    const centerBounds = mount(J3Gauge, {
+      props: {
+        items: [
+          { label: "Near start", value: 10, max: 100, marker: 16, markerLabel: "Long early checkpoint" },
+          { label: "Near end", value: 50, max: 100, marker: 84, markerLabel: "Long late checkpoint" },
+        ],
+      },
+    });
+    const centerCaps = centerBounds.findAll(".j3-gauge-mark-cap");
+    expect(centerCaps[0]!.classes()).toContain("j3-gauge-mark-cap--center");
+    expect(centerCaps[0]!.attributes("style")).toContain("left: 16%");
+    expect(centerCaps[0]!.attributes("style")).toContain("max-width: 32%");
+    expect(centerCaps[1]!.classes()).toContain("j3-gauge-mark-cap--center");
+    expect(centerCaps[1]!.attributes("style")).toContain("left: 84%");
+    expect(centerCaps[1]!.attributes("style")).toContain("max-width: 32%");
+
     // Missing value -> No data
     expect(rows[2]!.find(".j3-gauge-val").text()).toBe("No data");
     expect(rows[2]!.find(".j3-gauge-fill").attributes("style")).toContain("width: 0%");

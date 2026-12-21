@@ -61,16 +61,19 @@
     min-height: var(--density-control-height, var(--v5-size-control-height));
     min-width: 0;
     max-width: 100%;
-    line-height: min(
-      1.37500025rem,
-      calc(var(--density-control-height, var(--v5-size-control-height)) - 2 * var(--v5-size-hair))
-    );
+    /* v1.38 button line-height 1.384615rem at 13 px root = 18 px at 16 px root (D-061). */
+    line-height: calc(1.384615rem * 0.8125);
     text-align: left;
   }
 
   .j3-stack-bar .j3-stack-bar-legend > .j3-button > .j3-button-label {
     justify-content: flex-start;
     min-width: 0;
+    /* Keep single-line buttons at exact control height (24 px) across 1.3x–2x scales while letting wrapped labels grow. */
+    margin-block: min(
+      0px,
+      calc((var(--density-control-height, var(--v5-size-control-height)) - 2 * var(--v5-size-hair) - 1.384615rem * 0.8125) / 2 - 0.1px)
+    );
     white-space: normal;
     overflow: visible;
     text-overflow: clip;

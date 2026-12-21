@@ -190,7 +190,7 @@ export default /* @__PURE__ */ defineComponent({
                   ? `calc(100% - ${row.capPos}%)`
                   : row.capAlign === "end"
                     ? `${row.capPos}%`
-                    : `min(100%, calc(${Math.min(row.capPos, 100 - row.capPos) * 2}% + 10px))`;
+                    : `${Math.min(row.capPos, 100 - row.capPos) * 2}%`;
               return h(
                 "div",
                 {

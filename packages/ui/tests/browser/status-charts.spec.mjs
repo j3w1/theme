@@ -19,6 +19,9 @@ const V138 = {
 const fixture = async (page) => {
   await page.goto("/tests/browser/harness.html");
   await page.evaluate(() => import("/tests/browser/status-charts.ts").then(() => undefined));
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+  });
   const root = page.locator("#status-charts");
   await expect(root.locator("#sb-populated")).toBeVisible();
   return root;
@@ -147,7 +150,7 @@ test(
       };
     });
     expect(parityDims.sbPop.width).toBe(359);
-    expect([74.796875, 106.796875]).toContain(parityDims.sbPop.height);
+    expect(parityDims.sbPop.height).toBe(106.796875);
     expect(parityDims.sbEmpty).toEqual({ width: 359, height: 61.1875 });
     expect(parityDims.gaugeUnder.width).toBe(359);
     expect(parityDims.latency).toEqual({ width: 178, height: 102 });
@@ -279,14 +282,125 @@ test(
       expect(longValBounds.vLeft, `long valueText left at ${width}px 200%`).toBeGreaterThanOrEqual(longValBounds.gLeft - 1);
       expect(longValBounds.vRight, `long valueText right at ${width}px 200%`).toBeLessThanOrEqual(longValBounds.gRight + 1);
 
-      // End-aligned long markerLabel stays within bar bounds [0, 100%] (a2.6)
+      // End-aligned long markerLabel wraps inside bar and row bounds without truncation (a2.6, a4.1, A123)
       const endCapBounds = await root.locator("#gauge-end-cap").evaluate((el) => {
+        const row = el.querySelector(".j3-gauge-row").getBoundingClientRect();
         const bar = el.querySelector(".j3-gauge-bar-col").getBoundingClientRect();
-        const cap = el.querySelector(".j3-gauge-mark-cap").getBoundingClientRect();
-        return { barLeft: bar.left, barRight: bar.right, capLeft: cap.left, capRight: cap.right };
+        const capEl = el.querySelector(".j3-gauge-mark-cap");
+        const cap = capEl.getBoundingClientRect();
+        const cs = getComputedStyle(capEl);
+        return {
+          rowTop: row.top,
+          rowBottom: row.bottom,
+          barLeft: bar.left,
+          barRight: bar.right,
+          capTop: cap.top,
+          capBottom: cap.bottom,
+          capLeft: cap.left,
+          capRight: cap.right,
+          scrollWidth: capEl.scrollWidth,
+          clientWidth: capEl.clientWidth,
+          overflowX: cs.overflowX,
+          overflowY: cs.overflowY,
+          textOverflow: cs.textOverflow,
+          whiteSpace: cs.whiteSpace,
+        };
       });
-      expect(endCapBounds.capLeft, `end markerLabel left at ${width}px 200%`).toBeGreaterThanOrEqual(endCapBounds.barLeft - 1);
-      expect(endCapBounds.capRight, `end markerLabel right at ${width}px 200%`).toBeLessThanOrEqual(endCapBounds.barRight + 1);
+      expect(endCapBounds.capLeft, `end markerLabel left at ${width}px 200%`).toBeGreaterThanOrEqual(endCapBounds.barLeft - 0.5);
+      expect(endCapBounds.capRight, `end markerLabel right at ${width}px 200%`).toBeLessThanOrEqual(endCapBounds.barRight + 0.5);
+      expect(endCapBounds.capBottom, `end markerLabel bottom at ${width}px 200%`).toBeLessThanOrEqual(endCapBounds.rowBottom + 0.5);
+      expect(endCapBounds.overflowX).toBe("visible");
+      expect(endCapBounds.overflowY).toBe("visible");
+      expect(endCapBounds.textOverflow).not.toBe("ellipsis");
+      expect(endCapBounds.whiteSpace).toBe("normal");
+      expect(endCapBounds.scrollWidth).toBeLessThanOrEqual(endCapBounds.clientWidth + 1);
+
+      // Centered long markerLabel at marker=16, max=100 on 380 px bar wraps strictly inside bar & row bounds (a4.1, A123)
+      const centerCapBounds = await root.locator("#gauge-center-cap").evaluate((el) => {
+        const parent = el.parentElement;
+        const next = el.nextSibling;
+        const holder = document.createElement("div");
+        holder.style.cssText = "position:absolute;width:380px";
+        parent.appendChild(holder);
+        holder.appendChild(el);
+        const row = el.querySelector(".j3-gauge-row").getBoundingClientRect();
+        const bar = el.querySelector(".j3-gauge-bar-col").getBoundingClientRect();
+        const capEl = el.querySelector(".j3-gauge-mark-cap");
+        const cap = capEl.getBoundingClientRect();
+        const cs = getComputedStyle(capEl);
+        const res = {
+          barWidth: bar.width,
+          barLeft: bar.left,
+          barRight: bar.right,
+          rowBottom: row.bottom,
+          capLeft: cap.left,
+          capRight: cap.right,
+          capBottom: cap.bottom,
+          capHeight: cap.height,
+          scrollWidth: capEl.scrollWidth,
+          clientWidth: capEl.clientWidth,
+          overflowX: cs.overflowX,
+          overflowY: cs.overflowY,
+          textOverflow: cs.textOverflow,
+          whiteSpace: cs.whiteSpace,
+          text: capEl.textContent,
+        };
+        parent.insertBefore(el, next);
+        holder.remove();
+        return res;
+      });
+      expect(centerCapBounds.barWidth).toBe(380);
+      expect(centerCapBounds.capLeft, `center markerLabel left at ${width}px 200%`).toBeGreaterThanOrEqual(centerCapBounds.barLeft - 0.5);
+      expect(centerCapBounds.capRight, `center markerLabel right at ${width}px 200%`).toBeLessThanOrEqual(centerCapBounds.barRight + 0.5);
+      expect(centerCapBounds.capBottom, `center markerLabel bottom at ${width}px 200%`).toBeLessThanOrEqual(centerCapBounds.rowBottom + 0.5);
+      expect(centerCapBounds.overflowX).toBe("visible");
+      expect(centerCapBounds.overflowY).toBe("visible");
+      expect(centerCapBounds.textOverflow).not.toBe("ellipsis");
+      expect(centerCapBounds.whiteSpace).toBe("normal");
+      expect(centerCapBounds.scrollWidth).toBeLessThanOrEqual(centerCapBounds.clientWidth + 1);
+      expect(centerCapBounds.text).toBe("Expected weekly allocation checkpoint label");
+
+      // Narrow gauge row with centered markerLabel ("Now · day 5 of 7") clears vertically and never truncates at 200% text (a4.1, A123)
+      const narrowAtBounds = await root.locator("#gauge-at").evaluate((el) => {
+        const parent = el.parentElement;
+        const next = el.nextSibling;
+        const holder = document.createElement("div");
+        holder.style.cssText = "position:absolute;width:349px";
+        parent.appendChild(holder);
+        holder.appendChild(el);
+        const row = el.querySelector(".j3-gauge-row").getBoundingClientRect();
+        const bar = el.querySelector(".j3-gauge-bar-col").getBoundingClientRect();
+        const capEl = el.querySelector(".j3-gauge-mark-cap");
+        const cap = capEl.getBoundingClientRect();
+        const cs = getComputedStyle(capEl);
+        const res = {
+          barLeft: bar.left,
+          barRight: bar.right,
+          rowBottom: row.bottom,
+          capLeft: cap.left,
+          capRight: cap.right,
+          capBottom: cap.bottom,
+          scrollWidth: capEl.scrollWidth,
+          clientWidth: capEl.clientWidth,
+          overflowX: cs.overflowX,
+          overflowY: cs.overflowY,
+          textOverflow: cs.textOverflow,
+          whiteSpace: cs.whiteSpace,
+          text: capEl.textContent,
+        };
+        parent.insertBefore(el, next);
+        holder.remove();
+        return res;
+      });
+      expect(narrowAtBounds.capLeft, `narrow at-pace markerLabel left at ${width}px 200%`).toBeGreaterThanOrEqual(narrowAtBounds.barLeft - 0.5);
+      expect(narrowAtBounds.capRight, `narrow at-pace markerLabel right at ${width}px 200%`).toBeLessThanOrEqual(narrowAtBounds.barRight + 0.5);
+      expect(narrowAtBounds.capBottom, `narrow at-pace markerLabel bottom at ${width}px 200%`).toBeLessThanOrEqual(narrowAtBounds.rowBottom + 0.5);
+      expect(narrowAtBounds.overflowX).toBe("visible");
+      expect(narrowAtBounds.overflowY).toBe("visible");
+      expect(narrowAtBounds.textOverflow).not.toBe("ellipsis");
+      expect(narrowAtBounds.whiteSpace).toBe("normal");
+      expect(narrowAtBounds.scrollWidth).toBeLessThanOrEqual(narrowAtBounds.clientWidth + 1);
+      expect(narrowAtBounds.text).toBe("Now · day 5 of 7");
     }
 
     // Long legend label wraps and keeps label + value visible inside bounds at 412 px / 200% (a2.8)

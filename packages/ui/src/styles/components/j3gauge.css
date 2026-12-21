@@ -65,10 +65,6 @@
     min-width: 0;
   }
 
-  .j3-gauge .j3-gauge-row--has-marker-cap {
-    padding-bottom: var(--v5-size-space-20);
-  }
-
   .j3-gauge .j3-gauge-info {
     display: grid;
     gap: var(--v5-size-space-2);
@@ -95,7 +91,9 @@
   .j3-gauge .j3-gauge-bar-col {
     position: relative;
     display: flex;
-    align-items: center;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
     min-width: 0;
     width: 100%;
   }
@@ -136,30 +134,36 @@
     z-index: 2;
   }
 
+  /* A123: keep marker label in normal flow so s0.8/s1 hold exact 20 px clearance (6 px gap + 14 px min-height)
+     while larger scales and wrapped labels grow continuously without clipping or truncation (WCAG 1.4.4). */
   .j3-gauge .j3-gauge-mark-cap {
-    position: absolute;
-    top: 12px;
+    position: relative;
+    align-self: flex-start;
+    margin-top: var(--v5-size-space-6);
+    min-height: calc(var(--v5-size-space-20) - var(--v5-size-space-6));
+    width: max-content;
     font-size: var(--v5-type-font-caption);
     line-height: calc(1.076923rem * 0.8125);
     color: var(--color-v5-subtle);
-    white-space: nowrap;
+    white-space: normal;
     max-width: 100%;
-    overflow: clip;
-    overflow-clip-margin: 2px;
-    text-overflow: ellipsis;
+    overflow-wrap: break-word;
     pointer-events: none;
   }
 
   .j3-gauge .j3-gauge-mark-cap--center {
     transform: translateX(-50%);
+    text-align: center;
   }
 
   .j3-gauge .j3-gauge-mark-cap--start {
     transform: translateX(0);
+    text-align: left;
   }
 
   .j3-gauge .j3-gauge-mark-cap--end {
     transform: translateX(-100%);
+    text-align: right;
   }
 
   .j3-gauge .j3-gauge-val {
