@@ -9630,4 +9630,19 @@ These are optics of the user's own colour, not theme surfaces, so they need true
 | IntelliJ colour scheme '1w3j theme' (2020–21, Material Darker base, red chrome and console) | historical | `legacy-i3` `config/intellij/config/colors/1w3j-theme.icls` | Only chrome, console, gutter and selection were recoloured; syntax stayed stock. Evidence that a JetBrains port has precedent, not a port. |
 | tmux status colours (pywal-cache variant) | historical | `legacy-i3` `config/tmux.conf.local` | Uses the non-canonical #0C0A09 / #D09899 variant; catalogued to explain why those values are not tokens. |
 | pywal-generated ramp (scripts/colors.sh) | historical | `legacy-i3` `scripts/colors.sh` | The machine-generated predecessor of the hand-tuned Xresources palette. Not normative. |
+| J3Graph default w412-dpr1-s1.15 | screenshot | `references/d082/j3graph_default_w412-dpr1-s1.15.png` | D-082 reference crop for j3graph/default/w412-dpr1-s1.15 from the pinned v1.38 specimen. |
+| J3Graph default w412-dpr1-s1.3 | screenshot | `references/d082/j3graph_default_w412-dpr1-s1.3.png` | D-082 reference crop for j3graph/default/w412-dpr1-s1.3 from the pinned v1.38 specimen. |
+| J3Graph default w412-touch-dpr1-s1.15 | screenshot | `references/d082/j3graph_default_w412-touch-dpr1-s1.15.png` | D-082 reference crop for j3graph/default/w412-touch-dpr1-s1.15 from the pinned v1.38 specimen. |
+| J3Graph default w412-touch-dpr1-s1.3 | screenshot | `references/d082/j3graph_default_w412-touch-dpr1-s1.3.png` | D-082 reference crop for j3graph/default/w412-touch-dpr1-s1.3 from the pinned v1.38 specimen. |
+| J3Graph default w412-touch-dpr1-s2 | screenshot | `references/d082/j3graph_default_w412-touch-dpr1-s2.png` | D-082 reference crop for j3graph/default/w412-touch-dpr1-s2 from the pinned v1.38 specimen. |
+| J3Graph edge-hot w1280-dpr1-s1 | screenshot | `references/d082/j3graph_edge-hot_w1280-dpr1-s1.png` | D-082 reference crop for j3graph/edge-hot/w1280-dpr1-s1 from the pinned v1.38 specimen. |
+| J3Graph edge-hot w1024-dpr1-s1 | screenshot | `references/d082/j3graph_edge-hot_w1024-dpr1-s1.png` | D-082 reference crop for j3graph/edge-hot/w1024-dpr1-s1 from the pinned v1.38 specimen. |
+| J3Graph edge-hot w412-dpr1-s1 | screenshot | `references/d082/j3graph_edge-hot_w412-dpr1-s1.png` | D-082 reference crop for j3graph/edge-hot/w412-dpr1-s1 from the pinned v1.38 specimen. |
+| J3Graph edge-hot w412-touch-dpr1-s1 | screenshot | `references/d082/j3graph_edge-hot_w412-touch-dpr1-s1.png` | D-082 reference crop for j3graph/edge-hot/w412-touch-dpr1-s1 from the pinned v1.38 specimen. |
+| J3Graph default w412-dpr1-s2 | screenshot | `references/d082/j3graph_default_w412-dpr1-s2.png` | D-082 reference crop for j3graph/default/w412-dpr1-s2 from the pinned v1.38 specimen. |
+| J3Graph edge-hot w412-dpr1-s2 | screenshot | `references/d082/j3graph_edge-hot_w412-dpr1-s2.png` | D-082 reference crop for j3graph/edge-hot/w412-dpr1-s2 from the pinned v1.38 specimen. |
+| J3DocumentGallery list-view w1440-dpr1-s1 | screenshot | `references/d082/j3documentgallery_list-view_w1440-dpr1-s1.png` | D-082 reference crop for j3documentgallery/list-view/w1440-dpr1-s1 from the pinned v1.38 specimen. |
+| J3DocumentGallery list-view w1280-dpr1-s1 | screenshot | `references/d082/j3documentgallery_list-view_w1280-dpr1-s1.png` | D-082 reference crop for j3documentgallery/list-view/w1280-dpr1-s1 from the pinned v1.38 specimen. |
+| J3DocumentGallery list-view w1440-dpr1-s1.3 | screenshot | `references/d082/j3documentgallery_list-view_w1440-dpr1-s1.3.png` | D-082 reference crop for j3documentgallery/list-view/w1440-dpr1-s1.3 from the pinned v1.38 specimen. |
+| J3SplitButton primary-focus-main w412-dpr1-s2 | screenshot | `references/d082/j3splitbutton_primary-focus-main_w412-dpr1-s2.png` | D-082 reference crop for j3splitbutton/primary-focus-main/w412-dpr1-s2 from the pinned v1.38 specimen. |
 
