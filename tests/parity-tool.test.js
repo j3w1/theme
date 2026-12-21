@@ -2409,6 +2409,26 @@ test("A117 #4: A48, D-076, and A54 ignore a value difference only when a ruled v
     const sCap = mkCap({ dpr: 1.5, width: 1440, touch: false, scale: 1.3, changed: 8, maxChannelDelta: 237, v138Size: "16x16", kitSize: "16x16", differences: [badDiff] });
     assert.equal(judge([sCap], [allowShift, badAllow], ["rest"], { images: new Map([[sCap, { v138: basePng, kit: shift1Down }]]) }).pass, false, `A54 rejects ${tag}`);
   }
+  // Case-insensitive reserved part name ("INPUT") is rejected by validateComponent and A59(a) geometry too (a9.1).
+  const upperInputSpec = field();
+  upperInputSpec.parts.INPUT = ":scope > input";
+  assert.throws(() => validateComponent(upperInputSpec, "j3field"), /reserved for the tool's input facts/, "validateComponent rejects uppercase INPUT part");
+  const a59ReservedCap = mkCap({
+    dpr: 1.5,
+    width: 1440,
+    touch: false,
+    scale: 1.3,
+    changed: 40,
+    maxChannelDelta: 120,
+    v138Rects: { root: { x: 0, y: 0, width: 380, height: 180 }, INPUT: { x: 0, y: 0, width: 100, height: 20 } },
+    kitRects: { root: { x: 0, y: 0, width: 380, height: 180 }, INPUT: { x: 0, y: 0, width: 104, height: 20 } },
+    differences: [{ part: "INPUT", property: "width", v138: 100, kit: 104 }, lineHeightDiff],
+    rectDeltas: [{ part: "INPUT", property: "width", v138: 100, kit: 104, delta: 4 }],
+  });
+  assert.equal(judge([a59ReservedCap], [
+    { ruling: "A56 INPUT width +4", state: "rest", part: "INPUT", property: "width", rectDelta: 4 },
+    exactAllow,
+  ], ["rest"]).pass, false, "A59a rejects reserved INPUT part rectDelta (a9.1)");
   const sysFontDiff = { part: "root", property: "font-face", v138: "Hack Nerd Font", kit: "system font (DejaVu)" };
   assert.equal(judge([mkCap({ dpr: 1, differences: [sysFontDiff] })], [{ ruling: "A116 #4", state: "rest", ...sysFontDiff }], ["rest"]).pass, false);
   assert.equal(judge([mkCap({ dpr: 1, differences: [lineHeightDiff, lineHeightDiff] })], [exactAllow], ["rest"]).pass, false);
@@ -2545,6 +2565,26 @@ test("A117 #4: A48, D-076, and A54 ignore a value difference only when a ruled v
           { part: "title", property: "rect.width", v138: 100, kit: 104, delta: 4, ruling: "A56" },
         ],
       })],
+      ["saved-a59-reserved-input-width", validA59Row({
+        differences: [{ part: "input", property: "width", v138: 100, kit: 104 }, lineHeightDiff],
+        rectDeltas: [{ part: "input", property: "width", v138: 100, kit: 104, delta: 4 }],
+        allowed: [
+          { ...lineHeightDiff, ruling: exactAllow.ruling },
+          { part: "input", property: "width", v138: 100, kit: 104, ruling: "A56" },
+          { part: "input", property: "rect.width", v138: 100, kit: 104, delta: 4, ruling: "A56" },
+        ],
+        facts: { valuesEqual: false, rectsEqual: false, rectDifferences: ["input"], maxChannelDelta: 120 },
+      })],
+      ["saved-a59-reserved-INPUT-width", validA59Row({
+        differences: [{ part: "INPUT", property: "width", v138: 100, kit: 104 }, lineHeightDiff],
+        rectDeltas: [{ part: "INPUT", property: "width", v138: 100, kit: 104, delta: 4 }],
+        allowed: [
+          { ...lineHeightDiff, ruling: exactAllow.ruling },
+          { part: "INPUT", property: "width", v138: 100, kit: 104, ruling: "A56" },
+          { part: "INPUT", property: "rect.width", v138: 100, kit: 104, delta: 4, ruling: "A56" },
+        ],
+        facts: { valuesEqual: false, rectsEqual: false, rectDifferences: ["INPUT"], maxChannelDelta: 120 },
+      })],
       ["present-property", validSavedRow({ differences: [presentDiff], allowed: [{ ...presentDiff, ruling: "A116 #4" }] })],
       ["system-font", validSavedRow({ differences: [sysFontDiff], allowed: [{ ...sysFontDiff, ruling: "A116 #4" }] })],
       ["a59-unruled-extra", validA59Row({
@@ -2568,6 +2608,23 @@ test("A117 #4: A48, D-076, and A54 ignore a value difference only when a ruled v
       assert.equal(directBad.compared, false, `direct summarizeRasterOnly rejects ${tag}`);
       assert.equal(directBad.previousTotalChanged, null, `direct summarizeRasterOnly excludes ${tag}`);
     }
+    // Direct summarizeRasterOnly rejects in-memory arrays with custom Symbol.iterator (a9.2).
+    const evilDiffs = [inputColorDiff];
+    evilDiffs[Symbol.iterator] = function* () {};
+    const evilAllowed = [{ ...inputColorDiff, ruling: "A116 #4" }];
+    evilAllowed[Symbol.iterator] = function* () {};
+    const evilDirect = parityLib.summarizeRasterOnly([curInt], {
+      componentId: "j3datatable",
+      browser: "136.0.7103.25",
+      previous: {
+        component: "j3datatable",
+        environment: { browser: "136.0.7103.25" },
+        captures: [validSavedRow({ differences: evilDiffs, allowed: evilAllowed })],
+      },
+      states: ["rest"],
+    });
+    assert.equal(evilDirect.compared, false, "direct summarizeRasterOnly rejects custom-iterator arrays (a9.2)");
+    assert.equal(evilDirect.previousTotalChanged, null);
   } finally {
     rmSync(prevRoot, { recursive: true, force: true });
   }

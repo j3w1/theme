@@ -339,7 +339,7 @@ export function validateComponent(spec, id, options = {}) {
   if (typeof spec.kit?.fixture !== "string" || !spec.kit.fixture.startsWith("/tests/browser/")) fail("kit.fixture must be in /tests/browser/");
   if (!/^J3[A-Za-z0-9]+$/.test(spec.kit.component ?? "")) fail("kit.component must be a J3 component");
   if (!spec.parts?.root) fail("parts.root is required");
-  const reserved = Object.keys(spec.parts).filter(name => RESERVED_PARTS.includes(name));
+  const reserved = Object.keys(spec.parts).filter(name => RESERVED_PARTS.includes(name.toLowerCase()));
   if (reserved.length) fail(`part name ${reserved.join(", ")} is reserved for the tool's input facts; rename the part`);
   if (spec.kit.width !== undefined && !WIDTH_MODES.includes(spec.kit.width)) fail(`kit.width must be one of ${WIDTH_MODES.join(", ")}`);
   const declared = declaredProps(spec.kit.component);
@@ -1004,7 +1004,7 @@ function isPlainRectDeltaEntry(entry) {
   if (!hasPlainOwnData(entry) || !Object.keys(entry).every(k => ALLOW_KEYS.includes(k))) return false;
   if ("v138" in entry || "kit" in entry || "pixels" in entry || "shift" in entry || "kind" in entry || "scope" in entry) return false;
   if (typeof entry.ruling !== "string" || !entry.ruling.trim()) return false;
-  if (typeof entry.part !== "string" || !entry.part || !RECT_PROPERTIES.includes(entry.property)) return false;
+  if (!isEligibleValuePart(entry.part) || !RECT_PROPERTIES.includes(entry.property)) return false;
   return typeof entry.rectDelta === "number" && Number.isFinite(entry.rectDelta) && entry.rectDelta !== 0;
 }
 
@@ -1229,7 +1229,7 @@ function rectDeltaEvidenceProblem(item) {
   }
   const factParts = new Set();
   for (const part of item.facts.rectDifferences) {
-    if (typeof part !== "string" || !part) return "facts.rectDifferences must contain non-empty part names";
+    if (!isEligibleValuePart(part)) return "facts.rectDifferences must contain eligible non-reserved part names";
     if (factParts.has(part)) return `facts.rectDifferences duplicates part ${part}`;
     factParts.add(part);
   }
@@ -1241,7 +1241,7 @@ function rectDeltaEvidenceProblem(item) {
   const deltaParts = new Set();
   for (const rd of item.rectDeltas) {
     if (!hasOnlyKeys(rd, RECT_DELTA_KEYS)) return "rectDeltas entries must be plain { part, property, v138, kit, delta } objects";
-    if (typeof rd.part !== "string" || !rd.part) return "rectDeltas entry missing part";
+    if (!isEligibleValuePart(rd.part)) return "rectDeltas entry has missing or reserved part";
     if (!RECT_PROPERTIES.includes(rd.property)) return `rectDeltas entry has invalid property ${rd.property}`;
     if (typeof rd.v138 !== "number" || !Number.isFinite(rd.v138) || typeof rd.kit !== "number" || !Number.isFinite(rd.kit)) {
       return "rectDeltas entries must include finite v138 and kit endpoints";
@@ -1810,10 +1810,19 @@ export function summarizeRasterOnly(captures, { componentId, browser, previous, 
   let previousCount = 0;
   let previousTotalChanged = 0;
   if (previous) {
-    const prevProblem = previousSummaryProblem(previous);
-    const prevBrowser = previous?.environment?.browser;
-    if (previous?.component && componentId && previous.component !== componentId) {
-      comparisonNote = `previous run was for ${previous.component}, not ${componentId}`;
+    let prevSnap = null;
+    let prevProblem = null;
+    try {
+      prevSnap = snapshotPlainData(previous, "previous");
+      prevProblem = previousSummaryProblem(prevSnap);
+    } catch (error) {
+      prevProblem = error.message;
+    }
+    const prevBrowser = prevSnap?.environment?.browser;
+    if (prevSnap?.component && componentId && prevSnap.component !== componentId) {
+      comparisonNote = `previous run was for ${prevSnap.component}, not ${componentId}`;
+    } else if (!prevSnap) {
+      comparisonNote = `previous run summary is invalid (${prevProblem})`;
     } else if (!browser || !prevBrowser) {
       comparisonNote = "previous or current run has no recorded Chromium version";
     } else if (prevBrowser !== browser) {
@@ -1826,8 +1835,8 @@ export function summarizeRasterOnly(captures, { componentId, browser, previous, 
       const currentCoverage = new Set(captures.map(c => `${c.state}::${profileName(c.profile)}`));
       const prevCoverage = new Set();
       const prevUnprofiledStates = new Set();
-      let prevAllProfiled = previous.captures.length > 0;
-      for (const prev of previous.captures) {
+      let prevAllProfiled = prevSnap.captures.length > 0;
+      for (const prev of prevSnap.captures) {
         const parsedProfile = prev.profile === undefined ? null : parseSavedProfile(prev.profile);
         if (parsedProfile) prevCoverage.add(`${prev.state}::${parsedProfile.name}`);
         else { prevAllProfiled = false; prevUnprofiledStates.add(prev.state); }
@@ -1846,9 +1855,9 @@ export function summarizeRasterOnly(captures, { componentId, browser, previous, 
         coverageChanged = prevCoverage.size !== currentCoverage.size || [...currentCoverage].some(key => !prevCoverage.has(key));
       } else if ([...prevCoverage].some(key => !currentCoverage.has(key)) || [...prevUnprofiledStates].some(state => !currentStates.has(state))) {
         coverageChanged = true;
-      } else if (matrix && typeof previous.matrix === "string") {
-        coverageChanged = previous.matrix !== matrix;
-      } else if (previous.captures.length === 0) {
+      } else if (matrix && typeof prevSnap.matrix === "string") {
+        coverageChanged = prevSnap.matrix !== matrix;
+      } else if (prevSnap.captures.length === 0) {
         coverageChanged = false;
       } else {
         coverageChanged = null;
