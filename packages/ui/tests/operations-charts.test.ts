@@ -1,6 +1,9 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { mount } from "@vue/test-utils";
-import { describe, expect, it } from "vitest";
-import { createSSRApp, h } from "vue";
+import postcss from "postcss";
+import { describe, expect, it, vi } from "vitest";
+import { createSSRApp, h, nextTick } from "vue";
 import { renderToString } from "@vue/server-renderer";
 import UI, {
   J3Funnel,
@@ -238,6 +241,43 @@ describe("J3UptimeBar", () => {
 });
 
 describe("J3Gantt", () => {
+  it("leaves keyboard scrolling and activation inside the touch viewport to the viewport", async () => {
+    const media = vi.spyOn(window, "matchMedia").mockImplementation((query) =>
+      ({ matches: query === "(pointer: coarse)", media: query }) as MediaQueryList);
+    const gantt = mount(J3Gantt, { props: { items: SCHEDULE.slice(0, 2) } });
+    try {
+      await nextTick();
+      const viewport = gantt.get(".j3-scroll-area-viewport").element;
+      for (const key of ["ArrowRight", "End", " ", "Enter"]) {
+        const event = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true });
+        expect(viewport.dispatchEvent(event), key).toBe(true);
+      }
+      await nextTick();
+      expect(gantt.get('[role="slider"]').attributes("aria-valuenow")).toBe("1");
+      expect(gantt.emitted("select")).toBeUndefined();
+    } finally {
+      gantt.unmount();
+      media.mockRestore();
+    }
+  });
+
+  it("formats the today key with grouped digits and a real minus", async () => {
+    const gantt = mount(J3Gantt, { props: { items: SCHEDULE, max: 1235, today: 1234 } });
+    expect(gantt.get(".j3-gantt-key").text()).toContain("Today · day 1,234");
+    await gantt.setProps({ today: -1234 });
+    expect(gantt.get(".j3-gantt-key").text()).toContain("Today · day −1,234");
+  });
+
+  it("scales the task window and today marker before converting to percentages", () => {
+    const max = Number.MAX_VALUE;
+    const items = [{ label: "Production", start: max / 4, end: max / 2 }];
+    const gantt = mount(J3Gantt, { props: { items, max, today: max / 2 } });
+    const bar = gantt.get<HTMLElement>(".j3-gantt-window").element;
+    expect(bar.style.width).toBe("25%");
+    expect(bar.style.insetInlineStart).toBe("25%");
+    expect(gantt.get<HTMLElement>(".j3-gantt-today").element.style.insetInlineStart).toBe("50%");
+  });
+
   it("normalizes inverted start>end, clamps progress and today, and handles large arrays in O(n)", async () => {
     const wrapper = mount(J3Gantt, {
       props: {
@@ -296,6 +336,43 @@ describe("J3MilestoneTrack", () => {
 });
 
 describe("J3Heatmap", () => {
+  it("keeps missing activity slots blank while keyboard steps skip holes", async () => {
+    const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+    const items = Array.from({ length: 168 }, (_, i) => ({
+      label: `${days[i % 7]} ${String(Math.floor(i / 7)).padStart(2, "0")}:00`, value: i,
+    }));
+    delete items[1];
+    const plot = mount(J3Heatmap, { props: { items } });
+    const rows = plot.findAll(".j3-heatmap-cells");
+    const hole = rows[1].get(":scope > :first-child");
+    expect(hole.attributes("aria-hidden")).toBe("true");
+    await hole.trigger("pointermove");
+    await hole.trigger("click");
+    expect(plot.find("output").exists()).toBe(false);
+    expect(plot.emitted("select")).toBeUndefined();
+    await rows[1].get(":scope > :nth-child(2)").trigger("pointermove");
+    expect(plot.get("output").text()).toContain("Tue 01:00");
+    const slider = plot.get('[role="slider"]');
+    expect(slider.attributes("aria-valuemax")).toBe("167");
+    await slider.trigger("keydown", { key: "Home" });
+    await slider.trigger("keydown", { key: "ArrowRight" });
+    expect(plot.get("output").text()).toContain("Wed 00:00");
+    await slider.trigger("keydown", { key: "Enter" });
+    expect(plot.emitted("select")?.[0]).toEqual([items[2], 2]);
+  });
+
+  it("keeps calendar holes separate from the offset and counts them in fallback day numbers", async () => {
+    const items: J3HeatmapItem[] = [12, 45, -20];
+    delete items[1];
+    const plot = mount(J3Heatmap, { props: { items, calendar: true, offset: 5 } });
+    const third = plot.get<HTMLElement>('[data-plot-index="1"]');
+    expect(third.get("span").text()).toBe("3");
+    expect(third.element.style.gridColumnStart).toBe("1");
+    expect(third.element.style.gridRowStart).toBe("3");
+    await third.trigger("click");
+    expect(plot.emitted("select")?.[0]).toEqual([-20, 2]);
+  });
+
   it("supports activity grid, calendar mode with offset and signed values, masked mode, and O(n) large arrays", async () => {
     // Activity mode
     const activity = mount(J3Heatmap, {
@@ -365,6 +442,75 @@ describe("J3Heatmap", () => {
     bigNumbers[149_999] = 100;
     const largeHm = mount(J3Heatmap, { props: { items: bigNumbers, columns: 2 } });
     expect(largeHm.findAll(".j3-heatmap-cell")).toHaveLength(2);
+  });
+});
+
+// Happy DOM does not lay out grids or emulate forced colours. Check the rules
+// matching the rendered parts here, then measure them in the browser fixture.
+describe("Operations chart style contracts", () => {
+  function declarations(sheet: string, part: Element, media = "") {
+    const css = readFileSync(join(import.meta.dirname, "../src/styles/components", sheet + ".css"), "utf8");
+    const values: Record<string, string> = {};
+    postcss.parse(css).walkRules((rule) => {
+      const parent = rule.parent;
+      const query = parent?.type === "atrule" && parent.name === "media" ? parent.params : "";
+      if (query !== media || !part.matches(rule.selector)) return;
+      rule.walkDecls((decl) => { values[decl.prop] = decl.value; });
+    });
+    return values;
+  }
+
+  it("allows calendar days and readings to outgrow the default 44px cell", () => {
+    const plot = mount(J3Heatmap, { props: { items: [205], calendar: true } });
+    const cell = declarations("j3heatmap", plot.get(".j3-heatmap-cell").element);
+    expect(cell["min-height"]).toBe("44px");
+    expect(cell.height).toBe("auto");
+    expect(cell.overflow).not.toBe("hidden");
+  });
+
+  it("keeps weekday labels readable when text grows", () => {
+    const plot = mount(J3Heatmap, { props: { items: HEATMAP_ACTIVITY } });
+    const label = declarations("j3heatmap", plot.get(".j3-heatmap-row-label").element);
+    expect(label["white-space"]).not.toBe("nowrap");
+    expect(label.overflow).not.toBe("hidden");
+  });
+
+  it("flows dense uptime marks into width-dependent rows", () => {
+    const plot = mount(J3UptimeBar, { props: { items: HEALTH } });
+    const history = declarations("j3uptimebar", plot.get(".j3-uptime-bar-history").element);
+    expect(history["grid-template-columns"]).toContain("auto-fit");
+    expect(history["grid-auto-rows"]).toBe("36px");
+  });
+
+  it("backs the signed calendar reading with a system surface over the hatch", () => {
+    const plot = mount(J3Heatmap, { props: { calendar: true, items: [-120, 205] } });
+    for (const part of plot.findAll(".j3-heatmap-cell small")) {
+      const forced = declarations("j3heatmap", part.element, "(forced-colors: active)");
+      expect(forced).toMatchObject({ color: "CanvasText", background: "Canvas" });
+    }
+  });
+
+  it.each(["j3uptimebar", "j3gantt"])("%s pairs forced-colour legend keys with the plotted marks", (sheet) => {
+    const uptime = sheet === "j3uptimebar";
+    const plot = uptime ? mount(J3UptimeBar, { props: { items: HEALTH } }) : mount(J3Gantt, { props: { items: SCHEDULE } });
+    const marks = uptime ? HEALTH.map(({ state }) => `.j3-uptime-bar-cell[data-state="${state}"]`)
+      : [".j3-gantt-progress", ".j3-gantt-window"];
+    const forced = (part: Element) => declarations(sheet, part, "(forced-colors: active)");
+    const dots = plot.findAll(".j3-plot-dot");
+    expect(dots).toHaveLength(marks.length);
+    marks.forEach((selector, i) => {
+      const mark = forced(plot.get(selector).element);
+      expect(mark["forced-color-adjust"]).toBe("none");
+      expect(forced(dots[i].element)).toMatchObject(mark);
+    });
+  });
+
+  it("offsets the operations tooltip only outside coarse-pointer mode", async () => {
+    const plot = mount(J3Funnel, { props: { items: CARGO } });
+    await plot.get('[role="slider"]').trigger("focus");
+    const tip = plot.get("output").element;
+    expect(declarations("j3chart", tip, "not (pointer: coarse)").bottom).toBe("calc(100% + var(--v5-size-space-4))");
+    expect(declarations("j3chart", tip).inset).toBe("auto 0 100% auto");
   });
 });
 

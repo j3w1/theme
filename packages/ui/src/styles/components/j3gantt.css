@@ -101,15 +101,17 @@
       background-color: Canvas;
     }
 
+    .j3-gantt .j3-gantt-planned-key,
     .j3-gantt .j3-gantt-window {
       forced-color-adjust: none;
       border: 1px solid CanvasText;
-      background-color: Canvas;
+      background-color: Canvas !important;
     }
 
+    .j3-gantt .j3-gantt-complete-key,
     .j3-gantt .j3-gantt-progress {
       forced-color-adjust: none;
-      background-color: Highlight;
+      background-color: Highlight !important;
     }
 
     .j3-gantt .j3-gantt-today {

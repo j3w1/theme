@@ -1,6 +1,7 @@
 /* J3Heatmap (C3 row 18): hour-by-weekday activity grid and weekday calendar on approved v5 roles (A15, D-061). */
 @layer j3.components {
   .j3-heatmap .j3-heatmap-grid {
+    --_j3-heatmap-label-width: max(28px, 3ch);
     display: grid;
     gap: var(--v5-size-space-4);
     min-width: 0;
@@ -9,13 +10,13 @@
   .j3-heatmap .j3-heatmap-axis {
     display: flex;
     justify-content: space-between;
-    margin-inline-start: 36px;
+    margin-inline-start: calc(var(--_j3-heatmap-label-width) + var(--v5-size-space-8));
     min-width: 0;
   }
 
   .j3-heatmap .j3-heatmap-row {
     display: grid;
-    grid-template-columns: 28px minmax(0, 1fr);
+    grid-template-columns: var(--_j3-heatmap-label-width) minmax(0, 1fr);
     gap: var(--v5-size-space-8);
     align-items: center;
     min-width: 0;
@@ -23,9 +24,7 @@
 
   .j3-heatmap .j3-heatmap-row-label {
     min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
   }
 
   .j3-heatmap .j3-heatmap-cells {
@@ -67,12 +66,14 @@
   }
 
   .j3-heatmap .j3-heatmap-calendar .j3-heatmap-cell {
-    height: 44px;
+    height: auto;
+    min-height: 44px;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     align-content: center;
     justify-items: center;
     color: var(--color-v5-heading);
-    overflow: hidden;
+    overflow-wrap: anywhere;
   }
 
   .j3-heatmap .j3-heatmap-calendar small {
@@ -114,6 +115,11 @@
     .j3-heatmap .j3-heatmap-cell[data-intensity="4"] {
       background: Highlight !important;
       color: HighlightText;
+    }
+
+    .j3-heatmap .j3-heatmap-calendar .j3-heatmap-cell > * {
+      color: CanvasText !important;
+      background: Canvas;
     }
 
     .j3-heatmap .j3-heatmap-cell.j3-plot-hot {

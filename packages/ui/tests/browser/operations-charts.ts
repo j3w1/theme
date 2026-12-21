@@ -134,6 +134,14 @@ createApp(() =>
         },
       }),
       // Long-label narrow reflow stress specimens
+      h(J3UptimeBar, {
+        id: "ub-dense",
+        label: "Dispatch API · 24 hours",
+        items: Array.from({ length: 288 }, (_, i) => ({
+          label: `${String(Math.floor(i / 12)).padStart(2, "0")}:${String((i % 12) * 5).padStart(2, "0")}`,
+          state: i === 0 ? "unknown" : HEALTH[i % HEALTH.length].state,
+        })),
+      }),
       h(J3Funnel, {
         id: "fn-long",
         label: "Long-label enterprise customs clearance conversion pipeline",

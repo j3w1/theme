@@ -154,6 +154,14 @@
     pointer-events: none;
   }
 
+  /* Operations plots follow v1.38:4890. The coarse override at :5269
+     coincides with the shared plot default. */
+  @media not (pointer: coarse) {
+    .j3-plot-tip--operations {
+      bottom: calc(100% + var(--v5-size-space-4));
+    }
+  }
+
   .j3-chart {
     margin: 0;
     width: 100%;
