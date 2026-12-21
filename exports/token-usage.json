@@ -28387,15 +28387,15 @@
           "aliases": [],
           "usedByAliases": [],
           "unmappedPorts": [
-            {"port":"chatgpt","reason":"Theme 5.0 messaging component role (D-070/D-071/D-072); not used by this native port.","source":{"file":"ports/chatgpt/mapping.json","pointer":"/unmapped/color.v5.latest-count","line":511}},
-            {"port":"claude-code","reason":"Theme 5.0 messaging component role (D-070/D-071/D-072); not used by this native port.","source":{"file":"ports/claude-code/mapping.json","pointer":"/unmapped/color.v5.latest-count","line":594}},
-            {"port":"codex","reason":"Theme 5.0 messaging component role (D-070/D-071/D-072); not used by this native port.","source":{"file":"ports/codex/mapping.json","pointer":"/unmapped/color.v5.latest-count","line":532}},
-            {"port":"ghostty","reason":"Theme 5.0 messaging component role (D-070/D-071/D-072); not used by this native port.","source":{"file":"ports/ghostty/mapping.json","pointer":"/unmapped/color.v5.latest-count","line":532}},
-            {"port":"obsidian","reason":"Theme 5.0 messaging component role (D-070/D-071/D-072); not used by this native port.","source":{"file":"ports/obsidian/mapping.json","pointer":"/unmapped/color.v5.latest-count","line":852}},
-            {"port":"orca","reason":"Theme 5.0 messaging component role (D-070/D-071/D-072); not used by this native port.","source":{"file":"ports/orca/mapping.json","pointer":"/unmapped/color.v5.latest-count","line":725}},
-            {"port":"telegram","reason":"Theme 5.0 messaging component role (D-070/D-071/D-072); not used by this native port.","source":{"file":"ports/telegram/mapping.json","pointer":"/unmapped/color.v5.latest-count","line":1733}},
-            {"port":"warp","reason":"Theme 5.0 messaging component role (D-070/D-071/D-072); not used by this native port.","source":{"file":"ports/warp/mapping.json","pointer":"/unmapped/color.v5.latest-count","line":527}},
-            {"port":"windows","reason":"Theme 5.0 messaging component role (D-070/D-071/D-072); not used by this native port.","source":{"file":"ports/windows/mapping.json","pointer":"/unmapped/color.v5.latest-count","line":2785}}
+            {"port":"chatgpt","reason":"color.v5.latest-count: ChatGPT has no setting for this accepted 5.0 colour role.","source":{"file":"ports/chatgpt/mapping.json","pointer":"/unmapped/color.v5.latest-count","line":511}},
+            {"port":"claude-code","reason":"color.v5.latest-count: accepted 5.0 colour role not mapped to a Claude Code theme key.","source":{"file":"ports/claude-code/mapping.json","pointer":"/unmapped/color.v5.latest-count","line":594}},
+            {"port":"codex","reason":"color.v5.latest-count: accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.","source":{"file":"ports/codex/mapping.json","pointer":"/unmapped/color.v5.latest-count","line":532}},
+            {"port":"ghostty","reason":"color.v5.latest-count: accepted 5.0 colour role; a Ghostty theme file carries terminal colours only.","source":{"file":"ports/ghostty/mapping.json","pointer":"/unmapped/color.v5.latest-count","line":532}},
+            {"port":"obsidian","reason":"color.v5.latest-count: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.","source":{"file":"ports/obsidian/mapping.json","pointer":"/unmapped/color.v5.latest-count","line":852}},
+            {"port":"orca","reason":"color.v5.latest-count: accepted 5.0 colour role not mapped to an Orca port key prior to release.","source":{"file":"ports/orca/mapping.json","pointer":"/unmapped/color.v5.latest-count","line":725}},
+            {"port":"telegram","reason":"color.v5.latest-count: accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release.","source":{"file":"ports/telegram/mapping.json","pointer":"/unmapped/color.v5.latest-count","line":1733}},
+            {"port":"warp","reason":"color.v5.latest-count: accepted 5.0 colour role; a Warp theme file carries terminal colours only.","source":{"file":"ports/warp/mapping.json","pointer":"/unmapped/color.v5.latest-count","line":527}},
+            {"port":"windows","reason":"color.v5.latest-count: Outside Windows visual adapter scope; preserve host semantics.","source":{"file":"ports/windows/mapping.json","pointer":"/unmapped/color.v5.latest-count","line":2785}}
           ],
           "uses": [
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.latest-count","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/99","line":555}}
@@ -28527,15 +28527,15 @@
           "aliases": [],
           "usedByAliases": [],
           "unmappedPorts": [
-            {"port":"chatgpt","reason":"Theme 5.0 messaging component role (D-070/D-071/D-072); not used by this native port.","source":{"file":"ports/chatgpt/mapping.json","pointer":"/unmapped/color.v5.media-scrim","line":512}},
-            {"port":"claude-code","reason":"Theme 5.0 messaging component role (D-070/D-071/D-072); not used by this native port.","source":{"file":"ports/claude-code/mapping.json","pointer":"/unmapped/color.v5.media-scrim","line":595}},
-            {"port":"codex","reason":"Theme 5.0 messaging component role (D-070/D-071/D-072); not used by this native port.","source":{"file":"ports/codex/mapping.json","pointer":"/unmapped/color.v5.media-scrim","line":533}},
-            {"port":"ghostty","reason":"Theme 5.0 messaging component role (D-070/D-071/D-072); not used by this native port.","source":{"file":"ports/ghostty/mapping.json","pointer":"/unmapped/color.v5.media-scrim","line":533}},
-            {"port":"obsidian","reason":"Theme 5.0 messaging component role (D-070/D-071/D-072); not used by this native port.","source":{"file":"ports/obsidian/mapping.json","pointer":"/unmapped/color.v5.media-scrim","line":853}},
-            {"port":"orca","reason":"Theme 5.0 messaging component role (D-070/D-071/D-072); not used by this native port.","source":{"file":"ports/orca/mapping.json","pointer":"/unmapped/color.v5.media-scrim","line":726}},
-            {"port":"telegram","reason":"Theme 5.0 messaging component role (D-070/D-071/D-072); not used by this native port.","source":{"file":"ports/telegram/mapping.json","pointer":"/unmapped/color.v5.media-scrim","line":1734}},
-            {"port":"warp","reason":"Theme 5.0 messaging component role (D-070/D-071/D-072); not used by this native port.","source":{"file":"ports/warp/mapping.json","pointer":"/unmapped/color.v5.media-scrim","line":528}},
-            {"port":"windows","reason":"Theme 5.0 messaging component role (D-070/D-071/D-072); not used by this native port.","source":{"file":"ports/windows/mapping.json","pointer":"/unmapped/color.v5.media-scrim","line":2786}}
+            {"port":"chatgpt","reason":"color.v5.media-scrim: ChatGPT has no setting for this accepted 5.0 colour role.","source":{"file":"ports/chatgpt/mapping.json","pointer":"/unmapped/color.v5.media-scrim","line":512}},
+            {"port":"claude-code","reason":"color.v5.media-scrim: accepted 5.0 colour role not mapped to a Claude Code theme key.","source":{"file":"ports/claude-code/mapping.json","pointer":"/unmapped/color.v5.media-scrim","line":595}},
+            {"port":"codex","reason":"color.v5.media-scrim: accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.","source":{"file":"ports/codex/mapping.json","pointer":"/unmapped/color.v5.media-scrim","line":533}},
+            {"port":"ghostty","reason":"color.v5.media-scrim: accepted 5.0 colour role; a Ghostty theme file carries terminal colours only.","source":{"file":"ports/ghostty/mapping.json","pointer":"/unmapped/color.v5.media-scrim","line":533}},
+            {"port":"obsidian","reason":"color.v5.media-scrim: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.","source":{"file":"ports/obsidian/mapping.json","pointer":"/unmapped/color.v5.media-scrim","line":853}},
+            {"port":"orca","reason":"color.v5.media-scrim: accepted 5.0 colour role not mapped to an Orca port key prior to release.","source":{"file":"ports/orca/mapping.json","pointer":"/unmapped/color.v5.media-scrim","line":726}},
+            {"port":"telegram","reason":"color.v5.media-scrim: accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release.","source":{"file":"ports/telegram/mapping.json","pointer":"/unmapped/color.v5.media-scrim","line":1734}},
+            {"port":"warp","reason":"color.v5.media-scrim: accepted 5.0 colour role; a Warp theme file carries terminal colours only.","source":{"file":"ports/warp/mapping.json","pointer":"/unmapped/color.v5.media-scrim","line":528}},
+            {"port":"windows","reason":"color.v5.media-scrim: Outside Windows visual adapter scope; preserve host semantics.","source":{"file":"ports/windows/mapping.json","pointer":"/unmapped/color.v5.media-scrim","line":2786}}
           ],
           "uses": [],
           "contrast": []
@@ -31801,15 +31801,15 @@
           ],
           "usedByAliases": [],
           "unmappedPorts": [
-            {"port":"chatgpt","reason":"Theme 5.0 messaging component role (D-070/D-071/D-072); not used by this native port.","source":{"file":"ports/chatgpt/mapping.json","pointer":"/unmapped/color.v5.typing-pill","line":510}},
-            {"port":"claude-code","reason":"Theme 5.0 messaging component role (D-070/D-071/D-072); not used by this native port.","source":{"file":"ports/claude-code/mapping.json","pointer":"/unmapped/color.v5.typing-pill","line":593}},
-            {"port":"codex","reason":"Theme 5.0 messaging component role (D-070/D-071/D-072); not used by this native port.","source":{"file":"ports/codex/mapping.json","pointer":"/unmapped/color.v5.typing-pill","line":531}},
-            {"port":"ghostty","reason":"Theme 5.0 messaging component role (D-070/D-071/D-072); not used by this native port.","source":{"file":"ports/ghostty/mapping.json","pointer":"/unmapped/color.v5.typing-pill","line":531}},
-            {"port":"obsidian","reason":"Theme 5.0 messaging component role (D-070/D-071/D-072); not used by this native port.","source":{"file":"ports/obsidian/mapping.json","pointer":"/unmapped/color.v5.typing-pill","line":851}},
-            {"port":"orca","reason":"Theme 5.0 messaging component role (D-070/D-071/D-072); not used by this native port.","source":{"file":"ports/orca/mapping.json","pointer":"/unmapped/color.v5.typing-pill","line":724}},
-            {"port":"telegram","reason":"Theme 5.0 messaging component role (D-070/D-071/D-072); not used by this native port.","source":{"file":"ports/telegram/mapping.json","pointer":"/unmapped/color.v5.typing-pill","line":1732}},
-            {"port":"warp","reason":"Theme 5.0 messaging component role (D-070/D-071/D-072); not used by this native port.","source":{"file":"ports/warp/mapping.json","pointer":"/unmapped/color.v5.typing-pill","line":526}},
-            {"port":"windows","reason":"Theme 5.0 messaging component role (D-070/D-071/D-072); not used by this native port.","source":{"file":"ports/windows/mapping.json","pointer":"/unmapped/color.v5.typing-pill","line":2784}}
+            {"port":"chatgpt","reason":"color.v5.typing-pill: ChatGPT has no setting for this accepted 5.0 colour role.","source":{"file":"ports/chatgpt/mapping.json","pointer":"/unmapped/color.v5.typing-pill","line":510}},
+            {"port":"claude-code","reason":"color.v5.typing-pill: accepted 5.0 colour role not mapped to a Claude Code theme key.","source":{"file":"ports/claude-code/mapping.json","pointer":"/unmapped/color.v5.typing-pill","line":593}},
+            {"port":"codex","reason":"color.v5.typing-pill: accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.","source":{"file":"ports/codex/mapping.json","pointer":"/unmapped/color.v5.typing-pill","line":531}},
+            {"port":"ghostty","reason":"color.v5.typing-pill: accepted 5.0 colour role; a Ghostty theme file carries terminal colours only.","source":{"file":"ports/ghostty/mapping.json","pointer":"/unmapped/color.v5.typing-pill","line":531}},
+            {"port":"obsidian","reason":"color.v5.typing-pill: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.","source":{"file":"ports/obsidian/mapping.json","pointer":"/unmapped/color.v5.typing-pill","line":851}},
+            {"port":"orca","reason":"color.v5.typing-pill: accepted 5.0 colour role not mapped to an Orca port key prior to release.","source":{"file":"ports/orca/mapping.json","pointer":"/unmapped/color.v5.typing-pill","line":724}},
+            {"port":"telegram","reason":"color.v5.typing-pill: accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release.","source":{"file":"ports/telegram/mapping.json","pointer":"/unmapped/color.v5.typing-pill","line":1732}},
+            {"port":"warp","reason":"color.v5.typing-pill: accepted 5.0 colour role; a Warp theme file carries terminal colours only.","source":{"file":"ports/warp/mapping.json","pointer":"/unmapped/color.v5.typing-pill","line":526}},
+            {"port":"windows","reason":"color.v5.typing-pill: Outside Windows visual adapter scope; preserve host semantics.","source":{"file":"ports/windows/mapping.json","pointer":"/unmapped/color.v5.typing-pill","line":2784}}
           ],
           "uses": [
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.typing-pill","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/98","line":548}}
