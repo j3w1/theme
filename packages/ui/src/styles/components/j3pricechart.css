@@ -453,8 +453,10 @@
     .j3-price-chart .j3-price-chart-candle--out {
       fill: Canvas;
       stroke: CanvasText;
-      /* Leave one pixel outside each edge and keep even a 1px interior clear. */
+      /* Preserve a full outer pixel on either side of the scaled interior. */
       stroke-width: 2;
+      vector-effect: non-scaling-stroke;
+      rx: 0;
       paint-order: stroke fill;
       shape-rendering: crispEdges;
     }

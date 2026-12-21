@@ -1038,6 +1038,73 @@ describe("J3Watchlist", () => {
     }
   });
 
+  it("drops focus when a different ID-less reserve replaces the only account", async () => {
+    const reserve = { ...sampleItems[0], subtitle: "Reserve", amount: 8450 };
+    const wrapper = mount(J3Watchlist, { attachTo: document.body, props: { items: [reserve] } });
+    try {
+      const button = wrapper.get<HTMLButtonElement>(".j3-asset-row").element;
+      button.focus();
+      await wrapper.setProps({ items: [{ ...reserve, amount: 150 }] });
+      expect(button.isConnected).toBe(false);
+      expect(document.activeElement).toBe(document.body);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it.each([undefined, "duplicate"])("keeps a surviving reserve through unrelated quotes and collisions (id %s)", async (id) => {
+    const reserve = { ...sampleItems[0], id, subtitle: "Reserve", amount: 8450 };
+    const other = { ...reserve, amount: 150 };
+    const pen = { ...sampleItems[2], changePct: 1 };
+    const wrapper = mount(J3Watchlist, { attachTo: document.body, props: { tab: "Gainers", items: [reserve, other, pen] } });
+    try {
+      const button = wrapper.get<HTMLButtonElement>(".j3-asset-row").element;
+      button.focus();
+      await wrapper.setProps({ items: [reserve, other, { ...pen, amount: 42000 }] });
+      expect(document.activeElement === button).toBe(true);
+      await wrapper.setProps({ items: [pen, reserve] });
+      expect(document.activeElement === button).toBe(true);
+      await wrapper.setProps({ items: [other, reserve, pen] });
+      expect(document.activeElement === button).toBe(true);
+      button.click();
+      expect(wrapper.emitted("select")).toEqual([[{ code: "USD", name: reserve.name, amount: 8450 }]]);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it.each(["restore", "inside", "outside"])("handles shadow-root focus during a Gainers reorder (%s)", async (target) => {
+    const host = document.body.appendChild(document.createElement("div"));
+    const shadow = host.attachShadow({ mode: "open" });
+    const other = (target === "inside" ? shadow : document.body).appendChild(document.createElement("button"));
+    const eur = { ...sampleItems[3], id: "EUR", changePct: 1.5 };
+    const pen = { ...sampleItems[2], id: "PEN", changePct: 1 };
+    const wrapper = mount(J3Watchlist, {
+      attachTo: shadow.appendChild(document.createElement("div")),
+      props: { tab: "Gainers", items: [eur, pen] },
+    });
+    try {
+      const button = wrapper.findAll<HTMLButtonElement>(".j3-asset-row")[1].element;
+      button.focus();
+      expect(document.activeElement === host && shadow.activeElement === button).toBe(true);
+      const list = button.parentElement!;
+      const insert = list.insertBefore.bind(list);
+      vi.spyOn(list, "insertBefore").mockImplementation((child, before) => {
+        const result = insert(child, before);
+        if (target !== "restore") other.focus();
+        return result;
+      });
+      await wrapper.setProps({ items: [eur, { ...pen, changePct: 2, amount: 42000 }] });
+      expect(wrapper.get(".j3-asset-row").element).toBe(button);
+      const active = target === "outside" ? document.activeElement : shadow.activeElement;
+      expect(active === (target === "restore" ? button : other)).toBe(true);
+    } finally {
+      wrapper.unmount();
+      host.remove();
+      other.remove();
+    }
+  });
+
   it("marks non-finite summary values unavailable and preserves string precision", () => {
     const wrapper = mount(J3Watchlist, { props: { summary: [
       { label: "Missing quote", value: Number.NaN },
@@ -1197,6 +1264,66 @@ describe("J3PriceChart", () => {
     }
   });
 
+  function observePlot(width: number) {
+    vi.stubGlobal("ResizeObserver", class {
+      constructor(private deliver: (entries: Partial<ResizeObserverEntry>[]) => void) {}
+      observe(target: Element) {
+        if (target.matches(".j3-price-chart-slider")) {
+          this.deliver([{ target, contentRect: new DOMRect(0, 0, width, 180) }]);
+        } else if (target.matches("text")) {
+          this.deliver([{ target, contentRect: new DOMRect(0, 0, 13.245 * target.textContent!.length, 26) }]);
+        }
+      }
+      disconnect() {}
+    });
+  }
+
+  it.each(["area", "candlestick"] as const)("remeasures %s dates when only the fallback font changes", async (mode) => {
+    observePlot(mode === "area" ? 340 : 400);
+    let advance = 13.245;
+    const points = [{ label: "十一月十五日", value: 118200 }, { label: "十二月十四日", value: 126480 }];
+    const fonts = new EventTarget();
+    const previousFonts = Object.getOwnPropertyDescriptor(document, "fonts");
+    Object.defineProperty(document, "fonts", { value: fonts, configurable: true });
+    vi.spyOn(SVGGraphicsElement.prototype, "getBBox").mockImplementation(function (this: SVGGraphicsElement) {
+      const text = this.textContent!;
+      return new DOMRect(0, Number(this.getAttribute("y")) - 20, text.length * (/月/.test(text) ? advance : 13.245), 26);
+    });
+    const wrapper = mount(J3PriceChart, { props: { mode, points, ranges: [] } });
+    try {
+      await nextTick();
+      const labels = () => wrapper.findAll('[role="slider"] svg > text').map((el) => el.text());
+      expect(labels()).toEqual(points.map((point) => point.label));
+      advance = 22;
+      fonts.dispatchEvent(new Event("loadingdone"));
+      await nextTick();
+      expect(labels()).toEqual([points[mode === "area" ? 1 : 0].label]);
+      await wrapper.setProps({ points: points.map((point) => ({ ...point, label: point.label.repeat(4) })) });
+      expect(labels()).toEqual([]);
+    } finally {
+      wrapper.unmount();
+      if (previousFonts) Object.defineProperty(document, "fonts", previousFonts);
+      else Reflect.deleteProperty(document, "fonts");
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it.each(["area", "candlestick"] as const)("keeps %s coordinates finite with SVGRect metrics lacking bottom", async (mode) => {
+    observePlot(520);
+    vi.spyOn(SVGGraphicsElement.prototype, "getBBox").mockImplementation(function (this: SVGGraphicsElement) {
+      return { x: 0, y: Number(this.getAttribute("y")) - 19, width: 80, height: 26 } as DOMRect;
+    });
+    const wrapper = mount(J3PriceChart, { props: { mode, points: samplePoints, ranges: [] } });
+    try {
+      await nextTick();
+      expect(wrapper.get('[role="slider"] svg').html()).not.toMatch(/NaN|Infinity/);
+      expect(Number(wrapper.get('[role="slider"] svg > text').attributes("y"))).toBe(173);
+    } finally {
+      wrapper.unmount();
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("resets inspection when a new instrument title reuses the same feed buffer", async () => {
     const points = ref([3.71, 3.72, 3.73]);
     const wrapper = mount(J3PriceChart, { props: { mode: "candlestick", title: "USD / PEN", points: points.value } });
@@ -1261,6 +1388,23 @@ describe("J3PriceChart", () => {
       wrapper.unmount();
       style.remove();
       device.forcedColors = previous;
+    }
+  });
+
+  it("reserves a rendered pixel inside the lower close at a 128px plot width", async () => {
+    observePlot(128);
+    const wrapper = mount(J3PriceChart, { props: { mode: "candlestick", points: [
+      { open: 7.2412, close: 7.2411, low: 7.19, high: 7.25 },
+      { open: 7.2411, close: 7.2412, low: 7.20, high: 7.26 },
+    ] } });
+    try {
+      await nextTick();
+      const width = Number(wrapper.get(".j3-price-chart-candle-svg").attributes("viewBox")!.split(" ")[2]);
+      const height = Number(wrapper.get(".j3-price-chart-candle--out").attributes("height"));
+      expect(height * 128 / width).toBeGreaterThanOrEqual(1);
+    } finally {
+      wrapper.unmount();
+      vi.unstubAllGlobals();
     }
   });
 

@@ -382,6 +382,12 @@ createApp(() =>
         source: "Desk OHLC",
       }),
     ]),
+    ...(["area", "candlestick"] as const).map((mode) => h(J3PriceChart, {
+      id: `pc-dates-${mode}`,
+      mode,
+      points: [{ label: "十一月十五日", value: 118200 }, { label: "十二月十四日", value: 126480 }],
+      ranges: [],
+    })),
     h("div", { style: "width: 640px; max-width: 100%;" }, [
       h(J3PriceChart, {
         id: "pc-small-moves",

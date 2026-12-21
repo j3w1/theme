@@ -436,6 +436,42 @@ test(
 );
 
 test(
+  "J3PriceChart fits fallback-font dates at double text size",
+  verification({
+    component: "j3pricechart",
+    category: "rendering",
+    states: ["live", "scale-200"],
+    variants: ["area", "candlestick"],
+    note: "Chromium SVG bounds with CJK dates using the available fallback fonts at 340 and 400 px.",
+  }),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 640, height: 900 });
+    const root = await fixture(page);
+    for (const [mode, width] of [["area", 340], ["candlestick", 400]]) {
+      const plot = root.locator(`#pc-dates-${mode} .j3-price-chart-slider`);
+      await plot.evaluate(async (el, w) => {
+        el.style.width = `${w}px`;
+        document.documentElement.style.fontSize = "32px";
+        await document.fonts.ready;
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      }, width);
+      const svg = plot.locator("svg");
+      await expect(svg).toHaveAttribute("viewBox", `0 0 ${width} 180`);
+      expect(await svg.evaluate((node) => node.outerHTML)).not.toMatch(/NaN|Infinity/);
+      const dates = await svg.locator(":scope > text").evaluateAll((nodes) =>
+        nodes.map((node) => node.getBoundingClientRect().toJSON()));
+      expect(dates.length).toBeGreaterThan(0);
+      const box = await svg.boundingBox();
+      for (const [index, date] of dates.entries()) {
+        expect(date.left).toBeGreaterThanOrEqual(index ? dates[index - 1].right : box.x);
+        expect(date.right).toBeLessThanOrEqual(box.x + box.width);
+        expect(date.bottom).toBeLessThanOrEqual(box.y + box.height);
+      }
+    }
+  },
+);
+
+test(
   "J3PriceChart paints a hollow lower close even for one-pixel FX candles",
   verification({
     component: "j3pricechart",
@@ -452,27 +488,35 @@ test(
     const up = svg.locator(".j3-price-chart-candle--in");
     await expect(down).toHaveAttribute("height", "1");
     await expect(up).toHaveAttribute("height", "1");
-    await svg.scrollIntoViewIfNeeded();
-    const image = PNG.sync.read(await svg.screenshot({ scale: "css" }));
-    const ink = await up.evaluate((el) => getComputedStyle(el).fill);
-    const paper = await down.evaluate((el) => getComputedStyle(el).fill);
-    expect(ink).not.toEqual(paper);
-    for (const body of [down, up]) {
-      const { x, y, width } = await body.evaluate((el) => {
-        const rect = el.getBoundingClientRect();
-        const plot = el.ownerSVGElement.getBoundingClientRect();
-        return { x: rect.left - plot.left, y: rect.top - plot.top, width: rect.width };
-      });
-      const column = Math.floor(x + width / 4);
-      const pixels = [];
-      for (let row = Math.floor(y) - 2; row <= Math.ceil(y) + 3; row++) {
-        const i = (row * image.width + column) * 4;
-        pixels.push(`rgb(${image.data[i]}, ${image.data[i + 1]}, ${image.data[i + 2]})`);
+    async function checkPixels() {
+      await svg.scrollIntoViewIfNeeded();
+      const image = PNG.sync.read(await svg.screenshot({ scale: "css" }));
+      const ink = await up.evaluate((el) => getComputedStyle(el).fill);
+      const paper = await down.evaluate((el) => getComputedStyle(el).fill);
+      expect(ink).not.toEqual(paper);
+      for (const body of [down, up]) {
+        const { x, y, width } = await body.evaluate((el) => {
+          const rect = el.getBoundingClientRect();
+          const plot = el.ownerSVGElement.getBoundingClientRect();
+          return { x: rect.left - plot.left, y: rect.top - plot.top, width: rect.width };
+        });
+        const column = Math.floor(x + width / 4);
+        const pixels = [];
+        for (let row = Math.floor(y) - 2; row <= Math.ceil(y) + 3; row++) {
+          const i = (row * image.width + column) * 4;
+          pixels.push(`rgb(${image.data[i]}, ${image.data[i + 1]}, ${image.data[i + 2]})`);
+        }
+        const hollow = pixels.some((pixel, i) => pixel === paper && pixels[i - 1] === ink && pixels[i + 1] === ink);
+        expect(pixels.some((pixel) => pixel !== paper)).toBe(true);
+        expect(hollow, pixels.join(" / ")).toBe(body === down);
       }
-      const hollow = pixels.some((pixel, i) => pixel === paper && pixels[i - 1] === ink && pixels[i + 1] === ink);
-      expect(pixels.some((pixel) => pixel !== paper)).toBe(true);
-      expect(hollow, pixels.join(" / ")).toBe(body === down);
     }
+    await checkPixels();
+    const plot = root.locator("#pc-small-moves .j3-price-chart-slider");
+    await plot.evaluate((el) => { el.style.width = "128px"; });
+    await expect(svg).toHaveCSS("width", "128px");
+    await expect(svg).toHaveAttribute("viewBox", "0 0 160 180");
+    await checkPixels();
   },
 );
 

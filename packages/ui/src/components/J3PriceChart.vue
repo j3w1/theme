@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, useAttrs, useId, watch, type VNode } from "vue";
+import { computed, onBeforeUnmount, ref, shallowRef, useAttrs, useId, watch, type VNode } from "vue";
 import { useSelectable } from "../config";
 import {
   DEFAULT_PRICE_CHART_RANGES,
@@ -219,10 +219,13 @@ watch(
         if (!Number.isFinite(width) || width <= 0) continue;
         if (target === tick && tick.textContent) {
           axisAdvance.value = Math.max(7, width / tick.textContent.length);
-          axisHeight.value = height;
-          axisDescent.value = Math.max(0, Math.ceil(tick.getBBox().bottom - Number(tick.getAttribute("y"))));
+          if (Number.isFinite(height) && height > 0) axisHeight.value = height;
+          // SVGRect only guarantees x, y, width and height.
+          const box = tick.getBBox();
+          const descent = box.y + box.height - Number(tick.getAttribute("y"));
+          if (Number.isFinite(descent)) axisDescent.value = Math.max(0, Math.ceil(descent));
         } else if (target === node) {
-          if (props.mode === "candlestick") candleWidth.value = Math.max(160, Math.floor(width));
+          if (props.mode === "candlestick") candleWidth.value = width;
           else areaWidth.value = Math.max(220, Math.round(width));
         }
       }
@@ -300,6 +303,52 @@ const candlePoints = computed<readonly NormalizedCandlePoint[]>(() => {
 
 const isCandlestick = computed(() => props.mode === "candlestick");
 
+// Dates can use a different fallback font from the numeric ticks. Measure even
+// candidates that did not fit last time, in the mounted SVG's own coordinate system.
+const dateMetrics = shallowRef({ widths: Object.create(null) as Record<string, number>, height: 0, descent: 0 });
+const dateDescent = computed(() => Math.max(axisDescent.value, dateMetrics.value.descent));
+const dateHeight = computed(() => Math.max(axisHeight.value, dateMetrics.value.height));
+function dateWidth(text: string): number {
+  return dateMetrics.value.widths[text] ?? text.length * axisAdvance.value;
+}
+
+watch(
+  [plotEl, () => isCandlestick.value ? candlePoints.value : areaPoints.value, masked, axisAdvance, axisHeight, candleWidth],
+  ([node, points], _, onCleanup) => {
+    const tick = node?.querySelector<SVGTextElement>("svg g > text");
+    if (!tick || !node || points.length < 2) return;
+    const labels = isCandlestick.value
+      ? candleGeometry.value!.candidates
+      : [points[0]!.label, points[points.length - 1]!.label];
+    const measure = () => {
+      const probes = labels.map((label) => {
+        const probe = tick.cloneNode(false) as SVGTextElement;
+        probe.setAttribute("visibility", "hidden");
+        probe.setAttribute("y", "0");
+        probe.textContent = label;
+        return probe;
+      });
+      tick.after(...probes);
+      const widths: Record<string, number> = Object.create(null);
+      let height = 0;
+      let descent = 0;
+      for (const probe of probes) {
+        const box = probe.getBBox();
+        if (Number.isFinite(box.width) && box.width > 0) widths[probe.textContent!] = box.width;
+        if (Number.isFinite(box.height)) height = Math.max(height, box.height);
+        if (Number.isFinite(box.y + box.height)) descent = Math.max(descent, Math.ceil(box.y + box.height));
+      }
+      for (const probe of probes) probe.remove();
+      dateMetrics.value = { widths, height, descent };
+    };
+    measure();
+    const fonts = node.ownerDocument.fonts;
+    fonts?.addEventListener("loadingdone", measure);
+    onCleanup(() => fonts?.removeEventListener("loadingdone", measure));
+  },
+  { flush: "post" },
+);
+
 const resolvedRanges = computed<readonly J3SegmentedItem[]>(() => {
   if (props.ranges === undefined) return DEFAULT_PRICE_CHART_RANGES;
   if (!Array.isArray(props.ranges)) return DEFAULT_PRICE_CHART_RANGES;
@@ -350,12 +399,12 @@ const areaGeometry = computed(() => {
   const maxTickChars = Math.max(fmtTick(min).length, fmtTick(max).length);
   const padR = Math.min(W - padL - 1, 12 + Math.ceil(axisAdvance.value * maxTickChars));
   const padT = Math.max(14, axisHeight.value - axisDescent.value - 2);
-  const padB = Math.max(22, axisHeight.value + axisDescent.value);
+  const padB = Math.max(22, dateHeight.value + dateDescent.value);
   const plotW = Math.max(1, W - padL - padR);
   const plotH = Math.max(1, H - padT - padB);
   // Keep the latest date when the measured plot cannot fit both dates and a gap.
-  const firstWidth = pts[0]!.label.length * axisAdvance.value;
-  const lastWidth = pts[pts.length - 1]!.label.length * axisAdvance.value;
+  const firstWidth = dateWidth(pts[0]!.label);
+  const lastWidth = dateWidth(pts[pts.length - 1]!.label);
   const showLast = lastWidth <= plotW;
   const showFirst = firstWidth + (showLast ? lastWidth + 4 : 0) <= plotW;
   const xAt = (i: number) => +(padL + (i / (pts.length - 1)) * plotW).toFixed(1);
@@ -444,14 +493,15 @@ const candleGeometry = computed(() => {
   }
   if (high <= low) high = low + 0.0001;
   const fmt = (v: number) => numberText(v, 4);
-  const W = candleWidth.value;
+  const W = Math.max(160, Math.floor(candleWidth.value));
+  const pixel = Math.max(1, W / candleWidth.value);
   const rawHeight = typeof props.height === "number" && Number.isFinite(props.height) ? props.height : 184;
   const H = Math.max(144, Math.min(2000, rawHeight || 184));
   const advance = axisAdvance.value;
   const left = Math.min(W - 9, 10 + Math.ceil(Math.max(fmt(low).length, fmt(high).length) * advance));
   const right = Math.max(left + 1, W - 8);
   const top = Math.max(12, axisHeight.value - axisDescent.value - 3);
-  const bottom = Math.max(top + 1, H - Math.max(28, axisHeight.value + axisDescent.value));
+  const bottom = Math.max(top + 1, H - Math.max(28, dateHeight.value + dateDescent.value));
   const step = (right - left) / Math.max(1, pts.length);
   const xAt = (i: number) => left + step * (i + 0.5);
   const yAt = (v: number) => bottom - normalizeInRange(v, low, high) * (bottom - top);
@@ -460,16 +510,21 @@ const candleGeometry = computed(() => {
     return { y: yAt(value), label: fmt(value) };
   });
   const maxLabelPx = maxLabelLen * advance + 12;
-  const skip = Math.max(1, Math.ceil(maxLabelPx / Math.max(1, step)));
+  const skip = Math.max(1, Math.ceil(maxLabelPx / step));
+  const candidates: string[] = [];
   const xLabels: Array<{ x: number; text: string }> = [];
-  for (let i = 0; i < pts.length; i++) {
-    if (i % skip === 0) {
-      const txt = pts[i]!.label;
-      const half = txt.length * advance / 2;
-      xLabels.push({ x: clamp(xAt(i), half + 4, Math.max(half + 4, W - 4 - half)), text: txt });
-    }
+  let nextLeft = 4;
+  for (let i = 0; i < pts.length; i += skip) {
+    const text = pts[i]!.label;
+    candidates.push(text);
+    const half = dateWidth(text) / 2;
+    if (half * 2 > W - 8) continue;
+    const x = clamp(xAt(i), half + 4, W - 4 - half);
+    if (x - half < nextLeft) continue;
+    xLabels.push({ x, text });
+    nextLeft = x + half + 4;
   }
-  const bodyW = Math.max(0.5, Math.min(26, step * 0.55));
+  const bodyW = Math.max(pixel, Math.min(26, step * 0.55));
   const candles = pts.map((p, i) => {
     const cx = xAt(i);
     const yOpen = yAt(p.open);
@@ -484,12 +539,12 @@ const candleGeometry = computed(() => {
       rectX: cx - bodyW / 2,
       rectY: Math.min(yOpen, yClose),
       rectW: bodyW,
-      rectH: Math.max(1, Math.abs(yClose - yOpen)),
+      rectH: Math.max(pixel, Math.abs(yClose - yOpen)),
       rx: Math.min(3, bodyW / 3),
       up,
     };
   });
-  return { pts, W, H, left, right, top, bottom, step, xAt, gridTicks, xLabels, candles };
+  return { pts, W, H, left, right, top, bottom, step, xAt, gridTicks, candidates, xLabels, candles };
 });
 
 const candleActiveIdx = computed(() => {
@@ -807,7 +862,7 @@ const RenderNode = (p: { node: VNode | null }) => p.node;
               v-for="(xl, idx) in candleGeometry.xLabels"
               :key="`x-${idx}`"
               :x="xl.x"
-              :y="candleGeometry.H - Math.max(6, axisDescent)"
+              :y="candleGeometry.H - Math.max(6, dateDescent)"
               text-anchor="middle"
               class="j3-price-chart-axis-txt"
             >{{ xl.text }}</text>
@@ -1031,7 +1086,7 @@ const RenderNode = (p: { node: VNode | null }) => p.node;
             <text
               v-if="areaGeometry.showFirst"
               :x="areaGeometry.padL"
-              :y="areaGeometry.H - Math.max(4, axisDescent)"
+              :y="areaGeometry.H - Math.max(4, dateDescent)"
               class="j3-price-chart-axis-txt"
             >
               {{ areaGeometry.pts[0]!.label }}
@@ -1039,7 +1094,7 @@ const RenderNode = (p: { node: VNode | null }) => p.node;
             <text
               v-if="areaGeometry.showLast"
               :x="areaGeometry.W - areaGeometry.padR"
-              :y="areaGeometry.H - Math.max(4, axisDescent)"
+              :y="areaGeometry.H - Math.max(4, dateDescent)"
               class="j3-price-chart-axis-txt"
               text-anchor="end"
             >{{ areaGeometry.pts[areaGeometry.pts.length - 1]!.label }}</text>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUpdate, onUpdated, ref, useAttrs, watch, type VNode } from "vue";
+import { computed, onBeforeUpdate, onUpdated, ref, toRaw, useAttrs, watch, type VNode } from "vue";
 import { useSelectable } from "../config";
 import {
   DEFAULT_WATCHLIST_TABS,
@@ -133,22 +133,71 @@ const summaryTiles = computed<readonly {
   return out;
 });
 
-const visibleItems = computed<readonly J3WatchlistItem[]>(() => {
-  const arr = cleanItems.value;
+interface AccountRow {
+  item: J3WatchlistItem;
+  id?: string;
+  identity: string;
+  quote: readonly unknown[];
+  key: symbol;
+}
+
+// Match before filtering. A duplicate on another tab still makes an ID or display name ambiguous.
+function uniqueRows(rows: AccountRow[]) {
+  const unique: Record<string, AccountRow | null> = Object.create(null);
+  for (const row of rows) {
+    unique[row.identity] = row.identity in unique ? null : row;
+  }
+  return unique;
+}
+
+const accounts = computed<AccountRow[]>((previous = []) => {
+  const next = cleanItems.value.map((item) => ({
+    item,
+    id: item.id,
+    identity: item.id ? `id:${item.id}` : JSON.stringify([item.code, item.name, item.subtitle, item.currency, item.initials]),
+    quote: item.id ? [] : [item.amount, item.changePct, item.sparkline, item.watched, item.selected, item.interactive],
+    key: Symbol(),
+  }));
+  const before = uniqueRows(previous);
+  const after = uniqueRows(next);
+  const previousObjects = previous.map(({ item }) => toRaw(item));
+  const nextObjects = next.map(({ item }) => toRaw(item));
+  const used: Record<symbol, boolean> = Object.create(null);
+  for (const row of next) {
+    const match = after[row.identity] && before[row.identity];
+    if (match && row.id) {
+      row.key = match.key;
+      continue;
+    }
+    const survivor = previous[previousObjects.indexOf(toRaw(row.item))];
+    if (survivor && !used[survivor.key] && survivor.id === row.id) {
+      row.key = survivor.key;
+      used[row.key] = true;
+      continue;
+    }
+    // Without a supplied ID, only accept an unchanged clone whose display
+    // identity was unique in both snapshots and whose original has gone.
+    if (match && !nextObjects.includes(toRaw(match.item)) && match.quote.every((value, i) => Object.is(value, row.quote[i]))) {
+      row.key = match.key;
+    }
+  }
+  return next;
+});
+
+const rows = computed(() => {
+  const arr = accounts.value;
   if (curTab.value === "Watchlist") {
-    return arr.filter((x) => x.watched !== false);
+    return arr.filter(({ item }) => item.watched !== false);
   }
   if (curTab.value === "Gainers") {
     return arr
-      .filter((x) => typeof x.changePct === "number" && Number.isFinite(x.changePct) && x.changePct > 0)
-      .slice()
-      .sort((a, b) => (b.changePct ?? 0) - (a.changePct ?? 0));
+      .filter(({ item }) => typeof item.changePct === "number" && Number.isFinite(item.changePct) && item.changePct > 0)
+      .sort((a, b) => (b.item.changePct ?? 0) - (a.item.changePct ?? 0));
   }
   if (curTab.value === "Losers") {
     return arr
-      .filter((x) => typeof x.changePct === "number" && Number.isFinite(x.changePct) && x.changePct < 0)
-      .slice()
-      .sort((a, b) => (a.changePct ?? 0) - (b.changePct ?? 0));
+      .filter(({ item }) => typeof item.changePct === "number" && Number.isFinite(item.changePct) && item.changePct < 0)
+      .sort((a, b) => (a.item.changePct ?? 0) - (b.item.changePct ?? 0));
   }
   return arr;
 });
@@ -178,37 +227,23 @@ function onRowSelect(payload: J3AssetRowSelectPayload): void {
   emit("select", payload);
 }
 
-function accountKey(item: J3WatchlistItem): string {
-  return item.id ? `id:${item.id}` : JSON.stringify([item.code, item.name, item.subtitle, item.currency, item.initials]);
-}
-
-const rows = computed(() => {
-  // Count before filtering. A different account can enter the same slot on the next quote.
-  const counts: Record<string, number> = Object.create(null);
-  for (const item of cleanItems.value) {
-    const key = accountKey(item);
-    counts[key] = (counts[key] ?? 0) + 1;
-  }
-  return visibleItems.value.map((item) => {
-    const key = accountKey(item);
-    return { item, key: counts[key] === 1 ? key : Symbol() };
-  });
-});
-
 // Moving a keyed DOM node during sorting can blur it. Only restore the surviving
 // button, and leave focus alone if it moved to another control during the patch.
 const rowsEl = ref<HTMLElement | null>(null);
 let focusedRow: HTMLElement | null = null;
 onBeforeUpdate(() => {
-  const active = rowsEl.value?.ownerDocument.activeElement;
-  focusedRow = active instanceof HTMLElement && active.parentElement === rowsEl.value ? active : null;
+  const root = rowsEl.value?.getRootNode() as Document | ShadowRoot | undefined;
+  const active = root?.activeElement;
+  focusedRow = active?.localName === "button" && active.parentElement === rowsEl.value ? active as HTMLElement : null;
 });
 onUpdated(() => {
   const button = focusedRow;
   focusedRow = null;
-  if (button && rowsEl.value?.contains(button) && button.ownerDocument.activeElement === button.ownerDocument.body) {
-    button.focus({ preventScroll: true });
-  }
+  if (!button || !rowsEl.value?.contains(button)) return;
+  const root = button.getRootNode() as Document | ShadowRoot;
+  const doc = button.ownerDocument;
+  if (doc.activeElement !== doc.body || (root !== doc && root.activeElement)) return;
+  button.focus({ preventScroll: true });
 });
 
 function getRootAttrs(baseClass: unknown, internal?: Record<string, unknown>): Record<string, unknown> {
