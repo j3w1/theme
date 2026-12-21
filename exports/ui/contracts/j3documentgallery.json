@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "package": {
+    "name": "@j3w1/ui",
+    "version": "5.0.0-alpha.0"
+  },
+  "version": "5.0.0-alpha.0",
+  "component": {
+    "id": "j3documentgallery",
+    "name": "J3DocumentGallery",
+    "import": "@j3w1/ui",
+    "group": "Documents and media > Files",
+    "props": {
+      "items": {
+        "type": "readonly J3DocumentGalleryItem[]",
+        "required": false
+      },
+      "selected": {
+        "type": "readonly string[]",
+        "required": false
+      },
+      "view": {
+        "type": "\"grid\" | \"list\"",
+        "required": false,
+        "default": "grid"
+      },
+      "height": {
+        "type": "number",
+        "required": false,
+        "default": 420
+      },
+      "label": {
+        "type": "string",
+        "required": false,
+        "default": "Document gallery"
+      },
+      "loading": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "error": {
+        "type": "string",
+        "required": false
+      },
+      "selectable": {
+        "type": "boolean | \"all\"",
+        "required": false
+      }
+    },
+    "slots": {},
+    "events": {
+      "update:selected": {
+        "payload": [
+          "ids: string[]"
+        ]
+      },
+      "update:view": {
+        "payload": [
+          "view: J3DocumentCardView"
+        ]
+      },
+      "open": {
+        "payload": [
+          "item: J3DocumentGalleryItem"
+        ]
+      },
+      "bulk": {
+        "payload": [
+          "payload: J3DocumentGalleryBulkPayload"
+        ]
+      },
+      "retry": {
+        "payload": []
+      }
+    },
+    "methods": {},
+    "tokens": [
+      "--color-v5-data-rule",
+      "--color-v5-heading",
+      "--color-v5-line",
+      "--color-v5-raised",
+      "--color-v5-subtle",
+      "--v5-size-gutter",
+      "--v5-size-hair",
+      "--v5-size-space-10",
+      "--v5-size-space-6",
+      "--v5-size-space-8",
+      "--v5-type-font-caption"
+    ],
+    "purpose": "Browse, filter and multi-select hundreds of documents in grid or list view using virtual scrolling and lazy thumbnails.",
+    "usage": "Arrow keys move across cards, Space toggles selection and Enter opens the focused document. Virtual windowing keeps 500+ cards responsive inside J3ScrollArea.",
+    "onPhones": "The virtual grid uses fewer columns. Selection actions wrap as whole controls.",
+    "doAndDont": {
+      "do": [],
+      "dont": []
+    },
+    "states": [
+      "Grid view · multi-select",
+      "List view",
+      "Loading",
+      "Error"
+    ],
+    "related": [
+      "j3filebrowser",
+      "j3documentcard",
+      "j3thumbnail"
+    ],
+    "change": null,
+    "keyboard": "Tab moves across the filter J3SearchField, Type and Status J3Select triggers, grid/list J3Segmented control, any active bulk selection actions (Compare selected and Clear), the J3ScrollArea viewport when rows overflow, and the rendered document cards. Inside the gallery grid, ArrowLeft, ArrowRight, ArrowUp and ArrowDown move focus across cards while scrolling the viewport; Enter opens the focused document and Space toggles selection.",
+    "accessibility": "Wraps a toolbar (J3SearchField with live match count, Type and Status J3Select filters, and grid/list J3Segmented switcher), an optional polite bulk-action bar (role status showing the selected count, Compare selected disabled until two or more records are chosen, and Clear), a virtualized J3ScrollArea window (border color.v5.data-rule on color.v5.raised with always-visible scrollbar gutter and ResizeObserver column/row calculation supporting 500+ documents), a J3EmptyState when no documents match, and a footer summary inside J3Card. Loading renders a two-line J3Skeleton and error renders J3ErrorState with a Retry button emitting retry. Selection follows the provider and defaults to on for content.",
+    "docsUrl": "https://j3w1.github.io/theme/components/j3documentgallery/",
+    "markdownUrl": "https://j3w1.github.io/theme/components/j3documentgallery.md"
+  }
+}
