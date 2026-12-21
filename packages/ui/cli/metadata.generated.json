@@ -121,6 +121,11 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3DataTable",
+      "id": "j3datatable",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3DatePicker",
       "id": "j3datepicker",
       "import": "@j3w1/ui"
@@ -191,6 +196,11 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3FilterBar",
+      "id": "j3filterbar",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3Gauge",
       "id": "j3gauge",
       "import": "@j3w1/ui"
@@ -243,6 +253,11 @@
     {
       "name": "J3Match",
       "id": "j3match",
+      "import": "@j3w1/ui"
+    },
+    {
+      "name": "J3Menu",
+      "id": "j3menu",
       "import": "@j3w1/ui"
     },
     {
@@ -398,6 +413,11 @@
     {
       "name": "J3Switch",
       "id": "j3switch",
+      "import": "@j3w1/ui"
+    },
+    {
+      "name": "J3Table",
+      "id": "j3table",
       "import": "@j3w1/ui"
     },
     {
@@ -1683,6 +1703,18 @@
     "j3-currency-coin-mark--sgd",
     "j3-currency-coin-mark--usd",
     "j3-data-row",
+    "j3-data-table",
+    "j3-data-table--interactive",
+    "j3-data-table-bulk",
+    "j3-data-table-bulk-count",
+    "j3-data-table-filters",
+    "j3-data-table-page-btn",
+    "j3-data-table-page-gap",
+    "j3-data-table-page-numbers",
+    "j3-data-table-pagination",
+    "j3-data-table-pagination--more",
+    "j3-data-table-table",
+    "j3-data-table-toolbar",
     "j3-date-picker",
     "j3-date-picker-cal",
     "j3-date-picker-chevron",
@@ -1838,6 +1870,7 @@
     "j3-file-input-size",
     "j3-file-input-status",
     "j3-file-input-text",
+    "j3-filter-bar",
     "j3-fin-empty",
     "j3-fin-empty-cap",
     "j3-fin-empty-title",
@@ -1932,6 +1965,18 @@
     "j3-log-viewer-window",
     "j3-match",
     "j3-match-text",
+    "j3-menu",
+    "j3-menu-count",
+    "j3-menu-divider",
+    "j3-menu-icon",
+    "j3-menu-item",
+    "j3-menu-item--danger",
+    "j3-menu-keys",
+    "j3-menu-label",
+    "j3-menu-list",
+    "j3-menu-popup",
+    "j3-menu-submenu",
+    "j3-menu-trigger-label",
     "j3-message-bubble",
     "j3-message-bubble--grouped",
     "j3-message-bubble--own",
@@ -2285,6 +2330,17 @@
     "j3-switch",
     "j3-switch-thumb",
     "j3-switch-track",
+    "j3-table",
+    "j3-table--skeleton",
+    "j3-table--stack",
+    "j3-table-column-set",
+    "j3-table-empty-row",
+    "j3-table-numeric",
+    "j3-table-skeleton-cell",
+    "j3-table-sort-btn",
+    "j3-table-sort-btn--numeric",
+    "j3-table-sr",
+    "j3-table-wrap",
     "j3-tabs",
     "j3-tabs-count",
     "j3-tabs-ink",

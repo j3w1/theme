@@ -94,6 +94,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3AppBar: 22 * 1024, // measured 19931 B (+10 % = 21925 B, next KiB; composes J3Tooltip, J3Popover -> J3ScrollArea + J3Button + J3Icon)
   J3Disclosure: 3 * 1024, // measured 2291 B (+10 % = 2521 B, next KiB)
   J3Tree: 10 * 1024, // measured 8616 B (+10 % = 9478 B, next KiB; composes J3Icon and matchRuns)
+  J3Menu: 23 * 1024, // measured 20938 B in hosted clean-install-proof (single import, gzip 9; exact-head run cited in PR #465; #274, +10 % = 23031.8 B, next KiB; opens through J3Popover and uses J3Button, J3Icon and J3Kbd)
   J3Panel: 18 * 1024, // measured 16463 B in hosted clean-install-proof (job 156705224896 on fc2da4d4; +10 % = 18109.3 B, next KiB; includes J3PageHeader's J3Badge -> J3Button + J3Icon and v-j3-scroll)
   J3Card: 11 * 1024, // measured 9990 B in hosted clean-install-proof (job 156705224896 on fc2da4d4; +10 % = 10989.0 B, next KiB; includes J3PageHeader's J3Badge and J3Skeleton)
   // C3 components (C3 coordinator).
@@ -127,6 +128,9 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   // C4 components (C4 coordinator).
   J3MessageBubble: 15 * 1024, // measured 13404 B (+10 % = 14745 B, next KiB): includes J3Button, J3Icon, J3LoadingIndicator, J3Status, J3Tooltip, modal focus trap
   J3MessageList: 30 * 1024, // measured 27680 B in hosted CI 50705695234 (+10 % = 30448 B, next KiB): includes J3MessageBubble, J3ScrollArea, J3Checkbox, J3Skeleton, J3LoadingIndicator, built-in measured windowing (A57)
+  J3Table: 24 * 1024, // hosted clean-install-proof (run 50741242414) measured 21714 B (+10 % = 23886 B, next KiB; composes J3ScrollArea, J3Money, J3ErrorState)
+  J3DataTable: 38 * 1024, // hosted clean-install-proof (run 50741242414) measured 34876 B (+10 % = 38364 B, next KiB; composes J3Table, J3Button, J3Checkbox, J3SearchField, J3Select, J3TextField, J3Switch, J3Match)
+  J3FilterBar: 19 * 1024, // hosted clean-install-proof (run 50741242414) measured 17639 B (+10 % = 19403 B, next KiB; composes J3SearchField, J3Tabs, J3Button)
   // C5 components (C5 coordinator).
   J3PlatformMark: 33 * 1024, // measured 30444 B (+10 % = 33489 B, next KiB): includes the full v1.38 brand artwork register (brand-paths.json + reference outlines + platform stroke paths), A40 app-scoped brand registry, root SVG validator, and J3Icon grid fallback
   J3BarcodeLabel: 11 * 1024, // measured 9724 B (+10 % = 10697 B, next KiB): includes zero-dependency CODE128 auto encoder, pHYs PNG dpi writer, SVG recorder and local logo crop
@@ -612,6 +616,7 @@ export default defineConfig({
       <J3AppBar brand="j3w1 / app" app-version="Dev v4.0" :bottom-tabs="false"><template #actions><J3Button variant="tertiary" icon="search" aria-label="Search" /></template></J3AppBar>
       <J3Disclosure label="Shipment details" :open="false" @update:open="(open: boolean) => open"><p>18 labels · 2 cartons</p></J3Disclosure>
       <J3Tree label="Evidence" model-value="draft" :expanded="['release']" :items="[{ id: 'release', label: 'Release notes', children: [{ id: 'draft', label: 'draft.md' }] }, 'checks.json']" @update:model-value="(value: string | number) => value" @update:expanded="(keys: Array<string | number>) => keys" @select="(item: unknown) => item" />
+      <J3Menu label="File" :items="[{ label: 'Rename', value: 'rename', icon: 'edit', keys: ['F2'] }, '-', { label: 'Delete', value: 'delete', danger: true }]" @select="(item) => item.label" />
       <J3Panel compact :height="80" label="Log" scroll-key="panel-log"><template #header><h2>Log</h2></template><p>Line</p><template #footer><button type="button">Review</button></template></J3Panel>
       <J3Card href="#shipments" :loading="false"><template #header><h3>Shipments</h3></template><p>Open the list</p></J3Card>
       <J3Panel title="Packing list" description="2 rows" :count="5"><template #actions><button type="button">Refresh</button></template><p>Labels</p></J3Panel>
@@ -642,6 +647,9 @@ export default defineConfig({
       <J3Banner state="danger" title="Save failed" message="Reconnect and try again." details="503" retry closable @retry="() => undefined" @close="() => undefined" />
       <J3Toast state="busy" title="Uploading tarball" :progress="68" :duration="5000" closable @close="() => undefined" />
       <J3Toast state="error" title="Upload timed out." retry closable @retry="() => undefined" @close="() => undefined" />
+      <J3Table label="Order totals" :columns="[{ key: 'id', label: 'Order' }, { key: 'total', label: 'Total', numeric: true, money: true }]" :rows="[{ id: 'R14', total: 1240 }]" :show-numbers="false" :loading="false" error="" @retry="() => undefined" />
+      <J3DataTable label="Orders" :columns="[{ key: 'id', label: 'Order', filter: 'text' }, { key: 'group', label: 'Group', filter: ['Ops', 'Docs'] }, { key: 'count', label: 'Items', numeric: true }]" :rows="[{ id: 'R14', group: 'Ops', count: 18 }, { id: 'R15', group: 'Docs', count: 8 }]" filterable select-rows :selected="['R14']" :page-size="2" @bulk="(ids: Array<string | number>) => ids.length" />
+      <J3FilterBar model-value="" label="Find a shipment" :filters="['All', 'Open', 'Failed']" active="All" @clear="() => undefined" />
       <!-- C5 components (C5 coordinator). -->
       <J3PlatformMark platform="aliwangwang" />
       <J3PlatformMark name="telegram" :size="20" :brand="true" />
@@ -764,6 +772,7 @@ import { J3_APP_BAR_VERSION_KEY } from "@j3w1/ui";
 import type { J3AppBarFit, J3AppBarProps, J3AppBarSlots, J3AppBarVersionContext } from "@j3w1/ui";
 import type { J3DisclosureProps, J3DisclosureVariant } from "@j3w1/ui";
 import type { J3TreeItem, J3TreeOption, J3TreeProps } from "@j3w1/ui";
+import type { J3MenuDivider, J3MenuEntry, J3MenuItem, J3MenuProps } from "@j3w1/ui";
 import type { J3PanelProps } from "@j3w1/ui";
 import type { J3CardProps } from "@j3w1/ui";
 // C3 components: one import type statement each (C3 coordinator).
@@ -791,6 +800,7 @@ import type { J3ListRowProps } from "@j3w1/ui";
 import type { J3ActivityRowProps } from "@j3w1/ui";
 import type { J3SparklineEvents, J3SparklineProps, J3SparklineType } from "@j3w1/ui";
 import type { J3GaugeItem, J3GaugeProps, J3LatencyProps, J3StackBarItem, J3StackBarProps } from "@j3w1/ui";
+import type { J3DataTableEvents, J3DataTableProps, J3FilterBarEvents, J3FilterBarProps, J3TableColumn, J3TableEvents, J3TableProps, J3TableRow, J3TableSort, J3TableSortDirection } from "@j3w1/ui";
 // C5 components: one import type statement each (C5 coordinator).
 import { registerMarks, type J3MarkInput, type J3PlatformMarkProps } from "@j3w1/ui";
 import type { J3BarcodeError, J3BarcodeLabelKind, J3BarcodeLabelMethods, J3BarcodeLabelProps, J3BarcodeLanguage, J3BarcodeSymbology } from "@j3w1/ui";
@@ -1024,6 +1034,14 @@ export const treeItem: J3TreeItem = treeOption;
 export const treeProps: J3TreeProps = { label: "Evidence", items: [treeItem, "checks.json"], modelValue: "draft", expanded: ["release"], query: "draft", selectable: false };
 // @ts-expect-error J3Tree expanded is a readonly array of string | number keys.
 export const badTreeExpanded: J3TreeProps = { expanded: "release" };
+export const menuDivider: J3MenuDivider = { divider: true };
+export const menuItem: J3MenuItem = { label: "Rename", value: "rename", icon: "edit", keys: ["F2"], disabled: false, danger: false };
+export const menuEntries: J3MenuEntry[] = [menuItem, "-", menuDivider, "Plain"];
+export const menuProps: J3MenuProps = { label: "Actions", items: menuEntries, variant: "secondary", open: false, disabled: false };
+// @ts-expect-error J3Menu needs its items.
+export const missingMenuItems: J3MenuProps = { label: "Actions" };
+// @ts-expect-error J3Menu variant follows J3Button levels.
+export const badMenuVariant: J3MenuProps = { items: [], variant: "ghost" };
 export const panelProps: J3PanelProps = { compact: true, height: "40vh", label: "Log", scrollKey: "log", count: 5 };
 // @ts-expect-error J3Panel height is a number of pixels or a CSS length.
 export const panelHeight: J3PanelProps = { height: true };
@@ -1154,6 +1172,22 @@ export const badGaugeMax: J3GaugeProps = { max: "100%" };
 export const latencyProps: J3LatencyProps = { label: "Sync API", value: 148, max: 500, items: [122, 135, 181], selectable: false };
 // @ts-expect-error J3Latency max is a number.
 export const badLatencyMax: J3LatencyProps = { max: "500ms" };
+export const tableSortDirection: J3TableSortDirection = "desc";
+export const tableSort: J3TableSort = { key: "id", direction: tableSortDirection };
+export const tableColumn: J3TableColumn = { key: "amount", label: "Amount", numeric: true, money: true, filter: "text", sortable: true, fill: false };
+export const tableRow: J3TableRow = { id: "R14", amount: 1240, disabled: false };
+export const tableProps: J3TableProps = { columns: [tableColumn], rows: [tableRow], columnSet: [tableRow], label: "Ledger", showNumbers: true, loading: false, error: "", empty: "No records", selected: ["R14"], stack: false, selectable: true };
+export type TableEventsCheck = [J3TableEvents, J3DataTableEvents, J3FilterBarEvents];
+// @ts-expect-error J3Table showNumbers is a boolean.
+export const badTableNumbers: J3TableProps = { showNumbers: "yes" };
+export const dataTableProps: J3DataTableProps = { columns: [tableColumn], rows: [tableRow], label: "Orders", filterable: true, query: "", filters: { amount: "" }, sort: tableSort, selectRows: true, selected: ["R14"], bulkLabel: "Apply", pageSize: 10, showNumbers: false, stack: false };
+// @ts-expect-error J3DataTable sort direction is asc or desc only.
+export const badDataTableSort: J3DataTableProps = { sort: { key: "id", direction: "up" } };
+// @ts-expect-error J3DataTable pageSize is a number.
+export const badDataTablePageSize: J3DataTableProps = { pageSize: "10" };
+export const filterBarProps: J3FilterBarProps = { modelValue: "", label: "Find a shipment", filters: ["All", "Open", { label: "Failed", value: "failed" }], active: "All", count: 3, selectable: true };
+// @ts-expect-error J3FilterBar modelValue is a string.
+export const badFilterBarModel: J3FilterBarProps = { modelValue: 42 };
 // C5 components: props checks (C5 coordinator).
 export const platformMarkProps: J3PlatformMarkProps = { platform: "aliwangwang", name: "telegram", size: 20, brand: true, selectable: false };
 export const markInput: J3MarkInput = { svg: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/></svg>', color: "#ffa2a7" };
