@@ -14,7 +14,7 @@ import { pathToFileURL } from "node:url";
 import { PNG } from "pngjs";
 import { assertVisualBrowser, assertVisualEnvironment, pixelDifference, visualClock, visualOptions, visualSystem } from "../ci/visual.mjs";
 import {
-  captureFacts, checkOutput, chooseCropMargin, compareValues, cropBox, declaredProps, driveOf, evaluateZeroMarginPaint, holderWidth, judge, KIT_MOTION_CSS, kitProps,
+  captureFacts, checkOutput, chooseCropMargin, collectZeroMarginPaintSnapshot, compareValues, cropBox, declaredProps, driveOf, evaluateZeroMarginPaint, holderWidth, judge, KIT_MOTION_CSS, kitProps,
   loadComponent, loadPreviousSummary, MARGIN, matrixName, MEASURED_STYLE_PROPERTIES, NOT_COMPARABLE_OVERFLOW, notComparableFor, parseArgs, profileName, profiles, readReference,
   rectDeltas, Refusal, runnerClassOf, scrollerContentSize, splitInputs, fixtureInputs, REFERENCE_SHA256, repoRoot, summarizeRasterOnly,
   summarizeShiftCompares, summaryMarkdown, targetOf, wholePixelShift,
@@ -263,127 +263,8 @@ function crop(rect, viewport, side, margin = MARGIN) {
   return box.clip;
 }
 
-/**
- * Collects the A141 zero-margin paint containment snapshot for a live top-layer popover panel and its subtree.
- * Non-painting boxes (display: none, visibility: hidden, or empty transparent/borderless/shadowless/outlineless
- * non-replaced hit-target boxes such as J3Popover's sheet scrim) are flagged `paints: false`.
- */
-async function inspectZeroMarginPaint(page, selector) {
-  return page.evaluate(sel => {
-    const root = document.querySelector(sel);
-    if (!root) throw new Error(`Zero-margin paint check: ${sel} not found`);
-    const rootStyle = getComputedStyle(root);
-    const rootBefore = getComputedStyle(root, "::before").content;
-    const rootAfter = getComputedStyle(root, "::after").content;
-    const rr = root.getBoundingClientRect();
-    const panelRect = { left: rr.left, top: rr.top, right: rr.right, bottom: rr.bottom };
-    const PAINT_TAGS = new Set([
-      "svg", "path", "circle", "ellipse", "rect", "line", "polyline", "polygon", "text", "tspan", "use", "image",
-      "img", "picture", "canvas", "video", "audio", "iframe", "embed", "object", "input", "textarea", "select",
-      "button", "hr",
-    ]);
-    const isTransparent = c => !c || c === "transparent" || c === "rgba(0, 0, 0, 0)";
-    const clipsAxis = ov => ov !== "visible";
-    const paddingBoxOf = el => {
-      const b = el.getBoundingClientRect();
-      if (el instanceof HTMLElement) {
-        return {
-          left: b.left + el.clientLeft,
-          top: b.top + el.clientTop,
-          right: b.left + el.clientLeft + el.clientWidth,
-          bottom: b.top + el.clientTop + el.clientHeight,
-        };
-      }
-      return { left: b.left, top: b.top, right: b.right, bottom: b.bottom };
-    };
-    const descendants = [];
-    for (const el of root.querySelectorAll("*")) {
-      const style = getComputedStyle(el);
-      const beforeContent = getComputedStyle(el, "::before").content;
-      const afterContent = getComputedStyle(el, "::after").content;
-      const tag = el.localName.toLowerCase();
-      const label = `${tag}${el.id ? `#${el.id}` : ""}${[...el.classList].slice(0, 2).map(c => `.${c}`).join("")}`;
-      const visible = style.display !== "none" && style.visibility !== "hidden" &&
-        el.checkVisibility({ checkVisibilityCSS: true, checkOpacity: false });
-      if (!visible) {
-        descendants.push({ label, paints: false });
-        continue;
-      }
-      const hasDirectText = [...el.childNodes].some(n => n.nodeType === Node.TEXT_NODE && n.textContent.trim().length > 0);
-      const hasBorder = ["borderTopWidth", "borderRightWidth", "borderBottomWidth", "borderLeftWidth"]
-        .some(prop => parseFloat(style[prop]) > 0);
-      const paints = PAINT_TAGS.has(tag) || hasDirectText || !isTransparent(style.backgroundColor) ||
-        style.backgroundImage !== "none" || hasBorder || style.boxShadow !== "none" ||
-        style.outlineStyle !== "none" || beforeContent !== "none" || afterContent !== "none";
-      if (!paints) {
-        descendants.push({ label, paints: false });
-        continue;
-      }
-      const r = el.getBoundingClientRect();
-      let left = r.left;
-      let top = r.top;
-      let right = r.right;
-      let bottom = r.bottom;
-      const escapes = style.position === "fixed" || el.matches(":popover-open");
-      let clippedX = false;
-      let clippedY = false;
-      if (!escapes) {
-        for (let anc = el.parentElement; anc; anc = anc.parentElement) {
-          const as = getComputedStyle(anc);
-          const box = paddingBoxOf(anc);
-          if (clipsAxis(as.overflowX)) {
-            left = Math.max(left, box.left);
-            right = Math.min(right, box.right);
-            if (box.left >= panelRect.left - 0.01 && box.right <= panelRect.right + 0.01) clippedX = true;
-          }
-          if (clipsAxis(as.overflowY)) {
-            top = Math.max(top, box.top);
-            bottom = Math.min(bottom, box.bottom);
-            if (box.top >= panelRect.top - 0.01 && box.bottom <= panelRect.bottom + 0.01) clippedY = true;
-          }
-          if (anc === root) break;
-        }
-      }
-      if (right < left) right = left;
-      if (bottom < top) bottom = top;
-      let scrollOverflowsOutsidePanel = false;
-      if (el instanceof HTMLElement) {
-        if (style.overflowX === "visible" && !clippedX && r.left + el.clientLeft + el.scrollWidth > panelRect.right + 0.01) {
-          scrollOverflowsOutsidePanel = true;
-        }
-        if (style.overflowY === "visible" && !clippedY && r.top + el.clientTop + el.scrollHeight > panelRect.bottom + 0.01) {
-          scrollOverflowsOutsidePanel = true;
-        }
-      }
-      descendants.push({
-        label,
-        paints: true,
-        clippedByPanel: clippedX && clippedY,
-        paintedRect: { left, top, right, bottom },
-        scrollOverflowsOutsidePanel,
-        boxShadow: style.boxShadow,
-        outlineStyle: style.outlineStyle,
-        beforeContent,
-        afterContent,
-      });
-    }
-    return {
-      popoverOpen: root.matches(":popover-open"),
-      boxShadow: rootStyle.boxShadow,
-      outlineStyle: rootStyle.outlineStyle,
-      beforeContent: rootBefore,
-      afterContent: rootAfter,
-      overflowX: rootStyle.overflowX,
-      overflowY: rootStyle.overflowY,
-      clientWidth: root.clientWidth,
-      clientHeight: root.clientHeight,
-      scrollWidth: root.scrollWidth,
-      scrollHeight: root.scrollHeight,
-      rect: panelRect,
-      descendants,
-    };
-  }, selector);
-}
+/** Collects the A141 zero-margin paint containment snapshot via parity-lib's shared DOM collector (a1.1). */
+const inspectZeroMarginPaint = (page, selector) => page.evaluate(collectZeroMarginPaintSnapshot, selector);
 
 const shot = (page, clip) => page.screenshot({ clip, animations: "disabled", caret: "hide", scale: "device" });
 
@@ -541,7 +422,9 @@ async function captureV138(browser, { origin, reference, fonts, component, state
       }
       return null;
     }, v138Selector);
-    // Check recorded reference request failures BEFORE classifying viewport overflow so HTTP/blocked failures are never swallowed (#267 a3.3).
+    // Inspect zero-margin paint containment BEFORE requestsClean so no request failure during that await can be
+    // swallowed by a subsequent CropOverflow classification (#267 a3.3, #520 a1.7).
+    const zeroMarginSnap = openedViaTrigger ? await inspectZeroMarginPaint(page, v138Selector) : null;
     requestsClean("v1.38");
     let png = null;
     let png0 = null;
@@ -549,7 +432,10 @@ async function captureV138(browser, { origin, reference, fonts, component, state
     let overflow4 = null;
     let outOfBounds4 = null;
     if (openedViaTrigger) {
-      zeroMargin = evaluateZeroMarginPaint(await inspectZeroMarginPaint(page, v138Selector));
+      zeroMargin = evaluateZeroMarginPaint(zeroMarginSnap, {
+        expectedRect: result.rect,
+        placementWhole: placement.whole === true,
+      });
       const box4 = cropBox(result.rect, result.viewport, MARGIN);
       if (zeroMargin.eligible) {
         png0 = await shot(page, crop(result.rect, result.viewport, "v138", 0));
@@ -600,7 +486,10 @@ export async function mountFixtureInPage(page, { component, state, copy, at, scr
   }
 }
 
-async function captureKit(browser, { origin, fonts, component, state, profile, at, scroller, copy, width, breakKitBorder, declared, openedViaTrigger = false, v138ZeroMargin = null }) {
+async function captureKit(browser, {
+  origin, fonts, component, state, profile, at, scroller, copy, width, breakKitBorder, declared,
+  openedViaTrigger = false, v138ZeroMargin = null, v138HasPng4 = true, v138Overflow4 = null, v138OutOfBounds4 = null, v138Viewport = null,
+}) {
   const ctx = await context(browser, profile, origin);
   const blocked = [];
   const served = new Set();
@@ -682,8 +571,15 @@ async function captureKit(browser, { origin, fonts, component, state, profile, a
     if (result.rect.x !== placed.x || result.rect.y !== placed.y) {
       throw new Error(`Kit root moved from ${placed.x}, ${placed.y} to ${result.rect.x}, ${result.rect.y} after placement`);
     }
-    const zeroMargin = openedViaTrigger ? evaluateZeroMarginPaint(await inspectZeroMarginPaint(page, state.kit)) : null;
+    const zeroMarginSnap = openedViaTrigger ? await inspectZeroMarginPaint(page, state.kit) : null;
+    requestsClean("Kit");
+    const zeroMargin = openedViaTrigger ? evaluateZeroMarginPaint(zeroMarginSnap, { expectedRect: result.rect }) : null;
     const cropMargin = chooseCropMargin({ openedViaTrigger, v138ZeroMargin, kitZeroMargin: zeroMargin });
+    // Classify deferred v1.38 4 px reference overflow/out-of-bounds BEFORE attempting kit crop (#520 a1.7).
+    if (cropMargin !== 0 && !v138HasPng4) {
+      if (v138Overflow4) throw new CropOverflow("v138", v138Overflow4);
+      throw new Error(`The crop ${JSON.stringify(v138OutOfBounds4?.clip)} leaves the ${v138Viewport?.width} x ${v138Viewport?.height} viewport`);
+    }
     const png = await shot(page, crop(result.rect, result.viewport, "kit", cropMargin));
     requestsClean("Kit");
     return { ...result, png, cropMargin, ...(zeroMargin ? { zeroMargin } : {}), root, holder: { ...holder, given: width }, blocked, fonts: [...served].sort() };
@@ -756,6 +652,7 @@ async function run(argv) {
             origin, fonts, component, state, profile, at: { x: v138.rect.x, y: v138.rect.y }, scroller: v138.scroller, copy: v138.copy,
             width: holderWidth(component, v138.widths), breakKitBorder: options.breakKitBorder, declared,
             openedViaTrigger: v138.openedViaTrigger, v138ZeroMargin: v138.zeroMargin,
+            v138HasPng4: Boolean(v138.png), v138Overflow4: v138.overflow4, v138OutOfBounds4: v138.outOfBounds4, v138Viewport: v138.viewport,
           });
           if (kit.cropMargin !== 0 && !v138.png) {
             if (v138.overflow4) throw new CropOverflow("v138", v138.overflow4);

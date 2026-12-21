@@ -794,29 +794,37 @@ describe("J3Menu", () => {
     expect(dangerFocusColor).toBe("var(--color-v5-danger)");
   });
 
-  it("A133: J3Menu parity declares v138Open on example, drops the A55.3 exclusion, and marks hover/disabled touch captures not-comparable", async () => {
+  it("A133/A145: J3Menu parity declares v138Open on example, drops the A55.3 exclusion, and records both touch not-comparable groups", async () => {
     const parityHref = pathToFileURL(path.join(pkgRoot, "tests/parity/j3menu.mjs")).href;
     const paritySpec = ((await import(/* @vite-ignore */ parityHref)) as {
       default: {
         states: Record<string, { v138Open?: { trigger: string; selector?: string; whenHidden?: boolean } }>;
-        allow: Array<{ id?: string; kind?: string; reason?: string; scope?: Record<string, unknown> }>;
+        allow: Array<{ id?: string; kind?: string; reason?: string; removalTrigger?: string | number; scope?: Record<string, unknown> }>;
       };
     }).default;
     expect(paritySpec.states.example?.v138Open?.trigger).toBeTruthy();
     expect(paritySpec.allow.some(e => e.id === "a47-2-example-w412-no-reference")).toBe(false);
-    const nc = paritySpec.allow.find(e => e.id === "a133-touch-sheet-vs-static");
-    expect(nc?.kind).toBe("not-comparable");
-    expect(nc?.reason).toBe("not comparable: kit phone sheet vs v1.38 static specimen (A133)");
-    expect(nc?.scope).toEqual({ states: ["hover", "disabled"], widths: [412], touch: [true] });
+    const ncStatic = paritySpec.allow.find(e => e.id === "a133-touch-sheet-vs-static");
+    expect(ncStatic?.kind).toBe("not-comparable");
+    expect(ncStatic?.reason).toBe("not comparable: kit phone sheet vs v1.38 static specimen (A133)");
+    expect(ncStatic?.removalTrigger).toBe("permanent");
+    expect(ncStatic?.scope).toEqual({ states: ["hover", "disabled"], widths: [412], touch: [true] });
+
+    const ncFollowup = paritySpec.allow.find(e => e.id === "a145-example-touch-sheet-followup");
+    expect(ncFollowup?.kind).toBe("not-comparable");
+    expect(ncFollowup?.reason).toBe("not comparable: kit sheet lacks v1.38's phone filter field and width (A145), follow-up #517");
+    expect(ncFollowup?.removalTrigger).toBe(517);
+    expect(ncFollowup?.scope).toEqual({ states: ["example"], widths: [412], touch: [true] });
 
     const exclusions = JSON.parse(readFileSync(path.join(pkgRoot, "tests/parity/j3menu-exclusions.json"), "utf8"));
     expect(exclusions.component).toBe("j3menu");
-    expect(exclusions.totalNonMatrixComparable).toBe(40);
+    expect(exclusions.totalNonMatrixComparable).toBe(60);
     expect(exclusions.countedAsPassing).toBe(0);
-    expect(exclusions.groups.map((g: { status: string; count: number; countedAsPassing: boolean }) => ({
-      status: g.status, count: g.count, countedAsPassing: g.countedAsPassing,
+    expect(exclusions.groups.map((g: { id: string; status: string; count: number; removalTrigger: string | number; countedAsPassing: boolean }) => ({
+      id: g.id, status: g.status, count: g.count, removalTrigger: g.removalTrigger, countedAsPassing: g.countedAsPassing,
     }))).toEqual([
-      { status: "not comparable", count: 40, countedAsPassing: false },
+      { id: "a133-touch-sheet-vs-static", status: "not comparable", count: 40, removalTrigger: "permanent", countedAsPassing: false },
+      { id: "a145-example-touch-sheet-followup", status: "not comparable", count: 20, removalTrigger: 517, countedAsPassing: false },
     ]);
   });
 

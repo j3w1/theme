@@ -291,7 +291,7 @@ test.describe("touch", () => {
   test("J3Menu opens as a bottom sheet over the P1 scrim on phones (coarse pointer) and matches v1.38/P1 sheet and row values (A133)", verification({
     component: "j3menu", category: "reflow",
     states: ["open", "closed", "focus-visible", "disabled", "danger"], variants: ["sheet"],
-    note: "Chromium 412x915 touch/coarse-pointer emulation (A133 / A47.2): asserts J3Menu opens as a bottom sheet (data-sheet, no data-attach join) with v1.38/P1 sheet edges, 1 px control frame, 0 px radius, 8/12/12/12 px padding, max-height calc(915 - 12) px, D-055 backdrop dim, compact 24 px item rows with v1.38 rest/focus-visible/danger/38%-disabled values (and no hover lift on disabled), and closes on a tap on the dim scrim.",
+    note: "Chromium 412x915 touch/coarse-pointer emulation (A133 / A47.2): asserts J3Menu opens as a bottom sheet (data-sheet, no data-attach join) with exact v1.38/P1 sheet edges, 1 px control frame, 0 px radius, 8/12/12/12 px padding, max-height calc(915 - 12) px, D-055 backdrop dim, compact 24 px item rows with v1.38 rest/focus-visible/danger/38%-disabled idle values, and closes on a tap on the dim scrim.",
   }), async ({ page }) => {
     const root = await fixture(page);
     const size = await page.evaluate(() => ({ width: document.documentElement.clientWidth, height: document.documentElement.clientHeight }));
@@ -303,10 +303,10 @@ test.describe("touch", () => {
     await expect(panel).toHaveAttribute("data-sheet", "");
     await expect(panel).not.toHaveAttribute("data-attach", /.*/);
     const box = await panel.evaluate(el => el.getBoundingClientRect().toJSON());
-    expect(Math.round(box.left)).toBe(0);
+    expect(box.left).toBe(0);
     expect(box.width).toBe(Math.min(size.width, 38 * 16));
-    expect(Math.round(box.right)).toBe(size.width);
-    expect(Math.round(box.bottom)).toBe(size.height);
+    expect(box.right).toBe(size.width);
+    expect(box.bottom).toBe(size.height);
     expect(await styleOf(panel, [
       "background-color", "border-top-width", "border-right-width", "border-bottom-width", "border-left-width",
       "border-top-color", "border-radius", "padding-top", "padding-right", "padding-bottom", "padding-left",
