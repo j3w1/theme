@@ -6,7 +6,7 @@ import {
   type J3SidebarNavCaption, type J3SidebarNavEntry, type J3SidebarNavEvents, type J3SidebarNavGroup,
   type J3SidebarNavItem, type J3SidebarNavProps, type J3SidebarNavSlots, type J3SidebarNavValue,
 } from "../metadata/sidebar-nav";
-import { useSidebarMemory, useSidebarScrollMemory } from "../primitives/memory";
+import { useSidebarScrollMemory } from "../primitives/memory";
 import { routeLink } from "../primitives/route-link";
 import { useAreaKey } from "../primitives/scroll-keys";
 import { vJ3Scroll } from "../scroll";
@@ -93,11 +93,42 @@ const openBranch = () => {
 };
 openBranch();
 
+interface RouteLike {
+  href?: unknown;
+  fullPath?: unknown;
+  path?: unknown;
+}
+
+const routerCurrentRoute = (): {
+  router: { resolve?: (to: unknown) => { href?: unknown } | null | undefined };
+  route: RouteLike;
+} | null => {
+  const router = instance?.appContext.config.globalProperties.$router as {
+    resolve?: (to: unknown) => { href?: unknown } | null | undefined;
+    currentRoute?: { value?: RouteLike } | RouteLike;
+  } | undefined;
+  if (!router || typeof router !== "object") return null;
+  const raw = router.currentRoute;
+  const route: RouteLike | undefined = raw && typeof raw === "object"
+    ? ("value" in raw ? (raw as { value?: RouteLike }).value : (raw as RouteLike))
+    : undefined;
+  return route && typeof route === "object" ? { router, route } : null;
+};
+
+const routerRouteKey = (): string | null => {
+  const cur = routerCurrentRoute();
+  if (!cur) return null;
+  const { route } = cur;
+  if (typeof route.fullPath === "string" && route.fullPath) return route.fullPath;
+  if (typeof route.path === "string" && route.path) return route.path;
+  if (typeof route.href === "string" && route.href) return route.href;
+  return null;
+};
+
 // Memory by scrollKey only (A8): the scroll position through the same keys and history memory as J3ScrollArea,
 // and the open groups beside it under the same key. Without a scrollKey nothing is kept.
 const key = useAreaKey(() => props.scrollKey ?? "", () => {
   scrollMemory.reread();
-  groupMemory.read();
   if (!restore(true)) {
     pendingRestore = null;
     resetOpen();
@@ -106,8 +137,13 @@ const key = useAreaKey(() => props.scrollKey ?? "", () => {
     void nextTick(reveal);
   }
 }, () => scrollMemory.save());
-const scrollMemory = useSidebarScrollMemory(key, root, undefined, undefined, () => current.value);
-const groupMemory = useSidebarMemory(key);
+const routeSignal = () => {
+  const dest = current.value;
+  const route = routerRouteKey();
+  return `${typeof dest}:${dest == null ? "" : String(dest)}\0${route ?? ""}`;
+};
+const scrollMemory = useSidebarScrollMemory(key, root, undefined, undefined, routeSignal);
+const groupMemory = scrollMemory.sidebar;
 const currentStored = (): J3SidebarNavValue | null => (current.value == null ? null : current.value);
 let mounted = false;
 let skipNextCurrent = false;
@@ -258,23 +294,10 @@ const resolveHrefUrl = (href?: string): string | null => {
   }
 };
 
-interface RouteLike {
-  href?: unknown;
-  fullPath?: unknown;
-  path?: unknown;
-}
-
 const routerCurrentHref = (): string | null => {
-  const router = instance?.appContext.config.globalProperties.$router as {
-    resolve?: (to: unknown) => { href?: unknown } | null | undefined;
-    currentRoute?: { value?: RouteLike } | RouteLike;
-  } | undefined;
-  if (!router || typeof router !== "object") return null;
-  const raw = router.currentRoute;
-  const route: RouteLike | undefined = raw && typeof raw === "object"
-    ? ("value" in raw ? (raw as { value?: RouteLike }).value : (raw as RouteLike))
-    : undefined;
-  if (!route || typeof route !== "object") return null;
+  const cur = routerCurrentRoute();
+  if (!cur) return null;
+  const { router, route } = cur;
   if (typeof route.href === "string" && route.href) return route.href;
   const loc = typeof route.fullPath === "string" && route.fullPath
     ? route.fullPath

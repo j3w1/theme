@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { mount } from "@vue/test-utils";
@@ -395,6 +395,9 @@ it("promotes a fallback pre-release scroll snapshot to history.state once its en
   expect(history.state["j3:scroll:promote/reload"]).toEqual({ top: 80, left: 0 });
 
   history.pushState({ page: "B" }, "", "#f4-b");
+  await nav.setProps({ modelValue: "profile" });
+  await nextTick();
+  await nextTick();
   nav.get("nav").element.scrollTop = 140;
   await nav.get("nav").trigger("scroll");
   await nextTick();
@@ -1159,6 +1162,372 @@ it("keeps entry A at 80 after a same-URL copied-state push with route update, pr
 
   await runCase(J3SidebarNav, "src");
   const BuiltNav = await loadBuiltSidebarNav("a16-f2");
+  if (BuiltNav) {
+    await runCase(BuiltNav, "dist");
+  }
+});
+
+it("preserves known entry A across a History-only skip-back/forward journey from unidentified B (A101 / a17 Finding 1)", async () => {
+  const runCase = async (Comp: typeof J3SidebarNav, tag: string, unmountInPopBeforeMount: boolean) => {
+    const key = `a18/f1-${tag}`;
+    history.pushState({ page: "C" }, "", `#a18-f1-${tag}-c`);
+    let unmountOnPop: (() => void) | null = null;
+    let jumped!: Promise<void>;
+    if (unmountInPopBeforeMount) {
+      jumped = new Promise<void>((resolve) => {
+        const onPop = () => {
+          if (!unmountOnPop) return;
+          window.removeEventListener("popstate", onPop);
+          unmountOnPop();
+          resolve();
+        };
+        window.addEventListener("popstate", onPop);
+      });
+    }
+
+    const nav = mount(Comp, {
+      props: { groups, modelValue: "overview", scrollKey: key },
+      attachTo: document.body,
+    });
+    await nextTick();
+    await nextTick();
+    nav.get("nav").element.scrollTop = 30;
+    await nav.get("nav").trigger("scroll");
+    await nextTick();
+    expect(history.state[`j3:scroll:${key}`]).toEqual({ top: 30, left: 0 });
+
+    // Push A with a modelValue update and save A=80.
+    history.pushState({ page: "A" }, "", `#a18-f1-${tag}-a`);
+    await nav.setProps({ modelValue: "profile" });
+    await nextTick();
+    await nextTick();
+    nav.get("nav").element.scrollTop = 80;
+    await nav.get("nav").trigger("scroll");
+    await nextTick();
+    expect(history.state[`j3:scroll:${key}`]).toEqual({ top: 80, left: 0 });
+
+    // Silently push B at a different URL, set B=150 before any scroll event, then skip back with history.go(-2).
+    history.pushState({ page: "B" }, "", `#a18-f1-${tag}-b`);
+    await nextTick();
+    await nextTick();
+    nav.get("nav").element.scrollTop = 150;
+
+    if (unmountInPopBeforeMount) {
+      unmountOnPop = () => nav.unmount();
+    } else {
+      jumped = new Promise<void>((resolve) => window.addEventListener("popstate", () => resolve(), { once: true }));
+    }
+    history.go(-2);
+    await jumped;
+    await nextTick();
+    await nextTick();
+
+    const active = unmountInPopBeforeMount
+      ? mount(Comp, { props: { groups, modelValue: "overview", scrollKey: key }, attachTo: document.body })
+      : nav;
+    if (unmountInPopBeforeMount) {
+      await nextTick();
+      await nextTick();
+    }
+    expect(history.state.page).toBe("C");
+    expect(active.get("nav").element.scrollTop).toBe(30);
+    expect(history.state[`j3:scroll:${key}`]).toEqual({ top: 30, left: 0 });
+
+    // Forward to A must restore and keep A=80 (never 150 from unidentified B).
+    const fwdA = new Promise<void>((resolve) => window.addEventListener("popstate", () => resolve(), { once: true }));
+    history.forward();
+    await fwdA;
+    await nextTick();
+    await nextTick();
+    expect(history.state.page).toBe("A");
+    expect(active.get("nav").element.scrollTop).toBe(80);
+    expect(history.state[`j3:scroll:${key}`]).toEqual({ top: 80, left: 0 });
+
+    // Forward to silent B must restore 0 and leave B tokenless with no scroll record.
+    const fwdB = new Promise<void>((resolve) => window.addEventListener("popstate", () => resolve(), { once: true }));
+    history.forward();
+    await fwdB;
+    await nextTick();
+    await nextTick();
+    expect(history.state.page).toBe("B");
+    expect(active.get("nav").element.scrollTop).toBe(0);
+    expect(history.state["j3:entry"]).toBeUndefined();
+    expect(history.state[`j3:scroll:${key}`]).toBeUndefined();
+    active.unmount();
+  };
+
+  await runCase(J3SidebarNav, "src-retained", false);
+  await runCase(J3SidebarNav, "src-unmount", true);
+  const BuiltNav = await loadBuiltSidebarNav("a18-f1");
+  if (BuiltNav) {
+    await runCase(BuiltNav, "dist-retained", false);
+    await runCase(BuiltNav, "dist-unmount", true);
+  }
+});
+
+it("never mints a token, writes, or promotes on a real scroll or unrelated Vue update of an unidentified entry (A101 / a17 Finding 2)", async () => {
+  const runCase = async (Comp: typeof J3SidebarNav, tag: string) => {
+    // Subcase 2a: Real scroll on silent B must not mint j3:entry or write j3:scroll.
+    const keyScroll = `a18/f2-scroll-${tag}`;
+    history.pushState({ page: "A" }, "", `#a18-f2-scroll-${tag}-a`);
+    const nav1 = mount(Comp, {
+      props: { groups, modelValue: "overview", scrollKey: keyScroll },
+      attachTo: document.body,
+    });
+    await nextTick();
+    await nextTick();
+    nav1.get("nav").element.scrollTop = 80;
+    await nav1.get("nav").trigger("scroll");
+    await nextTick();
+    expect(history.state[`j3:scroll:${keyScroll}`]).toEqual({ top: 80, left: 0 });
+
+    history.pushState({ page: "B" }, "", `#a18-f2-scroll-${tag}-b`);
+    await nextTick();
+    await nextTick();
+    nav1.get("nav").element.scrollTop = 150;
+    await nav1.get("nav").trigger("scroll");
+    await nextTick();
+    expect(history.state["j3:entry"]).toBeUndefined();
+    expect(history.state[`j3:scroll:${keyScroll}`]).toBeUndefined();
+
+    const back1 = new Promise<void>((resolve) => window.addEventListener("popstate", () => resolve(), { once: true }));
+    history.back();
+    await back1;
+    await nextTick();
+    await nextTick();
+    expect(nav1.get("nav").element.scrollTop).toBe(80);
+    expect(history.state[`j3:scroll:${keyScroll}`]).toEqual({ top: 80, left: 0 });
+
+    const fwd1 = new Promise<void>((resolve) => window.addEventListener("popstate", () => resolve(), { once: true }));
+    history.forward();
+    await fwd1;
+    await nextTick();
+    await nextTick();
+    expect(nav1.get("nav").element.scrollTop).toBe(0);
+    expect(history.state["j3:entry"]).toBeUndefined();
+    expect(history.state[`j3:scroll:${keyScroll}`]).toBeUndefined();
+
+    // A second real scroll after traversing onto unidentified B also writes nothing.
+    nav1.get("nav").element.scrollTop = 175;
+    await nav1.get("nav").trigger("scroll");
+    await nextTick();
+    expect(history.state["j3:entry"]).toBeUndefined();
+    expect(history.state[`j3:scroll:${keyScroll}`]).toBeUndefined();
+    nav1.unmount();
+
+    // Subcase 2b: Unrelated Vue update (landmark label change) on silent B is not identification.
+    const keyLabel = `a18/f2-label-${tag}`;
+    history.pushState({ page: "A" }, "", `#a18-f2-label-${tag}-a`);
+    const nav2 = mount(Comp, {
+      props: { groups, modelValue: "overview", label: "Initial", scrollKey: keyLabel },
+      attachTo: document.body,
+    });
+    await nextTick();
+    await nextTick();
+    nav2.get("nav").element.scrollTop = 80;
+    await nav2.get("nav").trigger("scroll");
+    await nextTick();
+    expect(history.state[`j3:scroll:${keyLabel}`]).toEqual({ top: 80, left: 0 });
+
+    history.pushState({ page: "B" }, "", `#a18-f2-label-${tag}-b`);
+    await nav2.setProps({ label: "Renamed landmark" });
+    await nextTick();
+    await nextTick();
+    nav2.get("nav").element.scrollTop = 150;
+
+    const back2 = new Promise<void>((resolve) => window.addEventListener("popstate", () => resolve(), { once: true }));
+    history.back();
+    await back2;
+    await nextTick();
+    await nextTick();
+    expect(nav2.get("nav").element.scrollTop).toBe(80);
+    expect(history.state[`j3:scroll:${keyLabel}`]).toEqual({ top: 80, left: 0 });
+
+    const fwd2 = new Promise<void>((resolve) => window.addEventListener("popstate", () => resolve(), { once: true }));
+    history.forward();
+    await fwd2;
+    await nextTick();
+    await nextTick();
+    expect(nav2.get("nav").element.scrollTop).toBe(0);
+    expect(history.state["j3:entry"]).toBeUndefined();
+    expect(history.state[`j3:scroll:${keyLabel}`]).toBeUndefined();
+    nav2.unmount();
+  };
+
+  await runCase(J3SidebarNav, "src");
+  const BuiltNav = await loadBuiltSidebarNav("a18-f2");
+  if (BuiltNav) {
+    await runCase(BuiltNav, "dist");
+  }
+});
+
+it("does not write or restore disclosure/current memory on an unidentified entry (A101 / a17 Finding 3)", async () => {
+  const reviewGroups: J3SidebarNavGroup[] = [
+    { id: "work", label: "Work", items: [{ label: "Overview", value: "overview" }] },
+    { id: "settings", label: "Settings", items: [{ label: "Profile", value: "profile" }] },
+  ];
+  const runCase = async (Comp: typeof J3SidebarNav, tag: string) => {
+    const key = `a18/f3-${tag}`;
+    history.pushState({ page: "A" }, "", `#a18-f3-${tag}-a`);
+    const nav = mount(Comp, {
+      props: { groups: reviewGroups, modelValue: "overview", scrollKey: key },
+      attachTo: document.body,
+    });
+    await nextTick();
+    await nextTick();
+    expect(history.state[`j3:sidebar:${key}`]).toEqual({ groups: ["/work", "/settings"], current: "overview", top: 0 });
+
+    // Silently push B at another URL with unchanged props and close the Work group.
+    history.pushState({ page: "B" }, "", `#a18-f3-${tag}-b`);
+    await nextTick();
+    await nextTick();
+    await titleOf(nav, "Work").trigger("click");
+    await nextTick();
+    expect(titleOf(nav, "Work").attributes("aria-expanded")).toBe("false");
+    expect(history.state[`j3:sidebar:${key}`]).toBeUndefined();
+    expect(history.state["j3:entry"]).toBeUndefined();
+
+    // Back to A restores A's open Work group and keeps A's token.
+    const back = new Promise<void>((resolve) => window.addEventListener("popstate", () => resolve(), { once: true }));
+    history.back();
+    await back;
+    await nextTick();
+    await nextTick();
+    expect(titleOf(nav, "Work").attributes("aria-expanded")).toBe("true");
+    expect(typeof history.state["j3:entry"]).toBe("string");
+    expect(history.state[`j3:sidebar:${key}`]).toEqual({ groups: ["/work", "/settings"], current: "overview", top: 0 });
+
+    // Forward to silent B must not restore closed Work or write any sidebar/entry key onto B.
+    const fwd = new Promise<void>((resolve) => window.addEventListener("popstate", () => resolve(), { once: true }));
+    history.forward();
+    await fwd;
+    await nextTick();
+    await nextTick();
+    expect(history.state["j3:entry"]).toBeUndefined();
+    expect(history.state[`j3:sidebar:${key}`]).toBeUndefined();
+    expect(titleOf(nav, "Work").attributes("aria-expanded")).toBe("true");
+
+    // Closing Work again after traversing to unidentified B also writes nothing.
+    await titleOf(nav, "Work").trigger("click");
+    await nextTick();
+    expect(history.state["j3:entry"]).toBeUndefined();
+    expect(history.state[`j3:sidebar:${key}`]).toBeUndefined();
+    nav.unmount();
+  };
+
+  await runCase(J3SidebarNav, "src");
+  const BuiltNav = await loadBuiltSidebarNav("a18-f3");
+  if (BuiltNav) {
+    await runCase(BuiltNav, "dist");
+  }
+});
+
+it("identifies a pushed entry from a supported $router.currentRoute update even when modelValue stays unchanged (A101 / a17 Finding 4)", async () => {
+  const runCase = async (Comp: typeof J3SidebarNav, tag: string) => {
+    const key = `a18/f4-${tag}`;
+    const currentRoute = ref({ fullPath: "/a", path: "/a" });
+    const $router = {
+      currentRoute,
+      resolve: (to: string | { path?: string }) => ({ href: typeof to === "string" ? to : (to.path ?? "") }),
+      push: () => Promise.resolve(undefined),
+    };
+    history.pushState({ page: "A" }, "", `/a18-f4-${tag}-a`);
+    const nav = mount(Comp, {
+      props: { groups, modelValue: "overview", scrollKey: key },
+      attachTo: document.body,
+      global: { config: { globalProperties: { $router } } },
+    });
+    await nextTick();
+    await nextTick();
+    nav.get("nav").element.scrollTop = 80;
+    await nav.get("nav").trigger("scroll");
+    await nextTick();
+    expect(history.state[`j3:scroll:${key}`]).toEqual({ top: 80, left: 0 });
+
+    // Push B and update $router.currentRoute.fullPath while keeping modelValue on "overview".
+    history.pushState({ page: "B" }, "", `/a18-f4-${tag}-b`);
+    currentRoute.value = { fullPath: "/b", path: "/b" };
+    await nextTick();
+    await nextTick();
+    nav.get("nav").element.scrollTop = 150;
+    nav.unmount();
+    expect(typeof history.state["j3:entry"]).toBe("string");
+    expect(history.state[`j3:scroll:${key}`]).toEqual({ top: 150, left: 0 });
+
+    // Remount on B restores 150, and closing a group on B persists on B without affecting A.
+    const verify = mount(Comp, {
+      props: { groups, modelValue: "overview", scrollKey: key },
+      attachTo: document.body,
+      global: { config: { globalProperties: { $router } } },
+    });
+    await nextTick();
+    await nextTick();
+    expect(verify.get("nav").element.scrollTop).toBe(150);
+    await titleOf(verify, "Settings").trigger("click");
+    await nextTick();
+    expect(history.state[`j3:sidebar:${key}`]).toEqual({ groups: ["/workspace"], current: "overview", top: 0 });
+
+    // Back to A restores A=80 and A's open Settings group.
+    const back = new Promise<void>((resolve) => window.addEventListener("popstate", () => resolve(), { once: true }));
+    history.back();
+    await back;
+    currentRoute.value = { fullPath: "/a", path: "/a" };
+    await nextTick();
+    await nextTick();
+    expect(verify.get("nav").element.scrollTop).toBe(80);
+    expect(history.state[`j3:scroll:${key}`]).toEqual({ top: 80, left: 0 });
+    expect(titleOf(verify, "Settings").attributes("aria-expanded")).toBe("true");
+    verify.unmount();
+  };
+
+  await runCase(J3SidebarNav, "src");
+  const BuiltNav = await loadBuiltSidebarNav("a18-f4");
+  if (BuiltNav) {
+    await runCase(BuiltNav, "dist");
+  }
+});
+
+it("documents both History-only identification signals (saved entry token and route update) and restores a token-bearing entry on remount without a route update (A101 / a17 Finding 5)", async () => {
+  const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
+  const pageText = JSON.parse(readFileSync(path.join(rootDir, "packages/ui/src/metadata/page-text.json"), "utf8"));
+  const usage: string = pageText.components.j3sidebarnav.usage;
+  const uiMetadata = readFileSync(path.join(rootDir, "scripts/lib/ui-metadata.mjs"), "utf8");
+  const sidebarBlock = uiMetadata.slice(uiMetadata.indexOf('name: "J3SidebarNav"'), uiMetadata.indexOf('name: "J3Splitter"'));
+
+  for (const [label, text] of [["page-text.json", usage], ["scripts/lib/ui-metadata.mjs", sidebarBlock]] as const) {
+    expect(text, `${label} mentions saved entry token`).toMatch(/saved entry token/i);
+    expect(text, `${label} mentions route update`).toMatch(/route update/i);
+    expect(text, `${label} links #452`).toContain("#452");
+  }
+
+  const runCase = async (Comp: typeof J3SidebarNav, tag: string) => {
+    const key = `a18/f5-${tag}`;
+    history.pushState({ page: "A" }, "", `#a18-f5-${tag}-a`);
+    const first = mount(Comp, {
+      props: { groups, modelValue: "overview", scrollKey: key },
+      attachTo: document.body,
+    });
+    await nextTick();
+    await nextTick();
+    first.get("nav").element.scrollTop = 80;
+    await first.get("nav").trigger("scroll");
+    await nextTick();
+    expect(typeof history.state["j3:entry"]).toBe("string");
+    first.unmount();
+
+    // Remount on the same token-bearing entry with no route update restores 80.
+    const second = mount(Comp, {
+      props: { groups, modelValue: "overview", scrollKey: key },
+      attachTo: document.body,
+    });
+    await nextTick();
+    await nextTick();
+    expect(second.get("nav").element.scrollTop).toBe(80);
+    second.unmount();
+  };
+
+  await runCase(J3SidebarNav, "src");
+  const BuiltNav = await loadBuiltSidebarNav("a18-f5");
   if (BuiltNav) {
     await runCase(BuiltNav, "dist");
   }

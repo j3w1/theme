@@ -829,10 +829,13 @@ it("keeps saved disclosure intent across a delayed-data remount in both controll
 
 it("binds the pre-release scroll snapshot to the departing entry on traversal plus unmount in the same update", async () => {
   // Listener registered AFTER mount (unmounts after useEntry's traverse queues post-flush restore).
+  const route1 = ref({ fullPath: "/overview", path: "/overview" });
+  const router1 = { currentRoute: route1 };
   history.pushState({ page: "overview" }, "", "#a5-3-overview");
   const nav1 = mount(J3SidebarNav, {
     props: { groups, modelValue: "overview", scrollKey: "traverse/unmount-after" },
     attachTo: document.body,
+    global: { config: { globalProperties: { $router: router1 } } },
   });
   await nextTick();
   await nextTick();
@@ -842,6 +845,9 @@ it("binds the pre-release scroll snapshot to the departing entry on traversal pl
   expect(history.state["j3:scroll:traverse/unmount-after"]).toEqual({ top: 80, left: 0 });
 
   history.pushState({ page: "account" }, "", "#a5-3-account");
+  route1.value = { fullPath: "/account", path: "/account" };
+  await nextTick();
+  await nextTick();
   nav1.get("nav").element.scrollTop = 140;
   await nav1.get("nav").trigger("scroll");
   await nextTick();
@@ -877,6 +883,8 @@ it("binds the pre-release scroll snapshot to the departing entry on traversal pl
   verify1.unmount();
 
   // Listener registered BEFORE mount (unmounts before useEntry's traverse even runs).
+  const route2 = ref({ fullPath: "/overview2", path: "/overview2" });
+  const router2 = { currentRoute: route2 };
   history.pushState({ page: "overview2" }, "", "#a5-3-overview-2");
   let unmountBefore: (() => void) | null = null;
   const done2 = new Promise<void>((resolve) => {
@@ -891,6 +899,7 @@ it("binds the pre-release scroll snapshot to the departing entry on traversal pl
   const nav2 = mount(J3SidebarNav, {
     props: { groups, modelValue: "overview", scrollKey: "traverse/unmount-before" },
     attachTo: document.body,
+    global: { config: { globalProperties: { $router: router2 } } },
   });
   await nextTick();
   await nextTick();
@@ -899,6 +908,9 @@ it("binds the pre-release scroll snapshot to the departing entry on traversal pl
   await nextTick();
 
   history.pushState({ page: "account2" }, "", "#a5-3-account-2");
+  route2.value = { fullPath: "/account2", path: "/account2" };
+  await nextTick();
+  await nextTick();
   nav2.get("nav").element.scrollTop = 140;
   await nav2.get("nav").trigger("scroll");
   await nextTick();

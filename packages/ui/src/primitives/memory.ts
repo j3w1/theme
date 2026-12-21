@@ -243,19 +243,21 @@ function useEntry<T>(
   return { state: value, stored, save, read, restore: () => save(parse(null)) };
 }
 
+const parseSidebar = (data: unknown): Sidebar => {
+  const item = record(data) ? data : {};
+  return {
+    groups: Array.isArray(item.groups) ? item.groups.filter((g): g is string => typeof g === "string") : [],
+    current: typeof item.current === "string" || finite(item.current) ? item.current : null,
+    top: finite(item.top) ? item.top : 0,
+  };
+};
+
 // id may be a string or a function. A string id always prefixes `j3:sidebar:${id}` (including an empty string,
 // leaving string calls unchanged). A function id is resolved on every read and write, and an empty function
 // result ("") resolves to "" so nothing is read or kept (J3SidebarNav passes its held scrollKey, so its open
 // groups follow the same key as its scroll position).
 export function useSidebarMemory(id: string | (() => string), routerKey?: () => string) {
-  return useEntry<Sidebar>(typeof id === "string" ? `j3:sidebar:${id}` : () => (id() ? `j3:sidebar:${id()}` : ""), (data) => {
-    const item = record(data) ? data : {};
-    return {
-      groups: Array.isArray(item.groups) ? item.groups.filter((g): g is string => typeof g === "string") : [],
-      current: typeof item.current === "string" || finite(item.current) ? item.current : null,
-      top: finite(item.top) ? item.top : 0,
-    };
-  }, routerKey, true);
+  return useEntry<Sidebar>(typeof id === "string" ? `j3:sidebar:${id}` : () => (id() ? `j3:sidebar:${id()}` : ""), parseSidebar, routerKey, true);
 }
 
 // onApply lets a caller tell that scroll event apart from one the reader caused.
@@ -424,11 +426,23 @@ export function useSidebarScrollMemory(
     top: record(data) && finite(data.top) ? data.top : 0,
     left: record(data) && finite(data.left) ? data.left : 0,
   });
-  const keyOf = () => (typeof id === "string" ? `j3:scroll:${id}` : (id() ? `j3:scroll:${id()}` : ""));
+  const rawId = () => (typeof id === "string" ? id : id());
+  const keyOf = () => {
+    const k = rawId();
+    return typeof id === "string" ? `j3:scroll:${k}` : (k ? `j3:scroll:${k}` : "");
+  };
+  const sidebarKeyOf = () => {
+    const k = rawId();
+    return typeof id === "string" ? `j3:sidebar:${k}` : (k ? `j3:sidebar:${k}` : "");
+  };
   const value = shallowRef<Position>(parse(null));
   const stored = shallowRef(false);
+  const sidebarState = shallowRef<Sidebar>(parseSidebar(null));
+  const sidebarStored = shallowRef(false);
   let mounted = false;
   let traversing = false;
+  let entryIdentified = false;
+  let selfDispatch = false;
   let lastRoute = routeKey?.();
   let seen: RetainedTarget | null = null;
   const seenObj = new WeakSet<object>();
@@ -447,6 +461,10 @@ export function useSidebarScrollMemory(
   };
   const ownerOf = ([ref, owner]: RetainedTarget): object =>
     owner === ref.state ? (latest(owner) as object) : owner;
+  const isActiveEntry = (entry: RetainedTarget | null): boolean =>
+    !!navApi() || (entryIdentified && !!entry && sameEntry(entry[0], true));
+  const canCapture = (entry: RetainedTarget): boolean =>
+    !!navApi() || (entryIdentified && history.length === entry[0].len && !sameEntry(entry[0], false, false));
   const track = (key: string, token?: string, recordVisit = true): readonly [unknown, object, string] => {
     const state = history.state;
     const [owner, field] = cacheAddress(key, state, routerKey);
@@ -461,79 +479,135 @@ export function useSidebarScrollMemory(
   const flushOther = () => {
     if (pending.size && !isPendingCurrent()) flush();
   };
-  const queueWrite = (key: string, clean: Position, owner: object, field: string, freshToken?: string) => {
+  let snapshot = () => {};
+  let retarget: (atPushTime: boolean) => void = () => {};
+  let syncTarget = () => {};
+  let capture: (hasStored: boolean) => Position | undefined = () => undefined;
+  const queueWrite = (storageKey: string, clean: unknown, owner: object, field: string, urgent: boolean, freshToken?: string) => {
     flushOther();
     const state = history.state;
     const writable = state == null || record(state);
     const token = !navApi() && writable ? (freshToken ?? tokenOf(state) ?? nextToken()) : undefined;
     if (!pending.size) pendingEntry = snapshotEntry();
     if (token) pending.set(ENTRY_TOKEN, [token, owner, ""]);
-    pending.set(key, [clean, owner, field]);
-    schedule(false);
-    track(key, token);
+    pending.set(storageKey, [clean, owner, field]);
+    schedule(urgent);
+    const sKey = keyOf();
+    if (sKey) {
+      track(sKey, token);
+      syncTarget();
+    }
   };
-  let snapshot = () => {};
-  let retarget: (atPushTime: boolean) => void = () => {};
-  let capture: (hasStored: boolean) => Position | undefined = () => undefined;
+  const notify = (detail: string) => {
+    selfDispatch = true;
+    try {
+      window.dispatchEvent(new CustomEvent(changed, { detail }));
+    } finally {
+      selfDispatch = false;
+    }
+  };
   const enterPush = (key: string, atPushTime: boolean) => {
     flushOther();
     traversing = false;
+    entryIdentified = true;
+    const gKey = sidebarKeyOf();
     if (navApi()) {
       const [state] = track(key);
       stored.value = record(state) && record(state[key]);
+      sidebarStored.value = !!gKey && record(state) && record(state[gKey]);
       retarget(atPushTime);
       return;
     }
     const state = history.state;
-    const copied = record(state) && (ENTRY_TOKEN in state || key in state);
+    const copied = record(state) && (ENTRY_TOKEN in state || key in state || (!!gKey && gKey in state));
     const tok = copied ? nextToken() : undefined;
     if (copied) {
       const [owner] = cacheAddress(key, state, routerKey);
       if (!pending.size) pendingEntry = snapshotEntry();
       pending.set(ENTRY_TOKEN, [tok, owner, ""]);
       if (key in state) pending.set(key, [undefined, owner, ""]);
+      if (gKey && gKey in state) pending.set(gKey, [undefined, owner, ""]);
       schedule(true);
     }
     track(key, tok);
     stored.value = false;
+    sidebarStored.value = false;
     retarget(atPushTime);
   };
-  function read(fromTraverse = false) {
+  function read(fromTraverse = false, fromRoute = false) {
     const key = keyOf();
+    const gKey = sidebarKeyOf();
     if (!mounted) return;
     if (!key) {
       stored.value = false;
       value.value = parse(null);
+      sidebarStored.value = false;
+      sidebarState.value = parseSidebar(null);
       seen = null;
       traversing = false;
+      entryIdentified = false;
       return;
     }
     const state = history.state;
     const [owner, field] = cacheAddress(key, state, routerKey);
+    const [gOwner, gField] = gKey ? cacheAddress(gKey, state, routerKey) : [owner, ""];
     const waiting = pending.get(key);
+    const gWaiting = gKey ? pending.get(gKey) : undefined;
     const cached = fallback.get(owner)?.get(field);
+    const gCached = gKey ? fallback.get(gOwner)?.get(gField) : undefined;
     const persisted = record(state) ? state[key] : undefined;
-    const identified = !!navApi() || !fromTraverse || !!tokenOf(state) || cached !== undefined || record(persisted);
+    const gPersisted = gKey && record(state) ? state[gKey] : undefined;
+    const hasOwnData = !!tokenOf(state) || cached !== undefined || gCached !== undefined || record(persisted) || record(gPersisted);
+    const identified = !!navApi()
+      || fromRoute
+      || hasOwnData
+      || (!fromTraverse && (!seen || (entryIdentified && sameEntry(seen[0], true))));
+    entryIdentified = identified;
     if (identified) traversing = false;
     track(key, undefined, identified);
     if (!identified) {
       stored.value = false;
       value.value = parse(null);
+      sidebarStored.value = false;
+      sidebarState.value = parseSidebar(null);
       return;
     }
     if (waiting && isPendingCurrent()) {
       stored.value = waiting[0] !== undefined;
       value.value = parse(waiting[0] ?? null);
+    } else {
+      const raw = cached !== undefined ? cached : persisted;
+      stored.value = record(raw);
+      value.value = parse(raw ?? null);
+      // Promote a document-cache fallback into history.state once this same entry is active and writable,
+      // so snapshots saved while departing the entry survive a full reload.
+      if (cached !== undefined && (state == null || record(state))) {
+        if (json(persisted) !== json(value.value)) queueWrite(key, value.value, owner, field, false);
+        else fallback.get(owner)?.delete(field);
+      }
+    }
+    if (!gKey) {
+      sidebarStored.value = false;
+      sidebarState.value = parseSidebar(null);
       return;
     }
-    const raw = cached !== undefined ? cached : persisted;
-    stored.value = record(raw);
-    value.value = parse(raw ?? null);
-    // Promote a document-cache fallback into history.state once this same entry is active and writable,
-    // so snapshots saved while departing the entry survive a full reload.
-    if (cached !== undefined && (state == null || record(state))) {
-      if (json(persisted) !== json(value.value)) queueWrite(key, value.value, owner, field);
-      else fallback.get(owner)?.delete(field);
+    if (gWaiting && isPendingCurrent()) {
+      sidebarStored.value = gWaiting[0] !== undefined;
+      sidebarState.value = parseSidebar(gWaiting[0] ?? null);
+    } else {
+      const gRaw = gCached !== undefined ? gCached : gPersisted;
+      sidebarStored.value = record(gRaw);
+      sidebarState.value = parseSidebar(gRaw ?? null);
+      const liveState = history.state;
+      if (gCached !== undefined && (liveState == null || record(liveState))) {
+        const [liveOwner, liveField] = cacheAddress(gKey, liveState, routerKey);
+        const livePersisted = record(liveState) ? liveState[gKey] : undefined;
+        if (json(livePersisted) !== json(sidebarState.value)) queueWrite(gKey, sidebarState.value, liveOwner, liveField, true);
+        else {
+          fallback.get(gOwner)?.delete(gField);
+          fallback.get(liveOwner)?.delete(liveField);
+        }
+      }
     }
   }
   function save(next: Position, freshToken?: string) {
@@ -543,22 +617,46 @@ export function useSidebarScrollMemory(
     const [, owner, field] = track(key, freshToken);
     stored.value = true;
     value.value = clean;
-    queueWrite(key, clean, owner, field, freshToken);
-    window.dispatchEvent(new CustomEvent(changed, { detail: key }));
+    queueWrite(key, clean, owner, field, false, freshToken);
+    notify(key);
+  }
+  function saveSidebar(next: Sidebar) {
+    const gKey = sidebarKeyOf();
+    if (!mounted || !gKey) return;
+    if (!navApi() && !inPopstate && routeKey?.() !== lastRoute) syncPush(false);
+    if (!isActiveEntry(seen)) {
+      if (!navApi()) entryIdentified = false;
+      return;
+    }
+    const clean = parseSidebar(next);
+    const [gOwner, gField] = cacheAddress(gKey, history.state, routerKey);
+    sidebarStored.value = true;
+    sidebarState.value = clean;
+    queueWrite(gKey, clean, gOwner, gField, true);
+    notify(gKey);
+  }
+  function readSidebar() {
+    if (!mounted) return;
+    if (!navApi() && !inPopstate && routeKey?.() !== lastRoute) {
+      syncPush(true);
+      return;
+    }
+    read();
   }
   function saveFor(dest: RetainedTarget, next: Position) {
     const key = keyOf();
     if (!mounted || !key || traversing) return;
     const clean = parse(next);
-    if (!inPopstate && sameEntry(dest[0], true)) {
+    if (!inPopstate && isActiveEntry(dest)) {
       save(clean);
       return;
     }
     // If dest refers to the active entry (e.g. an unobserved push followed by Back to dest),
     // the DOM offset cannot be confirmed as belonging to dest, so do not overwrite it.
     if (sameEntry(dest[0], false, false)) return;
-    // Without the Navigation API, never write history.state or overwrite dest on an unidentified silent push.
-    if (!navApi() && !isVisited()) return;
+    // Without the Navigation API, never capture/write for an unidentified entry, after an
+    // unobserved push changed history.length, or onto an unvisited entry.
+    if (!navApi() && (!canCapture(dest) || !isVisited())) return;
     flushOther();
     remember(ownerOf(dest), dest[2], clean);
   }
@@ -574,37 +672,46 @@ export function useSidebarScrollMemory(
     keep(window, json([key, from.key]));
     if (navigationType ? navigationType !== "traverse" : !visit(currentKey)) enterPush(key, true);
   };
-  function syncPush() {
+  function syncPush(allowKeep = true) {
+    if (navApi() || !mounted) return;
+    if (inPopstate) {
+      if (allowKeep) queueMicrotask(() => syncPush(true));
+      return;
+    }
     const nextRoute = routeKey?.();
     const routeChanged = nextRoute !== lastRoute;
     lastRoute = nextRoute;
-    if (navApi() || inPopstate || !mounted) return;
     const key = keyOf();
     if (!key || !seen) return;
-    if (traversing) {
-      if (routeChanged) {
-        traversing = false;
-        read();
-      }
+    if (!routeChanged) {
+      if (entryIdentified && !sameEntry(seen[0], true)) entryIdentified = false;
       return;
     }
-    if (sameEntry(seen[0], true, true, !routeChanged) || visit(rawToken())) return;
-    keep(ownerOf(seen), seen[2]);
+    if (traversing) {
+      traversing = false;
+      read(false, true);
+      return;
+    }
+    if (sameEntry(seen[0], true, true, false) || visit(rawToken())) return;
+    if (allowKeep && entryIdentified && history.length <= seen[0].len + 1) keep(ownerOf(seen), seen[2]);
     enterPush(key, false);
   }
   const traverse = () => {
-    if (!navApi() && !traversing && seen && !sameEntry(seen[0]) && !sameEntry(seen[0], false, false)) {
+    if (!navApi() && !traversing && seen && canCapture(seen)) {
       keep(ownerOf(seen), seen[2]);
     }
     traversing = !navApi();
     read(true);
   };
   const sync = (event: Event) => {
-    if ((event as CustomEvent).detail === keyOf()) read();
+    if (selfDispatch) return;
+    const detail = (event as CustomEvent).detail;
+    if (detail === keyOf() || (detail && detail === sidebarKeyOf())) read();
   };
   const onShow = () => read();
   const events: readonly [string, EventListener][] = [[changed, sync], ["popstate", traverse], ["pageshow", onShow]];
   let navTarget: Navigation | undefined;
+  if (routeKey) watch(routeKey, () => syncPush(true), { flush: "post" });
   onMounted(() => {
     mounted = true;
     lastRoute = routeKey?.();
@@ -619,7 +726,7 @@ export function useSidebarScrollMemory(
     navTarget = undefined;
   });
   onActivated(() => read());
-  onUpdated(() => syncPush());
+  onUpdated(() => syncPush(true));
   onMounted(() => watch(target, (next, _, cleanup) => {
     if (!next) return;
     const el = next;
@@ -661,10 +768,14 @@ export function useSidebarScrollMemory(
       if (top === applied.top && left === applied.left) return;
       cancel();
       if (!fromRelease) {
-        const switched = !navApi() && !!appliedTarget && !sameEntry(appliedTarget[0], true);
+        if (!navApi() && !inPopstate && routeKey?.() !== lastRoute) syncPush(false);
+        if (!isActiveEntry(appliedTarget)) {
+          if (!navApi()) entryIdentified = false;
+          return;
+        }
         traversing = false;
-        const next = switched ? { top, left } : logicalPos(top, left);
-        save(next, switched ? nextToken() : undefined);
+        const next = logicalPos(top, left);
+        save(next);
         applied = { top, left };
         appliedState = value.value;
         appliedRef = value.value;
@@ -684,7 +795,13 @@ export function useSidebarScrollMemory(
       if (top !== applied.top || left !== applied.left || (!hasStored && (logical.top !== 0 || logical.left !== 0))) return logical;
       return undefined;
     };
-    snapshot = () => commit(true);
+    snapshot = () => {
+      if (!navApi() && !inPopstate && routeKey?.() !== lastRoute) syncPush(false);
+      commit(true);
+    };
+    syncTarget = () => {
+      appliedTarget = seen;
+    };
     retarget = (atPushTime: boolean) => {
       cancel();
       appliedTarget = seen;
@@ -705,6 +822,7 @@ export function useSidebarScrollMemory(
     cleanup(() => {
       snapshot = () => {};
       retarget = () => {};
+      syncTarget = () => {};
       capture = () => undefined;
       stop();
       cancel();
@@ -712,5 +830,9 @@ export function useSidebarScrollMemory(
       for (const type of inputs) el.removeEventListener(type, cancel);
     });
   }, { immediate: true }));
-  return Object.assign(() => save(parse(null)), { reread: () => read(), save: () => snapshot() });
+  return Object.assign(() => save(parse(null)), {
+    reread: () => read(),
+    save: () => snapshot(),
+    sidebar: { state: sidebarState, stored: sidebarStored, save: saveSidebar, read: readSidebar },
+  });
 }

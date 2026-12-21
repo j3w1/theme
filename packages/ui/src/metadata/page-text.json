@@ -2879,7 +2879,7 @@
       "name": "J3SidebarNav",
       "group": "Navigation > App shell",
       "purpose": "Navigate a set of destinations with one current item.",
-      "usage": "Use items for a flat list or groups for nested sections. Give groups stable IDs. Links follow href. The model updates before select returns the original item. Use the item slot for custom content. Browsers without the Navigation API remember scroll per entry only when the entry is identified by the app's route; the rest is tracked in #452.",
+      "usage": "Use items for a flat list or groups for nested sections. Give groups stable IDs. Links follow href. The model updates before select returns the original item. Use the item slot for custom content. Browsers without the Navigation API remember scroll and open groups per entry only when the entry is identified by its saved entry token or a route update; the rest is tracked in #452.",
       "onPhones": "Place the same navigation in a drawer with one scroll area. Share a scrollKey across layouts to keep groups and scroll position on close. Escape collapses the nearest group or closes the drawer.",
       "doAndDont": {
         "do": [
