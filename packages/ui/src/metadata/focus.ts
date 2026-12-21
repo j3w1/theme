@@ -249,6 +249,16 @@ export const focusRings = {
   J3Card: [
     { part: "The link card (href)", selector: "a.j3-card", ring: { offset: 2 } },
   ],
+  // While closed J3Dialog and J3Drawer add no page tab stop; when open the header Close button is a tertiary J3Button
+  // (2 px ring) and an overflowing body draws J3ScrollArea's -3 px ring.
+  J3Dialog: [
+    { part: "The close button (when open)", selector: "button.j3-dialog-close", ring: "J3Button" },
+    { part: "The body scroll area viewport, when the content scrolls (tabindex 0)", selector: ".j3-dialog-body > .j3-scroll-area-viewport", ring: "J3ScrollArea" },
+  ],
+  J3Drawer: [
+    { part: "The close button (when open)", selector: "button.j3-dialog-close", ring: "J3Button" },
+    { part: "The body scroll area viewport, when the content scrolls (tabindex 0)", selector: ".j3-dialog-body > .j3-scroll-area-viewport", ring: "J3ScrollArea" },
+  ],
   // C3 components (C3 coordinator).
   J3Badge: [
     { part: "A toggle badge (when pressed is set)", selector: "button.j3-badge", ring: { offset: 2 } },
@@ -452,6 +462,18 @@ export const focusRings = {
   J3ExampleFrame: [
     { part: "The Show code / Hide code toggle button", selector: "button.j3-example-frame-toggle", ring: "J3Button" },
     { part: "The Open in Playground link (when playground is set)", selector: "a.j3-example-frame-link", ring: { offset: 2 } },
+  ],
+  J3DocsSearch: [
+    { part: "The Search trigger button (opens J3CommandPalette)", selector: "button.j3-docs-search-trigger", ring: "J3Button" },
+  ],
+  J3VersionSwitch: [
+    { part: "The version switch trigger button (opens J3Menu)", selector: ".j3-popover-trigger > .j3-button", ring: "J3Button" },
+  ],
+  J3PageActions: [
+    { part: "The Copy page as Markdown button", selector: ".j3-page-actions-copy > button.j3-button", ring: "J3Button" },
+    { part: "The View as Markdown / View page toggle button", selector: "button.j3-page-actions-toggle", ring: "J3Button" },
+    { part: "The Edit on GitHub link (when editHref is set)", selector: "a.j3-page-actions-edit", ring: { offset: 2 } },
+    { part: "The Open in Playground link (when playground is set)", selector: "a.j3-page-actions-playground", ring: { offset: 2 } },
   ],
   // C4 components (C4 coordinator).
   J3MessageBubble: [
