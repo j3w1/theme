@@ -375,6 +375,19 @@ export const focusRings = {
   J3TimeRange: [
     { part: "The group's one tab stop: the chosen period, else the first enabled period", selector: 'button.j3-segmented-option[tabindex="0"]', ring: { offset: -1 } },
   ],
+  J3AssetRow: [
+    { part: "The interactive asset row button", selector: "button.j3-asset-row--interactive", ring: { offset: 2 } },
+  ],
+  J3Watchlist: [
+    { part: "The active market filter tab stop", selector: '.j3-tabs button.j3-tabs-tab[tabindex="0"]', ring: { offset: -3 } },
+    { part: "Each interactive tracked asset row button", selector: "button.j3-asset-row--interactive", ring: { offset: 2 } },
+  ],
+  // Toggle is listed after slider and time-range stops so focus.spec.mjs clicks slider/range before toggling table view.
+  J3PriceChart: [
+    { part: "The interactive price chart slider (area canvas or candlestick plot)", selector: '.j3-price-chart-slider[role="slider"]', ring: { offset: 2 } },
+    { part: "The time-range group's one tab stop (area mode)", selector: '.j3-time-range button.j3-segmented-option[tabindex="0"]', ring: { offset: -1 } },
+    { part: "The View as table toggle button", selector: "button.j3-price-chart-toggle", ring: "J3Button" },
+  ],
   J3Ledger: [
     { part: "Its scroll area's viewport, when height is set and the list scrolls (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
     { part: "Each movement row select button", selector: "button.j3-ledger-select", ring: { offset: -2 } },

@@ -72,7 +72,14 @@ import {
   stackBarMetadata,
 } from "../../packages/ui/src/metadata/status-charts.ts";
 import { dataTableMetadata, filterBarMetadata, tableMetadata } from "../../packages/ui/src/metadata/tables.ts";
-import { fxConverterMetadata, fxRateMetadata, timeRangeMetadata } from "../../packages/ui/src/metadata/markets.ts";
+import {
+  assetRowMetadata,
+  fxConverterMetadata,
+  fxRateMetadata,
+  priceChartMetadata,
+  timeRangeMetadata,
+  watchlistMetadata,
+} from "../../packages/ui/src/metadata/markets.ts";
 import { ledgerMetadata, reconcileMetadata } from "../../packages/ui/src/metadata/ledger.ts";
 // C5 components: metadata imports (C5 coordinator).
 import { platformMarkMetadata } from "../../packages/ui/src/metadata/marks.ts";
@@ -536,6 +543,21 @@ const records = [
     name: "J3TimeRange", ...timeRangeMetadata,
     keyboard: "The group is one tab stop: the chosen period, else the first enabled period. ArrowLeft, ArrowRight, ArrowUp and ArrowDown move selection and focus together, wrapping at either end; Home and End choose the first and last enabled period. Disabled periods and disabled groups are skipped. Keyboard focus draws a 1 px solid v5 focus ring 1 px inside the period segment, never after a mouse press.",
     accessibility: "Compact segmented time-period radio group delegating to J3Segmented with standard finance defaults (1D, 7D, 1M, 3M, 6M, YTD, 1Y, All, Custom) or custom string, number, and option objects (supporting per-option disabled state, skipping sparse holes, and deduplicating options by value using the first-occurrence rule). Choosing Custom emits both update:modelValue and custom. Chosen period hover uses color.v5.on-hover and chosen press uses color.v5.on-press on both the sliding thumb and pre-thumb fallback; under forced-colors: active, enabled chosen periods force Highlight/HighlightText over hover, active, and selected states while disabled chosen periods render at full opacity in GrayText on Canvas with a 1 px GrayText border so disabled selection stays legible. Wraps into balanced rows on narrow widths and scrolls sideways on coarse pointers. Selection follows the provider and defaults to off for chrome.",
+  },
+  {
+    name: "J3AssetRow", ...assetRowMetadata,
+    keyboard: "When interactive is true (default), the row is one native button tab stop: Enter or Space activates it and emits select with { code, name, amount }, drawing a 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only. When interactive is false or loading is true, the row adds no tab stop.",
+    accessibility: "Displays one account or market instrument in a four-column aligned grid: a fixed-pixel 32 px J3CurrencyCoin (or fixed-pixel 32 px circular initials badge when initials is set, invariant under text scaling per Rulebook §20), wrapping account name and subtitle/code, an optional 68 x 22 px inline mini sparkline (hidden in containers at or below 550 px and on coarse pointers so values never crowd), and a right-aligned tabular J3Money figure over an optional unsigned directional change pill built on J3Status. Interactive rows expose aria-pressed reflecting selected, fill with color.v5.hover when selected or hovered under hover pointers, color.v5.on-hover / color.v5.on-press when hovered or pressed while selected (D-062), and color.v5.select when pressed. Respects usePrivacyMode masking through J3Money; loading renders an avatar J3Skeleton with aria-busy; forced-colors mode highlights selected rows in Highlight/HighlightText. Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3Watchlist", ...watchlistMetadata,
+    keyboard: "Tab moves from the active J3Tabs market filter tab (ArrowLeft, ArrowRight, Home and End switch between Watchlist, Gainers, Losers and All with roving tabindex and a 3 px inset focus ring) to each interactive J3AssetRow button in source order (Enter or Space emits select with a 2 px focus ring). In the error state, the J3ErrorState Retry button is reachable by Tab.",
+    accessibility: "Framed market watchlist card on v5 canvas with a 1 px v5 control border and container-type inline-size. Displays up to three market summary tiles (3 columns above 300 px container width, collapsing to single-column rows at or below 300 px) with tabular figures and optional J3Status change pills, a filter bar pairing J3Tabs (named \"Market filter\") with a tabular freshness timestamp (color.v5.gold warning when stale), and filtered J3AssetRow items (Watchlist filters watched !== false, Gainers sorts positive changePct descending, Losers sorts negative changePct ascending, All shows every valid item). When the active tab has no matching items, renders the centred finance zero-state; loading delegates to a 3-line J3Skeleton with aria-busy and error delegates to J3ErrorState forwarding retry. Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3PriceChart", ...priceChartMetadata,
+    keyboard: "Tab moves through the View as table / View as chart J3Button toggle (J3Button's 2 px focus ring), the interactive price chart slider (role slider; ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End scrub observations with a 2 px focus ring; in candlestick mode Enter or Space emits select for the focused candle), and the embedded J3TimeRange radio group in area mode (1 px inset focus ring). Pressing Escape during a pointer drag cancels the scrub and restores the prior index. In the error state, the J3ErrorState Retry button is reachable by Tab.",
+    accessibility: "Framed portfolio and market price chart card on v5 canvas with a 1 px v5 control border, container-type inline-size, and zero blue series tokens (decision 314). Supports area mode (green color.v5.money-in above the dashed color.v5.structure baseline and red color.v5.money-out below it, soft area fade, right-side tabular axis ticks over color.v5.data-rule gridlines, hover and pointer-drag crosshair with live J3Money header and change pill, plus embedded J3TimeRange) and candlestick mode (OHLC range candles with Higher close / Lower close legend, interactive slider, and tooltip). View as table switches to a semantic HTML table preserving quote precision. Respects usePrivacyMode masking across the live J3Money header, change pill, axis ticks, slider aria-valuetext, candlestick canvas, and table values. Uses O(n) range calculation, skips sparse holes and non-finite points, resets transient hover and drag state on series/mode/range/currency changes, renders the centred finance empty state when fewer than two finite points are present, delegates loading to J3Skeleton with aria-busy, and delegates error to J3ErrorState forwarding retry. Selection follows the provider and defaults to on for content.",
   },
   {
     name: "J3Ledger", ...ledgerMetadata,

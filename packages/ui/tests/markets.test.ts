@@ -5,7 +5,16 @@ import { mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createSSRApp, h, nextTick, ref } from "vue";
 import { renderToString } from "vue/server-renderer";
-import { J3FxConverter, J3FxRate, J3Provider, J3TimeRange } from "../src/index";
+import {
+  J3AssetRow,
+  J3FxConverter,
+  J3FxRate,
+  J3PriceChart,
+  J3Provider,
+  J3TimeRange,
+  J3Watchlist,
+  usePrivacyMode,
+} from "../src/index";
 
 const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -816,25 +825,305 @@ describe("J3TimeRange", () => {
   });
 });
 
-describe("C3-15 static source invariants", () => {
+describe("C3-15 & C3-16 static source invariants", () => {
   it("contains zero module-scope side-effecting allocations and zero raw colour literals", () => {
     for (const rel of [
       "src/metadata/markets.ts",
       "src/components/J3FxRate.vue",
       "src/components/J3FxConverter.vue",
       "src/components/J3TimeRange.vue",
+      "src/components/J3AssetRow.vue",
+      "src/components/J3Watchlist.vue",
+      "src/components/J3PriceChart.vue",
     ]) {
       const src = readFileSync(path.join(pkgRoot, rel), "utf8");
       expect(src).not.toMatch(/new\s+(?:Map|Set|WeakMap|Intl\.)/);
       expect(src).not.toMatch(/default:\s*\w+Defaults\./);
+      expect(src).not.toMatch(/Math\.(?:min|max)\(\s*\.\.\./);
     }
     for (const rel of [
       "src/styles/components/j3fxrate.css",
       "src/styles/components/j3fxconverter.css",
       "src/styles/components/j3timerange.css",
+      "src/styles/components/j3assetrow.css",
+      "src/styles/components/j3watchlist.css",
+      "src/styles/components/j3pricechart.css",
     ]) {
       const css = readFileSync(path.join(pkgRoot, rel), "utf8");
       expect(css).not.toMatch(/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i);
+    }
+  });
+});
+
+describe("J3AssetRow", () => {
+  afterEach(() => {
+    usePrivacyMode().set(false);
+  });
+
+  it("renders interactive coin row, emits select payload, and reflects selected aria-pressed", async () => {
+    const wrapper = mount(J3AssetRow, {
+      props: {
+        code: "USD",
+        name: "US Dollar Reserve",
+        subtitle: "Alderstone Operating · USD",
+        amount: 84240.5,
+        currency: "USD",
+        changePct: 1.84,
+        sparkline: [81200, 82100, 81950, 83100, 83800, 84240.5],
+        selected: true,
+      },
+    });
+    expect(wrapper.element.tagName).toBe("BUTTON");
+    expect(wrapper.attributes("type")).toBe("button");
+    expect(wrapper.attributes("aria-pressed")).toBe("true");
+    expect(wrapper.attributes("data-j3-cmp")).toBe("J3AssetRow");
+    expect(wrapper.find(".j3-asset-name").text()).toBe("US Dollar Reserve");
+    expect(wrapper.find(".j3-asset-code").text()).toBe("Alderstone Operating · USD");
+    expect(wrapper.find(".j3-currency-coin").exists()).toBe(true);
+    expect(wrapper.find("svg.j3-mini-spark").exists()).toBe(true);
+    expect(wrapper.find(".j3-change-pill").text()).toContain("1.84%");
+
+    await wrapper.trigger("click");
+    expect(wrapper.emitted("select")).toEqual([[{ code: "USD", name: "US Dollar Reserve", amount: 84240.5 }]]);
+  });
+
+  it("supports initials fallback, static non-interactive div mode, and loading skeleton", () => {
+    const initRow = mount(J3AssetRow, {
+      props: {
+        code: "TR",
+        name: "Treasury Sweep",
+        initials: "ts-extra",
+        amount: Number.NaN,
+        currency: "USD",
+        interactive: false,
+      },
+    });
+    expect(initRow.element.tagName).toBe("DIV");
+    expect(initRow.attributes("aria-pressed")).toBeUndefined();
+    expect(initRow.find(".j3-asset-initials").text()).toBe("TS");
+    expect(initRow.find(".j3-asset-code").text()).toBe("TR");
+    expect(initRow.text()).toContain("$0.00");
+
+    const loadingRow = mount(J3AssetRow, { props: { loading: true } });
+    expect(loadingRow.attributes("aria-busy")).toBe("true");
+    expect(loadingRow.find(".j3-skeleton").exists()).toBe(true);
+  });
+
+  it("skips sparse sparkline holes, masks amount under privacy mode, and protects internal root attrs", async () => {
+    const sparse: number[] = [];
+    sparse[0] = 100;
+    sparse[3] = Number.NaN;
+    sparse[5] = 110;
+
+    const wrapper = mount(J3AssetRow, {
+      props: {
+        code: "USD",
+        name: "Reserve",
+        amount: 5000,
+        sparkline: sparse,
+        selected: false,
+      },
+      attrs: {
+        "DATA-J3-CMP": "Fake",
+        "ARIA-PRESSED": "true",
+        "data-testid": "asset-row-safe",
+      },
+    });
+    expect(wrapper.attributes("data-j3-cmp")).toBe("J3AssetRow");
+    expect(wrapper.attributes("aria-pressed")).toBe("false");
+    expect(wrapper.attributes("data-testid")).toBe("asset-row-safe");
+    expect(wrapper.find("svg.j3-mini-spark").exists()).toBe(true);
+
+    usePrivacyMode().set(true);
+    await nextTick();
+    expect(wrapper.find(".j3-money-mask").text()).toBe("••••");
+  });
+});
+
+describe("J3Watchlist", () => {
+  const sampleSummary = [
+    { label: "USD / CNY", value: "7.2485", changePct: 0.42 },
+    { label: "USD / PEN", value: "3.7420", changePct: -0.18 },
+    { label: "EUR / USD", value: "1.0842", changePct: 0.15 },
+    { label: "EXTRA", value: "9.9999", changePct: 1.0 },
+  ];
+  const sampleItems = [
+    { code: "USD", name: "US Dollar Reserve", amount: 84240.5, currency: "USD", changePct: 1.84, watched: true },
+    { code: "CNY", name: "Renminbi Settlement", amount: 305840, currency: "CNY", changePct: 0.62, watched: true },
+    { code: "PEN", name: "Sol Working Account", amount: 41280, currency: "PEN", changePct: -0.45, watched: true },
+    { code: "EUR", name: "Euro Escrows", amount: 14600, currency: "EUR", changePct: -0.92, watched: false },
+  ];
+
+  it("caps summary tiles at 3, filters and sorts tabs cleanly, and emits update:tab and select", async () => {
+    const wrapper = mount(J3Watchlist, {
+      props: {
+        summary: sampleSummary,
+        items: sampleItems,
+        asOf: "14:02",
+        source: "Delayed 10 min",
+      },
+    });
+    expect(wrapper.findAll(".j3-watchlist-tile")).toHaveLength(3);
+    expect(wrapper.findAll(".j3-asset-row")).toHaveLength(3);
+
+    const tabs = wrapper.findAll('button[role="tab"]');
+    await tabs.find((t) => t.text() === "Losers")!.trigger("click");
+    expect(wrapper.emitted("update:tab")).toEqual([["Losers"]]);
+    expect(wrapper.findAll(".j3-asset-name").map((n) => n.text())).toEqual(["Euro Escrows", "Sol Working Account"]);
+
+    await tabs.find((t) => t.text() === "Gainers")!.trigger("click");
+    expect(wrapper.findAll(".j3-asset-name").map((n) => n.text())).toEqual(["US Dollar Reserve", "Renminbi Settlement"]);
+
+    await tabs.find((t) => t.text() === "All")!.trigger("click");
+    expect(wrapper.findAll(".j3-asset-row")).toHaveLength(4);
+
+    await wrapper.find(".j3-asset-row").trigger("click");
+    expect(wrapper.emitted("select")).toEqual([[{ code: "USD", name: "US Dollar Reserve", amount: 84240.5 }]]);
+  });
+
+  it("renders stale gold indicator, loading skeleton, J3ErrorState with retry, empty state, and sparse/duplicate safety", async () => {
+    const sparseItems: typeof sampleItems = [];
+    sparseItems[0] = { code: "USD", name: "Dup", amount: 100, currency: "USD", changePct: Number.NaN, watched: true };
+    sparseItems[2] = { code: "USD", name: "Dup", amount: 200, currency: "USD", changePct: 0, watched: true };
+
+    const emptyGainers = mount(J3Watchlist, {
+      props: { items: sparseItems, tab: "Gainers", stale: true, asOf: "13:05" },
+    });
+    expect(emptyGainers.find(".j3-watchlist-fresh--stale").text()).toContain("Stale · as of 13:05");
+    expect(emptyGainers.find(".j3-fin-empty-title").text()).toBe("No gainers items");
+
+    const loading = mount(J3Watchlist, { props: { loading: true } });
+    expect(loading.attributes("aria-busy")).toBe("true");
+    expect(loading.find(".j3-skeleton").exists()).toBe(true);
+
+    const errored = mount(J3Watchlist, { props: { error: "Market quotes failed to load." } });
+    expect(errored.find('[data-j3-cmp="J3ErrorState"]').exists()).toBe(true);
+    await errored.find("button.j3-error-state-retry").trigger("click");
+    expect(errored.emitted("retry")).toEqual([[]]);
+  });
+});
+
+describe("J3PriceChart", () => {
+  afterEach(() => {
+    usePrivacyMode().set(false);
+  });
+
+  const samplePoints = [
+    { label: "Nov 15", value: 118200 },
+    { label: "Nov 19", value: 119450 },
+    { label: "Nov 23", value: 117100 },
+    { label: "Dec 14", value: 126480 },
+  ];
+
+  it("renders area chart with baseline split, keyboard scrubbing, table toggle, range event, and privacy masking", async () => {
+    const wrapper = mount(J3PriceChart, {
+      props: {
+        title: "Treasury net value",
+        currency: "USD",
+        points: samplePoints,
+        baseline: 119000,
+        asOf: "14:02",
+        source: "Desk mark",
+      },
+    });
+    expect(wrapper.attributes("data-j3-cmp")).toBe("J3PriceChart");
+    expect(wrapper.find(".j3-price-chart-title").text()).toBe("Treasury net value");
+    expect(wrapper.find(".j3-price-chart-hover-time").text()).toBe("Dec 14");
+
+    const slider = wrapper.find('.j3-price-chart-canvas[role="slider"]');
+    await slider.trigger("keydown", { key: "Home" });
+    expect(wrapper.find(".j3-price-chart-hover-time").text()).toBe("Nov 15");
+    expect(wrapper.emitted("select")).toEqual([[{ label: "Nov 15", value: 118200 }]]);
+
+    await slider.trigger("keydown", { key: "ArrowRight" });
+    expect(wrapper.find(".j3-price-chart-hover-time").text()).toBe("Nov 19");
+
+    // Changing points resets transient hover state back to latest point
+    await wrapper.setProps({
+      points: [
+        { label: "Jan 01", value: 100 },
+        { label: "Jan 02", value: 120 },
+      ],
+    });
+    expect(wrapper.find(".j3-price-chart-hover-time").text()).toBe("Jan 02");
+
+    // Table toggle + privacy mode
+    await wrapper.find("button.j3-price-chart-toggle").trigger("click");
+    expect(wrapper.find("table.j3-price-chart-table").exists()).toBe(true);
+    usePrivacyMode().set(true);
+    await nextTick();
+    expect(wrapper.findAll("table.j3-price-chart-table tbody td.j3-price-chart-num").map((c) => c.text())).toEqual(["••••", "••••"]);
+    await wrapper.find("button.j3-price-chart-toggle").trigger("click");
+    expect(wrapper.find(".j3-price-chart-axis-txt").text()).toBe("••••");
+    expect(wrapper.find(".j3-change-pill").exists()).toBe(false);
+
+    // Range selection emits update:range
+    const rangeButtons = wrapper.findAll('.j3-time-range button[role="radio"]');
+    await rangeButtons.find((b) => b.text() === "1Y")!.trigger("click");
+    expect(wrapper.emitted("update:range")).toEqual([["1Y"]]);
+  });
+
+  it("supports candlestick mode, loading, empty/single-point, error delegation, sparse/extreme arrays, and O(n) huge series", async () => {
+    const candles = mount(J3PriceChart, {
+      props: {
+        title: "USD / CNY",
+        mode: "candlestick",
+        currency: "CNY",
+        points: [
+          { label: "D1", open: 7.21, high: 7.25, low: 7.19, close: 7.24 },
+          { label: "D2", open: 7.24, high: 7.26, low: 7.20, close: 7.21 },
+        ],
+      },
+    });
+    expect(candles.findAll(".j3-price-chart-candle")).toHaveLength(2);
+    const cSlider = candles.find('.j3-price-chart-slider[role="slider"]');
+    await cSlider.trigger("focus");
+    await cSlider.trigger("keydown", { key: "Enter" });
+    expect(candles.emitted("select")).toHaveLength(1);
+
+    // Loading, empty (< 2 finite points), and error states
+    expect(mount(J3PriceChart, { props: { loading: true } }).attributes("aria-busy")).toBe("true");
+    expect(mount(J3PriceChart, { props: { points: [{ label: "Only", value: 10 }] } }).find(".j3-fin-empty-title").text()).toBe("No price history");
+    const errored = mount(J3PriceChart, { props: { error: "Series feed unavailable." } });
+    expect(errored.find('[data-j3-cmp="J3ErrorState"]').exists()).toBe(true);
+    await errored.find("button.j3-error-state-retry").trigger("click");
+    expect(errored.emitted("retry")).toEqual([[]]);
+
+    // Extreme values & sparse holes + O(n) 150k point series (never stack overflows Math.max(...arr))
+    const extreme = mount(J3PriceChart, {
+      props: { points: [-1e308, Number.NaN, 1e308] },
+    });
+    expect(extreme.html()).not.toMatch(/NaN|Infinity/);
+
+    const huge = new Array<number>(150_000);
+    for (let i = 0; i < huge.length; i++) huge[i] = 100 + (i % 50);
+    const hugeWrapper = mount(J3PriceChart, { props: { points: huge, ranges: [] } });
+    expect(hugeWrapper.find(".j3-price-chart-line").exists()).toBe(true);
+    expect(hugeWrapper.find(".j3-time-range").exists()).toBe(false);
+    hugeWrapper.unmount();
+  });
+
+  it("renders SSR cleanly for J3AssetRow, J3Watchlist, and J3PriceChart and keeps stylesheets free of blue tokens (star 314)", async () => {
+    const app = createSSRApp({
+      render: () =>
+        h(J3Provider, null, () => [
+          h(J3AssetRow, { code: "USD", name: "US Dollar Reserve", amount: 84240.5, changePct: 1.84, sparkline: [1, 2, 3] }),
+          h(J3Watchlist, {
+            summary: [{ label: "USD / CNY", value: "7.2485", changePct: 0.42 }],
+            items: [{ code: "USD", name: "US Dollar Reserve", amount: 84240.5, changePct: 1.84, watched: true }],
+          }),
+          h(J3PriceChart, { title: "Portfolio", points: samplePoints, baseline: 119000 }),
+        ]),
+    });
+    const html = await renderToString(app);
+    expect(html).toContain('data-j3-cmp="J3AssetRow"');
+    expect(html).toContain('data-j3-cmp="J3Watchlist"');
+    expect(html).toContain('data-j3-cmp="J3PriceChart"');
+    expect(html).not.toMatch(/NaN|Infinity/);
+
+    for (const file of ["j3assetrow.css", "j3watchlist.css", "j3pricechart.css"]) {
+      const css = readFileSync(path.join(pkgRoot, "src/styles/components", file), "utf8");
+      expect(css).not.toMatch(/--color-v5-sky|--color-status-info/i);
     }
   });
 });

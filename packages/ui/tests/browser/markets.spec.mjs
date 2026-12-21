@@ -277,5 +277,146 @@ test(
     await trChosen.focus();
     await page.keyboard.press("ArrowRight");
     await expect(page.locator('#ssr-time-range button[role="radio"][aria-checked="true"]')).toHaveText("3M");
+
+    expect(ssrHtml).toContain("J3AssetRow");
+    expect(ssrHtml).toContain("J3Watchlist");
+    expect(ssrHtml).toContain("J3PriceChart");
+
+    await page.locator('#ssr-watchlist button[role="tab"]', { hasText: "All" }).click();
+    await expect(page.locator("#ssr-watchlist .j3-asset-row")).toHaveCount(2);
+
+    await page.locator("#ssr-price-chart button.j3-price-chart-toggle").click();
+    await expect(page.locator("#ssr-price-chart table.j3-price-chart-table")).toBeVisible();
+  },
+);
+
+test(
+  "J3AssetRow, J3Watchlist, and J3PriceChart match v1.38 cascade, fixed-pixel badges, keyboard scrubbing, privacy masking, and forced-colors legibility",
+  verification({
+    component: "j3pricechart",
+    category: "appearance",
+    states: ["live", "selected", "stale", "candlestick", "loading", "empty", "error", "forced-colors"],
+    variants: ["area", "candlestick", "initials"],
+    note: "Chromium computed style, interaction, privacy masking, forced-colors, and fixed-pixel 32 px badge checks for J3AssetRow, J3Watchlist, and J3PriceChart. Pixel parity runs via hosted parity workflow.",
+  }),
+  async ({ page }) => {
+    const root = await fixture(page);
+
+    // J3AssetRow: fixed-pixel 32 px coin and initials badges at 200 % text scaling
+    const arPositive = root.locator("#ar-positive");
+    const arSelected = root.locator("#ar-selected");
+    const arInitials = root.locator("#ar-initials");
+    await expect(arSelected).toHaveAttribute("aria-pressed", "true");
+    await arPositive.click();
+    expect(await page.evaluate(() => window.marketsEvents.assetSelections)).toEqual([
+      { code: "USD", name: "US Dollar Reserve", amount: 84240.5 },
+    ]);
+
+    await page.evaluate(() => { document.documentElement.style.fontSize = "32px"; });
+    const arCoinBox = await arPositive.locator(".j3-currency-coin-mark").first().boundingBox();
+    const arInitBox = await arInitials.locator(".j3-asset-initials").boundingBox();
+    expect(Math.round(arCoinBox.width)).toBe(32);
+    expect(Math.round(arCoinBox.height)).toBe(32);
+    expect(Math.round(arInitBox.width)).toBe(32);
+    expect(Math.round(arInitBox.height)).toBe(32);
+    await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+
+    // J3Watchlist: tabs filter and sort items, stale warning is gold, retry delegates to J3ErrorState
+    const wlLive = root.locator("#wl-live");
+    await expect(wlLive).toHaveCSS("border-top-color", V5.control);
+    await expect(wlLive.locator(".j3-asset-row")).toHaveCount(3);
+    await wlLive.locator('button[role="tab"]', { hasText: "Losers" }).click();
+    await expect(wlLive.locator(".j3-asset-row")).toHaveCount(2);
+    await expect(wlLive.locator(".j3-asset-name").first()).toHaveText("Euro Escrows");
+    await wlLive.locator('button[role="tab"]', { hasText: "Gainers" }).click();
+    await expect(wlLive.locator(".j3-asset-name").first()).toHaveText("US Dollar Reserve");
+    await wlLive.locator(".j3-asset-row").first().click();
+    expect(await page.evaluate(() => window.marketsEvents.watchlistSelections)).toHaveLength(1);
+    await expect(root.locator("#wl-stale .j3-watchlist-fresh")).toHaveCSS("color", V5.gold);
+    await root.locator("#wl-error button.j3-error-state-retry").click();
+
+    // J3PriceChart: keyboard scrubbing, table toggle, range update, candlestick mode, privacy mode, retry
+    const pcLive = root.locator("#pc-live");
+    await expect(pcLive).toHaveCSS("border-top-color", V5.control);
+    await expect(root.locator("#pc-stale .j3-price-chart-fresh")).toHaveCSS("color", V5.gold);
+
+    const slider = pcLive.locator('.j3-price-chart-canvas[role="slider"]');
+    await slider.focus();
+    await page.keyboard.press("Home");
+    await expect(pcLive.locator(".j3-price-chart-hover-time")).toHaveText("Nov 15");
+    await page.keyboard.press("ArrowRight");
+    await expect(pcLive.locator(".j3-price-chart-hover-time")).toHaveText("Nov 19");
+    expect(await page.evaluate(() => window.marketsEvents.chartSelections.length)).toBeGreaterThanOrEqual(2);
+
+    // Table toggle preserves precision and masks under privacy mode
+    await pcLive.locator("button.j3-price-chart-toggle").click();
+    await expect(pcLive.locator("table.j3-price-chart-table")).toBeVisible();
+    await page.evaluate(() => window.setMarketsPrivacy(true));
+    await expect(pcLive.locator("table.j3-price-chart-table tbody td.j3-price-chart-num").first()).toHaveText("••••");
+    await expect(root.locator("#pc-candle .j3-price-chart-hidden")).toHaveText("Amounts hidden");
+    await page.evaluate(() => window.setMarketsPrivacy(false));
+    await pcLive.locator("button.j3-price-chart-toggle").click();
+    await expect(slider).toBeVisible();
+
+    // Range selection emits update:range
+    await pcLive.locator('.j3-time-range button[role="radio"]', { hasText: "1Y" }).click();
+    expect(await page.evaluate(() => window.marketsEvents.chartRanges)).toContain("1Y");
+
+    await root.locator("#pc-error button.j3-error-state-retry").click();
+    expect(await page.evaluate(() => ({ w: window.marketsEvents.watchlistRetries, p: window.marketsEvents.chartRetries }))).toEqual({ w: 1, p: 1 });
+
+    // Forced-colors: active legibility on J3AssetRow selected, J3Watchlist, and J3PriceChart
+    await page.emulateMedia({ forcedColors: "active" });
+    const sys = await page.evaluate(() => {
+      const probe = document.createElement("div");
+      probe.style.color = "CanvasText";
+      probe.style.backgroundColor = "Highlight";
+      probe.style.borderColor = "HighlightText";
+      document.body.appendChild(probe);
+      const s = getComputedStyle(probe);
+      const out = { canvasText: s.color, highlight: s.backgroundColor, highlightText: s.borderTopColor };
+      probe.remove();
+      return out;
+    });
+    await expect(arSelected).toHaveCSS("background-color", sys.highlight);
+    await expect(arSelected.locator(".j3-asset-name")).toHaveCSS("color", sys.highlightText);
+    await expect(wlLive).toHaveCSS("border-top-color", sys.canvasText);
+    await expect(pcLive).toHaveCSS("border-top-color", sys.canvasText);
+    await expect(pcLive.locator(".j3-price-chart-line")).toHaveCSS("stroke", sys.canvasText);
+    await page.emulateMedia({ forcedColors: "none" });
+  },
+);
+
+test(
+  "J3AssetRow, J3Watchlist, and J3PriceChart have zero horizontal overflow at 1440 px and 412 px (100% and 200% text scale)",
+  verification({
+    component: "j3watchlist",
+    category: "rendering",
+    states: ["live", "stale", "scale-200"],
+    variants: ["default"],
+    note: "Chromium viewport reflow audit for J3AssetRow, J3Watchlist, and J3PriceChart at 1440 px and 412 px across 100 % and 200 % text scale confirming zero document horizontal overflow and zero card-level clipping.",
+  }),
+  async ({ page }) => {
+    for (const [width, scale] of [
+      [1440, 1],
+      [412, 1],
+      [412, 2],
+    ]) {
+      await page.setViewportSize({ width, height: 900 });
+      await fixture(page);
+      if (scale !== 1) {
+        await page.evaluate((s) => { document.documentElement.style.fontSize = `${16 * s}px`; }, scale);
+        await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+      }
+      const metrics = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+        wlOverflow: (document.querySelector("#wl-live")?.scrollWidth ?? 0) - (document.querySelector("#wl-live")?.clientWidth ?? 0),
+        pcOverflow: (document.querySelector("#pc-live")?.scrollWidth ?? 0) - (document.querySelector("#pc-live")?.clientWidth ?? 0),
+      }));
+      expect(metrics.scrollWidth, `doc overflow at ${width}px s=${scale}`).toBeLessThanOrEqual(metrics.clientWidth);
+      expect(metrics.wlOverflow, `watchlist overflow at ${width}px s=${scale}`).toBeLessThanOrEqual(1);
+      expect(metrics.pcOverflow, `pricechart overflow at ${width}px s=${scale}`).toBeLessThanOrEqual(1);
+    }
   },
 );

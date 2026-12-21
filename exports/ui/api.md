@@ -1835,6 +1835,51 @@ Import from `@j3w1/ui`.
 | `update:to` | `value: string` |
 | `retry` | — |
 
+## J3AssetRow
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `code` | `string` | No | `"USD"` |
+| `name` | `string` | No | `"US Dollar Reserve"` |
+| `subtitle` | `string` | No | — |
+| `amount` | `number` | No | `0` |
+| `currency` | `string` | No | `"USD"` |
+| `changePct` | `number` | No | — |
+| `sparkline` | `readonly number[]` | No | — |
+| `initials` | `string` | No | — |
+| `interactive` | `boolean` | No | `true` |
+| `selected` | `boolean` | No | `false` |
+| `loading` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `select` | `payload: J3AssetRowSelectPayload` |
+
+## J3Watchlist
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `items` | `readonly J3WatchlistItem[]` | No | — |
+| `summary` | `readonly J3WatchlistSummaryTile[]` | No | — |
+| `tab` | `string` | No | `"Watchlist"` |
+| `asOf` | `string` | No | `"14:02"` |
+| `source` | `string` | No | `"Delayed 10 min"` |
+| `stale` | `boolean` | No | `false` |
+| `loading` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:tab` | `value: J3WatchlistTab` |
+| `select` | `payload: J3AssetRowSelectPayload` |
+| `retry` | — |
+
 ## J3TimeRange
 
 Import from `@j3w1/ui`.
@@ -1851,6 +1896,33 @@ Import from `@j3w1/ui`.
 | --- | --- |
 | `update:modelValue` | `value: string \| number` |
 | `custom` | — |
+
+## J3PriceChart
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `title` | `string` | No | `"Portfolio value"` |
+| `mode` | `"area" \| "candlestick"` | No | `"area"` |
+| `currency` | `string` | No | `"USD"` |
+| `points` | `readonly J3PriceChartPoint[]` | No | — |
+| `baseline` | `number` | No | — |
+| `range` | `string \| number` | No | `"1M"` |
+| `ranges` | `readonly J3SegmentedItem[]` | No | — |
+| `asOf` | `string` | No | `"14:02"` |
+| `source` | `string` | No | — |
+| `stale` | `boolean` | No | `false` |
+| `height` | `number` | No | `180` |
+| `loading` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:range` | `value: string \| number` |
+| `select` | `point: J3PriceChartSelectPayload` |
+| `retry` | — |
 
 ## J3Ledger
 

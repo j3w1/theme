@@ -118,5 +118,5 @@ Import from `@j3w1/ui`.
 ## Related
 
 - [J3FxRate](https://j3w1.github.io/theme/components/j3fxrate/)
-- J3AssetRow
-- J3Watchlist
+- [J3AssetRow](https://j3w1.github.io/theme/components/j3assetrow/)
+- [J3Watchlist](https://j3w1.github.io/theme/components/j3watchlist/)
