@@ -197,7 +197,7 @@ test("primary, outline, danger, icon-only, disabled and loading states match v5 
   await expect(loadingDangerTrigger).toBeDisabled();
   await expect(loadingDangerTrigger).toHaveCSS("background-color", CANVAS);
   await loadingDangerMain.hover();
-  await expect(loadingDangerMain).toHaveCSS("background-color", SELECTED);
+  await expect(loadingDangerMain).toHaveCSS("background-color", PRIMARY_HOVER);
 
   const loadingOutline = page.locator("#split-loading-outline");
   const loadingOutlineMain = loadingOutline.locator("> button.j3-split-button-main");
@@ -274,13 +274,14 @@ test("hovering each half and pressing update fills, chevron and divider visibili
   await page.mouse.up();
   await page.mouse.click(2, 2);
 
-  // Danger: trigger hover brightens to primary-hover (R2); held press on danger main or trigger paints select (html:3520).
+  // Danger: hover main and hover trigger both brighten to primary-hover (A121 R2 extended); held press paints select (html:3520).
   const danger = page.locator("#split-danger");
   const dangerMain = danger.locator("> button.j3-split-button-main");
   const dangerTrigger = danger.locator("> button.j3-split-button-trigger");
 
   await dangerMain.hover();
-  await expect(dangerMain).toHaveCSS("background-color", SELECTED);
+  await expect(dangerMain).toHaveCSS("background-color", PRIMARY_HOVER);
+  await expect(dangerMain).toHaveCSS("color", HEADING);
   await expect(dangerTrigger).toHaveCSS("background-color", PRIMARY);
   expect((await dividerOf(dangerTrigger)).opacity).toBe("1");
   await page.mouse.down();

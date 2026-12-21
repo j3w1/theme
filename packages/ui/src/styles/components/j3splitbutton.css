@@ -172,14 +172,9 @@
   }
 
   @media (hover: hover) {
-    .j3-split-button[data-variant="primary"] > .j3-button:hover:not(:disabled),
-    .j3-split-button[data-variant="danger"] > .j3-split-button-trigger:hover:not(:disabled) {
+    /* A121 R2 (extended): filled triggers and danger main take their intended hover fill instead of v1.38 html:3516's selected leak. */
+    .j3-split-button:is([data-variant="primary"], [data-variant="danger"]) > .j3-button:hover:not(:disabled) {
       background-color: var(--_split-light);
-    }
-
-    .j3-split-button[data-variant="danger"] > .j3-split-button-main:hover:not(:disabled) {
-      background-color: var(--color-v5-selected);
-      color: var(--color-v5-bright);
     }
   }
 
