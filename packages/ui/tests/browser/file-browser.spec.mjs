@@ -30,7 +30,8 @@ test("J3FileBrowser matches D-079/D-080 explorer roles, keyboard navigation, and
 
   const classic = root.locator("#fb-classic");
   await expect(classic).toHaveCSS("border-top-color", V5.line);
-  await expect(classic).toHaveCSS("background-color", V5.canvas);
+  await expect(classic).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(classic.locator("> .j3-files")).toHaveCSS("background-color", V5.canvas);
   await expect(classic.locator(".j3-files-footer")).toHaveText("2 items · 1 selected");
 
   const explorer = root.locator("#fb-explorer");
