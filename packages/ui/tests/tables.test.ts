@@ -862,6 +862,115 @@ describe("J3DataTable", () => {
     expect(innerTable.exists()).toBe(true);
     expect(innerTable.find("tbody tr").attributes("aria-selected")).toBe("true");
   });
+
+  it("preserves keyless row selection ownership when a reactive append adds an explicit ID matching the earlier fallback key", async () => {
+    const selected = ref<Array<string | number>>([]);
+    const bulkEvents: Array<Array<string | number>> = [];
+    const rowsRef = ref<J3TableRow[]>([
+      { id: 1, name: "First" },
+      { name: "Original keyless" },
+    ]);
+
+    const wrapper = mount(defineComponent({
+      setup() {
+        return () => h(J3Provider, null, () =>
+          h(J3DataTable, {
+            label: "Reactive append",
+            columns: [{ key: "name", label: "Name" }],
+            rows: rowsRef.value,
+            selectRows: true,
+            selected: selected.value,
+            pageSize: 1,
+            "onUpdate:selected": (next: Array<string | number>) => { selected.value = next; },
+            onBulk: (ids: Array<string | number>) => bulkEvents.push(ids),
+          }),
+        );
+      },
+    }));
+
+    // Select page 1 (explicit id: 1) and page 2 (original keyless row -> fallback key 0).
+    await wrapper.find("tbody tr button.j3-checkbox-control").trigger("click");
+    await nextTick();
+    await wrapper.find("button.j3-data-table-page-next").trigger("click");
+    await nextTick();
+    await wrapper.find("tbody tr button.j3-checkbox-control").trigger("click");
+    await nextTick();
+    expect(selected.value).toEqual([1, 0]);
+
+    // Append a new row with explicit id: 0 without moving either existing row.
+    rowsRef.value = [...rowsRef.value, { id: 0, name: "New explicit" }];
+    await nextTick();
+
+    // Original keyless row (still on page 2) keeps its selection under a non-colliding key.
+    expect(wrapper.find("tbody tr").text()).toContain("Original keyless");
+    expect(wrapper.find("tbody tr").attributes("aria-selected")).toBe("true");
+    expect(wrapper.find("tbody tr button.j3-checkbox-control").attributes("aria-checked")).toBe("true");
+    expect(selected.value).not.toContain(0);
+
+    // Newly appended { id: 0 } row on page 3 MUST NOT inherit selection.
+    await wrapper.find("button.j3-data-table-page-next").trigger("click");
+    await nextTick();
+    expect(wrapper.find("tbody tr").text()).toContain("New explicit");
+    expect(wrapper.find("tbody tr").attributes("aria-selected")).toBeUndefined();
+    expect(wrapper.find("tbody tr button.j3-checkbox-control").attributes("aria-checked")).toBe("false");
+
+    // Apply emits keys for First and Original keyless, NEVER 0 for New explicit.
+    await wrapper.find(".j3-data-table-bulk-apply").trigger("click");
+    expect(bulkEvents).toHaveLength(1);
+    expect(bulkEvents[0]).toHaveLength(2);
+    expect(bulkEvents[0]).toContain(1);
+    expect(bulkEvents[0]).not.toContain(0);
+  });
+
+  it("keeps pagination endpoint focus handoff inside the outer J3DataTable when a slotted inner J3DataTable also paginates", async () => {
+    const outerRows: J3TableRow[] = [
+      { id: "O1", name: "Outer 1" },
+      { id: "O2", name: "Outer 2" },
+    ];
+    const innerRows: J3TableRow[] = [
+      { id: "I1", name: "Inner 1" },
+      { id: "I2", name: "Inner 2" },
+    ];
+
+    const wrapper = mount(defineComponent({
+      setup() {
+        return () => h(J3Provider, null, () =>
+          h(
+            J3DataTable,
+            {
+              label: "Outer paginated",
+              columns: [{ key: "name", label: "Outer" }],
+              rows: outerRows,
+              pageSize: 1,
+            },
+            {
+              actions: () =>
+                h(J3DataTable, {
+                  label: "Inner paginated",
+                  columns: [{ key: "name", label: "Inner" }],
+                  rows: innerRows,
+                  pageSize: 1,
+                }),
+            },
+          ),
+        );
+      },
+    }), { attachTo: document.body });
+
+    try {
+      const outerNav = wrapper.find(".j3-data-table > nav.j3-data-table-pagination");
+      const outerNext = outerNav.find("button.j3-data-table-page-next");
+      (outerNext.element as HTMLButtonElement).focus();
+      await outerNext.trigger("click");
+      await nextTick();
+
+      const outerPage2Btn = outerNav.find('button.j3-data-table-page-btn[aria-current="page"]').element;
+      expect(outerPage2Btn.textContent?.trim()).toBe("2");
+      expect(document.activeElement).toBe(outerPage2Btn);
+    } finally {
+      wrapper.unmount();
+    }
+  });
 });
 
 describe("J3FilterBar", () => {

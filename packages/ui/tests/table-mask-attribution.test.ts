@@ -42,21 +42,14 @@ function makeDiffPng(width: number, height: number, changedPoints: Array<[number
 }
 
 describe("A112/A117 table region-mask attribution tool", () => {
-  it("attributes j3table zebra-8 touch fractional-DPR scrollbar + sticky first-column masks with zero residual", async () => {
+  it("attributes j3table zebra-8 touch fractional-DPR scrollbar + exact row-seam bands and rejects first-cell interior pixels", async () => {
     const mod = await import(scriptUrl);
-    const pts: Array<[number, number]> = [
-      // Inside sticky firstCell x=[5..116], body y=[61..527]
-      [5, 177], [60, 236], [116, 527],
-      // Below table y>527 inside root bottom scrollbar strip y=[528..540]
-      [25, 531], [200, 533], [403, 535],
-    ];
-    const diffPng = makeDiffPng(495, 546, pts);
-    const values = {
+    const makeValues = (changed: number) => ({
       component: "j3table",
       state: "zebra-8",
       profile: { width: 412, touch: true, dpr: 1.25, scale: 2 },
       pixels: {
-        changed: pts.length,
+        changed,
         maxChannelDelta: 200,
         v138Size: "495x546",
         kitSize: "495x546",
@@ -73,20 +66,42 @@ describe("A112/A117 table region-mask attribution tool", () => {
           firstCell: { x: 12, y: 313, width: 88.8, height: 46.5 },
         },
       },
-    };
+    });
 
-    const res = mod.attributeTableCapture({ values, diffPng });
-    expect(res.ok).toBe(true);
-    expect(res.unassignedCount).toBe(0);
-    expect(res.overlapCount).toBe(0);
-    expect(res.attributedSum).toBe(pts.length);
-    expect(res.counts).toEqual({
+    const goodPts: Array<[number, number]> = [
+      // On exact zebra row seams (bodyTop=61.25, rowHeight=58.125 -> seams at 177.5, 235.625, 526.25) inside firstCell x=[5..116]
+      [5, 177], [60, 236], [116, 527],
+      // Below table y>527 inside root bottom scrollbar strip y=[528..540]
+      [25, 531], [200, 533], [403, 535],
+    ];
+    const goodRes = mod.attributeTableCapture({
+      values: makeValues(goodPts.length),
+      diffPng: makeDiffPng(495, 546, goodPts),
+    });
+    expect(goodRes.ok).toBe(true);
+    expect(goodRes.unassignedCount).toBe(0);
+    expect(goodRes.overlapCount).toBe(0);
+    expect(goodRes.attributedSum).toBe(goodPts.length);
+    expect(goodRes.counts).toEqual({
       "a116-1-touch-scrollbar": 3,
       "a48-sticky-zebra-edge": 3,
     });
+
+    // Moving a seam pixel (5, 177) to (30, 90) inside firstCell interior away from any row seam MUST fail (a4.3).
+    const interiorPts: Array<[number, number]> = [
+      [30, 90], [60, 236], [116, 527],
+      [25, 531], [200, 533], [403, 535],
+    ];
+    const interiorRes = mod.attributeTableCapture({
+      values: makeValues(interiorPts.length),
+      diffPng: makeDiffPng(495, 546, interiorPts),
+    });
+    expect(interiorRes.ok).toBe(false);
+    expect(interiorRes.unassignedCount).toBe(1);
+    expect(interiorRes.unassignedSamples).toEqual([{ x: 30, y: 90 }]);
   });
 
-  it("attributes j3datatable w412-dpr1.25-s2 sticky Order header + toolbar switch masks and fails on unassigned pixels", async () => {
+  it("attributes j3datatable w412-dpr1.25-s2 sticky Order header + exact switchTrack bounds and rejects unrelated toolbar or body pixels", async () => {
     const mod = await import(scriptUrl);
     const baseValues = (changed: number) => ({
       component: "j3datatable",
@@ -105,6 +120,7 @@ describe("A112/A117 table region-mask attribution tool", () => {
         rect: { x: 28, y: 352, width: 358, height: 237.4375 },
         rects: {
           root: { x: 28, y: 352, width: 358, height: 237.4375 },
+          switchTrack: { x: 28, y: 358, width: 30, height: 16 },
           table: { x: 28, y: 392, width: 440, height: 197.4375 },
           orderHeader: { x: 28, y: 392, width: 206, height: 41.4375 },
           firstRow: { x: 28, y: 433.4375, width: 440, height: 48 },
@@ -114,9 +130,9 @@ describe("A112/A117 table region-mask attribution tool", () => {
     });
 
     const goodPts: Array<[number, number]> = [
-      // Toolbar switch above table (y < 55)
-      [7, 15], [45, 24],
-      // Order header cell (y in [55..107], x in [5..263])
+      // Inside switchTrack (x=[5..43], y=[12.5..32.5])
+      [7, 15], [42, 24],
+      // Inside orderHeader (y in [55..107], x in [5..263])
       [21, 63], [106, 87],
     ];
     const goodRes = mod.attributeTableCapture({
@@ -130,13 +146,23 @@ describe("A112/A117 table region-mask attribution tool", () => {
       "a116-3-sticky-order-header": 2,
     });
 
-    // A stray changed pixel inside body rows (y=150) must fail with unassignedCount === 1.
-    const badPts: Array<[number, number]> = [...goodPts, [40, 150]];
-    const badRes = mod.attributeTableCapture({
-      values: baseValues(badPts.length),
-      diffPng: makeDiffPng(458, 306, badPts),
+    // Moving a switch pixel (7, 15) to unrelated toolbar coordinate (350, 15) MUST fail (a4.3).
+    const toolbarPts: Array<[number, number]> = [[350, 15], [42, 24], [21, 63], [106, 87]];
+    const toolbarRes = mod.attributeTableCapture({
+      values: baseValues(toolbarPts.length),
+      diffPng: makeDiffPng(458, 306, toolbarPts),
     });
-    expect(badRes.ok).toBe(false);
-    expect(badRes.unassignedCount).toBe(1);
+    expect(toolbarRes.ok).toBe(false);
+    expect(toolbarRes.unassignedCount).toBe(1);
+    expect(toolbarRes.unassignedSamples).toEqual([{ x: 350, y: 15 }]);
+
+    // A stray changed pixel inside body rows (y=150) must also fail with unassignedCount === 1.
+    const bodyPts: Array<[number, number]> = [...goodPts, [40, 150]];
+    const bodyRes = mod.attributeTableCapture({
+      values: baseValues(bodyPts.length),
+      diffPng: makeDiffPng(458, 306, bodyPts),
+    });
+    expect(bodyRes.ok).toBe(false);
+    expect(bodyRes.unassignedCount).toBe(1);
   });
 });

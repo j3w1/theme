@@ -88,7 +88,18 @@ export function buildTableCompositeMasks(values) {
     const rootBottom = Math.ceil(boxes.root.y1);
     const colLeft = Math.floor(boxes.firstCell.x0);
     const colRight = Math.ceil(boxes.firstCell.x1);
-    const bodyTop = Math.floor(boxes.firstRow.y0);
+    const bodyTop = boxes.firstRow.y0;
+    const rowHeight = boxes.firstRow.y1 - boxes.firstRow.y0;
+    if (!(rowHeight > 0)) {
+      throw new Error("j3table firstRow rect must have positive height");
+    }
+    const seamYValues = [];
+    for (let k = 1; ; k += 1) {
+      const seamY = bodyTop + k * rowHeight;
+      if (seamY > boxes.table.y1 + 1.5) break;
+      seamYValues.push(seamY);
+    }
+    const seamHalfBand = 1.5;
 
     return [
       {
@@ -97,18 +108,24 @@ export function buildTableCompositeMasks(values) {
       },
       {
         ...TABLE_CAUSE_CATALOG["a48-sticky-zebra-edge"],
-        test: (x, y) => x >= colLeft && x <= colRight && y >= bodyTop && y <= tableBottom,
+        test: (x, y) =>
+          x >= colLeft &&
+          x <= colRight &&
+          y >= Math.floor(bodyTop) &&
+          y <= tableBottom &&
+          seamYValues.some((seamY) => Math.abs(y - seamY) <= seamHalfBand),
       },
     ];
   }
 
   if (component === "j3datatable") {
-    if (!boxes.root || !boxes.table || !boxes.orderHeader) {
-      throw new Error("j3datatable v138.rects must include root, table, and orderHeader");
+    if (!boxes.root || !boxes.switchTrack || !boxes.table || !boxes.orderHeader) {
+      throw new Error("j3datatable v138.rects must include root, switchTrack, table, and orderHeader");
     }
-    const rootLeft = Math.floor(boxes.root.x0);
-    const rootRight = Math.ceil(boxes.root.x1);
-    const rootTop = Math.floor(boxes.root.y0);
+    const swLeft = Math.floor(boxes.switchTrack.x0) - 1;
+    const swRight = Math.ceil(boxes.switchTrack.x1) + 1;
+    const swTop = Math.floor(boxes.switchTrack.y0) - 1;
+    const swBottom = Math.ceil(boxes.switchTrack.y1) + 1;
     const tableTop = Math.floor(boxes.table.y0);
     const hLeft = Math.floor(boxes.orderHeader.x0);
     const hRight = Math.ceil(boxes.orderHeader.x1);
@@ -118,7 +135,7 @@ export function buildTableCompositeMasks(values) {
     return [
       {
         ...TABLE_CAUSE_CATALOG["a48-toolbar-switch"],
-        test: (x, y) => x >= rootLeft && x < rootRight && y >= rootTop && y < tableTop,
+        test: (x, y) => x >= swLeft && x <= swRight && y >= swTop && y <= Math.min(swBottom, tableTop - 1),
       },
       {
         ...TABLE_CAUSE_CATALOG["a116-3-sticky-order-header"],
