@@ -127,11 +127,17 @@ test("J3AmountField renders all four inventory states, groups live digits, clean
   await expect(input).toHaveValue("45,678.9");
   expect(await page.evaluate(() => window.getEditableAmount())).toBe(45678.9);
 
-  await input.evaluate(el => {
+  const paste = text => input.evaluate((el, value) => {
     const data = new DataTransfer();
-    data.setData("text/plain", "$1.005");
+    data.setData("text/plain", value);
     el.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }));
-  });
+  }, text);
+  await paste("$1.005");
+  await expect(input).toHaveValue("45,678.9");
+  expect(await page.evaluate(() => window.getEditableAmount())).toBe(45678.9);
+  await expect(editRoot.getByRole("alert")).toContainText("Use digits like 1,234.56");
+  await paste("1.01");
+  await expect(editRoot.getByRole("alert")).toHaveCount(0);
   await expect(input).toHaveValue("1.01");
   expect(await page.evaluate(() => window.getEditableAmount())).toBe(1.01);
 
@@ -217,6 +223,7 @@ test("J3QuickActions renders circular icons, emits select via click and keyboard
   await page.setViewportSize({ width: 412, height: 844 });
   const sticky = root.locator("#qa-sticky");
   await expect(sticky).toHaveCSS("position", "sticky");
+  await expect(sticky).toHaveCSS("bottom", "0px");
   await expect(sticky).toHaveCSS("background-color", V138.canvas);
   await expect(sticky).toHaveCSS("border-top-color", V138.line);
 });

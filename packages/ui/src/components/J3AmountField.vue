@@ -4,6 +4,7 @@ import { useSelectable } from "../config";
 import {
   amountFieldDefaults,
   DEFAULT_AMOUNT_CURRENCIES,
+  parseAmountPaste,
   parseCleanAmount,
   type J3AmountFieldEvents,
   type J3AmountFieldMethods,
@@ -50,9 +51,16 @@ watch([requestedCurrency, normalizedCurrency], ([requested, allowed]) => {
 
 const formatGrouped = (num: number): string => numberText(num, 2);
 const roundAmount = (num: number) => Number(formatGrouped(num).replaceAll(",", ""));
-const quickList = computed(() =>
-  (props.quickAmounts ?? []).filter((v): v is number => typeof v === "number" && Number.isFinite(v) && v >= 0).map(roundAmount),
-);
+const quickList = computed(() => {
+  const amounts = (props.quickAmounts ?? []).filter(v => Number.isFinite(v) && v >= 0).map(roundAmount);
+  // Keep the focused button attached to its amount even when another preset is removed.
+  const occurrences = new Map<number, number>();
+  return amounts.map(value => {
+    const occurrence = occurrences.get(value) ?? 0;
+    occurrences.set(value, occurrence + 1);
+    return { value, key: String(value) + ":" + occurrence };
+  });
+});
 
 const hasMax = computed(() => typeof props.max === "number" && Number.isFinite(props.max) && props.max >= 0);
 // Truncate positive limits to whole cents without multiplying binary fractions.
@@ -60,9 +68,10 @@ const limit = computed(() => {
   if (!hasMax.value || props.max! < 0.01) return 0;
   return Number(String(props.max!).replace(/(\.\d{2})\d+$/, "$1"));
 });
-const overMax = computed(() => hasMax.value && roundAmount(safeModelValue.value) > limit.value);
+const overMax = computed(() => hasMax.value && safeModelValue.value > props.max!);
+const pasteInvalid = ref(false);
 const errText = computed(() =>
-  props.error || (overMax.value ? `Exceeds limit of ${formatGrouped(limit.value)} ${normalizedCurrency.value}` : ""),
+  pasteInvalid.value ? "Use digits like 1,234.56" : props.error || (overMax.value ? `Exceeds limit of ${formatGrouped(limit.value)} ${normalizedCurrency.value}` : ""),
 );
 
 const wiring = useFieldControl(
@@ -92,6 +101,7 @@ watch(
   safeModelValue,
   next => {
     if (focused.value && parseCleanAmount(rawText.value) === next) return;
+    pasteInvalid.value = false;
     rawText.value = next ? formatGrouped(next) : "";
   },
   { immediate: true },
@@ -125,18 +135,17 @@ function onInput(event: Event): void {
     target.setSelectionRange(pos, pos);
   }
   rawText.value = groupDraft(target, previous, backspace, 2);
+  pasteInvalid.value = false;
   amountModel.value = parseCleanAmount(rawText.value);
 }
 
 function onPaste(event: ClipboardEvent): void {
-  if (locked.value) {
-    event.preventDefault();
-    return;
-  }
-  const clip = event.clipboardData?.getData("text");
-  if (clip == null) return;
   event.preventDefault();
-  const parsed = parseCleanAmount(clip);
+  if (locked.value) return;
+  const clip = event.clipboardData?.getData("text") ?? "";
+  const parsed = parseAmountPaste(clip, coinMeta.value.sym);
+  pasteInvalid.value = parsed === null;
+  if (parsed === null) return;
   rawText.value = formatGrouped(parsed);
   if (input.value) input.value.value = rawText.value;
   amountModel.value = parsed;
@@ -155,6 +164,7 @@ function onBlur(): void {
 
 function onPickAmount(val: number): void {
   if (locked.value) return;
+  pasteInvalid.value = false;
   rawText.value = formatGrouped(val);
   if (input.value) input.value.value = rawText.value;
   amountModel.value = val;
@@ -253,8 +263,8 @@ defineExpose<J3AmountFieldMethods>({
     </div>
     <div v-if="quickList.length" class="j3-amount-field-quick">
       <J3Button
-        v-for="(val, index) in quickList"
-        :key="index"
+        v-for="{ value: val, key } in quickList"
+        :key="key"
         type="button"
         variant="secondary"
         class="j3-amount-field-chip"

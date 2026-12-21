@@ -49,7 +49,7 @@ The amount adapts to the card width. Tap the eye to mask the session.
 
 ## Keyboard
 
-In the live state, Tab reaches the privacy eye toggle button (a tertiary icon-only J3Button drawing J3Button's 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only) and then any interactive controls placed in the actions footer slot. Pressing Enter or Space on the eye toggles the provided privacy ref when present or session privacy otherwise and emits privacy with the new boolean state. In the error state, Tab reaches J3ErrorState's Retry button; loading and empty states add no tab stop.
+In the live state, unless the provided privacy ref is readonly, Tab reaches the privacy eye toggle button (a tertiary icon-only J3Button drawing J3Button's 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only) and then any interactive controls placed in the actions footer slot. Pressing Enter or Space on the eye toggles the provided privacy ref when present or session privacy otherwise and emits privacy with the new boolean state. In the error state, Tab reaches J3ErrorState's Retry button; loading and empty states add no tab stop.
 
 ## Accessibility
 

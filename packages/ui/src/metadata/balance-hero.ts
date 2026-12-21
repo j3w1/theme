@@ -102,7 +102,7 @@ export interface J3AmountFieldProps {
   hint?: string;
   /** Explicit validation error message; takes precedence over the built-in max-limit message. */
   error?: string;
-  /** Optional upper limit in major currency units; rounded down to whole cents for the Max shortcut and limit alert. */
+  /** Optional upper limit in major currency units; compared exactly against the bound amount. The Max shortcut rounds down to whole cents. */
   max?: number;
   /** Optional preset amounts in major currency units rendered as secondary quick-pick buttons. */
   quickAmounts?: readonly number[];
@@ -168,19 +168,22 @@ export const amountFieldMetadata = {
   },
 } satisfies ComponentMetadata<J3AmountFieldProps, Record<never, never>, J3AmountFieldEvents, J3AmountFieldMethods>;
 
-/** Strips currency symbols, spaces, commas and duplicate decimals, clamping to a non-negative 2-decimal amount. */
+/** The live editor has already grouped the draft and limited its fractional digits. */
 export function parseCleanAmount(str: string): number {
-  const cleaned = String(str || "")
-    .replaceAll("−", "-")
-    .replace(/[^\d.,-]/g, "")
-    .replaceAll(",", "")
-    .replace(/(\..*)\./g, "$1");
-  const match = /^(\d*)(?:\.(\d*))?/.exec(cleaned);
-  const whole = match?.[1] || "0";
-  const fraction = match?.[2] ?? "";
-  // Round from decimal digits before any binary floating-point conversion.
-  const cents = Number(whole + fraction.padEnd(2, "0").slice(0, 2)) + ((fraction[2] ?? "0") >= "5" ? 1 : 0);
-  return Number.isFinite(cents) ? cents / 100 : 0;
+  const n = Number(str.replaceAll(",", ""));
+  return Number.isFinite(n) ? Math.max(0, n) : 0;
+}
+
+/** A153: v1.38 mis-parses non-US paste silently; the kit rejects it. */
+export function parseAmountPaste(text: string, symbol: string): number | null {
+  let digits = text.trim();
+  const negative = /^[-−]/.test(digits);
+  if (negative) digits = digits.slice(1).trimStart();
+  if (symbol && digits.startsWith(symbol)) digits = digits.slice(symbol.length).trimStart();
+  if (!/^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,2})?$/.test(digits)) return null;
+  const value = Number(digits.replaceAll(",", ""));
+  if (!Number.isFinite(value)) return null;
+  return negative ? 0 : value;
 }
 
 export type J3QuickActionTone = "in" | "out" | "neutral" | "warn";

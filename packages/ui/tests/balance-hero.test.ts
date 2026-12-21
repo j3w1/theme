@@ -587,10 +587,40 @@ describe("C3-14 review regressions", () => {
     field.unmount();
   });
 
-  it("rounds pasted decimal ties from the original digits", async () => {
-    const field = mount(J3AmountField);
-    await field.get("input").trigger("paste", { clipboardData: { getData: () => "$1.005" } });
-    expect(field.emitted("update:modelValue")?.at(-1)).toEqual([1.01]);
+  it.each(["$1.005", "1.234,56", "1 234,56", "abc", "12.3.4", "12,34", "12$34", "€1,000",
+    "$$1", "1 234", "1,23,456", "1,234.567", "1,23", "1.000", "1-", "--1", "", "9".repeat(400)])(
+    "A153 rejects %s without changing the draft or emitting a replacement", async clip => {
+      const field = mount(J3AmountField, { props: { modelValue: 45, currency: "USD" } });
+      const input = field.get("input");
+      await input.trigger("focus");
+      const paste = new Event("paste", { bubbles: true, cancelable: true });
+      Object.defineProperty(paste, "clipboardData", { value: { getData: () => clip } });
+      input.element.dispatchEvent(paste);
+      await nextTick();
+      expect(paste.defaultPrevented).toBe(true);
+      expect(input.element.value).toBe("45.00");
+      expect(field.emitted("update:modelValue")).toBeUndefined();
+      expect(field.emitted("update:currency")).toBeUndefined();
+      expect(input.attributes("aria-invalid")).toBe("true");
+      expect(field.get('[role="alert"]').text()).toContain("Use digits like 1,234.56");
+      await input.trigger("paste", { clipboardData: { getData: () => "1.01" } });
+      expect(field.find('[role="alert"]').exists()).toBe(false);
+      expect(input.element.value).toBe("1.01");
+      expect(field.emitted("update:modelValue")?.at(-1)).toEqual([1.01]);
+      field.unmount();
+    },
+  );
+
+  it.each([
+    ["USD", "$12,500.00", 12500], ["USD", "1,234.56", 1234.56], ["EUR", "€1,000", 1000],
+    ["PEN", " S/ 1,000 ", 1000], ["USD", "−50", 0], ["USD", "-$50", 0],
+    ["GBP", "£20", 20], ["CNY", "¥2.5", 2.5], ["USD", "1234", 1234],
+  ] as const)("A153 accepts %s paste %s without switching currency", async (currency, clip, expected) => {
+    const field = mount(J3AmountField, { props: { modelValue: 30, currency } });
+    await field.get("input").trigger("paste", { clipboardData: { getData: () => clip } });
+    expect(field.emitted("update:modelValue")?.at(-1)).toEqual([expected]);
+    expect(field.emitted("update:currency")).toBeUndefined();
+    expect(field.find('[role="alert"]').exists()).toBe(false);
     field.unmount();
   });
 
@@ -620,5 +650,34 @@ describe("C3-14 review regressions", () => {
   it("reserves bottom inset for sticky actions on wide coarse pointers", () => {
     const css = readUiStyles().split("@media (pointer: coarse)").slice(1);
     expect(css.some(block => /\.j3-quick-actions--sticky-mobile\s*\{[^}]*padding-bottom: [^;]*env\(safe-area-inset-bottom/.test(block.split("\n  }")[0]))).toBe(true);
+  });
+});
+
+describe("Amount field correction review", () => {
+  it("validates the bound amount against the exact limit independently of shortcut precision", async () => {
+    const field = mount(J3AmountField, { props: { modelValue: 10.004, max: 10 } });
+    expect(field.get("input").attributes("aria-invalid")).toBe("true");
+    expect(field.get('[role="alert"]').text()).toContain("Exceeds limit");
+    await field.setProps({ modelValue: 1.005, max: 1.005 });
+    expect(field.find('[role="alert"]').exists()).toBe(false);
+    expect(field.get(".j3-amount-field-max").text()).toContain("1.00");
+    field.unmount();
+  });
+
+  it("preserves focused preset identity when earlier presets disappear or round alike", async () => {
+    const field = mount(J3AmountField, {
+      attachTo: document.body,
+      props: { quickAmounts: [10, 25, 100] },
+    });
+    const buttons = () => field.findAll<HTMLButtonElement>("button.j3-amount-field-chip");
+    const preset = buttons()[1]!;
+    preset.element.focus();
+    await field.setProps({ quickAmounts: [25, 100] });
+    expect(document.activeElement === buttons()[0]!.element).toBe(true);
+    await field.setProps({ quickAmounts: [10, 25, 25.004, 100] });
+    expect(document.activeElement === buttons()[1]!.element).toBe(true);
+    await preset.trigger("click");
+    expect(field.emitted("update:modelValue")?.at(-1)).toEqual([25]);
+    field.unmount();
   });
 });
