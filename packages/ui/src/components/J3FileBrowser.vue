@@ -10,6 +10,7 @@ import {
   type J3FileBrowserRow,
   type J3FileBrowserSlots,
   type J3FileBrowserTab,
+  type J3FileBrowserTimeUnit,
 } from "../metadata/file-browser";
 import type { J3TreeItem } from "../metadata/tree";
 import { J3Menu, toExplorerMenuItems, type J3MenuItem } from "../primitives/file-browser-menu";
@@ -30,6 +31,7 @@ export type {
   J3FileBrowserRowKind,
   J3FileBrowserSlots,
   J3FileBrowserTab,
+  J3FileBrowserTimeUnit,
 } from "../metadata/file-browser";
 
 const props = withDefaults(defineProps<J3FileBrowserProps>(), fileBrowserDefaults);
@@ -124,18 +126,10 @@ function typedKey(value: string | number): string {
   return typeof value === "number" ? `n:${value}` : `s:${value}`;
 }
 
-const tabObjectKeys = new WeakMap<object, number>();
-let nextTabObjectKey = 1;
-
 function tabBaseKey(tab: J3FileBrowserTab): string {
   if (typeof tab === "string") return `s:${tab}`;
   if (tab.id !== undefined) return `id:${typedKey(tab.id)}`;
-  let objId = tabObjectKeys.get(tab);
-  if (objId === undefined) {
-    objId = nextTabObjectKey++;
-    tabObjectKeys.set(tab, objId);
-  }
-  return `obj:${objId}`;
+  return `l:${JSON.stringify([tab.label, tab.icon ?? ""])}`;
 }
 
 function pinBaseKey(pin: J3FileBrowserPlace): string {
@@ -184,6 +178,7 @@ const tabEntries = computed(() => {
 });
 
 const activeTabId = ref<string>(tabEntries.value[0]?.id ?? "");
+let activeTabRef: J3FileBrowserTab | undefined = tabEntries.value[0]?.tab;
 
 watch(
   tabEntries,
@@ -193,11 +188,28 @@ watch(
       ? docActive.closest<HTMLElement>(".j3-ex-tab-item")
       : null;
     const focusedId = focusedItem?.dataset.tabId ?? null;
-    const focusedWasRemoved = Boolean(focusedId && !nextEntries.some((entry) => entry.id === focusedId));
     const focusedPrevIdx = focusedId && prevEntries ? prevEntries.findIndex((entry) => entry.id === focusedId) : -1;
+    const focusedPrevEntry = focusedPrevIdx >= 0 && prevEntries ? prevEntries[focusedPrevIdx] : null;
+    let focusedWasRemoved = false;
+    if (focusedPrevEntry) {
+      const refMatch = typeof focusedPrevEntry.tab === "object" && focusedPrevEntry.tab !== null
+        ? nextEntries.find((entry) => entry.tab === focusedPrevEntry.tab)
+        : undefined;
+      if (!refMatch) {
+        const idMatch = nextEntries.find((entry) => entry.id === focusedPrevEntry.id);
+        const slidIn = Boolean(
+          idMatch &&
+            typeof focusedPrevEntry.tab === "object" &&
+            focusedPrevEntry.tab !== null &&
+            prevEntries?.some((p) => p.tab === idMatch.tab && p.tab !== focusedPrevEntry.tab),
+        );
+        focusedWasRemoved = !idMatch || slidIn;
+      }
+    }
 
     if (!nextEntries.length) {
       activeTabId.value = "";
+      activeTabRef = undefined;
       if (focusedWasRemoved) {
         void nextTick(() => {
           tabsEl.value?.querySelector<HTMLElement>(".j3-ex-add")?.focus();
@@ -206,14 +218,32 @@ watch(
       return;
     }
 
-    const activeRemoved = !nextEntries.some((entry) => entry.id === activeTabId.value);
-    if (activeRemoved) {
-      const prevIdx = prevEntries?.findIndex((entry) => entry.id === activeTabId.value) ?? 0;
-      const fallbackIdx = Math.max(0, Math.min(prevIdx < 0 ? 0 : prevIdx, nextEntries.length - 1));
-      const fallback = nextEntries[fallbackIdx];
-      activeTabId.value = fallback.id;
-      if (prevEntries !== undefined) {
-        emit("tab", fallback.tab);
+    let activeRemoved = false;
+    const byRef = typeof activeTabRef === "object" && activeTabRef !== null
+      ? nextEntries.find((entry) => entry.tab === activeTabRef)
+      : undefined;
+    if (byRef) {
+      activeTabId.value = byRef.id;
+    } else {
+      const byId = nextEntries.find((entry) => entry.id === activeTabId.value);
+      const slidIn = Boolean(
+        byId &&
+          typeof activeTabRef === "object" &&
+          activeTabRef !== null &&
+          prevEntries?.some((p) => p.tab === byId.tab && p.tab !== activeTabRef),
+      );
+      if (byId && !slidIn) {
+        activeTabRef = byId.tab;
+      } else {
+        activeRemoved = true;
+        const prevIdx = prevEntries?.findIndex((entry) => entry.id === activeTabId.value) ?? 0;
+        const fallbackIdx = Math.max(0, Math.min(prevIdx < 0 ? 0 : prevIdx, nextEntries.length - 1));
+        const fallback = nextEntries[fallbackIdx];
+        activeTabId.value = fallback.id;
+        activeTabRef = fallback.tab;
+        if (prevEntries !== undefined) {
+          emit("tab", fallback.tab);
+        }
       }
     }
 
@@ -241,13 +271,12 @@ const LOCATIONS = [
 
 const pinnedEntries = computed(() => {
   const seen = new Map<string, number>();
-  return pinnedList.value.map((pin, index) => {
+  return pinnedList.value.map((pin) => {
     const base = pinBaseKey(pin);
     const count = seen.get(base) ?? 0;
     seen.set(base, count + 1);
     return {
       pin,
-      index,
       navKey: `pin:${count}:${base}`,
       label: entryLabel(pin),
       id: typeof pin === "string" ? undefined : pin.id,
@@ -259,17 +288,24 @@ const pinnedEntries = computed(() => {
 function resolveNavKeyForPlace(place: string): string {
   if (!place) return "";
   if (LOCATIONS.some(([name]) => name === place)) return `loc:${place}`;
-  const byId = pinnedEntries.value.find((entry) => entry.id !== undefined && String(entry.id) === place);
-  if (byId) return byId.navKey;
   const byLabel = pinnedEntries.value.find((entry) => entry.label === place);
   if (byLabel) return byLabel.navKey;
+  const byId = pinnedEntries.value.find((entry) => entry.id !== undefined && String(entry.id) === place);
+  if (byId) return byId.navKey;
   return "";
 }
 
 function resolveInitialNavKey(): string {
   if (props.currentPlace !== undefined) return resolveNavKeyForPlace(props.currentPlace);
   if (!pathList.value.length) return "loc:Home";
-  const last = entryLabel(pathList.value[pathList.value.length - 1]);
+  const lastSeg = pathList.value[pathList.value.length - 1];
+  if (typeof lastSeg !== "string" && lastSeg.id !== undefined) {
+    const pinById = pinnedEntries.value.find(
+      (entry) => entry.id !== undefined && typedKey(entry.id) === typedKey(lastSeg.id!),
+    );
+    if (pinById) return pinById.navKey;
+  }
+  const last = entryLabel(lastSeg);
   if (pathList.value.length === 1 && LOCATIONS.some(([name]) => name === last)) return `loc:${last}`;
   const pinMatch = pinnedEntries.value.find((entry) => entry.label === last);
   if (pinMatch) return pinMatch.navKey;
@@ -325,23 +361,29 @@ function parseSizeBytes(raw: string | undefined): number | null {
   return Number.isFinite(value) && unit ? value * unit : null;
 }
 
-function normalizeNumericTime(val: number): number {
-  // Support compact MMDD.HHMM shorthand (e.g. 1212.0655 -> Dec 12, 06:55 UTC in reference year 2000),
-  // Unix seconds (|val| < 1e11 outside the MMDD.HHMM shorthand range), and Unix milliseconds (|val| >= 1e11)
-  // on one consistent UTC millisecond domain.
-  if (val >= 101 && val <= 1231.2359) {
-    const whole = Math.floor(val);
-    const month = Math.floor(whole / 100);
-    const day = whole % 100;
-    const hhmm = Math.round((val - whole) * 10000);
-    const hh = Math.floor(hhmm / 100);
-    const mm = hhmm % 100;
-    if (month >= 1 && month <= 12 && day >= 1 && day <= 31 && hh >= 0 && hh <= 23 && mm >= 0 && mm <= 59) {
-      return Date.UTC(2000, month - 1, day, hh, mm);
-    }
+function parseMmddShorthand(val: number): number | null {
+  if (val < 101 || val > 1231.2359) return null;
+  const whole = Math.floor(val);
+  const month = Math.floor(whole / 100);
+  const day = whole % 100;
+  const hhmm = Math.round((val - whole) * 10000);
+  const hh = Math.floor(hhmm / 100);
+  const mm = hhmm % 100;
+  if (month >= 1 && month <= 12 && day >= 1 && day <= 31 && hh >= 0 && hh <= 23 && mm >= 0 && mm <= 59) {
+    return Date.UTC(2000, month - 1, day, hh, mm);
   }
-  if (Math.abs(val) < 1e11) return val * 1000;
-  return val;
+  return null;
+}
+
+function normalizeNumericTime(val: number, unit?: J3FileBrowserTimeUnit): number {
+  // Explicit timeUnit disambiguates overlapping numeric encodings ("ms", "s", "mmdd").
+  // When omitted, compact MMDD.HHMM shorthand in [101, 1231.2359] is supported and all other
+  // finite numeric timestamps are preserved as Unix milliseconds.
+  if (unit === "ms") return val;
+  if (unit === "s") return val * 1000;
+  if (unit === "mmdd") return parseMmddShorthand(val) ?? val;
+  const shorthand = parseMmddShorthand(val);
+  return shorthand !== null ? shorthand : val;
 }
 
 function parseDisplayDate(raw: string | undefined): number | null {
@@ -384,7 +426,7 @@ function rowSortValue(r: J3FileBrowserRow, key: SortKey): SortDatum {
     return parsedSize !== null ? { kind: "num", value: parsedSize } : null;
   }
   if (typeof r.time === "number" && Number.isFinite(r.time)) {
-    return { kind: "num", value: normalizeNumericTime(r.time) };
+    return { kind: "num", value: normalizeNumericTime(r.time, r.timeUnit) };
   }
   const parsedDate = parseDisplayDate(r.date);
   if (parsedDate !== null) return { kind: "num", value: parsedDate };
@@ -574,6 +616,16 @@ function onNavButtonClick(navName: "Back" | "Forward" | "Up" | "Refresh"): void 
 
 function onBreadcrumbClick(seg: J3FileBrowserPathSegment): void {
   if (props.currentPlace === undefined) {
+    if (typeof seg !== "string" && seg.id !== undefined) {
+      const pinById = pinnedEntries.value.find(
+        (entry) => entry.id !== undefined && typedKey(entry.id) === typedKey(seg.id!),
+      );
+      if (pinById) {
+        activeNavKey.value = pinById.navKey;
+        emit("navigate", seg);
+        return;
+      }
+    }
     const lbl = entryLabel(seg);
     activeNavKey.value = LOCATIONS.some(([name]) => name === lbl) ? `loc:${lbl}` : "";
   }
@@ -592,6 +644,7 @@ function onPinnedClick(pinEntry: (typeof pinnedEntries.value)[number]): void {
 
 function onTabSelect(entry: (typeof tabEntries.value)[number]): void {
   activeTabId.value = entry.id;
+  activeTabRef = entry.tab;
   emit("tab", entry.tab);
 }
 
@@ -613,6 +666,7 @@ function onTabKeydown(event: KeyboardEvent, index: number): void {
   event.preventDefault();
   const target = entries[next];
   activeTabId.value = target.id;
+  activeTabRef = target.tab;
   emit("tab", target.tab);
   const tablist = (event.currentTarget as HTMLElement | null)?.closest('[role="tablist"]');
   const tabs = tablist?.querySelectorAll<HTMLElement>('[role="tab"]');
@@ -868,7 +922,6 @@ interface ActiveColumnDrag {
   lastX: number;
   before: number[];
   cancelSnapshot: number[];
-  cleanup: () => void;
 }
 
 let activeDrag: ActiveColumnDrag | null = null;
@@ -890,7 +943,6 @@ function startColumnResize(boundaryIndex: number, event: PointerEvent): void {
     lastX: event.clientX,
     before: initial.slice(),
     cancelSnapshot: initial.slice(),
-    cleanup: () => {},
   };
 
   const onMove = (moveEvent: PointerEvent) => {
@@ -929,7 +981,6 @@ function startColumnResize(boundaryIndex: number, event: PointerEvent): void {
     if (activeDrag === drag) activeDrag = null;
     activeDragCleanup = null;
   };
-  drag.cleanup = cleanup;
 
   window.addEventListener("pointermove", onMove);
   window.addEventListener("pointerup", onUp);

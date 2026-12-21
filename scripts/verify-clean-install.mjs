@@ -805,7 +805,7 @@ import type { J3DataTableEvents, J3DataTableProps, J3FilterBarEvents, J3FilterBa
 // C5 components: one import type statement each (C5 coordinator).
 import { registerMarks, type J3MarkInput, type J3PlatformMarkProps } from "@j3w1/ui";
 import type { J3BarcodeError, J3BarcodeLabelKind, J3BarcodeLabelMethods, J3BarcodeLabelProps, J3BarcodeLanguage, J3BarcodeSymbology } from "@j3w1/ui";
-import type { J3FileBrowserEvents, J3FileBrowserProps, J3FileBrowserRow, J3FileBrowserRowKind } from "@j3w1/ui";
+import type { J3FileBrowserEvents, J3FileBrowserProps, J3FileBrowserRow, J3FileBrowserRowKind, J3FileBrowserTimeUnit } from "@j3w1/ui";
 // C6 components: one import type statement each (C5/C6 coordinator).
 import type { J3CodeEvents, J3CodeProps, J3CodeSlots, J3CodeTab } from "@j3w1/ui";
 import type { J3DiffLine, J3DiffLineKind, J3DiffViewProps } from "@j3w1/ui";
@@ -1208,7 +1208,8 @@ export const barcodeEan: J3BarcodeLabelProps = { symbology: "EAN13" };
 // @ts-expect-error J3BarcodeLabel kind is barcode or mark only.
 export const barcodePoster: J3BarcodeLabelProps = { kind: "poster" };
 export const fileBrowserKind: J3FileBrowserRowKind = "folder";
-export const fileBrowserRow: J3FileBrowserRow = { id: "r1", name: "tokens.css", date: "Dec 12", type: "CSS", size: "4 KB", bytes: 4096, group: "Today", kind: fileBrowserKind };
+export const fileBrowserTimeUnit: J3FileBrowserTimeUnit = "s";
+export const fileBrowserRow: J3FileBrowserRow = { id: "r1", name: "tokens.css", date: "Dec 12", time: 946684800, timeUnit: fileBrowserTimeUnit, type: "CSS", size: "4 KB", bytes: 4096, group: "Today", kind: fileBrowserKind };
 export const fileBrowserProps: J3FileBrowserProps = { items: [{ id: "tokens.css", label: "tokens.css" }], modelValue: "tokens.css", explorer: true, rows: [fileBrowserRow], selected: "r1", clipboard: false };
 export type FileBrowserEventsCheck = J3FileBrowserEvents;
 // @ts-expect-error J3FileBrowser explorer is a boolean.

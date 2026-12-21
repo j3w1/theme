@@ -348,6 +348,7 @@ export type {
   J3FileBrowserRowKind,
   J3FileBrowserSlots,
   J3FileBrowserTab,
+  J3FileBrowserTimeUnit,
 } from "./components/J3FileBrowser.vue";
 // C6 components: one export statement each, with its types (C5/C6 coordinator).
 export { J3Code };

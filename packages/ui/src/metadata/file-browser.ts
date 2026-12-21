@@ -20,12 +20,16 @@ export type J3FileBrowserPathSegment = string | {
 };
 
 export type J3FileBrowserRowKind = "file" | "folder" | "image" | "zip";
+export type J3FileBrowserTimeUnit = "ms" | "s" | "mmdd";
 
 export interface J3FileBrowserRow {
   readonly id?: string | number;
   readonly name: string;
   readonly date?: string;
+  /** Numeric timestamp for date sorting: Unix milliseconds by default (or MMDD.HHMM shorthand in [101, 1231.2359] when timeUnit is omitted). Use timeUnit to disambiguate seconds ("s"), raw milliseconds ("ms"), or shorthand ("mmdd"). */
   readonly time?: number;
+  /** Explicit unit for numeric time values: "ms" (Unix milliseconds), "s" (Unix seconds), or "mmdd" (compact MMDD.HHMM shorthand). */
+  readonly timeUnit?: J3FileBrowserTimeUnit;
   readonly type?: string;
   readonly size?: string;
   readonly bytes?: number;
@@ -68,7 +72,7 @@ export interface J3FileBrowserProps {
   canForward?: boolean;
   /** Overrides Up and Backspace parent-navigation availability in explorer mode (defaults to path.length > 1). */
   canUp?: boolean;
-  /** Active sidebar location label in explorer mode (for example "Home" or "Gallery"). */
+  /** Active sidebar location label in explorer mode (matches built-in location name first, then pinned label, then pinned id fallback). */
   currentPlace?: string;
   /** Stacks the classic tree and detail panes vertically on narrow viewports (default true). */
   stack?: boolean;

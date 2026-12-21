@@ -408,7 +408,34 @@ describe("J3FileBrowser explorer mode", () => {
     expect(document.activeElement).toBe(tabWrap.findAll('[role="tab"]')[1].element);
     tabWrap.unmount();
 
-    // 1b. Two distinct tab objects with identical label and different icons (no id): closing the first active tab emits fallback and transfers focus.
+    // 1b. Freshly mapped ID-less tab objects preserve selection on refresh/reorder with zero extra tab events,
+    // while distinct duplicate-label tab objects (different icons or distinct object refs) emit fallback + focus on close.
+    const freshWrap = mount(J3FileBrowser, {
+      attachTo: document.body,
+      props: {
+        explorer: true,
+        tabs: [{ label: "Home" }, { label: "Downloads" }],
+        path: ["Home"],
+        rows: SAMPLE_ROWS,
+      },
+      global: { plugins: [UI] },
+    });
+    await freshWrap.findAll('[role="tab"]')[1].trigger("click");
+    expect(freshWrap.emitted("tab")).toHaveLength(1);
+    expect(freshWrap.findAll('[role="tab"]')[1].attributes("aria-selected")).toBe("true");
+    // Unrelated prop refresh with freshly mapped equivalent objects must NOT re-emit tab or reset selection.
+    await freshWrap.setProps({
+      tabs: [{ label: "Home" }, { label: "Downloads" }],
+      path: ["Home", "Downloads"],
+    });
+    expect(freshWrap.emitted("tab")).toHaveLength(1);
+    expect(freshWrap.findAll('[role="tab"]')[1].attributes("aria-selected")).toBe("true");
+    // Reordering freshly mapped equivalent objects keeps Downloads selected.
+    await freshWrap.setProps({ tabs: [{ label: "Downloads" }, { label: "Home" }] });
+    expect(freshWrap.emitted("tab")).toHaveLength(1);
+    expect(freshWrap.findAll('[role="tab"]')[0].attributes("aria-selected")).toBe("true");
+    freshWrap.unmount();
+
     const dupTab1 = { label: "Downloads", icon: "folder" };
     const dupTab2 = { label: "Downloads", icon: "download" };
     const dupWrap = mount(J3FileBrowser, {
@@ -427,13 +454,33 @@ describe("J3FileBrowser explorer mode", () => {
     expect(document.activeElement).toBe(dupWrap.findAll('[role="tab"]')[0].element);
     dupWrap.unmount();
 
-    // 2. Controlled currentPlace stays controlled on click; dropping it re-derives; pinned folder sharing label "Home" never collides with built-in Home.
+    // Identical-field distinct object references: closing the first surviving duplicate emits fallback and focuses second.
+    const sameTab1 = { label: "Downloads", icon: "folder" };
+    const sameTab2 = { label: "Downloads", icon: "folder" };
+    const sameWrap = mount(J3FileBrowser, {
+      attachTo: document.body,
+      props: { explorer: true, tabs: [sameTab1, sameTab2], path: ["Home", "Downloads"], rows: SAMPLE_ROWS },
+      global: { plugins: [UI] },
+    });
+    (sameWrap.findAll(".j3-ex-close")[0].element as HTMLElement).focus();
+    await sameWrap.setProps({ tabs: [sameTab2] });
+    await sameWrap.vm.$nextTick();
+    expect(sameWrap.emitted("tab")?.slice(-1)).toEqual([[sameTab2]]);
+    expect(document.activeElement).toBe(sameWrap.findAll('[role="tab"]')[0].element);
+    sameWrap.unmount();
+
+    // 2. Controlled currentPlace preserves label priority over pin ID fallback; uncontrolled pin click + parent path update preserves pin identity.
     const placeWrap = mount(J3FileBrowser, {
       props: {
         explorer: true,
         tabs: ["Downloads"],
         path: ["Home", "Downloads"],
-        pinned: [{ id: "backup", label: "Home" }, { label: "Desktop" }, { label: "Downloads" }],
+        pinned: [
+          { id: "backup", label: "Home" },
+          { id: "Desktop", label: "Archive" },
+          { id: "desktop-folder", label: "Desktop" },
+          { label: "Downloads" },
+        ],
         currentPlace: "Desktop",
         rows: SAMPLE_ROWS,
       },
@@ -442,10 +489,12 @@ describe("J3FileBrowser explorer mode", () => {
     await placeWrap.findAll(".j3-ex-place")[1].trigger("click"); // Gallery
     expect(placeWrap.emitted("place")).toEqual([["Gallery"]]);
     expect(placeWrap.findAll('.j3-ex-place[aria-current="page"]')).toHaveLength(1);
-    expect(placeWrap.findAll(".j3-ex-place").find((b) => b.text().includes("Desktop"))?.attributes("aria-current")).toBe("page");
+    // Exact label match ("Desktop" -> id: desktop-folder) wins ahead of pin ID fallback (id: "Desktop", label: "Archive").
+    expect(placeWrap.findAll(".j3-ex-place--pinned")[2].attributes("aria-current")).toBe("page");
+    expect(placeWrap.findAll(".j3-ex-place--pinned")[1].attributes("aria-current")).toBeUndefined();
     expect(placeWrap.findAll(".j3-ex-place")[1].attributes("aria-current")).toBeUndefined();
 
-    // Controlled label "Home" resolves strictly to the built-in Home location (one aria-current=page), while "backup" resolves strictly to the pinned folder.
+    // Controlled label "Home" resolves strictly to built-in Home, while "backup" resolves via ID fallback to the pinned folder.
     await placeWrap.setProps({ currentPlace: "Home" });
     expect(placeWrap.findAll('.j3-ex-place[aria-current="page"]')).toHaveLength(1);
     expect(placeWrap.findAll(".j3-ex-place")[0].attributes("aria-current")).toBe("page");
@@ -454,19 +503,24 @@ describe("J3FileBrowser explorer mode", () => {
     expect(placeWrap.findAll('.j3-ex-place[aria-current="page"]')).toHaveLength(1);
     expect(placeWrap.findAll(".j3-ex-place--pinned")[0].attributes("aria-current")).toBe("page");
 
-    // Drop currentPlace back to undefined -> re-derives "Downloads" from path + pinned; clicking pinned { id: "backup", label: "Home" } marks only that pin.
+    // Uncontrolled mode: clicking pinned { id: "backup", label: "Home" } and updating path to the emitted segment keeps only that pin active.
     await placeWrap.setProps({ currentPlace: undefined });
     expect(placeWrap.findAll(".j3-ex-place").find((b) => b.text().includes("Downloads"))?.attributes("aria-current")).toBe("page");
     await placeWrap.findAll(".j3-ex-place--pinned")[0].trigger("click");
+    const emittedPin = placeWrap.emitted("place")?.slice(-1)[0][0] as { id: string; label: string };
+    await placeWrap.setProps({ path: [emittedPin] });
+    await placeWrap.vm.$nextTick();
     expect(placeWrap.findAll('.j3-ex-place[aria-current="page"]')).toHaveLength(1);
     expect(placeWrap.findAll(".j3-ex-place--pinned")[0].attributes("aria-current")).toBe("page");
     expect(placeWrap.findAll(".j3-ex-place")[0].attributes("aria-current")).toBeUndefined();
     placeWrap.unmount();
 
-    // 3. Mixed date formats (Unix ms, RFC GMT, MMDD shorthand, Unix seconds < 1e9, ISO 1980, unparseable, missing) and explicit bytes:0 sort deterministically.
+    // 3. Mixed date formats (legacy 1970 ms 86400000, ISO 1971, ISO 1980, explicit timeUnit:"s" 946684800, MMDD shorthand, RFC GMT, Unix ms, unparseable, missing) and explicit bytes:0 sort deterministically.
     const mixedRows: J3FileBrowserRow[] = [
+      { id: "ms1970", name: "ms1970.txt", time: Date.UTC(1970, 0, 2), date: "1970-01-02", bytes: 64 },
+      { id: "iso71", name: "iso1971.txt", date: "1971-01-01T00:00:00Z", bytes: 96 },
       { id: "iso80", name: "iso1980.txt", date: "1980-01-01", bytes: 0 },
-      { id: "sec2000", name: "sec2000.txt", time: 946684800, date: "Jan 1, 2000", bytes: 128 },
+      { id: "sec2000", name: "sec2000.txt", time: 946684800, timeUnit: "s", date: "Jan 1, 2000", bytes: 128 },
       { id: "mmdd", name: "mmdd.txt", time: 1210.0900, date: "Dec 10, 09:00", bytes: 512 },
       { id: "gmt2020", name: "gmt2020.txt", date: "Wed, 01 Jan 2020 00:00:00 GMT", size: "2 KB" },
       { id: "ms2024", name: "ms2024.txt", time: 1704067200000, date: "2024-01-01", bytes: 4096 },
@@ -484,13 +538,15 @@ describe("J3FileBrowser explorer mode", () => {
       },
       global: { plugins: [UI] },
     });
-    // Default sort is Date descending: 2024 ms -> 2020 GMT -> Dec 2000 MMDD -> Jan 2000 Unix s -> 1980 ISO -> unparseable -> missing.
+    // Default sort is Date descending: 2024 ms -> 2020 GMT -> Dec 2000 MMDD -> Jan 2000 s -> 1980 ISO -> 1971 ISO -> 1970 ms -> unparseable -> missing.
     expect(sortWrap.findAll(".j3-ex-row .j3-ex-cell-name").map((el) => el.text())).toEqual([
       "ms2024.txt",
       "gmt2020.txt",
       "mmdd.txt",
       "sec2000.txt",
       "iso1980.txt",
+      "iso1971.txt",
+      "ms1970.txt",
       "unparseable.txt",
       "missing.txt",
     ]);
@@ -499,6 +555,8 @@ describe("J3FileBrowser explorer mode", () => {
     await sortWrap.findAll(".j3-ex-sort")[3].trigger("click"); // asc
     expect(sortWrap.findAll(".j3-ex-row .j3-ex-cell-name").map((el) => el.text())).toEqual([
       "iso1980.txt",
+      "ms1970.txt",
+      "iso1971.txt",
       "sec2000.txt",
       "mmdd.txt",
       "gmt2020.txt",

@@ -62,6 +62,13 @@ createApp(() => h(J3Provider, null, () => h("div", { id: "body", style: "padding
     h("div", { id: "m-ancestor-disabled", "aria-disabled": "true" }, [
       h(J3Money, { id: "m-disabled-ancestor-inflow", amount: 1240, signed: true }),
     ]),
+    // Regression fixtures for #501 (Analyst A125: integer digits must never split mid-number).
+    h("div", { id: "m-narrow-col", style: "width: 104px; max-width: 100%; box-sizing: border-box; display: grid; gap: 8px;" }, [
+      h(J3Money, { id: "m-narrow-long-code", amount: 1234567.89, currency: "USD", signed: true, code: true }),
+      h(J3Money, { id: "m-narrow-short-code", amount: 60, currency: "USD", signed: true, code: true }),
+      h(J3Money, { id: "m-narrow-long-note", amount: -1234567.89, currency: "USD", signed: true, note: "est." }),
+      h(J3Money, { id: "m-narrow-masked", amount: 1234567.89, currency: "USD", signed: true, masked: true }),
+    ]),
   ]),
   // J3CurrencyCoin inventory states (C3 row 38) + showCode + currencies.
   h("div", { id: "coin-states", style: "display: flex; flex-wrap: wrap; gap: 16px; align-items: center; max-width: 100%" }, [
