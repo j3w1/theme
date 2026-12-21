@@ -397,6 +397,22 @@ export const focusRings = {
   // C5 components (C5 coordinator).
   J3PlatformMark: [],
   J3BarcodeLabel: [],
+  J3DocumentCard: [
+    { part: "The document card", selector: 'section.j3-doc-card[tabindex="0"]', ring: { offset: 1 } },
+    { part: "The selection checkbox", selector: ".j3-doc-card-check > .j3-checkbox > button.j3-checkbox-control", ring: { offset: 1 } },
+    { part: "The press-and-hold reveal button (when redacted)", selector: "button.j3-doc-card-redact", ring: "J3Button" },
+  ],
+  J3DocumentGallery: [
+    { part: "The filter search input", selector: ".j3-doc-gallery-toolbar .j3-search-field .j3-text-field-input", ring: { frame: ".j3-text-field-box" } },
+    { part: "The Type filter trigger", selector: ".j3-doc-gallery-type .j3-select-trigger", ring: { offset: 2 } },
+    { part: "The Status filter trigger", selector: ".j3-doc-gallery-status .j3-select-trigger", ring: { offset: 2 } },
+    { part: "The layout segmented control's one tab stop", selector: '.j3-doc-gallery-toolbar button.j3-segmented-option[tabindex="0"]', ring: { offset: -1 } },
+    { part: "The Compare selected button (when two or more documents are selected)", selector: "button.j3-doc-gallery-compare", ring: "J3Button" },
+    { part: "The Clear selection button (when one or more documents are selected)", selector: "button.j3-doc-gallery-clear", ring: "J3Button" },
+    { part: "The gallery scroll viewport (when rows overflow)", selector: ".j3-doc-gallery-scroll > .j3-scroll-area-viewport", ring: "J3ScrollArea" },
+    { part: "A rendered document card", selector: '.j3-doc-gallery-window section.j3-doc-card[tabindex="0"]', ring: { offset: 1 } },
+    { part: "A rendered document card's selection checkbox", selector: ".j3-doc-gallery-window .j3-doc-card-check > .j3-checkbox > button.j3-checkbox-control", ring: { offset: 1 } },
+  ],
   // C6 components (C5/C6 coordinator).
   // fullscreen precedes expand because focus.spec.mjs clicks entries sequentially on one expanded specimen and
   // clicking expand folds the block, hiding fullscreen; Tab order is verified independently by DOM order.
