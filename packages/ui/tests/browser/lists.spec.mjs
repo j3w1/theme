@@ -278,3 +278,73 @@ test(
     }
   },
 );
+
+test(
+  "disabled J3ListRow never writes inert onto a restoring SVG target and skips it on Tab and Shift+Tab (a13.4)",
+  verification({
+    component: "j3listrow",
+    category: "keyboard",
+    states: ["disabled"],
+    variants: ["J3ListRow", "restoring-svg"],
+    note: "Chromium verification that a disabled J3ListRow does not write HTML inert onto a focusable SVGElement that restores tabindex='0', and skips focus past the disabled row on Tab and Shift+Tab.",
+  }),
+  async ({ page }) => {
+    const root = await fixture(page);
+    await page.evaluate(async () => {
+      const disabledRow = document.getElementById("row-disabled");
+      const beforeBtn = document.createElement("button");
+      beforeBtn.id = "svg-skip-before";
+      beforeBtn.type = "button";
+      beforeBtn.textContent = "Before disabled row";
+      const afterBtn = document.createElement("button");
+      afterBtn.id = "svg-skip-after";
+      afterBtn.type = "button";
+      afterBtn.textContent = "After disabled row";
+      disabledRow.before(beforeBtn);
+      disabledRow.after(afterBtn);
+
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.id = "svg-skip-rogue";
+      svg.setAttribute("width", "16");
+      svg.setAttribute("height", "16");
+      svg.setAttribute("viewBox", "0 0 16 16");
+      svg.setAttribute("tabindex", "0");
+      const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      circle.setAttribute("cx", "8");
+      circle.setAttribute("cy", "8");
+      circle.setAttribute("r", "6");
+      svg.appendChild(circle);
+
+      const origSetAttr = svg.setAttribute.bind(svg);
+      svg.setAttribute = (name, value) => {
+        origSetAttr(name, value);
+        if (name === "tabindex" && value === "-1") {
+          origSetAttr("tabindex", "0");
+        }
+      };
+
+      disabledRow.querySelector(".j3-row-content").appendChild(svg);
+      await new Promise((r) => setTimeout(r, 50));
+    });
+
+    const svg = root.locator("#svg-skip-rogue");
+    expect(
+      await svg.evaluate((el) => ({
+        isHtml: el instanceof HTMLElement,
+        hasInert: el.hasAttribute("inert"),
+        tabindex: el.getAttribute("tabindex"),
+      })),
+    ).toEqual({
+      isHtml: false,
+      hasInert: false,
+      tabindex: "0",
+    });
+
+    await root.locator("#svg-skip-before").focus();
+    await expect(root.locator("#svg-skip-before")).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(root.locator("#svg-skip-after")).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await expect(root.locator("#svg-skip-before")).toBeFocused();
+  },
+);

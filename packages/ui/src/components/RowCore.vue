@@ -91,6 +91,8 @@ export default /* @__PURE__ */ defineComponent({
     const savedTabindex = new Map<Element, string | null>();
     const elementRetries = new Map<Element, number>();
     const quarantinedInert = new Map<Element, boolean>();
+    let inertAttempts = new WeakMap<Element, number>();
+    let exhaustedElements = new WeakSet<Element>();
     let observer: MutationObserver | null = null;
     let syncing = false;
     let continuationToken = 0;
@@ -100,12 +102,14 @@ export default /* @__PURE__ */ defineComponent({
     let burstActivityId = 0;
     let microtaskStreak = 0;
     let macrotaskStreak = 0;
+    let needsDeferredSync = false;
     let unmounted = false;
 
     const MAX_SYNC_PASSES = 8;
     const MAX_MICROTASK_STREAK = 4;
     const MAX_MACROTASK_STREAK = 2;
     const MAX_ELEMENT_RETRIES = 4;
+    const MAX_INERT_ATTEMPTS = 2;
 
     function cancelBurstReset(): void {
       if (settleTimer !== null) {
@@ -120,9 +124,14 @@ export default /* @__PURE__ */ defineComponent({
       const timer: ReturnType<typeof setTimeout> = setTimeout(() => {
         if (settleTimer === timer) settleTimer = null;
         if (unmounted || !props.disabled || pendingToken !== null || burstActivityId !== activity) return;
+        const runDeferred = needsDeferredSync;
+        needsDeferredSync = false;
         microtaskStreak = 0;
         macrotaskStreak = 0;
         elementRetries.clear();
+        if (runDeferred && rootRef.value) {
+          runFallbackFollowup(rootRef.value);
+        }
       }, 0);
       settleTimer = timer;
     }
@@ -138,12 +147,44 @@ export default /* @__PURE__ */ defineComponent({
       burstActivityId += 1;
       microtaskStreak = 0;
       macrotaskStreak = 0;
+      needsDeferredSync = false;
       elementRetries.clear();
     }
     let hadActions = false;
 
     const CONTROL_SELECTOR =
       'button:not(.j3-row-action):not(.j3-row-more), input, select, textarea, a[href]:not(.j3-row-action), summary, area[href], audio[controls], video[controls], iframe, object, embed, [tabindex]:not([tabindex="-1"]), [contenteditable]:not([contenteditable="false"])';
+    const LEAF_INTERACTIVE_SELECTOR =
+      "button, input, select, textarea, a[href], summary, area[href], audio[controls], video[controls], iframe, object, embed";
+    const EXTERNAL_FOCUSABLE_SELECTOR =
+      'a[href], area[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), summary, audio[controls], video[controls], iframe, object, embed, [contenteditable]:not([contenteditable="false"]), [tabindex]:not([tabindex="-1"])';
+
+    function hasStaticNonInteractiveContent(container: Element): boolean {
+      for (const node of container.childNodes) {
+        if (node.nodeType === 3) {
+          if ((node.textContent ?? "").trim() !== "") return true;
+        } else if (node instanceof Element) {
+          if (
+            typeof HTMLElement !== "undefined" &&
+            node instanceof HTMLElement &&
+            node.matches(LEAF_INTERACTIVE_SELECTOR)
+          ) {
+            continue;
+          }
+          if (hasStaticNonInteractiveContent(node)) return true;
+        }
+      }
+      return false;
+    }
+
+    function canSafelyQuarantineWithInert(el: Element): el is HTMLElement {
+      if (typeof HTMLElement === "undefined" || !(el instanceof HTMLElement)) return false;
+      if (el.matches(LEAF_INTERACTIVE_SELECTOR)) return true;
+      if (el.tagName.includes("-")) {
+        return !hasStaticNonInteractiveContent(el);
+      }
+      return false;
+    }
 
     function restoreTabindex(el: Element, prev: string | null): void {
       if (prev === null) el.removeAttribute("tabindex");
@@ -166,6 +207,9 @@ export default /* @__PURE__ */ defineComponent({
           }
         } else if (quarantinedInert.has(rec.target)) {
           quarantinedInert.delete(rec.target);
+          if ((inertAttempts.get(rec.target) ?? 0) >= MAX_INERT_ATTEMPTS) {
+            exhaustedElements.add(rec.target);
+          }
         }
       }
     }
@@ -174,6 +218,25 @@ export default /* @__PURE__ */ defineComponent({
       for (const rec of records) {
         recordOwnerMutation(rec);
       }
+    }
+
+    function hasActionableMutations(records: readonly MutationRecord[]): boolean {
+      for (const rec of records) {
+        if (rec.type === "attributes" && rec.target instanceof Element) {
+          if (exhaustedElements.has(rec.target)) continue;
+          if (
+            (rec.attributeName === "inert" || rec.attributeName === "tabindex") &&
+            quarantinedInert.has(rec.target)
+          ) {
+            continue;
+          }
+          return true;
+        }
+        if (rec.type === "childList") {
+          return true;
+        }
+      }
+      return false;
     }
 
     function drainConsumerMutations(
@@ -202,30 +265,48 @@ export default /* @__PURE__ */ defineComponent({
     }
 
     function quarantineElement(el: Element, root: HTMLElement): boolean {
-      if (el === root || quarantinedInert.has(el)) return false;
-      if (el.hasAttribute("inert") || (el as HTMLElement).inert === true) {
+      if (el === root || quarantinedInert.has(el) || exhaustedElements.has(el)) return false;
+      if (!canSafelyQuarantineWithInert(el)) {
+        exhaustedElements.add(el);
+        return false;
+      }
+      if (el.hasAttribute("inert") || el.inert === true) {
         quarantinedInert.set(el, false);
         return false;
       }
+      const attempts = inertAttempts.get(el) ?? 0;
+      if (attempts >= MAX_INERT_ATTEMPTS) {
+        exhaustedElements.add(el);
+        return false;
+      }
+      inertAttempts.set(el, attempts + 1);
       const preMut = drainConsumerMutations();
       el.setAttribute("inert", "");
       quarantinedInert.set(el, true);
       const postMut = drainConsumerMutations(el, "inert");
+      if (!el.hasAttribute("inert") && quarantinedInert.get(el) === true) {
+        quarantinedInert.delete(el);
+        if (attempts + 1 >= MAX_INERT_ATTEMPTS) {
+          exhaustedElements.add(el);
+        }
+      }
       return preMut || postMut;
     }
 
-    function quarantineRemainingControls(root: HTMLElement): void {
+    function quarantineRemainingControls(root: HTMLElement): boolean {
+      let sawMutation = false;
       const current = root.querySelectorAll<Element>(CONTROL_SELECTOR);
       for (const el of current) {
-        if (el === root || quarantinedInert.has(el)) continue;
+        if (el === root || quarantinedInert.has(el) || exhaustedElements.has(el)) continue;
         const attr = el.getAttribute("tabindex");
         if (!savedTabindex.has(el) || attr !== "-1") {
           savedTabindex.set(el, attr);
         }
         if (attr !== "-1") {
-          quarantineElement(el, root);
+          if (quarantineElement(el, root)) sawMutation = true;
         }
       }
+      return sawMutation;
     }
 
     function blurActiveInside(root: HTMLElement): boolean {
@@ -249,19 +330,77 @@ export default /* @__PURE__ */ defineComponent({
         if (!root.contains(el)) {
           if (addedByRowCore) el.removeAttribute("inert");
           quarantinedInert.delete(el);
+          inertAttempts.delete(el);
+          exhaustedElements.delete(el);
         }
       }
       for (const [el, prev] of savedTabindex) {
         if (!root.contains(el)) {
           if (el.getAttribute("tabindex") === "-1") restoreTabindex(el, prev);
           savedTabindex.delete(el);
+          inertAttempts.delete(el);
+          exhaustedElements.delete(el);
         }
       }
       for (const el of elementRetries.keys()) {
         if (!root.contains(el)) {
           elementRetries.delete(el);
+          inertAttempts.delete(el);
+          exhaustedElements.delete(el);
         }
       }
+    }
+
+    function runFallbackFollowup(root: HTMLElement): void {
+      if (observer) {
+        recordOwnerMutations(observer.takeRecords());
+      }
+      syncing = true;
+      try {
+        cleanupDetached(root);
+        const current = root.querySelectorAll<Element>(CONTROL_SELECTOR);
+        for (const el of current) {
+          if (el === root || quarantinedInert.has(el) || exhaustedElements.has(el)) continue;
+          const attr = el.getAttribute("tabindex");
+          if (!savedTabindex.has(el) || attr !== "-1") {
+            savedTabindex.set(el, attr);
+          }
+          if (attr !== "-1") {
+            const retries = elementRetries.get(el) ?? 0;
+            if (retries >= MAX_ELEMENT_RETRIES || (inertAttempts.get(el) ?? 0) > 0) {
+              quarantineElement(el, root);
+            } else {
+              elementRetries.set(el, retries + 1);
+              drainConsumerMutations();
+              el.setAttribute("tabindex", "-1");
+              drainConsumerMutations(el, "tabindex");
+            }
+          }
+        }
+        blurActiveInside(root);
+        cleanupDetached(root);
+        if (pendingToken === null) {
+          scheduleBurstReset();
+        }
+      } finally {
+        syncing = false;
+      }
+    }
+
+    function scheduleFallbackFollowup(): void {
+      if (pendingToken !== null) return;
+      cancelBurstReset();
+      const token = ++continuationToken;
+      pendingToken = token;
+      const timer: ReturnType<typeof setTimeout> = setTimeout(() => {
+        if (pendingToken !== token) return;
+        if (pendingTimer === timer) pendingTimer = null;
+        pendingToken = null;
+        if (!unmounted && props.disabled && rootRef.value) {
+          runFallbackFollowup(rootRef.value);
+        }
+      }, 0);
+      pendingTimer = timer;
     }
 
     function scheduleMicrotaskContinuation(): void {
@@ -281,7 +420,6 @@ export default /* @__PURE__ */ defineComponent({
 
     function scheduleMacrotaskContinuation(): void {
       if (pendingToken !== null || macrotaskStreak >= MAX_MACROTASK_STREAK) return;
-      cancelBurstReset();
       macrotaskStreak += 1;
       const token = ++continuationToken;
       pendingToken = token;
@@ -300,61 +438,28 @@ export default /* @__PURE__ */ defineComponent({
       if (observer || typeof MutationObserver !== "function") return;
       observer = new MutationObserver((records) => {
         if (syncing || !props.disabled) return;
-        burstActivityId += 1;
-        cancelBurstReset();
         recordOwnerMutations(records);
-        if (microtaskStreak >= MAX_MICROTASK_STREAK) {
-          let hasNonQuarantinedWork = false;
-          syncing = true;
-          try {
-            cleanupDetached(root);
-            for (const rec of records) {
-              if (
-                rec.type === "attributes" &&
-                rec.attributeName === "tabindex" &&
-                rec.target instanceof Element &&
-                rec.target !== root &&
-                root.contains(rec.target) &&
-                rec.target.getAttribute("tabindex") !== "-1" &&
-                rec.target.matches(CONTROL_SELECTOR) &&
-                (elementRetries.get(rec.target) ?? 0) >= MAX_ELEMENT_RETRIES
-              ) {
-                if (quarantineElement(rec.target, root)) hasNonQuarantinedWork = true;
-              } else if (
-                !(
-                  rec.type === "attributes" &&
-                  (rec.attributeName === "inert" || rec.attributeName === "tabindex") &&
-                  rec.target instanceof Element &&
-                  quarantinedInert.has(rec.target)
-                )
-              ) {
-                hasNonQuarantinedWork = true;
-              }
-            }
-            if (blurActiveInside(root)) hasNonQuarantinedWork = true;
-          } finally {
-            syncing = false;
-          }
-          if (!hasNonQuarantinedWork) {
-            if (pendingToken === null) scheduleBurstReset();
-            return;
-          }
-          if (pendingToken !== null) return;
-          if (macrotaskStreak < MAX_MACROTASK_STREAK) {
-            // Yield to a single macrotask rather than running another synchronous/microtask scan.
-            scheduleMacrotaskContinuation();
-          } else {
-            syncing = true;
-            try {
-              quarantineRemainingControls(root);
-              blurActiveInside(root);
-            } finally {
-              syncing = false;
-            }
+        if (!hasActionableMutations(records)) {
+          if (pendingToken === null && settleTimer === null) {
             scheduleBurstReset();
           }
           return;
         }
+        if (microtaskStreak >= MAX_MICROTASK_STREAK) {
+          // Never write to the DOM synchronously or cancel an active quiet reset timer
+          // when the microtask budget is exhausted; defer strictly across a macrotask boundary.
+          if (pendingToken === null) {
+            if (macrotaskStreak < MAX_MACROTASK_STREAK) {
+              scheduleMacrotaskContinuation();
+            } else {
+              needsDeferredSync = true;
+              if (settleTimer === null) scheduleBurstReset();
+            }
+          }
+          return;
+        }
+        burstActivityId += 1;
+        cancelBurstReset();
         microtaskStreak += 1;
         syncDisabledControls();
       });
@@ -383,6 +488,8 @@ export default /* @__PURE__ */ defineComponent({
             if (addedByRowCore) el.removeAttribute("inert");
           }
           quarantinedInert.clear();
+          inertAttempts = new WeakMap<Element, number>();
+          exhaustedElements = new WeakSet<Element>();
           for (const [el, prev] of savedTabindex) {
             // Only restore when our "-1" suppression is still in place; if the owner wrote
             // a new value during the same render that enabled the row, preserve that value.
@@ -407,10 +514,10 @@ export default /* @__PURE__ */ defineComponent({
             if (!savedTabindex.has(el) || attr !== "-1") {
               savedTabindex.set(el, attr);
             }
-            if (quarantinedInert.has(el)) continue;
+            if (quarantinedInert.has(el) || exhaustedElements.has(el)) continue;
             if (attr !== "-1") {
               const retries = elementRetries.get(el) ?? 0;
-              if (retries >= MAX_ELEMENT_RETRIES) {
+              if (retries >= MAX_ELEMENT_RETRIES || (inertAttempts.get(el) ?? 0) > 0) {
                 if (quarantineElement(el, root)) needsRescan = true;
                 continue;
               }
@@ -436,9 +543,14 @@ export default /* @__PURE__ */ defineComponent({
               // and bound retries if a slotted control persistently resets tabindex.
               scheduleMacrotaskContinuation();
             } else {
-              quarantineRemainingControls(root);
-              blurActiveInside(root);
-              scheduleBurstReset();
+              let sawFallbackMutation = quarantineRemainingControls(root);
+              if (blurActiveInside(root)) sawFallbackMutation = true;
+              cleanupDetached(root);
+              if (sawFallbackMutation) {
+                scheduleFallbackFollowup();
+              } else {
+                scheduleBurstReset();
+              }
             }
           }
         } else if (pendingToken === null) {
@@ -449,11 +561,81 @@ export default /* @__PURE__ */ defineComponent({
       }
     }
 
+    function isFocusableCandidate(el: Element, root: HTMLElement): boolean {
+      if (root.contains(el)) return false;
+      if (typeof (el as HTMLElement).focus !== "function") return false;
+      const tabAttr = el.getAttribute("tabindex");
+      if (tabAttr !== null) {
+        const parsed = Number.parseInt(tabAttr, 10);
+        if (!Number.isNaN(parsed) && parsed < 0) return false;
+      }
+      if (el.matches(":disabled, [inert], [inert] *, [hidden], [hidden] *")) return false;
+      if (typeof getComputedStyle === "function") {
+        const ownCs = getComputedStyle(el);
+        if (ownCs.visibility === "hidden" || ownCs.visibility === "collapse") return false;
+        let cur: Element | null = el;
+        while (cur) {
+          if (getComputedStyle(cur).display === "none") return false;
+          cur = cur.parentElement;
+        }
+      }
+      return true;
+    }
+
+    function findExternalFocusable(root: HTMLElement, direction: 1 | -1): Element | null {
+      const rootNode = root.getRootNode();
+      const queryRoot: Document | ShadowRoot =
+        (typeof Document !== "undefined" && rootNode instanceof Document) ||
+        (typeof ShadowRoot !== "undefined" && rootNode instanceof ShadowRoot)
+          ? rootNode
+          : root.ownerDocument;
+      const candidates = queryRoot.querySelectorAll<Element>(EXTERNAL_FOCUSABLE_SELECTOR);
+      if (direction === 1) {
+        for (let i = 0; i < candidates.length; i += 1) {
+          const el = candidates[i];
+          if ((root.compareDocumentPosition(el) & 4) !== 0 && isFocusableCandidate(el, root)) {
+            return el;
+          }
+        }
+      } else {
+        for (let i = candidates.length - 1; i >= 0; i -= 1) {
+          const el = candidates[i];
+          if ((root.compareDocumentPosition(el) & 2) !== 0 && isFocusableCandidate(el, root)) {
+            return el;
+          }
+        }
+      }
+      return null;
+    }
+
     function onDisabledFocusin(event: FocusEvent): void {
       if (!props.disabled) return;
-      const target = event.target as HTMLElement | null;
-      if (target && target !== rootRef.value && typeof target.blur === "function") {
-        target.blur();
+      const root = rootRef.value;
+      const target = event.target instanceof Element ? event.target : null;
+      if (!root || !target || target === root) return;
+
+      const related = event.relatedTarget instanceof Node ? event.relatedTarget : null;
+      if (related && !root.contains(related)) {
+        const pos = root.compareDocumentPosition(related);
+        const direction: 1 | -1 | 0 =
+          (pos & 1) !== 0 ? 0 : (pos & 2) !== 0 ? 1 : (pos & 4) !== 0 ? -1 : 0;
+        if (direction !== 0) {
+          const next = findExternalFocusable(root, direction);
+          if (next) {
+            (next as HTMLElement).focus();
+            const rootNode = root.getRootNode();
+            const activeRoot: Document | ShadowRoot =
+              "activeElement" in rootNode ? (rootNode as Document | ShadowRoot) : root.ownerDocument;
+            if (root.contains(activeRoot.activeElement) && typeof (target as HTMLElement).blur === "function") {
+              (target as HTMLElement).blur();
+            }
+            return;
+          }
+        }
+      }
+
+      if (typeof (target as HTMLElement).blur === "function") {
+        (target as HTMLElement).blur();
       }
     }
 
@@ -481,6 +663,8 @@ export default /* @__PURE__ */ defineComponent({
         if (addedByRowCore) el.removeAttribute("inert");
       }
       quarantinedInert.clear();
+      inertAttempts = new WeakMap<Element, number>();
+      exhaustedElements = new WeakSet<Element>();
       for (const [el, prev] of savedTabindex) {
         if (el.getAttribute("tabindex") === "-1") restoreTabindex(el, prev);
       }

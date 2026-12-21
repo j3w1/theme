@@ -946,7 +946,8 @@ describe("Review a7 regressions (a7.1, a7.2)", () => {
     try {
       const rowRoot = wrapper.get('[data-j3-cmp="J3ListRow"]').element as HTMLElement;
       const host = wrapper.get("#rogue-host").element as HTMLElement;
-      const rogue = document.createElement("div");
+      const rogue = document.createElement("button");
+      rogue.type = "button";
       rogue.id = "rogue-control";
       rogue.setAttribute("tabindex", "0");
       let resets = 0;
@@ -1021,7 +1022,8 @@ describe("Review a7 regressions (a7.1, a7.2)", () => {
     try {
       const rowRoot = wrapper.get('[data-j3-cmp="J3ListRow"]').element as HTMLElement;
       const host = wrapper.get("#micro-rogue-host").element as HTMLElement;
-      const rogue = document.createElement("div");
+      const rogue = document.createElement("button");
+      rogue.type = "button";
       rogue.id = "micro-rogue-control";
       rogue.setAttribute("tabindex", "0");
       let resets = 0;
@@ -1140,7 +1142,7 @@ describe("Review a7 regressions (a7.1, a7.2)", () => {
               leading: () =>
                 h("div", { id: "inert-owner-host" }, [
                   h("button", { id: "ordinary-btn", type: "button" }, "Normal"),
-                  h("div", { id: "owner-inert-rogue", tabindex: "0", inert: ownerInert.value || undefined }, "Rogue"),
+                  h("button", { id: "owner-inert-rogue", type: "button", tabindex: "0", inert: ownerInert.value || undefined }, "Rogue"),
                 ]),
             },
           );
@@ -1411,6 +1413,271 @@ describe("Review a7 regressions (a7.1, a7.2)", () => {
     } finally {
       globalThis.queueMicrotask = origQueueMicrotask;
       if (!isUnmounted) wrapper.unmount();
+    }
+  });
+
+  it("a13.1: bounds repeat inert removal in microtasks without starving macrotasks and stops fighting after the cap", async () => {
+    const disabled = ref(true);
+    const Host = defineComponent({
+      setup() {
+        return () =>
+          h(
+            J3ListRow,
+            { title: "Row", disabled: disabled.value },
+            { leading: () => h("div", { id: "double-rogue-host" }) },
+          );
+      },
+    });
+    const wrapper = mount(Host, { attachTo: document.body });
+    try {
+      const rowRoot = wrapper.get('[data-j3-cmp="J3ListRow"]').element as HTMLElement;
+      const host = wrapper.get("#double-rogue-host").element as HTMLElement;
+      const rogue = document.createElement("x-double-rogue");
+      rogue.id = "double-rogue-control";
+      rogue.setAttribute("tabindex", "0");
+
+      let tabindexWrites = 0;
+      let inertWrites = 0;
+      const origSetAttr = rogue.setAttribute.bind(rogue);
+      rogue.setAttribute = (name: string, value: string) => {
+        origSetAttr(name, value);
+        if (name === "tabindex" && value === "-1" && tabindexWrites < 100) {
+          tabindexWrites += 1;
+          queueMicrotask(() => {
+            origSetAttr("tabindex", "0");
+          });
+        } else if (name === "inert" && inertWrites < 100) {
+          inertWrites += 1;
+          queueMicrotask(() => {
+            rogue.removeAttribute("inert");
+            origSetAttr("tabindex", "0");
+          });
+        }
+      };
+
+      let macrotaskRan = false;
+      const macrotaskDone = new Promise<void>((resolve) => {
+        setTimeout(() => {
+          macrotaskRan = true;
+          resolve();
+        }, 0);
+      });
+
+      host.appendChild(rogue);
+
+      await macrotaskDone;
+      expect(macrotaskRan).toBe(true);
+
+      await new Promise((r) => setTimeout(r, 30));
+      expect(tabindexWrites).toBeGreaterThan(0);
+      expect(tabindexWrites).toBeLessThanOrEqual(4);
+      expect(inertWrites).toBe(2);
+      expect(rowRoot.hasAttribute("inert")).toBe(false);
+
+      // Once exhausted, subsequent mutations on the rogue element while still disabled trigger zero writes.
+      const totalAfterCap = tabindexWrites + inertWrites;
+      origSetAttr("tabindex", "0");
+      await new Promise((r) => setTimeout(r, 20));
+      expect(tabindexWrites + inertWrites).toBe(totalAfterCap);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("a13.2: preserves fallback-pass mutations from an inert setter, suppressing new siblings and restoring detached controls", async () => {
+    const wrapper = mount(J3ListRow, {
+      props: { title: "Row", disabled: true },
+      slots: {
+        leading: () =>
+          h("div", { id: "fallback-host" }, [
+            h("button", { id: "pre-suppressed-btn", type: "button", tabindex: "0" }, "Pre"),
+          ]),
+      },
+      attachTo: document.body,
+    });
+    try {
+      await new Promise((r) => setTimeout(r, 0));
+      const host = wrapper.get("#fallback-host").element as HTMLElement;
+      const preSuppressed = wrapper.get("#pre-suppressed-btn").element as HTMLButtonElement;
+      expect(preSuppressed.getAttribute("tabindex")).toBe("-1");
+
+      let fallbackInertWrites = 0;
+      const fallbackRogue = document.createElement("button");
+      fallbackRogue.type = "button";
+      fallbackRogue.id = "fallback-rogue-btn";
+      fallbackRogue.textContent = "Fallback Rogue";
+      const origRogueSetAttr = fallbackRogue.setAttribute.bind(fallbackRogue);
+      fallbackRogue.setAttribute = (name: string, value: string) => {
+        origRogueSetAttr(name, value);
+        if (name === "inert") {
+          fallbackInertWrites += 1;
+          if (!document.getElementById("fallback-sibling-btn")) {
+            const sibling = document.createElement("button");
+            sibling.type = "button";
+            sibling.id = "fallback-sibling-btn";
+            sibling.textContent = "Fallback Sibling";
+            host.appendChild(sibling);
+          }
+          if (preSuppressed.isConnected) {
+            preSuppressed.remove();
+          }
+        }
+      };
+
+      // 48 synchronous chain steps exhaust observer + 3 microtask continuations + 2 macrotask continuations (6 * 8 passes)
+      // so fallbackRogue is appended on pass 7 of macrotask 2 and handled by the final fallback pass.
+      const CHAIN_LEN = 48;
+      const attachStep = (idx: number) => {
+        const el = document.createElement("button");
+        el.type = "button";
+        el.id = `fb-chain-${idx}`;
+        const origSetAttr = el.setAttribute.bind(el);
+        el.setAttribute = (name: string, value: string) => {
+          origSetAttr(name, value);
+          if (name === "tabindex" && value === "-1") {
+            if (idx + 1 < CHAIN_LEN && !document.getElementById(`fb-chain-${idx + 1}`)) {
+              attachStep(idx + 1);
+            } else if (idx + 1 === CHAIN_LEN && !fallbackRogue.isConnected) {
+              host.appendChild(fallbackRogue);
+            }
+          }
+        };
+        host.appendChild(el);
+      };
+
+      attachStep(0);
+      await new Promise((r) => setTimeout(r, 40));
+
+      expect(fallbackInertWrites).toBe(1);
+      expect(fallbackRogue.hasAttribute("inert")).toBe(true);
+      const sibling = document.getElementById("fallback-sibling-btn") as HTMLButtonElement | null;
+      expect(sibling).not.toBeNull();
+      expect(sibling!.getAttribute("tabindex")).toBe("-1");
+      expect(sibling!.hasAttribute("inert")).toBe(false);
+      expect(preSuppressed.isConnected).toBe(false);
+      expect(preSuppressed.getAttribute("tabindex")).toBe("0");
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("a13.3: never quarantines a restoring focusable wrapper with inert and skips focus past the disabled row in both directions", async () => {
+    const disabled = ref(false);
+    const Host = defineComponent({
+      setup() {
+        return () =>
+          h("div", [
+            h("button", { id: "sec-before", type: "button" }, "Before"),
+            h(
+              J3ListRow,
+              { title: "Frozen summary", disabled: disabled.value },
+              {
+                default: () => h("section", { id: "rogue-section", tabindex: "0" }, [h("p", "Static row text")]),
+              },
+            ),
+            h("button", { id: "sec-after", type: "button" }, "After"),
+          ]);
+      },
+    });
+    const wrapper = mount(Host, { attachTo: document.body });
+    try {
+      const beforeBtn = wrapper.get("#sec-before").element as HTMLButtonElement;
+      const afterBtn = wrapper.get("#sec-after").element as HTMLButtonElement;
+      const section = wrapper.get("#rogue-section").element as HTMLElement;
+      let inertWrites = 0;
+      const origSetAttr = section.setAttribute.bind(section);
+      section.setAttribute = (name: string, value: string) => {
+        if (name === "inert") inertWrites += 1;
+        origSetAttr(name, value);
+        if (name === "tabindex" && value === "-1") {
+          origSetAttr("tabindex", "0");
+        }
+      };
+
+      disabled.value = true;
+      await nextTick();
+      await new Promise((r) => setTimeout(r, 15));
+
+      // Static text wrapper must never be marked inert or placed inside an inert ancestor.
+      expect(inertWrites).toBe(0);
+      expect(section.hasAttribute("inert")).toBe(false);
+      expect(section.closest("[inert]")).toBeNull();
+      expect(section.textContent).toContain("Static row text");
+      expect(section.getAttribute("tabindex")).toBe("0");
+
+      // Forward traversal from preceding button moves focus past the disabled row to the following button.
+      beforeBtn.focus();
+      expect(document.activeElement).toBe(beforeBtn);
+      section.focus();
+      expect(document.activeElement).toBe(afterBtn);
+
+      // Backward traversal (Shift+Tab) from following button moves focus before the disabled row to the preceding button.
+      afterBtn.focus();
+      expect(document.activeElement).toBe(afterBtn);
+      section.focus();
+      expect(document.activeElement).toBe(beforeBtn);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("a13.4: never writes inert onto a restoring SVGElement focus target and skips focus past the disabled row", async () => {
+    const disabled = ref(false);
+    const Host = defineComponent({
+      setup() {
+        return () =>
+          h("div", [
+            h("button", { id: "svg-before", type: "button" }, "Before"),
+            h(
+              J3ListRow,
+              { title: "Frozen chart row", disabled: disabled.value },
+              {
+                leading: () =>
+                  h("svg", { id: "rogue-svg", tabindex: "0", viewBox: "0 0 16 16" }, [
+                    h("circle", { cx: "8", cy: "8", r: "4" }),
+                  ]),
+              },
+            ),
+            h("button", { id: "svg-after", type: "button" }, "After"),
+          ]);
+      },
+    });
+    const wrapper = mount(Host, { attachTo: document.body });
+    try {
+      const beforeBtn = wrapper.get("#svg-before").element as HTMLButtonElement;
+      const afterBtn = wrapper.get("#svg-after").element as HTMLButtonElement;
+      const svg = wrapper.get("#rogue-svg").element as SVGElement & { focus: () => void };
+      expect(svg instanceof HTMLElement).toBe(false);
+
+      let inertWrites = 0;
+      const origSetAttr = svg.setAttribute.bind(svg);
+      svg.setAttribute = (name: string, value: string) => {
+        if (name === "inert") inertWrites += 1;
+        origSetAttr(name, value);
+        if (name === "tabindex" && value === "-1") {
+          origSetAttr("tabindex", "0");
+        }
+      };
+
+      disabled.value = true;
+      await nextTick();
+      await new Promise((r) => setTimeout(r, 15));
+
+      expect(inertWrites).toBe(0);
+      expect(svg.hasAttribute("inert")).toBe(false);
+      expect(svg.getAttribute("tabindex")).toBe("0");
+
+      beforeBtn.focus();
+      expect(document.activeElement).toBe(beforeBtn);
+      svg.focus();
+      expect(document.activeElement).toBe(afterBtn);
+
+      afterBtn.focus();
+      expect(document.activeElement).toBe(afterBtn);
+      svg.focus();
+      expect(document.activeElement).toBe(beforeBtn);
+    } finally {
+      wrapper.unmount();
     }
   });
 });
