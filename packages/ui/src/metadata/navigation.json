@@ -67,6 +67,8 @@
   { "id": "j3banner", "group": "Feedback > Messages", "route": "/components/j3banner/" },
   { "id": "j3toast", "group": "Feedback > Messages", "route": "/components/j3toast/" },
   { "id": "j3chart", "group": "Charts > Trends", "route": "/components/j3chart/" },
+  { "id": "j3listrow", "group": "Data display > Lists", "route": "/components/j3listrow/" },
+  { "id": "j3activityrow", "group": "Data display > Lists", "route": "/components/j3activityrow/" },
   { "id": "j3platformmark", "group": "Text and content > Icons and marks", "route": "/components/j3platformmark/" },
   { "id": "j3barcodelabel", "group": "Documents and media > Media", "route": "/components/j3barcodelabel/" },
   { "id": "j3code", "group": "Developer tools > Code", "route": "/components/j3code/" },
