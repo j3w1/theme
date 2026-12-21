@@ -238,6 +238,12 @@ export const focusRings = {
     { part: "The default trigger", selector: ".j3-popover-trigger > .j3-button", ring: "J3Button" },
     { part: "A menu item (roving tabindex)", selector: '[role="menuitem"]', ring: { offset: -1 } },
   ],
+  J3Panel: [
+    { part: "The content, when the panel has a height and its content scrolls (the browser makes the scroller a tab stop)", selector: ".j3-panel-body", ring: { offset: -3 } },
+  ],
+  J3Card: [
+    { part: "The link card (href)", selector: "a.j3-card", ring: { offset: 2 } },
+  ],
   // C3 components (C3 coordinator).
   J3Badge: [
     { part: "A toggle badge (when pressed is set)", selector: "button.j3-badge", ring: { offset: 2 } },
