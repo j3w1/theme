@@ -187,3 +187,16 @@ test("J3Link keeps its underline and external arrow in forced-colors mode and st
   expect(state.arrowMask).toBe("none");
   expect(state.arrowStroke).not.toBe("none");
 });
+
+test("J3Link keeps explicit names and describes new tabs", verification({
+  component: "j3link", category: "keyboard",
+  states: ["external"], variants: ["aria-label", "aria-labelledby"],
+  note: "Chromium accessible names and descriptions only. No manual screen reader claim.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  await expect(root.locator("#labelled")).toHaveAccessibleName("Monthly report");
+  await expect(root.locator("#labelled")).toHaveAccessibleDescription("(opens in a new tab)");
+  await expect(root.locator("#referenced")).toHaveAttribute("target", "_blank");
+  await expect(root.locator("#referenced")).toHaveAccessibleName("Report for May");
+  await expect(root.locator("#referenced")).toHaveAccessibleDescription("PDF (opens in a new tab)");
+});

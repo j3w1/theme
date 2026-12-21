@@ -234,3 +234,49 @@ describe("J3Link native navigation", () => {
     wrapper.unmount();
   });
 });
+
+describe("J3Link effective anchor attributes", () => {
+  it.each([undefined, null, "_self", "_blank", "_BLANK", "named"])(
+    "keeps routed and absolute target %s consistent with the rendered announcement", target => {
+      const push = vi.fn();
+      const global = { config: { globalProperties: { $router: { resolve: () => ({ href: "#report" }), push } } } };
+      for (const props of [{ to: "/report", external: true }, { href: "https://example.org/report" }]) {
+        const wrapper = mount(J3Link, { props: { ...props, label: "Report" }, attrs: { target, rel: undefined, title: "May" }, global });
+        const anchor = wrapper.get("a");
+        const effective = target ?? "_blank";
+        expect(anchor.attributes("target")).toBe(effective);
+        const blank = effective.toLowerCase() === "_blank";
+        expect(wrapper.find(".j3-link-sr").exists()).toBe(blank);
+        expect(anchor.attributes("rel")).toBe(blank ? "noopener noreferrer" : undefined);
+        expect(anchor.attributes("title")).toBe("May");
+        if (props.to) {
+          for (const shiftKey of [true, false]) {
+            let intercepted = false;
+            anchor.element.addEventListener("click", e => {
+              intercepted = e.defaultPrevented;
+              e.preventDefault();
+            }, { once: true });
+            anchor.element.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, shiftKey }));
+            expect(intercepted).toBe(!shiftKey && target === "_self");
+          }
+        }
+        wrapper.unmount();
+      }
+      expect(push).toHaveBeenCalledTimes(target === "_self" ? 1 : 0);
+    },
+  );
+
+  it.each(["aria-label", "aria-labelledby"])("preserves %s and adds a new-tab description", attr => {
+    const wrapper = mount(J3Link, {
+      props: { to: "/report", label: "Report" },
+      attrs: { target: "_blank", [attr]: "May", "aria-describedby": "detail", rel: "author noopener" },
+    });
+    const anchor = wrapper.get("a");
+    expect(anchor.attributes(attr)).toBe("May");
+    expect(anchor.attributes("rel")).toBe("author noopener");
+    const id = wrapper.get(".j3-link-sr").attributes("id");
+    expect(id).toBeTruthy();
+    expect(anchor.attributes("aria-describedby")).toBe("detail " + id);
+    wrapper.unmount();
+  });
+});

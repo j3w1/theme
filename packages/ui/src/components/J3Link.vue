@@ -1,5 +1,5 @@
 <script lang="ts">
-import { defineComponent, h, type PropType } from "vue";
+import { defineComponent, h, mergeProps, useId, type PropType } from "vue";
 import { useSelectable, type J3Selectable } from "../config";
 import { externalLinkArrow } from "../primitives/external-link";
 import { routeLink, type J3RouteLocation } from "../primitives/route-link";
@@ -12,6 +12,7 @@ export type { J3LinkProps, J3RouteLocation } from "../metadata/link";
 // markup has no comments for unset parts.
 export default /* @__PURE__ */ defineComponent({
   name: "J3Link",
+  inheritAttrs: false,
   props: {
     href: { type: String, default: undefined },
     to: { type: [String, Object] as PropType<J3RouteLocation>, default: undefined },
@@ -22,6 +23,7 @@ export default /* @__PURE__ */ defineComponent({
   },
   emits: { click: (event: MouseEvent) => event instanceof Event },
   setup(props, { slots, emit, attrs }) {
+    const noteId = useId();
     const selectable = useSelectable("content", () => props.selectable);
 
     return () => {
@@ -30,12 +32,19 @@ export default /* @__PURE__ */ defineComponent({
       const link = routeLink(props.to, props.href);
       const text = slots.default?.() ?? props.label ?? "";
       const flag = String(selectable.value);
-      if (!link && !props.disabled) return h("span", { class: "j3-link j3-link--plain", "data-j3-selectable": flag }, text);
-      // Fallthrough attributes override the generated anchor attributes.
-      const target = String(attrs.target ?? (props.external ? "_blank" : link?.target) ?? "").toLowerCase();
-      const external = !!link && target === "_blank";
-      const native = (target !== "" && target !== "_self") || attrs.download != null
-        || String(attrs.rel ?? "").toLowerCase().split(/\s+/).includes("external");
+      if (!link && !props.disabled) return h("span", mergeProps(attrs, { class: "j3-link j3-link--plain", "data-j3-selectable": flag }), text);
+      // Resolve attributes once so fallthrough cannot undo the announced target.
+      const target = props.disabled ? undefined : attrs.target ?? (props.external ? "_blank" : link?.target);
+      const context = String(target ?? "").toLowerCase();
+      const external = context === "_blank";
+      const rel = attrs.rel ?? (external ? "noopener noreferrer" : undefined);
+      const native = (context !== "" && context !== "_self") || attrs.download != null
+        || String(rel ?? "").toLowerCase().split(/\s+/).includes("external");
+      // When an explicit name replaces the link contents, expose the note as a description.
+      const describe = external && ["aria-label", "aria-labelledby"].some(key => String(attrs[key] ?? "").trim());
+      const describedBy = describe
+        ? [attrs["aria-describedby"], noteId].filter(Boolean).join(" ")
+        : attrs["aria-describedby"];
       function onClick(event: MouseEvent): void {
         if (props.disabled) {
           event.preventDefault();
@@ -47,19 +56,20 @@ export default /* @__PURE__ */ defineComponent({
       const children = [
         h("span", { class: "j3-link-label" }, [h("span", { class: "j3-link-ink" }, text)]),
         external ? externalLinkArrow("j3-link-out") : null,
-        external ? h("span", { class: "j3-link-sr" }, " (opens in a new tab)") : null,
+        external ? h("span", { class: "j3-link-sr", id: describe ? noteId : undefined }, " (opens in a new tab)") : null,
       ].filter(child => child != null);
       // A disabled link keeps its place and look but has no destination, so it takes no focus and does nothing.
-      return h("a", {
+      return h("a", mergeProps(attrs, {
         class: ["j3-link", { "j3-link--external": external, "j3-link--disabled": props.disabled }],
         "data-j3-selectable": flag,
         href: props.disabled ? undefined : link?.href,
-        role: props.disabled ? "link" : undefined,
-        "aria-disabled": props.disabled ? "true" : undefined,
-        target: external && !props.disabled ? "_blank" : undefined,
-        rel: external && !props.disabled ? "noopener noreferrer" : undefined,
+        role: props.disabled ? "link" : attrs.role,
+        "aria-disabled": props.disabled ? "true" : attrs["aria-disabled"],
+        "aria-describedby": describedBy,
+        target,
+        rel,
         onClick,
-      }, children);
+      }), children);
     };
   },
 });

@@ -22,4 +22,9 @@ createApp(() => [
     "Check the ", h(J3Link, { id: "inline", href: "#contrast", onClick: count("inline") }, () => "colour contrast table"), " before changing the palette.",
   ]),
   h("button", { id: "after", type: "button" }, "After"),
+  h("span", { id: "report-name" }, "Report for May"),
+  h("span", { id: "report-info" }, "PDF"),
+  h(J3Link, { id: "labelled", label: "Report", href: "#report", target: "_blank", "aria-label": "Monthly report" }),
+  h(J3Link, { id: "referenced", label: "Report", href: "#report", external: true, target: undefined,
+    "aria-labelledby": "report-name", "aria-describedby": "report-info" }),
 ]).use(UI).mount(target);
