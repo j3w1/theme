@@ -84,7 +84,7 @@ test(
     expect(await styleOf(gaugeUnder.locator(".j3-gauge-track"), ["height", "background-color", "border-top-left-radius"])).toEqual({
       height: "6px",
       "background-color": V138.track,
-      "border-top-left-radius": "999px",
+      "border-top-left-radius": "4px", // v1.38 line 650 (.j3-gauge [role=meter], 0,2,0) beats line 3993 (html body .j3-gauge-track, 0,1,2)
     });
     expect(await styleOf(gaugeUnder.locator(".j3-gauge-marker"), ["width", "height", "background-color"])).toEqual({
       width: "2px",

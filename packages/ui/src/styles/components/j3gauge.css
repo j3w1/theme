@@ -105,7 +105,7 @@
     width: 100%;
     height: 6px;
     background-color: var(--color-v5-track);
-    border-radius: 999px;
+    border-radius: 4px;
     overflow: visible;
   }
 
@@ -149,9 +149,9 @@
      span while expanding to min-content (capped at 100cqi) so whole words stay intact, and clamped translateX
      keeps the caption strictly inside [0, 100cqi] in both LTR and RTL. */
   .j3-gauge .j3-gauge-mark-cap {
-    --_j3-dir: 1;
     grid-column: 1;
     position: relative;
+    inset-inline-start: calc(var(--_j3-mark-pos) * 1cqi);
     margin-top: var(--v5-size-space-6);
     min-height: calc(var(--v5-size-space-20) - var(--v5-size-space-6));
     max-width: 100cqi;
@@ -164,23 +164,31 @@
     pointer-events: none;
   }
 
-  .j3-gauge:dir(rtl) .j3-gauge-mark-cap {
-    --_j3-dir: -1;
-  }
-
   .j3-gauge .j3-gauge-mark-cap--center {
-    transform: translateX(calc(var(--_j3-dir) * clamp(0px, calc(var(--_j3-mark-pos) * 1cqi - 50%), calc(100cqi - 100%))));
+    transform: translateX(clamp(calc(var(--_j3-mark-pos) * -1cqi), -50%, calc((100 - var(--_j3-mark-pos)) * 1cqi - 100%)));
     text-align: center;
   }
 
   .j3-gauge .j3-gauge-mark-cap--start {
-    transform: translateX(calc(var(--_j3-dir) * clamp(0px, calc(var(--_j3-mark-pos) * 1cqi), calc(100cqi - 100%))));
+    transform: translateX(clamp(calc(var(--_j3-mark-pos) * -1cqi), 0px, calc((100 - var(--_j3-mark-pos)) * 1cqi - 100%)));
     text-align: start;
   }
 
   .j3-gauge .j3-gauge-mark-cap--end {
-    transform: translateX(calc(var(--_j3-dir) * clamp(0px, calc(var(--_j3-mark-pos) * 1cqi - 100%), calc(100cqi - 100%))));
+    transform: translateX(clamp(calc(var(--_j3-mark-pos) * -1cqi), -100%, calc((100 - var(--_j3-mark-pos)) * 1cqi - 100%)));
     text-align: end;
+  }
+
+  .j3-gauge:dir(rtl) .j3-gauge-mark-cap--center {
+    transform: translateX(clamp(calc((var(--_j3-mark-pos) - 100) * 1cqi + 100%), 50%, calc(var(--_j3-mark-pos) * 1cqi)));
+  }
+
+  .j3-gauge:dir(rtl) .j3-gauge-mark-cap--start {
+    transform: translateX(clamp(calc((var(--_j3-mark-pos) - 100) * 1cqi + 100%), 0px, calc(var(--_j3-mark-pos) * 1cqi)));
+  }
+
+  .j3-gauge:dir(rtl) .j3-gauge-mark-cap--end {
+    transform: translateX(clamp(calc((var(--_j3-mark-pos) - 100) * 1cqi + 100%), 100%, calc(var(--_j3-mark-pos) * 1cqi)));
   }
 
   .j3-gauge .j3-gauge-val {
