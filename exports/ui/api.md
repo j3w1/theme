@@ -1005,6 +1005,53 @@ Import from `@j3w1/ui`.
 | `agents` | — |
 | `route` | — |
 
+## J3Disclosure
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | No | — |
+| `open` | `boolean` | No | `false` |
+| `disabled` | `boolean` | No | `false` |
+| `variant` | `"default" \| "summary"` | No | `"default"` |
+| `summaryPrefix` | `string` | No | `"Included"` |
+| `summaryItems` | `readonly string[]` | No | — |
+| `previewCount` | `number` | No | `3` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `summary` | — |
+| `default` | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:open` | `open: boolean` |
+
+## J3Tree
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `query` | `string` | No | — |
+| `items` | `readonly J3TreeItem[]` | No | — |
+| `modelValue` | `string \| number` | No | — |
+| `expanded` | `readonly (string \| number)[]` | No | — |
+| `label` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `item` | `scope: { item: J3TreeItem; query: string \| undefined }` |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `value: string \| number` |
+| `update:expanded` | `expanded: (string \| number)[]` |
+| `select` | `item: J3TreeItem` |
+
 ## J3Menu
 
 Import from `@j3w1/ui`.
@@ -1515,6 +1562,25 @@ Import from `@j3w1/ui`.
 | --- | --- |
 | `select` | — |
 | `activate` | `event: MouseEvent` |
+
+## J3Sparkline
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `items` | `readonly J3ChartItem[]` | No | — |
+| `label` | `string` | No | — |
+| `type` | `"line" \| "bar"` | No | `"line"` |
+| `color` | `J3ChartColorRole` | No | — |
+| `loading` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `select` | `item: J3ChartItem, index: number, seriesIndex: number` |
+| `retry` | — |
 
 ## J3PlatformMark
 

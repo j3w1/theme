@@ -3860,4 +3860,59 @@ describe("J3Chart (C3-05)", () => {
     expect(coreCjk.findAll("table.j3-plot-table tbody tr td")[0]!.text()).toBe(longCjk);
     coreCjk.unmount();
   });
+
+  it("keeps plain J3Chart bar series palette fills and line marker fill unchanged when series[0].color is set (a2.1)", async () => {
+    const items: J3ChartItem[] = [
+      { label: "Mon", value: 12, series: 0 },
+      { label: "Tue", value: 18, series: 1 },
+    ];
+    const bar = mount(J3Chart, {
+      props: {
+        items,
+        type: "bar",
+        label: "Plain bar with series[0].color",
+        series: [{ color: "green" }],
+      },
+    });
+    const rects = bar.findAll("svg.j3-point rect[data-bar]");
+    expect(rects).toHaveLength(2);
+    expect(rects[0]!.attributes("fill")).toBe("var(--color-v5-accent)");
+    expect(rects[1]!.attributes("fill")).toBe("var(--color-v5-gold)");
+    expect(rects[0]!.attributes("fill")).not.toBe(rects[1]!.attributes("fill"));
+    bar.unmount();
+
+    const ssrHtml = await renderToString(
+      createSSRApp(() =>
+        h(J3Chart, {
+          items,
+          type: "bar",
+          label: "Plain bar SSR",
+          series: [{ color: "green" }],
+        }),
+      ),
+    );
+    expect(ssrHtml).toContain('data-bar="0-0"');
+    expect(ssrHtml).toContain('data-bar="1-0"');
+    expect(ssrHtml).toContain('fill="var(--color-v5-accent)"');
+    expect(ssrHtml).toContain('fill="var(--color-v5-gold)"');
+    expect(ssrHtml).not.toContain('fill="var(--color-v5-green)"');
+
+    // Ordinary non-sparkline J3Chart line resting circle markers stay var(--color-v5-bright)
+    const line = mount(J3Chart, {
+      props: {
+        items: [
+          { label: "A", value: 10, color: "gold" },
+          { label: "B", value: 20 },
+        ],
+        type: "line",
+        label: "Plain line",
+        series: [{ color: "green" }],
+      },
+    });
+    const circles = line.findAll("svg.j3-point circle");
+    expect(circles).toHaveLength(2);
+    expect(circles[0]!.attributes("fill")).toBe("var(--color-v5-bright)");
+    expect(circles[1]!.attributes("fill")).toBe("var(--color-v5-bright)");
+    line.unmount();
+  });
 });

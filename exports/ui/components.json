@@ -4598,6 +4598,223 @@
       "markdownUrl": "https://j3w1.github.io/theme/components/j3appbar.md"
     },
     {
+      "name": "J3Disclosure",
+      "props": {
+        "label": {
+          "required": false,
+          "type": "string"
+        },
+        "open": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "disabled": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "variant": {
+          "required": false,
+          "type": "\"default\" | \"summary\"",
+          "default": "default"
+        },
+        "summaryPrefix": {
+          "required": false,
+          "type": "string",
+          "default": "Included"
+        },
+        "summaryItems": {
+          "required": false,
+          "type": "readonly string[]"
+        },
+        "previewCount": {
+          "required": false,
+          "type": "number",
+          "default": 3
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {
+        "summary": {
+          "props": []
+        },
+        "default": {
+          "props": []
+        }
+      },
+      "events": {
+        "update:open": {
+          "payload": [
+            "open: boolean"
+          ]
+        }
+      },
+      "methods": {},
+      "keyboard": "The disclosure trigger is a native button tab stop. Enter and Space toggle the expanded state and emit update:open. Disabled disclosures cannot be focused or toggled.",
+      "accessibility": "Renders a native button with aria-expanded true or false (and aria-controls pointing to the expanded body) above a conditionally rendered content body. The default full-width row draws a bold 13 px / 1.4 v5 heading trigger with 6 x 12 px padding, a trailing 16 px v5 rose chevron (›) that rotates 90 deg when open, v5 selected hover fill on hover-capable pointers, and an indented 11.5 px / 1.6 v5 rose reading body bounded by the reading measure. Setting variant=\"summary\" or passing summaryItems switches to the compact summary form with a leading 14 px v5 rose chevron, 12 px / 1.4 v5 rose trigger (lifting to v5 heading on v5 selected under hover) formatted as \"<summaryPrefix>: <first items> and N more\", and a 12 px v5 subtle indented body listing all items unless the default slot overrides it. Disabled disclosures dim to 38 % with cursor not-allowed and no hover lift. Keyboard focus draws a 1 px solid v5 focus ring 1 px inside the trigger (Highlight under forced colours), never after a mouse press. Reduced motion disables chevron and background transitions. Selection follows the provider and defaults to on for content.",
+      "purpose": "Reveal secondary details in a full-width row or a compact summary line.",
+      "usage": "Enter and Space toggle the row. Use variant=\"summary\" with summaryItems for compact \"Included: … and N more\" lists.",
+      "onPhones": "Tap the whole summary to open the indented details.",
+      "doAndDont": {
+        "do": [
+          "Use for optional details and collapsible diagnostics."
+        ],
+        "dont": [
+          "Don’t hide required form fields or primary errors inside a closed disclosure."
+        ]
+      },
+      "states": [
+        "Closed",
+        "Open",
+        "Disabled (38%)"
+      ],
+      "related": [
+        "j3tabs",
+        "j3breadcrumbs",
+        "j3pagination"
+      ],
+      "change": null,
+      "id": "j3disclosure",
+      "group": "Navigation > In the page",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-focus",
+        "--color-v5-heading",
+        "--color-v5-rose",
+        "--color-v5-selected",
+        "--color-v5-subtle",
+        "--color-v5-text",
+        "--measure",
+        "--radius-none",
+        "--v5-motion-motion-fast",
+        "--v5-motion-motion-regular",
+        "--v5-size-hair",
+        "--v5-size-space-12",
+        "--v5-size-space-16",
+        "--v5-size-space-2",
+        "--v5-size-space-24",
+        "--v5-size-space-4",
+        "--v5-size-space-6",
+        "--v5-size-space-8",
+        "--v5-state-disabled-opacity",
+        "--v5-type-font-panel",
+        "--v5-type-font-ui",
+        "--v5-type-leading-reading",
+        "--v5-type-leading-ui",
+        "--v5-type-measure",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3disclosure/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3disclosure.md"
+    },
+    {
+      "name": "J3Tree",
+      "props": {
+        "query": {
+          "required": false,
+          "type": "string"
+        },
+        "items": {
+          "required": false,
+          "type": "readonly J3TreeItem[]"
+        },
+        "modelValue": {
+          "required": false,
+          "type": "string | number"
+        },
+        "expanded": {
+          "required": false,
+          "type": "readonly (string | number)[]"
+        },
+        "label": {
+          "required": false,
+          "type": "string"
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {
+        "item": {
+          "props": [
+            "scope: { item: J3TreeItem; query: string | undefined }"
+          ]
+        }
+      },
+      "events": {
+        "update:modelValue": {
+          "payload": [
+            "value: string | number"
+          ]
+        },
+        "update:expanded": {
+          "payload": [
+            "expanded: (string | number)[]"
+          ]
+        },
+        "select": {
+          "payload": [
+            "item: J3TreeItem"
+          ]
+        }
+      },
+      "methods": {},
+      "keyboard": "The tree is one tab stop: the focused or first enabled row. ArrowDown and ArrowUp move focus through visible enabled rows with wrapping, skipping disabled nodes, without changing selection; Home and End jump to the first and last enabled visible row. ArrowRight expands a collapsed branch or enters its first enabled child; ArrowLeft collapses an expanded branch or returns to its nearest enabled ancestor. Enter and Space activate the focused row to select it (and toggle expansion on branches). Tab leaves the tree.",
+      "accessibility": "Renders role=\"tree\" (named by label or aria-labelledby, defaulting to \"Folders\") containing native button role=\"treeitem\" rows with aria-level, aria-selected, aria-expanded on branches only, and 14 px per-level logical inline-start indentation from an 8 px base. Branch nodes show an 8 x 10 px solid triangle (aria-hidden) in v5 muted when closed that rotates 90 deg and turns v5 active red when open (decision 108); leaf nodes show a 14 px file J3Icon inheriting row ink. Selected rows expose aria-selected=\"true\" and draw bold v5 heading text on the #0d0707 v5 hover lift (keeping the file icon on leaves, never a checkmark); hovering enabled rows lifts to v5 hover and v5 heading ink on hover-capable pointers. Disabled nodes fade to 38 % with cursor not-allowed, no hover lift, and cannot be activated or reached by arrow navigation. Passing query filters branches using accent- and case-folded matching, auto-expands matching ancestors, and highlights matched characters in bold v5 heading ink. Keyboard focus draws a 1 px solid v5 focus ring 3 px inside the row, never after a mouse press; under forced colours, focus rings and open triangles use Highlight, and selected rows use Highlight with HighlightText ink, triangle and inset focus ring. Selection follows the provider and defaults to off for chrome.",
+      "purpose": "Navigate nested folders and select a file.",
+      "usage": "Right expands a branch or enters its first child. Left collapses it or returns to its parent. Keep expansion separate from selection.",
+      "onPhones": "Tap a folder to expand it. Indentation keeps children associated with their parent.",
+      "doAndDont": {
+        "do": [
+          "Keep nesting to 3–4 levels and pair folders with the rotating 8 x 10 px triangle."
+        ],
+        "dont": [
+          "Don’t use J3Tree for flat one-level lists (use J3List or J3SidebarNav)."
+        ]
+      },
+      "states": [
+        "Selected row (file icon, bold text, #0d0707 lift, aria-selected)",
+        "Hover row (#0d0707 lift)",
+        "Disabled node (38%)"
+      ],
+      "related": [
+        "j3tabs",
+        "j3breadcrumbs",
+        "j3pagination"
+      ],
+      "change": null,
+      "id": "j3tree",
+      "group": "Navigation > In the page",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-active",
+        "--color-v5-focus",
+        "--color-v5-heading",
+        "--color-v5-hover",
+        "--color-v5-muted",
+        "--color-v5-rose",
+        "--color-v5-text",
+        "--radius-none",
+        "--v5-motion-motion-ease",
+        "--v5-motion-motion-fast",
+        "--v5-size-gap",
+        "--v5-size-hair",
+        "--v5-size-space-12",
+        "--v5-size-space-8",
+        "--v5-state-disabled-opacity",
+        "--v5-type-font-panel",
+        "--v5-type-font-ui",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3tree/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3tree.md"
+    },
+    {
       "name": "J3Menu",
       "props": {
         "items": {
@@ -7025,6 +7242,103 @@
       ],
       "docsUrl": "https://j3w1.github.io/theme/components/j3activityrow/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3activityrow.md"
+    },
+    {
+      "name": "J3Sparkline",
+      "props": {
+        "items": {
+          "required": false,
+          "type": "readonly J3ChartItem[]"
+        },
+        "label": {
+          "required": false,
+          "type": "string"
+        },
+        "type": {
+          "required": false,
+          "type": "\"line\" | \"bar\"",
+          "default": "line"
+        },
+        "color": {
+          "required": false,
+          "type": "J3ChartColorRole"
+        },
+        "loading": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "error": {
+          "required": false,
+          "type": "string"
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {},
+      "events": {
+        "select": {
+          "payload": [
+            "item: J3ChartItem",
+            "index: number",
+            "seriesIndex: number"
+          ]
+        },
+        "retry": {
+          "payload": []
+        }
+      },
+      "methods": {},
+      "keyboard": "The sparkline surface (role slider) is one tab stop. ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End step across samples with polite aria-live readouts, Enter or Space emits select, and Escape cancels an active drag or cursor. Keyboard focus draws a 1 px solid v5 focus ring 2 px inside its edge (Highlight under forced colours), never after a mouse press.",
+      "accessibility": "Compact inline trend chart delegating to J3Chart in compact mode (170 px max width, 44 px plot height) for line or bar sparklines with warm approved v5 series roles (optional color prop and item overrides restricted to approved v5 role keys; arbitrary CSS colours ignored), single-point resting markers, overflow-safe negative/non-finite handling, forced-colors legibility, and state delegation to J3Skeleton (loading), J3ErrorState (error with Retry forwarding retry), and J3EmptyState (empty). Selection follows the provider and defaults to on for content.",
+      "purpose": "Add a short trend beside a summary.",
+      "usage": "Name the metric and retain its current value nearby. Use J3Chart when the reader needs every category label.",
+      "onPhones": "The compact trend stays next to its value and scales to the containing row.",
+      "doAndDont": {
+        "do": [],
+        "dont": []
+      },
+      "states": [
+        "Resting (populated line or bar)",
+        "Inspected (focused, hovered, or tapped readout)",
+        "Loading (skeleton)",
+        "Error (with Retry)",
+        "Empty"
+      ],
+      "related": [
+        "j3chart"
+      ],
+      "change": null,
+      "id": "j3sparkline",
+      "group": "Charts > Trends",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-accent",
+        "--color-v5-bright",
+        "--color-v5-canvas",
+        "--color-v5-edge",
+        "--color-v5-focus",
+        "--color-v5-gold",
+        "--color-v5-green",
+        "--color-v5-heading",
+        "--color-v5-money-in",
+        "--color-v5-money-label",
+        "--color-v5-money-out",
+        "--color-v5-money-out-fill",
+        "--color-v5-muted",
+        "--color-v5-raised",
+        "--color-v5-rose",
+        "--color-v5-text",
+        "--color-v5-violet",
+        "--v5-size-hair",
+        "--v5-size-space-4",
+        "--v5-type-font-caption",
+        "--v5-type-font-panel"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3sparkline/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3sparkline.md"
     },
     {
       "name": "J3PlatformMark",
