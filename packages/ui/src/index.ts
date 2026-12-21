@@ -93,6 +93,9 @@ import J3Chart from "./components/J3Chart.vue";
 import J3ListRow from "./components/J3ListRow.vue";
 import J3ActivityRow from "./components/J3ActivityRow.vue";
 import J3Sparkline from "./components/J3Sparkline.vue";
+import J3StackBar from "./components/J3StackBar.vue";
+import J3Gauge from "./components/J3Gauge.vue";
+import J3Latency from "./components/J3Latency.vue";
 import J3Table from "./components/J3Table.vue";
 import J3DataTable from "./components/J3DataTable.vue";
 import J3FilterBar from "./components/J3FilterBar.vue";
@@ -275,6 +278,19 @@ export type {
   J3SparklineSlots,
   J3SparklineType,
 } from "./components/J3Sparkline.vue";
+export { J3StackBar };
+export type {
+  J3StackBarEvents,
+  J3StackBarItem,
+  J3StackBarItemObject,
+  J3StackBarLegendSlotProps,
+  J3StackBarProps,
+  J3StackBarSlots,
+} from "./components/J3StackBar.vue";
+export { J3Gauge };
+export type { J3GaugeItem, J3GaugeProps } from "./components/J3Gauge.vue";
+export { J3Latency };
+export type { J3LatencyProps } from "./components/J3Latency.vue";
 export { J3Table };
 export type {
   J3TableAriaSort,
@@ -486,6 +502,9 @@ export const components: {
   readonly J3ListRow: typeof J3ListRow;
   readonly J3ActivityRow: typeof J3ActivityRow;
   readonly J3Sparkline: typeof J3Sparkline;
+  readonly J3StackBar: typeof J3StackBar;
+  readonly J3Gauge: typeof J3Gauge;
+  readonly J3Latency: typeof J3Latency;
   readonly J3Table: typeof J3Table;
   readonly J3DataTable: typeof J3DataTable;
   readonly J3FilterBar: typeof J3FilterBar;
@@ -582,6 +601,9 @@ export const components: {
   J3ListRow,
   J3ActivityRow,
   J3Sparkline,
+  J3StackBar,
+  J3Gauge,
+  J3Latency,
   J3Table,
   J3DataTable,
   J3FilterBar,
@@ -703,6 +725,9 @@ declare module "vue" {
     J3ListRow: typeof J3ListRow;
     J3ActivityRow: typeof J3ActivityRow;
     J3Sparkline: typeof J3Sparkline;
+    J3StackBar: typeof J3StackBar;
+    J3Gauge: typeof J3Gauge;
+    J3Latency: typeof J3Latency;
     J3Table: typeof J3Table;
     J3DataTable: typeof J3DataTable;
     J3FilterBar: typeof J3FilterBar;
