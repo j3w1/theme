@@ -432,24 +432,24 @@ describe("J3CodeEditor", () => {
     expect(findEditorMatches("foobar", "foobar|foo", [".*"])).toEqual([[0, 6]]);
     expect(findEditorMatches("aaa", "a{1,3}?", [".*"])).toEqual([[0, 1], [1, 1], [2, 1]]);
 
-    // Supported ASCII escapes (\xHH, \u00HH, Unicode \s) and rejection of invalid, non-ASCII, Unicode-flag, or Annex B syntax (a4.3, a7 scope cut).
+    // Analyst A118: native JS RegExp(pattern, Aa ? "g" : "gi") semantics (no u flag); invalid syntax and runaway backrefs fail safely.
     expect(findEditorMatches("! x21", "\\x21", [".*"])).toEqual([[0, 1]]);
     expect(findEditorMatches("a\u2003b", "a\\sb", [".*"])).toEqual([[0, 3]]);
     expect(findEditorMatches("!", "\\u0021", [".*"])).toEqual([[0, 1]]);
-    for (const bad of ["(\\w+)\\1+", "(?=a)a", "(?!b)a", "(?<=a)b", "a{1}{2}", "\\q", "\\xZZ", "\\u12", "\\p{L}", "\\u{21}", "\\x80", "\\u00ff"]) {
+    for (const bad of ["(\\w+)\\1+", "a{1}{2}", "(", "[unclosed", "a{3,2}"]) {
       expect(isSafeEditorRegex(bad), bad).toBe(false);
       expect(findEditorMatches("aa ab a{2} q xZZ !", bad, [".*"])).toEqual([]);
     }
 
-    // Bounded O(1) character-class matching work (a4.4): full ASCII range stays fast and respects step budget.
+    // Bounded O(1) character-class matching work (a4.4): wide class runs natively and stays fast; Pike VM step budget holds too.
     const wideClass = compileEditorRegex("[\\u0000-\\u007f]+", true, false)!;
     expect(wideClass).not.toBeNull();
     const wideStart = performance.now();
     const wideRes = executeEditorRegexWithStatus("x".repeat(2000), wideClass, 400);
     expect(performance.now() - wideStart).toBeLessThan(50);
     expect(wideRes.incomplete).toBe(true);
-    expect(searchEditorMatches("x", "[\\u0000-\\uffff]+", [".*"])).toEqual({ matches: [], incomplete: true });
-    // Oversized character classes (>64 items) are rejected at compile time.
+    expect(searchEditorMatches("x".repeat(5), "[\\u0000-\\uffff]+", [".*"])).toEqual({ matches: [[0, 5]], incomplete: false });
+    // Oversized character classes (>64 items) are rejected by the Pike VM compiler when hazardous.
     expect(compileEditorRegex(`[${"a".repeat(70)}]`, false, false)).toBeNull();
 
     // Literal-prefix skipping finds matches past 500,000 code units; genuine budget exhaustion reports incomplete rather than "No results" (a4.5).
@@ -606,19 +606,21 @@ describe("J3CodeEditor", () => {
     expect(searchEditorMatches("0-9a", "[\\d-]", [".*"])).toEqual({ matches: [[0, 1], [1, 1], [2, 1]], incomplete: false });
     expect(searchEditorMatches("0-9a", "[-\\d]", [".*"])).toEqual({ matches: [[0, 1], [1, 1], [2, 1]], incomplete: false });
 
-    // a7.1–a7.3 scope cut: strict ASCII non-Unicode JS RegExp semantics; non-ASCII, \u{...}, and Annex B
-    // shorthand-hyphen ranges fail closed with incomplete=true (0 matches, All disabled, no half-surrogate corruption).
-    for (const outOfScope of ["😀+", "\\u{1F600}+", "😀.", "😀[ab]", "[\\u{61}]", "[\\u{61}-\\u{7a}]", "[\\d--/]\\u{61}", "[\\d--/]", "[\\d-a-z]", "[a-\\d]"]) {
-      expect(searchEditorMatches("😀😀x -a 0-./ 0-abz a-0b K ſ K S", outOfScope, [".*"]), outOfScope).toEqual({
-        matches: [],
-        incomplete: true,
-      });
-      expect(searchEditorMatches("😀😀x -a 0-./", outOfScope, ["Aa", ".*"]), `Aa:${outOfScope}`).toEqual({
-        matches: [],
-        incomplete: true,
-      });
-    }
-    // Non-Unicode JS RegExp case-folding parity across literals, classes, and \b boundaries (matches /k/i, /\bk\b/i, /[a-z]/i).
+    // Analyst A118: native JS RegExp(pattern, Aa ? "g" : "gi") (no u flag) for /é+/, \u00e9, Annex-B [\w-.] / [\d--/],
+    // astral literals (😀), mixed [\d--/]\u{61}, and non-u case folding across literals, classes, and \b boundaries.
+    expect(searchEditorMatches("café ÉÉ", "é+", [".*"])).toEqual({ matches: [[3, 1], [5, 2]], incomplete: false });
+    expect(searchEditorMatches("café ÉÉ", "é+", ["Aa", ".*"])).toEqual({ matches: [[3, 1]], incomplete: false });
+    expect(searchEditorMatches("café", "\\u00e9", [".*"])).toEqual({ matches: [[3, 1]], incomplete: false });
+    expect(searchEditorMatches("a-b.c!", "[\\w-.]", [".*"])).toEqual({
+      matches: [[0, 1], [1, 1], [2, 1], [3, 1], [4, 1]],
+      incomplete: false,
+    });
+    expect(searchEditorMatches("0-./", "[\\d--/]", [".*"])).toEqual({ matches: [[0, 1], [1, 1], [3, 1]], incomplete: false });
+    expect(searchEditorMatches("-a", "[\\d--/]\\u{61}", [".*"])).toEqual({ matches: [], incomplete: false });
+    expect(searchEditorMatches("a😀b😀", "😀", [".*"])).toEqual({ matches: [[1, 2], [4, 2]], incomplete: false });
+    expect(searchEditorMatches("😀😀x", "😀+", [".*"])).toEqual({ matches: [[0, 2], [2, 2]], incomplete: false });
+    expect(searchEditorMatches("😀😀x", "😀+", ["Aa", ".*"])).toEqual({ matches: [[0, 2], [2, 2]], incomplete: false });
+    expect(searchEditorMatches("😀😀x", "😀.", [".*"])).toEqual({ matches: [[0, 3]], incomplete: false });
     expect(searchEditorMatches("K", "k", [".*"])).toEqual({ matches: [], incomplete: false });
     expect(searchEditorMatches("K", "\\bk\\b", [".*"])).toEqual({ matches: [], incomplete: false });
     expect(searchEditorMatches("ſ", "s", [".*"])).toEqual({ matches: [], incomplete: false });
@@ -626,10 +628,15 @@ describe("J3CodeEditor", () => {
     expect(searchEditorMatches("K", "\\bk\\b", [".*"])).toEqual({ matches: [[0, 1]], incomplete: false });
     expect(searchEditorMatches("a\u212Ab K", "k", [".*"])).toEqual({ matches: [[4, 1]], incomplete: false });
 
-    // a5.5: syntactically valid regex exceeding compile-time limits reports incomplete=true ("Search limit reached"),
-    // distinct from genuinely invalid syntax (incomplete=false).
-    const overLimit = searchEditorMatches("a".repeat(600), "a{101}", [".*"]);
-    expect(overLimit).toEqual({ matches: [], incomplete: true });
+    // A118 safety guard: valid deterministic patterns like a{101} complete normally via native RegExp,
+    // while unguarded catastrophic backtracking (e.g. (é+)+$, (\w+)\1+) fails closed with incomplete=true
+    // and invalid syntax '(' returns incomplete=false.
+    expect(searchEditorMatches("a".repeat(600), "a{101}", [".*"])).toEqual({
+      matches: [[0, 101], [101, 101], [202, 101], [303, 101], [404, 101]],
+      incomplete: false,
+    });
+    expect(searchEditorMatches("é".repeat(35) + "!", "(é+)+$", [".*"])).toEqual({ matches: [], incomplete: true });
+    expect(searchEditorMatches("a".repeat(35) + "!", "(\\w+)\\1+$", [".*"])).toEqual({ matches: [], incomplete: true });
     expect(searchEditorMatches("a".repeat(600), "(", [".*"])).toEqual({ matches: [], incomplete: false });
 
     // a5.4: J3EditorSearch disables All when incomplete=true, and J3CodeEditor refuses partial Replace All.

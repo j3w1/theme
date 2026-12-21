@@ -190,6 +190,8 @@ const MAX_NFA_STATES = 512;
 const MAX_CLASS_ITEMS = 64;
 const MAX_QUANTIFIER_REPEAT = 100;
 const DEFAULT_MAX_STEPS = 500_000;
+const MAX_NATIVE_MATCHES = 100_000;
+const MAX_NATIVE_MS = 25;
 
 type AnchorKind = "^" | "$" | "b" | "B";
 
@@ -596,20 +598,6 @@ function canMatchEmpty(node: AstNode): boolean {
   }
 }
 
-function isJsRegexSyntaxValid(pattern: string, ignoreCase: boolean): boolean {
-  try {
-    new RegExp(pattern, ignoreCase ? "i" : "");
-    return true;
-  } catch {
-    try {
-      new RegExp(pattern, ignoreCase ? "iu" : "u");
-      return true;
-    } catch {
-      return false;
-    }
-  }
-}
-
 interface Frag {
   start: number;
   outs: Array<(target: number) => void>;
@@ -921,12 +909,163 @@ export function executeEditorRegex(
   return executeEditorRegexWithStatus(source, program, maxSteps).matches;
 }
 
-/** Returns true if `pattern` compiles into the bounded Pike VM regex engine (safe against ReDoS). */
+function readQuantifierBounds(pattern: string, pos: number): { max: number; nextPos: number } | null {
+  const ch = pattern[pos];
+  if (ch === "*") return { max: Infinity, nextPos: pos + 1 + (pattern[pos + 1] === "?" ? 1 : 0) };
+  if (ch === "+") return { max: Infinity, nextPos: pos + 1 + (pattern[pos + 1] === "?" ? 1 : 0) };
+  if (ch === "?") return { max: 1, nextPos: pos + 1 + (pattern[pos + 1] === "?" ? 1 : 0) };
+  if (ch === "{") {
+    const m = /^\{(\d+)(?:,(\d*))?\}\??/.exec(pattern.slice(pos));
+    if (!m) return null;
+    const min = Number(m[1]);
+    const hasComma = m[0].includes(",");
+    const max = m[2] ? Number(m[2]) : hasComma ? Infinity : min;
+    return { max, nextPos: pos + m[0].length };
+  }
+  return null;
+}
+
+/**
+ * Detects structural catastrophic-backtracking hazards (nested quantifiers, repeated alternations,
+ * chained unbounded wildcards, or quantified backreferences) so safe patterns run directly on native
+ * JS RegExp (Analyst A118) while hazardous patterns route to the linear-time Pike VM or fail closed safely.
+ */
+function hasCatastrophicBacktrackingRisk(pattern: string): boolean {
+  interface Frame {
+    hasQuantifier: boolean;
+    hasUnboundedQuantifier: boolean;
+    hasAlt: boolean;
+    hasBackref: boolean;
+    unboundedBroad: number;
+  }
+  const stack: Frame[] = [{ hasQuantifier: false, hasUnboundedQuantifier: false, hasAlt: false, hasBackref: false, unboundedBroad: 0 }];
+  let inClass = false;
+  let lastAtomBroad = false;
+  let lastAtomBackref = false;
+
+  for (let i = 0; i < pattern.length; ) {
+    const ch = pattern[i];
+    if (inClass) {
+      if (ch === "\\") {
+        i += 2;
+      } else if (ch === "]") {
+        inClass = false;
+        i += 1;
+      } else {
+        i += 1;
+      }
+      continue;
+    }
+    if (ch === "\\") {
+      const next = pattern[i + 1];
+      lastAtomBroad = false;
+      lastAtomBackref = Boolean(next && ((next >= "1" && next <= "9") || next === "k"));
+      if (lastAtomBackref) stack[stack.length - 1].hasBackref = true;
+      i += 2;
+      continue;
+    }
+    if (ch === "[") {
+      inClass = true;
+      lastAtomBroad = pattern[i + 1] === "^";
+      lastAtomBackref = false;
+      i += 1;
+      continue;
+    }
+    if (ch === "(") {
+      stack.push({ hasQuantifier: false, hasUnboundedQuantifier: false, hasAlt: false, hasBackref: false, unboundedBroad: 0 });
+      lastAtomBroad = false;
+      lastAtomBackref = false;
+      if (pattern[i + 1] === "?") {
+        const after = pattern[i + 2];
+        if (after === ":" || after === "=" || after === "!") {
+          i += 3;
+        } else if (after === "<") {
+          if (pattern[i + 3] === "=" || pattern[i + 3] === "!") {
+            i += 4;
+          } else {
+            const close = pattern.indexOf(">", i + 3);
+            i = close === -1 ? i + 2 : close + 1;
+          }
+        } else {
+          i += 1;
+        }
+      } else {
+        i += 1;
+      }
+      continue;
+    }
+    if (ch === ")") {
+      const frame = stack.length > 1 ? stack.pop()! : stack[0];
+      const parent = stack[stack.length - 1];
+      const q = readQuantifierBounds(pattern, i + 1);
+      if (q) {
+        if (frame.hasBackref && q.max > 1) return true;
+        if (q.max === Infinity && (frame.hasQuantifier || frame.hasAlt)) return true;
+        if (q.max > 1 && frame.hasUnboundedQuantifier) return true;
+        if (q.max >= 8 && (frame.hasQuantifier || frame.hasAlt)) return true;
+        parent.hasQuantifier = true;
+        if (q.max === Infinity) parent.hasUnboundedQuantifier = true;
+        i = q.nextPos;
+      } else {
+        if (frame.hasQuantifier) parent.hasQuantifier = true;
+        if (frame.hasUnboundedQuantifier) parent.hasUnboundedQuantifier = true;
+        if (frame.hasBackref) parent.hasBackref = true;
+        parent.unboundedBroad += frame.unboundedBroad;
+        if (parent.unboundedBroad >= 2) return true;
+        i += 1;
+      }
+      lastAtomBroad = false;
+      lastAtomBackref = false;
+      continue;
+    }
+    if (ch === "|") {
+      const top = stack[stack.length - 1];
+      top.hasAlt = true;
+      top.unboundedBroad = 0;
+      lastAtomBroad = false;
+      lastAtomBackref = false;
+      i += 1;
+      continue;
+    }
+    if (ch === "*" || ch === "+" || ch === "?" || ch === "{") {
+      const q = readQuantifierBounds(pattern, i);
+      if (q) {
+        const top = stack[stack.length - 1];
+        if (lastAtomBackref && q.max > 1) return true;
+        top.hasQuantifier = true;
+        if (q.max === Infinity) {
+          top.hasUnboundedQuantifier = true;
+          if (lastAtomBroad) {
+            top.unboundedBroad += 1;
+            if (top.unboundedBroad >= 2) return true;
+          }
+        }
+        lastAtomBroad = false;
+        lastAtomBackref = false;
+        i = q.nextPos;
+        continue;
+      }
+    }
+    lastAtomBroad = ch === ".";
+    lastAtomBackref = false;
+    i += 1;
+  }
+  return false;
+}
+
+/** Returns true if `pattern` is valid non-Unicode JS RegExp and runs safely (native or bounded Pike VM). */
 export function isSafeEditorRegex(pattern: string): boolean {
+  if (!pattern) return false;
+  try {
+    new RegExp(pattern, "g");
+  } catch {
+    return false;
+  }
+  if (!hasCatastrophicBacktrackingRisk(pattern)) return true;
   return compileEditorRegex(pattern, false, false) !== null;
 }
 
-/** Finds all non-empty match ranges [start, length] in `source` and reports whether regex execution hit engine limits. */
+/** Finds all non-empty match ranges [start, length] in `source` and reports whether regex execution hit safety guards. */
 export function searchEditorMatches(
   source: string,
   query: string,
@@ -939,12 +1078,54 @@ export function searchEditorMatches(
   const matchCase = modes.includes("Aa");
 
   if (useRegex) {
-    const compiled = compileEditorRegex(query, !matchCase, wholeWord);
-    if (!compiled) {
-      // Distinguish syntax-invalid patterns from valid JS regexes declined by compile-time engine limits (e.g. a{101}).
-      return { matches: [], incomplete: isJsRegexSyntaxValid(query, !matchCase) };
+    const flags = matchCase ? "g" : "gi";
+    const effective = wholeWord ? `\\b(?:${query})\\b` : query;
+    let nativeRe: RegExp;
+    try {
+      // Analyst A118: match v1.38's native JS RegExp(needle, Aa ? 'g' : 'gi') (no u flag); throwing patterns yield no matches.
+      new RegExp(query, flags);
+      nativeRe = new RegExp(effective, flags);
+    } catch {
+      return { matches: [], incomplete: false };
     }
-    return executeEditorRegexWithStatus(source, compiled, maxSteps);
+    if (hasCatastrophicBacktrackingRisk(query)) {
+      const compiled = compileEditorRegex(query, !matchCase, wholeWord);
+      if (!compiled) {
+        return { matches: [], incomplete: true };
+      }
+      return executeEditorRegexWithStatus(source, compiled, maxSteps);
+    }
+    const matches: Array<[number, number]> = [];
+    const matchLimit = Math.min(MAX_NATIVE_MATCHES, maxSteps);
+    const startMs = typeof performance !== "undefined" ? performance.now() : Date.now();
+    let iterations = 0;
+    let incomplete = false;
+    let match: RegExpExecArray | null;
+    while ((match = nativeRe.exec(source)) !== null) {
+      iterations += 1;
+      if ((iterations & 63) === 0) {
+        const now = typeof performance !== "undefined" ? performance.now() : Date.now();
+        if (now - startMs > MAX_NATIVE_MS) {
+          incomplete = true;
+          break;
+        }
+      }
+      if (match[0].length === 0) {
+        if (nativeRe.lastIndex >= source.length) break;
+        nativeRe.lastIndex += 1;
+        if (iterations > maxSteps) {
+          incomplete = true;
+          break;
+        }
+        continue;
+      }
+      if (matches.length >= matchLimit) {
+        incomplete = true;
+        break;
+      }
+      matches.push([match.index, match[0].length]);
+    }
+    return { matches, incomplete };
   }
 
   // Exact case-sensitive plain literal search in O(n) without regex overhead.
