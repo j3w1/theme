@@ -8,6 +8,7 @@ const state = window as unknown as {
   hydrate: () => void;
   providePrivacy?: boolean;
   includeUnscopedSibling?: boolean;
+  initialSsrHtml?: string;
 };
 const ScopedMoneyRow = defineComponent({
   setup() {
@@ -37,7 +38,7 @@ const tree = () => defineComponent({
 document.getElementById("app")?.setAttribute("hidden", "");
 const host = document.body.appendChild(document.createElement("section"));
 host.id = "money-ssr";
-host.innerHTML = state.ssrHtml = await renderToString(createSSRApp(tree()).use(UI));
+host.innerHTML = state.ssrHtml = state.initialSsrHtml ?? await renderToString(createSSRApp(tree()).use(UI));
 state.hydrate = () => {
   createSSRApp(tree()).use(UI).mount(host);
   state.ssrHydrated = true;

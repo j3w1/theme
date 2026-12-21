@@ -190,17 +190,28 @@ test("a2.1/a4.1/a6.2/a6.3 (#312): SSR + independent client hydration with J3_PRI
   const warnings = [];
   page.on("console", message => { if (["warning", "error"].includes(message.type())) warnings.push(message.text()); });
 
-  // (a) Independent server render (empty storage) -> client sets sessionStorage j3-privacy=1 + data-j3-privacy=1 before hydration.
+  // (a) Independent server render (empty storage) -> fresh client page installs sessionStorage j3-privacy=1 + data-j3-privacy=1 BEFORE inserting the server-rendered clear HTML.
   await page.goto("/tests/browser/harness.html");
   await page.evaluate(() => {
     sessionStorage.removeItem("j3-privacy");
     delete document.documentElement.dataset.j3Privacy;
   });
   await page.evaluate(() => import("/tests/browser/money-ssr.ts").then(() => undefined));
-  await page.evaluate(() => {
+  const clearSsrHtml = await page.evaluate(() => window.ssrHtml);
+  expect(clearSsrHtml).toContain("1,240");
+  expect(clearSsrHtml).toContain("1,234,567");
+  expect(clearSsrHtml).toContain("j3-change-pill");
+  expect(clearSsrHtml).not.toContain("j3-money--masked");
+  expect(clearSsrHtml).not.toContain("data-j3-hydrated");
+
+  warnings.length = 0;
+  await page.goto("/tests/browser/harness.html");
+  await page.evaluate(html => {
     sessionStorage.setItem("j3-privacy", "1");
     document.documentElement.dataset.j3Privacy = "1";
-  });
+    window.initialSsrHtml = html;
+  }, clearSsrHtml);
+  await page.evaluate(() => import("/tests/browser/money-ssr.ts").then(() => undefined));
   await expect(page.locator("#ssr-inflow .j3-money-num")).toHaveCSS("visibility", "hidden");
   await expect(page.locator("#ssr-inflow .j3-money-sr")).toHaveCSS("display", "none");
   await expect(page.locator("#ssr-hero .j3-change-pill")).toHaveCSS("display", "none");

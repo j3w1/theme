@@ -315,7 +315,9 @@ function readStoredPrivacy(): { ok: true; raw: string | null } | { ok: false } {
   try {
     const storage = window.sessionStorage;
     if (!storage) return { ok: false };
-    return { ok: true, raw: storage.getItem(PRIVACY_STORAGE_KEY) };
+    const raw = storage.getItem(PRIVACY_STORAGE_KEY);
+    lastObservedRaw = raw;
+    return { ok: true, raw };
   } catch {
     // Ignore storage access errors in restricted frames or disabled storage.
     return { ok: false };
@@ -327,7 +329,9 @@ function writeStoredPrivacy(masked: boolean): boolean {
   try {
     const storage = window.sessionStorage;
     if (!storage) return false;
-    storage.setItem(PRIVACY_STORAGE_KEY, masked ? "1" : "0");
+    const raw = masked ? "1" : "0";
+    storage.setItem(PRIVACY_STORAGE_KEY, raw);
+    lastObservedRaw = raw;
     return true;
   } catch {
     // Ignore storage access errors in restricted frames or disabled storage.
@@ -343,14 +347,13 @@ function applyPrivacyDocumentAttr(masked: boolean): void {
 
 // Allocate lazily so importing unrelated components from @j3w1/ui never retains Vue ref state.
 let sessionPrivacyRef: Ref<boolean> | null = null;
+let lastObservedRaw: string | null | undefined = undefined;
 let storageWriteFallback = false;
-let fallbackBaselineKnown = false;
-let fallbackBaselineRaw: string | null = null;
+let fallbackBaselineRaw: string | null | undefined = undefined;
 
 function clearStorageWriteFallback(): void {
   storageWriteFallback = false;
-  fallbackBaselineKnown = false;
-  fallbackBaselineRaw = null;
+  fallbackBaselineRaw = undefined;
 }
 
 function getSessionPrivacy(): Ref<boolean> {
@@ -365,7 +368,7 @@ export function syncPrivacyFromStorage(): void {
     applyPrivacyDocumentAttr(sessionPrivacy.value);
     return;
   }
-  if (storageWriteFallback && fallbackBaselineKnown && read.raw === fallbackBaselineRaw) {
+  if (storageWriteFallback && fallbackBaselineRaw !== undefined && read.raw === fallbackBaselineRaw) {
     applyPrivacyDocumentAttr(sessionPrivacy.value);
     return;
   }
@@ -378,6 +381,7 @@ export function syncPrivacyFromStorage(): void {
 }
 
 export function resetPrivacyMode(): void {
+  lastObservedRaw = undefined;
   clearStorageWriteFallback();
   applyPrivacyDocumentAttr(false);
   if (sessionPrivacyRef) sessionPrivacyRef.value = false;
@@ -410,8 +414,7 @@ export function usePrivacyMode(): J3PrivacyMode {
     } else {
       storageWriteFallback = true;
       const observed = readStoredPrivacy();
-      fallbackBaselineKnown = observed.ok;
-      fallbackBaselineRaw = observed.ok ? observed.raw : null;
+      fallbackBaselineRaw = observed.ok ? observed.raw : lastObservedRaw;
     }
     applyPrivacyDocumentAttr(next);
     sessionPrivacy.value = next;
