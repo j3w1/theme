@@ -74,6 +74,8 @@ import J3WaitState from "./components/J3WaitState.vue";
 import J3Stat from "./components/J3Stat.vue";
 import J3StatList from "./components/J3StatList.vue";
 import J3DescriptionList from "./components/J3DescriptionList.vue";
+import J3Timeline from "./components/J3Timeline.vue";
+import J3Board from "./components/J3Board.vue";
 // C5 components: imports (C5 coordinator).
 import J3PlatformMark from "./components/J3PlatformMark.vue";
 import { ensureBrandRenderer, installAppMarksStore, registerMarks } from "./icons/brands";
@@ -189,6 +191,23 @@ export type {
   J3DescriptionListProps,
   J3DescriptionListSlots,
 } from "./components/J3DescriptionList.vue";
+export { J3Timeline };
+export type {
+  J3TimelineItem,
+  J3TimelineItemObject,
+  J3TimelineNodeState,
+  J3TimelineProps,
+  J3TimelineSlots,
+} from "./components/J3Timeline.vue";
+export { J3Board };
+export type {
+  J3BoardColumn,
+  J3BoardEvents,
+  J3BoardMovePayload,
+  J3BoardProps,
+  J3BoardSlots,
+  J3BoardTask,
+} from "./components/J3Board.vue";
 // C5 components: one export statement each, with its types (C5 coordinator).
 export { J3PlatformMark, registerMarks };
 export type { J3MarkInput, J3PlatformMarkProps } from "./components/J3PlatformMark.vue";
@@ -331,6 +350,8 @@ export const components: {
   readonly J3Stat: typeof J3Stat;
   readonly J3StatList: typeof J3StatList;
   readonly J3DescriptionList: typeof J3DescriptionList;
+  readonly J3Timeline: typeof J3Timeline;
+  readonly J3Board: typeof J3Board;
   // C5 components (C5 coordinator).
   readonly J3PlatformMark: typeof J3PlatformMark;
   readonly J3BarcodeLabel: typeof J3BarcodeLabel;
@@ -405,6 +426,8 @@ export const components: {
   J3Stat,
   J3StatList,
   J3DescriptionList,
+  J3Timeline,
+  J3Board,
   // C5 components (C5 coordinator).
   J3PlatformMark,
   J3BarcodeLabel,
@@ -504,6 +527,8 @@ declare module "vue" {
     J3Stat: typeof J3Stat;
     J3StatList: typeof J3StatList;
     J3DescriptionList: typeof J3DescriptionList;
+    J3Timeline: typeof J3Timeline;
+    J3Board: typeof J3Board;
     // C5 components (C5 coordinator).
     J3PlatformMark: typeof J3PlatformMark;
     J3BarcodeLabel: typeof J3BarcodeLabel;

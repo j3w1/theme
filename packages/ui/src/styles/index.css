@@ -63,6 +63,8 @@
 @import "./components/j3stat.css";
 @import "./components/j3statlist.css";
 @import "./components/j3descriptionlist.css";
+@import "./components/j3timeline.css";
+@import "./components/j3board.css";
 /* C5 components (C5 coordinator): each in its own @layer j3.components block. */
 @import "./components/j3platformmark.css";
 @import "./components/j3barcodelabel.css";

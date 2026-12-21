@@ -31,6 +31,11 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3Board",
+      "id": "j3board",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3Button",
       "id": "j3button",
       "import": "@j3w1/ui"
@@ -323,6 +328,11 @@
     {
       "name": "J3Thumbnail",
       "id": "j3thumbnail",
+      "import": "@j3w1/ui"
+    },
+    {
+      "name": "J3Timeline",
+      "id": "j3timeline",
       "import": "@j3w1/ui"
     },
     {
@@ -1318,6 +1328,22 @@
     "j3-barcode-label",
     "j3-barcode-label--src",
     "j3-barcode-meta",
+    "j3-board",
+    "j3-board-column",
+    "j3-board-column--target",
+    "j3-board-columns",
+    "j3-board-empty",
+    "j3-board-entry",
+    "j3-board-head",
+    "j3-board-hint",
+    "j3-board-move",
+    "j3-board-moves",
+    "j3-board-scroll",
+    "j3-board-task",
+    "j3-board-task-body",
+    "j3-board-task-id",
+    "j3-board-task-label",
+    "j3-board-title",
     "j3-bottom-tabs",
     "j3-button",
     "j3-button--busy",
@@ -1950,6 +1976,19 @@
     "j3-time-scroll-fade",
     "j3-time-tick",
     "j3-time-val",
+    "j3-timeline",
+    "j3-timeline--day",
+    "j3-timeline--progress-nodes",
+    "j3-timeline--steps",
+    "j3-timeline-day-bar",
+    "j3-timeline-day-lane",
+    "j3-timeline-item",
+    "j3-timeline-item--current",
+    "j3-timeline-item--done",
+    "j3-timeline-item--pending",
+    "j3-timeline-label",
+    "j3-timeline-meta",
+    "j3-timeline-time",
     "j3-toggle-button",
     "j3-toggle-label",
     "j3-tooltip",
