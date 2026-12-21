@@ -192,7 +192,8 @@
     .j3-data-row.j3-activity-row.j3-activity-row--active:not([aria-disabled="true"]) > .j3-row-content > span,
     .j3-data-row.j3-activity-row.j3-activity-row--active:not([aria-disabled="true"]) > .j3-end,
     .j3-data-row.j3-activity-row.j3-activity-row--active:not([aria-disabled="true"]) > .j3-end > small,
-    .j3-data-row.j3-activity-row.j3-activity-row--active:not([aria-disabled="true"]) > :is([data-j3-cmp="J3Icon"], svg) {
+    .j3-data-row.j3-activity-row.j3-activity-row--active:not([aria-disabled="true"]) > :is([data-j3-cmp="J3Icon"], svg),
+    .j3-data-row.j3-activity-row.j3-activity-row--active:not([aria-disabled="true"]) > .j3-row-more svg {
       color: HighlightText;
     }
   }

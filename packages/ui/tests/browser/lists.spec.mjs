@@ -1018,3 +1018,242 @@ test(
     });
   },
 );
+
+test(
+  "disabled J3ListRow hides restoring controls on capture so trusted Tab with stopPropagation preserves native order across light-DOM and closed-shadow hosts (a23.1)",
+  verification({
+    component: "j3listrow",
+    category: "keyboard",
+    states: ["disabled"],
+    variants: ["J3ListRow", "stop-propagation-tab", "light-dom-custom-element", "closed-shadow-div", "unregistered-closed-shadow-ce"],
+    note: "Chromium verification that real Tab and Shift+Tab stopped via stopPropagation() without preventDefault() still bypass restoring controls inside a disabled J3ListRow via capture-phase hiding, focusing an ordinary button inside a registered light-DOM-only tabindex='-1' custom element while skipping slotted buttons inside closed-shadow <div> and unregistered closed-shadow custom-element tabindex='-1' hosts.",
+  }),
+  async ({ page }) => {
+    const root = await fixture(page);
+    await page.evaluate(async () => {
+      if (!customElements.get("x-a23-light-neg")) {
+        class LightNegEl extends HTMLElement {}
+        customElements.define("x-a23-light-neg", LightNegEl);
+      }
+
+      const section = document.getElementById("lists");
+      const disabledRow = document.getElementById("row-disabled");
+
+      const makeClosedHost = (tag, hostId, btnId, label) => {
+        const host = document.createElement(tag);
+        host.id = hostId;
+        host.setAttribute("tabindex", "-1");
+        const shadow = host.attachShadow({ mode: "closed" });
+        shadow.appendChild(document.createElement("slot"));
+        const btn = document.createElement("button");
+        btn.id = btnId;
+        btn.type = "button";
+        btn.textContent = label;
+        host.appendChild(btn);
+        return { host, btn };
+      };
+
+      const makeLightHost = (hostId, btnId, label) => {
+        const host = document.createElement("x-a23-light-neg");
+        host.id = hostId;
+        host.setAttribute("tabindex", "-1");
+        const btn = document.createElement("button");
+        btn.id = btnId;
+        btn.type = "button";
+        btn.textContent = label;
+        host.appendChild(btn);
+        return { host, btn };
+      };
+
+      const beforeBtn = document.createElement("button");
+      beforeBtn.id = "a23-before";
+      beforeBtn.type = "button";
+      beforeBtn.textContent = "Before a23.1";
+
+      const closedDivBefore = makeClosedHost("div", "a23-closed-div-before", "a23-closed-div-before-btn", "Closed div before");
+      const unregClosedBefore = makeClosedHost(
+        "x-a23-unreg-closed-neg",
+        "a23-unreg-closed-before",
+        "a23-unreg-closed-before-btn",
+        "Unregistered closed CE before",
+      );
+      const lightBefore = makeLightHost("a23-light-before", "a23-light-before-btn", "Light CE before");
+
+      const closedDivAfter = makeClosedHost("div", "a23-closed-div-after", "a23-closed-div-after-btn", "Closed div after");
+      const unregClosedAfter = makeClosedHost(
+        "x-a23-unreg-closed-neg",
+        "a23-unreg-closed-after",
+        "a23-unreg-closed-after-btn",
+        "Unregistered closed CE after",
+      );
+      const lightAfter = makeLightHost("a23-light-after", "a23-light-after-btn", "Light CE after");
+
+      const afterBtn = document.createElement("button");
+      afterBtn.id = "a23-after";
+      afterBtn.type = "button";
+      afterBtn.textContent = "After a23.1";
+
+      disabledRow.before(beforeBtn, closedDivBefore.host, unregClosedBefore.host, lightBefore.host);
+      disabledRow.after(closedDivAfter.host, unregClosedAfter.host, lightAfter.host, afterBtn);
+
+      const rogue = document.createElement("x-a23-1-rogue");
+      rogue.id = "a23-1-rogue";
+      rogue.setAttribute("tabindex", "0");
+      const origSetAttr = rogue.setAttribute.bind(rogue);
+      rogue.setAttribute = (name, value) => {
+        origSetAttr(name, value);
+        if (name === "tabindex" && value === "-1") {
+          origSetAttr("tabindex", "0");
+        }
+      };
+      disabledRow.querySelector(".j3-row-content").appendChild(rogue);
+      await new Promise((r) => setTimeout(r, 50));
+
+      let stoppedCount = 0;
+      let windowBubbleCount = 0;
+      const stopListener = (event) => {
+        if (event.key === "Tab") {
+          stoppedCount += 1;
+          event.stopPropagation();
+        }
+      };
+      const bubbleListener = (event) => {
+        if (event.key === "Tab") windowBubbleCount += 1;
+      };
+      section.addEventListener("keydown", stopListener);
+      window.addEventListener("keydown", bubbleListener);
+
+      window.__a23StopProbe = () => ({
+        lightDefined: Boolean(customElements.get("x-a23-light-neg")),
+        unregDefined: Boolean(customElements.get("x-a23-unreg-closed-neg")),
+        closedDivShadow: closedDivAfter.host.shadowRoot,
+        unregClosedShadow: unregClosedAfter.host.shadowRoot,
+        lightShadow: lightAfter.host.shadowRoot,
+        stoppedCount,
+        windowBubbleCount,
+        rogueHasInert: rogue.hasAttribute("inert"),
+        rogueHasStyleAttr: rogue.hasAttribute("style"),
+        rogueVisibility: getComputedStyle(rogue).visibility,
+      });
+    });
+
+    await root.locator("#a23-before").focus();
+    await expect(root.locator("#a23-before")).toBeFocused();
+
+    // Forward Tab skips closedDivBefore & unregClosedBefore, focuses ordinary button in registered light-DOM CE.
+    await page.keyboard.press("Tab");
+    await expect(root.locator("#a23-light-before-btn")).toBeFocused();
+
+    // Forward Tab across disabledRow skips rogue, closedDivAfter & unregClosedAfter, focuses ordinary button in lightAfter.
+    await page.keyboard.press("Tab");
+    await expect(root.locator("#a23-light-after-btn")).toBeFocused();
+
+    // Forward Tab lands on afterBtn.
+    await page.keyboard.press("Tab");
+    await expect(root.locator("#a23-after")).toBeFocused();
+
+    // Reverse Shift+Tab lands on lightAfterBtn.
+    await page.keyboard.press("Shift+Tab");
+    await expect(root.locator("#a23-light-after-btn")).toBeFocused();
+
+    // Reverse Shift+Tab across unregClosedAfter, closedDivAfter, and disabledRow lands on lightBeforeBtn.
+    await page.keyboard.press("Shift+Tab");
+    await expect(root.locator("#a23-light-before-btn")).toBeFocused();
+
+    // Reverse Shift+Tab skips unregClosedBefore & closedDivBefore back to beforeBtn.
+    await page.keyboard.press("Shift+Tab");
+    await expect(root.locator("#a23-before")).toBeFocused();
+
+    expect(await page.evaluate(() => window.__a23StopProbe())).toEqual({
+      lightDefined: true,
+      unregDefined: false,
+      closedDivShadow: null,
+      unregClosedShadow: null,
+      lightShadow: null,
+      stoppedCount: 6,
+      windowBubbleCount: 0,
+      rogueHasInert: false,
+      rogueHasStyleAttr: false,
+      rogueVisibility: "visible",
+    });
+  },
+);
+
+test(
+  "disabled J3ListRow skips a preceding open non-delegating tabindex='-1' shadow host on Shift+Tab and Tab (a21.3, a23.6)",
+  verification({
+    component: "j3listrow",
+    category: "keyboard",
+    states: ["disabled"],
+    variants: ["J3ListRow", "preceding-neg-tabindex-open-shadow-host"],
+    note: "Chromium verification that real Shift+Tab from a following button across a disabled J3ListRow with a restoring control skips a preceding open non-delegating tabindex='-1' shadow host and its inner button to land on the earlier light-DOM button, and forward Tab skips both to land on the following button.",
+  }),
+  async ({ page }) => {
+    const root = await fixture(page);
+    await page.evaluate(async () => {
+      const disabledRow = document.getElementById("row-disabled");
+      const beforeBtn = document.createElement("button");
+      beforeBtn.id = "a21-3-browser-before";
+      beforeBtn.type = "button";
+      beforeBtn.textContent = "Preceding light before";
+
+      const negHostBefore = document.createElement("x-a21-3-browser-neg-before");
+      negHostBefore.id = "a21-3-browser-neg-before";
+      negHostBefore.setAttribute("tabindex", "-1");
+      const negShadowBefore = negHostBefore.attachShadow({ mode: "open", delegatesFocus: false });
+      const negShadowBtn = document.createElement("button");
+      negShadowBtn.id = "a21-3-browser-neg-btn";
+      negShadowBtn.type = "button";
+      negShadowBtn.textContent = "Preceding negative shadow button";
+      negShadowBefore.appendChild(negShadowBtn);
+
+      const afterBtn = document.createElement("button");
+      afterBtn.id = "a21-3-browser-after";
+      afterBtn.type = "button";
+      afterBtn.textContent = "Following light after";
+
+      disabledRow.before(beforeBtn, negHostBefore);
+      disabledRow.after(afterBtn);
+
+      const rogue = document.createElement("x-a21-3-browser-rogue");
+      rogue.id = "a21-3-browser-rogue";
+      rogue.setAttribute("tabindex", "0");
+      const origSetAttr = rogue.setAttribute.bind(rogue);
+      rogue.setAttribute = (name, value) => {
+        origSetAttr(name, value);
+        if (name === "tabindex" && value === "-1") {
+          origSetAttr("tabindex", "0");
+        }
+      };
+      disabledRow.querySelector(".j3-row-content").appendChild(rogue);
+      await new Promise((r) => setTimeout(r, 50));
+
+      window.__a213Probe = () => ({
+        negShadowActive: negShadowBefore.activeElement?.id ?? null,
+        rogueHasInert: rogue.hasAttribute("inert"),
+        rogueHasStyleAttr: rogue.hasAttribute("style"),
+        rogueVisibility: getComputedStyle(rogue).visibility,
+      });
+    });
+
+    await root.locator("#a21-3-browser-after").focus();
+    await expect(root.locator("#a21-3-browser-after")).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await expect(root.locator("#a21-3-browser-before")).toBeFocused();
+    expect(await page.evaluate(() => window.__a213Probe())).toEqual({
+      negShadowActive: null,
+      rogueHasInert: false,
+      rogueHasStyleAttr: false,
+      rogueVisibility: "visible",
+    });
+
+    await page.keyboard.press("Tab");
+    await expect(root.locator("#a21-3-browser-after")).toBeFocused();
+    expect(await page.evaluate(() => window.__a213Probe())).toEqual({
+      negShadowActive: null,
+      rogueHasInert: false,
+      rogueHasStyleAttr: false,
+      rogueVisibility: "visible",
+    });
+  },
+);

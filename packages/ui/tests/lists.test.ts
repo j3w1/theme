@@ -520,7 +520,7 @@ describe("Review a4 regressions (a4.1-a4.2, a4.5-a4.6, a4.10-a4.11)", () => {
     wrapper.unmount();
   });
 
-  it("a4.6: forced-colors active rule scopes HighlightText away from active+disabled rows", () => {
+  it("a4.6, a23.3 & a23.4: forced-colors active rule scopes HighlightText away from active+disabled rows and covers coarse-pointer .j3-row-more svg", () => {
     const dir = path.dirname(fileURLToPath(import.meta.url));
     const listCss = readFileSync(path.join(dir, "../src/styles/components/j3listrow.css"), "utf8");
     const actCss = readFileSync(path.join(dir, "../src/styles/components/j3activityrow.css"), "utf8");
@@ -528,6 +528,8 @@ describe("Review a4 regressions (a4.1-a4.2, a4.5-a4.6, a4.10-a4.11)", () => {
     const actFc = actCss.slice(actCss.indexOf("@media (forced-colors: active)"));
     expect(listFc).toContain('.j3-list-row--active:not([aria-disabled="true"])');
     expect(actFc).toContain('.j3-activity-row--active:not([aria-disabled="true"])');
+    expect(listFc).toContain('.j3-data-row.j3-list-row.j3-list-row--active:not([aria-disabled="true"]) > .j3-row-more svg');
+    expect(actFc).toContain('.j3-data-row.j3-activity-row.j3-activity-row--active:not([aria-disabled="true"]) > .j3-row-more svg');
   });
 
   it("a4.10: RowCore forwards explicit selectable override to built-in J3Status and J3Badge while keeping defaults when omitted", () => {
@@ -2731,42 +2733,37 @@ describe("Review a7 regressions (a7.1, a7.2)", () => {
     }
   });
 
-  it("a21.2: skips external upgraded closed-shadow tabindex='-1' custom-element hosts and their slotted light-DOM buttons", async () => {
-    const tagName = "x-a21-2-closed-neg-host";
-    if (!customElements.get(tagName)) {
-      class ClosedNegHost extends HTMLElement {
-        constructor() {
-          super();
-          const shadow = this.attachShadow({ mode: "closed" });
-          shadow.appendChild(document.createElement("slot"));
-        }
-      }
-      customElements.define(tagName, ClosedNegHost);
+  it("a23.1: hides restoring controls in capture phase on trusted Tab even with stopPropagation and never skips light-DOM custom elements in synthetic fallback", async () => {
+    const lightTagName = "x-a23-1-light-neg-host";
+    if (!customElements.get(lightTagName)) {
+      class LightNegHost extends HTMLElement {}
+      customElements.define(lightTagName, LightNegHost);
     }
 
     const Host = defineComponent({
       setup() {
         return () =>
-          h("div", [
-            h("button", { id: "a21-2-before", type: "button" }, "Before"),
+          h("div", { id: "a23-1-wrap" }, [
+            h("button", { id: "a23-1-before", type: "button" }, "Before"),
             h(
               J3ListRow,
               { title: "Locked row", disabled: true },
-              { leading: () => h("div", { id: "a21-2-slot" }) },
+              { leading: () => h("div", { id: "a23-1-slot" }) },
             ),
-            h("button", { id: "a21-2-after", type: "button" }, "After"),
+            h("button", { id: "a23-1-after", type: "button" }, "After"),
           ]);
       },
     });
     const wrapper = mount(Host, { attachTo: document.body });
     try {
-      const beforeBtn = wrapper.get("#a21-2-before").element as HTMLButtonElement;
-      const afterBtn = wrapper.get("#a21-2-after").element as HTMLButtonElement;
+      const wrapEl = wrapper.get("#a23-1-wrap").element as HTMLElement;
+      const beforeBtn = wrapper.get("#a23-1-before").element as HTMLButtonElement;
+      const afterBtn = wrapper.get("#a23-1-after").element as HTMLButtonElement;
       const rowEl = wrapper.get('[data-j3-cmp="J3ListRow"]').element as HTMLElement;
-      const slot = wrapper.get("#a21-2-slot").element as HTMLElement;
+      const slot = wrapper.get("#a23-1-slot").element as HTMLElement;
 
-      const restoringCe = document.createElement("x-a21-2-rogue");
-      restoringCe.id = "a21-2-rogue";
+      const restoringCe = document.createElement("x-a23-1-rogue");
+      restoringCe.id = "a23-1-rogue";
       restoringCe.setAttribute("tabindex", "0");
       const origSetAttr = restoringCe.setAttribute.bind(restoringCe);
       restoringCe.setAttribute = (name: string, value: string) => {
@@ -2777,47 +2774,250 @@ describe("Review a7 regressions (a7.1, a7.2)", () => {
       };
       slot.appendChild(restoringCe);
 
-      // Closed-shadow tabindex="-1" custom-element host with a slotted light-DOM button AFTER the disabled row.
-      const closedAfter = document.createElement(tagName);
-      closedAfter.id = "a21-2-closed-after";
-      closedAfter.setAttribute("tabindex", "-1");
-      const slottedAfterBtn = document.createElement("button");
-      slottedAfterBtn.id = "a21-2-slotted-after";
-      slottedAfterBtn.type = "button";
-      slottedAfterBtn.textContent = "Slotted in closed neg after";
-      closedAfter.appendChild(slottedAfterBtn);
-      afterBtn.before(closedAfter);
+      // Registered light-DOM-only custom elements (NO shadow root) with tabindex="-1" containing ordinary buttons
+      // placed BEFORE and AFTER the disabled row.
+      const lightBefore = document.createElement(lightTagName);
+      lightBefore.id = "a23-1-light-before";
+      lightBefore.setAttribute("tabindex", "-1");
+      const lightBeforeBtn = document.createElement("button");
+      lightBeforeBtn.id = "a23-1-light-before-btn";
+      lightBeforeBtn.type = "button";
+      lightBeforeBtn.textContent = "Light CE before button";
+      lightBefore.appendChild(lightBeforeBtn);
+      rowEl.before(lightBefore);
 
-      // Closed-shadow tabindex="-1" custom-element host with a slotted light-DOM button BEFORE the disabled row.
-      const closedBefore = document.createElement(tagName);
-      closedBefore.id = "a21-2-closed-before";
-      closedBefore.setAttribute("tabindex", "-1");
-      const slottedBeforeBtn = document.createElement("button");
-      slottedBeforeBtn.id = "a21-2-slotted-before";
-      slottedBeforeBtn.type = "button";
-      slottedBeforeBtn.textContent = "Slotted in closed neg before";
-      closedBefore.appendChild(slottedBeforeBtn);
-      rowEl.before(closedBefore);
+      const lightAfter = document.createElement(lightTagName);
+      lightAfter.id = "a23-1-light-after";
+      lightAfter.setAttribute("tabindex", "-1");
+      const lightAfterBtn = document.createElement("button");
+      lightAfterBtn.id = "a23-1-light-after-btn";
+      lightAfterBtn.type = "button";
+      lightAfterBtn.textContent = "Light CE after button";
+      lightAfter.appendChild(lightAfterBtn);
+      afterBtn.before(lightAfter);
 
-      expect(closedAfter.shadowRoot).toBeNull();
-      expect(closedBefore.shadowRoot).toBeNull();
+      expect(Boolean(customElements.get(lightTagName))).toBe(true);
+      expect(lightBefore.shadowRoot).toBeNull();
+      expect(lightAfter.shadowRoot).toBeNull();
 
       for (let i = 0; i < 4; i += 1) {
         await new Promise((r) => setTimeout(r, 0));
       }
 
-      // Forward Tab skips closedAfter's slotted light-DOM button and lands on afterBtn.
-      beforeBtn.focus();
-      beforeBtn.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true }));
+      // Part 1: Synthetic fallback must NOT skip an ordinary button inside a registered light-DOM-only custom element.
+      lightBeforeBtn.focus();
+      lightBeforeBtn.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true }));
       restoringCe.focus();
-      expect(document.activeElement).toBe(afterBtn);
+      expect(document.activeElement).toBe(lightAfterBtn);
 
-      // Reverse Shift+Tab skips closedBefore's slotted light-DOM button and lands on beforeBtn.
-      afterBtn.dispatchEvent(
+      lightAfterBtn.dispatchEvent(
         new KeyboardEvent("keydown", { key: "Tab", shiftKey: true, bubbles: true, cancelable: true }),
       );
       restoringCe.focus();
-      expect(document.activeElement).toBe(beforeBtn);
+      expect(document.activeElement).toBe(lightBeforeBtn);
+
+      // Part 2: Trusted Tab / Shift+Tab hides restoring controls in CAPTURE phase even when an intermediate listener
+      // calls stopPropagation() without preventDefault(), so native browser Tab runs without hitting the disabled row.
+      const makeTrustedTab = (shiftKey = false): KeyboardEvent => {
+        const ev = new KeyboardEvent("keydown", { key: "Tab", shiftKey, bubbles: true, cancelable: true });
+        Object.defineProperty(ev, "isTrusted", { value: true, configurable: true });
+        return ev;
+      };
+
+      let stoppedCount = 0;
+      let windowBubbleCount = 0;
+      let hiddenAtStop = false;
+      let preventOnStop = false;
+      const onWrapKeydown = (event: KeyboardEvent) => {
+        if (event.key === "Tab") {
+          stoppedCount += 1;
+          hiddenAtStop =
+            restoringCe.style.getPropertyValue("visibility") === "hidden" &&
+            restoringCe.style.getPropertyPriority("visibility") === "important";
+          event.stopPropagation();
+          if (preventOnStop) event.preventDefault();
+        }
+      };
+      const onWindowBubbleKeydown = (event: KeyboardEvent) => {
+        if (event.key === "Tab") windowBubbleCount += 1;
+      };
+      wrapEl.addEventListener("keydown", onWrapKeydown);
+      window.addEventListener("keydown", onWindowBubbleKeydown);
+      try {
+        // Forward trusted Tab stopped before window bubble -> hidden during capture, restored on focusin.
+        beforeBtn.focus();
+        beforeBtn.dispatchEvent(makeTrustedTab(false));
+        expect(stoppedCount).toBe(1);
+        expect(windowBubbleCount).toBe(0);
+        expect(hiddenAtStop).toBe(true);
+        expect(restoringCe.style.getPropertyValue("visibility")).toBe("hidden");
+        expect(restoringCe.style.getPropertyPriority("visibility")).toBe("important");
+
+        afterBtn.focus();
+        expect(restoringCe.style.getPropertyValue("visibility")).toBe("");
+        expect(restoringCe.hasAttribute("style")).toBe(false);
+
+        // Reverse trusted Shift+Tab stopped before window bubble -> hidden during capture, restored on keyup.
+        hiddenAtStop = false;
+        afterBtn.dispatchEvent(makeTrustedTab(true));
+        expect(stoppedCount).toBe(2);
+        expect(windowBubbleCount).toBe(0);
+        expect(hiddenAtStop).toBe(true);
+        expect(restoringCe.style.getPropertyValue("visibility")).toBe("hidden");
+        expect(restoringCe.style.getPropertyPriority("visibility")).toBe("important");
+
+        window.dispatchEvent(new KeyboardEvent("keyup", { key: "Tab", bubbles: true }));
+        expect(restoringCe.style.getPropertyValue("visibility")).toBe("");
+        expect(restoringCe.hasAttribute("style")).toBe(false);
+
+        // Trusted Tab with BOTH stopPropagation() and preventDefault() -> restored cleanly on microtask.
+        preventOnStop = true;
+        beforeBtn.focus();
+        beforeBtn.dispatchEvent(makeTrustedTab(false));
+        expect(stoppedCount).toBe(3);
+        expect(windowBubbleCount).toBe(0);
+        await Promise.resolve();
+        expect(restoringCe.style.getPropertyValue("visibility")).toBe("");
+        expect(restoringCe.hasAttribute("style")).toBe(false);
+
+        // Trusted Tab with stopPropagation() and no focusin/keyup -> restored by timer.
+        preventOnStop = false;
+        beforeBtn.focus();
+        beforeBtn.dispatchEvent(makeTrustedTab(false));
+        expect(restoringCe.style.getPropertyValue("visibility")).toBe("hidden");
+        await new Promise((r) => setTimeout(r, 0));
+        expect(restoringCe.style.getPropertyValue("visibility")).toBe("");
+        expect(restoringCe.hasAttribute("style")).toBe(false);
+
+        // Trusted Tab with preventDefault() (without stopPropagation()) -> restored immediately on bubble.
+        wrapEl.removeEventListener("keydown", onWrapKeydown);
+        const onPreventOnly = (event: KeyboardEvent) => {
+          if (event.key === "Tab") event.preventDefault();
+        };
+        beforeBtn.addEventListener("keydown", onPreventOnly);
+        try {
+          beforeBtn.focus();
+          beforeBtn.dispatchEvent(makeTrustedTab(false));
+          expect(windowBubbleCount).toBe(1);
+          expect(restoringCe.style.getPropertyValue("visibility")).toBe("");
+          expect(restoringCe.hasAttribute("style")).toBe(false);
+        } finally {
+          beforeBtn.removeEventListener("keydown", onPreventOnly);
+        }
+      } finally {
+        wrapEl.removeEventListener("keydown", onWrapKeydown);
+        window.removeEventListener("keydown", onWindowBubbleKeydown);
+      }
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("a23.2: restores only visibility overrides RowCore still owns and preserves caller inline visibility changes", async () => {
+    const Host = defineComponent({
+      setup() {
+        return () =>
+          h("div", [
+            h("button", { id: "a23-2-before", type: "button" }, "Before"),
+            h(
+              J3ListRow,
+              { title: "Locked row", disabled: true },
+              { leading: () => h("div", { id: "a23-2-slot" }) },
+            ),
+            h("button", { id: "a23-2-after", type: "button" }, "After"),
+          ]);
+      },
+    });
+    const wrapper = mount(Host, { attachTo: document.body });
+    try {
+      const beforeBtn = wrapper.get("#a23-2-before").element as HTMLButtonElement;
+      const afterBtn = wrapper.get("#a23-2-after").element as HTMLButtonElement;
+      const slot = wrapper.get("#a23-2-slot").element as HTMLElement;
+
+      const restoringCe = document.createElement("x-a23-2-rogue");
+      restoringCe.id = "a23-2-rogue";
+      restoringCe.setAttribute("tabindex", "0");
+      const origSetAttr = restoringCe.setAttribute.bind(restoringCe);
+      restoringCe.setAttribute = (name: string, value: string) => {
+        origSetAttr(name, value);
+        if (name === "tabindex" && value === "-1") {
+          origSetAttr("tabindex", "0");
+        }
+      };
+      slot.appendChild(restoringCe);
+
+      for (let i = 0; i < 4; i += 1) {
+        await new Promise((r) => setTimeout(r, 0));
+      }
+
+      const makeTrustedTab = (): KeyboardEvent => {
+        const ev = new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true });
+        Object.defineProperty(ev, "isTrusted", { value: true, configurable: true });
+        return ev;
+      };
+
+      // Case 1: Later listener sets el.style.visibility = "visible" during Tab -> preserved on focusin.
+      let action: (() => void) | null = null;
+      const laterListener = (event: KeyboardEvent) => {
+        if (event.key === "Tab") action?.();
+      };
+      window.addEventListener("keydown", laterListener);
+      try {
+        action = () => {
+          restoringCe.style.visibility = "visible";
+        };
+        beforeBtn.focus();
+        beforeBtn.dispatchEvent(makeTrustedTab());
+        afterBtn.focus();
+        expect(restoringCe.style.getPropertyValue("visibility")).toBe("visible");
+        expect(restoringCe.style.getPropertyPriority("visibility")).toBe("");
+
+        // Case 2: Later listener sets el.style.visibility = "hidden" (non-important) during Tab -> preserved on keyup.
+        restoringCe.removeAttribute("style");
+        action = () => {
+          restoringCe.style.visibility = "hidden";
+        };
+        beforeBtn.focus();
+        beforeBtn.dispatchEvent(makeTrustedTab());
+        window.dispatchEvent(new KeyboardEvent("keyup", { key: "Tab", bubbles: true }));
+        expect(restoringCe.style.getPropertyValue("visibility")).toBe("hidden");
+        expect(restoringCe.style.getPropertyPriority("visibility")).toBe("");
+
+        // Case 3: Element started with inline visibility: visible; later listener removes visibility during Tab -> preserved on timer.
+        restoringCe.style.visibility = "visible";
+        action = () => {
+          restoringCe.style.removeProperty("visibility");
+        };
+        beforeBtn.focus();
+        beforeBtn.dispatchEvent(makeTrustedTab());
+        await new Promise((r) => setTimeout(r, 0));
+        expect(restoringCe.style.getPropertyValue("visibility")).toBe("");
+        expect(restoringCe.style.getPropertyPriority("visibility")).toBe("");
+
+        // Case 4: Pre-existing inline visibility: hidden !important -> skipped by RowCore and never cleared.
+        restoringCe.style.setProperty("visibility", "hidden", "important");
+        action = null;
+        beforeBtn.focus();
+        beforeBtn.dispatchEvent(makeTrustedTab());
+        afterBtn.focus();
+        window.dispatchEvent(new KeyboardEvent("keyup", { key: "Tab", bubbles: true }));
+        await new Promise((r) => setTimeout(r, 0));
+        expect(restoringCe.style.getPropertyValue("visibility")).toBe("hidden");
+        expect(restoringCe.style.getPropertyPriority("visibility")).toBe("important");
+
+        // Case 5: Later listener sets an unrelated inline style (color) -> visibility IS restored, color is preserved.
+        restoringCe.removeAttribute("style");
+        action = () => {
+          restoringCe.style.color = "red";
+        };
+        beforeBtn.focus();
+        beforeBtn.dispatchEvent(makeTrustedTab());
+        afterBtn.focus();
+        expect(restoringCe.style.getPropertyValue("visibility")).toBe("");
+        expect(restoringCe.style.color).toBe("red");
+      } finally {
+        window.removeEventListener("keydown", laterListener);
+      }
     } finally {
       wrapper.unmount();
     }
