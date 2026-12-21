@@ -54,7 +54,7 @@ Tab reaches the Zoom out, Zoom in and Fit to view toolbar buttons (when controls
 
 ## Accessibility
 
-Exposes the viewport as a named group (default "Graph") containing labelled region frames (supporting one level of parent nesting), an orthogonal visibility-grid SVG edge layer with 12 px frame clearance, 8 px rounded bends, distinct per-edge ports (>= 24 px apart on shared sides), 8 x 8 swept arrowheads at the end of a >= 16 px straight final segment, black label pills on the longest straight segment, and J3NodeChip cards. Each edge group carries role img and an accessible label naming its endpoints and label; missing-endpoint links are skipped safely and reported via route-failed, while cyclic and self-loop links route safely without zero-length or NaN paths. Live edges and one-shot pulse(id, options) animate a slow, small comet along the exact SVG path (110 px/s with an 850 ms pause); prefers-reduced-motion: reduce, a provider with motion reduce, or [data-j3-motion="reduce"] stops all comet animation immediately, returns false from pulse(), and leaves live edges in v5 bright. Identity colours on nodes, regions, links and legend keys accept approved v5 role keys, strict single custom properties (var(--color-v5-...) or var(--j3-...)), or strictly validated app identity literals parsed in JavaScript with zero CSS injection; region frames meet 3:1 and labels 4.5:1 on black (lightening dark inputs and redirecting 5–50 degree hues to v5 rose). Selection follows the provider and defaults to on for content.
+Exposes the viewport as a named group (default "Graph") containing labelled region frames (supporting one level of parent nesting), an orthogonal visibility-grid SVG edge layer with 12 px frame clearance, 8 px rounded bends, distinct per-edge ports (>= 24 px apart on shared sides), 8 x 8 swept arrowheads at the end of a >= 16 px post-rounding straight final segment, black label pills on the longest straight segment, and J3NodeChip cards. External toolbars can read the exposed readonly zoom scale alongside fit(), zoomIn(), zoomOut(), focus() and pulse(). Each edge group carries role img and an accessible label naming its endpoints and label; missing-endpoint or unroutable links are skipped safely and reported via route-failed, while cyclic and self-loop links route safely without zero-length or NaN paths. Live edges and one-shot pulse(id, options) animate a slow, small comet along the exact SVG path (110 px/s with an 850 ms pause); prefers-reduced-motion: reduce, a provider with motion reduce, or [data-j3-motion="reduce"] stops all comet and layout animation immediately, returns false from pulse(), and leaves live edges in v5 bright. Identity colours on nodes, regions, links and legend keys accept approved v5 role keys, strict single custom properties (var(--color-v5-...) or var(--j3-...)), or strictly validated app identity literals parsed in JavaScript with zero CSS injection; region frames meet 3:1 and labels 4.5:1 on black (lightening dark inputs and redirecting banned 5–50 degree orange/peach/salmon and 190–250 degree blue identity hues to v5 rose, while semantic Working blue on J3Status and semantic gold warning/question paint stay untouched). Selection follows the provider and defaults to on for content.
 
 ## Focus ring
 
@@ -107,6 +107,7 @@ Import from `@j3w1/ui`.
 | `fit` | — | `void` |
 | `focus` | `index: number` | `void` |
 | `pulse` | `linkId: string \| number, options?: J3GraphPulseOptions` | `boolean` |
+| `zoom` | — | `number` |
 | `zoomIn` | — | `void` |
 | `zoomOut` | — | `void` |
 
@@ -135,8 +136,8 @@ Import from `@j3w1/ui`.
 - `--v5-motion-motion-fast`
 - `--v5-motion-motion-regular`
 - `--v5-size-hair`
-- `--v5-size-space-12`
 - `--v5-size-space-8`
+- `--v5-type-leading-ui`
 - `--v5-type-mono`
 
 ## Related

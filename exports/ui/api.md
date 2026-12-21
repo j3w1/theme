@@ -1535,6 +1535,7 @@ Import from `@j3w1/ui`.
 | `fit` | — | `void` |
 | `focus` | `index: number` | `void` |
 | `pulse` | `linkId: string \| number, options?: J3GraphPulseOptions` | `boolean` |
+| `zoom` | — | `number` |
 | `zoomIn` | — | `void` |
 | `zoomOut` | — | `void` |
 

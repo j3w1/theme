@@ -5,6 +5,7 @@ import {
   h,
   nextTick,
   onMounted,
+  onUnmounted,
   onUpdated,
   ref,
   watch,
@@ -66,7 +67,7 @@ export default /* @__PURE__ */ defineComponent({
     select: () => true,
   },
   slots: Object as SlotsType<J3NodeChipSlots>,
-  setup(props, { slots, emit }) {
+  setup(props, { slots, emit, attrs }) {
     const selectable = useSelectable("content", () => props.selectable);
     const el = ref<HTMLButtonElement | null>(null);
     const focused = ref(false);
@@ -75,10 +76,12 @@ export default /* @__PURE__ */ defineComponent({
     const weak = ref(false);
     const dotInk = ref<string | undefined>(undefined);
     const colorCss = ref<string | undefined>(undefined);
+    let resizer: ResizeObserver | null = null;
+    let unmounted = false;
 
     const compact = computed(() => props.density === "compact");
 
-    // Resolve identity colour safely during both SSR and client (no DOM probing).
+    // Resolve identity colour deterministically during SSR/hydration; host CSS vars resolve post-mount.
     const syncColor = (): void => {
       const resolved = resolveNodeColor(props.color, el.value);
       if (!resolved) {
@@ -95,9 +98,19 @@ export default /* @__PURE__ */ defineComponent({
     syncColor();
     watch(() => props.color, syncColor, { flush: "post" });
 
+    const isLineClipped = (line: Element): boolean => {
+      const ink = line.querySelector<HTMLElement>(".j3-node-chip-ink");
+      if (!ink) return false;
+      if (ink.scrollWidth > line.clientWidth + 1 || ink.scrollWidth > ink.clientWidth + 1) return true;
+      for (const child of ink.querySelectorAll<HTMLElement>("*")) {
+        if (child.scrollWidth > child.clientWidth + 1) return true;
+      }
+      return false;
+    };
+
     const readRenderedLines = (): void => {
       const button = el.value;
-      if (!button || !compact.value) return;
+      if (!button || !compact.value || unmounted) return;
       const lines = [...button.querySelectorAll(".j3-node-chip-line")];
       const full = lines
         .map((line) => collectLineText(line, false, " "))
@@ -106,10 +119,7 @@ export default /* @__PURE__ */ defineComponent({
       if (full && full !== shown.value) shown.value = full;
 
       const cut = lines
-        .filter((line) => {
-          const ink = line.querySelector<HTMLElement>(".j3-node-chip-ink");
-          return Boolean(ink && ink.scrollWidth > line.clientWidth + 1);
-        })
+        .filter((line) => isLineClipped(line))
         .map((line) => collectLineText(line, true, " · "))
         .filter(Boolean)
         .join(" · ");
@@ -121,7 +131,7 @@ export default /* @__PURE__ */ defineComponent({
 
     let pendingRead = false;
     const queueRead = (): void => {
-      if (pendingRead || !compact.value) return;
+      if (pendingRead || !compact.value || unmounted) return;
       pendingRead = true;
       void nextTick(() => {
         pendingRead = false;
@@ -129,11 +139,33 @@ export default /* @__PURE__ */ defineComponent({
       });
     };
 
+    const syncObserver = (): void => {
+      resizer?.disconnect();
+      if (!compact.value || !el.value || typeof ResizeObserver !== "function" || unmounted) return;
+      if (!resizer) resizer = new ResizeObserver(queueRead);
+      resizer.observe(el.value);
+    };
+
     onMounted(() => {
       syncColor();
+      syncObserver();
       queueRead();
+      if (typeof document !== "undefined" && document.fonts?.ready) {
+        void document.fonts.ready.then(() => {
+          if (!unmounted) queueRead();
+        });
+      }
     });
     onUpdated(queueRead);
+    watch(compact, () => {
+      syncObserver();
+      queueRead();
+    }, { flush: "post" });
+    onUnmounted(() => {
+      unmounted = true;
+      resizer?.disconnect();
+      resizer = null;
+    });
 
     return () => {
       const arg: J3NodeChipSlotProps = { node: props };
@@ -151,7 +183,7 @@ export default /* @__PURE__ */ defineComponent({
           ? h("i", {
               class: "j3-node-chip-dot",
               "aria-hidden": "true",
-              style: dotInk.value ? { background: dotInk.value } : undefined,
+              style: dotInk.value ? { backgroundColor: dotInk.value } : undefined,
             })
           : null;
 
@@ -191,25 +223,31 @@ export default /* @__PURE__ */ defineComponent({
             glyphContent(10),
             dot(),
             h("strong", null, [titleContent]),
+            metaContent || !timeContent ? " " : null,
             metaContent || !timeContent ? statusContent : null,
           ]),
+          metaContent || timeContent ? " " : null,
           metaContent || timeContent
             ? renderLine("j3-node-chip-line--meta", [
                 typeof metaContent === "string" && metaContent
                   ? h("span", { class: "j3-node-chip-meta-text" }, metaContent)
                   : metaContent || statusContent,
+                timeContent ? " " : null,
                 timeContent ? h("small", null, [timeContent]) : null,
               ])
             : null,
+          props.counts != null || slots.counts ? " " : null,
           props.counts != null || slots.counts ? renderLine("j3-node-chip-line--counts", countsContent) : null,
         ]);
 
+        const hasCallerLabel = attrs["aria-label"] != null || attrs["aria-labelledby"] != null;
         return h(
           "button",
           {
             ref: el,
             type: "button",
             class: ["j3-node-chip", "j3-node-chip--compact"],
+            "aria-label": hasCallerLabel ? undefined : fullLabel,
             "aria-pressed": String(Boolean(props.selected)),
             "data-j3-cmp": "J3NodeChip",
             "data-j3-selectable": String(selectable.value),

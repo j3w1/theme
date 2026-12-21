@@ -10,7 +10,7 @@ type ParameterLabels<Parameters> = {
   readonly [Index in keyof Parameters]: string;
 };
 
-type ParametersOf<Member> = Member extends (...args: infer Args) => unknown ? Args : never;
+type ParametersOf<Member> = Member extends (...args: infer Args) => unknown ? Args : readonly [];
 
 type SlotFields<Slots> = keyof Slots extends never ? Record<string, never> : {
   [Name in keyof Slots]-?: { props: ParameterLabels<ParametersOf<NonNullable<Slots[Name]>>> };

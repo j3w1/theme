@@ -17,10 +17,13 @@ import {
   computeGraphEdges,
   computeGraphRegions,
   contrastOnBlack,
+  finalStraightRun,
+  isStrictlyOrthogonal,
   lightenRgbTo,
   parseSafeColorLiteral,
   resolveGraphColor,
   resolveNodeColor,
+  resolvePulseKindColor,
   resolveRegionColor,
   roundedPath,
   route,
@@ -77,17 +80,21 @@ describe("graph primitives: strict colour validation and contrast", () => {
       "#gggggg",
       "rebeccapurple",
       "red\nbackground:blue",
+      "#7ee3a8\n",
+      "\r\naccent",
       "\"#fff\"",
       "",
     ];
     for (const attack of attacks) {
       expect(resolveGraphColor(attack), `must reject ${attack}`).toBeNull();
     }
+    expect(parseSafeColorLiteral("#7ee3a8\n")).toBeNull();
+    expect(parseSafeColorLiteral("\r#7ee3a8")).toBeNull();
   });
 
-  it("enforces WCAG 3:1 node frame threshold, 3:1 weak dot lightening, 4.5:1 region label contrast, and 5-50 degree hue ban", () => {
-    const strong = resolveNodeColor("#f2c672");
-    expect(strong).toEqual({ css: "rgb(242 198 114)", weak: false, dotCss: undefined });
+  it("enforces WCAG 3:1 node frame threshold, 3:1 weak dot lightening, 4.5:1 region label contrast, and 5-50 & 190-250 degree hue bans", () => {
+    const strong = resolveNodeColor("#7ee3a8");
+    expect(strong).toEqual({ css: "rgb(126 227 168)", weak: false, dotCss: undefined });
 
     const weak = resolveNodeColor("#3a1010");
     expect(weak?.weak).toBe(true);
@@ -99,12 +106,52 @@ describe("graph primitives: strict colour validation and contrast", () => {
     expect(darkRegion?.lightened).toBe(true);
     expect(contrastOnBlack(parseSafeColorLiteral(darkRegion!.frame)!)).toBeGreaterThanOrEqual(3);
 
-    // Orange hue (5-50 degrees) redirects region label ink to v5 rose
-    const orangeRegion = resolveRegionColor("#e07020");
-    expect(orangeRegion?.ink).toBe("var(--color-v5-rose)");
+    // Orange/peach/salmon (5-50 deg) and blue (190-250 deg) redirect to v5 rose across ALL identity paint
+    for (const banned of ["#e07020", "#ffab91", "hsl(25, 80%, 55%)", "#3b82f6", "hsl(210, 80%, 60%)", "sky", "var(--color-v5-sky)"]) {
+      expect(resolveGraphColor(banned)?.css, `edge/identity ${banned}`).toBe("var(--color-v5-rose)");
+      expect(resolveNodeColor(banned)?.css, `node ${banned}`).toBe("var(--color-v5-rose)");
+      const reg = resolveRegionColor(banned);
+      expect(reg?.frame, `region frame ${banned}`).toBe("var(--color-v5-rose)");
+      expect(reg?.ink, `region ink ${banned}`).toBe("var(--color-v5-rose)");
+    }
+
+    // Semantic question pulse gold remains untouched
+    expect(resolvePulseKindColor("question")).toBe("var(--color-v5-gold)");
+    expect(resolvePulseKindColor("error")).toBe("var(--color-v5-danger)");
 
     const lightened = lightenRgbTo([30, 10, 10], 4.5);
     expect(contrastOnBlack(lightened)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("keeps CSS custom property resolution deterministic before mount and resolves against mounted host", () => {
+    // Without a mounted host, --j3-* resolves lexically (matching SSR) even if documentElement defines a dark value
+    document.documentElement.style.setProperty("--j3-test-dark", "#2a0a0a");
+    try {
+      expect(resolveNodeColor("var(--j3-test-dark)", null)).toEqual({
+        css: "var(--j3-test-dark)",
+        weak: false,
+        dotCss: undefined,
+      });
+      const preMountRegion = resolveRegionColor("var(--j3-test-dark)", null);
+      expect(preMountRegion?.lightened).toBe(false);
+      expect(preMountRegion?.resolvedOnHost).toBe(false);
+
+      const host = document.createElement("div");
+      host.style.setProperty("--j3-test-dark", "#2a0a0a");
+      document.body.appendChild(host);
+      try {
+        const mountedNode = resolveNodeColor("var(--j3-test-dark)", host);
+        expect(mountedNode?.weak).toBe(true);
+        expect(mountedNode?.dotCss).toMatch(/^rgb\(/);
+        const mountedRegion = resolveRegionColor("var(--j3-test-dark)", host);
+        expect(mountedRegion?.lightened).toBe(true);
+        expect(mountedRegion?.resolvedOnHost).toBe(true);
+      } finally {
+        host.remove();
+      }
+    } finally {
+      document.documentElement.style.removeProperty("--j3-test-dark");
+    }
   });
 });
 
@@ -178,6 +225,95 @@ describe("graph primitives: rectilinear routing and coordinate guards", () => {
     expect(cyclicEdges[0].path).not.toBe(cyclicEdges[1].path);
     expect(cyclicEdges[0].path).not.toContain("NaN");
     expect(cyclicEdges[1].path).not.toContain("NaN");
+  });
+
+  it("never produces diagonal edges on 4-target fanout port shifting (a2.3)", () => {
+    const coords = computeGraphCoords({
+      nodes: [
+        { id: "src", label: "Src", x: 0, y: 0 },
+        { id: "t0", label: "T0", x: 400, y: 0 },
+        { id: "t1", label: "T1", x: 400, y: 140 },
+        { id: "t2", label: "T2", x: 400, y: 290 },
+        { id: "t3", label: "T3", x: 400, y: 450 },
+      ],
+      groups: [],
+      nodePlacements: new Map(),
+      groupPlacements: new Map(),
+      dimensions: [60, 60, 60, 60, 60],
+      compact: false,
+      fixed: true,
+      custom: false,
+      narrow: false,
+      coarse: false,
+    });
+    const fanout = computeGraphEdges(
+      [
+        { id: "e0", from: "src", to: "t0" },
+        { id: "e1", from: "src", to: "t1" },
+        { id: "e2", from: "src", to: "t2" },
+        { id: "e3", from: "src", to: "t3" },
+      ],
+      coords,
+      [],
+    );
+    expect(fanout).toHaveLength(4);
+    for (const edge of fanout) {
+      expect(isStrictlyOrthogonal(edge.pts), `edge ${edge.id} must be strictly orthogonal: ${edge.path}`).toBe(true);
+      expect(finalStraightRun(edge.pts, 8), `edge ${edge.id} final run >= 16`).toBeGreaterThanOrEqual(16);
+    }
+  });
+
+  it("enforces 12 px clearance and post-rounding >= 16 px final run on straight edges, A* bends, and self-loops (a2.4)", () => {
+    // 1. Straight edge 6 px from a third frame must NOT pass straight through at y=30
+    const a = { x: 0, y: 0, w: 224, h: 60 };
+    const b = { x: 400, y: 0, w: 224, h: 60 };
+    const thirdClose = { x: 260, y: 36, w: 100, h: 60 }; // top at y=36, 6 px from y=30
+    const aroundThird = route(a, b, [a, b, thirdClose]);
+    expect(aroundThird.length).toBeGreaterThan(2);
+    expect(isStrictlyOrthogonal(aroundThird)).toBe(true);
+    expect(finalStraightRun(aroundThird, 8)).toBeGreaterThanOrEqual(16);
+
+    // 2. 8 px gap must NOT emit M224 30 L232 30; any emitted route has >= 16 px post-rounding final run
+    const closeB = { x: 232, y: 0, w: 224, h: 60 };
+    const gapRoute = route(a, closeB, [a, closeB]);
+    expect(roundedPath(gapRoute, 8)).not.toBe("M224 30 L232 30");
+    if (gapRoute.length) {
+      expect(finalStraightRun(gapRoute, 8)).toBeGreaterThanOrEqual(16);
+    }
+
+    // 3. A* route around an obstacle must leave >= 16 px straight run after 8 px bend rounding (no 7 px stub)
+    const blocker = { x: 250, y: 0, w: 100, h: 100 };
+    const astarRoute = route(a, b, [a, b, blocker]);
+    expect(astarRoute.length).toBeGreaterThan(2);
+    expect(isStrictlyOrthogonal(astarRoute)).toBe(true);
+    expect(finalStraightRun(astarRoute, 8)).toBeGreaterThanOrEqual(16);
+
+    // 4. Self-loop avoids a card just above its node, and returns [] when completely boxed in
+    const cardAbove = { x: 0, y: -70, w: 224, h: 60 }; // bottom at y=-10, blocking top loop at y=-24
+    const safeLoop = route(a, a, [a, cardAbove]);
+    expect(safeLoop.length).toBeGreaterThanOrEqual(4);
+    expect(isStrictlyOrthogonal(safeLoop)).toBe(true);
+    expect(finalStraightRun(safeLoop, 8)).toBeGreaterThanOrEqual(16);
+    expect(safeLoop.every((pt) => pt[1] >= a.y)).toBe(true);
+
+    const boxedIn = [
+      a,
+      { x: -100, y: -60, w: 424, h: 56 }, // top wall 4 px away
+      { x: -100, y: 64, w: 424, h: 56 },  // bottom wall 4 px away
+      { x: -60, y: -60, w: 56, h: 180 },  // left wall 4 px away
+      { x: 228, y: -60, w: 56, h: 180 },  // right wall 4 px away
+    ];
+    expect(route(a, a, boxedIn)).toEqual([]);
+  });
+
+  it("routes fractional coordinates consistently around obstacles in the visibility grid (a2.5)", () => {
+    const a = { x: 0.25, y: 0.25, w: 224, h: 60 };
+    const b = { x: 385.25, y: 20.25, w: 224, h: 60 };
+    const obstacle = { x: 255, y: 0, w: 100, h: 100 };
+    const pts = route(a, b, [a, b, obstacle]);
+    expect(pts.length).toBeGreaterThanOrEqual(3);
+    expect(isStrictlyOrthogonal(pts)).toBe(true);
+    expect(finalStraightRun(pts, 8)).toBeGreaterThanOrEqual(16);
   });
 
   it("samples comet head and tapered tail segments along a mock SVG path", () => {
@@ -272,7 +408,7 @@ describe("J3NodeChip", () => {
 
     await wrapper.setProps({ color: "line" });
     expect(wrapper.find(".j3-node-chip-body").classes()).toContain("j3-node-chip-body--weak-color");
-    expect(wrapper.find(".j3-node-chip-dot").attributes("style")).toContain("background:");
+    expect(wrapper.find(".j3-node-chip-dot").attributes("style")).toContain("background-color:");
 
     // Injection string is ignored completely
     await wrapper.setProps({ color: "red; background-image: url(evil)" });
@@ -505,5 +641,237 @@ describe("J3Graph", () => {
     expect(html).toContain("Review");
     expect(html).toContain("Planner");
     expect(html).toContain("Verifier");
+  });
+
+  it("handles sparse arrays across nodes, links, groups, legend, and holes-only highlight in SSR and mount (a2.2)", async () => {
+    const sparseNodes: J3GraphNode[] = [];
+    sparseNodes[1] = { id: "n1", label: "One", state: "working", x: 0, y: 0 };
+    sparseNodes[3] = { id: "n2", label: "Two", state: "ok", x: 320, y: 0 };
+
+    const sparseLinks: J3GraphLink[] = [];
+    sparseLinks[2] = { id: "l1", from: "n1", to: "n2", label: "Go" };
+
+    const sparseGroups: J3GraphGroup[] = [];
+    sparseGroups[1] = { id: "g1", label: "Team", nodes: ["n1"] };
+
+    const sparseLegend: { state?: string; label?: string }[] = [];
+    sparseLegend[2] = { state: "working", label: "Working" };
+
+    const sparseHighlight = new Array<string>(3); // holes only
+
+    const ssrHtml = await renderToString(
+      createSSRApp(() =>
+        h(J3Provider, null, () =>
+          h(J3Graph, {
+            nodes: sparseNodes,
+            links: sparseLinks,
+            groups: sparseGroups,
+            legend: sparseLegend,
+            highlight: sparseHighlight,
+            layout: "fixed",
+          }),
+        ),
+      ).use(UI),
+    );
+    expect(ssrHtml).toContain("One");
+    expect(ssrHtml).toContain("Two");
+    expect(ssrHtml).not.toContain("j3-node-chip--dim");
+
+    const wrapper = mount(J3Graph, {
+      props: {
+        nodes: sparseNodes,
+        links: sparseLinks,
+        groups: sparseGroups,
+        legend: sparseLegend,
+        highlight: sparseHighlight,
+        layout: "fixed",
+      },
+    });
+    await nextTick();
+    await nextTick();
+    expect(wrapper.findAll(".j3-node-chip")).toHaveLength(2);
+    expect(wrapper.findAll(".j3-graph-edge")).toHaveLength(1);
+    expect(wrapper.findAll(".j3-node-chip--dim")).toHaveLength(0);
+    wrapper.unmount();
+  });
+
+  it("keeps hovered vs focused edge state independent and exposes readonly zoom on proxy (a2.7, a2.14, a2.16)", async () => {
+    const wrapper = mount(J3Graph, {
+      attachTo: document.body,
+      props: {
+        nodes: [
+          { id: 1, label: "Numeric One", x: 0, y: 0 },
+          { id: "1", label: "String One", x: 320, y: 0 },
+        ],
+        links: [
+          { id: 1, from: 1, to: "1", label: "Num link" },
+          { id: "1", from: "1", to: 1, label: "Str link" },
+        ],
+        layout: "fixed",
+      },
+    });
+    const vm = wrapper.vm as unknown as J3GraphMethods;
+    expect(typeof vm.zoom).toBe("number");
+    expect(vm.zoom).toBe(1);
+
+    const edgeGroups = wrapper.findAll(".j3-graph-edge-group");
+    expect(edgeGroups).toHaveLength(2);
+
+    // Focus + hover edge 0: mouseleave must NOT clear hot while focused; blur while hovered must NOT clear hot
+    await edgeGroups[0].trigger("focus");
+    await edgeGroups[0].trigger("mouseenter");
+    await edgeGroups[0].trigger("mouseleave");
+    expect(edgeGroups[0].classes()).toContain("j3-graph-edge-group--hot");
+
+    await edgeGroups[0].trigger("mouseenter");
+    await edgeGroups[0].trigger("blur");
+    expect(edgeGroups[0].classes()).toContain("j3-graph-edge-group--hot");
+
+    // Escape clears both
+    await wrapper.trigger("keydown", { key: "Escape" });
+    expect(edgeGroups[0].classes()).not.toContain("j3-graph-edge-group--hot");
+    wrapper.unmount();
+  });
+
+  it("invalidates custom layout on node data changes and preserves prior placement on throw (a2.10)", async () => {
+    let shouldThrow = false;
+    const calls: string[] = [];
+    const customLayout = ({ nodes }: { nodes: readonly J3GraphNode[] }) => {
+      const state = nodes[0]?.state ?? "";
+      calls.push(state);
+      if (shouldThrow) throw new Error("transient layout error");
+      return {
+        nodes: [
+          { id: "a", x: state === "working" ? 10 : 250, y: 20 },
+          { id: "b", x: 520, y: 20 },
+        ],
+      };
+    };
+
+    const wrapper = mount(J3Graph, {
+      props: {
+        nodes: [
+          { id: "a", label: "Alpha", state: "working" },
+          { id: "b", label: "Beta", state: "ok" },
+        ],
+        layout: customLayout,
+      },
+    });
+    const vp = wrapper.find(".j3-graph").element as HTMLElement;
+    Object.defineProperty(vp, "clientWidth", { value: 800, configurable: true });
+    Object.defineProperty(vp, "clientHeight", { value: 400, configurable: true });
+    await nextTick();
+    await nextTick();
+    await nextTick();
+    expect(calls).toContain("working");
+    const firstLeft = (wrapper.findAll(".j3-node-chip")[0].element as HTMLElement).style.left;
+
+    // Changing only node.state (dimensions unchanged) MUST re-run custom layout
+    await wrapper.setProps({
+      nodes: [
+        { id: "a", label: "Alpha", state: "ok" },
+        { id: "b", label: "Beta", state: "ok" },
+      ],
+    });
+    await nextTick();
+    await nextTick();
+    await nextTick();
+    expect(calls).toContain("ok");
+    const movedLeft = (wrapper.findAll(".j3-node-chip")[0].element as HTMLElement).style.left;
+    expect(movedLeft).not.toBe(firstLeft);
+
+    // Subsequent throw emits layout-error AND preserves prior placement
+    shouldThrow = true;
+    await wrapper.setProps({
+      nodes: [
+        { id: "a", label: "Alpha", state: "failed" },
+        { id: "b", label: "Beta", state: "ok" },
+      ],
+    });
+    await nextTick();
+    await nextTick();
+    await nextTick();
+    expect(wrapper.emitted("layout-error")?.length).toBeGreaterThanOrEqual(1);
+    expect((wrapper.findAll(".j3-node-chip")[0].element as HTMLElement).style.left).toBe(movedLeft);
+    wrapper.unmount();
+  });
+
+  it("reconciles live pulse runs, enforces single RAF owner, and cancels motion on reduced-motion (a2.11)", async () => {
+    let nextRafId = 1;
+    const queued = new Map<number, FrameRequestCallback>();
+    vi.spyOn(globalThis, "requestAnimationFrame").mockImplementation((cb: FrameRequestCallback) => {
+      const id = nextRafId++;
+      queued.set(id, cb);
+      return id;
+    });
+    vi.spyOn(globalThis, "cancelAnimationFrame").mockImplementation((id: number) => {
+      queued.delete(id);
+    });
+
+    const motionMode = ref<"auto" | "reduce">("auto");
+    const linksRef = ref<J3GraphLink[]>([
+      { id: "l1", from: "plan", to: "review", label: "Review", pulse: true },
+    ]);
+    const graphRef = ref<J3GraphMethods | null>(null);
+
+    const Host = defineComponent({
+      render() {
+        return h(J3Provider, { motion: motionMode.value }, () =>
+          h(J3Graph, {
+            ref: graphRef,
+            nodes: SAMPLE_NODES.slice(0, 2),
+            links: linksRef.value,
+            layout: "fixed",
+            controls: false,
+          }),
+        );
+      },
+    });
+
+    const wrapper = mount(Host);
+    // Provide mock SVG geometry methods so comet sampling works in jsdom
+    const edgeEl = wrapper.find("path.j3-graph-edge").element as unknown as {
+      getTotalLength?: () => number;
+      getPointAtLength?: (d: number) => { x: number; y: number };
+    };
+    edgeEl.getTotalLength = () => 100;
+    edgeEl.getPointAtLength = (d: number) => ({ x: d, y: 20 });
+
+    await nextTick();
+    await nextTick();
+    // Single RAF queued for live pulse: true
+    expect(queued.size).toBe(1);
+
+    // Calling frozen pulse while RAF is already queued must NOT queue a second RAF
+    expect(graphRef.value?.pulse("l1", { dist: 36 })).toBe(true);
+    await nextTick();
+    expect(queued.size).toBe(1);
+    expect(wrapper.findAll(".j3-graph-comet")).toHaveLength(1);
+
+    // Turning pulse: true -> false reconciles live run and cancels RAF when no animated runs remain
+    linksRef.value = [{ id: "l1", from: "plan", to: "review", label: "Review", pulse: false }];
+    await nextTick();
+    await nextTick();
+    expect(queued.size).toBe(0);
+
+    // Re-enabling live pulse queues one RAF, and switching provider to motion='reduce' cancels it cleanly
+    linksRef.value = [{ id: "l1", from: "plan", to: "review", label: "Review", pulse: true }];
+    await nextTick();
+    await nextTick();
+    expect(queued.size).toBe(1);
+
+    motionMode.value = "reduce";
+    await nextTick();
+    await nextTick();
+    expect(queued.size).toBe(0);
+    expect(wrapper.findAll(".j3-graph-comet")).toHaveLength(0);
+
+    // Unmount leaves zero queued RAFs even if animated run was active
+    motionMode.value = "auto";
+    await nextTick();
+    await nextTick();
+    expect(queued.size).toBe(1);
+    wrapper.unmount();
+    expect(queued.size).toBe(0);
   });
 });

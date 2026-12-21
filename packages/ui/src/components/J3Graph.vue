@@ -7,7 +7,6 @@ import {
   nextTick,
   onMounted,
   onUnmounted,
-  readonly,
   ref,
   shallowRef,
   useId,
@@ -40,6 +39,7 @@ import {
   MAX_VIEWPORT_HEIGHT,
   MIN_VIEWPORT_HEIGHT,
   clampNumber,
+  compactArray,
   computeGraphCoords,
   computeGraphEdges,
   computeGraphRegions,
@@ -49,6 +49,7 @@ import {
   resolvePulseKindColor,
   resolveRegionColor,
   sampleComet,
+  typedIdKey,
   useGraphDrag,
   type GraphCometFrame,
   type ResolvedRegionColor,
@@ -105,16 +106,16 @@ const MOTION_REGULAR_MS = 140;
 export default /* @__PURE__ */ defineComponent({
   name: "J3Graph",
   props: {
-    nodes: { type: Array as PropType<readonly J3GraphNode[]>, default: () => [] },
-    links: { type: Array as PropType<readonly J3GraphLink[]>, default: () => [] },
-    groups: { type: Array as PropType<readonly J3GraphGroup[]>, default: () => [] },
-    legend: { type: Array as PropType<readonly J3GraphLegendItem[]>, default: () => [] },
+    nodes: { type: Array as PropType<readonly J3GraphNode[]>, default: undefined },
+    links: { type: Array as PropType<readonly J3GraphLink[]>, default: undefined },
+    groups: { type: Array as PropType<readonly J3GraphGroup[]>, default: undefined },
+    legend: { type: Array as PropType<readonly J3GraphLegendItem[]>, default: undefined },
     modelValue: { type: [String, Number] as PropType<J3GraphNodeId>, default: undefined },
     height: { type: Number, default: 400 },
     label: { type: String, default: undefined },
     density: { type: String as PropType<J3GraphDensity>, default: "default" },
     layout: { type: [String, Function] as PropType<J3GraphLayout>, default: "auto" },
-    highlight: { type: Array as PropType<readonly J3GraphNodeId[]>, default: () => [] },
+    highlight: { type: Array as PropType<readonly J3GraphNodeId[]>, default: undefined },
     controls: { type: [Boolean, String] as PropType<J3GraphControls>, default: true },
     selectable: { type: [Boolean, String] as PropType<J3Selectable>, default: undefined },
   },
@@ -138,7 +139,8 @@ export default /* @__PURE__ */ defineComponent({
     const narrow = ref(false);
     const coarse = ref(false);
     const dimensions = ref<number[]>([]);
-    const hoveredEdge = ref<string | number | null>(null);
+    const hoveredEdge = ref<string | null>(null);
+    const focusedEdge = ref<string | null>(null);
     const comets = ref<Record<string, GraphCometFrame>>({});
     const inks = ref<Record<string, ResolvedRegionColor>>({});
     const mediaReduced = ref(false);
@@ -146,7 +148,8 @@ export default /* @__PURE__ */ defineComponent({
 
     const pointers = new Map<number, { x: number; y: number }>();
     const pressed = new Set<number>();
-    const cometRuns = new Map<string, CometRun>();
+    const liveCometRuns = new Map<string, CometRun>();
+    const explicitCometRuns = new Map<string, CometRun>();
     const logged = new Set<string>();
     const activeAnimations = new Set<Animation>();
 
@@ -155,15 +158,23 @@ export default /* @__PURE__ */ defineComponent({
     let reducedMql: MediaQueryList | null = null;
     let coarseMql: MediaQueryList | null = null;
     let ready = false;
+    let unmounted = false;
     let previousSignature = "";
     let lastLayout: J3GraphLayout | undefined;
     let scheduled = false;
     let serial = 0;
+    let layoutEpoch = 0;
     let failedSignature = "";
     let priorSnapshot: Map<Element, SnapshotEntry> | null = null;
     let corrections = 0;
     let startView: [number, number, number] = [0, 0, 1];
     let fingers: { x: number; y: number }[] | null = null;
+
+    const safeNodes = computed(() => compactArray(props.nodes));
+    const safeLinks = computed(() => compactArray(props.links));
+    const safeGroups = computed(() => compactArray(props.groups));
+    const safeLegend = computed(() => compactArray(props.legend));
+    const safeHighlight = computed(() => compactArray(props.highlight));
 
     const compact = computed(() => props.density === "compact");
     const custom = computed(() => typeof props.layout === "function");
@@ -186,15 +197,15 @@ export default /* @__PURE__ */ defineComponent({
       return false;
     };
 
-    const marked = computed(() => new Set<J3GraphNodeId>(props.highlight));
+    const marked = computed(() => new Set<J3GraphNodeId>(safeHighlight.value));
     const isDim = (id: J3GraphNodeId): boolean => marked.value.size > 0 && !marked.value.has(id);
 
     const safeHeight = computed(() => clampNumber(props.height, MIN_VIEWPORT_HEIGHT, MAX_VIEWPORT_HEIGHT, 400));
 
     const coords = computed(() =>
       computeGraphCoords({
-        nodes: props.nodes,
-        groups: props.groups,
+        nodes: safeNodes.value,
+        groups: safeGroups.value,
         nodePlacements: placement.value.nodes,
         groupPlacements: placement.value.groups,
         dimensions: dimensions.value,
@@ -208,7 +219,7 @@ export default /* @__PURE__ */ defineComponent({
 
     const regions = computed(() =>
       computeGraphRegions({
-        groups: props.groups,
+        groups: safeGroups.value,
         coords: coords.value,
         groupPlacements: placement.value.groups,
         compact: compact.value,
@@ -217,7 +228,7 @@ export default /* @__PURE__ */ defineComponent({
       }),
     );
 
-    const edges = computed(() => computeGraphEdges(props.links, coords.value, regions.value));
+    const edges = computed(() => computeGraphEdges(safeLinks.value, coords.value, regions.value));
 
     const edgeColorCss = (link: J3GraphLink): string | undefined => resolveGraphColor(link.color, viewport.value)?.css;
     const edgeInk = (link: J3GraphLink): string | undefined =>
@@ -241,38 +252,57 @@ export default /* @__PURE__ */ defineComponent({
 
     const drawnLegend = computed<J3GraphLegendItem[]>(() => {
       const seen = new Set<string>();
-      for (const item of props.legend) {
+      for (const item of safeLegend.value) {
         if (item.state) seen.add(item.state);
       }
       const derived: J3GraphLegendItem[] = [];
-      for (const node of props.nodes) {
+      for (const node of safeNodes.value) {
         if (node.state && !seen.has(node.state)) {
           seen.add(node.state);
           derived.push({ state: node.state, label: node.state[0].toUpperCase() + node.state.slice(1) });
         }
       }
-      return [...props.legend, ...derived];
+      return [...safeLegend.value, ...derived];
     });
 
-    function stopComets(): void {
+    function cancelCometRaf(): void {
       if (cometRaf && typeof cancelAnimationFrame === "function") cancelAnimationFrame(cometRaf);
       cometRaf = 0;
-      cometRuns.clear();
+    }
+
+    function hasAnimatedComets(): boolean {
+      for (const run of explicitCometRuns.values()) {
+        if (run.frozenDist == null) return true;
+      }
+      return liveCometRuns.size > 0;
+    }
+
+    function stopComets(): void {
+      cancelCometRaf();
+      liveCometRuns.clear();
+      explicitCometRuns.clear();
       if (Object.keys(comets.value).length) comets.value = {};
     }
 
-    function stepComets(now: number): void {
-      if (!viewport.value || isReduced()) {
+    function renderComets(now: number): void {
+      if (!viewport.value || isReduced() || unmounted) {
         stopComets();
         return;
       }
       const next: Record<string, GraphCometFrame> = {};
-      let activeCount = 0;
-      const pathNodes = [...viewport.value.querySelectorAll<SVGPathElement>(".j3-graph-edge")];
-      for (const [eid, run] of [...cometRuns.entries()]) {
-        const pathEl = pathNodes.find((el) => el.dataset.link === eid);
+      const pathByKey = new Map<string, SVGPathElement>();
+      for (const el of viewport.value.querySelectorAll<SVGPathElement>(".j3-graph-edge")) {
+        const k = el.dataset.linkKey;
+        if (k) pathByKey.set(k, el);
+      }
+      const allKeys = new Set<string>([...liveCometRuns.keys(), ...explicitCometRuns.keys()]);
+      for (const eidKey of allKeys) {
+        const isExplicit = explicitCometRuns.has(eidKey);
+        const run = isExplicit ? explicitCometRuns.get(eidKey)! : liveCometRuns.get(eidKey)!;
+        const pathEl = pathByKey.get(eidKey);
         if (!pathEl || typeof pathEl.getTotalLength !== "function") {
-          cometRuns.delete(eid);
+          if (isExplicit) explicitCometRuns.delete(eidKey);
+          else liveCometRuns.delete(eidKey);
           continue;
         }
         const totalLen = pathEl.getTotalLength();
@@ -285,53 +315,91 @@ export default /* @__PURE__ */ defineComponent({
           const cycleMs = travelMs + COMET_PAUSE_MS;
           const elapsed = Math.max(0, now - run.startMs);
           if (run.oneShot && elapsed > travelMs) {
-            cometRuns.delete(eid);
+            explicitCometRuns.delete(eidKey);
             continue;
           }
           const inCycle = run.oneShot ? elapsed : elapsed % cycleMs;
-          if (inCycle > travelMs) {
-            activeCount += 1;
-            continue;
-          }
+          if (inCycle > travelMs) continue;
           dist = (inCycle / 1000) * COMET_SPEED_PX_PER_SEC;
         }
         const frame = sampleComet(pathEl, dist, totalLen, run.color);
-        if (frame) next[eid] = frame;
-        activeCount += 1;
+        if (frame) next[eidKey] = frame;
       }
       comets.value = next;
-      cometRaf = activeCount > 0 && typeof requestAnimationFrame === "function" ? requestAnimationFrame(stepComets) : 0;
     }
 
-    function startCometLoop(): void {
-      if (isReduced() || typeof requestAnimationFrame !== "function") return;
-      if (!cometRaf && cometRuns.size) cometRaf = requestAnimationFrame(stepComets);
+    function onCometFrame(now: number): void {
+      cometRaf = 0;
+      renderComets(now);
+      ensureCometRaf();
     }
 
-    function seedLiveComets(): void {
-      if (!viewport.value || isReduced()) {
+    function ensureCometRaf(): void {
+      if (unmounted || !viewport.value || isReduced() || typeof requestAnimationFrame !== "function") {
+        cancelCometRaf();
+        return;
+      }
+      if (!hasAnimatedComets()) {
+        cancelCometRaf();
+        return;
+      }
+      if (!cometRaf) {
+        cometRaf = requestAnimationFrame(onCometFrame);
+      }
+    }
+
+    function reconcileLiveComets(): void {
+      if (!viewport.value || isReduced() || unmounted) {
         stopComets();
         return;
       }
       const now = typeof performance !== "undefined" ? performance.now() : Date.now();
+      const validKeys = new Set<string>();
+      const liveKeys = new Set<string>();
+      let removed = false;
+
       for (const e of edges.value) {
-        const eid = String(e.id);
-        if (e.link.pulse && !cometRuns.has(eid)) {
+        const eidKey = typedIdKey(e.id);
+        validKeys.add(eidKey);
+        if (e.link.pulse) {
+          liveKeys.add(eidKey);
           const color =
             resolveGraphColor(e.link.signalColor, viewport.value)?.css ??
             resolveGraphColor(e.link.color, viewport.value)?.css ??
             "var(--color-v5-accent)";
-          cometRuns.set(eid, { startMs: now, color, oneShot: false, frozenDist: null });
+          const existing = liveCometRuns.get(eidKey);
+          if (existing) {
+            existing.color = color;
+          } else {
+            liveCometRuns.set(eidKey, { startMs: now, color, oneShot: false, frozenDist: null });
+          }
         }
       }
-      startCometLoop();
+
+      for (const eidKey of [...liveCometRuns.keys()]) {
+        if (!liveKeys.has(eidKey)) {
+          liveCometRuns.delete(eidKey);
+          removed = true;
+        }
+      }
+      for (const eidKey of [...explicitCometRuns.keys()]) {
+        if (!validKeys.has(eidKey)) {
+          explicitCometRuns.delete(eidKey);
+          removed = true;
+        }
+      }
+
+      if (removed || (!liveCometRuns.size && !explicitCometRuns.size)) {
+        renderComets(now);
+      }
+      ensureCometRaf();
     }
 
     function pulse(linkId: string | number, options?: J3GraphPulseOptions): boolean {
-      if (!viewport.value || isReduced()) return false;
-      const keyId = String(linkId);
-      const edge = edges.value.find((e) => String(e.id) === keyId);
+      if (!viewport.value || isReduced() || unmounted) return false;
+      const edge = edges.value.find((e) => e.id === linkId);
       if (!edge) return false;
+      const eidKey = typedIdKey(edge.id);
       const color =
         resolveGraphColor(options?.color, viewport.value)?.css ??
         resolvePulseKindColor(options?.kind) ??
@@ -340,17 +408,18 @@ export default /* @__PURE__ */ defineComponent({
         "var(--color-v5-accent)";
       const now = typeof performance !== "undefined" ? performance.now() : Date.now();
       const frozenDist = typeof options?.dist === "number" && Number.isFinite(options.dist) ? options.dist : null;
-      cometRuns.set(keyId, {
+      explicitCometRuns.set(eidKey, {
         startMs: now,
         color,
         oneShot: !options?.loop,
         frozenDist,
       });
       if (frozenDist != null) {
-        stepComets(now);
+        renderComets(now);
+        ensureCometRaf();
         return true;
       }
-      startCometLoop();
+      ensureCometRaf();
       return true;
     }
 
@@ -363,6 +432,7 @@ export default /* @__PURE__ */ defineComponent({
       if (typeof el.animate !== "function") return;
       const anim = el.animate(frames, { duration: MOTION_REGULAR_MS, easing: "ease-out" });
       activeAnimations.add(anim);
+      anim.finished?.catch(() => {});
       anim.onfinish = anim.oncancel = () => activeAnimations.delete(anim);
     }
 
@@ -494,52 +564,73 @@ export default /* @__PURE__ */ defineComponent({
     }
 
     function regionInks(): void {
+      const mountedHost = viewport.value;
       const next: Record<string, ResolvedRegionColor> = {};
-      for (const g of props.groups) {
+      for (const g of safeGroups.value) {
         if (!g.color) continue;
-        const gid = String(graphKey(g));
-        const prior = inks.value[gid];
-        if (prior && prior.source === g.color) {
-          next[gid] = prior;
+        const gidKey = typedIdKey(graphKey(g));
+        const prior = inks.value[gidKey];
+        if (prior && prior.source === g.color && (!mountedHost || prior.resolvedOnHost)) {
+          next[gidKey] = prior;
           continue;
         }
-        const resolved = resolveRegionColor(g.color, viewport.value);
+        const resolved = resolveRegionColor(g.color, mountedHost);
         if (!resolved) continue;
-        if (resolved.lightened && config.value.dev && !logged.has(g.color)) {
+        if (mountedHost && resolved.lightened && config.value.dev && !logged.has(g.color)) {
           logged.add(g.color);
           console.info(
-            `J3Graph: region ${gid} colour ${g.color} lightened to ${resolved.frame} (frame 3:1) and ${resolved.ink} (label 4.5:1) on black`,
+            `J3Graph: region ${String(graphKey(g))} colour ${g.color} lightened to ${resolved.frame} (frame 3:1) and ${resolved.ink} (label 4.5:1) on black`,
           );
         }
-        next[gid] = resolved;
+        next[gidKey] = resolved;
       }
       if (JSON.stringify(next) !== JSON.stringify(inks.value)) inks.value = next;
     }
 
     regionInks();
 
+    function revealTarget(target: Element | null, worldX: number, worldY: number): void {
+      const vp = viewport.value;
+      if (!vp || !target) return;
+      const r = vp.getBoundingClientRect();
+      const t = target.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0 && (t.width > 0 || t.height > 0)) {
+        if (t.left < r.left || t.right > r.right || t.top < r.top || t.bottom > r.bottom) {
+          dx.value = r.width / 2 - worldX * zoom.value;
+          dy.value = r.height / 2 - worldY * zoom.value;
+        }
+        return;
+      }
+      const vw = vp.clientWidth;
+      const vh = vp.clientHeight;
+      if (vw > 0 && vh > 0) {
+        const sx = dx.value + worldX * zoom.value;
+        const sy = dy.value + worldY * zoom.value;
+        if (sx < 0 || sx > vw || sy < 0 || sy > vh) {
+          dx.value = vw / 2 - worldX * zoom.value;
+          dy.value = vh / 2 - worldY * zoom.value;
+        }
+      }
+    }
+
     function focusNode(i: number): void {
       const c = coords.value[i];
       if (!c || !viewport.value) return;
       cursor.value = i;
-      const r = viewport.value.getBoundingClientRect();
       const target = viewport.value.querySelectorAll<HTMLButtonElement>(".j3-node-chip")[i];
       if (!target) return;
-      const t = target.getBoundingClientRect();
-      if (r.width > 0 && r.height > 0 && (t.left < r.left || t.right > r.right || t.top < r.top || t.bottom > r.bottom)) {
-        dx.value = r.width / 2 - (c.x + c.w / 2) * zoom.value;
-        dy.value = r.height / 2 - (c.y + c.h / 2) * zoom.value;
-      }
+      revealTarget(target, c.x + c.w / 2, c.y + c.h / 2);
       target.focus({ preventScroll: true });
     }
 
     function onNodeKeydown(e: KeyboardEvent, index: number): void {
-      const count = props.nodes.length;
+      const count = safeNodes.value.length;
       if (!count) return;
       if (e.key === "Escape") {
-        if (hoveredEdge.value !== null) {
+        if (hoveredEdge.value !== null || focusedEdge.value !== null) {
           e.preventDefault();
           hoveredEdge.value = null;
+          focusedEdge.value = null;
         }
         return;
       }
@@ -561,9 +652,27 @@ export default /* @__PURE__ */ defineComponent({
       items.map((v) => {
         const g = v as J3GraphGroup;
         const n = v as J3GraphNode;
-        return [graphKey(v), v.x, v.y, v.width, g.height, g.parent, n.group, g.nodes];
+        const key = graphKey(v);
+        return [typeof key, key, v.x, v.y, v.width, g.height, g.parent, n.group, g.nodes];
       });
-    const structureSig = (): string => JSON.stringify([props.density, geometrySig(props.nodes), geometrySig(props.groups)]);
+    const customDataSig = (): string => {
+      if (typeof props.layout !== "function") return "";
+      const seen = new WeakSet<object>();
+      try {
+        return JSON.stringify([safeNodes.value, safeGroups.value], (_k, val) => {
+          if (typeof val === "bigint") return String(val);
+          if (typeof val === "object" && val !== null) {
+            if (seen.has(val)) return "[Circular]";
+            seen.add(val);
+          }
+          return val;
+        });
+      } catch {
+        return String(++layoutEpoch);
+      }
+    };
+    const structureSig = (): string =>
+      JSON.stringify([props.density, geometrySig(safeNodes.value), geometrySig(safeGroups.value), customDataSig()]);
 
     function snapshot(): Map<Element, SnapshotEntry> {
       const el = viewport.value;
@@ -628,11 +737,12 @@ export default /* @__PURE__ */ defineComponent({
     function reportRoutes(): void {
       const drawn = new Set<J3GraphLink>(edges.value.map((e) => e.link));
       const missing: (string | number)[] = [];
-      for (let i = 0; i < props.links.length; i += 1) {
-        const l = props.links[i];
+      const currentLinks = safeLinks.value;
+      for (let i = 0; i < currentLinks.length; i += 1) {
+        const l = currentLinks[i];
         if (!drawn.has(l)) missing.push(l.id ?? i);
       }
-      const sig = JSON.stringify(missing);
+      const sig = JSON.stringify(missing.map((id) => [typeof id, id]));
       if (sig !== failedSignature) {
         failedSignature = sig;
         if (missing.length) emit("route-failed", missing);
@@ -676,19 +786,21 @@ export default /* @__PURE__ */ defineComponent({
       };
 
       if (typeof props.layout === "function") {
-        const heights = new Map<J3GraphNodeId, number>(props.nodes.map((n, i) => [graphKey(n), sizes[i]]));
+        const currentNodes = safeNodes.value;
+        const currentGroups = safeGroups.value;
+        const heights = new Map<J3GraphNodeId, number>(currentNodes.map((n, i) => [graphKey(n), sizes[i]]));
         try {
           const plan =
             props.layout({
               width,
               height,
-              nodes: props.nodes,
-              groups: props.groups,
+              nodes: currentNodes,
+              groups: currentGroups,
               measure: (id) => heights.get(id),
             }) ?? {};
           nextPlacement = {
-            nodes: mapPlacements(plan.nodes, props.nodes),
-            groups: mapPlacements(plan.groups, props.groups),
+            nodes: mapPlacements(plan.nodes, currentNodes),
+            groups: mapPlacements(plan.groups, currentGroups),
           };
         } catch (error) {
           corrections = 0;
@@ -702,7 +814,7 @@ export default /* @__PURE__ */ defineComponent({
       dimensions.value = sizes;
       placement.value = nextPlacement;
       await nextTick();
-      if (!viewport.value || ticket !== serial) return;
+      if (!viewport.value || ticket !== serial || unmounted) return;
       if (bodies.some((b, i) => b.offsetHeight !== sizes[i]) && corrections++ < 3) {
         scheduleMeasure();
         return;
@@ -710,23 +822,23 @@ export default /* @__PURE__ */ defineComponent({
       corrections = 0;
       fitPlane();
       await nextTick();
-      if (!viewport.value || ticket !== serial) return;
+      if (!viewport.value || ticket !== serial || unmounted) return;
       priorSnapshot = snapshot();
       if (ready) flip(first, planeTransform);
       ready = true;
       reportRoutes();
-      seedLiveComets();
+      reconcileLiveComets();
     }
 
     function scheduleMeasure(): void {
-      if (!scheduled) {
+      if (!scheduled && !unmounted) {
         scheduled = true;
         void nextTick(measure);
       }
     }
 
     function observe(): void {
-      if (!viewport.value || !resizer) return;
+      if (!viewport.value || !resizer || unmounted) return;
       resizer.disconnect();
       resizer.observe(viewport.value);
       viewport.value.querySelectorAll(".j3-node-chip-body").forEach((n) => resizer?.observe(n));
@@ -735,8 +847,12 @@ export default /* @__PURE__ */ defineComponent({
 
     const onReducedMotionChange = (): void => {
       mediaReduced.value = Boolean(reducedMql?.matches);
-      if (isReduced()) stopComets();
-      else seedLiveComets();
+      if (isReduced()) {
+        stopMotion();
+        stopComets();
+      } else {
+        reconcileLiveComets();
+      }
     };
 
     const onCoarseChange = (): void => {
@@ -763,12 +879,14 @@ export default /* @__PURE__ */ defineComponent({
         void document.fonts.ready.then(scheduleMeasure);
       }
       void nextTick(() => {
+        if (unmounted) return;
         reportRoutes();
-        seedLiveComets();
+        reconcileLiveComets();
       });
     });
 
     onUnmounted(() => {
+      unmounted = true;
       resizer?.disconnect();
       resizer = null;
       reducedMql?.removeEventListener?.("change", onReducedMotionChange);
@@ -780,20 +898,28 @@ export default /* @__PURE__ */ defineComponent({
     watch(
       [structureSig, () => props.layout],
       () => {
-        if (cursor.value >= props.nodes.length) cursor.value = 0;
+        if (cursor.value >= safeNodes.value.length) cursor.value = 0;
         observe();
+        if (!resizer) scheduleMeasure();
       },
       { flush: "post" },
     );
 
-    watch(() => JSON.stringify(props.groups.map((g) => [graphKey(g), g.color])), regionInks, { flush: "post" });
+    watch(
+      () => JSON.stringify(safeGroups.value.map((g) => {
+        const k = graphKey(g);
+        return [typeof k, k, g.color];
+      })),
+      regionInks,
+      { flush: "post" },
+    );
 
     watch(
-      () => JSON.stringify(props.links.map((l) => [l.id, l.from, l.to, l.pulse])),
+      () => JSON.stringify(safeLinks.value.map((l) => [typeof l.id, l.id, typeof l.from, l.from, typeof l.to, l.to, l.pulse, l.color, l.signalColor])),
       () => {
         if (ready && !scheduled) reportRoutes();
         if (isReduced()) stopComets();
-        else seedLiveComets();
+        else reconcileLiveComets();
       },
       { flush: "post" },
     );
@@ -801,8 +927,12 @@ export default /* @__PURE__ */ defineComponent({
     watch(
       () => config.value.motion,
       () => {
-        if (isReduced()) stopComets();
-        else seedLiveComets();
+        if (isReduced()) {
+          stopMotion();
+          stopComets();
+        } else {
+          reconcileLiveComets();
+        }
       },
       { flush: "post" },
     );
@@ -816,8 +946,9 @@ export default /* @__PURE__ */ defineComponent({
 
     function onShortcut(e: KeyboardEvent): void {
       if (e.key === "Escape") {
-        if (hoveredEdge.value !== null) {
+        if (hoveredEdge.value !== null || focusedEdge.value !== null) {
           hoveredEdge.value = null;
+          focusedEdge.value = null;
         }
         return;
       }
@@ -843,10 +974,12 @@ export default /* @__PURE__ */ defineComponent({
       fit,
       focus: focusNode,
       pulse,
-      zoom: readonly(zoom),
+      get zoom() {
+        return zoom.value;
+      },
       zoomIn,
       zoomOut,
-    } satisfies J3GraphMethods & { zoom: Readonly<typeof zoom> });
+    } satisfies J3GraphMethods);
 
     function renderLegend(): VNodeChild {
       const items = drawnLegend.value;
@@ -876,11 +1009,18 @@ export default /* @__PURE__ */ defineComponent({
     }
 
     return () => {
+      const nodeCount = safeNodes.value.length;
       const viewportHeight =
-        !fixed.value && narrow.value && props.nodes.length <= 4
-          ? Math.max(safeHeight.value, props.nodes.length * 184 + 76)
+        !fixed.value && narrow.value && nodeCount <= 4
+          ? Math.max(safeHeight.value, nodeCount * 184 + 76)
           : safeHeight.value;
-      const activeEdge = hoveredEdge.value !== null ? edges.value.find((e) => e.id === hoveredEdge.value) : undefined;
+      const activeEdges =
+        hoveredEdge.value !== null || focusedEdge.value !== null
+          ? edges.value.filter((e) => {
+              const k = typedIdKey(e.id);
+              return k === hoveredEdge.value || k === focusedEdge.value;
+            })
+          : [];
       const reducedNow = isReduced();
       const palette = markerColours.value;
 
@@ -966,11 +1106,12 @@ export default /* @__PURE__ */ defineComponent({
               },
               [
                 ...regions.value.map(({ group, id: gid, x, y, w, h: rh }) => {
-                  const ink = inks.value[String(gid)];
+                  const gidKey = typedIdKey(gid);
+                  const ink = inks.value[gidKey];
                   return h(
                     "div",
                     {
-                      key: `region-${String(gid)}`,
+                      key: `region-${gidKey}`,
                       class: ["j3-graph-region", { "j3-graph-region--has-color": Boolean(ink) }],
                       "data-group": String(gid),
                       style: {
@@ -1016,7 +1157,8 @@ export default /* @__PURE__ */ defineComponent({
                       ),
                     ),
                     ...edges.value.map((e) => {
-                      const hot = hoveredEdge.value === e.id;
+                      const eidKey = typedIdKey(e.id);
+                      const hot = hoveredEdge.value === eidKey || focusedEdge.value === eidKey;
                       const isLive = Boolean(e.link.pulse);
                       const dimEdge = isDim(e.link.from) || isDim(e.link.to);
                       const resolvedInk = edgeInk(e.link);
@@ -1027,12 +1169,12 @@ export default /* @__PURE__ */ defineComponent({
                           : resolvedInk || "var(--color-v5-edge)";
                       const headColor = hot ? "var(--color-v5-heading)" : resolvedInk || "var(--color-v5-bright)";
                       const markerIndex = Math.max(0, palette.indexOf(headColor));
-                      const comet = reducedNow ? undefined : comets.value[String(e.id)];
+                      const comet = reducedNow ? undefined : comets.value[eidKey];
 
                       return h(
                         "g",
                         {
-                          key: String(e.id),
+                          key: eidKey,
                           class: [
                             "j3-graph-edge-group",
                             {
@@ -1044,16 +1186,17 @@ export default /* @__PURE__ */ defineComponent({
                           role: "img",
                           "aria-label": `${String(e.link.from)} to ${String(e.link.to)}${e.link.label ? ` · ${e.link.label}` : ""}`,
                           onMouseenter: () => {
-                            hoveredEdge.value = e.id;
+                            hoveredEdge.value = eidKey;
                           },
                           onMouseleave: () => {
-                            if (hoveredEdge.value === e.id) hoveredEdge.value = null;
+                            if (hoveredEdge.value === eidKey) hoveredEdge.value = null;
                           },
-                          onFocus: () => {
-                            hoveredEdge.value = e.id;
+                          onFocus: (event: FocusEvent) => {
+                            focusedEdge.value = eidKey;
+                            revealTarget(event.currentTarget as Element | null, e.x, e.y);
                           },
                           onBlur: () => {
-                            if (hoveredEdge.value === e.id) hoveredEdge.value = null;
+                            if (focusedEdge.value === eidKey) focusedEdge.value = null;
                           },
                         },
                         [
@@ -1068,6 +1211,7 @@ export default /* @__PURE__ */ defineComponent({
                             d: e.path,
                             class: "j3-graph-edge",
                             "data-link": String(e.id),
+                            "data-link-key": eidKey,
                             "data-pts": JSON.stringify(e.pts),
                             fill: "none",
                             stroke: baseStroke,
@@ -1077,7 +1221,7 @@ export default /* @__PURE__ */ defineComponent({
                             "marker-end": `url(#${uid}-${markerIndex})`,
                           }),
                           comet
-                            ? h("g", { class: "j3-graph-comet", "data-link": String(e.id), "aria-hidden": "true" }, [
+                            ? h("g", { class: "j3-graph-comet", "data-link": String(e.id), "data-link-key": eidKey, "aria-hidden": "true" }, [
                                 ...comet.segs.map((s, si) =>
                                   h("line", {
                                     key: si,
@@ -1142,7 +1286,8 @@ export default /* @__PURE__ */ defineComponent({
                   ],
                 ),
                 ...coords.value.map(({ node, id: nid, x, y, w, h: nh }, i) => {
-                  const edgeHot = Boolean(activeEdge && (activeEdge.link.from === nid || activeEdge.link.to === nid));
+                  const nidKey = typedIdKey(nid);
+                  const edgeHot = activeEdges.some((ae) => ae.link.from === nid || ae.link.to === nid);
                   const forwardedSlots: Record<string, () => VNodeChild> = {};
                   for (const slotName of NODE_SLOT_NAMES) {
                     const slotFn = slots[slotName];
@@ -1151,7 +1296,7 @@ export default /* @__PURE__ */ defineComponent({
                   return h(
                     J3NodeChip,
                     {
-                      key: String(nid),
+                      key: nidKey,
                       density: props.density,
                       label: node.title || graphLabel(node),
                       title: node.title,
@@ -1180,7 +1325,10 @@ export default /* @__PURE__ */ defineComponent({
                       },
                       onMouseenter: () => emit("hover", nid),
                       onMouseleave: () => emit("hover", null),
-                      onFocus: () => emit("hover", nid),
+                      onFocus: (event: FocusEvent) => {
+                        revealTarget(event.currentTarget as Element | null, x + w / 2, y + nh / 2);
+                        emit("hover", nid);
+                      },
                       onBlur: () => emit("hover", null),
                       onKeydown: (e: KeyboardEvent) => onNodeKeydown(e, i),
                       onSelect: () => {

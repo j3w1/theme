@@ -2,7 +2,7 @@
 
 Generated from `packages/ui/tests/parity/*.mjs` for `@j3w1/ui` `5.0.0-alpha.0` (A61.1).
 
-Permanent entries: **405** across **34** components. Temporary issue-triggered allowances are excluded and block release until their trigger issues close.
+Permanent entries: **406** across **35** components. Temporary issue-triggered allowances are excluded and block release until their trigger issues close.
 
 | Entry | Component | Ruling | Plain difference | Scope | Count | Paired before / after |
 |---|---|---|---|---|---|---|
@@ -196,6 +196,7 @@ Permanent entries: **405** across **34** components. Temporary issue-triggered a
 | `j3exampleframe/a85-1-root-height-s2-w1280` | J3ExampleFrame | A85.1, A69, A81 | A85.1: star156 / WCAG 1.4.4; v1.38's fixed bar can't hold wrapped text (code.y shifts +0.203125 at s1.3, +17 at s2 desktop, +49 at s2 w412). | states: source-open; w 1280; all DPRs; s 2; pointer | 4 | value pin (`root.height`: `194.59375` -> `211.59375`) |
 | `j3exampleframe/a85-1-root-height-s2-w1440` | J3ExampleFrame | A85.1, A69, A81 | A85.1: star156 / WCAG 1.4.4; v1.38's fixed bar can't hold wrapped text (code.y shifts +0.203125 at s1.3, +17 at s2 desktop, +49 at s2 w412). | states: source-open; w 1440; all DPRs; s 2; pointer | 4 | value pin (`root.height`: `194.59375` -> `211.59375`) |
 | `j3exampleframe/a85-1-root-height-s2-w412` | J3ExampleFrame | A85.1, A69, A81 | A85.1: star156 / WCAG 1.4.4; v1.38's fixed bar can't hold wrapped text (code.y shifts +0.203125 at s1.3, +17 at s2 desktop, +49 at s2 w412). | states: source-open; w 412; all DPRs; s 2; pointer | 4 | value pin (`root.height`: `198.59375` -> `247.59375`) |
+| `j3graph/a120-edge-hot-endpoint-bg` | J3Graph | A120 | A120: star 212 forbids a near-identical role; v1.38 literal mapped to color.v5.selected | states: edge-hot; all widths; all DPRs; all scales; pointer+touch | 120 | value pin (`endpointBody.background-color`: `rgb(20, 10, 10)` -> `rgb(20, 8, 8)`) |
 | `j3inlineedit/a63b-trigger-line-height-s0-8` | J3InlineEdit | A63 | J3Button tertiary keeps its 22 px line-height at scale 1 while v1.38's ghost inline-edit trigger inherits body 18 px (A63(b)). | states: read, read-hover, read-focus, disabled, disabled-hover; all widths; all DPRs; s 0.8; pointer+touch | 120 | value pin (`trigger.line-height`: `14.4px` -> `17.6px`) |
 | `j3inlineedit/a63b-trigger-line-height-s1` | J3InlineEdit | A63 | J3Button tertiary keeps its 22 px line-height at scale 1 while v1.38's ghost inline-edit trigger inherits body 18 px (A63(b)). | states: read, read-hover, read-focus, disabled, disabled-hover; all widths; all DPRs; s 1; pointer+touch | 120 | value pin (`trigger.line-height`: `18px` -> `22px`) |
 | `j3inlineedit/a63b-trigger-line-height-s1-15` | J3InlineEdit | A63 | J3Button tertiary keeps its 22 px line-height at scale 1 while v1.38's ghost inline-edit trigger inherits body 18 px (A63(b)). | states: read, read-hover, read-focus, disabled, disabled-hover; all widths; all DPRs; s 1.15; pointer+touch | 120 | value pin (`trigger.line-height`: `20.7px` -> `25.3px`) |

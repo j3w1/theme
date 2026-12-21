@@ -12,6 +12,7 @@ export default {
     fixture: "/tests/browser/parity-graph.ts",
     component: "J3NodeChip",
     props: {},
+    width: "container",
   },
   parts: {
     root: ":scope",

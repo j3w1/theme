@@ -75,6 +75,7 @@ export interface ResolvedRegionColor {
   frame: string;
   ink: string;
   lightened: boolean;
+  resolvedOnHost: boolean;
 }
 
 export const COMET_SPEED_PX_PER_SEC = 110;
@@ -125,6 +126,19 @@ const HEX3_RE = /^#([0-9a-f]{3})$/i;
 const HEX6_RE = /^#([0-9a-f]{6})$/i;
 const RGB_RE = /^rgb\(\s*(\d{1,3})\s*(?:,\s*|\s+)(\d{1,3})\s*(?:,\s*|\s+)(\d{1,3})\s*\)$/i;
 const HSL_RE = /^hsl\(\s*(-?\d+(?:\.\d+)?)\s*(?:deg)?\s*(?:,\s*|\s+)(\d+(?:\.\d+)?)%\s*(?:,\s*|\s+)(\d+(?:\.\d+)?)%\s*\)$/i;
+
+export function typedIdKey(id: string | number): string {
+  return typeof id === "number" ? `n:${id}` : `s:${id}`;
+}
+
+export function compactArray<T>(arr: readonly T[] | undefined): T[] {
+  if (!Array.isArray(arr)) return [];
+  const out: T[] = [];
+  for (let i = 0; i < arr.length; i += 1) {
+    if (i in arr && arr[i] != null) out.push(arr[i]);
+  }
+  return out;
+}
 
 export function graphLabel(item: { label?: string; title?: string; name?: string } | string | number | null | undefined): string {
   if (item == null) return "";
@@ -183,6 +197,7 @@ function hslToRgb(hDeg: number, sPct: number, lPct: number): RgbTriple {
 
 /** Pure JS parser for validated #rgb, #rrggbb, rgb(...), hsl(...) identity colour literals. Rejects any CSS injection. */
 export function parseSafeColorLiteral(raw: string): RgbTriple | null {
+  if (/[\r\n]/.test(raw)) return null;
   const trimmed = raw.trim();
   if (!trimmed || trimmed.length > 64) return null;
   if (/[;{}'"\\<>()\n\r\t]/.test(trimmed.replace(/^(?:rgb|hsl)\(/i, "").replace(/\)$/, ""))) return null;
@@ -251,26 +266,60 @@ export function lightenRgbTo(rgb: RgbTriple, ratio: number): RgbTriple {
   return current;
 }
 
+function rgbHueSaturation(rgb: RgbTriple): { h: number; s: number } {
+  const r = rgb[0] / 255;
+  const g = rgb[1] / 255;
+  const b = rgb[2] / 255;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const d = max - min;
+  if (d === 0) return { h: 0, s: 0 };
+  const l = (max + min) / 2;
+  const s = d / (1 - Math.abs(2 * l - 1));
+  let h = 0;
+  if (max === r) h = ((g - b) / d) % 6;
+  else if (max === g) h = (b - r) / d + 2;
+  else h = (r - g) / d + 4;
+  h *= 60;
+  if (h < 0) h += 360;
+  return { h, s };
+}
+
+/** Rejects orange/peach/salmon (5°–50°) and blue (190°–250°) on graph identity paint (chart.graph, colour.identity-exceptions). */
+export function isBannedIdentityHue(rgb: RgbTriple): boolean {
+  const { h, s } = rgbHueSaturation(rgb);
+  if (s < 0.05) return false;
+  return (h >= 5 && h <= 50) || (h >= 190 && h <= 250);
+}
+
+function redirectBannedIdentity(css: string, rgb: RgbTriple | null): { css: string; rgb: RgbTriple | null } {
+  if (rgb && isBannedIdentityHue(rgb)) {
+    return { css: "var(--color-v5-rose)", rgb: ROLE_RGB.rose };
+  }
+  return { css, rgb };
+}
+
 /**
  * Strictly validate and resolve a graph/node colour input without DOM probing or CSS injection.
  * Accepts:
- * 1) Approved v5 role key (e.g. "accent", "green", "violet", "gold", "line");
+ * 1) Approved v5 role key (e.g. "accent", "green", "violet", "line");
  * 2) Strict single custom property var(--color-v5-...), var(--j3-...), or known v5 alias var(--accent);
  * 3) Strictly validated app identity colour literal (#rgb, #rrggbb, rgb(...), hsl(...)) reconstructed as canonical rgb(...).
+ * Redirects banned identity hues (5°–50° orange/peach/salmon and 190°–250° blue) to var(--color-v5-rose).
  * Returns null for anything unsafe or malformed.
  */
 export function resolveGraphColor(
   input: unknown,
   host?: Element | null,
 ): { css: string; rgb: RgbTriple | null } | null {
-  if (typeof input !== "string") return null;
+  if (typeof input !== "string" || /[\r\n]/.test(input)) return null;
   const raw = input.trim();
   if (!raw || raw.length > 64) return null;
 
   // 1. Approved v5 role key
   if (Object.hasOwn(GRAPH_COLOR_ROLES, raw)) {
     const role = raw as J3GraphColorRole;
-    return { css: GRAPH_COLOR_ROLES[role], rgb: ROLE_RGB[role] };
+    return redirectBannedIdentity(GRAPH_COLOR_ROLES[role], ROLE_RGB[role]);
   }
 
   // 2. Strictly validated single CSS custom property var(--...) with no fallback or injection
@@ -281,22 +330,22 @@ export function resolveGraphColor(
     if (prop.startsWith("--color-v5-")) {
       const shortName = prop.slice("--color-v5-".length);
       if (Object.hasOwn(ROLE_RGB, shortName)) {
-        return { css: `var(${prop})`, rgb: ROLE_RGB[shortName as J3GraphColorRole] };
+        return redirectBannedIdentity(`var(${prop})`, ROLE_RGB[shortName as J3GraphColorRole]);
       }
-      // Allow any strictly formatted --color-v5-* token; read computed value if host available
+      // Allow any strictly formatted --color-v5-* token; read computed value only when host is mounted
       const computedRgb = readHostCustomPropertyRgb(prop, host);
-      return { css: `var(${prop})`, rgb: computedRgb };
+      return redirectBannedIdentity(`var(${prop})`, computedRgb);
     }
     // Short approved v5 alias var(--accent) -> canonical var(--color-v5-accent)
     const bareName = prop.slice(2);
     if (Object.hasOwn(GRAPH_COLOR_ROLES, bareName)) {
       const role = bareName as J3GraphColorRole;
-      return { css: GRAPH_COLOR_ROLES[role], rgb: ROLE_RGB[role] };
+      return redirectBannedIdentity(GRAPH_COLOR_ROLES[role], ROLE_RGB[role]);
     }
     // Consumer-scoped --j3-* custom property
     if (prop.startsWith("--j3-")) {
       const computedRgb = readHostCustomPropertyRgb(prop, host);
-      return { css: `var(${prop})`, rgb: computedRgb };
+      return redirectBannedIdentity(`var(${prop})`, computedRgb);
     }
     return null;
   }
@@ -304,17 +353,15 @@ export function resolveGraphColor(
   // 3. Strictly validated app identity colour literal (colour.identity-exceptions)
   const literalRgb = parseSafeColorLiteral(raw);
   if (literalRgb) {
-    return { css: rgbCss(literalRgb), rgb: literalRgb };
+    return redirectBannedIdentity(rgbCss(literalRgb), literalRgb);
   }
 
   return null;
 }
 
 function readHostCustomPropertyRgb(prop: string, host?: Element | null): RgbTriple | null {
-  if (typeof window === "undefined" || typeof getComputedStyle !== "function") return null;
-  const el = host ?? (typeof document !== "undefined" ? document.documentElement : null);
-  if (!el) return null;
-  const value = getComputedStyle(el).getPropertyValue(prop).trim();
+  if (!host || typeof window === "undefined" || typeof getComputedStyle !== "function") return null;
+  const value = getComputedStyle(host).getPropertyValue(prop).trim();
   return value ? parseSafeColorLiteral(value) : null;
 }
 
@@ -323,33 +370,41 @@ export function resolvePulseKindColor(kind: unknown): string | null {
   return PULSE_KIND_COLORS[kind as J3GraphPulseKind];
 }
 
-/** Resolve node identity colour with WCAG 3:1 frame threshold and dot lightening (v1.38 graph.js:50-56). */
+/** Resolve node identity colour with WCAG 3:1 frame threshold, dot lightening, and 5°–50° / 190°–250° hue exclusions. */
 export function resolveNodeColor(input: unknown, host?: Element | null): ResolvedNodeColor | null {
   const resolved = resolveGraphColor(input, host);
   if (!resolved) return null;
   if (!resolved.rgb) return { css: resolved.css, weak: false, dotCss: undefined };
   const weak = contrastOnBlack(resolved.rgb) < 3;
-  const dotCss = weak ? rgbCss(lightenRgbTo(resolved.rgb, 3)) : undefined;
+  const dotRgb = weak ? lightenRgbTo(resolved.rgb, 3) : null;
+  const dotCss = dotRgb ? (isBannedIdentityHue(dotRgb) ? "var(--color-v5-rose)" : rgbCss(dotRgb)) : undefined;
   return { css: resolved.css, weak, dotCss };
 }
 
-/** Resolve region identity colour: frame >= 3:1, label >= 4.5:1 on black, orange/peach/salmon 5°–50° -> rose (v1.38 graph.js:381-386). */
+/** Resolve region identity colour: frame >= 3:1, label >= 4.5:1 on black, and 5°–50° / 190°–250° hue exclusions -> rose. */
 export function resolveRegionColor(input: unknown, host?: Element | null): ResolvedRegionColor | null {
   if (typeof input !== "string") return null;
   const resolved = resolveGraphColor(input, host);
   if (!resolved) return null;
+  const resolvedOnHost = Boolean(host);
   if (!resolved.rgb) {
-    return { source: input, frame: resolved.css, ink: resolved.css, lightened: false };
+    return { source: input, frame: resolved.css, ink: resolved.css, lightened: false, resolvedOnHost };
   }
   const rgb = resolved.rgb;
   const frameRgb = contrastOnBlack(rgb) >= 3 ? rgb : lightenRgbTo(rgb, 3);
   const inkRgb = contrastOnBlack(rgb) >= 4.5 ? rgb : lightenRgbTo(rgb, 4.5);
   const lightened = frameRgb !== rgb || inkRgb !== rgb;
-  const [r, g, b] = inkRgb;
-  const degrees = r > g && g > b ? (60 * (g - b)) / (r - b) : 0;
-  const ink = degrees >= 5 && degrees <= 50 ? "var(--color-v5-rose)" : (inkRgb === rgb ? resolved.css : rgbCss(inkRgb));
-  const frame = frameRgb === rgb ? resolved.css : rgbCss(frameRgb);
-  return { source: input, frame, ink, lightened };
+  const ink = isBannedIdentityHue(inkRgb)
+    ? "var(--color-v5-rose)"
+    : inkRgb === rgb
+      ? resolved.css
+      : rgbCss(inkRgb);
+  const frame = isBannedIdentityHue(frameRgb)
+    ? "var(--color-v5-rose)"
+    : frameRgb === rgb
+      ? resolved.css
+      : rgbCss(frameRgb);
+  return { source: input, frame, ink, lightened, resolvedOnHost };
 }
 
 // ── Rectilinear visibility-grid router (v1.38 routing.js) ─────────────────────
@@ -379,7 +434,7 @@ function crosses(a: GraphPoint, b: GraphPoint, r: GraphRect, pad = 0): boolean {
 }
 
 const manhattan = (a: GraphPoint, b: GraphPoint): number => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]);
-const sortUniqueHalf = (xs: number[]): number[] => [...new Set(xs.map((v) => Math.round(v * 2) / 2))].sort((a, b) => a - b);
+const sortUniqueExact = (xs: number[]): number[] => [...new Set(xs.filter(Number.isFinite))].sort((a, b) => a - b);
 
 function rectPorts(r: GraphRect): [GraphPoint, GraphPoint, GraphPoint, GraphPoint] {
   const [x, y] = rectCenter(r);
@@ -392,17 +447,49 @@ function rectPorts(r: GraphRect): [GraphPoint, GraphPoint, GraphPoint, GraphPoin
 }
 
 /** A port can meet its own card perpendicularly. Running lengthwise within `pad` px of any frame border is forbidden. */
-export function nearFrame(p: GraphPoint, q: GraphPoint, c: GraphRect, pad = 12): boolean {
+export function nearFrame(p: GraphPoint, q: GraphPoint, c: GraphRect, pad = 12, own = false): boolean {
   const [x, y] = p;
   const [u, v] = q;
+  const ext = own ? 0 : pad;
   const overlap = (a: number, b: number, start: number, end: number): boolean =>
     Math.min(Math.max(a, b), end) - Math.max(Math.min(a, b), start) > 0.5;
   const close = (a: number, start: number, end: number): boolean =>
     Math.min(Math.abs(a - start), Math.abs(a - end)) < pad;
   return (
-    (Math.abs(x - u) < 0.5 && overlap(y, v, c.y - pad, c.y + c.h + pad) && close(x, c.x, c.x + c.w)) ||
-    (Math.abs(y - v) < 0.5 && overlap(x, u, c.x - pad, c.x + c.w + pad) && close(y, c.y, c.y + c.h))
+    (Math.abs(x - u) < 0.5 && overlap(y, v, c.y - ext, c.y + c.h + ext) && close(x, c.x, c.x + c.w)) ||
+    (Math.abs(y - v) < 0.5 && overlap(x, u, c.x - ext, c.x + c.w + ext) && close(y, c.y, c.y + c.h))
   );
+}
+
+/** True iff every segment in the simplified polyline is strictly horizontal or strictly vertical with positive length. */
+export function isStrictlyOrthogonal(pts: readonly GraphPoint[]): boolean {
+  if (pts.length < 2) return false;
+  for (let i = 1; i < pts.length; i += 1) {
+    const a = pts[i - 1];
+    const b = pts[i];
+    if (!Number.isFinite(a[0]) || !Number.isFinite(a[1]) || !Number.isFinite(b[0]) || !Number.isFinite(b[1])) {
+      return false;
+    }
+    const dx = Math.abs(b[0] - a[0]);
+    const dy = Math.abs(b[1] - a[1]);
+    if (dx > 1e-6 && dy > 1e-6) return false;
+    if (dx <= 1e-6 && dy <= 1e-6) return false;
+  }
+  return true;
+}
+
+/** Straight run remaining on the final segment after the last rounded bend (radius = 8 px). */
+export function finalStraightRun(pts: readonly GraphPoint[], radius = 8): number {
+  const p = simplify(pts);
+  if (p.length < 2) return 0;
+  const last = p[p.length - 1];
+  const prev = p[p.length - 2];
+  const lastLen = manhattan(prev, last);
+  if (p.length === 2) return lastLen;
+  const before = p[p.length - 3];
+  const prevLen = manhattan(before, prev);
+  const r = Math.min(radius, prevLen / 2, lastLen / 2);
+  return r < 0.5 ? lastLen : lastLen - r;
 }
 
 export function simplify(pts: readonly GraphPoint[]): GraphPoint[] {
@@ -459,7 +546,7 @@ export function roundedPath(pts: readonly GraphPoint[], radius = 8): string {
   return out;
 }
 
-/** Orthogonal visibility-grid router with 12 px frame clearance, 8 px bends, distinct ports, and >= 16 px final segment. */
+/** Orthogonal visibility-grid router with strict 12 px frame clearance, 8 px bends, distinct ports, and >= 16 px post-rounding final run. */
 export function route(
   a: GraphRect,
   b: GraphRect,
@@ -467,30 +554,9 @@ export function route(
   orthogonal = true,
   frames: readonly GraphRect[] = [],
   usedSegs: readonly [GraphPoint, GraphPoint][] = [],
+  labelBoxes: readonly GraphRect[] = [],
+  customPorts?: { start?: GraphPoint[]; end?: GraphPoint[] },
 ): GraphPoint[] {
-  // Self-loop guard: route a clean external orthogonal loop leaving top and entering right with >= 16 px final leg.
-  if (a === b || (Math.abs(a.x - b.x) < 0.5 && Math.abs(a.y - b.y) < 0.5 && Math.abs(a.w - b.w) < 0.5 && Math.abs(a.h - b.h) < 0.5)) {
-    const topX = Math.round(a.x + a.w * 0.65);
-    const topY = a.y;
-    const outTop = a.y - 24;
-    const outRight = a.x + a.w + 24;
-    const midY = Math.round(a.y + a.h * 0.5);
-    return [
-      [topX, topY],
-      [topX, outTop],
-      [outRight, outTop],
-      [outRight, midY],
-      [a.x + a.w, midY],
-    ];
-  }
-
-  const start = rectPorts(a);
-  const end = rectPorts(b);
-  const dx = b.x + b.w / 2 - (a.x + a.w / 2);
-  const dy = b.y + b.h / 2 - (a.y + a.h / 2);
-  const horizAligned = Math.abs(a.y - b.y) < Math.min(a.h, b.h) * 0.55 && Math.abs(dx) >= Math.min(a.w, b.w) * 0.6;
-  const vertAligned = Math.abs(a.x - b.x) < Math.min(a.w, b.w) * 0.55 && Math.abs(dy) >= Math.min(a.h, b.h) * 0.6;
-
   const containsBox = (f: GraphRect, r: GraphRect): boolean =>
     r.x >= f.x && r.y >= f.y && r.x + r.w <= f.x + f.w && r.y + r.h <= f.y + f.h;
   const outerFrames = frames.filter((f) => !containsBox(f, a) && !containsBox(f, b));
@@ -498,13 +564,14 @@ export function route(
     if (
       boxes.some((r) =>
         r === a || r === b
-          ? crosses(p, q, r) || nearFrame(p, q, r, pad)
-          : crosses(p, q, r, pad) || nearFrame(p, q, r, pad),
+          ? crosses(p, q, r) || nearFrame(p, q, r, pad, true)
+          : crosses(p, q, r, pad) || nearFrame(p, q, r, pad, false),
       )
     ) {
       return true;
     }
-    if (outerFrames.some((f) => nearFrame(p, q, f, pad))) return true;
+    if (outerFrames.some((f) => nearFrame(p, q, f, pad, false))) return true;
+    if (labelBoxes.some((lb) => crosses(p, q, lb, 4))) return true;
     return false;
   };
   const overlapsUsed = (p: GraphPoint, q: GraphPoint): boolean =>
@@ -525,76 +592,161 @@ export function route(
       }
       return false;
     });
+  const isValidRoute = (pts: readonly GraphPoint[]): GraphPoint[] | null => {
+    const clean = simplify(pts);
+    if (!isStrictlyOrthogonal(clean) || finalStraightRun(clean, 8) < 16) return null;
+    for (let i = 1; i < clean.length; i += 1) {
+      if (blocked(clean[i - 1], clean[i], 12)) return null;
+    }
+    return clean;
+  };
 
-  // Direct straight line when aligned cleanly horizontally or vertically
-  if (horizAligned) {
+  // Self-loop guard: try clean external orthogonal loops around all 4 corners with strict 12 px clearance & >= 16 px post-rounding final run.
+  const isSelfLoop =
+    a === b ||
+    (Math.abs(a.x - b.x) < 0.5 && Math.abs(a.y - b.y) < 0.5 && Math.abs(a.w - b.w) < 0.5 && Math.abs(a.h - b.h) < 0.5);
+  if (isSelfLoop) {
+    const midY = Math.round(a.y + a.h * 0.5);
+    const rightX = Math.min(a.x + a.w - 12, Math.max(a.x + 12, Math.round(a.x + a.w * 0.65)));
+    const leftX = Math.min(a.x + a.w - 12, Math.max(a.x + 12, Math.round(a.x + a.w * 0.35)));
+    let fallbackValid: GraphPoint[] | null = null;
+    for (const out of [24, 36, 48]) {
+      const candidates: GraphPoint[][] = [
+        [
+          [rightX, a.y],
+          [rightX, a.y - out],
+          [a.x + a.w + out, a.y - out],
+          [a.x + a.w + out, midY],
+          [a.x + a.w, midY],
+        ],
+        [
+          [rightX, a.y + a.h],
+          [rightX, a.y + a.h + out],
+          [a.x + a.w + out, a.y + a.h + out],
+          [a.x + a.w + out, midY],
+          [a.x + a.w, midY],
+        ],
+        [
+          [leftX, a.y + a.h],
+          [leftX, a.y + a.h + out],
+          [a.x - out, a.y + a.h + out],
+          [a.x - out, midY],
+          [a.x, midY],
+        ],
+        [
+          [leftX, a.y],
+          [leftX, a.y - out],
+          [a.x - out, a.y - out],
+          [a.x - out, midY],
+          [a.x, midY],
+        ],
+      ];
+      for (const cand of candidates) {
+        const valid = isValidRoute(cand);
+        if (!valid) continue;
+        const hitsUsed = valid.slice(1).some((pt, idx) => overlapsUsed(valid[idx], pt));
+        if (!hitsUsed) return valid;
+        if (!fallbackValid) fallbackValid = valid;
+      }
+    }
+    return fallbackValid ?? [];
+  }
+
+  const start: GraphPoint[] = customPorts?.start?.length ? customPorts.start : rectPorts(a);
+  const end: GraphPoint[] = customPorts?.end?.length ? customPorts.end : rectPorts(b);
+  const dx = b.x + b.w / 2 - (a.x + a.w / 2);
+  const dy = b.y + b.h / 2 - (a.y + a.h / 2);
+  const horizAligned = Math.abs(a.y - b.y) < Math.min(a.h, b.h) * 0.55 && Math.abs(dx) >= Math.min(a.w, b.w) * 0.6;
+  const vertAligned = Math.abs(a.x - b.x) < Math.min(a.w, b.w) * 0.55 && Math.abs(dy) >= Math.min(a.h, b.h) * 0.6;
+
+  // Direct straight line when aligned cleanly horizontally or vertically (enforcing 12 px clearance & >= 16 px final run)
+  if (!customPorts && horizAligned) {
     const s = dx > 0 ? 1 : 3;
     const from = start[s];
     const to = end[(s + 2) % 4];
-    if (Math.abs(from[1] - to[1]) < 2 && !blocked(from, to, 5) && !overlapsUsed(from, to)) {
+    if (Math.abs(from[1] - to[1]) < 2) {
       const y = Math.round((from[1] + to[1]) / 2);
-      return [[from[0], y], [to[0], y]];
+      const p0: GraphPoint = [from[0], y];
+      const p1: GraphPoint = [to[0], y];
+      if (!overlapsUsed(p0, p1)) {
+        const valid = isValidRoute([p0, p1]);
+        if (valid) return valid;
+      }
     }
   }
-  if (vertAligned) {
+  if (!customPorts && vertAligned) {
     const s = dy > 0 ? 2 : 0;
     const from = start[s];
     const to = end[(s + 2) % 4];
-    if (Math.abs(from[0] - to[0]) < 2 && !blocked(from, to, 5) && !overlapsUsed(from, to)) {
+    if (Math.abs(from[0] - to[0]) < 2) {
       const x = Math.round((from[0] + to[0]) / 2);
-      return [[x, from[1]], [x, to[1]]];
+      const p0: GraphPoint = [x, from[1]];
+      const p1: GraphPoint = [x, to[1]];
+      if (!overlapsUsed(p0, p1)) {
+        const valid = isValidRoute([p0, p1]);
+        if (valid) return valid;
+      }
     }
   }
 
   // Clean 1-bend L-route: leave bottom/top of source, arrive cleanly at left/right of target
-  if (!horizAligned && !vertAligned) {
+  if (!customPorts && !horizAligned && !vertAligned) {
     const fromBottom = start[2];
     const toSide = dx > 0 ? end[3] : end[1];
     const corner: GraphPoint = [fromBottom[0], toSide[1]];
-    const stubLen = Math.abs(toSide[0] - corner[0]);
-    const leg1Len = Math.abs(corner[1] - fromBottom[1]);
     if (
-      stubLen >= 24 &&
-      leg1Len >= 24 &&
-      !blocked(fromBottom, corner, 10) &&
-      !blocked(corner, toSide, 10) &&
+      Math.abs(toSide[0] - corner[0]) >= 24 &&
+      Math.abs(corner[1] - fromBottom[1]) >= 24 &&
       !overlapsUsed(fromBottom, corner) &&
       !overlapsUsed(corner, toSide)
     ) {
-      return [fromBottom, corner, toSide];
+      const valid = isValidRoute([fromBottom, corner, toSide]);
+      if (valid) return valid;
     }
     const fromTop = start[0];
     const cornerTop: GraphPoint = [fromTop[0], toSide[1]];
     if (
       Math.abs(toSide[0] - cornerTop[0]) >= 24 &&
       Math.abs(cornerTop[1] - fromTop[1]) >= 24 &&
-      !blocked(fromTop, cornerTop, 10) &&
-      !blocked(cornerTop, toSide, 10) &&
       !overlapsUsed(fromTop, cornerTop) &&
       !overlapsUsed(cornerTop, toSide)
     ) {
-      return [fromTop, cornerTop, toSide];
+      const valid = isValidRoute([fromTop, cornerTop, toSide]);
+      if (valid) return valid;
     }
   }
 
   // Open corridor Z-route between rows
-  if (orthogonal && !horizAligned) {
+  if (!customPorts && orthogonal && !horizAligned) {
     const s = dy > 0 ? 2 : 0;
     const from = start[s];
     const to = end[(s + 2) % 4];
-    if (Math.abs(from[1] - to[1]) >= 36) {
+    if (Math.abs(from[1] - to[1]) >= 48) {
       const mid = (from[1] + to[1]) / 2;
       const z: GraphPoint[] = [from, [from[0], mid], [to[0], mid], to];
-      if (z.slice(1).every((pt, i) => !blocked(z[i], pt, 8) && !overlapsUsed(z[i], pt))) return z;
+      if (z.slice(1).every((pt, i) => !overlapsUsed(z[i], pt))) {
+        const valid = isValidRoute(z);
+        if (valid) return valid;
+      }
     }
   }
 
-  // Binary-heap visibility grid A* keeping >= 12 px clear of boxes & outer frames (fallback 4 px)
+  // Binary-heap visibility grid A* keeping exact port coordinates, >= 12 px frame clearance, and >= 16 px post-rounding final run
   const allRects = [...boxes, ...outerFrames];
-  const xs = sortUniqueHalf([...allRects.flatMap((r) => [r.x - 14, r.x + r.w + 14]), ...start.map((pt) => pt[0]), ...end.map((pt) => pt[0])]);
-  const ys = sortUniqueHalf([...allRects.flatMap((r) => [r.y - 14, r.y + r.h + 14]), ...start.map((pt) => pt[1]), ...end.map((pt) => pt[1])]);
+  const xs = sortUniqueExact([
+    ...allRects.flatMap((r) => [r.x - 24, r.x - 14, r.x + r.w + 14, r.x + r.w + 24]),
+    ...start.map((pt) => pt[0]),
+    ...end.map((pt) => pt[0]),
+  ]);
+  const ys = sortUniqueExact([
+    ...allRects.flatMap((r) => [r.y - 24, r.y - 14, r.y + r.h + 14, r.y + r.h + 24]),
+    ...start.map((pt) => pt[1]),
+    ...end.map((pt) => pt[1]),
+  ]);
   const xMap = new Map<number, number>(xs.map((v, i) => [v, i]));
   const yMap = new Map<number, number>(ys.map((v, i) => [v, i]));
+  const isEndPoint = (pt: GraphPoint): boolean =>
+    end.some((q) => Math.abs(pt[0] - q[0]) < 1e-6 && Math.abs(pt[1] - q[1]) < 1e-6);
 
   interface HeapItem {
     point: GraphPoint;
@@ -604,85 +756,87 @@ export function route(
     score: number;
   }
 
-  for (const pad of [12, 4]) {
-    const heap: HeapItem[] = [];
-    const best = new Map<string, number>();
-    const hPush = (item: HeapItem): void => {
-      heap.push(item);
-      let i = heap.length - 1;
-      while (i > 0) {
-        const p = (i - 1) >> 1;
-        if (heap[p].score <= heap[i].score) break;
-        [heap[p], heap[i]] = [heap[i], heap[p]];
-        i = p;
+  const pad = 12;
+  const heap: HeapItem[] = [];
+  const best = new Map<string, number>();
+  const hPush = (item: HeapItem): void => {
+    heap.push(item);
+    let i = heap.length - 1;
+    while (i > 0) {
+      const p = (i - 1) >> 1;
+      if (heap[p].score <= heap[i].score) break;
+      [heap[p], heap[i]] = [heap[i], heap[p]];
+      i = p;
+    }
+  };
+  const hPop = (): HeapItem => {
+    const top = heap[0];
+    const last = heap.pop()!;
+    if (heap.length) {
+      heap[0] = last;
+      let i = 0;
+      const n = heap.length;
+      while (true) {
+        const l = 2 * i + 1;
+        const r = l + 1;
+        let m = i;
+        if (l < n && heap[l].score < heap[m].score) m = l;
+        if (r < n && heap[r].score < heap[m].score) m = r;
+        if (m === i) break;
+        [heap[i], heap[m]] = [heap[m], heap[i]];
+        i = m;
       }
-    };
-    const hPop = (): HeapItem => {
-      const top = heap[0];
-      const last = heap.pop()!;
-      if (heap.length) {
-        heap[0] = last;
-        let i = 0;
-        const n = heap.length;
-        while (true) {
-          const l = 2 * i + 1;
-          const r = l + 1;
-          let m = i;
-          if (l < n && heap[l].score < heap[m].score) m = l;
-          if (r < n && heap[r].score < heap[m].score) m = r;
-          if (m === i) break;
-          [heap[i], heap[m]] = [heap[m], heap[i]];
-          i = m;
-        }
-      }
-      return top;
-    };
-    const push = (point: GraphPoint, path: GraphPoint[], cost: number, dir: "" | "h" | "v"): void => {
-      const id = `${point[0]},${point[1]}${dir}`;
-      const existing = best.get(id);
-      if (existing !== undefined && existing <= cost) return;
-      best.set(id, cost);
-      let h = Infinity;
-      for (const q of end) {
-        const dd = manhattan(point, q);
-        if (dd < h) h = dd;
-      }
-      hPush({ point, path, cost, dir, score: cost + h });
-    };
+    }
+    return top;
+  };
+  const push = (point: GraphPoint, path: GraphPoint[], cost: number, dir: "" | "h" | "v"): void => {
+    if (isEndPoint(point)) {
+      const clean = simplify(path);
+      if (!isStrictlyOrthogonal(clean) || finalStraightRun(clean, 8) < 16) return;
+    }
+    const id = `${point[0]},${point[1]}${dir}`;
+    const existing = best.get(id);
+    if (existing !== undefined && existing <= cost) return;
+    best.set(id, cost);
+    let h = Infinity;
+    for (const q of end) {
+      const dd = manhattan(point, q);
+      if (dd < h) h = dd;
+    }
+    hPush({ point, path, cost, dir, score: cost + h });
+  };
 
-    for (const pt of start) push(pt, [pt], 0, "");
-    let steps = 0;
-    while (heap.length && steps++ < 1600) {
-      const { point, path, cost, dir } = hPop();
-      if (end.some((q) => manhattan(point, q) === 0)) {
-        const clean = simplify(path);
-        const lastLen = clean.length >= 2 ? manhattan(clean[clean.length - 2], clean[clean.length - 1]) : 0;
-        if (lastLen >= 16 || pad === 4) return clean;
-        continue;
-      }
-      const [x, y] = point;
-      const xi = xMap.get(x);
-      const yi = yMap.get(y);
-      if (xi === undefined || yi === undefined) continue;
-      const neighbors: [number | undefined, number | undefined][] = [
-        [xs[xi - 1], y],
-        [xs[xi + 1], y],
-        [x, ys[yi - 1]],
-        [x, ys[yi + 1]],
-      ];
-      for (const [nx, ny] of neighbors) {
-        if (nx === undefined || ny === undefined) continue;
-        const q: GraphPoint = [nx, ny];
-        if (blocked(point, q, pad)) continue;
-        const turn: "h" | "v" = nx === x ? "v" : "h";
-        const overlapPen = overlapsUsed(point, q) ? 240 : 0;
-        push(
-          q,
-          [...path.slice(0, turn === dir ? -1 : path.length), q],
-          cost + manhattan(point, q) + (dir && turn !== dir ? 24 : 0) + overlapPen,
-          turn,
-        );
-      }
+  for (const pt of start) push(pt, [pt], 0, "");
+  let steps = 0;
+  while (heap.length && steps++ < 4000) {
+    const { point, path, cost, dir } = hPop();
+    if (isEndPoint(point)) {
+      const valid = isValidRoute(path);
+      if (valid) return valid;
+      continue;
+    }
+    const [x, y] = point;
+    const xi = xMap.get(x);
+    const yi = yMap.get(y);
+    if (xi === undefined || yi === undefined) continue;
+    const neighbors: [number | undefined, number | undefined][] = [
+      [xs[xi - 1], y],
+      [xs[xi + 1], y],
+      [x, ys[yi - 1]],
+      [x, ys[yi + 1]],
+    ];
+    for (const [nx, ny] of neighbors) {
+      if (nx === undefined || ny === undefined) continue;
+      const q: GraphPoint = [nx, ny];
+      if (blocked(point, q, pad)) continue;
+      const turn: "h" | "v" = nx === x ? "v" : "h";
+      const overlapPen = overlapsUsed(point, q) ? 240 : 0;
+      push(
+        q,
+        [...path.slice(0, turn === dir ? -1 : path.length), q],
+        cost + manhattan(point, q) + (dir && turn !== dir ? 24 : 0) + overlapPen,
+        turn,
+      );
     }
   }
   return [];
@@ -726,15 +880,17 @@ export function computeGraphCoords(options: {
   coarse: boolean;
 }): PositionedGraphNode[] {
   const { nodes, groups, nodePlacements, groupPlacements, dimensions, compact, fixed, custom, narrow, coarse } = options;
+  const safeNodes = compactArray(nodes);
+  const safeGroups = compactArray(groups);
   const previous = new Map<J3GraphGroup | undefined, number>();
   const placedGroup = (g: J3GraphGroup): J3GraphGroup & J3GraphLayoutPlacement => ({
     ...g,
     ...(groupPlacements.get(graphKey(g)) ?? {}),
   });
 
-  const rendered: PositionedGraphNode[] = nodes.map((node, i) => {
+  const rendered: PositionedGraphNode[] = safeNodes.map((node, i) => {
     const nid = graphKey(node);
-    const group = groups.find((g) => graphKey(g) === node.group || g.nodes?.includes(nid));
+    const group = safeGroups.find((g) => graphKey(g) === node.group || g.nodes?.includes(nid));
     const linked = Boolean(group && fixed);
     const pos = nodePlacements.get(nid);
     const box = group ? placedGroup(group) : undefined;
@@ -743,7 +899,7 @@ export function computeGraphCoords(options: {
     const boxWidth = linked && box ? safeDimension(box.width, MIN_NODE_WIDTH, MAX_NODE_WIDTH) : undefined;
     const w = explicitWidth ?? (boxWidth ? Math.max(MIN_NODE_WIDTH, boxWidth - (compact ? 16 : 24)) : 224);
     const height = safeDimension(dimensions[i], 24, MAX_NODE_WIDTH) ?? 60;
-    const stack = narrow && !fixed && nodes.length <= 4;
+    const stack = narrow && !fixed && safeNodes.length <= 4;
 
     const posX = safeCoord(pos?.x);
     const nodeX = safeCoord(node.x);
@@ -784,6 +940,7 @@ export function computeGraphRegions(options: {
   custom: boolean;
 }): PositionedGraphRegion[] {
   const { groups, coords, groupPlacements, compact, fixed, custom } = options;
+  const safeGroups = compactArray(groups);
   const placedGroup = (g: J3GraphGroup): J3GraphGroup & J3GraphLayoutPlacement => ({
     ...g,
     ...(groupPlacements.get(graphKey(g)) ?? {}),
@@ -813,11 +970,11 @@ export function computeGraphRegions(options: {
     return { group, id: gid, x, y, w, h };
   };
 
-  return groups
+  return safeGroups
     .filter((g) => g.parent == null)
     .flatMap((g) => {
       const gid = graphKey(g);
-      const inner = groups
+      const inner = safeGroups
         .filter((x) => x.parent === gid)
         .map((x) => frame(x))
         .filter((r): r is PositionedGraphRegion => r !== null);
@@ -831,18 +988,42 @@ export function computeGraphEdges(
   coords: readonly PositionedGraphNode[],
   regions: readonly PositionedGraphRegion[],
 ): RoutedGraphEdge[] {
-  const boxes: GraphRect[] = [
-    ...coords,
-    ...regions.map((r) => ({
-      x: r.x + 6,
-      y: r.y + 4,
-      w: Math.min(r.w - 12, graphLabel(r.group).length * 8 + 8),
-      h: 18,
-    })),
-  ];
+  const nodeBoxes: GraphRect[] = [...coords];
+  const regionTitleBoxes: GraphRect[] = regions.map((r) => ({
+    x: r.x + 6,
+    y: r.y + 4,
+    w: Math.min(r.w - 12, graphLabel(r.group).length * 8 + 8),
+    h: 18,
+  }));
+  const allLabelObstacles: GraphRect[] = [...nodeBoxes, ...regionTitleBoxes];
   const regionFrames: GraphRect[] = regions.map((r) => ({ x: r.x, y: r.y, w: r.w, h: r.h }));
   const usedSegs: [GraphPoint, GraphPoint][] = [];
   const byId = new Map<J3GraphNodeId, PositionedGraphNode>(coords.map((c) => [c.id, c]));
+
+  const containsBox = (f: GraphRect, r: GraphRect): boolean =>
+    r.x >= f.x && r.y >= f.y && r.x + r.w <= f.x + f.w && r.y + r.h <= f.y + f.h;
+
+  const isEdgePathValid = (pts: readonly GraphPoint[], a: GraphRect, b: GraphRect): boolean => {
+    const clean = simplify(pts);
+    if (!isStrictlyOrthogonal(clean) || finalStraightRun(clean, 8) < 16) return false;
+    const outerFrames = regionFrames.filter((f) => !containsBox(f, a) && !containsBox(f, b));
+    for (let i = 1; i < clean.length; i += 1) {
+      const p = clean[i - 1];
+      const q = clean[i];
+      if (
+        nodeBoxes.some((r) =>
+          r === a || r === b
+            ? crosses(p, q, r) || nearFrame(p, q, r, 12, true)
+            : crosses(p, q, r, 12) || nearFrame(p, q, r, 12, false),
+        )
+      ) {
+        return false;
+      }
+      if (outerFrames.some((f) => nearFrame(p, q, f, 12, false))) return false;
+      if (regionTitleBoxes.some((lb) => crosses(p, q, lb, 4))) return false;
+    }
+    return true;
+  };
 
   interface RawEdge {
     link: J3GraphLink;
@@ -851,19 +1032,23 @@ export function computeGraphEdges(
     b: PositionedGraphNode;
     path: GraphPoint[];
     plain: GraphPoint[];
+    shiftedFrom: GraphPoint | null;
+    shiftedTo: GraphPoint | null;
+    needsReroute: boolean;
   }
 
   const raw: RawEdge[] = [];
   for (let i = 0; i < links.length; i += 1) {
+    if (!(i in links)) continue;
     const link = links[i];
     if (!link) continue;
     const a = byId.get(link.from);
     const b = byId.get(link.to);
     if (!a || !b) continue;
-    const path = route(a, b, boxes, true, regionFrames, usedSegs);
+    const path = route(a, b, nodeBoxes, true, regionFrames, usedSegs, regionTitleBoxes);
     if (path.length > 1 && path.some(([x, y]) => x !== path[0][0] || y !== path[0][1])) {
       const pts = simplify(path);
-      if (pts.length < 2) continue;
+      if (pts.length < 2 || !isEdgePathValid(pts, a, b)) continue;
       for (let j = 1; j < pts.length; j += 1) usedSegs.push([pts[j - 1], pts[j]]);
       raw.push({
         link,
@@ -872,6 +1057,9 @@ export function computeGraphEdges(
         b,
         path: pts.map((pt) => [pt[0], pt[1]]),
         plain: pts.map((pt) => [pt[0], pt[1]]),
+        shiftedFrom: null,
+        shiftedTo: null,
+        needsReroute: false,
       });
     }
   }
@@ -904,7 +1092,7 @@ export function computeGraphEdges(
       const pt = end === "to" ? e.path[e.path.length - 1] : e.path[0];
       const s = sideOf(pt, node);
       if (s < 0) continue;
-      const k = `${String(node.id)}|${s}`;
+      const k = `${typedIdKey(node.id)}|${s}`;
       const list = ends.get(k);
       const entry: PortEntry = { e, end, node, other, s };
       if (list) list.push(entry);
@@ -918,22 +1106,35 @@ export function computeGraphEdges(
     const axis: 0 | 1 = s === 0 || s === 2 ? 0 : 1;
     const path = o.e.path;
     const [own, next] = o.end === "to" ? [path.length - 1, path.length - 2] : [0, 1];
-    const perpendicular = path.length > 2 && Math.abs(path[own][axis] - path[next][axis]) < 0.5;
+    const targetPt: GraphPoint = [path[own][0], path[own][1]];
+    targetPt[axis] += off;
+    if (o.end === "from") o.e.shiftedFrom = targetPt;
+    else o.e.shiftedTo = targetPt;
+
+    if (path.length === 2) {
+      // Straight 2-point edge: insert orthogonal midpoint dogleg so shifting never creates a diagonal segment.
+      path[own][axis] += off;
+      const p0 = path[0];
+      const p1 = path[1];
+      const stillStraight = Math.abs(p0[0] - p1[0]) < 1e-6 || Math.abs(p0[1] - p1[1]) < 1e-6;
+      if (!stillStraight) {
+        if (axis === 1) {
+          const midX = (p0[0] + p1[0]) / 2;
+          o.e.path = [p0, [midX, p0[1]], [midX, p1[1]], p1];
+        } else {
+          const midY = (p0[1] + p1[1]) / 2;
+          o.e.path = [p0, [p0[0], midY], [p1[0], midY], p1];
+        }
+      }
+      return;
+    }
+
+    const perpendicular = Math.abs(path[own][axis] - path[next][axis]) < 0.5;
     path[own][axis] += off;
     if (perpendicular) {
       path[next][axis] += off;
-    } else if (path.length > 2) {
-      const normals: readonly [number, number][] = [
-        [0, -1],
-        [1, 0],
-        [0, 1],
-        [-1, 0],
-      ];
-      const n = normals[s];
-      const cross: 0 | 1 = axis === 0 ? 1 : 0;
-      path[next][cross] += 16 * n[cross];
-      const stub: GraphPoint = [path[own][0] + 16 * n[0], path[own][1] + 16 * n[1]];
-      path.splice(o.end === "to" ? path.length - 1 : 1, 0, stub);
+    } else {
+      o.e.needsReroute = true;
     }
   };
 
@@ -950,28 +1151,33 @@ export function computeGraphEdges(
     ordered.forEach((o, j) => shift(o, (j - (n - 1) / 2) * fit));
   }
 
-  const through = (path: readonly GraphPoint[]): boolean =>
-    path.slice(1).some((q, j) => {
-      const a = path[j];
-      return coords.some((c) => {
-        const x0 = Math.min(a[0], q[0]);
-        const x1 = Math.max(a[0], q[0]);
-        const y0 = Math.min(a[1], q[1]);
-        const y1 = Math.max(a[1], q[1]);
-        return nearFrame(a, q, c, 5) || (x1 > c.x + 1 && x0 < c.x + c.w - 1 && y1 > c.y + 1 && y0 < c.y + c.h - 1);
-      });
-    });
-
+  const validRaw: RawEdge[] = [];
   for (const e of raw) {
-    if (through(e.path) && !through(e.plain)) {
+    if (!e.needsReroute && isEdgePathValid(e.path, e.a, e.b)) {
+      validRaw.push(e);
+      continue;
+    }
+    if (e.shiftedFrom || e.shiftedTo) {
+      const rerouted = route(e.a, e.b, nodeBoxes, true, regionFrames, [], regionTitleBoxes, {
+        start: [e.shiftedFrom ?? e.plain[0]],
+        end: [e.shiftedTo ?? e.plain[e.plain.length - 1]],
+      });
+      if (rerouted.length >= 2 && isEdgePathValid(rerouted, e.a, e.b)) {
+        e.path = rerouted;
+        validRaw.push(e);
+        continue;
+      }
+    }
+    if (isEdgePathValid(e.plain, e.a, e.b)) {
       e.path = e.plain.map((pt) => [pt[0], pt[1]]);
+      validRaw.push(e);
     }
   }
 
   const placed: GraphRect[] = [];
-  return raw.map((e) => {
+  return validRaw.map((e) => {
     const pts = simplify(e.path);
-    const [x, y, lw, lh] = labelPoint(pts, e.link.label ?? "", [...boxes, ...placed]);
+    const [x, y, lw, lh] = labelPoint(pts, e.link.label ?? "", [...allLabelObstacles, ...placed]);
     if (e.link.label) placed.push({ x: x - lw / 2, y: y - lh / 2, w: lw, h: lh });
     return {
       link: e.link,

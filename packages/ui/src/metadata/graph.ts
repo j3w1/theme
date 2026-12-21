@@ -264,6 +264,8 @@ export interface J3GraphMethods {
   fit(): void;
   focus(index: number): void;
   pulse(linkId: string | number, options?: J3GraphPulseOptions): boolean;
+  /** Current viewport zoom scale (readonly exposed property for external toolbars). */
+  readonly zoom: number;
   zoomIn(): void;
   zoomOut(): void;
 }
@@ -334,6 +336,7 @@ export const graphMetadata = {
     fit: { parameters: [], returns: "void" },
     focus: { parameters: ["index: number"], returns: "void" },
     pulse: { parameters: ["linkId: string | number", "options?: J3GraphPulseOptions"], returns: "boolean" },
+    zoom: { parameters: [], returns: "number" },
     zoomIn: { parameters: [], returns: "void" },
     zoomOut: { parameters: [], returns: "void" },
   },

@@ -1,4 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
+import { createSSRApp, h } from "vue";
+import { renderToString } from "@vue/server-renderer";
+import UI, { J3Graph, J3NodeChip, J3Provider, J3Status } from "../../dist/index.js";
 import { expect, test } from "../../../../tests/browser/evidence-fixture.mjs";
 import { verification } from "../../../../tests/browser/verification.mjs";
 
@@ -6,12 +9,13 @@ const V138 = {
   black: "rgb(0, 0, 0)",
   raised: "rgb(7, 3, 3)",
   hover: "rgb(13, 7, 7)",
+  selected: "rgb(20, 8, 8)",
   line: "rgb(72, 43, 43)",
   rose: "rgb(233, 148, 153)",
   heading: "rgb(244, 238, 238)",
   accent: "rgb(247, 63, 53)",
   focus: "rgb(229, 57, 53)",
-  gold: "rgb(242, 198, 114)",
+  green: "rgb(130, 217, 160)",
 };
 
 const openFixture = async (page) => {
@@ -36,8 +40,12 @@ test(
 
     const vp = root.locator("#graph-main .j3-graph");
     await expect(vp).toHaveCSS("background-color", V138.black);
-    await expect(vp).toHaveCSS("border-top-width", "1px");
-    await expect(vp).toHaveCSS("border-top-color", V138.line);
+    await expect(vp).toHaveCSS("border-top-width", "0px");
+    await expect(vp).toHaveCSS("border-top-style", "none");
+
+    const region = root.locator("#graph-main .j3-graph-region").first();
+    await expect(region).toHaveCSS("border-top-width", "1px");
+    await expect(region).toHaveCSS("border-top-color", V138.line);
 
     const selectedChipBody = root.locator('#graph-main button.j3-node-chip[aria-pressed="true"] .j3-node-chip-body');
     await expect(selectedChipBody).toHaveCSS("background-color", V138.hover);
@@ -49,8 +57,29 @@ test(
     await expect(compactBody).toHaveCSS("border-top-color", V138.line);
 
     // Strong identity colour colours border; weak colour keeps line border while dot is lightened
-    await expect(root.locator("#chip-default .j3-node-chip-body")).toHaveCSS("border-top-color", V138.gold);
+    await expect(root.locator("#chip-default .j3-node-chip-body")).toHaveCSS("border-top-color", V138.green);
     await expect(root.locator("#chip-weak .j3-node-chip-body")).toHaveCSS("border-top-color", V138.line);
+
+    // A120 edge-hot paint takes precedence over selected-in-graph AND identity colour
+    const firstEdgeMain = root.locator("#graph-main g.j3-graph-edge-group").first();
+    await firstEdgeMain.focus();
+    await expect(selectedChipBody).toHaveCSS("background-color", V138.selected);
+    await expect(selectedChipBody).toHaveCSS("border-top-color", V138.heading);
+
+    const staticEdge = root.locator("#graph-static g.j3-graph-edge-group").first();
+    const identityBody = root.locator("#graph-static button.j3-node-chip").first().locator(".j3-node-chip-body");
+    await expect(identityBody).toHaveCSS("border-top-color", V138.accent);
+    await staticEdge.focus();
+    await expect(identityBody).toHaveCSS("background-color", V138.selected);
+    await expect(identityBody).toHaveCSS("border-top-color", V138.heading);
+
+    // Compact chip inside graph measures clipped inner meta child for tooltip while keeping full aria-label
+    const staticFirstChip = root.locator("#graph-static button.j3-node-chip").first();
+    const compactTipText = await staticFirstChip.locator('[role="tooltip"]').textContent();
+    expect(compactTipText).toContain("very-long-unbroken-clipped-metadata-segment-for-tooltip-check");
+    const compactAriaLabel = await staticFirstChip.getAttribute("aria-label");
+    expect(compactAriaLabel).toContain("Director");
+    expect(compactAriaLabel).toContain("very-long-unbroken-clipped-metadata-segment-for-tooltip-check");
 
     // Every computed text font-size inside graph and chips is >= 10 px
     const minFont = await root.evaluate((el) => {
@@ -84,14 +113,31 @@ test(
       expect(overflow, `horizontal overflow at ${width}px`).toBeLessThanOrEqual(0);
     }
 
-    // 200% text scaling at 1440 px
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await openFixture(page);
-    await page.evaluate(() => {
-      document.documentElement.style.fontSize = "32px";
-    });
-    const scaledOverflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-    expect(scaledOverflow, "horizontal overflow at 200% text scale").toBeLessThanOrEqual(0);
+    // 200% text scaling at 1440 px and 412 px: standalone compact chips (including long unbroken metadata/time/counts) fit cleanly
+    for (const width of [1440, 412]) {
+      await page.setViewportSize({ width, height: 900 });
+      await openFixture(page);
+      await page.evaluate(() => {
+        document.documentElement.style.fontSize = "32px";
+      });
+      const scaledOverflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(scaledOverflow, `horizontal overflow at ${width}px 200% text scale`).toBeLessThanOrEqual(0);
+      for (const chipId of ["#chip-compact", "#chip-compact-long"]) {
+        const box = await page.locator(chipId).evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          const body = el.querySelector(".j3-node-chip-body");
+          return {
+            right: r.right,
+            width: r.width,
+            bodyOverflow: body ? body.scrollWidth - body.clientWidth : 0,
+            vw: document.documentElement.clientWidth,
+          };
+        });
+        expect(box.right, `${chipId} fits within ${width}px at 200%`).toBeLessThanOrEqual(box.vw + 1);
+        expect(box.width, `${chipId} stays <= 320px at ${width}px 200%`).toBeLessThanOrEqual(320.5);
+        expect(box.bodyOverflow, `${chipId} body has zero inner overflow at ${width}px 200%`).toBeLessThanOrEqual(1);
+      }
+    }
   },
 );
 
@@ -156,6 +202,28 @@ test(
     await expect(secondNode).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(secondNode).toHaveAttribute("aria-pressed", "true");
+
+    // Hover + focus separation: leaving pointer while edge stays focused keeps edge hot; tab-focusing clipped edge/node reveals it
+    const firstEdge = root.locator("#graph-main g.j3-graph-edge-group").first();
+    await firstEdge.focus();
+    await firstEdge.hover({ force: true });
+    await page.mouse.move(0, 0);
+    await expect(firstEdge).toHaveClass(/j3-graph-edge-group--hot/);
+
+    // Zoom in and pan away via keyboard/API, then focus an off-screen edge and verify viewport reveals it
+    await page.evaluate(() => {
+      const api = window.__graphApi();
+      api.zoomIn();
+      api.zoomIn();
+      api.zoomIn();
+    });
+    await lastEdge.focus();
+    const edgeInView = await page.evaluate(() => {
+      const vp = document.querySelector("#graph-main .j3-graph").getBoundingClientRect();
+      const eg = document.querySelectorAll("#graph-main g.j3-graph-edge-group")[2].getBoundingClientRect();
+      return eg.right > vp.left && eg.left < vp.right && eg.bottom > vp.top && eg.top < vp.bottom;
+    });
+    expect(edgeInView).toBe(true);
   },
 );
 
@@ -205,21 +273,93 @@ test(
     expect(axe.violations).toEqual([]);
 
     await page.emulateMedia({ forcedColors: "active" });
-    const bodyBorder = await root.locator("#chip-default .j3-node-chip-body").evaluate((el) => getComputedStyle(el).borderTopWidth);
-    expect(bodyBorder).toBe("1px");
+    const forcedChecks = await root.evaluate(() => {
+      const defaultBody = document.querySelector("#chip-default .j3-node-chip-body");
+      const selectedBody = document.querySelector('#graph-main button.j3-node-chip[aria-pressed="true"] .j3-node-chip-body');
+      const edgePath = document.querySelector("#graph-main path.j3-graph-edge");
+      const markerPath = document.querySelector("#graph-main marker path");
+      return {
+        defaultBorderWidth: getComputedStyle(defaultBody).borderTopWidth,
+        defaultBorderColor: getComputedStyle(defaultBody).borderTopColor,
+        selectedBorderColor: getComputedStyle(selectedBody).borderTopColor,
+        edgeStroke: getComputedStyle(edgePath).stroke,
+        markerFill: getComputedStyle(markerPath).fill,
+      };
+    });
+    expect(forcedChecks.defaultBorderWidth).toBe("1px");
+    expect(forcedChecks.selectedBorderColor).not.toBe(forcedChecks.defaultBorderColor);
+    expect(forcedChecks.edgeStroke).not.toBe("none");
+    expect(forcedChecks.markerFill).not.toBe("none");
+
+    // Keyboard focus and edge-hot states in forced-colors use distinct system highlight colour
+    await root.locator("#chip-compact").focus();
+    await page.keyboard.press("Tab");
+    const focusedOutline = await root.locator("#chip-default").evaluate((el) => ({
+      style: getComputedStyle(el).outlineStyle,
+      color: getComputedStyle(el).outlineColor,
+    }));
+    expect(focusedOutline.style).toBe("solid");
+    expect(focusedOutline.color).toBe(forcedChecks.selectedBorderColor);
+
+    await root.locator("#graph-main g.j3-graph-edge-group").first().focus();
+    await expect(root.locator("#graph-main path.j3-graph-edge").first()).toHaveCSS("stroke", forcedChecks.selectedBorderColor);
+    await expect(
+      root.locator("#graph-main button.j3-node-chip.j3-node-chip--edge-hot .j3-node-chip-body").first(),
+    ).toHaveCSS("border-top-color", forcedChecks.selectedBorderColor);
   },
 );
 
 test(
-  "J3Graph and J3NodeChip hydrate from SSR HTML with zero hydration mismatch warnings",
+  "J3Graph and J3NodeChip hydrate from real Node-rendered SSR HTML with zero mismatch warnings and post-mount CSS var lightening",
   verification({
     component: "j3graph",
     category: "rendering",
     states: ["ssr-hydration"],
     variants: ["default", "compact"],
-    note: "Server-renders J3Graph and compact J3NodeChip via @vue/server-renderer and hydrates in Chromium with zero console warnings or page errors.",
+    note: "Renders J3Graph and compact J3NodeChip in Node (no window/document) via @vue/server-renderer, injects the exact server HTML into Chromium with dark :root and locally scoped CSS custom properties, and hydrates with zero warnings.",
   }),
   async ({ page }) => {
+    // True server-side render in Node.js (window/document absent)
+    const serverTree = () =>
+      h(J3Provider, null, () =>
+        h("div", { id: "ssr-graph-root" }, [
+          h(
+            "div",
+            { id: "ssr-local-scope", style: { "--j3-local-dark": "#2a0a0a" } },
+            h(J3Graph, {
+              label: "Review handoffs",
+              height: 300,
+              layout: "fixed",
+              nodes: [
+                { id: "plan", label: "Planner", role: "Lead", model: "Opus", state: "working", time: "14:15", x: 0, y: 20, color: "var(--j3-ssr-dark)" },
+                { id: "review", label: "Verifier", role: "Scout", model: "Neon", state: "review", time: "14:18", x: 300, y: 20 },
+              ],
+              groups: [{ id: "lead", label: "Routing", nodes: ["plan"], color: "var(--j3-local-dark)" }],
+              links: [{ id: "review", from: "plan", to: "review", label: "Review" }],
+              modelValue: "plan",
+            }),
+          ),
+          h(
+            J3NodeChip,
+            {
+              id: "ssr-chip-compact",
+              density: "compact",
+              state: "working",
+              selected: false,
+              color: "var(--j3-ssr-dark)",
+            },
+            {
+              title: () => "Documentation reviewer",
+              state: () => h(J3Status, { state: "working" }),
+              time: () => "14:15",
+              meta: () => "Local preview · high",
+              counts: () => "2 requests · 4 checks",
+            },
+          ),
+        ]),
+      );
+    const serverHtml = await renderToString(createSSRApp(serverTree).use(UI));
+
     const warnings = [];
     page.on("console", (msg) => {
       if (msg.type() === "warning" || msg.type() === "error") warnings.push(msg.text());
@@ -227,11 +367,20 @@ test(
     page.on("pageerror", (err) => warnings.push(err.message));
 
     await page.goto("/tests/browser/harness.html");
+    await page.evaluate((html) => {
+      document.documentElement.style.setProperty("--j3-ssr-dark", "#2a0a0a");
+      window.initialSsrHtml = html;
+    }, serverHtml);
     await page.evaluate(() => import("/tests/browser/graph-ssr.ts").then(() => undefined));
     await expect(page.locator("#graph-ssr [data-j3-cmp='J3Graph']")).toBeVisible();
     await page.evaluate(() => window.hydrate());
     await expect(page.locator("#ssr-chip-compact")).toBeVisible();
 
     expect(warnings.filter((w) => /hydration|mismatch|error/i.test(w))).toEqual([]);
+
+    // Post-mount CSS custom property resolution lightens both root-scoped and locally scoped dark variables
+    await expect(page.locator("#ssr-chip-compact .j3-node-chip-body")).toHaveClass(/j3-node-chip-body--weak-color/);
+    const regionFrame = await page.locator("#graph-ssr .j3-graph-region").first().evaluate((el) => el.style.getPropertyValue("--_j3-region-frame"));
+    expect(regionFrame).toMatch(/^rgb\(/);
   },
 );

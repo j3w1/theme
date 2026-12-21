@@ -157,7 +157,7 @@ const requiredTokens = {
     "--color-v5-canvas", "--color-v5-line", "--color-v5-surface", "--color-v5-muted", "--color-v5-bright",
     "--color-v5-heading", "--color-v5-edge", "--color-v5-hover", "--color-v5-accent", "--color-v5-focus",
     "--color-v5-rose", "--color-v5-data-rule", "--color-v5-danger", "--color-v5-gold", "--color-v5-selected",
-    "--v5-size-hair", "--v5-size-space-8", "--v5-size-space-12", "--v5-type-mono",
+    "--v5-size-hair", "--v5-size-space-8", "--v5-type-mono", "--v5-type-leading-ui",
     "--v5-motion-motion-fast", "--v5-motion-motion-ease",
   ], // C3 row 20
   J3NodeChip: [

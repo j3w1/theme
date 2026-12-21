@@ -13,6 +13,7 @@
     min-width: 0;
     max-width: 100%;
     font-size: max(calc(0.923077rem * 0.8125), 1em);
+    line-height: var(--v5-type-leading-ui);
     font-variant-numeric: tabular-nums;
   }
 
@@ -34,7 +35,7 @@
     min-width: 0;
     max-width: 100%;
     background: var(--color-v5-canvas);
-    border: var(--v5-size-hair) solid var(--color-v5-line);
+    border: 0;
     cursor: grab;
   }
 
@@ -171,6 +172,15 @@
     background: var(--color-v5-edge);
   }
 
+  .j3-graph .j3-node-chip.j3-node-chip--edge-hot .j3-node-chip-body,
+  .j3-graph .j3-node-chip.j3-node-chip--edge-hot[aria-pressed="true"] .j3-node-chip-body,
+  .j3-graph .j3-node-chip.j3-node-chip--edge-hot.j3-node-chip--dim .j3-node-chip-body,
+  .j3-graph .j3-node-chip.j3-node-chip--edge-hot .j3-node-chip-body.j3-node-chip-body--has-color {
+    border-color: var(--color-v5-heading);
+    /* Analyst A120: edge-hot fill mapped to --color-v5-selected (precedes selection, identity colour, and dimming). */
+    background: var(--color-v5-selected);
+  }
+
   .j3-graph-edge-group {
     cursor: pointer;
     outline: none;
@@ -214,7 +224,7 @@
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: var(--v5-size-space-12);
+    gap: var(--v5-size-space-8);
     min-width: 0;
     max-width: 100%;
     font-size: max(calc(0.923077rem * 0.8125), 1em);
@@ -274,8 +284,22 @@
       color: CanvasText;
     }
 
+    .j3-graph .j3-node-chip[aria-pressed="true"] .j3-node-chip-body,
+    .j3-graph .j3-node-chip.j3-node-chip--edge-hot .j3-node-chip-body,
+    .j3-graph .j3-node-chip.j3-node-chip--edge-hot[aria-pressed="true"] .j3-node-chip-body,
+    .j3-graph .j3-node-chip.j3-node-chip--edge-hot.j3-node-chip--dim .j3-node-chip-body,
+    .j3-graph .j3-node-chip.j3-node-chip--edge-hot .j3-node-chip-body.j3-node-chip-body--has-color {
+      border-color: Highlight;
+      background: Canvas;
+      color: Highlight;
+    }
+
     .j3-graph-edge {
       stroke: CanvasText;
+    }
+
+    .j3-graph-svg marker path {
+      fill: CanvasText;
     }
 
     .j3-graph-edge-group--hot .j3-graph-edge,
