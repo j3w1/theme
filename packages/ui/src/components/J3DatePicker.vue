@@ -299,6 +299,9 @@ function onFormResetCapture(event: Event): void {
   const inputEl = rootEl.value?.querySelector<HTMLInputElement>("input.j3-text-field-input");
   if (!inputEl || !inputEl.form || event.target !== inputEl.form) return;
   const form = inputEl.form;
+  if (pendingReset && pendingReset.event.eventPhase === 0) {
+    flushPendingReset();
+  }
   clearPendingReset();
   setInputDefaultValue(inputEl, editing.value ? selectedIso.value : formatShort(selectedIso.value));
   const bubbleTarget: EventTarget =
