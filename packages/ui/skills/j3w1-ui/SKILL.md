@@ -44,6 +44,8 @@ Start with the [theme index](https://raw.githubusercontent.com/j3w1/theme/v4.0.0
 - [j3inlineedit brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3inlineedit.md)
 - [j3datepicker brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3datepicker.md)
 - [j3colorfield brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3colorfield.md)
+- [j3iconbutton brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3iconbutton.md)
+- [j3link brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3link.md)
 - [j3virtuallist brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3virtuallist.md)
 - [j3status brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3status.md)
 - [j3thumbnail brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3thumbnail.md)

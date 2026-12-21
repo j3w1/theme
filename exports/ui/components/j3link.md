@@ -1,8 +1,10 @@
 # @j3w1/ui 5.0.0-alpha.0 — J3Link
 
-Theme 4.0.0 · Actions > Links
+Theme 5.0.0-alpha.0 · Actions > Links
 
 [Documentation](https://j3w1.github.io/theme/components/j3link/)
+
+Take the reader to a destination with a descriptive label.
 
 ## Example
 
@@ -20,6 +22,27 @@ import { J3Cluster, J3Link } from "@j3w1/ui";
   <p>Check the <J3Link href="#contrast">colour contrast table</J3Link> before changing the palette.</p>
 </template>
 ```
+
+## Usage
+
+Use Enter to follow the link. Use a button for a change that stays on the current page.
+
+### Do and don't
+
+- Do: Put the link on descriptive destination words.
+- Don't: Don’t link bare verbs like “click here”.
+
+### On phones
+
+Follow links by tapping their labels. Long destinations wrap inside the page.
+
+## States
+
+- Default
+- Hover (#f4eeee)
+- Focus-visible
+- External
+- Disabled (38%)
 
 ## Keyboard
 
@@ -40,6 +63,7 @@ Import from `@j3w1/ui`.
 | Prop | Type | Required | Default |
 | --- | --- | --- | --- |
 | `href` | `string` | No | — |
+| `to` | `J3RouteLocation` | No | — |
 | `label` | `string` | No | — |
 | `external` | `boolean` | No | `false` |
 | `disabled` | `boolean` | No | `false` |
@@ -64,3 +88,7 @@ Import from `@j3w1/ui`.
 - `--v5-size-space-4`
 - `--v5-state-disabled-opacity`
 - `--v5-type-mono`
+
+## Related
+
+- [Components](https://j3w1.github.io/theme/components/)

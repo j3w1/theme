@@ -1,8 +1,11 @@
 import type { J3Selectable } from "../config";
+import type { J3RouteLocation } from "../primitives/route-link";
 import type { ComponentMetadata } from "./component";
 
-// J3Link: the frozen v1.38 kit's text link (layout.js J3Link, url.js linkAttrs). v1.38's to is a second name for
-// href, not a router link, and download and icon are not ported here; see the component record.
+// J3Link: the frozen v1.38 kit's text link (layout.js J3Link, url.js linkAttrs). to is a vue-router location through
+// route-link.ts, as J3Breadcrumbs takes it; download and icon are not ported here; see the component record.
+
+export type { J3RouteLocation };
 
 export interface J3LinkProps {
   /**
@@ -10,6 +13,12 @@ export interface J3LinkProps {
    * (javascript:, data:, a network path) renders the label as plain text. Absolute http and https open in a new tab.
    */
   href?: string;
+  /**
+   * A vue-router location, used when href is not given: with $router on the app the link's href is the resolved route
+   * and a plain left click calls router.push(to); without a router a safe string is a plain link and an object renders
+   * the label as plain text.
+   */
+  to?: J3RouteLocation;
   /** The link text, when the default slot is empty. */
   label?: string;
   /** Opens in a new tab with the ↗ mark even when the destination is not absolute http or https. */
@@ -29,6 +38,7 @@ export interface J3LinkEvents {
 
 export const linkDefaults = {
   href: undefined,
+  to: undefined,
   label: undefined,
   external: false,
   disabled: false,
@@ -38,6 +48,7 @@ export const linkDefaults = {
 export const linkMetadata = {
   props: {
     href: { required: false, type: "string" },
+    to: { required: false, type: "J3RouteLocation" },
     label: { required: false, type: "string" },
     external: { required: false, type: "boolean", default: linkDefaults.external },
     disabled: { required: false, type: "boolean", default: linkDefaults.disabled },

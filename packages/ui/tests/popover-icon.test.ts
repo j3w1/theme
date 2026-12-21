@@ -9,9 +9,10 @@ afterEach(() => document.body.replaceChildren());
 it("draws the icon in the default trigger through J3Button's icon, in place of the chevron", () => {
   const wrapper = mount(J3Popover, { props: { label: "Downloads", icon: "download" }, attachTo: document.body });
   const button = wrapper.get(".j3-popover-trigger > button.j3-button");
-  const icon = button.get(":scope > .j3-icon");
+  // J3Button draws its icon inside the label span (A78, #430).
+  const icon = button.get(":scope > .j3-button-label > .j3-icon");
   expect(icon.attributes("style")).toContain("width: 16px");
-  expect(button.element.firstElementChild).toBe(icon.element);
+  expect(button.get(":scope > .j3-button-label").element.firstElementChild).toBe(icon.element);
   expect(button.text()).toBe("Downloads");
   expect(button.find("svg.j3-popover-chevron").exists()).toBe(false);
   expect(button.classes()).not.toContain("j3-button--icon-only");

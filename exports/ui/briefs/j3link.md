@@ -1,6 +1,6 @@
 # @j3w1/ui 5.0.0-alpha.0 — J3Link brief
 
-Theme 4.0.0 · Actions > Links
+Theme 5.0.0-alpha.0 · Actions > Links
 
 Import `J3Link` from `@j3w1/ui`.
 

@@ -1,10 +1,8 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { mount } from "@vue/test-utils";
+import { readUiStyles } from "./helpers/styles";
 import { renderToString } from "@vue/server-renderer";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createSSRApp, h } from "vue";
+import { createSSRApp, h, nextTick } from "vue";
 import UI, { J3Link, J3Provider } from "../src/index";
 import { isExternal, safeUrl } from "../src/primitives/url";
 
@@ -13,7 +11,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-const css = readFileSync(path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), "src/styles/index.css"), "utf8");
+const css = readUiStyles();
 
 describe("J3Link", () => {
   it("renders a link whose label sits in the ink span, from the default slot or label", async () => {
@@ -73,6 +71,64 @@ describe("J3Link", () => {
     expect(safeUrl("/a\u0007b")).toBeNull();
     expect(isExternal("https://x.org")).toBe(true);
     expect(isExternal("/x")).toBe(false);
+  });
+
+  it("takes a vue-router to through route-link: resolves it, routes plain left clicks, leaves modified clicks native, and lets href win", async () => {
+    const push = vi.fn();
+    const resolve = vi.fn((to: string | Record<string, unknown>) => ({
+      href: typeof to === "string" ? `/app${to}` : `/named/${String(to.name)}`,
+    }));
+    const global = { config: { globalProperties: { $router: { resolve, push } } } };
+    const routed = mount(J3Link, { props: { to: "/projects", label: "Projects" }, global, attachTo: document.body });
+    const link = routed.get("a");
+    expect(link.attributes("href")).toBe("/app/projects");
+    expect(link.attributes("target")).toBeUndefined();
+    for (const init of [{ ctrlKey: true }, { metaKey: true }, { altKey: true }, { shiftKey: true }, { button: 1 }]) {
+      const event = new MouseEvent("click", { bubbles: true, cancelable: true, ...init });
+      link.element.dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(false);
+    }
+    expect(push).not.toHaveBeenCalled();
+    const plain = new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 });
+    link.element.dispatchEvent(plain);
+    await nextTick();
+    expect(plain.defaultPrevented).toBe(true);
+    expect(push).toHaveBeenCalledWith("/projects");
+    // The click is emitted first, so a handler that prevents it keeps the router out.
+    expect(routed.emitted("click")).toHaveLength(6);
+    routed.unmount();
+
+    push.mockClear();
+    const named = mount(J3Link, { props: { to: { name: "theme" }, label: "Theme" }, global });
+    expect(named.get("a").attributes("href")).toBe("/named/theme");
+    const guarded = mount(J3Link, { props: { to: "/held", label: "Held", onClick: (event: MouseEvent) => event.preventDefault() }, global });
+    guarded.get("a").element.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 }));
+    expect(push).not.toHaveBeenCalled();
+
+    // An explicit href wins over to; a forced new tab is the browser's, not the router's.
+    resolve.mockClear();
+    const both = mount(J3Link, { props: { to: "/ignored", href: "/explicit", label: "Both" }, global });
+    expect(both.get("a").attributes("href")).toBe("/explicit");
+    expect(resolve).not.toHaveBeenCalled();
+    const forced = mount(J3Link, { props: { to: "/report", external: true, label: "Report" }, global });
+    const forcedClick = new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 });
+    forced.get("a").element.dispatchEvent(forcedClick);
+    expect(forcedClick.defaultPrevented).toBe(false);
+    expect(forced.get("a").attributes("target")).toBe("_blank");
+    expect(push).not.toHaveBeenCalled();
+  });
+
+  it("without a router takes a safe string to as a plain link and renders an object to or a refused one as plain text", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    expect(mount(J3Link, { props: { to: "/docs", label: "Docs" } }).get("a").attributes("href")).toBe("/docs");
+    const outside = mount(J3Link, { props: { to: "https://x.org", label: "Out" } }).get("a");
+    expect(outside.attributes()).toMatchObject({ href: "https://x.org", target: "_blank", rel: "noopener noreferrer" });
+    for (const to of [{ name: "theme" }, "javascript:alert(1)"]) {
+      const wrapper = mount(J3Link, { props: { to, label: "Plain" } });
+      expect(wrapper.find("a").exists()).toBe(false);
+      expect(wrapper.get("span.j3-link.j3-link--plain").text()).toBe("Plain");
+    }
+    expect(warn.mock.calls.some(args => String(args[0]).includes("requires a router"))).toBe(true);
   });
 
   it("follows the provider's selection and defaults to on for content", () => {

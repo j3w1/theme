@@ -91,5 +91,5 @@ Import from `@j3w1/ui`.
 ## Related
 
 - [J3Button](https://j3w1.github.io/theme/components/j3button/)
-- J3IconButton
+- [J3IconButton](https://j3w1.github.io/theme/components/j3iconbutton/)
 - J3SplitButton

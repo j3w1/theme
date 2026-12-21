@@ -1,8 +1,10 @@
 # @j3w1/ui 5.0.0-alpha.0 — J3IconButton
 
-Theme 4.0.0 · Actions > Buttons
+Theme 5.0.0-alpha.0 · Actions > Buttons
 
 [Documentation](https://j3w1.github.io/theme/components/j3iconbutton/)
+
+Put a frequent action in a tight toolbar when the symbol is familiar.
 
 ## Example
 
@@ -31,6 +33,28 @@ const pinned = ref(false);
   </J3Cluster>
 </template>
 ```
+
+## Usage
+
+Give every icon an action name. Space and Enter activate the button. A busy icon keeps its original width.
+
+### Do and don't
+
+- Do: Always provide a concise accessible name and tooltip.
+- Don't: Never use a busy ellipsis inside an icon button.
+
+### On phones
+
+Space between icons leaves room to tap adjacent actions.
+
+## States
+
+- Default
+- Hover (#0d0707 lift)
+- Focus
+- Pressed
+- Busy (12 px arc)
+- Disabled (38%)
 
 ## Keyboard
 
@@ -75,3 +99,9 @@ Import from `@j3w1/ui`.
 - `--color-v5-heading`
 - `--color-v5-hover`
 - `--color-v5-text`
+
+## Related
+
+- [J3Button](https://j3w1.github.io/theme/components/j3button/)
+- J3SplitButton
+- [J3ToggleButton](https://j3w1.github.io/theme/components/j3togglebutton/)

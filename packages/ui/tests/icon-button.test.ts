@@ -1,7 +1,5 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { mount } from "@vue/test-utils";
+import { readUiStyles } from "./helpers/styles";
 import { renderToString } from "@vue/server-renderer";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createSSRApp, h } from "vue";
@@ -13,7 +11,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-const css = readFileSync(path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), "src/styles/index.css"), "utf8");
+const css = readUiStyles();
 
 describe("J3IconButton", () => {
   it("is a J3Button with no label, named by label, on the tertiary level by default (v1.38's ghost)", async () => {
