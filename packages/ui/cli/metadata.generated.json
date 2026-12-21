@@ -2075,6 +2075,7 @@
     "j3-heatmap-calendar",
     "j3-heatmap-cell",
     "j3-heatmap-cells",
+    "j3-heatmap-empty-days",
     "j3-heatmap-ends",
     "j3-heatmap-grid",
     "j3-heatmap-row",
