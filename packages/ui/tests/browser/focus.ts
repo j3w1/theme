@@ -33,6 +33,7 @@ import { J3AppBar } from "../../src/index";
 import { J3Disclosure, J3Tree } from "../../src/index";
 import { J3Menu } from "../../src/index";
 import { J3Card, J3Panel } from "../../src/index";
+import { J3Dialog, J3Drawer } from "../../src/index";
 import { J3Prose } from "../../src/index";
 // C3 components: one import statement each (C3 coordinator).
 import { J3Avatar, J3Badge, J3Chip } from "../../src/index";
@@ -51,6 +52,7 @@ import { J3Ledger, J3Reconcile } from "../../src/index";
 // C5 components: one import statement each (C5 coordinator).
 import { J3PlatformMark } from "../../src/index";
 import { J3BarcodeLabel } from "../../src/index";
+import { J3DocumentCard, J3DocumentGallery } from "../../src/index";
 // C6 components: one import statement each (C5/C6 coordinator).
 import { J3Code, J3CodeEditor, J3Diagnostics, J3DiffView, J3EditorSearch, J3JsonViewer, J3LogViewer, J3Terminal } from "../../src/index";
 import { J3DocsSearch, J3ExampleFrame, J3PageActions, J3VersionSwitch } from "../../src/docs";
@@ -67,8 +69,18 @@ const paletteItems = Array.from({ length: 24 }, (_, index) => ({
   details: `Action ${index + 1}`,
 }));
 const paletteOpen = ref(false);
+const gallerySelected = ref(["doc-w12", "doc-w15"]);
 (window as unknown as { __setFocusPaletteOpen?: (value: boolean) => void }).__setFocusPaletteOpen = (value) => {
   paletteOpen.value = value;
+};
+// C2 components (C2 coordinator): dialog and drawer focus fixture setters.
+const dialogOpen = ref(false);
+const drawerOpen = ref(false);
+(window as unknown as { __setFocusDialogOpen?: (value: boolean) => void }).__setFocusDialogOpen = (value) => {
+  dialogOpen.value = value;
+};
+(window as unknown as { __setFocusDrawerOpen?: (value: boolean) => void }).__setFocusDrawerOpen = (value) => {
+  drawerOpen.value = value;
 };
 const box = (name: string, child: unknown) => h("div", { "data-c0": name, style: "margin: 0 0 24px; width: 320px" }, [child as never]);
 
@@ -176,6 +188,16 @@ createApp(() => [
   // Content taller than its height, so the browser makes the panel's scrolling content a tab stop.
   box("J3Panel", h(J3Panel, { height: 120, label: "Log" }, () => lines)),
   box("J3Card", h(J3Card, { href: "#shipments" }, () => "All shipments")),
+  box("J3Dialog", h(J3Dialog, {
+    open: dialogOpen.value,
+    title: "Release notes",
+    "onUpdate:open": (value: boolean) => { dialogOpen.value = value; },
+  }, () => Array.from({ length: 60 }, (_, index) => h("p", { style: "margin: 0" }, `Dialog line ${index + 1}`)))),
+  box("J3Drawer", h(J3Drawer, {
+    open: drawerOpen.value,
+    title: "Details",
+    "onUpdate:open": (value: boolean) => { drawerOpen.value = value; },
+  }, () => Array.from({ length: 80 }, (_, index) => h("p", { style: "margin: 0" }, `Drawer line ${index + 1}`)))),
   // A link, an inline copyable code chip, and a table wider than the 320 px box, so the table's scroll area viewport is a tab stop.
   box("J3Prose", h(J3Prose, { markdown: "Read [the guide](#j3prose) and run `pnpm test`.\n\n| Reference | Note |\n| --- | --- |\n| R-1 | " + "a long note that never wraps ".repeat(4).trim() + " |" })),
   // C3 components (C3 coordinator).
@@ -307,6 +329,39 @@ createApp(() => [
   // C5 components (C5 coordinator).
   box("J3PlatformMark", h(J3PlatformMark, { platform: "aliwangwang" })),
   box("J3BarcodeLabel", h(J3BarcodeLabel, { kind: "barcode", code: "NP00012345A", name: "Taza de cerámica roja 350 ml", category: "陶瓷杯", language: "zh" })),
+  box("J3DocumentCard", h(J3DocumentCard, {
+    id: "doc-w12",
+    type: "PDF",
+    title: "W12 · SWIFT transfer acknowledgment",
+    parties: "Alderstone Sample Bank",
+    date: "Dec 14",
+    account: "•••• 4812",
+    amount: 18400,
+    currency: "USD",
+    status: "ok",
+    statusLabel: "Matched · R12",
+    redacted: true,
+  })),
+  box("J3DocumentGallery", h(J3DocumentGallery, {
+    height: 120,
+    selected: gallerySelected.value,
+    "onUpdate:selected": () => {
+      gallerySelected.value = ["doc-w12", "doc-w15"];
+    },
+    items: [{
+      id: "doc-w12",
+      type: "PDF",
+      title: "W12 · SWIFT transfer acknowledgment",
+      parties: "Alderstone Sample Bank",
+      date: "Dec 14",
+      account: "•••• 4812",
+      amount: 18400,
+      currency: "USD",
+      status: "ok",
+      statusLabel: "Matched · R12",
+      redacted: false,
+    }],
+  })),
   // C6 components (C5/C6 coordinator).
   box("J3Code", [
     h(J3Code, {

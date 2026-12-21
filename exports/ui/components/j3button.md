@@ -128,6 +128,7 @@ Import from `@j3w1/ui`.
 - `--v5-size-control-icon-gap`
 - `--v5-size-control-padding`
 - `--v5-size-hair`
+- `--v5-size-space-4`
 - `--v5-size-space-6`
 - `--v5-size-space-8`
 - `--v5-state-disabled-opacity`
@@ -137,7 +138,7 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- J3Dialog
+- [J3Dialog](https://j3w1.github.io/theme/components/j3dialog/)
 - [Forms](https://j3w1.github.io/theme/forms/)
 
 ## Change note

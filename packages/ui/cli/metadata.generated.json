@@ -141,6 +141,11 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3Dialog",
+      "id": "j3dialog",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3DiffView",
       "id": "j3diffview",
       "import": "@j3w1/ui"
@@ -154,6 +159,21 @@
       "name": "J3DocsSearch",
       "id": "j3docssearch",
       "import": "@j3w1/ui/docs"
+    },
+    {
+      "name": "J3DocumentCard",
+      "id": "j3documentcard",
+      "import": "@j3w1/ui"
+    },
+    {
+      "name": "J3DocumentGallery",
+      "id": "j3documentgallery",
+      "import": "@j3w1/ui"
+    },
+    {
+      "name": "J3Drawer",
+      "id": "j3drawer",
+      "import": "@j3w1/ui"
     },
     {
       "name": "J3EditorSearch",
@@ -590,7 +610,7 @@
     {
       "tag": "dialog",
       "type": null,
-      "kit": null
+      "kit": "J3Dialog"
     },
     {
       "tag": "progress",
@@ -1628,6 +1648,7 @@
     "j3-checkbox-box",
     "j3-checkbox-control",
     "j3-checkbox-error",
+    "j3-checkbox-label",
     "j3-chip",
     "j3-chip--bright",
     "j3-chip--code",
@@ -1788,6 +1809,20 @@
     "j3-diagnostics-rows",
     "j3-diagnostics-sr",
     "j3-diagnostics-summary",
+    "j3-dialog",
+    "j3-dialog--fullscreen-mobile",
+    "j3-dialog--inline",
+    "j3-dialog--lg",
+    "j3-dialog--md",
+    "j3-dialog-body",
+    "j3-dialog-body--underflow",
+    "j3-dialog-close",
+    "j3-dialog-content",
+    "j3-dialog-footer",
+    "j3-dialog-header",
+    "j3-dialog-header-actions",
+    "j3-dialog-sr",
+    "j3-dialog-title",
     "j3-diff-line",
     "j3-diff-line--add",
     "j3-diff-line--change",
@@ -1811,11 +1846,37 @@
     "j3-disclosure-list",
     "j3-disclosure-title",
     "j3-disclosure-trigger",
+    "j3-doc-card",
+    "j3-doc-card--list",
+    "j3-doc-card--selected",
+    "j3-doc-card-amount",
+    "j3-doc-card-body",
+    "j3-doc-card-check",
+    "j3-doc-card-foot",
+    "j3-doc-card-img",
+    "j3-doc-card-img--blurred",
+    "j3-doc-card-meta",
+    "j3-doc-card-placeholder",
+    "j3-doc-card-redact",
+    "j3-doc-card-revision",
+    "j3-doc-card-sr",
+    "j3-doc-card-thumb",
+    "j3-doc-card-title",
+    "j3-doc-card-type",
+    "j3-doc-gallery",
+    "j3-doc-gallery-bulk",
+    "j3-doc-gallery-foot",
+    "j3-doc-gallery-scroll",
+    "j3-doc-gallery-spacer",
+    "j3-doc-gallery-toolbar",
+    "j3-doc-gallery-window",
     "j3-docs-search",
     "j3-docs-search-kbd",
     "j3-docs-search-label",
     "j3-docs-search-trigger",
     "j3-donut-key",
+    "j3-drawer",
+    "j3-drawer--start",
     "j3-editor-search",
     "j3-editor-search--empty",
     "j3-editor-search-close",
