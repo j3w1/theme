@@ -1140,6 +1140,7 @@
         "--color-v5-heading",
         "--color-v5-hover",
         "--color-v5-icon",
+        "--color-v5-line",
         "--color-v5-muted",
         "--color-v5-select",
         "--color-v5-text",
@@ -1149,6 +1150,7 @@
         "--v5-size-arc-size",
         "--v5-size-control-height",
         "--v5-size-hair",
+        "--v5-size-option-inset",
         "--v5-size-space-4",
         "--v5-size-space-6",
         "--v5-size-space-8",
@@ -3217,6 +3219,141 @@
       "markdownUrl": "https://j3w1.github.io/theme/components/j3inlineedit.md"
     },
     {
+      "name": "J3DatePicker",
+      "props": {
+        "modelValue": {
+          "required": false,
+          "type": "string"
+        },
+        "label": {
+          "required": false,
+          "type": "string"
+        },
+        "placeholder": {
+          "required": false,
+          "type": "string"
+        },
+        "min": {
+          "required": false,
+          "type": "string"
+        },
+        "max": {
+          "required": false,
+          "type": "string"
+        },
+        "time": {
+          "required": false,
+          "type": "string"
+        },
+        "disabled": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "readonly": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "required": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "error": {
+          "required": false,
+          "type": "string"
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {},
+      "events": {
+        "update:modelValue": {
+          "payload": [
+            "value: string"
+          ]
+        },
+        "update:time": {
+          "payload": [
+            "value: string"
+          ]
+        },
+        "validity": {
+          "payload": [
+            "valid: boolean"
+          ]
+        }
+      },
+      "methods": {
+        "focus": {
+          "parameters": [],
+          "returns": "void"
+        }
+      },
+      "keyboard": "Tab reaches the date input, the clear × button (when a date is chosen), the calendar trigger button, and any companion J3TimePicker trigger. Typing edits the raw draft without committing on every keystroke; Enter or blur parses ISO YYYY-MM-DD or short/full month names, validates real calendar dates and inclusive min/max bounds, and commits valid dates or empty string (ignored during IME composition). ArrowDown on the input or Enter/Space on the trigger opens the Monday-first calendar dialog on the current date or closest selectable month. Inside the calendar, Tab moves between Previous month (‹), Next month (›), the single roving tabindex 0 enabled day cell, All and Today; ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home, End, PageUp and PageDown navigate days and selectable months (clamping at min/max without dropping focus); Enter or Space selects a day and closes the popover; Escape closes without changing the date and returns focus to the trigger. Clearing via × commits empty string immediately and focuses the input. Disabled controls are skipped; readonly keeps the input focusable while disabling the trigger and ignoring edits.",
+      "accessibility": "Composes a 230 px J3TextField (at least 34 px box height, placeholder defaulting to \"All\") with short-date display when blurred (\"Dec 12\" in the current year, \"Dec 12 2025\" in other years) and raw ISO or draft text while focused or invalid, a hidden ISO form input when name is provided so FormData always submits the committed YYYY-MM-DD value (omitted while disabled), a 32 x 32 px calendar trigger button named \"Choose date\" with aria-expanded, aria-haspopup dialog and aria-controls linked to the open named nonmodal Calendar dialog containing an 8 x 5 px rose chevron (v5 bright on hover, v5 active rotated 180 degrees while open), a J3Popover calendar panel on v5 canvas with a 1 px v5 line frame (borderless on the joined edge on desktop, preserving sheet safe-area padding and centred at 224 px on touch), a polite live-region month-and-year heading, a Monday-first 7-column grid of 32 x 24 px day buttons named by ISO YYYY-MM-DD with aria-pressed and disabled state outside min/max, footer All (tertiary) and Today buttons, and an optional companion J3TimePicker when time is supplied. Inside a J3Field, the date input inherits field id, labelId, description, invalid, required and disabled state while dropping its duplicate label, and the companion J3TimePicker is isolated from the enclosing J3Field so ids and labels never duplicate in DOM or SSR. Invalid input sets internal error \"Enter a valid date within range.\" (overridden by an external error prop), emits validity false without emitting an invalid model value, and announces the error in a role alert × line. Keyboard focus turns the input box frame v5 active red on input focus or while open, and draws the 1 px solid v5 focus ring 1 px inside the clear ×, calendar trigger and day cells, never after a mouse press. Selection follows the provider and defaults to on for content.",
+      "purpose": "Choose a day or type a date within a permitted window.",
+      "usage": "The model uses YYYY-MM-DD. Check on blur or Enter. Arrow keys move between days in the displayed month.",
+      "onPhones": "Use the sheet calendar. The month controls and date grid stay inside the viewport.",
+      "doAndDont": {
+        "do": [
+          "Keep the field compact; let the calendar open at its width."
+        ],
+        "dont": [
+          "Stretch the field or the calendar across the column.",
+          "The rejected large picker is not drawn."
+        ]
+      },
+      "states": [
+        "a date chosen",
+        "empty",
+        "focus-visible",
+        "calendar open",
+        "invalid",
+        "disabled"
+      ],
+      "related": [
+        "j3timepicker",
+        "j3colorfield",
+        "j3range"
+      ],
+      "change": null,
+      "id": "j3datepicker",
+      "group": "Forms > Pickers and ranges",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-active",
+        "--color-v5-bright",
+        "--color-v5-canvas",
+        "--color-v5-focus",
+        "--color-v5-heading",
+        "--color-v5-hover",
+        "--color-v5-line",
+        "--color-v5-rose",
+        "--color-v5-text",
+        "--radius-none",
+        "--v5-motion-motion-ease",
+        "--v5-motion-motion-fast",
+        "--v5-size-gap",
+        "--v5-size-hair",
+        "--v5-size-option-height",
+        "--v5-size-option-inset",
+        "--v5-size-space-2",
+        "--v5-size-space-4",
+        "--v5-size-space-8",
+        "--v5-state-disabled-opacity",
+        "--v5-type-font-caption",
+        "--v5-type-font-ui",
+        "--v5-type-leading-ui",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3datepicker/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3datepicker.md"
+    },
+    {
       "name": "J3VirtualList",
       "props": {
         "items": {
@@ -3648,12 +3785,14 @@
         "--color-v5-bright",
         "--color-v5-canvas",
         "--color-v5-control",
+        "--color-v5-line",
         "--color-v5-rose",
         "--color-v5-text",
         "--v5-motion-motion-ease",
         "--v5-motion-motion-fast",
         "--v5-motion-motion-regular",
         "--v5-size-hair",
+        "--v5-size-option-inset",
         "--v5-type-font-ui"
       ],
       "docsUrl": "https://j3w1.github.io/theme/components/j3popover/",
