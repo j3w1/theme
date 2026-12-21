@@ -200,10 +200,17 @@ async function wholePixel(page, selector, dpr) {
   const { dx, dy, step } = wholePixelShift(before, dpr);
   return page.evaluate(({ selector, dx, dy, step, before }) => {
     const node = document.querySelector(selector);
-    const result = { from: before, step };
-    if (!dx && !dy) return { ...result, to: before, whole: true, shifted: null };
     const nodeStyle = getComputedStyle(node);
+    // Floating top-layer popovers are position:fixed with inline top/left (not bottom-anchored sheets).
+    // Snap them to an integer CSS pixel that is also a whole device pixel (max(step, 1)), because Playwright's
+    // screenshot clip rounds non-integer CSS coordinates and at margin 0 a 0.5 CSS px clip captures 1 device px
+    // outside the panel's top border.
     const fixedFloating = nodeStyle.position === "fixed" && (node.style.top !== "" || node.style.left !== "");
+    const effectiveStep = fixedFloating ? Math.max(step, 1) : step;
+    const effDx = fixedFloating ? Math.round(before.x / effectiveStep) * effectiveStep - before.x : dx;
+    const effDy = fixedFloating ? Math.round(before.y / effectiveStep) * effectiveStep - before.y : dy;
+    const result = { from: before, step: effectiveStep };
+    if (!effDx && !effDy) return { ...result, to: before, whole: true, shifted: null };
     let host = fixedFloating ? node : node.parentElement;
     if (!fixedFloating) {
       while (host && getComputedStyle(host).position !== "relative") host = host.parentElement;
@@ -212,20 +219,28 @@ async function wholePixel(page, selector, dpr) {
     const style = getComputedStyle(host);
     const old = { top: host.style.top, left: host.style.left };
     const size = node.getBoundingClientRect();
-    const topPx = parseFloat(style.top);
-    const leftPx = parseFloat(style.left);
-    if (!Number.isFinite(topPx) || !Number.isFinite(leftPx)) {
-      return { ...result, to: before, whole: false, reason: "host top/left is not numeric" };
+    if (fixedFloating) {
+      // Use exact viewport rect minus margins (not getComputedStyle top/left, which Chromium truncates to 6 sig figs).
+      const marginTop = parseFloat(style.marginTop) || 0;
+      const marginLeft = parseFloat(style.marginLeft) || 0;
+      host.style.top = `${before.y + effDy - marginTop}px`;
+      host.style.left = `${before.x + effDx - marginLeft}px`;
+    } else {
+      const topPx = parseFloat(style.top);
+      const leftPx = parseFloat(style.left);
+      if (!Number.isFinite(topPx) || !Number.isFinite(leftPx)) {
+        return { ...result, to: before, whole: false, reason: "host top/left is not numeric" };
+      }
+      host.style.top = `${topPx + effDy}px`;
+      host.style.left = `${leftPx + effDx}px`;
     }
-    host.style.top = `${topPx + dy}px`;
-    host.style.left = `${leftPx + dx}px`;
     const after = node.getBoundingClientRect();
     const name = `${host.localName}${host.id ? `#${host.id}` : ""}${[...host.classList].map(item => `.${item}`).join("")}`;
-    if (after.x !== before.x + dx || after.y !== before.y + dy || after.width !== size.width || after.height !== size.height) {
+    if (after.x !== before.x + effDx || after.y !== before.y + effDy || after.width !== size.width || after.height !== size.height) {
       Object.assign(host.style, old);
       return { ...result, to: before, whole: false, reason: `shifting ${name} did not land the specimen exactly` };
     }
-    return { ...result, to: { x: after.x, y: after.y }, whole: true, shifted: { host: name, dx, dy } };
+    return { ...result, to: { x: after.x, y: after.y }, whole: true, shifted: { host: name, dx: effDx, dy: effDy } };
   }, { selector, dx, dy, step, before });
 }
 

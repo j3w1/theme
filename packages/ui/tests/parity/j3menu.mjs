@@ -266,5 +266,14 @@ export default {
       removalTrigger: "permanent",
       scope: { states: ["hover", "disabled"], widths: [412], touch: [true] },
     },
+    {
+      id: "a145-example-touch-sheet-followup",
+      kind: "not-comparable",
+      reason: "not comparable: kit sheet lacks v1.38's phone filter field and width (A145), follow-up #517",
+      ruling: "Analyst A145 (A133/A141): J3Menu example at 412 touch opens as a phone bottom sheet on both sides, but kit lacks v1.38's 42 px .j3-fly-search filter field (>= 5 options on coarse pointer) and D-061 30.875rem sheet max-width (38rem unconverted); tracked as Job-F-blocking follow-up #517",
+      cause: "v1.38 renders a 42 px .j3-fly-search filter bar above options when (!specimen && pointer:coarse && options.length >= 5) (height 189 vs kit 147) and uses 38*13=494 px sheet max-width (395.2 px at s0.8 vs kit 38rem = 486.4 px); tracked in #517 (BLOCKS Job F).",
+      removalTrigger: 517,
+      scope: { states: ["example"], widths: [412], touch: [true] },
+    },
   ],
 };
