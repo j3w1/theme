@@ -8,19 +8,80 @@ export const MESSAGE_LIST_ITEM_KEY: InjectionKey<boolean> = Symbol("j3-message-l
 /** Internal symbol tagging J3MessageList's fallback zoom forwarder so J3MessageBubble checks live listeners at click time (a8.5). */
 export const MESSAGE_LIST_ZOOM_BRIDGE: unique symbol = Symbol("j3-message-list-zoom-bridge");
 
+function hasListenerValue(listener: unknown): boolean {
+  if (!listener) return false;
+  if (Array.isArray(listener)) return listener.some(hasListenerValue);
+  if (typeof listener === "function") {
+    const bridge = (listener as { [MESSAGE_LIST_ZOOM_BRIDGE]?: () => boolean })[MESSAGE_LIST_ZOOM_BRIDGE];
+    return bridge ? bridge() : true;
+  }
+  return false;
+}
+
+function sameListenerRef(a: unknown, b: unknown): boolean {
+  if (a === b) return true;
+  if (Array.isArray(a) && Array.isArray(b) && a.length === b.length) {
+    for (let i = 0; i < a.length; i += 1) {
+      if (a[i] !== b[i]) return false;
+    }
+    return true;
+  }
+  return false;
+}
+
 /** Whether vnodeProps has an active consumer zoom listener (evaluating bridged J3MessageList listeners live at click time, a8.5). */
 export function hasActiveZoomListener(vnodeProps: Record<string, unknown> | null | undefined): boolean {
   if (!vnodeProps) return false;
-  const check = (listener: unknown): boolean => {
-    if (!listener) return false;
-    if (Array.isArray(listener)) return listener.some(check);
-    if (typeof listener === "function") {
-      const bridge = (listener as { [MESSAGE_LIST_ZOOM_BRIDGE]?: () => boolean })[MESSAGE_LIST_ZOOM_BRIDGE];
-      return bridge ? bridge() : true;
+  return hasListenerValue(vnodeProps.onZoom) || hasListenerValue(vnodeProps.onZoomOnce);
+}
+
+export interface ZoomListenerTracker {
+  /** Whether an unspent external zoom listener is active on vnodeProps (does not consume onZoomOnce). */
+  hasActive(vnodeProps: Record<string, unknown> | null | undefined): boolean;
+  /** Checks and consumes an active zoom listener for this activation; returns true when an external listener handles it. */
+  consume(vnodeProps: Record<string, unknown> | null | undefined): boolean;
+}
+
+/**
+ * Per-instance zoom listener tracker so spent Vue `.once` listeners (`onZoomOnce`, retained on `vnode.props`
+ * after first emit) stop suppressing the built-in viewer on subsequent clicks (a10.4).
+ */
+export function createZoomListenerTracker(): ZoomListenerTracker {
+  let consumedOnceRef: unknown = undefined;
+
+  function syncOnceRef(onceProp: unknown): void {
+    if (consumedOnceRef !== undefined && !sameListenerRef(onceProp, consumedOnceRef)) {
+      consumedOnceRef = undefined;
     }
-    return false;
-  };
-  return check(vnodeProps.onZoom) || check(vnodeProps.onZoomOnce);
+  }
+
+  function hasActive(vnodeProps: Record<string, unknown> | null | undefined): boolean {
+    if (!vnodeProps) {
+      consumedOnceRef = undefined;
+      return false;
+    }
+    const onceProp = vnodeProps.onZoomOnce;
+    syncOnceRef(onceProp);
+    if (hasListenerValue(vnodeProps.onZoom)) return true;
+    return !sameListenerRef(onceProp, consumedOnceRef) && hasListenerValue(onceProp);
+  }
+
+  function consume(vnodeProps: Record<string, unknown> | null | undefined): boolean {
+    if (!vnodeProps) {
+      consumedOnceRef = undefined;
+      return false;
+    }
+    const onceProp = vnodeProps.onZoomOnce;
+    syncOnceRef(onceProp);
+    const regularActive = hasListenerValue(vnodeProps.onZoom);
+    const onceActive = !sameListenerRef(onceProp, consumedOnceRef) && hasListenerValue(onceProp);
+    if (onceActive) {
+      consumedOnceRef = Array.isArray(onceProp) ? [...onceProp] : onceProp;
+    }
+    return regularActive || onceActive;
+  }
+
+  return { hasActive, consume };
 }
 
 let anonymousMessageIds: WeakMap<object, number> | undefined;
@@ -80,8 +141,10 @@ export const MESSAGE_WINDOW_THRESHOLD = 200;
 export const MESSAGE_ROW_ESTIMATE = 56;
 export const MESSAGE_DAY_ESTIMATE = 28;
 export const MESSAGE_UNREAD_ESTIMATE = 34;
-/** Difference between ungrouped (.j3-message-list-slot, 8px) and grouped (--grouped, 2px) margin-top (a8.4). */
+/** Difference between ungrouped (.j3-message-list-slot, 8px) and grouped (--grouped, 2px) margin-top (a8.4, a10.3). */
 export const MESSAGE_GROUP_GAP_DELTA = 6;
+/** Estimated height of the incoming bubble sender header (.j3-message-bubble-sender, 18px line-height) (a10.3). */
+export const MESSAGE_SENDER_HEADER_ESTIMATE = 18;
 
 export interface MessageWindow {
   start: number;
