@@ -60,7 +60,7 @@ test("UI API tables and catalogue regenerate together and report drift without w
     "J3Timeline", "J3Board",
     "J3Alert", "J3Banner", "J3Toast",
     "J3Chart",
-    "J3ListRow", "J3ActivityRow",
+    "J3List", "J3ListRow", "J3ActivityRow",
     "J3Sparkline",
     "J3StackBar", "J3Gauge", "J3Latency",
     "J3Table", "J3DataTable", "J3FilterBar",

@@ -226,6 +226,11 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3List",
+      "id": "j3list",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3ListRow",
       "id": "j3listrow",
       "import": "@j3w1/ui"
@@ -1909,6 +1914,8 @@
     "j3-kbd--lit",
     "j3-kbd--pressed",
     "j3-latency",
+    "j3-list",
+    "j3-list-live",
     "j3-list-row",
     "j3-list-row--active",
     "j3-list-row--unread",
@@ -2235,6 +2242,9 @@
     "j3-sl-tone-out",
     "j3-sl-tone-warn",
     "j3-sl-v",
+    "j3-sort-grip",
+    "j3-sort-row",
+    "j3-sort-row--target",
     "j3-sparkline",
     "j3-splitter",
     "j3-splitter--stack",
