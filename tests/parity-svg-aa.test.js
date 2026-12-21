@@ -11,15 +11,15 @@ const image = values => Buffer.from(values.flatMap(v => [v, 0, 0, 255]));
 const png = values => PNG.sync.write({ width: 4, height: 1, data: image(values) });
 const cap = { count: 1, delta: 5 };
 
-function probe({ kit = [0, 5, 0, 0], v138 = [0, 0, 4, 0], entry = {}, capture = {}, mask = 0,
-  load = name => name.endsWith(".rgba.gz") ? gzipSync(image([0, 0, 0, 0])) : Buffer.from([mask]) } = {}) {
+function probe({ allow = [], testKey = key, kit = [0, 5, 0, 0], v138 = [0, 0, 4, 0], entry = {}, capture = {}, basePixels = [0, 0, 0, 0],
+  load = name => name.endsWith(".rgba.gz") ? gzipSync(image([0, 0, 0, 0])) : png(basePixels) } = {}) {
   const c = { profile, state: "default", differences: [], rectDeltas: [],
     facts: { valuesEqual: true, rectsEqual: true, rectDifferences: [] },
     pixels: { changed: kit.filter((n, i) => v138[i] !== n).length, v138Size: "4x1", kitSize: "4x1" },
     record: { v138: { svgBoxes: [box] }, kit: { svgBoxes: [box] } }, ...capture };
-  const svgAA = { [key]: { kit: cap, v138: cap, width: 4, height: 1, base: 0, selectors: ["svg path"],
+  const svgAA = { [testKey]: { kit: cap, v138: cap, width: 4, height: 1, base: 0, selectors: ["svg path"],
     reference: "run1", runs: ["run1", "run2", "run3"], rectDeltas: [], ...entry } };
-  const verdict = judge([c], [], ["default"], { spec: { id: "j3graph", states: { default: {} } },
+  const verdict = judge([c], allow, ["default"], { spec: { id: "j3graph", states: { default: {} } },
     images: new Map([[c, { kit: png(kit), v138: png(v138) }]]), runnerClass: "azure", svgAA, readFixture: load });
   return { c, verdict };
 }
@@ -44,17 +44,17 @@ test("D-082 checks evidence even on zero differences and refuses missing or inva
   for (const options of [
     { kit: [1, 0, 0, 0] }, { v138: [0, 0, 0, 1] }, { kit: [0, 6, 0, 0] }, { v138: [0, 0, 6, 0] },
     { kit: [0, 1, 1, 0] }, { v138: [0, 1, 1, 0] }, { kit: [0, 6, 0, 0], v138: [0, 6, 0, 0] },
-    { entry: { runs: ["run1", "run1", "run1"] } }, { entry: { base: 1 } }, { mask: 128 },
+    { entry: { runs: ["run1", "run1", "run1"] } }, { entry: { base: 1 } }, { basePixels: [128, 0, 0, 0] },
     { entry: { kit: { count: 1 } } }, { capture: { record: {} } }, { capture: { rectDeltas: [{ delta: 1 }] } },
     { capture: { facts: { rectsEqual: false } } }, { load: () => Buffer.alloc(1) },
   ]) assert.equal(probe(options).verdict.pass, false, JSON.stringify(options));
 });
 
-test("D-082 retains base differences and checks new v1.38 changes against the kit reference", () => {
-  const { c, verdict } = probe({ mask: 1, entry: { base: 1 }, v138: [100, 0, 4, 0] });
+test("D-082 retains base differences and checks new v1.38 changes against its own reference", () => {
+  const { c, verdict } = probe({ basePixels: [100, 0, 0, 0], entry: { base: 1 }, v138: [100, 0, 4, 0] });
   assert.equal(verdict.pass, true);
   assert.equal(c.svgAA.v138.count, 1);
-  assert.equal(probe({ mask: 1, entry: { base: 1 } }).verdict.pass, false);
+  assert.equal(probe({ basePixels: [100, 0, 0, 0], entry: { base: 1 } }).verdict.pass, false);
 });
 
 test("hosted parity counts only successful SVG checks as passed", async () => {
@@ -99,4 +99,81 @@ test("A136 projects the named child's stroke into device pixels after placement"
   const args = { root: ".graph", selectors: ["path.edge"], margin: 4, dpr: 2 };
   assert.deepEqual(svgBoxes(args, env), [{ left: 11, top: 10, right: 23, bottom: 17 }]);
   assert.throws(() => svgBoxes({ ...args, selectors: ["missing"] }, env), /missing/);
+});
+
+test("A156 admits exact A124 dimensions only when both evidence sources agree", () => {
+  const rectDeltas = [
+    { part: "edge", property: "x", v138: 96.24791717529297, kit: 295.70416259765625, delta: 199.45624542236328 },
+    { part: "edge", property: "width", v138: 52.541664123535156, kit: 52.54168701171875, delta: 0.00002288818359375 },
+    { part: "edge", property: "height", v138: 168.13336181640625, kit: 148.73333740234375, delta: -19.4000244140625 },
+    { part: "endpointBody", property: "x", v138: 133.83541870117188, kit: 119.89167022705078, delta: -13.943748474121094 },
+  ];
+  const differences = rectDeltas.slice(1, 3).map(({ delta, ...value }) => value);
+  const allow = differences.map(d => ({ ...d, ruling: "Analyst A124 dimension" }));
+  const facts = { valuesEqual: false, rectsEqual: false, rectDifferences: ["edge", "endpointBody"] };
+  const capture = { differences, facts, rectDeltas };
+  const entry = { rectDeltas };
+  assert.equal(probe({ allow, entry, capture }).verdict.pass, true);
+  assert.equal(probe({ allow: allow.slice(1), entry, capture }).verdict.pass, false);
+  const altered = [{ ...differences[0], kit: 60 }, differences[1]];
+  assert.equal(probe({ allow: altered.map(d => ({ ...d, ruling: "Analyst A124 dimension" })),
+    entry, capture: { ...capture, differences: altered } }).verdict.pass, false);
+});
+
+test("D-082 replaces just the listed pin for the measured profile", () => {
+  const pin = { id: "a124-profile", ruling: "Analyst A124", state: "default",
+    pixels: { "w412-dpr1-s1.15": { kitSize: "4x1", v138Size: "4x1", kitSha256: "a".repeat(64), changed: 0 } } };
+  const entry = { replaces: pin.id };
+  assert.equal(probe({ entry, allow: [pin] }).verdict.pass, true);
+  assert.equal(probe({ entry, allow: [pin, { ...pin, id: "unrelated" }] }).verdict.pass, false);
+  assert.equal(probe({ entry, allow: [] }).verdict.pass, false);
+  assert.equal(probe({ entry, allow: [pin], kit: [0, 6, 0, 0] }).verdict.pass, false);
+});
+
+test("A136 half-stroke follows the SVG transform, except non-scaling strokes", async () => {
+  const { svgBoxes } = await import("../scripts/tooling/parity-svg-aa.mjs");
+  const node = { getBoundingClientRect: () => ({ left: 9, right: 15, top: 9, bottom: 15 }),
+    getScreenCTM: () => ({ a: 0, b: 2, c: -2, d: 0 }) };
+  const root = { getBoundingClientRect: () => ({ left: 0, top: 0 }), querySelectorAll: () => [node] };
+  const style = { stroke: "currentColor", strokeWidth: "2px" };
+  const env = { document: { querySelector: () => root }, isSvg: () => true, getComputedStyle: () => style };
+  const args = { root: ".graph", selectors: ["path.edge"], margin: 0, dpr: 1 };
+  assert.deepEqual(svgBoxes(args, env), [{ left: 7, top: 7, right: 17, bottom: 17 }]);
+  style.vectorEffect = "non-scaling-stroke";
+  assert.deepEqual(svgBoxes(args, env), [{ left: 8, top: 8, right: 16, bottom: 16 }]);
+});
+
+test("A159 a marked base cannot hide a change outside the named child", () => {
+  const entry = { base: 1, kit: { count: 0, delta: 0 }, v138: { count: 0, delta: 0 } };
+  const load = name => name.endsWith(".rgba.gz") ? gzipSync(image([0, 0, 0, 0])) :
+    name.endsWith(".png") ? png([2, 0, 0, 0]) : Buffer.from([1]);
+  const run = n => probe({ entry, load, kit: [0, 0, 0, 0], v138: [n, 0, 0, 0] });
+  assert.equal(run(2).verdict.pass, true);
+  assert.equal(run(255).verdict.pass, false);
+});
+
+test("A162 badge changes have independent hard limits on two graph profiles only", () => {
+  const badge = { left: 0, top: 0, right: 4, bottom: 1, badge: true };
+  const record = { kit: { svgBoxes: [box, badge] }, v138: { svgBoxes: [box, badge] } };
+  const check = (touch, kit, scale = 2) => probe({
+    testKey: "j3graph/default/w412" + (touch ? "-touch" : "") + "-dpr1-s" + scale,
+    capture: { profile: { ...profile, scale, touch }, record }, kit, v138: [0, 0, 0, 0],
+    entry: { badge: touch ? "Working" : "Review", kit: touch ? cap : { count: 0, delta: 0 },
+      selectors: touch ? ["svg path"] : [], v138: { count: 0, delta: 0 } },
+  });
+  assert.equal(check(false, [1, 0, 0, 0]).verdict.pass, true);
+  assert.equal(check(false, [1, 0, 0, 1]).verdict.pass, false);
+  assert.equal(check(true, [1, 5, 0, 1]).verdict.pass, true);
+  assert.equal(check(true, [2, 5, 0, 0]).verdict.pass, false);
+  assert.equal(check(true, [0, 5, 1, 0]).verdict.pass, false);
+  assert.equal(check(true, [1, 0, 0, 0], 1.15).verdict.pass, false);
+});
+
+test("D-082 registry rejects orphaned components, states and profiles", async () => {
+  const { validateSvgKeys } = await import("../scripts/tooling/parity-svg-aa.mjs");
+  assert.doesNotThrow(() => validateSvgKeys({ [key]: {} }));
+  for (const bad of ["j3grap/default/w412-dpr1-s1.15", "j3graph/defalt/w412-dpr1-s1.15",
+    "j3graph/default/w412-dpr2-s1.15", "j3graph/default/w412-touch-dpr1-s1.115"]) {
+    assert.throws(() => validateSvgKeys({ [bad]: {} }), /D-082/);
+  }
 });

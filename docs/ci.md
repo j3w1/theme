@@ -161,14 +161,17 @@ The parity browser uses `--disable-skia-runtime-opts` for both pages and records
 
 D-082 applies only to entries in `packages/ui/tests/parity/d082/captures.json`, keyed by component,
 state and profile. The fixture stem joins those three names with underscores. Each `.rgba.gz` contains
-the kit reference in row-major RGBA order. Its `.bin` partner packs the original difference mask
-least-significant bit first, with zero padding. The kit reference supplies the original colour on
-both sides wherever the mask is clear. Marked pixels keep their existing cause. No v1.38 colours
-are stored. Missing or malformed fixtures fail the comparison, including at zero changed pixels.
+the kit reference in row-major RGBA order. Each corresponding v1.38 PNG is a named reference crop
+under `references/d082/`, covered by D-004. The list records the designated hosted run and the runs
+used to calculate the limits. Missing or malformed fixtures fail the comparison, even at zero changed
+pixels. The optional `replaces` field names the exact superseded pixel entry for that profile only.
 
 The tool checks exact ruled value differences and the recorded geometry before accepting variation.
 A156 requires every recorded A124 rect delta to match on the four affected graph profiles.
 Other profiles require equal rects. Both pages supply the named SVG child bounds after placement.
+A162 separately limits the two graph badge regions at width 412 and scale 2. The pointer case
+allows one changed kit pixel and the touch case allows two, each at most one channel step.
+The touch glyph retains its own count and channel limits. Changes outside both regions fail.
 The report labels a successful comparison `svg-aa-bounded` and shows the count and maximum channel
 delta per side along with the runner class. The raw image upload rules remain unchanged.
 

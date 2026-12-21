@@ -2065,12 +2065,17 @@ function equalRectsEvidenceProblem(item) {
  * Resolves exact A117 #4 ruled value-only entries for a list of value differences on one capture.
  * Returns { indices, allowed } when every difference has a matching exact A-number ruled value-only entry, else null.
  */
-function resolveExactRuledValues(differences, allow, kinds, capture) {
+function resolveExactRuledValues(differences, allow, kinds, capture, ruledRects = []) {
   const indices = [];
   const allowed = [];
   for (const difference of differences) {
     if (!hasOnlyKeys(difference, DIFF_KEYS)) return null;
-    const index = allow.findIndex((entry, i) => kinds[i] === "value" && isExactRuledValueEntry(entry, difference) && applies(entry, capture));
+    const dimension = ["width", "height"].includes(difference.property) && ruledRects.some(r =>
+      r.part === difference.part && r.property === difference.property &&
+      r.v138 === difference.v138 && r.kit === difference.kit && r.delta === r.kit - r.v138);
+    const index = allow.findIndex((entry, i) => kinds[i] === "value" && applies(entry, capture) &&
+      (dimension ? /\bA124\b/.test(entry.ruling) && entry.v138 === difference.v138 &&
+        entry.kit === difference.kit && valueMatches(entry, difference) : isExactRuledValueEntry(entry, difference)));
     if (index < 0) return null;
     indices.push(index);
     allowed.push({ ...difference, ruling: allow[index].ruling });
@@ -2464,9 +2469,18 @@ export function judge(captures, allow, statesRun, options = {}) {
     if (svgKey && Object.hasOwn(list, svgKey)) {
       // D-082 replaces only the pixel pin. All underlying value rulings must still match exactly.
       try {
-        const values = resolveExactRuledValues(capture.differences, safeAllow, kinds, capture);
+        const row = list[svgKey];
+        const values = resolveExactRuledValues(capture.differences, safeAllow, kinds, capture, row.rectDeltas);
         if (!values || capture.unexpected.length) throw new Error("D-082 unruled value difference");
-        const stats = checkSvgAA(svgKey, list[svgKey], capture, images?.get(capture), runnerClass, options.readFixture);
+        const stats = checkSvgAA(svgKey, row, capture, images?.get(capture), runnerClass, options.readFixture);
+        if (row.replaces !== undefined) {
+          const name = profileName(capture.profile);
+          const index = safeAllow.findIndex((entry, i) => kinds[i] === "pixels" && entry.id === row.replaces &&
+            entry.state === capture.state && applies(entry, capture) && Object.hasOwn(entry.pixels ?? {}, name));
+          if (index < 0 || typeof row.replaces !== "string" || !row.replaces) throw new Error("D-082 missing superseded pin");
+          used.add(index);
+          usedPins.add(`${index} ${name}`);
+        }
         capture.allowed = values.allowed;
         for (const index of values.indices) used.add(index);
         capture.svgAA = stats;
