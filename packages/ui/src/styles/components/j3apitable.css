@@ -1,4 +1,4 @@
-/* J3ApiTable: scrollable 3-column API/contract table that stacks rows cleanly under 600 px (v1.38 docs-kit.js:43-51). */
+/* J3ApiTable: scrollable 3-column API/contract table that stacks rows cleanly under 600 px (v1.38 docs-kit). */
 @layer j3.components {
   .j3-api-table-rail {
     display: block;
@@ -22,12 +22,13 @@
     width: 100%;
     color: var(--color-v5-text);
     background-color: var(--color-v5-canvas);
+    font-family: var(--v5-type-mono);
     font-size: calc(0.923077rem * 0.8125);
     line-height: calc(1.384615rem * 0.8125);
   }
 
-  .j3-api-table-head,
-  .j3-api-table-row {
+  .j3-api-table > .j3-api-table-head,
+  .j3-api-table > .j3-api-table-row {
     display: grid;
     grid-column: 1 / -1;
     grid-template-columns: subgrid;
@@ -38,14 +39,14 @@
     align-items: stretch;
   }
 
-  .j3-api-table-head {
+  .j3-api-table > .j3-api-table-head {
     position: relative;
     line-height: calc(1.230769rem * 0.8125);
     border-bottom: var(--v5-size-hair) solid var(--color-v5-line);
     color: var(--color-v5-subtle);
   }
 
-  .j3-api-table-head > span {
+  .j3-api-table > .j3-api-table-head > span {
     position: relative;
     display: flex;
     align-items: center;
@@ -54,7 +55,7 @@
     background-color: var(--color-v5-canvas);
   }
 
-  .j3-api-table-head > span + span::before {
+  .j3-api-table > .j3-api-table-head > span + span::before {
     content: "";
     position: absolute;
     inset-inline-start: -1.5px;
@@ -72,16 +73,16 @@
     z-index: 2;
   }
 
-  .j3-api-table-row {
+  .j3-api-table > .j3-api-table-row {
     background-color: var(--color-v5-canvas);
   }
 
-  .j3-api-table-row:nth-of-type(even),
-  .j3-api-table-row:nth-of-type(even) > .j3-api-table-name {
+  .j3-api-table > .j3-api-table-row:nth-of-type(even),
+  .j3-api-table > .j3-api-table-row:nth-of-type(even) > .j3-api-table-name {
     background-color: var(--color-v5-zebra);
   }
 
-  .j3-api-table-name {
+  .j3-api-table > .j3-api-table-row > .j3-api-table-name {
     position: sticky;
     left: 0;
     z-index: 1;
@@ -99,7 +100,7 @@
     white-space: nowrap;
   }
 
-  .j3-api-table-type {
+  .j3-api-table > .j3-api-table-row > .j3-api-table-type {
     display: block;
     align-self: center;
     padding: var(--v5-size-space-6) var(--v5-size-space-12);
@@ -108,7 +109,7 @@
     overflow-wrap: anywhere;
   }
 
-  .j3-api-table-note {
+  .j3-api-table > .j3-api-table-row > .j3-api-table-note {
     display: block;
     align-self: center;
     padding: var(--v5-size-space-6) var(--v5-size-space-12);
@@ -121,7 +122,7 @@
     overflow-wrap: anywhere;
   }
 
-  .j3-api-table-note:empty {
+  .j3-api-table > .j3-api-table-row > .j3-api-table-note:empty {
     display: block;
   }
 
@@ -138,11 +139,11 @@
       width: 100%;
     }
 
-    .j3-api-table-head {
+    .j3-api-table > .j3-api-table-head {
       display: none;
     }
 
-    .j3-api-table-row {
+    .j3-api-table > .j3-api-table-row {
       display: flex;
       flex-wrap: wrap;
       align-items: baseline;
@@ -152,7 +153,7 @@
       width: 100%;
     }
 
-    .j3-api-table-row > * {
+    .j3-api-table > .j3-api-table-row > * {
       flex: 0 1 auto;
       align-self: auto;
       min-width: 0;
@@ -162,18 +163,18 @@
       overflow-wrap: anywhere;
     }
 
-    .j3-api-table-name {
+    .j3-api-table > .j3-api-table-row > .j3-api-table-name {
       position: relative;
       display: inline-flex;
       align-items: center;
       padding: 0 var(--v5-size-space-4);
     }
 
-    .j3-api-table-type {
+    .j3-api-table > .j3-api-table-row > .j3-api-table-type {
       padding: 0;
     }
 
-    .j3-api-table-note {
+    .j3-api-table > .j3-api-table-row > .j3-api-table-note {
       flex: 1 0 100%;
       padding: 0;
     }

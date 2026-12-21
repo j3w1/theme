@@ -2144,6 +2144,145 @@ Import from `@j3w1/ui/docs`.
 | --- | --- |
 | `toggle` | `shown: boolean` |
 
+## J3DocsSearch
+
+Import from `@j3w1/ui/docs`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `items` | `readonly J3CommandPaletteItem[]` | No | — |
+| `open` | `boolean` | No | — |
+| `title` | `string` | No | `"Search docs"` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `item` | `scope: { item: J3CommandPaletteItem }` |
+
+| Event | Payload |
+| --- | --- |
+| `update:open` | `open: boolean` |
+| `select` | `item: J3CommandPaletteItem` |
+
+## J3VersionSwitch
+
+Import from `@j3w1/ui/docs`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | No | — |
+| `options` | `readonly J3VersionOption[]` | No | — |
+| `open` | `boolean` | No | — |
+| `disabled` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `option` | `scope: { option: J3VersionOptionObject; disabled: boolean }` |
+
+| Event | Payload |
+| --- | --- |
+| `select` | `option: J3VersionOptionObject` |
+| `update:open` | `open: boolean` |
+
+## J3PageActions
+
+Import from `@j3w1/ui/docs`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `text` | `string` | No | — |
+| `markdown` | `boolean` | No | `false` |
+| `editHref` | `string` | No | — |
+| `playground` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `toggle` | `markdown: boolean` |
+| `copy` | `text: string` |
+
+## J3DocsLayout
+
+Import from `@j3w1/ui/docs`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `wide` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `navigation` | — |
+| `default` | — |
+| `outline` | — |
+
+## J3DocsOutline
+
+Import from `@j3w1/ui/docs`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `items` | `readonly J3DocsOutlineItem[]` | No | — |
+| `active` | `string` | No | — |
+| `marker` | `J3DocsOutlineMarker` | No | — |
+| `prefix` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `extra` | — |
+
+| Event | Payload |
+| --- | --- |
+| `navigate` | `id: string` |
+
+## J3Pager
+
+Import from `@j3w1/ui/docs`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `previous` | `J3PagerLink` | No | — |
+| `next` | `J3PagerLink` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+## J3ApiTable
+
+Import from `@j3w1/ui/docs`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `name` | `string` | No | — |
+| `rows` | `readonly J3ApiTableRow[]` | No | — |
+| `contract` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+## J3DosAndDonts
+
+Import from `@j3w1/ui/docs`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `good` | `string` | No | — |
+| `bad` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+## J3Callout
+
+Import from `@j3w1/ui/docs`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `kind` | `"note" \| "tip" \| "warning" \| "danger" \| "error"` | No | `"note"` |
+| `title` | `string` | No | — |
+| `text` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+
 ## J3SkipLink
 
 Import from `@j3w1/ui`.

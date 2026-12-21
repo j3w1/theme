@@ -76,16 +76,16 @@ export interface J3DocsOutlineSlots {
 }
 
 export const docsOutlineDefaults = {
-  items: () => [] as readonly J3DocsOutlineItem[],
+  items: undefined,
   active: undefined,
   marker: undefined,
   prefix: undefined,
   selectable: undefined,
-} as const;
+} as const satisfies Partial<J3DocsOutlineProps>;
 
 export const docsOutlineMetadata = {
   props: {
-    items: { required: false, type: "readonly J3DocsOutlineItem[]", default: "[]" },
+    items: { required: false, type: "readonly J3DocsOutlineItem[]" },
     active: { required: false, type: "string" },
     marker: { required: false, type: "J3DocsOutlineMarker" },
     prefix: { required: false, type: "string" },
@@ -150,15 +150,15 @@ export interface J3ApiTableProps {
 
 export const apiTableDefaults = {
   name: undefined,
-  rows: () => [] as readonly J3ApiTableRow[],
+  rows: undefined,
   contract: false,
   selectable: undefined,
-} as const;
+} as const satisfies Partial<J3ApiTableProps>;
 
 export const apiTableMetadata = {
   props: {
     name: { required: false, type: "string" },
-    rows: { required: false, type: "readonly J3ApiTableRow[]", default: "[]" },
+    rows: { required: false, type: "readonly J3ApiTableRow[]" },
     contract: { required: false, type: "boolean", default: apiTableDefaults.contract },
     selectable: { required: false, type: 'boolean | "all"' },
   },

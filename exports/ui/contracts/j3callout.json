@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "package": {
+    "name": "@j3w1/ui",
+    "version": "5.0.0-alpha.0"
+  },
+  "version": "5.0.0-alpha.0",
+  "component": {
+    "id": "j3callout",
+    "name": "J3Callout",
+    "import": "@j3w1/ui/docs",
+    "group": "Docs kit > Page content",
+    "props": {
+      "kind": {
+        "type": "\"note\" | \"tip\" | \"warning\" | \"danger\" | \"error\"",
+        "required": false,
+        "default": "note"
+      },
+      "title": {
+        "type": "string",
+        "required": false
+      },
+      "text": {
+        "type": "string",
+        "required": false
+      },
+      "selectable": {
+        "type": "boolean | \"all\"",
+        "required": false
+      }
+    },
+    "slots": {
+      "default": {
+        "props": []
+      }
+    },
+    "events": {},
+    "methods": {},
+    "tokens": [
+      "--color-v5-canvas",
+      "--color-v5-danger",
+      "--color-v5-gold",
+      "--color-v5-green",
+      "--color-v5-rose",
+      "--color-v5-sky",
+      "--v5-size-hair",
+      "--v5-size-space-12",
+      "--v5-size-space-4",
+      "--v5-size-space-8",
+      "--v5-type-font-ui",
+      "--v5-type-mono"
+    ],
+    "purpose": "Give a note, tip, warning or error its own glyph and tone.",
+    "usage": "Use a warning when readers can prevent a problem. Give them the next step.",
+    "onPhones": "The glyph and title precede a wrapping message in the reading column.",
+    "doAndDont": {
+      "do": [],
+      "dont": []
+    },
+    "states": [
+      "Tip",
+      "Error"
+    ],
+    "related": [
+      "j3pageactions",
+      "j3exampleframe",
+      "j3apitable"
+    ],
+    "change": null,
+    "keyboard": "The layout adds no tab stop. Its children keep their own keyboard behavior and source order.",
+    "accessibility": "Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components. Renders a J3Prose callout block (8 12 px padding, 4 px grid gap) tinted at 8 % tone over v5 canvas with a 30 % tone border, v5 rose body copy, and a bold inline-flex title pairing a 14 px J3Icon glyph with the tone label or custom title (note: sky/note, tip: green/idea, warning: gold/warning, danger and error: danger/close). Unknown kinds fall back safely to note; the default slot replaces the plain text prop. Selection follows the provider, defaults to on for content, and scopes overrides to descendants.",
+    "docsUrl": "https://j3w1.github.io/theme/components/j3callout/",
+    "markdownUrl": "https://j3w1.github.io/theme/components/j3callout.md"
+  }
+}

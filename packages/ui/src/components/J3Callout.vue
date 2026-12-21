@@ -35,16 +35,19 @@ const KIND_META: Record<J3CalloutKind, { tone: "note" | "tip" | "warning" | "dan
 };
 
 const meta = computed(() => KIND_META[props.kind] ?? KIND_META.note);
+const calloutAttrs = computed<Record<string, unknown>>(() => ({
+  "data-j3-cmp": "J3Callout",
+  "data-kind": meta.value.tone,
+  "data-j3-selectable": String(resolvedSelectable.value),
+}));
 </script>
 
 <template>
   <J3Prose
     as="div"
     :class="['j3-callout', `j3-callout--${meta.tone}`]"
-    data-j3-cmp="J3Callout"
-    :data-kind="meta.tone"
-    :data-j3-selectable="String(resolvedSelectable)"
     :selectable="resolvedSelectable"
+    v-bind="calloutAttrs"
   >
     <strong class="j3-callout-title">
       <J3Icon :name="meta.icon" :size="14" class="j3-callout-glyph" :selectable="scopedSelection" />

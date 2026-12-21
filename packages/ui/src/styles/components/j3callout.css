@@ -1,4 +1,4 @@
-/* J3Callout: tinted note, tip, warning, and danger/error callout box (v1.38 docs-kit.js:55-58). */
+/* J3Callout: tinted note, tip, warning, and danger/error callout box (v1.38 docs-kit). */
 @layer j3.components {
   .j3-callout {
     --_j3-callout-ink: var(--color-v5-sky);

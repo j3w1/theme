@@ -113,5 +113,8 @@
 @import "./components/j3apitable.css";
 @import "./components/j3dosanddonts.css";
 @import "./components/j3callout.css";
+@import "./components/j3docssearch.css";
+@import "./components/j3versionswitch.css";
+@import "./components/j3pageactions.css";
 @import "./components/j3messagebubble.css";
 @import "./components/j3messagelist.css";

@@ -1,0 +1,95 @@
+import { expect, test } from "../../../../tests/browser/evidence-fixture.mjs";
+import { verification } from "../../../../tests/browser/verification.mjs";
+
+const V5 = {
+  focus: "rgb(229, 57, 53)",
+  green: "rgb(130, 217, 160)",
+  danger: "rgb(240, 113, 120)",
+  heading: "rgb(244, 238, 238)",
+};
+
+const fixture = async (page) => {
+  await page.goto("/tests/browser/harness.html");
+  await page.evaluate(() => import("/tests/browser/docs-kit.ts").then(() => undefined));
+  const root = page.locator("#docs-kit-fixture");
+  await expect(root.locator("#dk-outline a.j3-docs-outline-link").first()).toBeVisible();
+  return root;
+};
+
+test("C6-02 docs-kit base components render v5 styles, keyboard focus rings, and zero horizontal overflow", verification({
+  component: "j3docslayout,j3docsoutline,j3pager,j3apitable,j3dosanddonts,j3callout",
+  category: "keyboard",
+  states: ["default", "active-section", "tip", "error", "focus-visible"],
+  variants: ["desktop-1440", "narrow-412"],
+  note: "Chromium computed colours, J3DocsOutline keyboard Tab/click navigation and focus ring, J3Pager link focus ring, J3ApiTable desktop 3-col grid vs 412 phone card stacking, J3DosAndDonts tone colours, J3Callout tip/error tones, and zero horizontal overflow at both 1440 and 412.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+
+  // Zero horizontal overflow at current viewport (1440 on desktop project, 412 on narrow project).
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+
+  // J3DocsOutline keyboard focus ring and click navigation.
+  const firstOutlineLink = root.locator("#dk-outline a.j3-docs-outline-link").first();
+  const thirdOutlineLink = root.locator("#dk-outline a.j3-docs-outline-link").nth(2);
+  await page.evaluate(() => {
+    const anchor = document.body.insertBefore(document.createElement("span"), document.body.firstChild);
+    anchor.tabIndex = -1;
+    anchor.focus();
+    anchor.remove();
+  });
+  await page.keyboard.press("Tab");
+  await expect(firstOutlineLink).toBeFocused();
+  await expect(firstOutlineLink).toHaveCSS("outline-style", "solid");
+  await expect(firstOutlineLink).toHaveCSS("outline-color", V5.focus);
+  await expect(firstOutlineLink).toHaveCSS("outline-offset", "2px");
+
+  await thirdOutlineLink.click();
+  await expect(root.locator("#dk-last-nav")).toHaveText("api");
+  await expect(thirdOutlineLink).toHaveAttribute("aria-current", "location");
+
+  // J3DosAndDonts green/danger heading colours.
+  await expect(root.locator(".j3-dos-and-donts-do .j3-dos-and-donts-heading")).toHaveCSS("color", V5.green);
+  await expect(root.locator(".j3-dos-and-donts-dont .j3-dos-and-donts-heading")).toHaveCSS("color", V5.danger);
+
+  // J3Callout tip/error heading colours.
+  await expect(root.locator("#dk-callout-tip .j3-callout-title")).toHaveCSS("color", V5.green);
+  await expect(root.locator("#dk-callout-error .j3-callout-title")).toHaveCSS("color", V5.danger);
+
+  // J3ApiTable stacks cleanly on <=600 px viewports and renders 3-col header on desktop.
+  const width = page.viewportSize()?.width ?? 1440;
+  if (width <= 600) {
+    await expect(root.locator(".j3-api-table-head")).toBeHidden();
+  } else {
+    await expect(root.locator(".j3-api-table-head")).toBeVisible();
+  }
+
+  // J3Pager focus ring on keyboard Tab.
+  const prevLink = root.locator("#dk-pager a.j3-pager-prev");
+  await prevLink.focus();
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Tab");
+  await expect(prevLink).toBeFocused();
+  await expect(prevLink).toHaveCSS("outline-color", V5.focus);
+  await expect(prevLink).toHaveCSS("color", V5.heading);
+});
+
+test("C6-02 docs-kit base hydrates cleanly from SSR markup with zero mismatches", verification({
+  component: "j3docslayout,j3docsoutline,j3pager,j3apitable,j3dosanddonts,j3callout",
+  category: "ssr",
+  states: ["hydrated"],
+  variants: ["default"],
+  note: "Hydrates all six C6-02 components on top of server-rendered HTML with zero console errors or Vue hydration warnings.",
+}), async ({ page }) => {
+  const warnings = [];
+  page.on("console", (msg) => {
+    if (msg.type() === "error" || msg.type() === "warning") warnings.push(msg.text());
+  });
+  page.on("pageerror", (err) => warnings.push(String(err)));
+
+  await page.goto("/tests/browser/harness.html");
+  await page.evaluate(() => import("/tests/browser/docs-kit-ssr.ts").then(() => undefined));
+  await expect(page.locator('#docs-kit-ssr [data-j3-cmp="J3DocsLayout"]')).toBeVisible();
+  await expect(page.locator('#docs-kit-ssr [data-j3-cmp="J3Callout"]')).toBeVisible();
+  expect(warnings).toEqual([]);
+});

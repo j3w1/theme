@@ -53,7 +53,18 @@ import { J3PlatformMark } from "../../src/index";
 import { J3BarcodeLabel } from "../../src/index";
 // C6 components: one import statement each (C5/C6 coordinator).
 import { J3Code, J3CodeEditor, J3Diagnostics, J3DiffView, J3EditorSearch, J3JsonViewer, J3LogViewer, J3Terminal } from "../../src/index";
-import { J3ExampleFrame } from "../../src/docs";
+import {
+  J3ApiTable,
+  J3Callout,
+  J3DocsLayout,
+  J3DocsOutline,
+  J3DocsSearch,
+  J3DosAndDonts,
+  J3ExampleFrame,
+  J3PageActions,
+  J3Pager,
+  J3VersionSwitch,
+} from "../../src/docs";
 // C4 components: one import statement each (C4 coordinator).
 import { J3MessageBubble, J3MessageList } from "../../src/index";
 
@@ -375,6 +386,43 @@ createApp(() => [
     code: '<J3Status state="ok" label="Delivered" />',
     playground: "playground-j3status",
   }, () => h(J3Status, { state: "ok", label: "Delivered" }))),
+  box("J3DocsSearch", h(J3DocsSearch, {
+    title: "Search docs",
+    items: [{ label: "Tokens", group: "Foundations" }],
+  })),
+  box("J3VersionSwitch", h(J3VersionSwitch, {
+    label: "5.0.0",
+    options: [
+      { id: "current", label: "5.0 · current", checked: true },
+      { id: "previous", label: "4.0 · archive" },
+    ],
+  })),
+  box("J3PageActions", h(J3PageActions, {
+    text: "# Welcome",
+    editHref: "#focus-page-edit",
+    playground: "playground-j3status",
+  })),
+  box("J3DocsLayout", h(J3DocsLayout)),
+  box("J3DocsOutline", h(J3DocsOutline, {
+    items: [
+      { id: "usage", text: "Usage" },
+      { id: "api", text: "API" },
+    ],
+    active: "usage",
+    prefix: "focus-outline-",
+  })),
+  box("J3Pager", h(J3Pager, {
+    previous: { id: "focus-prev", label: "Getting started" },
+    next: { id: "focus-next", label: "Reference" },
+  })),
+  box("J3ApiTable", h("div", { style: "width: 240px" }, [
+    h(J3ApiTable, {
+      name: "Shipment",
+      rows: [["veryLongPropertyIdentifierNameForHorizontalScrollOverflowCheck", "string | undefined", "Public shipment reference."]],
+    }),
+  ])),
+  box("J3DosAndDonts", h(J3DosAndDonts, { good: "Use precise dates.", bad: "Avoid vague ETAs." })),
+  box("J3Callout", h(J3Callout, { kind: "tip", title: "Track", text: "Pin the container." })),
   // C4 components (C4 coordinator).
   box("J3MessageBubble", h(J3MessageBubble, {
     sender: "Ana",

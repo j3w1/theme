@@ -1,6 +1,6 @@
-/* J3DocsLayout: three-column docs layout (navigation, article prose, outline) collapsing to one column below 620 px (v1.38 docs-kit.js:8-10). */
+/* J3DocsLayout: three-column docs layout (navigation, article prose, outline) collapsing to one column below 620 px (v1.38 docs-kit). */
 @layer j3.components {
-  .j3-doc-layout {
+  .j3-docs-layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 2.5fr) minmax(0, 1fr);
     gap: var(--v5-size-space-16);
@@ -14,28 +14,28 @@
     line-height: var(--v5-type-leading-reading);
   }
 
-  .j3-doc-layout > .j3-doc-layout-nav {
+  .j3-docs-layout > .j3-docs-layout-nav {
     display: block;
     min-width: 0;
     color: var(--color-v5-subtle);
   }
 
-  .j3-doc-layout > .j3-prose,
-  .j3-doc-layout > .j3-doc-layout-content {
+  .j3-docs-layout > .j3-prose,
+  .j3-docs-layout > .j3-docs-layout-content {
     min-width: 0;
   }
 
-  .j3-doc-layout > .j3-prose h4 {
+  .j3-docs-layout > .j3-prose h4 {
     margin: 0 0 var(--v5-size-space-6);
   }
 
-  .j3-doc-layout > .j3-doc-layout-outline {
+  .j3-docs-layout > .j3-docs-layout-outline {
     display: block;
     min-width: 0;
   }
 
   @media (max-width: 620px) {
-    .j3-doc-layout {
+    .j3-docs-layout {
       grid-template-columns: minmax(0, 1fr);
       gap: var(--v5-size-space-8);
     }

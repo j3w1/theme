@@ -152,11 +152,29 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3JsonViewer: 20 * 1024, // measured 18510 B local / 18674 B hosted CI 50674392011 (18595 B baseline 50670373425; 20 KiB = 20480 B limit; composes J3CopyButton -> J3Button + J3Icon + J3ScrollArea)
   J3Diagnostics: 3 * 1024, // measured 2366 B local / 2402 B hosted CI 50674392011 (2402 B baseline 50670373425)
   J3ExampleFrame: 23 * 1024, // measured 21084 B CI from @j3w1/ui/docs (+10 % = 23193 B, next KiB; includes J3Code, J3Button, J3Icon, J3CopyButton and J3ScrollArea)
+  J3DocsSearch: 20 * 1024, // measured 18256 B hosted CI 156695998417 from @j3w1/ui/docs (+10 % = 20082 B, next KiB; includes J3CommandPalette, J3Button, J3Kbd, J3Icon and J3ScrollArea)
+  J3VersionSwitch: 23 * 1024, // measured 21140 B hosted CI 156695998417 from @j3w1/ui/docs (+10 % = 23254 B, next KiB; includes J3Menu -> J3Popover, J3Button, J3Icon, J3Kbd and J3ScrollArea)
+  J3PageActions: 25 * 1024, // measured 23071 B hosted CI 156695998417 from @j3w1/ui/docs (+10 % = 25379 B, next KiB; includes J3CopyButton, J3Button, J3Icon and J3Menu overflow)
+  J3DocsLayout: 26 * 1024, // provisional ceiling before first hosted clean-install-proof measurement (composes J3Prose)
+  J3DocsOutline: 10 * 1024, // provisional ceiling before first hosted clean-install-proof measurement (composes J3ScrollArea)
+  J3Pager: 4 * 1024, // provisional ceiling before first hosted clean-install-proof measurement
+  J3ApiTable: 28 * 1024, // provisional ceiling before first hosted clean-install-proof measurement (composes J3ScrollArea and J3Prose)
+  J3DosAndDonts: 26 * 1024, // provisional ceiling before first hosted clean-install-proof measurement (composes J3Prose)
+  J3Callout: 28 * 1024, // provisional ceiling before first hosted clean-install-proof measurement (composes J3Prose and J3Icon)
 };
 
 // Components exported from an optional subpath instead of the main @j3w1/ui entry (e.g. docs kit).
 export const SUBPATH_EXPORTS = {
   J3ExampleFrame: "docs",
+  J3DocsSearch: "docs",
+  J3VersionSwitch: "docs",
+  J3PageActions: "docs",
+  J3DocsLayout: "docs",
+  J3DocsOutline: "docs",
+  J3Pager: "docs",
+  J3ApiTable: "docs",
+  J3DosAndDonts: "docs",
+  J3Callout: "docs",
 };
 
 const COMPACT_DENSITY = {
@@ -705,7 +723,18 @@ export default defineConfig({
     `<script setup lang="ts">
 import { ref } from "vue";
 import { J3Button, J3Provider, J3Status } from "@j3w1/ui";
-import { J3ExampleFrame } from "@j3w1/ui/docs";
+import {
+  J3ApiTable,
+  J3Callout,
+  J3DocsLayout,
+  J3DocsOutline,
+  J3DocsSearch,
+  J3DosAndDonts,
+  J3ExampleFrame,
+  J3PageActions,
+  J3Pager,
+  J3VersionSwitch,
+} from "@j3w1/ui/docs";
 import GlobalUsage from "./GlobalUsage.vue";
 
 const count = ref(0);
@@ -723,6 +752,17 @@ function onSave(): void {
     >
       <J3Status state="ok" label="Delivered" />
     </J3ExampleFrame>
+    <J3DocsSearch :items="[{ label: 'Tokens', group: 'Foundations' }]" title="Search docs" />
+    <J3VersionSwitch label="5.0.0" :options="[{ id: 'current', label: '5.0 · current', checked: true }]" />
+    <J3PageActions text="# Welcome" edit-href="https://github.com/j3w1/theme/edit/v5/README.md" playground="playground-j3status" />
+    <J3DocsLayout>
+      <template #navigation>Portlight</template>
+      <J3Callout kind="tip" title="Track" text="Pin the container." />
+      <J3DosAndDonts good="Use precise dates." bad="Avoid vague ETAs." />
+      <J3ApiTable name="Shipment" :rows="[['reference', 'string', 'Public reference.']]" />
+      <J3Pager :previous="{ id: 'start', label: 'Start' }" :next="{ id: 'api', label: 'API' }" />
+      <template #outline><J3DocsOutline :items="[{ id: 'start', text: 'Start' }]" active="start" /></template>
+    </J3DocsLayout>
     <div data-density="comfortable" data-test="comfortable-zone">
       <GlobalUsage />
     </div>
@@ -828,7 +868,42 @@ import type { J3EditorSearchMode, J3EditorSearchProps } from "@j3w1/ui";
 import type { J3LogLevel, J3LogViewerItem, J3LogViewerProps } from "@j3w1/ui";
 import type { J3JsonSelectPayload, J3JsonViewerProps } from "@j3w1/ui";
 import type { J3DiagnosticItem, J3DiagnosticsProps, J3DiagnosticState } from "@j3w1/ui";
-import { J3ExampleFrame, type J3ExampleFrameEvents, type J3ExampleFrameProps, type J3ExampleFrameSlots } from "@j3w1/ui/docs";
+import {
+  J3ApiTable,
+  J3Callout,
+  J3DocsLayout,
+  J3DocsOutline,
+  J3DocsSearch,
+  J3DosAndDonts,
+  J3ExampleFrame,
+  J3PageActions,
+  J3Pager,
+  J3VersionSwitch,
+  type J3ApiTableProps,
+  type J3ApiTableRow,
+  type J3CalloutKind,
+  type J3CalloutProps,
+  type J3DocsLayoutProps,
+  type J3DocsOutlineItem,
+  type J3DocsOutlineProps,
+  type J3DosAndDontsProps,
+  type J3PagerLink,
+  type J3PagerProps,
+  type J3DocsSearchEvents,
+  type J3DocsSearchProps,
+  type J3DocsSearchSlots,
+  type J3ExampleFrameEvents,
+  type J3ExampleFrameProps,
+  type J3ExampleFrameSlots,
+  type J3PageActionsEvents,
+  type J3PageActionsProps,
+  type J3PageActionsSlots,
+  type J3VersionOption,
+  type J3VersionOptionObject,
+  type J3VersionSwitchEvents,
+  type J3VersionSwitchProps,
+  type J3VersionSwitchSlots,
+} from "@j3w1/ui/docs";
 // C4 components: one import type statement each (C4 coordinator).
 import type { J3MessageBubbleProps, J3MessageBubbleState, J3MessagePosition } from "@j3w1/ui";
 import type { J3MessageItem, J3MessageListProps } from "@j3w1/ui";
@@ -1278,6 +1353,41 @@ export type ExampleFrameEvents = J3ExampleFrameEvents;
 export type ExampleFrameSlots = J3ExampleFrameSlots;
 // @ts-expect-error J3ExampleFrame expanded is a boolean.
 export const invalidExampleFrameExpanded: J3ExampleFrameProps = { expanded: "yes" };
+export const docsSearchComponent = J3DocsSearch;
+export const docsSearchProps: J3DocsSearchProps = { items: [{ label: "Tokens", group: "Foundations" }], open: false, title: "Search docs", selectable: false };
+export type DocsSearchCheck = [J3DocsSearchEvents, J3DocsSearchSlots];
+// @ts-expect-error J3DocsSearch open is a boolean.
+export const invalidDocsSearchOpen: J3DocsSearchProps = { open: "yes" };
+export const versionSwitchComponent = J3VersionSwitch;
+export const versionOptionObject: J3VersionOptionObject = { id: "current", label: "5.0 · current", checked: true };
+export const versionOptionEntry: J3VersionOption = versionOptionObject;
+export const versionSwitchProps: J3VersionSwitchProps = { label: "5.0.0", options: [versionOptionEntry, "4.0.0"], open: false, disabled: false, selectable: false };
+export type VersionSwitchCheck = [J3VersionSwitchEvents, J3VersionSwitchSlots];
+// @ts-expect-error J3VersionSwitch disabled is a boolean.
+export const invalidVersionSwitchDisabled: J3VersionSwitchProps = { disabled: "yes" };
+export const pageActionsComponent = J3PageActions;
+export const pageActionsProps: J3PageActionsProps = { text: "# Welcome", markdown: false, editHref: "https://github.com/j3w1/theme/edit/v5/README.md", playground: "playground-j3status", selectable: false };
+export type PageActionsCheck = [J3PageActionsEvents, J3PageActionsSlots];
+// @ts-expect-error J3PageActions markdown is a boolean.
+export const invalidPageActionsMarkdown: J3PageActionsProps = { markdown: "yes" };
+export const docsLayoutComponent = J3DocsLayout;
+export const docsLayoutProps: J3DocsLayoutProps = { wide: true, selectable: "all" };
+export const docsOutlineComponent = J3DocsOutline;
+export const docsOutlineItem: J3DocsOutlineItem = { id: "usage", text: "Usage" };
+export const docsOutlineProps: J3DocsOutlineProps = { items: [docsOutlineItem], active: "usage", marker: { top: 0, height: 24 }, prefix: "doc-", selectable: false };
+export const pagerComponent = J3Pager;
+export const pagerLink: J3PagerLink = { id: "start", label: "Getting started" };
+export const pagerProps: J3PagerProps = { previous: pagerLink, next: { id: "api", label: "API" }, selectable: true };
+export const apiTableComponent = J3ApiTable;
+export const apiTableRow: J3ApiTableRow = ["reference", "string", "Public shipment reference."];
+export const apiTableProps: J3ApiTableProps = { name: "Shipment", rows: [apiTableRow], contract: false, selectable: true };
+export const dosAndDontsComponent = J3DosAndDonts;
+export const dosAndDontsProps: J3DosAndDontsProps = { good: "Give a precise ETA.", bad: "Avoid vague estimates.", selectable: true };
+export const calloutComponent = J3Callout;
+export const calloutKind: J3CalloutKind = "tip";
+export const calloutProps: J3CalloutProps = { kind: calloutKind, title: "Track", text: "Pin the container.", selectable: "all" };
+// @ts-expect-error J3Callout kind is a closed list.
+export const invalidCalloutKind: J3CalloutProps = { kind: "info" };
 // C4 components: props checks (C4 coordinator).
 export const messagePosition: J3MessagePosition = "first";
 export const messageBubbleState: J3MessageBubbleState = "read";

@@ -624,6 +624,7 @@
         "--color-v5-danger",
         "--color-v5-disabled-border",
         "--color-v5-focus",
+        "--color-v5-green",
         "--color-v5-heading",
         "--color-v5-hint",
         "--color-v5-hover",
@@ -654,8 +655,11 @@
         "--v5-size-control-padding",
         "--v5-size-hair",
         "--v5-size-space-6",
+        "--v5-size-space-8",
         "--v5-state-disabled-opacity",
-        "--v5-type-font-ui"
+        "--v5-type-font-caption",
+        "--v5-type-font-ui",
+        "--v5-type-mono"
       ],
       "docsUrl": "https://j3w1.github.io/theme/components/j3button/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3button.md"
@@ -2105,20 +2109,28 @@
       "tokens": [
         "--color-v5-active",
         "--color-v5-bright",
+        "--color-v5-canvas",
         "--color-v5-code-surface",
         "--color-v5-danger",
         "--color-v5-edge",
+        "--color-v5-focus",
         "--color-v5-green",
         "--color-v5-hairline",
         "--color-v5-heading",
+        "--color-v5-line",
         "--color-v5-rose",
         "--color-v5-text",
         "--font-weight-regular",
+        "--v5-motion-motion-ease",
         "--v5-motion-motion-fast",
         "--v5-size-control-height",
+        "--v5-size-control-icon-gap",
         "--v5-size-hair",
         "--v5-size-space-6",
+        "--v5-size-space-8",
+        "--v5-type-font-caption",
         "--v5-type-font-panel",
+        "--v5-type-font-ui",
         "--v5-type-mono"
       ],
       "docsUrl": "https://j3w1.github.io/theme/components/j3copybutton/",
@@ -5034,6 +5046,7 @@
         "--color-v5-line",
         "--color-v5-muted",
         "--color-v5-selected",
+        "--color-v5-structure",
         "--color-v5-text",
         "--font-weight-bold",
         "--font-weight-regular",
@@ -5046,6 +5059,7 @@
         "--v5-size-option-inset",
         "--v5-size-space-2",
         "--v5-size-space-4",
+        "--v5-size-space-6",
         "--v5-size-space-8",
         "--v5-state-disabled-opacity",
         "--v5-type-font-caption",
@@ -10062,6 +10076,626 @@
       ],
       "docsUrl": "https://j3w1.github.io/theme/components/j3exampleframe/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3exampleframe.md"
+    },
+    {
+      "name": "J3DocsSearch",
+      "props": {
+        "items": {
+          "required": false,
+          "type": "readonly J3CommandPaletteItem[]"
+        },
+        "open": {
+          "required": false,
+          "type": "boolean"
+        },
+        "title": {
+          "required": false,
+          "type": "string",
+          "default": "Search docs"
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {
+        "item": {
+          "props": [
+            "scope: { item: J3CommandPaletteItem }"
+          ]
+        }
+      },
+      "events": {
+        "update:open": {
+          "payload": [
+            "open: boolean"
+          ]
+        },
+        "select": {
+          "payload": [
+            "item: J3CommandPaletteItem"
+          ]
+        }
+      },
+      "methods": {},
+      "keyboard": "Tab reaches the Search trigger button, and Ctrl+K or Cmd+K toggles J3CommandPalette from anywhere on the page. Enter or Space on the trigger opens J3CommandPalette and focuses its search combobox; ArrowUp, ArrowDown and Enter choose a result while Home and End move the query caret, and Escape closes the palette and restores focus to the opener (or the trigger when opened from the document body). The trigger draws J3Button's 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only.",
+      "accessibility": "Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components. Pairs a display: contents wrapper holding a 32 px secondary J3Button trigger (width min(220 px, 100 %), leading search icon, \"Search\" label and trailing quiet J3Kbd \"Ctrl K\" cap) with J3CommandPalette for searchable documentation entries. The trigger carries aria-label set to title (default \"Search docs\"), matching the palette dialog heading. open supports controlled v-model:open or uncontrolled internal state; select forwards the chosen entry while keeping the current page open until the caller navigates. Selection follows the provider and defaults to off for chrome.",
+      "purpose": "Find an app guide by its name or task.",
+      "usage": "Keep the current page open until the reader selects a result.",
+      "onPhones": "The search palette fills the screen with the query above scrollable results.",
+      "doAndDont": {
+        "do": [],
+        "dont": []
+      },
+      "states": [
+        "No entries"
+      ],
+      "related": [
+        "j3docslayout",
+        "j3docsoutline",
+        "j3versionswitch"
+      ],
+      "change": null,
+      "id": "j3docssearch",
+      "group": "Docs kit > Navigation",
+      "import": "@j3w1/ui/docs",
+      "tokens": [
+        "--v5-size-control-icon-gap",
+        "--v5-size-control-padding"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3docssearch/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3docssearch.md"
+    },
+    {
+      "name": "J3VersionSwitch",
+      "props": {
+        "label": {
+          "required": false,
+          "type": "string"
+        },
+        "options": {
+          "required": false,
+          "type": "readonly J3VersionOption[]"
+        },
+        "open": {
+          "required": false,
+          "type": "boolean"
+        },
+        "disabled": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {
+        "option": {
+          "props": [
+            "scope: { option: J3VersionOptionObject; disabled: boolean }"
+          ]
+        }
+      },
+      "events": {
+        "select": {
+          "payload": [
+            "option: J3VersionOptionObject"
+          ]
+        },
+        "update:open": {
+          "payload": [
+            "open: boolean"
+          ]
+        }
+      },
+      "methods": {},
+      "keyboard": "Tab reaches the version trigger button. Enter, Space, ArrowDown or ArrowUp opens the J3Menu popover (or bottom sheet on coarse pointers), Arrow keys move across releases, Enter or Space selects a release, and Escape closes the menu and restores focus to the trigger. The trigger draws J3Button's 1 px solid v5 focus ring 2 px outside its edge and menu items draw J3Menu's 1 px inset ring, on keyboard focus only.",
+      "accessibility": "Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components. Wraps J3Menu in a compact version-chip shell (min-height 18 px, 0 6 px padding, 1 px v5 line frame, v5 bright caption text) showing the active release label (falling back to \"Version\" when label is omitted so the trigger always has an accessible name) and listing available releases with optional id, href, disabled and checked flags. Unsafe href schemes, network-path URLs and raw C0/C1 control characters are stripped at the wrapper boundary before menu rendering or option-slot exposure, and checked releases append visually hidden \" (current version)\" text so current-release state is exposed independently of label text. select emits the normalized release option with its preserved id; open supports controlled v-model:open or uncontrolled state. Selection follows the provider and defaults to off for chrome.",
+      "purpose": "Choose a documentation release from a compact menu.",
+      "usage": "Show the current version in the trigger and label archived releases.",
+      "onPhones": "Choose another release from the bottom sheet.",
+      "doAndDont": {
+        "do": [],
+        "dont": []
+      },
+      "states": [
+        "Archive"
+      ],
+      "related": [
+        "j3docslayout",
+        "j3docsoutline",
+        "j3docssearch"
+      ],
+      "change": null,
+      "id": "j3versionswitch",
+      "group": "Docs kit > Navigation",
+      "import": "@j3w1/ui/docs",
+      "tokens": [
+        "--color-v5-bright",
+        "--color-v5-line",
+        "--color-v5-structure",
+        "--color-v5-text",
+        "--v5-size-hair",
+        "--v5-size-space-6",
+        "--v5-type-font-caption"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3versionswitch/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3versionswitch.md"
+    },
+    {
+      "name": "J3PageActions",
+      "props": {
+        "text": {
+          "required": false,
+          "type": "string"
+        },
+        "markdown": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "editHref": {
+          "required": false,
+          "type": "string"
+        },
+        "playground": {
+          "required": false,
+          "type": "string"
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {},
+      "events": {
+        "toggle": {
+          "payload": [
+            "markdown: boolean"
+          ]
+        },
+        "copy": {
+          "payload": [
+            "text: string"
+          ]
+        }
+      },
+      "methods": {},
+      "keyboard": "Tab reaches Copy page as Markdown, View as Markdown (or View page), and when present Edit on GitHub and Open in Playground in source order. Inside a narrow page-actions container (540 px or narrower), Edit on GitHub and Open in Playground move into the More page actions J3Menu button, which opens with Enter, Space, ArrowDown or ArrowUp and closes with Escape. Buttons draw J3Button's 1 px solid v5 focus ring 2 px outside their edge and links draw a 1 px solid v5 focus ring 2 px outside their edge, on keyboard focus only.",
+      "accessibility": "Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components. Composes J3CopyButton (24 px framed chip with show-label), a secondary J3Button toggle carrying aria-pressed for Markdown view (emitting toggle with the next boolean state and syncing with the markdown prop), an optional Edit on GitHub anchor and an optional Open in Playground anchor both validated against raw C0/C1 control characters, network paths and the shared safe URL allowlist (omitted when refused; external http(s) destinations open in a new tab with rel=\"noopener noreferrer\" and visually hidden \" (opens in new tab)\" text in both wide and narrow layouts, with the external arrow glyph shown on wide links), and a 24 x 24 px More page actions J3Menu revealed under @container page-actions (max-width: 540px). On coarse pointers (pointer: coarse), labels shorten to \"Copy Markdown\", \"Read Markdown\" and \"Playground\" while keeping Copy and Read visible. Reduced motion suppresses chip colour and border transitions. Selection follows the provider and defaults to off for chrome.",
+      "purpose": "Copy a page, read its Markdown or propose an edit.",
+      "usage": "Offer edit and playground links only when they have a destination.",
+      "onPhones": "Copy and Read stay visible. In a narrow header, the edit and Playground links move into the More menu.",
+      "doAndDont": {
+        "do": [],
+        "dont": []
+      },
+      "states": [
+        "Read only",
+        "Markdown open"
+      ],
+      "related": [
+        "j3exampleframe",
+        "j3apitable",
+        "j3dosanddonts"
+      ],
+      "change": null,
+      "id": "j3pageactions",
+      "group": "Docs kit > Page content",
+      "import": "@j3w1/ui/docs",
+      "tokens": [
+        "--color-v5-active",
+        "--color-v5-canvas",
+        "--color-v5-focus",
+        "--color-v5-green",
+        "--color-v5-heading",
+        "--color-v5-line",
+        "--color-v5-text",
+        "--font-weight-regular",
+        "--v5-motion-motion-ease",
+        "--v5-motion-motion-fast",
+        "--v5-size-control-icon-gap",
+        "--v5-size-hair",
+        "--v5-size-link-icon-gap",
+        "--v5-size-space-8",
+        "--v5-type-font-caption",
+        "--v5-type-font-ui",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3pageactions/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3pageactions.md"
+    },
+    {
+      "name": "J3DocsLayout",
+      "props": {
+        "wide": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {
+        "navigation": {
+          "props": []
+        },
+        "default": {
+          "props": []
+        },
+        "outline": {
+          "props": []
+        }
+      },
+      "events": {},
+      "methods": {},
+      "keyboard": "The layout adds no tab stop. Its children keep their own keyboard behavior and source order.",
+      "accessibility": "Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components. Arranges three regions in a CSS grid (1fr / 2.5fr / 1fr with 16 px gap, collapsing to one column with 8 px gap at 620 px and narrower): an <aside> navigation rail (falling back to \"Contents\"), the default article slot (falling back to a J3Prose \"Guide content\" block), and the outline slot (falling back to \"On this page\"). Setting wide adds j3-docs-layout--wide for wide-example reading areas. Selection follows the provider, defaults to on for content, and scopes overrides to descendants.",
+      "purpose": "Keep navigation, the current article and its outline together.",
+      "usage": "Place the article first in reading order on small screens. Give each rail a name.",
+      "onPhones": "Open the sidebar as a drawer. Contents replaces the right-hand outline.",
+      "doAndDont": {
+        "do": [],
+        "dont": []
+      },
+      "states": [
+        "Reading area"
+      ],
+      "related": [
+        "j3docsoutline",
+        "j3docssearch",
+        "j3versionswitch"
+      ],
+      "change": null,
+      "id": "j3docslayout",
+      "group": "Docs kit > Navigation",
+      "import": "@j3w1/ui/docs",
+      "tokens": [
+        "--color-v5-subtle",
+        "--color-v5-text",
+        "--v5-size-space-16",
+        "--v5-size-space-6",
+        "--v5-size-space-8",
+        "--v5-type-font-panel",
+        "--v5-type-leading-reading",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3docslayout/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3docslayout.md"
+    },
+    {
+      "name": "J3DocsOutline",
+      "props": {
+        "items": {
+          "required": false,
+          "type": "readonly J3DocsOutlineItem[]"
+        },
+        "active": {
+          "required": false,
+          "type": "string"
+        },
+        "marker": {
+          "required": false,
+          "type": "J3DocsOutlineMarker"
+        },
+        "prefix": {
+          "required": false,
+          "type": "string"
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {
+        "extra": {
+          "props": []
+        }
+      },
+      "events": {
+        "navigate": {
+          "payload": [
+            "id: string"
+          ]
+        }
+      },
+      "methods": {},
+      "keyboard": "Tab moves across the section links in document order. Enter follows the section anchor and emits navigate with the section id. Each link draws a 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only.",
+      "accessibility": "Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components. Wraps a named <nav aria-label=\"On this page\"> inside J3ScrollArea (label \"Section navigation\") with an \"On this page\" heading (11 px caption in v5 rose), a left-bordered section list (1 px v5 line), an optional finite-geometry active-section marker bar (2 px v5 active red, still under reduced motion), and an optional extra slot separated by a 1 px v5 line. The active section link carries data-active=\"true\", aria-current=\"location\", v5 hover fill, and v5 heading ink; unsafe href schemes, network paths and raw control characters are rejected. Selection follows the provider and defaults to on for content.",
+      "purpose": "Link to sections in a long article.",
+      "usage": "Use stable section ids and expose the active heading.",
+      "onPhones": "The Contents menu lists article sections in a bottom sheet.",
+      "doAndDont": {
+        "do": [],
+        "dont": []
+      },
+      "states": [
+        "Active section"
+      ],
+      "related": [
+        "j3docslayout",
+        "j3docssearch",
+        "j3versionswitch"
+      ],
+      "change": null,
+      "id": "j3docsoutline",
+      "group": "Docs kit > Navigation",
+      "import": "@j3w1/ui/docs",
+      "tokens": [
+        "--color-v5-active",
+        "--color-v5-focus",
+        "--color-v5-heading",
+        "--color-v5-hover",
+        "--color-v5-line",
+        "--color-v5-rose",
+        "--v5-motion-motion-ease",
+        "--v5-motion-motion-fast",
+        "--v5-size-hair",
+        "--v5-size-space-12",
+        "--v5-size-space-4",
+        "--v5-size-space-6",
+        "--v5-size-space-8",
+        "--v5-type-font-caption",
+        "--v5-type-font-ui",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3docsoutline/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3docsoutline.md"
+    },
+    {
+      "name": "J3Pager",
+      "props": {
+        "previous": {
+          "required": false,
+          "type": "J3PagerLink"
+        },
+        "next": {
+          "required": false,
+          "type": "J3PagerLink"
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {},
+      "events": {},
+      "methods": {},
+      "keyboard": "Tab moves across the Previous and Next destination links in source order. Enter follows the link. Each link draws a 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only.",
+      "accessibility": "Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components. Renders a named <nav aria-label=\"Previous and next page\"> in a two-column 12 px grid (collapsing to one column at 600 px and narrower) with Previous aligned to the start and Next aligned to the end. Each card uses a 1 px v5 line frame on v5 canvas with 8 12 px padding, a subtle caption direction label, and v5 text destination title (turning v5 active red border and v5 heading ink on hover, focus-visible and active). Missing ends leave an empty grid spacer on desktop (hidden on phones); destinations are validated against raw control characters, network paths and unsafe schemes. Selection follows the provider and defaults to on for content.",
+      "purpose": "Move between neighbouring pages in the reading order.",
+      "usage": "Omit whichever destination is missing at the start or end of a guide.",
+      "onPhones": "Previous and next destinations keep separate targets and wrap long titles.",
+      "doAndDont": {
+        "do": [],
+        "dont": []
+      },
+      "states": [
+        "First page",
+        "Last page"
+      ],
+      "related": [
+        "j3docslayout",
+        "j3docsoutline",
+        "j3docssearch"
+      ],
+      "change": null,
+      "id": "j3pager",
+      "group": "Docs kit > Navigation",
+      "import": "@j3w1/ui/docs",
+      "tokens": [
+        "--color-v5-active",
+        "--color-v5-canvas",
+        "--color-v5-focus",
+        "--color-v5-heading",
+        "--color-v5-line",
+        "--color-v5-subtle",
+        "--color-v5-text",
+        "--v5-motion-motion-ease",
+        "--v5-motion-motion-fast",
+        "--v5-size-hair",
+        "--v5-size-space-12",
+        "--v5-size-space-4",
+        "--v5-size-space-8",
+        "--v5-type-font-caption",
+        "--v5-type-font-panel",
+        "--v5-type-leading-reading",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3pager/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3pager.md"
+    },
+    {
+      "name": "J3ApiTable",
+      "props": {
+        "name": {
+          "required": false,
+          "type": "string"
+        },
+        "rows": {
+          "required": false,
+          "type": "readonly J3ApiTableRow[]"
+        },
+        "contract": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {},
+      "events": {},
+      "methods": {},
+      "keyboard": "When rows overflow horizontally, the enclosing J3ScrollArea viewport is one tab stop (1 px solid v5 focus ring 3 px inside its edge) with arrow-key horizontal scrolling. Links or copyable code chips inside row descriptions keep their own tab stops in source order.",
+      "accessibility": "Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components. Wraps an ARIA role=\"table\" (named \"<name> API\" or \"<name>\" when contract is true) inside a horizontal J3ScrollArea. Desktop layouts use a 3-column subgrid (21% / 28% / 1fr) with 1 px v5 header-separator column rules, zebra striping (v5 zebra on even rows), sticky inline-tint code names, muted type/default column, and J3Prose descriptions in v5 rose; below 600 px the column header hides and each row stacks into a wrapping flex card with zero horizontal overflow. Selection follows the provider and defaults to on for content.",
+      "purpose": "Describe properties, defaults and emitted events.",
+      "usage": "List each public option once and explain what its value controls.",
+      "onPhones": "Read stacked name, type and description fields on narrow screens.",
+      "doAndDont": {
+        "do": [],
+        "dont": []
+      },
+      "states": [
+        "One event"
+      ],
+      "related": [
+        "j3pageactions",
+        "j3exampleframe",
+        "j3dosanddonts"
+      ],
+      "change": null,
+      "id": "j3apitable",
+      "group": "Docs kit > Page content",
+      "import": "@j3w1/ui/docs",
+      "tokens": [
+        "--color-v5-canvas",
+        "--color-v5-header-separator",
+        "--color-v5-inline-tint",
+        "--color-v5-line",
+        "--color-v5-muted",
+        "--color-v5-rose",
+        "--color-v5-subtle",
+        "--color-v5-text",
+        "--color-v5-zebra",
+        "--v5-size-hair",
+        "--v5-size-space-12",
+        "--v5-size-space-4",
+        "--v5-size-space-6",
+        "--v5-size-space-8",
+        "--v5-type-font-inline",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3apitable/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3apitable.md"
+    },
+    {
+      "name": "J3DosAndDonts",
+      "props": {
+        "good": {
+          "required": false,
+          "type": "string"
+        },
+        "bad": {
+          "required": false,
+          "type": "string"
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {},
+      "events": {},
+      "methods": {},
+      "keyboard": "The layout adds no tab stop. Its children keep their own keyboard behavior and source order.",
+      "accessibility": "Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components. Renders a J3Prose auto-fit two-column grid (min 295 px per card, 12 px gap, stacking cleanly on narrow screens) pairing two 1 px v5 line bordered cards on v5 canvas with 8 px padding: \"✓ Do\" headed in v5 green and \"× Don’t\" headed in v5 danger, each paired with body copy in v5 text. Selection follows the provider and defaults to on for content.",
+      "purpose": "Show one useful practice and one common mistake.",
+      "usage": "Use specific advice that a reader can apply immediately.",
+      "onPhones": "The pair becomes one column when both examples cannot fit side by side.",
+      "doAndDont": {
+        "do": [],
+        "dont": []
+      },
+      "states": [
+        "Paired guidance"
+      ],
+      "related": [
+        "j3pageactions",
+        "j3exampleframe",
+        "j3apitable"
+      ],
+      "change": null,
+      "id": "j3dosanddonts",
+      "group": "Docs kit > Page content",
+      "import": "@j3w1/ui/docs",
+      "tokens": [
+        "--color-v5-canvas",
+        "--color-v5-danger",
+        "--color-v5-green",
+        "--color-v5-line",
+        "--color-v5-text",
+        "--v5-size-hair",
+        "--v5-size-space-12",
+        "--v5-size-space-6",
+        "--v5-size-space-8",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3dosanddonts/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3dosanddonts.md"
+    },
+    {
+      "name": "J3Callout",
+      "props": {
+        "kind": {
+          "required": false,
+          "type": "\"note\" | \"tip\" | \"warning\" | \"danger\" | \"error\"",
+          "default": "note"
+        },
+        "title": {
+          "required": false,
+          "type": "string"
+        },
+        "text": {
+          "required": false,
+          "type": "string"
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {
+        "default": {
+          "props": []
+        }
+      },
+      "events": {},
+      "methods": {},
+      "keyboard": "The layout adds no tab stop. Its children keep their own keyboard behavior and source order.",
+      "accessibility": "Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components. Renders a J3Prose callout block (8 12 px padding, 4 px grid gap) tinted at 8 % tone over v5 canvas with a 30 % tone border, v5 rose body copy, and a bold inline-flex title pairing a 14 px J3Icon glyph with the tone label or custom title (note: sky/note, tip: green/idea, warning: gold/warning, danger and error: danger/close). Unknown kinds fall back safely to note; the default slot replaces the plain text prop. Selection follows the provider, defaults to on for content, and scopes overrides to descendants.",
+      "purpose": "Give a note, tip, warning or error its own glyph and tone.",
+      "usage": "Use a warning when readers can prevent a problem. Give them the next step.",
+      "onPhones": "The glyph and title precede a wrapping message in the reading column.",
+      "doAndDont": {
+        "do": [],
+        "dont": []
+      },
+      "states": [
+        "Tip",
+        "Error"
+      ],
+      "related": [
+        "j3pageactions",
+        "j3exampleframe",
+        "j3apitable"
+      ],
+      "change": null,
+      "id": "j3callout",
+      "group": "Docs kit > Page content",
+      "import": "@j3w1/ui/docs",
+      "tokens": [
+        "--color-v5-canvas",
+        "--color-v5-danger",
+        "--color-v5-gold",
+        "--color-v5-green",
+        "--color-v5-rose",
+        "--color-v5-sky",
+        "--v5-size-hair",
+        "--v5-size-space-12",
+        "--v5-size-space-4",
+        "--v5-size-space-8",
+        "--v5-type-font-ui",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3callout/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3callout.md"
     },
     {
       "name": "J3SkipLink",

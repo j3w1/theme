@@ -87,6 +87,17 @@ import { logViewerMetadata } from "../../packages/ui/src/metadata/log-viewer.ts"
 import { jsonViewerMetadata } from "../../packages/ui/src/metadata/json-viewer.ts";
 import { diagnosticsMetadata } from "../../packages/ui/src/metadata/diagnostics.ts";
 import { exampleFrameMetadata } from "../../packages/ui/src/metadata/example-frame.ts";
+import { docsSearchMetadata } from "../../packages/ui/src/metadata/docs-search.ts";
+import { versionSwitchMetadata } from "../../packages/ui/src/metadata/version-switch.ts";
+import { pageActionsMetadata } from "../../packages/ui/src/metadata/page-actions.ts";
+import {
+  apiTableMetadata,
+  calloutMetadata,
+  docsLayoutMetadata,
+  docsOutlineMetadata,
+  dosAndDontsMetadata,
+  pagerMetadata,
+} from "../../packages/ui/src/metadata/docs-kit.ts";
 // C4 components: metadata imports (C4 coordinator).
 import { messageBubbleMetadata, messageListMetadata } from "../../packages/ui/src/metadata/chat-messages.ts";
 import { pruneOrphans, readJson, readText, stableJson, writeOrCheck } from "./fs.mjs";
@@ -610,6 +621,60 @@ const records = [
     subpath: "docs",
     keyboard: "Tab reaches the Show code / Hide code toggle button and, when playground is set, the Open in Playground anchor in source order. Enter and Space toggle the collapsible source panel and update aria-expanded; while expanded, Tab continues into the source panel's J3Code controls. The toggle draws J3Button's 1 px solid v5 focus ring 2 px outside its edge and the Playground link draws a 1 px solid v5 focus ring 2 px outside its edge, on keyboard focus only.",
     accessibility: "Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components (shared styles.css remains a single stylesheet). Pairs a live example in the default slot (falling back to a \"Live example\" span; a block div stage child takes 12 px padding) on the v5 canvas inside a 1 px v5 line frame with an action bar (32 px minimum height that grows cleanly when wrapped at large text sizes, 0 12 px padding, 8 px gap, top 1 px v5 line border) and a collapsible source panel (8 px padding, 8 px grid gap, top 1 px v5 line border, hidden via display: none when collapsed so server and client DOM match). The tertiary J3Button with code icon toggles Show code / Hide code, exposes aria-expanded and aria-controls linked to the panel id, and emits toggle with the next boolean state while syncing reactively with the expanded prop (closing any open fullscreen J3Code modal and restoring focus to the toggle button when collapse hides the focused control). When playground is set, an anchor links to a local # hash/slug, root-relative (/…), dot-relative (./…, ../…), or http(s):// destination (rejecting unsafe non-HTTP(S) schemes) with 11 / 24 px caption typography (D-061 rem products) in v5 rose (v5 heading on hover, focus-visible and active) and an arrow J3Icon that shifts 2 px right on hover over v5.motion-fast (still under prefers-reduced-motion or provider motion reduce). The source slot overrides the default J3Code (lang=\"vue\") block. Content selection follows the provider, defaults to on, and forwards the frame's resolved preference to the default J3Code source; action bar chrome stays non-selectable.",
+  },
+  {
+    name: "J3DocsSearch", ...docsSearchMetadata,
+    subpath: "docs",
+    keyboard: "Tab reaches the Search trigger button, and Ctrl+K or Cmd+K toggles J3CommandPalette from anywhere on the page. Enter or Space on the trigger opens J3CommandPalette and focuses its search combobox; ArrowUp, ArrowDown and Enter choose a result while Home and End move the query caret, and Escape closes the palette and restores focus to the opener (or the trigger when opened from the document body). The trigger draws J3Button's 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only.",
+    accessibility: "Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components. Pairs a display: contents wrapper holding a 32 px secondary J3Button trigger (width min(220 px, 100 %), leading search icon, \"Search\" label and trailing quiet J3Kbd \"Ctrl K\" cap) with J3CommandPalette for searchable documentation entries. The trigger carries aria-label set to title (default \"Search docs\"), matching the palette dialog heading. open supports controlled v-model:open or uncontrolled internal state; select forwards the chosen entry while keeping the current page open until the caller navigates. Selection follows the provider and defaults to off for chrome.",
+  },
+  {
+    name: "J3VersionSwitch", ...versionSwitchMetadata,
+    subpath: "docs",
+    keyboard: "Tab reaches the version trigger button. Enter, Space, ArrowDown or ArrowUp opens the J3Menu popover (or bottom sheet on coarse pointers), Arrow keys move across releases, Enter or Space selects a release, and Escape closes the menu and restores focus to the trigger. The trigger draws J3Button's 1 px solid v5 focus ring 2 px outside its edge and menu items draw J3Menu's 1 px inset ring, on keyboard focus only.",
+    accessibility: "Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components. Wraps J3Menu in a compact version-chip shell (min-height 18 px, 0 6 px padding, 1 px v5 line frame, v5 bright caption text) showing the active release label (falling back to \"Version\" when label is omitted so the trigger always has an accessible name) and listing available releases with optional id, href, disabled and checked flags. Unsafe href schemes, network-path URLs and raw C0/C1 control characters are stripped at the wrapper boundary before menu rendering or option-slot exposure, and checked releases append visually hidden \" (current version)\" text so current-release state is exposed independently of label text. select emits the normalized release option with its preserved id; open supports controlled v-model:open or uncontrolled state. Selection follows the provider and defaults to off for chrome.",
+  },
+  {
+    name: "J3PageActions", ...pageActionsMetadata,
+    subpath: "docs",
+    keyboard: "Tab reaches Copy page as Markdown, View as Markdown (or View page), and when present Edit on GitHub and Open in Playground in source order. Inside a narrow page-actions container (540 px or narrower), Edit on GitHub and Open in Playground move into the More page actions J3Menu button, which opens with Enter, Space, ArrowDown or ArrowUp and closes with Escape. Buttons draw J3Button's 1 px solid v5 focus ring 2 px outside their edge and links draw a 1 px solid v5 focus ring 2 px outside their edge, on keyboard focus only.",
+    accessibility: "Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components. Composes J3CopyButton (24 px framed chip with show-label), a secondary J3Button toggle carrying aria-pressed for Markdown view (emitting toggle with the next boolean state and syncing with the markdown prop), an optional Edit on GitHub anchor and an optional Open in Playground anchor both validated against raw C0/C1 control characters, network paths and the shared safe URL allowlist (omitted when refused; external http(s) destinations open in a new tab with rel=\"noopener noreferrer\" and visually hidden \" (opens in new tab)\" text in both wide and narrow layouts, with the external arrow glyph shown on wide links), and a 24 x 24 px More page actions J3Menu revealed under @container page-actions (max-width: 540px). On coarse pointers (pointer: coarse), labels shorten to \"Copy Markdown\", \"Read Markdown\" and \"Playground\" while keeping Copy and Read visible. Reduced motion suppresses chip colour and border transitions. Selection follows the provider and defaults to off for chrome.",
+  },
+  {
+    name: "J3DocsLayout", ...docsLayoutMetadata,
+    subpath: "docs",
+    keyboard: layoutKeyboard,
+    accessibility: "Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components. Arranges three regions in a CSS grid (1fr / 2.5fr / 1fr with 16 px gap, collapsing to one column with 8 px gap at 620 px and narrower): an <aside> navigation rail (falling back to \"Contents\"), the default article slot (falling back to a J3Prose \"Guide content\" block), and the outline slot (falling back to \"On this page\"). Setting wide adds j3-docs-layout--wide for wide-example reading areas. Selection follows the provider, defaults to on for content, and scopes overrides to descendants.",
+  },
+  {
+    name: "J3DocsOutline", ...docsOutlineMetadata,
+    subpath: "docs",
+    keyboard: "Tab moves across the section links in document order. Enter follows the section anchor and emits navigate with the section id. Each link draws a 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only.",
+    accessibility: "Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components. Wraps a named <nav aria-label=\"On this page\"> inside J3ScrollArea (label \"Section navigation\") with an \"On this page\" heading (11 px caption in v5 rose), a left-bordered section list (1 px v5 line), an optional finite-geometry active-section marker bar (2 px v5 active red, still under reduced motion), and an optional extra slot separated by a 1 px v5 line. The active section link carries data-active=\"true\", aria-current=\"location\", v5 hover fill, and v5 heading ink; unsafe href schemes, network paths and raw control characters are rejected. Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3Pager", ...pagerMetadata,
+    subpath: "docs",
+    keyboard: "Tab moves across the Previous and Next destination links in source order. Enter follows the link. Each link draws a 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only.",
+    accessibility: "Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components. Renders a named <nav aria-label=\"Previous and next page\"> in a two-column 12 px grid (collapsing to one column at 600 px and narrower) with Previous aligned to the start and Next aligned to the end. Each card uses a 1 px v5 line frame on v5 canvas with 8 12 px padding, a subtle caption direction label, and v5 text destination title (turning v5 active red border and v5 heading ink on hover, focus-visible and active). Missing ends leave an empty grid spacer on desktop (hidden on phones); destinations are validated against raw control characters, network paths and unsafe schemes. Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3ApiTable", ...apiTableMetadata,
+    subpath: "docs",
+    keyboard: "When rows overflow horizontally, the enclosing J3ScrollArea viewport is one tab stop (1 px solid v5 focus ring 3 px inside its edge) with arrow-key horizontal scrolling. Links or copyable code chips inside row descriptions keep their own tab stops in source order.",
+    accessibility: "Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components. Wraps an ARIA role=\"table\" (named \"<name> API\" or \"<name>\" when contract is true) inside a horizontal J3ScrollArea. Desktop layouts use a 3-column subgrid (21% / 28% / 1fr) with 1 px v5 header-separator column rules, zebra striping (v5 zebra on even rows), sticky inline-tint code names, muted type/default column, and J3Prose descriptions in v5 rose; below 600 px the column header hides and each row stacks into a wrapping flex card with zero horizontal overflow. Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3DosAndDonts", ...dosAndDontsMetadata,
+    subpath: "docs",
+    keyboard: layoutKeyboard,
+    accessibility: "Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components. Renders a J3Prose auto-fit two-column grid (min 295 px per card, 12 px gap, stacking cleanly on narrow screens) pairing two 1 px v5 line bordered cards on v5 canvas with 8 px padding: \"✓ Do\" headed in v5 green and \"× Don’t\" headed in v5 danger, each paired with body copy in v5 text. Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3Callout", ...calloutMetadata,
+    subpath: "docs",
+    keyboard: layoutKeyboard,
+    accessibility: "Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components. Renders a J3Prose callout block (8 12 px padding, 4 px grid gap) tinted at 8 % tone over v5 canvas with a 30 % tone border, v5 rose body copy, and a bold inline-flex title pairing a 14 px J3Icon glyph with the tone label or custom title (note: sky/note, tip: green/idea, warning: gold/warning, danger and error: danger/close). Unknown kinds fall back safely to note; the default slot replaces the plain text prop. Selection follows the provider, defaults to on for content, and scopes overrides to descendants.",
   },
   // C4 components (C4 coordinator).
   {

@@ -32,6 +32,13 @@ const tableLabel = computed(() => {
 });
 
 const safeRows = computed<readonly J3ApiTableRow[]>(() => (Array.isArray(props.rows) ? props.rows : []));
+
+const tableDataAttrs = computed<Record<string, unknown>>(() => ({
+  "data-api": props.contract ? undefined : props.name,
+  "data-api-interface": props.contract ? props.name : undefined,
+}));
+
+const noteCellAttrs: Record<string, unknown> = { role: "cell" };
 </script>
 
 <template>
@@ -47,8 +54,7 @@ const safeRows = computed<readonly J3ApiTableRow[]>(() => (Array.isArray(props.r
       class="j3-api-table"
       role="table"
       :aria-label="tableLabel"
-      :data-api="contract ? undefined : name"
-      :data-api-interface="contract ? name : undefined"
+      v-bind="tableDataAttrs"
     >
       <header class="j3-api-table-head" role="row">
         <span role="columnheader">Name</span>
@@ -63,7 +69,7 @@ const safeRows = computed<readonly J3ApiTableRow[]>(() => (Array.isArray(props.r
       >
         <code class="j3-api-table-name" role="cell">{{ row[0] }}</code>
         <span class="j3-api-table-type" role="cell">{{ row[1] }}</span>
-        <J3Prose as="div" class="j3-api-table-note" role="cell" :selectable="scopedSelection">{{ row[2] || "" }}</J3Prose>
+        <J3Prose as="div" class="j3-api-table-note" :selectable="scopedSelection" v-bind="noteCellAttrs">{{ row[2] || "" }}</J3Prose>
       </div>
     </div>
   </J3ScrollArea>

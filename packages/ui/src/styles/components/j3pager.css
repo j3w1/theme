@@ -1,4 +1,4 @@
-/* J3Pager: previous/next reading-order navigation links (v1.38 docs-kit.js:59). */
+/* J3Pager: previous/next reading-order navigation links (v1.38 docs-kit). */
 @layer j3.components {
   .j3-pager {
     display: grid;
@@ -9,7 +9,7 @@
     font-family: var(--v5-type-mono);
   }
 
-  .j3-pager-link {
+  .j3-pager .j3-pager-link {
     display: grid;
     gap: var(--v5-size-space-4);
     padding: var(--v5-size-space-8) var(--v5-size-space-12);
@@ -28,40 +28,40 @@
       color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
   }
 
-  .j3-pager-next {
+  .j3-pager .j3-pager-next {
     text-align: end;
   }
 
-  .j3-pager-dir {
+  .j3-pager .j3-pager-dir {
     font-size: var(--v5-type-font-caption);
     line-height: calc(1.230769rem * 0.8125);
     color: var(--color-v5-subtle);
   }
 
-  .j3-pager-label {
+  .j3-pager .j3-pager-label {
     color: inherit;
     overflow-wrap: anywhere;
   }
 
   @media (hover: hover) {
-    a.j3-pager-link:hover {
+    .j3-pager a.j3-pager-link:hover {
       border-color: var(--color-v5-active);
       color: var(--color-v5-heading);
     }
   }
 
-  a.j3-pager-link:active {
+  .j3-pager a.j3-pager-link:active {
     border-color: var(--color-v5-active);
     color: var(--color-v5-heading);
   }
 
-  a.j3-pager-link:focus-visible {
+  .j3-pager a.j3-pager-link:focus-visible {
     color: var(--color-v5-heading);
     outline: var(--v5-size-hair) solid var(--color-v5-focus);
     outline-offset: 2px;
   }
 
-  .j3-pager-spacer {
+  .j3-pager .j3-pager-spacer {
     display: block;
     min-width: 0;
   }
@@ -71,13 +71,13 @@
       grid-template-columns: minmax(0, 1fr);
     }
 
-    .j3-pager-spacer {
+    .j3-pager .j3-pager-spacer {
       display: none;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .j3-pager-link {
+    .j3-pager .j3-pager-link {
       transition: none;
     }
   }

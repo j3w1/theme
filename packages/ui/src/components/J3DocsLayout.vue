@@ -28,18 +28,18 @@ const resolvedSelectable = useSelectable("content", () => props.selectable);
 
 <template>
   <div
-    :class="['j3-doc-layout', { 'j3-doc-layout--wide': wide }]"
+    :class="['j3-docs-layout', { 'j3-docs-layout--wide': wide }]"
     data-j3-cmp="J3DocsLayout"
     :data-j3-selectable="String(resolvedSelectable)"
   >
-    <aside class="j3-doc-layout-nav">
+    <aside class="j3-docs-layout-nav">
       <slot name="navigation">Contents</slot>
     </aside>
     <slot>
-      <J3Prose as="div" class="j3-doc-layout-content" :selectable="scopedSelection">Guide content</J3Prose>
+      <J3Prose as="div" class="j3-docs-layout-content" :selectable="scopedSelection">Guide content</J3Prose>
     </slot>
     <slot name="outline">
-      <span class="j3-doc-layout-outline">On this page</span>
+      <span class="j3-docs-layout-outline">On this page</span>
     </slot>
   </div>
 </template>

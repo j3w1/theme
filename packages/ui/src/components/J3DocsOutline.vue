@@ -58,6 +58,10 @@ function itemHref(item: J3DocsOutlineItem): string | undefined {
 function itemLabel(item: J3DocsOutlineItem): string {
   return item.text || item.label || item.id;
 }
+
+function linkDataAttrs(item: J3DocsOutlineItem): Record<string, unknown> {
+  return { "data-active": String(props.active === item.id) };
+}
 </script>
 
 <template>
@@ -77,8 +81,8 @@ function itemLabel(item: J3DocsOutlineItem): string {
           :key="`${idx}:${item.id}`"
           class="j3-docs-outline-link"
           :href="itemHref(item)"
-          :data-active="String(active === item.id)"
           :aria-current="active === item.id ? 'location' : undefined"
+          v-bind="linkDataAttrs(item)"
           @click="emit('navigate', item.id)"
         >{{ itemLabel(item) }}</a>
       </div>

@@ -1,4 +1,4 @@
-/* J3DosAndDonts: paired Do / Don't guidance cards stacking into one column on narrow screens (v1.38 docs-kit.js:52-54). */
+/* J3DosAndDonts: paired Do / Don't guidance cards stacking into one column on narrow screens (v1.38 docs-kit). */
 @layer j3.components {
   .j3-dos-and-donts {
     display: grid;

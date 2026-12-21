@@ -200,6 +200,18 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3Diagnostics | Each diagnostic row button | 1 px solid v5 focus red, 1 px inside its edge |
 | J3ExampleFrame | The Show code / Hide code toggle button | J3Button's ring |
 | J3ExampleFrame | The Open in Playground link (when playground is set) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3DocsSearch | The Search trigger button (opens J3CommandPalette) | J3Button's ring |
+| J3VersionSwitch | The version switch trigger button (opens J3Menu) | J3Button's ring |
+| J3PageActions | The Copy page as Markdown button | J3Button's ring |
+| J3PageActions | The View as Markdown / View page toggle button | J3Button's ring |
+| J3PageActions | The Edit on GitHub link (when editHref is set) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3PageActions | The Open in Playground link (when playground is set) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3DocsLayout | none | no focusable element of its own |
+| J3DocsOutline | Each section link in the outline | 1 px solid v5 focus red, 2 px outside its edge |
+| J3Pager | The Previous and Next destination links | 1 px solid v5 focus red, 2 px outside its edge |
+| J3ApiTable | Its horizontal scroll area viewport, when the table scrolls (tabindex 0) | J3ScrollArea's ring |
+| J3DosAndDonts | none | no focusable element of its own |
+| J3Callout | none | no focusable element of its own |
 | J3MessageBubble | A reply quote button | 1 px solid v5 focus red, 3 px inside its edge |
 | J3MessageBubble | A media grid photo button | 1 px solid v5 focus red, 2 px inside its edge |
 | J3MessageBubble | A validated link card anchor | 1 px solid v5 focus red, 2 px outside its edge |
