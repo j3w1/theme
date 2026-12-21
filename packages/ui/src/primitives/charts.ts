@@ -1310,8 +1310,8 @@ export interface PlotTextBox {
   readonly h: number;
 }
 
-const AXIS_ASCENT_RATIO = 0.94;
-const AXIS_DESCENT_RATIO = 0.28;
+const AXIS_ASCENT_RATIO = 1.2;
+const AXIS_DESCENT_RATIO = 0.34;
 
 /** Estimates the center-based bounding box of a rendered monospace SVG axis label. */
 export function axisLabelBox(
@@ -1423,7 +1423,7 @@ export function plotAxes(
     ]);
   });
 
-  const xAxisBaseline = safeHeight - Math.max(6, Math.ceil(safeFont * 0.25));
+  const xAxisBaseline = safeHeight - Math.max(6, descent);
   const xAxisTop = xAxisBaseline - ascent;
   // Keep x-axis labels clear of the y-axis tick gutter when short plots bring them onto the same vertical band.
   const xLabelMin = xAxisTop < lowestYTickBottom + 2 ? left : 2;

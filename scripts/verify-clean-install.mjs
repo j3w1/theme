@@ -109,7 +109,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Alert: 10 * 1024, // measured 8867 B (+10 % = 9754 B, next KiB; composes J3Button and J3Icon)
   J3Banner: 10 * 1024, // measured 8870 B (+10 % = 9757 B, next KiB; composes J3Button and J3Icon)
   J3Toast: 13 * 1024, // measured 11210 B (+10 % = 12332 B, next KiB; composes J3Button, J3Icon, J3LoadingIndicator and J3Progress)
-  J3Chart: 27 * 1024, // measured 24870 B on v5 (+10 % = 27357 B, next KiB; composes J3Button, J3Skeleton, J3EmptyState, J3ErrorState, plus normalized plot, overflow guards, legend swatches, badge collision avoidance, and pointer/table/treemap fixes)
+  J3Chart: 32 * 1024, // measured 29783 B (+10 % = 32762 B, next KiB; composes J3Button, J3Skeleton, J3EmptyState, J3ErrorState, plus normalized plot, overflow guards, legend swatches, badge collision avoidance, rotated/multi-pointer/per-pointer click isolation, RTL LTR direction lock, and wide-glyph axis bounds)
   // C5 components (C5 coordinator).
   J3PlatformMark: 33 * 1024, // measured 30444 B (+10 % = 33489 B, next KiB): includes the full v1.38 brand artwork register (brand-paths.json + reference outlines + platform stroke paths), A40 app-scoped brand registry, root SVG validator, and J3Icon grid fallback
   J3BarcodeLabel: 11 * 1024, // measured 9724 B (+10 % = 10697 B, next KiB): includes zero-dependency CODE128 auto encoder, pHYs PNG dpi writer, SVG recorder and local logo crop

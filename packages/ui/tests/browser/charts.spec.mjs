@@ -1040,6 +1040,8 @@ test(
       expect(tick.width).toBeGreaterThan(10);
       expect(tick.left, `RTL 1M tick '${tick.text}' left inside SVG`).toBeGreaterThanOrEqual(rtlHistReport.svg.left - 0.5);
       expect(tick.right, `RTL 1M tick '${tick.text}' right inside SVG`).toBeLessThanOrEqual(rtlHistReport.svg.right + 0.5);
+      expect(tick.top, `RTL 1M tick '${tick.text}' top inside SVG`).toBeGreaterThanOrEqual(rtlHistReport.svg.top - 0.5);
+      expect(tick.bottom, `RTL 1M tick '${tick.text}' bottom inside SVG`).toBeLessThanOrEqual(rtlHistReport.svg.bottom + 0.5);
       for (const bar of rtlHistReport.bars) {
         expect(tick.right, `RTL 1M tick '${tick.text}' stays left of bar`).toBeLessThanOrEqual(bar.left + 0.5);
         const overlaps = tick.left < bar.right && bar.left < tick.right && tick.top < bar.bottom && bar.top < tick.bottom;

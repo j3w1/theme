@@ -1248,8 +1248,8 @@ export default /* @__PURE__ */ defineComponent({
       const midTick = roundTick(hasNegative ? domainLerp(domainMin, domainMax, 0.5) : maximum * 0.5);
       const axisFontPx = Math.max(DEFAULT_BADGE_FONT_PX, badgeFontPx.value);
       const axisCharW = axisFontPx * AXIS_CHAR_WIDTH_RATIO;
-      const axisAscent = Math.ceil(axisFontPx * 0.94);
-      const axisDescent = Math.ceil(axisFontPx * 0.28);
+      const axisAscent = Math.ceil(axisFontPx * 1.2);
+      const axisDescent = Math.ceil(axisFontPx * 0.34);
       const axisTickLineH = axisAscent + axisDescent + 2;
       const maxAxisX0 = Math.max(12, Math.floor(w * 0.4));
       const maxAxisTickChars = Math.max(1, Math.floor((maxAxisX0 - 8) / axisCharW));
