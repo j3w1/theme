@@ -59,7 +59,7 @@
     color: var(--color-v5-text);
   }
 
-  .j3-code-editor .j3-code-editor-toolbar .j3-copy-button:not(.j3-copy-button--result) > .j3-button:not(:disabled) > [data-j3-cmp="J3Icon"]:not(.j3-icon-brand) {
+  .j3-code-editor .j3-code-editor-toolbar .j3-copy-button:not(.j3-copy-button--result) > .j3-button:not(:disabled) > .j3-button-label > [data-j3-cmp="J3Icon"]:not(.j3-icon-brand) {
     color: inherit;
   }
 

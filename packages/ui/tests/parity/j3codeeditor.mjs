@@ -72,14 +72,5 @@ export default {
       v138: "16px",
       kit: "20px",
     },
-    {
-      id: "a78-code-editor-toolbar-button-label",
-      kind: "named",
-      ruling: "Analyst A78 (#430): J3Button omits v1.38's <span class=label> wrapper, causing sub-pixel icon edge diffs on the toolbar Find button until C1 lands #430",
-      cause: "J3Button label span missing until #430: 15 readonly captures in hosted run 50666372363 (dpr 1.25 s1.3 and dpr 1.5 s0.8/s1; 21–26 pixels, max delta 7 on the Find button search icon edge) differ while all 100 editable captures and all 200 Shiki syntax-highlighted paint layers match v1.38.",
-      removalTrigger: 430,
-      scope: { states: ["readonly"], dprs: [1.25, 1.5], scales: [0.8, 1, 1.3] },
-      count: 15,
-    },
   ],
 };
