@@ -1,5 +1,5 @@
 import { mount } from "@vue/test-utils";
-import { h, nextTick, ref } from "vue";
+import { h, nextTick, ref, Teleport } from "vue";
 import { describe, expect, it } from "vitest";
 import { J3DataTable } from "../src/index";
 
@@ -194,4 +194,113 @@ describe("data table ownership through updates", () => {
       expect(document.activeElement === other).toBe(true);
     } finally { table.unmount(); }
   });
+});
+
+describe("controlled ownership across changes", () => {
+  it("accepts remapped selection in the parent's order without reordering the emitted keys", async () => {
+    const rows = ref<Array<{ id?: number; name: string }>>([{ name: "A" }, { name: "B" }, { name: "C" }]);
+    const table = mount(J3DataTable, {
+      props: { columns: ["name"], rows: rows.value, selectRows: true, selected: [0, 1, 2] },
+    });
+    try {
+      rows.value[0]!.id = 1;
+      rows.value[1]!.id = 2;
+      await nextTick();
+      expect(table.emitted("update:selected")).toEqual([[[1, 2, 3]]]);
+      await table.setProps({ selected: [3, 2, 1] });
+      expect.soft(table.findAll('tbody tr[aria-selected="true"]')).toHaveLength(3);
+      await table.get(".j3-data-table-bulk-apply").trigger("click");
+      expect(table.emitted("bulk")).toEqual([[[3, 2, 1]]]);
+    } finally { table.unmount(); }
+  });
+
+  it.each([2, 3, 5])("retains drafts across %i overlapping groups of repeated references", async (count) => {
+    const repeated = Array.from({ length: count }, (_, i) => ({ name: String(i) }));
+    const rows = [repeated[0]!, { id: "anchor", name: "C" }, ...repeated.slice(1), ...repeated];
+    const selected = repeated.map((_, i) => count + 1 + i);
+    const table = mount(J3DataTable, {
+      props: { columns: ["name"], rows, selectRows: true, selected },
+      slots: { cell: () => h("input") },
+    });
+    try {
+      const editors = table.findAll<HTMLInputElement>("tbody input");
+      for (const [i, editor] of editors.entries()) await editor.setValue("Draft " + i);
+      await table.setProps({ rows: rows.filter((_, i) => i === 1 || i > count) });
+      const after = table.findAll<HTMLInputElement>("tbody input");
+      expect(after.map((e) => e.element.value)).toEqual(["Draft 1", ...selected.map((i) => "Draft " + i)]);
+      expect(table.findAll('tbody tr[aria-selected="true"]')).toHaveLength(count);
+      expect(table.emitted("update:selected")).toBeUndefined();
+    } finally { table.unmount(); }
+  });
+
+  it.each([false, true])("tracks the new Teleport target when editable at arrival is %s", async (alreadyEditable) => {
+    const first = document.body.appendChild(document.createElement("section"));
+    const second = document.body.appendChild(document.createElement("section"));
+    second.setAttribute("contenteditable", String(alreadyEditable));
+    const rows = Array.from({ length: 201 }, (_, id) => ({ id }));
+    const move = ref(false);
+    const table = mount(() => h(Teleport, { to: move.value ? second : first }, [
+      h(J3DataTable, { columns: ["id"], rows, virtual: true }),
+    ]));
+    try {
+      expect(first.querySelector(".j3-data-table-window")).not.toBeNull();
+      move.value = true;
+      await nextTick();
+      await nextTick();
+      if (!alreadyEditable) {
+        expect(second.querySelector(".j3-data-table-window")).not.toBeNull();
+        second.setAttribute("contenteditable", "true");
+        await nextTick();
+        await nextTick();
+      }
+      expect(second.querySelectorAll("tbody tr")).toHaveLength(201);
+      second.setAttribute("contenteditable", "false");
+      first.setAttribute("contenteditable", "true");
+      await nextTick();
+      await nextTick();
+      expect(second.querySelector(".j3-data-table-window")).not.toBeNull();
+    } finally { table.unmount(); first.remove(); second.remove(); }
+  });
+});
+
+describe("table editing context", () => {
+  it.each(["portal", "shadow", "slot"])("uses the live %s ancestry after a wrapper moves", async (mode) => {
+    const first = document.body.appendChild(document.createElement("section"));
+    const destination = document.body.appendChild(document.createElement("section"));
+    const host = first.appendChild(document.createElement("div"));
+    const target = mode === "portal" ? destination : destination.attachShadow({ mode: "open" });
+    if (mode === "slot") target.appendChild(document.createElement("slot"));
+    const rows = Array.from({ length: 201 }, (_, id) => ({ id }));
+    const table = mount(J3DataTable, { attachTo: host, props: { columns: ["id"], rows, virtual: true } });
+    try {
+      expect(table.find(".j3-data-table-window").exists()).toBe(true);
+      (mode === "slot" ? destination : target).appendChild(host);
+      await nextTick();
+      await nextTick();
+      destination.setAttribute("contenteditable", "true");
+      await nextTick();
+      await nextTick();
+      expect(table.findAll("tbody tr")).toHaveLength(201);
+    } finally {
+      table.unmount();
+      first.remove();
+      destination.remove();
+    }
+  });
+});
+
+it("responds to a direct contenteditable change on the mounted table root", async () => {
+  const rows = Array.from({ length: 201 }, (_, id) => ({ id }));
+  const table = mount(J3DataTable, { attachTo: document.body, props: { columns: ["id"], rows, virtual: true } });
+  try {
+    expect(table.find(".j3-data-table-window").exists()).toBe(true);
+    table.element.setAttribute("contenteditable", "plaintext-only");
+    await nextTick();
+    await nextTick();
+    expect(table.findAll("tbody tr")).toHaveLength(201);
+    table.element.removeAttribute("contenteditable");
+    await nextTick();
+    await nextTick();
+    expect(table.find(".j3-data-table-window").exists()).toBe(true);
+  } finally { table.unmount(); }
 });

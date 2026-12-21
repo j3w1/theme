@@ -171,7 +171,7 @@ function sourceOwners(
   const counts = new Map<J3TableRow, number>();
   const repeats = new Map<J3TableRow, {
     prior: J3TableRow[];
-    runs: Map<Anchor, J3TableRow[]>;
+    runs: Map<Anchor, number[]>;
     matched: Set<J3TableRow>;
     unmatched: number[];
   }>();
@@ -191,7 +191,7 @@ function sourceOwners(
   // the same each occurrence also anchors the next run, even for [A, B, A, B].
   const anchors = new Set<Anchor>();
   let anchor: Anchor;
-  for (const entry of previous) {
+  for (const [position, entry] of previous.entries()) {
     const raw = toRaw(entry.row);
     const group = repeats.get(raw);
     if (!group) {
@@ -206,29 +206,39 @@ function sourceOwners(
       continue;
     }
     const run = group.runs.get(anchor) ?? [];
-    run.push(entry.owner);
+    run.push(position);
     group.runs.set(anchor, run);
   }
   for (const group of repeats.values()) {
     for (const run of group.runs.values()) run.reverse();
   }
   anchor = undefined;
+  let lastMatched = -1;
   owners.forEach((raw, index) => {
     const group = repeats.get(raw);
     if (!group) {
       const id = rows[index]![props.rowKey];
       if (anchors.has(raw)) anchor = raw;
       else if (isRowKey(id) && anchors.has(id)) anchor = id;
+      else return;
+      lastMatched = -1;
       return;
     }
     if (group.prior.length === counts.get(raw)) {
+      lastMatched = -1;
       anchor = group.prior[group.matched.size]!;
       owners[index] = anchor;
       group.matched.add(anchor);
       return;
     }
-    const owner = group.runs.get(anchor)?.pop();
-    if (owner) {
+    // Within a run, matching one repeat narrows the remaining candidates
+    // for every other repeat. Never walk back across a surviving neighbor.
+    const run = group.runs.get(anchor);
+    while (run?.length && run[run.length - 1]! <= lastMatched) run.pop();
+    const position = run?.pop();
+    if (position !== undefined) {
+      lastMatched = position;
+      const owner = previous[position]!.owner;
       owners[index] = owner;
       group.matched.add(owner);
     } else group.unmatched.push(index);
@@ -280,14 +290,6 @@ let pendingSelection: readonly J3TableRowKey[] | undefined;
 function emitSelection(keys: J3TableRowKey[]): void {
   pendingSelection = rowIdentity.value.pendingDisplacements.size ? [...keys] : undefined;
   emit("update:selected", keys);
-}
-
-function sameKeyArray(a: readonly J3TableRowKey[], b: readonly J3TableRowKey[]): boolean {
-  if (a.length !== b.length) return false;
-  for (let i = 0; i < a.length; i += 1) {
-    if (!Object.is(a[i], b[i])) return false;
-  }
-  return true;
 }
 
 function buildDisplacementRemap(
@@ -475,10 +477,16 @@ watch(
   () => {
     const next = props.selected ?? [];
     const { pendingDisplacements, currentKeyByRow } = rowIdentity.value;
-    const acknowledged = pendingSelection && sameKeyArray(next, pendingSelection);
-    pendingSelection = undefined;
-    if (!pendingDisplacements.size) return;
+    if (!pendingDisplacements.size) {
+      pendingSelection = undefined;
+      return;
+    }
+    // Parents may sort the emitted selection before returning it. Compare
+    // membership without changing either the event or the parent's order.
     const nextSet = new Set<J3TableRowKey>(next);
+    const acknowledged = pendingSelection?.length === nextSet.size &&
+      pendingSelection.every((key) => nextSet.has(key));
+    pendingSelection = undefined;
     let changed = false;
     const nextPending = new Map(pendingDisplacements);
     for (const [staleKey, ownerRaw] of pendingDisplacements) {
@@ -603,8 +611,14 @@ function editingValue(value: unknown): boolean | undefined {
 }
 function hasEditingSurface(): boolean {
   if (slots.cell) return true;
-  const own = editingValue(attrs.contenteditable ?? attrs.contentEditable);
+  const own = editingValue(attrs.contenteditable ?? attrs.contentEditable ?? rootEl.value?.getAttribute("contenteditable"));
   if (own !== undefined) return own;
+  // A shadow boundary or a projected slot can change the editable context
+  // independently of the light DOM. Keep these tables fully mounted.
+  if (rootEl.value && "host" in rootEl.value.getRootNode()) return true;
+  for (let el = rootEl.value; el; el = el.parentElement) {
+    if (el.assignedSlot || el.parentElement?.shadowRoot) return true;
+  }
   // Invalid and absent values inherit. The closest valid value wins, including
   // an explicit false inside another editing host.
   for (let el = rootEl.value?.parentElement?.closest("[contenteditable]"); el;
@@ -901,16 +915,25 @@ watch([visibleEntries, useWindowShell, focusColumns], ([, shell, columns], [prev
   });
 });
 
-onMounted(() => {
+function observeEditingContext() {
+  editingObserver?.disconnect();
   checkEditingSurface();
-  // An ancestor can become an editing host without triggering a Vue update.
-  // Watch just the inheritance chain, never the table's changing subtree.
-  if (typeof MutationObserver !== "undefined") {
-    editingObserver = new MutationObserver(checkEditingSurface);
-    for (let el = rootEl.value?.parentElement; el; el = el.parentElement) {
-      editingObserver.observe(el, { attributeFilter: ["contenteditable"] });
-    }
+  if (rootEl.value) editingObserver?.observe(rootEl.value, { attributeFilter: ["contenteditable"] });
+  // Each parent reports a move of its direct child. Rebind after Teleport
+  // or a wrapper move without watching changes inside the table.
+  for (let parent = rootEl.value?.parentNode; parent; parent = parent.parentNode) {
+    editingObserver?.observe(parent, { childList: true, attributeFilter: ["contenteditable"] });
   }
+}
+
+onMounted(() => {
+  if (typeof MutationObserver !== "undefined") {
+    editingObserver = new MutationObserver((changes) => {
+      if (changes.some((change) => change.removedNodes.length)) observeEditingContext();
+      else checkEditingSurface();
+    });
+  }
+  observeEditingContext();
   if (typeof window !== "undefined" && typeof window.matchMedia === "function") {
     coarseQuery = window.matchMedia("(pointer: coarse)");
     refreshPhone();
