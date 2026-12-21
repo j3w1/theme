@@ -315,12 +315,36 @@ test(
       circle.setAttribute("r", "6");
       svg.appendChild(circle);
 
+      let inertWrites = 0;
+      let inertMutations = 0;
+      const inertObserver = new MutationObserver((records) => {
+        inertMutations += records.length;
+      });
+      inertObserver.observe(svg, { attributes: true, attributeFilter: ["inert"] });
+
       const origSetAttr = svg.setAttribute.bind(svg);
       svg.setAttribute = (name, value) => {
+        if (String(name).toLowerCase() === "inert") inertWrites += 1;
         origSetAttr(name, value);
         if (name === "tabindex" && value === "-1") {
           origSetAttr("tabindex", "0");
         }
+      };
+      Object.defineProperty(svg, "inert", {
+        configurable: true,
+        get() {
+          return svg.hasAttribute("inert");
+        },
+        set(val) {
+          inertWrites += 1;
+          if (val) origSetAttr("inert", "");
+          else svg.removeAttribute("inert");
+        },
+      });
+      window.__svgInertProbe = () => {
+        inertMutations += inertObserver.takeRecords().length;
+        inertObserver.disconnect();
+        return { inertWrites, inertMutations };
       };
 
       disabledRow.querySelector(".j3-row-content").appendChild(svg);
@@ -333,11 +357,14 @@ test(
         isHtml: el instanceof HTMLElement,
         hasInert: el.hasAttribute("inert"),
         tabindex: el.getAttribute("tabindex"),
+        ...window.__svgInertProbe(),
       })),
     ).toEqual({
       isHtml: false,
       hasInert: false,
       tabindex: "0",
+      inertWrites: 0,
+      inertMutations: 0,
     });
 
     await root.locator("#svg-skip-before").focus();
@@ -346,5 +373,143 @@ test(
     await expect(root.locator("#svg-skip-after")).toBeFocused();
     await page.keyboard.press("Shift+Tab");
     await expect(root.locator("#svg-skip-before")).toBeFocused();
+  },
+);
+
+test(
+  "disabled J3ListRow preserves native radio-group Tab order, never writes inert to a restoring custom element, and blurs programmatic focus without redirecting (a15.2, a15.3)",
+  verification({
+    component: "j3listrow",
+    category: "keyboard",
+    states: ["disabled"],
+    variants: ["J3ListRow", "restoring-custom-element", "radio-group", "programmatic-focus"],
+    note: "Chromium verification that a disabled J3ListRow never writes inert onto a restoring custom element with shadow-DOM static text, preserves native sequential Tab order into the checked second radio on Tab and back on Shift+Tab, and blurs programmatic focus on a suppressed control without jumping to the radio group.",
+  }),
+  async ({ page }) => {
+    const root = await fixture(page);
+    await page.evaluate(async () => {
+      const disabledRow = document.getElementById("row-disabled");
+      const beforeBtn = document.createElement("button");
+      beforeBtn.id = "radio-skip-before";
+      beforeBtn.type = "button";
+      beforeBtn.textContent = "Before radio test";
+
+      const radioWrap = document.createElement("div");
+      radioWrap.id = "radio-skip-group";
+      const r1 = document.createElement("input");
+      r1.id = "radio-skip-1";
+      r1.type = "radio";
+      r1.name = "radio-skip-choice";
+      r1.value = "one";
+      const r2 = document.createElement("input");
+      r2.id = "radio-skip-2";
+      r2.type = "radio";
+      r2.name = "radio-skip-choice";
+      r2.value = "two";
+      r2.checked = true;
+      const r3 = document.createElement("input");
+      r3.id = "radio-skip-3";
+      r3.type = "radio";
+      r3.name = "radio-skip-choice";
+      r3.value = "three";
+      radioWrap.append(r1, r2, r3);
+
+      disabledRow.before(beforeBtn);
+      disabledRow.after(radioWrap);
+
+      const content = disabledRow.querySelector(".j3-row-content");
+      const suppressedBtn = document.createElement("button");
+      suppressedBtn.id = "radio-skip-suppressed";
+      suppressedBtn.type = "button";
+      suppressedBtn.textContent = "Suppressed child";
+
+      const ce = document.createElement("x-shadow-row-control");
+      ce.id = "radio-skip-ce";
+      ce.setAttribute("tabindex", "0");
+      const shadow = ce.attachShadow({ mode: "open" });
+      const shadowText = document.createElement("p");
+      shadowText.textContent = "Shadow details";
+      shadow.appendChild(shadowText);
+
+      let inertWrites = 0;
+      let inertMutations = 0;
+      const inertObserver = new MutationObserver((records) => {
+        inertMutations += records.length;
+      });
+      inertObserver.observe(ce, { attributes: true, attributeFilter: ["inert"] });
+
+      const origSetAttr = ce.setAttribute.bind(ce);
+      ce.setAttribute = (name, value) => {
+        if (String(name).toLowerCase() === "inert") inertWrites += 1;
+        origSetAttr(name, value);
+        if (name === "tabindex" && value === "-1") {
+          origSetAttr("tabindex", "0");
+        }
+      };
+      const origInertDesc = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "inert");
+      Object.defineProperty(ce, "inert", {
+        configurable: true,
+        get() {
+          return origInertDesc?.get ? origInertDesc.get.call(this) : ce.hasAttribute("inert");
+        },
+        set(val) {
+          inertWrites += 1;
+          if (origInertDesc?.set) origInertDesc.set.call(this, val);
+          else if (val) origSetAttr("inert", "");
+          else ce.removeAttribute("inert");
+        },
+      });
+      window.__ceInertProbe = () => {
+        inertMutations += inertObserver.takeRecords().length;
+        inertObserver.disconnect();
+        return { inertWrites, inertMutations };
+      };
+
+      content.append(suppressedBtn, ce);
+      await new Promise((r) => setTimeout(r, 50));
+    });
+
+    expect(
+      await page.evaluate(() => {
+        const ce = document.getElementById("radio-skip-ce");
+        const suppressed = document.getElementById("radio-skip-suppressed");
+        return {
+          ceHasInert: ce.hasAttribute("inert"),
+          ceTabindex: ce.getAttribute("tabindex"),
+          shadowText: ce.shadowRoot?.textContent ?? null,
+          suppressedTabindex: suppressed.getAttribute("tabindex"),
+          ...window.__ceInertProbe(),
+        };
+      }),
+    ).toEqual({
+      ceHasInert: false,
+      ceTabindex: "0",
+      shadowText: "Shadow details",
+      suppressedTabindex: "-1",
+      inertWrites: 0,
+      inertMutations: 0,
+    });
+
+    // Programmatic .focus() on the suppressed control blurs without jumping to the radio group.
+    await root.locator("#radio-skip-before").focus();
+    await expect(root.locator("#radio-skip-before")).toBeFocused();
+    const activeAfterProgrammatic = await page.evaluate(() => {
+      document.getElementById("radio-skip-suppressed").focus();
+      return document.activeElement?.id ?? null;
+    });
+    expect(activeAfterProgrammatic).not.toBe("radio-skip-suppressed");
+    expect(activeAfterProgrammatic).not.toBe("radio-skip-1");
+    expect(activeAfterProgrammatic).not.toBe("radio-skip-2");
+    expect(activeAfterProgrammatic).not.toBe("radio-skip-before");
+
+    // Real Chromium Tab skips the disabled row and lands on the checked second radio (not radio 1).
+    await root.locator("#radio-skip-before").focus();
+    await expect(root.locator("#radio-skip-before")).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(root.locator("#radio-skip-2")).toBeFocused();
+
+    // Real Chromium Shift+Tab returns across the disabled row to the preceding button.
+    await page.keyboard.press("Shift+Tab");
+    await expect(root.locator("#radio-skip-before")).toBeFocused();
   },
 );

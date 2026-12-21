@@ -102,14 +102,69 @@ export default /* @__PURE__ */ defineComponent({
     let burstActivityId = 0;
     let microtaskStreak = 0;
     let macrotaskStreak = 0;
+    let followUpSteps = 0;
     let needsDeferredSync = false;
     let unmounted = false;
+    let trackedDoc: Document | null = null;
+    let tabDirection: "forward" | "backward" | null = null;
+    let tabDirectionTimer: ReturnType<typeof setTimeout> | null = null;
 
     const MAX_SYNC_PASSES = 8;
     const MAX_MICROTASK_STREAK = 4;
     const MAX_MACROTASK_STREAK = 2;
+    const MAX_FOLLOWUP_STEPS = 6;
     const MAX_ELEMENT_RETRIES = 4;
     const MAX_INERT_ATTEMPTS = 2;
+
+    function clearTabDirection(): void {
+      tabDirection = null;
+      if (tabDirectionTimer !== null) {
+        clearTimeout(tabDirectionTimer);
+        tabDirectionTimer = null;
+      }
+    }
+
+    function onDocumentKeydown(event: KeyboardEvent): void {
+      if (event.key === "Tab" && !event.altKey && !event.ctrlKey && !event.metaKey) {
+        tabDirection = event.shiftKey ? "backward" : "forward";
+        if (tabDirectionTimer !== null) clearTimeout(tabDirectionTimer);
+        tabDirectionTimer = setTimeout(() => {
+          tabDirectionTimer = null;
+          tabDirection = null;
+        }, 0);
+      } else {
+        clearTabDirection();
+      }
+    }
+
+    function onDocumentPointerdown(): void {
+      clearTabDirection();
+    }
+
+    function onDocumentFocusin(): void {
+      clearTabDirection();
+    }
+
+    function attachTabTracking(root: HTMLElement): void {
+      const doc = root.ownerDocument;
+      if (!doc || trackedDoc === doc) return;
+      detachTabTracking();
+      trackedDoc = doc;
+      doc.addEventListener("keydown", onDocumentKeydown, true);
+      doc.addEventListener("pointerdown", onDocumentPointerdown, true);
+      doc.addEventListener("mousedown", onDocumentPointerdown, true);
+      doc.addEventListener("focusin", onDocumentFocusin, false);
+    }
+
+    function detachTabTracking(): void {
+      clearTabDirection();
+      if (!trackedDoc) return;
+      trackedDoc.removeEventListener("keydown", onDocumentKeydown, true);
+      trackedDoc.removeEventListener("pointerdown", onDocumentPointerdown, true);
+      trackedDoc.removeEventListener("mousedown", onDocumentPointerdown, true);
+      trackedDoc.removeEventListener("focusin", onDocumentFocusin, false);
+      trackedDoc = null;
+    }
 
     function cancelBurstReset(): void {
       if (settleTimer !== null) {
@@ -128,6 +183,7 @@ export default /* @__PURE__ */ defineComponent({
         needsDeferredSync = false;
         microtaskStreak = 0;
         macrotaskStreak = 0;
+        followUpSteps = 0;
         elementRetries.clear();
         if (runDeferred && rootRef.value) {
           runFallbackFollowup(rootRef.value);
@@ -147,6 +203,7 @@ export default /* @__PURE__ */ defineComponent({
       burstActivityId += 1;
       microtaskStreak = 0;
       macrotaskStreak = 0;
+      followUpSteps = 0;
       needsDeferredSync = false;
       elementRetries.clear();
     }
@@ -156,34 +213,27 @@ export default /* @__PURE__ */ defineComponent({
       'button:not(.j3-row-action):not(.j3-row-more), input, select, textarea, a[href]:not(.j3-row-action), summary, area[href], audio[controls], video[controls], iframe, object, embed, [tabindex]:not([tabindex="-1"]), [contenteditable]:not([contenteditable="false"])';
     const LEAF_INTERACTIVE_SELECTOR =
       "button, input, select, textarea, a[href], summary, area[href], audio[controls], video[controls], iframe, object, embed";
+    const STATIC_TEXT_CONTAINER_SELECTOR =
+      "p, div, section, article, aside, main, nav, header, footer, blockquote, ul, ol, dl, table, figure, figcaption, details, dialog, address, pre, h1, h2, h3, h4, h5, h6";
+    const NATIVELY_FOCUSABLE_SELECTOR =
+      'a[href], area[href], button, input:not([type="hidden"]), select, textarea, summary, audio[controls], video[controls], iframe, object, embed, [contenteditable]:not([contenteditable="false"])';
     const EXTERNAL_FOCUSABLE_SELECTOR =
       'a[href], area[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), summary, audio[controls], video[controls], iframe, object, embed, [contenteditable]:not([contenteditable="false"]), [tabindex]:not([tabindex="-1"])';
 
-    function hasStaticNonInteractiveContent(container: Element): boolean {
-      for (const node of container.childNodes) {
-        if (node.nodeType === 3) {
-          if ((node.textContent ?? "").trim() !== "") return true;
-        } else if (node instanceof Element) {
-          if (
-            typeof HTMLElement !== "undefined" &&
-            node instanceof HTMLElement &&
-            node.matches(LEAF_INTERACTIVE_SELECTOR)
-          ) {
-            continue;
-          }
-          if (hasStaticNonInteractiveContent(node)) return true;
-        }
+    function hasStaticTextContainerDescendant(el: HTMLElement): boolean {
+      const containers = el.querySelectorAll(STATIC_TEXT_CONTAINER_SELECTOR);
+      for (const container of containers) {
+        if ((container.textContent ?? "").trim() !== "") return true;
       }
       return false;
     }
 
     function canSafelyQuarantineWithInert(el: Element): el is HTMLElement {
       if (typeof HTMLElement === "undefined" || !(el instanceof HTMLElement)) return false;
-      if (el.matches(LEAF_INTERACTIVE_SELECTOR)) return true;
-      if (el.tagName.includes("-")) {
-        return !hasStaticNonInteractiveContent(el);
-      }
-      return false;
+      if (el.tagName.includes("-") || el.hasAttribute("is") || el.shadowRoot !== null) return false;
+      if (!el.matches(LEAF_INTERACTIVE_SELECTOR)) return false;
+      if (hasStaticTextContainerDescendant(el)) return false;
+      return true;
     }
 
     function restoreTabindex(el: Element, prev: string | null): void {
@@ -220,21 +270,26 @@ export default /* @__PURE__ */ defineComponent({
       }
     }
 
+    function isActionableMutation(rec: MutationRecord): boolean {
+      if (rec.type === "attributes" && rec.target instanceof Element) {
+        if (exhaustedElements.has(rec.target)) return false;
+        if (
+          (rec.attributeName === "inert" || rec.attributeName === "tabindex") &&
+          quarantinedInert.has(rec.target)
+        ) {
+          return false;
+        }
+        return true;
+      }
+      if (rec.type === "childList") {
+        return true;
+      }
+      return false;
+    }
+
     function hasActionableMutations(records: readonly MutationRecord[]): boolean {
       for (const rec of records) {
-        if (rec.type === "attributes" && rec.target instanceof Element) {
-          if (exhaustedElements.has(rec.target)) continue;
-          if (
-            (rec.attributeName === "inert" || rec.attributeName === "tabindex") &&
-            quarantinedInert.has(rec.target)
-          ) {
-            continue;
-          }
-          return true;
-        }
-        if (rec.type === "childList") {
-          return true;
-        }
+        if (isActionableMutation(rec)) return true;
       }
       return false;
     }
@@ -258,8 +313,10 @@ export default /* @__PURE__ */ defineComponent({
           skipped = true;
           continue;
         }
-        hasConsumerMutation = true;
         recordOwnerMutation(rec);
+        if (isActionableMutation(rec)) {
+          hasConsumerMutation = true;
+        }
       }
       return hasConsumerMutation;
     }
@@ -303,6 +360,10 @@ export default /* @__PURE__ */ defineComponent({
           savedTabindex.set(el, attr);
         }
         if (attr !== "-1") {
+          if (!canSafelyQuarantineWithInert(el) && (elementRetries.get(el) ?? 0) < MAX_ELEMENT_RETRIES) {
+            sawMutation = true;
+            continue;
+          }
           if (quarantineElement(el, root)) sawMutation = true;
         }
       }
@@ -357,6 +418,7 @@ export default /* @__PURE__ */ defineComponent({
       }
       syncing = true;
       try {
+        let sawActionable = false;
         cleanupDetached(root);
         const current = root.querySelectorAll<Element>(CONTROL_SELECTOR);
         for (const el of current) {
@@ -368,19 +430,26 @@ export default /* @__PURE__ */ defineComponent({
           if (attr !== "-1") {
             const retries = elementRetries.get(el) ?? 0;
             if (retries >= MAX_ELEMENT_RETRIES || (inertAttempts.get(el) ?? 0) > 0) {
-              quarantineElement(el, root);
+              if (quarantineElement(el, root)) sawActionable = true;
             } else {
               elementRetries.set(el, retries + 1);
-              drainConsumerMutations();
+              if (drainConsumerMutations()) sawActionable = true;
               el.setAttribute("tabindex", "-1");
-              drainConsumerMutations(el, "tabindex");
+              if (drainConsumerMutations(el, "tabindex")) sawActionable = true;
             }
           }
         }
-        blurActiveInside(root);
+        if (blurActiveInside(root)) sawActionable = true;
         cleanupDetached(root);
-        if (pendingToken === null) {
-          scheduleBurstReset();
+        if (sawActionable && followUpSteps < MAX_FOLLOWUP_STEPS) {
+          scheduleFallbackFollowup();
+        } else {
+          if (!sawActionable) {
+            followUpSteps = 0;
+          }
+          if (pendingToken === null) {
+            scheduleBurstReset();
+          }
         }
       } finally {
         syncing = false;
@@ -388,8 +457,9 @@ export default /* @__PURE__ */ defineComponent({
     }
 
     function scheduleFallbackFollowup(): void {
-      if (pendingToken !== null) return;
+      if (pendingToken !== null || followUpSteps >= MAX_FOLLOWUP_STEPS) return;
       cancelBurstReset();
+      followUpSteps += 1;
       const token = ++continuationToken;
       pendingToken = token;
       const timer: ReturnType<typeof setTimeout> = setTimeout(() => {
@@ -483,6 +553,7 @@ export default /* @__PURE__ */ defineComponent({
       try {
         if (!props.disabled) {
           cancelContinuation();
+          detachTabTracking();
           stopObserving();
           for (const [el, addedByRowCore] of quarantinedInert) {
             if (addedByRowCore) el.removeAttribute("inert");
@@ -500,8 +571,9 @@ export default /* @__PURE__ */ defineComponent({
           savedTabindex.clear();
           return;
         }
-        // Attach observer BEFORE suppression writes and blur so synchronous mutations from
-        // blur handlers or custom-element attributeChangedCallbacks are preserved and re-scanned.
+        // Attach observer and Tab direction tracking BEFORE suppression writes and blur so synchronous
+        // mutations from blur handlers or custom-element attributeChangedCallbacks are preserved and re-scanned.
+        attachTabTracking(root);
         ensureObserving(root);
         let morePending = false;
         for (let pass = 0; pass < MAX_SYNC_PASSES; pass += 1) {
@@ -561,14 +633,20 @@ export default /* @__PURE__ */ defineComponent({
       }
     }
 
+    function getSequentialTabIndex(el: Element): number {
+      const tabAttr = el.getAttribute("tabindex");
+      if (tabAttr !== null) {
+        const parsed = Number.parseInt(tabAttr.trim(), 10);
+        if (!Number.isNaN(parsed)) return parsed;
+        return el.matches(NATIVELY_FOCUSABLE_SELECTOR) ? 0 : -1;
+      }
+      return el.matches(NATIVELY_FOCUSABLE_SELECTOR) ? 0 : -1;
+    }
+
     function isFocusableCandidate(el: Element, root: HTMLElement): boolean {
       if (root.contains(el)) return false;
       if (typeof (el as HTMLElement).focus !== "function") return false;
-      const tabAttr = el.getAttribute("tabindex");
-      if (tabAttr !== null) {
-        const parsed = Number.parseInt(tabAttr, 10);
-        if (!Number.isNaN(parsed) && parsed < 0) return false;
-      }
+      if (getSequentialTabIndex(el) < 0) return false;
       if (el.matches(":disabled, [inert], [inert] *, [hidden], [hidden] *")) return false;
       if (typeof getComputedStyle === "function") {
         const ownCs = getComputedStyle(el);
@@ -582,30 +660,91 @@ export default /* @__PURE__ */ defineComponent({
       return true;
     }
 
-    function findExternalFocusable(root: HTMLElement, direction: 1 | -1): Element | null {
+    function compareSequentialOrder(
+      a: { el: Element; tabIndex: number },
+      b: { el: Element; tabIndex: number },
+    ): number {
+      const aPos = a.tabIndex > 0;
+      const bPos = b.tabIndex > 0;
+      if (aPos !== bPos) return aPos ? -1 : 1;
+      if (aPos && bPos && a.tabIndex !== b.tabIndex) return a.tabIndex - b.tabIndex;
+      if (a.el === b.el) return 0;
+      const pos = a.el.compareDocumentPosition(b.el);
+      if ((pos & 4) !== 0) return -1;
+      if ((pos & 2) !== 0) return 1;
+      return 0;
+    }
+
+    function findExternalFocusable(root: HTMLElement, target: Element, direction: 1 | -1): Element | null {
       const rootNode = root.getRootNode();
       const queryRoot: Document | ShadowRoot =
         (typeof Document !== "undefined" && rootNode instanceof Document) ||
         (typeof ShadowRoot !== "undefined" && rootNode instanceof ShadowRoot)
           ? rootNode
           : root.ownerDocument;
-      const candidates = queryRoot.querySelectorAll<Element>(EXTERNAL_FOCUSABLE_SELECTOR);
-      if (direction === 1) {
-        for (let i = 0; i < candidates.length; i += 1) {
-          const el = candidates[i];
-          if ((root.compareDocumentPosition(el) & 4) !== 0 && isFocusableCandidate(el, root)) {
-            return el;
+      const raw = queryRoot.querySelectorAll<Element>(EXTERNAL_FOCUSABLE_SELECTOR);
+      const valid: Element[] = [];
+      const radioGroups = new Map<HTMLFormElement | Document | ShadowRoot, Map<string, HTMLInputElement[]>>();
+
+      for (const el of raw) {
+        if (!isFocusableCandidate(el, root)) continue;
+        valid.push(el);
+        if (
+          typeof HTMLInputElement !== "undefined" &&
+          el instanceof HTMLInputElement &&
+          el.type === "radio" &&
+          el.name !== ""
+        ) {
+          const scope: HTMLFormElement | Document | ShadowRoot = el.form ?? queryRoot;
+          let byName = radioGroups.get(scope);
+          if (!byName) {
+            byName = new Map<string, HTMLInputElement[]>();
+            radioGroups.set(scope, byName);
           }
+          let group = byName.get(el.name);
+          if (!group) {
+            group = [];
+            byName.set(el.name, group);
+          }
+          group.push(el);
         }
-      } else {
-        for (let i = candidates.length - 1; i >= 0; i -= 1) {
-          const el = candidates[i];
-          if ((root.compareDocumentPosition(el) & 2) !== 0 && isFocusableCandidate(el, root)) {
-            return el;
+      }
+
+      const allowedRadios = new Set<HTMLInputElement>();
+      for (const byName of radioGroups.values()) {
+        for (const group of byName.values()) {
+          const checked = group.find((radio) => radio.checked);
+          if (checked) {
+            allowedRadios.add(checked);
+          } else if (group.length > 0) {
+            allowedRadios.add(direction === 1 ? group[0] : group[group.length - 1]);
           }
         }
       }
-      return null;
+
+      const items: Array<{ el: Element; tabIndex: number; isAnchor: boolean }> = [];
+      for (const el of valid) {
+        if (
+          typeof HTMLInputElement !== "undefined" &&
+          el instanceof HTMLInputElement &&
+          el.type === "radio" &&
+          el.name !== "" &&
+          !allowedRadios.has(el)
+        ) {
+          continue;
+        }
+        items.push({ el, tabIndex: getSequentialTabIndex(el), isAnchor: false });
+      }
+
+      const targetTab = Math.max(0, getSequentialTabIndex(target));
+      const anchor = { el: root as Element, tabIndex: targetTab, isAnchor: true };
+      items.push(anchor);
+      items.sort(compareSequentialOrder);
+
+      const anchorIndex = items.indexOf(anchor);
+      const nextIndex = anchorIndex + direction;
+      if (nextIndex < 0 || nextIndex >= items.length) return null;
+      return items[nextIndex].el;
     }
 
     function onDisabledFocusin(event: FocusEvent): void {
@@ -614,23 +753,26 @@ export default /* @__PURE__ */ defineComponent({
       const target = event.target instanceof Element ? event.target : null;
       if (!root || !target || target === root) return;
 
-      const related = event.relatedTarget instanceof Node ? event.relatedTarget : null;
-      if (related && !root.contains(related)) {
-        const pos = root.compareDocumentPosition(related);
-        const direction: 1 | -1 | 0 =
-          (pos & 1) !== 0 ? 0 : (pos & 2) !== 0 ? 1 : (pos & 4) !== 0 ? -1 : 0;
-        if (direction !== 0) {
-          const next = findExternalFocusable(root, direction);
-          if (next) {
-            (next as HTMLElement).focus();
-            const rootNode = root.getRootNode();
-            const activeRoot: Document | ShadowRoot =
-              "activeElement" in rootNode ? (rootNode as Document | ShadowRoot) : root.ownerDocument;
-            if (root.contains(activeRoot.activeElement) && typeof (target as HTMLElement).blur === "function") {
-              (target as HTMLElement).blur();
-            }
-            return;
+      const activeTab = tabDirection;
+      clearTabDirection();
+      const targetTabAttr = target.getAttribute("tabindex");
+      const targetNegTab =
+        targetTabAttr !== null &&
+        !Number.isNaN(Number.parseInt(targetTabAttr.trim(), 10)) &&
+        Number.parseInt(targetTabAttr.trim(), 10) < 0;
+
+      if (activeTab !== null && !targetNegTab) {
+        const direction: 1 | -1 = activeTab === "forward" ? 1 : -1;
+        const next = findExternalFocusable(root, target, direction);
+        if (next) {
+          (next as HTMLElement).focus();
+          const rootNode = root.getRootNode();
+          const activeRoot: Document | ShadowRoot =
+            "activeElement" in rootNode ? (rootNode as Document | ShadowRoot) : root.ownerDocument;
+          if (root.contains(activeRoot.activeElement) && typeof (target as HTMLElement).blur === "function") {
+            (target as HTMLElement).blur();
           }
+          return;
         }
       }
 
@@ -654,6 +796,7 @@ export default /* @__PURE__ */ defineComponent({
     onBeforeUnmount(() => {
       unmounted = true;
       cancelContinuation();
+      detachTabTracking();
       if (observer) {
         recordOwnerMutations(observer.takeRecords());
       }

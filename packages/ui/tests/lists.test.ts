@@ -1432,7 +1432,8 @@ describe("Review a7 regressions (a7.1, a7.2)", () => {
     try {
       const rowRoot = wrapper.get('[data-j3-cmp="J3ListRow"]').element as HTMLElement;
       const host = wrapper.get("#double-rogue-host").element as HTMLElement;
-      const rogue = document.createElement("x-double-rogue");
+      const rogue = document.createElement("button");
+      rogue.type = "button";
       rogue.id = "double-rogue-control";
       rogue.setAttribute("tabindex", "0");
 
@@ -1611,15 +1612,17 @@ describe("Review a7 regressions (a7.1, a7.2)", () => {
       expect(section.textContent).toContain("Static row text");
       expect(section.getAttribute("tabindex")).toBe("0");
 
-      // Forward traversal from preceding button moves focus past the disabled row to the following button.
+      // Forward keyboard Tab traversal from preceding button moves focus past the disabled row to the following button.
       beforeBtn.focus();
       expect(document.activeElement).toBe(beforeBtn);
+      beforeBtn.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true }));
       section.focus();
       expect(document.activeElement).toBe(afterBtn);
 
-      // Backward traversal (Shift+Tab) from following button moves focus before the disabled row to the preceding button.
+      // Backward keyboard Shift+Tab traversal from following button moves focus before the disabled row to the preceding button.
       afterBtn.focus();
       expect(document.activeElement).toBe(afterBtn);
+      afterBtn.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", shiftKey: true, bubbles: true, cancelable: true }));
       section.focus();
       expect(document.activeElement).toBe(beforeBtn);
     } finally {
@@ -1675,12 +1678,266 @@ describe("Review a7 regressions (a7.1, a7.2)", () => {
 
       beforeBtn.focus();
       expect(document.activeElement).toBe(beforeBtn);
+      beforeBtn.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true }));
       svg.focus();
       expect(document.activeElement).toBe(afterBtn);
 
       afterBtn.focus();
       expect(document.activeElement).toBe(afterBtn);
+      afterBtn.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", shiftKey: true, bubbles: true, cancelable: true }));
       svg.focus();
+      expect(document.activeElement).toBe(beforeBtn);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("a15.1: services second-generation insertions triggered during fallback follow-up suppression", async () => {
+    const disabled = ref(true);
+    const Host = defineComponent({
+      setup() {
+        return () =>
+          h(
+            J3ListRow,
+            { title: "Row", disabled: disabled.value },
+            { leading: () => h("div", { id: "gen2-host" }) },
+          );
+      },
+    });
+    const wrapper = mount(Host, { attachTo: document.body });
+    try {
+      await new Promise((r) => setTimeout(r, 0));
+      const host = wrapper.get("#gen2-host").element as HTMLElement;
+
+      const gen1 = document.createElement("x-followup-gen1");
+      gen1.id = "followup-gen1";
+      gen1.setAttribute("tabindex", "0");
+      const origGen1SetAttr = gen1.setAttribute.bind(gen1);
+      gen1.setAttribute = (name: string, value: string) => {
+        origGen1SetAttr(name, value);
+        if (name === "tabindex" && value === "-1" && !document.getElementById("followup-gen2-btn")) {
+          const gen2 = document.createElement("button");
+          gen2.type = "button";
+          gen2.id = "followup-gen2-btn";
+          gen2.textContent = "Gen 2";
+          host.appendChild(gen2);
+        }
+      };
+
+      // Exhaust the 6 * 8 = 48 sync/microtask/macrotask passes so the 48th element's tabindex suppression
+      // appends gen1 into the fallback path, and suppressing gen1 in follow-up appends gen2.
+      const CHAIN_LEN = 48;
+      const attachStep = (idx: number) => {
+        const el = document.createElement("button");
+        el.type = "button";
+        el.id = `gen2-chain-${idx}`;
+        const origSetAttr = el.setAttribute.bind(el);
+        el.setAttribute = (name: string, value: string) => {
+          origSetAttr(name, value);
+          if (name === "tabindex" && value === "-1") {
+            if (idx + 1 < CHAIN_LEN && !document.getElementById(`gen2-chain-${idx + 1}`)) {
+              attachStep(idx + 1);
+            } else if (idx + 1 === CHAIN_LEN && !gen1.isConnected) {
+              host.appendChild(gen1);
+            }
+          }
+        };
+        host.appendChild(el);
+      };
+
+      attachStep(0);
+      for (let i = 0; i < 8; i += 1) {
+        await new Promise((r) => setTimeout(r, 0));
+      }
+
+      expect(gen1.getAttribute("tabindex")).toBe("-1");
+      expect(gen1.hasAttribute("inert")).toBe(false);
+      const gen2 = document.getElementById("followup-gen2-btn") as HTMLButtonElement | null;
+      expect(gen2).not.toBeNull();
+      expect(gen2!.getAttribute("tabindex")).toBe("-1");
+      expect(gen2!.hasAttribute("inert")).toBe(false);
+
+      // Re-enabling restores both gen1 and gen2 cleanly.
+      disabled.value = false;
+      await nextTick();
+      expect(gen1.getAttribute("tabindex")).toBe("0");
+      expect(gen2!.getAttribute("tabindex")).toBeNull();
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("a15.2: never writes inert to a restoring custom element host (open or unknown shadow DOM) and skips it on Tab", async () => {
+    const disabled = ref(false);
+    const Host = defineComponent({
+      setup() {
+        return () =>
+          h("div", [
+            h("button", { id: "ce-before", type: "button" }, "Before"),
+            h(
+              J3ListRow,
+              { title: "Shadow row", disabled: disabled.value },
+              { leading: () => h("div", { id: "ce-shadow-slot" }) },
+            ),
+            h("button", { id: "ce-after", type: "button" }, "After"),
+          ]);
+      },
+    });
+    const wrapper = mount(Host, { attachTo: document.body });
+    try {
+      const beforeBtn = wrapper.get("#ce-before").element as HTMLButtonElement;
+      const afterBtn = wrapper.get("#ce-after").element as HTMLButtonElement;
+      const slotHost = wrapper.get("#ce-shadow-slot").element as HTMLElement;
+
+      const ceOpen = document.createElement("x-shadow-details");
+      ceOpen.id = "ce-open-shadow";
+      ceOpen.setAttribute("tabindex", "0");
+      const shadow = ceOpen.attachShadow({ mode: "open" });
+      const shadowP = document.createElement("p");
+      shadowP.textContent = "Shadow details";
+      shadow.appendChild(shadowP);
+
+      let openInertWrites = 0;
+      let openTabWrites = 0;
+      const origOpenSetAttr = ceOpen.setAttribute.bind(ceOpen);
+      ceOpen.setAttribute = (name: string, value: string) => {
+        if (name === "inert") openInertWrites += 1;
+        origOpenSetAttr(name, value);
+        if (name === "tabindex" && value === "-1") {
+          openTabWrites += 1;
+          origOpenSetAttr("tabindex", "0");
+        }
+      };
+
+      const ceUnknown = document.createElement("x-closed-or-unknown");
+      ceUnknown.id = "ce-unknown-host";
+      ceUnknown.setAttribute("tabindex", "0");
+      let unknownInertWrites = 0;
+      const origUnknownSetAttr = ceUnknown.setAttribute.bind(ceUnknown);
+      ceUnknown.setAttribute = (name: string, value: string) => {
+        if (name === "inert") unknownInertWrites += 1;
+        origUnknownSetAttr(name, value);
+        if (name === "tabindex" && value === "-1") {
+          origUnknownSetAttr("tabindex", "0");
+        }
+      };
+
+      slotHost.append(ceOpen, ceUnknown);
+
+      disabled.value = true;
+      await nextTick();
+      for (let i = 0; i < 4; i += 1) {
+        await new Promise((r) => setTimeout(r, 0));
+      }
+
+      // Neither custom host may ever receive inert; static shadow text remains exposed.
+      expect(openInertWrites).toBe(0);
+      expect(unknownInertWrites).toBe(0);
+      expect(ceOpen.hasAttribute("inert")).toBe(false);
+      expect(ceOpen.closest("[inert]")).toBeNull();
+      expect(ceOpen.shadowRoot?.textContent).toBe("Shadow details");
+      expect(ceUnknown.hasAttribute("inert")).toBe(false);
+      expect(ceOpen.getAttribute("tabindex")).toBe("0");
+
+      // Exhausted custom host stops receiving further tabindex writes on subsequent mutations.
+      const writesAtCap = openTabWrites;
+      expect(writesAtCap).toBeGreaterThan(0);
+      expect(writesAtCap).toBeLessThanOrEqual(4);
+      origOpenSetAttr("tabindex", "0");
+      await new Promise((r) => setTimeout(r, 0));
+      expect(openTabWrites).toBe(writesAtCap);
+
+      // Keyboard Tab skips cleanly past the disabled row in both directions.
+      beforeBtn.focus();
+      beforeBtn.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true }));
+      ceOpen.focus();
+      expect(document.activeElement).toBe(afterBtn);
+
+      afterBtn.focus();
+      afterBtn.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", shiftKey: true, bubbles: true, cancelable: true }));
+      ceOpen.focus();
+      expect(document.activeElement).toBe(beforeBtn);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("a15.3: blurs programmatic focus without redirecting and follows native sequential Tab order for radio groups and positive tabindex", async () => {
+    const disabled = ref(true);
+    const Host = defineComponent({
+      setup() {
+        return () =>
+          h("div", [
+            h("button", { id: "seq-before", type: "button" }, "Before"),
+            h(
+              J3ListRow,
+              { title: "Locked row", disabled: disabled.value },
+              {
+                leading: () =>
+                  h("div", { id: "seq-slot" }, [
+                    h("button", { id: "seq-suppressed", type: "button" }, "Suppressed"),
+                  ]),
+              },
+            ),
+            h("button", { id: "seq-pos-tab", type: "button", tabindex: "2" }, "Positive tab"),
+            h("input", { id: "seq-radio-1", type: "radio", name: "seq-group", value: "one" }),
+            h("input", { id: "seq-radio-2", type: "radio", name: "seq-group", value: "two", checked: true }),
+            h("input", { id: "seq-radio-3", type: "radio", name: "seq-group", value: "three" }),
+          ]);
+      },
+    });
+    const wrapper = mount(Host, { attachTo: document.body });
+    try {
+      const beforeBtn = wrapper.get("#seq-before").element as HTMLButtonElement;
+      const suppressedBtn = wrapper.get("#seq-suppressed").element as HTMLButtonElement;
+      const radio1 = wrapper.get("#seq-radio-1").element as HTMLInputElement;
+      const radio2 = wrapper.get("#seq-radio-2").element as HTMLInputElement;
+      const slot = wrapper.get("#seq-slot").element as HTMLElement;
+
+      const restoringCe = document.createElement("x-seq-rogue");
+      restoringCe.id = "seq-rogue-ce";
+      restoringCe.setAttribute("tabindex", "0");
+      const origSetAttr = restoringCe.setAttribute.bind(restoringCe);
+      restoringCe.setAttribute = (name: string, value: string) => {
+        origSetAttr(name, value);
+        if (name === "tabindex" && value === "-1") {
+          origSetAttr("tabindex", "0");
+        }
+      };
+      slot.appendChild(restoringCe);
+      for (let i = 0; i < 4; i += 1) {
+        await new Promise((r) => setTimeout(r, 0));
+      }
+
+      expect(suppressedBtn.getAttribute("tabindex")).toBe("-1");
+      expect(radio1.checked).toBe(false);
+      expect(radio2.checked).toBe(true);
+
+      // (a) Programmatic .focus() on a suppressed control blurs it and does NOT redirect to external controls.
+      beforeBtn.focus();
+      expect(document.activeElement).toBe(beforeBtn);
+      suppressedBtn.focus();
+      expect(document.activeElement).not.toBe(suppressedBtn);
+      expect(document.activeElement).not.toBe(radio1);
+      expect(document.activeElement).not.toBe(radio2);
+      expect(document.activeElement).not.toBe(beforeBtn);
+
+      // Programmatic .focus() without Tab keydown on an exhausted custom element also blurs without redirecting.
+      beforeBtn.focus();
+      restoringCe.focus();
+      expect(document.activeElement).not.toBe(restoringCe);
+      expect(document.activeElement).not.toBe(radio1);
+      expect(document.activeElement).not.toBe(radio2);
+
+      // (b) Keyboard Tab skips positive-tabindex elements already earlier in sequential order and lands on the CHECKED radio2 (not radio1).
+      beforeBtn.focus();
+      beforeBtn.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true }));
+      restoringCe.focus();
+      expect(document.activeElement).toBe(radio2);
+
+      // Keyboard Shift+Tab from radio2 lands back on beforeBtn.
+      radio2.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", shiftKey: true, bubbles: true, cancelable: true }));
+      restoringCe.focus();
       expect(document.activeElement).toBe(beforeBtn);
     } finally {
       wrapper.unmount();
