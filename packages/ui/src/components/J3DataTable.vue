@@ -1065,7 +1065,7 @@ function rowControls(tr: HTMLTableRowElement): HTMLElement[] {
 // actions use their label as identity: sort arrows and checkbox IDs can change.
 function captureControl(row: HTMLTableRowElement, active: HTMLElement, cellIndex: number, slot: boolean) {
   const identity = (el: HTMLElement) => slot && (
-    el.getAttribute("aria-label") ?? el.getAttribute("name") ?? (el.id ||
+    el.getAttribute("aria-labelledby") ?? el.getAttribute("aria-label") ?? el.getAttribute("name") ?? (el.id ||
       (el.matches("button, a[href]") ? el.textContent : null))
   );
   const label = identity(active);
@@ -1075,8 +1075,18 @@ function captureControl(row: HTMLTableRowElement, active: HTMLElement, cellIndex
     el.getAttribute("type") === type && identity(el) === label;
   const cell = active.closest("td, th");
   const ordinal = rowControls(row).filter((el) => el.closest("td, th") === cell && matches(el)).indexOf(active);
-  return (target: HTMLTableRowElement) => rowControls(target)
-    .filter((el) => el.closest("td, th") === target.cells[cellIndex] && matches(el))[ordinal];
+  const textOnly = !active.matches("[aria-labelledby], [aria-label], [name], [id]");
+  return (target: HTMLTableRowElement) => {
+    const controls = rowControls(target).filter((el) => el.closest("td, th") === target.cells[cellIndex]);
+    const match = controls.filter(matches)[ordinal];
+    if (match) return match;
+    // A surviving action can include a changing record name. Never reuse an
+    // ordinal for an explicitly labelled action that has disappeared.
+    if (textOnly && target === row && controls.length === 1 && controls[0] === active &&
+        !active.matches("[aria-labelledby], [aria-label], [name], [id]") &&
+        active.getAttribute("role") === role && active.getAttribute("type") === type) return active;
+    return undefined;
+  };
 }
 
 function focusRowControl(targetIdx: number, findControl: (tr: HTMLTableRowElement) => HTMLElement | undefined): void {

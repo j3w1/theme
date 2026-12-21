@@ -1273,6 +1273,50 @@ describe("J3DataTable row windowing (A57 pattern)", () => {
     }
   });
 
+  it.each([20, 201])("keeps a connected action focused when the record label changes among %i rows", async (count) => {
+    const rows = makeRows(count);
+    const wrapper = mount(J3DataTable, {
+      attachTo: document.body,
+      props: { columns: ["supplier"], rows },
+      slots: { cell: ({ value }: { value: unknown }) => h("button", "Edit " + value) },
+    });
+    try {
+      const action = wrapper.get<HTMLButtonElement>("tbody button").element;
+      action.focus();
+      await wrapper.setProps({ rows: [{ ...rows[0], supplier: "Renamed" }, ...rows.slice(1)] });
+      await nextTick();
+      expect(action.textContent).toBe("Edit Renamed");
+      expect(document.activeElement === action).toBe(true);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("retains the labelled action when icon buttons reverse across the window threshold", async () => {
+    const reversed = ref(false);
+    const wrapper = mount(J3DataTable, {
+      attachTo: document.body,
+      props: { columns: ["id"], rows: makeRows(201), query: "ORD-000" },
+      slots: { cell: ({ value }: { value: unknown }) => {
+        const pair = ["Open", "Edit"].map((name) => {
+          const id = `${name}-${value}`;
+          return h("span", [h("span", { id }, name), h("button", { "aria-labelledby": id })]);
+        });
+        return reversed.value ? pair.reverse() : pair;
+      } },
+    });
+    try {
+      const label = "Edit-ORD-00001";
+      wrapper.get<HTMLButtonElement>(`tbody button[aria-labelledby="${label}"]`).element.focus();
+      reversed.value = true;
+      await wrapper.setProps({ query: "" });
+      await nextTick();
+      expect(document.activeElement?.getAttribute("aria-labelledby")).toBe(label);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
   it("follows a slot action by column and control when columns and actions move", async () => {
     const reverse = ref(false);
     const wrapper = mount(J3DataTable, {
