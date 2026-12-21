@@ -2408,6 +2408,7 @@
     "j3-price-chart-wick--in",
     "j3-price-chart-wick--out",
     "j3-print-label",
+    "j3-private-until-hydrated",
     "j3-progress",
     "j3-progress--caption",
     "j3-progress-fill",

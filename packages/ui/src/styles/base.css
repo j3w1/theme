@@ -42,6 +42,10 @@
     --_j3-selection: var(--selection-inactive);
   }
 
+  [data-j3-privacy="1"] .j3-private-until-hydrated:not([data-j3-hydrated="1"]) {
+    visibility: hidden;
+  }
+
   :where(.j3-provider)::selection,
   :where(.j3-provider) ::selection {
     background-color: var(--_j3-selection);
