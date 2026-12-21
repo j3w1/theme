@@ -148,10 +148,23 @@ export const focusRings = {
   J3InlineEdit: [
     { part: "The read-mode edit trigger", selector: "button.j3-inline-edit-trigger", ring: "J3Button" },
   ],
+  // v1.38 html:1447 (.j3-date .field .input-box:has(>input:focus)), :1355/:1697 (.j3-date .input-box .j3-date-end:focus-visible, -1px).
+  J3DatePicker: [
+    { part: "The date input", selector: ".j3-text-field-input", ring: { frame: ".j3-text-field-box" } },
+    { part: "The clear ×, while a date is chosen", selector: ".j3-text-field-clear", ring: { offset: -1 } },
+    { part: "The calendar trigger button", selector: "button.j3-date-picker-trigger", ring: { offset: -1 } },
+  ],
   // C2 components (C2 coordinator).
   J3Text: [],
   J3RelativeTime: [
     { part: "The time (tabindex 0)", selector: "time.j3-relative-time-label", ring: { offset: 2 } },
+  ],
+  // Links take v1.38's link ring, 1 px solid at 2 px outside (html:3424), measured on the skip link and a trail link.
+  J3SkipLink: [
+    { part: "The link, shown while it has focus", selector: "a.j3-skip-link", ring: { offset: 2 } },
+  ],
+  J3Breadcrumbs: [
+    { part: "Each level's link, or the parent link or button on a coarse pointer", selector: ":is(a.j3-breadcrumbs-link, button.j3-breadcrumbs-parent)", ring: { offset: 2 } },
   ],
   J3Splitter: [
     { part: "The divider", selector: ".j3-splitter-handle", ring: { offset: 2 } },

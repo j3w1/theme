@@ -87,6 +87,14 @@
     background-color: transparent;
     cursor: not-allowed;
   }
+  .j3-time-picker .j3-time-picker-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: inherit;
+    width: 100%;
+    line-height: inherit;
+  }
   .j3-time-picker .j3-time-val {
     color: var(--color-v5-heading);
     font-variant-numeric: tabular-nums;

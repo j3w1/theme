@@ -42,6 +42,7 @@ Start with the [theme index](https://raw.githubusercontent.com/j3w1/theme/v4.0.0
 - [j3multiselect brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3multiselect.md)
 - [j3taginput brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3taginput.md)
 - [j3inlineedit brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3inlineedit.md)
+- [j3datepicker brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3datepicker.md)
 - [j3virtuallist brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3virtuallist.md)
 - [j3status brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3status.md)
 - [j3thumbnail brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3thumbnail.md)
@@ -84,5 +85,7 @@ Start with the [theme index](https://raw.githubusercontent.com/j3w1/theme/v4.0.0
 - [j3jsonviewer brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3jsonviewer.md)
 - [j3diagnostics brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3diagnostics.md)
 - [j3exampleframe brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3exampleframe.md)
+- [j3skiplink brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3skiplink.md)
+- [j3breadcrumbs brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3breadcrumbs.md)
 
 Run `j3w1-ui check` before finishing consumer work.

@@ -37,12 +37,15 @@
 @import "./components/j3multiselect.css";
 @import "./components/j3taginput.css";
 @import "./components/j3inlineedit.css";
+@import "./components/j3datepicker.css";
 /* C2 components, navigation, layout, text and overlays (C2 coordinator): each in its own @layer j3.components block. */
 @import "./components/j3text.css";
 @import "./components/j3relativetime.css";
 @import "./components/j3splitter.css";
 @import "./components/j3page.css";
 @import "./components/j3pageheader.css";
+@import "./components/j3skiplink.css";
+@import "./components/j3breadcrumbs.css";
 @import "./components/j3commandpalette.css";
 @import "./components/j3tabs.css";
 @import "./components/j3appbar.css";
