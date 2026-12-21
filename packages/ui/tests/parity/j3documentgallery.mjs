@@ -1,5 +1,9 @@
 // J3DocumentGallery against the pinned v1.38 docs page, for scripts/tooling/parity.mjs (docs/ci.md).
 // Inventory C5 row 3: Grid view · multi-select, List view, Loading, Error in #states.
+const A113_BULK_RULING = "Analyst A63(b) / A113 #4 / A116, permanent. Bulk action buttons keep J3Button tertiary/secondary unstyled (A86.2 / A87.1), so their 22 px*scale line box vs v1.38 bulk button 18 px*scale inside the same 24 px button rounds label centring 1 px differently at s0.8/s1.15/s1.3 (all values/rects equal; every changed pixel strictly inside bulk bar buttons).";
+const A113_BULK_CAUSE = "A113: bulk bar J3Button label centring rounds 1 px differently; v1.38 .btn line box 18 px*scale vs kit J3Button 22 px*scale inside the same 24 px button.";
+const A115_SVG_RULING = "Analyst A115 / A116 / A59(b) (A94 class, permanent): DPR 1 SVG stroke raster phase on J3SearchField lens / eye-off icon from v1.38 specimen subpixel placement; equal values and rects, <= 45 px with maxChannelDelta <= 40.";
+const A115_SVG_CAUSE = "A115 / A59(b): SVG icon stroke raster phase at DPR 1 with equal computed values and rects (maxChannelDelta <= 40).";
 const A35 = "Analyst A35 / decision 287: non-inline J3ErrorState inside J3DocumentGallery is centred both ways (32 ch measure); v1.38 html:4491 missed .j3-notice.error";
 const A35_CAUSE = "J3DocumentGallery delegates its error state to J3ErrorState, which is centred both ways with a 32 ch measure per decision 287; v1.38's .j3-error selector missed its own .j3-notice.error demo.";
 
@@ -276,6 +280,62 @@ export default {
         "w412-touch-dpr2-s1.15": {"v138Size":"792x316","kitSize":"792x364","v138Sha256":"54422b52660f74e61dd7774d26f846eea5f56310a8a9d645e263fe8d7a241a90","kitSha256":"9c23ecad04295a92875e5fc94c6a2d1edf08311838d867d96a4c91c64630c511","changed":70447},
         "w412-touch-dpr2-s1.3": {"v138Size":"792x332","kitSize":"792x380","v138Sha256":"b43435a756a4d4fac7dc92d71031e39e3bf97c0000fdcaddd8b584dd55a22829","kitSha256":"96e1d77deace9914a3ab5e0f2bae4fb9656100f6c0897d3dc6f44098201b2b8f","changed":74589},
         "w412-touch-dpr2-s2": {"v138Size":"792x492","kitSize":"792x540","v138Sha256":"010077f88f093e4b95465ea73542ee6da959fb29a9bfec004707862a356c4640","kitSha256":"158824d9c2dc1292eacbff82def6b138372556b3cd99a5fa463cc4a23efdcac0","changed":101373},
+      },
+    },
+    {
+      id: "a113-bulk-buttons-label-centring-pixels",
+      ruling: A113_BULK_RULING,
+      cause: A113_BULK_CAUSE,
+      removalTrigger: "permanent",
+      state: "grid-multi-select",
+      pixels: {
+        "w1440-dpr1-s1.15": {"v138Size":"768x472","kitSize":"768x472","v138Sha256":"e29eef8b285925244a16c1370028aba84825e8df19fe5318015b0540008ca901","kitSha256":"ac3d42b8a35fdffa067535b4691eb105433bbec83717ad310bf8bb96ba47c5d2","changed":206,"maxChannelDelta":226},
+        "w1440-dpr2-s1.15": {"v138Size":"1536x944","kitSize":"1536x944","v138Sha256":"16c171cea3bd75d137b8a478f8bd0191617583471e1038de62456b0855a879ec","kitSha256":"68741625921368b4d2cf95a743d7fd2e84d74952a6fa8da011eee1d62a3ef220","changed":1109,"maxChannelDelta":226},
+        "w1440-dpr2-s1.3": {"v138Size":"1536x954","kitSize":"1536x954","v138Sha256":"86b4cf743e40bdc8acbdd9adf28fc243b8a3b8336cbcf1afa3b4eb8181a140b0","kitSha256":"2cf5e7085e44db67e1f79aa1d92f52cdc62c636e45aa966d0064ce24774287e1","changed":1345,"maxChannelDelta":226},
+        "w1280-dpr1-s1.15": {"v138Size":"768x472","kitSize":"768x472","v138Sha256":"e29eef8b285925244a16c1370028aba84825e8df19fe5318015b0540008ca901","kitSha256":"ac3d42b8a35fdffa067535b4691eb105433bbec83717ad310bf8bb96ba47c5d2","changed":206,"maxChannelDelta":226},
+        "w1280-dpr2-s1.15": {"v138Size":"1536x944","kitSize":"1536x944","v138Sha256":"38e34ed613898103ccabaa1dc6f19dc6f40592ad313d516daa7d55d5f64c47f1","kitSha256":"2b2062c1f7b451e8b89e037bf1b4f15b8ee1f68b6f0a5cbaa3ba02e2671ea465","changed":1109,"maxChannelDelta":226},
+        "w1280-dpr2-s1.3": {"v138Size":"1536x954","kitSize":"1536x954","v138Sha256":"86b4cf743e40bdc8acbdd9adf28fc243b8a3b8336cbcf1afa3b4eb8181a140b0","kitSha256":"2cf5e7085e44db67e1f79aa1d92f52cdc62c636e45aa966d0064ce24774287e1","changed":1345,"maxChannelDelta":226},
+        "w1024-dpr1-s1.15": {"v138Size":"748x472","kitSize":"748x472","v138Sha256":"f1794946546c09e5e2511bdc4193298f1a1b25716d3317d1667dd6ed8b91273a","kitSha256":"daa02397df9148e30291b9b30ded6fe60ab6a2cdb4510872728fc21fb8ca0c9d","changed":206,"maxChannelDelta":226},
+        "w1024-dpr2-s1.15": {"v138Size":"1496x944","kitSize":"1496x944","v138Sha256":"703d07c165c31c6bf342a71bb652edc5c3a7534ac18ebd11d1025fdb40c02e0b","kitSha256":"cbee68e817e574dccba89c62395ddaf95d51093621722afcf5e06cdb3df03313","changed":1109,"maxChannelDelta":226},
+        "w1024-dpr2-s1.3": {"v138Size":"1496x954","kitSize":"1496x954","v138Sha256":"b31000bbbadfc73de7e6e0986854ed8bd1ce40291a3892db6e4e09b5155f9eb5","kitSha256":"1e174b43283ee74c5ecf365255d82f4f3da698af777992a7efe9e6ff2f3bb0a9","changed":1345,"maxChannelDelta":226},
+        "w412-dpr1-s0.8": {"v138Size":"392x520","kitSize":"392x520","v138Sha256":"227ba6f29fbaa7b8f20f21a3613dbe6833be6866076e3adb2e6663d760dd4044","kitSha256":"b410896c6ca044c823b9d1a85a705c4d966ef6637e60fa92ddf00db9ac5984a2","changed":114,"maxChannelDelta":210},
+        "w412-dpr1-s1.15": {"v138Size":"392x582","kitSize":"392x582","v138Sha256":"dc01d2b2980e0e3a7bc5a1d86a110770fe15231b0a31d0d72855a4d12a8f15e7","kitSha256":"17967d3ffaeaf125caf80a1f778ab0ac23c0e615498fa4e7e477d1da1e1d15ba","changed":206,"maxChannelDelta":226},
+        "w412-dpr1-s1.3": {"v138Size":"392x595","kitSize":"392x595","v138Sha256":"be1182ed73ccb72fbbefe5c0dd4b6f8e59e244197a0326a0310de9b3d4abf70c","kitSha256":"56c0dae46d007b5b8fb181973bf815cef51add4f749e6b7c733687f630f79461","changed":222,"maxChannelDelta":226},
+        "w412-dpr2-s0.8": {"v138Size":"784x1040","kitSize":"784x1040","v138Sha256":"f0f32f05f1ff6ac8b99049fdf13db7ad06e9eba30a9496afd0490f0d8213943f","kitSha256":"4694bc951405c3d4c712e63e69f0aa7088eb89a04385c934b57bb04ceb624711","changed":730,"maxChannelDelta":226},
+        "w412-dpr2-s1.15": {"v138Size":"784x1164","kitSize":"784x1164","v138Sha256":"9dbc739ed4ddbc090d3229be39ef07f0af2288335cdcb039db59fb0240d23936","kitSha256":"c658f24b974658d56a638012a3f7299c24df5c3da06e954067065eddb6ace964","changed":1109,"maxChannelDelta":226},
+        "w412-touch-dpr1-s0.8": {"v138Size":"396x520","kitSize":"396x520","v138Sha256":"3f6e61807206d92e2e7073879d3724622927877469860eeea62b374812256f0e","kitSha256":"6d6c66cf801592565379cafbce5ee6689d3cb03fa9476a92160b870e86082221","changed":306,"maxChannelDelta":210},
+        "w412-touch-dpr1-s1.15": {"v138Size":"396x582","kitSize":"396x582","v138Sha256":"0cf01b4d81f72ef6bf62d100636ad207b274ad4299e01f46b052ae4143ee08e5","kitSha256":"ba333ebc2229ed5da2fbcef74e0a88966f7e00bbcb270e2e0712d593b36e72ab","changed":489,"maxChannelDelta":226},
+        "w412-touch-dpr1-s1.3": {"v138Size":"396x595","kitSize":"396x595","v138Sha256":"ca2e69428ae90dae474b5c0b260d17b244e61efa04dc2a2e27571cc1e1b22dbb","kitSha256":"6b0beb78087622095eac56598f27335eba3410575c962edc4f7eb4a6a6fc1d70","changed":485,"maxChannelDelta":226},
+        "w412-touch-dpr2-s0.8": {"v138Size":"792x1040","kitSize":"792x1040","v138Sha256":"f2254c812b45cca430ce2440403d2c488023f5c67284a6b88cf3751af7255c25","kitSha256":"b12f388847cea734a26ee439683e7c0a80160ef6b44c08db24cc6aa269369f6e","changed":730,"maxChannelDelta":226},
+        "w412-touch-dpr2-s1.15": {"v138Size":"792x1164","kitSize":"792x1164","v138Sha256":"cacbcb396ff7c39d4168109f8c6b58eafe52d4890a1ead1c0efc8a9de006c38d","kitSha256":"6300fac5fe6877d8ae7b2260605809b776788577667c664f7a8db52e762ff0f5","changed":1109,"maxChannelDelta":226},
+        "w412-touch-dpr2-s1.3": {"v138Size":"792x1190","kitSize":"792x1190","v138Sha256":"8c33e8f82d863cb58beb6df56fd22b12278c33522119a07b6fe756ab63b470b6","kitSha256":"037c33a7ece3fb61e4a026c3a87ca728651e6c5bb4e01edbdc90a9a1996d8660","changed":1345,"maxChannelDelta":226},
+      },
+    },
+    {
+      id: "a115-svg-icon-raster-phase-grid-pixels",
+      ruling: A115_SVG_RULING,
+      cause: A115_SVG_CAUSE,
+      removalTrigger: "permanent",
+      state: "grid-multi-select",
+      pixels: {
+        "w1440-dpr1-s1": {"v138Size":"768x467","kitSize":"768x467","v138Sha256":"31c5d4d2c2eea1eaf8f81f9e2473f9046d4100c23b7527b1118651417ecd68d1","kitSha256":"09b84c47732340629a39d5be394a9047b9cb6ab6306e8768eb49e19b6a732e29","changed":19,"maxChannelDelta":40},
+        "w1440-dpr1-s2": {"v138Size":"768x584","kitSize":"768x584","v138Sha256":"f93fd609a7a84c4ae64497a45839aac140be6ed4f2fe63316b6535bd5d969459","kitSha256":"3c30c7b5d84349b8c558409ab7e7f343106d32bf5827ebe31eda93aa72ef2724","changed":8,"maxChannelDelta":8},
+        "w1280-dpr1-s1": {"v138Size":"768x467","kitSize":"768x467","v138Sha256":"0932b4c6631d251ccf2b4ac34827933505f0bdfa62cfc7a985a691228830e611","kitSha256":"6adf39dc52e453adfec31422c3a84eb7fe25181fda639a819471ac5b799bfd08","changed":19,"maxChannelDelta":40},
+        "w1280-dpr1-s2": {"v138Size":"768x584","kitSize":"768x584","v138Sha256":"f93fd609a7a84c4ae64497a45839aac140be6ed4f2fe63316b6535bd5d969459","kitSha256":"3c30c7b5d84349b8c558409ab7e7f343106d32bf5827ebe31eda93aa72ef2724","changed":8,"maxChannelDelta":8},
+        "w1024-dpr1-s1": {"v138Size":"748x467","kitSize":"748x467","v138Sha256":"7eb8f230665552ba8b078086cd776aa80e3799cb465892c1342d88084b7b391a","kitSha256":"706314c8b84cbbd2b4a39a33d1967b5737d373f80c224aa22cb603cb5cc4dc90","changed":19,"maxChannelDelta":40},
+        "w1024-dpr1-s2": {"v138Size":"748x584","kitSize":"748x584","v138Sha256":"c9a3580d2fd8ba84ac81693e4e969e9799e6c1abcc495ee3303b96a89bbf8400","kitSha256":"91ae7c51c9b04ccb3f9f330e7122303af9e9483472aff0746ad628210bcfbd1a","changed":5,"maxChannelDelta":7},
+      },
+    },
+    {
+      id: "a115-svg-icon-raster-phase-list-pixels",
+      ruling: A115_SVG_RULING,
+      cause: A115_SVG_CAUSE,
+      removalTrigger: "permanent",
+      state: "list-view",
+      pixels: {
+        "w1440-dpr1-s1": {"v138Size":"768x381","kitSize":"768x381","v138Sha256":"612e82e6d7f3b55faa8105d7bd9f892ca6b5d9dca5d0eb7e61df53f25cdc5eda","kitSha256":"020debf252888e17686d0e039ac41ff204aa038dd5150daa5b384210c80a7434","changed":19,"maxChannelDelta":40},
+        "w1440-dpr1-s1.3": {"v138Size":"768x391","kitSize":"768x391","v138Sha256":"39aadb9215d308ea6237425850d69de14ec3915dc1c7381d236a8ae130704fa5","kitSha256":"55b422b4696bb563e70bade12f72c314303e262bbd71a8ccd9c21262875d8c0a","changed":45,"maxChannelDelta":40},
+        "w1024-dpr1-s1": {"v138Size":"748x381","kitSize":"748x381","v138Sha256":"40e8a2973145e65463ad7f71a18a9e94ed26082ad27e1c0d00b0197ed92c5ea4","kitSha256":"155877e0a20037fdcd88b740a76cd1de5d1bfcead558d87b5081a9e331e2d38a","changed":19,"maxChannelDelta":40},
       },
     },
   ],
