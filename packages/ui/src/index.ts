@@ -93,6 +93,9 @@ import J3Chart from "./components/J3Chart.vue";
 import J3ListRow from "./components/J3ListRow.vue";
 import J3ActivityRow from "./components/J3ActivityRow.vue";
 import J3Sparkline from "./components/J3Sparkline.vue";
+import J3StackBar from "./components/J3StackBar.vue";
+import J3Gauge from "./components/J3Gauge.vue";
+import J3Latency from "./components/J3Latency.vue";
 import J3FxRate from "./components/J3FxRate.vue";
 import J3FxConverter from "./components/J3FxConverter.vue";
 import J3TimeRange from "./components/J3TimeRange.vue";
@@ -105,6 +108,8 @@ import { J3BarcodeError } from "./primitives/barcode";
 import J3Code from "./components/J3Code.vue";
 import J3DiffView from "./components/J3DiffView.vue";
 import J3Terminal from "./components/J3Terminal.vue";
+import J3CodeEditor from "./components/J3CodeEditor.vue";
+import J3EditorSearch from "./components/J3EditorSearch.vue";
 import J3LogViewer from "./components/J3LogViewer.vue";
 import J3JsonViewer from "./components/J3JsonViewer.vue";
 import J3Diagnostics from "./components/J3Diagnostics.vue";
@@ -273,6 +278,19 @@ export type {
   J3SparklineSlots,
   J3SparklineType,
 } from "./components/J3Sparkline.vue";
+export { J3StackBar };
+export type {
+  J3StackBarEvents,
+  J3StackBarItem,
+  J3StackBarItemObject,
+  J3StackBarLegendSlotProps,
+  J3StackBarProps,
+  J3StackBarSlots,
+} from "./components/J3StackBar.vue";
+export { J3Gauge };
+export type { J3GaugeItem, J3GaugeProps } from "./components/J3Gauge.vue";
+export { J3Latency };
+export type { J3LatencyProps } from "./components/J3Latency.vue";
 export { J3FxRate };
 export type {
   J3FxRateEvents,
@@ -325,6 +343,23 @@ export type {
   J3TerminalSlots,
   J3TerminalTone,
 } from "./components/J3Terminal.vue";
+export { J3CodeEditor };
+export type {
+  J3CodeEditorEvents,
+  J3CodeEditorMarker,
+  J3CodeEditorMarkers,
+  J3CodeEditorMethods,
+  J3CodeEditorProps,
+  J3CodeEditorSlots,
+} from "./components/J3CodeEditor.vue";
+export { J3EditorSearch };
+export type {
+  J3EditorSearchEvents,
+  J3EditorSearchMethods,
+  J3EditorSearchMode,
+  J3EditorSearchProps,
+  J3EditorSearchSlots,
+} from "./components/J3EditorSearch.vue";
 export { J3LogViewer };
 export type {
   J3LogLevel,
@@ -469,6 +504,9 @@ export const components: {
   readonly J3ListRow: typeof J3ListRow;
   readonly J3ActivityRow: typeof J3ActivityRow;
   readonly J3Sparkline: typeof J3Sparkline;
+  readonly J3StackBar: typeof J3StackBar;
+  readonly J3Gauge: typeof J3Gauge;
+  readonly J3Latency: typeof J3Latency;
   readonly J3FxRate: typeof J3FxRate;
   readonly J3FxConverter: typeof J3FxConverter;
   readonly J3TimeRange: typeof J3TimeRange;
@@ -479,6 +517,8 @@ export const components: {
   readonly J3Code: typeof J3Code;
   readonly J3DiffView: typeof J3DiffView;
   readonly J3Terminal: typeof J3Terminal;
+  readonly J3CodeEditor: typeof J3CodeEditor;
+  readonly J3EditorSearch: typeof J3EditorSearch;
   readonly J3LogViewer: typeof J3LogViewer;
   readonly J3JsonViewer: typeof J3JsonViewer;
   readonly J3Diagnostics: typeof J3Diagnostics;
@@ -563,6 +603,9 @@ export const components: {
   J3ListRow,
   J3ActivityRow,
   J3Sparkline,
+  J3StackBar,
+  J3Gauge,
+  J3Latency,
   J3FxRate,
   J3FxConverter,
   J3TimeRange,
@@ -573,6 +616,8 @@ export const components: {
   J3Code,
   J3DiffView,
   J3Terminal,
+  J3CodeEditor,
+  J3EditorSearch,
   J3LogViewer,
   J3JsonViewer,
   J3Diagnostics,
@@ -682,6 +727,9 @@ declare module "vue" {
     J3ListRow: typeof J3ListRow;
     J3ActivityRow: typeof J3ActivityRow;
     J3Sparkline: typeof J3Sparkline;
+    J3StackBar: typeof J3StackBar;
+    J3Gauge: typeof J3Gauge;
+    J3Latency: typeof J3Latency;
     J3FxRate: typeof J3FxRate;
     J3FxConverter: typeof J3FxConverter;
     J3TimeRange: typeof J3TimeRange;
@@ -692,6 +740,8 @@ declare module "vue" {
     J3Code: typeof J3Code;
     J3DiffView: typeof J3DiffView;
     J3Terminal: typeof J3Terminal;
+    J3CodeEditor: typeof J3CodeEditor;
+    J3EditorSearch: typeof J3EditorSearch;
     J3LogViewer: typeof J3LogViewer;
     J3JsonViewer: typeof J3JsonViewer;
     J3Diagnostics: typeof J3Diagnostics;

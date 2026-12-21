@@ -125,6 +125,10 @@ test("the layered v5 token projection matches the frozen v1.38 bundle", async ()
   // circular day chips first; A49, docs-site-v1.38.html line 4651).
   const d074 = { "--toggle-rest": "var(--wine-100)" };
   assert.equal(root["--hover"], d074["--toggle-rest"]);
+  // D-075 adds the decorative 1 px outer frame border on compact tool bars such
+  // as J3EditorSearch and J3Toolbar (A72, value census v18 row 109;
+  // docs-site-v1.38.html lines 841 and 769).
+  const d075 = { "--tool-frame": "#1f1212" };
   // D-077 adds J3RemoteFrame's resting 1 px phone bezel border (A92, value
   // census v19 row 110; docs-site-v1.38.html line 2810).
   const d077 = { "--device-bezel": "#5a1714" };
@@ -138,7 +142,7 @@ test("the layered v5 token projection matches the frozen v1.38 bundle", async ()
   // D-081 adds J3ColorField's pure white colour-model optics (A104, value
   // census v21 row 114; docs-site-v1.38.html lines 1405, 1406 and 7319).
   const d081 = { "--optical-white": "#ffffff" };
-  for (const name of [...Object.keys(d066), ...Object.keys(d067), ...Object.keys(d068), ...Object.keys(d069), ...Object.keys(d070), ...Object.keys(d071), ...Object.keys(d072), ...Object.keys(d073), ...Object.keys(d074), ...Object.keys(d077), ...Object.keys(d078), ...Object.keys(d079), ...Object.keys(d080), ...Object.keys(d081)]) {
+  for (const name of [...Object.keys(d066), ...Object.keys(d067), ...Object.keys(d068), ...Object.keys(d069), ...Object.keys(d070), ...Object.keys(d071), ...Object.keys(d072), ...Object.keys(d073), ...Object.keys(d074), ...Object.keys(d075), ...Object.keys(d077), ...Object.keys(d078), ...Object.keys(d079), ...Object.keys(d080), ...Object.keys(d081)]) {
     assert.ok(!Object.hasOwn(root, name), `the frozen bundle does not set ${name}`);
   }
   // D-056 writes the ten frozen px font sizes in rem so they follow the
@@ -149,7 +153,7 @@ test("the layered v5 token projection matches the frozen v1.38 bundle", async ()
     assert.match(root[name], /^\d+(?:\.\d+)?px$/);
     return [name, `${v138Product(rem)}rem`];
   }));
-  const expectedRoot = { ...canonical, ...root, ...d051, ...d053, ...d055, ...d061, ...d057, ...d058, ...d059, ...d060, ...d062, ...d064, ...d065, ...d066, ...d067, ...d068, ...d069, ...d070, ...d071, ...d072, ...d073, ...d074, ...d077, ...d078, ...d079, ...d080, ...d081 };
+  const expectedRoot = { ...canonical, ...root, ...d051, ...d053, ...d055, ...d061, ...d057, ...d058, ...d059, ...d060, ...d062, ...d064, ...d065, ...d066, ...d067, ...d068, ...d069, ...d070, ...d071, ...d072, ...d073, ...d074, ...d075, ...d077, ...d078, ...d079, ...d080, ...d081 };
   assert.deepEqual(Object.keys(actual).sort(), Object.keys(expectedRoot).sort());
   for (const [name, value] of Object.entries(expectedRoot)) assert.equal(actual[name], value, name);
 

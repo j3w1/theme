@@ -1558,6 +1558,58 @@ Import from `@j3w1/ui`.
 | `select` | `item: J3ChartItem, index: number, seriesIndex: number` |
 | `retry` | — |
 
+## J3StackBar
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `items` | `readonly J3StackBarItem[]` | No | — |
+| `label` | `string` | No | — |
+| `max` | `number` | No | — |
+| `empty` | `string` | No | — |
+| `loading` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `legend` | `props: J3StackBarLegendSlotProps` |
+
+| Event | Payload |
+| --- | --- |
+| `select` | `item: J3StackBarItem` |
+
+## J3Gauge
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `value` | `number \| null` | No | — |
+| `max` | `number` | No | `100` |
+| `label` | `string` | No | — |
+| `caption` | `string` | No | — |
+| `unit` | `string` | No | `"%"` |
+| `valueText` | `string` | No | — |
+| `forecast` | `number` | No | — |
+| `marker` | `number` | No | — |
+| `markerLabel` | `string` | No | — |
+| `paceWarning` | `string` | No | — |
+| `items` | `readonly J3GaugeItem[]` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+## J3Latency
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `value` | `number \| null` | No | — |
+| `label` | `string` | No | — |
+| `max` | `number` | No | `500` |
+| `items` | `readonly J3ChartItem[]` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
 ## J3FxRate
 
 Import from `@j3w1/ui`.
@@ -1737,6 +1789,68 @@ Import from `@j3w1/ui`.
 | Slot | Props |
 | --- | --- |
 | `line` | `scope: { line: J3TerminalLine; index: number }` |
+
+## J3CodeEditor
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `modelValue` | `string` | No | — |
+| `language` | `string` | No | — |
+| `label` | `string` | No | — |
+| `readonly` | `boolean` | No | `false` |
+| `disabled` | `boolean` | No | `false` |
+| `rows` | `number` | No | `8` |
+| `markers` | `J3CodeEditorMarkers` | No | — |
+| `activeLine` | `number` | No | — |
+| `wrap` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `toolbar` | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `value: string` |
+| `save` | `value: string` |
+
+| Method | Parameters | Returns |
+| --- | --- | --- |
+| `focus` | — | `void` |
+
+## J3EditorSearch
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `modelValue` | `string` | No | — |
+| `count` | `number` | No | `0` |
+| `index` | `number` | No | `0` |
+| `replaceText` | `string` | No | — |
+| `replaceOpen` | `boolean` | No | `false` |
+| `modes` | `readonly J3EditorSearchMode[]` | No | — |
+| `readonly` | `boolean` | No | `false` |
+| `incomplete` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `value: string` |
+| `update:replaceText` | `value: string` |
+| `update:replaceOpen` | `open: boolean` |
+| `next` | — |
+| `previous` | — |
+| `close` | — |
+| `options` | `modes: J3EditorSearchMode[]` |
+| `replace` | `text: string` |
+| `replace-all` | `text: string` |
+
+| Method | Parameters | Returns |
+| --- | --- | --- |
+| `focus` | — | `void` |
 
 ## J3LogViewer
 

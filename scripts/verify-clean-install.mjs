@@ -119,6 +119,9 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3ListRow: 16 * 1024, // measured 14820 B in hosted CI 50701074360 (+10 % = 16302 B, next KiB = 16 KiB): reuses RowCore, J3Status, J3Badge and J3Button (mobile actions toggle)
   J3ActivityRow: 16 * 1024, // measured ~14820 B in hosted CI 50701074360 (+10 % = 16302 B, next KiB = 16 KiB): reuses RowCore, J3Status, J3Badge and J3Button (mobile actions toggle)
   J3Sparkline: 33 * 1024, // measured 30041 B (+10 % = 33046 B, next KiB; delegates to J3Chart in compact mode with approved v5 colour role filtering and loading/error/empty state delegation)
+  J3StackBar: 11 * 1024, // measured 9710 B (+10 % = 10681 B, next KiB; composes J3Button and J3Skeleton)
+  J3Gauge: 4 * 1024, // measured 2967 B (+10 % = 3264 B, next KiB)
+  J3Latency: 34 * 1024, // measured 30885 B (+10 % = 33974 B, next KiB; composes J3Gauge and J3Chart compact sparkline)
   J3FxRate: 15 * 1024, // measured 13946 B (+10 % = 15341 B, next KiB; composes J3CurrencyCoin, J3Status change pill, mini sparkline, J3Skeleton, and J3ErrorState)
   J3FxConverter: 33 * 1024, // measured 30488 B (+10 % = 33537 B, next KiB; composes J3Select, J3Button, J3CurrencyCoin, J3Money, J3Skeleton, and J3ErrorState)
   J3TimeRange: 12 * 1024, // measured 10586 B (+10 % = 11645 B, next KiB; delegates to J3Segmented with D-062 chosen hover/press tokens)
@@ -132,6 +135,8 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Code: 22 * 1024, // measured 19689 B (+10 % = 21658 B, next KiB; includes J3Button, J3Icon, J3CopyButton and J3ScrollArea)
   J3DiffView: 11 * 1024, // measured 9466 B (+10 % = 10413 B, next KiB; includes J3ScrollArea)
   J3Terminal: 10 * 1024, // measured 8520 B (+10 % = 9372 B, next KiB; includes J3ScrollArea)
+  J3CodeEditor: 30 * 1024, // measured 27121 B hosted CI 156642662042 (+10 % = 29833 B, next KiB; includes same-origin regex Worker + ReDoS Pike VM guard, DOM Range Find reveal, J3EditorSearch, J3Button, J3CopyButton, J3TextField, J3Icon and J3ScrollArea; Shiki excluded)
+  J3EditorSearch: 13 * 1024, // measured 11298 B hosted CI 156642662042 (+10 % = 12428 B, next KiB; includes J3Button, J3TextField and J3Icon)
   J3LogViewer: 19 * 1024, // measured 16867 B local / 17064 B hosted CI 50674392011 (17080 B baseline 50670373425; composes J3SearchField, J3Switch, J3VirtualList and J3Match)
   J3JsonViewer: 20 * 1024, // measured 18510 B local / 18674 B hosted CI 50674392011 (18595 B baseline 50670373425; 20 KiB = 20480 B limit; composes J3CopyButton -> J3Button + J3Icon + J3ScrollArea)
   J3Diagnostics: 3 * 1024, // measured 2366 B local / 2402 B hosted CI 50674392011 (2402 B baseline 50670373425)
@@ -642,6 +647,8 @@ export default defineConfig({
       <J3Code inline lang="ts" text="packages/ui/src/index.ts" />
       <J3DiffView label="Token diff" language="css" :lines="[{ kind: 'remove', line: 13, text: '--thumb: 6px;', mark: '6px' }, { kind: 'add', line: 13, text: '--thumb: 4px;', mark: '4px' }]" split />
       <J3Terminal label="Build output" :height="120" cursor running="Running checks" :lines="[{ prompt: { branch: 'main' }, cmd: 'pnpm test' }, { parts: [['ok', 'ok']] }, { progress: 75, label: 'Pack', detail: '1.2 s' }, { blank: true }, { level: 'ok', text: 'Done' }]" />
+      <J3CodeEditor model-value="const x = 42;" language="ts" label="clamp.ts" :rows="4" :active-line="1" :markers="{ 1: 'info' }" @save="(value: string) => value.length" />
+      <J3EditorSearch model-value="radius" :count="12" :index="2" :modes="['Aa']" replace-text="border-radius" replace-open @replace="(text: string) => text.length" />
       <J3LogViewer :height="120" :follow="false" :items="[{ id: 1, level: 'info', text: '19:01:12  Read design tokens' }, { id: 2, level: 'error', text: '19:01:13  Missing metadata' }]" @update:follow="(follow: boolean) => follow" />
       <J3JsonViewer label="order" :value="{ file: 'draft', count: 2 }" :expand-depth="2" copyable @select="(payload) => payload.path" />
       <J3Diagnostics :items="[{ state: 'error', message: 'Missing label', file: 'App.vue', line: 12 }]" @select="(item) => item.file" />
@@ -654,6 +661,9 @@ export default defineConfig({
       <J3ListRow title="Order R14" meta="18 labels" value="$84" interactive />
       <J3ActivityRow title="Packing list" meta="Last sync" time="14:25" state="ok" />
       <J3Sparkline label="Orders" type="bar" color="gold" :items="[4, 8, 6, 10]" @select="(_item, index: number, seriesIndex: number) => index + seriesIndex" @retry="() => undefined" />
+      <J3StackBar label="Capacity" :items="[{ label: 'Photos', value: 48 }, { label: 'Logs', value: 26 }]" @select="(item) => item" />
+      <J3Gauge label="Weekly compute" caption="Resets Thu 04:00" :value="73" :max="100" :marker="71" marker-label="Now · day 5 of 7" pace-warning="At this pace it runs out Wed 22:00" />
+      <J3Latency label="Sync API" :value="148" :max="500" :items="[122, 135, 181, 115, 152, 142, 148]" />
       <J3FxRate base="USD" quote="CNY" :rate="7.2485" :bid="7.2473" :ask="7.2497" :change-pct="0.42" :sparkline="[7.21, 7.22, 7.2485]" @retry="() => undefined" />
       <J3FxConverter :amount="10000" from="USD" to="CNY" :fee-pct="0.25" @convert="(payload) => payload.converted" @retry="() => undefined" />
       <J3TimeRange model-value="1M" label="Time range" @update:model-value="(value: string | number) => value" @custom="() => undefined" />
@@ -774,6 +784,7 @@ import type { J3ChartItem, J3ChartProps, J3ChartType } from "@j3w1/ui";
 import type { J3ListRowProps } from "@j3w1/ui";
 import type { J3ActivityRowProps } from "@j3w1/ui";
 import type { J3SparklineEvents, J3SparklineProps, J3SparklineType } from "@j3w1/ui";
+import type { J3GaugeItem, J3GaugeProps, J3LatencyProps, J3StackBarItem, J3StackBarProps } from "@j3w1/ui";
 // C5 components: one import type statement each (C5 coordinator).
 import { registerMarks, type J3MarkInput, type J3PlatformMarkProps } from "@j3w1/ui";
 import type { J3BarcodeError, J3BarcodeLabelKind, J3BarcodeLabelMethods, J3BarcodeLabelProps, J3BarcodeLanguage, J3BarcodeSymbology } from "@j3w1/ui";
@@ -781,6 +792,8 @@ import type { J3BarcodeError, J3BarcodeLabelKind, J3BarcodeLabelMethods, J3Barco
 import type { J3CodeEvents, J3CodeProps, J3CodeSlots, J3CodeTab } from "@j3w1/ui";
 import type { J3DiffLine, J3DiffLineKind, J3DiffViewProps } from "@j3w1/ui";
 import type { J3TerminalLine, J3TerminalProps, J3TerminalTone } from "@j3w1/ui";
+import type { J3CodeEditorMarker, J3CodeEditorMarkers, J3CodeEditorProps } from "@j3w1/ui";
+import type { J3EditorSearchMode, J3EditorSearchProps } from "@j3w1/ui";
 import type { J3LogLevel, J3LogViewerItem, J3LogViewerProps } from "@j3w1/ui";
 import type { J3JsonSelectPayload, J3JsonViewerProps } from "@j3w1/ui";
 import type { J3DiagnosticItem, J3DiagnosticsProps, J3DiagnosticState } from "@j3w1/ui";
@@ -1111,6 +1124,19 @@ export type SparklineEventsCheck = J3SparklineEvents;
 export const badSparklineType: J3SparklineProps = { type: "donut" };
 // @ts-expect-error J3Sparkline color is restricted to approved v5 colour role keys.
 export const badSparklineColor: J3SparklineProps = { color: "blue" };
+export const stackBarItem: J3StackBarItem = { label: "Photos", value: 48, color: "accent" };
+export const stackBarProps: J3StackBarProps = { items: [stackBarItem], label: "Capacity", max: 100, empty: "No allocation yet", loading: false, selectable: true };
+// @ts-expect-error J3StackBar max is a number.
+export const badStackBarMax: J3StackBarProps = { max: "100" };
+// @ts-expect-error J3StackBar item color is restricted to approved v5 series roles.
+export const badStackBarColor: J3StackBarItem = { label: "Raw", value: 10, color: "#123456" };
+export const gaugeItem: J3GaugeItem = { label: "Weekly compute", caption: "Resets Thu 04:00", value: 73, max: 100, marker: 71, markerLabel: "Now · day 5 of 7" };
+export const gaugeProps: J3GaugeProps = { value: 73, max: 100, unit: "%", marker: 71, paceWarning: "Ahead of pace", items: [gaugeItem], selectable: true };
+// @ts-expect-error J3Gauge max is a number.
+export const badGaugeMax: J3GaugeProps = { max: "100%" };
+export const latencyProps: J3LatencyProps = { label: "Sync API", value: 148, max: 500, items: [122, 135, 181], selectable: false };
+// @ts-expect-error J3Latency max is a number.
+export const badLatencyMax: J3LatencyProps = { max: "500ms" };
 // C5 components: props checks (C5 coordinator).
 export const platformMarkProps: J3PlatformMarkProps = { platform: "aliwangwang", name: "telegram", size: 20, brand: true, selectable: false };
 export const markInput: J3MarkInput = { svg: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/></svg>', color: "#ffa2a7" };
@@ -1144,6 +1170,15 @@ export const terminalLine: J3TerminalLine = { parts: [["done", terminalTone]] };
 export const terminalProps: J3TerminalProps = { lines: ["$ pnpm test", terminalLine], label: "Session", height: 240, cursor: true, running: "Running checks", selectable: false };
 // @ts-expect-error J3Terminal height is a number.
 export const invalidTerminalHeight: J3TerminalProps = { height: "240px" };
+export const editorMarker: J3CodeEditorMarker = "warning";
+export const editorMarkers: J3CodeEditorMarkers = { 3: editorMarker, 4: "error", 5: "info" };
+export const codeEditorProps: J3CodeEditorProps = { modelValue: "const x = 42;", language: "ts", label: "clamp.ts", readonly: false, disabled: false, rows: 8, markers: editorMarkers, activeLine: 2, wrap: false, selectable: true };
+// @ts-expect-error J3CodeEditor marker severities are a closed list.
+export const invalidEditorMarker: J3CodeEditorMarkers = { 1: "critical" };
+export const searchMode: J3EditorSearchMode = ".*";
+export const editorSearchProps: J3EditorSearchProps = { modelValue: "radius", count: 12, index: 2, replaceText: "border-radius", replaceOpen: true, modes: ["Aa", searchMode], selectable: false };
+// @ts-expect-error J3EditorSearch modes are a closed list.
+export const invalidSearchMode: J3EditorSearchProps = { modes: ["regex"] };
 export const logLevel: J3LogLevel = "warning";
 export const logItem: J3LogViewerItem = { id: 1, level: logLevel, text: "Check pending" };
 export const logViewerProps: J3LogViewerProps = { items: [logItem], height: 180, follow: true, selectable: "all" };
