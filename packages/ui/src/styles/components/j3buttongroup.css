@@ -28,12 +28,14 @@
     min-height: calc(var(--density-control-height, var(--v5-size-control-height)) - 2 * var(--v5-size-hair));
     padding-block: 0;
   }
-  /* On keyboard focus an oversized member wraps its full label inside the inset ring, so it grows past 22 px. It does not
-     stretch: beside taller icon-only members it keeps v1.38's top-aligned 22 px box unless its label wraps. */
+  /* On keyboard focus an oversized member wraps its full label inside the inset ring, so it grows past 22 px. A label
+     that fits keeps its 22 px box at every text scale (A109): the padding is half of what the label line leaves in 22 px
+     (3, 1.8 and 0.6 px at text scales 1, 1.15 and 1.3). The line is the group label's (1.230769rem * 0.8125), not
+     J3Button's own, so 1lh would not do here. It does not stretch beside taller icon-only members. */
   .j3-button-group > .j3-button:not(.j3-button--icon-only):focus-visible {
     align-self: flex-start;
     height: auto;
-    padding-block: 3px;
+    padding-block: max(0px, calc((var(--density-control-height, var(--v5-size-control-height)) - 2 * var(--v5-size-hair) - 1.230769rem * 0.8125) / 2));
   }
 
   /* A15, D-061: group labels use v1.38's 16 px line at the default root.

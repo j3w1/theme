@@ -330,23 +330,28 @@ test("grouped icons stay centred beside their text with the icon gap (#430 revie
   }
 });
 
-test("a grouped labelled button keeps v1.38's 22 px box beside taller icon-only members and on keyboard focus (#433 review a1)", verification({
-  component: "j3buttongroup", category: "keyboard", variants: ["toggle", "icon", "mixed", "no-provider"],
+test("a grouped labelled button that fits keeps v1.38's 22 px box on keyboard focus at text scales 1, 1.15 and 1.3 (#433 reviews a1, a2; A109)", verification({
+  component: "j3buttongroup", category: "keyboard", variants: ["toggle", "button", "icon", "mixed", "text-scale-1", "text-scale-1.15", "text-scale-1.3"],
   states: ["default", "focus-visible"],
-  note: "Chromium at the configured desktop (1280 CSS px) and narrow (360 CSS px) viewports: the Files group mixes 32 px icon-only toggles with a labelled toggle. v1.38 top-aligns its 22 px labelled members in such a row. Geometry only; no manual check.",
+  note: "Chromium at the configured desktop (1280 CSS px) and narrow (360 CSS px) viewports, root font-size 16, 18.4 and 20.8 px. The Files group mixes 32 px icon-only toggles with a labelled toggle; the Draft group has labelled buttons only. v1.38 keeps a grouped button at 22 px on focus and top-aligns it beside taller icon-only members. Geometry only; no manual check.",
 }), async ({ page }) => {
   const button = await fixture(page);
-  const publish = button("Publish");
-  const box = () => publish.evaluate(el => {
+  const box = name => button(name).evaluate(el => {
     const row = el.parentElement.getBoundingClientRect(), own = el.getBoundingClientRect();
     return { top: own.top - row.top, height: own.height };
   });
-  const rest = await box();
-  expect(rest).toEqual({ top: 1, height: 22 });
-  await button("Keep file").focus();
-  await page.keyboard.press("Tab");
-  await ring(publish, "-3px");
-  expect(await box()).toEqual(rest);
+  for (const scale of [1, 1.15, 1.3]) {
+    await page.evaluate(size => { document.documentElement.style.fontSize = `${size}px`; }, 16 * scale);
+    for (const [from, name] of [["Keep file", "Publish"], ["Undo", "Redo"]]) {
+      await page.mouse.click(1, 1);
+      const rest = await box(name);
+      expect.soft(rest, `${name} at ${scale}`).toEqual({ top: 1, height: 22 });
+      await button(from).focus();
+      await page.keyboard.press("Tab");
+      await ring(button(name), "-3px");
+      expect.soft(await box(name), `${name} focused at ${scale}`).toEqual(rest);
+    }
+  }
 });
 
 test.describe("narrow touch viewport", () => {
