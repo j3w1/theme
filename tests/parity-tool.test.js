@@ -3190,6 +3190,18 @@ test("A141: zero-margin crop for v138Open live top-layer popover requires paint 
     assert.equal(evalNested.eligible, false);
     assert.ok(evalNested.reasons.some(r => /paints outside panel border box/i.test(r)));
 
+    for (const selector of [":modal", ":fullscreen"]) {
+      nestedPop._style.position = "absolute";
+      nestedPop.matches = query => query === selector;
+      const snapshot = collectZeroMarginPaintSnapshot(panel, {
+        ...env, getComputedStyle: (el, pseudo) => pseudo === "::backdrop" ? { display: "none" } : gcs(el, pseudo),
+      });
+      assert.equal(snapshot.backdropClear, true);
+      assert.equal(snapshot.descendants[0].clippedByPanel, false, selector);
+      assert.equal(snapshot.descendants[1].clippedByPanel, false, selector);
+      assert.equal(evaluateZeroMarginPaint(snapshot, { expectedRect: expectedPanelRect, placementWhole: true }).eligible, false);
+    }
+
     // Case B: overflow: clip with non-zero overflow-clip-margin must NOT clip child to padding box.
     const clipPanel = makeNode({
       tag: "div", popoverOpen: true,

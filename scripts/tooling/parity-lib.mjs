@@ -1566,6 +1566,7 @@ export function collectZeroMarginPaintSnapshot(selectorOrRoot, testEnv) {
       ["none", "normal", '""'].includes(backdrop.content)
     );
   };
+  const isTopLayer = el => el.matches?.(":popover-open") || el.matches?.(":modal") || el.matches?.(":fullscreen");
   let backdropClear = clearBackdrop(root);
   const clipsToPaddingBox = (ov, clipMargin) => {
     if (clipMargin !== "0px") return false;
@@ -1595,7 +1596,7 @@ export function collectZeroMarginPaintSnapshot(selectorOrRoot, testEnv) {
   };
   const descendants = [];
   for (const el of root.querySelectorAll("*")) {
-    if (el.matches?.(":popover-open") || el.matches?.(":modal") || el.matches?.(":fullscreen")) {
+    if (isTopLayer(el)) {
       backdropClear &&= clearBackdrop(el);
     }
     const style = gcs(el);
@@ -1630,13 +1631,13 @@ export function collectZeroMarginPaintSnapshot(selectorOrRoot, testEnv) {
     let top = r.top;
     let right = r.right;
     let bottom = r.bottom;
-    // Any fixed-positioned or top-layer :popover-open element at el or an intermediate ancestor strictly inside root
+    // Any fixed-positioned or top-layer element at el or an intermediate ancestor strictly inside root
     // escapes root's overflow clip (a1.1). Unknown position also fails closed.
     let escapesRoot = typeof style.position !== "string" || !style.position;
     if (!escapesRoot) {
       for (let node = el; node && node !== root; node = node.parentElement) {
         const ns = node === el ? style : gcs(node);
-        if (ns.position === "fixed" || (typeof node.matches === "function" && node.matches(":popover-open"))) {
+        if (ns.position === "fixed" || isTopLayer(node)) {
           escapesRoot = true;
           break;
         }
