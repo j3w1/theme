@@ -23,7 +23,6 @@
     letter-spacing: normal;
     text-decoration-line: none;
     container-type: inline-size;
-    overflow-wrap: anywhere;
   }
 
   .j3-ledger > .j3-ledger-scroll > .j3-scroll-area-viewport {

@@ -44,7 +44,7 @@ Scroll the ledger under its day headers. Amounts move below long party names.
 
 ## Keyboard
 
-Each movement row is one tab stop (tabindex 0) with a 1 px solid v5 focus ring 2 px outside its edge; pressing Enter or Space emits select for that movement. Evidence links sit in Tab order inside the row with the same 2 px focus ring and emit evidence without triggering select. When height is set and the list overflows, the J3ScrollArea viewport is a tab stop with J3ScrollArea's 3 px inset focus ring.
+Each movement row wrapper is a non-focusable listitem; interactive rows expose a named native select button (button.j3-ledger-select) with a 1 px solid v5 focus ring 2 px inside its edge that emits select on Enter or Space. Evidence links sit independently in Tab order (never nested inside the select button) with a 24 x 24 px hit area and a 1 px solid v5 focus ring 2 px outside their edge, emitting evidence without triggering select. When height is set and the list overflows, the J3ScrollArea viewport is a tab stop with J3ScrollArea's 3 px inset focus ring and scroll-padding-top so sticky day headers never cover focused controls on Tab or Shift+Tab.
 
 ## Accessibility
 

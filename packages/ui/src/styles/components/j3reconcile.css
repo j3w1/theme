@@ -121,6 +121,8 @@
     color: var(--color-v5-subtle);
     display: inline-flex;
     align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
     gap: var(--v5-size-space-4);
   }
 

@@ -98,6 +98,8 @@ Reuse shipped components, layouts, sidebars and tokens as they are. Extend only 
 - [J3Code](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3code.md)
 - [J3DiffView](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3diffview.md)
 - [J3Terminal](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3terminal.md)
+- [J3CodeEditor](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3codeeditor.md)
+- [J3EditorSearch](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3editorsearch.md)
 - [J3LogViewer](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3logviewer.md)
 - [J3JsonViewer](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3jsonviewer.md)
 - [J3Diagnostics](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3diagnostics.md)
