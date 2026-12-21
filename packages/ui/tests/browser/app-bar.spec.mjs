@@ -291,11 +291,7 @@ test("J3AppBar with bottomTabs and #route anchors the route bar immediately belo
   expect(geom.mainBottom - geom.progressTop).toBeGreaterThan(500);
 });
 
-test("J3AppBar contains controls inside 320 px with long and 200 % text in both LTR and RTL without inline tabs", verification({
-  component: "j3appbar", category: "reflow",
-  states: ["compact", "fallback", "wrap"], variants: ["ltr-320-200%", "rtl-320-200%"],
-  note: "Chromium: 320 px LTR and RTL bars without inline J3Tabs reflow cleanly at 200 % text with zero horizontal overflow across either physical edge.",
-}), async ({ page }) => {
+const expectReflowContained = async page => {
   const root = await openFixture(page);
   await page.evaluate(() => window.setRootScale(2));
   try {
@@ -327,6 +323,32 @@ test("J3AppBar contains controls inside 320 px with long and 200 % text in both 
   } finally {
     await page.evaluate(() => window.setRootScale(1));
   }
+};
+
+test("J3AppBar contains controls inside 320 px with long and 200 % text in both LTR and RTL without inline tabs", verification({
+  component: "j3appbar", category: "reflow",
+  states: ["compact", "fallback", "wrap"], variants: ["ltr-320-200%", "rtl-320-200%"],
+  note: "Chromium: 320 px LTR and RTL bars without inline J3Tabs reflow cleanly at 200 % text with zero horizontal overflow across either physical edge.",
+}), async ({ page }) => {
+  await expectReflowContained(page);
+});
+
+// J3AppBar re-fits from a ResizeObserver callback, which a busy machine can deliver late. Deferring
+// every ResizeObserver callback makes that lateness certain, so the check above must wait for the re-fit.
+test("J3AppBar contains controls inside 320 px at 200 % text when its ResizeObserver re-fit runs late", verification({
+  component: "j3appbar", category: "reflow",
+  states: ["compact", "fallback", "wrap"], variants: ["ltr-320-200%", "rtl-320-200%", "late-resize-observer"],
+  note: "Chromium: the 320 px LTR and RTL reflow check with every ResizeObserver callback deferred 250 ms, as a loaded CI runner can deliver them; zero horizontal overflow once the bar has re-fitted.",
+}), async ({ page }) => {
+  await page.addInitScript(() => {
+    const Native = window.ResizeObserver;
+    window.ResizeObserver = class extends Native {
+      constructor(callback) {
+        super((entries, observer) => setTimeout(() => callback(entries, observer), 250));
+      }
+    };
+  });
+  await expectReflowContained(page);
 });
 
 test.describe("J3AppBar phone coarse pointer and bottomTabs", () => {
