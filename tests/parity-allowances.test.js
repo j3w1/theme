@@ -970,6 +970,20 @@ test("A126: parity-allowances normalizes, renders, and verifies byRunnerClass pi
     }),
     "evidence-azure/j3money/rest/w1440-dpr1-s1/v138.png": altV138Bytes,
     "evidence-azure/j3money/rest/w1440-dpr1-s1/kit.png": altKitBytes,
+    "evidence-azure/j3money/summary.json": JSON.stringify({ environment: { runnerClass: "azure", os: ["Linux", "#1", "7.0.0-1020-azure", "x64", "a"] } }),
+    "evidence-wrong-class/j3money/rest/w1440-dpr1-s1/v138.png": altV138Bytes,
+    "evidence-wrong-class/j3money/rest/w1440-dpr1-s1/kit.png": altKitBytes,
+    "evidence-wrong-class/j3money/summary.json": JSON.stringify({ environment: { runnerClass: "aws", os: ["Linux", "#1", "7.0.0-1018-aws", "x64", "a"] } }),
+    "evidence-corrupt/summary.json": JSON.stringify({ environment: { runnerClass: "azure", os: ["Linux", "#1", "7.0.0-1020-azure", "x64", "a"] } }),
+    "evidence-corrupt/j3money/rest/w1440-dpr1-s1/v138.png": altV138Bytes,
+    "evidence-corrupt/j3money/rest/w1440-dpr1-s1/kit.png": altKitBytes,
+    "evidence-corrupt/j3money/summary.json": "{not-json",
+    "evidence-null-class/j3money/rest/w1440-dpr1-s1/v138.png": altV138Bytes,
+    "evidence-null-class/j3money/rest/w1440-dpr1-s1/kit.png": altKitBytes,
+    "evidence-null-class/j3money/summary.json": JSON.stringify({ environment: { runnerClass: null, os: ["Linux", "#1", "", "x64", "a"] } }),
+    "evidence-contradiction/j3money/rest/w1440-dpr1-s1/v138.png": altV138Bytes,
+    "evidence-contradiction/j3money/rest/w1440-dpr1-s1/kit.png": altKitBytes,
+    "evidence-contradiction/j3money/summary.json": JSON.stringify({ environment: { runnerClass: "aws", os: ["Linux", "#1", "7.0.0-1020-azure", "x64", "a"] } }),
     "evidence-bad/j3money/rest/w1440-dpr1-s1/v138.png": VALID_V138_BYTES,
     "evidence-bad/j3money/rest/w1440-dpr1-s1/kit.png": altKitBytes,
   });
@@ -996,15 +1010,18 @@ test("A126: parity-allowances normalizes, renders, and verifies byRunnerClass pi
     assert.match(ok.markdown, new RegExp(altV138Sha));
     assert.match(ok.markdown, new RegExp(altKitSha));
 
-    // Cross-class pair (AWS v138 + Azure kit) MUST fail evidence verification!
-    const bad = await runAllowances({
-      dir: path.join(tmp, "parity"),
-      evidence: path.join(tmp, "evidence-bad"),
-      write: false,
-      checkIssueState: () => ({ state: "CLOSED" }),
-    });
-    assert.equal(bad.pass, false);
-    assert.ok(bad.evidenceErrors.length > 0);
+    // Cross-class pair (AWS v138 + Azure kit), wrong summary.json runnerClass, corrupt component summary.json (no parent fallback),
+    // null runnerClass, and os-vs-runnerClass contradiction MUST all fail closed (a1.3)!
+    for (const dirName of ["evidence-bad", "evidence-wrong-class", "evidence-corrupt", "evidence-null-class", "evidence-contradiction"]) {
+      const bad = await runAllowances({
+        dir: path.join(tmp, "parity"),
+        evidence: path.join(tmp, dirName),
+        write: false,
+        checkIssueState: () => ({ state: "CLOSED" }),
+      });
+      assert.equal(bad.pass, false, `${dirName} must fail closed`);
+      assert.ok(bad.evidenceErrors.length > 0, `${dirName} must report an evidence error`);
+    }
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }

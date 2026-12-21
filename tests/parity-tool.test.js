@@ -2765,4 +2765,46 @@ test("A126: runner-class accepted-SHA sets, passAtZero swap, third-value rejecti
     kernel: "7.0.0-1018-aws",
   });
   assert.match(md, /Runner class: aws \(kernel 7\.0\.0-1018-aws\)\./);
+
+  // 7. Review a1.1 & a1.2 regressions: reserved/proxy runnerClassOf, strict direct judge() byRunnerClass validation,
+  //    and unconditional v138Sha256 requirement on non-zero byRunnerClass branches even on temporary/non-strict entries.
+  assert.equal(runnerClassOf("7.0.0-1018-constructor"), null);
+  assert.equal(runnerClassOf("constructor"), null);
+  assert.equal(runnerClassOf("prototype"), null);
+  assert.equal(runnerClassOf("__proto__"), null);
+  assert.equal(runnerClassOf(new Date()), null);
+  assert.equal(runnerClassOf(new Proxy({ runnerClass: "aws" }, {})), null);
+  assert.equal(runnerClassOf({ os: new Proxy(["Linux", "#1", "7.0.0-1018-aws", "x64", "a"], {}) }), null);
+
+  for (const [label, malformedPin] of [
+    ["judge-missing-v138", { byRunnerClass: { aws: { v138Size: "200x40", kitSize: "200x40", kitSha256: awsK } } }],
+    ["judge-missing-kit", { byRunnerClass: { aws: { v138Size: "200x40", kitSize: "200x40", v138Sha256: awsV } } }],
+    ["judge-mixed-pass-at-zero", { byRunnerClass: { aws: { passAtZero: true, v138Size: "200x40", kitSize: "200x40", v138Sha256: awsV, kitSha256: awsK } } }],
+    ["judge-all-pass-at-zero", { byRunnerClass: { aws: { passAtZero: true } } }],
+    ["judge-uppercase-class", { byRunnerClass: { AWS: { v138Size: "200x40", kitSize: "200x40", v138Sha256: awsV, kitSha256: awsK } } }],
+    ["judge-reserved-class", { byRunnerClass: { constructor: { v138Size: "200x40", kitSize: "200x40", v138Sha256: awsV, kitSha256: awsK } } }],
+  ]) {
+    const res = judge(
+      [mkCap({ v138Sha256: awsV, kitSha256: awsK })],
+      [{ ruling: "Analyst A126: malformed", state: "rest", pixels: { "w1024-dpr1-s1": malformedPin } }],
+      ["rest"],
+      { runnerClass: "aws" },
+    );
+    assert.equal(res.pass, false, `${label} must fail in direct judge()`);
+    assert.ok(res.problems.some(p => /Invalid allow-list entry/.test(p)), `${label} must be flagged invalid, got: ${res.problems.join("; ")}`);
+  }
+
+  // Temporary numeric removalTrigger and non-strict validateComponent MUST still require v138Sha256 on byRunnerClass branches (a1.2).
+  const tempNoV138 = field();
+  tempNoV138.states = { rest: tempNoV138.states.help };
+  tempNoV138.allow = [{
+    id: "a126-temp-missing-v138",
+    ruling: "Analyst A126: temp pin missing v138Sha256",
+    cause: "Temp pin must still require both SHAs.",
+    removalTrigger: 486,
+    state: "rest",
+    pixels: { "w1024-dpr1-s1": { byRunnerClass: { aws: { v138Size: "200x40", kitSize: "200x40", kitSha256: awsK } } } },
+  }];
+  assert.throws(() => validateComponent(tempNoV138, "j3field", { strictAllowances: false }), Refusal);
+  assert.throws(() => validateComponent(tempNoV138, "j3field", { strictAllowances: true }), Refusal);
 });

@@ -606,33 +606,43 @@ export const isNamedEntry = entry => entry?.kind === "named";
 export const isRunnerClassPin = pin => plain(pin) && Object.hasOwn(pin, "byRunnerClass");
 export const isPassAtZeroPin = pin => plain(pin) && Object.keys(pin).length === 1 && pin.passAtZero === true;
 
-/** Extracts the lowercase runner class (e.g. "aws", "azure") from a kernel release string or parity environment (A126). */
-export function runnerClassOf(releaseOrEnv) {
-  const raw = typeof releaseOrEnv === "string"
-    ? releaseOrEnv
-    : Array.isArray(releaseOrEnv?.os)
-      ? releaseOrEnv.os[2]
-      : typeof releaseOrEnv?.runnerClass === "string"
-        ? releaseOrEnv.runnerClass
-        : "";
-  const release = String(raw ?? "").trim();
-  if (!release) return null;
-  const cloudMatch = /^\d+\.\d+(?:\.\d+)*-\d+-([A-Za-z][A-Za-z0-9-]*)$/.exec(release);
-  if (cloudMatch) {
-    const cls = cloudMatch[1].toLowerCase();
-    return RUNNER_CLASS_RE.test(cls) ? cls : null;
-  }
-  const lower = release.toLowerCase();
-  if (RUNNER_CLASS_RE.test(lower)) return lower;
-  const tail = /-([A-Za-z][A-Za-z0-9-]*)$/.exec(release);
-  if (tail) {
-    const cls = tail[1].toLowerCase();
-    return RUNNER_CLASS_RE.test(cls) ? cls : null;
-  }
-  return null;
+const RESERVED_RUNNER_CLASS_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+
+function validRunnerClass(value) {
+  if (typeof value !== "string") return null;
+  const cls = value.toLowerCase();
+  return RUNNER_CLASS_RE.test(cls) && !RESERVED_RUNNER_CLASS_KEYS.has(cls) ? cls : null;
 }
 
-const RESERVED_RUNNER_CLASS_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+/** Extracts the lowercase runner class (e.g. "aws", "azure") from a kernel release string or plain parity environment (A126). */
+export function runnerClassOf(releaseOrEnv) {
+  let raw = "";
+  if (typeof releaseOrEnv === "string") {
+    raw = releaseOrEnv;
+  } else if (releaseOrEnv !== null && typeof releaseOrEnv === "object" && !types.isProxy(releaseOrEnv) && plain(releaseOrEnv)) {
+    const osDesc = Object.getOwnPropertyDescriptor(releaseOrEnv, "os");
+    const rcDesc = Object.getOwnPropertyDescriptor(releaseOrEnv, "runnerClass");
+    const osVal = osDesc && "value" in osDesc && osDesc.enumerable ? osDesc.value : null;
+    if (Array.isArray(osVal) && !types.isProxy(osVal) && Object.getPrototypeOf(osVal) === Array.prototype) {
+      const kDesc = Object.getOwnPropertyDescriptor(osVal, "2");
+      if (kDesc && "value" in kDesc && typeof kDesc.value === "string") raw = kDesc.value;
+    } else if (rcDesc && "value" in rcDesc && rcDesc.enumerable && typeof rcDesc.value === "string") {
+      raw = rcDesc.value;
+    } else {
+      return null;
+    }
+  } else {
+    return null;
+  }
+  const release = raw.trim();
+  if (!release) return null;
+  const cloudMatch = /^\d+\.\d+(?:\.\d+)*-\d+-([A-Za-z][A-Za-z0-9-]*)$/.exec(release);
+  if (cloudMatch) return validRunnerClass(cloudMatch[1]);
+  const direct = validRunnerClass(release);
+  if (direct) return direct;
+  const tail = /-([A-Za-z][A-Za-z0-9-]*)$/.exec(release);
+  return tail ? validRunnerClass(tail[1]) : null;
+}
 
 const ALLOW_KEYS = [
   "id", "kind", "ruling", "cause", "removalTrigger", "scope", "count",
@@ -749,6 +759,34 @@ function singlePixelPinProblem(pin, { requireV138Sha = false } = {}) {
   return null;
 }
 
+/** Validates an A126 byRunnerClass pin set (exact {v138Sha256, kitSha256} pair required on every non-zero branch). */
+function byRunnerClassPinProblem(pin) {
+  const keys = Object.keys(pin);
+  if (keys.length !== 1) return "byRunnerClass cannot be mixed with top-level pin keys";
+  const byClass = pin.byRunnerClass;
+  if (!plain(byClass)) return "byRunnerClass must be a plain object keyed by runner class";
+  const classes = Object.keys(byClass);
+  if (!classes.length) return "byRunnerClass must declare at least one runner class";
+  let nonZeroCount = 0;
+  for (const cls of classes) {
+    if (!RUNNER_CLASS_RE.test(cls) || RESERVED_RUNNER_CLASS_KEYS.has(cls)) {
+      return `byRunnerClass key "${cls}" must be a lowercase kebab-case runner class`;
+    }
+    const branch = byClass[cls];
+    if (!plain(branch)) return `byRunnerClass.${cls} must be a plain object`;
+    if (Object.hasOwn(branch, "passAtZero")) {
+      if (!isPassAtZeroPin(branch)) return `byRunnerClass.${cls} passAtZero must be { passAtZero: true } with no other keys`;
+    } else {
+      // A126: every non-zero runner-class branch unconditionally requires an exact { v138Sha256, kitSha256 } pair.
+      const why = singlePixelPinProblem(branch, { requireV138Sha: true });
+      if (why) return `byRunnerClass.${cls} ${why}`;
+      nonZeroCount += 1;
+    }
+  }
+  if (nonZeroCount === 0) return "byRunnerClass must include at least one non-zero exact pixel pin";
+  return null;
+}
+
 /** Why a pixel pin is not exact, or null: a profile of the Job C matrix, both crop sizes, and the SHA-256s (or A126 byRunnerClass set). */
 function pixelPinProblem(name, pin, { requireV138Sha = false } = {}) {
   const parsed = parseProfileName(name);
@@ -760,29 +798,7 @@ function pixelPinProblem(name, pin, { requireV138Sha = false } = {}) {
   if (profileName({ width, touch, dpr, scale }) !== name) return "is not a profile name such as w1440-dpr1-s1";
   if (!plain(pin)) return "must be a plain object";
   if (Object.hasOwn(pin, "byRunnerClass")) {
-    const keys = Object.keys(pin);
-    if (keys.length !== 1) return "byRunnerClass cannot be mixed with top-level pin keys";
-    const byClass = pin.byRunnerClass;
-    if (!plain(byClass)) return "byRunnerClass must be a plain object keyed by runner class";
-    const classes = Object.keys(byClass);
-    if (!classes.length) return "byRunnerClass must declare at least one runner class";
-    let nonZeroCount = 0;
-    for (const cls of classes) {
-      if (!RUNNER_CLASS_RE.test(cls) || RESERVED_RUNNER_CLASS_KEYS.has(cls)) {
-        return `byRunnerClass key "${cls}" must be a lowercase kebab-case runner class`;
-      }
-      const branch = byClass[cls];
-      if (!plain(branch)) return `byRunnerClass.${cls} must be a plain object`;
-      if (Object.hasOwn(branch, "passAtZero")) {
-        if (!isPassAtZeroPin(branch)) return `byRunnerClass.${cls} passAtZero must be { passAtZero: true } with no other keys`;
-      } else {
-        const why = singlePixelPinProblem(branch, { requireV138Sha });
-        if (why) return `byRunnerClass.${cls} ${why}`;
-        nonZeroCount += 1;
-      }
-    }
-    if (nonZeroCount === 0) return "byRunnerClass must include at least one non-zero exact pixel pin";
-    return null;
+    return byRunnerClassPinProblem(pin);
   }
   return singlePixelPinProblem(pin, { requireV138Sha });
 }
@@ -1136,9 +1152,7 @@ function classifyAllowEntry(rawEntry) {
     if (hasRectDelta || hasShift || hasValueKeys) return { kind: "invalid", entry: null };
     if (snap.pixels !== true && snap.pixels !== null) {
       if (!plain(snap.pixels) || !Object.values(snap.pixels).every(pin => plain(pin) && (
-        !Object.hasOwn(pin, "byRunnerClass") ||
-        (Object.keys(pin).length === 1 && plain(pin.byRunnerClass) && Object.keys(pin.byRunnerClass).length > 0 &&
-          Object.values(pin.byRunnerClass).every(branch => plain(branch)))
+        !Object.hasOwn(pin, "byRunnerClass") || byRunnerClassPinProblem(pin) === null
       ))) {
         return { kind: "invalid", entry: null };
       }

@@ -527,17 +527,53 @@ export async function defaultCheckIssueState(
 function findEvidencePair(evidenceDir, entry) {
   const rep = entry.representative;
   const candidates = [
-    path.join(evidenceDir, entry.component, rep.state, rep.profile),
-    path.join(evidenceDir, rep.state, rep.profile),
+    { baseDir: path.join(evidenceDir, entry.component), dir: path.join(evidenceDir, entry.component, rep.state, rep.profile) },
+    { baseDir: evidenceDir, dir: path.join(evidenceDir, rep.state, rep.profile) },
   ];
-  for (const dir of candidates) {
+  for (const { baseDir, dir } of candidates) {
     const v138Path = path.join(dir, "v138.png");
     const kitPath = path.join(dir, "kit.png");
     if (existsSync(v138Path) && existsSync(kitPath)) {
-      return { v138Path, kitPath };
+      return { v138Path, kitPath, baseDir };
     }
   }
   return null;
+}
+
+function readEvidenceRunnerClass(baseDir) {
+  const summaryPath = path.join(baseDir, "summary.json");
+  if (!existsSync(summaryPath)) return { runnerClass: null, error: null };
+  let parsed;
+  try {
+    parsed = JSON.parse(readFileSync(summaryPath, "utf8"));
+  } catch (error) {
+    return { runnerClass: null, error: `unreadable summary.json at ${summaryPath} (${error.message})` };
+  }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    return { runnerClass: null, error: `invalid summary.json at ${summaryPath} (expected JSON object)` };
+  }
+  const env = parsed.environment;
+  if (!env || typeof env !== "object" || Array.isArray(env)) {
+    return { runnerClass: null, error: `invalid summary.json at ${summaryPath} (missing environment)` };
+  }
+  const hasExplicit = Object.hasOwn(env, "runnerClass") && env.runnerClass !== undefined;
+  let explicitClass = null;
+  if (hasExplicit) {
+    explicitClass = typeof env.runnerClass === "string" ? runnerClassOf(env.runnerClass) : null;
+    if (!explicitClass) {
+      return { runnerClass: null, error: `summary.json at ${summaryPath} has missing or unrecognized environment.runnerClass` };
+    }
+  }
+  const osKernel = Array.isArray(env.os) && typeof env.os[2] === "string" ? env.os[2] : null;
+  const osClass = osKernel ? runnerClassOf(osKernel) : null;
+  if (explicitClass && osClass && explicitClass !== osClass) {
+    return { runnerClass: null, error: `summary.json at ${summaryPath} runnerClass "${explicitClass}" contradicts kernel "${osKernel}"` };
+  }
+  const resolved = explicitClass ?? osClass;
+  if (!resolved) {
+    return { runnerClass: null, error: `summary.json at ${summaryPath} records no recognized runner class` };
+  }
+  return { runnerClass: resolved, error: null };
 }
 
 function assertOutsideExports(targetPath, exportsDir, label) {
@@ -608,19 +644,10 @@ export function resolvePairedImages({ permanentEntries, evidenceDir, imagesOutDi
     let matchedV138 = rep.v138Sha256;
     let matchedKit = rep.kitSha256;
     if (rep.byRunnerClass) {
-      let evidenceRunnerClass = null;
-      for (const summaryCandidate of [
-        path.join(resolvedEvidence, entry.component, "summary.json"),
-        path.join(resolvedEvidence, "summary.json"),
-      ]) {
-        if (!existsSync(summaryCandidate)) continue;
-        try {
-          const parsed = JSON.parse(readFileSync(summaryCandidate, "utf8"));
-          evidenceRunnerClass = runnerClassOf(parsed?.environment);
-          if (evidenceRunnerClass) break;
-        } catch {
-          // Ignore unreadable optional summary.json and fall back to exact per-class pair matching.
-        }
+      const { runnerClass: evidenceRunnerClass, error: summaryError } = readEvidenceRunnerClass(pair.baseDir);
+      if (summaryError) {
+        evidenceErrors.push(`${entry.id}: ${summaryError}`);
+        continue;
       }
       const candidates = evidenceRunnerClass
         ? (Object.hasOwn(rep.byRunnerClass, evidenceRunnerClass) ? [[evidenceRunnerClass, rep.byRunnerClass[evidenceRunnerClass]]] : [])
