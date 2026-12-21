@@ -72,6 +72,9 @@ import J3StatList from "./components/J3StatList.vue";
 import J3DescriptionList from "./components/J3DescriptionList.vue";
 import J3Timeline from "./components/J3Timeline.vue";
 import J3Board from "./components/J3Board.vue";
+import J3Alert from "./components/J3Alert.vue";
+import J3Banner from "./components/J3Banner.vue";
+import J3Toast from "./components/J3Toast.vue";
 import J3ListRow from "./components/J3ListRow.vue";
 import J3ActivityRow from "./components/J3ActivityRow.vue";
 // C5 components: imports (C5 coordinator).
@@ -202,6 +205,12 @@ export type {
   J3BoardSlots,
   J3BoardTask,
 } from "./components/J3Board.vue";
+export { J3Alert };
+export type { J3AlertProps } from "./components/J3Alert.vue";
+export { J3Banner };
+export type { J3BannerProps } from "./components/J3Banner.vue";
+export { J3Toast };
+export type { J3MessageEvents, J3MessageSlots, J3MessageState, J3MessageTone, J3ToastProps } from "./components/J3Toast.vue";
 export { J3ListRow };
 export type { J3ListRowEvents, J3ListRowProps, J3ListRowSlots } from "./components/J3ListRow.vue";
 export { J3ActivityRow };
@@ -349,6 +358,9 @@ export const components: {
   readonly J3DescriptionList: typeof J3DescriptionList;
   readonly J3Timeline: typeof J3Timeline;
   readonly J3Board: typeof J3Board;
+  readonly J3Alert: typeof J3Alert;
+  readonly J3Banner: typeof J3Banner;
+  readonly J3Toast: typeof J3Toast;
   readonly J3ListRow: typeof J3ListRow;
   readonly J3ActivityRow: typeof J3ActivityRow;
   // C5 components (C5 coordinator).
@@ -426,6 +438,9 @@ export const components: {
   J3DescriptionList,
   J3Timeline,
   J3Board,
+  J3Alert,
+  J3Banner,
+  J3Toast,
   J3ListRow,
   J3ActivityRow,
   // C5 components (C5 coordinator).
@@ -528,6 +543,9 @@ declare module "vue" {
     J3DescriptionList: typeof J3DescriptionList;
     J3Timeline: typeof J3Timeline;
     J3Board: typeof J3Board;
+    J3Alert: typeof J3Alert;
+    J3Banner: typeof J3Banner;
+    J3Toast: typeof J3Toast;
     J3ListRow: typeof J3ListRow;
     J3ActivityRow: typeof J3ActivityRow;
     // C5 components (C5 coordinator).
