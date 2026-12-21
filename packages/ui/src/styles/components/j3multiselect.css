@@ -127,9 +127,9 @@
     height: var(--v5-size-control-height);
     color: var(--color-v5-rose);
   }
-  .j3-multiselect [data-sheet] .j3-select-filter {
-    height: 34px;
-    color: var(--color-v5-text);
+  .j3-multiselect .j3-select-sheet-filter {
+    min-width: 0;
+    flex: 1;
   }
   .j3-multiselect [data-sheet] .j3-select-search + [role="listbox"] > .j3-select-option { scroll-margin-top: 42px; }
   .j3-multiselect .j3-select-filter input::placeholder { color: var(--color-v5-muted); opacity: 1; }
