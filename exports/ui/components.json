@@ -6978,6 +6978,102 @@
       "markdownUrl": "https://j3w1.github.io/theme/components/j3chart.md"
     },
     {
+      "name": "J3List",
+      "props": {
+        "items": {
+          "required": false,
+          "type": "readonly unknown[]"
+        },
+        "empty": {
+          "required": false,
+          "type": "string"
+        },
+        "sortable": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {
+        "default": {
+          "props": []
+        },
+        "item": {
+          "props": [
+            "scope: { item: unknown; index: number }"
+          ]
+        },
+        "empty": {
+          "props": []
+        }
+      },
+      "events": {
+        "select": {
+          "payload": [
+            "item: unknown"
+          ]
+        },
+        "update:items": {
+          "payload": [
+            "items: unknown[]"
+          ]
+        },
+        "reorder": {
+          "payload": [
+            "payload: { from: number; to: number; items: unknown[] }"
+          ]
+        }
+      },
+      "methods": {},
+      "keyboard": "A non-sortable list adds no tab stop of its own; interactive rows provide their own tab stops. When sortable is true, each item begins with a tertiary J3Button reorder grip (tab stop drawing J3Button's 1 px solid v5 focus ring 2 px outside its edge): ArrowUp and ArrowDown move the item immediately (clamped to bounds, preserving focus on the moved item's grip across keyed items and in-place mutations), Space or Enter grabs and drops an item while ArrowUp and ArrowDown move the highlighted drop target and Escape (or blur) cancels without emitting, Escape also cancels an active pointer drag, and polite aria-live status announcements report grab, move, drop and cancel actions.",
+      "accessibility": "Renders a short vertical collection of rows (skipping sparse array holes cleanly), delegating its default empty state to J3EmptyState (title from empty prop or \"No items\", replaceable via the empty slot). When neither default nor item slot is provided, each item renders as a J3ListRow keyed by id, key, or index and emits select on activation. Rows inside J3List take 26 px min-height, 4 / 8 px padding (12 px end padding inside a J3ScrollArea with a gutter), 12 / 18 px mono text (D-061 rem product), no resting row dividers, v5 hover lift on clickable rows, bold v5 heading text and v5 bright leading icons on active rows, and 38 % opacity with a 1 px v5 disabled border, not-allowed cursor, and no hover lift on disabled rows (A31). Sortable rows highlight the drop target with v5 selected fill (Highlight/HighlightText with matching grip and focus-ring contrast under forced colours) and cancel an active pointer drag cleanly—releasing pointer capture—if items mutate externally mid-drag. Selection follows the provider (forwarded to default rows and empty state) and defaults to on for content.",
+      "purpose": "Render a short collection with one empty state.",
+      "usage": "Give items a stable id. Use the item slot for custom rows and a virtual list for large fixed-height collections.",
+      "onPhones": "Use the handle to reorder a sortable list. The row itself remains available for scrolling.",
+      "doAndDont": {
+        "do": [
+          "Switch to virtual mode when rendering hundreds of rows."
+        ],
+        "dont": [
+          "Don’t apply row hover highlights to static read-only lists."
+        ]
+      },
+      "states": [
+        "Clickable hover (#0d0707 lift)",
+        "Current / selected",
+        "Disabled (38%)"
+      ],
+      "related": [
+        "j3listrow",
+        "j3activityrow",
+        "j3virtuallist"
+      ],
+      "change": null,
+      "id": "j3list",
+      "group": "Data display > Lists",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-disabled-border",
+        "--color-v5-selected",
+        "--color-v5-text",
+        "--v5-size-control-height",
+        "--v5-size-gap",
+        "--v5-size-hair",
+        "--v5-size-space-12",
+        "--v5-size-space-4",
+        "--v5-size-space-8",
+        "--v5-state-disabled-opacity",
+        "--v5-type-font-panel",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3list/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3list.md"
+    },
+    {
       "name": "J3ListRow",
       "props": {
         "title": {
@@ -7101,8 +7197,10 @@
         "--v5-size-gap",
         "--v5-size-hair",
         "--v5-size-space-10",
+        "--v5-size-space-12",
         "--v5-size-space-2",
         "--v5-size-space-4",
+        "--v5-size-space-8",
         "--v5-state-disabled-opacity",
         "--v5-type-font-caption",
         "--v5-type-font-ui",
