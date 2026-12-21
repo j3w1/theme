@@ -56,7 +56,7 @@ Tab reaches the View as table toggle button (a tertiary J3Button) and the intera
 
 ## Accessibility
 
-Renders one shared chart foundation with a warm-only series palette (no blue in chart series; optional item/series color overrides are restricted to approved v5 series role keys), non-colour SVG patterns on grouped/stacked/waterfall bars, distinct dash patterns and marker shapes (circle, square, diamond, triangle, triangle-down, cross) on multi-line series, and matching inline SVG legend swatches surviving forced colours, tabular figures, missing-value dashes, optional forecast caps and utilization tracks, and a View as table toggle exposing variant-specific normalized series data (including OHLC columns for candlestick, Increase/Decrease/Total columns for waterfall, and single-reading gauge data) in an accessible data table. Loading delegates to J3Skeleton, error delegates to J3ErrorState with Retry forwarding retry, and empty data delegates to J3EmptyState. Compact charts omit the header and table toggle across both core and special chart types. On touch, tapping or dragging inspects marks with pointer capture, Escape cancels a drag and suppresses click selection, and replacing, mutating, or reordering items or entering loading/error mid-drag cancels the active transaction. Selection follows the provider and defaults to on for content.
+Renders one shared chart foundation with a warm-only series palette (no blue in chart series; optional item/series color overrides are restricted to approved v5 series role keys), non-colour SVG patterns on grouped/stacked/waterfall bars, distinct dash patterns and marker shapes (circle, square, diamond, triangle, triangle-down, cross) on multi-line series, and matching inline SVG legend swatches surviving forced colours (adding direct numeric series badges on plotted marks and legend entries—plus a compact visible series key on compact grouped, stacked and multi-line charts—whenever series exceed the unique base pattern or marker pool), tabular figures, missing-value dashes, wrapping gauge reading and detail lines below the SVG arc, optional forecast caps and utilization tracks, and a View as table toggle exposing variant-specific normalized series data (including OHLC columns for candlestick, Increase/Decrease/Total columns for waterfall, and single-reading gauge data) in an accessible data table. Loading delegates to J3Skeleton, error delegates to J3ErrorState with Retry forwarding retry, and empty data delegates to J3EmptyState. Compact charts omit the header and table toggle across both core and special chart types. On touch, tapping or dragging inspects marks with pointer capture, Escape cancels a drag and suppresses click selection, container resizes mid-drag cancel an active pointer drag without resetting keyboard focus position, and replacing, mutating, or reordering items or entering loading/error mid-drag cancels the active transaction. Selection follows the provider and defaults to on for content.
 
 ## Focus ring
 
@@ -136,8 +136,8 @@ Import from `@j3w1/ui`.
 - `--v5-size-hair`
 - `--v5-size-space-12`
 - `--v5-size-space-16`
+- `--v5-size-space-2`
 - `--v5-size-space-4`
-- `--v5-size-space-6`
 - `--v5-size-space-8`
 - `--v5-type-font-caption`
 - `--v5-type-font-panel`

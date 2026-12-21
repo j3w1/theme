@@ -84,7 +84,11 @@ export function needsLineSeriesBadges(seriesCount: number): boolean {
   return seriesCount > SERIES_MARKER_SHAPES.length;
 }
 
-/** Normalizes non-negative sibling weights so positive items preserve exact ratios, sum >= 1, never overflow, and zero fallbacks stay strictly minimal. */
+export const MIN_POSITIVE_WEIGHT = 0.01;
+export const ZERO_FALLBACK_WEIGHT = 0.001;
+const MIN_POSITIVE_FLOOR = 1e-5;
+
+/** Normalizes non-negative sibling weights so positive items preserve exact ratios, underflowed positives stay strictly above zero fallbacks, sum >= 1, and outputs stay finite. */
 export function normalizeFlexWeights(rawWeights: readonly number[]): number[] {
   let maxPos = 0;
   for (let i = 0; i < rawWeights.length; i++) {
@@ -92,14 +96,28 @@ export function normalizeFlexWeights(rawWeights: readonly number[]): number[] {
     if (Number.isFinite(w) && w > maxPos) maxPos = w;
   }
   if (maxPos <= 0) return rawWeights.map(() => 1);
-  let minPosScaled = Infinity;
-  const scaled = rawWeights.map((w) => {
-    const s = Number.isFinite(w) && w > 0 ? w / maxPos : 0;
-    if (s > 0 && s < minPosScaled) minPosScaled = s;
-    return s;
+  let minRepresentablePos = Infinity;
+  let hasUnderflowPos = false;
+  const entries = rawWeights.map((w) => {
+    const isPos = Number.isFinite(w) && w > 0;
+    const rawRatio = isPos ? w / maxPos : 0;
+    const ratio = rawRatio > 0 ? Math.max(rawRatio, MIN_POSITIVE_FLOOR) : 0;
+    if (isPos && rawRatio === 0) hasUnderflowPos = true;
+    if (ratio > 0 && ratio < minRepresentablePos) minRepresentablePos = ratio;
+    return { isPos, ratio };
   });
-  const zeroWeight = Number.isFinite(minPosScaled) ? Math.min(0.001, minPosScaled * 0.1) : 0.001;
-  return scaled.map((s) => (s > 0 ? s : zeroWeight));
+  const underflowPosWeight = Math.max(
+    MIN_POSITIVE_FLOOR,
+    Math.min(MIN_POSITIVE_WEIGHT, minRepresentablePos * 0.5),
+  );
+  const effectiveMinPos = hasUnderflowPos
+    ? Math.min(minRepresentablePos, underflowPosWeight)
+    : minRepresentablePos;
+  const zeroWeight = Math.min(ZERO_FALLBACK_WEIGHT, effectiveMinPos * 0.1);
+  return entries.map(({ isPos, ratio }) => {
+    if (!isPos) return zeroWeight;
+    return ratio > 0 ? ratio : underflowPosWeight;
+  });
 }
 
 export function finiteNumber(raw: unknown): number | null {
@@ -743,12 +761,18 @@ export function renderExtraChart(
         ? `${numberText(Math.floor(rawPct))}%`
         : `${Math.floor(frac * 100)}%`;
     const customDetail = isItemObject(first) && first.detail ? first.detail : null;
-    const detail = !hasValue
-      ? customDetail || "—"
+    const readingText = !hasValue
+      ? customDetail
+        ? null
+        : "—"
+      : customDetail
+        ? withUnit(fv, unit)
+        : `${numberText(fv)} / ${withUnit(maximum, unit)}`;
+    const valueText = !hasValue
+      ? undefined
       : customDetail
         ? `${withUnit(fv, unit)} · ${customDetail}`
         : `${numberText(fv)} / ${withUnit(maximum, unit)}`;
-    const valueText = !hasValue ? undefined : detail;
     const baseLabel = p.label || "Gauge";
     const svgAttrs = hasValue
       ? {
@@ -792,7 +816,10 @@ export function renderExtraChart(
               })
             : null,
           svgText(cx, cy + 4, pctText, "middle", "var(--color-v5-heading)", 24),
-          svgText(cx, cy + 26, detail, "middle", "var(--color-v5-text)", 12),
+        ]),
+        h("figcaption", { class: "j3-chart-gauge-meta" }, [
+          readingText ? h("span", { class: "j3-chart-gauge-reading" }, readingText) : null,
+          customDetail ? h("span", { class: "j3-chart-gauge-detail" }, customDetail) : null,
         ]),
       ],
     );
@@ -1390,6 +1417,8 @@ export function drawSpecialSeries(
     return nodes;
   };
 
+  const pendingLineBadges: { i: number; j: number; cx: number; cy: number }[] = [];
+
   const drawLine = (j: number, color: string, withBadge = false) => {
     const dash = seriesDashPattern(j);
     let segment: string[] = [];
@@ -1425,28 +1454,7 @@ export function drawSpecialSeries(
         }),
       );
       if (withBadge) {
-        const badgeY = cy < 20 ? cy + 12 : cy - 7;
-        marks.push(
-          h(
-            "text",
-            {
-              class: "j3-plot-series-badge",
-              x: bounded(cx, width - 8, 8),
-              y: badgeY,
-              "text-anchor": "middle",
-              "font-size": 9,
-              fill: "var(--color-v5-heading)",
-              stroke: "var(--color-v5-canvas)",
-              "stroke-width": 2.5,
-              "paint-order": "stroke",
-              "aria-hidden": "true",
-              "data-plot-index": i,
-              "data-series": j,
-              "data-series-badge": String(j + 1),
-            },
-            String(j + 1),
-          ),
-        );
+        pendingLineBadges.push({ i, j, cx, cy });
       }
     }
     flush();
@@ -1455,6 +1463,92 @@ export function drawSpecialSeries(
   if (type === "multi-line") {
     for (let j = 0; j < seriesCount; j++) {
       drawLine(j, seriesColor(j), showLineBadges);
+    }
+    if (pendingLineBadges.length) {
+      const groups = new Map<string, { i: number; j: number; cx: number; cy: number }[]>();
+      for (let k = 0; k < pendingLineBadges.length; k++) {
+        const entry = pendingLineBadges[k]!;
+        const key = `${Math.round(entry.cx)}:${Math.round(entry.cy)}`;
+        const bucket = groups.get(key);
+        if (bucket) bucket.push(entry);
+        else groups.set(key, [entry]);
+      }
+      const badgePitchY = 11;
+      const badgePitchX = 12;
+      const minBadgeY = 10;
+      const maxBadgeY = Math.max(minBadgeY, hgt - 6);
+      for (const group of groups.values()) {
+        const anchor = group[0]!;
+        const baseX = bounded(anchor.cx, width - 8, 8);
+        if (group.length === 1) {
+          const badgeY = anchor.cy < 20 ? anchor.cy + 12 : anchor.cy - 7;
+          marks.push(
+            h(
+              "text",
+              {
+                class: "j3-plot-series-badge",
+                x: baseX,
+                y: badgeY,
+                "text-anchor": "middle",
+                "font-size": 9,
+                fill: "var(--color-v5-heading)",
+                stroke: "var(--color-v5-canvas)",
+                "stroke-width": 2.5,
+                "paint-order": "stroke",
+                "aria-hidden": "true",
+                "data-plot-index": anchor.i,
+                "data-series": anchor.j,
+                "data-series-badge": String(anchor.j + 1),
+              },
+              String(anchor.j + 1),
+            ),
+          );
+          continue;
+        }
+        const count = group.length;
+        const canStackUp = anchor.cy - 7 - (count - 1) * badgePitchY >= minBadgeY;
+        const canStackDown = anchor.cy + 12 + (count - 1) * badgePitchY <= maxBadgeY;
+        const maxRows = Math.max(1, Math.floor((maxBadgeY - minBadgeY) / badgePitchY) + 1);
+        const cols = Math.ceil(count / maxRows);
+        const spanX = (cols - 1) * badgePitchX;
+        const startX = bounded(baseX - spanX / 2, Math.max(8, width - 8 - spanX), 8);
+        for (let idx = 0; idx < count; idx++) {
+          const item = group[idx]!;
+          let bx = baseX;
+          let by: number;
+          if (canStackUp) {
+            by = anchor.cy - 7 - idx * badgePitchY;
+          } else if (canStackDown) {
+            by = anchor.cy + 12 + idx * badgePitchY;
+          } else {
+            const row = idx % maxRows;
+            const col = Math.floor(idx / maxRows);
+            by = minBadgeY + row * badgePitchY;
+            bx = startX + col * badgePitchX;
+          }
+          marks.push(
+            h(
+              "text",
+              {
+                class: "j3-plot-series-badge",
+                x: bx,
+                y: by,
+                "text-anchor": "middle",
+                "font-size": 9,
+                fill: "var(--color-v5-heading)",
+                stroke: "var(--color-v5-canvas)",
+                "stroke-width": 2.5,
+                "paint-order": "stroke",
+                "aria-hidden": "true",
+                "data-plot-index": item.i,
+                "data-series": item.j,
+                "data-series-badge": String(item.j + 1),
+              },
+              String(item.j + 1),
+            ),
+          );
+        }
+      }
     }
   } else {
     for (let i = 0; i < items.length; i++) {

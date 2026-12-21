@@ -72,11 +72,21 @@
     font-variant-numeric: tabular-nums;
   }
 
+  .j3-plot-key--compact {
+    gap: var(--v5-size-space-4) var(--v5-size-space-8);
+  }
+
+  .j3-plot-key--compact > span {
+    gap: var(--v5-size-space-4);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
   .j3-plot-svg .j3-plot-series-badge,
   .j3-chart .j3-plot-series-badge {
     fill: var(--color-v5-heading);
     stroke: var(--color-v5-canvas);
-    font-size: 9px;
+    font-size: calc(0.692308rem * 0.8125);
     pointer-events: none;
     user-select: none;
     font-variant-numeric: tabular-nums;
@@ -321,17 +331,20 @@
     min-width: 0;
   }
 
-  .j3-treemap > div {
+  .j3-treemap > div,
+  .j3-treemap > .j3-treemap-row {
     display: flex;
     gap: var(--v5-size-space-4);
     flex-basis: 0;
-    min-height: 0;
+    min-height: min(2rem, 35%);
+    overflow: hidden;
   }
 
   .j3-treemap button {
     flex-basis: 0;
     min-width: 0;
-    padding: var(--v5-size-space-6) var(--v5-size-space-8);
+    min-height: 0;
+    padding: var(--v5-size-space-4) var(--v5-size-space-8);
     border: 0;
     border-radius: var(--radius-none);
     text-align: start;
@@ -366,6 +379,7 @@
     grid-template-columns: fit-content(36%) minmax(min(48px, 25%), 1fr) fit-content(24%);
     gap: var(--v5-size-space-8);
     min-width: 0;
+    container-type: inline-size;
   }
 
   .j3-hbar {
@@ -427,7 +441,7 @@
   }
 
   .j3-hbar-name {
-    min-width: 0;
+    min-width: min(8ch, 36cqi);
     overflow: hidden;
     overflow-wrap: anywhere;
   }
@@ -441,8 +455,44 @@
     text-align: end;
   }
 
+  .j3-chart-gauge {
+    justify-items: center;
+  }
+
   .j3-chart-gauge > svg {
     max-width: 240px;
+  }
+
+  .j3-chart.j3-chart-gauge > .j3-chart-gauge-meta {
+    display: grid;
+    justify-items: center;
+    gap: var(--v5-size-space-2);
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    text-align: center;
+    color: var(--color-v5-text);
+    font-size: var(--v5-type-font-caption);
+    line-height: calc(1.230769rem * 0.8125);
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .j3-chart.j3-chart-gauge .j3-chart-gauge-reading,
+  .j3-chart.j3-chart-gauge .j3-chart-gauge-detail {
+    max-width: 100%;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .j3-chart.j3-chart-gauge .j3-chart-gauge-reading {
+    color: var(--color-v5-heading);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .j3-chart.j3-chart-gauge .j3-chart-gauge-detail {
+    color: var(--color-v5-subtle);
   }
 
   .j3-plot-table-wrap {

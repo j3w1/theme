@@ -21,6 +21,7 @@ import J3Skeleton from "./J3Skeleton.vue";
 import { moneyFill, numberText } from "../primitives/money";
 import {
   EXTRA_CHART_TYPES,
+  MIN_POSITIVE_WEIGHT,
   SPECIAL_CHART_TYPES,
   bounded,
   computeCoreExtents,
@@ -57,6 +58,7 @@ import {
   useDrag,
   withUnit,
   type NormalizedPlotData,
+  type PlotLegendEntry,
 } from "../primitives/charts";
 import {
   PLOT_SERIES_PALETTE,
@@ -200,6 +202,8 @@ export default /* @__PURE__ */ defineComponent({
     const patternId = useId();
     const coreRoot = ref<HTMLElement | null>(null);
     const coreWidth = ref(560);
+    const rawCoreWidth = ref<number | null>(null);
+    const rawCoreHeight = ref<number | null>(null);
     let coreObserver: ResizeObserver | undefined;
 
     watch(
@@ -209,7 +213,11 @@ export default /* @__PURE__ */ defineComponent({
         coreObserver = undefined;
         if (!el || typeof ResizeObserver === "undefined") return;
         coreObserver = new ResizeObserver(([entry]) => {
-          if (entry?.contentRect.width) coreWidth.value = Math.round(entry.contentRect.width);
+          const measuredW = entry?.contentRect?.width ?? el.getBoundingClientRect().width;
+          const measuredH = entry?.contentRect?.height ?? el.getBoundingClientRect().height;
+          if (Number.isFinite(measuredW)) rawCoreWidth.value = measuredW;
+          if (Number.isFinite(measuredH)) rawCoreHeight.value = measuredH;
+          if (Number.isFinite(measuredW) && measuredW > 0) coreWidth.value = Math.round(measuredW);
         });
         coreObserver.observe(el);
       },
@@ -220,6 +228,8 @@ export default /* @__PURE__ */ defineComponent({
     const tableView = ref(false);
     const plotActive = ref(-1);
     const plotWidth = ref<number | null>(null);
+    const rawPlotWidth = ref<number | null>(null);
+    const rawPlotHeight = ref<number | null>(null);
     const plotHost = ref<HTMLElement | null>(null);
     let plotObserver: ResizeObserver | undefined;
     const plotDrag = useDrag();
@@ -233,8 +243,12 @@ export default /* @__PURE__ */ defineComponent({
         plotObserver = undefined;
         if (!el || typeof ResizeObserver === "undefined") return;
         plotObserver = new ResizeObserver(([entry]) => {
-          if (entry?.contentRect.width) {
-            plotWidth.value = Math.max(120, Math.floor(entry.contentRect.width));
+          const measuredW = entry?.contentRect?.width ?? el.getBoundingClientRect().width;
+          const measuredH = entry?.contentRect?.height ?? el.getBoundingClientRect().height;
+          if (Number.isFinite(measuredW)) rawPlotWidth.value = measuredW;
+          if (Number.isFinite(measuredH)) rawPlotHeight.value = measuredH;
+          if (Number.isFinite(measuredW) && measuredW > 0) {
+            plotWidth.value = Math.max(120, Math.floor(measuredW));
           }
         });
         plotObserver.observe(el);
@@ -290,7 +304,7 @@ export default /* @__PURE__ */ defineComponent({
       { flush: "post" },
     );
 
-    // Cancel active pointer transactions whenever any plotted data, geometry input, measured container width, loading/error, or chart mode changes (a2.8, a4.7, a6.7, a8.5).
+    // Cancel active pointer transactions and reset cursor whenever plotted data, geometry inputs, loading/error, or chart mode change (a2.8, a4.7, a6.7).
     watch(
       () =>
         exactPlottedSnapshot([
@@ -311,8 +325,6 @@ export default /* @__PURE__ */ defineComponent({
           Boolean(props.error),
           props.error,
           tableView.value,
-          coreWidth.value,
-          plotWidth.value,
         ]),
       () => {
         if (coreDrag.cancel()) coreSuppressClick = true;
@@ -322,6 +334,25 @@ export default /* @__PURE__ */ defineComponent({
         plotTracking = false;
         cursor.value = -1;
         plotActive.value = -1;
+      },
+      { flush: "sync" },
+    );
+
+    // Container resize cancels only active pointer drag transactions on raw unrounded/unclamped measurements, preserving keyboard cursor when no drag is active (a8.5, a10.4, a10.5).
+    watch(
+      [rawCoreWidth, rawCoreHeight, rawPlotWidth, rawPlotHeight],
+      () => {
+        if (coreDrag.cancel()) {
+          coreSuppressClick = true;
+          coreDragging.value = false;
+          coreInspecting.value = false;
+          cursor.value = -1;
+        }
+        if (plotDrag.cancel()) {
+          plotSuppressClick = true;
+          plotTracking = false;
+          plotActive.value = -1;
+        }
       },
       { flush: "sync" },
     );
@@ -336,6 +367,49 @@ export default /* @__PURE__ */ defineComponent({
 
     function pick(item: J3ChartItem, index: number, seriesIndex: number): void {
       emit("select", item, index, seriesIndex);
+    }
+
+    function hasNumberedSeriesKey(legendEntries: readonly PlotLegendEntry[]): boolean {
+      const barCount = legendEntries.filter((entry) => entry.kind === "bar").length;
+      const lineCount = legendEntries.filter((entry) => entry.kind === "line").length;
+      return needsBarSeriesBadges(barCount) || needsLineSeriesBadges(lineCount);
+    }
+
+    function renderPlotKey(legendEntries: readonly PlotLegendEntry[], isCompact = false): VNode | null {
+      if (!legendEntries.length) return null;
+      const barLegendCount = legendEntries.filter((entry) => entry.kind === "bar").length;
+      const lineLegendCount = legendEntries.filter((entry) => entry.kind === "line").length;
+      return h(
+        "div",
+        { class: ["j3-plot-key", { "j3-plot-key--compact": isCompact }] },
+        legendEntries.map((v, j) => {
+          const showIndexBadge =
+            v.kind === "bar"
+              ? needsBarSeriesBadges(barLegendCount)
+              : needsLineSeriesBadges(lineLegendCount);
+          return h("span", [
+            renderLegendSwatch(
+              {
+                ...v,
+                color: v.color || PLOT_SERIES_PALETTE[j % PLOT_SERIES_PALETTE.length]!,
+              },
+              patternId,
+            ),
+            showIndexBadge
+              ? h(
+                  "small",
+                  {
+                    class: "j3-plot-series-index",
+                    "data-series": v.seriesIndex,
+                    "data-series-badge": String(v.seriesIndex + 1),
+                  },
+                  String(v.seriesIndex + 1),
+                )
+              : null,
+            v.label,
+          ]);
+        }),
+      );
     }
 
     function renderCoreChart(preNormalized?: NormalizedPlotData): VNode {
@@ -487,11 +561,19 @@ export default /* @__PURE__ */ defineComponent({
         });
         const mid = Math.ceil(n / 2);
         const rawRows = [rawIndexed.slice(0, mid), rawIndexed.slice(mid)].filter((r) => r.length);
-        const rowRawTotals = rawRows.map((row) =>
-          globalMaxPos > 0
-            ? row.reduce<number>((acc, entry) => acc + entry.rawWeight / globalMaxPos, 0)
-            : 0,
-        );
+        const rowRawTotals = rawRows.map((row) => {
+          if (globalMaxPos <= 0) return 0;
+          let sum = 0;
+          let hasPositive = false;
+          for (let i = 0; i < row.length; i++) {
+            const rw = row[i]!.rawWeight;
+            if (rw > 0) {
+              hasPositive = true;
+              sum += rw / globalMaxPos;
+            }
+          }
+          return hasPositive && sum === 0 ? MIN_POSITIVE_WEIGHT : sum;
+        });
         const rowFlexWeights = normalizeFlexWeights(rowRawTotals);
         const rows = rawRows.map((row, rowIdx) => {
           const tileFlexWeights = normalizeFlexWeights(row.map((entry) => entry.rawWeight));
@@ -521,7 +603,7 @@ export default /* @__PURE__ */ defineComponent({
               rows.map(({ rowWeight, tiles }) =>
                 h(
                   "div",
-                  { style: { flexGrow: rowWeight } },
+                  { class: "j3-treemap-row", style: { flexGrow: rowWeight } },
                   tiles.map(({ v, idx, num, weight }) =>
                     h(
                       "button",
@@ -1049,6 +1131,7 @@ export default /* @__PURE__ */ defineComponent({
         },
         [
           caption,
+          compact && showGroupedBadges && normalized.legend.length ? renderPlotKey(normalized.legend, true) : null,
           surface,
           donut
             ? h(
@@ -1307,7 +1390,8 @@ export default /* @__PURE__ */ defineComponent({
 
       const resolvedPlotWidth = plotWidth.value ?? (props.compact ? 170 : 480);
 
-      // Compact special chart: render the special SVG cleanly without header/table toggle (a2.10).
+      // Compact special chart: render the special SVG cleanly without header/table toggle (a2.10),
+      // keeping a compact visible series key whenever numbered plot badges are active (a10.7).
       if (props.compact && special) {
         return h(
           "figure",
@@ -1318,6 +1402,7 @@ export default /* @__PURE__ */ defineComponent({
             "data-j3-selectable": selectableAttr.value,
           },
           [
+            hasNumberedSeriesKey(legend) ? renderPlotKey(legend, true) : null,
             h("div", { class: "j3-plot-body", ...bodyAttrs }, [
               drawSpecialSeries(
                 {
@@ -1368,43 +1453,7 @@ export default /* @__PURE__ */ defineComponent({
           tableView.value
             ? renderTableFallback(title, columns, rows)
             : [
-                legend.length
-                  ? (() => {
-                      const barLegendCount = legend.filter((entry) => entry.kind === "bar").length;
-                      const lineLegendCount = legend.filter((entry) => entry.kind === "line").length;
-                      return h(
-                        "div",
-                        { class: "j3-plot-key" },
-                        legend.map((v, j) => {
-                          const showIndexBadge =
-                            v.kind === "bar"
-                              ? needsBarSeriesBadges(barLegendCount)
-                              : needsLineSeriesBadges(lineLegendCount);
-                          return h("span", [
-                            renderLegendSwatch(
-                              {
-                                ...v,
-                                color: v.color || PLOT_SERIES_PALETTE[j % PLOT_SERIES_PALETTE.length]!,
-                              },
-                              patternId,
-                            ),
-                            showIndexBadge
-                              ? h(
-                                  "small",
-                                  {
-                                    class: "j3-plot-series-index",
-                                    "data-series": v.seriesIndex,
-                                    "data-series-badge": String(v.seriesIndex + 1),
-                                  },
-                                  String(v.seriesIndex + 1),
-                                )
-                              : null,
-                            v.label,
-                          ]);
-                        }),
-                      );
-                    })()
-                  : null,
+                renderPlotKey(legend),
                 h("div", { class: "j3-plot-body", ...bodyAttrs }, [
                   special
                     ? drawSpecialSeries(
