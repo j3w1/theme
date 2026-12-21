@@ -1113,3 +1113,164 @@ it("handles same-stack Enter+requestSubmit, double requestSubmit, declined contr
   shadowWrap.unmount();
   shadowHost.remove();
 });
+
+it("keeps in-flight commit authoritative across same-stack blur+submit, uses timezone-independent Gregorian dates, and clears draft on native reset (a6.1-a6.3)", async () => {
+  // a6.1 sequence 1: Enter + blur + requestSubmit in one stack never reverts to stale controlled prop
+  const val = ref("2026-12-12");
+  const emitted: string[] = [];
+  const submits: string[] = [];
+  const wrap = mount(
+    () =>
+      h(
+        "form",
+        {
+          onSubmit: (e: Event) => {
+            e.preventDefault();
+            submits.push(String(new FormData(e.target as HTMLFormElement).get("due")));
+          },
+        },
+        [
+          h(J3DatePicker, {
+            label: "Due",
+            name: "due",
+            modelValue: val.value,
+            "onUpdate:modelValue": (v: string) => {
+              emitted.push(v);
+              val.value = v;
+            },
+          }),
+        ],
+      ),
+    { attachTo: document.body },
+  );
+  const form = wrap.get("form").element as HTMLFormElement;
+  const input = wrap.get("input.j3-text-field-input");
+  await input.trigger("focus");
+  await input.setValue("2026-12-21");
+  input.element.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+  input.element.dispatchEvent(new FocusEvent("blur"));
+  form.requestSubmit();
+  expect(emitted).toEqual(["2026-12-21"]);
+  expect(val.value).toBe("2026-12-21");
+  expect(submits).toEqual(["2026-12-21"]);
+  await nextTick();
+  expect(val.value).toBe("2026-12-21");
+  wrap.unmount();
+
+  // a6.1 sequence 2: submit handler calling input.blur() before reading FormData keeps committed date
+  const val2 = ref("2026-12-12");
+  const emitted2: string[] = [];
+  const submits2: string[] = [];
+  const wrap2 = mount(
+    () =>
+      h(
+        "form",
+        {
+          onSubmit: (e: Event) => {
+            e.preventDefault();
+            const f = e.target as HTMLFormElement;
+            (f.querySelector("input.j3-text-field-input") as HTMLInputElement | null)?.blur();
+            submits2.push(String(new FormData(f).get("due")));
+          },
+        },
+        [
+          h(J3DatePicker, {
+            label: "Due",
+            name: "due",
+            modelValue: val2.value,
+            "onUpdate:modelValue": (v: string) => {
+              emitted2.push(v);
+              val2.value = v;
+            },
+          }),
+        ],
+      ),
+    { attachTo: document.body },
+  );
+  const form2 = wrap2.get("form").element as HTMLFormElement;
+  const input2 = wrap2.get("input.j3-text-field-input");
+  await input2.trigger("focus");
+  await input2.setValue("2026-12-21");
+  form2.requestSubmit();
+  expect(emitted2).toEqual(["2026-12-21"]);
+  expect(val2.value).toBe("2026-12-21");
+  expect(submits2).toEqual(["2026-12-21"]);
+  wrap2.unmount();
+
+  // a6.2: Timezone-independent Gregorian parsing and December 2011 calendar grid (2011-12-30 skipped in TZ=Pacific/Apia)
+  const apiaVal = ref("2011-12-01");
+  const apiaWrap = mount(
+    () =>
+      h(J3DatePicker, {
+        label: "Apia date",
+        modelValue: apiaVal.value,
+        "onUpdate:modelValue": (v: string) => {
+          apiaVal.value = v;
+        },
+      }),
+    { attachTo: document.body },
+  );
+  const apiaInput = apiaWrap.get("input.j3-text-field-input");
+  await apiaInput.trigger("focus");
+  await apiaInput.setValue("2011-12-30");
+  await nextTick();
+  expect((apiaInput.element as HTMLInputElement).validity.valid).toBe(true);
+  await apiaWrap.get("button.j3-date-picker-trigger").trigger("click");
+  await nextTick();
+  const dayButtons = apiaWrap.findAll("button.j3-date-picker-day");
+  expect(dayButtons).toHaveLength(31);
+  expect(dayButtons[29].attributes("aria-label")).toBe("2011-12-30");
+  expect(dayButtons[30].attributes("aria-label")).toBe("2011-12-31");
+  await dayButtons[29].trigger("click");
+  await nextTick();
+  expect(apiaVal.value).toBe("2011-12-30");
+  apiaWrap.unmount();
+
+  // a6.3: Native form reset clears uncommitted draft and custom validity while honouring @reset.prevent
+  const resetVal = ref("2026-12-12");
+  const preventReset = ref(true);
+  const resetSubmits: string[] = [];
+  const resetWrap = mount(
+    () =>
+      h(
+        "form",
+        {
+          onReset: (e: Event) => {
+            if (preventReset.value) e.preventDefault();
+          },
+          onSubmit: (e: Event) => {
+            e.preventDefault();
+            resetSubmits.push(String(new FormData(e.target as HTMLFormElement).get("due")));
+          },
+        },
+        [
+          h(J3DatePicker, {
+            label: "Due",
+            name: "due",
+            modelValue: resetVal.value,
+            "onUpdate:modelValue": (v: string) => {
+              resetVal.value = v;
+            },
+          }),
+        ],
+      ),
+    { attachTo: document.body },
+  );
+  const resetForm = resetWrap.get("form").element as HTMLFormElement;
+  const resetInput = resetWrap.get("input.j3-text-field-input");
+  await resetInput.trigger("focus");
+  await resetInput.setValue("2026-12-21");
+  // Cancelled reset preserves the typed draft
+  resetForm.reset();
+  await nextTick();
+  expect((resetInput.element as HTMLInputElement).value).toBe("2026-12-21");
+  // Accepted reset clears the uncommitted draft so requestSubmit submits the bound model
+  preventReset.value = false;
+  await nextTick();
+  resetForm.reset();
+  await nextTick();
+  resetForm.requestSubmit();
+  expect(resetVal.value).toBe("2026-12-12");
+  expect(resetSubmits).toEqual(["2026-12-12"]);
+  resetWrap.unmount();
+});

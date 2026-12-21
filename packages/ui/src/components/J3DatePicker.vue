@@ -104,16 +104,21 @@ const pad = (n: number, len = 2): string => String(n).padStart(len, "0");
 
 function civilDate(year: number, monthIndex: number, day: number): Date {
   const date = new Date(0);
-  date.setFullYear(year, monthIndex, day);
-  date.setHours(12, 0, 0, 0);
+  date.setUTCFullYear(year, monthIndex, day);
+  date.setUTCHours(12, 0, 0, 0);
   return date;
 }
 
 const formatIso = (date: Date): string =>
-  `${pad(date.getFullYear(), 4)}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+  `${pad(date.getUTCFullYear(), 4)}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())}`;
 
 function todayDate(): Date {
   return new Date();
+}
+
+function todayLocalCivil(): Date {
+  const now = todayDate();
+  return civilDate(now.getFullYear(), now.getMonth(), now.getDate());
 }
 
 function inRange(iso: string): boolean {
@@ -144,7 +149,7 @@ function closestSelectableBase(base: Date): Date {
 
 function monthHasEnabledDay(year: number, monthIndex: number): boolean {
   if (year < MIN_YEAR || year > MAX_YEAR) return false;
-  const count = civilDate(year, monthIndex + 1, 0).getDate();
+  const count = civilDate(year, monthIndex + 1, 0).getUTCDate();
   for (let day = 1; day <= count; day += 1) {
     if (inRange(formatIso(civilDate(year, monthIndex, day)))) return true;
   }
@@ -171,7 +176,7 @@ function formatShort(iso: string): string {
   const parsed = parseIso(iso, true);
   if (!parsed) return iso;
   const currentYear = todayDate().getFullYear();
-  return `${MONTHS[parsed.getMonth()]} ${parsed.getDate()}${parsed.getFullYear() === currentYear ? "" : ` ${pad(parsed.getFullYear(), 4)}`}`;
+  return `${MONTHS[parsed.getUTCMonth()]} ${parsed.getUTCDate()}${parsed.getUTCFullYear() === currentYear ? "" : ` ${pad(parsed.getUTCFullYear(), 4)}`}`;
 }
 
 const model = useModel(props, "modelValue");
@@ -185,8 +190,8 @@ const hiddenInput = useTemplateRef<HTMLInputElement>("hiddenInput");
 const daysEl = useTemplateRef<HTMLDivElement>("daysEl");
 const textField = useTemplateRef<InstanceType<typeof J3TextField>>("textField");
 
-const initialToday = todayDate();
-const viewMonth = ref(civilDate(initialToday.getFullYear(), initialToday.getMonth(), 1));
+const initialToday = todayLocalCivil();
+const viewMonth = ref(civilDate(initialToday.getUTCFullYear(), initialToday.getUTCMonth(), 1));
 const todayIso = ref(formatIso(initialToday));
 
 let midnightTimer: ReturnType<typeof setTimeout> | null = null;
@@ -205,7 +210,7 @@ function scheduleMidnightRefresh(): void {
   nextMidnight.setHours(24, 0, 0, 50);
   const delay = Math.max(50, nextMidnight.getTime() - now.getTime());
   midnightTimer = setTimeout(() => {
-    todayIso.value = formatIso(todayDate());
+    todayIso.value = formatIso(todayLocalCivil());
     scheduleMidnightRefresh();
   }, delay);
 }
@@ -221,17 +226,31 @@ function onSubmitCapture(event: Event): void {
   }
 }
 
+function onFormReset(event: Event): void {
+  if (event.defaultPrevented) return;
+  const inputEl = rootEl.value?.querySelector<HTMLInputElement>("input.j3-text-field-input");
+  if (!inputEl || !inputEl.form || event.target !== inputEl.form) return;
+  draft.value = undefined;
+  bad.value = false;
+  lastSelfCommit = undefined;
+  pendingCommitIso.value = undefined;
+  syncNativeValidity(selectedIso.value);
+}
+
 function bindSubmitTarget(): void {
   const nextTarget = rootEl.value?.getRootNode() ?? null;
   if (nextTarget === submitTarget) return;
   submitTarget?.removeEventListener("submit", onSubmitCapture, true);
+  submitTarget?.removeEventListener("reset", onFormReset, false);
   submitTarget = nextTarget;
   submitTarget?.addEventListener("submit", onSubmitCapture, true);
+  submitTarget?.addEventListener("reset", onFormReset, false);
 }
 
 onBeforeUnmount(() => {
   clearMidnightTimer();
   submitTarget?.removeEventListener("submit", onSubmitCapture, true);
+  submitTarget?.removeEventListener("reset", onFormReset, false);
   submitTarget = null;
 });
 
@@ -260,13 +279,13 @@ watch(popOpen, (shown) => {
     focusedDayIso.value = null;
     return;
   }
-  const now = todayDate();
+  const now = todayLocalCivil();
   todayIso.value = formatIso(now);
   scheduleMidnightRefresh();
   const normalizedDraft = normalizeInput(currentDraft.value);
-  const rawBase = parseIso(normalizedDraft, true) ?? parseIso(model.value ?? "", true) ?? now;
+  const rawBase = parseIso(normalizedDraft, true) ?? parseIso(effectiveIso.value, true) ?? now;
   const base = closestSelectableBase(rawBase);
-  viewMonth.value = civilDate(base.getFullYear(), base.getMonth(), 1);
+  viewMonth.value = civilDate(base.getUTCFullYear(), base.getUTCMonth(), 1);
   focusedDayIso.value = null;
 });
 
@@ -278,8 +297,9 @@ watch(
 );
 
 const selectedIso = vueComputed(() => model.value ?? "");
-const hiddenIso = vueComputed(() => pendingCommitIso.value ?? selectedIso.value);
-const currentDraft = vueComputed(() => draft.value ?? selectedIso.value);
+const effectiveIso = vueComputed(() => pendingCommitIso.value ?? selectedIso.value);
+const hiddenIso = vueComputed(() => effectiveIso.value);
+const currentDraft = vueComputed(() => draft.value ?? effectiveIso.value);
 const displayedValue = vueComputed(() => (editing.value || bad.value ? currentDraft.value : formatShort(currentDraft.value)));
 const effectiveError = vueComputed(() => props.error || (bad.value ? INVALID_MESSAGE : undefined));
 
@@ -379,7 +399,12 @@ function onInputFocus(): void {
 
 function onInputBlur(): void {
   if (isDisabled.value || props.readonly) return;
-  commit(false);
+  if (draft.value !== undefined) {
+    commit(false);
+  } else {
+    editing.value = false;
+    syncNativeValidity();
+  }
 }
 
 function onInputKeydown(event: KeyboardEvent): void {
@@ -411,20 +436,20 @@ interface CalendarDay {
 }
 
 const monthLabel = vueComputed(() =>
-  viewMonth.value.toLocaleString("en", { month: "long", year: "numeric" }),
+  viewMonth.value.toLocaleString("en", { month: "long", year: "numeric", timeZone: "UTC" }),
 );
 
-const firstColumn = vueComputed(() => ((viewMonth.value.getDay() + 6) % 7) + 1);
+const firstColumn = vueComputed(() => ((viewMonth.value.getUTCDay() + 6) % 7) + 1);
 
-const canStepPrev = vueComputed(() => viewMonth.value.getFullYear() > MIN_YEAR || viewMonth.value.getMonth() > 0);
-const canStepNext = vueComputed(() => viewMonth.value.getFullYear() < MAX_YEAR || viewMonth.value.getMonth() < 11);
+const canStepPrev = vueComputed(() => viewMonth.value.getUTCFullYear() > MIN_YEAR || viewMonth.value.getUTCMonth() > 0);
+const canStepNext = vueComputed(() => viewMonth.value.getUTCFullYear() < MAX_YEAR || viewMonth.value.getUTCMonth() < 11);
 
 const monthDays = vueComputed<CalendarDay[]>(() => {
-  const year = viewMonth.value.getFullYear();
-  const month = viewMonth.value.getMonth();
+  const year = viewMonth.value.getUTCFullYear();
+  const month = viewMonth.value.getUTCMonth();
   const inYearDomain = year >= MIN_YEAR && year <= MAX_YEAR;
-  const count = civilDate(year, month + 1, 0).getDate();
-  const firstDow = viewMonth.value.getDay();
+  const count = civilDate(year, month + 1, 0).getUTCDate();
+  const firstDow = viewMonth.value.getUTCDay();
   const out: CalendarDay[] = [];
   for (let i = 0; i < count; i += 1) {
     const iso = formatIso(civilDate(year, month, i + 1));
@@ -453,8 +478,8 @@ const rovingDayIso = vueComputed<string | null>(() => {
 
 function stepMonth(delta: number): void {
   const cur = viewMonth.value;
-  const next = civilDate(cur.getFullYear(), cur.getMonth() + delta, 1);
-  const nextYear = next.getFullYear();
+  const next = civilDate(cur.getUTCFullYear(), cur.getUTCMonth() + delta, 1);
+  const nextYear = next.getUTCFullYear();
   if (nextYear < MIN_YEAR || nextYear > MAX_YEAR) return;
   viewMonth.value = next;
   focusedDayIso.value = null;
@@ -468,7 +493,7 @@ function pick(iso: string, close: () => void): void {
 }
 
 function pickToday(close: () => void): void {
-  const live = formatIso(todayDate());
+  const live = formatIso(todayLocalCivil());
   todayIso.value = live;
   if (!inRange(live)) return;
   pick(live, close);
@@ -490,8 +515,8 @@ async function onDayKeydown(event: KeyboardEvent, index: number): Promise<void> 
     event.preventDefault();
     const delta = event.key === "PageUp" ? -1 : 1;
     const cur = viewMonth.value;
-    const nextMonth = civilDate(cur.getFullYear(), cur.getMonth() + delta, 1);
-    if (!monthHasEnabledDay(nextMonth.getFullYear(), nextMonth.getMonth())) {
+    const nextMonth = civilDate(cur.getUTCFullYear(), cur.getUTCMonth() + delta, 1);
+    if (!monthHasEnabledDay(nextMonth.getUTCFullYear(), nextMonth.getUTCMonth())) {
       const boundary = delta > 0
         ? [...days].reverse().find((d) => d.enabled)
         : days.find((d) => d.enabled);

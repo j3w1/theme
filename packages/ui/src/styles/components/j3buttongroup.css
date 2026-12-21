@@ -31,6 +31,13 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
+  /* A78's inline-flex label would turn bare text into an anonymous flex item, which never paints an
+     ellipsis; in a joined row J3Button gives the text its own box, which shrinks and clips. */
+  .j3-button-group > .j3-button > .j3-button-label > .j3-button-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   .j3-button-group > .j3-button:focus-visible > .j3-button-label {
     white-space: normal;
     overflow-wrap: anywhere;
