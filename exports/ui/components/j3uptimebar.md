@@ -40,7 +40,7 @@ Tap a check for status and response time. The table gives a larger reading surfa
 
 ## Keyboard
 
-Tab reaches the View as table toggle button (a tertiary J3Button drawing J3Button's 2 px focus ring) and the interactive uptime history surface (role slider, drawing a 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only). ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End step across checks, announcing check label, state and response time in the polite aria-live tooltip; Enter and Space emit select with the active check and its original index; Escape clears the active readout or cancels a pointer drag. Switching to View as table replaces the bars with an accessible J3Table.
+Tab reaches the View as table toggle button (a tertiary J3Button with a 1 px focus ring offset 2 px outward) and the interactive uptime history surface (role slider, drawing a 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only). ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End step across checks, announcing check label, state and response time in the polite aria-live tooltip; Enter and Space emit select with the active check and its original index; Escape clears the active readout or cancels a pointer drag. Switching to View as table replaces the bars with an accessible J3Table.
 
 ## Accessibility
 

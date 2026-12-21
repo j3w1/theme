@@ -125,6 +125,8 @@ export function useOperationsPlot(config: {
   const active = ref(-1);
   const keyboardIndex = ref<number | null>(null);
   const drag = useDrag();
+  // Native pointer capture outlives the render that started the gesture.
+  let handleCapture: ((event: PointerEvent, commit: boolean) => void) | undefined;
   let tracking = false;
   let suppressClick = false;
 
@@ -237,6 +239,11 @@ export function useOperationsPlot(config: {
       return update(Math.floor(ratio * count));
     }
 
+    handleCapture = (event, commit) => {
+      const index = hit(event);
+      if (commit) selectPointer(index);
+    };
+
     const sliderAttrs: Record<string, unknown> = {
       role: "slider",
       tabindex: 0,
@@ -248,6 +255,7 @@ export function useOperationsPlot(config: {
       // Replacing the plot with a table or state can remove focus without firing blur.
       onVnodeBeforeUnmount: () => {
         drag.cancel();
+        handleCapture = undefined;
         tracking = false;
         suppressClick = false;
         active.value = -1;
@@ -276,10 +284,10 @@ export function useOperationsPlot(config: {
         const before = active.value;
         if (
           drag.start(e, {
-            move: hit,
+            move: (ev) => handleCapture?.(ev, false),
             commit: (ev) => {
               suppressClick = true;
-              selectPointer(ev ? hit(ev) : active.value);
+              if (ev) handleCapture?.(ev, true);
             },
             restore: () => {
               active.value = before;

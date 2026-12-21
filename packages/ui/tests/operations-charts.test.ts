@@ -704,3 +704,50 @@ describe("operations slider lifetime", () => {
     plot.unmount();
   });
 });
+
+describe("operations chart refresh during pointer capture", () => {
+  it.each([1, 2])("selects the current funnel item at slot %i after refresh", async (slot) => {
+    const plot = mount(J3Funnel, { props: { items: [CARGO[0]!, CARGO[4]!] } });
+    const slider = plot.get('[role="slider"]');
+    await slider.trigger("focus");
+    await plot.get('[data-plot-index="1"]').trigger("pointerdown", { button: 0, pointerId: 7 });
+    await plot.setProps({ items: CARGO.slice(0, 3) });
+    const mark = plot.get(`[data-plot-index="${slot}"]`);
+    await mark.trigger("pointermove", { buttons: 1, pointerId: 7 });
+    expect(plot.get("output").text()).toContain(CARGO[slot]!.label);
+    await mark.trigger("pointerup", { pointerId: 7 });
+    await mark.trigger("click");
+    await slider.trigger("keydown", { key: "Enter" });
+    expect(plot.emitted("select")).toEqual([[CARGO[slot], slot], [CARGO[slot], slot]]);
+    plot.unmount();
+  });
+});
+
+it("commits the refreshed source index after a sparse heatmap shrinks during capture", async () => {
+  const plot = mount(J3Heatmap, { props: { items: HEATMAP_ACTIVITY } });
+  const slider = plot.get('[role="slider"]');
+  await slider.trigger("focus");
+  await slider.trigger("keydown", { key: "End" });
+  await plot.get('[data-plot-index="3"]').trigger("pointerdown", { button: 0, pointerId: 9 });
+  const items = HEATMAP_ACTIVITY.slice(0, 3);
+  delete items[1];
+  await plot.setProps({ items });
+  await plot.get('[data-plot-index="1"]').trigger("pointerup", { pointerId: 9 });
+  await slider.trigger("keydown", { key: "Home" });
+  await slider.trigger("keydown", { key: "Enter" });
+  expect(plot.emitted("select")).toEqual([[items[2], 2], [items[0], 0]]);
+  plot.unmount();
+});
+
+it("cancels pointer capture when loading removes the plot", async () => {
+  const plot = mount(J3Funnel, { props: { items: CARGO } });
+  const old = plot.get('[data-plot-index="1"]');
+  await old.trigger("pointerdown", { button: 0, pointerId: 8 });
+  await plot.setProps({ loading: true });
+  await old.trigger("pointerup", { pointerId: 8 });
+  expect(plot.emitted("select")).toBeUndefined();
+  await plot.setProps({ loading: false });
+  await plot.get('[data-plot-index="2"]').trigger("click");
+  expect(plot.emitted("select")).toEqual([[CARGO[2], 2]]);
+  plot.unmount();
+});
