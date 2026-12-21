@@ -15,7 +15,7 @@ import { PNG } from "pngjs";
 import { assertVisualBrowser, assertVisualEnvironment, pixelDifference, visualClock, visualOptions, visualSystem } from "../ci/visual.mjs";
 import {
   captureFacts, checkOutput, compareValues, cropBox, declaredProps, driveOf, holderWidth, judge, KIT_MOTION_CSS, kitProps,
-  loadComponent, loadPreviousSummary, matrixName, MEASURED_STYLE_PROPERTIES, NOT_COMPARABLE_OVERFLOW, parseArgs, profileName, profiles, readReference,
+  loadComponent, loadPreviousSummary, matrixName, MEASURED_STYLE_PROPERTIES, NOT_COMPARABLE_OVERFLOW, notComparableFor, parseArgs, profileName, profiles, readReference,
   rectDeltas, Refusal, runnerClassOf, scrollerContentSize, splitInputs, fixtureInputs, REFERENCE_SHA256, repoRoot, summarizeRasterOnly,
   summarizeShiftCompares, summaryMarkdown, targetOf, wholePixelShift,
 } from "./parity-lib.mjs";
@@ -305,6 +305,26 @@ async function captureV138(browser, { origin, reference, fonts, component, state
     await page.locator(`main[data-page="${component.v138.hash}"]`).waitFor({ state: "visible", timeout: 15_000 });
     await assertVisualEnvironment(page, { ...visualOptions, deviceScaleFactor: profile.dpr });
     const root = await prepare(page, profile.scale);
+    let v138Selector = state.v138;
+    if (state.v138Open) {
+      const shouldOpen = state.v138Open.whenHidden === false || await page.evaluate(selector => {
+        const node = document.querySelector(selector);
+        return !node || !node.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true });
+      }, state.v138);
+      if (shouldOpen) {
+        const triggerLoc = page.locator(state.v138Open.trigger);
+        const triggerCount = await triggerLoc.count();
+        if (triggerCount !== 1) {
+          throw new Error(`v1.38 open trigger ${state.v138Open.trigger} matched ${triggerCount}, expected 1`);
+        }
+        await triggerLoc.scrollIntoViewIfNeeded();
+        if (profile.touch) await triggerLoc.tap();
+        else await triggerLoc.click();
+        v138Selector = state.v138Open.selector ?? state.v138;
+        await page.locator(v138Selector).waitFor({ state: "visible", timeout: 5_000 });
+        await settle(page);
+      }
+    }
     const centre = () => page.evaluate(async selector => {
       const matches = document.querySelectorAll(selector);
       if (matches.length !== 1) throw new Error(`v1.38 ${selector} matched ${matches.length}, expected 1`);
@@ -320,9 +340,9 @@ async function captureV138(browser, { origin, reference, fonts, component, state
         node.scrollLeft = Math.round(node.scrollLeft / step) * step;
       }
       await Promise.all([...matches[0].querySelectorAll("img")].map(image => image.decode()));
-    }, state.v138);
+    }, v138Selector);
     await centre();
-    const placement = await wholePixel(page, state.v138, profile.dpr);
+    const placement = await wholePixel(page, v138Selector, profile.dpr);
     // The width of the specimen's parent content box, which kit.width "container" gives the kit (A15), and the
     // specimen's own margin box, recorded only: it is never given to the kit (#214 review a2.1).
     const widths = component.kit.width ? await page.evaluate(selector => {
@@ -336,22 +356,22 @@ async function captureV138(browser, { origin, reference, fonts, component, state
         container: parent.getBoundingClientRect().width - edges - Math.max(0, scrollbar),
         specimen: node.getBoundingClientRect().width + parseFloat(own.marginLeft) + parseFloat(own.marginRight),
       };
-    }, state.v138) : null;
-    await loadPartFonts(page, state.v138, component.parts);
+    }, v138Selector) : null;
+    await loadPartFonts(page, v138Selector, component.parts);
     const copy = await page.evaluate(({ selector, parts, copy }) => {
       const root = document.querySelector(selector);
       return Object.fromEntries(Object.entries(copy).map(([name, { part, attribute, text }]) => {
         const node = parts[part] === ":scope" ? root : root.querySelector(parts[part]);
         return [name, (text ? node?.textContent : node?.getAttribute(attribute)) ?? null];
       }));
-    }, { selector: state.v138, parts: component.parts, copy: component.kit.copy ?? {} });
+    }, { selector: v138Selector, parts: component.parts, copy: component.kit.copy ?? {} });
     const how = driveOf(state, "v138");
     const target = targetOf(state, "v138");
-    await drive(page, state.v138, how, component.parts[target]);
+    await drive(page, v138Selector, how, component.parts[target]);
     // Keyboard focus may scroll the page; bring the specimen back to the middle without moving focus. The scroll moves
     // in whole steps of the placement's step, so a whole-pixel specimen stays whole.
     if (how === "focus") { await centre(); await settle(page); }
-    const result = await measure(page, state.v138, component.parts, fonts.families, target);
+    const result = await measure(page, v138Selector, component.parts, fonts.families, target);
     if (REACHED[how] && !reachedOn(result, how)) throw new Error(`v1.38 specimen did not reach ${how} by real input${target === "root" ? "" : ` on ${target}`}`);
     // The specimen's nearest scroller that scrolls, which the kit fixture reproduces at the same place and offset.
     const scroller = await page.evaluate(selector => {
@@ -366,7 +386,7 @@ async function captureV138(browser, { origin, reference, fonts, component, state
         };
       }
       return null;
-    }, state.v138);
+    }, v138Selector);
     // Check recorded reference request failures BEFORE classifying viewport overflow so HTTP/blocked failures are never swallowed (#267 a3.3).
     requestsClean("v1.38");
     const png = await shot(page, crop(result.rect, result.viewport, "v138"));
@@ -541,6 +561,17 @@ async function run(argv) {
           ...(state.scrollLayer === true ? { scrollLayer: true } : {}),
         };
         captures.push(capture);
+        const declaredNotComparable = notComparableFor(component.allow, capture);
+        if (declaredNotComparable) {
+          capture.status = declaredNotComparable.reason;
+          capture.notComparable = {
+            reason: declaredNotComparable.reason,
+            ...(declaredNotComparable.id ? { id: declaredNotComparable.id } : {}),
+            ruling: declaredNotComparable.ruling,
+          };
+          capture.record = { environment };
+          continue;
+        }
         try {
           const v138 = await captureV138(browser, { origin, reference, fonts, component, state, profile });
           const kit = await captureKit(browser, {

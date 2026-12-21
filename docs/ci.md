@@ -273,9 +273,16 @@ description is refused otherwise:
   compares (A54)`) and `summary.json` (`shiftedCompares`);
 - a named non-pin entry (`kind: "named"`, A61.1) declares a ruled difference that is not pixel-pinned (for example
   `j3diffview`'s A50.2 syntax pixels until `#296`) with `cause`, `removalTrigger`, and optional `scope` (only on
-  `kind: "named"` entries, never mixed with scalar `state`/`width`/`dpr`/`scale`/`touch`) / `count` and no
-  `part`/`property`/`v138`/`kit`/`pixels`/`rectDelta`/`shift`. In `judge()`, a `kind: "named"` entry never auto-passes
-  unexpected differences and never reports a false stale error.
+  `kind: "named"` or `kind: "not-comparable"` entries, never mixed with scalar `state`/`width`/`dpr`/`scale`/`touch`)
+  / `count` and no `part`/`property`/`v138`/`kit`/`pixels`/`rectDelta`/`shift`. In `judge()`, a `kind: "named"` entry
+  never auto-passes unexpected differences and never reports a false stale error;
+- a named not-comparable entry (`kind: "not-comparable"`, A133) declares an explicit scoped set of captures that cannot
+  be compared pixel-for-pixel (for example `j3menu` phone sheet vs v1.38 static `#states` specimen) with a `reason`
+  starting with `"not comparable: "`, `ruling` citing an Analyst A-number, `cause`, `removalTrigger`, and explicit
+  `scope` (or scalar filter). Both `parity.mjs` and `judge()` report matching captures under `reason` apart from passes
+  and failures (never counted as passing, exempt from failing `verdict.pass`, never pinnable/shiftable, and still
+  failing if zero comparable captures remain). A state may also declare `v138Open: { trigger, selector?, whenHidden? }`
+  so `parity.mjs` clicks/taps the live v1.38 trigger and captures its live popover when the static specimen is hidden.
 
 Every committed allow entry in `packages/ui/tests/parity/*.mjs` carries A61.1 machine data: a unique kebab-case `id`,
 an Analyst A-number in `ruling`, a `removalTrigger` (positive integer GitHub issue number or `"permanent"`), a plain-word

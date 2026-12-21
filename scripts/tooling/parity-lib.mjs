@@ -26,6 +26,7 @@ export const MAX_DATA_DEPTH = 32;
 export const RASTER_ONLY_MAX_PIXELS = 2000;
 export const RASTER_ONLY_MAX_PERCENT = 1;
 export const NOT_COMPARABLE_OVERFLOW = "not comparable (crop exceeds viewport)";
+export const NOT_COMPARABLE_PREFIX = "not comparable: ";
 // What a description's kit.width gives the kit holder: the v1.38 specimen's parent content box (A15: the container width
 // is page layout, so the kit takes the same width). The specimen's own width is never given to the kit: the kit would
 // then be compared with v1.38's width instead of its own (#214 review a2.1).
@@ -399,6 +400,22 @@ export function validateComponent(spec, id, options = {}) {
     if ("scrollLayer" in state && typeof state.scrollLayer !== "boolean") {
       fail(`state ${name} scrollLayer must be a boolean`);
     }
+    // A133 (#451): optional click-the-trigger-then-capture-live-popover step on v1.38.
+    if ("v138Open" in state) {
+      if (!plain(state.v138Open)) fail(`state ${name} v138Open must be a plain object`);
+      const openKeys = Object.keys(state.v138Open);
+      const badOpen = openKeys.filter(k => !["trigger", "selector", "whenHidden"].includes(k));
+      if (badOpen.length) fail(`state ${name} v138Open has unknown keys ${badOpen.join(", ")}`);
+      if (typeof state.v138Open.trigger !== "string" || !state.v138Open.trigger.trim()) {
+        fail(`state ${name} v138Open.trigger must be a non-empty CSS selector`);
+      }
+      if ("selector" in state.v138Open && (typeof state.v138Open.selector !== "string" || !state.v138Open.selector.trim())) {
+        fail(`state ${name} v138Open.selector must be a non-empty CSS selector`);
+      }
+      if ("whenHidden" in state.v138Open && typeof state.v138Open.whenHidden !== "boolean") {
+        fail(`state ${name} v138Open.whenHidden must be a boolean`);
+      }
+    }
   }
   const allowDesc = plain(spec) ? Object.getOwnPropertyDescriptor(spec, "allow") : null;
   if (!allowDesc) fail("allow must be a list");
@@ -461,15 +478,18 @@ export function validateComponent(spec, id, options = {}) {
     if (entry.removalTrigger === "permanent" && (typeof entry.cause !== "string" || !entry.cause.trim())) {
       fail(`allow entry "${entry.ruling}" is permanent and must include a non-empty plain-word cause`);
     }
-    if ("kind" in entry && entry.kind !== "named") {
-      fail(`allow entry "${entry.ruling}" kind must be "named" when specified`);
+    if ("kind" in entry && entry.kind !== "named" && entry.kind !== "not-comparable") {
+      fail(`allow entry "${entry.ruling}" kind must be "named" or "not-comparable" when specified`);
+    }
+    if ("reason" in entry && !isNotComparableEntry(entry)) {
+      fail(`allow entry "${entry.ruling}" reason is supported only on kind "not-comparable" entries`);
     }
     if ("count" in entry && (typeof entry.count !== "number" || !Number.isSafeInteger(entry.count) || entry.count <= 0)) {
       fail(`allow entry "${entry.ruling}" count must be a positive whole number`);
     }
     if ("scope" in entry) {
-      if (!isNamedEntry(entry)) {
-        fail(`allow entry "${entry.ruling}" scope is supported only on kind "named" entries; use state/width/dpr/scale/touch or pixels keys`);
+      if (!isNamedEntry(entry) && !isNotComparableEntry(entry)) {
+        fail(`allow entry "${entry.ruling}" scope is supported only on kind "named" or "not-comparable" entries; use state/width/dpr/scale/touch or pixels keys`);
       }
       if ("state" in entry || "width" in entry || "dpr" in entry || "scale" in entry || "touch" in entry) {
         fail(`allow entry "${entry.ruling}" mixes scope with scalar state/width/dpr/scale/touch`);
@@ -483,8 +503,8 @@ export function validateComponent(spec, id, options = {}) {
       const scopeErr = scopeProblem(scopeSnap, spec, entry);
       if (scopeErr) fail(`allow entry "${entry.ruling}" scope ${scopeErr}`);
     }
-    if (!("pixels" in entry) && !isShiftEntry(entry) && !isNamedEntry(entry) && !(typeof entry.part === "string" && entry.part && typeof entry.property === "string" && entry.property)) {
-      fail(`allow entry "${entry.ruling}" needs part and property, pixels, shift, or kind "named"`);
+    if (!("pixels" in entry) && !isShiftEntry(entry) && !isNamedEntry(entry) && !isNotComparableEntry(entry) && !(typeof entry.part === "string" && entry.part && typeof entry.property === "string" && entry.property)) {
+      fail(`allow entry "${entry.ruling}" needs part and property, pixels, shift, kind "named", or kind "not-comparable"`);
     }
     if (entry.state !== undefined && (typeof entry.state !== "string" || (entry.state !== "*" && !Object.hasOwn(spec.states, entry.state)))) {
       fail(`allow entry "${entry.ruling}" names unknown state ${entry.state}`);
@@ -512,6 +532,23 @@ export function validateComponent(spec, id, options = {}) {
       }
       if (!("removalTrigger" in entry)) {
         fail(`allow entry "${entry.ruling}" kind "named" must include removalTrigger`);
+      }
+    } else if (isNotComparableEntry(entry)) {
+      if ("part" in entry || "property" in entry || "v138" in entry || "kit" in entry || "pixels" in entry || "rectDelta" in entry || "shift" in entry) {
+        fail(`allow entry "${entry.ruling}" mixes kind "not-comparable" with a value, pixels, rectDelta or shift`);
+      }
+      if (typeof entry.reason !== "string" || !entry.reason.startsWith(NOT_COMPARABLE_PREFIX) || !entry.reason.slice(NOT_COMPARABLE_PREFIX.length).trim()) {
+        fail(`allow entry "${entry.ruling}" kind "not-comparable" must include a non-empty reason starting with "${NOT_COMPARABLE_PREFIX}"`);
+      }
+      if (typeof entry.cause !== "string" || !entry.cause.trim()) {
+        fail(`allow entry "${entry.ruling}" kind "not-comparable" must include a non-empty plain-word cause`);
+      }
+      if (!("removalTrigger" in entry)) {
+        fail(`allow entry "${entry.ruling}" kind "not-comparable" must include removalTrigger`);
+      }
+      const hasExplicitScope = "scope" in entry || entry.state !== undefined || entry.width !== undefined || entry.dpr !== undefined || entry.scale !== undefined || entry.touch !== undefined;
+      if (!hasExplicitScope) {
+        fail(`allow entry "${entry.ruling}" kind "not-comparable" must declare an explicit scope or state/profile filter`);
       }
     } else if ("pixels" in entry) {
       if ("part" in entry || "property" in entry || "v138" in entry || "kit" in entry || "rectDelta" in entry || "shift" in entry) {
@@ -603,6 +640,7 @@ export const RUNNER_CLASS_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const ANALYST_RULING_RE = /\bA\d+(?:\.\d+|[a-z])?\b/g;
 export const extractRulings = text => [...new Set(String(text ?? "").match(ANALYST_RULING_RE) ?? [])];
 export const isNamedEntry = entry => entry?.kind === "named";
+export const isNotComparableEntry = entry => entry?.kind === "not-comparable";
 export const isRunnerClassPin = pin => plain(pin) && Object.hasOwn(pin, "byRunnerClass");
 export const isPassAtZeroPin = pin => plain(pin) && Object.keys(pin).length === 1 && pin.passAtZero === true;
 
@@ -645,7 +683,7 @@ export function runnerClassOf(releaseOrEnv) {
 }
 
 const ALLOW_KEYS = [
-  "id", "kind", "ruling", "cause", "removalTrigger", "scope", "count",
+  "id", "kind", "reason", "ruling", "cause", "removalTrigger", "scope", "count",
   "state", "width", "dpr", "scale", "touch", "part", "property", "v138", "kit", "pixels", "rectDelta", "shift",
 ];
 const SCOPE_KEYS = ["states", "widths", "dprs", "scales", "touch"];
@@ -937,6 +975,17 @@ const applies = (entry, capture) => {
   return true;
 };
 
+/** Returns the first declared kind "not-comparable" entry matching capture, or null (A133). */
+export function notComparableFor(allow, capture) {
+  if (!Array.isArray(allow) || !capture) return null;
+  for (const entry of allow) {
+    if (!isNotComparableEntry(entry)) continue;
+    if (typeof entry.reason !== "string" || !entry.reason.startsWith(NOT_COMPARABLE_PREFIX) || !entry.reason.slice(NOT_COMPARABLE_PREFIX.length).trim()) continue;
+    if (applies(entry, capture)) return entry;
+  }
+  return null;
+}
+
 const isRectDeltaEntry = entry => "rectDelta" in entry;
 const isShiftEntry = entry => "shift" in entry;
 
@@ -1141,12 +1190,24 @@ function classifyAllowEntry(rawEntry) {
   const hasValueKeys = Object.hasOwn(snap, "part") || Object.hasOwn(snap, "property") || Object.hasOwn(snap, "v138") || Object.hasOwn(snap, "kit");
   const hasScope = Object.hasOwn(snap, "scope");
   if (hasKind) {
-    if (snap.kind !== "named" || hasPixels || hasRectDelta || hasShift || hasValueKeys) return { kind: "invalid", entry: null };
+    if ((snap.kind !== "named" && snap.kind !== "not-comparable") || hasPixels || hasRectDelta || hasShift || hasValueKeys) {
+      return { kind: "invalid", entry: null };
+    }
     if (hasScope && (!plain(snap.scope) || !Object.keys(snap.scope).every(k => SCOPE_KEYS.includes(k) && Array.isArray(snap.scope[k])))) {
       return { kind: "invalid", entry: null };
     }
+    if (snap.kind === "not-comparable") {
+      if (typeof snap.reason !== "string" || !snap.reason.startsWith(NOT_COMPARABLE_PREFIX) || !snap.reason.slice(NOT_COMPARABLE_PREFIX.length).trim()) {
+        return { kind: "invalid", entry: null };
+      }
+      const hasExplicitScope = hasScope || snap.state !== undefined || snap.width !== undefined || snap.dpr !== undefined || snap.scale !== undefined || snap.touch !== undefined;
+      if (!hasExplicitScope) return { kind: "invalid", entry: null };
+      return { kind: "not-comparable", entry: snap };
+    }
+    if (Object.hasOwn(snap, "reason")) return { kind: "invalid", entry: null };
     return { kind: "named", entry: snap };
   }
+  if (Object.hasOwn(snap, "reason")) return { kind: "invalid", entry: null };
   if (hasScope) return { kind: "invalid", entry: null };
   if (hasPixels) {
     if (hasRectDelta || hasShift || hasValueKeys) return { kind: "invalid", entry: null };
@@ -1538,8 +1599,23 @@ export function judge(captures, allow, statesRun, options = {}) {
     capture.shifted = null;
     capture.shiftAttempts = [];
     capture.shiftResults = {};
+    const ncIndex = safeAllow.findIndex((entry, i) => kinds[i] === "not-comparable" && applies(entry, capture));
+    if (ncIndex >= 0) {
+      used.add(ncIndex);
+      const ncEntry = safeAllow[ncIndex];
+      if (!capture.notComparable) {
+        capture.notComparable = {
+          reason: ncEntry.reason,
+          ...(ncEntry.id ? { id: ncEntry.id } : {}),
+          ruling: ncEntry.ruling,
+        };
+      }
+      capture.status = capture.notComparable.reason ?? ncEntry.reason;
+      capture.pass = false;
+      continue;
+    }
     if (capture.notComparable) {
-      capture.status = NOT_COMPARABLE_OVERFLOW;
+      capture.status = capture.notComparable.reason ?? NOT_COMPARABLE_OVERFLOW;
       capture.pass = false;
       continue;
     }
@@ -1761,6 +1837,9 @@ export function judge(captures, allow, statesRun, options = {}) {
     }
     if (kind === "shift") {
       return captures.some(capture => !capture.error && !capture.notComparable && applies(entry, capture));
+    }
+    if (kind === "not-comparable") {
+      return captures.some(capture => applies(entry, capture));
     }
     if (entry.scope || (!pinned(entry, kind) && hasProfileScope(entry))) {
       return captures.some(capture => !capture.error && !capture.notComparable && applies(entry, capture));
@@ -2132,7 +2211,14 @@ export function summaryMarkdown({ component, options, states, allStates = Object
   const failCount = captures.filter(c => !c.pass && !c.notComparable).length;
   const resultParts = [`${passCount} of ${captures.length} captures pass`];
   if (rasterSummary.count) resultParts[0] += ` (${rasterSummary.count} raster-only)`;
-  if (notComparable.length) resultParts.push(`${notComparable.length} ${NOT_COMPARABLE_OVERFLOW}`);
+  if (notComparable.length) {
+    const byReason = new Map();
+    for (const c of notComparable) {
+      const reason = c.notComparable.reason ?? NOT_COMPARABLE_OVERFLOW;
+      byReason.set(reason, (byReason.get(reason) ?? 0) + 1);
+    }
+    for (const [reason, count] of byReason) resultParts.push(`${count} ${reason}`);
+  }
   if (failCount) resultParts.push(`${failCount} fail`);
   const resolvedRunnerClass = runnerClass ?? (kernel ? runnerClassOf(kernel) : null);
   const runnerLine = resolvedRunnerClass || kernel
@@ -2152,7 +2238,7 @@ export function summaryMarkdown({ component, options, states, allStates = Object
   ];
   for (const c of captures) {
     if (c.notComparable) {
-      lines.push(`| ${cell(c.state)} | ${cell(profileName(c.profile))} | – | – | – | – | ${NOT_COMPARABLE_OVERFLOW} |`);
+      lines.push(`| ${cell(c.state)} | ${cell(profileName(c.profile))} | – | – | – | – | ${cell(c.notComparable.reason ?? NOT_COMPARABLE_OVERFLOW)} |`);
       continue;
     }
     const unexpected = c.error ? `error: ${c.error}` :

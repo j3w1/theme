@@ -2808,3 +2808,107 @@ test("A126: runner-class accepted-SHA sets, passAtZero swap, third-value rejecti
   assert.throws(() => validateComponent(tempNoV138, "j3field", { strictAllowances: false }), Refusal);
   assert.throws(() => validateComponent(tempNoV138, "j3field", { strictAllowances: true }), Refusal);
 });
+
+test("A133: v138Open validation and kind='not-comparable' exemption, summary, and strict guards (#451)", () => {
+  const { notComparableFor, NOT_COMPARABLE_PREFIX } = parityLib;
+  const baseSpec = () => {
+    const spec = field();
+    spec.states = {
+      hover: { ...spec.states.help, v138Open: { trigger: "#example button", selector: "#example .j3-fly", whenHidden: true } },
+      disabled: { ...spec.states.help },
+    };
+    spec.allow = [{
+      id: "a133-touch-sheet-vs-static",
+      kind: "not-comparable",
+      reason: "not comparable: kit phone sheet vs v1.38 static specimen (A133)",
+      ruling: "Analyst A133: touch phone sheet vs v1.38 static specimen",
+      cause: "Kit opens as a bottom sheet on phones while v1.38 draws a static popup.",
+      removalTrigger: "permanent",
+      scope: { states: ["hover", "disabled"], widths: [412], touch: [true] },
+    }];
+    return spec;
+  };
+
+  // 1. Valid v138Open + kind="not-comparable" passes strict validateComponent.
+  assert.doesNotThrow(() => validateComponent(baseSpec(), "j3field", { strictAllowances: true }));
+
+  // 2. Malformed v138Open rejected.
+  for (const [label, badOpen] of [
+    ["null", null],
+    ["empty-trigger", { trigger: "   " }],
+    ["empty-selector", { trigger: "button", selector: "" }],
+    ["non-bool-whenHidden", { trigger: "button", whenHidden: "yes" }],
+    ["unknown-key", { trigger: "button", extra: true }],
+  ]) {
+    const bad = baseSpec();
+    bad.states.hover.v138Open = badOpen;
+    assert.throws(() => validateComponent(bad, "j3field", { strictAllowances: true }), Refusal, label);
+  }
+
+  // 3. Malformed kind="not-comparable" rejected (bad prefix, unbounded wildcard, mixed keys, reason on non-nc).
+  for (const [label, mutate] of [
+    ["missing-prefix", s => { s.allow[0].reason = "phone sheet"; }],
+    ["empty-after-prefix", s => { s.allow[0].reason = NOT_COMPARABLE_PREFIX + "   "; }],
+    ["unbounded-no-scope", s => { delete s.allow[0].scope; }],
+    ["mixed-pixels", s => { s.allow[0].pixels = { "w412-touch-dpr1-s1": { v138Size: "10x10", kitSize: "10x10", v138Sha256: "a".repeat(64), kitSha256: "b".repeat(64) } }; }],
+    ["reason-on-named", s => { s.allow[0].kind = "named"; }],
+  ]) {
+    const bad = baseSpec();
+    mutate(bad);
+    assert.throws(() => validateComponent(bad, "j3field", { strictAllowances: true }), Refusal, label);
+  }
+
+  // 4. notComparableFor matches scoped touch captures and never matches desktop captures.
+  const spec = baseSpec();
+  const touchCap = { state: "hover", profile: { width: 412, touch: true, dpr: 1, scale: 1 }, error: "Kit root could not be placed at 25, 466 (got 0, 869)", differences: [], pixels: { changed: 0 } };
+  const deskCap = {
+    state: "hover",
+    profile: { width: 1440, touch: false, dpr: 1, scale: 1 },
+    differences: [],
+    pixels: { changed: 0, v138Size: "156x30", kitSize: "156x30", v138Sha256: "a".repeat(64), kitSha256: "a".repeat(64) },
+    facts: { valuesEqual: true, rectsEqual: true, rectDifferences: [], maxChannelDelta: 0 },
+  };
+  assert.equal(notComparableFor(spec.allow, touchCap)?.id, "a133-touch-sheet-vs-static");
+  assert.equal(notComparableFor(spec.allow, deskCap), null);
+
+  // 5. judge() exempts scoped capture without counting it as pass, preserves custom reason in summaryMarkdown,
+  //    and still fails if ALL captures are not-comparable or if a pin overlaps a not-comparable capture.
+  const res = judge([deskCap, touchCap], spec.allow, ["hover"]);
+  assert.equal(res.pass, true);
+  assert.equal(deskCap.pass, true);
+  assert.equal(touchCap.pass, false);
+  assert.equal(touchCap.status, "not comparable: kit phone sheet vs v1.38 static specimen (A133)");
+  assert.equal(touchCap.notComparable.reason, "not comparable: kit phone sheet vs v1.38 static specimen (A133)");
+  const md = summaryMarkdown({
+    component: spec,
+    options: { widths: [1440, 412], dprs: [1], scales: [1], touch: true },
+    states: ["hover"],
+    captures: [deskCap, touchCap],
+    verdict: res,
+    browser: "160.0.8195.19",
+  });
+  assert.match(md, /1 of 2 captures pass, 1 not comparable: kit phone sheet vs v1\.38 static specimen \(A133\)\./);
+  assert.match(md, /\| hover \| w412-touch-dpr1-s1 \| – \| – \| – \| – \| not comparable: kit phone sheet vs v1\.38 static specimen \(A133\) \|/);
+
+  // Zero comparable captures still fails.
+  const onlyNc = [{ state: "hover", profile: { width: 412, touch: true, dpr: 1, scale: 1 }, differences: [], pixels: { changed: 0 } }];
+  const resAllNc = judge(onlyNc, spec.allow, ["hover"]);
+  assert.equal(resAllNc.pass, false);
+  assert.ok(resAllNc.problems.some(p => /Zero comparable specimens/i.test(p)));
+
+  // Overlapping pixel pin on a declared not-comparable capture still fails.
+  const withOverlapPin = [
+    ...spec.allow,
+    {
+      id: "bad-overlap-pin",
+      ruling: "Analyst A99: invalid overlap",
+      cause: "Should fail because capture is not comparable.",
+      removalTrigger: "permanent",
+      state: "hover",
+      pixels: { "w412-touch-dpr1-s1": { v138Size: "10x10", kitSize: "10x10", v138Sha256: "a".repeat(64), kitSha256: "b".repeat(64) } },
+    },
+  ];
+  const resOverlap = judge([{ ...deskCap }, { ...touchCap, notComparable: undefined }], withOverlapPin, ["hover"]);
+  assert.equal(resOverlap.pass, false);
+  assert.ok(resOverlap.problems.some(p => /Cannot pin a not-comparable capture/i.test(p)));
+});

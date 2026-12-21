@@ -794,100 +794,29 @@ describe("J3Menu", () => {
     expect(dangerFocusColor).toBe("var(--color-v5-danger)");
   });
 
-  it("a6 finding 1 (A91): disabled/w412-touch offline proof verifies all 20 profiles, SHA pins, D-055 backdrop, and exclusions list", async () => {
-    const proofHref = pathToFileURL(path.join(pkgRoot, "tests/parity/proofs/j3menu-disabled-touch.mjs")).href;
+  it("A133: J3Menu parity declares v138Open on example, drops the A55.3 exclusion, and marks hover/disabled touch captures not-comparable", async () => {
     const parityHref = pathToFileURL(path.join(pkgRoot, "tests/parity/j3menu.mjs")).href;
-    const {
-      D055_BACKDROP,
-      EXPECTED_DISABLED_CURSOR,
-      EXPECTED_DISABLED_OPACITY,
-      EXPECTED_ROW_HEIGHT,
-      PROOF_MODE,
-      PROOF_SCRIPT_PATH,
-      REMOVAL_TRIGGER,
-      verifyProofRecord,
-    } = await import(/* @vite-ignore */ proofHref) as {
-      D055_BACKDROP: string;
-      EXPECTED_DISABLED_CURSOR: string;
-      EXPECTED_DISABLED_OPACITY: string;
-      EXPECTED_ROW_HEIGHT: number;
-      PROOF_MODE: string;
-      PROOF_SCRIPT_PATH: string;
-      REMOVAL_TRIGGER: number;
-      verifyProofRecord: (record: unknown, opts?: { parityAllowEntry?: unknown }) => {
-        ok: boolean;
-        count: number;
-        passed: number;
-        problems: string[];
-        summary: Record<string, unknown>;
-      };
-    };
     const paritySpec = ((await import(/* @vite-ignore */ parityHref)) as {
-      default: { allow: Array<{ id?: string; cause?: string; removalTrigger?: unknown; pixels?: Record<string, unknown> }> };
+      default: {
+        states: Record<string, { v138Open?: { trigger: string; selector?: string; whenHidden?: boolean } }>;
+        allow: Array<{ id?: string; kind?: string; reason?: string; scope?: Record<string, unknown> }>;
+      };
     }).default;
-    const record = JSON.parse(readFileSync(path.join(pkgRoot, "tests/parity/proofs/j3menu-disabled-touch-record.json"), "utf8"));
-    const allowEntry = paritySpec.allow.find(e => e.id === "a55-4-disabled-touch-bottom-sheet");
-    expect(allowEntry).toBeDefined();
+    expect(paritySpec.states.example?.v138Open?.trigger).toBeTruthy();
+    expect(paritySpec.allow.some(e => e.id === "a47-2-example-w412-no-reference")).toBe(false);
+    const nc = paritySpec.allow.find(e => e.id === "a133-touch-sheet-vs-static");
+    expect(nc?.kind).toBe("not-comparable");
+    expect(nc?.reason).toBe("not comparable: kit phone sheet vs v1.38 static specimen (A133)");
+    expect(nc?.scope).toEqual({ states: ["hover", "disabled"], widths: [412], touch: [true] });
 
-    const verification = verifyProofRecord(record, { parityAllowEntry: allowEntry });
-    expect(verification.problems).toEqual([]);
-    expect(verification.ok).toBe(true);
-    expect(verification.count).toBe(20);
-    expect(verification.passed).toBe(20);
-    expect(verification.summary).toEqual({
-      script: PROOF_SCRIPT_PATH,
-      proofMode: PROOF_MODE,
-      removalTrigger: REMOVAL_TRIGGER,
-      captures: 20,
-      interiorValueDiffs: 0,
-      rowHeight: EXPECTED_ROW_HEIGHT,
-      disabledOpacity: EXPECTED_DISABLED_OPACITY,
-      disabledCursor: EXPECTED_DISABLED_CURSOR,
-      backdrop: D055_BACKDROP,
-    });
-
-    // Running the proof script CLI directly produces the same verified summary.
-    const cliOut = JSON.parse(execFileSync(
-      process.execPath,
-      [path.join(pkgRoot, "tests/parity/proofs/j3menu-disabled-touch.mjs"), "--verify", "--json"],
-      { encoding: "utf8" },
-    ));
-    expect(cliOut.ok).toBe(true);
-    expect(cliOut.summary).toEqual(verification.summary);
-
-    // Recorded cause in j3menu.mjs must state the script path, proof mode, and verified summary numbers.
-    expect(allowEntry!.cause).toContain(PROOF_SCRIPT_PATH);
-    expect(allowEntry!.cause).toContain(PROOF_MODE);
-    expect(allowEntry!.cause).toContain(`row height ${EXPECTED_ROW_HEIGHT} px`);
-    expect(allowEntry!.cause).toContain(`opacity ${EXPECTED_DISABLED_OPACITY}`);
-    expect(allowEntry!.cause).toContain(`cursor ${EXPECTED_DISABLED_CURSOR}`);
-    expect(allowEntry!.cause).toContain(D055_BACKDROP);
-    expect(allowEntry!.removalTrigger).toBe(451);
-
-    // Any raster SHA, cursor, or D-055 backdrop drift voids the offline proof.
-    const badSha = structuredClone(record);
-    badSha.captures[0].kitSha256 = "0".repeat(64);
-    expect(verifyProofRecord(badSha, { parityAllowEntry: allowEntry }).ok).toBe(false);
-
-    const badCursor = structuredClone(record);
-    badCursor.captures[0].kit.values.item.cursor = "pointer";
-    expect(verifyProofRecord(badCursor, { parityAllowEntry: allowEntry }).ok).toBe(false);
-
-    const badBackdrop = structuredClone(record);
-    badBackdrop.captures[0].kit.backdrop.backgroundColor = "rgba(0, 0, 0, 0)";
-    expect(verifyProofRecord(badBackdrop, { parityAllowEntry: allowEntry }).ok).toBe(false);
-
-    // Machine-readable exclusions list covers all 80 non-matrix-comparable captures and counts none as passing.
     const exclusions = JSON.parse(readFileSync(path.join(pkgRoot, "tests/parity/j3menu-exclusions.json"), "utf8"));
     expect(exclusions.component).toBe("j3menu");
-    expect(exclusions.totalNonMatrixComparable).toBe(80);
+    expect(exclusions.totalNonMatrixComparable).toBe(40);
     expect(exclusions.countedAsPassing).toBe(0);
     expect(exclusions.groups.map((g: { status: string; count: number; countedAsPassing: boolean }) => ({
       status: g.status, count: g.count, countedAsPassing: g.countedAsPassing,
     }))).toEqual([
-      { status: "no v1.38 reference", count: 40, countedAsPassing: false },
-      { status: "not reachable", count: 20, countedAsPassing: false },
-      { status: "offline proof", count: 20, countedAsPassing: false },
+      { status: "not comparable", count: 40, countedAsPassing: false },
     ]);
   });
 
