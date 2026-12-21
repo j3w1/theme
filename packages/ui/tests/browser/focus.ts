@@ -262,6 +262,7 @@ createApp(() => [
     filters: ["All", "Open", "Failed"],
     active: "All",
     label: "Find a shipment",
+  })),
   box("J3Ledger", h(J3Ledger, {
     height: 76,
     items: [
