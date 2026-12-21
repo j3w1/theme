@@ -11,7 +11,7 @@ const rowContainers = ".j3-cluster,.j3-button-group,.j3-split-button,[role=toolb
 const wrappers = ".j3-popover-trigger,.j3-popover,.j3-tooltip";
 const controls = "button,a[href],[role=button],[role=tab]";
 // Controls inside a field or an open overlay are not actions in the surrounding row.
-const elsewhere = ".j3-field,.j3-popover-panel,.j3-hovercard";
+const elsewhere = ".j3-field,.j3-inline-edit,.j3-popover-panel,.j3-hovercard";
 
 interface Row {
   members: Map<HTMLElement, Ref<boolean>>;

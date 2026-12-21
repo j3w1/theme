@@ -1,0 +1,184 @@
+/* J3Diagnostics (C6 row 18): actionable problem list on v5 canvas in a 1 px v5 line frame (up to 420 px),
+   header summary with error/warning counts, 16 px / 1fr / max-content diagnostic rows with severity glyphs
+   (money-out, gold, sky), rose messages turning heading on keyboard focus, subtle tabular file:line locations,
+   and a live Clean (0 problems) status row. */
+@layer j3.base {
+  :where(.j3-diagnostics[data-j3-selectable="true"]) { user-select: text; }
+  :where(.j3-diagnostics[data-j3-selectable="false"]) { user-select: none; }
+  :where(.j3-diagnostics[data-j3-selectable="all"]) { user-select: all; }
+}
+
+@layer j3.components {
+  .j3-diagnostics {
+    min-width: 0;
+    width: min(100%, 420px);
+    max-width: 100%;
+    border: var(--v5-size-hair) solid var(--color-v5-line);
+    border-radius: 0;
+    background-color: transparent;
+    color: var(--color-v5-text);
+    font-family: var(--v5-type-mono);
+    font-size: var(--v5-type-font-panel);
+    font-weight: 400;
+    line-height: calc(1.384615rem * 0.8125);
+  }
+
+  .j3-diagnostics > .j3-diagnostics-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--v5-size-gap);
+    padding: var(--v5-size-space-4) var(--v5-size-space-8);
+    border-bottom: var(--v5-size-hair) solid var(--color-v5-line);
+    font-weight: var(--font-weight-bold);
+    overflow-wrap: normal;
+  }
+
+  .j3-diagnostics > .j3-diagnostics-header > .j3-diagnostics-summary {
+    font-weight: var(--font-weight-regular);
+    color: var(--color-v5-muted);
+    font-size: var(--v5-type-font-caption);
+    line-height: calc(1.230769rem * 0.8125);
+  }
+
+  .j3-diagnostics > .j3-diagnostics-rows {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0;
+    gap: normal;
+    border: var(--v5-size-hair) solid var(--color-v5-track);
+    border-radius: 0;
+    background-color: var(--color-v5-canvas);
+    color: var(--color-v5-text);
+    font-size: calc(0.923077rem * 0.8125);
+    font-weight: 400;
+    line-height: calc(1.384615rem * 0.8125);
+    letter-spacing: normal;
+    box-shadow: none;
+    text-decoration-line: none;
+  }
+
+  .j3-diagnostics .j3-diagnostics-item {
+    min-width: 0;
+  }
+
+  .j3-diagnostics .j3-diagnostics-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--v5-size-space-16) minmax(0, 1fr) fit-content(68%);
+    align-items: center;
+    gap: var(--v5-size-gap);
+    width: 100%;
+    min-width: 0;
+    min-height: var(--v5-size-control-height);
+    margin: 0;
+    padding: var(--v5-size-space-4) var(--v5-size-space-8);
+    border: 0;
+    border-radius: 0;
+    appearance: none;
+    background: none;
+    color: var(--color-v5-heading);
+    font-family: inherit;
+    font-size: var(--v5-type-font-ui);
+    font-weight: var(--font-weight-regular);
+    line-height: calc(1.384615rem * 0.8125);
+    text-align: start;
+    cursor: pointer;
+    outline: 0;
+    user-select: inherit;
+    touch-action: manipulation;
+    transition:
+      background-color var(--v5-motion-quick) var(--v5-motion-motion-ease),
+      color var(--v5-motion-quick) var(--v5-motion-motion-ease);
+  }
+
+  .j3-diagnostics .j3-diagnostics-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  @media (hover: hover) {
+    .j3-diagnostics .j3-diagnostics-row:hover {
+      background-color: var(--color-v5-hover);
+    }
+  }
+
+  .j3-diagnostics .j3-diagnostics-row:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: -1px;
+  }
+
+  .j3-diagnostics .j3-diagnostics-glyph {
+    text-align: center;
+    color: var(--color-v5-sky);
+    user-select: none;
+  }
+
+  .j3-diagnostics .j3-diagnostics-row--error .j3-diagnostics-glyph {
+    color: var(--color-v5-money-out);
+  }
+
+  .j3-diagnostics .j3-diagnostics-row--warning .j3-diagnostics-glyph {
+    color: var(--color-v5-gold);
+  }
+
+  .j3-diagnostics .j3-diagnostics-glyph--ok {
+    color: var(--color-v5-money-in);
+  }
+
+  .j3-diagnostics .j3-diagnostics-msg {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: var(--color-v5-rose);
+  }
+
+  .j3-diagnostics .j3-diagnostics-row:focus-visible .j3-diagnostics-msg {
+    color: var(--color-v5-heading);
+  }
+
+  .j3-diagnostics .j3-diagnostics-row--warning .j3-diagnostics-msg > b {
+    color: var(--color-v5-gold);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .j3-diagnostics .j3-diagnostics-file {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: var(--color-v5-subtle);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+
+  .j3-diagnostics > .j3-diagnostics-clean {
+    display: flex;
+    align-items: center;
+    gap: var(--v5-size-gap);
+    min-height: var(--v5-size-control-height);
+    padding: 0 var(--v5-size-space-10);
+    color: var(--color-v5-heading);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .j3-diagnostics .j3-diagnostics-row {
+      transition-duration: 0.01ms;
+    }
+  }
+
+  [data-j3-motion="reduce"] .j3-diagnostics .j3-diagnostics-row,
+  .j3-diagnostics[data-j3-motion="reduce"] .j3-diagnostics-row {
+    transition-duration: 0.01ms;
+  }
+
+  @media (forced-colors: active) {
+    .j3-diagnostics .j3-diagnostics-row:focus-visible {
+      outline-color: Highlight;
+    }
+  }
+}

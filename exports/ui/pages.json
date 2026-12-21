@@ -7,7 +7,7 @@
   "version": "5.0.0-alpha.0",
   "counts": {
     "components": 153,
-    "shippedComponents": 57,
+    "shippedComponents": 75,
     "pages": 41,
     "total": 194
   },
@@ -62,9 +62,9 @@
         "j3toast"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3alert/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3alert.md"
     },
     {
       "id": "j3allocationsplit",
@@ -169,9 +169,9 @@
         "j3skiplink"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3appbar/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3appbar.md"
     },
     {
       "id": "j3assetrow",
@@ -303,9 +303,9 @@
         "j3toast"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3banner/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3banner.md"
     },
     {
       "id": "j3barcodelabel",
@@ -353,9 +353,9 @@
         "j3activityrow"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3board/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3board.md"
     },
     {
       "id": "j3breadcrumbs",
@@ -1023,9 +1023,9 @@
         "j3activityrow"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3descriptionlist/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3descriptionlist.md"
     },
     {
       "id": "j3diagnostics",
@@ -1053,9 +1053,9 @@
         "j3jsonviewer"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3diagnostics/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3diagnostics.md"
     },
     {
       "id": "j3dialog",
@@ -1458,9 +1458,9 @@
         "j3dosanddonts"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3exampleframe/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3exampleframe.md"
     },
     {
       "id": "j3field",
@@ -1931,9 +1931,9 @@
         "j3numberfield"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3inlineedit/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3inlineedit.md"
     },
     {
       "id": "j3jsonviewer",
@@ -1947,9 +1947,7 @@
           "Default expandDepth to 1–2 for large manifests so users scan top-level keys immediately."
         ],
         "dont": [
-          "Don’t dump 400-key JSON payloads into an uncollapsible plain",
-          "`<pre>`",
-          "block."
+          "Don’t dump 400-key JSON payloads into an uncollapsible plain `<pre>` block."
         ]
       },
       "states": [
@@ -1962,9 +1960,9 @@
         "j3diagnostics"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3jsonviewer/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3jsonviewer.md"
     },
     {
       "id": "j3kbd",
@@ -2213,9 +2211,9 @@
         "j3diagnostics"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3logviewer/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3logviewer.md"
     },
     {
       "id": "j3match",
@@ -2395,14 +2393,10 @@
       "onPhones": "Search in the sheet and tap several rows before dismissing it.",
       "doAndDont": {
         "do": [
-          "Cap visible chips with",
-          "maxChips",
-          "so the trigger never grows past two rows."
+          "Give each option a unique key and a short label so selected chips stay readable."
         ],
         "dont": [
-          "Don’t use native",
-          "`<select multiple>`",
-          "; always use the custom multi-select listbox."
+          "Use a native multiple select for a searchable list."
         ]
       },
       "states": [
@@ -2415,10 +2409,10 @@
         "j3radiogroup",
         "j3switch"
       ],
-      "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "change": "Added listbox type-ahead. Type a prefix to move focus without choosing. With search, printable keys edit the filter. Space on a row toggles it.",
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3multiselect/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3multiselect.md"
     },
     {
       "id": "j3nodechip",
@@ -2899,9 +2893,9 @@
         "j3colorfield"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3range/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3range.md"
     },
     {
       "id": "j3rangeslider",
@@ -2927,9 +2921,9 @@
         "j3colorfield"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3rangeslider/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3rangeslider.md"
     },
     {
       "id": "j3reconcile",
@@ -3483,9 +3477,9 @@
         "j3statlist"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3stat/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3stat.md"
     },
     {
       "id": "j3statlist",
@@ -3507,9 +3501,9 @@
         "j3stat"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3statlist/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3statlist.md"
     },
     {
       "id": "j3status",
@@ -3654,9 +3648,9 @@
         "j3numberfield"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3taginput/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3taginput.md"
     },
     {
       "id": "j3terminal",
@@ -3860,9 +3854,9 @@
         "j3activityrow"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3timeline/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3timeline.md"
     },
     {
       "id": "j3timepicker",
@@ -3945,9 +3939,9 @@
         "j3banner"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3toast/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3toast.md"
     },
     {
       "id": "j3togglebutton",

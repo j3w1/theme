@@ -270,7 +270,7 @@ test("oversized group members show their full label and inset ring on keyboard f
   const button = await fixture(page);
   for (const [group, name, selector] of [
     ["Approvals", "Review pending approvals assigned to the publishing team", ".j3-toggle-label"],
-    ["References", "SavePublishingTeamApprovalReferenceWithoutWordBreaks", ".j3-button-label"],
+    ["References", "SavePublishingTeamApprovalReferenceWithoutWordBreaks", ".j3-button-text"],
   ]) {
     const row = page.getByRole("group", { name: group });
     const member = button(name);
@@ -305,6 +305,53 @@ test("oversized group members show their full label and inset ring on keyboard f
     expect(await label.evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true);
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});
+
+test("grouped icons stay centred beside their text with the icon gap (#430 reviews a3, a4)", verification({
+  component: "j3buttongroup", category: "appearance", variants: ["button", "icon", "custom-icon", "no-provider"],
+  states: ["default"],
+  note: "Chromium at the configured desktop (1280 CSS px) and narrow (360 CSS px) viewports: a J3Icon and a custom SVG in J3Button's icon slot. Geometry only; no manual check.",
+}), async ({ page }) => {
+  const button = await fixture(page);
+  for (const name of ["Store", "Custom"]) {
+    const member = button(name);
+    const geometry = await member.evaluate(el => {
+      const box = el.getBoundingClientRect();
+      const glyph = el.querySelector(".j3-button-label > svg, .j3-button-label > [data-j3-cmp=\"J3Icon\"]").getBoundingClientRect();
+      const range = document.createRange();
+      const label = el.querySelector(".j3-button-label");
+      range.selectNodeContents(label.querySelector(":scope > .j3-button-text") ?? [...label.childNodes].find(node => node.nodeType === Node.TEXT_NODE));
+      const text = range.getBoundingClientRect();
+      return { height: box.height, offset: glyph.top + glyph.height / 2 - (box.top + box.height / 2), gap: text.left - glyph.right };
+    });
+    expect.soft(geometry.height, name).toBe(22);
+    expect.soft(Math.abs(geometry.offset), name).toBeLessThanOrEqual(0.5);
+    expect.soft(geometry.gap, name).toBeCloseTo(8, 0);
+  }
+});
+
+test("a grouped labelled button that fits keeps v1.38's 22 px box on keyboard focus at text scales 0.8, 1, 1.15 and 1.3 (#433 reviews a1, a2, a3; A109)", verification({
+  component: "j3buttongroup", category: "keyboard", variants: ["toggle", "button", "icon", "mixed", "custom-icon", "text-scale-0.8", "text-scale-1", "text-scale-1.15", "text-scale-1.3"],
+  states: ["default", "focus-visible"],
+  note: "Chromium at the configured desktop (1280 CSS px) and narrow (360 CSS px) viewports, root font-size 12.8, 16, 18.4 and 20.8 px. The Files group mixes 32 px icon-only toggles with a labelled toggle; the Draft group has labelled buttons only; the Icon members group has labelled buttons with a built-in and a custom 16 px icon, which are taller than the 12.8 px text line at 0.8. v1.38 keeps a grouped button at 22 px on focus and top-aligns it beside taller icon-only members. Geometry only; no manual check.",
+}), async ({ page }) => {
+  const button = await fixture(page);
+  const box = name => button(name).evaluate(el => {
+    const row = el.parentElement.getBoundingClientRect(), own = el.getBoundingClientRect();
+    return { top: own.top - row.top, height: own.height };
+  });
+  for (const scale of [0.8, 1, 1.15, 1.3]) {
+    await page.evaluate(size => { document.documentElement.style.fontSize = `${size}px`; }, 16 * scale);
+    for (const [from, name, key] of [["Keep file", "Publish", "Tab"], ["Undo", "Redo", "Tab"], ["Store", "Custom", "Tab"], ["Custom", "Store", "Shift+Tab"]]) {
+      await page.mouse.click(1, 1);
+      const rest = await box(name);
+      expect.soft(rest, `${name} at ${scale}`).toEqual({ top: 1, height: 22 });
+      await button(from).focus();
+      await page.keyboard.press(key);
+      await ring(button(name), "-3px");
+      expect.soft(await box(name), `${name} focused at ${scale}`).toEqual(rest);
+    }
+  }
 });
 
 test.describe("narrow touch viewport", () => {

@@ -129,6 +129,25 @@ export const focusRings = {
   J3TimePicker: [
     { part: "The time trigger button", selector: "button.j3-time-picker-trigger", ring: { offset: 2 } },
   ],
+  // v1.38 html:1521 (.j3-track button[role=slider]:focus-visible, outline-offset 1px !important, border-color transparent)
+  // with html:3434 (outline 1px solid var(--focus) !important).
+  J3Range: [
+    { part: "The slider handle (whose border clears while the ring shows)", selector: "button.j3-range-thumb", ring: { offset: 1 } },
+  ],
+  J3RangeSlider: [
+    { part: "The lower handle (whose border clears while the ring shows)", selector: "button.j3-range-slider-thumb--min", ring: { offset: 1 } },
+    { part: "The upper handle (whose border clears while the ring shows)", selector: "button.j3-range-slider-thumb--max", ring: { offset: 1 } },
+  ],
+  J3Multiselect: [
+    { part: "The multiple selection trigger", selector: ".j3-multiselect-trigger", ring: { offset: 2 } },
+  ],
+  J3TagInput: [
+    { part: "Each tag's remove button (when populated and editable)", selector: ".j3-chip-remove", ring: { offset: 0 } },
+    { part: "The input", selector: ".j3-tag-input-input", ring: { frame: ".j3-tag-input-box" } },
+  ],
+  J3InlineEdit: [
+    { part: "The read-mode edit trigger", selector: "button.j3-inline-edit-trigger", ring: "J3Button" },
+  ],
   // C2 components (C2 coordinator).
   J3Text: [],
   J3RelativeTime: [
@@ -170,6 +189,19 @@ export const focusRings = {
   // One tab stop: the selected tab, else the first enabled one.
   J3Tabs: [
     { part: "The tablist's one tab stop: the selected tab, else the first enabled tab", selector: 'button.j3-tabs-tab[tabindex="0"]', ring: { offset: -3 } },
+  ],
+  // v1.38 html:1128 (.j3-bar .j3-stamp-host small:focus-visible, outline-offset 2px) and J3Button fallback More trigger.
+  J3AppBar: [
+    {
+      part: "The version stamp (tabindex 0, while shown inline)",
+      selector: '.j3-app-bar-row:not([data-fit="more"], [data-fit="dense"], [data-fit^="fallback"]) small.j3-app-bar-version',
+      ring: { offset: 2 },
+    },
+    {
+      part: "The fallback More popover trigger (when the bar overflows with no inline menu)",
+      selector: '.j3-app-bar-row[data-fit^="fallback"] .j3-app-bar-stamp-fallback .j3-button',
+      ring: "J3Button",
+    },
   ],
   // v1.38 html:4677/4703 (.j3-fold-btn:focus-visible, outline-offset -1px !important), measured on J3Disclosure under Tab.
   J3Disclosure: [
@@ -215,6 +247,33 @@ export const focusRings = {
     { part: "The Retry button", selector: "button.j3-wait-state-retry", ring: "J3Button" },
     { part: "The Dismiss button", selector: "button.j3-wait-state-close", ring: "J3Button" },
   ],
+  J3Stat: [],
+  J3StatList: [],
+  J3DescriptionList: [],
+  J3Timeline: [],
+  J3Board: [
+    {
+      part: "Each enabled task button (and each enabled ←/→ move button on coarse pointers)",
+      selector: ":is(button.j3-board-task, button.j3-board-move):not(:disabled)",
+      ring: "J3Button",
+    },
+  ],
+  // Private inline details toggle matches v1.38 html:4677 (outline-offset -1 px); swapped for J3Disclosure when C2-10 lands.
+  J3Alert: [
+    { part: "The details toggle button", selector: "button.j3-alert-details-toggle", ring: { offset: -1 } },
+    { part: "The Retry button", selector: "button.j3-alert-retry", ring: "J3Button" },
+    { part: "The Dismiss button", selector: "button.j3-alert-close", ring: "J3Button" },
+  ],
+  J3Banner: [
+    { part: "The details toggle button", selector: "button.j3-banner-details-toggle", ring: { offset: -1 } },
+    { part: "The Retry button", selector: "button.j3-banner-retry", ring: "J3Button" },
+    { part: "The Dismiss button", selector: "button.j3-banner-close", ring: "J3Button" },
+  ],
+  J3Toast: [
+    { part: "The details toggle button", selector: "button.j3-toast-details-toggle", ring: { offset: -1 } },
+    { part: "The Retry button", selector: "button.j3-toast-retry", ring: "J3Button" },
+    { part: "The Dismiss button", selector: "button.j3-toast-close", ring: "J3Button" },
+  ],
   // C5 components (C5 coordinator).
   J3PlatformMark: [],
   J3BarcodeLabel: [],
@@ -236,6 +295,22 @@ export const focusRings = {
   ],
   J3Terminal: [
     { part: "Its scroll area's viewport, when the terminal scrolls (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
+  ],
+  J3LogViewer: [
+    { part: "The filter search input", selector: ".j3-search-field .j3-text-field-input", ring: { frame: ".j3-text-field-box" } },
+    { part: "The Follow tail switch", selector: "button.j3-switch", ring: { offset: 2 } },
+    { part: "The log window viewport, when the list scrolls (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
+  ],
+  J3JsonViewer: [
+    { part: "The active tree row (roving tabindex 0)", selector: '.j3-json-line[role="treeitem"][tabindex="0"]', ring: { offset: -1 } },
+    { part: "The Copy button (when copyable)", selector: ".j3-json-actions .j3-button", ring: "J3Button" },
+  ],
+  J3Diagnostics: [
+    { part: "Each diagnostic row button", selector: "button.j3-diagnostics-row", ring: { offset: -1 } },
+  ],
+  J3ExampleFrame: [
+    { part: "The Show code / Hide code toggle button", selector: "button.j3-example-frame-toggle", ring: "J3Button" },
+    { part: "The Open in Playground link (when playground is set)", selector: "a.j3-example-frame-link", ring: { offset: 2 } },
   ],
 } as const satisfies Record<string, readonly J3FocusPart[]>;
 
