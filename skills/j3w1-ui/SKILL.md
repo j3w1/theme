@@ -57,6 +57,8 @@ Start with the [theme index](https://raw.githubusercontent.com/j3w1/theme/v4.0.0
 - [j3commandpalette brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3commandpalette.md)
 - [j3tabs brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3tabs.md)
 - [j3appbar brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3appbar.md)
+- [j3disclosure brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3disclosure.md)
+- [j3tree brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3tree.md)
 - [j3badge brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3badge.md)
 - [j3chip brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3chip.md)
 - [j3avatar brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3avatar.md)

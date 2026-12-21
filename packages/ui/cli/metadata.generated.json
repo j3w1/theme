@@ -131,6 +131,11 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3Disclosure",
+      "id": "j3disclosure",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3EmptyState",
       "id": "j3emptystate",
       "import": "@j3w1/ui"
@@ -403,6 +408,11 @@
     {
       "name": "J3Tooltip",
       "id": "j3tooltip",
+      "import": "@j3w1/ui"
+    },
+    {
+      "name": "J3Tree",
+      "id": "j3tree",
       "import": "@j3w1/ui"
     },
     {
@@ -1639,6 +1649,15 @@
     "j3-diff-word",
     "j3-diff-word--add",
     "j3-diff-word--remove",
+    "j3-disclosure",
+    "j3-disclosure--open",
+    "j3-disclosure--row",
+    "j3-disclosure--summary",
+    "j3-disclosure-body",
+    "j3-disclosure-chevron",
+    "j3-disclosure-list",
+    "j3-disclosure-title",
+    "j3-disclosure-trigger",
     "j3-donut-key",
     "j3-empty-hairline",
     "j3-empty-state",
@@ -2273,6 +2292,11 @@
     "j3-toggle-label",
     "j3-tooltip",
     "j3-tooltip-tip",
+    "j3-tree",
+    "j3-tree-mark",
+    "j3-tree-option",
+    "j3-tree-option--matched",
+    "j3-tree-triangle",
     "j3-treemap",
     "j3-treemap-row",
     "j3-treemap-row--fallback",

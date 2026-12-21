@@ -66,6 +66,8 @@ import J3PageHeader from "./components/J3PageHeader.vue";
 import J3CommandPalette from "./components/J3CommandPalette.vue";
 import J3Tabs from "./components/J3Tabs.vue";
 import J3AppBar from "./components/J3AppBar.vue";
+import J3Disclosure from "./components/J3Disclosure.vue";
+import J3Tree from "./components/J3Tree.vue";
 // C3 components: imports (C3 coordinator).
 import J3Badge from "./components/J3Badge.vue";
 import J3Chip from "./components/J3Chip.vue";
@@ -175,6 +177,10 @@ export type { J3TabsEvents, J3TabsItem, J3TabsOption, J3TabsProps, J3TabsSlots }
 export { J3AppBar };
 export { J3_APP_BAR_VERSION_KEY } from "./metadata/app-bar";
 export type { J3AppBarFit, J3AppBarProps, J3AppBarSlots, J3AppBarVersionContext } from "./components/J3AppBar.vue";
+export { J3Disclosure };
+export type { J3DisclosureEvents, J3DisclosureProps, J3DisclosureSlots, J3DisclosureVariant } from "./components/J3Disclosure.vue";
+export { J3Tree };
+export type { J3TreeEvents, J3TreeItem, J3TreeOption, J3TreeProps, J3TreeSlots } from "./components/J3Tree.vue";
 // C3 components: one export statement each, with its types (C3 coordinator).
 export { J3Badge };
 export type { J3BadgeEvents, J3BadgeProps, J3BadgeSlots, J3BadgeTone, J3BadgeVariant } from "./components/J3Badge.vue";
@@ -405,6 +411,8 @@ export const components: {
   readonly J3CommandPalette: typeof J3CommandPalette;
   readonly J3Tabs: typeof J3Tabs;
   readonly J3AppBar: typeof J3AppBar;
+  readonly J3Disclosure: typeof J3Disclosure;
+  readonly J3Tree: typeof J3Tree;
   // C3 components (C3 coordinator).
   readonly J3Badge: typeof J3Badge;
   readonly J3Chip: typeof J3Chip;
@@ -493,6 +501,8 @@ export const components: {
   J3CommandPalette,
   J3Tabs,
   J3AppBar,
+  J3Disclosure,
+  J3Tree,
   // C3 components (C3 coordinator).
   J3Badge,
   J3Chip,
@@ -606,6 +616,8 @@ declare module "vue" {
     J3CommandPalette: typeof J3CommandPalette;
     J3Tabs: typeof J3Tabs;
     J3AppBar: typeof J3AppBar;
+    J3Disclosure: typeof J3Disclosure;
+    J3Tree: typeof J3Tree;
     // C3 components (C3 coordinator).
     J3Badge: typeof J3Badge;
     J3Chip: typeof J3Chip;
