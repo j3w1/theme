@@ -249,10 +249,11 @@ description is refused otherwise:
 - a value entry has `part`, `property` and the exact `v138` and `kit` values, optionally scoped by `state`, `width`,
   `dpr`, `scale` or `touch`. Under Analyst ruling A131(b) (`#451`), `compareValues` / `valuesEqual` compares CSS colour
   values numerically in sRGB on colour-bearing properties (`color`, `background-color`, `border-*-color`,
-  `outline-color`, and colour tokens embedded in `box-shadow` and `background-image` outside quotes and `url(...)`),
-  treating `rgb()`/`rgba()`/`color(srgb ...)`/`color(srgb-linear ...)`/`transparent` as equal only when every RGB
-  channel matches after rounding to `1/255` and alpha matches exactly (any channel/alpha difference, out-of-gamut
-  value, or unsupported syntax fails closed);
+  `outline-color`, structured `box-shadow` colour slots, and structured `background-image` gradients with matching
+  effective CSS Color 4 interpolation space while keeping `url(...)`, `paint(...)`, and unsupported syntax opaque),
+  treating `rgb()`/`rgba()`/`color(srgb ...)`/`color(srgb-linear ...)`/`transparent` as equal only under strict CSS
+  Syntax 3 numbers/whitespace when every RGB channel matches after exact `1/255` rounding and alpha matches exactly
+  (any channel/alpha difference, out-of-gamut value, or unsupported syntax fails closed);
 - a pixel entry has `pixels`, a non-empty plain object (never `null`) mapping each profile name it rules on (such as
   `w1440-dpr1-s1`) to that profile's exact `v138Size` and `kitSize` and the kit crop's `kitSha256`, which every pin
   needs; v1.38's `v138Sha256`, the exact `changed` count and `maxChannelDelta` are optional extra pins. A pin on

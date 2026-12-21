@@ -907,112 +907,168 @@ const COLOR_PROPERTIES = new Set([
   "color", "background-color", "outline-color",
   "border-top-color", "border-right-color", "border-bottom-color", "border-left-color",
 ]);
-const COMPOUND_COLOR_PROPERTIES = new Set(["box-shadow", "background-image"]);
-const CSS_NUM_RE = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
-const CSS_PCT_RE = /^([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)%$/i;
-const IDENT_CHAR_RE = /[a-zA-Z0-9_-]/;
-const roundByte = value => {
-  const rounded = Math.round(value);
-  return rounded === 0 ? 0 : rounded;
-};
+// CSS Syntax 3 whitespace is strictly U+0009, U+000A, U+000C, U+000D, U+0020 (never U+00A0 NBSP).
+const CSS_WS_RE = /[ \t\n\r\f]+/;
+const CSS_TRIM_RE = /^[ \t\n\r\f]+|[ \t\n\r\f]+$/g;
+const cssTrim = text => text.replace(CSS_TRIM_RE, "");
+// CSS Syntax 3 <number-token> requires at least one digit after any decimal point (rejects "1.").
+const CSS_NUM_PARTS_RE = /^([+-]?)(?:(\d+)(?:\.(\d+))?|\.(\d+))(?:[eE]([+-]?\d+))?$/;
+const CSS_LENGTH_RE = /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?(?:px|em|rem|ex|ch|lh|rlh|vw|vh|vi|vb|vmin|vmax|cm|mm|q|in|pc|pt)$/i;
+const CSS_ZERO_NUM_RE = /^[+-]?(?:0+(?:\.0+)?|\.0+)(?:e[+-]?\d+)?$/i;
+const CSS_STOP_LEN_PCT_RE = /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?(?:%|px|em|rem|ex|ch|lh|rlh|vw|vh|vi|vb|vmin|vmax|cm|mm|q|in|pc|pt)$/i;
+const CSS_STOP_ANGLE_PCT_RE = /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?(?:%|deg|grad|rad|turn)$/i;
+const MAX_DECIMAL_EXP = 500;
+const RECT_COLOR_SPACES = new Set([
+  "srgb", "srgb-linear", "display-p3", "a98-rgb", "prophoto-rgb", "rec2020", "lab", "oklab", "xyz", "xyz-d50", "xyz-d65",
+]);
+const POLAR_COLOR_SPACES = new Set(["hsl", "hwb", "lch", "oklch"]);
+const HUE_METHODS = new Set(["shorter", "longer", "increasing", "decreasing"]);
+
+/** Parses a CSS number or percentage into an exact normalized decimal { digits: BigInt, exp: number, isPct: boolean }. */
+function parseCssDecimal(token, { allowPct = true, allowNum = true } = {}) {
+  const s = cssTrim(token);
+  if (!s) return null;
+  const isPct = s.endsWith("%");
+  if (isPct && !allowPct) return null;
+  if (!isPct && !allowNum) return null;
+  const body = isPct ? s.slice(0, -1) : s;
+  const match = CSS_NUM_PARTS_RE.exec(body);
+  if (!match) return null;
+  const sign = match[1] === "-" ? -1n : 1n;
+  const intPart = match[2] ?? "0";
+  const fracPart = match[3] ?? match[4] ?? "";
+  const rawExp = match[5] ? Number(match[5]) : 0;
+  if (!Number.isSafeInteger(rawExp) || Math.abs(rawExp) > MAX_DECIMAL_EXP) return null;
+  let exp = rawExp - fracPart.length - (isPct ? 2 : 0);
+  if (Math.abs(exp) > MAX_DECIMAL_EXP) return null;
+  let digits = BigInt(intPart + fracPart);
+  if (digits === 0n) return { digits: 0n, exp: 0, isPct };
+  while (digits % 10n === 0n) {
+    digits /= 10n;
+    exp += 1;
+  }
+  return { digits: sign * digits, exp, isPct };
+}
+
+/** Exact range check 0 <= dec <= maxInt using BigInt (zero IEEE-754 rounding). */
+function decimalInRange(dec, maxInt) {
+  if (!dec || dec.digits < 0n) return false;
+  if (dec.digits === 0n) return true;
+  if (dec.exp >= 0) {
+    if (dec.exp > 30) return false;
+    return dec.digits * (10n ** BigInt(dec.exp)) <= BigInt(maxInt);
+  }
+  const scale = -dec.exp;
+  if (scale > MAX_DECIMAL_EXP) return false;
+  return dec.digits <= BigInt(maxInt) * (10n ** BigInt(scale));
+}
+
+/** Formats an exact decimal in [0, 1] into its unique canonical decimal string ("0", "1", or "0.xxx"). */
+function canonicalUnitDecimal(dec) {
+  if (dec.digits === 0n) return "0";
+  if (dec.exp === 0 && dec.digits === 1n) return "1";
+  const str = dec.digits.toString();
+  const fracLen = -dec.exp;
+  if (fracLen <= 0) return str + "0".repeat(dec.exp);
+  if (str.length > fracLen) {
+    return `${str.slice(0, str.length - fracLen)}.${str.slice(str.length - fracLen)}`;
+  }
+  return `0.${"0".repeat(fracLen - str.length)}${str}`;
+}
+
+/** Exact half-up rounding of (dec * multiplier) to a non-negative integer using BigInt. */
+function roundScaledDecimal(dec, multiplier) {
+  if (dec.digits === 0n) return 0;
+  const scaled = dec.digits * BigInt(multiplier);
+  if (dec.exp >= 0) return Number(scaled * (10n ** BigInt(dec.exp)));
+  const den = 10n ** BigInt(-dec.exp);
+  const q = scaled / den;
+  const rem = scaled % den;
+  return Number(rem * 2n >= den ? q + 1n : q);
+}
+
 const linearToSrgb = c => (c <= 0.0031308 ? 12.92 * c : 1.055 * (c ** (1 / 2.4)) - 0.055);
 
 function parseAlphaToken(token) {
-  const trimmed = token.trim();
-  const pct = CSS_PCT_RE.exec(trimmed);
-  let alpha;
-  if (pct) alpha = Number(pct[1]) / 100;
-  else if (CSS_NUM_RE.test(trimmed)) alpha = Number(trimmed);
-  else return null;
-  if (!Number.isFinite(alpha) || alpha < 0 || alpha > 1) return null;
-  return alpha === 0 ? 0 : alpha;
+  const dec = parseCssDecimal(token);
+  if (!decimalInRange(dec, 1)) return null;
+  return canonicalUnitDecimal(dec);
 }
 
 function parseRgbChannel(token, { allowPct = true, allowNum = true } = {}) {
-  const trimmed = token.trim();
-  const pct = CSS_PCT_RE.exec(trimmed);
-  let value;
-  if (pct) {
-    if (!allowPct) return null;
-    value = (Number(pct[1]) / 100) * 255;
-  } else if (CSS_NUM_RE.test(trimmed)) {
-    if (!allowNum) return null;
-    value = Number(trimmed);
-  } else {
-    return null;
+  const dec = parseCssDecimal(token, { allowPct, allowNum });
+  if (!dec) return null;
+  if (dec.isPct) {
+    if (!decimalInRange(dec, 1)) return null;
+    return roundScaledDecimal(dec, 255);
   }
-  if (!Number.isFinite(value) || value < 0 || value > 255) return null;
-  return roundByte(value);
-}
-
-function parseUnitChannel(token) {
-  const trimmed = token.trim();
-  const pct = CSS_PCT_RE.exec(trimmed);
-  let value;
-  if (pct) value = Number(pct[1]) / 100;
-  else if (CSS_NUM_RE.test(trimmed)) value = Number(trimmed);
-  else return null;
-  if (!Number.isFinite(value) || value < 0 || value > 1) return null;
-  return value;
+  if (!decimalInRange(dec, 255)) return null;
+  return roundScaledDecimal(dec, 1);
 }
 
 function parseRgbArgs(body) {
-  const trimmed = body.trim();
+  const trimmed = cssTrim(body);
   if (!trimmed) return null;
   if (trimmed.includes(",")) {
     if (trimmed.includes("/")) return null;
-    const parts = trimmed.split(",").map(part => part.trim());
+    const parts = trimmed.split(",").map(cssTrim);
     if ((parts.length !== 3 && parts.length !== 4) || parts.some(part => !part)) return null;
-    const isPct = CSS_PCT_RE.test(parts[0]);
+    const isPct = parts[0].endsWith("%");
     const r = parseRgbChannel(parts[0], { allowPct: isPct, allowNum: !isPct });
     const g = parseRgbChannel(parts[1], { allowPct: isPct, allowNum: !isPct });
     const b = parseRgbChannel(parts[2], { allowPct: isPct, allowNum: !isPct });
-    const a = parts.length === 4 ? parseAlphaToken(parts[3]) : 1;
-    return r === null || g === null || b === null || a === null ? null : { r, g, b, a };
+    const a = parts.length === 4 ? parseAlphaToken(parts[3]) : "1";
+    return r === null || g === null || b === null || a === null ? null : { r, g, b, a, legacy: true };
   }
   const slashParts = trimmed.split("/");
   if (slashParts.length > 2) return null;
-  const rgbParts = slashParts[0].trim().split(/\s+/).filter(Boolean);
+  const rgbParts = cssTrim(slashParts[0]).split(CSS_WS_RE).filter(Boolean);
   if (rgbParts.length !== 3) return null;
   const r = parseRgbChannel(rgbParts[0]);
   const g = parseRgbChannel(rgbParts[1]);
   const b = parseRgbChannel(rgbParts[2]);
-  let a = 1;
+  let a = "1";
   if (slashParts.length === 2) {
-    const alphaParts = slashParts[1].trim().split(/\s+/).filter(Boolean);
+    const alphaParts = cssTrim(slashParts[1]).split(CSS_WS_RE).filter(Boolean);
     if (alphaParts.length !== 1) return null;
     a = parseAlphaToken(alphaParts[0]);
   }
-  return r === null || g === null || b === null || a === null ? null : { r, g, b, a };
+  return r === null || g === null || b === null || a === null ? null : { r, g, b, a, legacy: true };
 }
 
 function parseColorFuncArgs(body) {
-  const trimmed = body.trim();
+  const trimmed = cssTrim(body);
   if (!trimmed) return null;
   const slashParts = trimmed.split("/");
   if (slashParts.length > 2) return null;
-  const head = slashParts[0].trim().split(/\s+/).filter(Boolean);
+  const head = cssTrim(slashParts[0]).split(CSS_WS_RE).filter(Boolean);
   if (head.length !== 4) return null;
   const space = head[0].toLowerCase();
   if (space !== "srgb" && space !== "srgb-linear") return null;
-  const rawChannels = [parseUnitChannel(head[1]), parseUnitChannel(head[2]), parseUnitChannel(head[3])];
-  if (rawChannels.some(c => c === null)) return null;
-  const [r, g, b] = rawChannels.map(c => roundByte((space === "srgb-linear" ? linearToSrgb(c) : c) * 255));
-  let a = 1;
+  const decs = [parseCssDecimal(head[1]), parseCssDecimal(head[2]), parseCssDecimal(head[3])];
+  if (decs.some(d => !decimalInRange(d, 1))) return null;
+  const [r, g, b] = decs.map(dec => {
+    if (space === "srgb") return roundScaledDecimal(dec, 255);
+    if (dec.digits === 0n) return 0;
+    if (dec.exp === 0 && dec.digits === 1n) return 255;
+    const numeric = Number(canonicalUnitDecimal(dec));
+    const rounded = Math.round(linearToSrgb(numeric) * 255);
+    return rounded === 0 ? 0 : rounded;
+  });
+  let a = "1";
   if (slashParts.length === 2) {
-    const alphaParts = slashParts[1].trim().split(/\s+/).filter(Boolean);
+    const alphaParts = cssTrim(slashParts[1]).split(CSS_WS_RE).filter(Boolean);
     if (alphaParts.length !== 1) return null;
     a = parseAlphaToken(alphaParts[0]);
   }
-  return a === null ? null : { r, g, b, a };
+  return a === null ? null : { r, g, b, a, legacy: false };
 }
 
-/** Parses a CSS colour into rounded 8-bit sRGB channels and exact alpha, or null when unsupported/out-of-gamut (A131b). */
-export function parseCssColorToSrgb(raw) {
+function parseCssColorInternal(raw) {
   if (typeof raw !== "string") return null;
-  const s = raw.trim();
+  const s = cssTrim(raw);
   if (!s) return null;
-  if (/^transparent$/i.test(s)) return { r: 0, g: 0, b: 0, a: 0 };
+  if (/^transparent$/i.test(s)) return { r: 0, g: 0, b: 0, a: "0", legacy: true };
   const rgbMatch = /^rgba?\(([^()]+)\)$/i.exec(s);
   if (rgbMatch) return parseRgbArgs(rgbMatch[1]);
   const colorMatch = /^color\(([^()]+)\)$/i.exec(s);
@@ -1020,86 +1076,244 @@ export function parseCssColorToSrgb(raw) {
   return null;
 }
 
+/** Parses a CSS colour into rounded 8-bit sRGB channels and exact canonical alpha string, or null on invalid/out-of-gamut (A131b). */
+export function parseCssColorToSrgb(raw) {
+  const parsed = parseCssColorInternal(raw);
+  return parsed ? { r: parsed.r, g: parsed.g, b: parsed.b, a: parsed.a } : null;
+}
+
 const srgbEqual = (a, b) => a.r === b.r && a.g === b.g && a.b === b.b && a.a === b.a;
 
-/** Splits a compound colour-bearing value (box-shadow, background-image) into verbatim text and parsed sRGB tokens. */
-function tokenizeCompoundColors(text) {
-  const tokens = [];
-  let textStart = 0;
-  const flushText = end => {
-    if (end > textStart) {
-      const chunk = text.slice(textStart, end);
-      if (tokens.length && tokens[tokens.length - 1].kind === "text") tokens[tokens.length - 1].value += chunk;
-      else tokens.push({ kind: "text", value: chunk });
-    }
-  };
-  let i = 0;
-  while (i < text.length) {
+/** Splits text at top-level commas, respecting quotes, escapes, and balanced parentheses; returns null if malformed. */
+function splitTopLevelCommas(text) {
+  const parts = [];
+  let start = 0;
+  let depth = 0;
+  for (let i = 0; i < text.length; i++) {
     const ch = text[i];
+    if (ch === "\\" && i + 1 < text.length) { i++; continue; }
     if (ch === '"' || ch === "'") {
       const quote = ch;
+      let closed = false;
+      for (i++; i < text.length; i++) {
+        if (text[i] === "\\" && i + 1 < text.length) { i++; continue; }
+        if (text[i] === quote) { closed = true; break; }
+      }
+      if (!closed) return null;
+      continue;
+    }
+    if (ch === "(") depth++;
+    else if (ch === ")") {
+      depth--;
+      if (depth < 0) return null;
+    } else if (ch === "," && depth === 0) {
+      parts.push(text.slice(start, i));
+      start = i + 1;
+    }
+  }
+  if (depth !== 0) return null;
+  parts.push(text.slice(start));
+  return parts;
+}
+
+/** Splits a CSS component value list on CSS whitespace at depth 0, keeping balanced fn(...) intact; returns null on malformed/quoted input. */
+function splitTopLevelCssTokens(text) {
+  const tokens = [];
+  let i = 0;
+  while (i < text.length) {
+    while (i < text.length && CSS_WS_RE.test(text[i])) i++;
+    if (i >= text.length) break;
+    const start = i;
+    let depth = 0;
+    while (i < text.length) {
+      const ch = text[i];
+      if (ch === '"' || ch === "'" || ch === "\\") return null;
+      if (ch === "(") depth++;
+      else if (ch === ")") {
+        depth--;
+        if (depth < 0) return null;
+      } else if (depth === 0 && CSS_WS_RE.test(ch)) {
+        break;
+      }
       i++;
-      while (i < text.length) {
-        if (text[i] === "\\" && i + 1 < text.length) { i += 2; continue; }
-        if (text[i] === quote) { i++; break; }
-        i++;
+    }
+    if (depth !== 0) return null;
+    tokens.push(text.slice(start, i));
+  }
+  return tokens;
+}
+
+/** Parses structured box-shadow values (none, or comma-separated shadows with lengths, optional inset, and at most one colour). */
+function parseBoxShadow(text) {
+  const trimmed = cssTrim(text);
+  if (!trimmed) return null;
+  if (/^none$/i.test(trimmed)) return [{ kind: "none" }];
+  const layers = splitTopLevelCommas(trimmed);
+  if (!layers || layers.some(layer => !cssTrim(layer))) return null;
+  const parsed = [];
+  for (const layer of layers) {
+    const tokens = splitTopLevelCssTokens(layer);
+    if (!tokens || tokens.length < 2 || tokens.length > 6) return null;
+    let insetCount = 0;
+    let colorCount = 0;
+    let lengthCount = 0;
+    let lengthPhase = 0; // 0 = before lengths, 1 = inside lengths, 2 = after lengths
+    const items = [];
+    for (const token of tokens) {
+      if (/^inset$/i.test(token)) {
+        if (++insetCount > 1) return null;
+        if (lengthPhase === 1) lengthPhase = 2;
+        items.push({ kind: "inset" });
+      } else if (CSS_LENGTH_RE.test(token) || CSS_ZERO_NUM_RE.test(token)) {
+        if (lengthPhase === 2) return null;
+        lengthPhase = 1;
+        if (++lengthCount > 4) return null;
+        items.push({ kind: "length", value: token });
+      } else {
+        const color = parseCssColorInternal(token);
+        if (!color || ++colorCount > 1) return null;
+        if (lengthPhase === 1) lengthPhase = 2;
+        items.push({ kind: "color", r: color.r, g: color.g, b: color.b, a: color.a });
+      }
+    }
+    if (lengthCount < 2 || lengthCount > 4) return null;
+    parsed.push({ kind: "shadow", items });
+  }
+  return parsed;
+}
+
+function boxShadowEqual(a, b) {
+  const pa = parseBoxShadow(a);
+  const pb = parseBoxShadow(b);
+  if (!pa || !pb || pa.length !== pb.length) return false;
+  for (let i = 0; i < pa.length; i++) {
+    if (pa[i].kind !== pb[i].kind) return false;
+    if (pa[i].kind === "none") continue;
+    const ia = pa[i].items;
+    const ib = pb[i].items;
+    if (ia.length !== ib.length) return false;
+    for (let j = 0; j < ia.length; j++) {
+      if (ia[j].kind !== ib[j].kind) return false;
+      if (ia[j].kind === "length" && ia[j].value !== ib[j].value) return false;
+      if (ia[j].kind === "color" && !srgbEqual(ia[j], ib[j])) return false;
+    }
+  }
+  return true;
+}
+
+/** Parses one gradient stop (<color> [<pos> [<pos>]]) or colour transition hint (<pos>); returns null if unsupported. */
+function parseGradientStop(arg, { allowHint = true, conic = false } = {}) {
+  const posRe = conic ? CSS_STOP_ANGLE_PCT_RE : CSS_STOP_LEN_PCT_RE;
+  const tokens = splitTopLevelCssTokens(arg);
+  if (!tokens || !tokens.length || tokens.length > 3) return null;
+  if (allowHint && tokens.length === 1 && (posRe.test(tokens[0]) || CSS_ZERO_NUM_RE.test(tokens[0]))) {
+    return { kind: "hint", pos: tokens[0] };
+  }
+  const color = parseCssColorInternal(tokens[0]);
+  if (!color) return null;
+  const positions = tokens.slice(1);
+  if (!positions.every(pos => posRe.test(pos) || CSS_ZERO_NUM_RE.test(pos))) return null;
+  return { kind: "stop", color, positions };
+}
+
+/** Extracts an explicit CSS Color 4 `in <space> [<hue-method> hue]` clause from a gradient prefix arg. */
+function parseGradientPrefix(arg) {
+  const tokens = splitTopLevelCssTokens(arg);
+  if (!tokens || !tokens.length) return null;
+  let explicitSpace = null;
+  const remaining = [];
+  for (let i = 0; i < tokens.length; i++) {
+    if (tokens[i].toLowerCase() === "in") {
+      if (explicitSpace !== null || i + 1 >= tokens.length) return null;
+      const space = tokens[i + 1].toLowerCase();
+      if (RECT_COLOR_SPACES.has(space)) {
+        explicitSpace = space;
+        i += 1;
+      } else if (POLAR_COLOR_SPACES.has(space)) {
+        if (i + 3 < tokens.length && HUE_METHODS.has(tokens[i + 2].toLowerCase()) && tokens[i + 3].toLowerCase() === "hue") {
+          explicitSpace = `${space} ${tokens[i + 2].toLowerCase()} hue`;
+          i += 3;
+        } else {
+          explicitSpace = `${space} shorter hue`;
+          i += 1;
+        }
+      } else {
+        return null;
       }
       continue;
     }
-    const prevIsIdent = i > 0 && IDENT_CHAR_RE.test(text[i - 1]);
-    if (!prevIsIdent) {
-      const rest = text.slice(i);
-      const urlMatch = /^url\(/i.exec(rest);
-      if (urlMatch) {
-        i += urlMatch[0].length;
-        while (i < text.length && text[i] !== ")") {
-          if (text[i] === '"' || text[i] === "'") {
-            const quote = text[i++];
-            while (i < text.length) {
-              if (text[i] === "\\" && i + 1 < text.length) { i += 2; continue; }
-              if (text[i] === quote) { i++; break; }
-              i++;
-            }
-          } else {
-            i++;
-          }
-        }
-        if (i < text.length && text[i] === ")") i++;
-        continue;
-      }
-      const fnMatch = /^(?:rgba?|color)\(/i.exec(rest);
-      if (fnMatch) {
-        let j = i + fnMatch[0].length;
-        let nested = false;
-        while (j < text.length && text[j] !== ")") {
-          if (text[j] === "(") { nested = true; break; }
-          j++;
-        }
-        if (!nested && j < text.length && text[j] === ")") {
-          const parsed = parseCssColorToSrgb(text.slice(i, j + 1));
-          if (parsed) {
-            flushText(i);
-            tokens.push({ kind: "color", ...parsed });
-            i = j + 1;
-            textStart = i;
-            continue;
-          }
-        }
-        i += fnMatch[0].length;
-        continue;
-      }
-      if (/^transparent(?![a-zA-Z0-9_-])/i.test(rest)) {
-        flushText(i);
-        tokens.push({ kind: "color", r: 0, g: 0, b: 0, a: 0 });
-        i += "transparent".length;
-        textStart = i;
-        continue;
+    remaining.push(tokens[i]);
+  }
+  return { explicitSpace, prefix: remaining.join(" ") };
+}
+
+/** Parses a background-image layer list: structured gradients preserve effective interpolation space; url()/paint()/other layers stay opaque. */
+function parseBackgroundImageLayer(layer) {
+  const trimmed = cssTrim(layer);
+  const gradMatch = /^((?:repeating-)?(?:linear|radial|conic)-gradient)\(([\s\S]*)\)$/i.exec(trimmed);
+  if (!gradMatch) return { kind: "opaque", raw: trimmed };
+  const fn = gradMatch[1].toLowerCase();
+  const conic = fn.endsWith("conic-gradient");
+  const args = splitTopLevelCommas(gradMatch[2]);
+  if (!args || args.length < 2 || args.some(arg => !cssTrim(arg))) return { kind: "opaque", raw: trimmed };
+  let startIdx = 0;
+  let explicitSpace = null;
+  let prefix = "";
+  const firstStop = parseGradientStop(args[0], { allowHint: false, conic });
+  if (!firstStop) {
+    const parsedPrefix = parseGradientPrefix(args[0]);
+    if (!parsedPrefix) return { kind: "opaque", raw: trimmed };
+    explicitSpace = parsedPrefix.explicitSpace;
+    prefix = parsedPrefix.prefix;
+    startIdx = 1;
+  }
+  const stops = [];
+  let stopCount = 0;
+  let allLegacy = true;
+  for (let i = startIdx; i < args.length; i++) {
+    const item = parseGradientStop(args[i], { allowHint: i > startIdx && i < args.length - 1, conic });
+    if (!item) return { kind: "opaque", raw: trimmed };
+    if (item.kind === "stop") {
+      stopCount++;
+      if (!item.color.legacy) allLegacy = false;
+    }
+    stops.push(item);
+  }
+  if (stopCount < 2) return { kind: "opaque", raw: trimmed };
+  // CSS Color 4 #interpolation-space: without an explicit `in <space>`, all-legacy stops default to srgb,
+  // while any non-legacy colour (such as color(srgb ...)) defaults to oklab.
+  const effectiveSpace = explicitSpace ?? (allLegacy ? "srgb" : "oklab");
+  return { kind: "gradient", fn, effectiveSpace, prefix, stops };
+}
+
+function backgroundImageEqual(a, b) {
+  const la = splitTopLevelCommas(cssTrim(a));
+  const lb = splitTopLevelCommas(cssTrim(b));
+  if (!la || !lb || la.length !== lb.length) return false;
+  for (let i = 0; i < la.length; i++) {
+    const pa = parseBackgroundImageLayer(la[i]);
+    const pb = parseBackgroundImageLayer(lb[i]);
+    if (pa.kind !== pb.kind) return false;
+    if (pa.kind === "opaque") {
+      if (pa.raw !== pb.raw) return false;
+      continue;
+    }
+    if (pa.fn !== pb.fn || pa.effectiveSpace !== pb.effectiveSpace || pa.prefix !== pb.prefix || pa.stops.length !== pb.stops.length) {
+      return false;
+    }
+    for (let j = 0; j < pa.stops.length; j++) {
+      const sa = pa.stops[j];
+      const sb = pb.stops[j];
+      if (sa.kind !== sb.kind) return false;
+      if (sa.kind === "hint") {
+        if (sa.pos !== sb.pos) return false;
+      } else {
+        if (!srgbEqual(sa.color, sb.color)) return false;
+        if (sa.positions.length !== sb.positions.length || sa.positions.some((p, k) => p !== sb.positions[k])) return false;
       }
     }
-    i++;
   }
-  flushText(text.length);
-  return tokens;
+  return true;
 }
 
 /** Compares two measured computed-style values, using numeric sRGB equality on colour-bearing properties (A131b). */
@@ -1107,24 +1321,12 @@ export function valuesEqual(property, v138Value, kitValue) {
   if (v138Value === kitValue) return true;
   if (typeof v138Value !== "string" || typeof kitValue !== "string") return false;
   if (COLOR_PROPERTIES.has(property)) {
-    const a = parseCssColorToSrgb(v138Value);
-    const b = parseCssColorToSrgb(kitValue);
+    const a = parseCssColorInternal(v138Value);
+    const b = parseCssColorInternal(kitValue);
     return a !== null && b !== null && srgbEqual(a, b);
   }
-  if (COMPOUND_COLOR_PROPERTIES.has(property)) {
-    const a = tokenizeCompoundColors(v138Value);
-    const b = tokenizeCompoundColors(kitValue);
-    if (a.length !== b.length) return false;
-    for (let i = 0; i < a.length; i++) {
-      if (a[i].kind !== b[i].kind) return false;
-      if (a[i].kind === "text") {
-        if (a[i].value !== b[i].value) return false;
-      } else if (!srgbEqual(a[i], b[i])) {
-        return false;
-      }
-    }
-    return true;
-  }
+  if (property === "box-shadow") return boxShadowEqual(v138Value, kitValue);
+  if (property === "background-image") return backgroundImageEqual(v138Value, kitValue);
   return false;
 }
 

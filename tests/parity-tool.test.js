@@ -2816,8 +2816,8 @@ test("A131(b): compareValues and valuesEqual compare sRGB colour values numerica
 
   // 1. Exact J3Checkbox invalid halo example from A131 (#219):
   //    rgba(229, 57, 53, 0.25) === color(srgb 0.898039 0.223529 0.207843 / 0.25)
-  assert.deepEqual(parseCssColorToSrgb("rgba(229, 57, 53, 0.25)"), { r: 229, g: 57, b: 53, a: 0.25 });
-  assert.deepEqual(parseCssColorToSrgb("color(srgb 0.898039 0.223529 0.207843 / 0.25)"), { r: 229, g: 57, b: 53, a: 0.25 });
+  assert.deepEqual(parseCssColorToSrgb("rgba(229, 57, 53, 0.25)"), { r: 229, g: 57, b: 53, a: "0.25" });
+  assert.deepEqual(parseCssColorToSrgb("color(srgb 0.898039 0.223529 0.207843 / 0.25)"), { r: 229, g: 57, b: 53, a: "0.25" });
   assert.equal(
     valuesEqual("background-color", "rgba(229, 57, 53, 0.25)", "color(srgb 0.898039 0.223529 0.207843 / 0.25)"),
     true,
@@ -2848,7 +2848,7 @@ test("A131(b): compareValues and valuesEqual compare sRGB colour values numerica
     true,
   );
 
-  // 2. Embedded colours in box-shadow and background-image compare numerically while keeping geometry/syntax exact.
+  // 2. Embedded colours in box-shadow and explicit-space gradients compare numerically while keeping geometry/interpolation exact.
   const v138Shadow = "rgba(229, 57, 53, 0.25) 0px 0px 0px 2px, rgba(0, 0, 0, 0.5) 0px 4px 12px 0px";
   const kitShadow = "color(srgb 0.898039 0.223529 0.207843 / 0.25) 0px 0px 0px 2px, color(srgb 0 0 0 / 0.5) 0px 4px 12px 0px";
   assert.equal(valuesEqual("box-shadow", v138Shadow, kitShadow), true);
@@ -2857,20 +2857,75 @@ test("A131(b): compareValues and valuesEqual compare sRGB colour values numerica
     valuesEqual("box-shadow", v138Shadow, kitShadow.replace("2px", "3px")),
     false,
   );
-  // Gradient colours inside background-image compare numerically, while url() content is never rewritten.
+  // a1.1 regression: gradient interpolation space must be preserved (legacy defaults to srgb; color() defaults to oklab).
+  assert.equal(
+    valuesEqual(
+      "background-image",
+      "linear-gradient(rgb(255, 0, 0), rgb(0, 0, 255))",
+      "linear-gradient(color(srgb 1 0 0), color(srgb 0 0 1))",
+    ),
+    false,
+  );
   assert.equal(
     valuesEqual(
       "background-image",
       "linear-gradient(180deg, rgba(229, 57, 53, 0.25) 0%, rgb(13, 7, 7) 100%)",
       "linear-gradient(180deg, color(srgb 0.898039 0.223529 0.207843 / 0.25) 0%, color(srgb 0.0509804 0.027451 0.027451) 100%)",
     ),
+    false,
+  );
+  // Matching explicit interpolation space (or implicit srgb vs explicit in srgb) compares equal.
+  assert.equal(
+    valuesEqual(
+      "background-image",
+      "linear-gradient(180deg in srgb, rgba(229, 57, 53, 0.25) 0%, rgb(13, 7, 7) 100%)",
+      "linear-gradient(180deg in srgb, color(srgb 0.898039 0.223529 0.207843 / 0.25) 0%, color(srgb 0.0509804 0.027451 0.027451) 100%)",
+    ),
     true,
   );
   assert.equal(
     valuesEqual(
       "background-image",
+      "linear-gradient(180deg, rgba(229, 57, 53, 0.25) 0%, rgb(13, 7, 7) 100%)",
+      "linear-gradient(180deg in srgb, color(srgb 0.898039 0.223529 0.207843 / 0.25) 0%, color(srgb 0.0509804 0.027451 0.027451) 100%)",
+    ),
+    true,
+  );
+
+  // a1.2 & a1.3 regressions: url() (quoted, escaped, CSS-escaped u\72l), paint(), and unsupported relative colour syntax stay opaque.
+  assert.equal(
+    valuesEqual(
+      "background-image",
       'url("data:text/plain,rgba(229, 57, 53, 0.25)")',
       'url("data:text/plain,color(srgb 0.898039 0.223529 0.207843 / 0.25)")',
+    ),
+    false,
+  );
+  assert.equal(
+    valuesEqual(
+      "background-image",
+      "url(data:text/plain,a\\)transparent)",
+      "url(data:text/plain,a\\)TRANSPARENT)",
+    ),
+    false,
+  );
+  assert.equal(
+    valuesEqual(
+      "background-image",
+      "u\\72l(data:text/plain,transparent)",
+      "u\\72l(data:text/plain,TRANSPARENT)",
+    ),
+    false,
+  );
+  assert.equal(
+    valuesEqual("background-image", "paint(transparent)", "paint(TRANSPARENT)"),
+    false,
+  );
+  assert.equal(
+    valuesEqual(
+      "background-image",
+      "linear-gradient(color(from transparent srgb r g b), rgb(255, 0, 0))",
+      "linear-gradient(color(from rgb(0 0 0 / 0) srgb r g b), rgb(255, 0, 0))",
     ),
     false,
   );
@@ -2896,6 +2951,16 @@ test("A131(b): compareValues and valuesEqual compare sRGB colour values numerica
     valuesEqual("background-color", "rgba(229, 57, 53, 0)", "rgba(0, 0, 0, 0)"), // different RGB channels even at alpha 0
     false,
   );
+
+  // a1.4 & a1.5 regressions: strict CSS Syntax 3 numbers/whitespace and exact BigInt alpha/gamut boundaries.
+  assert.equal(parseCssColorToSrgb("rgb(1. 2 3)"), null);
+  assert.equal(parseCssColorToSrgb("rgb(1\u00a02 3)"), null);
+  assert.equal(valuesEqual("color", "rgb(1. 2 3)", "rgb(1 2 3)"), false);
+  assert.equal(valuesEqual("color", "rgb(1\u00a02 3)", "rgb(1 2 3)"), false);
+  assert.equal(valuesEqual("color", "rgb(229 57 53 / .7%)", "rgba(229, 57, 53, 0.007)"), true);
+  assert.equal(valuesEqual("color", "rgba(229, 57, 53, 0.50000000000000001)", "rgba(229, 57, 53, 0.5)"), false);
+  assert.equal(parseCssColorToSrgb("color(srgb 1.00000000000000001 0 0)"), null);
+  assert.equal(valuesEqual("color", "color(srgb 1.00000000000000001 0 0)", "rgb(255 0 0)"), false);
 
   // 4. Out-of-gamut, unsupported spaces, malformed syntax, and non-colour properties fail closed.
   assert.equal(parseCssColorToSrgb("color(srgb 1.2 0 0)"), null);
