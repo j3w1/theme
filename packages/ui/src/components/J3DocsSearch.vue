@@ -9,6 +9,7 @@ export type {
 // routes cleanly to an already-open instance rather than opening a second one.
 interface DocsSearchController {
   isOpen: () => boolean;
+  openedOrder: () => number;
   containsFocus: (active: Element | null) => boolean;
   openFromShortcut: () => void;
   closeFromShortcut: () => void;
@@ -16,6 +17,7 @@ interface DocsSearchController {
 
 const activeSearchInstances = new Set<DocsSearchController>();
 let shortcutListenerBound = false;
+let openSequence = 0;
 
 function handleGlobalSearchShortcut(event: KeyboardEvent): void {
   if (event.defaultPrevented || event.isComposing) return;
@@ -24,18 +26,24 @@ function handleGlobalSearchShortcut(event: KeyboardEvent): void {
   if (!activeSearchInstances.size) return;
 
   const active = typeof document !== "undefined" ? document.activeElement : null;
-  let openInstance: DocsSearchController | null = null;
+  let focusedOpen: DocsSearchController | null = null;
+  let latestOpen: DocsSearchController | null = null;
   let focusedInstance: DocsSearchController | null = null;
   let firstInstance: DocsSearchController | null = null;
   for (const inst of activeSearchInstances) {
     if (!firstInstance) firstInstance = inst;
-    if (inst.isOpen() && !openInstance) openInstance = inst;
-    if (!focusedInstance && inst.containsFocus(active)) focusedInstance = inst;
+    const focused = inst.containsFocus(active);
+    if (!focusedInstance && focused) focusedInstance = inst;
+    if (inst.isOpen()) {
+      if (!focusedOpen && focused) focusedOpen = inst;
+      if (!latestOpen || inst.openedOrder() >= latestOpen.openedOrder()) latestOpen = inst;
+    }
   }
 
   event.preventDefault();
-  if (openInstance) {
-    openInstance.closeFromShortcut();
+  const targetOpen = focusedOpen ?? latestOpen;
+  if (targetOpen) {
+    targetOpen.closeFromShortcut();
   } else {
     (focusedInstance ?? firstInstance)?.openFromShortcut();
   }
@@ -85,6 +93,7 @@ const root = ref<HTMLElement | null>(null);
 const ownOpen = ref(Boolean(props.open));
 const isOpen = computed(() => (props.open !== undefined ? Boolean(props.open) : ownOpen.value));
 let restoreToTriggerOnClose = false;
+let openedOrder = isOpen.value ? ++openSequence : 0;
 
 watch(
   () => props.open,
@@ -97,13 +106,26 @@ function focusTrigger(): void {
   root.value?.querySelector<HTMLButtonElement>("button.j3-docs-search-trigger")?.focus();
 }
 
-// Restore focus only on a committed open -> closed transition, never on a declined controlled close request.
-watch(isOpen, (next, prev) => {
-  if (prev && !next && restoreToTriggerOnClose) {
-    restoreToTriggerOnClose = false;
-    void nextTick(focusTrigger);
-  }
-});
+// Bind trigger fallback strictly to the committed false -> true opening's actual focus origin
+// (so a declined open request never leaks stale focus state), and restore only on a committed
+// true -> false close transition.
+watch(
+  isOpen,
+  (next, prev) => {
+    if (!prev && next) {
+      openedOrder = ++openSequence;
+      const active = typeof document !== "undefined" ? document.activeElement : null;
+      restoreToTriggerOnClose = !active || active === document.body || active === document.documentElement;
+    } else if (prev && !next) {
+      openedOrder = 0;
+      if (restoreToTriggerOnClose) {
+        restoreToTriggerOnClose = false;
+        void nextTick(focusTrigger);
+      }
+    }
+  },
+  { flush: "sync" },
+);
 
 function setOpen(next: boolean): void {
   ownOpen.value = next;
@@ -112,10 +134,9 @@ function setOpen(next: boolean): void {
 
 const controller: DocsSearchController = {
   isOpen: () => isOpen.value,
+  openedOrder: () => openedOrder,
   containsFocus: (active) => Boolean(active && root.value?.contains(active)),
   openFromShortcut: () => {
-    const active = typeof document !== "undefined" ? document.activeElement : null;
-    restoreToTriggerOnClose = !active || active === document.body || active === document.documentElement;
     setOpen(true);
   },
   closeFromShortcut: () => {

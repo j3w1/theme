@@ -173,6 +173,82 @@ describe("J3DocsSearch", () => {
     second.unmount();
   });
 
+  it("prioritizes the focused open instance (and falls back deterministically to the most recently opened) when two palettes are open", async () => {
+    const first = mount(J3DocsSearch, {
+      attachTo: document.body,
+      props: { title: "First", open: false, items: [{ label: "A" }] },
+      global: { plugins: [UI] },
+    });
+    const second = mount(J3DocsSearch, {
+      attachTo: document.body,
+      props: { title: "Second", open: false, items: [{ label: "B" }] },
+      global: { plugins: [UI] },
+    });
+
+    // Open First, then Second; focus stays in Second's combobox.
+    await first.setProps({ open: true });
+    await first.vm.$nextTick();
+    await second.setProps({ open: true });
+    await second.vm.$nextTick();
+    const secondInput = second.get('input[role="combobox"]').element as HTMLInputElement;
+    secondInput.focus();
+    expect(document.activeElement).toBe(secondInput);
+
+    // Ctrl+K from Second's combobox must emit ONLY Second's close request.
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true, cancelable: true }));
+    expect(first.emitted("update:open")).toBeUndefined();
+    expect(second.emitted("update:open")).toEqual([[false]]);
+
+    // When focus moves outside both open palettes, deterministic fallback closes the most recently opened (Second).
+    secondInput.blur();
+    (document.body as HTMLElement).focus();
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true, cancelable: true }));
+    expect(first.emitted("update:open")).toBeUndefined();
+    expect(second.emitted("update:open")).toEqual([[false], [false]]);
+
+    // Focusing First's combobox closes First instead.
+    const firstInput = first.get('input[role="combobox"]').element as HTMLInputElement;
+    firstInput.focus();
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true, cancelable: true }));
+    expect(first.emitted("update:open")).toEqual([[false]]);
+    expect(second.emitted("update:open")).toEqual([[false], [false]]);
+
+    first.unmount();
+    second.unmount();
+  });
+
+  it("does not leak trigger focus fallback from a declined controlled Ctrl+K open request", async () => {
+    const otherBtn = document.createElement("button");
+    otherBtn.type = "button";
+    otherBtn.textContent = "Other action";
+    document.body.appendChild(otherBtn);
+
+    const controlled = mount(J3DocsSearch, {
+      attachTo: document.body,
+      props: { title: "Search docs", open: false, items: [{ label: "Tokens" }] },
+      global: { plugins: [UI] },
+    });
+
+    // Request Ctrl+K from body, and let the parent decline (open stays false).
+    (document.activeElement as HTMLElement | null)?.blur?.();
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true, cancelable: true }));
+    expect(controlled.emitted("update:open")).toEqual([[true]]);
+    await controlled.vm.$nextTick();
+
+    // Later, user focuses a separate page button and parent opens & closes the palette.
+    otherBtn.focus();
+    expect(document.activeElement).toBe(otherBtn);
+    await controlled.setProps({ open: true });
+    await controlled.vm.$nextTick();
+    await controlled.setProps({ open: false });
+    await controlled.vm.$nextTick();
+    // Focus must return to otherBtn (actual opener), NOT jump to the Search trigger.
+    expect(document.activeElement).toBe(otherBtn);
+
+    controlled.unmount();
+    otherBtn.remove();
+  });
+
   it("renders deterministically under SSR", async () => {
     const app = createSSRApp({
       render: () =>
