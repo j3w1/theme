@@ -37,14 +37,22 @@
 @import "./components/j3multiselect.css";
 @import "./components/j3taginput.css";
 @import "./components/j3inlineedit.css";
+@import "./components/j3datepicker.css";
+@import "./components/j3colorfield.css";
 /* C2 components, navigation, layout, text and overlays (C2 coordinator): each in its own @layer j3.components block. */
 @import "./components/j3text.css";
 @import "./components/j3relativetime.css";
 @import "./components/j3splitter.css";
 @import "./components/j3page.css";
 @import "./components/j3pageheader.css";
+@import "./components/j3skiplink.css";
+@import "./components/j3breadcrumbs.css";
 @import "./components/j3commandpalette.css";
 @import "./components/j3tabs.css";
+@import "./components/j3appbar.css";
+@import "./components/j3disclosure.css";
+@import "./components/j3tree.css";
+@import "./components/j3menu.css";
 @import "./components/j3prose.css";
 /* C3 components (C3 coordinator): each in its own @layer j3.components block. */
 @import "./components/j3badge.css";
@@ -62,6 +70,18 @@
 @import "./components/j3stat.css";
 @import "./components/j3statlist.css";
 @import "./components/j3descriptionlist.css";
+@import "./components/j3timeline.css";
+@import "./components/j3board.css";
+@import "./components/j3alert.css";
+@import "./components/j3banner.css";
+@import "./components/j3toast.css";
+@import "./components/j3chart.css";
+@import "./components/j3listrow.css";
+@import "./components/j3activityrow.css";
+@import "./components/j3sparkline.css";
+@import "./components/j3stackbar.css";
+@import "./components/j3gauge.css";
+@import "./components/j3latency.css";
 /* C5 components (C5 coordinator): each in its own @layer j3.components block. */
 @import "./components/j3platformmark.css";
 @import "./components/j3barcodelabel.css";
@@ -69,7 +89,11 @@
 @import "./components/j3code.css";
 @import "./components/j3diffview.css";
 @import "./components/j3terminal.css";
+@import "./components/j3editorsearch.css";
+@import "./components/j3codeeditor.css";
 @import "./components/j3logviewer.css";
 @import "./components/j3jsonviewer.css";
 @import "./components/j3diagnostics.css";
 @import "./components/j3exampleframe.css";
+@import "./components/j3messagebubble.css";
+@import "./components/j3messagelist.css";

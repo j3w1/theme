@@ -1008,7 +1008,7 @@ test.describe("touch", () => {
     await up();
     await press(cdp, under, 30);
     // The first press began on the fading scrim, the second on the trigger.
-    expect(await page.evaluate(() => window.pressTargets)).toEqual(["j3-popover-scrim", await other.getAttribute("class")]);
+    expect(await page.evaluate(() => window.pressTargets)).toEqual(["j3-popover-scrim", await other.locator(":scope > .j3-button-label").getAttribute("class")]);
     await expect(other).toHaveAttribute("aria-expanded", "true");
     await expect.poll(() => isOpen(panelOf(root, "frameless"))).toBe(true);
     const heard = await page.evaluate(() => window.otherEvents);

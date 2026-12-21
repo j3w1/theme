@@ -111,6 +111,12 @@ test("the layered v5 token projection matches the frozen v1.38 bundle", async ()
   // D-069 adds J3Terminal's plain output line and root text colour (A41, value
   // census v14 row 103; docs-site-v1.38.html line 577).
   const d069 = { "--terminal-text": "#f6c1c3" };
+  // D-070, D-071 and D-072 add J3MessageList's typing pill and jump-to-latest
+  // count fill and J3MessageBubble's 55% media scrim (A43, census rows 104-106).
+  const d070 = { "--typing-pill": "var(--wine-100)" };
+  assert.equal(root["--hover"], d070["--typing-pill"]);
+  const d071 = { "--latest-count": "#9e1d1a" };
+  const d072 = { "--media-scrim": "rgb(0 0 0 / 55%)" };
   // D-073 adds the quiet 1 px separator inside components (data displays,
   // finance, viewers and picker popups such as .j3-time-filter-wrap; A45, A49).
   const d073 = { "--data-rule": "var(--wine-300)" };
@@ -119,6 +125,10 @@ test("the layered v5 token projection matches the frozen v1.38 bundle", async ()
   // circular day chips first; A49, docs-site-v1.38.html line 4651).
   const d074 = { "--toggle-rest": "var(--wine-100)" };
   assert.equal(root["--hover"], d074["--toggle-rest"]);
+  // D-075 adds the decorative 1 px outer frame border on compact tool bars such
+  // as J3EditorSearch and J3Toolbar (A72, value census v18 row 109;
+  // docs-site-v1.38.html lines 841 and 769).
+  const d075 = { "--tool-frame": "#1f1212" };
   // D-077 adds J3RemoteFrame's resting 1 px phone bezel border (A92, value
   // census v19 row 110; docs-site-v1.38.html line 2810).
   const d077 = { "--device-bezel": "#5a1714" };
@@ -129,7 +139,10 @@ test("the layered v5 token projection matches the frozen v1.38 bundle", async ()
   // A93, value census v20 rows 112-113; docs-site-v1.38.html line 2511).
   const d079 = { "--explorer-selected": "#4a1010" };
   const d080 = { "--explorer-selected-border": "#b23a32" };
-  for (const name of [...Object.keys(d066), ...Object.keys(d067), ...Object.keys(d068), ...Object.keys(d069), ...Object.keys(d073), ...Object.keys(d074), ...Object.keys(d077), ...Object.keys(d078), ...Object.keys(d079), ...Object.keys(d080)]) {
+  // D-081 adds J3ColorField's pure white colour-model optics (A104, value
+  // census v21 row 114; docs-site-v1.38.html lines 1405, 1406 and 7319).
+  const d081 = { "--optical-white": "#ffffff" };
+  for (const name of [...Object.keys(d066), ...Object.keys(d067), ...Object.keys(d068), ...Object.keys(d069), ...Object.keys(d070), ...Object.keys(d071), ...Object.keys(d072), ...Object.keys(d073), ...Object.keys(d074), ...Object.keys(d075), ...Object.keys(d077), ...Object.keys(d078), ...Object.keys(d079), ...Object.keys(d080), ...Object.keys(d081)]) {
     assert.ok(!Object.hasOwn(root, name), `the frozen bundle does not set ${name}`);
   }
   // D-056 writes the ten frozen px font sizes in rem so they follow the
@@ -140,7 +153,7 @@ test("the layered v5 token projection matches the frozen v1.38 bundle", async ()
     assert.match(root[name], /^\d+(?:\.\d+)?px$/);
     return [name, `${v138Product(rem)}rem`];
   }));
-  const expectedRoot = { ...canonical, ...root, ...d051, ...d053, ...d055, ...d061, ...d057, ...d058, ...d059, ...d060, ...d062, ...d064, ...d065, ...d066, ...d067, ...d068, ...d069, ...d073, ...d074, ...d077, ...d078, ...d079, ...d080 };
+  const expectedRoot = { ...canonical, ...root, ...d051, ...d053, ...d055, ...d061, ...d057, ...d058, ...d059, ...d060, ...d062, ...d064, ...d065, ...d066, ...d067, ...d068, ...d069, ...d070, ...d071, ...d072, ...d073, ...d074, ...d075, ...d077, ...d078, ...d079, ...d080, ...d081 };
   assert.deepEqual(Object.keys(actual).sort(), Object.keys(expectedRoot).sort());
   for (const [name, value] of Object.entries(expectedRoot)) assert.equal(actual[name], value, name);
 

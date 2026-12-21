@@ -112,12 +112,17 @@ test("a native port consumer can resolve aliases, units, the CJK stack and artif
         : name === "color.v5.diff-word-add" ? "D-067"
         : name === "color.v5.diff-word-remove" ? "D-068"
         : name === "color.v5.terminal-text" ? "D-069"
+        : name === "color.v5.typing-pill" ? "D-070"
+        : name === "color.v5.latest-count" ? "D-071"
+        : name === "color.v5.media-scrim" ? "D-072"
         : name === "color.v5.data-rule" ? "D-073"
         : name === "color.v5.toggle-rest" ? "D-074"
+        : name === "color.v5.tool-frame" ? "D-075"
         : name === "color.v5.device-bezel" ? "D-077"
         : name === "color.v5.remote-scrim" ? "D-078"
         : name === "color.v5.explorer-selected" ? "D-079"
         : name === "color.v5.explorer-selected-border" ? "D-080"
+        : name === "color.v5.optical-white" ? "D-081"
         : name.startsWith("color.") ? "D-048" : "D-049";
       assert.equal(token.decisionId, decision, name);
       assert.equal(token.eligibility.action, name.startsWith("color.primitive.") ? "blocked" : "use", name);

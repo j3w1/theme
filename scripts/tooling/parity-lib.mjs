@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { types } from "node:util";
 import { PNG } from "pngjs";
 import { parseAst } from "vite";
 
@@ -31,6 +32,15 @@ export const NOT_COMPARABLE_OVERFLOW = "not comparable (crop exceeds viewport)";
 export const WIDTH_MODES = ["container"];
 // The tool records each side's input facts under this part name, so a description may not list a part by it.
 export const RESERVED_PARTS = ["input"];
+export const MEASURED_STYLE_PROPERTIES = Object.freeze([
+  "padding-top", "padding-right", "padding-bottom", "padding-left",
+  ...["top", "right", "bottom", "left"].flatMap(side => [`border-${side}-width`, `border-${side}-style`, `border-${side}-color`]),
+  "border-top-left-radius", "border-top-right-radius", "border-bottom-right-radius", "border-bottom-left-radius",
+  "outline-style", "outline-width", "outline-color", "outline-offset",
+  "font-family", "font-size", "font-weight", "font-style", "line-height", "color",
+  "background-color", "background-image", "box-shadow", "opacity",
+]);
+const VALUE_ONLY_PROPERTIES = new Set([...MEASURED_STYLE_PROPERTIES, "font-face"]);
 // The kit holder honours the tool's reduced motion (visualOptions.reducedMotion): every transition under the fixture is
 // near zero, so a capture never catches a mid-transition frame, and transitionend still fires.
 export const KIT_MOTION_CSS = "@media (prefers-reduced-motion: reduce) { #parity *, #parity *::before, #parity *::after { " +
@@ -258,6 +268,7 @@ export function snapshotPlainData(root, rootWhere, maxDepth = MAX_DATA_DEPTH) {
   const clone = (value, where, depth) => {
     if (value === undefined || value === null || ["string", "number", "boolean"].includes(typeof value)) return value;
     if (typeof value !== "object") throw new Refusal(`${where} is not plain data`);
+    if (types.isProxy(value)) throw new Refusal(`${where} is not plain data`);
     if (seen.has(value)) throw new Refusal(`${where} is cyclic`);
     if (depth >= maxDepth) throw new Refusal(`${where} exceeds the maximum data depth (${maxDepth})`);
     const array = Array.isArray(value);
@@ -268,11 +279,17 @@ export function snapshotPlainData(root, rootWhere, maxDepth = MAX_DATA_DEPTH) {
     try {
       const keys = Reflect.ownKeys(value);
       if (array) {
-        const out = new Array(value.length);
+        const lenDesc = Object.getOwnPropertyDescriptor(value, "length");
+        if (!lenDesc || !("value" in lenDesc) || typeof lenDesc.value !== "number" ||
+          !Number.isInteger(lenDesc.value) || lenDesc.value < 0 || lenDesc.value > 0xffffffff ||
+          keys.length - 1 !== lenDesc.value) {
+          throw new Refusal(`${where} is not plain data`);
+        }
+        const out = new Array(lenDesc.value);
         for (const key of keys) {
           if (key === "length") continue;
           const at = `${where}[${String(key)}]`;
-          if (typeof key !== "string" || !isArrayIndex(key)) throw new Refusal(`${at} is not plain data`);
+          if (typeof key !== "string" || !isArrayIndex(key) || Number(key) >= lenDesc.value) throw new Refusal(`${at} is not plain data`);
           const desc = Object.getOwnPropertyDescriptor(value, key);
           if (!desc || !("value" in desc) || !desc.enumerable) throw new Refusal(`${at} must be an enumerable plain data property`);
           out[Number(key)] = clone(desc.value, at, depth + 1);
@@ -311,7 +328,7 @@ export async function loadComponent(id, dir = path.join(repoRoot, "packages/ui/t
   return spec;
 }
 
-const plain = value => value !== null && typeof value === "object" && [Object.prototype, null].includes(Object.getPrototypeOf(value));
+const plain = value => value !== null && typeof value === "object" && !types.isProxy(value) && [Object.prototype, null].includes(Object.getPrototypeOf(value));
 
 export function validateComponent(spec, id, options = {}) {
   const strictAllowances = options?.strictAllowances === true;
@@ -322,7 +339,7 @@ export function validateComponent(spec, id, options = {}) {
   if (typeof spec.kit?.fixture !== "string" || !spec.kit.fixture.startsWith("/tests/browser/")) fail("kit.fixture must be in /tests/browser/");
   if (!/^J3[A-Za-z0-9]+$/.test(spec.kit.component ?? "")) fail("kit.component must be a J3 component");
   if (!spec.parts?.root) fail("parts.root is required");
-  const reserved = Object.keys(spec.parts).filter(name => RESERVED_PARTS.includes(name));
+  const reserved = Object.keys(spec.parts).filter(name => RESERVED_PARTS.includes(name.toLowerCase()));
   if (reserved.length) fail(`part name ${reserved.join(", ")} is reserved for the tool's input facts; rename the part`);
   if (spec.kit.width !== undefined && !WIDTH_MODES.includes(spec.kit.width)) fail(`kit.width must be one of ${WIDTH_MODES.join(", ")}`);
   const declared = declaredProps(spec.kit.component);
@@ -894,8 +911,8 @@ export function diffShiftedImages(v138Png, kitPng, shift) {
 const valueMatches = (entry, difference) => entry.part === difference.part && entry.property === difference.property &&
   ["v138", "kit"].every(side => !(side in entry) || entry[side] === difference[side]);
 
-// An A59(a) rectDelta entry matches only an exact unrounded delta on the declared part and rect axis.
-const rectDeltaMatches = (entry, rd) => isRectDeltaEntry(entry) && entry.part === rd.part && entry.property === rd.property &&
+// An A59(a) rectDelta entry matches only an exact unrounded delta on the declared part and rect axis, using a plain non-mixed declaration.
+const rectDeltaMatches = (entry, rd) => isPlainRectDeltaEntry(entry) && entry.part === rd.part && entry.property === rd.property &&
   typeof rd.delta === "number" && Number.isFinite(rd.delta) && rd.delta === entry.rectDelta;
 
 // A pixel entry with profile pins matches only the exact crop sizes, SHA-256s and changed count of that profile. A pin
@@ -957,7 +974,253 @@ export function cropTotalPixels(pixels) {
 const isFractionalMatrixDpr = dpr => typeof dpr === "number" && Number.isFinite(dpr) && DPRS.includes(dpr) && !Number.isInteger(dpr);
 const isIntegerMatrixDpr = dpr => typeof dpr === "number" && Number.isFinite(dpr) && DPRS.includes(dpr) && Number.isInteger(dpr);
 
-/** Validates A59(a) declared rect-delta evidence (exact endpoints, bidirectional diffs/rectDeltas/allowed parity). */
+const tupleKey = (part, property) => JSON.stringify([part, property]);
+const DIFF_KEYS = new Set(["part", "property", "v138", "kit"]);
+const RECT_DELTA_KEYS = new Set(["part", "property", "v138", "kit", "delta"]);
+const VALUE_ALLOWED_KEYS = new Set(["part", "property", "v138", "kit", "ruling"]);
+const RECT_ALLOWED_KEYS = new Set(["part", "property", "v138", "kit", "delta", "ruling"]);
+
+/** True when every own key of obj is a string enumerable plain data property (no symbols, hidden keys, or getters). */
+function hasPlainOwnData(obj) {
+  if (!plain(obj)) return false;
+  for (const key of Reflect.ownKeys(obj)) {
+    if (typeof key !== "string") return false;
+    const desc = Object.getOwnPropertyDescriptor(obj, key);
+    if (!desc || !("value" in desc) || !desc.enumerable) return false;
+  }
+  return true;
+}
+
+const hasOnlyKeys = (obj, allowedKeys) => hasPlainOwnData(obj) && Object.keys(obj).every(key => allowedKeys.has(key));
+const isScalarDiffValue = value => typeof value === "string" || (typeof value === "number" && Number.isFinite(value));
+// Value-only allowances for A117 #4 are restricted to the exact measured style/font properties on non-reserved parts
+// (never rect geometry x/y/width/height, reserved input facts, missing DOM parts, or synthetic markers; a8.1).
+const isEligibleValuePart = part =>
+  typeof part === "string" && Boolean(part.trim()) && !RESERVED_PARTS.includes(part.toLowerCase());
+const isValueDifferenceProperty = prop => typeof prop === "string" && VALUE_ONLY_PROPERTIES.has(prop);
+
+/** Plain non-mixed A59(a) rectDelta declaration (rejects accessors and mixed value/pixel/shift/named keys). */
+function isPlainRectDeltaEntry(entry) {
+  if (!hasPlainOwnData(entry) || !Object.keys(entry).every(k => ALLOW_KEYS.includes(k))) return false;
+  if ("v138" in entry || "kit" in entry || "pixels" in entry || "shift" in entry || "kind" in entry || "scope" in entry) return false;
+  if (typeof entry.ruling !== "string" || !entry.ruling.trim()) return false;
+  if (!isEligibleValuePart(entry.part) || !RECT_PROPERTIES.includes(entry.property)) return false;
+  return typeof entry.rectDelta === "number" && Number.isFinite(entry.rectDelta) && entry.rectDelta !== 0;
+}
+
+/** Plain non-mixed A54 shift declaration (rejects accessors, invalid shifts, and mixed value/pixel/rectDelta/named keys). */
+function isPlainShiftEntry(entry) {
+  if (!hasPlainOwnData(entry) || !Object.keys(entry).every(k => ALLOW_KEYS.includes(k))) return false;
+  if ("part" in entry || "property" in entry || "v138" in entry || "kit" in entry || "pixels" in entry || "rectDelta" in entry || "kind" in entry || "scope" in entry) return false;
+  if (typeof entry.ruling !== "string" || !entry.ruling.trim()) return false;
+  return !parseShift(entry.shift).error;
+}
+
+/**
+ * Classifies and snapshots an allow-list entry by own-key presence and recursive plain-data descriptors BEFORE any
+ * scope lookup. Returns `{ kind, entry }` where `entry` is a frozen plain-data snapshot (or `null` when invalid).
+ * Never invokes getters (top-level or nested) and never throws on revoked proxies or exotic objects (a4.1, a5.3).
+ */
+function classifyAllowEntry(rawEntry) {
+  let snap;
+  try {
+    if (!plain(rawEntry)) return { kind: "invalid", entry: null };
+    snap = snapshotPlainData(rawEntry, "allow");
+  } catch {
+    return { kind: "invalid", entry: null };
+  }
+  if (!Object.keys(snap).every(k => ALLOW_KEYS.includes(k))) return { kind: "invalid", entry: null };
+  if (typeof snap.ruling !== "string" || !snap.ruling.trim()) return { kind: "invalid", entry: null };
+  const hasPixels = Object.hasOwn(snap, "pixels");
+  const hasRectDelta = Object.hasOwn(snap, "rectDelta");
+  const hasShift = Object.hasOwn(snap, "shift");
+  const hasKind = Object.hasOwn(snap, "kind");
+  const hasValueKeys = Object.hasOwn(snap, "part") || Object.hasOwn(snap, "property") || Object.hasOwn(snap, "v138") || Object.hasOwn(snap, "kit");
+  const hasScope = Object.hasOwn(snap, "scope");
+  if (hasKind) {
+    if (snap.kind !== "named" || hasPixels || hasRectDelta || hasShift || hasValueKeys) return { kind: "invalid", entry: null };
+    if (hasScope && (!plain(snap.scope) || !Object.keys(snap.scope).every(k => SCOPE_KEYS.includes(k) && Array.isArray(snap.scope[k])))) {
+      return { kind: "invalid", entry: null };
+    }
+    return { kind: "named", entry: snap };
+  }
+  if (hasScope) return { kind: "invalid", entry: null };
+  if (hasPixels) {
+    if (hasRectDelta || hasShift || hasValueKeys) return { kind: "invalid", entry: null };
+    if (snap.pixels !== true && snap.pixels !== null && (!plain(snap.pixels) || !Object.values(snap.pixels).every(pin => plain(pin)))) {
+      return { kind: "invalid", entry: null };
+    }
+    return { kind: "pixels", entry: snap };
+  }
+  if (hasShift) {
+    if (hasRectDelta || hasValueKeys) return { kind: "invalid", entry: null };
+    return isPlainShiftEntry(snap) ? { kind: "shift", entry: snap } : { kind: "invalid", entry: null };
+  }
+  if (hasRectDelta) {
+    return isPlainRectDeltaEntry(snap) ? { kind: "rectDelta", entry: snap } : { kind: "invalid", entry: null };
+  }
+  return { kind: "value", entry: snap };
+}
+
+/**
+ * Snapshots the allow-list array container once via guarded own-property descriptors before classifying any element,
+ * rejecting Proxy containers (with zero traps invoked), sparse arrays, and non-plain arrays (a5.1, a6.1, a6.2).
+ */
+function snapshotAllowEntries(allow, problems) {
+  let len;
+  let slotDescs;
+  try {
+    if (types.isProxy(allow) || !Array.isArray(allow) || Object.getPrototypeOf(allow) !== Array.prototype) {
+      problems.push("Invalid allow-list container");
+      return [];
+    }
+    const lenDesc = Object.getOwnPropertyDescriptor(allow, "length");
+    if (!lenDesc || !("value" in lenDesc) || typeof lenDesc.value !== "number" ||
+      !Number.isInteger(lenDesc.value) || lenDesc.value < 0 || lenDesc.value > 0xffffffff) {
+      problems.push("Invalid allow-list container");
+      return [];
+    }
+    len = lenDesc.value;
+    let indexCount = 0;
+    for (const key of Reflect.ownKeys(allow)) {
+      if (key === "length") continue;
+      if (typeof key !== "string" || !isArrayIndex(key) || Number(key) >= len) {
+        problems.push("Invalid allow-list container");
+        return [];
+      }
+      indexCount += 1;
+    }
+    if (indexCount !== len) {
+      problems.push("Invalid allow-list container");
+      return [];
+    }
+    slotDescs = new Array(len);
+    for (let i = 0; i < len; i++) {
+      slotDescs[i] = Object.getOwnPropertyDescriptor(allow, String(i));
+    }
+  } catch {
+    problems.push("Invalid allow-list container");
+    return [];
+  }
+  const classified = [];
+  for (let i = 0; i < len; i++) {
+    const desc = slotDescs[i];
+    const item = desc && "value" in desc && desc.enumerable ? classifyAllowEntry(desc.value) : { kind: "invalid", entry: null };
+    classified.push(item);
+    if (item.kind === "invalid") problems.push(`Invalid allow-list entry at index ${i}`);
+  }
+  return classified;
+}
+
+/** Validates equal-rectangle evidence when rectsAllowed is not true (shared by isRasterOnly, A54 shift, and previousSummaryProblem, a5.4). */
+function equalRectsEvidenceProblem(item) {
+  if (!plain(item.facts)) return "facts is missing or invalid";
+  if (item.facts.rectsEqual !== true) return "facts.rectsEqual must be true when rectsAllowed is not true";
+  if (item.rectDeltas !== undefined && (!Array.isArray(item.rectDeltas) || item.rectDeltas.length > 0)) {
+    return "rectDeltas must be empty when rectsAllowed is not true";
+  }
+  if (item.facts.rectDifferences !== undefined && (!Array.isArray(item.facts.rectDifferences) || item.facts.rectDifferences.length > 0)) {
+    return "facts.rectDifferences must be empty when rectsEqual is true";
+  }
+  return null;
+}
+
+/**
+ * Resolves exact A117 #4 ruled value-only entries for a list of value differences on one capture.
+ * Returns { indices, allowed } when every difference has a matching exact A-number ruled value-only entry, else null.
+ */
+function resolveExactRuledValues(differences, allow, kinds, capture) {
+  const indices = [];
+  const allowed = [];
+  for (const difference of differences) {
+    if (!hasOnlyKeys(difference, DIFF_KEYS)) return null;
+    const index = allow.findIndex((entry, i) => kinds[i] === "value" && isExactRuledValueEntry(entry, difference) && applies(entry, capture));
+    if (index < 0) return null;
+    indices.push(index);
+    allowed.push({ ...difference, ruling: allow[index].ruling });
+  }
+  return { indices, allowed };
+}
+
+/**
+ * Analyst A117 #4: true only when an allow-list entry is a plain-data, non-mixed ruled value-only allowance naming
+ * exact part, non-rect property, both v138 and kit values, and an Analyst A-number (used for A48 / D-076 / A54 gates only).
+ */
+function isExactRuledValueEntry(entry, difference) {
+  if (!hasPlainOwnData(entry) || !Object.keys(entry).every(k => ALLOW_KEYS.includes(k))) return false;
+  if ("pixels" in entry || isRectDeltaEntry(entry) || isShiftEntry(entry) || isNamedEntry(entry) || "kind" in entry || "scope" in entry) return false;
+  if (typeof entry.ruling !== "string" || !extractRulings(entry.ruling).length) return false;
+  if (!isEligibleValuePart(entry.part) || !isValueDifferenceProperty(entry.property)) return false;
+  if (!isScalarDiffValue(entry.v138) || !isScalarDiffValue(entry.kit) || entry.v138 === entry.kit) return false;
+  if (entry.property === "font-face" && (String(entry.v138).startsWith("system font") || String(entry.kit).startsWith("system font"))) return false;
+  if (difference === undefined) return true;
+  if (!hasOnlyKeys(difference, DIFF_KEYS)) return false;
+  return entry.part === difference.part && entry.property === difference.property && entry.v138 === difference.v138 && entry.kit === difference.kit;
+}
+
+/**
+ * Validates A117 #4 ruled value-only differences on a capture (for A48 / D-076 / A54 gates only).
+ * Returns null when either zero value differences exist (with facts.valuesEqual === true and empty allowed), or every
+ * value difference is covered 1-to-1 by an exact A-number ruled value-only allowance naming part, non-rect property, v138, kit.
+ */
+function ruledValueDifferencesProblem(item) {
+  if (!plain(item.facts)) return "facts is missing or invalid";
+  const diffs = item.differences === undefined ? [] : item.differences;
+  if (!Array.isArray(diffs)) return "differences must be an array";
+  if (item.facts.valuesEqual !== (diffs.length === 0)) return "facts.valuesEqual contradicts differences";
+  if (item.unexpected !== undefined && (!Array.isArray(item.unexpected) || item.unexpected.length > 0)) {
+    return "unexpected must be empty";
+  }
+  const allowed = item.allowed === undefined ? [] : item.allowed;
+  if (!Array.isArray(allowed)) return "allowed must be an array";
+  if (diffs.length === 0) {
+    if (allowed.length > 0) return "allowed must be empty when there are no value differences";
+    return null;
+  }
+  const diffByKey = new Map();
+  for (const d of diffs) {
+    if (!hasOnlyKeys(d, DIFF_KEYS)) return "differences entries must be plain { part, property, v138, kit } objects";
+    const { part, property, v138, kit } = d;
+    if (!isEligibleValuePart(part) || !isValueDifferenceProperty(property)) {
+      return "differences entries must name an eligible part and measured value-only property";
+    }
+    if (!isScalarDiffValue(v138) || !isScalarDiffValue(kit) || v138 === kit) {
+      return `differences entry ${part}.${property} must have distinct scalar v138 and kit values`;
+    }
+    if (property === "font-face" && (String(v138).startsWith("system font") || String(kit).startsWith("system font"))) {
+      return `differences entry ${part}.${property} cannot ignore a system font difference`;
+    }
+    const key = tupleKey(part, property);
+    if (diffByKey.has(key)) return `differences duplicates ${part}.${property}`;
+    diffByKey.set(key, { part, property, v138, kit });
+  }
+  if (!allowed.length) return "allowed must list the ruled value-only allowances covering differences";
+  const seenAllowed = new Set();
+  for (const a of allowed) {
+    if (!hasOnlyKeys(a, VALUE_ALLOWED_KEYS)) return "allowed entries must be plain value-only { part, property, v138, kit, ruling } objects";
+    const { ruling, part, property, v138, kit } = a;
+    if (typeof part !== "string" || !part || typeof property !== "string" || !property) {
+      return "allowed entries must name part and property";
+    }
+    if (part === "crop" && property === "pixels") return "raster-only capture cannot carry a pixel pin";
+    if (part === "crop" && property === "shift") return "allowed cannot carry a shift entry here";
+    if (!isEligibleValuePart(part) || !isValueDifferenceProperty(property)) return `allowed entry ${part}.${property} is not a value-only allowance`;
+    if (typeof ruling !== "string" || !extractRulings(ruling).length) {
+      return `allowed entry ${part}.${property} ruling must cite an Analyst A-number`;
+    }
+    const key = tupleKey(part, property);
+    if (seenAllowed.has(key)) return `allowed duplicates ${part}.${property}`;
+    const d = diffByKey.get(key);
+    if (!d || v138 !== d.v138 || kit !== d.kit) {
+      return `allowed entry ${part}.${property} does not match differences`;
+    }
+    seenAllowed.add(key);
+  }
+  if (seenAllowed.size !== diffByKey.size) return "allowed does not cover every value difference";
+  return null;
+}
+
+/** Validates A59(a) declared rect-delta evidence (exact endpoints, bidirectional diffs/rectDeltas/allowed parity, plus A117 #4 ruled value-only allowances). */
 function rectDeltaEvidenceProblem(item) {
   if (!plain(item.facts)) return "facts is missing or invalid";
   if (item.facts.rectsEqual !== false) return "facts.rectsEqual must be false when rectsAllowed is true";
@@ -966,7 +1229,7 @@ function rectDeltaEvidenceProblem(item) {
   }
   const factParts = new Set();
   for (const part of item.facts.rectDifferences) {
-    if (typeof part !== "string" || !part) return "facts.rectDifferences must contain non-empty part names";
+    if (!isEligibleValuePart(part)) return "facts.rectDifferences must contain eligible non-reserved part names";
     if (factParts.has(part)) return `facts.rectDifferences duplicates part ${part}`;
     factParts.add(part);
   }
@@ -977,8 +1240,8 @@ function rectDeltaEvidenceProblem(item) {
   const whByKey = new Map();
   const deltaParts = new Set();
   for (const rd of item.rectDeltas) {
-    if (!plain(rd)) return "rectDeltas entries must be plain objects";
-    if (typeof rd.part !== "string" || !rd.part) return "rectDeltas entry missing part";
+    if (!hasOnlyKeys(rd, RECT_DELTA_KEYS)) return "rectDeltas entries must be plain { part, property, v138, kit, delta } objects";
+    if (!isEligibleValuePart(rd.part)) return "rectDeltas entry has missing or reserved part";
     if (!RECT_PROPERTIES.includes(rd.property)) return `rectDeltas entry has invalid property ${rd.property}`;
     if (typeof rd.v138 !== "number" || !Number.isFinite(rd.v138) || typeof rd.kit !== "number" || !Number.isFinite(rd.kit)) {
       return "rectDeltas entries must include finite v138 and kit endpoints";
@@ -989,7 +1252,7 @@ function rectDeltaEvidenceProblem(item) {
     if (rd.kit - rd.v138 !== rd.delta) {
       return `rectDeltas entry ${rd.part}.${rd.property} delta contradicts v138/kit endpoints`;
     }
-    const key = `${rd.part}\0${rd.property}`;
+    const key = tupleKey(rd.part, rd.property);
     if (deltaByKey.has(key)) return `rectDeltas duplicates ${rd.part}.${rd.property}`;
     deltaByKey.set(key, rd);
     deltaParts.add(rd.part);
@@ -1001,71 +1264,109 @@ function rectDeltaEvidenceProblem(item) {
   const diffs = item.differences === undefined ? [] : item.differences;
   if (!Array.isArray(diffs)) return "differences must be an array";
   if (item.facts.valuesEqual !== (diffs.length === 0)) return "facts.valuesEqual contradicts differences";
-  if (diffs.length !== whByKey.size) return "differences must match width/height rectDeltas 1-to-1";
-  const seenDiffKeys = new Set();
+  const seenWhDiffKeys = new Set();
+  const extraValueDiffs = new Map();
   for (const d of diffs) {
-    if (!plain(d)) return "differences entries must be plain objects";
-    if (typeof d.part !== "string" || (d.property !== "width" && d.property !== "height")) {
-      return "raster-only capture with rectsAllowed may only carry width/height value differences";
+    if (!hasOnlyKeys(d, DIFF_KEYS)) return "differences entries must be plain { part, property, v138, kit } objects";
+    const { part, property, v138, kit } = d;
+    if (typeof part !== "string" || !part || typeof property !== "string" || !property) {
+      return "differences entries must name valid part and property";
     }
-    const key = `${d.part}\0${d.property}`;
-    if (seenDiffKeys.has(key)) return `differences duplicates ${d.part}.${d.property}`;
-    seenDiffKeys.add(key);
-    const rd = whByKey.get(key);
-    if (!rd || d.v138 !== rd.v138 || d.kit !== rd.kit) {
-      return `differences entry ${d.part}.${d.property} does not match rectDeltas`;
+    const key = tupleKey(part, property);
+    if (whByKey.has(key)) {
+      if (seenWhDiffKeys.has(key)) return `differences duplicates ${part}.${property}`;
+      seenWhDiffKeys.add(key);
+      const rd = whByKey.get(key);
+      if (v138 !== rd.v138 || kit !== rd.kit) {
+        return `differences entry ${part}.${property} does not match rectDeltas`;
+      }
+    } else {
+      if (!isEligibleValuePart(part) || !isValueDifferenceProperty(property)) {
+        return `differences entry ${part}.${property} is not a declared width/height rectDelta or measured value-only property on an eligible part`;
+      }
+      if (!isScalarDiffValue(v138) || !isScalarDiffValue(kit) || v138 === kit) {
+        return `differences entry ${part}.${property} must have distinct scalar v138 and kit values`;
+      }
+      if (property === "font-face" && (String(v138).startsWith("system font") || String(kit).startsWith("system font"))) {
+        return `differences entry ${part}.${property} cannot ignore a system font difference`;
+      }
+      if (extraValueDiffs.has(key)) return `differences duplicates ${part}.${property}`;
+      extraValueDiffs.set(key, { part, property, v138, kit });
     }
   }
+  if (seenWhDiffKeys.size !== whByKey.size) return "differences must match width/height rectDeltas 1-to-1";
   if (!Array.isArray(item.allowed) || !item.allowed.length) {
     return "allowed must list the declared rect deltas";
   }
   const rectAllowedKeys = new Set();
   const valueAllowedKeys = new Set();
+  const extraValueAllowedKeys = new Set();
   for (const a of item.allowed) {
-    if (!plain(a)) return "allowed entries must be plain objects";
-    if (typeof a.ruling !== "string" || !a.ruling.trim()) return "allowed entries must name a ruling";
-    if (typeof a.part !== "string" || !a.part || typeof a.property !== "string" || !a.property) {
+    if (!hasPlainOwnData(a)) return "allowed entries must be plain data objects";
+    const { ruling, part, property, v138, kit } = a;
+    if (typeof ruling !== "string" || !ruling.trim()) return "allowed entries must name a ruling";
+    if (typeof part !== "string" || !part || typeof property !== "string" || !property) {
       return "allowed entries must name part and property";
     }
-    if (a.part === "crop" && a.property === "pixels") {
+    if (part === "crop" && property === "pixels") {
       return "raster-only capture cannot carry a pixel pin";
     }
-    if (a.property.startsWith("rect.")) {
-      const prop = a.property.slice("rect.".length);
-      if (!RECT_PROPERTIES.includes(prop)) return `allowed entry has invalid rect property ${a.property}`;
-      const key = `${a.part}\0${prop}`;
-      if (rectAllowedKeys.has(key)) return `allowed duplicates ${a.part}.${a.property}`;
+    if (part === "crop" && property === "shift") {
+      return "raster-only capture cannot carry a shift entry";
+    }
+    if (property.startsWith("rect.")) {
+      if (!hasOnlyKeys(a, RECT_ALLOWED_KEYS)) return `allowed entry ${part}.${property} has unexpected or mixed keys`;
+      const prop = property.slice("rect.".length);
+      if (!RECT_PROPERTIES.includes(prop)) return `allowed entry has invalid rect property ${property}`;
+      const key = tupleKey(part, prop);
+      if (rectAllowedKeys.has(key)) return `allowed duplicates ${part}.${property}`;
       const rd = deltaByKey.get(key);
-      if (!rd || a.v138 !== rd.v138 || a.kit !== rd.kit || a.delta !== rd.delta) {
-        return `allowed entry ${a.part}.${a.property} does not match rectDeltas`;
+      if (!rd || v138 !== rd.v138 || kit !== rd.kit || a.delta !== rd.delta) {
+        return `allowed entry ${part}.${property} does not match rectDeltas`;
       }
       rectAllowedKeys.add(key);
-    } else if (a.property === "width" || a.property === "height") {
-      const key = `${a.part}\0${a.property}`;
-      if (valueAllowedKeys.has(key)) return `allowed duplicates ${a.part}.${a.property}`;
+    } else if (whByKey.has(tupleKey(part, property))) {
+      if (!hasOnlyKeys(a, VALUE_ALLOWED_KEYS)) return `allowed entry ${part}.${property} has unexpected or mixed keys`;
+      const key = tupleKey(part, property);
+      if (valueAllowedKeys.has(key)) return `allowed duplicates ${part}.${property}`;
       const rd = whByKey.get(key);
-      if (!rd || a.v138 !== rd.v138 || a.kit !== rd.kit) {
-        return `allowed entry ${a.part}.${a.property} does not match differences`;
+      if (v138 !== rd.v138 || kit !== rd.kit) {
+        return `allowed entry ${part}.${property} does not match differences`;
       }
       valueAllowedKeys.add(key);
+    } else if (extraValueDiffs.has(tupleKey(part, property))) {
+      if (!hasOnlyKeys(a, VALUE_ALLOWED_KEYS)) return `allowed entry ${part}.${property} has unexpected or mixed keys`;
+      const key = tupleKey(part, property);
+      if (!extractRulings(ruling).length) {
+        return `allowed entry ${part}.${property} ruling must cite an Analyst A-number`;
+      }
+      if (extraValueAllowedKeys.has(key)) return `allowed duplicates ${part}.${property}`;
+      const d = extraValueDiffs.get(key);
+      if (v138 !== d.v138 || kit !== d.kit) {
+        return `allowed entry ${part}.${property} does not match differences`;
+      }
+      extraValueAllowedKeys.add(key);
     } else {
-      return `allowed entry ${a.part}.${a.property} is not a declared rect delta`;
+      return `allowed entry ${part}.${property} is not a declared rect delta or ruled value difference`;
     }
   }
   if (rectAllowedKeys.size !== deltaByKey.size) return "allowed does not cover every rectDelta";
   if (valueAllowedKeys.size !== whByKey.size) return "allowed does not cover every width/height difference";
+  if (extraValueAllowedKeys.size !== extraValueDiffs.size) return "allowed does not cover every ruled value difference";
   return null;
 }
 
 /**
- * Analyst A48 + A55.1 + A59(a) + A74 (D-076): raster-only status. Passes only when ALL hold:
- * - Fractional matrix DPR (1.25, 1.5; A48 / A55.1 / A59a):
- *   (1) valuesEqual AND rectsEqual for every measured part (zero value differences), OR (A59a) rectsAllowed === true
- *       with exact declared rectDelta allowances covering every rectDelta and matching width/height difference;
+ * Analyst A48 + A55.1 + A59(a) + A74 (D-076) + A117 #4: raster-only status. Passes only when ALL hold:
+ * - Fractional matrix DPR (1.25, 1.5; A48 / A55.1 / A59a / A117 #4):
+ *   (1) rectsEqual for every measured part and every value difference (if any) is covered by an exact A-number ruled
+ *       value-only allowance (A117 #4), OR (A59a) rectsAllowed === true with exact declared rectDelta allowances
+ *       covering every rectDelta and matching width/height difference (plus any A117 #4 ruled value-only allowances);
  *   (2) changed pixels > 0, >= non-overlap area, valid maxChannelDelta in 1..255 (255 when non-overlap > 0),
  *       <= 1 % of capture, AND (unless declared scrollLayer: true per A55.1) <= 2,000 px.
- * - Integer matrix DPR (1, 2; A74 / D-076):
- *   (1) valuesEqual AND rectsEqual for every measured part (zero value differences, rectsAllowed never applies);
+ * - Integer matrix DPR (1, 2; A74 / D-076 / A117 #4):
+ *   (1) rectsEqual for every measured part (rectsAllowed never applies) and every value difference (if any) is covered
+ *       by an exact A-number ruled value-only allowance (A117 #4);
  *   (2) same crop size (nonOverlap === 0), changed pixels > 0, and every changed pixel differs by at most 1 on every
  *       channel (maxChannelDelta === 1; delta 2-3 stays an exact A26.2 pin);
  *   (3) changed pixels <= 1 % of capture AND <= 2,000 px (scrollLayer does not lift the 2,000 px cap at integer DPR).
@@ -1080,8 +1381,8 @@ export function isRasterOnly(capture) {
   if (!Array.isArray(diffs)) return false;
   if (integer) {
     if (capture.rectsAllowed === true) return false;
-    if (diffs.length > 0) return false;
-    if (capture.facts?.valuesEqual !== true || capture.facts?.rectsEqual !== true) return false;
+    if (equalRectsEvidenceProblem(capture)) return false;
+    if (ruledValueDifferencesProblem(capture)) return false;
     const changed = capture.pixels?.changed ?? 0;
     const bounds = cropPixelBounds(capture.pixels);
     if (!bounds || bounds.nonOverlap !== 0 || !Number.isSafeInteger(changed) || changed <= 0) return false;
@@ -1094,8 +1395,8 @@ export function isRasterOnly(capture) {
     if (capture.unexpected !== undefined && (!Array.isArray(capture.unexpected) || capture.unexpected.length > 0)) return false;
     if (rectDeltaEvidenceProblem(capture)) return false;
   } else {
-    if (diffs.length > 0) return false;
-    if (capture.facts?.valuesEqual !== true || capture.facts?.rectsEqual !== true) return false;
+    if (equalRectsEvidenceProblem(capture)) return false;
+    if (ruledValueDifferencesProblem(capture)) return false;
   }
   const changed = capture.pixels?.changed ?? 0;
   const bounds = cropPixelBounds(capture.pixels);
@@ -1118,6 +1419,9 @@ export function judge(captures, allow, statesRun, options = {}) {
   const used = new Set();
   const usedPins = new Set();
   const problems = [];
+  const classified = snapshotAllowEntries(allow, problems);
+  const kinds = classified.map(item => item.kind);
+  const safeAllow = classified.map(item => item.entry);
   for (const capture of captures) {
     capture.unexpected = [];
     capture.allowed = [];
@@ -1136,13 +1440,18 @@ export function judge(captures, allow, statesRun, options = {}) {
       capture.pass = false;
       continue;
     }
+    const matchedValues = [];
     for (const difference of capture.differences) {
-      const index = allow.findIndex(entry => !entry.pixels && !isRectDeltaEntry(entry) && !isShiftEntry(entry) && !isNamedEntry(entry) && applies(entry, capture) && valueMatches(entry, difference));
+      const index = safeAllow.findIndex((entry, i) => kinds[i] === "value" && applies(entry, capture) && valueMatches(entry, difference));
       if (index < 0) capture.unexpected.push(difference);
-      else { used.add(index); capture.allowed.push({ ...difference, ruling: allow[index].ruling }); }
+      else {
+        matchedValues.push({ difference, index, key: tupleKey(difference.part, difference.property) });
+        capture.allowed.push({ ...difference, ruling: safeAllow[index].ruling });
+      }
     }
+    let committedValueIndices = matchedValues.map(m => m.index);
     if (capture.pixels.changed) {
-      const index = allow.findIndex(entry => entry.pixels && applies(entry, capture) && pixelMatches(entry, capture));
+      const index = safeAllow.findIndex((entry, i) => kinds[i] === "pixels" && entry.pixels && applies(entry, capture) && pixelMatches(entry, capture));
       const difference = {
         part: "crop", property: "pixels", v138: capture.pixels.v138Size, kit: capture.pixels.kitSize, changed: capture.pixels.changed,
         ...(capture.pixels.v138Sha256 ? { v138Sha256: capture.pixels.v138Sha256 } : {}),
@@ -1150,8 +1459,8 @@ export function judge(captures, allow, statesRun, options = {}) {
         ...(capture.pixels.maxChannelDelta !== undefined ? { maxChannelDelta: capture.pixels.maxChannelDelta } : {}),
       };
       const shiftIndices = [];
-      for (let i = 0; i < allow.length; i++) {
-        if (isShiftEntry(allow[i]) && applies(allow[i], capture)) shiftIndices.push(i);
+      for (let i = 0; i < safeAllow.length; i++) {
+        if (kinds[i] === "shift" && applies(safeAllow[i], capture)) shiftIndices.push(i);
       }
       if (shiftIndices.length > 0) {
         // A54: declared 1-device-pixel shift compare runs before pixel pins (a pin cannot bypass a shift declaration),
@@ -1161,10 +1470,13 @@ export function judge(captures, allow, statesRun, options = {}) {
         const callShiftCache = new Map();
         const passedShifts = [];
         let allShiftsPassed = true;
+        const resolvedValues = capture.unexpected.length === 0 ? resolveExactRuledValues(capture.differences, safeAllow, kinds, capture) : null;
+        const cleanGeometry = capture.unexpected.length === 0 && Boolean(resolvedValues) &&
+          equalRectsEvidenceProblem(capture) === null &&
+          ruledValueDifferencesProblem({ ...capture, allowed: resolvedValues.allowed }) === null;
         for (const sIdx of shiftIndices) {
-          const entry = allow[sIdx];
-          const shiftDesc = Object.getOwnPropertyDescriptor(entry, "shift");
-          const parsedShift = shiftDesc && "value" in shiftDesc && shiftDesc.enumerable ? parseShift(shiftDesc.value) : { error: "invalid shift" };
+          const entry = safeAllow[sIdx];
+          const parsedShift = parseShift(entry.shift);
           if (parsedShift.error) {
             allShiftsPassed = false;
             continue;
@@ -1189,8 +1501,6 @@ export function judge(captures, allow, statesRun, options = {}) {
             missingImages: !res,
             pass: false,
           };
-          const cleanGeometry = capture.unexpected.length === 0 && capture.differences.length === 0 &&
-            capture.facts?.valuesEqual === true && capture.facts?.rectsEqual === true;
           const exactZero = Number.isSafeInteger(capture.pixels.changed) && capture.pixels.changed > 0 &&
             Boolean(res) && !res.sizeMismatch && expectedOverlap > 0 && res.comparedPixels === expectedOverlap &&
             res.changed === 0 && res.maxChannelDelta === 0 &&
@@ -1204,6 +1514,8 @@ export function judge(captures, allow, statesRun, options = {}) {
           capture.shiftAttempts.push(attempt);
         }
         if (allShiftsPassed && passedShifts.length === shiftIndices.length) {
+          capture.allowed = [...resolvedValues.allowed];
+          committedValueIndices = resolvedValues.indices;
           for (const { sIdx, entry, dx, dy, comparedPixels } of passedShifts) {
             used.add(sIdx);
             capture.allowed.push({
@@ -1229,87 +1541,113 @@ export function judge(captures, allow, statesRun, options = {}) {
       } else if (index >= 0) {
         used.add(index);
         usedPins.add(`${index} ${profileName(capture.profile)}`);
-        capture.allowed.push({ ...difference, ruling: allow[index].ruling });
-      } else if (capture.unexpected.length === 0 && isRasterOnly(capture)) {
-        capture.rasterOnly = true;
-        const total = cropTotalPixels(capture.pixels);
-        capture.pixels.totalPixels = total;
-        capture.pixels.changedPercent = Number(((capture.pixels.changed / total) * 100).toFixed(4));
+        capture.allowed.push({ ...difference, ruling: safeAllow[index].ruling });
       } else {
-        // A59(a): fractional-DPR raster-only with declared exact rectDelta allowances (never on integer DPR or pixel-pinned captures).
-        let promoted = false;
-        if (isFractionalMatrixDpr(capture.profile?.dpr) && capture.facts?.rectsEqual === false &&
-          Array.isArray(capture.rectDeltas) && capture.rectDeltas.length > 0) {
-          const matchedEntries = new Map();
-          const matchedIndices = [];
-          let allDeltasAllowed = true;
-          for (const rd of capture.rectDeltas) {
-            const rIdx = allow.findIndex(entry => isRectDeltaEntry(entry) && applies(entry, capture) && rectDeltaMatches(entry, rd));
-            if (rIdx < 0) { allDeltasAllowed = false; break; }
-            matchedIndices.push(rIdx);
-            matchedEntries.set(`${rd.part}\0${rd.property}`, allow[rIdx]);
-          }
-          if (allDeltasAllowed) {
-            const candidateAllowed = [...capture.allowed];
-            let allDiffsCovered = true;
-            for (const diff of capture.unexpected) {
-              const entry = (diff.property === "width" || diff.property === "height") ?
-                matchedEntries.get(`${diff.part}\0${diff.property}`) : null;
-              if (!entry) { allDiffsCovered = false; break; }
-              candidateAllowed.push({ ...diff, ruling: entry.ruling });
+        const resolvedRasterValues = capture.unexpected.length === 0 ? resolveExactRuledValues(capture.differences, safeAllow, kinds, capture) : null;
+        if (resolvedRasterValues && isRasterOnly({ ...capture, allowed: resolvedRasterValues.allowed })) {
+          capture.allowed = resolvedRasterValues.allowed;
+          committedValueIndices = resolvedRasterValues.indices;
+          capture.rasterOnly = true;
+          const total = cropTotalPixels(capture.pixels);
+          capture.pixels.totalPixels = total;
+          capture.pixels.changedPercent = Number(((capture.pixels.changed / total) * 100).toFixed(4));
+        } else {
+          // A59(a): fractional-DPR raster-only with declared exact rectDelta allowances (never on integer DPR or pixel-pinned captures).
+          let promoted = false;
+          if (isFractionalMatrixDpr(capture.profile?.dpr) && capture.facts?.rectsEqual === false &&
+            Array.isArray(capture.rectDeltas) && capture.rectDeltas.length > 0) {
+            const matchedEntries = new Map();
+            const matchedIndices = [];
+            let allDeltasAllowed = true;
+            for (const rd of capture.rectDeltas) {
+              const rIdx = safeAllow.findIndex((entry, i) => kinds[i] === "rectDelta" && rectDeltaMatches(entry, rd) && applies(entry, capture));
+              if (rIdx < 0) { allDeltasAllowed = false; break; }
+              matchedIndices.push(rIdx);
+              matchedEntries.set(tupleKey(rd.part, rd.property), safeAllow[rIdx]);
             }
-            if (allDiffsCovered) {
-              for (const rd of capture.rectDeltas) {
-                const entry = matchedEntries.get(`${rd.part}\0${rd.property}`);
-                candidateAllowed.push({
-                  part: rd.part, property: `rect.${rd.property}`,
-                  v138: rd.v138, kit: rd.kit, delta: rd.delta, ruling: entry.ruling,
-                });
+            if (allDeltasAllowed) {
+              const candidateAllowed = [];
+              const candidateValueIndices = [];
+              let extraAllowedValid = true;
+              for (const m of matchedValues) {
+                const isDeclaredWh = (m.difference.property === "width" || m.difference.property === "height") && matchedEntries.has(m.key);
+                if (isDeclaredWh) {
+                  candidateAllowed.push({ ...m.difference, ruling: safeAllow[m.index].ruling });
+                  candidateValueIndices.push(m.index);
+                } else {
+                  const exactResolved = resolveExactRuledValues([m.difference], safeAllow, kinds, capture);
+                  if (!exactResolved) { extraAllowedValid = false; break; }
+                  candidateAllowed.push(exactResolved.allowed[0]);
+                  candidateValueIndices.push(exactResolved.indices[0]);
+                }
               }
-              if (isRasterOnly({ ...capture, rectsAllowed: true, allowed: candidateAllowed, unexpected: [] })) {
-                for (const rIdx of matchedIndices) used.add(rIdx);
-                capture.unexpected = [];
-                capture.allowed = candidateAllowed;
-                capture.rectsAllowed = true;
-                capture.rasterOnly = true;
-                const total = cropTotalPixels(capture.pixels);
-                capture.pixels.totalPixels = total;
-                capture.pixels.changedPercent = Number(((capture.pixels.changed / total) * 100).toFixed(4));
-                promoted = true;
+              if (extraAllowedValid) {
+                let allDiffsCovered = true;
+                for (const diff of capture.unexpected) {
+                  const entry = (diff.property === "width" || diff.property === "height") ?
+                    matchedEntries.get(tupleKey(diff.part, diff.property)) : null;
+                  if (!entry) { allDiffsCovered = false; break; }
+                  candidateAllowed.push({ ...diff, ruling: entry.ruling });
+                }
+                if (allDiffsCovered) {
+                  for (const rd of capture.rectDeltas) {
+                    const entry = matchedEntries.get(tupleKey(rd.part, rd.property));
+                    candidateAllowed.push({
+                      part: rd.part, property: `rect.${rd.property}`,
+                      v138: rd.v138, kit: rd.kit, delta: rd.delta, ruling: entry.ruling,
+                    });
+                  }
+                  if (isRasterOnly({ ...capture, rectsAllowed: true, allowed: candidateAllowed, unexpected: [] })) {
+                    for (const rIdx of matchedIndices) used.add(rIdx);
+                    capture.unexpected = [];
+                    capture.allowed = candidateAllowed;
+                    committedValueIndices = candidateValueIndices;
+                    capture.rectsAllowed = true;
+                    capture.rasterOnly = true;
+                    const total = cropTotalPixels(capture.pixels);
+                    capture.pixels.totalPixels = total;
+                    capture.pixels.changedPercent = Number(((capture.pixels.changed / total) * 100).toFixed(4));
+                    promoted = true;
+                  }
+                }
               }
             }
           }
+          if (!promoted) capture.unexpected.push(difference);
         }
-        if (!promoted) capture.unexpected.push(difference);
       }
     }
+    for (const vIdx of committedValueIndices) used.add(vIdx);
     capture.pass = capture.unexpected.length === 0;
     capture.status = !capture.pass ? "FAIL" : capture.rasterOnly ? "raster-only" : "pass";
   }
-  const pinned = entry => typeof entry.pixels === "object" && entry.pixels !== null;
+  const pinned = (entry, kind) => kind === "pixels" && typeof entry.pixels === "object" && entry.pixels !== null;
   const hasProfileScope = entry =>
     entry.width !== undefined || entry.dpr !== undefined || entry.scale !== undefined || entry.touch !== undefined;
-  const exercised = entry => {
+  const exercised = (entry, kind) => {
+    if (kind === "invalid") return false;
     if (entry.state && entry.state !== "*" && !statesRun.includes(entry.state)) return false;
     if (entry.scope?.states && !entry.scope.states.some(s => statesRun.includes(s))) return false;
-    if (isRectDeltaEntry(entry)) {
+    if (kind === "rectDelta") {
       return captures.some(capture => !capture.error && !capture.notComparable &&
         isFractionalMatrixDpr(capture.profile?.dpr) && applies(entry, capture));
     }
-    if (isShiftEntry(entry)) {
+    if (kind === "shift") {
       return captures.some(capture => !capture.error && !capture.notComparable && applies(entry, capture));
     }
-    if (entry.scope || (!pinned(entry) && hasProfileScope(entry))) {
+    if (entry.scope || (!pinned(entry, kind) && hasProfileScope(entry))) {
       return captures.some(capture => !capture.error && !capture.notComparable && applies(entry, capture));
     }
     return true;
   };
-  const stale = allow.filter((entry, index) => !used.has(index) && exercised(entry) && !pinned(entry) && !isShiftEntry(entry) && !isNamedEntry(entry));
+  const stale = safeAllow.filter((entry, index) => kinds[index] !== "invalid" && !used.has(index) && exercised(entry, kinds[index]) && !pinned(entry, kinds[index]) && kinds[index] !== "shift" && kinds[index] !== "named");
   if (!captures.length) problems.push("Zero specimens were captured");
   else if (captures.every(capture => Boolean(capture.notComparable))) problems.push("Zero comparable specimens were captured");
   for (const entry of stale) problems.push(`Stale allow-list entry: "${entry.ruling}" matched no difference`);
-  allow.forEach((entry, index) => {
-    if (isShiftEntry(entry)) {
+  safeAllow.forEach((entry, index) => {
+    const kind = kinds[index];
+    if (kind === "invalid") return;
+    if (kind === "shift") {
       let reportedStale = false;
       for (const capture of captures) {
         if (!applies(entry, capture)) continue;
@@ -1323,13 +1661,13 @@ export function judge(captures, allow, statesRun, options = {}) {
           problems.push(`Stale allow-list entry: "${entry.ruling}" matched no difference at ${capture.state} ${profileName(capture.profile)}`);
         }
       }
-      if (!used.has(index) && exercised(entry) && !reportedStale) {
+      if (!used.has(index) && exercised(entry, kind) && !reportedStale) {
         stale.push(entry);
         problems.push(`Stale allow-list entry: "${entry.ruling}" matched no difference`);
       }
       return;
     }
-    if (!pinned(entry) || !exercised(entry)) return;
+    if (!pinned(entry, kind) || !exercised(entry, kind)) return;
     for (const name of Object.keys(entry.pixels)) {
       const notComp = captures.some(capture => Boolean(capture.notComparable) && profileName(capture.profile) === name && applies(entry, capture));
       if (notComp) {
@@ -1428,21 +1766,10 @@ function previousSummaryProblem(parsed) {
         const rectErr = rectDeltaEvidenceProblem(item);
         if (rectErr) return `captures[${i}]: ${rectErr}`;
       } else {
-        if (item.allowed !== undefined && (!Array.isArray(item.allowed) || item.allowed.length > 0)) {
-          return `captures[${i}].allowed must be empty on a raster-only capture`;
-        }
-        if (item.differences !== undefined && (!Array.isArray(item.differences) || item.differences.length > 0)) {
-          return `captures[${i}].differences must be empty on a raster-only capture`;
-        }
-        if (item.rectDeltas !== undefined && (!Array.isArray(item.rectDeltas) || item.rectDeltas.length > 0)) {
-          return `captures[${i}].rectDeltas must be empty when rectsAllowed is not true`;
-        }
-        if (item.facts.valuesEqual !== true || item.facts.rectsEqual !== true) {
-          return `captures[${i}].facts must have valuesEqual: true and rectsEqual: true`;
-        }
-        if (item.facts.rectDifferences !== undefined && (!Array.isArray(item.facts.rectDifferences) || item.facts.rectDifferences.length > 0)) {
-          return `captures[${i}].facts.rectDifferences must be empty when rectsEqual is true`;
-        }
+        const eqRectErr = equalRectsEvidenceProblem(item);
+        if (eqRectErr) return `captures[${i}]: ${eqRectErr}`;
+        const valErr = ruledValueDifferencesProblem(item);
+        if (valErr) return `captures[${i}]: ${valErr}`;
       }
       if (item.pass !== undefined && item.pass !== true) return `captures[${i}].pass must be true`;
       if (item.unexpected !== undefined && (!Array.isArray(item.unexpected) || item.unexpected.length > 0)) {
@@ -1483,10 +1810,19 @@ export function summarizeRasterOnly(captures, { componentId, browser, previous, 
   let previousCount = 0;
   let previousTotalChanged = 0;
   if (previous) {
-    const prevProblem = previousSummaryProblem(previous);
-    const prevBrowser = previous?.environment?.browser;
-    if (previous?.component && componentId && previous.component !== componentId) {
-      comparisonNote = `previous run was for ${previous.component}, not ${componentId}`;
+    let prevSnap = null;
+    let prevProblem = null;
+    try {
+      prevSnap = snapshotPlainData(previous, "previous");
+      prevProblem = previousSummaryProblem(prevSnap);
+    } catch (error) {
+      prevProblem = error.message;
+    }
+    const prevBrowser = prevSnap?.environment?.browser;
+    if (prevSnap?.component && componentId && prevSnap.component !== componentId) {
+      comparisonNote = `previous run was for ${prevSnap.component}, not ${componentId}`;
+    } else if (!prevSnap) {
+      comparisonNote = `previous run summary is invalid (${prevProblem})`;
     } else if (!browser || !prevBrowser) {
       comparisonNote = "previous or current run has no recorded Chromium version";
     } else if (prevBrowser !== browser) {
@@ -1499,8 +1835,8 @@ export function summarizeRasterOnly(captures, { componentId, browser, previous, 
       const currentCoverage = new Set(captures.map(c => `${c.state}::${profileName(c.profile)}`));
       const prevCoverage = new Set();
       const prevUnprofiledStates = new Set();
-      let prevAllProfiled = previous.captures.length > 0;
-      for (const prev of previous.captures) {
+      let prevAllProfiled = prevSnap.captures.length > 0;
+      for (const prev of prevSnap.captures) {
         const parsedProfile = prev.profile === undefined ? null : parseSavedProfile(prev.profile);
         if (parsedProfile) prevCoverage.add(`${prev.state}::${parsedProfile.name}`);
         else { prevAllProfiled = false; prevUnprofiledStates.add(prev.state); }
@@ -1519,9 +1855,9 @@ export function summarizeRasterOnly(captures, { componentId, browser, previous, 
         coverageChanged = prevCoverage.size !== currentCoverage.size || [...currentCoverage].some(key => !prevCoverage.has(key));
       } else if ([...prevCoverage].some(key => !currentCoverage.has(key)) || [...prevUnprofiledStates].some(state => !currentStates.has(state))) {
         coverageChanged = true;
-      } else if (matrix && typeof previous.matrix === "string") {
-        coverageChanged = previous.matrix !== matrix;
-      } else if (previous.captures.length === 0) {
+      } else if (matrix && typeof prevSnap.matrix === "string") {
+        coverageChanged = prevSnap.matrix !== matrix;
+      } else if (prevSnap.captures.length === 0) {
         coverageChanged = false;
       } else {
         coverageChanged = null;
