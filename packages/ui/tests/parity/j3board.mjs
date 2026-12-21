@@ -35,7 +35,9 @@ const A71_TOUCH_SCROLLBAR =
 const A48_AT_CAPACITY_FRACTIONAL =
   "Analyst A48 + A50 (A15 + A25): fractional-DPR (1.25) anti-aliasing differences (<= 31 px, < 0.02 %, all rects equal) that cannot auto-promote to A48 raster-only because allowed A50 root.line-height sets valuesEqual=false";
 const A48_A74_READ_ONLY_RASTER =
-  "Analyst A48 + A74 (D-076) + A50 (A15 + A25): equal-rect raster differences on read-only (30 fractional-DPR 1.25/1.5 captures <= 548 px and 15 integer-DPR maxChannelDelta=1 disabled-opacity compositing edges <= 0.44 %) that cannot auto-promote because allowed A50 root.line-height sets valuesEqual=false";
+  "Analyst A48 + A74 (D-076) + A50 (A15 + A25): equal-rect raster differences on read-only (30 fractional-DPR 1.25/1.5 captures <= 548 px and 14 integer-DPR maxChannelDelta=1 disabled-opacity compositing edges <= 508 px, all <= 2,000 px per D-076) that cannot auto-promote because allowed A50 root.line-height sets valuesEqual=false";
+const A100_A26_2_READ_ONLY_BORDER =
+  "Analyst A100 / A26.2 (permanent exact pin, not a D-076 stretch): equal-rect read-only w412-dpr2-s2 capture (732x634, changed 2,032 px = 0.4378 %, maxChannelDelta 1 <= 3) pinned under A26.2 where opacity 0.38 compositing of disabled J3Button horizontal borders rounds by 1/255 across four device-px rows (maxChannelDelta recorded here rather than as a pin key because allowed A50 root.line-height sets valuesEqual=false)";
 
 export default {
   id: "j3board",
@@ -189,7 +191,6 @@ export default {
         "w412-dpr1.5-s2": {"v138Size":"549x476","kitSize":"549x476","v138Sha256":"8d553ee15524322c91acd7f8b6a74a8d860b27b712dcda6a001fda5acf5db786","kitSha256":"a536de57982bf8fe60d64c25d30d3399535e8c0a3680b08401acf1791c294ed7","changed":508},
         "w412-dpr2-s1": {"v138Size":"732x366","kitSize":"732x366","v138Sha256":"68bbbf4f5a1c42e9cde4bc361edad651975ebcbdc5fa29bd4a2c79d4a9bbfc00","kitSha256":"0d79cabdb3b93a2e64a4a755f9d7bb069e61ad388f2f3ee107df404c8b479db5","changed":508},
         "w412-dpr2-s1.3": {"v138Size":"732x426","kitSize":"732x426","v138Sha256":"ab04d0a80f141b9886ce7f131b3e0e3aeefc8b855d4aaffbc71113364cd33c3f","kitSha256":"85735630e016c18951e109202369c89546621c087edc8472c867cdbd76cf4c52","changed":508},
-        "w412-dpr2-s2": {"v138Size":"732x634","kitSize":"732x634","v138Sha256":"045c5af0ec0b985a58b75225ee19d39057818c700c0639acda5c19204ce3fdf1","kitSha256":"ccf5f6e702ddfd8e2d3a074b0b897672446efb77af8348ede9d4b0c5f70e8796","changed":2032},
         "w412-touch-dpr1.25-s0.8": {"v138Size":"463x215","kitSize":"463x215","v138Sha256":"1f2664d193865da13dfd1c7a3129be0b96c43283a89f685f6ca359b5af394fe4","kitSha256":"6c75757da3b52c3273416685b39c2658bf3a34bc01c691bfeb2c8a857f2a41ea","changed":25},
         "w412-touch-dpr1.25-s1": {"v138Size":"463x239","kitSize":"463x239","v138Sha256":"325888c70bcb2c536c7d900b35783d482735b6f8734e29a543aaf7b67f08eb1b","kitSha256":"87b2c416172ece4ba6f63bc989e5014cfc415661fb50642c1957a45e5ea83086","changed":24},
         "w412-touch-dpr1.25-s1.15": {"v138Size":"463x258","kitSize":"463x258","v138Sha256":"15312ef5a3dcd377875230fff6d684fe9a3d25acc6434c541abfcd9972241805","kitSha256":"0fca4ad54cc6cac2a0b4e4935ca7ad10af0216c9123ead1c6b8c5f8573fe0c1a","changed":12},
@@ -202,6 +203,17 @@ export default {
         "w412-touch-dpr1.5-s2": {"v138Size":"555x596","kitSize":"555x596","v138Sha256":"a81e9eb781b054b1f4df5e4b6266099e8486fa4ca0836ff9165be229c33d0182","kitSha256":"9f9483856762f58a52b5bb0d120c102dee51765befdcf86e7c11dae10bfc72c9","changed":132},
         "w412-touch-dpr2-s1.15": {"v138Size":"740x412","kitSize":"740x412","v138Sha256":"d967baf2276757fdaa8c3cf3a8f84acdfef90d3149380552d0d7541802a5d142","kitSha256":"358de9394c88330afa93217857ff6d40168a019acbf72e1c08ae75dc479dea95","changed":416},
         "w412-touch-dpr2-s1.3": {"v138Size":"740x442","kitSize":"740x442","v138Sha256":"07509eda23aa52e195ce34d3d91fc1f2b30ff84e8f35bead4fcc070923d68e7b","kitSha256":"a5f90d964e70b6bdbd7d2452c0fb84d8ac20309b1f74abf04944f7d66f83193b","changed":376},
+      },
+    },
+    {
+      id: "a100-read-only-w412-dpr2-s2-disabled-border-pin",
+      ruling: A100_A26_2_READ_ONLY_BORDER,
+      cause:
+        "A100: opacity 0.38 compositing of the disabled J3Button borders rounds by 1/255 (four device-px rows).",
+      removalTrigger: "permanent",
+      state: "read-only",
+      pixels: {
+        "w412-dpr2-s2": {"v138Size":"732x634","kitSize":"732x634","v138Sha256":"045c5af0ec0b985a58b75225ee19d39057818c700c0639acda5c19204ce3fdf1","kitSha256":"ccf5f6e702ddfd8e2d3a074b0b897672446efb77af8348ede9d4b0c5f70e8796","changed":2032},
       },
     },
   ],
