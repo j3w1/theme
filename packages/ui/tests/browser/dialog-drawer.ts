@@ -336,6 +336,7 @@ createApp(() => [
   __setBusySubmitting?: (v: boolean) => void;
   __setBusyFormActive?: (v: boolean) => void;
   __closeBusyFormFromParent?: () => void;
+  __isBusyFormOpen?: () => boolean;
 }).__setBusySubmitting = (v: boolean) => {
   busySubmitting.value = v;
 };
@@ -345,3 +346,4 @@ createApp(() => [
 (window as unknown as { __closeBusyFormFromParent?: () => void }).__closeBusyFormFromParent = () => {
   openBusyFormDialog.value = false;
 };
+(window as unknown as { __isBusyFormOpen?: () => boolean }).__isBusyFormOpen = () => openBusyFormDialog.value;

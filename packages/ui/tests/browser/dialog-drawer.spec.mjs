@@ -767,7 +767,9 @@ test("J3Dialog satisfies a5 findings 2-5 in Chromium: nonempty fallback name, li
   await page.evaluate(() => window.__setBusyFormActive(false));
   await busyFormDlg.locator("#live-method-dialog-submit").click();
   await expect(busyFormDlg).toBeHidden();
-  expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe("");
+  // HTML spec queues the native `close` event as a task after removing [open] synchronously.
+  await expect.poll(() => page.evaluate(() => document.documentElement.style.overflow)).toBe("");
+  expect(await page.evaluate(() => window.__isBusyFormOpen?.())).toBe(false);
 
   // Finding 5: scroll lock preserves inline !important priority over html { overflow: clip !important }.
   await page.evaluate(() => {
