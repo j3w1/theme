@@ -14,7 +14,9 @@ import {
   reportCoreGzipSize,
   reportStylesGzipSize,
   STYLES_STAR16_TARGET_BYTES,
+  SUBPATH_EXPORTS,
 } from "../scripts/verify-clean-install.mjs";
+import { focusRings } from "../packages/ui/src/metadata/focus.ts";
 
 test("whole-entry core JS size report prints bytes and delta (with clean-checkout baseline fallback) without gating even above 60 KiB (A46)", () => {
   const tmpDir = mkdtempSync(path.join(os.tmpdir(), "j3w1-budget-report-"));
@@ -94,4 +96,24 @@ test("single-import total report prints styles.css plus each component single-im
     line,
     'Component single-import totals (styles.css + JS, report-only, A51): {"J3Button":26855,"J3Status":21930}',
   );
+});
+
+test("every focus-table component has a numeric budget in COMPONENT_GZIP_BUDGET_BYTES and SUBPATH_EXPORTS maps only string subpath names (a6.1)", () => {
+  assert.deepEqual(
+    Object.keys(COMPONENT_GZIP_BUDGET_BYTES).sort(),
+    Object.keys(focusRings).sort(),
+    "COMPONENT_GZIP_BUDGET_BYTES must match focusRings exactly",
+  );
+  for (const [name, budget] of Object.entries(COMPONENT_GZIP_BUDGET_BYTES)) {
+    assert.equal(typeof budget, "number", `${name} budget must be a number`);
+    assert.ok(budget > 0, `${name} budget must be positive`);
+  }
+  assert.equal(typeof COMPONENT_GZIP_BUDGET_BYTES.J3MessageBubble, "number");
+  assert.equal(typeof COMPONENT_GZIP_BUDGET_BYTES.J3MessageList, "number");
+  assert.equal(SUBPATH_EXPORTS.J3MessageBubble, undefined);
+  assert.equal(SUBPATH_EXPORTS.J3MessageList, undefined);
+  for (const [name, subpath] of Object.entries(SUBPATH_EXPORTS)) {
+    assert.equal(typeof subpath, "string", `SUBPATH_EXPORTS.${name} must be a subpath string`);
+    assert.ok(subpath.length > 0, `SUBPATH_EXPORTS.${name} must be non-empty`);
+  }
 });

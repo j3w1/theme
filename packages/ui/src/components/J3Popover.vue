@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, h, onDeactivated, onMounted, ref, useSlots, useTemplateRef, warn, watch } from "vue";
+import { computed, customRef, h, inject, onDeactivated, onMounted, provide, ref, useSlots, useTemplateRef, warn, watch } from "vue";
 import { useSelectable } from "../config";
+import { buttonGroupKey } from "../primitives/button-row";
 import { returnFocus } from "../primitives/interaction";
-import { usePopup } from "../primitives/popup";
+import { popupAnchorKey, usePopup } from "../primitives/popup";
 import J3Badge from "./J3Badge.vue";
 import J3Button from "./J3Button.vue";
 import J3ScrollArea from "./J3ScrollArea.vue";
@@ -14,6 +15,10 @@ const props = withDefaults(defineProps<J3PopoverProps>(), popoverDefaults);
 const emit = defineEmits<J3PopoverEvents>();
 defineSlots<J3PopoverSlots>();
 const selectable = useSelectable("content", () => props.selectable);
+// A popover in a J3ButtonGroup is not a joined-row member: its trigger's chevron stays directly inside
+// .j3-button-label, beside the label text, where the state selectors match, and buttons in its panel
+// are not grouped (#430 review a5).
+provide(buttonGroupKey, false);
 const trigger = useTemplateRef<HTMLElement>("trigger");
 const panel = useTemplateRef<HTMLElement>("panel");
 
@@ -25,7 +30,11 @@ function set(value: boolean) {
   own.value = value;
   emit("update:open", value);
 }
-const { id, anchor } = usePopup(isOpen, trigger, panel, () => set(false));
+const resolveAnchor = inject(popupAnchorKey, null);
+const anchorOverride = resolveAnchor
+  ? customRef<HTMLElement | null>(() => ({ get: () => resolveAnchor(trigger.value), set: () => {} }))
+  : undefined;
+const { id, anchor } = usePopup(isOpen, trigger, panel, () => set(false), true, anchorOverride);
 // Disabling closes it for good: an uncontrolled popover stays closed when re-enabled, and a bound open hears
 // that it closed.
 watch(() => props.disabled, (disabled, was) => {

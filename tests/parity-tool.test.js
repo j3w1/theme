@@ -174,11 +174,33 @@ test("J3Select A70.1 allows only the hover fill on a pointing device", async () 
   const spec = await loadComponent("j3select");
   assert.equal(spec.states.hover?.drive, "hover");
   const fill = { part: "trigger", property: "background-color", v138: "rgb(13, 7, 7)", kit: "rgb(0, 0, 0)" };
-  const result = (state, difference) => judge([capture(state, [difference])], spec.allow, [state]).pass;
+  const pinFor = ({ profile: p }) => spec.allow.find(entry => entry.pixels)?.pixels[`w${p.width}${p.touch ? "-touch" : ""}-dpr${p.dpr}-s${p.scale}`];
+  const result = (state, difference) => {
+    const shot = capture(state, [difference]);
+    return judge([{ ...shot, pixels: { ...pinFor(shot) } }], spec.allow, [state]).pass;
+  };
   assert.equal(result("hover", fill), true);
   assert.equal(result("default", fill), false);
   assert.equal(result("hover", { ...fill, property: "border-top-color" }), false);
   assert.equal(result("hover", { ...fill, kit: "rgb(13, 7, 7)" }), false);
+});
+
+test("J3Select A70.1 hover crops pass only with their exact pins (#420)", async () => {
+  const spec = await loadComponent("j3select");
+  const entry = spec.allow.find(item => item.pixels);
+  assert.equal(entry.id, "a70-1-trigger-hover-fill-pixels");
+  assert.equal(entry.removalTrigger, "permanent");
+  assert.equal(Object.keys(entry.pixels).length, 80);
+  assert.ok(Object.keys(entry.pixels).every(name => !name.includes("-touch")));
+  const fill = { part: "trigger", property: "background-color", v138: "rgb(13, 7, 7)", kit: "rgb(0, 0, 0)" };
+  const at = (name, pixels, extra = {}) => {
+    const [, width, dpr, scale] = /^w(\d+)-dpr([\d.]+)-s([\d.]+)$/.exec(name);
+    return judge([{ state: "hover", profile: { width: +width, touch: false, dpr: +dpr, scale: +scale }, differences: [fill], pixels: { ...pixels, ...extra } }], spec.allow, ["hover"]);
+  };
+  for (const [name, pin] of Object.entries(entry.pixels)) assert.equal(at(name, pin).pass, true, name);
+  const [name, pin] = Object.entries(entry.pixels)[0];
+  assert.equal(at(name, pin, { changed: pin.changed + 1 }).pass, false);
+  assert.equal(at(name, pin, { kitSha256: "f".repeat(64) }).pass, false);
 });
 
 test("every committed parity description is valid, and an allowance must name its ruling", async () => {
@@ -1871,4 +1893,1116 @@ test("A74 (D-076): integer-DPR delta-1 raster-only enforces values/rects equalit
   } finally {
     rmSync(prevRoot, { recursive: true, force: true });
   }
+});
+
+// Analyst A117 #4 + A116 #4 (#451): narrow valuesEqual handling for A48 / D-076 / A54 gates only.
+test("A117 #4: A48, D-076, and A54 ignore a value difference only when a ruled value-only allowance names exact part, property, both values, and an A-number (#451)", () => {
+  // Exercise the real J3DataTable CLI measurement inputs (A113/A50.1/A53/A82 root line-height from parity.mjs's measured PROPERTIES).
+  const measuredRoot = lineHeight => ({
+    root: {
+      width: 380,
+      height: 180,
+      "outline-style": "none",
+      "outline-width": "0px",
+      "outline-color": "rgb(0, 0, 0)",
+      "outline-offset": "0px",
+      "font-family": '"Hack Nerd Font"',
+      "font-size": "15.6px",
+      "line-height": lineHeight,
+      color: "rgb(200, 200, 200)",
+      "font-face": "Hack Nerd Font",
+    },
+  });
+  const measuredRects = { root: { x: 0, y: 0, width: 380, height: 180 } };
+  const lineHeightDiffs = compareValues(measuredRoot("27.04px"), measuredRoot("23.4px"));
+  assert.deepEqual(lineHeightDiffs, [{ part: "root", property: "line-height", v138: "27.04px", kit: "23.4px" }]);
+  const lineHeightDiff = lineHeightDiffs[0];
+  const exactAllow = {
+    id: "a113-root-line-height-s1-3",
+    ruling: "Analyst A113 (A50.1 / A53 / A82): v1.38 .j3-prose leaks 1.6 line-height onto .j3-data-table",
+    cause: "A113/A50.1: v1.38 .j3-prose leaks 1.6 line-height into .j3-data-table (docs page context, not component).",
+    removalTrigger: "permanent",
+    state: "rest",
+    scale: 1.3,
+    part: "root",
+    property: "line-height",
+    v138: "27.04px",
+    kit: "23.4px",
+  };
+  const mkCap = ({
+    dpr = 1,
+    width: w = 412,
+    touch = true,
+    scale = 1.3,
+    changed = 18,
+    v138Size = "400x200",
+    kitSize = "400x200",
+    maxChannelDelta = 1,
+    differences = lineHeightDiffs,
+    v138Rects = measuredRects,
+    kitRects = measuredRects,
+    valuesEqual,
+    rectsEqual,
+    rectDeltas,
+    state = "rest",
+  } = {}) => {
+    const pixels = { changed, maxChannelDelta, v138Size, kitSize, v138Sha256: "1".repeat(64), kitSha256: "2".repeat(64) };
+    const facts = captureFacts(differences, v138Rects, kitRects, pixels);
+    if (valuesEqual !== undefined) facts.valuesEqual = valuesEqual;
+    if (rectsEqual !== undefined) {
+      facts.rectsEqual = rectsEqual;
+      facts.rectDifferences = rectsEqual ? [] : ["title"];
+    }
+    return {
+      state,
+      profile: profile({ width: w, touch, dpr, scale }),
+      differences,
+      ...(rectDeltas ? { rectDeltas } : {}),
+      pixels,
+      facts,
+    };
+  };
+
+  // (1) D-076 integer DPR (including the exact j3datatable w412-touch-dpr1-s1.3 scenario from A117 #4) passes as raster-only
+  // while keeping raw facts.valuesEqual === false and reporting the ruled value difference honestly.
+  for (const cfg of [
+    { dpr: 1, width: 412, touch: true, scale: 1.3 },
+    { dpr: 2, width: 1440, touch: false, scale: 1.3 },
+  ]) {
+    const cap = mkCap(cfg);
+    const verdict = judge([cap], [exactAllow], ["rest"]);
+    assert.equal(verdict.pass, true, `D-076 dpr ${cfg.dpr} should pass: ${verdict.problems.join("; ")}`);
+    assert.equal(cap.status, "raster-only");
+    assert.equal(cap.rasterOnly, true);
+    assert.equal(cap.facts.valuesEqual, false, "raw facts.valuesEqual stays false");
+    assert.equal(cap.allowed.length, 1);
+    const md = summaryMarkdown({
+      component: { id: "j3datatable", kit: { component: "J3DataTable" }, route: "/components/j3datatable/", v138: { hash: "j3datatable" }, states: { rest: {} } },
+      options: parseArgs(["--v138", "a", "--out", "o", "--component", "j3datatable", "--dpr", String(cfg.dpr), "--scale", String(cfg.scale)]),
+      states: ["rest"],
+      captures: [cap],
+      verdict,
+      browser: "136.0.7103.25",
+    });
+    assert.match(md, /\| 1 differ \|/);
+    assert.match(md, /root line-height \(Analyst A113/);
+    assert.match(md, /\| raster-only \|/);
+  }
+
+  // Subsequent unruled change to the measured line-height or another measured property immediately fails the gate.
+  const driftedDiffs = compareValues(measuredRoot("27.04px"), measuredRoot("24px"));
+  assert.equal(judge([mkCap({ differences: driftedDiffs })], [exactAllow], ["rest"]).pass, false);
+  const colorDiffs = compareValues(measuredRoot("27.04px"), { root: { ...measuredRoot("23.4px").root, color: "rgb(255, 0, 0)" } });
+  assert.equal(judge([mkCap({ differences: colorDiffs })], [exactAllow], ["rest"]).pass, false);
+
+  // Multiple exact A-number ruled value-only differences on one capture (including a part named "crop") pass when every one is covered.
+  const secondDiff = { part: "crop", property: "color", v138: "rgb(1, 2, 3)", kit: "rgb(4, 5, 6)" };
+  const secondAllow = { ruling: "A113/A50/A82: crop part text colour", state: "rest", ...secondDiff };
+  const multiCap = mkCap({ dpr: 1, differences: [lineHeightDiff, secondDiff] });
+  assert.equal(judge([multiCap], [exactAllow, secondAllow], ["rest"]).pass, true);
+  assert.equal(multiCap.status, "raster-only");
+
+  // Overlapping exact rules (legacy without A-number + A-number rule) are order-independent on the raster gate (a1.7),
+  // while ordinary zero-pixel and pixel-pinned captures keep declaration-order matching (a2.3).
+  const legacyLineHeight = { ruling: "legacy line-height", state: "rest", part: "root", property: "line-height", v138: "27.04px", kit: "23.4px" };
+  const dpr1LineHeight = { ...exactAllow, state: undefined, dpr: 1, scale: undefined };
+  for (const allowOrder of [[legacyLineHeight, dpr1LineHeight], [dpr1LineHeight, legacyLineHeight]]) {
+    const restDpr1 = mkCap({ state: "rest", dpr: 1, scale: 1.3, changed: 12, maxChannelDelta: 1 });
+    const hoverDpr1Zero = mkCap({ state: "hover", dpr: 1, scale: 1.3, changed: 0, maxChannelDelta: 0 });
+    const restDpr2Zero = mkCap({ state: "rest", dpr: 2, scale: 1.3, changed: 0, maxChannelDelta: 0 });
+    const orderVerdict = judge([restDpr1, hoverDpr1Zero, restDpr2Zero], allowOrder, ["rest", "hover"]);
+    assert.equal(orderVerdict.pass, true, `order-independent raster gate should pass: ${orderVerdict.problems.join("; ")}`);
+    assert.equal(restDpr1.status, "raster-only");
+  }
+  const legacyDpr1Override = { ruling: "legacy DPR-1 override", state: "rest", dpr: 1, scale: 1.3, part: "root", property: "line-height", v138: "27.04px", kit: "23.4px" };
+  const broadA113Rule = { ...exactAllow };
+  const ordinaryDpr1 = mkCap({ state: "rest", dpr: 1, scale: 1.3, changed: 0, maxChannelDelta: 0 });
+  const ordinaryDpr2 = mkCap({ state: "rest", dpr: 2, scale: 1.3, changed: 0, maxChannelDelta: 0 });
+  const ordinaryVerdict = judge([ordinaryDpr1, ordinaryDpr2], [legacyDpr1Override, broadA113Rule], ["rest"]);
+  assert.equal(ordinaryVerdict.pass, true, `ordinary zero-pixel matching preserves declaration order (a2.3): ${ordinaryVerdict.problems.join("; ")}`);
+  assert.deepEqual(ordinaryVerdict.problems, []);
+  assert.equal(ordinaryDpr1.allowed[0]?.ruling, "legacy DPR-1 override");
+  // Pixel-pinned and failing captures with overlapping rules also preserve declaration order and exact stale entry (a3.3, a4.3).
+  const pinnedDpr1 = mkCap({ state: "rest", dpr: 1, scale: 1.3, changed: 40, maxChannelDelta: 120 });
+  const hashPinDpr1 = {
+    ruling: "A116 hash pin",
+    state: "rest",
+    pixels: { "w412-touch-dpr1-s1.3": { v138Size: "400x200", kitSize: "400x200", v138Sha256: "1".repeat(64), kitSha256: "2".repeat(64), changed: 40 } },
+  };
+  const pinnedOrderVerdict = judge([pinnedDpr1, ordinaryDpr2], [legacyDpr1Override, broadA113Rule, hashPinDpr1], ["rest"]);
+  assert.equal(pinnedOrderVerdict.pass, true, `pixel-pinned capture preserves declaration order: ${pinnedOrderVerdict.problems.join("; ")}`);
+  assert.equal(pinnedDpr1.allowed[0]?.ruling, "legacy DPR-1 override");
+  const pinnedAlone = mkCap({ state: "rest", dpr: 1, scale: 1.3, changed: 40, maxChannelDelta: 120 });
+  const pinnedAloneVerdict = judge([pinnedAlone], [legacyDpr1Override, broadA113Rule, hashPinDpr1], ["rest"]);
+  assert.equal(pinnedAloneVerdict.pass, false);
+  assert.equal(pinnedAlone.allowed[0]?.ruling, "legacy DPR-1 override");
+  assert.deepEqual(pinnedAloneVerdict.stale, [broadA113Rule]);
+  assert.deepEqual(pinnedAloneVerdict.problems, [`Stale allow-list entry: "${broadA113Rule.ruling}" matched no difference`]);
+  const failingDpr1 = mkCap({ state: "rest", dpr: 1, scale: 1.3, changed: 40, maxChannelDelta: 2 });
+  const failingOrderVerdict = judge([failingDpr1], [legacyDpr1Override, broadA113Rule], ["rest"]);
+  assert.equal(failingOrderVerdict.pass, false);
+  assert.equal(failingDpr1.allowed[0]?.ruling, "legacy DPR-1 override");
+  assert.deepEqual(failingOrderVerdict.stale, [broadA113Rule]);
+  assert.deepEqual(failingOrderVerdict.problems, [`Stale allow-list entry: "${broadA113Rule.ruling}" matched no difference`]);
+
+  // (2) A48 fractional DPR passes both standalone and combined with A59(a) rectDelta.
+  for (const dpr of [1.25, 1.5]) {
+    const fracCap = mkCap({ dpr, width: 1440, touch: false, scale: 1.3, maxChannelDelta: 120, changed: 40 });
+    const fracVerdict = judge([fracCap], [exactAllow], ["rest"]);
+    assert.equal(fracVerdict.pass, true, `A48 dpr ${dpr} should pass`);
+    assert.equal(fracCap.status, "raster-only");
+  }
+  const a59Cap = mkCap({
+    dpr: 1.5,
+    width: 1440,
+    touch: false,
+    scale: 1.3,
+    changed: 40,
+    maxChannelDelta: 120,
+    rectsEqual: false,
+    differences: [{ part: "title", property: "width", v138: 100, kit: 104 }, lineHeightDiff],
+    rectDeltas: [{ part: "title", property: "width", v138: 100, kit: 104, delta: 4 }],
+  });
+  const a59Verdict = judge([a59Cap], [
+    { ruling: "A56 title width +4", state: "rest", part: "title", property: "width", rectDelta: 4 },
+    exactAllow,
+  ], ["rest"]);
+  assert.equal(a59Verdict.pass, true, `A59a + A117 #4 should pass: ${a59Verdict.problems.join("; ")}`);
+  assert.equal(a59Cap.status, "raster-only");
+  assert.equal(a59Cap.rectsAllowed, true);
+  // Existing A59(a) pass with a coexisting legacy width entry (no A-number) and no extra value diff is preserved (a1.5).
+  const legacyCoexistCap = mkCap({
+    dpr: 1.5,
+    width: 1440,
+    touch: false,
+    scale: 1,
+    changed: 40,
+    maxChannelDelta: 120,
+    rectsEqual: false,
+    differences: [{ part: "title", property: "width", v138: 100, kit: 104 }],
+    rectDeltas: [{ part: "title", property: "width", v138: 100, kit: 104, delta: 4 }],
+  });
+  const legacyCoexistVerdict = judge([legacyCoexistCap], [
+    { ruling: "Legacy exact width", state: "rest", part: "title", property: "width", v138: 100, kit: 104 },
+    { ruling: "A56 title width +4", state: "rest", part: "title", property: "width", rectDelta: 4 },
+  ], ["rest"]);
+  assert.equal(legacyCoexistVerdict.pass, true, `legacy A59a coexisting width entry stays green: ${legacyCoexistVerdict.problems.join("; ")}`);
+  assert.equal(legacyCoexistCap.status, "raster-only");
+  assert.equal(legacyCoexistCap.rectsAllowed, true);
+  // A59a + loose/unruled extra value allowance still fails.
+  const a59LooseCap = mkCap({
+    dpr: 1.5,
+    width: 1440,
+    touch: false,
+    scale: 1.3,
+    changed: 40,
+    maxChannelDelta: 120,
+    rectsEqual: false,
+    differences: [{ part: "title", property: "width", v138: 100, kit: 104 }, lineHeightDiff],
+    rectDeltas: [{ part: "title", property: "width", v138: 100, kit: 104, delta: 4 }],
+  });
+  assert.equal(judge([a59LooseCap], [
+    { ruling: "A56 title width +4", state: "rest", part: "title", property: "width", rectDelta: 4 },
+    { ruling: "A113: missing kit", state: "rest", part: "root", property: "line-height", v138: "27.04px" },
+  ], ["rest"]).pass, false);
+
+  // Contradictory measured geometry (width/height value diff without a matching width/height rectDelta) fails BOTH D-076 and A59(a) (a1.3).
+  const widthDiff = { part: "title", property: "width", v138: 100, kit: 104 };
+  const widthAllow = { ruling: "A116 #4: width", state: "rest", ...widthDiff };
+  assert.equal(judge([mkCap({ dpr: 1, differences: [widthDiff] })], [widthAllow], ["rest"]).pass, false, "D-076 rejects width diff when rectsEqual=true");
+  assert.equal(judge([mkCap({ dpr: 1.5, width: 1440, touch: false, scale: 1, maxChannelDelta: 120, differences: [widthDiff] })], [widthAllow], ["rest"]).pass, false, "A48 rejects width diff when rectsEqual=true");
+  const a59MismatchGeom = mkCap({
+    dpr: 1.5,
+    width: 1440,
+    touch: false,
+    scale: 1,
+    changed: 40,
+    maxChannelDelta: 120,
+    rectsEqual: false,
+    differences: [widthDiff],
+    rectDeltas: [{ part: "title", property: "x", v138: 1, kit: 5, delta: 4 }],
+  });
+  assert.equal(judge([a59MismatchGeom], [
+    { ruling: "A56 title x +4", state: "rest", part: "title", property: "x", rectDelta: 4 },
+    widthAllow,
+  ], ["rest"]).pass, false, "A59a rejects unmatched width diff when only title.x rectDelta is declared");
+
+  // (3) A54 declared 1-px shift passes with an exact A-number ruled value-only allowance and rejects loose/unruled/mixed ones.
+  const makeBoxPng = (bx, by) => {
+    const img = new PNG({ width: 16, height: 16 });
+    for (let y = 0; y < 16; y++) {
+      for (let x = 0; x < 16; x++) {
+        const i = (y * 16 + x) * 4;
+        const c = x >= bx && x < bx + 4 && y >= by && y < by + 4 ? 255 : 18;
+        img.data[i] = c; img.data[i + 1] = c; img.data[i + 2] = c; img.data[i + 3] = 255;
+      }
+    }
+    return PNG.sync.write(img);
+  };
+  const basePng = makeBoxPng(6, 6);
+  const shift1Down = makeBoxPng(6, 7);
+  const allowShift = { ruling: "A54 scroll-layer 1 px shift", state: "rest", dpr: 1.5, scale: 1.3, shift: { dx: 0, dy: 1 } };
+  const shiftCap = mkCap({
+    dpr: 1.5, width: 1440, touch: false, scale: 1.3, changed: 8, maxChannelDelta: 237, v138Size: "16x16", kitSize: "16x16",
+  });
+  const shiftVerdict = judge([shiftCap], [allowShift, exactAllow], ["rest"], {
+    images: new Map([[shiftCap, { v138: basePng, kit: shift1Down }]]),
+  });
+  assert.equal(shiftVerdict.pass, true, `A54 + A117 #4 should pass: ${shiftVerdict.problems.join("; ")}`);
+  assert.equal(shiftCap.status, "pass");
+  assert.equal(shiftCap.facts.valuesEqual, false);
+  assert.equal(shiftCap.allowed.length, 2);
+  assert.equal(shiftCap.shifted?.shiftedChanged, 0);
+
+  // Direct judge rejects accessor-backed scope (including throwing getters without invoking them) and mixed declarations (a1.4, a2.1, a2.2).
+  const getterScopeAllow = { ruling: exactAllow.ruling, scale: 1.3, part: "root", property: "line-height", v138: "27.04px", kit: "23.4px" };
+  Object.defineProperty(getterScopeAllow, "state", { enumerable: true, get: () => "rest" });
+  const throwingValueAllow = { ruling: exactAllow.ruling, scale: 1.3, part: "root", property: "line-height", v138: "27.04px", kit: "23.4px" };
+  Object.defineProperty(throwingValueAllow, "state", { enumerable: true, get() { throw new Error("scope getter must never be invoked"); } });
+  const throwingShiftAllow = { ruling: allowShift.ruling, dpr: 1.5, scale: 1.3, shift: { dx: 0, dy: 1 } };
+  Object.defineProperty(throwingShiftAllow, "state", { enumerable: true, get() { throw new Error("shift getter must never be invoked"); } });
+  const throwingRectAllow = { ruling: "A56 title width +4", part: "title", property: "width", rectDelta: 4 };
+  Object.defineProperty(throwingRectAllow, "state", { enumerable: true, get() { throw new Error("rectDelta getter must never be invoked"); } });
+  assert.equal(judge([mkCap({ dpr: 1 })], [getterScopeAllow], ["rest"]).pass, false, "D-076 rejects getter state");
+  assert.equal(judge([mkCap({ dpr: 1 })], [throwingValueAllow], ["rest"]).pass, false, "throwing value getter fails closed without throwing");
+  assert.equal(judge([mkCap({ dpr: 1.5, width: 1440, touch: false, scale: 1.3, maxChannelDelta: 120 })], [getterScopeAllow], ["rest"]).pass, false, "A48 rejects getter state");
+  const throwShiftCap = mkCap({ dpr: 1.5, width: 1440, touch: false, scale: 1.3, changed: 8, maxChannelDelta: 237, v138Size: "16x16", kitSize: "16x16" });
+  assert.equal(judge([throwShiftCap], [throwingShiftAllow, exactAllow], ["rest"], { images: new Map([[throwShiftCap, { v138: basePng, kit: shift1Down }]]) }).pass, false, "throwing shift getter fails closed without throwing");
+  assert.equal(judge([mkCap({
+    dpr: 1.5, width: 1440, touch: false, scale: 1.3, changed: 40, maxChannelDelta: 120, rectsEqual: false,
+    differences: [{ part: "title", property: "width", v138: 100, kit: 104 }, lineHeightDiff],
+    rectDeltas: [{ part: "title", property: "width", v138: 100, kit: 104, delta: 4 }],
+  })], [throwingRectAllow, exactAllow], ["rest"]).pass, false, "throwing rectDelta getter fails closed without throwing");
+  assert.equal(judge([mkCap({
+    dpr: 1.5, width: 1440, touch: false, scale: 1.3, changed: 40, maxChannelDelta: 120, rectsEqual: false,
+    differences: [{ part: "title", property: "width", v138: 100, kit: 104 }, lineHeightDiff],
+    rectDeltas: [{ part: "title", property: "width", v138: 100, kit: 104, delta: 4 }],
+  })], [
+    { ruling: "A56 title width +4", state: "rest", part: "title", property: "width", rectDelta: 4 },
+    getterScopeAllow,
+  ], ["rest"]).pass, false, "A59a rejects getter state on value rule");
+  for (const mixedRectDelta of [
+    { ruling: "A56 mixed values", state: "rest", part: "title", property: "width", rectDelta: 4, v138: 100, kit: 104 },
+    { ruling: "A56 mixed named", state: "rest", part: "title", property: "width", rectDelta: 4, kind: "named" },
+    {
+      ruling: "A56 mixed pixels", state: "rest", part: "title", property: "width", rectDelta: 4,
+      pixels: { "w1440-dpr1.5-s1.3": { v138Size: "400x200", kitSize: "400x200", v138Sha256: "1".repeat(64), kitSha256: "2".repeat(64), changed: 40 } },
+    },
+  ]) {
+    const cap = mkCap({
+      dpr: 1.5, width: 1440, touch: false, scale: 1.3, changed: 40, maxChannelDelta: 120, rectsEqual: false,
+      differences: [{ part: "title", property: "width", v138: 100, kit: 104 }, lineHeightDiff],
+      rectDeltas: [{ part: "title", property: "width", v138: 100, kit: 104, delta: 4 }],
+    });
+    assert.equal(judge([cap], [mixedRectDelta, exactAllow], ["rest"]).pass, false, "A59a rejects mixed rectDelta (including rectDelta+pixels)");
+  }
+  // Mixed pixels: false on a legacy width rule cannot pass A59(a) as plain legacy evidence (a2.2).
+  const mixedPixelsFalseA59 = mkCap({
+    dpr: 1.5, width: 1440, touch: false, scale: 1, changed: 40, maxChannelDelta: 120, rectsEqual: false,
+    differences: [{ part: "title", property: "width", v138: 100, kit: 104 }],
+    rectDeltas: [{ part: "title", property: "width", v138: 100, kit: 104, delta: 4 }],
+  });
+  assert.equal(judge([mixedPixelsFalseA59], [
+    { ruling: "Legacy exact width", state: "rest", part: "title", property: "width", v138: 100, kit: 104, pixels: false },
+    { ruling: "A56 title width +4", state: "rest", part: "title", property: "width", rectDelta: 4 },
+  ], ["rest"]).pass, false, "A59a rejects mixed pixels:false on legacy width rule");
+  const mixedShiftCap = mkCap({
+    dpr: 1.5, width: 1440, touch: false, scale: 1.3, changed: 8, maxChannelDelta: 237, v138Size: "16x16", kitSize: "16x16",
+  });
+  assert.equal(judge([mixedShiftCap], [
+    { ...allowShift, part: "root", property: "line-height", v138: "27.04px", kit: "23.4px" },
+    exactAllow,
+  ], ["rest"], { images: new Map([[mixedShiftCap, { v138: basePng, kit: shift1Down }]]) }).pass, false, "A54 rejects mixed shift declaration");
+
+  // Unsupported non-object pixels values and nested throwing getters in pixels/scope fail closed with indexed problems (a3.1, a3.2).
+  for (const [tag, badPixels] of [
+    ["number", 1],
+    ["string", "unrecognized"],
+    ["function", () => true],
+    ["false", false],
+    ["array", []],
+    ["non-plain-pin", { "w412-touch-dpr1-s1.3": 1 }],
+  ]) {
+    const cap = mkCap({ dpr: 1, changed: 12, maxChannelDelta: 10, differences: [] });
+    const v = judge([cap], [{ ruling: "A116 bad pixels", state: "rest", pixels: badPixels }], ["rest"]);
+    assert.equal(v.pass, false, `judge rejects pixels=${tag}`);
+    assert.ok(v.problems.some(p => p.includes("Invalid allow-list entry at index 0")), `indexed diagnostic for pixels=${tag}`);
+  }
+  let nestedPinGetterCalls = 0;
+  const nestedPinGetter = { v138Size: "400x200", kitSize: "400x200", v138Sha256: "1".repeat(64), kitSha256: "2".repeat(64), changed: 12 };
+  Object.defineProperty(nestedPinGetter, "maxChannelDelta", { enumerable: true, get() { nestedPinGetterCalls++; throw new Error("nested pin getter must never run"); } });
+  const nestedPinVerdict = judge(
+    [mkCap({ dpr: 1, changed: 12, maxChannelDelta: 1, differences: [] })],
+    [{ ruling: "A116 nested pin getter", state: "rest", pixels: { "w412-touch-dpr1-s1.3": nestedPinGetter } }],
+    ["rest"],
+  );
+  assert.equal(nestedPinVerdict.pass, false, "nested pin getter fails closed without throwing");
+  assert.equal(nestedPinGetterCalls, 0, "nested pin getter must never be invoked (a4.2)");
+  assert.ok(nestedPinVerdict.problems.some(p => p.includes("Invalid allow-list entry at index 0")));
+  let nestedScopeGetterCalls = 0;
+  const nestedScopeStates = [];
+  Object.defineProperty(nestedScopeStates, "0", { enumerable: true, get() { nestedScopeGetterCalls++; throw new Error("nested scope getter must never run"); } });
+  nestedScopeStates.length = 1;
+  const nestedScopeVerdict = judge(
+    [mkCap({ dpr: 1, changed: 0, maxChannelDelta: 0, differences: [] })],
+    [{ id: "a50-bad", kind: "named", ruling: "A50", cause: "test", removalTrigger: 1, scope: { states: nestedScopeStates } }],
+    ["rest"],
+  );
+  assert.equal(nestedScopeVerdict.pass, false, "nested scope getter fails closed without throwing");
+  assert.equal(nestedScopeGetterCalls, 0, "nested scope getter must never be invoked (a4.2)");
+  assert.ok(nestedScopeVerdict.problems.some(p => p.includes("Invalid allow-list entry at index 0")));
+
+  // Judge rejects Proxy containers and nested Proxies (zero Proxy traps invoked), sparse allow arrays, non-string rulings, and independent contradictory equal-rect facts (a4.1, a5.1-a5.4, a6.1-a6.4).
+  let proxyPinTrapCalls = 0;
+  const targetPin = { v138Size: "400x200", kitSize: "400x200", v138Sha256: "1".repeat(64), kitSha256: "2".repeat(64), changed: 12, maxChannelDelta: 1 };
+  const proxyPin = new Proxy(targetPin, {
+    get(target, prop, receiver) { proxyPinTrapCalls++; return Reflect.get(target, prop, receiver); },
+    ownKeys(target) { proxyPinTrapCalls++; return Reflect.ownKeys(target); },
+    getOwnPropertyDescriptor(target, prop) { proxyPinTrapCalls++; return Reflect.getOwnPropertyDescriptor(target, prop); },
+  });
+  const proxyPinVerdict = judge(
+    [mkCap({ dpr: 1, changed: 12, maxChannelDelta: 1, differences: [] })],
+    [{ ruling: "A116 proxied pin", state: "rest", pixels: { "w412-touch-dpr1-s1.3": proxyPin } }],
+    ["rest"],
+  );
+  assert.equal(proxyPinVerdict.pass, false, "nested Proxy pin is rejected as non-plain data");
+  assert.equal(proxyPinTrapCalls, 0, "zero Proxy traps invoked on nested Proxy pin");
+  assert.ok(proxyPinVerdict.problems.includes("Invalid allow-list entry at index 0"));
+
+  let liveEntryTrapCalls = 0;
+  const liveProxyEntry = new Proxy({ ...exactAllow }, {
+    getPrototypeOf(target) { liveEntryTrapCalls++; return Reflect.getPrototypeOf(target); },
+    get(target, prop, receiver) { liveEntryTrapCalls++; return Reflect.get(target, prop, receiver); },
+    ownKeys(target) { liveEntryTrapCalls++; return Reflect.ownKeys(target); },
+    getOwnPropertyDescriptor(target, prop) { liveEntryTrapCalls++; return Reflect.getOwnPropertyDescriptor(target, prop); },
+  });
+  const liveProxyEntryVerdict = judge([mkCap({ dpr: 1, changed: 0, maxChannelDelta: 0, differences: [] })], [liveProxyEntry], ["rest"]);
+  assert.equal(liveProxyEntryVerdict.pass, false, "live top-level Proxy entry fails closed (a7.1)");
+  assert.equal(liveEntryTrapCalls, 0, "zero Proxy traps (including getPrototypeOf) invoked on top-level Proxy entry (a7.1)");
+  assert.ok(liveProxyEntryVerdict.problems.includes("Invalid allow-list entry at index 0"));
+
+  const { proxy: revokedEntry, revoke } = Proxy.revocable({ ruling: "A116 revoked" }, {});
+  revoke();
+  const revokedVerdict = judge([mkCap({ dpr: 1, changed: 0, maxChannelDelta: 0, differences: [] })], [revokedEntry], ["rest"]);
+  assert.equal(revokedVerdict.pass, false, "revoked Proxy entry fails closed without throwing");
+  assert.ok(revokedVerdict.problems.includes("Invalid allow-list entry at index 0"));
+
+  const { proxy: revokedAllow, revoke: revokeAllow } = Proxy.revocable([exactAllow], {});
+  revokeAllow();
+  const revokedAllowVerdict = judge([mkCap({ dpr: 1, changed: 0, maxChannelDelta: 0, differences: [] })], revokedAllow, ["rest"]);
+  assert.equal(revokedAllowVerdict.pass, false, "revoked array Proxy fails closed without throwing");
+  assert.ok(revokedAllowVerdict.problems.includes("Invalid allow-list container"));
+
+  let hidingProxyTraps = 0;
+  const hidingAllow = new Proxy([exactAllow], {
+    ownKeys() { hidingProxyTraps++; return ["length"]; },
+    getOwnPropertyDescriptor(target, prop) {
+      hidingProxyTraps++;
+      if (prop === "length") return { value: 0, writable: true, enumerable: false, configurable: false };
+      return undefined;
+    },
+    get(target, prop, receiver) {
+      hidingProxyTraps++;
+      if (prop === "length") return 0;
+      return Reflect.get(target, prop, receiver);
+    },
+  });
+  const hidingVerdict = judge([mkCap({ dpr: 1, changed: 0, maxChannelDelta: 0, differences: [] })], hidingAllow, ["rest"]);
+  assert.equal(hidingVerdict.pass, false, "hiding-slot array Proxy cannot silently drop stale entries (a6.1)");
+  assert.equal(hidingProxyTraps, 0, "zero Proxy traps invoked on array Proxy container");
+  assert.ok(hidingVerdict.problems.includes("Invalid allow-list container"));
+
+  const sparseAllow = new Array(5);
+  sparseAllow[0] = exactAllow;
+  const sparseVerdict = judge([mkCap({ dpr: 1, changed: 0, maxChannelDelta: 0, differences: [] })], sparseAllow, ["rest"]);
+  assert.equal(sparseVerdict.pass, false, "sparse allow array rejected before slot traversal (a6.2)");
+  assert.deepEqual(sparseVerdict.problems, ["Invalid allow-list container"]);
+
+  let nestedArrTrapCalls = 0;
+  const proxiedStates = new Proxy(["rest"], {
+    get(target, prop, receiver) { nestedArrTrapCalls++; return Reflect.get(target, prop, receiver); },
+    ownKeys(target) { nestedArrTrapCalls++; return Reflect.ownKeys(target); },
+    getOwnPropertyDescriptor(target, prop) { nestedArrTrapCalls++; return Reflect.getOwnPropertyDescriptor(target, prop); },
+  });
+  const proxiedScopeVerdict = judge(
+    [mkCap({ dpr: 1, changed: 0, maxChannelDelta: 0, differences: [] })],
+    [{ id: "a50-proxied", kind: "named", ruling: "A50", cause: "test", removalTrigger: 1, scope: { states: proxiedStates } }],
+    ["rest"],
+  );
+  assert.equal(proxiedScopeVerdict.pass, false, "nested Proxy array in scope is rejected (a6.1/a6.3)");
+  assert.equal(nestedArrTrapCalls, 0, "zero Proxy traps invoked on nested Proxy array");
+  assert.ok(proxiedScopeVerdict.problems.includes("Invalid allow-list entry at index 0"));
+  assert.throws(() => parityLib.snapshotPlainData(proxiedStates, "scope.states"), Refusal, "snapshotPlainData refuses Proxy directly with Refusal (a6.3)");
+
+  const badRulingObj = Object.create(null);
+  badRulingObj.toString = null;
+  badRulingObj.valueOf = null;
+  const badRulingVerdict = judge(
+    [mkCap({ dpr: 1, changed: 0, maxChannelDelta: 0, differences: [] })],
+    [{ ruling: badRulingObj, state: "rest", part: "root", property: "line-height", v138: "27.04px", kit: "23.4px" }],
+    ["rest"],
+  );
+  assert.equal(badRulingVerdict.pass, false, "non-string ruling fails closed without throwing in stale reporting (a5.3)");
+  assert.ok(badRulingVerdict.problems.includes("Invalid allow-list entry at index 0"));
+
+  // Contradictory equal-rect facts tested independently (rectDifferences alone vs rectDeltas alone) on D-076, A48, and A54 (a5.4, a6.4).
+  for (const [label, applyContra] of [
+    ["rectDifferences-only", c => { c.facts.rectDifferences = ["title"]; }],
+    ["rectDeltas-only", c => { c.rectDeltas = [{ part: "title", property: "x", v138: 0, kit: 4, delta: 4 }]; }],
+  ]) {
+    const d076Cap = mkCap({ dpr: 1, changed: 12, maxChannelDelta: 1 });
+    applyContra(d076Cap);
+    assert.equal(judge([d076Cap], [exactAllow], ["rest"]).pass, false, `D-076 rejects ${label}`);
+    const a48Cap = mkCap({ dpr: 1.5, width: 1440, touch: false, scale: 1.3, changed: 40, maxChannelDelta: 120 });
+    applyContra(a48Cap);
+    assert.equal(judge([a48Cap], [exactAllow], ["rest"]).pass, false, `A48 rejects ${label}`);
+    const a54Cap = mkCap({ dpr: 1.5, width: 1440, touch: false, scale: 1.3, changed: 8, maxChannelDelta: 237, v138Size: "16x16", kitSize: "16x16" });
+    applyContra(a54Cap);
+    assert.equal(judge([a54Cap], [allowShift, exactAllow], ["rest"], { images: new Map([[a54Cap, { v138: basePng, kit: shift1Down }]]) }).pass, false, `A54 rejects ${label}`);
+  }
+
+  // (4) Negative / fail-closed matrix across ALL three gates (D-076, A48, A54).
+  const getterAllow = { state: "rest", scale: 1.3, part: "root", property: "line-height", v138: "27.04px", kit: "23.4px" };
+  Object.defineProperty(getterAllow, "ruling", { enumerable: true, get: () => "A113" });
+  const getterKitAllow = { ruling: "A113", state: "rest", scale: 1.3, part: "root", property: "line-height", v138: "27.04px" };
+  Object.defineProperty(getterKitAllow, "kit", { enumerable: true, get: () => "23.4px" });
+  const badValueAllows = [
+    ["no-a-number", { ...exactAllow, ruling: "D-076 line-height" }],
+    ["b6-not-a-number", { ...exactAllow, ruling: "B6 line-height" }],
+    ["issue-only-no-a-number", { ...exactAllow, ruling: "#451 line-height" }],
+    ["missing-kit", { ruling: "A113", state: "rest", scale: 1.3, part: "root", property: "line-height", v138: "27.04px" }],
+    ["missing-v138", { ruling: "A113", state: "rest", scale: 1.3, part: "root", property: "line-height", kit: "23.4px" }],
+    ["wrong-kit", { ...exactAllow, kit: "24px" }],
+    ["wrong-v138", { ...exactAllow, v138: "28px" }],
+    ["wrong-part", { ...exactAllow, part: "other" }],
+    ["wrong-property", { ...exactAllow, property: "font-size" }],
+    ["pixels-false-mixed", { ...exactAllow, pixels: false }],
+    ["getter-ruling", getterAllow],
+    ["getter-kit", getterKitAllow],
+  ];
+  for (const [tag, badEntry] of badValueAllows) {
+    assert.equal(judge([mkCap({ dpr: 1, maxChannelDelta: 1 })], [badEntry], ["rest"]).pass, false, `D-076 rejects ${tag}`);
+    assert.equal(judge([mkCap({ dpr: 1.5, width: 1440, touch: false, scale: 1.3, maxChannelDelta: 120 })], [badEntry], ["rest"]).pass, false, `A48 rejects ${tag}`);
+    const sCap = mkCap({ dpr: 1.5, width: 1440, touch: false, scale: 1.3, changed: 8, maxChannelDelta: 237, v138Size: "16x16", kitSize: "16x16" });
+    assert.equal(judge([sCap], [allowShift, badEntry], ["rest"], { images: new Map([[sCap, { v138: basePng, kit: shift1Down }]]) }).pass, false, `A54 rejects ${tag}`);
+  }
+
+  // Extra unruled or uncovered second value difference fails all three gates.
+  const extraDiff = { part: "root", property: "color", v138: "rgb(1, 1, 1)", kit: "rgb(2, 2, 2)" };
+  for (const extraAllows of [[exactAllow], [exactAllow, { ruling: "unruled", state: "rest", ...extraDiff }]]) {
+    assert.equal(judge([mkCap({ dpr: 1, differences: [lineHeightDiff, extraDiff] })], extraAllows, ["rest"]).pass, false);
+    assert.equal(judge([mkCap({ dpr: 1.5, width: 1440, touch: false, scale: 1.3, maxChannelDelta: 120, differences: [lineHeightDiff, extraDiff] })], extraAllows, ["rest"]).pass, false);
+    const sCap = mkCap({ dpr: 1.5, width: 1440, touch: false, scale: 1.3, changed: 8, maxChannelDelta: 237, v138Size: "16x16", kitSize: "16x16", differences: [lineHeightDiff, extraDiff] });
+    assert.equal(judge([sCap], [allowShift, ...extraAllows], ["rest"], { images: new Map([[sCap, { v138: basePng, kit: shift1Down }]]) }).pass, false);
+  }
+
+  // Missing DOM part ("present"), position properties (x/y), reserved input part (input/INPUT), system font-face, duplicate diff, contradictory valuesEqual, getter diff, and unequal rects all fail closed (a8.1).
+  const presentDiff = { part: "badge", property: "present", v138: "yes", kit: "no" };
+  assert.equal(judge([mkCap({ dpr: 1, differences: [presentDiff] })], [{ ruling: "A116 #4", state: "rest", ...presentDiff }], ["rest"]).pass, false);
+  const posXDiff = { part: "root", property: "x", v138: 0, kit: 1 };
+  const inputFocusDiff = { part: "input", property: "focus", v138: "false", kit: "true" };
+  const inputColorDiff = { part: "INPUT", property: "color", v138: "rgb(1, 2, 3)", kit: "rgb(4, 5, 6)" };
+  for (const [tag, badDiff] of [["root.x", posXDiff], ["input.focus", inputFocusDiff], ["INPUT.color", inputColorDiff]]) {
+    const badAllow = { ruling: "A116 #4", state: "rest", ...badDiff };
+    assert.equal(judge([mkCap({ dpr: 1, differences: [badDiff] })], [badAllow], ["rest"]).pass, false, `D-076 rejects ${tag}`);
+    assert.equal(judge([mkCap({ dpr: 1.5, width: 1440, touch: false, scale: 1.3, maxChannelDelta: 120, differences: [badDiff] })], [badAllow], ["rest"]).pass, false, `A48 rejects ${tag}`);
+    const sCap = mkCap({ dpr: 1.5, width: 1440, touch: false, scale: 1.3, changed: 8, maxChannelDelta: 237, v138Size: "16x16", kitSize: "16x16", differences: [badDiff] });
+    assert.equal(judge([sCap], [allowShift, badAllow], ["rest"], { images: new Map([[sCap, { v138: basePng, kit: shift1Down }]]) }).pass, false, `A54 rejects ${tag}`);
+  }
+  // Case-insensitive reserved part name ("INPUT") is rejected by validateComponent and A59(a) geometry too (a9.1).
+  const upperInputSpec = field();
+  upperInputSpec.parts.INPUT = ":scope > input";
+  assert.throws(() => validateComponent(upperInputSpec, "j3field"), /reserved for the tool's input facts/, "validateComponent rejects uppercase INPUT part");
+  const a59ReservedCap = mkCap({
+    dpr: 1.5,
+    width: 1440,
+    touch: false,
+    scale: 1.3,
+    changed: 40,
+    maxChannelDelta: 120,
+    v138Rects: { root: { x: 0, y: 0, width: 380, height: 180 }, INPUT: { x: 0, y: 0, width: 100, height: 20 } },
+    kitRects: { root: { x: 0, y: 0, width: 380, height: 180 }, INPUT: { x: 0, y: 0, width: 104, height: 20 } },
+    differences: [{ part: "INPUT", property: "width", v138: 100, kit: 104 }, lineHeightDiff],
+    rectDeltas: [{ part: "INPUT", property: "width", v138: 100, kit: 104, delta: 4 }],
+  });
+  assert.equal(judge([a59ReservedCap], [
+    { ruling: "A56 INPUT width +4", state: "rest", part: "INPUT", property: "width", rectDelta: 4 },
+    exactAllow,
+  ], ["rest"]).pass, false, "A59a rejects reserved INPUT part rectDelta (a9.1)");
+  const sysFontDiff = { part: "root", property: "font-face", v138: "Hack Nerd Font", kit: "system font (DejaVu)" };
+  assert.equal(judge([mkCap({ dpr: 1, differences: [sysFontDiff] })], [{ ruling: "A116 #4", state: "rest", ...sysFontDiff }], ["rest"]).pass, false);
+  assert.equal(judge([mkCap({ dpr: 1, differences: [lineHeightDiff, lineHeightDiff] })], [exactAllow], ["rest"]).pass, false);
+  assert.equal(judge([mkCap({ dpr: 1, differences: [lineHeightDiff], valuesEqual: true })], [exactAllow], ["rest"]).pass, false);
+  assert.equal(judge([mkCap({ dpr: 1, rectsEqual: false })], [exactAllow], ["rest"]).pass, false);
+  const getterDiff = { part: "root", property: "line-height", kit: "23.4px" };
+  Object.defineProperty(getterDiff, "v138", { enumerable: true, get: () => "27.04px" });
+  assert.equal(judge([mkCap({ dpr: 1, differences: [getterDiff] })], [exactAllow], ["rest"]).pass, false);
+
+  // (5) B6 pixelMatches (maxChannelDelta) is NOT loosened: raw facts.valuesEqual === false still blocks a B6 pin,
+  // and a leftover temporary B6 maxChannelDelta pin becomes stale once D-076 passes automatically.
+  const b6Delta2Cap = mkCap({ dpr: 1, changed: 4, maxChannelDelta: 2 });
+  assert.equal(judge([b6Delta2Cap], [
+    exactAllow,
+    {
+      ruling: "B6 delta-2 pin",
+      state: "rest",
+      pixels: { "w412-touch-dpr1-s1.3": { v138Size: "400x200", kitSize: "400x200", v138Sha256: "1".repeat(64), kitSha256: "2".repeat(64), changed: 4, maxChannelDelta: 2 } },
+    },
+  ], ["rest"]).pass, false, "B6 maxChannelDelta pin still requires raw valuesEqual === true");
+
+  const staleTempPinCap = mkCap({ dpr: 1, changed: 4, maxChannelDelta: 1 });
+  const staleTempVerdict = judge([staleTempPinCap], [
+    exactAllow,
+    {
+      ruling: "A116 #4 temp B6 pin",
+      state: "rest",
+      pixels: { "w412-touch-dpr1-s1.3": { v138Size: "400x200", kitSize: "400x200", v138Sha256: "1".repeat(64), kitSha256: "2".repeat(64), changed: 4, maxChannelDelta: 1 } },
+    },
+  ], ["rest"]);
+  assert.equal(staleTempPinCap.status, "raster-only");
+  assert.equal(staleTempVerdict.pass, false, "leftover temporary B6 maxChannelDelta pin is flagged stale once D-076 passes automatically");
+  assert.ok(staleTempVerdict.problems.some(p => p.includes("Stale allow-list entry")));
+
+  // (6) Saved --previous baselines accept valid A117 #4 rows (D-076, A48, and A59a + A117 #4) and reject tampered/mixed/colliding/contradictory ones.
+  const prevRoot = mkdtempSync(path.join(os.tmpdir(), "parity-a117-"));
+  const validSavedRow = (over = {}) => ({
+    state: "rest",
+    profile: "w412-touch-dpr1-s1.3",
+    status: "raster-only",
+    rasterOnly: true,
+    pass: true,
+    differences: [lineHeightDiff],
+    unexpected: [],
+    allowed: [{ ...lineHeightDiff, ruling: exactAllow.ruling }],
+    pixels: { changed: 12, v138Size: "400x200", kitSize: "400x200", maxChannelDelta: 1 },
+    facts: { valuesEqual: false, rectsEqual: true, rectDifferences: [], maxChannelDelta: 1 },
+    ...over,
+  });
+  const validA59Row = (over = {}) => validSavedRow({
+    profile: "w1440-dpr1.5-s1.3",
+    rectsAllowed: true,
+    differences: [{ part: "title", property: "width", v138: 100, kit: 104 }, lineHeightDiff],
+    rectDeltas: [{ part: "title", property: "width", v138: 100, kit: 104, delta: 4 }],
+    allowed: [
+      { ...lineHeightDiff, ruling: exactAllow.ruling },
+      { part: "title", property: "width", v138: 100, kit: 104, ruling: "A56" },
+      { part: "title", property: "rect.width", v138: 100, kit: 104, delta: 4, ruling: "A56" },
+    ],
+    pixels: { changed: 40, v138Size: "400x200", kitSize: "400x200", maxChannelDelta: 120 },
+    facts: { valuesEqual: false, rectsEqual: false, rectDifferences: ["title"], maxChannelDelta: 120 },
+    ...over,
+  });
+  try {
+    const okIntFile = path.join(prevRoot, "ok-int.json");
+    const savedInt = { component: "j3datatable", environment: { browser: "136.0.7103.25" }, captures: [validSavedRow()] };
+    writeFileSync(okIntFile, JSON.stringify(savedInt));
+    assert.equal(parityLib.loadPreviousSummary(okIntFile).captures[0].pixels.changed, 12);
+
+    const curInt = mkCap({ dpr: 1, changed: 18 });
+    judge([curInt], [exactAllow], ["rest"]);
+    const deltaSummary = parityLib.summarizeRasterOnly([curInt], {
+      componentId: "j3datatable",
+      browser: "136.0.7103.25",
+      previous: savedInt,
+      states: ["rest"],
+    });
+    assert.equal(deltaSummary.compared, true);
+    assert.equal(deltaSummary.deltaChanged, 6);
+
+    const okA59File = path.join(prevRoot, "ok-a59.json");
+    writeFileSync(okA59File, JSON.stringify({
+      component: "j3datatable",
+      environment: { browser: "136.0.7103.25" },
+      captures: [validA59Row()],
+    }));
+    assert.equal(parityLib.loadPreviousSummary(okA59File).captures.length, 1);
+
+    for (const [tag, badRow] of [
+      ["missing-a-number", validSavedRow({ allowed: [{ ...lineHeightDiff, ruling: "D-076" }] })],
+      ["missing-kit", validSavedRow({ allowed: [{ part: "root", property: "line-height", v138: "27.04px", ruling: "A113" }] })],
+      ["mismatched-kit", validSavedRow({ allowed: [{ ...lineHeightDiff, kit: "24px", ruling: "A113" }] })],
+      ["equal-sides", validSavedRow({ differences: [{ part: "root", property: "line-height", v138: "27.04px", kit: "27.04px" }], allowed: [{ part: "root", property: "line-height", v138: "27.04px", kit: "27.04px", ruling: "A113" }] })],
+      ["extra-allowed", validSavedRow({ allowed: [{ ...lineHeightDiff, ruling: "A113" }, { part: "root", property: "color", v138: "a", kit: "b", ruling: "A113" }] })],
+      ["dup-allowed", validSavedRow({ allowed: [{ ...lineHeightDiff, ruling: "A113" }, { ...lineHeightDiff, ruling: "A113" }] })],
+      ["missing-allowed", validSavedRow({ allowed: [] })],
+      ["null-allowed", validSavedRow({ allowed: null })],
+      ["smuggled-pixel-pin", validSavedRow({ allowed: [{ ...lineHeightDiff, ruling: "A113" }, { part: "crop", property: "pixels", ruling: "A113" }] })],
+      ["smuggled-shift", validSavedRow({ allowed: [{ ...lineHeightDiff, ruling: "A113" }, { part: "crop", property: "shift", ruling: "A54" }] })],
+      // Mixed fields on existing allowed rows and null-byte tuple collisions must be refused (a1.2).
+      ["mixed-pixels-on-d076-row", validSavedRow({ allowed: [{ ...lineHeightDiff, ruling: exactAllow.ruling, pixels: {} }] })],
+      ["mixed-rectDelta-on-d076-row", validSavedRow({ allowed: [{ ...lineHeightDiff, ruling: exactAllow.ruling, rectDelta: 4 }] })],
+      ["mixed-shift-on-d076-row", validSavedRow({ allowed: [{ ...lineHeightDiff, ruling: exactAllow.ruling, shift: { dx: 1, dy: 0 } }] })],
+      ["mixed-named-on-d076-row", validSavedRow({ allowed: [{ ...lineHeightDiff, ruling: exactAllow.ruling, kind: "named" }] })],
+      ["mixed-pixels-on-a59-row", validA59Row({ allowed: [{ ...lineHeightDiff, ruling: exactAllow.ruling, pixels: {} }, { part: "title", property: "width", v138: 100, kit: 104, ruling: "A56" }, { part: "title", property: "rect.width", v138: 100, kit: 104, delta: 4, ruling: "A56" }] })],
+      ["mixed-named-on-a59-row", validA59Row({ allowed: [{ ...lineHeightDiff, ruling: exactAllow.ruling, kind: "named" }, { part: "title", property: "width", v138: 100, kit: 104, ruling: "A56" }, { part: "title", property: "rect.width", v138: 100, kit: 104, delta: 4, ruling: "A56" }] })],
+      ["nul-delimiter-collision", validSavedRow({
+        differences: [{ part: "root", property: "x\u0000color", v138: "rgb(1, 2, 3)", kit: "rgb(4, 5, 6)" }],
+        allowed: [{ part: "root\u0000x", property: "color", v138: "rgb(1, 2, 3)", kit: "rgb(4, 5, 6)", ruling: "A113" }],
+      })],
+      // Contradictory measured geometry (width diff with rectsEqual=true or unmatched width diff under A59a) must be refused (a1.3).
+      ["d076-width-contradiction", validSavedRow({ differences: [widthDiff], allowed: [{ ...widthDiff, ruling: "A116 #4" }] })],
+      ["a59-unmatched-width", validA59Row({
+        differences: [widthDiff],
+        rectDeltas: [{ part: "title", property: "x", v138: 1, kit: 5, delta: 4 }],
+        allowed: [
+          { ...widthDiff, ruling: "A116 #4" },
+          { part: "title", property: "rect.x", v138: 1, kit: 5, delta: 4, ruling: "A56" },
+        ],
+      })],
+      ["valuesEqual-true-contradiction", validSavedRow({ facts: { valuesEqual: true, rectsEqual: true, rectDifferences: [], maxChannelDelta: 1 } })],
+      ["saved-rectDifferences-only", validSavedRow({ facts: { valuesEqual: false, rectsEqual: true, rectDifferences: ["title"], maxChannelDelta: 1 } })],
+      ["saved-rectDeltas-only", validSavedRow({ rectDeltas: [{ part: "title", property: "x", v138: 0, kit: 4, delta: 4 }] })],
+      // Saved A117 evidence must reject position properties (x/y) and reserved input facts/parts (a8.1).
+      ["saved-root-x", validSavedRow({ differences: [posXDiff], allowed: [{ ...posXDiff, ruling: "A116 #4" }] })],
+      ["saved-root-y", validSavedRow({ differences: [{ part: "root", property: "y", v138: 0, kit: 1 }], allowed: [{ part: "root", property: "y", v138: 0, kit: 1, ruling: "A116 #4" }] })],
+      ["saved-input-focus", validSavedRow({ differences: [inputFocusDiff], allowed: [{ ...inputFocusDiff, ruling: "A116 #4" }] })],
+      ["saved-input-color", validSavedRow({ differences: [inputColorDiff], allowed: [{ ...inputColorDiff, ruling: "A116 #4" }] })],
+      ["saved-a59-input-color", validA59Row({
+        differences: [{ part: "title", property: "width", v138: 100, kit: 104 }, inputColorDiff],
+        allowed: [
+          { ...inputColorDiff, ruling: "A116 #4" },
+          { part: "title", property: "width", v138: 100, kit: 104, ruling: "A56" },
+          { part: "title", property: "rect.width", v138: 100, kit: 104, delta: 4, ruling: "A56" },
+        ],
+      })],
+      ["saved-a59-reserved-input-width", validA59Row({
+        differences: [{ part: "input", property: "width", v138: 100, kit: 104 }, lineHeightDiff],
+        rectDeltas: [{ part: "input", property: "width", v138: 100, kit: 104, delta: 4 }],
+        allowed: [
+          { ...lineHeightDiff, ruling: exactAllow.ruling },
+          { part: "input", property: "width", v138: 100, kit: 104, ruling: "A56" },
+          { part: "input", property: "rect.width", v138: 100, kit: 104, delta: 4, ruling: "A56" },
+        ],
+        facts: { valuesEqual: false, rectsEqual: false, rectDifferences: ["input"], maxChannelDelta: 120 },
+      })],
+      ["saved-a59-reserved-INPUT-width", validA59Row({
+        differences: [{ part: "INPUT", property: "width", v138: 100, kit: 104 }, lineHeightDiff],
+        rectDeltas: [{ part: "INPUT", property: "width", v138: 100, kit: 104, delta: 4 }],
+        allowed: [
+          { ...lineHeightDiff, ruling: exactAllow.ruling },
+          { part: "INPUT", property: "width", v138: 100, kit: 104, ruling: "A56" },
+          { part: "INPUT", property: "rect.width", v138: 100, kit: 104, delta: 4, ruling: "A56" },
+        ],
+        facts: { valuesEqual: false, rectsEqual: false, rectDifferences: ["INPUT"], maxChannelDelta: 120 },
+      })],
+      ["present-property", validSavedRow({ differences: [presentDiff], allowed: [{ ...presentDiff, ruling: "A116 #4" }] })],
+      ["system-font", validSavedRow({ differences: [sysFontDiff], allowed: [{ ...sysFontDiff, ruling: "A116 #4" }] })],
+      ["a59-unruled-extra", validA59Row({
+        allowed: [
+          { ...lineHeightDiff, ruling: "no-a-number" },
+          { part: "title", property: "width", v138: 100, kit: 104, ruling: "A56" },
+          { part: "title", property: "rect.width", v138: 100, kit: 104, delta: 4, ruling: "A56" },
+        ],
+      })],
+    ]) {
+      const f = path.join(prevRoot, `${tag}.json`);
+      const prevDoc = { component: "j3datatable", environment: { browser: "136.0.7103.25" }, captures: [badRow] };
+      writeFileSync(f, JSON.stringify(prevDoc));
+      assert.throws(() => parityLib.loadPreviousSummary(f), Refusal, tag);
+      const directBad = parityLib.summarizeRasterOnly([curInt], {
+        componentId: "j3datatable",
+        browser: "136.0.7103.25",
+        previous: prevDoc,
+        states: ["rest"],
+      });
+      assert.equal(directBad.compared, false, `direct summarizeRasterOnly rejects ${tag}`);
+      assert.equal(directBad.previousTotalChanged, null, `direct summarizeRasterOnly excludes ${tag}`);
+    }
+    // Direct summarizeRasterOnly rejects in-memory arrays with custom Symbol.iterator (a9.2).
+    const evilDiffs = [inputColorDiff];
+    evilDiffs[Symbol.iterator] = function* () {};
+    const evilAllowed = [{ ...inputColorDiff, ruling: "A116 #4" }];
+    evilAllowed[Symbol.iterator] = function* () {};
+    const evilDirect = parityLib.summarizeRasterOnly([curInt], {
+      componentId: "j3datatable",
+      browser: "136.0.7103.25",
+      previous: {
+        component: "j3datatable",
+        environment: { browser: "136.0.7103.25" },
+        captures: [validSavedRow({ differences: evilDiffs, allowed: evilAllowed })],
+      },
+      states: ["rest"],
+    });
+    assert.equal(evilDirect.compared, false, "direct summarizeRasterOnly rejects custom-iterator arrays (a9.2)");
+    assert.equal(evilDirect.previousTotalChanged, null);
+  } finally {
+    rmSync(prevRoot, { recursive: true, force: true });
+  }
+});
+
+test("A126: runner-class accepted-SHA sets, passAtZero swap, third-value rejection, and runner class logging (#502)", () => {
+  const { runnerClassOf, summaryMarkdown } = parityLib;
+  assert.equal(typeof runnerClassOf, "function", "parity-lib must export runnerClassOf");
+  assert.equal(runnerClassOf("7.0.0-1018-aws"), "aws");
+  assert.equal(runnerClassOf("7.0.0-1020-azure"), "azure");
+  assert.equal(runnerClassOf("6.8.0-1021-gcp"), "gcp");
+  assert.equal(runnerClassOf({ os: ["Linux", "#21", "7.0.0-1020-azure", "x64", "abc"] }), "azure");
+  assert.equal(runnerClassOf(""), null);
+
+  const awsV = "1".repeat(64);
+  const awsK = "2".repeat(64);
+  const azureV = "3".repeat(64);
+  const azureK = "4".repeat(64);
+  const thirdV = "5".repeat(64);
+  const thirdK = "6".repeat(64);
+
+  const twoClassAllow = [{
+    id: "a126-two-class",
+    ruling: "Analyst A126: runner-class AA variance",
+    cause: "AWS and Azure kernels rasterize one SVG edge differently at DPR 1.",
+    removalTrigger: "permanent",
+    state: "rest",
+    pixels: {
+      "w1024-dpr1-s1": {
+        byRunnerClass: {
+          aws: { v138Size: "200x40", kitSize: "200x40", changed: 6, v138Sha256: awsV, kitSha256: awsK },
+          azure: { v138Size: "200x40", kitSize: "200x40", changed: 6, v138Sha256: azureV, kitSha256: azureK },
+        },
+      },
+    },
+  }];
+
+  const mkCap = ({ width = 1024, touch = false, scale = 1, changed = 6, v138Sha256 = awsV, kitSha256 = awsK, maxChannelDelta = 40 } = {}) => ({
+    state: "rest",
+    profile: profile({ width, touch, dpr: 1, scale }),
+    differences: [],
+    pixels: {
+      changed,
+      maxChannelDelta: changed === 0 ? 0 : maxChannelDelta,
+      v138Size: "200x40",
+      kitSize: "200x40",
+      v138Sha256,
+      kitSha256,
+    },
+    facts: { valuesEqual: true, rectsEqual: true, rectDifferences: [], maxChannelDelta: changed === 0 ? 0 : maxChannelDelta },
+  });
+
+  // 1. Validate schema accepts valid two-class pin set.
+  const okSpec = field();
+  okSpec.states = { rest: okSpec.states.help };
+  okSpec.allow = twoClassAllow.map(e => ({ ...e }));
+  validateComponent(okSpec, "j3field", { strictAllowances: true });
+
+  // 2. Both declared runner classes pass with their own exact pair.
+  assert.equal(judge([mkCap({ v138Sha256: awsV, kitSha256: awsK })], twoClassAllow, ["rest"], { runnerClass: "aws" }).pass, true);
+  assert.equal(judge([mkCap({ v138Sha256: azureV, kitSha256: azureK })], twoClassAllow, ["rest"], { runnerClass: "azure" }).pass, true);
+
+  // 3. Cross-class mismatch (Azure bytes on AWS runner) fails; third SHA value fails (even at maxChannelDelta=1); third class fails; missing runnerClass fails.
+  assert.equal(judge([mkCap({ v138Sha256: azureV, kitSha256: azureK })], twoClassAllow, ["rest"], { runnerClass: "aws" }).pass, false);
+  assert.equal(judge([mkCap({ v138Sha256: thirdV, kitSha256: thirdK, maxChannelDelta: 1 })], twoClassAllow, ["rest"], { runnerClass: "aws" }).pass, false);
+  assert.equal(judge([mkCap({ v138Sha256: awsV, kitSha256: awsK })], twoClassAllow, ["rest"], { runnerClass: "gcp" }).pass, false);
+  assert.equal(judge([mkCap({ v138Sha256: awsV, kitSha256: awsK })], twoClassAllow, ["rest"]).pass, false);
+
+  // 4. passAtZero swap: 0 px on AWS + exact pin on Azure.
+  const swapAllow = [{
+    id: "a126-zero-swap",
+    ruling: "Analyst A126: Working-SVG s1.3 AA swap",
+    cause: "AWS matches at 0 px while Azure differs by 6 AA pixels under the same Working-SVG cause.",
+    removalTrigger: "permanent",
+    state: "rest",
+    pixels: {
+      "w412-touch-dpr1-s1.3": {
+        byRunnerClass: {
+          aws: { passAtZero: true },
+          azure: { v138Size: "200x40", kitSize: "200x40", changed: 6, v138Sha256: azureV, kitSha256: azureK },
+        },
+      },
+    },
+  }];
+  const okSwapSpec = field();
+  okSwapSpec.states = { rest: okSwapSpec.states.help };
+  okSwapSpec.allow = swapAllow;
+  validateComponent(okSwapSpec, "j3field", { strictAllowances: true });
+
+  const zeroOnAws = mkCap({ width: 412, touch: true, scale: 1.3, changed: 0 });
+  const vAwsZero = judge([zeroOnAws], swapAllow, ["rest"], { runnerClass: "aws" });
+  assert.equal(vAwsZero.pass, true, `0 px on passAtZero class must pass without stale error: ${vAwsZero.problems.join("; ")}`);
+  assert.equal(vAwsZero.stale.length, 0);
+
+  // Non-zero on passAtZero class fails (even at maxChannelDelta=1, no D-076 bypass).
+  const nonzeroOnAws = mkCap({ width: 412, touch: true, scale: 1.3, changed: 2, v138Sha256: thirdV, kitSha256: thirdK, maxChannelDelta: 1 });
+  assert.equal(judge([nonzeroOnAws], swapAllow, ["rest"], { runnerClass: "aws" }).pass, false);
+
+  // Exact Azure pin passes on Azure; 0 px on Azure fails as stale (Azure did not declare passAtZero).
+  const exactOnAzure = mkCap({ width: 412, touch: true, scale: 1.3, changed: 6, v138Sha256: azureV, kitSha256: azureK });
+  assert.equal(judge([exactOnAzure], swapAllow, ["rest"], { runnerClass: "azure" }).pass, true);
+  const staleOnAzure = judge([mkCap({ width: 412, touch: true, scale: 1.3, changed: 0 })], swapAllow, ["rest"], { runnerClass: "azure" });
+  assert.equal(staleOnAzure.pass, false);
+  assert.ok(staleOnAzure.problems.some(p => /Stale allow-list entry/.test(p)));
+
+  // 5. Invalid byRunnerClass shapes are refused by validateComponent.
+  for (const [label, badPin] of [
+    ["empty-set", { byRunnerClass: {} }],
+    ["mixed-flat-and-set", { v138Size: "200x40", kitSize: "200x40", kitSha256: awsK, byRunnerClass: { aws: { passAtZero: true } } }],
+    ["all-pass-at-zero", { byRunnerClass: { aws: { passAtZero: true }, azure: { passAtZero: true } } }],
+    ["pass-at-zero-false", { byRunnerClass: { aws: { passAtZero: false }, azure: { v138Size: "200x40", kitSize: "200x40", v138Sha256: azureV, kitSha256: azureK } } }],
+    ["pass-at-zero-mixed", { byRunnerClass: { aws: { passAtZero: true, kitSha256: awsK }, azure: { v138Size: "200x40", kitSize: "200x40", v138Sha256: azureV, kitSha256: azureK } } }],
+    ["bad-class-name", { byRunnerClass: { AWS: { v138Size: "200x40", kitSize: "200x40", v138Sha256: awsV, kitSha256: awsK } } }],
+    ["missing-v138-on-permanent", { byRunnerClass: { aws: { v138Size: "200x40", kitSize: "200x40", kitSha256: awsK } } }],
+  ]) {
+    const badSpec = field();
+    badSpec.states = { rest: badSpec.states.help };
+    badSpec.allow = [{
+      id: "a126-bad",
+      ruling: "Analyst A126: bad pin",
+      cause: "Test invalid pin.",
+      removalTrigger: "permanent",
+      state: "rest",
+      pixels: { "w1024-dpr1-s1": badPin },
+    }];
+    assert.throws(() => validateComponent(badSpec, "j3field", { strictAllowances: true }), Refusal, label);
+  }
+
+  // 6. Report logs runner class and kernel string.
+  const md = summaryMarkdown({
+    component: { id: "j3field", route: "/components/j3field/", v138: { hash: "j3field" }, kit: { component: "J3Field", fixture: "/tests/browser/parity.ts" }, states: { rest: {} } },
+    options: { widths: [1024], dprs: [1], scales: [1], touch: false },
+    states: ["rest"],
+    captures: [zeroOnAws],
+    verdict: vAwsZero,
+    browser: "160.0.8195.19",
+    runnerClass: "aws",
+    kernel: "7.0.0-1018-aws",
+  });
+  assert.match(md, /Runner class: aws \(kernel 7\.0\.0-1018-aws\)\./);
+
+  // 7. Review a1.1 & a1.2 regressions: reserved/proxy runnerClassOf, strict direct judge() byRunnerClass validation,
+  //    and unconditional v138Sha256 requirement on non-zero byRunnerClass branches even on temporary/non-strict entries.
+  assert.equal(runnerClassOf("7.0.0-1018-constructor"), null);
+  assert.equal(runnerClassOf("constructor"), null);
+  assert.equal(runnerClassOf("prototype"), null);
+  assert.equal(runnerClassOf("__proto__"), null);
+  assert.equal(runnerClassOf(new Date()), null);
+  assert.equal(runnerClassOf(new Proxy({ runnerClass: "aws" }, {})), null);
+  assert.equal(runnerClassOf({ os: new Proxy(["Linux", "#1", "7.0.0-1018-aws", "x64", "a"], {}) }), null);
+
+  for (const [label, malformedPin] of [
+    ["judge-missing-v138", { byRunnerClass: { aws: { v138Size: "200x40", kitSize: "200x40", kitSha256: awsK } } }],
+    ["judge-missing-kit", { byRunnerClass: { aws: { v138Size: "200x40", kitSize: "200x40", v138Sha256: awsV } } }],
+    ["judge-mixed-pass-at-zero", { byRunnerClass: { aws: { passAtZero: true, v138Size: "200x40", kitSize: "200x40", v138Sha256: awsV, kitSha256: awsK } } }],
+    ["judge-all-pass-at-zero", { byRunnerClass: { aws: { passAtZero: true } } }],
+    ["judge-uppercase-class", { byRunnerClass: { AWS: { v138Size: "200x40", kitSize: "200x40", v138Sha256: awsV, kitSha256: awsK } } }],
+    ["judge-reserved-class", { byRunnerClass: { constructor: { v138Size: "200x40", kitSize: "200x40", v138Sha256: awsV, kitSha256: awsK } } }],
+  ]) {
+    const res = judge(
+      [mkCap({ v138Sha256: awsV, kitSha256: awsK })],
+      [{ ruling: "Analyst A126: malformed", state: "rest", pixels: { "w1024-dpr1-s1": malformedPin } }],
+      ["rest"],
+      { runnerClass: "aws" },
+    );
+    assert.equal(res.pass, false, `${label} must fail in direct judge()`);
+    assert.ok(res.problems.some(p => /Invalid allow-list entry/.test(p)), `${label} must be flagged invalid, got: ${res.problems.join("; ")}`);
+  }
+
+  // Temporary numeric removalTrigger and non-strict validateComponent MUST still require v138Sha256 on byRunnerClass branches (a1.2).
+  const tempNoV138 = field();
+  tempNoV138.states = { rest: tempNoV138.states.help };
+  tempNoV138.allow = [{
+    id: "a126-temp-missing-v138",
+    ruling: "Analyst A126: temp pin missing v138Sha256",
+    cause: "Temp pin must still require both SHAs.",
+    removalTrigger: 486,
+    state: "rest",
+    pixels: { "w1024-dpr1-s1": { byRunnerClass: { aws: { v138Size: "200x40", kitSize: "200x40", kitSha256: awsK } } } },
+  }];
+  assert.throws(() => validateComponent(tempNoV138, "j3field", { strictAllowances: false }), Refusal);
+  assert.throws(() => validateComponent(tempNoV138, "j3field", { strictAllowances: true }), Refusal);
+});
+
+test("A131(b): compareValues and valuesEqual compare sRGB colour values numerically (1/255 rounding, exact alpha) (#451)", () => {
+  const { parseCssColorToSrgb, valuesEqual } = parityLib;
+  assert.equal(typeof parseCssColorToSrgb, "function", "parseCssColorToSrgb must be exported");
+  assert.equal(typeof valuesEqual, "function", "valuesEqual must be exported");
+
+  // 1. Exact J3Checkbox invalid halo example from A131 (#219):
+  //    rgba(229, 57, 53, 0.25) === color(srgb 0.898039 0.223529 0.207843 / 0.25)
+  assert.deepEqual(parseCssColorToSrgb("rgba(229, 57, 53, 0.25)"), { r: 229, g: 57, b: 53, a: "0.25" });
+  assert.deepEqual(parseCssColorToSrgb("color(srgb 0.898039 0.223529 0.207843 / 0.25)"), { r: 229, g: 57, b: 53, a: "0.25" });
+  assert.equal(
+    valuesEqual("background-color", "rgba(229, 57, 53, 0.25)", "color(srgb 0.898039 0.223529 0.207843 / 0.25)"),
+    true,
+  );
+  assert.equal(
+    valuesEqual("color", "rgb(229, 57, 53)", "color(srgb 0.898039 0.223529 0.207843)"),
+    true,
+  );
+  assert.equal(
+    valuesEqual("border-top-color", "rgba(229, 57, 53, 1)", "color(srgb 0.898039 0.223529 0.207843 / 1)"),
+    true,
+  );
+  assert.equal(
+    valuesEqual("outline-color", "rgba(0, 0, 0, 0)", "transparent"),
+    true,
+  );
+  assert.equal(
+    valuesEqual("background-color", "color(srgb 0 0 0 / 0)", "transparent"),
+    true,
+  );
+  // Space-separated rgb() and percentage syntax; unsupported colour spaces (srgb-linear, display-p3) fail closed.
+  assert.equal(
+    valuesEqual("color", "rgb(229 57 53 / 25%)", "rgba(229, 57, 53, 0.25)"),
+    true,
+  );
+  assert.equal(parseCssColorToSrgb("color(srgb-linear 1 0 0 / 0.5)"), null);
+  assert.equal(
+    valuesEqual("color", "color(srgb-linear 1 0 0 / 0.5)", "rgba(255, 0, 0, 0.5)"),
+    false,
+  );
+
+  // 2. Embedded colours in structured box-shadow compare numerically while keeping geometry/order exact.
+  const v138Shadow = "rgba(229, 57, 53, 0.25) 0px 0px 0px 2px, inset rgba(0, 0, 0, 0.5) 0px 4px 12px 0px";
+  const kitShadow = "color(srgb 0.898039 0.223529 0.207843 / 0.25) 0px 0px 0px 2px, inset color(srgb 0 0 0 / 0.5) 0px 4px 12px 0px";
+  assert.equal(valuesEqual("box-shadow", v138Shadow, kitShadow), true);
+  // Different shadow geometry or unsupported tokens in box-shadow fail closed.
+  assert.equal(
+    valuesEqual("box-shadow", v138Shadow, kitShadow.replace("2px", "3px")),
+    false,
+  );
+  assert.equal(
+    valuesEqual("box-shadow", "paint(transparent) 0px 0px 0px 2px", "paint(TRANSPARENT) 0px 0px 0px 2px"),
+    false,
+  );
+  // a3.1 regression: box-shadow blur radius (3rd length) must be non-negative, while negative offsets (1st/2nd) and spread (4th) remain valid.
+  assert.equal(
+    valuesEqual("box-shadow", "rgb(255 0 0) 0px 0px -1px", "color(srgb 1 0 0) 0px 0px -1px"),
+    false,
+  );
+  assert.equal(
+    valuesEqual("box-shadow", "rgb(255 0 0) 0px 0px -0.5px 2px", "color(srgb 1 0 0) 0px 0px -0.5px 2px"),
+    false,
+  );
+  assert.equal(
+    valuesEqual("box-shadow", "rgb(255 0 0) -2px -3px 4px -1px", "color(srgb 1 0 0) -2px -3px 4px -1px"),
+    true,
+  );
+  // background-image stays strictly exact string (never rewrites gradients, url(), u\72l(), paint(), or relative colours).
+  assert.equal(
+    valuesEqual(
+      "background-image",
+      "linear-gradient(rgb(255, 0, 0), rgb(0, 0, 255))",
+      "linear-gradient(color(srgb 1 0 0), color(srgb 0 0 1))",
+    ),
+    false,
+  );
+  assert.equal(
+    valuesEqual(
+      "background-image",
+      'url("data:text/plain,rgba(229, 57, 53, 0.25)")',
+      'url("data:text/plain,color(srgb 0.898039 0.223529 0.207843 / 0.25)")',
+    ),
+    false,
+  );
+  assert.equal(
+    valuesEqual(
+      "background-image",
+      "url(data:text/plain,a\\)transparent)",
+      "url(data:text/plain,a\\)TRANSPARENT)",
+    ),
+    false,
+  );
+  assert.equal(
+    valuesEqual(
+      "background-image",
+      "u\\72l(data:text/plain,transparent)",
+      "u\\72l(data:text/plain,TRANSPARENT)",
+    ),
+    false,
+  );
+  assert.equal(
+    valuesEqual("background-image", "paint(transparent)", "paint(TRANSPARENT)"),
+    false,
+  );
+  assert.equal(
+    valuesEqual(
+      "background-image",
+      "linear-gradient(color(from transparent srgb r g b), rgb(255, 0, 0))",
+      "linear-gradient(color(from rgb(0 0 0 / 0) srgb r g b), rgb(255, 0, 0))",
+    ),
+    false,
+  );
+
+  // 3. Different colours (by even 1/255 channel or any alpha difference) MUST still fail.
+  assert.equal(
+    valuesEqual("background-color", "rgba(229, 57, 53, 0.25)", "color(srgb 0.894118 0.223529 0.207843 / 0.25)"), // r=228 vs 229
+    false,
+  );
+  assert.equal(
+    valuesEqual("background-color", "rgba(229, 57, 53, 0.25)", "color(srgb 0.901961 0.223529 0.207843 / 0.25)"), // r=230 vs 229
+    false,
+  );
+  assert.equal(
+    valuesEqual("background-color", "rgba(229, 57, 53, 0.25)", "color(srgb 0.898039 0.223529 0.207843 / 0.26)"), // alpha 0.25 vs 0.26
+    false,
+  );
+  assert.equal(
+    valuesEqual("background-color", "rgba(229, 57, 53, 0.25)", "color(srgb 0.898039 0.223529 0.207843 / 0.2501)"), // exact alpha required
+    false,
+  );
+  assert.equal(
+    valuesEqual("background-color", "rgba(229, 57, 53, 0)", "rgba(0, 0, 0, 0)"), // different RGB channels even at alpha 0
+    false,
+  );
+
+  // a1.4, a1.5, a2.1 & a2.2 regressions: strict CSS Syntax 3 numbers/whitespace, exact BigInt alpha/gamut, srgb-linear fail-closed.
+  assert.equal(parseCssColorToSrgb("rgb(1. 2 3)"), null);
+  assert.equal(parseCssColorToSrgb("rgb(1\u00a02 3)"), null);
+  assert.equal(valuesEqual("color", "rgb(1. 2 3)", "rgb(1 2 3)"), false);
+  assert.equal(valuesEqual("color", "rgb(1\u00a02 3)", "rgb(1 2 3)"), false);
+  assert.equal(valuesEqual("color", "rgb(229 57 53 / .7%)", "rgba(229, 57, 53, 0.007)"), true);
+  assert.equal(valuesEqual("color", "rgba(229, 57, 53, 0.50000000000000001)", "rgba(229, 57, 53, 0.5)"), false);
+  assert.equal(parseCssColorToSrgb("color(srgb 1.00000000000000001 0 0)"), null);
+  assert.equal(valuesEqual("color", "color(srgb 1.00000000000000001 0 0)", "rgb(255 0 0)"), false);
+  assert.equal(
+    valuesEqual("color", "color(srgb-linear 0.00015176349177441874 0 0)", "color(srgb-linear 0.00015176349177441875 0 0)"),
+    false,
+  );
+
+  // 4. Out-of-gamut, unsupported spaces, malformed syntax, and non-colour properties fail closed.
+  assert.equal(parseCssColorToSrgb("color(srgb 1.2 0 0)"), null);
+  assert.equal(parseCssColorToSrgb("color(srgb -0.1 0 0)"), null);
+  assert.equal(parseCssColorToSrgb("color(srgb none 0 0)"), null);
+  assert.equal(parseCssColorToSrgb("color(display-p3 1 0 0)"), null);
+  assert.equal(parseCssColorToSrgb("rgba(256, 0, 0, 1)"), null);
+  assert.equal(parseCssColorToSrgb("rgba(229, 57, 53, 1.5)"), null);
+  assert.equal(parseCssColorToSrgb("rgb(100%, 0, 0)"), null);
+  assert.equal(valuesEqual("color", "color(srgb 1.2 0 0)", "rgb(255, 0, 0)"), false);
+  assert.equal(valuesEqual("font-family", "rgba(229, 57, 53, 0.25)", "color(srgb 0.898039 0.223529 0.207843 / 0.25)"), false);
+
+  // 5. End-to-end compareValues + captureFacts.valuesEqual integration (J3Checkbox invalid scenario).
+  const v138Vals = {
+    box: {
+      "border-top-width": "1px",
+      "border-top-style": "solid",
+      "border-top-color": "rgb(229, 57, 53)",
+      "background-color": "rgba(229, 57, 53, 0.14)",
+      "box-shadow": "rgba(229, 57, 53, 0.25) 0px 0px 0px 2px",
+      "outline-style": "none",
+    },
+  };
+  const kitValsSame = {
+    box: {
+      "border-top-width": "1px",
+      "border-top-style": "solid",
+      "border-top-color": "color(srgb 0.898039 0.223529 0.207843)",
+      "background-color": "color(srgb 0.898039 0.223529 0.207843 / 0.14)",
+      "box-shadow": "color(srgb 0.898039 0.223529 0.207843 / 0.25) 0px 0px 0px 2px",
+      "outline-style": "none",
+    },
+  };
+  const diffsSame = compareValues(v138Vals, kitValsSame);
+  assert.deepEqual(diffsSame, []);
+  const factsSame = parityLib.captureFacts(diffsSame, { box: { x: 0, y: 0, width: 16, height: 16 } }, { box: { x: 0, y: 0, width: 16, height: 16 } }, { changed: 0, maxChannelDelta: 0 });
+  assert.equal(factsSame.valuesEqual, true);
+
+  const kitValsDiff = {
+    box: {
+      ...kitValsSame.box,
+      "box-shadow": "color(srgb 0.898039 0.223529 0.207843 / 0.3) 0px 0px 0px 2px",
+    },
+  };
+  const diffsDiff = compareValues(v138Vals, kitValsDiff);
+  assert.equal(diffsDiff.length, 1);
+  assert.equal(diffsDiff[0].property, "box-shadow");
+  assert.equal(diffsDiff[0].v138, v138Vals.box["box-shadow"]);
+  assert.equal(diffsDiff[0].kit, kitValsDiff.box["box-shadow"]);
 });

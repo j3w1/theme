@@ -1,0 +1,135 @@
+# @j3w1/ui 5.0.0-alpha.0 — J3Table
+
+Theme 5.0.0-alpha.0 · Data display > Tables
+
+[Documentation](https://j3w1.github.io/theme/components/j3table/)
+
+Present compact data in a stable reading order.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { J3Money, J3Status, J3Table, type J3MoneyKind, type J3TableColumn } from "@j3w1/ui";
+
+const columns: J3TableColumn[] = [
+  { key: "label", label: "Order" },
+  { key: "count", label: "Items", numeric: true },
+  { key: "amount", label: "Amount", numeric: true, money: true, currency: "USD" },
+  { key: "state", label: "State" },
+];
+
+const rows = [
+  { id: "R14", label: "Red labels", count: 18, amount: 1240, state: "review" },
+  { id: "R15", label: "Packing slips", count: 8, amount: -318.5, state: "queued" },
+  { id: "R16", label: "Shelf markers", count: 42, amount: 640, kind: "fee" as J3MoneyKind, state: "ok" },
+];
+</script>
+
+<template>
+  <J3Table label="Order totals" :columns="columns" :rows="rows">
+    <template #cell="{ row, column, value }">
+      <J3Status v-if="typeof column === 'object' && column.key === 'state'" size="sm" :state="String(value) as 'review' | 'queued' | 'ok'" />
+      <J3Money v-else-if="typeof column === 'object' && column.key === 'amount'" :amount="Number(value)" currency="USD" :kind="row.kind as J3MoneyKind | undefined" />
+      <template v-else>{{ value }}</template>
+    </template>
+  </J3Table>
+</template>
+```
+
+## Usage
+
+Give the table an accessible name and mark numeric columns. Use J3DataTable for sorting or selection.
+
+### Do and don't
+
+- Do: Right-align numeric columns with tabular numerals.
+- Don't: Don’t add row hover highlights to non-interactive J3Table rows.
+
+### On phones
+
+Choose stacked rows for short records or scroll a wide table with the first column pinned.
+
+## States
+
+- Static rows (no hover fill)
+
+## Keyboard
+
+Adds no row tab stops of its own. When columns overflow horizontally, its J3ScrollArea viewport is one tab stop scrolled natively with arrow keys, Page Up, Page Down, Home and End (drawing J3ScrollArea's 1 px focus ring 3 px inside its edge). Interactive controls placed inside header, filter or cell slots keep their own keyboard order and draw a 1 px solid v5 focus ring 3 px inside their edge. When error is set, the J3ErrorState Retry button is reachable by Tab.
+
+## Accessibility
+
+Renders a semantic HTML table inside a horizontal J3ScrollArea named by label (default "Table" on the scroll region, "Data" on the table) with caption-tone 11 px headers (scope col) over a 1 px v5 structure rule and one-device-pixel v5 header-separator hairlines centred between header cells (brightening to v5 structure on sortable hover). Short tables (under 6 body rows) separate rows with a 1 px v5 hairline (none after the last row); tables with 6 or more body rows switch to v5 zebra stripes on even rows. Static J3Table rows never take a hover fill. Numeric columns align right with tabular figures; money columns (money true or key "amount" with finite numbers) render through J3Money, keeping neutral kinds (bill, credit, fee, charge, loan, refund) neutral even when a row also sets direction. One designated flexible column (explicit fill, else the last non-numeric, non-money, un-widthed text column) absorbs remaining space, and columnSet renders an aria-hidden inert collapsed sizing tbody so column widths stay steady across tabs and filters. The first column pins sticky on horizontal scroll, and stack switches coarse-pointer views to stacked label/value cards via data-column labels. loading renders a role status synchronized two-row skeleton grid (static under reduced motion), error renders J3ErrorState with Retry, and empty rows render a spanning empty cell. Selected rows expose aria-selected="true" on v5 selected fill and disabled rows expose aria-disabled="true" at 38 % opacity. Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+- Its horizontal scroll area viewport, when columns overflow (tabindex 0): J3ScrollArea's ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `stack` | `boolean` | No | `false` |
+| `columns` | `readonly J3TableColumn[]` | No | — |
+| `columnSet` | `readonly J3TableRow[]` | No | — |
+| `rows` | `readonly J3TableRow[]` | No | — |
+| `rowKey` | `string` | No | `"id"` |
+| `label` | `string` | No | — |
+| `empty` | `string` | No | — |
+| `loading` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `showNumbers` | `boolean` | No | `false` |
+| `selected` | `readonly J3TableRowKey[]` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+| `header` | `scope: { column: J3TableColumn }` |
+| `filters` | — |
+| `cell` | `scope: { row: J3TableRow; column: J3TableColumn; value: unknown; index: number }` |
+| `row` | `scope: { row: J3TableRow; index: number }` |
+| `empty` | — |
+
+| Event | Payload |
+| --- | --- |
+| `retry` | — |
+
+## Tokens
+
+- `--color-v5-canvas`
+- `--color-v5-focus`
+- `--color-v5-hairline`
+- `--color-v5-header-separator`
+- `--color-v5-heading`
+- `--color-v5-hover`
+- `--color-v5-line`
+- `--color-v5-rose`
+- `--color-v5-selected`
+- `--color-v5-skeleton`
+- `--color-v5-structure`
+- `--color-v5-subtle`
+- `--color-v5-text`
+- `--color-v5-track`
+- `--color-v5-zebra`
+- `--v5-size-gap`
+- `--v5-size-hair`
+- `--v5-size-space-10`
+- `--v5-size-space-12`
+- `--v5-size-space-16`
+- `--v5-size-space-4`
+- `--v5-size-space-6`
+- `--v5-size-space-8`
+- `--v5-state-disabled-opacity`
+- `--v5-type-font-caption`
+- `--v5-type-font-ui`
+- `--v5-type-leading-ui`
+- `--v5-type-mono`
+
+## Related
+
+- [J3DataTable](https://j3w1.github.io/theme/components/j3datatable/)
+- [J3FilterBar](https://j3w1.github.io/theme/components/j3filterbar/)

@@ -1,0 +1,390 @@
+/* J3TimePicker (C1 row 21): scrollable filterable time picker, duration select, and midnight-aware range with 32 px
+   circular day chips (the field look, pickers and time-date rules). Values follow v1.38's final computed cascade
+   (A15), D-061 exact rem products for text sizes and line heights, A16 fixed px for borders/heights/spacing, A14 1 px
+   solid focus ring, D-073 var(--color-v5-data-rule) on the filter divider (A49), D-074 var(--color-v5-toggle-rest) on
+   unchosen day chips (A49), and D-062 var(--color-v5-on-hover)/var(--color-v5-on-press) on chosen day chips. */
+@layer j3.components {
+  .j3-time-picker {
+    display: grid;
+    align-content: start;
+    gap: var(--v5-size-space-4);
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+    color: var(--color-v5-text);
+    font: 400 var(--v5-type-font-ui) / 1.5 var(--v5-type-mono);
+  }
+  .j3-time-picker > .j3-popover {
+    justify-self: start;
+  }
+  .j3-time-picker--range {
+    display: flex;
+    flex-direction: column;
+    gap: var(--v5-size-space-10);
+  }
+  .j3-time-picker > .j3-time-picker-label {
+    display: block;
+    color: var(--color-v5-text);
+    font-size: var(--v5-type-font-ui);
+    line-height: 1.5;
+  }
+  .j3-time-picker > .j3-time-picker-error {
+    display: block;
+    margin: 0;
+    color: var(--color-v5-danger);
+    font-size: var(--v5-type-font-ui);
+    line-height: 1.5;
+  }
+  .j3-time-picker .j3-time-picker-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--v5-size-space-8);
+    box-sizing: border-box;
+    min-width: 104px;
+    width: auto;
+    max-width: 100%;
+    height: var(--density-control-height, var(--v5-size-control-height));
+    margin: 0;
+    padding: 0 var(--density-control-padding-x, var(--v5-size-control-padding));
+    border: var(--v5-size-hair) solid var(--color-v5-edge);
+    border-radius: var(--radius-none);
+    background-color: var(--color-v5-canvas);
+    color: var(--color-v5-text);
+    font: 400 var(--v5-type-font-ui) / calc(1.384615rem * 0.8125) var(--v5-type-mono);
+    text-align: start;
+    cursor: pointer;
+    appearance: none;
+    outline: 0;
+    transition:
+      background-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease),
+      border-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease),
+      color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
+  }
+  .j3-time-picker .j3-time-picker-trigger[aria-readonly="true"] {
+    cursor: default;
+  }
+  .j3-time-picker .j3-time-picker-trigger:focus:not(:focus-visible) { outline: 0; }
+  .j3-time-picker .j3-time-picker-trigger:focus-visible {
+    border-color: transparent;
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: 2px;
+  }
+  @media (hover: hover) {
+    .j3-time-picker .j3-time-picker-trigger:hover:not(:disabled, [aria-readonly="true"]) {
+      background-color: var(--color-v5-hover);
+    }
+    .j3-time-picker .j3-time-picker-trigger:hover:not(:disabled, [aria-readonly="true"], :focus-visible) {
+      border-color: var(--color-v5-active);
+    }
+  }
+  .j3-time-picker .j3-time-picker-trigger[aria-expanded="true"]:not(:disabled) {
+    border-color: var(--color-v5-control);
+  }
+  .j3-time-picker .j3-time-picker-trigger:disabled {
+    opacity: var(--v5-state-disabled-opacity);
+    border-color: var(--color-v5-disabled-border);
+    background-color: transparent;
+    cursor: not-allowed;
+  }
+  .j3-time-picker .j3-time-picker-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: inherit;
+    width: 100%;
+    line-height: inherit;
+  }
+  .j3-time-picker .j3-time-val {
+    color: var(--color-v5-heading);
+    font-variant-numeric: tabular-nums;
+  }
+  .j3-time-picker .j3-time-picker-end {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 8px;
+    height: 5px;
+    margin-inline-start: auto;
+  }
+  .j3-time-picker .j3-time-picker-chevron {
+    display: block;
+    flex: none;
+    width: 8px;
+    height: 5px;
+    color: var(--color-v5-rose);
+    transition:
+      transform var(--v5-motion-motion-fast) var(--v5-motion-motion-ease),
+      color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
+  }
+  .j3-time-picker .j3-time-picker-trigger[aria-expanded="true"] .j3-time-picker-chevron {
+    transform: rotate(180deg);
+  }
+  .j3-time-picker .j3-time-picker-trigger[aria-expanded="true"]:not(:disabled) .j3-time-picker-chevron {
+    color: var(--color-v5-active);
+  }
+  .j3-time-picker .j3-popover > .j3-popover-panel:not([data-sheet]) {
+    padding: 0;
+    min-width: 176px;
+    width: 176px;
+    overflow: hidden;
+  }
+  .j3-time-picker .j3-popover > .j3-popover-panel > .j3-scroll-area {
+    width: 100%;
+  }
+  .j3-time-picker .j3-popover > .j3-popover-panel:not([data-sheet]) > .j3-scroll-area > .j3-scroll-area-viewport {
+    max-height: none;
+    overflow: visible;
+  }
+  .j3-time-picker .j3-popover > .j3-popover-panel:not([data-sheet]) > .j3-scroll-area > .j3-scroll-area-gutter {
+    display: none;
+  }
+  .j3-time-picker .j3-time-pop {
+    display: flex;
+    flex-direction: column;
+    background-color: var(--color-v5-canvas);
+    min-width: 0;
+    max-width: 100%;
+  }
+  .j3-time-picker .j3-time-filter-wrap {
+    padding: var(--v5-size-space-8);
+    border-bottom: var(--v5-size-hair) solid var(--color-v5-data-rule);
+  }
+  .j3-time-picker .j3-time-filter {
+    box-sizing: border-box;
+    width: 100%;
+    height: var(--v5-size-control-height);
+    padding: 0 var(--v5-size-space-8);
+    border: var(--v5-size-hair) solid var(--color-v5-line);
+    border-radius: var(--v5-size-key-radius);
+    background-color: var(--color-v5-raised);
+    color: var(--color-v5-heading);
+    font: 400 calc(0.923077rem * 0.8125) / calc(1.692308rem * 0.8125) var(--v5-type-mono);
+    outline: none;
+    user-select: text;
+  }
+  .j3-time-picker .j3-time-filter::placeholder {
+    color: var(--color-v5-muted);
+  }
+  .j3-time-picker .j3-time-filter:focus {
+    border-color: var(--color-v5-active);
+  }
+  .j3-time-picker .j3-time-filter:focus-visible:not(.j3-time-filter--pointer) {
+    border-color: var(--color-v5-active);
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: -1px;
+  }
+  .j3-time-picker .j3-time-scroll-fade {
+    position: relative;
+    min-width: 0;
+  }
+  .j3-time-picker .j3-time-scroll-fade::before,
+  .j3-time-picker .j3-time-scroll-fade::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: var(--v5-size-gutter);
+    height: 16px;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .j3-time-picker .j3-time-scroll-fade::before {
+    top: 0;
+    background: linear-gradient(to bottom, var(--color-v5-canvas), transparent);
+  }
+  .j3-time-picker .j3-time-scroll-fade::after {
+    bottom: 0;
+    background: linear-gradient(to top, var(--color-v5-canvas), transparent);
+  }
+  .j3-time-picker .j3-time-list {
+    width: 100%;
+  }
+  .j3-time-picker .j3-time-list > .j3-scroll-area-viewport {
+    height: 216px;
+    max-height: 216px;
+    width: 100%;
+  }
+  .j3-time-picker .j3-time-listbox {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: var(--v5-size-space-4) 0;
+  }
+  .j3-time-picker .j3-time-opt {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--v5-size-space-8);
+    box-sizing: border-box;
+    width: 100%;
+    height: var(--v5-size-option-height);
+    min-height: var(--v5-size-option-height);
+    margin: 0;
+    padding: var(--v5-size-space-4) var(--v5-size-space-10);
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--color-v5-rose);
+    font: 400 var(--v5-type-font-ui) / calc(1.230769rem * 0.8125) var(--v5-type-mono);
+    font-variant-numeric: tabular-nums;
+    text-align: start;
+    cursor: pointer;
+    appearance: none;
+    outline: none;
+  }
+  .j3-time-picker .j3-time-opt:focus:not(:focus-visible) { outline: none; }
+  .j3-time-picker .j3-time-opt:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: -1px;
+  }
+  @media (hover: hover) {
+    .j3-time-picker .j3-time-opt:hover {
+      background-color: var(--color-v5-hover);
+      color: var(--color-v5-heading);
+    }
+  }
+  .j3-time-picker .j3-time-opt--hi {
+    background-color: var(--color-v5-hover);
+    color: var(--color-v5-heading);
+  }
+  .j3-time-picker .j3-time-opt[aria-selected="true"] {
+    background-color: var(--color-v5-selected);
+    color: var(--color-v5-heading);
+    font-weight: 700;
+  }
+  .j3-time-picker .j3-time-tick {
+    margin-inline-start: auto;
+    color: var(--color-v5-heading);
+    font-size: calc(0.923077rem * 0.8125);
+    line-height: 1;
+  }
+  .j3-time-picker .j3-time-empty {
+    padding: var(--v5-size-space-10);
+    color: var(--color-v5-subtle);
+    font-size: var(--v5-type-font-ui);
+    line-height: calc(1.230769rem * 0.8125);
+    text-align: center;
+  }
+  .j3-time-picker .j3-day-chips {
+    display: flex;
+    align-items: center;
+    gap: clamp(4px, 1.5vw, 8px);
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+  @media (pointer: coarse) {
+    .j3-time-picker .j3-day-chips {
+      gap: var(--v5-size-space-8);
+    }
+  }
+  .j3-time-picker .j3-day-chip {
+    display: grid;
+    place-items: center;
+    flex: none;
+    box-sizing: border-box;
+    width: 32px;
+    height: 32px;
+    margin: 0;
+    padding: 0;
+    border: var(--v5-size-hair) solid var(--color-v5-line);
+    border-radius: 50%;
+    background-color: var(--color-v5-toggle-rest);
+    color: var(--color-v5-text);
+    font: 700 calc(0.923077rem * 0.8125) / 1 var(--v5-type-mono);
+    cursor: pointer;
+    appearance: none;
+    outline: 0;
+    transition:
+      background-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease),
+      border-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease),
+      color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
+  }
+  .j3-time-picker .j3-day-chip:focus:not(:focus-visible) { outline: 0; }
+  .j3-time-picker .j3-day-chip:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: 2px;
+  }
+  .j3-time-picker .j3-day-chip[aria-pressed="true"] {
+    background-color: var(--color-v5-primary);
+    border-color: var(--color-v5-primary);
+    color: var(--color-v5-heading);
+  }
+  @media (hover: hover) {
+    .j3-time-picker .j3-day-chip[aria-pressed="false"]:not(:disabled, .j3-day-chip--readonly):hover {
+      border-color: var(--color-v5-frame-hover);
+      color: var(--color-v5-heading);
+    }
+    .j3-time-picker .j3-day-chip[aria-pressed="true"]:not(:disabled, .j3-day-chip--readonly):hover {
+      background-color: var(--color-v5-on-hover);
+      border-color: var(--color-v5-on-hover);
+      color: var(--color-v5-heading);
+    }
+  }
+  .j3-time-picker .j3-day-chip[aria-pressed="true"]:not(:disabled, .j3-day-chip--readonly):active {
+    background-color: var(--color-v5-on-press);
+    border-color: var(--color-v5-on-press);
+    color: var(--color-v5-heading);
+  }
+  .j3-time-picker .j3-day-chip--readonly {
+    cursor: default;
+  }
+  .j3-time-picker .j3-day-chip:disabled {
+    opacity: var(--v5-state-disabled-opacity);
+    cursor: not-allowed;
+  }
+  .j3-time-picker .j3-time-range-row {
+    display: flex;
+    align-items: center;
+    gap: var(--v5-size-space-8);
+    flex-wrap: wrap;
+  }
+  .j3-time-picker .j3-time-range-row .j3-time-picker {
+    gap: 0;
+  }
+  .j3-time-picker .j3-time-range-row .j3-time-picker > .j3-time-picker-label {
+    position: absolute;
+    clip-path: inset(50%);
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    white-space: nowrap;
+  }
+  .j3-time-picker .j3-range-word {
+    color: var(--color-v5-subtle);
+    font-size: calc(0.923077rem * 0.8125);
+    line-height: 1.5;
+  }
+  .j3-time-picker .j3-next-day {
+    color: var(--color-v5-subtle);
+    font-size: var(--v5-type-font-ui);
+    line-height: calc(1.230769rem * 0.8125);
+  }
+  .j3-time-picker .j3-popover > .j3-popover-panel[data-sheet] .j3-time-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    max-width: 100%;
+  }
+  .j3-time-picker .j3-popover > .j3-popover-panel[data-sheet] .j3-time-list > .j3-scroll-area-viewport {
+    height: auto;
+    max-height: min(68dvh, calc(100dvh - 108px));
+    overscroll-behavior: contain;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .j3-time-picker .j3-time-picker-trigger,
+    .j3-time-picker .j3-time-picker-chevron,
+    .j3-time-picker .j3-day-chip { transition: none; }
+  }
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-time-picker .j3-time-picker-trigger,
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-time-picker .j3-time-picker-chevron,
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-time-picker .j3-day-chip { transition: none; }
+  @media (forced-colors: active) {
+    .j3-time-picker .j3-time-picker-trigger:focus-visible,
+    .j3-time-picker .j3-day-chip:focus-visible,
+    .j3-time-picker .j3-time-filter:focus-visible,
+    .j3-time-picker .j3-time-opt:focus-visible { outline-color: Highlight; }
+    .j3-time-picker .j3-day-chip { forced-color-adjust: none; border-color: CanvasText; background-color: Canvas; color: CanvasText; }
+    .j3-time-picker .j3-day-chip[aria-pressed="true"] { border-color: Highlight; background-color: Highlight; color: HighlightText; }
+    .j3-time-picker .j3-day-chip:disabled { opacity: 1; border-color: GrayText; color: GrayText; }
+  }
+}

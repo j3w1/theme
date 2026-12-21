@@ -32,6 +32,7 @@ ordered by topic.
 | D-013 | Consumption eligibility is separate from approval | proposed | 2026-09-07 | — |
 | D-028 | Merge gates and the deployment gate are different suites | accepted | 2026-09-11 | owner (explicit verification-split instruction) |
 | D-031 | Select the checks a change needs; shard the deployment matrix | accepted | 2026-09-26 | owner (explicit CI renovation request, plan approval) |
+| D-076 | Parity: delta-1 raster-only at integer DPR | accepted | 2026-12-20 | owner (j3w1, card theme-parity-delta1 "Allow delta 1 with those limits", Analyst A74) |
 
 ### Colour foundation
 
@@ -72,6 +73,17 @@ ordered by topic.
 | D-067 | color.v5.diff-word-add | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A39) |
 | D-068 | color.v5.diff-word-remove | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A39) |
 | D-069 | color.v5.terminal-text | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A41) |
+| D-070 | color.v5.typing-pill | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A43) |
+| D-071 | color.v5.latest-count | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A43) |
+| D-072 | color.v5.media-scrim | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A43) |
+| D-073 | color.v5.data-rule | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A45, widened A49) |
+| D-074 | color.v5.toggle-rest | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A49) |
+| D-075 | color.v5.tool-frame | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A72) |
+| D-077 | color.v5.device-bezel | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A92) |
+| D-078 | color.v5.remote-scrim | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A92) |
+| D-079 | color.v5.explorer-selected | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look; ref-10 explicit reference, Analyst A93) |
+| D-080 | color.v5.explorer-selected-border | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look; ref-10 explicit reference, Analyst A93) |
+| D-081 | color.v5.optical-white | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look; Analyst A104) |
 
 ### Typography and density
 
@@ -1560,3 +1572,90 @@ Source: `design/docs-site-v1.38.html:577` (`.j3-terminal-line`). Census v14 row
 `e94a5c9d49a06e0a03600cd47868d0127480b12bbae4e8a63028b9588d2410ea`).
 
 **Status.** accepted · 2026-12-20 · owner (j3w1, decision 236 v1.38 final look, Analyst A41).
+
+## D-070 color.v5.typing-pill
+
+**Decision.** `color.v5.typing-pill` = `#0d0707` (ramp wine-100): the fill of the J3MessageList typing indicator pill and the typing name pill, with a 1 px line frame. Bright text on it is 10.45:1 (passes). Same hex as strip, zebra and hover, but a different meaning (rule 212). Source: `design/docs-site-v1.38.html:1789`, `:1622`. Census v15 row 104 (v18 row 104, `VALUE-CENSUS-v18.md`, sha256 `2a3e788576e48b762ae8cfe6e011a58f3085d9ea6d53865c55e77cadd2d58767`).
+
+**Status.** accepted · 2026-12-20 · owner (j3w1, decision 236 v1.38 final look, Analyst A43).
+
+## D-071 color.v5.latest-count
+
+**Decision.** `color.v5.latest-count` = `#9e1d1a`: the unread count badge on J3MessageList's jump-to-latest button, with heading `#f4eeee` text (6.92:1, passes). Source: `design/docs-site-v1.38.html:1787`. Census row 105 (`VALUE-CENSUS-v18.md`, sha256 `2a3e788576e48b762ae8cfe6e011a58f3085d9ea6d53865c55e77cadd2d58767`).
+
+**Status.** accepted · 2026-12-20 · owner (j3w1, decision 236 v1.38 final look, Analyst A43).
+
+## D-072 color.v5.media-scrim
+
+**Decision.** `color.v5.media-scrim` = `rgb(0 0 0 / 55%)`: the scrim over the last J3MessageBubble media tile showing "+N". It is not the modal backdrop (65 %, D-055). The "+N" text uses `color.v5.heading` `#f4eeee` instead of v1.38's `#fff` (rules 162/163: no pure-white mass), a permanent allowed difference (A43.4). Source: `design/docs-site-v1.38.html:2743`. Census row 106 (`VALUE-CENSUS-v18.md`, sha256 `2a3e788576e48b762ae8cfe6e011a58f3085d9ea6d53865c55e77cadd2d58767`).
+
+**Status.** accepted · 2026-12-20 · owner (j3w1, decision 236 v1.38 final look, Analyst A43).
+
+## D-073 color.v5.data-rule
+
+**Decision.** `color.v5.data-rule` = ramp step `wine-300` (`#241414`), the quiet 1 px separator inside components (data displays, finance, viewers and picker popups such as `.j3-time-filter-wrap` at `design/docs-site-v1.38.html:4616`). Its own role, separate from `color.v5.track` (progress/slider/skeleton rail) at the same hex, so each can change independently.
+
+**Why.** j3w1 approved v1.38 as the final look (decision 236). Analyst A45 established `color.v5.data-rule` for quiet `#241414` 1 px rules inside data displays, finance and viewers, and Analyst A49 widened it to picker popup separators including `.j3-time-filter-wrap`. Rejected: borrowing `color.v5.track` for borders or changing `#241414` to hairline (`#1a1010`), divider (`#2a1a1a`) or line (`#482b2b`).
+
+**Status.** accepted · 2026-12-20 · owner (j3w1, decision 236 v1.38 final look, Analyst A45, widened A49).
+
+## D-074 color.v5.toggle-rest
+
+**Decision.** `color.v5.toggle-rest` = ramp step `wine-100` (`#0d0707`), the resting fill of an unchosen toggle chip (`J3TimePicker` circular 32 px day chips first; `design/docs-site-v1.38.html:4651`, `SPEC-5.0-final-v2.md:758`). Its own role, separate from `color.v5.hover` (pointer lift) and `color.v5.strip` (header strips) at the same hex, so each can change independently. Label text `color.v5.text` (`#e99499`) on it is `8.72:1` (>= 4.5:1, passes).
+
+**Why.** j3w1 approved v1.38 as the final look (decision 236). Unchosen day chips rest on `#0d0707` rather than canvas black (`#000000`), and pointer hover must stay decoupled from resting toggle fills per Analyst A49. Rejected: reusing `color.v5.hover` or `color.v5.strip`.
+
+**Status.** accepted · 2026-12-20 · owner (j3w1, decision 236 v1.38 final look, Analyst A49).
+
+## D-075 color.v5.tool-frame
+
+**Decision.** `color.v5.tool-frame` = `#1f1212`: the 1 px frame of a tool strip (a search, find or command bar on a tool surface): J3EditorSearch `.j3-find` and J3Toolbar `.j3-row.toolbar`. It is not `color.v5.track` (`#241414`, the tool panel frames) or the hairline (`#1a1010`). It is decorative structure (1.15:1 on black); the controls inside keep their own 3:1 boundaries. Source: `design/docs-site-v1.38.html:841`, `:769`; SPEC-5.0.md:339. Census v18 row 109 (`VALUE-CENSUS-v18.md`, sha256 `2a3e788576e48b762ae8cfe6e011a58f3085d9ea6d53865c55e77cadd2d58767`).
+
+**Status.** accepted · 2026-12-20 · owner (j3w1, decision 236 v1.38 final look, Analyst A72).
+
+## D-076 Parity: delta-1 raster-only at integer DPR
+
+**Decision.** At integer DPR (1, 2), a parity capture passes as raster-only when all of these hold:
+- computed values and rects are equal for every measured part;
+- every changed pixel differs by at most 1 per channel;
+- changed pixels are at most 1 % of the capture and at most 2,000;
+- it is reported with A48.4 counts: status, count, max delta, both shas, and the count change against the previous run on the same Chromium build.
+
+A delta of 2–3 at integer DPR stays an exact pin, and above 3 goes to the Analyst. Non-integer DPR keeps A48. The tool is #426 (parity-lib.mjs).
+
+**Status.** accepted · 2026-12-20 · owner (j3w1, Telegram card oq-ce4b77edd037a33147a9640a theme-parity-delta1, verified update 250261474: "Allow delta 1 with those limits"; Analyst A74).
+
+## D-077 color.v5.device-bezel
+
+**Decision.** `color.v5.device-bezel` = `#5a1714`: the resting 1 px border of the phone bezel in J3RemoteFrame (connecting, lost, paused). When connected, the bezel uses `color.v5.active` (`#e53935`, html:2822); the desktop device frame keeps `color.v5.line` (`#482b2b`, html:2809). It is not `color.v5.selection` (`#5a1512`, a different meaning), `color.v5.structure` (`#6a1c1a`) or `color.v5.frame-hover` (`#6b2a28`). It is a decorative device frame (1.57:1 on black); the status text and controls carry the state. Source: `design/docs-site-v1.38.html:2810`. Census v19 row 110 (`VALUE-CENSUS-v19.md`, sha256 `422f9207961fe6f775bee573c8a124bed9b82095a40d3a28ef514b9df58cf35d`).
+
+**Status.** accepted · 2026-12-20 · owner (j3w1, decision 236 v1.38 final look, Analyst A92).
+
+## D-078 color.v5.remote-scrim
+
+**Decision.** `color.v5.remote-scrim` = `rgb(0 0 0 / 78%)`: the scrim over the J3RemoteFrame screen in its overlay states (connecting, lost, paused, disconnected), so the status text stays readable over a live screen image. It is not the modal backdrop (`color.v5.backdrop`, 65 %, D-055) or the media-tile scrim (55 %, D-072). Source: `design/docs-site-v1.38.html:4476`, which wins over :2818's 72 %. Census v19 row 111 (`VALUE-CENSUS-v19.md`, sha256 `422f9207961fe6f775bee573c8a124bed9b82095a40d3a28ef514b9df58cf35d`).
+
+**Status.** accepted · 2026-12-20 · owner (j3w1, decision 236 v1.38 final look, Analyst A92).
+
+## D-079 color.v5.explorer-selected
+
+**Decision.** `color.v5.explorer-selected` = `#4a1010`: the fill of the selected row in J3FileBrowser (`aria-selected=true`), with heading text (`#f4eeee`, 13.34:1). It follows j3w1's explicit explorer reference (ref-10; v1.38 html:2435 notes the exception to the no-brown-red-fill rule). It is only for this explorer row. The sidebar place uses `color.v5.select`, and other lists keep their own selection roles. Source: `design/docs-site-v1.38.html:2511`. Census v20 row 112 (`VALUE-CENSUS-v20.md`, sha256 `2f0b6563b4702fe241371014e4bb989f162ed08b06cf5412f9630023614b2156`).
+
+**Status.** accepted · 2026-12-20 · owner (j3w1, decision 236 v1.38 final look, Analyst A93).
+
+## D-080 color.v5.explorer-selected-border
+
+**Decision.** `color.v5.explorer-selected-border` = `#b23a32`: the 1 px frame of the selected J3FileBrowser row, paired with D-079 (ref-10). It is only for this explorer row. Source: `design/docs-site-v1.38.html:2511`. Census v20 row 113 (`VALUE-CENSUS-v20.md`, sha256 `2f0b6563b4702fe241371014e4bb989f162ed08b06cf5412f9630023614b2156`).
+
+**Status.** accepted · 2026-12-20 · owner (j3w1, decision 236 v1.38 final look, Analyst A93).
+
+## D-081 color.v5.optical-white
+
+**Decision.** `color.v5.optical-white` = `#ffffff`: the pure white of the colour model inside J3ColorField, and nowhere else. It has three uses, all measured in v1.38:
+- the start of the saturation gradient (`linear-gradient(90deg, white, transparent)`, html:1405);
+- the 2 px ring of the picker thumb (html:1406);
+- the check glyph on a swatch dark enough to need it (v1.38 picks white when the swatch's relative luminance is 0.179 or less, black otherwise; html:7319).
+
+These are optics of the user's own colour, not theme surfaces, so they need true white whatever the theme does. It is never a surface, text, border or icon colour anywhere else. The black side of the same optics (the value gradient end, the thumb's 1 px outline, the check on a light swatch) stays `color.v5.canvas` (`#000000`); no second role. `color.v5.print-surface` (D-064) keeps its printed-artefact limit. Source: `design/docs-site-v1.38.html:1405`, `:1406`, `:7319`. Census v21 row 114.
+
+**Status.** accepted · 2026-12-20 · owner (j3w1, decision 236 v1.38 final look, Analyst A104).

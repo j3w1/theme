@@ -2429,6 +2429,61 @@
       "surface": "unsupported",
       "reason": "color.v5.terminal-text: Outside Windows visual adapter scope; preserve host semantics."
     },
+    "color.v5.typing-pill": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "color.v5.typing-pill: Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.latest-count": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "color.v5.latest-count: Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.media-scrim": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "color.v5.media-scrim: Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.data-rule": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "color.v5.data-rule: Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.toggle-rest": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "color.v5.toggle-rest: Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.tool-frame": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "color.v5.tool-frame: Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.device-bezel": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "color.v5.device-bezel: Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.remote-scrim": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "color.v5.remote-scrim: Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.explorer-selected": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "color.v5.explorer-selected: Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.explorer-selected-border": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "color.v5.explorer-selected-border: Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.optical-white": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "color.v5.optical-white: Outside Windows visual adapter scope; preserve host semantics."
+    },
     "color.v5.sky": {
       "state": "unsupported",
       "surface": "unsupported",

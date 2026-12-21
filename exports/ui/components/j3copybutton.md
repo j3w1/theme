@@ -91,6 +91,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-edge`
 - `--color-v5-green`
 - `--color-v5-hairline`
+- `--color-v5-heading`
 - `--color-v5-rose`
 - `--color-v5-text`
 - `--font-weight-regular`
@@ -105,4 +106,4 @@ Import from `@j3w1/ui`.
 
 - [J3Button](https://j3w1.github.io/theme/components/j3button/)
 - J3IconButton
-- J3SplitButton
+- [J3SplitButton](https://j3w1.github.io/theme/components/j3splitbutton/)

@@ -28,7 +28,8 @@
     "events": {},
     "methods": {},
     "tokens": [
-      "--color-v5-heading"
+      "--color-v5-heading",
+      "--color-v5-rose"
     ],
     "purpose": "Highlight search words inside a result while keeping its original spelling.",
     "usage": "Pass the full label as text and the search words as query. Matching ignores case and accents. An empty query leaves the label unchanged.",

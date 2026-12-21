@@ -16,6 +16,8 @@ test("published Vue examples type-check against UI source and reject invalid pro
     include: ["*.vue"],
     compilerOptions: { paths: {
       "@j3w1/ui": [join(ui, "src/index.ts")],
+      "@j3w1/ui/code": [join(ui, "src/code.ts")],
+      "@j3w1/ui/docs": [join(ui, "src/docs.ts")],
       vue: [join(ui, "node_modules/vue")],
     } },
     vueCompilerOptions: { strictTemplates: true, dataAttributes: ["data-j3-selectable", "data-j3-motion", "data-window-inactive", "data-j3-cmp"] },

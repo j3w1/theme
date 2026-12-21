@@ -1,4 +1,4 @@
-import { computed, h, nextTick, onMounted, onUnmounted, ref, toRaw, useTemplateRef, watch } from "vue";
+import { computed, h, nextTick, onMounted, onUnmounted, ref, toRaw, watch } from "vue";
 import { matches, matchRuns } from "../metadata/display";
 import type { J3SelectItem, J3SelectProps, J3SelectValue } from "../metadata/select";
 import { rovingTarget } from "./options";
@@ -44,8 +44,8 @@ export function useChooser(
   });
   const searchable = computed(() => props.searchable || (coarse.value && (props.options?.length ?? 0) >= 5));
   const query = ref("");
-  const filter = useTemplateRef<HTMLInputElement>("filter");
-  const list = useTemplateRef<HTMLElement>("list");
+  const filter = ref<HTMLInputElement | null>(null);
+  const list = ref<HTMLElement | null>(null);
   const cursor = ref(0);
   const options = computed(() => (props.options ?? []).map(describe));
   const rows = computed(() => {
@@ -56,6 +56,20 @@ export function useChooser(
   });
   const enabled = computed(() => rows.value.filter(row => !row.divider && !row.disabled));
   const current = computed(() => enabled.value[cursor.value] ?? enabled.value[0]);
+  const hasOptions = computed(() => rows.value.some(row => !row.divider));
+  // Object-valued options keep one DOM row per value object, so an insertion or removal before a
+  // focused option never hands that option's button to another value.
+  const objectKeys = new WeakMap<object, number>();
+  let nextObjectKey = 0;
+  function rowKey(row: Row, index: number) {
+    if (row.divider) return index;
+    if (typeof row.value !== "object" || row.value === null) return typeof row.value + row.value;
+    const value = toRaw(row.value) as object;
+    let key = objectKeys.get(value);
+    if (key === undefined) objectKeys.set(value, key = ++nextObjectKey);
+    return "object" + key;
+  }
+
   const chosen = (row: Row) => selected(toRaw(row.value));
   const highlight = (value: string | number) => matchRuns(value, query.value)
     .map(run => run.marked ? h("mark", { class: "j3-match" }, run.text) : run.text);
@@ -86,8 +100,8 @@ export function useChooser(
     const active = doc.activeElement;
     if (!active || !root.contains(active) || !active.matches('[role="option"]')) return;
     const index = Array.from(root.querySelectorAll('[role="option"]:not(:disabled)')).indexOf(active);
-    const key = previous[index]?.value;
-    const surviving = items.findIndex(row => row.value === key);
+    const key = toRaw(previous[index]?.value);
+    const surviving = items.findIndex(row => toRaw(row.value) === key);
     if (surviving >= 0) cursor.value = surviving;
     const popup = root.closest(".j3-popover");
     void nextTick(() => {
@@ -156,5 +170,5 @@ export function useChooser(
       focus(0);
     }
   }
-  return { open, setOpen, searchable, query, filter, options, rows, current, chosen, highlight, triggerKey, optionKey, filterKey, leave };
+  return { open, setOpen, searchable, query, filter, list, options, rows, rowKey, hasOptions, current, chosen, highlight, triggerKey, optionKey, filterKey, leave };
 }

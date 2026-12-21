@@ -2647,6 +2647,84 @@
           }
         }
       },
+      "typing-pill": {
+        "$value": "{color.primitive.ramp.wine-100}",
+        "$description": "Theme 5.0 colour role typing-pill aliasing ramp step wine-100: the fill of the three-dot typing indicator pill in J3MessageList; its own role, separate from color.v5.hover, color.v5.strip and color.v5.zebra at the same hex; bright dots color.v5.bright on it pass at 10.45:1 (D-070).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-070"
+            }
+          }
+        }
+      },
+      "latest-count": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.6196,
+            0.1137,
+            0.102
+          ],
+          "alpha": 1,
+          "hex": "#9e1d1a"
+        },
+        "$description": "Theme 5.0 colour role latest-count: the fill of the jump-to-latest unread count badge in J3MessageList; exact v1.38 value #9e1d1a with color.v5.heading text passing at 6.92:1 (D-071).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-071"
+            }
+          }
+        }
+      },
+      "media-scrim": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.55,
+          "hex": "#000000"
+        },
+        "$description": "Theme 5.0 colour role media-scrim: the 55 % black scrim behind the +N count on a J3MessageBubble 2 x 2 media grid; separate from color.v5.backdrop (D-055), and a scrim over imagery so no contrast pair applies (D-072).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-072"
+            }
+          }
+        }
+      },
+      "data-rule": {
+        "$value": "{color.primitive.ramp.wine-300}",
+        "$description": "Theme 5.0 colour role data-rule aliasing ramp step wine-300 (#241414): quiet 1 px separator inside components (data displays, finance, viewers and picker popups such as .j3-time-filter-wrap); its own role, separate from color.v5.track at the same hex (D-073).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-073"
+            }
+          }
+        }
+      },
+      "toggle-rest": {
+        "$value": "{color.primitive.ramp.wine-100}",
+        "$description": "Theme 5.0 colour role toggle-rest aliasing ramp step wine-100 (#0d0707): resting fill of an unchosen toggle chip (J3TimePicker circular day chips first); its own role, separate from color.v5.hover and color.v5.strip at the same hex; label color.v5.text 8.72:1 on it passes (D-074).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-074"
+            }
+          }
+        }
+      },
       "tool-frame": {
         "$value": {
           "colorSpace": "srgb",
@@ -2664,6 +2742,111 @@
             "status": "approved",
             "approval": {
               "decision": "D-075"
+            }
+          }
+        }
+      },
+      "device-bezel": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.3529,
+            0.0902,
+            0.0784
+          ],
+          "alpha": 1,
+          "hex": "#5a1714"
+        },
+        "$description": "Theme 5.0 colour role device-bezel (#5a1714): resting 1 px border of the phone bezel in J3RemoteFrame (connecting, lost, paused); decorative device frame (1.57:1 on black), separate from color.v5.selection, color.v5.structure and color.v5.frame-hover (D-077).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-077"
+            }
+          }
+        }
+      },
+      "remote-scrim": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.78,
+          "hex": "#000000"
+        },
+        "$description": "Theme 5.0 colour role remote-scrim (rgb(0 0 0 / 78%)): scrim over the J3RemoteFrame screen in overlay states (connecting, lost, paused, disconnected) so status text stays readable over a live screen image; distinct from color.v5.backdrop (65%, D-055) and color.v5.media-scrim (55%, D-072) (D-078).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-078"
+            }
+          }
+        }
+      },
+      "explorer-selected": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.2902,
+            0.0627,
+            0.0627
+          ],
+          "alpha": 1,
+          "hex": "#4a1010"
+        },
+        "$description": "Theme 5.0 colour role explorer-selected (#4a1010): fill of the selected J3FileBrowser row (aria-selected=true) with heading text (#f4eeee, 13.34:1); explicit explorer reference (ref-10), explorer row only (D-079).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-079"
+            }
+          }
+        }
+      },
+      "explorer-selected-border": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.698,
+            0.2275,
+            0.1961
+          ],
+          "alpha": 1,
+          "hex": "#b23a32"
+        },
+        "$description": "Theme 5.0 colour role explorer-selected-border (#b23a32): 1 px frame of the selected J3FileBrowser row, paired with color.v5.explorer-selected (ref-10), explorer row only (D-080).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-080"
+            }
+          }
+        }
+      },
+      "optical-white": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1,
+            1,
+            1
+          ],
+          "alpha": 1,
+          "hex": "#ffffff"
+        },
+        "$description": "J3ColorField colour-model optics only; never a surface, text, border or icon colour.",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-081"
             }
           }
         }

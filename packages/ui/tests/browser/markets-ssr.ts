@@ -1,0 +1,50 @@
+import { createSSRApp, h, ref } from "vue";
+import { renderToString } from "vue/server-renderer";
+import UI, { J3FxConverter, J3FxRate, J3Provider, J3TimeRange } from "../../src/index";
+
+function buildApp() {
+  const period = ref<string | number>("1M");
+  return createSSRApp({
+    setup() {
+      return () =>
+        h(J3Provider, null, () => [
+          h(J3FxRate, {
+            id: "ssr-fx-rate",
+            base: "USD",
+            quote: "CNY",
+            rate: 7.2485,
+            bid: 7.2473,
+            ask: 7.2497,
+            changePct: 0.42,
+            sparkline: [7.21, 7.22, 7.2485],
+          }),
+          h(J3FxConverter, {
+            id: "ssr-fx-converter",
+            amount: 10000,
+            from: "USD",
+            to: "CNY",
+          }),
+          h(J3TimeRange, {
+            id: "ssr-time-range",
+            modelValue: period.value,
+            label: "SSR time range",
+            "onUpdate:modelValue": (v: string | number) => { period.value = v; },
+          }),
+        ]);
+    },
+  }).use(UI);
+}
+
+const ssrHtml = await renderToString(buildApp());
+document.getElementById("app")?.setAttribute("hidden", "");
+const host = document.body.appendChild(document.createElement("section"));
+host.id = "markets-ssr-host";
+host.innerHTML = ssrHtml;
+
+const win = window as unknown as { ssrHtml?: string; ssrHydrated?: boolean; hydrate?: () => void };
+win.ssrHtml = ssrHtml;
+win.ssrHydrated = false;
+win.hydrate = () => {
+  buildApp().mount(host);
+  win.ssrHydrated = true;
+};

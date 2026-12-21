@@ -1,4 +1,4 @@
-import { createApp, h, ref } from "vue";
+import { createApp, h, nextTick, ref } from "vue";
 import UI, {
   J3Button, J3Cluster, J3Grid, J3Icon, J3Kbd, J3Match, J3Popover, J3Provider, J3ScrollArea, J3Stack, J3Status,
   J3Thumbnail, J3Tooltip, J3VirtualList,
@@ -15,22 +15,46 @@ import { J3CopyButton } from "../../src/index";
 import { J3ToggleButton } from "../../src/index";
 import { J3ButtonGroup } from "../../src/index";
 import { J3Select } from "../../src/index";
+import { J3TimePicker } from "../../src/index";
+import { J3Range, J3RangeSlider } from "../../src/index";
+import { J3Multiselect } from "../../src/index";
+import { J3InlineEdit, J3TagInput } from "../../src/index";
+import { J3DatePicker } from "../../src/index";
+import { J3ColorField } from "../../src/index";
+import { J3SplitButton } from "../../src/index";
 // C2 components: one import statement each (C2 coordinator).
 import { J3RelativeTime, J3Text } from "../../src/index";
+import { J3Breadcrumbs, J3SkipLink } from "../../src/index";
 import { J3Splitter } from "../../src/index";
 import { J3Page, J3PageHeader } from "../../src/index";
 import { J3CommandPalette } from "../../src/index";
 import { J3Tabs } from "../../src/index";
+import { J3AppBar } from "../../src/index";
+import { J3Disclosure, J3Tree } from "../../src/index";
+import { J3Menu } from "../../src/index";
+import { J3Card, J3Panel } from "../../src/index";
 // C3 components: one import statement each (C3 coordinator).
 import { J3Avatar, J3Badge, J3Chip } from "../../src/index";
 import { J3LoadingIndicator, J3Progress, J3RouteProgress, J3Skeleton } from "../../src/index";
 import { J3CurrencyCoin, J3Money } from "../../src/index";
 import { J3EmptyState, J3ErrorState, J3WaitState } from "../../src/index";
+import { J3DescriptionList, J3Stat, J3StatList } from "../../src/index";
+import { J3Board, J3Timeline } from "../../src/index";
+import { J3Alert, J3Banner, J3Toast } from "../../src/index";
+import { J3Chart, J3Sparkline } from "../../src/index";
+import { J3ActivityRow, J3List, J3ListRow } from "../../src/index";
+import { J3Gauge, J3Latency, J3StackBar } from "../../src/index";
+import { J3DataTable, J3FilterBar, J3Table } from "../../src/index";
+import { J3FxConverter, J3FxRate, J3TimeRange } from "../../src/index";
+import { J3Ledger, J3Reconcile } from "../../src/index";
 // C5 components: one import statement each (C5 coordinator).
 import { J3PlatformMark } from "../../src/index";
 import { J3BarcodeLabel } from "../../src/index";
 // C6 components: one import statement each (C5/C6 coordinator).
-import { J3DiffView, J3Terminal } from "../../src/index";
+import { J3Code, J3CodeEditor, J3Diagnostics, J3DiffView, J3EditorSearch, J3JsonViewer, J3LogViewer, J3Terminal } from "../../src/index";
+import { J3ExampleFrame } from "../../src/docs";
+// C4 components: one import statement each (C4 coordinator).
+import { J3MessageBubble, J3MessageList } from "../../src/index";
 
 // One instance of every component in the focus table, each in a box named after it, so the check can find each part the focus
 // table lists. A standalone J3Button is the reference for the popover's default trigger.
@@ -90,9 +114,34 @@ createApp(() => [
     h(J3Button, null, () => "Back"), h(J3Button, { disabled: true }, () => "Next"),
   ])),
   box("J3Select", h(J3Select, { label: "Supplier", options: ["Lin", "Chen", "Yu"], modelValue: "Lin" })),
+  box("J3TimePicker", h(J3TimePicker, { label: "Start", modelValue: "09:00" })),
+  box("J3Range", h(J3Range, { label: "Preview volume", modelValue: 40 })),
+  box("J3RangeSlider", h(J3RangeSlider, { label: "Reply delay", modelValue: [20, 70], unit: "s" })),
+  box("J3Multiselect", h(J3Multiselect, { label: "Topics", options: ["Releases", "Guides"] })),
+  // One bound tag keeps its remove button mounted after a mouse click, like J3TextField's clear button.
+  box("J3TagInput", h(J3TagInput, { label: "Labels", modelValue: ["Review"], "onUpdate:modelValue": () => undefined })),
+  // Controlled editing: false keeps the read-mode trigger mounted during the mouse-ring check.
+  box("J3InlineEdit", h(J3InlineEdit, { label: "Name", modelValue: "Release", editing: false })),
+  box("J3DatePicker", h(J3DatePicker, { label: "Release date", modelValue: "2026-12-12", "onUpdate:modelValue": () => undefined })),
+  // Controlled off-swatch hex keeps swatch 0 unchecked on mouse click so mouse-ring absence is verified cleanly.
+  box("J3ColorField", h(J3ColorField, { label: "Accent", modelValue: "#123456", "onUpdate:modelValue": () => undefined })),
+  box("J3SplitButton", h(J3SplitButton, { label: "Sync now", options: ["From a date", "Full history"] })),
   // C2 components (C2 coordinator).
   box("J3Text", h(J3Text, { text: "Packed in Lyon" })),
   box("J3RelativeTime", h(J3RelativeTime, { time: Date.now() - 180000 })),
+  // The skip link is hidden and takes no pointer until it has focus, so the shared mouse-press step could never press it.
+  // This box alone keeps it in its focused look at rest (setup only; the keyboard ring is the component's own), so the
+  // press lands: it moves focus to the target, and the link shows no ring.
+  box("J3SkipLink", [
+    h("style", ".j3-skip-link-pressable .j3-skip-link:not(:focus) { clip-path: none; pointer-events: auto; }"),
+    h("div", { class: "j3-skip-link-pressable", style: "position: relative; height: 32px" }, [h(J3SkipLink, { href: "#focus-skip-target" })]),
+    h("p", { id: "focus-skip-target", style: "margin: 0" }, "Main content"),
+  ]),
+  // One level link: the walk names a stop by its part, so a second link would read as a repeat.
+  box("J3Breadcrumbs", h(J3Breadcrumbs, { items: [
+    { label: "Theme", href: "#focus-crumb-theme" },
+    { label: "J3TimePicker" },
+  ] })),
   box("J3Splitter", h(J3Splitter, { modelValue: 40 }, { first: () => "Orders", second: () => "Order 14" })),
   // A page with a height and enough content that its scroll area scrolls, so the viewport is its one tab stop.
   box("J3Page", h(J3Page, { title: "Batch review", height: 120, role: "region", "aria-label": "Batch review" }, () => lines)),
@@ -104,6 +153,28 @@ createApp(() => [
     "onUpdate:open": (value: boolean) => { paletteOpen.value = value; },
   })),
   box("J3Tabs", h(J3Tabs, { label: "Views", modelValue: "Overview", items: ["Overview", { label: "Review", disabled: true }, "Logs"] })),
+  box("J3AppBar", [
+    h(J3AppBar, { brand: "App" }),
+    h(
+      J3AppBar,
+      { style: "width: 166px; margin-top: 8px" },
+      { brand: () => h("span", { style: "display: inline-block; width: 110px" }, "Workspace") },
+    ),
+  ]),
+  box("J3Disclosure", h(J3Disclosure, { label: "Details" }, { default: () => "No unresolved changes." })),
+  box("J3Tree", h(J3Tree, {
+    label: "Evidence",
+    expanded: ["release"],
+    modelValue: "draft",
+    items: [
+      { id: "release", label: "Release notes", children: [{ id: "draft", label: "draft.md" }, { id: "locked", label: "locked.md", disabled: true }] },
+      { id: "report", label: "checks.json" },
+    ],
+  })),
+  box("J3Menu", h(J3Menu, { label: "Commands", items: [{ label: "Rename", value: "rename" }, { label: "Delete", value: "delete" }] })),
+  // Content taller than its height, so the browser makes the panel's scrolling content a tab stop.
+  box("J3Panel", h(J3Panel, { height: 120, label: "Log" }, () => lines)),
+  box("J3Card", h(J3Card, { href: "#shipments" }, () => "All shipments")),
   // C3 components (C3 coordinator).
   box("J3Badge", [h(J3Badge, { label: "Alerts", pressed: false }), h(J3Badge, { label: "Draft", removable: true, style: "margin-left: 16px" })]),
   box("J3Chip", [h(J3Chip, { label: "Forms", pressed: false }), h(J3Chip, { label: "Peru", removable: true, style: "margin-left: 16px" })]),
@@ -120,10 +191,139 @@ createApp(() => [
     h(J3ErrorState, { title: "Could not load metrics", inline: true, retry: true }),
   ]),
   box("J3WaitState", h(J3WaitState, { title: "Awaiting confirmation", message: "Lin is reviewing the shipment.", state: "waiting", details: "job_id=4471", retry: true, closable: true })),
+  box("J3Stat", h(J3Stat, { framed: true, label: "Components", value: 70 })),
+  box("J3StatList", h(J3StatList, { title: "Treasury snapshot", items: [{ label: "Available cash", amount: 84240.5, currency: "USD", kind: "balance", code: true }] })),
+  box("J3DescriptionList", h(J3DescriptionList, { items: { Commit: "cd721daf", Status: "✓ verified" }, selectable: "all" })),
+  box("J3Timeline", h(J3Timeline, { progress: true, current: "Verifying", items: [{ id: "Published", label: "Published", node: "done" }, { id: "Verifying", label: "Verifying" }, { id: "Notify", label: "Notify", node: "pending" }] })),
+  box("J3Board", h(J3Board, {
+    label: "Release work",
+    columns: [
+      { label: "Queue", limit: 4, items: [{ id: "Q14", label: "Inspect slow queries" }] },
+      { label: "Review", limit: 2, items: [] },
+    ],
+  })),
+  box("J3Alert", h(J3Alert, { state: "warning", title: "Unsaved changes.", message: "Draft stays local.", details: "draft=local", retry: true, closable: true })),
+  box("J3Banner", h(J3Banner, { state: "warning", title: "Read only", message: "Editing is paused.", details: "lock=maintenance", retry: true, closable: true })),
+  box("J3Toast", h(J3Toast, { state: "error", title: "Upload timed out.", details: "ETIMEDOUT", retry: true, closable: true })),
+  box("J3Chart", [
+    h(J3Chart, {
+      label: "Daily orders",
+      type: "bar",
+      height: 130,
+      items: Array.from({ length: 18 }, (_, i) => ({ label: `Day ${i + 1}`, value: (i + 1) * 7 })),
+    }),
+    h(J3Chart, { label: "Daily trend", type: "bar", compact: true, items: [{ label: "Mon", value: 14 }, { label: "Tue", value: 27 }, { label: "Wed", value: 33 }] }),
+    h(J3Chart, { label: "Cash bridge", type: "waterfall", compact: true, items: [{ label: "Open", value: 42 }, { label: "Fee", value: -7 }] }),
+    h(J3Chart, { label: "Aging", type: "hbar", compact: true, items: [{ label: "Current", value: 31480 }] }),
+    h(J3Chart, { label: "Storage", type: "treemap", compact: true, items: [{ label: "Photos", value: 48 }] }),
+    h(J3Chart, { label: "Split", type: "donut", compact: true, items: [{ label: "Photos", value: 60 }] }),
+  ]),
+  box("J3List", h(J3List, { sortable: true, items: [{ id: "default", label: "Default" }] })),
+  box("J3ListRow", h(J3ListRow, { title: "Order R14", meta: "18 labels · Today", value: "$84", interactive: true }, { actions: () => h("span", "Row action") })),
+  box("J3ActivityRow", h(J3ActivityRow, { title: "Packing list", meta: "Last sync", time: "14:25", state: "ok", interactive: true }, { actions: () => h("span", "Activity action") })),
+  box("J3Sparkline", h(J3Sparkline, { label: "Latency", items: [7, 11, 10, 6, 9, 8] })),
+  // One segment so the focus walk sees one legend button stop without a repeated part name.
+  box("J3StackBar", h(J3StackBar, { label: "Capacity", items: [{ label: "Photos", value: 48 }] })),
+  box("J3Gauge", h(J3Gauge, { label: "Disk storage", caption: "Resets monthly", value: 48, max: 100, marker: 70, markerLabel: "Limit" })),
+  box("J3Latency", h(J3Latency, { label: "Sync API", value: 148, max: 500, items: [122, 135, 181, 115, 152, 142, 148] })),
+  // Wide 5-column table so J3ScrollArea's horizontal viewport overflows 320 px and becomes J3Table's one tab stop.
+  box("J3Table", h(J3Table, {
+    label: "Components",
+    columns: [
+      { key: "id", label: "Component" },
+      { key: "family", label: "Family" },
+      { key: "group", label: "Group" },
+      { key: "priority", label: "Priority" },
+      { key: "states", label: "States", numeric: true },
+    ],
+    rows: [
+      { id: "j3datatable", family: "data-display", group: "Tables", priority: "R1", states: 8 },
+      { id: "j3filterbar", family: "data-display", group: "Tables", priority: "R1", states: 3 },
+    ],
+  })),
+  // Compact 2-column table with one sortable header, controlled selection (so Clear stays mounted), and 2 pages of 1 row
+  // so every interactive stop is distinct and the table fits within 320 px without adding a horizontal scroll stop.
+  box("J3DataTable", h(J3DataTable, {
+    label: "Orders",
+    columns: [
+      { key: "id", label: "ID" },
+      { key: "qty", label: "Qty", numeric: true, sortable: false },
+    ],
+    rows: [
+      { id: "R14", qty: 18 },
+      { id: "R15", qty: 8 },
+    ],
+    filterable: true,
+    query: "",
+    selectRows: true,
+    selected: ["R14"],
+    "onUpdate:selected": () => undefined,
+    pageSize: 1,
+  })),
+  box("J3FilterBar", h(J3FilterBar, {
+    modelValue: "",
+    filters: ["All", "Open", "Failed"],
+    active: "All",
+    label: "Find a shipment",
+  })),
+  box("J3FxRate", h(J3FxRate, {
+    base: "USD",
+    quote: "CNY",
+    rate: 7.2485,
+    bid: 7.2473,
+    ask: 7.2497,
+    changePct: 0.42,
+    sparkline: [7.21, 7.22, 7.218, 7.232, 7.241, 7.239, 7.2485],
+  })),
+  box("J3FxConverter", h(J3FxConverter, { amount: 10000, from: "USD", to: "CNY" })),
+  box("J3TimeRange", h(J3TimeRange, { modelValue: "1M", label: "Time range" })),
+  box("J3Ledger", h(J3Ledger, {
+    height: 76,
+    items: [
+      {
+        id: "mv-focus-1",
+        day: "Today · Dec 14",
+        title: "Container deposit settlement for port clearing",
+        counterparty: "Bramblequay Freight Ltd",
+        time: "14:08",
+        kind: "out",
+        amount: 18400,
+        currency: "USD",
+        status: "matched",
+        statusLabel: "Matched · R12",
+        evidence: "Wire #W12",
+      },
+    ],
+  })),
+  box("J3Reconcile", h(J3Reconcile, {
+    left: { kind: "Wire W14", ref: "MT103-8910", title: "Tallowbox packaging transfer", party: "Alderstone Sample Bank", date: "Dec 13", amount: 4320.5, currency: "USD" },
+    right: { kind: "Receipt R14", ref: "RCPT-4421", title: "Tallowbox bank receipt", party: "East Bay Bank", date: "Dec 13", amount: 4295.5, currency: "USD" },
+    state: "partial",
+    note: "$25.00 intermediary lifting fee deducted before credit.",
+  })),
   // C5 components (C5 coordinator).
   box("J3PlatformMark", h(J3PlatformMark, { platform: "aliwangwang" })),
   box("J3BarcodeLabel", h(J3BarcodeLabel, { kind: "barcode", code: "NP00012345A", name: "Taza de cerámica roja 350 ml", category: "陶瓷杯", language: "zh" })),
   // C6 components (C5/C6 coordinator).
+  box("J3Code", [
+    h(J3Code, {
+      label: "routes.ts",
+      language: "TypeScript",
+      lineNumbers: true,
+      tabs: [
+        {
+          label: "Script",
+          lang: "ts",
+          text: Array.from(
+            { length: 24 },
+            (_, index) => `export const shipmentRouteNumber${index + 1} = "https://example.invalid/routes/shipment-${index + 1}";`,
+          ).join("\n"),
+        },
+        { label: "Style", lang: "css", text: ".route { display: flex; }" },
+      ],
+    }),
+    h("p", { style: "margin: 8px 0 0" }, [h(J3Code, { inline: true, text: "count" })]),
+  ]),
   box("J3DiffView", h(J3DiffView, {
     label: "Release diff",
     style: "max-height: 120px",
@@ -138,4 +338,76 @@ createApp(() => [
     height: 120,
     lines: Array.from({ length: 20 }, (_, index) => ({ level: "ok", text: `Checked step ${index + 1}` })),
   })),
+  box("J3CodeEditor", h(J3CodeEditor, {
+    label: "clamp.ts",
+    rows: 4,
+    modelValue: Array.from({ length: 12 }, (_, index) => `const line_${index + 1} = ${index + 1};`).join("\n"),
+  })),
+  box("J3EditorSearch", h(J3EditorSearch, {
+    modelValue: "radius",
+    replaceText: "border-radius",
+    replaceOpen: true,
+    count: 12,
+    index: 2,
+    modes: ["Aa"],
+  })),
+  box("J3LogViewer", h(J3LogViewer, {
+    height: 120,
+    items: Array.from({ length: 30 }, (_, index) => ({
+      id: index + 1,
+      level: ["info", "ok", "warning", "error"][index % 4],
+      text: `19:01:${String(12 + index).padStart(2, "0")}  Log line ${index + 1}`,
+    })),
+  })),
+  box("J3JsonViewer", h(J3JsonViewer, {
+    label: "Order",
+    value: { file: "draft", count: 2 },
+    expandDepth: 2,
+    copyable: true,
+  })),
+  box("J3Diagnostics", h(J3Diagnostics, {
+    items: [{ file: "App.vue", line: 12, state: "error", message: "Missing label" }],
+  })),
+  box("J3ExampleFrame", h(J3ExampleFrame, {
+    code: '<J3Status state="ok" label="Delivered" />',
+    playground: "playground-j3status",
+  }, () => h(J3Status, { state: "ok", label: "Delivered" }))),
+  // C4 components (C4 coordinator).
+  box("J3MessageBubble", h(J3MessageBubble, {
+    sender: "Ana",
+    text: "Uploading build",
+    time: "09:18",
+    state: "failed",
+    error: "Network timeout",
+    quote: { sender: "Lin", text: "Ships today." },
+    image,
+    alt: "Receipt",
+    link: { url: "#theme-guide", title: "Theme guide", description: "Tokens and components" },
+    forward: true,
+    reactions: ["✓ 2"],
+    onZoom: () => {},
+  })),
+  box("J3MessageList", h(J3MessageList, {
+    height: 80,
+    hasMore: true,
+    selection: true,
+    unreadCount: 2,
+    messages: [{
+      id: 1,
+      sender: "Ana",
+      text: Array.from({ length: 8 }, (_, index) => `Line ${index + 1} of the scrollable thread message.`).join("\n"),
+      time: "09:01",
+    }],
+  })),
 ]).use(UI).mount(target);
+
+// Expand the single long J3Code specimen so both expand/collapse (.j3-code-expand) and fullscreen (.j3-code-screen)
+// controls are mounted together on one block without duplicating wrap, copy or viewport stops.
+(target.querySelector('[data-c0="J3Code"] button.j3-code-expand') as HTMLButtonElement | null)?.click();
+
+// Open the overflowing table view on the first J3Chart so focus.spec.mjs verifies .j3-plot-table-wrap[tabindex="0"].
+const chartToggle = target.querySelector('[data-c0="J3Chart"] button.j3-plot-toggle') as HTMLButtonElement | null;
+chartToggle?.click();
+await nextTick();
+await nextTick();
+(document.activeElement as HTMLElement | null)?.blur?.();

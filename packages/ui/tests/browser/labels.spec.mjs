@@ -71,7 +71,7 @@ test("J3Badge matches v1.38 computed styles for default, count, semantic tones, 
   await expect(root.locator("#badge-action")).toHaveCSS("border-top-color", V138.accent);
 
   // J3Popover count renders J3Badge inside default trigger.
-  const popBadge = root.locator("#pop-counted .j3-popover-trigger > button > .j3-badge");
+  const popBadge = root.locator("#pop-counted .j3-popover-trigger > button > .j3-button-label > .j3-badge");
   await expect(popBadge).toHaveText("3");
   await expect(popBadge).toHaveCSS("min-height", "16px");
   await expect(popBadge).toHaveCSS("color", V138.muted);
