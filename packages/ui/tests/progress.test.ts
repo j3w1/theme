@@ -311,7 +311,9 @@ it("C3 progress/skeleton CSS uses approved v5 tokens, zero literal colours, and 
   const css = readUiStyles();
   const start = css.indexOf("/* C3 components (C3 coordinator):");
   expect(start).toBeGreaterThan(-1);
-  const block = css.slice(start).replace(/\/\*[\s\S]*?\*\//g, "");
+  const end = css.indexOf("/* C5 components (C5 coordinator):", start);
+  expect(end).toBeGreaterThan(start);
+  const block = css.slice(start, end).replace(/\/\*[\s\S]*?\*\//g, "");
   expect(block).not.toMatch(/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i);
   const textProps = [...block.matchAll(/(font-size|line-height):\s*([^;]+);/g)].map(m => `${m[1]}: ${m[2]}`);
   expect(textProps.filter(entry => /\dpx/.test(entry))).toEqual([]);

@@ -57,7 +57,9 @@ import { boardMetadata } from "../../packages/ui/src/metadata/board.ts";
 import { alertMetadata, bannerMetadata, toastMetadata } from "../../packages/ui/src/metadata/messages.ts";
 import {
   CHART_RUNTIME_TOKENS,
+  SPARKLINE_RUNTIME_TOKENS,
   chartMetadata,
+  sparklineMetadata,
 } from "../../packages/ui/src/metadata/charts.ts";
 import { activityRowMetadata, listRowMetadata } from "../../packages/ui/src/metadata/lists.ts";
 import { dataTableMetadata, filterBarMetadata, tableMetadata } from "../../packages/ui/src/metadata/tables.ts";
@@ -67,6 +69,8 @@ import { barcodeMetadata } from "../../packages/ui/src/metadata/barcode.ts";
 // C6 components: metadata imports (C5/C6 coordinator).
 import { codeMetadata } from "../../packages/ui/src/metadata/code.ts";
 import { diffViewMetadata, terminalMetadata } from "../../packages/ui/src/metadata/devtools.ts";
+import { codeEditorMetadata } from "../../packages/ui/src/metadata/code-editor.ts";
+import { editorSearchMetadata } from "../../packages/ui/src/metadata/editor-search.ts";
 import { logViewerMetadata } from "../../packages/ui/src/metadata/log-viewer.ts";
 import { jsonViewerMetadata } from "../../packages/ui/src/metadata/json-viewer.ts";
 import { diagnosticsMetadata } from "../../packages/ui/src/metadata/diagnostics.ts";
@@ -448,6 +452,11 @@ const records = [
     accessibility: "Shares the compact row layout (5 / 10 px padding, 8 px gaps, 1 px v5 line bottom border, 11.5 px mono text at 1.5 line height) tailored for activity and sync history: leading J3Status state (or leading slot), bold v5 bright title at rest switching to bold v5 heading when unread, 11 / 16 px v5 text rose metadata and short trailing timestamp, and an actions slot for recovery actions such as Retry. Active rows expose aria-current=\"true\" (with Highlight/HighlightText under forced-colors on enabled rows). Safe href handling, clickable v5 hover lift, A31 disabled guard (38 % opacity, 1 px v5 disabled border, not-allowed cursor on the hit-testable root, never lifts on hover), and coarse-pointer swipe/toggle row actions match J3ListRow. Selection follows the provider and defaults to on for content.",
   },
   {
+    name: "J3Sparkline", ...sparklineMetadata,
+    keyboard: "The sparkline surface (role slider) is one tab stop. ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End step across samples with polite aria-live readouts, Enter or Space emits select, and Escape cancels an active drag or cursor. Keyboard focus draws a 1 px solid v5 focus ring 2 px inside its edge (Highlight under forced colours), never after a mouse press.",
+    accessibility: "Compact inline trend chart delegating to J3Chart in compact mode (170 px max width, 44 px plot height) for line or bar sparklines with warm approved v5 series roles (optional color prop and item overrides restricted to approved v5 role keys; arbitrary CSS colours ignored), single-point resting markers, overflow-safe negative/non-finite handling, forced-colors legibility, and state delegation to J3Skeleton (loading), J3ErrorState (error with Retry forwarding retry), and J3EmptyState (empty). Selection follows the provider and defaults to on for content.",
+  },
+  {
     name: "J3Table", ...tableMetadata,
     keyboard: "Adds no row tab stops of its own. When columns overflow horizontally, its J3ScrollArea viewport is one tab stop scrolled natively with arrow keys, Page Up, Page Down, Home and End (drawing J3ScrollArea's 1 px focus ring 3 px inside its edge). Interactive controls placed inside header, filter or cell slots keep their own keyboard order and draw a 1 px solid v5 focus ring 3 px inside their edge. When error is set, the J3ErrorState Retry button is reachable by Tab.",
     accessibility: "Renders a semantic HTML table inside a horizontal J3ScrollArea named by label (default \"Table\" on the scroll region, \"Data\" on the table) with caption-tone 11 px headers (scope col) over a 1 px v5 structure rule and one-device-pixel v5 header-separator hairlines centred between header cells (brightening to v5 structure on sortable hover). Short tables (under 6 body rows) separate rows with a 1 px v5 hairline (none after the last row); tables with 6 or more body rows switch to v5 zebra stripes on even rows. Static J3Table rows never take a hover fill. Numeric columns align right with tabular figures; money columns (money true or key \"amount\" with finite numbers) render through J3Money, keeping neutral kinds (bill, credit, fee, charge, loan, refund) neutral even when a row also sets direction. One designated flexible column (explicit fill, else the last non-numeric, non-money, un-widthed text column) absorbs remaining space, and columnSet renders an aria-hidden inert collapsed sizing tbody so column widths stay steady across tabs and filters. The first column pins sticky on horizontal scroll, and stack switches coarse-pointer views to stacked label/value cards via data-column labels. loading renders a role status synchronized two-row skeleton grid (static under reduced motion), error renders J3ErrorState with Retry, and empty rows render a spanning empty cell. Selected rows expose aria-selected=\"true\" on v5 selected fill and disabled rows expose aria-disabled=\"true\" at 38 % opacity. Selection follows the provider and defaults to on for content.",
@@ -488,6 +497,16 @@ const records = [
     name: "J3Terminal", ...terminalMetadata,
     keyboard: "Scrolls inside J3ScrollArea: when lines overflow height (default 240 px), the viewport is one tab stop and arrow keys, Page Up, Page Down, Home, End and Space scroll it natively. Transcript lines add no tab stops of their own.",
     accessibility: "Renders a read-only command session transcript inside J3ScrollArea on v5 canvas with a 1 px v5 track frame, 10 / 12 px padding, 12 px content end gutter and tabular 12 / 18 px mono lines (D-061 rem products). Supports plain strings, structured shell prompts (user, path, branch, $ sigil and command), inline ANSI and session tones drawn directly from approved v5 colour roles (no Shiki), determinate inline progress bars (120 x 6 px), blank spacer lines, 7 ch severity level columns with an 8 px end margin, and an optional trailing block cursor (hidden from assistive technology). When running is provided, draws a 3 px indeterminate progressbar inside the bottom edge with role progressbar and aria-label set to running; under prefers-reduced-motion or a provider with motion reduce, the bar becomes a static 100 % bar at 60 % opacity. The scrolling region is named by label (default \"Terminal\"). Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3CodeEditor", ...codeEditorMetadata,
+    keyboard: "Tab moves through toolbar actions (any toolbar slot controls, Find, Copy source), the scrolling viewport when lines overflow, and the editable textarea. Pressing Find toggles the inline J3EditorSearch bar and moves focus to the Find input; entering a query, toggling modes, or pressing Enter / Shift+Enter selects the current match in the textarea and scrolls the outer J3ScrollArea to reveal offscreen hits while keeping focus in Find, and Escape or Close closes the bar and restores focus to the textarea (or the Find button when disabled). Control or Command plus S inside the textarea prevents browser save and emits save with the current source string.",
+    accessibility: "Pairs an aria-hidden painted code overlay with a native spellcheck-off textarea inside J3ScrollArea named by label (default \"Source\"). Uses approved v5 roles on true-black canvas with a 1 px v5 edge border that turns v5 active red on focus (no outline, no resize grip), tabular 12 / 20 px mono rows (D-061 rem products with Analyst A80 20 px floor on textarea and wrapped paint lines so caret and overlay align across text scales), active-line lift on v5 hover, 36 px gutter line numbers with severity markers (× error in danger, ! warning in gold, i info in sky, ▾ block-open fold mark) paired with wavy or dotted line underlines, and quiet leading-space indent guides in v5 line colour. Inline search supports full-Unicode literal matching and native JS regular expressions without the u flag (matching v1.38, guarded against runaway backtracking, time, and match-count limits so incomplete runs disable Replace All); replacements preserve untouched CRLF line endings while direct typing/pasting emits the native textarea's LF-normalised value. Read-only mode shows the Read-only lock tag, keeps syntax colours and copy, and passes readonly to the embedded search bar so replace actions are disabled; disabled mode fades the editor view to 38 % with the disabled border and not-allowed cursor. Syntax highlighting loads lazily through the @j3w1/ui/code registry without bundling Shiki into the main entry, rendering plain text immediately on SSR and fallback. Selection defaults to on for editor content while toolbar chrome stays non-selectable.",
+  },
+  {
+    name: "J3EditorSearch", ...editorSearchMetadata,
+    keyboard: "Tab moves through the Replace disclosure toggle, the Find input, the Aa / ab / .* mode toggle buttons, Previous match, Next match, Close search, and when expanded the Replace input, Replace and All buttons. Inside the Find input, Enter emits next, Shift+Enter emits previous, and Escape stops propagation and emits close. Inside the Replace input, Enter emits replace when matches exist and readonly is false, and Escape emits close.",
+    accessibility: "Compact find-and-replace bar on v5 canvas with a 1 px v5 tool-frame border (D-075), 3 px padding and a flush 32 x 30 px inline-end close button (30 px height with 32 px minimum width; 40 px end inset on coarse pointers). The disclosure button exposes aria-expanded and links to the expanded replace row with aria-controls (useId). The Find and Replace J3TextField inputs keep visually hidden labels for screen readers; when a non-empty query completes with zero matches, the Find box border turns v5 active red and the polite live match counter announces \"No results\" in bold danger text instead of \"X of Y\". When incomplete is true (the regex safety guard tripped on runaway backtracking, time, or match-count limits), the counter announces \"Search limit reached\" at zero matches or \"X of Y+\" when partial matches exist without the danger zero-results frame. Mode buttons expose aria-pressed and adopt the D-062 pressed toggle fill (v5 select, v5 on-hover, v5 on-press) with bold heading text. Previous and Next disable cleanly when count is zero; Replace disables when count is zero or readonly is true (making the Replace input read-only), and All also disables whenever incomplete is true so partial searches never perform an unintended global replace. Selection defaults to off for bar chrome while the inputs remain selectable.",
   },
   {
     name: "J3LogViewer", ...logViewerMetadata,
@@ -531,6 +550,7 @@ const EXTRA_CSS_SELECTORS = {
 
 const RUNTIME_TOKENS = {
   J3Chart: CHART_RUNTIME_TOKENS,
+  J3Sparkline: SPARKLINE_RUNTIME_TOKENS,
 };
 
 const tokensUsed = (css, name) => {
