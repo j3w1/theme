@@ -2396,9 +2396,19 @@ test("A117 #4: A48, D-076, and A54 ignore a value difference only when a ruled v
     assert.equal(judge([sCap], [allowShift, ...extraAllows], ["rest"], { images: new Map([[sCap, { v138: basePng, kit: shift1Down }]]) }).pass, false);
   }
 
-  // Missing DOM part (property "present"), system font-face, duplicate diff, contradictory valuesEqual, getter diff, and unequal rects all fail closed.
+  // Missing DOM part ("present"), position properties (x/y), reserved input part (input/INPUT), system font-face, duplicate diff, contradictory valuesEqual, getter diff, and unequal rects all fail closed (a8.1).
   const presentDiff = { part: "badge", property: "present", v138: "yes", kit: "no" };
   assert.equal(judge([mkCap({ dpr: 1, differences: [presentDiff] })], [{ ruling: "A116 #4", state: "rest", ...presentDiff }], ["rest"]).pass, false);
+  const posXDiff = { part: "root", property: "x", v138: 0, kit: 1 };
+  const inputFocusDiff = { part: "input", property: "focus", v138: "false", kit: "true" };
+  const inputColorDiff = { part: "INPUT", property: "color", v138: "rgb(1, 2, 3)", kit: "rgb(4, 5, 6)" };
+  for (const [tag, badDiff] of [["root.x", posXDiff], ["input.focus", inputFocusDiff], ["INPUT.color", inputColorDiff]]) {
+    const badAllow = { ruling: "A116 #4", state: "rest", ...badDiff };
+    assert.equal(judge([mkCap({ dpr: 1, differences: [badDiff] })], [badAllow], ["rest"]).pass, false, `D-076 rejects ${tag}`);
+    assert.equal(judge([mkCap({ dpr: 1.5, width: 1440, touch: false, scale: 1.3, maxChannelDelta: 120, differences: [badDiff] })], [badAllow], ["rest"]).pass, false, `A48 rejects ${tag}`);
+    const sCap = mkCap({ dpr: 1.5, width: 1440, touch: false, scale: 1.3, changed: 8, maxChannelDelta: 237, v138Size: "16x16", kitSize: "16x16", differences: [badDiff] });
+    assert.equal(judge([sCap], [allowShift, badAllow], ["rest"], { images: new Map([[sCap, { v138: basePng, kit: shift1Down }]]) }).pass, false, `A54 rejects ${tag}`);
+  }
   const sysFontDiff = { part: "root", property: "font-face", v138: "Hack Nerd Font", kit: "system font (DejaVu)" };
   assert.equal(judge([mkCap({ dpr: 1, differences: [sysFontDiff] })], [{ ruling: "A116 #4", state: "rest", ...sysFontDiff }], ["rest"]).pass, false);
   assert.equal(judge([mkCap({ dpr: 1, differences: [lineHeightDiff, lineHeightDiff] })], [exactAllow], ["rest"]).pass, false);
@@ -2522,6 +2532,19 @@ test("A117 #4: A48, D-076, and A54 ignore a value difference only when a ruled v
       ["valuesEqual-true-contradiction", validSavedRow({ facts: { valuesEqual: true, rectsEqual: true, rectDifferences: [], maxChannelDelta: 1 } })],
       ["saved-rectDifferences-only", validSavedRow({ facts: { valuesEqual: false, rectsEqual: true, rectDifferences: ["title"], maxChannelDelta: 1 } })],
       ["saved-rectDeltas-only", validSavedRow({ rectDeltas: [{ part: "title", property: "x", v138: 0, kit: 4, delta: 4 }] })],
+      // Saved A117 evidence must reject position properties (x/y) and reserved input facts/parts (a8.1).
+      ["saved-root-x", validSavedRow({ differences: [posXDiff], allowed: [{ ...posXDiff, ruling: "A116 #4" }] })],
+      ["saved-root-y", validSavedRow({ differences: [{ part: "root", property: "y", v138: 0, kit: 1 }], allowed: [{ part: "root", property: "y", v138: 0, kit: 1, ruling: "A116 #4" }] })],
+      ["saved-input-focus", validSavedRow({ differences: [inputFocusDiff], allowed: [{ ...inputFocusDiff, ruling: "A116 #4" }] })],
+      ["saved-input-color", validSavedRow({ differences: [inputColorDiff], allowed: [{ ...inputColorDiff, ruling: "A116 #4" }] })],
+      ["saved-a59-input-color", validA59Row({
+        differences: [{ part: "title", property: "width", v138: 100, kit: 104 }, inputColorDiff],
+        allowed: [
+          { ...inputColorDiff, ruling: "A116 #4" },
+          { part: "title", property: "width", v138: 100, kit: 104, ruling: "A56" },
+          { part: "title", property: "rect.width", v138: 100, kit: 104, delta: 4, ruling: "A56" },
+        ],
+      })],
       ["present-property", validSavedRow({ differences: [presentDiff], allowed: [{ ...presentDiff, ruling: "A116 #4" }] })],
       ["system-font", validSavedRow({ differences: [sysFontDiff], allowed: [{ ...sysFontDiff, ruling: "A116 #4" }] })],
       ["a59-unruled-extra", validA59Row({
@@ -2533,8 +2556,17 @@ test("A117 #4: A48, D-076, and A54 ignore a value difference only when a ruled v
       })],
     ]) {
       const f = path.join(prevRoot, `${tag}.json`);
-      writeFileSync(f, JSON.stringify({ component: "j3datatable", environment: { browser: "136.0.7103.25" }, captures: [badRow] }));
+      const prevDoc = { component: "j3datatable", environment: { browser: "136.0.7103.25" }, captures: [badRow] };
+      writeFileSync(f, JSON.stringify(prevDoc));
       assert.throws(() => parityLib.loadPreviousSummary(f), Refusal, tag);
+      const directBad = parityLib.summarizeRasterOnly([curInt], {
+        componentId: "j3datatable",
+        browser: "136.0.7103.25",
+        previous: prevDoc,
+        states: ["rest"],
+      });
+      assert.equal(directBad.compared, false, `direct summarizeRasterOnly rejects ${tag}`);
+      assert.equal(directBad.previousTotalChanged, null, `direct summarizeRasterOnly excludes ${tag}`);
     }
   } finally {
     rmSync(prevRoot, { recursive: true, force: true });

@@ -32,6 +32,15 @@ export const NOT_COMPARABLE_OVERFLOW = "not comparable (crop exceeds viewport)";
 export const WIDTH_MODES = ["container"];
 // The tool records each side's input facts under this part name, so a description may not list a part by it.
 export const RESERVED_PARTS = ["input"];
+export const MEASURED_STYLE_PROPERTIES = Object.freeze([
+  "padding-top", "padding-right", "padding-bottom", "padding-left",
+  ...["top", "right", "bottom", "left"].flatMap(side => [`border-${side}-width`, `border-${side}-style`, `border-${side}-color`]),
+  "border-top-left-radius", "border-top-right-radius", "border-bottom-right-radius", "border-bottom-left-radius",
+  "outline-style", "outline-width", "outline-color", "outline-offset",
+  "font-family", "font-size", "font-weight", "font-style", "line-height", "color",
+  "background-color", "background-image", "box-shadow", "opacity",
+]);
+const VALUE_ONLY_PROPERTIES = new Set([...MEASURED_STYLE_PROPERTIES, "font-face"]);
 // The kit holder honours the tool's reduced motion (visualOptions.reducedMotion): every transition under the fixture is
 // near zero, so a capture never catches a mid-transition frame, and transitionend still fires.
 export const KIT_MOTION_CSS = "@media (prefers-reduced-motion: reduce) { #parity *, #parity *::before, #parity *::after { " +
@@ -984,12 +993,11 @@ function hasPlainOwnData(obj) {
 
 const hasOnlyKeys = (obj, allowedKeys) => hasPlainOwnData(obj) && Object.keys(obj).every(key => allowedKeys.has(key));
 const isScalarDiffValue = value => typeof value === "string" || (typeof value === "number" && Number.isFinite(value));
-// Value-only allowances for A117 #4 never cover rect geometry (width/height come from getBoundingClientRect() in parity.mjs),
-// missing DOM parts ("present"), or non-value synthetic markers ("rect.*", "pixels", "shift").
-const isValueDifferenceProperty = prop =>
-  typeof prop === "string" && Boolean(prop) && !prop.startsWith("rect.") &&
-  prop !== "width" && prop !== "height" &&
-  prop !== "pixels" && prop !== "shift" && prop !== "present";
+// Value-only allowances for A117 #4 are restricted to the exact measured style/font properties on non-reserved parts
+// (never rect geometry x/y/width/height, reserved input facts, missing DOM parts, or synthetic markers; a8.1).
+const isEligibleValuePart = part =>
+  typeof part === "string" && Boolean(part.trim()) && !RESERVED_PARTS.includes(part.toLowerCase());
+const isValueDifferenceProperty = prop => typeof prop === "string" && VALUE_ONLY_PROPERTIES.has(prop);
 
 /** Plain non-mixed A59(a) rectDelta declaration (rejects accessors and mixed value/pixel/shift/named keys). */
 function isPlainRectDeltaEntry(entry) {
@@ -1142,7 +1150,7 @@ function isExactRuledValueEntry(entry, difference) {
   if (!hasPlainOwnData(entry) || !Object.keys(entry).every(k => ALLOW_KEYS.includes(k))) return false;
   if ("pixels" in entry || isRectDeltaEntry(entry) || isShiftEntry(entry) || isNamedEntry(entry) || "kind" in entry || "scope" in entry) return false;
   if (typeof entry.ruling !== "string" || !extractRulings(entry.ruling).length) return false;
-  if (typeof entry.part !== "string" || !entry.part || !isValueDifferenceProperty(entry.property)) return false;
+  if (!isEligibleValuePart(entry.part) || !isValueDifferenceProperty(entry.property)) return false;
   if (!isScalarDiffValue(entry.v138) || !isScalarDiffValue(entry.kit) || entry.v138 === entry.kit) return false;
   if (entry.property === "font-face" && (String(entry.v138).startsWith("system font") || String(entry.kit).startsWith("system font"))) return false;
   if (difference === undefined) return true;
@@ -1173,8 +1181,8 @@ function ruledValueDifferencesProblem(item) {
   for (const d of diffs) {
     if (!hasOnlyKeys(d, DIFF_KEYS)) return "differences entries must be plain { part, property, v138, kit } objects";
     const { part, property, v138, kit } = d;
-    if (typeof part !== "string" || !part || !isValueDifferenceProperty(property)) {
-      return "differences entries must name valid part and non-rect value property";
+    if (!isEligibleValuePart(part) || !isValueDifferenceProperty(property)) {
+      return "differences entries must name an eligible part and measured value-only property";
     }
     if (!isScalarDiffValue(v138) || !isScalarDiffValue(kit) || v138 === kit) {
       return `differences entry ${part}.${property} must have distinct scalar v138 and kit values`;
@@ -1196,7 +1204,7 @@ function ruledValueDifferencesProblem(item) {
     }
     if (part === "crop" && property === "pixels") return "raster-only capture cannot carry a pixel pin";
     if (part === "crop" && property === "shift") return "allowed cannot carry a shift entry here";
-    if (!isValueDifferenceProperty(property)) return `allowed entry ${part}.${property} is not a value-only allowance`;
+    if (!isEligibleValuePart(part) || !isValueDifferenceProperty(property)) return `allowed entry ${part}.${property} is not a value-only allowance`;
     if (typeof ruling !== "string" || !extractRulings(ruling).length) {
       return `allowed entry ${part}.${property} ruling must cite an Analyst A-number`;
     }
@@ -1273,8 +1281,8 @@ function rectDeltaEvidenceProblem(item) {
         return `differences entry ${part}.${property} does not match rectDeltas`;
       }
     } else {
-      if (!isValueDifferenceProperty(property)) {
-        return `differences entry ${part}.${property} is not a declared width/height rectDelta or valid value-only property`;
+      if (!isEligibleValuePart(part) || !isValueDifferenceProperty(property)) {
+        return `differences entry ${part}.${property} is not a declared width/height rectDelta or measured value-only property on an eligible part`;
       }
       if (!isScalarDiffValue(v138) || !isScalarDiffValue(kit) || v138 === kit) {
         return `differences entry ${part}.${property} must have distinct scalar v138 and kit values`;
