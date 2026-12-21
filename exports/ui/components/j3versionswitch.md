@@ -13,10 +13,10 @@ Choose a documentation release from a compact menu.
 import { ref } from "vue";
 import { J3VersionSwitch, type J3VersionOptionObject } from "@j3w1/ui/docs";
 
-const current = ref("5.0.0");
+const current = ref("5.0");
 const options = [
-  { id: "current", label: "5.0.0 · current", checked: true },
-  { id: "previous", label: "4.0.0 · archive" },
+  { id: "current", label: "5.0 · current", checked: true },
+  { id: "previous", label: "2.1 · archive" },
 ];
 
 function onSelect(option: J3VersionOptionObject): void {
