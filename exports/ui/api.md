@@ -1261,6 +1261,83 @@ Import from `@j3w1/ui`.
 | `move` | `payload: J3BoardMovePayload` |
 | `update:columns` | `columns: J3BoardColumn[]` |
 
+## J3Alert
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `title` | `string` | No | — |
+| `message` | `string` | No | — |
+| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down" \| "danger"` | No | `"info"` |
+| `closable` | `boolean` | No | `false` |
+| `details` | `string` | No | — |
+| `retry` | `boolean` | No | `false` |
+| `inline` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+| `actions` | — |
+
+| Event | Payload |
+| --- | --- |
+| `close` | — |
+| `retry` | — |
+
+## J3Banner
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `title` | `string` | No | — |
+| `message` | `string` | No | — |
+| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down" \| "danger"` | No | `"info"` |
+| `closable` | `boolean` | No | `false` |
+| `details` | `string` | No | — |
+| `retry` | `boolean` | No | `false` |
+| `inline` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+| `actions` | — |
+
+| Event | Payload |
+| --- | --- |
+| `close` | — |
+| `retry` | — |
+
+## J3Toast
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `title` | `string` | No | — |
+| `message` | `string` | No | — |
+| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down" \| "danger"` | No | `"info"` |
+| `closable` | `boolean` | No | `false` |
+| `details` | `string` | No | — |
+| `retry` | `boolean` | No | `false` |
+| `inline` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+| `duration` | `number` | No | — |
+| `progress` | `number` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+| `actions` | — |
+
+| Event | Payload |
+| --- | --- |
+| `close` | — |
+| `retry` | — |
+
 ## J3PlatformMark
 
 Import from `@j3w1/ui`.

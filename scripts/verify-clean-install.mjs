@@ -106,6 +106,9 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3DescriptionList: 3 * 1024, // measured 2392 B (+10 % = 2632 B, next KiB; composes J3Skeleton)
   J3Timeline: 4 * 1024, // measured 3190 B (+10 % = 3510 B, next KiB; composes J3Status)
   J3Board: 21 * 1024, // measured 19037 B hosted CI 156479482026 (+10 % = 20941 B, next KiB; composes J3Button, J3Icon, J3Status and J3ScrollArea)
+  J3Alert: 10 * 1024, // measured 8867 B (+10 % = 9754 B, next KiB; composes J3Button and J3Icon)
+  J3Banner: 10 * 1024, // measured 8870 B (+10 % = 9757 B, next KiB; composes J3Button and J3Icon)
+  J3Toast: 13 * 1024, // measured 11210 B (+10 % = 12332 B, next KiB; composes J3Button, J3Icon, J3LoadingIndicator and J3Progress)
   // C5 components (C5 coordinator).
   J3PlatformMark: 33 * 1024, // measured 30444 B (+10 % = 33489 B, next KiB): includes the full v1.38 brand artwork register (brand-paths.json + reference outlines + platform stroke paths), A40 app-scoped brand registry, root SVG validator, and J3Icon grid fallback
   J3BarcodeLabel: 11 * 1024, // measured 9724 B (+10 % = 10697 B, next KiB): includes zero-dependency CODE128 auto encoder, pHYs PNG dpi writer, SVG recorder and local logo crop
@@ -601,6 +604,10 @@ export default defineConfig({
       <J3WaitState state="waiting" title="Awaiting confirmation" message="Lin is reviewing the shipment." details="job_id=4471" retry closable />
       <J3Timeline progress :items="[{ id: 'Published', label: 'Published', node: 'done' }, { id: 'Verifying', label: 'Verifying' }]" current="Verifying" />
       <J3Board label="Release work" :columns="[{ label: 'Queue', limit: 4, items: [{ id: 'Q14', label: 'Inspect slow queries' }] }]" @move="(payload) => payload.item.id" />
+      <J3Alert state="warning" title="Unsaved changes." message="Draft stays local." details="draft=local" retry closable @retry="() => undefined" @close="() => undefined" />
+      <J3Banner state="danger" title="Save failed" message="Reconnect and try again." details="503" retry closable @retry="() => undefined" @close="() => undefined" />
+      <J3Toast state="busy" title="Uploading tarball" :progress="68" :duration="5000" closable @close="() => undefined" />
+      <J3Toast state="error" title="Upload timed out." retry closable @retry="() => undefined" @close="() => undefined" />
       <!-- C5 components (C5 coordinator). -->
       <J3PlatformMark platform="aliwangwang" />
       <J3PlatformMark name="telegram" :size="20" :brand="true" />
@@ -722,6 +729,7 @@ import type { J3StatListItem, J3StatListProps, J3StatListTone } from "@j3w1/ui";
 import type { J3DescriptionListItem, J3DescriptionListProps } from "@j3w1/ui";
 import type { J3TimelineItem, J3TimelineNodeState, J3TimelineProps, J3TimelineSlots } from "@j3w1/ui";
 import type { J3BoardColumn, J3BoardEvents, J3BoardMovePayload, J3BoardProps, J3BoardTask } from "@j3w1/ui";
+import type { J3AlertProps, J3BannerProps, J3MessageEvents, J3MessageSlots, J3MessageState, J3MessageTone, J3ToastProps } from "@j3w1/ui";
 // C5 components: one import type statement each (C5 coordinator).
 import { registerMarks, type J3MarkInput, type J3PlatformMarkProps } from "@j3w1/ui";
 import type { J3BarcodeError, J3BarcodeLabelKind, J3BarcodeLabelMethods, J3BarcodeLabelProps, J3BarcodeLanguage, J3BarcodeSymbology } from "@j3w1/ui";
@@ -983,6 +991,20 @@ export const boardProps: J3BoardProps = { label: "Release work", columns: [board
 export type BoardEvents = J3BoardEvents;
 // @ts-expect-error J3Board disabled is a boolean.
 export const badBoardDisabled: J3BoardProps = { disabled: "yes" };
+export const messageState: J3MessageState = "danger";
+export const messageTone: J3MessageTone = "danger";
+export type MessageCheck = [J3MessageEvents, J3MessageSlots];
+export const alertProps: J3AlertProps = { title: "Unsaved changes.", message: "Draft stays local.", state: messageState, closable: true, details: "draft=local", retry: true, inline: false, selectable: true };
+// @ts-expect-error J3Alert state is a closed list.
+export const badAlertState: J3AlertProps = { state: "urgent" };
+export const bannerProps: J3BannerProps = { title: "Read only", message: "Editing is paused.", state: "warning", closable: true, details: "lock=1", retry: false, inline: true };
+// @ts-expect-error J3Banner closable is a boolean.
+export const badBannerClosable: J3BannerProps = { closable: "yes" };
+export const toastProps: J3ToastProps = { title: "Uploading tarball", state: "busy", progress: 68, duration: 3000, closable: true, retry: false };
+// @ts-expect-error J3Toast progress is a number.
+export const badToastProgress: J3ToastProps = { progress: "68%" };
+// @ts-expect-error J3Toast duration is a number.
+export const badToastDuration: J3ToastProps = { duration: "3000ms" };
 // C5 components: props checks (C5 coordinator).
 export const platformMarkProps: J3PlatformMarkProps = { platform: "aliwangwang", name: "telegram", size: 20, brand: true, selectable: false };
 export const markInput: J3MarkInput = { svg: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/></svg>', color: "#ffa2a7" };
