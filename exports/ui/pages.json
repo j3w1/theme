@@ -7,7 +7,7 @@
   "version": "5.0.0-alpha.0",
   "counts": {
     "components": 153,
-    "shippedComponents": 103,
+    "shippedComponents": 107,
     "pages": 41,
     "total": 194
   },
@@ -89,9 +89,9 @@
         "j3cashflow"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3allocationsplit/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3allocationsplit.md"
     },
     {
       "id": "j3amountfield",
@@ -407,9 +407,9 @@
         "j3pnlcalendar"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3budget/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3budget.md"
     },
     {
       "id": "j3button",
@@ -550,9 +550,9 @@
         "j3allocationsplit"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3cashflow/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3cashflow.md"
     },
     {
       "id": "j3chart",
@@ -2659,9 +2659,9 @@
         "j3budget"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3pnlcalendar/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3pnlcalendar.md"
     },
     {
       "id": "j3popover",

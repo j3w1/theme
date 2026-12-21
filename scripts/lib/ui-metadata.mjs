@@ -74,6 +74,15 @@ import {
 import { dataTableMetadata, filterBarMetadata, tableMetadata } from "../../packages/ui/src/metadata/tables.ts";
 import { fxConverterMetadata, fxRateMetadata, timeRangeMetadata } from "../../packages/ui/src/metadata/markets.ts";
 import { ledgerMetadata, reconcileMetadata } from "../../packages/ui/src/metadata/ledger.ts";
+import {
+  ALLOCATION_RUNTIME_TOKENS,
+  BUDGET_RUNTIME_TOKENS,
+  PNL_CALENDAR_RUNTIME_TOKENS,
+  allocationSplitMetadata,
+  budgetMetadata,
+  cashFlowMetadata,
+  pnlCalendarMetadata,
+} from "../../packages/ui/src/metadata/finance-planning.ts";
 // C5 components: metadata imports (C5 coordinator).
 import { platformMarkMetadata } from "../../packages/ui/src/metadata/marks.ts";
 import { barcodeMetadata } from "../../packages/ui/src/metadata/barcode.ts";
@@ -547,6 +556,26 @@ const records = [
     keyboard: "Tab moves across the footer action buttons (Unlink, Resolve, Confirm match, Find match) in source order; Enter and Space activate the focused J3Button. Secondary and tertiary buttons draw J3Button's 2 px focus ring and primary buttons draw a 1 px focus ring.",
     accessibility: "Compares outgoing wire and counterpart receipt side cards in a three-column grid around a central status bridge that pairs explicit glyphs (✓ matched, ◐ partial, ○ awaiting, ✕ unmatched) with J3Status (role status) and signed variance J3Money when same-currency amounts differ, never relying on colour alone. Missing records render an explicit placeholder card. State-tinted link lines mix approved v5 roles against color.v5.canvas with zero literal colours; sibling rows separate with color.v5.data-rule (D-073) and the footer separates with color.v5.hairline (D-048). Loading renders a three-line J3Skeleton with aria-busy; error delegates to J3ErrorState with Retry; when both sides are absent, renders the centred finance empty state. Below 720 px viewport or 550 px container width, the two cards stack vertically around the status bridge. Selection follows the provider and defaults to on for content.",
   },
+  {
+    name: "J3AllocationSplit", ...allocationSplitMetadata,
+    keyboard: "Tab reaches the View as table toggle button (J3Button's 2 px focus ring) and each category row button (1 px solid v5 focus ring 2 px outside its edge). ArrowUp, ArrowDown, ArrowLeft, ArrowRight, Home and End move focus across category rows with wrapping, highlighting the matching proportional bar segment; Enter and Space emit select with the focused item.",
+    accessibility: "Renders a framed allocation card on v5 canvas with a 1 px v5 control border, total J3Money header, a proportional bar on color.v5.track (A122(3)) with role img naming the breakdown count, and a role list of listitem-wrapped category row buttons showing dot, label, share percentage, and J3Money figure. Segment and dot colours accept only the six approved v1.38 role names (money-in, gold, violet, rose, accent, heading, also the default cycle order; no blue) and fall back to the cycle order for any other string so zero CSS colour injection is possible. View as table toggles to a semantic J3Table; under privacy mode (J3_PRIVACY_KEY or usePrivacyMode), J3Money figures and table amount cells mask to •••• in both DOM and SSR without leaking raw amounts. Loading renders a four-line J3Skeleton with aria-busy; error delegates to J3ErrorState with Retry; empty or zero-total items render the hairline empty state on color.v5.data-rule (D-073). Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3CashFlow", ...cashFlowMetadata,
+    keyboard: "Tab reaches the View as table toggle button (J3Button's 2 px focus ring) and each period column button (1 px solid v5 focus ring 2 px outside its edge). Focusing a period opens the polite status readout below the chart; ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End move focus across periods with wrapping, and Enter or Space emits select with the period.",
+    accessibility: "Compares incoming (color.v5.money-in) and outgoing (color.v5.money-out) bars on color.v5.hairline tracks inside a framed v5 canvas card with baseline-aligned In, Out, and Net J3Money totals. Each period button sits inside a listitem wrapper in a named role list and uses a coarse-pointer horizontal J3ScrollArea rail when pointer: coarse is active. View as table toggles to a semantic J3Table; under privacy mode (J3_PRIVACY_KEY or usePrivacyMode), totals, inspect status amounts, period aria-labels, and table cells mask amounts in both DOM and SSR so raw figures never leak. Loading renders a three-line J3Skeleton with aria-busy; error delegates to J3ErrorState with Retry; empty periods render the centred finance empty state on color.v5.data-rule (D-073). Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3Budget", ...budgetMetadata,
+    keyboard: "Adds no focusable element or tab stop of its own.",
+    accessibility: "Tracks spending against a limit inside a framed v5 canvas card with a J3Status pill (On track in color.v5.money-in, Near limit in color.v5.gold, or Over budget in color.v5.accent), a circular 84 x 84 px SVG ring (track in color.v5.track, aria-hidden) paired with tabular percentage text, and/or a role meter bar on color.v5.track with an optional pacePct marker in color.v5.heading framed by a 1 px color.v5.canvas border. Spent, limit, and remaining/over figures render through J3Money; under privacy mode (J3_PRIVACY_KEY or usePrivacyMode), J3Money masks currency figures and the role meter switches aria-valuemin/valuemax/valuenow to percentage scale (0–100) so spent and limit amounts never leak in DOM attributes or SSR HTML. Loading renders a three-line J3Skeleton with aria-busy; non-positive limits render the centred finance empty state on color.v5.data-rule (D-073). Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3PnLCalendar", ...pnlCalendarMetadata,
+    keyboard: "Tab reaches the View as table toggle button (J3Button's 2 px focus ring) and the interactive calendar heat-map slider (role slider, 1 px solid v5 focus ring 2 px outside its edge). ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End move across trading days updating the tooltip and aria-valuetext; Enter or Space selects the active day, emits select, and updates the status detail bar below the grid.",
+    accessibility: "Displays a framed monthly P&L heat map with a baseline-aligned Month net J3Money header, a 7-column Sun–Sat grid respecting startOffset, and a View as table toggle backed by J3Table. Gain days mix color.v5.money-in into color.v5.canvas, loss days mix color.v5.money-out into color.v5.canvas (capped at 33 % so loss text retains >= 4.5:1 AA contrast on any dataset), and zero-activity days stay on color.v5.track; selecting a day reveals a polite status detail row over a color.v5.hairline divider. Under privacy mode (J3_PRIVACY_KEY or usePrivacyMode), month net, cell value labels, slider aria-valuetext, tooltip readouts, table cells, and selected-day details mask amounts in both DOM and SSR. Loading renders a two-line J3Skeleton with aria-busy; empty days render the centred finance empty state on color.v5.data-rule (D-073). Selection follows the provider and defaults to on for content.",
+  },
   // C5 components (C5 coordinator).
   {
     name: "J3PlatformMark", ...platformMarkMetadata,
@@ -622,12 +651,16 @@ const twinPath = (id) => `exports/ui/components/${id}.md`;
 
 const EXTRA_CSS_SELECTORS = {
   J3Chart: /\.(?:j3-plot(?:-[\w-]+)?|j3-axis|j3-donut-key|j3-treemap(?:-[\w-]+)?|j3-hbar(?:-[\w-]+)?)(?=--|[^\w-]|$)/,
+  J3PnLCalendar: /\.j3-pnl-calendar(?=--|[^\w-]|$)/,
 };
 
 const RUNTIME_TOKENS = {
   J3Chart: CHART_RUNTIME_TOKENS,
   J3Sparkline: SPARKLINE_RUNTIME_TOKENS,
   J3StackBar: STACK_BAR_RUNTIME_TOKENS,
+  J3AllocationSplit: ALLOCATION_RUNTIME_TOKENS,
+  J3Budget: BUDGET_RUNTIME_TOKENS,
+  J3PnLCalendar: PNL_CALENDAR_RUNTIME_TOKENS,
 };
 
 const tokensUsed = (css, name) => {

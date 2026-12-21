@@ -162,6 +162,13 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3Ledger | A movement's evidence link (when evidence is set) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Reconcile | Secondary or tertiary action button (Resolve, Unlink) | J3Button's ring |
 | J3Reconcile | Primary action button (Confirm match, Find match) | 1 px solid v5 focus red, 1 px outside its edge |
+| J3AllocationSplit | Each category row button | 1 px solid v5 focus red, 2 px outside its edge |
+| J3AllocationSplit | The View as table toggle button | J3Button's ring |
+| J3CashFlow | Each period column button | 1 px solid v5 focus red, 2 px outside its edge |
+| J3CashFlow | The View as table toggle button | J3Button's ring |
+| J3Budget | none | no focusable element of its own |
+| J3PnLCalendar | The calendar heat-map slider surface (role slider) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3PnLCalendar | The View as table toggle button | J3Button's ring |
 | J3PlatformMark | none | no focusable element of its own |
 | J3BarcodeLabel | none | no focusable element of its own |
 | J3Code | The active header tab (when tabs are provided) | 1 px solid v5 focus red, 3 px inside its edge |

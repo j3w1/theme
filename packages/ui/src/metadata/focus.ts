@@ -384,6 +384,21 @@ export const focusRings = {
     { part: "Secondary or tertiary action button (Resolve, Unlink)", selector: ".j3-reconcile-actions > button.j3-button:not(.j3-button--primary)", ring: "J3Button" },
     { part: "Primary action button (Confirm match, Find match)", selector: ".j3-reconcile-actions > button.j3-button--primary", ring: { offset: 1 } },
   ],
+  // Interactive chart parts precede j3-plot-toggle because focus.spec.mjs clicks entries sequentially on one specimen
+  // and clicking j3-plot-toggle switches to table view; Tab order is verified independently by DOM order.
+  J3AllocationSplit: [
+    { part: "Each category row button", selector: "button.j3-allocation-split-row", ring: { offset: 2 } },
+    { part: "The View as table toggle button", selector: "button.j3-plot-toggle", ring: "J3Button" },
+  ],
+  J3CashFlow: [
+    { part: "Each period column button", selector: "button.j3-cash-flow-col", ring: { offset: 2 } },
+    { part: "The View as table toggle button", selector: "button.j3-plot-toggle", ring: "J3Button" },
+  ],
+  J3Budget: [],
+  J3PnLCalendar: [
+    { part: "The calendar heat-map slider surface (role slider)", selector: '.j3-plot-body[role="slider"]', ring: { offset: 2 } },
+    { part: "The View as table toggle button", selector: "button.j3-plot-toggle", ring: "J3Button" },
+  ],
   // C5 components (C5 coordinator).
   J3PlatformMark: [],
   J3BarcodeLabel: [],

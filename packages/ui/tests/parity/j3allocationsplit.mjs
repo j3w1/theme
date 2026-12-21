@@ -1,0 +1,62 @@
+// J3AllocationSplit against the pinned v1.38 docs page, for scripts/tooling/parity.mjs (docs/ci.md).
+// Inventory C3-18 draws Populated, Loading, Empty, and Error in the page's States card (#states).
+const unit = (n) => `#states .state-grid > .state-unit:nth-child(${n}) > .state-render > .j3-allocation`;
+const kit = "#parity-allocation-split";
+
+const ALLOCATION_ITEMS = [
+  { id: "goods", label: "Inventory goods", amount: 64200, color: "money-in" },
+  { id: "freight", label: "Ocean freight", amount: 18400, color: "gold" },
+  { id: "customs", label: "Duties & customs", amount: 9850, color: "violet" },
+  { id: "fx", label: "FX reserve buffer", amount: 6100, color: "rose" },
+  { id: "fees", label: "Bank & desk fees", amount: 1450, color: "accent" },
+];
+
+export default {
+  id: "j3allocationsplit",
+  route: "/components/j3allocationsplit/",
+  v138: { hash: "j3allocationsplit" },
+  kit: {
+    fixture: "/tests/browser/parity.ts",
+    component: "J3AllocationSplit",
+    props: { id: "parity-allocation-split" },
+    width: "container",
+  },
+  parts: {
+    root: ":scope",
+    content: ":scope > :first-child",
+    head: ":scope :is(.plot-top, .j3-plot-top, .alloc-head, .j3-allocation-split-head, .j3-skeleton-line:first-child, .j3-notice.error strong, .j3-error-state-title)",
+    bar: ":scope :is(.alloc-bar, .j3-allocation-split-bar, .j3-empty-hairline, .j3-skeleton-line:nth-child(2), .j3-notice.error svg, .j3-error-state svg)",
+    firstRow: ":scope :is(.alloc-row:first-child, .j3-allocation-split-row, .alloc-cap, .j3-allocation-split-cap, .j3-skeleton-line:last-child, .j3-notice.error button, .j3-error-state-retry)",
+  },
+  states: {
+    populated: {
+      inventory: "Populated",
+      drive: "rest",
+      v138: unit(1),
+      kit,
+      props: { title: "December settlement split", currency: "USD", items: ALLOCATION_ITEMS },
+    },
+    loading: {
+      inventory: "Loading",
+      drive: "rest",
+      v138: unit(2),
+      kit,
+      props: { loading: true },
+    },
+    empty: {
+      inventory: "Empty",
+      drive: "rest",
+      v138: unit(3),
+      kit,
+      props: { title: "December settlement split", items: [] },
+    },
+    error: {
+      inventory: "Error",
+      drive: "rest",
+      v138: unit(4),
+      kit,
+      props: { error: "Allocation breakdown unavailable." },
+    },
+  },
+  allow: [],
+};

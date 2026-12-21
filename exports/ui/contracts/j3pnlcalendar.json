@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "package": {
+    "name": "@j3w1/ui",
+    "version": "5.0.0-alpha.0"
+  },
+  "version": "5.0.0-alpha.0",
+  "component": {
+    "id": "j3pnlcalendar",
+    "name": "J3PnLCalendar",
+    "import": "@j3w1/ui",
+    "group": "Finance > Planning",
+    "props": {
+      "month": {
+        "type": "string",
+        "required": false,
+        "default": "Dec 2026"
+      },
+      "currency": {
+        "type": "string",
+        "required": false,
+        "default": "USD"
+      },
+      "days": {
+        "type": "readonly J3PnLDay[]",
+        "required": false
+      },
+      "startOffset": {
+        "type": "number",
+        "required": false,
+        "default": 2
+      },
+      "loading": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "selectable": {
+        "type": "boolean | \"all\"",
+        "required": false
+      }
+    },
+    "slots": {},
+    "events": {
+      "select": {
+        "payload": [
+          "day: J3PnLDay"
+        ]
+      }
+    },
+    "methods": {},
+    "tokens": [
+      "--color-v5-canvas",
+      "--color-v5-control",
+      "--color-v5-data-rule",
+      "--color-v5-focus",
+      "--color-v5-hairline",
+      "--color-v5-heading",
+      "--color-v5-line",
+      "--color-v5-money-in",
+      "--color-v5-money-label",
+      "--color-v5-money-out",
+      "--color-v5-rose",
+      "--color-v5-subtle",
+      "--color-v5-text",
+      "--color-v5-track",
+      "--v5-size-control-height",
+      "--v5-size-gap",
+      "--v5-size-hair",
+      "--v5-size-panel-padding",
+      "--v5-size-space-10",
+      "--v5-size-space-2",
+      "--v5-size-space-20",
+      "--v5-size-space-4",
+      "--v5-size-space-6",
+      "--v5-size-space-8",
+      "--v5-type-font-caption",
+      "--v5-type-font-panel",
+      "--v5-type-font-ui",
+      "--v5-type-mono"
+    ],
+    "purpose": "Map daily profit and loss across a month with green gain cells, red loss cells and neutral flat days.",
+    "usage": "Selecting any day shows its exact signed figure below the grid. Zero-activity days remain neutral dark.",
+    "onPhones": "Tap a day to inspect the exact result or switch to the list of values.",
+    "doAndDont": {
+      "do": [],
+      "dont": []
+    },
+    "states": [
+      "Monthly heat map",
+      "Loading",
+      "Empty"
+    ],
+    "related": [
+      "j3budget"
+    ],
+    "change": null,
+    "keyboard": "Tab reaches the View as table toggle button (J3Button's 2 px focus ring) and the interactive calendar heat-map slider (role slider, 1 px solid v5 focus ring 2 px outside its edge). ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End move across trading days updating the tooltip and aria-valuetext; Enter or Space selects the active day, emits select, and updates the status detail bar below the grid.",
+    "accessibility": "Displays a framed monthly P&L heat map with a baseline-aligned Month net J3Money header, a 7-column Sun–Sat grid respecting startOffset, and a View as table toggle backed by J3Table. Gain days mix color.v5.money-in into color.v5.canvas, loss days mix color.v5.money-out into color.v5.canvas (capped at 33 % so loss text retains >= 4.5:1 AA contrast on any dataset), and zero-activity days stay on color.v5.track; selecting a day reveals a polite status detail row over a color.v5.hairline divider. Under privacy mode (J3_PRIVACY_KEY or usePrivacyMode), month net, cell value labels, slider aria-valuetext, tooltip readouts, table cells, and selected-day details mask amounts in both DOM and SSR. Loading renders a two-line J3Skeleton with aria-busy; empty days render the centred finance empty state on color.v5.data-rule (D-073). Selection follows the provider and defaults to on for content.",
+    "docsUrl": "https://j3w1.github.io/theme/components/j3pnlcalendar/",
+    "markdownUrl": "https://j3w1.github.io/theme/components/j3pnlcalendar.md"
+  }
+}

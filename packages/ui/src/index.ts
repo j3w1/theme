@@ -116,6 +116,10 @@ import J3FxConverter from "./components/J3FxConverter.vue";
 import J3TimeRange from "./components/J3TimeRange.vue";
 import J3Ledger from "./components/J3Ledger.vue";
 import J3Reconcile from "./components/J3Reconcile.vue";
+import J3AllocationSplit from "./components/J3AllocationSplit.vue";
+import J3CashFlow from "./components/J3CashFlow.vue";
+import J3Budget from "./components/J3Budget.vue";
+import J3PnLCalendar from "./components/J3PnLCalendar.vue";
 // C5 components: imports (C5 coordinator).
 import J3PlatformMark from "./components/J3PlatformMark.vue";
 import { ensureBrandRenderer, installAppMarksStore, registerMarks } from "./icons/brands";
@@ -366,6 +370,19 @@ export { J3Ledger };
 export type { J3LedgerEvents, J3LedgerItem, J3LedgerProps, J3LedgerStatus } from "./components/J3Ledger.vue";
 export { J3Reconcile };
 export type { J3ReconcileEvents, J3ReconcileProps, J3ReconcileRecord, J3ReconcileState } from "./components/J3Reconcile.vue";
+export { J3AllocationSplit };
+export type {
+  J3AllocationSplitColorRole,
+  J3AllocationSplitEvents,
+  J3AllocationSplitItem,
+  J3AllocationSplitProps,
+} from "./components/J3AllocationSplit.vue";
+export { J3CashFlow };
+export type { J3CashFlowEvents, J3CashFlowPeriod, J3CashFlowProps } from "./components/J3CashFlow.vue";
+export { J3Budget };
+export type { J3BudgetProps, J3BudgetVariant } from "./components/J3Budget.vue";
+export { J3PnLCalendar };
+export type { J3PnLCalendarEvents, J3PnLCalendarProps, J3PnLDay } from "./components/J3PnLCalendar.vue";
 // C5 components: one export statement each, with its types (C5 coordinator).
 export { J3PlatformMark, registerMarks };
 export type { J3MarkInput, J3PlatformMarkProps } from "./components/J3PlatformMark.vue";
@@ -575,6 +592,10 @@ export const components: {
   readonly J3TimeRange: typeof J3TimeRange;
   readonly J3Ledger: typeof J3Ledger;
   readonly J3Reconcile: typeof J3Reconcile;
+  readonly J3AllocationSplit: typeof J3AllocationSplit;
+  readonly J3CashFlow: typeof J3CashFlow;
+  readonly J3Budget: typeof J3Budget;
+  readonly J3PnLCalendar: typeof J3PnLCalendar;
   // C5 components (C5 coordinator).
   readonly J3PlatformMark: typeof J3PlatformMark;
   readonly J3BarcodeLabel: typeof J3BarcodeLabel;
@@ -684,6 +705,10 @@ export const components: {
   J3TimeRange,
   J3Ledger,
   J3Reconcile,
+  J3AllocationSplit,
+  J3CashFlow,
+  J3Budget,
+  J3PnLCalendar,
   // C5 components (C5 coordinator).
   J3PlatformMark,
   J3BarcodeLabel,
@@ -818,6 +843,10 @@ declare module "vue" {
     J3TimeRange: typeof J3TimeRange;
     J3Ledger: typeof J3Ledger;
     J3Reconcile: typeof J3Reconcile;
+    J3AllocationSplit: typeof J3AllocationSplit;
+    J3CashFlow: typeof J3CashFlow;
+    J3Budget: typeof J3Budget;
+    J3PnLCalendar: typeof J3PnLCalendar;
     // C5 components (C5 coordinator).
     J3PlatformMark: typeof J3PlatformMark;
     J3BarcodeLabel: typeof J3BarcodeLabel;

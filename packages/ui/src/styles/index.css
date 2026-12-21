@@ -93,6 +93,10 @@
 @import "./components/j3timerange.css";
 @import "./components/j3ledger.css";
 @import "./components/j3reconcile.css";
+@import "./components/j3allocationsplit.css";
+@import "./components/j3cashflow.css";
+@import "./components/j3budget.css";
+@import "./components/j3pnlcalendar.css";
 /* C5 components (C5 coordinator): each in its own @layer j3.components block. */
 @import "./components/j3platformmark.css";
 @import "./components/j3barcodelabel.css";
