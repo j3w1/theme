@@ -94,8 +94,8 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3AppBar: 22 * 1024, // measured 19931 B (+10 % = 21925 B, next KiB; composes J3Tooltip, J3Popover -> J3ScrollArea + J3Button + J3Icon)
   J3Disclosure: 3 * 1024, // measured 2291 B (+10 % = 2521 B, next KiB)
   J3Tree: 10 * 1024, // measured 8616 B (+10 % = 9478 B, next KiB; composes J3Icon and matchRuns)
-  J3Dialog: 18 * 1024, // measured 16446 B (+10 % = 18091 B, next KiB; composes J3ScrollArea, J3Button/J3Icon and shared modal primitive)
-  J3Drawer: 19 * 1024, // measured 16784 B (+10 % = 18463 B, next KiB; built on J3Dialog)
+  J3Dialog: 20 * 1024, // measured 18388 B in hosted clean-install-proof (single import, gzip 9; exact-head run cited in the PR; +10 % = 20226.8 B, next KiB; composes J3ScrollArea, J3Button/J3Icon and shared modal primitive)
+  J3Drawer: 21 * 1024, // measured 18728 B in hosted clean-install-proof (single import, gzip 9; exact-head run cited in the PR; +10 % = 20600.8 B, next KiB; built on J3Dialog)
   // C3 components (C3 coordinator).
   J3Badge: 10 * 1024, // measured 8758 B, +10 % to the next KiB: removable badge reuses J3Button (and its J3Icon path data)
   J3Chip: 4 * 1024, // measured 3097 B
