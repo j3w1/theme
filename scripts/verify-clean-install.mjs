@@ -101,6 +101,9 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3EmptyState: 10 * 1024, // measured 8982 B (composes J3Button, J3Icon and J3Status)
   J3ErrorState: 10 * 1024, // re-baselined per A64 (#401): measured 9185 B on v5 (9228 B with C1-03 J3Button change, +10 % = 10151 B, next KiB; composes J3Button and J3Icon, includes onErrorCaptured boundary)
   J3WaitState: 10 * 1024, // measured 8684 B (composes J3Button, J3Icon and J3Status)
+  J3Stat: 12 * 1024, // measured 10343 B (+10 % = 11378 B, next KiB; composes J3Icon, J3Status, J3Money, J3Skeleton)
+  J3StatList: 7 * 1024, // measured 6414 B (+10 % = 7056 B, next KiB; composes J3Money and J3Skeleton)
+  J3DescriptionList: 3 * 1024, // measured 2392 B (+10 % = 2632 B, next KiB; composes J3Skeleton)
   // C5 components (C5 coordinator).
   J3PlatformMark: 33 * 1024, // measured 30444 B (+10 % = 33489 B, next KiB): includes the full v1.38 brand artwork register (brand-paths.json + reference outlines + platform stroke paths), A40 app-scoped brand registry, root SVG validator, and J3Icon grid fallback
   J3BarcodeLabel: 11 * 1024, // measured 9724 B (+10 % = 10697 B, next KiB): includes zero-dependency CODE128 auto encoder, pHYs PNG dpi writer, SVG recorder and local logo crop
@@ -610,6 +613,11 @@ export default defineConfig({
       <J3LogViewer :height="120" :follow="false" :items="[{ id: 1, level: 'info', text: '19:01:12  Read design tokens' }, { id: 2, level: 'error', text: '19:01:13  Missing metadata' }]" @update:follow="(follow: boolean) => follow" />
       <J3JsonViewer label="order" :value="{ file: 'draft', count: 2 }" :expand-depth="2" copyable @select="(payload) => payload.path" />
       <J3Diagnostics :items="[{ state: 'error', message: 'Missing label', file: 'App.vue', line: 12 }]" @select="(item) => item.file" />
+      <J3Stat framed label="Components" :value="70" detail="+12%" />
+      <J3StatList title="Treasury snapshot" :items="[{ label: 'Available cash', amount: 84240.5, currency: 'USD', kind: 'balance', code: true, group: 'liquidity' }, { label: 'Open items', value: '2 awaiting', tone: 'warn', group: 'ops' }]" />
+      <J3DescriptionList :items="{ Commit: 'cd721daf', Status: '✓ verified' }" selectable="all">
+        <template #value="{ item }">{{ item.value }}</template>
+      </J3DescriptionList>
     </J3Stack>
   </J3Provider>
 </template>
@@ -707,6 +715,9 @@ import type { J3CurrencyCoinProps } from "@j3w1/ui";
 import type { J3EmptyStateProps } from "@j3w1/ui";
 import type { J3ErrorStateProps } from "@j3w1/ui";
 import type { J3WaitStateProps } from "@j3w1/ui";
+import type { J3StatProps, J3StatTone } from "@j3w1/ui";
+import type { J3StatListItem, J3StatListProps, J3StatListTone } from "@j3w1/ui";
+import type { J3DescriptionListItem, J3DescriptionListProps } from "@j3w1/ui";
 // C5 components: one import type statement each (C5 coordinator).
 import { registerMarks, type J3MarkInput, type J3PlatformMarkProps } from "@j3w1/ui";
 import type { J3BarcodeError, J3BarcodeLabelKind, J3BarcodeLabelMethods, J3BarcodeLabelProps, J3BarcodeLanguage, J3BarcodeSymbology } from "@j3w1/ui";
@@ -946,6 +957,19 @@ export const badErrorBoundary: J3ErrorStateProps = { boundary: "yes" };
 export const waitStateProps: J3WaitStateProps = { title: "Awaiting confirmation", message: "Reviewing.", state: "waiting", details: "step 2", retry: true, closable: true, inline: false };
 // @ts-expect-error J3WaitState state is a closed list.
 export const badWaitState: J3WaitStateProps = { state: "sleeping" };
+export const statTone: J3StatTone = "warn";
+export const statProps: J3StatProps = { label: "Components", value: 70, detail: "+12%", tone: statTone, framed: true, loading: false };
+// @ts-expect-error J3Stat framed is a boolean.
+export const badStatFramed: J3StatProps = { label: "Components", framed: "yes" };
+export const statListTone: J3StatListTone = "warn";
+export const statListItem: J3StatListItem = { label: "Cash", amount: 84240.5, currency: "USD", kind: "balance", code: true, group: "liquidity", tone: statListTone };
+export const statListProps: J3StatListProps = { title: "Treasury snapshot", items: [statListItem], loading: false, empty: "No figures yet" };
+// @ts-expect-error J3StatList tone is a closed list.
+export const badStatListTone: J3StatListItem = { label: "Cash", value: "10", tone: "blue" };
+export const descriptionListItem: J3DescriptionListItem = { label: "Commit", value: "cd721daf" };
+export const descriptionListProps: J3DescriptionListProps = { items: [descriptionListItem], loading: false, selectable: "all" };
+// @ts-expect-error J3DescriptionList loading is a boolean.
+export const badDescriptionLoading: J3DescriptionListProps = { loading: "yes" };
 // C5 components: props checks (C5 coordinator).
 export const platformMarkProps: J3PlatformMarkProps = { platform: "aliwangwang", name: "telegram", size: 20, brand: true, selectable: false };
 export const markInput: J3MarkInput = { svg: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/></svg>', color: "#ffa2a7" };
