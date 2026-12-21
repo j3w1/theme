@@ -91,6 +91,9 @@
   :where(.j3-color-field[data-j3-selectable="true"]) { user-select: text; }
   :where(.j3-color-field[data-j3-selectable="false"]) { user-select: none; }
   :where(.j3-color-field[data-j3-selectable="all"]) { user-select: all; }
+  :where(.j3-split-button[data-j3-selectable="true"]) { user-select: text; }
+  :where(.j3-split-button[data-j3-selectable="false"]) { user-select: none; }
+  :where(.j3-split-button[data-j3-selectable="all"]) { user-select: all; }
   /* C2 selectable roots (C2 coordinator): the same three rules for C2 root classes. */
   :where(:is(.j3-text, .j3-relative-time)[data-j3-selectable="true"]) { user-select: text; }
   :where(:is(.j3-text, .j3-relative-time)[data-j3-selectable="false"]) { user-select: none; }

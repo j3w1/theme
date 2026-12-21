@@ -1,0 +1,237 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
+import { mount, enableAutoUnmount } from "@vue/test-utils";
+import { renderToString } from "@vue/server-renderer";
+import { createSSRApp, h, nextTick, ref } from "vue";
+import { afterEach, expect, it, vi } from "vitest";
+import { J3Provider, J3SplitButton } from "../src/index";
+import paths from "../src/icons/paths.json";
+import { readUiStyles } from "./helpers/styles";
+
+enableAutoUnmount(afterEach);
+
+it("renders both halves with accessible names, menu attributes and 8x5 chevron", () => {
+  const wrapper = mount(J3SplitButton, {
+    props: { label: "Sync now", options: ["From a date", "Full history"] },
+  });
+  expect(wrapper.attributes("data-j3-cmp")).toBe("J3SplitButton");
+  expect(wrapper.attributes("data-variant")).toBe("primary");
+  expect(wrapper.attributes("data-j3-selectable")).toBe("false");
+
+  const buttons = wrapper.findAll("button");
+  expect(buttons).toHaveLength(2);
+  const [main, trigger] = buttons;
+  expect(main.attributes()).toMatchObject({ type: "button", "aria-label": "Sync now" });
+  expect(main.text()).toBe("Sync now");
+  expect(main.classes()).toContain("j3-button--primary");
+
+  expect(trigger.attributes()).toMatchObject({
+    type: "button",
+    "aria-label": "More actions",
+    "aria-haspopup": "menu",
+    "aria-expanded": "false",
+  });
+  const svg = trigger.get("svg.j3-split-button-chevron");
+  expect(svg.attributes("width")).toBe("8");
+  expect(svg.attributes("height")).toBe("5");
+  expect(svg.attributes("viewBox")).toBe("0 0 8 5");
+});
+
+it("falls back to Run action aria-label when label is omitted and supports outline and danger variants", () => {
+  const outline = mount(J3SplitButton, { props: { variant: "outline" } });
+  expect(outline.classes()).toContain("j3-split-button--outline");
+  expect(outline.attributes("data-variant")).toBe("outline");
+  const [mainOutline] = outline.findAll("button");
+  expect(mainOutline.attributes("aria-label")).toBe("Run action");
+  expect(mainOutline.classes()).toContain("j3-button--secondary");
+
+  const danger = mount(J3SplitButton, { props: { label: "Delete", variant: "danger" } });
+  expect(danger.attributes("data-variant")).toBe("danger");
+  expect(danger.findAll("button")[0].classes()).toContain("j3-button--danger");
+});
+
+it("emits click from the main half only when enabled and not loading", async () => {
+  const wrapper = mount(J3SplitButton, { props: { label: "Sync now" } });
+  const [main, trigger] = wrapper.findAll("button");
+
+  await main.trigger("click");
+  expect(wrapper.emitted("click")).toHaveLength(1);
+  expect(wrapper.emitted("click")![0][0]).toBeInstanceOf(Event);
+
+  await trigger.trigger("click");
+  expect(wrapper.emitted("click")).toHaveLength(1);
+
+  await wrapper.setProps({ disabled: true });
+  expect(main.attributes("disabled")).toBeDefined();
+  expect(trigger.attributes("disabled")).toBeDefined();
+  await main.trigger("click");
+  expect(wrapper.emitted("click")).toHaveLength(1);
+
+  await wrapper.setProps({ disabled: false, loading: true });
+  expect(main.attributes("disabled")).toBeUndefined();
+  expect(main.attributes("aria-busy")).toBe("true");
+  expect(main.attributes("aria-disabled")).toBe("true");
+  expect(main.find("svg.j3-button-arc").exists()).toBe(true);
+  expect(trigger.attributes("disabled")).toBeDefined();
+  await main.trigger("click");
+  expect(wrapper.emitted("click")).toHaveLength(1);
+});
+
+it("supports icon, iconOnly fallback to play, and custom icon slot", () => {
+  const withFallback = mount(J3SplitButton, {
+    props: { label: "Run job", iconOnly: true, variant: "outline" },
+  });
+  const main = withFallback.findAll("button")[0];
+  expect(main.classes()).toContain("j3-button--icon-only");
+  expect(main.attributes("aria-label")).toBe("Run job");
+  expect(main.text()).toBe("");
+  expect(main.get("path").attributes("d")).toBe(paths.play);
+
+  const withIcon = mount(J3SplitButton, {
+    props: { label: "Rotate", icon: "rotate", iconOnly: true, variant: "outline" },
+  });
+  expect(withIcon.findAll("button")[0].get("path").attributes("d")).toBe(paths.rotate);
+
+  const withSlot = mount(J3SplitButton, {
+    props: { label: "Custom", icon: "rotate", iconOnly: true },
+    slots: { icon: () => h("span", { class: "custom-glyph" }, "*") },
+  });
+  expect(withSlot.findAll("button")[0].find(".custom-glyph").exists()).toBe(true);
+  expect(withSlot.findAll("button")[0].find("path").exists()).toBe(false);
+});
+
+it("manages uncontrolled open state on trigger click, ArrowDown, ArrowUp, Escape and main click", async () => {
+  const wrapper = mount(J3SplitButton, {
+    attachTo: document.body,
+    props: { label: "Study", variant: "outline", options: ["Study new", "Re-study"] },
+  });
+  const [main, trigger] = wrapper.findAll("button");
+
+  await trigger.trigger("click");
+  expect(trigger.attributes("aria-expanded")).toBe("true");
+  expect(wrapper.classes()).toContain("j3-split-button--open");
+  expect(wrapper.emitted("update:open")).toEqual([[true]]);
+
+  await trigger.trigger("click");
+  expect(trigger.attributes("aria-expanded")).toBe("false");
+  expect(wrapper.classes()).not.toContain("j3-split-button--open");
+  expect(wrapper.emitted("update:open")).toEqual([[true], [false]]);
+
+  await trigger.trigger("keydown", { key: "ArrowDown" });
+  expect(trigger.attributes("aria-expanded")).toBe("true");
+
+  main.element.focus();
+  await wrapper.trigger("keydown", { key: "Escape" });
+  expect(trigger.attributes("aria-expanded")).toBe("false");
+  expect(document.activeElement).toBe(trigger.element);
+
+  await trigger.trigger("keydown", { key: "ArrowUp" });
+  expect(trigger.attributes("aria-expanded")).toBe("true");
+
+  await main.trigger("click");
+  expect(trigger.attributes("aria-expanded")).toBe("false");
+  expect(wrapper.emitted("click")).toHaveLength(1);
+});
+
+it("closes uncontrolled open state on outside pointerdown and when disabled or loading", async () => {
+  const wrapper = mount(J3SplitButton, {
+    attachTo: document.body,
+    props: { label: "Sync now", options: ["From a date"] },
+  });
+  const [, trigger] = wrapper.findAll("button");
+
+  await trigger.trigger("click");
+  expect(trigger.attributes("aria-expanded")).toBe("true");
+
+  document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+  await nextTick();
+  expect(trigger.attributes("aria-expanded")).toBe("false");
+
+  await trigger.trigger("click");
+  expect(trigger.attributes("aria-expanded")).toBe("true");
+  await wrapper.setProps({ loading: true });
+  expect(trigger.attributes("aria-expanded")).toBe("false");
+  expect(wrapper.emitted("update:open")?.at(-1)).toEqual([false]);
+
+  await wrapper.setProps({ loading: false });
+  expect(trigger.attributes("aria-expanded")).toBe("false");
+
+  await trigger.trigger("click");
+  expect(trigger.attributes("aria-expanded")).toBe("true");
+  await wrapper.setProps({ disabled: true });
+  expect(trigger.attributes("aria-expanded")).toBe("false");
+});
+
+it("supports controlled v-model:open without mutating when the parent declines", async () => {
+  const open = ref(false);
+  const events: boolean[] = [];
+  const wrapper = mount(() => h(J3SplitButton, {
+    label: "Sync now",
+    open: open.value,
+    "onUpdate:open": (value: boolean) => { events.push(value); },
+  }));
+  const [, trigger] = wrapper.findAll("button");
+
+  expect(trigger.attributes("aria-expanded")).toBe("false");
+  await trigger.trigger("click");
+  expect(events).toEqual([true]);
+  expect(trigger.attributes("aria-expanded")).toBe("false");
+
+  open.value = true;
+  await nextTick();
+  expect(trigger.attributes("aria-expanded")).toBe("true");
+  expect(wrapper.classes()).toContain("j3-split-button--open");
+
+  await trigger.trigger("keydown", { key: "Escape" });
+  expect(events).toEqual([true, false]);
+  expect(trigger.attributes("aria-expanded")).toBe("true");
+});
+
+it("inherits selectable from J3Provider and allows prop override", () => {
+  const wrapper = mount(() => h(J3Provider, { selectable: true }, () => [
+    h(J3SplitButton, { label: "Inherited" }),
+    h(J3SplitButton, { label: "Override", selectable: "all" }),
+  ]));
+  const roots = wrapper.findAll('[data-j3-cmp="J3SplitButton"]');
+  expect(roots[0].attributes("data-j3-selectable")).toBe("true");
+  expect(roots[1].attributes("data-j3-selectable")).toBe("all");
+});
+
+it("hydrates SSR output across variants and states without mismatch", async () => {
+  const component = () => h("section", [
+    h(J3SplitButton, { label: "Sync now", options: ["From a date", "Full history"] }),
+    h(J3SplitButton, { label: "Refresh", icon: "rotate", iconOnly: true, variant: "outline", options: ["Reload"] }),
+    h(J3SplitButton, { label: "Study", variant: "outline", open: true }),
+    h(J3SplitButton, { label: "Delete", variant: "danger", loading: true }),
+    h(J3SplitButton, { label: "Disabled", variant: "outline", disabled: true }),
+  ]);
+  const host = document.body.appendChild(document.createElement("div"));
+  host.innerHTML = await renderToString(createSSRApp(component));
+  const buttons = [...host.querySelectorAll("button")];
+  expect(buttons).toHaveLength(10);
+
+  const warn = vi.spyOn(console, "warn");
+  const error = vi.spyOn(console, "error");
+  const app = createSSRApp(component);
+  app.mount(host);
+  await nextTick();
+  buttons.forEach((button, i) => expect(host.querySelectorAll("button")[i]).toBe(button));
+  expect(warn).not.toHaveBeenCalled();
+  expect(error).not.toHaveBeenCalled();
+  app.unmount();
+  host.remove();
+});
+
+it("uses rem text metrics and v5 roles in its stylesheet", () => {
+  const here = path.dirname(fileURLToPath(import.meta.url));
+  const css = readUiStyles();
+  const tokens = readFileSync(path.resolve(here, "../../../exports/tokens.css"), "utf8");
+  const rules = [...css.matchAll(/[^{}]*\.j3-split-button[^{}]*\{([^}]*)\}/g)];
+  expect(rules.length).toBeGreaterThan(0);
+  const text = rules.flatMap(([, body]) => body.match(/(?:font|font-size|line-height):[^;]+;/g) ?? []);
+  expect(text.length).toBeGreaterThan(0);
+  for (const rule of text) expect(rule).not.toMatch(/\dpx/);
+  expect(tokens).toContain("--color-v5-control: #c81a1a;");
+  expect(tokens).toContain("--color-v5-rose: #e99499;");
+});

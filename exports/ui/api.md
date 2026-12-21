@@ -752,6 +752,32 @@ Import from `@j3w1/ui`.
 | --- | --- | --- |
 | `focus` | — | `void` |
 
+## J3SplitButton
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | No | — |
+| `options` | `readonly J3SplitButtonOption[]` | No | — |
+| `loading` | `boolean` | No | `false` |
+| `disabled` | `boolean` | No | `false` |
+| `icon` | `string` | No | — |
+| `iconOnly` | `boolean` | No | `false` |
+| `variant` | `"primary" \| "outline" \| "danger"` | No | `"primary"` |
+| `open` | `boolean` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `icon` | — |
+
+| Event | Payload |
+| --- | --- |
+| `click` | `event: MouseEvent` |
+| `select` | `option: J3SplitButtonOption` |
+| `update:open` | `open: boolean` |
+
 ## J3VirtualList
 
 Import from `@j3w1/ui`.

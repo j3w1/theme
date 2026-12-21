@@ -163,6 +163,11 @@ export const focusRings = {
     { part: "The saturation and value plane (while open)", selector: ".j3-color-field-sv", ring: { offset: -1 } },
     { part: "The swatches group's one tab stop: the selected swatch, else the first", selector: 'button.j3-color-field-swatch[tabindex="0"]', ring: { offset: -3 } },
   ],
+  // v1.38 html:3596 (.j3-split-button button:focus-visible, outline-offset -1px !important; SPEC A14 inset inside joined rows).
+  J3SplitButton: [
+    { part: "The main action button", selector: "button.j3-split-button-main", ring: { offset: -1 } },
+    { part: "The menu trigger button", selector: "button.j3-split-button-trigger", ring: { offset: -1 } },
+  ],
   // C2 components (C2 coordinator).
   J3Text: [],
   J3RelativeTime: [

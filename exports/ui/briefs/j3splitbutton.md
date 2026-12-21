@@ -1,0 +1,11 @@
+# @j3w1/ui 5.0.0-alpha.0 — J3SplitButton brief
+
+Theme 5.0.0-alpha.0 · Actions > Buttons
+
+Import `J3SplitButton` from `@j3w1/ui`.
+
+Tab reaches both halves in source order: the main action first, then the menu trigger. Enter and Space activate the main action or toggle the menu trigger. ArrowDown and ArrowUp on the menu trigger open alternatives (updating open and aria-expanded). Escape closes the open state and returns focus to the menu trigger. Disabled buttons are skipped; while loading, the main action stays focusable with aria-busy and ignores activation while the menu trigger is disabled. Both halves draw a 1 px solid v5 focus ring 1 px inside their edge on keyboard focus only, never after a mouse press.
+
+Joins a primary action J3Button and a 26 px menu trigger button inside one 24 px tall outer frame (1 px v5 structure border at rest, v5 control red while open, v5 disabled border when disabled) with square corners and no inner borders on the halves. The main half takes label as its visible text and aria-label (falling back to "Run action"); iconOnly hides the text while keeping the accessible name and defaults to the play icon when neither icon nor the #icon slot is provided. The menu trigger is named "More actions" with aria-haspopup="menu", aria-expanded reflecting open (v-model:open, or internal state when unset), and an 8 x 5 px chevron that turns 180 degrees while open. Outline rests on v5 canvas with v5 text labels, a v5 rose chevron that brightens to v5 bright on hover and turns v5 active red while open, v5 selected hover fill, v5 select pressed fill, and a 60 % inset v5 structure divider that hides on hover, press or open. Primary fills both halves with v5 control red (v5 active on hover, v5 primary solid divider) and danger fills both halves with v5 primary red (v5 primary-hover on hover, v5 select solid divider), both keeping v5 heading ink and chevron across enabled states. Disabled sets 38 % opacity, no fill, not-allowed cursor and no hover change. Loading shows the 12 px spinner arc on the main half and disables the trigger. Selection follows the provider and defaults to off for chrome.
+
+[Example and API](../components/j3splitbutton.md) · [JSON contract](../contracts/j3splitbutton.json) · [Documentation](https://j3w1.github.io/theme/components/j3splitbutton/)
