@@ -114,6 +114,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Banner: 10 * 1024, // measured 8870 B (+10 % = 9757 B, next KiB; composes J3Button and J3Icon)
   J3Toast: 13 * 1024, // measured 11210 B (+10 % = 12332 B, next KiB; composes J3Button, J3Icon, J3LoadingIndicator and J3Progress)
   J3Chart: 32 * 1024, // measured 29783 B (+10 % = 32762 B, next KiB; composes J3Button, J3Skeleton, J3EmptyState, J3ErrorState, plus normalized plot, overflow guards, legend swatches, badge collision avoidance, rotated/multi-pointer/per-pointer click isolation, RTL LTR direction lock, and wide-glyph axis bounds)
+  J3Sparkline: 33 * 1024, // measured 30041 B (+10 % = 33046 B, next KiB; delegates to J3Chart in compact mode with approved v5 colour role filtering and loading/error/empty state delegation)
   // C5 components (C5 coordinator).
   J3PlatformMark: 33 * 1024, // measured 30444 B (+10 % = 33489 B, next KiB): includes the full v1.38 brand artwork register (brand-paths.json + reference outlines + platform stroke paths), A40 app-scoped brand registry, root SVG validator, and J3Icon grid fallback
   J3BarcodeLabel: 11 * 1024, // measured 9724 B (+10 % = 10697 B, next KiB): includes zero-dependency CODE128 auto encoder, pHYs PNG dpi writer, SVG recorder and local logo crop
@@ -638,6 +639,7 @@ export default defineConfig({
         <template #value="{ item }">{{ item.value }}</template>
       </J3DescriptionList>
       <J3Chart label="Daily orders" type="bar" :height="130" :items="[{ label: 'Mon', value: 14 }, { label: 'Tue', value: 27 }]" @select="(_item, index: number, seriesIndex: number) => index + seriesIndex" />
+      <J3Sparkline label="Orders" type="bar" color="gold" :items="[4, 8, 6, 10]" @select="(_item, index: number, seriesIndex: number) => index + seriesIndex" @retry="() => undefined" />
     </J3Stack>
   </J3Provider>
 </template>
@@ -747,6 +749,7 @@ import type { J3TimelineItem, J3TimelineNodeState, J3TimelineProps, J3TimelineSl
 import type { J3BoardColumn, J3BoardEvents, J3BoardMovePayload, J3BoardProps, J3BoardTask } from "@j3w1/ui";
 import type { J3AlertProps, J3BannerProps, J3MessageEvents, J3MessageSlots, J3MessageState, J3MessageTone, J3ToastProps } from "@j3w1/ui";
 import type { J3ChartItem, J3ChartProps, J3ChartType } from "@j3w1/ui";
+import type { J3SparklineEvents, J3SparklineProps, J3SparklineType } from "@j3w1/ui";
 // C5 components: one import type statement each (C5 coordinator).
 import { registerMarks, type J3MarkInput, type J3PlatformMarkProps } from "@j3w1/ui";
 import type { J3BarcodeError, J3BarcodeLabelKind, J3BarcodeLabelMethods, J3BarcodeLabelProps, J3BarcodeLanguage, J3BarcodeSymbology } from "@j3w1/ui";
@@ -1063,6 +1066,13 @@ export const chartItem: J3ChartItem = { label: "Mon", value: 14, series: 0 };
 export const chartProps: J3ChartProps = { items: [chartItem], label: "Daily orders", type: chartType, height: 130, axis: true, track: false, loading: false };
 // @ts-expect-error J3Chart type is a closed list.
 export const badChartType: J3ChartProps = { type: "pie" };
+export const sparklineType: J3SparklineType = "bar";
+export const sparklineProps: J3SparklineProps = { items: [4, 8, 6, 10], label: "Orders", type: sparklineType, color: "gold", loading: false, error: "", selectable: true };
+export type SparklineEventsCheck = J3SparklineEvents;
+// @ts-expect-error J3Sparkline type is "line" or "bar" only.
+export const badSparklineType: J3SparklineProps = { type: "donut" };
+// @ts-expect-error J3Sparkline color is restricted to approved v5 colour role keys.
+export const badSparklineColor: J3SparklineProps = { color: "blue" };
 // C5 components: props checks (C5 coordinator).
 export const platformMarkProps: J3PlatformMarkProps = { platform: "aliwangwang", name: "telegram", size: 20, brand: true, selectable: false };
 export const markInput: J3MarkInput = { svg: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/></svg>', color: "#ffa2a7" };

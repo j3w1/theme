@@ -1464,7 +1464,7 @@ export default /* @__PURE__ */ defineComponent({
           paintSeries(
             v,
             group ? j : donut ? i : vObj?.series || 0,
-            group ? seriesList[j] : undefined,
+            group ? seriesList[j] : donut ? undefined : seriesList[0],
           );
         if (donut) {
           const len = donutArcLengths[k] ?? 0;
@@ -1517,7 +1517,11 @@ export default /* @__PURE__ */ defineComponent({
                   cx: x(i),
                   cy: yNum(num),
                   r: 3,
-                  fill: flow || (hot ? "var(--color-v5-heading)" : "var(--color-v5-bright)"),
+                  fill:
+                    flow ||
+                    (hot
+                      ? "var(--color-v5-heading)"
+                      : resolveChartColor(dObj?.color) || resolveSeriesColor(seriesList[0]) || "var(--color-v5-bright)"),
                 }),
               );
             }
