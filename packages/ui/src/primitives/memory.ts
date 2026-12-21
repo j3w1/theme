@@ -1,4 +1,4 @@
-import { onActivated, onMounted, onBeforeUnmount, onUpdated, shallowRef, watch, type Ref } from "vue";
+import { onActivated, onMounted, onBeforeUnmount, shallowRef, watch, type Ref } from "vue";
 
 interface Sidebar {
   groups: readonly string[];
@@ -53,11 +53,6 @@ let listening = false;
 const rawToken = (state = history.state, navKey = navKeyOf()): unknown =>
   navKey || (isObj(state) ? state : `${location.href}\0${typeof state}\0${String(state)}`);
 
-// Optional hooks installed only when useSidebarScrollMemory is used, keeping J3ScrollArea/J3Popover tree-shakeable.
-let onReplace: ((from: object, to: object) => void) | undefined;
-let matchPending: ((entry: unknown, link?: boolean) => boolean) | undefined;
-let pendingOwner: ((entry: unknown, owner: object) => object) | undefined;
-
 function remember(owner: object, field: string, value: unknown) {
   const entries = fallback.get(owner) ?? new Map<string, unknown>();
   entries.set(field, value);
@@ -73,9 +68,6 @@ function leaving() {
   flush();
 }
 
-const isPendingCurrent = (link = false) =>
-  matchPending ? matchPending(pendingEntry, link) : rawToken() === pendingEntry;
-
 function flush() {
   window.removeEventListener("beforeunload", leaving);
   clearTimeout(timer);
@@ -89,10 +81,9 @@ function flush() {
   const state = history.state;
   // The entry changed before the write went out: keep the values for that entry
   // in the document cache instead of writing them onto the new one.
-  const same = matchPending ? matchPending(entry, true) : rawToken(state) === entry;
-  if (!same || !(state == null || record(state))) {
+  if (rawToken(state) !== entry || !(state == null || record(state))) {
     for (const [, [value, owner, field]] of writes) {
-      if (field) remember(pendingOwner ? pendingOwner(entry, owner) : owner, field, value);
+      if (field) remember(owner, field, value);
     }
     return;
   }
@@ -107,7 +98,6 @@ function flush() {
     // Handled below like a dropped write.
   }
   const stored = history.state;
-  if (onReplace && isObj(state) && isObj(stored)) onReplace(state, stored);
   for (const [key, [value, owner, field]] of writes) {
     if (!field) continue;
     const liveOwner = owner === state && isObj(stored) ? stored : owner;
@@ -178,7 +168,7 @@ function useEntry<T>(
     const [owner, field] = cacheAddress(key, state, routerKey);
     seen = [rawToken(state), owner, field];
     const waiting = pending.get(key);
-    if (waiting && isPendingCurrent()) {
+    if (waiting && rawToken(state) === pendingEntry) {
       stored.value = waiting[0] !== undefined;
       value.value = parse(waiting[0] ?? null);
       return;
@@ -192,7 +182,7 @@ function useEntry<T>(
     const key = keyOf();
     if (!mounted || !key) return;
     const clean = parse(next);
-    if (pending.size && !isPendingCurrent()) flush();
+    if (pending.size && rawToken() !== pendingEntry) flush();
     if (!pending.size) pendingEntry = rawToken();
     const [owner, field] = cacheAddress(key, history.state, routerKey);
     seen = [rawToken(), owner, field];
@@ -254,8 +244,7 @@ const parseSidebar = (data: unknown): Sidebar => {
 
 // id may be a string or a function. A string id always prefixes `j3:sidebar:${id}` (including an empty string,
 // leaving string calls unchanged). A function id is resolved on every read and write, and an empty function
-// result ("") resolves to "" so nothing is read or kept (J3SidebarNav passes its held scrollKey, so its open
-// groups follow the same key as its scroll position).
+// result ("") resolves to "" so nothing is read or kept.
 export function useSidebarMemory(id: string | (() => string), routerKey?: () => string) {
   return useEntry<Sidebar>(typeof id === "string" ? `j3:sidebar:${id}` : () => (id() ? `j3:sidebar:${id()}` : ""), parseSidebar, routerKey, true);
 }
@@ -330,98 +319,17 @@ export function useScrollMemory(
   return Object.assign(entry.restore, { reread: entry.read });
 }
 
-// Retained-pane scroll memory for J3SidebarNav: keeps full per-entry memory when the Navigation API is
-// present; without it, writes and restores only for positively identified entries (own entry token in
-// history.state or a route update at Vue update flush) without patching any global History method.
-const ENTRY_TOKEN = "j3:entry";
-let tokenSeq = 0;
-let tokenPrefix: string | undefined;
-const nextToken = () => `${(tokenPrefix ??= Math.random().toString(36).slice(2, 10))}-${++tokenSeq}`;
-const tokenOf = (state: unknown): string | undefined =>
-  record(state) && typeof state[ENTRY_TOKEN] === "string" && state[ENTRY_TOKEN] ? state[ENTRY_TOKEN] : undefined;
-
-class EntryRef {
-  constructor(
-    public nav: string | undefined,
-    public state: unknown,
-    public href: string,
-    public len: number,
-    public token: string | undefined,
-  ) {}
-}
-
-type RetainedTarget = readonly [EntryRef, object, string];
-let aliases: WeakMap<object, object> | undefined;
-let roots: WeakMap<object, object> | undefined;
-let inPopstate = false;
-let popstateBound = false;
-
-function latest(entry: unknown): unknown {
-  let cur = entry;
-  while (isObj(cur) && aliases?.has(cur)) cur = aliases.get(cur);
-  return cur;
-}
-
-const canonical = (entry: unknown): unknown => (isObj(entry) ? (roots?.get(entry) ?? entry) : entry);
-
-function linkAlias(from: object, to: object) {
-  if (from === to || latest(to) === from) return;
-  (aliases ??= new WeakMap()).set(from, to);
-  (roots ??= new WeakMap()).set(to, roots.get(from) ?? from);
-  const carry = fallback.get(from);
-  if (carry) {
-    const dest = fallback.get(to) ?? new Map<string, unknown>();
-    for (const [k, v] of carry) if (!dest.has(k)) dest.set(k, v);
-    fallback.set(to, dest);
-    fallback.delete(from);
-  }
-}
-
-function snapshotEntry(token?: string): EntryRef {
-  const navKey = navKeyOf();
-  const state = history.state;
-  return new EntryRef(navKey, rawToken(state, navKey), location.href, history.length, navKey ? undefined : (token ?? tokenOf(state)));
-}
-
-function sameEntry(target: EntryRef, link = false, requireLength = true, allowToken = true): boolean {
-  const navKey = navKeyOf();
-  if (target.nav || navKey) return !!target.nav && target.nav === navKey;
-  if (location.href !== target.href || (requireLength && history.length !== target.len)) return false;
-  const state = history.state;
-  const tracked = latest(target.state);
-  if (tracked === rawToken(state, undefined)) return true;
-  if (allowToken && target.token && tokenOf(state) === target.token) {
-    if (link && isObj(tracked) && isObj(state)) linkAlias(tracked, state);
-    return true;
-  }
-  return false;
-}
-
-function initRetainedHooks() {
-  onReplace = linkAlias;
-  matchPending = (entry, link = false) =>
-    entry instanceof EntryRef ? sameEntry(entry, link) : latest(entry) === rawToken();
-  pendingOwner = (entry, owner) => {
-    const key = entry instanceof EntryRef ? entry.state : entry;
-    return owner === key ? (latest(owner) as object) : owner;
-  };
-  if (!popstateBound && typeof window !== "undefined") {
-    popstateBound = true;
-    window.addEventListener("popstate", () => {
-      inPopstate = true;
-      queueMicrotask(() => { inPopstate = false; });
-    });
-  }
-}
+// Navigation-API-only scroll and disclosure memory for J3SidebarNav (shell.sidebar).
+// On hosts without the Navigation API (no window.navigation.currentEntry.key), nothing is
+// captured, written, restored or promoted; History-only memory is tracked in #452.
+type NavTarget = readonly [string, string];
 
 export function useSidebarScrollMemory(
   id: string | (() => string),
   target: Readonly<Ref<HTMLElement | null | undefined>>,
-  routerKey?: () => string,
-  onApply?: () => void,
-  routeKey?: () => unknown,
+  currentSidebar?: () => Sidebar | undefined,
+  onPushSidebar?: (state: Sidebar) => void,
 ) {
-  initRetainedHooks();
   const parse = (data: unknown): Position => ({
     top: record(data) && finite(data.top) ? data.top : 0,
     left: record(data) && finite(data.left) ? data.left : 0,
@@ -440,63 +348,23 @@ export function useSidebarScrollMemory(
   const sidebarState = shallowRef<Sidebar>(parseSidebar(null));
   const sidebarStored = shallowRef(false);
   let mounted = false;
-  let traversing = false;
-  let entryIdentified = false;
   let selfDispatch = false;
-  let lastRoute = routeKey?.();
-  let seen: RetainedTarget | null = null;
-  const seenObj = new WeakSet<object>();
-  const seenPrim = new Set<string>();
-  const seenTokens = new Set<string>();
-  const visit = (entry: unknown, add?: 1) => {
-    const root = canonical(entry);
-    if (isObj(root)) return add ? (seenObj.add(root), true) : seenObj.has(root);
-    const tag = String(root);
-    return add ? (seenPrim.add(tag), true) : seenPrim.has(tag);
-  };
-  const isVisited = (state = history.state) => {
-    if (visit(rawToken(state))) return true;
-    const tok = tokenOf(state);
-    return !!tok && seenTokens.has(tok);
-  };
-  const ownerOf = ([ref, owner]: RetainedTarget): object =>
-    owner === ref.state ? (latest(owner) as object) : owner;
-  const isActiveEntry = (entry: RetainedTarget | null): boolean =>
-    !!navApi() || (entryIdentified && !!entry && sameEntry(entry[0], true));
-  const canCapture = (entry: RetainedTarget): boolean =>
-    !!navApi() || (entryIdentified && history.length === entry[0].len && !sameEntry(entry[0], false, false));
-  const track = (key: string, token?: string, recordVisit = true): readonly [unknown, object, string] => {
-    const state = history.state;
-    const [owner, field] = cacheAddress(key, state, routerKey);
-    const ref = snapshotEntry(token);
-    seen = [ref, owner, field];
-    if (recordVisit) {
-      visit(rawToken(state), 1);
-      if (ref.token) seenTokens.add(ref.token);
-    }
-    return [state, owner, field];
-  };
+  let seen: NavTarget | null = null;
+  const visited = new Set<string>();
   const flushOther = () => {
-    if (pending.size && !isPendingCurrent()) flush();
+    if (pending.size && rawToken() !== pendingEntry) flush();
   };
   let snapshot = () => {};
-  let retarget: (atPushTime: boolean) => void = () => {};
+  let retarget = () => {};
   let syncTarget = () => {};
   let capture: (hasStored: boolean) => Position | undefined = () => undefined;
-  const queueWrite = (storageKey: string, clean: unknown, owner: object, field: string, urgent: boolean, freshToken?: string) => {
+  const queueWrite = (storageKey: string, clean: unknown, field: string, urgent: boolean) => {
+    const navKey = navKeyOf();
+    if (!navKey) return;
     flushOther();
-    const state = history.state;
-    const writable = state == null || record(state);
-    const token = !navApi() && writable ? (freshToken ?? tokenOf(state) ?? nextToken()) : undefined;
-    if (!pending.size) pendingEntry = snapshotEntry();
-    if (token) pending.set(ENTRY_TOKEN, [token, owner, ""]);
-    pending.set(storageKey, [clean, owner, field]);
+    if (!pending.size) pendingEntry = navKey;
+    pending.set(storageKey, [clean, window, field]);
     schedule(urgent);
-    const sKey = keyOf();
-    if (sKey) {
-      track(sKey, token);
-      syncTarget();
-    }
   };
   const notify = (detail: string) => {
     selfDispatch = true;
@@ -506,84 +374,70 @@ export function useSidebarScrollMemory(
       selfDispatch = false;
     }
   };
-  const enterPush = (key: string, atPushTime: boolean) => {
-    flushOther();
-    traversing = false;
-    entryIdentified = true;
+  const enterPush = (key: string, navKey: string) => {
     const gKey = sidebarKeyOf();
-    if (navApi()) {
-      const [state] = track(key);
-      stored.value = record(state) && record(state[key]);
-      sidebarStored.value = !!gKey && record(state) && record(state[gKey]);
-      retarget(atPushTime);
-      return;
-    }
+    const field = json([key, navKey]);
+    seen = [navKey, field];
+    visited.add(navKey);
     const state = history.state;
-    const copied = record(state) && (ENTRY_TOKEN in state || key in state || (!!gKey && gKey in state));
-    const tok = copied ? nextToken() : undefined;
-    if (copied) {
-      const [owner] = cacheAddress(key, state, routerKey);
-      if (!pending.size) pendingEntry = snapshotEntry();
-      pending.set(ENTRY_TOKEN, [tok, owner, ""]);
-      if (key in state) pending.set(key, [undefined, owner, ""]);
-      if (gKey && gKey in state) pending.set(gKey, [undefined, owner, ""]);
-      schedule(true);
-    }
-    track(key, tok);
+    const copiedScroll = record(state) && key in state;
+    const liveSidebar = gKey ? currentSidebar?.() : undefined;
     stored.value = false;
-    sidebarStored.value = false;
-    retarget(atPushTime);
+    if (gKey && liveSidebar !== undefined) {
+      const clean = parseSidebar(liveSidebar);
+      const gField = json([gKey, navKey]);
+      sidebarStored.value = true;
+      sidebarState.value = clean;
+      onPushSidebar?.(clean);
+      flushOther();
+      if (!pending.size) pendingEntry = navKey;
+      if (copiedScroll) pending.set(key, [undefined, window, ""]);
+      pending.set(gKey, [clean, window, gField]);
+      schedule(true);
+      notify(gKey);
+    } else {
+      sidebarStored.value = false;
+      if (copiedScroll) {
+        flushOther();
+        if (!pending.size) pendingEntry = navKey;
+        pending.set(key, [undefined, window, ""]);
+        schedule(true);
+      }
+    }
+    retarget();
   };
-  function read(fromTraverse = false, fromRoute = false) {
+  function read() {
     const key = keyOf();
     const gKey = sidebarKeyOf();
-    if (!mounted) return;
+    const navKey = navKeyOf();
+    if (!mounted || !navKey) return;
     if (!key) {
       stored.value = false;
       value.value = parse(null);
       sidebarStored.value = false;
       sidebarState.value = parseSidebar(null);
       seen = null;
-      traversing = false;
-      entryIdentified = false;
       return;
     }
+    const field = json([key, navKey]);
+    seen = [navKey, field];
+    visited.add(navKey);
     const state = history.state;
-    const [owner, field] = cacheAddress(key, state, routerKey);
-    const [gOwner, gField] = gKey ? cacheAddress(gKey, state, routerKey) : [owner, ""];
     const waiting = pending.get(key);
-    const gWaiting = gKey ? pending.get(gKey) : undefined;
-    const cached = fallback.get(owner)?.get(field);
-    const gCached = gKey ? fallback.get(gOwner)?.get(gField) : undefined;
+    const cached = fallback.get(window)?.get(field);
     const persisted = record(state) ? state[key] : undefined;
-    const gPersisted = gKey && record(state) ? state[gKey] : undefined;
-    const hasOwnData = !!tokenOf(state) || cached !== undefined || gCached !== undefined || record(persisted) || record(gPersisted);
-    const identified = !!navApi()
-      || fromRoute
-      || hasOwnData
-      || (!fromTraverse && (!seen || (entryIdentified && sameEntry(seen[0], true))));
-    entryIdentified = identified;
-    if (identified) traversing = false;
-    track(key, undefined, identified);
-    if (!identified) {
-      stored.value = false;
-      value.value = parse(null);
-      sidebarStored.value = false;
-      sidebarState.value = parseSidebar(null);
-      return;
-    }
-    if (waiting && isPendingCurrent()) {
+    if (waiting && rawToken(state) === pendingEntry) {
       stored.value = waiting[0] !== undefined;
       value.value = parse(waiting[0] ?? null);
     } else {
       const raw = cached !== undefined ? cached : persisted;
       stored.value = record(raw);
       value.value = parse(raw ?? null);
-      // Promote a document-cache fallback into history.state once this same entry is active and writable,
+      // Promote a document-cache fallback into history.state once this entry is active and writable,
       // so snapshots saved while departing the entry survive a full reload.
       if (cached !== undefined && (state == null || record(state))) {
-        if (json(persisted) !== json(value.value)) queueWrite(key, value.value, owner, field, false);
-        else fallback.get(owner)?.delete(field);
+        if (json(persisted) !== json(value.value)) queueWrite(key, value.value, field, false);
+        else fallback.get(window)?.delete(field);
       }
     }
     if (!gKey) {
@@ -591,117 +445,81 @@ export function useSidebarScrollMemory(
       sidebarState.value = parseSidebar(null);
       return;
     }
-    if (gWaiting && isPendingCurrent()) {
+    const gField = json([gKey, navKey]);
+    const gWaiting = pending.get(gKey);
+    const gCached = fallback.get(window)?.get(gField);
+    const liveState = history.state;
+    const gPersisted = record(liveState) ? liveState[gKey] : undefined;
+    if (gWaiting && rawToken(liveState) === pendingEntry) {
       sidebarStored.value = gWaiting[0] !== undefined;
       sidebarState.value = parseSidebar(gWaiting[0] ?? null);
     } else {
       const gRaw = gCached !== undefined ? gCached : gPersisted;
       sidebarStored.value = record(gRaw);
       sidebarState.value = parseSidebar(gRaw ?? null);
-      const liveState = history.state;
       if (gCached !== undefined && (liveState == null || record(liveState))) {
-        const [liveOwner, liveField] = cacheAddress(gKey, liveState, routerKey);
-        const livePersisted = record(liveState) ? liveState[gKey] : undefined;
-        if (json(livePersisted) !== json(sidebarState.value)) queueWrite(gKey, sidebarState.value, liveOwner, liveField, true);
-        else {
-          fallback.get(gOwner)?.delete(gField);
-          fallback.get(liveOwner)?.delete(liveField);
-        }
+        if (json(gPersisted) !== json(sidebarState.value)) queueWrite(gKey, sidebarState.value, gField, true);
+        else fallback.get(window)?.delete(gField);
       }
     }
   }
-  function save(next: Position, freshToken?: string) {
+  function save(next: Position) {
     const key = keyOf();
-    if (!mounted || !key) return;
+    const navKey = navKeyOf();
+    if (!mounted || !key || !navKey) return;
     const clean = parse(next);
-    const [, owner, field] = track(key, freshToken);
+    const field = json([key, navKey]);
+    seen = [navKey, field];
+    visited.add(navKey);
     stored.value = true;
     value.value = clean;
-    queueWrite(key, clean, owner, field, false, freshToken);
+    queueWrite(key, clean, field, false);
+    syncTarget();
     notify(key);
   }
   function saveSidebar(next: Sidebar) {
     const gKey = sidebarKeyOf();
-    if (!mounted || !gKey) return;
-    if (!navApi() && !inPopstate && routeKey?.() !== lastRoute) syncPush(false);
-    if (!isActiveEntry(seen)) {
-      if (!navApi()) entryIdentified = false;
-      return;
-    }
+    const navKey = navKeyOf();
+    if (!mounted || !gKey || !navKey) return;
     const clean = parseSidebar(next);
-    const [gOwner, gField] = cacheAddress(gKey, history.state, routerKey);
+    const gField = json([gKey, navKey]);
     sidebarStored.value = true;
     sidebarState.value = clean;
-    queueWrite(gKey, clean, gOwner, gField, true);
+    queueWrite(gKey, clean, gField, true);
     notify(gKey);
   }
-  function readSidebar() {
-    if (!mounted) return;
-    if (!navApi() && !inPopstate && routeKey?.() !== lastRoute) {
-      syncPush(true);
-      return;
-    }
-    read();
-  }
-  function saveFor(dest: RetainedTarget, next: Position) {
+  function saveFor(dest: NavTarget, next: Position) {
     const key = keyOf();
-    if (!mounted || !key || traversing) return;
+    const navKey = navKeyOf();
+    if (!mounted || !key || !navKey) return;
     const clean = parse(next);
-    if (!inPopstate && isActiveEntry(dest)) {
+    if (dest[0] === navKey) {
       save(clean);
       return;
     }
-    // If dest refers to the active entry (e.g. an unobserved push followed by Back to dest),
-    // the DOM offset cannot be confirmed as belonging to dest, so do not overwrite it.
-    if (sameEntry(dest[0], false, false)) return;
-    // Without the Navigation API, never capture/write for an unidentified entry, after an
-    // unobserved push changed history.length, or onto an unvisited entry.
-    if (!navApi() && (!canCapture(dest) || !isVisited())) return;
     flushOther();
-    remember(ownerOf(dest), dest[2], clean);
+    remember(window, dest[1], clean);
   }
-  function keep(owner: object, field: string) {
-    const live = capture(stored.value);
-    if (live !== undefined) remember(owner, field, parse(live));
+  function keep(fromKey: string) {
+    const key = keyOf();
+    if (key) {
+      const live = capture(stored.value);
+      if (live !== undefined) remember(window, json([key, fromKey]), parse(live));
+    }
+    const gKey = sidebarKeyOf();
+    if (gKey && !sidebarStored.value) {
+      const liveSidebar = currentSidebar?.();
+      if (liveSidebar !== undefined) remember(window, json([gKey, fromKey]), parseSidebar(liveSidebar));
+    }
   }
   const left = (event: Event) => {
     const { from, navigationType } = event as Event & { from?: { key: string }; navigationType?: string | null };
     const key = keyOf();
     const currentKey = navKeyOf();
-    if (!key || !from || from.key === currentKey) return;
-    keep(window, json([key, from.key]));
-    if (navigationType ? navigationType !== "traverse" : !visit(currentKey)) enterPush(key, true);
-  };
-  function syncPush(allowKeep = true) {
-    if (navApi() || !mounted) return;
-    if (inPopstate) {
-      if (allowKeep) queueMicrotask(() => syncPush(true));
-      return;
-    }
-    const nextRoute = routeKey?.();
-    const routeChanged = nextRoute !== lastRoute;
-    lastRoute = nextRoute;
-    const key = keyOf();
-    if (!key || !seen) return;
-    if (!routeChanged) {
-      if (entryIdentified && !sameEntry(seen[0], true)) entryIdentified = false;
-      return;
-    }
-    if (traversing) {
-      traversing = false;
-      read(false, true);
-      return;
-    }
-    if (sameEntry(seen[0], true, true, false) || visit(rawToken())) return;
-    if (allowKeep && entryIdentified && history.length <= seen[0].len + 1) keep(ownerOf(seen), seen[2]);
-    enterPush(key, false);
-  }
-  const traverse = () => {
-    if (!navApi() && !traversing && seen && canCapture(seen)) {
-      keep(ownerOf(seen), seen[2]);
-    }
-    traversing = !navApi();
-    read(true);
+    if (!key || !from || !currentKey || from.key === currentKey) return;
+    flushOther();
+    keep(from.key);
+    if (navigationType ? navigationType === "push" : !visited.has(currentKey)) enterPush(key, currentKey);
   };
   const sync = (event: Event) => {
     if (selfDispatch) return;
@@ -709,130 +527,117 @@ export function useSidebarScrollMemory(
     if (detail === keyOf() || (detail && detail === sidebarKeyOf())) read();
   };
   const onShow = () => read();
-  const events: readonly [string, EventListener][] = [[changed, sync], ["popstate", traverse], ["pageshow", onShow]];
+  const events: readonly [string, EventListener][] = [[changed, sync], ["popstate", onShow], ["pageshow", onShow]];
   let navTarget: Navigation | undefined;
-  if (routeKey) watch(routeKey, () => syncPush(true), { flush: "post" });
   onMounted(() => {
     mounted = true;
-    lastRoute = routeKey?.();
+    if (!navKeyOf()) return;
     read();
     for (const [t, fn] of events) window.addEventListener(t, fn);
     (navTarget = navApi())?.addEventListener("currententrychange", left);
   });
   onBeforeUnmount(() => {
     mounted = false;
+    if (!navTarget) return;
     for (const [t, fn] of events) window.removeEventListener(t, fn);
-    navTarget?.removeEventListener("currententrychange", left);
+    navTarget.removeEventListener("currententrychange", left);
     navTarget = undefined;
   });
   onActivated(() => read());
-  onUpdated(() => syncPush(true));
-  onMounted(() => watch(target, (next, _, cleanup) => {
-    if (!next) return;
-    const el = next;
-    let applied: Position | undefined;
-    let appliedState: Position | undefined;
-    let appliedRef: Position | undefined;
-    let appliedTarget: RetainedTarget | null = null;
-    let frame = 0;
-    const cancel = () => {
-      cancelAnimationFrame(frame);
-      frame = 0;
-    };
-    const logicalPos = (top: number, left: number): Position => ({
-      top: top === applied!.top ? appliedState!.top : top,
-      left: left === applied!.left ? appliedState!.left : left,
-    });
-    const stop = watch(value, (state) => {
-      cancel();
-      const { top, left } = state;
-      const started = performance.now();
-      const apply = () => {
+  onMounted(() => {
+    if (!navKeyOf()) return;
+    watch(target, (next, _, cleanup) => {
+      if (!next) return;
+      const el = next;
+      let applied: Position | undefined;
+      let appliedState: Position | undefined;
+      let appliedRef: Position | undefined;
+      let appliedTarget: NavTarget | null = null;
+      let frame = 0;
+      const cancel = () => {
+        cancelAnimationFrame(frame);
         frame = 0;
-        const before = { top: el.scrollTop, left: el.scrollLeft };
-        el.scrollTop = top;
-        el.scrollLeft = left;
-        applied = { top: el.scrollTop, left: el.scrollLeft };
-        appliedState = appliedRef = state;
-        appliedTarget = seen;
-        if (applied.top !== before.top || applied.left !== before.left) onApply?.();
-        const reached = Math.abs(applied.top - top) < 2 && Math.abs(applied.left - left) < 2;
-        if (!reached && el.isConnected && performance.now() - started < RETRY) frame = requestAnimationFrame(() => el.isConnected && apply());
       };
-      apply();
-    }, { immediate: true, flush: "post" });
-    const commit = (fromRelease: boolean) => {
-      if (!applied || !appliedState) return;
-      if (fromRelease ? !appliedTarget : (inPopstate || appliedRef !== value.value)) return;
-      const { scrollTop: top, scrollLeft: left } = el;
-      if (top === applied.top && left === applied.left) return;
-      cancel();
-      if (!fromRelease) {
-        if (!navApi() && !inPopstate && routeKey?.() !== lastRoute) syncPush(false);
-        if (!isActiveEntry(appliedTarget)) {
-          if (!navApi()) entryIdentified = false;
-          return;
-        }
-        traversing = false;
-        const next = logicalPos(top, left);
-        save(next);
-        applied = { top, left };
-        appliedState = value.value;
-        appliedRef = value.value;
-        appliedTarget = seen;
-      } else {
-        const next = logicalPos(top, left);
-        saveFor(appliedTarget!, next);
-        applied = { top, left };
-        appliedState = next;
-      }
-    };
-    const onScroll = () => commit(false);
-    capture = (hasStored: boolean) => {
-      if (!el.isConnected || !applied || !appliedState || appliedRef !== value.value) return undefined;
-      const { scrollTop: top, scrollLeft: left } = el;
-      const logical = logicalPos(top, left);
-      if (top !== applied.top || left !== applied.left || (!hasStored && (logical.top !== 0 || logical.left !== 0))) return logical;
-      return undefined;
-    };
-    snapshot = () => {
-      if (!navApi() && !inPopstate && routeKey?.() !== lastRoute) syncPush(false);
-      commit(true);
-    };
-    syncTarget = () => {
-      appliedTarget = seen;
-    };
-    retarget = (atPushTime: boolean) => {
-      cancel();
-      appliedTarget = seen;
-      if (applied && appliedState && appliedRef === value.value) {
-        if (atPushTime) {
-          const { scrollTop: top, scrollLeft: left } = el;
-          appliedState = logicalPos(top, left);
+      const logicalPos = (top: number, left: number): Position => ({
+        top: top === applied!.top ? appliedState!.top : top,
+        left: left === applied!.left ? appliedState!.left : left,
+      });
+      const stop = watch(value, (state) => {
+        cancel();
+        const { top, left } = state;
+        const started = performance.now();
+        const apply = () => {
+          frame = 0;
+          el.scrollTop = top;
+          el.scrollLeft = left;
+          applied = { top: el.scrollTop, left: el.scrollLeft };
+          appliedState = appliedRef = state;
+          appliedTarget = seen;
+          const reached = Math.abs(applied.top - top) < 2 && Math.abs(applied.left - left) < 2;
+          if (!reached && el.isConnected && performance.now() - started < RETRY) frame = requestAnimationFrame(() => el.isConnected && apply());
+        };
+        apply();
+      }, { immediate: true, flush: "post" });
+      const commit = (fromRelease: boolean) => {
+        if (!applied || !appliedState) return;
+        if (fromRelease ? !appliedTarget : appliedRef !== value.value) return;
+        const { scrollTop: top, scrollLeft: left } = el;
+        if (top === applied.top && left === applied.left) return;
+        cancel();
+        if (!fromRelease) {
+          if (!appliedTarget || appliedTarget[0] !== navKeyOf()) return;
+          const nextPos = logicalPos(top, left);
+          save(nextPos);
           applied = { top, left };
+          appliedState = value.value;
+          appliedRef = value.value;
+          appliedTarget = seen;
         } else {
-          // Drop any clamped logical offset from the departed entry without swallowing a pending real scroll.
-          appliedState = { ...applied };
+          const nextPos = logicalPos(top, left);
+          saveFor(appliedTarget!, nextPos);
+          applied = { top, left };
+          appliedState = nextPos;
         }
-      }
-    };
-    const inputs = ["wheel", "pointerdown", "keydown", "touchstart"] as const;
-    el.addEventListener("scroll", onScroll, { passive: true });
-    for (const type of inputs) el.addEventListener(type, cancel, { passive: true });
-    cleanup(() => {
-      snapshot = () => {};
-      retarget = () => {};
-      syncTarget = () => {};
-      capture = () => undefined;
-      stop();
-      cancel();
-      el.removeEventListener("scroll", onScroll);
-      for (const type of inputs) el.removeEventListener(type, cancel);
-    });
-  }, { immediate: true }));
+      };
+      const onScroll = () => commit(false);
+      capture = (hasStored: boolean) => {
+        if (!el.isConnected || !applied || !appliedState || appliedRef !== value.value) return undefined;
+        const { scrollTop: top, scrollLeft: left } = el;
+        const logical = logicalPos(top, left);
+        if (top !== applied.top || left !== applied.left || (!hasStored && (logical.top !== 0 || logical.left !== 0))) return logical;
+        return undefined;
+      };
+      snapshot = () => commit(true);
+      syncTarget = () => {
+        appliedTarget = seen;
+      };
+      retarget = () => {
+        cancel();
+        appliedTarget = seen;
+        if (applied && appliedState && appliedRef === value.value) {
+          const { scrollTop: top, scrollLeft: left } = el;
+          applied = { top, left };
+          appliedState = { top, left };
+        }
+      };
+      const inputs = ["wheel", "pointerdown", "keydown", "touchstart"] as const;
+      el.addEventListener("scroll", onScroll, { passive: true });
+      for (const type of inputs) el.addEventListener(type, cancel, { passive: true });
+      cleanup(() => {
+        snapshot = () => {};
+        retarget = () => {};
+        syncTarget = () => {};
+        capture = () => undefined;
+        stop();
+        cancel();
+        el.removeEventListener("scroll", onScroll);
+        for (const type of inputs) el.removeEventListener(type, cancel);
+      });
+    }, { immediate: true });
+  });
   return Object.assign(() => save(parse(null)), {
     reread: () => read(),
     save: () => snapshot(),
-    sidebar: { state: sidebarState, stored: sidebarStored, save: saveSidebar, read: readSidebar },
+    sidebar: { state: sidebarState, stored: sidebarStored, save: saveSidebar, read },
   });
 }

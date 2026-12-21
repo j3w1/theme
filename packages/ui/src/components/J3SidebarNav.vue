@@ -115,18 +115,8 @@ const routerCurrentRoute = (): {
   return route && typeof route === "object" ? { router, route } : null;
 };
 
-const routerRouteKey = (): string | null => {
-  const cur = routerCurrentRoute();
-  if (!cur) return null;
-  const { route } = cur;
-  if (typeof route.fullPath === "string" && route.fullPath) return route.fullPath;
-  if (typeof route.path === "string" && route.path) return route.path;
-  if (typeof route.href === "string" && route.href) return route.href;
-  return null;
-};
-
-// Memory by scrollKey only (A8): the scroll position through the same keys and history memory as J3ScrollArea,
-// and the open groups beside it under the same key. Without a scrollKey nothing is kept.
+// Memory by scrollKey only (A8): on hosts with the Navigation API, keeps scroll position and open groups
+// per history entry under that key. Without the Navigation API or without a scrollKey, nothing is kept.
 const key = useAreaKey(() => props.scrollKey ?? "", () => {
   scrollMemory.reread();
   if (!restore(true)) {
@@ -137,21 +127,31 @@ const key = useAreaKey(() => props.scrollKey ?? "", () => {
     void nextTick(reveal);
   }
 }, () => scrollMemory.save());
-const routeSignal = () => {
-  const dest = current.value;
-  const route = routerRouteKey();
-  return `${typeof dest}:${dest == null ? "" : String(dest)}\0${route ?? ""}`;
-};
-const scrollMemory = useSidebarScrollMemory(key, root, undefined, undefined, routeSignal);
-const groupMemory = scrollMemory.sidebar;
 const currentStored = (): J3SidebarNavValue | null => (current.value == null ? null : current.value);
+let displayedCurrent: J3SidebarNavValue | null = currentStored();
 let mounted = false;
 let skipNextCurrent = false;
 let navToken = 0;
 // Kept while a restored snapshot waits for late-arriving groups (e.g. delayed async remount with groups: [] or partial groups).
 let pendingRestore: Set<string> | null = null;
-// Tracks the state object written by our own remember() so the state watcher ignores self-writes.
-let ownSavedState: typeof groupMemory.state.value | null = null;
+// Tracks the state object written by our own remember() or push establishment so the state watcher ignores self-writes.
+let ownSavedState: { groups: readonly string[]; current: J3SidebarNavValue | null; top: number } | null = null;
+
+function currentSidebar(forCurrent: J3SidebarNavValue | null = displayedCurrent) {
+  const defaults = tree.value.defaults;
+  const groups = Object.keys(defaults).filter(isOpen);
+  if (pendingRestore) {
+    for (const path of pendingRestore) {
+      if (!(path in defaults)) groups.push(path);
+    }
+  }
+  return { groups, current: forCurrent, top: 0 };
+}
+
+const scrollMemory = useSidebarScrollMemory(key, root, () => currentSidebar(), (saved) => {
+  ownSavedState = saved;
+});
+const groupMemory = scrollMemory.sidebar;
 
 function applyPendingRestore() {
   if (!pendingRestore) return;
@@ -162,14 +162,8 @@ function applyPendingRestore() {
 
 function remember() {
   if (!mounted || !key()) return;
-  const defaults = tree.value.defaults;
-  const groups = Object.keys(defaults).filter(isOpen);
-  if (pendingRestore) {
-    for (const path of pendingRestore) {
-      if (!(path in defaults)) groups.push(path);
-    }
-  }
-  groupMemory.save({ groups, current: currentStored(), top: 0 });
+  displayedCurrent = currentStored();
+  groupMemory.save(currentSidebar(displayedCurrent));
   ownSavedState = groupMemory.state.value;
 }
 
@@ -197,6 +191,7 @@ function restore(fromHistory: boolean): boolean {
   const paths = Object.keys(tree.value.defaults);
   for (const path of paths) open[path] = savedSet.has(path);
   pendingRestore = savedSet;
+  displayedCurrent = currentStored();
   return true;
 }
 
@@ -215,6 +210,7 @@ onMounted(() => {
   mounted = true;
   if (!restore(true)) {
     pendingRestore = null;
+    displayedCurrent = currentStored();
     openBranch();
     void nextTick(reveal);
     remember();
@@ -243,6 +239,7 @@ watch([current, branchKey], ([nextCurrent, nextBranch], [prevCurrent, prevBranch
       if (restore(false)) return;
     }
     pendingRestore = null;
+    displayedCurrent = currentStored();
     openBranch();
     remember();
     void nextTick(reveal);
