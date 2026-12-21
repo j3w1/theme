@@ -444,9 +444,14 @@ function matchesCompound(el: Element, compound: string, opts: { scopeRoot?: Elem
       if (eq < 0) {
         if (!el.hasAttribute(expr)) return false;
       } else {
-        const attr = expr.slice(0, eq).trim();
+        const rawAttr = expr.slice(0, eq).trim();
         const val = expr.slice(eq + 1).trim().replace(/^["']|["']$/g, "");
-        if (el.getAttribute(attr) !== val) return false;
+        if (rawAttr.endsWith("~")) {
+          const attr = rawAttr.slice(0, -1).trim();
+          if (!(el.getAttribute(attr) ?? "").split(/\s+/).includes(val)) return false;
+        } else {
+          if (el.getAttribute(rawAttr) !== val) return false;
+        }
       }
       continue;
     }

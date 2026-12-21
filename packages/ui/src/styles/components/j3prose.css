@@ -206,7 +206,7 @@
     }
     :scope.j3-prose a[href] code:not(pre code) { padding: 0; background: none; box-shadow: none; color: inherit; }
     /* Links (rule link text): v5 link red with a one-screen-pixel underline at 60 %, full red on hover and focus. */
-    :scope.j3-prose a[href]:is(.j3-prose-link, .external, :not([class]), [class="j3-selectable"]) {
+    :scope.j3-prose a[href]:is(.j3-prose-link, [class~="external"], :not([class]), [class="j3-selectable"]) {
       --_j3-prose-ink: color-mix(in srgb, var(--_j3-prose-link) 60%, transparent);
       inline-size: fit-content;
       padding-block: 0.2em;
@@ -214,13 +214,13 @@
       text-decoration: none;
       outline: 0;
     }
-    :scope.j3-prose a[href]:is(.j3-prose-link, .external, :not([class]), [class="j3-selectable"]):is(:hover, :focus) { --_j3-prose-ink: var(--_j3-prose-link); }
-    :scope.j3-prose a[href]:is(.j3-prose-link, .external, :not([class]), [class="j3-selectable"]):active { opacity: 0.8; }
-    :scope.j3-prose a[href]:is(.j3-prose-link, .external, :not([class]), [class="j3-selectable"]):focus-visible {
+    :scope.j3-prose a[href]:is(.j3-prose-link, [class~="external"], :not([class]), [class="j3-selectable"]):is(:hover, :focus) { --_j3-prose-ink: var(--_j3-prose-link); }
+    :scope.j3-prose a[href]:is(.j3-prose-link, [class~="external"], :not([class]), [class="j3-selectable"]):active { opacity: 0.8; }
+    :scope.j3-prose a[href]:is(.j3-prose-link, [class~="external"], :not([class]), [class="j3-selectable"]):focus-visible {
       outline: var(--_j3-prose-ring) solid var(--_j3-prose-focus);
       outline-offset: 2px;
     }
-    :scope.j3-prose :is(a[href]:is(.external, :not([class]), [class="j3-selectable"]), .j3-prose-ink) {
+    :scope.j3-prose :is(a[href]:is([class~="external"], :not([class]), [class="j3-selectable"]), .j3-prose-ink) {
       -webkit-box-decoration-break: clone;
       box-decoration-break: clone;
       padding-block: 0.2em;
@@ -230,12 +230,12 @@
       background-repeat: no-repeat;
       background-origin: content-box;
     }
-    :scope.j3-prose a[href]:is(.external, :not([class]), [class="j3-selectable"])[target="_blank"]:not(:has(.j3-prose-out)) {
+    :scope.j3-prose a[href]:is([class~="external"], :not([class]), [class="j3-selectable"])[target="_blank"]:not(:has(.j3-prose-out)) {
       background-size: calc(100% - 1em - var(--_j3-prose-icon-gap) - 0.25em) 8px;
     }
     /* v1.38 html:5340-5346. Paragraph and list links drop block padding and move the underline on phones and narrow viewports. */
     @media (pointer: coarse), (max-width: 800px) {
-      :scope.j3-prose :is(p, li) a[href]:is(.j3-prose-link, .external, :not([class]), [class="j3-selectable"]),
+      :scope.j3-prose :is(p, li) a[href]:is(.j3-prose-link, [class~="external"], :not([class]), [class="j3-selectable"]),
       :scope.j3-prose :is(p, li) a[href].j3-prose-link .j3-prose-ink {
         display: inline;
         vertical-align: baseline;
@@ -247,7 +247,7 @@
       }
     }
     :scope.j3-prose .j3-prose-out,
-    :scope.j3-prose a[href]:is(.external, :not([class]), [class="j3-selectable"])[target="_blank"]:not(:has(.j3-prose-out))::after {
+    :scope.j3-prose a[href]:is([class~="external"], :not([class]), [class="j3-selectable"])[target="_blank"]:not(:has(.j3-prose-out))::after {
       content: "";
       display: inline-block;
       width: 1em;
@@ -259,14 +259,14 @@
        scales. Keep the SVG for forced colours, where the browser may suppress a background fill. */
     @media (forced-colors: none) {
       :scope.j3-prose .j3-prose-out,
-      :scope.j3-prose a[href]:is(.external, :not([class]), [class="j3-selectable"])[target="_blank"]:not(:has(.j3-prose-out))::after {
+      :scope.j3-prose a[href]:is([class~="external"], :not([class]), [class="j3-selectable"])[target="_blank"]:not(:has(.j3-prose-out))::after {
         stroke: none;
         background: currentColor;
         mask: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww%2Ew3%2Eorg%2F2000%2Fsvg' viewBox='0 0 12 12'%3E%3Cpath d='M1 11L11 1M2 1h9v9' fill='none' stroke='currentColor' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") left center / 70% 70% no-repeat;
       }
     }
     @media (forced-colors: active) {
-      :scope.j3-prose a[href]:is(.j3-prose-link, .external, :not([class]), [class="j3-selectable"]) { --_j3-prose-ink: LinkText; }
+      :scope.j3-prose a[href]:is(.j3-prose-link, [class~="external"], :not([class]), [class="j3-selectable"]) { --_j3-prose-ink: LinkText; }
       :scope.j3-prose code:not(pre code)[data-copy-chip]:focus-visible { outline-color: Highlight; }
     }
     /* Tables (rule table lines): ui text, one header line, hairlines between short bodies, zebra from 6 rows. */
