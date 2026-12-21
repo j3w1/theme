@@ -13,6 +13,7 @@ createApp({
     const editorTool = ref<string | number>("Undo");
     const busy = ref(false);
     const toolbarBusy = ref(false);
+    const selections = ref(0);
 
     return () =>
       h(J3Provider, null, () =>
@@ -89,6 +90,7 @@ createApp({
                 { label: "Sync", value: "sync", loading: toolbarBusy.value },
               ],
               modelValue: editorTool.value,
+              onSelect: () => { selections.value += 1; },
               "onUpdate:modelValue": (next: string | number) => {
                 editorTool.value = next;
               },
@@ -100,6 +102,7 @@ createApp({
                 toolbarBusy.value = !toolbarBusy.value;
               },
             }, "Toggle toolbar busy"),
+            h("output", { id: "tb-selects" }, String(selections.value)),
             h("output", { id: "tb-roving-out" }, String(editorTool.value)),
           ]),
         ]),

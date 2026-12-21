@@ -1,21 +1,37 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "../../../../tests/browser/evidence-fixture.mjs";
 import { verification } from "../../../../tests/browser/verification.mjs";
 
+// A15 uses the final v1.38 cascade. Resolve D-048 roles independently of the rendered control.
+const tokens = readFileSync(new URL("../../../../site/src/styles/tokens.generated.css", import.meta.url), "utf8");
+function tokenColour(role) {
+  const hex = tokens.match(new RegExp(`--color-v5-${role}: #([0-9a-f]{6});`))?.[1];
+  if (!hex) throw new Error(`Missing v5 token ${role}`);
+  return `rgb(${hex.match(/../g).map(pair => Number.parseInt(pair, 16)).join(", ")})`;
+}
+
 const V5 = {
   canvas: "rgb(0, 0, 0)",
-  edge: "rgb(98, 28, 26)",
+  edge: tokenColour("edge"), // Pagination frame, v1.38 lines 1323–1325.
   structure: "rgb(106, 28, 26)",
-  select: "rgb(42, 12, 12)",
+  select: tokenColour("select"), // Current page and pressed tool, lines 3617 and 3680.
   heading: "rgb(244, 238, 238)",
-  muted: "rgb(193, 130, 135)",
+  muted: tokenColour("muted"), // Unpressed tool, line 2300.
   focus: "rgb(229, 57, 53)",
 };
 
-const fixture = async (page) => {
+const fixture = async (page, coarse = false) => {
   await page.goto("/tests/browser/harness.html");
   await page.evaluate(() => import("/tests/browser/pagination-toolbar.ts").then(() => undefined));
   const root = page.locator("#pagination-toolbar-fixture");
-  await expect(root.locator("#pg-first button.j3-pagination-prev")).toBeVisible();
+  const previous = root.locator("#pg-first button.j3-pagination-prev");
+  if (coarse) {
+    // SPEC-5.0-final-v2, pattern.phone lines 520–521 replaces numbered paging with Load more.
+    await expect(root.locator("#pg-first button.j3-pagination-more")).toBeVisible();
+    await expect(previous).toHaveCount(0);
+  } else {
+    await expect(previous).toBeVisible();
+  }
   return root;
 };
 
@@ -86,7 +102,7 @@ test("J3Pagination switches to Load more on coarse pointers", verification({
   const context = await browser.newContext({ hasTouch: true, viewport: { width: 412, height: 900 } });
   const page = await context.newPage();
   try {
-    const root = await fixture(page);
+    const root = await fixture(page, true);
     const liveMore = root.locator("#pg-live button.j3-pagination-more");
     await expect(liveMore).toBeVisible();
     await expect(liveMore).toHaveText("Load more");
@@ -134,7 +150,12 @@ test("J3Toolbar enforces v5 structure border, inset -1 px focus ring, roving arr
   await expect(syncBtn).toHaveAttribute("aria-busy", "true");
   const syncBusyBox = await syncBtn.boundingBox();
   expect(syncBusyBox.width).toBe(syncIdleBox.width);
-  await syncBtn.click();
+  await expect(syncBtn).toHaveAttribute("aria-disabled", "true");
+  await expect(syncBtn).toHaveJSProperty("disabled", false);
+  await syncBtn.focus();
+  await expect(syncBtn).toBeFocused();
+  await syncBtn.click({ force: true });
+  await expect(root.locator("#tb-selects")).toHaveText("0");
   await expect(root.locator("#tb-roving-out")).toHaveText("Undo");
 
   // Keyboard Tab reaches roving stop with inset -1 px focus ring; ArrowRight skips disabled Redo without selecting.
@@ -154,4 +175,5 @@ test("J3Toolbar enforces v5 structure border, inset -1 px focus ring, roving arr
   await page.keyboard.press("Enter");
   await expect(root.locator("#tb-roving-out")).toHaveText("Wrap");
   await expect(wrapBtn).toHaveAttribute("aria-pressed", "true");
+  await expect(root.locator("#tb-selects")).toHaveText("1");
 });
