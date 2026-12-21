@@ -453,6 +453,10 @@
     .j3-price-chart .j3-price-chart-candle--out {
       fill: Canvas;
       stroke: CanvasText;
+      /* Leave one pixel outside each edge and keep even a 1px interior clear. */
+      stroke-width: 2;
+      paint-order: stroke fill;
+      shape-rendering: crispEdges;
     }
     .j3-price-chart .j3-price-chart-key-dot--in,
     .j3-price-chart .j3-empty-hairline {

@@ -353,6 +353,11 @@ const areaGeometry = computed(() => {
   const padB = Math.max(22, axisHeight.value + axisDescent.value);
   const plotW = Math.max(1, W - padL - padR);
   const plotH = Math.max(1, H - padT - padB);
+  // Keep the latest date when the measured plot cannot fit both dates and a gap.
+  const firstWidth = pts[0]!.label.length * axisAdvance.value;
+  const lastWidth = pts[pts.length - 1]!.label.length * axisAdvance.value;
+  const showLast = lastWidth <= plotW;
+  const showFirst = firstWidth + (showLast ? lastWidth + 4 : 0) <= plotW;
   const xAt = (i: number) => +(padL + (i / (pts.length - 1)) * plotW).toFixed(1);
   const yAt = (v: number) => +(padT + (1 - normalizeInRange(v, min, max)) * plotH).toFixed(1);
   const baseY = yAt(base);
@@ -385,6 +390,8 @@ const areaGeometry = computed(() => {
     padB,
     plotW,
     plotH,
+    showFirst,
+    showLast,
     baseY,
     coords,
     lineD,
@@ -1021,10 +1028,16 @@ const RenderNode = (p: { node: VNode | null }) => p.node;
                 :class="['j3-price-chart-dot', areaActive.isUp ? 'j3-price-chart-dot--in' : 'j3-price-chart-dot--out']"
               />
             </g>
-            <text :x="areaGeometry.padL" :y="areaGeometry.H - Math.max(4, axisDescent)" class="j3-price-chart-axis-txt">
+            <text
+              v-if="areaGeometry.showFirst"
+              :x="areaGeometry.padL"
+              :y="areaGeometry.H - Math.max(4, axisDescent)"
+              class="j3-price-chart-axis-txt"
+            >
               {{ areaGeometry.pts[0]!.label }}
             </text>
             <text
+              v-if="areaGeometry.showLast"
               :x="areaGeometry.W - areaGeometry.padR"
               :y="areaGeometry.H - Math.max(4, axisDescent)"
               class="j3-price-chart-axis-txt"

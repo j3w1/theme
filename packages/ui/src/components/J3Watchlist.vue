@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useAttrs, watch, type VNode } from "vue";
+import { computed, onBeforeUpdate, onUpdated, ref, useAttrs, watch, type VNode } from "vue";
 import { useSelectable } from "../config";
 import {
   DEFAULT_WATCHLIST_TABS,
@@ -178,14 +178,37 @@ function onRowSelect(payload: J3AssetRowSelectPayload): void {
   emit("select", payload);
 }
 
+function accountKey(item: J3WatchlistItem): string {
+  return item.id ? `id:${item.id}` : JSON.stringify([item.code, item.name, item.subtitle, item.currency, item.initials]);
+}
+
 const rows = computed(() => {
-  const occurrences: Record<string, number> = Object.create(null);
+  // Count before filtering. A different account can enter the same slot on the next quote.
+  const counts: Record<string, number> = Object.create(null);
+  for (const item of cleanItems.value) {
+    const key = accountKey(item);
+    counts[key] = (counts[key] ?? 0) + 1;
+  }
   return visibleItems.value.map((item) => {
-    const identity = item.id == null ? JSON.stringify([item.code, item.name]) : `id:${item.id}`;
-    const occurrence = occurrences[identity] ?? 0;
-    occurrences[identity] = occurrence + 1;
-    return { item, key: occurrence ? `${occurrence}:${identity}` : identity };
+    const key = accountKey(item);
+    return { item, key: counts[key] === 1 ? key : Symbol() };
   });
+});
+
+// Moving a keyed DOM node during sorting can blur it. Only restore the surviving
+// button, and leave focus alone if it moved to another control during the patch.
+const rowsEl = ref<HTMLElement | null>(null);
+let focusedRow: HTMLElement | null = null;
+onBeforeUpdate(() => {
+  const active = rowsEl.value?.ownerDocument.activeElement;
+  focusedRow = active instanceof HTMLElement && active.parentElement === rowsEl.value ? active : null;
+});
+onUpdated(() => {
+  const button = focusedRow;
+  focusedRow = null;
+  if (button && rowsEl.value?.contains(button) && button.ownerDocument.activeElement === button.ownerDocument.body) {
+    button.focus({ preventScroll: true });
+  }
 });
 
 function getRootAttrs(baseClass: unknown, internal?: Record<string, unknown>): Record<string, unknown> {
@@ -250,7 +273,7 @@ const RenderNode = (p: { node: VNode | null }) => p.node;
       />
       <span :class="['j3-watchlist-fresh', { 'j3-watchlist-fresh--stale': stale }]">{{ freshText }}</span>
     </div>
-    <div v-if="rows.length" class="j3-watchlist-rows">
+    <div v-if="rows.length" ref="rowsEl" class="j3-watchlist-rows">
       <J3AssetRow
         v-for="{ item, key } in rows"
         :key="key"

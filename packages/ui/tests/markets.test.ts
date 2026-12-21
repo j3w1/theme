@@ -984,6 +984,60 @@ describe("J3Watchlist", () => {
     }
   });
 
+  it.each(["Gainers", "Losers"])("keeps focus through a %s feed reorder until the account leaves", async (tab) => {
+    const sign = tab === "Gainers" ? 1 : -1;
+    const eur = { ...sampleItems[3], id: "EUR", changePct: sign * 1.5 };
+    const pen = { ...sampleItems[2], id: "PEN", changePct: sign };
+    const wrapper = mount(J3Watchlist, { attachTo: document.body, props: { tab, items: [eur, pen] } });
+    try {
+      const button = wrapper.findAll<HTMLButtonElement>(".j3-asset-row")[1].element;
+      button.focus();
+      await wrapper.setProps({ items: [eur, { ...pen, changePct: sign * 2, amount: 42000 }] });
+      expect(wrapper.get(".j3-asset-row").element).toBe(button);
+      expect(document.activeElement === button).toBe(true);
+      button.click();
+      expect(wrapper.emitted("select")).toEqual([[{ code: "PEN", name: pen.name, amount: 42000 }]]);
+      await wrapper.setProps({ items: [eur, { ...pen, changePct: 0 }] });
+      expect(button.isConnected).toBe(false);
+      expect(document.activeElement).toBe(document.body);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("keeps the Operating account focused when a same-name Escrow account is prepended without IDs", async () => {
+    const operating = { ...sampleItems[0], subtitle: "Operating", amount: 8450 };
+    const escrow = { ...operating, subtitle: "Escrow", amount: 150 };
+    const wrapper = mount(J3Watchlist, { attachTo: document.body, props: { items: [operating] } });
+    try {
+      const button = wrapper.get<HTMLButtonElement>(".j3-asset-row").element;
+      button.focus();
+      await wrapper.setProps({ items: [escrow, { ...operating }] });
+      expect(button.textContent).toContain("Operating");
+      expect(document.activeElement === button).toBe(true);
+      button.click();
+      expect(wrapper.emitted("select")).toEqual([[{ code: "USD", name: operating.name, amount: 8450 }]]);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it.each([undefined, "duplicate"])("never reassigns focus by position for indistinguishable rows (id %s)", async (id) => {
+    const first = { ...sampleItems[0], id, amount: 8450 };
+    const second = { ...first, amount: 150 };
+    const wrapper = mount(J3Watchlist, { attachTo: document.body, props: { items: [first, second] } });
+    try {
+      const button = wrapper.get<HTMLButtonElement>(".j3-asset-row").element;
+      button.focus();
+      await wrapper.setProps({ items: [{ ...second }, { ...first }] });
+      expect(button.isConnected).toBe(false);
+      expect(document.activeElement).toBe(document.body);
+      expect(wrapper.findAll(".j3-asset-row")).toHaveLength(2);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
   it("marks non-finite summary values unavailable and preserves string precision", () => {
     const wrapper = mount(J3Watchlist, { props: { summary: [
       { label: "Missing quote", value: Number.NaN },
@@ -1106,6 +1160,43 @@ describe("J3PriceChart", () => {
     }
   });
 
+  it("keeps area dates apart as the plot crosses the two-label threshold at double text size", async () => {
+    const advance = 13.245;
+    let resize!: (width: number) => void;
+    vi.stubGlobal("ResizeObserver", class {
+      constructor(private deliver: (entries: Partial<ResizeObserverEntry>[]) => void) {}
+      observe(target: Element) {
+        if (target.matches(".j3-price-chart-canvas")) {
+          resize = (width) => this.deliver([{ target, contentRect: new DOMRect(0, 0, width, 180) }]);
+        } else if (target.matches("text")) {
+          this.deliver([{ target, contentRect: new DOMRect(0, 0, advance * target.textContent!.length, 26) }]);
+        }
+      }
+      disconnect() {}
+    });
+    const wrapper = mount(J3PriceChart, { props: { points: [samplePoints[0], samplePoints[3]], ranges: [] } });
+    try {
+      await nextTick();
+      const dates = () => wrapper.findAll(".j3-price-chart-svg > text");
+      for (const width of [275, 313, 314, 520, 275]) {
+        resize(width);
+        await nextTick();
+        const labels = dates();
+        expect(labels.map((label) => label.text())).toEqual(width < 314 ? ["Dec 14"] : ["Nov 15", "Dec 14"]);
+        if (labels.length === 2) {
+          const [first, last] = labels;
+          const gap = Number(last.attributes("x")) - Number(first.attributes("x"));
+          expect(gap).toBeGreaterThanOrEqual((first.text().length + last.text().length) * advance + 4);
+        }
+      }
+      await wrapper.setProps({ points: [samplePoints[0], { label: "December 14", value: 126480 }] });
+      expect(dates().map((label) => label.text())).toEqual(["Nov 15"]);
+    } finally {
+      wrapper.unmount();
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("resets inspection when a new instrument title reuses the same feed buffer", async () => {
     const points = ref([3.71, 3.72, 3.73]);
     const wrapper = mount(J3PriceChart, { props: { mode: "candlestick", title: "USD / PEN", points: points.value } });
@@ -1141,6 +1232,35 @@ describe("J3PriceChart", () => {
       expect(slider.getAttribute("aria-valuenow")).toBe("1");
     } finally {
       wrapper.unmount();
+    }
+  });
+
+  it("paints a visible hollow interior on a one-pixel lower close in forced colours", () => {
+    const css = readFileSync(path.join(pkgRoot, "src/styles/components/j3pricechart.css"), "utf8");
+    const style = document.createElement("style");
+    // Happy DOM supports forced colours but does not apply cascade layers.
+    style.textContent = css.slice(css.indexOf("@media (forced-colors"), css.lastIndexOf("}"));
+    const device = (window as unknown as import("happy-dom").Window).happyDOM.settings.device;
+    const previous = device.forcedColors;
+    device.forcedColors = "active";
+    document.head.append(style);
+    const wrapper = mount(J3PriceChart, { attachTo: document.body, props: { mode: "candlestick", points: [
+      { open: 7.2412, close: 7.2411, low: 7.19, high: 7.25 },
+      { open: 7.2411, close: 7.2412, low: 7.20, high: 7.26 },
+    ] } });
+    try {
+      const down = wrapper.get(".j3-price-chart-candle--out").element;
+      const up = wrapper.get(".j3-price-chart-candle--in").element;
+      expect([down, up].map((rect) => rect.getAttribute("height"))).toEqual(["1", "1"]);
+      const lower = getComputedStyle(down);
+      expect(lower.getPropertyValue("fill")).not.toBe(getComputedStyle(up).getPropertyValue("fill"));
+      expect(lower.getPropertyValue("paint-order")).toMatch(/^stroke/);
+      expect(parseFloat(lower.getPropertyValue("stroke-width")) / 2).toBeGreaterThanOrEqual(1);
+      expect(lower.getPropertyValue("shape-rendering")).toBe("crispEdges");
+    } finally {
+      wrapper.unmount();
+      style.remove();
+      device.forcedColors = previous;
     }
   });
 
