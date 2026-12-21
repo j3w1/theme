@@ -28,19 +28,29 @@ interface ResolvedRow {
 
 function resolveRow(row: J3GaugeItem): ResolvedRow {
   const rawMax = finiteNumber(row.max);
-  const safeMax = rawMax === null ? 100 : rawMax;
-  const positiveMax = safeMax > 0 ? safeMax : 0;
+  const safeMax = rawMax !== null && rawMax > 0 ? rawMax : 100;
   const val = finiteNumber(row.value);
-  const pct = val === null || positiveMax <= 0 ? 0 : bounded(domainRatio(val, 0, positiveMax) * 100, 100, 0);
+  const clampedVal = val === null ? null : bounded(val, safeMax, 0);
+  const pct =
+    clampedVal === null
+      ? 0
+      : clampedVal >= safeMax
+        ? 100
+        : bounded(domainRatio(clampedVal, 0, safeMax) * 100, 100, 0);
 
   const rawMark = row.marker !== undefined ? row.marker : row.forecast;
   const markVal = finiteNumber(rawMark);
+  const clampedMark = markVal === null ? null : bounded(markVal, safeMax, 0);
   const markPct =
-    markVal !== null && positiveMax > 0 ? bounded(domainRatio(markVal, 0, positiveMax) * 100, 100, 0) : null;
+    clampedMark === null
+      ? null
+      : clampedMark >= safeMax
+        ? 100
+        : bounded(domainRatio(clampedMark, 0, safeMax) * 100, 100, 0);
 
-  const isFull = val !== null && positiveMax > 0 && pct >= 100;
-  const isAhead = val !== null && markPct !== null && pct > markPct && !isFull;
-  const isAtPace = val !== null && markPct !== null && pct === markPct && !isFull;
+  const isFull = clampedVal !== null && (clampedVal >= safeMax || pct >= 100);
+  const isAhead = clampedVal !== null && markPct !== null && pct > markPct && !isFull;
+  const isAtPace = clampedVal !== null && markPct !== null && pct === markPct && !isFull;
 
   const unit = row.unit ?? "%";
   const displayVal = row.valueText || (val === null ? "No data" : withUnit(val, unit));
@@ -61,8 +71,8 @@ function resolveRow(row: J3GaugeItem): ResolvedRow {
   const state: ResolvedRow["state"] =
     val === null ? "empty" : isFull ? "danger" : isAhead ? "ahead" : isAtPace ? "at-pace" : "under-pace";
 
-  const ariaMax = positiveMax > 0 ? positiveMax : 100;
-  const ariaNow = val === null ? 0 : bounded(val, ariaMax, 0);
+  const ariaMax = safeMax;
+  const ariaNow = clampedVal ?? 0;
 
   return {
     label,
@@ -106,9 +116,18 @@ export default /* @__PURE__ */ defineComponent({
     const selectableAttr = computed(() => String(selectable.value));
 
     return () => {
+      const validItems: J3GaugeItem[] = [];
+      if (Array.isArray(props.items)) {
+        for (let i = 0; i < props.items.length; i++) {
+          if (i in props.items && props.items[i] != null) {
+            validItems.push(props.items[i]!);
+          }
+        }
+      }
+
       const sourceRows: readonly J3GaugeItem[] =
-        Array.isArray(props.items) && props.items.length > 0
-          ? props.items
+        validItems.length > 0
+          ? validItems
           : [
               {
                 label: props.label,
@@ -149,17 +168,30 @@ export default /* @__PURE__ */ defineComponent({
           "data-j3-selectable": selectableAttr.value,
         },
         [
-          showPace
-            ? h("div", { class: "j3-gauge-pace", role: "status" }, [
-                h("span", { class: "j3-gauge-pace-glyph", "aria-hidden": "true" }, "⚠"),
-                h("span", warnText || "Ahead of expected pace"),
-              ])
-            : null,
+          h(
+            "div",
+            {
+              class: ["j3-gauge-pace", { "j3-gauge-pace--empty": !showPace }],
+              role: "status",
+            },
+            showPace
+              ? [
+                  h("span", { class: "j3-gauge-pace-glyph", "aria-hidden": "true" }, "⚠"),
+                  h("span", warnText || "Ahead of expected pace"),
+                ]
+              : [],
+          ),
           h(
             "div",
             { class: "j3-gauge-rows" },
-            resolved.map((row, idx) =>
-              h(
+            resolved.map((row, idx) => {
+              const capMaxWidth =
+                row.capAlign === "start"
+                  ? `calc(100% - ${row.capPos}%)`
+                  : row.capAlign === "end"
+                    ? `${row.capPos}%`
+                    : `min(100%, calc(${Math.min(row.capPos, 100 - row.capPos) * 2}% + 10px))`;
+              return h(
                 "div",
                 {
                   key: idx,
@@ -209,7 +241,7 @@ export default /* @__PURE__ */ defineComponent({
                           "small",
                           {
                             class: ["j3-gauge-mark-cap", `j3-gauge-mark-cap--${row.capAlign}`],
-                            style: { left: `${row.capPos}%` },
+                            style: { left: `${row.capPos}%`, maxWidth: capMaxWidth },
                           },
                           row.markerLabel,
                         )
@@ -226,8 +258,8 @@ export default /* @__PURE__ */ defineComponent({
                     ],
                   ),
                 ],
-              ),
-            ),
+              );
+            }),
           ),
         ],
       );

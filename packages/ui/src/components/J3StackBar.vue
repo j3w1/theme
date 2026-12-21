@@ -71,17 +71,23 @@ export default /* @__PURE__ */ defineComponent({
       // Overflow-safe scaling across arbitrary finite numbers (including Number.MAX_VALUE and large arrays).
       let maxPositive = validMax ?? 0;
       let hasPositive = false;
-      const numericValues: number[] = new Array(list.length);
-      const positiveValues: number[] = new Array(list.length);
+      const entries: {
+        readonly item: J3StackBarItem;
+        readonly index: number;
+        readonly numeric: number;
+        readonly positive: number;
+      }[] = [];
 
       for (let i = 0; i < list.length; i++) {
-        const v = finiteValue(list[i]);
-        numericValues[i] = v ?? 0;
-        const pos = v !== null && v > 0 ? v : 0;
-        positiveValues[i] = pos;
-        if (pos > 0) {
+        if (!(i in list) || list[i] == null) continue;
+        const item = list[i]!;
+        const v = finiteValue(item);
+        const numeric = v ?? 0;
+        const positive = v !== null && v > 0 ? v : 0;
+        entries.push({ item, index: i, numeric, positive });
+        if (positive > 0) {
           hasPositive = true;
-          if (pos > maxPositive) maxPositive = pos;
+          if (positive > maxPositive) maxPositive = positive;
         }
       }
 
@@ -112,48 +118,49 @@ export default /* @__PURE__ */ defineComponent({
 
       const scale = maxPositive > 0 ? maxPositive : 1;
       let scaledSum = 0;
-      for (let i = 0; i < positiveValues.length; i++) {
-        scaledSum += positiveValues[i]! / scale;
+      for (let i = 0; i < entries.length; i++) {
+        scaledSum += entries[i]!.positive / scale;
       }
-      const scaledDenom = validMax !== null ? validMax / scale : scaledSum > 0 ? scaledSum : 1;
+      const scaledMax = validMax !== null ? validMax / scale : 0;
+      const scaledDenom = Math.max(scaledSum, scaledMax) || 1;
+      const legendSelectable = props.selectable !== undefined ? selectable.value : undefined;
 
       const summaryParts: string[] = [];
       const segments: VNodeChild[] = [];
       const legendItems: VNodeChild[] = [];
 
-      for (let i = 0; i < list.length; i++) {
-        const item = list[i]!;
-        const color = paintSeries(item, i);
-        const pos = positiveValues[i]!;
-        const displayVal = numericValues[i]!;
+      for (let i = 0; i < entries.length; i++) {
+        const { item, index, numeric: displayVal, positive: pos } = entries[i]!;
+        const color = paintSeries(item, index);
         const pct = pos > 0 && scaledDenom > 0 ? (100 * (pos / scale)) / scaledDenom : 0;
         const textLabel = itemLabel(item);
         const formatted = numberText(displayVal);
-        const seriesIdx = i % 6;
+        const seriesIdx = index % 6;
 
         summaryParts.push(`${textLabel} ${formatted}`);
 
         segments.push(
           h("i", {
-            key: i,
+            key: index,
             class: "j3-stack-bar-seg",
             "data-series": seriesIdx,
             "data-zero": pos <= 0 ? "true" : undefined,
             style: {
-              backgroundColor: color,
+              "--_j3-seg-fill": color,
               width: formatPercent(pct),
             },
           }),
         );
 
         legendItems.push(
-          (slots.legend?.({ item, index: i }) as VNodeChild) ??
+          (slots.legend?.({ item, index }) as VNodeChild) ??
             h(
               J3Button,
               {
-                key: i,
+                key: index,
                 variant: "tertiary",
                 class: "j3-stack-bar-legend-btn",
+                selectable: legendSelectable,
                 onClick: () => emit("select", item),
               },
               {
@@ -161,10 +168,10 @@ export default /* @__PURE__ */ defineComponent({
                   h("i", {
                     class: "j3-stack-bar-dot",
                     "data-series": seriesIdx,
-                    style: { backgroundColor: color },
+                    style: { "--_j3-seg-fill": color },
                     "aria-hidden": "true",
                   }),
-                  `${textLabel} ${formatted}`,
+                  h("span", { class: "j3-stack-bar-legend-text" }, `${textLabel} ${formatted}`),
                 ],
               },
             ),

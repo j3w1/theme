@@ -1,6 +1,7 @@
 <script lang="ts">
 import { computed, defineComponent, h, type PropType } from "vue";
 import { useSelectable, type J3Selectable } from "../config";
+import { finiteValue } from "../primitives/charts";
 import J3Chart from "./J3Chart.vue";
 import J3Gauge from "./J3Gauge.vue";
 import type { J3ChartItem } from "../metadata/charts";
@@ -21,7 +22,13 @@ export default /* @__PURE__ */ defineComponent({
     const selectableAttr = computed(() => String(selectable.value));
 
     return () => {
-      const samples = Array.isArray(props.items) ? props.items : [];
+      const rawItems = Array.isArray(props.items) ? props.items : [];
+      const samples: J3ChartItem[] = Array.from({ length: rawItems.length }, (_, i) =>
+        i in rawItems && rawItems[i] !== undefined ? rawItems[i]! : null,
+      );
+      const hasFiniteSample = samples.some((item) => finiteValue(item) !== null);
+      const sampleLabel = samples.length === 7 ? "Last 7 samples" : `Last ${samples.length} samples`;
+
       return h(
         "div",
         {
@@ -37,12 +44,13 @@ export default /* @__PURE__ */ defineComponent({
             unit: " ms",
             selectable: selectable.value,
           }),
-          samples.length > 0
+          hasFiniteSample
             ? h(J3Chart, {
                 type: "sparkline",
                 compact: true,
                 items: samples,
-                label: "Last 7 samples",
+                label: sampleLabel,
+                unit: " ms",
                 selectable: selectable.value,
               })
             : null,

@@ -156,7 +156,8 @@ const requiredTokens = {
   J3StackBar: [
     "--v5-size-gap", "--v5-size-space-4", "--v5-size-space-12", "--color-v5-text", "--color-v5-raised", "--color-v5-money-label",
     "--color-v5-data-rule", "--color-v5-subtle", "--color-v5-accent", "--color-v5-gold", "--color-v5-green", "--color-v5-violet",
-    "--color-v5-bright", "--v5-type-mono", "--v5-type-font-panel", "--v5-type-font-caption",
+    "--color-v5-bright", "--color-v5-money-out-fill", "--v5-type-mono", "--v5-type-font-panel", "--v5-type-font-caption",
+    "--v5-type-leading-reading",
   ], // C3 row 17
   J3Gauge: [
     "--v5-size-space-2", "--v5-size-space-6", "--v5-size-space-10", "--v5-size-space-16", "--v5-size-space-20",

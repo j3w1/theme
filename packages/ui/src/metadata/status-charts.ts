@@ -18,6 +18,7 @@ export const STACK_BAR_RUNTIME_TOKENS = [
   "--color-v5-heading",
   "--color-v5-money-in",
   "--color-v5-money-out",
+  "--color-v5-money-out-fill",
 ] as const;
 
 export interface J3StackBarItemObject {

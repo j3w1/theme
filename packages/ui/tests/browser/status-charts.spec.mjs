@@ -44,6 +44,7 @@ test(
 
     // J3StackBar populated
     const sbPop = root.locator("#sb-populated");
+    await expect(sbPop).toHaveCSS("line-height", "20.8px");
     expect(await styleOf(sbPop.locator(".j3-stack-bar-track"), ["display", "height", "gap", "background-color", "border-top-left-radius"])).toEqual({
       display: "flex",
       height: "14px",
@@ -76,6 +77,7 @@ test(
 
     // J3Gauge under pace, at pace, ahead of pace, 100% danger
     const gaugeUnder = root.locator("#gauge-under");
+    await expect(gaugeUnder).toHaveCSS("line-height", "19.2px");
     expect(await styleOf(gaugeUnder.locator(".j3-gauge-track"), ["height", "background-color", "border-top-left-radius"])).toEqual({
       height: "6px",
       "background-color": V138.track,
@@ -121,6 +123,34 @@ test(
     const sparkBox = await latency.locator('[data-j3-cmp="J3Chart"]').boundingBox();
     expect(sparkBox.width).toBe(170);
     expect(sparkBox.height).toBe(66);
+
+    // Verify exact v1.38 resting parity dimensions in the parity holder geometries
+    const parityDims = await page.evaluate(() => {
+      const measure = (id, css) => {
+        const el = document.getElementById(id);
+        const parent = el.parentElement;
+        const next = el.nextSibling;
+        const holder = document.createElement("div");
+        holder.style.cssText = css;
+        parent.appendChild(holder);
+        holder.appendChild(el);
+        const rect = el.getBoundingClientRect();
+        parent.insertBefore(el, next);
+        holder.remove();
+        return { width: rect.width, height: rect.height };
+      };
+      return {
+        sbPop: measure("sb-populated", "position:absolute;display:grid;grid-template-columns:minmax(0,1fr);align-items:start;width:359px"),
+        sbEmpty: measure("sb-empty", "position:absolute;display:grid;grid-template-columns:minmax(0,1fr);align-items:start;width:359px"),
+        gaugeUnder: measure("gauge-under", "position:absolute;display:grid;grid-template-columns:minmax(0,1fr);align-items:start;width:359px"),
+        latency: measure("latency-full", "position:absolute;display:flex;align-items:flex-start"),
+      };
+    });
+    expect(parityDims.sbPop.width).toBe(359);
+    expect([74.796875, 106.796875]).toContain(parityDims.sbPop.height);
+    expect(parityDims.sbEmpty).toEqual({ width: 359, height: 61.1875 });
+    expect(parityDims.gaugeUnder.width).toBe(359);
+    expect(parityDims.latency).toEqual({ width: 178, height: 102 });
   },
 );
 
@@ -215,7 +245,23 @@ test(
     });
     expect(gaugeBarBelow).toBe(true);
 
-    // 200% text scaling at 1440 px and 412 px
+    // Normal resting J3StackBar legend buttons keep exact single-line 24 px height at 1440 px 100% scale (a2.8)
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const normalLegendHeight = await root.locator("#sb-populated .j3-stack-bar-legend > .j3-button").first().evaluate((el) => el.getBoundingClientRect().height);
+    expect(normalLegendHeight).toBe(24);
+
+    // Stacked J3Gauge rows with wildly different readings ('5%' vs '9,999,999%') share aligned bar edges (a2.7)
+    const stackedBarEdges = await root.locator("#gauge-stacked-mixed .j3-gauge-track").evaluateAll((tracks) =>
+      tracks.map((el) => {
+        const r = el.getBoundingClientRect();
+        return { left: r.left, right: r.right, width: r.width };
+      }),
+    );
+    expect(stackedBarEdges).toHaveLength(2);
+    expect(Math.abs(stackedBarEdges[0].left - stackedBarEdges[1].left)).toBeLessThanOrEqual(0.5);
+    expect(Math.abs(stackedBarEdges[0].right - stackedBarEdges[1].right)).toBeLessThanOrEqual(0.5);
+
+    // 200% text scaling at 1440 px and 412 px (a2.6, a2.8)
     await page.evaluate(() => {
       document.documentElement.style.fontSize = "32px";
     });
@@ -223,16 +269,83 @@ test(
       await page.setViewportSize({ width, height: 900 });
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect(overflow, `overflow at ${width}px 200% text`).toBeLessThanOrEqual(0);
+
+      // Long valueText stays inside J3Gauge bounds (a2.6)
+      const longValBounds = await root.locator("#gauge-long-val").evaluate((el) => {
+        const g = el.getBoundingClientRect();
+        const v = el.querySelector(".j3-gauge-val").getBoundingClientRect();
+        return { gLeft: g.left, gRight: g.right, vLeft: v.left, vRight: v.right };
+      });
+      expect(longValBounds.vLeft, `long valueText left at ${width}px 200%`).toBeGreaterThanOrEqual(longValBounds.gLeft - 1);
+      expect(longValBounds.vRight, `long valueText right at ${width}px 200%`).toBeLessThanOrEqual(longValBounds.gRight + 1);
+
+      // End-aligned long markerLabel stays within bar bounds [0, 100%] (a2.6)
+      const endCapBounds = await root.locator("#gauge-end-cap").evaluate((el) => {
+        const bar = el.querySelector(".j3-gauge-bar-col").getBoundingClientRect();
+        const cap = el.querySelector(".j3-gauge-mark-cap").getBoundingClientRect();
+        return { barLeft: bar.left, barRight: bar.right, capLeft: cap.left, capRight: cap.right };
+      });
+      expect(endCapBounds.capLeft, `end markerLabel left at ${width}px 200%`).toBeGreaterThanOrEqual(endCapBounds.barLeft - 1);
+      expect(endCapBounds.capRight, `end markerLabel right at ${width}px 200%`).toBeLessThanOrEqual(endCapBounds.barRight + 1);
     }
+
+    // Long legend label wraps and keeps label + value visible inside bounds at 412 px / 200% (a2.8)
+    const longLegendCheck = await root.locator("#sb-long-legend").evaluate((el) => {
+      const sb = el.getBoundingClientRect();
+      const btn = el.querySelector(".j3-stack-bar-legend > .j3-button");
+      const r = btn.getBoundingClientRect();
+      return {
+        sbRight: sb.right,
+        btnRight: r.right,
+        btnHeight: r.height,
+        scrollWidth: btn.scrollWidth,
+        clientWidth: btn.clientWidth,
+        text: btn.textContent,
+      };
+    });
+    expect(longLegendCheck.btnRight).toBeLessThanOrEqual(longLegendCheck.sbRight + 1);
+    expect(longLegendCheck.scrollWidth).toBeLessThanOrEqual(longLegendCheck.clientWidth + 1);
+    expect(longLegendCheck.btnHeight).toBeGreaterThan(26);
+    expect(longLegendCheck.text).toContain("Enterprise compliance archive storage bucket snapshots");
+    expect(longLegendCheck.text).toContain("48");
+
     await page.evaluate(() => {
       document.documentElement.style.fontSize = "";
     });
     await page.setViewportSize({ width: 1440, height: 900 });
 
-    // Forced colors active
+    // Forced colors active (a2.9, a2.10)
     await page.emulateMedia({ forcedColors: "active" });
     await expect(root.locator("#sb-populated .j3-stack-bar-track")).toHaveCSS("border-top-width", "1px");
     await expect(root.locator("#gauge-under .j3-gauge-track")).toHaveCSS("border-top-width", "1px");
+
+    const forcedStackBar = await root.locator("#sb-populated").evaluate((el) => {
+      const segs = [...el.querySelectorAll(".j3-stack-bar-seg")].map((n) => {
+        const s = getComputedStyle(n);
+        return { series: n.getAttribute("data-series"), bg: s.backgroundColor, img: s.backgroundImage };
+      });
+      const dots = [...el.querySelectorAll(".j3-stack-bar-dot")].map((n) => {
+        const s = getComputedStyle(n);
+        return { series: n.getAttribute("data-series"), bg: s.backgroundColor, img: s.backgroundImage };
+      });
+      return { segs, dots };
+    });
+    expect(forcedStackBar.segs[0].bg).not.toBe(V138.accent);
+    expect(forcedStackBar.dots[0].bg).toBe(forcedStackBar.segs[0].bg);
+    for (const idx of [1, 2, 3]) {
+      expect(forcedStackBar.segs[idx].img).toContain("repeating-linear-gradient");
+      expect(forcedStackBar.dots[idx].img).toBe(forcedStackBar.segs[idx].img);
+    }
+
+    const forcedGaugeFills = await root.evaluate(() => {
+      const under = getComputedStyle(document.querySelector("#gauge-under .j3-gauge-fill")).backgroundColor;
+      const full = getComputedStyle(document.querySelector("#gauge-full .j3-gauge-fill")).backgroundColor;
+      return { under, full };
+    });
+    expect(forcedGaugeFills.under).not.toBe(V138.accent);
+    expect(forcedGaugeFills.full).not.toBe(V138.danger);
+    expect(forcedGaugeFills.full).toBe(forcedGaugeFills.under);
+
     await page.emulateMedia({ forcedColors: "none" });
 
     // Axe-core accessibility & contrast audit

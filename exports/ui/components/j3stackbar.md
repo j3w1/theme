@@ -90,19 +90,24 @@ Import from `@j3w1/ui`.
 - `--color-v5-money-in`
 - `--color-v5-money-label`
 - `--color-v5-money-out`
+- `--color-v5-money-out-fill`
 - `--color-v5-muted`
 - `--color-v5-raised`
 - `--color-v5-rose`
 - `--color-v5-subtle`
 - `--color-v5-text`
 - `--color-v5-violet`
+- `--density-control-height`
 - `--font-weight-bold`
 - `--font-weight-regular`
+- `--v5-size-control-height`
 - `--v5-size-gap`
+- `--v5-size-hair`
 - `--v5-size-space-12`
 - `--v5-size-space-4`
 - `--v5-type-font-caption`
 - `--v5-type-font-panel`
+- `--v5-type-leading-reading`
 - `--v5-type-mono`
 
 ## Related

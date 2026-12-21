@@ -113,6 +113,39 @@ createApp(() =>
         value: 92,
         max: 500,
       }),
+      // Layout & reflow regression specimens (a2.6, a2.7, a2.8)
+      h(J3Gauge, {
+        id: "gauge-long-val",
+        label: "Request throughput",
+        caption: "Rolling window",
+        value: 64,
+        max: 100,
+        valueText: "999,999,999,999 / 1,000,000,000,000 requests per minute",
+      }),
+      h(J3Gauge, {
+        id: "gauge-end-cap",
+        label: "Monthly quota",
+        caption: "Resets monthly",
+        value: 72,
+        max: 100,
+        marker: 92,
+        markerLabel: "Projected monthly enterprise budget threshold limit",
+      }),
+      h(J3Gauge, {
+        id: "gauge-stacked-mixed",
+        items: [
+          { label: "Short reading", caption: "Daily", value: 5, max: 100 },
+          { label: "Wide reading", caption: "Daily", value: 50, max: 100, valueText: "9,999,999%" },
+        ],
+      }),
+      h(J3StackBar, {
+        id: "sb-long-legend",
+        label: "Long legend allocation",
+        items: [
+          { label: "Enterprise compliance archive storage bucket snapshots", value: 48 },
+          { label: "Realtime telemetry indices", value: 52 },
+        ],
+      }),
     ]),
   ),
 )

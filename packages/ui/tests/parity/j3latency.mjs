@@ -17,7 +17,6 @@ export default {
       max: 500,
       items: [122, 135, 181, 115, 152, 142, 148],
     },
-    width: "container",
   },
   parts: {
     root: ":scope",

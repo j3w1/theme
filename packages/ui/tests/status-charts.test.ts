@@ -34,14 +34,20 @@ describe("J3StackBar", () => {
     const segs = wrapper.findAll(".j3-stack-bar-seg");
     expect(segs).toHaveLength(4);
     expect(segs[0]!.attributes("style")).toContain("width: 48%");
-    expect(segs[0]!.attributes("style")).toContain("var(--color-v5-accent)");
+    expect(segs[0]!.attributes("style")).toContain("--_j3-seg-fill: var(--color-v5-accent)");
+    expect(segs[0]!.attributes("style")).not.toContain("background-color");
     expect(segs[1]!.attributes("style")).toContain("width: 26%");
-    expect(segs[1]!.attributes("style")).toContain("var(--color-v5-gold)");
+    expect(segs[1]!.attributes("style")).toContain("--_j3-seg-fill: var(--color-v5-gold)");
     expect(segs[2]!.attributes("style")).toContain("width: 16%");
-    expect(segs[2]!.attributes("style")).toContain("var(--color-v5-green)");
+    expect(segs[2]!.attributes("style")).toContain("--_j3-seg-fill: var(--color-v5-green)");
     expect(segs[3]!.attributes("style")).toContain("width: 10%");
-    expect(segs[3]!.attributes("style")).toContain("var(--color-v5-violet)");
+    expect(segs[3]!.attributes("style")).toContain("--_j3-seg-fill: var(--color-v5-violet)");
     expect(segs.map((s) => s.attributes("data-series"))).toEqual(["0", "1", "2", "3"]);
+
+    const dots = wrapper.findAll(".j3-stack-bar-dot");
+    expect(dots).toHaveLength(4);
+    expect(dots[0]!.attributes("style")).toContain("--_j3-seg-fill: var(--color-v5-accent)");
+    expect(dots[0]!.attributes("style")).not.toContain("background-color");
 
     const buttons = wrapper.findAll(".j3-stack-bar-legend button.j3-button");
     expect(buttons).toHaveLength(4);
@@ -153,6 +159,65 @@ describe("J3StackBar", () => {
     expect(largeWrap.findAll(".j3-stack-bar-seg")).toHaveLength(10_000);
     largeWrap.unmount();
   });
+
+  it("skips sparse holes without phantom legend buttons, scales over-capacity totals proportionally, forwards selectable, and supports direction='out' (a2.3, a2.5, a2.11, a2.13)", async () => {
+    // a2.3: sparse array holes skipped while preserving source index
+    const sparse = new Array<J3StackBarItem>(2);
+    sparse[1] = { label: "Photos", value: 15, direction: "out" };
+    const sparseWrap = mount(J3StackBar, {
+      props: { label: "Sparse", items: sparse, selectable: false },
+    });
+    const sparseSegs = sparseWrap.findAll(".j3-stack-bar-seg");
+    expect(sparseSegs).toHaveLength(1);
+    expect(sparseSegs[0]!.attributes("data-series")).toBe("1");
+    expect(sparseSegs[0]!.attributes("style")).toContain("--_j3-seg-fill: var(--color-v5-money-out-fill)");
+    const sparseBtns = sparseWrap.findAll(".j3-stack-bar-legend button.j3-button");
+    expect(sparseBtns).toHaveLength(1);
+    expect(sparseBtns[0]!.text()).toContain("Photos 15");
+    expect(sparseBtns[0]!.attributes("data-j3-selectable")).toBe("false");
+    await sparseBtns[0]!.trigger("click");
+    expect(sparseWrap.emitted("select")).toEqual([[sparse[1]]]);
+
+    const sparseSlotWrap = mount(J3StackBar, {
+      props: { items: sparse },
+      slots: {
+        legend: ({ item, index }) => h("span", { class: "slot-entry" }, `${index}:${typeof item === "number" ? item : item.label}`),
+      },
+    });
+    expect(sparseSlotWrap.findAll(".slot-entry").map((n) => n.text())).toEqual(["1:Photos"]);
+
+    const sparseSsr = await renderToString(
+      createSSRApp(() => h(J3Provider, null, () => h(J3StackBar, { label: "Sparse", items: sparse }))).use(UI),
+    );
+    expect(sparseSsr).toContain("Photos 15");
+    expect(sparseSsr).not.toContain(">0<");
+
+    // a2.5: over-capacity items preserve proportional 2:1 ratio and extreme overflow stays 100%
+    const over = mount(J3StackBar, {
+      props: { items: [200, 100], max: 100 },
+    });
+    const overSegs = over.findAll(".j3-stack-bar-seg");
+    expect(overSegs).toHaveLength(2);
+    expect(overSegs[0]!.attributes("style")).toContain("width: 66.6667%");
+    expect(overSegs[1]!.attributes("style")).toContain("width: 33.3333%");
+
+    const overflowBar = mount(J3StackBar, {
+      props: { items: [1e308], max: 1 },
+    });
+    expect(overflowBar.find(".j3-stack-bar-seg").attributes("style")).toContain("width: 100%");
+
+    const overSsr = await renderToString(
+      createSSRApp(() =>
+        h(J3Provider, null, () => [
+          h(J3StackBar, { items: [200, 100], max: 100 }),
+          h(J3StackBar, { items: [1e308], max: 1 }),
+        ]),
+      ).use(UI),
+    );
+    expect(overSsr).toContain("width:66.6667%");
+    expect(overSsr).toContain("width:33.3333%");
+    expect(overSsr).toContain("width:100%");
+  });
 });
 
 describe("J3Gauge", () => {
@@ -161,7 +226,9 @@ describe("J3Gauge", () => {
       props: { label: "Disk storage", caption: "Resets monthly", value: 48, max: 100, marker: 70, markerLabel: "Limit" },
     });
     expect(under.attributes("data-j3-cmp")).toBe("J3Gauge");
-    expect(under.find(".j3-gauge-pace").exists()).toBe(false);
+    expect(under.find(".j3-gauge-pace").attributes("role")).toBe("status");
+    expect(under.find(".j3-gauge-pace").classes()).toContain("j3-gauge-pace--empty");
+    expect(under.find(".j3-gauge-pace").text()).toBe("");
     expect(under.find(".j3-gauge-row").attributes("data-gauge-state")).toBe("under-pace");
     expect(under.find(".j3-gauge-fill").attributes("style")).toContain("width: 48%");
     expect(under.find(".j3-gauge-marker").attributes("style")).toContain("left: 70%");
@@ -175,7 +242,8 @@ describe("J3Gauge", () => {
     const atPace = mount(J3Gauge, {
       props: { label: "Worker quota", caption: "Resets Thu 04:00", value: 71, max: 100, marker: 71, markerLabel: "Now · day 5 of 7" },
     });
-    expect(atPace.find(".j3-gauge-pace").exists()).toBe(false);
+    expect(atPace.find(".j3-gauge-pace").classes()).toContain("j3-gauge-pace--empty");
+    expect(atPace.find(".j3-gauge-pace").text()).toBe("");
     expect(atPace.find(".j3-gauge-row").attributes("data-gauge-state")).toBe("at-pace");
 
     const ahead = mount(J3Gauge, {
@@ -191,6 +259,7 @@ describe("J3Gauge", () => {
     });
     const pace = ahead.find(".j3-gauge-pace");
     expect(pace.exists()).toBe(true);
+    expect(pace.classes()).not.toContain("j3-gauge-pace--empty");
     expect(pace.attributes("role")).toBe("status");
     expect(pace.text()).toContain("⚠");
     expect(pace.text()).toContain("At this pace it runs out Wed 22:00");
@@ -199,7 +268,8 @@ describe("J3Gauge", () => {
     const full = mount(J3Gauge, {
       props: { label: "Export cap", caption: "Limit reached", value: 100, max: 100, marker: 85 },
     });
-    expect(full.find(".j3-gauge-pace").exists()).toBe(false);
+    expect(full.find(".j3-gauge-pace").classes()).toContain("j3-gauge-pace--empty");
+    expect(full.find(".j3-gauge-pace").text()).toBe("");
     expect(full.find(".j3-gauge-row").classes()).toContain("j3-gauge-row--danger");
     expect(full.find(".j3-gauge-val").classes()).toContain("j3-gauge-val--danger");
     expect(full.find(".j3-gauge-x").text()).toContain("✕");
@@ -245,15 +315,69 @@ describe("J3Gauge", () => {
     expect(rows[4]!.find(".j3-gauge-val").text()).toContain("150 / 100");
     expect(rows[4]!.find('[role="meter"]').attributes("aria-valuenow")).toBe("100");
 
-    // NaN / Infinity and zero max stay safe without NaN%
+    // NaN / Infinity stay safe and zero max resolves consistently to positive domain 100 (a2.4)
     expect(rows[5]!.find(".j3-gauge-fill").attributes("style")).toContain("width: 0%");
     expect(rows[5]!.find(".j3-gauge-val").text()).toBe("No data");
-    expect(rows[6]!.find(".j3-gauge-fill").attributes("style")).toContain("width: 0%");
+    expect(rows[6]!.find(".j3-gauge-fill").attributes("style")).toContain("width: 10%");
+    expect(rows[6]!.find('[role="meter"]').attributes("aria-valuemax")).toBe("100");
+    expect(rows[6]!.find('[role="meter"]').attributes("aria-valuenow")).toBe("10");
+    expect(rows[6]!.find('[role="meter"]').attributes("aria-valuetext")).toBe("10% of 100%");
 
-    // Reactive update
+    // Reactive update & live-region population (a2.15)
     await wrapper.setProps({ items: undefined, label: "Live", value: 20, max: 100, marker: 50 });
     expect(wrapper.classes()).not.toContain("j3-gauge--stacked");
     expect(wrapper.find(".j3-gauge-val").text()).toBe("20%");
+    expect(wrapper.find(".j3-gauge-pace").text()).toBe("");
+    await wrapper.setProps({ value: 65 });
+    expect(wrapper.find(".j3-gauge-pace").text()).toContain("Ahead of expected pace");
+  });
+
+  it("skips sparse holes, falls back cleanly when no valid rows remain, and keeps domain/overflow math consistent (a2.1, a2.4)", async () => {
+    // a2.1: sparse items with a hole
+    const sparse = new Array<J3GaugeItem>(2);
+    sparse[1] = { label: "Disk", value: 10 };
+    const sparseWrap = mount(J3Gauge, { props: { items: sparse } });
+    expect(sparseWrap.findAll(".j3-gauge-row")).toHaveLength(1);
+    expect(sparseWrap.find(".j3-gauge-label").text()).toBe("Disk");
+    expect(sparseWrap.find(".j3-gauge-val").text()).toBe("10%");
+
+    // a2.1: all-hole sparse array falls back to single-row view
+    const allHoles = new Array<J3GaugeItem>(2);
+    const fallbackWrap = mount(J3Gauge, { props: { items: allHoles, label: "Fallback", value: 42 } });
+    expect(fallbackWrap.findAll(".j3-gauge-row")).toHaveLength(1);
+    expect(fallbackWrap.find(".j3-gauge-label").text()).toBe("Fallback");
+    expect(fallbackWrap.find(".j3-gauge-val").text()).toBe("42%");
+
+    // a2.4: invalid max=0 and float overflow value=1e308, max=1, marker=1e308
+    const zeroMax = mount(J3Gauge, { props: { value: 10, max: 0 } });
+    const zeroMeter = zeroMax.find('[role="meter"]');
+    expect(zeroMeter.attributes("aria-valuemax")).toBe("100");
+    expect(zeroMeter.attributes("aria-valuenow")).toBe("10");
+    expect(zeroMeter.attributes("aria-valuetext")).toBe("10% of 100%");
+    expect(zeroMax.find(".j3-gauge-fill").attributes("style")).toContain("width: 10%");
+
+    const extreme = mount(J3Gauge, { props: { value: 1e308, max: 1, marker: 1e308 } });
+    expect(extreme.find(".j3-gauge-row").attributes("data-gauge-state")).toBe("danger");
+    expect(extreme.find(".j3-gauge-row").classes()).toContain("j3-gauge-row--danger");
+    expect(extreme.find(".j3-gauge-fill").attributes("style")).toContain("width: 100%");
+    expect(extreme.find(".j3-gauge-marker").attributes("style")).toContain("left: 100%");
+    expect(extreme.find('[role="meter"]').attributes("aria-valuemax")).toBe("1");
+    expect(extreme.find('[role="meter"]').attributes("aria-valuenow")).toBe("1");
+
+    const ssrHtml = await renderToString(
+      createSSRApp(() =>
+        h(J3Provider, null, () => [
+          h(J3Gauge, { items: sparse }),
+          h(J3Gauge, { value: 10, max: 0 }),
+          h(J3Gauge, { value: 1e308, max: 1, marker: 1e308 }),
+        ]),
+      ).use(UI),
+    );
+    expect(ssrHtml).toContain("Disk");
+    expect(ssrHtml).toContain('aria-valuetext="10% of 100%"');
+    expect(ssrHtml).toContain('data-gauge-state="danger"');
+    expect(ssrHtml).toContain("width:100%");
+    expect(ssrHtml).toContain("left:100%");
   });
 });
 
@@ -282,13 +406,13 @@ describe("J3Latency", () => {
     expect(spark.classes()).toContain("j3-chart--compact");
     expect(spark.attributes("data-j3-selectable")).toBe("false");
 
-    // Keyboard interaction on the inner sparkline slider works
+    // Keyboard interaction on the inner sparkline slider works (with ms unit, a2.14)
     const slider = spark.find('svg.j3-point[role="slider"]');
     expect(slider.exists()).toBe(true);
     expect(slider.attributes("aria-label")).toBe("Last 7 samples");
     await slider.trigger("focus");
     await slider.trigger("keydown", { key: "ArrowRight" });
-    expect(spark.find("figcaption output").text()).toContain("135");
+    expect(spark.find("figcaption output").text()).toContain("135 ms");
 
     // Reactive removal of items hides the sparkline cleanly
     await wrapper.setProps({ items: [], label: undefined, value: null });
@@ -297,12 +421,35 @@ describe("J3Latency", () => {
     expect(wrapper.find(".j3-gauge-val").text()).toBe("No data");
   });
 
-  it("handles edge inputs (0, negative, NaN, Infinity) cleanly", () => {
+  it("handles edge inputs (0, negative, NaN, Infinity), sparse items, dynamic counts, and all-non-finite suppression (a2.2, a2.14)", async () => {
     const wrapper = mount(J3Latency, {
       props: { value: Number.NaN, max: -10, items: [0, -5, Number.NaN, Number.POSITIVE_INFINITY, 120] },
     });
     expect(wrapper.find(".j3-gauge-val").text()).toBe("No data");
     expect(wrapper.find('[data-j3-cmp="J3Chart"]').exists()).toBe(true);
+    expect(wrapper.find('svg.j3-point[role="slider"]').attributes("aria-label")).toBe("Last 5 samples");
+
+    // a2.14: all non-finite entries suppress the interactive slider
+    const nonFinite = mount(J3Latency, {
+      props: { value: 90, items: [Number.NaN, Number.POSITIVE_INFINITY, null] },
+    });
+    expect(nonFinite.find('[data-j3-cmp="J3Chart"]').exists()).toBe(false);
+
+    // a2.2: sparse array densified cleanly for both mount and SSR
+    const sparse = new Array<number>(2);
+    sparse[1] = 70;
+    const sparseWrap = mount(J3Latency, {
+      props: { label: "Sparse API", value: 70, items: sparse },
+    });
+    expect(sparseWrap.find('[data-j3-cmp="J3Chart"]').exists()).toBe(true);
+    expect(sparseWrap.find('svg.j3-point[role="slider"]').attributes("aria-label")).toBe("Last 2 samples");
+
+    const sparseSsr = await renderToString(
+      createSSRApp(() => h(J3Provider, null, () => h(J3Latency, { label: "Sparse API", value: 70, items: sparse }))).use(UI),
+    );
+    expect(sparseSsr).toContain('data-j3-cmp="J3Latency"');
+    expect(sparseSsr).toContain('data-j3-cmp="J3Chart"');
+    expect(sparseSsr).toContain("Last 2 samples");
   });
 });
 

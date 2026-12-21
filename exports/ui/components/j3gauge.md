@@ -95,6 +95,7 @@ Import from `@j3w1/ui`.
 - `--v5-size-space-6`
 - `--v5-type-font-caption`
 - `--v5-type-font-panel`
+- `--v5-type-leading-reading`
 - `--v5-type-mono`
 
 ## Related
