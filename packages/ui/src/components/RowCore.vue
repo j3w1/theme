@@ -111,9 +111,10 @@ export default /* @__PURE__ */ defineComponent({
     let tabDirection: "forward" | "backward" | null = null;
     let pendingTabEvent: KeyboardEvent | null = null;
     let tabDirectionTimer: ReturnType<typeof setTimeout> | null = null;
-    type SavedVisibility = { value: string; priority: string; hadStyleAttr: boolean };
-    const hiddenForTab = new Map<HTMLElement | SVGElement, SavedVisibility>();
+    const hiddenForTab = new Set<Element>();
     let restoreVisibilityTimer: ReturnType<typeof setTimeout> | null = null;
+    let shadowTabHideRoot: ShadowRoot | null = null;
+    let shadowTabHideSheet: CSSStyleSheet | null = null;
 
     const MAX_SYNC_PASSES = 8;
     const MAX_MICROTASK_STREAK = 4;
@@ -127,24 +128,20 @@ export default /* @__PURE__ */ defineComponent({
         clearTimeout(restoreVisibilityTimer);
         restoreVisibilityTimer = null;
       }
-      if (hiddenForTab.size === 0) return;
-      for (const [el, saved] of hiddenForTab) {
-        if (
-          el.style.getPropertyValue("visibility") !== "hidden" ||
-          el.style.getPropertyPriority("visibility") !== "important"
-        ) {
-          continue;
-        }
-        if (saved.value) {
-          el.style.setProperty("visibility", saved.value, saved.priority);
-        } else {
-          el.style.removeProperty("visibility");
-          if (!saved.hadStyleAttr && el.getAttribute("style") === "") {
-            el.removeAttribute("style");
+      if (hiddenForTab.size > 0) {
+        for (const el of hiddenForTab) {
+          if (el.getAttribute("data-j3-tab-hide") === "1") {
+            el.removeAttribute("data-j3-tab-hide");
           }
         }
+        hiddenForTab.clear();
       }
-      hiddenForTab.clear();
+      if (shadowTabHideRoot && shadowTabHideSheet) {
+        shadowTabHideRoot.adoptedStyleSheets = shadowTabHideRoot.adoptedStyleSheets.filter(
+          (sheet) => sheet !== shadowTabHideSheet,
+        );
+        shadowTabHideRoot = null;
+      }
     }
 
     function hideRestoringTargetsForNativeTab(root: HTMLElement): void {
@@ -160,21 +157,39 @@ export default /* @__PURE__ */ defineComponent({
       }
       for (const el of candidates) {
         if (active instanceof Element && (active === el || el.contains(active))) continue;
-        const styleEl = el as HTMLElement | SVGElement;
-        if (!styleEl.style || typeof styleEl.style.setProperty !== "function") continue;
-        const prevValue = styleEl.style.getPropertyValue("visibility");
-        const prevPriority = styleEl.style.getPropertyPriority("visibility");
-        if (!hiddenForTab.has(styleEl)) {
-          if (prevValue === "hidden" && prevPriority === "important") continue;
-          hiddenForTab.set(styleEl, {
-            value: prevValue,
-            priority: prevPriority,
-            hadStyleAttr: styleEl.hasAttribute("style"),
-          });
+        if (!hiddenForTab.has(el)) {
+          if (el.hasAttribute("data-j3-tab-hide")) continue;
+          hiddenForTab.add(el);
         }
-        styleEl.style.setProperty("visibility", "hidden", "important");
+        el.setAttribute("data-j3-tab-hide", "1");
       }
       if (hiddenForTab.size > 0) {
+        if (
+          typeof ShadowRoot !== "undefined" &&
+          rootNode instanceof ShadowRoot &&
+          "adoptedStyleSheets" in rootNode &&
+          typeof CSSStyleSheet === "function"
+        ) {
+          if (shadowTabHideRoot && shadowTabHideRoot !== rootNode && shadowTabHideSheet) {
+            shadowTabHideRoot.adoptedStyleSheets = shadowTabHideRoot.adoptedStyleSheets.filter(
+              (sheet) => sheet !== shadowTabHideSheet,
+            );
+            shadowTabHideRoot = null;
+          }
+          if (!shadowTabHideSheet) {
+            try {
+              const sheet = new CSSStyleSheet();
+              sheet.replaceSync('@layer j3.tab-hide { [data-j3-tab-hide="1"] { visibility: hidden !important; } }');
+              shadowTabHideSheet = sheet;
+            } catch {
+              shadowTabHideSheet = null;
+            }
+          }
+          if (shadowTabHideSheet && !rootNode.adoptedStyleSheets.includes(shadowTabHideSheet)) {
+            rootNode.adoptedStyleSheets = [...rootNode.adoptedStyleSheets, shadowTabHideSheet];
+            shadowTabHideRoot = rootNode;
+          }
+        }
         if (restoreVisibilityTimer !== null) clearTimeout(restoreVisibilityTimer);
         restoreVisibilityTimer = setTimeout(() => {
           restoreVisibilityTimer = null;
@@ -193,6 +208,9 @@ export default /* @__PURE__ */ defineComponent({
     }
 
     function onDocumentKeydown(event: KeyboardEvent): void {
+      if (pendingTabEvent !== null && pendingTabEvent !== event && pendingTabEvent.eventPhase !== 0) {
+        return;
+      }
       restoreTabHiddenVisibility();
       if (event.key === "Tab" && !event.altKey && !event.ctrlKey && !event.metaKey && !event.defaultPrevented) {
         tabDirection = event.shiftKey ? "backward" : "forward";
@@ -211,6 +229,7 @@ export default /* @__PURE__ */ defineComponent({
               queueMicrotask(() => {
                 if (pendingTabEvent === event && event.defaultPrevented) {
                   restoreTabHiddenVisibility();
+                  clearTabDirection();
                 }
               });
             }
@@ -223,8 +242,14 @@ export default /* @__PURE__ */ defineComponent({
 
     function onTabKeydownBubble(event: KeyboardEvent): void {
       if (event.key !== "Tab") return;
+      if (pendingTabEvent !== null && pendingTabEvent !== event && pendingTabEvent.eventPhase !== 0) {
+        return;
+      }
       if (event.defaultPrevented) {
         restoreTabHiddenVisibility();
+        if (pendingTabEvent === event) {
+          clearTabDirection();
+        }
       }
     }
 
@@ -236,6 +261,9 @@ export default /* @__PURE__ */ defineComponent({
     }
 
     function onKeyupRestoreCapture(): void {
+      if (pendingTabEvent !== null && pendingTabEvent.eventPhase !== 0 && !pendingTabEvent.defaultPrevented) {
+        return;
+      }
       restoreTabHiddenVisibility();
     }
 
@@ -245,6 +273,9 @@ export default /* @__PURE__ */ defineComponent({
     }
 
     function onDocumentFocusin(): void {
+      if (pendingTabEvent !== null && pendingTabEvent.eventPhase !== 0 && !pendingTabEvent.defaultPrevented) {
+        return;
+      }
       clearTabDirection();
     }
 
@@ -1054,7 +1085,9 @@ export default /* @__PURE__ */ defineComponent({
     }
 
     function onDisabledFocusin(event: FocusEvent): void {
-      if (pendingTabEvent === null || pendingTabEvent.eventPhase === 0 || pendingTabEvent.defaultPrevented) {
+      const isOuterTabActive =
+        pendingTabEvent !== null && pendingTabEvent.eventPhase !== 0 && !pendingTabEvent.defaultPrevented;
+      if (!isOuterTabActive) {
         restoreTabHiddenVisibility();
       }
       if (!props.disabled) return;
@@ -1064,7 +1097,9 @@ export default /* @__PURE__ */ defineComponent({
 
       const activeTab = tabDirection;
       const tabEvent = pendingTabEvent;
-      clearTabDirection();
+      if (!isOuterTabActive) {
+        clearTabDirection();
+      }
       const targetExplicitTab = parseExplicitTabIndex(target);
       const targetNegTab = targetExplicitTab !== null && targetExplicitTab < 0;
 

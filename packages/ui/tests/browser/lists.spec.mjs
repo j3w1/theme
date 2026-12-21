@@ -793,7 +793,7 @@ test(
     category: "keyboard",
     states: ["disabled"],
     variants: ["J3ListRow", "rendered-focusable-slot", "external-closed-shadow-neg-host"],
-    note: "Chromium verification that real Tab across a disabled J3ListRow with a restoring control lands on a rendered <slot tabindex='1' style='display:block'> itself (both with an assigned button and empty) before its assigned button, and skips external closed-shadow tabindex='-1' hosts with slotted light-DOM buttons on both Tab and Shift+Tab.",
+    note: "Chromium verification that real Tab across a disabled J3ListRow with a restoring control matches Chromium's native Tab baseline for a rendered <slot tabindex='1' style='display:block'> (focusing its assigned button before tabindex='0' shadow siblings and skipping an empty slot to the shadow button without focusing the disabled row), and skips external closed-shadow tabindex='-1' hosts with slotted light-DOM buttons on both Tab and Shift+Tab.",
   }),
   async ({ page }) => {
     const root = await fixture(page);
@@ -845,11 +845,25 @@ test(
           origSetAttr("tabindex", "0");
         }
       };
+      let rogueFocusCount = 0;
+      ce.addEventListener("focus", () => {
+        rogueFocusCount += 1;
+      });
       disabledRow.querySelector(".j3-row-content").appendChild(ce);
       await new Promise((r) => setTimeout(r, 50));
 
       window.__a21Slot = {
-        assignedActiveId: () => assignedShadow.activeElement?.id ?? null,
+        slotDisplay: () => getComputedStyle(renderedSlot).display,
+        setDisabledRowHidden: (hidden) => {
+          disabledRow.hidden = hidden;
+        },
+        deepActiveId: () => {
+          let active = document.activeElement;
+          while (active?.shadowRoot?.activeElement) {
+            active = active.shadowRoot.activeElement;
+          }
+          return active?.id ?? null;
+        },
         swapToEmpty: () => {
           assignedHost.remove();
           const emptyHost = document.createElement("x-a21-empty-slot-host");
@@ -866,43 +880,77 @@ test(
           emptySlot.style.display = "block";
           emptyShadow.append(emptyZeroBtn, emptySlot);
           afterBtn.before(emptyHost);
-          window.__a21EmptyActiveId = () => emptyShadow.activeElement?.id ?? null;
         },
         rogueState: () => ({
+          rogueFocusCount,
           hasInert: ce.hasAttribute("inert"),
           hasStyleAttr: ce.hasAttribute("style"),
+          hasTabHideAttr: ce.hasAttribute("data-j3-tab-hide"),
           visibility: getComputedStyle(ce).visibility,
         }),
       };
     });
 
-    // Real Tab from beforeBtn lands on the rendered <slot> itself FIRST, then on its assigned button.
+    // Confirm the rendered <slot tabindex="1" style="display:block"> really has a block box,
+    // and record Chromium's native Tab sequence without the disabled row as an exact baseline.
+    expect(await page.evaluate(() => window.__a21Slot.slotDisplay())).toBe("block");
+    await page.evaluate(() => window.__a21Slot.setDisabledRowHidden(true));
     await root.locator("#a21-slot-before").focus();
     await expect(root.locator("#a21-slot-before")).toBeFocused();
     await page.keyboard.press("Tab");
-    expect(await page.evaluate(() => window.__a21Slot.assignedActiveId())).toBe("a21-rendered-slot");
+    const nativeAssignedFirst = await page.evaluate(() => window.__a21Slot.deepActiveId());
+    await page.keyboard.press("Tab");
+    const nativeAssignedSecond = await page.evaluate(() => window.__a21Slot.deepActiveId());
+    await page.evaluate(() => window.__a21Slot.setDisabledRowHidden(false));
+
+    // In Chromium, a rendered <slot tabindex="1" style="display:block"> is a focus scope whose
+    // assigned button comes BEFORE tabindex="0" shadow siblings.
+    expect(nativeAssignedFirst).toBe("a21-assigned-btn");
+    expect(nativeAssignedSecond).toBe("a21-shadow-zero");
+
+    // Real Tab across the disabled row MUST match Chromium's native sequence identically without focusing the rogue control.
+    await root.locator("#a21-slot-before").focus();
+    await expect(root.locator("#a21-slot-before")).toBeFocused();
+    await page.keyboard.press("Tab");
+    expect(await page.evaluate(() => window.__a21Slot.deepActiveId())).toBe(nativeAssignedFirst);
     expect(await page.evaluate(() => window.__a21Slot.rogueState())).toEqual({
+      rogueFocusCount: 0,
       hasInert: false,
       hasStyleAttr: false,
+      hasTabHideAttr: false,
       visibility: "visible",
     });
 
     await page.keyboard.press("Tab");
-    await expect(root.locator("#a21-assigned-btn")).toBeFocused();
+    expect(await page.evaluate(() => window.__a21Slot.deepActiveId())).toBe(nativeAssignedSecond);
 
-    // Reverse Shift+Tab returns to <slot>, then skips disabled row back to beforeBtn.
+    // Reverse Shift+Tab returns to the assigned button, then skips the disabled row back to beforeBtn.
     await page.keyboard.press("Shift+Tab");
-    expect(await page.evaluate(() => window.__a21Slot.assignedActiveId())).toBe("a21-rendered-slot");
+    expect(await page.evaluate(() => window.__a21Slot.deepActiveId())).toBe(nativeAssignedFirst);
     await page.keyboard.press("Shift+Tab");
     await expect(root.locator("#a21-slot-before")).toBeFocused();
 
-    // Empty rendered <slot tabindex="1" style="display:block"> receives Tab before shadowZeroBtn and returns on Shift+Tab.
+    // Empty rendered <slot tabindex="1" style="display:block">: disabled row matches Chromium's native Tab baseline too.
     await page.evaluate(() => window.__a21Slot.swapToEmpty());
+    await page.evaluate(() => window.__a21Slot.setDisabledRowHidden(true));
     await root.locator("#a21-slot-before").focus();
     await page.keyboard.press("Tab");
-    expect(await page.evaluate(() => window.__a21EmptyActiveId())).toBe("a21-empty-slot");
+    const nativeEmptyFirst = await page.evaluate(() => window.__a21Slot.deepActiveId());
+    await page.evaluate(() => window.__a21Slot.setDisabledRowHidden(false));
+    expect(nativeEmptyFirst).toBe("a21-empty-zero");
+
+    await root.locator("#a21-slot-before").focus();
+    await page.keyboard.press("Tab");
+    expect(await page.evaluate(() => window.__a21Slot.deepActiveId())).toBe(nativeEmptyFirst);
     await page.keyboard.press("Shift+Tab");
     await expect(root.locator("#a21-slot-before")).toBeFocused();
+    expect(await page.evaluate(() => window.__a21Slot.rogueState())).toEqual({
+      rogueFocusCount: 0,
+      hasInert: false,
+      hasStyleAttr: false,
+      hasTabHideAttr: false,
+      visibility: "visible",
+    });
 
     // 2. External closed-shadow tabindex="-1" hosts (custom element AND div) with slotted light-DOM buttons
     //    placed BOTH before and after the disabled row (a21.2).
@@ -982,6 +1030,7 @@ test(
         slottedVisible: slottedAfterCeBtn.getBoundingClientRect().width > 0 && slottedAfterDivBtn.getBoundingClientRect().width > 0,
         rogueHasInert: ce.hasAttribute("inert"),
         rogueHasStyleAttr: ce.hasAttribute("style"),
+        rogueHasTabHideAttr: ce.hasAttribute("data-j3-tab-hide"),
         rogueVisibility: getComputedStyle(ce).visibility,
       });
     });
@@ -993,6 +1042,7 @@ test(
       slottedVisible: true,
       rogueHasInert: false,
       rogueHasStyleAttr: false,
+      rogueHasTabHideAttr: false,
       rogueVisibility: "visible",
     });
 
@@ -1006,7 +1056,7 @@ test(
     await page.keyboard.press("Shift+Tab");
     await expect(root2.locator("#a21-closed-before")).toBeFocused();
 
-    // Verify restoring host was cleanly restored with no leftover inline visibility or inert attribute.
+    // Verify restoring host was cleanly restored with no leftover inline style, tab-hide marker, or inert attribute.
     expect(await page.evaluate(() => window.__a21ClosedProbe())).toEqual({
       beforeShadowRoot: null,
       afterCeShadowRoot: null,
@@ -1014,6 +1064,7 @@ test(
       slottedVisible: true,
       rogueHasInert: false,
       rogueHasStyleAttr: false,
+      rogueHasTabHideAttr: false,
       rogueVisibility: "visible",
     });
   },
@@ -1133,6 +1184,7 @@ test(
         windowBubbleCount,
         rogueHasInert: rogue.hasAttribute("inert"),
         rogueHasStyleAttr: rogue.hasAttribute("style"),
+        rogueHasTabHideAttr: rogue.hasAttribute("data-j3-tab-hide"),
         rogueVisibility: getComputedStyle(rogue).visibility,
       });
     });
@@ -1174,6 +1226,7 @@ test(
       windowBubbleCount: 0,
       rogueHasInert: false,
       rogueHasStyleAttr: false,
+      rogueHasTabHideAttr: false,
       rogueVisibility: "visible",
     });
   },
@@ -1232,6 +1285,7 @@ test(
         negShadowActive: negShadowBefore.activeElement?.id ?? null,
         rogueHasInert: rogue.hasAttribute("inert"),
         rogueHasStyleAttr: rogue.hasAttribute("style"),
+        rogueHasTabHideAttr: rogue.hasAttribute("data-j3-tab-hide"),
         rogueVisibility: getComputedStyle(rogue).visibility,
       });
     });
@@ -1244,6 +1298,7 @@ test(
       negShadowActive: null,
       rogueHasInert: false,
       rogueHasStyleAttr: false,
+      rogueHasTabHideAttr: false,
       rogueVisibility: "visible",
     });
 
@@ -1253,7 +1308,111 @@ test(
       negShadowActive: null,
       rogueHasInert: false,
       rogueHasStyleAttr: false,
+      rogueHasTabHideAttr: false,
       rogueVisibility: "visible",
+    });
+  },
+);
+
+test(
+  "disabled J3ListRow preserves Tab suppression across nested synthetic keydown and never mutates caller inline style (a25.1, a25.2)",
+  verification({
+    component: "j3listrow",
+    category: "keyboard",
+    states: ["disabled"],
+    variants: ["J3ListRow", "nested-keydown", "caller-inline-style-isolation"],
+    note: "Chromium verification that real Tab and Shift+Tab keep a restoring control skipped via data-j3-tab-hide when an intermediate Tab listener dispatches a synchronous nested ArrowDown keydown, and that caller-owned inline style replacement ('visibility: hidden !important; opacity: 0.5;') is preserved verbatim.",
+  }),
+  async ({ page }) => {
+    const root = await fixture(page);
+    await page.evaluate(async () => {
+      const section = document.getElementById("lists");
+      const disabledRow = document.getElementById("row-disabled");
+
+      const beforeBtn = document.createElement("button");
+      beforeBtn.id = "a25-before";
+      beforeBtn.type = "button";
+      beforeBtn.textContent = "Before a25";
+
+      const afterBtn = document.createElement("button");
+      afterBtn.id = "a25-after";
+      afterBtn.type = "button";
+      afterBtn.textContent = "After a25";
+
+      disabledRow.before(beforeBtn);
+      disabledRow.after(afterBtn);
+
+      const rogue = document.createElement("x-a25-rogue");
+      rogue.id = "a25-rogue";
+      rogue.setAttribute("tabindex", "0");
+      const origSetAttr = rogue.setAttribute.bind(rogue);
+      rogue.setAttribute = (name, value) => {
+        origSetAttr(name, value);
+        if (name === "tabindex" && value === "-1") {
+          origSetAttr("tabindex", "0");
+        }
+      };
+      let rogueFocusCount = 0;
+      rogue.addEventListener("focus", () => {
+        rogueFocusCount += 1;
+      });
+      disabledRow.querySelector(".j3-row-content").appendChild(rogue);
+      await new Promise((r) => setTimeout(r, 50));
+
+      let nestedArrowCount = 0;
+      let replaceStyleOnTab = false;
+      const onSectionKeydown = (event) => {
+        if (event.key !== "Tab") return;
+        nestedArrowCount += 1;
+        section.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true }));
+        if (replaceStyleOnTab) {
+          rogue.setAttribute("style", "visibility: hidden !important; opacity: 0.5;");
+        }
+      };
+      section.addEventListener("keydown", onSectionKeydown);
+
+      window.__a25 = {
+        setReplaceStyle: (enabled) => {
+          replaceStyleOnTab = enabled;
+        },
+        probe: () => ({
+          nestedArrowCount,
+          rogueFocusCount,
+          hasTabHideAttr: rogue.hasAttribute("data-j3-tab-hide"),
+          styleAttr: rogue.getAttribute("style"),
+          visibility: getComputedStyle(rogue).visibility,
+          opacity: getComputedStyle(rogue).opacity,
+        }),
+      };
+    });
+
+    // 1. Nested synthetic ArrowDown during real Tab & Shift+Tab never leaks focus into the disabled row.
+    await root.locator("#a25-before").focus();
+    await expect(root.locator("#a25-before")).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(root.locator("#a25-after")).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await expect(root.locator("#a25-before")).toBeFocused();
+    expect(await page.evaluate(() => window.__a25.probe())).toEqual({
+      nestedArrowCount: 2,
+      rogueFocusCount: 0,
+      hasTabHideAttr: false,
+      styleAttr: null,
+      visibility: "visible",
+      opacity: "1",
+    });
+
+    // 2. Caller inline style replacement during Tab is 100% preserved while data-j3-tab-hide cleans up.
+    await page.evaluate(() => window.__a25.setReplaceStyle(true));
+    await page.keyboard.press("Tab");
+    await expect(root.locator("#a25-after")).toBeFocused();
+    expect(await page.evaluate(() => window.__a25.probe())).toEqual({
+      nestedArrowCount: 3,
+      rogueFocusCount: 0,
+      hasTabHideAttr: false,
+      styleAttr: "visibility: hidden !important; opacity: 0.5;",
+      visibility: "hidden",
+      opacity: "0.5",
     });
   },
 );

@@ -2832,8 +2832,7 @@ describe("Review a7 regressions (a7.1, a7.2)", () => {
         if (event.key === "Tab") {
           stoppedCount += 1;
           hiddenAtStop =
-            restoringCe.style.getPropertyValue("visibility") === "hidden" &&
-            restoringCe.style.getPropertyPriority("visibility") === "important";
+            restoringCe.getAttribute("data-j3-tab-hide") === "1" && !restoringCe.hasAttribute("style");
           event.stopPropagation();
           if (preventOnStop) event.preventDefault();
         }
@@ -2844,17 +2843,17 @@ describe("Review a7 regressions (a7.1, a7.2)", () => {
       wrapEl.addEventListener("keydown", onWrapKeydown);
       window.addEventListener("keydown", onWindowBubbleKeydown);
       try {
-        // Forward trusted Tab stopped before window bubble -> hidden during capture, restored on focusin.
+        // Forward trusted Tab stopped before window bubble -> hidden via data-j3-tab-hide during capture, restored on focusin.
         beforeBtn.focus();
         beforeBtn.dispatchEvent(makeTrustedTab(false));
         expect(stoppedCount).toBe(1);
         expect(windowBubbleCount).toBe(0);
         expect(hiddenAtStop).toBe(true);
-        expect(restoringCe.style.getPropertyValue("visibility")).toBe("hidden");
-        expect(restoringCe.style.getPropertyPriority("visibility")).toBe("important");
+        expect(restoringCe.getAttribute("data-j3-tab-hide")).toBe("1");
+        expect(restoringCe.hasAttribute("style")).toBe(false);
 
         afterBtn.focus();
-        expect(restoringCe.style.getPropertyValue("visibility")).toBe("");
+        expect(restoringCe.hasAttribute("data-j3-tab-hide")).toBe(false);
         expect(restoringCe.hasAttribute("style")).toBe(false);
 
         // Reverse trusted Shift+Tab stopped before window bubble -> hidden during capture, restored on keyup.
@@ -2863,11 +2862,11 @@ describe("Review a7 regressions (a7.1, a7.2)", () => {
         expect(stoppedCount).toBe(2);
         expect(windowBubbleCount).toBe(0);
         expect(hiddenAtStop).toBe(true);
-        expect(restoringCe.style.getPropertyValue("visibility")).toBe("hidden");
-        expect(restoringCe.style.getPropertyPriority("visibility")).toBe("important");
+        expect(restoringCe.getAttribute("data-j3-tab-hide")).toBe("1");
+        expect(restoringCe.hasAttribute("style")).toBe(false);
 
         window.dispatchEvent(new KeyboardEvent("keyup", { key: "Tab", bubbles: true }));
-        expect(restoringCe.style.getPropertyValue("visibility")).toBe("");
+        expect(restoringCe.hasAttribute("data-j3-tab-hide")).toBe(false);
         expect(restoringCe.hasAttribute("style")).toBe(false);
 
         // Trusted Tab with BOTH stopPropagation() and preventDefault() -> restored cleanly on microtask.
@@ -2877,16 +2876,17 @@ describe("Review a7 regressions (a7.1, a7.2)", () => {
         expect(stoppedCount).toBe(3);
         expect(windowBubbleCount).toBe(0);
         await Promise.resolve();
-        expect(restoringCe.style.getPropertyValue("visibility")).toBe("");
+        expect(restoringCe.hasAttribute("data-j3-tab-hide")).toBe(false);
         expect(restoringCe.hasAttribute("style")).toBe(false);
 
         // Trusted Tab with stopPropagation() and no focusin/keyup -> restored by timer.
         preventOnStop = false;
         beforeBtn.focus();
         beforeBtn.dispatchEvent(makeTrustedTab(false));
-        expect(restoringCe.style.getPropertyValue("visibility")).toBe("hidden");
+        expect(restoringCe.getAttribute("data-j3-tab-hide")).toBe("1");
+        expect(restoringCe.hasAttribute("style")).toBe(false);
         await new Promise((r) => setTimeout(r, 0));
-        expect(restoringCe.style.getPropertyValue("visibility")).toBe("");
+        expect(restoringCe.hasAttribute("data-j3-tab-hide")).toBe(false);
         expect(restoringCe.hasAttribute("style")).toBe(false);
 
         // Trusted Tab with preventDefault() (without stopPropagation()) -> restored immediately on bubble.
@@ -2899,7 +2899,7 @@ describe("Review a7 regressions (a7.1, a7.2)", () => {
           beforeBtn.focus();
           beforeBtn.dispatchEvent(makeTrustedTab(false));
           expect(windowBubbleCount).toBe(1);
-          expect(restoringCe.style.getPropertyValue("visibility")).toBe("");
+          expect(restoringCe.hasAttribute("data-j3-tab-hide")).toBe(false);
           expect(restoringCe.hasAttribute("style")).toBe(false);
         } finally {
           beforeBtn.removeEventListener("keydown", onPreventOnly);
@@ -2913,7 +2913,7 @@ describe("Review a7 regressions (a7.1, a7.2)", () => {
     }
   });
 
-  it("a23.2: restores only visibility overrides RowCore still owns and preserves caller inline visibility changes", async () => {
+  it("a23.2 / a25.2: keeps temporary Tab suppression separate from caller-owned inline style including full style replacement", async () => {
     const Host = defineComponent({
       setup() {
         return () =>
@@ -2968,7 +2968,9 @@ describe("Review a7 regressions (a7.1, a7.2)", () => {
         };
         beforeBtn.focus();
         beforeBtn.dispatchEvent(makeTrustedTab());
+        expect(restoringCe.getAttribute("data-j3-tab-hide")).toBe("1");
         afterBtn.focus();
+        expect(restoringCe.hasAttribute("data-j3-tab-hide")).toBe(false);
         expect(restoringCe.style.getPropertyValue("visibility")).toBe("visible");
         expect(restoringCe.style.getPropertyPriority("visibility")).toBe("");
 
@@ -2979,7 +2981,9 @@ describe("Review a7 regressions (a7.1, a7.2)", () => {
         };
         beforeBtn.focus();
         beforeBtn.dispatchEvent(makeTrustedTab());
+        expect(restoringCe.getAttribute("data-j3-tab-hide")).toBe("1");
         window.dispatchEvent(new KeyboardEvent("keyup", { key: "Tab", bubbles: true }));
+        expect(restoringCe.hasAttribute("data-j3-tab-hide")).toBe(false);
         expect(restoringCe.style.getPropertyValue("visibility")).toBe("hidden");
         expect(restoringCe.style.getPropertyPriority("visibility")).toBe("");
 
@@ -2990,11 +2994,13 @@ describe("Review a7 regressions (a7.1, a7.2)", () => {
         };
         beforeBtn.focus();
         beforeBtn.dispatchEvent(makeTrustedTab());
+        expect(restoringCe.getAttribute("data-j3-tab-hide")).toBe("1");
         await new Promise((r) => setTimeout(r, 0));
+        expect(restoringCe.hasAttribute("data-j3-tab-hide")).toBe(false);
         expect(restoringCe.style.getPropertyValue("visibility")).toBe("");
         expect(restoringCe.style.getPropertyPriority("visibility")).toBe("");
 
-        // Case 4: Pre-existing inline visibility: hidden !important -> skipped by RowCore and never cleared.
+        // Case 4: Pre-existing inline visibility: hidden !important -> inline style stays 100% untouched.
         restoringCe.style.setProperty("visibility", "hidden", "important");
         action = null;
         beforeBtn.focus();
@@ -3002,10 +3008,11 @@ describe("Review a7 regressions (a7.1, a7.2)", () => {
         afterBtn.focus();
         window.dispatchEvent(new KeyboardEvent("keyup", { key: "Tab", bubbles: true }));
         await new Promise((r) => setTimeout(r, 0));
+        expect(restoringCe.hasAttribute("data-j3-tab-hide")).toBe(false);
         expect(restoringCe.style.getPropertyValue("visibility")).toBe("hidden");
         expect(restoringCe.style.getPropertyPriority("visibility")).toBe("important");
 
-        // Case 5: Later listener sets an unrelated inline style (color) -> visibility IS restored, color is preserved.
+        // Case 5: Later listener sets an unrelated inline style (color) -> color is preserved and data-j3-tab-hide is removed.
         restoringCe.removeAttribute("style");
         action = () => {
           restoringCe.style.color = "red";
@@ -3013,10 +3020,162 @@ describe("Review a7 regressions (a7.1, a7.2)", () => {
         beforeBtn.focus();
         beforeBtn.dispatchEvent(makeTrustedTab());
         afterBtn.focus();
+        expect(restoringCe.hasAttribute("data-j3-tab-hide")).toBe(false);
         expect(restoringCe.style.getPropertyValue("visibility")).toBe("");
         expect(restoringCe.style.color).toBe("red");
+
+        // Case 6 (a25.2): Later keydown listener replaces the entire inline style attribute with
+        // "visibility: hidden !important; opacity: 0.5;" -> preserved verbatim across focusin, keyup, AND timer!
+        const replacedStyle = "visibility: hidden !important; opacity: 0.5;";
+        for (const restoreVia of ["focusin", "keyup", "timer"] as const) {
+          restoringCe.removeAttribute("style");
+          action = () => {
+            restoringCe.setAttribute("style", replacedStyle);
+          };
+          beforeBtn.focus();
+          beforeBtn.dispatchEvent(makeTrustedTab());
+          expect(restoringCe.getAttribute("data-j3-tab-hide")).toBe("1");
+          expect(restoringCe.getAttribute("style")).toBe(replacedStyle);
+
+          if (restoreVia === "focusin") {
+            afterBtn.focus();
+          } else if (restoreVia === "keyup") {
+            window.dispatchEvent(new KeyboardEvent("keyup", { key: "Tab", bubbles: true }));
+          } else {
+            await new Promise((r) => setTimeout(r, 0));
+          }
+
+          expect(restoringCe.hasAttribute("data-j3-tab-hide")).toBe(false);
+          expect(restoringCe.getAttribute("style")).toBe(replacedStyle);
+          expect(restoringCe.style.getPropertyValue("visibility")).toBe("hidden");
+          expect(restoringCe.style.getPropertyPriority("visibility")).toBe("important");
+          expect(restoringCe.style.getPropertyValue("opacity")).toBe("0.5");
+        }
+
+        // Case 7 (a25.2): Pre-existing data-j3-tab-hide attribute is skipped by RowCore and never cleared.
+        restoringCe.removeAttribute("style");
+        restoringCe.setAttribute("data-j3-tab-hide", "1");
+        action = null;
+        beforeBtn.focus();
+        beforeBtn.dispatchEvent(makeTrustedTab());
+        afterBtn.focus();
+        expect(restoringCe.getAttribute("data-j3-tab-hide")).toBe("1");
+        restoringCe.removeAttribute("data-j3-tab-hide");
       } finally {
         window.removeEventListener("keydown", laterListener);
+      }
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("a25.1: preserves outer Tab suppression and direction state during nested synchronous keydown dispatch", async () => {
+    const Host = defineComponent({
+      setup() {
+        return () =>
+          h("div", { id: "a25-1-wrap" }, [
+            h("button", { id: "a25-1-before", type: "button" }, "Before"),
+            h(
+              J3ListRow,
+              { title: "Locked row", disabled: true },
+              { leading: () => h("div", { id: "a25-1-slot" }) },
+            ),
+            h("button", { id: "a25-1-after", type: "button" }, "After"),
+          ]);
+      },
+    });
+    const wrapper = mount(Host, { attachTo: document.body });
+    try {
+      const wrapEl = wrapper.get("#a25-1-wrap").element as HTMLElement;
+      const beforeBtn = wrapper.get("#a25-1-before").element as HTMLButtonElement;
+      const afterBtn = wrapper.get("#a25-1-after").element as HTMLButtonElement;
+      const slot = wrapper.get("#a25-1-slot").element as HTMLElement;
+
+      const restoringCe = document.createElement("x-a25-1-rogue");
+      restoringCe.id = "a25-1-rogue";
+      restoringCe.setAttribute("tabindex", "0");
+      const origSetAttr = restoringCe.setAttribute.bind(restoringCe);
+      restoringCe.setAttribute = (name: string, value: string) => {
+        origSetAttr(name, value);
+        if (name === "tabindex" && value === "-1") {
+          origSetAttr("tabindex", "0");
+        }
+      };
+      slot.appendChild(restoringCe);
+
+      for (let i = 0; i < 4; i += 1) {
+        await new Promise((r) => setTimeout(r, 0));
+      }
+
+      const makeTrustedTab = (shiftKey = false): KeyboardEvent => {
+        const ev = new KeyboardEvent("keydown", { key: "Tab", shiftKey, bubbles: true, cancelable: true });
+        Object.defineProperty(ev, "isTrusted", { value: true, configurable: true });
+        return ev;
+      };
+
+      let nestedMode: "arrow" | "arrow+prevent" | "nested-canceled-tab" = "arrow";
+      let nestedDispatched = 0;
+      let hiddenAfterNested = false;
+      const onWrapKeydown = (event: KeyboardEvent) => {
+        if (event.key !== "Tab") return;
+        if (nestedMode === "nested-canceled-tab" && !event.isTrusted) {
+          event.preventDefault();
+          return;
+        }
+        nestedDispatched += 1;
+        if (nestedMode === "nested-canceled-tab") {
+          wrapEl.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", shiftKey: true, bubbles: true, cancelable: true }));
+        } else {
+          wrapEl.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true }));
+        }
+        hiddenAfterNested = restoringCe.getAttribute("data-j3-tab-hide") === "1";
+        if (nestedMode === "arrow+prevent") {
+          event.preventDefault();
+        }
+      };
+      wrapEl.addEventListener("keydown", onWrapKeydown);
+      try {
+        // 1. Trusted outer Tab + synchronous nested ArrowDown keydown -> suppression stays active until focusin!
+        nestedMode = "arrow";
+        beforeBtn.focus();
+        beforeBtn.dispatchEvent(makeTrustedTab(false));
+        expect(nestedDispatched).toBe(1);
+        expect(hiddenAfterNested).toBe(true);
+        expect(restoringCe.getAttribute("data-j3-tab-hide")).toBe("1");
+
+        // Native focusin after outer Tab finishes restores suppression cleanly.
+        afterBtn.focus();
+        expect(restoringCe.hasAttribute("data-j3-tab-hide")).toBe(false);
+
+        // 2. Trusted outer Tab + nested canceled synthetic Tab -> outer suppression stays active until keyup!
+        nestedMode = "nested-canceled-tab";
+        hiddenAfterNested = false;
+        beforeBtn.focus();
+        beforeBtn.dispatchEvent(makeTrustedTab(false));
+        expect(nestedDispatched).toBe(2);
+        expect(hiddenAfterNested).toBe(true);
+        expect(restoringCe.getAttribute("data-j3-tab-hide")).toBe("1");
+
+        window.dispatchEvent(new KeyboardEvent("keyup", { key: "Tab", bubbles: true }));
+        expect(restoringCe.hasAttribute("data-j3-tab-hide")).toBe(false);
+
+        // 3. Trusted outer Tab + nested ArrowDown + outer preventDefault() -> suppression restored on outer bubble!
+        nestedMode = "arrow+prevent";
+        hiddenAfterNested = false;
+        beforeBtn.focus();
+        beforeBtn.dispatchEvent(makeTrustedTab(false));
+        expect(nestedDispatched).toBe(3);
+        expect(hiddenAfterNested).toBe(true);
+        expect(restoringCe.hasAttribute("data-j3-tab-hide")).toBe(false);
+
+        // 4. Synthetic outer Tab + nested ArrowDown -> outer tabDirection stays intact so fallback redirects to afterBtn!
+        nestedMode = "arrow";
+        beforeBtn.focus();
+        beforeBtn.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true }));
+        restoringCe.focus();
+        expect(document.activeElement).toBe(afterBtn);
+      } finally {
+        wrapEl.removeEventListener("keydown", onWrapKeydown);
       }
     } finally {
       wrapper.unmount();

@@ -156,6 +156,7 @@
   .j3-activity-row[aria-disabled="true"] > * { pointer-events: none; }
   .j3-activity-row[aria-disabled="true"] > .j3-row-content > strong { color: inherit; }
   .j3-activity-row[aria-disabled="true"] > .j3-row-action { cursor: not-allowed; }
+  .j3-activity-row[aria-disabled="true"] [data-j3-tab-hide="1"] { visibility: hidden !important; }
 
   @media (pointer: coarse) {
     .j3-activity-row,
