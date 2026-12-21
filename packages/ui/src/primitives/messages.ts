@@ -5,8 +5,41 @@ import { toRaw, type InjectionKey } from "vue";
 /** Internal injection key so J3MessageList owns role="listitem" without nested listitems on J3MessageBubble. */
 export const MESSAGE_LIST_ITEM_KEY: InjectionKey<boolean> = Symbol("j3-message-list-item");
 
+/** Internal symbol tagging J3MessageList's fallback zoom forwarder so J3MessageBubble checks live listeners at click time (a8.5). */
+export const MESSAGE_LIST_ZOOM_BRIDGE: unique symbol = Symbol("j3-message-list-zoom-bridge");
+
+/** Whether vnodeProps has an active consumer zoom listener (evaluating bridged J3MessageList listeners live at click time, a8.5). */
+export function hasActiveZoomListener(vnodeProps: Record<string, unknown> | null | undefined): boolean {
+  if (!vnodeProps) return false;
+  const check = (listener: unknown): boolean => {
+    if (!listener) return false;
+    if (Array.isArray(listener)) return listener.some(check);
+    if (typeof listener === "function") {
+      const bridge = (listener as { [MESSAGE_LIST_ZOOM_BRIDGE]?: () => boolean })[MESSAGE_LIST_ZOOM_BRIDGE];
+      return bridge ? bridge() : true;
+    }
+    return false;
+  };
+  return check(vnodeProps.onZoom) || check(vnodeProps.onZoomOnce);
+}
+
 let anonymousMessageIds: WeakMap<object, number> | undefined;
 let nextAnonymousMessageId = 0;
+let anonymousDocToken: string | undefined;
+
+/** Lazily generates a per-document token so persisted anonymous row keys never collide across page reloads (a8.3). */
+export function currentAnonymousDocToken(): string {
+  if (!anonymousDocToken) {
+    anonymousDocToken = (Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2)).slice(0, 12) || "0";
+  }
+  return anonymousDocToken;
+}
+
+/** Whether a persisted rowKey is durable (explicit id) or belongs to the current live document (a8.3). */
+export function isMatchableRowKey(rowKey: string): boolean {
+  if (!rowKey.startsWith("anon:")) return true;
+  return Boolean(anonymousDocToken && rowKey.startsWith(`anon:${anonymousDocToken}:`));
+}
 
 function anonymousMessageKey(item: object): string {
   const raw = toRaw(item);
@@ -16,7 +49,7 @@ function anonymousMessageKey(item: object): string {
     seq = ++nextAnonymousMessageId;
     anonymousMessageIds.set(raw, seq);
   }
-  return `anon:${seq}`;
+  return `anon:${currentAnonymousDocToken()}:${seq}`;
 }
 
 /**
@@ -47,6 +80,8 @@ export const MESSAGE_WINDOW_THRESHOLD = 200;
 export const MESSAGE_ROW_ESTIMATE = 56;
 export const MESSAGE_DAY_ESTIMATE = 28;
 export const MESSAGE_UNREAD_ESTIMATE = 34;
+/** Difference between ungrouped (.j3-message-list-slot, 8px) and grouped (--grouped, 2px) margin-top (a8.4). */
+export const MESSAGE_GROUP_GAP_DELTA = 6;
 
 export interface MessageWindow {
   start: number;

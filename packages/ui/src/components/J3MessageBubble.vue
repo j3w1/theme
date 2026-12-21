@@ -10,7 +10,7 @@ import {
   type J3MessageQuote,
 } from "../metadata/messages";
 import { returnFocus } from "../primitives/interaction";
-import { MESSAGE_LIST_ITEM_KEY, linkAttrs, reactionLabel, senderColour } from "../primitives/messages";
+import { MESSAGE_LIST_ITEM_KEY, hasActiveZoomListener, linkAttrs, reactionLabel, senderColour } from "../primitives/messages";
 import J3Button from "./J3Button.vue";
 import J3Icon from "./J3Icon.vue";
 import J3LoadingIndicator from "./J3LoadingIndicator.vue";
@@ -107,9 +107,10 @@ function onKeydown(event: KeyboardEvent): void {
 }
 
 function openZoom(src: string, event: MouseEvent): void {
+  const handled = hasActiveZoomListener(instance?.vnode.props);
   emit("zoom", src);
   // One viewer only (v1.38 chat-i6.js:80): open the built-in viewer only when no parent listens to zoom.
-  if (!instance?.vnode.props?.onZoom) {
+  if (!handled) {
     zoomReturnFocus = event.currentTarget instanceof HTMLElement ? event.currentTarget : null;
     zoomedSrc.value = src;
     attachZoomListeners(zoomReturnFocus);

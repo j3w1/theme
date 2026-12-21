@@ -17,7 +17,15 @@ import UI, {
   type J3MessageLink,
   type J3MessageQuote,
 } from "../src/index";
-import { buildRowOffsets, computeMessageWindow, linkAttrs, safeUrl, senderColour, unreadText } from "../src/primitives/messages";
+import {
+  buildMessageRowKeys,
+  buildRowOffsets,
+  computeMessageWindow,
+  linkAttrs,
+  safeUrl,
+  senderColour,
+  unreadText,
+} from "../src/primitives/messages";
 
 const repoFile = (file: string) =>
   readFileSync(fileURLToPath(new URL(path.posix.join("../../..", file), import.meta.url)), "utf8");
@@ -1833,5 +1841,584 @@ describe("J3MessageList", () => {
     expect(slots[0].classes()).not.toContain("j3-message-list-slot--grouped");
     expect(slots[1].classes()).toContain("j3-message-list-slot--grouped");
     expect(slots[2].classes()).toContain("j3-message-list-slot--grouped");
+  });
+
+  it("a8.1: J3MessageList announces BOTH messages when two synchronous pushes cross the 199->201 windowing boundary in the same turn", async () => {
+    const messages = ref<J3MessageItem[]>(
+      Array.from({ length: 199 }, (_, i) => ({
+        id: `b-${i + 1}`,
+        sender: "Ana",
+        text: `Boundary init ${i + 1}`,
+        time: "09:00",
+      })),
+    );
+    const Host = defineComponent({
+      setup() {
+        return () => h(J3MessageList, { messages: messages.value, height: 360 });
+      },
+    });
+    const w = mount(Host);
+    await nextTick();
+    expect(w.find('.j3-message-list-log > .j3-message-list-sr[aria-live="polite"]').exists()).toBe(false);
+
+    messages.value.push({ id: "b-200", sender: "Lin", text: "first boundary", time: "09:10" });
+    messages.value.push({ id: "b-201", sender: "Lin", text: "second boundary", time: "09:11" });
+    await nextTick();
+
+    const sr = w.get('.j3-message-list-log > .j3-message-list-sr[aria-live="polite"]');
+    expect(sr.text()).toContain("first boundary");
+    expect(sr.text()).toContain("second boundary");
+    w.unmount();
+  });
+
+  it("a8.2: J3MessageList restores scrollKey anchor on popstate/pageshow for mounted short threads and after async initial messages=[] arrival", async () => {
+    const ROW_H = 56;
+    const VIEW_H = 240;
+    const prevState = window.history.state;
+    const protoScrollHeight = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "scrollHeight");
+    const protoClientHeight = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "clientHeight");
+    const bcrSpy = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      if (this.classList?.contains("j3-message-list-slot")) return new DOMRect(0, 0, 320, ROW_H);
+      if (this.classList?.contains("j3-scroll-area-viewport")) return new DOMRect(0, 0, 320, VIEW_H);
+      return new DOMRect(0, 0, 0, 0);
+    });
+    const computeScrollHeight = (el: Element): number => {
+      const items = el.querySelector(".j3-message-list-items");
+      if (!items) return 0;
+      let total = 0;
+      for (const child of Array.from(items.children)) {
+        if (!(child instanceof HTMLElement)) continue;
+        if (child.classList.contains("j3-message-list-spacer")) {
+          total += parseFloat(child.style.height) || 0;
+        } else if (child.classList.contains("j3-message-list-slot")) {
+          total += ROW_H;
+        }
+      }
+      return total;
+    };
+    Object.defineProperty(HTMLElement.prototype, "clientHeight", {
+      configurable: true,
+      get() {
+        return this.classList?.contains("j3-scroll-area-viewport") ? VIEW_H : 0;
+      },
+    });
+    Object.defineProperty(HTMLElement.prototype, "scrollHeight", {
+      configurable: true,
+      get() {
+        return this.classList?.contains("j3-scroll-area-viewport") ? computeScrollHeight(this) : 0;
+      },
+    });
+
+    try {
+      // (a) Mounted short thread with scrollKey restores viewport on popstate and pageshow.
+      const shortMsgs: J3MessageItem[] = Array.from({ length: 20 }, (_, i) => ({
+        id: `s-${i}`,
+        sender: i % 2 === 0 ? "Ana" : "Lin",
+        text: `Short ${i}`,
+        time: "09:00",
+      }));
+      const mountedShort = mount(J3MessageList, {
+        props: { messages: shortMsgs, height: VIEW_H, scrollKey: "short-nav-a82" },
+      });
+      await nextTick();
+      await nextTick();
+      const shortView = mountedShort.get(".j3-scroll-area-viewport").element as HTMLDivElement;
+      expect(shortView.scrollTop).toBe(20 * ROW_H);
+
+      window.history.replaceState(
+        {
+          "j3:msg-anchor:short-nav-a82": {
+            rowKey: 'id:string:"s-5"',
+            index: 5,
+            offsetInRow: 12,
+            below: true,
+            top: 5 * ROW_H + 12,
+          },
+        },
+        "",
+      );
+      window.dispatchEvent(new Event("popstate"));
+      await nextTick();
+      await nextTick();
+      expect(shortView.scrollTop).toBe(5 * ROW_H + 12);
+
+      window.history.replaceState(
+        {
+          "j3:msg-anchor:short-nav-a82": {
+            rowKey: 'id:string:"s-11"',
+            index: 11,
+            offsetInRow: 8,
+            below: true,
+            top: 11 * ROW_H + 8,
+          },
+        },
+        "",
+      );
+      window.dispatchEvent(new Event("pageshow"));
+      await nextTick();
+      await nextTick();
+      expect(shortView.scrollTop).toBe(11 * ROW_H + 8);
+      mountedShort.unmount();
+
+      // (b) Mounting with messages=[] when a saved anchor exists restores once messages arrive (both <=200 and >200).
+      window.history.replaceState(
+        {
+          "j3:msg-anchor:async-short-a82": {
+            rowKey: 'id:string:"as-7"',
+            index: 7,
+            offsetInRow: 10,
+            below: true,
+            top: 7 * ROW_H + 10,
+          },
+          "j3:msg-anchor:async-windowed-a82": {
+            rowKey: 'id:string:"aw-80"',
+            index: 80,
+            offsetInRow: 14,
+            below: true,
+            top: 80 * ROW_H + 14,
+          },
+        },
+        "",
+      );
+
+      const asyncShort = mount(J3MessageList, {
+        props: { messages: [], height: VIEW_H, scrollKey: "async-short-a82" },
+      });
+      await nextTick();
+      await nextTick();
+      const asyncShortMsgs: J3MessageItem[] = Array.from({ length: 20 }, (_, i) => ({
+        id: `as-${i}`,
+        sender: i % 2 === 0 ? "Ana" : "Lin",
+        text: `Async short ${i}`,
+        time: "09:00",
+      }));
+      await asyncShort.setProps({ messages: asyncShortMsgs });
+      await nextTick();
+      await nextTick();
+      await nextTick();
+      const asyncShortView = asyncShort.get(".j3-scroll-area-viewport").element as HTMLDivElement;
+      expect(asyncShortView.scrollTop).toBe(7 * ROW_H + 10);
+      asyncShort.unmount();
+
+      const asyncWin = mount(J3MessageList, {
+        props: { messages: [], height: VIEW_H, scrollKey: "async-windowed-a82" },
+      });
+      await nextTick();
+      await nextTick();
+      const asyncWinMsgs: J3MessageItem[] = Array.from({ length: 220 }, (_, i) => ({
+        id: `aw-${i}`,
+        sender: i % 2 === 0 ? "Ana" : "Lin",
+        text: `Async windowed ${i}`,
+        time: "09:00",
+      }));
+      await asyncWin.setProps({ messages: asyncWinMsgs });
+      await nextTick();
+      await nextTick();
+      await nextTick();
+      const asyncWinView = asyncWin.get(".j3-scroll-area-viewport").element as HTMLDivElement;
+      expect(asyncWinView.scrollTop).toBe(80 * ROW_H + 14);
+      expect(asyncWin.find('[aria-posinset="81"]').exists()).toBe(true);
+      expect(asyncWin.find('[aria-posinset="220"]').exists()).toBe(false);
+      asyncWin.unmount();
+    } finally {
+      window.history.replaceState(prevState, "");
+      bcrSpy.mockRestore();
+      if (protoScrollHeight) Object.defineProperty(HTMLElement.prototype, "scrollHeight", protoScrollHeight);
+      else delete (HTMLElement.prototype as { scrollHeight?: number }).scrollHeight;
+      if (protoClientHeight) Object.defineProperty(HTMLElement.prototype, "clientHeight", protoClientHeight);
+      else delete (HTMLElement.prototype as { clientHeight?: number }).clientHeight;
+    }
+  });
+
+  it("a8.3: J3MessageList falls back to saved index when restoring an anonymous anchor from a previous document across reload", async () => {
+    const ROW_H = 56;
+    const VIEW_H = 360;
+    const prevState = window.history.state;
+    const protoScrollHeight = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "scrollHeight");
+    const protoClientHeight = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "clientHeight");
+    const bcrSpy = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      if (this.classList?.contains("j3-message-list-slot")) return new DOMRect(0, 0, 320, ROW_H);
+      if (this.classList?.contains("j3-scroll-area-viewport")) return new DOMRect(0, 0, 320, VIEW_H);
+      return new DOMRect(0, 0, 0, 0);
+    });
+    const computeScrollHeight = (el: Element): number => {
+      const items = el.querySelector(".j3-message-list-items");
+      if (!items) return 0;
+      let total = 0;
+      for (const child of Array.from(items.children)) {
+        if (!(child instanceof HTMLElement)) continue;
+        if (child.classList.contains("j3-message-list-spacer")) {
+          total += parseFloat(child.style.height) || 0;
+        } else if (child.classList.contains("j3-message-list-slot")) {
+          total += ROW_H;
+        }
+      }
+      return total;
+    };
+    Object.defineProperty(HTMLElement.prototype, "clientHeight", {
+      configurable: true,
+      get() {
+        return this.classList?.contains("j3-scroll-area-viewport") ? VIEW_H : 0;
+      },
+    });
+    Object.defineProperty(HTMLElement.prototype, "scrollHeight", {
+      configurable: true,
+      get() {
+        return this.classList?.contains("j3-scroll-area-viewport") ? computeScrollHeight(this) : 0;
+      },
+    });
+
+    try {
+      // Simulate another anonymous list allocating 20 keys first after reload so sequence numbers shift.
+      const otherList: J3MessageItem[] = Array.from({ length: 20 }, (_, i) => ({
+        sender: "Ops",
+        text: `Other ${i}`,
+        time: "08:00",
+      }));
+      buildMessageRowKeys(otherList);
+
+      const anonMsgs: J3MessageItem[] = Array.from({ length: 220 }, (_, i) => ({
+        sender: i % 2 === 0 ? "Ana" : "Lin",
+        text: `Reload anon ${i}`,
+        time: "09:00",
+      }));
+      const row100Seq = buildMessageRowKeys(anonMsgs)[100].split(":").pop()!;
+
+      // Saved anchor from a previous document whose sequence collides with row 100 in the new document, while index is 80.
+      window.history.replaceState(
+        {
+          "j3:msg-anchor:reload-anon-a83": {
+            rowKey: `anon:prev-doc:${row100Seq}`,
+            index: 80,
+            offsetInRow: 10,
+            below: true,
+            top: 80 * ROW_H + 10,
+          },
+          "j3:msg-anchor:reload-legacy-anon-a83": {
+            rowKey: `anon:${row100Seq}`,
+            index: 80,
+            offsetInRow: 10,
+            below: true,
+            top: 80 * ROW_H + 10,
+          },
+        },
+        "",
+      );
+
+      const w = mount(J3MessageList, {
+        props: { messages: anonMsgs, height: VIEW_H, scrollKey: "reload-anon-a83" },
+      });
+      await nextTick();
+      await nextTick();
+      await nextTick();
+      await nextTick();
+      const view = w.get(".j3-scroll-area-viewport").element as HTMLDivElement;
+      expect(view.scrollTop).toBe(80 * ROW_H + 10);
+      expect(w.get('[aria-posinset="81"]').text()).toContain("Reload anon 80");
+      expect(w.find('[aria-posinset="101"]').exists()).toBe(false);
+      w.unmount();
+
+      const wLegacy = mount(J3MessageList, {
+        props: { messages: anonMsgs, height: VIEW_H, scrollKey: "reload-legacy-anon-a83" },
+      });
+      await nextTick();
+      await nextTick();
+      await nextTick();
+      await nextTick();
+      const legacyView = wLegacy.get(".j3-scroll-area-viewport").element as HTMLDivElement;
+      expect(legacyView.scrollTop).toBe(80 * ROW_H + 10);
+      expect(wLegacy.get('[aria-posinset="81"]').text()).toContain("Reload anon 80");
+      wLegacy.unmount();
+    } finally {
+      window.history.replaceState(prevState, "");
+      bcrSpy.mockRestore();
+      if (protoScrollHeight) Object.defineProperty(HTMLElement.prototype, "scrollHeight", protoScrollHeight);
+      else delete (HTMLElement.prototype as { scrollHeight?: number }).scrollHeight;
+      if (protoClientHeight) Object.defineProperty(HTMLElement.prototype, "clientHeight", protoClientHeight);
+      else delete (HTMLElement.prototype as { clientHeight?: number }).clientHeight;
+    }
+  });
+
+  it("a8.4: J3MessageList keeps 0 px shift when moving a 26 px measured unread divider to a never-mounted row and adjusts offscreen cached grouped spacing", async () => {
+    const ROW_H = 56;
+    const UNGROUPED_H = 64;
+    const GROUPED_H = 58;
+    const DAY_H = 24;
+    const UNREAD_H = 26;
+    const VIEW_H = 360;
+    let groupedSpacingMode = false;
+    const protoScrollHeight = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "scrollHeight");
+    const protoClientHeight = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "clientHeight");
+    const bcrSpy = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      if (this.classList?.contains("j3-message-list-day--unread")) return new DOMRect(0, 0, 320, UNREAD_H);
+      if (this.classList?.contains("j3-message-list-day")) return new DOMRect(0, 0, 320, DAY_H);
+      if (this.classList?.contains("j3-message-list-slot")) {
+        const h = groupedSpacingMode
+          ? this.classList.contains("j3-message-list-slot--grouped")
+            ? GROUPED_H
+            : UNGROUPED_H
+          : ROW_H;
+        return new DOMRect(0, 0, 320, h);
+      }
+      if (this.classList?.contains("j3-scroll-area-viewport")) return new DOMRect(0, 0, 320, VIEW_H);
+      return new DOMRect(0, 0, 0, 0);
+    });
+    const measureTotal = (el: Element): number => {
+      const items = el.querySelector(".j3-message-list-items");
+      if (!items) return 0;
+      let total = 0;
+      for (const child of Array.from(items.children)) {
+        if (!(child instanceof HTMLElement)) continue;
+        if (child.classList.contains("j3-message-list-spacer")) {
+          total += parseFloat(child.style.height) || 0;
+        } else if (child.classList.contains("j3-message-list-day--unread")) {
+          total += UNREAD_H;
+        } else if (child.classList.contains("j3-message-list-day")) {
+          total += DAY_H;
+        } else if (child.classList.contains("j3-message-list-slot")) {
+          total += groupedSpacingMode
+            ? child.classList.contains("j3-message-list-slot--grouped")
+              ? GROUPED_H
+              : UNGROUPED_H
+            : ROW_H;
+        }
+      }
+      return total;
+    };
+    Object.defineProperty(HTMLElement.prototype, "clientHeight", {
+      configurable: true,
+      get() {
+        return this.classList?.contains("j3-scroll-area-viewport") ? VIEW_H : 0;
+      },
+    });
+    Object.defineProperty(HTMLElement.prototype, "scrollHeight", {
+      configurable: true,
+      get() {
+        return this.classList?.contains("j3-scroll-area-viewport") ? measureTotal(this) : 0;
+      },
+    });
+
+    try {
+      // Part A: 26 px measured unread divider moves from mounted row 77 to never-mounted row 10 above viewport -> 0 px shift.
+      const msgs: J3MessageItem[] = Array.from({ length: 220 }, (_, i) => ({
+        id: `m-${i}`,
+        day: "Dec 12",
+        sender: i % 2 === 0 ? "Ana" : "Lin",
+        text: `Message ${i}`,
+        time: "09:00",
+      }));
+      const w = mount(J3MessageList, {
+        props: { messages: msgs, unread: "m-77", unreadCount: 143, height: VIEW_H },
+      });
+      await nextTick();
+      await nextTick();
+      const view = w.get(".j3-scroll-area-viewport").element as HTMLDivElement;
+
+      view.scrollTop = 82 * ROW_H + DAY_H + UNREAD_H;
+      view.dispatchEvent(new Event("scroll"));
+      await nextTick();
+      await nextTick();
+      await nextTick();
+      expect(w.find('[data-j3-row-unread="77"]').exists()).toBe(true);
+      expect(w.find('[data-j3-row-index="10"]').exists()).toBe(false);
+      const scrollBefore = view.scrollTop;
+      const totalBefore = measureTotal(view);
+
+      await w.setProps({ unread: "m-10", unreadCount: 210 });
+      await nextTick();
+      await nextTick();
+      await nextTick();
+      expect(view.scrollTop).toBe(scrollBefore);
+      expect(measureTotal(view)).toBe(totalBefore);
+      w.unmount();
+
+      // Part B: Offscreen cached same-sender rows adjust for both 26 px unread divider and 6 px grouped spacing delta.
+      groupedSpacingMode = true;
+      const sameSenderMsgs: J3MessageItem[] = Array.from({ length: 220 }, (_, i) => ({
+        id: `g-${i}`,
+        day: "Dec 12",
+        sender: "Ana",
+        text: `Grouped ${i}`,
+        time: "09:00",
+      }));
+      const wg = mount(J3MessageList, {
+        props: { messages: sameSenderMsgs, unread: "g-10", unreadCount: 210, height: VIEW_H },
+      });
+      await nextTick();
+      await nextTick();
+      const vg = wg.get(".j3-scroll-area-viewport").element as HTMLDivElement;
+
+      // Measure rows 10 (ungrouped 64 + unread 26) and 11 (grouped 58) first.
+      vg.scrollTop = 12 * GROUPED_H;
+      vg.dispatchEvent(new Event("scroll"));
+      await nextTick();
+      await nextTick();
+      await nextTick();
+      expect(wg.find('[data-j3-row-unread="10"]').exists()).toBe(true);
+      expect(wg.find('[data-j3-row-index="11"]').exists()).toBe(true);
+
+      // Scroll down so rows 10 and 11 are offscreen but remain in the measured cache.
+      vg.scrollTop = 82 * GROUPED_H;
+      vg.dispatchEvent(new Event("scroll"));
+      await nextTick();
+      await nextTick();
+      await nextTick();
+      expect(wg.find('[data-j3-row-index="10"]').exists()).toBe(false);
+      expect(wg.find('[data-j3-row-index="11"]').exists()).toBe(false);
+
+      const beforeOffscreenMove = vg.scrollTop;
+      await wg.setProps({ unread: "g-11", unreadCount: 209 });
+      await nextTick();
+      await nextTick();
+      await nextTick();
+      expect(vg.scrollTop).toBe(beforeOffscreenMove);
+
+      // Clearing unread on offscreen cached row 11 removes 26 px divider + 6 px ungrouped gap = -32 px total.
+      await wg.setProps({ unread: undefined, unreadCount: 0 });
+      await nextTick();
+      await nextTick();
+      await nextTick();
+      expect(vg.scrollTop).toBe(beforeOffscreenMove - (UNREAD_H + (UNGROUPED_H - GROUPED_H)));
+      wg.unmount();
+    } finally {
+      bcrSpy.mockRestore();
+      if (protoScrollHeight) Object.defineProperty(HTMLElement.prototype, "scrollHeight", protoScrollHeight);
+      else delete (HTMLElement.prototype as { scrollHeight?: number }).scrollHeight;
+      if (protoClientHeight) Object.defineProperty(HTMLElement.prototype, "clientHeight", protoClientHeight);
+      else delete (HTMLElement.prototype as { clientHeight?: number }).clientHeight;
+    }
+  });
+
+  it("a8.5: J3MessageList reacts live when onZoom is toggled dynamically even when Vue skips re-rendering the list", async () => {
+    const enabled = ref(false);
+    const handler = vi.fn();
+    const photoMsg: J3MessageItem = { id: "p-dyn", sender: "Ana", image: "/parcel.png", alt: "Parcel", time: "10:00" };
+    const messages = [photoMsg];
+    const Host = defineComponent({
+      setup() {
+        return () => h(J3MessageList, { messages, onZoom: enabled.value ? handler : undefined });
+      },
+    });
+    const w = mount(Host);
+    await nextTick();
+
+    await w.get("button.j3-message-bubble-media-cell").trigger("click");
+    await nextTick();
+    expect(w.find(".j3-message-bubble-lightbox").exists()).toBe(true);
+    expect(handler).not.toHaveBeenCalled();
+    await w.get(".j3-message-bubble-lightbox-close").trigger("click");
+    await nextTick();
+    expect(w.find(".j3-message-bubble-lightbox").exists()).toBe(false);
+
+    enabled.value = true;
+    await nextTick();
+    await w.get("button.j3-message-bubble-media-cell").trigger("click");
+    await nextTick();
+    expect(w.find(".j3-message-bubble-lightbox").exists()).toBe(false);
+    expect(handler).toHaveBeenCalledTimes(1);
+    expect(handler).toHaveBeenCalledWith(photoMsg, "/parcel.png");
+
+    enabled.value = false;
+    await nextTick();
+    await w.get("button.j3-message-bubble-media-cell").trigger("click");
+    await nextTick();
+    expect(w.find(".j3-message-bubble-lightbox").exists()).toBe(true);
+    expect(handler).toHaveBeenCalledTimes(1);
+    w.unmount();
+  });
+
+  it("a8.6: J3MessageList keeps height cache and rowOffsets consistent across repeated 0.3 px sub-threshold resize updates", async () => {
+    const callbacks = new Set<ResizeObserverCallback>();
+    const OrigRO = window.ResizeObserver;
+    class MockResizeObserver implements ResizeObserver {
+      private cb: ResizeObserverCallback;
+      constructor(cb: ResizeObserverCallback) {
+        this.cb = cb;
+        callbacks.add(cb);
+      }
+      observe() {}
+      unobserve() {}
+      disconnect() {
+        callbacks.delete(this.cb);
+      }
+    }
+    const triggerRO = (targets: Element[]) => {
+      const entries = targets.map(
+        target =>
+          ({
+            target,
+            contentRect: target.getBoundingClientRect(),
+            borderBoxSize: [],
+            contentBoxSize: [],
+            devicePixelContentBoxSize: [],
+          }) as unknown as ResizeObserverEntry,
+      );
+      for (const cb of callbacks) cb(entries, {} as ResizeObserver);
+    };
+
+    const rowHeights = new Map<string, number>();
+    const VIEW_H = 200;
+    const protoScrollHeight = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "scrollHeight");
+    const protoClientHeight = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "clientHeight");
+    const bcrSpy = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      if (this.classList?.contains("j3-message-list-slot")) {
+        const pos = this.getAttribute("aria-posinset") ?? "";
+        return new DOMRect(0, 0, 320, rowHeights.get(pos) ?? 100);
+      }
+      if (this.classList?.contains("j3-scroll-area-viewport")) return new DOMRect(0, 0, 320, VIEW_H);
+      return new DOMRect(0, 0, 0, 0);
+    });
+    Object.defineProperty(HTMLElement.prototype, "clientHeight", {
+      configurable: true,
+      get() {
+        return this.classList?.contains("j3-scroll-area-viewport") ? VIEW_H : 0;
+      },
+    });
+    Object.defineProperty(HTMLElement.prototype, "scrollHeight", {
+      configurable: true,
+      get() {
+        return this.classList?.contains("j3-scroll-area-viewport") ? 30000 : 0;
+      },
+    });
+    window.ResizeObserver = MockResizeObserver as unknown as typeof ResizeObserver;
+
+    try {
+      const msgs: J3MessageItem[] = Array.from({ length: 250 }, (_, i) => ({
+        id: `sub-${i}`,
+        sender: "Ana",
+        text: `Subpixel ${i}`,
+        time: "09:00",
+      }));
+      const w = mount(J3MessageList, { props: { messages: msgs, height: VIEW_H } });
+      await nextTick();
+      await nextTick();
+      const view = w.get(".j3-scroll-area-viewport").element as HTMLDivElement;
+
+      view.scrollTop = 100 * 56;
+      view.dispatchEvent(new Event("scroll"));
+      await nextTick();
+      await nextTick();
+      await nextTick();
+
+      const aboveSlot = w.findAll(".j3-message-list-slot")[0];
+      const abovePos = aboveSlot.attributes("aria-posinset")!;
+      const scrollBefore = view.scrollTop;
+
+      // Ten consecutive +0.3 px increments (100.0 -> 103.0): sub-threshold writes must not silently desync cache vs rowOffsets.
+      for (let step = 1; step <= 10; step += 1) {
+        rowHeights.set(abovePos, Math.round((100 + step * 0.3) * 10) / 10);
+        triggerRO([aboveSlot.element]);
+        await nextTick();
+      }
+      expect(view.scrollTop).toBeCloseTo(scrollBefore + 3, 5);
+      w.unmount();
+    } finally {
+      window.ResizeObserver = OrigRO;
+      bcrSpy.mockRestore();
+      if (protoScrollHeight) Object.defineProperty(HTMLElement.prototype, "scrollHeight", protoScrollHeight);
+      else delete (HTMLElement.prototype as { scrollHeight?: number }).scrollHeight;
+      if (protoClientHeight) Object.defineProperty(HTMLElement.prototype, "clientHeight", protoClientHeight);
+      else delete (HTMLElement.prototype as { clientHeight?: number }).clientHeight;
+    }
   });
 });
