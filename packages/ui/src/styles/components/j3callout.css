@@ -12,8 +12,8 @@
     background: color-mix(in srgb, var(--_j3-callout-ink) 8%, var(--color-v5-canvas));
     color: var(--color-v5-rose);
     font-family: var(--v5-type-mono);
-    font-size: var(--v5-type-font-ui);
-    line-height: calc(1.384615rem * 0.8125);
+    font-size: var(--v5-type-font-reading);
+    line-height: var(--v5-type-leading-reading);
     overflow-wrap: anywhere;
   }
 
@@ -33,7 +33,7 @@
     margin: 0;
   }
 
-  .j3-callout > .j3-callout-title {
+  .j3-callout[data-kind] > .j3-callout-title {
     display: inline-flex;
     align-items: center;
     gap: var(--v5-size-space-8);
@@ -44,6 +44,7 @@
   .j3-callout > .j3-callout-title > .j3-callout-glyph {
     width: calc(1.076923rem * 0.8125);
     height: calc(1.076923rem * 0.8125);
+    margin-inline-end: var(--v5-size-space-6);
     flex: none;
     color: inherit;
   }

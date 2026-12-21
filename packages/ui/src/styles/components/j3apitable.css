@@ -5,6 +5,7 @@
     max-width: 100%;
     min-width: 0;
     font-family: var(--v5-type-mono);
+    line-height: var(--v5-type-leading-reading);
   }
 
   .j3-api-table-rail > .j3-scroll-area-viewport {
@@ -21,10 +22,9 @@
     min-width: 100%;
     width: 100%;
     color: var(--color-v5-text);
-    background-color: var(--color-v5-canvas);
     font-family: var(--v5-type-mono);
-    font-size: calc(0.923077rem * 0.8125);
-    line-height: calc(1.384615rem * 0.8125);
+    font-size: var(--v5-type-font-reading);
+    line-height: var(--v5-type-leading-reading);
   }
 
   .j3-api-table > .j3-api-table-head,
@@ -41,7 +41,7 @@
 
   .j3-api-table > .j3-api-table-head {
     position: relative;
-    line-height: calc(1.230769rem * 0.8125);
+    line-height: var(--v5-type-leading-reading);
     border-bottom: var(--v5-size-hair) solid var(--color-v5-line);
     color: var(--color-v5-subtle);
   }
@@ -90,10 +90,12 @@
     align-self: center;
     width: fit-content;
     margin-inline: var(--v5-size-space-12);
-    padding: 0 var(--v5-size-space-4);
+    padding: 0.1em 0.3em;
     border: 0;
-    background-color: var(--color-v5-inline-tint);
-    color: var(--color-v5-text);
+    border-radius: 2px;
+    background-color: var(--color-v5-canvas);
+    box-shadow: inset 0 0 0 var(--v5-size-hair) var(--color-v5-inline-frame);
+    color: var(--color-v5-bright);
     font-family: var(--v5-type-mono);
     font-size: var(--v5-type-font-inline);
     line-height: inherit;
@@ -167,7 +169,6 @@
       position: relative;
       display: inline-flex;
       align-items: center;
-      padding: 0 var(--v5-size-space-4);
     }
 
     .j3-api-table > .j3-api-table-row > .j3-api-table-type {

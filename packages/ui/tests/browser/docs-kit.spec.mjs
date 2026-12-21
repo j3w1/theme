@@ -23,6 +23,8 @@ test("C6-02 docs-kit base components render v5 styles, keyboard focus rings, and
   variants: ["desktop-1440", "narrow-412"],
   note: "Chromium computed colours, J3DocsOutline keyboard Tab/click navigation and focus ring, J3Pager link focus ring, J3ApiTable desktop 3-col grid vs 412 phone card stacking, J3DosAndDonts tone colours, J3Callout tip/error tones, and zero horizontal overflow at both 1440 and 412.",
 }), async ({ page }) => {
+  const viewport = page.viewportSize();
+  await page.setViewportSize({ width: viewport.width <= 600 ? 412 : 1440, height: viewport.height });
   const root = await fixture(page);
 
   // Zero horizontal overflow at current viewport (1440 on desktop project, 412 on narrow project).
@@ -64,6 +66,17 @@ test("C6-02 docs-kit base components render v5 styles, keyboard focus rings, and
     await expect(root.locator(".j3-api-table-head")).toBeVisible();
   }
 
+  const transparent = await page.evaluate(() => {
+    const sample = document.body.appendChild(document.createElement("div"));
+    sample.style.backgroundColor = "transparent";
+    const color = getComputedStyle(sample).backgroundColor;
+    sample.remove();
+    return color;
+  });
+  await expect(root.locator(".j3-pager-link").first()).toHaveCSS("background-color", transparent);
+  await expect(root.locator(".j3-dos-and-donts-do")).toHaveCSS("background-color", transparent);
+  await expect(root.locator(".j3-dos-and-donts-dont")).toHaveCSS("background-color", transparent);
+
   // J3Pager focus ring on keyboard Tab.
   const prevLink = root.locator("#dk-pager a.j3-pager-prev");
   await prevLink.focus();
@@ -88,7 +101,11 @@ test("C6-02 docs-kit base hydrates cleanly from SSR markup with zero mismatches"
   page.on("pageerror", (err) => warnings.push(String(err)));
 
   await page.goto("/tests/browser/harness.html");
-  await page.evaluate(() => import("/tests/browser/docs-kit-ssr.ts").then(() => undefined));
+  const reused = await page.evaluate(async () => {
+    const { hydrate } = await import("/tests/browser/docs-kit-ssr.ts");
+    return hydrate();
+  });
+  expect(reused).toBe(true);
   await expect(page.locator('#docs-kit-ssr [data-j3-cmp="J3DocsLayout"]')).toBeVisible();
   await expect(page.locator('#docs-kit-ssr [data-j3-cmp="J3Callout"]')).toBeVisible();
   expect(warnings).toEqual([]);

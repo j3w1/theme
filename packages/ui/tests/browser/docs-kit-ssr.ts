@@ -1,4 +1,5 @@
 import { createSSRApp, h } from "vue";
+import { renderToString } from "@vue/server-renderer";
 import UI, { J3Prose, J3Provider } from "../../src/index";
 import {
   J3ApiTable,
@@ -51,9 +52,11 @@ export function createDocsKitSsrApp() {
   return app;
 }
 
-if (typeof document !== "undefined") {
-  const target = document.getElementById("app");
-  if (target) {
-    createDocsKitSsrApp().mount(target);
-  }
+document.getElementById("app")?.setAttribute("hidden", "");
+const host = document.body.appendChild(document.createElement("section"));
+host.innerHTML = await renderToString(createDocsKitSsrApp());
+const serverRoot = host.querySelector("#docs-kit-ssr");
+export function hydrate() {
+  createDocsKitSsrApp().mount(host);
+  return serverRoot !== null && serverRoot === host.querySelector("#docs-kit-ssr");
 }

@@ -7,6 +7,7 @@
     min-width: 0;
     max-width: 100%;
     font-family: var(--v5-type-mono);
+    line-height: var(--v5-type-leading-reading);
   }
 
   .j3-pager .j3-pager-link {
@@ -15,7 +16,6 @@
     padding: var(--v5-size-space-8) var(--v5-size-space-12);
     border: var(--v5-size-hair) solid var(--color-v5-line);
     border-radius: 0;
-    background-color: var(--color-v5-canvas);
     color: var(--color-v5-text);
     font-size: var(--v5-type-font-panel);
     line-height: var(--v5-type-leading-reading);
@@ -69,10 +69,6 @@
   @media (max-width: 600px) {
     .j3-pager {
       grid-template-columns: minmax(0, 1fr);
-    }
-
-    .j3-pager .j3-pager-spacer {
-      display: none;
     }
   }
 

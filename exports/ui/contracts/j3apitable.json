@@ -33,9 +33,10 @@
     "events": {},
     "methods": {},
     "tokens": [
+      "--color-v5-bright",
       "--color-v5-canvas",
       "--color-v5-header-separator",
-      "--color-v5-inline-tint",
+      "--color-v5-inline-frame",
       "--color-v5-line",
       "--color-v5-muted",
       "--color-v5-rose",
@@ -48,6 +49,8 @@
       "--v5-size-space-6",
       "--v5-size-space-8",
       "--v5-type-font-inline",
+      "--v5-type-font-reading",
+      "--v5-type-leading-reading",
       "--v5-type-mono"
     ],
     "purpose": "Describe properties, defaults and emitted events.",

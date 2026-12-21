@@ -69,8 +69,10 @@ Import from `@j3w1/ui/docs`.
 - `--v5-size-hair`
 - `--v5-size-space-12`
 - `--v5-size-space-4`
+- `--v5-size-space-6`
 - `--v5-size-space-8`
-- `--v5-type-font-ui`
+- `--v5-type-font-reading`
+- `--v5-type-leading-reading`
 - `--v5-type-mono`
 
 ## Related

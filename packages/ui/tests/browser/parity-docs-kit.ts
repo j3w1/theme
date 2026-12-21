@@ -64,7 +64,13 @@ if (input) {
       h("div", { id: "parity-scroller" }, [
         h("div", { id: "parity-content" }, [
           h("div", { id: "parity-at" }, [
-            h(Component as never, checkedProps as never),
+            // The v1.38 state-render host constrains the outline (reading.css).
+            // Keep that page-specific size out of the reusable component.
+            name === "J3DocsOutline"
+              ? h("div", { style: "max-width: 220px; height: 152px; display: grid; grid-template-rows: minmax(0, 1fr)" }, [
+                  h(Component as never, checkedProps as never),
+                ])
+              : h(Component as never, checkedProps as never),
           ]),
         ]),
       ]),

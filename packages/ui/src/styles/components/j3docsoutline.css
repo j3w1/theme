@@ -6,11 +6,12 @@
     max-width: 100%;
     color: var(--color-v5-rose);
     font-family: var(--v5-type-mono);
+    line-height: var(--v5-type-leading-reading);
   }
 
   .j3-docs-outline .j3-docs-outline-nav {
     display: block;
-    padding: 0;
+    padding: var(--v5-size-space-20) var(--v5-size-space-12);
     min-width: 0;
   }
 
@@ -19,7 +20,7 @@
     color: var(--color-v5-rose);
     font-size: var(--v5-type-font-caption);
     font-weight: 400;
-    line-height: calc(1.230769rem * 0.8125);
+    line-height: 1.3;
   }
 
   .j3-docs-outline .j3-docs-outline-toc {
@@ -45,7 +46,8 @@
     display: flex;
     align-items: center;
     min-height: 24px;
-    padding: var(--v5-size-space-4) var(--v5-size-space-8);
+    padding: var(--v5-size-space-2) 0;
+    padding-inline-start: var(--v5-size-space-10);
     border: 0;
     background: none;
     color: var(--color-v5-rose);
@@ -68,9 +70,20 @@
     color: var(--color-v5-heading);
   }
 
-  .j3-docs-outline .j3-docs-outline-link[aria-current="location"] {
-    background-color: var(--color-v5-hover);
-    color: var(--color-v5-heading);
+  .j3-docs-outline .j3-docs-outline-link[href] {
+    --_j3-outline-ink: color-mix(in srgb, var(--color-v5-link) 60%, transparent);
+    justify-self: start;
+    inline-size: fit-content;
+    color: var(--color-v5-link);
+    background-image: linear-gradient(var(--_j3-outline-ink) 0 var(--link-underline-width), transparent var(--link-underline-width));
+    background-size: calc(100% - 0.25em) 8px;
+    background-position: 0.125em calc(50% + 0.36em + 0.24em + 4px);
+    background-repeat: no-repeat;
+    background-origin: content-box;
+  }
+
+  .j3-docs-outline .j3-docs-outline-link:focus {
+    --_j3-outline-ink: var(--color-v5-link);
   }
 
   .j3-docs-outline .j3-docs-outline-link:focus-visible {

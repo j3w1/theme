@@ -9,7 +9,8 @@ import {
   J3Pager,
 } from "../../src/docs";
 
-const target = document.getElementById("app")!;
+document.getElementById("app")?.setAttribute("hidden", "");
+const target = document.body.appendChild(document.createElement("div"));
 
 createApp(() => {
   const active = ref("usage");

@@ -21,7 +21,6 @@
     padding: var(--v5-size-space-8);
     border: var(--v5-size-hair) solid var(--color-v5-line);
     border-radius: 0;
-    background-color: var(--color-v5-canvas);
     overflow-wrap: anywhere;
   }
 

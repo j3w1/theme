@@ -57,7 +57,6 @@ Import from `@j3w1/ui/docs`.
 
 ## Tokens
 
-- `--color-v5-canvas`
 - `--color-v5-danger`
 - `--color-v5-green`
 - `--color-v5-line`
