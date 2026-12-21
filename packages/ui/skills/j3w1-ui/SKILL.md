@@ -115,6 +115,8 @@ Start with the [theme index](https://raw.githubusercontent.com/j3w1/theme/v4.0.0
 - [j3breadcrumbs brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3breadcrumbs.md)
 - [j3panel brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3panel.md)
 - [j3card brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3card.md)
+- [j3pagination brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3pagination.md)
+- [j3toolbar brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3toolbar.md)
 - [j3messagelist brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3messagelist.md)
 - [j3messagebubble brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3messagebubble.md)
 

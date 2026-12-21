@@ -1,4 +1,4 @@
-/* J3Pagination: move through numbered pages or append the next set of rows (inventory row 15, v1.38 navigation.js).
+/* J3Pagination: move through numbered pages or append the next set of rows (inventory row 15, v1.38 navigation).
    Numbered mode draws a 1 px v5 edge frame on v5 canvas around Previous, the page numbers (22 px tall, 24 px min-width,
    0 8 px padding, 1 px v5 structure vertical seams between adjacent page buttons) and Next. Current page fills with
    v5 select, v5 on-hover under pointer and v5 on-press while held (D-062) with bold v5 heading ink. Disabled Previous
@@ -81,7 +81,7 @@
     opacity: var(--v5-state-disabled-opacity);
   }
 
-  .j3-pagination-pages {
+  .j3-pagination .j3-pagination-pages {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
@@ -90,7 +90,7 @@
     font-size: calc(0.923077rem * 0.8125);
   }
 
-  .j3-pagination-pages > .j3-pagination-page {
+  .j3-pagination .j3-pagination-pages > .j3-pagination-page {
     position: relative;
     isolation: isolate;
     height: 22px;
@@ -99,7 +99,7 @@
     padding: 0 var(--v5-size-space-8);
   }
 
-  .j3-pagination-pages > .j3-pagination-page + .j3-pagination-page::before {
+  .j3-pagination .j3-pagination-pages > .j3-pagination-page + .j3-pagination-page::before {
     content: "";
     position: absolute;
     inset: 20% auto 20% 0;
@@ -108,11 +108,11 @@
     pointer-events: none;
   }
 
-  .j3-pagination-pages > .j3-pagination-page[aria-current="page"]::before {
+  .j3-pagination .j3-pagination-pages > .j3-pagination-page[aria-current="page"]::before {
     content: none;
   }
 
-  .j3-pagination-pages > .j3-pagination-page[aria-current="page"] + .j3-pagination-page::before {
+  .j3-pagination .j3-pagination-pages > .j3-pagination-page[aria-current="page"] + .j3-pagination-page::before {
     opacity: 0;
   }
 
@@ -141,8 +141,8 @@
       color: var(--color-v5-heading);
     }
 
-    .j3-pagination-pages > .j3-pagination-page:hover::before,
-    .j3-pagination-pages > .j3-pagination-page:hover + .j3-pagination-page::before {
+    .j3-pagination .j3-pagination-pages > .j3-pagination-page:hover::before,
+    .j3-pagination .j3-pagination-pages > .j3-pagination-page:hover + .j3-pagination-page::before {
       opacity: 0;
     }
   }
@@ -159,8 +159,8 @@
     color: var(--color-v5-heading);
   }
 
-  .j3-pagination-pages > .j3-pagination-page:active::before,
-  .j3-pagination-pages > .j3-pagination-page:active + .j3-pagination-page::before {
+  .j3-pagination .j3-pagination-pages > .j3-pagination-page:active::before,
+  .j3-pagination .j3-pagination-pages > .j3-pagination-page:active + .j3-pagination-page::before {
     opacity: 0;
   }
 

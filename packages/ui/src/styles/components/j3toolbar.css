@@ -1,6 +1,6 @@
-/* J3Toolbar: collect related tools in one keyboard group (inventory row 16, v1.38 navigation.js).
-   Base 1 px tool-strip frame uses color.v5.tool-frame (#1f1212, A72 / D-075) on v5 canvas; toolbars holding toggle
-   items (aria-pressed) take v5 structure (#6a1c1a, v1.38 html:3504 final cascade, A15) with faded 1 px v5 structure
+/* J3Toolbar: collect related tools in one keyboard group (inventory row 16, v1.38 navigation).
+   Base 1 px tool-strip frame uses v5 tool-frame (A72 / D-075) on v5 canvas; toolbars holding toggle
+   items (aria-pressed) take v5 structure (v1.38 html:3504 final cascade, A15) with faded 1 px v5 structure
    vertical seams between adjacent items that hide beside the pressed, hovered or active item. Items reuse J3Button
    (22 px tall, 0 8 px padding, 12 / 16 px D-061 rem products, 4 px gap): unselected draws v5 muted (lifting to
    v5 bright on v5 selected on hover), pressed draws bold v5 heading on v5 select (v5 on-hover / v5 on-press, D-062),
@@ -160,7 +160,7 @@
     color: var(--color-v5-heading);
   }
 
-  .j3-toolbar-count {
+  .j3-toolbar .j3-toolbar-count {
     color: var(--color-v5-bright);
     font-size: var(--v5-type-font-caption);
     font-weight: var(--font-weight-regular);
