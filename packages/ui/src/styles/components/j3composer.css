@@ -1,0 +1,217 @@
+/* J3Composer (C4 row 4): pill reply composer with emoji, auto-growing scrollable textarea capped at 170 px
+   inside J3ScrollArea, attach, optional camera, and round 40 px primary mic/send action beside the pill.
+   Uses approved v5 roles and D-061 rem products only. */
+@layer j3.components {
+  @keyframes j3-composer-send-in {
+    from { opacity: 0.25; transform: rotate(-15deg) scale(0.75); }
+  }
+
+  @keyframes j3-composer-mic-in {
+    from { opacity: 0.25; transform: rotate(15deg) scale(0.75); }
+  }
+
+  .j3-composer {
+    display: grid;
+    align-self: start;
+    align-content: start;
+    min-width: 0;
+    gap: var(--v5-size-space-4);
+    color: var(--color-v5-text);
+    font-family: var(--v5-type-mono);
+    font-size: var(--v5-type-font-panel);
+    font-weight: 400;
+    line-height: calc(1.384615rem * 0.8125);
+  }
+
+  .j3-composer > .j3-composer-state {
+    display: block;
+    margin: 0;
+    color: var(--color-v5-muted);
+    font-size: var(--v5-type-font-caption);
+    line-height: calc(1.230769rem * 0.8125);
+  }
+
+  .j3-composer[data-state="approved"] > .j3-composer-state {
+    color: var(--color-v5-green);
+  }
+
+  .j3-composer[data-state="proposed"] > .j3-composer-state {
+    color: var(--color-v5-violet);
+  }
+
+  .j3-composer[data-state="held"] > .j3-composer-state {
+    color: var(--color-v5-gold);
+  }
+
+  .j3-composer > .j3-composer-row {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--v5-size-space-8);
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    min-width: 0;
+  }
+
+  .j3-composer .j3-composer-pill {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: flex-end;
+    gap: var(--v5-size-space-4);
+    min-height: 40px;
+    padding: 0 var(--v5-size-space-4);
+    border: var(--v5-size-hair) solid var(--color-v5-line);
+    border-radius: 20px;
+    background-color: var(--color-v5-track);
+    transition: border-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
+  }
+
+  .j3-composer .j3-composer-pill:has(.j3-composer-textarea:focus) {
+    border-color: var(--color-v5-active);
+    outline: none;
+  }
+
+  .j3-composer .j3-composer-pill > .j3-composer-pill-btn {
+    flex: none;
+    margin: 0 0 3px;
+    width: 32px;
+    min-width: 32px;
+    height: 32px;
+    min-height: 32px;
+    padding: 0;
+    border-radius: 50%;
+    color: var(--color-v5-rose);
+  }
+
+  .j3-composer .j3-composer-pill > .j3-composer-pill-btn > .j3-button-label > [data-j3-cmp="J3Icon"]:not(.j3-icon-brand) {
+    color: inherit;
+  }
+
+  @media (hover: hover) {
+    .j3-composer .j3-composer-pill > .j3-composer-pill-btn:hover:not(:disabled) {
+      background-color: var(--color-v5-ghost-hover);
+      color: var(--color-v5-heading);
+    }
+  }
+
+  .j3-composer .j3-composer-pill > .j3-composer-pill-btn:focus-visible:not(:disabled) {
+    color: var(--color-v5-heading);
+  }
+
+  .j3-composer .j3-composer-input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: none;
+  }
+
+  .j3-composer .j3-composer-input > .j3-scroll-area-viewport {
+    max-height: calc(9 * 18px + 8px);
+    height: auto;
+    overflow-x: hidden;
+  }
+
+  .j3-composer .j3-composer-input > .j3-scroll-area-viewport > .j3-scroll-area-content {
+    padding: 0;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .j3-composer .j3-composer-textarea {
+    display: block;
+    field-sizing: content;
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    min-height: 38px;
+    margin: 0;
+    padding: 9px var(--v5-size-space-4);
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    outline: none;
+    resize: none;
+    overflow: hidden;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: normal;
+    color: var(--color-v5-heading);
+    font-family: var(--v5-type-mono);
+    font-size: var(--v5-type-font-lead);
+    font-weight: 400;
+    line-height: calc(1.538462rem * 0.8125);
+    letter-spacing: normal;
+    user-select: text;
+  }
+
+  .j3-composer .j3-composer-textarea::placeholder {
+    color: var(--color-v5-muted);
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  .j3-composer .j3-composer-textarea:focus,
+  .j3-composer .j3-composer-textarea:focus-visible {
+    outline: none;
+  }
+
+  .j3-composer .j3-composer-textarea:disabled {
+    cursor: not-allowed;
+    opacity: var(--v5-state-disabled-opacity);
+  }
+
+  .j3-composer > .j3-composer-row > .j3-composer-send {
+    flex: none;
+    width: 40px;
+    min-width: 40px;
+    height: 40px;
+    min-height: 40px;
+    padding: 0;
+    border-radius: 50%;
+    margin: 0;
+    align-self: flex-end;
+  }
+
+  .j3-composer > .j3-composer-row > .j3-composer-send:not(:disabled) > .j3-button-label > .j3-composer-mic-glyph {
+    color: var(--color-v5-icon);
+  }
+
+  .j3-composer > .j3-composer-row > .j3-composer-send:disabled {
+    opacity: 0.45;
+  }
+
+  .j3-composer > .j3-composer-row > .j3-composer-send > .j3-button-label {
+    animation: j3-composer-send-in var(--v5-motion-regular) ease-out;
+  }
+
+  .j3-composer > .j3-composer-row > .j3-composer-send--mic > .j3-button-label {
+    animation-name: j3-composer-mic-in;
+  }
+
+  @media (pointer: coarse) {
+    .j3-composer:focus-within {
+      position: sticky;
+      bottom: 0;
+      z-index: 4;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .j3-composer > .j3-composer-row > .j3-composer-send > .j3-button-label {
+      animation: none !important;
+    }
+  }
+
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-composer > .j3-composer-row > .j3-composer-send > .j3-button-label {
+    animation: none !important;
+  }
+
+  @media (forced-colors: active) {
+    .j3-composer .j3-composer-pill:has(.j3-composer-textarea:focus) {
+      border-color: Highlight;
+    }
+  }
+}

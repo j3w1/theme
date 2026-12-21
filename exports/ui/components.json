@@ -525,7 +525,8 @@
       "group": "Text and content > Text",
       "import": "@j3w1/ui",
       "tokens": [
-        "--color-v5-heading"
+        "--color-v5-heading",
+        "--color-v5-rose"
       ],
       "docsUrl": "https://j3w1.github.io/theme/components/j3match/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3match.md"
@@ -8389,6 +8390,368 @@
       ],
       "docsUrl": "https://j3w1.github.io/theme/components/j3messagebubble/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3messagebubble.md"
+    },
+    {
+      "name": "J3ChatRow",
+      "props": {
+        "query": {
+          "required": false,
+          "type": "string"
+        },
+        "name": {
+          "required": false,
+          "type": "string"
+        },
+        "title": {
+          "required": false,
+          "type": "string"
+        },
+        "avatar": {
+          "required": false,
+          "type": "string"
+        },
+        "time": {
+          "required": false,
+          "type": "string"
+        },
+        "preview": {
+          "required": false,
+          "type": "string"
+        },
+        "detail": {
+          "required": false,
+          "type": "string"
+        },
+        "meta": {
+          "required": false,
+          "type": "string"
+        },
+        "sender": {
+          "required": false,
+          "type": "string"
+        },
+        "media": {
+          "required": false,
+          "type": "\"photo\" | \"video\" | \"sticker\" | \"voice\" | \"document\" | \"link\""
+        },
+        "own": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "delivery": {
+          "required": false,
+          "type": "\"sending\" | \"sent\" | \"delivered\" | \"read\""
+        },
+        "unread": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "count": {
+          "required": false,
+          "type": "number"
+        },
+        "muted": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "pinned": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "typing": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "selected": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "active": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "href": {
+          "required": false,
+          "type": "string"
+        },
+        "disabled": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "archived": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "value": {
+          "required": false,
+          "type": "string | number"
+        },
+        "state": {
+          "required": false,
+          "type": "\"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"ok\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"warn\" | \"fail\" | \"down\" | \"info\""
+        },
+        "interactive": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {
+        "leading": {
+          "props": []
+        },
+        "default": {
+          "props": []
+        },
+        "meta": {
+          "props": []
+        },
+        "trailing": {
+          "props": []
+        },
+        "actions": {
+          "props": []
+        }
+      },
+      "events": {
+        "select": {
+          "payload": []
+        },
+        "activate": {
+          "payload": []
+        }
+      },
+      "methods": {},
+      "keyboard": "The full row is one native button or safe link tab stop (1 px solid v5 focus ring 3 px inside its edge); Enter or Space activates a button row and emits activate and select, while disabled rows are inert and skipped. On fine pointers, controls in the actions slot stay inline in source order; on coarse pointers, a visible mobile actions toggle button (J3Button's ring) or a left/right swipe reveals or collapses the actions slot.",
+      "accessibility": "Combines name, typing or preview text, unread count (via Intl.PluralRules), time, muted and pinned marks into one accessible name on the row control without native title attributes; truncated previews and muted/pinned marks use J3Tooltip. Renders a 40 px circular avatar (image or up to two initials tinted by senderColour), bold name (13 px reading size, 1.42857 line-height), top-right timestamp (color.v5.accent bold when unread), Inter sans preview line with optional own-message delivery ticks (Sent, Delivered, Read in color.v5.green), sender prefix, media glyph/label, or three pulsing typing dots on color.v5.typing-pill that pause at 0.8 opacity under reduced motion, and trailing marks in fixed order (value, J3Status, muted, pinned, count pill up to 99+ or unread dot). Selected rows set aria-current=\"true\" and use color.v5.selected; archived rows render the compact 48 px header layout with chat count; disabled rows apply v5.state.disabled-opacity, aria-disabled, and inert, omitting href and hover lift. Safe URLs are validated through row-url linkAttrs (unsafe schemes render a button). Query highlighting uses inline mark.j3-match across accents and case. Selection follows the provider and defaults to on for content.",
+      "purpose": "Show the sender, latest message and unread count in a conversation list.",
+      "usage": "Unread weight and selected background communicate different states. Keep the count readable alongside the time.",
+      "onPhones": "Swipe to reveal available actions or tap the visible menu beside the conversation.",
+      "doAndDont": {
+        "do": [],
+        "dont": []
+      },
+      "states": [
+        "Unread · count · pinned",
+        "Read · own message ✓✓",
+        "Muted group · sender · media",
+        "Typing",
+        "Selected",
+        "Archived row",
+        "Disabled (38%)"
+      ],
+      "related": [
+        "j3messagelist",
+        "j3messagebubble",
+        "j3composer"
+      ],
+      "change": null,
+      "id": "j3chatrow",
+      "group": "Messaging > Conversations",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-accent",
+        "--color-v5-bright",
+        "--color-v5-control",
+        "--color-v5-focus",
+        "--color-v5-green",
+        "--color-v5-heading",
+        "--color-v5-hover",
+        "--color-v5-line",
+        "--color-v5-muted",
+        "--color-v5-rose",
+        "--color-v5-selected",
+        "--color-v5-text",
+        "--color-v5-track",
+        "--color-v5-typing-pill",
+        "--v5-motion-progress-slide",
+        "--v5-motion-regular",
+        "--v5-size-hair",
+        "--v5-size-space-12",
+        "--v5-size-space-2",
+        "--v5-size-space-4",
+        "--v5-size-space-6",
+        "--v5-size-space-8",
+        "--v5-state-disabled-opacity",
+        "--v5-type-font-caption",
+        "--v5-type-font-panel",
+        "--v5-type-font-reading",
+        "--v5-type-font-sans",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3chatrow/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3chatrow.md"
+    },
+    {
+      "name": "J3Composer",
+      "props": {
+        "modelValue": {
+          "required": false,
+          "type": "string"
+        },
+        "modelModifiers": {
+          "required": false,
+          "type": "{ trim?: boolean; lazy?: boolean }"
+        },
+        "label": {
+          "required": false,
+          "type": "string"
+        },
+        "state": {
+          "required": false,
+          "type": "\"draft\" | \"proposed\" | \"approved\" | \"held\" | (string & {})"
+        },
+        "placeholder": {
+          "required": false,
+          "type": "string"
+        },
+        "disabled": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "loading": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "attach": {
+          "required": false,
+          "type": "boolean",
+          "default": true
+        },
+        "camera": {
+          "required": false,
+          "type": "boolean",
+          "default": true
+        },
+        "emoji": {
+          "required": false,
+          "type": "boolean",
+          "default": true
+        },
+        "voice": {
+          "required": false,
+          "type": "boolean",
+          "default": true
+        },
+        "readonly": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "lang": {
+          "required": false,
+          "type": "string"
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {
+        "actions": {
+          "props": []
+        }
+      },
+      "events": {
+        "update:modelValue": {
+          "payload": [
+            "value: string"
+          ]
+        },
+        "send": {
+          "payload": [
+            "value: string"
+          ]
+        },
+        "attach": {
+          "payload": []
+        },
+        "camera": {
+          "payload": []
+        },
+        "emoji": {
+          "payload": []
+        },
+        "record": {
+          "payload": []
+        }
+      },
+      "methods": {
+        "focus": {
+          "parameters": [],
+          "returns": "void"
+        }
+      },
+      "keyboard": "Tab visits the enabled controls in source order: emoji button (J3Button's ring), message textarea (whose 1 px pill border turns v5 active red on any focus with no outer outline), attach button (J3Button's ring), camera button while empty (J3Button's ring), and the round primary record or send button (1 px solid v5 focus ring 1 px outside its edge). Pressing Enter sends a non-empty draft on every device including phones unless IME composition is active or Shift is held; Shift+Enter inserts a newline. The caller clears modelValue only after accepting the send event.",
+      "accessibility": "Pill reply composer (40 px minimum height, 20 px pill radius, 1 px color.v5.line border on color.v5.track) pairing bottom-anchored 32 px icon actions (emoji, attach, and camera while empty) with a multi-line textarea (14 px lead size, 20 px line height, 38 px minimum height, enterkeyhint=\"send\") inside a named J3ScrollArea whose viewport caps auto-growth at 170 px (calc(9 * 18px + 8px)) before scrolling under the themed bar without a native scrollbar. Beside the pill sits a 40 x 40 px round primary button with a 20 px icon that switches between Record voice message (when voice is enabled and draft is empty) and Send (when typing or voice is disabled, disabled while empty), or shows a busy arc with aria-busy while loading (making the textarea read-only). Optional state renders a status caption above the row (draft, Agent-proposed draft in color.v5.violet, Approved in color.v5.green, On hold in color.v5.gold). Emits attach without a built-in attachment preview interface. Supports v-model modifiers (.trim, .lazy) via useTextModel and exposes focus(). Selection follows the provider and defaults to on for content.",
+      "purpose": "Review and send a multi-line reply without losing a local draft.",
+      "usage": "Enter submits a non-empty draft. Shift and Enter insert a line. The caller clears text only after accepting the send.",
+      "onPhones": "The reply field stays above the keyboard. Voice and send share one bottom-aligned action.",
+      "doAndDont": {
+        "do": [
+          "Keep Attach and Send anchored to the bottom edge as the draft grows across multiple lines."
+        ],
+        "dont": [
+          "Don’t show a native browser scrollbar inside the rounded composer frame."
+        ]
+      },
+      "states": [
+        "Empty · mic",
+        "Typing · send",
+        "Sending",
+        "Disabled (38%)"
+      ],
+      "related": [
+        "j3chatrow",
+        "j3messagelist",
+        "j3messagebubble"
+      ],
+      "change": null,
+      "id": "j3composer",
+      "group": "Messaging > Conversations",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-active",
+        "--color-v5-ghost-hover",
+        "--color-v5-gold",
+        "--color-v5-green",
+        "--color-v5-heading",
+        "--color-v5-icon",
+        "--color-v5-line",
+        "--color-v5-muted",
+        "--color-v5-rose",
+        "--color-v5-text",
+        "--color-v5-track",
+        "--color-v5-violet",
+        "--v5-motion-motion-ease",
+        "--v5-motion-motion-fast",
+        "--v5-motion-regular",
+        "--v5-size-hair",
+        "--v5-size-space-4",
+        "--v5-size-space-8",
+        "--v5-state-disabled-opacity",
+        "--v5-type-font-caption",
+        "--v5-type-font-lead",
+        "--v5-type-font-panel",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3composer/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3composer.md"
     }
   ]
 }

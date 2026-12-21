@@ -105,6 +105,8 @@ import J3Diagnostics from "./components/J3Diagnostics.vue";
 // C4 components: imports (C4 coordinator).
 import J3MessageBubble from "./components/J3MessageBubble.vue";
 import J3MessageList from "./components/J3MessageList.vue";
+import J3ChatRow from "./components/J3ChatRow.vue";
+import J3Composer from "./components/J3Composer.vue";
 
 export { J3Button, J3Cluster, J3Grid, J3Icon, J3Kbd, J3Match, J3Provider, J3ScrollArea, J3Stack, J3Status, J3Thumbnail, J3Tooltip, J3Popover, J3VirtualList };
 // C1 components: one export statement each, with its types (C1 coordinator).
@@ -333,6 +335,22 @@ export type {
   J3MessageListProps,
   J3MessageListSlots,
 } from "./components/J3MessageList.vue";
+export { J3ChatRow };
+export type {
+  J3ChatRowDelivery,
+  J3ChatRowEvents,
+  J3ChatRowMedia,
+  J3ChatRowProps,
+  J3ChatRowSlots,
+} from "./components/J3ChatRow.vue";
+export { J3Composer };
+export type {
+  J3ComposerEvents,
+  J3ComposerMethods,
+  J3ComposerProps,
+  J3ComposerSlots,
+  J3ComposerState,
+} from "./components/J3Composer.vue";
 export type { J3IconProps } from "./components/J3Icon.vue";
 export type { J3KbdProps, J3KbdVariant } from "./components/J3Kbd.vue";
 export type { J3MatchProps } from "./components/J3Match.vue";
@@ -442,6 +460,8 @@ export const components: {
   // C4 components (C4 coordinator).
   readonly J3MessageBubble: typeof J3MessageBubble;
   readonly J3MessageList: typeof J3MessageList;
+  readonly J3ChatRow: typeof J3ChatRow;
+  readonly J3Composer: typeof J3Composer;
 } = {
   J3Button,
   J3Cluster,
@@ -530,6 +550,8 @@ export const components: {
   // C4 components (C4 coordinator).
   J3MessageBubble,
   J3MessageList,
+  J3ChatRow,
+  J3Composer,
 };
 
 export function install(app: App, options?: J3Config): void {
@@ -643,5 +665,7 @@ declare module "vue" {
     // C4 components (C4 coordinator).
     J3MessageBubble: typeof J3MessageBubble;
     J3MessageList: typeof J3MessageList;
+    J3ChatRow: typeof J3ChatRow;
+    J3Composer: typeof J3Composer;
   }
 }

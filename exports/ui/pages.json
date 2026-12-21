@@ -7,7 +7,7 @@
   "version": "5.0.0-alpha.0",
   "counts": {
     "components": 153,
-    "shippedComponents": 82,
+    "shippedComponents": 84,
     "pages": 41,
     "total": 194
   },
@@ -608,9 +608,9 @@
         "j3composer"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3chatrow/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3chatrow.md"
     },
     {
       "id": "j3checkbox",
@@ -835,9 +835,9 @@
         "j3messagebubble"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3composer/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3composer.md"
     },
     {
       "id": "j3confirmdialog",

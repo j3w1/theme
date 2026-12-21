@@ -119,6 +119,8 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   // C4 components (C4 coordinator).
   J3MessageBubble: 15 * 1024, // measured 13404 B (+10 % = 14745 B, next KiB): includes J3Button, J3Icon, J3LoadingIndicator, J3Status, J3Tooltip, modal focus trap
   J3MessageList: 30 * 1024, // measured 27680 B in hosted CI 50705695234 (+10 % = 30448 B, next KiB): includes J3MessageBubble, J3ScrollArea, J3Checkbox, J3Skeleton, J3LoadingIndicator, built-in measured windowing (A57)
+  J3ChatRow: 15 * 1024, // measured 13913 B (+10 % = 15305 B, next KiB): composes J3Button, J3Icon, J3Status, J3Tooltip, row-url and useRowActions
+  J3Composer: 17 * 1024, // measured 15364 B (+10 % = 16901 B, next KiB): composes J3Button, J3Icon, J3ScrollArea and useTextModel
   // C5 components (C5 coordinator).
   J3PlatformMark: 33 * 1024, // measured 30444 B (+10 % = 33489 B, next KiB): includes the full v1.38 brand artwork register (brand-paths.json + reference outlines + platform stroke paths), A40 app-scoped brand registry, root SVG validator, and J3Icon grid fallback
   J3BarcodeLabel: 11 * 1024, // measured 9724 B (+10 % = 10697 B, next KiB): includes zero-dependency CODE128 auto encoder, pHYs PNG dpi writer, SVG recorder and local logo crop
@@ -648,6 +650,8 @@ export default defineConfig({
       <!-- C4 components (C4 coordinator). -->
       <J3MessageBubble sender="Ana" text="Please confirm." time="15:20" :reactions="['✓ 2']" @retry="() => undefined" />
       <J3MessageList :messages="[{ id: 1, day: 'Today', sender: 'Ana', text: 'Ships today.', time: '09:11' }]" :height="120" :unread-count="1" typing="Ana" />
+      <J3ChatRow name="Lin · Yiwu supplier" time="10:31" preview="今天可以发货。" unread :count="2" pinned @select="() => undefined" @activate="() => undefined" />
+      <J3Composer model-value="Las cajas salen hoy." label="Reply" state="draft" emoji attach camera voice @send="(text: string) => text.length" @attach="() => undefined" @record="() => undefined" />
     </J3Stack>
   </J3Provider>
 </template>
@@ -773,6 +777,8 @@ import { J3ExampleFrame, type J3ExampleFrameEvents, type J3ExampleFrameProps, ty
 // C4 components: one import type statement each (C4 coordinator).
 import type { J3MessageBubbleProps, J3MessageBubbleState, J3MessagePosition } from "@j3w1/ui";
 import type { J3MessageItem, J3MessageListProps } from "@j3w1/ui";
+import type { J3ChatRowDelivery, J3ChatRowEvents, J3ChatRowMedia, J3ChatRowProps, J3ChatRowSlots } from "@j3w1/ui";
+import type { J3ComposerEvents, J3ComposerMethods, J3ComposerProps, J3ComposerSlots, J3ComposerState } from "@j3w1/ui";
 
 declare module "@j3w1/ui" {
   interface J3ProviderProps {
@@ -1145,6 +1151,19 @@ export const messageItem: J3MessageItem = { id: 1, day: "Today", sender: "Ana", 
 export const messageListProps: J3MessageListProps = { messages: [messageItem], typing: "Ana", unread: 1, unreadCount: 1, height: 240, selection: true, selected: [1] };
 // @ts-expect-error J3MessageList height is a number.
 export const messageListBadHeight: J3MessageListProps = { height: "240px" };
+export const chatRowMedia: J3ChatRowMedia = "photo";
+export const chatRowDelivery: J3ChatRowDelivery = "read";
+export const chatRowProps: J3ChatRowProps = { name: "Lin", time: "10:31", preview: "Ships today", own: true, delivery: chatRowDelivery, media: chatRowMedia, unread: true, count: 2, pinned: true, muted: false, selected: false, archived: false };
+export type ChatRowCheck = [J3ChatRowEvents, J3ChatRowSlots];
+// @ts-expect-error J3ChatRow media is a closed list.
+export const chatRowBadMedia: J3ChatRowProps = { media: "audio" };
+// @ts-expect-error J3ChatRow delivery is a closed list.
+export const chatRowBadDelivery: J3ChatRowProps = { delivery: "failed" };
+export const composerState: J3ComposerState = "proposed";
+export const composerProps: J3ComposerProps = { modelValue: "Reply", label: "Reply", state: composerState, placeholder: "Message", disabled: false, loading: false, attach: true, camera: true, emoji: true, voice: true, readonly: false, lang: "es" };
+export type ComposerCheck = [J3ComposerEvents, J3ComposerSlots, J3ComposerMethods];
+// @ts-expect-error J3Composer attach is a boolean.
+export const composerBadAttach: J3ComposerProps = { attach: "yes" };
 // @ts-expect-error Layout justify takes CSS keywords, not the shorthand "between".
 export const shorthand: J3LayoutJustify = "between";
 // @ts-expect-error J3Icon has no colour of its own; its container supplies the role.

@@ -59,6 +59,7 @@ Import from `@j3w1/ui`.
 ## Tokens
 
 - `--color-v5-heading`
+- `--color-v5-rose`
 
 ## Related
 

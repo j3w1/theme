@@ -153,3 +153,10 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3MessageList | The Load earlier button (when hasMore is set) | J3Button's ring |
 | J3MessageList | A message selection checkbox (when selection is enabled) | 1 px solid v5 focus red, 1 px outside its edge |
 | J3MessageList | The jump-to-latest button | 1 px solid v5 focus red, 2 px outside its edge |
+| J3ChatRow | The conversation row hit button or link | 1 px solid v5 focus red, 3 px inside its edge |
+| J3ChatRow | The mobile actions toggle (coarse pointer, when actions slot is set) | J3Button's ring |
+| J3Composer | The emoji button inside the pill (when emoji is enabled) | J3Button's ring |
+| J3Composer | The message draft textarea | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
+| J3Composer | The attach file button inside the pill (when attach is enabled) | J3Button's ring |
+| J3Composer | The camera button inside the pill (when camera is enabled and draft is empty) | J3Button's ring |
+| J3Composer | The primary record or send button beside the pill | 1 px solid v5 focus red, 1 px outside its edge |
