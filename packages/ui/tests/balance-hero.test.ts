@@ -12,7 +12,7 @@ import UI, {
   J3Provider,
   J3QuickActions,
 } from "../src/index";
-import { J3_PRIVACY_KEY, resetPrivacyMode } from "../src/primitives/money";
+import { formatMoneyParts, J3_PRIVACY_KEY, resetPrivacyMode } from "../src/primitives/money";
 import { readUiStyles } from "./helpers/styles";
 
 beforeEach(() => {
@@ -680,4 +680,77 @@ describe("Amount field correction review", () => {
     expect(field.emitted("update:modelValue")?.at(-1)).toEqual([25]);
     field.unmount();
   });
+});
+
+describe("Amount field edit and precision boundaries", () => {
+  it("keeps the surviving raw preset focused even when it shares a rounded label", async () => {
+    const field = mount(J3AmountField, { attachTo: document.body, props: { quickAmounts: [10, 25, 25.004, 100] } });
+    const buttons = () => field.findAll<HTMLButtonElement>("button.j3-amount-field-chip");
+    buttons()[2]!.element.focus();
+    await field.setProps({ quickAmounts: [10, 25.004, 100] });
+    expect(document.activeElement === buttons()[1]!.element).toBe(true);
+    await field.setProps({ quickAmounts: [25.004, 25.004, 100] });
+    expect(document.activeElement === buttons()[0]!.element).toBe(true);
+    await field.setProps({ currency: "CNY" });
+    expect(buttons()[0]!.element === document.activeElement).toBe(false);
+    field.unmount();
+  });
+
+  it("keeps an invalid paste visible through rejected keys, blur and currency changes", async () => {
+    const field = mount(J3AmountField, { props: { modelValue: 45, quickAmounts: [20] } });
+    const input = field.get("input");
+    const reject = () => input.trigger("paste", { clipboardData: { getData: () => "abc" } });
+    const invalid = () => field.find('[role="alert"]').exists();
+    await reject();
+    input.element.value = "45.00x";
+    await input.trigger("input");
+    expect(invalid()).toBe(true);
+    expect(field.emitted("update:modelValue")).toBeUndefined();
+    await input.trigger("blur");
+    await field.setProps({ currency: "EUR" });
+    expect(invalid()).toBe(true);
+    await field.get(".j3-amount-field-chip").trigger("click");
+    expect(input.element.value).toBe("20.00");
+    expect(invalid()).toBe(false);
+    await reject();
+    await field.setProps({ modelValue: 12 });
+    expect(invalid()).toBe(false);
+    await reject();
+    await input.setValue("");
+    expect(invalid()).toBe(false);
+    field.unmount();
+  });
+
+  it.each(["USD", "CNY", "PEN", "EUR", "GBP", "JPY", "HKD", "SGD", "CHF", "INR", "KRW"])(
+    "round trips the displayed %s currency symbol without a currency change", async code => {
+      const field = mount(J3AmountField, { props: { currencies: [code], currency: code } });
+      const money = formatMoneyParts(1234, code);
+      const clip = money.symbol + money.integer + money.fraction;
+      await field.get("input").trigger("paste", { clipboardData: { getData: () => clip } });
+      expect(field.emitted("update:modelValue")?.at(-1)).toEqual([1234]);
+      expect(field.emitted("update:currency")).toBeUndefined();
+      field.unmount();
+    },
+  );
+
+  it.each(["99,999,999,999,999.99", "90071992547409.91", "90071992547409.92", "0.005", "-0.005"])(
+    "rejects amounts that cannot be displayed exactly in cents: %s", async clip => {
+      const field = mount(J3AmountField, { props: { modelValue: 8 } });
+      await field.get("input").trigger("paste", { clipboardData: { getData: () => clip } });
+      expect(field.get("input").element.value).toBe("8.00");
+      expect(field.emitted("update:modelValue")).toBeUndefined();
+      expect(field.get('[role="alert"]').text()).toContain("Use digits like 1,234.56");
+      field.unmount();
+    },
+  );
+
+  it.each(["0", "0.01", "-50", "1000000000.01", "1000000000000.01", "90071992547409.90"])(
+    "accepts representable amounts in cents: %s", async clip => {
+      const field = mount(J3AmountField, { props: { modelValue: 8 } });
+      await field.get("input").trigger("paste", { clipboardData: { getData: () => clip } });
+      expect(field.emitted("update:modelValue")?.at(-1)).toEqual([Math.max(0, Number(clip))]);
+      expect(field.find('[role="alert"]').exists()).toBe(false);
+      field.unmount();
+    },
+  );
 });

@@ -169,20 +169,26 @@ export const amountFieldMetadata = {
 } satisfies ComponentMetadata<J3AmountFieldProps, Record<never, never>, J3AmountFieldEvents, J3AmountFieldMethods>;
 
 /** The live editor has already grouped the draft and limited its fractional digits. */
-export function parseCleanAmount(str: string): number {
-  const n = Number(str.replaceAll(",", ""));
-  return Number.isFinite(n) ? Math.max(0, n) : 0;
+export function parseCleanAmount(str: string): number | null {
+  const [whole, fraction = ""] = str.replaceAll(",", "").split(".");
+  const cents = Number(whole + fraction.padEnd(2, "0"));
+  if (!Number.isSafeInteger(cents)) return null;
+  // Near the safe integer limit two different cent amounts can share one number.
+  const value = cents / 100;
+  const [units, decimal = ""] = String(value).split(".");
+  return Number(units + decimal.padEnd(2, "0")) === cents ? value : null;
 }
 
 /** A153: v1.38 mis-parses non-US paste silently; the kit rejects it. */
-export function parseAmountPaste(text: string, symbol: string): number | null {
+export function parseAmountPaste(text: string, symbols: readonly string[]): number | null {
   let digits = text.trim();
   const negative = /^[-−]/.test(digits);
   if (negative) digits = digits.slice(1).trimStart();
-  if (symbol && digits.startsWith(symbol)) digits = digits.slice(symbol.length).trimStart();
+  const symbol = symbols.find(mark => mark && digits.startsWith(mark));
+  if (symbol) digits = digits.slice(symbol.length).trimStart();
   if (!/^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,2})?$/.test(digits)) return null;
-  const value = Number(digits.replaceAll(",", ""));
-  if (!Number.isFinite(value)) return null;
+  const value = parseCleanAmount(digits);
+  if (value === null) return null;
   return negative ? 0 : value;
 }
 

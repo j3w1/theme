@@ -10,11 +10,11 @@ import {
   type J3AmountFieldMethods,
   type J3AmountFieldProps,
 } from "../metadata/balance-hero";
-import { CURRENCY_COIN_META, DEFAULT_CURRENCY_COIN } from "../metadata/money";
+import { CURRENCY_COIN_META } from "../metadata/money";
 import { groupDraft } from "../metadata/number-field";
 import { provideField } from "../primitives/field";
 import { useControlAttrs, useFieldControl } from "../primitives/field-control";
-import { numberText } from "../primitives/money";
+import { formatMoneyParts, numberText } from "../primitives/money";
 import J3Button from "./J3Button.vue";
 import J3CurrencyCoin from "./J3CurrencyCoin.vue";
 import J3Select from "./J3Select.vue";
@@ -50,15 +50,17 @@ watch([requestedCurrency, normalizedCurrency], ([requested, allowed]) => {
 }, { immediate: true });
 
 const formatGrouped = (num: number): string => numberText(num, 2);
-const roundAmount = (num: number) => Number(formatGrouped(num).replaceAll(",", ""));
+
 const quickList = computed(() => {
-  const amounts = (props.quickAmounts ?? []).filter(v => Number.isFinite(v) && v >= 0).map(roundAmount);
+  const amounts = (props.quickAmounts ?? []).filter(v => Number.isFinite(v) && v >= 0);
   // Keep the focused button attached to its amount even when another preset is removed.
   const occurrences = new Map<number, number>();
-  return amounts.map(value => {
-    const occurrence = occurrences.get(value) ?? 0;
-    occurrences.set(value, occurrence + 1);
-    return { value, key: String(value) + ":" + occurrence };
+  return amounts.flatMap(raw => {
+    const value = parseCleanAmount(formatGrouped(raw));
+    if (value === null) return [];
+    const occurrence = occurrences.get(raw) ?? 0;
+    occurrences.set(raw, occurrence + 1);
+    return { value, key: [normalizedCurrency.value, raw, occurrence].join(":") };
   });
 });
 
@@ -68,10 +70,12 @@ const limit = computed(() => {
   if (!hasMax.value || props.max! < 0.01) return 0;
   return Number(String(props.max!).replace(/(\.\d{2})\d+$/, "$1"));
 });
+const usableLimit = computed(() => parseCleanAmount(formatGrouped(limit.value)) === limit.value);
 const overMax = computed(() => hasMax.value && safeModelValue.value > props.max!);
+const limitLabel = computed(() => limit.value === props.max ? formatGrouped(limit.value) : String(props.max));
 const pasteInvalid = ref(false);
 const errText = computed(() =>
-  pasteInvalid.value ? "Use digits like 1,234.56" : props.error || (overMax.value ? `Exceeds limit of ${formatGrouped(limit.value)} ${normalizedCurrency.value}` : ""),
+  pasteInvalid.value ? "Use digits like 1,234.56" : props.error || (overMax.value ? `Exceeds limit of ${limitLabel.value} ${normalizedCurrency.value}` : ""),
 );
 
 const wiring = useFieldControl(
@@ -92,7 +96,12 @@ const showHint = computed(() => !errText.value && Boolean(props.hint) && !wiring
 const describedBy = computed(
   () => [wiring.value.describedBy, showHint.value ? hintId.value : undefined].filter(Boolean).join(" ") || undefined,
 );
-const coinMeta = computed(() => CURRENCY_COIN_META[normalizedCurrency.value] ?? DEFAULT_CURRENCY_COIN);
+const symbols = computed(() => {
+  const code = normalizedCurrency.value;
+  const kit = CURRENCY_COIN_META[code]?.sym;
+  const mark = formatMoneyParts(0, code).symbol.trim();
+  return kit && kit !== mark ? [kit, mark] : [mark];
+});
 const showTopRow = computed(() => (!wiring.value.inField && Boolean(props.label)) || hasMax.value);
 
 const focused = ref(false);
@@ -124,7 +133,7 @@ function onInput(event: Event): void {
   const backspace = eraseBack;
   before = undefined;
   eraseBack = false;
-  if (locked.value || /\..*\./.test(target.value)) {
+  if (locked.value || /\..*\./.test(target.value) || (pasteInvalid.value && /[^\d.,]/.test(target.value))) {
     target.value = rawText.value;
     if (previous !== undefined) target.setSelectionRange(...selection);
     return;
@@ -134,16 +143,24 @@ function onInput(event: Event): void {
     target.value = target.value.replace(/[^\d.,]/g, "");
     target.setSelectionRange(pos, pos);
   }
-  rawText.value = groupDraft(target, previous, backspace, 2);
-  pasteInvalid.value = false;
-  amountModel.value = parseCleanAmount(rawText.value);
+  const draft = groupDraft(target, previous, backspace, 2);
+  if (draft === rawText.value) return;
+  const parsed = parseCleanAmount(draft);
+  if (parsed === null) {
+    target.value = rawText.value;
+    pasteInvalid.value = true;
+    return;
+  }
+  rawText.value = draft;
+  if (draft !== ".") pasteInvalid.value = false;
+  amountModel.value = parsed;
 }
 
 function onPaste(event: ClipboardEvent): void {
   event.preventDefault();
   if (locked.value) return;
   const clip = event.clipboardData?.getData("text") ?? "";
-  const parsed = parseAmountPaste(clip, coinMeta.value.sym);
+  const parsed = parseAmountPaste(clip, symbols.value);
   pasteInvalid.value = parsed === null;
   if (parsed === null) return;
   rawText.value = formatGrouped(parsed);
@@ -163,7 +180,7 @@ function onBlur(): void {
 }
 
 function onPickAmount(val: number): void {
-  if (locked.value) return;
+  if (locked.value || parseCleanAmount(formatGrouped(val)) !== val) return;
   pasteInvalid.value = false;
   rawText.value = formatGrouped(val);
   if (input.value) input.value.value = rawText.value;
@@ -176,7 +193,7 @@ function onSelectCurrency(val: string | number): void {
 }
 
 function formatChipLabel(val: number): string {
-  return `${coinMeta.value.sym}${formatGrouped(val).replace(/\.00$/, "")}`;
+  return `${symbols.value[0]}${formatGrouped(val).replace(/\.00$/, "")}`;
 }
 
 defineExpose<J3AmountFieldMethods>({
@@ -215,7 +232,7 @@ defineExpose<J3AmountFieldMethods>({
         type="button"
         variant="tertiary"
         class="j3-amount-field-max"
-        :disabled="locked"
+        :disabled="locked || !usableLimit"
         :selectable="selectable"
         @click="onPickAmount(limit)"
       >
@@ -223,7 +240,7 @@ defineExpose<J3AmountFieldMethods>({
       </J3Button>
     </div>
     <div :class="['j3-amount-field-box', { 'j3-amount-field-box--focused': focused }]">
-      <span class="j3-amount-field-sym" aria-hidden="true">{{ coinMeta.sym }}</span>
+      <span class="j3-amount-field-sym" aria-hidden="true">{{ symbols[0] }}</span>
       <input
         ref="input"
         class="j3-amount-field-input"
