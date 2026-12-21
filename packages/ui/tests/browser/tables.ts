@@ -83,6 +83,8 @@ const windowedRows: J3TableRow[] = Array.from({ length: 10_000 }, (_, i) => ({
 }));
 const windowedSelected = ref<Array<string | number>>([]);
 const windowedSort = ref<J3TableSort | undefined>(undefined);
+const tallRows = windowedRows.slice(0, 201);
+const tallSort = ref<J3TableSort>();
 const measuredTable = ref<InstanceType<typeof J3DataTable> | null>(null);
 
 const wideStickyColumns: J3TableColumn[] = [
@@ -268,6 +270,16 @@ createApp(() =>
             ]);
             return String(value);
           },
+        }),
+      ]),
+      h("div", { id: "datatable-tall-sort-host" }, [
+        h("button", { onClick: () => { tallSort.value = { key: "id", direction: "desc" }; } }, "Reverse tall orders"),
+        h(J3DataTable, {
+          columns: ["id"], rows: tallRows, height: 360, rowHeight: 36, sort: tallSort.value,
+        }, {
+          cell: ({ value }: { value: unknown }) => value === "W-00001"
+            ? h("div", { style: "height: 500px" }, [h("button", "Open order")])
+            : String(value),
         }),
       ]),
       h("div", { id: "filterbar-host" }, [

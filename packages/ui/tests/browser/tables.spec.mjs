@@ -559,7 +559,8 @@ test("J3DataTable keeps focus visible on controlled sort and plain slot destinat
   await expect(start).toBeFocused();
 
   const orders = root.locator("#datatable-windowed-host");
-  const check = orders.locator('tbody button[role="checkbox"][aria-label="W-00001"]');
+  const check = orders.locator("tbody").getByRole("checkbox", { name: "W-00001", exact: true });
+  await expect(check).toHaveAccessibleName("W-00001");
   await check.focus();
   // A parent prop change must leave keyboard focus on the original order.
   await measured.getByText("Reverse orders").evaluate((el) => el.click());
@@ -569,6 +570,20 @@ test("J3DataTable keeps focus visible on controlled sort and plain slot destinat
     const view = el.closest(".j3-scroll-area-viewport");
     const rect = el.getBoundingClientRect();
     return rect.top >= view.querySelector("thead").getBoundingClientRect().bottom &&
+      rect.bottom <= view.getBoundingClientRect().bottom;
+  })).toBe(true);
+
+  const tall = root.locator("#datatable-tall-sort-host");
+  const action = tall.getByRole("button", { name: "Open order", exact: true });
+  await action.focus();
+  await tall.getByText("Reverse tall orders").evaluate((el) => el.click());
+  await expect(tall.locator('tr[data-row-index="200"] button')).toBeFocused();
+  await expect(action).toBeFocused();
+  expect(await action.evaluate((el) => {
+    const view = el.closest(".j3-scroll-area-viewport");
+    const rect = el.getBoundingClientRect();
+    return el.closest("tr").getBoundingClientRect().height > view.clientHeight &&
+      rect.top >= view.querySelector("thead").getBoundingClientRect().bottom &&
       rect.bottom <= view.getBoundingClientRect().bottom;
   })).toBe(true);
 });

@@ -158,6 +158,7 @@ const fallbackOwnerByKey = new Map<J3TableRowKey, J3TableRow>();
 
 interface RowIdentityState {
   entries: IndexedTableRow[];
+  legacyKeys: Map<number, J3TableRowKey | undefined>;
   currentKeyByRow: Map<J3TableRow, J3TableRowKey>;
   pendingDisplacements: Map<J3TableRowKey, J3TableRow>;
   remap: Map<J3TableRowKey, J3TableRowKey>;
@@ -165,6 +166,7 @@ interface RowIdentityState {
 
 const rowIdentity = shallowRef<RowIdentityState>({
   entries: [],
+  legacyKeys: new Map(),
   currentKeyByRow: new Map(),
   pendingDisplacements: new Map(),
   remap: new Map(),
@@ -194,6 +196,12 @@ function buildDisplacementRemap(
 
 function isRowKey(value: unknown): value is J3TableRowKey {
   return typeof value === "string" || (typeof value === "number" && Number.isFinite(value));
+}
+
+function resolveSelectedKey(id: J3TableRowKey): J3TableRowKey | undefined {
+  const { legacyKeys, pendingDisplacements, remap } = rowIdentity.value;
+  if (typeof id === "number" && !Number.isFinite(id)) return legacyKeys.get(id);
+  return pendingDisplacements.has(id) ? remap.get(id) : id;
 }
 
 function recomputeRowIdentity(): void {
@@ -268,6 +276,7 @@ function recomputeRowIdentity(): void {
 
   // Pass 3: allocate non-colliding fallback keys for remaining keyless rows (new or displaced).
   let nextFallback = 0;
+  const legacyKeys = new Map<number, J3TableRowKey | undefined>();
   const currentKeyByRow = new Map<J3TableRow, J3TableRowKey>();
   const entries: IndexedTableRow[] = [];
   for (let sourceIndex = 0; sourceIndex < rows.length; sourceIndex += 1) {
@@ -294,6 +303,8 @@ function recomputeRowIdentity(): void {
       fallbackOwnerByKey.set(candidate, raw);
     }
     currentKeyByRow.set(raw, candidate);
+    // Older controlled selections could contain NaN or infinities. Only a unique owner can claim one.
+    if (typeof explicit === "number") legacyKeys.set(explicit, legacyKeys.has(explicit) ? undefined : candidate);
     entries.push({ row, key: candidate, sourceIndex });
   }
 
@@ -328,6 +339,7 @@ function recomputeRowIdentity(): void {
 
   rowIdentity.value = {
     entries,
+    legacyKeys,
     currentKeyByRow,
     pendingDisplacements: nextPendingDisplacements,
     remap: nextRemap,
@@ -338,7 +350,7 @@ function recomputeRowIdentity(): void {
     const seen = new Set<J3TableRowKey>();
     for (let i = 0; i < currentSelected.length; i += 1) {
       const id = currentSelected[i]!;
-      const target = nextPendingDisplacements.has(id) ? nextRemap.get(id) : id;
+      const target = resolveSelectedKey(id);
       if (target === undefined || seen.has(target)) continue;
       seen.add(target);
       remapped.push(target);
@@ -376,7 +388,7 @@ watch(
   },
   () => {
     const next = props.selected ?? [];
-    const { pendingDisplacements, currentKeyByRow, entries } = rowIdentity.value;
+    const { pendingDisplacements, currentKeyByRow } = rowIdentity.value;
     if (!pendingDisplacements.size) {
       lastChooseAck = null;
       return;
@@ -400,7 +412,7 @@ watch(
     lastChooseAck = null;
     if (changed) {
       const nextRemap = buildDisplacementRemap(nextPending, currentKeyByRow);
-      rowIdentity.value = { entries, currentKeyByRow, pendingDisplacements: nextPending, remap: nextRemap };
+      rowIdentity.value = { ...rowIdentity.value, pendingDisplacements: nextPending, remap: nextRemap };
     }
   },
   { flush: "sync" },
@@ -421,14 +433,13 @@ const disabledRowKeySet = computed<ReadonlySet<J3TableRowKey>>(() => {
 // Active selection excludes rows currently marked disabled and resolves displaced fallback keys to their owning row's
 // current key while preserving enabled selections hidden by filters (reviews a2.5, a4.1, a5.1-a5.3).
 const activeSelectedList = computed<J3TableRowKey[]>(() => {
-  const { pendingDisplacements, remap } = rowIdentity.value;
   const out: J3TableRowKey[] = [];
   const seen = new Set<J3TableRowKey>();
   const list = selectedList.value;
   const disabled = disabledRowKeySet.value;
   for (let i = 0; i < list.length; i += 1) {
     const id = list[i]!;
-    const resolved = pendingDisplacements.has(id) ? remap.get(id) : id;
+    const resolved = resolveSelectedKey(id);
     if (resolved === undefined || disabled.has(resolved) || seen.has(resolved)) continue;
     seen.add(resolved);
     out.push(resolved);
@@ -693,12 +704,13 @@ function measure(): void {
   windowScrollRef.value?.measure();
 }
 
+const dataBodySelector = ":scope > .j3-data-table-table > .j3-scroll-area-viewport > .j3-scroll-area-content " +
+  "> .j3-table > tbody:not(.j3-table-column-set)";
+
 function scrollToIndex(index: number, align: J3VirtualListAlign = "start"): void {
   if (!visibleEntries.value.length) return;
   if (!shouldWindow.value) {
-    const rows = rootEl.value?.querySelectorAll<HTMLElement>(
-      ":scope > .j3-data-table-table > .j3-scroll-area-viewport > .j3-scroll-area-content > .j3-table > tbody:not(.j3-table-column-set) > tr",
-    );
+    const rows = rootEl.value?.querySelectorAll<HTMLElement>(`${dataBodySelector} > tr`);
     const clamped = Math.min(visibleEntries.value.length - 1, Math.max(0, Number.isFinite(index) ? Math.trunc(index) : 0));
     rows?.[clamped]?.scrollIntoView?.({ block: align === "center" ? "center" : align === "end" ? "end" : "nearest" });
     return;
@@ -750,7 +762,12 @@ function focusToolbar(): void {
 
 // A keyed node can move during a controlled sort. Reveal its new logical row and restore
 // the same element if the browser blurred it during the move.
-watch(visibleEntries, () => {
+watch([visibleEntries, useWindowShell], ([, shell], [previous, oldShell]) => {
+  if (shell !== oldShell) {
+    focusedRowKey.value = null;
+    restoreShellFocus(previous);
+    return;
+  }
   const key = focusedRowKey.value;
   if (key === null) return;
   const active = document.activeElement;
@@ -763,23 +780,56 @@ watch(visibleEntries, () => {
     if (index !== undefined && active.isConnected) {
       scrollToIndex(index, "nearest");
       active.focus({ preventScroll: true });
+      // scrollToIndex applies its measured alignment on the next tick, which can hide
+      // the top of a row taller than the viewport behind the sticky header.
+      void nextTick(() => {
+        if (document.activeElement === active) revealControl(active);
+      });
     } else if (!active.isConnected) focusToolbar();
   });
 });
 
-// Going from a short initial result to a long one can replace the native table.
-watch(useWindowShell, () => {
+// Crossing the threshold replaces the entire table. Read the outgoing DOM against
+// its old row order, then locate the same control in the replacement by stable key.
+function restoreShellFocus(previous: IndexedTableRow[]): void {
   const active = document.activeElement;
-  const cell = active?.closest<HTMLTableCellElement>(".j3-data-table-filters > th");
-  if (!cell || active?.closest(".j3-data-table") !== rootEl.value) return;
-  const column = cell.cellIndex;
+  if (!(active instanceof HTMLElement) || active.closest(".j3-data-table") !== rootEl.value) return;
+  const cell = active.closest<HTMLTableCellElement>(".j3-data-table-filters > th");
+  if (cell) {
+    const column = cell.cellIndex;
+    const selection = active instanceof HTMLInputElement
+      ? [active.selectionStart, active.selectionEnd, active.selectionDirection ?? undefined] as const
+      : null;
+    void nextTick(() => {
+      if (document.activeElement !== document.body) return;
+      const control = rootEl.value?.querySelector<HTMLElement>(
+        `:scope > .j3-data-table-table .j3-data-table-filters > th:nth-child(${column + 1}) :is(input, .j3-select-trigger)`,
+      );
+      control?.focus();
+      if (selection && control instanceof HTMLInputElement) control.setSelectionRange(...selection);
+    });
+    return;
+  }
+  const row = active.closest("tr");
+  if (!row || row.parentElement !== rootEl.value?.querySelector(dataBodySelector)) return;
+  const key = previous[Number(row.dataset.rowIndex ?? row.sectionRowIndex)]?.key;
+  const index = visibleEntries.value.findIndex((entry) => entry.key === key);
+  const cellIndex = active.closest("td")?.cellIndex ?? -1;
+  const ordinal = rowControls(row).filter((el) => el.closest("td")?.cellIndex === cellIndex).indexOf(active);
   void nextTick(() => {
     if (document.activeElement !== document.body) return;
-    rootEl.value?.querySelector<HTMLElement>(
-      `:scope > .j3-data-table-table .j3-data-table-filters > th:nth-child(${column + 1}) :is(input, .j3-select-trigger)`,
-    )?.focus();
+    if (index < 0) return focusToolbar();
+    // Restore immediately when the replacement already contains the row. Otherwise
+    // scroll the window first and wait for Vue to mount the destination controls.
+    if (!shouldWindow.value || windowBodyRef.value?.querySelector(`:scope > tr[data-row-index="${index}"]`)) {
+      return focusRowControl(index, cellIndex, ordinal);
+    }
+    scrollToIndex(index, "nearest");
+    void nextTick(() => {
+      if (document.activeElement === document.body) focusRowControl(index, cellIndex, ordinal);
+    });
   });
-});
+}
 
 onMounted(() => {
   if (typeof window !== "undefined" && typeof window.matchMedia === "function") {
@@ -993,18 +1043,28 @@ function findNextNavigableRow(startIndex: number, step: 1 | -1, skipDisabled: bo
   return -1;
 }
 
-function focusRowControl(targetIdx: number, cellIndex: number): void {
-  const tr = bodyRows().find((row) => row.dataset.rowIndex === String(targetIdx));
+function rowControls(tr: HTMLTableRowElement): HTMLElement[] {
+  return Array.from(tr.querySelectorAll<HTMLElement>(
+    'button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])',
+  )).filter((el) => el.closest("tr") === tr && el.closest(".j3-data-table") === rootEl.value);
+}
+
+function focusRowControl(targetIdx: number, cellIndex: number, ordinal = 0): void {
+  const tr = windowBodyRef.value
+    ? bodyRows().find((row) => row.dataset.rowIndex === String(targetIdx))
+    : rootEl.value?.querySelectorAll<HTMLTableRowElement>(`${dataBodySelector} > tr`)[targetIdx];
   if (!tr || tr.classList.contains("j3-data-table-row--pinned")) {
     focusToolbar();
     return;
   }
-  const controls = Array.from(tr.querySelectorAll<HTMLElement>(
-    'button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])',
-  )).filter((el) => el.closest("tr") === tr && el.closest(".j3-data-table") === rootEl.value);
-  const control = controls.find((el) => el.closest("td")?.cellIndex === cellIndex) ?? controls[0];
-  control?.focus({ preventScroll: true });
-  if (!tr.contains(document.activeElement)) tr.focus({ preventScroll: true });
+  const controls = rowControls(tr);
+  const control = ordinal < 0 ? undefined :
+    controls.filter((el) => el.closest("td")?.cellIndex === cellIndex)[ordinal] ?? controls[0];
+  control?.focus({ preventScroll: shouldWindow.value });
+  if (!tr.contains(document.activeElement)) {
+    tr.tabIndex = -1;
+    tr.focus({ preventScroll: shouldWindow.value });
+  }
   if (!tr.contains(document.activeElement)) focusToolbar();
   else if (control && document.activeElement === control) revealControl(control);
 }
@@ -1018,7 +1078,7 @@ function revealControl(control: HTMLElement): void {
   const top = view.getBoundingClientRect().top;
   const above = rect.top - top - measuredHeaderHeight.value;
   const below = rect.bottom - top - view.clientHeight;
-  if (above < 0 || below > 0) setWindowTop(view.scrollTop + (above < 0 ? above : below));
+  if (above < 0 || below > 0) setWindowTop(view.scrollTop + (above < 0 ? Math.floor(above) : Math.ceil(below)));
 }
 
 function onBodyKeydown(event: KeyboardEvent): void {
