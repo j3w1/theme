@@ -1,0 +1,167 @@
+name: rc-site-quality
+
+# Release-candidate site quality job (Theme 5.0 #368, ADDENDA A61.2-3).
+# Runs ONCE on demand via workflow_dispatch on the release candidate, never per PR
+# and never gates release-gate. Opens each site page once for both the adapted A61.2
+# core mockup suite and P5 page compare against docs-site-v1.38.html.
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Git ref or commit SHA in this repository to verify (defaults to the dispatched commit)."
+        required: false
+        default: ""
+        type: string
+      groups:
+        description: "Optional comma-separated route groups (e.g. docs,app-themes,components-1). Leave blank for all routes."
+        required: false
+        default: ""
+        type: string
+      max_minutes:
+        description: "Runtime cap in minutes (1-45; default 40)."
+        required: false
+        default: "40"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.run_id }}-${{ github.run_attempt }}
+  cancel-in-progress: false
+
+jobs:
+  rc-site-quality:
+    runs-on: ubuntu-24.04
+    container:
+      image: &visual-image mcr.microsoft.com/playwright:v1.66.0-noble@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe
+    env:
+      VISUAL_RUNNER_IMAGE: *visual-image
+    timeout-minutes: 45
+    steps:
+      - name: Verify private v1.38 reference configuration is present
+        shell: bash
+        env:
+          V138_REFERENCE_REPO: ${{ vars.V138_REFERENCE_REPO }}
+          HAS_DEPLOY_KEY: ${{ secrets.V138_REFERENCE_DEPLOY_KEY != '' }}
+        run: |
+          if [ -z "$V138_REFERENCE_REPO" ]; then
+            echo "::error::Missing repository variable vars.V138_REFERENCE_REPO (private repo holding docs-site-v1.38.html)."
+            exit 1
+          fi
+          if [ "$HAS_DEPLOY_KEY" != "true" ]; then
+            echo "::error::Missing repository secret secrets.V138_REFERENCE_DEPLOY_KEY (read-only deploy key for vars.V138_REFERENCE_REPO)."
+            exit 1
+          fi
+      - name: Checkout workflow revision
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Stage private v1.38 reference helper outside workspace
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/j3w1-rc-quality-helper"
+          cp scripts/ci/hosted-parity.mjs "$RUNNER_TEMP/j3w1-rc-quality-helper/hosted-parity.mjs"
+      - name: Checkout private v1.38 reference snapshot (read-only deploy key)
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ vars.V138_REFERENCE_REPO }}
+          ssh-key: ${{ secrets.V138_REFERENCE_DEPLOY_KEY }}
+          path: reference
+          sparse-checkout: docs-site-v1.38.html
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Setup Node for reference SHA-256 verification
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24.22.3"
+          package-manager-cache: false
+      - name: Stage verified v1.38 reference into RUNNER_TEMP and remove workspace checkout
+        shell: bash
+        env:
+          PARITY_REF_SOURCE: reference/docs-site-v1.38.html
+          PARITY_REF_DIR: ${{ runner.temp }}/j3w1-rc-quality-ref
+          PARITY_OUT: ${{ runner.temp }}/j3w1-rc-quality-out
+          PARITY_UPLOAD_DIR: ${{ runner.temp }}/j3w1-rc-quality-upload
+        run: |
+          trap 'rm -rf reference' EXIT
+          node "$RUNNER_TEMP/j3w1-rc-quality-helper/hosted-parity.mjs" --stage-reference
+      - name: Checkout requested target ref
+        if: inputs.ref != ''
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 0
+          clean: true
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24.22.3"
+          package-manager-cache: false
+      - id: store
+        shell: bash
+        run: |
+          echo "path=$(pnpm store path)" >> "$GITHUB_OUTPUT"
+          echo "runtime=${VISUAL_RUNNER_IMAGE:-$ImageOS}-$(node -v)-$(pnpm -v)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v5
+        with:
+          path: ${{ steps.store.outputs.path }}
+          key: pnpm-${{ runner.os }}-${{ runner.arch }}-${{ steps.store.outputs.runtime }}-${{ github.event_name }}-${{ github.ref_type }}-${{ github.job }}-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml', 'package.json') }}
+      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/playwright
+        with:
+          browsers: chromium
+          system-deps: "false"
+      - name: Install Noto Sans CJK SC and disable subpixel LCD font AA for visual determinism
+        shell: bash
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends fonts-noto-cjk
+          cat <<'EOF' > /etc/fonts/conf.d/99-j3w1-rc-quality-no-subpixel.conf
+          <?xml version="1.0"?>
+          <!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
+          <fontconfig>
+            <match target="font">
+              <edit name="rgba" mode="assign"><const>none</const></edit>
+            </match>
+          </fontconfig>
+          EOF
+          fc-cache -f
+      - name: Build @j3w1/ui and docs site
+        run: |
+          pnpm --filter @j3w1/ui build
+          pnpm run site:build
+      - name: Run RC site quality job (core mockup suite + page compare vs v1.38)
+        id: quality
+        env:
+          RC_QUALITY_GROUPS: ${{ inputs.groups }}
+          RC_QUALITY_MAX_MINUTES: ${{ inputs.max_minutes }}
+          RC_QUALITY_REF: ${{ runner.temp }}/j3w1-rc-quality-ref/docs-site-v1.38.html
+          RC_QUALITY_OUT: ${{ runner.temp }}/j3w1-rc-quality-out
+          RC_QUALITY_UPLOAD: ${{ runner.temp }}/j3w1-rc-quality-upload
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          args=(--dist site/.vitepress/dist --v138 "$RC_QUALITY_REF" --out "$RC_QUALITY_OUT" --upload-dir "$RC_QUALITY_UPLOAD" --max-minutes "$RC_QUALITY_MAX_MINUTES")
+          if [ -n "$RC_QUALITY_GROUPS" ]; then
+            args+=(--groups "$RC_QUALITY_GROUPS")
+          fi
+          status=0
+          node scripts/ci/rc-site-quality.mjs "${args[@]}" || status=$?
+          if [ -d "$RC_QUALITY_UPLOAD" ] && [ -n "$(ls -A "$RC_QUALITY_UPLOAD" 2>/dev/null)" ]; then
+            echo "has_artifacts=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_artifacts=false" >> "$GITHUB_OUTPUT"
+          fi
+          exit "$status"
+      - name: Upload RC site quality reports and paired images
+        if: always() && steps.quality.outputs.has_artifacts == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: rc-site-quality-report-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/j3w1-rc-quality-upload
+          if-no-files-found: error
+          retention-days: 14
