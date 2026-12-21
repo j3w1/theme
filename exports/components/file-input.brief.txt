@@ -1,5 +1,5 @@
 j3w1/theme implementation brief — file-input
-theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-FoyzcGYg5y8mmNYAZUE5e5ai+ph/JdiokXNaXSA07Fk=
+theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-U00H+X3bDF1C9bq4wKfbHqtOAMLXzTSQfqK2y8wjSL8=
 pin: https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/components/file-input.json
 spec: spec/components/file-input.md  site: https://j3w1.github.io/theme/reference/#c-file-input
 maturity: stable  priority: R1

@@ -224,6 +224,14 @@ jobs:
           system-deps: "false"
       - name: Run @j3w1/ui Vue axe and Playwright browser checks
         run: pnpm run test:browser:ui
+      # #475: keep the failure traces, screenshots and attachments of the @j3w1/ui browser checks.
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: ui-browser-failures-${{ github.run_id }}-${{ github.run_attempt }}
+          path: test-results/ui/
+          retention-days: 14
+          if-no-files-found: ignore
       - name: Run site-independent Windows port browser checks
         run: pnpm run test:browser:ports
 

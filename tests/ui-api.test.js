@@ -39,6 +39,8 @@ test("UI API tables and catalogue regenerate together and report drift without w
     "J3Range", "J3RangeSlider",
     "J3Multiselect",
     "J3TagInput", "J3InlineEdit",
+    "J3DatePicker",
+    "J3ColorField",
     "J3VirtualList", "J3Status", "J3Thumbnail", "J3Tooltip", "J3Popover",
     // C2 components (C2 coordinator).
     "J3Text", "J3RelativeTime",
@@ -47,6 +49,7 @@ test("UI API tables and catalogue regenerate together and report drift without w
     "J3CommandPalette",
     "J3Tabs",
     "J3AppBar",
+    "J3Disclosure", "J3Tree",
     "J3Dialog", "J3Drawer",
     // C3 components (C3 coordinator).
     "J3Badge", "J3Chip", "J3Avatar",
@@ -56,12 +59,19 @@ test("UI API tables and catalogue regenerate together and report drift without w
     "J3Stat", "J3StatList", "J3DescriptionList",
     "J3Timeline", "J3Board",
     "J3Alert", "J3Banner", "J3Toast",
+    "J3Chart",
+    "J3ListRow", "J3ActivityRow",
+    "J3Sparkline",
     // C5 components (C5 coordinator).
     "J3PlatformMark",
     "J3BarcodeLabel",
     // C6 components (C5/C6 coordinator).
     "J3Code", "J3DiffView", "J3Terminal",
     "J3LogViewer", "J3JsonViewer", "J3Diagnostics", "J3ExampleFrame",
+    // C2 components (C2 coordinator), appended.
+    "J3SkipLink", "J3Breadcrumbs",
+    // C4 components (C4 coordinator).
+    "J3MessageList", "J3MessageBubble",
   ];
   const twinPaths = names.map((name) => `exports/ui/components/${name.toLowerCase()}.md`);
   const briefPaths = names.map((name) => `exports/ui/briefs/${name.toLowerCase()}.md`);

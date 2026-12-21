@@ -1,0 +1,134 @@
+/* J3Breadcrumbs: v1.38's trail (C2 row 14), its final computed cascade measured in Chromium (A15). One wrapping row of
+   levels, 4 px between lines and 8 px between items, aligned on their text baseline, in 11 px / 18 px mono v5 muted;
+   links in v5 link, underlined by v1.38's reading-link strip at 60 %, full on hover and focus; the current page bold in
+   v5 heading; a 10 px chevron between levels in the row's colour. Links and the coarse-pointer parent button take the
+   link focus ring: 1 px solid v5 focus red, 2 px outside. Collapsed middle levels are held and arrive with J3Menu
+   (C2-12); until then the trail renders every level. Text sizes are v1.38's rem times 0.8125 (D-061). */
+@layer j3.components {
+  .j3-breadcrumbs {
+    display: block;
+    min-width: 0;
+    color: var(--color-v5-muted);
+    font-family: var(--v5-type-mono);
+    font-size: var(--v5-type-font-caption);
+    font-weight: var(--font-weight-regular);
+    line-height: calc(1.384615rem * 0.8125);
+    letter-spacing: normal;
+  }
+  .j3-breadcrumbs > .j3-breadcrumbs-list {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--v5-size-space-4) var(--v5-size-space-8);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .j3-breadcrumbs .j3-breadcrumbs-item {
+    display: flex;
+    align-items: inherit;
+    gap: var(--v5-size-space-8);
+    min-width: 0;
+  }
+  .j3-breadcrumbs .j3-breadcrumbs-separator {
+    width: 10px;
+    height: 10px;
+  }
+  /* A link's underline is v1.38's reading-link strip (html:3226-3232): one device pixel (--hair, A29) in v5 link at
+     60 %, full on hover and focus, drawn as a background so it sits clear of the text; LinkText in forced colours. */
+  .j3-breadcrumbs .j3-breadcrumbs-link {
+    --_j3-breadcrumbs-ink: color-mix(in srgb, var(--color-v5-link) 60%, transparent);
+    display: inline-flex;
+    align-items: center;
+    color: var(--color-v5-link);
+    text-decoration: none;
+    outline: 0;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    background-image: linear-gradient(var(--_j3-breadcrumbs-ink) 0 var(--hair), transparent var(--hair));
+    background-size: calc(100% - var(--_j3-breadcrumbs-end, 0px) - 0.25em) 8px;
+    background-position: 0.125em calc(50% + 0.36em + 0.24em + 4px);
+    background-repeat: no-repeat;
+    background-origin: content-box;
+  }
+  .j3-breadcrumbs .j3-breadcrumbs-link--external {
+    column-gap: var(--v5-size-link-icon-gap);
+    --_j3-breadcrumbs-end: calc(1em + var(--v5-size-link-icon-gap));
+  }
+  .j3-breadcrumbs .j3-breadcrumbs-out {
+    flex: none;
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    pointer-events: none;
+    vertical-align: 0.03em;
+  }
+  @media (forced-colors: none) {
+    .j3-breadcrumbs .j3-breadcrumbs-out {
+      stroke: none;
+      background: currentColor;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww%2Ew3%2Eorg%2F2000%2Fsvg' viewBox='0 0 12 12'%3E%3Cpath d='M1 11L11 1M2 1h9v9' fill='none' stroke='currentColor' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") left center / 70% 70% no-repeat;
+    }
+  }
+  .j3-breadcrumbs .j3-breadcrumbs-link:focus { --_j3-breadcrumbs-ink: var(--color-v5-link); }
+  @media (hover: hover) {
+    .j3-breadcrumbs .j3-breadcrumbs-link:hover { --_j3-breadcrumbs-ink: var(--color-v5-link); }
+  }
+  @media (forced-colors: active) {
+    .j3-breadcrumbs .j3-breadcrumbs-link { --_j3-breadcrumbs-ink: LinkText; }
+  }
+  .j3-breadcrumbs .j3-breadcrumbs-link:focus-visible,
+  .j3-breadcrumbs .j3-breadcrumbs-parent:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: 2px;
+  }
+  .j3-breadcrumbs .j3-breadcrumbs-current {
+    color: var(--color-v5-heading);
+    font-weight: var(--font-weight-bold);
+  }
+  /* Keeps the current page in the navigation landmark for assistive technology on a coarse pointer while showing only
+     the parent level visually, as v1.38 does. */
+  .j3-breadcrumbs .j3-breadcrumbs-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  /* On a coarse pointer a parent level with no link is a button, as v1.38 draws it: text only, in ui text on the
+     trail's line. */
+  .j3-breadcrumbs .j3-breadcrumbs-parent {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-none);
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: var(--v5-type-font-ui);
+    cursor: pointer;
+    outline: 0;
+  }
+  /* Touch reach (v1.38 html:5364-5381, WCAG 2.2 target size): on a coarse pointer the parent level, the trail's only
+     control there, answers across at least 24 x 24 px through a transparent extension. A trail packs its levels, so
+     the extension adds no reach beyond the level's own box. */
+  @media (pointer: coarse) {
+    .j3-breadcrumbs .j3-breadcrumbs-parent-item > :is(a, button) { position: relative; }
+    .j3-breadcrumbs .j3-breadcrumbs-parent-item > :is(a, button)::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, var(--v5-size-control-height));
+      height: max(100%, var(--v5-size-control-height));
+      transform: translate(-50%, -50%);
+    }
+  }
+}

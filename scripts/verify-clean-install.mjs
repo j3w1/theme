@@ -79,15 +79,21 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Multiselect: 25 * 1024, // measured 22599 B including J3Chip and the shared chooser
   J3TagInput: 20 * 1024, // measured 18186 B (+10 % = 20005 B, next KiB; composes J3Chip, J3Match, J3Icon, J3ScrollArea and usePopup)
   J3InlineEdit: 14 * 1024, // measured 12912 B (+10 % = 14204 B, next KiB; composes J3TextField, J3Button, J3Chip and J3Tooltip)
+  J3DatePicker: 28 * 1024, // measured 25745 B in hosted clean-install-proof (+10 % = 28320 B, next KiB; composes J3TextField, J3Popover, J3Button, and optional J3TimePicker)
+  J3ColorField: 28 * 1024, // measured 25510 B in hosted clean-install-proof (+10 % = 28061 B, next KiB; composes J3TextField, J3Popover, J3Button, J3Range, J3Tooltip and J3Icon)
   // C2 components (C2 coordinator).
   J3Text: 3 * 1024, // measured 2556 B
   J3RelativeTime: 6 * 1024, // measured 4838 B
+  J3SkipLink: 3 * 1024, // measured 2563 B in hosted clean-install-proof (PR CI 50730312294 on 1d0089c1; +10 % = 2819.3 B, next KiB)
+  J3Breadcrumbs: 9 * 1024, // measured 7911 B in hosted clean-install-proof (PR CI 50730312294 on 1d0089c1; +10 % = 8702.1 B, next KiB; includes J3Icon chevron path data and shared external-link/route-link primitives)
   J3Splitter: 3 * 1024, // measured 2471 B after v5's tree-shaking (+10 % = 2718 B, next KiB)
   J3Page: 16 * 1024, // measured 14554 B (+10 % = 16010 B, next KiB; includes J3ScrollArea for height and J3PageHeader's J3Badge -> J3Button + J3Icon)
   J3PageHeader: 10 * 1024, // measured 8516 B (+10 % = 9368 B, next KiB; count renders through J3Badge -> J3Button + J3Icon)
   J3CommandPalette: 20 * 1024, // measured 17721 B (+10 % = 19494 B, next KiB; includes J3ScrollArea, J3Button, J3Icon, J3Kbd)
   J3Tabs: 16 * 1024, // measured 14068 B (+10 % = 15475 B, next KiB; composes J3ScrollArea and J3Icon)
   J3AppBar: 22 * 1024, // measured 19931 B (+10 % = 21925 B, next KiB; composes J3Tooltip, J3Popover -> J3ScrollArea + J3Button + J3Icon)
+  J3Disclosure: 3 * 1024, // measured 2291 B (+10 % = 2521 B, next KiB)
+  J3Tree: 10 * 1024, // measured 8616 B (+10 % = 9478 B, next KiB; composes J3Icon and matchRuns)
   J3Dialog: 18 * 1024, // measured 16446 B (+10 % = 18091 B, next KiB; composes J3ScrollArea, J3Button/J3Icon and shared modal primitive)
   J3Drawer: 19 * 1024, // measured 16784 B (+10 % = 18463 B, next KiB; built on J3Dialog)
   // C3 components (C3 coordinator).
@@ -111,6 +117,13 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Alert: 10 * 1024, // measured 8867 B (+10 % = 9754 B, next KiB; composes J3Button and J3Icon)
   J3Banner: 10 * 1024, // measured 8870 B (+10 % = 9757 B, next KiB; composes J3Button and J3Icon)
   J3Toast: 13 * 1024, // measured 11210 B (+10 % = 12332 B, next KiB; composes J3Button, J3Icon, J3LoadingIndicator and J3Progress)
+  J3Chart: 32 * 1024, // measured 29783 B (+10 % = 32762 B, next KiB; composes J3Button, J3Skeleton, J3EmptyState, J3ErrorState, plus normalized plot, overflow guards, legend swatches, badge collision avoidance, rotated/multi-pointer/per-pointer click isolation, RTL LTR direction lock, and wide-glyph axis bounds)
+  J3ListRow: 16 * 1024, // measured 14820 B in hosted CI 50701074360 (+10 % = 16302 B, next KiB = 16 KiB): reuses RowCore, J3Status, J3Badge and J3Button (mobile actions toggle)
+  J3ActivityRow: 16 * 1024, // measured ~14820 B in hosted CI 50701074360 (+10 % = 16302 B, next KiB = 16 KiB): reuses RowCore, J3Status, J3Badge and J3Button (mobile actions toggle)
+  J3Sparkline: 33 * 1024, // measured 30041 B (+10 % = 33046 B, next KiB; delegates to J3Chart in compact mode with approved v5 colour role filtering and loading/error/empty state delegation)
+  // C4 components (C4 coordinator).
+  J3MessageBubble: 15 * 1024, // measured 13404 B (+10 % = 14745 B, next KiB): includes J3Button, J3Icon, J3LoadingIndicator, J3Status, J3Tooltip, modal focus trap
+  J3MessageList: 30 * 1024, // measured 27680 B in hosted CI 50705695234 (+10 % = 30448 B, next KiB): includes J3MessageBubble, J3ScrollArea, J3Checkbox, J3Skeleton, J3LoadingIndicator, built-in measured windowing (A57)
   // C5 components (C5 coordinator).
   J3PlatformMark: 33 * 1024, // measured 30444 B (+10 % = 33489 B, next KiB): includes the full v1.38 brand artwork register (brand-paths.json + reference outlines + platform stroke paths), A40 app-scoped brand registry, root SVG validator, and J3Icon grid fallback
   J3BarcodeLabel: 11 * 1024, // measured 9724 B (+10 % = 10697 B, next KiB): includes zero-dependency CODE128 auto encoder, pHYs PNG dpi writer, SVG recorder and local logo crop
@@ -570,10 +583,16 @@ export default defineConfig({
       <J3Field label="Project tags"><J3TagInput :model-value="['tokens']" /></J3Field>
       <J3InlineEdit label="Name" model-value="Release" origin="Agent guess" :max-length="24" required @update:model-value="(value: string) => value.length" @save="(value: string) => value.length" @cancel="() => undefined" />
       <J3Field label="Branch"><J3InlineEdit model-value="main" :editing="false" @update:editing="(editing: boolean) => editing" /></J3Field>
+      <J3DatePicker model-value="2026-12-12" label="Release date" min="2026-12-01" max="2026-12-31" time="08:30" @update:model-value="(value: string) => value" @update:time="(value: string) => value" @validity="(valid: boolean) => !valid" />
+      <J3ColorField model-value="#f73f35" label="Series colour" :opacity="false" :swatches-only="false" @update:model-value="(value: string | undefined) => value?.length ?? 0" />
       <!-- C2 components (C2 coordinator). -->
       <J3Text kind="h2" tone="bright" text="Shipment 4471" />
       <J3Text kind="small" tone="waiting" :text="-1280.5" truncate lang="en" :selectable="false" />
       <J3RelativeTime :time="new Date(0)" selectable="all" />
+      <J3SkipLink href="#main" label="Skip to content" />
+      <J3Breadcrumbs :items="[{ label: 'Library', href: '#library' }, { label: 'Gallery', href: '#gallery' }, 'Workboard']" @select="(item) => item">
+        <template #item="{ item }">{{ typeof item === "string" ? item : item.label }}</template>
+      </J3Breadcrumbs>
       <J3Splitter :model-value="40" :min="20" :max="80" label="Resize the order list" stack @update:model-value="(value: number) => value"><template #first>Orders</template><template #second>Order 14</template></J3Splitter>
       <J3Page title="Batch review" description="5 orders awaiting sign-off" :count="5" :height="200" role="region" aria-label="Batch review">
         <template #actions><button type="button">Export</button></template>
@@ -584,6 +603,8 @@ export default defineConfig({
       <J3CommandPalette :open="false" title="Commands" :items="[{ label: 'Open tokens', group: 'Foundations', icon: 'arrow', details: 'Foundations › Tokens', shortcut: ['↵'] }]" @update:open="(open: boolean) => open" @select="(item) => item" />
       <J3Tabs label="Views" model-value="Overview" :items="['Overview', { label: 'Review', icon: 'forms', count: 3, disabled: true }]" @update:model-value="(value: string | number) => value" @select="(item: unknown) => item" />
       <J3AppBar brand="j3w1 / app" app-version="Dev v4.0" :bottom-tabs="false"><template #actions><J3Button variant="tertiary" icon="search" aria-label="Search" /></template></J3AppBar>
+      <J3Disclosure label="Shipment details" :open="false" @update:open="(open: boolean) => open"><p>18 labels · 2 cartons</p></J3Disclosure>
+      <J3Tree label="Evidence" model-value="draft" :expanded="['release']" :items="[{ id: 'release', label: 'Release notes', children: [{ id: 'draft', label: 'draft.md' }] }, 'checks.json']" @update:model-value="(value: string | number) => value" @update:expanded="(keys: Array<string | number>) => keys" @select="(item: unknown) => item" />
       <J3Dialog :open="false" title="Publish release 5.0.0?" width="sm" :persistent="false" :busy="false" :fullscreen-mobile="false" @update:open="(open: boolean) => open">
         <template #header-actions="{ close }"><J3Button variant="tertiary" @click="close">Skip</J3Button></template>
         <p>Creates a release.</p>
@@ -637,6 +658,13 @@ export default defineConfig({
       <J3DescriptionList :items="{ Commit: 'cd721daf', Status: '✓ verified' }" selectable="all">
         <template #value="{ item }">{{ item.value }}</template>
       </J3DescriptionList>
+      <J3Chart label="Daily orders" type="bar" :height="130" :items="[{ label: 'Mon', value: 14 }, { label: 'Tue', value: 27 }]" @select="(_item, index: number, seriesIndex: number) => index + seriesIndex" />
+      <J3ListRow title="Order R14" meta="18 labels" value="$84" interactive />
+      <J3ActivityRow title="Packing list" meta="Last sync" time="14:25" state="ok" />
+      <J3Sparkline label="Orders" type="bar" color="gold" :items="[4, 8, 6, 10]" @select="(_item, index: number, seriesIndex: number) => index + seriesIndex" @retry="() => undefined" />
+      <!-- C4 components (C4 coordinator). -->
+      <J3MessageBubble sender="Ana" text="Please confirm." time="15:20" :reactions="['✓ 2']" @retry="() => undefined" />
+      <J3MessageList :messages="[{ id: 1, day: 'Today', sender: 'Ana', text: 'Ships today.', time: '09:11' }]" :height="120" :unread-count="1" typing="Ana" />
     </J3Stack>
   </J3Provider>
 </template>
@@ -711,9 +739,13 @@ import type { J3RangeProps, J3RangeSliderProps, J3RangeTuple } from "@j3w1/ui";
 import type { J3MultiselectProps } from "@j3w1/ui";
 import type { J3TagInputEvents, J3TagInputMethods, J3TagInputProps } from "@j3w1/ui";
 import type { J3InlineEditEvents, J3InlineEditMethods, J3InlineEditProps } from "@j3w1/ui";
+import type { J3DatePickerEvents, J3DatePickerMethods, J3DatePickerProps } from "@j3w1/ui";
+import type { J3ColorFieldEvents, J3ColorFieldMethods, J3ColorFieldProps } from "@j3w1/ui";
 // C2 components: one import type statement each (C2 coordinator).
 import type { J3TextKind, J3TextProps, J3TextTone } from "@j3w1/ui";
 import type { J3RelativeTimeProps } from "@j3w1/ui";
+import type { J3SkipLinkProps } from "@j3w1/ui";
+import type { J3BreadcrumbItem, J3Breadcrumbs, J3BreadcrumbsProps, J3BreadcrumbsSlots } from "@j3w1/ui";
 import type { J3SplitterProps } from "@j3w1/ui";
 import type { J3PageProps } from "@j3w1/ui";
 import type { J3PageHeaderLevel, J3PageHeaderProps } from "@j3w1/ui";
@@ -721,6 +753,8 @@ import type { J3CommandPaletteItem, J3CommandPaletteOption, J3CommandPaletteProp
 import type { J3TabsItem, J3TabsOption, J3TabsProps } from "@j3w1/ui";
 import { J3_APP_BAR_VERSION_KEY } from "@j3w1/ui";
 import type { J3AppBarFit, J3AppBarProps, J3AppBarSlots, J3AppBarVersionContext } from "@j3w1/ui";
+import type { J3DisclosureProps, J3DisclosureVariant } from "@j3w1/ui";
+import type { J3TreeItem, J3TreeOption, J3TreeProps } from "@j3w1/ui";
 import type { J3DialogMethods, J3DialogProps, J3DialogWidth } from "@j3w1/ui";
 import type { J3DrawerMethods, J3DrawerProps, J3DrawerSide } from "@j3w1/ui";
 // C3 components: one import type statement each (C3 coordinator).
@@ -731,7 +765,7 @@ import type { J3SkeletonProps } from "@j3w1/ui";
 import type { J3LoadingIndicatorProps, J3LoadingIndicatorSize } from "@j3w1/ui";
 import type { J3ProgressItem, J3ProgressProps } from "@j3w1/ui";
 import type { J3RouteProgressProps, J3RouteProgressState } from "@j3w1/ui";
-import { J3_PRIVACY_KEY } from "@j3w1/ui";
+import { J3_PRIVACY_KEY, usePrivacyMode, type J3PrivacyMode } from "@j3w1/ui";
 import type { J3MoneyChange, J3MoneyKind, J3MoneyProps, J3MoneySize } from "@j3w1/ui";
 import type { J3CurrencyCoinProps } from "@j3w1/ui";
 import type { J3EmptyStateProps } from "@j3w1/ui";
@@ -743,6 +777,10 @@ import type { J3DescriptionListItem, J3DescriptionListProps } from "@j3w1/ui";
 import type { J3TimelineItem, J3TimelineNodeState, J3TimelineProps, J3TimelineSlots } from "@j3w1/ui";
 import type { J3BoardColumn, J3BoardEvents, J3BoardMovePayload, J3BoardProps, J3BoardTask } from "@j3w1/ui";
 import type { J3AlertProps, J3BannerProps, J3MessageEvents, J3MessageSlots, J3MessageState, J3MessageTone, J3ToastProps } from "@j3w1/ui";
+import type { J3ChartItem, J3ChartProps, J3ChartType } from "@j3w1/ui";
+import type { J3ListRowProps } from "@j3w1/ui";
+import type { J3ActivityRowProps } from "@j3w1/ui";
+import type { J3SparklineEvents, J3SparklineProps, J3SparklineType } from "@j3w1/ui";
 // C5 components: one import type statement each (C5 coordinator).
 import { registerMarks, type J3MarkInput, type J3PlatformMarkProps } from "@j3w1/ui";
 import type { J3BarcodeError, J3BarcodeLabelKind, J3BarcodeLabelMethods, J3BarcodeLabelProps, J3BarcodeLanguage, J3BarcodeSymbology } from "@j3w1/ui";
@@ -754,6 +792,9 @@ import type { J3LogLevel, J3LogViewerItem, J3LogViewerProps } from "@j3w1/ui";
 import type { J3JsonSelectPayload, J3JsonViewerProps } from "@j3w1/ui";
 import type { J3DiagnosticItem, J3DiagnosticsProps, J3DiagnosticState } from "@j3w1/ui";
 import { J3ExampleFrame, type J3ExampleFrameEvents, type J3ExampleFrameProps, type J3ExampleFrameSlots } from "@j3w1/ui/docs";
+// C4 components: one import type statement each (C4 coordinator).
+import type { J3MessageBubbleProps, J3MessageBubbleState, J3MessagePosition } from "@j3w1/ui";
+import type { J3MessageItem, J3MessageListProps } from "@j3w1/ui";
 
 declare module "@j3w1/ui" {
   interface J3ProviderProps {
@@ -888,6 +929,27 @@ export const inlineEditProps: J3InlineEditProps = { label: "Name", modelValue: "
 export type InlineEditCheck = [J3InlineEditEvents, J3InlineEditMethods];
 // @ts-expect-error J3InlineEdit maxLength is a number.
 export const inlineEditMaxText: J3InlineEditProps = { maxLength: "16" };
+export const datePickerProps: J3DatePickerProps = {
+  modelValue: "2026-12-12",
+  label: "Release window",
+  placeholder: "All",
+  min: "2026-12-01",
+  max: "2026-12-31",
+  time: "08:30",
+  disabled: false,
+  readonly: false,
+  required: false,
+  error: "",
+};
+export const datePickerFocus: J3DatePickerMethods["focus"] = () => undefined;
+export const datePickerEvents: J3DatePickerEvents["validity"] = [true];
+// @ts-expect-error J3DatePicker modelValue is an ISO date string.
+export const badDatePickerModel: J3DatePickerProps = { modelValue: 20261212 };
+export const colorFieldProps: J3ColorFieldProps = { modelValue: "#f73f35", label: "Series colour", placeholder: "#rrggbb", colors: ["#f73f35", "#000000"], opacity: true, swatchesOnly: false, names: { "#f73f35": "Red" }, disabled: false, readonly: false, required: false, error: "" };
+export type ColorFieldCheck = [J3ColorFieldEvents, J3ColorFieldMethods];
+export const colorFieldUpdateUnset: J3ColorFieldEvents["update:modelValue"] = [undefined];
+// @ts-expect-error J3ColorField's v-model is a hex string.
+export const colorFieldNumber: J3ColorFieldProps = { modelValue: 0xff0000 };
 // C2 components: props checks (C2 coordinator).
 export const textKind: J3TextKind = "small";
 export const textTone: J3TextTone = "violet";
@@ -899,6 +961,20 @@ export const textRed: J3TextProps = { tone: "red" };
 export const relativeTimeProps: J3RelativeTimeProps = { time: "2026-01-01T00:00:00Z", selectable: false };
 // @ts-expect-error J3RelativeTime needs its time.
 export const missingTime: J3RelativeTimeProps = {};
+export const skipLinkProps: J3SkipLinkProps = { href: "#main", label: "Skip to content", selectable: false };
+// @ts-expect-error J3SkipLink's label is text, not a node.
+export const skipLinkNode: J3SkipLinkProps = { label: 1 };
+export const breadcrumbItems: J3BreadcrumbItem[] = ["Home", { label: "Projects", href: "/projects" }, { label: "Docs", to: { name: "docs" } }, { label: "Theme" }];
+export const breadcrumbsProps: J3BreadcrumbsProps = { items: breadcrumbItems, selectable: "all" };
+// @ts-expect-error J3Breadcrumbs needs its items.
+export const breadcrumbsEmpty: J3BreadcrumbsProps = {};
+export const breadcrumbsSlots: J3BreadcrumbsSlots = { item: ({ item }) => (typeof item === "string" ? item : item.label) };
+export function renderBreadcrumbsItemSlot(breadcrumbs: InstanceType<typeof J3Breadcrumbs>) {
+  const valid = breadcrumbs.$slots.item?.({ item: breadcrumbItems[0] });
+  // @ts-expect-error J3Breadcrumbs item slot payload only accepts { item: J3BreadcrumbItem }.
+  const misspelled = breadcrumbs.$slots.item?.({ itme: breadcrumbItems[0] });
+  return [valid, misspelled];
+}
 export const splitterProps: J3SplitterProps = { modelValue: 45, min: 25, max: 70, label: "Resize order list", stack: true };
 // @ts-expect-error J3Splitter takes its share as a number of percent.
 export const splitterText: J3SplitterProps = { modelValue: "45%" };
@@ -926,6 +1002,15 @@ export type AppBarSlotsCheck = J3AppBarSlots;
 export type AppBarVersionContextCheck = J3AppBarVersionContext;
 // @ts-expect-error J3AppBar bottomTabs is a boolean.
 export const badAppBarBottomTabs: J3AppBarProps = { bottomTabs: "yes" };
+export const disclosureVariant: J3DisclosureVariant = "summary";
+export const disclosureProps: J3DisclosureProps = { label: "Details", open: false, disabled: false, variant: disclosureVariant, summaryPrefix: "Included", summaryItems: ["a.txt", "b.txt"], previewCount: 3, selectable: true };
+// @ts-expect-error J3Disclosure variant is "default" or "summary".
+export const badDisclosureVariant: J3DisclosureProps = { variant: "card" };
+export const treeOption: J3TreeOption = { id: "release", label: "Release notes", children: [{ id: "draft", label: "draft.md", disabled: false }] };
+export const treeItem: J3TreeItem = treeOption;
+export const treeProps: J3TreeProps = { label: "Evidence", items: [treeItem, "checks.json"], modelValue: "draft", expanded: ["release"], query: "draft", selectable: false };
+// @ts-expect-error J3Tree expanded is a readonly array of string | number keys.
+export const badTreeExpanded: J3TreeProps = { expanded: "release" };
 export const dialogWidth: J3DialogWidth = "md";
 export const dialogProps: J3DialogProps = { open: false, title: "Publish release?", width: dialogWidth, persistent: false, busy: false, fullscreenMobile: true, selectable: true };
 // @ts-expect-error J3Dialog width is a closed list.
@@ -950,6 +1035,8 @@ export const chipProps: J3ChipProps = { label: "USD", tone: "bright", variant: "
 export const chipPill: J3ChipProps = { variant: "pill" };
 export const avatarPresence: J3AvatarPresence = "online";
 export const avatarProps: J3AvatarProps = { name: "Ana", src: "/ana.png", size: 32, presence: "away", selectable: false };
+export const j3ListRowProps: J3ListRowProps = { title: "Order R14", meta: "Today", value: "$84", interactive: true, href: "/orders/14" };
+export const j3ActivityRowProps: J3ActivityRowProps = { title: "Sync", time: "14:25", state: "failed", unread: true };
 // @ts-expect-error J3Avatar presence values are a closed list.
 export const avatarIdle: J3AvatarProps = { presence: "idle" };
 export const skeletonProps: J3SkeletonProps = { lines: 4, avatar: true, label: "Loading", selectable: false };
@@ -968,6 +1055,7 @@ export const routeProgressProps: J3RouteProgressProps = { loading: true, state: 
 // @ts-expect-error J3RouteProgress state is a closed list.
 export const routeProgressBadState: J3RouteProgressProps = { state: "done" };
 export const privacyKey = J3_PRIVACY_KEY;
+export const privacyComposable: () => J3PrivacyMode = usePrivacyMode;
 export const moneySize: J3MoneySize = "hero";
 export const moneyKind: J3MoneyKind = "balance";
 export const moneyChange: J3MoneyChange = { pct: 2.4, amount: 1240, currency: "USD" };
@@ -1028,6 +1116,18 @@ export const toastProps: J3ToastProps = { title: "Uploading tarball", state: "bu
 export const badToastProgress: J3ToastProps = { progress: "68%" };
 // @ts-expect-error J3Toast duration is a number.
 export const badToastDuration: J3ToastProps = { duration: "3000ms" };
+export const chartType: J3ChartType = "bar";
+export const chartItem: J3ChartItem = { label: "Mon", value: 14, series: 0 };
+export const chartProps: J3ChartProps = { items: [chartItem], label: "Daily orders", type: chartType, height: 130, axis: true, track: false, loading: false };
+// @ts-expect-error J3Chart type is a closed list.
+export const badChartType: J3ChartProps = { type: "pie" };
+export const sparklineType: J3SparklineType = "bar";
+export const sparklineProps: J3SparklineProps = { items: [4, 8, 6, 10], label: "Orders", type: sparklineType, color: "gold", loading: false, error: "", selectable: true };
+export type SparklineEventsCheck = J3SparklineEvents;
+// @ts-expect-error J3Sparkline type is "line" or "bar" only.
+export const badSparklineType: J3SparklineProps = { type: "donut" };
+// @ts-expect-error J3Sparkline color is restricted to approved v5 colour role keys.
+export const badSparklineColor: J3SparklineProps = { color: "blue" };
 // C5 components: props checks (C5 coordinator).
 export const platformMarkProps: J3PlatformMarkProps = { platform: "aliwangwang", name: "telegram", size: 20, brand: true, selectable: false };
 export const markInput: J3MarkInput = { svg: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/></svg>', color: "#ffa2a7" };
@@ -1081,6 +1181,18 @@ export type ExampleFrameEvents = J3ExampleFrameEvents;
 export type ExampleFrameSlots = J3ExampleFrameSlots;
 // @ts-expect-error J3ExampleFrame expanded is a boolean.
 export const invalidExampleFrameExpanded: J3ExampleFrameProps = { expanded: "yes" };
+// C4 components: props checks (C4 coordinator).
+export const messagePosition: J3MessagePosition = "first";
+export const messageBubbleState: J3MessageBubbleState = "read";
+export const messageBubbleProps: J3MessageBubbleProps = { text: "Confirmed", own: true, state: "read", time: "15:20", position: "last", file: "invoice.pdf", size: "42 KB", media: ["/a.png"] };
+// @ts-expect-error J3MessageBubble position is a closed list.
+export const messageBadPosition: J3MessageBubbleProps = { position: "top" };
+// @ts-expect-error J3MessageBubble state is a closed list.
+export const messageBadState: J3MessageBubbleProps = { state: "archived" };
+export const messageItem: J3MessageItem = { id: 1, day: "Today", sender: "Ana", text: "Ships today.", time: "09:11" };
+export const messageListProps: J3MessageListProps = { messages: [messageItem], typing: "Ana", unread: 1, unreadCount: 1, height: 240, selection: true, selected: [1] };
+// @ts-expect-error J3MessageList height is a number.
+export const messageListBadHeight: J3MessageListProps = { height: "240px" };
 // @ts-expect-error Layout justify takes CSS keywords, not the shorthand "between".
 export const shorthand: J3LayoutJustify = "between";
 // @ts-expect-error J3Icon has no colour of its own; its container supplies the role.

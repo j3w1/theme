@@ -35,6 +35,8 @@ export interface J3FocusPart {
   ring: J3FocusRing;
   /** False when the part is a keyboard-triggered fallback (tabindex -1) kept out of Tab order. */
   tabStop?: boolean;
+  /** Rendered only on coarse pointers (pointer: coarse). */
+  coarse?: true;
 }
 
 export const focusRings = {
@@ -148,10 +150,30 @@ export const focusRings = {
   J3InlineEdit: [
     { part: "The read-mode edit trigger", selector: "button.j3-inline-edit-trigger", ring: "J3Button" },
   ],
+  // v1.38 html:1447 (.j3-date .field .input-box:has(>input:focus)), :1355/:1697 (.j3-date .input-box .j3-date-end:focus-visible, -1px).
+  J3DatePicker: [
+    { part: "The date input", selector: ".j3-text-field-input", ring: { frame: ".j3-text-field-box" } },
+    { part: "The clear ×, while a date is chosen", selector: ".j3-text-field-clear", ring: { offset: -1 } },
+    { part: "The calendar trigger button", selector: "button.j3-date-picker-trigger", ring: { offset: -1 } },
+  ],
+  // v1.38 html:1447 (hex input frame), html:1451 (.j3-open-picker -1 px), html:3437 (.j3-swatch -3 px).
+  J3ColorField: [
+    { part: "The hex input", selector: ".j3-color-field-field .j3-text-field-input", ring: { frame: ".j3-text-field-box" } },
+    { part: "The open-picker button", selector: "button.j3-color-field-open", ring: { offset: -1 } },
+    { part: "The saturation and value plane (while open)", selector: ".j3-color-field-sv", ring: { offset: -1 } },
+    { part: "The swatches group's one tab stop: the selected swatch, else the first", selector: 'button.j3-color-field-swatch[tabindex="0"]', ring: { offset: -3 } },
+  ],
   // C2 components (C2 coordinator).
   J3Text: [],
   J3RelativeTime: [
     { part: "The time (tabindex 0)", selector: "time.j3-relative-time-label", ring: { offset: 2 } },
+  ],
+  // Links take v1.38's link ring, 1 px solid at 2 px outside (html:3424), measured on the skip link and a trail link.
+  J3SkipLink: [
+    { part: "The link, shown while it has focus", selector: "a.j3-skip-link", ring: { offset: 2 } },
+  ],
+  J3Breadcrumbs: [
+    { part: "Each level's link, or the parent link or button on a coarse pointer", selector: ":is(a.j3-breadcrumbs-link, button.j3-breadcrumbs-parent)", ring: { offset: 2 } },
   ],
   J3Splitter: [
     { part: "The divider", selector: ".j3-splitter-handle", ring: { offset: 2 } },
@@ -202,6 +224,15 @@ export const focusRings = {
       selector: '.j3-app-bar-row[data-fit^="fallback"] .j3-app-bar-stamp-fallback .j3-button',
       ring: "J3Button",
     },
+  ],
+  // v1.38 html:4677/4703 (.j3-fold-btn:focus-visible, outline-offset -1px !important), measured on J3Disclosure under Tab.
+  J3Disclosure: [
+    { part: "The disclosure trigger button", selector: "button.j3-disclosure-trigger", ring: { offset: -1 } },
+  ],
+  // v1.38 html:3437 (.j3-option:focus-visible, outline-offset -3px !important), measured on J3Tree under Tab.
+  // One tab stop: the focused or first enabled treeitem.
+  J3Tree: [
+    { part: "The tree's one tab stop: the focused or first enabled tree item", selector: 'button.j3-tree-option[tabindex="0"]', ring: { offset: -3 } },
   ],
   // While closed J3Dialog and J3Drawer add no page tab stop; when open the header Close button is a tertiary J3Button
   // (2 px ring) and an overflowing body draws J3ScrollArea's -3 px ring.
@@ -275,6 +306,27 @@ export const focusRings = {
     { part: "The Retry button", selector: "button.j3-toast-retry", ring: "J3Button" },
     { part: "The Dismiss button", selector: "button.j3-toast-close", ring: "J3Button" },
   ],
+  J3Chart: [
+    { part: "The interactive chart surface (role slider)", selector: "figure.j3-chart:not(.j3-chart--donut) > svg.j3-point", ring: { offset: -2 } },
+    { part: "The accessible data table region, when its content overflows (tabindex 0)", selector: '.j3-plot-table-wrap[tabindex="0"]', ring: { offset: -2 } },
+    { part: "The View as table toggle button", selector: "button.j3-plot-toggle", ring: "J3Button" },
+    { part: "The special-plot slider surface (multi-line, combo, waterfall, stacked, histogram, candlestick)", selector: '.j3-plot-body[role="slider"]', ring: { offset: 2 } },
+    { part: "A horizontal bar row (hbar)", selector: "button.j3-hbar", ring: { offset: -1 } },
+    { part: "A treemap tile (treemap)", selector: ".j3-treemap button", ring: { offset: -1 } },
+    { part: "The interactive donut surface (role slider, when at least one drawable slice exists)", selector: 'figure.j3-chart--donut > svg.j3-point[role="slider"]', ring: { offset: -2 } },
+    { part: "Each enabled donut legend item button (donut)", selector: ".j3-donut-key > .j3-button:not(:disabled)", ring: "J3Button" },
+  ],
+  J3ListRow: [
+    { part: "The row action overlay (when interactive, href, or activate is set)", selector: ".j3-row-action", ring: { offset: 2 } },
+    { part: "The mobile actions toggle (coarse pointer, when actions slot is set)", selector: ".j3-row-more", ring: "J3Button", coarse: true },
+  ],
+  J3ActivityRow: [
+    { part: "The row action overlay (when interactive, href, or activate is set)", selector: ".j3-row-action", ring: { offset: 2 } },
+    { part: "The mobile actions toggle (coarse pointer, when actions slot is set)", selector: ".j3-row-more", ring: "J3Button", coarse: true },
+  ],
+  J3Sparkline: [
+    { part: "The interactive sparkline surface (role slider)", selector: "svg.j3-point", ring: { offset: -2 } },
+  ],
   // C5 components (C5 coordinator).
   J3PlatformMark: [],
   J3BarcodeLabel: [],
@@ -312,6 +364,21 @@ export const focusRings = {
   J3ExampleFrame: [
     { part: "The Show code / Hide code toggle button", selector: "button.j3-example-frame-toggle", ring: "J3Button" },
     { part: "The Open in Playground link (when playground is set)", selector: "a.j3-example-frame-link", ring: { offset: 2 } },
+  ],
+  // C4 components (C4 coordinator).
+  J3MessageBubble: [
+    { part: "A reply quote button", selector: "button.j3-message-bubble-quote", ring: { offset: -3 } },
+    { part: "A media grid photo button", selector: "button.j3-message-bubble-media-cell", ring: { offset: -2 } },
+    { part: "A validated link card anchor", selector: "a.j3-message-bubble-link-card", ring: { offset: 2 } },
+    { part: "The forward button", selector: "button.j3-message-bubble-forward", ring: { offset: 2 } },
+    { part: "A reaction chip button", selector: "button.j3-message-bubble-reaction", ring: { offset: 2 } },
+    { part: "The Retry button on a failed message", selector: ".j3-message-bubble-failed-row > .j3-button", ring: "J3Button" },
+  ],
+  J3MessageList: [
+    { part: "Its scroll area's viewport, when the thread scrolls (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
+    { part: "The Load earlier button (when hasMore is set)", selector: "button.j3-message-list-older", ring: "J3Button" },
+    { part: "A message selection checkbox (when selection is enabled)", selector: ".j3-message-list-slot > .j3-checkbox > button.j3-checkbox-control", ring: { offset: 1 } },
+    { part: "The jump-to-latest button", selector: "button.j3-message-list-latest", ring: { offset: 2 } },
   ],
 } as const satisfies Record<string, readonly J3FocusPart[]>;
 
