@@ -206,3 +206,31 @@ describe("J3Link A29 hairline, forced-colors and reduced-motion", () => {
     expect(css).toMatch(/:where\(\.j3-provider\[data-j3-motion="reduce"\]\) \.j3-link\s*\{\s*transition:\s*none;/s);
   });
 });
+
+describe("J3Link native navigation", () => {
+  it.each([
+    { attrs: { target: "_blank" }, newTab: true },
+    { attrs: { target: "_BLANK", rel: "author noopener" }, newTab: true },
+    { attrs: { target: "report" }, newTab: false },
+    { attrs: { download: "" }, newTab: false },
+    { attrs: { download: "report.pdf" }, newTab: false },
+    { attrs: { rel: "external" }, newTab: false },
+  ])("lets the browser handle $attrs", ({ attrs, newTab }) => {
+    const push = vi.fn();
+    const wrapper = mount(J3Link, {
+      props: { to: "/report", label: "Report" }, attrs,
+      global: { config: { globalProperties: { $router: { resolve: () => ({ href: "/app/report" }), push } } } },
+    });
+    const anchor = wrapper.get("a");
+    for (const ctrlKey of [false, true]) {
+      const click = new MouseEvent("click", { bubbles: true, cancelable: true, ctrlKey });
+      anchor.element.dispatchEvent(click);
+      expect(click.defaultPrevented).toBe(false);
+    }
+    expect(push).not.toHaveBeenCalled();
+    expect(anchor.attributes()).toMatchObject(attrs);
+    expect(wrapper.find(".j3-link-sr").exists()).toBe(newTab);
+    if (newTab && !attrs.rel) expect(anchor.attributes("rel")).toBe("noopener noreferrer");
+    wrapper.unmount();
+  });
+});

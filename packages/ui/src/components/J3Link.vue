@@ -21,7 +21,7 @@ export default /* @__PURE__ */ defineComponent({
     selectable: { type: [Boolean, String] as PropType<J3Selectable>, default: undefined },
   },
   emits: { click: (event: MouseEvent) => event instanceof Event },
-  setup(props, { slots, emit }) {
+  setup(props, { slots, emit, attrs }) {
     const selectable = useSelectable("content", () => props.selectable);
 
     return () => {
@@ -31,15 +31,18 @@ export default /* @__PURE__ */ defineComponent({
       const text = slots.default?.() ?? props.label ?? "";
       const flag = String(selectable.value);
       if (!link && !props.disabled) return h("span", { class: "j3-link j3-link--plain", "data-j3-selectable": flag }, text);
-      const external = !!link && (props.external || link.target === "_blank");
+      // Fallthrough attributes override the generated anchor attributes.
+      const target = String(attrs.target ?? (props.external ? "_blank" : link?.target) ?? "").toLowerCase();
+      const external = !!link && target === "_blank";
+      const native = (target !== "" && target !== "_self") || attrs.download != null
+        || String(attrs.rel ?? "").toLowerCase().split(/\s+/).includes("external");
       function onClick(event: MouseEvent): void {
         if (props.disabled) {
           event.preventDefault();
           return;
         }
         emit("click", event);
-        // A forced new tab is the browser's to open, not the router's.
-        if (!external) link?.onClick?.(event);
+        if (!native) link?.onClick?.(event);
       }
       const children = [
         h("span", { class: "j3-link-label" }, [h("span", { class: "j3-link-ink" }, text)]),
