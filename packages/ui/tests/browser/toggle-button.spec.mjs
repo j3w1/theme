@@ -431,6 +431,36 @@ test("in a grouped labelled member, a slot svg without a viewBox keeps its own s
   }
 });
 
+test("in a grouped labelled member, an svg two wrappers deep, an img in a picture and a kit J3Icon at size 24 draw within 16 px and keep the member at 22 px on keyboard focus, and a hidden slot wrapper stays hidden (#473 review a3)", verification({
+  component: "j3buttongroup", category: "keyboard", variants: ["button", "custom-icon", "text-scale-0.8", "text-scale-1", "text-scale-1.15", "text-scale-1.3"],
+  states: ["default", "focus-visible"],
+  note: "Chromium at the configured desktop (1280 CSS px) and narrow (360 CSS px) viewports, root font-size 12.8, 16, 18.4 and 20.8 px. The Deep slot icons group puts span > span > 24 px viewBox svg, span > picture > 32 x 24 img, J3Icon name save size 24, and a hidden span holding an svg in labelled members' icon slots. Geometry and computed display only; no pixel or manual check.",
+}), async ({ page }) => {
+  const button = await fixture(page);
+  const graphic = { Deep: ".own-glyph-deep", Picture: ".own-picture-img", Kit: ".own-kit-icon" };
+  const measure = name => button(name).evaluate((el, selector) => {
+    const row = el.parentElement.getBoundingClientRect(), own = el.getBoundingClientRect();
+    const box = el.querySelector(selector).getBoundingClientRect();
+    return { top: own.top - row.top, height: own.height, icon: [box.width, box.height] };
+  }, graphic[name]);
+  for (const scale of [0.8, 1, 1.15, 1.3]) {
+    await page.evaluate(size => { document.documentElement.style.fontSize = `${size}px`; }, 16 * scale);
+    for (const name of ["Deep", "Picture", "Kit"]) {
+      await page.mouse.click(1, 1);
+      const rest = await measure(name);
+      expect.soft(rest, `${name} at ${scale}`).toEqual({ top: 1, height: 22, icon: [16, 16] });
+      await button(name).focus();
+      await page.keyboard.press("Shift+Tab");
+      await page.keyboard.press("Tab");
+      await ring(button(name), "-3px");
+      expect.soft(await measure(name), `${name} focused at ${scale}`).toEqual(rest);
+    }
+  }
+  const hidden = page.locator(".own-hidden");
+  await expect(hidden).toHaveCSS("display", "none");
+  expect(await hidden.evaluate(el => el.querySelector("svg").getBoundingClientRect().width)).toBe(0);
+});
+
 test("an icon-only grouped member keeps its own slot icon size; the 16 px cap is for labelled members only (#473, Analyst check)", verification({
   component: "j3buttongroup", category: "rendering", variants: ["button", "custom-icon", "icon-only"],
   states: ["default"],

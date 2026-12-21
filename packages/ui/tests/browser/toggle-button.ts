@@ -1,5 +1,5 @@
 import { createApp, h, ref } from "vue";
-import UI, { J3Button, J3ButtonGroup, J3Provider, J3ToggleButton } from "../../src/index";
+import UI, { J3Button, J3ButtonGroup, J3Icon, J3Provider, J3ToggleButton } from "../../src/index";
 
 document.getElementById("app")!.hidden = true;
 const target = document.body.appendChild(document.createElement("main"));
@@ -114,6 +114,31 @@ createApp(() => [
           h("img", { class: "own-foreign-img", width: 32, height: 24, alt: "",
             src: "data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='32' height='24'><rect width='32' height='24'/></svg>") }))),
       default: () => "Inner",
+    }),
+  ]),
+  // #473 review a3: an svg two wrappers deep, an img in a picture, a hidden wrapper and the kit's J3Icon at size 24.
+  h(J3ButtonGroup, { label: "Deep slot icons" }, () => [
+    h(J3Button, null, {
+      icon: () => h("span", { class: "own-outer" }, h("span", null,
+        h("svg", { class: "own-glyph-deep", width: 24, height: 24, viewBox: "0 0 24 24", "aria-hidden": "true" },
+          h("rect", { width: 24, height: 24, fill: "currentColor" })))),
+      default: () => "Deep",
+    }),
+    h(J3Button, null, {
+      icon: () => h("span", null, h("picture", null,
+        h("img", { class: "own-picture-img", width: 32, height: 24, alt: "",
+          src: "data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='32' height='24'><rect width='32' height='24'/></svg>") }))),
+      default: () => "Picture",
+    }),
+    h(J3Button, null, {
+      icon: () => h(J3Icon, { name: "save", size: 24, class: "own-kit-icon" }),
+      default: () => "Kit",
+    }),
+    h(J3Button, null, {
+      icon: () => h("span", { class: "own-hidden", hidden: true },
+        h("svg", { width: 32, height: 24, viewBox: "0 0 32 24", "aria-hidden": "true" },
+          h("rect", { width: 32, height: 24, fill: "currentColor" }))),
+      default: () => "Hidden",
     }),
   ]),
   // The Analyst's check on #473: the cap is for labelled members only; an icon-only member keeps its slot icon's size.
