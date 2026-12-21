@@ -305,6 +305,18 @@ export const focusRings = {
     { part: "The row action overlay (when interactive, href, or activate is set)", selector: ".j3-row-action", ring: { offset: 2 } },
     { part: "The mobile actions toggle (coarse pointer, when actions slot is set)", selector: ".j3-row-more", ring: "J3Button", coarse: true },
   ],
+  J3BalanceHero: [
+    { part: "The session privacy toggle button (in the live state)", selector: "button.j3-balance-hero-eye", ring: "J3Button" },
+  ],
+  J3AmountField: [
+    { part: "The Max shortcut button (when max is set)", selector: "button.j3-amount-field-max", ring: "J3Button" },
+    { part: "The amount input", selector: "input.j3-amount-field-input", ring: { frame: ".j3-amount-field-box" } },
+    { part: "The currency selector trigger (when multiple currencies are configured)", selector: ".j3-amount-field-cur .j3-select-trigger", ring: { offset: 2 } },
+    { part: "Each quick-amount preset button (when quickAmounts is set)", selector: "button.j3-amount-field-chip", ring: "J3Button" },
+  ],
+  J3QuickActions: [
+    { part: "Each enabled circular action button", selector: "button.j3-quick-actions-btn:not(:disabled)", ring: "J3Button" },
+  ],
   // C5 components (C5 coordinator).
   J3PlatformMark: [],
   J3BarcodeLabel: [],

@@ -90,6 +90,9 @@ import J3Toast from "./components/J3Toast.vue";
 import J3Chart from "./components/J3Chart.vue";
 import J3ListRow from "./components/J3ListRow.vue";
 import J3ActivityRow from "./components/J3ActivityRow.vue";
+import J3BalanceHero from "./components/J3BalanceHero.vue";
+import J3AmountField from "./components/J3AmountField.vue";
+import J3QuickActions from "./components/J3QuickActions.vue";
 // C5 components: imports (C5 coordinator).
 import J3PlatformMark from "./components/J3PlatformMark.vue";
 import { ensureBrandRenderer, installAppMarksStore, registerMarks } from "./icons/brands";
@@ -256,6 +259,12 @@ export { J3ListRow };
 export type { J3ListRowEvents, J3ListRowProps, J3ListRowSlots } from "./components/J3ListRow.vue";
 export { J3ActivityRow };
 export type { J3ActivityRowEvents, J3ActivityRowProps, J3ActivityRowSlots } from "./components/J3ActivityRow.vue";
+export { J3BalanceHero };
+export type { J3BalanceHeroEvents, J3BalanceHeroProps, J3BalanceHeroSlots } from "./components/J3BalanceHero.vue";
+export { J3AmountField };
+export type { J3AmountFieldEvents, J3AmountFieldMethods, J3AmountFieldProps } from "./components/J3AmountField.vue";
+export { J3QuickActions };
+export type { J3QuickActionItem, J3QuickActionsEvents, J3QuickActionsProps, J3QuickActionTone } from "./components/J3QuickActions.vue";
 // C5 components: one export statement each, with its types (C5 coordinator).
 export { J3PlatformMark, registerMarks };
 export type { J3MarkInput, J3PlatformMarkProps } from "./components/J3PlatformMark.vue";
@@ -429,6 +438,9 @@ export const components: {
   readonly J3Chart: typeof J3Chart;
   readonly J3ListRow: typeof J3ListRow;
   readonly J3ActivityRow: typeof J3ActivityRow;
+  readonly J3BalanceHero: typeof J3BalanceHero;
+  readonly J3AmountField: typeof J3AmountField;
+  readonly J3QuickActions: typeof J3QuickActions;
   // C5 components (C5 coordinator).
   readonly J3PlatformMark: typeof J3PlatformMark;
   readonly J3BarcodeLabel: typeof J3BarcodeLabel;
@@ -517,6 +529,9 @@ export const components: {
   J3Chart,
   J3ListRow,
   J3ActivityRow,
+  J3BalanceHero,
+  J3AmountField,
+  J3QuickActions,
   // C5 components (C5 coordinator).
   J3PlatformMark,
   J3BarcodeLabel,
@@ -630,6 +645,9 @@ declare module "vue" {
     J3Chart: typeof J3Chart;
     J3ListRow: typeof J3ListRow;
     J3ActivityRow: typeof J3ActivityRow;
+    J3BalanceHero: typeof J3BalanceHero;
+    J3AmountField: typeof J3AmountField;
+    J3QuickActions: typeof J3QuickActions;
     // C5 components (C5 coordinator).
     J3PlatformMark: typeof J3PlatformMark;
     J3BarcodeLabel: typeof J3BarcodeLabel;

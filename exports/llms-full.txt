@@ -4530,6 +4530,7 @@ Import from `@j3w1/ui`.
 - `--density-row-height`
 - `--font-weight-bold`
 - `--v5-size-gap`
+- `--v5-size-space-4`
 - `--v5-size-space-8`
 - `--v5-type-font-caption`
 - `--v5-type-font-h1`
@@ -5742,8 +5743,8 @@ Import from `@j3w1/ui`.
 ## Related
 
 - [J3CurrencyCoin](https://j3w1.github.io/theme/components/j3currencycoin/)
-- J3BalanceHero
-- J3AmountField
+- [J3BalanceHero](https://j3w1.github.io/theme/components/j3balancehero/)
+- [J3AmountField](https://j3w1.github.io/theme/components/j3amountfield/)
 
 # @j3w1/ui 5.0.0-alpha.0 — J3CurrencyCoin
 
@@ -5823,8 +5824,8 @@ Import from `@j3w1/ui`.
 ## Related
 
 - [J3Money](https://j3w1.github.io/theme/components/j3money/)
-- J3BalanceHero
-- J3AmountField
+- [J3BalanceHero](https://j3w1.github.io/theme/components/j3balancehero/)
+- [J3AmountField](https://j3w1.github.io/theme/components/j3amountfield/)
 
 # @j3w1/ui 5.0.0-alpha.0 — J3EmptyState
 
@@ -7457,6 +7458,319 @@ Import from `@j3w1/ui`.
 - J3List
 - [J3ListRow](https://j3w1.github.io/theme/components/j3listrow/)
 - [J3VirtualList](https://j3w1.github.io/theme/components/j3virtuallist/)
+
+# @j3w1/ui 5.0.0-alpha.0 — J3BalanceHero
+
+Theme 5.0.0-alpha.0 · Finance > Amounts
+
+[Documentation](https://j3w1.github.io/theme/components/j3balancehero/)
+
+Lead a treasury screen with the primary balance, an approximate conversion, today’s change and a session privacy eye.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { J3BalanceHero, J3QuickActions } from "@j3w1/ui";
+</script>
+
+<template>
+  <J3BalanceHero
+    label="Treasury balance"
+    :amount="126480.5"
+    currency="USD"
+    :approx-amount="916793.9"
+    approx-currency="CNY"
+    :change="{ pct: 2.4, amount: 2960 }"
+    :sparkline="[118200, 119450, 121300, 126480.5]"
+    as-of="14:02"
+  >
+    <template #actions>
+      <J3QuickActions />
+    </template>
+  </J3BalanceHero>
+</template>
+```
+
+## Usage
+
+Toggling the eye masks every J3Money amount on screen to width-preserving dots for the session. Keep the "as of" time beside the label.
+
+### On phones
+
+The amount adapts to the card width. Tap the eye to mask the session.
+
+## States
+
+- Live · with change & sparkline
+- Stale
+- Loading
+- Empty
+- Error
+
+## Keyboard
+
+In the live state, Tab reaches the session privacy eye toggle button (a tertiary icon-only J3Button drawing J3Button's 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only) and then any interactive controls placed in the actions footer slot. Pressing Enter or Space on the eye toggles session privacy across all J3Money instances and emits privacy with the new boolean state. In the error state, Tab reaches J3ErrorState's Retry button; loading and empty states add no tab stop.
+
+## Accessibility
+
+Renders a framed section on v5 canvas with a 1 px v5 control border, 12 px padding, 8 px gaps, container-type inline-size, and a level-2 J3PageHeader underlined by a one-device-pixel v5 title line (D-058). The header pairs the optional tabular freshness stamp (v5 subtle, or v5 gold with a warning glyph when stale) with a tertiary icon-only eye toggle button backed by usePrivacyMode() (exposing aria-pressed and switching its accessible name between "Hide amounts" and "Show amounts" while persisting j3-privacy in sessionStorage and masking every J3Money figure on screen). The primary figure delegates to J3Money at size hero (32 / 36 px on D-061 rem scales, kind balance, code true, optional change pill and mini sparkline), followed by an optional approximate conversion line (decorative ≈ plus row-size neutral J3Money when approxAmount is finite and approxCurrency is set) and an optional footer bordered by 1 px v5 line for the actions slot. loading sets aria-busy true with a two-line J3Skeleton, empty renders the centred finance empty block with a 1 px v5 data-rule hairline (D-073) and neutral 0 figure, and error delegates to J3ErrorState ("Balance unavailable") forwarding retry. At 480 px and narrower, the header actions wrap below the heading with space-between alignment and zero horizontal overflow. Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+- The session privacy toggle button (in the live state): J3Button's ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | No | `"Total balance"` |
+| `amount` | `number` | No | `0` |
+| `currency` | `string` | No | `"USD"` |
+| `approxAmount` | `number` | No | — |
+| `approxCurrency` | `string` | No | — |
+| `change` | `J3MoneyChange` | No | — |
+| `sparkline` | `readonly number[]` | No | — |
+| `asOf` | `string` | No | — |
+| `stale` | `boolean` | No | `false` |
+| `loading` | `boolean` | No | `false` |
+| `empty` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `actions` | — |
+
+| Event | Payload |
+| --- | --- |
+| `retry` | — |
+| `privacy` | `masked: boolean` |
+
+## Tokens
+
+- `--color-v5-canvas`
+- `--color-v5-control`
+- `--color-v5-data-rule`
+- `--color-v5-gold`
+- `--color-v5-line`
+- `--color-v5-money-label`
+- `--color-v5-subtle`
+- `--color-v5-text`
+- `--v5-size-gap`
+- `--v5-size-hair`
+- `--v5-size-panel-padding`
+- `--v5-size-space-4`
+- `--v5-size-space-6`
+- `--v5-size-space-8`
+- `--v5-type-font-caption`
+- `--v5-type-font-panel`
+
+## Related
+
+- [J3Money](https://j3w1.github.io/theme/components/j3money/)
+- [J3CurrencyCoin](https://j3w1.github.io/theme/components/j3currencycoin/)
+- [J3AmountField](https://j3w1.github.io/theme/components/j3amountfield/)
+
+# @j3w1/ui 5.0.0-alpha.0 — J3AmountField
+
+Theme 5.0.0-alpha.0 · Finance > Amounts
+
+[Documentation](https://j3w1.github.io/theme/components/j3amountfield/)
+
+Enter an amount, choose a currency or pick a preset.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3AmountField } from "@j3w1/ui";
+
+const amount = ref(12500);
+const currency = ref("USD");
+</script>
+
+<template>
+  <J3AmountField
+    v-model="amount"
+    v-model:currency="currency"
+    label="Transfer amount"
+    :max="50000"
+    :quick-amounts="[2500, 10000, 25000]"
+    hint="Same-day settlement cut-off is 16:00."
+  />
+</template>
+```
+
+## Usage
+
+Pasting formatted text such as "$12,500.00" strips symbols and commas cleanly. Keep validation messages below the field without moving neighbours.
+
+### On phones
+
+Enter a decimal amount using the numeric keyboard or tap a preset.
+
+## States
+
+- Editable · quick chips
+- Invalid
+- Disabled (38%)
+- Loading
+
+## Keyboard
+
+Tab moves in source order through the optional Max shortcut button (J3Button's 2 px ring), the amount input (no outline; the 1 px box border turns v5 focus red on keyboard or pointer focus and resets on blur), the currency J3Select trigger when multiple currencies are configured (2 px ring), and each quick-amount preset button (J3Button's 2 px ring). Disabled controls are skipped; readonly keeps the input focusable and copyable while disabling the Max button, currency selector and preset chips.
+
+## Accessibility
+
+Builds on J3NumberField's live comma grouping (groupDraft with 2-decimal precision and caret preservation, including backspacing just after a comma) and shared field-control wiring (useFieldControl, isolating the internal J3Select from enclosing J3Field context via provideField(null) so IDs never collide). Inside a J3Field it drops its own label and takes the field's id, describedBy, invalid, required and disabled state; inside a disabled J3Fieldset all controls disable. Standalone, the bold 12 px label links to the input via for/id beside an optional Max shortcut button. The 34 px box sits on v5 canvas with a 1 px v5 edge border (v5 focus red on input focus, v5 accent when invalid), leading currency symbol and 15 / 20 px bold tabular-nums input (D-061 rem products, inputmode decimal), and either an 82 px J3Select (label visually hidden, accessible name preserved) when multiple currencies are listed or a fixed J3CurrencyCoin and code when one currency is given. Pasting formatted currency text strips symbols and commas cleanly, rounding to two decimals. Quick-amount preset chips use secondary J3Buttons with aria-pressed (v5 select fill and bold v5 heading ink when active). Exceeding max or setting error renders a role alert message in v5 accent with a decorative × glyph and sets aria-invalid and aria-describedby; hint renders in v5 subtle when valid. disabled fades the field to 38 % opacity; loading sets aria-busy true and renders a two-line J3Skeleton. Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+- The Max shortcut button (when max is set): J3Button's ring.
+- The amount input: no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer.
+- The currency selector trigger (when multiple currencies are configured): 1 px solid v5 focus red, 2 px outside its edge.
+- Each quick-amount preset button (when quickAmounts is set): J3Button's ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `modelValue` | `number` | No | `0` |
+| `currency` | `string` | No | `"USD"` |
+| `currencies` | `readonly string[]` | No | — |
+| `label` | `string` | No | `"Amount"` |
+| `hint` | `string` | No | — |
+| `error` | `string` | No | — |
+| `max` | `number` | No | — |
+| `quickAmounts` | `readonly number[]` | No | — |
+| `disabled` | `boolean` | No | `false` |
+| `readonly` | `boolean` | No | `false` |
+| `required` | `boolean` | No | `false` |
+| `loading` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `value: number` |
+| `update:currency` | `currency: string` |
+
+| Method | Parameters | Returns |
+| --- | --- | --- |
+| `focus` | — | `void` |
+
+## Tokens
+
+- `--color-v5-accent`
+- `--color-v5-canvas`
+- `--color-v5-edge`
+- `--color-v5-focus`
+- `--color-v5-heading`
+- `--color-v5-select`
+- `--color-v5-subtle`
+- `--color-v5-text`
+- `--v5-motion-motion-ease`
+- `--v5-motion-motion-fast`
+- `--v5-size-gap`
+- `--v5-size-hair`
+- `--v5-size-space-4`
+- `--v5-size-space-6`
+- `--v5-size-space-8`
+- `--v5-state-disabled-opacity`
+- `--v5-type-font-caption`
+- `--v5-type-mono`
+
+## Related
+
+- [J3Money](https://j3w1.github.io/theme/components/j3money/)
+- [J3CurrencyCoin](https://j3w1.github.io/theme/components/j3currencycoin/)
+- [J3BalanceHero](https://j3w1.github.io/theme/components/j3balancehero/)
+
+# @j3w1/ui 5.0.0-alpha.0 — J3QuickActions
+
+Theme 5.0.0-alpha.0 · Finance > Amounts
+
+[Documentation](https://j3w1.github.io/theme/components/j3quickactions/)
+
+Place three or four circular finance actions with short labels under them, pinned to the bottom on phones.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { J3QuickActions } from "@j3w1/ui";
+</script>
+
+<template>
+  <J3QuickActions sticky-mobile />
+</template>
+```
+
+## Usage
+
+Use circular 1:1 icons with one-word verbs. Set stickyMobile when the actions belong to a mobile treasury screen.
+
+### On phones
+
+Sticky actions stay above the keyboard and the device safe area.
+
+## States
+
+- Default row
+- Disabled (38%)
+
+## Keyboard
+
+Tab moves through each enabled circular action button in source order; Enter activates on press and Space on release, emitting select with the action item. Disabled buttons (via group disabled or per-item disabled) are skipped. Each enabled button draws J3Button's 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only.
+
+## Accessibility
+
+Renders a role group container named by label (default "Quick actions") centred within 440 px with space-evenly wrapping layout and 8 px gaps. Each item renders a tertiary J3Button (52 px minimum width, 4 px padding and gap, display grid with display contents on the inner label wrapper) pairing a decorative 32 px circular 1:1 finance icon (finIcon in v5 money-in, money-out, text or status-warn tone with 1 px 60 % ring and 10 % canvas tint) above a short one-word verb label. Defaults to four finance actions (Add, Send, Convert, Request) and supports custom items with independent disabled states and primary inflow emphasis. Setting stickyMobile pins the row to the bottom on narrow viewports (480 px and below, on v5 canvas with a 1 px v5 line top border and safe-area bottom padding) and coarse-pointer screens. Selection follows the provider and defaults to off for chrome.
+
+## Focus ring
+
+- Each enabled circular action button: J3Button's ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `items` | `readonly J3QuickActionItem[]` | No | — |
+| `stickyMobile` | `boolean` | No | `false` |
+| `disabled` | `boolean` | No | `false` |
+| `label` | `string` | No | `"Quick actions"` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `select` | `item: J3QuickActionItem` |
+
+## Tokens
+
+- `--color-v5-canvas`
+- `--color-v5-line`
+- `--color-v5-text`
+- `--v5-size-gap`
+- `--v5-size-hair`
+- `--v5-size-space-10`
+- `--v5-size-space-12`
+- `--v5-size-space-4`
+- `--v5-size-space-8`
+- `--v5-type-font-panel`
+- `--v5-type-mono`
+
+## Related
+
+- [J3Money](https://j3w1.github.io/theme/components/j3money/)
+- [J3CurrencyCoin](https://j3w1.github.io/theme/components/j3currencycoin/)
+- [J3BalanceHero](https://j3w1.github.io/theme/components/j3balancehero/)
 
 # @j3w1/ui 5.0.0-alpha.0 — J3PlatformMark
 

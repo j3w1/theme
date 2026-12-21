@@ -74,6 +74,9 @@
 @import "./components/j3chart.css";
 @import "./components/j3listrow.css";
 @import "./components/j3activityrow.css";
+@import "./components/j3balancehero.css";
+@import "./components/j3amountfield.css";
+@import "./components/j3quickactions.css";
 /* C5 components (C5 coordinator): each in its own @layer j3.components block. */
 @import "./components/j3platformmark.css";
 @import "./components/j3barcodelabel.css";

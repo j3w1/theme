@@ -1,0 +1,175 @@
+/* J3AmountField (C3 row 40): currency amount input with live comma grouping, optional Max shortcut,
+   leading currency symbol, compact 82 px currency selector or fixed currency coin, preset quick chips,
+   validation alert and loading skeleton. Exact D-061 rem products and approved v5 roles only. */
+@layer j3.components {
+  .j3-amount-field {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--v5-size-gap);
+    min-width: 0;
+    max-width: 100%;
+    color: var(--color-v5-text);
+    font-family: var(--v5-type-mono);
+  }
+
+  .j3-amount-field--disabled {
+    opacity: var(--v5-state-disabled-opacity);
+  }
+
+  .j3-amount-field > .j3-amount-field-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--v5-size-gap);
+    min-width: 0;
+  }
+
+  .j3-amount-field .j3-amount-field-label {
+    font-size: calc(0.923077rem * 0.8125);
+    color: var(--color-v5-text);
+    font-weight: 700;
+  }
+
+  .j3-amount-field .j3-amount-field-max {
+    height: auto;
+    min-width: 0;
+    white-space: normal;
+  }
+
+  .j3-amount-field .j3-amount-field-max > .j3-button-label {
+    white-space: normal;
+  }
+
+  .j3-amount-field > .j3-amount-field-box {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    padding: 0 var(--v5-size-space-4) 0 var(--v5-size-space-8);
+    min-height: 34px;
+    min-width: 0;
+    background-color: var(--color-v5-canvas);
+    border: var(--v5-size-hair) solid var(--color-v5-edge);
+    transition: border-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
+  }
+
+  .j3-amount-field > .j3-amount-field-box.j3-amount-field-box--focused,
+  .j3-amount-field > .j3-amount-field-box:has(> .j3-amount-field-input:focus) {
+    border-color: var(--color-v5-focus);
+  }
+
+  .j3-amount-field--invalid > .j3-amount-field-box {
+    border-color: var(--color-v5-accent);
+  }
+
+  .j3-amount-field--invalid > .j3-amount-field-box.j3-amount-field-box--focused,
+  .j3-amount-field--invalid > .j3-amount-field-box:has(> .j3-amount-field-input:focus) {
+    border-color: var(--color-v5-focus);
+  }
+
+  .j3-amount-field .j3-amount-field-sym {
+    color: var(--color-v5-heading);
+    font-size: calc(1.153846rem * 0.8125);
+    font-weight: 700;
+    flex: none;
+  }
+
+  .j3-amount-field .j3-amount-field-input {
+    flex: 1 1 auto;
+    width: 0;
+    min-width: 0;
+    min-height: 32px;
+    border: 0;
+    background: transparent;
+    color: var(--color-v5-heading);
+    font-family: var(--v5-type-mono);
+    font-size: calc(1.153846rem * 0.8125);
+    font-weight: 700;
+    line-height: calc(1.538462rem * 0.8125);
+    font-variant-numeric: tabular-nums;
+    padding: var(--v5-size-space-6) 0;
+    outline: none;
+    box-shadow: none;
+  }
+
+  .j3-amount-field .j3-amount-field-input:focus {
+    outline: none;
+    box-shadow: none;
+  }
+
+  .j3-amount-field .j3-amount-field-input:disabled {
+    cursor: not-allowed;
+  }
+
+  .j3-amount-field .j3-amount-field-input::placeholder {
+    color: var(--color-v5-subtle);
+    font-weight: 400;
+  }
+
+  .j3-amount-field .j3-amount-field-cur {
+    flex: none;
+    width: 82px;
+    min-width: 0;
+    gap: 0;
+  }
+
+  .j3-amount-field .j3-amount-field-cur > .j3-select-label {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .j3-amount-field .j3-amount-field-cur .j3-select-trigger {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .j3-amount-field .j3-amount-field-cur-fixed {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--v5-size-space-6);
+    padding: 0 var(--v5-size-space-6);
+    font-size: calc(0.884615rem * 0.8125);
+    color: var(--color-v5-text);
+    font-weight: 700;
+    flex: none;
+  }
+
+  .j3-amount-field > .j3-amount-field-quick {
+    display: flex;
+    gap: var(--v5-size-gap);
+    flex-wrap: wrap;
+  }
+
+  .j3-amount-field .j3-amount-field-chip {
+    height: auto;
+    min-width: 0;
+    white-space: normal;
+  }
+
+  .j3-amount-field .j3-amount-field-chip > .j3-button-label {
+    white-space: normal;
+  }
+
+  .j3-amount-field > .j3-amount-field-quick > .j3-button.j3-amount-field-chip[aria-pressed="true"]:not(:disabled),
+  .j3-amount-field > .j3-amount-field-quick > .j3-button.j3-amount-field-chip[aria-pressed="true"]:hover:not(:disabled) {
+    background-color: var(--color-v5-select);
+    border-color: var(--color-v5-select);
+    color: var(--color-v5-heading);
+    font-weight: 700;
+  }
+
+  .j3-amount-field > .j3-amount-field-err {
+    color: var(--color-v5-accent);
+    font-size: var(--v5-type-font-caption);
+    line-height: calc(1.153846rem * 0.8125);
+  }
+
+  .j3-amount-field > .j3-amount-field-hint {
+    color: var(--color-v5-subtle);
+    font-size: var(--v5-type-font-caption);
+    line-height: calc(1.153846rem * 0.8125);
+  }
+}

@@ -21,6 +21,11 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3AmountField",
+      "id": "j3amountfield",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3AppBar",
       "id": "j3appbar",
       "import": "@j3w1/ui"
@@ -33,6 +38,11 @@
     {
       "name": "J3Badge",
       "id": "j3badge",
+      "import": "@j3w1/ui"
+    },
+    {
+      "name": "J3BalanceHero",
+      "id": "j3balancehero",
       "import": "@j3w1/ui"
     },
     {
@@ -258,6 +268,11 @@
     {
       "name": "J3Provider",
       "id": "j3provider",
+      "import": "@j3w1/ui"
+    },
+    {
+      "name": "J3QuickActions",
+      "id": "j3quickactions",
       "import": "@j3w1/ui"
     },
     {
@@ -1382,6 +1397,22 @@
     "j3-alert-glyph",
     "j3-alert-message",
     "j3-alert-title",
+    "j3-amount-field",
+    "j3-amount-field--disabled",
+    "j3-amount-field--invalid",
+    "j3-amount-field-box",
+    "j3-amount-field-box--focused",
+    "j3-amount-field-chip",
+    "j3-amount-field-cur",
+    "j3-amount-field-cur-fixed",
+    "j3-amount-field-err",
+    "j3-amount-field-hint",
+    "j3-amount-field-input",
+    "j3-amount-field-label",
+    "j3-amount-field-max",
+    "j3-amount-field-quick",
+    "j3-amount-field-sym",
+    "j3-amount-field-top",
     "j3-app-bar",
     "j3-app-bar-brand",
     "j3-app-bar-chrome",
@@ -1411,6 +1442,12 @@
     "j3-badge--info",
     "j3-badge--ok",
     "j3-badge--warn",
+    "j3-balance-hero",
+    "j3-balance-hero-approx",
+    "j3-balance-hero-footer",
+    "j3-balance-hero-fresh",
+    "j3-balance-hero-fresh--stale",
+    "j3-balance-hero-main",
     "j3-banner",
     "j3-banner--danger",
     "j3-banner--info",
@@ -1955,6 +1992,9 @@
     "j3-progress-track",
     "j3-progress-track--determinate",
     "j3-provider",
+    "j3-quick-actions",
+    "j3-quick-actions--sticky-mobile",
+    "j3-quick-actions-btn",
     "j3-radio",
     "j3-radio-group",
     "j3-radio-group--invalid",

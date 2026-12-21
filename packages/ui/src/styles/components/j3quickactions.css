@@ -1,0 +1,57 @@
+/* J3QuickActions (C3 row 41): row of circular finance icon buttons with short labels under them,
+   centred within 440 px and optionally pinned to the bottom on narrow or coarse-pointer screens
+   above the device safe area. Exact D-061 rem products and approved v5 roles only. */
+@layer j3.components {
+  .j3-quick-actions {
+    display: flex;
+    gap: var(--v5-size-gap);
+    flex-wrap: wrap;
+    justify-content: space-evenly;
+    max-width: 440px;
+    margin-inline: auto;
+    width: 100%;
+    min-width: 0;
+    color: var(--color-v5-text);
+    font-family: var(--v5-type-mono);
+  }
+
+  .j3-quick-actions > .j3-quick-actions-btn {
+    display: grid;
+    justify-items: center;
+    gap: var(--v5-size-space-4);
+    min-width: 52px;
+    height: auto;
+    padding: var(--v5-size-space-4);
+    white-space: normal;
+  }
+
+  .j3-quick-actions > .j3-quick-actions-btn > .j3-button-label {
+    display: contents;
+  }
+
+  .j3-quick-actions .j3-fin-icon {
+    font-size: var(--v5-type-font-panel);
+  }
+
+  @media (pointer: coarse) {
+    .j3-quick-actions.j3-quick-actions--sticky-mobile {
+      position: sticky;
+      bottom: 0;
+      z-index: 4;
+      scroll-margin-bottom: calc(var(--v5-size-space-12) + env(safe-area-inset-bottom, 0px));
+    }
+  }
+
+  @media (max-width: 480px) {
+    .j3-quick-actions.j3-quick-actions--sticky-mobile {
+      position: sticky;
+      bottom: 0;
+      z-index: 8;
+      justify-content: space-around;
+      padding: var(--v5-size-space-8) var(--v5-size-space-10);
+      padding-bottom: calc(var(--v5-size-space-8) + env(safe-area-inset-bottom, 0px));
+      background-color: var(--color-v5-canvas);
+      border-top: var(--v5-size-hair) solid var(--color-v5-line);
+    }
+  }
+}

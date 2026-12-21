@@ -39,6 +39,7 @@ import { J3Board, J3Timeline } from "../../src/index";
 import { J3Alert, J3Banner, J3Toast } from "../../src/index";
 import { J3Chart } from "../../src/index";
 import { J3ActivityRow, J3ListRow } from "../../src/index";
+import { J3AmountField, J3BalanceHero, J3QuickActions } from "../../src/index";
 // C5 components: one import statement each (C5 coordinator).
 import { J3PlatformMark } from "../../src/index";
 import { J3BarcodeLabel } from "../../src/index";
@@ -197,6 +198,29 @@ createApp(() => [
   ]),
   box("J3ListRow", h(J3ListRow, { title: "Order R14", meta: "18 labels · Today", value: "$84", interactive: true }, { actions: () => h("span", "Row action") })),
   box("J3ActivityRow", h(J3ActivityRow, { title: "Packing list", meta: "Last sync", time: "14:25", state: "ok", interactive: true }, { actions: () => h("span", "Activity action") })),
+  box("J3BalanceHero", h(J3BalanceHero, {
+    label: "Treasury balance",
+    amount: 126480.5,
+    currency: "USD",
+    approxAmount: 916793.9,
+    approxCurrency: "CNY",
+    asOf: "14:02",
+  })),
+  box("J3AmountField", h(J3AmountField, {
+    label: "Transfer amount",
+    modelValue: 12500,
+    "onUpdate:modelValue": () => undefined,
+    currency: "USD",
+    currencies: ["USD", "CNY"],
+    max: 50000,
+    quickAmounts: [2500],
+  })),
+  box("J3QuickActions", h(J3QuickActions, {
+    items: [
+      { id: "add", label: "Add", icon: "add", tone: "in" },
+      { id: "send", label: "Send", icon: "send", tone: "out", disabled: true },
+    ],
+  })),
   // C5 components (C5 coordinator).
   box("J3PlatformMark", h(J3PlatformMark, { platform: "aliwangwang" })),
   box("J3BarcodeLabel", h(J3BarcodeLabel, { kind: "barcode", code: "NP00012345A", name: "Taza de cerámica roja 350 ml", category: "陶瓷杯", language: "zh" })),

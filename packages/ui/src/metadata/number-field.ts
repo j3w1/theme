@@ -126,7 +126,12 @@ export function gridPoint(min: number, max: number, step: number, draft: string,
  * Regroups a draft of digits as it is typed and keeps the caret next to the same digit (v1.38 numbers.js groupDraft):
  * a backspace just after a comma removes the digit before it. Only the integer part gets commas.
  */
-export function groupDraft(input: HTMLInputElement, before: string | undefined, eraseBack: boolean): string {
+export function groupDraft(
+  input: HTMLInputElement,
+  before: string | undefined,
+  eraseBack: boolean,
+  maxFractionDigits?: number,
+): string {
   const old = input.value;
   let pos = input.selectionStart ?? old.length;
   if (eraseBack && old[pos - 1] && before?.[pos] === ",") {
@@ -137,7 +142,13 @@ export function groupDraft(input: HTMLInputElement, before: string | undefined, 
   if (!/^−?\d*(?:\.\d*)?$/.test(raw)) return input.value;
   const offset = input.value.slice(0, pos).replaceAll(",", "").length;
   const [whole, fraction] = raw.split(".");
-  const text = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",") + (fraction == null ? "" : "." + fraction);
+  const clippedFraction =
+    fraction == null
+      ? null
+      : maxFractionDigits == null
+        ? fraction
+        : fraction.slice(0, maxFractionDigits);
+  const text = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",") + (clippedFraction == null ? "" : "." + clippedFraction);
   input.value = text;
   let i = 0;
   let n = 0;

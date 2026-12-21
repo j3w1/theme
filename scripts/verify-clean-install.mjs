@@ -116,6 +116,9 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Chart: 32 * 1024, // measured 29783 B (+10 % = 32762 B, next KiB; composes J3Button, J3Skeleton, J3EmptyState, J3ErrorState, plus normalized plot, overflow guards, legend swatches, badge collision avoidance, rotated/multi-pointer/per-pointer click isolation, RTL LTR direction lock, and wide-glyph axis bounds)
   J3ListRow: 16 * 1024, // measured 14820 B in hosted CI 50701074360 (+10 % = 16302 B, next KiB = 16 KiB): reuses RowCore, J3Status, J3Badge and J3Button (mobile actions toggle)
   J3ActivityRow: 16 * 1024, // measured ~14820 B in hosted CI 50701074360 (+10 % = 16302 B, next KiB = 16 KiB): reuses RowCore, J3Status, J3Badge and J3Button (mobile actions toggle)
+  J3BalanceHero: 17 * 1024, // measured 15556 B (+10 % = 17112 B, next KiB; composes J3PageHeader, J3Button, J3Money, J3Skeleton and J3ErrorState)
+  J3AmountField: 27 * 1024, // measured 25047 B (+10 % = 27552 B, next KiB; composes J3Select, J3CurrencyCoin, J3Button, J3Skeleton and J3NumberField groupDraft)
+  J3QuickActions: 10 * 1024, // measured 9008 B (+10 % = 9909 B, next KiB; composes J3Button and finIcon)
   // C4 components (C4 coordinator).
   J3MessageBubble: 15 * 1024, // measured 13404 B (+10 % = 14745 B, next KiB): includes J3Button, J3Icon, J3LoadingIndicator, J3Status, J3Tooltip, modal focus trap
   J3MessageList: 30 * 1024, // measured 27680 B in hosted CI 50705695234 (+10 % = 30448 B, next KiB): includes J3MessageBubble, J3ScrollArea, J3Checkbox, J3Skeleton, J3LoadingIndicator, built-in measured windowing (A57)
@@ -645,6 +648,9 @@ export default defineConfig({
       <J3Chart label="Daily orders" type="bar" :height="130" :items="[{ label: 'Mon', value: 14 }, { label: 'Tue', value: 27 }]" @select="(_item, index: number, seriesIndex: number) => index + seriesIndex" />
       <J3ListRow title="Order R14" meta="18 labels" value="$84" interactive />
       <J3ActivityRow title="Packing list" meta="Last sync" time="14:25" state="ok" />
+      <J3BalanceHero label="Treasury balance" :amount="126480.5" currency="USD" :approx-amount="916793.9" approx-currency="CNY" :change="{ pct: 2.4, amount: 2960 }" :sparkline="[118200, 126480.5]" as-of="14:02" @privacy="(masked: boolean) => masked" @retry="() => undefined" />
+      <J3AmountField :model-value="12500" currency="USD" label="Transfer amount" :max="50000" :quick-amounts="[2500, 10000]" @update:model-value="(value: number) => value" @update:currency="(code: string) => code" />
+      <J3QuickActions sticky-mobile @select="(item) => item.id" />
       <!-- C4 components (C4 coordinator). -->
       <J3MessageBubble sender="Ana" text="Please confirm." time="15:20" :reactions="['✓ 2']" @retry="() => undefined" />
       <J3MessageList :messages="[{ id: 1, day: 'Today', sender: 'Ana', text: 'Ships today.', time: '09:11' }]" :height="120" :unread-count="1" typing="Ana" />
@@ -759,6 +765,9 @@ import type { J3AlertProps, J3BannerProps, J3MessageEvents, J3MessageSlots, J3Me
 import type { J3ChartItem, J3ChartProps, J3ChartType } from "@j3w1/ui";
 import type { J3ListRowProps } from "@j3w1/ui";
 import type { J3ActivityRowProps } from "@j3w1/ui";
+import type { J3BalanceHeroEvents, J3BalanceHeroProps, J3BalanceHeroSlots } from "@j3w1/ui";
+import type { J3AmountFieldEvents, J3AmountFieldMethods, J3AmountFieldProps } from "@j3w1/ui";
+import type { J3QuickActionItem, J3QuickActionsEvents, J3QuickActionsProps, J3QuickActionTone } from "@j3w1/ui";
 // C5 components: one import type statement each (C5 coordinator).
 import { registerMarks, type J3MarkInput, type J3PlatformMarkProps } from "@j3w1/ui";
 import type { J3BarcodeError, J3BarcodeLabelKind, J3BarcodeLabelMethods, J3BarcodeLabelProps, J3BarcodeLanguage, J3BarcodeSymbology } from "@j3w1/ui";
@@ -996,6 +1005,20 @@ export const avatarPresence: J3AvatarPresence = "online";
 export const avatarProps: J3AvatarProps = { name: "Ana", src: "/ana.png", size: 32, presence: "away", selectable: false };
 export const j3ListRowProps: J3ListRowProps = { title: "Order R14", meta: "Today", value: "$84", interactive: true, href: "/orders/14" };
 export const j3ActivityRowProps: J3ActivityRowProps = { title: "Sync", time: "14:25", state: "failed", unread: true };
+export const balanceHeroProps: J3BalanceHeroProps = { label: "Treasury balance", amount: 126480.5, currency: "USD", approxAmount: 916793.9, approxCurrency: "CNY", change: { pct: 2.4, amount: 2960 }, sparkline: [118200, 126480.5], asOf: "14:02", stale: false, loading: false, empty: false, error: "" };
+export type BalanceHeroCheck = [J3BalanceHeroEvents, J3BalanceHeroSlots];
+// @ts-expect-error J3BalanceHero amount is a number.
+export const badBalanceHeroAmount: J3BalanceHeroProps = { amount: "126480.50" };
+export const amountFieldProps: J3AmountFieldProps = { modelValue: 12500, currency: "USD", currencies: ["USD", "CNY"], label: "Transfer amount", hint: "Same-day", error: "", max: 50000, quickAmounts: [2500, 10000], disabled: false, readonly: false, required: false, loading: false };
+export type AmountFieldCheck = [J3AmountFieldEvents, J3AmountFieldMethods];
+// @ts-expect-error J3AmountField modelValue is a number.
+export const badAmountFieldValue: J3AmountFieldProps = { modelValue: "12500" };
+export const quickActionTone: J3QuickActionTone = "in";
+export const quickActionItem: J3QuickActionItem = { id: "add", label: "Add", icon: "add", tone: quickActionTone, primary: false, disabled: false };
+export const quickActionsProps: J3QuickActionsProps = { items: [quickActionItem], stickyMobile: true, disabled: false, label: "Quick actions" };
+export type QuickActionsCheck = J3QuickActionsEvents;
+// @ts-expect-error J3QuickActionItem tone is a closed list.
+export const badQuickActionTone: J3QuickActionItem = { id: "x", label: "Bad", tone: "blue" };
 // @ts-expect-error J3Avatar presence values are a closed list.
 export const avatarIdle: J3AvatarProps = { presence: "idle" };
 export const skeletonProps: J3SkeletonProps = { lines: 4, avatar: true, label: "Loading", selectable: false };

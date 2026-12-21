@@ -1,0 +1,537 @@
+import { mount } from "@vue/test-utils";
+import { createSSRApp, defineComponent, h, nextTick, ref } from "vue";
+import { renderToString } from "@vue/server-renderer";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import UI, {
+  components,
+  J3AmountField,
+  J3BalanceHero,
+  J3Field,
+  J3Fieldset,
+  J3Money,
+  J3Provider,
+  J3QuickActions,
+} from "../src/index";
+import { resetPrivacyMode } from "../src/primitives/money";
+import { readUiStyles } from "./helpers/styles";
+
+beforeEach(() => {
+  try { sessionStorage.removeItem("j3-privacy"); } catch {}
+  resetPrivacyMode();
+  vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(20, 20, 112, 24));
+  vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(800);
+  vi.spyOn(document.documentElement, "clientHeight", "get").mockReturnValue(600);
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  try { sessionStorage.removeItem("j3-privacy"); } catch {}
+  resetPrivacyMode();
+  document.body.innerHTML = "";
+});
+
+describe("C3-14 exports and global registration", () => {
+  it("exports J3BalanceHero, J3AmountField and J3QuickActions and registers them globally", () => {
+    expect(J3BalanceHero).toBeDefined();
+    expect(J3AmountField).toBeDefined();
+    expect(J3QuickActions).toBeDefined();
+    expect(components.J3BalanceHero).toBe(J3BalanceHero);
+    expect(components.J3AmountField).toBe(J3AmountField);
+    expect(components.J3QuickActions).toBe(J3QuickActions);
+
+    const host = mount(
+      defineComponent({
+        template: `<div><J3BalanceHero :amount="100" /><J3AmountField :model-value="50" /><J3QuickActions /></div>`,
+      }),
+      { global: { plugins: [UI] } },
+    );
+    expect(host.find('[data-j3-cmp="J3BalanceHero"]').exists()).toBe(true);
+    expect(host.find('[data-j3-cmp="J3AmountField"]').exists()).toBe(true);
+    expect(host.find('[data-j3-cmp="J3QuickActions"]').exists()).toBe(true);
+    host.unmount();
+  });
+});
+
+describe("J3BalanceHero", () => {
+  it("renders live state with title, hero J3Money, approx conversion, asOf freshness and privacy eye", () => {
+    const wrapper = mount(J3BalanceHero, {
+      props: {
+        label: "Treasury balance",
+        amount: 126480.5,
+        currency: "USD",
+        approxAmount: 916793.9,
+        approxCurrency: "CNY",
+        change: { pct: 2.4, amount: 2960 },
+        sparkline: [118200, 119450, 121300, 126480.5],
+        asOf: "14:02",
+      },
+    });
+
+    expect(wrapper.attributes("data-j3-cmp")).toBe("J3BalanceHero");
+    expect(wrapper.attributes("data-j3-selectable")).toBe("true");
+    expect(wrapper.find("h2").text()).toBe("Treasury balance");
+    expect(wrapper.find(".j3-balance-hero-fresh").text()).toBe("As of 14:02");
+    expect(wrapper.find(".j3-balance-hero-fresh").classes()).not.toContain("j3-balance-hero-fresh--stale");
+
+    const heroMoney = wrapper.find(".j3-balance-hero-main [data-j3-cmp='J3Money']");
+    expect(heroMoney.exists()).toBe(true);
+    expect(heroMoney.find(".j3-money-num").text()).toBe("$126,480.50");
+    expect(heroMoney.find(".j3-money-code").text()).toBe("USD");
+    expect(heroMoney.find(".j3-change-pill-text").text()).toBe("$2,960.00 (2.40%)");
+    expect(heroMoney.find(".j3-mini-spark").exists()).toBe(true);
+
+    const approx = wrapper.find(".j3-balance-hero-approx");
+    expect(approx.exists()).toBe(true);
+    expect(approx.text()).toContain("≈");
+    expect(approx.find(".j3-money-num").text()).toBe("¥916,793.90");
+    expect(approx.find(".j3-money-code").text()).toBe("CNY");
+
+    const eye = wrapper.find("button.j3-balance-hero-eye");
+    expect(eye.exists()).toBe(true);
+    expect(eye.attributes("aria-label")).toBe("Hide amounts");
+    expect(eye.attributes("aria-pressed")).toBe("false");
+    wrapper.unmount();
+  });
+
+  it("toggles session privacy mode via usePrivacyMode, masks hero, approx and sibling J3Money, and emits privacy", async () => {
+    const events: boolean[] = [];
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          return () =>
+            h(J3Provider, null, () => [
+              h(J3BalanceHero, {
+                label: "Treasury balance",
+                amount: 126480.5,
+                currency: "USD",
+                approxAmount: 916793.9,
+                approxCurrency: "CNY",
+                change: { pct: 2.4, amount: 2960 },
+                asOf: "14:02",
+                onPrivacy: (masked: boolean) => events.push(masked),
+              }),
+              h(J3Money, { id: "sibling-money", amount: 500, currency: "USD", signed: true }),
+            ]);
+        },
+      }),
+    );
+
+    const hero = wrapper.find('[data-j3-cmp="J3BalanceHero"]');
+    const eye = wrapper.find("button.j3-balance-hero-eye");
+    expect(wrapper.find("#sibling-money").classes()).not.toContain("j3-money--masked");
+
+    await eye.trigger("click");
+    await nextTick();
+
+    expect(events).toEqual([true]);
+    expect(hero.classes()).toContain("j3-balance-hero--masked");
+    expect(eye.attributes("aria-pressed")).toBe("true");
+    expect(eye.attributes("aria-label")).toBe("Show amounts");
+    expect(sessionStorage.getItem("j3-privacy")).toBe("1");
+    expect(document.documentElement.dataset.j3Privacy).toBe("1");
+    expect(wrapper.find(".j3-balance-hero-main .j3-money").classes()).toContain("j3-money--masked");
+    expect(wrapper.find(".j3-balance-hero-approx .j3-money").classes()).toContain("j3-money--masked");
+    expect(wrapper.find("#sibling-money").classes()).toContain("j3-money--masked");
+    expect(wrapper.find(".j3-balance-hero-main .j3-change-pill").exists()).toBe(false);
+
+    await eye.trigger("click");
+    await nextTick();
+
+    expect(events).toEqual([true, false]);
+    expect(hero.classes()).not.toContain("j3-balance-hero--masked");
+    expect(eye.attributes("aria-pressed")).toBe("false");
+    expect(eye.attributes("aria-label")).toBe("Hide amounts");
+    expect(sessionStorage.getItem("j3-privacy")).toBe("0");
+    expect(document.documentElement.dataset.j3Privacy).toBeUndefined();
+    expect(wrapper.find("#sibling-money").classes()).not.toContain("j3-money--masked");
+    wrapper.unmount();
+  });
+
+  it("renders stale, loading, empty, error states and actions footer slot", async () => {
+    const stale = mount(J3BalanceHero, {
+      props: { label: "Treasury balance", amount: 126480.5, currency: "USD", asOf: "13:10", stale: true },
+    });
+    expect(stale.classes()).toContain("j3-balance-hero--stale");
+    expect(stale.find(".j3-balance-hero-fresh").classes()).toContain("j3-balance-hero-fresh--stale");
+    expect(stale.find(".j3-balance-hero-fresh").text()).toBe("⚠ Stale · as of 13:10");
+    expect(stale.find(".j3-balance-hero-approx").exists()).toBe(false);
+    stale.unmount();
+
+    const loading = mount(J3BalanceHero, { props: { loading: true } });
+    expect(loading.attributes("aria-busy")).toBe("true");
+    expect(loading.classes()).toContain("j3-balance-hero--loading");
+    expect(loading.find("h2").text()).toBe("Total balance");
+    expect(loading.find('[data-j3-cmp="J3Skeleton"]').exists()).toBe(true);
+    expect(loading.findAll(".j3-skeleton-line")).toHaveLength(2);
+    expect(loading.find("button.j3-balance-hero-eye").exists()).toBe(false);
+    loading.unmount();
+
+    const empty = mount(J3BalanceHero, { props: { empty: true } });
+    expect(empty.classes()).toContain("j3-balance-hero--empty");
+    expect(empty.find("h2").text()).toBe("Total balance");
+    expect(empty.find(".j3-fin-empty-zero").text()).toBe("0");
+    expect(empty.find(".j3-fin-empty-title").text()).toBe("No balance yet");
+    expect(empty.find(".j3-fin-empty-cap").text()).toBe("Add funds or link a settlement account.");
+    empty.unmount();
+
+    const error = mount(J3BalanceHero, { props: { error: "Could not refresh balances." } });
+    expect(error.classes()).toContain("j3-balance-hero--error");
+    expect(error.find("h2").text()).toBe("Total balance");
+    expect(error.find('[data-j3-cmp="J3ErrorState"]').exists()).toBe(true);
+    expect(error.text()).toContain("Balance unavailable");
+    expect(error.text()).toContain("Could not refresh balances.");
+    await error.find(".j3-error-state-retry").trigger("click");
+    expect(error.emitted("retry")).toHaveLength(1);
+    error.unmount();
+
+    const withActions = mount(J3BalanceHero, {
+      props: { amount: 5000, currency: "USD" },
+      slots: { actions: () => h("button", { type: "button", class: "test-act" }, "Transfer") },
+    });
+    expect(withActions.find("footer.j3-balance-hero-footer .test-act").text()).toBe("Transfer");
+    withActions.unmount();
+  });
+
+  it("omits approx row when approxAmount is non-finite or approxCurrency is missing", () => {
+    const nanApprox = mount(J3BalanceHero, {
+      props: { amount: 100, currency: "USD", approxAmount: Number.NaN, approxCurrency: "CNY" },
+    });
+    expect(nanApprox.find(".j3-balance-hero-approx").exists()).toBe(false);
+    nanApprox.unmount();
+
+    const noCur = mount(J3BalanceHero, {
+      props: { amount: 100, currency: "USD", approxAmount: 700 },
+    });
+    expect(noCur.find(".j3-balance-hero-approx").exists()).toBe(false);
+    noCur.unmount();
+  });
+
+  it("renders cleanly during SSR without browser globals", async () => {
+    const html = await renderToString(
+      createSSRApp(() =>
+        h(J3Provider, null, () =>
+          h(J3BalanceHero, {
+            label: "Treasury balance",
+            amount: 126480.5,
+            currency: "USD",
+            approxAmount: 916793.9,
+            approxCurrency: "CNY",
+            change: { pct: 2.4, amount: 2960 },
+            sparkline: [118200, 126480.5],
+            asOf: "14:02",
+          }),
+        ),
+      ),
+    );
+    expect(html).toContain('data-j3-cmp="J3BalanceHero"');
+    expect(html).toContain("Treasury balance");
+    expect(html).toContain("126,480");
+    expect(html).toContain("As of 14:02");
+  });
+});
+
+describe("J3AmountField", () => {
+  it("renders editable state with label, Max shortcut, symbol, grouped input, currency selector and quick chips", () => {
+    const wrapper = mount(J3AmountField, {
+      props: {
+        modelValue: 12500,
+        currency: "USD",
+        label: "Transfer amount",
+        max: 50000,
+        quickAmounts: [2500, 10000, 25000],
+        hint: "Same-day wire cut-off is 16:00.",
+      },
+    });
+
+    expect(wrapper.attributes("data-j3-cmp")).toBe("J3AmountField");
+    const label = wrapper.find("label.j3-amount-field-label");
+    const input = wrapper.find("input.j3-amount-field-input");
+    expect(label.text()).toBe("Transfer amount");
+    expect(label.attributes("for")).toBe(input.attributes("id"));
+    expect((input.element as HTMLInputElement).value).toBe("12,500.00");
+    expect(wrapper.find(".j3-amount-field-sym").text()).toBe("$");
+    expect(wrapper.find("button.j3-amount-field-max").text()).toBe("Max 50,000.00");
+    expect(wrapper.find(".j3-amount-field-cur").exists()).toBe(true);
+    expect(wrapper.find(".j3-amount-field-hint").text()).toBe("Same-day wire cut-off is 16:00.");
+    expect(input.attributes("aria-describedby")).toBe(wrapper.find(".j3-amount-field-hint").attributes("id"));
+
+    const chips = wrapper.findAll("button.j3-amount-field-chip");
+    expect(chips.map(c => c.text())).toEqual(["$2,500", "$10,000", "$25,000"]);
+    expect(chips.every(c => c.attributes("aria-pressed") === "false")).toBe(true);
+    wrapper.unmount();
+  });
+
+  it("groups digits live via groupDraft, caps decimals to 2 places, cleans paste and normalizes on blur", async () => {
+    const wrapper = mount(J3AmountField, {
+      attachTo: document.body,
+      props: { modelValue: 0, currency: "USD", label: "Amount" },
+    });
+    const input = wrapper.find("input.j3-amount-field-input");
+    const el = input.element as HTMLInputElement;
+
+    await input.trigger("focus");
+    expect(wrapper.find(".j3-amount-field-box").classes()).toContain("j3-amount-field-box--focused");
+    expect(el.value).toBe("");
+
+    el.value = "1234567.899abc";
+    el.setSelectionRange(el.value.length, el.value.length);
+    await input.trigger("input");
+    expect(el.value).toBe("1,234,567.89");
+    expect(wrapper.emitted("update:modelValue")?.at(-1)).toEqual([1234567.89]);
+
+    // Paste formatted currency text strips symbols and commas cleanly.
+    const pasteEvent = new Event("paste", { bubbles: true, cancelable: true }) as ClipboardEvent;
+    Object.defineProperty(pasteEvent, "clipboardData", {
+      value: { getData: () => "$12,500.00" },
+    });
+    el.dispatchEvent(pasteEvent);
+    await nextTick();
+    expect(pasteEvent.defaultPrevented).toBe(true);
+    expect(el.value).toBe("12,500.00");
+    expect(wrapper.emitted("update:modelValue")?.at(-1)).toEqual([12500]);
+
+    // Typing a whole number and blurring formats to 2 decimals.
+    el.value = "4200";
+    el.setSelectionRange(4, 4);
+    await input.trigger("input");
+    expect(el.value).toBe("4,200");
+    await input.trigger("blur");
+    expect(wrapper.find(".j3-amount-field-box").classes()).not.toContain("j3-amount-field-box--focused");
+    expect(el.value).toBe("4,200.00");
+    expect(wrapper.emitted("update:modelValue")?.at(-1)).toEqual([4200]);
+
+    // Exposed focus() targets the native input.
+    wrapper.vm.focus();
+    expect(document.activeElement).toBe(el);
+    wrapper.unmount();
+  });
+
+  it("preserves caret when backspacing right after a grouping comma", async () => {
+    const wrapper = mount(J3AmountField, {
+      props: { modelValue: 12500, currency: "USD", label: "Amount" },
+    });
+    const input = wrapper.find("input.j3-amount-field-input");
+    const el = input.element as HTMLInputElement;
+    await input.trigger("focus");
+
+    // Simulate backspace just after the comma in "12,500.00" (index 3 -> comma deleted leaving "12500.00" at pos 2).
+    const beforeEv = new InputEvent("beforeinput", { inputType: "deleteContentBackward", bubbles: true });
+    el.setSelectionRange(3, 3);
+    el.dispatchEvent(beforeEv);
+    el.value = "12500.00";
+    el.setSelectionRange(2, 2);
+    await input.trigger("input");
+
+    // Deleting just after comma removes the digit before the comma ("2"), leaving "1,500.00".
+    expect(el.value).toBe("1,500.00");
+    expect(wrapper.emitted("update:modelValue")?.at(-1)).toEqual([1500]);
+    wrapper.unmount();
+  });
+
+  it("handles quick amount chips, Max shortcut, over-max invalid state and currency updates", async () => {
+    const amount = ref(12500);
+    const currency = ref("USD");
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          return () =>
+            h(J3AmountField, {
+              modelValue: amount.value,
+              "onUpdate:modelValue": (v: number) => { amount.value = v; },
+              currency: currency.value,
+              "onUpdate:currency": (c: string) => { currency.value = c; },
+              label: "Transfer amount",
+              max: 50000,
+              quickAmounts: [2500, 10000, 25000],
+            });
+        },
+      }),
+    );
+
+    const chips = wrapper.findAll("button.j3-amount-field-chip");
+    await chips[1]!.trigger("click");
+    expect(amount.value).toBe(10000);
+    expect(chips[1]!.attributes("aria-pressed")).toBe("true");
+    expect((wrapper.find("input.j3-amount-field-input").element as HTMLInputElement).value).toBe("10,000.00");
+
+    await wrapper.find("button.j3-amount-field-max").trigger("click");
+    expect(amount.value).toBe(50000);
+    expect((wrapper.find("input.j3-amount-field-input").element as HTMLInputElement).value).toBe("50,000.00");
+
+    // Over-max triggers invalid state with alert message.
+    amount.value = 64000;
+    await nextTick();
+    expect(wrapper.find('[data-j3-cmp="J3AmountField"]').classes()).toContain("j3-amount-field--invalid");
+    expect(wrapper.find("input.j3-amount-field-input").attributes("aria-invalid")).toBe("true");
+    expect(wrapper.find(".j3-amount-field-err").attributes("role")).toBe("alert");
+    expect(wrapper.find(".j3-amount-field-err").text()).toContain("Exceeds limit of 50,000.00 USD");
+
+    // Switch currency via J3Select.
+    await wrapper.find(".j3-amount-field-cur .j3-select-trigger").trigger("click");
+    await nextTick();
+    const penOpt = wrapper.findAll(".j3-select-option").find(o => o.text().includes("PEN"));
+    expect(penOpt).toBeDefined();
+    await penOpt!.trigger("click");
+    await nextTick();
+    expect(currency.value).toBe("PEN");
+    expect(wrapper.find(".j3-amount-field-sym").text()).toBe("S/");
+    expect(wrapper.find(".j3-amount-field-err").text()).toContain("Exceeds limit of 50,000.00 PEN");
+    wrapper.unmount();
+  });
+
+  it("renders fixed currency coin when only one currency is configured, plus disabled, readonly and loading states", async () => {
+    const fixed = mount(J3AmountField, {
+      props: { modelValue: 500, currency: "CNY", currencies: ["CNY"], label: "Settlement" },
+    });
+    expect(fixed.find(".j3-amount-field-cur").exists()).toBe(false);
+    expect(fixed.find(".j3-amount-field-cur-fixed").exists()).toBe(true);
+    expect(fixed.find('[data-j3-cmp="J3CurrencyCoin"]').exists()).toBe(true);
+    expect(fixed.find(".j3-amount-field-sym").text()).toBe("¥");
+    fixed.unmount();
+
+    const disabled = mount(J3AmountField, {
+      props: { modelValue: 5000, currency: "USD", label: "Transfer amount", max: 50000, quickAmounts: [2500], disabled: true },
+    });
+    expect(disabled.classes()).toContain("j3-amount-field--disabled");
+    expect((disabled.find("input.j3-amount-field-input").element as HTMLInputElement).disabled).toBe(true);
+    expect((disabled.find("button.j3-amount-field-max").element as HTMLButtonElement).disabled).toBe(true);
+    expect((disabled.find("button.j3-amount-field-chip").element as HTMLButtonElement).disabled).toBe(true);
+    expect((disabled.find(".j3-amount-field-cur .j3-select-trigger").element as HTMLButtonElement).disabled).toBe(true);
+    disabled.unmount();
+
+    const readonly = mount(J3AmountField, {
+      props: { modelValue: 5000, currency: "USD", label: "Locked", max: 50000, quickAmounts: [2500], readonly: true },
+    });
+    const roInput = readonly.find("input.j3-amount-field-input");
+    expect((roInput.element as HTMLInputElement).readOnly).toBe(true);
+    expect((readonly.find("button.j3-amount-field-max").element as HTMLButtonElement).disabled).toBe(true);
+    expect((readonly.find("button.j3-amount-field-chip").element as HTMLButtonElement).disabled).toBe(true);
+    (roInput.element as HTMLInputElement).value = "9999";
+    await roInput.trigger("input");
+    expect(readonly.emitted("update:modelValue")).toBeUndefined();
+    readonly.unmount();
+
+    const loading = mount(J3AmountField, { props: { loading: true } });
+    expect(loading.attributes("aria-busy")).toBe("true");
+    expect(loading.classes()).toContain("j3-amount-field--loading");
+    expect(loading.find('[data-j3-cmp="J3Skeleton"]').exists()).toBe(true);
+    expect(loading.findAll(".j3-skeleton-line")).toHaveLength(2);
+    loading.unmount();
+  });
+
+  it("integrates with J3Field and J3Fieldset without colliding IDs with its internal J3Select", () => {
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          return () =>
+            h(J3Fieldset, { legend: "Wire", disabled: true }, () =>
+              h(J3Field, { label: "Amount", hint: "USD or CNY", error: "Required" }, () =>
+                h(J3AmountField, { modelValue: 100, currency: "USD", currencies: ["USD", "CNY"] }),
+              ),
+            );
+        },
+      }),
+    );
+
+    // Drops own label inside J3Field.
+    expect(wrapper.find("label.j3-amount-field-label").exists()).toBe(false);
+    const fieldLabel = wrapper.find(".j3-field-label");
+    const amountInput = wrapper.find("input.j3-amount-field-input");
+    const selectTrigger = wrapper.find(".j3-amount-field-cur .j3-select-trigger");
+
+    expect(amountInput.attributes("id")).toBe(fieldLabel.attributes("for"));
+    expect(selectTrigger.attributes("id")).not.toBe(amountInput.attributes("id"));
+    expect((amountInput.element as HTMLInputElement).disabled).toBe(true);
+    expect((selectTrigger.element as HTMLButtonElement).disabled).toBe(true);
+    expect(amountInput.attributes("aria-invalid")).toBe("true");
+    wrapper.unmount();
+  });
+
+  it("renders cleanly during SSR", async () => {
+    const html = await renderToString(
+      createSSRApp(() =>
+        h(J3Provider, null, () =>
+          h(J3AmountField, {
+            modelValue: 12500,
+            currency: "USD",
+            label: "Transfer amount",
+            max: 50000,
+            quickAmounts: [2500, 10000],
+          }),
+        ),
+      ),
+    );
+    expect(html).toContain('data-j3-cmp="J3AmountField"');
+    expect(html).toContain("12,500.00");
+    expect(html).toContain("Max 50,000.00");
+  });
+});
+
+describe("J3QuickActions", () => {
+  it("renders default 4 circular actions, emits select on click, and respects chrome selection default", async () => {
+    const wrapper = mount(J3QuickActions);
+
+    expect(wrapper.attributes("data-j3-cmp")).toBe("J3QuickActions");
+    expect(wrapper.attributes("role")).toBe("group");
+    expect(wrapper.attributes("aria-label")).toBe("Quick actions");
+    expect(wrapper.attributes("data-j3-selectable")).toBe("false");
+
+    const buttons = wrapper.findAll("button.j3-quick-actions-btn");
+    expect(buttons).toHaveLength(4);
+    expect(buttons.map(b => b.find(".j3-quick-actions-label").text())).toEqual(["Add", "Send", "Convert", "Request"]);
+    expect(wrapper.findAll(".j3-fin-icon")).toHaveLength(4);
+
+    await buttons[1]!.trigger("click");
+    expect(wrapper.emitted("select")).toEqual([[{ id: "send", label: "Send", icon: "send", tone: "out" }]]);
+    wrapper.unmount();
+  });
+
+  it("supports group disabled, per-item disabled, primary tone, custom items and stickyMobile", async () => {
+    const disabledGroup = mount(J3QuickActions, { props: { disabled: true } });
+    const disabledBtns = disabledGroup.findAll("button.j3-quick-actions-btn");
+    expect(disabledBtns.every(b => (b.element as HTMLButtonElement).disabled)).toBe(true);
+    await disabledBtns[0]!.trigger("click");
+    expect(disabledGroup.emitted("select")).toBeUndefined();
+    disabledGroup.unmount();
+
+    const custom = mount(J3QuickActions, {
+      props: {
+        stickyMobile: true,
+        items: [
+          { id: "deposit", label: "Deposit", icon: "add", primary: true },
+          { id: "wire", label: "Wire", icon: "send", tone: "out", disabled: true },
+        ],
+      },
+    });
+    expect(custom.classes()).toContain("j3-quick-actions--sticky-mobile");
+    const btns = custom.findAll("button.j3-quick-actions-btn");
+    expect(btns[0]!.find(".j3-fin-icon").classes()).toContain("j3-fin-icon--in");
+    expect((btns[1]!.element as HTMLButtonElement).disabled).toBe(true);
+    await btns[1]!.trigger("click");
+    expect(custom.emitted("select")).toBeUndefined();
+    await btns[0]!.trigger("click");
+    expect(custom.emitted("select")).toEqual([[{ id: "deposit", label: "Deposit", icon: "add", primary: true }]]);
+    custom.unmount();
+  });
+
+  it("renders cleanly during SSR", async () => {
+    const html = await renderToString(
+      createSSRApp(() => h(J3Provider, null, () => h(J3QuickActions, { stickyMobile: true }))),
+    );
+    expect(html).toContain('data-j3-cmp="J3QuickActions"');
+    expect(html).toContain("j3-quick-actions--sticky-mobile");
+    expect(html).toContain("Add");
+    expect(html).toContain("Request");
+  });
+});
+
+describe("C3-14 stylesheet rules", () => {
+  it("keeps component rules in dedicated component stylesheets with zero colour literals", () => {
+    const css = readUiStyles();
+    expect(css).toContain(".j3-balance-hero");
+    expect(css).toContain(".j3-amount-field");
+    expect(css).toContain(".j3-quick-actions");
+    const literals = css.match(/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/gi) ?? [];
+    expect(literals).toEqual([]);
+  });
+});
