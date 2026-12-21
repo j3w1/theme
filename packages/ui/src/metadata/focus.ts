@@ -35,6 +35,8 @@ export interface J3FocusPart {
   ring: J3FocusRing;
   /** False when the part is a keyboard-triggered fallback (tabindex -1) kept out of Tab order. */
   tabStop?: boolean;
+  /** Rendered only on coarse pointers (pointer: coarse). */
+  coarse?: true;
 }
 
 export const focusRings = {
@@ -294,6 +296,14 @@ export const focusRings = {
     { part: "A treemap tile (treemap)", selector: ".j3-treemap button", ring: { offset: -1 } },
     { part: "The interactive donut surface (role slider, when at least one drawable slice exists)", selector: 'figure.j3-chart--donut > svg.j3-point[role="slider"]', ring: { offset: -2 } },
     { part: "Each enabled donut legend item button (donut)", selector: ".j3-donut-key > .j3-button:not(:disabled)", ring: "J3Button" },
+  ],
+  J3ListRow: [
+    { part: "The row action overlay (when interactive, href, or activate is set)", selector: ".j3-row-action", ring: { offset: 2 } },
+    { part: "The mobile actions toggle (coarse pointer, when actions slot is set)", selector: ".j3-row-more", ring: "J3Button", coarse: true },
+  ],
+  J3ActivityRow: [
+    { part: "The row action overlay (when interactive, href, or activate is set)", selector: ".j3-row-action", ring: { offset: 2 } },
+    { part: "The mobile actions toggle (coarse pointer, when actions slot is set)", selector: ".j3-row-more", ring: "J3Button", coarse: true },
   ],
   // C5 components (C5 coordinator).
   J3PlatformMark: [],
