@@ -294,7 +294,7 @@ describe("Composer interaction boundaries", () => {
       const wrapper = mount(J3Composer);
       const el = wrapper.get("textarea").element;
       Object.defineProperty(el, "scrollHeight", { configurable: true, value: 124 });
-      observers.get(el)?.([{ target: el, contentRect: { width: 120 } } as ResizeObserverEntry], {} as ResizeObserver);
+      observers.get(el)?.([{ target: el, contentRect: new DOMRect(0, 0, 120, 38), borderBoxSize: [], contentBoxSize: [], devicePixelContentBoxSize: [] }], {} as ResizeObserver);
       await nextTick();
       expect(el.style.height).toBe("124px");
       wrapper.unmount();
