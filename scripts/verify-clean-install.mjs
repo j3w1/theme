@@ -98,6 +98,8 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Menu: 23 * 1024, // measured 20938 B in hosted clean-install-proof (single import, gzip 9; exact-head run cited in PR #465; #274, +10 % = 23031.8 B, next KiB; opens through J3Popover and uses J3Button, J3Icon and J3Kbd)
   J3Panel: 18 * 1024, // measured 16463 B in hosted clean-install-proof (job 156705224896 on fc2da4d4; +10 % = 18109.3 B, next KiB; includes J3PageHeader's J3Badge -> J3Button + J3Icon and v-j3-scroll)
   J3Card: 11 * 1024, // measured 9990 B in hosted clean-install-proof (job 156705224896 on fc2da4d4; +10 % = 10989.0 B, next KiB; includes J3PageHeader's J3Badge and J3Skeleton)
+  J3Dialog: 20 * 1024, // measured 18466 B in hosted clean-install-proof (single import, gzip 9; exact-head run cited in the PR; +10 % = 20312.6 B, next KiB; composes J3ScrollArea, J3Button/J3Icon and shared modal primitive)
+  J3Drawer: 21 * 1024, // measured 18810 B in hosted clean-install-proof (single import, gzip 9; exact-head run cited in the PR; +10 % = 20691 B, next KiB; built on J3Dialog)
   // C3 components (C3 coordinator).
   J3Badge: 10 * 1024, // measured 8758 B, +10 % to the next KiB: removable badge reuses J3Button (and its J3Icon path data)
   J3Chip: 4 * 1024, // measured 3097 B
@@ -635,6 +637,15 @@ export default defineConfig({
       <J3Card href="#shipments" :loading="false"><template #header><h3>Shipments</h3></template><p>Open the list</p></J3Card>
       <J3Panel title="Packing list" description="2 rows" :count="5"><template #actions><button type="button">Refresh</button></template><p>Labels</p></J3Panel>
       <J3Card title="Delivery" :count="3" loading><p>Delivered</p></J3Card>
+      <J3Dialog :open="false" title="Publish release 5.0.0?" width="sm" :persistent="false" :busy="false" :fullscreen-mobile="false" @update:open="(open: boolean) => open">
+        <template #header-actions="{ close }"><J3Button variant="tertiary" @click="close">Skip</J3Button></template>
+        <p>Creates a release.</p>
+        <template #footer="{ close }"><J3Button @click="close">Cancel</J3Button><J3Button variant="primary" @click="close">Publish</J3Button></template>
+      </J3Dialog>
+      <J3Drawer :open="false" title="Browse docs" side="left" width="sm" :persistent="false" :busy="false" @update:open="(open: boolean) => open">
+        <p>Navigation links</p>
+        <template #footer="{ close }"><J3Button variant="tertiary" @click="close">Reset</J3Button></template>
+      </J3Drawer>
       <!-- C3 components (C3 coordinator). -->
       <J3Badge :label="24" tone="action" />
       <J3Chip label="Forms" :pressed="true" />
@@ -796,6 +807,8 @@ import type { J3TreeItem, J3TreeOption, J3TreeProps } from "@j3w1/ui";
 import type { J3MenuDivider, J3MenuEntry, J3MenuItem, J3MenuProps } from "@j3w1/ui";
 import type { J3PanelProps } from "@j3w1/ui";
 import type { J3CardProps } from "@j3w1/ui";
+import type { J3DialogMethods, J3DialogProps, J3DialogWidth } from "@j3w1/ui";
+import type { J3DrawerMethods, J3DrawerProps, J3DrawerSide } from "@j3w1/ui";
 // C3 components: one import type statement each (C3 coordinator).
 import type { J3BadgeProps, J3BadgeTone, J3BadgeVariant } from "@j3w1/ui";
 import type { J3ChipProps, J3ChipTone, J3ChipVariant } from "@j3w1/ui";
@@ -1099,6 +1112,16 @@ export const titledCard: J3CardProps = { title: "Delivery", description: "Window
 export const cardTitle: J3CardProps = { title: 2 };
 // @ts-expect-error J3Card loading is a boolean.
 export const cardLoading: J3CardProps = { loading: "yes" };
+export const dialogWidth: J3DialogWidth = "md";
+export const dialogProps: J3DialogProps = { open: false, title: "Publish release?", width: dialogWidth, persistent: false, busy: false, fullscreenMobile: true, selectable: true };
+// @ts-expect-error J3Dialog width is a closed list.
+export const badDialogWidth: J3DialogProps = { width: "xl" };
+export const drawerSide: J3DrawerSide = "left";
+export const drawerProps: J3DrawerProps = { open: false, title: "Browse docs", side: drawerSide, width: "sm", persistent: false, busy: false, selectable: true };
+// @ts-expect-error J3Drawer side is left or right only.
+export const badDrawerSide: J3DrawerProps = { side: "top" };
+export type DialogMethodsCheck = J3DialogMethods;
+export type DrawerMethodsCheck = J3DrawerMethods;
 // C3 components: props checks (C3 coordinator).
 export const popoverCountProps: J3PopoverProps = { label: "Filter", count: 8 };
 export const badgeTone: J3BadgeTone = "action";

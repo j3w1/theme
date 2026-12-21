@@ -18,9 +18,15 @@ export function returnFocus(target: HTMLElement | null | undefined) {
   }
 }
 
-// Anchored overlays leave Tab navigation native. Only the top layer dismisses.
+// Anchored overlays and modal dialogs share one per-document stack so the topmost layer handles Escape first.
 interface Layer { trigger: Target; panel: Target }
 const layers = new WeakMap<Document, Layer[]>();
+const emptyTarget: Target = { value: null } as Target;
+
+export interface OverlayLayerHandle {
+  isTop(): boolean;
+  remove(): void;
+}
 
 // Walk outward from a registered panel or trigger. Its own ref gives us
 // the host even for a closed root. We cannot discover unregistered layers
@@ -32,6 +38,31 @@ function containsLayerNode(panel: HTMLElement, node: Target["value"]) {
     current = current.assignedSlot ?? current.parentElement ?? (current.getRootNode() as ShadowRoot).host;
   }
   return false;
+}
+
+export function pushOverlayLayer(panel: Target, trigger: Target = emptyTarget, top = false): OverlayLayerHandle {
+  const element = panel.value;
+  if (!element) return { isTop: () => true, remove: () => {} };
+  const doc = element.ownerDocument;
+  const stack = layers.get(doc) ?? [];
+  layers.set(doc, stack);
+  const layer: Layer = { trigger, panel };
+  if (top) {
+    stack.push(layer);
+  } else {
+    // Vue mounts children first, including children teleported outside the panel.
+    const child = stack.findIndex(other =>
+      containsLayerNode(element, other.panel.value) || containsLayerNode(element, other.trigger.value),
+    );
+    stack.splice(child < 0 ? stack.length : child, 0, layer);
+  }
+  return {
+    isTop: () => stack.at(-1) === layer,
+    remove: () => {
+      const index = stack.indexOf(layer);
+      if (index >= 0) stack.splice(index, 1);
+    },
+  };
 }
 
 function pressInside(path: EventTarget[], node: HTMLElement) {
@@ -52,20 +83,12 @@ function pressInside(path: EventTarget[], node: HTMLElement) {
 // opener when one is given (a popup's anchor control inside a wider trigger), else to the trigger.
 export function useOverlay(open: Readonly<Ref<boolean>>, trigger: Target, panel: Target, close: () => void, opener?: Target) {
   const id = useId();
-  const layer = { trigger, panel };
   onMounted(() => watch([open, panel], ([visible, element], _, cleanup) => {
     if (!visible || !element) return;
     const doc = element.ownerDocument;
-    const stack = layers.get(doc) ?? [];
-    layers.set(doc, stack);
-    // Vue mounts children first, including children teleported outside the panel.
-    const child = stack.findIndex(other =>
-      containsLayerNode(element, other.panel.value) || containsLayerNode(element, other.trigger.value),
-    );
-    stack.splice(child < 0 ? stack.length : child, 0, layer);
-    const top = () => stack.at(-1) === layer;
+    const handle = pushOverlayLayer(panel, trigger);
     const escape = (event: KeyboardEvent) => {
-      if (!top() || event.defaultPrevented || event.isComposing || event.key !== "Escape") return;
+      if (!handle.isTop() || event.defaultPrevented || event.isComposing || event.key !== "Escape") return;
       event.preventDefault();
       const target = (opener ?? trigger).value;
       const restore = hasFocusWithin(element);
@@ -74,12 +97,12 @@ export function useOverlay(open: Readonly<Ref<boolean>>, trigger: Target, panel:
     };
     const outside = (event: PointerEvent) => {
       const path = event.composedPath();
-      if (top() && !pressInside(path, element) && (!trigger.value || !pressInside(path, trigger.value))) close();
+      if (handle.isTop() && !pressInside(path, element) && (!trigger.value || !pressInside(path, trigger.value))) close();
     };
     doc.addEventListener("keydown", escape);
     doc.addEventListener("pointerdown", outside, true);
     cleanup(() => {
-      stack.splice(stack.indexOf(layer), 1);
+      handle.remove();
       doc.removeEventListener("keydown", escape);
       doc.removeEventListener("pointerdown", outside, true);
     });
