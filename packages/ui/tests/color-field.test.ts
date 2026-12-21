@@ -1286,6 +1286,27 @@ it("J3ColorField: syncs optional cleared validity in capture before caller onInp
     expect(windowCaptureSubmits).toEqual([]);
     expect(formSubmits).toEqual([]);
 
+    // Window capture cancel and post-mount form stopPropagation+preventDefault also keep required=true and block submit
+    window.addEventListener("reset", winCancel, true);
+    unsetOptForm.reset();
+    window.removeEventListener("reset", winCancel, true);
+    expect((unsetOptInput.element as HTMLInputElement).required).toBe(true);
+    unsetOptForm.requestSubmit();
+    expect(windowCaptureSubmits).toEqual([]);
+    expect(formSubmits).toEqual([]);
+
+    const formStopCancel = (ev: Event) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+    };
+    unsetOptForm.addEventListener("reset", formStopCancel);
+    unsetOptForm.reset();
+    unsetOptForm.removeEventListener("reset", formStopCancel);
+    expect((unsetOptInput.element as HTMLInputElement).required).toBe(true);
+    unsetOptForm.requestSubmit();
+    expect(windowCaptureSubmits).toEqual([]);
+    expect(formSubmits).toEqual([]);
+
     // Explicit form.noValidate still respects native validation opt-out even right after a cancelled reset
     window.addEventListener("reset", winCancel);
     unsetOptForm.reset();

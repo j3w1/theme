@@ -380,7 +380,7 @@ interface PendingReset {
   timer: ReturnType<typeof setTimeout> | null;
   temporarilyClearedRequired: boolean;
   deferClearRequiredToBubble: boolean;
-  winCleanup: (() => void) | null;
+  bubbleCleanups: (() => void)[];
 }
 
 let resetRoot: Node | null = null;
@@ -395,7 +395,7 @@ function clearPendingReset(): void {
   if (!pending) return;
   pendingReset = null;
   if (pending.timer !== null) clearTimeout(pending.timer);
-  pending.winCleanup?.();
+  for (const cleanup of pending.bubbleCleanups) cleanup();
 }
 
 function applyResetState(target: string | undefined): void {
@@ -496,9 +496,18 @@ function onFormResetCapture(event: Event): void {
     clearPendingReset();
     if (restoreReq) syncNativeValidity();
   }
-  syncDefaultValues();
   const outer = outerInputEl();
   const hidden = hiddenInput.value;
+  if (event.defaultPrevented) {
+    if (outer && outer.value !== draft.value) outer.value = draft.value;
+    if (swatchesValidityInput.value && swatchesValidityInput.value.value !== committedFormValue.value) {
+      swatchesValidityInput.value.value = committedFormValue.value;
+    }
+    if (hidden && hidden.value !== committedFormValue.value) hidden.value = committedFormValue.value;
+    syncNativeValidity();
+    return;
+  }
+  syncDefaultValues();
   const syncTarget = isControlled() ? boundModel.value : initialModel;
   let temporarilyClearedRequired = false;
   let deferClearRequiredToBubble = false;
@@ -518,8 +527,54 @@ function onFormResetCapture(event: Event): void {
       temporarilyClearedRequired = true;
     }
   }
+  const bubbleCleanups: (() => void)[] = [];
   const timer = setTimeout(() => flushPendingResetIfFinished(event), 0);
-  pendingReset = { event, timer, temporarilyClearedRequired, deferClearRequiredToBubble, winCleanup: null };
+  const pending: PendingReset = {
+    event,
+    timer,
+    temporarilyClearedRequired,
+    deferClearRequiredToBubble,
+    bubbleCleanups,
+  };
+  pendingReset = pending;
+  const clearDeferredRequired = () => {
+    if (!pending.deferClearRequiredToBubble) return;
+    const outerEl = outerInputEl();
+    if (outerEl) outerEl.required = false;
+    pending.deferClearRequiredToBubble = false;
+    pending.temporarilyClearedRequired = true;
+  };
+  const onTailCancelCheck = (ev: Event) => {
+    if (pendingReset?.event !== ev) return;
+    if (ev.defaultPrevented) {
+      flushPendingReset();
+      return;
+    }
+    if (ev.currentTarget === resetRoot) {
+      const win = rootEl.value?.ownerDocument?.defaultView ?? null;
+      const targetForm = ev.target instanceof HTMLFormElement ? ev.target : null;
+      if (win && resetRoot === rootEl.value?.ownerDocument && targetForm?.isConnected !== false) {
+        const onWinBubble = (winEv: Event) => {
+          if (pendingReset?.event !== winEv) return;
+          if (winEv.defaultPrevented) {
+            flushPendingReset();
+          } else {
+            clearDeferredRequired();
+          }
+        };
+        win.addEventListener("reset", onWinBubble, { once: true });
+        pending.bubbleCleanups.push(() => win.removeEventListener("reset", onWinBubble));
+      } else {
+        clearDeferredRequired();
+      }
+    }
+  };
+  form.addEventListener("reset", onTailCancelCheck, { once: true });
+  bubbleCleanups.push(() => form.removeEventListener("reset", onTailCancelCheck));
+  if (resetRoot && resetRoot !== form) {
+    resetRoot.addEventListener("reset", onTailCancelCheck, { once: true });
+    bubbleCleanups.push(() => resetRoot?.removeEventListener("reset", onTailCancelCheck));
+  }
   if (!resetMicrotaskQueued) {
     resetMicrotaskQueued = true;
     queueMicrotask(() => {
@@ -535,31 +590,6 @@ function onFormResetBubble(event: Event): void {
   if (pendingReset?.event !== event) return;
   if (event.defaultPrevented) {
     flushPendingReset();
-    return;
-  }
-  if (event.currentTarget === resetRoot && !pendingReset.winCleanup) {
-    const win = rootEl.value?.ownerDocument?.defaultView ?? null;
-    const targetForm = event.target instanceof HTMLFormElement ? event.target : null;
-    if (win && resetRoot === rootEl.value?.ownerDocument && targetForm?.isConnected !== false) {
-      const onWinBubble = (ev: Event) => {
-        if (pendingReset?.event !== ev) return;
-        if (ev.defaultPrevented) {
-          flushPendingReset();
-        } else if (pendingReset.deferClearRequiredToBubble) {
-          const outer = outerInputEl();
-          if (outer) outer.required = false;
-          pendingReset.deferClearRequiredToBubble = false;
-          pendingReset.temporarilyClearedRequired = true;
-        }
-      };
-      win.addEventListener("reset", onWinBubble, { once: true });
-      pendingReset.winCleanup = () => win.removeEventListener("reset", onWinBubble);
-    } else if (pendingReset.deferClearRequiredToBubble) {
-      const outer = outerInputEl();
-      if (outer) outer.required = false;
-      pendingReset.deferClearRequiredToBubble = false;
-      pendingReset.temporarilyClearedRequired = true;
-    }
   }
 }
 
