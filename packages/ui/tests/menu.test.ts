@@ -890,4 +890,92 @@ describe("J3Menu", () => {
       { status: "offline proof", count: 20, countedAsPassing: false },
     ]);
   });
+
+  it.each(["actions-first", "details-first"] as const)(
+    "a8 finding 1: uses Actions as the single opener for arrows, panel anchoring, Escape and item close in both sibling orders (%s)",
+    async (order) => {
+      const actionsMarkup = `<button type="button" class="slot-actions" aria-haspopup="menu" :aria-expanded="String(open)" :aria-controls="controls" @click="toggle">Actions</button>`;
+      const detailsMarkup = `<J3Popover label="Details"><p>Independent details</p></J3Popover>`;
+      const slotBody = order === "details-first" ? `${detailsMarkup}\n${actionsMarkup}` : `${actionsMarkup}\n${detailsMarkup}`;
+
+      const wrapper = mount({
+        components: { J3Menu, J3Popover },
+        template: `
+          <J3Menu label="Actions" :items="['One', 'Two']">
+            <template #default="{ toggle, open, controls }">
+              ${slotBody}
+            </template>
+          </J3Menu>
+        `,
+      }, { attachTo: document.body });
+      await nextTick();
+
+      const actionsBtn = wrapper.find("button.slot-actions").element as HTMLElement;
+      const detailsBtn = wrapper.findAll("button").find(b => b.text().includes("Details"))!.element as HTMLElement;
+
+      // Give Details and Actions distinct geometry so anchoring proves which element the popup used.
+      vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+        let r = rect(200, 300);
+        if (this === detailsBtn) r = rect(100, 40, 24, 70);
+        else if (this === actionsBtn) r = rect(140, 260, 24, 90);
+        else if (this.classList.contains("j3-popover-panel")) r = rect(0, 0, 120, 160);
+        return { ...r, x: r.left, y: r.top, toJSON() {} } as DOMRect;
+      });
+
+      // Details never triggers the menu on ArrowDown / ArrowUp.
+      detailsBtn.focus();
+      const detailsDown = new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true });
+      detailsBtn.dispatchEvent(detailsDown);
+      await nextTick();
+      expect(detailsDown.defaultPrevented).toBe(false);
+      expect(wrapper.find('[role="menu"]').exists()).toBe(false);
+      expect(document.activeElement).toBe(detailsBtn);
+
+      // ArrowDown on Actions opens the menu, anchors the desktop panel to Actions (left 260 px, top 140+24+2=166 px), and focuses One.
+      actionsBtn.focus();
+      const openEv = new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true });
+      actionsBtn.dispatchEvent(openEv);
+      await nextTick();
+      await nextTick();
+      expect(openEv.defaultPrevented).toBe(true);
+      const menuPanel = wrapper.find('[role="menu"]').element.closest<HTMLElement>(".j3-popover-panel")!;
+      expect(menuPanel).not.toBeNull();
+      expect(menuPanel.style.left).toBe("260px");
+      expect(menuPanel.style.top).toBe("166px");
+      expect(document.activeElement).toBe(wrapper.find('[role="menuitem"]').element);
+
+      // Escape closes the menu and restores focus to Actions (not Details).
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+      await nextTick();
+      expect(wrapper.find('[role="menu"]').exists()).toBe(false);
+      expect(document.activeElement).toBe(actionsBtn);
+
+      // Clicking Actions opens the menu anchored to Actions, and activating an item returns focus to Actions.
+      actionsBtn.click();
+      await nextTick();
+      await nextTick();
+      const reopenedPanel = wrapper.find('[role="menu"]').element.closest<HTMLElement>(".j3-popover-panel")!;
+      expect(reopenedPanel.style.left).toBe("260px");
+      const firstItem = wrapper.find('[role="menuitem"]');
+      await firstItem.trigger("click");
+      await nextTick();
+      expect(wrapper.find('[role="menu"]').exists()).toBe(false);
+      expect(document.activeElement).toBe(actionsBtn);
+
+      // TriggerSlotScope isolates nested J3Popover: Details still anchors to Details (left 40 px) and restores focus to Details on Escape.
+      detailsBtn.click();
+      await nextTick();
+      await nextTick();
+      const detailsPopup = detailsBtn.closest(".j3-popover")!;
+      const detailsPanel = detailsPopup.querySelector<HTMLElement>(".j3-popover-panel")!;
+      expect(detailsPanel).not.toBeNull();
+      expect(detailsPanel.style.left).toBe("40px");
+      expect(detailsPanel.style.top).toBe("126px");
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+      await nextTick();
+      expect(document.activeElement).toBe(detailsBtn);
+
+      wrapper.unmount();
+    },
+  );
 });

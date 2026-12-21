@@ -212,6 +212,8 @@ test("J3Menu keyboard journey: ArrowDown/Up, Home/End, Enter/Space, Escape resto
   await expect(items.nth(1)).toBeFocused();
   await page.keyboard.press("End");
   await expect(items.nth(4)).toBeFocused();
+  await settle(page);
+  expect(await styleOf(items.nth(4), ["color"])).toEqual({ color: V138.danger });
   await page.keyboard.press("Home");
   await expect(items.nth(0)).toBeFocused();
   await page.keyboard.press("ArrowUp");

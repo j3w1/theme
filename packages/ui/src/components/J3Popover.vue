@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed, h, onDeactivated, onMounted, ref, useSlots, useTemplateRef, warn, watch } from "vue";
+import { computed, customRef, h, inject, onDeactivated, onMounted, ref, useSlots, useTemplateRef, warn, watch } from "vue";
 import { useSelectable } from "../config";
 import { returnFocus } from "../primitives/interaction";
-import { usePopup } from "../primitives/popup";
+import { popupAnchorKey, usePopup } from "../primitives/popup";
 import J3Badge from "./J3Badge.vue";
 import J3Button from "./J3Button.vue";
 import J3ScrollArea from "./J3ScrollArea.vue";
@@ -25,7 +25,11 @@ function set(value: boolean) {
   own.value = value;
   emit("update:open", value);
 }
-const { id, anchor } = usePopup(isOpen, trigger, panel, () => set(false));
+const resolveAnchor = inject(popupAnchorKey, null);
+const anchorOverride = resolveAnchor
+  ? customRef<HTMLElement | null>(() => ({ get: () => resolveAnchor(trigger.value), set: () => {} }))
+  : undefined;
+const { id, anchor } = usePopup(isOpen, trigger, panel, () => set(false), true, anchorOverride);
 // Disabling closes it for good: an uncontrolled popover stays closed when re-enabled, and a bound open hears
 // that it closed.
 watch(() => props.disabled, (disabled, was) => {

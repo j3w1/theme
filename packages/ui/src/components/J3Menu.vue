@@ -2,7 +2,7 @@
 import { computed, defineComponent, inject, nextTick, onMounted, onUnmounted, provide, ref, useId, useSlots, useTemplateRef, warn, watch } from "vue";
 import { selectionKey, useJ3Config, useSelectable } from "../config";
 import { embeddedScroll } from "../primitives/scroll-bar";
-import { headOf } from "../primitives/popup";
+import { headOf, popupAnchorKey } from "../primitives/popup";
 import { linkAttrs, type J3LinkAttrs } from "../primitives/url";
 import J3Button from "./J3Button.vue";
 import J3Icon from "./J3Icon.vue";
@@ -26,11 +26,13 @@ const parentSelection = inject(selectionKey, null);
 // Menu-owned scrolling uses the roving menuitem as its single sequential Tab stop and inherits the menu's selection setting.
 provide(embeddedScroll, true);
 provide(selectionKey, selectable);
-// Isolate custom trigger slot descendants from J3Menu's embedded-scroll and chrome-default scopes.
+provide(popupAnchorKey, resolveMenuTrigger);
+// Isolate custom trigger slot descendants from J3Menu's embedded-scroll, chrome-default, and opener-anchor scopes.
 const TriggerSlotScope = defineComponent({
   setup(_, { slots: inner }) {
     provide(embeddedScroll, parentEmbedded);
     provide(selectionKey, computed(() => props.selectable ?? parentSelection?.value));
+    provide(popupAnchorKey, null);
     return () => inner.default?.();
   },
 });
@@ -114,9 +116,8 @@ function isFocusLost(node: HTMLElement): boolean {
   return false;
 }
 
-function menuTriggerEl(): HTMLElement | null {
-  const popupEl = root.value?.querySelector<HTMLElement>(":scope > .j3-menu-popup");
-  const triggerBox = popupEl?.querySelector<HTMLElement>(":scope > .j3-popover-trigger");
+function resolveMenuTrigger(triggerBox: HTMLElement | null): HTMLElement | null {
+  const popupEl = triggerBox?.closest<HTMLElement>(".j3-popover");
   if (!popupEl || !triggerBox) return null;
   const own = (el: HTMLElement | null) => (el && el.closest(".j3-popover") === popupEl ? el : null);
   for (const candidate of triggerBox.querySelectorAll<HTMLElement>('[aria-haspopup="menu"]')) {
@@ -126,6 +127,11 @@ function menuTriggerEl(): HTMLElement | null {
     if (own(candidate)) return candidate;
   }
   return own(headOf(triggerBox));
+}
+
+function menuTriggerEl(): HTMLElement | null {
+  const triggerBox = root.value?.querySelector<HTMLElement>(":scope > .j3-menu-popup > .j3-popover-trigger") ?? null;
+  return resolveMenuTrigger(triggerBox);
 }
 
 function enabledElements(): HTMLElement[] {
