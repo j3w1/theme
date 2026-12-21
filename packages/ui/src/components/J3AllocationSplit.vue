@@ -70,7 +70,7 @@ const entries = computed(() => {
       item,
       amount,
       pct,
-      pctLabel: numberText(pct, 1),
+      pctLabel: pct.toFixed(1),
       color: resolveAllocationColor(item.color, index),
       currency: normalizeFinanceCurrency(item.currency, normalizedCurrency.value),
     };
@@ -91,7 +91,7 @@ const tableRows = computed(() =>
   entries.value.map((entry) => ({
     col0: entry.item.label,
     col1: isPrivacyMasked.value ? "••••" : mixedCurrencies.value ? `${numberText(entry.amount, 2)} ${entry.currency}` : entry.amount,
-    col2: mixedCurrencies.value ? "—" : `${entry.pctLabel}%`,
+    col2: mixedCurrencies.value ? "—" : `${numberText(entry.pct, 1)}%`,
   })),
 );
 

@@ -50,6 +50,9 @@ const activeIdx = ref(-1);
 const barsEl = ref<HTMLElement | null>(null);
 const isCoarse = ref(false);
 const hydrated = ref(false);
+const privacyGuardAttrs = computed<Record<string, string | undefined>>(() => ({
+  "data-j3-hydrated": hydrated.value ? "1" : undefined,
+}));
 
 let coarseQuery: MediaQueryList | null = null;
 function syncCoarse(): void {
@@ -276,7 +279,7 @@ function selectPeriod(period: J3CashFlowPeriod, index: number): void {
                 type="button"
                 class="j3-cash-flow-col"
                 :class="{ 'j3-cash-flow-col--active': activeIdx === index, 'j3-private-until-hydrated': !isPrivacyMasked }"
-                :data-j3-hydrated="hydrated ? '1' : undefined"
+                v-bind="privacyGuardAttrs"
                 :aria-label="entry.ariaLabel"
                 @pointerenter="activeIdx = index"
                 @pointerleave="activeIdx = -1"
@@ -310,7 +313,7 @@ function selectPeriod(period: J3CashFlowPeriod, index: number): void {
               type="button"
               class="j3-cash-flow-col"
               :class="{ 'j3-cash-flow-col--active': activeIdx === index, 'j3-private-until-hydrated': !isPrivacyMasked }"
-              :data-j3-hydrated="hydrated ? '1' : undefined"
+              v-bind="privacyGuardAttrs"
               :aria-label="entry.ariaLabel"
               @pointerenter="activeIdx = index"
               @pointerleave="activeIdx = -1"

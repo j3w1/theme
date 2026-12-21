@@ -42,6 +42,9 @@ const hydrated = ref(false);
 onMounted(() => {
   hydrated.value = true;
 });
+const privacyGuardAttrs = computed<Record<string, string | undefined>>(() => ({
+  "data-j3-hydrated": hydrated.value ? "1" : undefined,
+}));
 
 const RING_RADIUS = 34;
 const RING_CIRC = 2 * Math.PI * RING_RADIUS;
@@ -157,7 +160,7 @@ const paceLeft = computed(() =>
         <div
           class="j3-budget-bar-track"
           :class="{ 'j3-private-until-hydrated': !isPrivacyMasked }"
-          :data-j3-hydrated="hydrated ? '1' : undefined"
+          v-bind="privacyGuardAttrs"
           role="meter"
           :aria-label="label"
           :aria-valuemin="0"

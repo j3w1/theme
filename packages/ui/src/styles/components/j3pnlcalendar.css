@@ -146,7 +146,6 @@
     justify-items: center;
     background-color: var(--color-v5-track);
     color: var(--color-v5-heading);
-    overflow: hidden;
   }
 
   .j3-pnl-calendar .j3-heat-calendar .j3-heat-cell[data-pnl="in"] {

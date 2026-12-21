@@ -54,6 +54,9 @@ const hydrated = ref(false);
 onMounted(() => {
   hydrated.value = true;
 });
+const privacyGuardAttrs = computed<Record<string, string | undefined>>(() => ({
+  "data-j3-hydrated": hydrated.value ? "1" : undefined,
+}));
 
 const normalizedCurrency = computed(() => normalizeFinanceCurrency(props.currency));
 const rows = computed(() => {
@@ -283,7 +286,7 @@ function onSliderPointerleave(): void {
         v-else
         class="j3-plot-body"
         :class="{ 'j3-private-until-hydrated': !isPrivacyMasked }"
-        :data-j3-hydrated="hydrated ? '1' : undefined"
+        v-bind="privacyGuardAttrs"
         role="slider"
         tabindex="0"
         :aria-label="plotTitle"

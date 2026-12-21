@@ -63,6 +63,14 @@ export default {
   },
   allow: [
     {
+      id: "a122-allocation-trough-background",
+      ruling: "Analyst A122(3): allocation trough uses color.v5.track",
+      cause: "The approved track role replaces the v1.38 allocation trough fill.",
+      removalTrigger: "permanent",
+      state: "populated", part: "bar", property: "background-color",
+      v138: "rgb(22, 11, 11)", kit: "rgb(36, 20, 20)",
+    },
+    {
       id: "a150-error-root-height-w1440-dpr1-s1",
       ruling: "Analyst A150 and A35 (decision 287): centred error state with 32ch text measure",
       cause: "v1.38 missed its own .j3-notice.error selector. The A35 centred layout and 32ch text measure increase this card from 124px to 166px.",

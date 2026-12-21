@@ -183,6 +183,14 @@ describe("J3AllocationSplit", () => {
     wrapper.unmount();
   });
 
+  it("keeps the v1.38 allocation share formatting in the chart and table", async () => {
+    const wrapper = mount(J3AllocationSplit, { props: { items: ALLOCATION_ITEMS } });
+    expect(wrapper.findAll(".j3-allocation-split-pct")[2]!.text()).toBe("9.8%");
+    await wrapper.get("button.j3-plot-toggle").trigger("click");
+    expect(wrapper.findAll("tbody tr")[2]!.text()).toContain("9.9%");
+    wrapper.unmount();
+  });
+
   it("enforces the v1.38 color role allowlist and rejects arbitrary CSS color injection", () => {
     const items: J3AllocationSplitItem[] = [
       { id: "1", label: "Allowed gold", amount: 100, color: "gold" },
