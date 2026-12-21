@@ -2236,7 +2236,7 @@
       "events": {},
       "methods": {},
       "keyboard": "Tab and Shift+Tab visit independent buttons in source order, skipping disabled members. Enter and Space activate the focused button. Busy members stay in the sequence and ignore activation. Arrow keys do not move focus. The keyboard ring sits 3 px inside each member and clears on a mouse press.",
-      "accessibility": "Name the group with label or aria-labelledby. Place J3Button and J3ToggleButton children in the default slot. Each member keeps its own accessible name and state. The group draws one 1 px structure frame around a single row of 22 px text buttons. A long row scrolls horizontally within its frame. A label wider than the available space ends in an ellipsis and wraps in full on keyboard focus. Toggle labels reserve their bold width and pressed primary toggles keep the primary fill. A 1 px gradient separates unfilled neighbours. Disabled labels fade to 38% while joins stay visible. A loading button keeps its width, shows a 12 px arc and sets aria-busy and aria-disabled. Announce progress in a nearby status region. Group selection follows the provider and defaults to off.",
+      "accessibility": "Name the group with label or aria-labelledby. Place J3Button and J3ToggleButton children in the default slot. Each member keeps its own accessible name and state. The group draws one 1 px structure frame around a single row of 22 px text buttons. A long row scrolls horizontally within its frame. A label wider than the available space ends in an ellipsis and wraps in full on keyboard focus. Labelled group members take 16 px icons; larger slot content is not sized by the group and grows on keyboard focus. Toggle labels reserve their bold width and pressed primary toggles keep the primary fill. A 1 px gradient separates unfilled neighbours. Disabled labels fade to 38% while joins stay visible. A loading button keeps its width, shows a 12 px arc and sets aria-busy and aria-disabled. Announce progress in a nearby status region. Group selection follows the provider and defaults to off.",
       "purpose": "Keep related actions together while each retains its own focus stop.",
       "usage": "Use one primary action per group. Choose a toolbar for arrow-key navigation between tools.",
       "onPhones": "Keep related commands together and swipe a long group to reach the rest.",
@@ -6089,6 +6089,355 @@
       ],
       "docsUrl": "https://j3w1.github.io/theme/components/j3board/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3board.md"
+    },
+    {
+      "name": "J3Alert",
+      "props": {
+        "title": {
+          "required": false,
+          "type": "string"
+        },
+        "message": {
+          "required": false,
+          "type": "string"
+        },
+        "state": {
+          "required": false,
+          "type": "\"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"ok\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"info\" | \"warn\" | \"fail\" | \"down\" | \"danger\"",
+          "default": "info"
+        },
+        "closable": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "details": {
+          "required": false,
+          "type": "string"
+        },
+        "retry": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "inline": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {
+        "default": {
+          "props": []
+        },
+        "actions": {
+          "props": []
+        }
+      },
+      "events": {
+        "close": {
+          "payload": []
+        },
+        "retry": {
+          "payload": []
+        }
+      },
+      "methods": {},
+      "keyboard": "Adds no tab stop when rendered without actions, retry, closable or details. Optional details toggle, Retry, actions-slot controls and Dismiss buttons follow source order in Tab and activate with Enter or Space; the private inline details toggle updates aria-expanded and aria-controls and draws a 1 px solid v5 focus ring 1 px inside its edge on keyboard focus only (Highlight under forced colours).",
+      "accessibility": "Exposes role status by default and role alert when state resolves to a danger tone (error, failed, fail, down, busy or danger). Each notice derives its 8 % tinted fill, 1 px 30 % frame, bold title and decorative 14 px leading J3Icon (aria-hidden; note for info/quiet, check for ok/success, warning triangle for warning/warn, close cross for danger/error) from its own hue over v5 canvas (v5 sky, v5 green, v5 gold or v5 danger), with v5 rose supporting copy (or default slot) at 12 / 18 px and 6 / 9 px padding (4 / 8 px when inline). Optional technical details render through a private internal inline toggle (not exported) matching the disclosure layout until J3Disclosure ships. Optional Retry and Dismiss buttons use J3Button with Dismiss labelled \"Dismiss\". Selection follows the provider, defaults to on for content, and forwards to composed icon and button children.",
+      "purpose": "Explain a local problem or success beside the affected task.",
+      "usage": "Use the close event to dismiss a notice. Leave blocking errors visible until corrected.",
+      "onPhones": "The message wraps and its action remains a separate tap target.",
+      "doAndDont": {
+        "do": [
+          "Keep alerts to 1–2 sentences with one clear next action."
+        ],
+        "dont": [
+          "Don’t stack 5 persistent alerts at the top of a form; use a single Error summary."
+        ]
+      },
+      "states": [
+        "Info",
+        "Success",
+        "Warning",
+        "Danger (warning triangle)"
+      ],
+      "related": [
+        "j3banner",
+        "j3toast"
+      ],
+      "change": null,
+      "id": "j3alert",
+      "group": "Feedback > Messages",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-canvas",
+        "--color-v5-danger",
+        "--color-v5-focus",
+        "--color-v5-gold",
+        "--color-v5-green",
+        "--color-v5-heading",
+        "--color-v5-rose",
+        "--color-v5-selected",
+        "--color-v5-sky",
+        "--color-v5-text",
+        "--font-weight-bold",
+        "--font-weight-regular",
+        "--radius-none",
+        "--v5-motion-motion-fast",
+        "--v5-motion-motion-regular",
+        "--v5-size-gap",
+        "--v5-size-hair",
+        "--v5-size-space-12",
+        "--v5-size-space-2",
+        "--v5-size-space-24",
+        "--v5-size-space-4",
+        "--v5-size-space-6",
+        "--v5-size-space-8",
+        "--v5-type-font-panel",
+        "--v5-type-font-ui",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3alert/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3alert.md"
+    },
+    {
+      "name": "J3Banner",
+      "props": {
+        "title": {
+          "required": false,
+          "type": "string"
+        },
+        "message": {
+          "required": false,
+          "type": "string"
+        },
+        "state": {
+          "required": false,
+          "type": "\"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"ok\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"info\" | \"warn\" | \"fail\" | \"down\" | \"danger\"",
+          "default": "info"
+        },
+        "closable": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "details": {
+          "required": false,
+          "type": "string"
+        },
+        "retry": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "inline": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {
+        "default": {
+          "props": []
+        },
+        "actions": {
+          "props": []
+        }
+      },
+      "events": {
+        "close": {
+          "payload": []
+        },
+        "retry": {
+          "payload": []
+        }
+      },
+      "methods": {},
+      "keyboard": "Adds no tab stop when rendered without actions, retry, closable or details. Optional details toggle, Retry, actions-slot controls and Dismiss buttons follow source order in Tab and activate with Enter or Space; the private inline details toggle updates aria-expanded and aria-controls and draws a 1 px solid v5 focus ring 1 px inside its edge on keyboard focus only (Highlight under forced colours).",
+      "accessibility": "Exposes role status by default and role alert when state resolves to a danger tone (error, failed, fail, down, busy or danger). Renders a workspace-wide status banner with an 8 % tinted fill, 1 px 30 % frame, bold hue-tinted title and decorative 14 px leading J3Icon (aria-hidden; note, check, warning or close) from its own hue over v5 canvas (v5 sky, v5 green, v5 gold or v5 danger), with v5 rose supporting copy stacked beneath the title (or inline when inline is true) at 11.5 px / 1.5 UI typography and 6 / 9 px padding (4 / 8 px when inline). Dismissal is controlled by the caller through closable and the close event. Optional technical details render through a private internal inline toggle (not exported) until J3Disclosure ships. Selection follows the provider, defaults to on for content, and forwards to composed icon and button children.",
+      "purpose": "Keep a workspace-wide condition visible above affected controls.",
+      "usage": "Keep the action and the explanation together. Use a toast for short confirmations.",
+      "onPhones": "Actions wrap beneath a long notice to preserve the full message.",
+      "doAndDont": {
+        "do": [],
+        "dont": []
+      },
+      "states": [
+        "The component has one state; the examples above show it."
+      ],
+      "related": [
+        "j3alert",
+        "j3toast"
+      ],
+      "change": null,
+      "id": "j3banner",
+      "group": "Feedback > Messages",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-canvas",
+        "--color-v5-danger",
+        "--color-v5-focus",
+        "--color-v5-gold",
+        "--color-v5-green",
+        "--color-v5-heading",
+        "--color-v5-rose",
+        "--color-v5-selected",
+        "--color-v5-sky",
+        "--color-v5-text",
+        "--font-weight-bold",
+        "--font-weight-regular",
+        "--radius-none",
+        "--v5-motion-motion-fast",
+        "--v5-motion-motion-regular",
+        "--v5-size-gap",
+        "--v5-size-hair",
+        "--v5-size-space-12",
+        "--v5-size-space-2",
+        "--v5-size-space-24",
+        "--v5-size-space-4",
+        "--v5-size-space-6",
+        "--v5-size-space-8",
+        "--v5-type-font-panel",
+        "--v5-type-font-ui",
+        "--v5-type-leading-ui",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3banner/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3banner.md"
+    },
+    {
+      "name": "J3Toast",
+      "props": {
+        "title": {
+          "required": false,
+          "type": "string"
+        },
+        "message": {
+          "required": false,
+          "type": "string"
+        },
+        "state": {
+          "required": false,
+          "type": "\"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"ok\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"info\" | \"warn\" | \"fail\" | \"down\" | \"danger\"",
+          "default": "info"
+        },
+        "closable": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "details": {
+          "required": false,
+          "type": "string"
+        },
+        "retry": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "inline": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        },
+        "duration": {
+          "required": false,
+          "type": "number"
+        },
+        "progress": {
+          "required": false,
+          "type": "number"
+        }
+      },
+      "slots": {
+        "default": {
+          "props": []
+        },
+        "actions": {
+          "props": []
+        }
+      },
+      "events": {
+        "close": {
+          "payload": []
+        },
+        "retry": {
+          "payload": []
+        }
+      },
+      "methods": {},
+      "keyboard": "Adds no tab stop when rendered without actions, retry, closable or details, and never steals keyboard focus when appearing. Optional details toggle, tertiary Retry, actions-slot controls and Dismiss buttons follow source order in Tab and activate with Enter or Space; the private inline details toggle updates aria-expanded and aria-controls and draws a 1 px solid v5 focus ring 1 px inside its edge on keyboard focus only (Highlight under forced colours).",
+      "accessibility": "Exposes role status by default (including busy mode) and role alert when a non-busy toast resolves to a danger tone. Width caps at 330 px (min(100%, 330px)) with an 8 % tinted fill, 1 px 30 % frame, regular-weight hue-tinted title, decorative 14 px leading J3Icon (aria-hidden) and v5 rose copy at 12 / 18 px, rising 8 px over v5.motion (disabled under prefers-reduced-motion or a provider with motion reduce). Setting state to \"busy\" or supplying a finite progress value switches to the info-tinted busy layout pairing a decorative 12 px J3LoadingIndicator (aria-hidden) with the status text (or aria-label \"Loading\" when no title, message or progress is provided), an optional \"(N%)\" suffix clamped to 0–100 and a bottom-edge 2 px J3Progress bar whose numeric readout is hidden; busy mode omits details and Retry while keeping the root, actions slot and Dismiss button persistently mounted across transitions. Positive finite duration schedules a client-only auto-dismiss timer (chunked safely past the 32-bit timer limit) that emits close, resets on duration, message, title or state changes, cancels on manual Dismiss and cleans up on unmount (never started during SSR). In non-busy mode, optional Retry renders as a trailing tertiary J3Button, Dismiss uses a tertiary icon-only J3Button labelled \"Dismiss\", and details use a private internal inline toggle until J3Disclosure ships. Selection follows the provider, defaults to on for content, and forwards to all composed children.",
+      "purpose": "Acknowledge a completed action without moving keyboard focus.",
+      "usage": "Use a short status. Keep recovery actions available on the original page after dismissal.",
+      "onPhones": "Transient feedback sits above bottom navigation and the keyboard.",
+      "doAndDont": {
+        "do": [
+          "Use toasts for brief feedback and busy uploads with 2 px progress."
+        ],
+        "dont": [
+          "Never auto-dismiss critical errors before the user can read or retry them."
+        ]
+      },
+      "states": [
+        "Success",
+        "Busy (3 px solid red)",
+        "Danger"
+      ],
+      "related": [
+        "j3alert",
+        "j3banner"
+      ],
+      "change": null,
+      "id": "j3toast",
+      "group": "Feedback > Messages",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-canvas",
+        "--color-v5-danger",
+        "--color-v5-focus",
+        "--color-v5-gold",
+        "--color-v5-green",
+        "--color-v5-heading",
+        "--color-v5-rose",
+        "--color-v5-selected",
+        "--color-v5-sky",
+        "--color-v5-text",
+        "--font-weight-bold",
+        "--font-weight-regular",
+        "--radius-none",
+        "--v5-motion-motion",
+        "--v5-motion-motion-ease",
+        "--v5-motion-motion-fast",
+        "--v5-motion-motion-regular",
+        "--v5-size-gap",
+        "--v5-size-hair",
+        "--v5-size-progress-height",
+        "--v5-size-space-12",
+        "--v5-size-space-2",
+        "--v5-size-space-24",
+        "--v5-size-space-4",
+        "--v5-size-space-6",
+        "--v5-size-space-8",
+        "--v5-type-font-panel",
+        "--v5-type-font-ui",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3toast/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3toast.md"
     },
     {
       "name": "J3PlatformMark",
