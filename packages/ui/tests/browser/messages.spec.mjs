@@ -204,9 +204,10 @@ test("J3Alert, J3Banner and J3Toast have zero horizontal overflow at 1440 px, 41
         // Open long details blocks to verify code wrapping under narrow/200% reflow.
         await root.locator("#alert-long button.j3-alert-details-toggle").click();
         await root.locator("#banner-long button.j3-banner-details-toggle").click();
+        await root.locator("#toast-long-copy button.j3-toast-details-toggle").click();
         const docOverflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
         expect(docOverflow, `doc overflow at ${width}px fontSize=${fontSize} touch=${hasTouch}`).toBeLessThanOrEqual(0);
-        for (const id of ["#alert-long", "#banner-long", "#toast-long"]) {
+        for (const id of ["#alert-long", "#banner-long", "#toast-long", "#toast-long-copy"]) {
           const itemOverflow = await root.locator(id).evaluate((el) => el.scrollWidth - el.clientWidth);
           expect(itemOverflow, `${id} overflow at ${width}px fontSize=${fontSize} touch=${hasTouch}`).toBeLessThanOrEqual(0);
         }

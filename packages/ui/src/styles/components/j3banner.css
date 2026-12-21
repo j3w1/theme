@@ -170,7 +170,9 @@
   .j3-banner .j3-banner-close { flex: none; }
 
   @media (prefers-reduced-motion: reduce) {
+    .j3-banner .j3-banner-details-toggle,
     .j3-banner .j3-banner-details-chev { transition: none; }
   }
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-banner .j3-banner-details-toggle,
   :where(.j3-provider[data-j3-motion="reduce"]) .j3-banner .j3-banner-details-chev { transition: none; }
 }

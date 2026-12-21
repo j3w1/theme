@@ -72,7 +72,7 @@
     inset: auto 0 0;
   }
 
-  .j3-toast--busy .j3-progress-track {
+  .j3-toast--busy > .j3-progress > .j3-progress-line > .j3-progress-track {
     height: 2px;
     min-width: 0;
   }
@@ -233,8 +233,10 @@
 
   @media (prefers-reduced-motion: reduce) {
     .j3-toast { animation: none !important; }
+    .j3-toast .j3-toast-details-toggle,
     .j3-toast .j3-toast-details-chev { transition: none; }
   }
   :where(.j3-provider[data-j3-motion="reduce"]) .j3-toast { animation: none !important; }
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-toast .j3-toast-details-toggle,
   :where(.j3-provider[data-j3-motion="reduce"]) .j3-toast .j3-toast-details-chev { transition: none; }
 }

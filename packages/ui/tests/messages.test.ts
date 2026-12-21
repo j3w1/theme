@@ -301,6 +301,81 @@ describe("J3Alert, J3Banner, J3Toast (C3-06)", () => {
       expect(onClose).toHaveBeenCalledTimes(1);
     });
 
+    it("keeps root, Dismiss and slotted actions mounted with focus preserved across busy transitions (a2.1)", async () => {
+      const w = mount(J3Toast, {
+        attachTo: document.body,
+        props: { state: "busy", title: "Uploading", progress: 68, closable: true },
+        slots: {
+          actions: () => h(J3Button, { variant: "tertiary", class: "toast-act" }, () => "View"),
+        },
+      });
+      const rootBefore = w.element;
+      const closeBtn = w.find("button.j3-toast-close").element as HTMLButtonElement;
+      const actBtn = w.find("button.toast-act").element as HTMLButtonElement;
+
+      closeBtn.focus();
+      expect(document.activeElement).toBe(closeBtn);
+      await w.setProps({ state: "ok", title: "Uploaded", progress: undefined });
+      expect(w.element).toBe(rootBefore);
+      expect(w.find("button.j3-toast-close").element).toBe(closeBtn);
+      expect(w.find("button.toast-act").element).toBe(actBtn);
+      expect(document.activeElement).toBe(closeBtn);
+
+      actBtn.focus();
+      expect(document.activeElement).toBe(actBtn);
+      await w.setProps({ state: "busy", title: "Retrying", progress: 10 });
+      expect(w.find("button.toast-act").element).toBe(actBtn);
+      expect(document.activeElement).toBe(actBtn);
+      w.unmount();
+    });
+
+    it("cancels pending auto-dismiss timer when dismissed manually in both non-busy and busy modes (a2.2)", async () => {
+      vi.useFakeTimers();
+      for (const props of [
+        { state: "ok" as const, title: "Saved", duration: 100, closable: true },
+        { state: "busy" as const, title: "Checking", progress: 50, duration: 100, closable: true },
+      ]) {
+        const onClose = vi.fn();
+        const w = mount(J3Toast, { props: { ...props, onClose } });
+        await w.find("button.j3-toast-close").trigger("click");
+        expect(onClose).toHaveBeenCalledTimes(1);
+        vi.advanceTimersByTime(500);
+        expect(onClose).toHaveBeenCalledTimes(1);
+        w.unmount();
+      }
+    });
+
+    it("chunks finite durations over the 32-bit timer limit instead of firing immediately (a2.3)", async () => {
+      vi.useFakeTimers();
+      const setTimeoutSpy = vi.spyOn(globalThis, "setTimeout");
+      const onClose = vi.fn();
+      const w = mount(J3Toast, { props: { state: "ok", title: "Long lived", duration: 3_000_000_000, onClose } });
+      expect(setTimeoutSpy.mock.calls.length).toBeGreaterThan(0);
+      expect(setTimeoutSpy.mock.calls.every(([, ms]) => typeof ms === "number" && ms <= 2_147_483_647)).toBe(true);
+
+      vi.advanceTimersByTime(1000);
+      expect(onClose).toHaveBeenCalledTimes(0);
+
+      vi.advanceTimersByTime(2_147_483_647);
+      expect(onClose).toHaveBeenCalledTimes(0);
+
+      vi.advanceTimersByTime(3_000_000_000 - 1000 - 2_147_483_647);
+      expect(onClose).toHaveBeenCalledTimes(1);
+      setTimeoutSpy.mockRestore();
+      w.unmount();
+    });
+
+    it("exposes accessible fallback status name when state='busy' has no title, message or progress (a2.4)", async () => {
+      const w = mount(J3Toast, { props: { state: "busy" } });
+      expect(w.attributes("role")).toBe("status");
+      expect(w.attributes("aria-label")).toBe("Loading");
+      expect(w.find("[data-j3-cmp='J3LoadingIndicator']").attributes("aria-hidden")).toBe("true");
+
+      await w.setProps({ title: "Checking" });
+      expect(w.attributes("aria-label")).toBeUndefined();
+      w.unmount();
+    });
+
     it("forwards selectable to J3LoadingIndicator, J3Progress, J3Icon and J3Button children", () => {
       const busy = mount(J3Toast, {
         props: { state: "busy", title: "Packing", progress: 50, closable: true, selectable: "all" },

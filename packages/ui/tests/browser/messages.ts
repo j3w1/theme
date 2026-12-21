@@ -101,4 +101,15 @@ createApp(() => h(J3Provider, null, () => h("div", { id: "messages-canvas", styl
     progress: 68,
     closable: true,
   }),
+  h(J3Toast, {
+    id: "toast-long-copy",
+    state: "error",
+    title: LONG_TOKEN,
+    message: LONG_TOKEN,
+    details: LONG_TOKEN,
+    retry: true,
+    closable: true,
+  }, {
+    actions: () => h(J3Button, { variant: "tertiary" }, () => "Inspect"),
+  }),
 ]))).use(UI).mount(target);

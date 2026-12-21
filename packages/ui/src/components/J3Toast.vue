@@ -34,10 +34,12 @@ const busyText = computed(() => {
   if (!hasProgress.value) return busyLabel.value;
   return busyLabel.value ? `${busyLabel.value} (${clampedProgress.value}%)` : `(${clampedProgress.value}%)`;
 });
+const busyAriaLabel = computed(() => (isBusy.value && !busyText.value ? "Loading" : undefined));
 // Private inline details disclosure (same pattern as C3-03); removal trigger = C2-10 (J3Disclosure).
 const detailsOpen = ref(false);
 const detailsId = useId();
 
+const MAX_TIMEOUT_MS = 2_147_483_647;
 let timerId: ReturnType<typeof setTimeout> | undefined;
 const clearDismissTimer = () => {
   if (timerId !== undefined) {
@@ -46,15 +48,31 @@ const clearDismissTimer = () => {
   }
 };
 
+const scheduleDismiss = (remainingMs: number) => {
+  if (remainingMs <= MAX_TIMEOUT_MS) {
+    timerId = setTimeout(() => {
+      timerId = undefined;
+      emit("close");
+    }, remainingMs);
+    return;
+  }
+  timerId = setTimeout(() => {
+    timerId = undefined;
+    scheduleDismiss(remainingMs - MAX_TIMEOUT_MS);
+  }, MAX_TIMEOUT_MS);
+};
+
+const handleClose = () => {
+  clearDismissTimer();
+  emit("close");
+};
+
 watch(
   () => [props.duration, props.message, props.title, props.state] as const,
   ([duration]) => {
     clearDismissTimer();
     if (!isServer && typeof duration === "number" && Number.isFinite(duration) && duration > 0) {
-      timerId = setTimeout(() => {
-        timerId = undefined;
-        emit("close");
-      }, duration);
+      scheduleDismiss(duration);
     }
   },
   { immediate: true },
@@ -65,72 +83,58 @@ onUnmounted(clearDismissTimer);
 
 <template>
   <div
-    v-if="isBusy"
-    :class="['j3-toast', 'j3-toast--info', 'j3-toast--busy', { 'j3-toast--inline': inline }]"
-    role="status"
-    data-j3-cmp="J3Toast"
-    :data-j3-selectable="String(selectable)"
-  >
-    <J3LoadingIndicator label="" :selectable="selectable" />
-    <span class="j3-toast-busy-text">{{ busyText }}</span>
-    <J3Progress
-      v-if="hasProgress"
-      :value="clampedProgress"
-      :label="busyLabel || 'Progress'"
-      :selectable="selectable"
-    />
-    <slot name="actions" />
-    <J3Button
-      v-if="closable"
-      variant="tertiary"
-      icon="close"
-      aria-label="Dismiss"
-      class="j3-toast-close"
-      :selectable="selectable"
-      @click="emit('close')"
-    />
-  </div>
-  <div
-    v-else
-    :class="['j3-toast', `j3-toast--${tone}`, { 'j3-toast--inline': inline }]"
+    :class="['j3-toast', `j3-toast--${tone}`, { 'j3-toast--busy': isBusy, 'j3-toast--inline': inline }]"
     :role="role"
+    :aria-label="busyAriaLabel"
     data-j3-cmp="J3Toast"
     :data-j3-selectable="String(selectable)"
   >
-    <div class="j3-toast-copy">
-      <strong class="j3-toast-title">
-        <span class="j3-toast-glyph" aria-hidden="true">
-          <J3Icon :name="iconName" :size="14" :selectable="selectable" />
-        </span>
-        <template v-if="title">{{ title }}</template>
-      </strong>
-      <template v-if="slots.default"><slot /></template>
-      <span v-else-if="message" class="j3-toast-message">{{ message }}</span>
-      <div v-if="details" :class="['j3-toast-details', { 'j3-toast-details--open': detailsOpen }]">
-        <button
-          type="button"
-          class="j3-toast-details-toggle"
-          :aria-expanded="detailsOpen"
-          :aria-controls="detailsId"
-          @click="detailsOpen = !detailsOpen"
-        >
-          <span class="j3-toast-details-label">Details</span>
-          <span class="j3-toast-details-chev" aria-hidden="true">›</span>
-        </button>
-        <div :id="detailsId" :hidden="!detailsOpen" class="j3-toast-details-body">
-          <code class="j3-toast-details-code">{{ details }}</code>
+    <template v-if="isBusy">
+      <J3LoadingIndicator label="" aria-hidden="true" :selectable="selectable" />
+      <span v-if="busyText" class="j3-toast-busy-text">{{ busyText }}</span>
+      <J3Progress
+        v-if="hasProgress"
+        :value="clampedProgress"
+        :label="busyLabel || 'Progress'"
+        :selectable="selectable"
+      />
+    </template>
+    <template v-else>
+      <div class="j3-toast-copy">
+        <strong class="j3-toast-title">
+          <span class="j3-toast-glyph" aria-hidden="true">
+            <J3Icon :name="iconName" :size="14" :selectable="selectable" />
+          </span>
+          <template v-if="title">{{ title }}</template>
+        </strong>
+        <template v-if="slots.default"><slot /></template>
+        <span v-else-if="message" class="j3-toast-message">{{ message }}</span>
+        <div v-if="details" :class="['j3-toast-details', { 'j3-toast-details--open': detailsOpen }]">
+          <button
+            type="button"
+            class="j3-toast-details-toggle"
+            :aria-expanded="detailsOpen"
+            :aria-controls="detailsId"
+            @click="detailsOpen = !detailsOpen"
+          >
+            <span class="j3-toast-details-label">Details</span>
+            <span class="j3-toast-details-chev" aria-hidden="true">›</span>
+          </button>
+          <div :id="detailsId" :hidden="!detailsOpen" class="j3-toast-details-body">
+            <code class="j3-toast-details-code">{{ details }}</code>
+          </div>
         </div>
       </div>
-    </div>
-    <J3Button
-      v-if="retry"
-      variant="tertiary"
-      class="j3-toast-retry"
-      :selectable="selectable"
-      @click="emit('retry')"
-    >
-      Retry
-    </J3Button>
+      <J3Button
+        v-if="retry"
+        variant="tertiary"
+        class="j3-toast-retry"
+        :selectable="selectable"
+        @click="emit('retry')"
+      >
+        Retry
+      </J3Button>
+    </template>
     <slot name="actions" />
     <J3Button
       v-if="closable"
@@ -139,7 +143,7 @@ onUnmounted(clearDismissTimer);
       aria-label="Dismiss"
       class="j3-toast-close"
       :selectable="selectable"
-      @click="emit('close')"
+      @click="handleClose"
     />
   </div>
 </template>
