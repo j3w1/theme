@@ -1,0 +1,350 @@
+<script setup lang="ts">
+import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
+import { useSelectable } from "../config";
+import {
+  documentGalleryDefaults,
+  type J3DocumentCardView,
+  type J3DocumentGalleryEvents,
+  type J3DocumentGalleryItem,
+  type J3DocumentGalleryProps,
+  type J3DocumentGallerySlots,
+} from "../metadata/document-card";
+import { numberText } from "../metadata/number-field";
+import { J3Card, matchesDocumentQuery } from "../primitives/document-surface";
+import J3Button from "./J3Button.vue";
+import J3DocumentCard from "./J3DocumentCard.vue";
+import J3EmptyState from "./J3EmptyState.vue";
+import J3ErrorState from "./J3ErrorState.vue";
+import J3ScrollArea from "./J3ScrollArea.vue";
+import J3SearchField from "./J3SearchField.vue";
+import J3Segmented from "./J3Segmented.vue";
+import J3Select from "./J3Select.vue";
+import J3Skeleton from "./J3Skeleton.vue";
+
+defineOptions({ name: "J3DocumentGallery" });
+
+export type {
+  J3DocumentGalleryBulkPayload,
+  J3DocumentGalleryEvents,
+  J3DocumentGalleryItem,
+  J3DocumentGalleryProps,
+  J3DocumentGallerySlots,
+} from "../metadata/document-card";
+
+const props = withDefaults(defineProps<J3DocumentGalleryProps>(), documentGalleryDefaults);
+const emit = defineEmits<J3DocumentGalleryEvents>();
+defineSlots<J3DocumentGallerySlots>();
+
+const resolvedSelectable = useSelectable("content", () => props.selectable);
+
+const TYPES: readonly string[] = ["All", "PDF", "PNG", "JPG", "XLSX", "TEXT"];
+const STATUSES: readonly string[] = ["All", "Matched", "Awaiting", "Superseded"];
+const VIEWS: readonly J3DocumentCardView[] = ["grid", "list"];
+
+const curView = ref<J3DocumentCardView>(props.view === "list" ? "list" : "grid");
+const query = ref("");
+const typeFilter = ref("All");
+const statusFilter = ref("All");
+const sel = ref<string[]>([...(props.selected ?? [])]);
+const scrollTop = ref(0);
+const focusedIdx = ref(0);
+const scroller = ref<InstanceType<typeof J3ScrollArea> | null>(null);
+
+watch(
+  () => props.view,
+  (next) => {
+    if (next === "grid" || next === "list") curView.value = next;
+  },
+);
+
+watch(
+  () => props.selected,
+  (next) => {
+    if (Array.isArray(next)) sel.value = [...next];
+  },
+);
+
+const filtered = computed<readonly J3DocumentGalleryItem[]>(() => {
+  return (props.items ?? []).filter((item) => {
+    if (typeFilter.value !== "All" && item.type !== typeFilter.value) return false;
+    if (statusFilter.value === "Matched" && item.status !== "ok") return false;
+    if (statusFilter.value === "Awaiting" && item.status !== "waiting" && item.status !== "warning") return false;
+    if (statusFilter.value === "Superseded" && !item.supersededBy) return false;
+    if (query.value) {
+      const hay = [item.title, item.parties, item.type, item.account, item.statusLabel].filter(Boolean).join(" ");
+      if (!matchesDocumentQuery(hay, query.value)) return false;
+    }
+    return true;
+  });
+});
+
+function toggleSelect(id: string | undefined): void {
+  if (!id) return;
+  const next = sel.value.includes(id) ? sel.value.filter((x) => x !== id) : [...sel.value, id];
+  sel.value = next;
+  emit("update:selected", next);
+}
+
+function clearSelection(): void {
+  sel.value = [];
+  emit("update:selected", []);
+}
+
+function onSearchUpdate(next: string): void {
+  query.value = next;
+  scrollTop.value = 0;
+}
+
+function onTypeUpdate(next: string): void {
+  typeFilter.value = next;
+  scrollTop.value = 0;
+}
+
+function onStatusUpdate(next: string): void {
+  statusFilter.value = next;
+  scrollTop.value = 0;
+}
+
+function onViewUpdate(next: string | number): void {
+  const view: J3DocumentCardView = next === "list" ? "list" : "grid";
+  curView.value = view;
+  scrollTop.value = 0;
+  emit("update:view", view);
+}
+
+// Keep the visible slice and the rendered grid on the same column and row metrics.
+const width = ref(640);
+const cols = computed(() => (curView.value === "list" ? 1 : Math.max(1, Math.min(3, Math.floor((width.value - 16) / 230)))));
+const rowH = computed(() => (curView.value === "list" ? (width.value < 440 ? 212 : 148) : 286));
+const safeHeight = computed(() => (typeof props.height === "number" && Number.isFinite(props.height) && props.height > 0 ? props.height : 420));
+
+let observer: ResizeObserver | null = null;
+let scrollTarget: HTMLElement | null = null;
+
+function onViewScroll(): void {
+  if (scrollTarget) scrollTop.value = scrollTarget.scrollTop;
+}
+
+watch(
+  scroller,
+  (node) => {
+    observer?.disconnect();
+    observer = null;
+    if (scrollTarget) {
+      scrollTarget.removeEventListener("scroll", onViewScroll);
+      scrollTarget = null;
+    }
+    const viewEl = node?.view;
+    if (!viewEl) return;
+    scrollTarget = viewEl;
+    viewEl.addEventListener("scroll", onViewScroll, { passive: true });
+    if (typeof ResizeObserver !== "undefined") {
+      observer = new ResizeObserver(([entry]) => {
+        if (entry) width.value = entry.contentRect.width;
+      });
+      observer.observe(viewEl);
+    }
+  },
+  { flush: "post" },
+);
+onBeforeUnmount(() => {
+  observer?.disconnect();
+  if (scrollTarget) {
+    scrollTarget.removeEventListener("scroll", onViewScroll);
+    scrollTarget = null;
+  }
+});
+
+watch([query, typeFilter, statusFilter, curView], () => {
+  focusedIdx.value = 0;
+  const viewEl = scroller.value?.view;
+  if (viewEl) viewEl.scrollTop = 0;
+});
+
+const totalRows = computed(() => Math.ceil(filtered.value.length / cols.value));
+const startRow = computed(() => Math.max(0, Math.floor(scrollTop.value / rowH.value) - 2));
+const endRow = computed(() => Math.min(totalRows.value, Math.ceil((scrollTop.value + safeHeight.value) / rowH.value) + 2));
+const totalHeight = computed(() => totalRows.value * rowH.value);
+
+const visibleSlice = computed(() => {
+  const from = startRow.value * cols.value;
+  const to = Math.min(filtered.value.length, endRow.value * cols.value);
+  return filtered.value.slice(from, to).map((item, i) => ({ item, index: from + i }));
+});
+
+const windowStyle = computed(() => ({
+  transform: `translateY(${startRow.value * rowH.value}px)`,
+  gridTemplateColumns: `repeat(${cols.value}, minmax(0, 1fr))`,
+  gridAutoRows: `${rowH.value - 8}px`,
+}));
+
+function cardFocusAttrs(index: number): Record<string, unknown> {
+  return {
+    onFocus: () => {
+      focusedIdx.value = index;
+    },
+  };
+}
+
+function onGridKeydown(event: KeyboardEvent): void {
+  const len = filtered.value.length;
+  if (!len) return;
+  const step = curView.value === "grid" ? cols.value : 1;
+  let next = focusedIdx.value;
+  if (event.key === "ArrowRight") next = Math.min(len - 1, next + 1);
+  else if (event.key === "ArrowLeft") next = Math.max(0, next - 1);
+  else if (event.key === "ArrowDown") next = Math.min(len - 1, next + step);
+  else if (event.key === "ArrowUp") next = Math.max(0, next - step);
+  else return;
+  event.preventDefault();
+  focusedIdx.value = next;
+  void nextTick(() => {
+    scroller.value?.view?.querySelector<HTMLElement>(".j3-doc-card--active")?.focus({ preventScroll: true });
+  });
+  const row = Math.floor(next / cols.value);
+  const viewEl = scroller.value?.view;
+  if (viewEl) {
+    const y = row * rowH.value;
+    if (y < viewEl.scrollTop) viewEl.scrollTop = y;
+    else if (y + rowH.value > viewEl.scrollTop + safeHeight.value) viewEl.scrollTop = y + rowH.value - safeHeight.value;
+  }
+}
+</script>
+
+<template>
+  <J3Card
+    v-if="loading"
+    class="j3-doc-gallery j3-doc-gallery--loading"
+    data-j3-cmp="J3DocumentGallery"
+    :data-j3-selectable="String(resolvedSelectable)"
+    :selectable="resolvedSelectable"
+  >
+    <J3Skeleton :lines="2" label="Loading" />
+  </J3Card>
+
+  <J3Card
+    v-else-if="error"
+    class="j3-doc-gallery j3-doc-gallery--error"
+    data-j3-cmp="J3DocumentGallery"
+    :data-j3-selectable="String(resolvedSelectable)"
+    :selectable="resolvedSelectable"
+  >
+    <J3ErrorState
+      title="Documents unavailable"
+      :message="error"
+      retry
+      @retry="emit('retry')"
+    />
+  </J3Card>
+
+  <J3Card
+    v-else
+    class="j3-doc-gallery"
+    data-j3-cmp="J3DocumentGallery"
+    :data-j3-selectable="String(resolvedSelectable)"
+    :selectable="resolvedSelectable"
+  >
+    <div class="j3-doc-gallery-toolbar">
+      <J3SearchField
+        label="Filter documents"
+        placeholder="Find documents"
+        :model-value="query"
+        :count="filtered.length"
+        @update:model-value="onSearchUpdate"
+      />
+      <J3Select
+        class="j3-doc-gallery-type"
+        label="Type"
+        :model-value="typeFilter"
+        :options="TYPES"
+        @update:model-value="onTypeUpdate($event)"
+      />
+      <J3Select
+        class="j3-doc-gallery-status"
+        label="Status"
+        :model-value="statusFilter"
+        :options="STATUSES"
+        @update:model-value="onStatusUpdate($event)"
+      />
+      <J3Segmented
+        label="Gallery layout"
+        :model-value="curView"
+        :items="VIEWS"
+        @update:model-value="onViewUpdate"
+      />
+    </div>
+
+    <div v-if="sel.length" class="j3-doc-gallery-bulk" role="status">
+      <span>{{ `${numberText(sel.length)} selected` }}</span>
+      <J3Button
+        class="j3-doc-gallery-compare"
+        variant="secondary"
+        :disabled="sel.length < 2"
+        @click="emit('bulk', { action: 'compare', ids: [...sel] })"
+      >Compare selected</J3Button>
+      <J3Button
+        class="j3-doc-gallery-clear"
+        variant="tertiary"
+        @click="clearSelection"
+      >Clear</J3Button>
+    </div>
+
+    <J3ScrollArea
+      v-if="filtered.length"
+      ref="scroller"
+      class="j3-doc-gallery-scroll"
+      :label="label"
+      :style="{ height: `${safeHeight}px` }"
+      :selectable="resolvedSelectable"
+    >
+      <div
+        class="j3-doc-gallery-spacer"
+        :style="{ height: `${totalHeight}px` }"
+        @keydown="onGridKeydown"
+      >
+        <div
+          :class="['j3-doc-gallery-window', `j3-doc-gallery-window--${curView}`]"
+          :style="windowStyle"
+        >
+          <J3DocumentCard
+            v-for="{ item, index } in visibleSlice"
+            :key="item.id || index"
+            :id="item.id"
+            :type="item.type"
+            :title="item.title"
+            :parties="item.parties"
+            :date="item.date"
+            :account="item.account"
+            :amount="item.amount"
+            :currency="item.currency"
+            :status="item.status"
+            :status-label="item.statusLabel"
+            :superseded-by="item.supersededBy"
+            :thumb="item.thumb"
+            :redacted="item.redacted"
+            :view="curView"
+            :query="query"
+            :selected="sel.includes(item.id)"
+            :active="focusedIdx === index"
+            :selectable="resolvedSelectable"
+            v-bind="cardFocusAttrs(index)"
+            @select="toggleSelect"
+            @open="focusedIdx = index; emit('open', item)"
+          />
+        </div>
+      </div>
+    </J3ScrollArea>
+
+    <div v-else class="j3-doc-gallery-empty">
+      <J3EmptyState
+        title="No matching documents"
+        message="Adjust the type or status filter, or clear your search."
+      />
+    </div>
+
+    <div class="j3-doc-gallery-foot">
+      <small>{{ `${numberText(filtered.length)} ${filtered.length === 1 ? "document" : "documents"}` }}</small>
+      <small>Enter opens · Space selects · Hold eye to reveal thumbnail</small>
+    </div>
+  </J3Card>
+</template>

@@ -1,0 +1,65 @@
+/* J3DocumentGallery: filterable virtualized grid and list gallery on J3Card (C5 row 3, D-061 rem text scaling, D-073 viewer data-rule). */
+@layer j3.components {
+  .j3-card.j3-doc-gallery {
+    grid-template-columns: minmax(0, 1fr);
+    container-type: inline-size;
+  }
+
+  .j3-doc-gallery .j3-skeleton {
+    width: 100%;
+  }
+
+  .j3-doc-gallery-toolbar {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--v5-size-space-8);
+    flex-wrap: wrap;
+  }
+
+  .j3-doc-gallery-toolbar > .j3-search-field {
+    flex: 1 1 200px;
+    min-width: 0;
+  }
+
+  .j3-doc-gallery-bulk {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--v5-size-space-10);
+    padding: var(--v5-size-space-6) var(--v5-size-space-10);
+    background-color: var(--color-v5-raised);
+    border: var(--v5-size-hair) solid var(--color-v5-line);
+    font-size: calc(0.923077rem * 0.8125);
+    color: var(--color-v5-heading);
+  }
+
+  .j3-doc-gallery-scroll {
+    border: var(--v5-size-hair) solid var(--color-v5-data-rule);
+    background-color: var(--color-v5-raised);
+  }
+
+  .j3-doc-gallery-scroll > .j3-scroll-area-gutter {
+    opacity: 1;
+  }
+
+  .j3-doc-gallery-spacer {
+    position: relative;
+  }
+
+  .j3-doc-gallery-window {
+    display: grid;
+    gap: var(--v5-size-space-8);
+    padding-inline: var(--v5-size-space-8);
+    align-items: start;
+  }
+
+  .j3-doc-gallery-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--v5-size-space-8);
+    flex-wrap: wrap;
+    font-size: var(--v5-type-font-caption);
+    color: var(--color-v5-subtle);
+  }
+}

@@ -96,6 +96,8 @@ Reuse shipped components, layouts, sidebars and tokens as they are. Extend only 
 - [J3Latency](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3latency.md)
 - [J3PlatformMark](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3platformmark.md)
 - [J3BarcodeLabel](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3barcodelabel.md)
+- [J3DocumentGallery](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3documentgallery.md)
+- [J3DocumentCard](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3documentcard.md)
 - [J3Code](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3code.md)
 - [J3DiffView](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3diffview.md)
 - [J3Terminal](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3terminal.md)

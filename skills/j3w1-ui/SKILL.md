@@ -88,6 +88,8 @@ Start with the [theme index](https://raw.githubusercontent.com/j3w1/theme/v4.0.0
 - [j3latency brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3latency.md)
 - [j3platformmark brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3platformmark.md)
 - [j3barcodelabel brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3barcodelabel.md)
+- [j3documentgallery brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3documentgallery.md)
+- [j3documentcard brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3documentcard.md)
 - [j3code brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3code.md)
 - [j3diffview brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3diffview.md)
 - [j3terminal brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3terminal.md)
