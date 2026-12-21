@@ -308,6 +308,9 @@ test(
     const arPositive = root.locator("#ar-positive");
     const arSelected = root.locator("#ar-selected");
     const arInitials = root.locator("#ar-initials");
+    await expect(arPositive).toHaveCSS("line-height", "18px");
+    await expect(arSelected).toHaveCSS("line-height", "18px");
+    await expect(arSelected).toHaveCSS("color", "rgb(255, 162, 167)");
     await expect(arSelected).toHaveAttribute("aria-pressed", "true");
     await arPositive.click();
     expect(await page.evaluate(() => window.marketsEvents.assetSelections)).toEqual([

@@ -35,7 +35,6 @@
     border: var(--v5-size-hair) solid transparent;
     color: var(--color-v5-bright);
     font-size: var(--v5-type-font-ui);
-    line-height: 1.37500025rem;
     cursor: pointer;
     outline: 0;
     transition:
@@ -46,7 +45,6 @@
 
   .j3-asset-row--selected {
     background-color: var(--color-v5-hover);
-    color: var(--color-v5-heading);
   }
 
   @media (hover: hover) {
