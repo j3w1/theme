@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { J3Code, J3Kbd } from "@j3w1/ui";
-import { J3ExampleFrame } from "@j3w1/ui/docs";
+import { J3ApiTable, J3DosAndDonts, J3ExampleFrame } from "@j3w1/ui/docs";
 import { examplePropsFor, resolveExampleComponent } from "../examples";
 import type { ComponentPageModel } from "../types";
 
@@ -35,16 +35,7 @@ const liveProps = computed(() =>
       <h2>Usage</h2>
       <J3Code lang="ts" label="ts · import" :text="model.importSnippet" />
       <p>{{ model.usage.summary }}</p>
-      <slot
-        name="dos-and-donts"
-        :good="model.usage.doAndDont.good"
-        :bad="model.usage.doAndDont.bad"
-      >
-        <div class="docs-dos-donts">
-          <p><strong>Do:</strong> {{ model.usage.doAndDont.good }}</p>
-          <p><strong>Don’t:</strong> {{ model.usage.doAndDont.bad }}</p>
-        </div>
-      </slot>
+      <J3DosAndDonts :good="model.usage.doAndDont.good" :bad="model.usage.doAndDont.bad" />
       <div class="docs-phone-note">
         <strong>On phones</strong>
         <p>{{ model.usage.onPhones }}</p>
@@ -79,28 +70,13 @@ const liveProps = computed(() =>
         </div>
         <span>{{ detail }}</span>
       </div>
+      <p v-if="!model.accessibility.keys.length">{{ model.accessibility.fallback }}</p>
       <p v-for="note in model.accessibility.notes" :key="note">{{ note }}</p>
-      <p v-if="!model.accessibility.keys.length && !model.accessibility.notes.length">
-        {{ model.accessibility.fallback }}
-      </p>
     </section>
 
     <section id="api" class="docs-section" tabindex="-1">
       <h2>API</h2>
-      <slot name="api" :name="model.api.name" :rows="model.api.rows">
-        <div role="table" :aria-label="`${model.api.name} API`">
-          <div role="row">
-            <span role="columnheader">Name</span>
-            <span role="columnheader">Type and default</span>
-            <span role="columnheader">Description</span>
-          </div>
-          <div v-for="[key, typeText, detail] in model.api.rows" :key="`${key}-${typeText}`" role="row">
-            <code role="cell">{{ key }}</code>
-            <span role="cell">{{ typeText }}</span>
-            <span role="cell">{{ detail }}</span>
-          </div>
-        </div>
-      </slot>
+      <J3ApiTable :name="model.api.name" :rows="model.api.rows" />
     </section>
 
     <section id="related" class="docs-section" tabindex="-1">

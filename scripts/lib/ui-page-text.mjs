@@ -236,12 +236,10 @@ export function renderComponentTwinText(item, { pageText, shippedIds, siteUrl } 
   if (a11yKeys.length) {
     for (const [key, desc] of a11yKeys) a11yLines.push(`- \`${key}\` — ${desc}`);
     a11yLines.push("");
-  }
-  if (a11yNotes.length) {
-    for (const note of a11yNotes) a11yLines.push(note, "");
-  } else if (!a11yKeys.length) {
+  } else {
     a11yLines.push(A11Y_FALLBACK_NOTE, "");
   }
+  for (const note of a11yNotes) a11yLines.push(note, "");
 
   return { usageLines, statesLines, a11yLines, relatedLines, changeLines };
 }
