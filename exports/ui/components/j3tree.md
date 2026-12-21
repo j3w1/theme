@@ -118,5 +118,5 @@ Import from `@j3w1/ui`.
 ## Related
 
 - [J3Tabs](https://j3w1.github.io/theme/components/j3tabs/)
-- J3Breadcrumbs
+- [J3Breadcrumbs](https://j3w1.github.io/theme/components/j3breadcrumbs/)
 - J3Pagination
