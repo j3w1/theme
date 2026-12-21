@@ -17,7 +17,7 @@
     },
     "wallpaper": {
       "state": "supported",
-      "reason": "Two existing dark surface roles produce a static Android wallpaper and a 1×2 Desktop RGB background."
+      "reason": "Two existing dark surface roles produce a static Android wallpaper and a 1\u00d72 Desktop RGB background."
     },
     "typography": {
       "state": "inherited",
@@ -2445,6 +2445,21 @@
       "surface": "developer-surfaces",
       "reason": "color.v5.terminal-text: accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
     },
+    "color.v5.typing-pill": {
+      "state": "out-of-scope",
+      "surface": "developer-surfaces",
+      "reason": "color.v5.typing-pill: accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+    },
+    "color.v5.latest-count": {
+      "state": "out-of-scope",
+      "surface": "developer-surfaces",
+      "reason": "color.v5.latest-count: accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+    },
+    "color.v5.media-scrim": {
+      "state": "out-of-scope",
+      "surface": "developer-surfaces",
+      "reason": "color.v5.media-scrim: accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+    },
     "color.v5.data-rule": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
@@ -3416,6 +3431,6 @@
       "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
     }
   },
-  "rollback": "Choose the previous Telegram theme in Settings → Chat Settings/Appearance; restore the previous chat background if it was customised.",
+  "rollback": "Choose the previous Telegram theme in Settings \u2192 Chat Settings/Appearance; restore the previous chat background if it was customised.",
   "verificationPath": "evidence/2026-10-06-import.json"
 }

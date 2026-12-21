@@ -2647,6 +2647,60 @@
           }
         }
       },
+      "typing-pill": {
+        "$value": "{color.primitive.ramp.wine-100}",
+        "$description": "Theme 5.0 colour role typing-pill aliasing ramp step wine-100: the fill of the three-dot typing indicator pill in J3MessageList; its own role, separate from color.v5.hover, color.v5.strip and color.v5.zebra at the same hex; bright dots color.v5.bright on it pass at 10.45:1 (D-070).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-070"
+            }
+          }
+        }
+      },
+      "latest-count": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.6196,
+            0.1137,
+            0.102
+          ],
+          "alpha": 1,
+          "hex": "#9e1d1a"
+        },
+        "$description": "Theme 5.0 colour role latest-count: the fill of the jump-to-latest unread count badge in J3MessageList; exact v1.38 value #9e1d1a with color.v5.heading text passing at 6.92:1 (D-071).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-071"
+            }
+          }
+        }
+      },
+      "media-scrim": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.55,
+          "hex": "#000000"
+        },
+        "$description": "Theme 5.0 colour role media-scrim: the 55 % black scrim behind the +N count on a J3MessageBubble 2 x 2 media grid; separate from color.v5.backdrop (D-055), and a scrim over imagery so no contrast pair applies (D-072).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-072"
+            }
+          }
+        }
+      },
       "data-rule": {
         "$value": "{color.primitive.ramp.wine-300}",
         "$description": "Theme 5.0 colour role data-rule aliasing ramp step wine-300 (#241414): quiet 1 px separator inside components (data displays, finance, viewers and picker popups such as .j3-time-filter-wrap); its own role, separate from color.v5.track at the same hex (D-073).",

@@ -65,6 +65,7 @@
   { "id": "j3alert", "group": "Feedback > Messages", "route": "/components/j3alert/" },
   { "id": "j3banner", "group": "Feedback > Messages", "route": "/components/j3banner/" },
   { "id": "j3toast", "group": "Feedback > Messages", "route": "/components/j3toast/" },
+  { "id": "j3chart", "group": "Charts > Trends", "route": "/components/j3chart/" },
   { "id": "j3platformmark", "group": "Text and content > Icons and marks", "route": "/components/j3platformmark/" },
   { "id": "j3barcodelabel", "group": "Documents and media > Media", "route": "/components/j3barcodelabel/" },
   { "id": "j3code", "group": "Developer tools > Code", "route": "/components/j3code/" },
@@ -77,5 +78,7 @@
   { "id": "j3diagnostics", "group": "Developer tools > Runtime", "route": "/components/j3diagnostics/" },
   { "id": "j3exampleframe", "group": "Docs kit > Page content", "route": "/components/j3exampleframe/" },
   { "id": "j3skiplink", "group": "Navigation > App shell", "route": "/components/j3skiplink/" },
-  { "id": "j3breadcrumbs", "group": "Navigation > In the page", "route": "/components/j3breadcrumbs/" }
+  { "id": "j3breadcrumbs", "group": "Navigation > In the page", "route": "/components/j3breadcrumbs/" },
+  { "id": "j3messagelist", "group": "Messaging > Conversations", "route": "/components/j3messagelist/" },
+  { "id": "j3messagebubble", "group": "Messaging > Conversations", "route": "/components/j3messagebubble/" }
 ]
