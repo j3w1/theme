@@ -21,6 +21,10 @@ export default {
       ":scope :is(.bgt-ring-wrap, .j3-budget-ring-wrap, .j3-skeleton > div > span:nth-child(2))",
       ":scope:not(:has(.bgt-ring-wrap, .j3-budget-ring-wrap)) :is(.bgt-bar-track, .j3-budget-bar-track)",
     ].join(", "),
+    indicatorText: [
+      ":scope :is(.bgt-ring-pct, .j3-budget-ring-pct, .j3-skeleton > div > span:last-child)",
+      ":scope:not(:has(.bgt-ring-pct, .j3-budget-ring-pct)) :is(.bgt-bar-meta, .j3-budget-bar-meta)",
+    ].join(", "),
     status: ":scope :is(.j3-status, .j3-skeleton > div > span:last-child)",
   },
   states: {

@@ -73,6 +73,7 @@ test(
     await expect(cf.locator(".j3-cash-flow-bar--in").first()).toHaveCSS("background-color", V5.moneyIn);
     await expect(cf.locator(".j3-cash-flow-bar--out").first()).toHaveCSS("background-color", V5.moneyOut);
     const cfCol0 = cf.locator("button.j3-cash-flow-col").first();
+    await expect(cfCol0).toHaveCSS("color", V5.rose);
     const cfColBox = await cfCol0.boundingBox();
     expect(cfColBox.width).toBeGreaterThanOrEqual(24);
     expect(cfColBox.height).toBeGreaterThanOrEqual(24);

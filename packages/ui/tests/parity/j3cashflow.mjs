@@ -28,6 +28,7 @@ export default {
     head: ":scope :is(.cf-head, .j3-cash-flow-head, .j3-empty-hairline, .j3-skeleton > div > span:first-child, .j3-notice.error strong, .j3-error-state-title)",
     bars: ":scope :is(.cf-bars, .j3-cash-flow-bars, .j3-fin-empty-zero, .j3-skeleton > div > span:nth-child(2), .j3-notice.error svg, .j3-error-state svg)",
     firstTrack: ":scope :is(.cf-bars > :first-child .cf-track:first-child, .j3-cash-flow-item:first-child .j3-cash-flow-track:first-child, .j3-fin-empty-title, .j3-skeleton > div > span:last-child, .j3-notice.error button, .j3-error-state-retry)",
+    outDecimal: ":scope :is(.cf-tot:nth-child(2) .money-dec, .j3-cash-flow-tot:nth-child(2) .j3-money-dec, .j3-fin-empty-zero, .j3-skeleton > div > span:nth-child(2), .j3-notice.error svg, .j3-error-state svg)",
   },
   states: {
     populated: {
