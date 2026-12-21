@@ -1,5 +1,5 @@
 <script lang="ts">
-import { defineComponent, h, mergeProps, useId, type PropType } from "vue";
+import { defineComponent, h, mergeProps, useId, warn, type PropType } from "vue";
 import { useSelectable, type J3Selectable } from "../config";
 import { externalLinkArrow } from "../primitives/external-link";
 import { routeLink, type J3RouteLocation } from "../primitives/route-link";
@@ -24,26 +24,43 @@ export default /* @__PURE__ */ defineComponent({
   emits: { click: (event: MouseEvent) => event instanceof Event },
   setup(props, { slots, emit, attrs }) {
     const noteId = useId();
+    let warnedDownload = false;
     const selectable = useSelectable("content", () => props.selectable);
 
     return () => {
       // href wins over to; with $router on the app, to resolves through it and a plain left click calls router.push
       // (route-link.ts, shared with J3Breadcrumbs). Read in the render, where the instance's router is in reach.
+      const forwarded = { ...attrs };
+      for (const key of Object.keys(forwarded)) {
+        const name = key.toLowerCase();
+        if (name === "download") {
+          if (!warnedDownload && forwarded[key] != null) {
+            warn("J3Link does not support download. Use a native anchor for downloads.");
+            warnedDownload = true;
+          }
+          delete forwarded[key];
+        }
+        if (props.disabled && name === "tabindex") delete forwarded[key];
+      }
       const link = routeLink(props.to, props.href);
       const text = slots.default?.() ?? props.label ?? "";
       const flag = String(selectable.value);
-      if (!link && !props.disabled) return h("span", mergeProps(attrs, { class: "j3-link j3-link--plain", "data-j3-selectable": flag }), text);
+      if (!link && !props.disabled) return h("span", mergeProps(forwarded, { class: "j3-link j3-link--plain", "data-j3-selectable": flag }), text);
       // Resolve attributes once so fallthrough cannot undo the announced target.
       const target = props.disabled ? undefined : attrs.target ?? (props.external ? "_blank" : link?.target);
       const context = String(target ?? "").toLowerCase();
       const external = context === "_blank";
       const rel = attrs.rel ?? (external ? "noopener noreferrer" : undefined);
-      const native = (context !== "" && context !== "_self") || attrs.download != null
+      const native = (context !== "" && context !== "_self")
         || String(rel ?? "").toLowerCase().split(/\s+/).includes("external");
       // When an explicit name replaces the link contents, expose the note as a description.
       const describe = external && ["aria-label", "aria-labelledby"].some(key => String(attrs[key] ?? "").trim());
+      const priorDescription = String(attrs["aria-describedby"] ?? "").trim();
+      const fallback = describe && !priorDescription
+        ? String(attrs["aria-description"] ?? "").trim() || String(attrs.title ?? "").trim()
+        : "";
       const describedBy = describe
-        ? [attrs["aria-describedby"], noteId].filter(Boolean).join(" ")
+        ? [priorDescription, noteId].filter(Boolean).join(" ")
         : attrs["aria-describedby"];
       function onClick(event: MouseEvent): void {
         if (props.disabled) {
@@ -56,10 +73,10 @@ export default /* @__PURE__ */ defineComponent({
       const children = [
         h("span", { class: "j3-link-label" }, [h("span", { class: "j3-link-ink" }, text)]),
         external ? externalLinkArrow("j3-link-out") : null,
-        external ? h("span", { class: "j3-link-sr", id: describe ? noteId : undefined }, " (opens in a new tab)") : null,
+        external ? h("span", { class: "j3-link-sr", id: describe ? noteId : undefined, "aria-hidden": describe ? "true" : undefined }, fallback + " (opens in a new tab)") : null,
       ].filter(child => child != null);
       // A disabled link keeps its place and look but has no destination, so it takes no focus and does nothing.
-      return h("a", mergeProps(attrs, {
+      return h("a", mergeProps(forwarded, {
         class: ["j3-link", { "j3-link--external": external, "j3-link--disabled": props.disabled }],
         "data-j3-selectable": flag,
         href: props.disabled ? undefined : link?.href,

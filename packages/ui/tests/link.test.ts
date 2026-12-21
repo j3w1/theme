@@ -212,8 +212,6 @@ describe("J3Link native navigation", () => {
     { attrs: { target: "_blank" }, newTab: true },
     { attrs: { target: "_BLANK", rel: "author noopener" }, newTab: true },
     { attrs: { target: "report" }, newTab: false },
-    { attrs: { download: "" }, newTab: false },
-    { attrs: { download: "report.pdf" }, newTab: false },
     { attrs: { rel: "external" }, newTab: false },
   ])("lets the browser handle $attrs", ({ attrs, newTab }) => {
     const push = vi.fn();
@@ -277,6 +275,45 @@ describe("J3Link effective anchor attributes", () => {
     const id = wrapper.get(".j3-link-sr").attributes("id");
     expect(id).toBeTruthy();
     expect(anchor.attributes("aria-describedby")).toBe("detail " + id);
+    wrapper.unmount();
+  });
+});
+
+describe("J3Link forwarding boundaries", () => {
+  it.each(["", "may.pdf"])("rejects unsupported download %s without changing target handling", download => {
+    const warning = vi.spyOn(console, "warn").mockImplementation(() => {});
+    for (const target of ["_self", "_blank"]) {
+      const push = vi.fn();
+      const wrapper = mount(J3Link, {
+        props: { to: "/report", label: "Report" }, attrs: { download, target },
+        global: { config: { globalProperties: { $router: { resolve: () => ({ href: "#report" }), push } } } },
+      });
+      const anchor = wrapper.get("a");
+      expect(anchor.attributes("download")).toBeUndefined();
+      expect(anchor.attributes("target")).toBe(target);
+      expect(wrapper.find(".j3-link-sr").exists()).toBe(target === "_blank");
+      anchor.element.addEventListener("click", e => e.preventDefault(), { once: true });
+      anchor.element.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+      expect(push).toHaveBeenCalledTimes(target === "_self" ? 1 : 0);
+      wrapper.unmount();
+    }
+    expect(warning.mock.calls.some(args => String(args[0]).includes("download"))).toBe(true);
+  });
+
+  it.each(["title", "aria-description"])("keeps the %s when describing a new tab", key => {
+    const link = mount(J3Link, {
+      props: { href: "#report", label: "Report", external: true },
+      attrs: { "aria-label": "May report", [key]: "PDF, 5 MB" },
+    });
+    expect(link.get(".j3-link-sr").text()).toBe("PDF, 5 MB (opens in a new tab)");
+    link.unmount();
+  });
+
+  it.each(["tabindex", "tabIndex"])("drops %s while disabled and restores it when enabled", async key => {
+    const wrapper = mount(J3Link, { props: { href: "#report", disabled: true }, attrs: { [key]: 0 } });
+    expect(wrapper.get("a").attributes("tabindex")).toBeUndefined();
+    await wrapper.setProps({ disabled: false });
+    expect(wrapper.get("a").attributes("tabindex")).toBe("0");
     wrapper.unmount();
   });
 });

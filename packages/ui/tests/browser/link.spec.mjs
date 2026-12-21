@@ -194,6 +194,8 @@ test("J3Link keeps explicit names and describes new tabs", verification({
   note: "Chromium accessible names and descriptions only. No manual screen reader claim.",
 }), async ({ page }) => {
   const root = await fixture(page);
+  await expect(root.locator("#described-title")).toHaveAccessibleDescription("PDF (opens in a new tab)");
+  await expect(root.locator("#described-aria")).toHaveAccessibleDescription("CSV (opens in a new tab)");
   await expect(root.locator("#labelled")).toHaveAccessibleName("Monthly report");
   await expect(root.locator("#labelled")).toHaveAccessibleDescription("(opens in a new tab)");
   await expect(root.locator("#referenced")).toHaveAttribute("target", "_blank");
