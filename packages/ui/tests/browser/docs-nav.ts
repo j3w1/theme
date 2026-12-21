@@ -25,7 +25,7 @@ createApp(() =>
           { label: "J3Button", group: "Components", details: "Primary action" },
         ],
         onSelect: (item) => {
-          searchSelected.value = typeof item === "string" ? item : item.label;
+          searchSelected.value = typeof item === "object" && item !== null ? (item.label ?? "") : String(item);
         },
       }),
       h(J3VersionSwitch, {
