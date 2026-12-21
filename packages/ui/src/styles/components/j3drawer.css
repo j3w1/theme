@@ -1,0 +1,164 @@
+/* J3Drawer (C2 row 23): full-height side panel built on J3Dialog (320 px default, 480 px md/lg) with a 1 px v5
+   control frame over the v5 backdrop token (D-055). Right drawer becomes a bottom sheet on narrow phones (<= 600 px);
+   left drawer stays a full-height side panel (used by mobile navigation). Header supports swipe-to-dismiss. */
+@layer j3.components {
+  .j3-drawer:not(.j3-dialog--inline) {
+    position: fixed;
+    margin: 0;
+    inset: 0 0 0 auto;
+    width: min(320px, 100vw);
+    height: 100dvh;
+    max-height: 100dvh;
+    border: 1px solid var(--color-v5-control);
+    background: var(--color-v5-canvas);
+  }
+
+  .j3-drawer:not(.j3-dialog--inline):is(.j3-dialog--md, .j3-dialog--lg) {
+    width: min(480px, 100vw);
+  }
+
+  .j3-drawer.j3-drawer--start:not(.j3-dialog--inline) {
+    inset: 0 auto 0 0;
+    margin: 0;
+    border: 1px solid var(--color-v5-line);
+  }
+
+  .j3-drawer:not(.j3-dialog--inline) > .j3-dialog-content {
+    height: 100%;
+    max-height: 100%;
+  }
+
+  .j3-drawer:not(.j3-dialog--inline):not([open]) {
+    translate: 8px 0;
+  }
+
+  .j3-drawer.j3-drawer--start:not(.j3-dialog--inline):not([open]) {
+    translate: -8px 0;
+  }
+
+  .j3-drawer[open]:not(.j3-dialog--inline) {
+    animation: j3-drawer-from-end var(--v5-motion-motion) var(--v5-motion-motion-ease);
+  }
+
+  .j3-drawer.j3-drawer--start[open]:not(.j3-dialog--inline) {
+    animation: j3-drawer-from-start var(--v5-motion-motion) var(--v5-motion-motion-ease);
+  }
+
+  .j3-drawer::backdrop {
+    background: var(--color-v5-backdrop);
+  }
+
+  .j3-drawer .j3-dialog-header {
+    touch-action: none;
+    user-select: none;
+    cursor: grab;
+  }
+
+  .j3-drawer .j3-dialog-header:active {
+    cursor: grabbing;
+  }
+
+  .j3-drawer.j3-dialog--inline {
+    width: min(100%, 320px);
+    height: auto;
+    border: 1px solid var(--color-v5-line);
+    background: var(--color-v5-canvas);
+  }
+
+  .j3-drawer.j3-dialog--inline:is(.j3-dialog--md, .j3-dialog--lg) {
+    width: min(100%, 480px);
+  }
+
+  @media (max-width: 600px) {
+    .j3-drawer:not(.j3-drawer--start):not(.j3-dialog--inline) {
+      inset: auto 0 var(--_j3-view-bottom, 0px);
+      margin: 0;
+      width: 100%;
+      height: auto;
+      max-height: min(85dvh, var(--_j3-view-height, 85dvh));
+    }
+
+    .j3-drawer:not(.j3-drawer--start):not(.j3-dialog--inline) > .j3-dialog-content {
+      height: auto;
+      max-height: calc(min(85dvh, var(--_j3-view-height, 85dvh)) - 2px);
+    }
+
+    .j3-drawer:not(.j3-drawer--start):not(.j3-dialog--inline):not([open]) {
+      translate: 0 8px;
+    }
+
+    .j3-drawer:not(.j3-drawer--start)[open]:not(.j3-dialog--inline) {
+      animation: j3-dialog-rise var(--v5-motion-motion) var(--v5-motion-motion-ease);
+    }
+
+    .j3-drawer.j3-drawer--start:not(.j3-dialog--inline) {
+      inset: var(--_j3-view-top, 0px) auto 0 0;
+      width: min(320px, calc(100vw - 48px));
+      height: var(--_j3-view-height, 100dvh);
+      max-height: var(--_j3-view-height, 100dvh);
+    }
+  }
+
+  @media (pointer: coarse) {
+    .j3-drawer.j3-drawer--start[open]:not(.j3-dialog--inline) {
+      inset-block-start: var(--_j3-view-top, 0px);
+      margin-block: 0;
+    }
+
+    .j3-drawer:not(.j3-drawer--start)[open]:not(.j3-dialog--inline) {
+      margin-block: 0;
+    }
+  }
+
+  @keyframes j3-drawer-from-end {
+    from {
+      opacity: 0;
+      translate: 8px 0;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+
+  @keyframes j3-drawer-from-start {
+    from {
+      opacity: 0;
+      translate: -8px 0;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .j3-drawer,
+    .j3-drawer[open]:not(.j3-dialog--inline),
+    .j3-drawer.j3-drawer--start[open]:not(.j3-dialog--inline),
+    .j3-drawer:not(.j3-drawer--start)[open]:not(.j3-dialog--inline),
+    .j3-drawer::backdrop,
+    .j3-drawer[open]::backdrop {
+      animation: none;
+      transition: none;
+    }
+  }
+
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-drawer,
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-drawer[open]:not(.j3-dialog--inline),
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-drawer.j3-drawer--start[open]:not(.j3-dialog--inline),
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-drawer:not(.j3-drawer--start)[open]:not(.j3-dialog--inline),
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-drawer::backdrop,
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-drawer[open]::backdrop {
+    animation: none;
+    transition: none;
+  }
+
+  @media (forced-colors: active) {
+    .j3-drawer:not(.j3-dialog--inline),
+    .j3-drawer.j3-drawer--start:not(.j3-dialog--inline),
+    .j3-drawer.j3-dialog--inline {
+      border-color: CanvasText;
+    }
+  }
+}

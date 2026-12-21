@@ -1,11 +1,14 @@
 import catalogue from "../../../exports/ui/components.json";
 import { describe, expect, it } from "vitest";
 import { components, DEFAULT_J3_CONFIG } from "../src/index";
-import { J3ExampleFrame } from "../src/docs";
+import { J3DocsSearch, J3ExampleFrame, J3PageActions, J3VersionSwitch } from "../src/docs";
 
 const subpathComponents = {
   "@j3w1/ui/docs": {
+    J3DocsSearch,
     J3ExampleFrame,
+    J3PageActions,
+    J3VersionSwitch,
   },
 } as const;
 

@@ -56,6 +56,8 @@
 @import "./components/j3menu.css";
 @import "./components/j3panel.css";
 @import "./components/j3card.css";
+@import "./components/j3dialog.css";
+@import "./components/j3drawer.css";
 /* C3 components (C3 coordinator): each in its own @layer j3.components block. */
 @import "./components/j3badge.css";
 @import "./components/j3chip.css";
@@ -106,6 +108,9 @@
 @import "./components/j3jsonviewer.css";
 @import "./components/j3diagnostics.css";
 @import "./components/j3exampleframe.css";
+@import "./components/j3docssearch.css";
+@import "./components/j3versionswitch.css";
+@import "./components/j3pageactions.css";
 @import "./components/j3messagebubble.css";
 @import "./components/j3messagelist.css";
 @import "./components/j3chatrow.css";
