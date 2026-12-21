@@ -294,9 +294,25 @@ function outerInputEl(): HTMLInputElement | null {
 }
 
 const resetTick = ref(0);
-watch(resetTick, () => {});
+watch(resetTick, () => {
+  settleFinishedReset();
+});
 
-const outerRequired = computed(() => isRequired.value || (!isComposing.value && hasValidModel.value && draft.value === ""));
+const optionalClearedGuard = computed(
+  () => !props.swatchesOnly && !isRequired.value && !isComposing.value && hasValidModel.value && draft.value === "",
+);
+const outerRequired = computed(() => isRequired.value || optionalClearedGuard.value);
+
+function syncHiddenGuard(guardActive: boolean): void {
+  const hidden = hiddenInput.value;
+  if (!hidden) return;
+  hidden.readOnly = Boolean(props.readonly) || !guardActive;
+  if (guardActive && !isDisabled.value && !props.readonly) {
+    hidden.setAttribute("pattern", "$^");
+  } else {
+    hidden.removeAttribute("pattern");
+  }
+}
 
 function syncNativeValidity(): void {
   const outer = outerInputEl();
@@ -310,6 +326,7 @@ function syncNativeValidity(): void {
       outer.setCustomValidity("");
     }
   }
+  syncHiddenGuard(optionalClearedGuard.value);
   const swValidity = swatchesValidityInput.value;
   if (swValidity) {
     if (isDisabled.value || props.readonly) {
@@ -362,6 +379,8 @@ interface PendingReset {
   event: Event;
   timer: ReturnType<typeof setTimeout> | null;
   temporarilyClearedRequired: boolean;
+  deferClearRequiredToBubble: boolean;
+  winCleanup: (() => void) | null;
 }
 
 let resetRoot: Node | null = null;
@@ -376,6 +395,7 @@ function clearPendingReset(): void {
   if (!pending) return;
   pendingReset = null;
   if (pending.timer !== null) clearTimeout(pending.timer);
+  pending.winCleanup?.();
 }
 
 function applyResetState(target: string | undefined): void {
@@ -386,52 +406,70 @@ function applyResetState(target: string | undefined): void {
   }
 }
 
-function flushPendingReset(): void {
+function flushPendingReset(options?: { preserveOuterValue?: boolean }): boolean {
   const pending = pendingReset;
-  if (!pending) return;
+  if (!pending) return false;
   clearPendingReset();
-  if (unmounted) return;
+  if (unmounted) return false;
   const outer = outerInputEl();
   const swValidity = swatchesValidityInput.value;
+  const hidden = hiddenInput.value;
   if (pending.event.defaultPrevented) {
-    if (outer && outer.value !== draft.value) outer.value = draft.value;
+    if (!options?.preserveOuterValue && outer && outer.value !== draft.value) outer.value = draft.value;
     if (swValidity && swValidity.value !== committedFormValue.value) swValidity.value = committedFormValue.value;
+    if (hidden && hidden.value !== committedFormValue.value) hidden.value = committedFormValue.value;
     syncNativeValidity();
-    return;
+    return false;
   }
   if (!isControlled()) {
     model.value = initialModel;
     applyResetState(initialModel);
     if (outer) {
-      setInputDefaultValue(outer, initialModel ?? "");
-      outer.value = draft.value;
+      if (options?.preserveOuterValue) {
+        setInputDefaultValue(outer, initialModel ?? "");
+      } else {
+        outer.defaultValue = initialModel ?? "";
+        outer.value = draft.value;
+      }
     }
     if (swValidity) {
       setInputDefaultValue(swValidity, committedFormValue.value);
       swValidity.value = committedFormValue.value;
     }
-    if (hiddenInput.value) hiddenInput.value.value = committedFormValue.value;
+    if (hidden) {
+      setInputDefaultValue(hidden, committedFormValue.value);
+      hidden.value = committedFormValue.value;
+    }
   } else {
     // Keep serialized form controls bound to the parent-accepted modelValue until the parent accepts.
     applyResetState(boundModel.value);
     if (outer) {
-      setInputDefaultValue(outer, boundModel.value ?? "");
-      outer.value = draft.value;
+      if (options?.preserveOuterValue) {
+        setInputDefaultValue(outer, boundModel.value ?? "");
+      } else {
+        outer.defaultValue = boundModel.value ?? "";
+        outer.value = draft.value;
+      }
     }
     if (swValidity) {
       setInputDefaultValue(swValidity, committedFormValue.value);
       swValidity.value = committedFormValue.value;
     }
-    if (hiddenInput.value) hiddenInput.value.value = committedFormValue.value;
+    if (hidden) {
+      setInputDefaultValue(hidden, committedFormValue.value);
+      hidden.value = committedFormValue.value;
+    }
     emit("update:modelValue", initialModel);
   }
   syncNativeValidity();
+  return true;
 }
 
-function settleFinishedReset(): void {
+function settleFinishedReset(options?: { preserveOuterValue?: boolean }): boolean {
   if (pendingReset && pendingReset.event.eventPhase === 0) {
-    flushPendingReset();
+    return flushPendingReset(options);
   }
+  return false;
 }
 
 function flushPendingResetIfFinished(event: Event): void {
@@ -442,8 +480,10 @@ function flushPendingResetIfFinished(event: Event): void {
 
 function syncDefaultValues(): void {
   const syncTarget = isControlled() ? boundModel.value : initialModel;
+  const resetFormValue = formValueFor(syncTarget);
   setInputDefaultValue(outerInputEl(), syncTarget ?? "");
-  setInputDefaultValue(swatchesValidityInput.value, formValueFor(syncTarget));
+  setInputDefaultValue(swatchesValidityInput.value, resetFormValue);
+  setInputDefaultValue(hiddenInput.value, resetFormValue);
 }
 
 function onFormResetCapture(event: Event): void {
@@ -458,14 +498,28 @@ function onFormResetCapture(event: Event): void {
   }
   syncDefaultValues();
   const outer = outerInputEl();
+  const hidden = hiddenInput.value;
   const syncTarget = isControlled() ? boundModel.value : initialModel;
   let temporarilyClearedRequired = false;
-  if (outer && !isRequired.value && outer.required && (syncTarget ?? "") === "") {
-    outer.required = false;
-    temporarilyClearedRequired = true;
+  let deferClearRequiredToBubble = false;
+  if (outer && hidden && !isRequired.value && outer.required && (syncTarget ?? "") === "") {
+    syncHiddenGuard(true);
+    const engineAlreadyReset = hidden.value === "" && committedFormValue.value !== "";
+    if (engineAlreadyReset) {
+      // Some DOM engines (e.g. happy-dom) clear input values before dispatching the reset event;
+      // keep outer.required active until dispatch completes without cancellation so mid-dispatch
+      // requestSubmit() stays natively blocked and accepted resets still clear outer.required.
+      deferClearRequiredToBubble = true;
+    } else {
+      // Spec-compliant browsers reset hidden.value after reset dispatch completes; delegating to
+      // the resettable hidden control keeps mid-dispatch and cancelled submits natively blocked
+      // while accepted reset atomically clears both FormData and patternMismatch.
+      outer.required = false;
+      temporarilyClearedRequired = true;
+    }
   }
   const timer = setTimeout(() => flushPendingResetIfFinished(event), 0);
-  pendingReset = { event, timer, temporarilyClearedRequired };
+  pendingReset = { event, timer, temporarilyClearedRequired, deferClearRequiredToBubble, winCleanup: null };
   if (!resetMicrotaskQueued) {
     resetMicrotaskQueued = true;
     queueMicrotask(() => {
@@ -481,6 +535,31 @@ function onFormResetBubble(event: Event): void {
   if (pendingReset?.event !== event) return;
   if (event.defaultPrevented) {
     flushPendingReset();
+    return;
+  }
+  if (event.currentTarget === resetRoot && !pendingReset.winCleanup) {
+    const win = rootEl.value?.ownerDocument?.defaultView ?? null;
+    const targetForm = event.target instanceof HTMLFormElement ? event.target : null;
+    if (win && resetRoot === rootEl.value?.ownerDocument && targetForm?.isConnected !== false) {
+      const onWinBubble = (ev: Event) => {
+        if (pendingReset?.event !== ev) return;
+        if (ev.defaultPrevented) {
+          flushPendingReset();
+        } else if (pendingReset.deferClearRequiredToBubble) {
+          const outer = outerInputEl();
+          if (outer) outer.required = false;
+          pendingReset.deferClearRequiredToBubble = false;
+          pendingReset.temporarilyClearedRequired = true;
+        }
+      };
+      win.addEventListener("reset", onWinBubble, { once: true });
+      pendingReset.winCleanup = () => win.removeEventListener("reset", onWinBubble);
+    } else if (pendingReset.deferClearRequiredToBubble) {
+      const outer = outerInputEl();
+      if (outer) outer.required = false;
+      pendingReset.deferClearRequiredToBubble = false;
+      pendingReset.temporarilyClearedRequired = true;
+    }
   }
 }
 
@@ -489,20 +568,7 @@ function onFormSubmitCapture(event: Event): void {
   const form = owningForm();
   if (!form || event.target !== form) return;
   handledSubmitEvents.add(event);
-  if (pendingReset && pendingReset.event.eventPhase !== 0 && pendingReset.temporarilyClearedRequired) {
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    return;
-  }
-  const hadClearedRequired = Boolean(pendingReset?.temporarilyClearedRequired);
   settleFinishedReset();
-  if (hadClearedRequired) {
-    const outer = outerInputEl();
-    if (outer && !outer.checkValidity()) {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-    }
-  }
 }
 
 function unbindFormListeners(target: EventTarget | null): void {
@@ -566,6 +632,7 @@ function commitHex(next: string): void {
     sat.value = hsva.s;
     val.value = hsva.v;
     alpha.value = hsva.a;
+    if (hiddenInput.value) hiddenInput.value.value = committedFormValue.value;
   } else {
     const seq = ++pendingHexSeq;
     emit("update:modelValue", next);
@@ -636,18 +703,24 @@ function commitHsva(
 function onOuterInputCapture(event: Event): void {
   const target = event.target;
   if (!(target instanceof HTMLInputElement) || target !== outerInputEl()) return;
-  settleFinishedReset();
+  const preSettleDraft = draft.value;
+  const incomingValue = target.value;
+  const settledAccepted = settleFinishedReset({ preserveOuterValue: true });
   outerInputComposing = Boolean((event as InputEvent).isComposing);
-  if (outerInputComposing) {
-    outerComposing.value = true;
-    syncNativeValidity();
+  if (outerInputComposing) outerComposing.value = true;
+  const composingNow = outerComposing.value || outerInputComposing;
+  if (settledAccepted && incomingValue === preSettleDraft && !isLocked.value && !composingNow) {
+    commitHex(incomingValue);
   }
+  const clearedGuardNow = !props.swatchesOnly && !isRequired.value && !composingNow && hasValidModel.value && target.value === "";
+  target.required = isRequired.value || clearedGuardNow;
+  syncHiddenGuard(clearedGuardNow);
 }
 
 function onOuterCompositionStart(event: CompositionEvent): void {
   const target = event.target;
   if (!(target instanceof HTMLInputElement) || target !== outerInputEl()) return;
-  settleFinishedReset();
+  settleFinishedReset({ preserveOuterValue: true });
   outerComposing.value = true;
   syncNativeValidity();
 }
@@ -655,7 +728,7 @@ function onOuterCompositionStart(event: CompositionEvent): void {
 function onOuterCompositionEnd(event: CompositionEvent): void {
   const target = event.target;
   if (!(target instanceof HTMLInputElement) || target !== outerInputEl()) return;
-  settleFinishedReset();
+  settleFinishedReset({ preserveOuterValue: true });
   outerComposing.value = false;
   outerInputComposing = false;
   if (!isLocked.value) commitHex(target.value);
@@ -663,7 +736,7 @@ function onOuterCompositionEnd(event: CompositionEvent): void {
 
 function onOuterHexUpdate(next: string): void {
   if (isLocked.value) return;
-  settleFinishedReset();
+  settleFinishedReset({ preserveOuterValue: true });
   if (outerComposing.value || outerInputComposing) {
     outerInputComposing = false;
     draft.value = next;
@@ -900,15 +973,6 @@ defineExpose<J3ColorFieldMethods>({ focus });
     :data-j3-selectable="String(selectable)"
     v-bind="rootAttrs"
   >
-    <input
-      v-if="formName"
-      ref="hiddenInput"
-      type="hidden"
-      :name="formName"
-      :form="formAttr"
-      :value="committedFormValue"
-      :disabled="isDisabled"
-    />
     <div
       v-if="!swatchesOnly"
       ref="outerFieldEl"
@@ -1079,6 +1143,20 @@ defineExpose<J3ColorFieldMethods>({ focus });
         :required="isRequired"
         :value="committedFormValue"
         @focus="focusSwatches"
+      />
+      <input
+        ref="hiddenInput"
+        class="j3-color-field-validity"
+        type="text"
+        tabindex="-1"
+        aria-hidden="true"
+        :name="formName"
+        :form="formAttr"
+        :readonly="readonly || !optionalClearedGuard"
+        :disabled="isDisabled"
+        :pattern="optionalClearedGuard ? '$^' : undefined"
+        :value="committedFormValue"
+        @focus="focus"
       />
     </div>
 
