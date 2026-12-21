@@ -43,9 +43,7 @@ if (input) {
     .use(UI)
     .mount(target);
 
-  void (async () => {
-    await nextTick();
-    await nextTick();
+  void nextTick(() => {
     const box = input.scroller ?? { x: 0, y: 0, width: innerWidth, height: innerHeight, top: 0, left: 0 };
     const scroller = document.getElementById("parity-scroller")!;
     scroller.style.cssText = "position: absolute; overflow: auto; scrollbar-width: none";
@@ -58,15 +56,14 @@ if (input) {
     });
     const holder = document.getElementById("parity-at")!;
     holder.style.cssText = typeof input.width === "number"
-      ? `position: absolute; display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; width: ${input.width}px; transition-property: none`
-      : "position: absolute; display: flex; align-items: flex-start; transition-property: none";
+      ? `position: absolute; display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; width: ${input.width}px`
+      : "position: absolute; display: flex; align-items: flex-start";
     holder.dataset.x = String(input.at.x - box.x + box.left);
     holder.dataset.y = String(input.at.y - box.y + box.top);
     holder.style.left = `${holder.dataset.x}px`;
     holder.style.top = `${holder.dataset.y}px`;
     scroller.scrollTop = box.top;
     scroller.scrollLeft = box.left;
-    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     target.dataset.parityReady = "true";
-  })();
+  });
 }
