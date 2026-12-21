@@ -84,3 +84,5 @@
 @import "./components/j3jsonviewer.css";
 @import "./components/j3diagnostics.css";
 @import "./components/j3exampleframe.css";
+@import "./components/j3messagebubble.css";
+@import "./components/j3messagelist.css";

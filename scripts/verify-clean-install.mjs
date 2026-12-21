@@ -115,6 +115,9 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Toast: 13 * 1024, // measured 11210 B (+10 % = 12332 B, next KiB; composes J3Button, J3Icon, J3LoadingIndicator and J3Progress)
   J3Chart: 32 * 1024, // measured 29783 B (+10 % = 32762 B, next KiB; composes J3Button, J3Skeleton, J3EmptyState, J3ErrorState, plus normalized plot, overflow guards, legend swatches, badge collision avoidance, rotated/multi-pointer/per-pointer click isolation, RTL LTR direction lock, and wide-glyph axis bounds)
   J3Sparkline: 33 * 1024, // measured 30041 B (+10 % = 33046 B, next KiB; delegates to J3Chart in compact mode with approved v5 colour role filtering and loading/error/empty state delegation)
+  // C4 components (C4 coordinator).
+  J3MessageBubble: 15 * 1024, // measured 13404 B (+10 % = 14745 B, next KiB): includes J3Button, J3Icon, J3LoadingIndicator, J3Status, J3Tooltip, modal focus trap
+  J3MessageList: 30 * 1024, // measured 27680 B in hosted CI 50705695234 (+10 % = 30448 B, next KiB): includes J3MessageBubble, J3ScrollArea, J3Checkbox, J3Skeleton, J3LoadingIndicator, built-in measured windowing (A57)
   // C5 components (C5 coordinator).
   J3PlatformMark: 33 * 1024, // measured 30444 B (+10 % = 33489 B, next KiB): includes the full v1.38 brand artwork register (brand-paths.json + reference outlines + platform stroke paths), A40 app-scoped brand registry, root SVG validator, and J3Icon grid fallback
   J3BarcodeLabel: 11 * 1024, // measured 9724 B (+10 % = 10697 B, next KiB): includes zero-dependency CODE128 auto encoder, pHYs PNG dpi writer, SVG recorder and local logo crop
@@ -640,6 +643,9 @@ export default defineConfig({
       </J3DescriptionList>
       <J3Chart label="Daily orders" type="bar" :height="130" :items="[{ label: 'Mon', value: 14 }, { label: 'Tue', value: 27 }]" @select="(_item, index: number, seriesIndex: number) => index + seriesIndex" />
       <J3Sparkline label="Orders" type="bar" color="gold" :items="[4, 8, 6, 10]" @select="(_item, index: number, seriesIndex: number) => index + seriesIndex" @retry="() => undefined" />
+      <!-- C4 components (C4 coordinator). -->
+      <J3MessageBubble sender="Ana" text="Please confirm." time="15:20" :reactions="['✓ 2']" @retry="() => undefined" />
+      <J3MessageList :messages="[{ id: 1, day: 'Today', sender: 'Ana', text: 'Ships today.', time: '09:11' }]" :height="120" :unread-count="1" typing="Ana" />
     </J3Stack>
   </J3Provider>
 </template>
@@ -761,6 +767,9 @@ import type { J3LogLevel, J3LogViewerItem, J3LogViewerProps } from "@j3w1/ui";
 import type { J3JsonSelectPayload, J3JsonViewerProps } from "@j3w1/ui";
 import type { J3DiagnosticItem, J3DiagnosticsProps, J3DiagnosticState } from "@j3w1/ui";
 import { J3ExampleFrame, type J3ExampleFrameEvents, type J3ExampleFrameProps, type J3ExampleFrameSlots } from "@j3w1/ui/docs";
+// C4 components: one import type statement each (C4 coordinator).
+import type { J3MessageBubbleProps, J3MessageBubbleState, J3MessagePosition } from "@j3w1/ui";
+import type { J3MessageItem, J3MessageListProps } from "@j3w1/ui";
 
 declare module "@j3w1/ui" {
   interface J3ProviderProps {
@@ -1126,6 +1135,18 @@ export type ExampleFrameEvents = J3ExampleFrameEvents;
 export type ExampleFrameSlots = J3ExampleFrameSlots;
 // @ts-expect-error J3ExampleFrame expanded is a boolean.
 export const invalidExampleFrameExpanded: J3ExampleFrameProps = { expanded: "yes" };
+// C4 components: props checks (C4 coordinator).
+export const messagePosition: J3MessagePosition = "first";
+export const messageBubbleState: J3MessageBubbleState = "read";
+export const messageBubbleProps: J3MessageBubbleProps = { text: "Confirmed", own: true, state: "read", time: "15:20", position: "last", file: "invoice.pdf", size: "42 KB", media: ["/a.png"] };
+// @ts-expect-error J3MessageBubble position is a closed list.
+export const messageBadPosition: J3MessageBubbleProps = { position: "top" };
+// @ts-expect-error J3MessageBubble state is a closed list.
+export const messageBadState: J3MessageBubbleProps = { state: "archived" };
+export const messageItem: J3MessageItem = { id: 1, day: "Today", sender: "Ana", text: "Ships today.", time: "09:11" };
+export const messageListProps: J3MessageListProps = { messages: [messageItem], typing: "Ana", unread: 1, unreadCount: 1, height: 240, selection: true, selected: [1] };
+// @ts-expect-error J3MessageList height is a number.
+export const messageListBadHeight: J3MessageListProps = { height: "240px" };
 // @ts-expect-error Layout justify takes CSS keywords, not the shorthand "between".
 export const shorthand: J3LayoutJustify = "between";
 // @ts-expect-error J3Icon has no colour of its own; its container supplies the role.

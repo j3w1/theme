@@ -140,3 +140,13 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3Diagnostics | Each diagnostic row button | 1 px solid v5 focus red, 1 px inside its edge |
 | J3ExampleFrame | The Show code / Hide code toggle button | J3Button's ring |
 | J3ExampleFrame | The Open in Playground link (when playground is set) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3MessageBubble | A reply quote button | 1 px solid v5 focus red, 3 px inside its edge |
+| J3MessageBubble | A media grid photo button | 1 px solid v5 focus red, 2 px inside its edge |
+| J3MessageBubble | A validated link card anchor | 1 px solid v5 focus red, 2 px outside its edge |
+| J3MessageBubble | The forward button | 1 px solid v5 focus red, 2 px outside its edge |
+| J3MessageBubble | A reaction chip button | 1 px solid v5 focus red, 2 px outside its edge |
+| J3MessageBubble | The Retry button on a failed message | J3Button's ring |
+| J3MessageList | Its scroll area's viewport, when the thread scrolls (tabindex 0) | J3ScrollArea's ring |
+| J3MessageList | The Load earlier button (when hasMore is set) | J3Button's ring |
+| J3MessageList | A message selection checkbox (when selection is enabled) | 1 px solid v5 focus red, 1 px outside its edge |
+| J3MessageList | The jump-to-latest button | 1 px solid v5 focus red, 2 px outside its edge |
