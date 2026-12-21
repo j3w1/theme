@@ -8,9 +8,9 @@ export const MESSAGE_LIST_ITEM_KEY: InjectionKey<boolean> = Symbol("j3-message-l
 /** Internal symbol tagging J3MessageList's fallback zoom forwarder so J3MessageBubble checks live listeners at click time (a8.5). */
 export const MESSAGE_LIST_ZOOM_BRIDGE: unique symbol = Symbol("j3-message-list-zoom-bridge");
 
-function hasListenerValue(listener: unknown): boolean {
+function hasCallableListener(listener: unknown): boolean {
   if (!listener) return false;
-  if (Array.isArray(listener)) return listener.some(hasListenerValue);
+  if (Array.isArray(listener)) return listener.some(hasCallableListener);
   if (typeof listener === "function") {
     const bridge = (listener as { [MESSAGE_LIST_ZOOM_BRIDGE]?: () => boolean })[MESSAGE_LIST_ZOOM_BRIDGE];
     return bridge ? bridge() : true;
@@ -27,23 +27,24 @@ export interface ZoomListenerTracker {
 
 /**
  * Per-instance zoom listener tracker matching Vue's instance.emitted["zoom.once"] semantics:
- * once `onZoomOnce` fires on an instance it stays consumed for the lifetime of that instance even
- * if the callback prop reference is replaced on re-render (a10.4, a12.1).
+ * once `onZoomOnce` is truthy when `emit("zoom", ...)` runs (including an empty array `[]`),
+ * Vue marks the `.once` slot consumed for the lifetime of that instance even if no callable
+ * listener ran or the prop reference is later replaced (a10.4, a12.1, a14.3).
  */
 export function createZoomListenerTracker(): ZoomListenerTracker {
   let onceConsumed = false;
 
   function hasActive(vnodeProps: Record<string, unknown> | null | undefined): boolean {
     if (!vnodeProps) return false;
-    if (hasListenerValue(vnodeProps.onZoom)) return true;
-    return !onceConsumed && hasListenerValue(vnodeProps.onZoomOnce);
+    if (hasCallableListener(vnodeProps.onZoom)) return true;
+    return !onceConsumed && hasCallableListener(vnodeProps.onZoomOnce);
   }
 
   function consume(vnodeProps: Record<string, unknown> | null | undefined): boolean {
     if (!vnodeProps) return false;
-    const regularActive = hasListenerValue(vnodeProps.onZoom);
-    const onceActive = !onceConsumed && hasListenerValue(vnodeProps.onZoomOnce);
-    if (onceActive) onceConsumed = true;
+    const regularActive = hasCallableListener(vnodeProps.onZoom);
+    const onceActive = !onceConsumed && hasCallableListener(vnodeProps.onZoomOnce);
+    if (vnodeProps.onZoomOnce) onceConsumed = true;
     return regularActive || onceActive;
   }
 
@@ -113,6 +114,8 @@ export const MESSAGE_GROUP_GAP_DELTA = 6;
 export const MESSAGE_SENDER_HEADER_ESTIMATE = 18;
 /** Grid gap beneath .j3-message-bubble-sender inside a square/media bubble card (j3messagebubble.css:57-76) (a12.4). */
 export const MESSAGE_MEDIA_SENDER_GAP = 4;
+/** Top padding on .j3-message-bubble-sender inside a media-only bubble card (j3messagebubble.css:189) (a14.4). */
+export const MESSAGE_MEDIA_SENDER_PADDING_TOP = 3;
 
 export interface MessageWindow {
   start: number;
