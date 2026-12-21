@@ -34,7 +34,7 @@ import { J3Disclosure, J3Tree } from "../../src/index";
 import { J3Menu } from "../../src/index";
 import { J3Card, J3Panel } from "../../src/index";
 import { J3Dialog, J3Drawer } from "../../src/index";
-import { J3Card, J3HoverCard, J3Panel } from "../../src/index";
+import { J3HoverCard } from "../../src/index";
 // C3 components: one import statement each (C3 coordinator).
 import { J3Avatar, J3Badge, J3Chip } from "../../src/index";
 import { J3LoadingIndicator, J3Progress, J3RouteProgress, J3Skeleton } from "../../src/index";
