@@ -714,18 +714,9 @@ export default /* @__PURE__ */ defineComponent({
       return true;
     }
 
-    function isHiddenByIntermediateSlot(node: Node, targetSlot: HTMLSlotElement): boolean {
-      if (!(node instanceof Element)) return false;
-      let slot = node.assignedSlot;
-      while (slot && slot !== targetSlot) {
-        if (isSubtreeHiddenOrInert(slot)) return true;
-        slot = slot.assignedSlot;
-      }
-      return false;
-    }
-
     function findExternalFocusable(root: HTMLElement, target: Element, direction: 1 | -1): Element | null {
       const rootAncestors = new Set<Node>();
+      const ancestorShadowRoots = new Map<Element, ShadowRoot>();
       const ancestorQueue: Node[] = [root];
       let topRoot: Document | ShadowRoot | Element = root.ownerDocument;
       while (ancestorQueue.length > 0) {
@@ -745,10 +736,13 @@ export default /* @__PURE__ */ defineComponent({
             }
           }
         } else if (typeof ShadowRoot !== "undefined" && node instanceof ShadowRoot) {
-          if (node.host && !rootAncestors.has(node.host)) {
-            rootAncestors.add(node.host);
-            ancestorQueue.push(node.host);
-          } else if (!node.host) {
+          if (node.host) {
+            ancestorShadowRoots.set(node.host, node);
+            if (!rootAncestors.has(node.host)) {
+              rootAncestors.add(node.host);
+              ancestorQueue.push(node.host);
+            }
+          } else {
             topRoot = node;
           }
         } else if (node !== root && node instanceof Element && topRoot === root.ownerDocument && !root.isConnected) {
@@ -784,25 +778,24 @@ export default /* @__PURE__ */ defineComponent({
             node instanceof HTMLSlotElement &&
             typeof node.assignedNodes === "function"
           ) {
-            const assigned = node.assignedNodes({ flatten: true });
-            const slotChildren: Node[] =
-              assigned.length > 0
-                ? assigned.filter(
-                    (child) =>
-                      child === root || rootAncestors.has(child) || !isHiddenByIntermediateSlot(child, node),
-                  )
-                : Array.from(node.childNodes);
+            const explicitTab = parseExplicitTabIndex(node);
+            if (explicitTab !== null && explicitTab < 0 && !isAncestorOfRoot) {
+              return;
+            }
+            const assigned = node.assignedNodes({ flatten: false });
+            const slotChildren: Node[] = assigned.length > 0 ? assigned : Array.from(node.childNodes);
             const slotEntries = collectScope(slotChildren);
             if (slotEntries.length > 0) {
-              items.push({ tabIndex: 0, order: items.length, entries: slotEntries });
+              const scopeTab = explicitTab !== null && explicitTab > 0 ? explicitTab : 0;
+              items.push({ tabIndex: scopeTab, order: items.length, entries: slotEntries });
             }
             return;
           }
 
-          const shadow = node.shadowRoot;
+          const shadow = node.shadowRoot ?? ancestorShadowRoots.get(node);
           if (shadow) {
             const explicitTab = parseExplicitTabIndex(node);
-            if (shadow.delegatesFocus && explicitTab !== null && explicitTab < 0 && !isAncestorOfRoot) {
+            if (explicitTab !== null && explicitTab < 0 && !isAncestorOfRoot) {
               return;
             }
             const shadowEntries = collectScope(shadow.childNodes);
@@ -877,7 +870,9 @@ export default /* @__PURE__ */ defineComponent({
           ? topRoot.documentElement
             ? [topRoot.documentElement]
             : Array.from(topRoot.children)
-          : Array.from(topRoot.childNodes);
+          : topRoot instanceof Element
+            ? [topRoot]
+            : Array.from(topRoot.childNodes);
 
       const allEntries = collectScope(startNodes);
       const radioGroups = new Map<HTMLFormElement | Node, Map<string, HTMLInputElement[]>>();
@@ -948,13 +943,16 @@ export default /* @__PURE__ */ defineComponent({
       const activeTab = tabDirection;
       const tabEvent = pendingTabEvent;
       clearTabDirection();
-      const targetTabAttr = target.getAttribute("tabindex");
-      const targetNegTab =
-        targetTabAttr !== null &&
-        !Number.isNaN(Number.parseInt(targetTabAttr.trim(), 10)) &&
-        Number.parseInt(targetTabAttr.trim(), 10) < 0;
+      const targetExplicitTab = parseExplicitTabIndex(target);
+      const targetNegTab = targetExplicitTab !== null && targetExplicitTab < 0;
 
-      if (activeTab !== null && tabEvent !== null && !tabEvent.defaultPrevented && !targetNegTab) {
+      if (
+        activeTab !== null &&
+        tabEvent !== null &&
+        tabEvent.eventPhase === 0 &&
+        !tabEvent.defaultPrevented &&
+        !targetNegTab
+      ) {
         const direction: 1 | -1 = activeTab === "forward" ? 1 : -1;
         const next = findExternalFocusable(root, target, direction);
         if (next) {

@@ -2212,4 +2212,415 @@ describe("Review a7 regressions (a7.1, a7.2)", () => {
       wrapper.unmount();
     }
   });
+
+  it("a19.1: rejects programmatic focus raised synchronously during Tab keydown in both preventDefault/focus call orders", async () => {
+    const Host = defineComponent({
+      setup() {
+        return () =>
+          h("div", [
+            h("button", { id: "a19-1-before", type: "button" }, "Before"),
+            h(
+              J3ListRow,
+              { title: "Locked row", disabled: true },
+              { leading: () => h("div", { id: "a19-1-slot" }) },
+            ),
+            h("button", { id: "a19-1-after", type: "button" }, "After"),
+          ]);
+      },
+    });
+    const wrapper = mount(Host, { attachTo: document.body });
+    try {
+      const beforeBtn = wrapper.get("#a19-1-before").element as HTMLButtonElement;
+      const afterBtn = wrapper.get("#a19-1-after").element as HTMLButtonElement;
+      const slot = wrapper.get("#a19-1-slot").element as HTMLElement;
+
+      const restoringCe = document.createElement("x-a19-1-rogue");
+      restoringCe.id = "a19-1-ce";
+      restoringCe.setAttribute("tabindex", "0");
+      const origSetAttr = restoringCe.setAttribute.bind(restoringCe);
+      restoringCe.setAttribute = (name: string, value: string) => {
+        origSetAttr(name, value);
+        if (name === "tabindex" && value === "-1") {
+          origSetAttr("tabindex", "0");
+        }
+      };
+      slot.appendChild(restoringCe);
+      for (let i = 0; i < 4; i += 1) {
+        await new Promise((r) => setTimeout(r, 0));
+      }
+      expect(restoringCe.getAttribute("tabindex")).toBe("0");
+
+      // Order 1: event.preventDefault(); ce.focus();
+      const preventFirst = (event: KeyboardEvent) => {
+        if (event.key === "Tab") {
+          event.preventDefault();
+          restoringCe.focus();
+        }
+      };
+      beforeBtn.addEventListener("keydown", preventFirst);
+      beforeBtn.focus();
+      const ev1 = new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true });
+      beforeBtn.dispatchEvent(ev1);
+      expect(ev1.defaultPrevented).toBe(true);
+      expect(document.activeElement).not.toBe(restoringCe);
+      expect(document.activeElement).not.toBe(afterBtn);
+      beforeBtn.removeEventListener("keydown", preventFirst);
+
+      // Order 2: ce.focus(); event.preventDefault();
+      const focusFirst = (event: KeyboardEvent) => {
+        if (event.key === "Tab") {
+          restoringCe.focus();
+          event.preventDefault();
+        }
+      };
+      beforeBtn.addEventListener("keydown", focusFirst);
+      beforeBtn.focus();
+      const ev2 = new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true });
+      beforeBtn.dispatchEvent(ev2);
+      expect(ev2.defaultPrevented).toBe(true);
+      expect(document.activeElement).not.toBe(restoringCe);
+      expect(document.activeElement).not.toBe(afterBtn);
+      beforeBtn.removeEventListener("keydown", focusFirst);
+
+      // Also reject synchronous focus in a window bubble-phase handler before preventDefault().
+      const windowBubbleFocusFirst = (event: KeyboardEvent) => {
+        if (event.key === "Tab") {
+          restoringCe.focus();
+          event.preventDefault();
+        }
+      };
+      window.addEventListener("keydown", windowBubbleFocusFirst);
+      beforeBtn.focus();
+      const ev3 = new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true });
+      beforeBtn.dispatchEvent(ev3);
+      expect(ev3.defaultPrevented).toBe(true);
+      expect(document.activeElement).not.toBe(restoringCe);
+      expect(document.activeElement).not.toBe(afterBtn);
+      window.removeEventListener("keydown", windowBubbleFocusFirst);
+
+      // Normal Tab after dispatch completes (including when stopPropagation() was called without preventDefault()) redirects.
+      const stopOnly = (event: KeyboardEvent) => {
+        if (event.key === "Tab") event.stopPropagation();
+      };
+      beforeBtn.addEventListener("keydown", stopOnly);
+      beforeBtn.focus();
+      beforeBtn.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true }));
+      restoringCe.focus();
+      expect(document.activeElement).toBe(afterBtn);
+      beforeBtn.removeEventListener("keydown", stopOnly);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("a19.2: preserves closed-shadow-root sibling traversal when the disabled row lives inside a mode='closed' shadow root", async () => {
+    const outerWrap = document.createElement("div");
+    const outerBefore = document.createElement("button");
+    outerBefore.id = "a19-2-outer-before";
+    outerBefore.type = "button";
+    outerBefore.textContent = "Outer Before";
+
+    const closedHost = document.createElement("div");
+    closedHost.id = "a19-2-closed-host";
+    const closedShadow = closedHost.attachShadow({ mode: "closed" });
+    expect(closedHost.shadowRoot).toBeNull();
+
+    const innerBefore = document.createElement("button");
+    innerBefore.id = "a19-2-inner-before";
+    innerBefore.type = "button";
+    innerBefore.textContent = "Inner Before";
+    const mountTarget = document.createElement("div");
+    const innerAfter = document.createElement("button");
+    innerAfter.id = "a19-2-inner-after";
+    innerAfter.type = "button";
+    innerAfter.textContent = "Inner After";
+    closedShadow.append(innerBefore, mountTarget, innerAfter);
+
+    const outerAfter = document.createElement("button");
+    outerAfter.id = "a19-2-outer-after";
+    outerAfter.type = "button";
+    outerAfter.textContent = "Outer After";
+
+    outerWrap.append(outerBefore, closedHost, outerAfter);
+    document.body.appendChild(outerWrap);
+
+    const wrapper = mount(J3ListRow, {
+      props: { title: "Closed shadow locked row", disabled: true },
+      slots: { leading: () => h("div", { id: "a19-2-slot" }) },
+      attachTo: mountTarget,
+    });
+    try {
+      const slot = closedShadow.getElementById("a19-2-slot") as HTMLElement;
+      const restoringCe = document.createElement("x-a19-2-rogue");
+      restoringCe.id = "a19-2-rogue";
+      restoringCe.setAttribute("tabindex", "0");
+      const origSetAttr = restoringCe.setAttribute.bind(restoringCe);
+      restoringCe.setAttribute = (name: string, value: string) => {
+        origSetAttr(name, value);
+        if (name === "tabindex" && value === "-1") {
+          origSetAttr("tabindex", "0");
+        }
+      };
+      slot.appendChild(restoringCe);
+      for (let i = 0; i < 4; i += 1) {
+        await new Promise((r) => setTimeout(r, 0));
+      }
+
+      // Forward Tab inside closed shadow root lands on innerAfter (NOT outerAfter or dropped focus).
+      innerBefore.focus();
+      expect(closedShadow.activeElement).toBe(innerBefore);
+      innerBefore.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true, composed: true }),
+      );
+      restoringCe.focus();
+      expect(closedShadow.activeElement).toBe(innerAfter);
+      expect(document.activeElement).not.toBe(outerAfter);
+
+      // Reverse Shift+Tab inside closed shadow root lands back on innerBefore.
+      innerAfter.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Tab", shiftKey: true, bubbles: true, cancelable: true, composed: true }),
+      );
+      restoringCe.focus();
+      expect(closedShadow.activeElement).toBe(innerBefore);
+      expect(document.activeElement).not.toBe(outerBefore);
+
+      // Removing innerAfter lets forward Tab exit the closed shadow root to outerAfter.
+      innerAfter.remove();
+      innerBefore.focus();
+      innerBefore.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true, composed: true }),
+      );
+      restoringCe.focus();
+      expect(document.activeElement).toBe(outerAfter);
+    } finally {
+      wrapper.unmount();
+      outerWrap.remove();
+    }
+  });
+
+  it("a19.3: skips external negative-tabindex non-delegating shadow hosts in both Tab and Shift+Tab directions", async () => {
+    const Host = defineComponent({
+      setup() {
+        return () =>
+          h("div", [
+            h("button", { id: "a19-3-before", type: "button" }, "Before"),
+            h(
+              J3ListRow,
+              { title: "Locked row", disabled: true },
+              { leading: () => h("div", { id: "a19-3-slot" }) },
+            ),
+            h("button", { id: "a19-3-after", type: "button" }, "After"),
+          ]);
+      },
+    });
+    const wrapper = mount(Host, { attachTo: document.body });
+    try {
+      const beforeBtn = wrapper.get("#a19-3-before").element as HTMLButtonElement;
+      const afterBtn = wrapper.get("#a19-3-after").element as HTMLButtonElement;
+      const slot = wrapper.get("#a19-3-slot").element as HTMLElement;
+
+      const restoringCe = document.createElement("x-a19-3-rogue");
+      restoringCe.id = "a19-3-rogue";
+      restoringCe.setAttribute("tabindex", "0");
+      const origSetAttr = restoringCe.setAttribute.bind(restoringCe);
+      restoringCe.setAttribute = (name: string, value: string) => {
+        origSetAttr(name, value);
+        if (name === "tabindex" && value === "-1") {
+          origSetAttr("tabindex", "0");
+        }
+      };
+      slot.appendChild(restoringCe);
+
+      // Open, non-delegating custom-element host with tabindex="-1" placed between the disabled row and afterBtn.
+      const negHost = document.createElement("x-a19-3-neg-host");
+      negHost.id = "a19-3-neg-host";
+      negHost.setAttribute("tabindex", "-1");
+      const negShadow = negHost.attachShadow({ mode: "open", delegatesFocus: false });
+      const negShadowBtn = document.createElement("button");
+      negShadowBtn.id = "a19-3-neg-shadow-btn";
+      negShadowBtn.type = "button";
+      negShadowBtn.textContent = "Inside negative tabindex host";
+      negShadow.appendChild(negShadowBtn);
+      afterBtn.before(negHost);
+
+      for (let i = 0; i < 4; i += 1) {
+        await new Promise((r) => setTimeout(r, 0));
+      }
+
+      // Forward Tab skips both the disabled row and the tabindex="-1" host's shadow button, landing on afterBtn.
+      beforeBtn.focus();
+      beforeBtn.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true }));
+      restoringCe.focus();
+      expect(document.activeElement).toBe(afterBtn);
+      expect(negShadow.activeElement).toBeNull();
+
+      // Reverse Shift+Tab from afterBtn skips the tabindex="-1" host's shadow button and disabled row, landing on beforeBtn.
+      afterBtn.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Tab", shiftKey: true, bubbles: true, cancelable: true }),
+      );
+      restoringCe.focus();
+      expect(document.activeElement).toBe(beforeBtn);
+      expect(negShadow.activeElement).toBeNull();
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("a19.4: walks unflattened slot scopes respecting hidden/inert nested fallback slots and slot tabindex", async () => {
+    const Host = defineComponent({
+      setup() {
+        return () =>
+          h("div", [
+            h("button", { id: "a19-4-before", type: "button" }, "Before"),
+            h(
+              J3ListRow,
+              { title: "Locked row", disabled: true },
+              { leading: () => h("div", { id: "a19-4-slot" }) },
+            ),
+            h("button", { id: "a19-4-after", type: "button" }, "After"),
+          ]);
+      },
+    });
+    const wrapper = mount(Host, { attachTo: document.body });
+    try {
+      const beforeBtn = wrapper.get("#a19-4-before").element as HTMLButtonElement;
+      const afterBtn = wrapper.get("#a19-4-after").element as HTMLButtonElement;
+      const slot = wrapper.get("#a19-4-slot").element as HTMLElement;
+
+      const restoringCe = document.createElement("x-a19-4-rogue");
+      restoringCe.id = "a19-4-rogue";
+      restoringCe.setAttribute("tabindex", "0");
+      const origSetAttr = restoringCe.setAttribute.bind(restoringCe);
+      restoringCe.setAttribute = (name: string, value: string) => {
+        origSetAttr(name, value);
+        if (name === "tabindex" && value === "-1") {
+          origSetAttr("tabindex", "0");
+        }
+      };
+      slot.appendChild(restoringCe);
+
+      // 1. Nested fallback slots: hidden inner fallback slot, inert inner fallback slot, and cross-shadow hidden fallback slot.
+      const fallbackHost = document.createElement("x-a19-4-fallback");
+      const fallbackShadow = fallbackHost.attachShadow({ mode: "open" });
+
+      const directOuterSlot = document.createElement("slot");
+      directOuterSlot.name = "empty-direct";
+      const hiddenInnerSlot = document.createElement("slot");
+      hiddenInnerSlot.name = "empty-hidden";
+      hiddenInnerSlot.setAttribute("hidden", "");
+      const hiddenFallbackBtn = document.createElement("button");
+      hiddenFallbackBtn.id = "a19-4-hidden-fb-btn";
+      hiddenFallbackBtn.type = "button";
+      hiddenFallbackBtn.textContent = "Hidden fallback";
+      hiddenInnerSlot.appendChild(hiddenFallbackBtn);
+
+      const inertInnerSlot = document.createElement("slot");
+      inertInnerSlot.name = "empty-inert";
+      inertInnerSlot.setAttribute("inert", "");
+      const inertFallbackBtn = document.createElement("button");
+      inertFallbackBtn.id = "a19-4-inert-fb-btn";
+      inertFallbackBtn.type = "button";
+      inertFallbackBtn.textContent = "Inert fallback";
+      inertInnerSlot.appendChild(inertFallbackBtn);
+
+      directOuterSlot.append(hiddenInnerSlot, inertInnerSlot);
+
+      // Cross-shadow nested slot: outer hidden slot with fallback button assigned to an inner shadow root's slot.
+      const nestedInnerHost = document.createElement("x-a19-4-nested-inner");
+      const crossHiddenSlot = document.createElement("slot");
+      crossHiddenSlot.name = "empty-cross";
+      crossHiddenSlot.setAttribute("hidden", "");
+      const crossFallbackBtn = document.createElement("button");
+      crossFallbackBtn.id = "a19-4-cross-fb-btn";
+      crossFallbackBtn.type = "button";
+      crossFallbackBtn.textContent = "Cross-shadow hidden fallback";
+      crossHiddenSlot.appendChild(crossFallbackBtn);
+      nestedInnerHost.appendChild(crossHiddenSlot);
+      const nestedInnerShadow = nestedInnerHost.attachShadow({ mode: "open" });
+      const nestedInnerSlot = document.createElement("slot");
+      nestedInnerShadow.appendChild(nestedInnerSlot);
+
+      fallbackShadow.append(directOuterSlot, nestedInnerHost);
+
+      // 2. <slot tabindex="-1"> with both an assigned light-DOM button and a fallback button.
+      const negSlotHost = document.createElement("x-a19-4-neg-slot");
+      const negAssignedBtn = document.createElement("button");
+      negAssignedBtn.id = "a19-4-neg-assigned";
+      negAssignedBtn.type = "button";
+      negAssignedBtn.slot = "neg-assigned";
+      negAssignedBtn.textContent = "Negative slot assigned";
+      negSlotHost.appendChild(negAssignedBtn);
+
+      const negSlotShadow = negSlotHost.attachShadow({ mode: "open" });
+      const negAssignedSlot = document.createElement("slot");
+      negAssignedSlot.name = "neg-assigned";
+      negAssignedSlot.setAttribute("tabindex", "-1");
+
+      const negFallbackSlot = document.createElement("slot");
+      negFallbackSlot.name = "neg-fallback";
+      negFallbackSlot.setAttribute("tabindex", "-1");
+      const negFallbackBtn = document.createElement("button");
+      negFallbackBtn.id = "a19-4-neg-fallback";
+      negFallbackBtn.type = "button";
+      negFallbackBtn.textContent = "Negative slot fallback";
+      negFallbackSlot.appendChild(negFallbackBtn);
+
+      negSlotShadow.append(negAssignedSlot, negFallbackSlot);
+
+      afterBtn.before(fallbackHost, negSlotHost);
+
+      for (let i = 0; i < 4; i += 1) {
+        await new Promise((r) => setTimeout(r, 0));
+      }
+
+      // Forward Tab skips hidden/inert fallback slots and tabindex="-1" slots, landing directly on afterBtn.
+      beforeBtn.focus();
+      beforeBtn.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true }));
+      restoringCe.focus();
+      expect(document.activeElement).toBe(afterBtn);
+
+      // Reverse Shift+Tab from afterBtn skips all of them back to beforeBtn.
+      afterBtn.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Tab", shiftKey: true, bubbles: true, cancelable: true }),
+      );
+      restoringCe.focus();
+      expect(document.activeElement).toBe(beforeBtn);
+
+      // 3. <slot tabindex="1"> positive tab order precedes shadow-root tabindex="0" siblings.
+      const posSlotHost = document.createElement("x-a19-4-pos-slot");
+      const posAssignedBtn = document.createElement("button");
+      posAssignedBtn.id = "a19-4-pos-assigned";
+      posAssignedBtn.type = "button";
+      posAssignedBtn.slot = "pos";
+      posAssignedBtn.textContent = "Positive slot button";
+      posSlotHost.appendChild(posAssignedBtn);
+
+      const posSlotShadow = posSlotHost.attachShadow({ mode: "open" });
+      const shadowZeroBtn = document.createElement("button");
+      shadowZeroBtn.id = "a19-4-shadow-zero";
+      shadowZeroBtn.type = "button";
+      shadowZeroBtn.textContent = "Shadow zero";
+      const posSlot = document.createElement("slot");
+      posSlot.name = "pos";
+      posSlot.setAttribute("tabindex", "1");
+      posSlotShadow.append(shadowZeroBtn, posSlot);
+
+      afterBtn.before(posSlotHost);
+
+      // Forward Tab lands on posAssignedBtn (from <slot tabindex="1">) BEFORE shadowZeroBtn!
+      beforeBtn.focus();
+      beforeBtn.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true }));
+      restoringCe.focus();
+      expect(document.activeElement).toBe(posAssignedBtn);
+
+      // Reverse Shift+Tab from posAssignedBtn skips back over the disabled row to beforeBtn.
+      posAssignedBtn.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Tab", shiftKey: true, bubbles: true, cancelable: true, composed: true }),
+      );
+      restoringCe.focus();
+      expect(document.activeElement).toBe(beforeBtn);
+    } finally {
+      wrapper.unmount();
+    }
+  });
 });
