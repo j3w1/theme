@@ -8,7 +8,6 @@ import { isMenuDivider, normalizeMenuItem } from "../src/metadata/menu";
 import { isExternal as isExternalUrl, linkAttrs, safeUrl } from "../src/primitives/url";
 import { popupPlacementAnchorKey } from "../src/primitives/popup";
 import { readFileSync } from "node:fs";
-import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
