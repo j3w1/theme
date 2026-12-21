@@ -10,6 +10,7 @@
   }
 
   .j3-doc-gallery-toolbar {
+    --_j3-slot: 34px;
     display: flex;
     align-items: flex-end;
     gap: var(--v5-size-space-8);
@@ -19,6 +20,16 @@
   .j3-doc-gallery-toolbar > .j3-search-field {
     flex: 1 1 200px;
     min-width: 0;
+  }
+
+  .j3-doc-gallery-toolbar > .j3-select {
+    display: grid;
+    grid-template-rows: auto var(--_j3-slot);
+    align-items: center;
+  }
+
+  .j3-doc-gallery-toolbar > .j3-segmented {
+    margin-block: calc((var(--_j3-slot) - 24px) / 2);
   }
 
   .j3-doc-gallery-bulk {
@@ -61,5 +72,10 @@
     flex-wrap: wrap;
     font-size: var(--v5-type-font-caption);
     color: var(--color-v5-subtle);
+  }
+
+  .j3-doc-gallery-foot > small {
+    font-size: var(--v5-type-font-caption);
+    line-height: calc(1.230769rem * 0.8125);
   }
 }

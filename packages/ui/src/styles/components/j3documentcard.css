@@ -150,6 +150,7 @@
 
   .j3-doc-card-revision > small {
     font-size: var(--v5-type-font-caption);
+    line-height: calc(1.230769rem * 0.8125);
     color: var(--color-v5-subtle);
     overflow-wrap: anywhere;
   }

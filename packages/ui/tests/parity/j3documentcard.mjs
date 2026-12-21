@@ -23,7 +23,7 @@ const docThumbPdf = svgUri(320, 200, `
 
 const docThumbReceipt = svgUri(320, 200, `
   <rect width="320" height="200" fill="#0d0707"/>
-  <rect x="26" y="14" width="268" height="172" fill="#140b0b" stroke="#482b2b"/>
+  <rect x="26" y="14" width="268" height="172" fill="#0d0707" stroke="#482b2b"/>
   <rect x="40" y="28" width="110" height="7" fill="#f4eeee"/>
   <rect x="40" y="44" width="240" height="1" fill="#241414"/>
   <g fill="#241414">
