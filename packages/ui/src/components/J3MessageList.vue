@@ -4,9 +4,7 @@ import {
   getCurrentInstance,
   nextTick,
   onBeforeUnmount,
-  onBeforeUpdate,
   onMounted,
-  onUpdated,
   provide,
   ref,
   toRaw,
@@ -466,6 +464,9 @@ function setRowPartRef(rowKey: string, part: RowPart, el: Element | ComponentPub
   const existing = rowElements.get(rowKey);
   const prevEl = existing?.[part];
   if (prevEl && prevEl !== htmlEl) {
+    if (part === "slot") {
+      refreshRowPresentation(rowKey, prevEl, true);
+    }
     unobserveElement(prevEl);
     elementToRowKey.delete(prevEl);
     if (existing) {
@@ -486,6 +487,8 @@ function setRowPartRef(rowKey: string, part: RowPart, el: Element | ComponentPub
     observeElement(htmlEl);
     if ((part === "day" || part === "unread") && prevEl !== htmlEl) {
       dirtyRowKeys.add(rowKey);
+    } else if (part === "slot") {
+      refreshRowPresentation(rowKey, htmlEl, false);
     }
   } else {
     rowRefCallbacks.delete(`${part}:${rowKey}`);
@@ -555,63 +558,64 @@ function inspectSlotPresentation(
   return { hasBuiltInBubble, hasMediaCardGap, isMediaOnlyCard, senderEl, cardEl };
 }
 
-// a18.3: refresh cached bubble/card presentation on slot updates even when messages, unread, and box size are unchanged.
+// a18.3, a20.1: refresh cached bubble/card presentation on slot ref updates and before eviction even when messages, unread, and box size are unchanged.
+function refreshRowPresentation(rowKey: string, slotEl: HTMLElement, beforeUpdate: boolean): void {
+  const cached = measuredHeights.get(rowKey);
+  if (!cached) return;
+  const row = beforeUpdate ? undefined : rowByKeyMap.value.get(rowKey);
+  if (!beforeUpdate && (!row || hasStaleChrome(row, cached))) return;
+  const { hasBuiltInBubble, hasMediaCardGap, isMediaOnlyCard, senderEl, cardEl } = inspectSlotPresentation(
+    slotEl,
+    beforeUpdate ? cached.hasMediaCardGap : row!.hasMedia,
+    beforeUpdate ? cached.isMediaOnlyCard : row!.isMediaOnly,
+  );
+  const presentationChanged =
+    cached.hasBuiltInBubble !== hasBuiltInBubble ||
+    cached.hasMediaCardGap !== hasMediaCardGap ||
+    cached.isMediaOnlyCard !== isMediaOnlyCard;
+  const domHasSenderHeader = beforeUpdate ? cached.hasSenderHeader : row!.hasSenderHeader;
+  let nextSenderHeader: number | null;
+  if (domHasSenderHeader) {
+    if (senderEl) {
+      if (!presentationChanged && cached.senderHeader != null && cached.senderHeader > 0) {
+        nextSenderHeader = cached.senderHeader;
+      } else {
+        const senderElHeight = outerHeight(senderEl);
+        if (senderElHeight > 0) {
+          const rawRowGap = cardEl ? parseFloat(getComputedStyle(cardEl).rowGap) : NaN;
+          const measuredCardGap = Number.isFinite(rawRowGap)
+            ? rawRowGap
+            : hasMediaCardGap
+              ? MESSAGE_MEDIA_SENDER_GAP
+              : 0;
+          nextSenderHeader = senderElHeight + measuredCardGap;
+        } else {
+          nextSenderHeader = null;
+        }
+      }
+    } else {
+      nextSenderHeader = 0;
+    }
+  } else if (!hasBuiltInBubble) {
+    nextSenderHeader = 0;
+  } else {
+    nextSenderHeader = presentationChanged ? null : cached.senderHeader;
+  }
+  if (presentationChanged || cached.senderHeader !== nextSenderHeader) {
+    measuredHeights.set(rowKey, {
+      ...cached,
+      senderHeader: nextSenderHeader,
+      hasBuiltInBubble,
+      hasMediaCardGap,
+      isMediaOnlyCard,
+    });
+  }
+}
+
 function syncMountedRowPresentations(beforeUpdate: boolean): void {
   if (!rowElements.size || !measuredHeights.size) return;
-  const byKey = rowByKeyMap.value;
   for (const [rowKey, parts] of rowElements) {
-    if (!parts.slot) continue;
-    const cached = measuredHeights.get(rowKey);
-    if (!cached) continue;
-    const row = byKey.get(rowKey);
-    if (!row) continue;
-    if (!beforeUpdate && hasStaleChrome(row, cached)) continue;
-    const { hasBuiltInBubble, hasMediaCardGap, isMediaOnlyCard, senderEl, cardEl } = inspectSlotPresentation(
-      parts.slot,
-      beforeUpdate ? cached.hasMediaCardGap : row.hasMedia,
-      beforeUpdate ? cached.isMediaOnlyCard : row.isMediaOnly,
-    );
-    const presentationChanged =
-      cached.hasBuiltInBubble !== hasBuiltInBubble ||
-      cached.hasMediaCardGap !== hasMediaCardGap ||
-      cached.isMediaOnlyCard !== isMediaOnlyCard;
-    const domHasSenderHeader = beforeUpdate ? cached.hasSenderHeader : row.hasSenderHeader;
-    let nextSenderHeader: number | null;
-    if (domHasSenderHeader) {
-      if (senderEl) {
-        if (!presentationChanged && cached.senderHeader != null && cached.senderHeader > 0) {
-          nextSenderHeader = cached.senderHeader;
-        } else {
-          const senderElHeight = outerHeight(senderEl);
-          if (senderElHeight > 0) {
-            const rawRowGap = cardEl ? parseFloat(getComputedStyle(cardEl).rowGap) : NaN;
-            const measuredCardGap = Number.isFinite(rawRowGap)
-              ? rawRowGap
-              : hasMediaCardGap
-                ? MESSAGE_MEDIA_SENDER_GAP
-                : 0;
-            nextSenderHeader = senderElHeight + measuredCardGap;
-          } else {
-            nextSenderHeader = null;
-          }
-        }
-      } else {
-        nextSenderHeader = 0;
-      }
-    } else if (!hasBuiltInBubble) {
-      nextSenderHeader = 0;
-    } else {
-      nextSenderHeader = presentationChanged ? null : cached.senderHeader;
-    }
-    if (presentationChanged || cached.senderHeader !== nextSenderHeader) {
-      measuredHeights.set(rowKey, {
-        ...cached,
-        senderHeader: nextSenderHeader,
-        hasBuiltInBubble,
-        hasMediaCardGap,
-        isMediaOnlyCard,
-      });
-    }
+    if (parts.slot) refreshRowPresentation(rowKey, parts.slot, beforeUpdate);
   }
 }
 
@@ -1093,6 +1097,7 @@ function onViewportScroll(): void {
   pendingChromeAnchor = null;
   pendingKeyReleaseScrollToEnd = false;
   if (rows.value.length > 0) pendingSavedAnchor = null;
+  syncMountedRowPresentations(true);
   below.value = viewportEl.scrollHeight - viewportEl.scrollTop - viewportEl.clientHeight > 40;
   if (viewportEl.clientHeight > 0) viewportHeightRef.value = viewportEl.clientHeight;
   captureAnchor();
@@ -1252,13 +1257,13 @@ onMounted(() => {
   });
 });
 
-onBeforeUpdate(() => {
-  syncMountedRowPresentations(true);
-});
-
-onUpdated(() => {
-  syncMountedRowPresentations(false);
-});
+watch(
+  renderedRows,
+  () => {
+    syncMountedRowPresentations(true);
+  },
+  { flush: "pre" },
+);
 
 onBeforeUnmount(() => {
   invalidatePendingScroll();
@@ -1374,6 +1379,7 @@ watch(
   (nextRows) => {
     // a14.1: reconcile scrollKey changes first so a same-render scrollKey + messages update never restores the old key.
     reconcileScrollKeyChange();
+    syncMountedRowPresentations(true);
 
     const prevRows = previousRows;
     const prevKeys = prevRows.map(r => r.rowKey);
