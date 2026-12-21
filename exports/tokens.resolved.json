@@ -10601,6 +10601,30 @@
             "decisionIds": []
           }
         },
+        "color.v5.tool-frame": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1216,
+              0.0706,
+              0.0706
+            ],
+            "alpha": 1,
+            "hex": "#1f1212"
+          },
+          "css": "#1f1212",
+          "aliasOf": null,
+          "description": "Theme 5.0 colour role tool-frame (#1f1212): decorative 1 px outer frame border on compact tool bars such as J3EditorSearch and J3Toolbar on color.v5.canvas (D-075).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-075",
+          "eligibility": {
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
+          }
+        },
         "color.v5.device-bezel": {
           "type": "color",
           "value": {
@@ -25982,6 +26006,30 @@
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-074",
+          "eligibility": {
+            "action": "historical-only",
+            "reason": "Historical fidelity only; preserve all documented limitations and deprecations.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.tool-frame": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1216,
+              0.0706,
+              0.0706
+            ],
+            "alpha": 1,
+            "hex": "#1f1212"
+          },
+          "css": "#1f1212",
+          "aliasOf": null,
+          "description": "Theme 5.0 colour role tool-frame (#1f1212): decorative 1 px outer frame border on compact tool bars such as J3EditorSearch and J3Toolbar on color.v5.canvas (D-075).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-075",
           "eligibility": {
             "action": "historical-only",
             "reason": "Historical fidelity only; preserve all documented limitations and deprecations.",
@@ -41445,6 +41493,30 @@
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-074",
+          "eligibility": {
+            "action": "blocked",
+            "reason": "Proposed profile: preview only, not downstream delivery.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.tool-frame": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1216,
+              0.0706,
+              0.0706
+            ],
+            "alpha": 1,
+            "hex": "#1f1212"
+          },
+          "css": "#1f1212",
+          "aliasOf": null,
+          "description": "Theme 5.0 colour role tool-frame (#1f1212): decorative 1 px outer frame border on compact tool bars such as J3EditorSearch and J3Toolbar on color.v5.canvas (D-075).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-075",
           "eligibility": {
             "action": "blocked",
             "reason": "Proposed profile: preview only, not downstream delivery.",

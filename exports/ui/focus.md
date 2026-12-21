@@ -142,6 +142,21 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3Code | An inline copyable code chip | 1 px solid v5 focus red, 2 px outside its edge |
 | J3DiffView | Its scroll area's viewport, when the diff scrolls (tabindex 0) | J3ScrollArea's ring |
 | J3Terminal | Its scroll area's viewport, when the terminal scrolls (tabindex 0) | J3ScrollArea's ring |
+| J3CodeEditor | The Copy source button in the toolbar | J3Button's ring |
+| J3CodeEditor | Its scroll area's viewport, when the source scrolls (tabindex 0) | J3ScrollArea's ring |
+| J3CodeEditor | The editable source textarea | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
+| J3CodeEditor | The Find toggle button in the toolbar | J3Button's ring |
+| J3EditorSearch | The Find input | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
+| J3EditorSearch | The Match case option button | J3Button's ring |
+| J3EditorSearch | The Whole words option button | J3Button's ring |
+| J3EditorSearch | The Regular expression option button | J3Button's ring |
+| J3EditorSearch | The Previous match button | J3Button's ring |
+| J3EditorSearch | The Next match button | J3Button's ring |
+| J3EditorSearch | The Close search button | J3Button's ring |
+| J3EditorSearch | The Replace input | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
+| J3EditorSearch | The Replace button | J3Button's ring |
+| J3EditorSearch | The Replace all button | J3Button's ring |
+| J3EditorSearch | The Replace disclosure toggle | 1 px solid v5 focus red, 1 px inside its edge |
 | J3LogViewer | The filter search input | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
 | J3LogViewer | The Follow tail switch | 1 px solid v5 focus red, 2 px outside its edge |
 | J3LogViewer | The log window viewport, when the list scrolls (tabindex 0) | J3ScrollArea's ring |
