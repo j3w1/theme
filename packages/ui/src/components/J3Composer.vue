@@ -102,13 +102,19 @@ function onKeydown(event: KeyboardEvent): void {
   }
 }
 
+const stateAttr = computed<Record<string, string>>(() => {
+  const out: Record<string, string> = {};
+  if (props.state) out["data-state"] = props.state;
+  return out;
+});
+
 defineExpose({ focus: () => area.value?.focus() });
 </script>
 
 <template>
   <div
+    v-bind="stateAttr"
     :class="['j3-composer', { 'j3-composer--disabled': disabled }]"
-    :data-state="state || undefined"
     data-j3-cmp="J3Composer"
     :data-j3-selectable="String(selectable)"
   >
