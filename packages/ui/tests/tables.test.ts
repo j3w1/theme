@@ -12,12 +12,17 @@ import UI, {
   type J3TableSort,
 } from "../src/index";
 import {
+  computeTableWindow,
+  DATA_TABLE_WINDOW,
   isTableMoneyCell,
   paginationTokens,
   resolveTableMoneyKind,
   TABLE_NEUTRAL_MONEY_KINDS,
   tableColumnKey,
   tableFillIndex,
+  tableRowIndexOffset,
+  tableWindowOverscan,
+  tableWindowRowHeight,
 } from "../src/metadata/tables";
 import {
   filterTableRows,
@@ -1099,6 +1104,279 @@ describe("J3DataTable", () => {
     } finally {
       wrapper.unmount();
     }
+  });
+});
+
+describe("J3DataTable row windowing (A57 pattern)", () => {
+  const manyColumns: J3TableColumn[] = [
+    { key: "id", label: "Order" },
+    { key: "supplier", label: "Supplier", fill: true },
+    { key: "items", label: "Items", numeric: true },
+  ];
+
+  function makeRows(count: number): J3TableRow[] {
+    const out: J3TableRow[] = new Array(count);
+    for (let i = 0; i < count; i += 1) {
+      out[i] = {
+        id: `ORD-${String(i + 1).padStart(5, "0")}`,
+        supplier: `Supplier ${i + 1}`,
+        items: (i * 7) % 1000,
+        disabled: i === 2,
+      };
+    }
+    return out;
+  }
+
+  it("computes pure table window ranges, spacers, overscan, clamping and index scroll offsets", () => {
+    expect(tableWindowRowHeight(undefined)).toBe(DATA_TABLE_WINDOW.rowHeight);
+    expect(tableWindowRowHeight(-10)).toBe(DATA_TABLE_WINDOW.rowHeight);
+    expect(tableWindowRowHeight(Number.NaN, 36)).toBe(36);
+    expect(tableWindowRowHeight(42)).toBe(42);
+    expect(tableWindowOverscan(undefined)).toBe(DATA_TABLE_WINDOW.overscan);
+    expect(tableWindowOverscan(-1)).toBe(DATA_TABLE_WINDOW.overscan);
+    expect(tableWindowOverscan(0)).toBe(0);
+    expect(tableWindowOverscan(6.9)).toBe(6);
+
+    // Zero and single-row boundary cases.
+    expect(computeTableWindow({ count: 0, rowHeight: 30, overscan: 4, offset: 0, viewport: 360 })).toEqual({
+      start: 0,
+      end: 0,
+      topSpacer: 0,
+      bottomSpacer: 0,
+      totalHeight: 0,
+    });
+    expect(computeTableWindow({ count: 1, rowHeight: 30, overscan: 4, offset: 0, viewport: 360 })).toEqual({
+      start: 0,
+      end: 1,
+      topSpacer: 0,
+      bottomSpacer: 0,
+      totalHeight: 30,
+    });
+
+    // 10,000 rows: top, middle, bottom, negative offset and shrunk-list stale offset clamping.
+    const base = { count: 10_000, rowHeight: 30, overscan: 4, viewport: 300 };
+    expect(computeTableWindow({ ...base, offset: 0 })).toEqual({
+      start: 0,
+      end: 14,
+      topSpacer: 0,
+      bottomSpacer: 9986 * 30,
+      totalHeight: 300_000,
+    });
+    expect(computeTableWindow({ ...base, offset: -120 })).toEqual({
+      start: 0,
+      end: 14,
+      topSpacer: 0,
+      bottomSpacer: 9986 * 30,
+      totalHeight: 300_000,
+    });
+    expect(computeTableWindow({ ...base, offset: 5000 * 30 })).toEqual({
+      start: 4996,
+      end: 5014,
+      topSpacer: 4996 * 30,
+      bottomSpacer: 4986 * 30,
+      totalHeight: 300_000,
+    });
+    expect(computeTableWindow({ ...base, offset: 999_999 })).toEqual({
+      start: 9986,
+      end: 10_000,
+      topSpacer: 9986 * 30,
+      bottomSpacer: 0,
+      totalHeight: 300_000,
+    });
+    expect(computeTableWindow({ ...base, overscan: 0, offset: 100 * 30 })).toEqual({
+      start: 100,
+      end: 110,
+      topSpacer: 3000,
+      bottomSpacer: 9890 * 30,
+      totalHeight: 300_000,
+    });
+
+    // Dynamic row count shrink clamps spacers cleanly.
+    const shrunk = computeTableWindow({ count: 5, rowHeight: 30, overscan: 4, offset: 150_000, viewport: 300 });
+    expect(shrunk).toEqual({ start: 0, end: 5, topSpacer: 0, bottomSpacer: 0, totalHeight: 150 });
+
+    // Index scroll offsets for all alignments and out-of-range clamps.
+    const offsetBase = { count: 10_000, rowHeight: 30, offset: 3000, viewport: 300 };
+    expect(tableRowIndexOffset(0, "start", offsetBase)).toBe(0);
+    expect(tableRowIndexOffset(-5, "start", offsetBase)).toBe(0);
+    expect(tableRowIndexOffset(5000, "start", offsetBase)).toBe(150_000);
+    expect(tableRowIndexOffset(5000, "end", offsetBase)).toBe(5000 * 30 + 30 - 300);
+    expect(tableRowIndexOffset(5000, "center", offsetBase)).toBe(5000 * 30 - (300 - 30) / 2);
+    expect(tableRowIndexOffset(105, "nearest", offsetBase)).toBe(3000); // already in [3000, 3300]
+    expect(tableRowIndexOffset(50, "nearest", offsetBase)).toBe(1500); // above viewport -> align start
+    expect(tableRowIndexOffset(120, "nearest", offsetBase)).toBe(120 * 30 + 30 - 300); // below viewport -> align end
+    expect(tableRowIndexOffset(99_999, "end", offsetBase)).toBe(10_000 * 30 - 300);
+    expect(tableRowIndexOffset(5, "start", { ...offsetBase, count: 0 })).toBe(0);
+  });
+
+  it("keeps <= 200 rows, small-page tables and virtual=false on the non-windowed J3Table path", () => {
+    const atThreshold = withProvider(() =>
+      h(J3DataTable, { label: "Threshold", columns: manyColumns, rows: makeRows(200) }),
+    );
+    expect(atThreshold.find(".j3-data-table-window").exists()).toBe(false);
+    expect(atThreshold.findAll("tbody tr")).toHaveLength(200);
+
+    const paginated = withProvider(() =>
+      h(J3DataTable, { label: "Paged", columns: manyColumns, rows: makeRows(1000), pageSize: 25 }),
+    );
+    expect(paginated.find(".j3-data-table-window").exists()).toBe(false);
+    expect(paginated.findAll("tbody tr")).toHaveLength(25);
+
+    const optedOut = withProvider(() =>
+      h(J3DataTable, { label: "OptOut", columns: manyColumns, rows: makeRows(250), virtual: false }),
+    );
+    expect(optedOut.find(".j3-data-table-window").exists()).toBe(false);
+    expect(optedOut.findAll("tbody tr")).toHaveLength(250);
+  });
+
+  it("windows 10,000 rows with bounded DOM, logical zebra parity, and preserves selection across scroll/sort/filter", async () => {
+    const selected = ref<Array<string | number>>([]);
+    const dtRef = ref<InstanceType<typeof J3DataTable> | null>(null);
+    const tenThousand = makeRows(10_000);
+
+    const wrapper = mount(defineComponent({
+      setup() {
+        return () => h(J3Provider, null, () =>
+          h(J3DataTable, {
+            ref: dtRef,
+            label: "Ten thousand orders",
+            columns: manyColumns,
+            rows: tenThousand,
+            selectRows: true,
+            filterable: true,
+            showNumbers: true,
+            height: 360,
+            rowHeight: 36,
+            overscan: 4,
+            selected: selected.value,
+            "onUpdate:selected": (next: Array<string | number>) => { selected.value = next; },
+          }),
+        );
+      },
+    }), { attachTo: document.body });
+
+    try {
+      expect(wrapper.find(".j3-data-table-window").exists()).toBe(true);
+      const table = wrapper.find("table.j3-data-table-windowed");
+      expect(table.attributes("aria-rowcount")).toBe("10001");
+      expect(table.attributes("data-zebra")).toBe("true");
+
+      const initialDataRows = wrapper.findAll("tbody tr.j3-data-table-row");
+      expect(initialDataRows.length).toBeGreaterThan(0);
+      expect(initialDataRows.length).toBeLessThan(30);
+      expect(initialDataRows[0]!.attributes("aria-rowindex")).toBe("2");
+      expect(initialDataRows[0]!.classes()).not.toContain("j3-data-table-row--even");
+      expect(initialDataRows[1]!.classes()).toContain("j3-data-table-row--even");
+
+      // Select first row (ORD-00001) at the top.
+      await initialDataRows[0]!.find("button.j3-checkbox-control").trigger("click");
+      await nextTick();
+      expect(selected.value).toEqual(["ORD-00001"]);
+
+      // Scroll to row 5,000 (logical index 4999) via scrollToIndex.
+      dtRef.value?.scrollToIndex(4999, "start");
+      await nextTick();
+
+      const midRows = wrapper.findAll("tbody tr.j3-data-table-row");
+      expect(midRows.length).toBeLessThan(30);
+      expect(wrapper.find("tr.j3-data-table-spacer--top").exists()).toBe(true);
+      expect(wrapper.find("tr.j3-data-table-spacer--bottom").exists()).toBe(true);
+      const row5000 = wrapper.find('tbody tr.j3-data-table-row[data-row-index="4999"]');
+      expect(row5000.exists()).toBe(true);
+      expect(row5000.attributes("aria-rowindex")).toBe("5001");
+      expect(row5000.text()).toContain("ORD-05000");
+      // Logical index 4999 is odd -> zebra even class regardless of start index parity.
+      expect(row5000.classes()).toContain("j3-data-table-row--even");
+      const row5001 = wrapper.find('tbody tr.j3-data-table-row[data-row-index="5000"]');
+      expect(row5001.classes()).not.toContain("j3-data-table-row--even");
+
+      // Select row 5,000 while row 1 is scrolled out of the DOM window.
+      await row5000.find("button.j3-checkbox-control").trigger("click");
+      await nextTick();
+      expect(selected.value).toEqual(["ORD-00001", "ORD-05000"]);
+      expect(wrapper.find(".j3-data-table-bulk-count").text()).toBe("2 selected items");
+
+      // Scroll back to top: ORD-00001 is still selected.
+      dtRef.value?.scrollToIndex(0, "start");
+      await nextTick();
+      const topRow = wrapper.find('tbody tr.j3-data-table-row[data-row-index="0"]');
+      expect(topRow.attributes("aria-selected")).toBe("true");
+      expect(topRow.find("button.j3-checkbox-control").attributes("aria-checked")).toBe("true");
+
+      // Scroll down again, then filter down to 1 row: scroll resets to 0 and shell stays mounted.
+      dtRef.value?.scrollToIndex(5000, "start");
+      await nextTick();
+      const searchInput = wrapper.find(".j3-search-field input");
+      await searchInput.setValue("ORD-05000");
+      await nextTick();
+      expect(wrapper.find(".j3-data-table-window").exists()).toBe(true);
+      expect(wrapper.findAll("tbody tr.j3-data-table-row")).toHaveLength(1);
+      expect(wrapper.find("tbody tr.j3-data-table-row").text()).toContain("ORD-05000");
+      expect(wrapper.find("table.j3-data-table-windowed").attributes("data-zebra")).toBeUndefined();
+
+      // Clear filter, scroll down, and sort descending: scroll resets cleanly to top and ORD-10000 appears first.
+      await searchInput.setValue("");
+      await nextTick();
+      dtRef.value?.scrollToIndex(3000, "start");
+      await nextTick();
+      const sortBtn = wrapper.find("thead th button.j3-table-sort-btn");
+      await sortBtn.trigger("click"); // asc
+      await sortBtn.trigger("click"); // desc
+      await nextTick();
+      expect(wrapper.find('tbody tr.j3-data-table-row[data-row-index="0"]').text()).toContain("ORD-10000");
+
+      // Keyboard navigation: End jumps focus to row 9,999, Home returns to row 0, and disabled row 2 is skipped.
+      const firstCheckbox = wrapper.find('tbody tr.j3-data-table-row[data-row-index="0"] button.j3-checkbox-control');
+      (firstCheckbox.element as HTMLButtonElement).focus();
+      await firstCheckbox.trigger("keydown", { key: "End" });
+      await nextTick();
+      const lastRow = wrapper.find('tbody tr.j3-data-table-row[data-row-index="9999"]');
+      expect(lastRow.exists()).toBe(true);
+      expect(document.activeElement).toBe(lastRow.find("button.j3-checkbox-control").element);
+
+      await lastRow.find("button.j3-checkbox-control").trigger("keydown", { key: "Home" });
+      await nextTick();
+      expect(document.activeElement).toBe(
+        wrapper.find('tbody tr.j3-data-table-row[data-row-index="0"] button.j3-checkbox-control').element,
+      );
+
+      // Scrolling a focused row out of view keeps it pinned in the DOM so focus does not drop to body.
+      dtRef.value?.scrollToIndex(5000, "start");
+      await nextTick();
+      const pinnedRow = wrapper.find("tbody tr.j3-data-table-row--pinned");
+      expect(pinnedRow.exists()).toBe(true);
+      expect(document.activeElement).toBe(pinnedRow.find("button.j3-checkbox-control").element);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("renders a bounded initial window during SSR for a 10,000-row J3DataTable", async () => {
+    const tenThousand = makeRows(10_000);
+    const app = createSSRApp({
+      render() {
+        return h(J3Provider, null, () =>
+          h(J3DataTable, {
+            label: "SSR 10k orders",
+            columns: manyColumns,
+            rows: tenThousand,
+            selectRows: true,
+            height: 360,
+          }),
+        );
+      },
+    }).use(UI);
+
+    const html = await renderToString(app);
+    expect(html).toContain('aria-rowcount="10001"');
+    expect(html).toContain("j3-data-table-window");
+    const renderedRows = html.match(/class="j3-data-table-row\b/g) ?? [];
+    expect(renderedRows.length).toBeGreaterThan(0);
+    expect(renderedRows.length).toBeLessThan(30);
+    expect(html).toContain("ORD-00001");
+    expect(html).not.toContain("ORD-05000");
+    const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]!);
+    expect(new Set(ids).size).toBe(ids.length);
   });
 });
 

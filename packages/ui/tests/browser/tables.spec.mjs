@@ -338,7 +338,11 @@ test("J3Table, J3DataTable and J3FilterBar hydrate from SSR markup with zero mis
 
   await page.goto("/tests/browser/harness.html");
   await page.evaluate(() => import("/tests/browser/tables-ssr.ts").then(() => undefined));
-  await expect(page.locator("#tables-ssr .j3-data-table")).toBeVisible();
+  await expect(page.locator("#tables-ssr .j3-data-table").first()).toBeVisible();
+  await expect(page.locator("#ssr-windowed-datatable .j3-data-table-window")).toBeVisible();
+  const ssrWindowedRowCount = await page.locator("#ssr-windowed-datatable tbody tr.j3-data-table-row").count();
+  expect(ssrWindowedRowCount).toBeGreaterThan(0);
+  expect(ssrWindowedRowCount).toBeLessThan(40);
   await page.evaluate(() => window.hydrate());
   expect(await page.evaluate(() => window.ssrHydrated)).toBe(true);
   expect(warnings.filter((line) => /hydrat|mismatch|error/i.test(line))).toEqual([]);
@@ -380,5 +384,145 @@ test("J3Table, J3DataTable and J3FilterBar reflow at 1440, 412 and 320 px and 20
     } finally {
       await ctx.close();
     }
+  }
+});
+
+test("J3DataTable windows 10,000 rows with bounded DOM, sticky thead, logical zebra, cross-window selection, keyboard nav and zero overflow", verification({
+  component: "j3datatable",
+  category: "rendering",
+  states: ["windowed-10000", "sticky-header", "selected-across-window", "keyboard-nav", "reflow"],
+  variants: ["datatable-windowed"],
+  note: "Chromium A57 table-row windowing on a 10,000-row J3DataTable: bounded tbody tr count (< 80), sticky thead remaining visible during vertical scroll, updating aria-rowindex and logical zebra parity without flicker, selection preserved across top and row ~5,000, keyboard navigation (ArrowDown/PageDown/End/Home) and pinned focus across scroll, plus zero horizontal document overflow at 1440 px and 412 px. No manual screen reader claim.",
+}), async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const root = await fixture(page);
+  const host = root.locator("#datatable-windowed-host");
+  const table = host.locator("table.j3-data-table-windowed");
+  const viewport = host.locator(".j3-data-table-window > .j3-scroll-area-viewport");
+  const thead = table.locator("thead");
+
+  await expect(table).toBeVisible();
+  await expect(table).toHaveAttribute("aria-rowcount", "10001");
+
+  // 1. Strictly bounded tbody tr count (including any spacers): < 80, NOT 10,000.
+  const initialTrCount = await table.locator("tbody > tr").count();
+  expect(initialTrCount).toBeGreaterThan(5);
+  expect(initialTrCount).toBeLessThan(80);
+
+  const zebraColor = await resolvedColor(page, "var(--color-v5-zebra)");
+  const canvasColor = await resolvedColor(page, "var(--color-v5-canvas)");
+  const selectedColor = await resolvedColor(page, "var(--color-v5-selected)");
+
+  // Select rows 0 and 1 near the top.
+  const row0 = table.locator('tbody tr.j3-data-table-row[data-row-index="0"]');
+  const row1 = table.locator('tbody tr.j3-data-table-row[data-row-index="1"]');
+  await expect(row0).toHaveAttribute("aria-rowindex", "2");
+  await expect(row1).toHaveAttribute("aria-rowindex", "3");
+  await expect(row1).toHaveCSS("background-color", zebraColor);
+
+  await row0.locator("button.j3-checkbox-control").click();
+  await row1.locator("button.j3-checkbox-control").click();
+  await expect(row0).toHaveAttribute("aria-selected", "true");
+  await expect(row1).toHaveAttribute("aria-selected", "true");
+  await expect(row1).toHaveCSS("background-color", selectedColor);
+  await expect(host.locator(".j3-data-table-bulk-count")).toHaveText("2 selected items");
+
+  // 2. Scroll down to row ~5,000 and verify bounded DOM, updated aria-rowindex/text, sticky thead, and zebra parity.
+  const rowHeight = await row0.evaluate((el) => el.getBoundingClientRect().height);
+  expect(rowHeight).toBeGreaterThan(20);
+  await viewport.evaluate((el, top) => {
+    el.scrollTop = top;
+    el.dispatchEvent(new Event("scroll"));
+  }, Math.round(4999 * rowHeight));
+
+  const row5000 = table.locator('tbody tr.j3-data-table-row[data-row-index="4999"]');
+  await expect(row5000).toBeVisible();
+  await expect(row5000).toHaveAttribute("aria-rowindex", "5001");
+  await expect(row5000).toContainText("W-05000");
+
+  const midTrCount = await table.locator("tbody > tr").count();
+  expect(midTrCount).toBeGreaterThan(5);
+  expect(midTrCount).toBeLessThan(80);
+
+  // Sticky thead stays pinned at the top of the scroll viewport and visible.
+  await expect(thead).toBeVisible();
+  const stickyMetrics = await page.evaluate(() => {
+    const vp = document.querySelector("#datatable-windowed-host .j3-data-table-window > .j3-scroll-area-viewport");
+    const th = document.querySelector("#datatable-windowed-host table.j3-data-table-windowed thead");
+    if (!vp || !th) return null;
+    return {
+      scrollTop: vp.scrollTop,
+      vpTop: vp.getBoundingClientRect().top,
+      headTop: th.getBoundingClientRect().top,
+      headHeight: th.getBoundingClientRect().height,
+    };
+  });
+  expect(stickyMetrics).not.toBeNull();
+  expect(stickyMetrics.scrollTop).toBeGreaterThan(50_000);
+  expect(Math.abs(stickyMetrics.headTop - stickyMetrics.vpTop)).toBeLessThanOrEqual(1.5);
+  expect(stickyMetrics.headHeight).toBeGreaterThan(20);
+
+  // Move pointer away from the table so hover fill does not mask rest zebra/canvas colours after scrolling.
+  await page.mouse.move(0, 0);
+
+  // Logical zebra parity: index 4999 (odd -> even zebra row) vs index 5000 (even -> canvas row).
+  const row5001 = table.locator('tbody tr.j3-data-table-row[data-row-index="5000"]');
+  await expect(row5000).toHaveCSS("background-color", zebraColor);
+  await expect(row5001).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(row5001.locator("td").first()).toHaveCSS("background-color", canvasColor);
+
+  // 3. Select row 5,000, scroll back to top, and verify ALL 3 selections remain intact.
+  await row5000.locator("button.j3-checkbox-control").click();
+  await expect(row5000).toHaveAttribute("aria-selected", "true");
+  await expect(host.locator(".j3-data-table-bulk-count")).toHaveText("3 selected items");
+
+  await viewport.evaluate((el) => {
+    el.scrollTop = 0;
+    el.dispatchEvent(new Event("scroll"));
+  });
+  await expect(row0).toBeVisible();
+  await expect(row0).toHaveAttribute("aria-selected", "true");
+  await expect(row0.locator("button.j3-checkbox-control")).toHaveAttribute("aria-checked", "true");
+  await expect(row1).toHaveAttribute("aria-selected", "true");
+  await expect(row1.locator("button.j3-checkbox-control")).toHaveAttribute("aria-checked", "true");
+  await expect(host.locator(".j3-data-table-bulk-count")).toHaveText("3 selected items");
+
+  // 4. Keyboard navigation across the 10,000-row window: focus row 0 checkbox, ArrowDown -> row 1,
+  //    ArrowDown skips disabled row 2 -> row 3, End -> row 9,999, Home -> row 0.
+  const row0Check = row0.locator("button.j3-checkbox-control");
+  await row0Check.focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(row1.locator("button.j3-checkbox-control")).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  const row3 = table.locator('tbody tr.j3-data-table-row[data-row-index="3"]');
+  await expect(row3.locator("button.j3-checkbox-control")).toBeFocused();
+
+  await page.keyboard.press("End");
+  const lastRow = table.locator('tbody tr.j3-data-table-row[data-row-index="9999"]');
+  await expect(lastRow).toBeVisible();
+  await expect(lastRow).toHaveAttribute("aria-rowindex", "10001");
+  await expect(lastRow.locator("button.j3-checkbox-control")).toBeFocused();
+
+  await page.keyboard.press("Home");
+  await expect(row0Check).toBeFocused();
+
+  // Scrolling a focused row out of view keeps focus pinned inside the table (never drops to body).
+  await viewport.evaluate((el, top) => {
+    el.scrollTop = top;
+    el.dispatchEvent(new Event("scroll"));
+  }, Math.round(4999 * rowHeight));
+  await expect(row5000).toBeVisible();
+  const activeInTable = await page.evaluate(() => {
+    const t = document.querySelector("#datatable-windowed-host table.j3-data-table-windowed");
+    const active = document.activeElement;
+    return Boolean(t && active && active !== document.body && t.contains(active));
+  });
+  expect(activeInTable).toBe(true);
+
+  // 5. Zero horizontal document overflow at 1440 px and 412 px.
+  for (const width of [1440, 412]) {
+    await page.setViewportSize({ width, height: 900 });
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow, `windowed J3DataTable document overflow at ${width}px`).toBeLessThanOrEqual(0);
   }
 });

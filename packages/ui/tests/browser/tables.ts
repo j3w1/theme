@@ -68,6 +68,22 @@ const inlineFilters = ref<Record<string, string | number>>({ id: "", group: "" }
 const filterQuery = ref("red");
 const filterActive = ref<string | number | undefined>("Open");
 
+const windowedColumns: J3TableColumn[] = [
+  { key: "id", label: "Order" },
+  { key: "supplier", label: "Supplier", fill: true },
+  { key: "region", label: "Region" },
+  { key: "items", label: "Items", numeric: true },
+];
+const windowedRows: J3TableRow[] = Array.from({ length: 10_000 }, (_, i) => ({
+  id: `W-${String(i + 1).padStart(5, "0")}`,
+  supplier: `Supplier Hub ${i + 1}`,
+  region: i % 2 === 0 ? "Andes" : "Pacific",
+  items: (i * 13 + 7) % 1000,
+  disabled: i === 2,
+}));
+const windowedSelected = ref<Array<string | number>>([]);
+const windowedSort = ref<J3TableSort | undefined>(undefined);
+
 const wideStickyColumns: J3TableColumn[] = [
   { key: "id", label: "Order" },
   { key: "origin", label: "Origin warehouse" },
@@ -211,6 +227,21 @@ createApp(() =>
           filterable: true,
           filters: inlineFilters.value,
           "onUpdate:filters": (next: Record<string, string | number>) => { inlineFilters.value = next; },
+        }),
+      ]),
+      h("div", { id: "datatable-windowed-host" }, [
+        h(J3DataTable, {
+          label: "Windowed orders",
+          columns: windowedColumns,
+          rows: windowedRows,
+          filterable: true,
+          selectRows: true,
+          showNumbers: true,
+          height: 360,
+          selected: windowedSelected.value,
+          sort: windowedSort.value,
+          "onUpdate:selected": (next: Array<string | number>) => { windowedSelected.value = next; },
+          "onUpdate:sort": (next: J3TableSort) => { windowedSort.value = next; },
         }),
       ]),
       h("div", { id: "filterbar-host" }, [
