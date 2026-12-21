@@ -916,3 +916,96 @@ test("defaultCheckIssueState falls back to Node fetch GitHub REST with GH_TOKEN 
   assert.equal(JSON.stringify(ghWithToken).toLowerCase().includes(mixedToken.toLowerCase()), false);
   assert.match(ghWithToken.title, /\[redacted\]/);
 });
+
+test("A126: parity-allowances normalizes, renders, and verifies byRunnerClass pixel pin sets (#502)", async () => {
+  const { runAllowances } = await import(libPath);
+  const altV138Bytes = Buffer.from("alt-v138-png-bytes-for-azure");
+  const altKitBytes = Buffer.from("alt-kit-png-bytes-for-azure");
+  const altV138Sha = createHash("sha256").update(altV138Bytes).digest("hex");
+  const altKitSha = createHash("sha256").update(altKitBytes).digest("hex");
+
+  const tmp = makeFixtureDir({
+    "parity/j3money.mjs": parityFileSource({
+      allow: [
+        {
+          id: "a126-runner-set",
+          ruling: "Analyst A126: runner-class variance",
+          cause: "AWS and Azure rasterize one SVG edge differently at DPR 1.",
+          removalTrigger: "permanent",
+          state: "rest",
+          pixels: {
+            "w1440-dpr1-s1": {
+              byRunnerClass: {
+                aws: {
+                  v138Size: "242x28",
+                  kitSize: "242x28",
+                  v138Sha256: VALID_V138_SHA,
+                  kitSha256: VALID_KIT_SHA,
+                  changed: 6,
+                },
+                azure: {
+                  v138Size: "242x28",
+                  kitSize: "242x28",
+                  v138Sha256: altV138Sha,
+                  kitSha256: altKitSha,
+                  changed: 6,
+                },
+              },
+            },
+            "w412-touch-dpr1-s1.3": {
+              byRunnerClass: {
+                aws: { passAtZero: true },
+                azure: {
+                  v138Size: "242x28",
+                  kitSize: "242x28",
+                  v138Sha256: altV138Sha,
+                  kitSha256: altKitSha,
+                  changed: 6,
+                },
+              },
+            },
+          },
+        },
+      ],
+    }),
+    "evidence-azure/j3money/rest/w1440-dpr1-s1/v138.png": altV138Bytes,
+    "evidence-azure/j3money/rest/w1440-dpr1-s1/kit.png": altKitBytes,
+    "evidence-bad/j3money/rest/w1440-dpr1-s1/v138.png": VALID_V138_BYTES,
+    "evidence-bad/j3money/rest/w1440-dpr1-s1/kit.png": altKitBytes,
+  });
+
+  try {
+    const noEvidence = await runAllowances({
+      dir: path.join(tmp, "parity"),
+      write: false,
+      checkIssueState: () => ({ state: "CLOSED" }),
+    });
+    assert.equal(noEvidence.pass, true, `expected byRunnerClass collection to pass, got: ${noEvidence.problems.join("; ")}`);
+    assert.equal(noEvidence.entries[0].count, 2);
+    assert.equal(noEvidence.entries[0].missingV138Sha256Count, 0);
+    assert.match(noEvidence.markdown, /aws:/);
+    assert.match(noEvidence.markdown, /azure:/);
+
+    const ok = await runAllowances({
+      dir: path.join(tmp, "parity"),
+      evidence: path.join(tmp, "evidence-azure"),
+      write: false,
+      checkIssueState: () => ({ state: "CLOSED" }),
+    });
+    assert.equal(ok.pass, true, `expected byRunnerClass evidence to pass, got: ${ok.problems.join("; ")}`);
+    assert.match(ok.markdown, new RegExp(altV138Sha));
+    assert.match(ok.markdown, new RegExp(altKitSha));
+
+    // Cross-class pair (AWS v138 + Azure kit) MUST fail evidence verification!
+    const bad = await runAllowances({
+      dir: path.join(tmp, "parity"),
+      evidence: path.join(tmp, "evidence-bad"),
+      write: false,
+      checkIssueState: () => ({ state: "CLOSED" }),
+    });
+    assert.equal(bad.pass, false);
+    assert.ok(bad.evidenceErrors.length > 0);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});

@@ -8,9 +8,12 @@ import {
   DPRS,
   extractRulings,
   isNamedEntry,
+  isPassAtZeroPin,
+  isRunnerClassPin,
   parseProfileName,
   Refusal,
   repoRoot,
+  runnerClassOf,
   snapshotPlainData,
   TEXT_SCALES,
   TOUCH_WIDTH,
@@ -246,6 +249,37 @@ export function normalizeEntry(spec, entry, fileRel) {
   const pins = kind === "pixels"
     ? Object.keys(entry.pixels).sort().map(profile => {
         const pin = entry.pixels[profile];
+        if (isRunnerClassPin(pin)) {
+          const byRunnerClass = {};
+          let repBranch = null;
+          for (const cls of Object.keys(pin.byRunnerClass).sort()) {
+            const branch = pin.byRunnerClass[cls];
+            if (isPassAtZeroPin(branch)) {
+              byRunnerClass[cls] = { passAtZero: true };
+            } else {
+              const norm = {
+                v138Size: branch.v138Size,
+                kitSize: branch.kitSize,
+                v138Sha256: branch.v138Sha256 ?? null,
+                kitSha256: branch.kitSha256,
+                changed: branch.changed ?? null,
+                maxChannelDelta: branch.maxChannelDelta ?? null,
+              };
+              byRunnerClass[cls] = norm;
+              if (!repBranch) repBranch = norm;
+            }
+          }
+          return {
+            profile,
+            v138Size: repBranch?.v138Size ?? null,
+            kitSize: repBranch?.kitSize ?? null,
+            v138Sha256: repBranch?.v138Sha256 ?? null,
+            kitSha256: repBranch?.kitSha256 ?? null,
+            changed: repBranch?.changed ?? null,
+            maxChannelDelta: repBranch?.maxChannelDelta ?? null,
+            byRunnerClass,
+          };
+        }
         return {
           profile,
           v138Size: pin.v138Size,
@@ -257,7 +291,11 @@ export function normalizeEntry(spec, entry, fileRel) {
         };
       })
     : [];
-  const missingV138Sha256Count = pins.filter(p => !p.v138Sha256).length;
+  const missingV138Sha256Count = pins.filter(p =>
+    p.byRunnerClass
+      ? Object.values(p.byRunnerClass).some(b => !b.passAtZero && !b.v138Sha256)
+      : !p.v138Sha256,
+  ).length;
   const count = kind === "pixels"
     ? pins.length
     : entry.count ?? countScopeSlots(scope);
@@ -567,13 +605,42 @@ export function resolvePairedImages({ permanentEntries, evidenceDir, imagesOutDi
     const kitBytes = readFileSync(pair.kitPath);
     const actualV138 = sha256Hex(v138Bytes);
     const actualKit = sha256Hex(kitBytes);
-    if (actualV138 !== rep.v138Sha256) {
-      evidenceErrors.push(`${entry.id}: v1.38 PNG SHA-256 mismatch at ${rep.state}/${rep.profile} (expected ${rep.v138Sha256}, got ${actualV138})`);
-      continue;
-    }
-    if (actualKit !== rep.kitSha256) {
-      evidenceErrors.push(`${entry.id}: kit PNG SHA-256 mismatch at ${rep.state}/${rep.profile} (expected ${rep.kitSha256}, got ${actualKit})`);
-      continue;
+    let matchedV138 = rep.v138Sha256;
+    let matchedKit = rep.kitSha256;
+    if (rep.byRunnerClass) {
+      let evidenceRunnerClass = null;
+      for (const summaryCandidate of [
+        path.join(resolvedEvidence, entry.component, "summary.json"),
+        path.join(resolvedEvidence, "summary.json"),
+      ]) {
+        if (!existsSync(summaryCandidate)) continue;
+        try {
+          const parsed = JSON.parse(readFileSync(summaryCandidate, "utf8"));
+          evidenceRunnerClass = runnerClassOf(parsed?.environment);
+          if (evidenceRunnerClass) break;
+        } catch {
+          // Ignore unreadable optional summary.json and fall back to exact per-class pair matching.
+        }
+      }
+      const candidates = evidenceRunnerClass
+        ? (Object.hasOwn(rep.byRunnerClass, evidenceRunnerClass) ? [[evidenceRunnerClass, rep.byRunnerClass[evidenceRunnerClass]]] : [])
+        : Object.entries(rep.byRunnerClass);
+      const match = candidates.find(([, branch]) => !branch.passAtZero && branch.v138Sha256 === actualV138 && branch.kitSha256 === actualKit);
+      if (!match) {
+        evidenceErrors.push(`${entry.id}: paired PNG SHA-256 mismatch at ${rep.state}/${rep.profile} (got v1.38 ${actualV138}, kit ${actualKit}${evidenceRunnerClass ? ` for runner class ${evidenceRunnerClass}` : ""})`);
+        continue;
+      }
+      matchedV138 = match[1].v138Sha256;
+      matchedKit = match[1].kitSha256;
+    } else {
+      if (actualV138 !== rep.v138Sha256) {
+        evidenceErrors.push(`${entry.id}: v1.38 PNG SHA-256 mismatch at ${rep.state}/${rep.profile} (expected ${rep.v138Sha256}, got ${actualV138})`);
+        continue;
+      }
+      if (actualKit !== rep.kitSha256) {
+        evidenceErrors.push(`${entry.id}: kit PNG SHA-256 mismatch at ${rep.state}/${rep.profile} (expected ${rep.kitSha256}, got ${actualKit})`);
+        continue;
+      }
     }
     let finalV138 = pair.v138Path;
     let finalKit = pair.kitPath;
@@ -591,8 +658,8 @@ export function resolvePairedImages({ permanentEntries, evidenceDir, imagesOutDi
       kitRel: path.relative(mdDir, finalKit).split(path.sep).join("/"),
       profile: rep.profile,
       state: rep.state,
-      v138Sha256: rep.v138Sha256,
-      kitSha256: rep.kitSha256,
+      v138Sha256: matchedV138,
+      kitSha256: matchedKit,
     });
   }
   return { imagesByEntryId, evidenceErrors };
@@ -616,6 +683,13 @@ function formatPairedColumn(entry, imagesByEntryId) {
   }
   if (entry.representative) {
     const r = entry.representative;
+    if (r.byRunnerClass) {
+      const parts = Object.keys(r.byRunnerClass).sort().map(cls => {
+        const b = r.byRunnerClass[cls];
+        return b.passAtZero ? `${cls}: pass at 0 px` : `${cls}: v1.38 \`${b.v138Sha256}\` · kit \`${b.kitSha256}\``;
+      });
+      return `\`${r.state}/${r.profile}\` · ${parts.join(" / ")}`;
+    }
     return `\`${r.state}/${r.profile}\` · v1.38 \`${r.v138Sha256}\` · kit \`${r.kitSha256}\``;
   }
   if (entry.kind === "value" && entry.detail) {

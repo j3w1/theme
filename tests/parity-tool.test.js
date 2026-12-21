@@ -2629,3 +2629,140 @@ test("A117 #4: A48, D-076, and A54 ignore a value difference only when a ruled v
     rmSync(prevRoot, { recursive: true, force: true });
   }
 });
+
+test("A126: runner-class accepted-SHA sets, passAtZero swap, third-value rejection, and runner class logging (#502)", () => {
+  const { runnerClassOf, summaryMarkdown } = parityLib;
+  assert.equal(typeof runnerClassOf, "function", "parity-lib must export runnerClassOf");
+  assert.equal(runnerClassOf("7.0.0-1018-aws"), "aws");
+  assert.equal(runnerClassOf("7.0.0-1020-azure"), "azure");
+  assert.equal(runnerClassOf("6.8.0-1021-gcp"), "gcp");
+  assert.equal(runnerClassOf({ os: ["Linux", "#21", "7.0.0-1020-azure", "x64", "abc"] }), "azure");
+  assert.equal(runnerClassOf(""), null);
+
+  const awsV = "1".repeat(64);
+  const awsK = "2".repeat(64);
+  const azureV = "3".repeat(64);
+  const azureK = "4".repeat(64);
+  const thirdV = "5".repeat(64);
+  const thirdK = "6".repeat(64);
+
+  const twoClassAllow = [{
+    id: "a126-two-class",
+    ruling: "Analyst A126: runner-class AA variance",
+    cause: "AWS and Azure kernels rasterize one SVG edge differently at DPR 1.",
+    removalTrigger: "permanent",
+    state: "rest",
+    pixels: {
+      "w1024-dpr1-s1": {
+        byRunnerClass: {
+          aws: { v138Size: "200x40", kitSize: "200x40", changed: 6, v138Sha256: awsV, kitSha256: awsK },
+          azure: { v138Size: "200x40", kitSize: "200x40", changed: 6, v138Sha256: azureV, kitSha256: azureK },
+        },
+      },
+    },
+  }];
+
+  const mkCap = ({ width = 1024, touch = false, scale = 1, changed = 6, v138Sha256 = awsV, kitSha256 = awsK, maxChannelDelta = 40 } = {}) => ({
+    state: "rest",
+    profile: profile({ width, touch, dpr: 1, scale }),
+    differences: [],
+    pixels: {
+      changed,
+      maxChannelDelta: changed === 0 ? 0 : maxChannelDelta,
+      v138Size: "200x40",
+      kitSize: "200x40",
+      v138Sha256,
+      kitSha256,
+    },
+    facts: { valuesEqual: true, rectsEqual: true, rectDifferences: [], maxChannelDelta: changed === 0 ? 0 : maxChannelDelta },
+  });
+
+  // 1. Validate schema accepts valid two-class pin set.
+  const okSpec = field();
+  okSpec.states = { rest: okSpec.states.help };
+  okSpec.allow = twoClassAllow.map(e => ({ ...e }));
+  validateComponent(okSpec, "j3field", { strictAllowances: true });
+
+  // 2. Both declared runner classes pass with their own exact pair.
+  assert.equal(judge([mkCap({ v138Sha256: awsV, kitSha256: awsK })], twoClassAllow, ["rest"], { runnerClass: "aws" }).pass, true);
+  assert.equal(judge([mkCap({ v138Sha256: azureV, kitSha256: azureK })], twoClassAllow, ["rest"], { runnerClass: "azure" }).pass, true);
+
+  // 3. Cross-class mismatch (Azure bytes on AWS runner) fails; third SHA value fails (even at maxChannelDelta=1); third class fails; missing runnerClass fails.
+  assert.equal(judge([mkCap({ v138Sha256: azureV, kitSha256: azureK })], twoClassAllow, ["rest"], { runnerClass: "aws" }).pass, false);
+  assert.equal(judge([mkCap({ v138Sha256: thirdV, kitSha256: thirdK, maxChannelDelta: 1 })], twoClassAllow, ["rest"], { runnerClass: "aws" }).pass, false);
+  assert.equal(judge([mkCap({ v138Sha256: awsV, kitSha256: awsK })], twoClassAllow, ["rest"], { runnerClass: "gcp" }).pass, false);
+  assert.equal(judge([mkCap({ v138Sha256: awsV, kitSha256: awsK })], twoClassAllow, ["rest"]).pass, false);
+
+  // 4. passAtZero swap: 0 px on AWS + exact pin on Azure.
+  const swapAllow = [{
+    id: "a126-zero-swap",
+    ruling: "Analyst A126: Working-SVG s1.3 AA swap",
+    cause: "AWS matches at 0 px while Azure differs by 6 AA pixels under the same Working-SVG cause.",
+    removalTrigger: "permanent",
+    state: "rest",
+    pixels: {
+      "w412-touch-dpr1-s1.3": {
+        byRunnerClass: {
+          aws: { passAtZero: true },
+          azure: { v138Size: "200x40", kitSize: "200x40", changed: 6, v138Sha256: azureV, kitSha256: azureK },
+        },
+      },
+    },
+  }];
+  const okSwapSpec = field();
+  okSwapSpec.states = { rest: okSwapSpec.states.help };
+  okSwapSpec.allow = swapAllow;
+  validateComponent(okSwapSpec, "j3field", { strictAllowances: true });
+
+  const zeroOnAws = mkCap({ width: 412, touch: true, scale: 1.3, changed: 0 });
+  const vAwsZero = judge([zeroOnAws], swapAllow, ["rest"], { runnerClass: "aws" });
+  assert.equal(vAwsZero.pass, true, `0 px on passAtZero class must pass without stale error: ${vAwsZero.problems.join("; ")}`);
+  assert.equal(vAwsZero.stale.length, 0);
+
+  // Non-zero on passAtZero class fails (even at maxChannelDelta=1, no D-076 bypass).
+  const nonzeroOnAws = mkCap({ width: 412, touch: true, scale: 1.3, changed: 2, v138Sha256: thirdV, kitSha256: thirdK, maxChannelDelta: 1 });
+  assert.equal(judge([nonzeroOnAws], swapAllow, ["rest"], { runnerClass: "aws" }).pass, false);
+
+  // Exact Azure pin passes on Azure; 0 px on Azure fails as stale (Azure did not declare passAtZero).
+  const exactOnAzure = mkCap({ width: 412, touch: true, scale: 1.3, changed: 6, v138Sha256: azureV, kitSha256: azureK });
+  assert.equal(judge([exactOnAzure], swapAllow, ["rest"], { runnerClass: "azure" }).pass, true);
+  const staleOnAzure = judge([mkCap({ width: 412, touch: true, scale: 1.3, changed: 0 })], swapAllow, ["rest"], { runnerClass: "azure" });
+  assert.equal(staleOnAzure.pass, false);
+  assert.ok(staleOnAzure.problems.some(p => /Stale allow-list entry/.test(p)));
+
+  // 5. Invalid byRunnerClass shapes are refused by validateComponent.
+  for (const [label, badPin] of [
+    ["empty-set", { byRunnerClass: {} }],
+    ["mixed-flat-and-set", { v138Size: "200x40", kitSize: "200x40", kitSha256: awsK, byRunnerClass: { aws: { passAtZero: true } } }],
+    ["all-pass-at-zero", { byRunnerClass: { aws: { passAtZero: true }, azure: { passAtZero: true } } }],
+    ["pass-at-zero-false", { byRunnerClass: { aws: { passAtZero: false }, azure: { v138Size: "200x40", kitSize: "200x40", v138Sha256: azureV, kitSha256: azureK } } }],
+    ["pass-at-zero-mixed", { byRunnerClass: { aws: { passAtZero: true, kitSha256: awsK }, azure: { v138Size: "200x40", kitSize: "200x40", v138Sha256: azureV, kitSha256: azureK } } }],
+    ["bad-class-name", { byRunnerClass: { AWS: { v138Size: "200x40", kitSize: "200x40", v138Sha256: awsV, kitSha256: awsK } } }],
+    ["missing-v138-on-permanent", { byRunnerClass: { aws: { v138Size: "200x40", kitSize: "200x40", kitSha256: awsK } } }],
+  ]) {
+    const badSpec = field();
+    badSpec.states = { rest: badSpec.states.help };
+    badSpec.allow = [{
+      id: "a126-bad",
+      ruling: "Analyst A126: bad pin",
+      cause: "Test invalid pin.",
+      removalTrigger: "permanent",
+      state: "rest",
+      pixels: { "w1024-dpr1-s1": badPin },
+    }];
+    assert.throws(() => validateComponent(badSpec, "j3field", { strictAllowances: true }), Refusal, label);
+  }
+
+  // 6. Report logs runner class and kernel string.
+  const md = summaryMarkdown({
+    component: { id: "j3field", route: "/components/j3field/", v138: { hash: "j3field" }, kit: { component: "J3Field", fixture: "/tests/browser/parity.ts" }, states: { rest: {} } },
+    options: { widths: [1024], dprs: [1], scales: [1], touch: false },
+    states: ["rest"],
+    captures: [zeroOnAws],
+    verdict: vAwsZero,
+    browser: "160.0.8195.19",
+    runnerClass: "aws",
+    kernel: "7.0.0-1018-aws",
+  });
+  assert.match(md, /Runner class: aws \(kernel 7\.0\.0-1018-aws\)\./);
+});
