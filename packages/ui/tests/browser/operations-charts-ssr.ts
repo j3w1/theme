@@ -10,6 +10,14 @@ import UI, {
 } from "../../src/index";
 
 const state = window as unknown as { ssrHtml: string; ssrHydrated: boolean; hydrate: () => void };
+const activity = Array.from({ length: 192 }, (_, i) => i);
+for (let i = 1; i < activity.length; i += 8) delete activity[i];
+const sparse = new Array<number>(10);
+sparse[0] = 1;
+sparse[9] = 2;
+const calendar = Array.from({ length: 21 }, (_, i) => ({ label: `Apr ${i + 1}`, day: i + 1, value: i }));
+for (let i = 7; i < 14; i++) delete calendar[i];
+
 const tree = () =>
   h(J3Provider, null, () =>
     h("div", { id: "ssr-operations-charts" }, [
@@ -25,6 +33,9 @@ const tree = () =>
           { label: "Tue 12:00", value: 11 },
         ],
       }),
+      h(J3Heatmap, { id: "ssr-missing-row", items: activity }),
+      h(J3Heatmap, { id: "ssr-missing-rows", items: sparse, columns: 1 }),
+      h(J3Heatmap, { id: "ssr-missing-week", items: calendar, calendar: true }),
       h(J3Funnel, {
         id: "ssr-fn",
         label: "Order pipeline",

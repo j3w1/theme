@@ -2,6 +2,7 @@
 @layer j3.components {
   .j3-heatmap .j3-heatmap-grid {
     --_j3-heatmap-label-width: max(28px, 3ch);
+    --_j3-heatmap-cell-height: clamp(13px, 3cqi, 23px);
     display: grid;
     gap: var(--v5-size-space-4);
     min-width: 0;
@@ -27,14 +28,21 @@
     overflow-wrap: anywhere;
   }
 
+  .j3-heatmap .j3-heatmap-empty-days {
+    white-space: pre;
+    line-height: calc(max(1lh, var(--_j3-heatmap-cell-height)) + var(--v5-size-space-4));
+    margin-block: calc(var(--v5-size-space-4) / -2);
+  }
+
   .j3-heatmap .j3-heatmap-cells {
     display: grid;
     gap: var(--v5-size-space-2);
+    min-height: var(--_j3-heatmap-cell-height);
     min-width: 0;
   }
 
   .j3-heatmap .j3-heatmap-cell {
-    height: clamp(13px, 3cqi, 23px);
+    height: var(--_j3-heatmap-cell-height);
     border-radius: 2px;
     min-width: 0;
   }
@@ -60,6 +68,8 @@
   .j3-heatmap .j3-heatmap-calendar {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-template-rows: auto;
+    grid-auto-rows: minmax(44px, auto);
     gap: var(--v5-size-space-4);
     text-align: center;
     min-width: 0;

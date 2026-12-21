@@ -123,6 +123,7 @@ export function useOperationsPlot(config: {
   const selectableAttr = computed(() => String(selectable.value));
   const tableView = ref(false);
   const active = ref(-1);
+  const keyboardIndex = ref(0);
   const drag = useDrag();
   let tracking = false;
   let suppressClick = false;
@@ -179,7 +180,8 @@ export function useOperationsPlot(config: {
       });
     }
 
-    const activeIdx = bounded(active.value, count - 1, 0);
+    // A gap dismisses the readout without moving the focused slider.
+    const activeIdx = bounded(active.value < 0 ? keyboardIndex.value : active.value, count - 1, 0);
     const describeRow = (k: number): string => {
       if (options.describe) return options.describe(k);
       const row = rows[k];
@@ -196,6 +198,11 @@ export function useOperationsPlot(config: {
       active.value = next;
       return next;
     };
+
+    function keyboardStep(k: number) {
+      const next = update(k);
+      if (options.marksOnly) keyboardIndex.value = next;
+    }
 
     function hit(e: MouseEvent | PointerEvent): number {
       const target = e.currentTarget as Element | null;
@@ -232,21 +239,23 @@ export function useOperationsPlot(config: {
       "aria-valuemax": count,
       "aria-valuenow": activeIdx + 1,
       "aria-valuetext": describeRow(activeIdx),
-      onFocus: () => update(active.value >= 0 ? activeIdx : 0),
+      onFocus: () => keyboardStep(activeIdx),
       onBlur: () => {
         active.value = -1;
+        keyboardIndex.value = 0;
       },
       onKeydown: (e: KeyboardEvent) => {
         if (e.target !== e.currentTarget) return;
         if (e.key === "Escape") {
           active.value = -1;
+          keyboardIndex.value = 0;
           return;
         }
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
           choose(activeIdx);
         } else {
-          navigation(e, activeIdx, count, update);
+          navigation(e, activeIdx, count, keyboardStep);
         }
       },
       onPointerdown: (e: PointerEvent) => {

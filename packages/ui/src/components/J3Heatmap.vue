@@ -168,9 +168,21 @@ export default /* @__PURE__ */ defineComponent({
           });
           const gridRows: VNode[] = [];
           for (let r = 0; r < rowCount; r++) {
-            // Retain named rows and the weekday grid without materializing
-            // thousands of unnamed empty rows for large sparse arrays.
-            if (!byRow[r] && !rowNames[r] && rowCount > WEEKDAYS.length) continue;
+            // A long sparse interval can span thousands of empty weeks. Keep
+            // each weekday line without mounting an entire grid per line.
+            if (!byRow[r] && !rowNames[r]) {
+              let end = r + 1;
+              while (end < rowCount && !byRow[end] && !rowNames[end]) end++;
+              if (end - r > WEEKDAYS.length) {
+                const labels = Array.from({ length: end - r }, (_, i) => WEEKDAYS[(r + i + 1) % 7]);
+                gridRows.push(h("div", { key: `row-${r}`, class: "j3-heatmap-row" }, [
+                  h("small", { class: "j3-heatmap-row-label j3-heatmap-empty-days" }, labels.join("\n")),
+                  h("div", { class: "j3-heatmap-cells" }),
+                ]));
+                r = end - 1;
+                continue;
+              }
+            }
             const rowName =
               r in rowNames && typeof rowNames[r] === "string" && rowNames[r]
                 ? rowNames[r]!

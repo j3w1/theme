@@ -304,6 +304,48 @@ test(
 );
 
 test(
+  "J3Heatmap leaves a full row and week blank before and after hydration",
+  verification({
+    component: "j3heatmap",
+    category: "rendering",
+    states: ["ssr", "hydrated"],
+    variants: ["activity", "calendar"],
+    note: "Measures a missing Tuesday, eight consecutive empty rows and Apr 8–14 in Chromium at desktop and phone widths with default text size.",
+  }),
+  async ({ page }) => {
+    for (const width of [1440, 412]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/tests/browser/harness.html");
+      await page.evaluate(() => import("/tests/browser/operations-charts-ssr.ts").then(() => undefined));
+      await page.evaluate(() => document.fonts.ready.then(() => undefined));
+      for (const phase of ["ssr", "hydrated"]) {
+        if (phase === "hydrated") await page.evaluate(() => window.hydrate());
+        const rows = page.locator("#ssr-missing-row .j3-heatmap-row");
+        await expect(rows).toHaveCount(8);
+        await expect(rows.nth(1)).toHaveText("Tue");
+        await expect(rows.nth(1).locator("[data-plot-index]")).toHaveCount(0);
+        const heights = await rows.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height));
+        expect(heights[1]).toBeGreaterThan(0);
+        expect(heights[1]).toBe(heights[0]);
+        const sparse = page.locator("#ssr-missing-rows .j3-heatmap-grid");
+        const span = await sparse.evaluate((grid) => {
+          const [first, last] = grid.querySelectorAll("[data-plot-index]");
+          const distance = last.getBoundingClientRect().top - first.getBoundingClientRect().top;
+          return { distance, gap: parseFloat(getComputedStyle(grid).rowGap) };
+        });
+        expect(span.distance).toBe(9 * (heights[0] + span.gap));
+        await expect(sparse).toContainText("Tue Wed Thu Fri Sat Sun Mon Tue");
+        const weeks = page.locator("#ssr-missing-week .j3-heatmap-calendar");
+        const tracks = await weeks.evaluate((el) => getComputedStyle(el).gridTemplateRows.split(" "));
+        expect(tracks).toHaveLength(4);
+        expect(parseFloat(tracks[0])).toBeLessThan(44);
+        expect(tracks.slice(1)).toEqual(["44px", "44px", "44px"]);
+      }
+    }
+  },
+);
+
+test(
   "C3-11 operations charts hydrate cleanly from real Vue SSR output with zero warnings",
   verification({
     component: "j3milestonetrack",

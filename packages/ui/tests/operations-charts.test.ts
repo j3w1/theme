@@ -336,6 +336,67 @@ describe("J3MilestoneTrack", () => {
 });
 
 describe("J3Heatmap", () => {
+  it("keeps an unnamed Tuesday between Monday and Wednesday in the eight-row SSR grid", async () => {
+    const items = Array.from({ length: 192 }, (_, i) => i);
+    const renderRows = async () => {
+      const host = document.createElement("div");
+      host.innerHTML = await renderToString(createSSRApp(() => h(J3Heatmap, { items })));
+      return Array.from(host.querySelectorAll(".j3-heatmap-row"));
+    };
+    const full = await renderRows();
+    expect(full).toHaveLength(8);
+    for (let i = 1; i < items.length; i += 8) delete items[i];
+    const rows = await renderRows();
+    const labels = (row: Element) => row.querySelector(".j3-heatmap-row-label")?.textContent;
+    expect(rows.map(labels)).toEqual(full.map(labels));
+    expect(rows.slice(0, 3).map(labels)).toEqual(["Mon", "Tue", "Wed"]);
+    expect(rows[1].querySelector(".j3-heatmap-cells")).not.toBeNull();
+    expect(rows[1].querySelectorAll("[data-plot-index]")).toHaveLength(0);
+    expect(rows[2].querySelectorAll("[data-plot-index]")).toHaveLength(24);
+  });
+
+  it("retains adjacent empty rows and a final empty row just beyond seven weekdays", () => {
+    const items = Array.from({ length: 169 }, (_, i) => i);
+    for (let i = 0; i < items.length; i++) {
+      if ([0, 1, 7].includes(i % 8)) delete items[i];
+    }
+    const plot = mount(J3Heatmap, { props: { items, rowNames: ["First"] } });
+    expect(plot.findAll(".j3-heatmap-row-label").map((label) => label.text()))
+      .toEqual(["First", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun", "Mon"]);
+    expect(plot.findAll(".j3-heatmap-cells").map((row) => row.findAll("[data-plot-index]").length))
+      .toEqual([0, 0, 21, 21, 21, 21, 21, 0]);
+  });
+
+  it("keeps the focused keyboard reading when a pointer crosses a blank slot", async () => {
+    const items = Array.from({ length: 168 }, (_, i) => ({ label: `Slot ${i}`, value: i }));
+    delete items[1];
+    const plot = mount(J3Heatmap, { props: { items }, attachTo: document.body });
+    try {
+      const slider = plot.get<HTMLElement>('[role="slider"]');
+      const gap = plot.findAll(".j3-heatmap-cells")[1].get(":scope > :first-child");
+      slider.element.focus();
+      await slider.trigger("keydown", { key: "End" });
+      expect(slider.attributes("aria-valuenow")).toBe("167");
+      await gap.trigger("pointermove");
+      expect(document.activeElement).toBe(slider.element);
+      expect(plot.find("output").exists()).toBe(false);
+      expect(slider.attributes("aria-valuenow")).toBe("167");
+      expect(slider.attributes("aria-valuetext")).toContain("Slot 167");
+      await slider.trigger("keydown", { key: "Enter" });
+      expect(plot.emitted("select")).toEqual([[items[167], 167]]);
+      await plot.get('[data-plot-index="1"]').trigger("pointermove");
+      expect(plot.get("output").text()).toContain("Slot 2");
+      await gap.trigger("pointermove");
+      await slider.trigger("keydown", { key: "ArrowLeft" });
+      expect(plot.get("output").text()).toContain("Slot 166");
+      slider.element.blur();
+      await nextTick();
+      expect(slider.attributes("aria-valuenow")).toBe("1");
+    } finally {
+      plot.unmount();
+    }
+  });
+
   it("keeps missing activity slots blank while keyboard steps skip holes", async () => {
     const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
     const items = Array.from({ length: 168 }, (_, i) => ({
@@ -459,6 +520,21 @@ describe("Operations chart style contracts", () => {
     });
     return values;
   }
+
+  it("reserves a full week between Apr 7 and Apr 15 without enlarging the weekday header", () => {
+    const items = Array.from({ length: 21 }, (_, i) => ({ label: `Apr ${i + 1}`, day: i + 1, value: i }));
+    for (let i = 7; i < 14; i++) delete items[i];
+    const plot = mount(J3Heatmap, { props: { calendar: true, items } });
+    const calendar = plot.get(".j3-heatmap-calendar");
+    const cells = calendar.findAll<HTMLElement>("[data-plot-index]");
+    expect(cells).toHaveLength(14);
+    expect(cells[6].element.style.gridRowStart).toBe("2");
+    expect(cells[7].element.style.gridRowStart).toBe("4");
+    expect(declarations("j3heatmap", calendar.element)).toMatchObject({
+      "grid-template-rows": "auto",
+      "grid-auto-rows": "minmax(44px, auto)",
+    });
+  });
 
   it("allows calendar days and readings to outgrow the default 44px cell", () => {
     const plot = mount(J3Heatmap, { props: { items: [205], calendar: true } });
