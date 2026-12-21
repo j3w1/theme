@@ -47,7 +47,7 @@ let pointerStart: [number, number] | null = null;
 let unmounted = false;
 
 const COMPONENT_BOUNDARY = ":is([data-j3-cmp], .j3-button, .j3-copy-button):not(.j3-prose-table)";
-const BLOCKED_CODE_ANCESTOR = 'pre, a, button, [role="button"], .j3-code, .j3-copy-button--field';
+const BLOCKED_CODE_ANCESTOR = 'pre, a, button, summary, label, [role="button"], [role="link"], [role="checkbox"], [role="tab"], [role="menuitem"], [contenteditable]:not([contenteditable="false"]), .j3-code, .j3-copy-button--field';
 
 /** True when `el` is owned by this J3Prose root without crossing a nested component or inner [data-inline] boundary. */
 function owns(el: Element): boolean {
@@ -64,22 +64,34 @@ const suffix = "(opens in new tab)";
 const names = new WeakMap<HTMLElement, { original: string | null; generated: string }>();
 const hints = new WeakMap<HTMLElement, HTMLElement>();
 let hintSerial = 0;
+let labelObserver: MutationObserver | undefined;
+const labelSources = new Map<string, Element | null>();
 
-function describeLink(link: HTMLElement): void {
-  const blank = link.matches('a[href][target="_blank"]');
+function describeLink(link: HTMLElement, blank: boolean): void {
   const hint = hints.get(link);
   const refs = link.getAttribute("aria-labelledby") ?? "";
   const ids = refs.split(/\s+/).filter(id => id && id !== hint?.id);
-  if (blank && ids.length) {
+  const tree = link.getRootNode() as Document | ShadowRoot;
+  for (const id of ids) labelSources.set(id, tree.getElementById?.(id) ?? null);
+  const labelled = ids.some(id => labelSources.get(id));
+  const current = link.getAttribute("aria-label");
+  const previous = names.get(link);
+  const original = previous && previous.generated === current ? previous.original : current;
+  // Let the browser derive rich names from descendants, including image alt
+  // text and hidden decorations. Only plain text and explicit names are strings.
+  const rich = Array.from(link.children).some(child => child !== hint);
+  const contentHint = blank && !labelled && !original && rich;
+  if (blank && (labelled || contentHint)) {
     const node = hint ?? link.ownerDocument.createElement("span");
     if (!hint) {
-      node.hidden = true;
       node.id = `j3-prose-tab-${uid}-${++hintSerial}`;
+      node.className = "j3-prose-tab-hint";
       node.textContent = suffix;
       hints.set(link, node);
     }
+    if (node.hidden !== labelled) node.hidden = labelled;
     if (node.parentNode !== link) link.append(node);
-    ids.push(node.id);
+    if (labelled) ids.push(node.id);
   } else if (hint) {
     hint.remove();
     hints.delete(link);
@@ -90,13 +102,9 @@ function describeLink(link: HTMLElement): void {
     else link.removeAttribute("aria-labelledby");
   }
 
-  // Restore only names we wrote. A Vue update may already have replaced the author's label.
-  const current = link.getAttribute("aria-label");
-  const previous = names.get(link);
-  const original = previous && previous.generated === current ? previous.original : current;
-  const label = original || link.textContent?.trim();
+  const label = original || (!rich && link.textContent?.trim());
   let next = original;
-  if (blank && !ids.length && label && !label.endsWith(suffix)) {
+  if (blank && !labelled && label && !label.endsWith(suffix)) {
     next = `${label} ${suffix}`;
     names.set(link, { original, generated: next });
   } else names.delete(link);
@@ -105,23 +113,47 @@ function describeLink(link: HTMLElement): void {
   else link.setAttribute("aria-label", next);
 }
 
+const ownedChips = new WeakSet<HTMLElement>();
+function canCopy(chip: HTMLElement): boolean {
+  return props.copyable && owns(chip) && !chip.parentElement?.closest(BLOCKED_CODE_ANCESTOR) && !isInlineCopyBlocked(chip);
+}
+
 function prepare(root: HTMLElement): void {
   for (const chip of root.querySelectorAll<HTMLElement>("code")) {
-    if (!owns(chip)) continue;
-    const allow = props.copyable && !chip.parentElement?.closest(BLOCKED_CODE_ANCESTOR) && !isInlineCopyBlocked(chip);
-    if (allow) {
-      chip.tabIndex = 0;
-      chip.setAttribute("role", "button");
-      chip.dataset.copyChip = "";
-    } else if (chip.hasAttribute("data-copy-chip")) {
-      chip.removeAttribute("role");
-      chip.removeAttribute("tabindex");
+    const managed = ownedChips.has(chip);
+    if (canCopy(chip)) {
+      if (!managed && chip.matches("[role], [tabindex], [data-copy-chip]")) continue;
+      ownedChips.add(chip);
+      if (chip.tabIndex !== 0) chip.tabIndex = 0;
+      if (chip.getAttribute("role") !== "button") chip.setAttribute("role", "button");
+      if (!chip.hasAttribute("data-copy-chip")) chip.dataset.copyChip = "";
+    } else if (managed) {
+      ownedChips.delete(chip);
+      if (chip.getAttribute("role") === "button") chip.removeAttribute("role");
+      if (chip.tabIndex === 0) chip.removeAttribute("tabindex");
       delete chip.dataset.copyChip;
       delete chip.dataset.pointerFocus;
     }
   }
+  labelSources.clear();
   for (const link of root.querySelectorAll<HTMLElement>("a")) {
-    if (owns(link) && !link.querySelector(".j3-prose-out")) describeLink(link);
+    const blank = owns(link) && link.matches('a[href][target="_blank"]') && !link.querySelector(".j3-prose-out");
+    if (blank || hints.has(link) || names.has(link)) describeLink(link, blank);
+  }
+  // ID references may point outside the slot. Watch only while references
+  // exist, and rescan only when a referenced element actually changes.
+  labelObserver?.disconnect();
+  if (labelSources.size && typeof MutationObserver !== "undefined") {
+    const tree = root.getRootNode() as Document | ShadowRoot;
+    labelObserver = new MutationObserver(() => {
+      for (const [id, source] of labelSources) {
+        if ((tree.getElementById?.(id) ?? null) !== source) {
+          prepare(root);
+          break;
+        }
+      }
+    });
+    labelObserver.observe(tree, { subtree: true, childList: true, attributeFilter: ["id"] });
   }
 }
 
@@ -155,7 +187,7 @@ function onFocusOut(event: FocusEvent): void {
 
 async function onActivate(event: MouseEvent | KeyboardEvent): Promise<void> {
   const chip = (event.target as Element | null)?.closest<HTMLElement>("[data-copy-chip]");
-  if (!chip || !props.copyable || !owns(chip) || chip.parentElement?.closest(BLOCKED_CODE_ANCESTOR) || isInlineCopyBlocked(chip)) return;
+  if (!chip || !ownedChips.has(chip) || !canCopy(chip)) return;
   if (event.type === "keydown") {
     delete chip.dataset.pointerFocus;
     const keyEvent = event as KeyboardEvent;
@@ -274,6 +306,7 @@ function bindHost(): void {
   const root = host.value;
   if (root === observedRoot) return;
   hostObserver?.disconnect();
+  labelObserver?.disconnect();
   activeCopyRequest?.abort();
   observedRoot = root;
   if (!root) return;
@@ -285,7 +318,7 @@ function bindHost(): void {
       childList: true,
       subtree: true,
       characterData: true,
-      attributeFilter: ["data-inline", "data-copy-value", "data-value", "target", "href", "aria-label", "aria-labelledby"],
+      attributeFilter: ["role", "class", "contenteditable", "data-j3-cmp", "id", "data-inline", "data-copy-value", "data-value", "target", "href", "aria-label", "aria-labelledby"],
     });
   }
 }
@@ -295,6 +328,7 @@ onUpdated(bindHost);
 onBeforeUnmount(() => {
   unmounted = true;
   hostObserver?.disconnect();
+  labelObserver?.disconnect();
   hostObserver = null;
   activeCopyRequest?.abort();
   dismissPopup();

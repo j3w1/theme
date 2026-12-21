@@ -917,3 +917,66 @@ it("paints the slotted external cue in forced colors and scales Markdown fence h
       r.selector.includes(".j3-code-bar::after") && r.body.includes("scaleY"))).toBe(true);
   }
 });
+
+it("preserves native rich link names and drops dangling new-tab references (a19.1)", async () => {
+  const show = ref(true);
+  const attrs = { href: "/guide", target: "_blank" };
+  const view = mount(() => h(J3Prose, null, () => [
+    show.value ? h("span", { id: "guide-title" }, "Author name") : null,
+    h("a", attrs, [h("span", { "aria-hidden": "true" }, "★"), h("img", { alt: "Installation guide" })]),
+    h("a", attrs, [h("img", { alt: "Image only" })]),
+    h("a", attrs, [h("code", "install")]),
+    h("a", { ...attrs, "aria-labelledby": "guide-title" }, "Fallback"),
+  ]), { attachTo: document.body });
+  try {
+    const links = view.findAll("a");
+    for (const link of links.slice(0, 3)) {
+      expect(link.attributes("aria-label")).toBeUndefined();
+      expect(link.get(".j3-prose-tab-hint").text()).toBe("(opens in new tab)");
+    }
+    expect(view.get("code").attributes("tabindex")).toBeUndefined();
+    show.value = false;
+    await vi.waitFor(() => expect(links[3].attributes("aria-labelledby")).toBe("guide-title"));
+    expect(links[3].attributes("aria-label")).toBe("Fallback (opens in new tab)");
+    show.value = true;
+    await vi.waitFor(() => expect(links[3].attributes("aria-labelledby")).toMatch(/^guide-title j3-prose-tab-/));
+    expect(links[3].attributes("aria-label")).toBeUndefined();
+  } finally { view.unmount(); }
+});
+
+it.each(["role", "data-inline", "data-j3-cmp", "contenteditable"])("retires owned copy controls across a dynamic %s boundary (a19.2)", async attr => {
+  const active = ref(false);
+  const view = mount(() => h(J3Prose, null, () => h("span", active.value
+    ? (attr === "role" ? { role: "button", tabindex: 0 } : { [attr]: "true" }) : {}, [
+    h("code", "example"),
+  ])), { attachTo: document.body });
+  try {
+    const chip = view.get("code");
+    expect(chip.attributes("role")).toBe("button");
+    active.value = true;
+    await vi.waitFor(() => expect(chip.attributes("tabindex")).toBeUndefined());
+    expect(chip.attributes("role")).toBeUndefined();
+    expect(chip.attributes("data-copy-chip")).toBeUndefined();
+    active.value = false;
+    await vi.waitFor(() => expect(chip.attributes("tabindex")).toBe("0"));
+    expect(chip.attributes("role")).toBe("button");
+  } finally { view.unmount(); }
+});
+
+it("restores fallback naming when a label outside the prose host disappears", async () => {
+  const label = document.createElement("span");
+  label.id = "outside-name";
+  label.textContent = "External title";
+  document.body.append(label);
+  const view = mount(() => h(J3Prose, null, () => h("a", {
+    href: "/guide", target: "_blank", "aria-labelledby": label.id,
+  }, "Guide")), { attachTo: document.body });
+  try {
+    const link = view.get("a");
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(link.attributes("aria-labelledby")).toMatch(/^outside-name j3-prose-tab-/);
+    label.remove();
+    await vi.waitFor(() => expect(link.attributes("aria-labelledby")).toBe("outside-name"));
+    expect(link.attributes("aria-label")).toBe("Guide (opens in new tab)");
+  } finally { view.unmount(); label.remove(); }
+});

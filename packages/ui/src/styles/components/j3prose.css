@@ -53,6 +53,16 @@
     line-height: var(--v5-type-leading-reading);
     overflow-wrap: break-word;
   }
+  /* Supply the new-tab cue as part of a rich link’s native accessible name. */
+  .j3-prose-tab-hint {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    pointer-events: none;
+  }
   /* Compact (cards): v1.38's held compact state sets the root's own text to 12 / 18 px with 6 px padding; paragraphs,
      list items and quotes keep the reading size, as they do in v1.38. */
   .j3-prose--compact {
