@@ -41,6 +41,20 @@ to proceed if `theme.json`, the packed `package.json`, `release.json`, and the
   digest, notices (`LICENSE.md`, `THIRD-PARTY-NOTICES.md`), and publish command
   without publishing to npm or creating a GitHub release.
 
+## Pre-tag release gates (A61)
+
+Before tagging `v5.0.0`, the release operator verifies all three A61 gates, and
+the tag-only `release` workflow repeats the allowances check before publication:
+
+- **Enforced in CI (`release` job before `npm publish`):**
+  `pnpm run ui:parity:allowances --no-write` passes with zero temporary parity
+  allowances referencing an open trigger issue.
+- **Pre-tag operator requirement:** the owner (`j3w1`) has signed
+  `exports/parity/permanent-differences.md`.
+- **Pre-tag operator requirement:** the release-candidate site quality job
+  (`#368`, core mockup suite + page compare vs v1.38) has passed on the
+  release-candidate build.
+
 ## Staged GitHub repository About (A13, applied at 5.0.0 release only)
 
 - **Description:** `Compact black-and-red UI kit for Vue 3.5: @j3w1/ui components, design tokens and app themes, with docs built for AI agents.`
