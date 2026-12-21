@@ -4,7 +4,9 @@ import {
   getCurrentInstance,
   nextTick,
   onBeforeUnmount,
+  onBeforeUpdate,
   onMounted,
+  onUpdated,
   provide,
   ref,
   toRaw,
@@ -314,6 +316,15 @@ const rows = computed<MessageRow[]>(() => {
 // Analyst A57: windowing activates strictly above 200 messages; <= 200 renders every row natively.
 const isWindowed = computed(() => rows.value.length > MESSAGE_WINDOW_THRESHOLD);
 
+const rowByKeyMap = computed(() => {
+  const map = new Map<string, MessageRow>();
+  const list = rows.value;
+  for (let i = 0; i < list.length; i += 1) {
+    map.set(list[i].rowKey, list[i]);
+  }
+  return map;
+});
+
 const effectiveViewportHeight = computed(() => {
   const measured = viewportHeightRef.value;
   if (measured && measured > 0) return measured;
@@ -518,6 +529,92 @@ function setProgrammaticScrollTop(nextTop: number): void {
   scrollTopRef.value = Math.max(0, viewportEl.scrollTop - itemsOffsetTop());
 }
 
+interface SlotPresentation {
+  hasBuiltInBubble: boolean;
+  hasMediaCardGap: boolean;
+  isMediaOnlyCard: boolean;
+  senderEl: HTMLElement | null;
+  cardEl: HTMLElement | null;
+}
+
+function inspectSlotPresentation(
+  slotEl: HTMLElement | undefined,
+  fallbackHasMedia: boolean,
+  fallbackIsMediaOnly: boolean,
+): SlotPresentation {
+  const customSlot = hasCustomMessageSlot();
+  const bubbleEl = slotEl?.querySelector<HTMLElement>('[data-j3-cmp="J3MessageBubble"]') ?? null;
+  const senderEl = slotEl?.querySelector<HTMLElement>(".j3-message-bubble-sender") ?? null;
+  const hasBuiltInBubble = !customSlot || Boolean(bubbleEl) || Boolean(senderEl);
+  const cardEl =
+    senderEl?.parentElement ?? bubbleEl?.querySelector<HTMLElement>(".j3-message-bubble-card") ?? null;
+  const isSquareCard = Boolean(cardEl?.classList.contains("j3-message-bubble-card--square"));
+  const isMediaCard = Boolean(cardEl?.classList.contains("j3-message-bubble-card--media"));
+  const hasMediaCardGap = hasBuiltInBubble && (cardEl ? isSquareCard : fallbackHasMedia);
+  const isMediaOnlyCard = hasBuiltInBubble && (cardEl ? isMediaCard : fallbackIsMediaOnly);
+  return { hasBuiltInBubble, hasMediaCardGap, isMediaOnlyCard, senderEl, cardEl };
+}
+
+// a18.3: refresh cached bubble/card presentation on slot updates even when messages, unread, and box size are unchanged.
+function syncMountedRowPresentations(beforeUpdate: boolean): void {
+  if (!rowElements.size || !measuredHeights.size) return;
+  const byKey = rowByKeyMap.value;
+  for (const [rowKey, parts] of rowElements) {
+    if (!parts.slot) continue;
+    const cached = measuredHeights.get(rowKey);
+    if (!cached) continue;
+    const row = byKey.get(rowKey);
+    if (!row) continue;
+    if (!beforeUpdate && hasStaleChrome(row, cached)) continue;
+    const { hasBuiltInBubble, hasMediaCardGap, isMediaOnlyCard, senderEl, cardEl } = inspectSlotPresentation(
+      parts.slot,
+      beforeUpdate ? cached.hasMediaCardGap : row.hasMedia,
+      beforeUpdate ? cached.isMediaOnlyCard : row.isMediaOnly,
+    );
+    const presentationChanged =
+      cached.hasBuiltInBubble !== hasBuiltInBubble ||
+      cached.hasMediaCardGap !== hasMediaCardGap ||
+      cached.isMediaOnlyCard !== isMediaOnlyCard;
+    const domHasSenderHeader = beforeUpdate ? cached.hasSenderHeader : row.hasSenderHeader;
+    let nextSenderHeader: number | null;
+    if (domHasSenderHeader) {
+      if (senderEl) {
+        if (!presentationChanged && cached.senderHeader != null && cached.senderHeader > 0) {
+          nextSenderHeader = cached.senderHeader;
+        } else {
+          const senderElHeight = outerHeight(senderEl);
+          if (senderElHeight > 0) {
+            const rawRowGap = cardEl ? parseFloat(getComputedStyle(cardEl).rowGap) : NaN;
+            const measuredCardGap = Number.isFinite(rawRowGap)
+              ? rawRowGap
+              : hasMediaCardGap
+                ? MESSAGE_MEDIA_SENDER_GAP
+                : 0;
+            nextSenderHeader = senderElHeight + measuredCardGap;
+          } else {
+            nextSenderHeader = null;
+          }
+        }
+      } else {
+        nextSenderHeader = 0;
+      }
+    } else if (!hasBuiltInBubble) {
+      nextSenderHeader = 0;
+    } else {
+      nextSenderHeader = presentationChanged ? null : cached.senderHeader;
+    }
+    if (presentationChanged || cached.senderHeader !== nextSenderHeader) {
+      measuredHeights.set(rowKey, {
+        ...cached,
+        senderHeader: nextSenderHeader,
+        hasBuiltInBubble,
+        hasMediaCardGap,
+        isMediaOnlyCard,
+      });
+    }
+  }
+}
+
 function syncMountedRowHeights(targetKeys?: Iterable<string>, entryHeights?: Map<Element, number>): boolean {
   if (carriedDayRef.value) {
     const ch = outerHeight(carriedDayRef.value, entryHeights?.get(carriedDayRef.value) ?? 0);
@@ -551,16 +648,11 @@ function syncMountedRowHeights(targetKeys?: Iterable<string>, entryHeights?: Map
       const unreadMeasured =
         row.showUnread && parts.unread ? outerHeight(parts.unread, entryHeights?.get(parts.unread) ?? 0) : 0;
       const slotMeasured = parts.slot ? outerHeight(parts.slot, entryHeights?.get(parts.slot) ?? 0) : 0;
-      const customSlot = hasCustomMessageSlot();
-      const bubbleEl = parts.slot?.querySelector<HTMLElement>('[data-j3-cmp="J3MessageBubble"]') ?? null;
-      const senderEl = parts.slot?.querySelector<HTMLElement>(".j3-message-bubble-sender") ?? null;
-      const hasBuiltInBubble = !customSlot || Boolean(bubbleEl) || Boolean(senderEl);
-      const cardEl =
-        senderEl?.parentElement ?? bubbleEl?.querySelector<HTMLElement>(".j3-message-bubble-card") ?? null;
-      const isSquareCard = Boolean(cardEl?.classList.contains("j3-message-bubble-card--square"));
-      const isMediaCard = Boolean(cardEl?.classList.contains("j3-message-bubble-card--media"));
-      const hasMediaCardGap = hasBuiltInBubble && (cardEl ? isSquareCard : row.hasMedia);
-      const isMediaOnlyCard = hasBuiltInBubble && (cardEl ? isMediaCard : row.isMediaOnly);
+      const { hasBuiltInBubble, hasMediaCardGap, isMediaOnlyCard, senderEl, cardEl } = inspectSlotPresentation(
+        parts.slot,
+        row.hasMedia,
+        row.isMediaOnly,
+      );
       let senderElHeight = 0;
       let measuredCardGap = 0;
       if (row.hasSenderHeader && senderEl) {
@@ -1158,6 +1250,14 @@ onMounted(() => {
       }
     }
   });
+});
+
+onBeforeUpdate(() => {
+  syncMountedRowPresentations(true);
+});
+
+onUpdated(() => {
+  syncMountedRowPresentations(false);
 });
 
 onBeforeUnmount(() => {

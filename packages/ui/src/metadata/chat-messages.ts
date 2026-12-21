@@ -6,7 +6,7 @@ import type { J3StatusState } from "./display";
 
 export type J3MessagePosition = "single" | "first" | "middle" | "last";
 
-export type J3MessageState =
+export type J3MessageBubbleState =
   | "sending"
   | "sent"
   | "delivered"
@@ -59,7 +59,7 @@ export interface J3MessageBubbleProps {
   /** Formatted timestamp shown in the bubble footer. */
   time?: string;
   /** Delivery, edit, deletion or review state. */
-  state?: J3MessageState;
+  state?: J3MessageBubbleState;
   /** Single attached image source. */
   image?: string;
   /** Multiple attached image sources (rendered in a 2 x 2 grid with +N overflow). */
@@ -152,7 +152,7 @@ export const BUBBLE_STATUS_MAP: Readonly<Record<string, readonly [J3StatusState,
 export const messageBubbleMetadata = {
   props: {
     text: { required: false, type: "string" },
-    own: { required: false, type: "boolean", default: messageBubbleDefaults.own },
+    own: { required: false, type: "boolean", default: false },
     sender: { required: false, type: "string" },
     senderNote: { required: false, type: "string" },
     senderColor: { required: false, type: "string" },
@@ -176,8 +176,8 @@ export const messageBubbleMetadata = {
     size: { required: false, type: "string" },
     error: { required: false, type: "string" },
     link: { required: false, type: "J3MessageLink" },
-    forward: { required: false, type: "boolean", default: messageBubbleDefaults.forward },
-    system: { required: false, type: "boolean", default: messageBubbleDefaults.system },
+    forward: { required: false, type: "boolean", default: false },
+    system: { required: false, type: "boolean", default: false },
     selectable: { required: false, type: 'boolean | "all"' },
   },
   slots: {
@@ -265,11 +265,11 @@ export const messageListMetadata = {
     typing: { required: false, type: "string" },
     unread: { required: false, type: "string | number" },
     unreadCount: { required: false, type: "number" },
-    loading: { required: false, type: "boolean", default: messageListDefaults.loading },
-    hasMore: { required: false, type: "boolean", default: messageListDefaults.hasMore },
-    height: { required: false, type: "number", default: messageListDefaults.height },
+    loading: { required: false, type: "boolean", default: false },
+    hasMore: { required: false, type: "boolean", default: false },
+    height: { required: false, type: "number", default: 360 },
     label: { required: false, type: "string" },
-    selection: { required: false, type: "boolean", default: messageListDefaults.selection },
+    selection: { required: false, type: "boolean", default: false },
     selected: { required: false, type: "readonly (string | number)[]" },
     scrollKey: { required: false, type: "string" },
     selectable: { required: false, type: 'boolean | "all"' },

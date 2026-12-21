@@ -275,11 +275,11 @@ export type {
   J3MessageBubbleEvents,
   J3MessageBubbleProps,
   J3MessageBubbleSlots,
+  J3MessageBubbleState,
   J3MessageLink,
   J3MessagePosition,
   J3MessageQuote,
   J3MessageReaction,
-  J3MessageState,
 } from "./components/J3MessageBubble.vue";
 export { J3MessageList };
 export type {

@@ -21,11 +21,11 @@ export type {
   J3MessageBubbleEvents,
   J3MessageBubbleProps,
   J3MessageBubbleSlots,
+  J3MessageBubbleState,
   J3MessageLink,
   J3MessagePosition,
   J3MessageQuote,
   J3MessageReaction,
-  J3MessageState,
 } from "../metadata/chat-messages";
 
 const props = withDefaults(defineProps<J3MessageBubbleProps>(), messageBubbleDefaults);

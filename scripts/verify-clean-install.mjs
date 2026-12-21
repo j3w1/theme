@@ -748,7 +748,7 @@ import type { J3JsonSelectPayload, J3JsonViewerProps } from "@j3w1/ui";
 import type { J3DiagnosticItem, J3DiagnosticsProps, J3DiagnosticState } from "@j3w1/ui";
 import { J3ExampleFrame, type J3ExampleFrameEvents, type J3ExampleFrameProps, type J3ExampleFrameSlots } from "@j3w1/ui/docs";
 // C4 components: one import type statement each (C4 coordinator).
-import type { J3MessageBubbleProps, J3MessagePosition, J3MessageState } from "@j3w1/ui";
+import type { J3MessageBubbleProps, J3MessageBubbleState, J3MessagePosition } from "@j3w1/ui";
 import type { J3MessageItem, J3MessageListProps } from "@j3w1/ui";
 
 declare module "@j3w1/ui" {
@@ -1069,7 +1069,7 @@ export type ExampleFrameSlots = J3ExampleFrameSlots;
 export const invalidExampleFrameExpanded: J3ExampleFrameProps = { expanded: "yes" };
 // C4 components: props checks (C4 coordinator).
 export const messagePosition: J3MessagePosition = "first";
-export const messageState: J3MessageState = "read";
+export const messageBubbleState: J3MessageBubbleState = "read";
 export const messageBubbleProps: J3MessageBubbleProps = { text: "Confirmed", own: true, state: "read", time: "15:20", position: "last", file: "invoice.pdf", size: "42 KB", media: ["/a.png"] };
 // @ts-expect-error J3MessageBubble position is a closed list.
 export const messageBadPosition: J3MessageBubbleProps = { position: "top" };

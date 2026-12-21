@@ -78,6 +78,5 @@
 @import "./components/j3jsonviewer.css";
 @import "./components/j3diagnostics.css";
 @import "./components/j3exampleframe.css";
-/* C4 components (C4 coordinator): each in its own @layer j3.components block. */
 @import "./components/j3messagebubble.css";
 @import "./components/j3messagelist.css";

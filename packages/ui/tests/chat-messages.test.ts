@@ -1,5 +1,5 @@
 import { mount } from "@vue/test-utils";
-import { createSSRApp, defineComponent, h, nextTick, ref } from "vue";
+import { createSSRApp, defineComponent, h, nextTick, ref, type PropType } from "vue";
 import { renderToString } from "@vue/server-renderer";
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -4452,6 +4452,232 @@ describe("J3MessageList", () => {
       await nextTick();
       expect(vMixed.scrollTop).toBe(beforeMixed + UNREAD_H + GROUP_GAP + PLAIN_SENDER_H);
       wMixed.unmount();
+    } finally {
+      bcrSpy.mockRestore();
+      if (protoScrollHeight) Object.defineProperty(HTMLElement.prototype, "scrollHeight", protoScrollHeight);
+      else delete (HTMLElement.prototype as { scrollHeight?: number }).scrollHeight;
+      if (protoClientHeight) Object.defineProperty(HTMLElement.prototype, "clientHeight", protoClientHeight);
+      else delete (HTMLElement.prototype as { clientHeight?: number }).clientHeight;
+    }
+  });
+
+  it("a18.3: refreshes cached senderHeader when a mounted grouped #message row swaps to an equal-size J3MessageBubble without changing messages, unread, or box height", async () => {
+    const GROUPED_TEXT_H = 58;
+    const GROUP_GAP = 6;
+    const PLAIN_SENDER_H = 18;
+    const DAY_H = 24;
+    const UNREAD_H = 34;
+    const VIEW_H = 360;
+    const protoScrollHeight = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "scrollHeight");
+    const protoClientHeight = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "clientHeight");
+    const slotHeightFor = (el: HTMLElement): number => {
+      if (el.classList.contains("j3-message-list-slot--grouped")) return GROUPED_TEXT_H;
+      const hasSender = Boolean(el.querySelector(".j3-message-bubble-sender"));
+      return GROUPED_TEXT_H + GROUP_GAP + (hasSender ? PLAIN_SENDER_H : 0);
+    };
+    const bcrSpy = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      if (this.classList?.contains("j3-message-list-day--unread")) return new DOMRect(0, 0, 320, UNREAD_H);
+      if (this.classList?.contains("j3-message-list-day")) return new DOMRect(0, 0, 320, DAY_H);
+      if (this.classList?.contains("j3-message-bubble-sender")) return new DOMRect(0, 0, 200, PLAIN_SENDER_H);
+      if (this.classList?.contains("j3-message-list-slot")) return new DOMRect(0, 0, 320, slotHeightFor(this));
+      if (this.classList?.contains("j3-scroll-area-viewport")) return new DOMRect(0, 0, 320, VIEW_H);
+      return new DOMRect(0, 0, 0, 0);
+    });
+    const measureTotal = (el: Element): number => {
+      const items = el.querySelector(".j3-message-list-items");
+      if (!items) return 0;
+      let total = 0;
+      for (const child of Array.from(items.children)) {
+        if (!(child instanceof HTMLElement)) continue;
+        if (child.classList.contains("j3-message-list-spacer")) {
+          total += parseFloat(child.style.height) || 0;
+        } else if (child.classList.contains("j3-message-list-day--unread")) {
+          total += UNREAD_H;
+        } else if (child.classList.contains("j3-message-list-day")) {
+          total += DAY_H;
+        } else if (child.classList.contains("j3-message-list-slot")) {
+          total += slotHeightFor(child);
+        }
+      }
+      return total;
+    };
+    Object.defineProperty(HTMLElement.prototype, "clientHeight", {
+      configurable: true,
+      get() {
+        return this.classList?.contains("j3-scroll-area-viewport") ? VIEW_H : 0;
+      },
+    });
+    Object.defineProperty(HTMLElement.prototype, "scrollHeight", {
+      configurable: true,
+      get() {
+        return this.classList?.contains("j3-scroll-area-viewport") ? measureTotal(this) : 0;
+      },
+    });
+
+    try {
+      const baseMsgs: J3MessageItem[] = Array.from({ length: 220 }, (_, i) => ({
+        id: `eq-${i}`,
+        day: "Dec 12",
+        sender: "Ana",
+        text: `Plain text ${i}`,
+        time: "09:00",
+      }));
+
+      // Part 1: Direct #message slot swap — row 11 starts mounted & grouped as a headerless custom element,
+      // swaps to an equal-size J3MessageBubble without changing messages, unread, or box height, then scrolls offscreen.
+      const useBubbleFor11 = ref(false);
+      const unreadId = ref<string | undefined>(undefined);
+      const unreadCount = ref(0);
+      const DirectSlotHost = defineComponent({
+        setup() {
+          return () =>
+            h(
+              J3MessageList,
+              {
+                messages: baseMsgs,
+                unread: unreadId.value,
+                unreadCount: unreadCount.value,
+                height: VIEW_H,
+              },
+              {
+                message: ({ message, position }: { message: J3MessageItem; position: "single" | "first" | "middle" | "last" }) => {
+                  if (message.id === "eq-11" && useBubbleFor11.value) {
+                    return h(J3MessageBubble, {
+                      sender: message.sender,
+                      text: message.text,
+                      time: message.time,
+                      position,
+                    });
+                  }
+                  return h("div", { class: "custom-headerless-row" }, message.text);
+                },
+              },
+            );
+        },
+      });
+      const wDirect = mount(DirectSlotHost);
+      await nextTick();
+      await nextTick();
+      const vDirect = wDirect.get(".j3-scroll-area-viewport").element as HTMLDivElement;
+
+      vDirect.scrollTop = 10 * GROUPED_TEXT_H;
+      vDirect.dispatchEvent(new Event("scroll"));
+      await nextTick();
+      await nextTick();
+      await nextTick();
+      const directSlotBefore = wDirect.get('[data-j3-row-index="11"]').element as HTMLElement;
+      expect(directSlotBefore.classList.contains("j3-message-list-slot--grouped")).toBe(true);
+      expect(wDirect.find('[data-j3-row-index="11"] .custom-headerless-row').exists()).toBe(true);
+      expect(wDirect.find('[data-j3-row-index="11"] [data-j3-cmp="J3MessageBubble"]').exists()).toBe(false);
+      const directHeightBefore = directSlotBefore.getBoundingClientRect().height;
+
+      // Swap row 11 to an equal-size J3MessageBubble with messages, unread, and box height unchanged.
+      useBubbleFor11.value = true;
+      await nextTick();
+      await nextTick();
+      await nextTick();
+      const directSlotAfter = wDirect.get('[data-j3-row-index="11"]').element as HTMLElement;
+      expect(directSlotAfter.classList.contains("j3-message-list-slot--grouped")).toBe(true);
+      expect(wDirect.find('[data-j3-row-index="11"] [data-j3-cmp="J3MessageBubble"]').exists()).toBe(true);
+      expect(wDirect.find('[data-j3-row-index="11"] .j3-message-bubble-sender').exists()).toBe(false);
+      expect(directSlotAfter.getBoundingClientRect().height).toBe(directHeightBefore);
+
+      // Scroll far below so row 11 leaves the rendered window.
+      vDirect.scrollTop = 5000;
+      vDirect.dispatchEvent(new Event("scroll"));
+      await nextTick();
+      await nextTick();
+      await nextTick();
+      expect(wDirect.find('[data-j3-row-index="11"]').exists()).toBe(false);
+
+      // Ungroup row 11 offscreen: scroll anchor adjustment must include the 18 px sender header (58 px total, not 40 px).
+      const beforeDirect = vDirect.scrollTop;
+      unreadId.value = "eq-11";
+      unreadCount.value = 209;
+      await nextTick();
+      await nextTick();
+      await nextTick();
+      expect(vDirect.scrollTop).toBe(beforeDirect + UNREAD_H + GROUP_GAP + PLAIN_SENDER_H);
+      wDirect.unmount();
+
+      // Part 2: Child component inside #message slot swaps internally without re-rendering J3MessageList.
+      const useChildBubbleFor11 = ref(false);
+      const childUnreadId = ref<string | undefined>(undefined);
+      const childUnreadCount = ref(0);
+      const SlotChild = defineComponent({
+        props: {
+          message: { type: Object as PropType<J3MessageItem>, required: true },
+          position: { type: String as PropType<"single" | "first" | "middle" | "last">, required: true },
+        },
+        setup(props) {
+          return () => {
+            if (props.message.id === "eq-11" && useChildBubbleFor11.value) {
+              return h(J3MessageBubble, {
+                sender: props.message.sender,
+                text: props.message.text,
+                time: props.message.time,
+                position: props.position,
+              });
+            }
+            return h("div", { class: "custom-headerless-row" }, props.message.text);
+          };
+        },
+      });
+      const ChildSlotHost = defineComponent({
+        setup() {
+          return () =>
+            h(
+              J3MessageList,
+              {
+                messages: baseMsgs,
+                unread: childUnreadId.value,
+                unreadCount: childUnreadCount.value,
+                height: VIEW_H,
+              },
+              {
+                message: ({ message, position }: { message: J3MessageItem; position: "single" | "first" | "middle" | "last" }) =>
+                  h(SlotChild, { message, position }),
+              },
+            );
+        },
+      });
+      const wChild = mount(ChildSlotHost);
+      await nextTick();
+      await nextTick();
+      const vChild = wChild.get(".j3-scroll-area-viewport").element as HTMLDivElement;
+
+      vChild.scrollTop = 10 * GROUPED_TEXT_H;
+      vChild.dispatchEvent(new Event("scroll"));
+      await nextTick();
+      await nextTick();
+      await nextTick();
+      const childSlotBefore = wChild.get('[data-j3-row-index="11"]').element as HTMLElement;
+      expect(wChild.find('[data-j3-row-index="11"] .custom-headerless-row').exists()).toBe(true);
+      const childHeightBefore = childSlotBefore.getBoundingClientRect().height;
+
+      useChildBubbleFor11.value = true;
+      await nextTick();
+      await nextTick();
+      await nextTick();
+      const childSlotAfter = wChild.get('[data-j3-row-index="11"]').element as HTMLElement;
+      expect(wChild.find('[data-j3-row-index="11"] [data-j3-cmp="J3MessageBubble"]').exists()).toBe(true);
+      expect(childSlotAfter.getBoundingClientRect().height).toBe(childHeightBefore);
+
+      vChild.scrollTop = 5000;
+      vChild.dispatchEvent(new Event("scroll"));
+      await nextTick();
+      await nextTick();
+      await nextTick();
+      expect(wChild.find('[data-j3-row-index="11"]').exists()).toBe(false);
+
+      const beforeChild = vChild.scrollTop;
+      childUnreadId.value = "eq-11";
+      childUnreadCount.value = 209;
+      await nextTick();
+      await nextTick();
+      await nextTick();
+      expect(vChild.scrollTop).toBe(beforeChild + UNREAD_H + GROUP_GAP + PLAIN_SENDER_H);
+      wChild.unmount();
     } finally {
       bcrSpy.mockRestore();
       if (protoScrollHeight) Object.defineProperty(HTMLElement.prototype, "scrollHeight", protoScrollHeight);
