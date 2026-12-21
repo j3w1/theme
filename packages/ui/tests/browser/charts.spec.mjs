@@ -447,3 +447,98 @@ test(
     expect(errors).toEqual([]);
   },
 );
+
+test(
+  "J3Chart treemap separates zero-row fallback sizing from proportional positive rows without overlap in Chromium (a12.3)",
+  verification({
+    component: "j3chart",
+    category: "rendering",
+    states: ["populated"],
+    variants: ["treemap"],
+    note: "Chromium bounding-box geometry verification of 160 px treemaps for [0, 0, 20, 10] (all-zero fallback row) and [1, 0, 20, 10] (genuine 1:30 positive row), asserting zero row/button overlap in both cases and that the positive 1:30 row stays proportional rather than inflated to a 32 px fallback floor.",
+  }),
+  async ({ page }) => {
+    await fixture(page);
+    await page.evaluate(async () => {
+      const chartsSrc = await (await fetch("/tests/browser/charts.ts")).text();
+      const vueSpec = chartsSrc.match(/import\s*\{[^}]*\bcreateApp\b[^}]*\}\s*from\s*["']([^"']+)["']/)?.[1];
+      if (!vueSpec) throw new Error("Unable to resolve Vite Vue module specifier from charts.ts");
+      const [{ createApp, h }, uiMod] = await Promise.all([
+        import(vueSpec),
+        import("/src/index.ts"),
+      ]);
+      const { default: UI, J3Chart, J3Provider } = uiMod;
+      const host = document.body.appendChild(document.createElement("section"));
+      host.id = "treemap-a12";
+      createApp(() =>
+        h(J3Provider, null, () =>
+          h("div", { style: "padding: 24px; display: grid; gap: 16px; max-width: 760px" }, [
+            h(J3Chart, {
+              id: "tm-zero-row",
+              label: "Zero row treemap",
+              type: "treemap",
+              height: 160,
+              items: [0, 0, 20, 10],
+            }),
+            h(J3Chart, {
+              id: "tm-pos-row",
+              label: "Positive proportional treemap",
+              type: "treemap",
+              height: 160,
+              items: [1, 0, 20, 10],
+            }),
+          ]),
+        ),
+      )
+        .use(UI)
+        .mount(host);
+    });
+
+    await expect(page.locator("#tm-zero-row .j3-treemap")).toBeVisible();
+    await expect(page.locator("#tm-pos-row .j3-treemap")).toBeVisible();
+
+    const measureTreemap = (id) =>
+      page.locator(`#${id}`).evaluate((root) => {
+        const rows = [...root.querySelectorAll(".j3-treemap > .j3-treemap-row")];
+        return rows.map((row) => {
+          const r = row.getBoundingClientRect();
+          const buttons = [...row.querySelectorAll("button")].map((btn) => {
+            const b = btn.getBoundingClientRect();
+            return { top: b.top, bottom: b.bottom, height: b.height };
+          });
+          return {
+            isFallback: row.classList.contains("j3-treemap-row--fallback"),
+            top: r.top,
+            bottom: r.bottom,
+            height: r.height,
+            buttons,
+          };
+        });
+      });
+
+    const zeroRows = await measureTreemap("tm-zero-row");
+    const posRows = await measureTreemap("tm-pos-row");
+
+    expect(zeroRows).toHaveLength(2);
+    expect(posRows).toHaveLength(2);
+
+    // Zero-row treemap [0, 0, 20, 10]: row 0 uses fallback class, zero overlap with row 1, positive row 1 dominates
+    expect(zeroRows[0].isFallback).toBe(true);
+    expect(zeroRows[1].isFallback).toBe(false);
+    expect(zeroRows[0].height).toBeGreaterThan(0);
+    expect(zeroRows[0].bottom).toBeLessThanOrEqual(zeroRows[1].top + 0.5);
+    for (const btn of zeroRows[0].buttons) {
+      expect(btn.bottom).toBeLessThanOrEqual(zeroRows[1].top + 0.5);
+    }
+    expect(zeroRows[1].height).toBeGreaterThan(zeroRows[0].height * 2);
+
+    // Positive treemap [1, 0, 20, 10]: neither row is fallback, zero overlap, row 0 stays strictly proportional (~5 px, NOT inflated to 32 px floor)
+    expect(posRows[0].isFallback).toBe(false);
+    expect(posRows[1].isFallback).toBe(false);
+    expect(posRows[0].height).toBeGreaterThan(0);
+    expect(posRows[0].bottom).toBeLessThanOrEqual(posRows[1].top + 0.5);
+    expect(posRows[0].height).toBeLessThan(16);
+    expect(posRows[0].height).toBeLessThan(zeroRows[0].height);
+    expect(posRows[1].height / posRows[0].height).toBeGreaterThan(20);
+  },
+);

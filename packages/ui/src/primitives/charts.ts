@@ -84,11 +84,10 @@ export function needsLineSeriesBadges(seriesCount: number): boolean {
   return seriesCount > SERIES_MARKER_SHAPES.length;
 }
 
-export const MIN_POSITIVE_WEIGHT = 0.01;
-export const ZERO_FALLBACK_WEIGHT = 0.001;
-const MIN_POSITIVE_FLOOR = 1e-5;
+export const MIN_POSITIVE_WEIGHT = 1e-6;
+export const ZERO_FALLBACK_WEIGHT = 1e-7;
 
-/** Normalizes non-negative sibling weights so positive items preserve exact ratios, underflowed positives stay strictly above zero fallbacks, sum >= 1, and outputs stay finite. */
+/** Normalizes non-negative sibling weights monotonically across the full positive IEEE-754 range so positive entries stay >= MIN_POSITIVE_WEIGHT (strictly above ZERO_FALLBACK_WEIGHT), ratios above the floor stay exact, sum >= 1, and outputs stay finite. */
 export function normalizeFlexWeights(rawWeights: readonly number[]): number[] {
   let maxPos = 0;
   for (let i = 0; i < rawWeights.length; i++) {
@@ -96,27 +95,9 @@ export function normalizeFlexWeights(rawWeights: readonly number[]): number[] {
     if (Number.isFinite(w) && w > maxPos) maxPos = w;
   }
   if (maxPos <= 0) return rawWeights.map(() => 1);
-  let minRepresentablePos = Infinity;
-  let hasUnderflowPos = false;
-  const entries = rawWeights.map((w) => {
-    const isPos = Number.isFinite(w) && w > 0;
-    const rawRatio = isPos ? w / maxPos : 0;
-    const ratio = rawRatio > 0 ? Math.max(rawRatio, MIN_POSITIVE_FLOOR) : 0;
-    if (isPos && rawRatio === 0) hasUnderflowPos = true;
-    if (ratio > 0 && ratio < minRepresentablePos) minRepresentablePos = ratio;
-    return { isPos, ratio };
-  });
-  const underflowPosWeight = Math.max(
-    MIN_POSITIVE_FLOOR,
-    Math.min(MIN_POSITIVE_WEIGHT, minRepresentablePos * 0.5),
-  );
-  const effectiveMinPos = hasUnderflowPos
-    ? Math.min(minRepresentablePos, underflowPosWeight)
-    : minRepresentablePos;
-  const zeroWeight = Math.min(ZERO_FALLBACK_WEIGHT, effectiveMinPos * 0.1);
-  return entries.map(({ isPos, ratio }) => {
-    if (!isPos) return zeroWeight;
-    return ratio > 0 ? ratio : underflowPosWeight;
+  return rawWeights.map((w) => {
+    if (!Number.isFinite(w) || w <= 0) return ZERO_FALLBACK_WEIGHT;
+    return Math.max(w / maxPos, MIN_POSITIVE_WEIGHT);
   });
 }
 
@@ -1465,89 +1446,120 @@ export function drawSpecialSeries(
       drawLine(j, seriesColor(j), showLineBadges);
     }
     if (pendingLineBadges.length) {
-      const groups = new Map<string, { i: number; j: number; cx: number; cy: number }[]>();
+      const badgeH = 11;
+      const stepY = 12;
+      const minY = 10;
+      const maxY = Math.max(minY, hgt - 6);
+      const placed: { x: number; y: number; w: number; h: number }[] = [];
+      const collides = (bx: number, by: number, bw: number, bh: number): boolean => {
+        for (let p = 0; p < placed.length; p++) {
+          const box = placed[p]!;
+          if (Math.abs(bx - box.x) < (bw + box.w) / 2 && Math.abs(by - box.y) < (bh + box.h) / 2) {
+            return true;
+          }
+        }
+        return false;
+      };
+      const findSlot = (cx: number, cy: number, bw: number): [number, number] => {
+        const stepX = Math.max(12, Math.ceil(bw) + 2);
+        const padX = Math.max(8, Math.ceil(bw / 2) + 2);
+        const minX = Math.min(padX, width / 2);
+        const maxX = Math.max(minX, width - padX);
+        const baseX = bounded(cx, maxX, minX);
+        const preferDown = cy < 20;
+        const primaryY = preferDown ? cy + 12 : cy - 7;
+        const secondaryY = preferDown ? cy - 7 : cy + 12;
+        const clampedBaseY = bounded(primaryY, maxY, minY);
+        const dirY = preferDown ? 1 : -1;
+        const canPlace = (tx: number, ty: number, requireBounds = true): boolean =>
+          (!requireBounds || (tx >= minX && tx <= maxX && ty >= minY && ty <= maxY)) &&
+          !collides(tx, ty, bw, badgeH);
+
+        const direct: readonly [number, number][] = [
+          [baseX, primaryY],
+          [baseX, secondaryY],
+          [baseX + stepX, bounded(cy + 3, maxY, minY)],
+          [baseX - stepX, bounded(cy + 3, maxY, minY)],
+          [baseX, clampedBaseY],
+        ];
+        for (let c = 0; c < direct.length; c++) {
+          const [tx, ty] = direct[c]!;
+          if (canPlace(tx, ty)) return [tx, ty];
+        }
+
+        const maxRing = Math.ceil(Math.max((maxX - minX) / stepX, (maxY - minY) / stepY)) + 1;
+        for (let r = 1; r <= maxRing; r++) {
+          const dyMain = r * stepY * dirY;
+          const dyAlt = -dyMain;
+          const dxPos = r * stepX;
+          const dxNeg = -dxPos;
+          const ringPts: [number, number][] = [
+            [baseX, clampedBaseY + dyMain],
+            [baseX, clampedBaseY + dyAlt],
+            [baseX + dxPos, clampedBaseY],
+            [baseX + dxNeg, clampedBaseY],
+          ];
+          for (let s = 1; s <= r; s++) {
+            ringPts.push(
+              [baseX + s * stepX, clampedBaseY + dyMain],
+              [baseX - s * stepX, clampedBaseY + dyMain],
+              [baseX + s * stepX, clampedBaseY + dyAlt],
+              [baseX - s * stepX, clampedBaseY + dyAlt],
+            );
+            if (s < r) {
+              ringPts.push(
+                [baseX + dxPos, clampedBaseY + s * stepY * dirY],
+                [baseX + dxNeg, clampedBaseY + s * stepY * dirY],
+                [baseX + dxPos, clampedBaseY - s * stepY * dirY],
+                [baseX + dxNeg, clampedBaseY - s * stepY * dirY],
+              );
+            }
+          }
+          for (let c = 0; c < ringPts.length; c++) {
+            const [tx, ty] = ringPts[c]!;
+            if (canPlace(tx, ty)) return [tx, ty];
+          }
+        }
+
+        for (let gy = minY; gy <= maxY; gy += stepY) {
+          for (let gx = minX; gx <= maxX; gx += stepX) {
+            if (canPlace(gx, gy)) return [gx, gy];
+          }
+        }
+
+        for (let r = 1; ; r++) {
+          const ty = maxY + r * stepY;
+          if (canPlace(baseX, ty, false)) return [baseX, ty];
+        }
+      };
+
       for (let k = 0; k < pendingLineBadges.length; k++) {
         const entry = pendingLineBadges[k]!;
-        const key = `${Math.round(entry.cx)}:${Math.round(entry.cy)}`;
-        const bucket = groups.get(key);
-        if (bucket) bucket.push(entry);
-        else groups.set(key, [entry]);
-      }
-      const badgePitchY = 11;
-      const badgePitchX = 12;
-      const minBadgeY = 10;
-      const maxBadgeY = Math.max(minBadgeY, hgt - 6);
-      for (const group of groups.values()) {
-        const anchor = group[0]!;
-        const baseX = bounded(anchor.cx, width - 8, 8);
-        if (group.length === 1) {
-          const badgeY = anchor.cy < 20 ? anchor.cy + 12 : anchor.cy - 7;
-          marks.push(
-            h(
-              "text",
-              {
-                class: "j3-plot-series-badge",
-                x: baseX,
-                y: badgeY,
-                "text-anchor": "middle",
-                "font-size": 9,
-                fill: "var(--color-v5-heading)",
-                stroke: "var(--color-v5-canvas)",
-                "stroke-width": 2.5,
-                "paint-order": "stroke",
-                "aria-hidden": "true",
-                "data-plot-index": anchor.i,
-                "data-series": anchor.j,
-                "data-series-badge": String(anchor.j + 1),
-              },
-              String(anchor.j + 1),
-            ),
-          );
-          continue;
-        }
-        const count = group.length;
-        const canStackUp = anchor.cy - 7 - (count - 1) * badgePitchY >= minBadgeY;
-        const canStackDown = anchor.cy + 12 + (count - 1) * badgePitchY <= maxBadgeY;
-        const maxRows = Math.max(1, Math.floor((maxBadgeY - minBadgeY) / badgePitchY) + 1);
-        const cols = Math.ceil(count / maxRows);
-        const spanX = (cols - 1) * badgePitchX;
-        const startX = bounded(baseX - spanX / 2, Math.max(8, width - 8 - spanX), 8);
-        for (let idx = 0; idx < count; idx++) {
-          const item = group[idx]!;
-          let bx = baseX;
-          let by: number;
-          if (canStackUp) {
-            by = anchor.cy - 7 - idx * badgePitchY;
-          } else if (canStackDown) {
-            by = anchor.cy + 12 + idx * badgePitchY;
-          } else {
-            const row = idx % maxRows;
-            const col = Math.floor(idx / maxRows);
-            by = minBadgeY + row * badgePitchY;
-            bx = startX + col * badgePitchX;
-          }
-          marks.push(
-            h(
-              "text",
-              {
-                class: "j3-plot-series-badge",
-                x: bx,
-                y: by,
-                "text-anchor": "middle",
-                "font-size": 9,
-                fill: "var(--color-v5-heading)",
-                stroke: "var(--color-v5-canvas)",
-                "stroke-width": 2.5,
-                "paint-order": "stroke",
-                "aria-hidden": "true",
-                "data-plot-index": item.i,
-                "data-series": item.j,
-                "data-series-badge": String(item.j + 1),
-              },
-              String(item.j + 1),
-            ),
-          );
-        }
+        const label = String(entry.j + 1);
+        const bw = Math.max(10, label.length * 6.5);
+        const [bx, by] = findSlot(entry.cx, entry.cy, bw);
+        placed.push({ x: bx, y: by, w: bw, h: badgeH });
+        marks.push(
+          h(
+            "text",
+            {
+              class: "j3-plot-series-badge",
+              x: bx,
+              y: by,
+              "text-anchor": "middle",
+              "font-size": 9,
+              fill: "var(--color-v5-heading)",
+              stroke: "var(--color-v5-canvas)",
+              "stroke-width": 2.5,
+              "paint-order": "stroke",
+              "aria-hidden": "true",
+              "data-plot-index": entry.i,
+              "data-series": entry.j,
+              "data-series-badge": label,
+            },
+            label,
+          ),
+        );
       }
     }
   } else {

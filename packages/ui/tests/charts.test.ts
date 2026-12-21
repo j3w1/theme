@@ -2389,13 +2389,17 @@ describe("J3Chart (C3-05)", () => {
     zeroRow.unmount();
   });
 
-  it("a10.9: prevents zero-value treemap row overlap via bounded min-height and overflow:hidden while positive rows still dominate", async () => {
+  it("a10.9: prevents zero-value treemap row overlap via bounded fallback class and overflow:hidden while positive rows stay proportional", async () => {
     const { readFileSync } = await import("node:fs");
     const { resolve } = await import("node:path");
     const css = readFileSync(resolve(process.cwd(), "src/styles/components/j3chart.css"), "utf8");
     const rowRule = css.match(/\.j3-treemap\s*>\s*div,\s*\.j3-treemap\s*>\s*\.j3-treemap-row\s*\{[^}]*\}/)?.[0] ?? "";
     expect(rowRule).toContain("overflow: hidden");
-    expect(rowRule).toContain("min-height: min(2rem, 35%)");
+    expect(rowRule).toContain("min-height: 0");
+    expect(rowRule).not.toContain("2rem");
+    const fallbackRule = css.match(/\.j3-treemap\s*>\s*\.j3-treemap-row--fallback\s*\{[^}]*\}/)?.[0] ?? "";
+    expect(fallbackRule).toContain("flex-basis: auto");
+    expect(fallbackRule).toContain("max-height: min(2.25rem, 35%)");
     const btnRule = css.match(/\.j3-treemap\s+button\s*\{[^}]*\}/)?.[0] ?? "";
     expect(btnRule).toContain("min-height: 0");
     expect(btnRule).toContain("overflow: hidden");
@@ -2419,5 +2423,239 @@ describe("J3Chart (C3-05)", () => {
     const row1Tiles = rows[1]!.findAll("button").map((b) => parseGrow(b.attributes("style")));
     expect(row1Tiles[0]! / row1Tiles[1]!).toBeCloseTo(2, 5);
     tm.unmount();
+  });
+
+  // --- Red-first regression tests for review a12 (a12.1 – a12.4) ---
+
+  it("a12.1: avoids cross-group multi-line series badge collisions across all buckets in normal and compact plots", () => {
+    const eightSeries = Array.from({ length: 8 }, (_, idx) => `Series ${idx + 1}`);
+    const checkMultiLineBadges = (props: {
+      items: J3ChartItem[];
+      height: number;
+      compact?: boolean;
+      label: string;
+    }) => {
+      const wrapper = mount(J3Chart, {
+        props: {
+          ...props,
+          type: "multi-line",
+          series: eightSeries,
+        },
+      });
+      const boxes = wrapper.findAll("svg.j3-plot-svg text.j3-plot-series-badge").map((el) => {
+        const text = el.text();
+        const x = Number(el.attributes("x"));
+        const y = Number(el.attributes("y"));
+        expect(Number.isFinite(x) && Number.isFinite(y)).toBe(true);
+        return {
+          text,
+          plotIndex: el.attributes("data-plot-index"),
+          series: el.attributes("data-series"),
+          x,
+          y,
+          w: Math.max(10, text.length * 6.5),
+          h: 11,
+        };
+      });
+      expect(boxes.length).toBeGreaterThanOrEqual(6);
+      for (let a = 0; a < boxes.length; a++) {
+        for (let b = a + 1; b < boxes.length; b++) {
+          const ba = boxes[a]!;
+          const bb = boxes[b]!;
+          const overlaps =
+            Math.abs(ba.x - bb.x) < (ba.w + bb.w) / 2 &&
+            Math.abs(ba.y - bb.y) < (ba.h + bb.h) / 2;
+          expect(overlaps, `badges ${ba.text} (${ba.x},${ba.y}) and ${bb.text} (${bb.x},${bb.y}) overlap`).toBe(false);
+        }
+      }
+      const b3 = boxes.find((b) => b.plotIndex === "0" && b.series === "2");
+      const b8 = boxes.find((b) => b.plotIndex === "0" && b.series === "7");
+      expect(b3).toBeDefined();
+      expect(b8).toBeDefined();
+      const b3b8Overlap =
+        Math.abs(b3!.x - b8!.x) < (b3!.w + b8!.w) / 2 &&
+        Math.abs(b3!.y - b8!.y) < (b3!.h + b8!.h) / 2;
+      expect(b3b8Overlap).toBe(false);
+      wrapper.unmount();
+    };
+
+    // Counterexample (a): 8 series, height 150, P1 [null, 25, 35, null, null, null, null, 25], P2 [0, null, null, 100, null, 10, null, null]
+    checkMultiLineBadges({
+      items: [
+        { label: "P1", bars: [null, 25, 35, null, null, null, null, 25] },
+        { label: "P2", bars: [0, null, null, 100, null, 10, null, null] },
+      ],
+      height: 150,
+      label: "Cross-bucket normal multi-line",
+    });
+
+    // Counterexample (b): compact height 80 with P1 series 3 at 52.5
+    checkMultiLineBadges({
+      items: [
+        { label: "P1", bars: [null, 25, 52.5, null, null, null, null, 25] },
+        { label: "P2", bars: [0, null, null, 100, null, 10, null, null] },
+      ],
+      compact: true,
+      height: 80,
+      label: "Cross-bucket compact multi-line",
+    });
+  });
+
+  it("a12.2: preserves drag selection when initial ResizeObserver delivery matches press-time width while still cancelling on real width changes", async () => {
+    const observers: Array<{ cb: ResizeObserverCallback; targets: Element[] }> = [];
+    const origRO = globalThis.ResizeObserver;
+    class InitialRO {
+      cb: ResizeObserverCallback;
+      targets: Element[] = [];
+      constructor(cb: ResizeObserverCallback) {
+        this.cb = cb;
+        observers.push(this);
+      }
+      observe(el: Element) {
+        this.targets.push(el);
+      }
+      unobserve(el: Element) {
+        this.targets = this.targets.filter((t) => t !== el);
+      }
+      disconnect() {
+        this.targets = [];
+      }
+    }
+    const triggerResize = (el: Element, width: number, height = 160) => {
+      for (const obs of observers) {
+        if (obs.targets.includes(el)) {
+          obs.cb(
+            [{ target: el, contentRect: { width, height } } as unknown as ResizeObserverEntry],
+            obs as unknown as ResizeObserver,
+          );
+        }
+      }
+    };
+
+    vi.stubGlobal("ResizeObserver", InitialRO);
+    try {
+      // 1. Regular bar chart: first RO delivery arrives after pointerdown with unchanged width 560 -> select IS emitted
+      const unchanged = mount(J3Chart, {
+        props: { items: [14, 27], type: "bar", label: "Initial unchanged RO bar" },
+      });
+      await unchanged.vm.$nextTick();
+      const figure1 = unchanged.find("figure.j3-chart").element;
+      const svg1 = unchanged.find("svg.j3-point");
+      vi.spyOn(svg1.element, "getBoundingClientRect").mockReturnValue({
+        left: 0, top: 0, width: 560, height: 160, right: 560, bottom: 160, x: 0, y: 0, toJSON: () => ({}),
+      });
+      svg1.element.dispatchEvent(new PointerEvent("pointerdown", { button: 0, pointerId: 51, clientX: 120, clientY: 80, bubbles: true }));
+      triggerResize(figure1, 560, 160);
+      await unchanged.vm.$nextTick();
+      svg1.element.dispatchEvent(new PointerEvent("pointerup", { button: 0, pointerId: 51, clientX: 120, clientY: 80, bubbles: true }));
+      expect(unchanged.emitted("select")).toHaveLength(1);
+      unchanged.unmount();
+
+      // 2. Regular bar chart: real sub-pixel change 560 -> 560.3 on initial delivery still cancels drag
+      const changed = mount(J3Chart, {
+        props: { items: [14, 27], type: "bar", label: "Initial changed RO bar" },
+      });
+      await changed.vm.$nextTick();
+      const figure2 = changed.find("figure.j3-chart").element;
+      const svg2 = changed.find("svg.j3-point");
+      vi.spyOn(svg2.element, "getBoundingClientRect").mockReturnValue({
+        left: 0, top: 0, width: 560, height: 160, right: 560, bottom: 160, x: 0, y: 0, toJSON: () => ({}),
+      });
+      svg2.element.dispatchEvent(new PointerEvent("pointerdown", { button: 0, pointerId: 52, clientX: 120, clientY: 80, bubbles: true }));
+      triggerResize(figure2, 560.3, 160);
+      await changed.vm.$nextTick();
+      svg2.element.dispatchEvent(new PointerEvent("pointerup", { button: 0, pointerId: 52, clientX: 120, clientY: 80, bubbles: true }));
+      svg2.element.dispatchEvent(new MouseEvent("click", { clientX: 120, clientY: 80, bubbles: true }));
+      expect(changed.emitted("select")).toBeUndefined();
+      changed.unmount();
+    } finally {
+      vi.stubGlobal("ResizeObserver", origRO);
+    }
+  });
+
+  it("a12.3: marks only all-zero/missing mixed treemap rows with .j3-treemap-row--fallback while keeping positive rows proportional", () => {
+    const parseGrow = (style?: string): number => {
+      const m = style?.match(/flex-grow:\s*([^;]+)/);
+      expect(m).toBeTruthy();
+      return Number(m![1]);
+    };
+
+    // [0, 0, 20, 10]: row 0 is all-zero fallback, row 1 is positive proportional
+    const zeroRow = mount(J3Chart, {
+      props: { items: [0, 0, 20, 10], type: "treemap", label: "Fallback zero row" },
+    });
+    const zeroRows = zeroRow.findAll(".j3-treemap > .j3-treemap-row");
+    expect(zeroRows).toHaveLength(2);
+    expect(zeroRows[0]!.classes()).toContain("j3-treemap-row--fallback");
+    expect(zeroRows[1]!.classes()).not.toContain("j3-treemap-row--fallback");
+    zeroRow.unmount();
+
+    // [1, 0, 20, 10]: row 0 has positive value 1 -> NOT fallback, preserves genuine 1:30 flex-grow proportion
+    const posRow = mount(J3Chart, {
+      props: { items: [1, 0, 20, 10], type: "treemap", label: "Proportional positive row" },
+    });
+    const posRows = posRow.findAll(".j3-treemap > .j3-treemap-row");
+    expect(posRows).toHaveLength(2);
+    expect(posRows[0]!.classes()).not.toContain("j3-treemap-row--fallback");
+    expect(posRows[1]!.classes()).not.toContain("j3-treemap-row--fallback");
+    const posGrows = posRows.map((r) => parseGrow(r.attributes("style")));
+    expect(posGrows[0]! / posGrows[1]!).toBeCloseTo(1 / 30, 5);
+    expect(posGrows[0]! + posGrows[1]!).toBeGreaterThanOrEqual(1);
+    posRow.unmount();
+
+    // [0, 0, 0, 0]: all-zero treemap shares height equally without marking either row as mixed fallback
+    const allZero = mount(J3Chart, {
+      props: { items: [0, 0, 0, 0], type: "treemap", label: "All-zero treemap" },
+    });
+    const allZeroRows = allZero.findAll(".j3-treemap > .j3-treemap-row");
+    expect(allZeroRows).toHaveLength(2);
+    expect(allZeroRows[0]!.classes()).not.toContain("j3-treemap-row--fallback");
+    expect(allZeroRows[1]!.classes()).not.toContain("j3-treemap-row--fallback");
+    expect(allZeroRows.map((r) => parseGrow(r.attributes("style")))).toEqual([1, 1]);
+    allZero.unmount();
+  });
+
+  it("a12.4: maintains monotonic positive treemap weights from Number.MIN_VALUE through 1e300 to Number.MAX_VALUE", () => {
+    const parseGrow = (style?: string): number => {
+      const m = style?.match(/flex-grow:\s*([^;]+)/);
+      expect(m).toBeTruthy();
+      return Number(m![1]);
+    };
+
+    const sibling = normalizeFlexWeights([0, Number.MIN_VALUE, 1e300, 1e304, Number.MAX_VALUE]);
+    expect(sibling.every((w) => Number.isFinite(w) && w > 0)).toBe(true);
+    expect(sibling[0]!).toBeLessThan(sibling[1]!);
+    expect(sibling[1]!).toBeLessThanOrEqual(sibling[2]!);
+    expect(sibling[2]!).toBeLessThan(sibling[3]!);
+    expect(sibling[3]!).toBeLessThan(sibling[4]!);
+
+    const zeroTm = mount(J3Chart, {
+      props: { items: [Number.MAX_VALUE, 0, 0, 0], type: "treemap", label: "Zero second row" },
+    });
+    const minTm = mount(J3Chart, {
+      props: { items: [Number.MAX_VALUE, 0, Number.MIN_VALUE, 0], type: "treemap", label: "MIN_VALUE second row" },
+    });
+    const e300Tm = mount(J3Chart, {
+      props: { items: [Number.MAX_VALUE, 0, 1e300, 0], type: "treemap", label: "1e300 second row" },
+    });
+    const e304Tm = mount(J3Chart, {
+      props: { items: [Number.MAX_VALUE, 0, 1e304, 0], type: "treemap", label: "1e304 second row" },
+    });
+
+    const wZero = parseGrow(zeroTm.findAll(".j3-treemap-row")[1]!.attributes("style"));
+    const wMin = parseGrow(minTm.findAll(".j3-treemap-row")[1]!.attributes("style"));
+    const wE300 = parseGrow(e300Tm.findAll(".j3-treemap-row")[1]!.attributes("style"));
+    const wE304 = parseGrow(e304Tm.findAll(".j3-treemap-row")[1]!.attributes("style"));
+
+    expect(wZero).toBeGreaterThan(0);
+    expect(wMin).toBeGreaterThan(wZero);
+    expect(wE300).toBeGreaterThanOrEqual(wMin);
+    expect(wE304).toBeGreaterThan(wE300);
+    expect(wE304).toBeLessThan(1);
+
+    zeroTm.unmount();
+    minTm.unmount();
+    e300Tm.unmount();
+    e304Tm.unmount();
   });
 });

@@ -336,8 +336,13 @@
     display: flex;
     gap: var(--v5-size-space-4);
     flex-basis: 0;
-    min-height: min(2rem, 35%);
+    min-height: 0;
     overflow: hidden;
+  }
+
+  .j3-treemap > .j3-treemap-row--fallback {
+    flex-basis: auto;
+    max-height: min(2.25rem, 35%);
   }
 
   .j3-treemap button {
