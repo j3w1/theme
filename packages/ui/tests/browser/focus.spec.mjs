@@ -217,6 +217,8 @@ test("Focus table outlines appear only on keyboard focus, while field frames tur
   const openPopover = open.filter(({ name }) => name === "J3Popover");
   const openPalette = open.filter(({ name }) => name === "J3CommandPalette");
   const openMenu = open.filter(({ name }) => name === "J3Menu");
+  const openDialog = open.filter(({ name }) => name === "J3Dialog");
+  const openDrawer = open.filter(({ name }) => name === "J3Drawer");
   const trigger = partOf(root, "J3Popover", ".j3-popover-trigger > .j3-button");
   await tabTo(page, trigger, maxSteps);
   await page.keyboard.press("Enter");
@@ -326,6 +328,30 @@ test("Focus table outlines appear only on keyboard focus, while field frames tur
   expect(menuMouse.style, "J3Menu: no ring after a mouse press").toBe("none");
   await page.keyboard.press("Escape");
   await expect(menuItem).toBeHidden();
+  // Open J3Dialog and J3Drawer: verify Close (J3Button ring) and scrolling body viewport (J3ScrollArea ring).
+  for (const [cmpName, setter, entries] of [
+    ["J3Dialog", "__setFocusDialogOpen", openDialog],
+    ["J3Drawer", "__setFocusDrawerOpen", openDrawer],
+  ]) {
+    await page.evaluate((fn) => window[fn](true), setter);
+    const closeBtn = partOf(root, cmpName, "button.j3-dialog-close");
+    const viewport = partOf(root, cmpName, ".j3-dialog-body > .j3-scroll-area-viewport");
+    await expect(closeBtn).toBeVisible();
+    await expect(viewport).toHaveAttribute("tabindex", "0");
+    await expect(closeBtn).toBeFocused();
+    const cycle = [
+      entries.find(({ selector }) => selector === ".j3-dialog-body > .j3-scroll-area-viewport"),
+      entries.find(({ selector }) => selector === "button.j3-dialog-close"),
+    ];
+    for (const entry of cycle) {
+      expect(entry, `every ${cmpName} open part is listed in focusRings`).toBeDefined();
+      await page.keyboard.press("Tab");
+      expect(await focusedName(page)).toBe(`${cmpName} ${entry.selector}`);
+      await expectRing(partOf(root, cmpName, entry.selector), entry.ring, references, `${cmpName}: ${entry.selector}`);
+    }
+    await page.keyboard.press("Escape");
+    await expect(closeBtn).toBeHidden();
+  }
 
   expect(open.map(({ name, selector }) => `${name} ${selector}`)).toEqual([
     "J3Popover .j3-popover-panel",
@@ -337,6 +363,10 @@ test("Focus table outlines appear only on keyboard focus, while field frames tur
     "J3CommandPalette .j3-command-palette-body > .j3-scroll-area-viewport",
     "J3CommandPalette .j3-command-palette-scroll > .j3-scroll-area-viewport",
     'J3Menu [role="menuitem"]',
+    "J3Dialog button.j3-dialog-close",
+    "J3Dialog .j3-dialog-body > .j3-scroll-area-viewport",
+    "J3Drawer button.j3-dialog-close",
+    "J3Drawer .j3-dialog-body > .j3-scroll-area-viewport",
   ]);
 });
 

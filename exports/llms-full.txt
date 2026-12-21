@@ -775,7 +775,7 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- J3Dialog
+- [J3Dialog](https://j3w1.github.io/theme/components/j3dialog/)
 - [Forms](https://j3w1.github.io/theme/forms/)
 
 ## Change note
@@ -5435,6 +5435,233 @@ Import from `@j3w1/ui`.
 ## Related
 
 - [J3CommandPalette](https://j3w1.github.io/theme/components/j3commandpalette/)
+
+# @j3w1/ui 5.0.0-alpha.0 — J3Dialog
+
+Theme 5.0.0-alpha.0 · Overlays > Dialogs
+
+[Documentation](https://j3w1.github.io/theme/components/j3dialog/)
+
+Pause a workflow for one decision. Keep short corrections next to the field that needs attention.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3Button, J3Dialog } from "@j3w1/ui";
+
+const visible = ref(false);
+</script>
+
+<template>
+  <J3Button @click="visible = true">Open dialog</J3Button>
+  <J3Dialog v-model:open="visible" title="Publish release 5.0.0?">
+    Creates a release with the reviewed j3w1-ui-5.0.0.tgz package and publishes its documentation.
+    <template #footer>
+      <J3Button @click="visible = false">Cancel</J3Button>
+      <J3Button variant="primary" @click="visible = false">Publish</J3Button>
+    </template>
+  </J3Dialog>
+</template>
+```
+
+## Usage
+
+Explain the consequence clearly in the body, place the safe action first in the footer and the consequential action last, and return focus to the opener on close.
+
+### Do and don't
+
+- Do: Keep dialogs focused on one decision (400 px default) with verb-specific confirm buttons.
+- Don't: Don’t open a dialog from inside another dialog or use vague “OK / Cancel” buttons for destructive actions.
+
+### On phones
+
+Forms use the full viewport with a scrolling body and persistent action footer.
+
+## States
+
+- Standard (400 px)
+- Submitting (busy)
+
+## Keyboard
+
+While closed, the dialog adds no tab stop; open it from your own trigger via v-model:open (the exposed open() and close() methods request a parent-owned update:open change). Opening shows a modal dialog in the top layer, locks background scroll without horizontal layout shift, and moves focus to the first enabled [data-initial], footer button, or visible input in document order, else the first focusable control. Tab and Shift+Tab cycle across all sequential tab stops (including contenteditable, summary, audio[controls], and tabindex>=0) without leaving the dialog. The focus trap covers light-DOM tab stops; tab stops inside shadow roots are tracked in #466. Escape gives any topmost open popup (such as J3Popover) first refusal and closes the dialog on the next press unless persistent or busy (via the busy prop or any descendant aria-busy="true" action); backdrop presses, the header Close button, the slot close callbacks, and native <form method="dialog"> submissions obey the same busy guard. When idle, native <form method="dialog"> submissions and native close events sync update:open to false and release the scroll lock; KeepAlive deactivation releases the lock and reactivation re-opens and re-locks while open remains true. Closing restores background scroll (preserving prior inline values and priorities) and returns focus to the element that was focused before opening.
+
+## Accessibility
+
+Renders a native modal dialog opened with showModal() (role dialog, aria-modal true, named by its heading through aria-labelledby when title is set, or via label / aria-label / aria-labelledby when title is omitted without rendering an empty heading, falling back to aria-label="Dialog" with a development warning if no explicit name is given) inside the provider tree so reduced motion, locale and selection inherit natively, on v5 canvas with a 1 px v5 control frame over color.v5.backdrop (D-055, never color.surface.backdrop) and square corners with no shadow. Setting busy=true sets aria-busy="true" on the dialog content and announces a polite status message in a sibling live region inside the modal boundary outside the busy subtree. Width defaults to sm (400 px, less 28 px margin on narrow viewports), with md (560 px) and lg (720 px) presets, and at most 85 dvh tall. The header (min-height 40 px) shows the bold 13 / 18 px (D-061 rem products) v5 heading title (wrapping without clipping at high text scale), optional header-actions slot, and a tertiary icon-only J3Button Close action (32 px square with an 18 px close icon and J3Button's 1 px solid v5 focus ring 2 px outside its edge), over a one-device-pixel v5 title-line rule (D-058, scaled at every A29 resolution step). The body scrolls inside J3ScrollArea at 12 / 18 px v5 text with 16 px padding (12 px at 600 px and below) and overscroll containment; an overflowing body draws J3ScrollArea's 1 px solid v5 focus ring 3 px inside its viewport and reveals the scroll-aware footer divider over v5.motion-regular while content sits below the fold. Footer actions align to the end with an 8 px gap and wrap cleanly when constrained; busy J3Button actions preserve their width with a 12 px arc and block dismissal while submitting. On coarse-pointer phones, dialogs fit the visual viewport and form dialogs (or fullscreenMobile) take the full viewport with safe-area padding and a sticky footer. Under forced colours, the frame and rules use CanvasText and focus rings use Highlight. Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+- The close button (when open): J3Button's ring.
+- The body scroll area viewport, when the content scrolls (tabindex 0): J3ScrollArea's ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `open` | `boolean` | No | `false` |
+| `title` | `string` | No | — |
+| `label` | `string` | No | — |
+| `width` | `"sm" \| "md" \| "lg"` | No | `"sm"` |
+| `persistent` | `boolean` | No | `false` |
+| `busy` | `boolean` | No | `false` |
+| `fullscreenMobile` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+| `header-actions` | `scope: { close: () => void }` |
+| `footer` | `scope: { close: () => void }` |
+
+| Event | Payload |
+| --- | --- |
+| `update:open` | `open: boolean` |
+
+| Method | Parameters | Returns |
+| --- | --- | --- |
+| `open` | — | `void` |
+| `close` | — | `void` |
+
+## Tokens
+
+- `--color-v5-backdrop`
+- `--color-v5-canvas`
+- `--color-v5-control`
+- `--color-v5-heading`
+- `--color-v5-line`
+- `--color-v5-text`
+- `--color-v5-title-line`
+- `--v5-motion-motion`
+- `--v5-motion-motion-ease`
+- `--v5-motion-motion-fast`
+- `--v5-motion-motion-regular`
+- `--v5-size-space-12`
+- `--v5-size-space-16`
+- `--v5-size-space-8`
+- `--v5-type-font-panel`
+- `--v5-type-mono`
+
+## Related
+
+- [J3Button](https://j3w1.github.io/theme/components/j3button/)
+- [Scrollbars](https://j3w1.github.io/theme/scrollbar/)
+
+## Change note
+
+A single width prop replaces the conflicting size and width examples. The body scrolls independently above 85% of viewport height.
+
+# @j3w1/ui 5.0.0-alpha.0 — J3Drawer
+
+Theme 5.0.0-alpha.0 · Overlays > Dialogs
+
+[Documentation](https://j3w1.github.io/theme/components/j3drawer/)
+
+Inspect one record without leaving the list.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3Button, J3Checkbox, J3Drawer } from "@j3w1/ui";
+
+const visible = ref(false);
+const showFinished = ref(true);
+const showIdle = ref(false);
+</script>
+
+<template>
+  <J3Button @click="visible = true">Open filters</J3Button>
+  <J3Drawer v-model:open="visible" title="Filters">
+    <J3Checkbox v-model="showFinished" label="Show finished" />
+    <J3Checkbox v-model="showIdle" label="Show idle" />
+    <template #footer>
+      <J3Button variant="tertiary" @click="showFinished = false; showIdle = false">Reset</J3Button>
+      <J3Button variant="primary" @click="visible = false">Apply</J3Button>
+    </template>
+  </J3Drawer>
+</template>
+```
+
+## Usage
+
+The panel opens from the end on desktop and from the bottom on a phone. Escape restores the opener.
+
+### Do and don't
+
+- Do: Use J3Drawer for inspectors, detail panes, and mobile navigation menus.
+- Don't: Don’t use a drawer for quick yes/no confirmations (use J3Dialog).
+
+### On phones
+
+Swipe the header to dismiss or tap Close. The content scrolls independently.
+
+## States
+
+- Right side (320 px)
+- Left side (320 px)
+
+## Keyboard
+
+Built on J3Dialog: while closed, the drawer adds no tab stop; open it via v-model:open (the exposed open() and close() methods request a parent-owned update:open change). Opening shows a modal dialog in the top layer, locks background scroll without layout shift, traps Tab and Shift+Tab across all sequential tab stops inside the drawer, and returns focus to the opener on close. The focus trap covers light-DOM tab stops; tab stops inside shadow roots are tracked in #466. Escape gives any topmost open popup first refusal, cancels an active header swipe without closing, and otherwise closes the drawer unless persistent or busy; backdrop presses, header swipes past the threshold, the Close button, slot close callbacks, and native <form method="dialog"> submissions obey the same busy guard. KeepAlive deactivation releases the scroll lock and reactivation resumes while open stays true.
+
+## Accessibility
+
+A full-height modal side panel built on J3Dialog (role dialog, aria-modal true, named by its title, defaulting to "Details", with aria-busy="true" on the drawer content and a sibling polite status announcement inside the modal boundary outside the busy subtree when busy=true) on v5 canvas over color.v5.backdrop (D-055). side="right" (default) uses a 1 px v5 control frame, docks to the right edge at 320 px (480 px for md or lg) and full viewport height on desktop, and becomes a bottom sheet (full width, anchored above the visual viewport bottom, auto height up to 85 dvh) on narrow phones (600 px and below) with swipe-down dismissal on the header. side="left" uses a 1 px v5 line frame (v1.38 html:2194) and stays a full-height side panel on the left edge at every viewport (capped at 100 vw minus 48 px on narrow phones, used for mobile navigation drawers). Reuses J3Dialog's wrapping 40 px min-height header, one-device-pixel title line, tertiary icon-only J3Button Close action, J3ScrollArea body, and optional header-actions and footer slots with the scroll-aware footer divider. Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+- The close button (when open): J3Button's ring.
+- The body scroll area viewport, when the content scrolls (tabindex 0): J3ScrollArea's ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `open` | `boolean` | No | `false` |
+| `title` | `string` | No | — |
+| `side` | `"right" \| "left"` | No | `"right"` |
+| `width` | `"sm" \| "md" \| "lg"` | No | `"sm"` |
+| `persistent` | `boolean` | No | `false` |
+| `busy` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+| `header-actions` | `scope: { close: () => void }` |
+| `footer` | `scope: { close: () => void }` |
+
+| Event | Payload |
+| --- | --- |
+| `update:open` | `open: boolean` |
+
+| Method | Parameters | Returns |
+| --- | --- | --- |
+| `open` | — | `void` |
+| `close` | — | `void` |
+
+## Tokens
+
+- `--color-v5-backdrop`
+- `--color-v5-canvas`
+- `--color-v5-control`
+- `--color-v5-line`
+- `--v5-motion-motion`
+- `--v5-motion-motion-ease`
+
+## Related
+
+- [J3Dialog](https://j3w1.github.io/theme/components/j3dialog/)
+- J3ConfirmDialog
+- J3ShortcutsDialog
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Badge
 
