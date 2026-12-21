@@ -1,0 +1,15 @@
+{
+  "pass": false,
+  "entries": [
+    {
+      "id": "j3sidebarnav/a31-disabled-row-hover-color",
+      "entryId": "a31-disabled-row-hover-color",
+      "component": "j3sidebarnav",
+      "kind": "value",
+      "ruling": "A31",
+      "rulingText": "A31: v1.38 lifts a disabled flat row under a hovering pointer; the kit keeps the rest look (non-touch profiles; permanent).",
+      "removalTrigger": "permanent",
+      "count": 80
+    }
+  ]
+}
