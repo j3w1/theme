@@ -9,6 +9,7 @@ type Box = { x: number; y: number; width: number; height: number; top: number; l
 type ParityInput = {
   component: string;
   props?: Record<string, unknown>;
+  inputs?: { toolbarLine?: boolean; saveBusy?: boolean };
   at: { x: number; y: number };
   scroller: Box | null;
   width?: number | null;
@@ -27,10 +28,8 @@ if (input) {
   target.style.cssText = "position: fixed; inset: 0; margin: 0";
 
   const rawProps = { ...(input.props ?? {}) };
-  const lineMode = Boolean(rawProps.toolbarLine);
-  const saveBusy = Boolean(rawProps.saveBusy);
-  delete rawProps.toolbarLine;
-  delete rawProps.saveBusy;
+  const lineMode = Boolean(input.inputs?.toolbarLine);
+  const saveBusy = Boolean(input.inputs?.saveBusy);
 
   const renderNode = () => {
     if (input.component === "J3Pagination") {
