@@ -46,6 +46,8 @@ import { loadingIndicatorMetadata, progressMetadata, routeProgressMetadata, skel
 import { currencyCoinMetadata, moneyMetadata } from "../../packages/ui/src/metadata/money.ts";
 import { emptyStateMetadata, errorStateMetadata, waitStateMetadata } from "../../packages/ui/src/metadata/states.ts";
 import { descriptionListMetadata, statListMetadata, statMetadata } from "../../packages/ui/src/metadata/stats.ts";
+import { timelineMetadata } from "../../packages/ui/src/metadata/timeline.ts";
+import { boardMetadata } from "../../packages/ui/src/metadata/board.ts";
 // C5 components: metadata imports (C5 coordinator).
 import { platformMarkMetadata } from "../../packages/ui/src/metadata/marks.ts";
 import { barcodeMetadata } from "../../packages/ui/src/metadata/barcode.ts";
@@ -359,6 +361,16 @@ const records = [
     name: "J3DescriptionList", ...descriptionListMetadata,
     keyboard: "The description list adds no tab stop. Any interactive control placed inside the value slot keeps its own tab order.",
     accessibility: "Renders a native semantic dl of dt terms and dd values on v5 canvas with a 1 px v5 line border, 10 px 12 px padding, 8 px 16 px gaps, baseline alignment, muted terms in a minmax(80 px, 32 %) column and wrapping text-rose values (overflow-wrap anywhere) on D-061 12 / 18 px text. Accepts either an array of objects or a plain record, formatting finite numbers with comma grouping and a true minus sign and exposing the value scoped slot with { item }. Set selectable to \"all\" on hashes, commit SHAs or identifiers for one-click copy-whole selection. loading sets aria-busy true and renders a three-line J3Skeleton placeholder. Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3Timeline", ...timelineMetadata,
+    keyboard: "Adds no tab stop of its own. Controls placed inside the #item slot keep their own keyboard order and focus rings.",
+    accessibility: "Renders an ordered list (ol) of milestones or scheduled work with 13 / 18 px mono typography (D-061 rem products). The active step matched by current sets aria-current=\"step\" with bold v5 heading text; progress and stepper modes draw 10 px circular progress nodes (money-in ✓ for done, accent dot with a 2 px canvas inner ring for current, hollow edge ring and muted text for pending), horizontal stepper mode connects adjacent steps with 1 px v5 line rules, meta lines render as muted 11 / 16 px rows under the title in a subgrid, and day mode plots bounded 0–24 hour accent bars on 4 px v5 track lanes (aria-hidden). Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3Board", ...boardMetadata,
+    keyboard: "Each enabled task card is a native tertiary J3Button in source order drawing J3Button's 1 px v5 focus ring at 2 px offset on keyboard focus only. Pressing ArrowLeft or ArrowRight moves the focused task to the adjacent column when capacity allows, emits move and update:columns, announces the result in the role status live region, and restores focus to the moved task. Focus after a move follows the card by its id. Give every task a unique id (or keep the same object when you re-sort); two tasks with the same id can't be told apart. Pressing Escape during a pointer drag cancels the drag without moving, announces the cancellation in the role status live region, and returns focus to the dragged card or its column. On coarse pointers, per-task ← and → buttons provide single-tap column moves without dragging and are disabled at the first or last column.",
+    accessibility: "Renders a role group container named by label (default \"Work board\") with stage sections carrying bold 13 / 18 px heading titles over a 1 px v5 line rule and a J3Status count chip (warning at or above limit, idle below limit, formatted with en-US grouping as n or n / limit). Empty stages render a \"No tasks\" note, and a trailing role status live region announces guidance, capacity refusals (\"<column> is at its limit.\") and completed moves (\"<task> moved to <column>.\"). On coarse pointers, columns snap inside a horizontal J3ScrollArea rail while task buttons switch touch-action to pan-x pan-y pinch-zoom so scrolling stays smooth. disabled and enclosing disabled fieldsets lock all keyboard moves, drags and move buttons with 38 % opacity and not-allowed cursors. Selection follows the provider and defaults to on for content.",
   },
   // C5 components (C5 coordinator).
   {
