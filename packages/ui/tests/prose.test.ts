@@ -5,14 +5,14 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, expect, it, vi } from "vitest";
-import UI, { J3Button, J3Code, J3CopyButton, J3Prose, J3Provider, J3Stack, vJ3Selectable } from "../src/index";
+import UI, { J3Button, J3Checkbox, J3Code, J3CopyButton, J3Prose, J3Provider, J3Stack, vJ3Selectable } from "../src/index";
 import { safeUrl } from "../src/primitives/url";
 import { HOSTILE, SAMPLE } from "./prose-samples";
 
 afterEach(() => vi.restoreAllMocks());
 
 const ALLOWED_TAGS = new Set(["ARTICLE", "SECTION", "DIV", "ASIDE", "MAIN", "H1", "H2", "H3", "H4", "H5", "H6", "P", "STRONG", "EM", "CODE",
-  "WBR", "A", "SPAN", "svg", "path", "HR", "PRE", "BLOCKQUOTE", "TABLE", "THEAD", "TBODY", "TR", "TH", "TD", "UL", "OL", "LI", "INPUT",
+  "WBR", "A", "SPAN", "svg", "path", "HR", "PRE", "BLOCKQUOTE", "TABLE", "THEAD", "TBODY", "TR", "TH", "TD", "UL", "OL", "LI",
   "DIALOG", "BUTTON"]);
 
 /** Nothing executable: only the renderer's own elements, no event-handler attribute, every href accepted by the link rule. */
@@ -23,10 +23,6 @@ export function assertInert(root: Element) {
       expect(name.toLowerCase().startsWith("on"), `${el.tagName} ${name}`).toBe(false);
       expect(["src", "srcdoc", "formaction", "xlink:href", "action", "autofocus"].includes(name.toLowerCase()), name).toBe(false);
       if (name === "style") expect(value).not.toMatch(/url\(|expression|javascript/i);
-    }
-    if (el.tagName === "INPUT") {
-      expect(el.getAttribute("type")).toBe("checkbox");
-      expect(el.hasAttribute("disabled")).toBe(true);
     }
     if (el.hasAttribute("href")) {
       const href = el.getAttribute("href")!;
@@ -103,7 +99,7 @@ it("renders markdown in place of the slot, as Vue nodes in the v1.38 structure",
   assertInert(el);
 });
 
-it("draws the tip glyph with the idea icon, path code with break points, and task items with disabled checkboxes", () => {
+it("draws the tip glyph with the idea icon, path code with break points, and task items with readonly J3Checkbox controls", () => {
   const wrapper = mount(J3Prose, { props: { markdown: "> [!tip]\n> Hint\n\nSee `packages/ui/src/index.ts`.\n\n- [x] Done\n- [ ] Open" } });
   const el = wrapper.element;
   expect(el.querySelector(".j3-prose-callout-title .j3-icon.j3-prose-glyph svg")).not.toBeNull();
@@ -111,8 +107,12 @@ it("draws the tip glyph with the idea icon, path code with break points, and tas
   const path = el.querySelector("code[data-path]")!;
   expect(path.textContent).toBe("packages/ui/src/index.ts");
   expect(path.querySelectorAll("wbr")).toHaveLength(4);
-  const boxes = [...(el as HTMLElement).querySelectorAll<HTMLInputElement>("li.j3-prose-task > input")];
-  expect(boxes.map((box) => [box.type, box.disabled, box.checked])).toEqual([["checkbox", true, true], ["checkbox", true, false]]);
+  const boxes = [...(el as HTMLElement).querySelectorAll<HTMLButtonElement>('li.j3-prose-task .j3-checkbox button[role="checkbox"]')];
+  expect(boxes.map((box) => [box.getAttribute("aria-checked"), box.getAttribute("aria-readonly"), box.disabled])).toEqual([
+    ["true", "true", false],
+    ["false", "true", false],
+  ]);
+  expect(el.querySelectorAll("li.j3-prose-task input")).toHaveLength(0);
 });
 
 it("renders fenced code blocks through a real J3Code instance with its public API (A25.3(c))", () => {
@@ -129,6 +129,41 @@ it("renders fenced code blocks through a real J3Code instance with its public AP
   expect(codeComponent.find(".j3-code-wrap").exists()).toBe(true);
   expect(codeComponent.find(".j3-code-screen").exists()).toBe(true);
   expect(codeComponent.find(".j3-copy-button").exists()).toBe(true);
+});
+
+it("renders Markdown task items through J3Checkbox in readonly mode and deletes the disabled native input fallback (A24.2)", async () => {
+  const wrapper = mount(J3Prose, { props: { markdown: "- [x] Done task\n- [ ] Open task" } });
+  const checkboxes = wrapper.findAllComponents(J3Checkbox);
+  expect(checkboxes).toHaveLength(2);
+  expect(checkboxes.map((box) => [box.props("modelValue"), box.props("readonly"), box.props("disabled")])).toEqual([
+    [true, true, false],
+    [false, true, false],
+  ]);
+  expect(wrapper.element.querySelectorAll("input")).toHaveLength(0);
+  const controls = wrapper.findAll('li.j3-prose-task button[role="checkbox"]');
+  expect(controls).toHaveLength(2);
+  expect(controls.map((btn) => [btn.attributes("aria-checked"), btn.attributes("aria-readonly"), btn.attributes("disabled"), btn.attributes("aria-label")])).toEqual([
+    ["true", "true", undefined, "Done task"],
+    ["false", "true", undefined, "Open task"],
+  ]);
+  await controls[0]!.trigger("click");
+  await controls[1]!.trigger("click");
+  expect(controls.map((btn) => btn.attributes("aria-checked"))).toEqual(["true", "false"]);
+  expect(checkboxes[0]!.emitted("update:modelValue")).toBeUndefined();
+  expect(checkboxes[1]!.emitted("update:modelValue")).toBeUndefined();
+  const dir = path.dirname(fileURLToPath(import.meta.url));
+  const proseCss = readFileSync(path.resolve(dir, "../src/styles/components/j3prose.css"), "utf8");
+  expect(proseCss).not.toContain(".j3-prose-task > input");
+  expect(proseCss).not.toContain("appearance: auto");
+  expect(proseCss).not.toContain("accent-color:");
+  // Prose never restyles J3Checkbox or its internals.
+  const rules = parseProseCss();
+  const checkboxEl = wrapper.element.querySelector(".j3-checkbox")!;
+  const controlEl = wrapper.element.querySelector(".j3-checkbox-control")!;
+  const boxEl = wrapper.element.querySelector(".j3-checkbox-box")!;
+  expect(matchingProseRules(checkboxEl, rules)).toEqual([]);
+  expect(matchingProseRules(controlEl, rules)).toEqual([]);
+  expect(matchingProseRules(boxEl, rules)).toEqual([]);
 });
 
 it("draws each fenced code line as its own line and keeps the code's text exactly, newlines included", () => {
@@ -157,7 +192,7 @@ it("lets nothing executable through: raw HTML, unsafe links and controls stay te
   const el = wrapper.element;
   assertInert(el);
   expect(el.querySelectorAll("script, iframe, img, object, embed, style, link, form, math, use")).toHaveLength(0);
-  expect([...el.querySelectorAll("svg")].filter((svg) => !svg.classList.contains("j3-prose-out") && !svg.closest(".j3-code-actions"))).toHaveLength(0);
+  expect([...el.querySelectorAll("svg")].filter((svg) => !svg.classList.contains("j3-prose-out") && !svg.closest(".j3-code-actions") && !svg.closest(".j3-checkbox-box"))).toHaveLength(0);
   // Raw markup reads as its own text.
   for (const raw of ["<script>window.__pwned = 1</script>", "<img src=x onerror=\"window.__pwned = 1\">", "<svg onload=\"window.__pwned = 1\">"]) {
     expect(el.textContent).toContain(raw);

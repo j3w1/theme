@@ -73,17 +73,52 @@ test("J3Prose keeps the v1.38 text fractions in compact prose and fenced code (D
   }
 });
 
-test("J3Prose wide prose: the measure is 80 ch above 1440 px viewports", verification({
+test("J3Prose wide prose: the measure is 80 ch above 1440 px viewports (A99, type.reading)", verification({
   component: "j3prose", category: "reflow",
-  states: ["standard"], variants: ["wide"],
-  note: "Chromium at 1600 × 900 and 1440 × 900: --measure is 80 ch above 1440 px and 72 ch at 1440 px (census row 43, type.reading).",
+  states: ["standard", "compact"], variants: ["wide", "markdown"],
+  note: "Chromium with real Hack Nerd Font (fonts/fonts.css) at 1600 × 900, 1441 × 900 and 1440 × 900 against v1.38's computed max-width on pinned docs-site-v1.38.html (sha256 84219155…, route #j3prose, real fonts/fonts.css, DPR 1; html:170 --measure:72ch, html:3106 @media (width > 1440px){:root{--measure:80ch}}, html:2924 .j3-prose{max-width:var(--measure)}, html:3118 :scope :is(p,blockquote,li){max-width:var(--measure)}). Measured v1.38 values: at 1600 and 1441 px, :root --measure is 80ch, Standard .j3-prose max-width is 640px (80ch at 13 px) and Compact .j3-prose.held-compact max-width is 560px (80ch at 12 px); at 1440 px, :root --measure is 72ch, Standard max-width is 576px (72ch) and Compact max-width is 504px (72ch). Paired 1600 px pixel parity moves to #451 per A99.",
 }), async ({ page }) => {
+  // v1.38 pinned page (docs-site-v1.38.html, sha256 84219155…, route #j3prose, real Hack Nerd Font, DPR 1):
+  //   html:170  --measure:72ch
+  //   html:3106 @media (width > 1440px){:root{--measure:80ch}}
+  //   html:2924 .j3-prose:not(.component-doc):not(.lead):not(.reading){max-width:var(--measure)}
+  //   html:3118 :scope :is(p,blockquote,li){max-width:var(--measure);letter-spacing:normal}
+  const V138_MEASURE = {
+    wide: { token: "80ch", chCount: 80, standard: "640px", compact: "560px", markdown: "640px" },
+    base: { token: "72ch", chCount: 72, standard: "576px", compact: "504px", markdown: "576px" },
+  };
   await page.setViewportSize({ width: 1600, height: 900 });
-  const root = await fixture(page);
-  const standard = root.locator("#standard");
-  expect(parseFloat(await css(standard, "max-width"))).toBeCloseTo(await ch(standard, 80), 1);
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await expect.poll(async () => parseFloat(await css(standard, "max-width"))).toBeCloseTo(await ch(standard, 72), 1);
+  await page.goto("/tests/browser/harness.html");
+  await page.evaluate(() => import("/tests/browser/prose-measure.ts").then(() => undefined));
+  const root = page.locator("#prose-measure");
+  await expect(root.locator("#measure-markdown h2")).toBeVisible();
+  await page.evaluate(async () => {
+    await Promise.all([
+      document.fonts.load('400 13px "Hack Nerd Font"'),
+      document.fonts.load('400 12px "Hack Nerd Font"'),
+    ]);
+    await document.fonts.ready;
+  });
+  const standard = root.locator("#measure-standard");
+  const compact = root.locator("#measure-compact");
+  const markdown = root.locator("#measure-markdown");
+  const paragraph = markdown.locator("p").first();
+  const rootMeasure = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--measure").trim());
+
+  for (const [width, expected] of [
+    [1600, V138_MEASURE.wide],
+    [1441, V138_MEASURE.wide],
+    [1440, V138_MEASURE.base],
+  ]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect.poll(rootMeasure, { message: `root --measure at ${width}px` }).toBe(expected.token);
+    await expect(standard, `standard max-width at ${width}px`).toHaveCSS("max-width", expected.standard);
+    await expect(compact, `compact max-width at ${width}px`).toHaveCSS("max-width", expected.compact);
+    await expect(markdown, `markdown max-width at ${width}px`).toHaveCSS("max-width", expected.markdown);
+    await expect(paragraph, `markdown paragraph max-width at ${width}px`).toHaveCSS("max-width", expected.markdown);
+    expect(parseFloat(await css(standard, "max-width"))).toBeCloseTo(await ch(standard, expected.chCount), 1);
+    expect(parseFloat(await css(compact, "max-width"))).toBeCloseTo(await ch(compact, expected.chCount), 1);
+  }
 });
 
 test("J3Prose Markdown text: headings, paragraphs, emphasis, lists, inline code and quotes take the v1.38 cascade", verification({
@@ -147,31 +182,60 @@ test("J3Prose Markdown text: headings, paragraphs, emphasis, lists, inline code 
   await expect(rule).toHaveCSS("border-top-width", "0px");
 });
 
-test("J3Prose task items: a visible disabled native checkbox keeps each item's state (A24)", verification({
+test("J3Prose task items: readonly J3Checkbox renders checked and open states at full strength without restyling (A24.2)", verification({
   component: "j3prose", category: "appearance",
-  states: ["standard"], variants: ["task-checked", "task-open"],
-  note: "Chromium computed style and DOM state, ruling A24: v1.38's component rule (.j3-prose li.task > input, html:2922) draws a native checkbox in active red with inline margins -18 / 6 px; its 0 x 0 box came from the docs page's global input reset (html:279), which the kit does not ship. Checked for [x], unchecked for [ ], disabled, visible with a nonzero box.",
+  states: ["standard", "readonly", "focus-visible"], variants: ["task-checked", "task-open"],
+  note: "Chromium computed style, DOM state and interaction, ruling A24.2: Markdown task items render through J3Checkbox's public API with readonly=true (packages/ui/src/metadata/choice.ts:16-17), replacing the superseded disabled native input fallback. Checked [x] and open [ ] items expose role=checkbox, aria-readonly=true, full-strength opacity 1, J3Checkbox's unstyled 16×16 box (control frame, primary fill + tick SVG when checked, canvas fill + no SVG when open), stay unchangeable on click/Space/Enter, and stay keyboard-focusable with J3Checkbox's 1 px focus ring at 1 px offset.",
 }), async ({ page }) => {
   const root = await fixture(page);
   const parts = root.locator("#parts");
-  // Task items (ruling A24): list marker hidden, a visible disabled native checkbox in v5 active, 18 px into the inset
-  // and 6 px before the text, as v1.38's component rule draws it (html:2922) without the docs page's input reset.
   const tasks = parts.locator("li.j3-prose-task");
+  await expect(tasks).toHaveCount(2);
   await expect(tasks.first()).toHaveCSS("list-style-type", "none");
-  for (const [index, checked] of [[0, true], [1, false]]) {
-    const check = tasks.nth(index).locator("input");
-    await expect(check).toBeVisible();
-    await expect(check).toBeDisabled();
-    if (checked) await expect(check).toBeChecked(); else await expect(check).not.toBeChecked();
-    await expect(check).toHaveAttribute("type", "checkbox");
-    await expect(check).toHaveCSS("appearance", "auto");
-    await expect(check).toHaveCSS("accent-color", await colour(root, "--color-v5-active"));
-    await expect(check).toHaveCSS("margin-left", "-18px");
-    await expect(check).toHaveCSS("margin-right", "6px");
-    const size = await box(check);
-    expect(size.width).toBeGreaterThan(0);
-    expect(size.height).toBeGreaterThan(0);
-    expect(await check.evaluate(el => [el.checked, el.disabled, el.matches(":checked")])).toEqual([checked, true, checked]);
+  await expect(parts.locator("li.j3-prose-task input")).toHaveCount(0);
+
+  const controlColor = await colour(root, "--color-v5-control");
+  const primaryColor = await colour(root, "--color-v5-primary");
+  const canvasColor = await colour(root, "--color-v5-canvas");
+  const focusColor = await colour(root, "--color-v5-focus");
+
+  for (const [index, checked, label] of [[0, true, "Done task"], [1, false, "Open task"]]) {
+    const item = tasks.nth(index);
+    const cmp = item.locator('.j3-checkbox[data-j3-cmp="J3Checkbox"]');
+    const control = cmp.locator('button.j3-checkbox-control[role="checkbox"]');
+    const checkBox = cmp.locator(".j3-checkbox-box");
+    await expect(cmp).toBeVisible();
+    await expect(control).toBeVisible();
+    await expect(control).toBeEnabled();
+    await expect(control).toHaveAttribute("aria-readonly", "true");
+    await expect(control).toHaveAttribute("aria-checked", String(checked));
+    await expect(control).toHaveAttribute("aria-label", label);
+    await expect(control).toHaveCSS("opacity", "1");
+    await expect(checkBox).toHaveCSS("border-top-width", "1px");
+    await expect(checkBox).toHaveCSS("border-top-color", controlColor);
+    await expect(checkBox).toHaveCSS("background-color", checked ? primaryColor : canvasColor);
+    expect(await box(checkBox)).toMatchObject({ width: 16, height: 16 });
+    await expect(checkBox.locator("svg")).toHaveCount(checked ? 1 : 0);
+    // Readonly: clicks and Space/Enter do not toggle state.
+    await control.click();
+    await expect(control).toHaveAttribute("aria-checked", String(checked));
+    await page.keyboard.press("Space");
+    await expect(control).toHaveAttribute("aria-checked", String(checked));
+    await page.keyboard.press("Enter");
+    await expect(control).toHaveAttribute("aria-checked", String(checked));
+  }
+  // Keyboard focus reaches the readonly J3Checkbox and draws J3Checkbox's own 1 px focus ring at 1 px offset.
+  const firstControl = tasks.first().locator("button.j3-checkbox-control");
+  await firstControl.evaluate(el => {
+    const start = el.closest("ul").parentElement.insertBefore(document.createElement("span"), el.closest("ul"));
+    start.tabIndex = -1;
+    start.focus();
+    start.remove();
+  });
+  await page.keyboard.press("Tab");
+  await expect(firstControl).toBeFocused();
+  for (const [property, value] of [["outline-style", "solid"], ["outline-width", "1px"], ["outline-offset", "1px"], ["outline-color", focusColor]]) {
+    await expect(firstControl, property).toHaveCSS(property, value);
   }
 });
 
@@ -381,7 +445,7 @@ test("J3Prose links: v5 link red with a one-pixel underline at 60 %, full on hov
 test("J3Prose link focus: 1 px solid focus red 2 px outside on keyboard focus only", verification({
   component: "j3prose", category: "keyboard",
   states: ["focus-visible"], variants: ["internal", "external"],
-  note: "Chromium: Tab reaches each Markdown link in order and draws the v1.38 ring (1 px solid #e53935, offset 2 px, measured on v1.38's prose links); a mouse press leaves no ring. Inline code and task checkboxes are not tab stops (copyable is not ported).",
+  note: "Chromium: Tab reaches each Markdown link in order and draws the v1.38 ring (1 px solid #e53935, offset 2 px, measured on v1.38's prose links); a mouse press leaves no ring. Inline code is not a tab stop (copyable is not ported); readonly J3Checkbox task items keep J3Checkbox's own keyboard focus.",
 }), async ({ page }) => {
   const root = await fixture(page);
   const links = root.locator("#sample a");
@@ -607,11 +671,12 @@ test("J3Prose hostile Markdown: nothing executable reaches the DOM and refused l
     const all = [el, ...el.querySelectorAll("*")];
     return {
       dangerous: el.querySelectorAll("script, iframe, img, object, embed, style, link, form, math, use, frame, frameset, base, meta").length,
-      foreignSvg: [...el.querySelectorAll("svg")].filter((svg) => !svg.classList.contains("j3-prose-out") && !svg.closest(".j3-code-actions")).length,
+      foreignSvg: [...el.querySelectorAll("svg")].filter((svg) => !svg.classList.contains("j3-prose-out") && !svg.closest(".j3-code-actions") && !svg.closest(".j3-checkbox-box")).length,
       handlers: all.flatMap(node => [...node.attributes].filter(({ name }) => /^on/i.test(name) || ["src", "srcdoc", "formaction", "xlink:href", "autofocus"].includes(name)).map(({ name }) => `${node.tagName} ${name}`)),
       protocols: [...el.querySelectorAll("a[href]")].map(a => a.protocol),
       origins: [...el.querySelectorAll("a[href]")].map(a => a.protocol.startsWith("http") && a.target !== "_blank" ? a.origin === location.origin : true),
       inputs: [...el.querySelectorAll("input")].map(input => `${input.type} ${input.disabled}`),
+      taskChecks: [...el.querySelectorAll('.j3-checkbox button[role="checkbox"]')].map(btn => [btn.getAttribute("aria-checked"), btn.getAttribute("aria-readonly"), btn.disabled]),
       text: el.textContent,
       depth: (() => { let depth = 0; for (let node = el.querySelector("blockquote"); node; node = node.querySelector(":scope > blockquote")) depth += 1; return depth; })(),
     };
@@ -621,7 +686,8 @@ test("J3Prose hostile Markdown: nothing executable reaches the DOM and refused l
   expect(report.handlers).toEqual([]);
   expect(report.protocols.every(protocol => protocol === "http:" || protocol === "https:")).toBe(true);
   expect(report.origins.every(Boolean)).toBe(true);
-  expect(new Set(report.inputs)).toEqual(new Set(["checkbox true"]));
+  expect(report.inputs).toEqual([]);
+  expect(report.taskChecks).toEqual([["true", "true", false], ["false", "true", false]]);
   expect(report.text).toContain("<script>window.__pwned = 1</script>");
   expect(report.text).toContain("<img src=x onerror=\"window.__pwned = 1\">");
   expect(report.text).toContain("js JS data vb");
@@ -631,6 +697,38 @@ test("J3Prose hostile Markdown: nothing executable reaches the DOM and refused l
   // Hovering and pressing the rendered text runs nothing either.
   for (const text of ["hover", "js", "raw"]) await hostile.getByText(text, { exact: false }).first().hover();
   await hostile.getByText("js JS data vb").click();
+  expect(await page.evaluate(() => window.__pwned)).toBeUndefined();
+  expect(errors).toEqual([]);
+});
+
+test("J3Prose very long hostile Markdown: 200,000-character and single-line inputs render within budget with no prose-box overflow", verification({
+  component: "j3prose", category: "structure",
+  states: ["standard"], variants: ["hostile", "long-input"],
+  note: "Chromium DOM, layout and timing for 200,000-character hostile Markdown cases (200,000-char unbroken single line, 200,000 unbalanced brackets, 200,000 unclosed parens, 300 nested quotes + 200,000-char line + script tag, and ~200,000-char multi-paragraph hostile payload): each case parses, mounts and lays out within the 1,500 ms budget (matching markdown.test.ts:183), never overflows the prose box horizontally (scrollWidth <= clientWidth, children inside prose rect), and emits nothing executable.",
+}), async ({ page }) => {
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  page.on("dialog", dialog => { errors.push(`dialog ${dialog.message()}`); return dialog.dismiss(); });
+  await page.goto("/tests/browser/harness.html");
+  await page.evaluate(() => import("/tests/browser/prose-long.ts").then(() => undefined));
+  await expect(page.locator("#prose-long")).toBeAttached();
+  const names = await page.evaluate(() => window.__longProseCases);
+  expect(names).toEqual(["singleLine", "unbalancedBrackets", "unclosedParens", "deepQuotesLong", "manyParagraphs"]);
+  for (const name of names) {
+    const report = await page.evaluate(caseName => window.__renderLongProse(caseName), name);
+    expect(report.length, `${name} length`).toBeGreaterThanOrEqual(200_000);
+    if (name !== "manyParagraphs") {
+      expect(report.longestLine, `${name} longest line`).toBeGreaterThanOrEqual(200_000);
+    }
+    expect(report.ms, `${name} rendered in ${Math.round(report.ms)} ms`).toBeLessThan(1500);
+    expect(report.scrollWidth, `${name} prose box scrollWidth <= clientWidth`).toBeLessThanOrEqual(report.clientWidth + 1);
+    expect(report.proseWidth, `${name} prose width <= measure`).toBeLessThanOrEqual(report.maxWidthPx + 1);
+    expect(report.maxChildRight, `${name} children stay inside prose box`).toBeLessThanOrEqual(report.proseRight + 1);
+    expect(report.dangerous, `${name} dangerous elements`).toBe(0);
+    expect(report.foreignSvg, `${name} foreign SVGs`).toBe(0);
+    expect(report.handlers, `${name} event handlers`).toEqual([]);
+    expect(report.unsafeLinks, `${name} unsafe links`).toEqual([]);
+  }
   expect(await page.evaluate(() => window.__pwned)).toBeUndefined();
   expect(errors).toEqual([]);
 });

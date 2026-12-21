@@ -50,6 +50,7 @@
     font-size: var(--v5-type-font-reading);
     font-weight: 400;
     line-height: var(--v5-type-leading-reading);
+    overflow-wrap: break-word;
   }
   /* Compact (cards): v1.38's held compact state sets the root's own text to 12 / 18 px with 6 px padding; paragraphs,
      list items and quotes keep the reading size, as they do in v1.38. */
@@ -77,6 +78,7 @@
       color: var(--_j3-prose-body);
       font-size: var(--v5-type-font-reading);
       line-height: var(--v5-type-leading-reading);
+      overflow-wrap: anywhere;
     }
     /* Margins stay below the 12 px flow between the root's children, so they are written without specificity. */
     :where(:scope.j3-prose) :is(p, blockquote, ul, ol) { margin-block: 0; }
@@ -84,7 +86,7 @@
     :scope.j3-prose :is(strong, b) { color: var(--_j3-prose-body); font-weight: 700; }
     :scope.j3-prose :is(em, i) { color: var(--_j3-prose-em); font-style: italic; }
     :scope.j3-prose small { color: var(--_j3-prose-marker); font-size: var(--_j3-prose-caption); }
-    :scope.j3-prose :is(h1, h2, h3, h4, h5, h6) { color: var(--_j3-prose-heading); font-weight: 700; }
+    :scope.j3-prose :is(h1, h2, h3, h4, h5, h6) { color: var(--_j3-prose-heading); font-weight: 700; overflow-wrap: anywhere; }
     :scope.j3-prose :is(h1, h2, h3, h4) { line-height: var(--_j3-prose-heading-leading); }
     :where(:scope.j3-prose) :is(h1, h2, h3, h4, h5, h6) { margin-inline: 0; }
     :where(:scope.j3-prose) h1 { margin-block: 0; }
@@ -302,12 +304,13 @@
     font-weight: 700;
   }
   .j3-prose .j3-prose-glyph { flex: none; margin-inline-end: var(--v5-size-space-6); vertical-align: middle; }
-  /* Task items (ruling A24): a visible, disabled native checkbox in v5 active keeps each item's state, 18 px into the
-     list inset and 6 px before the text. */
-  .j3-prose .j3-prose-task { list-style: none; }
-  .j3-prose .j3-prose-task > input {
-    appearance: auto;
-    margin-inline: -18px var(--v5-size-space-6);
-    accent-color: var(--color-v5-active);
+  /* Task items (ruling A24.2): list marker hidden; a readonly J3Checkbox sits beside the item text without restyling J3Checkbox. */
+  .j3-prose .j3-prose-task {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    column-gap: var(--v5-size-space-4);
+    margin-inline-start: -2ch;
+    list-style: none;
   }
 }

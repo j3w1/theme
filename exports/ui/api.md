@@ -928,21 +928,6 @@ Import from `@j3w1/ui`.
 | `update:modelValue` | `value: string \| number` |
 | `select` | `item: J3TabsItem` |
 
-## J3Prose
-
-Import from `@j3w1/ui`.
-
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `markdown` | `string` | No | — |
-| `compact` | `boolean` | No | `false` |
-| `as` | `"article" \| "section" \| "div" \| "aside" \| "main"` | No | `"article"` |
-| `selectable` | `boolean \| "all"` | No | — |
-
-| Slot | Props |
-| --- | --- |
-| `default` | — |
-
 ## J3Badge
 
 Import from `@j3w1/ui`.
@@ -1407,3 +1392,18 @@ Import from `@j3w1/ui/docs`.
 | Event | Payload |
 | --- | --- |
 | `toggle` | `shown: boolean` |
+
+## J3Prose
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `markdown` | `string` | No | — |
+| `compact` | `boolean` | No | `false` |
+| `as` | `"article" \| "section" \| "div" \| "aside" \| "main"` | No | `"article"` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |

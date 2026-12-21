@@ -54,7 +54,6 @@ Start with the [theme index](https://raw.githubusercontent.com/j3w1/theme/v4.0.0
 - [j3pageheader brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3pageheader.md)
 - [j3commandpalette brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3commandpalette.md)
 - [j3tabs brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3tabs.md)
-- [j3prose brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3prose.md)
 - [j3badge brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3badge.md)
 - [j3chip brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3chip.md)
 - [j3avatar brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3avatar.md)
@@ -79,5 +78,6 @@ Start with the [theme index](https://raw.githubusercontent.com/j3w1/theme/v4.0.0
 - [j3jsonviewer brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3jsonviewer.md)
 - [j3diagnostics brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3diagnostics.md)
 - [j3exampleframe brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3exampleframe.md)
+- [j3prose brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3prose.md)
 
 Run `j3w1-ui check` before finishing consumer work.

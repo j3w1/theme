@@ -62,7 +62,6 @@ Reuse shipped components, layouts, sidebars and tokens as they are. Extend only 
 - [J3PageHeader](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3pageheader.md)
 - [J3CommandPalette](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3commandpalette.md)
 - [J3Tabs](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3tabs.md)
-- [J3Prose](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3prose.md)
 - [J3Badge](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3badge.md)
 - [J3Chip](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3chip.md)
 - [J3Avatar](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3avatar.md)
@@ -87,6 +86,7 @@ Reuse shipped components, layouts, sidebars and tokens as they are. Extend only 
 - [J3JsonViewer](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3jsonviewer.md)
 - [J3Diagnostics](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3diagnostics.md)
 - [J3ExampleFrame](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3exampleframe.md)
+- [J3Prose](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3prose.md)
 
 ## Data
 

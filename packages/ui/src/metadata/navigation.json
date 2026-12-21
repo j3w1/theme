@@ -42,7 +42,6 @@
   { "id": "j3pageheader", "group": "Layout > Page", "route": "/components/j3pageheader/" },
   { "id": "j3commandpalette", "group": "Navigation > Commands", "route": "/components/j3commandpalette/" },
   { "id": "j3tabs", "group": "Navigation > In the page", "route": "/components/j3tabs/" },
-  { "id": "j3prose", "group": "Text and content > Text", "route": "/components/j3prose/" },
   { "id": "j3badge", "group": "Data display > Labels and status", "route": "/components/j3badge/" },
   { "id": "j3chip", "group": "Data display > Labels and status", "route": "/components/j3chip/" },
   { "id": "j3avatar", "group": "Data display > Labels and status", "route": "/components/j3avatar/" },
@@ -66,5 +65,6 @@
   { "id": "j3logviewer", "group": "Developer tools > Runtime", "route": "/components/j3logviewer/" },
   { "id": "j3jsonviewer", "group": "Developer tools > Runtime", "route": "/components/j3jsonviewer/" },
   { "id": "j3diagnostics", "group": "Developer tools > Runtime", "route": "/components/j3diagnostics/" },
-  { "id": "j3exampleframe", "group": "Docs kit > Page content", "route": "/components/j3exampleframe/" }
+  { "id": "j3exampleframe", "group": "Docs kit > Page content", "route": "/components/j3exampleframe/" },
+  { "id": "j3prose", "group": "Text and content > Text", "route": "/components/j3prose/" }
 ]

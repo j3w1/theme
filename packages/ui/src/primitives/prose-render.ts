@@ -1,5 +1,6 @@
 import { h, type VNodeChild } from "vue";
 import type { J3Selectable } from "../config";
+import J3Checkbox from "../components/J3Checkbox.vue";
 import J3Code from "../components/J3Code.vue";
 import J3Icon from "../components/J3Icon.vue";
 import J3ScrollArea from "../components/J3ScrollArea.vue";
@@ -80,7 +81,14 @@ export function renderMarkdown(list: readonly J3MarkdownBlock[], selectable?: J3
       case "list":
         return h(block.ordered ? "ol" : "ul", block.items.map((item) => item.checked == null
           ? h("li", inlines(item.children))
-          : h("li", { class: "j3-prose-task" }, [h("input", { type: "checkbox", disabled: true, checked: item.checked }), " ", ...inlines(item.children)])));
+          : h("li", { class: "j3-prose-task" }, [
+            h(J3Checkbox, {
+              modelValue: item.checked,
+              readonly: true,
+              "aria-label": textOf(item.children) || (item.checked ? "Completed task" : "Open task"),
+            }),
+            h("span", { class: "j3-prose-task-body" }, inlines(item.children)),
+          ])));
     }
   });
 }
