@@ -4436,7 +4436,7 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- [J3Menu](https://j3w1.github.io/theme/components/j3menu/)
+- J3Menu
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Tabs
 
@@ -4551,73 +4551,71 @@ Import from `@j3w1/ui`.
 - J3Pagination
 - J3Toolbar
 
-# @j3w1/ui 5.0.0-alpha.0 — J3Menu
+# @j3w1/ui 5.0.0-alpha.0 — J3AppBar
 
-Theme 5.0.0-alpha.0 · Navigation > Commands
+Theme 5.0.0-alpha.0 · Navigation > App shell
 
-[Documentation](https://j3w1.github.io/theme/components/j3menu/)
+[Documentation](https://j3w1.github.io/theme/components/j3appbar/)
 
-Offer commands from a trigger that has a clear action name.
+Keep identity, workspace context and global actions in one header.
 
 ## Example
 
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3Cluster, J3Menu, type J3MenuEntry, type J3MenuItem } from "@j3w1/ui";
+import { J3AppBar, J3Button, J3Provider, J3RouteProgress, J3Tabs, J3Text } from "@j3w1/ui";
 
-const items: J3MenuEntry[] = [
-  { label: "New file", value: "new", icon: "plus", keys: ["N"] },
-  { label: "Duplicate", value: "duplicate", icon: "copy", keys: ["D"] },
-  { label: "Export as", value: "export", submenu: true },
-  { divider: true },
-  { label: "Archive (locked)", value: "archive", icon: "lock", disabled: true },
-  { label: "Delete", value: "delete", icon: "close", danger: true },
-];
-const last = ref("");
-function onSelect(item: J3MenuItem) {
-  last.value = item.label;
-}
+const selected = ref<string | number>("Overview");
+const loading = ref(true);
 </script>
 
 <template>
-  <J3Cluster>
-    <J3Menu label="File" :items="items" @select="onSelect" />
-    <small role="status">{{ last }}</small>
-  </J3Cluster>
+  <J3Provider>
+    <J3AppBar brand="j3w1 / app">
+      <J3Tabs v-model="selected" label="App sections" :items="['Overview', 'Releases', 'Settings']" />
+      <template #actions>
+        <J3Text tone="ok" text="✓ ready" />
+        <J3Button variant="tertiary" icon="search" aria-label="Search" />
+      </template>
+      <template #route>
+        <J3RouteProgress inline :loading="loading" label="Opening route" />
+      </template>
+    </J3AppBar>
+  </J3Provider>
 </template>
 ```
 
 ## Usage
 
-Use arrows and Home or End to browse enabled items. Enter chooses one item and Escape restores trigger focus.
+Put local actions on a page header. The place and tabs slots keep navigation readable as tools wrap.
 
 ### Do and don't
 
-- Do: Put destructive items last after a 1 px divider.
-- Don't: Don’t use J3Menu for form selection; use J3Select.
+- Do: Keep top bar to one 36 px row with 2–5 primary destinations.
+- Don't: Don’t stack two heavy navigation bars on phones.
 
 ### On phones
 
-Commands appear in a bottom sheet, with related rows together.
+Enable the bottom tab option to keep frequent destinations within thumb reach.
 
 ## States
 
-- Hover (#0d0707 lift)
-- Disabled (38%)
+- Idle (no route bar)
+- Route navigating (2 px top progress)
 
 ## Keyboard
 
-Tab reaches the trigger button. Enter, Space, Arrow Down or Arrow Up opens the menu (Arrow Up focuses and reveals the last enabled item). Inside the menu, Arrow Down / Arrow Right and Arrow Up / Arrow Left wrap through enabled items, Home and End jump to the first and last enabled item, disabled items are skipped, Enter and Space activate the focused command (including link items on Space), Escape closes the menu and returns focus to the trigger, and Tab closes the menu (including empty or all-disabled menus) while leaving focus on the next or previous page control. The scrolling list adds no extra tab stop. No type-ahead, matching v1.38.
+Tab moves through slotted controls and the version stamp (tabindex 0) in source order. Focusing the version stamp opens its J3Tooltip with the full version string immediately; Escape dismisses the tooltip and leaves focus on the stamp. On keyboard focus the stamp draws a 1 px solid v5 focus ring 2 px outside its edge, never after a mouse press. When the bar overflows with no inline menu, the stamp moves into the fallback More J3Popover whose tertiary icon-only J3Button trigger draws J3Button's 2 px outside focus ring and opens the popover on Enter or Space.
 
 ## Accessibility
 
-Opens a role menu list of role menuitem commands and role separator dividers through the shared J3Popover: anchored to the trigger on desktop (joining framed triggers, 2 px clear of frameless triggers, flipping above to stay in view, capped at min(240 px, 48 dvh) inside an embedded J3ScrollArea) and a bottom sheet over the v5 backdrop dim on coarse pointers. The default trigger is a J3Button with aria-haspopup menu, aria-expanded and aria-controls naming the menu; a default slot replaces the trigger with toggle, open and controls, and needs aria-haspopup and aria-expanded on its own control. Development builds warn when neither label nor a default trigger slot is given. Items carry label, optional value (defaulting to label), disabled (native disabled and aria-disabled, 38 % opacity, not-allowed cursor, no hover lift), icon (14 px J3Icon in a 16 px leading slot shown only when at least one item has an icon or check), href (validated by the safe link rule; external http(s) links open in a new tab with noopener noreferrer, refused schemes render as a button), danger (v5 danger ink), keys (16 px J3Kbd caps), checked (check icon and bold heading ink), submenu (aria-haspopup menu and trailing 12 px chevron) and count (locale-formatted in 11 / 16 px v5 caption muted ink). Dividers are a 1 device-pixel v5 line (--v5-size-hair). Rows are 24 px tall with 4 / 8 px padding, 4 px gap, 11.5 px mono text on a 16 px line, v5 hover (#0d0707) lift with v5 heading text under a hovering pointer, and v5 selected (#140808) fill with a 1 px solid v5 focus ring 1 px inside the row (-1 px) on keyboard focus. Selection follows the provider and defaults to off for chrome.
+Renders a header element framed on v5 canvas by a 1 px v5 line border (v1.38 html:1226-1228), at least 36 px tall (34 px inner row on v5 canvas) with 0 10 px side padding (narrowing to 4 px from tight down), 8 px column gaps and 13 / 18 px mono text (D-061 rem products). The leading brand renders in bold v5 heading ink unless replaced by the brand slot; the default slot holds inline navigation such as J3Tabs (shrinking to 88 px before wrapping onto a full-width second row when overflowing or clipped). The trailing end group pairs the 11 / 16 px v5 muted version stamp (always derived from the kit's package version, with appVersion or legacy version app segments appended after a middle dot and always exposed via aria-label and J3Tooltip) with the agents slot (or actions when no agents slot is given; when agents is present, actions sit before the end group). As horizontal room narrows on fine pointers in either LTR or RTL, data-fit steps through full, compact (10 / 16 px short stamp), tight (4 px side padding), more or fallback (moving the full version note into an inline menu via J3_APP_BAR_VERSION_KEY or the fallback More popover), and dense or fallback-dense; if content still overflows at the final step, data-wrap lets inline tabs and control groups wrap cleanly onto additional rows, and on coarse pointers the full version stamp wraps inside the row without overflowing while retaining full aria-label and tooltip access. Optional place and tabs slots render below the primary row; setting bottomTabs wraps the tabs slot in a nav landmark named Main destinations that sticks to the bottom edge on coarse-pointer phones. Pass an inline J3RouteProgress through the route slot to anchor the 2 px route bar immediately below the header's bottom border without covering it. Selection follows the provider and defaults to off for chrome.
 
 ## Focus ring
 
-- The default trigger: J3Button's ring.
-- A menu item (roving tabindex): 1 px solid v5 focus red, 1 px inside its edge.
+- The version stamp (tabindex 0, while shown inline): 1 px solid v5 focus red, 2 px outside its edge.
+- The fallback More popover trigger (when the bar overflows with no inline menu): J3Button's ring.
 
 ## API
 
@@ -4625,56 +4623,43 @@ Import from `@j3w1/ui`.
 
 | Prop | Type | Required | Default |
 | --- | --- | --- | --- |
-| `items` | `readonly (string \| J3MenuItem \| J3MenuDivider)[]` | Yes | — |
-| `label` | `string` | No | — |
-| `open` | `boolean` | No | — |
-| `disabled` | `boolean` | No | `false` |
-| `variant` | `"primary" \| "secondary" \| "tertiary" \| "danger"` | No | `"secondary"` |
-| `icon` | `string` | No | — |
+| `brand` | `string` | No | — |
+| `bottomTabs` | `boolean` | No | `false` |
+| `version` | `string` | No | — |
+| `appVersion` | `string` | No | — |
 | `selectable` | `boolean \| "all"` | No | — |
 
 | Slot | Props |
 | --- | --- |
-| `default` | `scope: { toggle: () => void; open: boolean; controls: string \| undefined }` |
-| `item` | `scope: { item: J3MenuItem; disabled: boolean }` |
-
-| Event | Payload |
-| --- | --- |
-| `select` | `item: J3MenuItem` |
-| `update:open` | `open: boolean` |
+| `brand` | — |
+| `default` | — |
+| `actions` | — |
+| `place` | — |
+| `tabs` | — |
+| `agents` | — |
+| `route` | — |
 
 ## Tokens
 
-- `--color-v5-bright`
-- `--color-v5-danger`
+- `--color-v5-canvas`
 - `--color-v5-focus`
 - `--color-v5-heading`
-- `--color-v5-hover`
-- `--color-v5-icon`
 - `--color-v5-line`
 - `--color-v5-muted`
-- `--color-v5-selected`
 - `--color-v5-text`
-- `--font-weight-bold`
-- `--font-weight-regular`
-- `--v5-motion-motion-ease`
-- `--v5-motion-motion-fast`
-- `--v5-size-check-slot`
-- `--v5-size-gutter`
+- `--v5-size-gap`
 - `--v5-size-hair`
-- `--v5-size-option-height`
-- `--v5-size-option-inset`
-- `--v5-size-space-2`
+- `--v5-size-space-10`
 - `--v5-size-space-4`
-- `--v5-size-space-8`
-- `--v5-state-disabled-opacity`
 - `--v5-type-font-caption`
-- `--v5-type-font-ui`
+- `--v5-type-font-panel`
 - `--v5-type-mono`
 
 ## Related
 
-- [J3CommandPalette](https://j3w1.github.io/theme/components/j3commandpalette/)
+- J3WorkspaceSwitcher
+- J3SidebarNav
+- J3SkipLink
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Badge
 
@@ -6228,6 +6213,206 @@ Import from `@j3w1/ui`.
 - `--v5-size-space-12`
 - `--v5-size-space-16`
 - `--v5-size-space-8`
+
+## Related
+
+- J3List
+- J3ListRow
+- J3ActivityRow
+
+# @j3w1/ui 5.0.0-alpha.0 — J3Timeline
+
+Theme 5.0.0-alpha.0 · Data display > Lists
+
+[Documentation](https://j3w1.github.io/theme/components/j3timeline/)
+
+Show a sequence of decisions or a day of scheduled work.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { J3Timeline, type J3TimelineItem } from "@j3w1/ui";
+
+const releaseSteps: J3TimelineItem[] = [
+  { id: "tokens", label: "Tokens generated", state: "ok", stateLabel: "done", meta: "j3w1 · Mon 11:10" },
+  { id: "review", label: "Components in review", state: "info", stateLabel: "in review", meta: "Ana · Tue 14:20" },
+  { id: "release", label: "Release 5.0.0", state: "idle", stateLabel: "open", meta: "Scheduled · Fri 16:00" },
+];
+</script>
+
+<template>
+  <J3Timeline progress :items="releaseSteps" current="review" />
+</template>
+```
+
+## Usage
+
+Use the current item key for the active step. Set start and end as local hours for day lanes.
+
+### Do and don't
+
+- Do: Use the vertical variant for audit logs and the compact stepper for 3–6 linear stages.
+- Don't: Don’t crowd more than 6 steps into a horizontal stepper (switch to vertical).
+
+### On phones
+
+Milestone details wrap alongside the rail. Scroll the schedule inside its frame.
+
+## States
+
+- Done node
+- Current node
+- Pending node
+
+## Keyboard
+
+Adds no tab stop of its own. Controls placed inside the #item slot keep their own keyboard order and focus rings.
+
+## Accessibility
+
+Renders an ordered list (ol) of milestones or scheduled work with 13 / 18 px mono typography (D-061 rem products). The active step matched by current sets aria-current="step" with bold v5 heading text; progress and stepper modes draw 10 px circular progress nodes (money-in ✓ for done, accent dot with a 2 px canvas inner ring for current, hollow edge ring and muted text for pending), horizontal stepper mode connects adjacent steps with 1 px v5 line rules, meta lines render as muted 11 / 16 px rows under the title in a subgrid, and day mode plots bounded 0–24 hour accent bars on 4 px v5 track lanes (aria-hidden). Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+It adds no focusable element of its own, so it draws no focus ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `items` | `readonly J3TimelineItem[]` | No | — |
+| `current` | `string \| number` | No | — |
+| `day` | `boolean` | No | `false` |
+| `progress` | `boolean` | No | `false` |
+| `stepper` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `item` | `scope: { item: J3TimelineItem }` |
+
+## Tokens
+
+- `--color-v5-accent`
+- `--color-v5-active`
+- `--color-v5-canvas`
+- `--color-v5-edge`
+- `--color-v5-green`
+- `--color-v5-heading`
+- `--color-v5-line`
+- `--color-v5-money-in`
+- `--color-v5-muted`
+- `--color-v5-text`
+- `--color-v5-track`
+- `--font-weight-bold`
+- `--font-weight-regular`
+- `--radius-none`
+- `--v5-size-control-height`
+- `--v5-size-gap`
+- `--v5-size-hair`
+- `--v5-size-space-12`
+- `--v5-size-space-16`
+- `--v5-size-space-4`
+- `--v5-size-space-6`
+- `--v5-type-font-caption`
+- `--v5-type-font-panel`
+- `--v5-type-mono`
+
+## Related
+
+- J3List
+- J3ListRow
+- J3ActivityRow
+
+# @j3w1/ui 5.0.0-alpha.0 — J3Board
+
+Theme 5.0.0-alpha.0 · Data display > Lists
+
+[Documentation](https://j3w1.github.io/theme/components/j3board/)
+
+Move tasks across work stages with a limit on each queue.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3Board, type J3BoardColumn } from "@j3w1/ui";
+
+const columns = ref<J3BoardColumn[]>([
+  { label: "Queue", limit: 4, items: [{ id: "Q14", label: "Inspect slow queries" }, { id: "Q17", label: "Document retries" }] },
+  { label: "Building", limit: 2, items: [{ id: "Q08", label: "Batch imports" }, { id: "Q09", label: "Align date filters" }] },
+  { label: "Review", limit: 2, items: [{ id: "Q07", label: "Test offline export" }] },
+]);
+</script>
+
+<template>
+  <J3Board label="Release work" v-model:columns="columns" />
+</template>
+```
+
+## Usage
+
+Drag a task or focus it and press an arrow key. A full stage refuses another task.
+
+### On phones
+
+Swipe between snapping columns. Use a task control to move work without dragging.
+
+## States
+
+- At capacity
+- Read only
+
+## Keyboard
+
+Each enabled task card is a native tertiary J3Button in source order drawing J3Button's 1 px v5 focus ring at 2 px offset on keyboard focus only. Pressing ArrowLeft or ArrowRight moves the focused task to the adjacent column when capacity allows, emits move and update:columns, announces the result in the role status live region, and restores focus to the moved task. Focus after a move follows the card by its id. Give every task a unique id (or keep the same object when you re-sort); two tasks with the same id can't be told apart. Pressing Escape during a pointer drag cancels the drag without moving, announces the cancellation in the role status live region, and returns focus to the dragged card or its column. On coarse pointers, per-task ← and → buttons provide single-tap column moves without dragging and are disabled at the first or last column.
+
+## Accessibility
+
+Renders a role group container named by label (default "Work board") with stage sections carrying bold 13 / 18 px heading titles over a 1 px v5 line rule and a J3Status count chip (warning at or above limit, idle below limit, formatted with en-US grouping as n or n / limit). Empty stages render a "No tasks" note, and a trailing role status live region announces guidance, capacity refusals ("<column> is at its limit.") and completed moves ("<task> moved to <column>."). On coarse pointers, columns snap inside a horizontal J3ScrollArea rail while task buttons switch touch-action to pan-x pan-y pinch-zoom so scrolling stays smooth. disabled and enclosing disabled fieldsets lock all keyboard moves, drags and move buttons with 38 % opacity and not-allowed cursors. Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+- Each enabled task button (and each enabled ←/→ move button on coarse pointers): J3Button's ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | No | — |
+| `columns` | `readonly J3BoardColumn[]` | No | — |
+| `disabled` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `move` | `payload: J3BoardMovePayload` |
+| `update:columns` | `columns: J3BoardColumn[]` |
+
+## Tokens
+
+- `--color-v5-heading`
+- `--color-v5-hover`
+- `--color-v5-line`
+- `--color-v5-subtle`
+- `--color-v5-text`
+- `--font-weight-bold`
+- `--v5-size-gap`
+- `--v5-size-hair`
+- `--v5-size-space-12`
+- `--v5-size-space-4`
+- `--v5-size-space-6`
+- `--v5-size-space-8`
+- `--v5-type-font-caption`
+- `--v5-type-font-panel`
+- `--v5-type-font-ui`
+- `--v5-type-mono`
 
 ## Related
 

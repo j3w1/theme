@@ -1,0 +1,106 @@
+# @j3w1/ui 5.0.0-alpha.0 — J3Timeline
+
+Theme 5.0.0-alpha.0 · Data display > Lists
+
+[Documentation](https://j3w1.github.io/theme/components/j3timeline/)
+
+Show a sequence of decisions or a day of scheduled work.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { J3Timeline, type J3TimelineItem } from "@j3w1/ui";
+
+const releaseSteps: J3TimelineItem[] = [
+  { id: "tokens", label: "Tokens generated", state: "ok", stateLabel: "done", meta: "j3w1 · Mon 11:10" },
+  { id: "review", label: "Components in review", state: "info", stateLabel: "in review", meta: "Ana · Tue 14:20" },
+  { id: "release", label: "Release 5.0.0", state: "idle", stateLabel: "open", meta: "Scheduled · Fri 16:00" },
+];
+</script>
+
+<template>
+  <J3Timeline progress :items="releaseSteps" current="review" />
+</template>
+```
+
+## Usage
+
+Use the current item key for the active step. Set start and end as local hours for day lanes.
+
+### Do and don't
+
+- Do: Use the vertical variant for audit logs and the compact stepper for 3–6 linear stages.
+- Don't: Don’t crowd more than 6 steps into a horizontal stepper (switch to vertical).
+
+### On phones
+
+Milestone details wrap alongside the rail. Scroll the schedule inside its frame.
+
+## States
+
+- Done node
+- Current node
+- Pending node
+
+## Keyboard
+
+Adds no tab stop of its own. Controls placed inside the #item slot keep their own keyboard order and focus rings.
+
+## Accessibility
+
+Renders an ordered list (ol) of milestones or scheduled work with 13 / 18 px mono typography (D-061 rem products). The active step matched by current sets aria-current="step" with bold v5 heading text; progress and stepper modes draw 10 px circular progress nodes (money-in ✓ for done, accent dot with a 2 px canvas inner ring for current, hollow edge ring and muted text for pending), horizontal stepper mode connects adjacent steps with 1 px v5 line rules, meta lines render as muted 11 / 16 px rows under the title in a subgrid, and day mode plots bounded 0–24 hour accent bars on 4 px v5 track lanes (aria-hidden). Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+It adds no focusable element of its own, so it draws no focus ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `items` | `readonly J3TimelineItem[]` | No | — |
+| `current` | `string \| number` | No | — |
+| `day` | `boolean` | No | `false` |
+| `progress` | `boolean` | No | `false` |
+| `stepper` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `item` | `scope: { item: J3TimelineItem }` |
+
+## Tokens
+
+- `--color-v5-accent`
+- `--color-v5-active`
+- `--color-v5-canvas`
+- `--color-v5-edge`
+- `--color-v5-green`
+- `--color-v5-heading`
+- `--color-v5-line`
+- `--color-v5-money-in`
+- `--color-v5-muted`
+- `--color-v5-text`
+- `--color-v5-track`
+- `--font-weight-bold`
+- `--font-weight-regular`
+- `--radius-none`
+- `--v5-size-control-height`
+- `--v5-size-gap`
+- `--v5-size-hair`
+- `--v5-size-space-12`
+- `--v5-size-space-16`
+- `--v5-size-space-4`
+- `--v5-size-space-6`
+- `--v5-type-font-caption`
+- `--v5-type-font-panel`
+- `--v5-type-mono`
+
+## Related
+
+- J3List
+- J3ListRow
+- J3ActivityRow

@@ -190,6 +190,19 @@ export const focusRings = {
   J3Tabs: [
     { part: "The tablist's one tab stop: the selected tab, else the first enabled tab", selector: 'button.j3-tabs-tab[tabindex="0"]', ring: { offset: -3 } },
   ],
+  // v1.38 html:1128 (.j3-bar .j3-stamp-host small:focus-visible, outline-offset 2px) and J3Button fallback More trigger.
+  J3AppBar: [
+    {
+      part: "The version stamp (tabindex 0, while shown inline)",
+      selector: '.j3-app-bar-row:not([data-fit="more"], [data-fit="dense"], [data-fit^="fallback"]) small.j3-app-bar-version',
+      ring: { offset: 2 },
+    },
+    {
+      part: "The fallback More popover trigger (when the bar overflows with no inline menu)",
+      selector: '.j3-app-bar-row[data-fit^="fallback"] .j3-app-bar-stamp-fallback .j3-button',
+      ring: "J3Button",
+    },
+  ],
   J3Menu: [
     { part: "The default trigger", selector: ".j3-popover-trigger > .j3-button", ring: "J3Button" },
     { part: "A menu item (roving tabindex)", selector: '[role="menuitem"]', ring: { offset: -1 } },
@@ -232,6 +245,14 @@ export const focusRings = {
   J3Stat: [],
   J3StatList: [],
   J3DescriptionList: [],
+  J3Timeline: [],
+  J3Board: [
+    {
+      part: "Each enabled task button (and each enabled ←/→ move button on coarse pointers)",
+      selector: ":is(button.j3-board-task, button.j3-board-move):not(:disabled)",
+      ring: "J3Button",
+    },
+  ],
   // C5 components (C5 coordinator).
   J3PlatformMark: [],
   J3BarcodeLabel: [],

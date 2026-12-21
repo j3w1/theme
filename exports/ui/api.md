@@ -928,29 +928,27 @@ Import from `@j3w1/ui`.
 | `update:modelValue` | `value: string \| number` |
 | `select` | `item: J3TabsItem` |
 
-## J3Menu
+## J3AppBar
 
 Import from `@j3w1/ui`.
 
 | Prop | Type | Required | Default |
 | --- | --- | --- | --- |
-| `items` | `readonly (string \| J3MenuItem \| J3MenuDivider)[]` | Yes | — |
-| `label` | `string` | No | — |
-| `open` | `boolean` | No | — |
-| `disabled` | `boolean` | No | `false` |
-| `variant` | `"primary" \| "secondary" \| "tertiary" \| "danger"` | No | `"secondary"` |
-| `icon` | `string` | No | — |
+| `brand` | `string` | No | — |
+| `bottomTabs` | `boolean` | No | `false` |
+| `version` | `string` | No | — |
+| `appVersion` | `string` | No | — |
 | `selectable` | `boolean \| "all"` | No | — |
 
 | Slot | Props |
 | --- | --- |
-| `default` | `scope: { toggle: () => void; open: boolean; controls: string \| undefined }` |
-| `item` | `scope: { item: J3MenuItem; disabled: boolean }` |
-
-| Event | Payload |
-| --- | --- |
-| `select` | `item: J3MenuItem` |
-| `update:open` | `open: boolean` |
+| `brand` | — |
+| `default` | — |
+| `actions` | — |
+| `place` | — |
+| `tabs` | — |
+| `agents` | — |
+| `route` | — |
 
 ## J3Badge
 
@@ -1229,6 +1227,39 @@ Import from `@j3w1/ui`.
 | Slot | Props |
 | --- | --- |
 | `value` | `item: J3DescriptionListNormalizedItem` |
+
+## J3Timeline
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `items` | `readonly J3TimelineItem[]` | No | — |
+| `current` | `string \| number` | No | — |
+| `day` | `boolean` | No | `false` |
+| `progress` | `boolean` | No | `false` |
+| `stepper` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `item` | `scope: { item: J3TimelineItem }` |
+
+## J3Board
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | No | — |
+| `columns` | `readonly J3BoardColumn[]` | No | — |
+| `disabled` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `move` | `payload: J3BoardMovePayload` |
+| `update:columns` | `columns: J3BoardColumn[]` |
 
 ## J3PlatformMark
 
