@@ -295,7 +295,6 @@ export { J3FxRate };
 export type {
   J3FxRateEvents,
   J3FxRateProps,
-  J3FxRateSelectPayload,
   J3FxRateSlots,
 } from "./components/J3FxRate.vue";
 export { J3FxConverter };

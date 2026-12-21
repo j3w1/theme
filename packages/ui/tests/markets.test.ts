@@ -120,6 +120,59 @@ describe("J3FxRate", () => {
     reducedDirect.unmount();
   });
 
+  it("resets flash, timer, live announcement, and baseline when the currency pair changes (a6.1)", async () => {
+    vi.useFakeTimers();
+    const wrapper = mount(J3FxRate, {
+      props: { base: "USD", quote: "CNY", rate: 7.2485 },
+    });
+
+    // Trigger an active flash and announcement on USD/CNY first
+    await wrapper.setProps({ rate: 7.26 });
+    await nextTick();
+    expect(wrapper.classes()).toContain("j3-fx-rate--flash-up");
+    expect(wrapper.find(".j3-fx-sr").text()).toBe("USD/CNY up to 7.2600");
+
+    // Switching pair (USD/CNY -> EUR/USD 1.0842) resets flash, liveMsg, and comparison baseline
+    await wrapper.setProps({ base: "EUR", quote: "USD", rate: 1.0842 });
+    await nextTick();
+    expect(wrapper.attributes("data-pair")).toBe("EUR/USD");
+    expect(wrapper.classes()).not.toContain("j3-fx-rate--flash-up");
+    expect(wrapper.classes()).not.toContain("j3-fx-rate--flash-down");
+    expect(wrapper.find(".j3-fx-sr").text()).toBe("");
+
+    // Subsequent rate movement on EUR/USD compares cleanly against 1.0842
+    await wrapper.setProps({ rate: 1.091 });
+    await nextTick();
+    expect(wrapper.classes()).toContain("j3-fx-rate--flash-up");
+    expect(wrapper.find(".j3-fx-sr").text()).toBe("EUR/USD up to 1.0910");
+
+    vi.advanceTimersByTime(600);
+    await nextTick();
+    expect(wrapper.classes()).not.toContain("j3-fx-rate--flash-up");
+
+    await wrapper.setProps({ rate: 1.08 });
+    await nextTick();
+    expect(wrapper.classes()).toContain("j3-fx-rate--flash-down");
+    expect(wrapper.find(".j3-fx-sr").text()).toBe("EUR/USD down to 1.0800");
+
+    // Direct initial-pair switch (USD/CNY 7.2485 -> EUR/USD 1.0842) never flashes or announces
+    const freshSwitch = mount(J3FxRate, {
+      props: { base: "USD", quote: "CNY", rate: 7.2485 },
+    });
+    await freshSwitch.setProps({ base: "EUR", quote: "USD", rate: 1.0842 });
+    await nextTick();
+    expect(freshSwitch.classes()).not.toContain("j3-fx-rate--flash-up");
+    expect(freshSwitch.classes()).not.toContain("j3-fx-rate--flash-down");
+    expect(freshSwitch.find(".j3-fx-sr").text()).toBe("");
+    await freshSwitch.setProps({ rate: 1.0895 });
+    await nextTick();
+    expect(freshSwitch.classes()).toContain("j3-fx-rate--flash-up");
+    expect(freshSwitch.find(".j3-fx-sr").text()).toBe("EUR/USD up to 1.0895");
+
+    wrapper.unmount();
+    freshSwitch.unmount();
+  });
+
   it("handles loading, error (with retry), empty, sparse sparklines, and non-finite/extreme values safely", async () => {
     const loading = mount(J3FxRate, { props: { loading: true } });
     expect(loading.attributes("aria-busy")).toBe("true");
@@ -408,6 +461,34 @@ describe("J3FxConverter", () => {
     await input.trigger("paste", validPaste);
     expect(inputWrap.emitted("update:amount")?.at(-1)).toEqual([1234.56]);
     expect((input.element as HTMLInputElement).value).toBe("1,234.56");
+
+    // Validate comma grouping on paste: reject decimal-comma / malformed comma pastes without reinterpreting (a6.2)
+    for (const badCommaPaste of ["1,23", "1,2345", ",500", "1,,000", "1,234,"]) {
+      await input.trigger("paste", { clipboardData: { getData: () => badCommaPaste } });
+      expect(inputWrap.emitted("update:amount")?.at(-1)).toEqual([0]);
+      expect((input.element as HTMLInputElement).value).toBe("");
+      expect(inputWrap.find("button.j3-fxc-submit").attributes("disabled")).toBeDefined();
+    }
+    expect(inputWrap.emitted("update:amount")?.flat()).not.toContain(123);
+
+    await input.trigger("paste", { clipboardData: { getData: () => "1234.56" } });
+    expect(inputWrap.emitted("update:amount")?.at(-1)).toEqual([1234.56]);
+    expect((input.element as HTMLInputElement).value).toBe("1,234.56");
+
+    await input.trigger("paste", { clipboardData: { getData: () => "  1,234.56  " } });
+    expect(inputWrap.emitted("update:amount")?.at(-1)).toEqual([1234.56]);
+    expect((input.element as HTMLInputElement).value).toBe("1,234.56");
+
+    // Ordinary typing edits preserve live comma reformatting
+    (input.element as HTMLInputElement).value = "12345";
+    await input.trigger("input");
+    expect(inputWrap.emitted("update:amount")?.at(-1)).toEqual([12345]);
+    expect((input.element as HTMLInputElement).value).toBe("12,345");
+
+    (input.element as HTMLInputElement).value = "10,00";
+    await input.trigger("input");
+    expect(inputWrap.emitted("update:amount")?.at(-1)).toEqual([1000]);
+    expect((input.element as HTMLInputElement).value).toBe("1,000");
 
     (input.element as HTMLInputElement).value = "9".repeat(400);
     await input.trigger("input");

@@ -48,7 +48,7 @@ Currency choices open in sheets. Swap keeps both amounts in the same column.
 
 ## Keyboard
 
-Tab moves in source order across the send amount input (whose 1 px box border turns v5 focus red on any focus with no outline), the source currency J3Select trigger (2 px focus ring), the tertiary currency swap J3Button (J3Button's 2 px focus ring), the target currency J3Select trigger (2 px focus ring), and the primary convert or refresh J3Button (1 px focus ring). Enter or Space activates the swap button, currency selectors, or conversion action; Escape closes an open currency selector.
+Tab moves in source order across the send amount input (whose 1 px box border turns v5 focus red on any focus with no outline), the source currency J3Select trigger (1 px solid v5 focus red ring, 2 px outside its edge), the tertiary currency swap J3Button (J3Button's 1 px solid v5 focus red ring, 2 px outside its edge), the target currency J3Select trigger (1 px solid v5 focus red ring, 2 px outside its edge), and the primary convert or refresh J3Button (1 px solid v5 focus red ring, 1 px outside its edge), on keyboard focus only. Enter or Space activates the swap button, currency selectors, or conversion action; Escape closes an open currency selector.
 
 ## Accessibility
 

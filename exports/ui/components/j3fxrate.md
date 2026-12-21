@@ -47,7 +47,7 @@ The change stays beside the pair. The source and time wrap below the pair name.
 
 ## Keyboard
 
-Live, stale, loading and empty quotes add no tab stop. In the error state, the Retry button delegates to J3ErrorState and draws J3Button's focus ring on keyboard focus only.
+Live, stale, loading and empty quotes add no tab stop. In the error state, the Retry button delegates to J3ErrorState's primary J3Button and draws a 1 px solid v5 focus red ring 1 px outside its edge on keyboard focus only.
 
 ## Accessibility
 
@@ -83,7 +83,6 @@ Import from `@j3w1/ui`.
 | Event | Payload |
 | --- | --- |
 | `retry` | — |
-| `select` | `payload: J3FxRateSelectPayload` |
 
 ## Tokens
 

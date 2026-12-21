@@ -58,13 +58,19 @@ function sanitizeAmountProp(value: unknown): ParsedAmount {
   return { kind: "valid", value: rounded };
 }
 
-function parseDraft(str: string): ParsedAmount {
+function parseDraft(str: string, { strictCommas = false } = {}): ParsedAmount {
   const trimmed = String(str ?? "").trim();
   if (!trimmed) return { kind: "empty" };
   // Validate BEFORE stripping any characters: reject negative signs (-, −), plus signs,
   // scientific notation (e, E), letters, multiple dots, or commas after the decimal point.
-  if (!/^[\d,]*(?:\.\d*)?$/.test(trimmed)) return { kind: "invalid" };
-  if (trimmed.includes(",") && !/\d/.test(trimmed)) return { kind: "invalid" };
+  // On paste (strictCommas), also require either plain digits or valid 3-digit comma groups
+  // so decimal-comma or malformed strings like "1,23", "1,2345", ",500", "1,,000" are rejected.
+  if (strictCommas) {
+    if (!/^(?:\d+|\d{1,3}(?:,\d{3})*)(?:\.\d+)?$/.test(trimmed)) return { kind: "invalid" };
+  } else {
+    if (!/^[\d,]*(?:\.\d*)?$/.test(trimmed)) return { kind: "invalid" };
+    if (trimmed.includes(",") && !/\d/.test(trimmed)) return { kind: "invalid" };
+  }
   const normalized = trimmed.replaceAll(",", "");
   if (!normalized || normalized === ".") return { kind: "empty" };
   const n = Number(normalized);
@@ -317,7 +323,7 @@ function onPaste(e: ClipboardEvent): void {
   if (clip == null) return;
   e.preventDefault();
   dirtyDraft = false;
-  const parsed = parseDraft(clip);
+  const parsed = parseDraft(clip, { strictCommas: true });
   if (parsed.kind === "valid") {
     amtOverflow.value = false;
     rawText.value = parsed.value ? numberText(parsed.value, 2) : "";

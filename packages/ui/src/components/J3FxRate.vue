@@ -9,7 +9,7 @@ import J3Skeleton from "./J3Skeleton.vue";
 
 defineOptions({ name: "J3FxRate", inheritAttrs: false });
 
-export type { J3FxRateEvents, J3FxRateProps, J3FxRateSelectPayload, J3FxRateSlots } from "../metadata/markets";
+export type { J3FxRateEvents, J3FxRateProps, J3FxRateSlots } from "../metadata/markets";
 
 function isValidRate(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value) && value > 0;
@@ -43,7 +43,7 @@ function isSafeRootAttr(key: string): boolean {
         );
       }
       if (lower.startsWith("aria-")) return true;
-      return /^on[A-Z]/.test(key) && key !== "onRetry" && key !== "onSelect" && !key.includes(":");
+      return /^on[A-Z]/.test(key) && key !== "onRetry" && !key.includes(":");
   }
 }
 
@@ -123,21 +123,30 @@ function isReducedMotion(): boolean {
 
 const isQuoteAvailable = computed(() => !props.loading && !props.error && !props.empty && hasValidRate.value);
 let lastValidRate: number | undefined = isQuoteAvailable.value ? props.rate : undefined;
+let lastPair: string = pairAttr.value;
 
 watch(
-  [isQuoteAvailable, () => props.rate] as const,
-  ([available, next]) => {
+  [isQuoteAvailable, pairAttr, () => props.rate] as const,
+  ([available, pair, next]) => {
     if (!available || !isValidRate(next)) {
       resetFlash();
       liveMsg.value = "";
       lastValidRate = undefined;
+      lastPair = pair;
+      return;
+    }
+    if (pair !== lastPair) {
+      resetFlash();
+      liveMsg.value = "";
+      lastPair = pair;
+      lastValidRate = next;
       return;
     }
     const prev = lastValidRate;
     lastValidRate = next;
     if (prev === undefined || next === prev) return;
     const up = next > prev;
-    liveMsg.value = `${baseCode.value}/${quoteCode.value} ${up ? "up" : "down"} to ${numberText(next, resolvedDecimals.value)}`;
+    liveMsg.value = `${pair} ${up ? "up" : "down"} to ${numberText(next, resolvedDecimals.value)}`;
     if (isReducedMotion()) {
       resetFlash();
       return;

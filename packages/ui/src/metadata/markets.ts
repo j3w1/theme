@@ -32,12 +32,6 @@ export const DEFAULT_TIME_RANGE_OPTIONS: readonly string[] = [
   "Custom",
 ];
 
-export interface J3FxRateSelectPayload {
-  readonly base: string;
-  readonly quote: string;
-  readonly rate: number;
-}
-
 export interface J3FxRateProps {
   /** Base ISO 4217 currency code (e.g. "USD"). */
   base?: string;
@@ -74,7 +68,6 @@ export interface J3FxRateProps {
 
 export interface J3FxRateEvents {
   retry: [];
-  select: [payload: J3FxRateSelectPayload];
 }
 
 export type J3FxRateSlots = Record<never, never>;
@@ -101,7 +94,6 @@ export const fxRateMetadata = {
   slots: {},
   events: {
     retry: { payload: [] },
-    select: { payload: ["payload: J3FxRateSelectPayload"] },
   },
   methods: {},
 } satisfies ComponentMetadata<J3FxRateProps, J3FxRateSlots, J3FxRateEvents>;

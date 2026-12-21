@@ -1636,7 +1636,6 @@ Import from `@j3w1/ui`.
 | Event | Payload |
 | --- | --- |
 | `retry` | — |
-| `select` | `payload: J3FxRateSelectPayload` |
 
 ## J3FxConverter
 
