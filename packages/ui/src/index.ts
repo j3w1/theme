@@ -79,6 +79,8 @@ import J3Tree from "./components/J3Tree.vue";
 import J3Menu from "./components/J3Menu.vue";
 import J3Panel from "./components/J3Panel.vue";
 import J3Card from "./components/J3Card.vue";
+import J3Dialog from "./components/J3Dialog.vue";
+import J3Drawer from "./components/J3Drawer.vue";
 // C3 components: imports (C3 coordinator).
 import J3Badge from "./components/J3Badge.vue";
 import J3Chip from "./components/J3Chip.vue";
@@ -121,6 +123,8 @@ import J3PlatformMark from "./components/J3PlatformMark.vue";
 import { ensureBrandRenderer, installAppMarksStore, registerMarks } from "./icons/brands";
 import J3BarcodeLabel from "./components/J3BarcodeLabel.vue";
 import { J3BarcodeError } from "./primitives/barcode";
+import J3DocumentCard from "./components/J3DocumentCard.vue";
+import J3DocumentGallery from "./components/J3DocumentGallery.vue";
 // C6 components: imports (C5/C6 coordinator).
 import J3Code from "./components/J3Code.vue";
 import J3DiffView from "./components/J3DiffView.vue";
@@ -222,6 +226,10 @@ export { J3Panel };
 export type { J3PanelProps } from "./components/J3Panel.vue";
 export { J3Card };
 export type { J3CardProps } from "./components/J3Card.vue";
+export { J3Dialog };
+export type { J3DialogEvents, J3DialogMethods, J3DialogProps, J3DialogSlots, J3DialogWidth } from "./components/J3Dialog.vue";
+export { J3Drawer };
+export type { J3DrawerEvents, J3DrawerMethods, J3DrawerProps, J3DrawerSide, J3DrawerSlots } from "./components/J3Drawer.vue";
 // C3 components: one export statement each, with its types (C3 coordinator).
 export { J3Badge };
 export type { J3BadgeEvents, J3BadgeProps, J3BadgeSlots, J3BadgeTone, J3BadgeVariant } from "./components/J3Badge.vue";
@@ -382,6 +390,21 @@ export type {
   J3BarcodeRenderResult,
   J3BarcodeSymbology,
 } from "./components/J3BarcodeLabel.vue";
+export { J3DocumentCard };
+export type {
+  J3DocumentCardEvents,
+  J3DocumentCardProps,
+  J3DocumentCardSlots,
+  J3DocumentCardView,
+} from "./components/J3DocumentCard.vue";
+export { J3DocumentGallery };
+export type {
+  J3DocumentGalleryBulkPayload,
+  J3DocumentGalleryEvents,
+  J3DocumentGalleryItem,
+  J3DocumentGalleryProps,
+  J3DocumentGallerySlots,
+} from "./components/J3DocumentGallery.vue";
 // C6 components: one export statement each, with its types (C5/C6 coordinator).
 export { J3Code };
 export type { J3CodeEvents, J3CodeProps, J3CodeSlots, J3CodeTab } from "./components/J3Code.vue";
@@ -538,6 +561,8 @@ export const components: {
   readonly J3Menu: typeof J3Menu;
   readonly J3Panel: typeof J3Panel;
   readonly J3Card: typeof J3Card;
+  readonly J3Dialog: typeof J3Dialog;
+  readonly J3Drawer: typeof J3Drawer;
   // C3 components (C3 coordinator).
   readonly J3Badge: typeof J3Badge;
   readonly J3Chip: typeof J3Chip;
@@ -578,6 +603,8 @@ export const components: {
   // C5 components (C5 coordinator).
   readonly J3PlatformMark: typeof J3PlatformMark;
   readonly J3BarcodeLabel: typeof J3BarcodeLabel;
+  readonly J3DocumentCard: typeof J3DocumentCard;
+  readonly J3DocumentGallery: typeof J3DocumentGallery;
   // C6 components (C5/C6 coordinator).
   readonly J3Code: typeof J3Code;
   readonly J3DiffView: typeof J3DiffView;
@@ -647,6 +674,8 @@ export const components: {
   J3Menu,
   J3Panel,
   J3Card,
+  J3Dialog,
+  J3Drawer,
   // C3 components (C3 coordinator).
   J3Badge,
   J3Chip,
@@ -687,6 +716,8 @@ export const components: {
   // C5 components (C5 coordinator).
   J3PlatformMark,
   J3BarcodeLabel,
+  J3DocumentCard,
+  J3DocumentGallery,
   // C6 components (C5/C6 coordinator).
   J3Code,
   J3DiffView,
@@ -781,6 +812,8 @@ declare module "vue" {
     J3Menu: typeof J3Menu;
     J3Panel: typeof J3Panel;
     J3Card: typeof J3Card;
+    J3Dialog: typeof J3Dialog;
+    J3Drawer: typeof J3Drawer;
     // C3 components (C3 coordinator).
     J3Badge: typeof J3Badge;
     J3Chip: typeof J3Chip;
@@ -821,6 +854,8 @@ declare module "vue" {
     // C5 components (C5 coordinator).
     J3PlatformMark: typeof J3PlatformMark;
     J3BarcodeLabel: typeof J3BarcodeLabel;
+    J3DocumentCard: typeof J3DocumentCard;
+    J3DocumentGallery: typeof J3DocumentGallery;
     // C6 components (C5/C6 coordinator).
     J3Code: typeof J3Code;
     J3DiffView: typeof J3DiffView;

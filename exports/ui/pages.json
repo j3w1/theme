@@ -7,7 +7,7 @@
   "version": "5.0.0-alpha.0",
   "counts": {
     "components": 153,
-    "shippedComponents": 103,
+    "shippedComponents": 110,
     "pages": 41,
     "total": 194
   },
@@ -1374,9 +1374,9 @@
         ],
         "notes": []
       },
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3dialog/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3dialog.md"
     },
     {
       "id": "j3diffview",
@@ -1544,9 +1544,9 @@
         ],
         "notes": []
       },
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3docssearch/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3docssearch.md"
     },
     {
       "id": "j3documentcard",
@@ -1585,9 +1585,9 @@
         ],
         "notes": []
       },
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3documentcard/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3documentcard.md"
     },
     {
       "id": "j3documentgallery",
@@ -1629,9 +1629,9 @@
         ],
         "notes": []
       },
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3documentgallery/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3documentgallery.md"
     },
     {
       "id": "j3documentviewer",
@@ -1754,9 +1754,9 @@
         ],
         "notes": []
       },
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3drawer/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3drawer.md"
     },
     {
       "id": "j3editorsearch",
@@ -3284,9 +3284,9 @@
         "keys": [],
         "notes": []
       },
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3pageactions/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3pageactions.md"
     },
     {
       "id": "j3pageheader",
@@ -5374,9 +5374,9 @@
         ],
         "notes": []
       },
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3versionswitch/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3versionswitch.md"
     },
     {
       "id": "j3virtuallist",

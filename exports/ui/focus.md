@@ -84,6 +84,10 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3Menu | A menu item (roving tabindex) | 1 px solid v5 focus red, 1 px inside its edge |
 | J3Panel | The content, when the panel has a height and its content scrolls (the browser makes the scroller a tab stop) | 1 px solid v5 focus red, 3 px inside its edge |
 | J3Card | The link card (href) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3Dialog | The close button (when open) | J3Button's ring |
+| J3Dialog | The body scroll area viewport, when the content scrolls (tabindex 0) | J3ScrollArea's ring |
+| J3Drawer | The close button (when open) | J3Button's ring |
+| J3Drawer | The body scroll area viewport, when the content scrolls (tabindex 0) | J3ScrollArea's ring |
 | J3Badge | A toggle badge (when pressed is set) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Badge | The remove button (when removable) | J3Button's ring |
 | J3Chip | A toggle chip (when pressed is set) | 1 px solid v5 focus red, 2 px outside its edge |
@@ -164,6 +168,18 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3Reconcile | Primary action button (Confirm match, Find match) | 1 px solid v5 focus red, 1 px outside its edge |
 | J3PlatformMark | none | no focusable element of its own |
 | J3BarcodeLabel | none | no focusable element of its own |
+| J3DocumentCard | The document card | 1 px solid v5 focus red, 1 px outside its edge |
+| J3DocumentCard | The selection checkbox | 1 px solid v5 focus red, 1 px outside its edge |
+| J3DocumentCard | The press-and-hold reveal button (when redacted) | J3Button's ring |
+| J3DocumentGallery | The filter search input | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
+| J3DocumentGallery | The Type filter trigger | 1 px solid v5 focus red, 2 px outside its edge |
+| J3DocumentGallery | The Status filter trigger | 1 px solid v5 focus red, 2 px outside its edge |
+| J3DocumentGallery | The layout segmented control's one tab stop | 1 px solid v5 focus red, 1 px inside its edge |
+| J3DocumentGallery | The Compare selected button (when two or more documents are selected) | J3Button's ring |
+| J3DocumentGallery | The Clear selection button (when one or more documents are selected) | J3Button's ring |
+| J3DocumentGallery | The gallery scroll viewport (when rows overflow) | J3ScrollArea's ring |
+| J3DocumentGallery | A rendered document card | 1 px solid v5 focus red, 1 px outside its edge |
+| J3DocumentGallery | A rendered document card's selection checkbox | 1 px solid v5 focus red, 1 px outside its edge |
 | J3Code | The active header tab (when tabs are provided) | 1 px solid v5 focus red, 3 px inside its edge |
 | J3Code | The wrap toggle button in the header strip | 1 px solid v5 focus red, 3 px inside its edge |
 | J3Code | The fullscreen toggle and exit button in the header strip (when not folded) | 1 px solid v5 focus red, 3 px inside its edge |
@@ -197,6 +213,12 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3Diagnostics | Each diagnostic row button | 1 px solid v5 focus red, 1 px inside its edge |
 | J3ExampleFrame | The Show code / Hide code toggle button | J3Button's ring |
 | J3ExampleFrame | The Open in Playground link (when playground is set) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3DocsSearch | The Search trigger button (opens J3CommandPalette) | J3Button's ring |
+| J3VersionSwitch | The version switch trigger button (opens J3Menu) | J3Button's ring |
+| J3PageActions | The Copy page as Markdown button | J3Button's ring |
+| J3PageActions | The View as Markdown / View page toggle button | J3Button's ring |
+| J3PageActions | The Edit on GitHub link (when editHref is set) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3PageActions | The Open in Playground link (when playground is set) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3MessageBubble | A reply quote button | 1 px solid v5 focus red, 3 px inside its edge |
 | J3MessageBubble | A media grid photo button | 1 px solid v5 focus red, 2 px inside its edge |
 | J3MessageBubble | A validated link card anchor | 1 px solid v5 focus red, 2 px outside its edge |

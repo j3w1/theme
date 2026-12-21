@@ -736,6 +736,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-danger`
 - `--color-v5-disabled-border`
 - `--color-v5-focus`
+- `--color-v5-green`
 - `--color-v5-heading`
 - `--color-v5-hint`
 - `--color-v5-hover`
@@ -765,13 +766,17 @@ Import from `@j3w1/ui`.
 - `--v5-size-control-icon-gap`
 - `--v5-size-control-padding`
 - `--v5-size-hair`
+- `--v5-size-space-4`
 - `--v5-size-space-6`
+- `--v5-size-space-8`
 - `--v5-state-disabled-opacity`
+- `--v5-type-font-caption`
 - `--v5-type-font-ui`
+- `--v5-type-mono`
 
 ## Related
 
-- J3Dialog
+- [J3Dialog](https://j3w1.github.io/theme/components/j3dialog/)
 - [Forms](https://j3w1.github.io/theme/forms/)
 
 ## Change note
@@ -2280,20 +2285,28 @@ Import from `@j3w1/ui`.
 
 - `--color-v5-active`
 - `--color-v5-bright`
+- `--color-v5-canvas`
 - `--color-v5-code-surface`
 - `--color-v5-danger`
 - `--color-v5-edge`
+- `--color-v5-focus`
 - `--color-v5-green`
 - `--color-v5-hairline`
 - `--color-v5-heading`
+- `--color-v5-line`
 - `--color-v5-rose`
 - `--color-v5-text`
 - `--font-weight-regular`
+- `--v5-motion-motion-ease`
 - `--v5-motion-motion-fast`
 - `--v5-size-control-height`
+- `--v5-size-control-icon-gap`
 - `--v5-size-hair`
 - `--v5-size-space-6`
+- `--v5-size-space-8`
+- `--v5-type-font-caption`
 - `--v5-type-font-panel`
+- `--v5-type-font-ui`
 - `--v5-type-mono`
 
 ## Related
@@ -4031,8 +4044,8 @@ Import from `@j3w1/ui`.
 ## Related
 
 - J3FileBrowser
-- J3DocumentGallery
-- J3DocumentCard
+- [J3DocumentGallery](https://j3w1.github.io/theme/components/j3documentgallery/)
+- [J3DocumentCard](https://j3w1.github.io/theme/components/j3documentcard/)
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Tooltip
 
@@ -5394,6 +5407,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-line`
 - `--color-v5-muted`
 - `--color-v5-selected`
+- `--color-v5-structure`
 - `--color-v5-text`
 - `--font-weight-bold`
 - `--font-weight-regular`
@@ -5406,6 +5420,7 @@ Import from `@j3w1/ui`.
 - `--v5-size-option-inset`
 - `--v5-size-space-2`
 - `--v5-size-space-4`
+- `--v5-size-space-6`
 - `--v5-size-space-8`
 - `--v5-state-disabled-opacity`
 - `--v5-type-font-caption`
@@ -5415,6 +5430,233 @@ Import from `@j3w1/ui`.
 ## Related
 
 - [J3CommandPalette](https://j3w1.github.io/theme/components/j3commandpalette/)
+
+# @j3w1/ui 5.0.0-alpha.0 — J3Dialog
+
+Theme 5.0.0-alpha.0 · Overlays > Dialogs
+
+[Documentation](https://j3w1.github.io/theme/components/j3dialog/)
+
+Pause a workflow for one decision. Keep short corrections next to the field that needs attention.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3Button, J3Dialog } from "@j3w1/ui";
+
+const visible = ref(false);
+</script>
+
+<template>
+  <J3Button @click="visible = true">Open dialog</J3Button>
+  <J3Dialog v-model:open="visible" title="Publish release 5.0.0?">
+    Creates a release with the reviewed j3w1-ui-5.0.0.tgz package and publishes its documentation.
+    <template #footer>
+      <J3Button @click="visible = false">Cancel</J3Button>
+      <J3Button variant="primary" @click="visible = false">Publish</J3Button>
+    </template>
+  </J3Dialog>
+</template>
+```
+
+## Usage
+
+Explain the consequence clearly in the body, place the safe action first in the footer and the consequential action last, and return focus to the opener on close.
+
+### Do and don't
+
+- Do: Keep dialogs focused on one decision (400 px default) with verb-specific confirm buttons.
+- Don't: Don’t open a dialog from inside another dialog or use vague “OK / Cancel” buttons for destructive actions.
+
+### On phones
+
+Forms use the full viewport with a scrolling body and persistent action footer.
+
+## States
+
+- Standard (400 px)
+- Submitting (busy)
+
+## Keyboard
+
+While closed, the dialog adds no tab stop; open it from your own trigger via v-model:open (the exposed open() and close() methods request a parent-owned update:open change). Opening shows a modal dialog in the top layer, locks background scroll without horizontal layout shift, and moves focus to the first enabled [data-initial], footer button, or visible input in document order, else the first focusable control. Tab and Shift+Tab cycle across all sequential tab stops (including contenteditable, summary, audio[controls], and tabindex>=0) without leaving the dialog. The focus trap covers light-DOM tab stops; tab stops inside shadow roots are tracked in #466. Escape gives any topmost open popup (such as J3Popover) first refusal and closes the dialog on the next press unless persistent or busy (via the busy prop or any descendant aria-busy="true" action); backdrop presses, the header Close button, the slot close callbacks, and native <form method="dialog"> submissions obey the same busy guard. When idle, native <form method="dialog"> submissions and native close events sync update:open to false and release the scroll lock; KeepAlive deactivation releases the lock and reactivation re-opens and re-locks while open remains true. Closing restores background scroll (preserving prior inline values and priorities) and returns focus to the element that was focused before opening.
+
+## Accessibility
+
+Renders a native modal dialog opened with showModal() (role dialog, aria-modal true, named by its heading through aria-labelledby when title is set, or via label / aria-label / aria-labelledby when title is omitted without rendering an empty heading, falling back to aria-label="Dialog" with a development warning if no explicit name is given) inside the provider tree so reduced motion, locale and selection inherit natively, on v5 canvas with a 1 px v5 control frame over color.v5.backdrop (D-055, never color.surface.backdrop) and square corners with no shadow. Setting busy=true sets aria-busy="true" on the dialog content and announces a polite status message in a sibling live region inside the modal boundary outside the busy subtree. Width defaults to sm (400 px, less 28 px margin on narrow viewports), with md (560 px) and lg (720 px) presets, and at most 85 dvh tall. The header (min-height 40 px) shows the bold 13 / 18 px (D-061 rem products) v5 heading title (wrapping without clipping at high text scale), optional header-actions slot, and a tertiary icon-only J3Button Close action (32 px square with an 18 px close icon and J3Button's 1 px solid v5 focus ring 2 px outside its edge), over a one-device-pixel v5 title-line rule (D-058, scaled at every A29 resolution step). The body scrolls inside J3ScrollArea at 12 / 18 px v5 text with 16 px padding (12 px at 600 px and below) and overscroll containment; an overflowing body draws J3ScrollArea's 1 px solid v5 focus ring 3 px inside its viewport and reveals the scroll-aware footer divider over v5.motion-regular while content sits below the fold. Footer actions align to the end with an 8 px gap and wrap cleanly when constrained; busy J3Button actions preserve their width with a 12 px arc and block dismissal while submitting. On coarse-pointer phones, dialogs fit the visual viewport and form dialogs (or fullscreenMobile) take the full viewport with safe-area padding and a sticky footer. Under forced colours, the frame and rules use CanvasText and focus rings use Highlight. Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+- The close button (when open): J3Button's ring.
+- The body scroll area viewport, when the content scrolls (tabindex 0): J3ScrollArea's ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `open` | `boolean` | No | `false` |
+| `title` | `string` | No | — |
+| `label` | `string` | No | — |
+| `width` | `"sm" \| "md" \| "lg"` | No | `"sm"` |
+| `persistent` | `boolean` | No | `false` |
+| `busy` | `boolean` | No | `false` |
+| `fullscreenMobile` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+| `header-actions` | `scope: { close: () => void }` |
+| `footer` | `scope: { close: () => void }` |
+
+| Event | Payload |
+| --- | --- |
+| `update:open` | `open: boolean` |
+
+| Method | Parameters | Returns |
+| --- | --- | --- |
+| `open` | — | `void` |
+| `close` | — | `void` |
+
+## Tokens
+
+- `--color-v5-backdrop`
+- `--color-v5-canvas`
+- `--color-v5-control`
+- `--color-v5-heading`
+- `--color-v5-line`
+- `--color-v5-text`
+- `--color-v5-title-line`
+- `--v5-motion-motion`
+- `--v5-motion-motion-ease`
+- `--v5-motion-motion-fast`
+- `--v5-motion-motion-regular`
+- `--v5-size-space-12`
+- `--v5-size-space-16`
+- `--v5-size-space-8`
+- `--v5-type-font-panel`
+- `--v5-type-mono`
+
+## Related
+
+- [J3Button](https://j3w1.github.io/theme/components/j3button/)
+- [Scrollbars](https://j3w1.github.io/theme/scrollbar/)
+
+## Change note
+
+A single width prop replaces the conflicting size and width examples. The body scrolls independently above 85% of viewport height.
+
+# @j3w1/ui 5.0.0-alpha.0 — J3Drawer
+
+Theme 5.0.0-alpha.0 · Overlays > Dialogs
+
+[Documentation](https://j3w1.github.io/theme/components/j3drawer/)
+
+Inspect one record without leaving the list.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3Button, J3Checkbox, J3Drawer } from "@j3w1/ui";
+
+const visible = ref(false);
+const showFinished = ref(true);
+const showIdle = ref(false);
+</script>
+
+<template>
+  <J3Button @click="visible = true">Open filters</J3Button>
+  <J3Drawer v-model:open="visible" title="Filters">
+    <J3Checkbox v-model="showFinished" label="Show finished" />
+    <J3Checkbox v-model="showIdle" label="Show idle" />
+    <template #footer>
+      <J3Button variant="tertiary" @click="showFinished = false; showIdle = false">Reset</J3Button>
+      <J3Button variant="primary" @click="visible = false">Apply</J3Button>
+    </template>
+  </J3Drawer>
+</template>
+```
+
+## Usage
+
+The panel opens from the end on desktop and from the bottom on a phone. Escape restores the opener.
+
+### Do and don't
+
+- Do: Use J3Drawer for inspectors, detail panes, and mobile navigation menus.
+- Don't: Don’t use a drawer for quick yes/no confirmations (use J3Dialog).
+
+### On phones
+
+Swipe the header to dismiss or tap Close. The content scrolls independently.
+
+## States
+
+- Right side (320 px)
+- Left side (320 px)
+
+## Keyboard
+
+Built on J3Dialog: while closed, the drawer adds no tab stop; open it via v-model:open (the exposed open() and close() methods request a parent-owned update:open change). Opening shows a modal dialog in the top layer, locks background scroll without layout shift, traps Tab and Shift+Tab across all sequential tab stops inside the drawer, and returns focus to the opener on close. The focus trap covers light-DOM tab stops; tab stops inside shadow roots are tracked in #466. Escape gives any topmost open popup first refusal, cancels an active header swipe without closing, and otherwise closes the drawer unless persistent or busy; backdrop presses, header swipes past the threshold, the Close button, slot close callbacks, and native <form method="dialog"> submissions obey the same busy guard. KeepAlive deactivation releases the scroll lock and reactivation resumes while open stays true.
+
+## Accessibility
+
+A full-height modal side panel built on J3Dialog (role dialog, aria-modal true, named by its title, defaulting to "Details", with aria-busy="true" on the drawer content and a sibling polite status announcement inside the modal boundary outside the busy subtree when busy=true) on v5 canvas over color.v5.backdrop (D-055). side="right" (default) uses a 1 px v5 control frame, docks to the right edge at 320 px (480 px for md or lg) and full viewport height on desktop, and becomes a bottom sheet (full width, anchored above the visual viewport bottom, auto height up to 85 dvh) on narrow phones (600 px and below) with swipe-down dismissal on the header. side="left" uses a 1 px v5 line frame (v1.38 html:2194) and stays a full-height side panel on the left edge at every viewport (capped at 100 vw minus 48 px on narrow phones, used for mobile navigation drawers). Reuses J3Dialog's wrapping 40 px min-height header, one-device-pixel title line, tertiary icon-only J3Button Close action, J3ScrollArea body, and optional header-actions and footer slots with the scroll-aware footer divider. Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+- The close button (when open): J3Button's ring.
+- The body scroll area viewport, when the content scrolls (tabindex 0): J3ScrollArea's ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `open` | `boolean` | No | `false` |
+| `title` | `string` | No | — |
+| `side` | `"right" \| "left"` | No | `"right"` |
+| `width` | `"sm" \| "md" \| "lg"` | No | `"sm"` |
+| `persistent` | `boolean` | No | `false` |
+| `busy` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+| `header-actions` | `scope: { close: () => void }` |
+| `footer` | `scope: { close: () => void }` |
+
+| Event | Payload |
+| --- | --- |
+| `update:open` | `open: boolean` |
+
+| Method | Parameters | Returns |
+| --- | --- | --- |
+| `open` | — | `void` |
+| `close` | — | `void` |
+
+## Tokens
+
+- `--color-v5-backdrop`
+- `--color-v5-canvas`
+- `--color-v5-control`
+- `--color-v5-line`
+- `--v5-motion-motion`
+- `--v5-motion-motion-ease`
+
+## Related
+
+- [J3Dialog](https://j3w1.github.io/theme/components/j3dialog/)
+- J3ConfirmDialog
+- J3ShortcutsDialog
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Badge
 
@@ -9670,6 +9912,264 @@ Import from `@j3w1/ui`.
 
 - J3RemoteFrame
 
+# @j3w1/ui 5.0.0-alpha.0 — J3DocumentGallery
+
+Theme 5.0.0-alpha.0 · Documents and media > Files
+
+[Documentation](https://j3w1.github.io/theme/components/j3documentgallery/)
+
+Browse, filter and multi-select hundreds of documents in grid or list view using virtual scrolling and lazy thumbnails.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3DocumentGallery, type J3DocumentCardView, type J3DocumentGalleryItem } from "@j3w1/ui";
+
+const selected = ref<string[]>(["doc-w12"]);
+const view = ref<J3DocumentCardView>("grid");
+const items: readonly J3DocumentGalleryItem[] = [
+  {
+    id: "doc-w12",
+    type: "PDF",
+    title: "W12 · SWIFT transfer acknowledgment",
+    parties: "Alderstone Sample Bank · Bramblequay Freight Ltd",
+    date: "Dec 14",
+    account: "•••• 4812",
+    amount: 18400,
+    currency: "USD",
+    status: "ok",
+    statusLabel: "Matched · R12",
+    redacted: true,
+  },
+  {
+    id: "doc-w15",
+    type: "PDF",
+    title: "W15 · Customs prepayment debit advice",
+    parties: "Alderstone Sample Bank · Larkspur Port Clearing",
+    date: "Dec 14",
+    account: "•••• 4812",
+    amount: 9200,
+    currency: "USD",
+    status: "waiting",
+    statusLabel: "Awaiting receipt",
+    redacted: true,
+  },
+];
+</script>
+
+<template>
+  <J3DocumentGallery
+    v-model:selected="selected"
+    v-model:view="view"
+    :items="items"
+    :height="320"
+  />
+</template>
+```
+
+## Usage
+
+Arrow keys move across cards, Space toggles selection and Enter opens the focused document. Virtual windowing keeps 500+ cards responsive inside J3ScrollArea.
+
+### On phones
+
+The virtual grid uses fewer columns. Selection actions wrap as whole controls.
+
+## States
+
+- Grid view · multi-select
+- List view
+- Loading
+- Error
+
+## Keyboard
+
+Tab moves across the filter J3SearchField, Type and Status J3Select triggers, grid/list J3Segmented control, any active bulk selection actions (Compare selected and Clear), the J3ScrollArea viewport when rows overflow, and the rendered document cards. Inside the gallery grid, ArrowLeft, ArrowRight, ArrowUp and ArrowDown move focus across cards while scrolling the viewport; Enter opens the focused document and Space toggles selection.
+
+## Accessibility
+
+Wraps a toolbar (J3SearchField with live match count, Type and Status J3Select filters, and grid/list J3Segmented switcher), an optional polite bulk-action bar (role status showing the selected count, Compare selected disabled until two or more records are chosen, and Clear), a virtualized J3ScrollArea window (border color.v5.data-rule on color.v5.raised with always-visible scrollbar gutter and ResizeObserver column/row calculation supporting 500+ documents), a J3EmptyState when no documents match, and a footer summary inside J3Card. Loading renders a two-line J3Skeleton and error renders J3ErrorState with a Retry button emitting retry. Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+- The filter search input: no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer.
+- The Type filter trigger: 1 px solid v5 focus red, 2 px outside its edge.
+- The Status filter trigger: 1 px solid v5 focus red, 2 px outside its edge.
+- The layout segmented control's one tab stop: 1 px solid v5 focus red, 1 px inside its edge.
+- The Compare selected button (when two or more documents are selected): J3Button's ring.
+- The Clear selection button (when one or more documents are selected): J3Button's ring.
+- The gallery scroll viewport (when rows overflow): J3ScrollArea's ring.
+- A rendered document card: 1 px solid v5 focus red, 1 px outside its edge.
+- A rendered document card's selection checkbox: 1 px solid v5 focus red, 1 px outside its edge.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `items` | `readonly J3DocumentGalleryItem[]` | No | — |
+| `selected` | `readonly string[]` | No | — |
+| `view` | `"grid" \| "list"` | No | `"grid"` |
+| `height` | `number` | No | `420` |
+| `label` | `string` | No | `"Document gallery"` |
+| `loading` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:selected` | `ids: string[]` |
+| `update:view` | `view: J3DocumentCardView` |
+| `open` | `item: J3DocumentGalleryItem` |
+| `bulk` | `payload: J3DocumentGalleryBulkPayload` |
+| `retry` | — |
+
+## Tokens
+
+- `--color-v5-data-rule`
+- `--color-v5-heading`
+- `--color-v5-line`
+- `--color-v5-raised`
+- `--color-v5-subtle`
+- `--v5-size-gutter`
+- `--v5-size-hair`
+- `--v5-size-space-10`
+- `--v5-size-space-6`
+- `--v5-size-space-8`
+- `--v5-type-font-caption`
+
+## Related
+
+- J3FileBrowser
+- [J3DocumentCard](https://j3w1.github.io/theme/components/j3documentcard/)
+- [J3Thumbnail](https://j3w1.github.io/theme/components/j3thumbnail/)
+
+# @j3w1/ui 5.0.0-alpha.0 — J3DocumentCard
+
+Theme 5.0.0-alpha.0 · Documents and media > Files
+
+[Documentation](https://j3w1.github.io/theme/components/j3documentcard/)
+
+Represent one financial or trade document with a redaction-safe thumbnail, type badge, parties, masked account, J3Money and J3Status.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3DocumentCard } from "@j3w1/ui";
+
+const selected = ref(false);
+</script>
+
+<template>
+  <J3DocumentCard
+    id="doc-w12"
+    type="PDF"
+    title="W12 · SWIFT transfer acknowledgment"
+    parties="Alderstone Sample Bank · Bramblequay Freight Ltd"
+    date="Dec 14"
+    account="•••• 4812"
+    :amount="18400"
+    currency="USD"
+    status="ok"
+    status-label="Matched · R12"
+    redacted
+    :selected="selected"
+    @select="selected = !selected"
+  />
+</template>
+```
+
+## Usage
+
+Thumbnails stay redacted by default; reveal is press-and-hold only and never stays toggled on. Superseded versions show which revision replaced them.
+
+### On phones
+
+Hold the eye to reveal a thumbnail. Release to restore redaction.
+
+## States
+
+- Redacted default · matched
+- Selected · awaiting
+- Superseded version
+- List layout
+- Loading
+
+## Keyboard
+
+The card is a tab stop (tabindex 0): Enter emits open and Space emits select. Tab then moves to the corner selection J3Checkbox and, when redacted is true, the press-and-hold reveal J3Button (holding Space or Enter reveals the thumbnail only while held; releasing restores redaction).
+
+## Accessibility
+
+Builds on J3Card to present one financial or trade document in vertical grid or side-by-side list layout. Thumbnails sit on color.v5.raised above a 1 px color.v5.data-rule (D-073) divider and default to redacted (7 px blur at 42 % brightness); reveal is strictly press-and-hold via pointer capture or key hold and clears on release, blur or pointer cancel so previews never remain unredacted. Unsafe thumbnail URL schemes (such as javascript:, vbscript:, data:text/html, or protocol-relative paths) fall back to a 24 px type icon. Shows a corner J3Checkbox with a visually hidden accessible name, a J3Badge type tag, a bold title and metadata line with J3Match highlighting when query is set, a row-sized J3Money amount with currency code (dimmed neutral when supersededBy is set), and a J3Status footer switching to a warning Superseded revision block when supersededBy is provided. Selected cards fill color.v5.select and set aria-selected true; loading renders a three-line J3Skeleton. Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+- The document card: 1 px solid v5 focus red, 1 px outside its edge.
+- The selection checkbox: 1 px solid v5 focus red, 1 px outside its edge.
+- The press-and-hold reveal button (when redacted): J3Button's ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `id` | `string` | No | — |
+| `type` | `string` | No | `"PDF"` |
+| `title` | `string` | No | `"Document"` |
+| `parties` | `string` | No | — |
+| `date` | `string` | No | — |
+| `account` | `string` | No | — |
+| `amount` | `number` | No | — |
+| `currency` | `string` | No | `"USD"` |
+| `status` | `J3StatusState` | No | `"ok"` |
+| `statusLabel` | `string` | No | — |
+| `supersededBy` | `string` | No | — |
+| `thumb` | `string` | No | — |
+| `redacted` | `boolean` | No | `true` |
+| `selected` | `boolean` | No | `false` |
+| `active` | `boolean` | No | `false` |
+| `view` | `"grid" \| "list"` | No | `"grid"` |
+| `query` | `string` | No | — |
+| `loading` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `open` | `id: string \| undefined` |
+| `select` | `id: string \| undefined` |
+
+## Tokens
+
+- `--color-v5-canvas`
+- `--color-v5-data-rule`
+- `--color-v5-focus`
+- `--color-v5-heading`
+- `--color-v5-raised`
+- `--color-v5-select`
+- `--color-v5-subtle`
+- `--font-weight-bold`
+- `--v5-motion-motion-ease`
+- `--v5-motion-motion-fast`
+- `--v5-size-hair`
+- `--v5-size-space-2`
+- `--v5-size-space-4`
+- `--v5-size-space-6`
+- `--v5-size-space-8`
+- `--v5-type-font-caption`
+
+## Related
+
+- J3FileBrowser
+- [J3DocumentGallery](https://j3w1.github.io/theme/components/j3documentgallery/)
+- [J3Thumbnail](https://j3w1.github.io/theme/components/j3thumbnail/)
+
 # @j3w1/ui 5.0.0-alpha.0 — J3Code
 
 Theme 5.0.0-alpha.0 · Developer tools > Code
@@ -10830,7 +11330,287 @@ Import from `@j3w1/ui/docs`.
 
 ## Related
 
-- J3PageActions
+- [J3PageActions](https://j3w1.github.io/theme/components/j3pageactions/)
+- J3ApiTable
+- J3DosAndDonts
+
+# @j3w1/ui 5.0.0-alpha.0 — J3DocsSearch
+
+Theme 5.0.0-alpha.0 · Docs kit > Navigation
+
+[Documentation](https://j3w1.github.io/theme/components/j3docssearch/)
+
+Find an app guide by its name or task.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3DocsSearch } from "@j3w1/ui/docs";
+
+const open = ref(false);
+const items = [
+  { label: "Tokens", group: "Foundations", details: "Colours, typography and spacing" },
+  { label: "J3Button", group: "Components", details: "Actions and forms" },
+];
+</script>
+
+<template>
+  <J3DocsSearch v-model:open="open" :items="items" title="Search docs" />
+</template>
+```
+
+## Usage
+
+Keep the current page open until the reader selects a result.
+
+### On phones
+
+The search palette fills the screen with the query above scrollable results.
+
+## States
+
+- No entries
+
+## Keyboard
+
+Tab reaches the Search trigger button, and Ctrl+K or Cmd+K toggles J3CommandPalette from anywhere on the page. Enter or Space on the trigger opens J3CommandPalette and focuses its search combobox; ArrowUp, ArrowDown and Enter choose a result while Home and End move the query caret, and Escape closes the palette and restores focus to the opener (or the trigger when opened from the document body). The trigger draws J3Button's 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only.
+
+## Accessibility
+
+Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components. Pairs a display: contents wrapper holding a 32 px secondary J3Button trigger (width min(220 px, 100 %), leading search icon, "Search" label and trailing quiet J3Kbd "Ctrl K" cap) with J3CommandPalette for searchable documentation entries. The trigger carries aria-label set to title (default "Search docs"), matching the palette dialog heading. open supports controlled v-model:open or uncontrolled internal state; select forwards the chosen entry while keeping the current page open until the caller navigates. Selection follows the provider and defaults to off for chrome.
+
+## Focus ring
+
+- The Search trigger button (opens J3CommandPalette): J3Button's ring.
+
+## API
+
+Import from `@j3w1/ui/docs`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `items` | `readonly J3CommandPaletteItem[]` | No | — |
+| `open` | `boolean` | No | — |
+| `title` | `string` | No | `"Search docs"` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `item` | `scope: { item: J3CommandPaletteItem }` |
+
+| Event | Payload |
+| --- | --- |
+| `update:open` | `open: boolean` |
+| `select` | `item: J3CommandPaletteItem` |
+
+## Tokens
+
+- `--v5-size-control-icon-gap`
+- `--v5-size-control-padding`
+
+## Related
+
+- J3DocsLayout
+- J3DocsOutline
+- [J3VersionSwitch](https://j3w1.github.io/theme/components/j3versionswitch/)
+
+# @j3w1/ui 5.0.0-alpha.0 — J3VersionSwitch
+
+Theme 5.0.0-alpha.0 · Docs kit > Navigation
+
+[Documentation](https://j3w1.github.io/theme/components/j3versionswitch/)
+
+Choose a documentation release from a compact menu.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { computed, ref } from "vue";
+import { J3VersionSwitch, type J3VersionOptionObject } from "@j3w1/ui/docs";
+
+const releases = [
+  { id: "latest", short: "5.0", label: "5.0 · latest" },
+  { id: "previous", short: "2.1", label: "2.1 · archive" },
+];
+
+const selectedId = ref("latest");
+const current = computed(() => releases.find((r) => r.id === selectedId.value)?.short ?? "5.0");
+const options = computed(() =>
+  releases.map((r) => ({ id: r.id, label: r.label, checked: r.id === selectedId.value })),
+);
+
+function onSelect(option: J3VersionOptionObject): void {
+  if (option.id) selectedId.value = option.id;
+}
+</script>
+
+<template>
+  <J3VersionSwitch :label="current" :options="options" @select="onSelect" />
+</template>
+```
+
+## Usage
+
+Show the current version in the trigger and label archived releases.
+
+### On phones
+
+Choose another release from the bottom sheet.
+
+## States
+
+- Archive
+
+## Keyboard
+
+Tab reaches the version trigger button. Enter, Space, ArrowDown or ArrowUp opens the J3Menu popover (or bottom sheet on coarse pointers), Arrow keys move across releases, Enter or Space selects a release, and Escape closes the menu and restores focus to the trigger. The trigger draws J3Button's 1 px solid v5 focus ring 2 px outside its edge and menu items draw J3Menu's 1 px inset ring, on keyboard focus only.
+
+## Accessibility
+
+Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components. Wraps J3Menu in a compact version-chip shell (min-height 18 px, 0 6 px padding, 1 px v5 line frame, v5 bright caption text) showing the active release label (falling back to "Version" when label is omitted so the trigger always has an accessible name) and listing available releases with optional id, href, disabled and checked flags. Unsafe href schemes, network-path URLs and raw C0/C1 control characters are stripped at the wrapper boundary before menu rendering or option-slot exposure, and checked releases append visually hidden " (current version)" text so current-release state is exposed independently of label text. select emits the normalized release option with its preserved id; open supports controlled v-model:open or uncontrolled state. Selection follows the provider and defaults to off for chrome.
+
+## Focus ring
+
+- The version switch trigger button (opens J3Menu): J3Button's ring.
+
+## API
+
+Import from `@j3w1/ui/docs`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | No | — |
+| `options` | `readonly J3VersionOption[]` | No | — |
+| `open` | `boolean` | No | — |
+| `disabled` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `option` | `scope: { option: J3VersionOptionObject; disabled: boolean }` |
+
+| Event | Payload |
+| --- | --- |
+| `select` | `option: J3VersionOptionObject` |
+| `update:open` | `open: boolean` |
+
+## Tokens
+
+- `--color-v5-bright`
+- `--color-v5-line`
+- `--color-v5-structure`
+- `--color-v5-text`
+- `--v5-size-hair`
+- `--v5-size-space-6`
+- `--v5-type-font-caption`
+
+## Related
+
+- J3DocsLayout
+- J3DocsOutline
+- [J3DocsSearch](https://j3w1.github.io/theme/components/j3docssearch/)
+
+# @j3w1/ui 5.0.0-alpha.0 — J3PageActions
+
+Theme 5.0.0-alpha.0 · Docs kit > Page content
+
+[Documentation](https://j3w1.github.io/theme/components/j3pageactions/)
+
+Copy a page, read its Markdown or propose an edit.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3PageActions } from "@j3w1/ui/docs";
+
+const markdown = ref(false);
+const text = "# Welcome\n\nCopy or read this page as Markdown.";
+</script>
+
+<template>
+  <J3PageActions
+    :text="text"
+    :markdown="markdown"
+    edit-href="https://github.com/j3w1/theme/edit/v5/README.md"
+    playground="playground-j3status"
+    @toggle="(next) => { markdown = next; }"
+  />
+</template>
+```
+
+## Usage
+
+Offer edit and playground links only when they have a destination.
+
+### On phones
+
+Copy and Read stay visible. In a narrow header, the edit and Playground links move into the More menu.
+
+## States
+
+- Read only
+- Markdown open
+
+## Keyboard
+
+Tab reaches Copy page as Markdown, View as Markdown (or View page), and when present Edit on GitHub and Open in Playground in source order. Inside a narrow page-actions container (540 px or narrower), Edit on GitHub and Open in Playground move into the More page actions J3Menu button, which opens with Enter, Space, ArrowDown or ArrowUp and closes with Escape. Buttons draw J3Button's 1 px solid v5 focus ring 2 px outside their edge and links draw a 1 px solid v5 focus ring 2 px outside their edge, on keyboard focus only.
+
+## Accessibility
+
+Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components. Composes J3CopyButton (24 px framed chip with show-label), a secondary J3Button toggle carrying aria-pressed for Markdown view (emitting toggle with the next boolean state and syncing with the markdown prop), an optional Edit on GitHub anchor and an optional Open in Playground anchor both validated against raw C0/C1 control characters, network paths and the shared safe URL allowlist (omitted when refused; external http(s) destinations open in a new tab with rel="noopener noreferrer" and visually hidden " (opens in new tab)" text in both wide and narrow layouts, with the external arrow glyph shown on wide links), and a 24 x 24 px More page actions J3Menu revealed under @container page-actions (max-width: 540px). On coarse pointers (pointer: coarse), labels shorten to "Copy Markdown", "Read Markdown" and "Playground" while keeping Copy and Read visible. Reduced motion suppresses chip colour and border transitions. Selection follows the provider and defaults to off for chrome.
+
+## Focus ring
+
+- The Copy page as Markdown button: J3Button's ring.
+- The View as Markdown / View page toggle button: J3Button's ring.
+- The Edit on GitHub link (when editHref is set): 1 px solid v5 focus red, 2 px outside its edge.
+- The Open in Playground link (when playground is set): 1 px solid v5 focus red, 2 px outside its edge.
+
+## API
+
+Import from `@j3w1/ui/docs`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `text` | `string` | No | — |
+| `markdown` | `boolean` | No | `false` |
+| `editHref` | `string` | No | — |
+| `playground` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `toggle` | `markdown: boolean` |
+| `copy` | `text: string` |
+
+## Tokens
+
+- `--color-v5-active`
+- `--color-v5-canvas`
+- `--color-v5-focus`
+- `--color-v5-green`
+- `--color-v5-heading`
+- `--color-v5-line`
+- `--color-v5-text`
+- `--font-weight-regular`
+- `--v5-motion-motion-ease`
+- `--v5-motion-motion-fast`
+- `--v5-size-control-icon-gap`
+- `--v5-size-hair`
+- `--v5-size-link-icon-gap`
+- `--v5-size-space-8`
+- `--v5-type-font-caption`
+- `--v5-type-font-ui`
+- `--v5-type-mono`
+
+## Related
+
+- [J3ExampleFrame](https://j3w1.github.io/theme/components/j3exampleframe/)
 - J3ApiTable
 - J3DosAndDonts
 
@@ -11204,12 +11984,14 @@ Import from `@j3w1/ui`.
 - `--color-v5-focus`
 - `--color-v5-hover`
 - `--color-v5-line`
+- `--color-v5-select`
 - `--color-v5-surface`
 - `--color-v5-text`
 - `--font-weight-regular`
 - `--v5-size-gap`
 - `--v5-size-hair`
 - `--v5-size-panel-padding`
+- `--v5-size-space-8`
 - `--v5-type-font-panel`
 
 ## Related

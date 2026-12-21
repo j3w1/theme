@@ -98,6 +98,8 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Menu: 23 * 1024, // measured 20938 B in hosted clean-install-proof (single import, gzip 9; exact-head run cited in PR #465; #274, +10 % = 23031.8 B, next KiB; opens through J3Popover and uses J3Button, J3Icon and J3Kbd)
   J3Panel: 18 * 1024, // measured 16463 B in hosted clean-install-proof (job 156705224896 on fc2da4d4; +10 % = 18109.3 B, next KiB; includes J3PageHeader's J3Badge -> J3Button + J3Icon and v-j3-scroll)
   J3Card: 11 * 1024, // measured 9990 B in hosted clean-install-proof (job 156705224896 on fc2da4d4; +10 % = 10989.0 B, next KiB; includes J3PageHeader's J3Badge and J3Skeleton)
+  J3Dialog: 20 * 1024, // measured 18466 B in hosted clean-install-proof (single import, gzip 9; exact-head run cited in the PR; +10 % = 20312.6 B, next KiB; composes J3ScrollArea, J3Button/J3Icon and shared modal primitive)
+  J3Drawer: 21 * 1024, // measured 18810 B in hosted clean-install-proof (single import, gzip 9; exact-head run cited in the PR; +10 % = 20691 B, next KiB; built on J3Dialog)
   // C3 components (C3 coordinator).
   J3Badge: 10 * 1024, // measured 8758 B, +10 % to the next KiB: removable badge reuses J3Button (and its J3Icon path data)
   J3Chip: 4 * 1024, // measured 3097 B
@@ -141,6 +143,8 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   // C5 components (C5 coordinator).
   J3PlatformMark: 33 * 1024, // measured 30444 B (+10 % = 33489 B, next KiB): includes the full v1.38 brand artwork register (brand-paths.json + reference outlines + platform stroke paths), A40 app-scoped brand registry, root SVG validator, and J3Icon grid fallback
   J3BarcodeLabel: 11 * 1024, // measured 9724 B (+10 % = 10697 B, next KiB): includes zero-dependency CODE128 auto encoder, pHYs PNG dpi writer, SVG recorder and local logo crop
+  J3DocumentCard: 19 * 1024, // measured 16894 B hosted CI 156730322038 (+10 % = 18584 B, next KiB; composes J3Card, J3Checkbox, J3Badge, J3Button, J3Icon, J3Match, J3Money, J3Status, J3Skeleton)
+  J3DocumentGallery: 38 * 1024, // measured 35181 B hosted CI 156730322038 (+10 % = 38700 B, next KiB; composes J3Card, J3DocumentCard, J3SearchField, J3Select, J3Segmented, J3ScrollArea, J3Button, J3EmptyState, J3ErrorState, J3Skeleton)
   // C6 components (C5/C6 coordinator).
   J3Code: 22 * 1024, // measured 19689 B (+10 % = 21658 B, next KiB; includes J3Button, J3Icon, J3CopyButton and J3ScrollArea)
   J3DiffView: 11 * 1024, // measured 9466 B (+10 % = 10413 B, next KiB; includes J3ScrollArea)
@@ -151,11 +155,17 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3JsonViewer: 20 * 1024, // measured 18510 B local / 18674 B hosted CI 50674392011 (18595 B baseline 50670373425; 20 KiB = 20480 B limit; composes J3CopyButton -> J3Button + J3Icon + J3ScrollArea)
   J3Diagnostics: 3 * 1024, // measured 2366 B local / 2402 B hosted CI 50674392011 (2402 B baseline 50670373425)
   J3ExampleFrame: 23 * 1024, // measured 21084 B CI from @j3w1/ui/docs (+10 % = 23193 B, next KiB; includes J3Code, J3Button, J3Icon, J3CopyButton and J3ScrollArea)
+  J3DocsSearch: 20 * 1024, // measured 18256 B hosted CI 156695998417 from @j3w1/ui/docs (+10 % = 20082 B, next KiB; includes J3CommandPalette, J3Button, J3Kbd, J3Icon and J3ScrollArea)
+  J3VersionSwitch: 23 * 1024, // measured 21140 B hosted CI 156695998417 from @j3w1/ui/docs (+10 % = 23254 B, next KiB; includes J3Menu -> J3Popover, J3Button, J3Icon, J3Kbd and J3ScrollArea)
+  J3PageActions: 25 * 1024, // measured 23071 B hosted CI 156695998417 from @j3w1/ui/docs (+10 % = 25379 B, next KiB; includes J3CopyButton, J3Button, J3Icon and J3Menu overflow)
 };
 
 // Components exported from an optional subpath instead of the main @j3w1/ui entry (e.g. docs kit).
 export const SUBPATH_EXPORTS = {
   J3ExampleFrame: "docs",
+  J3DocsSearch: "docs",
+  J3VersionSwitch: "docs",
+  J3PageActions: "docs",
 };
 
 const COMPACT_DENSITY = {
@@ -628,6 +638,15 @@ export default defineConfig({
       <J3Card href="#shipments" :loading="false"><template #header><h3>Shipments</h3></template><p>Open the list</p></J3Card>
       <J3Panel title="Packing list" description="2 rows" :count="5"><template #actions><button type="button">Refresh</button></template><p>Labels</p></J3Panel>
       <J3Card title="Delivery" :count="3" loading><p>Delivered</p></J3Card>
+      <J3Dialog :open="false" title="Publish release 5.0.0?" width="sm" :persistent="false" :busy="false" :fullscreen-mobile="false" @update:open="(open: boolean) => open">
+        <template #header-actions="{ close }"><J3Button variant="tertiary" @click="close">Skip</J3Button></template>
+        <p>Creates a release.</p>
+        <template #footer="{ close }"><J3Button @click="close">Cancel</J3Button><J3Button variant="primary" @click="close">Publish</J3Button></template>
+      </J3Dialog>
+      <J3Drawer :open="false" title="Browse docs" side="left" width="sm" :persistent="false" :busy="false" @update:open="(open: boolean) => open">
+        <p>Navigation links</p>
+        <template #footer="{ close }"><J3Button variant="tertiary" @click="close">Reset</J3Button></template>
+      </J3Drawer>
       <!-- C3 components (C3 coordinator). -->
       <J3Badge :label="24" tone="action" />
       <J3Chip label="Forms" :pressed="true" />
@@ -662,6 +681,8 @@ export default defineConfig({
       <J3PlatformMark name="telegram" :size="20" :brand="true" />
       <J3PlatformMark platform="github" :brand="false" />
       <J3BarcodeLabel kind="barcode" code="NP00012345A" name="Taza de cerámica roja 350 ml" category="陶瓷杯" language="zh" />
+      <J3DocumentCard id="doc-w12" type="PDF" title="W12 · SWIFT transfer" parties="Alderstone Bank" date="Dec 14" account="•••• 4812" :amount="18400" currency="USD" status="ok" status-label="Matched" redacted />
+      <J3DocumentGallery :items="[{ id: 'doc-w12', type: 'PDF', title: 'W12 · SWIFT transfer', amount: 18400, currency: 'USD', status: 'ok' }]" :selected="['doc-w12']" :height="300" />
       <!-- C6 components (C5/C6 coordinator). -->
       <J3Code lang="ts" language="TypeScript" label="dispatch.ts" text="const pickup = { order: 'R22', boxes: 12 };" line-numbers :highlights="[1]" @copy="(value: string) => value" @error="(err: unknown) => err" />
       <J3Code inline lang="ts" text="packages/ui/src/index.ts" />
@@ -702,7 +723,7 @@ export default defineConfig({
     `<script setup lang="ts">
 import { ref } from "vue";
 import { J3Button, J3Provider, J3Status } from "@j3w1/ui";
-import { J3ExampleFrame } from "@j3w1/ui/docs";
+import { J3DocsSearch, J3ExampleFrame, J3PageActions, J3VersionSwitch } from "@j3w1/ui/docs";
 import GlobalUsage from "./GlobalUsage.vue";
 
 const count = ref(0);
@@ -720,6 +741,9 @@ function onSave(): void {
     >
       <J3Status state="ok" label="Delivered" />
     </J3ExampleFrame>
+    <J3DocsSearch :items="[{ label: 'Tokens', group: 'Foundations' }]" title="Search docs" />
+    <J3VersionSwitch label="5.0.0" :options="[{ id: 'current', label: '5.0 · current', checked: true }]" />
+    <J3PageActions text="# Welcome" edit-href="https://github.com/j3w1/theme/edit/v5/README.md" playground="playground-j3status" />
     <div data-density="comfortable" data-test="comfortable-zone">
       <GlobalUsage />
     </div>
@@ -785,6 +809,8 @@ import type { J3TreeItem, J3TreeOption, J3TreeProps } from "@j3w1/ui";
 import type { J3MenuDivider, J3MenuEntry, J3MenuItem, J3MenuProps } from "@j3w1/ui";
 import type { J3PanelProps } from "@j3w1/ui";
 import type { J3CardProps } from "@j3w1/ui";
+import type { J3DialogMethods, J3DialogProps, J3DialogWidth } from "@j3w1/ui";
+import type { J3DrawerMethods, J3DrawerProps, J3DrawerSide } from "@j3w1/ui";
 // C3 components: one import type statement each (C3 coordinator).
 import type { J3BadgeProps, J3BadgeTone, J3BadgeVariant } from "@j3w1/ui";
 import type { J3ChipProps, J3ChipTone, J3ChipVariant } from "@j3w1/ui";
@@ -815,6 +841,7 @@ import type { J3DataTableEvents, J3DataTableProps, J3FilterBarEvents, J3FilterBa
 // C5 components: one import type statement each (C5 coordinator).
 import { registerMarks, type J3MarkInput, type J3PlatformMarkProps } from "@j3w1/ui";
 import type { J3BarcodeError, J3BarcodeLabelKind, J3BarcodeLabelMethods, J3BarcodeLabelProps, J3BarcodeLanguage, J3BarcodeSymbology } from "@j3w1/ui";
+import type { J3DocumentCardProps, J3DocumentCardView, J3DocumentGalleryBulkPayload, J3DocumentGalleryItem, J3DocumentGalleryProps } from "@j3w1/ui";
 // C6 components: one import type statement each (C5/C6 coordinator).
 import type { J3CodeEvents, J3CodeProps, J3CodeSlots, J3CodeTab } from "@j3w1/ui";
 import type { J3DiffLine, J3DiffLineKind, J3DiffViewProps } from "@j3w1/ui";
@@ -824,7 +851,26 @@ import type { J3EditorSearchMode, J3EditorSearchProps } from "@j3w1/ui";
 import type { J3LogLevel, J3LogViewerItem, J3LogViewerProps } from "@j3w1/ui";
 import type { J3JsonSelectPayload, J3JsonViewerProps } from "@j3w1/ui";
 import type { J3DiagnosticItem, J3DiagnosticsProps, J3DiagnosticState } from "@j3w1/ui";
-import { J3ExampleFrame, type J3ExampleFrameEvents, type J3ExampleFrameProps, type J3ExampleFrameSlots } from "@j3w1/ui/docs";
+import {
+  J3DocsSearch,
+  J3ExampleFrame,
+  J3PageActions,
+  J3VersionSwitch,
+  type J3DocsSearchEvents,
+  type J3DocsSearchProps,
+  type J3DocsSearchSlots,
+  type J3ExampleFrameEvents,
+  type J3ExampleFrameProps,
+  type J3ExampleFrameSlots,
+  type J3PageActionsEvents,
+  type J3PageActionsProps,
+  type J3PageActionsSlots,
+  type J3VersionOption,
+  type J3VersionOptionObject,
+  type J3VersionSwitchEvents,
+  type J3VersionSwitchProps,
+  type J3VersionSwitchSlots,
+} from "@j3w1/ui/docs";
 // C4 components: one import type statement each (C4 coordinator).
 import type { J3MessageBubbleProps, J3MessageBubbleState, J3MessagePosition } from "@j3w1/ui";
 import type { J3MessageItem, J3MessageListProps } from "@j3w1/ui";
@@ -1068,6 +1114,16 @@ export const titledCard: J3CardProps = { title: "Delivery", description: "Window
 export const cardTitle: J3CardProps = { title: 2 };
 // @ts-expect-error J3Card loading is a boolean.
 export const cardLoading: J3CardProps = { loading: "yes" };
+export const dialogWidth: J3DialogWidth = "md";
+export const dialogProps: J3DialogProps = { open: false, title: "Publish release?", width: dialogWidth, persistent: false, busy: false, fullscreenMobile: true, selectable: true };
+// @ts-expect-error J3Dialog width is a closed list.
+export const badDialogWidth: J3DialogProps = { width: "xl" };
+export const drawerSide: J3DrawerSide = "left";
+export const drawerProps: J3DrawerProps = { open: false, title: "Browse docs", side: drawerSide, width: "sm", persistent: false, busy: false, selectable: true };
+// @ts-expect-error J3Drawer side is left or right only.
+export const badDrawerSide: J3DrawerProps = { side: "top" };
+export type DialogMethodsCheck = J3DialogMethods;
+export type DrawerMethodsCheck = J3DrawerMethods;
 // C3 components: props checks (C3 coordinator).
 export const popoverCountProps: J3PopoverProps = { label: "Filter", count: 8 };
 export const badgeTone: J3BadgeTone = "action";
@@ -1222,6 +1278,15 @@ export type BarcodeMethods = J3BarcodeLabelMethods;
 export const barcodeEan: J3BarcodeLabelProps = { symbology: "EAN13" };
 // @ts-expect-error J3BarcodeLabel kind is barcode or mark only.
 export const barcodePoster: J3BarcodeLabelProps = { kind: "poster" };
+export const documentView: J3DocumentCardView = "list";
+export const documentCardProps: J3DocumentCardProps = { id: "doc-w12", type: "PDF", title: "W12", amount: 18400, currency: "USD", redacted: true, view: documentView };
+export const documentGalleryItem: J3DocumentGalleryItem = { id: "doc-w12", type: "PDF", title: "W12", status: "ok" };
+export const documentGalleryBulk: J3DocumentGalleryBulkPayload = { action: "compare", ids: ["doc-w12", "doc-w15"] };
+export const documentGalleryProps: J3DocumentGalleryProps = { items: [documentGalleryItem], selected: ["doc-w12"], view: documentView, height: 320 };
+// @ts-expect-error J3DocumentCard view is grid or list only.
+export const badDocumentCardView: J3DocumentCardProps = { view: "table" };
+// @ts-expect-error J3DocumentGallery height is a number.
+export const badDocumentGalleryHeight: J3DocumentGalleryProps = { height: "320px" };
 // C6 components: props checks (C5/C6 coordinator).
 export const codeTab: J3CodeTab = { label: "Script", text: "const x = 1;", lang: "ts", highlights: [1] };
 export const codeProps: J3CodeProps = { text: "const x = 1;", lang: "ts", language: "TypeScript", label: "app.ts", lineNumbers: true, highlights: [1], tabs: [codeTab], inline: false, copyable: true, wrap: false, selectable: "all" };
@@ -1268,6 +1333,23 @@ export type ExampleFrameEvents = J3ExampleFrameEvents;
 export type ExampleFrameSlots = J3ExampleFrameSlots;
 // @ts-expect-error J3ExampleFrame expanded is a boolean.
 export const invalidExampleFrameExpanded: J3ExampleFrameProps = { expanded: "yes" };
+export const docsSearchComponent = J3DocsSearch;
+export const docsSearchProps: J3DocsSearchProps = { items: [{ label: "Tokens", group: "Foundations" }], open: false, title: "Search docs", selectable: false };
+export type DocsSearchCheck = [J3DocsSearchEvents, J3DocsSearchSlots];
+// @ts-expect-error J3DocsSearch open is a boolean.
+export const invalidDocsSearchOpen: J3DocsSearchProps = { open: "yes" };
+export const versionSwitchComponent = J3VersionSwitch;
+export const versionOptionObject: J3VersionOptionObject = { id: "current", label: "5.0 · current", checked: true };
+export const versionOptionEntry: J3VersionOption = versionOptionObject;
+export const versionSwitchProps: J3VersionSwitchProps = { label: "5.0.0", options: [versionOptionEntry, "4.0.0"], open: false, disabled: false, selectable: false };
+export type VersionSwitchCheck = [J3VersionSwitchEvents, J3VersionSwitchSlots];
+// @ts-expect-error J3VersionSwitch disabled is a boolean.
+export const invalidVersionSwitchDisabled: J3VersionSwitchProps = { disabled: "yes" };
+export const pageActionsComponent = J3PageActions;
+export const pageActionsProps: J3PageActionsProps = { text: "# Welcome", markdown: false, editHref: "https://github.com/j3w1/theme/edit/v5/README.md", playground: "playground-j3status", selectable: false };
+export type PageActionsCheck = [J3PageActionsEvents, J3PageActionsSlots];
+// @ts-expect-error J3PageActions markdown is a boolean.
+export const invalidPageActionsMarkdown: J3PageActionsProps = { markdown: "yes" };
 // C4 components: props checks (C4 coordinator).
 export const messagePosition: J3MessagePosition = "first";
 export const messageBubbleState: J3MessageBubbleState = "read";
