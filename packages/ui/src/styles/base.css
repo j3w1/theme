@@ -120,9 +120,9 @@
   :where(:is(.j3-plot, .j3-chart, .j3-sparkline, .j3-treemap)[data-j3-selectable="true"]) { user-select: text; }
   :where(:is(.j3-plot, .j3-chart, .j3-sparkline, .j3-treemap)[data-j3-selectable="false"]) { user-select: none; }
   :where(:is(.j3-plot, .j3-chart, .j3-sparkline, .j3-treemap)[data-j3-selectable="all"]) { user-select: all; }
-  :where(:is(.j3-list-row, .j3-activity-row)[data-j3-selectable="true"]) { user-select: text; }
-  :where(:is(.j3-list-row, .j3-activity-row)[data-j3-selectable="false"]) { user-select: none; }
-  :where(:is(.j3-list-row, .j3-activity-row)[data-j3-selectable="all"]) { user-select: all; }
+  :where(:is(.j3-list, .j3-list-row, .j3-activity-row)[data-j3-selectable="true"]) { user-select: text; }
+  :where(:is(.j3-list, .j3-list-row, .j3-activity-row)[data-j3-selectable="false"]) { user-select: none; }
+  :where(:is(.j3-list, .j3-list-row, .j3-activity-row)[data-j3-selectable="all"]) { user-select: all; }
   /* C5 selectable roots (C5 coordinator): the same three rules for C5 root classes. */
   /* C5 selectable roots (C5 coordinator): the same three rules for C5 root classes. */
   :where(:is(.j3-platform-mark, .j3-barcode-label, .j3-print-label)[data-j3-selectable="true"]) { user-select: text; }

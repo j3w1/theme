@@ -1473,6 +1473,29 @@ Import from `@j3w1/ui`.
 | `select` | `item: J3ChartItem, index: number, seriesIndex: number` |
 | `retry` | — |
 
+## J3List
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `items` | `readonly unknown[]` | No | — |
+| `empty` | `string` | No | — |
+| `sortable` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+| `item` | `scope: { item: unknown; index: number }` |
+| `empty` | — |
+
+| Event | Payload |
+| --- | --- |
+| `select` | `item: unknown` |
+| `update:items` | `items: unknown[]` |
+| `reorder` | `payload: { from: number; to: number; items: unknown[] }` |
+
 ## J3ListRow
 
 Import from `@j3w1/ui`.

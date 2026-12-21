@@ -39,7 +39,7 @@ import { J3DescriptionList, J3Stat, J3StatList } from "../../src/index";
 import { J3Board, J3Timeline } from "../../src/index";
 import { J3Alert, J3Banner, J3Toast } from "../../src/index";
 import { J3Chart, J3Sparkline } from "../../src/index";
-import { J3ActivityRow, J3ListRow } from "../../src/index";
+import { J3ActivityRow, J3List, J3ListRow } from "../../src/index";
 // C5 components: one import statement each (C5 coordinator).
 import { J3PlatformMark } from "../../src/index";
 import { J3BarcodeLabel } from "../../src/index";
@@ -206,6 +206,7 @@ createApp(() => [
     h(J3Chart, { label: "Storage", type: "treemap", compact: true, items: [{ label: "Photos", value: 48 }] }),
     h(J3Chart, { label: "Split", type: "donut", compact: true, items: [{ label: "Photos", value: 60 }] }),
   ]),
+  box("J3List", h(J3List, { sortable: true, items: [{ id: "default", label: "Default" }] })),
   box("J3ListRow", h(J3ListRow, { title: "Order R14", meta: "18 labels · Today", value: "$84", interactive: true }, { actions: () => h("span", "Row action") })),
   box("J3ActivityRow", h(J3ActivityRow, { title: "Packing list", meta: "Last sync", time: "14:25", state: "ok", interactive: true }, { actions: () => h("span", "Activity action") })),
   box("J3Sparkline", h(J3Sparkline, { label: "Latency", items: [7, 11, 10, 6, 9, 8] })),

@@ -68,6 +68,7 @@
   { "id": "j3banner", "group": "Feedback > Messages", "route": "/components/j3banner/" },
   { "id": "j3toast", "group": "Feedback > Messages", "route": "/components/j3toast/" },
   { "id": "j3chart", "group": "Charts > Trends", "route": "/components/j3chart/" },
+  { "id": "j3list", "group": "Data display > Lists", "route": "/components/j3list/" },
   { "id": "j3listrow", "group": "Data display > Lists", "route": "/components/j3listrow/" },
   { "id": "j3activityrow", "group": "Data display > Lists", "route": "/components/j3activityrow/" },
   { "id": "j3sparkline", "group": "Charts > Trends", "route": "/components/j3sparkline/" },
