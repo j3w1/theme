@@ -111,5 +111,8 @@
 @import "./components/j3jsonviewer.css";
 @import "./components/j3diagnostics.css";
 @import "./components/j3exampleframe.css";
+@import "./components/j3docssearch.css";
+@import "./components/j3versionswitch.css";
+@import "./components/j3pageactions.css";
 @import "./components/j3messagebubble.css";
 @import "./components/j3messagelist.css";

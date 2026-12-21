@@ -464,6 +464,18 @@ export const focusRings = {
     { part: "The Show code / Hide code toggle button", selector: "button.j3-example-frame-toggle", ring: "J3Button" },
     { part: "The Open in Playground link (when playground is set)", selector: "a.j3-example-frame-link", ring: { offset: 2 } },
   ],
+  J3DocsSearch: [
+    { part: "The Search trigger button (opens J3CommandPalette)", selector: "button.j3-docs-search-trigger", ring: "J3Button" },
+  ],
+  J3VersionSwitch: [
+    { part: "The version switch trigger button (opens J3Menu)", selector: ".j3-popover-trigger > .j3-button", ring: "J3Button" },
+  ],
+  J3PageActions: [
+    { part: "The Copy page as Markdown button", selector: ".j3-page-actions-copy > button.j3-button", ring: "J3Button" },
+    { part: "The View as Markdown / View page toggle button", selector: "button.j3-page-actions-toggle", ring: "J3Button" },
+    { part: "The Edit on GitHub link (when editHref is set)", selector: "a.j3-page-actions-edit", ring: { offset: 2 } },
+    { part: "The Open in Playground link (when playground is set)", selector: "a.j3-page-actions-playground", ring: { offset: 2 } },
+  ],
   // C4 components (C4 coordinator).
   J3MessageBubble: [
     { part: "A reply quote button", selector: "button.j3-message-bubble-quote", ring: { offset: -3 } },
