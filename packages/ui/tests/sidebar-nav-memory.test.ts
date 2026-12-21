@@ -1554,3 +1554,92 @@ it("moves focus to the navigation landmark when the closing title is disabled (a
     expect(document.activeElement?.closest("[hidden]")).toBeNull();
   } finally { view.unmount(); host.cleanup(); }
 });
+
+it("retains a dropped scroll write when the copied payload matches but belongs to A (a24.1)", async () => {
+  const host = installNavHarness();
+  const props = { groups, modelValue: "overview", scrollKey: "a24/drop" };
+  const open = () => mount(J3SidebarNav, { props, attachTo: document.body });
+  try {
+    const first = open();
+    await nextTick();
+    first.get("nav").element.scrollTop = 150;
+    await first.get("nav").trigger("scroll");
+    first.unmount();
+    host.push({ ...history.state, page: "B" });
+    const second = open();
+    await nextTick();
+    expect(second.get("nav").element.scrollTop).toBe(0);
+    vi.mocked(history.replaceState).mockImplementationOnce(() => {});
+    second.get("nav").element.scrollTop = 150;
+    await second.get("nav").trigger("scroll");
+    second.unmount();
+    const reopened = open();
+    try {
+      await nextTick();
+      expect(reopened.get("nav").element.scrollTop).toBe(150);
+    } finally { reopened.unmount(); }
+  } finally { host.cleanup(); }
+});
+
+it("does not reopen a deliberately closed active branch on a fragment push (a24.2)", async () => {
+  const host = installNavHarness();
+  const view = mount(J3SidebarNav, { props: { groups, modelValue: "overview", scrollKey: "a24/hash" } });
+  try {
+    await titleOf(view, "Workspace").trigger("click");
+    host.push(null, "#guide");
+    window.dispatchEvent(new PopStateEvent("popstate", { state: history.state }));
+    await nextTick();
+    await nextTick();
+    await nextTick();
+    expect(titleOf(view, "Workspace").attributes("aria-expanded")).toBe("false");
+    expect(history.state["j3:sidebar:a24/hash"].groups).not.toContain("/workspace");
+  } finally { view.unmount(); host.cleanup(); }
+});
+
+it("restores the destination before saving appended groups during a delayed route update (a24.3)", async () => {
+  const host = installNavHarness();
+  const view = mount(J3SidebarNav, { props: { groups, modelValue: "overview", scrollKey: "a24/model" } });
+  try {
+    await titleOf(view, "Settings").trigger("click");
+    host.push(null, "#profile");
+    await view.setProps({ modelValue: "profile" });
+    host.back();
+    await nextTick();
+    await nextTick();
+    await view.setProps({ modelValue: "overview", groups: [...groups, { id: "late", label: "Late", items: ["New"] }] });
+    expect(titleOf(view, "Settings").attributes("aria-expanded")).toBe("false");
+    expect(history.state["j3:sidebar:a24/model"].groups).not.toContain("/settings");
+  } finally { view.unmount(); host.cleanup(); }
+});
+
+it("never saves arriving groups under the outgoing scrollKey (a24.4)", async () => {
+  const host = installNavHarness();
+  const view = mount(J3SidebarNav, { props: { groups: groups.slice(0, 1), modelValue: "overview", scrollKey: "a24/old" } });
+  try {
+    await nextTick();
+    await view.setProps({ groups, scrollKey: "a24/new" });
+    expect(history.state["j3:sidebar:a24/old"].groups).toEqual(["/workspace"]);
+    await view.setProps({ groups: [groups[0], { ...groups[1], open: false }], scrollKey: "a24/old" });
+    expect(titleOf(view, "Settings").attributes("aria-expanded")).toBe("false");
+  } finally { view.unmount(); host.cleanup(); }
+});
+
+it.each([false, true])("rescues focus if Back disables a closing title, reorder=%s (a24.5)", async reorder => {
+  const host = installNavHarness();
+  const view = mount(J3SidebarNav, { props: { groups, modelValue: "overview", scrollKey: "a24/focus" }, attachTo: document.body });
+  try {
+    await titleOf(view, "Settings").trigger("click");
+    host.push(null, "#profile");
+    await view.setProps({ modelValue: "profile" });
+    await view.setProps({ modelValue: "overview" });
+    const profile = view.findAll(".j3-sidebar-nav-item").find(row => row.text() === "Profile")!.element as HTMLElement;
+    profile.focus();
+    expect(document.activeElement).toBe(profile);
+    host.back();
+    const next = [groups[0], { ...groups[1], disabled: true }];
+    await view.setProps({ groups: reorder ? next.reverse() : next });
+    await nextTick();
+    expect(titleOf(view, "Settings").attributes("aria-expanded")).toBe("false");
+    expect(document.activeElement).toBe(view.get("nav").element);
+  } finally { view.unmount(); host.cleanup(); }
+});

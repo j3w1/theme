@@ -54,7 +54,6 @@ interface Node {
 const tree = computed(() => {
   const defaults: Record<string, boolean> = {};
   const paths = new Map<J3SidebarNavValue, { path: string; parents: string[] }>();
-  const domToPath = new Map<string, string>();
   let seq = 0;
   const walk = (entries: readonly J3SidebarNavEntry[], parents: string[]): Node[] => entries.map((entry, index): Node => {
     const at = parents.at(-1) ?? "";
@@ -64,7 +63,6 @@ const tree = computed(() => {
       const dom = `${uid}-${++seq}`;
       // As v1.38: a top-level group starts open, a nested one closed, unless the group says otherwise.
       defaults[path] = entry.open ?? !depth;
-      domToPath.set(dom, path);
       return { kind: "group", entry, path, depth, dom, rows: walk(entry.items, [...parents, path]) };
     }
     if (isCaption(entry)) return { kind: "caption", entry, path: `${at}/caption/${index}`, depth };
@@ -74,7 +72,7 @@ const tree = computed(() => {
     if (!paths.has(value)) paths.set(value, { path, parents });
     return { kind: "item", entry, path, depth };
   });
-  return { nodes: walk(props.groups ?? [], []), defaults, paths, domToPath };
+  return { nodes: walk(props.groups ?? [], []), defaults, paths };
 });
 const active = computed(() => (current.value == null ? undefined : tree.value.paths.get(current.value)));
 const branchKey = computed(() => (active.value ? active.value.parents.join("\0") : ""));
@@ -134,23 +132,31 @@ let pendingRestore: Set<string> | null = null;
 let ownSavedState: { groups: readonly string[]; current: J3SidebarNavValue | null; top: number } | null = null;
 let lastAppliedState: { groups: readonly string[]; current: J3SidebarNavValue | null; top: number } | null = null;
 
+// Read the stable group path from the old DOM. Vue may reassign sequential
+// aria-controls IDs and disable or reorder titles during this same render.
+const closingPath = ref<string | null>(null);
 function rescueFocusFromClosedDisclosure() {
   const view = root.value;
-  const focused = typeof document !== "undefined" ? document.activeElement : null;
-  if (!view || !(focused instanceof HTMLElement) || !view.contains(focused)) return;
-  let targetTitle: HTMLElement | null = null;
-  let rowsEl = focused.closest(".j3-sidebar-nav-rows");
-  while (rowsEl && view.contains(rowsEl)) {
-    const path = rowsEl.id ? tree.value.domToPath.get(rowsEl.id) : undefined;
-    const title = rowsEl.previousElementSibling;
-    if (path !== undefined && !isOpen(path)) {
-      // The outermost closing group wins. Its disabled title cannot receive focus.
-      targetTitle = title instanceof HTMLElement && !title.hasAttribute("disabled") ? title : view;
-    }
-    rowsEl = rowsEl.parentElement?.closest(".j3-sidebar-nav-rows") ?? null;
+  const focused = view?.ownerDocument.activeElement;
+  if (!view || !focused || !view.contains(focused)) return;
+  let rows = focused.closest<HTMLElement>(".j3-sidebar-nav-rows");
+  while (rows && view.contains(rows)) {
+    const path = rows.dataset.groupPath;
+    if (path && !isOpen(path)) closingPath.value = path;
+    rows = rows.parentElement?.closest<HTMLElement>(".j3-sidebar-nav-rows") ?? null;
   }
-  targetTitle?.focus({ preventScroll: true });
 }
+watch(closingPath, path => {
+  const view = root.value;
+  if (!path || !view) return;
+  closingPath.value = null;
+  if (isOpen(path)) return;
+  const rows = Array.from(view.querySelectorAll<HTMLElement>(".j3-sidebar-nav-rows"))
+    .find(el => el.dataset.groupPath === path);
+  const title = rows?.previousElementSibling;
+  const target = title instanceof HTMLButtonElement && !title.disabled && !title.closest("[hidden]") ? title : view;
+  target.focus({ preventScroll: true });
+}, { flush: "post" });
 
 function resetToFresh(clearUnbound: boolean) {
   pendingRestore = null;
@@ -203,7 +209,14 @@ function currentSidebar(forCurrent: J3SidebarNavValue | null = displayedCurrent,
   return { groups, current: forCurrent, top: 0 };
 }
 
-function onPushEntry(navKey: string) {
+function onPushEntry(navKey: string, fragment: boolean) {
+  // A fragment push emits popstate after currententrychange. Commit the
+  // displayed branch now and cancel the queued page-push expansion.
+  if (fragment && currentStored() === displayedCurrent) {
+    pendingPushKey = null;
+    remember();
+    return;
+  }
   pendingPushKey = navKey;
   freshTraverseEntry = false;
   queueMicrotask(() => {
@@ -231,7 +244,7 @@ function applyPendingRestore() {
 }
 
 function remember() {
-  if (!mounted || !key()) return;
+  if (!mounted || !key() || key() !== props.scrollKey) return;
   displayedCurrent = currentStored();
   const snap = currentSidebar(displayedCurrent);
   if (!snap) return;
@@ -315,11 +328,12 @@ watch(tree, (next, previous) => {
   const loaded = Object.keys(tree.value.defaults).length > 0;
   if (pendingRestore) {
     applyPendingRestore();
-  } else if (!sawGroups && loaded) {
+  } else if (!sawGroups && loaded && currentStored() === displayedCurrent) {
     openBranch();
     remember();
     void nextTick(reveal);
-  } else if (Object.keys(next.defaults).some(path => !(path in previous.defaults))) {
+  } else if (currentStored() === displayedCurrent && !pendingPushKey
+    && Object.keys(next.defaults).some(path => !(path in previous.defaults))) {
     // A partial first load is not a decision to collapse newly arriving groups.
     remember();
   }
@@ -525,6 +539,7 @@ function draw(nodes: Node[]): VNode[] {
       ]),
       h("div", {
         id: node.dom,
+        "data-group-path": node.path,
         class: "j3-sidebar-nav-rows",
         hidden: !opened,
         // Escape inside an enabled group collapses it and returns focus to its title. A disabled group stays inert

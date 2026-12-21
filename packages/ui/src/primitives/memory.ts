@@ -48,7 +48,7 @@ const RESERVE = 5;
 const REFILL = 1000;
 let tokens = CAPACITY;
 let refilled = -Infinity;
-type Pending = readonly [unknown, object, string];
+type Pending = readonly [unknown, object, string, ownerKey?: string];
 const pending = new Map<string, Pending>();
 let pendingEntry: unknown;
 let pendingUrgent = false;
@@ -103,10 +103,10 @@ function flush() {
     // Handled below like a dropped write.
   }
   const stored = history.state;
-  for (const [key, [value, owner, field]] of writes) {
+  for (const [key, [value, owner, field, tag]] of writes) {
     if (!field) continue;
     const liveOwner = owner === state && isObj(stored) ? stored : owner;
-    if (record(stored) && json(stored[key]) === json(value)) {
+    if (record(stored) && (!tag || stored[tag] === entry) && json(stored[key]) === json(value)) {
       fallback.get(owner)?.delete(field);
       fallback.get(liveOwner)?.delete(field);
     } else {
@@ -383,7 +383,7 @@ export function useSidebarScrollMemory(
   id: string | (() => string),
   target: Readonly<Ref<HTMLElement | null | undefined>>,
   currentSidebar?: (ensureActiveBranch?: boolean) => SidebarNavState | undefined,
-  onPush?: (navKey: string) => void,
+  onPush?: (navKey: string, fragment: boolean) => void,
 ) {
   const parse = (data: unknown): Position => ({
     top: record(data) && finite(data.top) ? data.top : 0,
@@ -428,7 +428,7 @@ export function useSidebarScrollMemory(
     if (!navKey) return;
     flushOther();
     if (!pending.size) pendingEntry = navKey;
-    pending.set(storageKey, [clean, window, field]);
+    pending.set(storageKey, [clean, window, field, ownerKey(storageKey)]);
     pending.set(ownerKey(storageKey), [navKey, window, ""]);
     schedule(urgent);
   };
@@ -462,7 +462,7 @@ export function useSidebarScrollMemory(
       schedule(true);
     }
     retarget();
-    onPush?.(navKey);
+    onPush?.(navKey, false);
   };
   function read() {
     const key = keyOf();
@@ -605,7 +605,10 @@ export function useSidebarScrollMemory(
   const onShow = (event: Event) => {
     // A same-document fragment push also emits popstate. Its in-flight push
     // already owns the displayed pane, so do not reset it as a traversal.
-    if (event.type === "popstate" && pendingPushNavKey && pendingPushNavKey === navKeyOf()) return;
+    if (event.type === "popstate" && pendingPushNavKey && pendingPushNavKey === navKeyOf()) {
+      onPush?.(pendingPushNavKey, true);
+      return;
+    }
     read();
   };
   const events: readonly [string, EventListener][] = [[changed, sync], ["popstate", onShow], ["pageshow", onShow]];

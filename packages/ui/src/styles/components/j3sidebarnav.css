@@ -170,6 +170,7 @@
     opacity: var(--v5-state-disabled-opacity);
     cursor: default;
   }
+  .j3-sidebar-nav:focus-visible,
   .j3-sidebar-nav--groups :is(.j3-sidebar-nav-title, .j3-sidebar-nav-item):focus-visible {
     outline: var(--v5-size-hair) solid var(--color-v5-focus);
     outline-offset: -3px;
