@@ -4,6 +4,7 @@ import {
   computed,
   defineComponent,
   h,
+  onMounted,
   onUnmounted,
   ref,
   useId,
@@ -20,9 +21,12 @@ import J3ErrorState from "./J3ErrorState.vue";
 import J3Skeleton from "./J3Skeleton.vue";
 import { moneyFill, numberText } from "../primitives/money";
 import {
+  BADGE_STROKE_WIDTH,
   EXTRA_CHART_TYPES,
   MIN_POSITIVE_WEIGHT,
   SPECIAL_CHART_TYPES,
+  badgeBoxHeight,
+  badgeBoxWidth,
   bounded,
   computeCoreExtents,
   domainLerp,
@@ -166,6 +170,85 @@ function exactPlottedSnapshot(value: unknown): string {
 }
 
 const RESIZE_EPSILON = 0.01;
+const CAPTION_REM_RATIO = 0.687500125;
+const DEFAULT_BADGE_FONT_PX = 11;
+
+interface LiveBoxMetrics {
+  width: number;
+  height: number;
+  trimX: number;
+  trimY: number;
+}
+
+function measureLiveBox(el: Element | null): LiveBoxMetrics | null {
+  if (!el) return null;
+  const rect = el.getBoundingClientRect();
+  if (!Number.isFinite(rect.width) || !Number.isFinite(rect.height) || rect.width <= 0 || rect.height <= 0) {
+    return null;
+  }
+  let trimX = 0;
+  let trimY = 0;
+  if (typeof getComputedStyle === "function") {
+    const cs = getComputedStyle(el);
+    trimX =
+      (parseFloat(cs.paddingLeft) || 0) +
+      (parseFloat(cs.paddingRight) || 0) +
+      (parseFloat(cs.borderLeftWidth) || 0) +
+      (parseFloat(cs.borderRightWidth) || 0);
+    trimY =
+      (parseFloat(cs.paddingTop) || 0) +
+      (parseFloat(cs.paddingBottom) || 0) +
+      (parseFloat(cs.borderTopWidth) || 0) +
+      (parseFloat(cs.borderBottomWidth) || 0);
+  }
+  return { width: rect.width, height: rect.height, trimX, trimY };
+}
+
+function hasLiveBoxChanged(cur: LiveBoxMetrics | null, start: LiveBoxMetrics): boolean {
+  if (!cur) return true;
+  return (
+    Math.abs(cur.width - start.width) > RESIZE_EPSILON ||
+    Math.abs(cur.height - start.height) > RESIZE_EPSILON ||
+    Math.abs(cur.trimX - start.trimX) > RESIZE_EPSILON ||
+    Math.abs(cur.trimY - start.trimY) > RESIZE_EPSILON
+  );
+}
+
+function hasObservedSizeChanged(
+  el: Element,
+  nextW: number | null,
+  nextH: number | null,
+  prevW: number | null,
+  prevH: number | null,
+  wasObserved: boolean,
+  dragStartBox: LiveBoxMetrics | null,
+): boolean {
+  if (dragStartBox !== null) {
+    return hasLiveBoxChanged(measureLiveBox(el), dragStartBox);
+  }
+  if (!wasObserved) return false;
+  const widthChanged = nextW !== null && prevW !== null && Math.abs(nextW - prevW) > RESIZE_EPSILON;
+  const heightChanged = nextH !== null && prevH !== null && Math.abs(nextH - prevH) > RESIZE_EPSILON;
+  return widthChanged || heightChanged;
+}
+
+function readBadgeFontPx(host?: Element | null): number {
+  if (typeof document === "undefined" || typeof getComputedStyle !== "function") {
+    return DEFAULT_BADGE_FONT_PX;
+  }
+  const rootSize = parseFloat(getComputedStyle(document.documentElement).fontSize);
+  const rootScaled =
+    Number.isFinite(rootSize) && rootSize > 0 ? rootSize * CAPTION_REM_RATIO : DEFAULT_BADGE_FONT_PX;
+  let measured = rootScaled;
+  const badge = host?.querySelector?.(".j3-plot-series-badge") ?? null;
+  if (badge) {
+    const badgeSize = parseFloat(getComputedStyle(badge).fontSize);
+    if (Number.isFinite(badgeSize) && badgeSize > measured) {
+      measured = badgeSize;
+    }
+  }
+  return Math.abs(measured - DEFAULT_BADGE_FONT_PX) < 0.05 ? DEFAULT_BADGE_FONT_PX : measured;
+}
 
 function measureBoxSize(el: Element | null, axis: "width" | "height"): number | null {
   if (!el) return null;
@@ -204,13 +287,6 @@ function measureBoxSize(el: Element | null, axis: "width" | "height"): number | 
   return raw;
 }
 
-function hasDimensionChanged(next: number | null, prev: number | null, dragStart: number | null): boolean {
-  if (next === null || prev === null) return false;
-  if (Math.abs(next - prev) <= RESIZE_EPSILON) return false;
-  if (dragStart !== null && Math.abs(next - dragStart) <= RESIZE_EPSILON) return false;
-  return true;
-}
-
 export default /* @__PURE__ */ defineComponent({
   name: "J3Chart",
   inheritAttrs: false,
@@ -241,6 +317,16 @@ export default /* @__PURE__ */ defineComponent({
   setup(props, { attrs, emit, slots }) {
     const selectable = useSelectable("content", () => props.selectable);
 
+    const badgeFontPx = ref(DEFAULT_BADGE_FONT_PX);
+    let rootFontObserver: MutationObserver | undefined;
+
+    function syncBadgeFontPx(): void {
+      const next = readBadgeFontPx(plotHost.value ?? coreRoot.value);
+      if (Math.abs(next - badgeFontPx.value) > 0.05) {
+        badgeFontPx.value = next;
+      }
+    }
+
     // CoreChart state (v1.38 chart.js)
     const coreDrag = useDrag();
     const coreDragging = ref(false);
@@ -253,8 +339,7 @@ export default /* @__PURE__ */ defineComponent({
     let rawCoreWidth: number | null = null;
     let rawCoreHeight: number | null = null;
     let hasInitialCoreResizeObservation = false;
-    let coreDragStartWidth: number | null = null;
-    let coreDragStartHeight: number | null = null;
+    let coreDragStartBox: LiveBoxMetrics | null = null;
     let coreObserver: ResizeObserver | undefined;
 
     watch(
@@ -268,6 +353,7 @@ export default /* @__PURE__ */ defineComponent({
         if (!el) return;
         const initW = measureBoxSize(el, "width");
         if (initW !== null) coreWidth.value = Math.round(initW);
+        syncBadgeFontPx();
         if (typeof ResizeObserver === "undefined") return;
         coreObserver = new ResizeObserver(([entry]) => {
           const measuredW = entry?.contentRect?.width ?? measureBoxSize(el, "width");
@@ -276,19 +362,19 @@ export default /* @__PURE__ */ defineComponent({
           const nextH = typeof measuredH === "number" && Number.isFinite(measuredH) ? measuredH : null;
           const prevW = rawCoreWidth;
           const prevH = rawCoreHeight;
+          const wasObserved = hasInitialCoreResizeObservation;
           rawCoreWidth = nextW;
           rawCoreHeight = nextH;
+          hasInitialCoreResizeObservation = true;
           if (nextW !== null && nextW > 0) {
             coreWidth.value = Math.round(nextW);
           }
-          if (!hasInitialCoreResizeObservation) {
-            hasInitialCoreResizeObservation = true;
-            return;
-          }
+          syncBadgeFontPx();
           if (!coreDrag.isActive()) return;
-          const widthChanged = hasDimensionChanged(nextW, prevW, coreDragStartWidth);
-          const heightChanged = hasDimensionChanged(nextH, prevH, coreDragStartHeight);
-          if ((widthChanged || heightChanged) && coreDrag.cancel()) {
+          if (
+            hasObservedSizeChanged(el, nextW, nextH, prevW, prevH, wasObserved, coreDragStartBox) &&
+            coreDrag.cancel()
+          ) {
             coreSuppressClick = true;
             coreDragging.value = false;
             coreInspecting.value = false;
@@ -307,8 +393,7 @@ export default /* @__PURE__ */ defineComponent({
     let rawPlotWidth: number | null = null;
     let rawPlotHeight: number | null = null;
     let hasInitialPlotResizeObservation = false;
-    let plotDragStartWidth: number | null = null;
-    let plotDragStartHeight: number | null = null;
+    let plotDragStartBox: LiveBoxMetrics | null = null;
     const plotHost = ref<HTMLElement | null>(null);
     let plotObserver: ResizeObserver | undefined;
     const plotDrag = useDrag();
@@ -328,6 +413,7 @@ export default /* @__PURE__ */ defineComponent({
         if (initW !== null) {
           plotWidth.value = Math.max(120, Math.floor(initW));
         }
+        syncBadgeFontPx();
         if (typeof ResizeObserver === "undefined") return;
         plotObserver = new ResizeObserver(([entry]) => {
           const measuredW = entry?.contentRect?.width ?? measureBoxSize(el, "width");
@@ -336,19 +422,19 @@ export default /* @__PURE__ */ defineComponent({
           const nextH = typeof measuredH === "number" && Number.isFinite(measuredH) ? measuredH : null;
           const prevW = rawPlotWidth;
           const prevH = rawPlotHeight;
+          const wasObserved = hasInitialPlotResizeObservation;
           rawPlotWidth = nextW;
           rawPlotHeight = nextH;
+          hasInitialPlotResizeObservation = true;
           if (nextW !== null && nextW > 0) {
             plotWidth.value = Math.max(120, Math.floor(nextW));
           }
-          if (!hasInitialPlotResizeObservation) {
-            hasInitialPlotResizeObservation = true;
-            return;
-          }
+          syncBadgeFontPx();
           if (!plotDrag.isActive()) return;
-          const widthChanged = hasDimensionChanged(nextW, prevW, plotDragStartWidth);
-          const heightChanged = hasDimensionChanged(nextH, prevH, plotDragStartHeight);
-          if ((widthChanged || heightChanged) && plotDrag.cancel()) {
+          if (
+            hasObservedSizeChanged(el, nextW, nextH, prevW, prevH, wasObserved, plotDragStartBox) &&
+            plotDrag.cancel()
+          ) {
             plotSuppressClick = true;
             plotTracking = false;
             plotActive.value = -1;
@@ -441,10 +527,29 @@ export default /* @__PURE__ */ defineComponent({
       { flush: "sync" },
     );
 
+    onMounted(() => {
+      syncBadgeFontPx();
+      if (typeof MutationObserver !== "undefined" && typeof document !== "undefined") {
+        rootFontObserver = new MutationObserver(() => syncBadgeFontPx());
+        rootFontObserver.observe(document.documentElement, {
+          attributes: true,
+          attributeFilter: ["style", "class"],
+        });
+      }
+      if (typeof window !== "undefined") {
+        window.addEventListener("resize", syncBadgeFontPx);
+      }
+    });
+
     onUnmounted(() => {
       coreObserver?.disconnect();
       plotObserver?.disconnect();
       tableObserver?.disconnect();
+      rootFontObserver?.disconnect();
+      rootFontObserver = undefined;
+      if (typeof window !== "undefined") {
+        window.removeEventListener("resize", syncBadgeFontPx);
+      }
       hasInitialCoreResizeObservation = false;
       hasInitialPlotResizeObservation = false;
     });
@@ -1012,28 +1117,35 @@ export default /* @__PURE__ */ defineComponent({
               }
             }
             if (showGroupedBadges) {
-              chart.push(
-                h(
-                  "text",
-                  {
-                    class: "j3-plot-series-badge",
-                    x: start + ww / 2,
-                    y: barTop + barHeight / 2,
-                    "text-anchor": "middle",
-                    "dominant-baseline": "central",
-                    "font-size": 11,
-                    fill: "var(--color-v5-heading)",
-                    stroke: "var(--color-v5-canvas)",
-                    "stroke-width": 2.5,
-                    "paint-order": "stroke",
-                    "aria-hidden": "true",
-                    "data-bar": `${i}-${j}`,
-                    "data-series": j,
-                    "data-series-badge": String(j + 1),
-                  },
-                  String(j + 1),
-                ),
-              );
+              const badgeLabel = String(j + 1);
+              const badgeW = badgeBoxWidth(badgeLabel, badgeFontPx.value);
+              const badgeH = badgeBoxHeight(badgeFontPx.value);
+              const halfW = badgeW / 2;
+              const halfH = badgeH / 2;
+              if (halfW * 2 <= w && halfH * 2 <= ht) {
+                chart.push(
+                  h(
+                    "text",
+                    {
+                      class: "j3-plot-series-badge",
+                      x: bounded(start + ww / 2, w - halfW, halfW),
+                      y: bounded(barTop + barHeight / 2, ht - halfH, halfH),
+                      "text-anchor": "middle",
+                      "dominant-baseline": "central",
+                      "font-size": 11,
+                      fill: "var(--color-v5-heading)",
+                      stroke: "var(--color-v5-canvas)",
+                      "stroke-width": BADGE_STROKE_WIDTH,
+                      "paint-order": "stroke",
+                      "aria-hidden": "true",
+                      "data-bar": `${i}-${j}`,
+                      "data-series": j,
+                      "data-series-badge": badgeLabel,
+                    },
+                    badgeLabel,
+                  ),
+                );
+              }
             }
           }
           const forecastNum = vObj ? finiteNumber(vObj.forecast) : null;
@@ -1148,8 +1260,7 @@ export default /* @__PURE__ */ defineComponent({
                   cursor.value = before;
                 },
                 finish: (result) => {
-                  coreDragStartWidth = null;
-                  coreDragStartHeight = null;
+                  coreDragStartBox = null;
                   coreDragging.value = false;
                   if (result === "commit") {
                     coreInspecting.value = true;
@@ -1161,8 +1272,7 @@ export default /* @__PURE__ */ defineComponent({
             ) {
               return;
             }
-            coreDragStartWidth = measureBoxSize(coreRoot.value, "width") ?? rawCoreWidth;
-            coreDragStartHeight = measureBoxSize(coreRoot.value, "height") ?? rawCoreHeight;
+            coreDragStartBox = measureLiveBox(coreRoot.value);
             coreDragging.value = true;
             cursor.value = initialHit;
           },
@@ -1446,8 +1556,7 @@ export default /* @__PURE__ */ defineComponent({
                     plotActive.value = before;
                   },
                   finish: (result) => {
-                    plotDragStartWidth = null;
-                    plotDragStartHeight = null;
+                    plotDragStartBox = null;
                     plotTracking = false;
                     if (result !== "commit") {
                       plotSuppressClick = true;
@@ -1455,8 +1564,7 @@ export default /* @__PURE__ */ defineComponent({
                   },
                 })
               ) {
-                plotDragStartWidth = measureBoxSize(plotHost.value, "width") ?? rawPlotWidth;
-                plotDragStartHeight = measureBoxSize(plotHost.value, "height") ?? rawPlotHeight;
+                plotDragStartBox = measureLiveBox(plotHost.value);
                 plotTracking = true;
                 hitPlot(e);
               }
@@ -1519,6 +1627,7 @@ export default /* @__PURE__ */ defineComponent({
                   series: seriesList,
                   patternId,
                   normalized,
+                  badgeFontPx: badgeFontPx.value,
                 },
                 resolvedPlotWidth,
                 plotActive.value >= 0 ? activeIdx : -1,
@@ -1570,6 +1679,7 @@ export default /* @__PURE__ */ defineComponent({
                           series: seriesList,
                           patternId,
                           normalized,
+                          badgeFontPx: badgeFontPx.value,
                         },
                         resolvedPlotWidth,
                         plotActive.value >= 0 ? activeIdx : -1,

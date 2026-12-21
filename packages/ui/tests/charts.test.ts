@@ -2513,7 +2513,7 @@ describe("J3Chart (C3-05)", () => {
     });
   });
 
-  it("a12.2 / a14.3: preserves drag selection under ancestor CSS transforms, initial ResizeObserver delivery, and pre-press layout changes while cancelling on genuine mid-drag resizes", async () => {
+  it("a12.2 / a14.3 / a16.1: uses comparable fractional box metrics on first and subsequent ResizeObserver deliveries for both core bar and multi-line drags", async () => {
     const observers: Array<{ cb: ResizeObserverCallback; targets: Element[] }> = [];
     const origRO = globalThis.ResizeObserver;
     class InitialRO {
@@ -2543,87 +2543,128 @@ describe("J3Chart (C3-05)", () => {
         }
       }
     };
-    const mockObservedBox = (el: Element, clientW: number, clientH: number, transformScale = 1) => {
-      Object.defineProperty(el, "clientWidth", { value: clientW, configurable: true });
-      Object.defineProperty(el, "clientHeight", { value: clientH, configurable: true });
+    const mockObservedBox = (el: Element, logicalW: number, logicalH: number, transformScale = 1) => {
+      Object.defineProperty(el, "clientWidth", { value: Math.round(logicalW), configurable: true });
+      Object.defineProperty(el, "clientHeight", { value: Math.round(logicalH), configurable: true });
       vi.spyOn(el, "getBoundingClientRect").mockReturnValue({
         left: 0,
         top: 0,
-        width: clientW * transformScale,
-        height: clientH * transformScale,
-        right: clientW * transformScale,
-        bottom: clientH * transformScale,
+        width: logicalW * transformScale,
+        height: logicalH * transformScale,
+        right: logicalW * transformScale,
+        bottom: logicalH * transformScale,
         x: 0,
         y: 0,
         toJSON: () => ({}),
       });
     };
 
+    const mountDragSubject = async (kind: "core" | "multi-line", title: string) => {
+      const wrapper =
+        kind === "core"
+          ? mount(J3Chart, {
+              props: { items: [14, 27], type: "bar", label: title },
+            })
+          : mount(J3Chart, {
+              props: {
+                items: [
+                  { label: "Jan", bars: [10, 14] },
+                  { label: "Feb", bars: [16, 12] },
+                ],
+                type: "multi-line",
+                series: ["Primary", "Baseline"],
+                label: title,
+              },
+            });
+      await wrapper.vm.$nextTick();
+      const observedEl =
+        kind === "core"
+          ? wrapper.find("figure.j3-chart").element
+          : wrapper.find(".j3-plot").element;
+      const dragSurface =
+        kind === "core"
+          ? wrapper.find("svg.j3-point").element
+          : wrapper.find('.j3-plot-body[role="slider"]').element;
+      return { wrapper, observedEl, dragSurface };
+    };
+
     vi.stubGlobal("ResizeObserver", InitialRO);
     try {
-      // (a) Ancestor CSS transform (scale(0.9)): getBoundingClientRect returns 0.9 * contentRect while clientWidth matches contentRect;
-      //     initial ResizeObserver delivery during drag MUST NOT cancel the drag.
-      const transformed = mount(J3Chart, {
-        props: { items: [14, 27], type: "bar", label: "Transformed ancestor RO bar" },
-      });
-      await transformed.vm.$nextTick();
-      const figure1 = transformed.find("figure.j3-chart").element;
-      const svg1 = transformed.find("svg.j3-point");
-      mockObservedBox(figure1, 560, 160, 0.9);
-      vi.spyOn(svg1.element, "getBoundingClientRect").mockReturnValue({
-        left: 0, top: 0, width: 504, height: 144, right: 504, bottom: 144, x: 0, y: 0, toJSON: () => ({}),
-      });
-      svg1.element.dispatchEvent(new PointerEvent("pointerdown", { button: 0, pointerId: 51, clientX: 120, clientY: 80, bubbles: true }));
-      triggerResize(figure1, 560, 160);
-      await transformed.vm.$nextTick();
-      svg1.element.dispatchEvent(new PointerEvent("pointerup", { button: 0, pointerId: 51, clientX: 120, clientY: 80, bubbles: true }));
-      expect(transformed.emitted("select")).toHaveLength(1);
-      transformed.unmount();
+      let nextPointerId = 51;
+      for (const kind of ["core", "multi-line"] as const) {
+        // 1. Unchanged first ResizeObserver delivery (under scale(0.9) transform where bcr != contentRect) MUST NOT cancel drag.
+        {
+          const { wrapper, observedEl, dragSurface } = await mountDragSubject(kind, `${kind} unchanged first RO`);
+          mockObservedBox(observedEl, 560, 160, 0.9);
+          vi.spyOn(dragSurface, "getBoundingClientRect").mockReturnValue({
+            left: 0, top: 0, width: 504, height: 144, right: 504, bottom: 144, x: 0, y: 0, toJSON: () => ({}),
+          });
+          const pid = nextPointerId++;
+          dragSurface.dispatchEvent(new PointerEvent("pointerdown", { button: 0, pointerId: pid, clientX: 120, clientY: 80, bubbles: true }));
+          triggerResize(observedEl, 560, 160);
+          await wrapper.vm.$nextTick();
+          dragSurface.dispatchEvent(new PointerEvent("pointerup", { button: 0, pointerId: pid, clientX: 120, clientY: 80, bubbles: true }));
+          expect(wrapper.emitted("select"), `${kind} unchanged first RO`).toHaveLength(1);
+          wrapper.unmount();
+        }
 
-      // (b) Subsequent genuine ResizeObserver size change (560 -> 560.3) during drag DOES cancel the drag.
-      const changed = mount(J3Chart, {
-        props: { items: [14, 27], type: "bar", label: "Subsequent changed RO bar" },
-      });
-      await changed.vm.$nextTick();
-      const figure2 = changed.find("figure.j3-chart").element;
-      const svg2 = changed.find("svg.j3-point");
-      mockObservedBox(figure2, 560, 160, 0.9);
-      vi.spyOn(svg2.element, "getBoundingClientRect").mockReturnValue({
-        left: 0, top: 0, width: 504, height: 144, right: 504, bottom: 144, x: 0, y: 0, toJSON: () => ({}),
-      });
-      triggerResize(figure2, 560, 160);
-      await changed.vm.$nextTick();
-      svg2.element.dispatchEvent(new PointerEvent("pointerdown", { button: 0, pointerId: 52, clientX: 120, clientY: 80, bubbles: true }));
-      triggerResize(figure2, 560.3, 160);
-      await changed.vm.$nextTick();
-      svg2.element.dispatchEvent(new PointerEvent("pointerup", { button: 0, pointerId: 52, clientX: 120, clientY: 80, bubbles: true }));
-      svg2.element.dispatchEvent(new MouseEvent("click", { clientX: 120, clientY: 80, bubbles: true }));
-      expect(changed.emitted("select")).toBeUndefined();
-      changed.unmount();
+        // 2. Real 560 -> 590 layout change arriving on the FIRST ResizeObserver delivery DOES cancel drag.
+        {
+          const { wrapper, observedEl, dragSurface } = await mountDragSubject(kind, `${kind} changed first RO`);
+          mockObservedBox(observedEl, 560, 160, 0.9);
+          vi.spyOn(dragSurface, "getBoundingClientRect").mockReturnValue({
+            left: 0, top: 0, width: 504, height: 144, right: 504, bottom: 144, x: 0, y: 0, toJSON: () => ({}),
+          });
+          const pid = nextPointerId++;
+          dragSurface.dispatchEvent(new PointerEvent("pointerdown", { button: 0, pointerId: pid, clientX: 120, clientY: 80, bubbles: true }));
+          mockObservedBox(observedEl, 590, 160, 0.9);
+          triggerResize(observedEl, 590, 160);
+          await wrapper.vm.$nextTick();
+          dragSurface.dispatchEvent(new PointerEvent("pointerup", { button: 0, pointerId: pid, clientX: 120, clientY: 80, bubbles: true }));
+          dragSurface.dispatchEvent(new MouseEvent("click", { clientX: 120, clientY: 80, bubbles: true }));
+          expect(wrapper.emitted("select"), `${kind} 560->590 first RO cancels`).toBeUndefined();
+          wrapper.unmount();
+        }
 
-      // (c) Pre-press layout change delivered after pointerdown (500 -> 560 before press, live clientWidth is 560) does NOT falsely cancel drag,
-      //     while a subsequent genuine mid-drag change (560 -> 590) DOES cancel.
-      const prePress = mount(J3Chart, {
-        props: { items: [14, 27], type: "bar", label: "Pre-press layout change RO bar" },
-      });
-      await prePress.vm.$nextTick();
-      const figure3 = prePress.find("figure.j3-chart").element;
-      const svg3 = prePress.find("svg.j3-point");
-      mockObservedBox(figure3, 500, 160, 1);
-      triggerResize(figure3, 500, 160);
-      await prePress.vm.$nextTick();
-      // Layout changes to 560 BEFORE pointerdown, but RO hasn't delivered 560 yet
-      mockObservedBox(figure3, 560, 160, 1);
-      vi.spyOn(svg3.element, "getBoundingClientRect").mockReturnValue({
-        left: 0, top: 0, width: 560, height: 160, right: 560, bottom: 160, x: 0, y: 0, toJSON: () => ({}),
-      });
-      svg3.element.dispatchEvent(new PointerEvent("pointerdown", { button: 0, pointerId: 53, clientX: 120, clientY: 80, bubbles: true }));
-      // Delayed pre-press RO delivery arrives with 560 (matches live press-time baseline)
-      triggerResize(figure3, 560, 160);
-      await prePress.vm.$nextTick();
-      svg3.element.dispatchEvent(new PointerEvent("pointerup", { button: 0, pointerId: 53, clientX: 120, clientY: 80, bubbles: true }));
-      expect(prePress.emitted("select")).toHaveLength(1);
-      prePress.unmount();
+        // 3. Real fractional 559.7 -> 560 subsequent resize (same rounded clientWidth=560) DOES cancel drag.
+        {
+          const { wrapper, observedEl, dragSurface } = await mountDragSubject(kind, `${kind} fractional 559.7->560`);
+          mockObservedBox(observedEl, 559.7, 160, 0.9);
+          vi.spyOn(dragSurface, "getBoundingClientRect").mockReturnValue({
+            left: 0, top: 0, width: 559.7 * 0.9, height: 144, right: 559.7 * 0.9, bottom: 144, x: 0, y: 0, toJSON: () => ({}),
+          });
+          triggerResize(observedEl, 559.7, 160);
+          await wrapper.vm.$nextTick();
+          const pid = nextPointerId++;
+          dragSurface.dispatchEvent(new PointerEvent("pointerdown", { button: 0, pointerId: pid, clientX: 120, clientY: 80, bubbles: true }));
+          mockObservedBox(observedEl, 560, 160, 0.9);
+          triggerResize(observedEl, 560, 160);
+          await wrapper.vm.$nextTick();
+          dragSurface.dispatchEvent(new PointerEvent("pointerup", { button: 0, pointerId: pid, clientX: 120, clientY: 80, bubbles: true }));
+          dragSurface.dispatchEvent(new MouseEvent("click", { clientX: 120, clientY: 80, bubbles: true }));
+          expect(wrapper.emitted("select"), `${kind} fractional 559.7->560 cancels`).toBeUndefined();
+          wrapper.unmount();
+        }
+
+        // 4. Late-delivered 560.3px pre-press layout (500 -> 560.3 before press; live box already 560.3px) MUST NOT cancel drag.
+        {
+          const { wrapper, observedEl, dragSurface } = await mountDragSubject(kind, `${kind} late pre-press 560.3`);
+          mockObservedBox(observedEl, 500, 160, 0.9);
+          triggerResize(observedEl, 500, 160);
+          await wrapper.vm.$nextTick();
+          mockObservedBox(observedEl, 560.3, 160, 0.9);
+          vi.spyOn(dragSurface, "getBoundingClientRect").mockReturnValue({
+            left: 0, top: 0, width: 560.3 * 0.9, height: 144, right: 560.3 * 0.9, bottom: 144, x: 0, y: 0, toJSON: () => ({}),
+          });
+          const pid = nextPointerId++;
+          dragSurface.dispatchEvent(new PointerEvent("pointerdown", { button: 0, pointerId: pid, clientX: 120, clientY: 80, bubbles: true }));
+          triggerResize(observedEl, 560.3, 160);
+          await wrapper.vm.$nextTick();
+          dragSurface.dispatchEvent(new PointerEvent("pointerup", { button: 0, pointerId: pid, clientX: 120, clientY: 80, bubbles: true }));
+          expect(wrapper.emitted("select"), `${kind} late pre-press 560.3 preserved`).toHaveLength(1);
+          wrapper.unmount();
+        }
+      }
     } finally {
       vi.stubGlobal("ResizeObserver", origRO);
     }
@@ -2717,7 +2758,7 @@ describe("J3Chart (C3-05)", () => {
 
   // --- Red-first regression tests for review a14 (a14.1 – a14.5) + formatCssFlexGrow ---
 
-  it("a14.1: keeps all rendered multi-line badges strictly inside a compact 170x44 SVG without overlap or below-viewport spill", () => {
+  it("a14.1 / a16.2: keeps all rendered multi-line badges strictly inside a compact 170x44 SVG without overlap and prioritizes one badge per series", () => {
     const sevenSeries = Array.from({ length: 7 }, (_, idx) => `Series ${idx + 1}`);
     const denseItems: J3ChartItem[] = Array.from({ length: 8 }, (_, period) => ({
       label: `P${period + 1}`,
@@ -2739,9 +2780,16 @@ describe("J3Chart (C3-05)", () => {
     const [, , svgW, svgH] = viewBox as [number, number, number, number];
 
     const badges = svg.findAll("text.j3-plot-series-badge");
-    expect(badges.length).toBeGreaterThan(0);
+    expect(badges.length).toBeGreaterThanOrEqual(7);
     // 56 badges cannot all fit collision-free inside 170x44; excess badges are omitted rather than spilled outside
     expect(badges.length).toBeLessThan(56);
+
+    // Every series (all 7 distinct series) receives at least 1 in-bounds badge before earlier series claim extra slots (a16.2)
+    const seriesWithBadges = new Set(badges.map((el) => Number(el.attributes("data-series"))));
+    expect(seriesWithBadges.size).toBe(7);
+    for (let s = 0; s < 7; s++) {
+      expect(seriesWithBadges.has(s), `series ${s + 1} has at least one on-plot badge`).toBe(true);
+    }
 
     const boxes = badges.map((el) => {
       const label = el.text();
@@ -2823,12 +2871,15 @@ describe("J3Chart (C3-05)", () => {
     expect(formatCssFlexGrow(0)).toBe("0");
     expect(formatCssFlexGrow(Number.NaN)).toBe("0");
 
-    // Focused treemap row expands cleanly without inflating unfocused proportional rows
+    // Focused treemap row expands vertically while staying horizontally bounded (a14.4, a16.3)
     const focusWithinRule = css.match(/\.j3-treemap\s*>\s*\.j3-treemap-row:focus-within\s*\{[^}]*\}/)?.[0] ?? "";
     expect(focusWithinRule).toContain("min-height: min(2rem, 45%)");
-    expect(focusWithinRule).toContain("overflow: visible");
+    expect(focusWithinRule).toContain("overflow-x: hidden");
+    expect(focusWithinRule).toContain("overflow-y: visible");
     const btnFocusRule = css.match(/\.j3-treemap\s+button:focus-visible\s*\{[^}]*\}/)?.[0] ?? "";
     expect(btnFocusRule).toContain("min-height: min(2rem, 100%)");
+    expect(btnFocusRule).toContain("max-width: 100%");
+    expect(btnFocusRule).not.toContain("min(6rem, 45%)");
 
     // Stacked, grouped, and multi-line badges all emit font-size="11" (never "9")
     const tenSeries = Array.from({ length: 10 }, (_, idx) => `S${idx + 1}`);
@@ -2843,6 +2894,48 @@ describe("J3Chart (C3-05)", () => {
         expect(badge.attributes("font-size")).toBe("11");
       }
       w.unmount();
+    }
+  });
+
+  it("a16.4: accounts for 200% root rem text scaling and stroke width when bounding multi-line SVG badges inside 120x44", async () => {
+    const prevFontSize = document.documentElement.style.fontSize;
+    document.documentElement.style.fontSize = "32px";
+    try {
+      const tenSeries = Array.from({ length: 10 }, (_, idx) => `S${idx + 1}`);
+      const items: J3ChartItem[] = [
+        { label: "P1", bars: [null, null, null, null, null, null, null, null, null, 20] },
+        { label: "P2", bars: [null, null, null, null, null, null, null, null, null, 30] },
+      ];
+      const w = mount(J3Chart, {
+        props: {
+          items,
+          type: "multi-line",
+          series: tenSeries,
+          compact: true,
+          height: 44,
+          label: "Scaled 200% 10-series badge",
+        },
+      });
+      const host = w.find("figure.j3-chart").element;
+      Object.defineProperty(host, "clientWidth", { value: 120, configurable: true });
+      await w.vm.$nextTick();
+
+      const svg = w.find("svg.j3-plot-svg");
+      const badge10 = svg.find('text.j3-plot-series-badge[data-series="9"]');
+      expect(badge10.exists()).toBe(true);
+      expect(badge10.text()).toBe("10");
+
+      const [, , svgW, svgH] = (svg.attributes("viewBox") ?? "").split(/\s+/).map(Number) as [number, number, number, number];
+      const bx = Number(badge10.attributes("x"));
+      const by = Number(badge10.attributes("y"));
+      // At 200% root scale (22px badge font + 2.5px stroke), "10" needs >= 17.5 half-width and >= 17.5 half-height
+      expect(bx).toBeGreaterThanOrEqual(17);
+      expect(bx).toBeLessThanOrEqual(svgW - 17);
+      expect(by).toBeGreaterThanOrEqual(17);
+      expect(by).toBeLessThanOrEqual(svgH - 17);
+      w.unmount();
+    } finally {
+      document.documentElement.style.fontSize = prevFontSize;
     }
   });
 });

@@ -139,6 +139,31 @@ createApp(() =>
         items: [1_000_000, 1_000_000, 1, 0],
       }),
       h(J3Chart, {
+        id: "tm-compact-16",
+        label: "Compact 16-tile treemap",
+        type: "treemap",
+        compact: true,
+        height: 160,
+        items: Array.from({ length: 16 }, (_, idx) => ({
+          label: `T${idx + 1}`,
+          value: idx === 7 || idx === 15 ? 1 : (idx % 4) + 5,
+        })),
+      }),
+      h("div", { id: "chart-multiline-compact-120-wrap", style: "width: 120px" }, [
+        h(J3Chart, {
+          id: "chart-multiline-compact-120",
+          label: "Compact 120px 10-series multi-line",
+          type: "multi-line",
+          compact: true,
+          height: 44,
+          series: Array.from({ length: 10 }, (_, idx) => `S${idx + 1}`),
+          items: [
+            { label: "P1", bars: [10, null, null, null, 18, null, null, null, null, 24] },
+            { label: "P2", bars: [14, null, null, null, 22, null, null, null, null, 30] },
+          ],
+        }),
+      ]),
+      h(J3Chart, {
         id: "chart-hbar",
         label: "Aging",
         type: "hbar",

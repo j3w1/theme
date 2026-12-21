@@ -1220,6 +1220,20 @@ export function plotAxes(
   return { grid, x, y, step, left, right, bottom, top, cross };
 }
 
+export const BADGE_STROKE_WIDTH = 2.5;
+
+export function badgeBoxWidth(label: string, fontPx = 11): number {
+  const safeFont = Number.isFinite(fontPx) && fontPx > 0 ? Math.max(11, fontPx) : 11;
+  const scaledHalfW = (label.length * safeFont * 0.68) / 2 + BADGE_STROKE_WIDTH;
+  return Math.max(18, label.length * 8 + 8, Math.ceil(scaledHalfW * 2));
+}
+
+export function badgeBoxHeight(fontPx = 11): number {
+  const safeFont = Number.isFinite(fontPx) && fontPx > 0 ? Math.max(11, fontPx) : 11;
+  const scaledHalfH = safeFont * 0.72 + BADGE_STROKE_WIDTH / 2;
+  return Math.max(16, Math.ceil(scaledHalfH * 2));
+}
+
 export function drawSpecialSeries(
   p: {
     items: readonly J3ChartItem[];
@@ -1231,11 +1245,17 @@ export function drawSpecialSeries(
     series?: readonly J3ChartSeries[];
     patternId?: string;
     normalized?: NormalizedPlotData;
+    badgeFontPx?: number;
   },
   width: number,
   hot: number,
 ): VNode {
   const { items, type, height, compact, series = [], patternId = "j3-plot-pat" } = p;
+  const effectiveBadgeFontPx =
+    p.badgeFontPx !== undefined && Number.isFinite(p.badgeFontPx) && p.badgeFontPx > 0
+      ? Math.max(11, p.badgeFontPx)
+      : 11;
+  const badgeH = badgeBoxHeight(effectiveBadgeFontPx);
   const normalized = p.normalized ?? normalizePlotData({ items, type, series, unit: p.unit });
   const candle = type === "candlestick";
   const water = type === "waterfall";
@@ -1407,28 +1427,34 @@ export function drawSpecialSeries(
       );
     }
     if (withBadge) {
-      nodes.push(
-        h(
-          "text",
-          {
-            class: "j3-plot-series-badge",
-            x: bx + bw / 2,
-            y: by + bh / 2,
-            "text-anchor": "middle",
-            "dominant-baseline": "central",
-            "font-size": 11,
-            fill: "var(--color-v5-heading)",
-            stroke: "var(--color-v5-canvas)",
-            "stroke-width": 2.5,
-            "paint-order": "stroke",
-            "aria-hidden": "true",
-            "data-plot-index": i,
-            "data-series": seriesIndex,
-            "data-series-badge": String(seriesIndex + 1),
-          },
-          String(seriesIndex + 1),
-        ),
-      );
+      const badgeLabel = String(seriesIndex + 1);
+      const badgeW = badgeBoxWidth(badgeLabel, effectiveBadgeFontPx);
+      const halfW = badgeW / 2;
+      const halfH = badgeH / 2;
+      if (halfW * 2 <= safeWidth && halfH * 2 <= hgt) {
+        nodes.push(
+          h(
+            "text",
+            {
+              class: "j3-plot-series-badge",
+              x: bounded(bx + bw / 2, safeWidth - halfW, halfW),
+              y: bounded(by + bh / 2, hgt - halfH, halfH),
+              "text-anchor": "middle",
+              "dominant-baseline": "central",
+              "font-size": 11,
+              fill: "var(--color-v5-heading)",
+              stroke: "var(--color-v5-canvas)",
+              "stroke-width": BADGE_STROKE_WIDTH,
+              "paint-order": "stroke",
+              "aria-hidden": "true",
+              "data-plot-index": i,
+              "data-series": seriesIndex,
+              "data-series-badge": badgeLabel,
+            },
+            badgeLabel,
+          ),
+        );
+      }
     }
     return nodes;
   };
@@ -1481,11 +1507,11 @@ export function drawSpecialSeries(
       drawLine(j, seriesColor(j), showLineBadges);
     }
     if (pendingLineBadges.length) {
-      const badgeH = 16;
       const stepY = badgeH;
       const maxRings = 4;
       const minY = badgeH / 2;
       const maxY = hgt - badgeH / 2;
+      const offsetY = Math.max(12, Math.ceil(badgeH * 0.65));
       const placed: { x: number; y: number; w: number; h: number }[] = [];
       const collides = (bx: number, by: number, bw: number, bh: number): boolean => {
         for (let p = 0; p < placed.length; p++) {
@@ -1503,9 +1529,9 @@ export function drawSpecialSeries(
         if (minX > maxX || minY > maxY) return null;
         const stepX = Math.ceil(bw);
         const baseX = bounded(cx, maxX, minX);
-        const preferDown = cy - 12 < minY;
-        const primaryY = preferDown ? cy + 12 : cy - 12;
-        const secondaryY = preferDown ? cy - 12 : cy + 12;
+        const preferDown = cy - offsetY < minY;
+        const primaryY = preferDown ? cy + offsetY : cy - offsetY;
+        const secondaryY = preferDown ? cy - offsetY : cy + offsetY;
         const clampedBaseY = bounded(primaryY, maxY, minY);
         const dirY = preferDown ? 1 : -1;
         const canPlace = (tx: number, ty: number): boolean =>
@@ -1571,12 +1597,11 @@ export function drawSpecialSeries(
         return null;
       };
 
-      for (let k = 0; k < pendingLineBadges.length; k++) {
-        const entry = pendingLineBadges[k]!;
+      const placeBadge = (entry: { i: number; j: number; cx: number; cy: number }): boolean => {
         const label = String(entry.j + 1);
-        const bw = Math.max(18, label.length * 8 + 8);
+        const bw = badgeBoxWidth(label, effectiveBadgeFontPx);
         const slot = findSlot(entry.cx, entry.cy, bw);
-        if (!slot) continue;
+        if (!slot) return false;
         const [bx, by] = slot;
         placed.push({ x: bx, y: by, w: bw, h: badgeH });
         marks.push(
@@ -1591,7 +1616,7 @@ export function drawSpecialSeries(
               "font-size": 11,
               fill: "var(--color-v5-heading)",
               stroke: "var(--color-v5-canvas)",
-              "stroke-width": 2.5,
+              "stroke-width": BADGE_STROKE_WIDTH,
               "paint-order": "stroke",
               "aria-hidden": "true",
               "data-plot-index": entry.i,
@@ -1601,6 +1626,47 @@ export function drawSpecialSeries(
             label,
           ),
         );
+        return true;
+      };
+
+      const bySeries: { i: number; j: number; cx: number; cy: number }[][] = Array.from(
+        { length: seriesCount },
+        () => [],
+      );
+      for (let k = 0; k < pendingLineBadges.length; k++) {
+        const entry = pendingLineBadges[k]!;
+        bySeries[entry.j]?.push(entry);
+      }
+
+      // Pass 1: give every series one in-bounds collision-free badge first (preferring rightmost finite point).
+      const remainingBySeries: { i: number; j: number; cx: number; cy: number }[][] = Array.from(
+        { length: seriesCount },
+        () => [],
+      );
+      for (let j = 0; j < bySeries.length; j++) {
+        const list = bySeries[j]!;
+        let placedIdx = -1;
+        for (let idx = list.length - 1; idx >= 0; idx--) {
+          if (placeBadge(list[idx]!)) {
+            placedIdx = idx;
+            break;
+          }
+        }
+        for (let idx = 0; idx < list.length; idx++) {
+          if (idx !== placedIdx) remainingBySeries[j]!.push(list[idx]!);
+        }
+      }
+
+      // Pass 2: fill remaining collision-free in-bounds slots round-robin across series.
+      let maxRemaining = 0;
+      for (let j = 0; j < remainingBySeries.length; j++) {
+        if (remainingBySeries[j]!.length > maxRemaining) maxRemaining = remainingBySeries[j]!.length;
+      }
+      for (let round = 0; round < maxRemaining; round++) {
+        for (let j = 0; j < remainingBySeries.length; j++) {
+          const entry = remainingBySeries[j]![round];
+          if (entry) placeBadge(entry);
+        }
       }
     }
   } else {

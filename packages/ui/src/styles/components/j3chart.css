@@ -116,7 +116,7 @@
   .j3-plot-svg {
     display: block;
     width: 100%;
-    overflow: visible;
+    overflow: hidden;
   }
 
   .j3-plot-svg text {
@@ -329,6 +329,7 @@
     gap: var(--v5-size-space-4);
     height: 160px;
     min-width: 0;
+    overflow: hidden;
   }
 
   .j3-treemap > div,
@@ -347,8 +348,13 @@
 
   .j3-treemap > .j3-treemap-row:focus-within {
     min-height: min(2rem, 45%);
-    overflow: visible;
+    overflow-x: hidden;
+    overflow-y: visible;
     z-index: 2;
+  }
+
+  .j3-treemap > .j3-treemap-row:focus-within > button:not(:focus-visible) {
+    padding-inline: 0;
   }
 
   .j3-treemap button {
@@ -373,6 +379,10 @@
     outline: 0;
   }
 
+  .j3-chart--compact .j3-treemap button {
+    padding: var(--v5-size-space-2) var(--v5-size-space-4);
+  }
+
   @media (hover: hover) {
     .j3-treemap button:hover {
       color: var(--color-v5-heading);
@@ -383,7 +393,8 @@
     position: relative;
     z-index: 3;
     min-height: min(2rem, 100%);
-    min-width: min(6rem, 45%);
+    min-width: min(2rem, 45%);
+    max-width: 100%;
     color: var(--color-v5-heading);
     outline: var(--v5-size-hair) solid var(--color-v5-focus);
     outline-offset: -1px;

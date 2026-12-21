@@ -568,5 +568,127 @@ test(
         expect(focusedState.outlineWidth, `${id} row1 button ${expectedIdx} outlineWidth`).toBeGreaterThanOrEqual(1);
       }
     }
+
+    // 5. Narrow 170px 16-tile (8 buttons per row) compact treemap stays horizontally AND vertically bounded when Tab-focusing every tile including the 8th/last tile (a16.3)
+    const compactTm = root.locator("#tm-compact-16");
+    await expect(compactTm.locator(".j3-treemap")).toBeVisible();
+    const compactContainerBox = await compactTm.locator(".j3-treemap").boundingBox();
+    expect(compactContainerBox.width).toBeLessThanOrEqual(170.5);
+
+    const compactButtons = compactTm.locator(".j3-treemap button");
+    await expect(compactButtons).toHaveCount(16);
+    await compactButtons.first().focus();
+    await page.keyboard.press("Shift+Tab");
+
+    for (let idx = 0; idx < 16; idx++) {
+      await page.keyboard.press("Tab");
+      const tileState = await compactTm.evaluate((chartRoot, expectedIdx) => {
+        const container = chartRoot.querySelector(".j3-treemap").getBoundingClientRect();
+        const btns = [...chartRoot.querySelectorAll(".j3-treemap button")];
+        const target = btns[expectedIdx];
+        const rect = target.getBoundingClientRect();
+        const style = getComputedStyle(target);
+        return {
+          isFocused: document.activeElement === target,
+          left: rect.left,
+          right: rect.right,
+          top: rect.top,
+          bottom: rect.bottom,
+          width: rect.width,
+          height: rect.height,
+          containerLeft: container.left,
+          containerRight: container.right,
+          containerTop: container.top,
+          containerBottom: container.bottom,
+          outlineStyle: style.outlineStyle,
+          outlineWidth: parseFloat(style.outlineWidth),
+        };
+      }, idx);
+
+      expect(tileState.isFocused, `tm-compact-16 tile ${idx} focused`).toBe(true);
+      expect(tileState.left, `tm-compact-16 tile ${idx} left inside container`).toBeGreaterThanOrEqual(tileState.containerLeft - 0.5);
+      expect(tileState.right, `tm-compact-16 tile ${idx} right inside container`).toBeLessThanOrEqual(tileState.containerRight + 0.5);
+      expect(tileState.top, `tm-compact-16 tile ${idx} top inside container`).toBeGreaterThanOrEqual(tileState.containerTop - 0.5);
+      expect(tileState.bottom, `tm-compact-16 tile ${idx} bottom inside container`).toBeLessThanOrEqual(tileState.containerBottom + 0.5);
+      expect(tileState.height, `tm-compact-16 tile ${idx} height`).toBeGreaterThanOrEqual(20);
+      expect(tileState.width, `tm-compact-16 tile ${idx} width`).toBeGreaterThanOrEqual(20);
+      expect(tileState.outlineStyle, `tm-compact-16 tile ${idx} outlineStyle`).toBe("solid");
+      expect(tileState.outlineWidth, `tm-compact-16 tile ${idx} outlineWidth`).toBeGreaterThanOrEqual(1);
+    }
+  },
+);
+
+test(
+  "J3Chart multi-line SVG badges including two-digit '10' stay inside 120x44 bounds at 200% root text scale in Chromium (a16.4)",
+  verification({
+    component: "j3chart",
+    category: "reflow",
+    states: ["scale-200", "populated"],
+    variants: ["multi-line"],
+    note: "Chromium 200% root text scale verification on a 120x44 compact multi-line chart asserting that every rendered .j3-plot-series-badge (including two-digit '10') stays strictly inside the SVG bounding box including stroke width with zero pairwise badge overlap.",
+  }),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const root = await fixture(page);
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = "200%";
+    });
+    await page.waitForTimeout(100);
+
+    const chart = root.locator("#chart-multiline-compact-120");
+    await expect(chart.locator("svg.j3-plot-svg")).toBeVisible();
+
+    const report = await chart.evaluate((chartRoot) => {
+      const svg = chartRoot.querySelector("svg.j3-plot-svg");
+      const svgRect = svg.getBoundingClientRect();
+      const badges = [...svg.querySelectorAll("text.j3-plot-series-badge")].map((el) => {
+        const rect = el.getBoundingClientRect();
+        const cs = getComputedStyle(el);
+        const strokeHalf = (parseFloat(cs.strokeWidth) || parseFloat(el.getAttribute("stroke-width") || "0") || 0) / 2;
+        return {
+          text: el.textContent,
+          fontSize: parseFloat(cs.fontSize),
+          strokeHalf,
+          left: rect.left - strokeHalf,
+          right: rect.right + strokeHalf,
+          top: rect.top - strokeHalf,
+          bottom: rect.bottom + strokeHalf,
+        };
+      });
+      return {
+        svg: {
+          left: svgRect.left,
+          right: svgRect.right,
+          top: svgRect.top,
+          bottom: svgRect.bottom,
+          width: svgRect.width,
+          height: svgRect.height,
+        },
+        badges,
+      };
+    });
+
+    expect(report.svg.width).toBeLessThanOrEqual(120.5);
+    expect(report.svg.height).toBeLessThanOrEqual(44.5);
+    expect(report.badges.length).toBeGreaterThan(0);
+    expect(report.badges.some((b) => b.text === "10")).toBe(true);
+
+    for (const badge of report.badges) {
+      expect(badge.fontSize, `badge '${badge.text}' scales with 200% rem`).toBeGreaterThanOrEqual(21);
+      expect(badge.left, `badge '${badge.text}' left inside SVG`).toBeGreaterThanOrEqual(report.svg.left - 0.5);
+      expect(badge.right, `badge '${badge.text}' right inside SVG`).toBeLessThanOrEqual(report.svg.right + 0.5);
+      expect(badge.top, `badge '${badge.text}' top inside SVG`).toBeGreaterThanOrEqual(report.svg.top - 0.5);
+      expect(badge.bottom, `badge '${badge.text}' bottom inside SVG`).toBeLessThanOrEqual(report.svg.bottom + 0.5);
+    }
+
+    for (let a = 0; a < report.badges.length; a++) {
+      for (let b = a + 1; b < report.badges.length; b++) {
+        const ba = report.badges[a];
+        const bb = report.badges[b];
+        const overlaps =
+          ba.left < bb.right && bb.left < ba.right && ba.top < bb.bottom && bb.top < ba.bottom;
+        expect(overlaps, `badges '${ba.text}' and '${bb.text}' must not overlap`).toBe(false);
+      }
+    }
   },
 );
