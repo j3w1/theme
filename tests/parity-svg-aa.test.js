@@ -66,6 +66,28 @@ test("hosted parity counts only successful SVG checks as passed", async () => {
   assert.equal(summary.failed, 1);
 });
 
+// Hosted 50770055080, graph edge-hot at 412 px. A120 applies alongside the A124 dimensions.
+const endpointFill = {
+  part: "endpointBody", property: "background-color", v138: "rgb(20, 10, 10)", kit: "rgb(20, 8, 8)",
+};
+const a120 = { ...endpointFill, state: "edge-hot", ruling: "Analyst A120: map endpoint fill to color.v5.selected" };
+
+function checkMeasuredGeometry(args) {
+  const { capture } = args;
+  const rects = capture.rectDeltas;
+  assert.equal(probe(args).verdict.pass, true);
+  for (const changed of [undefined, [], rects.slice(1), [...rects, rects[0]],
+    [{ ...rects[0], delta: rects[0].delta + 0.001 }, ...rects.slice(1)]]) {
+    assert.equal(probe({ ...args, capture: { ...capture, rectDeltas: changed } }).verdict.pass, false);
+  }
+  const facts = { ...capture.facts, rectDifferences: ["edge"] };
+  assert.equal(probe({ ...args, capture: { ...capture, facts } }).verdict.pass, false);
+  if (capture.state === "edge-hot") {
+    const withoutFill = args.allow.filter(d => d.property !== "background-color");
+    assert.equal(probe({ ...args, allow: withoutFill }).verdict.pass, false);
+  }
+}
+
 test("A156 checks the full ruled array, including its part list", () => {
   const rectDeltas = [
     { part: "edge", property: "x", v138: 189.9140625, kit: 192.25, delta: 2.3359375 },
@@ -77,10 +99,13 @@ test("A156 checks the full ruled array, including its part list", () => {
   for (const touch of [false, true]) {
     const measured = rectDeltas.map(r => ({ ...r, v138: r.v138 - (touch ? 2 : 0), kit: r.kit - (touch ? 2 : 0) }));
     const testKey = "j3graph/edge-hot/w412" + (touch ? "-touch" : "") + "-dpr1-s1";
-    const capture = { facts, state: "edge-hot", profile: { ...profile, touch, scale: 1 }, rectDeltas: measured };
-    assert.equal(probe({ testKey, entry: { rectDeltas: measured }, capture }).verdict.pass, true);
+    const capture = { facts: { ...facts, valuesEqual: false }, differences: [endpointFill],
+      state: "edge-hot", profile: { ...profile, touch, scale: 1 }, rectDeltas: measured };
+    const allow = [a120];
+    checkMeasuredGeometry({ testKey, allow, entry: { rectDeltas: measured }, capture });
+    assert.equal(probe({ testKey, allow, entry: { rectDeltas: measured }, capture }).verdict.pass, true);
     const forged = measured.map(r => ({ ...r, delta: 3, kit: r.v138 + 3 }));
-    assert.equal(probe({ testKey, entry: { rectDeltas: forged }, capture: { ...capture, rectDeltas: forged } }).verdict.pass, false);
+    assert.equal(probe({ testKey, allow, entry: { rectDeltas: forged }, capture: { ...capture, rectDeltas: forged } }).verdict.pass, false);
   }
   for (const changed of [[], rectDeltas.slice(0, 1), [...rectDeltas, rectDeltas[0]],
     [rectDeltas[0], { ...rectDeltas[1], delta: 2.3359376 }]]) {
@@ -133,10 +158,16 @@ test("A156 admits exact A124 dimensions only when both evidence sources agree", 
   for (const state of ["default", "edge-hot"]) {
     const badge = state === "default";
     const record = { kit: { svgBoxes: [badge ? badgeBox : box] }, v138: { svgBoxes: [badge ? badgeBox : box] } };
-    const args = { testKey: "j3graph/" + state + "/w412-dpr1-s2", allow: dimensionAllow(state),
+    const args = { testKey: "j3graph/" + state + "/w412-dpr1-s2", allow: badge ? dimensionAllow(state) : [...dimensionAllow(state), a120],
       entry: badge ? { ...entry, selectors: [], badge: "Review" } : entry,
       kit: [0, 0, 0, 0], v138: [0, 0, 0, 0],
-      capture: { ...capture, state, record, profile: { ...profile, scale: 2 } } };
+      capture: { ...capture, state, record, profile: { ...profile, scale: 2 },
+        differences: badge ? dimensions : [...dimensions, endpointFill] } };
+    checkMeasuredGeometry(args);
+    const wrongWidth = { ...dimensions[0], kit: 60 };
+    const alteredAllow = [{ ...args.allow[0], kit: 60 }, ...args.allow.slice(1)];
+    const measured = { ...args.capture, differences: [wrongWidth, ...args.capture.differences.slice(1)] };
+    assert.equal(probe({ ...args, allow: alteredAllow, capture: measured }).verdict.pass, false);
     assert.equal(probe(args).verdict.pass, true);
     assert.equal(probe({ ...args, allow: args.allow.slice(1) }).verdict.pass, false);
   }
