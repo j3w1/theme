@@ -1426,6 +1426,85 @@ Import from `@j3w1/ui`.
 | `select` | `item: J3ChartItem, index: number, seriesIndex: number` |
 | `retry` | — |
 
+## J3Graph
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `nodes` | `readonly J3GraphNode[]` | No | — |
+| `links` | `readonly J3GraphLink[]` | No | — |
+| `groups` | `readonly J3GraphGroup[]` | No | — |
+| `legend` | `readonly J3GraphLegendItem[]` | No | — |
+| `modelValue` | `string \| number` | No | — |
+| `height` | `number` | No | `400` |
+| `label` | `string` | No | — |
+| `density` | `"default" \| "compact"` | No | `"default"` |
+| `layout` | `"auto" \| "fixed" \| J3GraphLayoutFn` | No | `"auto"` |
+| `highlight` | `readonly (string \| number)[]` | No | — |
+| `controls` | `boolean \| "external"` | No | `true` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `glyph` | `props: J3GraphSlotProps` |
+| `label` | `props: J3GraphSlotProps` |
+| `title` | `props: J3GraphSlotProps` |
+| `state` | `props: J3GraphSlotProps` |
+| `time` | `props: J3GraphSlotProps` |
+| `meta` | `props: J3GraphSlotProps` |
+| `counts` | `props: J3GraphSlotProps` |
+| `legend` | `props: J3GraphLegendSlotProps` |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `value: J3GraphNodeId` |
+| `select` | `node: J3GraphNode` |
+| `hover` | `nodeId: J3GraphNodeId \| null` |
+| `route-failed` | `linkIds: readonly (string \| number)[]` |
+| `layout-error` | `error: unknown` |
+
+| Method | Parameters | Returns |
+| --- | --- | --- |
+| `fit` | — | `void` |
+| `focus` | `index: number` | `void` |
+| `pulse` | `linkId: string \| number, options?: J3GraphPulseOptions` | `boolean` |
+| `zoomIn` | — | `void` |
+| `zoomOut` | — | `void` |
+
+## J3NodeChip
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | No | — |
+| `title` | `string` | No | — |
+| `role` | `string` | No | — |
+| `state` | `string` | No | — |
+| `time` | `string` | No | — |
+| `model` | `string` | No | — |
+| `meta` | `string` | No | — |
+| `counts` | `string \| number` | No | — |
+| `selected` | `boolean` | No | `false` |
+| `density` | `"default" \| "compact"` | No | `"default"` |
+| `color` | `J3GraphColorRole \| string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `glyph` | `props: J3NodeChipSlotProps` |
+| `label` | `props: J3NodeChipSlotProps` |
+| `title` | `props: J3NodeChipSlotProps` |
+| `state` | `props: J3NodeChipSlotProps` |
+| `time` | `props: J3NodeChipSlotProps` |
+| `meta` | `props: J3NodeChipSlotProps` |
+| `counts` | `props: J3NodeChipSlotProps` |
+
+| Event | Payload |
+| --- | --- |
+| `select` | — |
+
 ## J3PlatformMark
 
 Import from `@j3w1/ui`.

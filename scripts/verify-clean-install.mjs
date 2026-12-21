@@ -114,6 +114,8 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Banner: 10 * 1024, // measured 8870 B (+10 % = 9757 B, next KiB; composes J3Button and J3Icon)
   J3Toast: 13 * 1024, // measured 11210 B (+10 % = 12332 B, next KiB; composes J3Button, J3Icon, J3LoadingIndicator and J3Progress)
   J3Chart: 32 * 1024, // measured 29783 B (+10 % = 32762 B, next KiB; composes J3Button, J3Skeleton, J3EmptyState, J3ErrorState, plus normalized plot, overflow guards, legend swatches, badge collision avoidance, rotated/multi-pointer/per-pointer click isolation, RTL LTR direction lock, and wide-glyph axis bounds)
+  J3Graph: 26 * 1024, // measured 23328 B (+10 % = 25661 B, next KiB; composes J3Button, J3NodeChip, J3Status, rectilinear visibility-grid router, comet animation, pan/zoom/touch, and contrast-enforced region colours)
+  J3NodeChip: 13 * 1024, // measured 11235 B (+10 % = 12359 B, next KiB; composes J3Icon, J3Status, J3Tooltip, compact/default densities, and strict identity colour validation)
   // C5 components (C5 coordinator).
   J3PlatformMark: 33 * 1024, // measured 30444 B (+10 % = 33489 B, next KiB): includes the full v1.38 brand artwork register (brand-paths.json + reference outlines + platform stroke paths), A40 app-scoped brand registry, root SVG validator, and J3Icon grid fallback
   J3BarcodeLabel: 11 * 1024, // measured 9724 B (+10 % = 10697 B, next KiB): includes zero-dependency CODE128 auto encoder, pHYs PNG dpi writer, SVG recorder and local logo crop
@@ -638,6 +640,8 @@ export default defineConfig({
         <template #value="{ item }">{{ item.value }}</template>
       </J3DescriptionList>
       <J3Chart label="Daily orders" type="bar" :height="130" :items="[{ label: 'Mon', value: 14 }, { label: 'Tue', value: 27 }]" @select="(_item, index: number, seriesIndex: number) => index + seriesIndex" />
+      <J3Graph label="Review handoffs" :height="280" :nodes="[{ id: 'plan', label: 'Planner', state: 'working', x: 0, y: 0 }, { id: 'review', label: 'Verifier', state: 'review', x: 300, y: 0 }]" :links="[{ id: 'r1', from: 'plan', to: 'review', label: 'Review' }]" model-value="plan" @select="(node) => node.id" />
+      <J3NodeChip label="Verifier" role="Scout" model="Neon" state="review" density="compact" :selected="false" @select="() => undefined" />
     </J3Stack>
   </J3Provider>
 </template>
@@ -747,6 +751,7 @@ import type { J3TimelineItem, J3TimelineNodeState, J3TimelineProps, J3TimelineSl
 import type { J3BoardColumn, J3BoardEvents, J3BoardMovePayload, J3BoardProps, J3BoardTask } from "@j3w1/ui";
 import type { J3AlertProps, J3BannerProps, J3MessageEvents, J3MessageSlots, J3MessageState, J3MessageTone, J3ToastProps } from "@j3w1/ui";
 import type { J3ChartItem, J3ChartProps, J3ChartType } from "@j3w1/ui";
+import type { J3GraphDensity, J3GraphGroup, J3GraphLink, J3GraphMethods, J3GraphNode, J3GraphProps, J3NodeChipProps } from "@j3w1/ui";
 // C5 components: one import type statement each (C5 coordinator).
 import { registerMarks, type J3MarkInput, type J3PlatformMarkProps } from "@j3w1/ui";
 import type { J3BarcodeError, J3BarcodeLabelKind, J3BarcodeLabelMethods, J3BarcodeLabelProps, J3BarcodeLanguage, J3BarcodeSymbology } from "@j3w1/ui";
@@ -1063,6 +1068,17 @@ export const chartItem: J3ChartItem = { label: "Mon", value: 14, series: 0 };
 export const chartProps: J3ChartProps = { items: [chartItem], label: "Daily orders", type: chartType, height: 130, axis: true, track: false, loading: false };
 // @ts-expect-error J3Chart type is a closed list.
 export const badChartType: J3ChartProps = { type: "pie" };
+export const graphDensity: J3GraphDensity = "compact";
+export const graphNode: J3GraphNode = { id: "plan", label: "Planner", role: "Lead", model: "Opus", state: "working", x: 0, y: 0 };
+export const graphGroup: J3GraphGroup = { id: "lead", label: "Routing", nodes: ["plan"] };
+export const graphLink: J3GraphLink = { id: "r1", from: "plan", to: "review", label: "Review", pulse: true };
+export const graphProps: J3GraphProps = { nodes: [graphNode], groups: [graphGroup], links: [graphLink], label: "Review handoffs", height: 280, density: graphDensity, layout: "fixed", controls: "external" };
+export type GraphMethodsCheck = J3GraphMethods;
+// @ts-expect-error J3Graph density is default or compact only.
+export const badGraphDensity: J3GraphProps = { density: "spacious" };
+export const nodeChipProps: J3NodeChipProps = { label: "Verifier", role: "Scout", model: "Neon", state: "review", counts: "4 checks", selected: true, density: graphDensity, color: "accent" };
+// @ts-expect-error J3NodeChip density is default or compact only.
+export const badNodeChipDensity: J3NodeChipProps = { density: "wide" };
 // C5 components: props checks (C5 coordinator).
 export const platformMarkProps: J3PlatformMarkProps = { platform: "aliwangwang", name: "telegram", size: 20, brand: true, selectable: false };
 export const markInput: J3MarkInput = { svg: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/></svg>', color: "#ffa2a7" };

@@ -88,6 +88,8 @@ import J3Alert from "./components/J3Alert.vue";
 import J3Banner from "./components/J3Banner.vue";
 import J3Toast from "./components/J3Toast.vue";
 import J3Chart from "./components/J3Chart.vue";
+import J3Graph from "./components/J3Graph.vue";
+import J3NodeChip from "./components/J3NodeChip.vue";
 // C5 components: imports (C5 coordinator).
 import J3PlatformMark from "./components/J3PlatformMark.vue";
 import { ensureBrandRenderer, installAppMarksStore, registerMarks } from "./icons/brands";
@@ -247,6 +249,37 @@ export type {
   J3ChartValueObject,
   J3ChartValuesMode,
 } from "./components/J3Chart.vue";
+export { J3Graph };
+export type {
+  J3GraphColorRole,
+  J3GraphControls,
+  J3GraphDensity,
+  J3GraphEvents,
+  J3GraphGroup,
+  J3GraphLayout,
+  J3GraphLayoutFn,
+  J3GraphLayoutInput,
+  J3GraphLayoutPlacement,
+  J3GraphLayoutResult,
+  J3GraphLegendItem,
+  J3GraphLegendSlotProps,
+  J3GraphLink,
+  J3GraphMethods,
+  J3GraphNode,
+  J3GraphNodeId,
+  J3GraphProps,
+  J3GraphPulseKind,
+  J3GraphPulseOptions,
+  J3GraphSlotProps,
+  J3GraphSlots,
+} from "./components/J3Graph.vue";
+export { J3NodeChip };
+export type {
+  J3NodeChipEvents,
+  J3NodeChipProps,
+  J3NodeChipSlotProps,
+  J3NodeChipSlots,
+} from "./components/J3NodeChip.vue";
 // C5 components: one export statement each, with its types (C5 coordinator).
 export { J3PlatformMark, registerMarks };
 export type { J3MarkInput, J3PlatformMarkProps } from "./components/J3PlatformMark.vue";
@@ -398,6 +431,8 @@ export const components: {
   readonly J3Banner: typeof J3Banner;
   readonly J3Toast: typeof J3Toast;
   readonly J3Chart: typeof J3Chart;
+  readonly J3Graph: typeof J3Graph;
+  readonly J3NodeChip: typeof J3NodeChip;
   // C5 components (C5 coordinator).
   readonly J3PlatformMark: typeof J3PlatformMark;
   readonly J3BarcodeLabel: typeof J3BarcodeLabel;
@@ -481,6 +516,8 @@ export const components: {
   J3Banner,
   J3Toast,
   J3Chart,
+  J3Graph,
+  J3NodeChip,
   // C5 components (C5 coordinator).
   J3PlatformMark,
   J3BarcodeLabel,
@@ -589,6 +626,8 @@ declare module "vue" {
     J3Banner: typeof J3Banner;
     J3Toast: typeof J3Toast;
     J3Chart: typeof J3Chart;
+    J3Graph: typeof J3Graph;
+    J3NodeChip: typeof J3NodeChip;
     // C5 components (C5 coordinator).
     J3PlatformMark: typeof J3PlatformMark;
     J3BarcodeLabel: typeof J3BarcodeLabel;

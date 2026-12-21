@@ -57,6 +57,12 @@ import {
   CHART_RUNTIME_TOKENS,
   chartMetadata,
 } from "../../packages/ui/src/metadata/charts.ts";
+import {
+  GRAPH_RUNTIME_TOKENS,
+  NODE_CHIP_RUNTIME_TOKENS,
+  graphMetadata,
+  nodeChipMetadata,
+} from "../../packages/ui/src/metadata/graph.ts";
 // C5 components: metadata imports (C5 coordinator).
 import { platformMarkMetadata } from "../../packages/ui/src/metadata/marks.ts";
 import { barcodeMetadata } from "../../packages/ui/src/metadata/barcode.ts";
@@ -421,6 +427,16 @@ const records = [
     keyboard: "Tab reaches the View as table toggle button (a tertiary J3Button) and the interactive chart surface (role slider; a donut exposes role slider only when at least one drawable slice has a nonzero arc), or horizontal bar rows, treemap tiles, and enabled donut legend buttons (slices with zero rendered arc are disabled and skipped) on those variants; when the accessible data table overflows, its scroll region takes tabindex 0 and draws a 1 px solid v5 focus ring 2 px inside its edge. ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End step across plotted marks (or drawable donut slices), announcing each reading in the polite aria-live output; Enter and Space emit select for the active mark and Escape cancels an active drag or cursor. On keyboard focus the core chart and interactive donut SVG surfaces draw a 1 px solid v5 focus ring 2 px inside their edge, special-plot slider surfaces draw it 2 px outside, and hbar/treemap items draw it 1 px inside (Highlight under forced colours), never after a mouse press.",
     accessibility: "Renders one shared chart foundation with a warm-only series palette (no blue in chart series; optional item/series color overrides are restricted to approved v5 series role keys), non-colour SVG patterns on grouped/stacked/waterfall bars, distinct dash patterns and marker shapes (circle, square, diamond, triangle, triangle-down, cross) on multi-line series, and matching inline SVG legend swatches surviving forced colours (adding direct numeric series badges on plotted marks and legend entries—plus a compact visible series key on compact grouped, stacked and multi-line charts—whenever series exceed the unique base pattern or marker pool), tabular figures, missing-value dashes, wrapping gauge reading and detail lines below the SVG arc, optional forecast caps and utilization tracks, and a View as table toggle exposing variant-specific normalized series data (including OHLC columns for candlestick, Increase/Decrease/Total columns for waterfall, and single-reading gauge data) in an accessible data table. Loading delegates to J3Skeleton, error delegates to J3ErrorState with Retry forwarding retry, and empty data delegates to J3EmptyState. Compact charts omit the header and table toggle across both core and special chart types. On touch, tapping or dragging inspects marks with pointer capture, Escape cancels a drag and suppresses click selection, container resizes mid-drag cancel an active pointer drag without resetting keyboard focus position, and replacing, mutating, or reordering items or entering loading/error mid-drag cancels the active transaction. Selection follows the provider and defaults to on for content.",
   },
+  {
+    name: "J3Graph", ...graphMetadata,
+    keyboard: "Tab reaches the Zoom out, Zoom in and Fit to view toolbar buttons (when controls is true), each routed edge group (tabindex 0; focusing highlights the edge, its label pill border and connected endpoint chips), and the active node chip inside the graph plane (roving tabindex 0). ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End move focus through nodes in data order and pan off-screen nodes into view; Enter and Space select the focused node and emit update:modelValue and select; Escape clears edge hover or cancels an active pointer pan and restores the starting transform; pressing F inside an interactive graph fits the view. On keyboard focus, toolbar buttons draw J3Button's ring, routed edges draw a 1 px solid v5 focus ring 2 px outside with a focus-red pill border, and the active node chip draws a 1 px solid v5 focus ring 1 px inside its edge, never after a mouse press.",
+    accessibility: "Exposes the viewport as a named group (default \"Graph\") containing labelled region frames (supporting one level of parent nesting), an orthogonal visibility-grid SVG edge layer with 12 px frame clearance, 8 px rounded bends, distinct per-edge ports (>= 24 px apart on shared sides), 8 x 8 swept arrowheads at the end of a >= 16 px straight final segment, black label pills on the longest straight segment, and J3NodeChip cards. Each edge group carries role img and an accessible label naming its endpoints and label; missing-endpoint links are skipped safely and reported via route-failed, while cyclic and self-loop links route safely without zero-length or NaN paths. Live edges and one-shot pulse(id, options) animate a slow, small comet along the exact SVG path (110 px/s with an 850 ms pause); prefers-reduced-motion: reduce, a provider with motion reduce, or [data-j3-motion=\"reduce\"] stops all comet animation immediately, returns false from pulse(), and leaves live edges in v5 bright. Identity colours on nodes, regions, links and legend keys accept approved v5 role keys, strict single custom properties (var(--color-v5-...) or var(--j3-...)), or strictly validated app identity literals parsed in JavaScript with zero CSS injection; region frames meet 3:1 and labels 4.5:1 on black (lightening dark inputs and redirecting 5–50 degree hues to v5 rose). Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3NodeChip", ...nodeChipMetadata,
+    keyboard: "The node chip is a native button (one tab stop standalone, or roving tabindex 0 inside J3Graph). Enter and Space select the node and emit select. Standalone chips draw a 1 px solid v5 focus ring 2 px outside their edge on keyboard focus only (1 px inside inside J3Graph), never after a mouse press.",
+    accessibility: "Renders a native button with aria-pressed reflecting selected and a 1 px v5 line frame (v5 surface in default density, v5 raised in compact density; v5 accent border and hover/message-own fill with bold heading text when selected) pairing a leading decorative J3Icon (default grid), an optional 8 px circular identity colour dot (aria-hidden), bold heading title, secondary rose metadata/counts, timestamp and a J3Status chip so state never relies on colour alone. In compact density, lines truncate with ellipsis inside J3Graph and wrap cleanly standalone, while J3Tooltip opens on hover and keyboard focus showing truncated lines and full line text stays in the button's accessible name. Identity colours accept approved v5 role keys, strict single var(--color-v5-...) / var(--j3-...) references, or strictly validated app identity literals parsed purely in JavaScript: colours >= 3:1 on black colour both the 1 px frame and 8 px dot, while weaker colours keep the v5 line frame and lighten the 8 px dot to 3:1 on black. Selection follows the provider and defaults to on for content.",
+  },
   // C5 components (C5 coordinator).
   {
     name: "J3PlatformMark", ...platformMarkMetadata,
@@ -475,10 +491,14 @@ const twinPath = (id) => `exports/ui/components/${id}.md`;
 
 const EXTRA_CSS_SELECTORS = {
   J3Chart: /\.(?:j3-plot(?:-[\w-]+)?|j3-axis|j3-donut-key|j3-treemap(?:-[\w-]+)?|j3-hbar(?:-[\w-]+)?)(?=--|[^\w-]|$)/,
+  J3Graph: /\.j3-graph(?:-[\w-]+)?(?=--|[^\w-]|$)/,
+  J3NodeChip: /\.j3-node-chip(?:-[\w-]+)?(?=--|[^\w-]|$)/,
 };
 
 const RUNTIME_TOKENS = {
   J3Chart: CHART_RUNTIME_TOKENS,
+  J3Graph: GRAPH_RUNTIME_TOKENS,
+  J3NodeChip: NODE_CHIP_RUNTIME_TOKENS,
 };
 
 const tokensUsed = (css, name) => {

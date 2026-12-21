@@ -295,6 +295,16 @@ export const focusRings = {
     { part: "The interactive donut surface (role slider, when at least one drawable slice exists)", selector: 'figure.j3-chart--donut > svg.j3-point[role="slider"]', ring: { offset: -2 } },
     { part: "Each enabled donut legend item button (donut)", selector: ".j3-donut-key > .j3-button:not(:disabled)", ring: "J3Button" },
   ],
+  J3Graph: [
+    { part: "The Zoom out toolbar button (when controls is true)", selector: "button.j3-graph-zoom-out", ring: "J3Button" },
+    { part: "The Zoom in toolbar button (when controls is true)", selector: "button.j3-graph-zoom-in", ring: "J3Button" },
+    { part: "The Fit to view toolbar button (when controls is true)", selector: "button.j3-graph-fit", ring: "J3Button" },
+    { part: "Each routed edge group (tabindex 0; also highlights its label pill stroke)", selector: "g.j3-graph-edge-group", ring: { offset: 2 } },
+    { part: "The active node chip inside the graph plane (roving tabindex 0)", selector: 'button.j3-node-chip[tabindex="0"]', ring: { offset: -1 } },
+  ],
+  J3NodeChip: [
+    { part: "The standalone node chip button", selector: "button.j3-node-chip", ring: { offset: 2 } },
+  ],
   // C5 components (C5 coordinator).
   J3PlatformMark: [],
   J3BarcodeLabel: [],

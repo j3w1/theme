@@ -119,6 +119,12 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3Chart | A treemap tile (treemap) | 1 px solid v5 focus red, 1 px inside its edge |
 | J3Chart | The interactive donut surface (role slider, when at least one drawable slice exists) | 1 px solid v5 focus red, 2 px inside its edge |
 | J3Chart | Each enabled donut legend item button (donut) | J3Button's ring |
+| J3Graph | The Zoom out toolbar button (when controls is true) | J3Button's ring |
+| J3Graph | The Zoom in toolbar button (when controls is true) | J3Button's ring |
+| J3Graph | The Fit to view toolbar button (when controls is true) | J3Button's ring |
+| J3Graph | Each routed edge group (tabindex 0; also highlights its label pill stroke) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3Graph | The active node chip inside the graph plane (roving tabindex 0) | 1 px solid v5 focus red, 1 px inside its edge |
+| J3NodeChip | The standalone node chip button | 1 px solid v5 focus red, 2 px outside its edge |
 | J3PlatformMark | none | no focusable element of its own |
 | J3BarcodeLabel | none | no focusable element of its own |
 | J3Code | The active header tab (when tabs are provided) | 1 px solid v5 focus red, 3 px inside its edge |
