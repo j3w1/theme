@@ -565,7 +565,6 @@ defineExpose<J3CodeEditorMethods>({
     />
     <J3ScrollArea
       ref="scrollArea"
-      dir="ltr"
       :label="accessibleLabel"
       :both="!wrap"
       :selectable="selectable"

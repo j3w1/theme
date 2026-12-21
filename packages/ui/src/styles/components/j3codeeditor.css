@@ -83,6 +83,8 @@
   }
 
   .j3-code-editor .j3-code-editor-view {
+    direction: ltr;
+    unicode-bidi: isolate;
     min-width: 0;
     max-width: 100%;
     border: var(--v5-size-hair) solid var(--color-v5-edge);
