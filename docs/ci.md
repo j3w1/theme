@@ -247,7 +247,12 @@ A difference passes only when an allow-list entry names its ruling and pins exac
 description is refused otherwise:
 
 - a value entry has `part`, `property` and the exact `v138` and `kit` values, optionally scoped by `state`, `width`,
-  `dpr`, `scale` or `touch`;
+  `dpr`, `scale` or `touch`. Under Analyst ruling A131(b) (`#451`), `compareValues` / `valuesEqual` compares CSS sRGB
+  colours numerically on colour properties (`color`, `background-color`, `border-*-color`, `outline-color`) and
+  structured `box-shadow` colour slots, treating `rgb()`/`rgba()`/`color(srgb ...)`/`transparent` as equal only under
+  strict CSS Syntax 3 numbers/whitespace when every RGB channel matches after exact `1/255` rounding and alpha matches
+  exactly (any channel/alpha difference, out-of-gamut value, `background-image`, or unsupported colour space fails
+  closed to exact string comparison);
 - a pixel entry has `pixels`, a non-empty plain object (never `null`) mapping each profile name it rules on (such as
   `w1440-dpr1-s1`) to that profile's exact `v138Size` and `kitSize` and the kit crop's `kitSha256`, which every pin
   needs; v1.38's `v138Sha256`, the exact `changed` count and `maxChannelDelta` are optional extra pins. A pin on

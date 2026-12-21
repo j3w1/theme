@@ -5617,6 +5617,7 @@
         "--color-v5-money-out",
         "--color-v5-surface",
         "--color-v5-text",
+        "--j3-money-out-dec-mix",
         "--v5-size-hair",
         "--v5-size-space-2",
         "--v5-size-space-4",
@@ -8112,6 +8113,600 @@
       ],
       "docsUrl": "https://j3w1.github.io/theme/components/j3filterbar/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3filterbar.md"
+    },
+    {
+      "name": "J3FxRate",
+      "props": {
+        "base": {
+          "required": false,
+          "type": "string",
+          "default": "USD"
+        },
+        "quote": {
+          "required": false,
+          "type": "string",
+          "default": "CNY"
+        },
+        "rate": {
+          "required": false,
+          "type": "number",
+          "default": 7.2485
+        },
+        "bid": {
+          "required": false,
+          "type": "number"
+        },
+        "ask": {
+          "required": false,
+          "type": "number"
+        },
+        "changePct": {
+          "required": false,
+          "type": "number"
+        },
+        "sparkline": {
+          "required": false,
+          "type": "readonly number[]"
+        },
+        "asOf": {
+          "required": false,
+          "type": "string",
+          "default": "14:02"
+        },
+        "source": {
+          "required": false,
+          "type": "string",
+          "default": "Interbank mid"
+        },
+        "ageMinutes": {
+          "required": false,
+          "type": "number",
+          "default": 2
+        },
+        "stale": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "loading": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "empty": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "error": {
+          "required": false,
+          "type": "string"
+        },
+        "decimals": {
+          "required": false,
+          "type": "number",
+          "default": 4
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {},
+      "events": {
+        "retry": {
+          "payload": []
+        }
+      },
+      "methods": {},
+      "keyboard": "Live, stale, loading and empty quotes add no tab stop. In the error state, the Retry button delegates to J3ErrorState's primary J3Button and draws a 1 px solid v5 focus red ring 1 px outside its edge on keyboard focus only.",
+      "accessibility": "Renders a currency-pair quote card on v5 canvas with a 1 px v5 control frame, overlapping fixed-pixel J3CurrencyCoin marks (24 px), tabular exchange-rate figures following comma thousands and dot decimals (never spaces in thousands) with 0.72 em fractional digits mixed 75 % into canvas, an optional directional change pill built on J3Status (unsigned percentage plus arrow), an optional inline 84 x 26 px mini sparkline (ignoring sparse holes and non-finite entries), and a bid/ask spread row in basis points over a 1 px v5 hairline. Quotes older than 15 minutes (or stale true) switch to the v5 gold stale warning with a decorative warning glyph; rate updates announce politely via an aria-live region and flash 14 % money-in or money-out over v5 raised for 600 ms unless reduced motion is active. Non-positive or non-finite rates or empty true show the centred finance empty state (clearing any prior live-region announcement and previous-rate history); loading delegates to J3Skeleton and error delegates to J3ErrorState forwarding retry. Selection follows the provider and defaults to on for content.",
+      "purpose": "Quote a currency pair with bid/ask spread, change pill, sparkline, 600 ms flash and stale freshness warning.",
+      "usage": "Always pair the rate with its \"as of\" time and source. Quotes older than 15 minutes switch to the stale warning state automatically.",
+      "onPhones": "The change stays beside the pair. The source and time wrap below the pair name.",
+      "doAndDont": {
+        "do": [],
+        "dont": []
+      },
+      "states": [
+        "Live · fresh",
+        "Stale (> 15 min)",
+        "Loading",
+        "Empty",
+        "Error"
+      ],
+      "related": [
+        "j3fxconverter",
+        "j3assetrow",
+        "j3watchlist"
+      ],
+      "change": null,
+      "id": "j3fxrate",
+      "group": "Finance > Markets",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-canvas",
+        "--color-v5-control",
+        "--color-v5-data-rule",
+        "--color-v5-gold",
+        "--color-v5-hairline",
+        "--color-v5-heading",
+        "--color-v5-money-in",
+        "--color-v5-money-label",
+        "--color-v5-money-out",
+        "--color-v5-raised",
+        "--color-v5-subtle",
+        "--color-v5-text",
+        "--v5-size-gap",
+        "--v5-size-hair",
+        "--v5-size-space-10",
+        "--v5-size-space-12",
+        "--v5-size-space-2",
+        "--v5-size-space-4",
+        "--v5-size-space-6",
+        "--v5-size-space-8",
+        "--v5-type-font-caption",
+        "--v5-type-font-panel",
+        "--v5-type-font-ui",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3fxrate/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3fxrate.md"
+    },
+    {
+      "name": "J3FxConverter",
+      "props": {
+        "amount": {
+          "required": false,
+          "type": "number",
+          "default": 10000
+        },
+        "from": {
+          "required": false,
+          "type": "string",
+          "default": "USD"
+        },
+        "to": {
+          "required": false,
+          "type": "string",
+          "default": "CNY"
+        },
+        "rates": {
+          "required": false,
+          "type": "Readonly<Record<string, number>>"
+        },
+        "feePct": {
+          "required": false,
+          "type": "number",
+          "default": 0.25
+        },
+        "asOf": {
+          "required": false,
+          "type": "string",
+          "default": "14:02"
+        },
+        "source": {
+          "required": false,
+          "type": "string",
+          "default": "Desk quote"
+        },
+        "ageMinutes": {
+          "required": false,
+          "type": "number",
+          "default": 3
+        },
+        "stale": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "loading": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "error": {
+          "required": false,
+          "type": "string"
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {},
+      "events": {
+        "convert": {
+          "payload": [
+            "payload: J3FxConvertPayload"
+          ]
+        },
+        "update:amount": {
+          "payload": [
+            "value: number"
+          ]
+        },
+        "update:from": {
+          "payload": [
+            "value: string"
+          ]
+        },
+        "update:to": {
+          "payload": [
+            "value: string"
+          ]
+        },
+        "retry": {
+          "payload": []
+        }
+      },
+      "methods": {},
+      "keyboard": "Tab moves in source order across the send amount input (whose 1 px box border turns v5 focus red on any focus with no outline), the source currency J3Select trigger (1 px solid v5 focus red ring, 2 px outside its edge), the tertiary currency swap J3Button (J3Button's 1 px solid v5 focus red ring, 2 px outside its edge), the target currency J3Select trigger (1 px solid v5 focus red ring, 2 px outside its edge), and the primary convert or refresh J3Button (1 px solid v5 focus red ring, 1 px outside its edge), on keyboard focus only. Enter or Space activates the swap button, currency selectors, or conversion action; Escape closes an open currency selector.",
+      "accessibility": "Interactive currency converter card on v5 canvas with a 1 px v5 control frame, container-type inline-size, and live comma-grouped numeric input parsing that rejects signs, scientific notation, and invalid characters while enforcing a consistent maximum supported amount across initial props, edits, paste, and converted results without leaking NaN or Infinity. The source currency selector sits inside the amount box at 82 px width with its label visually hidden while keeping its full accessible name; the swap button carries a dynamic aria-label naming both currencies and exchanges source and target in place. Shows the live 4-decimal pair rate (resolving same-currency pairs to 1 and cross-currency pairs from positive finite direct or inverse rates in rates, or an em dash when no valid quote exists), quote freshness with v5 gold stale warning past 15 minutes, recipient output with fixed-pixel J3CurrencyCoin and card-size J3Money (or a polite status unavailable-result message—\"Amount out of range\" on input or converted-result overflow, or \"Quote unavailable\" on an invalid cross-currency quote—rather than substituting zero or rate 1), desk fee breakdown, and a primary Lock & convert (or Refresh quote when stale) button disabled whenever the amount is 0 or invalid, the input or converted result overflows the supported range, or the cross-currency quote is unavailable. Loading delegates to J3Skeleton and error delegates to J3ErrorState forwarding retry. Selection follows the provider and defaults to on for content.",
+      "purpose": "Convert between two currencies with a swap action, live rate freshness and desk fee breakdown.",
+      "usage": "Swap exchanges source and target currencies in place. Stale quotes prompt a refresh before locking the conversion.",
+      "onPhones": "Currency choices open in sheets. Swap keeps both amounts in the same column.",
+      "doAndDont": {
+        "do": [],
+        "dont": []
+      },
+      "states": [
+        "Ready",
+        "Stale quote",
+        "Loading",
+        "Error"
+      ],
+      "related": [
+        "j3fxrate",
+        "j3assetrow",
+        "j3watchlist"
+      ],
+      "change": null,
+      "id": "j3fxconverter",
+      "group": "Finance > Markets",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-canvas",
+        "--color-v5-control",
+        "--color-v5-edge",
+        "--color-v5-focus",
+        "--color-v5-gold",
+        "--color-v5-heading",
+        "--color-v5-subtle",
+        "--color-v5-text",
+        "--v5-motion-motion-ease",
+        "--v5-motion-motion-fast",
+        "--v5-size-gap",
+        "--v5-size-hair",
+        "--v5-size-space-10",
+        "--v5-size-space-12",
+        "--v5-size-space-2",
+        "--v5-size-space-4",
+        "--v5-size-space-6",
+        "--v5-size-space-8",
+        "--v5-type-font-caption",
+        "--v5-type-font-lead",
+        "--v5-type-font-panel",
+        "--v5-type-font-ui",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3fxconverter/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3fxconverter.md"
+    },
+    {
+      "name": "J3TimeRange",
+      "props": {
+        "modelValue": {
+          "required": false,
+          "type": "string | number",
+          "default": "1M"
+        },
+        "options": {
+          "required": false,
+          "type": "readonly J3SegmentedItem[]"
+        },
+        "label": {
+          "required": false,
+          "type": "string",
+          "default": "Time range"
+        },
+        "disabled": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {},
+      "events": {
+        "update:modelValue": {
+          "payload": [
+            "value: string | number"
+          ]
+        },
+        "custom": {
+          "payload": []
+        }
+      },
+      "methods": {},
+      "keyboard": "The group is one tab stop: the chosen period, else the first enabled period. ArrowLeft, ArrowRight, ArrowUp and ArrowDown move selection and focus together, wrapping at either end; Home and End choose the first and last enabled period. Disabled periods and disabled groups are skipped. Keyboard focus draws a 1 px solid v5 focus ring 1 px inside the period segment, never after a mouse press.",
+      "accessibility": "Compact segmented time-period radio group delegating to J3Segmented with standard finance defaults (1D, 7D, 1M, 3M, 6M, YTD, 1Y, All, Custom) or custom string, number, and option objects (supporting per-option disabled state, skipping sparse holes, and deduplicating options by value using the first-occurrence rule). Choosing Custom emits both update:modelValue and custom. Chosen period hover uses color.v5.on-hover and chosen press uses color.v5.on-press on both the sliding thumb and pre-thumb fallback; under forced-colors: active, enabled chosen periods force Highlight/HighlightText over hover, active, and selected states while disabled chosen periods render at full opacity in GrayText on Canvas with a 1 px GrayText border so disabled selection stays legible. Wraps into balanced rows on narrow widths and scrolls sideways on coarse pointers. Selection follows the provider and defaults to off for chrome.",
+      "purpose": "Switch a chart or ledger window across standard finance periods in one compact segmented row.",
+      "usage": "Use arrow keys to move across periods. Selected chips take the wine fill without moving neighbours.",
+      "onPhones": "Period options wrap below the heading on narrow cards.",
+      "doAndDont": {
+        "do": [],
+        "dont": []
+      },
+      "states": [
+        "Selected · 1M",
+        "Custom selected",
+        "Disabled (38%)"
+      ],
+      "related": [
+        "j3fxrate",
+        "j3fxconverter",
+        "j3assetrow"
+      ],
+      "change": null,
+      "id": "j3timerange",
+      "group": "Finance > Markets",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-bright",
+        "--color-v5-canvas",
+        "--color-v5-focus",
+        "--color-v5-heading",
+        "--color-v5-muted",
+        "--color-v5-on-hover",
+        "--color-v5-on-press",
+        "--color-v5-select",
+        "--color-v5-selected",
+        "--color-v5-structure",
+        "--color-v5-text",
+        "--v5-motion-motion-ease",
+        "--v5-motion-regular",
+        "--v5-size-control-height",
+        "--v5-size-hair",
+        "--v5-size-space-8",
+        "--v5-state-disabled-opacity",
+        "--v5-type-font-panel",
+        "--v5-type-font-ui",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3timerange/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3timerange.md"
+    },
+    {
+      "name": "J3Ledger",
+      "props": {
+        "items": {
+          "required": false,
+          "type": "readonly J3LedgerItem[]"
+        },
+        "currency": {
+          "required": false,
+          "type": "string",
+          "default": "USD"
+        },
+        "grouped": {
+          "required": false,
+          "type": "boolean",
+          "default": true
+        },
+        "label": {
+          "required": false,
+          "type": "string",
+          "default": "Ledger movements"
+        },
+        "height": {
+          "required": false,
+          "type": "number"
+        },
+        "loading": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "error": {
+          "required": false,
+          "type": "string"
+        },
+        "empty": {
+          "required": false,
+          "type": "string"
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {},
+      "events": {
+        "select": {
+          "payload": [
+            "row: J3LedgerItem"
+          ]
+        },
+        "evidence": {
+          "payload": [
+            "row: J3LedgerItem"
+          ]
+        },
+        "retry": {
+          "payload": []
+        }
+      },
+      "methods": {},
+      "keyboard": "Each movement row wrapper is a non-focusable listitem; interactive rows expose a named native select button (button.j3-ledger-select) with a 1 px solid v5 focus ring 2 px inside its edge that emits select on Enter or Space. Evidence links sit independently in Tab order (never nested inside the select button) with a 24 x 24 px hit area and a 1 px solid v5 focus ring 2 px outside their edge, emitting evidence without triggering select. When height is set and the list overflows, the J3ScrollArea viewport is a tab stop with J3ScrollArea's 3 px inset focus ring and scroll-padding-top so sticky day headers never cover focused controls on Tab or Shift+Tab.",
+      "accessibility": "Renders a framed financial movement ledger with role list named by label (default \"Ledger movements\") and role listitem per movement. Grouped mode renders sticky day headers on color.v5.strip (D-060) with color.v5.data-rule dividers (D-073) and net day totals excluding declined rows; flat mode renders a single list. Pending and declined rows stay muted in color.v5.rose with neutral or disabled J3Money figures and explicit J3Status glyphs, never colour alone. Evidence links validate evidenceHref through row-url.ts, refusing unsafe schemes and network paths so refused URLs render a button with no href. Loading renders three avatar J3Skeleton blocks with aria-busy; error delegates to J3ErrorState with Retry; empty renders the centred finance zero-state with a color.v5.data-rule hairline. Below 550 px container width, amounts and status pills reflow cleanly under the body column. Selection follows the provider and defaults to on for content.",
+      "purpose": "Group financial movements by day with sticky day totals, circular kind icons, evidence links and J3Status pills.",
+      "usage": "Pending and declined movements stay neutral with their status glyph. Keep currency codes in the header or only on mixed-currency rows.",
+      "onPhones": "Scroll the ledger under its day headers. Amounts move below long party names.",
+      "doAndDont": {
+        "do": [],
+        "dont": []
+      },
+      "states": [
+        "Grouped by day",
+        "Loading",
+        "Empty",
+        "Error"
+      ],
+      "related": [
+        "j3reconcile",
+        "j3allocationsplit",
+        "j3cashflow"
+      ],
+      "change": null,
+      "id": "j3ledger",
+      "group": "Finance > Ledger",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-accent",
+        "--color-v5-canvas",
+        "--color-v5-control",
+        "--color-v5-data-rule",
+        "--color-v5-focus",
+        "--color-v5-hairline",
+        "--color-v5-heading",
+        "--color-v5-hover",
+        "--color-v5-money-label",
+        "--color-v5-rose",
+        "--color-v5-strip",
+        "--color-v5-subtle",
+        "--color-v5-text",
+        "--v5-motion-motion-ease",
+        "--v5-motion-motion-fast",
+        "--v5-size-control-height",
+        "--v5-size-gap",
+        "--v5-size-hair",
+        "--v5-size-link-icon-gap",
+        "--v5-size-panel-padding",
+        "--v5-size-space-10",
+        "--v5-size-space-12",
+        "--v5-size-space-16",
+        "--v5-size-space-2",
+        "--v5-size-space-20",
+        "--v5-size-space-4",
+        "--v5-size-space-6",
+        "--v5-size-space-8",
+        "--v5-type-font-caption",
+        "--v5-type-font-panel",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3ledger/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3ledger.md"
+    },
+    {
+      "name": "J3Reconcile",
+      "props": {
+        "left": {
+          "required": false,
+          "type": "J3ReconcileRecord | null"
+        },
+        "right": {
+          "required": false,
+          "type": "J3ReconcileRecord | null"
+        },
+        "state": {
+          "required": false,
+          "type": "\"matched\" | \"partial\" | \"awaiting\" | \"unmatched\"",
+          "default": "matched"
+        },
+        "note": {
+          "required": false,
+          "type": "string"
+        },
+        "loading": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "error": {
+          "required": false,
+          "type": "string"
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {},
+      "events": {
+        "confirm": {
+          "payload": []
+        },
+        "unlink": {
+          "payload": []
+        },
+        "resolve": {
+          "payload": []
+        },
+        "retry": {
+          "payload": []
+        }
+      },
+      "methods": {},
+      "keyboard": "Tab moves across the footer action buttons (Unlink, Resolve, Confirm match, Find match) in source order; Enter and Space activate the focused J3Button. Secondary and tertiary buttons draw J3Button's 2 px focus ring and primary buttons draw a 1 px focus ring.",
+      "accessibility": "Compares outgoing wire and counterpart receipt side cards in a three-column grid around a central status bridge that pairs explicit glyphs (✓ matched, ◐ partial, ○ awaiting, ✕ unmatched) with J3Status (role status) and signed variance J3Money when same-currency amounts differ, never relying on colour alone. Missing records render an explicit placeholder card. State-tinted link lines mix approved v5 roles against color.v5.canvas with zero literal colours; sibling rows separate with color.v5.data-rule (D-073) and the footer separates with color.v5.hairline (D-048). Loading renders a three-line J3Skeleton with aria-busy; error delegates to J3ErrorState with Retry; when both sides are absent, renders the centred finance empty state. Below 720 px viewport or 550 px container width, the two cards stack vertically around the status bridge. Selection follows the provider and defaults to on for content.",
+      "purpose": "Compare an outgoing wire and counterpart receipt side by side with a link line and explicit status glyph.",
+      "usage": "Never rely on colour alone: pair matched ✓, partial ◐, awaiting ○ and unmatched ✕ glyphs with clear variance figures.",
+      "onPhones": "The two records stack around their match state and variance.",
+      "doAndDont": {
+        "do": [],
+        "dont": []
+      },
+      "states": [
+        "Matched ✓",
+        "Partial ◐",
+        "Awaiting ○",
+        "Unmatched ✕",
+        "Loading",
+        "Error"
+      ],
+      "related": [
+        "j3ledger",
+        "j3allocationsplit",
+        "j3cashflow"
+      ],
+      "change": null,
+      "id": "j3reconcile",
+      "group": "Finance > Ledger",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-accent",
+        "--color-v5-canvas",
+        "--color-v5-control",
+        "--color-v5-data-rule",
+        "--color-v5-gold",
+        "--color-v5-hairline",
+        "--color-v5-heading",
+        "--color-v5-line",
+        "--color-v5-money-in",
+        "--color-v5-money-label",
+        "--color-v5-subtle",
+        "--color-v5-text",
+        "--v5-size-gap",
+        "--v5-size-hair",
+        "--v5-size-panel-padding",
+        "--v5-size-space-10",
+        "--v5-size-space-12",
+        "--v5-size-space-20",
+        "--v5-size-space-4",
+        "--v5-size-space-6",
+        "--v5-size-space-8",
+        "--v5-type-font-caption",
+        "--v5-type-font-panel",
+        "--v5-type-font-ui",
+        "--v5-type-leading-reading",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3reconcile/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3reconcile.md"
     },
     {
       "name": "J3PlatformMark",
