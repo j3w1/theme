@@ -121,21 +121,6 @@ if (scenario === "reduce") {
       loading: true,
       options: ["Study new"],
     })),
-    ...(["primary", "outline", "danger"] as const).map(variant => h("div", { style: "width:290px;padding:0", "data-narrow": variant },
-      h(J3SplitButton, {
-        id: `split-narrow-${variant}`,
-        label: "Synchronise every account, ledger and statement from the first day",
-        variant,
-        options: ["From a date"],
-      }))),
-    h("div", { style: "width:290px;padding:0", "data-narrow": "icon" },
-      h(J3SplitButton, {
-        id: "split-narrow-icon",
-        label: "Synchronise every account, ledger and statement from the first day",
-        icon: "rotate",
-        variant: "primary",
-        options: ["From a date"],
-      })),
     h("button", { id: "split-outside-btn", type: "button" }, "Outside"),
     h("output", { id: "split-log" }, clicks.value.join(",")),
   ])).mount(target);

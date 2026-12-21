@@ -29,25 +29,6 @@
     min-height: calc(var(--density-control-height, var(--v5-size-control-height)) - 2 * var(--v5-size-hair));
   }
 
-  /* The main half may shrink so a long label ellipsizes and the trigger stays inside a narrow container;
-     J3Button alone does not shrink, and v1.38 as built pushes the trigger past the frame. */
-  .j3-split-button > .j3-split-button-main {
-    flex: 0 1 auto;
-  }
-
-  /* The inline-flex label would make bare text an anonymous flex item, which never paints an ellipsis
-     and overflows from its centre; the text gets its own box that shrinks and clips from the end, and
-     a leading icon keeps its size. */
-  .j3-split-button > .j3-split-button-main > .j3-button-label > .j3-split-button-text {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .j3-split-button > .j3-split-button-main > .j3-button-label > :not(.j3-split-button-text) {
-    flex: none;
-  }
-
   /* v1.38 Chromium geometry: labelled danger main stays at control height (24 px compact);
      danger icon-only is 32x32 px; primary icon-only is 36x36 px; outline icon-only keeps 32x22 px
      because html:1329 outranks html:4946. */
