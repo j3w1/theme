@@ -88,6 +88,8 @@ import J3Alert from "./components/J3Alert.vue";
 import J3Banner from "./components/J3Banner.vue";
 import J3Toast from "./components/J3Toast.vue";
 import J3Chart from "./components/J3Chart.vue";
+import J3ListRow from "./components/J3ListRow.vue";
+import J3ActivityRow from "./components/J3ActivityRow.vue";
 import J3Table from "./components/J3Table.vue";
 import J3DataTable from "./components/J3DataTable.vue";
 import J3FilterBar from "./components/J3FilterBar.vue";
@@ -253,6 +255,10 @@ export type {
   J3ChartValueObject,
   J3ChartValuesMode,
 } from "./components/J3Chart.vue";
+export { J3ListRow };
+export type { J3ListRowEvents, J3ListRowProps, J3ListRowSlots } from "./components/J3ListRow.vue";
+export { J3ActivityRow };
+export type { J3ActivityRowEvents, J3ActivityRowProps, J3ActivityRowSlots } from "./components/J3ActivityRow.vue";
 export { J3Table };
 export type {
   J3TableAriaSort,
@@ -442,6 +448,8 @@ export const components: {
   readonly J3Banner: typeof J3Banner;
   readonly J3Toast: typeof J3Toast;
   readonly J3Chart: typeof J3Chart;
+  readonly J3ListRow: typeof J3ListRow;
+  readonly J3ActivityRow: typeof J3ActivityRow;
   readonly J3Table: typeof J3Table;
   readonly J3DataTable: typeof J3DataTable;
   readonly J3FilterBar: typeof J3FilterBar;
@@ -531,6 +539,8 @@ export const components: {
   J3Banner,
   J3Toast,
   J3Chart,
+  J3ListRow,
+  J3ActivityRow,
   J3Table,
   J3DataTable,
   J3FilterBar,
@@ -645,6 +655,8 @@ declare module "vue" {
     J3Banner: typeof J3Banner;
     J3Toast: typeof J3Toast;
     J3Chart: typeof J3Chart;
+    J3ListRow: typeof J3ListRow;
+    J3ActivityRow: typeof J3ActivityRow;
     J3Table: typeof J3Table;
     J3DataTable: typeof J3DataTable;
     J3FilterBar: typeof J3FilterBar;

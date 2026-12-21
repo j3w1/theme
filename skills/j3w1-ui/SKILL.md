@@ -78,6 +78,8 @@ Start with the [theme index](https://raw.githubusercontent.com/j3w1/theme/v4.0.0
 - [j3banner brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3banner.md)
 - [j3toast brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3toast.md)
 - [j3chart brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3chart.md)
+- [j3listrow brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3listrow.md)
+- [j3activityrow brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3activityrow.md)
 - [j3table brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3table.md)
 - [j3datatable brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3datatable.md)
 - [j3filterbar brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3filterbar.md)

@@ -119,6 +119,10 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3Chart | A treemap tile (treemap) | 1 px solid v5 focus red, 1 px inside its edge |
 | J3Chart | The interactive donut surface (role slider, when at least one drawable slice exists) | 1 px solid v5 focus red, 2 px inside its edge |
 | J3Chart | Each enabled donut legend item button (donut) | J3Button's ring |
+| J3ListRow | The row action overlay (when interactive, href, or activate is set) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3ListRow | The mobile actions toggle (coarse pointer, when actions slot is set) | J3Button's ring |
+| J3ActivityRow | The row action overlay (when interactive, href, or activate is set) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3ActivityRow | The mobile actions toggle (coarse pointer, when actions slot is set) | J3Button's ring |
 | J3Table | Its horizontal scroll area viewport, when columns overflow (tabindex 0) | J3ScrollArea's ring |
 | J3DataTable | The toolbar search input (when filterable without inline column filters) | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
 | J3DataTable | The Show numbers switch | 1 px solid v5 focus red, 2 px outside its edge |
