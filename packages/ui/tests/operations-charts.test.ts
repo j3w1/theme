@@ -680,3 +680,27 @@ describe("C3-11 operations charts SSR", () => {
     expect(html).not.toContain("NaN");
   });
 });
+
+describe("operations slider lifetime", () => {
+  it.each(["loading", "error", "empty", "table"])("discards the old reading after %s replaces the slider", async (state) => {
+    const plot = mount(J3Funnel, { props: { items: CARGO } });
+    const slider = plot.get('[role="slider"]');
+    await slider.trigger("focus");
+    await slider.trigger("keydown", { key: "End" });
+    expect(slider.attributes("aria-valuenow")).toBe(String(CARGO.length));
+    const toggle = () => plot.get(".j3-plot-toggle").trigger("click");
+    if (state === "table") await toggle();
+    else await plot.setProps(state === "empty" ? { items: [] } : state === "error" ? { error: "Unavailable" } : { loading: true });
+    expect(plot.find('[role="slider"]').exists()).toBe(false);
+    if (state === "table") await toggle();
+    else await plot.setProps({ items: CARGO.slice(0, 3), loading: false, error: undefined });
+    const fresh = plot.get('[role="slider"]');
+    expect(plot.find("output").exists()).toBe(false);
+    await plot.get('[data-plot-index="1"]').trigger("pointermove");
+    expect(fresh.attributes("aria-valuetext")).toContain("Confirmed");
+    await fresh.trigger("focus");
+    await fresh.trigger("keydown", { key: "Enter" });
+    expect(plot.emitted("select")).toEqual([[CARGO[1], 1]]);
+    plot.unmount();
+  });
+});

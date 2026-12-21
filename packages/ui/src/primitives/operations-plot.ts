@@ -245,6 +245,14 @@ export function useOperationsPlot(config: {
       "aria-valuemax": count,
       "aria-valuenow": activeIdx + 1,
       "aria-valuetext": describeRow(activeIdx),
+      // Replacing the plot with a table or state can remove focus without firing blur.
+      onVnodeBeforeUnmount: () => {
+        drag.cancel();
+        tracking = false;
+        suppressClick = false;
+        active.value = -1;
+        keyboardIndex.value = null;
+      },
       onFocus: () => keyboardStep(activeIdx),
       onBlur: () => {
         active.value = -1;

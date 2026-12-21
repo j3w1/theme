@@ -17,13 +17,6 @@ export type {
 
 const STATE_ORDER: readonly J3UptimeBarState[] = ["up", "degraded", "down", "unknown"];
 
-const STATE_COLORS: Readonly<Record<J3UptimeBarState, string>> = {
-  up: PLOT_SERIES_PALETTE[0],
-  degraded: PLOT_SERIES_PALETTE[2],
-  down: PLOT_SERIES_PALETTE[1],
-  unknown: "var(--color-v5-line)",
-};
-
 function normalizeState(raw: unknown): J3UptimeBarState {
   if (raw === "up" || raw === "degraded" || raw === "down" || raw === "unknown") return raw;
   return "unknown";
@@ -52,6 +45,12 @@ export default /* @__PURE__ */ defineComponent({
     retry: () => true,
   },
   setup(props, { emit, attrs }) {
+    const STATE_COLORS: Readonly<Record<J3UptimeBarState, string>> = {
+      up: PLOT_SERIES_PALETTE[0],
+      degraded: PLOT_SERIES_PALETTE[2],
+      down: PLOT_SERIES_PALETTE[1],
+      unknown: "var(--color-v5-line)",
+    };
     const plot = useOperationsPlot({
       componentName: "J3UptimeBar",
       defaultTitle: "Service history",
