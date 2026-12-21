@@ -7796,6 +7796,301 @@ Import from `@j3w1/ui`.
 
 - [J3Chart](https://j3w1.github.io/theme/components/j3chart/)
 
+# @j3w1/ui 5.0.0-alpha.0 — J3StackBar
+
+Theme 5.0.0-alpha.0 · Charts > Comparisons
+
+[Documentation](https://j3w1.github.io/theme/components/j3stackbar/)
+
+Compare parts against one known total in a narrow space.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { J3Stack, J3StackBar, type J3StackBarItem } from "@j3w1/ui";
+
+const capacity: J3StackBarItem[] = [
+  { label: "Photos", value: 48 },
+  { label: "Logs", value: 26 },
+  { label: "Cache", value: 16 },
+  { label: "Free", value: 10 },
+];
+</script>
+
+<template>
+  <J3Stack>
+    <J3StackBar label="Capacity" :items="capacity" :max="100" />
+    <J3StackBar label="Capacity" :items="[]" empty="No allocation yet" />
+  </J3Stack>
+</template>
+```
+
+## Usage
+
+Name each part and give it a value. Use the legend buttons to inspect a segment independently of its colour.
+
+### Do and don't
+
+- Do: Keep to 2–5 segments ordered largest or semantic first (red → rose → mint).
+- Don't: Don’t split a single bar into 12 tiny unreadable slivers.
+
+### On phones
+
+Tap the labelled key to inspect a category without aiming at a thin segment.
+
+## States
+
+- Populated
+- Empty
+
+## Keyboard
+
+When populated, Tab reaches each legend segment button (a tertiary J3Button) in source order; Enter and Space emit select with that segment's item. Each legend button draws J3Button's 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only, never after a mouse press. Empty and loading states add no tab stops.
+
+## Accessibility
+
+Compares parts against one total in a 14 px bar on v5 raised with 4 px gaps and 3 px corners, using the warm-only chart series palette (no blue in chart series; optional item color overrides are restricted to approved v5 series role keys) and exposing role img with an aria-label summarizing every segment. Each segment is paired with a labelled tertiary J3Button in a wrapping legend cluster so inspection never depends on colour or aiming at thin bar segments, and the legend slot lets callers customise each entry. Under forced colours, each segment and legend dot keeps a CanvasText outline and distinct hatched pattern fills so segments stay distinguishable. When items are empty or total zero without a positive max, renders the resting 1 px v5 data-rule hairline track with a tabular "0" total in v5 money-label and a short caption (default "No allocation yet"), never a skeleton pill. loading delegates to a one-line J3Skeleton. Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+- Each legend segment button (populated): J3Button's ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `items` | `readonly J3StackBarItem[]` | No | — |
+| `label` | `string` | No | — |
+| `max` | `number` | No | — |
+| `empty` | `string` | No | — |
+| `loading` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `legend` | `props: J3StackBarLegendSlotProps` |
+
+| Event | Payload |
+| --- | --- |
+| `select` | `item: J3StackBarItem` |
+
+## Tokens
+
+- `--color-v5-accent`
+- `--color-v5-bright`
+- `--color-v5-data-rule`
+- `--color-v5-gold`
+- `--color-v5-green`
+- `--color-v5-heading`
+- `--color-v5-money-in`
+- `--color-v5-money-label`
+- `--color-v5-money-out`
+- `--color-v5-money-out-fill`
+- `--color-v5-muted`
+- `--color-v5-raised`
+- `--color-v5-rose`
+- `--color-v5-subtle`
+- `--color-v5-text`
+- `--color-v5-violet`
+- `--density-control-height`
+- `--font-weight-bold`
+- `--font-weight-regular`
+- `--v5-size-control-height`
+- `--v5-size-gap`
+- `--v5-size-hair`
+- `--v5-size-space-12`
+- `--v5-size-space-4`
+- `--v5-type-font-caption`
+- `--v5-type-font-panel`
+- `--v5-type-leading-reading`
+- `--v5-type-mono`
+
+## Related
+
+- J3Heatmap
+
+# @j3w1/ui 5.0.0-alpha.0 — J3Gauge
+
+Theme 5.0.0-alpha.0 · Charts > Status
+
+[Documentation](https://j3w1.github.io/theme/components/j3gauge/)
+
+Compare current usage against a cap or expected pace with a near-white limit marker.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { J3Gauge, J3Stack } from "@j3w1/ui";
+</script>
+
+<template>
+  <J3Stack>
+    <J3Gauge
+      label="Weekly compute quota"
+      caption="Resets Thu 04:00"
+      :value="73"
+      :max="100"
+      :marker="71"
+      marker-label="Now · day 5 of 7"
+      pace-warning="At this pace it runs out Wed 22:00"
+    />
+    <J3Gauge label="Export cap" caption="Limit reached" :value="100" :max="100" :marker="85" />
+  </J3Stack>
+</template>
+```
+
+## Usage
+
+Place label and reset caption on the left, the 6 px bar with its 2 px black-edged marker in the middle, and tabular figures on the right. Pass items to stack aligned meters.
+
+### On phones
+
+The bar moves below the label on narrow cards to keep the reading legible.
+
+## States
+
+- Under pace
+- At pace
+- Ahead of pace · gold ⚠
+- 100% · danger ✕
+
+## Keyboard
+
+The gauge adds no tab stop. It renders read-only meter rows with role meter.
+
+## Accessibility
+
+Displays one or more aligned usage meters in a three-column grid (label and optional caption, 6 px pill bar on v5 track with a 2 px near-white v5 heading limit marker edged in 1 px v5 canvas, and right-aligned tabular reading) that stacks the bar below the label and reading on narrow containers (440 px container or 520 px viewport). Each bar exposes role meter with aria-valuemin 0, aria-valuemax, aria-valuenow clamped to the valid range, aria-label and descriptive aria-valuetext naming usage and expected pace. Ahead-of-pace readings display a polite status banner (role status) with a gold ⚠ glyph and paceWarning text (default "Ahead of expected pace"), and 100 % readings switch the fill and value to v5 danger paired with a hidden ✕ prefix so status never relies on colour alone. Pass items to stack aligned meters, and forecast or marker to place the limit line with an optional markerLabel clamped inside the bar ends. Animations and width transitions stop under prefers-reduced-motion or a provider with motion reduce, and forced colours draw the track, fill and limit marker in system colours. Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+It adds no focusable element of its own, so it draws no focus ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `value` | `number \| null` | No | — |
+| `max` | `number` | No | `100` |
+| `label` | `string` | No | — |
+| `caption` | `string` | No | — |
+| `unit` | `string` | No | `"%"` |
+| `valueText` | `string` | No | — |
+| `forecast` | `number` | No | — |
+| `marker` | `number` | No | — |
+| `markerLabel` | `string` | No | — |
+| `paceWarning` | `string` | No | — |
+| `items` | `readonly J3GaugeItem[]` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+## Tokens
+
+- `--color-v5-accent`
+- `--color-v5-canvas`
+- `--color-v5-danger`
+- `--color-v5-gold`
+- `--color-v5-heading`
+- `--color-v5-subtle`
+- `--color-v5-text`
+- `--color-v5-track`
+- `--font-weight-bold`
+- `--v5-motion-motion-ease`
+- `--v5-motion-slow`
+- `--v5-size-space-10`
+- `--v5-size-space-16`
+- `--v5-size-space-2`
+- `--v5-size-space-20`
+- `--v5-size-space-6`
+- `--v5-type-font-caption`
+- `--v5-type-font-panel`
+- `--v5-type-leading-reading`
+- `--v5-type-mono`
+
+## Related
+
+- [J3Latency](https://j3w1.github.io/theme/components/j3latency/)
+- J3UptimeBar
+
+# @j3w1/ui 5.0.0-alpha.0 — J3Latency
+
+Theme 5.0.0-alpha.0 · Charts > Status
+
+[Documentation](https://j3w1.github.io/theme/components/j3latency/)
+
+Combine a current response time with recent samples.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { J3Latency } from "@j3w1/ui";
+</script>
+
+<template>
+  <J3Latency
+    label="Sync API"
+    :value="148"
+    :max="500"
+    :items="[122, 135, 181, 115, 152, 142, 148]"
+  />
+</template>
+```
+
+## Usage
+
+Values are milliseconds. Use a fixed scale when comparing several connections and name each endpoint.
+
+### On phones
+
+The value includes its unit. The meter adapts to the width of its panel.
+
+## States
+
+- The component has one state; the examples above show it.
+
+## Keyboard
+
+When items contains at least one finite sample, Tab reaches the compact sparkline slider surface (role slider), which supports ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home, End, Enter, Space and Escape and draws a 1 px solid v5 focus ring 2 px inside its edge on keyboard focus only, never after a mouse press. When items is absent or has no finite sample, the sparkline is omitted and the component adds no tab stop.
+
+## Accessibility
+
+Combines a J3Gauge millisecond meter (unit " ms", default max 500, default label "Latency") with an optional compact J3Chart sparkline labelled dynamically by sample count ("Last N samples", e.g. "Last 7 samples") in a wrapping flex container with 8 px gaps and 11.5 px UI typography. When items is absent or contains no finite sample, the sparkline is omitted so no empty or unfocusable chart region is exposed. Values include their ms unit, and the meter and sparkline adapt cleanly to narrow panels without horizontal overflow. Selection follows the provider, defaults to on for content, and forwards to both inner components.
+
+## Focus ring
+
+- The recent-samples sparkline surface (when items contains at least one finite sample): 1 px solid v5 focus red, 2 px inside its edge.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `value` | `number \| null` | No | — |
+| `label` | `string` | No | — |
+| `max` | `number` | No | `500` |
+| `items` | `readonly J3ChartItem[]` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+## Tokens
+
+- `--color-v5-text`
+- `--v5-size-gap`
+- `--v5-type-font-ui`
+- `--v5-type-leading-ui`
+- `--v5-type-mono`
+
+## Related
+
+- [J3Gauge](https://j3w1.github.io/theme/components/j3gauge/)
+- J3UptimeBar
+
 # @j3w1/ui 5.0.0-alpha.0 — J3Ledger
 
 Theme 5.0.0-alpha.0 · Finance > Ledger

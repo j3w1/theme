@@ -126,6 +126,9 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3ActivityRow | The row action overlay (when interactive, href, or activate is set) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3ActivityRow | The mobile actions toggle (coarse pointer, when actions slot is set) | J3Button's ring |
 | J3Sparkline | The interactive sparkline surface (role slider) | 1 px solid v5 focus red, 2 px inside its edge |
+| J3StackBar | Each legend segment button (populated) | J3Button's ring |
+| J3Gauge | none | no focusable element of its own |
+| J3Latency | The recent-samples sparkline surface (when items contains at least one finite sample) | 1 px solid v5 focus red, 2 px inside its edge |
 | J3Ledger | Its scroll area's viewport, when height is set and the list scrolls (tabindex 0) | J3ScrollArea's ring |
 | J3Ledger | Each movement row select button | 1 px solid v5 focus red, 2 px inside its edge |
 | J3Ledger | A movement's evidence link (when evidence is set) | 1 px solid v5 focus red, 2 px outside its edge |
