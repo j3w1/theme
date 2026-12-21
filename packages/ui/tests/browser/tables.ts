@@ -83,6 +83,7 @@ const windowedRows: J3TableRow[] = Array.from({ length: 10_000 }, (_, i) => ({
 }));
 const windowedSelected = ref<Array<string | number>>([]);
 const windowedSort = ref<J3TableSort | undefined>(undefined);
+const measuredTable = ref<InstanceType<typeof J3DataTable> | null>(null);
 
 const wideStickyColumns: J3TableColumn[] = [
   { key: "id", label: "Order" },
@@ -242,6 +243,31 @@ createApp(() =>
           sort: windowedSort.value,
           "onUpdate:selected": (next: Array<string | number>) => { windowedSelected.value = next; },
           "onUpdate:sort": (next: J3TableSort) => { windowedSort.value = next; },
+        }),
+      ]),
+      h("div", { id: "datatable-measured-host" }, [
+        h("button", { onClick: () => measuredTable.value?.scrollToIndex(5000, "end") }, "Show tall row"),
+        h("button", { onClick: () => { windowedSort.value = { key: "id", direction: "desc" }; } }, "Reverse orders"),
+        h(J3DataTable, {
+          ref: measuredTable,
+          label: "Mixed row heights",
+          columns: ["id"],
+          rows: windowedRows,
+          stack: true,
+          height: 360,
+          rowHeight: 36,
+        }, {
+          cell: ({ index, value }: { index: number; value: unknown }) => {
+            if (index === 0) return h("button", {
+              onKeydown: (event: KeyboardEvent) => {
+                if (event.key === "ArrowDown") event.preventDefault();
+              },
+            }, "First action");
+            if (index === 5000) return h("div", { style: "height: 200px; position: relative" }, [
+              h("button", { style: "position: absolute; top: 160px; left: 0" }, "Open"),
+            ]);
+            return String(value);
+          },
         }),
       ]),
       h("div", { id: "filterbar-host" }, [

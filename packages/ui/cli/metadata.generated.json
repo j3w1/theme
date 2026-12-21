@@ -1765,6 +1765,7 @@
     "j3-data-row",
     "j3-data-table",
     "j3-data-table--interactive",
+    "j3-data-table--windowed",
     "j3-data-table-bulk",
     "j3-data-table-bulk-count",
     "j3-data-table-filters",

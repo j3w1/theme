@@ -392,7 +392,7 @@ test("J3DataTable windows 10,000 rows with bounded DOM, sticky thead, logical ze
   category: "rendering",
   states: ["windowed-10000", "sticky-header", "selected-across-window", "keyboard-nav", "reflow"],
   variants: ["datatable-windowed"],
-  note: "Chromium A57 table-row windowing on a 10,000-row J3DataTable: bounded tbody tr count (< 80), sticky thead remaining visible during vertical scroll, updating aria-rowindex and logical zebra parity without flicker, selection preserved across top and row ~5,000, keyboard navigation (ArrowDown/PageDown/End/Home) and pinned focus across scroll, plus zero horizontal document overflow at 1440 px and 412 px. No manual screen reader claim.",
+  note: "Chromium A57 table-row windowing on a 10,000-row J3DataTable: bounded tbody tr count (< 80), sticky thead remaining visible during vertical scroll, updating aria-rowindex and logical zebra parity without flicker, selection preserved across top and row ~5,000, keyboard navigation (ArrowDown/ArrowUp/PageDown/PageUp/End/Home) and pinned focus across scroll, plus zero horizontal document overflow at 1440 px and 412 px. No manual screen reader claim.",
 }), async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   const root = await fixture(page);
@@ -497,6 +497,19 @@ test("J3DataTable windows 10,000 rows with bounded DOM, sticky thead, logical ze
   const row3 = table.locator('tbody tr.j3-data-table-row[data-row-index="3"]');
   await expect(row3.locator("button.j3-checkbox-control")).toBeFocused();
 
+  const initialEnd = await table.locator("tr[data-row-index]").last().evaluate((el) => Number(el.dataset.rowIndex));
+  const focusedIndex = () => table.locator("tbody tr:has(button.j3-checkbox-control:focus)")
+    .evaluate((el) => Number(el.dataset.rowIndex));
+  await page.keyboard.press("PageDown");
+  const firstPage = await focusedIndex();
+  expect(firstPage).toBeGreaterThan(3);
+  await page.keyboard.press("PageDown");
+  expect(await focusedIndex()).toBeGreaterThan(initialEnd);
+  await page.keyboard.press("PageUp");
+  expect(await focusedIndex()).toBe(firstPage);
+  await page.keyboard.press("ArrowUp");
+  expect(await focusedIndex()).toBe(firstPage - 1);
+
   await page.keyboard.press("End");
   const lastRow = table.locator('tbody tr.j3-data-table-row[data-row-index="9999"]');
   await expect(lastRow).toBeVisible();
@@ -524,5 +537,77 @@ test("J3DataTable windows 10,000 rows with bounded DOM, sticky thead, logical ze
     await page.setViewportSize({ width, height: 900 });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow, `windowed J3DataTable document overflow at ${width}px`).toBeLessThanOrEqual(0);
+  }
+});
+
+test("J3DataTable keeps focus visible on controlled sort and plain slot destinations", verification({
+  component: "j3datatable",
+  category: "rendering",
+  states: ["controlled-sort", "slot-navigation", "row-focus"],
+  variants: ["datatable-windowed"],
+  note: "Chromium keyboard and geometry checks with a cancelled slot key and a destination without a control. No screen reader verification.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const measured = root.locator("#datatable-measured-host");
+  const start = measured.getByRole("button", { name: "First action" });
+  await start.focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(start).toBeFocused();
+  await page.keyboard.press("End");
+  await expect(measured.locator('tr[data-row-index="9999"]')).toBeFocused();
+  await page.keyboard.press("Home");
+  await expect(start).toBeFocused();
+
+  const orders = root.locator("#datatable-windowed-host");
+  const check = orders.locator('tbody button[role="checkbox"][aria-label="W-00001"]');
+  await check.focus();
+  // A parent prop change must leave keyboard focus on the original order.
+  await measured.getByText("Reverse orders").evaluate((el) => el.click());
+  await expect(check).toBeFocused();
+  await expect(orders.locator('tr[data-row-index="9999"]')).toContainText("W-00001");
+  expect(await check.evaluate((el) => {
+    const view = el.closest(".j3-scroll-area-viewport");
+    const rect = el.getBoundingClientRect();
+    return rect.top >= view.querySelector("thead").getBoundingClientRect().bottom &&
+      rect.bottom <= view.getBoundingClientRect().bottom;
+  })).toBe(true);
+});
+
+test("J3DataTable measures tall slotted rows on desktop and stacked phones", verification({
+  component: "j3datatable",
+  category: "rendering",
+  states: ["end-alignment", "mixed-heights", "stacked"],
+  variants: ["datatable-windowed"],
+  note: "Chromium checks the actual 200 px slot and the action near its bottom against the sticky header and viewport. No physical device verification.",
+}), async ({ browser }) => {
+  for (const touch of [false, true]) {
+    const context = await browser.newContext({
+      viewport: { width: touch ? 412 : 1440, height: 900 }, hasTouch: touch, isMobile: touch,
+    });
+    try {
+      const page = await context.newPage();
+      const host = (await fixture(page)).locator("#datatable-measured-host");
+      await host.getByText("Show tall row").click();
+      const target = host.locator('tr[data-row-index="5000"]');
+      if (touch) await expect(target).toHaveCSS("display", "grid");
+      await expect(target.getByRole("button", { name: "Open" })).toBeVisible();
+      const metrics = await target.evaluate((row) => {
+        const view = row.closest(".j3-scroll-area-viewport");
+        const button = row.querySelector("button").getBoundingClientRect();
+        return {
+          height: row.getBoundingClientRect().height,
+          belowHeader: button.top >= view.querySelector("thead").getBoundingClientRect().bottom,
+          aboveBottom: button.bottom <= view.getBoundingClientRect().bottom,
+          endAligned: Math.round(row.getBoundingClientRect().bottom - view.getBoundingClientRect().top) === view.clientHeight,
+        };
+      });
+      expect(metrics.height).toBeGreaterThanOrEqual(200);
+      expect(metrics.belowHeader).toBe(true);
+      expect(metrics.aboveBottom).toBe(true);
+      expect(metrics.endAligned).toBe(true);
+      expect(await host.locator("tbody tr").count()).toBeLessThan(80);
+    } finally {
+      await context.close();
+    }
   }
 });

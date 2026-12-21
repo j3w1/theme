@@ -4,7 +4,7 @@ import type { J3ChoiceItem, J3ChoiceValue } from "../primitives/options";
 import type { ComponentMetadata } from "./component";
 import type { J3MoneyKind } from "./money";
 import type { J3TabsItem } from "./tabs";
-import type { J3VirtualListAlign } from "./virtual-list";
+import { virtualWindow, type J3VirtualListAlign } from "./virtual-list.ts";
 
 // J3Table (C3 row 12), J3DataTable (C3 row 13) and J3FilterBar (C3 row 14):
 // Data display > Tables, ported from frozen v1.38 data.js:1-96 and layout.js:109-112.
@@ -144,6 +144,8 @@ export const tableMetadata = {
 } satisfies ComponentMetadata<J3TableProps, J3TableSlots, J3TableEvents>;
 
 export interface J3DataTableProps extends Omit<J3TableProps, "selected"> {
+  /** Unique strings and finite numbers are IDs. Other values use stable numeric fallback keys. */
+  rowKey?: string;
   /** Controlled active sort state (`v-model:sort`). */
   sort?: J3TableSort;
   /** Controlled selected row keys (`v-model:selected`). */
@@ -164,9 +166,9 @@ export interface J3DataTableProps extends Omit<J3TableProps, "selected"> {
   virtual?: boolean;
   /** Scroll viewport height in pixels when row windowing is active (defaults to 360 px). */
   height?: number;
-  /** Fixed or estimated body row height in pixels for windowing math (measured from rendered rows when omitted). */
+  /** Initial pixel estimate for unmeasured rows. Tiny estimates can render every row, including during SSR. */
   rowHeight?: number;
-  /** Extra rows rendered above and below the visible window when windowing is active (defaults to 4). */
+  /** Extra rows rendered above and below the visible window when windowing is active (default 4). Large values can render all rows. */
   overscan?: number;
 }
 
@@ -216,6 +218,8 @@ export const DATA_TABLE_WINDOW = Object.freeze({
 export interface DataTableWindowInput {
   count: number;
   rowHeight: number;
+  /** Cumulative heights, including the terminal offset, once rows have been measured. */
+  offsets?: Float64Array;
   overscan: number;
   offset: number;
   viewport: number;
@@ -453,6 +457,18 @@ export function tableWindowOverscan(value: number | undefined): number {
   return value !== undefined && Number.isFinite(value) && value >= 0 ? Math.floor(value) : DATA_TABLE_WINDOW.overscan;
 }
 
+/** Find the row containing a pixel, or the first row starting at/after it for an exclusive end. */
+export function tableRowAt(offsets: Float64Array, pixel: number, end = false): number {
+  let low = 0;
+  let high = offsets.length - 1;
+  while (low < high) {
+    const mid = Math.floor((low + high) / 2);
+    if (end ? offsets[mid]! < pixel : offsets[mid + 1]! <= pixel) low = mid + 1;
+    else high = mid;
+  }
+  return low;
+}
+
 /** Computes the rendered row window `[start, end)` and top/bottom tbody spacer heights (A57 pattern). */
 export function computeTableWindow(input: DataTableWindowInput): DataTableWindow {
   const count = Number.isFinite(input.count) && input.count > 0 ? Math.floor(input.count) : 0;
@@ -463,12 +479,15 @@ export function computeTableWindow(input: DataTableWindowInput): DataTableWindow
   const overscan = tableWindowOverscan(input.overscan);
   const viewport = Number.isFinite(input.viewport) && input.viewport > 0 ? input.viewport : DATA_TABLE_WINDOW.viewport;
   const rawOffset = Number.isFinite(input.offset) ? input.offset : 0;
-  const totalHeight = count * itemHeight;
+  const offsets = input.offsets;
+  const totalHeight = offsets?.[count] ?? count * itemHeight;
   const top = Math.min(Math.max(0, rawOffset), Math.max(0, totalHeight - viewport));
-  const start = Math.min(count, Math.max(0, Math.floor(top / itemHeight) - overscan));
-  const end = Math.max(start, Math.min(count, Math.ceil((top + viewport) / itemHeight) + overscan));
-  const topSpacer = start * itemHeight;
-  const bottomSpacer = Math.max(0, (count - end) * itemHeight);
+  const { start, end } = offsets ? {
+    start: Math.max(0, tableRowAt(offsets, top) - overscan),
+    end: Math.min(count, tableRowAt(offsets, top + viewport, true) + overscan),
+  } : virtualWindow({ count, itemHeight, overscan, offset: top, viewport });
+  const topSpacer = offsets?.[start] ?? start * itemHeight;
+  const bottomSpacer = Math.max(0, totalHeight - (offsets?.[end] ?? end * itemHeight));
   return { start, end, topSpacer, bottomSpacer, totalHeight };
 }
 
@@ -484,11 +503,12 @@ export function tableRowIndexOffset(
   const viewport = Number.isFinite(input.viewport) && input.viewport > 0 ? input.viewport : DATA_TABLE_WINDOW.viewport;
   const offset = Number.isFinite(input.offset) ? input.offset : 0;
   const row = Math.min(count - 1, Math.max(0, Number.isFinite(index) ? Math.trunc(index) : 0));
-  const max = Math.max(0, count * itemHeight - viewport);
-  const top = row * itemHeight;
-  const bottom = top + itemHeight - viewport;
+  const offsets = input.offsets;
+  const max = Math.max(0, (offsets?.[count] ?? count * itemHeight) - viewport);
+  const top = offsets?.[row] ?? row * itemHeight;
+  const bottom = (offsets?.[row + 1] ?? top + itemHeight) - viewport;
   let to: number;
-  if (align === "center") to = top - (viewport - itemHeight) / 2;
+  if (align === "center") to = (top + bottom) / 2;
   else if (align === "end") to = bottom;
   else if (align === "nearest") to = top < offset ? top : bottom > offset ? bottom : offset;
   else to = top;

@@ -69,7 +69,7 @@
 
   /* A57 table-row windowing: bounded vertical + horizontal scroll region, sticky thead, spacer rows, pinned offscreen
      focused row, and logical odd/even zebra parity that never flickers as rows enter or leave the window. */
-  .j3-data-table > .j3-data-table-window > .j3-scroll-area-viewport {
+  .j3-data-table--windowed > .j3-data-table-window > .j3-scroll-area-viewport {
     height: auto;
     max-height: var(--_j3-table-height, 360px);
     overflow-anchor: none;

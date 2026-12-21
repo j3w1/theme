@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, h, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowRef, toRaw, watch, type VNode } from "vue";
+import { computed, h, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowRef, toRaw, triggerRef, watch, type VNode } from "vue";
 import { useSelectable } from "../config";
 import { matches } from "../metadata/display";
 import {
@@ -16,6 +16,7 @@ import {
   tableColumnObject,
   tableColumnWidth,
   tableFillIndex,
+  tableRowAt,
   tableRowId,
   tableRowIndexOffset,
   tableWindowOverscan,
@@ -191,6 +192,10 @@ function buildDisplacementRemap(
   return remap;
 }
 
+function isRowKey(value: unknown): value is J3TableRowKey {
+  return typeof value === "string" || (typeof value === "number" && Number.isFinite(value));
+}
+
 function recomputeRowIdentity(): void {
   const rows = sourceRows.value;
   const rowKeyProp = props.rowKey;
@@ -202,10 +207,11 @@ function recomputeRowIdentity(): void {
   const explicitByKey = new Map<J3TableRowKey, J3TableRow>();
   const usedKeys = new Set<J3TableRowKey>();
   for (let i = 0; i < rows.length; i += 1) {
-    const row = rows[i]!;
+    const row = rows[i];
+    if (!row) continue;
     const raw = toRaw(row);
     const explicit = row[rowKeyProp];
-    if (typeof explicit === "string" || typeof explicit === "number") {
+    if (isRowKey(explicit)) {
       usedKeys.add(explicit);
       if (!explicitByKey.has(explicit)) explicitByKey.set(explicit, raw);
       const prevFallback = fallbackKeyByRow.get(raw);
@@ -247,10 +253,11 @@ function recomputeRowIdentity(): void {
   // Pass 2: reserve surviving cached fallback assignments before allocating any new fallback keys (review a5.2).
   const assignedKeyByRow = new Map<J3TableRow, J3TableRowKey>();
   for (let i = 0; i < rows.length; i += 1) {
-    const row = rows[i]!;
+    const row = rows[i];
+    if (!row) continue;
     const raw = toRaw(row);
     const explicit = row[rowKeyProp];
-    if (typeof explicit === "string" || typeof explicit === "number") continue;
+    if (isRowKey(explicit)) continue;
     const cached = fallbackKeyByRow.get(raw);
     if (cached !== undefined && !usedKeys.has(cached) && !nextPendingDisplacements.has(cached)) {
       usedKeys.add(cached);
@@ -262,14 +269,15 @@ function recomputeRowIdentity(): void {
   // Pass 3: allocate non-colliding fallback keys for remaining keyless rows (new or displaced).
   let nextFallback = 0;
   const currentKeyByRow = new Map<J3TableRow, J3TableRowKey>();
-  const entries: IndexedTableRow[] = new Array(rows.length);
+  const entries: IndexedTableRow[] = [];
   for (let sourceIndex = 0; sourceIndex < rows.length; sourceIndex += 1) {
-    const row = rows[sourceIndex]!;
+    const row = rows[sourceIndex];
+    if (!row) continue;
     const raw = toRaw(row);
     const explicit = row[rowKeyProp];
-    if (typeof explicit === "string" || typeof explicit === "number") {
+    if (isRowKey(explicit)) {
       currentKeyByRow.set(raw, explicit);
-      entries[sourceIndex] = { row, key: explicit, sourceIndex };
+      entries.push({ row, key: explicit, sourceIndex });
       continue;
     }
     let candidate = assignedKeyByRow.get(raw);
@@ -286,7 +294,7 @@ function recomputeRowIdentity(): void {
       fallbackOwnerByKey.set(candidate, raw);
     }
     currentKeyByRow.set(raw, candidate);
-    entries[sourceIndex] = { row, key: candidate, sourceIndex };
+    entries.push({ row, key: candidate, sourceIndex });
   }
 
   // Drop pending displacements once the owning row returns to its original key or is already selected directly.
@@ -491,27 +499,20 @@ const visibleEntries = computed<IndexedTableRow[]>(() => {
   return processedEntries.value.slice(start, end);
 });
 
-// Analyst A57: row windowing activates strictly above 200 rows (or when virtual is set) while keeping small and
-// small-page tables on the exact J3Table path with zero parity or DOM regression. Basing auto-activation on
-// sourceRows (capped by pageSize on fine pointers) keeps the table shell mounted while typing in inline filters.
-const shouldWindow = computed(() => {
-  if (props.loading || props.error) return false;
-  if (props.virtual === true) return true;
-  if (props.virtual === false) return false;
-  if (validPageSize.value) {
-    const maxPageRows = isPhone.value
-      ? visibleEntries.value.length
-      : Math.min(sourceRows.value.length, validPageSize.value);
-    return maxPageRows > DATA_TABLE_WINDOW.threshold;
-  }
-  return sourceRows.value.length > DATA_TABLE_WINDOW.threshold;
-});
+// Count real rows after filtering and paging. While the user edits a filter, retain the mounted
+// shell so an inline input and its caret survive. A short result renders every row without indexing.
+const shouldWindow = computed(() => !props.loading && !props.error &&
+  (props.virtual ?? (visibleEntries.value.length > DATA_TABLE_WINDOW.threshold)));
+const editingWindowFilter = ref(false);
+const useWindowShell = computed(() => shouldWindow.value ||
+  (editingWindowFilter.value && props.virtual !== false && !props.loading && !props.error &&
+    (Boolean(queryState.value) || Object.values(filtersState.value).some((v) => v != null && v !== ""))));
 
 const visibleRows = computed<J3TableRow[]>(() =>
-  shouldWindow.value ? [] : visibleEntries.value.map((entry) => entry.row),
+  useWindowShell.value ? [] : visibleEntries.value.map((entry) => entry.row),
 );
 const visibleRowKeys = computed<J3TableRowKey[]>(() =>
-  shouldWindow.value ? [] : visibleEntries.value.map((entry) => entry.key),
+  useWindowShell.value ? [] : visibleEntries.value.map((entry) => entry.key),
 );
 
 const tableBridge = computed<J3DataTableBridge>(() => ({
@@ -543,7 +544,7 @@ const effectiveRowHeight = computed(() =>
 const effectiveViewportHeight = computed(() => {
   const measured = measuredViewportHeight.value;
   const total = measured && measured > 0 ? measured : (fixedHeight.value ?? DATA_TABLE_WINDOW.viewport);
-  return Math.max(effectiveRowHeight.value, total - measuredHeaderHeight.value);
+  return Math.max(1, total - measuredHeaderHeight.value);
 });
 const windowStyle = computed(() =>
   fixedHeight.value !== undefined ? { "--_j3-table-height": `${fixedHeight.value}px` } : undefined,
@@ -552,17 +553,35 @@ const windowStyle = computed(() =>
 const headerRowCount = computed(() => (inlineFilters.value ? 2 : 1));
 const windowZebra = computed(() => visibleEntries.value.length >= DATA_TABLE_WINDOW.zebraFrom);
 
+// Rebuild the prefix only when measurements, estimates or row order change. Ordinary
+// scroll events use binary searches, and the server uses the uniform virtualWindow path.
+const heights = shallowRef(new Map<J3TableRowKey, number>());
+const offsets = computed(() => {
+  if (!shouldWindow.value || !heights.value.size) return undefined;
+  const rows = visibleEntries.value;
+  const prefix = new Float64Array(rows.length + 1);
+  const estimate = effectiveRowHeight.value;
+  for (let i = 0; i < rows.length; i++) {
+    prefix[i + 1] = prefix[i]! + (heights.value.get(rows[i]!.key) ?? estimate);
+  }
+  return prefix;
+});
+
+function geometry() {
+  return {
+    count: visibleEntries.value.length,
+    rowHeight: effectiveRowHeight.value,
+    offsets: offsets.value,
+    offset: scrollOffset.value,
+    viewport: effectiveViewportHeight.value,
+  };
+}
+
 const windowState = computed(() => {
   if (!shouldWindow.value) {
     return { start: 0, end: visibleEntries.value.length, topSpacer: 0, bottomSpacer: 0, totalHeight: 0 };
   }
-  return computeTableWindow({
-    count: visibleEntries.value.length,
-    rowHeight: effectiveRowHeight.value,
-    overscan: effectiveOverscan.value,
-    offset: scrollOffset.value,
-    viewport: effectiveViewportHeight.value,
-  });
+  return computeTableWindow({ ...geometry(), overscan: effectiveOverscan.value });
 });
 
 const visibleIndexByKey = computed<ReadonlyMap<J3TableRowKey, number>>(() => {
@@ -576,7 +595,7 @@ const visibleIndexByKey = computed<ReadonlyMap<J3TableRowKey, number>>(() => {
 });
 
 const renderedWindowEntries = computed<RenderedWindowEntry[]>(() => {
-  if (!shouldWindow.value) return [];
+  if (!useWindowShell.value) return [];
   const entries = visibleEntries.value;
   const { start, end } = windowState.value;
   const out: RenderedWindowEntry[] = [];
@@ -595,7 +614,9 @@ const renderedWindowEntries = computed<RenderedWindowEntry[]>(() => {
   return out;
 });
 
+let scrollRequest = 0;
 function resetWindowScroll(): void {
+  scrollRequest++;
   scrollOffset.value = 0;
   const view = windowScrollRef.value?.view;
   if (view && view.scrollTop !== 0) {
@@ -604,49 +625,72 @@ function resetWindowScroll(): void {
   }
 }
 
-function syncWindowMetrics(): void {
-  const view = windowScrollRef.value?.view ?? null;
+function setWindowTop(top: number): void {
+  const view = windowScrollRef.value?.view;
   if (!view) return;
+  if (view.scrollTop !== top) {
+    windowScrollRef.value?.hush?.();
+    view.scrollTop = top;
+  }
   scrollOffset.value = view.scrollTop;
-  if (view.clientHeight > 0) {
-    measuredViewportHeight.value = view.clientHeight;
+}
+
+function bodyRows(): HTMLTableRowElement[] {
+  return Array.from(windowBodyRef.value?.children ?? []) as HTMLTableRowElement[];
+}
+
+let measuredWidth = 0;
+function syncWindowMetrics(): void {
+  const view = windowScrollRef.value?.view;
+  const body = windowBodyRef.value;
+  if (!view || !body || !shouldWindow.value) return;
+  scrollOffset.value = view.scrollTop;
+  if (view.clientHeight > 0) measuredViewportHeight.value = view.clientHeight;
+  measuredHeaderHeight.value = windowHeadRef.value?.getBoundingClientRect().height ?? 0;
+
+  // Preserve the first visible row's position when overscan or a stacked layout changes height.
+  const before = geometry();
+  const anchor = Math.min(before.count, before.offsets
+    ? tableRowAt(before.offsets, before.offset)
+    : Math.floor(before.offset / before.rowHeight));
+  const oldTop = before.offsets?.[anchor] ?? anchor * before.rowHeight;
+  let changed = false;
+  if (measuredWidth !== view.clientWidth) {
+    measuredWidth = view.clientWidth;
+    heights.value.clear();
+    measuredRowHeight.value = null;
+    changed = true;
   }
-  const headH = windowHeadRef.value?.getBoundingClientRect().height ?? 0;
-  if (headH > 0) {
-    measuredHeaderHeight.value = headH;
-  }
-  if (!explicitRowHeight.value) {
-    const sampleRow = windowBodyRef.value?.querySelector<HTMLTableRowElement>(
-      "tr.j3-data-table-row:not(.j3-data-table-row--pinned)",
-    );
-    const rowH = sampleRow?.getBoundingClientRect().height ?? 0;
-    if (rowH >= 16 && (measuredRowHeight.value === null || Math.abs(rowH - measuredRowHeight.value) >= 1)) {
-      if (scrollOffset.value > 0 && measuredRowHeight.value !== null) {
-        const topRow = scrollOffset.value / measuredRowHeight.value;
-        measuredRowHeight.value = rowH;
-        const nextTop = topRow * rowH;
-        windowScrollRef.value?.hush?.();
-        view.scrollTop = nextTop;
-        scrollOffset.value = view.scrollTop;
-      } else {
-        measuredRowHeight.value = rowH;
-      }
+  const samples: number[] = [];
+  for (const row of bodyRows()) {
+    if (!row.hasAttribute("data-row-index") || row.classList.contains("j3-data-table-row--pinned")) continue;
+    const entry = visibleEntries.value[Number(row.dataset.rowIndex)];
+    const height = row.getBoundingClientRect().height;
+    if (!entry || !(height > 0) || !Number.isFinite(height)) continue;
+    samples.push(height);
+    if (heights.value.get(entry.key) !== height) {
+      heights.value.set(entry.key, height);
+      changed = true;
     }
   }
+  if (!changed) return;
+  if (!explicitRowHeight.value && measuredRowHeight.value === null && samples.length) {
+    samples.sort((a, b) => a - b);
+    measuredRowHeight.value = samples[Math.floor(samples.length / 2)]!;
+  }
+  triggerRef(heights);
+  const newTop = offsets.value?.[anchor] ?? anchor * effectiveRowHeight.value;
+  if (oldTop !== newTop) setWindowTop(before.offset + newTop - oldTop);
 }
 
 function onWindowScroll(event: Event): void {
-  const view = windowScrollRef.value?.view ?? null;
-  if (!view || event.target !== view) return;
-  scrollOffset.value = view.scrollTop;
-  if (measuredViewportHeight.value === null || (!explicitRowHeight.value && measuredRowHeight.value === null)) {
-    syncWindowMetrics();
-  }
+  const view = windowScrollRef.value?.view;
+  if (view && event.target === view) scrollOffset.value = view.scrollTop;
 }
 
 function measure(): void {
-  windowScrollRef.value?.measure();
   syncWindowMetrics();
+  windowScrollRef.value?.measure();
 }
 
 function scrollToIndex(index: number, align: J3VirtualListAlign = "start"): void {
@@ -659,86 +703,81 @@ function scrollToIndex(index: number, align: J3VirtualListAlign = "start"): void
     rows?.[clamped]?.scrollIntoView?.({ block: align === "center" ? "center" : align === "end" ? "end" : "nearest" });
     return;
   }
-  const view = windowScrollRef.value?.view ?? null;
-  if (!view) return;
+  const request = ++scrollRequest;
   syncWindowMetrics();
-  const nextTop = tableRowIndexOffset(index, align, {
-    count: visibleEntries.value.length,
-    rowHeight: effectiveRowHeight.value,
-    offset: scrollOffset.value,
-    viewport: effectiveViewportHeight.value,
+  setWindowTop(tableRowIndexOffset(index, align, geometry()));
+  // The estimate brings a previously unmounted row into the DOM. Its measured edges
+  // then determine the final alignment, even with an explicit rowHeight estimate.
+  void nextTick(() => {
+    if (request !== scrollRequest || !shouldWindow.value) return;
+    syncWindowMetrics();
+    setWindowTop(tableRowIndexOffset(index, align, geometry()));
   });
-  view.scrollTop = nextTop;
-  scrollOffset.value = view.scrollTop;
 }
 
 let windowResizeObserver: ResizeObserver | undefined;
 function connectWindowObserver(): void {
   windowResizeObserver?.disconnect();
-  windowResizeObserver = undefined;
-  if (!shouldWindow.value || typeof ResizeObserver !== "function") return;
   const view = windowScrollRef.value?.view;
-  if (!view) return;
-  windowResizeObserver = new ResizeObserver(syncWindowMetrics);
-  windowResizeObserver.observe(view);
-  if (windowHeadRef.value) windowResizeObserver.observe(windowHeadRef.value);
+  if (!shouldWindow.value || !view) return;
+  if (typeof ResizeObserver === "function") {
+    windowResizeObserver ??= new ResizeObserver(syncWindowMetrics);
+    windowResizeObserver.observe(view);
+    if (windowHeadRef.value) windowResizeObserver.observe(windowHeadRef.value);
+    for (const row of bodyRows()) {
+      if (row.hasAttribute("data-row-index")) windowResizeObserver.observe(row);
+    }
+  }
   syncWindowMetrics();
 }
 
-watch(
-  [shouldWindow, () => windowScrollRef.value?.view, windowHeadRef],
-  () => {
-    void nextTick(connectWindowObserver);
-  },
-);
+watch([shouldWindow, windowBodyRef, renderedWindowEntries], connectWindowObserver, { flush: "post" });
 
-watch(
-  () => [props.selectRows, inlineFilters.value, props.stack],
+watch([indexedSourceRows, () => props.selectRows, () => props.stack, isPhone, inlineFilters, numbersState, explicitRowHeight],
   () => {
-    if (!shouldWindow.value) return;
+    heights.value = new Map();
     measuredRowHeight.value = null;
-    void nextTick(syncWindowMetrics);
   },
 );
 
-watch(
-  () => visibleEntries.value.length,
-  (nextCount) => {
-    if (!shouldWindow.value) return;
-    const maxScroll = Math.max(0, nextCount * effectiveRowHeight.value - effectiveViewportHeight.value);
-    if (scrollOffset.value > maxScroll) {
-      const view = windowScrollRef.value?.view;
-      if (view) {
-        windowScrollRef.value?.hush?.();
-        view.scrollTop = maxScroll;
-        scrollOffset.value = view.scrollTop;
-      } else {
-        scrollOffset.value = maxScroll;
-      }
-    }
-    void nextTick(() => {
-      syncWindowMetrics();
-      windowScrollRef.value?.measure();
-    });
-  },
-);
+watch(() => visibleEntries.value.length, () => {
+  if (shouldWindow.value) void nextTick(measure);
+});
 
-// When sorting or filtering removes a previously focused row from the visible set, move focus cleanly inside the table
-// rather than letting focus fall to document.body.
+function focusToolbar(): void {
+  rootEl.value?.querySelector<HTMLElement>(":scope > .j3-data-table-toolbar > .j3-switch")?.focus();
+}
+
+// A keyed node can move during a controlled sort. Reveal its new logical row and restore
+// the same element if the browser blurred it during the move.
 watch(visibleEntries, () => {
-  if (!shouldWindow.value || focusedRowKey.value === null) return;
-  if (visibleIndexByKey.value.has(focusedRowKey.value)) return;
-  const active = typeof document !== "undefined" ? document.activeElement : null;
-  const focusWasInBody = Boolean(active && windowBodyRef.value?.contains(active));
-  focusedRowKey.value = null;
-  if (!focusWasInBody) return;
+  const key = focusedRowKey.value;
+  if (key === null) return;
+  const active = document.activeElement;
+  const index = visibleIndexByKey.value.get(key);
+  if (index === undefined) focusedRowKey.value = null;
+  if (!(active instanceof HTMLElement) || !windowBodyRef.value?.contains(active)) return;
+  if (index !== undefined) setWindowTop(tableRowIndexOffset(index, "nearest", geometry()));
   void nextTick(() => {
-    const after = typeof document !== "undefined" ? document.activeElement : null;
-    if (after && after !== document.body && after !== document.documentElement) return;
-    const fallback = windowBodyRef.value?.querySelector<HTMLElement>(
-      'tr.j3-data-table-row:not([aria-disabled="true"]) button:not(:disabled), tr.j3-data-table-row a[href], tr.j3-data-table-row [tabindex]:not([tabindex="-1"])',
-    );
-    (fallback ?? windowScrollRef.value?.view)?.focus({ preventScroll: true });
+    if (document.activeElement !== active && document.activeElement !== document.body) return;
+    if (index !== undefined && active.isConnected) {
+      scrollToIndex(index, "nearest");
+      active.focus({ preventScroll: true });
+    } else if (!active.isConnected) focusToolbar();
+  });
+});
+
+// Going from a short initial result to a long one can replace the native table.
+watch(useWindowShell, () => {
+  const active = document.activeElement;
+  const cell = active?.closest<HTMLTableCellElement>(".j3-data-table-filters > th");
+  if (!cell || active?.closest(".j3-data-table") !== rootEl.value) return;
+  const column = cell.cellIndex;
+  void nextTick(() => {
+    if (document.activeElement !== document.body) return;
+    rootEl.value?.querySelector<HTMLElement>(
+      `:scope > .j3-data-table-table .j3-data-table-filters > th:nth-child(${column + 1}) :is(input, .j3-select-trigger)`,
+    )?.focus();
   });
 });
 
@@ -854,6 +893,7 @@ function entryKeyAt(row: J3TableRow, localIndex: number): J3TableRowKey {
 }
 
 function setQuery(next: string): void {
+  editingWindowFilter.value = useWindowShell.value;
   queryState.value = next;
   page.value = 1;
   resetWindowScroll();
@@ -861,6 +901,7 @@ function setQuery(next: string): void {
 }
 
 function setFilter(key: string, value: J3ChoiceValue): void {
+  editingWindowFilter.value = useWindowShell.value;
   const next = { ...filtersState.value, [key]: value };
   filtersState.value = next;
   page.value = 1;
@@ -900,6 +941,7 @@ function choose(checked: boolean, keys: readonly J3TableRowKey[]): void {
 
 function setPage(next: number, source?: "prev" | "next"): void {
   const clamped = Math.min(totalPages.value, Math.max(1, next));
+  editingWindowFilter.value = false;
   page.value = clamped;
   resetWindowScroll();
   if ((source === "prev" && clamped <= 1) || (source === "next" && clamped >= totalPages.value)) {
@@ -914,8 +956,8 @@ function setPage(next: number, source?: "prev" | "next"): void {
 
 function onBodyFocusIn(event: FocusEvent): void {
   const target = event.target as HTMLElement | null;
-  const tr = target?.closest<HTMLTableRowElement>("tr.j3-data-table-row");
-  if (!tr || !windowBodyRef.value?.contains(tr)) return;
+  const tr = bodyRows().find((row) => row.contains(target));
+  if (!tr) return;
   const idx = Number(tr.dataset.rowIndex);
   const entry = Number.isInteger(idx) ? visibleEntries.value[idx] : undefined;
   if (entry) focusedRowKey.value = entry.key;
@@ -952,25 +994,39 @@ function findNextNavigableRow(startIndex: number, step: 1 | -1, skipDisabled: bo
 }
 
 function focusRowControl(targetIdx: number, cellIndex: number): void {
-  const body = windowBodyRef.value;
-  if (!body) return;
-  const tr = body.querySelector<HTMLTableRowElement>(`tr.j3-data-table-row[data-row-index="${targetIdx}"]`);
-  if (!tr) return;
-  const focusSelector =
-    'button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
-  const sameCell = cellIndex >= 0 ? tr.cells[cellIndex] : undefined;
-  const control =
-    sameCell?.querySelector<HTMLElement>(focusSelector) ??
-    tr.querySelector<HTMLElement>(focusSelector);
+  const tr = bodyRows().find((row) => row.dataset.rowIndex === String(targetIdx));
+  if (!tr || tr.classList.contains("j3-data-table-row--pinned")) {
+    focusToolbar();
+    return;
+  }
+  const controls = Array.from(tr.querySelectorAll<HTMLElement>(
+    'button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])',
+  )).filter((el) => el.closest("tr") === tr && el.closest(".j3-data-table") === rootEl.value);
+  const control = controls.find((el) => el.closest("td")?.cellIndex === cellIndex) ?? controls[0];
   control?.focus({ preventScroll: true });
+  if (!tr.contains(document.activeElement)) tr.focus({ preventScroll: true });
+  if (!tr.contains(document.activeElement)) focusToolbar();
+  else if (control && document.activeElement === control) revealControl(control);
+}
+
+// A single stacked record can be taller than the viewport. Keep its focused control
+// between the sticky header and the lower edge without scrolling the outer page.
+function revealControl(control: HTMLElement): void {
+  const view = windowScrollRef.value?.view;
+  if (!view || !view.clientHeight) return;
+  const rect = control.getBoundingClientRect();
+  const top = view.getBoundingClientRect().top;
+  const above = rect.top - top - measuredHeaderHeight.value;
+  const below = rect.bottom - top - view.clientHeight;
+  if (above < 0 || below > 0) setWindowTop(view.scrollTop + (above < 0 ? above : below));
 }
 
 function onBodyKeydown(event: KeyboardEvent): void {
-  if (event.isComposing || event.altKey || event.metaKey) return;
+  if (!shouldWindow.value || event.defaultPrevented || event.isComposing || event.altKey || event.metaKey) return;
   const target = event.target as HTMLElement | null;
-  if (!target || isEditableTarget(target)) return;
-  const tr = target.closest<HTMLTableRowElement>("tr.j3-data-table-row");
-  if (!tr || !windowBodyRef.value?.contains(tr)) return;
+  if (!target || isEditableTarget(target) || target.closest(".j3-data-table") !== rootEl.value) return;
+  const tr = target.closest("tr");
+  if (!tr || tr.parentElement !== windowBodyRef.value) return;
   const currentIdx = Number(tr.dataset.rowIndex);
   if (!Number.isInteger(currentIdx)) return;
 
@@ -994,7 +1050,9 @@ function onBodyKeydown(event: KeyboardEvent): void {
 
   const count = visibleEntries.value.length;
   if (!count) return;
-  const pageStep = Math.max(1, Math.floor(effectiveViewportHeight.value / effectiveRowHeight.value));
+  const viewport = effectiveViewportHeight.value;
+  const pageStep = Math.max(1, Math.floor(viewport / effectiveRowHeight.value));
+  const prefix = offsets.value;
   let rawTarget = currentIdx;
   let step: 1 | -1 = 1;
   let align: J3VirtualListAlign = "nearest";
@@ -1006,10 +1064,12 @@ function onBodyKeydown(event: KeyboardEvent): void {
     rawTarget = Math.max(0, currentIdx - 1);
     step = -1;
   } else if (key === "PageDown") {
-    rawTarget = Math.min(count - 1, currentIdx + pageStep);
+    rawTarget = prefix ? Math.max(currentIdx + 1, tableRowAt(prefix, prefix[currentIdx]! + viewport))
+      : currentIdx + pageStep;
     step = 1;
   } else if (key === "PageUp") {
-    rawTarget = Math.max(0, currentIdx - pageStep);
+    rawTarget = prefix ? Math.min(currentIdx - 1, tableRowAt(prefix, prefix[currentIdx]! - viewport, true))
+      : currentIdx - pageStep;
     step = -1;
   } else if (key === "Home") {
     rawTarget = 0;
@@ -1028,10 +1088,11 @@ function onBodyKeydown(event: KeyboardEvent): void {
   event.preventDefault();
   const td = target.closest<HTMLTableCellElement>("td");
   const cellIndex = td ? td.cellIndex : -1;
-  const targetEntry = visibleEntries.value[targetIdx];
-  if (targetEntry) focusedRowKey.value = targetEntry.key;
+  // Only focusin changes the pin. Keep the originating row alive until focus actually moves.
   scrollToIndex(targetIdx, align);
-  void nextTick(() => focusRowControl(targetIdx, cellIndex));
+  void nextTick(() => {
+    if (document.activeElement === target) focusRowControl(targetIdx, cellIndex);
+  });
 }
 
 function isColumnFilterOptions(col: J3TableColumn): readonly J3ChoiceItem[] | null {
@@ -1250,10 +1311,11 @@ defineExpose<J3DataTableMethods>({ measure, scrollToIndex });
     </div>
 
     <J3ScrollArea
-      v-if="shouldWindow"
+      v-if="useWindowShell"
       ref="windowScrollRef"
       class="j3-table-wrap j3-data-table-table j3-data-table-window"
-      both
+      :both="shouldWindow"
+      :horizontal="!shouldWindow"
       :label="label || 'Table'"
       :selectable="resolvedSelectable"
       :style="windowStyle"
@@ -1265,11 +1327,11 @@ defineExpose<J3DataTableMethods>({ measure, scrollToIndex });
         :data-fill="windowDataFillAttr"
         :data-zebra="windowZebra ? 'true' : undefined"
         :aria-label="label || 'Data'"
-        :aria-rowcount="headerRowCount + visibleEntries.length"
+        :aria-rowcount="shouldWindow ? headerRowCount + Math.max(1, visibleEntries.length) : undefined"
         :data-j3-selectable="String(resolvedSelectable)"
       >
         <thead ref="windowHeadRef">
-          <tr :aria-rowindex="1">
+          <tr :aria-rowindex="shouldWindow ? 1 : undefined">
             <th
               v-if="numbersState"
               scope="col"
@@ -1288,7 +1350,7 @@ defineExpose<J3DataTableMethods>({ measure, scrollToIndex });
               <HeaderContent :column="col.raw" />
             </th>
           </tr>
-          <FilterRow v-if="inlineFilters" :rowindex="2" />
+          <FilterRow v-if="inlineFilters" :rowindex="shouldWindow ? 2 : undefined" />
         </thead>
         <tbody
           ref="windowBodyRef"
@@ -1321,7 +1383,8 @@ defineExpose<J3DataTableMethods>({ measure, scrollToIndex });
                 },
               ]"
               :data-row-index="item.logicalIndex"
-              :aria-rowindex="headerRowCount + item.logicalIndex + 1"
+              :aria-rowindex="shouldWindow ? headerRowCount + item.logicalIndex + 1 : undefined"
+              :tabindex="shouldWindow ? -1 : undefined"
               :aria-selected="selectRows && activeSelectedSet.has(item.entry.key) ? 'true' : undefined"
               :aria-disabled="item.entry.row.disabled ? 'true' : undefined"
             >
@@ -1359,7 +1422,7 @@ defineExpose<J3DataTableMethods>({ measure, scrollToIndex });
               />
             </tr>
           </template>
-          <tr v-else class="j3-table-empty-row">
+          <tr v-else class="j3-table-empty-row" :aria-rowindex="shouldWindow ? headerRowCount + 1 : undefined">
             <td :colspan="totalTableColumns" data-flexible="">
               <slot name="empty">{{ empty ?? "No matching rows" }}</slot>
             </td>
