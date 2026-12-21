@@ -375,6 +375,15 @@ export const focusRings = {
   J3TimeRange: [
     { part: "The group's one tab stop: the chosen period, else the first enabled period", selector: 'button.j3-segmented-option[tabindex="0"]', ring: { offset: -1 } },
   ],
+  J3Ledger: [
+    { part: "Its scroll area's viewport, when height is set and the list scrolls (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
+    { part: "Each movement row select button", selector: "button.j3-ledger-select", ring: { offset: -2 } },
+    { part: "A movement's evidence link (when evidence is set)", selector: ".j3-ledger-ev", ring: { offset: 2 } },
+  ],
+  J3Reconcile: [
+    { part: "Secondary or tertiary action button (Resolve, Unlink)", selector: ".j3-reconcile-actions > button.j3-button:not(.j3-button--primary)", ring: "J3Button" },
+    { part: "Primary action button (Confirm match, Find match)", selector: ".j3-reconcile-actions > button.j3-button--primary", ring: { offset: 1 } },
+  ],
   // C5 components (C5 coordinator).
   J3PlatformMark: [],
   J3BarcodeLabel: [],

@@ -1852,6 +1852,49 @@ Import from `@j3w1/ui`.
 | `update:modelValue` | `value: string \| number` |
 | `custom` | — |
 
+## J3Ledger
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `items` | `readonly J3LedgerItem[]` | No | — |
+| `currency` | `string` | No | `"USD"` |
+| `grouped` | `boolean` | No | `true` |
+| `label` | `string` | No | `"Ledger movements"` |
+| `height` | `number` | No | — |
+| `loading` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `empty` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `select` | `row: J3LedgerItem` |
+| `evidence` | `row: J3LedgerItem` |
+| `retry` | — |
+
+## J3Reconcile
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `left` | `J3ReconcileRecord \| null` | No | — |
+| `right` | `J3ReconcileRecord \| null` | No | — |
+| `state` | `"matched" \| "partial" \| "awaiting" \| "unmatched"` | No | `"matched"` |
+| `note` | `string` | No | — |
+| `loading` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `confirm` | — |
+| `unlink` | — |
+| `resolve` | — |
+| `retry` | — |
+
 ## J3PlatformMark
 
 Import from `@j3w1/ui`.
