@@ -72,6 +72,7 @@ Import from `@j3w1/ui/docs`.
 - `--color-v5-subtle`
 - `--color-v5-text`
 - `--color-v5-zebra`
+- `--hair`
 - `--v5-size-hair`
 - `--v5-size-space-12`
 - `--v5-size-space-4`

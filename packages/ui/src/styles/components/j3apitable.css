@@ -73,12 +73,12 @@
     bottom: 1px;
     width: 3px;
     pointer-events: none;
+    --_j3-api-stop: calc(1px + var(--hair));
     background: linear-gradient(
       to right,
       transparent 1px,
-      var(--color-v5-header-separator) 1px,
-      var(--color-v5-header-separator) 2px,
-      transparent 2px
+      var(--color-v5-header-separator) 1px var(--_j3-api-stop),
+      transparent var(--_j3-api-stop)
     );
     z-index: 2;
   }
@@ -185,7 +185,9 @@
 
     .j3-api-table > .j3-api-table-row > .j3-api-table-name {
       position: relative;
-      display: inline-flex;
+      margin: 0;
+      white-space: normal;
+      display: flex;
       align-items: center;
     }
 
