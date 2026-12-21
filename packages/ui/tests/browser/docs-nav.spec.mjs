@@ -24,11 +24,11 @@ test("J3DocsSearch, J3VersionSwitch and J3PageActions match v5 styles, keyboard 
   category: "keyboard",
   states: ["rest", "open", "markdown-open", "overflow-menu", "focus-visible"],
   variants: ["default", "narrow-container"],
-  note: "Chromium computed styles, J3DocsSearch Enter/Escape command-palette journey, J3VersionSwitch ArrowDown/Enter selection and Escape focus restore, J3PageActions toggle aria-pressed and link focus rings, plus @container page-actions (max-width: 540px) hiding extra links into the More menu.",
+  note: "Chromium computed styles, J3DocsSearch Ctrl+K/Cmd+K/Enter/Escape command-palette journey and focus return, J3VersionSwitch ArrowDown/Escape focus restore and selection, J3PageActions toggle aria-pressed and link focus rings, plus @container page-actions (max-width: 540px) hiding extra links into the More menu with keyboard open/roving/Escape focus return.",
 }), async ({ page }) => {
   const root = await fixture(page);
 
-  // J3DocsSearch trigger styles and keyboard palette open/select/close.
+  // J3DocsSearch trigger styles and keyboard palette open/select/close (Tab+Enter, Ctrl+K, Meta+K).
   const searchTrigger = root.locator("#dn-search > button.j3-docs-search-trigger");
   await expect(searchTrigger).toHaveCSS("height", "32px");
   await expect(searchTrigger).toHaveCSS("width", "220px");
@@ -53,13 +53,30 @@ test("J3DocsSearch, J3VersionSwitch and J3PageActions match v5 styles, keyboard 
   await expect(paletteInput).toBeHidden();
   await expect(searchTrigger).toBeFocused();
 
+  // Ctrl+K from body opens palette and Escape restores focus to trigger.
+  await page.evaluate(() => (document.activeElement instanceof HTMLElement ? document.activeElement.blur() : undefined));
+  await page.keyboard.press("Control+k");
+  await expect(paletteInput).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(paletteInput).toBeHidden();
+  await expect(searchTrigger).toBeFocused();
+
+  // Cmd+K (Meta+k) from a focused control opens palette and Escape returns focus to that control.
+  const wideToggle = root.locator("#dn-actions-wide button.j3-page-actions-toggle");
+  await wideToggle.focus();
+  await page.keyboard.press("Meta+k");
+  await expect(paletteInput).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(paletteInput).toBeHidden();
+  await expect(wideToggle).toBeFocused();
+
   await searchTrigger.click();
   await expect(paletteInput).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(root.locator("#search-selected")).toHaveText("Tokens");
   await expect(paletteInput).toBeHidden();
 
-  // J3VersionSwitch compact chip styles and keyboard menu selection.
+  // J3VersionSwitch compact chip styles, Escape focus restore, and keyboard menu selection.
   const versionRoot = root.locator("#dn-version");
   await expect(versionRoot).toHaveCSS("border-top-width", "1px");
   await expect(versionRoot).toHaveCSS("border-top-color", V5.line);
@@ -71,6 +88,12 @@ test("J3DocsSearch, J3VersionSwitch and J3PageActions match v5 styles, keyboard 
   await page.keyboard.press("ArrowDown");
   const firstOption = versionRoot.locator('[role="menuitem"]').first();
   await expect(firstOption).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(versionRoot.locator('[role="menuitem"]')).toHaveCount(0);
+  await expect(versionTrigger).toBeFocused();
+
+  await page.keyboard.press("ArrowDown");
+  await expect(firstOption).toBeFocused();
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Enter");
   await expect(root.locator("#version-selected")).toHaveText("previous:2.2 · archive");
@@ -78,7 +101,6 @@ test("J3DocsSearch, J3VersionSwitch and J3PageActions match v5 styles, keyboard 
 
   // J3PageActions wide layout styles and Markdown toggle.
   const wide = root.locator("#dn-actions-wide");
-  const wideToggle = wide.locator("button.j3-page-actions-toggle");
   const wideEdit = wide.locator("a.j3-page-actions-edit");
   const widePlay = wide.locator("a.j3-page-actions-playground");
   await expect(wideToggle).toHaveCSS("height", "24px");
@@ -101,7 +123,7 @@ test("J3DocsSearch, J3VersionSwitch and J3PageActions match v5 styles, keyboard 
   await expect(mdOpen).toHaveAttribute("aria-pressed", "true");
   await expect(mdOpen).toHaveText("View page");
 
-  // Narrow @container page-actions (max-width: 540px) hides extra links into More menu.
+  // Narrow @container page-actions (max-width: 540px) hides extra links into More menu with keyboard open/roving/Escape.
   const narrow = root.locator("#dn-actions-narrow");
   await expect(narrow.locator("a.j3-page-actions-edit")).toBeHidden();
   await expect(narrow.locator("a.j3-page-actions-playground")).toBeHidden();
@@ -109,10 +131,16 @@ test("J3DocsSearch, J3VersionSwitch and J3PageActions match v5 styles, keyboard 
   await expect(moreBtn).toBeVisible();
   await expect(moreBtn).toHaveCSS("width", "24px");
   await expect(moreBtn).toHaveCSS("height", "24px");
-  await moreBtn.click();
-  await expect(narrow.locator('[role="menuitem"]')).toHaveCount(2);
+  await moreBtn.focus();
+  await page.keyboard.press("Enter");
+  const moreItems = narrow.locator('[role="menuitem"]');
+  await expect(moreItems).toHaveCount(2);
+  await expect(moreItems.first()).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(moreItems.nth(1)).toBeFocused();
   await page.keyboard.press("Escape");
-  await expect(narrow.locator('[role="menuitem"]')).toHaveCount(0);
+  await expect(moreItems).toHaveCount(0);
+  await expect(moreBtn).toBeFocused();
 });
 
 test("C6-03 docs-nav components have zero horizontal overflow at 1440 px and 412 px and hydrate SSR cleanly", verification({

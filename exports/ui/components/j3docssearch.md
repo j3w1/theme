@@ -39,7 +39,7 @@ The search palette fills the screen with the query above scrollable results.
 
 ## Keyboard
 
-Tab reaches the Search trigger button. Enter or Space opens J3CommandPalette and focuses its search combobox; ArrowUp, ArrowDown, Home, End and Enter choose a result, and Escape closes the palette and restores focus to the trigger. The trigger draws J3Button's 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only.
+Tab reaches the Search trigger button, and Ctrl+K or Cmd+K toggles J3CommandPalette from anywhere on the page. Enter or Space on the trigger opens J3CommandPalette and focuses its search combobox; ArrowUp, ArrowDown and Enter choose a result while Home and End move the query caret, and Escape closes the palette and restores focus to the opener (or the trigger when opened from the document body). The trigger draws J3Button's 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only.
 
 ## Accessibility
 

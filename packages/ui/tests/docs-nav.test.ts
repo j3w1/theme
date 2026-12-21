@@ -6,7 +6,7 @@ import { createSSRApp, h } from "vue";
 import { renderToString } from "@vue/server-renderer";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import UI, { J3Provider } from "../src/index";
-import { J3DocsSearch, J3PageActions, J3VersionSwitch } from "../src/docs";
+import { J3DocsSearch, J3PageActions, J3VersionSwitch, type J3VersionOptionObject } from "../src/docs";
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const rect = (top: number, left: number, height = 24, width = 80) => ({ top, left, height, width, bottom: top + height, right: left + width });
@@ -63,11 +63,15 @@ afterEach(() => {
 });
 
 describe("J3DocsSearch", () => {
-  it("renders the Search trigger with quiet Ctrl K cap and opens J3CommandPalette", async () => {
+  it("renders the Search trigger with quiet Ctrl K cap, handles Ctrl+K / Cmd+K shortcuts, and forwards #item slot", async () => {
     const wrapper = mount(J3DocsSearch, {
+      attachTo: document.body,
       props: {
         title: "Search a new workspace",
         items: [{ label: "Tokens", group: "Foundations", details: "Approved roles" }],
+      },
+      slots: {
+        item: ({ item }: { item: unknown }) => h("span", { class: "custom-item" }, `Custom:${(item as { label: string }).label}`),
       },
       global: { plugins: [UI] },
     });
@@ -78,12 +82,23 @@ describe("J3DocsSearch", () => {
     expect(trigger.get(".j3-docs-search-kbd").text()).toBe("Ctrl K");
     expect(wrapper.get("[data-j3-cmp='J3DocsSearch']").attributes("data-j3-selectable")).toBe("false");
 
-    await trigger.trigger("click");
+    // Ctrl+K opens palette and renders custom #item slot scope.
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true, cancelable: true }));
+    await wrapper.vm.$nextTick();
     expect(wrapper.emitted("update:open")).toEqual([[true]]);
+    expect(wrapper.get(".custom-item").text()).toBe("Custom:Tokens");
+
+    // Cmd+K toggles closed again.
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "K", metaKey: true, cancelable: true }));
+    await wrapper.vm.$nextTick();
+    expect(wrapper.emitted("update:open")).toEqual([[true], [false]]);
+
+    await trigger.trigger("click");
+    expect(wrapper.emitted("update:open")).toEqual([[true], [false], [true]]);
     wrapper.unmount();
   });
 
-  it("supports No entries state and controlled v-model:open", async () => {
+  it("supports No entries state with empty-results copy and controlled v-model:open", async () => {
     const wrapper = mount(J3DocsSearch, {
       props: {
         items: [],
@@ -95,6 +110,8 @@ describe("J3DocsSearch", () => {
     expect(wrapper.find(".j3-command-palette-content").exists()).toBe(false);
     await wrapper.setProps({ open: true });
     expect(wrapper.find(".j3-command-palette-content").exists()).toBe(true);
+    expect(wrapper.get(".j3-command-palette-empty").text()).toContain("No matches");
+    expect(wrapper.findAll('[role="option"]')).toHaveLength(0);
     wrapper.unmount();
   });
 
@@ -116,8 +133,57 @@ describe("J3DocsSearch", () => {
 });
 
 describe("J3VersionSwitch", () => {
-  it("renders the compact version chip and emits normalized release option with preserved id", async () => {
+  it("renders fallback trigger name, exposes current-version semantics, strips unsafe hrefs at the boundary, and forwards #option slot", async () => {
+    const slotOptions: J3VersionOptionObject[] = [];
     const wrapper = mount(J3VersionSwitch, {
+      props: {
+        options: [
+          { id: "v5", label: "5.0", checked: true, href: "https://j3w1.github.io/theme/" },
+          { id: "bad-scheme", label: "Bad scheme", href: "javascript:alert(1)" },
+          { id: "bad-net", label: "Bad net", href: "/\\evil.example/v4" },
+          { id: "bad-c0", label: "Bad c0", href: "\u0000https://example.com" },
+          { id: "bad-c1", label: "Bad c1", href: "https://example.com/\u0085x" },
+        ],
+      },
+      slots: {
+        option: ({ option, disabled }: { option: J3VersionOptionObject; disabled: boolean }) => {
+          slotOptions.push(option);
+          return h("span", { class: "custom-opt", "data-disabled": String(disabled) }, `${option.id}:${option.href ?? "none"}`);
+        },
+      },
+      global: { plugins: [UI] },
+    });
+
+    expect(wrapper.get("[data-j3-cmp='J3VersionSwitch']").classes()).toContain("j3-version-switch");
+    const trigger = wrapper.get(".j3-popover-trigger > button.j3-button");
+    expect(trigger.text()).toContain("Version");
+
+    await trigger.trigger("click");
+    const items = wrapper.findAll('[role="menuitem"]');
+    expect(items).toHaveLength(5);
+    // Checked item exposes current-version SR semantics independently of label text.
+    expect(items[0].text()).toContain("(current version)");
+    expect(items[0].attributes("href")).toBe("https://j3w1.github.io/theme/");
+    // Refused hrefs are stripped before slot exposure, menu construction, and select emission.
+    expect(items[1].element.tagName).toBe("BUTTON");
+    expect(items[2].element.tagName).toBe("BUTTON");
+    expect(items[3].element.tagName).toBe("BUTTON");
+    expect(items[4].element.tagName).toBe("BUTTON");
+    expect(slotOptions.find((o) => o.id === "v5")?.href).toBe("https://j3w1.github.io/theme/");
+    for (const id of ["bad-scheme", "bad-net", "bad-c0", "bad-c1"]) {
+      expect(slotOptions.find((o) => o.id === id)?.href, id).toBeUndefined();
+    }
+
+    await items[1].trigger("click");
+    const selected = wrapper.emitted("select");
+    expect(selected).toHaveLength(1);
+    expect(selected?.[0]?.[0]).toMatchObject({ id: "bad-scheme", label: "Bad scheme", href: undefined });
+    wrapper.unmount();
+  });
+
+  it("preserves stable option identity across reordering", async () => {
+    const wrapper = mount(J3VersionSwitch, {
+      attachTo: document.body,
       props: {
         label: "2.2",
         options: [
@@ -128,22 +194,21 @@ describe("J3VersionSwitch", () => {
       global: { plugins: [UI] },
     });
 
-    expect(wrapper.get("[data-j3-cmp='J3VersionSwitch']").classes()).toContain("j3-version-switch");
     const trigger = wrapper.get(".j3-popover-trigger > button.j3-button");
-    expect(trigger.text()).toContain("2.2");
-
     await trigger.trigger("click");
-    const items = wrapper.findAll('[role="menuitem"]');
-    expect(items).toHaveLength(2);
-    await items[1].trigger("click");
+    const before = wrapper.findAll('[role="menuitem"]');
+    (before[1].element as HTMLElement).focus();
+    await before[1].trigger("focus");
 
-    const selected = wrapper.emitted("select");
-    expect(selected).toHaveLength(1);
-    expect(selected?.[0]?.[0]).toMatchObject({
-      id: "previous",
-      value: "previous",
-      label: "2.2 · archive",
+    await wrapper.setProps({
+      options: [
+        { id: "previous", label: "2.2 · archive" },
+        { id: "current", label: "2.3 · current", checked: true },
+      ],
     });
+    await wrapper.vm.$nextTick();
+    const after = wrapper.findAll('[role="menuitem"]');
+    expect(after[0].attributes("tabindex")).toBe("0");
     wrapper.unmount();
   });
 
@@ -165,14 +230,21 @@ describe("J3VersionSwitch", () => {
 });
 
 describe("J3PageActions", () => {
-  it("renders Read only and Markdown open states, toggles aria-pressed, and emits toggle", async () => {
+  it("renders Read only and Markdown open states, emits copy and toggle, and toggles aria-pressed", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal("navigator", { clipboard: { writeText } });
+
     const wrapper = mount(J3PageActions, {
+      attachTo: document.body,
       props: { text: "# Welcome" },
       global: { plugins: [UI] },
     });
 
     expect(wrapper.findAll("a.j3-page-actions-link")).toHaveLength(0);
     expect(wrapper.find(".j3-page-actions-more").exists()).toBe(false);
+
+    await wrapper.get(".j3-page-actions-copy button.j3-button").trigger("click");
+    await vi.waitFor(() => expect(wrapper.emitted("copy")).toEqual([["# Welcome"]]));
 
     const toggle = wrapper.get("button.j3-page-actions-toggle");
     expect(toggle.text()).toBe("View as Markdown");
@@ -191,12 +263,12 @@ describe("J3PageActions", () => {
     wrapper.unmount();
   });
 
-  it("renders safe editHref and playground links with external indicator and refuses unsafe URLs", () => {
+  it("renders safe editHref and playground links consistently across wide and narrow layouts and refuses unsafe URLs, network paths, and controls", async () => {
     const safe = mount(J3PageActions, {
       props: {
         text: "# Welcome",
         editHref: "https://github.com/j3w1/theme/edit/v5/README.md",
-        playground: "playground-j3status",
+        playground: "https://j3w1.github.io/theme/playground/",
       },
       global: { plugins: [UI] },
     });
@@ -209,11 +281,38 @@ describe("J3PageActions", () => {
     expect(editLink.get(".j3-page-actions-sr").text()).toContain("opens in new tab");
 
     const playLink = safe.get("a.j3-page-actions-playground");
-    expect(playLink.attributes("href")).toBe("#playground-j3status");
-    expect(safe.find(".j3-page-actions-more").exists()).toBe(true);
+    expect(playLink.attributes("href")).toBe("https://j3w1.github.io/theme/playground/");
+    expect(playLink.attributes("target")).toBe("_blank");
+    expect(playLink.attributes("rel")).toBe("noopener noreferrer");
+    expect(playLink.find(".j3-page-actions-link-out").exists()).toBe(true);
+    expect(playLink.get(".j3-page-actions-sr").text()).toContain("opens in new tab");
+
+    // Narrow menu items keep matching new-tab SR announcements.
+    await safe.get("button.j3-page-actions-more-btn").trigger("click");
+    const menuItems = safe.findAll('[role="menuitem"]');
+    expect(menuItems).toHaveLength(2);
+    expect(menuItems[0].text()).toContain("(opens in new tab)");
+    expect(menuItems[1].text()).toContain("(opens in new tab)");
     safe.unmount();
 
-    for (const bad of ["javascript:alert(1)", "data:text/html,hi", "//evil.example/edit"]) {
+    const localPlay = mount(J3PageActions, {
+      props: { text: "# Welcome", playground: "playground-j3status" },
+      global: { plugins: [UI] },
+    });
+    expect(localPlay.get("a.j3-page-actions-playground").attributes("href")).toBe("#playground-j3status");
+    expect(localPlay.get("a.j3-page-actions-playground").attributes("target")).toBeUndefined();
+    localPlay.unmount();
+
+    for (const bad of [
+      "javascript:alert(1)",
+      "data:text/html,hi",
+      "//evil.example/edit",
+      "\\\\evil.example/edit",
+      "/\\evil.example/edit",
+      "\\/evil.example/edit",
+      "\u0000https://github.com/j3w1/theme",
+      "https://github.com/j3w1/theme/\u0085edit",
+    ]) {
       const unsafe = mount(J3PageActions, {
         props: {
           text: "# Welcome",
@@ -294,13 +393,14 @@ describe("C6-03 @j3w1/ui/docs isolation and stylesheet contracts", () => {
     }
   });
 
-  it("uses only token variables (zero literal colours) in C6-03 stylesheets", () => {
+  it("uses only token variables (zero literal colours, including inside SVG masks) in C6-03 stylesheets", () => {
     for (const file of ["j3docssearch.css", "j3versionswitch.css", "j3pageactions.css"]) {
       const css = readFileSync(path.join(rootDir, "src/styles/components", file), "utf8");
-      const stripped = css.replace(/url\("data:image\/svg\+xml,[^"]+"\)/g, "");
-      expect(stripped, file).not.toMatch(/#[0-9a-f]{3,8}\b/i);
-      expect(stripped, file).not.toMatch(/\brgba?\(/i);
-      expect(stripped, file).not.toMatch(/\bhsla?\(/i);
+      expect(css, file).not.toMatch(/#[0-9a-f]{3,8}\b/i);
+      expect(css, file).not.toMatch(/\brgba?\(/i);
+      expect(css, file).not.toMatch(/\bhsla?\(/i);
+      expect(css, file).not.toMatch(/\bstroke\s*=\s*['"](?!none|currentColor)[^'"]+['"]/i);
+      expect(css, file).not.toMatch(/\bfill\s*=\s*['"](?!none|currentColor)[^'"]+['"]/i);
     }
   });
 });

@@ -13,6 +13,10 @@
     line-height: calc(1.6rem * 0.8125);
   }
 
+  :where(.j3-page-actions[data-j3-selectable="true"]) { user-select: text; }
+  :where(.j3-page-actions[data-j3-selectable="false"]) { user-select: none; }
+  :where(.j3-page-actions[data-j3-selectable="all"]) { user-select: all; }
+
   /* Copy wrapper draws nothing; its inner button carries the 24 px action-chip frame. */
   .j3-page-actions > .j3-copy-button.j3-page-actions-copy {
     border: 0;
@@ -131,7 +135,7 @@
     translate: 0 -0.06em;
     background-color: currentColor;
     pointer-events: none;
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww%2Ew3%2Eorg%2F2000%2Fsvg' viewBox='0 0 12 12'%3E%3Cpath d='M1 11L11 1M2 1h9v9' fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") left center / 70% 70% no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww%2Ew3%2Eorg%2F2000%2Fsvg' viewBox='0 0 12 12'%3E%3Cpath d='M1 11L11 1M2 1h9v9' fill='none' stroke='currentColor' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") left center / 70% 70% no-repeat;
   }
 
   .j3-page-actions .j3-page-actions-sr {

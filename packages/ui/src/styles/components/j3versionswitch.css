@@ -29,4 +29,16 @@
   .j3-menu.j3-version-switch .j3-popover-chevron {
     margin-inline-start: auto;
   }
+
+  .j3-version-switch-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }

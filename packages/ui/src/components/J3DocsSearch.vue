@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useSelectable } from "../config";
 import type { J3CommandPaletteItem } from "../metadata/command-palette";
 import {
@@ -27,8 +27,10 @@ defineSlots<J3DocsSearchSlots>();
 const resolvedSelectable = useSelectable("chrome", () => props.selectable);
 const resolvedTitle = computed(() => props.title || "Search docs");
 
+const root = ref<HTMLElement | null>(null);
 const ownOpen = ref(Boolean(props.open));
 const isOpen = computed(() => (props.open !== undefined ? Boolean(props.open) : ownOpen.value));
+let restoreToTriggerOnClose = false;
 
 watch(
   () => props.open,
@@ -37,10 +39,45 @@ watch(
   },
 );
 
+function focusTrigger(): void {
+  root.value?.querySelector<HTMLButtonElement>("button.j3-docs-search-trigger")?.focus();
+}
+
 function setOpen(next: boolean): void {
+  const wasOpen = isOpen.value;
   ownOpen.value = next;
   emit("update:open", next);
+  if (wasOpen && !next && restoreToTriggerOnClose) {
+    restoreToTriggerOnClose = false;
+    void nextTick(focusTrigger);
+  }
 }
+
+function onGlobalKeydown(event: KeyboardEvent): void {
+  if (event.defaultPrevented || event.isComposing) return;
+  if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return;
+  if (event.key.toLowerCase() !== "k") return;
+  event.preventDefault();
+  if (isOpen.value) {
+    setOpen(false);
+    return;
+  }
+  const active = typeof document !== "undefined" ? document.activeElement : null;
+  restoreToTriggerOnClose = !active || active === document.body || active === document.documentElement;
+  setOpen(true);
+}
+
+onMounted(() => {
+  if (typeof window !== "undefined") {
+    window.addEventListener("keydown", onGlobalKeydown);
+  }
+});
+
+onBeforeUnmount(() => {
+  if (typeof window !== "undefined") {
+    window.removeEventListener("keydown", onGlobalKeydown);
+  }
+});
 
 function onSelect(item: J3CommandPaletteItem): void {
   emit("select", item);
@@ -49,6 +86,7 @@ function onSelect(item: J3CommandPaletteItem): void {
 
 <template>
   <div
+    ref="root"
     class="j3-docs-search"
     data-j3-cmp="J3DocsSearch"
     :data-j3-selectable="String(resolvedSelectable)"

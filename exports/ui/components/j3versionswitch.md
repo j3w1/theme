@@ -10,17 +10,22 @@ Choose a documentation release from a compact menu.
 
 ```vue
 <script setup lang="ts">
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import { J3VersionSwitch, type J3VersionOptionObject } from "@j3w1/ui/docs";
 
-const current = ref("5.0");
-const options = [
-  { id: "current", label: "5.0 · current", checked: true },
-  { id: "previous", label: "2.1 · archive" },
+const releases = [
+  { id: "current", short: "5.0", label: "5.0 · current" },
+  { id: "previous", short: "2.1", label: "2.1 · archive" },
 ];
 
+const selectedId = ref("current");
+const current = computed(() => releases.find((r) => r.id === selectedId.value)?.short ?? "5.0");
+const options = computed(() =>
+  releases.map((r) => ({ id: r.id, label: r.label, checked: r.id === selectedId.value })),
+);
+
 function onSelect(option: J3VersionOptionObject): void {
-  current.value = option.id ?? option.label;
+  if (option.id) selectedId.value = option.id;
 }
 </script>
 
@@ -47,7 +52,7 @@ Tab reaches the version trigger button. Enter, Space, ArrowDown or ArrowUp opens
 
 ## Accessibility
 
-Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components. Wraps J3Menu in a compact version-chip shell (min-height 18 px, 0 6 px padding, 1 px v5 line frame, v5 bright caption text) showing the active release label and listing available releases with optional id, href, disabled and checked flags. Unsafe href schemes are refused by J3Menu. select emits the normalized release option with its preserved id; open supports controlled v-model:open or uncontrolled state. Selection follows the provider and defaults to off for chrome.
+Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components. Wraps J3Menu in a compact version-chip shell (min-height 18 px, 0 6 px padding, 1 px v5 line frame, v5 bright caption text) showing the active release label (falling back to "Version" when label is omitted so the trigger always has an accessible name) and listing available releases with optional id, href, disabled and checked flags. Unsafe href schemes, network-path URLs and raw C0/C1 control characters are stripped at the wrapper boundary before menu rendering or option-slot exposure, and checked releases append visually hidden " (current version)" text so current-release state is exposed independently of label text. select emits the normalized release option with its preserved id; open supports controlled v-model:open or uncontrolled state. Selection follows the provider and defaults to off for chrome.
 
 ## Focus ring
 

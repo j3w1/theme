@@ -10,6 +10,9 @@ import { linkAttrs, type J3LinkAttrs } from "./url";
 export { J3Menu };
 export type { J3MenuEntry, J3MenuItem };
 
+const RAW_CONTROL = /[\u0000-\u001f\u007f-\u009f]/;
+const NETWORK_PATH = /^[\\/]{2}/;
+
 export interface DocsMenuOption {
   id?: string;
   value?: string | number;
@@ -32,16 +35,35 @@ export function toDocsMenuItem(option: DocsMenuOption): J3MenuItem {
   };
 }
 
-/** Validates editHref via the shared safe URL rule, returning null for empty or refused schemes. */
-export function resolveEditLink(raw: string | undefined): J3LinkAttrs | null {
+/** Validates any docs link raw input against C0/C1 controls first, then applies the shared safe URL allowlist. */
+export function resolveDocsLink(raw: unknown): J3LinkAttrs | null {
+  if (typeof raw !== "string" || RAW_CONTROL.test(raw)) return null;
   return linkAttrs(raw);
 }
 
-/** Resolves a safe playground href using the shared J3ExampleFrame rule, also refusing protocol-relative //host and control chars. */
+/** Validates editHref via the shared safe URL rule, rejecting raw C0/C1 controls and refused schemes. */
+export function resolveEditLink(raw: string | undefined): J3LinkAttrs | null {
+  return resolveDocsLink(raw);
+}
+
+/** Validates a version option href at the wrapper boundary, returning undefined for unsafe destinations. */
+export function resolveVersionHref(raw: string | undefined): string | undefined {
+  return resolveDocsLink(raw)?.href;
+}
+
+/** Resolves a safe playground destination using the shared J3ExampleFrame and URL allowlist rules. */
+export function resolvePagePlaygroundLink(raw: string | undefined): J3LinkAttrs | null {
+  if (typeof raw !== "string" || RAW_CONTROL.test(raw)) return null;
+  const trimmed = raw.trim();
+  if (!trimmed || NETWORK_PATH.test(trimmed)) return null;
+  const resolved = resolvePlaygroundHref(trimmed);
+  if (!resolved) return null;
+  return resolveDocsLink(resolved);
+}
+
+/** Convenience string helper for callers that need only the validated playground href. */
 export function resolvePagePlaygroundHref(raw: string | undefined): string {
-  const trimmed = raw?.trim();
-  if (!trimmed || /^\/\//.test(trimmed) || /[\u0000-\u001F\u007F]/.test(trimmed)) return "";
-  return resolvePlaygroundHref(trimmed);
+  return resolvePagePlaygroundLink(raw)?.href ?? "";
 }
 
 const COARSE_POINTER_QUERY = "(pointer: coarse)";

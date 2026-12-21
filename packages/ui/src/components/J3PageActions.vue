@@ -10,7 +10,7 @@ import {
 import {
   J3Menu,
   resolveEditLink,
-  resolvePagePlaygroundHref,
+  resolvePagePlaygroundLink,
   toDocsMenuItem,
   usePhone,
   type J3MenuItem,
@@ -43,7 +43,7 @@ watch(
 );
 
 const safeEdit = computed(() => resolveEditLink(props.editHref));
-const safePlayground = computed(() => resolvePagePlaygroundHref(props.playground));
+const safePlayground = computed(() => resolvePagePlaygroundLink(props.playground));
 
 const extraMenuItems = computed<J3MenuItem[]>(() => {
   const list: J3MenuItem[] = [];
@@ -63,12 +63,18 @@ const extraMenuItems = computed<J3MenuItem[]>(() => {
         id: "play",
         label: "Open in Playground",
         icon: "play",
-        href: safePlayground.value,
+        href: safePlayground.value.href,
       }),
     );
   }
   return list;
 });
+
+function isExternalMenuItem(item: J3MenuItem): boolean {
+  if (item.value === "edit") return Boolean(safeEdit.value?.external);
+  if (item.value === "play") return Boolean(safePlayground.value?.external);
+  return false;
+}
 
 const copyLabel = computed(() => (phone.value ? "Copy Markdown" : "Copy page as Markdown"));
 const toggleLabel = computed(() =>
@@ -126,10 +132,17 @@ function onCopy(copied: string): void {
     <a
       v-if="safePlayground"
       class="j3-page-actions-chip j3-page-actions-link j3-page-actions-playground j3-page-actions-extra"
-      :href="safePlayground"
+      :href="safePlayground.href"
+      :target="safePlayground.external ? '_blank' : undefined"
+      :rel="safePlayground.external ? 'noopener noreferrer' : undefined"
     >
       <J3Icon name="play" :size="12" />
-      <span>{{ playgroundLabel }}</span>
+      <span v-if="safePlayground.external" class="j3-page-actions-external-label">{{ playgroundLabel }}<span
+        class="j3-page-actions-link-out"
+        aria-hidden="true"
+      /></span>
+      <span v-else>{{ playgroundLabel }}</span>
+      <span v-if="safePlayground.external" class="j3-page-actions-sr"> (opens in new tab)</span>
     </a>
     <J3Menu
       v-if="extraMenuItems.length"
@@ -165,6 +178,9 @@ function onCopy(copied: string): void {
             ><path d="M3 8h.1M8 8h.1M13 8h.1" /></svg>
           </template>
         </J3Button>
+      </template>
+      <template #item="{ item }">
+        {{ item.label }}<span v-if="isExternalMenuItem(item)" class="j3-page-actions-sr"> (opens in new tab)</span>
       </template>
     </J3Menu>
   </div>
