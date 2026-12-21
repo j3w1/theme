@@ -214,14 +214,17 @@ watch(
     if (!node || typeof ResizeObserver === "undefined") return;
     // The slider can keep its width when the reader resizes text or a font loads.
     const tick = node.querySelector<SVGTextElement>("svg g > text");
+    const title = node.closest(".j3-price-chart-plot")?.querySelector(".j3-price-chart-title");
     const observer = new ResizeObserver((entries) => {
       for (const { target, contentRect: { width, height } } of entries) {
         if (!Number.isFinite(width) || width <= 0) continue;
-        if (target === tick && tick.textContent) {
-          axisAdvance.value = Math.max(7, width / tick.textContent.length);
-          if (Number.isFinite(height) && height > 0) axisHeight.value = height;
+        if (tick && (target === tick || target === title) && tick.textContent) {
           // SVGRect only guarantees x, y, width and height.
           const box = tick.getBBox();
+          const length = Math.max(tick.getComputedTextLength(), box.width, target === tick ? width : 0);
+          if (Number.isFinite(length) && length > 0) axisAdvance.value = Math.max(7, length / tick.textContent.length);
+          const h = box.height || (target === tick ? height : 0);
+          if (Number.isFinite(h) && h > 0) axisHeight.value = h;
           const descent = box.y + box.height - Number(tick.getAttribute("y"));
           if (Number.isFinite(descent)) axisDescent.value = Math.max(0, Math.ceil(descent));
         } else if (target === node) {
@@ -232,6 +235,8 @@ watch(
     });
     observer.observe(node);
     if (tick) observer.observe(tick);
+    // A rem change also resizes the HTML heading even if the SVG box stays fixed.
+    if (title) observer.observe(title);
     onCleanup(() => observer.disconnect());
   },
   { flush: "post" },
@@ -303,43 +308,71 @@ const candlePoints = computed<readonly NormalizedCandlePoint[]>(() => {
 
 const isCandlestick = computed(() => props.mode === "candlestick");
 
-// Dates can use a different fallback font from the numeric ticks. Measure even
-// candidates that did not fit last time, in the mounted SVG's own coordinate system.
-const dateMetrics = shallowRef({ widths: Object.create(null) as Record<string, number>, height: 0, descent: 0 });
-const dateDescent = computed(() => Math.max(axisDescent.value, dateMetrics.value.descent));
-const dateHeight = computed(() => Math.max(axisHeight.value, dateMetrics.value.height));
-function dateWidth(text: string): number {
-  return dateMetrics.value.widths[text] ?? text.length * axisAdvance.value;
+// Use the v1.38 spacing before mount. Afterwards the same layout pass can
+// measure a candidate on demand, including a date skipped on the previous pass.
+type Measure = (text: string) => number;
+const labelMetrics = shallowRef({ widths: Object.create(null) as Record<string, number>, height: 0, descent: 0 });
+const dateDescent = computed(() => Math.max(axisDescent.value, labelMetrics.value.descent));
+const dateHeight = computed(() => Math.max(axisHeight.value, labelMetrics.value.height));
+function labelWidth(text: string): number {
+  return labelMetrics.value.widths[text] ?? text.length * axisAdvance.value;
+}
+
+function priceAxis(values: number[], digits: number, width: number, measure: Measure) {
+  // Both plots spend 18 units on edge insets and the gap to the numbers.
+  // Keep at least a third for data, shortening only the visual ticks.
+  const budget = Math.floor(width * 2 / 3) - 18;
+  // A proportional fallback can make punctuation narrower than the tabular digits.
+  const cell = Math.max(7, measure("0123456789") / 10);
+  const fit = (labels: string[]) => {
+    let size = 0;
+    for (const text of labels) size = Math.max(size, text.length * cell, measure(text));
+    return size <= budget ? { labels, size: Math.ceil(size) } : null;
+  };
+  const full = fit(values.map((value) => numberText(value, digits)));
+  if (full) return full;
+  const trimmed = fit(values.map((value) => numberText(value)));
+  if (trimmed) return trimmed;
+  for (const maximumSignificantDigits of [4, 3]) {
+    const compact = fit(values.map((value) =>
+      value.toLocaleString("en-US", { notation: "compact", maximumSignificantDigits }).replace(/^-/, "−")));
+    if (compact) return compact;
+  }
+  const scientific = fit(values.map((value) => value.toExponential(0).replace("+", "").replaceAll("-", "−")));
+  return scientific ?? { labels: values.map(() => ""), size: 0 };
 }
 
 watch(
-  [plotEl, () => isCandlestick.value ? candlePoints.value : areaPoints.value, masked, axisAdvance, axisHeight, candleWidth],
+  [plotEl, () => isCandlestick.value ? candlePoints.value : areaPoints.value, masked, axisAdvance, axisHeight,
+    candleWidth, areaWidth, () => props.baseline],
   ([node, points], _, onCleanup) => {
     const tick = node?.querySelector<SVGTextElement>("svg g > text");
     if (!tick || !node || points.length < 2) return;
-    const labels = isCandlestick.value
-      ? candleGeometry.value!.candidates
-      : [points[0]!.label, points[points.length - 1]!.label];
     const measure = () => {
-      const probes = labels.map((label) => {
-        const probe = tick.cloneNode(false) as SVGTextElement;
-        probe.setAttribute("visibility", "hidden");
-        probe.setAttribute("y", "0");
-        probe.textContent = label;
-        return probe;
-      });
-      tick.after(...probes);
+      const probe = tick.cloneNode(false) as SVGTextElement;
+      probe.setAttribute("visibility", "hidden");
+      probe.setAttribute("y", "0");
+      tick.after(probe);
       const widths: Record<string, number> = Object.create(null);
       let height = 0;
       let descent = 0;
-      for (const probe of probes) {
+      const widthOf = (text: string) => {
+        if (widths[text] !== undefined) return widths[text];
+        probe.textContent = text;
         const box = probe.getBBox();
-        if (Number.isFinite(box.width) && box.width > 0) widths[probe.textContent!] = box.width;
+        const width = Math.max(box.width, probe.getComputedTextLength());
         if (Number.isFinite(box.height)) height = Math.max(height, box.height);
         if (Number.isFinite(box.y + box.height)) descent = Math.max(descent, Math.ceil(box.y + box.height));
+        widths[text] = Number.isFinite(width) && width > 0 ? width : text.length * axisAdvance.value;
+        return widths[text];
+      };
+      try {
+        const geometry = isCandlestick.value ? candleGeometry.value : areaGeometry.value;
+        geometry?.layout(widthOf);
+      } finally {
+        probe.remove();
       }
-      for (const probe of probes) probe.remove();
-      dateMetrics.value = { widths, height, descent };
+      labelMetrics.value = { widths, height, descent };
     };
     measure();
     const fonts = node.ownerDocument.fonts;
@@ -391,22 +424,28 @@ const areaGeometry = computed(() => {
     if (v < min) min = v;
     if (v > max) max = v;
   }
-  const fmtTick = (v: number) => numberText(v, 2);
   const W = areaWidth.value;
   const rawHeight = typeof props.height === "number" && Number.isFinite(props.height) ? props.height : 180;
   const H = Math.max(120, Math.min(2000, rawHeight || 180));
   const padL = 6;
-  const maxTickChars = Math.max(fmtTick(min).length, fmtTick(max).length);
-  const padR = Math.min(W - padL - 1, 12 + Math.ceil(axisAdvance.value * maxTickChars));
+  const tickValues = max === min ? [max] : [max, midpoint(min, max), min];
+  const layout = (measure: Measure) => {
+    const prices = masked.value
+      ? { labels: tickValues.map(() => "••••"), size: Math.ceil(measure("••••")) }
+      : priceAxis(tickValues, 2, W, measure);
+    const padR = 12 + prices.size;
+    const plotW = W - padL - padR;
+    // Prefer the latest date when both dates and the gap cannot fit.
+    const firstWidth = measure(pts[0]!.label);
+    const lastWidth = measure(pts[pts.length - 1]!.label);
+    const showLast = lastWidth <= plotW;
+    const showFirst = firstWidth + (showLast ? lastWidth + 4 : 0) <= plotW;
+    return { padR, plotW, showFirst, showLast, labels: prices.labels };
+  };
+  const { padR, plotW, showFirst, showLast, labels } = layout(labelWidth);
   const padT = Math.max(14, axisHeight.value - axisDescent.value - 2);
   const padB = Math.max(22, dateHeight.value + dateDescent.value);
-  const plotW = Math.max(1, W - padL - padR);
   const plotH = Math.max(1, H - padT - padB);
-  // Keep the latest date when the measured plot cannot fit both dates and a gap.
-  const firstWidth = dateWidth(pts[0]!.label);
-  const lastWidth = dateWidth(pts[pts.length - 1]!.label);
-  const showLast = lastWidth <= plotW;
-  const showFirst = firstWidth + (showLast ? lastWidth + 4 : 0) <= plotW;
   const xAt = (i: number) => +(padL + (i / (pts.length - 1)) * plotW).toFixed(1);
   const yAt = (v: number) => +(padT + (1 - normalizeInRange(v, min, max)) * plotH).toFixed(1);
   const baseY = yAt(base);
@@ -424,9 +463,9 @@ const areaGeometry = computed(() => {
   const firstCoord = coords[0]!;
   const areaD = `${lineD} L${lastCoord[0]} ${padT + plotH} L${firstCoord[0]} ${padT + plotH} Z`;
   const splitPct = clamp(((baseY - padT) / plotH) * 100, 0, 100);
-  const tickValues = max === min ? [max] : [max, midpoint(min, max), min];
-  const ticks = tickValues.map((value) => ({ value, y: yAt(value), text: fmtTick(value) }));
+  const ticks = tickValues.map((value, i) => ({ value, y: yAt(value), text: labels[i] }));
   return {
+    layout,
     pts,
     base,
     min,
@@ -492,38 +531,45 @@ const candleGeometry = computed(() => {
     if (p.label.length > maxLabelLen) maxLabelLen = p.label.length;
   }
   if (high <= low) high = low + 0.0001;
-  const fmt = (v: number) => numberText(v, 4);
   const W = Math.max(160, Math.floor(candleWidth.value));
   const pixel = Math.max(1, W / candleWidth.value);
   const rawHeight = typeof props.height === "number" && Number.isFinite(props.height) ? props.height : 184;
   const H = Math.max(144, Math.min(2000, rawHeight || 184));
-  const advance = axisAdvance.value;
-  const left = Math.min(W - 9, 10 + Math.ceil(Math.max(fmt(low).length, fmt(high).length) * advance));
-  const right = Math.max(left + 1, W - 8);
+  const right = W - 8;
   const top = Math.max(12, axisHeight.value - axisDescent.value - 3);
-  const bottom = Math.max(top + 1, H - Math.max(28, dateHeight.value + dateDescent.value));
-  const step = (right - left) / Math.max(1, pts.length);
-  const xAt = (i: number) => left + step * (i + 0.5);
+  const values = [low, midpoint(low, high), high];
+  const layout = (measure: Measure) => {
+    const prices = priceAxis(values, 4, W, measure);
+    const left = 10 + prices.size;
+    const step = (right - left) / pts.length;
+    const xAt = (i: number) => left + step * (i + 0.5);
+    const skip = Math.max(1, Math.ceil((maxLabelLen * axisAdvance.value + 12) / step));
+    const xLabels: Array<{ x: number; text: string }> = [];
+    let nextLeft = 4;
+    for (let i = 0; i < pts.length;) {
+      const text = pts[i]!.label;
+      const half = measure(text) / 2;
+      const x = clamp(xAt(i), half + 4, W - 4 - half);
+      if (half * 2 <= W - 8 && x - half >= nextLeft) {
+        xLabels.push({ x, text });
+        nextLeft = x + half + 4;
+        i += skip;
+      } else {
+        // The stride is only a preference. Try the next date if this one cannot fit.
+        i++;
+      }
+    }
+    return { left, step, xAt, xLabels, labels: prices.labels };
+  };
+  const { left, step, xAt, xLabels, labels } = layout(labelWidth);
+  // A clamped date can extend under the price column. Clear the price baseline
+  // offset (+4) and leave the same four-unit gap as between adjacent dates.
+  const first = xLabels[0];
+  const underPrices = first && first.x - labelWidth(first.text) / 2 < left - 8;
+  const clearance = underPrices ? Math.max(6, dateDescent.value) + 8 : dateDescent.value;
+  const bottom = Math.max(top + 1, H - Math.max(28, dateHeight.value + clearance));
   const yAt = (v: number) => bottom - normalizeInRange(v, low, high) * (bottom - top);
-  const gridTicks = [0, 0.5, 1].map((t) => {
-    const value = t === 0 ? low : t === 1 ? high : midpoint(low, high);
-    return { y: yAt(value), label: fmt(value) };
-  });
-  const maxLabelPx = maxLabelLen * advance + 12;
-  const skip = Math.max(1, Math.ceil(maxLabelPx / step));
-  const candidates: string[] = [];
-  const xLabels: Array<{ x: number; text: string }> = [];
-  let nextLeft = 4;
-  for (let i = 0; i < pts.length; i += skip) {
-    const text = pts[i]!.label;
-    candidates.push(text);
-    const half = dateWidth(text) / 2;
-    if (half * 2 > W - 8) continue;
-    const x = clamp(xAt(i), half + 4, W - 4 - half);
-    if (x - half < nextLeft) continue;
-    xLabels.push({ x, text });
-    nextLeft = x + half + 4;
-  }
+  const gridTicks = values.map((value, i) => ({ y: yAt(value), label: labels[i] }));
   const bodyW = Math.max(pixel, Math.min(26, step * 0.55));
   const candles = pts.map((p, i) => {
     const cx = xAt(i);
@@ -544,7 +590,7 @@ const candleGeometry = computed(() => {
       up,
     };
   });
-  return { pts, W, H, left, right, top, bottom, step, xAt, gridTicks, candidates, xLabels, candles };
+  return { pts, W, H, left, right, top, bottom, step, xAt, gridTicks, layout, xLabels, candles };
 });
 
 const candleActiveIdx = computed(() => {

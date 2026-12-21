@@ -475,6 +475,63 @@ test(
 );
 
 test(
+  "J3PriceChart keeps compact candle ticks readable across text and plot resizes",
+  verification({
+    component: "j3pricechart",
+    category: "rendering",
+    states: ["live", "scale-200"],
+    variants: ["candlestick"],
+    note: "Chromium SVG advances, bounds and separation for inventory prices and localized dates at 128 and 520 px.",
+  }),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 640, height: 900 });
+    const root = await fixture(page);
+    const plot = root.locator("#pc-dates-candlestick .j3-price-chart-slider");
+    const svg = plot.locator("svg");
+    for (const [width, scale] of [[128, 1], [128, 2], [520, 2], [128, 1]]) {
+      await plot.evaluate(async (el, [w, s]) => {
+        el.style.width = `${w}px`;
+        document.documentElement.style.fontSize = `${16 * s}px`;
+        await document.fonts.ready;
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      }, [width, scale]);
+      await expect(svg).toHaveAttribute("viewBox", `0 0 ${Math.max(160, width)} 180`);
+      const prices = svg.locator("g > text");
+      await expect(prices.first()).toHaveCSS("font-size", `${11 * scale}px`);
+      if (width === 520 || scale === 1) {
+        await expect(prices).toHaveText(["118,200.0000", "122,340.0000", "126,480.0000"]);
+      }
+      const metrics = await svg.evaluate((node) => {
+        const grid = node.querySelector(".j3-price-chart-candle-grid");
+        const labels = [...node.querySelectorAll("text")];
+        return {
+          plot: grid.x2.baseVal.value - grid.x1.baseVal.value,
+          width: node.viewBox.baseVal.width,
+          frame: node.getBoundingClientRect().toJSON(),
+          ticks: labels.map((el) => ({
+            advance: el.getComputedTextLength(),
+            box: el.getBoundingClientRect().toJSON(),
+          })),
+        };
+      });
+      expect(metrics.plot).toBeGreaterThanOrEqual(metrics.width / 3);
+      expect(metrics.ticks.length).toBeGreaterThan(3);
+      for (const [index, { advance, box }] of metrics.ticks.entries()) {
+        expect(advance).toBeGreaterThan(0);
+        expect(box.left).toBeGreaterThanOrEqual(metrics.frame.left);
+        expect(box.right).toBeLessThanOrEqual(metrics.frame.right);
+        expect(box.top).toBeGreaterThanOrEqual(metrics.frame.top);
+        expect(box.bottom).toBeLessThanOrEqual(metrics.frame.bottom);
+        for (const { box: other } of metrics.ticks.slice(0, index)) {
+          expect(box.right <= other.left || box.left >= other.right ||
+            box.bottom <= other.top || box.top >= other.bottom).toBe(true);
+        }
+      }
+    }
+  },
+);
+
+test(
   "J3PriceChart paints a hollow lower close even for one-pixel FX candles",
   verification({
     component: "j3pricechart",

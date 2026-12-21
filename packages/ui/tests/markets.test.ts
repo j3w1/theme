@@ -1278,6 +1278,142 @@ describe("J3PriceChart", () => {
     });
   }
 
+  it("keeps large candle prices inside the 128px plot at double text size and preserves exact values", async () => {
+    observePlot(128);
+    const points = [samplePoints[0], samplePoints[3]];
+    const wrapper = mount(J3PriceChart, { props: { mode: "candlestick", points } });
+    try {
+      await nextTick();
+      const slider = wrapper.get('[role="slider"]');
+      const svg = slider.get("svg");
+      expect(svg.attributes("viewBox")).toBe("0 0 160 180");
+      const ticks = svg.findAll("g > text");
+      expect(new Set(ticks.map((tick) => tick.text())).size).toBe(3);
+      expect(ticks.map((tick) => tick.text())).toEqual(["118.2K", "122.3K", "126.5K"]);
+      for (const tick of ticks) {
+        expect.soft(Number(tick.attributes("x")) - tick.text().length * 13.245).toBeGreaterThanOrEqual(0);
+      }
+      const grid = svg.get(".j3-price-chart-candle-grid");
+      expect(Number(grid.attributes("x2")) - Number(grid.attributes("x1"))).toBeGreaterThanOrEqual(160 / 3);
+      vi.spyOn(slider.element, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 128, 144));
+      for (const wick of svg.findAll(".j3-price-chart-wick")) {
+        const x = Number(wick.attributes("x1")) * 128 / 160;
+        pointer(slider.element, "pointerdown", x);
+        pointer(slider.element, "pointerup", x);
+      }
+      expect(wrapper.emitted("select")).toEqual(points.map((point) => [point]));
+      await nextTick();
+      expect(slider.attributes("aria-valuetext")).toContain("126,480.0000");
+      await wrapper.get(".j3-price-chart-toggle").trigger("click");
+      expect(wrapper.get("table").text()).toContain("126,480.0000");
+    } finally {
+      wrapper.unmount();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("tries the next measured candle date when a long session label cannot fit at 340px", async () => {
+    observePlot(340);
+    const points = [
+      { label: "15 November 2026, New York trading session (USD / CNY)", value: 118200 },
+      samplePoints[3],
+    ];
+    vi.spyOn(SVGGraphicsElement.prototype, "getBBox").mockImplementation(function (this: SVGGraphicsElement) {
+      const text = this.textContent!;
+      return new DOMRect(0, Number(this.getAttribute("y")) - 20, text.length * (/月/.test(text) ? 22 : 13.245), 26);
+    });
+    const wrapper = mount(J3PriceChart, { props: { mode: "candlestick", points } });
+    try {
+      await nextTick();
+      const dates = () => wrapper.findAll("svg > text").map((tick) => tick.text());
+      expect(dates()).toEqual(["Dec 14"]);
+      await wrapper.setProps({ points: [
+        { label: "十一月十五日纽约外汇交易市场收盘价格", value: 118200 },
+        { label: "十二月十四日", value: 124250 },
+        points[0],
+      ] });
+      expect(dates()).toEqual(["十二月十四日"]);
+    } finally {
+      wrapper.unmount();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("uses SVG glyph advances for area dates and prices when text scales at a fixed 275px", async () => {
+    let scale = 1;
+    let resizeText!: () => void;
+    vi.stubGlobal("ResizeObserver", class {
+      constructor(private deliver: (entries: Partial<ResizeObserverEntry>[]) => void) {}
+      observe(target: Element) {
+        if (target.matches(".j3-price-chart-canvas")) {
+          this.deliver([{ target, contentRect: new DOMRect(0, 0, 275, 180) }]);
+        } else if (target.matches("text")) {
+          resizeText = () => this.deliver([{ target, contentRect: new DOMRect(0, 0, 55 * scale, 13 * scale) }]);
+          resizeText();
+        }
+      }
+      disconnect() {}
+    });
+    vi.spyOn(SVGTextElement.prototype, "getComputedTextLength").mockImplementation(function (this: SVGTextElement) {
+      return this.textContent!.length * 6.6225 * scale;
+    });
+    const wrapper = mount(J3PriceChart, { props: { points: samplePoints, ranges: [] } });
+    try {
+      await nextTick();
+      for (scale of [1, 2, 0.8]) {
+        resizeText();
+        await nextTick();
+        const dates = wrapper.findAll("svg > text").map((tick) => tick.text());
+        expect(dates).toEqual(scale === 2 ? ["Dec 14"] : ["Nov 15", "Dec 14"]);
+        for (const tick of wrapper.findAll("svg g > text")) {
+          expect(275 - Number(tick.attributes("x"))).toBeGreaterThanOrEqual((tick.element as SVGTextElement).getComputedTextLength());
+        }
+      }
+    } finally {
+      wrapper.unmount();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("reserves tabular digit cells when a fallback font has narrow decimal and grouping marks", async () => {
+    observePlot(275);
+    vi.spyOn(SVGGraphicsElement.prototype, "getBBox").mockImplementation(function (this: SVGGraphicsElement) {
+      const text = this.textContent!;
+      const width = /[a-z]/i.test(text) ? 66 : text.length * 12.25 - (text.match(/[.,]/g)?.length ?? 0) * 6;
+      return new DOMRect(0, Number(this.getAttribute("y")) - 20, width, 26);
+    });
+    const wrapper = mount(J3PriceChart, { props: { points: samplePoints, ranges: [] } });
+    try {
+      await nextTick();
+      expect(wrapper.findAll("svg > text").map((tick) => tick.text())).toEqual(["Dec 14"]);
+      expect(wrapper.get("svg g > text").text()).toBe("126,480.00");
+    } finally {
+      wrapper.unmount();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("separates the lowest candle price from a wide localized date on compact plots", async () => {
+    observePlot(128);
+    vi.spyOn(SVGGraphicsElement.prototype, "getBBox").mockImplementation(function (this: SVGGraphicsElement) {
+      const text = this.textContent!;
+      return new DOMRect(0, Number(this.getAttribute("y")) - 20, text.length * (/月/.test(text) ? 22 : 13.245), 26);
+    });
+    const wrapper = mount(J3PriceChart, { props: { mode: "candlestick", points: [
+      { label: "十一月十五日", value: 118200 },
+      { label: "十二月十四日", value: 126480 },
+    ] } });
+    try {
+      await nextTick();
+      const priceBottom = Number(wrapper.get("svg g > text").attributes("y")) + 6;
+      const dateTop = Number(wrapper.get("svg > text").attributes("y")) - 20;
+      expect(priceBottom).toBeLessThan(dateTop);
+    } finally {
+      wrapper.unmount();
+      vi.unstubAllGlobals();
+    }
+  });
+
   it.each(["area", "candlestick"] as const)("remeasures %s dates when only the fallback font changes", async (mode) => {
     observePlot(mode === "area" ? 340 : 400);
     let advance = 13.245;
