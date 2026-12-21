@@ -338,7 +338,7 @@ test("J3Table, J3DataTable and J3FilterBar hydrate from SSR markup with zero mis
 
   await page.goto("/tests/browser/harness.html");
   await page.evaluate(() => import("/tests/browser/tables-ssr.ts").then(() => undefined));
-  await expect(page.locator("#tables-ssr .j3-data-table").first()).toBeVisible();
+  await expect(page.locator("#tables-ssr .j3-data-table")).toBeVisible();
   await expect(page.locator("#ssr-windowed-datatable .j3-data-table-window")).toBeVisible();
   const ssrWindowedRowCount = await page.locator("#ssr-windowed-datatable tbody tr.j3-data-table-row").count();
   expect(ssrWindowedRowCount).toBeGreaterThan(0);
@@ -540,24 +540,15 @@ test("J3DataTable windows 10,000 rows with bounded DOM, sticky thead, logical ze
   }
 });
 
-test("J3DataTable keeps focus visible on controlled sort and plain slot destinations", verification({
+test("J3DataTable keeps checkbox focus visible on controlled sort", verification({
   component: "j3datatable",
   category: "rendering",
-  states: ["controlled-sort", "slot-navigation", "row-focus"],
+  states: ["controlled-sort", "row-focus"],
   variants: ["datatable-windowed"],
-  note: "Chromium keyboard and geometry checks with a cancelled slot key and a destination without a control. No screen reader verification.",
+  note: "Chromium checks the focused checkbox against the sticky header and viewport after a controlled sort. No screen reader verification.",
 }), async ({ page }) => {
   const root = await fixture(page);
   const measured = root.locator("#datatable-measured-host");
-  const start = measured.getByRole("button", { name: "First action" });
-  await start.focus();
-  await page.keyboard.press("ArrowDown");
-  await expect(start).toBeFocused();
-  await page.keyboard.press("End");
-  await expect(measured.locator('tr[data-row-index="9999"]')).toBeFocused();
-  await page.keyboard.press("Home");
-  await expect(start).toBeFocused();
-
   const orders = root.locator("#datatable-windowed-host");
   const check = orders.locator("tbody").getByRole("checkbox", { name: "W-00001", exact: true });
   await expect(check).toHaveAccessibleName("W-00001");
@@ -572,35 +563,33 @@ test("J3DataTable keeps focus visible on controlled sort and plain slot destinat
     return rect.top >= view.querySelector("thead").getBoundingClientRect().bottom &&
       rect.bottom <= view.getBoundingClientRect().bottom;
   })).toBe(true);
-
-  const tall = root.locator("#datatable-tall-sort-host");
-  const action = tall.getByRole("button", { name: "Open order", exact: true });
-  await action.focus();
-  await tall.getByText("Reverse tall orders").evaluate((el) => el.click());
-  await expect(tall.locator('tr[data-row-index="200"] button')).toBeFocused();
-  await expect(action).toBeFocused();
-  expect(await action.evaluate((el) => {
-    const view = el.closest(".j3-scroll-area-viewport");
-    const rect = el.getBoundingClientRect();
-    return el.closest("tr").getBoundingClientRect().height > view.clientHeight &&
-      rect.top >= view.querySelector("thead").getBoundingClientRect().bottom &&
-      rect.bottom <= view.getBoundingClientRect().bottom;
-  })).toBe(true);
 });
 
-test("J3DataTable restores editing hosts and checkboxes through controlled column shifts", verification({
+test("J3DataTable keeps a static cell editor, its unsaved draft and range when filtering", verification({
   component: "j3datatable",
   category: "keyboard",
-  states: ["controlled-filter", "contenteditable", "row-selection"],
-  variants: ["datatable-windowed"],
-  note: "Chromium focus and native End handling across both shell changes. No screen reader verification.",
+  states: ["controlled-filter", "contenteditable", "draft", "row-selection"],
+  variants: ["datatable-static"],
+  note: "Chromium checks the same editing host and selection offsets across the windowing threshold, native End and checkbox focus. No screen reader verification.",
 }), async ({ page }) => {
   const host = (await fixture(page)).locator("#datatable-editor-host");
   const toggle = host.getByRole("button", { name: "Toggle query" });
   const editor = host.locator('tbody [contenteditable="true"]').first();
-  await editor.focus();
+  await editor.fill("Draft with changes");
+  const original = await editor.evaluateHandle((el) => {
+    getSelection().setBaseAndExtent(el.firstChild, 2, el.firstChild, 7);
+    return el;
+  });
   await toggle.evaluate((el) => el.click());
-  await expect(host.locator("table")).toHaveAttribute("aria-rowcount", "202");
+  await expect(host.locator("tbody tr")).toHaveCount(201);
+  await expect(host.locator(".j3-data-table-window")).toHaveCount(0);
+  await expect(editor).toHaveText("Draft with changes");
+  expect(await original.evaluate((el) => {
+    const selection = getSelection();
+    return el.isConnected && document.activeElement === el &&
+      selection.anchorNode === el.firstChild && selection.focusNode === el.firstChild &&
+      selection.anchorOffset === 2 && selection.focusOffset === 7;
+  })).toBe(true);
   await expect(editor).toBeFocused();
   await page.keyboard.press("End");
   await expect(editor).toBeFocused();
@@ -609,43 +598,4 @@ test("J3DataTable restores editing hosts and checkboxes through controlled colum
   await toggle.evaluate((el) => el.click());
   await expect(host.locator("tbody tr")).toHaveCount(99);
   await expect(check).toBeFocused();
-});
-
-test("J3DataTable measures tall slotted rows on desktop and stacked phones", verification({
-  component: "j3datatable",
-  category: "rendering",
-  states: ["end-alignment", "mixed-heights", "stacked"],
-  variants: ["datatable-windowed"],
-  note: "Chromium checks the actual 200 px slot and the action near its bottom against the sticky header and viewport. No physical device verification.",
-}), async ({ browser }) => {
-  for (const touch of [false, true]) {
-    const context = await browser.newContext({
-      viewport: { width: touch ? 412 : 1440, height: 900 }, hasTouch: touch, isMobile: touch,
-    });
-    try {
-      const page = await context.newPage();
-      const host = (await fixture(page)).locator("#datatable-measured-host");
-      await host.getByText("Show tall row").click();
-      const target = host.locator('tr[data-row-index="5000"]');
-      if (touch) await expect(target).toHaveCSS("display", "grid");
-      await expect(target.getByRole("button", { name: "Open" })).toBeVisible();
-      const metrics = await target.evaluate((row) => {
-        const view = row.closest(".j3-scroll-area-viewport");
-        const button = row.querySelector("button").getBoundingClientRect();
-        return {
-          height: row.getBoundingClientRect().height,
-          belowHeader: button.top >= view.querySelector("thead").getBoundingClientRect().bottom,
-          aboveBottom: button.bottom <= view.getBoundingClientRect().bottom,
-          endAligned: Math.round(row.getBoundingClientRect().bottom - view.getBoundingClientRect().top) === view.clientHeight,
-        };
-      });
-      expect(metrics.height).toBeGreaterThanOrEqual(200);
-      expect(metrics.belowHeader).toBe(true);
-      expect(metrics.aboveBottom).toBe(true);
-      expect(metrics.endAligned).toBe(true);
-      expect(await host.locator("tbody tr").count()).toBeLessThan(80);
-    } finally {
-      await context.close();
-    }
-  }
 });

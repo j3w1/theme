@@ -1127,53 +1127,112 @@ describe("J3DataTable row windowing (A57 pattern)", () => {
     return out;
   }
 
-  function mountCells(cell: (scope: { index: number }) => unknown) {
-    return mount(J3DataTable, {
+  it.each([undefined, true])("keeps the unsaved contenteditable draft and range on the static table (virtual=%s)", async (virtual) => {
+    const wrapper = mount(J3DataTable, {
       attachTo: document.body,
-      props: { columns: ["id"], rows: makeRows(10_000) },
-      slots: { cell },
+      props: { rows: makeRows(201), columns: ["id"], query: "ORD-000", virtual },
+      slots: { cell: () => h("div", { contenteditable: "true" }, "Draft") },
     });
-  }
-
-  it("moves End focus to a plain destination row when only the first slot has a button", async () => {
-    const wrapper = mountCells(({ index }) => index === 0 ? h("button", "Start") : String(index));
+    const selection = document.getSelection()!;
     try {
-      const start = wrapper.get<HTMLButtonElement>("tbody button");
-      start.element.focus();
-      await start.trigger("keydown", { key: "End" });
+      const table = wrapper.get("table").element;
+      const editor = wrapper.get<HTMLElement>("tbody [contenteditable]").element;
+      editor.focus();
+      editor.textContent = "Draft with changes";
+      editor.dispatchEvent(new Event("input", { bubbles: true }));
+      const text = editor.firstChild!;
+      const range = document.createRange();
+      range.setStart(text, 2);
+      range.setEnd(text, 7);
+      selection.removeAllRanges();
+      selection.addRange(range);
+      for (const [query, count] of [["", 201], ["ORD-000", 99]] as const) {
+        await wrapper.setProps({ query });
+        await nextTick();
+        const current = wrapper.get<HTMLElement>("tbody [contenteditable]").element;
+        expect(current.textContent).toBe("Draft with changes");
+        expect(current === editor && document.activeElement === editor).toBe(true);
+        const saved = selection.getRangeAt(0);
+        expect(saved.startContainer === text && saved.endContainer === text).toBe(true);
+        expect([saved.startOffset, saved.endOffset]).toEqual([2, 7]);
+        expect(wrapper.get("table").element === table).toBe(true);
+        expect(wrapper.find(".j3-data-table-window").exists()).toBe(false);
+        expect(wrapper.findAll("tbody tr")).toHaveLength(count);
+      }
+    } finally {
+      selection.removeAllRanges();
+      wrapper.unmount();
+    }
+  });
+
+  it("uses static rows for a custom cell added to a live forced window", async () => {
+    const custom = ref(false);
+    const query = ref("");
+    const rows = makeRows(201);
+    const wrapper = mount(() => h(J3DataTable, { columns: ["id"], rows, virtual: true, query: query.value },
+      custom.value ? { cell: () => h("input") } : {}));
+    try {
+      expect(wrapper.find(".j3-data-table-window").exists()).toBe(true);
+      custom.value = true;
       await nextTick();
-      expect(document.activeElement?.closest("tr")?.dataset.rowIndex).toBe("9999");
-      await wrapper.get('tr[data-row-index="9999"]').trigger("keydown", { key: "Home" });
+      expect(wrapper.findAll("tbody input")).toHaveLength(201);
+      expect(wrapper.find(".j3-data-table-window").exists()).toBe(false);
+      const input = wrapper.get<HTMLInputElement>("tbody input");
+      await input.setValue("Unsubmitted");
+      query.value = "ORD-000";
       await nextTick();
-      expect(document.activeElement).toBe(wrapper.get("tbody button").element);
+      expect(wrapper.findAll("tbody input")).toHaveLength(99);
+      expect(wrapper.get("tbody input").element === input.element).toBe(true);
+      expect(input.element.value).toBe("Unsubmitted");
     } finally {
       wrapper.unmount();
     }
   });
 
-  it("leaves a cancelled ArrowDown with the cell widget", async () => {
-    const cancel = vi.fn((event: KeyboardEvent) => event.preventDefault());
-    const wrapper = mountCells(() => h("button", { onKeydown: cancel }, "Widget"));
+  it("renders every stacked, editable or custom cell during forced SSR", async () => {
+    const props = { columns: ["id"], rows: makeRows(201), virtual: true };
+    const editable = { ...props, contenteditable: "true" };
+    for (const table of [
+      h(J3DataTable, { ...props, stack: true }),
+      h(J3DataTable, editable),
+      h(J3DataTable, props, { cell: () => "Custom" }),
+    ]) {
+      const html = await renderToString(table);
+      expect(html).not.toContain("j3-data-table-window");
+      expect(html.match(/<td\b/g)).toHaveLength(201);
+    }
+  });
+
+  it.each([20, 201])("selects just one occurrence of a repeated keyless object among %i rows", async (count) => {
+    const rows = makeRows(count);
+    rows[0] = rows[1] = { supplier: "Unassigned" };
+    const wrapper = mount(J3DataTable, { props: { columns: ["supplier"], rows, selectRows: true } });
     try {
-      const first = wrapper.get<HTMLButtonElement>("tbody button");
-      first.element.focus();
-      await first.trigger("keydown", { key: "ArrowDown" });
-      await nextTick();
-      expect(cancel).toHaveBeenCalledOnce();
-      expect(document.activeElement === first.element).toBe(true);
+      await wrapper.get("tbody button").trigger("click");
+      const selected = wrapper.emitted<[number[]]>("update:selected")![0]![0];
+      expect(selected).toEqual([0]);
+      await wrapper.setProps({ selected });
+      expect(wrapper.findAll('tbody button[aria-checked="true"]')).toHaveLength(1);
+      expect(wrapper.findAll('tbody tr[aria-selected="true"]')).toHaveLength(1);
+      await wrapper.findAll("tbody button")[1]!.trigger("click");
+      expect(wrapper.emitted("update:selected")?.at(-1)).toEqual([[0, 1]]);
     } finally {
       wrapper.unmount();
     }
   });
 
-  it("leaves navigation in a nested native table to the slot", async () => {
-    const wrapper = mountCells(() => h("table", [h("tbody", [h("tr", [h("td", [h("button", "Inner")])])])]));
+  it.each([20, 201])("passes default and explicit alignment to the displayed row from %i rows", async (count) => {
+    const wrapper = mount(J3DataTable, { props: { columns: ["id"], rows: makeRows(count), filterable: true } });
     try {
-      const first = wrapper.get<HTMLButtonElement>("tbody button");
-      first.element.focus();
-      await first.trigger("keydown", { key: "ArrowDown" });
-      await nextTick();
-      expect(document.activeElement === first.element).toBe(true);
+      if (count > 200) {
+        await wrapper.get(".j3-search-field input").setValue("ORD-000");
+        expect(wrapper.find(".j3-data-table-window").exists()).toBe(true);
+      }
+      const scroll = vi.fn();
+      wrapper.findAll<HTMLElement>("tbody tr")[4]!.element.scrollIntoView = scroll;
+      wrapper.vm.scrollToIndex(4);
+      for (const align of ["start", "center", "end", "nearest"] as const) wrapper.vm.scrollToIndex(4, align);
+      expect(scroll.mock.calls).toEqual(["start", "start", "center", "end", "nearest"].map((block) => [{ block }]));
     } finally {
       wrapper.unmount();
     }
@@ -1273,43 +1332,6 @@ describe("J3DataTable row windowing (A57 pattern)", () => {
     }
   });
 
-  it("follows a slot action by column and control when columns and actions move", async () => {
-    const reverse = ref(false);
-    const wrapper = mount(J3DataTable, {
-      attachTo: document.body,
-      props: { columns: ["id", "supplier"], rows: makeRows(201) },
-      slots: { cell: ({ column }: { column: J3TableColumn }) => {
-        const actions = ["Open", "Edit"].map((label) => h("button", label + " " + tableColumnKey(column)));
-        return reverse.value ? actions.reverse() : actions;
-      } },
-    });
-    try {
-      wrapper.get<HTMLButtonElement>("tbody td button:last-child").element.focus();
-      reverse.value = true;
-      await wrapper.setProps({ columns: ["supplier", "id"], query: "ORD-000" });
-      await nextTick();
-      expect(document.activeElement?.textContent).toBe("Edit id");
-    } finally {
-      wrapper.unmount();
-    }
-  });
-
-  it("focuses the row when the original column disappears instead of activating a different action", async () => {
-    const wrapper = mount(J3DataTable, {
-      attachTo: document.body,
-      props: { columns: ["id", "supplier"], rows: makeRows(201), query: "ORD-000", selectRows: true },
-      slots: { cell: () => h("button", "Edit") },
-    });
-    try {
-      wrapper.get<HTMLButtonElement>("tbody td:last-child button").element.focus();
-      await wrapper.setProps({ columns: ["id"], query: "" });
-      await nextTick();
-      expect(document.activeElement === wrapper.get("tbody tr").element).toBe(true);
-    } finally {
-      wrapper.unmount();
-    }
-  });
-
   it("keeps the sorted header focused when the table changes shells and column order", async () => {
     const wrapper = mount(J3DataTable, {
       attachTo: document.body,
@@ -1320,20 +1342,6 @@ describe("J3DataTable row windowing (A57 pattern)", () => {
       await wrapper.setProps({ columns: ["supplier", "id"], query: "", sort: { key: "id", direction: "desc" } });
       await nextTick();
       expect(document.activeElement === wrapper.get('th[aria-sort="descending"] button').element).toBe(true);
-    } finally {
-      wrapper.unmount();
-    }
-  });
-
-  it("moves between corresponding slot actions on keyboard navigation", async () => {
-    const wrapper = mountCells(() => [h("button", "Open"), h("button", "Edit")]);
-    try {
-      const edit = wrapper.get<HTMLButtonElement>("tbody button:last-child");
-      edit.element.focus();
-      await edit.trigger("keydown", { key: "End" });
-      await nextTick();
-      expect(document.activeElement?.textContent).toBe("Edit");
-      expect(document.activeElement?.closest("tr")?.dataset.rowIndex).toBe("9999");
     } finally {
       wrapper.unmount();
     }
@@ -1403,28 +1411,6 @@ describe("J3DataTable row windowing (A57 pattern)", () => {
     }
   });
 
-  it("restores the second slot action beyond the initial window and falls back when filtered out", async () => {
-    const wrapper = mount(J3DataTable, {
-      attachTo: document.body,
-      props: { columns: ["id"], rows: makeRows(201), selectRows: true, query: "ORD-00201" },
-      slots: { cell: () => [h("button", "Open"), h("button", { class: "edit" }, "Edit")] },
-    });
-    try {
-      wrapper.get<HTMLButtonElement>("tbody .edit").element.focus();
-      await wrapper.setProps({ query: "" });
-      await nextTick();
-      await nextTick();
-      expect(document.activeElement?.closest("tr")?.dataset.rowIndex).toBe("200");
-      expect(document.activeElement?.textContent).toBe("Edit");
-      expect(document.activeElement?.closest(".j3-data-table-row--pinned")).toBeNull();
-      await wrapper.setProps({ query: "ORD-00001" });
-      await nextTick();
-      expect(document.activeElement === wrapper.get(".j3-switch").element).toBe(true);
-    } finally {
-      wrapper.unmount();
-    }
-  });
-
   it.each([false, true])("preserves the inline filter selection across a shell change (initially windowed %s)", async (long) => {
     const wrapper = mount(J3DataTable, {
       attachTo: document.body,
@@ -1453,42 +1439,6 @@ describe("J3DataTable row windowing (A57 pattern)", () => {
       if (long) expect(current.selectionDirection).toBe("backward");
     } finally {
       wrapper.unmount();
-    }
-  });
-
-  it("reveals the top action in a taller-than-viewport row after controlled sort finishes aligning", async () => {
-    const rect = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
-      if (this.tagName === "THEAD") return new DOMRect(0, 0, 400, 36);
-      if (this.hasAttribute("data-row-index")) return new DOMRect(0, 0, 400, this.querySelector(".tall") ? 500 : 36);
-      if (this.matches(".tall button")) {
-        const index = Number(this.closest("tr")!.dataset.rowIndex);
-        const top = 36 + index * 36 - this.closest(".j3-scroll-area-viewport")!.scrollTop;
-        return new DOMRect(0, top, 60, 24);
-      }
-      return new DOMRect();
-    });
-    const wrapper = mount(J3DataTable, {
-      attachTo: document.body,
-      props: { columns: ["id"], rows: makeRows(201), height: 360, rowHeight: 36 },
-      slots: { cell: ({ value }: { value: unknown }) => value === "ORD-00001"
-        ? h("div", { class: "tall", style: { height: "500px" } }, [h("button", "Open")])
-        : String(value) },
-    });
-    try {
-      const view = wrapper.get(".j3-scroll-area-viewport").element;
-      Object.defineProperty(view, "clientHeight", { value: 360 });
-      const action = wrapper.get<HTMLButtonElement>(".tall button").element;
-      action.focus();
-      await wrapper.setProps({ sort: { key: "id", direction: "desc" } });
-      await nextTick();
-      await nextTick();
-      expect(document.activeElement === action).toBe(true);
-      expect(action.closest("tr")?.dataset.rowIndex).toBe("200");
-      expect(action.getBoundingClientRect().top).toBeGreaterThanOrEqual(36);
-      expect(action.getBoundingClientRect().bottom).toBeLessThanOrEqual(view.clientHeight);
-    } finally {
-      wrapper.unmount();
-      rect.mockRestore();
     }
   });
 
@@ -1571,36 +1521,6 @@ describe("J3DataTable row windowing (A57 pattern)", () => {
     }
   });
 
-  it("measures a tall slotted destination and remembers its extent beyond the window", async () => {
-    const rect = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
-      const height = this.tagName === "THEAD" ? 36 :
-        this.hasAttribute("data-row-index") ? (this.querySelector(".tall") ? 200 : 36) : 0;
-      return new DOMRect(0, 0, 400, height);
-    });
-    const wrapper = mount(J3DataTable, {
-      props: { columns: ["id"], rows: makeRows(10_000), height: 360, rowHeight: 36 },
-      slots: { cell: ({ index }: { index: number }) => index === 5000
-        ? h("div", { class: "tall", style: { height: "200px" } }, [h("button", "Open")])
-        : String(index) },
-    });
-    try {
-      const view = wrapper.get(".j3-scroll-area-viewport").element;
-      wrapper.vm.scrollToIndex(5000, "end");
-      await nextTick();
-      await nextTick();
-      expect(view.scrollTop).toBe(5000 * 36 + 200 - (360 - 36));
-      wrapper.vm.scrollToIndex(8000);
-      await nextTick();
-      expect(view.scrollTop).toBe(8000 * 36 + 164);
-      wrapper.vm.scrollToIndex(5000, "center");
-      await nextTick();
-      expect(view.scrollTop).toBe(5000 * 36 - (324 - 200) / 2);
-    } finally {
-      wrapper.unmount();
-      rect.mockRestore();
-    }
-  });
-
   it("skips sparse source holes before counting, indexing and selecting real rows", async () => {
     const rows = makeRows(201);
     delete rows[175];
@@ -1680,24 +1600,6 @@ describe("J3DataTable row windowing (A57 pattern)", () => {
     } finally {
       wrapper.unmount();
     }
-  });
-
-  it("uses measured edges for exact boundaries, partial rows and stale offsets", () => {
-    const input = {
-      count: 4, rowHeight: 36, overscan: 0, viewport: 200, offset: 36,
-      offsets: new Float64Array([0, 36, 236, 272, 322]),
-    };
-    expect(computeTableWindow(input)).toEqual({
-      start: 1, end: 2, topSpacer: 36, bottomSpacer: 86, totalHeight: 322,
-    });
-    expect(computeTableWindow({ ...input, offset: 37 })).toEqual({
-      start: 1, end: 3, topSpacer: 36, bottomSpacer: 50, totalHeight: 322,
-    });
-    expect(computeTableWindow({ ...input, offset: 9999 })).toEqual({
-      start: 1, end: 4, topSpacer: 36, bottomSpacer: 0, totalHeight: 322,
-    });
-    expect(tableRowIndexOffset(2, "nearest", input)).toBe(72);
-    expect(tableRowIndexOffset(3, "start", input)).toBe(122);
   });
 
   it("computes pure table window ranges, spacers, overscan, clamping and index scroll offsets", () => {

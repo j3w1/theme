@@ -110,6 +110,13 @@
     z-index: 3;
   }
 
+  /* The coarse-pointer static layout can wrap the first column. Windowed
+     rows stay on one line and scroll horizontally with the other columns. */
+  .j3-data-table--windowed > .j3-data-table-window .j3-table > tbody > tr > td:first-child {
+    max-width: none;
+    white-space: nowrap;
+  }
+
   /* Neutralize DOM :nth-child zebra and hairline on windowed tables so logical row index drives parity. */
   .j3-data-table > .j3-data-table-window .j3-table.j3-data-table-windowed > tbody:not(.j3-table-column-set) > tr:not([aria-selected="true"]) {
     background-color: transparent;
@@ -380,24 +387,6 @@
 
     .j3-data-table .j3-data-table-filters {
       white-space: nowrap;
-    }
-
-    .j3-data-table > .j3-data-table-window:has(.j3-table--stack) > .j3-scroll-area-viewport > .j3-scroll-area-content {
-      width: 100%;
-    }
-
-    .j3-data-table > .j3-data-table-window .j3-table.j3-table--stack > tbody:not(.j3-table-column-set) > tr.j3-data-table-spacer {
-      display: block;
-      padding: 0;
-    }
-
-    .j3-data-table > .j3-data-table-window .j3-table.j3-table--stack > tbody:not(.j3-table-column-set) > tr.j3-data-table-spacer > td {
-      display: block;
-      padding: 0;
-    }
-
-    .j3-data-table > .j3-data-table-window .j3-table.j3-table--stack > tbody:not(.j3-table-column-set) > tr.j3-data-table-spacer > td::before {
-      content: none;
     }
   }
 
