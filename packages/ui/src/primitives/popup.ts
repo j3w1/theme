@@ -1,5 +1,8 @@
-import { onMounted, shallowRef, watch, type Ref } from "vue";
+import { onMounted, shallowRef, watch, type InjectionKey, type Ref } from "vue";
 import { returnFocus, useOverlay } from "./interaction";
+
+/** Internal hook allowing composite wrappers (such as J3Menu) to name their single opener inside J3Popover's trigger slot. */
+export const popupAnchorKey: InjectionKey<((trigger: HTMLElement | null) => HTMLElement | null) | null> = Symbol("j3-popup-anchor");
 
 /*
  * The anchored popup: the placement shared by J3Popover and, later, the pickers and J3HoverCard.
