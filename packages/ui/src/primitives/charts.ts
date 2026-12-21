@@ -136,6 +136,54 @@ export function normalizeFlexWeights(rawWeights: readonly number[]): number[] {
   });
 }
 
+export interface ResolvedStackBarEntry<T> {
+  readonly item: T;
+  readonly index: number;
+  readonly numeric: number;
+  readonly positive: number;
+}
+
+export interface ResolvedStackBarScale<T> {
+  readonly entries: ResolvedStackBarEntry<T>[];
+  readonly validMax: number | null;
+  readonly maxPositive: number;
+  readonly hasPositive: boolean;
+  readonly scale: number;
+  readonly scaledDenom: number;
+}
+
+/** Overflow-safe O(n) iterative scaling for J3StackBar across arbitrary finite numbers and huge arrays (never spreads onto the call stack). */
+export function resolveStackBarScale<T>(items: readonly T[] | undefined, max?: number): ResolvedStackBarScale<T> {
+  const list = Array.isArray(items) ? items : [];
+  const rawMax = finiteNumber(max);
+  const validMax = rawMax !== null && rawMax > 0 ? rawMax : null;
+  let maxPositive = validMax ?? 0;
+  let hasPositive = false;
+  const entries: ResolvedStackBarEntry<T>[] = [];
+
+  for (let i = 0; i < list.length; i++) {
+    if (!(i in list) || list[i] == null) continue;
+    const item = list[i]!;
+    const v = finiteValue(item);
+    const numeric = v ?? 0;
+    const positive = v !== null && v > 0 ? v : 0;
+    entries.push({ item, index: i, numeric, positive });
+    if (positive > 0) {
+      hasPositive = true;
+      if (positive > maxPositive) maxPositive = positive;
+    }
+  }
+
+  const scale = maxPositive > 0 ? maxPositive : 1;
+  let scaledSum = 0;
+  for (let i = 0; i < entries.length; i++) {
+    scaledSum += entries[i]!.positive / scale;
+  }
+  const scaledMax = validMax !== null ? validMax / scale : 0;
+  const scaledDenom = Math.max(scaledSum, scaledMax) || 1;
+  return { entries, validMax, maxPositive, hasPositive, scale, scaledDenom };
+}
+
 export function finiteNumber(raw: unknown): number | null {
   if (typeof raw === "number") return Number.isFinite(raw) ? raw : null;
   if (typeof raw === "string") {
