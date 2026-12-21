@@ -87,6 +87,7 @@ import J3Board from "./components/J3Board.vue";
 import J3Alert from "./components/J3Alert.vue";
 import J3Banner from "./components/J3Banner.vue";
 import J3Toast from "./components/J3Toast.vue";
+import J3Chart from "./components/J3Chart.vue";
 // C5 components: imports (C5 coordinator).
 import J3PlatformMark from "./components/J3PlatformMark.vue";
 import { ensureBrandRenderer, installAppMarksStore, registerMarks } from "./icons/brands";
@@ -99,6 +100,9 @@ import J3Terminal from "./components/J3Terminal.vue";
 import J3LogViewer from "./components/J3LogViewer.vue";
 import J3JsonViewer from "./components/J3JsonViewer.vue";
 import J3Diagnostics from "./components/J3Diagnostics.vue";
+// C4 components: imports (C4 coordinator).
+import J3MessageBubble from "./components/J3MessageBubble.vue";
+import J3MessageList from "./components/J3MessageList.vue";
 
 export { J3Button, J3Cluster, J3Grid, J3Icon, J3Kbd, J3Match, J3Provider, J3ScrollArea, J3Stack, J3Status, J3Thumbnail, J3Tooltip, J3Popover, J3VirtualList };
 // C1 components: one export statement each, with its types (C1 coordinator).
@@ -231,6 +235,21 @@ export { J3Banner };
 export type { J3BannerProps } from "./components/J3Banner.vue";
 export { J3Toast };
 export type { J3MessageEvents, J3MessageSlots, J3MessageState, J3MessageTone, J3ToastProps } from "./components/J3Toast.vue";
+export { J3Chart };
+export type {
+  J3ChartColorRole,
+  J3ChartDetailSlotProps,
+  J3ChartEvents,
+  J3ChartItem,
+  J3ChartItemObject,
+  J3ChartProps,
+  J3ChartSeries,
+  J3ChartSlots,
+  J3ChartType,
+  J3ChartValueEntry,
+  J3ChartValueObject,
+  J3ChartValuesMode,
+} from "./components/J3Chart.vue";
 // C5 components: one export statement each, with its types (C5 coordinator).
 export { J3PlatformMark, registerMarks };
 export type { J3MarkInput, J3PlatformMarkProps } from "./components/J3PlatformMark.vue";
@@ -288,6 +307,26 @@ export type {
   J3DiagnosticsSlots,
   J3DiagnosticState,
 } from "./components/J3Diagnostics.vue";
+// C4 components: one export statement each, with its types (C4 coordinator).
+export { J3MessageBubble };
+export type {
+  J3MessageBubbleEvents,
+  J3MessageBubbleProps,
+  J3MessageBubbleSlots,
+  J3MessageBubbleState,
+  J3MessageLink,
+  J3MessagePosition,
+  J3MessageQuote,
+  J3MessageReaction,
+} from "./components/J3MessageBubble.vue";
+export { J3MessageList };
+export type {
+  J3MessageId,
+  J3MessageItem,
+  J3MessageListEvents,
+  J3MessageListProps,
+  J3MessageListSlots,
+} from "./components/J3MessageList.vue";
 export type { J3IconProps } from "./components/J3Icon.vue";
 export type { J3KbdProps, J3KbdVariant } from "./components/J3Kbd.vue";
 export type { J3MatchProps } from "./components/J3Match.vue";
@@ -381,6 +420,7 @@ export const components: {
   readonly J3Alert: typeof J3Alert;
   readonly J3Banner: typeof J3Banner;
   readonly J3Toast: typeof J3Toast;
+  readonly J3Chart: typeof J3Chart;
   // C5 components (C5 coordinator).
   readonly J3PlatformMark: typeof J3PlatformMark;
   readonly J3BarcodeLabel: typeof J3BarcodeLabel;
@@ -391,6 +431,9 @@ export const components: {
   readonly J3LogViewer: typeof J3LogViewer;
   readonly J3JsonViewer: typeof J3JsonViewer;
   readonly J3Diagnostics: typeof J3Diagnostics;
+  // C4 components (C4 coordinator).
+  readonly J3MessageBubble: typeof J3MessageBubble;
+  readonly J3MessageList: typeof J3MessageList;
 } = {
   J3Button,
   J3Cluster,
@@ -463,6 +506,7 @@ export const components: {
   J3Alert,
   J3Banner,
   J3Toast,
+  J3Chart,
   // C5 components (C5 coordinator).
   J3PlatformMark,
   J3BarcodeLabel,
@@ -473,6 +517,9 @@ export const components: {
   J3LogViewer,
   J3JsonViewer,
   J3Diagnostics,
+  // C4 components (C4 coordinator).
+  J3MessageBubble,
+  J3MessageList,
 };
 
 export function install(app: App, options?: J3Config): void {
@@ -570,6 +617,7 @@ declare module "vue" {
     J3Alert: typeof J3Alert;
     J3Banner: typeof J3Banner;
     J3Toast: typeof J3Toast;
+    J3Chart: typeof J3Chart;
     // C5 components (C5 coordinator).
     J3PlatformMark: typeof J3PlatformMark;
     J3BarcodeLabel: typeof J3BarcodeLabel;
@@ -580,5 +628,8 @@ declare module "vue" {
     J3LogViewer: typeof J3LogViewer;
     J3JsonViewer: typeof J3JsonViewer;
     J3Diagnostics: typeof J3Diagnostics;
+    // C4 components (C4 coordinator).
+    J3MessageBubble: typeof J3MessageBubble;
+    J3MessageList: typeof J3MessageList;
   }
 }

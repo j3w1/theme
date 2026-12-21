@@ -1,4 +1,4 @@
-import { createApp, h, ref } from "vue";
+import { createApp, h, nextTick, ref } from "vue";
 import UI, {
   J3Button, J3Cluster, J3Grid, J3Icon, J3Kbd, J3Match, J3Popover, J3Provider, J3ScrollArea, J3Stack, J3Status,
   J3Thumbnail, J3Tooltip, J3VirtualList,
@@ -37,12 +37,15 @@ import { J3EmptyState, J3ErrorState, J3WaitState } from "../../src/index";
 import { J3DescriptionList, J3Stat, J3StatList } from "../../src/index";
 import { J3Board, J3Timeline } from "../../src/index";
 import { J3Alert, J3Banner, J3Toast } from "../../src/index";
+import { J3Chart } from "../../src/index";
 // C5 components: one import statement each (C5 coordinator).
 import { J3PlatformMark } from "../../src/index";
 import { J3BarcodeLabel } from "../../src/index";
 // C6 components: one import statement each (C5/C6 coordinator).
 import { J3Code, J3Diagnostics, J3DiffView, J3JsonViewer, J3LogViewer, J3Terminal } from "../../src/index";
 import { J3ExampleFrame } from "../../src/docs";
+// C4 components: one import statement each (C4 coordinator).
+import { J3MessageBubble, J3MessageList } from "../../src/index";
 
 // One instance of every component in the focus table, each in a box named after it, so the check can find each part the focus
 // table lists. A standalone J3Button is the reference for the popover's default trigger.
@@ -178,6 +181,19 @@ createApp(() => [
   box("J3Alert", h(J3Alert, { state: "warning", title: "Unsaved changes.", message: "Draft stays local.", details: "draft=local", retry: true, closable: true })),
   box("J3Banner", h(J3Banner, { state: "warning", title: "Read only", message: "Editing is paused.", details: "lock=maintenance", retry: true, closable: true })),
   box("J3Toast", h(J3Toast, { state: "error", title: "Upload timed out.", details: "ETIMEDOUT", retry: true, closable: true })),
+  box("J3Chart", [
+    h(J3Chart, {
+      label: "Daily orders",
+      type: "bar",
+      height: 130,
+      items: Array.from({ length: 18 }, (_, i) => ({ label: `Day ${i + 1}`, value: (i + 1) * 7 })),
+    }),
+    h(J3Chart, { label: "Daily trend", type: "bar", compact: true, items: [{ label: "Mon", value: 14 }, { label: "Tue", value: 27 }, { label: "Wed", value: 33 }] }),
+    h(J3Chart, { label: "Cash bridge", type: "waterfall", compact: true, items: [{ label: "Open", value: 42 }, { label: "Fee", value: -7 }] }),
+    h(J3Chart, { label: "Aging", type: "hbar", compact: true, items: [{ label: "Current", value: 31480 }] }),
+    h(J3Chart, { label: "Storage", type: "treemap", compact: true, items: [{ label: "Photos", value: 48 }] }),
+    h(J3Chart, { label: "Split", type: "donut", compact: true, items: [{ label: "Photos", value: 60 }] }),
+  ]),
   // C5 components (C5 coordinator).
   box("J3PlatformMark", h(J3PlatformMark, { platform: "aliwangwang" })),
   box("J3BarcodeLabel", h(J3BarcodeLabel, { kind: "barcode", code: "NP00012345A", name: "Taza de cerámica roja 350 ml", category: "陶瓷杯", language: "zh" })),
@@ -236,8 +252,42 @@ createApp(() => [
     code: '<J3Status state="ok" label="Delivered" />',
     playground: "playground-j3status",
   }, () => h(J3Status, { state: "ok", label: "Delivered" }))),
+  // C4 components (C4 coordinator).
+  box("J3MessageBubble", h(J3MessageBubble, {
+    sender: "Ana",
+    text: "Uploading build",
+    time: "09:18",
+    state: "failed",
+    error: "Network timeout",
+    quote: { sender: "Lin", text: "Ships today." },
+    image,
+    alt: "Receipt",
+    link: { url: "#theme-guide", title: "Theme guide", description: "Tokens and components" },
+    forward: true,
+    reactions: ["✓ 2"],
+    onZoom: () => {},
+  })),
+  box("J3MessageList", h(J3MessageList, {
+    height: 80,
+    hasMore: true,
+    selection: true,
+    unreadCount: 2,
+    messages: [{
+      id: 1,
+      sender: "Ana",
+      text: Array.from({ length: 8 }, (_, index) => `Line ${index + 1} of the scrollable thread message.`).join("\n"),
+      time: "09:01",
+    }],
+  })),
 ]).use(UI).mount(target);
 
 // Expand the single long J3Code specimen so both expand/collapse (.j3-code-expand) and fullscreen (.j3-code-screen)
 // controls are mounted together on one block without duplicating wrap, copy or viewport stops.
 (target.querySelector('[data-c0="J3Code"] button.j3-code-expand') as HTMLButtonElement | null)?.click();
+
+// Open the overflowing table view on the first J3Chart so focus.spec.mjs verifies .j3-plot-table-wrap[tabindex="0"].
+const chartToggle = target.querySelector('[data-c0="J3Chart"] button.j3-plot-toggle') as HTMLButtonElement | null;
+chartToggle?.click();
+await nextTick();
+await nextTick();
+(document.activeElement as HTMLElement | null)?.blur?.();
