@@ -43,10 +43,17 @@ test("J3ExampleFrame matches v5 token styles, keyboard toggle, and focus rings",
   await expect(bar).toHaveCSS("user-select", "none");
 
   const toggle = bar.locator("button.j3-example-frame-toggle");
+  const toggleLabel = toggle.locator("> .j3-button-label");
+  const toggleText = toggleLabel.locator("> .j3-example-frame-toggle-label");
+  const toggleIcon = toggleLabel.locator("> [data-j3-cmp='J3Icon']");
   const link = bar.locator("a.j3-example-frame-link");
   await expect(toggle).toHaveText("Show code");
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
   await expect(toggle).toHaveCSS("color", V5.rose);
+  await expect(toggleLabel).toHaveCSS("gap", "2.875px");
+  await expect(toggleLabel).toHaveCSS("color", V5.rose);
+  await expect(toggleText).toHaveCSS("color", V5.rose);
+  await expect(toggleIcon).toHaveCSS("color", V5.rose);
   await expect(link).toHaveAttribute("href", "#playground-j3status");
   await expect(link).toHaveCSS("color", V5.rose);
   await expect(link).toHaveCSS("font-size", "11px");
@@ -69,6 +76,9 @@ test("J3ExampleFrame matches v5 token styles, keyboard toggle, and focus rings",
   await expect(toggle).toHaveCSS("outline-color", V5.focus);
   await expect(toggle).toHaveCSS("outline-offset", "2px");
   await expect(toggle).toHaveCSS("color", V5.heading);
+  await expect(toggleLabel).toHaveCSS("color", V5.heading);
+  await expect(toggleText).toHaveCSS("color", V5.heading);
+  await expect(toggleIcon).toHaveCSS("color", V5.heading);
 
   // Enter toggles open; Tab continues to Playground link and then into the expanded J3Code controls.
   await page.keyboard.press("Enter");
@@ -115,10 +125,22 @@ test("J3ExampleFrame matches v5 token styles, keyboard toggle, and focus rings",
   await expect(codePanel).toBeHidden();
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
 
-  // Expanded bare-span fallback frame shows J3Code directly.
+  // Expanded bare-span fallback frame shows J3Code directly and keeps rose label/icon at rest with 0.25em (2.875 px) link-icon gap, turning heading on hover (#471).
   const expanded = root.locator("#ef-expanded");
   await expect(expanded.locator("> .j3-example-frame-code")).toBeVisible();
   await expect(expanded.locator("> .j3-example-frame-code > div[data-j3-cmp='J3Code']")).toBeVisible();
+  const expandedToggle = expanded.locator("> .j3-example-frame-bar > button.j3-example-frame-toggle");
+  const expandedLabel = expandedToggle.locator("> .j3-button-label");
+  const expandedText = expandedLabel.locator("> .j3-example-frame-toggle-label");
+  const expandedIcon = expandedLabel.locator("> [data-j3-cmp='J3Icon']");
+  await expect(expandedLabel).toHaveCSS("gap", "2.875px");
+  await expect(expandedLabel).toHaveCSS("color", V5.rose);
+  await expect(expandedText).toHaveCSS("color", V5.rose);
+  await expect(expandedIcon).toHaveCSS("color", V5.rose);
+  await expandedToggle.hover();
+  await expect(expandedLabel).toHaveCSS("color", V5.heading);
+  await expect(expandedText).toHaveCSS("color", V5.heading);
+  await expect(expandedIcon).toHaveCSS("color", V5.heading);
 
   // Custom source override and absent playground link.
   const custom = root.locator("#ef-custom-source");
