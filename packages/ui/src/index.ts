@@ -79,6 +79,8 @@ import J3Tree from "./components/J3Tree.vue";
 import J3Menu from "./components/J3Menu.vue";
 import J3Panel from "./components/J3Panel.vue";
 import J3Card from "./components/J3Card.vue";
+import J3Dialog from "./components/J3Dialog.vue";
+import J3Drawer from "./components/J3Drawer.vue";
 import J3Pagination from "./components/J3Pagination.vue";
 import J3Toolbar from "./components/J3Toolbar.vue";
 // C3 components: imports (C3 coordinator).
@@ -224,6 +226,10 @@ export { J3Panel };
 export type { J3PanelProps } from "./components/J3Panel.vue";
 export { J3Card };
 export type { J3CardProps } from "./components/J3Card.vue";
+export { J3Dialog };
+export type { J3DialogEvents, J3DialogMethods, J3DialogProps, J3DialogSlots, J3DialogWidth } from "./components/J3Dialog.vue";
+export { J3Drawer };
+export type { J3DrawerEvents, J3DrawerMethods, J3DrawerProps, J3DrawerSide, J3DrawerSlots } from "./components/J3Drawer.vue";
 export { J3Pagination };
 export type { J3PaginationEvents, J3PaginationProps, J3PaginationSlots } from "./components/J3Pagination.vue";
 export { J3Toolbar };
@@ -544,6 +550,8 @@ export const components: {
   readonly J3Menu: typeof J3Menu;
   readonly J3Panel: typeof J3Panel;
   readonly J3Card: typeof J3Card;
+  readonly J3Dialog: typeof J3Dialog;
+  readonly J3Drawer: typeof J3Drawer;
   readonly J3Pagination: typeof J3Pagination;
   readonly J3Toolbar: typeof J3Toolbar;
   // C3 components (C3 coordinator).
@@ -655,6 +663,8 @@ export const components: {
   J3Menu,
   J3Panel,
   J3Card,
+  J3Dialog,
+  J3Drawer,
   J3Pagination,
   J3Toolbar,
   // C3 components (C3 coordinator).
@@ -791,6 +801,8 @@ declare module "vue" {
     J3Menu: typeof J3Menu;
     J3Panel: typeof J3Panel;
     J3Card: typeof J3Card;
+    J3Dialog: typeof J3Dialog;
+    J3Drawer: typeof J3Drawer;
     J3Pagination: typeof J3Pagination;
     J3Toolbar: typeof J3Toolbar;
     // C3 components (C3 coordinator).
