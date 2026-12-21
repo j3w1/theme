@@ -2,11 +2,19 @@
 // Specimens are the real split buttons in #example:
 // - nth-of-type(1): primary "Sync now" (options: From a date, Full history)
 // - nth-of-type(3): outline "Study" (options: Study new, Re-study)
-// Note: nth-of-type(2) ("Refresh", icon="refresh", icon-only) uses an icon present in v1.38's extra
-// icon table that is not yet in @j3w1/ui's paths.json, and v1.38 has CSS specificity leaks on primary
-// trigger hover (html:3516 beats :3613) and primary main focus offset (html:1521 beats :3596);
-// menu-open popup wiring lands in part 2 after J3Menu (#465). Those states are tested directly in
-// packages/ui/tests/browser/split-button.spec.mjs.
+// Analyst A121 (j3w1/theme#388):
+// - R1: the frame follows v1.38 as built (1 px structure at rest, control red only while open).
+// - R2: the primary trigger under the pointer with the menu closed takes the intended active red; v1.38 paints the
+//   selected fill because html:3516 outranks html:3613. Permanent named entry on the trigger's background only.
+// - R3: the chevron is heading white on the primary and danger fills (html:3798); decision 223's rose chevron is
+//   the outline split button's, and both specimens below check it.
+// - R4: the primary main half's focus ring sits 1 px inside it (A14); v1.38 draws it 1 px outside because
+//   html:1521 outranks html:3596. Permanent named entry on the ring's offset only; its colour and width must match.
+// - R5 (A47.2): v1.38's page draws no danger, disabled, loading or menu-open split button. Those states are verified
+//   against the v1.38 cascade values in packages/ui/tests/split-button.test.ts and
+//   packages/ui/tests/browser/split-button.spec.mjs, never reported here as passing.
+// - R6: the second example ("Refresh", icon-only) uses an example-local glyph (data.js exGlyph, docs content per
+//   A15); the kit example uses the rotate icon. It is not compared here.
 const primaryV138 = "#example .j3-split-button:nth-of-type(1)";
 const outlineV138 = "#example .j3-split-button:nth-of-type(3)";
 const kit = "#parity-split-button";
@@ -56,6 +64,22 @@ export default {
     "primary-pressed-main": {
       inventory: "Primary · pressed main half",
       drive: "pressed",
+      target: "main",
+      v138: primaryV138,
+      kit,
+      props: primaryProps,
+    },
+    "primary-hover-trigger": {
+      inventory: "Primary · hover trigger half (A121 R2)",
+      drive: "hover",
+      target: "trigger",
+      v138: primaryV138,
+      kit,
+      props: primaryProps,
+    },
+    "primary-focus-main": {
+      inventory: "Primary · keyboard focus main (A121 R4)",
+      drive: "focus",
       target: "main",
       v138: primaryV138,
       kit,

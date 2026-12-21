@@ -55,7 +55,13 @@ Use the main action directly or open its alternatives in a sheet.
 
 ## States
 
-- The component has one state; the examples above show it.
+- Rest: a 1 px structure frame around both halves; primary and danger halves are filled, outline halves sit on the canvas
+- Hover on either half: that half brightens (primary to active red, danger to its hover red, outline to the selected fill)
+- Pressed on either half
+- Menu open: the frame turns control red and the chevron turns over
+- Primary, danger and outline variants. The chevron is heading white on the primary and danger fills in every enabled state; the rose chevron that brightens on hover and turns active red while open (decision 223) is the outline split button's
+- Disabled (38%) and loading: the trigger is disabled and the menu closes
+- Keyboard focus on either half: a 1 px focus ring 1 px inside the half
 
 ## Keyboard
 
