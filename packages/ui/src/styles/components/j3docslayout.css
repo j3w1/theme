@@ -1,0 +1,43 @@
+/* J3DocsLayout: three-column docs layout (navigation, article prose, outline) collapsing to one column below 620 px (v1.38 docs-kit.js:8-10). */
+@layer j3.components {
+  .j3-doc-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.5fr) minmax(0, 1fr);
+    gap: var(--v5-size-space-16);
+    align-items: start;
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    color: var(--color-v5-text);
+    font-family: var(--v5-type-mono);
+    font-size: var(--v5-type-font-panel);
+    line-height: var(--v5-type-leading-reading);
+  }
+
+  .j3-doc-layout > .j3-doc-layout-nav {
+    display: block;
+    min-width: 0;
+    color: var(--color-v5-subtle);
+  }
+
+  .j3-doc-layout > .j3-prose,
+  .j3-doc-layout > .j3-doc-layout-content {
+    min-width: 0;
+  }
+
+  .j3-doc-layout > .j3-prose h4 {
+    margin: 0 0 var(--v5-size-space-6);
+  }
+
+  .j3-doc-layout > .j3-doc-layout-outline {
+    display: block;
+    min-width: 0;
+  }
+
+  @media (max-width: 620px) {
+    .j3-doc-layout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--v5-size-space-8);
+    }
+  }
+}

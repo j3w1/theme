@@ -1,0 +1,50 @@
+/* J3Callout: tinted note, tip, warning, and danger/error callout box (v1.38 docs-kit.js:55-58). */
+@layer j3.components {
+  .j3-callout {
+    --_j3-callout-ink: var(--color-v5-sky);
+    display: grid;
+    gap: var(--v5-size-space-4);
+    min-width: 0;
+    max-width: 100%;
+    padding: var(--v5-size-space-8) var(--v5-size-space-12);
+    border: var(--v5-size-hair) solid color-mix(in srgb, var(--_j3-callout-ink) 30%, var(--color-v5-canvas));
+    border-radius: 0;
+    background: color-mix(in srgb, var(--_j3-callout-ink) 8%, var(--color-v5-canvas));
+    color: var(--color-v5-rose);
+    font-family: var(--v5-type-mono);
+    font-size: var(--v5-type-font-ui);
+    line-height: calc(1.384615rem * 0.8125);
+    overflow-wrap: anywhere;
+  }
+
+  .j3-callout--tip {
+    --_j3-callout-ink: var(--color-v5-green);
+  }
+
+  .j3-callout--warning {
+    --_j3-callout-ink: var(--color-v5-gold);
+  }
+
+  .j3-callout--danger {
+    --_j3-callout-ink: var(--color-v5-danger);
+  }
+
+  .j3-callout > * {
+    margin: 0;
+  }
+
+  .j3-callout > .j3-callout-title {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--v5-size-space-8);
+    font-weight: 700;
+    color: var(--_j3-callout-ink);
+  }
+
+  .j3-callout > .j3-callout-title > .j3-callout-glyph {
+    width: calc(1.076923rem * 0.8125);
+    height: calc(1.076923rem * 0.8125);
+    flex: none;
+    color: inherit;
+  }
+}
