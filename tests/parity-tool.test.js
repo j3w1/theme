@@ -2269,6 +2269,18 @@ test("A117 #4: A48, D-076, and A54 ignore a value difference only when a ruled v
   assert.equal(proxyPinTrapCalls, 0, "zero Proxy traps invoked on nested Proxy pin");
   assert.ok(proxyPinVerdict.problems.includes("Invalid allow-list entry at index 0"));
 
+  let liveEntryTrapCalls = 0;
+  const liveProxyEntry = new Proxy({ ...exactAllow }, {
+    getPrototypeOf(target) { liveEntryTrapCalls++; return Reflect.getPrototypeOf(target); },
+    get(target, prop, receiver) { liveEntryTrapCalls++; return Reflect.get(target, prop, receiver); },
+    ownKeys(target) { liveEntryTrapCalls++; return Reflect.ownKeys(target); },
+    getOwnPropertyDescriptor(target, prop) { liveEntryTrapCalls++; return Reflect.getOwnPropertyDescriptor(target, prop); },
+  });
+  const liveProxyEntryVerdict = judge([mkCap({ dpr: 1, changed: 0, maxChannelDelta: 0, differences: [] })], [liveProxyEntry], ["rest"]);
+  assert.equal(liveProxyEntryVerdict.pass, false, "live top-level Proxy entry fails closed (a7.1)");
+  assert.equal(liveEntryTrapCalls, 0, "zero Proxy traps (including getPrototypeOf) invoked on top-level Proxy entry (a7.1)");
+  assert.ok(liveProxyEntryVerdict.problems.includes("Invalid allow-list entry at index 0"));
+
   const { proxy: revokedEntry, revoke } = Proxy.revocable({ ruling: "A116 revoked" }, {});
   revoke();
   const revokedVerdict = judge([mkCap({ dpr: 1, changed: 0, maxChannelDelta: 0, differences: [] })], [revokedEntry], ["rest"]);

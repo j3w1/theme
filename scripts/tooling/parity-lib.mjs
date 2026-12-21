@@ -319,7 +319,7 @@ export async function loadComponent(id, dir = path.join(repoRoot, "packages/ui/t
   return spec;
 }
 
-const plain = value => value !== null && typeof value === "object" && [Object.prototype, null].includes(Object.getPrototypeOf(value));
+const plain = value => value !== null && typeof value === "object" && !types.isProxy(value) && [Object.prototype, null].includes(Object.getPrototypeOf(value));
 
 export function validateComponent(spec, id, options = {}) {
   const strictAllowances = options?.strictAllowances === true;
