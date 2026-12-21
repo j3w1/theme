@@ -261,8 +261,8 @@ it("resolves function keys on every read and write in useSidebarMemory, keeps no
     currentKey = "beta";
     wrapper.vm.sidebar.read();
     expect(wrapper.vm.sidebar.state.value).toEqual({ groups: [], current: null, top: 0 });
-    wrapper.vm.sidebar.save({ groups: ["/b"], current: 2, top: 0 });
-    expect(history.state["j3:sidebar:beta"]).toEqual({ groups: ["/b"], current: 2, top: 0 });
+    wrapper.vm.sidebar.save({ groups: ["/b"], current: "b2", top: 0 });
+    expect(history.state["j3:sidebar:beta"]).toEqual({ groups: ["/b"], current: "b2", top: 0 });
     expect(history.state["j3:sidebar:alpha"]).toEqual({ groups: ["/a"], current: "a1", top: 0 });
 
     // Empty function result keeps nothing: writes nothing and reads empty state.
@@ -292,5 +292,36 @@ it("resolves function keys on every read and write in useSidebarMemory, keeps no
     expect(history.state["j3:sidebar:"]).toEqual({ groups: ["/fixed"], current: "f", top: 0 });
   } finally {
     fixed.unmount();
+  }
+});
+
+it("preserves v5's string|null current contract in useSidebarMemory string-key reader (a21 Finding 8)", () => {
+  history.replaceState({ "j3:sidebar:public": { groups: [], current: 37, top: 0 } }, "");
+  const Reader = defineComponent({
+    setup: () => ({ sidebar: useSidebarMemory("public") }),
+    render: () => h("nav"),
+  });
+  const wrapper = mount(Reader);
+  try {
+    expect(wrapper.vm.sidebar.state.value).toEqual({ groups: [], current: null, top: 0 });
+    const upper: string | undefined = wrapper.vm.sidebar.state.value.current?.toUpperCase();
+    expect(upper).toBeUndefined();
+  } finally {
+    wrapper.unmount();
+  }
+});
+
+it("matches v5's useScrollMemory restored flag for malformed persisted values (a21 Advisory 11)", () => {
+  history.replaceState({ "j3:scroll:public": false }, "");
+  const Reader = defineComponent({
+    setup: () => ({ restore: useScrollMemory("public", useTemplateRef("area")) }),
+    render: () => h("div", { ref: "area" }),
+  });
+  const wrapper = mount(Reader);
+  try {
+    expect(wrapper.vm.restore.restored.value).toBe(true);
+    expect(wrapper.element.scrollTop).toBe(0);
+  } finally {
+    wrapper.unmount();
   }
 });

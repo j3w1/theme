@@ -2,6 +2,11 @@ import { onActivated, onMounted, onBeforeUnmount, shallowRef, watch, type Ref } 
 
 interface Sidebar {
   groups: readonly string[];
+  current: string | null;
+  top: number;
+}
+interface SidebarNavState {
+  groups: readonly string[];
   current: string | number | null;
   top: number;
 }
@@ -174,9 +179,14 @@ function useEntry<T>(
       return;
     }
     const cached = fallback.get(owner)?.get(field);
-    const raw = cached !== undefined ? cached : (record(state) ? state[key] : undefined);
-    hasStored.value = record(raw);
-    value.value = parse(raw ?? null);
+    if (cached !== undefined) {
+      hasStored.value = true;
+      value.value = parse(cached);
+      return;
+    }
+    const fromHistory = record(state) && Object.prototype.hasOwnProperty.call(state, key) ? state[key] : undefined;
+    hasStored.value = fromHistory !== undefined;
+    value.value = parse(fromHistory ?? null);
   }
   function save(next: T) {
     const key = keyOf();
@@ -234,6 +244,15 @@ function useEntry<T>(
 }
 
 const parseSidebar = (data: unknown): Sidebar => {
+  const item = record(data) ? data : {};
+  return {
+    groups: Array.isArray(item.groups) ? item.groups.filter((g): g is string => typeof g === "string") : [],
+    current: typeof item.current === "string" ? item.current : null,
+    top: finite(item.top) ? item.top : 0,
+  };
+};
+
+const parseSidebarNav = (data: unknown): SidebarNavState => {
   const item = record(data) ? data : {};
   return {
     groups: Array.isArray(item.groups) ? item.groups.filter((g): g is string => typeof g === "string") : [],
@@ -363,8 +382,8 @@ type NavTarget = readonly [string, string];
 export function useSidebarScrollMemory(
   id: string | (() => string),
   target: Readonly<Ref<HTMLElement | null | undefined>>,
-  currentSidebar?: () => Sidebar | undefined,
-  onPushSidebar?: (state: Sidebar) => void,
+  currentSidebar?: (ensureActiveBranch?: boolean) => SidebarNavState | undefined,
+  onPush?: (navKey: string) => void,
 ) {
   const parse = (data: unknown): Position => ({
     top: record(data) && finite(data.top) ? data.top : 0,
@@ -381,11 +400,12 @@ export function useSidebarScrollMemory(
   };
   const value = shallowRef<Position>(parse(null));
   const stored = shallowRef(false);
-  const sidebarState = shallowRef<Sidebar>(parseSidebar(null));
+  const sidebarState = shallowRef<SidebarNavState>(parseSidebarNav(null));
   const sidebarStored = shallowRef(false);
   let mounted = false;
   let selfDispatch = false;
   let seen: NavTarget | null = null;
+  let pendingPushNavKey: string | null = null;
   const visited = new Set<string>();
   const flushOther = () => {
     if (pending.size && rawToken() !== pendingEntry) flush();
@@ -415,43 +435,33 @@ export function useSidebarScrollMemory(
     const field = json([key, navKey]);
     seen = [navKey, field];
     visited.add(navKey);
+    pendingPushNavKey = navKey;
     const state = history.state;
-    const copiedScroll = record(state) && key in state;
-    const liveSidebar = gKey ? currentSidebar?.() : undefined;
+    const copiedScroll = record(state) && Object.prototype.hasOwnProperty.call(state, key);
+    const copiedSidebar = Boolean(gKey && record(state) && Object.prototype.hasOwnProperty.call(state, gKey));
     stored.value = false;
-    if (gKey && liveSidebar !== undefined) {
-      const clean = parseSidebar(liveSidebar);
-      const gField = json([gKey, navKey]);
-      sidebarStored.value = true;
-      sidebarState.value = clean;
-      onPushSidebar?.(clean);
+    sidebarStored.value = false;
+    if (copiedScroll || copiedSidebar) {
       flushOther();
       if (!pending.size) pendingEntry = navKey;
       if (copiedScroll) pending.set(key, [undefined, window, ""]);
-      pending.set(gKey, [clean, window, gField]);
+      if (copiedSidebar && gKey) pending.set(gKey, [undefined, window, ""]);
       schedule(true);
-      notify(gKey);
-    } else {
-      sidebarStored.value = false;
-      if (copiedScroll) {
-        flushOther();
-        if (!pending.size) pendingEntry = navKey;
-        pending.set(key, [undefined, window, ""]);
-        schedule(true);
-      }
     }
     retarget();
+    onPush?.(navKey);
   };
   function read() {
     const key = keyOf();
     const gKey = sidebarKeyOf();
     const navKey = navKeyOf();
     if (!mounted || !navKey) return;
+    pendingPushNavKey = null;
     if (!key) {
       stored.value = false;
       value.value = parse(null);
       sidebarStored.value = false;
-      sidebarState.value = parseSidebar(null);
+      sidebarState.value = parseSidebarNav(null);
       seen = null;
       return;
     }
@@ -478,7 +488,7 @@ export function useSidebarScrollMemory(
     }
     if (!gKey) {
       sidebarStored.value = false;
-      sidebarState.value = parseSidebar(null);
+      sidebarState.value = parseSidebarNav(null);
       return;
     }
     const gField = json([gKey, navKey]);
@@ -488,11 +498,11 @@ export function useSidebarScrollMemory(
     const gPersisted = record(liveState) ? liveState[gKey] : undefined;
     if (gWaiting && rawToken(liveState) === pendingEntry) {
       sidebarStored.value = gWaiting[0] !== undefined;
-      sidebarState.value = parseSidebar(gWaiting[0] ?? null);
+      sidebarState.value = parseSidebarNav(gWaiting[0] ?? null);
     } else {
       const gRaw = gCached !== undefined ? gCached : gPersisted;
       sidebarStored.value = record(gRaw);
-      sidebarState.value = parseSidebar(gRaw ?? null);
+      sidebarState.value = parseSidebarNav(gRaw ?? null);
       if (gCached !== undefined && (liveState == null || record(liveState))) {
         if (json(gPersisted) !== json(sidebarState.value)) queueWrite(gKey, sidebarState.value, gField, true);
         else fallback.get(window)?.delete(gField);
@@ -513,12 +523,13 @@ export function useSidebarScrollMemory(
     syncTarget();
     notify(key);
   }
-  function saveSidebar(next: Sidebar) {
+  function saveSidebar(next: SidebarNavState) {
     const gKey = sidebarKeyOf();
     const navKey = navKeyOf();
     if (!mounted || !gKey || !navKey) return;
-    const clean = parseSidebar(next);
+    const clean = parseSidebarNav(next);
     const gField = json([gKey, navKey]);
+    pendingPushNavKey = null;
     sidebarStored.value = true;
     sidebarState.value = clean;
     queueWrite(gKey, clean, gField, true);
@@ -543,10 +554,26 @@ export function useSidebarScrollMemory(
       if (live !== undefined) remember(window, json([key, fromKey]), parse(live));
     }
     const gKey = sidebarKeyOf();
-    if (gKey && !sidebarStored.value) {
-      const liveSidebar = currentSidebar?.();
-      if (liveSidebar !== undefined) remember(window, json([gKey, fromKey]), parseSidebar(liveSidebar));
+    if (gKey) {
+      if (sidebarStored.value) {
+        remember(window, json([gKey, fromKey]), sidebarState.value);
+      } else if (pendingPushNavKey === fromKey) {
+        const liveSidebar = currentSidebar?.(true);
+        if (liveSidebar !== undefined) remember(window, json([gKey, fromKey]), parseSidebarNav(liveSidebar));
+      }
     }
+    if (pendingPushNavKey === fromKey) pendingPushNavKey = null;
+  }
+  function preserveSidebarOnRelease() {
+    const gKey = sidebarKeyOf();
+    const navKey = navKeyOf();
+    if (!mounted || !gKey || !navKey || !sidebarStored.value) return;
+    if (seen && seen[0] !== navKey) return;
+    const state = history.state;
+    const missing = (state == null || record(state))
+      && !(record(state) && Object.prototype.hasOwnProperty.call(state, gKey))
+      && !pending.has(gKey);
+    if (missing) queueWrite(gKey, sidebarState.value, json([gKey, navKey]), true);
   }
   const left = (event: Event) => {
     const { from, navigationType } = event as Event & { from?: { key: string }; navigationType?: string | null };
@@ -618,18 +645,30 @@ export function useSidebarScrollMemory(
         if (!applied || !appliedState) return;
         if (fromRelease ? !appliedTarget : appliedRef !== value.value) return;
         const { scrollTop: top, scrollLeft: left } = el;
-        if (top === applied.top && left === applied.left) return;
-        cancel();
+        const nextPos = logicalPos(top, left);
+        const moved = top !== applied.top || left !== applied.left;
         if (!fromRelease) {
+          if (!moved) return;
+          cancel();
           if (!appliedTarget || appliedTarget[0] !== navKeyOf()) return;
-          const nextPos = logicalPos(top, left);
           save(nextPos);
           applied = { top, left };
           appliedState = value.value;
           appliedRef = value.value;
           appliedTarget = seen;
         } else {
-          const nextPos = logicalPos(top, left);
+          const key = keyOf();
+          const state = history.state;
+          const onCurrentEntry = appliedTarget![0] === navKeyOf();
+          const unstoredNonZero = !stored.value && (nextPos.top !== 0 || nextPos.left !== 0);
+          const missingFromState = Boolean(
+            key && onCurrentEntry && stored.value
+            && (state == null || record(state))
+            && !(record(state) && Object.prototype.hasOwnProperty.call(state, key))
+            && !pending.has(key),
+          );
+          if (!moved && !unstoredNonZero && !missingFromState) return;
+          cancel();
           saveFor(appliedTarget!, nextPos);
           applied = { top, left };
           appliedState = nextPos;
@@ -637,10 +676,14 @@ export function useSidebarScrollMemory(
       };
       const onScroll = () => commit(false);
       capture = (hasStored: boolean) => {
-        if (!el.isConnected || !applied || !appliedState || appliedRef !== value.value) return undefined;
+        if (!el.isConnected || !applied || !appliedState || appliedRef !== value.value) {
+          return hasStored ? value.value : undefined;
+        }
         const { scrollTop: top, scrollLeft: left } = el;
         const logical = logicalPos(top, left);
-        if (top !== applied.top || left !== applied.left || (!hasStored && (logical.top !== 0 || logical.left !== 0))) return logical;
+        if (hasStored || top !== applied.top || left !== applied.left || logical.top !== 0 || logical.left !== 0) {
+          return logical;
+        }
         return undefined;
       };
       snapshot = () => commit(true);
@@ -673,7 +716,11 @@ export function useSidebarScrollMemory(
   });
   return Object.assign(() => save(parse(null)), {
     reread: () => read(),
-    save: () => snapshot(),
+    save: () => {
+      snapshot();
+      preserveSidebarOnRelease();
+    },
+    navKey: () => navKeyOf() ?? null,
     sidebar: { state: sidebarState, stored: sidebarStored, save: saveSidebar, read },
   });
 }

@@ -54,15 +54,18 @@ interface Node {
 const tree = computed(() => {
   const defaults: Record<string, boolean> = {};
   const paths = new Map<J3SidebarNavValue, { path: string; parents: string[] }>();
+  const domToPath = new Map<string, string>();
   let seq = 0;
   const walk = (entries: readonly J3SidebarNavEntry[], parents: string[]): Node[] => entries.map((entry, index): Node => {
     const at = parents.at(-1) ?? "";
     const depth = parents.length;
     if (isGroup(entry)) {
       const path = `${at}/${encodeURIComponent(entry.id)}`;
+      const dom = `${uid}-${++seq}`;
       // As v1.38: a top-level group starts open, a nested one closed, unless the group says otherwise.
       defaults[path] = entry.open ?? !depth;
-      return { kind: "group", entry, path, depth, dom: `${uid}-${++seq}`, rows: walk(entry.items, [...parents, path]) };
+      domToPath.set(dom, path);
+      return { kind: "group", entry, path, depth, dom, rows: walk(entry.items, [...parents, path]) };
     }
     if (isCaption(entry)) return { kind: "caption", entry, path: `${at}/caption/${index}`, depth };
     const path = `${at}/item/${index}`;
@@ -71,7 +74,7 @@ const tree = computed(() => {
     if (!paths.has(value)) paths.set(value, { path, parents });
     return { kind: "item", entry, path, depth };
   });
-  return { nodes: walk(props.groups ?? [], []), defaults, paths };
+  return { nodes: walk(props.groups ?? [], []), defaults, paths, domToPath };
 });
 const active = computed(() => (current.value == null ? undefined : tree.value.paths.get(current.value)));
 const branchKey = computed(() => (active.value ? active.value.parents.join("\0") : ""));
@@ -117,29 +120,80 @@ const routerCurrentRoute = (): {
 
 // Memory by scrollKey only (A8): on hosts with the Navigation API, keeps scroll position and open groups
 // per history entry under that key. Without the Navigation API or without a scrollKey, nothing is kept.
-const key = useAreaKey(() => props.scrollKey ?? "", () => {
-  scrollMemory.reread();
-  if (!restore(true)) {
-    pendingRestore = null;
-    resetOpen();
-    openBranch();
-    remember();
-    void nextTick(reveal);
-  }
-}, () => scrollMemory.save());
 const currentStored = (): J3SidebarNavValue | null => (current.value == null ? null : current.value);
 let displayedCurrent: J3SidebarNavValue | null = currentStored();
 let mounted = false;
 let skipNextCurrent = false;
 let navToken = 0;
+let pendingPushKey: string | null = null;
+let freshTraverseEntry = false;
+let sawGroups = Object.keys(tree.value.defaults).length > 0;
 // Kept while a restored snapshot waits for late-arriving groups (e.g. delayed async remount with groups: [] or partial groups).
 let pendingRestore: Set<string> | null = null;
-// Tracks the state object written by our own remember() or push establishment so the state watcher ignores self-writes.
+// Tracks the last state object we wrote or applied so the state watcher ignores self-writes and redundant mount flushes.
 let ownSavedState: { groups: readonly string[]; current: J3SidebarNavValue | null; top: number } | null = null;
+let lastAppliedState: { groups: readonly string[]; current: J3SidebarNavValue | null; top: number } | null = null;
 
-function currentSidebar(forCurrent: J3SidebarNavValue | null = displayedCurrent) {
+function rescueFocusFromClosedDisclosure() {
+  const view = root.value;
+  const focused = typeof document !== "undefined" ? document.activeElement : null;
+  if (!view || !(focused instanceof HTMLElement) || !view.contains(focused)) return;
+  let targetTitle: HTMLElement | null = null;
+  let rowsEl = focused.closest(".j3-sidebar-nav-rows");
+  while (rowsEl && view.contains(rowsEl)) {
+    const path = rowsEl.id ? tree.value.domToPath.get(rowsEl.id) : undefined;
+    const title = rowsEl.previousElementSibling;
+    if (path !== undefined && !isOpen(path) && title instanceof HTMLElement && !title.hasAttribute("disabled")) {
+      targetTitle = title;
+    }
+    rowsEl = rowsEl.parentElement?.closest(".j3-sidebar-nav-rows") ?? null;
+  }
+  targetTitle?.focus({ preventScroll: true });
+}
+
+function resetToFresh(clearUnbound: boolean) {
+  pendingRestore = null;
+  if (clearUnbound && !isBound() && own.value !== undefined) {
+    skipNextCurrent = true;
+    own.value = undefined;
+  }
+  resetOpen();
+  displayedCurrent = currentStored();
+  openBranch();
+  rescueFocusFromClosedDisclosure();
+}
+
+const key = useAreaKey(() => props.scrollKey ?? "", () => {
+  pendingPushKey = null;
+  freshTraverseEntry = false;
+  scrollMemory.reread();
+  if (!restore(true)) {
+    resetToFresh(true);
+    remember();
+    lastAppliedState = groupMemory.state.value;
+    void nextTick(reveal);
+  }
+}, () => {
+  if (pendingPushKey && pendingPushKey === scrollMemory.navKey()) {
+    pendingPushKey = null;
+    pendingRestore = null;
+    displayedCurrent = currentStored();
+    openBranch();
+    remember();
+  }
+  scrollMemory.save();
+});
+
+function currentSidebar(forCurrent: J3SidebarNavValue | null = displayedCurrent, ensureActiveBranch = false) {
   const defaults = tree.value.defaults;
+  // A grouped sidebar whose async groups have not loaded yet has no disclosure state to snapshot.
+  if (props.groups && !Object.keys(defaults).length && !pendingRestore) return undefined;
   const groups = Object.keys(defaults).filter(isOpen);
+  if (ensureActiveBranch) {
+    for (const path of active.value?.parents ?? []) {
+      if (!groups.includes(path)) groups.push(path);
+    }
+  }
   if (pendingRestore) {
     for (const path of pendingRestore) {
       if (!(path in defaults)) groups.push(path);
@@ -148,9 +202,23 @@ function currentSidebar(forCurrent: J3SidebarNavValue | null = displayedCurrent)
   return { groups, current: forCurrent, top: 0 };
 }
 
-const scrollMemory = useSidebarScrollMemory(key, root, () => currentSidebar(), (saved) => {
-  ownSavedState = saved;
-});
+function onPushEntry(navKey: string) {
+  pendingPushKey = navKey;
+  freshTraverseEntry = false;
+  queueMicrotask(() => {
+    void nextTick(() => {
+      if (!mounted || pendingPushKey !== navKey || scrollMemory.navKey() !== navKey) return;
+      pendingPushKey = null;
+      pendingRestore = null;
+      displayedCurrent = currentStored();
+      openBranch();
+      remember();
+      void nextTick(reveal);
+    });
+  });
+}
+
+const scrollMemory = useSidebarScrollMemory(key, root, (ensureActiveBranch) => currentSidebar(displayedCurrent, ensureActiveBranch), onPushEntry);
 const groupMemory = scrollMemory.sidebar;
 
 function applyPendingRestore() {
@@ -158,13 +226,17 @@ function applyPendingRestore() {
   for (const path of Object.keys(tree.value.defaults)) {
     if (!(path in open)) open[path] = pendingRestore.has(path);
   }
+  rescueFocusFromClosedDisclosure();
 }
 
 function remember() {
   if (!mounted || !key()) return;
   displayedCurrent = currentStored();
-  groupMemory.save(currentSidebar(displayedCurrent));
+  const snap = currentSidebar(displayedCurrent);
+  if (!snap) return;
+  groupMemory.save(snap);
   ownSavedState = groupMemory.state.value;
+  lastAppliedState = ownSavedState;
 }
 
 /**
@@ -192,6 +264,8 @@ function restore(fromHistory: boolean): boolean {
   for (const path of paths) open[path] = savedSet.has(path);
   pendingRestore = savedSet;
   displayedCurrent = currentStored();
+  lastAppliedState = saved;
+  rescueFocusFromClosedDisclosure();
   return true;
 }
 
@@ -214,33 +288,63 @@ onMounted(() => {
     openBranch();
     void nextTick(reveal);
     remember();
+    lastAppliedState = groupMemory.state.value;
   }
 });
 onBeforeUnmount(() => {
   mounted = false;
+  pendingPushKey = null;
 });
 // Back, Forward, a reload or a new key read the entry's record again.
 watch(() => groupMemory.state.value, (next) => {
-  if (next === ownSavedState) return;
-  if (!restore(true)) pendingRestore = null;
+  if (next === ownSavedState || next === lastAppliedState || !key()) return;
+  pendingPushKey = null;
+  if (!restore(true)) {
+    const noSnapshot = !groupMemory.stored.value;
+    freshTraverseEntry = noSnapshot;
+    resetToFresh(noSnapshot);
+    lastAppliedState = next;
+    if (noSnapshot) void nextTick(reveal);
+  } else {
+    freshTraverseEntry = false;
+  }
 });
-// Late-arriving groups inherit the restored disclosure intent until the user or route changes it.
-watch(tree, applyPendingRestore);
+// Late-arriving groups inherit restored disclosure intent or establish the first loaded snapshot once groups arrive.
+watch(tree, () => {
+  const loaded = Object.keys(tree.value.defaults).length > 0;
+  if (pendingRestore) {
+    applyPendingRestore();
+  } else if (!sawGroups && loaded) {
+    openBranch();
+    remember();
+    void nextTick(reveal);
+  }
+  sawGroups = loaded;
+});
 watch([current, branchKey], ([nextCurrent, nextBranch], [prevCurrent, prevBranch]) => {
   if (skipNextCurrent) {
     skipNextCurrent = false;
     return;
   }
   if (nextCurrent !== prevCurrent) {
+    pendingPushKey = null;
     // Reconcile the entry's history snapshot with the updated model before opening, revealing or writing:
     // on Back/Forward the router may update modelValue after popstate.
     if (isBound() && key()) {
       groupMemory.read();
-      if (restore(false)) return;
+      if (restore(false)) {
+        freshTraverseEntry = false;
+        return;
+      }
     }
     pendingRestore = null;
+    if (freshTraverseEntry) {
+      freshTraverseEntry = false;
+      resetOpen();
+    }
     displayedCurrent = currentStored();
     openBranch();
+    rescueFocusFromClosedDisclosure();
     remember();
     void nextTick(reveal);
   } else if (nextBranch !== prevBranch) {
@@ -256,6 +360,8 @@ watch([current, branchKey], ([nextCurrent, nextBranch], [prevCurrent, prevBranch
 });
 
 function toggle(path: string, button: HTMLElement) {
+  pendingPushKey = null;
+  freshTraverseEntry = false;
   const next = !isOpen(path);
   // Collapsing keeps focus on the title, so it never stays on a row that is now hidden.
   if (!next) button.focus({ preventScroll: true });

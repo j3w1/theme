@@ -960,7 +960,7 @@ it("captures, writes, restores and promotes nothing on hosts without the Navigat
     expect(history.state[`j3:scroll:${key}`]).toBeUndefined();
     expect(history.state[`j3:sidebar:${key}`]).toBeUndefined();
 
-    // Remount on B: starts at natural scrollTop 0 and default disclosures; Back/Forward re-render from props without writing.
+    // Remount on B: does not restore B's 200 px offset and uses default disclosures; Back/Forward re-render from props without writing.
     const remount = mount(Comp, {
       props: { groups, modelValue: "profile", scrollKey: key },
       attachTo: document.body,
@@ -1047,4 +1047,417 @@ it("documents that per-entry memory requires the Navigation API and links #452 i
     expect(text, `${label} links #452`).toContain("#452 (J3SidebarNav per-entry memory journeys)");
     expect(text, `${label} does not claim saved entry token`).not.toMatch(/saved entry token/i);
   }
+});
+
+// Helper: gives Happy DOM an overflowing nav pane and realistic row geometry relative to scrollTop.
+function mockOverflowingNav(
+  navEl: HTMLElement,
+  { clientHeight = 100, scrollHeight = 300, rowTop = 190, rowHeight = 28 }: {
+    clientHeight?: number;
+    scrollHeight?: number;
+    rowTop?: number;
+    rowHeight?: number;
+  } = {},
+) {
+  Object.defineProperty(navEl, "clientHeight", { configurable: true, get: () => clientHeight });
+  Object.defineProperty(navEl, "scrollHeight", { configurable: true, get: () => scrollHeight });
+  navEl.getBoundingClientRect = () => ({
+    top: 0, bottom: clientHeight, left: 0, right: 200, width: 200, height: clientHeight, x: 0, y: 0, toJSON: () => ({}),
+  } as DOMRect);
+  const attachRowRect = (row: HTMLElement) => {
+    const isHidden = () => Boolean(row.closest("[hidden]"));
+    row.getClientRects = () => (isHidden() ? ([] as unknown as DOMRectList) : ([{ top: 0 }] as unknown as DOMRectList));
+    row.getBoundingClientRect = () => {
+      const top = rowTop - navEl.scrollTop;
+      return {
+        top, bottom: top + rowHeight, left: 0, right: 200, width: 200, height: rowHeight, x: 0, y: top, toJSON: () => ({}),
+      } as DOMRect;
+    };
+  };
+  return { attachRowRect };
+}
+
+it("resets disclosures on Back to a snapshot-less Navigation API entry (a21 Finding 2a)", async () => {
+  const f2Groups: J3SidebarNavGroup[] = [
+    { id: "work", label: "Work", items: [{ label: "Queue", value: "queue" }] },
+    { id: "settings", label: "Settings", items: [{ label: "Profile", value: "profile" }] },
+  ];
+
+  // A exists before the sidebar mounts; mount persistent layout on B, close Settings, go Back to A with the same Queue model.
+  const navHost = installNavHarness("#a21-f2-a", { page: "A" });
+  try {
+    navHost.push({ page: "B" }, "#a21-f2-b");
+    const bound = mount(J3SidebarNav, {
+      props: { groups: f2Groups, modelValue: "queue", scrollKey: "a21/f2-entry" },
+      attachTo: document.body,
+    });
+    await nextTick();
+    await titleOf(bound, "Settings").trigger("click");
+    expect(titleOf(bound, "Settings").attributes("aria-expanded")).toBe("false");
+
+    navHost.back();
+    await nextTick();
+    await nextTick();
+    expect(titleOf(bound, "Settings").attributes("aria-expanded")).toBe("true");
+    expect(history.state).toEqual({ page: "A" });
+    bound.unmount();
+  } finally {
+    navHost.cleanup();
+  }
+});
+
+it("clears uncontrolled selection when switching to an unused scrollKey (a21 Finding 2b)", async () => {
+  const f2Groups: J3SidebarNavGroup[] = [
+    { id: "work", label: "Work", items: [{ label: "Queue", value: "queue" }] },
+    { id: "settings", label: "Settings", items: [{ label: "Profile", value: "profile" }] },
+  ];
+
+  const navHost = installNavHarness("#a21-f2-c", { page: "C" });
+  try {
+    const unbound = mount(J3SidebarNav, {
+      props: { groups: f2Groups, scrollKey: "a21/f2-old" },
+      attachTo: document.body,
+    });
+    await nextTick();
+    await unbound.findAll(".j3-sidebar-nav-item").find((row) => row.text() === "Queue")!.trigger("click");
+    expect(unbound.get('[aria-current="page"]').text()).toBe("Queue");
+    expect(history.state["j3:sidebar:a21/f2-old"].current).toBe("queue");
+
+    await unbound.setProps({ scrollKey: "a21/f2-unused" });
+    await nextTick();
+    expect(unbound.findAll('[aria-current="page"]')).toHaveLength(0);
+    expect(history.state["j3:sidebar:a21/f2-unused"]).toEqual({
+      groups: ["/work", "/settings"],
+      current: null,
+      top: 0,
+    });
+
+    // Switching back to 'old' restores Queue.
+    await unbound.setProps({ scrollKey: "a21/f2-old" });
+    await nextTick();
+    expect(unbound.get('[aria-current="page"]').text()).toBe("Queue");
+    unbound.unmount();
+  } finally {
+    navHost.cleanup();
+  }
+});
+
+it("expands the active branch and reveals the current item on a pushed Navigation API entry even when the model is unchanged (a21 Finding 3)", async () => {
+  const f3Groups: J3SidebarNavGroup[] = [
+    { id: "work", label: "Work", items: [{ label: "Queue", value: "queue" }] },
+    { id: "settings", label: "Settings", items: [{ label: "Profile", value: "profile" }] },
+  ];
+  const navHost = installNavHarness("/a", { page: "A" });
+  try {
+    const wrapper = mount(J3SidebarNav, {
+      props: { groups: f3Groups, modelValue: "queue", scrollKey: "a21/f3" },
+      attachTo: document.body,
+    });
+    const navEl = wrapper.get("nav").element as HTMLElement;
+    const { attachRowRect } = mockOverflowingNav(navEl, { clientHeight: 100, scrollHeight: 300, rowTop: 190, rowHeight: 28 });
+    const queueRow = wrapper.findAll(".j3-sidebar-nav-item").find((row) => row.text() === "Queue")!;
+    attachRowRect(queueRow.element as HTMLElement);
+    await nextTick();
+    await nextTick();
+
+    // Reset to top on /a, then close Work (hiding Queue).
+    navEl.scrollTop = 0;
+    await wrapper.get("nav").trigger("scroll");
+    await titleOf(wrapper, "Work").trigger("click");
+    expect(titleOf(wrapper, "Work").attributes("aria-expanded")).toBe("false");
+    expect(history.state["j3:sidebar:a21/f3"]).toEqual({ groups: ["/settings"], current: "queue", top: 0 });
+
+    // Push /b with the SAME Queue model: /b is a new page, so Work must expand and reveal Queue.
+    navHost.push({ page: "B" }, "/b");
+    await nextTick();
+    await nextTick();
+    await nextTick();
+    expect(titleOf(wrapper, "Work").attributes("aria-expanded")).toBe("true");
+    expect(queueRow.element.closest("[hidden]")).toBeNull();
+    expect(navEl.scrollTop).toBe(118);
+    expect(history.state["j3:sidebar:a21/f3"]).toEqual({ groups: ["/work", "/settings"], current: "queue", top: 0 });
+
+    // Back to /a restores /a's closed Work and 0 scrollTop.
+    navHost.back();
+    await nextTick();
+    await nextTick();
+    expect(titleOf(wrapper, "Work").attributes("aria-expanded")).toBe("false");
+    expect(navEl.scrollTop).toBe(0);
+
+    // Forward to /b restores open Work and revealed 118 scrollTop.
+    navHost.forward();
+    await nextTick();
+    await nextTick();
+    expect(titleOf(wrapper, "Work").attributes("aria-expanded")).toBe("true");
+    expect(navEl.scrollTop).toBe(118);
+    wrapper.unmount();
+  } finally {
+    navHost.cleanup();
+  }
+});
+
+it("preserves the displayed scroll offset across drawer close and reopen on a pushed Navigation API entry without scrolling again (a21 Finding 4)", async () => {
+  const navHost = installNavHarness("#a21-f4-a", { page: "A" });
+  try {
+    const drawer = mount(J3SidebarNav, {
+      props: { groups, modelValue: "overview", scrollKey: "a21/f4" },
+      attachTo: document.body,
+    });
+    const navEl = drawer.get("nav").element as HTMLElement;
+    mockOverflowingNav(navEl, { clientHeight: 100, scrollHeight: 400 });
+    await nextTick();
+    await nextTick();
+
+    // On A scroll to 150, then push B while retaining the pane.
+    navEl.scrollTop = 150;
+    await drawer.get("nav").trigger("scroll");
+    await nextTick();
+    expect(history.state["j3:scroll:a21/f4"]).toEqual({ top: 150, left: 0 });
+
+    navHost.push({ page: "B" }, "#a21-f4-b");
+    await nextTick();
+    await nextTick();
+    expect(navEl.scrollTop).toBe(150);
+
+    // Close the drawer on B without scrolling again.
+    drawer.unmount();
+    expect(history.state["j3:scroll:a21/f4"]).toEqual({ top: 150, left: 0 });
+
+    // Reopen on B with the same scrollKey: must restore 150.
+    const reopened = mount(J3SidebarNav, {
+      props: { groups, modelValue: "overview", scrollKey: "a21/f4" },
+      attachTo: document.body,
+    });
+    const reopenedEl = reopened.get("nav").element as HTMLElement;
+    mockOverflowingNav(reopenedEl, { clientHeight: 100, scrollHeight: 400 });
+    await nextTick();
+    await nextTick();
+    expect(reopenedEl.scrollTop).toBe(150);
+    reopened.unmount();
+  } finally {
+    navHost.cleanup();
+  }
+});
+
+it("preserves scroll offset and disclosures across an app-owned replaceState on the same Navigation API entry (a21 Finding 5)", async () => {
+  const navHost = installNavHarness("#a21-f5-a", { page: "A" });
+  try {
+    const wrapper = mount(J3SidebarNav, {
+      props: { groups, modelValue: "overview", scrollKey: "a21/f5" },
+      attachTo: document.body,
+    });
+    const navEl = wrapper.get("nav").element as HTMLElement;
+    mockOverflowingNav(navEl, { clientHeight: 100, scrollHeight: 400 });
+    await nextTick();
+    await nextTick();
+
+    // On A close Settings and scroll to 150.
+    await titleOf(wrapper, "Settings").trigger("click");
+    expect(titleOf(wrapper, "Settings").attributes("aria-expanded")).toBe("false");
+    navEl.scrollTop = 150;
+    await wrapper.get("nav").trigger("scroll");
+    await nextTick();
+
+    // App replaces history.state without spreading j3:* fields (same Navigation API entry key).
+    history.replaceState({ page: "A", tracking: true }, "");
+    expect(history.state).toEqual({ page: "A", tracking: true });
+
+    // Push B (without scrolling on B), then go Back to A.
+    navHost.push({ page: "B" }, "#a21-f5-b");
+    await nextTick();
+    await nextTick();
+
+    navHost.back();
+    await nextTick();
+    await nextTick();
+    expect(navEl.scrollTop).toBe(150);
+    expect(titleOf(wrapper, "Settings").attributes("aria-expanded")).toBe("false");
+    expect(history.state.page).toBe("A");
+    expect(history.state.tracking).toBe(true);
+    expect(history.state["j3:scroll:a21/f5"]).toEqual({ top: 150, left: 0 });
+    expect(history.state["j3:sidebar:a21/f5"]).toEqual({ groups: ["/workspace"], current: "overview", top: 0 });
+
+    // Also test when B is scrolled to a different offset before going Back to A after another app-owned replaceState.
+    history.replaceState({ page: "A", tracking: "step2" }, "");
+    navHost.push({ page: "B2" }, "#a21-f5-b2");
+    await nextTick();
+    await nextTick();
+    navEl.scrollTop = 20;
+    await wrapper.get("nav").trigger("scroll");
+    await nextTick();
+
+    navHost.back();
+    await nextTick();
+    await nextTick();
+    expect(navEl.scrollTop).toBe(150);
+    expect(titleOf(wrapper, "Settings").attributes("aria-expanded")).toBe("false");
+    expect(history.state.tracking).toBe("step2");
+    expect(history.state["j3:scroll:a21/f5"]).toEqual({ top: 150, left: 0 });
+    expect(history.state["j3:sidebar:a21/f5"]).toEqual({ groups: ["/workspace"], current: "overview", top: 0 });
+
+    // Also test closing and reopening the drawer directly after an app-owned replaceState without pushing B.
+    history.replaceState({ page: "A", tracking: "again" }, "");
+    wrapper.unmount();
+    expect(history.state["j3:scroll:a21/f5"]).toEqual({ top: 150, left: 0 });
+    expect(history.state["j3:sidebar:a21/f5"]).toEqual({ groups: ["/workspace"], current: "overview", top: 0 });
+
+    const reopened = mount(J3SidebarNav, {
+      props: { groups, modelValue: "overview", scrollKey: "a21/f5" },
+      attachTo: document.body,
+    });
+    const reopenedEl = reopened.get("nav").element as HTMLElement;
+    mockOverflowingNav(reopenedEl, { clientHeight: 100, scrollHeight: 400 });
+    await nextTick();
+    await nextTick();
+    expect(reopenedEl.scrollTop).toBe(150);
+    expect(titleOf(reopened, "Settings").attributes("aria-expanded")).toBe("false");
+    reopened.unmount();
+  } finally {
+    navHost.cleanup();
+  }
+});
+
+it("does not treat a mount-and-unmount before async groups load as an intentional collapse (a21 Finding 6)", async () => {
+  const asyncGroups: J3SidebarNavGroup[] = [
+    { id: "work", label: "Work", items: [{ label: "Overview", value: "overview" }] },
+    { id: "settings", label: "Settings", items: [{ label: "Profile", value: "profile" }] },
+  ];
+  const navHost = installNavHarness("#a21-f6", { page: "async" });
+  try {
+    // Mount with scrollKey and groups:[], then unmount before async groups arrive.
+    const loading = mount(J3SidebarNav, {
+      props: { groups: [], modelValue: "overview", scrollKey: "a21/f6" },
+      attachTo: document.body,
+    });
+    await nextTick();
+    loading.unmount();
+    expect(history.state["j3:sidebar:a21/f6"]).toBeUndefined();
+
+    // Remount on the same entry and deliver Work + default-open Settings directly: both must render open.
+    const direct = mount(J3SidebarNav, {
+      props: { groups: asyncGroups, modelValue: "overview", scrollKey: "a21/f6" },
+      attachTo: document.body,
+    });
+    await nextTick();
+    expect(titleOf(direct, "Work").attributes("aria-expanded")).toBe("true");
+    expect(titleOf(direct, "Settings").attributes("aria-expanded")).toBe("true");
+    direct.unmount();
+
+    // Also test remounting with groups:[] and then delivering asyncGroups via setProps on a fresh entry.
+    navHost.push({ page: "async-2" }, "#a21-f6-2");
+    const loading2 = mount(J3SidebarNav, {
+      props: { groups: [], scrollKey: "a21/f6-unbound" },
+      attachTo: document.body,
+    });
+    await nextTick();
+    loading2.unmount();
+    expect(history.state["j3:sidebar:a21/f6-unbound"]).toBeUndefined();
+
+    const loaded = mount(J3SidebarNav, {
+      props: { groups: [], scrollKey: "a21/f6-unbound" },
+      attachTo: document.body,
+    });
+    await nextTick();
+    await loaded.setProps({ groups: asyncGroups });
+    await nextTick();
+    expect(titleOf(loaded, "Work").attributes("aria-expanded")).toBe("true");
+    expect(titleOf(loaded, "Settings").attributes("aria-expanded")).toBe("true");
+    loaded.unmount();
+  } finally {
+    navHost.cleanup();
+  }
+});
+
+it("returns focus to a disclosure title when history restoration closes the group holding focus (a21 Finding 7)", async () => {
+  const navHost = installNavHarness("#a21-f7-a", { page: "A" });
+  try {
+    const wrapper = mount(J3SidebarNav, {
+      props: { groups, modelValue: "overview", scrollKey: "a21/f7" },
+      attachTo: document.body,
+    });
+    await nextTick();
+
+    // On A close Settings.
+    await titleOf(wrapper, "Settings").trigger("click");
+    expect(titleOf(wrapper, "Settings").attributes("aria-expanded")).toBe("false");
+
+    // Push B, open Settings, focus its Profile button, then go Back to A.
+    navHost.push({ page: "B" }, "#a21-f7-b");
+    await nextTick();
+    await titleOf(wrapper, "Settings").trigger("click");
+    expect(titleOf(wrapper, "Settings").attributes("aria-expanded")).toBe("true");
+    const profile = wrapper.findAll(".j3-sidebar-nav-item").find((row) => row.text() === "Profile")!;
+    (profile.element as HTMLElement).focus();
+    expect(document.activeElement).toBe(profile.element);
+
+    navHost.back();
+    await nextTick();
+    await nextTick();
+    expect(titleOf(wrapper, "Settings").attributes("aria-expanded")).toBe("false");
+    const settingsRows = wrapper.get(`#${CSS.escape(titleOf(wrapper, "Settings").attributes("aria-controls")!)}`);
+    expect(settingsRows.attributes("hidden")).toBeDefined();
+    expect(document.activeElement).toBe(titleOf(wrapper, "Settings").element);
+
+    // Nested disclosure: close Workspace on A, push B, open Workspace and Archive, focus 2024, go Back -> focus moves to Workspace title.
+    await titleOf(wrapper, "Workspace").trigger("click");
+    expect(titleOf(wrapper, "Workspace").attributes("aria-expanded")).toBe("false");
+    navHost.push({ page: "B2" }, "#a21-f7-b2");
+    await nextTick();
+    await titleOf(wrapper, "Workspace").trigger("click");
+    await titleOf(wrapper, "Archive").trigger("click");
+    const y2024 = wrapper.findAll(".j3-sidebar-nav-item").find((row) => row.text() === "2024")!;
+    (y2024.element as HTMLElement).focus();
+    expect(document.activeElement).toBe(y2024.element);
+
+    navHost.back();
+    await nextTick();
+    await nextTick();
+    expect(titleOf(wrapper, "Workspace").attributes("aria-expanded")).toBe("false");
+    expect(document.activeElement).toBe(titleOf(wrapper, "Workspace").element);
+    wrapper.unmount();
+  } finally {
+    navHost.cleanup();
+  }
+});
+
+it("keeps no history memory without the Navigation API while still revealing an off-screen active item on mount per shell.sidebar", async () => {
+  expect((window as Window & { navigation?: unknown }).navigation).toBeUndefined();
+  history.pushState({ page: "no-nav-overflow" }, "", "#no-nav-overflow");
+  const replaceSpy = vi.spyOn(history, "replaceState");
+
+  const wrapper = mount(J3SidebarNav, {
+    props: { groups, modelValue: "profile", scrollKey: "a21/f1-overflow" },
+    attachTo: document.body,
+  });
+  const navEl = wrapper.get("nav").element as HTMLElement;
+  const { attachRowRect } = mockOverflowingNav(navEl, { clientHeight: 100, scrollHeight: 300, rowTop: 190, rowHeight: 28 });
+  const profileRow = wrapper.findAll(".j3-sidebar-nav-item").find((row) => row.text() === "Profile")!;
+  attachRowRect(profileRow.element as HTMLElement);
+  await nextTick();
+  await nextTick();
+
+  // shell.sidebar requires a new page / deep link to reveal the current item by the smallest scroll (190 + 28 - 100 = 118),
+  // independently of Back/Forward memory, while never touching history.state without the Navigation API.
+  expect(navEl.scrollTop).toBe(118);
+  expect(replaceSpy).not.toHaveBeenCalled();
+  expect(history.state).toEqual({ page: "no-nav-overflow" });
+
+  // Scrolling elsewhere and remounting does not restore the previous scroll offset.
+  navEl.scrollTop = 200;
+  await wrapper.get("nav").trigger("scroll");
+  wrapper.unmount();
+  expect(replaceSpy).not.toHaveBeenCalled();
+
+  const remountInView = mount(J3SidebarNav, {
+    props: { groups, modelValue: "profile", scrollKey: "a21/f1-overflow" },
+    attachTo: document.body,
+  });
+  const remountEl = remountInView.get("nav").element as HTMLElement;
+  const { attachRowRect: attachInView } = mockOverflowingNav(remountEl, { clientHeight: 100, scrollHeight: 300, rowTop: 20, rowHeight: 28 });
+  attachInView(remountInView.findAll(".j3-sidebar-nav-item").find((row) => row.text() === "Profile")!.element as HTMLElement);
+  await nextTick();
+  await nextTick();
+  expect(remountEl.scrollTop).toBe(0);
+  expect(replaceSpy).not.toHaveBeenCalled();
+  remountInView.unmount();
 });
