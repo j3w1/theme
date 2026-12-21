@@ -901,6 +901,233 @@ const isZeroBorderWidth = value => value === 0 || (typeof value === "string" && 
 const isSilentBorderSide = (styles, side) =>
   isZeroBorderWidth(styles[`border-${side}-width`]) || styles[`border-${side}-style`] === "none";
 
+// A131(b) (#451): colour-bearing computed style properties compare colours numerically in sRGB
+// (channels rounded to 1/255, alpha exact) so color-mix() `color(srgb ...)` matches equivalent `rgb()`/`rgba()`.
+const COLOR_PROPERTIES = new Set([
+  "color", "background-color", "outline-color",
+  "border-top-color", "border-right-color", "border-bottom-color", "border-left-color",
+]);
+const COMPOUND_COLOR_PROPERTIES = new Set(["box-shadow", "background-image"]);
+const CSS_NUM_RE = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
+const CSS_PCT_RE = /^([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)%$/i;
+const IDENT_CHAR_RE = /[a-zA-Z0-9_-]/;
+const roundByte = value => {
+  const rounded = Math.round(value);
+  return rounded === 0 ? 0 : rounded;
+};
+const linearToSrgb = c => (c <= 0.0031308 ? 12.92 * c : 1.055 * (c ** (1 / 2.4)) - 0.055);
+
+function parseAlphaToken(token) {
+  const trimmed = token.trim();
+  const pct = CSS_PCT_RE.exec(trimmed);
+  let alpha;
+  if (pct) alpha = Number(pct[1]) / 100;
+  else if (CSS_NUM_RE.test(trimmed)) alpha = Number(trimmed);
+  else return null;
+  if (!Number.isFinite(alpha) || alpha < 0 || alpha > 1) return null;
+  return alpha === 0 ? 0 : alpha;
+}
+
+function parseRgbChannel(token, { allowPct = true, allowNum = true } = {}) {
+  const trimmed = token.trim();
+  const pct = CSS_PCT_RE.exec(trimmed);
+  let value;
+  if (pct) {
+    if (!allowPct) return null;
+    value = (Number(pct[1]) / 100) * 255;
+  } else if (CSS_NUM_RE.test(trimmed)) {
+    if (!allowNum) return null;
+    value = Number(trimmed);
+  } else {
+    return null;
+  }
+  if (!Number.isFinite(value) || value < 0 || value > 255) return null;
+  return roundByte(value);
+}
+
+function parseUnitChannel(token) {
+  const trimmed = token.trim();
+  const pct = CSS_PCT_RE.exec(trimmed);
+  let value;
+  if (pct) value = Number(pct[1]) / 100;
+  else if (CSS_NUM_RE.test(trimmed)) value = Number(trimmed);
+  else return null;
+  if (!Number.isFinite(value) || value < 0 || value > 1) return null;
+  return value;
+}
+
+function parseRgbArgs(body) {
+  const trimmed = body.trim();
+  if (!trimmed) return null;
+  if (trimmed.includes(",")) {
+    if (trimmed.includes("/")) return null;
+    const parts = trimmed.split(",").map(part => part.trim());
+    if ((parts.length !== 3 && parts.length !== 4) || parts.some(part => !part)) return null;
+    const isPct = CSS_PCT_RE.test(parts[0]);
+    const r = parseRgbChannel(parts[0], { allowPct: isPct, allowNum: !isPct });
+    const g = parseRgbChannel(parts[1], { allowPct: isPct, allowNum: !isPct });
+    const b = parseRgbChannel(parts[2], { allowPct: isPct, allowNum: !isPct });
+    const a = parts.length === 4 ? parseAlphaToken(parts[3]) : 1;
+    return r === null || g === null || b === null || a === null ? null : { r, g, b, a };
+  }
+  const slashParts = trimmed.split("/");
+  if (slashParts.length > 2) return null;
+  const rgbParts = slashParts[0].trim().split(/\s+/).filter(Boolean);
+  if (rgbParts.length !== 3) return null;
+  const r = parseRgbChannel(rgbParts[0]);
+  const g = parseRgbChannel(rgbParts[1]);
+  const b = parseRgbChannel(rgbParts[2]);
+  let a = 1;
+  if (slashParts.length === 2) {
+    const alphaParts = slashParts[1].trim().split(/\s+/).filter(Boolean);
+    if (alphaParts.length !== 1) return null;
+    a = parseAlphaToken(alphaParts[0]);
+  }
+  return r === null || g === null || b === null || a === null ? null : { r, g, b, a };
+}
+
+function parseColorFuncArgs(body) {
+  const trimmed = body.trim();
+  if (!trimmed) return null;
+  const slashParts = trimmed.split("/");
+  if (slashParts.length > 2) return null;
+  const head = slashParts[0].trim().split(/\s+/).filter(Boolean);
+  if (head.length !== 4) return null;
+  const space = head[0].toLowerCase();
+  if (space !== "srgb" && space !== "srgb-linear") return null;
+  const rawChannels = [parseUnitChannel(head[1]), parseUnitChannel(head[2]), parseUnitChannel(head[3])];
+  if (rawChannels.some(c => c === null)) return null;
+  const [r, g, b] = rawChannels.map(c => roundByte((space === "srgb-linear" ? linearToSrgb(c) : c) * 255));
+  let a = 1;
+  if (slashParts.length === 2) {
+    const alphaParts = slashParts[1].trim().split(/\s+/).filter(Boolean);
+    if (alphaParts.length !== 1) return null;
+    a = parseAlphaToken(alphaParts[0]);
+  }
+  return a === null ? null : { r, g, b, a };
+}
+
+/** Parses a CSS colour into rounded 8-bit sRGB channels and exact alpha, or null when unsupported/out-of-gamut (A131b). */
+export function parseCssColorToSrgb(raw) {
+  if (typeof raw !== "string") return null;
+  const s = raw.trim();
+  if (!s) return null;
+  if (/^transparent$/i.test(s)) return { r: 0, g: 0, b: 0, a: 0 };
+  const rgbMatch = /^rgba?\(([^()]+)\)$/i.exec(s);
+  if (rgbMatch) return parseRgbArgs(rgbMatch[1]);
+  const colorMatch = /^color\(([^()]+)\)$/i.exec(s);
+  if (colorMatch) return parseColorFuncArgs(colorMatch[1]);
+  return null;
+}
+
+const srgbEqual = (a, b) => a.r === b.r && a.g === b.g && a.b === b.b && a.a === b.a;
+
+/** Splits a compound colour-bearing value (box-shadow, background-image) into verbatim text and parsed sRGB tokens. */
+function tokenizeCompoundColors(text) {
+  const tokens = [];
+  let textStart = 0;
+  const flushText = end => {
+    if (end > textStart) {
+      const chunk = text.slice(textStart, end);
+      if (tokens.length && tokens[tokens.length - 1].kind === "text") tokens[tokens.length - 1].value += chunk;
+      else tokens.push({ kind: "text", value: chunk });
+    }
+  };
+  let i = 0;
+  while (i < text.length) {
+    const ch = text[i];
+    if (ch === '"' || ch === "'") {
+      const quote = ch;
+      i++;
+      while (i < text.length) {
+        if (text[i] === "\\" && i + 1 < text.length) { i += 2; continue; }
+        if (text[i] === quote) { i++; break; }
+        i++;
+      }
+      continue;
+    }
+    const prevIsIdent = i > 0 && IDENT_CHAR_RE.test(text[i - 1]);
+    if (!prevIsIdent) {
+      const rest = text.slice(i);
+      const urlMatch = /^url\(/i.exec(rest);
+      if (urlMatch) {
+        i += urlMatch[0].length;
+        while (i < text.length && text[i] !== ")") {
+          if (text[i] === '"' || text[i] === "'") {
+            const quote = text[i++];
+            while (i < text.length) {
+              if (text[i] === "\\" && i + 1 < text.length) { i += 2; continue; }
+              if (text[i] === quote) { i++; break; }
+              i++;
+            }
+          } else {
+            i++;
+          }
+        }
+        if (i < text.length && text[i] === ")") i++;
+        continue;
+      }
+      const fnMatch = /^(?:rgba?|color)\(/i.exec(rest);
+      if (fnMatch) {
+        let j = i + fnMatch[0].length;
+        let nested = false;
+        while (j < text.length && text[j] !== ")") {
+          if (text[j] === "(") { nested = true; break; }
+          j++;
+        }
+        if (!nested && j < text.length && text[j] === ")") {
+          const parsed = parseCssColorToSrgb(text.slice(i, j + 1));
+          if (parsed) {
+            flushText(i);
+            tokens.push({ kind: "color", ...parsed });
+            i = j + 1;
+            textStart = i;
+            continue;
+          }
+        }
+        i += fnMatch[0].length;
+        continue;
+      }
+      if (/^transparent(?![a-zA-Z0-9_-])/i.test(rest)) {
+        flushText(i);
+        tokens.push({ kind: "color", r: 0, g: 0, b: 0, a: 0 });
+        i += "transparent".length;
+        textStart = i;
+        continue;
+      }
+    }
+    i++;
+  }
+  flushText(text.length);
+  return tokens;
+}
+
+/** Compares two measured computed-style values, using numeric sRGB equality on colour-bearing properties (A131b). */
+export function valuesEqual(property, v138Value, kitValue) {
+  if (v138Value === kitValue) return true;
+  if (typeof v138Value !== "string" || typeof kitValue !== "string") return false;
+  if (COLOR_PROPERTIES.has(property)) {
+    const a = parseCssColorToSrgb(v138Value);
+    const b = parseCssColorToSrgb(kitValue);
+    return a !== null && b !== null && srgbEqual(a, b);
+  }
+  if (COMPOUND_COLOR_PROPERTIES.has(property)) {
+    const a = tokenizeCompoundColors(v138Value);
+    const b = tokenizeCompoundColors(kitValue);
+    if (a.length !== b.length) return false;
+    for (let i = 0; i < a.length; i++) {
+      if (a[i].kind !== b[i].kind) return false;
+      if (a[i].kind === "text") {
+        if (a[i].value !== b[i].value) return false;
+      } else if (!srgbEqual(a[i], b[i])) {
+        return false;
+      }
+    }
+    return true;
+  }
+  return false;
+}
+
 /** Property differences between the two captures, part by part. */
 export function compareValues(v138, kit, { skip = [] } = {}) {
   const differences = [];
@@ -916,7 +1143,7 @@ export function compareValues(v138, kit, { skip = [] } = {}) {
       if (borderSide && isSilentBorderSide(a, borderSide) && isSilentBorderSide(b, borderSide)) continue;
       // A part drawn in a host face proves nothing about fonts/fonts.css, so it differs even when both sides use one.
       const system = property === "font-face" && [a[property], b[property]].some(value => String(value).startsWith("system font"));
-      if (system || a[property] !== b[property]) differences.push({ part, property, v138: a[property], kit: b[property] });
+      if (system || !valuesEqual(property, a[property], b[property])) differences.push({ part, property, v138: a[property], kit: b[property] });
     }
   }
   for (const part of Object.keys(kit)) if (!v138[part] && !skip.includes(part)) differences.push({ part, property: "present", v138: "no", kit: "yes" });
