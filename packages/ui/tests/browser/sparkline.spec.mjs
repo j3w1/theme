@@ -253,3 +253,92 @@ test(
     await expect(page.locator("#ssr-spark-bar figcaption output")).toHaveText("2 · 8");
   },
 );
+
+test(
+  "J3Sparkline inspected readout wraps inside figure and viewport bounds for long unbroken labels at 412 px and 200% text scale (a2.4)",
+  verification({
+    component: "j3sparkline",
+    category: "reflow",
+    states: ["resting", "focused", "scale-200"],
+    variants: ["line"],
+    note: "Chromium check verifying that inspecting a long unbroken item label wraps within the sparkline figure bounds (box-sizing: border-box; max-width: 100%; overflow-wrap: anywhere) with zero left/right viewport overflow at 412 px and 200% root text size while leaving resting 170x66 geometry unchanged.",
+  }),
+  async ({ page }) => {
+    for (const [width, scale] of [
+      [412, 1],
+      [412, 2],
+    ]) {
+      await page.setViewportSize({ width, height: 900 });
+      const root = await fixture(page);
+      if (scale === 1) {
+        const restBox = await root.locator("#spark-long-label").boundingBox();
+        expect(restBox.width).toBe(170);
+        expect(restBox.height).toBe(66);
+      } else {
+        await page.evaluate((s) => {
+          document.documentElement.style.fontSize = `${16 * s}px`;
+        }, scale);
+      }
+
+      const fig = root.locator("#spark-long-label");
+      const svg = fig.locator("svg.j3-point");
+      const out = fig.locator("figcaption output");
+      await svg.focus();
+      await expect(out).toContainText("SuperLongUnbrokenMetricIdentifierNameThatExceedsTheSparklineFigureWidth");
+
+      const figBox = await fig.boundingBox();
+      const outBox = await out.boundingBox();
+      const figRight = figBox.x + figBox.width;
+      const outRight = outBox.x + outBox.width;
+      expect(outBox.width, `output width <= figure width at ${width}px scale ${scale}`).toBeLessThanOrEqual(figBox.width + 0.5);
+      expect(outBox.x, `output left >= figure left at ${width}px scale ${scale}`).toBeGreaterThanOrEqual(figBox.x - 0.5);
+      expect(outRight, `output right <= figure right at ${width}px scale ${scale}`).toBeLessThanOrEqual(figRight + 0.5);
+      expect(outBox.x, `output left >= 0 at ${width}px scale ${scale}`).toBeGreaterThanOrEqual(0);
+      expect(outRight, `output right <= viewport at ${width}px scale ${scale}`).toBeLessThanOrEqual(width + 0.5);
+
+      const overflow = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+      }));
+      expect(overflow.scrollWidth, `no horizontal overflow at ${width}px scale ${scale}`).toBeLessThanOrEqual(overflow.clientWidth);
+    }
+  },
+);
+
+test.describe("J3Sparkline coarse pointer / touch inspection (a2.7)", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 412, height: 915 } });
+
+  test(
+    "tapping a sparkline surface inspects the tapped sample, retains readout, and emits select on coarse pointers",
+    verification({
+      component: "j3sparkline",
+      category: "enhancements",
+      states: ["touch-tap", "selected"],
+      variants: ["bar", "line"],
+      note: "Chromium mobile emulation (hasTouch, isMobile at 412 px) so pointer: coarse matches. Verifies tap inspection shows and retains the polite readout, emits select, and stays within viewport bounds. Not a real device.",
+    }),
+    async ({ page }) => {
+      const root = await fixture(page);
+      const barSvg = root.locator("#spark-bar svg.j3-point");
+      const barOut = root.locator("#spark-bar figcaption output");
+
+      await barSvg.tap();
+      await expect(barOut).not.toHaveText("");
+      const barEvents = await page.evaluate(() => window.sparklineEvents.selected.filter((e) => e.source === "bar"));
+      expect(barEvents.length).toBeGreaterThanOrEqual(1);
+
+      const lineSvg = root.locator("#spark-line svg.j3-point");
+      const lineOut = root.locator("#spark-line figcaption output");
+      await lineSvg.tap();
+      await expect(lineOut).not.toHaveText("");
+      const lineEvents = await page.evaluate(() => window.sparklineEvents.selected.filter((e) => e.source === "line"));
+      expect(lineEvents.length).toBeGreaterThanOrEqual(1);
+
+      const overflow = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+      }));
+      expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.clientWidth);
+    },
+  );
+});

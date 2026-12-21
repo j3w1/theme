@@ -356,4 +356,131 @@ describe("J3Sparkline (C3-05b)", () => {
     host.remove();
     warn.mockRestore();
   });
+
+  it("densifies sparse items arrays cleanly in both DOM mount and Node SSR without throwing (a2.2)", async () => {
+    const allHoles = new Array<number>(2);
+    // eslint-disable-next-line no-sparse-arrays
+    const withHole = [1, , 3] as unknown as readonly number[];
+
+    for (const type of ["line", "bar"] as const) {
+      const holesDom = mount(J3Sparkline, { props: { label: `Holes ${type}`, type, items: allHoles } });
+      expect(holesDom.attributes("data-j3-cmp")).toBe("J3Sparkline");
+      expect(holesDom.findAll("svg.j3-point text").map((n) => n.text())).toEqual(["—", "—"]);
+      expect(holesDom.html()).not.toMatch(/NaN|Infinity/);
+      holesDom.unmount();
+
+      const holesSsr = await renderToString(
+        createSSRApp(() => h(J3Sparkline, { label: `Holes SSR ${type}`, type, items: allHoles })).use(UI),
+      );
+      expect(holesSsr).toContain('data-j3-cmp="J3Sparkline"');
+      expect(holesSsr).toContain("—");
+      expect(holesSsr).not.toMatch(/NaN|Infinity/);
+
+      const mixedDom = mount(J3Sparkline, { props: { label: `Sparse ${type}`, type, items: withHole } });
+      expect(mixedDom.findAll("svg.j3-point text").map((n) => n.text())).toEqual(["—"]);
+      if (type === "line") {
+        // Indices 0 and 2 are isolated around the missing index 1, so each renders a resting marker.
+        expect(mixedDom.findAll("svg.j3-point circle")).toHaveLength(2);
+        expect(mixedDom.findAll("svg.j3-point line")).toHaveLength(0);
+      } else {
+        const bars = mixedDom.findAll("svg.j3-point rect[data-bar]");
+        expect(bars).toHaveLength(2);
+        expect(bars[0]!.attributes("data-bar")).toBe("0-0");
+        expect(bars[1]!.attributes("data-bar")).toBe("2-0");
+      }
+      expect(mixedDom.html()).not.toMatch(/NaN|Infinity/);
+      mixedDom.unmount();
+
+      const mixedSsr = await renderToString(
+        createSSRApp(() => h(J3Sparkline, { label: `Sparse SSR ${type}`, type, items: withHole })).use(UI),
+      );
+      expect(mixedSsr).toContain('data-j3-cmp="J3Sparkline"');
+      expect(mixedSsr).toContain("—");
+      expect(mixedSsr).not.toMatch(/NaN|Infinity/);
+    }
+  });
+
+  it("blocks undeclared J3Chart props from fallthrough while forwarding safe root DOM attrs (a2.3)", async () => {
+    const clicked = vi.fn();
+    const attrs = {
+      id: "spark-guarded",
+      class: "custom-spark",
+      style: "margin-inline: 2px",
+      "data-testid": "orders-spark",
+      "data-j3-cmp": "SpoofedCmp",
+      "aria-describedby": "spark-note",
+      title: "Orders trend",
+      dir: "ltr",
+      lang: "en",
+      onClick: clicked,
+      compact: false,
+      height: 240,
+      axis: true,
+      grouped: true,
+      series: [{ color: "green" }],
+      values: "all",
+      showValues: true,
+      legend: true,
+      table: true,
+    } as Record<string, unknown>;
+
+    const w = mount(J3Sparkline, {
+      props: { label: "Guarded bar", type: "bar", items: [4, 8, 6] },
+      attrs,
+    });
+    expect(w.element.tagName).toBe("FIGURE");
+    expect(w.attributes("id")).toBe("spark-guarded");
+    expect(w.classes()).toContain("j3-sparkline");
+    expect(w.classes()).toContain("j3-chart--compact");
+    expect(w.classes()).toContain("custom-spark");
+    expect(w.attributes("data-testid")).toBe("orders-spark");
+    expect(w.attributes("data-j3-cmp")).toBe("J3Sparkline");
+    expect(w.attributes("aria-describedby")).toBe("spark-note");
+    expect(w.attributes("title")).toBe("Orders trend");
+    expect(w.find(".j3-plot").exists()).toBe(false);
+    expect(w.find("button.j3-plot-toggle").exists()).toBe(false);
+    expect(w.find(".j3-axis").exists()).toBe(false);
+    expect(w.find("svg.j3-point").attributes("style")).toContain("height: 44px");
+    // Undeclared series attr must NOT override color filtering (default accent fill remains).
+    for (const bar of w.findAll("svg.j3-point rect[data-bar]")) {
+      expect(bar.attributes("fill")).toBe("var(--color-v5-accent)");
+    }
+    await w.trigger("click");
+    expect(clicked).toHaveBeenCalledTimes(1);
+    w.unmount();
+
+    // Node SSR check: undeclared :compact="false" and :series cannot expand or recolour J3Sparkline.
+    const ssrHtml = await renderToString(
+      createSSRApp(() =>
+        h(J3Sparkline, {
+          label: "Guarded bar SSR",
+          type: "bar",
+          items: [4, 8, 6],
+          ...attrs,
+        }),
+      ).use(UI),
+    );
+    expect(ssrHtml).toContain("j3-sparkline");
+    expect(ssrHtml).toContain("j3-chart--compact");
+    expect(ssrHtml).toContain("custom-spark");
+    expect(ssrHtml).toContain('data-j3-cmp="J3Sparkline"');
+    expect(ssrHtml).toContain('data-testid="orders-spark"');
+    expect(ssrHtml).toContain("height:44px");
+    expect(ssrHtml).not.toContain("j3-plot-toggle");
+    expect(ssrHtml).not.toContain("height:160px");
+    expect(ssrHtml).not.toContain("height:240px");
+    expect(ssrHtml).not.toContain("var(--color-v5-green)");
+    expect(ssrHtml).not.toContain("SpoofedCmp");
+
+    // Undeclared series attr also cannot bypass invalid color filtering on line sparklines.
+    const badColorLine = mount(J3Sparkline, {
+      props: { label: "Bad color line", color: "blue" as unknown as "accent", items: [4, 9, 6] },
+      attrs: { series: [{ color: "green" }], compact: false } as Record<string, unknown>,
+    });
+    for (const ln of badColorLine.findAll("svg.j3-point line")) {
+      expect(ln.attributes("stroke")).toBe("var(--color-v5-accent)");
+    }
+    expect(badColorLine.classes()).toContain("j3-chart--compact");
+    badColorLine.unmount();
+  });
 });

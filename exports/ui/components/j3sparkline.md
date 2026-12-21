@@ -31,7 +31,11 @@ The compact trend stays next to its value and scales to the containing row.
 
 ## States
 
-- The component has one state; the examples above show it.
+- Resting (populated line or bar)
+- Inspected (focused, hovered, or tapped readout)
+- Loading (skeleton)
+- Error (with Retry)
+- Empty
 
 ## Keyboard
 

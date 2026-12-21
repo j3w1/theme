@@ -4,6 +4,7 @@ import {
   computed,
   defineComponent,
   h,
+  inject,
   onMounted,
   onUnmounted,
   ref,
@@ -25,6 +26,7 @@ import {
   BADGE_STROKE_WIDTH,
   EXTRA_CHART_TYPES,
   MIN_POSITIVE_WEIGHT,
+  SPARKLINE_HOST_KEY,
   SPECIAL_CHART_TYPES,
   badgeBoxHeight,
   badgeBoxWidth,
@@ -664,6 +666,7 @@ export default /* @__PURE__ */ defineComponent({
   },
   slots: Object as SlotsType<J3ChartSlots>,
   setup(props, { attrs, emit, slots }) {
+    const isSparklineHost = inject(SPARKLINE_HOST_KEY, false);
     const selectable = useSelectable("content", () => props.selectable);
 
     const badgeFontPx = ref(DEFAULT_BADGE_FONT_PX);
@@ -1464,7 +1467,7 @@ export default /* @__PURE__ */ defineComponent({
           paintSeries(
             v,
             group ? j : donut ? i : vObj?.series || 0,
-            group ? seriesList[j] : donut ? undefined : seriesList[0],
+            group ? seriesList[j] : isSparklineHost ? seriesList[0] : undefined,
           );
         if (donut) {
           const len = donutArcLengths[k] ?? 0;
@@ -1521,7 +1524,9 @@ export default /* @__PURE__ */ defineComponent({
                     flow ||
                     (hot
                       ? "var(--color-v5-heading)"
-                      : resolveChartColor(dObj?.color) || resolveSeriesColor(seriesList[0]) || "var(--color-v5-bright)"),
+                      : isSparklineHost
+                        ? resolveChartColor(dObj?.color) || resolveSeriesColor(seriesList[0]) || "var(--color-v5-bright)"
+                        : "var(--color-v5-bright)"),
                 }),
               );
             }

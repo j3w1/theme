@@ -2969,7 +2969,11 @@
         "dont": []
       },
       "states": [
-        "The component has one state; the examples above show it."
+        "Resting (populated line or bar)",
+        "Inspected (focused, hovered, or tapped readout)",
+        "Loading (skeleton)",
+        "Error (with Retry)",
+        "Empty"
       ],
       "related": [
         "j3chart"

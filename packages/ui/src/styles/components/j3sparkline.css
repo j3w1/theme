@@ -20,6 +20,10 @@
   .j3-sparkline output:not(:empty) {
     background-color: var(--color-v5-raised);
     padding-inline: var(--v5-size-space-4);
+    box-sizing: border-box;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 
   .j3-sparkline .j3-point:focus-visible {

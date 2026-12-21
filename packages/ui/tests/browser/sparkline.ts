@@ -98,6 +98,15 @@ createApp(() =>
           items: [3, 6, 5, 9, 7],
         }),
       ]),
+      h(J3Sparkline, {
+        id: "spark-long-label",
+        label: "Long readout",
+        items: [
+          { label: "SuperLongUnbrokenMetricIdentifierNameThatExceedsTheSparklineFigureWidth", value: 42 },
+          { label: "Short", value: 18 },
+        ],
+        onSelect: record("long"),
+      }),
     ]),
   ),
 ).use(UI).mount(target);
