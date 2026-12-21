@@ -1001,46 +1001,48 @@ function isPlainShiftEntry(entry) {
 }
 
 /**
- * Classifies an allow-list entry by own-key presence and recursive plain-data descriptors BEFORE any scope lookup.
- * Returns "named", "pixels", "rectDelta", "shift", "value", or "invalid". Never invokes getters (top-level or nested).
+ * Classifies and snapshots an allow-list entry by own-key presence and recursive plain-data descriptors BEFORE any
+ * scope lookup. Returns `{ kind, entry }` where `entry` is a frozen plain-data snapshot (or `null` when invalid).
+ * Never invokes getters (top-level or nested) and never throws on revoked proxies or exotic objects (a4.1).
  */
-function classifyAllowEntry(entry) {
-  if (!plain(entry)) return "invalid";
+function classifyAllowEntry(rawEntry) {
+  let snap;
   try {
-    snapshotPlainData(entry, "allow");
+    if (!plain(rawEntry)) return { kind: "invalid", entry: null };
+    snap = snapshotPlainData(rawEntry, "allow");
   } catch {
-    return "invalid";
+    return { kind: "invalid", entry: null };
   }
-  if (!Object.keys(entry).every(k => ALLOW_KEYS.includes(k))) return "invalid";
-  const hasPixels = Object.hasOwn(entry, "pixels");
-  const hasRectDelta = Object.hasOwn(entry, "rectDelta");
-  const hasShift = Object.hasOwn(entry, "shift");
-  const hasKind = Object.hasOwn(entry, "kind");
-  const hasValueKeys = Object.hasOwn(entry, "part") || Object.hasOwn(entry, "property") || Object.hasOwn(entry, "v138") || Object.hasOwn(entry, "kit");
-  const hasScope = Object.hasOwn(entry, "scope");
+  if (!Object.keys(snap).every(k => ALLOW_KEYS.includes(k))) return { kind: "invalid", entry: null };
+  const hasPixels = Object.hasOwn(snap, "pixels");
+  const hasRectDelta = Object.hasOwn(snap, "rectDelta");
+  const hasShift = Object.hasOwn(snap, "shift");
+  const hasKind = Object.hasOwn(snap, "kind");
+  const hasValueKeys = Object.hasOwn(snap, "part") || Object.hasOwn(snap, "property") || Object.hasOwn(snap, "v138") || Object.hasOwn(snap, "kit");
+  const hasScope = Object.hasOwn(snap, "scope");
   if (hasKind) {
-    if (entry.kind !== "named" || hasPixels || hasRectDelta || hasShift || hasValueKeys) return "invalid";
-    if (hasScope && (!plain(entry.scope) || !Object.keys(entry.scope).every(k => SCOPE_KEYS.includes(k) && Array.isArray(entry.scope[k])))) {
-      return "invalid";
+    if (snap.kind !== "named" || hasPixels || hasRectDelta || hasShift || hasValueKeys) return { kind: "invalid", entry: null };
+    if (hasScope && (!plain(snap.scope) || !Object.keys(snap.scope).every(k => SCOPE_KEYS.includes(k) && Array.isArray(snap.scope[k])))) {
+      return { kind: "invalid", entry: null };
     }
-    return "named";
+    return { kind: "named", entry: snap };
   }
-  if (hasScope) return "invalid";
+  if (hasScope) return { kind: "invalid", entry: null };
   if (hasPixels) {
-    if (hasRectDelta || hasShift || hasValueKeys) return "invalid";
-    if (entry.pixels !== true && entry.pixels !== null && (!plain(entry.pixels) || !Object.values(entry.pixels).every(pin => plain(pin)))) {
-      return "invalid";
+    if (hasRectDelta || hasShift || hasValueKeys) return { kind: "invalid", entry: null };
+    if (snap.pixels !== true && snap.pixels !== null && (!plain(snap.pixels) || !Object.values(snap.pixels).every(pin => plain(pin)))) {
+      return { kind: "invalid", entry: null };
     }
-    return "pixels";
+    return { kind: "pixels", entry: snap };
   }
   if (hasShift) {
-    if (hasRectDelta || hasValueKeys) return "invalid";
-    return isPlainShiftEntry(entry) ? "shift" : "invalid";
+    if (hasRectDelta || hasValueKeys) return { kind: "invalid", entry: null };
+    return isPlainShiftEntry(snap) ? { kind: "shift", entry: snap } : { kind: "invalid", entry: null };
   }
   if (hasRectDelta) {
-    return isPlainRectDeltaEntry(entry) ? "rectDelta" : "invalid";
+    return isPlainRectDeltaEntry(snap) ? { kind: "rectDelta", entry: snap } : { kind: "invalid", entry: null };
   }
-  return "value";
+  return { kind: "value", entry: snap };
 }
 
 /**
@@ -1337,10 +1339,20 @@ export function judge(captures, allow, statesRun, options = {}) {
   const used = new Set();
   const usedPins = new Set();
   const problems = [];
-  const kinds = allow.map(classifyAllowEntry);
-  for (let i = 0; i < kinds.length; i++) {
-    if (kinds[i] === "invalid") problems.push(`Invalid allow-list entry at index ${i}`);
+  const classified = [];
+  for (let i = 0; i < allow.length; i++) {
+    let desc;
+    try {
+      desc = Object.getOwnPropertyDescriptor(allow, String(i));
+    } catch {
+      desc = null;
+    }
+    const item = desc && "value" in desc && desc.enumerable ? classifyAllowEntry(desc.value) : { kind: "invalid", entry: null };
+    classified.push(item);
+    if (item.kind === "invalid") problems.push(`Invalid allow-list entry at index ${i}`);
   }
+  const kinds = classified.map(item => item.kind);
+  const safeAllow = classified.map(item => item.entry);
   for (const capture of captures) {
     capture.unexpected = [];
     capture.allowed = [];
@@ -1361,16 +1373,16 @@ export function judge(captures, allow, statesRun, options = {}) {
     }
     const matchedValues = [];
     for (const difference of capture.differences) {
-      const index = allow.findIndex((entry, i) => kinds[i] === "value" && applies(entry, capture) && valueMatches(entry, difference));
+      const index = safeAllow.findIndex((entry, i) => kinds[i] === "value" && applies(entry, capture) && valueMatches(entry, difference));
       if (index < 0) capture.unexpected.push(difference);
       else {
         matchedValues.push({ difference, index, key: tupleKey(difference.part, difference.property) });
-        capture.allowed.push({ ...difference, ruling: allow[index].ruling });
+        capture.allowed.push({ ...difference, ruling: safeAllow[index].ruling });
       }
     }
     let committedValueIndices = matchedValues.map(m => m.index);
     if (capture.pixels.changed) {
-      const index = allow.findIndex((entry, i) => kinds[i] === "pixels" && entry.pixels && applies(entry, capture) && pixelMatches(entry, capture));
+      const index = safeAllow.findIndex((entry, i) => kinds[i] === "pixels" && entry.pixels && applies(entry, capture) && pixelMatches(entry, capture));
       const difference = {
         part: "crop", property: "pixels", v138: capture.pixels.v138Size, kit: capture.pixels.kitSize, changed: capture.pixels.changed,
         ...(capture.pixels.v138Sha256 ? { v138Sha256: capture.pixels.v138Sha256 } : {}),
@@ -1378,8 +1390,8 @@ export function judge(captures, allow, statesRun, options = {}) {
         ...(capture.pixels.maxChannelDelta !== undefined ? { maxChannelDelta: capture.pixels.maxChannelDelta } : {}),
       };
       const shiftIndices = [];
-      for (let i = 0; i < allow.length; i++) {
-        if (kinds[i] === "shift" && applies(allow[i], capture)) shiftIndices.push(i);
+      for (let i = 0; i < safeAllow.length; i++) {
+        if (kinds[i] === "shift" && applies(safeAllow[i], capture)) shiftIndices.push(i);
       }
       if (shiftIndices.length > 0) {
         // A54: declared 1-device-pixel shift compare runs before pixel pins (a pin cannot bypass a shift declaration),
@@ -1389,12 +1401,12 @@ export function judge(captures, allow, statesRun, options = {}) {
         const callShiftCache = new Map();
         const passedShifts = [];
         let allShiftsPassed = true;
-        const resolvedValues = capture.unexpected.length === 0 ? resolveExactRuledValues(capture.differences, allow, kinds, capture) : null;
+        const resolvedValues = capture.unexpected.length === 0 ? resolveExactRuledValues(capture.differences, safeAllow, kinds, capture) : null;
         const cleanGeometry = capture.unexpected.length === 0 && Boolean(resolvedValues) &&
           capture.facts?.rectsEqual === true &&
           ruledValueDifferencesProblem({ ...capture, allowed: resolvedValues.allowed }) === null;
         for (const sIdx of shiftIndices) {
-          const entry = allow[sIdx];
+          const entry = safeAllow[sIdx];
           const parsedShift = parseShift(entry.shift);
           if (parsedShift.error) {
             allShiftsPassed = false;
@@ -1460,9 +1472,9 @@ export function judge(captures, allow, statesRun, options = {}) {
       } else if (index >= 0) {
         used.add(index);
         usedPins.add(`${index} ${profileName(capture.profile)}`);
-        capture.allowed.push({ ...difference, ruling: allow[index].ruling });
+        capture.allowed.push({ ...difference, ruling: safeAllow[index].ruling });
       } else {
-        const resolvedRasterValues = capture.unexpected.length === 0 ? resolveExactRuledValues(capture.differences, allow, kinds, capture) : null;
+        const resolvedRasterValues = capture.unexpected.length === 0 ? resolveExactRuledValues(capture.differences, safeAllow, kinds, capture) : null;
         if (resolvedRasterValues && isRasterOnly({ ...capture, allowed: resolvedRasterValues.allowed })) {
           capture.allowed = resolvedRasterValues.allowed;
           committedValueIndices = resolvedRasterValues.indices;
@@ -1479,10 +1491,10 @@ export function judge(captures, allow, statesRun, options = {}) {
             const matchedIndices = [];
             let allDeltasAllowed = true;
             for (const rd of capture.rectDeltas) {
-              const rIdx = allow.findIndex((entry, i) => kinds[i] === "rectDelta" && rectDeltaMatches(entry, rd) && applies(entry, capture));
+              const rIdx = safeAllow.findIndex((entry, i) => kinds[i] === "rectDelta" && rectDeltaMatches(entry, rd) && applies(entry, capture));
               if (rIdx < 0) { allDeltasAllowed = false; break; }
               matchedIndices.push(rIdx);
-              matchedEntries.set(tupleKey(rd.part, rd.property), allow[rIdx]);
+              matchedEntries.set(tupleKey(rd.part, rd.property), safeAllow[rIdx]);
             }
             if (allDeltasAllowed) {
               const candidateAllowed = [];
@@ -1491,10 +1503,10 @@ export function judge(captures, allow, statesRun, options = {}) {
               for (const m of matchedValues) {
                 const isDeclaredWh = (m.difference.property === "width" || m.difference.property === "height") && matchedEntries.has(m.key);
                 if (isDeclaredWh) {
-                  candidateAllowed.push({ ...m.difference, ruling: allow[m.index].ruling });
+                  candidateAllowed.push({ ...m.difference, ruling: safeAllow[m.index].ruling });
                   candidateValueIndices.push(m.index);
                 } else {
-                  const exactResolved = resolveExactRuledValues([m.difference], allow, kinds, capture);
+                  const exactResolved = resolveExactRuledValues([m.difference], safeAllow, kinds, capture);
                   if (!exactResolved) { extraAllowedValid = false; break; }
                   candidateAllowed.push(exactResolved.allowed[0]);
                   candidateValueIndices.push(exactResolved.indices[0]);
@@ -1559,11 +1571,11 @@ export function judge(captures, allow, statesRun, options = {}) {
     }
     return true;
   };
-  const stale = allow.filter((entry, index) => kinds[index] !== "invalid" && !used.has(index) && exercised(entry, kinds[index]) && !pinned(entry, kinds[index]) && kinds[index] !== "shift" && kinds[index] !== "named");
+  const stale = safeAllow.filter((entry, index) => kinds[index] !== "invalid" && !used.has(index) && exercised(entry, kinds[index]) && !pinned(entry, kinds[index]) && kinds[index] !== "shift" && kinds[index] !== "named");
   if (!captures.length) problems.push("Zero specimens were captured");
   else if (captures.every(capture => Boolean(capture.notComparable))) problems.push("Zero comparable specimens were captured");
   for (const entry of stale) problems.push(`Stale allow-list entry: "${entry.ruling}" matched no difference`);
-  allow.forEach((entry, index) => {
+  safeAllow.forEach((entry, index) => {
     const kind = kinds[index];
     if (kind === "invalid") return;
     if (kind === "shift") {

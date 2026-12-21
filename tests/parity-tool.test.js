@@ -2022,7 +2022,7 @@ test("A117 #4: A48, D-076, and A54 ignore a value difference only when a ruled v
   assert.equal(ordinaryVerdict.pass, true, `ordinary zero-pixel matching preserves declaration order (a2.3): ${ordinaryVerdict.problems.join("; ")}`);
   assert.deepEqual(ordinaryVerdict.problems, []);
   assert.equal(ordinaryDpr1.allowed[0]?.ruling, "legacy DPR-1 override");
-  // Pixel-pinned and failing captures with overlapping rules also preserve declaration order and stale bookkeeping (a3.3).
+  // Pixel-pinned and failing captures with overlapping rules also preserve declaration order and exact stale entry (a3.3, a4.3).
   const pinnedDpr1 = mkCap({ state: "rest", dpr: 1, scale: 1.3, changed: 40, maxChannelDelta: 120 });
   const hashPinDpr1 = {
     ruling: "A116 hash pin",
@@ -2032,11 +2032,18 @@ test("A117 #4: A48, D-076, and A54 ignore a value difference only when a ruled v
   const pinnedOrderVerdict = judge([pinnedDpr1, ordinaryDpr2], [legacyDpr1Override, broadA113Rule, hashPinDpr1], ["rest"]);
   assert.equal(pinnedOrderVerdict.pass, true, `pixel-pinned capture preserves declaration order: ${pinnedOrderVerdict.problems.join("; ")}`);
   assert.equal(pinnedDpr1.allowed[0]?.ruling, "legacy DPR-1 override");
+  const pinnedAlone = mkCap({ state: "rest", dpr: 1, scale: 1.3, changed: 40, maxChannelDelta: 120 });
+  const pinnedAloneVerdict = judge([pinnedAlone], [legacyDpr1Override, broadA113Rule, hashPinDpr1], ["rest"]);
+  assert.equal(pinnedAloneVerdict.pass, false);
+  assert.equal(pinnedAlone.allowed[0]?.ruling, "legacy DPR-1 override");
+  assert.deepEqual(pinnedAloneVerdict.stale.map(e => e.ruling), [broadA113Rule.ruling]);
+  assert.deepEqual(pinnedAloneVerdict.problems, [`Stale allow-list entry: "${broadA113Rule.ruling}" matched no difference`]);
   const failingDpr1 = mkCap({ state: "rest", dpr: 1, scale: 1.3, changed: 40, maxChannelDelta: 2 });
   const failingOrderVerdict = judge([failingDpr1], [legacyDpr1Override, broadA113Rule], ["rest"]);
   assert.equal(failingOrderVerdict.pass, false);
   assert.equal(failingDpr1.allowed[0]?.ruling, "legacy DPR-1 override");
-  assert.ok(failingOrderVerdict.problems.some(p => p.includes("Analyst A113")), "unused second rule reported stale on failing capture");
+  assert.deepEqual(failingOrderVerdict.stale.map(e => e.ruling), [broadA113Rule.ruling]);
+  assert.deepEqual(failingOrderVerdict.problems, [`Stale allow-list entry: "${broadA113Rule.ruling}" matched no difference`]);
 
   // (2) A48 fractional DPR passes both standalone and combined with A59(a) rectDelta.
   for (const dpr of [1.25, 1.5]) {
@@ -2221,17 +2228,20 @@ test("A117 #4: A48, D-076, and A54 ignore a value difference only when a ruled v
     assert.equal(v.pass, false, `judge rejects pixels=${tag}`);
     assert.ok(v.problems.some(p => p.includes("Invalid allow-list entry at index 0")), `indexed diagnostic for pixels=${tag}`);
   }
+  let nestedPinGetterCalls = 0;
   const nestedPinGetter = { v138Size: "400x200", kitSize: "400x200", v138Sha256: "1".repeat(64), kitSha256: "2".repeat(64), changed: 12 };
-  Object.defineProperty(nestedPinGetter, "maxChannelDelta", { enumerable: true, get() { throw new Error("nested pin getter must never run"); } });
+  Object.defineProperty(nestedPinGetter, "maxChannelDelta", { enumerable: true, get() { nestedPinGetterCalls++; throw new Error("nested pin getter must never run"); } });
   const nestedPinVerdict = judge(
     [mkCap({ dpr: 1, changed: 12, maxChannelDelta: 1, differences: [] })],
     [{ ruling: "A116 nested pin getter", state: "rest", pixels: { "w412-touch-dpr1-s1.3": nestedPinGetter } }],
     ["rest"],
   );
   assert.equal(nestedPinVerdict.pass, false, "nested pin getter fails closed without throwing");
+  assert.equal(nestedPinGetterCalls, 0, "nested pin getter must never be invoked (a4.2)");
   assert.ok(nestedPinVerdict.problems.some(p => p.includes("Invalid allow-list entry at index 0")));
+  let nestedScopeGetterCalls = 0;
   const nestedScopeStates = [];
-  Object.defineProperty(nestedScopeStates, "0", { enumerable: true, get() { throw new Error("nested scope getter must never run"); } });
+  Object.defineProperty(nestedScopeStates, "0", { enumerable: true, get() { nestedScopeGetterCalls++; throw new Error("nested scope getter must never run"); } });
   nestedScopeStates.length = 1;
   const nestedScopeVerdict = judge(
     [mkCap({ dpr: 1, changed: 0, maxChannelDelta: 0, differences: [] })],
@@ -2239,7 +2249,31 @@ test("A117 #4: A48, D-076, and A54 ignore a value difference only when a ruled v
     ["rest"],
   );
   assert.equal(nestedScopeVerdict.pass, false, "nested scope getter fails closed without throwing");
+  assert.equal(nestedScopeGetterCalls, 0, "nested scope getter must never be invoked (a4.2)");
   assert.ok(nestedScopeVerdict.problems.some(p => p.includes("Invalid allow-list entry at index 0")));
+
+  // Judge reads only the frozen snapshot during matching (zero live Proxy reads during matching) and handles revoked Proxies without throwing (a4.1).
+  let proxyGetCalls = 0;
+  const targetPin = { v138Size: "400x200", kitSize: "400x200", v138Sha256: "1".repeat(64), kitSha256: "2".repeat(64), changed: 12, maxChannelDelta: 1 };
+  const proxyPin = new Proxy(targetPin, {
+    get(target, prop, receiver) {
+      proxyGetCalls++;
+      return Reflect.get(target, prop, receiver);
+    },
+  });
+  const proxyAllow = [{ ruling: "A116 proxied pin", state: "rest", pixels: { "w412-touch-dpr1-s1.3": proxyPin } }];
+  const proxyVerdict = judge(
+    [mkCap({ dpr: 1, changed: 12, maxChannelDelta: 1, differences: [] }), mkCap({ dpr: 1, changed: 12, maxChannelDelta: 1, differences: [] })],
+    proxyAllow,
+    ["rest"],
+  );
+  assert.equal(proxyVerdict.pass, true);
+  assert.equal(proxyGetCalls, 0, "snapshotPlainData uses descriptors and judge matches on the frozen snapshot (zero Proxy get traps)");
+  const { proxy: revokedEntry, revoke } = Proxy.revocable({ ruling: "A116 revoked" }, {});
+  revoke();
+  const revokedVerdict = judge([mkCap({ dpr: 1, changed: 0, maxChannelDelta: 0, differences: [] })], [revokedEntry], ["rest"]);
+  assert.equal(revokedVerdict.pass, false, "revoked Proxy entry fails closed without throwing");
+  assert.ok(revokedVerdict.problems.some(p => p.includes("Invalid allow-list entry at index 0")));
 
   // (4) Negative / fail-closed matrix across ALL three gates (D-076, A48, A54).
   const getterAllow = { state: "rest", scale: 1.3, part: "root", property: "line-height", v138: "27.04px", kit: "23.4px" };
