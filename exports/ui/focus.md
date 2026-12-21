@@ -78,6 +78,8 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3AppBar | The fallback More popover trigger (when the bar overflows with no inline menu) | J3Button's ring |
 | J3Disclosure | The disclosure trigger button | 1 px solid v5 focus red, 1 px inside its edge |
 | J3Tree | The tree's one tab stop: the focused or first enabled tree item | 1 px solid v5 focus red, 3 px inside its edge |
+| J3Menu | The default trigger | J3Button's ring |
+| J3Menu | A menu item (roving tabindex) | 1 px solid v5 focus red, 1 px inside its edge |
 | J3Badge | A toggle badge (when pressed is set) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Badge | The remove button (when removable) | J3Button's ring |
 | J3Chip | A toggle chip (when pressed is set) | 1 px solid v5 focus red, 2 px outside its edge |
@@ -129,6 +131,20 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3StackBar | Each legend segment button (populated) | J3Button's ring |
 | J3Gauge | none | no focusable element of its own |
 | J3Latency | The recent-samples sparkline surface (when items contains at least one finite sample) | 1 px solid v5 focus red, 2 px inside its edge |
+| J3Table | Its horizontal scroll area viewport, when columns overflow (tabindex 0) | J3ScrollArea's ring |
+| J3DataTable | The toolbar search input (when filterable without inline column filters) | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
+| J3DataTable | The Show numbers switch | 1 px solid v5 focus red, 2 px outside its edge |
+| J3DataTable | The bulk apply button (when rows are selected) | J3Button's ring |
+| J3DataTable | The Clear selection button (when rows are selected) | J3Button's ring |
+| J3DataTable | The select-all header checkbox (when selectRows is enabled) | 1 px solid v5 focus red, 3 px inside its edge |
+| J3DataTable | Each sortable column header button | 1 px solid v5 focus red, 3 px inside its edge |
+| J3DataTable | Each enabled row selection checkbox (when selectRows is enabled) | 1 px solid v5 focus red, 3 px inside its edge |
+| J3DataTable | The Next page button (when paginated) | 1 px solid v5 focus red, 1 px inside its edge |
+| J3DataTable | The current page button (when paginated) | 1 px solid v5 focus red, 1 px inside its edge |
+| J3DataTable | An inactive page button (when paginated) | 1 px solid v5 focus red, 1 px inside its edge |
+| J3FilterBar | The search input | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
+| J3FilterBar | The active quick-filter tab stop (when filters are provided) | 1 px solid v5 focus red, 3 px inside its edge |
+| J3FilterBar | The Clear button | J3Button's ring |
 | J3Graph | The Zoom out toolbar button (when controls is true) | J3Button's ring |
 | J3Graph | The Zoom in toolbar button (when controls is true) | J3Button's ring |
 | J3Graph | The Fit to view toolbar button (when controls is true) | J3Button's ring |
