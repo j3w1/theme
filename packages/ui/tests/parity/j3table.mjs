@@ -76,22 +76,25 @@ export default {
     },
   },
   allow: [
-    ...["static-4", "zebra-8"].flatMap((state) =>
-      [1024, 1280, 1440].map((width) => ({
-        id: `a54-${state}-w${width}-dpr1-5-s2-shift`,
-        ruling:
-          "Analyst A54 + A55.1: 1-device-pixel vertical compositor shift at DPR 1.5 scale 2 (v1.38 div.viewport shifted to align on an even step; 0 changed pixels after dy +1 shift)",
-        cause:
-          "At DPR 1.5 scale 2, v1.38's scroll container shifts by a fractional CSS offset to align on an even step, rasterising the whole table 1 device pixel lower than the unshifted kit crop; every value, rect, and shifted overlap pixel matches (0 changed).",
-        removalTrigger: PERMANENT,
-        state,
-        width,
-        dpr: 1.5,
-        scale: 2,
-        touch: false,
-        shift: { dx: 0, dy: 1 },
-      })),
-    ),
+    ...[
+      ["static-4", 1024],
+      ["zebra-8", 1024],
+      ["zebra-8", 1280],
+      ["zebra-8", 1440],
+    ].map(([state, width]) => ({
+      id: `a54-${state}-w${width}-dpr1-5-s2-shift`,
+      ruling:
+        "Analyst A54 + A55.1: 1-device-pixel vertical compositor shift at DPR 1.5 scale 2 (v1.38 div.viewport shifted to align on an even step; 0 changed pixels after dy +1 shift)",
+      cause:
+        "At DPR 1.5 scale 2, v1.38's scroll container shifts by a fractional CSS offset to align on an even step, rasterising the whole table 1 device pixel lower than the unshifted kit crop; every value, rect, and shifted overlap pixel matches (0 changed).",
+      removalTrigger: PERMANENT,
+      state,
+      width,
+      dpr: 1.5,
+      scale: 2,
+      touch: false,
+      shift: { dx: 0, dy: 1 },
+    })),
     {
       id: "a116-a71-static-4-touch-scrollbar-s2",
       ruling: A71_RULING,
