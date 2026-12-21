@@ -3,6 +3,7 @@ import test from "node:test";
 import { readJson, readText } from "../scripts/lib/fs.mjs";
 import { SITE_COMPONENT_SECTIONS } from "../scripts/lib/anchors.mjs";
 import {
+  DOCS_SOURCE_BRANCH,
   buildApiTableRows,
   buildBreadcrumbs,
   buildComponentMetaDescription,
@@ -40,7 +41,7 @@ test("docs-data builds deterministic chrome and page models for every canonical 
     }
     assert.ok(c.actions.markdownHref.startsWith(detailed.siteBase));
     assert.ok(c.actions.markdownHref.endsWith(".md"));
-    assert.match(c.actions.editHref, /^https:\/\/github\.com\/j3w1\/theme\/edit\/main\/docs\/.+\.md$/);
+    assert.equal(c.actions.editHref, `https://github.com/j3w1/theme/edit/${DOCS_SOURCE_BRANCH}/packages/ui/src/metadata/page-text.json`);
     if (route.kind === "component") {
       assert.equal(c.actions.playgroundHref, `${detailed.siteBase}playground/?c=${route.id}`);
     } else {

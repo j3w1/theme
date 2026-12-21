@@ -25,8 +25,9 @@ import {
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
-const REPO_EDIT_BASE = "https://github.com/j3w1/theme/edit/main/docs";
-const REPO_BLOB_BASE = "https://github.com/j3w1/theme/blob/main/docs";
+// Switch to main when the site is published from the release branch.
+export const DOCS_SOURCE_BRANCH = "v5";
+const PAGE_TEXT_PATH = `${DOCS_SOURCE_BRANCH}/packages/ui/src/metadata/page-text.json`;
 
 export const SIDEBAR_GROUP_ORDER = Object.freeze([
   { id: "introduction", label: "Introduction", icon: "file" },
@@ -588,7 +589,6 @@ export function buildDocPageModel(route, { pageText, portEntries = [], shippedId
  * pager prev/next, page actions links, and version switch options).
  */
 export function buildPageChromeModel(route, detailed, readingOrder = buildReadingOrder(detailed)) {
-  const slug = route.path === "/" ? "/home" : route.path.replace(/\/$/, "");
   const version = detailed.version;
   return {
     routeId: route.id,
@@ -606,8 +606,8 @@ export function buildPageChromeModel(route, detailed, readingOrder = buildReadin
     pager: buildPagerNeighbors(route, detailed, readingOrder),
     actions: {
       markdownHref: route.markdownFullPath,
-      editHref: `${REPO_EDIT_BASE}${slug}.md`,
-      sourceHref: `${REPO_BLOB_BASE}${slug}.md`,
+      editHref: `https://github.com/j3w1/theme/edit/${PAGE_TEXT_PATH}`,
+      sourceHref: `https://github.com/j3w1/theme/blob/${PAGE_TEXT_PATH}`,
       playgroundHref:
         route.kind === "component"
           ? withSiteBase(detailed.siteBase, `/playground/?c=${route.id}`)
