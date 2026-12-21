@@ -46,6 +46,7 @@
 @import "./components/j3pageheader.css";
 @import "./components/j3commandpalette.css";
 @import "./components/j3tabs.css";
+@import "./components/j3appbar.css";
 /* C3 components (C3 coordinator): each in its own @layer j3.components block. */
 @import "./components/j3badge.css";
 @import "./components/j3chip.css";

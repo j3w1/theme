@@ -4380,6 +4380,100 @@
       "markdownUrl": "https://j3w1.github.io/theme/components/j3tabs.md"
     },
     {
+      "name": "J3AppBar",
+      "props": {
+        "brand": {
+          "required": false,
+          "type": "string"
+        },
+        "bottomTabs": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "version": {
+          "required": false,
+          "type": "string"
+        },
+        "appVersion": {
+          "required": false,
+          "type": "string"
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {
+        "brand": {
+          "props": []
+        },
+        "default": {
+          "props": []
+        },
+        "actions": {
+          "props": []
+        },
+        "place": {
+          "props": []
+        },
+        "tabs": {
+          "props": []
+        },
+        "agents": {
+          "props": []
+        },
+        "route": {
+          "props": []
+        }
+      },
+      "events": {},
+      "methods": {},
+      "keyboard": "Tab moves through slotted controls and the version stamp (tabindex 0) in source order. Focusing the version stamp opens its J3Tooltip with the full version string immediately; Escape dismisses the tooltip and leaves focus on the stamp. On keyboard focus the stamp draws a 1 px solid v5 focus ring 2 px outside its edge, never after a mouse press. When the bar overflows with no inline menu, the stamp moves into the fallback More J3Popover whose tertiary icon-only J3Button trigger draws J3Button's 2 px outside focus ring and opens the popover on Enter or Space.",
+      "accessibility": "Renders a header element framed on v5 canvas by a 1 px v5 line border (v1.38 html:1226-1228), at least 36 px tall (34 px inner row on v5 canvas) with 0 10 px side padding (narrowing to 4 px from tight down), 8 px column gaps and 13 / 18 px mono text (D-061 rem products). The leading brand renders in bold v5 heading ink unless replaced by the brand slot; the default slot holds inline navigation such as J3Tabs (shrinking to 88 px before wrapping onto a full-width second row when overflowing or clipped). The trailing end group pairs the 11 / 16 px v5 muted version stamp (always derived from the kit's package version, with appVersion or legacy version app segments appended after a middle dot and always exposed via aria-label and J3Tooltip) with the agents slot (or actions when no agents slot is given; when agents is present, actions sit before the end group). As horizontal room narrows on fine pointers in either LTR or RTL, data-fit steps through full, compact (10 / 16 px short stamp), tight (4 px side padding), more or fallback (moving the full version note into an inline menu via J3_APP_BAR_VERSION_KEY or the fallback More popover), and dense or fallback-dense; if content still overflows at the final step, data-wrap lets inline tabs and control groups wrap cleanly onto additional rows, and on coarse pointers the full version stamp wraps inside the row without overflowing while retaining full aria-label and tooltip access. Optional place and tabs slots render below the primary row; setting bottomTabs wraps the tabs slot in a nav landmark named Main destinations that sticks to the bottom edge on coarse-pointer phones. Pass an inline J3RouteProgress through the route slot to anchor the 2 px route bar immediately below the header's bottom border without covering it. Selection follows the provider and defaults to off for chrome.",
+      "purpose": "Keep identity, workspace context and global actions in one header.",
+      "usage": "Put local actions on a page header. The place and tabs slots keep navigation readable as tools wrap.",
+      "onPhones": "Enable the bottom tab option to keep frequent destinations within thumb reach.",
+      "doAndDont": {
+        "do": [
+          "Keep top bar to one 36 px row with 2–5 primary destinations."
+        ],
+        "dont": [
+          "Don’t stack two heavy navigation bars on phones."
+        ]
+      },
+      "states": [
+        "Idle (no route bar)",
+        "Route navigating (2 px top progress)"
+      ],
+      "related": [
+        "j3workspaceswitcher",
+        "j3sidebarnav",
+        "j3skiplink"
+      ],
+      "change": null,
+      "id": "j3appbar",
+      "group": "Navigation > App shell",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-canvas",
+        "--color-v5-focus",
+        "--color-v5-heading",
+        "--color-v5-line",
+        "--color-v5-muted",
+        "--color-v5-text",
+        "--v5-size-gap",
+        "--v5-size-hair",
+        "--v5-size-space-10",
+        "--v5-size-space-4",
+        "--v5-type-font-caption",
+        "--v5-type-font-panel",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3appbar/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3appbar.md"
+    },
+    {
       "name": "J3Badge",
       "props": {
         "label": {
