@@ -344,6 +344,14 @@ function applyPrivacyDocumentAttr(masked: boolean): void {
 // Allocate lazily so importing unrelated components from @j3w1/ui never retains Vue ref state.
 let sessionPrivacyRef: Ref<boolean> | null = null;
 let storageWriteFallback = false;
+let fallbackBaselineKnown = false;
+let fallbackBaselineRaw: string | null = null;
+
+function clearStorageWriteFallback(): void {
+  storageWriteFallback = false;
+  fallbackBaselineKnown = false;
+  fallbackBaselineRaw = null;
+}
 
 function getSessionPrivacy(): Ref<boolean> {
   return (sessionPrivacyRef ??= ref(false));
@@ -357,20 +365,22 @@ export function syncPrivacyFromStorage(): void {
     applyPrivacyDocumentAttr(sessionPrivacy.value);
     return;
   }
-  if (storageWriteFallback && read.raw !== "1" && read.raw !== "0") {
+  if (storageWriteFallback && fallbackBaselineKnown && read.raw === fallbackBaselineRaw) {
     applyPrivacyDocumentAttr(sessionPrivacy.value);
     return;
   }
-  storageWriteFallback = false;
+  clearStorageWriteFallback();
   const stored = read.raw === "1";
-  sessionPrivacy.value = stored;
   applyPrivacyDocumentAttr(stored);
+  if (sessionPrivacy.value !== stored) {
+    sessionPrivacy.value = stored;
+  }
 }
 
 export function resetPrivacyMode(): void {
-  storageWriteFallback = false;
-  if (sessionPrivacyRef) sessionPrivacyRef.value = false;
+  clearStorageWriteFallback();
   applyPrivacyDocumentAttr(false);
+  if (sessionPrivacyRef) sessionPrivacyRef.value = false;
 }
 
 export interface J3PrivacyMode {
@@ -395,12 +405,20 @@ export function usePrivacyMode(): J3PrivacyMode {
   const sessionPrivacy = getSessionPrivacy();
   function set(value: boolean): void {
     const next = Boolean(value);
-    sessionPrivacy.value = next;
+    if (writeStoredPrivacy(next)) {
+      clearStorageWriteFallback();
+    } else {
+      storageWriteFallback = true;
+      const observed = readStoredPrivacy();
+      fallbackBaselineKnown = observed.ok;
+      fallbackBaselineRaw = observed.ok ? observed.raw : null;
+    }
     applyPrivacyDocumentAttr(next);
-    storageWriteFallback = !writeStoredPrivacy(next);
+    sessionPrivacy.value = next;
   }
 
-  if (getCurrentInstance()) {
+  const instance = getCurrentInstance();
+  if (instance && !instance.isMounted) {
     const mounted = ref(false);
     onMounted(() => {
       syncPrivacyFromStorage();

@@ -141,6 +141,10 @@ const moneyAttrs = computed<Record<string, string | undefined>>(() => ({
   "data-j3-hydrated": hydrated.value ? "1" : undefined,
 }));
 
+const heroAttrs = computed<Record<string, string | undefined>>(() => ({
+  "data-j3-hydrated": hydrated.value ? "1" : undefined,
+}));
+
 const RenderNode = (p: { node: VNode | null }) => p.node;
 </script>
 
@@ -150,7 +154,7 @@ const RenderNode = (p: { node: VNode | null }) => p.node;
     class="j3-money-hero"
     data-j3-cmp="J3Money"
     :data-j3-selectable="String(selectable)"
-    :data-j3-hydrated="hydrated ? '1' : undefined"
+    v-bind="heroAttrs"
   >
     <span
       :class="moneyClasses"

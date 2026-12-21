@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readUiStyles } from "./helpers/styles";
 import { mount } from "@vue/test-utils";
-import { createSSRApp, defineComponent, h, nextTick, provide, ref } from "vue";
+import { createSSRApp, defineComponent, h, nextTick, onMounted, provide, ref, watch } from "vue";
 import { renderToString } from "@vue/server-renderer";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import UI, { J3CurrencyCoin, J3Money, J3Provider } from "../src/index";
@@ -969,4 +969,131 @@ it("C3-04b (#312): usePrivacyMode and J3Money tolerate SecurityError from restri
   expect(w.attributes("data-money")).toBe("in");
   w.unmount();
   storageSpy.mockRestore();
+});
+
+it("C3-04b (#312, a4.1): preserves in-memory fallback on setItem SecurityError even with pre-seeded '0' or '1' and accepts external storage changes", async () => {
+  // 1) Pre-seeded '0' + setItem SecurityError -> set(true) survives subsequent usePrivacyMode() and J3Money mount.
+  let storedRaw: string | null = "0";
+  const storageMock = vi.spyOn(window, "sessionStorage", "get").mockReturnValue({
+    getItem: (key: string) => (key === "j3-privacy" ? storedRaw : null),
+    setItem: () => { throw new DOMException("Storage write denied", "SecurityError"); },
+    removeItem: (key: string) => { if (key === "j3-privacy") storedRaw = null; },
+  } as unknown as Storage);
+
+  try {
+    const mode = usePrivacyMode();
+    expect(mode.masked.value).toBe(false);
+    expect(() => mode.set(true)).not.toThrow();
+    expect(mode.masked.value).toBe(true);
+    expect(document.documentElement.dataset.j3Privacy).toBe("1");
+
+    const reread = usePrivacyMode();
+    expect(reread.masked.value).toBe(true);
+    expect(document.documentElement.dataset.j3Privacy).toBe("1");
+
+    const mountedMasked = mount(J3Money, { props: { amount: 500 } });
+    await nextTick();
+    expect(mode.masked.value).toBe(true);
+    expect(document.documentElement.dataset.j3Privacy).toBe("1");
+    expect(mountedMasked.attributes("data-money")).toBe("neutral");
+    expect(mountedMasked.find(".j3-money-sr").text()).toBe("masked amount");
+    mountedMasked.unmount();
+
+    // 3a) Observable external change (removing 'j3-privacy') clears fallback and syncs to unmasked.
+    storedRaw = null;
+    const afterExternalRemove = usePrivacyMode();
+    expect(afterExternalRemove.masked.value).toBe(false);
+    expect(mode.masked.value).toBe(false);
+    expect(document.documentElement.dataset.j3Privacy).toBeUndefined();
+
+    // 2) Inverse: pre-seeded '1' + setItem SecurityError -> set(false) survives subsequent usePrivacyMode() and J3Money mount.
+    resetPrivacyMode();
+    storedRaw = "1";
+    const mode2 = usePrivacyMode();
+    expect(mode2.masked.value).toBe(true);
+    expect(document.documentElement.dataset.j3Privacy).toBe("1");
+    expect(() => mode2.set(false)).not.toThrow();
+    expect(mode2.masked.value).toBe(false);
+    expect(document.documentElement.dataset.j3Privacy).toBeUndefined();
+
+    const reread2 = usePrivacyMode();
+    expect(reread2.masked.value).toBe(false);
+    expect(document.documentElement.dataset.j3Privacy).toBeUndefined();
+
+    const mountedUnmasked = mount(J3Money, { props: { amount: 500 } });
+    await nextTick();
+    expect(mode2.masked.value).toBe(false);
+    expect(document.documentElement.dataset.j3Privacy).toBeUndefined();
+    expect(mountedUnmasked.attributes("data-money")).toBe("in");
+    expect(mountedUnmasked.find(".j3-money-sr").text()).toBe("plus 500.00 US dollars");
+    mountedUnmasked.unmount();
+
+    // 3b) Observable external change (updating stored value externally from '1' -> '0', then '0' -> '1') is accepted on next sync.
+    storedRaw = "0";
+    expect(usePrivacyMode().masked.value).toBe(false);
+    storedRaw = "1";
+    expect(usePrivacyMode().masked.value).toBe(true);
+    expect(document.documentElement.dataset.j3Privacy).toBe("1");
+  } finally {
+    storageMock.mockRestore();
+  }
+});
+
+it("C3-04b (#312, a4.2): publishes reactive sessionPrivacy.value after storage, fallback state, and DOM attribute so flush:'sync' watchers observe settled state", () => {
+  const privacy = usePrivacyMode();
+  const observed: Array<{ masked: boolean; stored: string | null; attr: string | undefined }> = [];
+  const stop = watch(
+    privacy.masked,
+    () => {
+      const latest = usePrivacyMode();
+      observed.push({
+        masked: latest.masked.value,
+        stored: sessionStorage.getItem("j3-privacy"),
+        attr: document.documentElement.dataset.j3Privacy,
+      });
+    },
+    { flush: "sync" },
+  );
+
+  try {
+    privacy.set(true);
+    expect(privacy.masked.value).toBe(true);
+    expect(sessionStorage.getItem("j3-privacy")).toBe("1");
+    expect(document.documentElement.dataset.j3Privacy).toBe("1");
+    expect(observed).toEqual([{ masked: true, stored: "1", attr: "1" }]);
+
+    privacy.set(false);
+    expect(privacy.masked.value).toBe(false);
+    expect(sessionStorage.getItem("j3-privacy")).toBe("0");
+    expect(document.documentElement.dataset.j3Privacy).toBeUndefined();
+    expect(observed).toEqual([
+      { masked: true, stored: "1", attr: "1" },
+      { masked: false, stored: "0", attr: undefined },
+    ]);
+  } finally {
+    stop();
+  }
+});
+
+it("C3-04b (#312, a4.3): calling usePrivacyMode inside an already-mounted onMounted hook syncs immediately", async () => {
+  sessionStorage.setItem("j3-privacy", "1");
+  let lateMasked: boolean | undefined;
+  let lateHandle: ReturnType<typeof usePrivacyMode> | undefined;
+
+  const LateConsumer = defineComponent({
+    setup() {
+      onMounted(() => {
+        lateHandle = usePrivacyMode();
+        lateMasked = lateHandle.masked.value;
+      });
+      return () => h("div", "late");
+    },
+  });
+
+  const w = mount(LateConsumer);
+  await nextTick();
+  expect(lateMasked).toBe(true);
+  expect(lateHandle?.masked.value).toBe(true);
+  expect(document.documentElement.dataset.j3Privacy).toBe("1");
+  w.unmount();
 });

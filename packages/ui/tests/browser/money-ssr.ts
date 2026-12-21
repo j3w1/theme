@@ -7,20 +7,31 @@ const state = window as unknown as {
   ssrHydrated: boolean;
   hydrate: () => void;
   providePrivacy?: boolean;
+  includeUnscopedSibling?: boolean;
 };
-const tree = () => defineComponent({
+const ScopedMoneyRow = defineComponent({
   setup() {
     if (typeof state.providePrivacy === "boolean") {
       provide(J3_PRIVACY_KEY, ref(state.providePrivacy));
     }
-    return () => h(J3Provider, null, () => h("div", { id: "ssr-money-row" }, [
+    return () => h("div", { id: "ssr-money-row" }, [
       h(J3Money, { id: "ssr-inflow", amount: 1240, signed: true }),
       h(J3Money, {
         id: "ssr-hero", amount: 1234567.89, currency: "CNY", size: "hero", kind: "balance", code: true,
         change: { pct: 2.4, amount: 1240, currency: "CNY" }, sparkline: [100, 120, 140],
       }),
       h(J3CurrencyCoin, { id: "ssr-coin", code: "USD", quote: "CNY", size: 24 }),
-    ]));
+    ]);
+  },
+});
+const tree = () => defineComponent({
+  setup() {
+    return () => h(J3Provider, null, () => [
+      h(ScopedMoneyRow),
+      state.includeUnscopedSibling
+        ? h(J3Money, { id: "ssr-unscoped", amount: 980, signed: true })
+        : null,
+    ]);
   },
 });
 document.getElementById("app")?.setAttribute("hidden", "");

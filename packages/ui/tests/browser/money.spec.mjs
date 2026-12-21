@@ -248,17 +248,19 @@ test("a2.1/a4.1/a6.2/a6.3 (#312): SSR + independent client hydration with J3_PRI
   expect(await page.locator("#ssr-hero .j3-change-pill").count()).toBe(0);
   expect(warnings.filter(text => /hydration|mismatch/i.test(text))).toEqual([]);
 
-  // (c) Scoped J3_PRIVACY_KEY=ref(false) stamps data-j3-hydrated="1" on mount and stays visible and spoken under session privacy + data-j3-privacy="1".
+  // (c) Scoped J3_PRIVACY_KEY=ref(false) stamps data-j3-hydrated="1" on mount and stays visible and spoken under session privacy + data-j3-privacy="1", while an unscoped sibling stays masked.
   warnings.length = 0;
   await page.goto("/tests/browser/harness.html");
   await page.evaluate(() => {
     sessionStorage.setItem("j3-privacy", "1");
     document.documentElement.dataset.j3Privacy = "1";
     window.providePrivacy = false;
+    window.includeUnscopedSibling = true;
   });
   await page.evaluate(() => import("/tests/browser/money-ssr.ts").then(() => undefined));
   await page.evaluate(() => window.hydrate());
   await page.waitForFunction(() => window.ssrHydrated === true);
+  await expect(page.locator("html")).toHaveAttribute("data-j3-privacy", "1");
   await expect(page.locator("#ssr-inflow")).toHaveAttribute("data-j3-hydrated", "1");
   await expect(page.locator("#ssr-inflow")).not.toHaveClass(/j3-money--masked/);
   await expect(page.locator("#ssr-inflow .j3-money-num")).toHaveCSS("visibility", "visible");
@@ -267,9 +269,16 @@ test("a2.1/a4.1/a6.2/a6.3 (#312): SSR + independent client hydration with J3_PRI
   await expect(page.locator("#ssr-hero")).toHaveAttribute("data-j3-hydrated", "1");
   await expect(page.locator("#ssr-hero .j3-money")).toHaveAttribute("data-j3-hydrated", "1");
   await expect(page.locator("#ssr-hero .j3-money-num")).toHaveCSS("visibility", "visible");
-  await expect(page.locator("#ssr-hero .j3-money-sr")).not.toHaveCSS("display", "none");
+  await expect(page.locator("#ssr-hero .j3-money-val > .j3-money-sr")).not.toHaveCSS("display", "none");
   await expect(page.locator("#ssr-hero .j3-change-pill")).not.toHaveCSS("display", "none");
   await expect(page.locator("#ssr-hero .j3-change-pill .j3-change-pill-text")).toHaveText("¥1,240.00 (2.40%)");
+  await expect(page.locator("#ssr-unscoped")).toHaveAttribute("data-j3-hydrated", "1");
+  await expect(page.locator("#ssr-unscoped")).toHaveClass(/j3-money--masked/);
+  await expect(page.locator("#ssr-unscoped")).toHaveAttribute("data-money", "neutral");
+  await expect(page.locator("#ssr-unscoped .j3-money-num")).toHaveCSS("visibility", "hidden");
+  await expect(page.locator("#ssr-unscoped .j3-money-mask")).toHaveText("••••");
+  await expect(page.locator("#ssr-unscoped")).toMatchAriaSnapshot("- text: masked amount");
+  expect(await page.locator("#ssr-unscoped").innerHTML()).not.toContain("980");
   expect(warnings.filter(text => /hydration|mismatch/i.test(text))).toEqual([]);
   await page.evaluate(() => {
     sessionStorage.removeItem("j3-privacy");
