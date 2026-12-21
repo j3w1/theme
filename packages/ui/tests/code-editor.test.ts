@@ -587,7 +587,7 @@ describe("J3CodeEditor", () => {
     ]);
   });
 
-  it("resolves a5–a9 native non-u regex semantics, same-origin worker fallback, Find reveal, and Find focus regressions", async () => {
+  it("resolves a5–a10 native non-u regex semantics, same-origin worker fallback, Find reveal, and Find focus regressions", async () => {
     // a5.1: partial prefix inside nested concat finds exact match.
     expect(searchEditorMatches("acb", "(?:a.)b", [".*"])).toEqual({ matches: [[0, 3]], incomplete: false });
 
@@ -788,6 +788,71 @@ describe("J3CodeEditor", () => {
       expect(syncSimpleExecCalls).toBe(0);
       expect(syncNonVm).toEqual({ matches: [], incomplete: true });
       expect(syncNonVmExecCalls).toBe(0);
+
+      // a10.1: Closing Find (Escape / close button) and subsequent modelValue edits must not fall through
+      // to synchronous searchEditorMatches / native RegExp.exec on the main thread while Find is closed.
+      vi.stubGlobal("Worker", HangingWorker);
+      const closedEd = mount(J3CodeEditor, {
+        props: { modelValue: "apple pie", language: "text", label: "closed-find.txt" },
+      });
+      await closedEd.find("button.j3-code-editor-find-btn").trigger("click");
+      const closedSearch = closedEd.findComponent(J3EditorSearch);
+      await closedSearch.find('button[aria-label="Regular expression"]').trigger("click");
+      await closedSearch.find("input").setValue("app.e");
+      const pendingClosedWorker = spawned[spawned.length - 1];
+      const origExec = RegExp.prototype.exec;
+      let closedAppExecs = 0;
+      let closeExecCalls = -1;
+      let editWhileClosedExecCalls = -1;
+      const execSpyClosed = vi.spyOn(RegExp.prototype, "exec").mockImplementation(function (this: RegExp, input: string) {
+        if (this.source.includes("app.e")) closedAppExecs += 1;
+        return origExec.call(this, input);
+      });
+      try {
+        closedAppExecs = 0;
+        await closedSearch.find("button.j3-editor-search-close").trigger("click");
+        await flushAsync();
+        closeExecCalls = closedAppExecs;
+        closedAppExecs = 0;
+        await closedEd.setProps({ modelValue: "apple pie apple" });
+        await flushAsync();
+        editWhileClosedExecCalls = closedAppExecs;
+      } finally {
+        execSpyClosed.mockRestore();
+      }
+      expect(pendingClosedWorker.terminated).toBe(true);
+      expect(closeExecCalls).toBe(0);
+      expect(editWhileClosedExecCalls).toBe(0);
+      closedEd.unmount();
+
+      // a10.2: Absent-Worker bounded Pike VM fallback enforces maxSteps during prefix discovery and enforces maxMatches.
+      vi.stubGlobal("Worker", undefined);
+      let prefixStepRes: { matches: Array<[number, number]>; incomplete: boolean } | null = null;
+      runEditorRegexAsync("x".repeat(210), "app.e", [".*"], {
+        maxSteps: 1,
+        onResult(res) {
+          prefixStepRes = res;
+        },
+      });
+      expect(prefixStepRes).toEqual({ matches: [], incomplete: true });
+
+      let prefixCaseRes: { matches: Array<[number, number]>; incomplete: boolean } | null = null;
+      runEditorRegexAsync("x".repeat(210), "app.e", ["Aa", ".*"], {
+        maxSteps: 1,
+        onResult(res) {
+          prefixCaseRes = res;
+        },
+      });
+      expect(prefixCaseRes).toEqual({ matches: [], incomplete: true });
+
+      let matchCapRes: { matches: Array<[number, number]>; incomplete: boolean } | null = null;
+      runEditorRegexAsync("apple pie apple", "app.e", [".*"], {
+        maxMatches: 1,
+        onResult(res) {
+          matchCapRes = res;
+        },
+      });
+      expect(matchCapRes).toEqual({ matches: [[0, 5]], incomplete: true });
     } finally {
       vi.stubGlobal("Worker", originalWorker);
     }

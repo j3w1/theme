@@ -782,6 +782,7 @@ export function executeEditorRegexWithStatus(
   program: CompiledEditorRegex,
   maxSteps = DEFAULT_MAX_STEPS,
   maxMs = MAX_NATIVE_MS,
+  maxMatches = Math.min(MAX_NATIVE_MATCHES, maxSteps),
 ): EditorSearchResult {
   const { states, start, literalPrefix, ignoreCase } = program;
   const visited = new Uint32Array(states.length);
@@ -834,16 +835,33 @@ export function executeEditorRegexWithStatus(
   function nextCandidateStart(from: number): number {
     if (program.anchoredStart) return from === 0 ? 0 : source.length + 1;
     if (!literalPrefix) return from;
+    const len = literalPrefix.length;
+    const maxStart = source.length - len;
+    if (from > maxStart) return source.length + 1;
     if (!ignoreCase) {
-      const idx = source.indexOf(literalPrefix, from);
-      return idx === -1 ? source.length + 1 : idx;
+      const first = literalPrefix.charCodeAt(0);
+      outer: for (let i = from; i <= maxStart; i += 1) {
+        steps += 1;
+        if (steps > maxSteps || ((steps & 4095) === 0 && (typeof performance !== "undefined" ? performance.now() : Date.now()) - startMs > maxMs)) {
+          budgetExceeded = true;
+          return source.length + 1;
+        }
+        if (source.charCodeAt(i) !== first) continue;
+        for (let j = 1; j < len; j += 1) {
+          if (source.charCodeAt(i + j) !== literalPrefix.charCodeAt(j)) continue outer;
+        }
+        return i;
+      }
+      return source.length + 1;
     }
     if (prefixLowerCodes) {
-      const len = prefixLowerCodes.length;
-      const maxStart = source.length - len;
-      if (from > maxStart) return source.length + 1;
       const first = prefixLowerCodes[0];
       outer: for (let i = from; i <= maxStart; i += 1) {
+        steps += 1;
+        if (steps > maxSteps || ((steps & 4095) === 0 && (typeof performance !== "undefined" ? performance.now() : Date.now()) - startMs > maxMs)) {
+          budgetExceeded = true;
+          return source.length + 1;
+        }
         const c0 = source.charCodeAt(i);
         if ((c0 >= 65 && c0 <= 90 ? c0 | 32 : c0) !== first) continue;
         for (let j = 1; j < len; j += 1) {
@@ -904,6 +922,10 @@ export function executeEditorRegexWithStatus(
 
     if (budgetExceeded) break;
     if (bestEnd > startPos) {
+      if (matches.length >= maxMatches) {
+        budgetExceeded = true;
+        break;
+      }
       matches.push([startPos, bestEnd - startPos]);
       startPos = nextCandidateStart(bestEnd);
     } else {
@@ -1105,15 +1127,15 @@ export function searchEditorMatches(
     } catch {
       return { matches: [], incomplete: false };
     }
+    const matchLimit = Math.min(MAX_NATIVE_MATCHES, maxSteps);
     if (hasCatastrophicBacktrackingRisk(query)) {
       const compiled = compileEditorRegex(query, !matchCase, wholeWord);
       if (!compiled) {
         return { matches: [], incomplete: true };
       }
-      return executeEditorRegexWithStatus(source, compiled, maxSteps, maxMs);
+      return executeEditorRegexWithStatus(source, compiled, maxSteps, maxMs, matchLimit);
     }
     const matches: Array<[number, number]> = [];
-    const matchLimit = Math.min(MAX_NATIVE_MATCHES, maxSteps);
     const now = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
     const startMs = now();
     let iterations = 0;
@@ -1242,12 +1264,13 @@ function fallbackBoundedRegex(
   wholeWord: boolean,
   maxSteps: number,
   deadlineMs: number,
+  maxMatches: number,
 ): EditorSearchResult {
   const compiled = compileEditorRegex(query, ignoreCase, wholeWord);
   if (!compiled) {
     return { matches: [], incomplete: true };
   }
-  return executeEditorRegexWithStatus(source, compiled, maxSteps, deadlineMs);
+  return executeEditorRegexWithStatus(source, compiled, maxSteps, deadlineMs, maxMatches);
 }
 
 /**
@@ -1289,13 +1312,13 @@ export function runEditorRegexAsync(
   if (hasCatastrophicBacktrackingRisk(query)) {
     const compiled = compileEditorRegex(query, !matchCase, wholeWord);
     if (compiled) {
-      options.onResult(executeEditorRegexWithStatus(source, compiled, maxSteps, deadlineMs));
+      options.onResult(executeEditorRegexWithStatus(source, compiled, maxSteps, deadlineMs, maxMatches));
       return noop;
     }
   }
 
   if (typeof Worker !== "function") {
-    options.onResult(fallbackBoundedRegex(source, query, !matchCase, wholeWord, maxSteps, deadlineMs));
+    options.onResult(fallbackBoundedRegex(source, query, !matchCase, wholeWord, maxSteps, deadlineMs, maxMatches));
     return noop;
   }
 
@@ -1322,7 +1345,7 @@ export function runEditorRegexAsync(
     worker = new Worker(new URL("../primitives/regex-worker.ts", import.meta.url), { type: "module" });
   } catch {
     cleanup();
-    options.onResult(fallbackBoundedRegex(source, query, !matchCase, wholeWord, maxSteps, deadlineMs));
+    options.onResult(fallbackBoundedRegex(source, query, !matchCase, wholeWord, maxSteps, deadlineMs, maxMatches));
     return noop;
   }
 
@@ -1338,11 +1361,11 @@ export function runEditorRegexAsync(
     if (data && Array.isArray(data.matches)) {
       finish({ matches: data.matches, incomplete: Boolean(data.incomplete) });
     } else {
-      finish(fallbackBoundedRegex(source, query, !matchCase, wholeWord, maxSteps, deadlineMs));
+      finish(fallbackBoundedRegex(source, query, !matchCase, wholeWord, maxSteps, deadlineMs, maxMatches));
     }
   };
   worker.onerror = () => {
-    finish(fallbackBoundedRegex(source, query, !matchCase, wholeWord, maxSteps, deadlineMs));
+    finish(fallbackBoundedRegex(source, query, !matchCase, wholeWord, maxSteps, deadlineMs, maxMatches));
   };
 
   timer = setTimeout(() => {
@@ -1352,7 +1375,7 @@ export function runEditorRegexAsync(
   try {
     worker.postMessage({ source, effective, flags, maxMatches, maxSteps, deadlineMs });
   } catch {
-    finish(fallbackBoundedRegex(source, query, !matchCase, wholeWord, maxSteps, deadlineMs));
+    finish(fallbackBoundedRegex(source, query, !matchCase, wholeWord, maxSteps, deadlineMs, maxMatches));
   }
 
   return {

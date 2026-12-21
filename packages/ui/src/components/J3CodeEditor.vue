@@ -174,8 +174,8 @@ watch(
 );
 
 const searchResult = computed<EditorSearchResult>(() => {
-  if (!query.value) return { matches: [], incomplete: false };
-  if (isRegexMode.value && findOpen.value) return regexSearchResult.value;
+  if (!findOpen.value || !query.value) return { matches: [], incomplete: false };
+  if (isRegexMode.value) return regexSearchResult.value;
   return searchEditorMatches(normalizedSource.value, query.value, searchModes.value);
 });
 const matches = computed(() => searchResult.value.matches);
@@ -252,6 +252,7 @@ function measureMatchRect(
   const codeEl = rowEl.querySelector<HTMLElement>(".j3-code-editor-code-text");
   if (!codeEl || typeof document === "undefined" || typeof document.createRange !== "function") return null;
 
+  let indentSpanRect: MeasuredRect | null = null;
   if (colStart < lead && lead > 0) {
     const indentEl = codeEl.querySelector<HTMLElement>(".j3-code-editor-indent");
     const indentRect = indentEl?.getBoundingClientRect();
@@ -259,7 +260,7 @@ function measureMatchRect(
       const startX = indentRect.left + (colStart / lead) * indentRect.width;
       const endCol = Math.min(lead, Math.max(colStart + 1, colEnd));
       const endX = indentRect.left + (endCol / lead) * indentRect.width;
-      return {
+      indentSpanRect = {
         top: indentRect.top,
         bottom: indentRect.bottom,
         left: startX,
@@ -267,12 +268,13 @@ function measureMatchRect(
         width: endX - startX,
         height: indentRect.height,
       };
+      if (colEnd <= lead) return indentSpanRect;
     }
   }
 
   const textNodes: Text[] = [];
   collectTextNodes(codeEl, textNodes);
-  if (!textNodes.length) return null;
+  if (!textNodes.length) return indentSpanRect;
 
   const clampedStart = Math.max(lead, Math.min(colStart, lineText.length));
   const clampedEnd = Math.min(lineText.length, Math.max(clampedStart + 1, colEnd));
@@ -298,7 +300,7 @@ function measureMatchRect(
     offset = nextOffset;
   }
 
-  if (!startNode) return null;
+  if (!startNode) return indentSpanRect;
   if (!endNode) {
     endNode = startNode;
     endOff = Math.min(startNode.data.length, startOff + 1);
@@ -307,13 +309,14 @@ function measureMatchRect(
   domRange.setStart(startNode, startOff);
   domRange.setEnd(endNode, endOff);
   const rects = domRange.getClientRects();
-  // Union every fragment on the first visual line so a match crossing multiple highlighted <span>
-  // tokens measures its full first-line width rather than only its opening fragment (a9.2).
-  let firstLineTop: number | null = null;
-  let top = Infinity;
-  let bottom = -Infinity;
-  let left = Infinity;
-  let right = -Infinity;
+  // Union every fragment on the first visual line (seeded by any leading indent rect, a10.3) so a match
+  // spanning indentation or multiple highlighted <span> tokens measures its full first-line width (a9.2).
+  let firstLineTop: number | null = indentSpanRect ? indentSpanRect.top : null;
+  let top = indentSpanRect ? indentSpanRect.top : Infinity;
+  let bottom = indentSpanRect ? indentSpanRect.bottom : -Infinity;
+  let left = indentSpanRect ? indentSpanRect.left : Infinity;
+  let right = indentSpanRect ? indentSpanRect.right : -Infinity;
+  let hasTextRect = false;
   for (let i = 0; i < rects.length; i += 1) {
     const r = rects[i];
     if (r.width === 0 && r.height === 0) continue;
@@ -322,10 +325,23 @@ function measureMatchRect(
     } else if (Math.abs(r.top - firstLineTop) > Math.max(4, (bottom - top) * 0.5)) {
       break;
     }
+    hasTextRect = true;
     if (r.top < top) top = r.top;
     if (r.bottom > bottom) bottom = r.bottom;
     if (r.left < left) left = r.left;
     if (r.right > right) right = r.right;
+  }
+  if (!hasTextRect) {
+    const rect = domRange.getBoundingClientRect();
+    if (rect && (rect.width > 0 || rect.height > 0)) {
+      if (firstLineTop === null || Math.abs(rect.top - firstLineTop) <= Math.max(4, (bottom - top) * 0.5)) {
+        if (firstLineTop === null) firstLineTop = rect.top;
+        if (rect.top < top) top = rect.top;
+        if (rect.bottom > bottom) bottom = rect.bottom;
+        if (rect.left < left) left = rect.left;
+        if (rect.right > right) right = rect.right;
+      }
+    }
   }
   if (firstLineTop !== null) {
     return {
@@ -337,16 +353,7 @@ function measureMatchRect(
       height: bottom - top,
     };
   }
-  const rect = domRange.getBoundingClientRect();
-  if (!rect || (rect.width === 0 && rect.height === 0)) return null;
-  return {
-    top: rect.top,
-    bottom: rect.bottom,
-    left: rect.left,
-    right: rect.right,
-    width: rect.width,
-    height: rect.height,
-  };
+  return indentSpanRect;
 }
 
 function revealMatch(index: number): void {
@@ -394,7 +401,7 @@ function revealMatch(index: number): void {
     const pad = Math.min(16, Math.max(0, Math.floor((vpRect.width - hitRect.width) / 2)));
     const leftDelta = hitRect.left - vpRect.left;
     const rightDelta = hitRect.right - vpRect.right;
-    if (hitRect.width >= vpRect.width) {
+    if (hitRect.width > vpRect.width) {
       if (leftDelta < 0 || leftDelta > 16) {
         viewport.scrollLeft += leftDelta;
       }

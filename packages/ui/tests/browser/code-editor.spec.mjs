@@ -524,21 +524,165 @@ test("J3CodeEditor and J3EditorSearch support keyboard save, find toggle, Enter/
     });
     expect(rtlHit.visible).toBe(true);
 
-    // a8.1 & a9.4: Real Chromium same-origin Web Worker regex mode matches native non-u regexes and interrupts
-    // catastrophic regexes past the 50 ms deadline without freezing Chromium.
-    await horizSearch.locator('button[aria-label="Regular expression"]').click();
-    await horizInput.fill("日+");
-    await expect(horizSearch.locator(".j3-editor-search-count")).toHaveText("1 of 1");
-    await horizSearch.locator("button.j3-editor-search-toggle").click();
-    await horizInput.fill("((?:漢|.)+)+!$");
-    await page.waitForTimeout(100);
-    await expect(horizSearch.locator(".j3-editor-search-count")).toHaveText("Search limit reached");
-    await expect(horizSearch.locator("button.j3-editor-search-replace-all")).toBeDisabled();
-    // Subsequent ordinary regex recovers cleanly after termination.
-    await horizInput.fill("日+");
-    await expect(horizSearch.locator(".j3-editor-search-count")).toHaveText("1 of 1");
-    await page.keyboard.press("Escape");
-    await expect(horizSearch).toHaveCount(0);
+    // a10.3: Equal-width hit (width === viewport width, offset 8 px right) and indent-spanning hit (starts inside
+    // leading indentation and extends into painted code) must scroll cleanly without clipping the right edge.
+    const a10Scroll = await wideHoriz.evaluate(async (el) => {
+      const prevWidth = el.style.width;
+      const prevMaxWidth = el.style.maxWidth;
+      const vp = el.querySelector(".j3-scroll-area-viewport");
+      const code = el.querySelector(".j3-code-editor-code-text");
+      const origHtml = code.innerHTML;
+      const input = el.querySelector('[data-j3-cmp="J3EditorSearch"] input');
+      const setVal = (v) => {
+        input.value = v;
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+      };
+      const measureNeedle = (needle) => {
+        const walker = document.createTreeWalker(code, NodeFilter.SHOW_TEXT);
+        let full = "";
+        const nodes = [];
+        for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+          nodes.push({ node: n, start: full.length, end: full.length + n.data.length });
+          full += n.data;
+        }
+        const idx = full.indexOf(needle);
+        const end = idx + needle.length;
+        const sRec = nodes.find((r) => idx >= r.start && idx < r.end);
+        const eRec = nodes.find((r) => end > r.start && end <= r.end);
+        const rng = document.createRange();
+        rng.setStart(sRec.node, idx - sRec.start);
+        rng.setEnd(eRec.node, end - eRec.start);
+        return rng.getBoundingClientRect();
+      };
+      // Part 1: Set viewport width to the exact float width of "horizNeedle" (hitRect.width === vpRect.width)
+      // and place the hit 8 px past left edge -> must scroll so right edge is not clipped.
+      const prevVpWidth = vp.style.width;
+      const prevVpMinWidth = vp.style.minWidth;
+      const prevVpMaxWidth = vp.style.maxWidth;
+      const needleRect0 = measureNeedle("horizNeedle");
+      const exactW = `${needleRect0.width}px`;
+      vp.style.width = exactW;
+      vp.style.minWidth = exactW;
+      vp.style.maxWidth = exactW;
+      setVal("startHit");
+      await new Promise((r) => setTimeout(r, 20));
+      const nrBefore = measureNeedle("horizNeedle");
+      const vpBefore = vp.getBoundingClientRect();
+      vp.scrollLeft += nrBefore.left - vpBefore.left - 8;
+      setVal("horizNeedle");
+      await new Promise((r) => setTimeout(r, 30));
+      const vpAfterEq = vp.getBoundingClientRect();
+      const nrAfterEq = measureNeedle("horizNeedle");
+      const equalWidthVisible = nrAfterEq.left >= vpAfterEq.left - 1 && nrAfterEq.right <= vpAfterEq.right + 1;
+      const widthsMatched = Math.abs(nrAfterEq.width - vpAfterEq.width) < 0.05;
+
+      vp.style.width = prevVpWidth;
+      vp.style.minWidth = prevVpMinWidth;
+      vp.style.maxWidth = prevVpMaxWidth;
+      el.style.width = prevWidth;
+      el.style.maxWidth = prevMaxWidth;
+      code.innerHTML = origHtml;
+      return { equalWidthVisible, widthsMatched, nrWidth: nrAfterEq.width, vpWidth: vpAfterEq.width };
+    });
+    expect(a10Scroll.widthsMatched).toBe(true);
+    expect(a10Scroll.equalWidthVisible).toBe(true);
+
+    // a10.3 Part 2: Match starting inside leading indentation on an indented editable row and extending into code
+    // must union the indent rect with same-line painted code fragments so the full match is revealed.
+    const indentSpanScroll = await editable.evaluate(async (el) => {
+      const prevWidth = el.style.width;
+      const prevMaxWidth = el.style.maxWidth;
+      const vp = el.querySelector(".j3-scroll-area-viewport");
+      const rows = el.querySelectorAll(".j3-code-editor-row");
+      const row = rows[1]; // line 2: "  const val = Math.min(hi, Math.max(lo, n))"
+      const indentEl = row.querySelector(".j3-code-editor-indent");
+      const codeEl = row.querySelector(".j3-code-editor-code-text");
+      const needle = "  const val = Math.min";
+      const codePart = "const val = Math.min";
+      const walker = document.createTreeWalker(codeEl, NodeFilter.SHOW_TEXT);
+      let textNode = null;
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        if (!n.parentElement?.classList.contains("j3-code-editor-indent") && n.data.includes("const")) {
+          textNode = n;
+          break;
+        }
+      }
+      const rng = document.createRange();
+      rng.setStart(textNode, 0);
+      rng.setEnd(textNode, codePart.length);
+      const codeRect0 = rng.getBoundingClientRect();
+      const indentRect0 = indentEl.getBoundingClientRect();
+      const fullWidth = codeRect0.right - indentRect0.left;
+      const prevVpWidth = vp.style.width;
+      const prevVpMinWidth = vp.style.minWidth;
+      const prevVpMaxWidth = vp.style.maxWidth;
+      // Set viewport just 12 px wider than the match so gutter (48 px) pushes the match's right end offscreen at scrollLeft=0.
+      const targetVpW = `${Math.ceil(fullWidth) + 12}px`;
+      vp.style.width = targetVpW;
+      vp.style.minWidth = targetVpW;
+      vp.style.maxWidth = targetVpW;
+      const findButton = el.querySelector("button.j3-code-editor-find-btn");
+      findButton.click();
+      await new Promise((r) => setTimeout(r, 30));
+      vp.scrollLeft = 0;
+      const input = el.querySelector('[data-j3-cmp="J3EditorSearch"] input');
+      input.value = needle;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      await new Promise((r) => setTimeout(r, 40));
+      const countText = el.querySelector(".j3-editor-search-count")?.textContent?.trim();
+      const vpRect = vp.getBoundingClientRect();
+      const indentAfter = indentEl.getBoundingClientRect();
+      const codeAfter = rng.getBoundingClientRect();
+      const fullyVisible = indentAfter.left >= vpRect.left - 1 && codeAfter.right <= vpRect.right + 1;
+      const scrolled = vp.scrollLeft > 0;
+      el.querySelector("button.j3-editor-search-close")?.click();
+      vp.style.width = prevVpWidth;
+      vp.style.minWidth = prevVpMinWidth;
+      vp.style.maxWidth = prevVpMaxWidth;
+      el.style.width = prevWidth;
+      el.style.maxWidth = prevMaxWidth;
+      return { countText, fullyVisible, scrolled };
+    });
+    expect(indentSpanScroll.countText).toBe("1 of 1");
+    expect(indentSpanScroll.scrolled).toBe(true);
+    expect(indentSpanScroll.fullyVisible).toBe(true);
+
+    // a8.1, a9.4 & a10.4: Real Chromium same-origin Web Worker regex mode matches native non-u regexes and interrupts
+    // catastrophic regexes past the 50 ms deadline (verified via observed Worker.prototype.terminate before recovery).
+    await page.evaluate(() => {
+      window.__j3TerminatedWorkers = 0;
+      if (!window.__j3OrigTerminate) {
+        window.__j3OrigTerminate = Worker.prototype.terminate;
+        Worker.prototype.terminate = function patchedTerminate() {
+          window.__j3TerminatedWorkers += 1;
+          return window.__j3OrigTerminate.call(this);
+        };
+      }
+    });
+    try {
+      await horizSearch.locator('button[aria-label="Regular expression"]').click();
+      await horizInput.fill("日+");
+      await expect(horizSearch.locator(".j3-editor-search-count")).toHaveText("1 of 1");
+      await horizSearch.locator("button.j3-editor-search-toggle").click();
+      const beforeTerm = await page.evaluate(() => window.__j3TerminatedWorkers);
+      await horizInput.fill("((?:漢|.)+)+!$");
+      // Observe real deadline termination BEFORE entering recovery query (a10.4).
+      await expect.poll(() => page.evaluate(() => window.__j3TerminatedWorkers)).toBeGreaterThan(beforeTerm);
+      await expect(horizSearch.locator(".j3-editor-search-count")).toHaveText("Search limit reached");
+      await expect(horizSearch.locator("button.j3-editor-search-replace-all")).toBeDisabled();
+      // Subsequent ordinary regex recovers cleanly after termination.
+      await horizInput.fill("日+");
+      await expect(horizSearch.locator(".j3-editor-search-count")).toHaveText("1 of 1");
+      await page.keyboard.press("Escape");
+      await expect(horizSearch).toHaveCount(0);
+    } finally {
+      await page.evaluate(() => {
+        if (window.__j3OrigTerminate) {
+          Worker.prototype.terminate = window.__j3OrigTerminate;
+          delete window.__j3OrigTerminate;
+        }
+      });
+    }
   } finally {
     await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
   }
