@@ -333,8 +333,8 @@ export function useScrollMemory(
 // history.state or a route update at Vue update flush) without patching any global History method.
 const ENTRY_TOKEN = "j3:entry";
 let tokenSeq = 0;
-const tokenPrefix = Math.random().toString(36).slice(2, 10);
-const nextToken = () => `${tokenPrefix}-${++tokenSeq}`;
+let tokenPrefix: string | undefined;
+const nextToken = () => `${(tokenPrefix ??= Math.random().toString(36).slice(2, 10))}-${++tokenSeq}`;
 const tokenOf = (state: unknown): string | undefined =>
   record(state) && typeof state[ENTRY_TOKEN] === "string" && state[ENTRY_TOKEN] ? state[ENTRY_TOKEN] : undefined;
 
