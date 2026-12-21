@@ -420,6 +420,11 @@ export const focusRings = {
     { part: "A rendered document card", selector: '.j3-doc-gallery-window section.j3-doc-card[tabindex="0"]', ring: { offset: 1 } },
     { part: "A rendered document card's selection checkbox", selector: ".j3-doc-gallery-window .j3-doc-card-check > .j3-checkbox > button.j3-checkbox-control", ring: { offset: 1 } },
   ],
+  J3FileBrowser: [
+    { part: "Each pinned place button (when places is set in classic mode)", selector: ".j3-files-places > button", ring: { offset: -1 } },
+    { part: "The folder tree's one tab stop: the focused or first enabled tree item", selector: 'button.j3-tree-option[tabindex="0"]', ring: { offset: -3 } },
+    { part: "The pane splitter handle (classic mode)", selector: ".j3-splitter-handle", ring: { offset: 2 } },
+  ],
   // C6 components (C5/C6 coordinator).
   // fullscreen precedes expand because focus.spec.mjs clicks entries sequentially on one expanded specimen and
   // clicking expand folds the block, hiding fullscreen; Tab order is verified independently by DOM order.

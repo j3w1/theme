@@ -81,6 +81,7 @@ import { ledgerMetadata, reconcileMetadata } from "../../packages/ui/src/metadat
 import { platformMarkMetadata } from "../../packages/ui/src/metadata/marks.ts";
 import { barcodeMetadata } from "../../packages/ui/src/metadata/barcode.ts";
 import { documentCardMetadata, documentGalleryMetadata } from "../../packages/ui/src/metadata/document-card.ts";
+import { fileBrowserMetadata } from "../../packages/ui/src/metadata/file-browser.ts";
 // C6 components: metadata imports (C5/C6 coordinator).
 import { codeMetadata } from "../../packages/ui/src/metadata/code.ts";
 import { diffViewMetadata, terminalMetadata } from "../../packages/ui/src/metadata/devtools.ts";
@@ -590,6 +591,11 @@ const records = [
     keyboard: "Tab moves across the filter J3SearchField, Type and Status J3Select triggers, grid/list J3Segmented control, any active bulk selection actions (Compare selected and Clear), the J3ScrollArea viewport when rows overflow, and the rendered document cards. Inside the gallery grid, ArrowLeft, ArrowRight, ArrowUp and ArrowDown move focus across cards while scrolling the viewport; Enter opens the focused document and Space toggles selection.",
     accessibility: "Wraps a toolbar (J3SearchField with live match count, Type and Status J3Select filters, and grid/list J3Segmented switcher), an optional polite bulk-action bar (role status showing the selected count, Compare selected disabled until two or more records are chosen, and Clear), a virtualized J3ScrollArea window (border color.v5.data-rule on color.v5.raised with always-visible scrollbar gutter and ResizeObserver column/row calculation supporting 500+ documents), a J3EmptyState when no documents match, and a footer summary inside J3Card. Loading renders a two-line J3Skeleton and error renders J3ErrorState with a Retry button emitting retry. Selection follows the provider and defaults to on for content.",
   },
+  {
+    name: "J3FileBrowser", ...fileBrowserMetadata,
+    keyboard: "In classic mode, Tab moves through any pinned place buttons, the J3Tree folder stop (arrow keys navigate and expand/collapse branches, Enter opens), and the J3Splitter divider. In explorer mode, Tab moves through window tabs (ArrowLeft/ArrowRight/Home/End switch tabs; Close buttons sit beside each tab outside role tab), Back/Forward/Up/Refresh buttons, scrollable clickable breadcrumb segments, the Commands toolbar (roving tabindex with ArrowLeft/ArrowRight/Home/End across enabled commands and J3Menu triggers), navigation pane places and folders, sortable column headers and keyboard-operable column resize separators (ArrowLeft/ArrowRight resize, Home resets, Escape cancels pointer drag), collapsible date groups, and the active file row (roving tabindex with ArrowUp/ArrowDown/Home/End across visible rows, Space selects, Enter selects and opens); pressing Backspace navigates up when parent navigation is available.",
+    accessibility: "Supports two layouts: classic tree-and-detail view inside J3Splitter (30 % initial split, stacking on narrow screens, optional Pinned places list, treeLabel, bar slot, detail slot with J3EmptyState fallback, and polite status footer) and Windows 11-style Explorer mode (explorer true) with a tablist linked by aria-controls to its tabpanel plus sibling Close and New tab buttons, Back/Forward/Up/Refresh controls governed by canBack/canForward/canUp with themed J3Tooltip hints (no native title attributes), horizontally scrollable Address breadcrumbs (aria-current=\"location\" on the current segment), a composite role toolbar with tertiary J3Menu triggers (New, Sort, View) and selection/clipboard-gated actions (Cut, Copy, Paste, Rename, Share, Delete), a responsive Navigation pane hidden at 720 px and below (Locations with color.v5.select current highlight, Folders J3Tree, and Pinned items), a role grid details view with sortable aria-sort columns (deterministic locale sorting for dates and sizes), pointer-capture and keyboard-operable column separators (Escape cancels pointer drag), collapsible date groups inside valid role row/rowheader wrappers with live aria-rowcount and aria-rowindex, D-079/D-080 selected rows (color.v5.explorer-selected fill and color.v5.explorer-selected-border frame, with forced-colours Highlight/HighlightText mapping), and a status bar. Container queries hide the navigation pane at 720 px and hide the Type column and resize handles at 480 px while preserving usable Name track width at 200 % text scaling. Selection follows the provider and defaults to on for content.",
+  },
   // C6 components (C5/C6 coordinator).
   {
     name: "J3Code", ...codeMetadata,
@@ -674,6 +680,7 @@ const EXTRA_CSS_SELECTORS = {
   J3Chart: /\.(?:j3-plot(?:-[\w-]+)?|j3-axis|j3-donut-key|j3-treemap(?:-[\w-]+)?|j3-hbar(?:-[\w-]+)?)(?=--|[^\w-]|$)/,
   J3DocumentCard: /\.j3-doc-card(?:-[\w-]+)?(?=--|[^\w-]|$)/,
   J3DocumentGallery: /\.j3-doc-gallery(?:-[\w-]+)?(?=--|[^\w-]|$)/,
+  J3FileBrowser: /\.(?:j3-files(?:-[\w-]+)?|j3-explorer|j3-ex-[\w-]+)(?=--|[^\w-]|$)/,
 };
 
 const RUNTIME_TOKENS = {
