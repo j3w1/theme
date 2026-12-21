@@ -3478,6 +3478,131 @@
       "markdownUrl": "https://j3w1.github.io/theme/components/j3colorfield.md"
     },
     {
+      "name": "J3SplitButton",
+      "props": {
+        "label": {
+          "required": false,
+          "type": "string"
+        },
+        "options": {
+          "required": false,
+          "type": "readonly J3SplitButtonOption[]"
+        },
+        "loading": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "disabled": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "icon": {
+          "required": false,
+          "type": "string"
+        },
+        "iconOnly": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "variant": {
+          "required": false,
+          "type": "\"primary\" | \"outline\" | \"danger\"",
+          "default": "primary"
+        },
+        "open": {
+          "required": false,
+          "type": "boolean"
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {
+        "icon": {
+          "props": []
+        }
+      },
+      "events": {
+        "click": {
+          "payload": [
+            "event: MouseEvent"
+          ]
+        },
+        "select": {
+          "payload": [
+            "option: J3SplitButtonOption"
+          ]
+        },
+        "update:open": {
+          "payload": [
+            "open: boolean"
+          ]
+        }
+      },
+      "methods": {},
+      "keyboard": "Tab reaches both halves in source order: the main action first, then the menu trigger. Enter and Space activate the main action or toggle the J3Menu trigger. ArrowDown and ArrowUp on the menu trigger open alternatives in J3Menu and focus the first or last enabled item. Inside the open menu, ArrowDown, ArrowUp, ArrowRight, ArrowLeft, Home and End move roving focus across enabled items (skipping disabled items and dividers), Enter or Space chooses an option (emitting select with the original option, closing the menu and returning focus to the trigger), Escape closes the menu and returns focus to the trigger, and Tab, outside press, or moving focus to the main half closes the menu. Disabled buttons are skipped; while loading, the main action stays focusable with aria-busy and ignores activation while the menu trigger is disabled. Both halves draw a 1 px solid v5 focus ring 1 px inside their edge on keyboard focus only, never after a mouse press.",
+      "accessibility": "Joins a primary action J3Button and a 26 px J3Menu trigger button inside one shared outer frame (1 px v5 structure border at rest and when disabled, v5 control red while open) with square corners and no inner borders on the halves. At compact density, labelled primary, labelled outline and outline icon-only roots are 24 px tall (22 px halves), labelled danger is 26 px (24 px main), danger icon-only is 34 px (32 x 32 px main) and primary icon-only is 38 px (36 x 36 px main); the 26 px trigger keeps 22 px height (30 px in comfortable density), fixed 8 px horizontal padding so the 8 x 5 px chevron stays unclipped, and a 24 px minimum coarse-pointer touch target without widening painted bounds or crossing halves. The main half takes label as its visible text and aria-label (falling back to \"Run action\"); iconOnly hides the text while keeping the accessible name and defaults to the play icon when neither icon nor the #icon slot is provided. The menu trigger is named \"More actions\" with aria-haspopup=\"menu\", aria-expanded reflecting open (v-model:open, or internal state when unset), aria-controls referencing the open role=menu list, and a chevron that turns 180 degrees while open. Options (strings, \"-\" dividers, or objects with label/title/name, value/id/key, icon, keys/keycap, danger, disabled, divider) render inside J3Menu as a desktop popover and a coarse-pointer bottom sheet over the v5 backdrop scrim; choosing an item emits select with the original option, closes the menu and returns focus to the trigger. Outline rests on v5 canvas with v5 text labels, a v5 rose chevron that brightens to v5 bright on hover and turns v5 active red while open, v5 selected hover fill, v5 select pressed fill, and a 60 % inset v5 structure divider that hides on hover, press or open. Primary fills both halves with v5 control red (v5 active on hover, v5 primary solid divider) and danger fills both halves with v5 primary red (v5 primary-hover on hover, v5 select solid divider), both keeping v5 heading ink and chevron across enabled states; holding press on either trigger or the danger main paints v5 select. Disabled sets 38 % opacity and not-allowed cursor with no hover change, keeping the v5 structure frame, the variant's inner divider, a transparent main half and a v5 canvas trigger fill. Loading shows the 12 px spinner arc (v5 heading on primary, v5 active on outline, v5 danger on danger), keeps busy hover fills on the main half, and disables the trigger on v5 canvas. Selection follows the provider and defaults to off for chrome.",
+      "purpose": "Keep a common command one click away and place its alternatives in a menu.",
+      "usage": "Tab reaches both halves. Down opens alternatives. Escape returns to the menu trigger. Moving focus from the open menu to the main half closes the menu.",
+      "onPhones": "Use the main action directly or open its alternatives in a sheet.",
+      "doAndDont": {
+        "do": [],
+        "dont": []
+      },
+      "states": [
+        "Rest: a 1 px structure frame around both halves; primary and danger halves are filled, outline halves sit on the canvas",
+        "Hover on either half: that half brightens (primary to active red, danger to its hover red, outline to the selected fill)",
+        "Pressed on either half",
+        "Menu open: the frame turns control red, the chevron turns over, and alternatives open in J3Menu (bottom sheet on coarse pointers)",
+        "Primary, danger and outline variants. The chevron is heading white on the primary and danger fills in every enabled state; the rose chevron that brightens on hover and turns active red while open (decision 223) is the outline split button's",
+        "Disabled (38%) and loading: the trigger is disabled and the menu closes",
+        "Keyboard focus on either half: a 1 px focus ring 1 px inside the half",
+        "A label wider than its container is not shortened: the main half keeps its full width and the trigger can extend past a narrow container, so keep the main action's label short or give the split button room"
+      ],
+      "related": [
+        "j3button",
+        "j3iconbutton",
+        "j3togglebutton"
+      ],
+      "change": null,
+      "id": "j3splitbutton",
+      "group": "Actions > Buttons",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-active",
+        "--color-v5-bright",
+        "--color-v5-canvas",
+        "--color-v5-control",
+        "--color-v5-focus",
+        "--color-v5-heading",
+        "--color-v5-primary",
+        "--color-v5-primary-hover",
+        "--color-v5-rose",
+        "--color-v5-select",
+        "--color-v5-selected",
+        "--color-v5-structure",
+        "--color-v5-text",
+        "--density-control-height",
+        "--font-weight-regular",
+        "--mono",
+        "--radius-none",
+        "--v5-motion-motion-ease",
+        "--v5-motion-motion-fast",
+        "--v5-motion-motion-regular",
+        "--v5-size-control-height",
+        "--v5-size-control-padding",
+        "--v5-size-hair",
+        "--v5-state-disabled-opacity",
+        "--v5-type-font-panel"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3splitbutton/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3splitbutton.md"
+    },
+    {
       "name": "J3VirtualList",
       "props": {
         "items": {
@@ -5618,6 +5743,7 @@
         "--color-v5-money-out",
         "--color-v5-surface",
         "--color-v5-text",
+        "--j3-money-out-dec-mix",
         "--v5-size-hair",
         "--v5-size-space-2",
         "--v5-size-space-4",
@@ -8479,6 +8605,234 @@
       ],
       "docsUrl": "https://j3w1.github.io/theme/components/j3timerange/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3timerange.md"
+    },
+    {
+      "name": "J3Ledger",
+      "props": {
+        "items": {
+          "required": false,
+          "type": "readonly J3LedgerItem[]"
+        },
+        "currency": {
+          "required": false,
+          "type": "string",
+          "default": "USD"
+        },
+        "grouped": {
+          "required": false,
+          "type": "boolean",
+          "default": true
+        },
+        "label": {
+          "required": false,
+          "type": "string",
+          "default": "Ledger movements"
+        },
+        "height": {
+          "required": false,
+          "type": "number"
+        },
+        "loading": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "error": {
+          "required": false,
+          "type": "string"
+        },
+        "empty": {
+          "required": false,
+          "type": "string"
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {},
+      "events": {
+        "select": {
+          "payload": [
+            "row: J3LedgerItem"
+          ]
+        },
+        "evidence": {
+          "payload": [
+            "row: J3LedgerItem"
+          ]
+        },
+        "retry": {
+          "payload": []
+        }
+      },
+      "methods": {},
+      "keyboard": "Each movement row wrapper is a non-focusable listitem; interactive rows expose a named native select button (button.j3-ledger-select) with a 1 px solid v5 focus ring 2 px inside its edge that emits select on Enter or Space. Evidence links sit independently in Tab order (never nested inside the select button) with a 24 x 24 px hit area and a 1 px solid v5 focus ring 2 px outside their edge, emitting evidence without triggering select. When height is set and the list overflows, the J3ScrollArea viewport is a tab stop with J3ScrollArea's 3 px inset focus ring and scroll-padding-top so sticky day headers never cover focused controls on Tab or Shift+Tab.",
+      "accessibility": "Renders a framed financial movement ledger with role list named by label (default \"Ledger movements\") and role listitem per movement. Grouped mode renders sticky day headers on color.v5.strip (D-060) with color.v5.data-rule dividers (D-073) and net day totals excluding declined rows; flat mode renders a single list. Pending and declined rows stay muted in color.v5.rose with neutral or disabled J3Money figures and explicit J3Status glyphs, never colour alone. Evidence links validate evidenceHref through row-url.ts, refusing unsafe schemes and network paths so refused URLs render a button with no href. Loading renders three avatar J3Skeleton blocks with aria-busy; error delegates to J3ErrorState with Retry; empty renders the centred finance zero-state with a color.v5.data-rule hairline. Below 550 px container width, amounts and status pills reflow cleanly under the body column. Selection follows the provider and defaults to on for content.",
+      "purpose": "Group financial movements by day with sticky day totals, circular kind icons, evidence links and J3Status pills.",
+      "usage": "Pending and declined movements stay neutral with their status glyph. Keep currency codes in the header or only on mixed-currency rows.",
+      "onPhones": "Scroll the ledger under its day headers. Amounts move below long party names.",
+      "doAndDont": {
+        "do": [],
+        "dont": []
+      },
+      "states": [
+        "Grouped by day",
+        "Loading",
+        "Empty",
+        "Error"
+      ],
+      "related": [
+        "j3reconcile",
+        "j3allocationsplit",
+        "j3cashflow"
+      ],
+      "change": null,
+      "id": "j3ledger",
+      "group": "Finance > Ledger",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-accent",
+        "--color-v5-canvas",
+        "--color-v5-control",
+        "--color-v5-data-rule",
+        "--color-v5-focus",
+        "--color-v5-hairline",
+        "--color-v5-heading",
+        "--color-v5-hover",
+        "--color-v5-money-label",
+        "--color-v5-rose",
+        "--color-v5-strip",
+        "--color-v5-subtle",
+        "--color-v5-text",
+        "--v5-motion-motion-ease",
+        "--v5-motion-motion-fast",
+        "--v5-size-control-height",
+        "--v5-size-gap",
+        "--v5-size-hair",
+        "--v5-size-link-icon-gap",
+        "--v5-size-panel-padding",
+        "--v5-size-space-10",
+        "--v5-size-space-12",
+        "--v5-size-space-16",
+        "--v5-size-space-2",
+        "--v5-size-space-20",
+        "--v5-size-space-4",
+        "--v5-size-space-6",
+        "--v5-size-space-8",
+        "--v5-type-font-caption",
+        "--v5-type-font-panel",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3ledger/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3ledger.md"
+    },
+    {
+      "name": "J3Reconcile",
+      "props": {
+        "left": {
+          "required": false,
+          "type": "J3ReconcileRecord | null"
+        },
+        "right": {
+          "required": false,
+          "type": "J3ReconcileRecord | null"
+        },
+        "state": {
+          "required": false,
+          "type": "\"matched\" | \"partial\" | \"awaiting\" | \"unmatched\"",
+          "default": "matched"
+        },
+        "note": {
+          "required": false,
+          "type": "string"
+        },
+        "loading": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "error": {
+          "required": false,
+          "type": "string"
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {},
+      "events": {
+        "confirm": {
+          "payload": []
+        },
+        "unlink": {
+          "payload": []
+        },
+        "resolve": {
+          "payload": []
+        },
+        "retry": {
+          "payload": []
+        }
+      },
+      "methods": {},
+      "keyboard": "Tab moves across the footer action buttons (Unlink, Resolve, Confirm match, Find match) in source order; Enter and Space activate the focused J3Button. Secondary and tertiary buttons draw J3Button's 2 px focus ring and primary buttons draw a 1 px focus ring.",
+      "accessibility": "Compares outgoing wire and counterpart receipt side cards in a three-column grid around a central status bridge that pairs explicit glyphs (✓ matched, ◐ partial, ○ awaiting, ✕ unmatched) with J3Status (role status) and signed variance J3Money when same-currency amounts differ, never relying on colour alone. Missing records render an explicit placeholder card. State-tinted link lines mix approved v5 roles against color.v5.canvas with zero literal colours; sibling rows separate with color.v5.data-rule (D-073) and the footer separates with color.v5.hairline (D-048). Loading renders a three-line J3Skeleton with aria-busy; error delegates to J3ErrorState with Retry; when both sides are absent, renders the centred finance empty state. Below 720 px viewport or 550 px container width, the two cards stack vertically around the status bridge. Selection follows the provider and defaults to on for content.",
+      "purpose": "Compare an outgoing wire and counterpart receipt side by side with a link line and explicit status glyph.",
+      "usage": "Never rely on colour alone: pair matched ✓, partial ◐, awaiting ○ and unmatched ✕ glyphs with clear variance figures.",
+      "onPhones": "The two records stack around their match state and variance.",
+      "doAndDont": {
+        "do": [],
+        "dont": []
+      },
+      "states": [
+        "Matched ✓",
+        "Partial ◐",
+        "Awaiting ○",
+        "Unmatched ✕",
+        "Loading",
+        "Error"
+      ],
+      "related": [
+        "j3ledger",
+        "j3allocationsplit",
+        "j3cashflow"
+      ],
+      "change": null,
+      "id": "j3reconcile",
+      "group": "Finance > Ledger",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-accent",
+        "--color-v5-canvas",
+        "--color-v5-control",
+        "--color-v5-data-rule",
+        "--color-v5-gold",
+        "--color-v5-hairline",
+        "--color-v5-heading",
+        "--color-v5-line",
+        "--color-v5-money-in",
+        "--color-v5-money-label",
+        "--color-v5-subtle",
+        "--color-v5-text",
+        "--v5-size-gap",
+        "--v5-size-hair",
+        "--v5-size-panel-padding",
+        "--v5-size-space-10",
+        "--v5-size-space-12",
+        "--v5-size-space-20",
+        "--v5-size-space-4",
+        "--v5-size-space-6",
+        "--v5-size-space-8",
+        "--v5-type-font-caption",
+        "--v5-type-font-panel",
+        "--v5-type-font-ui",
+        "--v5-type-leading-reading",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3reconcile/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3reconcile.md"
     },
     {
       "name": "J3PlatformMark",

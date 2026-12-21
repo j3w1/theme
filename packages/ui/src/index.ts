@@ -55,6 +55,14 @@ import J3ColorField, {
   type J3ColorFieldMethods,
   type J3ColorFieldProps,
 } from "./components/J3ColorField.vue";
+import J3SplitButton, {
+  type J3SplitButtonEvents,
+  type J3SplitButtonOption,
+  type J3SplitButtonOptionObject,
+  type J3SplitButtonProps,
+  type J3SplitButtonSlots,
+  type J3SplitButtonVariant,
+} from "./components/J3SplitButton.vue";
 // C2 components: imports (C2 coordinator).
 import J3Text from "./components/J3Text.vue";
 import J3RelativeTime from "./components/J3RelativeTime.vue";
@@ -106,6 +114,8 @@ import J3FilterBar from "./components/J3FilterBar.vue";
 import J3FxRate from "./components/J3FxRate.vue";
 import J3FxConverter from "./components/J3FxConverter.vue";
 import J3TimeRange from "./components/J3TimeRange.vue";
+import J3Ledger from "./components/J3Ledger.vue";
+import J3Reconcile from "./components/J3Reconcile.vue";
 // C5 components: imports (C5 coordinator).
 import J3PlatformMark from "./components/J3PlatformMark.vue";
 import { ensureBrandRenderer, installAppMarksStore, registerMarks } from "./icons/brands";
@@ -169,6 +179,15 @@ export {
   type J3DatePickerProps,
 };
 export { J3ColorField, type J3ColorFieldEvents, type J3ColorFieldMethods, type J3ColorFieldProps };
+export {
+  J3SplitButton,
+  type J3SplitButtonEvents,
+  type J3SplitButtonOption,
+  type J3SplitButtonOptionObject,
+  type J3SplitButtonProps,
+  type J3SplitButtonSlots,
+  type J3SplitButtonVariant,
+};
 // C2 components: one export statement each, with its types (C2 coordinator).
 export { J3Text };
 export type { J3TextKind, J3TextProps, J3TextTone } from "./components/J3Text.vue";
@@ -345,6 +364,10 @@ export type {
   J3TimeRangeProps,
   J3TimeRangeSlots,
 } from "./components/J3TimeRange.vue";
+export { J3Ledger };
+export type { J3LedgerEvents, J3LedgerItem, J3LedgerProps, J3LedgerStatus } from "./components/J3Ledger.vue";
+export { J3Reconcile };
+export type { J3ReconcileEvents, J3ReconcileProps, J3ReconcileRecord, J3ReconcileState } from "./components/J3Reconcile.vue";
 // C5 components: one export statement each, with its types (C5 coordinator).
 export { J3PlatformMark, registerMarks };
 export type { J3MarkInput, J3PlatformMarkProps } from "./components/J3PlatformMark.vue";
@@ -515,6 +538,7 @@ export const components: {
   readonly J3InlineEdit: typeof J3InlineEdit;
   readonly J3DatePicker: typeof J3DatePicker;
   readonly J3ColorField: typeof J3ColorField;
+  readonly J3SplitButton: typeof J3SplitButton;
   // C2 components (C2 coordinator).
   readonly J3Text: typeof J3Text;
   readonly J3RelativeTime: typeof J3RelativeTime;
@@ -566,6 +590,8 @@ export const components: {
   readonly J3FxRate: typeof J3FxRate;
   readonly J3FxConverter: typeof J3FxConverter;
   readonly J3TimeRange: typeof J3TimeRange;
+  readonly J3Ledger: typeof J3Ledger;
+  readonly J3Reconcile: typeof J3Reconcile;
   // C5 components (C5 coordinator).
   readonly J3PlatformMark: typeof J3PlatformMark;
   readonly J3BarcodeLabel: typeof J3BarcodeLabel;
@@ -623,6 +649,7 @@ export const components: {
   J3InlineEdit,
   J3DatePicker,
   J3ColorField,
+  J3SplitButton,
   // C2 components (C2 coordinator).
   J3Text,
   J3RelativeTime,
@@ -674,6 +701,8 @@ export const components: {
   J3FxRate,
   J3FxConverter,
   J3TimeRange,
+  J3Ledger,
+  J3Reconcile,
   // C5 components (C5 coordinator).
   J3PlatformMark,
   J3BarcodeLabel,
@@ -756,6 +785,7 @@ declare module "vue" {
     J3InlineEdit: typeof J3InlineEdit;
     J3DatePicker: typeof J3DatePicker;
     J3ColorField: typeof J3ColorField;
+    J3SplitButton: typeof J3SplitButton;
     // C2 components (C2 coordinator).
     J3Text: typeof J3Text;
     J3RelativeTime: typeof J3RelativeTime;
@@ -807,6 +837,8 @@ declare module "vue" {
     J3FxRate: typeof J3FxRate;
     J3FxConverter: typeof J3FxConverter;
     J3TimeRange: typeof J3TimeRange;
+    J3Ledger: typeof J3Ledger;
+    J3Reconcile: typeof J3Reconcile;
     // C5 components (C5 coordinator).
     J3PlatformMark: typeof J3PlatformMark;
     J3BarcodeLabel: typeof J3BarcodeLabel;

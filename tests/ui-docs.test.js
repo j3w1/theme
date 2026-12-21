@@ -44,6 +44,7 @@ const names = [
   "J3TagInput", "J3InlineEdit",
   "J3DatePicker",
   "J3ColorField",
+  "J3SplitButton",
   "J3VirtualList", "J3Status", "J3Thumbnail", "J3Tooltip", "J3Popover",
   // C2 components (C2 coordinator).
   "J3Text", "J3RelativeTime",
@@ -68,6 +69,7 @@ const names = [
   "J3StackBar", "J3Gauge", "J3Latency",
   "J3Table", "J3DataTable", "J3FilterBar",
   "J3FxRate", "J3FxConverter", "J3TimeRange",
+  "J3Ledger", "J3Reconcile",
   // C5 components (C5 coordinator).
   "J3PlatformMark",
   "J3BarcodeLabel",
@@ -118,6 +120,7 @@ const requiredTokens = {
   J3InlineEdit: ["--color-v5-heading", "--color-v5-line", "--color-v5-danger", "--v5-size-hair", "--v5-size-control-height", "--v5-size-space-4", "--v5-size-space-6", "--v5-size-space-8", "--v5-type-font-ui", "--v5-type-mono"], // C1 row 13
   J3DatePicker: ["--color-v5-canvas", "--color-v5-line", "--color-v5-active", "--color-v5-focus", "--color-v5-hover", "--color-v5-heading", "--color-v5-bright", "--color-v5-text", "--color-v5-rose", "--v5-state-disabled-opacity", "--v5-size-gap", "--v5-size-hair", "--v5-size-option-height", "--v5-size-option-inset", "--v5-type-font-ui", "--v5-type-font-caption", "--v5-type-leading-ui", "--v5-type-mono"], // C1 row 20
   J3ColorField: ["--v5-size-space-8", "--v5-size-space-6", "--v5-size-panel-padding", "--v5-size-hair", "--color-v5-text", "--color-v5-bright", "--color-v5-heading", "--color-v5-icon", "--color-v5-canvas", "--color-v5-optical-white", "--color-v5-line", "--color-v5-active", "--color-v5-focus", "--color-v5-danger", "--color-v5-disabled-border", "--v5-state-disabled-opacity", "--v5-type-mono", "--v5-type-font-ui", "--v5-type-font-caption", "--v5-type-leading-ui"], // C1 row 22
+  J3SplitButton: ["--color-v5-structure", "--color-v5-canvas", "--color-v5-text", "--color-v5-control", "--color-v5-active", "--color-v5-primary", "--color-v5-primary-hover", "--color-v5-select", "--color-v5-selected", "--color-v5-rose", "--color-v5-bright", "--color-v5-heading", "--color-v5-focus", "--v5-state-disabled-opacity", "--v5-size-hair", "--v5-size-control-height", "--v5-size-control-padding", "--v5-type-font-panel", "--v5-motion-motion-fast", "--v5-motion-motion-ease", "--v5-motion-motion-regular"], // C1 row 3
   J3VirtualList: ["--v5-size-space-8", "--v5-size-hair", "--color-v5-hairline", "--color-v5-zebra", "--color-v5-muted"], // C0 row 10
   J3Status: ["--color-v5-status-quiet", "--color-v5-status-ok", "--v5-type-font-ui", "--v5-motion-progress-slide"], // C0 row 9
   J3Thumbnail: ["--v5-size-hair", "--color-v5-edge", "--color-v5-active", "--color-v5-focus", "--color-v5-muted", "--v5-type-font-caption", "--color-v5-disabled-border", "--v5-state-disabled-opacity"], // C0 row 13
@@ -206,6 +209,8 @@ const requiredTokens = {
     "--color-v5-focus", "--v5-state-disabled-opacity", "--v5-size-control-height", "--v5-size-hair", "--v5-size-space-8",
     "--v5-type-font-panel", "--v5-type-font-ui", "--v5-type-mono", "--v5-motion-regular", "--v5-motion-motion-ease",
   ], // C3 row 46
+  J3Ledger: ["--color-v5-canvas", "--color-v5-control", "--color-v5-text", "--color-v5-strip", "--color-v5-data-rule", "--color-v5-subtle", "--color-v5-hairline", "--color-v5-hover", "--color-v5-focus", "--color-v5-rose", "--color-v5-heading", "--color-v5-accent", "--color-v5-money-label", "--v5-size-gap", "--v5-size-panel-padding", "--v5-size-hair", "--v5-size-control-height", "--v5-size-link-icon-gap", "--v5-size-space-2", "--v5-size-space-4", "--v5-size-space-6", "--v5-size-space-8", "--v5-size-space-10", "--v5-size-space-12", "--v5-size-space-16", "--v5-size-space-20", "--v5-type-mono", "--v5-type-font-panel", "--v5-type-font-caption", "--v5-motion-motion-fast", "--v5-motion-motion-ease"], // C3 row 17
+  J3Reconcile: ["--color-v5-data-rule", "--color-v5-text", "--color-v5-canvas", "--color-v5-control", "--color-v5-subtle", "--color-v5-heading", "--color-v5-line", "--color-v5-money-in", "--color-v5-gold", "--color-v5-accent", "--color-v5-hairline", "--color-v5-money-label", "--v5-size-gap", "--v5-size-panel-padding", "--v5-size-hair", "--v5-size-space-4", "--v5-size-space-6", "--v5-size-space-8", "--v5-size-space-10", "--v5-size-space-12", "--v5-size-space-20", "--v5-type-mono", "--v5-type-font-panel", "--v5-type-font-ui", "--v5-type-font-caption", "--v5-type-leading-reading"], // C3 row 17
   // C5 components (C5 coordinator).
   J3PlatformMark: ["--v5-size-space-16", "--v5-type-mono", "--color-v5-1688-brand", "--color-v5-aliwangwang", "--color-v5-wechat", "--color-v5-whatsapp", "--color-v5-taobao", "--color-v5-active", "--color-v5-facebook", "--color-v5-instagram", "--color-v5-xiaohongshu", "--color-v5-pinduoduo", "--color-v5-jd", "--color-v5-telegram"], // C5 row 1
   J3BarcodeLabel: ["--color-v5-print-surface", "--color-v5-line", "--color-v5-rose", "--color-v5-danger", "--v5-size-hair", "--v5-size-space-4", "--v5-size-space-8", "--v5-size-space-12", "--v5-type-font-caption", "--v5-type-font-panel", "--v5-type-leading-reading", "--v5-type-mono"], // C5 row 11
@@ -356,6 +361,7 @@ test("the focus table covers every shipped component in it and only them", async
     "J3TagInput", "J3InlineEdit",
     "J3DatePicker",
     "J3ColorField",
+    "J3SplitButton",
   ];
   const c2 = [
     // C2 components (C2 coordinator).
@@ -385,6 +391,7 @@ test("the focus table covers every shipped component in it and only them", async
     "J3StackBar", "J3Gauge", "J3Latency",
     "J3Table", "J3DataTable", "J3FilterBar",
     "J3FxRate", "J3FxConverter", "J3TimeRange",
+    "J3Ledger", "J3Reconcile",
   ];
   const c4 = [
     // C4 components (C4 coordinator).
@@ -427,6 +434,8 @@ test("the focus table covers every shipped component in it and only them", async
   assert.match(table, /\| J3Breadcrumbs \| Each level's link, or the parent link or button on a coarse pointer \| 1 px solid v5 focus red, 2 px outside its edge \|/);
   assert.match(table, /\| J3ColorField \| The open-picker button \| 1 px solid v5 focus red, 1 px inside its edge \|/);
   assert.match(table, /\| J3ColorField \| .*swatch.* \| 1 px solid v5 focus red, 3 px inside its edge \|/);
+  assert.match(table, /\| J3SplitButton \| The main action button \| 1 px solid v5 focus red, 1 px inside its edge \|/);
+  assert.match(table, /\| J3SplitButton \| The menu trigger button \| 1 px solid v5 focus red, 1 px inside its edge \|/);
 });
 
 test("llms links use the release tag and full text preserves exact twins in navigation order", async () => {

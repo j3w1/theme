@@ -1,0 +1,258 @@
+/* J3SplitButton (C1 row 3): joined main action and menu trigger sharing one outer frame. */
+@layer j3.components {
+  .j3-split-button {
+    display: inline-flex;
+    align-items: stretch;
+    flex-wrap: nowrap;
+    gap: 0;
+    padding: 0;
+    width: fit-content;
+    max-width: 100%;
+    box-sizing: border-box;
+    vertical-align: middle;
+    border: var(--v5-size-hair) solid var(--color-v5-structure);
+    background-color: var(--color-v5-canvas);
+    color: var(--color-v5-text);
+    font: var(--font-weight-regular) var(--v5-type-font-panel) / calc(1.384615rem * 0.8125) var(--mono);
+  }
+
+  .j3-split-button--open:not(.j3-split-button--disabled) {
+    border-color: var(--color-v5-control);
+  }
+
+  /* Keep the trigger wrapper top-aligned inside tall variants (danger, icon-only) without clipping coarse touch hit targets. */
+  .j3-split-button > .j3-split-button-menu,
+  .j3-split-button > .j3-split-button-menu > .j3-menu-popup {
+    display: inline-flex;
+    align-items: flex-start;
+    flex: none;
+  }
+
+  .j3-split-button :is(.j3-split-button-main, .j3-split-button-trigger) {
+    border: 0;
+    margin: 0;
+    border-radius: var(--radius-none);
+    min-width: 0;
+    height: calc(var(--density-control-height, var(--v5-size-control-height)) - 2 * var(--v5-size-hair));
+    min-height: calc(var(--density-control-height, var(--v5-size-control-height)) - 2 * var(--v5-size-hair));
+  }
+
+  /* v1.38 Chromium geometry: labelled danger main stays at control height (24 px compact);
+     danger icon-only is 32x32 px; primary icon-only is 36x36 px; outline icon-only keeps 32x22 px
+     because html:1329 outranks html:4946. */
+  .j3-split-button[data-variant="danger"] > .j3-split-button-main:not(.j3-button--icon-only) {
+    height: var(--density-control-height, var(--v5-size-control-height));
+  }
+
+  .j3-split-button > .j3-split-button-main.j3-button--icon-only {
+    width: 32px;
+    min-width: 32px;
+    padding: 0;
+  }
+
+  .j3-split-button[data-variant="danger"] > .j3-split-button-main.j3-button--icon-only {
+    height: 32px;
+    min-height: 32px;
+  }
+
+  .j3-split-button[data-variant="primary"] > .j3-split-button-main.j3-button--icon-only {
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+    min-height: 36px;
+  }
+
+  /* Fixed 8 px horizontal trigger insets keep the 8x5 chevron unclipped in comfortable density. */
+  .j3-split-button .j3-split-button-trigger {
+    width: 26px;
+    min-width: 26px;
+    padding: 0 var(--v5-size-control-padding);
+  }
+
+  .j3-split-button .j3-split-button-trigger > .j3-button-label {
+    width: 100%;
+    justify-content: space-between;
+    gap: 0;
+    line-height: calc(1.384615rem * 0.8125);
+  }
+
+  .j3-split-button .j3-split-button-chevron-wrap {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 8px;
+    height: 5px;
+    margin-inline-start: auto;
+    line-height: calc(1.384615rem * 0.8125);
+    color: var(--color-v5-rose);
+  }
+
+  .j3-split-button .j3-split-button-chevron {
+    display: block;
+    width: 8px;
+    height: 5px;
+    color: var(--color-v5-rose);
+    transition:
+      transform var(--v5-motion-motion-fast) var(--v5-motion-motion-ease),
+      color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
+  }
+
+  .j3-split-button .j3-split-button-trigger[aria-expanded="true"] .j3-split-button-chevron {
+    transform: rotate(180deg);
+  }
+
+  /* Inset inner seam: 60 percent tall on outline, solid deep fill on primary and danger. */
+  .j3-split-button .j3-split-button-trigger::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 20%;
+    inset-inline-start: 0;
+    width: var(--v5-size-hair);
+    height: 60%;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(transparent, var(--color-v5-structure) 12% 88%, transparent);
+    transition: opacity var(--v5-motion-motion-regular) ease-out;
+  }
+
+  /* Outline variant: rose text and chevron at rest, selected fill on hover, wine select on press. */
+  .j3-split-button--outline :is(.j3-split-button-main, .j3-split-button-trigger):not(:disabled) {
+    background-color: var(--color-v5-canvas);
+    color: var(--color-v5-text);
+  }
+
+  .j3-split-button--outline :is(.j3-split-button-main, .j3-split-button-trigger):not(:disabled):is(:focus-visible, [aria-expanded="true"]) {
+    color: var(--color-v5-heading);
+  }
+
+  @media (hover: hover) {
+    .j3-split-button.j3-split-button--outline :is(.j3-split-button-main, .j3-split-button-trigger):hover:not(:disabled, [aria-expanded="true"]) {
+      background-color: var(--color-v5-selected);
+      color: var(--color-v5-bright);
+    }
+
+    .j3-split-button--outline .j3-split-button-trigger:hover:not(:disabled) :is(.j3-split-button-chevron-wrap, .j3-split-button-chevron) {
+      color: var(--color-v5-bright);
+    }
+
+    .j3-split-button--outline:has(:is(.j3-split-button-main, .j3-split-button-trigger):hover:not(:disabled)) .j3-split-button-trigger::before {
+      opacity: 0;
+    }
+  }
+
+  .j3-split-button.j3-split-button--outline :is(.j3-split-button-main, .j3-split-button-trigger):active:not(:disabled, [data-j3-press-cancelled]) {
+    background-color: var(--color-v5-select);
+  }
+
+  .j3-split-button--outline .j3-split-button-trigger[aria-expanded="true"]:not(:disabled) :is(.j3-split-button-chevron-wrap, .j3-split-button-chevron) {
+    color: var(--color-v5-active);
+  }
+
+  .j3-split-button--outline:has(:is(.j3-split-button-main, .j3-split-button-trigger):is(:active:not(:disabled, [data-j3-press-cancelled]), [aria-expanded="true"])) .j3-split-button-trigger::before {
+    opacity: 0;
+  }
+
+  /* Filled variants: primary and danger fill both halves and keep heading ink through every enabled state. */
+  .j3-split-button[data-variant="primary"] {
+    --_split-fill: var(--color-v5-control);
+    --_split-light: var(--color-v5-active);
+    --_split-deep: var(--color-v5-primary);
+  }
+
+  .j3-split-button[data-variant="danger"] {
+    --_split-fill: var(--color-v5-primary);
+    --_split-light: var(--color-v5-primary-hover);
+    --_split-deep: var(--color-v5-select);
+  }
+
+  .j3-split-button:is([data-variant="primary"], [data-variant="danger"]) :is(.j3-split-button-main, .j3-split-button-trigger):not(:disabled) {
+    background-color: var(--_split-fill);
+    color: var(--color-v5-heading);
+  }
+
+  .j3-split-button:is([data-variant="primary"], [data-variant="danger"]) .j3-split-button-trigger:not(:disabled) :is(.j3-split-button-chevron-wrap, .j3-split-button-chevron) {
+    color: var(--color-v5-heading);
+  }
+
+  .j3-split-button:is([data-variant="primary"], [data-variant="danger"]) .j3-split-button-trigger::before {
+    background: var(--_split-deep);
+    opacity: 1;
+  }
+
+  @media (hover: hover) {
+    /* A121 R2 (extended): filled triggers and danger main take their intended hover fill instead of v1.38 html:3516's selected leak. */
+    .j3-split-button:is([data-variant="primary"], [data-variant="danger"]) :is(.j3-split-button-main, .j3-split-button-trigger):hover:not(:disabled) {
+      background-color: var(--_split-light);
+    }
+  }
+
+  /* v1.38 html:3520: held press on filled triggers and danger main paints select, while primary main is excluded. */
+  .j3-split-button:is([data-variant="primary"], [data-variant="danger"]) :is(.j3-split-button-main, .j3-split-button-trigger):active:not(:disabled, .j3-button--primary, [data-j3-press-cancelled]) {
+    background-color: var(--color-v5-select);
+  }
+
+  .j3-split-button :is(.j3-split-button-main, .j3-split-button-trigger):disabled {
+    background-color: transparent;
+    opacity: var(--v5-state-disabled-opacity);
+    cursor: not-allowed;
+  }
+
+  /* v1.38 html:1289: disabled trigger keeps its canvas fill while the main half is transparent. */
+  .j3-split-button .j3-split-button-trigger:disabled {
+    background-color: var(--color-v5-canvas);
+  }
+
+  /* Focus ring (A14): 1 px solid v5 focus red, inset inside joined rows, above neighbours. */
+  .j3-split-button :is(.j3-split-button-main, .j3-split-button-trigger):focus-visible {
+    z-index: 4;
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: -1px;
+  }
+
+  /* Touch reach (WCAG 2.2 / v1.38 html:5360-5380): 24 px minimum vertical hit target without expanding painted height or crossing halves. */
+  @media (pointer: coarse) {
+    .j3-split-button :is(.j3-split-button-main, .j3-split-button-trigger) {
+      overflow: visible;
+    }
+
+    .j3-split-button :is(.j3-split-button-main, .j3-split-button-trigger)::after {
+      content: "";
+      position: absolute;
+      inset-block-start: 50%;
+      inset-inline-start: 0;
+      width: 100%;
+      height: max(100%, var(--v5-size-control-height));
+      transform: translateY(-50%);
+      background: transparent;
+      pointer-events: auto;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .j3-split-button :is(.j3-split-button-main, .j3-split-button-trigger),
+    .j3-split-button .j3-split-button-trigger::before,
+    .j3-split-button .j3-split-button-chevron {
+      transition-duration: 0.01ms;
+    }
+
+    .j3-split-button > .j3-split-button-main > .j3-button-arc {
+      animation: none;
+    }
+  }
+
+  .j3-split-button[data-j3-motion="reduce"] :is(.j3-split-button-main, .j3-split-button-trigger),
+  .j3-split-button[data-j3-motion="reduce"] .j3-split-button-trigger::before,
+  .j3-split-button[data-j3-motion="reduce"] .j3-split-button-chevron {
+    transition-duration: 0.01ms;
+  }
+
+  .j3-split-button[data-j3-motion="reduce"] > .j3-split-button-main > .j3-button-arc {
+    animation: none;
+  }
+
+  @media (forced-colors: active) {
+    .j3-split-button :is(.j3-split-button-main, .j3-split-button-trigger):focus-visible {
+      outline-color: Highlight;
+    }
+  }
+}

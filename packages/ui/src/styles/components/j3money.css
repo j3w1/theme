@@ -115,9 +115,10 @@
     word-break: normal;
     color: color-mix(in srgb, currentColor 75%, var(--color-v5-canvas));
   }
-  /* Analyst A42 / D-048: 77% mix on outflow decimals (4.58:1 on canvas) clears the 4.5:1 text contrast floor. */
+  /* Analyst A42 / D-048 / A122: 77% default mix on outflow decimals (4.58:1 on canvas) clears the 4.5:1 floor;
+     elevated surfaces such as color-v5-strip / color-v5-hover opt into 80% via --j3-money-out-dec-mix (4.65:1). */
   .j3-money[data-money="out"] .j3-money-dec {
-    color: color-mix(in srgb, currentColor 77%, var(--color-v5-canvas));
+    color: color-mix(in srgb, currentColor var(--j3-money-out-dec-mix, 77%), var(--color-v5-canvas));
   }
   .j3-money:is(.j3-money--card, .j3-money--hero) > .j3-money-val > .j3-money-num { align-items: flex-start; }
   .j3-money:is(.j3-money--card, .j3-money--hero) .j3-money-dec { margin-top: 0.12em; }
@@ -232,6 +233,6 @@
   .j3-fin-icon--out { color: var(--color-v5-money-out); }
   .j3-fin-icon--neutral { color: var(--color-v5-text); }
   .j3-fin-icon--warn { color: var(--color-v5-status-warn); }
-  .j3-fin-icon--initials { font-size: var(--v5-type-font-caption); font-weight: 700; letter-spacing: 0.04em; color: var(--color-v5-heading); }
+  .j3-fin-icon--initials { font-size: var(--v5-type-font-caption); font-weight: 700; letter-spacing: 0.04em; color: var(--color-v5-heading); white-space: nowrap; overflow-wrap: normal; }
   .j3-fin-icon > svg { display: block; flex: none; }
 }
