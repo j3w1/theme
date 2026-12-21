@@ -83,6 +83,9 @@
 @import "./components/j3stackbar.css";
 @import "./components/j3gauge.css";
 @import "./components/j3latency.css";
+@import "./components/j3table.css";
+@import "./components/j3datatable.css";
+@import "./components/j3filterbar.css";
 /* C5 components (C5 coordinator): each in its own @layer j3.components block. */
 @import "./components/j3platformmark.css";
 @import "./components/j3barcodelabel.css";

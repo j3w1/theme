@@ -334,6 +334,28 @@ export const focusRings = {
   J3Latency: [
     { part: "The recent-samples sparkline surface (when items contains at least one finite sample)", selector: "figure.j3-chart > svg.j3-point", ring: { offset: -2 } },
   ],
+  J3Table: [
+    { part: "Its horizontal scroll area viewport, when columns overflow (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
+  ],
+  // Private internal pagination matches v1.38 html:3596 (outline-offset -1 px); swapped for J3Pagination when C2-09 (#389) lands.
+  // page-next precedes page-btn entries because focus.spec.mjs clicks closed parts sequentially on one specimen.
+  J3DataTable: [
+    { part: "The toolbar search input (when filterable without inline column filters)", selector: ".j3-search-field .j3-text-field-input", ring: { frame: ".j3-text-field-box" } },
+    { part: "The Show numbers switch", selector: "button.j3-switch", ring: { offset: 2 } },
+    { part: "The bulk apply button (when rows are selected)", selector: ".j3-data-table-bulk > button.j3-data-table-bulk-apply", ring: "J3Button" },
+    { part: "The Clear selection button (when rows are selected)", selector: ".j3-data-table-bulk > button.j3-data-table-bulk-clear", ring: "J3Button" },
+    { part: "The select-all header checkbox (when selectRows is enabled)", selector: ".j3-table thead th button.j3-checkbox-control", ring: { offset: -3 } },
+    { part: "Each sortable column header button", selector: ".j3-table thead th > button.j3-table-sort-btn", ring: { offset: -3 } },
+    { part: "Each enabled row selection checkbox (when selectRows is enabled)", selector: ".j3-table tbody td button.j3-checkbox-control:not(:disabled)", ring: { offset: -3 } },
+    { part: "The Next page button (when paginated)", selector: ".j3-data-table-pagination > button.j3-data-table-page-next", ring: { offset: -1 } },
+    { part: "The current page button (when paginated)", selector: '.j3-data-table-pagination .j3-data-table-page-btn[aria-current="page"]', ring: { offset: -1 } },
+    { part: "An inactive page button (when paginated)", selector: '.j3-data-table-pagination .j3-data-table-page-btn:not([aria-current="page"])', ring: { offset: -1 } },
+  ],
+  J3FilterBar: [
+    { part: "The search input", selector: ".j3-search-field .j3-text-field-input", ring: { frame: ".j3-text-field-box" } },
+    { part: "The active quick-filter tab stop (when filters are provided)", selector: '.j3-tabs button.j3-tabs-tab[tabindex="0"]', ring: { offset: -3 } },
+    { part: "The Clear button", selector: "button.j3-filter-bar-clear", ring: "J3Button" },
+  ],
   // C5 components (C5 coordinator).
   J3PlatformMark: [],
   J3BarcodeLabel: [],

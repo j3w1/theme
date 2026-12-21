@@ -7,7 +7,7 @@
   "version": "5.0.0-alpha.0",
   "counts": {
     "components": 153,
-    "shippedComponents": 93,
+    "shippedComponents": 96,
     "pages": 41,
     "total": 194
   },
@@ -960,9 +960,9 @@
         "j3filterbar"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3datatable/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3datatable.md"
     },
     {
       "id": "j3datepicker",
@@ -1597,9 +1597,9 @@
         "j3datatable"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3filterbar/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3filterbar.md"
     },
     {
       "id": "j3funnel",
@@ -3593,9 +3593,9 @@
         "j3filterbar"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3table/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3table.md"
     },
     {
       "id": "j3tabs",
