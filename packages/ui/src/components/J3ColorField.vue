@@ -290,6 +290,10 @@ function outerInputEl(): HTMLInputElement | null {
   ) ?? null;
 }
 
+const HEX_INPUT_PATTERN = "#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?";
+const resetTick = ref(0);
+watch(resetTick, () => {});
+
 function syncNativeValidity(): void {
   const outer = outerInputEl();
   if (outer) {
@@ -297,10 +301,6 @@ function syncNativeValidity(): void {
       outer.setCustomValidity("");
     } else if (props.error) {
       outer.setCustomValidity(props.error);
-    } else if (!isComposing.value && !isDraftValid.value && (draft.value !== "" || hasValidModel.value)) {
-      outer.setCustomValidity(INVALID_HEX_MESSAGE);
-    } else if (isRequired.value && !isDraftValid.value) {
-      outer.setCustomValidity(outer.value !== "" ? INVALID_HEX_MESSAGE : "");
     } else {
       outer.setCustomValidity("");
     }
@@ -354,8 +354,6 @@ function owningForm(): HTMLFormElement | null {
 
 interface PendingReset {
   event: Event;
-  form: HTMLFormElement;
-  bubbleTarget: EventTarget;
   timer: ReturnType<typeof setTimeout> | null;
 }
 
@@ -367,8 +365,6 @@ function clearPendingReset(): void {
   const pending = pendingReset;
   if (!pending) return;
   pendingReset = null;
-  pending.form.removeEventListener("reset", onFormResetTarget, false);
-  pending.bubbleTarget.removeEventListener("reset", onFormResetBubble, false);
   if (pending.timer !== null) clearTimeout(pending.timer);
 }
 
@@ -427,32 +423,25 @@ function flushPendingResetIfFinished(event: Event): void {
   flushPendingReset();
 }
 
-function onFormResetTarget(event: Event): void {
-  if (pendingReset?.event !== event) return;
-  if (event.cancelBubble) {
-    flushPendingReset();
-  }
-}
-
-function onFormResetBubble(event: Event): void {
-  if (pendingReset?.event !== event) return;
-  flushPendingReset();
+function syncDefaultValues(): void {
+  const syncTarget = isControlled() ? boundModel.value : initialModel;
+  setInputDefaultValue(outerInputEl(), syncTarget ?? "");
+  setInputDefaultValue(swatchesValidityInput.value, formValueFor(syncTarget));
 }
 
 function onFormResetCapture(event: Event): void {
   const form = owningForm();
   if (!form || event.target !== form) return;
+  if (pendingReset && pendingReset.event.eventPhase === 0) {
+    flushPendingReset();
+  }
   clearPendingReset();
-  const syncTarget = isControlled() ? boundModel.value : initialModel;
-  setInputDefaultValue(outerInputEl(), syncTarget ?? "");
-  setInputDefaultValue(swatchesValidityInput.value, formValueFor(syncTarget));
-  const bubbleTarget: EventTarget =
-    resetRoot === document && typeof window !== "undefined" ? window : (resetRoot ?? form);
+  syncDefaultValues();
   const timer = setTimeout(() => flushPendingResetIfFinished(event), 0);
-  pendingReset = { event, form, bubbleTarget, timer };
-  form.addEventListener("reset", onFormResetTarget, false);
-  bubbleTarget.addEventListener("reset", onFormResetBubble, false);
+  pendingReset = { event, timer };
   queueMicrotask(() => flushPendingResetIfFinished(event));
+  // Schedule Vue's flush after the post-dispatch microtask so a caller's first nextTick() observes updates.
+  resetTick.value += 1;
 }
 
 function onFormSubmitCapture(event: Event): void {
@@ -464,9 +453,7 @@ function onFormSubmitCapture(event: Event): void {
 }
 
 onMounted(() => {
-  const syncTarget = isControlled() ? boundModel.value : initialModel;
-  setInputDefaultValue(outerInputEl(), syncTarget ?? "");
-  setInputDefaultValue(swatchesValidityInput.value, formValueFor(syncTarget));
+  syncDefaultValues();
   syncNativeValidity();
   const root = rootEl.value?.getRootNode() ?? null;
   if (root) {
@@ -477,8 +464,9 @@ onMounted(() => {
 });
 
 watch(
-  [() => props.error, () => props.swatchesOnly, isDisabled, () => props.readonly, isRequired, draft, isComposing, hasValidModel],
+  [() => props.error, () => props.swatchesOnly, isDisabled, () => props.readonly, isRequired, draft, isComposing, hasValidModel, boundModel, validColors],
   () => {
+    syncDefaultValues();
     syncNativeValidity();
   },
   { flush: "post" },
@@ -848,9 +836,10 @@ defineExpose<J3ColorFieldMethods>({ focus });
         :model-value="draft"
         :label="field ? undefined : (label || 'Colour')"
         :placeholder="placeholder || '#rrggbb'"
+        :pattern="!isComposing && !isDisabled && !readonly ? HEX_INPUT_PATTERN : undefined"
         :disabled="isDisabled"
         :readonly="readonly"
-        :required="isRequired"
+        :required="isRequired || (!isComposing && hasValidModel && draft === '')"
         :error="effectiveError"
         :selectable="selectable"
         @update:model-value="onOuterHexUpdate"

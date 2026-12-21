@@ -937,7 +937,86 @@ it("J3ColorField: native form submission and constraint validation work for norm
   expect(midColour.value).toBe("#82d9a0");
   expect(midSubmitValues).toEqual(["#82d9a0"]);
 
-  // a6.2: invalid draft + form stopPropagation() + same-script form.reset(); form.requestSubmit() validates and submits initial value
+  // a6.1 / a7.1: dynamic window bubble cancel installed from form listener and second form cancel after stopPropagation both prevent reset
+  const dynColour = ref<string | undefined>("#f73f35");
+  const DynCancelHost = defineComponent(() => () =>
+    h("form", null, [
+      h(J3ColorField, {
+        label: "Dynamic cancel",
+        name: "dyn",
+        modelValue: dynColour.value,
+        "onUpdate:modelValue": (next: string | undefined) => {
+          dynColour.value = next;
+        },
+      }),
+    ]),
+  );
+  const dynWrapper = mount(DynCancelHost, { attachTo: document.body });
+  const dynForm = dynWrapper.get("form").element as HTMLFormElement;
+  await dynWrapper.get(".j3-text-field-input").setValue("#82d9a0");
+  await nextTick();
+  const installLateWinCancel = () => {
+    window.addEventListener("reset", (ev: Event) => ev.preventDefault(), { once: true });
+  };
+  dynForm.addEventListener("reset", installLateWinCancel);
+  dynForm.reset();
+  await nextTick();
+  dynForm.removeEventListener("reset", installLateWinCancel);
+  expect(dynColour.value).toBe("#82d9a0");
+  expect(new FormData(dynForm).get("dyn")).toBe("#82d9a0");
+
+  const stopFirst = (ev: Event) => ev.stopPropagation();
+  const cancelSecond = (ev: Event) => ev.preventDefault();
+  dynForm.addEventListener("reset", stopFirst);
+  dynForm.addEventListener("reset", cancelSecond);
+  dynForm.reset();
+  await nextTick();
+  dynForm.removeEventListener("reset", stopFirst);
+  dynForm.removeEventListener("reset", cancelSecond);
+  expect(dynColour.value).toBe("#82d9a0");
+  expect(new FormData(dynForm).get("dyn")).toBe("#82d9a0");
+
+  // a7.3: completed reset stopped on an ancestor is settled before a second cancelled reset in the same stack
+  const ancestorHost = document.createElement("div");
+  document.body.appendChild(ancestorHost);
+  const seqColour = ref<string | undefined>("#f73f35");
+  const SeqResetHost = defineComponent(() => () =>
+    h("form", null, [
+      h(J3ColorField, {
+        label: "Sequential reset",
+        name: "seq",
+        modelValue: seqColour.value,
+        "onUpdate:modelValue": (next: string | undefined) => {
+          seqColour.value = next;
+        },
+      }),
+    ]),
+  );
+  const seqWrapper = mount(SeqResetHost, { attachTo: ancestorHost });
+  const seqForm = seqWrapper.get("form").element as HTMLFormElement;
+  await seqWrapper.get(".j3-text-field-input").setValue("#82d9a0");
+  await nextTick();
+  let seqCount = 0;
+  const onAncestorStop = (ev: Event) => ev.stopPropagation();
+  const onSeqForm = (ev: Event) => {
+    seqCount += 1;
+    if (seqCount === 2) ev.preventDefault();
+  };
+  ancestorHost.addEventListener("reset", onAncestorStop);
+  seqForm.addEventListener("reset", onSeqForm);
+  seqForm.reset();
+  seqForm.reset();
+  await nextTick();
+  ancestorHost.removeEventListener("reset", onAncestorStop);
+  seqForm.removeEventListener("reset", onSeqForm);
+  expect(seqColour.value).toBe("#f73f35");
+  expect(new FormData(seqForm).get("seq")).toBe("#f73f35");
+  seqWrapper.unmount();
+  ancestorHost.remove();
+
+  // a6.2 / a7.2: invalid draft + ancestor stopPropagation() and form stopImmediatePropagation() + same-script form.reset(); form.requestSubmit()
+  const stopInvalidHost = document.createElement("div");
+  document.body.appendChild(stopInvalidHost);
   const stopInvalidSubmits: string[] = [];
   const StopInvalidHost = defineComponent(() => () =>
     h(
@@ -957,19 +1036,32 @@ it("J3ColorField: native form submission and constraint validation work for norm
       ],
     ),
   );
-  const stopInvalidWrapper = mount(StopInvalidHost, { attachTo: document.body });
+  const stopInvalidWrapper = mount(StopInvalidHost, { attachTo: stopInvalidHost });
   const stopInvalidForm = stopInvalidWrapper.get("form").element as HTMLFormElement;
   await stopInvalidWrapper.get(".j3-text-field-input").setValue("#123");
   await nextTick();
   expect((stopInvalidWrapper.get(".j3-text-field-input").element as HTMLInputElement).checkValidity()).toBe(false);
-  const stopPropOnly = (ev: Event) => ev.stopPropagation();
-  stopInvalidForm.addEventListener("reset", stopPropOnly);
+  const stopAncestorOnly = (ev: Event) => ev.stopPropagation();
+  stopInvalidHost.addEventListener("reset", stopAncestorOnly);
   stopInvalidForm.reset();
   stopInvalidForm.requestSubmit();
-  stopInvalidForm.removeEventListener("reset", stopPropOnly);
+  stopInvalidHost.removeEventListener("reset", stopAncestorOnly);
   expect(stopInvalidSubmits).toEqual(["#f73f35"]);
+  await nextTick();
 
-  // a6.3: required swatchesOnly same-script form.reset(); form.requestSubmit() in both directions
+  await stopInvalidWrapper.get(".j3-text-field-input").setValue("#123");
+  await nextTick();
+  expect((stopInvalidWrapper.get(".j3-text-field-input").element as HTMLInputElement).checkValidity()).toBe(false);
+  const stopImmOnly = (ev: Event) => ev.stopImmediatePropagation();
+  stopInvalidForm.addEventListener("reset", stopImmOnly);
+  stopInvalidForm.reset();
+  stopInvalidForm.requestSubmit();
+  stopInvalidForm.removeEventListener("reset", stopImmOnly);
+  expect(stopInvalidSubmits).toEqual(["#f73f35", "#f73f35"]);
+  stopInvalidWrapper.unmount();
+  stopInvalidHost.remove();
+
+  // a6.3 / a7.4: required swatchesOnly both directions (uncontrolled unset->picked->reset blocks empty; controlled out-of-palette->reset stays invalid until accepted & rendered, then submits)
   const swUnsetSubmits: string[] = [];
   const SwUnsetHost = defineComponent(() => () =>
     h(
@@ -998,7 +1090,7 @@ it("J3ColorField: native form submission and constraint validation work for norm
   swUnsetForm.requestSubmit();
   expect(swUnsetSubmits).toEqual([]);
 
-  const swValidPalette = ref(["#f73f35", "#82d9a0"]);
+  const swValidModel = ref<string | undefined>("#f73f35");
   const swValidSubmits: string[] = [];
   const SwValidHost = defineComponent(() => () =>
     h(
@@ -1015,19 +1107,27 @@ it("J3ColorField: native form submission and constraint validation work for norm
           name: "swvalid",
           swatchesOnly: true,
           required: true,
-          colors: swValidPalette.value,
-          modelValue: "#f73f35",
+          colors: ["#f73f35", "#82d9a0"],
+          modelValue: swValidModel.value,
+          "onUpdate:modelValue": (next: string | undefined) => {
+            swValidModel.value = next;
+          },
         }),
       ],
     ),
   );
   const swValidWrapper = mount(SwValidHost, { attachTo: document.body });
   const swValidForm = swValidWrapper.get("form").element as HTMLFormElement;
-  await swValidWrapper.findAll('[role="radio"]')[1].trigger("click");
+  swValidModel.value = "#000000";
   await nextTick();
-  swValidPalette.value = ["#f73f35"];
-  await nextTick();
+  expect(swValidForm.checkValidity()).toBe(false);
+  expect(new FormData(swValidForm).get("swvalid")).toBe("");
   swValidForm.reset();
+  swValidForm.requestSubmit();
+  expect(swValidSubmits).toEqual([]);
+  await nextTick();
+  expect(swValidModel.value).toBe("#f73f35");
+  expect(swValidForm.checkValidity()).toBe(true);
   swValidForm.requestSubmit();
   expect(swValidSubmits).toEqual(["#f73f35"]);
 
