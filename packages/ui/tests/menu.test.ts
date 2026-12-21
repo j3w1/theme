@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import postcss from "postcss";
 import UI, { J3Menu, J3Popover, J3Provider, type J3MenuEntry, type J3MenuItem } from "../src/index";
 import { isMenuDivider, normalizeMenuItem } from "../src/metadata/menu";
-import { isExternalUrl, linkAttrs, safeUrl } from "../src/primitives/url";
+import { isExternal as isExternalUrl, linkAttrs, safeUrl } from "../src/primitives/url";
 import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import path from "node:path";
@@ -71,8 +71,8 @@ describe("safeUrl and linkAttrs", () => {
     }
     expect(isExternalUrl("https://example.com")).toBe(true);
     expect(isExternalUrl("/internal")).toBe(false);
-    expect(linkAttrs("https://example.com")).toEqual({ href: "https://example.com", target: "_blank", rel: "noopener noreferrer" });
-    expect(linkAttrs("/internal")).toEqual({ href: "/internal" });
+    expect(linkAttrs("https://example.com")).toEqual({ href: "https://example.com", external: true });
+    expect(linkAttrs("/internal")).toEqual({ href: "/internal", external: false });
     expect(linkAttrs("javascript:alert(1)")).toBeNull();
   });
 });

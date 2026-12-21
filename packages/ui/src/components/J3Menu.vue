@@ -502,8 +502,8 @@ const currentAttr: Record<string, string> = { "data-current": "true" };
             <a
               v-else-if="row.link"
               :href="row.link.href"
-              :target="row.link.target"
-              :rel="row.link.rel"
+              :target="row.link.external ? '_blank' : undefined"
+              :rel="row.link.external ? 'noopener noreferrer' : undefined"
               role="menuitem"
               v-bind="row.item.checked ? currentAttr : undefined"
               :aria-haspopup="row.item.submenu ? 'menu' : undefined"
