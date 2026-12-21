@@ -76,6 +76,8 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3Tabs | The tablist's one tab stop: the selected tab, else the first enabled tab | 1 px solid v5 focus red, 3 px inside its edge |
 | J3AppBar | The version stamp (tabindex 0, while shown inline) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3AppBar | The fallback More popover trigger (when the bar overflows with no inline menu) | J3Button's ring |
+| J3Disclosure | The disclosure trigger button | 1 px solid v5 focus red, 1 px inside its edge |
+| J3Tree | The tree's one tab stop: the focused or first enabled tree item | 1 px solid v5 focus red, 3 px inside its edge |
 | J3Badge | A toggle badge (when pressed is set) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Badge | The remove button (when removable) | J3Button's ring |
 | J3Chip | A toggle chip (when pressed is set) | 1 px solid v5 focus red, 2 px outside its edge |
@@ -123,6 +125,7 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3ListRow | The mobile actions toggle (coarse pointer, when actions slot is set) | J3Button's ring |
 | J3ActivityRow | The row action overlay (when interactive, href, or activate is set) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3ActivityRow | The mobile actions toggle (coarse pointer, when actions slot is set) | J3Button's ring |
+| J3Sparkline | The interactive sparkline surface (role slider) | 1 px solid v5 focus red, 2 px inside its edge |
 | J3Graph | The Zoom out toolbar button (when controls is true) | J3Button's ring |
 | J3Graph | The Zoom in toolbar button (when controls is true) | J3Button's ring |
 | J3Graph | The Fit to view toolbar button (when controls is true) | J3Button's ring |

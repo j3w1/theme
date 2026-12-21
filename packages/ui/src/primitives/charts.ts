@@ -1,4 +1,4 @@
-import { h, onBeforeUnmount, type VNode } from "vue";
+import { h, onBeforeUnmount, type InjectionKey, type VNode } from "vue";
 import { moneyFill, numberText } from "./money";
 import {
   CHART_COLOR_ROLES,
@@ -13,6 +13,9 @@ import {
   type J3ChartValueEntry,
   type J3ChartValueObject,
 } from "../metadata/charts";
+
+/** Internal opt-in signal provided solely by J3Sparkline so plain J3Chart paint stays unchanged. */
+export const SPARKLINE_HOST_KEY: InjectionKey<boolean> = Symbol("j3-sparkline-host");
 
 // Shared chart primitives ported from frozen v1.38 parts.js, drag.js, numbers.js, plot.js and chart-i4.js.
 // Every colour reference uses approved v5 tokens; zero blue tokens in chart series (star 314).

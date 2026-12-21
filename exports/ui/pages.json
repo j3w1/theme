@@ -7,7 +7,7 @@
   "version": "5.0.0-alpha.0",
   "counts": {
     "components": 153,
-    "shippedComponents": 84,
+    "shippedComponents": 87,
     "pages": 41,
     "total": 194
   },
@@ -1141,9 +1141,9 @@
         "j3pagination"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3disclosure/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3disclosure.md"
     },
     {
       "id": "j3docslayout",
@@ -3340,15 +3340,19 @@
         "dont": []
       },
       "states": [
-        "The component has one state; the examples above show it."
+        "Resting (populated line or bar)",
+        "Inspected (focused, hovered, or tapped readout)",
+        "Loading (skeleton)",
+        "Error (with Retry)",
+        "Empty"
       ],
       "related": [
         "j3chart"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3sparkline/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3sparkline.md"
     },
     {
       "id": "j3splitbutton",
@@ -4033,14 +4037,14 @@
       "onPhones": "Tap a folder to expand it. Indentation keeps children associated with their parent.",
       "doAndDont": {
         "do": [
-          "Keep nesting to 3–4 levels and pair folders with the rotating 16 px triangle."
+          "Keep nesting to 3–4 levels and pair folders with the rotating 8 x 10 px triangle."
         ],
         "dont": [
           "Don’t use J3Tree for flat one-level lists (use J3List or J3SidebarNav)."
         ]
       },
       "states": [
-        "Selected row (checked, #0d0707 lift)",
+        "Selected row (file icon, bold text, #0d0707 lift, aria-selected)",
         "Hover row (#0d0707 lift)",
         "Disabled node (38%)"
       ],
@@ -4050,9 +4054,9 @@
         "j3pagination"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3tree/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3tree.md"
     },
     {
       "id": "j3uptimebar",

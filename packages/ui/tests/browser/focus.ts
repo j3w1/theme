@@ -29,6 +29,7 @@ import { J3Page, J3PageHeader } from "../../src/index";
 import { J3CommandPalette } from "../../src/index";
 import { J3Tabs } from "../../src/index";
 import { J3AppBar } from "../../src/index";
+import { J3Disclosure, J3Tree } from "../../src/index";
 // C3 components: one import statement each (C3 coordinator).
 import { J3Avatar, J3Badge, J3Chip } from "../../src/index";
 import { J3LoadingIndicator, J3Progress, J3RouteProgress, J3Skeleton } from "../../src/index";
@@ -37,7 +38,7 @@ import { J3EmptyState, J3ErrorState, J3WaitState } from "../../src/index";
 import { J3DescriptionList, J3Stat, J3StatList } from "../../src/index";
 import { J3Board, J3Timeline } from "../../src/index";
 import { J3Alert, J3Banner, J3Toast } from "../../src/index";
-import { J3Chart } from "../../src/index";
+import { J3Chart, J3Sparkline } from "../../src/index";
 import { J3ActivityRow, J3ListRow } from "../../src/index";
 import { J3Graph, J3NodeChip } from "../../src/index";
 // C5 components: one import statement each (C5 coordinator).
@@ -153,6 +154,16 @@ createApp(() => [
       { brand: () => h("span", { style: "display: inline-block; width: 110px" }, "Workspace") },
     ),
   ]),
+  box("J3Disclosure", h(J3Disclosure, { label: "Details" }, { default: () => "No unresolved changes." })),
+  box("J3Tree", h(J3Tree, {
+    label: "Evidence",
+    expanded: ["release"],
+    modelValue: "draft",
+    items: [
+      { id: "release", label: "Release notes", children: [{ id: "draft", label: "draft.md" }, { id: "locked", label: "locked.md", disabled: true }] },
+      { id: "report", label: "checks.json" },
+    ],
+  })),
   // C3 components (C3 coordinator).
   box("J3Badge", [h(J3Badge, { label: "Alerts", pressed: false }), h(J3Badge, { label: "Draft", removable: true, style: "margin-left: 16px" })]),
   box("J3Chip", [h(J3Chip, { label: "Forms", pressed: false }), h(J3Chip, { label: "Peru", removable: true, style: "margin-left: 16px" })]),
@@ -198,6 +209,7 @@ createApp(() => [
   ]),
   box("J3ListRow", h(J3ListRow, { title: "Order R14", meta: "18 labels · Today", value: "$84", interactive: true }, { actions: () => h("span", "Row action") })),
   box("J3ActivityRow", h(J3ActivityRow, { title: "Packing list", meta: "Last sync", time: "14:25", state: "ok", interactive: true }, { actions: () => h("span", "Activity action") })),
+  box("J3Sparkline", h(J3Sparkline, { label: "Latency", items: [7, 11, 10, 6, 9, 8] })),
   box("J3Graph", h(J3Graph, {
     label: "Review handoffs",
     height: 180,
