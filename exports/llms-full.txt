@@ -1316,6 +1316,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-heading`
 - `--color-v5-hover`
 - `--color-v5-icon`
+- `--color-v5-line`
 - `--color-v5-muted`
 - `--color-v5-select`
 - `--color-v5-text`
@@ -1325,6 +1326,7 @@ Import from `@j3w1/ui`.
 - `--v5-size-arc-size`
 - `--v5-size-control-height`
 - `--v5-size-hair`
+- `--v5-size-option-inset`
 - `--v5-size-space-4`
 - `--v5-size-space-6`
 - `--v5-size-space-8`
@@ -2184,7 +2186,7 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- J3DatePicker
+- [J3DatePicker](https://j3w1.github.io/theme/components/j3datepicker/)
 - [J3TimePicker](https://j3w1.github.io/theme/components/j3timepicker/)
 - [J3ColorField](https://j3w1.github.io/theme/components/j3colorfield/)
 
@@ -2760,7 +2762,7 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- J3DatePicker
+- [J3DatePicker](https://j3w1.github.io/theme/components/j3datepicker/)
 - [J3ColorField](https://j3w1.github.io/theme/components/j3colorfield/)
 - [J3Range](https://j3w1.github.io/theme/components/j3range/)
 
@@ -2876,7 +2878,7 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- J3DatePicker
+- [J3DatePicker](https://j3w1.github.io/theme/components/j3datepicker/)
 - [J3TimePicker](https://j3w1.github.io/theme/components/j3timepicker/)
 - [J3ColorField](https://j3w1.github.io/theme/components/j3colorfield/)
 
@@ -2991,7 +2993,7 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- J3DatePicker
+- [J3DatePicker](https://j3w1.github.io/theme/components/j3datepicker/)
 - [J3TimePicker](https://j3w1.github.io/theme/components/j3timepicker/)
 - [J3ColorField](https://j3w1.github.io/theme/components/j3colorfield/)
 
@@ -3345,6 +3347,138 @@ Import from `@j3w1/ui`.
 - [J3Textarea](https://j3w1.github.io/theme/components/j3textarea/)
 - [J3NumberField](https://j3w1.github.io/theme/components/j3numberfield/)
 
+# @j3w1/ui 5.0.0-alpha.0 — J3DatePicker
+
+Theme 5.0.0-alpha.0 · Forms > Pickers and ranges
+
+[Documentation](https://j3w1.github.io/theme/components/j3datepicker/)
+
+Choose a day or type a date within a permitted window.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3DatePicker, J3Stack } from "@j3w1/ui";
+
+const releaseDate = ref("2026-12-12");
+const windowDate = ref("2026-12-10");
+const windowTime = ref("08:30");
+</script>
+
+<template>
+  <J3Stack :gap="16">
+    <J3DatePicker v-model="releaseDate" label="Release date" />
+    <J3DatePicker
+      v-model="windowDate"
+      v-model:time="windowTime"
+      label="Release window"
+      min="2026-12-01"
+      max="2026-12-31"
+    />
+  </J3Stack>
+</template>
+```
+
+## Usage
+
+The model uses YYYY-MM-DD. Check on blur or Enter. Arrow keys move between days in the displayed month.
+
+### Do and don't
+
+- Do: Keep the field compact; let the calendar open at its width.
+- Don't: Stretch the field or the calendar across the column.
+- Don't: The rejected large picker is not drawn.
+
+### On phones
+
+Use the sheet calendar. The month controls and date grid stay inside the viewport.
+
+## States
+
+- a date chosen
+- empty
+- focus-visible
+- calendar open
+- invalid
+- disabled
+
+## Keyboard
+
+Tab reaches the date input, the clear × button (when a date is chosen), the calendar trigger button, and any companion J3TimePicker trigger. Typing edits the raw draft without committing on every keystroke; Enter or blur parses ISO YYYY-MM-DD or short/full month names, validates real calendar dates and inclusive min/max bounds, and commits valid dates or empty string (ignored during IME composition). ArrowDown on the input or Enter/Space on the trigger opens the Monday-first calendar dialog on the current date or closest selectable month. Inside the calendar, Tab moves between Previous month (‹), Next month (›), the single roving tabindex 0 enabled day cell, All and Today; ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home, End, PageUp and PageDown navigate days and selectable months (clamping at min/max without dropping focus); Enter or Space selects a day and closes the popover; Escape closes without changing the date and returns focus to the trigger. Clearing via × commits empty string immediately and focuses the input. Disabled controls are skipped; readonly keeps the input focusable while disabling the trigger and ignoring edits.
+
+## Accessibility
+
+Composes a 230 px J3TextField (at least 34 px box height, placeholder defaulting to "All") with short-date display when blurred ("Dec 12" in the current year, "Dec 12 2025" in other years) and raw ISO or draft text while focused or invalid, a hidden ISO form input when name is provided so FormData always submits the committed YYYY-MM-DD value (omitted while disabled), a 32 x 32 px calendar trigger button named "Choose date" with aria-expanded, aria-haspopup dialog and aria-controls linked to the open named nonmodal Calendar dialog containing an 8 x 5 px rose chevron (v5 bright on hover, v5 active rotated 180 degrees while open), a J3Popover calendar panel on v5 canvas with a 1 px v5 line frame (borderless on the joined edge on desktop, preserving sheet safe-area padding and centred at 224 px on touch), a polite live-region month-and-year heading, a Monday-first 7-column grid of 32 x 24 px day buttons named by ISO YYYY-MM-DD with aria-pressed and disabled state outside min/max, footer All (tertiary) and Today buttons, and an optional companion J3TimePicker when time is supplied. Inside a J3Field, the date input inherits field id, labelId, description, invalid, required and disabled state while dropping its duplicate label, and the companion J3TimePicker is isolated from the enclosing J3Field so ids and labels never duplicate in DOM or SSR. Invalid input sets internal error "Enter a valid date within range." (overridden by an external error prop), emits validity false without emitting an invalid model value, and announces the error in a role alert × line. Keyboard focus turns the input box frame v5 active red on input focus or while open, and draws the 1 px solid v5 focus ring 1 px inside the clear ×, calendar trigger and day cells, never after a mouse press. Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+- The date input: no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer.
+- The clear ×, while a date is chosen: 1 px solid v5 focus red, 1 px inside its edge.
+- The calendar trigger button: 1 px solid v5 focus red, 1 px inside its edge.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `modelValue` | `string` | No | — |
+| `label` | `string` | No | — |
+| `placeholder` | `string` | No | — |
+| `min` | `string` | No | — |
+| `max` | `string` | No | — |
+| `time` | `string` | No | — |
+| `disabled` | `boolean` | No | `false` |
+| `readonly` | `boolean` | No | `false` |
+| `required` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `value: string` |
+| `update:time` | `value: string` |
+| `validity` | `valid: boolean` |
+
+| Method | Parameters | Returns |
+| --- | --- | --- |
+| `focus` | — | `void` |
+
+## Tokens
+
+- `--color-v5-active`
+- `--color-v5-bright`
+- `--color-v5-canvas`
+- `--color-v5-focus`
+- `--color-v5-heading`
+- `--color-v5-hover`
+- `--color-v5-line`
+- `--color-v5-rose`
+- `--color-v5-text`
+- `--radius-none`
+- `--v5-motion-motion-ease`
+- `--v5-motion-motion-fast`
+- `--v5-size-gap`
+- `--v5-size-hair`
+- `--v5-size-option-height`
+- `--v5-size-option-inset`
+- `--v5-size-space-2`
+- `--v5-size-space-4`
+- `--v5-size-space-8`
+- `--v5-state-disabled-opacity`
+- `--v5-type-font-caption`
+- `--v5-type-font-ui`
+- `--v5-type-leading-ui`
+- `--v5-type-mono`
+
+## Related
+
+- [J3TimePicker](https://j3w1.github.io/theme/components/j3timepicker/)
+- [J3ColorField](https://j3w1.github.io/theme/components/j3colorfield/)
+- [J3Range](https://j3w1.github.io/theme/components/j3range/)
+
 # @j3w1/ui 5.0.0-alpha.0 — J3ColorField
 
 Theme 5.0.0-alpha.0 · Forms > Pickers and ranges
@@ -3454,7 +3588,7 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- J3DatePicker
+- [J3DatePicker](https://j3w1.github.io/theme/components/j3datepicker/)
 - [J3TimePicker](https://j3w1.github.io/theme/components/j3timepicker/)
 - [J3Range](https://j3w1.github.io/theme/components/j3range/)
 
@@ -3948,12 +4082,14 @@ Import from `@j3w1/ui`.
 - `--color-v5-bright`
 - `--color-v5-canvas`
 - `--color-v5-control`
+- `--color-v5-line`
 - `--color-v5-rose`
 - `--color-v5-text`
 - `--v5-motion-motion-ease`
 - `--v5-motion-motion-fast`
 - `--v5-motion-motion-regular`
 - `--v5-size-hair`
+- `--v5-size-option-inset`
 - `--v5-size-panel-padding`
 - `--v5-type-font-ui`
 
@@ -4661,7 +4797,7 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- J3Breadcrumbs
+- [J3Breadcrumbs](https://j3w1.github.io/theme/components/j3breadcrumbs/)
 - J3Pagination
 - J3Toolbar
 
@@ -4773,7 +4909,7 @@ Import from `@j3w1/ui`.
 
 - J3WorkspaceSwitcher
 - J3SidebarNav
-- J3SkipLink
+- [J3SkipLink](https://j3w1.github.io/theme/components/j3skiplink/)
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Badge
 
@@ -8009,3 +8145,201 @@ Import from `@j3w1/ui/docs`.
 - J3PageActions
 - J3ApiTable
 - J3DosAndDonts
+
+# @j3w1/ui 5.0.0-alpha.0 — J3SkipLink
+
+Theme 5.0.0-alpha.0 · Navigation > App shell
+
+[Documentation](https://j3w1.github.io/theme/components/j3skiplink/)
+
+Let keyboard users bypass repeated navigation.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { J3SkipLink } from "@j3w1/ui";
+</script>
+
+<template>
+  <!-- First in the page, before the app bar. Press Tab to reveal it. -->
+  <J3SkipLink href="#main" label="Skip to content" />
+  <header>App bar</header>
+  <main id="main">
+    <h1>Workboard</h1>
+  </main>
+</template>
+```
+
+## Usage
+
+Tab to reveal the link. Activate it to reach the Components index. Keep the first skip link early in the page.
+
+### Do and don't
+
+- Do: Place J3SkipLink as the very first child of your app shell before the top bar.
+- Don't: Don’t hide J3SkipLink with
+- Don't: display: none
+- Don't: or
+- Don't: visibility: hidden
+- Don't: (keyboard users could never focus it).
+
+### On phones
+
+The shortcut stays available for hardware keyboards and switch navigation.
+
+## States
+
+- At rest
+- Focused (first Tab)
+
+## Keyboard
+
+The link is a tab stop: place J3SkipLink first in the page, before the app bar, so the first Tab reaches it. Enter follows it: focus moves to the target and the next Tab continues from there unless a click handler calls preventDefault().
+
+## Accessibility
+
+A link, hidden until it has keyboard focus: at rest it is clipped to nothing and takes no pointer events, but stays in the tab order and the accessibility tree, so never hide it with display none or visibility hidden. href defaults to "#main" and label to "Skip to content". Following it emits click, scrolls to the target, puts the fragment in the address and moves focus to the target; if a click listener on the link or an ancestor cancels navigation (for example @click.prevent), focus stays where it is. A target that takes no focus of its own (a main or a section) gets tabindex -1 until it loses focus again, and shows no ring. External http or https destinations open in a new tab with rel="noopener noreferrer", append the shared inline aria-hidden 1em arrow spaced by v5.size.link-icon-gap (0.25em), and include visually hidden " (opens in new tab)" text inside the anchor. A destination the link rule refuses (javascript:, data: and the like) renders the label as text without a link. The look is v1.38's final computed cascade, measured in Chromium at 1440 x 900 with a real Tab: absolute at 4 px from the top-left of its positioned ancestor, above the page (z-index 20), a 24 px box with 0 / 10 px padding and 12 px / 18 px bold v5 heading text in the mono face, its colours easing over v5.motion-quick (0.1 s); at rest clip-path inset(50%) on the v5 message-own fill with no frame (v1.38: 125 x 24 px for "Skip to results"); focused, unclipped, a 1 px v5 control frame on the v5 primary fill, 2 px wider (127 x 24 px), with the link ring outside: 1 px solid v5 focus at a 2 px offset. On phones it stays available for hardware keyboards and switch access. The link is chrome, so selection is off unless selectable turns it on.
+
+## Focus ring
+
+- The link, shown while it has focus: 1 px solid v5 focus red, 2 px outside its edge.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `href` | `string` | No | `"#main"` |
+| `label` | `string` | No | `"Skip to content"` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `click` | `event: MouseEvent` |
+
+## Tokens
+
+- `--color-v5-control`
+- `--color-v5-focus`
+- `--color-v5-heading`
+- `--color-v5-message-own`
+- `--color-v5-primary`
+- `--font-weight-bold`
+- `--radius-none`
+- `--v5-motion-quick`
+- `--v5-size-control-height`
+- `--v5-size-hair`
+- `--v5-size-link-icon-gap`
+- `--v5-size-space-10`
+- `--v5-size-space-4`
+- `--v5-type-mono`
+
+## Related
+
+- [J3AppBar](https://j3w1.github.io/theme/components/j3appbar/)
+- J3WorkspaceSwitcher
+- J3SidebarNav
+
+# @j3w1/ui 5.0.0-alpha.0 — J3Breadcrumbs
+
+Theme 5.0.0-alpha.0 · Navigation > In the page
+
+[Documentation](https://j3w1.github.io/theme/components/j3breadcrumbs/)
+
+Show the path to the current page and let people return to a parent.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3Breadcrumbs, type J3BreadcrumbItem } from "@j3w1/ui";
+
+// Collapsed middle levels are held and arrive with J3Menu (C2-12); until then the full trail renders.
+const trail: J3BreadcrumbItem[] = [
+  { label: "Library", href: "#library" },
+  { label: "Gallery", href: "#gallery" },
+  { label: "Workboard" },
+];
+const picked = ref("");
+</script>
+
+<template>
+  <J3Breadcrumbs :items="trail" @select="picked = typeof $event === 'string' ? $event : $event.label ?? ''" />
+  <p>{{ picked ? `Opened ${picked}` : "Press a level to open it" }}</p>
+</template>
+```
+
+## Usage
+
+Give ancestors an href. Leave the current item without a link and expose it as the current page.
+
+### Do and don't
+
+- Do: Collapse middle crumbs cleanly on deep paths.
+- Don't: Don’t turn breadcrumbs into a primary app navigation bar.
+
+### On phones
+
+The parent link replaces the full trail on narrow screens.
+
+## States
+
+- Default trail
+- Focused link
+
+## Keyboard
+
+Each level's link is a tab stop, in trail order; plain levels and the current page are not. On a coarse pointer the parent link or button is the one tab stop, and Enter (or Space on a parent button) activates it. The separators are not focusable.
+
+## Accessibility
+
+A navigation landmark named "Breadcrumb" holding an ordered list, one list item per level; a page with a second trail names it with its own aria-label, which replaces the default. The last item is the current page: plain text with aria-current="page", never a link. A level with an href the link rule allows is a link, else plain text; select fires with the item when a level is pressed (modified clicks on a link stay native). Items also accept a vue-router to location without importing vue-router: when the app installs $router (globalProperties.$router), a level with to renders an anchor whose href comes from router.resolve(to).href, and a plain unmodified left click prevents the default and calls router.push(to) while modified clicks stay native; href wins when both href and to are given, and without a router an item with href, or with only a safe string to, renders a plain anchor, while an item whose only destination is a location object falls back (plain text on a fine pointer, parent button on a coarse pointer) with a development warning. External http or https links open in a new tab with rel="noopener noreferrer", append an inline aria-hidden 1em arrow spaced by v5.size.link-icon-gap (0.25em) with the underline shortened before the arrow (keeping the stroked SVG in forced colours and preserving the coarse-pointer ::after 24 x 24 px touch reach), and include visually hidden " (opens in new tab)" text inside the anchor so custom item slots keep their accessible name. The chevron after every level but the last is a J3Icon, hidden from assistive technology; it ends its level's item, so a wrapped line ends with a chevron, as v1.38's row wraps. The collapsed state for deep paths is held and arrives with J3Menu (C2-12); until then the full trail always renders. An item slot renders every level, including the parent and hidden current page on a coarse pointer. On a coarse pointer v1.38's parent-only look shows only the parent level visually (its link, else a text button at 11.5 px v5.type.font-ui on the trail's 18 px line, v5 muted, no frame, firing select), while the current page stays in the landmark visually hidden with aria-current="page" for assistive technology; either parent control answers across at least 24 x 24 px through a transparent extension (v1.38's touch reach, with no extra reach in a packed trail) and draws the focus ring on keyboard focus. The look is v1.38's final computed cascade, measured in Chromium: one wrapping row, 8 px between items and 4 px between lines, aligned on the text baseline, at 11 px / 18 px (v5.type.font-caption) in the mono face and v5 muted; links in v5 link with no text decoration, underlined instead by v1.38's reading-link strip, one device pixel (--hair, exact calc steps at 1.25, 1.5, 1.75, 2 and 3 dppx per A29/A32) of v5 link at 60 % that goes to full v5 link under a hover-capable pointer and on focus, with the link ring on keyboard focus: 1 px solid v5 focus at a 2 px offset; the current page bold in v5 heading; a 10 px chevron in v5 muted. Measured in v1.38's 359 px States cell (Home, Projects, Theme) the trail is 18 px tall and its chevrons 10 x 10 px. The trail is chrome, so selection is off unless selectable turns it on.
+
+## Focus ring
+
+- Each level's link, or the parent link or button on a coarse pointer: 1 px solid v5 focus red, 2 px outside its edge.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `items` | `readonly J3BreadcrumbItem[]` | Yes | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `item` | `scope: { item: J3BreadcrumbItem }` |
+
+| Event | Payload |
+| --- | --- |
+| `select` | `item: J3BreadcrumbItem` |
+
+## Tokens
+
+- `--color-v5-focus`
+- `--color-v5-heading`
+- `--color-v5-link`
+- `--color-v5-muted`
+- `--font-weight-bold`
+- `--font-weight-regular`
+- `--hair`
+- `--radius-none`
+- `--v5-size-control-height`
+- `--v5-size-hair`
+- `--v5-size-link-icon-gap`
+- `--v5-size-space-4`
+- `--v5-size-space-8`
+- `--v5-type-font-caption`
+- `--v5-type-font-ui`
+- `--v5-type-mono`
+
+## Related
+
+- [J3Tabs](https://j3w1.github.io/theme/components/j3tabs/)
+- J3Pagination
+- J3Toolbar

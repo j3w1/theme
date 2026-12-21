@@ -109,6 +109,6 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- J3DatePicker
+- [J3DatePicker](https://j3w1.github.io/theme/components/j3datepicker/)
 - [J3TimePicker](https://j3w1.github.io/theme/components/j3timepicker/)
 - [J3ColorField](https://j3w1.github.io/theme/components/j3colorfield/)

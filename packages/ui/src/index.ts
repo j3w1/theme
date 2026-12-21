@@ -45,6 +45,11 @@ import J3RangeSlider, { type J3RangeSliderProps } from "./components/J3RangeSlid
 import Multiselect from "./components/J3Multiselect.vue";
 import J3TagInput, { type J3TagInputEvents, type J3TagInputMethods, type J3TagInputProps } from "./components/J3TagInput.vue";
 import J3InlineEdit, { type J3InlineEditEvents, type J3InlineEditMethods, type J3InlineEditProps } from "./components/J3InlineEdit.vue";
+import J3DatePicker, {
+  type J3DatePickerEvents,
+  type J3DatePickerMethods,
+  type J3DatePickerProps,
+} from "./components/J3DatePicker.vue";
 import J3ColorField, {
   type J3ColorFieldEvents,
   type J3ColorFieldMethods,
@@ -53,6 +58,8 @@ import J3ColorField, {
 // C2 components: imports (C2 coordinator).
 import J3Text from "./components/J3Text.vue";
 import J3RelativeTime from "./components/J3RelativeTime.vue";
+import J3SkipLink, { type J3SkipLinkProps } from "./components/J3SkipLink.vue";
+import J3Breadcrumbs, { type J3BreadcrumbItem, type J3BreadcrumbsProps, type J3BreadcrumbsSlots } from "./components/J3Breadcrumbs.vue";
 import J3Splitter from "./components/J3Splitter.vue";
 import J3Page from "./components/J3Page.vue";
 import J3PageHeader from "./components/J3PageHeader.vue";
@@ -129,12 +136,20 @@ export const J3Multiselect = Multiselect as typeof Multiselect & Pick<import("vu
 export type { J3MultiselectEvents, J3MultiselectProps, J3MultiselectSlots } from "./metadata/multiselect";
 export { J3TagInput, type J3TagInputEvents, type J3TagInputMethods, type J3TagInputProps };
 export { J3InlineEdit, type J3InlineEditEvents, type J3InlineEditMethods, type J3InlineEditProps };
+export {
+  J3DatePicker,
+  type J3DatePickerEvents,
+  type J3DatePickerMethods,
+  type J3DatePickerProps,
+};
 export { J3ColorField, type J3ColorFieldEvents, type J3ColorFieldMethods, type J3ColorFieldProps };
 // C2 components: one export statement each, with its types (C2 coordinator).
 export { J3Text };
 export type { J3TextKind, J3TextProps, J3TextTone } from "./components/J3Text.vue";
 export { J3RelativeTime };
 export type { J3RelativeTimeProps } from "./components/J3RelativeTime.vue";
+export { J3SkipLink, type J3SkipLinkProps };
+export { J3Breadcrumbs, type J3BreadcrumbItem, type J3BreadcrumbsProps, type J3BreadcrumbsSlots };
 export { J3Splitter };
 export type { J3SplitterProps } from "./components/J3Splitter.vue";
 export { J3Page };
@@ -332,10 +347,13 @@ export const components: {
   readonly J3Multiselect: typeof J3Multiselect;
   readonly J3TagInput: typeof J3TagInput;
   readonly J3InlineEdit: typeof J3InlineEdit;
+  readonly J3DatePicker: typeof J3DatePicker;
   readonly J3ColorField: typeof J3ColorField;
   // C2 components (C2 coordinator).
   readonly J3Text: typeof J3Text;
   readonly J3RelativeTime: typeof J3RelativeTime;
+  readonly J3SkipLink: typeof J3SkipLink;
+  readonly J3Breadcrumbs: typeof J3Breadcrumbs;
   readonly J3Splitter: typeof J3Splitter;
   readonly J3Page: typeof J3Page;
   readonly J3PageHeader: typeof J3PageHeader;
@@ -411,10 +429,13 @@ export const components: {
   J3Multiselect,
   J3TagInput,
   J3InlineEdit,
+  J3DatePicker,
   J3ColorField,
   // C2 components (C2 coordinator).
   J3Text,
   J3RelativeTime,
+  J3SkipLink,
+  J3Breadcrumbs,
   J3Splitter,
   J3Page,
   J3PageHeader,
@@ -515,10 +536,13 @@ declare module "vue" {
     J3Multiselect: typeof J3Multiselect;
     J3TagInput: typeof J3TagInput;
     J3InlineEdit: typeof J3InlineEdit;
+    J3DatePicker: typeof J3DatePicker;
     J3ColorField: typeof J3ColorField;
     // C2 components (C2 coordinator).
     J3Text: typeof J3Text;
     J3RelativeTime: typeof J3RelativeTime;
+    J3SkipLink: typeof J3SkipLink;
+    J3Breadcrumbs: typeof J3Breadcrumbs;
     J3Splitter: typeof J3Splitter;
     J3Page: typeof J3Page;
     J3PageHeader: typeof J3PageHeader;

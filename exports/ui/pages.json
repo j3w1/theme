@@ -7,7 +7,7 @@
   "version": "5.0.0-alpha.0",
   "counts": {
     "components": 153,
-    "shippedComponents": 74,
+    "shippedComponents": 77,
     "pages": 41,
     "total": 194
   },
@@ -382,9 +382,9 @@
         "j3toolbar"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3breadcrumbs/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3breadcrumbs.md"
     },
     {
       "id": "j3budget",
@@ -994,9 +994,9 @@
         "j3range"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3datepicker/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3datepicker.md"
     },
     {
       "id": "j3descriptionlist",
@@ -3324,9 +3324,9 @@
         "j3sidebarnav"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3skiplink/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3skiplink.md"
     },
     {
       "id": "j3sparkline",
