@@ -752,6 +752,32 @@ Import from `@j3w1/ui`.
 | --- | --- | --- |
 | `focus` | — | `void` |
 
+## J3SplitButton
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | No | — |
+| `options` | `readonly J3SplitButtonOption[]` | No | — |
+| `loading` | `boolean` | No | `false` |
+| `disabled` | `boolean` | No | `false` |
+| `icon` | `string` | No | — |
+| `iconOnly` | `boolean` | No | `false` |
+| `variant` | `"primary" \| "outline" \| "danger"` | No | `"primary"` |
+| `open` | `boolean` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `icon` | — |
+
+| Event | Payload |
+| --- | --- |
+| `click` | `event: MouseEvent` |
+| `select` | `option: J3SplitButtonOption` |
+| `update:open` | `open: boolean` |
+
 ## J3VirtualList
 
 Import from `@j3w1/ui`.
@@ -2117,6 +2143,64 @@ Import from `@j3w1/ui/docs`.
 | Event | Payload |
 | --- | --- |
 | `toggle` | `shown: boolean` |
+
+## J3DocsSearch
+
+Import from `@j3w1/ui/docs`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `items` | `readonly J3CommandPaletteItem[]` | No | — |
+| `open` | `boolean` | No | — |
+| `title` | `string` | No | `"Search docs"` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `item` | `scope: { item: J3CommandPaletteItem }` |
+
+| Event | Payload |
+| --- | --- |
+| `update:open` | `open: boolean` |
+| `select` | `item: J3CommandPaletteItem` |
+
+## J3VersionSwitch
+
+Import from `@j3w1/ui/docs`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | No | — |
+| `options` | `readonly J3VersionOption[]` | No | — |
+| `open` | `boolean` | No | — |
+| `disabled` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `option` | `scope: { option: J3VersionOptionObject; disabled: boolean }` |
+
+| Event | Payload |
+| --- | --- |
+| `select` | `option: J3VersionOptionObject` |
+| `update:open` | `open: boolean` |
+
+## J3PageActions
+
+Import from `@j3w1/ui/docs`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `text` | `string` | No | — |
+| `markdown` | `boolean` | No | `false` |
+| `editHref` | `string` | No | — |
+| `playground` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `toggle` | `markdown: boolean` |
+| `copy` | `text: string` |
 
 ## J3SkipLink
 

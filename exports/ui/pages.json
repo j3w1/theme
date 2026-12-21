@@ -7,7 +7,7 @@
   "version": "5.0.0-alpha.0",
   "counts": {
     "components": 153,
-    "shippedComponents": 103,
+    "shippedComponents": 107,
     "pages": 41,
     "total": 194
   },
@@ -1213,9 +1213,9 @@
         "j3versionswitch"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3docssearch/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3docssearch.md"
     },
     {
       "id": "j3documentcard",
@@ -2511,9 +2511,9 @@
         "j3dosanddonts"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3pageactions/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3pageactions.md"
     },
     {
       "id": "j3pageheader",
@@ -3241,8 +3241,8 @@
       "name": "J3SidebarNav",
       "group": "Navigation > App shell",
       "purpose": "Navigate a set of destinations with one current item.",
-      "usage": "Use items for a flat list or groups for nested sections. Give groups stable IDs. Links follow href. The model updates before select returns the original item. Use the item slot for custom content. Memory is per history entry where the Navigation API exists; elsewhere the sidebar keeps no Back/Forward memory, tracked in #452 (J3SidebarNav per-entry memory journeys).",
-      "onPhones": "Place the same navigation in a drawer with one scroll area. Share a scrollKey across layouts to keep groups and scroll position on close. Escape collapses the nearest group or closes the drawer.",
+      "usage": "Use items for a flat list or groups for nested sections. Give groups stable IDs. Links follow href. The model updates before select returns the original item. Use the item slot for custom content. Memory is per history entry where the Navigation API exists; elsewhere the sidebar keeps no Back/Forward memory, and five narrow Navigation API edge cases (unmounted drawer push/replace isolation, same-document hash push, late-loaded async group snapshots, and focus fallback on disabled collapsed titles) are tracked in #452 (J3SidebarNav per-entry memory journeys).",
+      "onPhones": "Place the same navigation in a drawer with one scroll area. Where the Navigation API exists, share a scrollKey across layouts to keep groups and scroll position on close. Escape collapses the nearest group or closes the drawer.",
       "doAndDont": {
         "do": [
           "Keep group labels short and expand the group containing the active route."
@@ -3359,14 +3359,21 @@
       "name": "J3SplitButton",
       "group": "Actions > Buttons",
       "purpose": "Keep a common command one click away and place its alternatives in a menu.",
-      "usage": "Tab reaches both halves. Down opens alternatives. Escape returns to the menu trigger.",
+      "usage": "Tab reaches both halves. Down opens alternatives. Escape returns to the menu trigger. Moving focus from the open menu to the main half closes the menu.",
       "onPhones": "Use the main action directly or open its alternatives in a sheet.",
       "doAndDont": {
         "do": [],
         "dont": []
       },
       "states": [
-        "The component has one state; the examples above show it."
+        "Rest: a 1 px structure frame around both halves; primary and danger halves are filled, outline halves sit on the canvas",
+        "Hover on either half: that half brightens (primary to active red, danger to its hover red, outline to the selected fill)",
+        "Pressed on either half",
+        "Menu open: the frame turns control red, the chevron turns over, and alternatives open in J3Menu (bottom sheet on coarse pointers)",
+        "Primary, danger and outline variants. The chevron is heading white on the primary and danger fills in every enabled state; the rose chevron that brightens on hover and turns active red while open (decision 223) is the outline split button's",
+        "Disabled (38%) and loading: the trigger is disabled and the menu closes",
+        "Keyboard focus on either half: a 1 px focus ring 1 px inside the half",
+        "A label wider than its container is not shortened: the main half keeps its full width and the trigger can extend past a narrow container, so keep the main action's label short or give the split button room"
       ],
       "related": [
         "j3button",
@@ -3374,9 +3381,9 @@
         "j3togglebutton"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3splitbutton/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3splitbutton.md"
     },
     {
       "id": "j3splitter",
@@ -4103,9 +4110,9 @@
         "j3docssearch"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3versionswitch/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3versionswitch.md"
     },
     {
       "id": "j3virtuallist",

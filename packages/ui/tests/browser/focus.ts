@@ -21,6 +21,7 @@ import { J3Multiselect } from "../../src/index";
 import { J3InlineEdit, J3TagInput } from "../../src/index";
 import { J3DatePicker } from "../../src/index";
 import { J3ColorField } from "../../src/index";
+import { J3SplitButton } from "../../src/index";
 // C2 components: one import statement each (C2 coordinator).
 import { J3RelativeTime, J3Text } from "../../src/index";
 import { J3Breadcrumbs, J3SkipLink } from "../../src/index";
@@ -52,7 +53,7 @@ import { J3PlatformMark } from "../../src/index";
 import { J3BarcodeLabel } from "../../src/index";
 // C6 components: one import statement each (C5/C6 coordinator).
 import { J3Code, J3CodeEditor, J3Diagnostics, J3DiffView, J3EditorSearch, J3JsonViewer, J3LogViewer, J3Terminal } from "../../src/index";
-import { J3ExampleFrame } from "../../src/docs";
+import { J3DocsSearch, J3ExampleFrame, J3PageActions, J3VersionSwitch } from "../../src/docs";
 // C4 components: one import statement each (C4 coordinator).
 import { J3MessageBubble, J3MessageList } from "../../src/index";
 
@@ -125,6 +126,7 @@ createApp(() => [
   box("J3DatePicker", h(J3DatePicker, { label: "Release date", modelValue: "2026-12-12", "onUpdate:modelValue": () => undefined })),
   // Controlled off-swatch hex keeps swatch 0 unchecked on mouse click so mouse-ring absence is verified cleanly.
   box("J3ColorField", h(J3ColorField, { label: "Accent", modelValue: "#123456", "onUpdate:modelValue": () => undefined })),
+  box("J3SplitButton", h(J3SplitButton, { label: "Sync now", options: ["From a date", "Full history"] })),
   // C2 components (C2 coordinator).
   box("J3Text", h(J3Text, { text: "Packed in Lyon" })),
   box("J3RelativeTime", h(J3RelativeTime, { time: Date.now() - 180000 })),
@@ -377,6 +379,22 @@ createApp(() => [
     code: '<J3Status state="ok" label="Delivered" />',
     playground: "playground-j3status",
   }, () => h(J3Status, { state: "ok", label: "Delivered" }))),
+  box("J3DocsSearch", h(J3DocsSearch, {
+    title: "Search docs",
+    items: [{ label: "Tokens", group: "Foundations" }],
+  })),
+  box("J3VersionSwitch", h(J3VersionSwitch, {
+    label: "5.0.0",
+    options: [
+      { id: "current", label: "5.0 · current", checked: true },
+      { id: "previous", label: "4.0 · archive" },
+    ],
+  })),
+  box("J3PageActions", h(J3PageActions, {
+    text: "# Welcome",
+    editHref: "#focus-page-edit",
+    playground: "playground-j3status",
+  })),
   // C4 components (C4 coordinator).
   box("J3MessageBubble", h(J3MessageBubble, {
     sender: "Ana",

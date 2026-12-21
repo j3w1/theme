@@ -163,6 +163,11 @@ export const focusRings = {
     { part: "The saturation and value plane (while open)", selector: ".j3-color-field-sv", ring: { offset: -1 } },
     { part: "The swatches group's one tab stop: the selected swatch, else the first", selector: 'button.j3-color-field-swatch[tabindex="0"]', ring: { offset: -3 } },
   ],
+  // v1.38 html:3596 (.j3-split-button button:focus-visible, outline-offset -1px !important; SPEC A14 inset inside joined rows).
+  J3SplitButton: [
+    { part: "The main action button", selector: "button.j3-split-button-main", ring: { offset: -1 } },
+    { part: "The menu trigger button", selector: "button.j3-split-button-trigger", ring: { offset: -1 } },
+  ],
   // C2 components (C2 coordinator).
   J3Text: [],
   J3RelativeTime: [
@@ -442,6 +447,18 @@ export const focusRings = {
   J3ExampleFrame: [
     { part: "The Show code / Hide code toggle button", selector: "button.j3-example-frame-toggle", ring: "J3Button" },
     { part: "The Open in Playground link (when playground is set)", selector: "a.j3-example-frame-link", ring: { offset: 2 } },
+  ],
+  J3DocsSearch: [
+    { part: "The Search trigger button (opens J3CommandPalette)", selector: "button.j3-docs-search-trigger", ring: "J3Button" },
+  ],
+  J3VersionSwitch: [
+    { part: "The version switch trigger button (opens J3Menu)", selector: ".j3-popover-trigger > .j3-button", ring: "J3Button" },
+  ],
+  J3PageActions: [
+    { part: "The Copy page as Markdown button", selector: ".j3-page-actions-copy > button.j3-button", ring: "J3Button" },
+    { part: "The View as Markdown / View page toggle button", selector: "button.j3-page-actions-toggle", ring: "J3Button" },
+    { part: "The Edit on GitHub link (when editHref is set)", selector: "a.j3-page-actions-edit", ring: { offset: 2 } },
+    { part: "The Open in Playground link (when playground is set)", selector: "a.j3-page-actions-playground", ring: { offset: 2 } },
   ],
   // C4 components (C4 coordinator).
   J3MessageBubble: [

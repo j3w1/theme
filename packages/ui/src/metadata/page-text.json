@@ -2985,14 +2985,21 @@
       "name": "J3SplitButton",
       "group": "Actions > Buttons",
       "purpose": "Keep a common command one click away and place its alternatives in a menu.",
-      "usage": "Tab reaches both halves. Down opens alternatives. Escape returns to the menu trigger.",
+      "usage": "Tab reaches both halves. Down opens alternatives. Escape returns to the menu trigger. Moving focus from the open menu to the main half closes the menu.",
       "onPhones": "Use the main action directly or open its alternatives in a sheet.",
       "doAndDont": {
         "do": [],
         "dont": []
       },
       "states": [
-        "The component has one state; the examples above show it."
+        "Rest: a 1 px structure frame around both halves; primary and danger halves are filled, outline halves sit on the canvas",
+        "Hover on either half: that half brightens (primary to active red, danger to its hover red, outline to the selected fill)",
+        "Pressed on either half",
+        "Menu open: the frame turns control red, the chevron turns over, and alternatives open in J3Menu (bottom sheet on coarse pointers)",
+        "Primary, danger and outline variants. The chevron is heading white on the primary and danger fills in every enabled state; the rose chevron that brightens on hover and turns active red while open (decision 223) is the outline split button's",
+        "Disabled (38%) and loading: the trigger is disabled and the menu closes",
+        "Keyboard focus on either half: a 1 px focus ring 1 px inside the half",
+        "A label wider than its container is not shortened: the main half keeps its full width and the trigger can extend past a narrow container, so keep the main action's label short or give the split button room"
       ],
       "related": [
         "j3button",
