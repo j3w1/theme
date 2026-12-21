@@ -742,9 +742,14 @@ watch([visibleEntries, useWindowShell, focusColumns], ([, shell, columns], [prev
   if (!root) return;
   const active = root.ownerDocument.activeElement;
   if (!(active instanceof HTMLElement) || active.closest(".j3-data-table") !== root) return;
-  const row = active.closest("tr");
-  if (!row || row.closest("table") !== root.querySelector(tableSelector)) return;
-  const cell = active.closest<HTMLTableCellElement>("th, td");
+  // Follow the outer slot cell for focus handoff only. Nested controls still own their keys.
+  const table = root.querySelector(tableSelector);
+  let cell = active.closest<HTMLTableCellElement>("th, td");
+  while (cell && cell.closest("table") !== table) {
+    cell = cell.parentElement?.closest<HTMLTableCellElement>("th, td") ?? null;
+  }
+  const row = cell?.closest("tr");
+  if (!row) return;
   const column = cell && oldColumns[cell.cellIndex];
   const cellIndex = column == null ? -1 : columns.indexOf(column);
   const canRestore = () => document.activeElement === active || document.activeElement === document.body;

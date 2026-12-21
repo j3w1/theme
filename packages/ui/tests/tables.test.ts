@@ -1309,6 +1309,26 @@ describe("J3DataTable row windowing (A57 pattern)", () => {
     }
   });
 
+  it("hands focus back when a filtered row contains a nested table action", async () => {
+    const wrapper = mount(J3DataTable, {
+      attachTo: document.body,
+      props: { columns: ["supplier"], rows: [{ supplier: "Original" }, ...makeRows(200)], filterable: true, query: "Original" },
+      slots: { cell: () => h("table", [h("tbody", [h("tr", [h("td", [h("button", "Edit")])])])]) },
+    });
+    try {
+      const edit = wrapper.get<HTMLButtonElement>("tbody td table button").element;
+      edit.focus();
+      await wrapper.setProps({ query: "Orig" });
+      await nextTick();
+      expect(document.activeElement === edit).toBe(true);
+      await wrapper.setProps({ query: "Supplier" });
+      await nextTick();
+      expect(document.activeElement === wrapper.get(".j3-switch").element).toBe(true);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
   it("windows explicitly non-editable rows even inside an editing ancestor", async () => {
     const outer = document.createElement("div");
     outer.setAttribute("contenteditable", "plaintext-only");
