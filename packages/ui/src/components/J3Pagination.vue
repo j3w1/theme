@@ -111,18 +111,14 @@ function onMore(): void {
       variant="secondary"
       :disabled="atLast"
       @click="onMore"
-    >
-      {{ isCoarse ? "Load more" : "Show more" }}
-    </J3Button>
+    >{{ isCoarse ? "Load more" : "Show more" }}</J3Button>
     <template v-else>
       <J3Button
         class="j3-pagination-prev"
         variant="secondary"
         :disabled="atFirst"
         @click="goTo(currentPage - 1)"
-      >
-        Previous
-      </J3Button>
+      >Previous</J3Button>
       <span class="j3-pagination-pages">
         <template v-for="token in pageTokens" :key="token.kind === 'page' ? token.page : token.key">
           <span v-if="token.kind === 'ellipsis'" class="j3-pagination-ellipsis" aria-hidden="true">…</span>
@@ -133,9 +129,7 @@ function onMore(): void {
             :aria-label="`Page ${token.page}`"
             :aria-current="token.page === currentPage ? 'page' : undefined"
             @click="goTo(token.page)"
-          >
-            {{ token.page }}
-          </J3Button>
+          >{{ token.page }}</J3Button>
         </template>
       </span>
       <J3Button
@@ -143,9 +137,7 @@ function onMore(): void {
         variant="secondary"
         :disabled="atLast"
         @click="goTo(currentPage + 1)"
-      >
-        Next
-      </J3Button>
+      >Next</J3Button>
     </template>
   </nav>
 </template>

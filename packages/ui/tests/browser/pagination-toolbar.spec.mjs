@@ -78,7 +78,7 @@ test("J3Pagination renders At first / At last states, 38 % disabled labels, inse
 
 test("J3Pagination switches to Load more on coarse pointers", verification({
   component: "j3pagination",
-  category: "interaction",
+  category: "rendering",
   states: ["more"],
   variants: ["coarse-pointer"],
   note: "Chromium coarse-pointer context (hasTouch: true, width 412 px): verifies numbered pagination switches to a single Load more J3Button that advances the page on tap.",

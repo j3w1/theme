@@ -89,6 +89,23 @@ function choose(item: J3ToolbarItem): void {
 // v1.38 navigation.js: toolbar arrows, Home and End move focus only; Enter / Space / click activate.
 const noop = () => undefined;
 const { focused, stop, onKeydown } = useChoiceFocus(root, items, isOff, () => props.modelValue, noop);
+
+function itemAttrs(item: J3ToolbarItem): Record<string, unknown> {
+  return {
+    tabindex: item === stop.value ? 0 : -1,
+    "aria-pressed": isActive(item) ? "true" : "false",
+    "aria-label": ariaLabelOf(item),
+    onFocus: () => {
+      focused.value = optionValue(item);
+    },
+    onBlur: () => {
+      focused.value = undefined;
+    },
+    onKeydown: (event: KeyboardEvent) => {
+      onKeydown(event, item);
+    },
+  };
+}
 </script>
 
 <template>
@@ -105,25 +122,12 @@ const { focused, stop, onKeydown } = useChoiceFocus(root, items, isOff, () => pr
     <J3Button
       v-for="item in items"
       :key="optionValue(item)"
+      v-bind="itemAttrs(item)"
       variant="tertiary"
       class="j3-toolbar-item"
       :disabled="isOff(item)"
       :loading="isBusy(item)"
-      :tabindex="item === stop ? 0 : -1"
-      :aria-pressed="isActive(item) ? 'true' : 'false'"
-      :aria-label="ariaLabelOf(item)"
-      @focus="focused = optionValue(item)"
-      @blur="focused = undefined"
       @click="choose(item)"
-      @keydown="onKeydown($event, item)"
-    >
-      <slot name="item" :item="item" :active="isActive(item)">
-        <component :is="platformMarkComponent" v-if="platformOf(item) && platformMarkComponent" :platform="platformOf(item)" />
-        <J3Icon v-else-if="platformOf(item)" :name="platformOf(item)!" :size="16" brand />
-        <J3Icon v-if="iconOf(item)" :name="iconOf(item)!" :size="14" />
-        {{ optionText(item) }}
-      </slot>
-      <small v-if="countOf(item) !== undefined" class="j3-toolbar-count">{{ formatCount(countOf(item)!) }}</small>
-    </J3Button>
+    ><slot name="item" :item="item" :active="isActive(item)"><component :is="platformMarkComponent" v-if="platformOf(item) && platformMarkComponent" :platform="platformOf(item)" /><J3Icon v-else-if="platformOf(item)" :name="platformOf(item)!" :size="16" brand /><J3Icon v-if="iconOf(item)" :name="iconOf(item)!" :size="14" />{{ optionText(item) }}</slot><small v-if="countOf(item) !== undefined" class="j3-toolbar-count">{{ formatCount(countOf(item)!) }}</small></J3Button>
   </div>
 </template>
