@@ -19,7 +19,7 @@ function probe({ allow = [], testKey = key, kit = [0, 5, 0, 0], v138 = [0, 0, 4,
     record: { v138: { svgBoxes: [box] }, kit: { svgBoxes: [box] } }, ...capture };
   const svgAA = { [testKey]: { kit: cap, v138: cap, width: 4, height: 1, base: 0, selectors: ["svg path"],
     reference: "run1", runs: ["run1", "run2", "run3"], rectDeltas: [], ...entry } };
-  const verdict = judge([c], allow, ["default"], { spec: { id: "j3graph", states: { default: {} } },
+  const verdict = judge([c], allow, [c.state], { spec: { id: "j3graph", states: { [c.state]: {} } },
     images: new Map([[c, { kit: png(kit), v138: png(v138) }]]), runnerClass: "azure", svgAA, readFixture: load });
   return { c, verdict };
 }
@@ -73,7 +73,15 @@ test("A156 checks the full ruled array, including its part list", () => {
   ];
   const facts = { valuesEqual: true, rectsEqual: false, rectDifferences: ["edge", "endpointBody"] };
   const entry = { rectDeltas };
-  assert.equal(probe({ entry, capture: { rectDeltas, facts } }).verdict.pass, true);
+  assert.equal(probe({ entry, capture: { rectDeltas, facts } }).verdict.pass, false);
+  for (const touch of [false, true]) {
+    const measured = rectDeltas.map(r => ({ ...r, v138: r.v138 - (touch ? 2 : 0), kit: r.kit - (touch ? 2 : 0) }));
+    const testKey = "j3graph/edge-hot/w412" + (touch ? "-touch" : "") + "-dpr1-s1";
+    const capture = { facts, state: "edge-hot", profile: { ...profile, touch, scale: 1 }, rectDeltas: measured };
+    assert.equal(probe({ testKey, entry: { rectDeltas: measured }, capture }).verdict.pass, true);
+    const forged = measured.map(r => ({ ...r, delta: 3, kit: r.v138 + 3 }));
+    assert.equal(probe({ testKey, entry: { rectDeltas: forged }, capture: { ...capture, rectDeltas: forged } }).verdict.pass, false);
+  }
   for (const changed of [[], rectDeltas.slice(0, 1), [...rectDeltas, rectDeltas[0]],
     [rectDeltas[0], { ...rectDeltas[1], delta: 2.3359376 }]]) {
     assert.equal(probe({ entry, capture: { rectDeltas: changed, facts } }).verdict.pass, false);
@@ -101,19 +109,37 @@ test("A136 projects the named child's stroke into device pixels after placement"
   assert.throws(() => svgBoxes({ ...args, selectors: ["missing"] }, env), /missing/);
 });
 
-test("A156 admits exact A124 dimensions only when both evidence sources agree", () => {
-  const rectDeltas = [
+const s2Rects = [
     { part: "edge", property: "x", v138: 96.24791717529297, kit: 295.70416259765625, delta: 199.45624542236328 },
     { part: "edge", property: "width", v138: 52.541664123535156, kit: 52.54168701171875, delta: 0.00002288818359375 },
     { part: "edge", property: "height", v138: 168.13336181640625, kit: 148.73333740234375, delta: -19.4000244140625 },
     { part: "endpointBody", property: "x", v138: 133.83541870117188, kit: 119.89167022705078, delta: -13.943748474121094 },
   ];
+const dimensions = s2Rects.slice(1, 3).map(({ delta, ...value }) => value);
+const dimensionAllow = state => dimensions.map(d => ({
+  ...d, ruling: "Analyst A124 dimension", state, width: 412, touch: false, scale: 2,
+}));
+const s2Facts = { valuesEqual: false, rectsEqual: false, rectDifferences: ["edge", "endpointBody"] };
+const badgeBox = { left: 0, top: 0, right: 4, bottom: 1, badge: true };
+
+test("A156 admits exact A124 dimensions only when both evidence sources agree", () => {
+  const rectDeltas = s2Rects;
   const differences = rectDeltas.slice(1, 3).map(({ delta, ...value }) => value);
   const allow = differences.map(d => ({ ...d, ruling: "Analyst A124 dimension" }));
   const facts = { valuesEqual: false, rectsEqual: false, rectDifferences: ["edge", "endpointBody"] };
   const capture = { differences, facts, rectDeltas };
   const entry = { rectDeltas };
-  assert.equal(probe({ allow, entry, capture }).verdict.pass, true);
+  assert.equal(probe({ allow, entry, capture }).verdict.pass, false);
+  for (const state of ["default", "edge-hot"]) {
+    const badge = state === "default";
+    const record = { kit: { svgBoxes: [badge ? badgeBox : box] }, v138: { svgBoxes: [badge ? badgeBox : box] } };
+    const args = { testKey: "j3graph/" + state + "/w412-dpr1-s2", allow: dimensionAllow(state),
+      entry: badge ? { ...entry, selectors: [], badge: "Review" } : entry,
+      kit: [0, 0, 0, 0], v138: [0, 0, 0, 0],
+      capture: { ...capture, state, record, profile: { ...profile, scale: 2 } } };
+    assert.equal(probe(args).verdict.pass, true);
+    assert.equal(probe({ ...args, allow: args.allow.slice(1) }).verdict.pass, false);
+  }
   assert.equal(probe({ allow: allow.slice(1), entry, capture }).verdict.pass, false);
   const altered = [{ ...differences[0], kit: 60 }, differences[1]];
   assert.equal(probe({ allow: altered.map(d => ({ ...d, ruling: "Analyst A124 dimension" })),
@@ -157,8 +183,10 @@ test("A162 badge changes have independent hard limits on two graph profiles only
   const record = { kit: { svgBoxes: [box, badge] }, v138: { svgBoxes: [box, badge] } };
   const check = (touch, kit, scale = 2) => probe({
     testKey: "j3graph/default/w412" + (touch ? "-touch" : "") + "-dpr1-s" + scale,
-    capture: { profile: { ...profile, scale, touch }, record }, kit, v138: [0, 0, 0, 0],
-    entry: { badge: touch ? "Working" : "Review", kit: touch ? cap : { count: 0, delta: 0 },
+    allow: touch ? [] : dimensionAllow("default"),
+    capture: { profile: { ...profile, scale, touch }, record,
+      ...(!touch && { differences: dimensions, rectDeltas: s2Rects, facts: s2Facts }) }, kit, v138: [0, 0, 0, 0],
+    entry: { rectDeltas: touch ? [] : s2Rects, badge: touch ? "Working" : "Review", kit: touch ? cap : { count: 0, delta: 0 },
       selectors: touch ? ["svg path"] : [], v138: { count: 0, delta: 0 } },
   });
   assert.equal(check(false, [1, 0, 0, 0]).verdict.pass, true);

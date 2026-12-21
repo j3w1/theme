@@ -73,6 +73,26 @@ function delta(a, b, i) {
   return max;
 }
 
+// A156 fixes the complete geometry for these four captures. A list row cannot
+// introduce new geometry or transfer an exception to another profile.
+const axis = (part, property, v138, kit) => ({ part, property, v138, kit, delta: kit - v138 });
+const s2 = [
+  axis("edge", "x", 96.24791717529297, 295.70416259765625),
+  axis("edge", "width", 52.541664123535156, 52.54168701171875),
+  axis("edge", "height", 168.13336181640625, 148.73333740234375),
+  axis("endpointBody", "x", 133.83541870117188, 119.89167022705078),
+];
+const geometry = new Map([
+  ["j3graph/default/w412-dpr1-s2", s2],
+  ["j3graph/edge-hot/w412-dpr1-s2", s2],
+  ["j3graph/edge-hot/w412-dpr1-s1", [
+    axis("edge", "x", 189.9140625, 192.25), axis("endpointBody", "x", 106.4140625, 108.75),
+  ]],
+  ["j3graph/edge-hot/w412-touch-dpr1-s1", [
+    axis("edge", "x", 187.9140625, 190.25), axis("endpointBody", "x", 104.4140625, 106.75),
+  ]],
+]);
+
 export function checkSvgAA(key, entry, c, pair, runnerClass, read = readFixture) {
   requireFact(typeof runnerClass === "string" && runnerClass.length > 0, "runner class missing");
   const { width, height, runs, reference, selectors, base, rectDeltas } = entry;
@@ -86,7 +106,7 @@ export function checkSvgAA(key, entry, c, pair, runnerClass, read = readFixture)
   requireFact(entry.badge === badge, "unapproved badge region");
   requireFact(Array.isArray(selectors) && (badge === "Review" ? !selectors.length : selectors.length) && selectors.every(s => typeof s === "string" && s.trim()),
     "missing child selectors");
-  requireFact(Array.isArray(rectDeltas) && isDeepStrictEqual(c.rectDeltas, rectDeltas) &&
+  requireFact(isDeepStrictEqual(rectDeltas, geometry.get(key) ?? []) && isDeepStrictEqual(c.rectDeltas, rectDeltas) &&
     isDeepStrictEqual(c.facts?.rectDifferences, [...new Set(rectDeltas.map(r => r.part))]) &&
     c.facts?.rectsEqual === !rectDeltas.length && c.facts.valuesEqual === !c.differences.length,
     "values or geometry differ from ruled base");
