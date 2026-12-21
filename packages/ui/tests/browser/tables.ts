@@ -85,6 +85,7 @@ const windowedSelected = ref<Array<string | number>>([]);
 const windowedSort = ref<J3TableSort | undefined>(undefined);
 const tallRows = windowedRows.slice(0, 201);
 const tallSort = ref<J3TableSort>();
+const editorQuery = ref("W-000");
 const measuredTable = ref<InstanceType<typeof J3DataTable> | null>(null);
 
 const wideStickyColumns: J3TableColumn[] = [
@@ -280,6 +281,14 @@ createApp(() =>
           cell: ({ value }: { value: unknown }) => value === "W-00001"
             ? h("div", { style: "height: 500px" }, [h("button", "Open order")])
             : String(value),
+        }),
+      ]),
+      h("div", { id: "datatable-editor-host" }, [
+        h("button", { onClick: () => { editorQuery.value = editorQuery.value ? "" : "W-000"; } }, "Toggle query"),
+        h(J3DataTable, {
+          columns: ["id"], rows: tallRows, selectRows: true, query: editorQuery.value, showNumbers: Boolean(editorQuery.value),
+        }, {
+          cell: ({ value }: { value: unknown }) => h("div", { contenteditable: "true" }, String(value)),
         }),
       ]),
       h("div", { id: "filterbar-host" }, [

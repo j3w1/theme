@@ -1218,6 +1218,191 @@ describe("J3DataTable row windowing (A57 pattern)", () => {
     }
   });
 
+  it.each([199, 200, 201])("follows a displaced fallback owner when growing from %i rows", async (count) => {
+    const rows = makeRows(count);
+    rows[0] = { supplier: "Original" };
+    const wrapper = mount(J3DataTable, {
+      attachTo: document.body,
+      props: { columns: ["supplier"], rows, selectRows: true },
+    });
+    try {
+      wrapper.get<HTMLButtonElement>("tbody button").element.focus();
+      await wrapper.setProps({ rows: [...rows, { id: 0, supplier: "New" }] });
+      await nextTick();
+      await nextTick();
+      const current = wrapper.get<HTMLButtonElement>("tbody button");
+      expect(document.activeElement === current.element).toBe(true);
+      expect(current.element.closest("tr")?.textContent).toContain("Original");
+      await current.trigger("click");
+      expect(wrapper.emitted("update:selected")).toEqual([[[1]]]);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("returns focus to the toolbar when a removed fallback owner's key is reused", async () => {
+    const rows = makeRows(200);
+    rows[0] = { supplier: "Original" };
+    const wrapper = mount(J3DataTable, {
+      attachTo: document.body,
+      props: { columns: ["supplier"], rows, selectRows: true },
+    });
+    try {
+      wrapper.get<HTMLButtonElement>("tbody button").element.focus();
+      await wrapper.setProps({ rows: [{ id: 0 }, ...rows.slice(1), { id: "extra" }] });
+      await nextTick();
+      expect(document.activeElement === wrapper.get(".j3-switch").element).toBe(true);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("keeps checkbox focus when hiding numbers while clearing a controlled query", async () => {
+    const wrapper = mount(J3DataTable, {
+      attachTo: document.body,
+      props: { columns: ["id"], rows: makeRows(201), selectRows: true, showNumbers: true, query: "ORD-000" },
+      slots: { cell: () => h("button", "Edit") },
+    });
+    try {
+      wrapper.get<HTMLButtonElement>("tbody .j3-checkbox-control").element.focus();
+      await wrapper.setProps({ query: "", showNumbers: false });
+      await nextTick();
+      expect(document.activeElement === wrapper.get("tbody .j3-checkbox-control").element).toBe(true);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("follows a slot action by column and control when columns and actions move", async () => {
+    const reverse = ref(false);
+    const wrapper = mount(J3DataTable, {
+      attachTo: document.body,
+      props: { columns: ["id", "supplier"], rows: makeRows(201) },
+      slots: { cell: ({ column }: { column: J3TableColumn }) => {
+        const actions = ["Open", "Edit"].map((label) => h("button", label + " " + tableColumnKey(column)));
+        return reverse.value ? actions.reverse() : actions;
+      } },
+    });
+    try {
+      wrapper.get<HTMLButtonElement>("tbody td button:last-child").element.focus();
+      reverse.value = true;
+      await wrapper.setProps({ columns: ["supplier", "id"], query: "ORD-000" });
+      await nextTick();
+      expect(document.activeElement?.textContent).toBe("Edit id");
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("focuses the row when the original column disappears instead of activating a different action", async () => {
+    const wrapper = mount(J3DataTable, {
+      attachTo: document.body,
+      props: { columns: ["id", "supplier"], rows: makeRows(201), query: "ORD-000", selectRows: true },
+      slots: { cell: () => h("button", "Edit") },
+    });
+    try {
+      wrapper.get<HTMLButtonElement>("tbody td:last-child button").element.focus();
+      await wrapper.setProps({ columns: ["id"], query: "" });
+      await nextTick();
+      expect(document.activeElement === wrapper.get("tbody tr").element).toBe(true);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("keeps the sorted header focused when the table changes shells and column order", async () => {
+    const wrapper = mount(J3DataTable, {
+      attachTo: document.body,
+      props: { columns: ["id", "supplier"], rows: makeRows(201), query: "ORD-000" },
+    });
+    try {
+      wrapper.get<HTMLButtonElement>("thead button").element.focus();
+      await wrapper.setProps({ columns: ["supplier", "id"], query: "", sort: { key: "id", direction: "desc" } });
+      await nextTick();
+      expect(document.activeElement === wrapper.get('th[aria-sort="descending"] button').element).toBe(true);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("moves between corresponding slot actions on keyboard navigation", async () => {
+    const wrapper = mountCells(() => [h("button", "Open"), h("button", "Edit")]);
+    try {
+      const edit = wrapper.get<HTMLButtonElement>("tbody button:last-child");
+      edit.element.focus();
+      await edit.trigger("keydown", { key: "End" });
+      await nextTick();
+      expect(document.activeElement?.textContent).toBe("Edit");
+      expect(document.activeElement?.closest("tr")?.dataset.rowIndex).toBe("9999");
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("retains the same inline filter and caret when column positions change across shells", async () => {
+    const columns = [{ key: "id", filter: true }, { key: "supplier", filter: true }];
+    const wrapper = mount(J3DataTable, {
+      attachTo: document.body,
+      props: { columns, rows: makeRows(201), filterable: true, filters: { id: "ORD" } },
+    });
+    try {
+      const input = wrapper.get<HTMLInputElement>("thead input").element;
+      input.focus();
+      input.setSelectionRange(1, 2);
+      await wrapper.setProps({ columns: [...columns].reverse(), query: "ORD-000" });
+      await nextTick();
+      const current = wrapper.get<HTMLInputElement>("thead th:last-child input").element;
+      expect(document.activeElement === current).toBe(true);
+      expect([current.selectionStart, current.selectionEnd]).toEqual([1, 2]);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("restores a contenteditable host without tabindex and leaves navigation to the editor", async () => {
+    const wrapper = mount(J3DataTable, {
+      attachTo: document.body,
+      props: { columns: ["id"], rows: makeRows(201), query: "ORD-000" },
+      slots: { cell: () => h("div", { contenteditable: "true" }, "Draft") },
+    });
+    try {
+      const editor = wrapper.get<HTMLElement>("tbody [contenteditable]");
+      editor.element.focus();
+      expect(document.activeElement === editor.element).toBe(true);
+      await wrapper.setProps({ query: "" });
+      await nextTick();
+      const current = wrapper.get<HTMLElement>("tbody [contenteditable]");
+      expect(document.activeElement === current.element).toBe(true);
+      const key = new KeyboardEvent("keydown", { key: "End", bubbles: true, cancelable: true });
+      current.element.dispatchEvent(key);
+      await nextTick();
+      expect(key.defaultPrevented).toBe(false);
+      expect(document.activeElement === current.element).toBe(true);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("keeps tracking a focused row through successive short results in the retained shell", async () => {
+    const wrapper = mount(J3DataTable, {
+      attachTo: document.body,
+      props: { columns: ["id"], rows: makeRows(201), selectRows: true, filterable: true },
+    });
+    try {
+      await wrapper.get(".j3-search-field input").setValue("ORD-000");
+      const first = wrapper.get<HTMLButtonElement>("tbody button").element;
+      first.focus();
+      await wrapper.setProps({ query: "ORD-00001" });
+      await nextTick();
+      expect(document.activeElement === first).toBe(true);
+      await wrapper.setProps({ query: "ORD-00002" });
+      await nextTick();
+      expect(document.activeElement === wrapper.get(".j3-switch").element).toBe(true);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
   it("restores the second slot action beyond the initial window and falls back when filtered out", async () => {
     const wrapper = mount(J3DataTable, {
       attachTo: document.body,

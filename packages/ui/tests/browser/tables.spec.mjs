@@ -588,6 +588,29 @@ test("J3DataTable keeps focus visible on controlled sort and plain slot destinat
   })).toBe(true);
 });
 
+test("J3DataTable restores editing hosts and checkboxes through controlled column shifts", verification({
+  component: "j3datatable",
+  category: "keyboard",
+  states: ["controlled-filter", "contenteditable", "row-selection"],
+  variants: ["datatable-windowed"],
+  note: "Chromium focus and native End handling across both shell changes. No screen reader verification.",
+}), async ({ page }) => {
+  const host = (await fixture(page)).locator("#datatable-editor-host");
+  const toggle = host.getByRole("button", { name: "Toggle query" });
+  const editor = host.locator('tbody [contenteditable="true"]').first();
+  await editor.focus();
+  await toggle.evaluate((el) => el.click());
+  await expect(host.locator("table")).toHaveAttribute("aria-rowcount", "202");
+  await expect(editor).toBeFocused();
+  await page.keyboard.press("End");
+  await expect(editor).toBeFocused();
+  const check = host.locator("tbody").getByRole("checkbox", { name: "W-00001", exact: true });
+  await check.focus();
+  await toggle.evaluate((el) => el.click());
+  await expect(host.locator("tbody tr")).toHaveCount(99);
+  await expect(check).toBeFocused();
+});
+
 test("J3DataTable measures tall slotted rows on desktop and stacked phones", verification({
   component: "j3datatable",
   category: "rendering",

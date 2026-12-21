@@ -59,6 +59,7 @@ interface IndexedTableRow {
   row: J3TableRow;
   key: J3TableRowKey;
   sourceIndex: number;
+  fallback?: boolean;
 }
 
 interface NormalizedWindowColumn {
@@ -305,7 +306,7 @@ function recomputeRowIdentity(): void {
     currentKeyByRow.set(raw, candidate);
     // Older controlled selections could contain NaN or infinities. Only a unique owner can claim one.
     if (typeof explicit === "number") legacyKeys.set(explicit, legacyKeys.has(explicit) ? undefined : candidate);
-    entries.push({ row, key: candidate, sourceIndex });
+    entries.push({ row, key: candidate, sourceIndex, fallback: true });
   }
 
   // Drop pending displacements once the owning row returns to its original key or is already selected directly.
@@ -694,18 +695,20 @@ function syncWindowMetrics(): void {
   if (oldTop !== newTop) setWindowTop(before.offset + newTop - oldTop);
 }
 
-function onWindowScroll(event: Event): void {
-  const view = windowScrollRef.value?.view;
-  if (view && event.target === view) scrollOffset.value = view.scrollTop;
-}
+watch(() => windowScrollRef.value?.view, (view, _, onCleanup) => {
+  if (!view) return;
+  const onScroll = () => { scrollOffset.value = view.scrollTop; };
+  view.addEventListener("scroll", onScroll, { passive: true });
+  onCleanup(() => view.removeEventListener("scroll", onScroll));
+}, { flush: "post" });
 
 function measure(): void {
   syncWindowMetrics();
   windowScrollRef.value?.measure();
 }
 
-const dataBodySelector = ":scope > .j3-data-table-table > .j3-scroll-area-viewport > .j3-scroll-area-content " +
-  "> .j3-table > tbody:not(.j3-table-column-set)";
+const tableSelector = ":scope > .j3-data-table-table > .j3-scroll-area-viewport > .j3-scroll-area-content > .j3-table";
+const dataBodySelector = `${tableSelector} > tbody:not(.j3-table-column-set)`;
 
 function scrollToIndex(index: number, align: J3VirtualListAlign = "start"): void {
   if (!visibleEntries.value.length) return;
@@ -760,76 +763,80 @@ function focusToolbar(): void {
   rootEl.value?.querySelector<HTMLElement>(":scope > .j3-data-table-toolbar > .j3-switch")?.focus();
 }
 
-// A keyed node can move during a controlled sort. Reveal its new logical row and restore
-// the same element if the browser blurred it during the move.
-watch([visibleEntries, useWindowShell], ([, shell], [previous, oldShell]) => {
-  if (shell !== oldShell) {
-    focusedRowKey.value = null;
-    restoreShellFocus(previous);
-    return;
-  }
-  const key = focusedRowKey.value;
-  if (key === null) return;
-  const active = document.activeElement;
-  const index = visibleIndexByKey.value.get(key);
-  if (index === undefined) focusedRowKey.value = null;
-  if (!(active instanceof HTMLElement) || !windowBodyRef.value?.contains(active)) return;
-  if (index !== undefined) setWindowTop(tableRowIndexOffset(index, "nearest", geometry()));
-  void nextTick(() => {
-    if (document.activeElement !== active && document.activeElement !== document.body) return;
-    if (index !== undefined && active.isConnected) {
-      scrollToIndex(index, "nearest");
-      active.focus({ preventScroll: true });
-      // scrollToIndex applies its measured alignment on the next tick, which can hide
-      // the top of a row taller than the viewport behind the sticky header.
-      void nextTick(() => {
-        if (document.activeElement === active) revealControl(active);
-      });
-    } else if (!active.isConnected) focusToolbar();
-  });
-});
+// Snapshot the logical columns alongside each rendered row order. A single parent
+// update can replace the shell, move selection or numbering and reorder data columns.
+const focusColumns = computed(() => [
+  ...(numbersState.value ? [null] : []),
+  ...(props.selectRows ? [SELECT_COLUMN_KEY] : []),
+  ...sourceColumns.value.map(tableColumnKey),
+]);
 
-// Crossing the threshold replaces the entire table. Read the outgoing DOM against
-// its old row order, then locate the same control in the replacement by stable key.
-function restoreShellFocus(previous: IndexedTableRow[]): void {
-  const active = document.activeElement;
-  if (!(active instanceof HTMLElement) || active.closest(".j3-data-table") !== rootEl.value) return;
-  const cell = active.closest<HTMLTableCellElement>(".j3-data-table-filters > th");
-  if (cell) {
-    const column = cell.cellIndex;
-    const selection = active instanceof HTMLInputElement
+function survivingIndex(previous: IndexedTableRow): number {
+  // A fallback belongs only to its source object. An explicit ID can also survive
+  // an immutable refresh, but must never match a newly allocated fallback.
+  const ownerKey = rowIdentity.value.currentKeyByRow.get(toRaw(previous.row));
+  if (ownerKey === undefined && previous.fallback) return -1;
+  const key = ownerKey ?? previous.key;
+  const index = shouldWindow.value
+    ? visibleIndexByKey.value.get(key) ?? -1
+    : visibleEntries.value.findIndex((entry) => entry.key === key);
+  return ownerKey === undefined && visibleEntries.value[index]?.fallback ? -1 : index;
+}
+
+watch([visibleEntries, useWindowShell, focusColumns], ([, shell, columns], [previous, oldShell, oldColumns]) => {
+  if (shell !== oldShell) focusedRowKey.value = null;
+  const root = rootEl.value;
+  if (!root) return;
+  const active = root.ownerDocument.activeElement;
+  if (!(active instanceof HTMLElement) || active.closest(".j3-data-table") !== root) return;
+  const row = active.closest("tr");
+  if (!row || row.closest("table") !== root.querySelector(tableSelector)) return;
+  const cell = active.closest<HTMLTableCellElement>("th, td");
+  const column = cell && oldColumns[cell.cellIndex];
+  const cellIndex = column == null ? -1 : columns.indexOf(column);
+  const canRestore = () => document.activeElement === active || document.activeElement === document.body;
+  if (row.parentElement?.tagName === "THEAD") {
+    const filter = row.classList.contains("j3-data-table-filters");
+    const selector = filter ? ".j3-data-table-filters" : ":first-child";
+    const selection = active instanceof HTMLInputElement && active.selectionStart !== null
       ? [active.selectionStart, active.selectionEnd, active.selectionDirection ?? undefined] as const
       : null;
+    const findControl = captureControl(row, active, cellIndex, false);
     void nextTick(() => {
-      if (document.activeElement !== document.body) return;
-      const control = rootEl.value?.querySelector<HTMLElement>(
-        `:scope > .j3-data-table-table .j3-data-table-filters > th:nth-child(${column + 1}) :is(input, .j3-select-trigger)`,
-      );
-      control?.focus();
+      if (!canRestore() || active.isConnected) return;
+      const header = root.querySelector<HTMLTableRowElement>(`${tableSelector} > thead > tr${selector}`);
+      const control = header && findControl(header);
+      if (!control) return focusToolbar();
+      control.focus();
       if (selection && control instanceof HTMLInputElement) control.setSelectionRange(...selection);
     });
     return;
   }
-  const row = active.closest("tr");
-  if (!row || row.parentElement !== rootEl.value?.querySelector(dataBodySelector)) return;
-  const key = previous[Number(row.dataset.rowIndex ?? row.sectionRowIndex)]?.key;
-  const index = visibleEntries.value.findIndex((entry) => entry.key === key);
-  const cellIndex = active.closest("td")?.cellIndex ?? -1;
-  const ordinal = rowControls(row).filter((el) => el.closest("td")?.cellIndex === cellIndex).indexOf(active);
+  if (row.parentElement !== root.querySelector(dataBodySelector)) return;
+  const entry = previous[Number(row.dataset.rowIndex ?? row.sectionRowIndex)];
+  if (!entry) return;
+  const index = survivingIndex(entry);
+  const findControl = captureControl(row, active, cellIndex, column !== SELECT_COLUMN_KEY);
+  focusedRowKey.value = shell && index >= 0 ? visibleEntries.value[index]!.key : null;
+  if (index >= 0 && shouldWindow.value && oldShell) {
+    setWindowTop(tableRowIndexOffset(index, "nearest", geometry()));
+  }
   void nextTick(() => {
-    if (document.activeElement !== document.body) return;
+    if (!canRestore()) return;
     if (index < 0) return focusToolbar();
-    // Restore immediately when the replacement already contains the row. Otherwise
-    // scroll the window first and wait for Vue to mount the destination controls.
-    if (!shouldWindow.value || windowBodyRef.value?.querySelector(`:scope > tr[data-row-index="${index}"]`)) {
-      return focusRowControl(index, cellIndex, ordinal);
-    }
+    const restore = () => {
+      if (canRestore()) focusRowControl(index, findControl);
+    };
+    if (!shouldWindow.value) return restore();
+    // Scrolling may need a render before an offscreen destination can take focus.
     scrollToIndex(index, "nearest");
-    void nextTick(() => {
-      if (document.activeElement === document.body) focusRowControl(index, cellIndex, ordinal);
-    });
+    if (windowBodyRef.value?.querySelector(`:scope > tr[data-row-index="${index}"]:not(.j3-data-table-row--pinned)`)) {
+      restore();
+    } else {
+      void nextTick(restore);
+    }
   });
-}
+});
 
 onMounted(() => {
   if (typeof window !== "undefined" && typeof window.matchMedia === "function") {
@@ -894,6 +901,10 @@ const windowDataFillAttr = computed(() =>
 );
 
 const columnSetEntries = computed<readonly J3TableRow[]>(() => props.columnSet ?? []);
+
+function dataAttrs(attrs: Record<string, string | undefined>): Record<string, string | undefined> {
+  return attrs;
+}
 
 function windowColCellIndex(colIndex: number): number {
   return (numbersState.value ? 1 : 0) + colIndex;
@@ -1045,11 +1056,30 @@ function findNextNavigableRow(startIndex: number, step: 1 | -1, skipDisabled: bo
 
 function rowControls(tr: HTMLTableRowElement): HTMLElement[] {
   return Array.from(tr.querySelectorAll<HTMLElement>(
-    'button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])',
-  )).filter((el) => el.closest("tr") === tr && el.closest(".j3-data-table") === rootEl.value);
+    'button, a[href], input:not([type="hidden"]), select, textarea, summary, [tabindex]:not([tabindex="-1"]), ' +
+    '[contenteditable=""], [contenteditable="true" i], [contenteditable="plaintext-only" i]',
+  )).filter((el) => !el.matches(":disabled") && el.closest("tr") === tr && el.closest(".j3-data-table") === rootEl.value);
 }
 
-function focusRowControl(targetIdx: number, cellIndex: number, ordinal = 0): void {
+// Match within the logical cell, including repeated actions. Only data-slot
+// actions use their label as identity: sort arrows and checkbox IDs can change.
+function captureControl(row: HTMLTableRowElement, active: HTMLElement, cellIndex: number, slot: boolean) {
+  const identity = (el: HTMLElement) => slot && (
+    el.getAttribute("aria-label") ?? el.getAttribute("name") ?? (el.id ||
+      (el.matches("button, a[href]") ? el.textContent : null))
+  );
+  const label = identity(active);
+  const role = active.getAttribute("role");
+  const type = active.getAttribute("type");
+  const matches = (el: HTMLElement) => el.tagName === active.tagName && el.getAttribute("role") === role &&
+    el.getAttribute("type") === type && identity(el) === label;
+  const cell = active.closest("td, th");
+  const ordinal = rowControls(row).filter((el) => el.closest("td, th") === cell && matches(el)).indexOf(active);
+  return (target: HTMLTableRowElement) => rowControls(target)
+    .filter((el) => el.closest("td, th") === target.cells[cellIndex] && matches(el))[ordinal];
+}
+
+function focusRowControl(targetIdx: number, findControl: (tr: HTMLTableRowElement) => HTMLElement | undefined): void {
   const tr = windowBodyRef.value
     ? bodyRows().find((row) => row.dataset.rowIndex === String(targetIdx))
     : rootEl.value?.querySelectorAll<HTMLTableRowElement>(`${dataBodySelector} > tr`)[targetIdx];
@@ -1057,16 +1087,20 @@ function focusRowControl(targetIdx: number, cellIndex: number, ordinal = 0): voi
     focusToolbar();
     return;
   }
-  const controls = rowControls(tr);
-  const control = ordinal < 0 ? undefined :
-    controls.filter((el) => el.closest("td")?.cellIndex === cellIndex)[ordinal] ?? controls[0];
+  const control = findControl(tr);
   control?.focus({ preventScroll: shouldWindow.value });
-  if (!tr.contains(document.activeElement)) {
+  if (!control || document.activeElement !== control) {
     tr.tabIndex = -1;
     tr.focus({ preventScroll: shouldWindow.value });
   }
   if (!tr.contains(document.activeElement)) focusToolbar();
-  else if (control && document.activeElement === control) revealControl(control);
+  else if (control && document.activeElement === control) {
+    revealControl(control);
+    // Measured alignment can hide the top of a tall row behind the sticky header.
+    void nextTick(() => {
+      if (document.activeElement === control) revealControl(control);
+    });
+  }
 }
 
 // A single stacked record can be taller than the viewport. Keep its focused control
@@ -1148,10 +1182,16 @@ function onBodyKeydown(event: KeyboardEvent): void {
   event.preventDefault();
   const td = target.closest<HTMLTableCellElement>("td");
   const cellIndex = td ? td.cellIndex : -1;
+  const findControl = captureControl(tr, target, cellIndex, !isCheckbox);
+  const destination = visibleEntries.value[targetIdx]!;
   // Only focusin changes the pin. Keep the originating row alive until focus actually moves.
   scrollToIndex(targetIdx, align);
   void nextTick(() => {
-    if (document.activeElement === target) focusRowControl(targetIdx, cellIndex);
+    if (document.activeElement !== target || visibleEntries.value[targetIdx] !== destination) return;
+    focusRowControl(targetIdx, (row) => {
+      const controls = rowControls(row);
+      return findControl(row) ?? controls.find((el) => el.closest("td")?.cellIndex === cellIndex) ?? controls[0];
+    });
   });
 }
 
@@ -1379,13 +1419,11 @@ defineExpose<J3DataTableMethods>({ measure, scrollToIndex });
       :label="label || 'Table'"
       :selectable="resolvedSelectable"
       :style="windowStyle"
-      @scroll.capture.passive="onWindowScroll"
     >
       <table
         v-table-rules
         :class="['j3-table', 'j3-data-table-windowed', { 'j3-table--stack': stack }]"
-        :data-fill="windowDataFillAttr"
-        :data-zebra="windowZebra ? 'true' : undefined"
+        v-bind="dataAttrs({ 'data-fill': windowDataFillAttr, 'data-zebra': windowZebra ? 'true' : undefined })"
         :aria-label="label || 'Data'"
         :aria-rowcount="shouldWindow ? headerRowCount + Math.max(1, visibleEntries.length) : undefined"
         :data-j3-selectable="String(resolvedSelectable)"
@@ -1396,7 +1434,7 @@ defineExpose<J3DataTableMethods>({ measure, scrollToIndex });
               v-if="numbersState"
               scope="col"
               class="j3-table-numeric"
-              :data-flexible="isWindowFillCell(0) ? '' : undefined"
+              v-bind="dataAttrs({ 'data-flexible': isWindowFillCell(0) ? '' : undefined })"
             >#</th>
             <th
               v-for="(col, colIdx) in windowedColumns"
@@ -1405,7 +1443,7 @@ defineExpose<J3DataTableMethods>({ measure, scrollToIndex });
               :style="col.widthStyle"
               :aria-sort="col.ariaSort"
               :class="{ 'j3-table-numeric': col.numeric }"
-              :data-flexible="isWindowFillCell(windowColCellIndex(colIdx)) ? '' : undefined"
+              v-bind="dataAttrs({ 'data-flexible': isWindowFillCell(windowColCellIndex(colIdx)) ? '' : undefined })"
             >
               <HeaderContent :column="col.raw" />
             </th>
@@ -1427,7 +1465,7 @@ defineExpose<J3DataTableMethods>({ measure, scrollToIndex });
             >
               <td
                 :colspan="totalTableColumns"
-                data-flexible=""
+                v-bind="dataAttrs({ 'data-flexible': '' })"
                 :style="{ height: `${windowState.topSpacer}px` }"
               />
             </tr>
@@ -1442,7 +1480,7 @@ defineExpose<J3DataTableMethods>({ measure, scrollToIndex });
                   'j3-data-table-row--pinned': item.pinned,
                 },
               ]"
-              :data-row-index="item.logicalIndex"
+              v-bind="dataAttrs({ 'data-row-index': String(item.logicalIndex) })"
               :aria-rowindex="shouldWindow ? headerRowCount + item.logicalIndex + 1 : undefined"
               :tabindex="shouldWindow ? -1 : undefined"
               :aria-selected="selectRows && activeSelectedSet.has(item.entry.key) ? 'true' : undefined"
@@ -1451,14 +1489,16 @@ defineExpose<J3DataTableMethods>({ measure, scrollToIndex });
               <td
                 v-if="numbersState"
                 class="j3-table-numeric"
-                :data-flexible="isWindowFillCell(0) ? '' : undefined"
+                v-bind="dataAttrs({ 'data-flexible': isWindowFillCell(0) ? '' : undefined })"
               >{{ numberText(item.logicalIndex + 1) }}</td>
               <td
                 v-for="(col, colIdx) in windowedColumns"
                 :key="`${col.key}-${colIdx}`"
                 :class="{ 'j3-table-numeric': col.numeric }"
-                :data-column="col.key === SELECT_COLUMN_KEY ? 'Select' : col.label"
-                :data-flexible="isWindowFillCell(windowColCellIndex(colIdx)) ? '' : undefined"
+                v-bind="dataAttrs({
+                  'data-column': col.key === SELECT_COLUMN_KEY ? 'Select' : col.label,
+                  'data-flexible': isWindowFillCell(windowColCellIndex(colIdx)) ? '' : undefined,
+                })"
               >
                 <CellContent
                   :row="item.entry.row"
@@ -1477,13 +1517,13 @@ defineExpose<J3DataTableMethods>({ measure, scrollToIndex });
             >
               <td
                 :colspan="totalTableColumns"
-                data-flexible=""
+                v-bind="dataAttrs({ 'data-flexible': '' })"
                 :style="{ height: `${windowState.bottomSpacer}px` }"
               />
             </tr>
           </template>
           <tr v-else class="j3-table-empty-row" :aria-rowindex="shouldWindow ? headerRowCount + 1 : undefined">
-            <td :colspan="totalTableColumns" data-flexible="">
+            <td :colspan="totalTableColumns" v-bind="dataAttrs({ 'data-flexible': '' })">
               <slot name="empty">{{ empty ?? "No matching rows" }}</slot>
             </td>
           </tr>
@@ -1498,13 +1538,13 @@ defineExpose<J3DataTableMethods>({ measure, scrollToIndex });
             <td
               v-if="numbersState"
               class="j3-table-numeric"
-              :data-flexible="isWindowFillCell(0) ? '' : undefined"
+              v-bind="dataAttrs({ 'data-flexible': isWindowFillCell(0) ? '' : undefined })"
             >{{ numberText(rowIdx + 1) }}</td>
             <td
               v-for="(col, colIdx) in windowedColumns"
               :key="`colset-${col.key}-${colIdx}`"
               :class="{ 'j3-table-numeric': col.numeric }"
-              :data-flexible="isWindowFillCell(windowColCellIndex(colIdx)) ? '' : undefined"
+              v-bind="dataAttrs({ 'data-flexible': isWindowFillCell(windowColCellIndex(colIdx)) ? '' : undefined })"
             >
               <template v-if="col.key === SELECT_COLUMN_KEY" />
               <J3Money
