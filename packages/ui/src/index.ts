@@ -110,6 +110,8 @@ import J3FilterBar from "./components/J3FilterBar.vue";
 import J3FxRate from "./components/J3FxRate.vue";
 import J3FxConverter from "./components/J3FxConverter.vue";
 import J3TimeRange from "./components/J3TimeRange.vue";
+import J3Ledger from "./components/J3Ledger.vue";
+import J3Reconcile from "./components/J3Reconcile.vue";
 // C5 components: imports (C5 coordinator).
 import J3PlatformMark from "./components/J3PlatformMark.vue";
 import { ensureBrandRenderer, installAppMarksStore, registerMarks } from "./icons/brands";
@@ -351,6 +353,10 @@ export type {
   J3TimeRangeProps,
   J3TimeRangeSlots,
 } from "./components/J3TimeRange.vue";
+export { J3Ledger };
+export type { J3LedgerEvents, J3LedgerItem, J3LedgerProps, J3LedgerStatus } from "./components/J3Ledger.vue";
+export { J3Reconcile };
+export type { J3ReconcileEvents, J3ReconcileProps, J3ReconcileRecord, J3ReconcileState } from "./components/J3Reconcile.vue";
 // C5 components: one export statement each, with its types (C5 coordinator).
 export { J3PlatformMark, registerMarks };
 export type { J3MarkInput, J3PlatformMarkProps } from "./components/J3PlatformMark.vue";
@@ -558,6 +564,8 @@ export const components: {
   readonly J3FxRate: typeof J3FxRate;
   readonly J3FxConverter: typeof J3FxConverter;
   readonly J3TimeRange: typeof J3TimeRange;
+  readonly J3Ledger: typeof J3Ledger;
+  readonly J3Reconcile: typeof J3Reconcile;
   // C5 components (C5 coordinator).
   readonly J3PlatformMark: typeof J3PlatformMark;
   readonly J3BarcodeLabel: typeof J3BarcodeLabel;
@@ -665,6 +673,8 @@ export const components: {
   J3FxRate,
   J3FxConverter,
   J3TimeRange,
+  J3Ledger,
+  J3Reconcile,
   // C5 components (C5 coordinator).
   J3PlatformMark,
   J3BarcodeLabel,
@@ -797,6 +807,8 @@ declare module "vue" {
     J3FxRate: typeof J3FxRate;
     J3FxConverter: typeof J3FxConverter;
     J3TimeRange: typeof J3TimeRange;
+    J3Ledger: typeof J3Ledger;
+    J3Reconcile: typeof J3Reconcile;
     // C5 components (C5 coordinator).
     J3PlatformMark: typeof J3PlatformMark;
     J3BarcodeLabel: typeof J3BarcodeLabel;
