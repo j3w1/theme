@@ -44,6 +44,23 @@ app.use(J3w1UI, {
 });
 ```
 
+## Session privacy before hydration
+
+When browser session privacy is active, set `data-j3-privacy="1"` on the
+document element before first paint. Mark sensitive text and the elements that
+own sensitive ARIA labels with `j3-private-until-hydrated`. The shared
+stylesheet hides marked elements from display and the accessibility tree while
+reserving their space. Set `data-j3-hydrated="1"` on each marked element when
+the owning component has applied its resolved privacy state.
+
+The CSS guard only affects display and accessibility. To mask `J3Money`
+amounts in server-rendered markup, provide `J3_PRIVACY_KEY` with a
+request-scoped `ref(true)` and use the same value for client hydration.
+Sensitive fields outside `J3Money` amounts need their own masking, including
+record details such as titles and references in `J3Reconcile`.
+For generic fields, omit or replace sensitive text and ARIA labels during
+server rendering and the initial client render using the same privacy state.
+
 ## Public API metadata
 
 Add a typed record in `src/metadata/` when adding a public component. Share
