@@ -14,5 +14,9 @@
     .j3-filter-bar {
       overflow-wrap: anywhere;
     }
+
+    .j3-filter-bar > .j3-tabs {
+      width: auto;
+    }
   }
 }

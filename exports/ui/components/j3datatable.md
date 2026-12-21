@@ -148,7 +148,6 @@ Import from `@j3w1/ui`.
 - `--v5-size-space-6`
 - `--v5-size-space-8`
 - `--v5-state-disabled-opacity`
-- `--v5-type-font-panel`
 - `--v5-type-font-ui`
 - `--v5-type-leading-ui`
 

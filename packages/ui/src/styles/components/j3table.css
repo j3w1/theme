@@ -178,7 +178,7 @@
   }
 
   .j3-table .j3-money {
-    font-size: var(--v5-type-font-panel);
+    font-size: calc(0.923077rem * 0.8125);
   }
 
   .j3-table td > .j3-status {
@@ -224,7 +224,7 @@
   }
 
   /* Synchronized two-row table skeleton (A17 D-057, A25 G). */
-  .j3-table.j3-table--skeleton {
+  .j3-table--skeleton {
     display: grid;
     grid-template-columns: repeat(var(--_j3-table-cols, 4), 1fr);
     gap: var(--v5-size-space-12) var(--v5-size-space-16);
@@ -235,7 +235,7 @@
     animation: j3-skeleton-sweep 2s linear infinite;
   }
 
-  .j3-table.j3-table--skeleton > .j3-table-skeleton-cell {
+  .j3-table--skeleton > .j3-table-skeleton-cell {
     display: block;
     height: 10px;
     border-radius: 999px;
@@ -248,20 +248,20 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .j3-table.j3-table--skeleton {
+    .j3-table--skeleton {
       animation: none !important;
     }
 
-    .j3-table.j3-table--skeleton > .j3-table-skeleton-cell {
+    .j3-table--skeleton > .j3-table-skeleton-cell {
       background-image: none;
     }
   }
 
-  :where(.j3-provider[data-j3-motion="reduce"]) .j3-table.j3-table--skeleton {
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-table--skeleton {
     animation: none !important;
   }
 
-  :where(.j3-provider[data-j3-motion="reduce"]) .j3-table.j3-table--skeleton > .j3-table-skeleton-cell {
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-table--skeleton > .j3-table-skeleton-cell {
     background-image: none;
   }
 

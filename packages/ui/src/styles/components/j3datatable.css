@@ -19,6 +19,17 @@
     max-width: 100%;
   }
 
+  /* Component-scoped 12 / 18 px table typography matching v1.38 html:794 and html:3340 (Analyst A113). */
+  .j3-data-table .j3-table {
+    font-size: calc(0.923077rem * 0.8125);
+    line-height: calc(1.384615rem * 0.8125);
+  }
+
+  .j3-data-table .j3-table th {
+    font-size: inherit;
+    line-height: inherit;
+  }
+
   .j3-data-table > .j3-data-table-toolbar {
     display: flex;
     align-items: center;
@@ -44,10 +55,9 @@
     }
   }
 
-  /* Interactive row hover (v5 hover role; disabled rows never lift per A31). */
+  /* Interactive row hover (v5 hover role on cells matching v1.38 html:1257; disabled rows never lift per A31). */
   @media (hover: hover) {
-    .j3-data-table .j3-table tbody:not(.j3-table-column-set) > tr:not([aria-disabled="true"]):not([aria-selected="true"]):not(.j3-table-empty-row):hover,
-    .j3-data-table .j3-table tbody:not(.j3-table-column-set) > tr:not([aria-disabled="true"]):not([aria-selected="true"]):not(.j3-table-empty-row):hover > td:first-child {
+    .j3-data-table .j3-table tbody:not(.j3-table-column-set) > tr:not([aria-disabled="true"]):not([aria-selected="true"]):not(.j3-table-empty-row):hover > td {
       background-color: var(--color-v5-hover);
     }
   }
@@ -171,7 +181,7 @@
     border-radius: 0;
     padding: 0 var(--v5-size-space-6);
     color: var(--color-v5-text);
-    font-size: var(--v5-type-font-panel);
+    font-size: calc(0.923077rem * 0.8125);
     font-weight: 400;
     line-height: calc(1.692308rem * 0.8125);
   }
@@ -190,7 +200,7 @@
     gap: 0;
     padding-inline: 0;
     flex-wrap: wrap;
-    font-size: var(--v5-type-font-panel);
+    font-size: calc(0.923077rem * 0.8125);
   }
 
   .j3-data-table .j3-data-table-page-gap {

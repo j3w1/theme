@@ -14,7 +14,7 @@ import { ref } from "vue";
 import { J3FilterBar } from "@j3w1/ui";
 
 const query = ref("");
-const active = ref<string | number>("All");
+const active = ref<string | number | undefined>("All");
 const filters = ["All", "Open", "Failed"];
 </script>
 

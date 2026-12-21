@@ -108,10 +108,24 @@ createApp(() =>
           ],
         }),
       ]),
+      h("div", { id: "table-empty-host" }, [
+        h(J3Table, {
+          label: "Empty orders",
+          columns: [
+            { key: "label", label: "Order" },
+            { key: "count", label: "Qty", numeric: true },
+          ],
+          rows: [],
+          empty: "No rows to display.",
+        }),
+      ]),
       h("div", { id: "table-skeleton-host" }, [
         h(J3Table, {
           label: "Loading orders",
-          columns: dtColumns,
+          columns: [
+            { key: "label", label: "Order" },
+            { key: "count", label: "Qty", numeric: true },
+          ],
           loading: true,
         }),
       ]),

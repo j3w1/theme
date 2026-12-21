@@ -100,6 +100,10 @@ const skeletonCells = computed(() => {
 });
 const skeletonLabel = computed(() => `${props.label ? `${props.label}: ` : ""}loading rows`);
 
+function dataAttrs(attrs: Record<string, string | undefined>): Record<string, string | undefined> {
+  return attrs;
+}
+
 function colCellIndex(colIndex: number): number {
   return (props.showNumbers ? 1 : 0) + colIndex;
 }
@@ -128,7 +132,7 @@ function resolveCurrency(col: NormalizedColumn, row: J3TableRow): string {
 <template>
   <div
     v-if="loading"
-    class="j3-table j3-table--skeleton j3-table-skeleton"
+    class="j3-table--skeleton j3-table-skeleton"
     role="status"
     :aria-label="skeletonLabel"
     :style="{ '--_j3-table-cols': String(skeletonCols) }"
@@ -163,7 +167,7 @@ function resolveCurrency(col: NormalizedColumn, row: J3TableRow): string {
     <table
       v-table-rules
       :class="['j3-table', { 'j3-table--stack': stack }]"
-      :data-fill="dataFillAttr"
+      v-bind="dataAttrs({ 'data-fill': dataFillAttr })"
       :aria-label="label || 'Data'"
       :data-j3-selectable="String(resolvedSelectable)"
     >
@@ -175,7 +179,7 @@ function resolveCurrency(col: NormalizedColumn, row: J3TableRow): string {
               v-if="showNumbers"
               scope="col"
               class="j3-table-numeric"
-              :data-flexible="isFillCell(0) ? '' : undefined"
+              v-bind="dataAttrs({ 'data-flexible': isFillCell(0) ? '' : undefined })"
             >#</th>
             <th
               v-for="(col, colIdx) in colEntries"
@@ -184,7 +188,7 @@ function resolveCurrency(col: NormalizedColumn, row: J3TableRow): string {
               :style="col.widthStyle"
               :aria-sort="col.ariaSort"
               :class="{ 'j3-table-numeric': col.numeric }"
-              :data-flexible="isFillCell(colCellIndex(colIdx)) ? '' : undefined"
+              v-bind="dataAttrs({ 'data-flexible': isFillCell(colCellIndex(colIdx)) ? '' : undefined })"
             >
               <slot name="header" :column="col.raw">{{ col.label }}</slot>
             </th>
@@ -204,14 +208,16 @@ function resolveCurrency(col: NormalizedColumn, row: J3TableRow): string {
                 <td
                   v-if="showNumbers"
                   class="j3-table-numeric"
-                  :data-flexible="isFillCell(0) ? '' : undefined"
+                  v-bind="dataAttrs({ 'data-flexible': isFillCell(0) ? '' : undefined })"
                 >{{ numberText(rowIdx + 1) }}</td>
                 <td
                   v-for="(col, colIdx) in colEntries"
                   :key="`${col.key}-${colIdx}`"
                   :class="{ 'j3-table-numeric': col.numeric }"
-                  :data-column="col.key === SELECT_COLUMN_KEY ? 'Select' : col.label"
-                  :data-flexible="isFillCell(colCellIndex(colIdx)) ? '' : undefined"
+                  v-bind="dataAttrs({
+                    'data-column': col.key === SELECT_COLUMN_KEY ? 'Select' : col.label,
+                    'data-flexible': isFillCell(colCellIndex(colIdx)) ? '' : undefined,
+                  })"
                 >
                   <slot
                     v-if="slots.cell"
@@ -235,7 +241,7 @@ function resolveCurrency(col: NormalizedColumn, row: J3TableRow): string {
             </tr>
           </template>
           <tr v-else class="j3-table-empty-row">
-            <td :colspan="totalColumns" data-flexible="">
+            <td :colspan="totalColumns" v-bind="dataAttrs({ 'data-flexible': '' })">
               <slot name="empty">{{ empty ?? "No matching rows" }}</slot>
             </td>
           </tr>
@@ -250,13 +256,13 @@ function resolveCurrency(col: NormalizedColumn, row: J3TableRow): string {
             <td
               v-if="showNumbers"
               class="j3-table-numeric"
-              :data-flexible="isFillCell(0) ? '' : undefined"
+              v-bind="dataAttrs({ 'data-flexible': isFillCell(0) ? '' : undefined })"
             >{{ numberText(rowIdx + 1) }}</td>
             <td
               v-for="(col, colIdx) in colEntries"
               :key="`colset-${col.key}-${colIdx}`"
               :class="{ 'j3-table-numeric': col.numeric }"
-              :data-flexible="isFillCell(colCellIndex(colIdx)) ? '' : undefined"
+              v-bind="dataAttrs({ 'data-flexible': isFillCell(colCellIndex(colIdx)) ? '' : undefined })"
             >
               <template v-if="col.key === SELECT_COLUMN_KEY" />
               <J3Money

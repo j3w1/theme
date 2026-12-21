@@ -156,11 +156,11 @@ describe("J3Table", () => {
     const moneys = wrapper.findAll(".j3-money");
     expect(moneys).toHaveLength(6);
     // Neutral kinds keep neutral styling (never tinted in/out) even when direction is present.
-    expect(moneys[0]!.classes()).toContain("j3-money--neutral");
-    expect(moneys[1]!.classes()).toContain("j3-money--neutral");
-    expect(moneys[2]!.classes()).toContain("j3-money--neutral");
-    expect(moneys[3]!.classes()).toContain("j3-money--neutral");
-    expect(moneys[4]!.classes()).toContain("j3-money--in");
+    expect(moneys[0]!.attributes("data-money")).toBe("neutral");
+    expect(moneys[1]!.attributes("data-money")).toBe("neutral");
+    expect(moneys[2]!.attributes("data-money")).toBe("neutral");
+    expect(moneys[3]!.attributes("data-money")).toBe("neutral");
+    expect(moneys[4]!.attributes("data-money")).toBe("in");
     expect(moneys[5]!.attributes("aria-disabled")).toBe("true");
     expect(wrapper.findAll("tbody tr")[5]!.attributes("aria-disabled")).toBe("true");
   });

@@ -106,7 +106,6 @@ Import from `@j3w1/ui`.
 - `--v5-state-disabled-opacity`
 - `--v5-type-font-caption`
 - `--v5-type-font-lead`
-- `--v5-type-font-panel`
 
 ## Related
 

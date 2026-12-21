@@ -46,7 +46,7 @@ test("J3Table, J3DataTable and J3FilterBar match v1.38 final cascade tokens, zeb
   const staticTable = root.locator("#table-static-host table.j3-table");
   expect(await styleOf(staticTable, ["font-size", "line-height", "color", "border-collapse"])).toEqual({
     "font-size": "11.5px",
-    "line-height": "18px",
+    "line-height": "17.25px",
     color: text,
     "border-collapse": "separate",
   });
@@ -66,21 +66,73 @@ test("J3Table, J3DataTable and J3FilterBar match v1.38 final cascade tokens, zeb
   await expect(zebraTable.locator("tbody > tr").nth(1)).toHaveCSS("background-color", zebra);
   await expect(zebraTable.locator("tbody > tr").nth(1).locator("td").first()).toHaveCSS("background-color", zebra);
 
-  // J3Table skeleton renders synchronized status container with rounded bars.
+  // J3Table empty and loading skeleton match v1.38 computed values directly (Analyst A113 / A47.2 / A53 route;
+  // v1.38 #examples .table-states sits inside a 240 px docs grid with sibling cross-stretch).
+  const line = await resolvedColor(page, "var(--color-v5-line)");
+  const skeletonFill = await resolvedColor(page, "var(--color-v5-skeleton)");
+  const emptyTable = root.locator("#table-empty-host table.j3-table");
+  await expect(emptyTable.locator("tbody td")).toHaveText("No rows to display.");
+  expect(await styleOf(emptyTable.locator("tbody td"), ["padding-top", "padding-right", "padding-bottom", "padding-left", "font-size", "line-height", "color"])).toEqual({
+    "padding-top": "6px",
+    "padding-right": "12px",
+    "padding-bottom": "6px",
+    "padding-left": "12px",
+    "font-size": "11.5px",
+    "line-height": "17.25px",
+    color: text,
+  });
+
   const skeleton = root.locator("#table-skeleton-host .j3-table-skeleton");
   await expect(skeleton).toHaveAttribute("role", "status");
-  await expect(skeleton.locator(".j3-table-skeleton-cell").first()).toHaveCSS("height", "10px");
+  expect(await styleOf(skeleton, [
+    "display",
+    "padding-top",
+    "padding-right",
+    "padding-bottom",
+    "padding-left",
+    "row-gap",
+    "column-gap",
+    "border-top-width",
+    "border-top-style",
+    "border-top-color",
+    "font-size",
+  ])).toEqual({
+    display: "grid",
+    "padding-top": "10px",
+    "padding-right": "12px",
+    "padding-bottom": "10px",
+    "padding-left": "12px",
+    "row-gap": "12px",
+    "column-gap": "16px",
+    "border-top-width": "1px",
+    "border-top-style": "solid",
+    "border-top-color": line,
+    "font-size": "13px",
+  });
+  await expect(skeleton.locator(".j3-table-skeleton-cell")).toHaveCount(8);
+  expect(await styleOf(skeleton.locator(".j3-table-skeleton-cell").first(), ["height", "border-top-left-radius", "background-color"])).toEqual({
+    height: "10px",
+    "border-top-left-radius": "999px",
+    "background-color": skeletonFill,
+  });
 
-  // J3DataTable selected row fill, interactive hover fill, and A31 disabled row keeping rest look under pointer.
+  // J3DataTable inner table keeps component-scoped 12 / 18 px typography (v1.38 html:794, Analyst A113),
+  // selected row fill, interactive td hover fill, and A31 disabled row keeping rest look under pointer.
+  const dtTable = root.locator("#datatable-main-host table.j3-table");
+  expect(await styleOf(dtTable, ["font-size", "line-height"])).toEqual({
+    "font-size": "12px",
+    "line-height": "18px",
+  });
   const dtRows = root.locator("#datatable-main-host .j3-table tbody:not(.j3-table-column-set) > tr");
   await expect(dtRows.nth(0)).toHaveAttribute("aria-selected", "true");
   await expect(dtRows.nth(0)).toHaveCSS("background-color", selected);
 
-  // Enabled unselected row lifts to v5 hover under pointer.
+  // Enabled unselected row lifts its cells to v5 hover under pointer (matching v1.38 html:1257).
   const enabledRow = dtRows.nth(1);
   await enabledRow.hover();
-  await expect(enabledRow).toHaveCSS("background-color", hover);
+  await expect(enabledRow).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await expect(enabledRow.locator("td").first()).toHaveCSS("background-color", hover);
+  await expect(enabledRow.locator("td").nth(1)).toHaveCSS("background-color", hover);
 
   // A31: disabled row NEVER lifts on hover and keeps its rest opacity and canvas sticky cell.
   const disabledRow = dtRows.nth(2);
