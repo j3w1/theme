@@ -366,6 +366,154 @@ describe("J3FileBrowser explorer mode", () => {
     wrapper.unmount();
   });
 
+  it("handles string/label-only tab reorder, fallback tab emission and focus recovery on close, empty grid ARIA counts, controlled currentPlace, mixed dates & bytes:0, toolbar focus retention, and selectable propagation", async () => {
+    // 1. String tabs keep identity across reorder; closing active tab emits fallback tab and restores focus.
+    const tabWrap = mount(J3FileBrowser, {
+      attachTo: document.body,
+      props: {
+        explorer: true,
+        tabs: ["Downloads", "Docs", "Archive"],
+        path: ["Home", "Downloads"],
+        rows: [],
+        selectable: false,
+      },
+      global: { plugins: [UI] },
+    });
+
+    // Empty Explorer grid declares aria-rowcount=2 matching header row 1 + empty row 2.
+    expect(tabWrap.get('[role="grid"]').attributes("aria-rowcount")).toBe("2");
+    expect(tabWrap.get('[role="grid"] [aria-rowindex="2"]').text()).toContain("Folder is empty");
+    // selectable="false" propagates to Explorer root and all nested J3ScrollArea wrappers.
+    expect(tabWrap.get(".j3-explorer").attributes("data-j3-selectable")).toBe("false");
+    for (const sa of tabWrap.findAll('[data-j3-cmp="J3ScrollArea"]')) {
+      expect(sa.attributes("data-j3-selectable")).toBe("false");
+    }
+
+    await tabWrap.findAll('[role="tab"]')[1].trigger("click");
+    expect(tabWrap.findAll('[role="tab"]')[1].attributes("aria-selected")).toBe("true");
+    // Reorder string tabs: "Docs" stays active without an explicit id.
+    await tabWrap.setProps({ tabs: ["Archive", "Downloads", "Docs"] });
+    expect(tabWrap.findAll('[role="tab"]')[2].attributes("aria-selected")).toBe("true");
+
+    // Focus the active tab's Close button, then remove that tab: emits fallback tab and restores focus to replacement tab.
+    (tabWrap.findAll(".j3-ex-close")[2].element as HTMLElement).focus();
+    await tabWrap.setProps({ tabs: ["Archive", "Downloads"] });
+    await tabWrap.vm.$nextTick();
+    expect(tabWrap.emitted("tab")?.slice(-1)).toEqual([["Downloads"]]);
+    expect(document.activeElement).toBe(tabWrap.findAll('[role="tab"]')[1].element);
+    tabWrap.unmount();
+
+    // 2. Controlled currentPlace stays controlled on click; dropping it re-derives from path/pinned; uncontrolled pin click marks pin active.
+    const placeWrap = mount(J3FileBrowser, {
+      props: {
+        explorer: true,
+        tabs: ["Downloads"],
+        path: ["Home", "Downloads"],
+        pinned: [{ label: "Desktop" }, { label: "Downloads" }],
+        currentPlace: "Desktop",
+        rows: SAMPLE_ROWS,
+      },
+      global: { plugins: [UI] },
+    });
+    await placeWrap.findAll(".j3-ex-place")[1].trigger("click"); // Gallery
+    expect(placeWrap.emitted("place")).toEqual([["Gallery"]]);
+    expect(placeWrap.findAll(".j3-ex-place").find((b) => b.text().includes("Desktop"))?.attributes("aria-current")).toBe("page");
+    expect(placeWrap.findAll(".j3-ex-place")[1].attributes("aria-current")).toBeUndefined();
+
+    // Drop currentPlace back to undefined -> re-derives "Downloads" from path + pinned.
+    await placeWrap.setProps({ currentPlace: undefined });
+    expect(placeWrap.findAll(".j3-ex-place").find((b) => b.text().includes("Downloads"))?.attributes("aria-current")).toBe("page");
+    // Uncontrolled click on pinned Desktop marks Desktop active.
+    await placeWrap.findAll(".j3-ex-place").find((b) => b.text().includes("Desktop"))!.trigger("click");
+    expect(placeWrap.findAll(".j3-ex-place").find((b) => b.text().includes("Desktop"))?.attributes("aria-current")).toBe("page");
+    placeWrap.unmount();
+
+    // 3. Mixed date formats (MMDD shorthand, ISO, short text, unparseable, missing) and explicit bytes:0 sort deterministically.
+    const mixedRows: J3FileBrowserRow[] = [
+      { id: "zero", name: "empty.txt", bytes: 0, date: "2000-12-01" },
+      { id: "mmdd", name: "mmdd.txt", time: 1210.0900, date: "Dec 10, 09:00", bytes: 512 },
+      { id: "short", name: "short.txt", date: "Dec 5, 10:00", size: "2 KB" },
+      { id: "bad", name: "unparseable.txt", date: "Unknown date" },
+      { id: "missing", name: "missing.txt" },
+    ];
+    const sortWrap = mount(J3FileBrowser, {
+      attachTo: document.body,
+      props: {
+        explorer: true,
+        tabs: ["Downloads"],
+        path: ["Home", "Downloads"],
+        rows: mixedRows,
+        selected: "zero",
+      },
+      global: { plugins: [UI] },
+    });
+    // Default sort is Date descending: Dec 10 -> Dec 5 -> Dec 1 -> unparseable -> missing.
+    expect(sortWrap.findAll(".j3-ex-row .j3-ex-cell-name").map((el) => el.text())).toEqual([
+      "mmdd.txt",
+      "short.txt",
+      "empty.txt",
+      "unparseable.txt",
+      "missing.txt",
+    ]);
+    // Sort by Size ascending: explicit bytes:0 comes FIRST (not treated as missing), missing last.
+    await sortWrap.findAll(".j3-ex-sort")[3].trigger("click"); // desc
+    await sortWrap.findAll(".j3-ex-sort")[3].trigger("click"); // asc
+    expect(sortWrap.findAll(".j3-ex-row .j3-ex-cell-name").map((el) => el.text())).toEqual([
+      "empty.txt",
+      "mmdd.txt",
+      "short.txt",
+      "missing.txt",
+      "unparseable.txt",
+    ]);
+
+    // 4. Toolbar retains focus/tabindex=0 on Sort when selection clears and disables Cut/Copy/Rename/Share/Delete.
+    const sortMenuBtn = sortWrap.findAll('[role="toolbar"] button').find((b) => b.text().includes("Sort"))!;
+    (sortMenuBtn.element as HTMLElement).focus();
+    await sortMenuBtn.trigger("focusin");
+    expect(sortMenuBtn.attributes("tabindex")).toBe("0");
+    await sortWrap.setProps({ selected: undefined });
+    await sortWrap.vm.$nextTick();
+    expect(sortMenuBtn.attributes("tabindex")).toBe("0");
+    sortWrap.unmount();
+
+    // 5. Column widths reconcile cleanly when the list shrinks after an aggressive drag (aria-valuenow <= aria-valuemax).
+    const roCallbacks: Array<(entries: Array<{ target: Element; contentRect: { width: number } }>) => void> = [];
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(cb: (entries: Array<{ target: Element; contentRect: { width: number } }>) => void) {
+          roCallbacks.push(cb);
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+    const shrinkWrap = mount(J3FileBrowser, {
+      attachTo: document.body,
+      props: { explorer: true, tabs: ["Downloads"], path: ["Home", "Downloads"], rows: SAMPLE_ROWS },
+      global: { plugins: [UI] },
+    });
+    const listEl = shrinkWrap.get(".j3-ex-list").element;
+    Object.defineProperty(listEl, "clientWidth", { configurable: true, get: () => 900 });
+    for (const cb of roCallbacks) cb([{ target: listEl, contentRect: { width: 900 } }]);
+    await shrinkWrap.vm.$nextTick();
+
+    // Drag separator 0 far left to grow Date to max (~576 px).
+    const sep0 = shrinkWrap.findAll('[role="separator"].j3-ex-resize')[0];
+    await sep0.trigger("pointerdown", { button: 0, isPrimary: true, pointerId: 3, clientX: 600 });
+    window.dispatchEvent(new PointerEvent("pointermove", { pointerId: 3, clientX: 0 }));
+    window.dispatchEvent(new PointerEvent("pointerup", { pointerId: 3, clientX: 0 }));
+    await shrinkWrap.vm.$nextTick();
+    expect(Number(sep0.attributes("aria-valuenow"))).toBeGreaterThan(400);
+
+    // Shrink container to 640 px -> Date reconciles cleanly so aria-valuenow <= aria-valuemax.
+    Object.defineProperty(listEl, "clientWidth", { configurable: true, get: () => 640 });
+    for (const cb of roCallbacks) cb([{ target: listEl, contentRect: { width: 640 } }]);
+    await shrinkWrap.vm.$nextTick();
+    expect(Number(sep0.attributes("aria-valuenow"))).toBeLessThanOrEqual(Number(sep0.attributes("aria-valuemax")));
+    shrinkWrap.unmount();
+  });
+
   it("renders deterministically under SSR in both classic and explorer modes", async () => {
     const app = createSSRApp({
       render: () =>

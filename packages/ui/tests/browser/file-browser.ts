@@ -99,6 +99,23 @@ createApp(() =>
           selected: "release-notes.md",
         }),
       ]),
+      h(J3FileBrowser, {
+        id: "fb-explorer-empty",
+        explorer: true,
+        tabs: [{ label: "Empty", icon: "folder" }],
+        path: ["Home", "Empty"],
+        rows: [],
+      }),
+      h("div", { dir: "rtl", style: "width: min(760px, 100%)" }, [
+        h(J3FileBrowser, {
+          id: "fb-explorer-rtl",
+          explorer: true,
+          tabs: [{ label: "Downloads", icon: "download" }],
+          path: ["Home", "Downloads"],
+          rows,
+          selected: "release-notes.md",
+        }),
+      ]),
     ]),
   ),
 )

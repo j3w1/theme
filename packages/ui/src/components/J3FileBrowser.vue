@@ -98,9 +98,14 @@ const SIZE_UNITS: Record<string, number> = {
 const sortState = ref<{ key: SortKey; dir: 1 | -1 }>({ key: "date", dir: -1 });
 const closedGroups = ref<Set<string>>(new Set());
 const colWidths = ref<number[]>([...DEFAULT_COL_WIDTHS]);
+const explorerEl = ref<HTMLElement | null>(null);
+const tabsEl = ref<HTMLElement | null>(null);
 const listEl = ref<HTMLElement | null>(null);
 const commandsEl = ref<HTMLElement | null>(null);
-const activeToolbarIdx = ref(0);
+const listWidth = ref(640);
+const explorerWidth = ref(800);
+let activeToolbarEl: HTMLButtonElement | null = null;
+let lastToolbarIndex = 0;
 const activeRowKey = ref<string | null>(null);
 
 function glyphPath(name: string | undefined): string {
@@ -119,10 +124,14 @@ function typedKey(value: string | number): string {
   return typeof value === "number" ? `n:${value}` : `s:${value}`;
 }
 
-function tabIdentity(tab: J3FileBrowserTab, index: number): string {
-  if (typeof tab === "string") return `s:${tab}:${index}`;
+function tabBaseKey(tab: J3FileBrowserTab): string {
+  if (typeof tab === "string") return `s:${tab}`;
   if (tab.id !== undefined) return `id:${typedKey(tab.id)}`;
-  return `l:${tab.label}:${index}`;
+  return `l:${tab.label}`;
+}
+
+function tabItemAttrs(id: string): Record<string, string> {
+  return { "data-tab-id": id };
 }
 
 function rowKindGlyph(kind: J3FileBrowserRow["kind"]): string {
@@ -141,32 +150,70 @@ const pathList = computed(() => props.path ?? []);
 const pinnedList = computed(() => props.pinned ?? []);
 const placesList = computed(() => props.places ?? []);
 
-const tabEntries = computed(() =>
-  tabsList.value.map((tab, index) => ({
-    tab,
-    index,
-    id: tabIdentity(tab, index),
-    domId: `${uid}-tab-${index}`,
-    label: entryLabel(tab),
-    icon: typeof tab === "string" ? "folder" : (tab.icon || "folder"),
-  })),
-);
+const tabEntries = computed(() => {
+  const seen = new Map<string, number>();
+  return tabsList.value.map((tab, index) => {
+    const base = tabBaseKey(tab);
+    const count = seen.get(base) ?? 0;
+    seen.set(base, count + 1);
+    // Occurrence-prefixed key is collision-free and independent of array index across unique-tab reorders.
+    const id = `${count}:${base}`;
+    return {
+      tab,
+      index,
+      id,
+      domId: `${uid}-tab-${index}`,
+      label: entryLabel(tab),
+      icon: typeof tab === "string" ? "folder" : (tab.icon || "folder"),
+    };
+  });
+});
 
 const activeTabId = ref<string>(tabEntries.value[0]?.id ?? "");
 
 watch(
   tabEntries,
   (nextEntries, prevEntries) => {
+    const docActive = typeof document !== "undefined" ? (document.activeElement as HTMLElement | null) : null;
+    const focusedItem = docActive && tabsEl.value?.contains(docActive)
+      ? docActive.closest<HTMLElement>(".j3-ex-tab-item")
+      : null;
+    const focusedId = focusedItem?.dataset.tabId ?? null;
+    const focusedWasRemoved = Boolean(focusedId && !nextEntries.some((entry) => entry.id === focusedId));
+    const focusedPrevIdx = focusedId && prevEntries ? prevEntries.findIndex((entry) => entry.id === focusedId) : -1;
+
     if (!nextEntries.length) {
       activeTabId.value = "";
+      if (focusedWasRemoved) {
+        void nextTick(() => {
+          tabsEl.value?.querySelector<HTMLElement>(".j3-ex-add")?.focus();
+        });
+      }
       return;
     }
-    if (nextEntries.some((entry) => entry.id === activeTabId.value)) return;
-    const prevIdx = prevEntries?.findIndex((entry) => entry.id === activeTabId.value) ?? 0;
-    const fallbackIdx = Math.max(0, Math.min(prevIdx < 0 ? 0 : prevIdx, nextEntries.length - 1));
-    activeTabId.value = nextEntries[fallbackIdx].id;
+
+    const activeRemoved = !nextEntries.some((entry) => entry.id === activeTabId.value);
+    if (activeRemoved) {
+      const prevIdx = prevEntries?.findIndex((entry) => entry.id === activeTabId.value) ?? 0;
+      const fallbackIdx = Math.max(0, Math.min(prevIdx < 0 ? 0 : prevIdx, nextEntries.length - 1));
+      const fallback = nextEntries[fallbackIdx];
+      activeTabId.value = fallback.id;
+      if (prevEntries !== undefined) {
+        emit("tab", fallback.tab);
+      }
+    }
+
+    if (focusedWasRemoved) {
+      const targetIdx = activeRemoved
+        ? nextEntries.findIndex((entry) => entry.id === activeTabId.value)
+        : Math.max(0, Math.min(focusedPrevIdx < 0 ? 0 : focusedPrevIdx, nextEntries.length - 1));
+      void nextTick(() => {
+        const buttons = tabsEl.value?.querySelectorAll<HTMLElement>('[role="tab"]');
+        buttons?.[Math.max(0, targetIdx)]?.focus();
+      });
+    }
   },
-  { immediate: true },
+  { immediate: true, flush: "pre" },
 );
 
 const activeTabEntry = computed(() =>
@@ -190,19 +237,11 @@ function resolveInitialPlace(): string {
 const activePlace = ref<string>(resolveInitialPlace());
 
 watch(
-  () => props.currentPlace,
-  (next) => {
-    if (next !== undefined) activePlace.value = next;
-  },
-);
-
-watch(
-  () => props.path,
+  [() => props.currentPlace, () => props.path, () => props.pinned],
   () => {
-    if (props.currentPlace === undefined) {
-      activePlace.value = resolveInitialPlace();
-    }
+    activePlace.value = props.currentPlace !== undefined ? props.currentPlace : resolveInitialPlace();
   },
+  { deep: true },
 );
 
 const canNavigateUp = computed(() => props.canUp ?? pathList.value.length > 1);
@@ -230,6 +269,11 @@ const gridColsStyle = computed(() => ({
   "--_j3-ex-cols": `minmax(${MIN_NAME_WIDTH}px, 1fr) ${colWidths.value.slice(1).map((w) => `${w}px`).join(" ")}`,
 }));
 
+type SortDatum =
+  | { readonly kind: "num"; readonly value: number }
+  | { readonly kind: "text"; readonly value: string }
+  | null;
+
 function parseSizeBytes(raw: string | undefined): number | null {
   if (!raw) return null;
   const match = raw.trim().match(/^(\d+(?:\.\d+)?)\s*(b|kb|mb|gb|tb)$/i);
@@ -237,6 +281,24 @@ function parseSizeBytes(raw: string | undefined): number | null {
   const value = Number.parseFloat(match[1]);
   const unit = SIZE_UNITS[match[2].toLowerCase()];
   return Number.isFinite(value) && unit ? value * unit : null;
+}
+
+function normalizeNumericTime(val: number): number {
+  // Support compact MMDD.HHMM shorthand (e.g. 1212.0655 -> Dec 12, 06:55 UTC in reference year 2000),
+  // Unix seconds, and Unix milliseconds on one consistent UTC millisecond domain.
+  if (val >= 101 && val <= 1231.2359) {
+    const whole = Math.floor(val);
+    const month = Math.floor(whole / 100);
+    const day = whole % 100;
+    const hhmm = Math.round((val - whole) * 10000);
+    const hh = Math.floor(hhmm / 100);
+    const mm = hhmm % 100;
+    if (month >= 1 && month <= 12 && day >= 1 && day <= 31 && hh >= 0 && hh <= 23 && mm >= 0 && mm <= 59) {
+      return Date.UTC(2000, month - 1, day, hh, mm);
+    }
+  }
+  if (val >= 1e9 && val < 1e11) return val * 1000;
+  return val;
 }
 
 function parseDisplayDate(raw: string | undefined): number | null {
@@ -249,40 +311,56 @@ function parseDisplayDate(raw: string | undefined): number | null {
     const d = Number.parseInt(short[2], 10);
     const hh = short[3] ? Number.parseInt(short[3], 10) : 0;
     const mm = short[4] ? Number.parseInt(short[4], 10) : 0;
-    return m * 100 + d + (hh * 100 + mm) / 10000;
+    return Date.UTC(2000, m - 1, d, hh, mm);
   }
-  const parsed = Date.parse(trimmed);
-  return Number.isFinite(parsed) ? parsed : null;
+  const isoLocal = trimmed.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T\s](\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,3}))?)?)?$/);
+  if (isoLocal) {
+    const y = Number.parseInt(isoLocal[1], 10);
+    const m = Number.parseInt(isoLocal[2], 10);
+    const d = Number.parseInt(isoLocal[3], 10);
+    const hh = isoLocal[4] ? Number.parseInt(isoLocal[4], 10) : 0;
+    const mm = isoLocal[5] ? Number.parseInt(isoLocal[5], 10) : 0;
+    const ss = isoLocal[6] ? Number.parseInt(isoLocal[6], 10) : 0;
+    const ms = isoLocal[7] ? Number.parseInt(isoLocal[7].padEnd(3, "0"), 10) : 0;
+    return Date.UTC(y, m - 1, d, hh, mm, ss, ms);
+  }
+  if (/(?:Z|[+-]\d{2}:?\d{2})$/i.test(trimmed)) {
+    const parsed = Date.parse(trimmed);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+  return null;
 }
 
-function rowSortValue(r: J3FileBrowserRow, key: SortKey): string | number | null {
-  if (key === "name") return r.name || null;
-  if (key === "type") return r.type?.trim() ? r.type : null;
+function rowSortValue(r: J3FileBrowserRow, key: SortKey): SortDatum {
+  if (key === "name") return r.name ? { kind: "text", value: r.name } : null;
+  if (key === "type") return r.type?.trim() ? { kind: "text", value: r.type } : null;
   if (key === "bytes") {
-    if (typeof r.bytes === "number" && Number.isFinite(r.bytes) && (r.bytes > 0 || r.size)) return r.bytes;
-    return parseSizeBytes(r.size);
+    if (typeof r.bytes === "number" && Number.isFinite(r.bytes)) return { kind: "num", value: r.bytes };
+    const parsedSize = parseSizeBytes(r.size);
+    return parsedSize !== null ? { kind: "num", value: parsedSize } : null;
   }
-  if (typeof r.time === "number" && Number.isFinite(r.time)) return r.time;
+  if (typeof r.time === "number" && Number.isFinite(r.time)) {
+    return { kind: "num", value: normalizeNumericTime(r.time) };
+  }
   const parsedDate = parseDisplayDate(r.date);
-  if (parsedDate !== null) return parsedDate;
-  return r.date?.trim() ? r.date : null;
+  if (parsedDate !== null) return { kind: "num", value: parsedDate };
+  return r.date?.trim() ? { kind: "text", value: r.date.trim() } : null;
 }
 
 function compareRows(a: J3FileBrowserRow, b: J3FileBrowserRow): number {
   const k = sortState.value.key;
   const x = rowSortValue(a, k);
   const y = rowSortValue(b, k);
-  const xMissing = x === null || x === "";
-  const yMissing = y === null || y === "";
-  if (xMissing && yMissing) return COLLATOR.compare(a.name, b.name);
-  if (xMissing) return 1;
-  if (yMissing) return -1;
-  let base: number;
-  if (typeof x === "number" && typeof y === "number") {
-    base = x - y;
-  } else {
-    base = COLLATOR.compare(String(x), String(y));
+  if (!x && !y) return COLLATOR.compare(a.name, b.name);
+  if (!x) return 1;
+  if (!y) return -1;
+  if (x.kind !== y.kind) {
+    // Parsed numeric timestamps always sort ahead of unparseable date text in either direction.
+    return x.kind === "num" ? -1 : 1;
   }
+  const base = x.kind === "num" && y.kind === "num"
+    ? x.value - y.value
+    : COLLATOR.compare(String(x.value), String(y.value));
   if (base === 0) return COLLATOR.compare(a.name, b.name);
   return base * sortState.value.dir;
 }
@@ -340,7 +418,16 @@ const visibleDataRows = computed(() =>
   visibleEntries.value.filter((entry): entry is Extract<VisibleEntry, { kind: "item" }> => entry.kind === "item"),
 );
 
-const totalAriaRowCount = computed(() => 1 + visibleEntries.value.length);
+const totalAriaRowCount = computed(() => (!rowsList.value.length ? 2 : 1 + visibleEntries.value.length));
+const isNarrowGrid = computed(() => explorerWidth.value <= 480);
+const visibleColCount = computed(() => (isNarrowGrid.value ? 3 : 4));
+
+function colAriaIndex(index: number): number | undefined {
+  if (index === 0) return 1;
+  if (index === 1) return 2;
+  if (index === 2) return isNarrowGrid.value ? undefined : 3;
+  return isNarrowGrid.value ? 3 : 4;
+}
 
 watch(
   [visibleDataRows, () => props.selected],
@@ -450,12 +537,12 @@ function onBreadcrumbClick(seg: J3FileBrowserPathSegment): void {
 }
 
 function onLocationClick(locName: string): void {
-  activePlace.value = locName;
+  if (props.currentPlace === undefined) activePlace.value = locName;
   emit("place", locName);
 }
 
 function onPinnedClick(pin: J3FileBrowserPlace): void {
-  if (props.currentPlace === undefined) activePlace.value = "";
+  if (props.currentPlace === undefined) activePlace.value = entryLabel(pin);
   emit("place", pin);
 }
 
@@ -498,12 +585,36 @@ function toolbarButtons(): HTMLButtonElement[] {
 
 function syncToolbarTabindex(): void {
   const buttons = toolbarButtons();
-  if (!buttons.length) return;
-  const clamped = Math.max(0, Math.min(activeToolbarIdx.value, buttons.length - 1));
-  activeToolbarIdx.value = clamped;
-  buttons.forEach((btn, i) => {
-    btn.tabIndex = i === clamped ? 0 : -1;
+  if (!buttons.length) {
+    activeToolbarEl = null;
+    return;
+  }
+  const docActive = typeof document !== "undefined" ? (document.activeElement as HTMLElement | null) : null;
+  const focusedBtn = docActive?.closest<HTMLButtonElement>("button") ?? null;
+  const wasInToolbar = Boolean(
+    commandsEl.value &&
+      focusedBtn &&
+      commandsEl.value.contains(focusedBtn) &&
+      !focusedBtn.closest(".j3-popover-panel"),
+  );
+
+  let target: HTMLButtonElement;
+  if (wasInToolbar && focusedBtn && buttons.includes(focusedBtn)) {
+    target = focusedBtn;
+  } else if (activeToolbarEl && buttons.includes(activeToolbarEl)) {
+    target = activeToolbarEl;
+  } else {
+    target = buttons[Math.max(0, Math.min(lastToolbarIndex, buttons.length - 1))];
+  }
+
+  activeToolbarEl = target;
+  lastToolbarIndex = buttons.indexOf(target);
+  buttons.forEach((btn) => {
+    btn.tabIndex = btn === target ? 0 : -1;
   });
+  if (wasInToolbar && focusedBtn && !buttons.includes(focusedBtn)) {
+    target.focus();
+  }
 }
 
 function onToolbarFocusin(event: FocusEvent): void {
@@ -512,7 +623,8 @@ function onToolbarFocusin(event: FocusEvent): void {
   const buttons = toolbarButtons();
   const idx = buttons.indexOf(target);
   if (idx >= 0) {
-    activeToolbarIdx.value = idx;
+    activeToolbarEl = target;
+    lastToolbarIndex = idx;
     buttons.forEach((btn, i) => {
       btn.tabIndex = i === idx ? 0 : -1;
     });
@@ -526,7 +638,7 @@ function onToolbarKeydown(event: KeyboardEvent): void {
   const buttons = toolbarButtons();
   if (!buttons.length) return;
   const btn = target.closest<HTMLButtonElement>("button");
-  const idx = btn ? buttons.indexOf(btn) : activeToolbarIdx.value;
+  const idx = btn ? buttons.indexOf(btn) : lastToolbarIndex;
   if (idx < 0) return;
   let next = idx;
   if (event.key === "ArrowRight") next = (idx + 1) % buttons.length;
@@ -534,21 +646,107 @@ function onToolbarKeydown(event: KeyboardEvent): void {
   else if (event.key === "Home") next = 0;
   else if (event.key === "End") next = buttons.length - 1;
   event.preventDefault();
-  activeToolbarIdx.value = next;
+  activeToolbarEl = buttons[next];
+  lastToolbarIndex = next;
   buttons.forEach((el, i) => {
     el.tabIndex = i === next ? 0 : -1;
   });
   buttons[next].focus();
 }
 
+function reconcileColumnWidths(widths: readonly number[], containerWidth: number): number[] {
+  const available = Math.max(MIN_COL_WIDTH * 3, Math.floor(containerWidth - MIN_NAME_WIDTH - 20));
+  const w = [
+    0,
+    Math.max(MIN_COL_WIDTH, Math.round(widths[1])),
+    Math.max(MIN_COL_WIDTH, Math.round(widths[2])),
+    Math.max(MIN_COL_WIDTH, Math.round(widths[3])),
+  ];
+  let excess = w[1] + w[2] + w[3] - available;
+  if (excess <= 0) return w;
+  const reducible = [w[1] - MIN_COL_WIDTH, w[2] - MIN_COL_WIDTH, w[3] - MIN_COL_WIDTH];
+  const totalReducible = reducible[0] + reducible[1] + reducible[2];
+  if (totalReducible <= 0) return [0, MIN_COL_WIDTH, MIN_COL_WIDTH, MIN_COL_WIDTH];
+  for (let idx = 0; idx < 3; idx++) {
+    const cut = Math.min(reducible[idx], Math.floor((excess * reducible[idx]) / totalReducible));
+    w[idx + 1] -= cut;
+  }
+  excess = w[1] + w[2] + w[3] - available;
+  while (excess > 0) {
+    let widest = -1;
+    for (let c = 1; c <= 3; c++) {
+      if (w[c] > MIN_COL_WIDTH && (widest < 0 || w[c] > w[widest])) widest = c;
+    }
+    if (widest < 0) break;
+    w[widest] -= 1;
+    excess -= 1;
+  }
+  return w;
+}
+
+function currentListWidth(): number {
+  const measured = listEl.value?.clientWidth;
+  return measured && measured > 0 ? measured : listWidth.value;
+}
+
+function isRtl(): boolean {
+  return typeof window !== "undefined" && listEl.value
+    ? window.getComputedStyle(listEl.value).direction === "rtl"
+    : false;
+}
+
+let resizeObserver: ResizeObserver | null = null;
+
+function bindObservers(): void {
+  resizeObserver?.disconnect();
+  resizeObserver = null;
+  if (!props.explorer) return;
+  if (listEl.value?.clientWidth) {
+    listWidth.value = listEl.value.clientWidth;
+    colWidths.value = reconcileColumnWidths(colWidths.value, listWidth.value);
+  }
+  if (explorerEl.value?.clientWidth) {
+    explorerWidth.value = explorerEl.value.clientWidth;
+  }
+  if (typeof ResizeObserver === "undefined") return;
+  resizeObserver = new ResizeObserver((entries) => {
+    for (const entry of entries) {
+      const nextW = entry.contentRect.width;
+      if (nextW <= 0) continue;
+      if (entry.target === listEl.value) {
+        listWidth.value = nextW;
+        colWidths.value = reconcileColumnWidths(colWidths.value, nextW);
+      } else if (entry.target === explorerEl.value) {
+        explorerWidth.value = nextW;
+      }
+    }
+  });
+  if (listEl.value) resizeObserver.observe(listEl.value);
+  if (explorerEl.value) resizeObserver.observe(explorerEl.value);
+}
+
 onMounted(() => {
-  if (props.explorer) syncToolbarTabindex();
+  if (props.explorer) {
+    syncToolbarTabindex();
+    bindObservers();
+  }
 });
 
 watch(
   [() => props.explorer, chosenRow, () => props.clipboard],
   () => {
     if (props.explorer) void nextTick(syncToolbarTabindex);
+  },
+);
+
+watch(
+  [() => props.explorer, listEl, explorerEl],
+  () => {
+    if (props.explorer) void nextTick(bindObservers);
+    else {
+      resizeObserver?.disconnect();
+      resizeObserver = null;
+    }
   },
 );
 
@@ -566,10 +764,10 @@ function onSelectView(item: J3MenuItem): void {
 }
 
 function colMaxWidth(boundaryIndex: number): number {
-  const containerWidth = listEl.value?.clientWidth || 640;
+  const containerWidth = currentListWidth();
   const w = colWidths.value;
   if (boundaryIndex === 0) {
-    return Math.max(MIN_COL_WIDTH, Math.round(containerWidth - MIN_NAME_WIDTH - w[2] - w[3] - 20));
+    return Math.max(MIN_COL_WIDTH, Math.floor(containerWidth - MIN_NAME_WIDTH - w[2] - w[3] - 20));
   }
   if (boundaryIndex === 1) {
     return Math.max(MIN_COL_WIDTH, w[1] + w[2] - MIN_COL_WIDTH);
@@ -578,41 +776,40 @@ function colMaxWidth(boundaryIndex: number): number {
 }
 
 /**
- * Adjusts column widths so the visible boundary at the right edge of column `boundaryIndex`
- * moves by `delta` pixels (positive = right), keeping trailing columns reachable inside the grid.
+ * Adjusts column widths so the visible boundary at the inline-end edge of column `boundaryIndex`
+ * moves by `delta` pixels in inline direction (positive = inline-end), keeping trailing columns reachable.
  */
 function adjustColumnBoundary(boundaryIndex: number, delta: number, baseWidths: readonly number[]): number[] {
-  const next = baseWidths.slice();
-  const containerWidth = listEl.value?.clientWidth || 640;
+  const containerWidth = currentListWidth();
+  const reconciled = reconcileColumnWidths(baseWidths, containerWidth);
+  const next = reconciled.slice();
   if (boundaryIndex === 0) {
-    // Boundary between Name (1fr) and Date (col 1): moving right widens Name and narrows Date.
-    const maxW1 = Math.max(MIN_COL_WIDTH, containerWidth - MIN_NAME_WIDTH - baseWidths[2] - baseWidths[3] - 20);
-    next[1] = Math.round(Math.min(maxW1, Math.max(MIN_COL_WIDTH, baseWidths[1] - delta)));
+    const maxW1 = Math.max(MIN_COL_WIDTH, Math.floor(containerWidth - MIN_NAME_WIDTH - reconciled[2] - reconciled[3] - 20));
+    next[1] = Math.round(Math.min(maxW1, Math.max(MIN_COL_WIDTH, reconciled[1] - delta)));
   } else if (boundaryIndex === 1) {
-    // Boundary between Date (col 1) and Type (col 2): conserve combined width so Size never overflows.
-    const clampedDelta = Math.max(MIN_COL_WIDTH - baseWidths[1], Math.min(baseWidths[2] - MIN_COL_WIDTH, delta));
-    next[1] = Math.round(baseWidths[1] + clampedDelta);
-    next[2] = Math.round(baseWidths[2] - clampedDelta);
+    const clampedDelta = Math.max(MIN_COL_WIDTH - reconciled[1], Math.min(reconciled[2] - MIN_COL_WIDTH, delta));
+    next[1] = Math.round(reconciled[1] + clampedDelta);
+    next[2] = Math.round(reconciled[2] - clampedDelta);
   } else if (boundaryIndex === 2) {
-    // Boundary between Type (col 2) and Size (col 3): conserve combined width so Size stays reachable.
-    const clampedDelta = Math.max(MIN_COL_WIDTH - baseWidths[2], Math.min(baseWidths[3] - MIN_COL_WIDTH, delta));
-    next[2] = Math.round(baseWidths[2] + clampedDelta);
-    next[3] = Math.round(baseWidths[3] - clampedDelta);
+    const clampedDelta = Math.max(MIN_COL_WIDTH - reconciled[2], Math.min(reconciled[3] - MIN_COL_WIDTH, delta));
+    next[2] = Math.round(reconciled[2] + clampedDelta);
+    next[3] = Math.round(reconciled[3] - clampedDelta);
   }
-  return next;
+  return reconcileColumnWidths(next, containerWidth);
 }
 
 function onResizeKeydown(boundaryIndex: number, event: KeyboardEvent): void {
   const step = event.shiftKey ? 24 : 8;
+  const dirSign = isRtl() ? -1 : 1;
   if (event.key === "ArrowRight") {
     event.preventDefault();
-    colWidths.value = adjustColumnBoundary(boundaryIndex, step, colWidths.value);
+    colWidths.value = adjustColumnBoundary(boundaryIndex, step * dirSign, colWidths.value);
   } else if (event.key === "ArrowLeft") {
     event.preventDefault();
-    colWidths.value = adjustColumnBoundary(boundaryIndex, -step, colWidths.value);
+    colWidths.value = adjustColumnBoundary(boundaryIndex, -step * dirSign, colWidths.value);
   } else if (event.key === "Home") {
     event.preventDefault();
-    colWidths.value = [...DEFAULT_COL_WIDTHS];
+    colWidths.value = reconcileColumnWidths(DEFAULT_COL_WIDTHS, currentListWidth());
   }
 }
 
@@ -624,13 +821,15 @@ function startColumnResize(boundaryIndex: number, event: PointerEvent): void {
   activeDragCleanup?.();
   const handle = event.currentTarget as HTMLElement | null;
   const startX = event.clientX;
-  const before = colWidths.value.slice();
+  const rtlSign = isRtl() ? -1 : 1;
+  const before = reconcileColumnWidths(colWidths.value, currentListWidth());
+  colWidths.value = before;
   const pointerId = event.pointerId;
   handle?.setPointerCapture?.(pointerId);
 
   const onMove = (moveEvent: PointerEvent) => {
     if (moveEvent.pointerId !== pointerId) return;
-    colWidths.value = adjustColumnBoundary(boundaryIndex, moveEvent.clientX - startX, before);
+    colWidths.value = adjustColumnBoundary(boundaryIndex, (moveEvent.clientX - startX) * rtlSign, before);
   };
   const onUp = (upEvent: PointerEvent) => {
     if (upEvent.pointerId !== pointerId) return;
@@ -680,6 +879,8 @@ watch(
 
 onBeforeUnmount(() => {
   activeDragCleanup?.();
+  resizeObserver?.disconnect();
+  resizeObserver = null;
 });
 
 function onTreeModelUpdate(value: string | number): void {
@@ -702,12 +903,14 @@ const NAV_BUTTONS = [
 <template>
   <div
     v-if="explorer"
+    ref="explorerEl"
     class="j3-explorer"
     data-j3-cmp="J3FileBrowser"
     :data-j3-selectable="String(resolvedSelectable)"
     @keydown="onExplorerKeydown"
   >
     <div
+      ref="tabsEl"
       class="j3-ex-tabs"
       role="tablist"
       aria-label="Windows"
@@ -716,6 +919,7 @@ const NAV_BUTTONS = [
       <div
         v-for="(entry, i) in tabEntries"
         :key="entry.id"
+        v-bind="tabItemAttrs(entry.id)"
         role="presentation"
         :class="['j3-ex-tab-item', { 'j3-ex-tab-item--active': activeTabEntry?.id === entry.id }]"
       >
@@ -798,7 +1002,7 @@ const NAV_BUTTONS = [
       </nav>
     </div>
 
-    <J3ScrollArea horizontal label="Commands" class="j3-ex-strip">
+    <J3ScrollArea horizontal label="Commands" class="j3-ex-strip" :selectable="resolvedSelectable">
       <div
         ref="commandsEl"
         class="j3-ex-commands"
@@ -807,7 +1011,7 @@ const NAV_BUTTONS = [
         @focusin="onToolbarFocusin"
         @keydown="onToolbarKeydown"
       >
-        <J3Menu class="j3-ex-menu" variant="tertiary" label="New" :items="NEW_MENU_ITEMS" @select="onSelectNew" />
+        <J3Menu class="j3-ex-menu" variant="tertiary" label="New" :items="NEW_MENU_ITEMS" :selectable="resolvedSelectable" @select="onSelectNew" />
         <span class="j3-ex-sep" aria-hidden="true" />
         <J3Tooltip text="Cut" class="j3-ex-tip">
           <button type="button" class="j3-ex-cmd" aria-label="Cut" :disabled="!chosenRow" @click="emit('command', 'Cut')">
@@ -852,8 +1056,8 @@ const NAV_BUTTONS = [
           </button>
         </J3Tooltip>
         <span class="j3-ex-sep" aria-hidden="true" />
-        <J3Menu class="j3-ex-menu" variant="tertiary" label="Sort" :items="SORT_MENU_ITEMS" @select="onSelectSort" />
-        <J3Menu class="j3-ex-menu" variant="tertiary" label="View" :items="VIEW_MENU_ITEMS" @select="onSelectView" />
+        <J3Menu class="j3-ex-menu" variant="tertiary" label="Sort" :items="SORT_MENU_ITEMS" :selectable="resolvedSelectable" @select="onSelectSort" />
+        <J3Menu class="j3-ex-menu" variant="tertiary" label="View" :items="VIEW_MENU_ITEMS" :selectable="resolvedSelectable" @select="onSelectView" />
         <span class="j3-ex-sep" aria-hidden="true" />
         <J3Tooltip text="More" class="j3-ex-tip">
           <button type="button" class="j3-ex-cmd" aria-label="More" @click="emit('command', 'More')">
@@ -872,7 +1076,7 @@ const NAV_BUTTONS = [
       :aria-labelledby="activeTabEntry ? activeTabEntry.domId : undefined"
     >
       <nav class="j3-ex-pane" aria-label="Navigation">
-        <J3ScrollArea label="Navigation pane">
+        <J3ScrollArea label="Navigation pane" :selectable="resolvedSelectable">
           <strong class="j3-ex-tree-level">Locations</strong>
           <button
             v-for="[locName, locGlyph] in LOCATIONS"
@@ -926,6 +1130,7 @@ const NAV_BUTTONS = [
         role="grid"
         aria-label="Items"
         :aria-rowcount="totalAriaRowCount"
+        :aria-colcount="visibleColCount"
         :style="gridColsStyle"
       >
         <div role="rowgroup">
@@ -934,6 +1139,7 @@ const NAV_BUTTONS = [
               v-for="([colKey, colTitle], i) in COLS"
               :key="colKey"
               role="columnheader"
+              :aria-colindex="colAriaIndex(i)"
               :aria-sort="sortState.key === colKey ? (sortState.dir > 0 ? 'ascending' : 'descending') : 'none'"
             >
               <button
@@ -941,7 +1147,7 @@ const NAV_BUTTONS = [
                 :class="['j3-ex-sort', { 'j3-ex-sort--num': colKey === 'bytes' }]"
                 @click="sortBy(colKey)"
               >
-                <span>{{ colTitle }}</span>
+                <span class="j3-ex-ellipsis">{{ colTitle }}</span>
                 <svg
                   v-if="sortState.key === colKey"
                   class="j3-ex-glyph j3-ex-sort-mark"
@@ -970,11 +1176,11 @@ const NAV_BUTTONS = [
           </div>
         </div>
 
-        <J3ScrollArea class="j3-ex-rows">
+        <J3ScrollArea class="j3-ex-rows" :selectable="resolvedSelectable">
           <div role="rowgroup" class="j3-ex-rowgroup">
             <div v-if="!rowsList.length" role="row" aria-rowindex="2">
-              <div role="gridcell" aria-colspan="4">
-                <J3EmptyState title="Folder is empty" />
+              <div role="gridcell" aria-colindex="1" :aria-colspan="visibleColCount">
+                <J3EmptyState title="Folder is empty" :selectable="resolvedSelectable" />
               </div>
             </div>
             <template v-else v-for="entry in visibleEntries" :key="entry.key">
@@ -984,7 +1190,7 @@ const NAV_BUTTONS = [
                 role="row"
                 :aria-rowindex="entry.rowIndex"
               >
-                <div role="rowheader" aria-colspan="4">
+                <div role="rowheader" aria-colindex="1" :aria-colspan="visibleColCount">
                   <button
                     type="button"
                     class="j3-ex-group"
@@ -1008,7 +1214,7 @@ const NAV_BUTTONS = [
                 @dblclick="emit('open', entry.row)"
                 @keydown="onRowKeydown($event, entry.row)"
               >
-                <span role="gridcell" class="j3-ex-cell-name">
+                <span role="gridcell" :aria-colindex="colAriaIndex(0)" class="j3-ex-cell-name">
                   <svg
                     :class="['j3-ex-glyph', 'j3-ex-kind', `j3-ex-kind--${entry.row.kind || 'file'}`]"
                     viewBox="0 0 16 16"
@@ -1020,9 +1226,9 @@ const NAV_BUTTONS = [
                   </svg>
                   <span class="j3-ex-ellipsis">{{ entry.row.name }}</span>
                 </span>
-                <span role="gridcell" class="j3-ex-ellipsis">{{ entry.row.date || "" }}</span>
-                <span role="gridcell" class="j3-ex-ellipsis">{{ entry.row.type || "" }}</span>
-                <span role="gridcell" class="j3-ex-cell-num j3-ex-ellipsis">{{ entry.row.size || "" }}</span>
+                <span role="gridcell" :aria-colindex="colAriaIndex(1)" class="j3-ex-ellipsis">{{ entry.row.date || "" }}</span>
+                <span role="gridcell" :aria-colindex="colAriaIndex(2)" class="j3-ex-ellipsis">{{ entry.row.type || "" }}</span>
+                <span role="gridcell" :aria-colindex="colAriaIndex(3)" class="j3-ex-cell-num j3-ex-ellipsis">{{ entry.row.size || "" }}</span>
               </div>
             </template>
           </div>
@@ -1048,6 +1254,7 @@ const NAV_BUTTONS = [
     <J3Splitter
       v-model="ratio"
       :stack="stack"
+      :selectable="resolvedSelectable"
       class="j3-files"
     >
       <template #first>
@@ -1076,7 +1283,7 @@ const NAV_BUTTONS = [
       </template>
       <template #second>
         <slot name="detail" :id="modelValue">
-          <J3EmptyState title="Select a file" message="Choose a file to see its contents." />
+          <J3EmptyState title="Select a file" message="Choose a file to see its contents." :selectable="resolvedSelectable" />
         </slot>
       </template>
     </J3Splitter>

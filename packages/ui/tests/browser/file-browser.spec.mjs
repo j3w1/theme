@@ -92,6 +92,16 @@ test("J3FileBrowser matches D-079/D-080 explorer roles, keyboard navigation, sor
   // Column resize and <= 720 px medium breakpoint apply on desktop viewports where the explorer exceeds 480 px.
   if ((page.viewportSize()?.width ?? 0) >= 720) {
     const sep0 = explorer.locator('[role="separator"].j3-ex-resize').first();
+    const sort0 = explorer.locator(".j3-ex-sort").first();
+    const sepBox = await sep0.boundingBox();
+    const sortBox = await sort0.boundingBox();
+    expect(sepBox).not.toBeNull();
+    expect(sortBox).not.toBeNull();
+    // 24x24 target size and zero overlap with the sort button.
+    expect(sepBox.width).toBeGreaterThanOrEqual(24);
+    expect(sepBox.height).toBeGreaterThanOrEqual(24);
+    expect(sepBox.x).toBeGreaterThanOrEqual(sortBox.x + sortBox.width - 0.5);
+
     const initialDateWidth = Number(await sep0.getAttribute("aria-valuenow"));
     await sep0.focus();
     await page.keyboard.press("ArrowRight");
@@ -99,15 +109,25 @@ test("J3FileBrowser matches D-079/D-080 explorer roles, keyboard navigation, sor
     await page.keyboard.press("Home");
     expect(Number(await sep0.getAttribute("aria-valuenow"))).toBe(initialDateWidth);
 
-    const box = await sep0.boundingBox();
-    expect(box).not.toBeNull();
-    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.move(sepBox.x + sepBox.width / 2, sepBox.y + sepBox.height / 2);
     await page.mouse.down();
-    await page.mouse.move(box.x + box.width / 2 + 24, box.y + box.height / 2);
+    await page.mouse.move(sepBox.x + sepBox.width / 2 + 24, sepBox.y + sepBox.height / 2);
     expect(Number(await sep0.getAttribute("aria-valuenow"))).toBeLessThan(initialDateWidth);
     await page.keyboard.press("Escape");
     await page.mouse.up();
     expect(Number(await sep0.getAttribute("aria-valuenow"))).toBe(initialDateWidth);
+
+    // RTL resize grip sits on the visual left (inline-end) of the column header and ArrowRight grows Date.
+    const rtlExplorer = root.locator("#fb-explorer-rtl");
+    const rtlSep0 = rtlExplorer.locator('[role="separator"].j3-ex-resize').first();
+    const rtlSort0 = rtlExplorer.locator(".j3-ex-sort").first();
+    const rtlSepBox = await rtlSep0.boundingBox();
+    const rtlSortBox = await rtlSort0.boundingBox();
+    expect(rtlSepBox.x + rtlSepBox.width).toBeLessThanOrEqual(rtlSortBox.x + 0.5);
+    const rtlBefore = Number(await rtlSep0.getAttribute("aria-valuenow"));
+    await rtlSep0.focus();
+    await page.keyboard.press("ArrowRight");
+    expect(Number(await rtlSep0.getAttribute("aria-valuenow"))).toBeGreaterThan(rtlBefore);
 
     // Medium container (640 px, <= 720 px) hides Navigation pane while keeping Type column visible.
     const medium = root.locator("#fb-explorer-medium");
@@ -115,11 +135,23 @@ test("J3FileBrowser matches D-079/D-080 explorer roles, keyboard navigation, sor
     await expect(medium.locator(".j3-ex-head > :nth-child(3)")).toBeVisible();
   }
 
-  // Narrow container (460 px, <= 480 px) hides Navigation pane, Type column, and resize handles.
+  // Empty Explorer folder reports consistent aria-rowcount=2.
+  const emptyExplorer = root.locator("#fb-explorer-empty");
+  await expect(emptyExplorer.locator('[role="grid"]')).toHaveAttribute("aria-rowcount", "2");
+  await expect(emptyExplorer).toContainText("Folder is empty");
+
+  // Narrow container (460 px, <= 480 px) hides Navigation pane, Type column, and resize handles, and sets aria-colcount=3.
   const narrow = root.locator("#fb-explorer-narrow");
   await expect(narrow.locator(".j3-ex-pane")).toBeHidden();
   await expect(narrow.locator(".j3-ex-head > :nth-child(3)")).toBeHidden();
   await expect(narrow.locator(".j3-ex-resize").first()).toBeHidden();
+  await expect(narrow.locator('[role="grid"]')).toHaveAttribute("aria-colcount", "3");
+  // Date header stays clipped inside its column without overlapping Size, including at 200% text scale.
+  await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+  const dateHeaderBox = await narrow.locator(".j3-ex-head > :nth-child(2)").boundingBox();
+  const sizeHeaderBox = await narrow.locator(".j3-ex-head > :nth-child(4)").boundingBox();
+  expect(dateHeaderBox.x + dateHeaderBox.width).toBeLessThanOrEqual(sizeHeaderBox.x + 1);
+  await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
 });
 
 test("J3FileBrowser has zero horizontal overflow at 1440 px and 412 px and hydrates SSR cleanly", verification({

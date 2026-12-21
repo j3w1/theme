@@ -11,6 +11,10 @@
     line-height: 1.6;
   }
 
+  :where(:is(.j3-files-shell, .j3-explorer)[data-j3-selectable="true"]) { user-select: text; }
+  :where(:is(.j3-files-shell, .j3-explorer)[data-j3-selectable="false"]) { user-select: none; }
+  :where(:is(.j3-files-shell, .j3-explorer)[data-j3-selectable="all"]) { user-select: all; }
+
   .j3-files-shell > .j3-files {
     border: 0;
     border-block: var(--v5-size-hair) solid var(--color-v5-line);
@@ -447,17 +451,19 @@
 
   .j3-ex-sort {
     display: flex;
+    flex: 1 1 auto;
     align-items: center;
     gap: var(--v5-size-space-4);
-    width: 100%;
+    min-width: 0;
     height: 100%;
-    padding: 0 var(--v5-size-space-8);
+    padding: 0 var(--v5-size-space-6);
     border: 0;
     background: none;
     color: var(--color-v5-muted);
     font: inherit;
     font-size: calc(0.923077rem * 0.8125);
     white-space: nowrap;
+    overflow: hidden;
     cursor: pointer;
     text-align: start;
   }
@@ -490,22 +496,20 @@
   }
 
   .j3-ex-resize {
-    position: absolute;
-    right: 0;
-    top: var(--v5-size-space-4);
-    bottom: var(--v5-size-space-4);
-    width: 8px;
+    position: relative;
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
     cursor: col-resize;
-    z-index: 1;
     touch-action: none;
   }
 
   .j3-ex-resize::before {
     content: "";
     position: absolute;
-    left: 7px;
-    top: 0;
-    bottom: 0;
+    inset-inline-end: 0;
+    top: var(--v5-size-space-4);
+    bottom: var(--v5-size-space-4);
     width: var(--v5-size-hair);
     background-color: transparent;
   }
@@ -692,6 +696,10 @@
 
     .j3-ex-head {
       padding-inline: var(--v5-size-space-4) var(--v5-size-space-8);
+    }
+
+    .j3-ex-sort {
+      padding-inline: var(--v5-size-space-4);
     }
   }
 
