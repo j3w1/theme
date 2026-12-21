@@ -2912,3 +2912,201 @@ test("A133: v138Open validation and kind='not-comparable' exemption, summary, an
   assert.equal(resOverlap.pass, false);
   assert.ok(resOverlap.problems.some(p => /Cannot pin a not-comparable capture/i.test(p)));
 });
+
+test("A131(b): compareValues and valuesEqual compare sRGB colour values numerically (1/255 rounding, exact alpha) (#451)", () => {
+  const { parseCssColorToSrgb, valuesEqual } = parityLib;
+  assert.equal(typeof parseCssColorToSrgb, "function", "parseCssColorToSrgb must be exported");
+  assert.equal(typeof valuesEqual, "function", "valuesEqual must be exported");
+
+  // 1. Exact J3Checkbox invalid halo example from A131 (#219):
+  //    rgba(229, 57, 53, 0.25) === color(srgb 0.898039 0.223529 0.207843 / 0.25)
+  assert.deepEqual(parseCssColorToSrgb("rgba(229, 57, 53, 0.25)"), { r: 229, g: 57, b: 53, a: "0.25" });
+  assert.deepEqual(parseCssColorToSrgb("color(srgb 0.898039 0.223529 0.207843 / 0.25)"), { r: 229, g: 57, b: 53, a: "0.25" });
+  assert.equal(
+    valuesEqual("background-color", "rgba(229, 57, 53, 0.25)", "color(srgb 0.898039 0.223529 0.207843 / 0.25)"),
+    true,
+  );
+  assert.equal(
+    valuesEqual("color", "rgb(229, 57, 53)", "color(srgb 0.898039 0.223529 0.207843)"),
+    true,
+  );
+  assert.equal(
+    valuesEqual("border-top-color", "rgba(229, 57, 53, 1)", "color(srgb 0.898039 0.223529 0.207843 / 1)"),
+    true,
+  );
+  assert.equal(
+    valuesEqual("outline-color", "rgba(0, 0, 0, 0)", "transparent"),
+    true,
+  );
+  assert.equal(
+    valuesEqual("background-color", "color(srgb 0 0 0 / 0)", "transparent"),
+    true,
+  );
+  // Space-separated rgb() and percentage syntax; unsupported colour spaces (srgb-linear, display-p3) fail closed.
+  assert.equal(
+    valuesEqual("color", "rgb(229 57 53 / 25%)", "rgba(229, 57, 53, 0.25)"),
+    true,
+  );
+  assert.equal(parseCssColorToSrgb("color(srgb-linear 1 0 0 / 0.5)"), null);
+  assert.equal(
+    valuesEqual("color", "color(srgb-linear 1 0 0 / 0.5)", "rgba(255, 0, 0, 0.5)"),
+    false,
+  );
+
+  // 2. Embedded colours in structured box-shadow compare numerically while keeping geometry/order exact.
+  const v138Shadow = "rgba(229, 57, 53, 0.25) 0px 0px 0px 2px, inset rgba(0, 0, 0, 0.5) 0px 4px 12px 0px";
+  const kitShadow = "color(srgb 0.898039 0.223529 0.207843 / 0.25) 0px 0px 0px 2px, inset color(srgb 0 0 0 / 0.5) 0px 4px 12px 0px";
+  assert.equal(valuesEqual("box-shadow", v138Shadow, kitShadow), true);
+  // Different shadow geometry or unsupported tokens in box-shadow fail closed.
+  assert.equal(
+    valuesEqual("box-shadow", v138Shadow, kitShadow.replace("2px", "3px")),
+    false,
+  );
+  assert.equal(
+    valuesEqual("box-shadow", "paint(transparent) 0px 0px 0px 2px", "paint(TRANSPARENT) 0px 0px 0px 2px"),
+    false,
+  );
+  // a3.1 regression: box-shadow blur radius (3rd length) must be non-negative, while negative offsets (1st/2nd) and spread (4th) remain valid.
+  assert.equal(
+    valuesEqual("box-shadow", "rgb(255 0 0) 0px 0px -1px", "color(srgb 1 0 0) 0px 0px -1px"),
+    false,
+  );
+  assert.equal(
+    valuesEqual("box-shadow", "rgb(255 0 0) 0px 0px -0.5px 2px", "color(srgb 1 0 0) 0px 0px -0.5px 2px"),
+    false,
+  );
+  assert.equal(
+    valuesEqual("box-shadow", "rgb(255 0 0) -2px -3px 4px -1px", "color(srgb 1 0 0) -2px -3px 4px -1px"),
+    true,
+  );
+  // background-image stays strictly exact string (never rewrites gradients, url(), u\72l(), paint(), or relative colours).
+  assert.equal(
+    valuesEqual(
+      "background-image",
+      "linear-gradient(rgb(255, 0, 0), rgb(0, 0, 255))",
+      "linear-gradient(color(srgb 1 0 0), color(srgb 0 0 1))",
+    ),
+    false,
+  );
+  assert.equal(
+    valuesEqual(
+      "background-image",
+      'url("data:text/plain,rgba(229, 57, 53, 0.25)")',
+      'url("data:text/plain,color(srgb 0.898039 0.223529 0.207843 / 0.25)")',
+    ),
+    false,
+  );
+  assert.equal(
+    valuesEqual(
+      "background-image",
+      "url(data:text/plain,a\\)transparent)",
+      "url(data:text/plain,a\\)TRANSPARENT)",
+    ),
+    false,
+  );
+  assert.equal(
+    valuesEqual(
+      "background-image",
+      "u\\72l(data:text/plain,transparent)",
+      "u\\72l(data:text/plain,TRANSPARENT)",
+    ),
+    false,
+  );
+  assert.equal(
+    valuesEqual("background-image", "paint(transparent)", "paint(TRANSPARENT)"),
+    false,
+  );
+  assert.equal(
+    valuesEqual(
+      "background-image",
+      "linear-gradient(color(from transparent srgb r g b), rgb(255, 0, 0))",
+      "linear-gradient(color(from rgb(0 0 0 / 0) srgb r g b), rgb(255, 0, 0))",
+    ),
+    false,
+  );
+
+  // 3. Different colours (by even 1/255 channel or any alpha difference) MUST still fail.
+  assert.equal(
+    valuesEqual("background-color", "rgba(229, 57, 53, 0.25)", "color(srgb 0.894118 0.223529 0.207843 / 0.25)"), // r=228 vs 229
+    false,
+  );
+  assert.equal(
+    valuesEqual("background-color", "rgba(229, 57, 53, 0.25)", "color(srgb 0.901961 0.223529 0.207843 / 0.25)"), // r=230 vs 229
+    false,
+  );
+  assert.equal(
+    valuesEqual("background-color", "rgba(229, 57, 53, 0.25)", "color(srgb 0.898039 0.223529 0.207843 / 0.26)"), // alpha 0.25 vs 0.26
+    false,
+  );
+  assert.equal(
+    valuesEqual("background-color", "rgba(229, 57, 53, 0.25)", "color(srgb 0.898039 0.223529 0.207843 / 0.2501)"), // exact alpha required
+    false,
+  );
+  assert.equal(
+    valuesEqual("background-color", "rgba(229, 57, 53, 0)", "rgba(0, 0, 0, 0)"), // different RGB channels even at alpha 0
+    false,
+  );
+
+  // a1.4, a1.5, a2.1 & a2.2 regressions: strict CSS Syntax 3 numbers/whitespace, exact BigInt alpha/gamut, srgb-linear fail-closed.
+  assert.equal(parseCssColorToSrgb("rgb(1. 2 3)"), null);
+  assert.equal(parseCssColorToSrgb("rgb(1\u00a02 3)"), null);
+  assert.equal(valuesEqual("color", "rgb(1. 2 3)", "rgb(1 2 3)"), false);
+  assert.equal(valuesEqual("color", "rgb(1\u00a02 3)", "rgb(1 2 3)"), false);
+  assert.equal(valuesEqual("color", "rgb(229 57 53 / .7%)", "rgba(229, 57, 53, 0.007)"), true);
+  assert.equal(valuesEqual("color", "rgba(229, 57, 53, 0.50000000000000001)", "rgba(229, 57, 53, 0.5)"), false);
+  assert.equal(parseCssColorToSrgb("color(srgb 1.00000000000000001 0 0)"), null);
+  assert.equal(valuesEqual("color", "color(srgb 1.00000000000000001 0 0)", "rgb(255 0 0)"), false);
+  assert.equal(
+    valuesEqual("color", "color(srgb-linear 0.00015176349177441874 0 0)", "color(srgb-linear 0.00015176349177441875 0 0)"),
+    false,
+  );
+
+  // 4. Out-of-gamut, unsupported spaces, malformed syntax, and non-colour properties fail closed.
+  assert.equal(parseCssColorToSrgb("color(srgb 1.2 0 0)"), null);
+  assert.equal(parseCssColorToSrgb("color(srgb -0.1 0 0)"), null);
+  assert.equal(parseCssColorToSrgb("color(srgb none 0 0)"), null);
+  assert.equal(parseCssColorToSrgb("color(display-p3 1 0 0)"), null);
+  assert.equal(parseCssColorToSrgb("rgba(256, 0, 0, 1)"), null);
+  assert.equal(parseCssColorToSrgb("rgba(229, 57, 53, 1.5)"), null);
+  assert.equal(parseCssColorToSrgb("rgb(100%, 0, 0)"), null);
+  assert.equal(valuesEqual("color", "color(srgb 1.2 0 0)", "rgb(255, 0, 0)"), false);
+  assert.equal(valuesEqual("font-family", "rgba(229, 57, 53, 0.25)", "color(srgb 0.898039 0.223529 0.207843 / 0.25)"), false);
+
+  // 5. End-to-end compareValues + captureFacts.valuesEqual integration (J3Checkbox invalid scenario).
+  const v138Vals = {
+    box: {
+      "border-top-width": "1px",
+      "border-top-style": "solid",
+      "border-top-color": "rgb(229, 57, 53)",
+      "background-color": "rgba(229, 57, 53, 0.14)",
+      "box-shadow": "rgba(229, 57, 53, 0.25) 0px 0px 0px 2px",
+      "outline-style": "none",
+    },
+  };
+  const kitValsSame = {
+    box: {
+      "border-top-width": "1px",
+      "border-top-style": "solid",
+      "border-top-color": "color(srgb 0.898039 0.223529 0.207843)",
+      "background-color": "color(srgb 0.898039 0.223529 0.207843 / 0.14)",
+      "box-shadow": "color(srgb 0.898039 0.223529 0.207843 / 0.25) 0px 0px 0px 2px",
+      "outline-style": "none",
+    },
+  };
+  const diffsSame = compareValues(v138Vals, kitValsSame);
+  assert.deepEqual(diffsSame, []);
+  const factsSame = parityLib.captureFacts(diffsSame, { box: { x: 0, y: 0, width: 16, height: 16 } }, { box: { x: 0, y: 0, width: 16, height: 16 } }, { changed: 0, maxChannelDelta: 0 });
+  assert.equal(factsSame.valuesEqual, true);
+
+  const kitValsDiff = {
+    box: {
+      ...kitValsSame.box,
+      "box-shadow": "color(srgb 0.898039 0.223529 0.207843 / 0.3) 0px 0px 0px 2px",
+    },
+  };
+  const diffsDiff = compareValues(v138Vals, kitValsDiff);
+  assert.equal(diffsDiff.length, 1);
+  assert.equal(diffsDiff[0].property, "box-shadow");
+  assert.equal(diffsDiff[0].v138, v138Vals.box["box-shadow"]);
+  assert.equal(diffsDiff[0].kit, kitValsDiff.box["box-shadow"]);
+});
