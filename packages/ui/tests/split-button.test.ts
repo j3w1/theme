@@ -645,15 +645,25 @@ describe("J3SplitButton menu (part 2)", () => {
       props: { label: "Sync now", options: ["From a date", "Full history"] },
       slots: {
         icon: () => h("span", { onClick: (e: MouseEvent) => e.stopPropagation() }, [
-          h(J3Popover, { label: "Hint" }, { default: () => h("p", "Icon hint") }),
+          h(J3Popover, { label: "Hint" }, {
+            trigger: ({ toggle }: { toggle: () => void }) => h("span", {
+              class: "icon-popover-opener",
+              onClick: (e: MouseEvent) => {
+                e.stopPropagation();
+                toggle();
+              },
+            }, "Hint"),
+            default: () => h("p", "Icon hint"),
+          }),
         ]),
       },
     });
     await nextTick();
 
+    expect(wrapper.findAll("button button")).toHaveLength(0);
     const splitRoot = wrapper.get('[data-j3-cmp="J3SplitButton"]').element as HTMLElement;
     const splitTrigger = wrapper.get("button.j3-split-button-trigger").element as HTMLElement;
-    const iconOpener = wrapper.get(".j3-split-button-main .j3-popover-trigger > button").element as HTMLElement;
+    const iconOpener = wrapper.get(".j3-split-button-main .icon-popover-opener").element as HTMLElement;
 
     vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
       let r = rect(200, 300, 24, 80);
@@ -699,5 +709,94 @@ describe("J3SplitButton menu (part 2)", () => {
     expect(splitRoot.getAttribute("data-j3-join")).toBe("below");
     expect(resizeObserved).toContain(splitRoot);
     expect(intersectionObserved).toContain(splitRoot);
+  });
+
+  it("closes the menu when focus lands on the main half inside a closed ShadowRoot after a null-relatedTarget blur (a10.1)", async () => {
+    const host = document.body.appendChild(document.createElement("div"));
+    const shadow = host.attachShadow({ mode: "closed" });
+    const mountPoint = shadow.appendChild(document.createElement("div"));
+
+    const wrapper = mount(J3SplitButton, {
+      attachTo: mountPoint,
+      props: { label: "Sync now", options: ["From a date", "Full history"] },
+    });
+    const [main, trigger] = wrapper.findAll("button");
+
+    await trigger.trigger("keydown", { key: "ArrowDown" });
+    await nextTick();
+    expect(trigger.attributes("aria-expanded")).toBe("true");
+    const firstItem = wrapper.get('[role="menuitem"]').element as HTMLElement;
+    expect(shadow.activeElement).toBe(firstItem);
+
+    // Focusing the menu item or trigger after a null-relatedTarget blur keeps the menu open inside the closed root.
+    firstItem.blur();
+    await nextTick();
+    expect(trigger.attributes("aria-expanded")).toBe("true");
+    (trigger.element as HTMLElement).focus();
+    await nextTick();
+    expect(trigger.attributes("aria-expanded")).toBe("true");
+    // Simulate a browser-retargeted document focusin targeting the closed host while shadow.activeElement is inside the menu/trigger.
+    host.dispatchEvent(new FocusEvent("focusin", { bubbles: true, composed: true }));
+    await nextTick();
+    expect(trigger.attributes("aria-expanded")).toBe("true");
+
+    // Blurring the menu item with no relatedTarget and focusing the main half in the same closed ShadowRoot must close the menu.
+    firstItem.focus();
+    await nextTick();
+    firstItem.blur();
+    await nextTick();
+    expect(trigger.attributes("aria-expanded")).toBe("true");
+    (main.element as HTMLElement).focus();
+    await nextTick();
+    expect(trigger.attributes("aria-expanded")).toBe("false");
+    expect(wrapper.find('[role="menu"]').exists()).toBe(false);
+    expect(wrapper.emitted("update:open")?.at(-1)).toEqual([false]);
+
+    wrapper.unmount();
+    host.remove();
+  });
+
+  it("closes the menu when focus moves from trigger to main half inside an open ShadowRoot without reaching document (a10.1)", async () => {
+    const host = document.body.appendChild(document.createElement("div"));
+    const shadow = host.attachShadow({ mode: "open" });
+    const mountPoint = shadow.appendChild(document.createElement("div"));
+
+    const wrapper = mount(J3SplitButton, {
+      attachTo: mountPoint,
+      props: { label: "Sync now", options: ["From a date", "Full history"] },
+    });
+    const [main, trigger] = wrapper.findAll("button");
+    const mainEl = main.element as HTMLElement;
+    const triggerEl = trigger.element as HTMLElement;
+
+    await trigger.trigger("keydown", { key: "ArrowDown" });
+    await nextTick();
+    expect(trigger.attributes("aria-expanded")).toBe("true");
+
+    // Move focus to the menu's own trigger (menu stays open).
+    triggerEl.focus();
+    await nextTick();
+    expect(trigger.attributes("aria-expanded")).toBe("true");
+
+    // Simulate a same-shadow-root focus move from trigger to main where retargeting suppresses document-level focusin (composed: false).
+    mainEl.dispatchEvent(new FocusEvent("focusin", { bubbles: true, composed: false, relatedTarget: triggerEl }));
+    await nextTick();
+    expect(trigger.attributes("aria-expanded")).toBe("false");
+    expect(wrapper.find('[role="menu"]').exists()).toBe(false);
+    expect(wrapper.emitted("update:open")?.at(-1)).toEqual([false]);
+
+    // Also verify direct main.focus() from trigger closes in the open ShadowRoot.
+    await trigger.trigger("keydown", { key: "ArrowDown" });
+    await nextTick();
+    triggerEl.focus();
+    await nextTick();
+    expect(trigger.attributes("aria-expanded")).toBe("true");
+    mainEl.focus();
+    await nextTick();
+    expect(trigger.attributes("aria-expanded")).toBe("false");
+    expect(wrapper.find('[role="menu"]').exists()).toBe(false);
+
+    wrapper.unmount();
+    host.remove();
   });
 });
