@@ -55,6 +55,14 @@ import J3ColorField, {
   type J3ColorFieldMethods,
   type J3ColorFieldProps,
 } from "./components/J3ColorField.vue";
+import J3SplitButton, {
+  type J3SplitButtonEvents,
+  type J3SplitButtonOption,
+  type J3SplitButtonOptionObject,
+  type J3SplitButtonProps,
+  type J3SplitButtonSlots,
+  type J3SplitButtonVariant,
+} from "./components/J3SplitButton.vue";
 import J3IconButton, { type J3IconButtonProps } from "./components/J3IconButton.vue";
 import J3Link, { type J3LinkProps, type J3RouteLocation } from "./components/J3Link.vue";
 // C2 components: imports (C2 coordinator).
@@ -70,6 +78,9 @@ import J3Tabs from "./components/J3Tabs.vue";
 import J3AppBar from "./components/J3AppBar.vue";
 import J3Disclosure from "./components/J3Disclosure.vue";
 import J3Tree from "./components/J3Tree.vue";
+import J3Menu from "./components/J3Menu.vue";
+import J3Panel from "./components/J3Panel.vue";
+import J3Card from "./components/J3Card.vue";
 // C3 components: imports (C3 coordinator).
 import J3Badge from "./components/J3Badge.vue";
 import J3Chip from "./components/J3Chip.vue";
@@ -92,9 +103,21 @@ import J3Alert from "./components/J3Alert.vue";
 import J3Banner from "./components/J3Banner.vue";
 import J3Toast from "./components/J3Toast.vue";
 import J3Chart from "./components/J3Chart.vue";
+import J3List from "./components/J3List.vue";
 import J3ListRow from "./components/J3ListRow.vue";
 import J3ActivityRow from "./components/J3ActivityRow.vue";
 import J3Sparkline from "./components/J3Sparkline.vue";
+import J3StackBar from "./components/J3StackBar.vue";
+import J3Gauge from "./components/J3Gauge.vue";
+import J3Latency from "./components/J3Latency.vue";
+import J3Table from "./components/J3Table.vue";
+import J3DataTable from "./components/J3DataTable.vue";
+import J3FilterBar from "./components/J3FilterBar.vue";
+import J3FxRate from "./components/J3FxRate.vue";
+import J3FxConverter from "./components/J3FxConverter.vue";
+import J3TimeRange from "./components/J3TimeRange.vue";
+import J3Ledger from "./components/J3Ledger.vue";
+import J3Reconcile from "./components/J3Reconcile.vue";
 // C5 components: imports (C5 coordinator).
 import J3PlatformMark from "./components/J3PlatformMark.vue";
 import { ensureBrandRenderer, installAppMarksStore, registerMarks } from "./icons/brands";
@@ -156,6 +179,15 @@ export {
   type J3DatePickerProps,
 };
 export { J3ColorField, type J3ColorFieldEvents, type J3ColorFieldMethods, type J3ColorFieldProps };
+export {
+  J3SplitButton,
+  type J3SplitButtonEvents,
+  type J3SplitButtonOption,
+  type J3SplitButtonOptionObject,
+  type J3SplitButtonProps,
+  type J3SplitButtonSlots,
+  type J3SplitButtonVariant,
+};
 export { J3IconButton, type J3IconButtonProps };
 export { J3Link, type J3LinkProps, type J3RouteLocation };
 // C2 components: one export statement each, with its types (C2 coordinator).
@@ -188,6 +220,12 @@ export { J3Disclosure };
 export type { J3DisclosureEvents, J3DisclosureProps, J3DisclosureSlots, J3DisclosureVariant } from "./components/J3Disclosure.vue";
 export { J3Tree };
 export type { J3TreeEvents, J3TreeItem, J3TreeOption, J3TreeProps, J3TreeSlots } from "./components/J3Tree.vue";
+export { J3Menu };
+export type { J3MenuDivider, J3MenuEntry, J3MenuItem, J3MenuProps } from "./components/J3Menu.vue";
+export { J3Panel };
+export type { J3PanelProps } from "./components/J3Panel.vue";
+export { J3Card };
+export type { J3CardProps } from "./components/J3Card.vue";
 // C3 components: one export statement each, with its types (C3 coordinator).
 export { J3Badge };
 export type { J3BadgeEvents, J3BadgeProps, J3BadgeSlots, J3BadgeTone, J3BadgeVariant } from "./components/J3Badge.vue";
@@ -265,6 +303,8 @@ export type {
   J3ChartValueObject,
   J3ChartValuesMode,
 } from "./components/J3Chart.vue";
+export { J3List };
+export type { J3ListEvents, J3ListProps, J3ListReorderPayload, J3ListSlots } from "./components/J3List.vue";
 export { J3ListRow };
 export type { J3ListRowEvents, J3ListRowProps, J3ListRowSlots } from "./components/J3ListRow.vue";
 export { J3ActivityRow };
@@ -276,6 +316,60 @@ export type {
   J3SparklineSlots,
   J3SparklineType,
 } from "./components/J3Sparkline.vue";
+export { J3StackBar };
+export type {
+  J3StackBarEvents,
+  J3StackBarItem,
+  J3StackBarItemObject,
+  J3StackBarLegendSlotProps,
+  J3StackBarProps,
+  J3StackBarSlots,
+} from "./components/J3StackBar.vue";
+export { J3Gauge };
+export type { J3GaugeItem, J3GaugeProps } from "./components/J3Gauge.vue";
+export { J3Latency };
+export type { J3LatencyProps } from "./components/J3Latency.vue";
+export { J3Table };
+export type {
+  J3TableAriaSort,
+  J3TableColumn,
+  J3TableColumnFilter,
+  J3TableColumnObject,
+  J3TableEvents,
+  J3TableProps,
+  J3TableRow,
+  J3TableRowKey,
+  J3TableSlots,
+  J3TableSort,
+  J3TableSortDirection,
+} from "./components/J3Table.vue";
+export { J3DataTable };
+export type { J3DataTableEvents, J3DataTableProps, J3DataTableSlots } from "./components/J3DataTable.vue";
+export { J3FilterBar };
+export type { J3FilterBarEvents, J3FilterBarProps, J3FilterBarSlots } from "./components/J3FilterBar.vue";
+export { J3FxRate };
+export type {
+  J3FxRateEvents,
+  J3FxRateProps,
+  J3FxRateSlots,
+} from "./components/J3FxRate.vue";
+export { J3FxConverter };
+export type {
+  J3FxConverterEvents,
+  J3FxConverterProps,
+  J3FxConverterSlots,
+  J3FxConvertPayload,
+} from "./components/J3FxConverter.vue";
+export { J3TimeRange };
+export type {
+  J3TimeRangeEvents,
+  J3TimeRangeProps,
+  J3TimeRangeSlots,
+} from "./components/J3TimeRange.vue";
+export { J3Ledger };
+export type { J3LedgerEvents, J3LedgerItem, J3LedgerProps, J3LedgerStatus } from "./components/J3Ledger.vue";
+export { J3Reconcile };
+export type { J3ReconcileEvents, J3ReconcileProps, J3ReconcileRecord, J3ReconcileState } from "./components/J3Reconcile.vue";
 // C5 components: one export statement each, with its types (C5 coordinator).
 export { J3PlatformMark, registerMarks };
 export type { J3MarkInput, J3PlatformMarkProps } from "./components/J3PlatformMark.vue";
@@ -431,6 +525,7 @@ export const components: {
   readonly J3InlineEdit: typeof J3InlineEdit;
   readonly J3DatePicker: typeof J3DatePicker;
   readonly J3ColorField: typeof J3ColorField;
+  readonly J3SplitButton: typeof J3SplitButton;
   readonly J3IconButton: typeof J3IconButton;
   readonly J3Link: typeof J3Link;
   // C2 components (C2 coordinator).
@@ -446,6 +541,9 @@ export const components: {
   readonly J3AppBar: typeof J3AppBar;
   readonly J3Disclosure: typeof J3Disclosure;
   readonly J3Tree: typeof J3Tree;
+  readonly J3Menu: typeof J3Menu;
+  readonly J3Panel: typeof J3Panel;
+  readonly J3Card: typeof J3Card;
   // C3 components (C3 coordinator).
   readonly J3Badge: typeof J3Badge;
   readonly J3Chip: typeof J3Chip;
@@ -468,9 +566,21 @@ export const components: {
   readonly J3Banner: typeof J3Banner;
   readonly J3Toast: typeof J3Toast;
   readonly J3Chart: typeof J3Chart;
+  readonly J3List: typeof J3List;
   readonly J3ListRow: typeof J3ListRow;
   readonly J3ActivityRow: typeof J3ActivityRow;
   readonly J3Sparkline: typeof J3Sparkline;
+  readonly J3StackBar: typeof J3StackBar;
+  readonly J3Gauge: typeof J3Gauge;
+  readonly J3Latency: typeof J3Latency;
+  readonly J3Table: typeof J3Table;
+  readonly J3DataTable: typeof J3DataTable;
+  readonly J3FilterBar: typeof J3FilterBar;
+  readonly J3FxRate: typeof J3FxRate;
+  readonly J3FxConverter: typeof J3FxConverter;
+  readonly J3TimeRange: typeof J3TimeRange;
+  readonly J3Ledger: typeof J3Ledger;
+  readonly J3Reconcile: typeof J3Reconcile;
   // C5 components (C5 coordinator).
   readonly J3PlatformMark: typeof J3PlatformMark;
   readonly J3BarcodeLabel: typeof J3BarcodeLabel;
@@ -526,6 +636,7 @@ export const components: {
   J3InlineEdit,
   J3DatePicker,
   J3ColorField,
+  J3SplitButton,
   J3IconButton,
   J3Link,
   // C2 components (C2 coordinator).
@@ -541,6 +652,9 @@ export const components: {
   J3AppBar,
   J3Disclosure,
   J3Tree,
+  J3Menu,
+  J3Panel,
+  J3Card,
   // C3 components (C3 coordinator).
   J3Badge,
   J3Chip,
@@ -563,9 +677,21 @@ export const components: {
   J3Banner,
   J3Toast,
   J3Chart,
+  J3List,
   J3ListRow,
   J3ActivityRow,
   J3Sparkline,
+  J3StackBar,
+  J3Gauge,
+  J3Latency,
+  J3Table,
+  J3DataTable,
+  J3FilterBar,
+  J3FxRate,
+  J3FxConverter,
+  J3TimeRange,
+  J3Ledger,
+  J3Reconcile,
   // C5 components (C5 coordinator).
   J3PlatformMark,
   J3BarcodeLabel,
@@ -646,6 +772,7 @@ declare module "vue" {
     J3InlineEdit: typeof J3InlineEdit;
     J3DatePicker: typeof J3DatePicker;
     J3ColorField: typeof J3ColorField;
+    J3SplitButton: typeof J3SplitButton;
     J3IconButton: typeof J3IconButton;
     J3Link: typeof J3Link;
     // C2 components (C2 coordinator).
@@ -661,6 +788,9 @@ declare module "vue" {
     J3AppBar: typeof J3AppBar;
     J3Disclosure: typeof J3Disclosure;
     J3Tree: typeof J3Tree;
+    J3Menu: typeof J3Menu;
+    J3Panel: typeof J3Panel;
+    J3Card: typeof J3Card;
     // C3 components (C3 coordinator).
     J3Badge: typeof J3Badge;
     J3Chip: typeof J3Chip;
@@ -683,9 +813,21 @@ declare module "vue" {
     J3Banner: typeof J3Banner;
     J3Toast: typeof J3Toast;
     J3Chart: typeof J3Chart;
+    J3List: typeof J3List;
     J3ListRow: typeof J3ListRow;
     J3ActivityRow: typeof J3ActivityRow;
     J3Sparkline: typeof J3Sparkline;
+    J3StackBar: typeof J3StackBar;
+    J3Gauge: typeof J3Gauge;
+    J3Latency: typeof J3Latency;
+    J3Table: typeof J3Table;
+    J3DataTable: typeof J3DataTable;
+    J3FilterBar: typeof J3FilterBar;
+    J3FxRate: typeof J3FxRate;
+    J3FxConverter: typeof J3FxConverter;
+    J3TimeRange: typeof J3TimeRange;
+    J3Ledger: typeof J3Ledger;
+    J3Reconcile: typeof J3Reconcile;
     // C5 components (C5 coordinator).
     J3PlatformMark: typeof J3PlatformMark;
     J3BarcodeLabel: typeof J3BarcodeLabel;

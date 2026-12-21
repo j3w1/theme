@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "package": {
+    "name": "@j3w1/ui",
+    "version": "5.0.0-alpha.0"
+  },
+  "version": "5.0.0-alpha.0",
+  "component": {
+    "id": "j3latency",
+    "name": "J3Latency",
+    "import": "@j3w1/ui",
+    "group": "Charts > Status",
+    "props": {
+      "value": {
+        "type": "number | null",
+        "required": false
+      },
+      "label": {
+        "type": "string",
+        "required": false
+      },
+      "max": {
+        "type": "number",
+        "required": false,
+        "default": 500
+      },
+      "items": {
+        "type": "readonly J3ChartItem[]",
+        "required": false
+      },
+      "selectable": {
+        "type": "boolean | \"all\"",
+        "required": false
+      }
+    },
+    "slots": {},
+    "events": {},
+    "methods": {},
+    "tokens": [
+      "--color-v5-text",
+      "--v5-size-gap",
+      "--v5-type-font-ui",
+      "--v5-type-leading-ui",
+      "--v5-type-mono"
+    ],
+    "purpose": "Combine a current response time with recent samples.",
+    "usage": "Values are milliseconds. Use a fixed scale when comparing several connections and name each endpoint.",
+    "onPhones": "The value includes its unit. The meter adapts to the width of its panel.",
+    "doAndDont": {
+      "do": [],
+      "dont": []
+    },
+    "states": [
+      "The component has one state; the examples above show it."
+    ],
+    "related": [
+      "j3gauge",
+      "j3uptimebar"
+    ],
+    "change": null,
+    "keyboard": "When items contains at least one finite sample, Tab reaches the compact sparkline slider surface (role slider), which supports ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home, End, Enter, Space and Escape and draws a 1 px solid v5 focus ring 2 px inside its edge on keyboard focus only, never after a mouse press. When items is absent or has no finite sample, the sparkline is omitted and the component adds no tab stop.",
+    "accessibility": "Combines a J3Gauge millisecond meter (unit \" ms\", default max 500, default label \"Latency\") with an optional compact J3Chart sparkline labelled dynamically by sample count (\"Last N samples\", e.g. \"Last 7 samples\") in a wrapping flex container with 8 px gaps and 11.5 px UI typography. When items is absent or contains no finite sample, the sparkline is omitted so no empty or unfocusable chart region is exposed. Values include their ms unit, and the meter and sparkline adapt cleanly to narrow panels without horizontal overflow. Selection follows the provider, defaults to on for content, and forwards to both inner components.",
+    "docsUrl": "https://j3w1.github.io/theme/components/j3latency/",
+    "markdownUrl": "https://j3w1.github.io/theme/components/j3latency.md"
+  }
+}
