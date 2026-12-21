@@ -1,5 +1,6 @@
 import { expect, test } from "../../../../tests/browser/evidence-fixture.mjs";
 import { verification } from "../../../../tests/browser/verification.mjs";
+import { writeFileSync } from "node:fs";
 
 // v1.38's final computed values for J3TagInput (C1 row 12), measured in Chromium from docs-site-v1.38.html
 // route #j3taginput at 1440 x 900 (#states cells 234 px wide, plus #example suggestions popup).
@@ -19,6 +20,9 @@ const V138 = {
   canvas: "rgb(0, 0, 0)", // --color-v5-canvas
   none: "rgba(0, 0, 0, 0)",
 };
+
+// #475: a failure in this file keeps its trace and screenshot (uploaded by CI's ui-browser job). Diagnostics only.
+test.use({ trace: "retain-on-failure", screenshot: "only-on-failure" });
 
 const fixture = async page => {
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -258,6 +262,25 @@ test("J3TagInput long unbroken tag does not overflow at narrow slot or 200% text
 
 test.describe("coarse pointer", () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 412, height: 800 } });
+  // #475: the sheet test fails rarely and only in hosted parallel runs (padding-left 2 px). Until it is understood, a
+  // failure records the panel's attributes and computed box styles next to its trace and screenshot.
+  // Diagnostics only: no behaviour and no assertion changes.
+  test.afterEach(async ({ page }, testInfo) => {
+    if (testInfo.status === testInfo.expectedStatus) return;
+    const panels = await page.locator(".j3-tag-input-suggestions").evaluateAll(els => els.map(el => {
+      const s = getComputedStyle(el);
+      return {
+        attributes: Object.fromEntries([...el.attributes].map(a => [a.name, a.value])),
+        popoverOpen: el.matches(":popover-open"),
+        parentClass: el.parentElement?.className ?? null,
+        style: Object.fromEntries(["padding-left", "padding-right", "padding-bottom", "bottom", "inset", "width", "display", "position"].map(k => [k, s.getPropertyValue(k)])),
+      };
+    })).catch(error => [{ error: String(error) }]);
+    const coarse = await page.evaluate(() => matchMedia("(pointer: coarse)").matches).catch(() => null);
+    const file = testInfo.outputPath("issue-475-panels.json");
+    writeFileSync(file, JSON.stringify({ coarse, panels }, null, 2) + "\n");
+    await testInfo.attach("issue-475-panels.json", { path: file, contentType: "application/json" });
+  });
   test("J3TagInput suggestions open as a styled bottom sheet on coarse pointers (a2.6)", verification({
     component: "j3taginput", category: "appearance",
     states: ["open"], variants: ["sheet"],
