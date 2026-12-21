@@ -236,6 +236,11 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3Menu",
+      "id": "j3menu",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3MessageBubble",
       "id": "j3messagebubble",
       "import": "@j3w1/ui"
@@ -1892,6 +1897,18 @@
     "j3-log-viewer-window",
     "j3-match",
     "j3-match-text",
+    "j3-menu",
+    "j3-menu-count",
+    "j3-menu-divider",
+    "j3-menu-icon",
+    "j3-menu-item",
+    "j3-menu-item--danger",
+    "j3-menu-keys",
+    "j3-menu-label",
+    "j3-menu-list",
+    "j3-menu-popup",
+    "j3-menu-submenu",
+    "j3-menu-trigger-label",
     "j3-message-bubble",
     "j3-message-bubble--grouped",
     "j3-message-bubble--own",
