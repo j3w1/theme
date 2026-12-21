@@ -268,7 +268,7 @@
     }
   }
 
-  /* Narrow fine-pointer viewports (e.g. 320 px WCAG reflow at 200% text) wrap metadata,
+  /* Narrow fine-pointer viewports (such as 320 px WCAG reflow at 200% text) wrap metadata,
      non-day rows and day lanes without altering parity viewports (412 px and wider). */
   @media (max-width: 400px) {
     .j3-timeline {
