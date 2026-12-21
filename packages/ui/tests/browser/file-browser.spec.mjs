@@ -1,0 +1,208 @@
+import { expect, test } from "../../../../tests/browser/evidence-fixture.mjs";
+import { verification } from "../../../../tests/browser/verification.mjs";
+
+const V5 = {
+  canvas: "rgb(0, 0, 0)",
+  line: "rgb(72, 43, 43)",
+  control: "rgb(200, 26, 26)",
+  select: "rgb(66, 15, 12)",
+  explorerSelected: "rgb(74, 16, 16)",
+  explorerSelectedBorder: "rgb(178, 58, 50)",
+  heading: "rgb(244, 238, 238)",
+};
+
+const fixture = async (page) => {
+  await page.goto("/tests/browser/harness.html");
+  await page.evaluate(() => import("/tests/browser/file-browser.ts").then(() => undefined));
+  const root = page.locator("#file-browser-fixture");
+  await expect(root.locator("#fb-explorer")).toBeVisible();
+  return root;
+};
+
+test("J3FileBrowser matches D-079/D-080 explorer roles, keyboard navigation, sorting, resizing, and container breakpoints", verification({
+  component: "j3filebrowser",
+  category: "keyboard",
+  states: ["selected-row", "empty-folder", "explorer", "medium-container", "narrow-container"],
+  variants: ["classic", "explorer"],
+  note: "Chromium computed styles and behaviour for classic Selected row and Empty folder states, Explorer D-079/D-080 roles, ArrowDown/Enter/Backspace keyboard journeys, sortable columnheaders, tab close + active-tab recovery, pointer/keyboard column resize with Escape cancel, D-050 focus ring, and independent <= 720 px and <= 480 px container queries.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+
+  // Classic Selected row state.
+  const classic = root.locator("#fb-classic");
+  await expect(classic).toHaveCSS("border-top-color", V5.line);
+  await expect(classic).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(classic.locator("> .j3-files")).toHaveCSS("background-color", V5.canvas);
+  await expect(classic.locator(".j3-files-footer")).toHaveText("2 items · 1 selected");
+
+  // Classic Empty folder state.
+  const empty = root.locator("#fb-empty");
+  await expect(empty.locator('[data-j3-cmp="J3EmptyState"]')).toBeVisible();
+  await expect(empty).toContainText("Folder is empty");
+  await expect(empty.locator(".j3-files-footer")).toHaveText("0 items");
+
+  // Explorer tokens.
+  const explorer = root.locator("#fb-explorer");
+  await expect(explorer).toHaveCSS("border-top-color", V5.control);
+  await expect(explorer).toHaveCSS("background-color", V5.canvas);
+
+  const currentPlace = explorer.locator('.j3-ex-place[aria-current="page"]');
+  await expect(currentPlace).toHaveCSS("background-color", V5.select);
+  await expect(currentPlace).toHaveCSS("color", V5.heading);
+
+  const selectedRow = explorer.locator('.j3-ex-row[aria-selected="true"]');
+  await expect(selectedRow).toHaveCSS("background-color", V5.explorerSelected);
+  await expect(selectedRow).toHaveCSS("border-top-color", V5.explorerSelectedBorder);
+  await expect(selectedRow).toHaveCSS("color", V5.heading);
+
+  // Sortable column header toggling updates aria-sort.
+  const nameHeader = explorer.locator('[role="columnheader"]').first();
+  await expect(nameHeader).toHaveAttribute("aria-sort", "none");
+  await nameHeader.locator(".j3-ex-sort").click();
+  await expect(nameHeader).toHaveAttribute("aria-sort", "ascending");
+  await nameHeader.locator(".j3-ex-sort").click();
+  await expect(nameHeader).toHaveAttribute("aria-sort", "descending");
+  // Restore default sort by Date.
+  await explorer.locator('[role="columnheader"]').nth(1).locator(".j3-ex-sort").click();
+
+  // Keyboard row navigation + Enter open + Backspace Up + visible D-050 focus ring.
+  const firstRow = explorer.locator(".j3-ex-row").first();
+  await firstRow.focus();
+  await page.keyboard.press("ArrowDown");
+  const secondRow = explorer.locator(".j3-ex-row").nth(1);
+  await expect(secondRow).toBeFocused();
+  await expect(secondRow).toHaveCSS("outline-style", "solid");
+  await expect(secondRow).toHaveCSS("outline-width", "1px");
+  await expect(secondRow).toHaveCSS("outline-color", "rgb(229, 57, 53)");
+  await page.keyboard.press("Enter");
+  await expect(secondRow).toHaveAttribute("aria-selected", "true");
+  await expect(root.locator("#fb-open-log")).toContainText("Shipment photos");
+  await page.keyboard.press("Backspace");
+  await expect(root.locator("#fb-nav-log")).toHaveText('["Up"]');
+
+  // Tab close emits close-tab and recovers active tab.
+  const tabButtons = explorer.locator('[role="tab"]');
+  await expect(tabButtons).toHaveCount(2);
+  await tabButtons.nth(1).click();
+  await expect(tabButtons.nth(1)).toHaveAttribute("aria-selected", "true");
+  await explorer.locator(".j3-ex-close").nth(1).click();
+  await expect(tabButtons).toHaveCount(1);
+  await expect(tabButtons.first()).toHaveAttribute("aria-selected", "true");
+
+  // Column resize and <= 720 px medium breakpoint apply on desktop viewports where the explorer exceeds 480 px.
+  if ((page.viewportSize()?.width ?? 0) >= 720) {
+    const sep0 = explorer.locator('[role="separator"].j3-ex-resize').first();
+    const sort0 = explorer.locator(".j3-ex-sort").first();
+    const sepBox = await sep0.boundingBox();
+    const sortBox = await sort0.boundingBox();
+    expect(sepBox).not.toBeNull();
+    expect(sortBox).not.toBeNull();
+    // 24x24 target size and zero overlap with the sort button.
+    expect(sepBox.width).toBeGreaterThanOrEqual(24);
+    expect(sepBox.height).toBeGreaterThanOrEqual(24);
+    expect(sepBox.x).toBeGreaterThanOrEqual(sortBox.x + sortBox.width - 0.5);
+
+    const initialDateWidth = Number(await sep0.getAttribute("aria-valuenow"));
+    await sep0.focus();
+    await page.keyboard.press("ArrowRight");
+    expect(Number(await sep0.getAttribute("aria-valuenow"))).toBeLessThan(initialDateWidth);
+    await page.keyboard.press("Home");
+    expect(Number(await sep0.getAttribute("aria-valuenow"))).toBe(initialDateWidth);
+
+    await page.mouse.move(sepBox.x + sepBox.width / 2, sepBox.y + sepBox.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(sepBox.x + sepBox.width / 2 + 24, sepBox.y + sepBox.height / 2);
+    expect(Number(await sep0.getAttribute("aria-valuenow"))).toBeLessThan(initialDateWidth);
+    await page.keyboard.press("Escape");
+    await page.mouse.up();
+    expect(Number(await sep0.getAttribute("aria-valuenow"))).toBe(initialDateWidth);
+
+    // RTL resize grip sits on the visual left (inline-end) of the column header and ArrowRight grows Date.
+    const rtlExplorer = root.locator("#fb-explorer-rtl");
+    const rtlSep0 = rtlExplorer.locator('[role="separator"].j3-ex-resize').first();
+    const rtlSort0 = rtlExplorer.locator(".j3-ex-sort").first();
+    const rtlSepBox = await rtlSep0.boundingBox();
+    const rtlSortBox = await rtlSort0.boundingBox();
+    expect(rtlSepBox.x + rtlSepBox.width).toBeLessThanOrEqual(rtlSortBox.x + 0.5);
+    const rtlBefore = Number(await rtlSep0.getAttribute("aria-valuenow"));
+    await rtlSep0.focus();
+    await page.keyboard.press("ArrowRight");
+    expect(Number(await rtlSep0.getAttribute("aria-valuenow"))).toBeGreaterThan(rtlBefore);
+
+    // Medium container (640 px, <= 720 px) hides Navigation pane while keeping Type column visible.
+    const medium = root.locator("#fb-explorer-medium");
+    await expect(medium.locator(".j3-ex-pane")).toBeHidden();
+    await expect(medium.locator(".j3-ex-head > :nth-child(3)")).toBeVisible();
+  }
+
+  // Empty Explorer folder reports consistent aria-rowcount=2.
+  const emptyExplorer = root.locator("#fb-explorer-empty");
+  await expect(emptyExplorer.locator('[role="grid"]')).toHaveAttribute("aria-rowcount", "2");
+  await expect(emptyExplorer).toContainText("Folder is empty");
+
+  // Narrow container (460 px, <= 480 px) hides Navigation pane, Type column, and resize handles, and sets aria-colcount=3 with exact column indices/spans.
+  const narrow = root.locator("#fb-explorer-narrow");
+  await expect(narrow.locator(".j3-ex-pane")).toBeHidden();
+  await expect(narrow.locator(".j3-ex-head > :nth-child(3)")).toBeHidden();
+  await expect(narrow.locator(".j3-ex-resize").first()).toBeHidden();
+  await expect(narrow.locator('[role="grid"]')).toHaveAttribute("aria-colcount", "3");
+  await expect(narrow.locator('.j3-ex-group-row [role="rowheader"]').first()).toHaveAttribute("aria-colspan", "3");
+  await expect(narrow.locator(".j3-ex-head > :nth-child(1)")).toHaveAttribute("aria-colindex", "1");
+  await expect(narrow.locator(".j3-ex-head > :nth-child(2)")).toHaveAttribute("aria-colindex", "2");
+  await expect(narrow.locator(".j3-ex-head > :nth-child(4)")).toHaveAttribute("aria-colindex", "3");
+  // Date sort button and ellipsis label stay clipped inside the Date column without overlapping Size, including at 200% text scale.
+  await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+  const dateHeaderBox = await narrow.locator(".j3-ex-head > :nth-child(2)").boundingBox();
+  const dateSortBox = await narrow.locator(".j3-ex-head > :nth-child(2) .j3-ex-sort").boundingBox();
+  const dateLabelBox = await narrow.locator(".j3-ex-head > :nth-child(2) .j3-ex-ellipsis").boundingBox();
+  const sizeSortBox = await narrow.locator(".j3-ex-head > :nth-child(4) .j3-ex-sort").boundingBox();
+  const dateLabelOverflow = await narrow.locator(".j3-ex-head > :nth-child(2) .j3-ex-ellipsis").evaluate((el) => {
+    const cs = getComputedStyle(el);
+    return { overflow: cs.overflow, textOverflow: cs.textOverflow };
+  });
+  expect(dateLabelOverflow.overflow).toBe("hidden");
+  expect(dateLabelOverflow.textOverflow).toBe("ellipsis");
+  expect(dateSortBox.x + dateSortBox.width).toBeLessThanOrEqual(sizeSortBox.x + 1);
+  expect(dateLabelBox.x + dateLabelBox.width).toBeLessThanOrEqual(dateHeaderBox.x + dateHeaderBox.width + 1);
+  await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+});
+
+test("J3FileBrowser has zero horizontal overflow at 1440 px and 412 px and hydrates SSR cleanly", verification({
+  component: "j3filebrowser",
+  category: "reflow",
+  states: ["desktop-1440", "mobile-412", "ssr-hydrate"],
+  variants: ["classic", "explorer"],
+  note: "Chromium 1440 px and 412 px reflow with zero horizontal overflow, plus SSR hydration with zero console/page errors or warnings.",
+}), async ({ browser }) => {
+  for (const width of [1440, 412]) {
+    const context = await browser.newContext({ viewport: { width, height: 900 } });
+    const page = await context.newPage();
+    try {
+      await fixture(page);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(overflow, `zero horizontal overflow at ${width} px`).toBeLessThanOrEqual(0);
+    } finally {
+      await context.close();
+    }
+  }
+
+  const ssrContext = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const ssrPage = await ssrContext.newPage();
+  const issues = [];
+  ssrPage.on("pageerror", (error) => issues.push(error.message));
+  ssrPage.on("console", (msg) => {
+    if (msg.type() === "error" || msg.type() === "warning") issues.push(`${msg.type()}: ${msg.text()}`);
+  });
+  try {
+    await ssrPage.goto("/tests/browser/harness.html");
+    await ssrPage.evaluate(() => import("/tests/browser/file-browser-ssr.ts").then(() => undefined));
+    const pre = await ssrPage.evaluate(() => window.ssrHtml);
+    expect(pre).toContain("j3-files-shell");
+    expect(pre).toContain("j3-explorer");
+    await ssrPage.evaluate(() => window.hydrate());
+    expect(await ssrPage.evaluate(() => window.ssrHydrated)).toBe(true);
+    expect(issues).toEqual([]);
+  } finally {
+    await ssrContext.close();
+  }
+});
