@@ -113,11 +113,11 @@
     max-height: calc(100dvh - 48px);
   }
 
-  /* Coarse-pointer bottom sheet (D-055 backdrop and control-red frame). */
+  /* Coarse-pointer bottom sheet (D-055 backdrop, control-red frame, D-061 30.875 rem cap matching v1.38 38 rem on 13 px root). */
   .j3-hovercard[data-sheet] {
     inset: auto 0 0;
     margin: 0 auto;
-    width: min(100%, 38rem);
+    width: min(100%, 30.875rem);
     min-width: 0;
     max-width: 100%;
     min-height: 0;

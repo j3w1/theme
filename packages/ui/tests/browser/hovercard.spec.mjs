@@ -285,6 +285,12 @@ test.describe("touch phone bottom sheet", () => {
     const sheetBox = await rect(card);
     expect(Math.round(sheetBox.bottom)).toBe(900);
     expect(Math.round(sheetBox.width)).toBe(412);
+    // D-061 / A145: 30.875 rem narrows a 412 px sheet to 395.2 px at 0.8 text scale (12.8 px root).
+    await page.evaluate(() => { document.documentElement.style.fontSize = "12.8px"; });
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    expect((await rect(card)).width).toBeCloseTo(30.875 * 12.8, 1);
+    await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 
     // Zero horizontal overflow at 412 px.
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
