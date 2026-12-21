@@ -92,6 +92,8 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3CommandPalette: 20 * 1024, // measured 17721 B (+10 % = 19494 B, next KiB; includes J3ScrollArea, J3Button, J3Icon, J3Kbd)
   J3Tabs: 16 * 1024, // measured 14068 B (+10 % = 15475 B, next KiB; composes J3ScrollArea and J3Icon)
   J3AppBar: 22 * 1024, // measured 19931 B (+10 % = 21925 B, next KiB; composes J3Tooltip, J3Popover -> J3ScrollArea + J3Button + J3Icon)
+  J3Disclosure: 3 * 1024, // measured 2291 B (+10 % = 2521 B, next KiB)
+  J3Tree: 10 * 1024, // measured 8616 B (+10 % = 9478 B, next KiB; composes J3Icon and matchRuns)
   // C3 components (C3 coordinator).
   J3Badge: 10 * 1024, // measured 8758 B, +10 % to the next KiB: removable badge reuses J3Button (and its J3Icon path data)
   J3Chip: 4 * 1024, // measured 3097 B
@@ -116,6 +118,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Chart: 32 * 1024, // measured 29783 B (+10 % = 32762 B, next KiB; composes J3Button, J3Skeleton, J3EmptyState, J3ErrorState, plus normalized plot, overflow guards, legend swatches, badge collision avoidance, rotated/multi-pointer/per-pointer click isolation, RTL LTR direction lock, and wide-glyph axis bounds)
   J3ListRow: 16 * 1024, // measured 14820 B in hosted CI 50701074360 (+10 % = 16302 B, next KiB = 16 KiB): reuses RowCore, J3Status, J3Badge and J3Button (mobile actions toggle)
   J3ActivityRow: 16 * 1024, // measured ~14820 B in hosted CI 50701074360 (+10 % = 16302 B, next KiB = 16 KiB): reuses RowCore, J3Status, J3Badge and J3Button (mobile actions toggle)
+  J3Sparkline: 33 * 1024, // measured 30041 B (+10 % = 33046 B, next KiB; delegates to J3Chart in compact mode with approved v5 colour role filtering and loading/error/empty state delegation)
   J3StackBar: 11 * 1024, // measured 9710 B (+10 % = 10681 B, next KiB; composes J3Button and J3Skeleton)
   J3Gauge: 4 * 1024, // measured 2967 B (+10 % = 3264 B, next KiB)
   J3Latency: 34 * 1024, // measured 30885 B (+10 % = 33974 B, next KiB; composes J3Gauge and J3Chart compact sparkline)
@@ -601,6 +604,8 @@ export default defineConfig({
       <J3CommandPalette :open="false" title="Commands" :items="[{ label: 'Open tokens', group: 'Foundations', icon: 'arrow', details: 'Foundations › Tokens', shortcut: ['↵'] }]" @update:open="(open: boolean) => open" @select="(item) => item" />
       <J3Tabs label="Views" model-value="Overview" :items="['Overview', { label: 'Review', icon: 'forms', count: 3, disabled: true }]" @update:model-value="(value: string | number) => value" @select="(item: unknown) => item" />
       <J3AppBar brand="j3w1 / app" app-version="Dev v4.0" :bottom-tabs="false"><template #actions><J3Button variant="tertiary" icon="search" aria-label="Search" /></template></J3AppBar>
+      <J3Disclosure label="Shipment details" :open="false" @update:open="(open: boolean) => open"><p>18 labels · 2 cartons</p></J3Disclosure>
+      <J3Tree label="Evidence" model-value="draft" :expanded="['release']" :items="[{ id: 'release', label: 'Release notes', children: [{ id: 'draft', label: 'draft.md' }] }, 'checks.json']" @update:model-value="(value: string | number) => value" @update:expanded="(keys: Array<string | number>) => keys" @select="(item: unknown) => item" />
       <!-- C3 components (C3 coordinator). -->
       <J3Badge :label="24" tone="action" />
       <J3Chip label="Forms" :pressed="true" />
@@ -648,6 +653,7 @@ export default defineConfig({
       <J3Chart label="Daily orders" type="bar" :height="130" :items="[{ label: 'Mon', value: 14 }, { label: 'Tue', value: 27 }]" @select="(_item, index: number, seriesIndex: number) => index + seriesIndex" />
       <J3ListRow title="Order R14" meta="18 labels" value="$84" interactive />
       <J3ActivityRow title="Packing list" meta="Last sync" time="14:25" state="ok" />
+      <J3Sparkline label="Orders" type="bar" color="gold" :items="[4, 8, 6, 10]" @select="(_item, index: number, seriesIndex: number) => index + seriesIndex" @retry="() => undefined" />
       <J3StackBar label="Capacity" :items="[{ label: 'Photos', value: 48 }, { label: 'Logs', value: 26 }]" @select="(item) => item" />
       <J3Gauge label="Weekly compute" caption="Resets Thu 04:00" :value="73" :max="100" :marker="71" marker-label="Now · day 5 of 7" pace-warning="At this pace it runs out Wed 22:00" />
       <J3Latency label="Sync API" :value="148" :max="500" :items="[122, 135, 181, 115, 152, 142, 148]" />
@@ -742,6 +748,8 @@ import type { J3CommandPaletteItem, J3CommandPaletteOption, J3CommandPaletteProp
 import type { J3TabsItem, J3TabsOption, J3TabsProps } from "@j3w1/ui";
 import { J3_APP_BAR_VERSION_KEY } from "@j3w1/ui";
 import type { J3AppBarFit, J3AppBarProps, J3AppBarSlots, J3AppBarVersionContext } from "@j3w1/ui";
+import type { J3DisclosureProps, J3DisclosureVariant } from "@j3w1/ui";
+import type { J3TreeItem, J3TreeOption, J3TreeProps } from "@j3w1/ui";
 // C3 components: one import type statement each (C3 coordinator).
 import type { J3BadgeProps, J3BadgeTone, J3BadgeVariant } from "@j3w1/ui";
 import type { J3ChipProps, J3ChipTone, J3ChipVariant } from "@j3w1/ui";
@@ -765,6 +773,7 @@ import type { J3AlertProps, J3BannerProps, J3MessageEvents, J3MessageSlots, J3Me
 import type { J3ChartItem, J3ChartProps, J3ChartType } from "@j3w1/ui";
 import type { J3ListRowProps } from "@j3w1/ui";
 import type { J3ActivityRowProps } from "@j3w1/ui";
+import type { J3SparklineEvents, J3SparklineProps, J3SparklineType } from "@j3w1/ui";
 import type { J3GaugeItem, J3GaugeProps, J3LatencyProps, J3StackBarItem, J3StackBarProps } from "@j3w1/ui";
 // C5 components: one import type statement each (C5 coordinator).
 import { registerMarks, type J3MarkInput, type J3PlatformMarkProps } from "@j3w1/ui";
@@ -987,6 +996,15 @@ export type AppBarSlotsCheck = J3AppBarSlots;
 export type AppBarVersionContextCheck = J3AppBarVersionContext;
 // @ts-expect-error J3AppBar bottomTabs is a boolean.
 export const badAppBarBottomTabs: J3AppBarProps = { bottomTabs: "yes" };
+export const disclosureVariant: J3DisclosureVariant = "summary";
+export const disclosureProps: J3DisclosureProps = { label: "Details", open: false, disabled: false, variant: disclosureVariant, summaryPrefix: "Included", summaryItems: ["a.txt", "b.txt"], previewCount: 3, selectable: true };
+// @ts-expect-error J3Disclosure variant is "default" or "summary".
+export const badDisclosureVariant: J3DisclosureProps = { variant: "card" };
+export const treeOption: J3TreeOption = { id: "release", label: "Release notes", children: [{ id: "draft", label: "draft.md", disabled: false }] };
+export const treeItem: J3TreeItem = treeOption;
+export const treeProps: J3TreeProps = { label: "Evidence", items: [treeItem, "checks.json"], modelValue: "draft", expanded: ["release"], query: "draft", selectable: false };
+// @ts-expect-error J3Tree expanded is a readonly array of string | number keys.
+export const badTreeExpanded: J3TreeProps = { expanded: "release" };
 // C3 components: props checks (C3 coordinator).
 export const popoverCountProps: J3PopoverProps = { label: "Filter", count: 8 };
 export const badgeTone: J3BadgeTone = "action";
@@ -1087,6 +1105,13 @@ export const chartItem: J3ChartItem = { label: "Mon", value: 14, series: 0 };
 export const chartProps: J3ChartProps = { items: [chartItem], label: "Daily orders", type: chartType, height: 130, axis: true, track: false, loading: false };
 // @ts-expect-error J3Chart type is a closed list.
 export const badChartType: J3ChartProps = { type: "pie" };
+export const sparklineType: J3SparklineType = "bar";
+export const sparklineProps: J3SparklineProps = { items: [4, 8, 6, 10], label: "Orders", type: sparklineType, color: "gold", loading: false, error: "", selectable: true };
+export type SparklineEventsCheck = J3SparklineEvents;
+// @ts-expect-error J3Sparkline type is "line" or "bar" only.
+export const badSparklineType: J3SparklineProps = { type: "donut" };
+// @ts-expect-error J3Sparkline color is restricted to approved v5 colour role keys.
+export const badSparklineColor: J3SparklineProps = { color: "blue" };
 export const stackBarItem: J3StackBarItem = { label: "Photos", value: 48, color: "accent" };
 export const stackBarProps: J3StackBarProps = { items: [stackBarItem], label: "Capacity", max: 100, empty: "No allocation yet", loading: false, selectable: true };
 // @ts-expect-error J3StackBar max is a number.
