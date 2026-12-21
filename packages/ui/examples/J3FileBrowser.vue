@@ -2,7 +2,7 @@
 import { ref } from "vue";
 import { J3FileBrowser } from "@j3w1/ui";
 
-const current = ref("tokens.css");
+const current = ref<string | number>("tokens.css");
 const items = [
   { id: "tokens.css", label: "tokens.css" },
   { id: "styles.css", label: "styles.css" },
