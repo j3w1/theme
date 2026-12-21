@@ -6,7 +6,7 @@ import { createSSRApp, defineComponent, h, nextTick, ref } from "vue";
 import { renderToString } from "@vue/server-renderer";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import UI, { J3List, J3Provider } from "../src/index";
-import { listItemKey, listItemLabel } from "../src/primitives/drag";
+import { listItemKey, listItemLabel, listItemRenderKeys } from "../src/primitives/drag";
 
 const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -29,6 +29,24 @@ describe("J3List item helpers", () => {
     expect(listItemKey({ id: Number.NaN }, 2)).toBe("idx:2");
     expect(listItemKey({ key: "k" }, 0)).toBe("key:string:k");
     expect(listItemKey("raw", 3)).toBe("idx:3");
+
+    expect(
+      listItemRenderKeys([
+        { id: "dup", label: "B" },
+        { id: "dup", label: "C" },
+        { id: "dup#0", label: "Adversarial" },
+        { id: 1, label: "Num" },
+        { id: "1", label: "Str" },
+        "raw",
+      ]),
+    ).toEqual([
+      "id:string:dup#0",
+      "id:string:dup#1",
+      "id:string:dup#0#0",
+      "id:number:1#0",
+      "id:string:1#0",
+      "idx:5#0",
+    ]);
   });
 });
 
@@ -546,5 +564,416 @@ describe("J3List SSR, CSS token contract, and zero module-scope allocations", ()
     expect(dragSrc).not.toMatch(/^(?:export\s+)?(?:const|let|var)\s+\w+\s*=\s*(?:new\s+(?:Map|Set|WeakMap|WeakSet|Intl\.)|ref\()/m);
     expect(listSrc).not.toMatch(/default:\s*\w+Defaults\./);
     expect(metaSrc).not.toMatch(/default:\s*\w+Defaults\./);
+  });
+});
+
+describe("Review a2 regressions (a2.1-a2.6)", () => {
+  it("a2.1: disambiguates duplicate IDs across updates without warnings or ghost rows and keeps focus on rejected moves", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const A = { id: "a", label: "A" };
+    const B = { id: "dup", label: "B" };
+    const C = { id: "dup", label: "C" };
+    const D = { id: "d", label: "D" };
+
+    for (const sortable of [false, true]) {
+      const list = ref([A, B, C, D]);
+      const Host = defineComponent({
+        render: () => h(J3List, { items: list.value, sortable }),
+      });
+      const wrapper = mount(Host);
+      expect(wrapper.findAll('[data-j3-cmp="J3ListRow"]').map((r) => r.text())).toEqual(["A", "B", "C", "D"]);
+
+      list.value = [C, A, D, B];
+      await nextTick();
+      const rows = wrapper.findAll('[data-j3-cmp="J3ListRow"]');
+      expect(rows).toHaveLength(4);
+      expect(rows.map((r) => r.text())).toEqual(["C", "A", "D", "B"]);
+      wrapper.unmount();
+    }
+    expect(warn).not.toHaveBeenCalled();
+
+    // Rejected move between duplicate IDs (cloned objects in original order): focus must stay on grip 0.
+    const dupCloned = ref([
+      { id: "dup", label: "B" },
+      { id: "dup", label: "C" },
+    ]);
+    const clonedRejectHost = mount(
+      defineComponent({
+        render: () =>
+          h(J3List, {
+            items: dupCloned.value,
+            sortable: true,
+            onReorder: () => {
+              dupCloned.value = [
+                { id: "dup", label: "B" },
+                { id: "dup", label: "C" },
+              ];
+            },
+          }),
+      }),
+      { attachTo: document.body },
+    );
+    try {
+      const grips = clonedRejectHost.findAll(".j3-sort-grip");
+      (grips[0].element as HTMLElement).focus();
+      await grips[0].trigger("keydown", { key: "ArrowDown" });
+      await nextTick();
+      expect(document.activeElement).toBe(clonedRejectHost.findAll(".j3-sort-grip")[0].element);
+    } finally {
+      clonedRejectHost.unmount();
+    }
+
+    // Rejected move between duplicate IDs when another item mutates: focus must stay on B (grip 1), not jump to C (grip 2).
+    const dupSiblingMut = ref([A, B, C]);
+    const siblingRejectHost = mount(
+      defineComponent({
+        render: () =>
+          h(J3List, {
+            items: dupSiblingMut.value,
+            sortable: true,
+            onReorder: () => {
+              dupSiblingMut.value = [{ id: "a", label: "A2" }, B, C];
+            },
+          }),
+      }),
+      { attachTo: document.body },
+    );
+    try {
+      const grips = siblingRejectHost.findAll(".j3-sort-grip");
+      (grips[1].element as HTMLElement).focus();
+      await grips[1].trigger("keydown", { key: "ArrowDown" });
+      await nextTick();
+      expect(document.activeElement).toBe(siblingRejectHost.findAll(".j3-sort-grip")[1].element);
+    } finally {
+      siblingRejectHost.unmount();
+    }
+
+    // Accepted move between duplicate IDs (same refs swapped): focus follows B to index 1.
+    const dupAccepted = ref([B, C]);
+    const acceptedHost = mount(
+      defineComponent({
+        render: () =>
+          h(J3List, {
+            items: dupAccepted.value,
+            sortable: true,
+            "onUpdate:items": (next: unknown[]) => {
+              dupAccepted.value = next as typeof dupAccepted.value;
+            },
+          }),
+      }),
+      { attachTo: document.body },
+    );
+    try {
+      const grips = acceptedHost.findAll(".j3-sort-grip");
+      (grips[0].element as HTMLElement).focus();
+      await grips[0].trigger("keydown", { key: "ArrowDown" });
+      await nextTick();
+      expect(dupAccepted.value).toEqual([C, B]);
+      expect(document.activeElement).toBe(acceptedHost.findAll(".j3-sort-grip")[1].element);
+    } finally {
+      acceptedHost.unmount();
+    }
+  });
+
+  it("a2.2: cancels active pointer drag synchronously on in-place id edits of both dragged and sibling items before Vue replaces the grip", async () => {
+    const mockRows = (wrapper: ReturnType<typeof mount>) => {
+      wrapper.findAll(".j3-sort-row").forEach((row, idx) => {
+        vi.spyOn(row.element, "getBoundingClientRect").mockReturnValue({
+          top: idx * 30,
+          bottom: (idx + 1) * 30,
+          left: 0,
+          right: 200,
+          width: 200,
+          height: 30,
+          x: 0,
+          y: idx * 30,
+          toJSON: () => ({}),
+        });
+      });
+    };
+
+    // Case 1: in-place id edit on the dragged item itself.
+    const draggedList = ref([
+      { id: "a", label: "Alpha" },
+      { id: "b", label: "Beta" },
+      { id: "c", label: "Gamma" },
+    ]);
+    const draggedReorders: unknown[] = [];
+    const w1 = mount(
+      defineComponent({
+        render: () =>
+          h(J3List, {
+            items: draggedList.value,
+            sortable: true,
+            onReorder: (payload: unknown) => draggedReorders.push(payload),
+          }),
+      }),
+      { attachTo: document.body },
+    );
+    try {
+      mockRows(w1);
+      const grip = w1.findAll(".j3-sort-grip")[0].element as HTMLElement;
+      let hasCapture = false;
+      let releasedWhileConnected = false;
+      grip.setPointerCapture = vi.fn(() => {
+        hasCapture = true;
+      });
+      grip.hasPointerCapture = vi.fn(() => hasCapture);
+      const releaseSpy = vi.fn(() => {
+        releasedWhileConnected = grip.isConnected;
+        hasCapture = false;
+      });
+      grip.releasePointerCapture = releaseSpy;
+
+      grip.dispatchEvent(new PointerEvent("pointerdown", { button: 0, pointerId: 21, bubbles: true }));
+      grip.dispatchEvent(new PointerEvent("pointermove", { pointerId: 21, clientY: 75, bubbles: true }));
+      await nextTick();
+      expect(w1.findAll(".j3-sort-row")[2].classes()).toContain("j3-sort-row--target");
+
+      // Edit dragged item's id in place during drag: must release capture synchronously before DOM replacement.
+      draggedList.value[0].id = "a-renamed";
+      expect(releaseSpy).toHaveBeenCalledWith(21);
+      expect(releasedWhileConnected).toBe(true);
+      expect(hasCapture).toBe(false);
+
+      await nextTick();
+      expect(w1.find(".j3-sort-row--target").exists()).toBe(false);
+
+      grip.dispatchEvent(new PointerEvent("pointerup", { pointerId: 21, bubbles: true }));
+      await nextTick();
+      expect(draggedReorders).toEqual([]);
+    } finally {
+      w1.unmount();
+    }
+
+    // Case 2: in-place id edit on a sibling item during drag.
+    const siblingList = ref([
+      { id: "a", label: "Alpha" },
+      { id: "b", label: "Beta" },
+      { id: "c", label: "Gamma" },
+    ]);
+    const siblingReorders: unknown[] = [];
+    const w2 = mount(
+      defineComponent({
+        render: () =>
+          h(J3List, {
+            items: siblingList.value,
+            sortable: true,
+            onReorder: (payload: unknown) => siblingReorders.push(payload),
+          }),
+      }),
+      { attachTo: document.body },
+    );
+    try {
+      mockRows(w2);
+      const grip = w2.findAll(".j3-sort-grip")[0].element as HTMLElement;
+      let hasCapture = false;
+      grip.setPointerCapture = vi.fn(() => {
+        hasCapture = true;
+      });
+      grip.hasPointerCapture = vi.fn(() => hasCapture);
+      const releaseSpy = vi.fn(() => {
+        hasCapture = false;
+      });
+      grip.releasePointerCapture = releaseSpy;
+
+      grip.dispatchEvent(new PointerEvent("pointerdown", { button: 0, pointerId: 22, bubbles: true }));
+      grip.dispatchEvent(new PointerEvent("pointermove", { pointerId: 22, clientY: 75, bubbles: true }));
+      await nextTick();
+      expect(w2.findAll(".j3-sort-row")[2].classes()).toContain("j3-sort-row--target");
+
+      // Edit sibling item's id in place during drag: must cancel synchronously and emit no reorder.
+      siblingList.value[1].id = "b-renamed";
+      expect(releaseSpy).toHaveBeenCalledWith(22);
+      expect(hasCapture).toBe(false);
+
+      await nextTick();
+      expect(w2.find(".j3-sort-row--target").exists()).toBe(false);
+
+      grip.dispatchEvent(new PointerEvent("pointerup", { pointerId: 22, bubbles: true }));
+      await nextTick();
+      expect(siblingReorders).toEqual([]);
+    } finally {
+      w2.unmount();
+    }
+  });
+
+  it("a2.3: preserves original source-array indices when reordering sparse arrays with an in-place splice handler", async () => {
+    // eslint-disable-next-line no-sparse-arrays
+    const list = ref<unknown[]>([, "A", "B"]);
+    const events: Array<{ from: number; to: number; items: unknown[] }> = [];
+    const Host = defineComponent({
+      render: () =>
+        h(J3List, {
+          items: list.value,
+          sortable: true,
+          onReorder: (payload: { from: number; to: number; items: unknown[] }) => {
+            events.push(payload);
+            const [moved] = list.value.splice(payload.from, 1);
+            list.value.splice(payload.to, 0, moved);
+          },
+        }),
+    });
+    const wrapper = mount(Host, { attachTo: document.body });
+    try {
+      const grips = wrapper.findAll(".j3-sort-grip");
+      expect(grips).toHaveLength(2);
+      (grips[0].element as HTMLElement).focus();
+
+      await grips[0].trigger("keydown", { key: "ArrowDown" });
+      await nextTick();
+
+      expect(events).toHaveLength(1);
+      expect(events[0].from).toBe(1);
+      expect(events[0].to).toBe(2);
+      expect(0 in events[0].items).toBe(false);
+      expect(events[0].items[1]).toBe("B");
+      expect(events[0].items[2]).toBe("A");
+
+      expect(0 in list.value).toBe(false);
+      expect(list.value[1]).toBe("B");
+      expect(list.value[2]).toBe("A");
+      expect(wrapper.findAll('[data-j3-cmp="J3ListRow"]').map((r) => r.text())).toEqual(["B", "A"]);
+      expect(wrapper.find(".j3-list-live").text()).toContain("Moved A to position 2 of 2.");
+      expect(document.activeElement).toBe(wrapper.findAll(".j3-sort-grip")[1].element);
+
+      // Move back up with ArrowUp.
+      await wrapper.findAll(".j3-sort-grip")[1].trigger("keydown", { key: "ArrowUp" });
+      await nextTick();
+      expect(events[1].from).toBe(2);
+      expect(events[1].to).toBe(1);
+      expect(0 in list.value).toBe(false);
+      expect(list.value[1]).toBe("A");
+      expect(list.value[2]).toBe("B");
+      expect(wrapper.findAll('[data-j3-cmp="J3ListRow"]').map((r) => r.text())).toEqual(["A", "B"]);
+      expect(document.activeElement).toBe(wrapper.findAll(".j3-sort-grip")[0].element);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("a2.4: ignores auto-repeated Space/Enter keydown while preserving Arrow repeat during keyboard grab", async () => {
+    const list = ref(["A", "B", "C"]);
+    const reorders: Array<{ from: number; to: number }> = [];
+    const Host = defineComponent({
+      render: () =>
+        h(J3List, {
+          items: list.value,
+          sortable: true,
+          "onUpdate:items": (next: unknown[]) => {
+            list.value = next as string[];
+          },
+          onReorder: (payload: { from: number; to: number }) => {
+            reorders.push({ from: payload.from, to: payload.to });
+          },
+        }),
+    });
+    const wrapper = mount(Host, { attachTo: document.body });
+    try {
+      const grip0 = wrapper.findAll(".j3-sort-grip")[0].element as HTMLElement;
+      grip0.focus();
+
+      // Auto-repeated Space before grabbing must be prevented and ignored.
+      const idleRepeat = new KeyboardEvent("keydown", { key: " ", repeat: true, cancelable: true, bubbles: true });
+      grip0.dispatchEvent(idleRepeat);
+      await nextTick();
+      expect(idleRepeat.defaultPrevented).toBe(true);
+      expect(wrapper.find(".j3-sort-row--target").exists()).toBe(false);
+
+      // Grab 'A' and move target down to index 1.
+      grip0.dispatchEvent(new KeyboardEvent("keydown", { key: " ", repeat: false, cancelable: true, bubbles: true }));
+      grip0.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", repeat: false, cancelable: true, bubbles: true }));
+      await nextTick();
+      expect(wrapper.findAll(".j3-sort-row")[1].classes()).toContain("j3-sort-row--target");
+
+      // Holding Space or Enter (repeat: true) must NOT drop, clear target, or emit reorder.
+      const repeatSpace = new KeyboardEvent("keydown", { key: " ", repeat: true, cancelable: true, bubbles: true });
+      grip0.dispatchEvent(repeatSpace);
+      await nextTick();
+      expect(repeatSpace.defaultPrevented).toBe(true);
+      expect(reorders).toEqual([]);
+      expect(wrapper.findAll(".j3-sort-row")[1].classes()).toContain("j3-sort-row--target");
+      expect(grip0.getAttribute("aria-pressed")).toBe("true");
+
+      const repeatEnter = new KeyboardEvent("keydown", { key: "Enter", repeat: true, cancelable: true, bubbles: true });
+      grip0.dispatchEvent(repeatEnter);
+      await nextTick();
+      expect(repeatEnter.defaultPrevented).toBe(true);
+      expect(reorders).toEqual([]);
+      expect(wrapper.findAll(".j3-sort-row")[1].classes()).toContain("j3-sort-row--target");
+
+      // Auto-repeated ArrowDown still advances target to index 2.
+      grip0.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", repeat: true, cancelable: true, bubbles: true }));
+      await nextTick();
+      expect(wrapper.findAll(".j3-sort-row")[2].classes()).toContain("j3-sort-row--target");
+      expect(reorders).toEqual([]);
+
+      // Fresh non-repeat Space drops cleanly at index 2.
+      grip0.dispatchEvent(new KeyboardEvent("keydown", { key: " ", repeat: false, cancelable: true, bubbles: true }));
+      await nextTick();
+      expect(reorders).toEqual([{ from: 0, to: 2 }]);
+      expect(list.value).toEqual(["B", "C", "A"]);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("a2.5: calls guarded scrollIntoView({ block: 'nearest', inline: 'nearest' }) for keyboard grab target and focused grip", async () => {
+    const list = ref(["A", "B", "C"]);
+    const Host = defineComponent({
+      render: () =>
+        h(J3List, {
+          items: list.value,
+          sortable: true,
+          "onUpdate:items": (next: unknown[]) => {
+            list.value = next as string[];
+          },
+        }),
+    });
+    const wrapper = mount(Host, { attachTo: document.body });
+    try {
+      const row1 = wrapper.findAll(".j3-sort-row")[1].element as HTMLElement;
+      const rowScroll = vi.fn();
+      row1.scrollIntoView = rowScroll;
+
+      const grip0 = wrapper.findAll(".j3-sort-grip")[0];
+      await grip0.trigger("keydown", { key: " " });
+      await grip0.trigger("keydown", { key: "ArrowDown" });
+      expect(rowScroll).toHaveBeenCalledWith({ block: "nearest", inline: "nearest" });
+
+      const grip1 = wrapper.findAll(".j3-sort-grip")[1].element as HTMLElement;
+      const gripScroll = vi.fn();
+      grip1.scrollIntoView = gripScroll;
+
+      await grip0.trigger("keydown", { key: " " });
+      await nextTick();
+      expect(gripScroll).toHaveBeenCalledWith({ block: "nearest", inline: "nearest" });
+
+      // Missing scrollIntoView on element must not throw.
+      const grip2 = wrapper.findAll(".j3-sort-grip")[2].element as HTMLElement;
+      Object.defineProperty(grip2, "scrollIntoView", { configurable: true, value: undefined });
+      await wrapper.findAll(".j3-sort-grip")[1].trigger("keydown", { key: "ArrowDown" });
+      await nextTick();
+      expect(list.value).toEqual(["B", "C", "A"]);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("a2.6: uses itemDisplayName fallback for empty, null, undefined, and whitespace grip aria-labels", () => {
+    const wrapper = mount(J3List, {
+      props: {
+        items: ["", null, undefined, { label: "   " }, { label: "Named" }],
+        sortable: true,
+      },
+    });
+    const labels = wrapper.findAll(".j3-sort-grip").map((g) => g.attributes("aria-label"));
+    expect(labels).toEqual([
+      "Move item 1",
+      "Move item 2",
+      "Move item 3",
+      "Move item 4",
+      "Move Named",
+    ]);
   });
 });

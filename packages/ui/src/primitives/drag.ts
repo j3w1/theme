@@ -118,3 +118,14 @@ export function listItemKey(item: unknown, index: number): string {
   }
   return `idx:${index}`;
 }
+
+/** Assigns unique render identities across a list by disambiguating duplicate base keys with an occurrence counter. */
+export function listItemRenderKeys(items: readonly unknown[]): string[] {
+  const seen = new Map<string, number>();
+  return items.map((item, index) => {
+    const base = listItemKey(item, index);
+    const occurrence = seen.get(base) ?? 0;
+    seen.set(base, occurrence + 1);
+    return `${base}#${occurrence}`;
+  });
+}

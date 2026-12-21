@@ -8,7 +8,7 @@ import type {
   J3ListRowProps,
   J3ListSlots,
 } from "../metadata/lists";
-import { listItemKey, listItemLabel, useDrag } from "../primitives/drag";
+import { listItemLabel, listItemRenderKeys, useDrag } from "../primitives/drag";
 import J3Button from "./J3Button.vue";
 import J3EmptyState from "./J3EmptyState.vue";
 import J3ListRow from "./J3ListRow.vue";
@@ -30,15 +30,31 @@ const attrs = useAttrs();
 const slots = useSlots();
 const selectable = useSelectable("content", () => props.selectable);
 
-// Densify incoming arrays so sparse holes (e.g. [, a]) are skipped cleanly during SSR and mount.
-const denseItems = computed<unknown[]>(() => {
+interface ListEntry {
+  item: unknown;
+  sourceIndex: number;
+  renderKey: string;
+}
+
+// Densify incoming arrays so sparse holes (e.g. [, a]) are skipped cleanly during SSR and mount
+// while preserving each entry's original sourceIndex and collision-free render identity.
+const denseEntries = computed<ListEntry[]>(() => {
   const raw = props.items;
   if (!Array.isArray(raw)) return [];
-  const out: unknown[] = [];
+  const items: unknown[] = [];
+  const sourceIndices: number[] = [];
   for (let i = 0; i < raw.length; i += 1) {
-    if (i in raw) out.push(raw[i]);
+    if (i in raw) {
+      items.push(raw[i]);
+      sourceIndices.push(i);
+    }
   }
-  return out;
+  const renderKeys = listItemRenderKeys(items);
+  return items.map((item, idx) => ({
+    item,
+    sourceIndex: sourceIndices[idx],
+    renderKey: renderKeys[idx],
+  }));
 });
 
 const listRef = ref<HTMLElement | null>(null);
@@ -52,7 +68,7 @@ let activePointerId: number | null = null;
 interface KeyboardGrabState {
   originIndex: number;
   targetIndex: number;
-  snapshot: unknown[];
+  snapshot: ListEntry[];
   label: string;
 }
 
@@ -109,44 +125,49 @@ function announce(message: string): void {
   }
 }
 
-function sameArrayElements(a: readonly unknown[], b: readonly unknown[]): boolean {
+function sameEntrySnapshot(a: readonly ListEntry[], b: readonly ListEntry[]): boolean {
   if (a.length !== b.length) return false;
   for (let i = 0; i < a.length; i += 1) {
-    if ((i in a) !== (i in b) || !Object.is(a[i], b[i])) return false;
+    if (
+      a[i].sourceIndex !== b[i].sourceIndex ||
+      a[i].renderKey !== b[i].renderKey ||
+      !Object.is(a[i].item, b[i].item)
+    ) {
+      return false;
+    }
   }
   return true;
 }
 
-function stableIdOrKey(item: unknown): string | undefined {
-  if (item === null || typeof item !== "object") return undefined;
-  const record = item as Record<string, unknown>;
-  if (typeof record.id === "string" || (typeof record.id === "number" && Number.isFinite(record.id))) {
-    return `id:${typeof record.id}:${record.id}`;
-  }
-  if (typeof record.key === "string" || (typeof record.key === "number" && Number.isFinite(record.key))) {
-    return `key:${typeof record.key}:${record.key}`;
-  }
-  return undefined;
-}
-
 function itemDisplayName(item: unknown, index: number): string {
-  return listItemLabel(item) || `item ${index + 1}`;
+  const label = listItemLabel(item);
+  return label.trim() ? label : `item ${index + 1}`;
 }
 
-function reorder(from: number, to: number): boolean {
-  const current = denseItems.value;
+function revealElement(el: HTMLElement | null | undefined): void {
+  if (el && typeof el.scrollIntoView === "function") {
+    el.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+}
+
+function reorder(fromVisible: number, toVisible: number): boolean {
+  const raw = props.items;
+  const current = denseEntries.value;
   if (
-    !Number.isInteger(from) ||
-    !Number.isInteger(to) ||
-    from === to ||
-    from < 0 ||
-    from >= current.length ||
-    to < 0 ||
-    to >= current.length
+    !Array.isArray(raw) ||
+    !Number.isInteger(fromVisible) ||
+    !Number.isInteger(toVisible) ||
+    fromVisible === toVisible ||
+    fromVisible < 0 ||
+    fromVisible >= current.length ||
+    toVisible < 0 ||
+    toVisible >= current.length
   ) {
     return false;
   }
-  const next = current.slice();
+  const from = current[fromVisible].sourceIndex;
+  const to = current[toVisible].sourceIndex;
+  const next = raw.slice();
   const [moved] = next.splice(from, 1);
   next.splice(to, 0, moved);
   emit("update:items", next);
@@ -154,26 +175,22 @@ function reorder(from: number, to: number): boolean {
   return true;
 }
 
-function restoreFocusAfterMove(prevOrder: readonly unknown[], from: number, to: number): void {
-  const movedItem = prevOrder[from];
-  const movedStableKey = stableIdOrKey(movedItem);
-  const isPrimitive = movedItem === null || typeof movedItem !== "object";
-  const movedLabel = listItemLabel(movedItem);
+function restoreFocusAfterMove(prevEntries: readonly ListEntry[], from: number, to: number): void {
+  const movedEntry = prevEntries[from];
+  if (!movedEntry) return;
   void nextTick(() => {
-    const current = denseItems.value;
+    const current = denseEntries.value;
     if (to < 0 || to >= current.length) return;
-    if (sameArrayElements(current, prevOrder)) return;
+    if (sameEntrySnapshot(current, prevEntries)) return;
     const atTarget = current[to];
-    const targetStableKey = stableIdOrKey(atTarget);
     const matchesMoved =
-      movedStableKey !== undefined
-        ? Object.is(atTarget, movedItem) || (targetStableKey !== undefined && targetStableKey === movedStableKey)
-        : isPrimitive
-          ? Object.is(atTarget, movedItem) || listItemLabel(atTarget) === movedLabel
-          : Object.is(atTarget, movedItem);
+      Object.is(atTarget.item, movedEntry.item) || atTarget.renderKey === movedEntry.renderKey;
     if (!matchesMoved) return;
     const grip = listRef.value?.querySelectorAll<HTMLElement>(":scope > .j3-sort-row > .j3-sort-grip")[to];
-    grip?.focus({ preventScroll: true });
+    if (grip) {
+      grip.focus({ preventScroll: true });
+      revealElement(grip);
+    }
   });
 }
 
@@ -211,12 +228,12 @@ function startDrag(event: PointerEvent, index: number): void {
   const grip = event.currentTarget as HTMLElement | null;
   const listEl = grip?.closest(".j3-list");
   if (!listEl) return;
-  const startSnapshot = denseItems.value.slice();
+  const startSnapshot = denseEntries.value.slice();
   if (index < 0 || index >= startSnapshot.length) return;
-  const label = itemDisplayName(startSnapshot[index], index);
+  const label = itemDisplayName(startSnapshot[index].item, index);
   let cancelled = false;
   const checkCancelled = (): boolean => {
-    if (!cancelled && !sameArrayElements(denseItems.value, startSnapshot)) {
+    if (!cancelled && !sameEntrySnapshot(denseEntries.value, startSnapshot)) {
       cancelled = true;
       target.value = -1;
       capture.cancel();
@@ -257,7 +274,7 @@ function startDrag(event: PointerEvent, index: number): void {
     target.value = index;
     stopDragWatch?.();
     stopDragWatch = watch(
-      () => denseItems.value.slice(),
+      () => denseEntries.value,
       () => {
         checkCancelled();
       },
@@ -281,19 +298,19 @@ function onGripKeydown(event: KeyboardEvent, index: number): void {
 
   if (event.key === " " || event.key === "Enter") {
     event.preventDefault();
-    if (activePointerId !== null) return;
+    if (event.repeat || activePointerId !== null) return;
     if (keyboardGrab === null) {
-      const snapshot = denseItems.value.slice();
+      const snapshot = denseEntries.value.slice();
       if (index < 0 || index >= snapshot.length) return;
-      const label = itemDisplayName(snapshot[index], index);
+      const label = itemDisplayName(snapshot[index].item, index);
       keyboardGrab = { originIndex: index, targetIndex: index, snapshot, label };
       grabbedIndex.value = index;
       target.value = index;
       stopGrabWatch?.();
       stopGrabWatch = watch(
-        () => denseItems.value.slice(),
+        () => denseEntries.value,
         () => {
-          if (keyboardGrab && !sameArrayElements(denseItems.value, keyboardGrab.snapshot)) {
+          if (keyboardGrab && !sameEntrySnapshot(denseEntries.value, keyboardGrab.snapshot)) {
             const grabLabel = keyboardGrab.label;
             clearKeyboardGrab(`Cancelled moving ${grabLabel}.`);
           }
@@ -307,7 +324,7 @@ function onGripKeydown(event: KeyboardEvent, index: number): void {
     }
 
     const { originIndex, targetIndex, snapshot, label } = keyboardGrab;
-    const mutated = !sameArrayElements(denseItems.value, snapshot);
+    const mutated = !sameEntrySnapshot(denseEntries.value, snapshot);
     clearKeyboardGrab();
     if (mutated) {
       announce(`Cancelled moving ${label}.`);
@@ -330,7 +347,7 @@ function onGripKeydown(event: KeyboardEvent, index: number): void {
   const delta = event.key === "ArrowUp" ? -1 : 1;
 
   if (keyboardGrab !== null) {
-    if (!sameArrayElements(denseItems.value, keyboardGrab.snapshot)) {
+    if (!sameEntrySnapshot(denseEntries.value, keyboardGrab.snapshot)) {
       const grabLabel = keyboardGrab.label;
       clearKeyboardGrab(`Cancelled moving ${grabLabel}.`);
       return;
@@ -342,19 +359,21 @@ function onGripKeydown(event: KeyboardEvent, index: number): void {
     }
     keyboardGrab.targetIndex = next;
     target.value = next;
+    const targetRow = listRef.value?.querySelectorAll<HTMLElement>(":scope > .j3-sort-row")[next];
+    revealElement(targetRow);
     announce(
       `${keyboardGrab.label}, target position ${next + 1} of ${keyboardGrab.snapshot.length}. Press Space or Enter to drop, Escape to cancel.`,
     );
     return;
   }
 
-  const prevOrder = denseItems.value.slice();
+  const prevEntries = denseEntries.value.slice();
   const to = index + delta;
-  if (to < 0 || to >= prevOrder.length) return;
-  const label = itemDisplayName(prevOrder[index], index);
+  if (to < 0 || to >= prevEntries.length) return;
+  const label = itemDisplayName(prevEntries[index].item, index);
   if (reorder(index, to)) {
-    announce(`Moved ${label} to position ${to + 1} of ${prevOrder.length}.`);
-    restoreFocusAfterMove(prevOrder, index, to);
+    announce(`Moved ${label} to position ${to + 1} of ${prevEntries.length}.`);
+    restoreFocusAfterMove(prevEntries, index, to);
   }
 }
 
@@ -367,7 +386,7 @@ function onGripBlur(index: number): void {
 
 function gripAttrs(item: unknown, index: number): Record<string, unknown> {
   return {
-    "aria-label": `Move ${listItemLabel(item)}`,
+    "aria-label": `Move ${itemDisplayName(item, index)}`,
     "aria-pressed": grabbedIndex.value === index ? "true" : undefined,
     onPointerdown: (event: PointerEvent) => startDrag(event, index),
     onKeydown: (event: KeyboardEvent) => onGripKeydown(event, index),
@@ -403,27 +422,27 @@ function rowPropsOf(item: unknown): J3ListRowProps {
     :data-j3-selectable="String(selectable)"
   >
     <slot v-if="slots.default" />
-    <template v-else-if="denseItems.length">
+    <template v-else-if="denseEntries.length">
       <template v-if="sortable">
         <div
-          v-for="(item, index) in denseItems"
-          :key="listItemKey(item, index)"
+          v-for="(entry, index) in denseEntries"
+          :key="entry.renderKey"
           :class="['j3-sort-row', { 'j3-sort-row--target': index === target, 'j3-sort-row--grabbed': index === grabbedIndex }]"
         >
           <J3Button
             class="j3-sort-grip"
             variant="tertiary"
-            v-bind="gripAttrs(item, index)"
+            v-bind="gripAttrs(entry.item, index)"
           >↕</J3Button>
-          <slot name="item" :item="item" :index="index">
-            <J3ListRow v-bind="rowPropsOf(item)" @select="emit('select', item)" />
+          <slot name="item" :item="entry.item" :index="index">
+            <J3ListRow v-bind="rowPropsOf(entry.item)" @select="emit('select', entry.item)" />
           </slot>
         </div>
       </template>
       <template v-else>
-        <template v-for="(item, index) in denseItems" :key="listItemKey(item, index)">
-          <slot name="item" :item="item" :index="index">
-            <J3ListRow v-bind="rowPropsOf(item)" @select="emit('select', item)" />
+        <template v-for="(entry, index) in denseEntries" :key="entry.renderKey">
+          <slot name="item" :item="entry.item" :index="index">
+            <J3ListRow v-bind="rowPropsOf(entry.item)" @select="emit('select', entry.item)" />
           </slot>
         </template>
       </template>
