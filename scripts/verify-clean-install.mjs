@@ -147,6 +147,9 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   // C5 components (C5 coordinator).
   J3PlatformMark: 33 * 1024, // measured 30444 B (+10 % = 33489 B, next KiB): includes the full v1.38 brand artwork register (brand-paths.json + reference outlines + platform stroke paths), A40 app-scoped brand registry, root SVG validator, and J3Icon grid fallback
   J3BarcodeLabel: 11 * 1024, // measured 9724 B (+10 % = 10697 B, next KiB): includes zero-dependency CODE128 auto encoder, pHYs PNG dpi writer, SVG recorder and local logo crop
+  J3DocumentCard: 19 * 1024, // measured 16894 B hosted CI 156730322038 (+10 % = 18584 B, next KiB; composes J3Card, J3Checkbox, J3Badge, J3Button, J3Icon, J3Match, J3Money, J3Status, J3Skeleton)
+  J3DocumentGallery: 38 * 1024, // measured 35181 B hosted CI 156730322038 (+10 % = 38700 B, next KiB; composes J3Card, J3DocumentCard, J3SearchField, J3Select, J3Segmented, J3ScrollArea, J3Button, J3EmptyState, J3ErrorState, J3Skeleton)
+  J3FileBrowser: 38 * 1024, // calibrated from hosted clean-install-proof (measured + 10 %, next KiB; composes J3Splitter, J3Tree, J3Menu, J3Tooltip, J3ScrollArea and J3EmptyState)
   // C6 components (C5/C6 coordinator).
   J3Code: 22 * 1024, // measured 19689 B (+10 % = 21658 B, next KiB; includes J3Button, J3Icon, J3CopyButton and J3ScrollArea)
   J3DiffView: 11 * 1024, // measured 9466 B (+10 % = 10413 B, next KiB; includes J3ScrollArea)
@@ -683,6 +686,9 @@ export default defineConfig({
       <J3PlatformMark name="telegram" :size="20" :brand="true" />
       <J3PlatformMark platform="github" :brand="false" />
       <J3BarcodeLabel kind="barcode" code="NP00012345A" name="Taza de cerámica roja 350 ml" category="陶瓷杯" language="zh" />
+      <J3DocumentCard id="doc-w12" type="PDF" title="W12 · SWIFT transfer" parties="Alderstone Bank" date="Dec 14" account="•••• 4812" :amount="18400" currency="USD" status="ok" status-label="Matched" redacted />
+      <J3DocumentGallery :items="[{ id: 'doc-w12', type: 'PDF', title: 'W12 · SWIFT transfer', amount: 18400, currency: 'USD', status: 'ok' }]" :selected="['doc-w12']" :height="300" />
+      <J3FileBrowser :items="[{ id: 'tokens.css', label: 'tokens.css' }]" model-value="tokens.css" footer="1 item" />
       <!-- C6 components (C5/C6 coordinator). -->
       <J3Code lang="ts" language="TypeScript" label="dispatch.ts" text="const pickup = { order: 'R22', boxes: 12 };" line-numbers :highlights="[1]" @copy="(value: string) => value" @error="(err: unknown) => err" />
       <J3Code inline lang="ts" text="packages/ui/src/index.ts" />
@@ -845,6 +851,8 @@ import type { J3DataTableEvents, J3DataTableProps, J3FilterBarEvents, J3FilterBa
 // C5 components: one import type statement each (C5 coordinator).
 import { registerMarks, type J3MarkInput, type J3PlatformMarkProps } from "@j3w1/ui";
 import type { J3BarcodeError, J3BarcodeLabelKind, J3BarcodeLabelMethods, J3BarcodeLabelProps, J3BarcodeLanguage, J3BarcodeSymbology } from "@j3w1/ui";
+import type { J3DocumentCardProps, J3DocumentCardView, J3DocumentGalleryBulkPayload, J3DocumentGalleryItem, J3DocumentGalleryProps } from "@j3w1/ui";
+import type { J3FileBrowserEvents, J3FileBrowserProps, J3FileBrowserRow, J3FileBrowserRowKind, J3FileBrowserTimeUnit } from "@j3w1/ui";
 // C6 components: one import type statement each (C5/C6 coordinator).
 import type { J3CodeEvents, J3CodeProps, J3CodeSlots, J3CodeTab } from "@j3w1/ui";
 import type { J3DiffLine, J3DiffLineKind, J3DiffViewProps } from "@j3w1/ui";
@@ -1281,6 +1289,22 @@ export type BarcodeMethods = J3BarcodeLabelMethods;
 export const barcodeEan: J3BarcodeLabelProps = { symbology: "EAN13" };
 // @ts-expect-error J3BarcodeLabel kind is barcode or mark only.
 export const barcodePoster: J3BarcodeLabelProps = { kind: "poster" };
+export const documentView: J3DocumentCardView = "list";
+export const documentCardProps: J3DocumentCardProps = { id: "doc-w12", type: "PDF", title: "W12", amount: 18400, currency: "USD", redacted: true, view: documentView };
+export const documentGalleryItem: J3DocumentGalleryItem = { id: "doc-w12", type: "PDF", title: "W12", status: "ok" };
+export const documentGalleryBulk: J3DocumentGalleryBulkPayload = { action: "compare", ids: ["doc-w12", "doc-w15"] };
+export const documentGalleryProps: J3DocumentGalleryProps = { items: [documentGalleryItem], selected: ["doc-w12"], view: documentView, height: 320 };
+// @ts-expect-error J3DocumentCard view is grid or list only.
+export const badDocumentCardView: J3DocumentCardProps = { view: "table" };
+// @ts-expect-error J3DocumentGallery height is a number.
+export const badDocumentGalleryHeight: J3DocumentGalleryProps = { height: "320px" };
+export const fileBrowserKind: J3FileBrowserRowKind = "folder";
+export const fileBrowserTimeUnit: J3FileBrowserTimeUnit = "s";
+export const fileBrowserRow: J3FileBrowserRow = { id: "r1", name: "tokens.css", date: "Dec 12", time: 946684800, timeUnit: fileBrowserTimeUnit, type: "CSS", size: "4 KB", bytes: 4096, group: "Today", kind: fileBrowserKind };
+export const fileBrowserProps: J3FileBrowserProps = { items: [{ id: "tokens.css", label: "tokens.css" }], modelValue: "tokens.css", explorer: true, rows: [fileBrowserRow], selected: "r1", clipboard: false };
+export type FileBrowserEventsCheck = J3FileBrowserEvents;
+// @ts-expect-error J3FileBrowser explorer is a boolean.
+export const badFileBrowserExplorer: J3FileBrowserProps = { explorer: "yes" };
 // C6 components: props checks (C5/C6 coordinator).
 export const codeTab: J3CodeTab = { label: "Script", text: "const x = 1;", lang: "ts", highlights: [1] };
 export const codeProps: J3CodeProps = { text: "const x = 1;", lang: "ts", language: "TypeScript", label: "app.ts", lineNumbers: true, highlights: [1], tabs: [codeTab], inline: false, copyable: true, wrap: false, selectable: "all" };

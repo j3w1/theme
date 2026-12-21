@@ -52,6 +52,8 @@ import { J3AllocationSplit, J3Budget, J3CashFlow, J3PnLCalendar } from "../../sr
 // C5 components: one import statement each (C5 coordinator).
 import { J3PlatformMark } from "../../src/index";
 import { J3BarcodeLabel } from "../../src/index";
+import { J3DocumentCard, J3DocumentGallery } from "../../src/index";
+import { J3FileBrowser } from "../../src/index";
 // C6 components: one import statement each (C5/C6 coordinator).
 import { J3Code, J3CodeEditor, J3Diagnostics, J3DiffView, J3EditorSearch, J3JsonViewer, J3LogViewer, J3Terminal } from "../../src/index";
 import { J3DocsSearch, J3ExampleFrame, J3PageActions, J3VersionSwitch } from "../../src/docs";
@@ -68,6 +70,7 @@ const paletteItems = Array.from({ length: 24 }, (_, index) => ({
   details: `Action ${index + 1}`,
 }));
 const paletteOpen = ref(false);
+const gallerySelected = ref(["doc-w12", "doc-w15"]);
 (window as unknown as { __setFocusPaletteOpen?: (value: boolean) => void }).__setFocusPaletteOpen = (value) => {
   paletteOpen.value = value;
 };
@@ -353,6 +356,46 @@ createApp(() => [
   // C5 components (C5 coordinator).
   box("J3PlatformMark", h(J3PlatformMark, { platform: "aliwangwang" })),
   box("J3BarcodeLabel", h(J3BarcodeLabel, { kind: "barcode", code: "NP00012345A", name: "Taza de cerámica roja 350 ml", category: "陶瓷杯", language: "zh" })),
+  box("J3DocumentCard", h(J3DocumentCard, {
+    id: "doc-w12",
+    type: "PDF",
+    title: "W12 · SWIFT transfer acknowledgment",
+    parties: "Alderstone Sample Bank",
+    date: "Dec 14",
+    account: "•••• 4812",
+    amount: 18400,
+    currency: "USD",
+    status: "ok",
+    statusLabel: "Matched · R12",
+    redacted: true,
+  })),
+  box("J3DocumentGallery", h(J3DocumentGallery, {
+    height: 120,
+    selected: gallerySelected.value,
+    "onUpdate:selected": () => {
+      gallerySelected.value = ["doc-w12", "doc-w15"];
+    },
+    items: [{
+      id: "doc-w12",
+      type: "PDF",
+      title: "W12 · SWIFT transfer acknowledgment",
+      parties: "Alderstone Sample Bank",
+      date: "Dec 14",
+      account: "•••• 4812",
+      amount: 18400,
+      currency: "USD",
+      status: "ok",
+      statusLabel: "Matched · R12",
+      redacted: false,
+    }],
+  })),
+  box("J3FileBrowser", h(J3FileBrowser, {
+    stack: false,
+    places: ["Downloads"],
+    items: [{ id: "tokens.css", label: "tokens.css" }, { id: "styles.css", label: "styles.css" }],
+    modelValue: "tokens.css",
+    footer: "2 items · 1 selected",
+  }, { detail: () => "tokens.css · 18 KB" })),
   // C6 components (C5/C6 coordinator).
   box("J3Code", [
     h(J3Code, {
