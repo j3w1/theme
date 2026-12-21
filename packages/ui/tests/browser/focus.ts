@@ -172,8 +172,8 @@ createApp(() => [
   // Content taller than its height, so the browser makes the panel's scrolling content a tab stop.
   box("J3Panel", h(J3Panel, { height: 120, label: "Log" }, () => lines)),
   box("J3Card", h(J3Card, { href: "#shipments" }, () => "All shipments")),
-  // A link and a table wider than the 320 px box, so the table's scroll area viewport is a tab stop.
-  box("J3Prose", h(J3Prose, { markdown: "Read [the guide](#j3prose).\n\n| Reference | Note |\n| --- | --- |\n| R-1 | " + "a long note that never wraps ".repeat(4).trim() + " |" })),
+  // A link, an inline copyable code chip, and a table wider than the 320 px box, so the table's scroll area viewport is a tab stop.
+  box("J3Prose", h(J3Prose, { markdown: "Read [the guide](#j3prose) and run `pnpm test`.\n\n| Reference | Note |\n| --- | --- |\n| R-1 | " + "a long note that never wraps ".repeat(4).trim() + " |" })),
   // C3 components (C3 coordinator).
   box("J3Badge", [h(J3Badge, { label: "Alerts", pressed: false }), h(J3Badge, { label: "Draft", removable: true, style: "margin-left: 16px" })]),
   box("J3Chip", [h(J3Chip, { label: "Forms", pressed: false }), h(J3Chip, { label: "Peru", removable: true, style: "margin-left: 16px" })]),

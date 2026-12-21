@@ -2085,6 +2085,7 @@ Import from `@j3w1/ui`.
 | Prop | Type | Required | Default |
 | --- | --- | --- | --- |
 | `markdown` | `string` | No | — |
+| `copyable` | `boolean` | No | `true` |
 | `compact` | `boolean` | No | `false` |
 | `as` | `"article" \| "section" \| "div" \| "aside" \| "main"` | No | `"article"` |
 | `selectable` | `boolean \| "all"` | No | — |

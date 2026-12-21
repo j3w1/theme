@@ -153,7 +153,9 @@ test("J3Prose Markdown text: headings, paragraphs, emphasis, lists, inline code 
     ["padding-left", "3.78px"], ["box-shadow", `${await colour(root, "--color-v5-inline-frame")} 0px 0px 0px 1px inset`]]) {
     await expect(code, property).toHaveCSS(property, value);
   }
-  await expect(code).not.toHaveAttribute("tabindex");
+  await expect(code).toHaveAttribute("tabindex", "0");
+  await expect(code).toHaveAttribute("role", "button");
+  await expect(code).toHaveAttribute("data-copy-chip", "");
   const quote = sample.locator("blockquote");
   for (const [property, value] of [["border-left-width", "4px"], ["border-left-style", "solid"], ["border-left-color", await colour(root, "--color-v5-primary")],
     ["padding-top", "2px"], ["padding-bottom", "2px"], ["padding-left", "14px"], ["margin-left", "0px"], ["margin-top", "12px"]]) {
@@ -445,10 +447,11 @@ test("J3Prose links: v5 link red with a one-pixel underline at 60 %, full on hov
 test("J3Prose link focus: 1 px solid focus red 2 px outside on keyboard focus only", verification({
   component: "j3prose", category: "keyboard",
   states: ["focus-visible"], variants: ["internal", "external"],
-  note: "Chromium: Tab reaches each Markdown link in order and draws the v1.38 ring (1 px solid #e53935, offset 2 px, measured on v1.38's prose links); a mouse press leaves no ring. Inline code is not a tab stop (copyable is not ported); readonly J3Checkbox task items keep J3Checkbox's own keyboard focus.",
+  note: "Chromium: Tab reaches each Markdown link and copyable inline code chip in order and draws the v1.38 ring (1 px solid #e53935, offset 2 px, measured on v1.38's prose links and inline code chips); a mouse press leaves no ring. Readonly J3Checkbox task items keep J3Checkbox's own keyboard focus.",
 }), async ({ page }) => {
   const root = await fixture(page);
   const links = root.locator("#sample a");
+  const chip = root.locator("#sample li code").first();
   await links.first().evaluate(el => {
     const start = el.closest(".j3-prose").parentElement.insertBefore(document.createElement("span"), el.closest(".j3-prose"));
     start.tabIndex = -1;
@@ -461,9 +464,11 @@ test("J3Prose link focus: 1 px solid focus red 2 px outside on keyboard focus on
     for (const [property, value] of [["outline-style", "solid"], ["outline-width", "1px"], ["outline-offset", "2px"],
       ["outline-color", await colour(root, "--color-v5-focus")]]) await expect(links.nth(index), property).toHaveCSS(property, value);
   }
-  // The next stop leaves the links: inline code is not focusable.
+  // The next stop reaches the copyable inline code chip and draws the A14 focus ring.
   await page.keyboard.press("Tab");
-  expect(await page.evaluate(() => document.activeElement?.tagName)).not.toBe("CODE");
+  await expect(chip).toBeFocused();
+  for (const [property, value] of [["outline-style", "solid"], ["outline-width", "1px"], ["outline-offset", "2px"],
+    ["outline-color", await colour(root, "--color-v5-focus")]]) await expect(chip, property).toHaveCSS(property, value);
   await page.evaluate(() => document.activeElement?.blur());
   await links.first().click();
   await expect(links.first()).toBeFocused();

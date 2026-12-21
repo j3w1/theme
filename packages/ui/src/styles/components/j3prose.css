@@ -15,6 +15,7 @@
     --_j3-prose-code: var(--color-v5-bright);
     --_j3-prose-code-tint: var(--color-v5-inline-tint);
     --_j3-prose-code-frame: var(--color-v5-inline-frame);
+    --_j3-prose-code-line: var(--color-v5-code-line);
     --_j3-prose-canvas: var(--color-v5-canvas);
     --_j3-prose-header-line: var(--color-v5-structure);
     --_j3-prose-row-line: var(--color-v5-hairline);
@@ -81,7 +82,7 @@
       overflow-wrap: anywhere;
     }
     /* Margins stay below the 12 px flow between the root's children, so they are written without specificity. */
-    :where(:scope.j3-prose) :is(p, blockquote, ul, ol) { margin-block: 0; }
+    :where(:scope.j3-prose) :is(p, blockquote, ul, ol, pre) { margin-block: 0; }
     :where(:scope.j3-prose) p + p { margin-block-start: var(--_j3-prose-flow); }
     :scope.j3-prose :is(strong, b) { color: var(--_j3-prose-body); font-weight: 700; }
     :scope.j3-prose :is(em, i) { color: var(--_j3-prose-em); font-style: italic; }
@@ -141,11 +142,34 @@
       border-inline-start: var(--_j3-prose-quote-bar) solid var(--_j3-prose-quote);
     }
     :scope.j3-prose blockquote > * + * { margin-block-start: var(--_j3-prose-flow); }
+    /* Slotted native code blocks (v1.38 html:2905-2906); Markdown fenced blocks render through J3Code, outside @scope. */
+    :scope.j3-prose pre {
+      background: var(--_j3-prose-code-tint);
+      border: var(--_j3-prose-ring) solid var(--_j3-prose-code-line);
+      border-radius: 0;
+      color: var(--_j3-prose-code);
+      padding: 12px 14px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    :scope.j3-prose pre code {
+      background: none;
+      border: 0;
+      padding: 0;
+      color: inherit;
+    }
     /* Inline code: the bright chip on the inline tint with a 1 px inset frame, which keeps the text's advance. */
     :scope.j3-prose code:not(pre code) {
       display: inline;
       -webkit-box-decoration-break: clone;
       box-decoration-break: clone;
+      align-self: start;
+      justify-self: start;
+      flex: none;
+      width: fit-content;
+      min-width: 0;
+      min-height: 0;
+      max-width: 100%;
       padding: 0.1em 0.3em;
       border: 0;
       border-radius: 2px;
@@ -156,13 +180,33 @@
       font-size: var(--_j3-prose-inline);
       font-weight: 400;
       line-height: inherit;
+      vertical-align: baseline;
       white-space: normal;
       word-break: keep-all;
       overflow-wrap: break-word;
+      transition:
+        color var(--v5-motion-motion-fast),
+        background-color var(--v5-motion-motion-fast),
+        box-shadow var(--v5-motion-motion-fast);
+    }
+    :scope.j3-prose code:not(pre code)[data-copy-chip] { cursor: copy; }
+    @media (hover: hover) {
+      :scope.j3-prose code:not(pre code)[data-copy-chip]:hover {
+        box-shadow: inset 0 0 0 var(--_j3-prose-ring) var(--_j3-prose-header-line);
+      }
+    }
+    :scope.j3-prose code:not(pre code)[data-copy-chip]:focus-visible {
+      outline: var(--_j3-prose-ring) solid var(--_j3-prose-focus);
+      outline-offset: 2px;
+      box-shadow: none;
+    }
+    :scope.j3-prose code:not(pre code)[data-copy-chip][data-pointer-focus]:focus,
+    :scope.j3-prose code:not(pre code)[data-copy-chip]:focus:not(:focus-visible) {
+      outline: 0;
     }
     :scope.j3-prose a[href] code:not(pre code) { padding: 0; background: none; box-shadow: none; color: inherit; }
     /* Links (rule link text): v5 link red with a one-screen-pixel underline at 60 %, full red on hover and focus. */
-    :scope.j3-prose a[href]:is(.j3-prose-link, :not([class]), [class="j3-selectable"]) {
+    :scope.j3-prose a[href]:is(.j3-prose-link, .external, :not([class]), [class="j3-selectable"]) {
       --_j3-prose-ink: color-mix(in srgb, var(--_j3-prose-link) 60%, transparent);
       inline-size: fit-content;
       padding-block: 0.2em;
@@ -170,13 +214,13 @@
       text-decoration: none;
       outline: 0;
     }
-    :scope.j3-prose a[href]:is(.j3-prose-link, :not([class]), [class="j3-selectable"]):is(:hover, :focus) { --_j3-prose-ink: var(--_j3-prose-link); }
-    :scope.j3-prose a[href]:is(.j3-prose-link, :not([class]), [class="j3-selectable"]):active { opacity: 0.8; }
-    :scope.j3-prose a[href]:is(.j3-prose-link, :not([class]), [class="j3-selectable"]):focus-visible {
+    :scope.j3-prose a[href]:is(.j3-prose-link, .external, :not([class]), [class="j3-selectable"]):is(:hover, :focus) { --_j3-prose-ink: var(--_j3-prose-link); }
+    :scope.j3-prose a[href]:is(.j3-prose-link, .external, :not([class]), [class="j3-selectable"]):active { opacity: 0.8; }
+    :scope.j3-prose a[href]:is(.j3-prose-link, .external, :not([class]), [class="j3-selectable"]):focus-visible {
       outline: var(--_j3-prose-ring) solid var(--_j3-prose-focus);
       outline-offset: 2px;
     }
-    :scope.j3-prose :is(a[href]:is(:not([class]), [class="j3-selectable"]), .j3-prose-ink) {
+    :scope.j3-prose :is(a[href]:is(.external, :not([class]), [class="j3-selectable"]), .j3-prose-ink) {
       -webkit-box-decoration-break: clone;
       box-decoration-break: clone;
       padding-block: 0.2em;
@@ -186,9 +230,12 @@
       background-repeat: no-repeat;
       background-origin: content-box;
     }
+    :scope.j3-prose a[href]:is(.external, :not([class]), [class="j3-selectable"])[target="_blank"]:not(:has(.j3-prose-out)) {
+      background-size: calc(100% - 1em - var(--_j3-prose-icon-gap) - 0.25em) 8px;
+    }
     /* v1.38 html:5340-5346. Paragraph and list links drop block padding and move the underline on phones and narrow viewports. */
     @media (pointer: coarse), (max-width: 800px) {
-      :scope.j3-prose :is(p, li) a[href]:is(.j3-prose-link, :not([class]), [class="j3-selectable"]),
+      :scope.j3-prose :is(p, li) a[href]:is(.j3-prose-link, .external, :not([class]), [class="j3-selectable"]),
       :scope.j3-prose :is(p, li) a[href].j3-prose-link .j3-prose-ink {
         display: inline;
         vertical-align: baseline;
@@ -199,7 +246,9 @@
         background-position: 0.125em calc(100% + 7px);
       }
     }
-    :scope.j3-prose .j3-prose-out {
+    :scope.j3-prose .j3-prose-out,
+    :scope.j3-prose a[href]:is(.external, :not([class]), [class="j3-selectable"])[target="_blank"]:not(:has(.j3-prose-out))::after {
+      content: "";
       display: inline-block;
       width: 1em;
       height: 1em;
@@ -209,14 +258,16 @@
     /* v1.38 paints the arrow as a mask (html:3248). An inline path alone snaps differently at fractional
        scales. Keep the SVG for forced colours, where the browser may suppress a background fill. */
     @media (forced-colors: none) {
-      :scope.j3-prose .j3-prose-out {
+      :scope.j3-prose .j3-prose-out,
+      :scope.j3-prose a[href]:is(.external, :not([class]), [class="j3-selectable"])[target="_blank"]:not(:has(.j3-prose-out))::after {
         stroke: none;
         background: currentColor;
         mask: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww%2Ew3%2Eorg%2F2000%2Fsvg' viewBox='0 0 12 12'%3E%3Cpath d='M1 11L11 1M2 1h9v9' fill='none' stroke='currentColor' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") left center / 70% 70% no-repeat;
       }
     }
     @media (forced-colors: active) {
-      :scope.j3-prose a[href]:is(.j3-prose-link, :not([class]), [class="j3-selectable"]) { --_j3-prose-ink: LinkText; }
+      :scope.j3-prose a[href]:is(.j3-prose-link, .external, :not([class]), [class="j3-selectable"]) { --_j3-prose-ink: LinkText; }
+      :scope.j3-prose code:not(pre code)[data-copy-chip]:focus-visible { outline-color: Highlight; }
     }
     /* Tables (rule table lines): ui text, one header line, hairlines between short bodies, zebra from 6 rows. */
     :scope.j3-prose table {

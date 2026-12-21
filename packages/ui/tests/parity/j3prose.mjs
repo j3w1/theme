@@ -117,15 +117,6 @@ export default {
   },
   allow: [
     {
-      id: "a25-3b-markdown-w412-s2-not-comparable",
-      kind: "named",
-      ruling: "A25.3(b) / A32.4: capture taller than the viewport",
-      cause: "Not comparable (crop exceeds viewport): the 4 desktop Markdown captures w412-dpr1-s2, w412-dpr1.25-s2, w412-dpr1.5-s2, and w412-dpr2-s2 leave the 412x900 viewport (y=38..40, height=864.328125, bottom 902.33 > 900), are reported apart, and never count as passing.",
-      removalTrigger: "permanent",
-      scope: { states: ["markdown"], widths: [412], dprs: [1, 1.25, 1.5, 2], scales: [2], touch: [false] },
-      count: 4,
-    },
-    {
       id: "a50-2-a71-markdown-shell-syntax-pixels",
       ruling: "A98 (A50.2 / A71 / decision 293): Shiki shellscript grammar scopes fenced shell command and arguments with role tokens instead of v1.38 regex plain text",
       cause: "A98: Inside J3Prose Markdown's fenced J3Code shell block (pnpm add @j3w1/ui; v1.38 fences it as shell, html:24315), Shiki's shellscript TextMate grammar assigns entity.name.function.call.shell (--color-v5-syntax-function #82b4ff) to pnpm and string.unquoted.argument.shell (--color-v5-syntax-string #82d9a0) to add and @j3w1/ui where v1.38's ember.js regex left them plain #d8bbbe (maxChannelDelta 90-93). Values, rects, sizes and every pixel outside that single code line match v1.38 (0 changed px); byte-stable across hosted runs 50687814597/50687818107 and 50687821690/50687825345.",

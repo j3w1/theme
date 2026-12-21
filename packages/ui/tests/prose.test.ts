@@ -39,7 +39,8 @@ it("renders its default slot in an article with the content selection default", 
   expect(wrapper.classes()).toEqual(["j3-prose"]);
   expect(wrapper.attributes("data-j3-cmp")).toBe("J3Prose");
   expect(wrapper.attributes("data-j3-selectable")).toBe("true");
-  expect(wrapper.html()).toBe('<article class="j3-prose" data-j3-cmp="J3Prose" data-j3-selectable="true">\n  <p>Review the latest draft.</p>\n</article>');
+  expect(wrapper.attributes("data-inline")).toBe("true");
+  expect(wrapper.element.innerHTML).toBe("<p>Review the latest draft.</p><!--v-if--><!--v-if-->");
 });
 
 it("sets compact, a closed list of outer elements and selectable", async () => {
@@ -77,7 +78,11 @@ it("renders markdown in place of the slot, as Vue nodes in the v1.38 structure",
   expect(external!.getAttribute("rel")).toBe("noopener noreferrer");
   expect(external!.getAttribute("aria-label")).toBe("1688 seller page (opens in new tab)");
   expect(external!.querySelector("svg.j3-prose-out")!.getAttribute("aria-hidden")).toBe("true");
-  expect(el.querySelector("li code")!.outerHTML).toBe("<code>40 × 20 mm</code>");
+  const inlineCode = el.querySelector("li code")!;
+  expect(inlineCode.textContent).toBe("40 × 20 mm");
+  expect(inlineCode.getAttribute("role")).toBe("button");
+  expect(inlineCode.getAttribute("tabindex")).toBe("0");
+  expect(inlineCode.hasAttribute("data-copy-chip")).toBe(true);
   const code = el.querySelector(".j3-code")!;
   expect(code.getAttribute("data-j3-cmp")).toBe("J3Code");
   expect(code.getAttribute("data-lang")).toBe("shell");
@@ -185,7 +190,7 @@ it("renders an empty tree for empty markdown and switches between slot and markd
   await wrapper.setProps({ markdown: undefined });
   expect(wrapper.text()).toBe("slot text");
   await wrapper.setProps({ markdown: "# Now" });
-  expect(wrapper.element.innerHTML).toBe("<h1>Now</h1>");
+  expect(wrapper.element.querySelector("h1")?.outerHTML).toBe("<h1>Now</h1>");
 });
 
 it("lets nothing executable through: raw HTML, unsafe links and controls stay text", () => {
@@ -226,8 +231,8 @@ it("renders on the server without window and hydrates without mismatch warnings"
   expect(typeof window).toBe("undefined");
   const html = await renderToString(createSSRApp(tree).use(UI));
   vi.unstubAllGlobals();
-  expect(html).toContain('<article class="j3-prose" data-j3-cmp="J3Prose" data-j3-selectable="true"><!--[--><h2>Packing notes</h2>');
-  expect(html).toContain('<section class="j3-prose j3-prose--compact" data-j3-cmp="J3Prose" data-j3-selectable="true"><!--[--><p>Review the latest draft.</p><!--]--></section>');
+  expect(html).toContain('<article class="j3-prose" data-j3-cmp="J3Prose" data-inline="true" data-j3-selectable="true"><!--[--><h2>Packing notes</h2>');
+  expect(html).toContain('<section class="j3-prose j3-prose--compact" data-j3-cmp="J3Prose" data-inline="true" data-j3-selectable="true"><!--[--><p>Review the latest draft.</p><!--]-->');
   expect(html).toContain("&lt;script&gt;window.__pwned = 1&lt;/script&gt;");
   expect(html).not.toMatch(/<(script|img|iframe|object|embed|style|link|form|math)\b/i);
   // The server HTML, parsed, holds the same inert elements as the client render.
@@ -709,4 +714,134 @@ it("classifies the 4 desktop w412 s2 out-of-bounds captures as not comparable an
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
+});
+
+it("makes standalone Markdown and slotted inline code copyable by default, supports copyable=false, and keeps linked or nested-component code non-copyable (a16.1)", async () => {
+  const writes: string[] = [];
+  const origClipboard = navigator.clipboard;
+  Object.defineProperty(navigator, "clipboard", {
+    configurable: true,
+    value: { writeText: async (text: string) => { writes.push(text); } },
+  });
+  try {
+    const md = mount(J3Prose, { props: { markdown: "Install with `pnpm install` or read [`docs`](#guide)." }, attachTo: document.body });
+    const slot = mount(() => h(J3Prose, null, () => [
+      h("p", [h("code", { id: "slot-chip" }, "release-2026"), " ", h("a", { href: "#ref" }, [h("code", { id: "slot-link-code" }, "nav-code")])]),
+      h(J3Button, { id: "slot-btn" }, () => [h("code", { id: "btn-code" }, "in-button")]),
+    ]), { global: { plugins: [UI] }, attachTo: document.body });
+    const optOut = mount(J3Prose, { props: { markdown: "Plain `no-copy`.", copyable: false }, attachTo: document.body });
+
+    const mdChip = md.element.querySelector("p > code") as HTMLElement;
+    const mdLinked = md.element.querySelector("a code") as HTMLElement;
+    const slotChip = slot.element.querySelector("#slot-chip") as HTMLElement;
+    const slotLinked = slot.element.querySelector("#slot-link-code") as HTMLElement;
+    const btnCode = slot.element.querySelector("#btn-code") as HTMLElement;
+    const optOutChip = optOut.element.querySelector("code") as HTMLElement;
+
+    expect(mdChip.getAttribute("role")).toBe("button");
+    expect(mdChip.getAttribute("tabindex")).toBe("0");
+    expect(mdChip.hasAttribute("data-copy-chip")).toBe(true);
+    expect(slotChip.getAttribute("role")).toBe("button");
+    expect(slotChip.getAttribute("tabindex")).toBe("0");
+    expect(slotChip.hasAttribute("data-copy-chip")).toBe(true);
+
+    expect(mdLinked.getAttribute("role")).toBeNull();
+    expect(mdLinked.getAttribute("tabindex")).toBeNull();
+    expect(slotLinked.getAttribute("role")).toBeNull();
+    expect(slotLinked.getAttribute("tabindex")).toBeNull();
+    expect(btnCode.getAttribute("role")).toBeNull();
+    expect(btnCode.getAttribute("tabindex")).toBeNull();
+    expect(optOutChip.getAttribute("role")).toBeNull();
+    expect(optOutChip.getAttribute("tabindex")).toBeNull();
+
+    mdChip.click();
+    await Promise.resolve();
+    slotChip.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+    await Promise.resolve();
+    mdLinked.click();
+    optOutChip.click();
+    await Promise.resolve();
+    expect(writes).toEqual(["pnpm install", "release-2026"]);
+
+    await md.setProps({ copyable: false });
+    expect(mdChip.getAttribute("role")).toBeNull();
+    expect(mdChip.getAttribute("tabindex")).toBeNull();
+
+    md.unmount();
+    slot.unmount();
+    optOut.unmount();
+  } finally {
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: origClipboard });
+  }
+});
+
+it("sizes slotted inline code chips to their content inside grid and flex containers (a16.2)", () => {
+  const rules = parseProseCss();
+  const wrapper = mount(() => h(J3Prose, null, () => [
+    h("div", { style: "display:grid" }, [h("code", { id: "grid-chip" }, "compact-name")]),
+  ]), { global: { plugins: [UI] } });
+  const chip = wrapper.element.querySelector("#grid-chip")!;
+  const matched = matchingProseRules(chip, rules).map((r) => r.body).join("\n");
+  expect(matched).toContain("align-self: start;");
+  expect(matched).toContain("justify-self: start;");
+  expect(matched).toContain("flex: none;");
+  expect(matched).toContain("width: fit-content;");
+  wrapper.unmount();
+});
+
+it("restores v1.38 native pre/code styling in the default slot while leaving Markdown J3Code untouched (a16.3)", () => {
+  const rules = parseProseCss();
+  const wrapper = mount(() => h("div", [
+    h(J3Prose, { id: "slot-prose" }, () => [
+      h("p", "Intro"),
+      h("pre", { id: "slot-pre" }, [h("code", { id: "slot-pre-code" }, "x".repeat(900))]),
+    ]),
+    h(J3Prose, { id: "md-prose", markdown: "```shell\npnpm add @j3w1/ui\n```" }),
+  ]), { global: { plugins: [UI] } });
+  const slotPre = wrapper.element.querySelector("#slot-pre")!;
+  const slotPreCode = wrapper.element.querySelector("#slot-pre-code")!;
+  const preBody = matchingProseRules(slotPre, rules).map((r) => r.body).join("\n");
+  const preCodeBody = matchingProseRules(slotPreCode, rules).map((r) => r.body).join("\n");
+  expect(preBody).toContain("background: var(--_j3-prose-code-tint);");
+  expect(preBody).toContain("border: var(--_j3-prose-ring) solid var(--_j3-prose-code-line);");
+  expect(preBody).toContain("padding: 12px 14px;");
+  expect(preBody).toContain("white-space: pre-wrap;");
+  expect(preBody).toContain("overflow-wrap: anywhere;");
+  expect(preCodeBody).toContain("background: none;");
+  expect(preCodeBody).toContain("border: 0;");
+  expect(preCodeBody).toContain("padding: 0;");
+  expect(preCodeBody).toContain("color: inherit;");
+  expect(matchingProseRules(wrapper.element.querySelector("#md-prose .j3-code pre")!, rules)).toEqual([]);
+  expect(matchingProseRules(wrapper.element.querySelector("#md-prose .j3-code code")!, rules)).toEqual([]);
+  wrapper.unmount();
+});
+
+it("preserves v1.38 link styling, external arrow rule, and new-tab accessible suffix for slotted external anchors while respecting A23 (a16.4)", () => {
+  const rules = parseProseCss();
+  const wrapper = mount(() => h(J3Prose, null, () => [
+    h("p", [h("a", { id: "slot-ext", class: "external", href: "https://example.com/reference", target: "_blank", rel: "noopener noreferrer" }, "Reference")]),
+    h(J3Stack, { id: "nested-stack" }, () => [
+      h("a", { id: "nested-ext", class: "external", href: "https://example.com/nested", target: "_blank", rel: "noopener noreferrer" }, "Nested"),
+    ]),
+  ]), { global: { plugins: [UI] }, attachTo: document.body });
+  const ext = wrapper.element.querySelector("#slot-ext")!;
+  const nestedExt = wrapper.element.querySelector("#nested-ext")!;
+  const matched = matchingProseRules(ext, rules);
+  expect(matched.some((r) => r.body.includes("color: var(--_j3-prose-link)"))).toBe(true);
+  expect(matched.some((r) => r.body.includes("background-image: linear-gradient"))).toBe(true);
+  expect(matchingProseRules(ext, rules, { pseudos: ["focus-visible"] }).some((r) => r.body.includes("outline: var(--_j3-prose-ring) solid var(--_j3-prose-focus)"))).toBe(true);
+  expect(rules.some((r) => r.selector.includes('[target="_blank"]') && r.selector.includes("::after") && r.body.includes("mask:"))).toBe(true);
+  expect(ext.getAttribute("aria-label")).toBe("Reference (opens in new tab)");
+  // A23 boundary: anchors inside nested kit components are not styled or labeled by J3Prose.
+  expect(matchingProseRules(nestedExt, rules)).toEqual([]);
+  expect(nestedExt.getAttribute("aria-label")).toBeNull();
+  wrapper.unmount();
+});
+
+it("does not ship the four A25.3(b)/A32.4 not-comparable captures as permanent differences in j3prose.mjs or permanent-differences.md (a16.5)", () => {
+  const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+  const paritySrc = readFileSync(path.join(pkgRoot, "tests/parity/j3prose.mjs"), "utf8");
+  const permDoc = readFileSync(path.resolve(pkgRoot, "../../exports/parity/permanent-differences.md"), "utf8");
+  expect(paritySrc).not.toContain("a25-3b-markdown-w412-s2-not-comparable");
+  expect(permDoc).not.toContain("a25-3b-markdown-w412-s2-not-comparable");
 });

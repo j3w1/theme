@@ -177,6 +177,7 @@ export const focusRings = {
   ],
   J3Prose: [
     { part: "A Markdown link", selector: "a.j3-prose-link", ring: { offset: 2 } },
+    { part: "A copyable inline code chip", selector: "code[data-copy-chip]", ring: { offset: 2 } },
     { part: "A table's or code block's scroll area viewport, when its content scrolls (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
   ],
   J3Splitter: [
