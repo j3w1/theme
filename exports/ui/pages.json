@@ -7,7 +7,7 @@
   "version": "5.0.0-alpha.0",
   "counts": {
     "components": 153,
-    "shippedComponents": 85,
+    "shippedComponents": 86,
     "pages": 41,
     "total": 194
   },
@@ -3374,9 +3374,9 @@
         "j3togglebutton"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3splitbutton/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3splitbutton.md"
     },
     {
       "id": "j3splitter",
