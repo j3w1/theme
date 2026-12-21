@@ -106,7 +106,7 @@ const key = useAreaKey(() => props.scrollKey ?? "", () => {
     void nextTick(reveal);
   }
 }, () => scrollMemory.save());
-const scrollMemory = useSidebarScrollMemory(key, root);
+const scrollMemory = useSidebarScrollMemory(key, root, undefined, undefined, () => current.value);
 const groupMemory = useSidebarMemory(key);
 const currentStored = (): J3SidebarNavValue | null => (current.value == null ? null : current.value);
 let mounted = false;
