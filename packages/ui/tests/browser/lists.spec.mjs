@@ -785,3 +785,236 @@ test(
     expect(await page.evaluate(() => window.__closedShadow.activeId())).toBe("closed-inner-before");
   },
 );
+
+test(
+  "disabled J3ListRow preserves native Tab into rendered focusable <slot> and skips external closed-shadow tabindex='-1' hosts (a21.1, a21.2)",
+  verification({
+    component: "j3listrow",
+    category: "keyboard",
+    states: ["disabled"],
+    variants: ["J3ListRow", "rendered-focusable-slot", "external-closed-shadow-neg-host"],
+    note: "Chromium verification that real Tab across a disabled J3ListRow with a restoring control lands on a rendered <slot tabindex='1' style='display:block'> itself (both with an assigned button and empty) before its assigned button, and skips external closed-shadow tabindex='-1' hosts with slotted light-DOM buttons on both Tab and Shift+Tab.",
+  }),
+  async ({ page }) => {
+    const root = await fixture(page);
+
+    // 1. Rendered <slot tabindex="1" style="display:block"> WITH assigned button AND EMPTY (a21.1)
+    await page.evaluate(async () => {
+      const disabledRow = document.getElementById("row-disabled");
+      const beforeBtn = document.createElement("button");
+      beforeBtn.id = "a21-slot-before";
+      beforeBtn.type = "button";
+      beforeBtn.textContent = "Before rendered slot";
+
+      const afterBtn = document.createElement("button");
+      afterBtn.id = "a21-slot-after";
+      afterBtn.type = "button";
+      afterBtn.textContent = "After rendered slot";
+
+      const assignedHost = document.createElement("x-a21-assigned-slot-host");
+      assignedHost.id = "a21-assigned-slot-host";
+      const assignedBtn = document.createElement("button");
+      assignedBtn.id = "a21-assigned-btn";
+      assignedBtn.type = "button";
+      assignedBtn.slot = "rendered";
+      assignedBtn.textContent = "Assigned button";
+      assignedHost.appendChild(assignedBtn);
+
+      const assignedShadow = assignedHost.attachShadow({ mode: "open" });
+      const shadowZeroBtn = document.createElement("button");
+      shadowZeroBtn.id = "a21-shadow-zero";
+      shadowZeroBtn.type = "button";
+      shadowZeroBtn.textContent = "Shadow zero";
+      const renderedSlot = document.createElement("slot");
+      renderedSlot.id = "a21-rendered-slot";
+      renderedSlot.name = "rendered";
+      renderedSlot.setAttribute("tabindex", "1");
+      renderedSlot.style.display = "block";
+      assignedShadow.append(shadowZeroBtn, renderedSlot);
+
+      disabledRow.before(beforeBtn);
+      disabledRow.after(assignedHost, afterBtn);
+
+      const ce = document.createElement("x-a21-slot-rogue");
+      ce.id = "a21-slot-rogue";
+      ce.setAttribute("tabindex", "0");
+      const origSetAttr = ce.setAttribute.bind(ce);
+      ce.setAttribute = (name, value) => {
+        origSetAttr(name, value);
+        if (name === "tabindex" && value === "-1") {
+          origSetAttr("tabindex", "0");
+        }
+      };
+      disabledRow.querySelector(".j3-row-content").appendChild(ce);
+      await new Promise((r) => setTimeout(r, 50));
+
+      window.__a21Slot = {
+        assignedActiveId: () => assignedShadow.activeElement?.id ?? null,
+        swapToEmpty: () => {
+          assignedHost.remove();
+          const emptyHost = document.createElement("x-a21-empty-slot-host");
+          emptyHost.id = "a21-empty-slot-host";
+          const emptyShadow = emptyHost.attachShadow({ mode: "open" });
+          const emptyZeroBtn = document.createElement("button");
+          emptyZeroBtn.id = "a21-empty-zero";
+          emptyZeroBtn.type = "button";
+          emptyZeroBtn.textContent = "Empty shadow zero";
+          const emptySlot = document.createElement("slot");
+          emptySlot.id = "a21-empty-slot";
+          emptySlot.name = "empty";
+          emptySlot.setAttribute("tabindex", "1");
+          emptySlot.style.display = "block";
+          emptyShadow.append(emptyZeroBtn, emptySlot);
+          afterBtn.before(emptyHost);
+          window.__a21EmptyActiveId = () => emptyShadow.activeElement?.id ?? null;
+        },
+        rogueState: () => ({
+          hasInert: ce.hasAttribute("inert"),
+          hasStyleAttr: ce.hasAttribute("style"),
+          visibility: getComputedStyle(ce).visibility,
+        }),
+      };
+    });
+
+    // Real Tab from beforeBtn lands on the rendered <slot> itself FIRST, then on its assigned button.
+    await root.locator("#a21-slot-before").focus();
+    await expect(root.locator("#a21-slot-before")).toBeFocused();
+    await page.keyboard.press("Tab");
+    expect(await page.evaluate(() => window.__a21Slot.assignedActiveId())).toBe("a21-rendered-slot");
+    expect(await page.evaluate(() => window.__a21Slot.rogueState())).toEqual({
+      hasInert: false,
+      hasStyleAttr: false,
+      visibility: "visible",
+    });
+
+    await page.keyboard.press("Tab");
+    await expect(root.locator("#a21-assigned-btn")).toBeFocused();
+
+    // Reverse Shift+Tab returns to <slot>, then skips disabled row back to beforeBtn.
+    await page.keyboard.press("Shift+Tab");
+    expect(await page.evaluate(() => window.__a21Slot.assignedActiveId())).toBe("a21-rendered-slot");
+    await page.keyboard.press("Shift+Tab");
+    await expect(root.locator("#a21-slot-before")).toBeFocused();
+
+    // Empty rendered <slot tabindex="1" style="display:block"> receives Tab before shadowZeroBtn and returns on Shift+Tab.
+    await page.evaluate(() => window.__a21Slot.swapToEmpty());
+    await root.locator("#a21-slot-before").focus();
+    await page.keyboard.press("Tab");
+    expect(await page.evaluate(() => window.__a21EmptyActiveId())).toBe("a21-empty-slot");
+    await page.keyboard.press("Shift+Tab");
+    await expect(root.locator("#a21-slot-before")).toBeFocused();
+
+    // 2. External closed-shadow tabindex="-1" hosts (custom element AND div) with slotted light-DOM buttons
+    //    placed BOTH before and after the disabled row (a21.2).
+    const root2 = await fixture(page);
+    await page.evaluate(async () => {
+      if (!customElements.get("x-a21-closed-neg")) {
+        class ClosedNegEl extends HTMLElement {
+          constructor() {
+            super();
+            const shadow = this.attachShadow({ mode: "closed" });
+            shadow.appendChild(document.createElement("slot"));
+          }
+        }
+        customElements.define("x-a21-closed-neg", ClosedNegEl);
+      }
+
+      const disabledRow = document.getElementById("row-disabled");
+      const beforeBtn = document.createElement("button");
+      beforeBtn.id = "a21-closed-before";
+      beforeBtn.type = "button";
+      beforeBtn.textContent = "Closed test before";
+
+      const closedBeforeCe = document.createElement("x-a21-closed-neg");
+      closedBeforeCe.id = "a21-closed-neg-before-ce";
+      closedBeforeCe.setAttribute("tabindex", "-1");
+      const slottedBeforeBtn = document.createElement("button");
+      slottedBeforeBtn.id = "a21-closed-slotted-before";
+      slottedBeforeBtn.type = "button";
+      slottedBeforeBtn.textContent = "Slotted closed before";
+      closedBeforeCe.appendChild(slottedBeforeBtn);
+
+      const closedAfterCe = document.createElement("x-a21-closed-neg");
+      closedAfterCe.id = "a21-closed-neg-after-ce";
+      closedAfterCe.setAttribute("tabindex", "-1");
+      const slottedAfterCeBtn = document.createElement("button");
+      slottedAfterCeBtn.id = "a21-closed-slotted-after-ce";
+      slottedAfterCeBtn.type = "button";
+      slottedAfterCeBtn.textContent = "Slotted closed after CE";
+      closedAfterCe.appendChild(slottedAfterCeBtn);
+
+      const closedAfterDiv = document.createElement("div");
+      closedAfterDiv.id = "a21-closed-neg-after-div";
+      closedAfterDiv.setAttribute("tabindex", "-1");
+      const divShadow = closedAfterDiv.attachShadow({ mode: "closed" });
+      divShadow.appendChild(document.createElement("slot"));
+      const slottedAfterDivBtn = document.createElement("button");
+      slottedAfterDivBtn.id = "a21-closed-slotted-after-div";
+      slottedAfterDivBtn.type = "button";
+      slottedAfterDivBtn.textContent = "Slotted closed after div";
+      closedAfterDiv.appendChild(slottedAfterDivBtn);
+
+      const afterBtn = document.createElement("button");
+      afterBtn.id = "a21-closed-after";
+      afterBtn.type = "button";
+      afterBtn.textContent = "Closed test after";
+
+      disabledRow.before(beforeBtn, closedBeforeCe);
+      disabledRow.after(closedAfterCe, closedAfterDiv, afterBtn);
+
+      const ce = document.createElement("x-a21-closed-rogue");
+      ce.id = "a21-closed-rogue";
+      ce.setAttribute("tabindex", "0");
+      const origSetAttr = ce.setAttribute.bind(ce);
+      ce.setAttribute = (name, value) => {
+        origSetAttr(name, value);
+        if (name === "tabindex" && value === "-1") {
+          origSetAttr("tabindex", "0");
+        }
+      };
+      disabledRow.querySelector(".j3-row-content").appendChild(ce);
+      await new Promise((r) => setTimeout(r, 50));
+
+      window.__a21ClosedProbe = () => ({
+        beforeShadowRoot: closedBeforeCe.shadowRoot,
+        afterCeShadowRoot: closedAfterCe.shadowRoot,
+        afterDivShadowRoot: closedAfterDiv.shadowRoot,
+        slottedVisible: slottedAfterCeBtn.getBoundingClientRect().width > 0 && slottedAfterDivBtn.getBoundingClientRect().width > 0,
+        rogueHasInert: ce.hasAttribute("inert"),
+        rogueHasStyleAttr: ce.hasAttribute("style"),
+        rogueVisibility: getComputedStyle(ce).visibility,
+      });
+    });
+
+    expect(await page.evaluate(() => window.__a21ClosedProbe())).toEqual({
+      beforeShadowRoot: null,
+      afterCeShadowRoot: null,
+      afterDivShadowRoot: null,
+      slottedVisible: true,
+      rogueHasInert: false,
+      rogueHasStyleAttr: false,
+      rogueVisibility: "visible",
+    });
+
+    // Real Tab skips closedBeforeCe, disabledRow, closedAfterCe, and closedAfterDiv to land on afterBtn.
+    await root2.locator("#a21-closed-before").focus();
+    await expect(root2.locator("#a21-closed-before")).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(root2.locator("#a21-closed-after")).toBeFocused();
+
+    // Real Shift+Tab skips closedAfterDiv, closedAfterCe, disabledRow, and closedBeforeCe to land back on beforeBtn.
+    await page.keyboard.press("Shift+Tab");
+    await expect(root2.locator("#a21-closed-before")).toBeFocused();
+
+    // Verify restoring host was cleanly restored with no leftover inline visibility or inert attribute.
+    expect(await page.evaluate(() => window.__a21ClosedProbe())).toEqual({
+      beforeShadowRoot: null,
+      afterCeShadowRoot: null,
+      afterDivShadowRoot: null,
+      slottedVisible: true,
+      rogueHasInert: false,
+      rogueHasStyleAttr: false,
+      rogueVisibility: "visible",
+    });
+  },
+);

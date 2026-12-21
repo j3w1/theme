@@ -2623,4 +2623,266 @@ describe("Review a7 regressions (a7.1, a7.2)", () => {
       wrapper.unmount();
     }
   });
+
+  it("a21.1: focuses a rendered focusable <slot> itself before its assigned button and when empty", async () => {
+    const Host = defineComponent({
+      setup() {
+        return () =>
+          h("div", [
+            h("button", { id: "a21-1-before", type: "button" }, "Before"),
+            h(
+              J3ListRow,
+              { title: "Locked row", disabled: true },
+              { leading: () => h("div", { id: "a21-1-slot" }) },
+            ),
+            h("button", { id: "a21-1-after", type: "button" }, "After"),
+          ]);
+      },
+    });
+    const wrapper = mount(Host, { attachTo: document.body });
+    try {
+      const beforeBtn = wrapper.get("#a21-1-before").element as HTMLButtonElement;
+      const afterBtn = wrapper.get("#a21-1-after").element as HTMLButtonElement;
+      const slot = wrapper.get("#a21-1-slot").element as HTMLElement;
+
+      const restoringCe = document.createElement("x-a21-1-rogue");
+      restoringCe.id = "a21-1-rogue";
+      restoringCe.setAttribute("tabindex", "0");
+      const origSetAttr = restoringCe.setAttribute.bind(restoringCe);
+      restoringCe.setAttribute = (name: string, value: string) => {
+        origSetAttr(name, value);
+        if (name === "tabindex" && value === "-1") {
+          origSetAttr("tabindex", "0");
+        }
+      };
+      slot.appendChild(restoringCe);
+
+      // 1. Rendered <slot tabindex="1" style="display:block"> WITH an assigned button (and a tabindex="0" shadow sibling).
+      const assignedHost = document.createElement("x-a21-1-assigned-host");
+      const assignedBtn = document.createElement("button");
+      assignedBtn.id = "a21-1-assigned-btn";
+      assignedBtn.type = "button";
+      assignedBtn.slot = "rendered";
+      assignedBtn.textContent = "Assigned button";
+      assignedHost.appendChild(assignedBtn);
+
+      const assignedShadow = assignedHost.attachShadow({ mode: "open" });
+      const shadowZeroBtn = document.createElement("button");
+      shadowZeroBtn.id = "a21-1-shadow-zero";
+      shadowZeroBtn.type = "button";
+      shadowZeroBtn.textContent = "Shadow zero";
+      const renderedSlot = document.createElement("slot");
+      renderedSlot.id = "a21-1-rendered-slot";
+      renderedSlot.name = "rendered";
+      renderedSlot.setAttribute("tabindex", "1");
+      renderedSlot.style.display = "block";
+      assignedShadow.append(shadowZeroBtn, renderedSlot);
+
+      afterBtn.before(assignedHost);
+
+      for (let i = 0; i < 4; i += 1) {
+        await new Promise((r) => setTimeout(r, 0));
+      }
+
+      // Forward Tab lands on the rendered <slot> itself BEFORE its assigned button and BEFORE shadowZeroBtn.
+      beforeBtn.focus();
+      beforeBtn.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true }));
+      restoringCe.focus();
+      expect(assignedShadow.activeElement).toBe(renderedSlot);
+      expect(document.activeElement).not.toBe(assignedBtn);
+
+      // Reverse Shift+Tab from the rendered <slot> skips the disabled row back to beforeBtn.
+      renderedSlot.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Tab", shiftKey: true, bubbles: true, cancelable: true, composed: true }),
+      );
+      restoringCe.focus();
+      expect(document.activeElement).toBe(beforeBtn);
+
+      // 2. Empty rendered <slot tabindex="1" style="display:block"> (no assigned or fallback nodes).
+      assignedHost.remove();
+      const emptyHost = document.createElement("x-a21-1-empty-host");
+      const emptyShadow = emptyHost.attachShadow({ mode: "open" });
+      const emptyShadowZero = document.createElement("button");
+      emptyShadowZero.id = "a21-1-empty-shadow-zero";
+      emptyShadowZero.type = "button";
+      emptyShadowZero.textContent = "Empty host shadow zero";
+      const emptyRenderedSlot = document.createElement("slot");
+      emptyRenderedSlot.id = "a21-1-empty-slot";
+      emptyRenderedSlot.name = "empty";
+      emptyRenderedSlot.setAttribute("tabindex", "1");
+      emptyRenderedSlot.style.display = "block";
+      emptyShadow.append(emptyShadowZero, emptyRenderedSlot);
+
+      afterBtn.before(emptyHost);
+
+      beforeBtn.focus();
+      beforeBtn.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true }));
+      restoringCe.focus();
+      expect(emptyShadow.activeElement).toBe(emptyRenderedSlot);
+
+      // Reverse Shift+Tab from the empty rendered <slot> returns across the disabled row to beforeBtn.
+      emptyRenderedSlot.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Tab", shiftKey: true, bubbles: true, cancelable: true, composed: true }),
+      );
+      restoringCe.focus();
+      expect(document.activeElement).toBe(beforeBtn);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("a21.2: skips external upgraded closed-shadow tabindex='-1' custom-element hosts and their slotted light-DOM buttons", async () => {
+    const tagName = "x-a21-2-closed-neg-host";
+    if (!customElements.get(tagName)) {
+      class ClosedNegHost extends HTMLElement {
+        constructor() {
+          super();
+          const shadow = this.attachShadow({ mode: "closed" });
+          shadow.appendChild(document.createElement("slot"));
+        }
+      }
+      customElements.define(tagName, ClosedNegHost);
+    }
+
+    const Host = defineComponent({
+      setup() {
+        return () =>
+          h("div", [
+            h("button", { id: "a21-2-before", type: "button" }, "Before"),
+            h(
+              J3ListRow,
+              { title: "Locked row", disabled: true },
+              { leading: () => h("div", { id: "a21-2-slot" }) },
+            ),
+            h("button", { id: "a21-2-after", type: "button" }, "After"),
+          ]);
+      },
+    });
+    const wrapper = mount(Host, { attachTo: document.body });
+    try {
+      const beforeBtn = wrapper.get("#a21-2-before").element as HTMLButtonElement;
+      const afterBtn = wrapper.get("#a21-2-after").element as HTMLButtonElement;
+      const rowEl = wrapper.get('[data-j3-cmp="J3ListRow"]').element as HTMLElement;
+      const slot = wrapper.get("#a21-2-slot").element as HTMLElement;
+
+      const restoringCe = document.createElement("x-a21-2-rogue");
+      restoringCe.id = "a21-2-rogue";
+      restoringCe.setAttribute("tabindex", "0");
+      const origSetAttr = restoringCe.setAttribute.bind(restoringCe);
+      restoringCe.setAttribute = (name: string, value: string) => {
+        origSetAttr(name, value);
+        if (name === "tabindex" && value === "-1") {
+          origSetAttr("tabindex", "0");
+        }
+      };
+      slot.appendChild(restoringCe);
+
+      // Closed-shadow tabindex="-1" custom-element host with a slotted light-DOM button AFTER the disabled row.
+      const closedAfter = document.createElement(tagName);
+      closedAfter.id = "a21-2-closed-after";
+      closedAfter.setAttribute("tabindex", "-1");
+      const slottedAfterBtn = document.createElement("button");
+      slottedAfterBtn.id = "a21-2-slotted-after";
+      slottedAfterBtn.type = "button";
+      slottedAfterBtn.textContent = "Slotted in closed neg after";
+      closedAfter.appendChild(slottedAfterBtn);
+      afterBtn.before(closedAfter);
+
+      // Closed-shadow tabindex="-1" custom-element host with a slotted light-DOM button BEFORE the disabled row.
+      const closedBefore = document.createElement(tagName);
+      closedBefore.id = "a21-2-closed-before";
+      closedBefore.setAttribute("tabindex", "-1");
+      const slottedBeforeBtn = document.createElement("button");
+      slottedBeforeBtn.id = "a21-2-slotted-before";
+      slottedBeforeBtn.type = "button";
+      slottedBeforeBtn.textContent = "Slotted in closed neg before";
+      closedBefore.appendChild(slottedBeforeBtn);
+      rowEl.before(closedBefore);
+
+      expect(closedAfter.shadowRoot).toBeNull();
+      expect(closedBefore.shadowRoot).toBeNull();
+
+      for (let i = 0; i < 4; i += 1) {
+        await new Promise((r) => setTimeout(r, 0));
+      }
+
+      // Forward Tab skips closedAfter's slotted light-DOM button and lands on afterBtn.
+      beforeBtn.focus();
+      beforeBtn.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true }));
+      restoringCe.focus();
+      expect(document.activeElement).toBe(afterBtn);
+
+      // Reverse Shift+Tab skips closedBefore's slotted light-DOM button and lands on beforeBtn.
+      afterBtn.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Tab", shiftKey: true, bubbles: true, cancelable: true }),
+      );
+      restoringCe.focus();
+      expect(document.activeElement).toBe(beforeBtn);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("a21.3: reverse Shift+Tab skips a preceding negative-tabindex non-delegating shadow host before the disabled row", async () => {
+    const Host = defineComponent({
+      setup() {
+        return () =>
+          h("div", [
+            h("button", { id: "a21-3-before", type: "button" }, "Before"),
+            h(
+              J3ListRow,
+              { title: "Locked row", disabled: true },
+              { leading: () => h("div", { id: "a21-3-slot" }) },
+            ),
+            h("button", { id: "a21-3-after", type: "button" }, "After"),
+          ]);
+      },
+    });
+    const wrapper = mount(Host, { attachTo: document.body });
+    try {
+      const beforeBtn = wrapper.get("#a21-3-before").element as HTMLButtonElement;
+      const afterBtn = wrapper.get("#a21-3-after").element as HTMLButtonElement;
+      const rowEl = wrapper.get('[data-j3-cmp="J3ListRow"]').element as HTMLElement;
+      const slot = wrapper.get("#a21-3-slot").element as HTMLElement;
+
+      const restoringCe = document.createElement("x-a21-3-rogue");
+      restoringCe.id = "a21-3-rogue";
+      restoringCe.setAttribute("tabindex", "0");
+      const origSetAttr = restoringCe.setAttribute.bind(restoringCe);
+      restoringCe.setAttribute = (name: string, value: string) => {
+        origSetAttr(name, value);
+        if (name === "tabindex" && value === "-1") {
+          origSetAttr("tabindex", "0");
+        }
+      };
+      slot.appendChild(restoringCe);
+
+      // Place the negative-tabindex non-delegating shadow host immediately BEFORE the disabled row.
+      const negHostBefore = document.createElement("x-a21-3-neg-before");
+      negHostBefore.id = "a21-3-neg-before";
+      negHostBefore.setAttribute("tabindex", "-1");
+      const negShadowBefore = negHostBefore.attachShadow({ mode: "open", delegatesFocus: false });
+      const negShadowBtn = document.createElement("button");
+      negShadowBtn.id = "a21-3-neg-before-btn";
+      negShadowBtn.type = "button";
+      negShadowBtn.textContent = "Preceding negative shadow button";
+      negShadowBefore.appendChild(negShadowBtn);
+      rowEl.before(negHostBefore);
+
+      for (let i = 0; i < 4; i += 1) {
+        await new Promise((r) => setTimeout(r, 0));
+      }
+
+      // Reverse Shift+Tab from afterBtn skips the disabled row AND the preceding tabindex="-1" host to land on beforeBtn.
+      afterBtn.focus();
+      afterBtn.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Tab", shiftKey: true, bubbles: true, cancelable: true }),
+      );
+      restoringCe.focus();
+      expect(document.activeElement).toBe(beforeBtn);
+      expect(negShadowBefore.activeElement).toBeNull();
+    } finally {
+      wrapper.unmount();
+    }
+  });
 });

@@ -107,9 +107,13 @@ export default /* @__PURE__ */ defineComponent({
     let unmounted = false;
     let trackedDoc: Document | null = null;
     let trackedWin: Window | null = null;
+    let trackedBubbleTarget: Window | Document | null = null;
     let tabDirection: "forward" | "backward" | null = null;
     let pendingTabEvent: KeyboardEvent | null = null;
     let tabDirectionTimer: ReturnType<typeof setTimeout> | null = null;
+    type SavedVisibility = { value: string; priority: string; hadStyleAttr: boolean };
+    const hiddenForTab = new Map<HTMLElement | SVGElement, SavedVisibility>();
+    let restoreVisibilityTimer: ReturnType<typeof setTimeout> | null = null;
 
     const MAX_SYNC_PASSES = 8;
     const MAX_MICROTASK_STREAK = 4;
@@ -117,6 +121,58 @@ export default /* @__PURE__ */ defineComponent({
     const MAX_FOLLOWUP_STEPS = 6;
     const MAX_ELEMENT_RETRIES = 4;
     const MAX_INERT_ATTEMPTS = 2;
+
+    function restoreTabHiddenVisibility(): void {
+      if (restoreVisibilityTimer !== null) {
+        clearTimeout(restoreVisibilityTimer);
+        restoreVisibilityTimer = null;
+      }
+      if (hiddenForTab.size === 0) return;
+      for (const [el, saved] of hiddenForTab) {
+        if (saved.value) {
+          el.style.setProperty("visibility", saved.value, saved.priority);
+        } else {
+          el.style.removeProperty("visibility");
+          if (!saved.hadStyleAttr && el.getAttribute("style") === "") {
+            el.removeAttribute("style");
+          }
+        }
+      }
+      hiddenForTab.clear();
+    }
+
+    function hideRestoringTargetsForNativeTab(root: HTMLElement): void {
+      const rootNode = root.getRootNode();
+      const activeRoot: Document | ShadowRoot | null =
+        "activeElement" in rootNode ? (rootNode as Document | ShadowRoot) : root.ownerDocument;
+      const active = activeRoot?.activeElement ?? null;
+      const candidates = new Set<Element>();
+      for (const el of root.querySelectorAll<Element>(CONTROL_SELECTOR)) {
+        if (el !== root && el.getAttribute("tabindex") !== "-1" && !el.closest("[inert]")) {
+          candidates.add(el);
+        }
+      }
+      for (const el of candidates) {
+        if (active instanceof Element && (active === el || el.contains(active))) continue;
+        const styleEl = el as HTMLElement | SVGElement;
+        if (!styleEl.style || typeof styleEl.style.setProperty !== "function") continue;
+        if (!hiddenForTab.has(styleEl)) {
+          hiddenForTab.set(styleEl, {
+            value: styleEl.style.getPropertyValue("visibility"),
+            priority: styleEl.style.getPropertyPriority("visibility"),
+            hadStyleAttr: styleEl.hasAttribute("style"),
+          });
+        }
+        styleEl.style.setProperty("visibility", "hidden", "important");
+      }
+      if (hiddenForTab.size > 0) {
+        if (restoreVisibilityTimer !== null) clearTimeout(restoreVisibilityTimer);
+        restoreVisibilityTimer = setTimeout(() => {
+          restoreVisibilityTimer = null;
+          restoreTabHiddenVisibility();
+        }, 0);
+      }
+    }
 
     function clearTabDirection(): void {
       tabDirection = null;
@@ -142,7 +198,33 @@ export default /* @__PURE__ */ defineComponent({
       }
     }
 
+    function onTabKeydownBubble(event: KeyboardEvent): void {
+      if (
+        !props.disabled ||
+        !event.isTrusted ||
+        event.key !== "Tab" ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.defaultPrevented
+      ) {
+        return;
+      }
+      const root = rootRef.value;
+      if (!root) return;
+      hideRestoringTargetsForNativeTab(root);
+    }
+
+    function onFocusinRestoreCapture(): void {
+      restoreTabHiddenVisibility();
+    }
+
+    function onKeyupRestoreCapture(): void {
+      restoreTabHiddenVisibility();
+    }
+
     function onDocumentPointerdown(): void {
+      restoreTabHiddenVisibility();
       clearTabDirection();
     }
 
@@ -156,7 +238,11 @@ export default /* @__PURE__ */ defineComponent({
       detachTabTracking();
       trackedDoc = doc;
       trackedWin = doc.defaultView ?? null;
+      trackedBubbleTarget = trackedWin ?? doc;
       doc.addEventListener("keydown", onDocumentKeydown, true);
+      trackedBubbleTarget.addEventListener("keydown", onTabKeydownBubble as EventListener, false);
+      trackedBubbleTarget.addEventListener("focusin", onFocusinRestoreCapture, true);
+      trackedBubbleTarget.addEventListener("keyup", onKeyupRestoreCapture, true);
       doc.addEventListener("pointerdown", onDocumentPointerdown, true);
       doc.addEventListener("mousedown", onDocumentPointerdown, true);
       doc.addEventListener("focusin", onDocumentFocusin, false);
@@ -164,7 +250,14 @@ export default /* @__PURE__ */ defineComponent({
     }
 
     function detachTabTracking(): void {
+      restoreTabHiddenVisibility();
       clearTabDirection();
+      if (trackedBubbleTarget) {
+        trackedBubbleTarget.removeEventListener("keydown", onTabKeydownBubble as EventListener, false);
+        trackedBubbleTarget.removeEventListener("focusin", onFocusinRestoreCapture, true);
+        trackedBubbleTarget.removeEventListener("keyup", onKeyupRestoreCapture, true);
+        trackedBubbleTarget = null;
+      }
       if (trackedDoc) {
         trackedDoc.removeEventListener("keydown", onDocumentKeydown, true);
         trackedDoc.removeEventListener("pointerdown", onDocumentPointerdown, true);
@@ -785,9 +878,19 @@ export default /* @__PURE__ */ defineComponent({
             const assigned = node.assignedNodes({ flatten: false });
             const slotChildren: Node[] = assigned.length > 0 ? assigned : Array.from(node.childNodes);
             const slotEntries = collectScope(slotChildren);
-            if (slotEntries.length > 0) {
+            const combined: SeqLeaf[] = [];
+            const slotRendered =
+              !isSubtreeHiddenOrInert(node) &&
+              (typeof getComputedStyle !== "function" || getComputedStyle(node).display !== "contents");
+            if (slotRendered && isSelfFocusableCandidate(node, explicitTab)) {
+              combined.push({ el: node, isAnchor: false });
+            }
+            for (const entry of slotEntries) {
+              combined.push(entry);
+            }
+            if (combined.length > 0) {
               const scopeTab = explicitTab !== null && explicitTab > 0 ? explicitTab : 0;
-              items.push({ tabIndex: scopeTab, order: items.length, entries: slotEntries });
+              items.push({ tabIndex: scopeTab, order: items.length, entries: combined });
             }
             return;
           }
@@ -814,6 +917,18 @@ export default /* @__PURE__ */ defineComponent({
           }
 
           const explicitTab = parseExplicitTabIndex(node);
+          const customElementRegistry =
+            root.ownerDocument.defaultView?.customElements ??
+            (typeof customElements !== "undefined" ? customElements : undefined);
+          if (
+            explicitTab !== null &&
+            explicitTab < 0 &&
+            !isAncestorOfRoot &&
+            node.localName.includes("-") &&
+            Boolean(customElementRegistry?.get(node.localName))
+          ) {
+            return;
+          }
           if (isSelfFocusableCandidate(node, explicitTab)) {
             items.push({
               tabIndex: explicitTab !== null ? explicitTab : 0,
@@ -935,6 +1050,7 @@ export default /* @__PURE__ */ defineComponent({
     }
 
     function onDisabledFocusin(event: FocusEvent): void {
+      restoreTabHiddenVisibility();
       if (!props.disabled) return;
       const root = rootRef.value;
       const target = event.target instanceof Element ? event.target : null;

@@ -172,7 +172,7 @@
       z-index: 2;
       justify-self: end;
     }
-    .j3-list-row:not([aria-disabled="true"]) > .j3-row-more > svg { color: var(--color-v5-icon); }
+    .j3-list-row:not([aria-disabled="true"]) > .j3-row-more svg { color: var(--color-v5-icon); }
     .j3-list-row.j3-row-has-action:has(> .j3-row-more) > .j3-row-action {
       right: 60px;
       max-width: calc(100% - 60px);
