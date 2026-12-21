@@ -81,6 +81,10 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3AppBar | The fallback More popover trigger (when the bar overflows with no inline menu) | J3Button's ring |
 | J3Disclosure | The disclosure trigger button | 1 px solid v5 focus red, 1 px inside its edge |
 | J3Tree | The tree's one tab stop: the focused or first enabled tree item | 1 px solid v5 focus red, 3 px inside its edge |
+| J3Menu | The default trigger | J3Button's ring |
+| J3Menu | A menu item (roving tabindex) | 1 px solid v5 focus red, 1 px inside its edge |
+| J3Panel | The content, when the panel has a height and its content scrolls (the browser makes the scroller a tab stop) | 1 px solid v5 focus red, 3 px inside its edge |
+| J3Card | The link card (href) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Badge | A toggle badge (when pressed is set) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Badge | The remove button (when removable) | J3Button's ring |
 | J3Chip | A toggle chip (when pressed is set) | 1 px solid v5 focus red, 2 px outside its edge |
@@ -124,6 +128,7 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3Chart | A treemap tile (treemap) | 1 px solid v5 focus red, 1 px inside its edge |
 | J3Chart | The interactive donut surface (role slider, when at least one drawable slice exists) | 1 px solid v5 focus red, 2 px inside its edge |
 | J3Chart | Each enabled donut legend item button (donut) | J3Button's ring |
+| J3List | The reorder grip (when sortable) | J3Button's ring |
 | J3ListRow | The row action overlay (when interactive, href, or activate is set) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3ListRow | The mobile actions toggle (coarse pointer, when actions slot is set) | J3Button's ring |
 | J3ActivityRow | The row action overlay (when interactive, href, or activate is set) | 1 px solid v5 focus red, 2 px outside its edge |
@@ -132,6 +137,27 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3StackBar | Each legend segment button (populated) | J3Button's ring |
 | J3Gauge | none | no focusable element of its own |
 | J3Latency | The recent-samples sparkline surface (when items contains at least one finite sample) | 1 px solid v5 focus red, 2 px inside its edge |
+| J3Table | Its horizontal scroll area viewport, when columns overflow (tabindex 0) | J3ScrollArea's ring |
+| J3DataTable | The toolbar search input (when filterable without inline column filters) | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
+| J3DataTable | The Show numbers switch | 1 px solid v5 focus red, 2 px outside its edge |
+| J3DataTable | The bulk apply button (when rows are selected) | J3Button's ring |
+| J3DataTable | The Clear selection button (when rows are selected) | J3Button's ring |
+| J3DataTable | The select-all header checkbox (when selectRows is enabled) | 1 px solid v5 focus red, 3 px inside its edge |
+| J3DataTable | Each sortable column header button | 1 px solid v5 focus red, 3 px inside its edge |
+| J3DataTable | Each enabled row selection checkbox (when selectRows is enabled) | 1 px solid v5 focus red, 3 px inside its edge |
+| J3DataTable | The Next page button (when paginated) | 1 px solid v5 focus red, 1 px inside its edge |
+| J3DataTable | The current page button (when paginated) | 1 px solid v5 focus red, 1 px inside its edge |
+| J3DataTable | An inactive page button (when paginated) | 1 px solid v5 focus red, 1 px inside its edge |
+| J3FilterBar | The search input | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
+| J3FilterBar | The active quick-filter tab stop (when filters are provided) | 1 px solid v5 focus red, 3 px inside its edge |
+| J3FilterBar | The Clear button | J3Button's ring |
+| J3FxRate | none | no focusable element of its own |
+| J3FxConverter | The send amount input | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
+| J3FxConverter | The source currency selector trigger | 1 px solid v5 focus red, 2 px outside its edge |
+| J3FxConverter | The currency swap button | J3Button's ring |
+| J3FxConverter | The target currency selector trigger | 1 px solid v5 focus red, 2 px outside its edge |
+| J3FxConverter | The primary convert or refresh button | 1 px solid v5 focus red, 1 px outside its edge |
+| J3TimeRange | The group's one tab stop: the chosen period, else the first enabled period | 1 px solid v5 focus red, 1 px inside its edge |
 | J3PlatformMark | none | no focusable element of its own |
 | J3BarcodeLabel | none | no focusable element of its own |
 | J3Code | The active header tab (when tabs are provided) | 1 px solid v5 focus red, 3 px inside its edge |

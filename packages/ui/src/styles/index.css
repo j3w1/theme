@@ -52,6 +52,9 @@
 @import "./components/j3appbar.css";
 @import "./components/j3disclosure.css";
 @import "./components/j3tree.css";
+@import "./components/j3menu.css";
+@import "./components/j3panel.css";
+@import "./components/j3card.css";
 @import "./components/j3sidebarnav.css";
 /* C3 components (C3 coordinator): each in its own @layer j3.components block. */
 @import "./components/j3badge.css";
@@ -77,10 +80,17 @@
 @import "./components/j3chart.css";
 @import "./components/j3listrow.css";
 @import "./components/j3activityrow.css";
+@import "./components/j3list.css";
 @import "./components/j3sparkline.css";
 @import "./components/j3stackbar.css";
 @import "./components/j3gauge.css";
 @import "./components/j3latency.css";
+@import "./components/j3table.css";
+@import "./components/j3datatable.css";
+@import "./components/j3filterbar.css";
+@import "./components/j3fxrate.css";
+@import "./components/j3fxconverter.css";
+@import "./components/j3timerange.css";
 /* C5 components (C5 coordinator): each in its own @layer j3.components block. */
 @import "./components/j3platformmark.css";
 @import "./components/j3barcodelabel.css";
