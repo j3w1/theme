@@ -1,4 +1,4 @@
-import { h, type InjectionKey, type Ref, type VNode } from "vue";
+import { getCurrentInstance, h, onMounted, ref, type InjectionKey, type Ref, type VNode } from "vue";
 import J3Status from "../components/J3Status.vue";
 import type { J3MoneyChange, J3MoneyChangeDirection } from "../metadata/money";
 
@@ -307,3 +307,80 @@ export function finIcon(kind = "transfer", size = 32, tone?: "in" | "out" | "neu
 
 /** Injection key for scoped privacy masking of J3Money descendants. */
 export const J3_PRIVACY_KEY: InjectionKey<Ref<boolean>> = Symbol("j3-privacy");
+
+const PRIVACY_STORAGE_KEY = "j3-privacy";
+
+function readStoredPrivacy(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.sessionStorage?.getItem(PRIVACY_STORAGE_KEY) === "1";
+  } catch {
+    // Ignore storage access errors in restricted frames or disabled storage.
+  }
+  return false;
+}
+
+function writeStoredPrivacy(masked: boolean): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.sessionStorage?.setItem(PRIVACY_STORAGE_KEY, masked ? "1" : "0");
+  } catch {
+    // Ignore storage access errors in restricted frames or disabled storage.
+  }
+}
+
+function applyPrivacyDocumentAttr(masked: boolean): void {
+  if (typeof document === "undefined" || !document.documentElement) return;
+  if (masked) document.documentElement.dataset.j3Privacy = "1";
+  else delete document.documentElement.dataset.j3Privacy;
+}
+
+// Allocate lazily so importing unrelated components from @j3w1/ui never retains Vue ref state.
+let sessionPrivacyRef: Ref<boolean> | null = null;
+let privacyExplicit = false;
+
+function getSessionPrivacy(): Ref<boolean> {
+  return (sessionPrivacyRef ??= ref(false));
+}
+
+export function syncPrivacyFromStorage(): void {
+  if (privacyExplicit) return;
+  const stored = readStoredPrivacy();
+  getSessionPrivacy().value = stored;
+  applyPrivacyDocumentAttr(stored);
+}
+
+export function resetPrivacyMode(): void {
+  privacyExplicit = false;
+  if (sessionPrivacyRef) sessionPrivacyRef.value = false;
+  applyPrivacyDocumentAttr(false);
+}
+
+export interface J3PrivacyMode {
+  readonly masked: Ref<boolean>;
+  readonly toggle: () => void;
+  readonly set: (value: boolean) => void;
+}
+
+export function usePrivacyMode(): J3PrivacyMode {
+  const sessionPrivacy = getSessionPrivacy();
+  if (getCurrentInstance()) {
+    onMounted(() => {
+      syncPrivacyFromStorage();
+    });
+  } else if (!privacyExplicit) {
+    sessionPrivacy.value = readStoredPrivacy();
+  }
+  function set(value: boolean): void {
+    privacyExplicit = true;
+    const next = Boolean(value);
+    sessionPrivacy.value = next;
+    applyPrivacyDocumentAttr(next);
+    writeStoredPrivacy(next);
+  }
+  return {
+    masked: sessionPrivacy,
+    toggle: () => set(!sessionPrivacy.value),
+    set,
+  };
+}
