@@ -63,7 +63,7 @@ const names = [
   "J3Timeline", "J3Board",
   "J3Alert", "J3Banner", "J3Toast",
   "J3Chart",
-  "J3ListRow", "J3ActivityRow",
+  "J3List", "J3ListRow", "J3ActivityRow",
   "J3Sparkline",
   "J3StackBar", "J3Gauge", "J3Latency",
   "J3Table", "J3DataTable", "J3FilterBar",
@@ -77,6 +77,7 @@ const names = [
   "J3LogViewer", "J3JsonViewer", "J3Diagnostics", "J3ExampleFrame",
   // C2 components (C2 coordinator), appended.
   "J3SkipLink", "J3Breadcrumbs",
+  "J3Panel", "J3Card",
   // C4 components (C4 coordinator).
   "J3MessageList", "J3MessageBubble",
 ];
@@ -160,6 +161,7 @@ const requiredTokens = {
     "--color-v5-header-separator", "--color-v5-hairline", "--v5-size-hair", "--v5-size-space-4", "--v5-size-space-8",
     "--v5-type-font-panel", "--v5-type-font-caption",
   ], // C3 row 15
+  J3List: ["--color-v5-text", "--color-v5-selected", "--color-v5-disabled-border", "--v5-state-disabled-opacity", "--v5-size-control-height", "--v5-size-gap", "--v5-size-space-4", "--v5-size-space-8", "--v5-size-space-12", "--v5-size-hair", "--v5-type-font-panel", "--v5-type-mono"], // C3 row 6
   J3ListRow: ["--color-v5-line", "--color-v5-text", "--color-v5-bright", "--color-v5-heading", "--color-v5-muted", "--color-v5-hover", "--color-v5-focus", "--color-v5-disabled-border", "--v5-state-disabled-opacity", "--v5-size-gap", "--v5-size-space-2", "--v5-size-space-4", "--v5-size-space-10", "--v5-size-hair", "--v5-type-font-ui", "--v5-type-font-caption", "--v5-type-leading-ui", "--v5-type-mono", "--v5-motion-motion-fast", "--v5-motion-motion-ease"], // C3 row 7
   J3ActivityRow: ["--color-v5-line", "--color-v5-text", "--color-v5-bright", "--color-v5-heading", "--color-v5-hover", "--color-v5-focus", "--color-v5-disabled-border", "--v5-state-disabled-opacity", "--v5-size-gap", "--v5-size-space-2", "--v5-size-space-4", "--v5-size-space-10", "--v5-size-hair", "--v5-type-font-ui", "--v5-type-font-caption", "--v5-type-leading-ui", "--v5-type-mono", "--v5-motion-motion-fast", "--v5-motion-motion-ease"], // C3 row 8
   J3Sparkline: [
@@ -218,6 +220,8 @@ const requiredTokens = {
   // C2 components (C2 coordinator), appended.
   J3SkipLink: ["--v5-size-space-4", "--v5-size-space-10", "--v5-size-control-height", "--v5-size-hair", "--v5-size-link-icon-gap", "--color-v5-heading", "--color-v5-primary", "--color-v5-control", "--color-v5-focus", "--color-v5-message-own", "--v5-type-mono", "--v5-motion-quick"], // C2 row 12
   J3Breadcrumbs: ["--v5-size-space-4", "--v5-size-space-8", "--v5-size-hair", "--v5-size-link-icon-gap", "--color-v5-muted", "--color-v5-link", "--color-v5-heading", "--color-v5-focus", "--v5-type-font-caption", "--v5-type-font-ui", "--v5-type-mono", "--v5-size-control-height", "--hair"], // C2 row 14
+  J3Panel: ["--v5-size-gap", "--v5-size-panel-padding", "--v5-size-hair", "--color-v5-line", "--color-v5-canvas", "--color-v5-focus"], // C2 row 3
+  J3Card: ["--v5-size-gap", "--v5-size-panel-padding", "--v5-size-hair", "--color-v5-control", "--color-v5-surface", "--color-v5-hover", "--color-v5-edge", "--color-v5-focus", "--color-v5-line", "--color-v5-text", "--v5-type-font-panel", "--font-weight-regular"], // C2 row 5
   // C4 components (C4 coordinator).
   J3MessageList: ["--color-v5-text", "--v5-type-mono", "--v5-type-font-reading", "--v5-size-gutter", "--color-v5-track", "--color-v5-line", "--color-v5-hairline", "--color-v5-rose", "--color-v5-typing-pill", "--color-v5-bright", "--v5-motion-progress-slide", "--color-v5-canvas", "--color-v5-latest-count", "--color-v5-heading", "--color-v5-focus"], // C4 row 2
   J3MessageBubble: ["--color-v5-raised", "--color-v5-line", "--color-v5-message-own", "--color-v5-frame-hover", "--color-v5-danger", "--color-v5-track", "--color-v5-canvas", "--color-v5-media-scrim", "--color-v5-backdrop", "--color-v5-green", "--color-v5-focus", "--v5-type-font-sans", "--v5-type-mono", "--v5-size-bubble", "--v5-size-joined"], // C4 row 3
@@ -360,6 +364,7 @@ test("the focus table covers every shipped component in it and only them", async
     "J3SkipLink", "J3Breadcrumbs",
     "J3Disclosure", "J3Tree",
     "J3Menu",
+    "J3Panel", "J3Card",
   ];
   const c3 = [
     // C3 components (C3 coordinator).
@@ -371,7 +376,7 @@ test("the focus table covers every shipped component in it and only them", async
     "J3Timeline", "J3Board",
     "J3Alert", "J3Banner", "J3Toast",
     "J3Chart",
-    "J3ListRow", "J3ActivityRow",
+    "J3List", "J3ListRow", "J3ActivityRow",
     "J3Sparkline",
     "J3StackBar", "J3Gauge", "J3Latency",
     "J3Table", "J3DataTable", "J3FilterBar",

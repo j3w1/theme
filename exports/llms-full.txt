@@ -92,7 +92,7 @@ Import from `@j3w1/ui`.
 
 - [J3Page](https://j3w1.github.io/theme/components/j3page/)
 - [J3PageHeader](https://j3w1.github.io/theme/components/j3pageheader/)
-- J3Panel
+- [J3Panel](https://j3w1.github.io/theme/components/j3panel/)
 
 # @j3w1/ui 5.0.0-alpha.0 — J3ScrollArea
 
@@ -3690,7 +3690,7 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- J3List
+- [J3List](https://j3w1.github.io/theme/components/j3list/)
 - [J3ListRow](https://j3w1.github.io/theme/components/j3listrow/)
 - [J3ActivityRow](https://j3w1.github.io/theme/components/j3activityrow/)
 
@@ -4453,7 +4453,7 @@ Import from `@j3w1/ui`.
 
 - [J3Provider](https://j3w1.github.io/theme/components/j3provider/)
 - [J3PageHeader](https://j3w1.github.io/theme/components/j3pageheader/)
-- J3Panel
+- [J3Panel](https://j3w1.github.io/theme/components/j3panel/)
 
 # @j3w1/ui 5.0.0-alpha.0 — J3PageHeader
 
@@ -4547,7 +4547,7 @@ Import from `@j3w1/ui`.
 
 - [J3Provider](https://j3w1.github.io/theme/components/j3provider/)
 - [J3Page](https://j3w1.github.io/theme/components/j3page/)
-- J3Panel
+- [J3Panel](https://j3w1.github.io/theme/components/j3panel/)
 
 # @j3w1/ui 5.0.0-alpha.0 — J3CommandPalette
 
@@ -6042,7 +6042,7 @@ Incoming funds use green and a plus sign. Outgoing funds use red and a minus sig
 
 ### On phones
 
-The currency code stays with the amount. Long integers wrap within the available width.
+Amounts stay unbroken on one line and scroll horizontally if narrower than the figure; the unit code or note wraps onto another line when space is tight.
 
 ## States
 
@@ -6832,7 +6832,7 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- J3List
+- [J3List](https://j3w1.github.io/theme/components/j3list/)
 - [J3ListRow](https://j3w1.github.io/theme/components/j3listrow/)
 - [J3ActivityRow](https://j3w1.github.io/theme/components/j3activityrow/)
 
@@ -6939,7 +6939,7 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- J3List
+- [J3List](https://j3w1.github.io/theme/components/j3list/)
 - [J3ListRow](https://j3w1.github.io/theme/components/j3listrow/)
 - [J3ActivityRow](https://j3w1.github.io/theme/components/j3activityrow/)
 
@@ -7032,7 +7032,7 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- J3List
+- [J3List](https://j3w1.github.io/theme/components/j3list/)
 - [J3ListRow](https://j3w1.github.io/theme/components/j3listrow/)
 - [J3ActivityRow](https://j3w1.github.io/theme/components/j3activityrow/)
 
@@ -7587,6 +7587,136 @@ Import from `@j3w1/ui`.
 
 - [J3Sparkline](https://j3w1.github.io/theme/components/j3sparkline/)
 
+# @j3w1/ui 5.0.0-alpha.0 — J3List
+
+Theme 5.0.0-alpha.0 · Data display > Lists
+
+[Documentation](https://j3w1.github.io/theme/components/j3list/)
+
+Render a short collection with one empty state.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3Icon, J3List, J3ListRow } from "@j3w1/ui";
+
+interface ProfileItem {
+  id: string;
+  label: string;
+  meta?: string;
+  locked?: boolean;
+}
+
+const profiles = ref<ProfileItem[]>([
+  { id: "default", label: "default", meta: "the profile in use" },
+  { id: "extended", label: "extended", meta: "two more colours" },
+  { id: "high-contrast", label: "high-contrast" },
+  { id: "print", label: "print", locked: true },
+]);
+const selected = ref("default");
+</script>
+
+<template>
+  <J3List
+    :items="profiles"
+    sortable
+    @update:items="(next) => { profiles = next as ProfileItem[]; }"
+  >
+    <template #item="{ item }">
+      <J3ListRow
+        :title="(item as ProfileItem).label"
+        :meta="(item as ProfileItem).meta"
+        interactive
+        :disabled="Boolean((item as ProfileItem).locked)"
+        :active="selected === (item as ProfileItem).label"
+        @activate="selected = (item as ProfileItem).label"
+      >
+        <template #leading>
+          <J3Icon :name="(item as ProfileItem).locked ? 'lock' : 'file'" />
+        </template>
+      </J3ListRow>
+    </template>
+  </J3List>
+</template>
+```
+
+## Usage
+
+Give items a stable id. Use the item slot for custom rows and a virtual list for large fixed-height collections.
+
+### Do and don't
+
+- Do: Switch to virtual mode when rendering hundreds of rows.
+- Don't: Don’t apply row hover highlights to static read-only lists.
+
+### On phones
+
+Use the handle to reorder a sortable list. The row itself remains available for scrolling.
+
+## States
+
+- Clickable hover (#0d0707 lift)
+- Current / selected
+- Disabled (38%)
+
+## Keyboard
+
+A non-sortable list adds no tab stop of its own; interactive rows provide their own tab stops. When sortable is true, each item begins with a tertiary J3Button reorder grip (tab stop drawing J3Button's 1 px solid v5 focus ring 2 px outside its edge): ArrowUp and ArrowDown move the item immediately (clamped to bounds, preserving focus on the moved item's grip across keyed items and in-place mutations), Space or Enter grabs and drops an item while ArrowUp and ArrowDown move the highlighted drop target and Escape (or blur) cancels without emitting, Escape also cancels an active pointer drag, and polite aria-live status announcements report grab, move, drop and cancel actions.
+
+## Accessibility
+
+Renders a short vertical collection of rows (skipping sparse array holes cleanly), delegating its default empty state to J3EmptyState (title from empty prop or "No items", replaceable via the empty slot). When neither default nor item slot is provided, each item renders as a J3ListRow keyed by id, key, or index and emits select on activation. Rows inside J3List take 26 px min-height, 4 / 8 px padding (12 px end padding inside a J3ScrollArea with a gutter), 12 / 18 px mono text (D-061 rem product), no resting row dividers, v5 hover lift on clickable rows, bold v5 heading text and v5 bright leading icons on active rows, and 38 % opacity with a 1 px v5 disabled border, not-allowed cursor, and no hover lift on disabled rows (A31). Sortable rows highlight the drop target with v5 selected fill (Highlight/HighlightText with matching grip and focus-ring contrast under forced colours) and cancel an active pointer drag cleanly—releasing pointer capture—if items mutate externally mid-drag. Selection follows the provider (forwarded to default rows and empty state) and defaults to on for content.
+
+## Focus ring
+
+- The reorder grip (when sortable): J3Button's ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `items` | `readonly unknown[]` | No | — |
+| `empty` | `string` | No | — |
+| `sortable` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+| `item` | `scope: { item: unknown; index: number }` |
+| `empty` | — |
+
+| Event | Payload |
+| --- | --- |
+| `select` | `item: unknown` |
+| `update:items` | `items: unknown[]` |
+| `reorder` | `payload: { from: number; to: number; items: unknown[] }` |
+
+## Tokens
+
+- `--color-v5-disabled-border`
+- `--color-v5-selected`
+- `--color-v5-text`
+- `--v5-size-control-height`
+- `--v5-size-gap`
+- `--v5-size-hair`
+- `--v5-size-space-12`
+- `--v5-size-space-4`
+- `--v5-size-space-8`
+- `--v5-state-disabled-opacity`
+- `--v5-type-font-panel`
+- `--v5-type-mono`
+
+## Related
+
+- [J3ListRow](https://j3w1.github.io/theme/components/j3listrow/)
+- [J3ActivityRow](https://j3w1.github.io/theme/components/j3activityrow/)
+- [J3VirtualList](https://j3w1.github.io/theme/components/j3virtuallist/)
+
 # @j3w1/ui 5.0.0-alpha.0 — J3ListRow
 
 Theme 5.0.0-alpha.0 · Data display > Lists
@@ -7691,8 +7821,10 @@ Import from `@j3w1/ui`.
 - `--v5-size-gap`
 - `--v5-size-hair`
 - `--v5-size-space-10`
+- `--v5-size-space-12`
 - `--v5-size-space-2`
 - `--v5-size-space-4`
+- `--v5-size-space-8`
 - `--v5-state-disabled-opacity`
 - `--v5-type-font-caption`
 - `--v5-type-font-ui`
@@ -7701,7 +7833,7 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- J3List
+- [J3List](https://j3w1.github.io/theme/components/j3list/)
 - [J3ActivityRow](https://j3w1.github.io/theme/components/j3activityrow/)
 - [J3VirtualList](https://j3w1.github.io/theme/components/j3virtuallist/)
 
@@ -7820,7 +7952,7 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- J3List
+- [J3List](https://j3w1.github.io/theme/components/j3list/)
 - [J3ListRow](https://j3w1.github.io/theme/components/j3listrow/)
 - [J3VirtualList](https://j3w1.github.io/theme/components/j3virtuallist/)
 
@@ -10508,6 +10640,190 @@ Import from `@j3w1/ui`.
 - [J3Tabs](https://j3w1.github.io/theme/components/j3tabs/)
 - J3Pagination
 - J3Toolbar
+
+# @j3w1/ui 5.0.0-alpha.0 — J3Panel
+
+Theme 5.0.0-alpha.0 · Layout > Page
+
+[Documentation](https://j3w1.github.io/theme/components/j3panel/)
+
+Keep a scannable group of records and its actions together.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { J3Button, J3Panel } from "@j3w1/ui";
+</script>
+
+<template>
+  <J3Panel title="Packing list" description="12 cartons" :height="120" scroll-key="packing-list">
+    <template #actions><J3Button>Refresh</J3Button></template>
+    <p v-for="n in 12" :key="n">Carton {{ n }} packed and labelled.</p>
+    <template #footer><J3Button>Review</J3Button></template>
+  </J3Panel>
+</template>
+```
+
+## Usage
+
+For long content, bound the body height. Actions belong in the header or footer so they remain reachable.
+
+### On phones
+
+The heading stays outside the scrollable body to keep its context visible.
+
+## States
+
+- The component has one state; the examples above show it.
+
+## Keyboard
+
+The panel adds no tab stop of its own; its content keeps its own keyboard behavior and source order. With a height, content that overflows scrolls: Firefox makes the scrolling content one tab stop; Chromium does so only when the content holds no focusable control, and otherwise Tab reaches the controls inside it; Safari is not verified; arrow keys, Page Up, Page Down, Home, End and Space scroll it natively. The j3w1 bar is pointer-only and hidden from assistive technology.
+
+## Accessibility
+
+A section that frames related content: its header, the content and the footer slot, in source order, as a grid with the v5 gap (8 px). As in v1.38, a title (or an actions slot) draws the header as a J3PageHeader at level 2: the title as a level 2 heading, the description under it, any count as a J3Badge beside it, the actions at the row's end, and the level 2 title line, one device pixel in v5 title-line across the header's bottom edge, 8 px under its text; the header slot replaces that header. It is drawn with a 1 px v5 line border on the v5 canvas, v5 panel padding (12 px; compact uses the v5 gap, 8 px), square corners and no shadow, as measured on the v1.38 panel; its text follows the page around it. The footer is a row of its content aligned to the end, with the v5 gap, 8 px above it and a 1 px v5 line rule on top. A panel or card inside a panel draws no frame, fill or padding. height (a positive number of pixels, or a CSS length) fixes the content's height; 0 or an empty string leaves it unset, as in v1.38; taller content scrolls through v-j3-scroll with the j3w1 bar, and without JavaScript the browser's own bar shows. label names that scrolling content as a region, and the title names it when label is unset. Only a panel with a height and a scrollKey remembers its scroll position, under exactly that key and with the same rules as J3ScrollArea's scrollKey: kept per history entry, restored on Back, Forward and reload, and unique among mounted areas. Its keyboard focus ring is the scroll area's: 1 px v5 focus red, 3 px inside the edge, never after a mouse press. Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+- The content, when the panel has a height and its content scrolls (the browser makes the scroller a tab stop): 1 px solid v5 focus red, 3 px inside its edge.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `title` | `string` | No | — |
+| `description` | `string` | No | — |
+| `count` | `string \| number` | No | — |
+| `compact` | `boolean` | No | `false` |
+| `height` | `number \| string` | No | — |
+| `label` | `string` | No | — |
+| `scrollKey` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `header` | — |
+| `actions` | — |
+| `default` | — |
+| `footer` | — |
+
+## Tokens
+
+- `--color-v5-canvas`
+- `--color-v5-focus`
+- `--color-v5-line`
+- `--v5-size-gap`
+- `--v5-size-hair`
+- `--v5-size-panel-padding`
+
+## Related
+
+- [J3Provider](https://j3w1.github.io/theme/components/j3provider/)
+- [J3Page](https://j3w1.github.io/theme/components/j3page/)
+- [J3PageHeader](https://j3w1.github.io/theme/components/j3pageheader/)
+
+# @j3w1/ui 5.0.0-alpha.0 — J3Card
+
+Theme 5.0.0-alpha.0 · Layout > Surface
+
+[Documentation](https://j3w1.github.io/theme/components/j3card/)
+
+Separate a small, self-contained summary from its surroundings.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { J3Button, J3Card, J3Grid } from "@j3w1/ui";
+</script>
+
+<template>
+  <J3Grid :min="220">
+    <J3Card title="Shipment 4471">Cleared customs on Friday.</J3Card>
+    <J3Card title="All shipments" href="#shipments">Open the shipment list.</J3Card>
+    <J3Card title="Delivery" loading>
+      <template #actions><J3Button>Show result</J3Button></template>
+      Delivery window confirmed.
+    </J3Card>
+  </J3Grid>
+</template>
+```
+
+## Usage
+
+Use the raised card for a short summary. Static cards have no hover effect. Put actions inside the card.
+
+### Do and don't
+
+- Do: Reserve hover tint strictly for clickable cards.
+- Don't: Don’t put buttons inside a clickable card wrapper (nested interactive elements).
+
+### On phones
+
+Allow the title and actions to wrap before compressing the body.
+
+## States
+
+- Static (no hover)
+- Clickable hover (#0d0707 lift)
+- Clickable focus
+- Loading skeleton
+
+## Keyboard
+
+A static card adds no tab stop. A link card (href) is one link: Tab to it and press Enter to follow it. Do not put buttons, links or fields inside a link card.
+
+## Accessibility
+
+A section that frames one item: its header, the content and the footer slot, in source order, as a grid with the v5 gap (8 px). As in v1.38, a title (or an actions slot) draws the header as a J3PageHeader at level 2: the title as a level 2 heading, the description under it, any count as a J3Badge beside it, the actions at the row's end, and the level 2 title line, one device pixel in v5 title-line across the header's bottom edge, 8 px under its text; the header slot replaces that header. Its resting frame is 1 px v5 control red on the v5 surface, with v5 panel padding (12 px; compact uses the v5 gap, 8 px), square corners and no shadow, as measured on the v1.38 card; its own text is v5 text, regular, 13 px on 18 px at the 16 px default, in rem so it follows the reader's text size. A static card has no hover. href makes the whole card one link: on hover, where the pointer can hover (not on touch), it lifts to the v5 hover fill with a v5 edge border, and on keyboard focus it shows the one 1 px solid v5 focus ring 2 px outside its edge, never after a mouse press; leave at least 3 px around it so the ring is never cut off. loading marks the card busy with aria-busy and draws a three-line J3Skeleton in place of the content, a status named Loading (role status) which assistive technology lists by that name; whether a screen reader speaks it when loading starts is not verified: three decorative lines at 86, 100 and 67 % of the width, 10 px tall pills 7 px apart on the v5 skeleton colour, with one soft band (40 % of the width, peaking at v5 track) sweeping all lines together in 1.6 s, then 0.4 s of rest, for ever; under reduced motion the lines stay still on the base colour. A card that is not loading never shows a skeleton, even with no content. The footer is a row aligned to the end with the v5 gap, 8 px above it and a 1 px v5 line rule on top. A card inside a card or a panel draws no frame, fill or padding. Do not put buttons, links or fields inside a link card. Build kit surfaces such as a balance hero from J3Card rather than a private card style. Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+- The link card (href): 1 px solid v5 focus red, 2 px outside its edge.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `title` | `string` | No | — |
+| `description` | `string` | No | — |
+| `count` | `string \| number` | No | — |
+| `compact` | `boolean` | No | `false` |
+| `href` | `string` | No | — |
+| `loading` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `header` | — |
+| `actions` | — |
+| `default` | — |
+| `footer` | — |
+
+## Tokens
+
+- `--color-v5-control`
+- `--color-v5-edge`
+- `--color-v5-focus`
+- `--color-v5-hover`
+- `--color-v5-line`
+- `--color-v5-surface`
+- `--color-v5-text`
+- `--font-weight-regular`
+- `--v5-size-gap`
+- `--v5-size-hair`
+- `--v5-size-panel-padding`
+- `--v5-type-font-panel`
+
+## Related
+
+- [Components](https://j3w1.github.io/theme/components/)
 
 # @j3w1/ui 5.0.0-alpha.0 — J3MessageList
 

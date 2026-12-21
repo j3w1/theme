@@ -80,6 +80,8 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3Tree | The tree's one tab stop: the focused or first enabled tree item | 1 px solid v5 focus red, 3 px inside its edge |
 | J3Menu | The default trigger | J3Button's ring |
 | J3Menu | A menu item (roving tabindex) | 1 px solid v5 focus red, 1 px inside its edge |
+| J3Panel | The content, when the panel has a height and its content scrolls (the browser makes the scroller a tab stop) | 1 px solid v5 focus red, 3 px inside its edge |
+| J3Card | The link card (href) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Badge | A toggle badge (when pressed is set) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Badge | The remove button (when removable) | J3Button's ring |
 | J3Chip | A toggle chip (when pressed is set) | 1 px solid v5 focus red, 2 px outside its edge |
@@ -123,6 +125,7 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3Chart | A treemap tile (treemap) | 1 px solid v5 focus red, 1 px inside its edge |
 | J3Chart | The interactive donut surface (role slider, when at least one drawable slice exists) | 1 px solid v5 focus red, 2 px inside its edge |
 | J3Chart | Each enabled donut legend item button (donut) | J3Button's ring |
+| J3List | The reorder grip (when sortable) | J3Button's ring |
 | J3ListRow | The row action overlay (when interactive, href, or activate is set) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3ListRow | The mobile actions toggle (coarse pointer, when actions slot is set) | J3Button's ring |
 | J3ActivityRow | The row action overlay (when interactive, href, or activate is set) | 1 px solid v5 focus red, 2 px outside its edge |

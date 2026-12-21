@@ -7,7 +7,7 @@
   "version": "5.0.0-alpha.0",
   "counts": {
     "components": 153,
-    "shippedComponents": 97,
+    "shippedComponents": 100,
     "pages": 41,
     "total": 194
   },
@@ -523,9 +523,9 @@
         "components"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3card/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3card.md"
     },
     {
       "id": "j3cashflow",
@@ -2128,9 +2128,9 @@
         "j3virtuallist"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3list/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3list.md"
     },
     {
       "id": "j3listrow",
@@ -2359,7 +2359,7 @@
       "group": "Finance > Amounts",
       "purpose": "Show a balance or movement in four sizes with tabular digits and smaller decimals.",
       "usage": "Incoming funds use green and a plus sign. Outgoing funds use red and a minus sign. Zero, balances and masked amounts stay neutral.",
-      "onPhones": "The currency code stays with the amount. Long integers wrap within the available width.",
+      "onPhones": "Amounts stay unbroken on one line and scroll horizontally if narrower than the figure; the unit code or note wraps onto another line when space is tight.",
       "doAndDont": {
         "do": [
           "Put the sign before the symbol. Use an arrow and unsigned figures for a change over time."
@@ -2613,9 +2613,9 @@
         "j3pageheader"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3panel/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3panel.md"
     },
     {
       "id": "j3platformmark",

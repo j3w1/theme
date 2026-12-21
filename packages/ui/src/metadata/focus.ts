@@ -238,6 +238,12 @@ export const focusRings = {
     { part: "The default trigger", selector: ".j3-popover-trigger > .j3-button", ring: "J3Button" },
     { part: "A menu item (roving tabindex)", selector: '[role="menuitem"]', ring: { offset: -1 } },
   ],
+  J3Panel: [
+    { part: "The content, when the panel has a height and its content scrolls (the browser makes the scroller a tab stop)", selector: ".j3-panel-body", ring: { offset: -3 } },
+  ],
+  J3Card: [
+    { part: "The link card (href)", selector: "a.j3-card", ring: { offset: 2 } },
+  ],
   // C3 components (C3 coordinator).
   J3Badge: [
     { part: "A toggle badge (when pressed is set)", selector: "button.j3-badge", ring: { offset: 2 } },
@@ -309,6 +315,9 @@ export const focusRings = {
     { part: "A treemap tile (treemap)", selector: ".j3-treemap button", ring: { offset: -1 } },
     { part: "The interactive donut surface (role slider, when at least one drawable slice exists)", selector: 'figure.j3-chart--donut > svg.j3-point[role="slider"]', ring: { offset: -2 } },
     { part: "Each enabled donut legend item button (donut)", selector: ".j3-donut-key > .j3-button:not(:disabled)", ring: "J3Button" },
+  ],
+  J3List: [
+    { part: "The reorder grip (when sortable)", selector: ".j3-sort-grip", ring: "J3Button" },
   ],
   J3ListRow: [
     { part: "The row action overlay (when interactive, href, or activate is set)", selector: ".j3-row-action", ring: { offset: 2 } },

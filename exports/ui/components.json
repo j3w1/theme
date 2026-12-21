@@ -5582,7 +5582,7 @@
       "accessibility": "Formats a monetary balance or movement in one consistent convention across every locale: comma thousands with no spaces, dot decimals, S/ for Peruvian soles (PEN), a true minus sign (−) and the sign before the currency symbol, with the numeric run isolated left-to-right so RTL containers keep host direction on the unit code or note. Movements never rely on colour alone: inflows carry a + sign in v5 money-in green, outflows a − sign in v5 money-out red, and zero, neutral, balance, category and masked amounts stay neutral in v5 money-neutral without a plus sign; directly disabled amounts render in v5 money-note at 38 % opacity with aria-disabled, while figures inside an aria-disabled ancestor shift to v5 money-note without adding a local opacity or aria-disabled attribute. Every figure exposes its spoken wording (or \"masked amount\" when masked) through visually hidden screen-reader text with aria-hidden on the visual digits and mask, never through a prohibited aria-label on a bare span. Four sizes follow v1.38 on D-061 rem scales with weight 700 and tabular figures: row 12 / 16 px, list 14 / 18 px (default), card 20 / 24 px and hero 32 / 36 px (−0.02em tracking); decimals sit at 0.72em in 75 % of the amount's colour mixed with canvas (77 % on outflow per A42 / D-048 to meet 4.5:1 contrast), aligned to the top on card and hero. code adds a non-interactive unit chip sized with clamp(caption, 0.70em, 15 px) and centred on the digits (hovering takes v5 hover); privacy masking hides the digits behind width-preserving dots (••••) sized via CSS grid so short figures never overflow, resolving in strict precedence order: explicit :masked=\"true\" wins, a provided J3_PRIVACY_KEY Ref<boolean> scope supplies the next decision, explicit :masked=\"false\" opts out of session privacy when no scope is provided, and otherwise J3Money adopts usePrivacyMode() (backed by sessionStorage j3-privacy=1) on mount. To omit clear amounts and change pills from the initial HTTP markup itself, server and client must agree via the exported J3_PRIVACY_KEY or the masked prop. Separately, when privacy state lives only in browser sessionStorage (j3-privacy=1), setting data-j3-privacy=\"1\" on html before first paint hides clear digits, spoken text and change pills from both display and assistive technology until each figure mounts and stamps data-j3-hydrated=\"1\" to apply its resolved privacy state. Amount changes hold a 22 % money tint for 600 ms and then ease out over 600 ms once the flash class clears (matching v1.38; no --v5-motion-flash-hold token exists yet), suppressing both tint and transition immediately when masked or disabled, and skipping under non-finite values, prefers-reduced-motion or provider motion reduce. At hero size, change renders a wrapping J3Status change pill with one decorative arrow, visually hidden direction text (Up, Down or Unchanged) and unsigned magnitudes (hidden while masked or non-finite), and sparkline renders a compact SVG trend line from finite points. Selection follows the provider and defaults to on for content.",
       "purpose": "Show a balance or movement in four sizes with tabular digits and smaller decimals.",
       "usage": "Incoming funds use green and a plus sign. Outgoing funds use red and a minus sign. Zero, balances and masked amounts stay neutral.",
-      "onPhones": "The currency code stays with the amount. Long integers wrap within the available width.",
+      "onPhones": "Amounts stay unbroken on one line and scroll horizontally if narrower than the figure; the unit code or note wraps onto another line when space is tight.",
       "doAndDont": {
         "do": [
           "Put the sign before the symbol. Use an arrow and unsigned figures for a change over time."
@@ -6977,6 +6977,102 @@
       "markdownUrl": "https://j3w1.github.io/theme/components/j3chart.md"
     },
     {
+      "name": "J3List",
+      "props": {
+        "items": {
+          "required": false,
+          "type": "readonly unknown[]"
+        },
+        "empty": {
+          "required": false,
+          "type": "string"
+        },
+        "sortable": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {
+        "default": {
+          "props": []
+        },
+        "item": {
+          "props": [
+            "scope: { item: unknown; index: number }"
+          ]
+        },
+        "empty": {
+          "props": []
+        }
+      },
+      "events": {
+        "select": {
+          "payload": [
+            "item: unknown"
+          ]
+        },
+        "update:items": {
+          "payload": [
+            "items: unknown[]"
+          ]
+        },
+        "reorder": {
+          "payload": [
+            "payload: { from: number; to: number; items: unknown[] }"
+          ]
+        }
+      },
+      "methods": {},
+      "keyboard": "A non-sortable list adds no tab stop of its own; interactive rows provide their own tab stops. When sortable is true, each item begins with a tertiary J3Button reorder grip (tab stop drawing J3Button's 1 px solid v5 focus ring 2 px outside its edge): ArrowUp and ArrowDown move the item immediately (clamped to bounds, preserving focus on the moved item's grip across keyed items and in-place mutations), Space or Enter grabs and drops an item while ArrowUp and ArrowDown move the highlighted drop target and Escape (or blur) cancels without emitting, Escape also cancels an active pointer drag, and polite aria-live status announcements report grab, move, drop and cancel actions.",
+      "accessibility": "Renders a short vertical collection of rows (skipping sparse array holes cleanly), delegating its default empty state to J3EmptyState (title from empty prop or \"No items\", replaceable via the empty slot). When neither default nor item slot is provided, each item renders as a J3ListRow keyed by id, key, or index and emits select on activation. Rows inside J3List take 26 px min-height, 4 / 8 px padding (12 px end padding inside a J3ScrollArea with a gutter), 12 / 18 px mono text (D-061 rem product), no resting row dividers, v5 hover lift on clickable rows, bold v5 heading text and v5 bright leading icons on active rows, and 38 % opacity with a 1 px v5 disabled border, not-allowed cursor, and no hover lift on disabled rows (A31). Sortable rows highlight the drop target with v5 selected fill (Highlight/HighlightText with matching grip and focus-ring contrast under forced colours) and cancel an active pointer drag cleanly—releasing pointer capture—if items mutate externally mid-drag. Selection follows the provider (forwarded to default rows and empty state) and defaults to on for content.",
+      "purpose": "Render a short collection with one empty state.",
+      "usage": "Give items a stable id. Use the item slot for custom rows and a virtual list for large fixed-height collections.",
+      "onPhones": "Use the handle to reorder a sortable list. The row itself remains available for scrolling.",
+      "doAndDont": {
+        "do": [
+          "Switch to virtual mode when rendering hundreds of rows."
+        ],
+        "dont": [
+          "Don’t apply row hover highlights to static read-only lists."
+        ]
+      },
+      "states": [
+        "Clickable hover (#0d0707 lift)",
+        "Current / selected",
+        "Disabled (38%)"
+      ],
+      "related": [
+        "j3listrow",
+        "j3activityrow",
+        "j3virtuallist"
+      ],
+      "change": null,
+      "id": "j3list",
+      "group": "Data display > Lists",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-disabled-border",
+        "--color-v5-selected",
+        "--color-v5-text",
+        "--v5-size-control-height",
+        "--v5-size-gap",
+        "--v5-size-hair",
+        "--v5-size-space-12",
+        "--v5-size-space-4",
+        "--v5-size-space-8",
+        "--v5-state-disabled-opacity",
+        "--v5-type-font-panel",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3list/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3list.md"
+    },
+    {
       "name": "J3ListRow",
       "props": {
         "title": {
@@ -7100,8 +7196,10 @@
         "--v5-size-gap",
         "--v5-size-hair",
         "--v5-size-space-10",
+        "--v5-size-space-12",
         "--v5-size-space-2",
         "--v5-size-space-4",
+        "--v5-size-space-8",
         "--v5-state-disabled-opacity",
         "--v5-type-font-caption",
         "--v5-type-font-ui",
@@ -9760,6 +9858,184 @@
       ],
       "docsUrl": "https://j3w1.github.io/theme/components/j3breadcrumbs/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3breadcrumbs.md"
+    },
+    {
+      "name": "J3Panel",
+      "props": {
+        "title": {
+          "required": false,
+          "type": "string"
+        },
+        "description": {
+          "required": false,
+          "type": "string"
+        },
+        "count": {
+          "required": false,
+          "type": "string | number"
+        },
+        "compact": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "height": {
+          "required": false,
+          "type": "number | string"
+        },
+        "label": {
+          "required": false,
+          "type": "string"
+        },
+        "scrollKey": {
+          "required": false,
+          "type": "string"
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {
+        "header": {
+          "props": []
+        },
+        "actions": {
+          "props": []
+        },
+        "default": {
+          "props": []
+        },
+        "footer": {
+          "props": []
+        }
+      },
+      "events": {},
+      "methods": {},
+      "keyboard": "The panel adds no tab stop of its own; its content keeps its own keyboard behavior and source order. With a height, content that overflows scrolls: Firefox makes the scrolling content one tab stop; Chromium does so only when the content holds no focusable control, and otherwise Tab reaches the controls inside it; Safari is not verified; arrow keys, Page Up, Page Down, Home, End and Space scroll it natively. The j3w1 bar is pointer-only and hidden from assistive technology.",
+      "accessibility": "A section that frames related content: its header, the content and the footer slot, in source order, as a grid with the v5 gap (8 px). As in v1.38, a title (or an actions slot) draws the header as a J3PageHeader at level 2: the title as a level 2 heading, the description under it, any count as a J3Badge beside it, the actions at the row's end, and the level 2 title line, one device pixel in v5 title-line across the header's bottom edge, 8 px under its text; the header slot replaces that header. It is drawn with a 1 px v5 line border on the v5 canvas, v5 panel padding (12 px; compact uses the v5 gap, 8 px), square corners and no shadow, as measured on the v1.38 panel; its text follows the page around it. The footer is a row of its content aligned to the end, with the v5 gap, 8 px above it and a 1 px v5 line rule on top. A panel or card inside a panel draws no frame, fill or padding. height (a positive number of pixels, or a CSS length) fixes the content's height; 0 or an empty string leaves it unset, as in v1.38; taller content scrolls through v-j3-scroll with the j3w1 bar, and without JavaScript the browser's own bar shows. label names that scrolling content as a region, and the title names it when label is unset. Only a panel with a height and a scrollKey remembers its scroll position, under exactly that key and with the same rules as J3ScrollArea's scrollKey: kept per history entry, restored on Back, Forward and reload, and unique among mounted areas. Its keyboard focus ring is the scroll area's: 1 px v5 focus red, 3 px inside the edge, never after a mouse press. Selection follows the provider and defaults to on for content.",
+      "purpose": "Keep a scannable group of records and its actions together.",
+      "usage": "For long content, bound the body height. Actions belong in the header or footer so they remain reachable.",
+      "onPhones": "The heading stays outside the scrollable body to keep its context visible.",
+      "doAndDont": {
+        "do": [],
+        "dont": []
+      },
+      "states": [
+        "The component has one state; the examples above show it."
+      ],
+      "related": [
+        "j3provider",
+        "j3page",
+        "j3pageheader"
+      ],
+      "change": null,
+      "id": "j3panel",
+      "group": "Layout > Page",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-canvas",
+        "--color-v5-focus",
+        "--color-v5-line",
+        "--v5-size-gap",
+        "--v5-size-hair",
+        "--v5-size-panel-padding"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3panel/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3panel.md"
+    },
+    {
+      "name": "J3Card",
+      "props": {
+        "title": {
+          "required": false,
+          "type": "string"
+        },
+        "description": {
+          "required": false,
+          "type": "string"
+        },
+        "count": {
+          "required": false,
+          "type": "string | number"
+        },
+        "compact": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "href": {
+          "required": false,
+          "type": "string"
+        },
+        "loading": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {
+        "header": {
+          "props": []
+        },
+        "actions": {
+          "props": []
+        },
+        "default": {
+          "props": []
+        },
+        "footer": {
+          "props": []
+        }
+      },
+      "events": {},
+      "methods": {},
+      "keyboard": "A static card adds no tab stop. A link card (href) is one link: Tab to it and press Enter to follow it. Do not put buttons, links or fields inside a link card.",
+      "accessibility": "A section that frames one item: its header, the content and the footer slot, in source order, as a grid with the v5 gap (8 px). As in v1.38, a title (or an actions slot) draws the header as a J3PageHeader at level 2: the title as a level 2 heading, the description under it, any count as a J3Badge beside it, the actions at the row's end, and the level 2 title line, one device pixel in v5 title-line across the header's bottom edge, 8 px under its text; the header slot replaces that header. Its resting frame is 1 px v5 control red on the v5 surface, with v5 panel padding (12 px; compact uses the v5 gap, 8 px), square corners and no shadow, as measured on the v1.38 card; its own text is v5 text, regular, 13 px on 18 px at the 16 px default, in rem so it follows the reader's text size. A static card has no hover. href makes the whole card one link: on hover, where the pointer can hover (not on touch), it lifts to the v5 hover fill with a v5 edge border, and on keyboard focus it shows the one 1 px solid v5 focus ring 2 px outside its edge, never after a mouse press; leave at least 3 px around it so the ring is never cut off. loading marks the card busy with aria-busy and draws a three-line J3Skeleton in place of the content, a status named Loading (role status) which assistive technology lists by that name; whether a screen reader speaks it when loading starts is not verified: three decorative lines at 86, 100 and 67 % of the width, 10 px tall pills 7 px apart on the v5 skeleton colour, with one soft band (40 % of the width, peaking at v5 track) sweeping all lines together in 1.6 s, then 0.4 s of rest, for ever; under reduced motion the lines stay still on the base colour. A card that is not loading never shows a skeleton, even with no content. The footer is a row aligned to the end with the v5 gap, 8 px above it and a 1 px v5 line rule on top. A card inside a card or a panel draws no frame, fill or padding. Do not put buttons, links or fields inside a link card. Build kit surfaces such as a balance hero from J3Card rather than a private card style. Selection follows the provider and defaults to on for content.",
+      "purpose": "Separate a small, self-contained summary from its surroundings.",
+      "usage": "Use the raised card for a short summary. Static cards have no hover effect. Put actions inside the card.",
+      "onPhones": "Allow the title and actions to wrap before compressing the body.",
+      "doAndDont": {
+        "do": [
+          "Reserve hover tint strictly for clickable cards."
+        ],
+        "dont": [
+          "Don’t put buttons inside a clickable card wrapper (nested interactive elements)."
+        ]
+      },
+      "states": [
+        "Static (no hover)",
+        "Clickable hover (#0d0707 lift)",
+        "Clickable focus",
+        "Loading skeleton"
+      ],
+      "related": [
+        "components"
+      ],
+      "change": null,
+      "id": "j3card",
+      "group": "Layout > Surface",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-control",
+        "--color-v5-edge",
+        "--color-v5-focus",
+        "--color-v5-hover",
+        "--color-v5-line",
+        "--color-v5-surface",
+        "--color-v5-text",
+        "--font-weight-regular",
+        "--v5-size-gap",
+        "--v5-size-hair",
+        "--v5-size-panel-padding",
+        "--v5-type-font-panel"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3card/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3card.md"
     },
     {
       "name": "J3MessageList",
