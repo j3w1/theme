@@ -79,7 +79,6 @@
     white-space: normal;
     overflow-wrap: anywhere;
     height: auto;
-    padding-block: var(--v5-size-space-4);
   }
 
   .j3-files-shell .j3-files > :last-child {
