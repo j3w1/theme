@@ -288,10 +288,10 @@ test("J3Menu keyboard journey: ArrowDown/Up, Home/End, Enter/Space, Escape resto
 
 test.describe("touch", () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 412, height: 915 }, reducedMotion: "reduce" });
-  test("J3Menu opens as a bottom sheet over the P1 scrim on phones (coarse pointer) and keeps compact 24 px rows", verification({
+  test("J3Menu opens as a bottom sheet over the P1 scrim on phones (coarse pointer) and matches v1.38/P1 sheet and row values (A133)", verification({
     component: "j3menu", category: "reflow",
-    states: ["open", "closed"], variants: ["sheet"],
-    note: "Chromium 412x915 touch/coarse-pointer emulation: asserts J3Menu opens through J3Popover's P1 bottom sheet (data-sheet) with the v5 backdrop dim, compact 24 px rows (never enlarged, rule 223), and closes on a tap on the dim scrim.",
+    states: ["open", "closed", "focus-visible", "disabled", "danger"], variants: ["sheet"],
+    note: "Chromium 412x915 touch/coarse-pointer emulation (A133 / A47.2): asserts J3Menu opens as a bottom sheet (data-sheet, no data-attach join) with exact v1.38/P1 sheet edges, 1 px control frame, 0 px radius, 8/12/12/12 px padding, max-height calc(915 - 12) px, D-055 backdrop dim, compact 24 px item rows with v1.38 rest/focus-visible/danger/38%-disabled idle values, and closes on a tap on the dim scrim.",
   }), async ({ page }) => {
     const root = await fixture(page);
     const size = await page.evaluate(() => ({ width: document.documentElement.clientWidth, height: document.documentElement.clientHeight }));
@@ -301,13 +301,66 @@ test.describe("touch", () => {
     await expect(panel).toBeVisible();
     await settle(page);
     await expect(panel).toHaveAttribute("data-sheet", "");
+    await expect(panel).not.toHaveAttribute("data-attach", /.*/);
     const box = await panel.evaluate(el => el.getBoundingClientRect().toJSON());
+    expect(box.left).toBe(0);
     expect(box.width).toBe(Math.min(size.width, 38 * 16));
-    expect(Math.round(box.bottom)).toBe(size.height);
+    expect(box.right).toBe(size.width);
+    expect(box.bottom).toBe(size.height);
+    expect(await styleOf(panel, [
+      "background-color", "border-top-width", "border-right-width", "border-bottom-width", "border-left-width",
+      "border-top-color", "border-radius", "padding-top", "padding-right", "padding-bottom", "padding-left",
+      "max-height", "box-shadow",
+    ])).toEqual({
+      "background-color": V138.canvas,
+      "border-top-width": "1px",
+      "border-right-width": "1px",
+      "border-bottom-width": "1px",
+      "border-left-width": "1px",
+      "border-top-color": V138.control,
+      "border-radius": "0px",
+      "padding-top": "8px",
+      "padding-right": "12px",
+      "padding-bottom": "12px",
+      "padding-left": "12px",
+      "max-height": `${size.height - 12}px`,
+      "box-shadow": "none",
+    });
     expect(await panel.evaluate(el => getComputedStyle(el, "::backdrop").backgroundColor)).toBe(V138.backdrop);
-    // Rows stay compact 24 px on phones (phones never resize component rows), and disabled rows keep v1.38 interior styles (A55.4 / A26).
-    expect(await styleOf(panel.locator('[role="menuitem"]').nth(0), ["height"])).toEqual({ height: "24px" });
-    expect(await styleOf(panel.locator('[role="menuitem"]').nth(3), [
+
+    // Rows stay compact 24 px on phones and keep exact v1.38 rest, keyboard focus, danger, and 38 % disabled row values (A133 / A55.4 / A26).
+    const items = panel.locator('[role="menuitem"]');
+    const first = items.nth(0);
+    const second = items.nth(1);
+    const disabled = items.nth(3);
+    const danger = items.nth(4);
+    expect(await styleOf(first, [
+      "height", "padding-top", "padding-right", "padding-bottom", "padding-left",
+      "gap", "background-color", "color", "font-size", "line-height", "opacity", "cursor",
+    ])).toEqual({
+      height: "24px",
+      "padding-top": "4px",
+      "padding-right": "8px",
+      "padding-bottom": "4px",
+      "padding-left": "8px",
+      gap: "4px",
+      "background-color": "rgba(0, 0, 0, 0)",
+      color: V138.text,
+      "font-size": "11.5px",
+      "line-height": "16px",
+      opacity: "1",
+      cursor: "pointer",
+    });
+    expect(await styleOf(danger, ["height", "padding-top", "padding-right", "padding-bottom", "padding-left", "color", "background-color"])).toEqual({
+      height: "24px",
+      "padding-top": "4px",
+      "padding-right": "8px",
+      "padding-bottom": "4px",
+      "padding-left": "8px",
+      color: V138.danger,
+      "background-color": "rgba(0, 0, 0, 0)",
+    });
+    expect(await styleOf(disabled, [
       "height", "padding-top", "padding-right", "padding-bottom", "padding-left",
       "background-color", "color", "opacity", "cursor",
     ])).toEqual({
@@ -320,6 +373,18 @@ test.describe("touch", () => {
       color: V138.text,
       opacity: "0.38",
       cursor: "not-allowed",
+    });
+    // Keyboard focus-visible inside the sheet matches v1.38 selected fill + -1 px inset focus ring.
+    await page.keyboard.press("ArrowDown");
+    await expect(second).toBeFocused();
+    await settle(page);
+    expect(await styleOf(second, ["outline-style", "outline-width", "outline-color", "outline-offset", "background-color", "color"])).toEqual({
+      "outline-style": "solid",
+      "outline-width": "1px",
+      "outline-color": V138.focus,
+      "outline-offset": "-1px",
+      "background-color": V138.selected,
+      color: V138.heading,
     });
     // Tap the scrim above the sheet to dismiss
     await page.touchscreen.tap(200, 100);
