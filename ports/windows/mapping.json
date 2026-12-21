@@ -2787,6 +2787,7 @@
     "color.v5.remote-scrim": "color.v5.remote-scrim: Outside Windows visual adapter scope; preserve host semantics.",
     "color.v5.explorer-selected": "color.v5.explorer-selected: Outside Windows visual adapter scope; preserve host semantics.",
     "color.v5.explorer-selected-border": "color.v5.explorer-selected-border: Outside Windows visual adapter scope; preserve host semantics.",
+    "color.v5.optical-white": "color.v5.optical-white: Outside Windows visual adapter scope; preserve host semantics.",
     "color.v5.sky": "Outside Windows visual adapter scope; preserve host semantics.",
     "color.v5.sky-line": "Outside Windows visual adapter scope; preserve host semantics.",
     "color.v5.sky-solid": "Outside Windows visual adapter scope; preserve host semantics.",
