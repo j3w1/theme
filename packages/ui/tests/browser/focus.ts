@@ -33,6 +33,7 @@ import { J3AppBar } from "../../src/index";
 import { J3Disclosure, J3Tree } from "../../src/index";
 import { J3Menu } from "../../src/index";
 import { J3Card, J3Panel } from "../../src/index";
+import { J3Dialog, J3Drawer } from "../../src/index";
 // C3 components: one import statement each (C3 coordinator).
 import { J3Avatar, J3Badge, J3Chip } from "../../src/index";
 import { J3LoadingIndicator, J3Progress, J3RouteProgress, J3Skeleton } from "../../src/index";
@@ -69,6 +70,15 @@ const paletteItems = Array.from({ length: 24 }, (_, index) => ({
 const paletteOpen = ref(false);
 (window as unknown as { __setFocusPaletteOpen?: (value: boolean) => void }).__setFocusPaletteOpen = (value) => {
   paletteOpen.value = value;
+};
+// C2 components (C2 coordinator): dialog and drawer focus fixture setters.
+const dialogOpen = ref(false);
+const drawerOpen = ref(false);
+(window as unknown as { __setFocusDialogOpen?: (value: boolean) => void }).__setFocusDialogOpen = (value) => {
+  dialogOpen.value = value;
+};
+(window as unknown as { __setFocusDrawerOpen?: (value: boolean) => void }).__setFocusDrawerOpen = (value) => {
+  drawerOpen.value = value;
 };
 const box = (name: string, child: unknown) => h("div", { "data-c0": name, style: "margin: 0 0 24px; width: 320px" }, [child as never]);
 
@@ -176,6 +186,16 @@ createApp(() => [
   // Content taller than its height, so the browser makes the panel's scrolling content a tab stop.
   box("J3Panel", h(J3Panel, { height: 120, label: "Log" }, () => lines)),
   box("J3Card", h(J3Card, { href: "#shipments" }, () => "All shipments")),
+  box("J3Dialog", h(J3Dialog, {
+    open: dialogOpen.value,
+    title: "Release notes",
+    "onUpdate:open": (value: boolean) => { dialogOpen.value = value; },
+  }, () => Array.from({ length: 60 }, (_, index) => h("p", { style: "margin: 0" }, `Dialog line ${index + 1}`)))),
+  box("J3Drawer", h(J3Drawer, {
+    open: drawerOpen.value,
+    title: "Details",
+    "onUpdate:open": (value: boolean) => { drawerOpen.value = value; },
+  }, () => Array.from({ length: 80 }, (_, index) => h("p", { style: "margin: 0" }, `Drawer line ${index + 1}`)))),
   // C3 components (C3 coordinator).
   box("J3Badge", [h(J3Badge, { label: "Alerts", pressed: false }), h(J3Badge, { label: "Draft", removable: true, style: "margin-left: 16px" })]),
   box("J3Chip", [h(J3Chip, { label: "Forms", pressed: false }), h(J3Chip, { label: "Peru", removable: true, style: "margin-left: 16px" })]),
