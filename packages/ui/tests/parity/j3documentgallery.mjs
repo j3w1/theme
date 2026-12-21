@@ -333,6 +333,7 @@ export default {
       removalTrigger: "permanent",
       state: "list-view",
       pixels: {
+        "w1280-dpr1-s1": {"v138Size":"768x381","kitSize":"768x381","v138Sha256":"612e82e6d7f3b55faa8105d7bd9f892ca6b5d9dca5d0eb7e61df53f25cdc5eda","kitSha256":"020debf252888e17686d0e039ac41ff204aa038dd5150daa5b384210c80a7434","changed":19,"maxChannelDelta":40},
         "w1440-dpr1-s1": {"v138Size":"768x381","kitSize":"768x381","v138Sha256":"612e82e6d7f3b55faa8105d7bd9f892ca6b5d9dca5d0eb7e61df53f25cdc5eda","kitSha256":"020debf252888e17686d0e039ac41ff204aa038dd5150daa5b384210c80a7434","changed":19,"maxChannelDelta":40},
         "w1440-dpr1-s1.3": {"v138Size":"768x391","kitSize":"768x391","v138Sha256":"39aadb9215d308ea6237425850d69de14ec3915dc1c7381d236a8ae130704fa5","kitSha256":"55b422b4696bb563e70bade12f72c314303e262bbd71a8ccd9c21262875d8c0a","changed":45,"maxChannelDelta":40},
         "w1024-dpr1-s1": {"v138Size":"748x381","kitSize":"748x381","v138Sha256":"40e8a2973145e65463ad7f71a18a9e94ed26082ad27e1c0d00b0197ed92c5ea4","kitSha256":"155877e0a20037fdcd88b740a76cd1de5d1bfcead558d87b5081a9e331e2d38a","changed":19,"maxChannelDelta":40},
