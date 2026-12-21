@@ -7,7 +7,7 @@
   "version": "5.0.0-alpha.0",
   "counts": {
     "components": 153,
-    "shippedComponents": 97,
+    "shippedComponents": 100,
     "pages": 41,
     "total": 194
   },
@@ -1649,9 +1649,9 @@
         "j3watchlist"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3fxconverter/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3fxconverter.md"
     },
     {
       "id": "j3fxrate",
@@ -1677,9 +1677,9 @@
         "j3watchlist"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3fxrate/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3fxrate.md"
     },
     {
       "id": "j3gantt",
@@ -3914,9 +3914,9 @@
         "j3assetrow"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3timerange/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3timerange.md"
     },
     {
       "id": "j3toast",
