@@ -14,21 +14,12 @@ import { pushOverlayLayer, returnFocus, type OverlayLayerHandle } from "./intera
  * - Pointer-captured swipe-to-dismiss drag primitive (v1.38 drag.js).
  */
 
-interface SavedStyleProp {
-  property: string;
-  value: string;
-  priority: string;
-}
-
-interface SavedShorthandProp {
-  shorthand: SavedStyleProp;
-  longhands: SavedStyleProp[];
-}
+type SavedProp = [string, string, string];
 
 interface ScrollLockRecord {
   holders: Set<HTMLElement>;
-  saved: Array<[CSSStyleDeclaration, SavedShorthandProp]>;
-  bodyPaddingRight: SavedStyleProp;
+  saved: Array<[CSSStyleDeclaration, SavedProp, SavedProp, SavedProp]>;
+  bodyPaddingRight: SavedProp;
 }
 
 const scrollLocks = new WeakMap<Document, ScrollLockRecord>();
@@ -37,50 +28,22 @@ const LOCK_PROPS = [
   ["overscroll-behavior", "none"],
 ] as const;
 
-function saveStyleProp(style: CSSStyleDeclaration, property: string): SavedStyleProp {
-  return {
-    property,
-    value: style.getPropertyValue(property),
-    priority: style.getPropertyPriority(property),
-  };
-}
-
-function restoreStyleProp(style: CSSStyleDeclaration, saved: SavedStyleProp): void {
-  if (saved.value) style.setProperty(saved.property, saved.value, saved.priority);
-  else style.removeProperty(saved.property);
-}
-
-function saveShorthandProp(style: CSSStyleDeclaration, property: string): SavedShorthandProp {
-  return {
-    shorthand: saveStyleProp(style, property),
-    longhands: [`${property}-x`, `${property}-y`].map((name) => saveStyleProp(style, name)),
-  };
-}
-
-function restoreShorthandProp(style: CSSStyleDeclaration, saved: SavedShorthandProp): void {
-  style.removeProperty(saved.shorthand.property);
-  const [first, second] = saved.longhands;
-  const split = Boolean(first && second) && (first.value !== second.value || first.priority !== second.priority);
-  if (saved.shorthand.value && !split) {
-    restoreStyleProp(style, saved.shorthand);
-    return;
-  }
-  if (saved.longhands.some((lh) => Boolean(lh.value))) {
-    for (const lh of saved.longhands) restoreStyleProp(style, lh);
-    return;
-  }
-  restoreStyleProp(style, saved.shorthand);
-}
+const readProp = (s: CSSStyleDeclaration, p: string): SavedProp => [p, s.getPropertyValue(p), s.getPropertyPriority(p)];
+const writeProp = (s: CSSStyleDeclaration, [p, v, pr]: SavedProp): void => {
+  if (v) s.setProperty(p, v, pr);
+  else s.removeProperty(p);
+};
 
 export function lockModalScroll(doc: Document, holder: HTMLElement): void {
   let record = scrollLocks.get(doc);
   if (!record) {
     const { documentElement: html, body, defaultView: view } = doc;
     const scrollbarWidth = Math.max(0, (view?.innerWidth ?? 0) - html.clientWidth);
-    const saved: Array<[CSSStyleDeclaration, SavedShorthandProp]> = [];
-    const bodyPaddingRight = saveStyleProp(body.style, "padding-right");
-    for (const style of [html.style, body.style]) {
-      for (const [prop] of LOCK_PROPS) saved.push([style, saveShorthandProp(style, prop)]);
+    const styles = [html.style, body.style];
+    const saved: ScrollLockRecord["saved"] = [];
+    const bodyPaddingRight = readProp(body.style, "padding-right");
+    for (const s of styles) {
+      for (const [p] of LOCK_PROPS) saved.push([s, readProp(s, p), readProp(s, `${p}-x`), readProp(s, `${p}-y`)]);
     }
     record = { holders: new Set(), saved, bodyPaddingRight };
     scrollLocks.set(doc, record);
@@ -88,8 +51,8 @@ export function lockModalScroll(doc: Document, holder: HTMLElement): void {
       const current = view ? parseFloat(view.getComputedStyle(body).paddingRight) || 0 : 0;
       body.style.setProperty("padding-right", `${current + scrollbarWidth}px`, "important");
     }
-    for (const style of [html.style, body.style]) {
-      for (const [prop, value] of LOCK_PROPS) style.setProperty(prop, value, "important");
+    for (const s of styles) {
+      for (const [p, v] of LOCK_PROPS) s.setProperty(p, v, "important");
     }
   }
   record.holders.add(holder);
@@ -101,8 +64,15 @@ export function unlockModalScroll(doc: Document, holder: HTMLElement): void {
   record.holders.delete(holder);
   if (record.holders.size > 0) return;
   scrollLocks.delete(doc);
-  for (const [style, prop] of record.saved) restoreShorthandProp(style, prop);
-  restoreStyleProp(doc.body.style, record.bodyPaddingRight);
+  for (const [s, sh, x, y] of record.saved) {
+    s.removeProperty(sh[0]);
+    if (sh[1] && x[1] === y[1] && x[2] === y[2]) writeProp(s, sh);
+    else if (x[1] || y[1]) {
+      writeProp(s, x);
+      writeProp(s, y);
+    } else writeProp(s, sh);
+  }
+  writeProp(doc.body.style, record.bodyPaddingRight);
 }
 
 export function bindModalViewport(el: HTMLElement): () => void {
@@ -140,22 +110,20 @@ function isEditableHost(node: HTMLElement): boolean {
 
 function isHiddenInAncestry(node: HTMLElement, root: HTMLElement, hasLayout: boolean, view: Window | null): boolean {
   for (let cur: HTMLElement | null = node; cur && cur !== root; cur = cur.parentElement) {
-    if (cur.hasAttribute("inert") || cur.hasAttribute("hidden")) return true;
     const parent: HTMLElement | null = cur.parentElement;
-    if (parent?.tagName === "DETAILS" && !parent.hasAttribute("open") && cur !== parent.querySelector(":scope > summary")) {
+    if (
+      cur.hasAttribute("inert") ||
+      cur.hasAttribute("hidden") ||
+      (parent?.tagName === "DETAILS" && !parent.hasAttribute("open") && cur !== parent.querySelector(":scope > summary"))
+    ) {
       return true;
     }
     if (!hasLayout) {
-      const style = view?.getComputedStyle(cur);
-      if (style && (style.display === "none" || style.visibility === "hidden")) return true;
+      const s = view?.getComputedStyle(cur);
+      if (s && (s.display === "none" || s.visibility === "hidden")) return true;
     }
   }
-  if (hasLayout) {
-    if (node.getClientRects().length === 0) return true;
-    const style = view?.getComputedStyle(node);
-    if (style && style.visibility === "hidden") return true;
-  }
-  return false;
+  return hasLayout && (node.getClientRects().length === 0 || view?.getComputedStyle(node).visibility === "hidden");
 }
 
 const TAB_TAGS = /^(BUTTON|INPUT|SELECT|TEXTAREA|IFRAME|OBJECT|EMBED)$/;
@@ -167,26 +135,21 @@ function sequentialTabOrder(
   hasLayout: boolean,
   view: Window | null,
 ): number {
-  if (node.matches(":disabled") || (node.tagName === "INPUT" && (node as HTMLInputElement).type === "hidden")) return -1;
+  const tag = node.tagName;
+  if (node.matches(":disabled") || (tag === "INPUT" && (node as HTMLInputElement).type === "hidden")) return -1;
 
   const rawTabIndex = node.getAttribute("tabindex");
   if (rawTabIndex !== null) {
-    const parsed = Number.parseInt(rawTabIndex.trim(), 10);
-    if (!Number.isNaN(parsed)) return parsed < 0 ? -1 : parsed;
+    const parsed = parseInt(rawTabIndex, 10);
+    if (!isNaN(parsed)) return parsed < 0 ? -1 : parsed;
   }
 
   // Named radio groups are keyed by (form owner, name): when one is checked, only it is a sequential tab stop.
-  if (node.tagName === "INPUT" && (node as HTMLInputElement).type === "radio") {
+  if (tag === "INPUT" && (node as HTMLInputElement).type === "radio") {
     const radio = node as HTMLInputElement;
     if (radio.name && !radio.checked) {
-      for (const candidate of root.querySelectorAll<HTMLInputElement>('input[type="radio"]:checked')) {
-        if (
-          candidate !== radio &&
-          candidate.name === radio.name &&
-          candidate.form === radio.form &&
-          !candidate.matches(":disabled") &&
-          !isHiddenInAncestry(candidate, root, hasLayout, view)
-        ) {
+      for (const c of root.querySelectorAll<HTMLInputElement>('input[type="radio"]:checked')) {
+        if (c !== radio && c.name === radio.name && c.form === radio.form && !c.matches(":disabled") && !isHiddenInAncestry(c, root, hasLayout, view)) {
           return -1;
         }
       }
@@ -194,41 +157,31 @@ function sequentialTabOrder(
     return 0;
   }
 
-  const tag = node.tagName;
   if (
     TAB_TAGS.test(tag) ||
-    ((tag === "A" || tag === "AREA") && node.hasAttribute("href")) ||
-    ((tag === "AUDIO" || tag === "VIDEO") && node.hasAttribute("controls")) ||
+    (/^A(REA)?$/.test(tag) && node.hasAttribute("href")) ||
+    (/^(AUDIO|VIDEO)$/.test(tag) && node.hasAttribute("controls")) ||
     (tag === "SUMMARY" && node.parentElement?.tagName === "DETAILS" && node === node.parentElement.querySelector(":scope > summary")) ||
     (tag === "DETAILS" && !node.querySelector(":scope > summary")) ||
     isEditableHost(node)
   ) {
     return 0;
   }
-  // Catch any other host-native sequential tab stop (e.g. custom form-associated elements), excluding inner editing children.
-  if (node.tabIndex >= 0 && !(node.isContentEditable && node.parentElement?.isContentEditable)) {
-    return node.tabIndex;
-  }
-  return -1;
+  return node.tabIndex >= 0 && !(node.isContentEditable && node.parentElement?.isContentEditable) ? node.tabIndex : -1;
 }
 
 export function modalFocusables(root: HTMLElement): HTMLElement[] {
   const view = root.ownerDocument.defaultView;
   const hasLayout = root.getClientRects().length > 0;
-  const found: Array<{ node: HTMLElement; order: number; index: number }> = [];
+  const found: Array<[HTMLElement, number, number]> = [];
   let index = 0;
   for (const el of root.querySelectorAll<HTMLElement>("*")) {
     const order = sequentialTabOrder(el, root, hasLayout, view);
     if (order < 0 || isHiddenInAncestry(el, root, hasLayout, view)) continue;
-    found.push({ node: el, order, index: index++ });
+    found.push([el, order > 0 ? order : Infinity, index++]);
   }
-  // Sequential keyboard focus order: positive tabindex ascending first, then order 0 in DOM order.
-  found.sort((a, b) => {
-    const ka = a.order > 0 ? a.order : Number.POSITIVE_INFINITY;
-    const kb = b.order > 0 ? b.order : Number.POSITIVE_INFINITY;
-    return ka !== kb ? ka - kb : a.index - b.index;
-  });
-  return found.map((entry) => entry.node);
+  found.sort((a, b) => a[1] - b[1] || a[2] - b[2]);
+  return found.map((entry) => entry[0]);
 }
 
 const NO_SCROLL = { preventScroll: true } as const;
@@ -276,63 +229,41 @@ export interface DragHandlers {
   finish?: (reason: "commit" | "cancel" | "lost") => void;
 }
 
-/** One pointer-captured drag transaction per pointer (v1.38 drag.js). Escape cancels and restores. */
+/** One pointer-captured drag transaction at a time (v1.38 drag.js). Escape cancels and restores. */
 export function useDrag() {
-  const active = new Map<number, (event: PointerEvent | null, reason?: "commit" | "cancel" | "lost") => void>();
-
-  function cancelAll(): void {
-    for (const end of [...active.values()]) end(null, "cancel");
-  }
-
-  onBeforeUnmount(() => {
-    for (const end of [...active.values()]) end(null, "lost");
-  });
+  let endActive: ((event: PointerEvent | null, reason?: "commit" | "cancel" | "lost") => void) | null = null;
+  onBeforeUnmount(() => endActive?.(null, "lost"));
 
   function onEscape(event: KeyboardEvent): void {
-    if (event.key !== "Escape" || !active.size) return;
+    if (event.key !== "Escape" || !endActive) return;
     event.preventDefault();
     event.stopImmediatePropagation();
-    cancelAll();
+    endActive(null, "cancel");
   }
 
   return (event: PointerEvent, handlers: DragHandlers): boolean => {
-    if (event.button !== 0 || active.has(event.pointerId)) return false;
     const node = event.currentTarget as HTMLElement | null;
-    if (!node) return false;
+    if (event.button !== 0 || endActive || !node) return false;
     const id = event.pointerId;
-    try {
-      node.setPointerCapture?.(id);
-    } catch {
-      // Synthetic PointerEvents without an active pointer id in unit tests do not require capture.
-    }
-    const track = (ev: PointerEvent) => {
-      if (ev.pointerId === id) handlers.move?.(ev);
-    };
+    try { node.setPointerCapture?.(id); } catch { /* synthetic tests */ }
+    const track = (ev: PointerEvent) => { if (ev.pointerId === id) handlers.move?.(ev); };
     const end = (ev: PointerEvent | null, forced?: "commit" | "cancel" | "lost") => {
-      if (!active.has(id) || (ev && ev.pointerId !== id)) return;
-      active.delete(id);
+      if (endActive !== end || (ev && ev.pointerId !== id)) return;
+      endActive = null;
       node.removeEventListener("pointermove", track);
       for (const type of DRAG_END_EVENTS) node.removeEventListener(type, end);
-      if (!active.size && typeof window !== "undefined") {
-        window.removeEventListener("keydown", onEscape, true);
-      }
-      try {
-        if (node.hasPointerCapture?.(id)) node.releasePointerCapture?.(id);
-      } catch {
-        // Ignore release errors when capture was already lost.
-      }
+      if (typeof window !== "undefined") window.removeEventListener("keydown", onEscape, true);
+      try { if (node.hasPointerCapture?.(id)) node.releasePointerCapture?.(id); } catch { /* already lost */ }
       const result: "commit" | "cancel" | "lost" =
         forced ?? (ev?.type === "pointerup" ? "commit" : ev?.type === "pointercancel" ? "cancel" : "lost");
       if (result === "commit") handlers.commit?.(ev);
       if (result === "cancel") handlers.restore?.();
       handlers.finish?.(result);
     };
-    active.set(id, end);
+    endActive = end;
     node.addEventListener("pointermove", track);
     for (const type of DRAG_END_EVENTS) node.addEventListener(type, end);
-    if (typeof window !== "undefined") {
-      window.addEventListener("keydown", onEscape, true);
-    }
+    if (typeof window !== "undefined") window.addEventListener("keydown", onEscape, true);
     return true;
   };
 }
@@ -418,35 +349,34 @@ export function useModalDialog(options: UseModalDialogOptions) {
     }
   }
 
+  const isLive = () => !deactivated && !unmounted;
+  const isNativeOpen = (el: HTMLDialogElement | null) => Boolean(el && (el.open || el.hasAttribute("open")));
+
   function hideDialog(restoreFocus = true): void {
     cleanupOpenState(restoreFocus);
     const el = options.surface.value as HTMLDialogElement | null;
-    if (el && (el.open || el.hasAttribute("open"))) {
-      if (typeof el.close === "function") el.close();
-      else el.removeAttribute("open");
+    if (isNativeOpen(el)) {
+      if (typeof el!.close === "function") el!.close();
+      else el!.removeAttribute("open");
     }
   }
 
   function openNativeTopLayer(el: HTMLDialogElement): void {
-    if (typeof el.showModal === "function") el.showModal();
-    else el.setAttribute("open", "");
+    if (!isNativeOpen(el)) {
+      if (typeof el.showModal === "function") el.showModal();
+      else el.setAttribute("open", "");
+    }
     overlayHandle?.remove();
     overlayHandle = pushOverlayLayer(options.surface, undefined, true);
   }
 
   async function showDialog(): Promise<void> {
-    if (options.specimen || deactivated || unmounted) return;
-    if (typeof document !== "undefined") {
-      previousFocus = document.activeElement as HTMLElement | null;
-    }
+    if (options.specimen || !isLive()) return;
+    if (typeof document !== "undefined") previousFocus = document.activeElement as HTMLElement | null;
     await nextTick();
     const el = options.surface.value as HTMLDialogElement | null;
-    if (!options.open() || deactivated || unmounted || !el || !el.isConnected) return;
-    if (!el.open && !el.hasAttribute("open")) openNativeTopLayer(el);
-    else {
-      overlayHandle?.remove();
-      overlayHandle = pushOverlayLayer(options.surface, undefined, true);
-    }
+    if (!options.open() || !isLive() || !el?.isConnected) return;
+    openNativeTopLayer(el);
     lockedDoc = el.ownerDocument;
     lockedEl = el;
     lockModalScroll(lockedDoc, lockedEl);
@@ -466,11 +396,8 @@ export function useModalDialog(options: UseModalDialogOptions) {
         }
         return;
       }
-      if (!yes) {
-        hideDialog();
-        return;
-      }
-      await showDialog();
+      if (!yes) hideDialog();
+      else await showDialog();
     },
     { immediate: true, flush: "post" },
   );
@@ -482,9 +409,7 @@ export function useModalDialog(options: UseModalDialogOptions) {
 
   onActivated(() => {
     deactivated = false;
-    if (options.open()) {
-      void showDialog();
-    }
+    if (options.open()) void showDialog();
   });
 
   onBeforeUnmount(() => {
@@ -503,19 +428,16 @@ export function useModalDialog(options: UseModalDialogOptions) {
   function onClose(event: Event): void {
     if (options.specimen || event.target !== options.surface.value) return;
     const el = options.surface.value as HTMLDialogElement | null;
-    // Ignore stale close events if the dialog has already been reopened.
-    if (el && (el.open || el.hasAttribute("open"))) return;
-    if (!deactivated && !unmounted && options.open() && isBusyNow()) {
+    if (isNativeOpen(el)) return;
+    if (isLive() && options.open() && isBusyNow()) {
       if (el?.isConnected) {
         openNativeTopLayer(el);
         if (!el.contains(el.ownerDocument.activeElement)) focusModalInitial(el);
       }
       return;
     }
-    cleanupOpenState(!deactivated && !unmounted);
-    if (!deactivated && !unmounted && options.open()) {
-      options.emitClose();
-    }
+    cleanupOpenState(isLive());
+    if (isLive() && options.open()) options.emitClose();
   }
 
   function onPointerDown(event: PointerEvent): void {
@@ -563,12 +485,14 @@ export function useModalDialog(options: UseModalDialogOptions) {
     bodyUnderflow,
     isBusyNow,
     requestDismiss,
-    onSubmit,
-    onClose,
-    onPointerDown,
-    onClick,
-    onCancel,
-    onKeydown,
     onBodyScroll,
+    rootHandlers: {
+      onSubmitCapture: onSubmit,
+      onClose,
+      onPointerdown: onPointerDown,
+      onClick,
+      onCancel,
+      onKeydown,
+    },
   };
 }

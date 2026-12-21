@@ -48,9 +48,8 @@ function labelRoot(): Document | null {
 }
 
 const activeAriaLabelledby = computed(() => {
-  void labelTick.value;
   const ids = explicitAriaLabelledby.value;
-  if (ids) {
+  if (ids && labelTick.value >= 0) {
     const lookup = labelRoot();
     if (
       !lookup ||
@@ -64,19 +63,9 @@ const activeAriaLabelledby = computed(() => {
   }
   return resolvedTitle.value ? titleId : undefined;
 });
-const accessibleLabel = computed(() => (activeAriaLabelledby.value ? undefined : resolvedLabel.value || "Dialog"));
-const widthClass = computed(() => (props.width === "md" || props.width === "lg" ? `j3-dialog--${props.width}` : "j3-dialog--sm"));
-const rootAttrs = computed(() => {
-  const {
-    class: _cls,
-    "aria-label": _ariaLabel,
-    ariaLabel: _ariaLabelCamel,
-    "aria-labelledby": _ariaLabelledby,
-    ariaLabelledby: _ariaLabelledbyCamel,
-    ...rest
-  } = attrs;
-  return rest;
-});
+const rootAttrs = computed(() =>
+  Object.fromEntries(Object.entries(attrs).filter(([k]) => !/^(class|aria-?label(ledby)?)$/i.test(k))),
+);
 
 onMounted(() => {
   if (!activeAriaLabelledby.value && !resolvedLabel.value) {
@@ -97,36 +86,21 @@ watch(
   { immediate: true, flush: "post" },
 );
 
-function openDialog(): void {
-  if (!props.open) emit("update:open", true);
+function setOpen(next: boolean): void {
+  if (props.open !== next) emit("update:open", next);
 }
 
-function close(): void {
-  if (props.open) emit("update:open", false);
-}
-
-const {
-  bodyUnderflow,
-  isBusyNow,
-  requestDismiss,
-  onSubmit,
-  onClose,
-  onPointerDown,
-  onClick,
-  onCancel,
-  onKeydown,
-  onBodyScroll,
-} = useModalDialog({
+const modal = useModalDialog({
   open: () => props.open,
   persistent: () => props.persistent,
   busy: () => props.busy,
   specimen,
   surface,
-  emitClose: close,
+  emitClose: () => setOpen(false),
 });
 
 function dismissClose(): void {
-  requestDismiss("close");
+  modal.requestDismiss("close");
 }
 
 const capture = useDrag();
@@ -137,7 +111,7 @@ function onHeaderPointerDown(event: PointerEvent): void {
     specimen ||
     !el ||
     props.persistent ||
-    isBusyNow() ||
+    modal.isBusyNow() ||
     !el.classList.contains("j3-drawer") ||
     (event.target as Element | null)?.closest("button, a, input")
   ) {
@@ -156,7 +130,7 @@ function onHeaderPointerDown(event: PointerEvent): void {
       el.style.translate = bottom ? `0 ${travel}px` : `${sign * travel}px 0`;
     },
     commit: () => {
-      if (travel > Math.min(100, extent * 0.35)) requestDismiss("swipe");
+      if (travel > Math.min(100, extent * 0.35)) modal.requestDismiss("swipe");
     },
     finish: () => {
       el.style.removeProperty("translate");
@@ -164,7 +138,7 @@ function onHeaderPointerDown(event: PointerEvent): void {
   });
 }
 
-defineExpose<J3DialogMethods>({ open: openDialog, close });
+defineExpose<J3DialogMethods>({ open: () => setOpen(true), close: () => setOpen(false) });
 </script>
 
 <template>
@@ -172,14 +146,14 @@ defineExpose<J3DialogMethods>({ open: openDialog, close });
     :is="specimen ? 'section' : 'dialog'"
     ref="surface"
     data-j3-cmp="J3Dialog"
-    v-bind="rootAttrs"
+    v-bind="{ ...rootAttrs, ...modal.rootHandlers }"
     :role="specimen ? undefined : 'dialog'"
     :aria-labelledby="activeAriaLabelledby"
-    :aria-label="accessibleLabel"
+    :aria-label="activeAriaLabelledby ? undefined : resolvedLabel || 'Dialog'"
     :aria-modal="specimen ? undefined : 'true'"
     :class="[
       'j3-dialog',
-      widthClass,
+      width === 'md' || width === 'lg' ? `j3-dialog--${width}` : 'j3-dialog--sm',
       attrs.class,
       {
         'j3-dialog--inline': specimen,
@@ -187,18 +161,12 @@ defineExpose<J3DialogMethods>({ open: openDialog, close });
       },
     ]"
     :data-j3-selectable="String(selectable)"
-    @submit.capture="onSubmit"
-    @close="onClose"
-    @pointerdown="onPointerDown"
-    @click="onClick"
-    @cancel="onCancel"
-    @keydown="onKeydown"
   >
     <div
       v-if="open"
       class="j3-dialog-content"
       :aria-busy="busy ? 'true' : undefined"
-      @scroll.capture="onBodyScroll"
+      @scroll.capture="modal.onBodyScroll"
     >
       <header
         :class="['j3-dialog-header', { 'j3-dialog-header--actions': Boolean(slots['header-actions']) }]"
@@ -218,7 +186,7 @@ defineExpose<J3DialogMethods>({ open: openDialog, close });
         />
       </header>
       <J3ScrollArea
-        :class="['j3-dialog-body', { 'j3-dialog-body--underflow': bodyUnderflow }]"
+        :class="['j3-dialog-body', { 'j3-dialog-body--underflow': modal.bodyUnderflow.value }]"
         :label="resolvedTitle || resolvedLabel || 'Dialog'"
         :selectable="selectable"
       >
