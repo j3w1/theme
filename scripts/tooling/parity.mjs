@@ -640,7 +640,7 @@ async function run(argv) {
           ...(state.scrollLayer === true ? { scrollLayer: true } : {}),
         };
         captures.push(capture);
-        const declaredNotComparable = notComparableFor(component.allow, capture);
+        const declaredNotComparable = notComparableFor(component.allow, capture, component);
         if (declaredNotComparable) {
           capture.status = declaredNotComparable.reason;
           capture.notComparable = {
@@ -703,7 +703,7 @@ async function run(argv) {
     rmSync(cacheDir, { recursive: true, force: true });
   }
   const matrix = matrixName(options, stateNames, Object.keys(component.states));
-  const verdict = judge(captures, component.allow, stateNames, { images: artifacts, runnerClass: environment.runnerClass });
+  const verdict = judge(captures, component.allow, stateNames, { spec: component, images: artifacts, runnerClass: environment.runnerClass });
   const rasterOnly = summarizeRasterOnly(captures, { componentId: component.id, browser: environment.browser, previous, states: stateNames, matrix });
   const shiftedCompares = summarizeShiftCompares(captures);
   for (const capture of captures) {

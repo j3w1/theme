@@ -3046,6 +3046,7 @@ test("A141: zero-margin crop for v138Open live top-layer popover requires paint 
 
   const cleanSnapshot = () => ({
     popoverOpen: true,
+    backdropClear: true,
     boxShadow: "none",
     outlineStyle: "none",
     filter: "none",
@@ -3244,6 +3245,11 @@ test("A141: zero-margin crop for v138Open live top-layer popover requires paint 
     const snapAbs = collectZeroMarginPaintSnapshot(absPanel, env);
     assert.equal(snapAbs.descendants[1].clippedByPanel, false, "static overflow:hidden wrapper must not clip position:absolute child");
     assert.equal(evaluateZeroMarginPaint(snapAbs, { expectedRect: { x: 10, y: 400, width: 156, height: 131 }, placementWhole: true }).eligible, false);
+
+    staticWrap._style.position = "relative";
+    staticWrap._style.display = "inline";
+    const inlineSnap = collectZeroMarginPaintSnapshot(absPanel, env);
+    assert.equal(inlineSnap.descendants[1].clippedByPanel, false, "inline containing block cannot clip overflow");
 
     // Case E (a2.3): collector must NOT synthesize harmless defaults when filter/textShadow/overflowClipMargin are missing.
     const incompletePanel = makeNode({
@@ -3460,4 +3466,61 @@ test("A131(b): compareValues and valuesEqual compare sRGB colour values numerica
   assert.equal(diffsDiff[0].property, "box-shadow");
   assert.equal(diffsDiff[0].v138, v138Vals.box["box-shadow"]);
   assert.equal(diffsDiff[0].kit, kitValsDiff.box["box-shadow"]);
+});
+
+test("A133 direct Markdown cannot promote a stale exclusion or pass over an error", () => {
+  const md = summaryMarkdown({
+    component: field(), options: { widths: [412], dprs: [1], scales: [1] }, states: ["help"],
+    captures: [{ state: "help", profile: { width: 412, dpr: 1, scale: 1 }, pass: true,
+      status: "stale", notComparable: { reason: "stale" }, error: "blocked" }],
+    verdict: { pass: true, problems: [] },
+  });
+  assert.match(md, /Result: \*\*FAIL\*\*, 0 of 1 captures pass, 1 fail/);
+  assert.match(md, /error: blocked \| FAIL \|/);
+  assert.doesNotMatch(md, /stale/);
+});
+
+test("A133 state-only scopes need a known larger component state set", () => {
+  const allow = [{ kind: "not-comparable", scope: { states: ["help"] },
+    reason: "not comparable: no reference", cause: "Missing reference", ruling: "Analyst A133", removalTrigger: "permanent" }];
+  const cap = { state: "help", profile: { width: 412, dpr: 1, scale: 1 }, differences: [], pixels: { changed: 0 } };
+  assert.equal(parityLib.notComparableFor(allow, cap), null);
+  assert.ok(judge([{ ...cap }], allow, ["help"]).problems.some(p => /Invalid allow-list/.test(p)));
+  assert.equal(parityLib.notComparableFor(allow, cap, { states: { help: {} } }), null);
+  assert.ok(parityLib.notComparableFor(allow, cap, { states: { help: {}, rest: {} } }));
+});
+
+test("A133 stale exemptions and fabricated overflow cannot mask a pixel mismatch", () => {
+  const cap = { state: "help", profile: { width: 412, dpr: 1, scale: 1 }, differences: [], pixels: { changed: 0 } };
+  for (const notComparable of [
+    { reason: "not comparable: expired", ruling: "Analyst A133" },
+    { reason: parityLib.NOT_COMPARABLE_OVERFLOW, side: "v138", clip: { x: 0, y: 0, width: 200, height: 80 }, viewport: { width: 412, height: 900 } },
+  ]) {
+    const stale = { ...cap, pixels: { changed: 3 }, notComparable };
+    assert.equal(judge([{ ...cap }, stale], [], ["help"]).pass, false);
+    assert.equal(stale.notComparable, undefined);
+  }
+});
+
+test("A141 rejects a painting popover backdrop", () => {
+  const root = { matches: () => true, getBoundingClientRect: () => ({ left: 0, top: 0, right: 20, bottom: 20 }),
+    clientWidth: 20, clientHeight: 20, scrollWidth: 20, scrollHeight: 20, querySelectorAll: () => [] };
+  const style = { boxShadow: "none", outlineStyle: "none", filter: "none", textShadow: "none",
+    overflowX: "visible", overflowY: "visible", overflowClipMargin: "0px", content: "none" };
+  const backdrop = { ...style, display: "block", backgroundColor: "black", backgroundImage: "none",
+    backdropFilter: "none", borderImageSource: "none", borderTopWidth: "0px", borderRightWidth: "0px",
+    borderBottomWidth: "0px", borderLeftWidth: "0px", content: "normal" };
+  const snapshot = parityLib.collectZeroMarginPaintSnapshot(root, {
+    getComputedStyle: (_, pseudo) => pseudo === "::backdrop" ? backdrop : style,
+  });
+  const result = parityLib.evaluateZeroMarginPaint(snapshot, { placementWhole: true, expectedRect: { x: 0, y: 0, width: 20, height: 20 } });
+  assert.equal(result.eligible, false);
+  assert.match(result.reasons.join(" "), /backdrop/);
+  backdrop.backgroundColor = "rgba(0, 0, 0, 0)";
+  const clear = parityLib.collectZeroMarginPaintSnapshot(root, {
+    getComputedStyle: (_, pseudo) => pseudo === "::backdrop" ? backdrop : style,
+  });
+  assert.equal(parityLib.evaluateZeroMarginPaint(clear, {
+    placementWhole: true, expectedRect: { x: 0, y: 0, width: 20, height: 20 },
+  }).eligible, true);
 });

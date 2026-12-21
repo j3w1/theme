@@ -1362,7 +1362,7 @@ function notComparableEntryProblem(entry, { spec = null } = {}) {
       }
     }
     // a2.5: at least one declared dimension must actually narrow the matrix (reject default- or full-matrix no-op scopes).
-    const narrowsStates = "states" in scope && (!spec || scope.states.length < Object.keys(spec.states).length);
+    const narrowsStates = "states" in scope && spec && scope.states.length < Object.keys(spec.states).length;
     const narrowsWidths = "widths" in scope && !DEFAULT_WIDTHS.every(w => scope.widths.includes(w));
     const narrowsDprs = "dprs" in scope && !DPRS.every(d => scope.dprs.includes(d));
     const narrowsScales = "scales" in scope && !SCALES.every(sc => scope.scales.includes(sc));
@@ -1372,7 +1372,7 @@ function notComparableEntryProblem(entry, { spec = null } = {}) {
     }
     return null;
   }
-  const hasEffectiveState = typeof entry.state === "string" && entry.state.trim() && entry.state !== "*";
+  const hasEffectiveState = spec && Object.keys(spec.states).length > 1 && typeof entry.state === "string" && entry.state.trim() && entry.state !== "*";
   const hasEffectiveProfile = entry.width !== undefined || entry.dpr !== undefined || entry.scale !== undefined || entry.touch !== undefined;
   if (!hasEffectiveState && !hasEffectiveProfile) {
     return 'kind "not-comparable" must declare an explicit non-wildcard state or profile filter';
@@ -1389,10 +1389,10 @@ function notComparableEntryProblem(entry, { spec = null } = {}) {
 }
 
 /** Returns the first validated, descriptor-snapshotted kind "not-comparable" entry matching capture, or null (A133, a1.3/a1.4). */
-export function notComparableFor(allow, capture) {
+export function notComparableFor(allow, capture, spec = null) {
   if (!capture || typeof capture !== "object") return null;
   const problems = [];
-  const classified = snapshotAllowEntries(allow, problems);
+  const classified = snapshotAllowEntries(allow, problems, spec);
   if (problems.length) return null;
   for (const { kind, entry } of classified) {
     if (kind !== "not-comparable" || !entry) continue;
@@ -1554,6 +1554,16 @@ export function collectZeroMarginPaintSnapshot(selectorOrRoot, testEnv) {
     "button", "hr",
   ]);
   const isTransparent = c => !c || c === "transparent" || c === "rgba(0, 0, 0, 0)";
+  // A transparent backdrop may still paint an image, border, shadow or filter over the page.
+  const backdrop = gcs(root, "::backdrop");
+  const backdropClear = backdrop.display === "none" || (
+    ["transparent", "rgba(0, 0, 0, 0)"].includes(backdrop.backgroundColor) &&
+    backdrop.backgroundImage === "none" && backdrop.backdropFilter === "none" &&
+    backdrop.filter === "none" && backdrop.boxShadow === "none" && backdrop.outlineStyle === "none" &&
+    backdrop.borderImageSource === "none" && ["Top", "Right", "Bottom", "Left"].every(
+      edge => backdrop[`border${edge}Width`] === "0px") &&
+    ["none", "normal", '""'].includes(backdrop.content)
+  );
   const clipsToPaddingBox = (ov, clipMargin) => {
     if (clipMargin !== "0px") return false;
     return ov === "hidden" || ov === "clip" || ov === "auto" || ov === "scroll";
@@ -1642,6 +1652,11 @@ export function collectZeroMarginPaintSnapshot(selectorOrRoot, testEnv) {
             continue;
           }
         }
+        // An inline containing block can position a child without clipping it.
+        if (!["block", "inline-block", "flow-root", "flex", "inline-flex", "grid", "inline-grid"].includes(as.display)) {
+          if (anc === root) break;
+          continue;
+        }
         const box = paddingBoxOf(anc);
         if (clipsToPaddingBox(as.overflowX, as.overflowClipMargin)) {
           left = Math.max(left, box.left);
@@ -1684,6 +1699,7 @@ export function collectZeroMarginPaintSnapshot(selectorOrRoot, testEnv) {
   }
   return {
     popoverOpen: typeof root.matches === "function" ? root.matches(":popover-open") : false,
+    backdropClear,
     boxShadow: rootStyle.boxShadow,
     outlineStyle: rootStyle.outlineStyle,
     filter: rootStyle.filter,
@@ -1716,6 +1732,7 @@ export function evaluateZeroMarginPaint(snapshot, { expectedRect, placementWhole
   }
   if (placementWhole !== true) reasons.push("specimen origin is not explicitly proven whole-device-pixel aligned");
   if (snapshot.popoverOpen !== true) reasons.push("panel is not a live :popover-open top-layer popover");
+  if (snapshot.backdropClear !== true) reasons.push("panel ::backdrop may paint outside the crop");
   if (snapshot.boxShadow !== "none") reasons.push(`panel box-shadow is ${String(snapshot.boxShadow)}`);
   if (snapshot.outlineStyle !== "none") reasons.push(`panel outline-style is ${String(snapshot.outlineStyle)}`);
   if (snapshot.filter !== "none") reasons.push(`panel filter is ${String(snapshot.filter)}`);
@@ -1906,7 +1923,7 @@ function isPlainShiftEntry(entry) {
  * scope lookup. Returns `{ kind, entry }` where `entry` is a frozen plain-data snapshot (or `null` when invalid).
  * Never invokes getters (top-level or nested) and never throws on revoked proxies or exotic objects (a4.1, a5.3).
  */
-function classifyAllowEntry(rawEntry) {
+function classifyAllowEntry(rawEntry, spec) {
   let snap;
   try {
     if (!plain(rawEntry)) return { kind: "invalid", entry: null };
@@ -1930,7 +1947,7 @@ function classifyAllowEntry(rawEntry) {
       return { kind: "invalid", entry: null };
     }
     if (snap.kind === "not-comparable") {
-      if (notComparableEntryProblem(snap) !== null) return { kind: "invalid", entry: null };
+      if (notComparableEntryProblem(snap, { spec }) !== null) return { kind: "invalid", entry: null };
       return { kind: "not-comparable", entry: snap };
     }
     if (Object.hasOwn(snap, "reason")) return { kind: "invalid", entry: null };
@@ -1963,7 +1980,7 @@ function classifyAllowEntry(rawEntry) {
  * Snapshots the allow-list array container once via guarded own-property descriptors before classifying any element,
  * rejecting Proxy containers (with zero traps invoked), sparse arrays, and non-plain arrays (a5.1, a6.1, a6.2).
  */
-function snapshotAllowEntries(allow, problems) {
+function snapshotAllowEntries(allow, problems, spec = null) {
   let len;
   let slotDescs;
   try {
@@ -2002,7 +2019,7 @@ function snapshotAllowEntries(allow, problems) {
   const classified = [];
   for (let i = 0; i < len; i++) {
     const desc = slotDescs[i];
-    const item = desc && "value" in desc && desc.enumerable ? classifyAllowEntry(desc.value) : { kind: "invalid", entry: null };
+    const item = desc && "value" in desc && desc.enumerable ? classifyAllowEntry(desc.value, spec) : { kind: "invalid", entry: null };
     classified.push(item);
     if (item.kind === "invalid") problems.push(`Invalid allow-list entry at index ${i}`);
   }
@@ -2317,7 +2334,7 @@ export function judge(captures, allow, statesRun, options = {}) {
   const used = new Set();
   const usedPins = new Set();
   const problems = [];
-  const classified = snapshotAllowEntries(allow, problems);
+  const classified = snapshotAllowEntries(allow, problems, options?.spec);
   const kinds = classified.map(item => item.kind);
   const safeAllow = classified.map(item => item.entry);
   for (const capture of captures) {
@@ -2339,19 +2356,26 @@ export function judge(captures, allow, statesRun, options = {}) {
     if (ncIndex >= 0) {
       used.add(ncIndex);
       const ncEntry = safeAllow[ncIndex];
-      if (!capture.notComparable) {
-        capture.notComparable = {
-          reason: ncEntry.reason,
-          ...(ncEntry.id ? { id: ncEntry.id } : {}),
-          ruling: ncEntry.ruling,
-        };
-      }
-      capture.status = capture.notComparable.reason ?? ncEntry.reason;
+      capture.notComparable = {
+        reason: ncEntry.reason,
+        ...(ncEntry.id ? { id: ncEntry.id } : {}),
+        ruling: ncEntry.ruling,
+      };
+      capture.status = ncEntry.reason;
       capture.pass = false;
       continue;
     }
     if (capture.notComparable) {
-      capture.status = capture.notComparable.reason ?? NOT_COMPARABLE_OVERFLOW;
+      // Only A32.4 reference overflow has independent evidence outside the current allow-list.
+      const { reason, side, clip, viewport } = capture.notComparable;
+      const overflow = reason === NOT_COMPARABLE_OVERFLOW && side === "v138" && finiteBox(clip) &&
+        [viewport?.width, viewport?.height].every(n => Number.isFinite(n) && n > 0) &&
+        cropBox(clip, viewport, 0).overflow;
+      if (!overflow) {
+        delete capture.notComparable;
+        capture.error = "Unverified not-comparable capture";
+      }
+      capture.status = overflow ? NOT_COMPARABLE_OVERFLOW : "FAIL";
       capture.pass = false;
       continue;
     }
@@ -2737,7 +2761,7 @@ function previousSummaryProblem(parsed) {
 
 /** Summarises A48 raster-only captures per component and state, with same-Chromium delta against a previous run. */
 export function summarizeRasterOnly(captures, { componentId, browser, previous, states, matrix } = {}) {
-  const list = captures.filter(c => c.status === "raster-only");
+  const list = captures.filter(c => !c.error && !c.notComparable && c.status === "raster-only");
   const totalChanged = list.reduce((sum, c) => sum + (c.pixels?.changed ?? 0), 0);
   let compared = false;
   let coverageChanged = null;
@@ -2934,7 +2958,7 @@ export function summarizeShiftCompares(captures) {
 
 /** One Markdown table for the run; its first line names the matrix run. */
 export function summaryMarkdown({ component, options, states, allStates = Object.keys(component.states ?? {}), captures, verdict, fonts, browser, previous, runnerClass, kernel }) {
-  const passCount = captures.filter(c => c.pass).length;
+  const passCount = captures.filter(c => !c.error && !c.notComparable && c.pass).length;
   const matrix = matrixName(options, states, allStates);
   const rasterSummary = summarizeRasterOnly(captures, { componentId: component.id, browser, previous, states, matrix });
   const shiftSummary = summarizeShiftCompares(captures);
@@ -2960,7 +2984,7 @@ export function summaryMarkdown({ component, options, states, allStates = Object
     "",
     `Route ${component.route} (v1.38 #${component.v138.hash}); kit ${component.kit.fixture}.` +
       (options.breakKitBorder ? " The kit border was deliberately widened by 1 px (--break-kit-border)." : ""),
-    `Result: **${verdict.pass ? "PASS" : "FAIL"}**, ${resultParts.join(", ")}.`,
+    `Result: **${verdict.pass && !failCount ? "PASS" : "FAIL"}**, ${resultParts.join(", ")}.`,
     ...(runnerLine ? [runnerLine] : []),
     ...(fonts ? [`Fonts: ${fonts}`] : []),
     "",
@@ -2995,7 +3019,7 @@ export function summaryMarkdown({ component, options, states, allStates = Object
           `${c.pixels.v138Sha256 ? `, v1.38 sha256 ${c.pixels.v138Sha256}` : ""}` +
           `${c.pixels.kitSha256 ? `, kit sha256 ${c.pixels.kitSha256}` : ""})` :
         c.pixels.changed ? `${c.pixels.changed} changed` : "0 changed";
-    const statusLabel = c.status ?? (c.pass ? "pass" : "FAIL");
+    const statusLabel = c.error ? "FAIL" : c.status ?? (c.pass ? "pass" : "FAIL");
     lines.push(`| ${cell(c.state)} | ${cell(profileName(c.profile))} | ${values} | ${cell(pixels)} | ${cell(allowed) || "–"} | ${cell(unexpected) || "–"} | ${statusLabel} |`);
   }
   if (captures.length > 0 || (rasterSummary.compared && rasterSummary.previousCount > 0)) {
