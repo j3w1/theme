@@ -980,46 +980,6 @@ describe("J3Menu", () => {
     },
   );
 
-  it("a8.1: keeps menu open on null-relatedTarget blur and trigger focus, and closes when focus then lands outside", async () => {
-    const outside = document.body.appendChild(document.createElement("button"));
-    outside.type = "button";
-    outside.textContent = "Outside";
-
-    const wrapper = mount(J3Menu, {
-      props: { label: "Actions", items: ["One", "Two"] },
-      attachTo: document.body,
-    });
-    const trigger = wrapper.find("button.j3-button");
-    await trigger.trigger("keydown", { key: "ArrowDown" });
-    await nextTick();
-    const firstItem = wrapper.find('[role="menuitem"]').element as HTMLElement;
-    expect(document.activeElement).toBe(firstItem);
-
-    // Null-relatedTarget blur keeps the menu open.
-    firstItem.blur();
-    await nextTick();
-    expect(wrapper.find('[role="menu"]').exists()).toBe(true);
-
-    // Focusing the menu's own trigger keeps the menu open.
-    (trigger.element as HTMLElement).focus();
-    await nextTick();
-    expect(wrapper.find('[role="menu"]').exists()).toBe(true);
-
-    // Focusing an item, blurring it, and then focusing an outside button closes the menu.
-    firstItem.focus();
-    await nextTick();
-    firstItem.blur();
-    await nextTick();
-    expect(wrapper.find('[role="menu"]').exists()).toBe(true);
-    outside.focus();
-    await nextTick();
-    expect(wrapper.find('[role="menu"]').exists()).toBe(false);
-    expect(trigger.attributes("aria-expanded")).toBe("false");
-
-    wrapper.unmount();
-    outside.remove();
-  });
-
   it("a8.2: consumes A130 placement anchor once for its own popup and isolates J3Popover and J3Menu nested in #item slot", async () => {
     const CompositeHost = defineComponent({
       components: { J3Menu, J3Popover },

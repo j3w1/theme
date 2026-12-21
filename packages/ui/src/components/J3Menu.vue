@@ -116,34 +116,6 @@ function activeElementOf(node: HTMLElement | null | undefined): Element | null {
   return "activeElement" in rootNode ? rootNode.activeElement : node.ownerDocument.activeElement;
 }
 
-function focusInside(event: Event, node: HTMLElement | null | undefined): boolean {
-  if (!node) return false;
-  const path = typeof event.composedPath === "function" ? event.composedPath() : [];
-  if (path.includes(node)) return true;
-  const target = (path[0] ?? event.target) as Node | null;
-  if (target instanceof Node && node.contains(target)) return true;
-  // When focus lands inside an enclosing closed ShadowRoot, a listener on an outer root sees the
-  // retargeted host rather than the focused element. Decide inside/outside from node's own root
-  // activeElement (or slot assignments for projected light-DOM controls), never the shared host.
-  let current = node.getRootNode() as Document | ShadowRoot;
-  while (current.nodeType === Node.DOCUMENT_FRAGMENT_NODE && "host" in current) {
-    if (current.mode === "closed") {
-      if (target === current.host) {
-        const rootNode = node.getRootNode() as Document | ShadowRoot;
-        const active = "activeElement" in rootNode ? rootNode.activeElement : null;
-        return Boolean(active && node.contains(active));
-      }
-      if (target instanceof Element && path.includes(current.host)) {
-        for (const slot of node.querySelectorAll("slot")) {
-          if (slot.assignedElements({ flatten: true }).some(el => el.contains(target))) return true;
-        }
-      }
-    }
-    current = current.host.getRootNode() as Document | ShadowRoot;
-  }
-  return false;
-}
-
 function isFocusLost(node: HTMLElement): boolean {
   const rootNode = node.getRootNode() as Document | ShadowRoot;
   const doc = node.ownerDocument;
@@ -205,29 +177,13 @@ function revealItem(target: HTMLElement | null | undefined) {
   }
 }
 
-// Guard against duplicate emissions within the same tick on a controlled menu (e.g. panel focusout
-// followed immediately by capture-phase focusin on document/shadow root before Vue flushes props.open).
-let pendingEmit: boolean | null = null;
-
 function setOpen(value: boolean) {
   if (value === isOpen.value || (value && props.disabled)) return;
-  if (props.open !== undefined) {
-    if (pendingEmit === value) return;
-    pendingEmit = value;
-  }
   if (value) {
     setCursor(pendingCursor ?? defaultCursor());
   }
   own.value = value;
-  try {
-    emit("update:open", value);
-  } finally {
-    if (props.open !== undefined) {
-      void nextTick(() => {
-        if (pendingEmit === value) pendingEmit = null;
-      });
-    }
-  }
+  emit("update:open", value);
 }
 
 function onPopoverOpen(value: boolean) {
@@ -241,7 +197,6 @@ watch(() => props.disabled, (disabled, was) => {
 });
 
 watch(isOpen, (open) => {
-  pendingEmit = null;
   if (!open) {
     pendingCursor = null;
     clearTabClose();
@@ -303,14 +258,6 @@ onMounted(() => {
     const panel = listEl.closest<HTMLElement>(".j3-popover-panel");
     if (panel) {
       const doc = panel.ownerDocument;
-      const focusRoots = new Set<EventTarget>([doc]);
-      for (const node of [panel, root.value]) {
-        let current = node?.getRootNode() as Document | ShadowRoot | undefined;
-        while (current && current.nodeType === Node.DOCUMENT_FRAGMENT_NODE && "host" in current) {
-          focusRoots.add(current);
-          current = current.host.getRootNode() as Document | ShadowRoot;
-        }
-      }
       const onDocEscape = (event: KeyboardEvent) => {
         if (event.key !== "Escape" || !isOpen.value || !lostFocusInPanel) return;
         if (isFocusLost(panel)) {
@@ -320,23 +267,19 @@ onMounted(() => {
           panel.focus({ preventScroll: true });
         }
       };
-      const onFocusin = (event: Event) => {
+      const onDocFocusin = () => {
         lostFocusInPanel = false;
-        if (!isOpen.value) return;
-        const trigger = menuTriggerEl();
-        if (focusInside(event, panel) || focusInside(event, trigger ?? root.value)) return;
-        setOpen(false);
       };
       panel.addEventListener("keydown", onPanelKeydown);
       panel.addEventListener("focusout", onPanelFocusout);
       doc.addEventListener("keydown", onDocEscape, true);
-      for (const target of focusRoots) target.addEventListener("focusin", onFocusin, true);
+      doc.addEventListener("focusin", onDocFocusin, true);
       cleanup(() => {
         lostFocusInPanel = false;
         panel.removeEventListener("keydown", onPanelKeydown);
         panel.removeEventListener("focusout", onPanelFocusout);
         doc.removeEventListener("keydown", onDocEscape, true);
-        for (const target of focusRoots) target.removeEventListener("focusin", onFocusin, true);
+        doc.removeEventListener("focusin", onDocFocusin, true);
       });
     }
     const activeTarget = listEl.querySelector<HTMLElement>('[role="menuitem"][tabindex="0"]');
@@ -428,8 +371,7 @@ function onPanelFocusout(event: FocusEvent) {
     setOpen(false);
     return;
   }
-  const trigger = menuTriggerEl();
-  if (next && !(trigger ?? root.value)?.contains(next)) {
+  if (next && !root.value?.contains(next)) {
     lostFocusInPanel = false;
     setOpen(false);
     return;
