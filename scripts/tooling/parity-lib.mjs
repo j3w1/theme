@@ -1555,15 +1555,18 @@ export function collectZeroMarginPaintSnapshot(selectorOrRoot, testEnv) {
   ]);
   const isTransparent = c => !c || c === "transparent" || c === "rgba(0, 0, 0, 0)";
   // A transparent backdrop may still paint an image, border, shadow or filter over the page.
-  const backdrop = gcs(root, "::backdrop");
-  const backdropClear = backdrop.display === "none" || (
-    ["transparent", "rgba(0, 0, 0, 0)"].includes(backdrop.backgroundColor) &&
-    backdrop.backgroundImage === "none" && backdrop.backdropFilter === "none" &&
-    backdrop.filter === "none" && backdrop.boxShadow === "none" && backdrop.outlineStyle === "none" &&
-    backdrop.borderImageSource === "none" && ["Top", "Right", "Bottom", "Left"].every(
-      edge => backdrop[`border${edge}Width`] === "0px") &&
-    ["none", "normal", '""'].includes(backdrop.content)
-  );
+  const clearBackdrop = el => {
+    const backdrop = gcs(el, "::backdrop");
+    return backdrop.display === "none" || (
+      ["transparent", "rgba(0, 0, 0, 0)"].includes(backdrop.backgroundColor) &&
+      backdrop.backgroundImage === "none" && backdrop.backdropFilter === "none" &&
+      backdrop.filter === "none" && backdrop.boxShadow === "none" && backdrop.outlineStyle === "none" &&
+      backdrop.borderImageSource === "none" && ["Top", "Right", "Bottom", "Left"].every(
+        edge => backdrop[`border${edge}Width`] === "0px") &&
+      ["none", "normal", '""'].includes(backdrop.content)
+    );
+  };
+  let backdropClear = clearBackdrop(root);
   const clipsToPaddingBox = (ov, clipMargin) => {
     if (clipMargin !== "0px") return false;
     return ov === "hidden" || ov === "clip" || ov === "auto" || ov === "scroll";
@@ -1592,6 +1595,9 @@ export function collectZeroMarginPaintSnapshot(selectorOrRoot, testEnv) {
   };
   const descendants = [];
   for (const el of root.querySelectorAll("*")) {
+    if (el.matches?.(":popover-open") || el.matches?.(":modal") || el.matches?.(":fullscreen")) {
+      backdropClear &&= clearBackdrop(el);
+    }
     const style = gcs(el);
     const beforeContent = gcs(el, "::before").content;
     const afterContent = gcs(el, "::after").content;
@@ -1652,6 +1658,7 @@ export function collectZeroMarginPaintSnapshot(selectorOrRoot, testEnv) {
             continue;
           }
         }
+        if (as.position === "absolute") skipUntilContainingBlock = true;
         // An inline containing block can position a child without clipping it.
         if (!["block", "inline-block", "flow-root", "flex", "inline-flex", "grid", "inline-grid"].includes(as.display)) {
           if (anc === root) break;
@@ -1669,7 +1676,6 @@ export function collectZeroMarginPaintSnapshot(selectorOrRoot, testEnv) {
           if (box.top >= panelRect.top - 0.01 && box.bottom <= panelRect.bottom + 0.01) clippedY = true;
         }
         if (anc === root) break;
-        if (as.position === "absolute") skipUntilContainingBlock = true;
       }
     }
     if (right < left) right = left;
@@ -1984,6 +1990,17 @@ function snapshotAllowEntries(allow, problems, spec = null) {
   let len;
   let slotDescs;
   try {
+    if (spec !== null) {
+      if (!plain(spec)) throw new Refusal("Invalid component");
+      const desc = Object.getOwnPropertyDescriptor(spec, "states");
+      if (!desc?.enumerable || !plain(desc.value)) throw new Refusal("Invalid states");
+      spec = { states: snapshotPlainData(desc.value, "states") };
+    }
+  } catch {
+    problems.push("Invalid component states");
+    return [];
+  }
+  try {
     if (types.isProxy(allow) || !Array.isArray(allow) || Object.getPrototypeOf(allow) !== Array.prototype) {
       problems.push("Invalid allow-list container");
       return [];
@@ -2286,7 +2303,7 @@ function rectDeltaEvidenceProblem(item) {
  *   (3) changed pixels <= 1 % of capture AND <= 2,000 px (scrollLayer does not lift the 2,000 px cap at integer DPR).
  */
 export function isRasterOnly(capture) {
-  if (capture.error || capture.notComparable) return false;
+  if (captureFailed(capture) || capture.notComparable) return false;
   const dpr = capture.profile?.dpr;
   const fractional = isFractionalMatrixDpr(dpr);
   const integer = isIntegerMatrixDpr(dpr);
@@ -2322,6 +2339,42 @@ export function isRasterOnly(capture) {
   return capture.scrollLayer === true ? true : changed <= RASTER_ONLY_MAX_PIXELS;
 }
 
+const captureFailed = c => c.error !== undefined;
+const diagnostic = c => String(c.error ?? "").trim() || "Capture failed without a diagnostic";
+
+// Keep the exception provenance in memory only. Serialized report metadata cannot exempt another run.
+export class CropOverflow extends Error {
+  #reference;
+  constructor(side, info) {
+    super(info.reason);
+    if (side !== "v138" || info.overflow !== true || info.reason !== NOT_COMPARABLE_OVERFLOW) {
+      throw new Error("Expected a v1.38 reference crop overflow");
+    }
+    this.#reference = true;
+    this.reason = info.reason;
+    this.side = side;
+    this.clip = Object.freeze({ ...info.clip });
+    this.viewport = Object.freeze({ ...info.viewport });
+    Object.freeze(this);
+  }
+  static isReference(value) {
+    return value !== null && typeof value === "object" && #reference in value;
+  }
+}
+
+// A32.4 aborts before comparison. Only the initial capture and reference crop geometry can exist.
+function referenceOverflow(c, images) {
+  if (!CropOverflow.isReference(c.notComparable)) return false;
+  const { reason, side, clip, viewport } = c.notComparable;
+  return reason === NOT_COMPARABLE_OVERFLOW && side === "v138" && finiteBox(clip) &&
+    [viewport?.width, viewport?.height].every(n => Number.isFinite(n) && n > 0) &&
+    viewport.width === c.profile.width && cropBox(clip, viewport, 0).overflow &&
+    Array.isArray(c.differences) && !c.differences.length && c.pixels?.changed === 0 &&
+    Object.keys(c.pixels).length === 1 && !c.facts && !c.rectDeltas && !images?.has(c) &&
+    !c.record?.kit && !c.record?.v138 && !c.pass && !c.shiftAttempts?.length &&
+    (!c.status || c.status === NOT_COMPARABLE_OVERFLOW);
+}
+
 /**
  * Applies the allow-list to the captures. A capture passes when every value difference and any pixel difference
  * is allowed by an entry naming its ruling, or (A48/A55.1/A59a) qualifies as fractional-DPR raster-only. Crops
@@ -2338,6 +2391,8 @@ export function judge(captures, allow, statesRun, options = {}) {
   const kinds = classified.map(item => item.kind);
   const safeAllow = classified.map(item => item.entry);
   for (const capture of captures) {
+    const overflow = capture.notComparable?.reason === NOT_COMPARABLE_OVERFLOW &&
+      !captureFailed(capture) && referenceOverflow(capture, images);
     capture.unexpected = [];
     capture.allowed = [];
     capture.rasterOnly = false;
@@ -2346,7 +2401,8 @@ export function judge(captures, allow, statesRun, options = {}) {
     capture.shiftAttempts = [];
     capture.shiftResults = {};
     // Never mask an already recorded capture error (e.g. request failure or runtime exception) with an exclusion (a1.6, a2.1).
-    if (capture.error) {
+    if (captureFailed(capture)) {
+      capture.error = diagnostic(capture);
       delete capture.notComparable;
       capture.status = "FAIL";
       capture.pass = false;
@@ -2367,10 +2423,6 @@ export function judge(captures, allow, statesRun, options = {}) {
     }
     if (capture.notComparable) {
       // Only A32.4 reference overflow has independent evidence outside the current allow-list.
-      const { reason, side, clip, viewport } = capture.notComparable;
-      const overflow = reason === NOT_COMPARABLE_OVERFLOW && side === "v138" && finiteBox(clip) &&
-        [viewport?.width, viewport?.height].every(n => Number.isFinite(n) && n > 0) &&
-        cropBox(clip, viewport, 0).overflow;
       if (!overflow) {
         delete capture.notComparable;
         capture.error = "Unverified not-comparable capture";
@@ -2587,17 +2639,17 @@ export function judge(captures, allow, statesRun, options = {}) {
     if (entry.state && entry.state !== "*" && !statesRun.includes(entry.state)) return false;
     if (entry.scope?.states && !entry.scope.states.some(s => statesRun.includes(s))) return false;
     if (kind === "rectDelta") {
-      return captures.some(capture => !capture.error && !capture.notComparable &&
+      return captures.some(capture => !captureFailed(capture) && !capture.notComparable &&
         isFractionalMatrixDpr(capture.profile?.dpr) && applies(entry, capture));
     }
     if (kind === "shift") {
-      return captures.some(capture => !capture.error && !capture.notComparable && applies(entry, capture));
+      return captures.some(capture => !captureFailed(capture) && !capture.notComparable && applies(entry, capture));
     }
     if (kind === "not-comparable") {
       return captures.some(capture => applies(entry, capture));
     }
     if (entry.scope || (!pinned(entry, kind) && hasProfileScope(entry))) {
-      return captures.some(capture => !capture.error && !capture.notComparable && applies(entry, capture));
+      return captures.some(capture => !captureFailed(capture) && !capture.notComparable && applies(entry, capture));
     }
     return true;
   };
@@ -2616,7 +2668,7 @@ export function judge(captures, allow, statesRun, options = {}) {
           problems.push(`Cannot shift-compare a not-comparable capture: "${entry.ruling}" at ${capture.state} ${profileName(capture.profile)}`);
           continue;
         }
-        if (!capture.error && capture.pixels.changed === 0) {
+        if (!captureFailed(capture) && capture.pixels.changed === 0) {
           stale.push(entry);
           reportedStale = true;
           problems.push(`Stale allow-list entry: "${entry.ruling}" matched no difference at ${capture.state} ${profileName(capture.profile)}`);
@@ -2635,14 +2687,14 @@ export function judge(captures, allow, statesRun, options = {}) {
         problems.push(`Cannot pin a not-comparable capture: "${entry.ruling}" at ${name}`);
         continue;
       }
-      const ran = captures.some(capture => !capture.error && !capture.notComparable && profileName(capture.profile) === name && applies(entry, capture));
+      const ran = captures.some(capture => !captureFailed(capture) && !capture.notComparable && profileName(capture.profile) === name && applies(entry, capture));
       if (ran && !usedPins.has(`${index} ${name}`)) {
         stale.push(entry);
         problems.push(`Stale allow-list entry: "${entry.ruling}" matched no difference at ${name}`);
       }
     }
   });
-  const pass = problems.length === 0 && captures.every(capture => !capture.error && (capture.pass || Boolean(capture.notComparable)));
+  const pass = problems.length === 0 && captures.every(capture => !captureFailed(capture) && (capture.pass || Boolean(capture.notComparable)));
   return { pass, problems, stale };
 }
 
@@ -2761,7 +2813,7 @@ function previousSummaryProblem(parsed) {
 
 /** Summarises A48 raster-only captures per component and state, with same-Chromium delta against a previous run. */
 export function summarizeRasterOnly(captures, { componentId, browser, previous, states, matrix } = {}) {
-  const list = captures.filter(c => !c.error && !c.notComparable && c.status === "raster-only");
+  const list = captures.filter(c => !captureFailed(c) && !c.notComparable && c.status === "raster-only");
   const totalChanged = list.reduce((sum, c) => sum + (c.pixels?.changed ?? 0), 0);
   let compared = false;
   let coverageChanged = null;
@@ -2935,6 +2987,7 @@ export function matrixName(options, states, allStates = states) {
 export function summarizeShiftCompares(captures) {
   const rows = [];
   for (const c of captures) {
+    if (captureFailed(c) || c.notComparable) continue;
     for (const attempt of c.shiftAttempts ?? []) {
       rows.push({
         state: c.state,
@@ -2958,12 +3011,12 @@ export function summarizeShiftCompares(captures) {
 
 /** One Markdown table for the run; its first line names the matrix run. */
 export function summaryMarkdown({ component, options, states, allStates = Object.keys(component.states ?? {}), captures, verdict, fonts, browser, previous, runnerClass, kernel }) {
-  const passCount = captures.filter(c => !c.error && !c.notComparable && c.pass).length;
+  const passCount = captures.filter(c => !captureFailed(c) && !c.notComparable && c.pass).length;
   const matrix = matrixName(options, states, allStates);
   const rasterSummary = summarizeRasterOnly(captures, { componentId: component.id, browser, previous, states, matrix });
   const shiftSummary = summarizeShiftCompares(captures);
-  const notComparable = captures.filter(c => !c.error && Boolean(c.notComparable));
-  const failCount = captures.filter(c => Boolean(c.error) || (!c.pass && !c.notComparable)).length;
+  const notComparable = captures.filter(c => !captureFailed(c) && Boolean(c.notComparable));
+  const failCount = captures.filter(c => captureFailed(c) || (!c.pass && !c.notComparable)).length;
   const resultParts = [`${passCount} of ${captures.length} captures pass`];
   if (rasterSummary.count) resultParts[0] += ` (${rasterSummary.count} raster-only)`;
   if (notComparable.length) {
@@ -2992,11 +3045,11 @@ export function summaryMarkdown({ component, options, states, allStates = Object
     "|---|---|---|---|---|---|---|",
   ];
   for (const c of captures) {
-    if (!c.error && c.notComparable) {
+    if (!captureFailed(c) && c.notComparable) {
       lines.push(`| ${cell(c.state)} | ${cell(profileName(c.profile))} | – | – | – | – | ${cell(c.notComparable.reason ?? NOT_COMPARABLE_OVERFLOW)} |`);
       continue;
     }
-    const unexpected = c.error ? `error: ${c.error}` :
+    const unexpected = captureFailed(c) ? `error: ${diagnostic(c)}` :
       c.unexpected.map(d => d.property === "pixels" ?
         `pixels: ${d.changed} changed (${d.v138} vs ${d.kit}${d.v138Sha256 ? `, v1.38 sha256 ${d.v138Sha256}` : ""}` +
           `${d.kitSha256 ? `, kit sha256 ${d.kitSha256}` : ""}` +
@@ -3012,14 +3065,14 @@ export function summaryMarkdown({ component, options, states, allStates = Object
       (typeof d.delta === "number" && typeof d.property === "string" && d.property.startsWith("rect.")) ?
         `${d.part} ${d.property} ${signed(d.delta)} (${d.ruling})` :
         `${d.part} ${d.property}${d.runnerClass ? ` [${d.runnerClass}]` : ""} (${d.ruling})`).join("; ");
-    const values = c.error ? "–" : c.differences.length ? `${c.differences.length} differ` : "equal";
-    const pixels = c.error ? "–" :
+    const values = captureFailed(c) ? "–" : c.differences.length ? `${c.differences.length} differ` : "equal";
+    const pixels = captureFailed(c) ? "–" :
       c.status === "raster-only" ?
         `${c.pixels.changed} changed (max channel delta ${c.pixels.maxChannelDelta}` +
           `${c.pixels.v138Sha256 ? `, v1.38 sha256 ${c.pixels.v138Sha256}` : ""}` +
           `${c.pixels.kitSha256 ? `, kit sha256 ${c.pixels.kitSha256}` : ""})` :
         c.pixels.changed ? `${c.pixels.changed} changed` : "0 changed";
-    const statusLabel = c.error ? "FAIL" : c.status ?? (c.pass ? "pass" : "FAIL");
+    const statusLabel = captureFailed(c) ? "FAIL" : c.status ?? (c.pass ? "pass" : "FAIL");
     lines.push(`| ${cell(c.state)} | ${cell(profileName(c.profile))} | ${values} | ${cell(pixels)} | ${cell(allowed) || "–"} | ${cell(unexpected) || "–"} | ${statusLabel} |`);
   }
   if (captures.length > 0 || (rasterSummary.compared && rasterSummary.previousCount > 0)) {

@@ -14,7 +14,7 @@ import { pathToFileURL } from "node:url";
 import { PNG } from "pngjs";
 import { assertVisualBrowser, assertVisualEnvironment, pixelDifference, visualClock, visualOptions, visualSystem } from "../ci/visual.mjs";
 import {
-  captureFacts, checkOutput, chooseCropMargin, collectZeroMarginPaintSnapshot, compareValues, cropBox, declaredProps, driveOf, evaluateZeroMarginPaint, holderWidth, isWholeDevicePixelOrigin, judge, KIT_MOTION_CSS, kitProps,
+  captureFacts, checkOutput, chooseCropMargin, collectZeroMarginPaintSnapshot, compareValues, cropBox, CropOverflow, declaredProps, driveOf, evaluateZeroMarginPaint, holderWidth, isWholeDevicePixelOrigin, judge, KIT_MOTION_CSS, kitProps,
   loadComponent, loadPreviousSummary, MARGIN, matrixName, MEASURED_STYLE_PROPERTIES, NOT_COMPARABLE_OVERFLOW, notComparableFor, parseArgs, profileName, profiles, readReference,
   rectDeltas, Refusal, runnerClassOf, scrollerContentSize, splitInputs, fixtureInputs, REFERENCE_SHA256, repoRoot, summarizeRasterOnly,
   summarizeShiftCompares, summaryMarkdown, targetOf, wholePixelShift,
@@ -242,14 +242,6 @@ async function wholePixel(page, selector, dpr) {
     }
     return { ...result, to: { x: after.x, y: after.y }, whole: true, shifted: { host: name, dx: effDx, dy: effDy } };
   }, { selector, dx, dy, step, before });
-}
-
-class CropOverflow extends Error {
-  constructor(side, info) {
-    super(info.reason);
-    this.side = side;
-    this.info = info;
-  }
 }
 
 function crop(rect, viewport, side, margin = MARGIN) {
@@ -684,10 +676,10 @@ async function run(argv) {
           if (error instanceof Refusal) throw error;
           if (error instanceof CropOverflow) {
             capture.status = NOT_COMPARABLE_OVERFLOW;
-            capture.notComparable = { reason: NOT_COMPARABLE_OVERFLOW, side: error.side, clip: error.info.clip, viewport: error.info.viewport };
+            capture.notComparable = error;
             capture.record = { environment };
           } else {
-            capture.error = String(error.message ?? error).split("\n")[0];
+            capture.error = String(error?.message ?? error).trim().split("\n")[0] || "Capture failed without a diagnostic";
             if (v138) {
               const { png, png0, overflow4, outOfBounds4, copy, ...rest } = v138;
               void png; void png0; void overflow4; void outOfBounds4; void copy;

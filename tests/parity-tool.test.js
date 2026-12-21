@@ -867,7 +867,7 @@ test("A32.4: crops exceeding the viewport are reported as not comparable, never 
     profile: profile({ width: 412, dpr: 1, scale: 2 }),
     differences: [],
     pixels: { changed: 0 },
-    notComparable: { reason: "not comparable (crop exceeds viewport)", side: "v138", clip: { x: 0, y: 0, width: 412, height: 960 }, viewport: { width: 412, height: 900 } },
+    notComparable: new parityLib.CropOverflow("v138", parityLib.cropBox({ x: 0, y: 0, width: 412, height: 960 }, { width: 412, height: 900 }, 0)),
   };
   const ok = capture("rest", []);
   const mixed = judge([ok, nc], [], ["rest"]);
@@ -1635,7 +1635,7 @@ test("A54: declared 1-device-pixel shift passes at 0 changed px, 2-px shift and 
   const overflow412 = {
     state: "b",
     profile: profile({ width: 412, dpr: 1.5, scale: 2 }),
-    notComparable: { reason: parityLib.NOT_COMPARABLE_OVERFLOW, side: "v138", clip: { x: 0, y: 0, width: 412, height: 1200 }, viewport: { width: 412, height: 900 } },
+    notComparable: new parityLib.CropOverflow("v138", parityLib.cropBox({ x: 0, y: 0, width: 412, height: 1200 }, { width: 412, height: 900 }, 0)),
     differences: [],
     pixels: { changed: 0 },
   };
@@ -2985,7 +2985,7 @@ test("A133: v138Open validation and kind='not-comparable' exemption, summary, an
     profile: { width: 412, touch: false, dpr: 1, scale: 2 },
     differences: [],
     pixels: { changed: 0 },
-    notComparable: { reason: parityLib.NOT_COMPARABLE_OVERFLOW, side: "v138", clip: { x: -4, y: 0, width: 420, height: 100 }, viewport: { width: 412, height: 900 } },
+    notComparable: new parityLib.CropOverflow("v138", parityLib.cropBox({ x: -4, y: 0, width: 420, height: 100 }, { width: 412, height: 900 }, 0)),
   };
   const res = judge([deskCap, touchCap, overflowCap], spec.allow, ["hover"]);
   assert.equal(res.pass, true);
@@ -3250,6 +3250,16 @@ test("A141: zero-margin crop for v138Open live top-layer popover requires paint 
     staticWrap._style.display = "inline";
     const inlineSnap = collectZeroMarginPaintSnapshot(absPanel, env);
     assert.equal(inlineSnap.descendants[1].clippedByPanel, false, "inline containing block cannot clip overflow");
+
+    staticWrap._style.position = "static";
+    staticWrap._style.display = "block";
+    const table = makeNode({ parent: staticWrap, rect: staticWrap.getBoundingClientRect(),
+      style: { position: "absolute", display: "table" } });
+    absChild.parentElement = table;
+    absChild._style.position = "static";
+    absPanel._all = [staticWrap, table, absChild];
+    const tableSnap = collectZeroMarginPaintSnapshot(absPanel, env);
+    assert.equal(tableSnap.descendants[2].clippedByPanel, false, "absolute table subtree escapes static wrapper");
 
     // Case E (a2.3): collector must NOT synthesize harmless defaults when filter/textShadow/overflowClipMargin are missing.
     const incompletePanel = makeNode({
@@ -3523,4 +3533,67 @@ test("A141 rejects a painting popover backdrop", () => {
   assert.equal(parityLib.evaluateZeroMarginPaint(clear, {
     placementWhole: true, expectedRect: { x: 0, y: 0, width: 20, height: 20 },
   }).eligible, true);
+});
+
+test("A133 blank errors override stale passes, exclusions and shift attempts", () => {
+  for (const error of ["", "   ", "blocked"]) {
+    const c = { state: "help", profile: profile({}), error, pass: true, status: "pass",
+      shiftAttempts: [{ pass: true, ruling: "stale shift" }], unexpected: [], differences: [], pixels: { changed: 0 } };
+    const md = summaryMarkdown({ component: field(), options: { widths: [412], dprs: [1], scales: [1] },
+      states: ["help"], captures: [c], verdict: { pass: true, problems: [] } });
+    assert.match(md, /Result: \*\*FAIL\*\*, 0 of 1 captures pass, 1 fail/);
+    assert.doesNotMatch(md, /stale shift/);
+    assert.equal(parityLib.summarizeShiftCompares([c]).count, 0);
+    assert.equal(judge([c], [], ["help"]).pass, false);
+    assert.ok(c.error.trim());
+  }
+});
+
+test("A133 classification never invokes live state getters or Proxy traps", () => {
+  const allow = [{ kind: "not-comparable", state: "help", reason: "not comparable: no reference",
+    cause: "No reference", ruling: "Analyst A133", removalTrigger: "permanent" }];
+  const cap = capture("help", []);
+  let reads = 0;
+  for (const spec of [
+    { get states() { reads++; return { help: {}, rest: {} }; } },
+    { states: new Proxy({}, { ownKeys() { reads++; return []; } }) },
+    new Proxy({}, { get() { reads++; return { help: {}, rest: {} }; } }),
+  ]) {
+    assert.equal(parityLib.notComparableFor(allow, cap, spec), null);
+    assert.equal(judge([{ ...cap }], allow, ["help"], { spec }).pass, false);
+    assert.equal(reads, 0);
+  }
+});
+
+test("A32.4 overflow cannot coexist with comparison evidence", () => {
+  const overflow = { reason: parityLib.NOT_COMPARABLE_OVERFLOW, side: "v138",
+    clip: { x: 0, y: 0, width: 412, height: 960 }, viewport: { width: 412, height: 900 } };
+  for (const extra of [{ pixels: { changed: 3 } }, { differences: [{}] }, { facts: {} },
+    { record: { kit: {} } }, { pixels: { changed: 0, kitSha256: "a".repeat(64) } }, { artifact: true }]) {
+    const c = { state: "rest", profile: profile({ width: 412 }), differences: [], pixels: { changed: 0 },
+      notComparable: new parityLib.CropOverflow("v138", parityLib.cropBox(overflow.clip, overflow.viewport, 0)), ...extra };
+    const images = new Map(c.artifact ? [[c, {}]] : []);
+    assert.equal(judge([capture("rest", []), c], [], ["rest"], { images }).pass, false);
+    assert.equal(c.notComparable, undefined);
+  }
+});
+
+test("A141 nested top-layer backdrops count even when the nested node has no ink", () => {
+  const nested = { matches: sel => sel === ":popover-open", localName: "div" };
+  const root = { matches: () => true, querySelectorAll: () => [nested],
+    getBoundingClientRect: () => ({ left: 0, top: 0, right: 20, bottom: 20 }) };
+  const style = { display: "block", content: "none", backgroundColor: "transparent", backgroundImage: "none",
+    boxShadow: "none", outlineStyle: "none", filter: "none", textShadow: "none" };
+  const snap = parityLib.collectZeroMarginPaintSnapshot(root, {
+    getComputedStyle: (el, pseudo) => pseudo !== "::backdrop" ? style :
+      el === root ? { display: "none" } : { ...style, backgroundColor: "black" },
+  });
+  assert.equal(snap.backdropClear, false);
+});
+
+test("A32.4 geometry copied into a capture is not a reference overflow result", () => {
+  const c = { state: "rest", profile: profile({ width: 412 }), differences: [], pixels: { changed: 0 },
+    notComparable: { reason: parityLib.NOT_COMPARABLE_OVERFLOW, side: "v138",
+      clip: { x: 0, y: 0, width: 412, height: 960 }, viewport: { width: 412, height: 900 } } };
+  assert.equal(judge([capture("rest", []), c], [], ["rest"]).pass, false);
 });
