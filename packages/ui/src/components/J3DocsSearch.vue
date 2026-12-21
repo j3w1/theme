@@ -103,6 +103,11 @@ watch(
 );
 
 function focusTrigger(): void {
+  const active = typeof document !== "undefined" ? document.activeElement : null;
+  // Preserve focus when the caller (for example an @select handler) has already moved focus to a target outside this component.
+  if (active && active !== document.body && active !== document.documentElement && !root.value?.contains(active)) {
+    return;
+  }
   root.value?.querySelector<HTMLButtonElement>("button.j3-docs-search-trigger")?.focus();
 }
 
@@ -152,6 +157,10 @@ const controller: DocsSearchController = {
 };
 
 onMounted(() => {
+  if (isOpen.value) {
+    const active = typeof document !== "undefined" ? document.activeElement : null;
+    restoreToTriggerOnClose = !active || active === document.body || active === document.documentElement;
+  }
   registerSearchInstance(controller);
 });
 

@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { mount } from "@vue/test-utils";
-import { createSSRApp, h } from "vue";
+import { createSSRApp, h, nextTick } from "vue";
 import { renderToString } from "@vue/server-renderer";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import UI, { J3Provider } from "../src/index";
@@ -247,6 +247,39 @@ describe("J3DocsSearch", () => {
 
     controlled.unmount();
     otherBtn.remove();
+  });
+
+  it("preserves caller focus transfer on @select instead of overriding it with trigger fallback", async () => {
+    const heading = document.createElement("h2");
+    heading.tabIndex = -1;
+    heading.textContent = "Tokens section";
+    document.body.appendChild(heading);
+
+    const wrapper = mount(J3DocsSearch, {
+      attachTo: document.body,
+      props: {
+        title: "Search docs",
+        items: [{ label: "Tokens", group: "Foundations" }],
+        onSelect: () => {
+          void nextTick(() => heading.focus());
+        },
+      },
+      global: { plugins: [UI] },
+    });
+
+    (document.activeElement as HTMLElement | null)?.blur?.();
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true, cancelable: true }));
+    await wrapper.vm.$nextTick();
+    await wrapper.vm.$nextTick();
+
+    const input = wrapper.get('input[role="combobox"]');
+    await input.trigger("keydown", { key: "Enter" });
+    await wrapper.vm.$nextTick();
+    await wrapper.vm.$nextTick();
+    expect(document.activeElement).toBe(heading);
+
+    wrapper.unmount();
+    heading.remove();
   });
 
   it("renders deterministically under SSR", async () => {

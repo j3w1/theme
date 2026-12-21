@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, useAttrs, useId, warn, watch, type FunctionalComponent } from "vue";
+import { computed, inject, nextTick, onBeforeUnmount, onMounted, provide, ref, useAttrs, useId, warn, watch, type FunctionalComponent } from "vue";
 import { useJ3Config, useSelectable } from "../config";
 import { segmentedDefaults, type J3SegmentedEvents, type J3SegmentedItem, type J3SegmentedProps } from "../metadata/segmented";
 import { useField, useFieldsetDisabled } from "../primitives/field";
-import { optionDisabled, optionText, optionValue, useChoiceFocus } from "../primitives/options";
+import { optionDisabled, optionText, optionValue, SEGMENTED_CMP_KEY, useChoiceFocus } from "../primitives/options";
 import { embeddedScroll } from "../primitives/scroll-bar";
 import J3ScrollArea from "./J3ScrollArea.vue";
 
@@ -23,6 +23,7 @@ const field = useField();
 const fieldsetDisabled = useFieldsetDisabled();
 const attrs = useAttrs();
 const own = useId();
+const cmpName = inject(SEGMENTED_CMP_KEY, "J3Segmented");
 onMounted(() => {
   if (!field && !props.label && !attrs["aria-label"] && !attrs["aria-labelledby"]) {
     warn("J3Segmented: give it a label, an aria-label or aria-labelledby, or put it in a J3Field, so it has an accessible name.");
@@ -41,8 +42,8 @@ const wiring = computed(() => {
 });
 // The track is the root: every attribute goes to it, with the wired id and description in place of the given ones.
 const trackAttrs = computed(() => {
-  const { id: _id, "aria-describedby": _described, ...rest } = attrs;
-  void _id; void _described;
+  const { id: _id, "aria-describedby": _described, "data-j3-cmp": _cmp, ...rest } = attrs;
+  void _id; void _described; void _cmp;
   return rest;
 });
 
@@ -192,7 +193,7 @@ const Bare: FunctionalComponent = (_, { slots }) => slots.default?.()[0];
       :aria-invalid="wiring.invalid ? 'true' : undefined"
       :aria-disabled="wiring.disabled ? 'true' : undefined"
       :aria-required="wiring.required ? 'true' : undefined"
-      data-j3-cmp="J3Segmented"
+      :data-j3-cmp="cmpName"
       :data-j3-selectable="String(selectable)"
     >
       <span
