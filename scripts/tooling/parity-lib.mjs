@@ -599,9 +599,50 @@ export function validateComponent(spec, id, options = {}) {
 }
 
 export const ALLOWANCE_ID_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+export const RUNNER_CLASS_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const ANALYST_RULING_RE = /\bA\d+(?:\.\d+|[a-z])?\b/g;
 export const extractRulings = text => [...new Set(String(text ?? "").match(ANALYST_RULING_RE) ?? [])];
 export const isNamedEntry = entry => entry?.kind === "named";
+export const isRunnerClassPin = pin => plain(pin) && Object.hasOwn(pin, "byRunnerClass");
+export const isPassAtZeroPin = pin => plain(pin) && Object.keys(pin).length === 1 && pin.passAtZero === true;
+
+const RESERVED_RUNNER_CLASS_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+
+function validRunnerClass(value) {
+  if (typeof value !== "string") return null;
+  const cls = value.toLowerCase();
+  return RUNNER_CLASS_RE.test(cls) && !RESERVED_RUNNER_CLASS_KEYS.has(cls) ? cls : null;
+}
+
+/** Extracts the lowercase runner class (e.g. "aws", "azure") from a kernel release string or plain parity environment (A126). */
+export function runnerClassOf(releaseOrEnv) {
+  let raw = "";
+  if (typeof releaseOrEnv === "string") {
+    raw = releaseOrEnv;
+  } else if (releaseOrEnv !== null && typeof releaseOrEnv === "object" && !types.isProxy(releaseOrEnv) && plain(releaseOrEnv)) {
+    const osDesc = Object.getOwnPropertyDescriptor(releaseOrEnv, "os");
+    const rcDesc = Object.getOwnPropertyDescriptor(releaseOrEnv, "runnerClass");
+    const osVal = osDesc && "value" in osDesc && osDesc.enumerable ? osDesc.value : null;
+    if (Array.isArray(osVal) && !types.isProxy(osVal) && Object.getPrototypeOf(osVal) === Array.prototype) {
+      const kDesc = Object.getOwnPropertyDescriptor(osVal, "2");
+      if (kDesc && "value" in kDesc && typeof kDesc.value === "string") raw = kDesc.value;
+    } else if (rcDesc && "value" in rcDesc && rcDesc.enumerable && typeof rcDesc.value === "string") {
+      raw = rcDesc.value;
+    } else {
+      return null;
+    }
+  } else {
+    return null;
+  }
+  const release = raw.trim();
+  if (!release) return null;
+  const cloudMatch = /^\d+\.\d+(?:\.\d+)*-\d+-([A-Za-z][A-Za-z0-9-]*)$/.exec(release);
+  if (cloudMatch) return validRunnerClass(cloudMatch[1]);
+  const direct = validRunnerClass(release);
+  if (direct) return direct;
+  const tail = /-([A-Za-z][A-Za-z0-9-]*)$/.exec(release);
+  return tail ? validRunnerClass(tail[1]) : null;
+}
 
 const ALLOW_KEYS = [
   "id", "kind", "ruling", "cause", "removalTrigger", "scope", "count",
@@ -700,16 +741,9 @@ export function parseProfileName(name) {
   return parsed;
 }
 
-/** Why a pixel pin is not exact, or null: a profile of the Job C matrix, both crop sizes, and the SHA-256s. */
-function pixelPinProblem(name, pin, { requireV138Sha = false } = {}) {
-  const parsed = parseProfileName(name);
-  if (!parsed) return "is not a profile name such as w1440-dpr1-s1";
-  const { width, touch, dpr, scale } = parsed;
-  if (!WIDTHS.includes(width) || !DPRS.includes(dpr) || !TEXT_SCALES.includes(scale) || (touch && width !== TOUCH_WIDTH)) {
-    return "is not a profile of the Job C matrix";
-  }
-  if (profileName({ width, touch, dpr, scale }) !== name) return "is not a profile name such as w1440-dpr1-s1";
-  if (typeof pin !== "object" || pin === null) return "must be an object";
+/** Validates one exact pixel pin (crop sizes, kitSha256, optional v138Sha256/changed/maxChannelDelta). */
+function singlePixelPinProblem(pin, { requireV138Sha = false } = {}) {
+  if (!plain(pin)) return "must be a plain object";
   const unknown = Object.keys(pin).filter(key => !PIN_KEYS.includes(key));
   if (unknown.length) return `has unknown keys ${unknown.join(", ")}`;
   if (![pin.v138Size, pin.kitSize].every(size => typeof size === "string" && /^\d+x\d+$/.test(size))) return "needs v138Size and kitSize such as 168x128";
@@ -723,6 +757,50 @@ function pixelPinProblem(name, pin, { requireV138Sha = false } = {}) {
     return "maxChannelDelta must be a whole number from 1 to 255";
   }
   return null;
+}
+
+/** Validates an A126 byRunnerClass pin set (exact {v138Sha256, kitSha256} pair required on every non-zero branch). */
+function byRunnerClassPinProblem(pin) {
+  const keys = Object.keys(pin);
+  if (keys.length !== 1) return "byRunnerClass cannot be mixed with top-level pin keys";
+  const byClass = pin.byRunnerClass;
+  if (!plain(byClass)) return "byRunnerClass must be a plain object keyed by runner class";
+  const classes = Object.keys(byClass);
+  if (!classes.length) return "byRunnerClass must declare at least one runner class";
+  let nonZeroCount = 0;
+  for (const cls of classes) {
+    if (!RUNNER_CLASS_RE.test(cls) || RESERVED_RUNNER_CLASS_KEYS.has(cls)) {
+      return `byRunnerClass key "${cls}" must be a lowercase kebab-case runner class`;
+    }
+    const branch = byClass[cls];
+    if (!plain(branch)) return `byRunnerClass.${cls} must be a plain object`;
+    if (Object.hasOwn(branch, "passAtZero")) {
+      if (!isPassAtZeroPin(branch)) return `byRunnerClass.${cls} passAtZero must be { passAtZero: true } with no other keys`;
+    } else {
+      // A126: every non-zero runner-class branch unconditionally requires an exact { v138Sha256, kitSha256 } pair.
+      const why = singlePixelPinProblem(branch, { requireV138Sha: true });
+      if (why) return `byRunnerClass.${cls} ${why}`;
+      nonZeroCount += 1;
+    }
+  }
+  if (nonZeroCount === 0) return "byRunnerClass must include at least one non-zero exact pixel pin";
+  return null;
+}
+
+/** Why a pixel pin is not exact, or null: a profile of the Job C matrix, both crop sizes, and the SHA-256s (or A126 byRunnerClass set). */
+function pixelPinProblem(name, pin, { requireV138Sha = false } = {}) {
+  const parsed = parseProfileName(name);
+  if (!parsed) return "is not a profile name such as w1440-dpr1-s1";
+  const { width, touch, dpr, scale } = parsed;
+  if (!WIDTHS.includes(width) || !DPRS.includes(dpr) || !TEXT_SCALES.includes(scale) || (touch && width !== TOUCH_WIDTH)) {
+    return "is not a profile of the Job C matrix";
+  }
+  if (profileName({ width, touch, dpr, scale }) !== name) return "is not a profile name such as w1440-dpr1-s1";
+  if (!plain(pin)) return "must be a plain object";
+  if (Object.hasOwn(pin, "byRunnerClass")) {
+    return byRunnerClassPinProblem(pin);
+  }
+  return singlePixelPinProblem(pin, { requireV138Sha });
 }
 
 /** A state's driver on one side: one driver for both, or { v138, kit } when the v1.38 page draws it held. */
@@ -915,19 +993,44 @@ const valueMatches = (entry, difference) => entry.part === difference.part && en
 const rectDeltaMatches = (entry, rd) => isPlainRectDeltaEntry(entry) && entry.part === rd.part && entry.property === rd.property &&
   typeof rd.delta === "number" && Number.isFinite(rd.delta) && rd.delta === entry.rectDelta;
 
-// A pixel entry with profile pins matches only the exact crop sizes, SHA-256s and changed count of that profile. A pin
-// on maxChannelDelta is ruling B6's raster noise: it matches only where the tool found the computed values and every
-// part's rect equal on both sides, so it can never stand in for a real difference (#214 review a2.2).
-function pixelMatches(entry, capture) {
-  if (typeof entry.pixels !== "object") return true;
-  const pin = entry.pixels[profileName(capture.profile)];
-  if (!pin) return false;
+function singlePixelPinMatches(pin, capture) {
   const { v138Size, kitSize, v138Sha256, kitSha256, changed, maxChannelDelta } = capture.pixels;
   const noise = pin.maxChannelDelta === undefined ||
     (pin.maxChannelDelta === maxChannelDelta && capture.facts?.valuesEqual === true && capture.facts?.rectsEqual === true);
   return pin.v138Size === v138Size && pin.kitSize === kitSize &&
     (pin.v138Sha256 === undefined || pin.v138Sha256 === v138Sha256) &&
     (pin.kitSha256 === undefined || pin.kitSha256 === kitSha256) && (pin.changed === undefined || pin.changed === changed) && noise;
+}
+
+// A pixel entry with profile pins matches only the exact crop sizes, SHA-256s and changed count of that profile. A pin
+// on maxChannelDelta is ruling B6's raster noise: it matches only where the tool found the computed values and every
+// part's rect equal on both sides, so it can never stand in for a real difference (#214 review a2.2).
+// Under A126, a profile pin may hold `byRunnerClass` keyed by runner class (at most one exact pin or `{ passAtZero: true }`
+// per class); matching is strict to the active runner class with zero tolerance.
+function pixelMatches(entry, capture, runnerClass) {
+  if (typeof entry.pixels !== "object") return true;
+  const pin = entry.pixels[profileName(capture.profile)];
+  if (!pin) return false;
+  if (isRunnerClassPin(pin)) {
+    if (!runnerClass || !Object.hasOwn(pin.byRunnerClass, runnerClass)) return false;
+    const branch = pin.byRunnerClass[runnerClass];
+    if (!plain(branch) || isPassAtZeroPin(branch)) return false;
+    return singlePixelPinMatches(branch, capture);
+  }
+  return singlePixelPinMatches(pin, capture);
+}
+
+function hasRunnerClassPinForCapture(entry, capture) {
+  if (typeof entry.pixels !== "object" || entry.pixels === null) return false;
+  const pin = entry.pixels[profileName(capture.profile)];
+  return isRunnerClassPin(pin);
+}
+
+function isZeroAllowedByRunnerClass(entry, capture, runnerClass) {
+  if (!runnerClass || typeof entry.pixels !== "object" || entry.pixels === null) return false;
+  const pin = entry.pixels[profileName(capture.profile)];
+  if (!isRunnerClassPin(pin) || !Object.hasOwn(pin.byRunnerClass, runnerClass)) return false;
+  return isPassAtZeroPin(pin.byRunnerClass[runnerClass]);
 }
 
 /** Computes the capture clip box with margin, separating viewport overflow (A32.4) from positioning errors. */
@@ -1047,8 +1150,12 @@ function classifyAllowEntry(rawEntry) {
   if (hasScope) return { kind: "invalid", entry: null };
   if (hasPixels) {
     if (hasRectDelta || hasShift || hasValueKeys) return { kind: "invalid", entry: null };
-    if (snap.pixels !== true && snap.pixels !== null && (!plain(snap.pixels) || !Object.values(snap.pixels).every(pin => plain(pin)))) {
-      return { kind: "invalid", entry: null };
+    if (snap.pixels !== true && snap.pixels !== null) {
+      if (!plain(snap.pixels) || !Object.values(snap.pixels).every(pin => plain(pin) && (
+        !Object.hasOwn(pin, "byRunnerClass") || byRunnerClassPinProblem(pin) === null
+      ))) {
+        return { kind: "invalid", entry: null };
+      }
     }
     return { kind: "pixels", entry: snap };
   }
@@ -1416,6 +1523,7 @@ export function isRasterOnly(capture) {
  */
 export function judge(captures, allow, statesRun, options = {}) {
   const images = options?.images;
+  const runnerClass = options?.runnerClass ? runnerClassOf(options.runnerClass) : null;
   const used = new Set();
   const usedPins = new Set();
   const problems = [];
@@ -1450,8 +1558,20 @@ export function judge(captures, allow, statesRun, options = {}) {
       }
     }
     let committedValueIndices = matchedValues.map(m => m.index);
-    if (capture.pixels.changed) {
-      const index = safeAllow.findIndex((entry, i) => kinds[i] === "pixels" && entry.pixels && applies(entry, capture) && pixelMatches(entry, capture));
+    if (capture.pixels.changed === 0) {
+      const zeroIndex = safeAllow.findIndex((entry, i) =>
+        kinds[i] === "pixels" && entry.pixels && applies(entry, capture) && isZeroAllowedByRunnerClass(entry, capture, runnerClass));
+      if (zeroIndex >= 0) {
+        used.add(zeroIndex);
+        usedPins.add(`${zeroIndex} ${profileName(capture.profile)}`);
+        capture.allowed.push({
+          part: "crop", property: "pixels", changed: 0, runnerClass, passAtZero: true, ruling: safeAllow[zeroIndex].ruling,
+        });
+      }
+    } else if (capture.pixels.changed) {
+      const index = safeAllow.findIndex((entry, i) => kinds[i] === "pixels" && entry.pixels && applies(entry, capture) && pixelMatches(entry, capture, runnerClass));
+      const governedByRunnerClass = index < 0 && safeAllow.some((entry, i) =>
+        kinds[i] === "pixels" && entry.pixels && applies(entry, capture) && hasRunnerClassPinForCapture(entry, capture));
       const difference = {
         part: "crop", property: "pixels", v138: capture.pixels.v138Size, kit: capture.pixels.kitSize, changed: capture.pixels.changed,
         ...(capture.pixels.v138Sha256 ? { v138Sha256: capture.pixels.v138Sha256 } : {}),
@@ -1541,7 +1661,14 @@ export function judge(captures, allow, statesRun, options = {}) {
       } else if (index >= 0) {
         used.add(index);
         usedPins.add(`${index} ${profileName(capture.profile)}`);
-        capture.allowed.push({ ...difference, ruling: safeAllow[index].ruling });
+        capture.allowed.push({
+          ...difference,
+          ...(hasRunnerClassPinForCapture(safeAllow[index], capture) && runnerClass ? { runnerClass } : {}),
+          ruling: safeAllow[index].ruling,
+        });
+      } else if (governedByRunnerClass) {
+        // A126: exact runner-class pin governs this profile — never fall through to D-076 / A48 raster-only.
+        capture.unexpected.push(difference);
       } else {
         const resolvedRasterValues = capture.unexpected.length === 0 ? resolveExactRuledValues(capture.differences, safeAllow, kinds, capture) : null;
         if (resolvedRasterValues && isRasterOnly({ ...capture, allowed: resolvedRasterValues.allowed })) {
@@ -1996,7 +2123,7 @@ export function summarizeShiftCompares(captures) {
 }
 
 /** One Markdown table for the run; its first line names the matrix run. */
-export function summaryMarkdown({ component, options, states, allStates = Object.keys(component.states ?? {}), captures, verdict, fonts, browser, previous }) {
+export function summaryMarkdown({ component, options, states, allStates = Object.keys(component.states ?? {}), captures, verdict, fonts, browser, previous, runnerClass, kernel }) {
   const passCount = captures.filter(c => c.pass).length;
   const matrix = matrixName(options, states, allStates);
   const rasterSummary = summarizeRasterOnly(captures, { componentId: component.id, browser, previous, states, matrix });
@@ -2007,12 +2134,17 @@ export function summaryMarkdown({ component, options, states, allStates = Object
   if (rasterSummary.count) resultParts[0] += ` (${rasterSummary.count} raster-only)`;
   if (notComparable.length) resultParts.push(`${notComparable.length} ${NOT_COMPARABLE_OVERFLOW}`);
   if (failCount) resultParts.push(`${failCount} fail`);
+  const resolvedRunnerClass = runnerClass ?? (kernel ? runnerClassOf(kernel) : null);
+  const runnerLine = resolvedRunnerClass || kernel
+    ? `Runner class: ${resolvedRunnerClass ?? "unknown"}${kernel ? ` (kernel ${kernel})` : ""}.`
+    : null;
   const lines = [
     `# v1.38 parity: ${component.kit.component}: ${matrixName(options, states, allStates)}`,
     "",
     `Route ${component.route} (v1.38 #${component.v138.hash}); kit ${component.kit.fixture}.` +
       (options.breakKitBorder ? " The kit border was deliberately widened by 1 px (--break-kit-border)." : ""),
     `Result: **${verdict.pass ? "PASS" : "FAIL"}**, ${resultParts.join(", ")}.`,
+    ...(runnerLine ? [runnerLine] : []),
     ...(fonts ? [`Fonts: ${fonts}`] : []),
     "",
     "| State | Profile | Values | Pixels | Allowed (ruling) | Unexpected | Result |",
@@ -2034,9 +2166,11 @@ export function summaryMarkdown({ component, options, states, allStates = Object
         `${d.part} ${d.property}: ${d.v138} vs ${d.kit}`).join("; ");
     const allowed = (c.allowed ?? []).map(d => d.property === "shift" ?
       `crop shift (dx=${signed(d.dx)}, dy=${signed(d.dy)}) (${d.ruling})` :
+      d.passAtZero ?
+        `crop pixels (pass at 0 px on ${d.runnerClass}) (${d.ruling})` :
       (typeof d.delta === "number" && typeof d.property === "string" && d.property.startsWith("rect.")) ?
         `${d.part} ${d.property} ${signed(d.delta)} (${d.ruling})` :
-        `${d.part} ${d.property} (${d.ruling})`).join("; ");
+        `${d.part} ${d.property}${d.runnerClass ? ` [${d.runnerClass}]` : ""} (${d.ruling})`).join("; ");
     const values = c.error ? "–" : c.differences.length ? `${c.differences.length} differ` : "equal";
     const pixels = c.error ? "–" :
       c.status === "raster-only" ?

@@ -102,8 +102,10 @@ Import from `@j3w1/ui`.
 - `--v5-size-gap`
 - `--v5-size-hair`
 - `--v5-size-space-10`
+- `--v5-size-space-12`
 - `--v5-size-space-2`
 - `--v5-size-space-4`
+- `--v5-size-space-8`
 - `--v5-state-disabled-opacity`
 - `--v5-type-font-caption`
 - `--v5-type-font-ui`
@@ -112,6 +114,6 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- J3List
+- [J3List](https://j3w1.github.io/theme/components/j3list/)
 - [J3ActivityRow](https://j3w1.github.io/theme/components/j3activityrow/)
 - [J3VirtualList](https://j3w1.github.io/theme/components/j3virtuallist/)
