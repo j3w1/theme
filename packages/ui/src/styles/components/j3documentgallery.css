@@ -28,7 +28,7 @@
     align-items: center;
   }
 
-  .j3-doc-gallery-toolbar > .j3-segmented {
+  .j3-doc-gallery-toolbar > :is(.j3-segmented, .j3-segmented-rail) {
     margin-block: calc((var(--_j3-slot) - 24px) / 2);
   }
 
@@ -51,6 +51,12 @@
 
   .j3-doc-gallery-scroll > .j3-scroll-area-gutter {
     opacity: 1;
+  }
+
+  @media (forced-colors: none) {
+    .j3-doc-gallery-scroll:has(> .j3-scroll-area-gutter:not(.j3-scroll-area-gutter--across)) > .j3-scroll-area-viewport > .j3-scroll-area-content {
+      padding-inline-end: var(--v5-size-gutter);
+    }
   }
 
   .j3-doc-gallery-spacer {

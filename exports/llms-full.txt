@@ -8422,6 +8422,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-line`
 - `--color-v5-raised`
 - `--color-v5-subtle`
+- `--v5-size-gutter`
 - `--v5-size-hair`
 - `--v5-size-space-10`
 - `--v5-size-space-6`
