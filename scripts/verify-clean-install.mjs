@@ -86,7 +86,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3RelativeTime: 6 * 1024, // measured 4838 B
   J3SkipLink: 3 * 1024, // measured 2563 B in hosted clean-install-proof (PR CI 50730312294 on 1d0089c1; +10 % = 2819.3 B, next KiB)
   J3Breadcrumbs: 9 * 1024, // measured 7911 B in hosted clean-install-proof (PR CI 50730312294 on 1d0089c1; +10 % = 8702.1 B, next KiB; includes J3Icon chevron path data and shared external-link/route-link primitives)
-  J3Prose: 27 * 1024, // measured 24909 B in hosted clean-install-proof (single import, gzip 9; exact-head run cited in PR; #207, +10 % = 27399.9 B, next KiB; composes J3Code -> J3Button, J3Icon, J3CopyButton, J3ScrollArea and J3Checkbox; +804 B A24.2 J3Checkbox in 485dc577, +100 B v5 shared primitives in 3e65cc32)
+  J3Prose: 28 * 1024, // measured 25851 B in hosted clean-install-proof (single import, gzip 9; exact-head run cited in PR; #207, +10 % = 28436.1 B, next KiB; composes J3Code -> J3Button, J3Icon, J3CopyButton, J3ScrollArea and J3Checkbox; +804 B A24.2 J3Checkbox in 485dc577, +100 B v5 shared primitives in 3e65cc32, +942 B a16.1 inline-copy support in d855ca14)
   J3Splitter: 3 * 1024, // measured 2471 B after v5's tree-shaking (+10 % = 2718 B, next KiB)
   J3Page: 16 * 1024, // measured 14554 B (+10 % = 16010 B, next KiB; includes J3ScrollArea for height and J3PageHeader's J3Badge -> J3Button + J3Icon)
   J3PageHeader: 10 * 1024, // measured 8516 B (+10 % = 9368 B, next KiB; count renders through J3Badge -> J3Button + J3Icon)
@@ -1009,7 +1009,7 @@ export function renderBreadcrumbsItemSlot(breadcrumbs: InstanceType<typeof J3Bre
   return [valid, misspelled];
 }
 export const proseElement: J3ProseElement = "aside";
-export const proseProps: J3ProseProps = { markdown: "# Notes", compact: true, as: proseElement, selectable: "all" };
+export const proseProps: J3ProseProps = { markdown: "# Notes", compact: true, copyable: true, as: proseElement, selectable: "all" };
 // @ts-expect-error J3Prose renders only article, section, div, aside or main.
 export const proseScript: J3ProseProps = { as: "script" };
 // @ts-expect-error J3Prose markdown is a string.
