@@ -11,6 +11,11 @@
   },
   "components": [
     {
+      "name": "J3ActivityRow",
+      "id": "j3activityrow",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3Alert",
       "id": "j3alert",
       "import": "@j3w1/ui"
@@ -188,6 +193,11 @@
     {
       "name": "J3Kbd",
       "id": "j3kbd",
+      "import": "@j3w1/ui"
+    },
+    {
+      "name": "J3ListRow",
+      "id": "j3listrow",
       "import": "@j3w1/ui"
     },
     {
@@ -1363,6 +1373,9 @@
     ]
   },
   "coreClasses": [
+    "j3-activity-row",
+    "j3-activity-row--active",
+    "j3-activity-row--unread",
     "j3-alert",
     "j3-alert--danger",
     "j3-alert--info",
@@ -1616,6 +1629,7 @@
     "j3-currency-coin-mark--quote",
     "j3-currency-coin-mark--sgd",
     "j3-currency-coin-mark--usd",
+    "j3-data-row",
     "j3-date-picker",
     "j3-date-picker-cal",
     "j3-date-picker-chevron",
@@ -1687,6 +1701,7 @@
     "j3-empty-state-message",
     "j3-empty-state-text",
     "j3-empty-state-title",
+    "j3-end",
     "j3-error-state",
     "j3-error-state--inline",
     "j3-error-state-actions",
@@ -1789,6 +1804,9 @@
     "j3-kbd",
     "j3-kbd--lit",
     "j3-kbd--pressed",
+    "j3-list-row",
+    "j3-list-row--active",
+    "j3-list-row--unread",
     "j3-loading-indicator",
     "j3-loading-indicator--lg",
     "j3-loading-indicator--sm",
@@ -2026,6 +2044,11 @@
     "j3-route-progress-bar",
     "j3-route-progress-fill",
     "j3-route-progress-sr",
+    "j3-row-action",
+    "j3-row-actions",
+    "j3-row-content",
+    "j3-row-has-action",
+    "j3-row-more",
     "j3-scroll",
     "j3-scroll-area",
     "j3-scroll-area--both",

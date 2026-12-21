@@ -84,5 +84,5 @@ Import from `@j3w1/ui`.
 ## Related
 
 - J3List
-- J3ListRow
-- J3ActivityRow
+- [J3ListRow](https://j3w1.github.io/theme/components/j3listrow/)
+- [J3ActivityRow](https://j3w1.github.io/theme/components/j3activityrow/)
