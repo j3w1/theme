@@ -1165,6 +1165,213 @@ describe("J3DataTable row windowing (A57 pattern)", () => {
     }
   });
 
+  it("keeps the original slot editor when another record claims its fallback key", async () => {
+    const rows = [{ name: "Draft" }, ...makeRows(199)];
+    const wrapper = mount(J3DataTable, {
+      attachTo: document.body,
+      props: { columns: ["name"], rows, virtual: true },
+      slots: { cell: () => h("div", { contenteditable: "true" }, "Draft") },
+    });
+    try {
+      const editor = wrapper.get<HTMLElement>("tbody [contenteditable]").element;
+      editor.focus();
+      editor.textContent = "Unsubmitted";
+      await wrapper.setProps({ rows: [...rows, { id: 0, name: "New" }] });
+      await nextTick();
+      const editors = wrapper.findAll("tbody [contenteditable]");
+      expect(editors).toHaveLength(201);
+      expect(editors[0]!.text()).toBe("Unsubmitted");
+      expect(editors[0]!.element === editor && document.activeElement === editor).toBe(true);
+      expect(editors[200]!.text()).toBe("Draft");
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it.each([{}, { id: 0 }])("does not transfer a draft or focus to a replacement with the same public key %j", async (key) => {
+    const wrapper = mount(J3DataTable, {
+      attachTo: document.body,
+      props: { columns: ["name"], rows: [{ ...key, name: "Original" }] },
+      slots: { cell: () => h("input") },
+    });
+    try {
+      const input = wrapper.get<HTMLInputElement>("tbody input");
+      input.element.focus();
+      await input.setValue("Unsubmitted");
+      await wrapper.setProps({ rows: [{ ...key, name: "Replacement" }] });
+      await nextTick();
+      expect(wrapper.get<HTMLInputElement>("tbody input").element.value).toBe("");
+      expect(document.activeElement === wrapper.get(".j3-switch").element).toBe(true);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("keeps a stacked slot draft in its logical column when selection and column order change", async () => {
+    const wrapper = mount(J3DataTable, {
+      props: { columns: ["name", "code"], rows: [{ name: "Original", code: "A" }], stack: true, virtual: true },
+      slots: { cell: () => h("input") },
+    });
+    try {
+      const input = wrapper.get<HTMLInputElement>('td[data-column="name"] input');
+      await input.setValue("Unsubmitted");
+      await wrapper.setProps({ columns: ["code", "name"], selectRows: true });
+      const current = wrapper.get<HTMLInputElement>('td[data-column="name"] input');
+      expect(current.element === input.element).toBe(true);
+      expect(current.element.value).toBe("Unsubmitted");
+      expect(wrapper.get<HTMLInputElement>('td[data-column="code"] input').element.value).toBe("");
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("preserves the native highlighted draft and range while filtering other editable cells", async () => {
+    const rows = [{ id: 1, name: "Original", code: "Original" }, ...makeRows(200)];
+    const wrapper = mount(J3DataTable, {
+      attachTo: document.body,
+      attrs: { contenteditable: "true" },
+      props: { columns: ["name", "code"], rows, query: "Original", virtual: true },
+    });
+    const selection = document.getSelection()!;
+    try {
+      const cell = wrapper.get<HTMLElement>('td[data-column="name"]').element;
+      const mark = wrapper.get("tbody mark").element;
+      mark.textContent = "Unsubmitted";
+      const text = mark.firstChild!;
+      const range = document.createRange();
+      range.setStart(text, 2);
+      range.setEnd(text, 7);
+      selection.removeAllRanges();
+      selection.addRange(range);
+      await wrapper.setProps({ query: "" });
+      expect(wrapper.findAll("tbody tr")).toHaveLength(201);
+      expect(wrapper.get('td[data-column="name"]').element === cell).toBe(true);
+      expect(cell.textContent).toBe("Unsubmitted");
+      expect(wrapper.find('td[data-column="code"] mark').exists()).toBe(false);
+      await wrapper.setProps({ query: "Orig", columns: ["name", "code", "id"] });
+      expect(wrapper.get('td[data-column="code"] mark').text()).toBe("Orig");
+      expect(cell.textContent).toBe("Unsubmitted");
+      const saved = selection.getRangeAt(0);
+      expect(saved.startContainer === text && saved.endContainer === text).toBe(true);
+      expect([saved.startOffset, saved.endOffset]).toEqual([2, 7]);
+    } finally {
+      selection.removeAllRanges();
+      wrapper.unmount();
+    }
+  });
+
+  it.each([20, 201])("reserves a removed repeat's selected fallback among %i rows until reconciliation", async (count) => {
+    const rows = makeRows(count);
+    rows[0] = rows[1] = { supplier: "Repeated" };
+    const wrapper = mount(J3DataTable, {
+      props: { columns: ["supplier"], rows, selectRows: true },
+    });
+    try {
+      await wrapper.findAll("tbody button")[1]!.trigger("click");
+      expect(wrapper.emitted("update:selected")).toEqual([[[1]]]);
+      await wrapper.setProps({ selected: [1] });
+      const replacement = { supplier: "Replacement" };
+      await wrapper.setProps({ rows: [rows[0]!, replacement, ...rows.slice(2)] });
+      expect(wrapper.find('tr[aria-selected="true"]').exists()).toBe(false);
+      expect(wrapper.find(".j3-data-table-bulk").exists()).toBe(false);
+      expect(wrapper.emitted("update:selected")?.at(-1)).toEqual([[]]);
+      await wrapper.setProps({ rows: [rows[0]!, replacement, rows[1]!, ...rows.slice(2)] });
+      expect(wrapper.findAll("tbody tr")[2]!.attributes("aria-selected")).toBe("true");
+      expect(wrapper.findAll('tr[aria-selected="true"]')).toHaveLength(1);
+      await wrapper.setProps({ selected: [] });
+      expect(wrapper.find('tr[aria-selected="true"]').exists()).toBe(false);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("hands focus to the toolbar when filtering out a focused static slot control", async () => {
+    const wrapper = mount(J3DataTable, {
+      attachTo: document.body,
+      props: {
+        columns: ["supplier"], rows: [{ supplier: "Original" }, ...makeRows(200)],
+        filterable: true, query: "Original",
+      },
+      slots: { cell: () => h("button", "Edit") },
+    });
+    try {
+      const edit = wrapper.get<HTMLButtonElement>("tbody button").element;
+      edit.focus();
+      await wrapper.setProps({ query: "Orig" });
+      await nextTick();
+      expect(document.activeElement === edit).toBe(true);
+      await wrapper.setProps({ query: "Supplier" });
+      await nextTick();
+      expect(wrapper.findAll("tbody tr")).toHaveLength(200);
+      expect(document.activeElement === wrapper.get(".j3-switch").element).toBe(true);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("windows explicitly non-editable rows even inside an editing ancestor", async () => {
+    const outer = document.createElement("div");
+    outer.setAttribute("contenteditable", "plaintext-only");
+    document.body.append(outer);
+    const wrapper = mount(J3DataTable, {
+      attachTo: outer,
+      attrs: { contenteditable: "false" },
+      props: { columns: ["id"], rows: makeRows(201), virtual: true },
+    });
+    try {
+      await nextTick();
+      expect(wrapper.find(".j3-data-table-window").exists()).toBe(true);
+      expect(wrapper.findAll("tbody tr").length).toBeLessThan(201);
+    } finally {
+      wrapper.unmount();
+      outer.remove();
+    }
+  });
+
+  it("inherits an editable ancestor and preserves direct native edits through inline filters", async () => {
+    const outer = document.createElement("div");
+    outer.setAttribute("contenteditable", "");
+    document.body.append(outer);
+    const wrapper = mount(J3DataTable, {
+      attachTo: outer,
+      props: { columns: [{ key: "id", filter: true }], rows: makeRows(201), filterable: true, virtual: true },
+    });
+    try {
+      await nextTick();
+      expect(wrapper.findAll("tbody tr")).toHaveLength(201);
+      const cell = wrapper.get("tbody td").element;
+      cell.textContent = "Unsubmitted";
+      await wrapper.setProps({ filters: { id: "ORD-00001" } });
+      expect(wrapper.get("tbody td").text()).toBe("Unsubmitted");
+      expect(wrapper.get("tbody td").element === cell).toBe(true);
+    } finally {
+      wrapper.unmount();
+      outer.remove();
+    }
+  });
+
+  it("does not reuse a retired checkbox in a retained short result", async () => {
+    const rows = makeRows(201);
+    rows[0] = { supplier: "Special" };
+    const wrapper = mount(J3DataTable, {
+      attachTo: document.body,
+      props: { columns: ["supplier"], rows, filterable: true, selectRows: true, selected: [0] },
+    });
+    try {
+      await wrapper.get(".j3-search-field input").setValue("Special");
+      expect(wrapper.find(".j3-data-table-window").exists()).toBe(true);
+      const checkbox = wrapper.get<HTMLButtonElement>("tbody button").element;
+      checkbox.focus();
+      await wrapper.setProps({ rows: [{ supplier: "Special replacement" }, ...rows.slice(1)] });
+      await nextTick();
+      expect(wrapper.get("tbody button").attributes("aria-checked")).toBe("false");
+      expect(wrapper.get("tbody button").element === checkbox).toBe(false);
+      expect(document.activeElement === wrapper.get(".j3-switch").element).toBe(true);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
   it("uses static rows for a custom cell added to a live forced window", async () => {
     const custom = ref(false);
     const query = ref("");

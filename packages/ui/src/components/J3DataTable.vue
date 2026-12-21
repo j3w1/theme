@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, h, nextTick, onBeforeUnmount, onBeforeUpdate, onMounted, provide, ref, shallowRef, toRaw, useAttrs, watch, type VNode } from "vue";
+import { computed, defineComponent, h, nextTick, onBeforeUnmount, onBeforeUpdate, onMounted, provide, ref, shallowRef, toRaw, useAttrs, watch, type VNode } from "vue";
 import { useSelectable } from "../config";
 import { matches } from "../metadata/display";
 import {
@@ -11,6 +11,7 @@ import {
   resolveTableMoneyKind,
   SELECT_COLUMN_KEY,
   TABLE_DATATABLE_CONTEXT_KEY,
+  tableColumnDomKeys,
   tableColumnKey,
   tableColumnLabel,
   tableColumnObject,
@@ -155,7 +156,18 @@ const selectedList = computed<readonly J3TableRowKey[]>(() => props.selected ?? 
 // owners across recomputations, while slots and filters must still see the original row.
 const repeatOwners = new WeakMap<J3TableRow, J3TableRow[]>();
 const fallbackKeyByRow = new WeakMap<J3TableRow, J3TableRowKey>();
-const fallbackOwnerByKey = new Map<J3TableRowKey, J3TableRow>();
+
+// Public keys can move between records. A mounted editor belongs to the specific
+// source occurrence, even when its fallback is displaced or an ID is reused.
+const domKeys = new WeakMap<J3TableRow, symbol>();
+function rowDomKey(entry: IndexedTableRow): symbol {
+  const owner = entry.fallback ?? toRaw(entry.row);
+  const cached = domKeys.get(owner);
+  if (cached) return cached;
+  const key = Symbol();
+  domKeys.set(owner, key);
+  return key;
+}
 
 interface RowIdentityState {
   entries: IndexedTableRow[];
@@ -213,36 +225,14 @@ function recomputeRowIdentity(): void {
   const prevState = rowIdentity.value;
 
   // Pass 1: reserve all explicit row[rowKey] IDs first.
-  const explicitByKey = new Map<J3TableRowKey, J3TableRow>();
   const usedKeys = new Set<J3TableRowKey>();
   for (let i = 0; i < rows.length; i += 1) {
     const row = rows[i];
     if (!row) continue;
-    const raw = toRaw(row);
     const explicit = row[rowKeyProp];
     if (isRowKey(explicit)) {
       usedKeys.add(explicit);
-      if (!explicitByKey.has(explicit)) explicitByKey.set(explicit, raw);
-      const prevFallback = fallbackKeyByRow.get(raw);
-      if (prevFallback !== undefined) {
-        fallbackKeyByRow.delete(raw);
-        if (fallbackOwnerByKey.get(prevFallback) === raw) {
-          fallbackOwnerByKey.delete(prevFallback);
-        }
-      }
-    }
-  }
-
-  // Detect fallback keys newly claimed by a different explicit-ID row.
-  const newlyDisplaced = new Map<J3TableRowKey, J3TableRow>();
-  for (const [key, prevOwner] of [...fallbackOwnerByKey.entries()]) {
-    const explicitOwner = explicitByKey.get(key);
-    if (explicitOwner && explicitOwner !== prevOwner) {
-      newlyDisplaced.set(key, prevOwner);
-      fallbackOwnerByKey.delete(key);
-      if (fallbackKeyByRow.get(prevOwner) === key) {
-        fallbackKeyByRow.delete(prevOwner);
-      }
+      fallbackKeyByRow.delete(toRaw(row));
     }
   }
 
@@ -253,9 +243,11 @@ function recomputeRowIdentity(): void {
       nextPendingDisplacements.set(staleKey, ownerRaw);
     }
   }
-  for (const [key, prevOwner] of newlyDisplaced) {
-    if (currentSelectedSet.has(key) && !nextPendingDisplacements.has(key)) {
-      nextPendingDisplacements.set(key, prevOwner);
+  // Reserve selected fallbacks before either cached or fresh assignments. A
+  // removed occurrence has no target until it returns or the parent reconciles.
+  for (const { key, fallback } of prevState.entries) {
+    if (fallback && currentSelectedSet.has(key) && !nextPendingDisplacements.has(key)) {
+      nextPendingDisplacements.set(key, fallback);
     }
   }
 
@@ -278,10 +270,11 @@ function recomputeRowIdentity(): void {
     }
     owners[i] = raw;
     const cached = fallbackKeyByRow.get(raw);
-    if (cached !== undefined && !usedKeys.has(cached) && !nextPendingDisplacements.has(cached)) {
+    if (cached === undefined || usedKeys.has(cached)) continue;
+    const reserved = nextPendingDisplacements.get(cached);
+    if (!reserved || reserved === raw) {
       usedKeys.add(cached);
       assignedKeyByRow.set(raw, cached);
-      fallbackOwnerByKey.set(cached, raw);
     }
   }
 
@@ -310,7 +303,6 @@ function recomputeRowIdentity(): void {
       candidate = numeric;
       usedKeys.add(candidate);
       fallbackKeyByRow.set(raw, candidate);
-      fallbackOwnerByKey.set(candidate, raw);
     }
     currentKeyByRow.set(raw, candidate);
     // Older controlled selections could contain NaN or infinities. Only a unique owner can claim one.
@@ -323,13 +315,6 @@ function recomputeRowIdentity(): void {
     const ownerKey = currentKeyByRow.get(ownerRaw);
     if (ownerKey === staleKey || (ownerKey !== undefined && currentSelectedSet.has(ownerKey))) {
       nextPendingDisplacements.delete(staleKey);
-    }
-  }
-
-  // Prune fallbackOwnerByKey entries that are neither active rows nor currently referenced by props.selected.
-  for (const [key, ownerRaw] of [...fallbackOwnerByKey.entries()]) {
-    if (!currentKeyByRow.has(ownerRaw) && !currentSelectedSet.has(key)) {
-      fallbackOwnerByKey.delete(key);
     }
   }
 
@@ -523,9 +508,27 @@ const visibleEntries = computed<IndexedTableRow[]>(() => {
 // Cell slots can own edits we cannot observe, even when the editor is blurred.
 // Vue updates slots in place, so recheck before rendering a changed set of slots.
 const attrs = useAttrs();
-function hasEditingSurface() {
-  return Boolean(slots.cell || attrs.contenteditable != null || attrs.contentEditable != null ||
-    rootEl.value?.parentElement?.isContentEditable);
+function editingValue(value: unknown): boolean | undefined {
+  switch (String(value).toLowerCase()) {
+    case "":
+    case "true":
+    case "plaintext-only": return true;
+    case "false": return false;
+    default: return undefined;
+  }
+}
+function hasEditingSurface(): boolean {
+  if (slots.cell) return true;
+  const own = editingValue(attrs.contenteditable ?? attrs.contentEditable);
+  if (own !== undefined) return own;
+  // Invalid and absent values inherit. The closest valid value wins, including
+  // an explicit false inside another editing host.
+  for (let el = rootEl.value?.parentElement?.closest("[contenteditable]"); el;
+    el = el.parentElement?.closest("[contenteditable]")) {
+    const inherited = editingValue(el.getAttribute("contenteditable"));
+    if (inherited !== undefined) return inherited;
+  }
+  return Boolean(rootEl.value?.parentElement?.isContentEditable);
 }
 const editable = ref(hasEditingSurface());
 function checkEditingSurface() {
@@ -554,6 +557,7 @@ const visibleRowKeys = computed<J3TableRowKey[]>(() =>
 const tableBridge = computed<J3DataTableBridge>(() => ({
   rows: visibleRows.value,
   rowKeys: visibleRowKeys.value,
+  domKeys: useWindowShell.value ? [] : visibleEntries.value.map(rowDomKey),
 }));
 
 provide(TABLE_DATATABLE_CONTEXT_KEY, tableBridge);
@@ -761,9 +765,15 @@ watch([visibleEntries, useWindowShell, focusColumns], ([, shell, columns], [prev
     });
     return;
   }
-  // Only the built-in selection checkbox moves between windows. Static cell
-  // slots retain native focus and selection without any table-level intervention.
-  if (column !== SELECT_COLUMN_KEY || row.parentElement !== root.querySelector(dataBodySelector)) return;
+  if (row.parentElement !== root.querySelector(dataBodySelector)) return;
+  // Never replay focus onto a different slot action. Leave a surviving editor
+  // alone and hand off only if the patch removed the focused node.
+  if (column !== SELECT_COLUMN_KEY) {
+    void nextTick(() => {
+      if (!active.isConnected && canRestore()) focusToolbar();
+    });
+    return;
+  }
   const entry = previous[Number(row.dataset.rowIndex ?? row.sectionRowIndex)];
   if (!entry) return;
   const index = survivingIndex(entry);
@@ -816,6 +826,7 @@ const tableColumns = computed<J3TableColumn[]>(() => {
   return props.selectRows ? [{ key: SELECT_COLUMN_KEY, label: "" }, ...mapped] : mapped;
 });
 
+const cellKeys = computed(() => tableColumnDomKeys(tableColumns.value));
 const windowedColumns = computed<NormalizedWindowColumn[]>(() =>
   tableColumns.value.map((raw) => {
     const obj = tableColumnObject(raw);
@@ -1072,10 +1083,30 @@ function cellQuery(col: J3TableColumn): string {
   return String(queryState.value || (colFilter != null ? colFilter : ""));
 }
 
+// A contenteditable host can change text inside a mark or replace the whole
+// subtree, even without an input event on the cell. Only re-highlight markup
+// that still contains the text we rendered. A new owner mounts a fresh match.
+const EditableMatch = defineComponent({
+  props: { text: { type: String, required: true }, query: String },
+  setup(p) {
+    const match = shallowRef<InstanceType<typeof J3Match>>();
+    let text = p.text;
+    let query = p.query;
+    onBeforeUpdate(() => {
+      const el = match.value?.$el;
+      if (el?.parentNode && el.textContent === text) {
+        text = p.text;
+        query = p.query;
+      }
+    });
+    return () => h(J3Match, { ref: match, text, query, selectable: resolvedSelectable.value });
+  },
+});
+
 function createHighlight(query: string): (value: unknown) => VNode {
   return (value: unknown) => {
     const text = value == null || value === "" ? "—" : String(value);
-    return h(J3Match, { text, query, selectable: resolvedSelectable.value });
+    return h(EditableMatch, { text, query });
   };
 }
 
@@ -1198,6 +1229,7 @@ const CellContent = (p: {
     });
   }
   const q = cellQuery(p.column);
+  if (editable.value) return h(EditableMatch, { text: formatTableCellText(p.value), query: q });
   if (q) {
     return h(J3Match, {
       text: formatTableCellText(p.value),
@@ -1315,7 +1347,7 @@ defineExpose<J3DataTableMethods>({ measure, scrollToIndex });
             </tr>
             <tr
               v-for="item in renderedWindowEntries"
-              :key="item.entry.key"
+              :key="rowDomKey(item.entry)"
               :class="[
                 'j3-data-table-row',
                 {
@@ -1337,7 +1369,7 @@ defineExpose<J3DataTableMethods>({ measure, scrollToIndex });
               >{{ numberText(item.logicalIndex + 1) }}</td>
               <td
                 v-for="(col, colIdx) in windowedColumns"
-                :key="`${col.key}-${colIdx}`"
+                :key="cellKeys[colIdx]"
                 :class="{ 'j3-table-numeric': col.numeric }"
                 v-bind="dataAttrs({
                   'data-column': col.key === SELECT_COLUMN_KEY ? 'Select' : col.label,
