@@ -291,9 +291,37 @@ test("J3AppBar with bottomTabs and #route anchors the route bar immediately belo
   expect(geom.mainBottom - geom.progressTop).toBeGreaterThan(500);
 });
 
+// Sets the root text scale and resolves once J3AppBar has re-fitted both reflow bars. Each row gets a
+// ResizeObserver created after the bar's own: observers are notified in creation order, so this one's
+// first delivery after the change follows the bar's re-fit. Its initial delivery is taken first, so the
+// one awaited is caused by the scale change.
+const setScaleAfterRefit = (page, scale) => page.evaluate(async scale => {
+  const rows = [...document.querySelectorAll('[data-id="reflow-ltr"] .j3-app-bar-row, [data-id="reflow-rtl"] .j3-app-bar-row')];
+  const watches = rows.map(row => {
+    let deliveries = 0;
+    let initial;
+    let refitted;
+    const seen = new Promise(resolve => { initial = resolve; });
+    const after = new Promise(resolve => { refitted = resolve; });
+    const observer = new ResizeObserver(() => {
+      deliveries += 1;
+      if (deliveries === 1) initial();
+      else {
+        observer.disconnect();
+        refitted();
+      }
+    });
+    observer.observe(row);
+    return { seen, after };
+  });
+  await Promise.all(watches.map(watch => watch.seen));
+  window.setRootScale(scale);
+  await Promise.all(watches.map(watch => watch.after));
+}, scale);
+
 const expectReflowContained = async page => {
   const root = await openFixture(page);
-  await page.evaluate(() => window.setRootScale(2));
+  await setScaleAfterRefit(page, 2);
   try {
     for (const id of ["reflow-ltr", "reflow-rtl"]) {
       const host = root.locator(`[data-id="${id}"]`);
