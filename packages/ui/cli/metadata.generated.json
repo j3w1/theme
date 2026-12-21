@@ -151,6 +151,11 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3DocsSearch",
+      "id": "j3docssearch",
+      "import": "@j3w1/ui/docs"
+    },
+    {
       "name": "J3EditorSearch",
       "id": "j3editorsearch",
       "import": "@j3w1/ui"
@@ -299,6 +304,11 @@
       "name": "J3Page",
       "id": "j3page",
       "import": "@j3w1/ui"
+    },
+    {
+      "name": "J3PageActions",
+      "id": "j3pageactions",
+      "import": "@j3w1/ui/docs"
     },
     {
       "name": "J3PageHeader",
@@ -509,6 +519,11 @@
       "name": "J3Tree",
       "id": "j3tree",
       "import": "@j3w1/ui"
+    },
+    {
+      "name": "J3VersionSwitch",
+      "id": "j3versionswitch",
+      "import": "@j3w1/ui/docs"
     },
     {
       "name": "J3VirtualList",
@@ -1791,6 +1806,10 @@
     "j3-disclosure-list",
     "j3-disclosure-title",
     "j3-disclosure-trigger",
+    "j3-docs-search",
+    "j3-docs-search-kbd",
+    "j3-docs-search-label",
+    "j3-docs-search-trigger",
     "j3-donut-key",
     "j3-editor-search",
     "j3-editor-search--empty",
@@ -2149,6 +2168,16 @@
     "j3-number-field-label",
     "j3-number-field-step",
     "j3-page",
+    "j3-page-actions",
+    "j3-page-actions-copy",
+    "j3-page-actions-external-label",
+    "j3-page-actions-extra",
+    "j3-page-actions-link",
+    "j3-page-actions-link-out",
+    "j3-page-actions-more",
+    "j3-page-actions-more-btn",
+    "j3-page-actions-sr",
+    "j3-page-actions-toggle",
     "j3-page-footer",
     "j3-page-header",
     "j3-page-header-actions",
@@ -2593,6 +2622,8 @@
     "j3-treemap",
     "j3-treemap-row",
     "j3-treemap-row--fallback",
+    "j3-version-switch",
+    "j3-version-switch-sr",
     "j3-virtual-list",
     "j3-virtual-list-empty",
     "j3-virtual-list-row",
