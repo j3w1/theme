@@ -75,9 +75,11 @@
     outline-offset: -1px;
   }
 
-  .j3-files-side .j3-tree-row,
-  .j3-files-side [role="treeitem"] {
-    white-space: nowrap;
+  .j3-files-side .j3-tree-option {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    height: auto;
+    padding-block: var(--v5-size-space-4);
   }
 
   .j3-files-shell .j3-files > :last-child {
@@ -133,19 +135,50 @@
     overflow: hidden;
   }
 
-  .j3-ex-tab {
+  .j3-ex-tab-item {
     display: flex;
     align-items: center;
-    gap: var(--v5-size-space-8);
     height: 30px;
-    padding: 0 var(--v5-size-space-6) 0 var(--v5-size-space-10);
+    padding-inline-end: var(--v5-size-space-4);
     min-width: 0;
     border: var(--v5-size-hair) solid transparent;
     border-bottom: 0;
     color: var(--color-v5-muted);
-    cursor: pointer;
     position: relative;
     margin-bottom: -1px;
+  }
+
+  .j3-ex-tab-item--active {
+    background-color: var(--color-v5-canvas);
+    color: var(--color-v5-heading);
+    border-color: var(--color-v5-control);
+    box-shadow: inset 0 2px var(--color-v5-active);
+  }
+
+  .j3-ex-tab-item--active::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: var(--v5-size-hair);
+    background-color: var(--color-v5-canvas);
+  }
+
+  .j3-ex-tab {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: var(--v5-size-space-8);
+    height: 100%;
+    padding: 0 var(--v5-size-space-4) 0 var(--v5-size-space-10);
+    min-width: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
   }
 
   .j3-ex-tab > span {
@@ -154,23 +187,6 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-
-  .j3-ex-tab[aria-selected="true"] {
-    background-color: var(--color-v5-canvas);
-    color: var(--color-v5-heading);
-    border-color: var(--color-v5-control);
-    box-shadow: inset 0 2px var(--color-v5-active);
-  }
-
-  .j3-ex-tab[aria-selected="true"]::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -1px;
-    height: var(--v5-size-hair);
-    background-color: var(--color-v5-canvas);
   }
 
   .j3-ex-tab:focus-visible {
@@ -193,6 +209,7 @@
     background: none;
     color: var(--color-v5-muted);
     cursor: pointer;
+    flex: none;
   }
 
   .j3-ex-add {
@@ -276,9 +293,15 @@
     align-items: center;
     gap: var(--v5-size-space-4);
     min-width: 0;
+    flex: 1;
     margin-inline-start: var(--v5-size-space-8);
     padding: 0 var(--v5-size-space-4);
-    overflow: hidden;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .j3-ex-crumbs::-webkit-scrollbar {
+    display: none;
   }
 
   .j3-ex-crumb-btn {
@@ -290,6 +313,7 @@
     padding: var(--v5-size-space-2) var(--v5-size-space-4);
     cursor: pointer;
     white-space: nowrap;
+    flex: none;
   }
 
   @media (hover: hover) {
@@ -307,18 +331,6 @@
     width: 12px;
     height: 12px;
     color: var(--color-v5-muted);
-  }
-
-  .j3-explorer .j3-ex-commands .j3-ex-menu .j3-popover-trigger > .j3-button:not(:disabled):not([aria-expanded="true"]) {
-    border-color: transparent;
-    background-color: transparent;
-    color: var(--color-v5-text);
-  }
-
-  @media (hover: hover) {
-    .j3-explorer .j3-ex-commands .j3-ex-menu .j3-popover-trigger > .j3-button:hover:not(:disabled) {
-      background-color: var(--color-v5-hover);
-    }
   }
 
   .j3-ex-body {
@@ -344,7 +356,7 @@
     display: block;
     padding: var(--v5-size-space-2) var(--v5-size-space-8);
     font-size: var(--v5-type-font-caption);
-    font-weight: var(--font-weight-semibold);
+    font-weight: var(--font-weight-bold);
     color: var(--color-v5-heading);
   }
 
@@ -505,6 +517,15 @@
     }
   }
 
+  .j3-ex-resize:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: -1px;
+  }
+
+  .j3-ex-resize:focus-visible::before {
+    background-color: var(--color-v5-focus);
+  }
+
   .j3-ex-rows {
     min-height: 0;
   }
@@ -659,7 +680,7 @@
 
     .j3-ex-head,
     .j3-ex-row {
-      grid-template-columns: minmax(0, 1fr) calc(114rem / 13 * 0.8125) calc(72rem / 13 * 0.8125);
+      grid-template-columns: minmax(96px, 1fr) minmax(0, min(92px, 32%)) minmax(0, min(64px, 24%));
     }
 
     .j3-ex-resize {
@@ -686,6 +707,26 @@
   }
 
   @media (forced-colors: active) {
+    .j3-ex-row[aria-selected="true"],
+    .j3-ex-place[aria-current="page"] {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      color: HighlightText;
+      border-color: HighlightText;
+    }
+
+    .j3-ex-row[aria-selected="true"] > .j3-ex-cell-name,
+    .j3-ex-row[aria-selected="true"] .j3-ex-glyph,
+    .j3-ex-place[aria-current="page"] .j3-ex-glyph {
+      color: HighlightText;
+    }
+
+    .j3-ex-row[aria-selected="true"]:focus-visible,
+    .j3-ex-place[aria-current="page"]:focus-visible {
+      outline-color: HighlightText;
+      outline-offset: -2px;
+    }
+
     .j3-files-places > button:focus-visible,
     .j3-ex-tab:focus-visible,
     .j3-ex-close:focus-visible,
@@ -694,6 +735,7 @@
     .j3-ex-crumb-btn:focus-visible,
     .j3-ex-place:focus-visible,
     .j3-ex-sort:focus-visible,
+    .j3-ex-resize:focus-visible,
     .j3-ex-group:focus-visible,
     .j3-ex-row:focus-visible {
       outline-color: Highlight;

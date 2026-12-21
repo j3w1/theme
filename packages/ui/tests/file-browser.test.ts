@@ -134,23 +134,36 @@ describe("J3FileBrowser explorer mode", () => {
     await wrapper.get(".j3-explorer").trigger("keydown", { key: "Backspace" });
     expect(wrapper.emitted("navigate")).toContainEqual(["Up"]);
 
-    // Tab click + New tab + Close tab.
+    // Tab click + New tab + sibling Close tab button (not nested inside role=tab).
     const tabs = wrapper.findAll('[role="tab"]');
     expect(tabs).toHaveLength(2);
+    expect(tabs[0].find(".j3-ex-close").exists()).toBe(false);
+    const panelId = tabs[0].attributes("aria-controls");
+    expect(panelId).toBeTruthy();
+    expect(wrapper.get('[role="tabpanel"]').attributes("id")).toBe(panelId);
     await tabs[1].trigger("click");
     expect(wrapper.emitted("tab")).toEqual([[{ label: "Docs", icon: "folder" }]]);
     await wrapper.get('button[aria-label="New tab"]').trigger("click");
     expect(wrapper.emitted("command")).toContainEqual(["New tab"]);
 
-    // Collapsible date group toggles rows.
+    const closeBtn = wrapper.findAll(".j3-ex-close")[1];
+    await closeBtn.trigger("click");
+    expect(wrapper.emitted("close-tab")).toEqual([[{ label: "Docs", icon: "folder" }]]);
+    expect(wrapper.emitted("command")).toContainEqual(["Close tab: Docs"]);
+
+    // Collapsible date group toggles rows and updates aria-rowcount / aria-rowindex.
+    const grid = wrapper.get('[role="grid"]');
+    expect(grid.attributes("aria-rowcount")).toBe("6");
     const groups = wrapper.findAll(".j3-ex-group");
     expect(groups).toHaveLength(2);
     expect(wrapper.findAll(".j3-ex-row")).toHaveLength(3);
     await groups[1].trigger("click");
     expect(groups[1].attributes("aria-expanded")).toBe("false");
     expect(wrapper.findAll(".j3-ex-row")).toHaveLength(1);
+    expect(grid.attributes("aria-rowcount")).toBe("4");
     await groups[1].trigger("click");
     expect(wrapper.findAll(".j3-ex-row")).toHaveLength(3);
+    expect(grid.attributes("aria-rowcount")).toBe("6");
 
     // Sort by Name puts folders first within a group.
     await wrapper.findAll(".j3-ex-sort")[0].trigger("click");
@@ -158,12 +171,13 @@ describe("J3FileBrowser explorer mode", () => {
     const lastWeekNames = wrapper.findAll(".j3-ex-row .j3-ex-cell-name").slice(1).map((el) => el.text());
     expect(lastWeekNames[0]).toBe("Shipment photos");
 
-    // Row click and double-click emit update:selected and open.
+    // Row click, Space select, Enter open, and double-click.
     const secondRow = wrapper.findAll(".j3-ex-row")[1];
     await secondRow.trigger("click");
+    await secondRow.trigger("keydown", { key: "Enter" });
     await secondRow.trigger("dblclick");
     expect(wrapper.emitted("update:selected")).toBeTruthy();
-    expect(wrapper.emitted("open")).toBeTruthy();
+    expect(wrapper.emitted("open")?.length).toBeGreaterThanOrEqual(2);
 
     // New J3Menu command emits "New Folder".
     const newMenuBtn = wrapper.findAll(".j3-ex-menu .j3-popover-trigger > button.j3-button")[0];
@@ -172,6 +186,182 @@ describe("J3FileBrowser explorer mode", () => {
     expect(menuItems.length).toBeGreaterThanOrEqual(3);
     await menuItems[0].trigger("click");
     expect(wrapper.emitted("command")).toContainEqual(["New Folder"]);
+
+    wrapper.unmount();
+  });
+
+  it("handles tab identity across reorder and active tab recovery on removal", async () => {
+    const wrapper = mount(J3FileBrowser, {
+      props: {
+        explorer: true,
+        tabs: [
+          { id: "a", label: "Alpha" },
+          { id: "b", label: "Beta" },
+          { id: "c", label: "Gamma" },
+        ],
+        path: ["Home", "Alpha"],
+        rows: SAMPLE_ROWS,
+      },
+      global: { plugins: [UI] },
+    });
+
+    await wrapper.findAll('[role="tab"]')[1].trigger("click");
+    expect(wrapper.findAll('[role="tab"]')[1].attributes("aria-selected")).toBe("true");
+
+    // Reorder tabs: Beta stays selected by stable id.
+    await wrapper.setProps({
+      tabs: [
+        { id: "c", label: "Gamma" },
+        { id: "a", label: "Alpha" },
+        { id: "b", label: "Beta" },
+      ],
+    });
+    expect(wrapper.findAll('[role="tab"]')[2].attributes("aria-selected")).toBe("true");
+
+    // Remove active tab Beta: selection recovers to remaining tab.
+    await wrapper.setProps({
+      tabs: [
+        { id: "c", label: "Gamma" },
+        { id: "a", label: "Alpha" },
+      ],
+    });
+    expect(wrapper.findAll('[role="tab"][aria-selected="true"]')).toHaveLength(1);
+    wrapper.unmount();
+  });
+
+  it("honors canBack/canForward/canUp/currentPlace and gates Backspace at root", async () => {
+    const wrapper = mount(J3FileBrowser, {
+      props: {
+        explorer: true,
+        tabs: [{ label: "Downloads" }],
+        path: ["Home"],
+        rows: SAMPLE_ROWS,
+        pinned: [{ label: "Desktop" }, { label: "Downloads" }],
+        canBack: false,
+        canForward: true,
+        currentPlace: "Desktop",
+      },
+      global: { plugins: [UI] },
+    });
+
+    expect(wrapper.get('button[aria-label="Back"]').attributes("disabled")).toBeDefined();
+    expect(wrapper.get('button[aria-label="Forward"]').attributes("disabled")).toBeUndefined();
+    expect(wrapper.get('button[aria-label="Up"]').attributes("disabled")).toBeDefined();
+    const desktopPlace = wrapper.findAll(".j3-ex-place").find((b) => b.text().includes("Desktop"));
+    expect(desktopPlace?.attributes("aria-current")).toBe("page");
+
+    // Backspace is gated when Up is unavailable (single-segment root).
+    await wrapper.get(".j3-explorer").trigger("keydown", { key: "Backspace" });
+    expect(wrapper.emitted("navigate")).toBeUndefined();
+
+    // Explicit canUp overrides single-segment root.
+    await wrapper.setProps({ canUp: true });
+    expect(wrapper.get('button[aria-label="Up"]').attributes("disabled")).toBeUndefined();
+    await wrapper.get(".j3-explorer").trigger("keydown", { key: "Backspace" });
+    expect(wrapper.emitted("navigate")).toContainEqual(["Up"]);
+    wrapper.unmount();
+  });
+
+  it("supports toolbar roving tabindex, deterministic date/size string sorting, and typed row/group keys", async () => {
+    const rows: J3FileBrowserRow[] = [
+      { id: 1, name: "alpha.txt", date: "Dec 4, 16:41", type: "TXT File", size: "2 MB", group: "__ungrouped" },
+      { id: "1", name: "beta.txt", date: "Dec 12, 06:55", type: "TXT File", size: "500 KB", group: "__ungrouped" },
+      { id: "no-meta", name: "gamma.txt", type: "TXT File" },
+    ];
+    const wrapper = mount(J3FileBrowser, {
+      attachTo: document.body,
+      props: {
+        explorer: true,
+        tabs: [{ label: "Downloads" }],
+        path: ["Home", "Downloads"],
+        rows,
+        selected: 1,
+      },
+      global: { plugins: [UI] },
+    });
+
+    // Numeric 1 and string "1" stay distinct; "__ungrouped" renders as a real group.
+    const rowEls = wrapper.findAll(".j3-ex-row");
+    expect(rowEls).toHaveLength(3);
+    expect(rowEls.filter((r) => r.attributes("aria-selected") === "true")).toHaveLength(1);
+    expect(wrapper.findAll(".j3-ex-group")).toHaveLength(1);
+    expect(wrapper.get(".j3-ex-group").text()).toContain("__ungrouped");
+
+    // Sort by Size using display strings (descending first, ascending second; missing values always last).
+    await wrapper.findAll(".j3-ex-sort")[3].trigger("click");
+    const bySizeDesc = wrapper.findAll(".j3-ex-row .j3-ex-cell-name").map((el) => el.text());
+    expect(bySizeDesc).toEqual(["alpha.txt", "beta.txt", "gamma.txt"]);
+    await wrapper.findAll(".j3-ex-sort")[3].trigger("click");
+    const bySizeAsc = wrapper.findAll(".j3-ex-row .j3-ex-cell-name").map((el) => el.text());
+    expect(bySizeAsc).toEqual(["beta.txt", "alpha.txt", "gamma.txt"]);
+
+    // Sort by Date using display strings (descending first, ascending second; missing values always last).
+    await wrapper.findAll(".j3-ex-sort")[1].trigger("click");
+    const byDateDesc = wrapper.findAll(".j3-ex-row .j3-ex-cell-name").map((el) => el.text());
+    expect(byDateDesc).toEqual(["beta.txt", "alpha.txt", "gamma.txt"]);
+    await wrapper.findAll(".j3-ex-sort")[1].trigger("click");
+    const byDateAsc = wrapper.findAll(".j3-ex-row .j3-ex-cell-name").map((el) => el.text());
+    expect(byDateAsc).toEqual(["alpha.txt", "beta.txt", "gamma.txt"]);
+
+    // Toolbar roving tabindex moves focus with ArrowRight / Home / End.
+    const toolbar = wrapper.get('[role="toolbar"]');
+    const enabledBtns = toolbar.findAll("button:not([disabled])");
+    expect(enabledBtns[0].attributes("tabindex")).toBe("0");
+    (enabledBtns[0].element as HTMLElement).focus();
+    await toolbar.trigger("keydown", { key: "ArrowRight" });
+    expect(document.activeElement).toBe(enabledBtns[1].element);
+    expect(enabledBtns[1].attributes("tabindex")).toBe("0");
+
+    wrapper.unmount();
+  });
+
+  it("resizes columns cleanly via pointer drag (with primary/pointerId guards & Escape cancel) and keyboard", async () => {
+    const wrapper = mount(J3FileBrowser, {
+      attachTo: document.body,
+      props: {
+        explorer: true,
+        tabs: [{ label: "Downloads" }],
+        path: ["Home", "Downloads"],
+        rows: SAMPLE_ROWS,
+      },
+      global: { plugins: [UI] },
+    });
+
+    const list = wrapper.get(".j3-ex-list");
+    const separators = wrapper.findAll('[role="separator"].j3-ex-resize');
+    expect(separators).toHaveLength(3);
+    expect(separators[0].attributes("tabindex")).toBe("0");
+
+    // Keyboard ArrowRight on separator 0 (Name|Date) narrows Date so Name grows right.
+    const dateBefore = Number(separators[0].attributes("aria-valuenow"));
+    await separators[0].trigger("keydown", { key: "ArrowRight" });
+    expect(list.element.getAttribute("style")).toContain("--_j3-ex-cols:");
+    expect(Number(separators[0].attributes("aria-valuenow"))).toBeLessThan(dateBefore);
+
+    // Home resets widths.
+    await separators[0].trigger("keydown", { key: "Home" });
+    expect(Number(separators[0].attributes("aria-valuenow"))).toBe(dateBefore);
+
+    // Non-primary button is ignored; primary pointer drag moves Date|Type boundary and Escape restores it.
+    const typeBefore = Number(separators[1].attributes("aria-valuenow"));
+    await separators[1].trigger("pointerdown", { button: 2, isPrimary: true, pointerId: 1, clientX: 200 });
+    expect(Number(separators[1].attributes("aria-valuenow"))).toBe(typeBefore);
+
+    await separators[1].trigger("pointerdown", { button: 0, isPrimary: true, pointerId: 7, clientX: 200 });
+    // Unrelated pointerId is ignored.
+    window.dispatchEvent(new PointerEvent("pointermove", { pointerId: 9, clientX: 260 }));
+    await wrapper.vm.$nextTick();
+    expect(Number(separators[1].attributes("aria-valuenow"))).toBe(typeBefore);
+
+    // Matching pointerId moves Date|Type right (Date grows, Type shrinks), then Escape reverts cleanly.
+    window.dispatchEvent(new PointerEvent("pointermove", { pointerId: 7, clientX: 230 }));
+    await wrapper.vm.$nextTick();
+    expect(Number(separators[0].attributes("aria-valuenow"))).toBeGreaterThan(dateBefore);
+    expect(Number(separators[1].attributes("aria-valuenow"))).toBeLessThan(typeBefore);
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    await wrapper.vm.$nextTick();
+    expect(Number(separators[0].attributes("aria-valuenow"))).toBe(dateBefore);
+    expect(Number(separators[1].attributes("aria-valuenow"))).toBe(typeBefore);
 
     wrapper.unmount();
   });

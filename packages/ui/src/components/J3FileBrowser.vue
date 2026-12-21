@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from "vue";
 import { useSelectable } from "../config";
 import {
   fileBrowserDefaults,
@@ -38,6 +38,8 @@ defineSlots<J3FileBrowserSlots>();
 
 const resolvedSelectable = useSelectable("content", () => props.selectable);
 const ratio = ref(30);
+const uid = useId();
+const panelId = `${uid}-panel`;
 
 type SortKey = "name" | "date" | "type" | "bytes";
 const COLS: readonly (readonly [SortKey, string])[] = [
@@ -46,6 +48,10 @@ const COLS: readonly (readonly [SortKey, string])[] = [
   ["type", "Type"],
   ["bytes", "Size"],
 ];
+
+const DEFAULT_COL_WIDTHS = [0, 140, 132, 76] as const;
+const MIN_COL_WIDTH = 64;
+const MIN_NAME_WIDTH = 96;
 
 const EX_GLYPHS: Record<string, string> = {
   back: "M13 8H3m4-4L3 8l4 4",
@@ -80,11 +86,22 @@ const NEW_MENU_ITEMS = toExplorerMenuItems(["Folder", "Text document", "Markdown
 const SORT_MENU_ITEMS = toExplorerMenuItems(COLS.map((c) => c[1]));
 const VIEW_MENU_ITEMS = toExplorerMenuItems(["Details", "List", "Large icons"]);
 
+const COLLATOR = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
+const MONTHS: Record<string, number> = {
+  jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6,
+  jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12,
+};
+const SIZE_UNITS: Record<string, number> = {
+  b: 1, kb: 1024, mb: 1024 ** 2, gb: 1024 ** 3, tb: 1024 ** 4,
+};
+
 const sortState = ref<{ key: SortKey; dir: 1 | -1 }>({ key: "date", dir: -1 });
 const closedGroups = ref<Set<string>>(new Set());
-const colWidths = ref<number[]>([0, 140, 132, 76]);
-const activeTab = ref(0);
-const activePlace = ref("Home");
+const colWidths = ref<number[]>([...DEFAULT_COL_WIDTHS]);
+const listEl = ref<HTMLElement | null>(null);
+const commandsEl = ref<HTMLElement | null>(null);
+const activeToolbarIdx = ref(0);
+const activeRowKey = ref<string | null>(null);
 
 function glyphPath(name: string | undefined): string {
   return EX_GLYPHS[name ?? "file"] ?? EX_GLYPHS.file;
@@ -96,6 +113,16 @@ function entryLabel(entry: J3FileBrowserPlace | J3FileBrowserTab | J3FileBrowser
 
 function rowKey(row: J3FileBrowserRow): string | number {
   return row.id ?? row.name;
+}
+
+function typedKey(value: string | number): string {
+  return typeof value === "number" ? `n:${value}` : `s:${value}`;
+}
+
+function tabIdentity(tab: J3FileBrowserTab, index: number): string {
+  if (typeof tab === "string") return `s:${tab}:${index}`;
+  if (tab.id !== undefined) return `id:${typedKey(tab.id)}`;
+  return `l:${tab.label}:${index}`;
 }
 
 function rowKindGlyph(kind: J3FileBrowserRow["kind"]): string {
@@ -114,38 +141,166 @@ const pathList = computed(() => props.path ?? []);
 const pinnedList = computed(() => props.pinned ?? []);
 const placesList = computed(() => props.places ?? []);
 
-const chosenRow = computed(() => rowsList.value.find((r) => rowKey(r) === props.selected));
+const tabEntries = computed(() =>
+  tabsList.value.map((tab, index) => ({
+    tab,
+    index,
+    id: tabIdentity(tab, index),
+    domId: `${uid}-tab-${index}`,
+    label: entryLabel(tab),
+    icon: typeof tab === "string" ? "folder" : (tab.icon || "folder"),
+  })),
+);
+
+const activeTabId = ref<string>(tabEntries.value[0]?.id ?? "");
+
+watch(
+  tabEntries,
+  (nextEntries, prevEntries) => {
+    if (!nextEntries.length) {
+      activeTabId.value = "";
+      return;
+    }
+    if (nextEntries.some((entry) => entry.id === activeTabId.value)) return;
+    const prevIdx = prevEntries?.findIndex((entry) => entry.id === activeTabId.value) ?? 0;
+    const fallbackIdx = Math.max(0, Math.min(prevIdx < 0 ? 0 : prevIdx, nextEntries.length - 1));
+    activeTabId.value = nextEntries[fallbackIdx].id;
+  },
+  { immediate: true },
+);
+
+const activeTabEntry = computed(() =>
+  tabEntries.value.find((entry) => entry.id === activeTabId.value) ?? tabEntries.value[0] ?? null,
+);
+
+const LOCATIONS = [
+  ["Home", "home"],
+  ["Gallery", "gallery"],
+] as const;
+
+function resolveInitialPlace(): string {
+  if (props.currentPlace !== undefined) return props.currentPlace;
+  if (!pathList.value.length) return "Home";
+  const last = entryLabel(pathList.value[pathList.value.length - 1]);
+  if (pathList.value.length === 1 && LOCATIONS.some(([name]) => name === last)) return last;
+  if (pinnedList.value.some((p) => entryLabel(p) === last)) return last;
+  return "";
+}
+
+const activePlace = ref<string>(resolveInitialPlace());
+
+watch(
+  () => props.currentPlace,
+  (next) => {
+    if (next !== undefined) activePlace.value = next;
+  },
+);
+
+watch(
+  () => props.path,
+  () => {
+    if (props.currentPlace === undefined) {
+      activePlace.value = resolveInitialPlace();
+    }
+  },
+);
+
+const canNavigateUp = computed(() => props.canUp ?? pathList.value.length > 1);
+
+function navDisabled(navName: "Back" | "Forward" | "Up" | "Refresh"): boolean {
+  if (navName === "Back") return !props.canBack;
+  if (navName === "Forward") return !props.canForward;
+  if (navName === "Up") return !canNavigateUp.value;
+  return false;
+}
+
+const chosenRow = computed(() => {
+  if (props.selected === undefined) return undefined;
+  const target = typedKey(props.selected);
+  return rowsList.value.find((r) => typedKey(rowKey(r)) === target);
+});
 
 const tabColumnsStyle = computed(() => ({
-  "--_j3-ex-tab-columns": tabsList.value.length
-    ? `repeat(${tabsList.value.length}, minmax(0, var(--_j3-ex-tab-track, 200px))) 24px`
+  "--_j3-ex-tab-columns": tabEntries.value.length
+    ? `repeat(${tabEntries.value.length}, minmax(0, var(--_j3-ex-tab-track, 200px))) 24px`
     : "24px",
 }));
 
 const gridColsStyle = computed(() => ({
-  "--_j3-ex-cols": `minmax(96px, 1fr) ${colWidths.value.slice(1).map((w) => `${w}px`).join(" ")}`,
+  "--_j3-ex-cols": `minmax(${MIN_NAME_WIDTH}px, 1fr) ${colWidths.value.slice(1).map((w) => `${w}px`).join(" ")}`,
 }));
+
+function parseSizeBytes(raw: string | undefined): number | null {
+  if (!raw) return null;
+  const match = raw.trim().match(/^(\d+(?:\.\d+)?)\s*(b|kb|mb|gb|tb)$/i);
+  if (!match) return null;
+  const value = Number.parseFloat(match[1]);
+  const unit = SIZE_UNITS[match[2].toLowerCase()];
+  return Number.isFinite(value) && unit ? value * unit : null;
+}
+
+function parseDisplayDate(raw: string | undefined): number | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  const short = trimmed.match(/^([a-z]{3})\s+(\d{1,2})(?:,?\s+(\d{1,2}):(\d{2}))?$/i);
+  if (short) {
+    const m = MONTHS[short[1].toLowerCase()];
+    if (!m) return null;
+    const d = Number.parseInt(short[2], 10);
+    const hh = short[3] ? Number.parseInt(short[3], 10) : 0;
+    const mm = short[4] ? Number.parseInt(short[4], 10) : 0;
+    return m * 100 + d + (hh * 100 + mm) / 10000;
+  }
+  const parsed = Date.parse(trimmed);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+function rowSortValue(r: J3FileBrowserRow, key: SortKey): string | number | null {
+  if (key === "name") return r.name || null;
+  if (key === "type") return r.type?.trim() ? r.type : null;
+  if (key === "bytes") {
+    if (typeof r.bytes === "number" && Number.isFinite(r.bytes) && (r.bytes > 0 || r.size)) return r.bytes;
+    return parseSizeBytes(r.size);
+  }
+  if (typeof r.time === "number" && Number.isFinite(r.time)) return r.time;
+  const parsedDate = parseDisplayDate(r.date);
+  if (parsedDate !== null) return parsedDate;
+  return r.date?.trim() ? r.date : null;
+}
 
 function compareRows(a: J3FileBrowserRow, b: J3FileBrowserRow): number {
   const k = sortState.value.key;
-  const val = (r: J3FileBrowserRow): string | number => {
-    if (k === "date" && r.time != null) return r.time;
-    const raw = r[k];
-    return raw ?? "";
-  };
-  const x = val(a);
-  const y = val(b);
-  const base = typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y));
+  const x = rowSortValue(a, k);
+  const y = rowSortValue(b, k);
+  const xMissing = x === null || x === "";
+  const yMissing = y === null || y === "";
+  if (xMissing && yMissing) return COLLATOR.compare(a.name, b.name);
+  if (xMissing) return 1;
+  if (yMissing) return -1;
+  let base: number;
+  if (typeof x === "number" && typeof y === "number") {
+    base = x - y;
+  } else {
+    base = COLLATOR.compare(String(x), String(y));
+  }
+  if (base === 0) return COLLATOR.compare(a.name, b.name);
   return base * sortState.value.dir;
 }
 
-const groupedRows = computed(() => {
-  const out: Array<{ name: string; rows: J3FileBrowserRow[] }> = [];
+interface RowGroup {
+  readonly key: string;
+  readonly name: string | null;
+  readonly rows: readonly J3FileBrowserRow[];
+}
+
+const groupedRows = computed<readonly RowGroup[]>(() => {
+  const out: Array<{ key: string; name: string | null; rows: J3FileBrowserRow[] }> = [];
   for (const r of rowsList.value) {
-    const groupName = r.group ?? "";
-    let group = out.find((g) => g.name === groupName);
+    const groupName = r.group && r.group.length > 0 ? r.group : null;
+    const groupKey = groupName === null ? "ungrouped:" : `group:${groupName}`;
+    let group = out.find((g) => g.key === groupKey);
     if (!group) {
-      group = { name: groupName, rows: [] };
+      group = { key: groupKey, name: groupName, rows: [] };
       out.push(group);
     }
     group.rows.push(r);
@@ -160,6 +315,53 @@ const groupedRows = computed(() => {
   }
   return out;
 });
+
+type VisibleEntry =
+  | { readonly kind: "group"; readonly key: string; readonly name: string; readonly rowIndex: number }
+  | { readonly kind: "item"; readonly key: string; readonly row: J3FileBrowserRow; readonly rowIndex: number };
+
+const visibleEntries = computed<readonly VisibleEntry[]>(() => {
+  const out: VisibleEntry[] = [];
+  let rowIndex = 2; // Row 1 is the column header row.
+  for (const group of groupedRows.value) {
+    if (group.name !== null) {
+      out.push({ kind: "group", key: group.key, name: group.name, rowIndex: rowIndex++ });
+    }
+    if (group.name === null || !closedGroups.value.has(group.name)) {
+      for (const row of group.rows) {
+        out.push({ kind: "item", key: typedKey(rowKey(row)), row, rowIndex: rowIndex++ });
+      }
+    }
+  }
+  return out;
+});
+
+const visibleDataRows = computed(() =>
+  visibleEntries.value.filter((entry): entry is Extract<VisibleEntry, { kind: "item" }> => entry.kind === "item"),
+);
+
+const totalAriaRowCount = computed(() => 1 + visibleEntries.value.length);
+
+watch(
+  [visibleDataRows, () => props.selected],
+  () => {
+    const items = visibleDataRows.value;
+    if (!items.length) {
+      activeRowKey.value = null;
+      return;
+    }
+    if (props.selected !== undefined) {
+      const selKey = typedKey(props.selected);
+      if (items.some((entry) => entry.key === selKey)) {
+        activeRowKey.value = selKey;
+        return;
+      }
+    }
+    if (activeRowKey.value && items.some((entry) => entry.key === activeRowKey.value)) return;
+    activeRowKey.value = items[0].key;
+  },
+  { immediate: true },
+);
 
 function sortBy(key: SortKey): void {
   if (sortState.value.key === key) {
@@ -177,25 +379,39 @@ function toggleGroup(name: string): void {
 }
 
 function pickRow(row: J3FileBrowserRow): void {
-  emit("update:selected", rowKey(row));
+  const key = rowKey(row);
+  activeRowKey.value = typedKey(key);
+  emit("update:selected", key);
 }
 
 function onRowKeydown(event: KeyboardEvent, row: J3FileBrowserRow): void {
-  if (event.key === "Enter" || event.key === " ") {
+  if (event.key === " ") {
     event.preventDefault();
     pickRow(row);
     return;
   }
-  if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    pickRow(row);
+    emit("open", row);
+    return;
+  }
+  if (event.key === "ArrowDown" || event.key === "ArrowUp" || event.key === "Home" || event.key === "End") {
     const current = event.currentTarget as HTMLElement | null;
     const container = current?.closest(".j3-ex-list");
     if (!container || !current) return;
     const all = Array.from(container.querySelectorAll<HTMLElement>(".j3-ex-row"));
     const idx = all.indexOf(current);
     if (idx < 0) return;
-    const nextIdx = event.key === "ArrowDown" ? Math.min(all.length - 1, idx + 1) : Math.max(0, idx - 1);
+    let nextIdx = idx;
+    if (event.key === "ArrowDown") nextIdx = Math.min(all.length - 1, idx + 1);
+    else if (event.key === "ArrowUp") nextIdx = Math.max(0, idx - 1);
+    else if (event.key === "Home") nextIdx = 0;
+    else if (event.key === "End") nextIdx = all.length - 1;
     if (nextIdx !== idx) {
       event.preventDefault();
+      const targetRow = visibleDataRows.value[nextIdx];
+      if (targetRow) activeRowKey.value = targetRow.key;
       all[nextIdx].focus();
     }
   }
@@ -212,14 +428,50 @@ function onExplorerKeydown(event: KeyboardEvent): void {
   ) {
     return;
   }
-  if (pathList.value.length > 0) {
+  if (canNavigateUp.value) {
     event.preventDefault();
+    if (props.currentPlace === undefined) activePlace.value = "";
     emit("navigate", "Up");
   }
 }
 
+function onNavButtonClick(navName: "Back" | "Forward" | "Up" | "Refresh"): void {
+  if (navDisabled(navName)) return;
+  if (props.currentPlace === undefined && navName !== "Refresh") activePlace.value = "";
+  emit("navigate", navName);
+}
+
+function onBreadcrumbClick(seg: J3FileBrowserPathSegment): void {
+  if (props.currentPlace === undefined) {
+    const lbl = entryLabel(seg);
+    activePlace.value = LOCATIONS.some(([name]) => name === lbl) ? lbl : "";
+  }
+  emit("navigate", seg);
+}
+
+function onLocationClick(locName: string): void {
+  activePlace.value = locName;
+  emit("place", locName);
+}
+
+function onPinnedClick(pin: J3FileBrowserPlace): void {
+  if (props.currentPlace === undefined) activePlace.value = "";
+  emit("place", pin);
+}
+
+function onTabSelect(entry: (typeof tabEntries.value)[number]): void {
+  activeTabId.value = entry.id;
+  emit("tab", entry.tab);
+}
+
+function onTabClose(entry: (typeof tabEntries.value)[number]): void {
+  emit("close-tab", entry.tab);
+  emit("command", `Close tab: ${entry.label}`);
+}
+
 function onTabKeydown(event: KeyboardEvent, index: number): void {
-  const count = tabsList.value.length;
+  const entries = tabEntries.value;
+  const count = entries.length;
   if (count <= 1) return;
   let next = -1;
   if (event.key === "ArrowRight") next = (index + 1) % count;
@@ -228,12 +480,77 @@ function onTabKeydown(event: KeyboardEvent, index: number): void {
   else if (event.key === "End") next = count - 1;
   if (next < 0) return;
   event.preventDefault();
-  activeTab.value = next;
-  emit("tab", tabsList.value[next]);
+  const target = entries[next];
+  activeTabId.value = target.id;
+  emit("tab", target.tab);
   const tablist = (event.currentTarget as HTMLElement | null)?.closest('[role="tablist"]');
   const tabs = tablist?.querySelectorAll<HTMLElement>('[role="tab"]');
   tabs?.[next]?.focus();
 }
+
+function toolbarButtons(): HTMLButtonElement[] {
+  const root = commandsEl.value;
+  if (!root) return [];
+  return Array.from(root.querySelectorAll<HTMLButtonElement>("button:not(:disabled)")).filter(
+    (btn) => !btn.closest(".j3-popover-panel"),
+  );
+}
+
+function syncToolbarTabindex(): void {
+  const buttons = toolbarButtons();
+  if (!buttons.length) return;
+  const clamped = Math.max(0, Math.min(activeToolbarIdx.value, buttons.length - 1));
+  activeToolbarIdx.value = clamped;
+  buttons.forEach((btn, i) => {
+    btn.tabIndex = i === clamped ? 0 : -1;
+  });
+}
+
+function onToolbarFocusin(event: FocusEvent): void {
+  const target = (event.target as HTMLElement | null)?.closest<HTMLButtonElement>("button");
+  if (!target || target.closest(".j3-popover-panel")) return;
+  const buttons = toolbarButtons();
+  const idx = buttons.indexOf(target);
+  if (idx >= 0) {
+    activeToolbarIdx.value = idx;
+    buttons.forEach((btn, i) => {
+      btn.tabIndex = i === idx ? 0 : -1;
+    });
+  }
+}
+
+function onToolbarKeydown(event: KeyboardEvent): void {
+  const target = event.target as HTMLElement | null;
+  if (!target || target.closest(".j3-popover-panel")) return;
+  if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(event.key)) return;
+  const buttons = toolbarButtons();
+  if (!buttons.length) return;
+  const btn = target.closest<HTMLButtonElement>("button");
+  const idx = btn ? buttons.indexOf(btn) : activeToolbarIdx.value;
+  if (idx < 0) return;
+  let next = idx;
+  if (event.key === "ArrowRight") next = (idx + 1) % buttons.length;
+  else if (event.key === "ArrowLeft") next = (idx - 1 + buttons.length) % buttons.length;
+  else if (event.key === "Home") next = 0;
+  else if (event.key === "End") next = buttons.length - 1;
+  event.preventDefault();
+  activeToolbarIdx.value = next;
+  buttons.forEach((el, i) => {
+    el.tabIndex = i === next ? 0 : -1;
+  });
+  buttons[next].focus();
+}
+
+onMounted(() => {
+  if (props.explorer) syncToolbarTabindex();
+});
+
+watch(
+  [() => props.explorer, chosenRow, () => props.clipboard],
+  () => {
+    if (props.explorer) void nextTick(syncToolbarTabindex);
+  },
+);
 
 function onSelectNew(item: J3MenuItem): void {
   emit("command", `New ${item.label}`);
@@ -248,9 +565,61 @@ function onSelectView(item: J3MenuItem): void {
   emit("command", `View ${item.label}`);
 }
 
+function colMaxWidth(boundaryIndex: number): number {
+  const containerWidth = listEl.value?.clientWidth || 640;
+  const w = colWidths.value;
+  if (boundaryIndex === 0) {
+    return Math.max(MIN_COL_WIDTH, Math.round(containerWidth - MIN_NAME_WIDTH - w[2] - w[3] - 20));
+  }
+  if (boundaryIndex === 1) {
+    return Math.max(MIN_COL_WIDTH, w[1] + w[2] - MIN_COL_WIDTH);
+  }
+  return Math.max(MIN_COL_WIDTH, w[2] + w[3] - MIN_COL_WIDTH);
+}
+
+/**
+ * Adjusts column widths so the visible boundary at the right edge of column `boundaryIndex`
+ * moves by `delta` pixels (positive = right), keeping trailing columns reachable inside the grid.
+ */
+function adjustColumnBoundary(boundaryIndex: number, delta: number, baseWidths: readonly number[]): number[] {
+  const next = baseWidths.slice();
+  const containerWidth = listEl.value?.clientWidth || 640;
+  if (boundaryIndex === 0) {
+    // Boundary between Name (1fr) and Date (col 1): moving right widens Name and narrows Date.
+    const maxW1 = Math.max(MIN_COL_WIDTH, containerWidth - MIN_NAME_WIDTH - baseWidths[2] - baseWidths[3] - 20);
+    next[1] = Math.round(Math.min(maxW1, Math.max(MIN_COL_WIDTH, baseWidths[1] - delta)));
+  } else if (boundaryIndex === 1) {
+    // Boundary between Date (col 1) and Type (col 2): conserve combined width so Size never overflows.
+    const clampedDelta = Math.max(MIN_COL_WIDTH - baseWidths[1], Math.min(baseWidths[2] - MIN_COL_WIDTH, delta));
+    next[1] = Math.round(baseWidths[1] + clampedDelta);
+    next[2] = Math.round(baseWidths[2] - clampedDelta);
+  } else if (boundaryIndex === 2) {
+    // Boundary between Type (col 2) and Size (col 3): conserve combined width so Size stays reachable.
+    const clampedDelta = Math.max(MIN_COL_WIDTH - baseWidths[2], Math.min(baseWidths[3] - MIN_COL_WIDTH, delta));
+    next[2] = Math.round(baseWidths[2] + clampedDelta);
+    next[3] = Math.round(baseWidths[3] - clampedDelta);
+  }
+  return next;
+}
+
+function onResizeKeydown(boundaryIndex: number, event: KeyboardEvent): void {
+  const step = event.shiftKey ? 24 : 8;
+  if (event.key === "ArrowRight") {
+    event.preventDefault();
+    colWidths.value = adjustColumnBoundary(boundaryIndex, step, colWidths.value);
+  } else if (event.key === "ArrowLeft") {
+    event.preventDefault();
+    colWidths.value = adjustColumnBoundary(boundaryIndex, -step, colWidths.value);
+  } else if (event.key === "Home") {
+    event.preventDefault();
+    colWidths.value = [...DEFAULT_COL_WIDTHS];
+  }
+}
+
 let activeDragCleanup: (() => void) | null = null;
 
-function startColumnResize(colIndex: number, event: PointerEvent): void {
+function startColumnResize(boundaryIndex: number, event: PointerEvent): void {
+  if (event.isPrimary === false || event.button !== 0) return;
   event.stopPropagation();
   activeDragCleanup?.();
   const handle = event.currentTarget as HTMLElement | null;
@@ -260,9 +629,21 @@ function startColumnResize(colIndex: number, event: PointerEvent): void {
   handle?.setPointerCapture?.(pointerId);
 
   const onMove = (moveEvent: PointerEvent) => {
-    const next = before.slice();
-    next[colIndex] = Math.max(64, before[colIndex] + moveEvent.clientX - startX);
-    colWidths.value = next;
+    if (moveEvent.pointerId !== pointerId) return;
+    colWidths.value = adjustColumnBoundary(boundaryIndex, moveEvent.clientX - startX, before);
+  };
+  const onUp = (upEvent: PointerEvent) => {
+    if (upEvent.pointerId !== pointerId) return;
+    cleanup();
+  };
+  const onCancel = (cancelEvent: PointerEvent) => {
+    if (cancelEvent.pointerId !== pointerId) return;
+    colWidths.value = before;
+    cleanup();
+  };
+  const onLostCapture = (lostEvent: PointerEvent) => {
+    if (lostEvent.pointerId !== pointerId) return;
+    cleanup();
   };
   const onKey = (keyEvent: KeyboardEvent) => {
     if (keyEvent.key === "Escape") {
@@ -272,30 +653,37 @@ function startColumnResize(colIndex: number, event: PointerEvent): void {
   };
   const cleanup = () => {
     window.removeEventListener("pointermove", onMove);
-    window.removeEventListener("pointerup", cleanup);
+    window.removeEventListener("pointerup", onUp);
     window.removeEventListener("pointercancel", onCancel);
     window.removeEventListener("keydown", onKey);
-    handle?.releasePointerCapture?.(pointerId);
+    handle?.removeEventListener("lostpointercapture", onLostCapture);
+    if (handle?.hasPointerCapture?.(pointerId)) {
+      handle.releasePointerCapture(pointerId);
+    }
     activeDragCleanup = null;
-  };
-  const onCancel = () => {
-    colWidths.value = before;
-    cleanup();
   };
 
   window.addEventListener("pointermove", onMove);
-  window.addEventListener("pointerup", cleanup);
+  window.addEventListener("pointerup", onUp);
   window.addEventListener("pointercancel", onCancel);
   window.addEventListener("keydown", onKey);
+  handle?.addEventListener("lostpointercapture", onLostCapture);
   activeDragCleanup = cleanup;
 }
+
+watch(
+  () => props.explorer,
+  (isExplorer) => {
+    if (!isExplorer) activeDragCleanup?.();
+  },
+);
 
 onBeforeUnmount(() => {
   activeDragCleanup?.();
 });
 
 function onTreeModelUpdate(value: string | number): void {
-  activePlace.value = "";
+  if (props.currentPlace === undefined) activePlace.value = "";
   emit("update:modelValue", value);
 }
 
@@ -308,11 +696,6 @@ const NAV_BUTTONS = [
   ["Forward", "forward"],
   ["Up", "up"],
   ["Refresh", "refresh"],
-] as const;
-
-const LOCATIONS = [
-  ["Home", "home"],
-  ["Gallery", "gallery"],
 ] as const;
 </script>
 
@@ -331,24 +714,32 @@ const LOCATIONS = [
       :style="tabColumnsStyle"
     >
       <div
-        v-for="(t, i) in tabsList"
-        :key="typeof t === 'string' ? `${i}:${t}` : `${i}:${t.id ?? t.label}`"
-        class="j3-ex-tab"
-        role="tab"
-        :aria-selected="activeTab === i ? 'true' : 'false'"
-        :tabindex="activeTab === i ? 0 : -1"
-        @click="activeTab = i; emit('tab', t)"
-        @keydown="onTabKeydown($event, i)"
+        v-for="(entry, i) in tabEntries"
+        :key="entry.id"
+        role="presentation"
+        :class="['j3-ex-tab-item', { 'j3-ex-tab-item--active': activeTabEntry?.id === entry.id }]"
       >
-        <svg class="j3-ex-glyph j3-ex-tab-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-          <path :d="glyphPath(typeof t === 'string' ? 'folder' : (t.icon || 'folder'))" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-        <span class="j3-ex-ellipsis">{{ entryLabel(t) }}</span>
+        <button
+          :id="entry.domId"
+          type="button"
+          class="j3-ex-tab"
+          role="tab"
+          :aria-selected="activeTabEntry?.id === entry.id ? 'true' : 'false'"
+          :aria-controls="panelId"
+          :tabindex="activeTabEntry?.id === entry.id ? 0 : -1"
+          @click="onTabSelect(entry)"
+          @keydown="onTabKeydown($event, i)"
+        >
+          <svg class="j3-ex-glyph j3-ex-tab-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+            <path :d="glyphPath(entry.icon)" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span class="j3-ex-ellipsis">{{ entry.label }}</span>
+        </button>
         <button
           type="button"
           class="j3-ex-close"
-          :aria-label="`Close ${entryLabel(t)}`"
-          @click.stop="emit('command', 'Close tab')"
+          :aria-label="`Close ${entry.label}`"
+          @click="onTabClose(entry)"
         >
           <svg class="j3-ex-glyph" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
             <path :d="glyphPath('close')" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
@@ -378,8 +769,8 @@ const LOCATIONS = [
           type="button"
           class="j3-ex-cmd"
           :aria-label="navName"
-          :disabled="navName === 'Forward'"
-          @click="emit('navigate', navName)"
+          :disabled="navDisabled(navName)"
+          @click="onNavButtonClick(navName)"
         >
           <svg class="j3-ex-glyph" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
             <path :d="glyphPath(navGlyph)" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
@@ -398,7 +789,7 @@ const LOCATIONS = [
             type="button"
             class="j3-ex-crumb-btn"
             :aria-current="i === pathList.length - 1 ? 'location' : undefined"
-            @click="emit('navigate', seg)"
+            @click="onBreadcrumbClick(seg)"
           >{{ entryLabel(seg) }}</button>
         </template>
         <svg class="j3-ex-glyph j3-ex-crumb-sep" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
@@ -408,8 +799,15 @@ const LOCATIONS = [
     </div>
 
     <J3ScrollArea horizontal label="Commands" class="j3-ex-strip">
-      <div class="j3-ex-commands" role="toolbar" aria-label="Commands">
-        <J3Menu class="j3-ex-menu" label="New" :items="NEW_MENU_ITEMS" @select="onSelectNew" />
+      <div
+        ref="commandsEl"
+        class="j3-ex-commands"
+        role="toolbar"
+        aria-label="Commands"
+        @focusin="onToolbarFocusin"
+        @keydown="onToolbarKeydown"
+      >
+        <J3Menu class="j3-ex-menu" variant="tertiary" label="New" :items="NEW_MENU_ITEMS" @select="onSelectNew" />
         <span class="j3-ex-sep" aria-hidden="true" />
         <J3Tooltip text="Cut" class="j3-ex-tip">
           <button type="button" class="j3-ex-cmd" aria-label="Cut" :disabled="!chosenRow" @click="emit('command', 'Cut')">
@@ -454,8 +852,8 @@ const LOCATIONS = [
           </button>
         </J3Tooltip>
         <span class="j3-ex-sep" aria-hidden="true" />
-        <J3Menu class="j3-ex-menu" label="Sort" :items="SORT_MENU_ITEMS" @select="onSelectSort" />
-        <J3Menu class="j3-ex-menu" label="View" :items="VIEW_MENU_ITEMS" @select="onSelectView" />
+        <J3Menu class="j3-ex-menu" variant="tertiary" label="Sort" :items="SORT_MENU_ITEMS" @select="onSelectSort" />
+        <J3Menu class="j3-ex-menu" variant="tertiary" label="View" :items="VIEW_MENU_ITEMS" @select="onSelectView" />
         <span class="j3-ex-sep" aria-hidden="true" />
         <J3Tooltip text="More" class="j3-ex-tip">
           <button type="button" class="j3-ex-cmd" aria-label="More" @click="emit('command', 'More')">
@@ -467,7 +865,12 @@ const LOCATIONS = [
       </div>
     </J3ScrollArea>
 
-    <div class="j3-ex-body">
+    <div
+      :id="panelId"
+      class="j3-ex-body"
+      :role="activeTabEntry ? 'tabpanel' : undefined"
+      :aria-labelledby="activeTabEntry ? activeTabEntry.domId : undefined"
+    >
       <nav class="j3-ex-pane" aria-label="Navigation">
         <J3ScrollArea label="Navigation pane">
           <strong class="j3-ex-tree-level">Locations</strong>
@@ -477,7 +880,7 @@ const LOCATIONS = [
             type="button"
             class="j3-ex-place"
             :aria-current="activePlace === locName ? 'page' : undefined"
-            @click="activePlace = locName; emit('place', locName)"
+            @click="onLocationClick(locName)"
           >
             <svg class="j3-ex-glyph" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
               <path :d="glyphPath(locGlyph)" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
@@ -502,7 +905,8 @@ const LOCATIONS = [
               :key="`${i}:${entryLabel(pin)}`"
               type="button"
               class="j3-ex-place j3-ex-place--pinned"
-              @click="emit('place', pin)"
+              :aria-current="activePlace === entryLabel(pin) ? 'page' : undefined"
+              @click="onPinnedClick(pin)"
             >
               <svg class="j3-ex-glyph" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
                 <path :d="glyphPath(typeof pin === 'string' ? 'folder' : (pin.icon || 'folder'))" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
@@ -517,90 +921,111 @@ const LOCATIONS = [
       </nav>
 
       <div
+        ref="listEl"
         class="j3-ex-list"
         role="grid"
         aria-label="Items"
-        :aria-rowcount="rowsList.length + 1"
+        :aria-rowcount="totalAriaRowCount"
         :style="gridColsStyle"
       >
-        <div class="j3-ex-head" role="row">
-          <div
-            v-for="([colKey, colTitle], i) in COLS"
-            :key="colKey"
-            role="columnheader"
-            :aria-sort="sortState.key === colKey ? (sortState.dir > 0 ? 'ascending' : 'descending') : 'none'"
-          >
-            <button
-              type="button"
-              :class="['j3-ex-sort', { 'j3-ex-sort--num': colKey === 'bytes' }]"
-              @click="sortBy(colKey)"
+        <div role="rowgroup">
+          <div class="j3-ex-head" role="row" aria-rowindex="1">
+            <div
+              v-for="([colKey, colTitle], i) in COLS"
+              :key="colKey"
+              role="columnheader"
+              :aria-sort="sortState.key === colKey ? (sortState.dir > 0 ? 'ascending' : 'descending') : 'none'"
             >
-              <span>{{ colTitle }}</span>
-              <svg
-                v-if="sortState.key === colKey"
-                class="j3-ex-glyph j3-ex-sort-mark"
-                viewBox="0 0 16 16"
-                width="16"
-                height="16"
-                aria-hidden="true"
+              <button
+                type="button"
+                :class="['j3-ex-sort', { 'j3-ex-sort--num': colKey === 'bytes' }]"
+                @click="sortBy(colKey)"
               >
-                <path :d="glyphPath(sortState.dir > 0 ? 'upSmall' : 'down')" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </button>
-            <span
-              v-if="i < 3"
-              class="j3-ex-resize"
-              role="separator"
-              aria-orientation="vertical"
-              :aria-label="`Resize ${COLS[i + 1][1]}`"
-              @pointerdown="startColumnResize(i + 1, $event)"
-            />
+                <span>{{ colTitle }}</span>
+                <svg
+                  v-if="sortState.key === colKey"
+                  class="j3-ex-glyph j3-ex-sort-mark"
+                  viewBox="0 0 16 16"
+                  width="16"
+                  height="16"
+                  aria-hidden="true"
+                >
+                  <path :d="glyphPath(sortState.dir > 0 ? 'upSmall' : 'down')" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+              <span
+                v-if="i < 3"
+                class="j3-ex-resize"
+                role="separator"
+                tabindex="0"
+                aria-orientation="vertical"
+                :aria-valuemin="MIN_COL_WIDTH"
+                :aria-valuemax="colMaxWidth(i)"
+                :aria-valuenow="colWidths[i + 1]"
+                :aria-label="`Resize ${COLS[i][1]} and ${COLS[i + 1][1]} columns`"
+                @pointerdown="startColumnResize(i, $event)"
+                @keydown="onResizeKeydown(i, $event)"
+              />
+            </div>
           </div>
         </div>
 
-        <J3ScrollArea label="Items list" class="j3-ex-rows">
-          <J3EmptyState v-if="!rowsList.length" title="Folder is empty" />
-          <template v-else v-for="group in groupedRows" :key="group.name || '__ungrouped'">
-            <button
-              v-if="group.name"
-              type="button"
-              class="j3-ex-group"
-              :aria-expanded="closedGroups.has(group.name) ? 'false' : 'true'"
-              @click="toggleGroup(group.name)"
-            >
-              <i class="j3-ex-triangle" aria-hidden="true" />
-              <span>{{ group.name }}</span>
-            </button>
-            <template v-if="!closedGroups.has(group.name)">
+        <J3ScrollArea class="j3-ex-rows">
+          <div role="rowgroup" class="j3-ex-rowgroup">
+            <div v-if="!rowsList.length" role="row" aria-rowindex="2">
+              <div role="gridcell" aria-colspan="4">
+                <J3EmptyState title="Folder is empty" />
+              </div>
+            </div>
+            <template v-else v-for="entry in visibleEntries" :key="entry.key">
               <div
-                v-for="r in group.rows"
-                :key="String(rowKey(r))"
+                v-if="entry.kind === 'group'"
+                class="j3-ex-group-row"
+                role="row"
+                :aria-rowindex="entry.rowIndex"
+              >
+                <div role="rowheader" aria-colspan="4">
+                  <button
+                    type="button"
+                    class="j3-ex-group"
+                    :aria-expanded="closedGroups.has(entry.name) ? 'false' : 'true'"
+                    @click="toggleGroup(entry.name)"
+                  >
+                    <i class="j3-ex-triangle" aria-hidden="true" />
+                    <span>{{ entry.name }}</span>
+                  </button>
+                </div>
+              </div>
+              <div
+                v-else
                 class="j3-ex-row"
                 role="row"
-                tabindex="0"
-                :aria-selected="selected === rowKey(r) ? 'true' : 'false'"
-                @click="pickRow(r)"
-                @dblclick="emit('open', r)"
-                @keydown="onRowKeydown($event, r)"
+                :aria-rowindex="entry.rowIndex"
+                :tabindex="activeRowKey === entry.key ? 0 : -1"
+                :aria-selected="selected !== undefined && typedKey(selected) === entry.key ? 'true' : 'false'"
+                @focus="activeRowKey = entry.key"
+                @click="pickRow(entry.row)"
+                @dblclick="emit('open', entry.row)"
+                @keydown="onRowKeydown($event, entry.row)"
               >
                 <span role="gridcell" class="j3-ex-cell-name">
                   <svg
-                    :class="['j3-ex-glyph', 'j3-ex-kind', `j3-ex-kind--${r.kind || 'file'}`]"
+                    :class="['j3-ex-glyph', 'j3-ex-kind', `j3-ex-kind--${entry.row.kind || 'file'}`]"
                     viewBox="0 0 16 16"
                     width="16"
                     height="16"
                     aria-hidden="true"
                   >
-                    <path :d="glyphPath(rowKindGlyph(r.kind))" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+                    <path :d="glyphPath(rowKindGlyph(entry.row.kind))" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
                   </svg>
-                  <span class="j3-ex-ellipsis">{{ r.name }}</span>
+                  <span class="j3-ex-ellipsis">{{ entry.row.name }}</span>
                 </span>
-                <span role="gridcell" class="j3-ex-ellipsis">{{ r.date || "" }}</span>
-                <span role="gridcell" class="j3-ex-ellipsis">{{ r.type || "" }}</span>
-                <span role="gridcell" class="j3-ex-cell-num j3-ex-ellipsis">{{ r.size || "" }}</span>
+                <span role="gridcell" class="j3-ex-ellipsis">{{ entry.row.date || "" }}</span>
+                <span role="gridcell" class="j3-ex-ellipsis">{{ entry.row.type || "" }}</span>
+                <span role="gridcell" class="j3-ex-cell-num j3-ex-ellipsis">{{ entry.row.size || "" }}</span>
               </div>
             </template>
-          </template>
+          </div>
         </J3ScrollArea>
       </div>
     </div>

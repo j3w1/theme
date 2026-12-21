@@ -62,6 +62,14 @@ export interface J3FileBrowserProps {
   total?: number;
   /** Enables the Paste command in explorer mode when true. */
   clipboard?: boolean;
+  /** Enables the Back button in explorer mode (default true). */
+  canBack?: boolean;
+  /** Enables the Forward button in explorer mode (default false). */
+  canForward?: boolean;
+  /** Overrides Up and Backspace parent-navigation availability in explorer mode (defaults to path.length > 1). */
+  canUp?: boolean;
+  /** Active sidebar location label in explorer mode (for example "Home" or "Gallery"). */
+  currentPlace?: string;
   /** Stacks the classic tree and detail panes vertically on narrow viewports (default true). */
   stack?: boolean;
   /** Controls text selection (content defaults to on). */
@@ -73,7 +81,7 @@ export interface J3FileBrowserEvents {
   "update:modelValue": [value: string | number];
   /** Emitted when expanded tree branches change. */
   "update:expanded": [keys: Array<string | number>];
-  /** Emitted when a tree node is activated or an explorer row is double-clicked. */
+  /** Emitted when a tree node is activated or an explorer row is opened via Enter or double-click. */
   open: [item: J3TreeItem | J3FileBrowserRow];
   /** Emitted when a pinned place or explorer location is chosen. */
   place: [place: J3FileBrowserPlace];
@@ -85,6 +93,8 @@ export interface J3FileBrowserEvents {
   navigate: [target: J3FileBrowserPathSegment];
   /** Emitted when an explorer window tab is selected. */
   tab: [tab: J3FileBrowserTab];
+  /** Emitted with the target tab when its Close button is activated in explorer mode. */
+  "close-tab": [tab: J3FileBrowserTab];
 }
 
 export interface J3FileBrowserSlots {
@@ -109,6 +119,10 @@ export const fileBrowserDefaults = {
   pinned: undefined,
   total: undefined,
   clipboard: false,
+  canBack: true,
+  canForward: false,
+  canUp: undefined,
+  currentPlace: undefined,
   stack: true,
   selectable: undefined,
 } as const satisfies Partial<J3FileBrowserProps>;
@@ -129,6 +143,10 @@ export const fileBrowserMetadata = {
     pinned: { required: false, type: "readonly J3FileBrowserPlace[]" },
     total: { required: false, type: "number" },
     clipboard: { required: false, type: "boolean", default: fileBrowserDefaults.clipboard },
+    canBack: { required: false, type: "boolean", default: fileBrowserDefaults.canBack },
+    canForward: { required: false, type: "boolean", default: fileBrowserDefaults.canForward },
+    canUp: { required: false, type: "boolean" },
+    currentPlace: { required: false, type: "string" },
     stack: { required: false, type: "boolean", default: fileBrowserDefaults.stack },
     selectable: { required: false, type: 'boolean | "all"' },
   },
@@ -145,6 +163,7 @@ export const fileBrowserMetadata = {
     command: { payload: ["name: string"] },
     navigate: { payload: ["target: J3FileBrowserPathSegment"] },
     tab: { payload: ["tab: J3FileBrowserTab"] },
+    "close-tab": { payload: ["tab: J3FileBrowserTab"] },
   },
   methods: {},
 } satisfies ComponentMetadata<J3FileBrowserProps, J3FileBrowserSlots, J3FileBrowserEvents>;

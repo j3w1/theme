@@ -1,9 +1,14 @@
 import { createApp, h, ref } from "vue";
-import UI, { J3EmptyState, J3FileBrowser, J3Provider, type J3FileBrowserRow } from "../../src/index";
+import UI, { J3EmptyState, J3FileBrowser, J3Provider, type J3FileBrowserRow, type J3FileBrowserTab } from "../../src/index";
 
 const selectedId = ref<string | number>("release-notes.md");
 const navLog = ref<string[]>([]);
 const cmdLog = ref<string[]>([]);
+const openLog = ref<string[]>([]);
+const tabs = ref<J3FileBrowserTab[]>([
+  { id: "downloads", label: "Downloads", icon: "download" },
+  { id: "docs", label: "Docs", icon: "folder" },
+]);
 
 const rows: J3FileBrowserRow[] = [
   { id: "release-notes.md", name: "release-notes.md", date: "Dec 12, 06:55", time: 1212.0655, type: "MD File", size: "341 KB", bytes: 349184, group: "Today", kind: "file" },
@@ -21,6 +26,7 @@ createApp(() =>
     h("div", { style: "display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0" }, [
       h("output", { id: "fb-nav-log" }, () => JSON.stringify(navLog.value)),
       h("output", { id: "fb-cmd-log" }, () => JSON.stringify(cmdLog.value)),
+      h("output", { id: "fb-open-log" }, () => JSON.stringify(openLog.value)),
       h(
         J3FileBrowser,
         {
@@ -45,7 +51,7 @@ createApp(() =>
       h(J3FileBrowser, {
         id: "fb-explorer",
         explorer: true,
-        tabs: [{ label: "Downloads", icon: "download" }],
+        tabs: tabs.value,
         path: ["Home", "Downloads"],
         items: [{ id: "personal", label: "Personal", children: [{ id: "docs", label: "Documents" }] }],
         expanded: ["personal"],
@@ -62,7 +68,27 @@ createApp(() =>
         onCommand: (name: string) => {
           cmdLog.value = [...cmdLog.value, name];
         },
+        onOpen: (row) => {
+          const text = typeof row === "object" && row !== null ? ("name" in row ? row.name : row.label) : row;
+          openLog.value = [...openLog.value, String(text ?? "")];
+        },
+        "onClose-tab": (closed: J3FileBrowserTab) => {
+          const closedId = typeof closed === "string" ? closed : (closed.id ?? closed.label);
+          if (tabs.value.length > 1) {
+            tabs.value = tabs.value.filter((t) => (typeof t === "string" ? t : (t.id ?? t.label)) !== closedId);
+          }
+        },
       }),
+      h("div", { style: "width: min(640px, 100%)" }, [
+        h(J3FileBrowser, {
+          id: "fb-explorer-medium",
+          explorer: true,
+          tabs: [{ label: "Downloads", icon: "download" }],
+          path: ["Downloads"],
+          rows,
+          selected: "release-notes.md",
+        }),
+      ]),
       h("div", { style: "width: min(460px, 100%)" }, [
         h(J3FileBrowser, {
           id: "fb-explorer-narrow",

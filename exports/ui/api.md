@@ -1702,6 +1702,10 @@ Import from `@j3w1/ui`.
 | `pinned` | `readonly J3FileBrowserPlace[]` | No | — |
 | `total` | `number` | No | — |
 | `clipboard` | `boolean` | No | `false` |
+| `canBack` | `boolean` | No | `true` |
+| `canForward` | `boolean` | No | `false` |
+| `canUp` | `boolean` | No | — |
+| `currentPlace` | `string` | No | — |
 | `stack` | `boolean` | No | `true` |
 | `selectable` | `boolean \| "all"` | No | — |
 
@@ -1720,6 +1724,7 @@ Import from `@j3w1/ui`.
 | `command` | `name: string` |
 | `navigate` | `target: J3FileBrowserPathSegment` |
 | `tab` | `tab: J3FileBrowserTab` |
+| `close-tab` | `tab: J3FileBrowserTab` |
 
 ## J3Code
 

@@ -8475,11 +8475,11 @@ Folders and pins sit in separate groups. Long names wrap instead of losing the e
 
 ## Keyboard
 
-In classic mode, Tab moves through any pinned place buttons, the J3Tree folder stop (arrow keys navigate and expand/collapse branches, Enter opens), and the J3Splitter divider. In explorer mode, Tab moves through window tabs (ArrowLeft/ArrowRight switch tabs), Back/Forward/Up/Refresh buttons, clickable breadcrumb segments, command bar menus and actions, navigation pane places and folders, sortable column headers, collapsible date groups, and file rows (ArrowUp/ArrowDown move between rows, Enter/Space select, double-click opens); pressing Backspace navigates up to the parent folder.
+In classic mode, Tab moves through any pinned place buttons, the J3Tree folder stop (arrow keys navigate and expand/collapse branches, Enter opens), and the J3Splitter divider. In explorer mode, Tab moves through window tabs (ArrowLeft/ArrowRight/Home/End switch tabs; Close buttons sit beside each tab outside role tab), Back/Forward/Up/Refresh buttons, scrollable clickable breadcrumb segments, the Commands toolbar (roving tabindex with ArrowLeft/ArrowRight/Home/End across enabled commands and J3Menu triggers), navigation pane places and folders, sortable column headers and keyboard-operable column resize separators (ArrowLeft/ArrowRight resize, Home resets, Escape cancels pointer drag), collapsible date groups, and the active file row (roving tabindex with ArrowUp/ArrowDown/Home/End across visible rows, Space selects, Enter selects and opens); pressing Backspace navigates up when parent navigation is available.
 
 ## Accessibility
 
-Supports two layouts: classic tree-and-detail view inside J3Splitter (30 % initial split, stacking on narrow screens, optional Pinned places list, treeLabel, bar slot, detail slot with J3EmptyState fallback, and polite status footer) and Windows 11-style Explorer mode (explorer true) with a tablist with Close and New tab buttons, Back/Forward/Up/Refresh controls with themed J3Tooltip hints (no native title attributes), clickable Address breadcrumbs (aria-current="location" on the current segment), a scrollable command toolbar with J3Menu triggers (New, Sort, View) and selection-gated actions (Cut, Copy, Paste, Rename, Share, Delete), a collapsible Navigation pane (Locations with color.v5.select current highlight, Folders J3Tree, and Pinned items), a role grid details view with sortable aria-sort columns, pointer-capture resizable separators (Escape cancels), collapsible date groups (aria-expanded), D-079/D-080 selected rows (color.v5.explorer-selected fill and color.v5.explorer-selected-border frame), and a status bar. Container queries hide the navigation pane at 720 px and hide the Type column and resize handles at 480 px. Selection follows the provider and defaults to on for content.
+Supports two layouts: classic tree-and-detail view inside J3Splitter (30 % initial split, stacking on narrow screens, optional Pinned places list, treeLabel, bar slot, detail slot with J3EmptyState fallback, and polite status footer) and Windows 11-style Explorer mode (explorer true) with a tablist linked by aria-controls to its tabpanel plus sibling Close and New tab buttons, Back/Forward/Up/Refresh controls governed by canBack/canForward/canUp with themed J3Tooltip hints (no native title attributes), horizontally scrollable Address breadcrumbs (aria-current="location" on the current segment), a composite role toolbar with tertiary J3Menu triggers (New, Sort, View) and selection/clipboard-gated actions (Cut, Copy, Paste, Rename, Share, Delete), a responsive Navigation pane hidden at 720 px and below (Locations with color.v5.select current highlight, Folders J3Tree, and Pinned items), a role grid details view with sortable aria-sort columns (deterministic locale sorting for dates and sizes), pointer-capture and keyboard-operable column separators (Escape cancels pointer drag), collapsible date groups inside valid role row/rowheader wrappers with live aria-rowcount and aria-rowindex, D-079/D-080 selected rows (color.v5.explorer-selected fill and color.v5.explorer-selected-border frame, with forced-colours Highlight/HighlightText mapping), and a status bar. Container queries hide the navigation pane at 720 px and hide the Type column and resize handles at 480 px while preserving usable Name track width at 200 % text scaling. Selection follows the provider and defaults to on for content.
 
 ## Focus ring
 
@@ -8507,6 +8507,10 @@ Import from `@j3w1/ui`.
 | `pinned` | `readonly J3FileBrowserPlace[]` | No | — |
 | `total` | `number` | No | — |
 | `clipboard` | `boolean` | No | `false` |
+| `canBack` | `boolean` | No | `true` |
+| `canForward` | `boolean` | No | `false` |
+| `canUp` | `boolean` | No | — |
+| `currentPlace` | `string` | No | — |
 | `stack` | `boolean` | No | `true` |
 | `selectable` | `boolean \| "all"` | No | — |
 
@@ -8525,6 +8529,7 @@ Import from `@j3w1/ui`.
 | `command` | `name: string` |
 | `navigate` | `target: J3FileBrowserPathSegment` |
 | `tab` | `tab: J3FileBrowserTab` |
+| `close-tab` | `tab: J3FileBrowserTab` |
 
 ## Tokens
 
@@ -8541,8 +8546,8 @@ Import from `@j3w1/ui`.
 - `--color-v5-muted`
 - `--color-v5-select`
 - `--color-v5-text`
+- `--font-weight-bold`
 - `--font-weight-regular`
-- `--font-weight-semibold`
 - `--v5-motion-motion-ease`
 - `--v5-motion-motion-fast`
 - `--v5-size-hair`
