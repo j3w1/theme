@@ -73,5 +73,7 @@
   { "id": "j3logviewer", "group": "Developer tools > Runtime", "route": "/components/j3logviewer/" },
   { "id": "j3jsonviewer", "group": "Developer tools > Runtime", "route": "/components/j3jsonviewer/" },
   { "id": "j3diagnostics", "group": "Developer tools > Runtime", "route": "/components/j3diagnostics/" },
-  { "id": "j3exampleframe", "group": "Docs kit > Page content", "route": "/components/j3exampleframe/" }
+  { "id": "j3exampleframe", "group": "Docs kit > Page content", "route": "/components/j3exampleframe/" },
+  { "id": "j3skiplink", "group": "Navigation > App shell", "route": "/components/j3skiplink/" },
+  { "id": "j3breadcrumbs", "group": "Navigation > In the page", "route": "/components/j3breadcrumbs/" }
 ]

@@ -155,6 +155,13 @@ export const focusRings = {
   J3RelativeTime: [
     { part: "The time (tabindex 0)", selector: "time.j3-relative-time-label", ring: { offset: 2 } },
   ],
+  // Links take v1.38's link ring, 1 px solid at 2 px outside (html:3424), measured on the skip link and a trail link.
+  J3SkipLink: [
+    { part: "The link, shown while it has focus", selector: "a.j3-skip-link", ring: { offset: 2 } },
+  ],
+  J3Breadcrumbs: [
+    { part: "Each level's link, or the parent link or button on a coarse pointer", selector: ":is(a.j3-breadcrumbs-link, button.j3-breadcrumbs-parent)", ring: { offset: 2 } },
+  ],
   J3Splitter: [
     { part: "The divider", selector: ".j3-splitter-handle", ring: { offset: 2 } },
   ],

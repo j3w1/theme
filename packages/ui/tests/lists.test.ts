@@ -6,7 +6,7 @@ import { renderToString } from "@vue/server-renderer";
 import { createSSRApp, defineComponent, h, nextTick, ref } from "vue";
 import { describe, expect, it, vi } from "vitest";
 import UI, { J3ActivityRow, J3Button, J3Icon, J3ListRow, J3Provider } from "../src/index";
-import { isExternal, linkAttrs, safeUrl } from "../src/primitives/url";
+import { isExternal, linkAttrs, safeUrl } from "../src/primitives/row-url";
 
 describe("URL safety helper (F01)", () => {
   it("allows http(s) with host, mailto, anchors, queries, and relative paths", () => {

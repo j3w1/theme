@@ -16,7 +16,7 @@ import { useJ3Config, useSelectable, type J3Selectable } from "../config";
 import type { J3StatusState } from "../metadata/display";
 import { textOf } from "../metadata/text";
 import { useRowActions } from "../primitives/row";
-import { linkAttrs } from "../primitives/url";
+import { linkAttrs } from "../primitives/row-url";
 import J3Badge from "./J3Badge.vue";
 import J3Button from "./J3Button.vue";
 import J3Status from "./J3Status.vue";
