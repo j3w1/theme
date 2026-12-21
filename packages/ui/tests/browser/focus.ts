@@ -1,4 +1,4 @@
-import { createApp, h, ref } from "vue";
+import { createApp, h, nextTick, ref } from "vue";
 import UI, {
   J3Button, J3Cluster, J3Grid, J3Icon, J3Kbd, J3Match, J3Popover, J3Provider, J3ScrollArea, J3Stack, J3Status,
   J3Thumbnail, J3Tooltip, J3VirtualList,
@@ -20,6 +20,7 @@ import { J3Range, J3RangeSlider } from "../../src/index";
 import { J3Multiselect } from "../../src/index";
 import { J3InlineEdit, J3TagInput } from "../../src/index";
 import { J3DatePicker } from "../../src/index";
+import { J3ColorField } from "../../src/index";
 // C2 components: one import statement each (C2 coordinator).
 import { J3RelativeTime, J3Text } from "../../src/index";
 import { J3Breadcrumbs, J3SkipLink } from "../../src/index";
@@ -36,6 +37,7 @@ import { J3EmptyState, J3ErrorState, J3WaitState } from "../../src/index";
 import { J3DescriptionList, J3Stat, J3StatList } from "../../src/index";
 import { J3Board, J3Timeline } from "../../src/index";
 import { J3Alert, J3Banner, J3Toast } from "../../src/index";
+import { J3Chart } from "../../src/index";
 import { J3ActivityRow, J3ListRow } from "../../src/index";
 // C5 components: one import statement each (C5 coordinator).
 import { J3PlatformMark } from "../../src/index";
@@ -111,6 +113,8 @@ createApp(() => [
   // Controlled editing: false keeps the read-mode trigger mounted during the mouse-ring check.
   box("J3InlineEdit", h(J3InlineEdit, { label: "Name", modelValue: "Release", editing: false })),
   box("J3DatePicker", h(J3DatePicker, { label: "Release date", modelValue: "2026-12-12", "onUpdate:modelValue": () => undefined })),
+  // Controlled off-swatch hex keeps swatch 0 unchecked on mouse click so mouse-ring absence is verified cleanly.
+  box("J3ColorField", h(J3ColorField, { label: "Accent", modelValue: "#123456", "onUpdate:modelValue": () => undefined })),
   // C2 components (C2 coordinator).
   box("J3Text", h(J3Text, { text: "Packed in Lyon" })),
   box("J3RelativeTime", h(J3RelativeTime, { time: Date.now() - 180000 })),
@@ -176,6 +180,19 @@ createApp(() => [
   box("J3Alert", h(J3Alert, { state: "warning", title: "Unsaved changes.", message: "Draft stays local.", details: "draft=local", retry: true, closable: true })),
   box("J3Banner", h(J3Banner, { state: "warning", title: "Read only", message: "Editing is paused.", details: "lock=maintenance", retry: true, closable: true })),
   box("J3Toast", h(J3Toast, { state: "error", title: "Upload timed out.", details: "ETIMEDOUT", retry: true, closable: true })),
+  box("J3Chart", [
+    h(J3Chart, {
+      label: "Daily orders",
+      type: "bar",
+      height: 130,
+      items: Array.from({ length: 18 }, (_, i) => ({ label: `Day ${i + 1}`, value: (i + 1) * 7 })),
+    }),
+    h(J3Chart, { label: "Daily trend", type: "bar", compact: true, items: [{ label: "Mon", value: 14 }, { label: "Tue", value: 27 }, { label: "Wed", value: 33 }] }),
+    h(J3Chart, { label: "Cash bridge", type: "waterfall", compact: true, items: [{ label: "Open", value: 42 }, { label: "Fee", value: -7 }] }),
+    h(J3Chart, { label: "Aging", type: "hbar", compact: true, items: [{ label: "Current", value: 31480 }] }),
+    h(J3Chart, { label: "Storage", type: "treemap", compact: true, items: [{ label: "Photos", value: 48 }] }),
+    h(J3Chart, { label: "Split", type: "donut", compact: true, items: [{ label: "Photos", value: 60 }] }),
+  ]),
   box("J3ListRow", h(J3ListRow, { title: "Order R14", meta: "18 labels · Today", value: "$84", interactive: true }, { actions: () => h("span", "Row action") })),
   box("J3ActivityRow", h(J3ActivityRow, { title: "Packing list", meta: "Last sync", time: "14:25", state: "ok", interactive: true }, { actions: () => h("span", "Activity action") })),
   // C5 components (C5 coordinator).
@@ -241,3 +258,10 @@ createApp(() => [
 // Expand the single long J3Code specimen so both expand/collapse (.j3-code-expand) and fullscreen (.j3-code-screen)
 // controls are mounted together on one block without duplicating wrap, copy or viewport stops.
 (target.querySelector('[data-c0="J3Code"] button.j3-code-expand') as HTMLButtonElement | null)?.click();
+
+// Open the overflowing table view on the first J3Chart so focus.spec.mjs verifies .j3-plot-table-wrap[tabindex="0"].
+const chartToggle = target.querySelector('[data-c0="J3Chart"] button.j3-plot-toggle') as HTMLButtonElement | null;
+chartToggle?.click();
+await nextTick();
+await nextTick();
+(document.activeElement as HTMLElement | null)?.blur?.();

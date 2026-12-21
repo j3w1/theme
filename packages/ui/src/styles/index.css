@@ -38,6 +38,7 @@
 @import "./components/j3taginput.css";
 @import "./components/j3inlineedit.css";
 @import "./components/j3datepicker.css";
+@import "./components/j3colorfield.css";
 /* C2 components, navigation, layout, text and overlays (C2 coordinator): each in its own @layer j3.components block. */
 @import "./components/j3text.css";
 @import "./components/j3relativetime.css";
@@ -70,6 +71,7 @@
 @import "./components/j3alert.css";
 @import "./components/j3banner.css";
 @import "./components/j3toast.css";
+@import "./components/j3chart.css";
 @import "./components/j3listrow.css";
 @import "./components/j3activityrow.css";
 /* C5 components (C5 coordinator): each in its own @layer j3.components block. */

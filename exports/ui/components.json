@@ -3352,6 +3352,129 @@
       "markdownUrl": "https://j3w1.github.io/theme/components/j3datepicker.md"
     },
     {
+      "name": "J3ColorField",
+      "props": {
+        "modelValue": {
+          "required": false,
+          "type": "string"
+        },
+        "label": {
+          "required": false,
+          "type": "string"
+        },
+        "placeholder": {
+          "required": false,
+          "type": "string"
+        },
+        "disabled": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "readonly": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "required": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "error": {
+          "required": false,
+          "type": "string"
+        },
+        "colors": {
+          "required": false,
+          "type": "readonly string[]"
+        },
+        "opacity": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "swatchesOnly": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "names": {
+          "required": false,
+          "type": "Readonly<Record<string, string>>"
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {},
+      "events": {
+        "update:modelValue": {
+          "payload": [
+            "value: string | undefined"
+          ]
+        }
+      },
+      "methods": {
+        "focus": {
+          "parameters": [],
+          "returns": "void"
+        }
+      },
+      "keyboard": "Tab moves from the hex input to the open-picker button and then to the swatch radiogroup's one tab stop (the selected swatch, else the first). Typing edits the hex draft; valid #rrggbb or #rrggbbaa values update the model immediately while invalid text stays in the input and IME composition waits until compositionend before validating. In the swatch radiogroup, Arrow keys wrap through swatches and Home and End jump to the first and last, moving focus and updating the colour. Enter or Space on the open-picker button opens the colour picker popover and focuses the Saturation and Value plane (Arrow keys move 1 % and Shift+Arrow 10 %; pointer drag supports Escape to restore the pre-drag colour without closing); Tab then moves to the Hue (0–359) and Opacity (0–100 %) sliders and the synced Hex input; Escape closes the popover and returns focus to the open-picker button. Disabled controls are skipped; readonly keeps the hex input focusable while disabling swatches and the picker.",
+      "accessibility": "Composes J3TextField, J3Popover, J3Button, J3Range, J3Tooltip and J3Icon without rendering a native browser colour input. Inside a J3Field the hex input (or the swatch radiogroup in swatchesOnly mode) takes the field's id, label, description, invalid, required and disabled state while nested popover controls are isolated from the enclosing field context so IDs and labels never duplicate in DOM or SSR; an enclosing disabled J3Fieldset disables all controls. Each 24 px solid swatch is a radio button inside a named radiogroup with a keyboard name (from names, built-in theme names, or \"Colour\" plus the hex) and matching J3Tooltip, a 1 px v5 line ring on dark swatches (relative luminance below 0.1), a high-contrast 16 px check icon and 2 px v5 heading outer ring when selected, and a 1 px v5 focus ring 3 px inside on keyboard focus. The 34 px hex box pairs a 16 px preview chip with a 32 px picker button (-1 px keyboard focus ring) that opens a 272 px top-layer popover (bottom sheet on coarse pointers) with a 120 px SV plane, Hue and Opacity sliders, and a Hex input; opacity keeps the alpha byte (#rrggbbaa) even at 100 %. Invalid hex drafts show a role alert × message while the model and preview keep the last valid colour. Disabled fades to 38 % with not-allowed cursors and no hover lift. Forced colours preserve exact swatch and preview fills with Highlight focus rings. Selection follows the provider and defaults to on for content.",
+      "purpose": "Choose a swatch, type a hex colour or use the colour picker.",
+      "usage": "Invalid text stays in the field while the model keeps the last valid colour. Each swatch has a keyboard name.",
+      "onPhones": "Open the picker sheet and drag within the colour plane, or tap a swatch.",
+      "doAndDont": {
+        "do": [
+          "Offer curated j3w1 theme swatches alongside direct hex entry."
+        ],
+        "dont": [
+          "Don’t render a native browser colour input or light-mode OS colour wheel."
+        ]
+      },
+      "states": [
+        "Default",
+        "Invalid hex",
+        "Disabled (38%)"
+      ],
+      "related": [
+        "j3datepicker",
+        "j3timepicker",
+        "j3range"
+      ],
+      "change": null,
+      "id": "j3colorfield",
+      "group": "Forms > Pickers and ranges",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-active",
+        "--color-v5-bright",
+        "--color-v5-canvas",
+        "--color-v5-danger",
+        "--color-v5-disabled-border",
+        "--color-v5-focus",
+        "--color-v5-heading",
+        "--color-v5-icon",
+        "--color-v5-line",
+        "--color-v5-optical-white",
+        "--color-v5-text",
+        "--v5-size-hair",
+        "--v5-size-panel-padding",
+        "--v5-size-space-6",
+        "--v5-size-space-8",
+        "--v5-state-disabled-opacity",
+        "--v5-type-font-caption",
+        "--v5-type-font-ui",
+        "--v5-type-leading-ui",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3colorfield/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3colorfield.md"
+    },
+    {
       "name": "J3VirtualList",
       "props": {
         "items": {
@@ -3791,6 +3914,7 @@
         "--v5-motion-motion-regular",
         "--v5-size-hair",
         "--v5-size-option-inset",
+        "--v5-size-panel-padding",
         "--v5-type-font-ui"
       ],
       "docsUrl": "https://j3w1.github.io/theme/components/j3popover/",
@@ -6351,6 +6475,173 @@
       ],
       "docsUrl": "https://j3w1.github.io/theme/components/j3toast/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3toast.md"
+    },
+    {
+      "name": "J3Chart",
+      "props": {
+        "items": {
+          "required": false,
+          "type": "readonly J3ChartItem[]"
+        },
+        "label": {
+          "required": false,
+          "type": "string"
+        },
+        "type": {
+          "required": false,
+          "type": "\"line\" | \"bar\" | \"area\" | \"forecast\" | \"sparkline\" | \"scatter\" | \"grouped\" | \"grouped-bar\" | \"donut\" | \"treemap\" | \"hbar\" | \"gauge\" | \"multi-line\" | \"combo\" | \"waterfall\" | \"stacked\" | \"histogram\" | \"candlestick\"",
+          "default": "line"
+        },
+        "max": {
+          "required": false,
+          "type": "number"
+        },
+        "forecastFrom": {
+          "required": false,
+          "type": "number"
+        },
+        "unit": {
+          "required": false,
+          "type": "string"
+        },
+        "height": {
+          "required": false,
+          "type": "number"
+        },
+        "compact": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "grouped": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "series": {
+          "required": false,
+          "type": "readonly J3ChartSeries[]"
+        },
+        "values": {
+          "required": false,
+          "type": "\"all\" | \"none\""
+        },
+        "showValues": {
+          "required": false,
+          "type": "boolean"
+        },
+        "axis": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "track": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "loading": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "error": {
+          "required": false,
+          "type": "string"
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {
+        "detail": {
+          "props": [
+            "props: J3ChartDetailSlotProps"
+          ]
+        }
+      },
+      "events": {
+        "select": {
+          "payload": [
+            "item: J3ChartItem",
+            "index: number",
+            "seriesIndex: number"
+          ]
+        },
+        "retry": {
+          "payload": []
+        }
+      },
+      "methods": {},
+      "keyboard": "Tab reaches the View as table toggle button (a tertiary J3Button) and the interactive chart surface (role slider; a donut exposes role slider only when at least one drawable slice has a nonzero arc), or horizontal bar rows, treemap tiles, and enabled donut legend buttons (slices with zero rendered arc are disabled and skipped) on those variants; when the accessible data table overflows, its scroll region takes tabindex 0 and draws a 1 px solid v5 focus ring 2 px inside its edge. ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End step across plotted marks (or drawable donut slices), announcing each reading in the polite aria-live output; Enter and Space emit select for the active mark and Escape cancels an active drag or cursor. On keyboard focus the core chart and interactive donut SVG surfaces draw a 1 px solid v5 focus ring 2 px inside their edge, special-plot slider surfaces draw it 2 px outside, and hbar/treemap items draw it 1 px inside (Highlight under forced colours), never after a mouse press.",
+      "accessibility": "Renders one shared chart foundation with a warm-only series palette (no blue in chart series; optional item/series color overrides are restricted to approved v5 series role keys), non-colour SVG patterns on grouped/stacked/waterfall bars, distinct dash patterns and marker shapes (circle, square, diamond, triangle, triangle-down, cross) on multi-line series, and matching inline SVG legend swatches surviving forced colours (adding direct numeric series badges on plotted marks and legend entries—plus a compact visible series key on compact grouped, stacked and multi-line charts—whenever series exceed the unique base pattern or marker pool), tabular figures, missing-value dashes, wrapping gauge reading and detail lines below the SVG arc, optional forecast caps and utilization tracks, and a View as table toggle exposing variant-specific normalized series data (including OHLC columns for candlestick, Increase/Decrease/Total columns for waterfall, and single-reading gauge data) in an accessible data table. Loading delegates to J3Skeleton, error delegates to J3ErrorState with Retry forwarding retry, and empty data delegates to J3EmptyState. Compact charts omit the header and table toggle across both core and special chart types. On touch, tapping or dragging inspects marks with pointer capture, Escape cancels a drag and suppresses click selection, container resizes mid-drag cancel an active pointer drag without resetting keyboard focus position, and replacing, mutating, or reordering items or entering loading/error mid-drag cancels the active transaction. Selection follows the provider and defaults to on for content.",
+      "purpose": "Compare quantities, track trends and explain changes in a total.",
+      "usage": "Use arrows to inspect marks. Choose View as table for the source values.",
+      "onPhones": "Tap a mark to inspect it. Switch to the table for exact values.",
+      "doAndDont": {
+        "do": [
+          "Keep charts frameless on #000 with Series 1 red and Series 2 rose, plus direct value labels."
+        ],
+        "dont": [
+          "Don’t add rainbow palettes, 3D bevels, or heavy box borders around every chart."
+        ]
+      },
+      "states": [
+        "Populated",
+        "Loading (skeleton)",
+        "Empty"
+      ],
+      "related": [
+        "j3sparkline"
+      ],
+      "change": null,
+      "id": "j3chart",
+      "group": "Charts > Trends",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-accent",
+        "--color-v5-bright",
+        "--color-v5-canvas",
+        "--color-v5-data-rule",
+        "--color-v5-edge",
+        "--color-v5-focus",
+        "--color-v5-gold",
+        "--color-v5-green",
+        "--color-v5-hairline",
+        "--color-v5-header-separator",
+        "--color-v5-heading",
+        "--color-v5-line",
+        "--color-v5-money-in",
+        "--color-v5-money-label",
+        "--color-v5-money-out",
+        "--color-v5-money-out-fill",
+        "--color-v5-muted",
+        "--color-v5-raised",
+        "--color-v5-rose",
+        "--color-v5-structure",
+        "--color-v5-subtle",
+        "--color-v5-text",
+        "--color-v5-track",
+        "--color-v5-violet",
+        "--density-control-height",
+        "--font-weight-bold",
+        "--font-weight-regular",
+        "--radius-none",
+        "--v5-size-control-height",
+        "--v5-size-hair",
+        "--v5-size-space-12",
+        "--v5-size-space-16",
+        "--v5-size-space-2",
+        "--v5-size-space-4",
+        "--v5-size-space-8",
+        "--v5-type-font-caption",
+        "--v5-type-font-panel",
+        "--v5-type-font-ui",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3chart/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3chart.md"
     },
     {
       "name": "J3ListRow",
