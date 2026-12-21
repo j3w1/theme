@@ -74,6 +74,7 @@ test("UI API tables and catalogue regenerate together and report drift without w
     "J3BarcodeLabel",
     "J3DocumentGallery",
     "J3DocumentCard",
+    "J3FileBrowser",
     // C6 components (C5/C6 coordinator).
     "J3Code", "J3DiffView", "J3Terminal",
     "J3CodeEditor", "J3EditorSearch",

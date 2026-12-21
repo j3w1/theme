@@ -186,6 +186,9 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3DocumentGallery | The gallery scroll viewport (when rows overflow) | J3ScrollArea's ring |
 | J3DocumentGallery | A rendered document card | 1 px solid v5 focus red, 1 px outside its edge |
 | J3DocumentGallery | A rendered document card's selection checkbox | 1 px solid v5 focus red, 1 px outside its edge |
+| J3FileBrowser | Each pinned place button (when places is set in classic mode) | 1 px solid v5 focus red, 1 px inside its edge |
+| J3FileBrowser | The folder tree's one tab stop: the focused or first enabled tree item | 1 px solid v5 focus red, 3 px inside its edge |
+| J3FileBrowser | The pane splitter handle (classic mode) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Code | The active header tab (when tabs are provided) | 1 px solid v5 focus red, 3 px inside its edge |
 | J3Code | The wrap toggle button in the header strip | 1 px solid v5 focus red, 3 px inside its edge |
 | J3Code | The fullscreen toggle and exit button in the header strip (when not folded) | 1 px solid v5 focus red, 3 px inside its edge |
