@@ -354,6 +354,30 @@ test("a grouped labelled button that fits keeps v1.38's 22 px box on keyboard fo
   }
 });
 
+test("a grouped member's slot icon taller than 16 px is drawn at 16 px, so the member keeps 22 px at rest and on keyboard focus at text scales 0.8, 1, 1.15 and 1.3 (#473)", verification({
+  component: "j3buttongroup", category: "keyboard", variants: ["button", "custom-icon", "text-scale-0.8", "text-scale-1", "text-scale-1.15", "text-scale-1.3"],
+  states: ["default", "focus-visible"],
+  note: "Chromium at the configured desktop (1280 CSS px) and narrow (360 CSS px) viewports, root font-size 12.8, 16, 18.4 and 20.8 px. The Large icon members group puts a 24 px custom svg in a labelled member's icon slot; J3Button draws labelled icons at 16 px and v1.38 keeps a grouped button at 22 px. Geometry only; no manual check.",
+}), async ({ page }) => {
+  const button = await fixture(page);
+  const large = button("Large");
+  const box = () => large.evaluate(el => {
+    const row = el.parentElement.getBoundingClientRect(), own = el.getBoundingClientRect();
+    const icon = el.querySelector(".own-glyph-large").getBoundingClientRect();
+    return { top: own.top - row.top, height: own.height, icon: [icon.width, icon.height] };
+  });
+  for (const scale of [0.8, 1, 1.15, 1.3]) {
+    await page.evaluate(size => { document.documentElement.style.fontSize = `${size}px`; }, 16 * scale);
+    await page.mouse.click(1, 1);
+    const rest = await box();
+    expect.soft(rest, `Large at ${scale}`).toEqual({ top: 1, height: 22, icon: [16, 16] });
+    await button("Plain").focus();
+    await page.keyboard.press("Shift+Tab");
+    await ring(large, "-3px");
+    expect.soft(await box(), `Large focused at ${scale}`).toEqual(rest);
+  }
+});
+
 test.describe("narrow touch viewport", () => {
   test.use({ hasTouch: true, viewport: { width: 320, height: 740 } });
   test("swiping a long group scrolls the actions within the frame", verification({

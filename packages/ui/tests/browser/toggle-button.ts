@@ -79,4 +79,13 @@ createApp(() => [
       default: () => "Custom",
     }),
   ]),
+  // #473: a custom slot icon taller than J3Button's 16 px labelled icon.
+  h(J3ButtonGroup, { label: "Large icon members" }, () => [
+    h(J3Button, null, {
+      icon: () => h("svg", { class: "own-glyph-large", width: 24, height: 24, viewBox: "0 0 24 24", "aria-hidden": "true" },
+        h("rect", { width: 24, height: 24, fill: "currentColor" })),
+      default: () => "Large",
+    }),
+    h(J3Button, null, () => "Plain"),
+  ]),
 ]).use(UI).mount(bare);
