@@ -168,7 +168,6 @@ const tabEntries = computed(() => {
     const id = `${count}:${base}`;
     return {
       tab,
-      index,
       id,
       domId: `${uid}-tab-${index}`,
       label: entryLabel(tab),
@@ -187,15 +186,22 @@ watch(
     const focusedItem = docActive && tabsEl.value?.contains(docActive)
       ? docActive.closest<HTMLElement>(".j3-ex-tab-item")
       : null;
+    const focusedWasClose = Boolean(docActive?.classList.contains("j3-ex-close"));
     const focusedId = focusedItem?.dataset.tabId ?? null;
     const focusedPrevIdx = focusedId && prevEntries ? prevEntries.findIndex((entry) => entry.id === focusedId) : -1;
     const focusedPrevEntry = focusedPrevIdx >= 0 && prevEntries ? prevEntries[focusedPrevIdx] : null;
     let focusedWasRemoved = false;
+    let focusedRelocatedId: string | null = null;
     if (focusedPrevEntry) {
       const refMatch = typeof focusedPrevEntry.tab === "object" && focusedPrevEntry.tab !== null
-        ? nextEntries.find((entry) => entry.tab === focusedPrevEntry.tab)
+        ? (nextEntries.find((entry) => entry.id === focusedPrevEntry.id && entry.tab === focusedPrevEntry.tab) ??
+            nextEntries.find((entry) => entry.tab === focusedPrevEntry.tab))
         : undefined;
-      if (!refMatch) {
+      if (refMatch) {
+        if (refMatch.id !== focusedPrevEntry.id) {
+          focusedRelocatedId = refMatch.id;
+        }
+      } else {
         const idMatch = nextEntries.find((entry) => entry.id === focusedPrevEntry.id);
         const slidIn = Boolean(
           idMatch &&
@@ -220,7 +226,8 @@ watch(
 
     let activeRemoved = false;
     const byRef = typeof activeTabRef === "object" && activeTabRef !== null
-      ? nextEntries.find((entry) => entry.tab === activeTabRef)
+      ? (nextEntries.find((entry) => entry.id === activeTabId.value && entry.tab === activeTabRef) ??
+          nextEntries.find((entry) => entry.tab === activeTabRef))
       : undefined;
     if (byRef) {
       activeTabId.value = byRef.id;
@@ -255,6 +262,15 @@ watch(
         const buttons = tabsEl.value?.querySelectorAll<HTMLElement>('[role="tab"]');
         buttons?.[Math.max(0, targetIdx)]?.focus();
       });
+    } else if (focusedRelocatedId) {
+      const targetIdx = nextEntries.findIndex((entry) => entry.id === focusedRelocatedId);
+      if (targetIdx >= 0) {
+        void nextTick(() => {
+          const selector = focusedWasClose ? ".j3-ex-close" : '[role="tab"]';
+          const buttons = tabsEl.value?.querySelectorAll<HTMLElement>(selector);
+          buttons?.[targetIdx]?.focus();
+        });
+      }
     }
   },
   { immediate: true, flush: "pre" },

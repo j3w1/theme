@@ -469,6 +469,53 @@ describe("J3FileBrowser explorer mode", () => {
     expect(document.activeElement).toBe(sameWrap.findAll('[role="tab"]')[0].element);
     sameWrap.unmount();
 
+    // Relocating a focused duplicate-field object tab ([A, B] -> [B] while B focused; [A, B] -> [B, A] while A focused) preserves selection, emits no tab event, and keeps focus on the surviving tab.
+    const relocA = { label: "Downloads", icon: "folder" };
+    const relocB = { label: "Downloads", icon: "folder" };
+    const relocWrap = mount(J3FileBrowser, {
+      attachTo: document.body,
+      props: { explorer: true, tabs: [relocA, relocB], path: ["Home", "Downloads"], rows: SAMPLE_ROWS },
+      global: { plugins: [UI] },
+    });
+    await relocWrap.findAll('[role="tab"]')[1].trigger("click");
+    (relocWrap.findAll('[role="tab"]')[1].element as HTMLElement).focus();
+    const tabCountBeforeDrop = relocWrap.emitted("tab")?.length ?? 0;
+    await relocWrap.setProps({ tabs: [relocB] });
+    await relocWrap.vm.$nextTick();
+    expect(relocWrap.emitted("tab")?.length ?? 0).toBe(tabCountBeforeDrop);
+    expect(relocWrap.findAll('[role="tab"]')[0].attributes("aria-selected")).toBe("true");
+    expect(document.activeElement).toBe(relocWrap.findAll('[role="tab"]')[0].element);
+    relocWrap.unmount();
+
+    const reorderWrap = mount(J3FileBrowser, {
+      attachTo: document.body,
+      props: { explorer: true, tabs: [relocA, relocB], path: ["Home", "Downloads"], rows: SAMPLE_ROWS },
+      global: { plugins: [UI] },
+    });
+    (reorderWrap.findAll('[role="tab"]')[0].element as HTMLElement).focus();
+    await reorderWrap.setProps({ tabs: [relocB, relocA] });
+    await reorderWrap.vm.$nextTick();
+    expect(reorderWrap.emitted("tab")).toBeUndefined();
+    expect(reorderWrap.findAll('[role="tab"]')[1].attributes("aria-selected")).toBe("true");
+    expect(document.activeElement).toBe(reorderWrap.findAll('[role="tab"]')[1].element);
+    reorderWrap.unmount();
+
+    // Same ID-less object repeated twice ([shared, shared]): selecting the second and refreshing keeps the second occurrence active with zero extra tab events.
+    const sharedTab = { label: "Downloads", icon: "folder" };
+    const sharedWrap = mount(J3FileBrowser, {
+      attachTo: document.body,
+      props: { explorer: true, tabs: [sharedTab, sharedTab], path: ["Home", "Downloads"], rows: SAMPLE_ROWS },
+      global: { plugins: [UI] },
+    });
+    await sharedWrap.findAll('[role="tab"]')[1].trigger("click");
+    const sharedTabCount = sharedWrap.emitted("tab")?.length ?? 0;
+    await sharedWrap.setProps({ tabs: [sharedTab, sharedTab] });
+    await sharedWrap.vm.$nextTick();
+    expect(sharedWrap.emitted("tab")?.length ?? 0).toBe(sharedTabCount);
+    expect(sharedWrap.findAll('[role="tab"]')[1].attributes("aria-selected")).toBe("true");
+    expect(sharedWrap.findAll('[role="tab"]')[0].attributes("aria-selected")).toBe("false");
+    sharedWrap.unmount();
+
     // 2. Controlled currentPlace preserves label priority over pin ID fallback; uncontrolled pin click + parent path update preserves pin identity.
     const placeWrap = mount(J3FileBrowser, {
       props: {
@@ -510,6 +557,17 @@ describe("J3FileBrowser explorer mode", () => {
     const emittedPin = placeWrap.emitted("place")?.slice(-1)[0][0] as { id: string; label: string };
     await placeWrap.setProps({ path: [emittedPin] });
     await placeWrap.vm.$nextTick();
+    expect(placeWrap.findAll('.j3-ex-place[aria-current="page"]')).toHaveLength(1);
+    expect(placeWrap.findAll(".j3-ex-place--pinned")[0].attributes("aria-current")).toBe("page");
+    expect(placeWrap.findAll(".j3-ex-place")[0].attributes("aria-current")).toBeUndefined();
+
+    // Clicking a breadcrumb carrying explicit pin ID { id: "backup", label: "Home" } activates that pin (not built-in Home) and emits the original navigate payload.
+    const pinCrumb = { id: "backup", label: "Home" };
+    await placeWrap.setProps({ path: [pinCrumb, "Subfolder"] });
+    await placeWrap.findAll(".j3-ex-place")[1].trigger("click"); // move active nav away to Gallery first
+    expect(placeWrap.findAll(".j3-ex-place")[1].attributes("aria-current")).toBe("page");
+    await placeWrap.findAll(".j3-ex-crumb-btn")[0].trigger("click");
+    expect(placeWrap.emitted("navigate")?.slice(-1)).toEqual([[pinCrumb]]);
     expect(placeWrap.findAll('.j3-ex-place[aria-current="page"]')).toHaveLength(1);
     expect(placeWrap.findAll(".j3-ex-place--pinned")[0].attributes("aria-current")).toBe("page");
     expect(placeWrap.findAll(".j3-ex-place")[0].attributes("aria-current")).toBeUndefined();
@@ -564,6 +622,27 @@ describe("J3FileBrowser explorer mode", () => {
       "missing.txt",
       "unparseable.txt",
     ]);
+
+    // Overlapping numeric value (1210) across explicit timeUnit "mmdd", "s", and "ms" sorts distinctly by unit (Dec 10 2000 -> 1210 s -> 1210 ms).
+    const unitWrap = mount(J3FileBrowser, {
+      props: {
+        explorer: true,
+        tabs: ["Downloads"],
+        path: ["Home", "Downloads"],
+        rows: [
+          { id: "u-ms", name: "unit-ms.txt", time: 1210, timeUnit: "ms", date: "1970-01-01" },
+          { id: "u-mmdd", name: "unit-mmdd.txt", time: 1210, timeUnit: "mmdd", date: "Dec 10" },
+          { id: "u-s", name: "unit-s.txt", time: 1210, timeUnit: "s", date: "1970-01-01 00:20" },
+        ],
+      },
+      global: { plugins: [UI] },
+    });
+    expect(unitWrap.findAll(".j3-ex-row .j3-ex-cell-name").map((el) => el.text())).toEqual([
+      "unit-mmdd.txt",
+      "unit-s.txt",
+      "unit-ms.txt",
+    ]);
+    unitWrap.unmount();
 
     // 4. Toolbar retains focus/tabindex=0 on Sort when selection clears AND recovers focus if the focused command (Delete) becomes disabled.
     const sortMenuBtn = sortWrap.findAll('[role="toolbar"] button').find((b) => b.text().includes("Sort"))!;
