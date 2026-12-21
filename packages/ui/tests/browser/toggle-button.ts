@@ -88,4 +88,25 @@ createApp(() => [
     }),
     h(J3Button, null, () => "Plain"),
   ]),
+  // #473 review a1: a wrapped 24 px svg and a non-square img with explicit dimensions in labelled members' icon slots.
+  h(J3ButtonGroup, { label: "Slot icon shapes" }, () => [
+    h(J3Button, null, {
+      icon: () => h("span", { class: "own-wrap" },
+        h("svg", { class: "own-glyph-wrapped", width: 24, height: 24, viewBox: "0 0 24 24", "aria-hidden": "true" },
+          h("rect", { width: 24, height: 24, fill: "currentColor" }))),
+      default: () => "Wrapped",
+    }),
+    h(J3Button, null, {
+      icon: () => h("img", { class: "own-img", width: 32, height: 24, alt: "",
+        src: "data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='32' height='24'><rect width='32' height='24'/></svg>") }),
+      default: () => "Wide",
+    }),
+  ]),
+  // The Analyst's check on #473: the cap is for labelled members only; an icon-only member keeps its slot icon's size.
+  h(J3ButtonGroup, { label: "Large icon-only member" }, () => [
+    h(J3Button, { "aria-label": "Big only" }, {
+      icon: () => h("svg", { class: "own-glyph-icon-only", width: 24, height: 24, viewBox: "0 0 24 24", "aria-hidden": "true" },
+        h("rect", { width: 24, height: 24, fill: "currentColor" })),
+    }),
+  ]),
 ]).use(UI).mount(bare);

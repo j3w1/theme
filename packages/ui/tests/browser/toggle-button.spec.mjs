@@ -378,6 +378,47 @@ test("a grouped member's slot icon taller than 16 px is drawn at 16 px, so the m
   }
 });
 
+test("a wrapped slot svg and a non-square slot img in a grouped labelled member draw within 16 px and keep their proportions, and the member keeps 22 px on keyboard focus (#473 review a1)", verification({
+  component: "j3buttongroup", category: "keyboard", variants: ["button", "custom-icon", "text-scale-0.8", "text-scale-1", "text-scale-1.15", "text-scale-1.3"],
+  states: ["default", "focus-visible"],
+  note: "Chromium at the configured desktop (1280 CSS px) and narrow (360 CSS px) viewports, root font-size 12.8, 16, 18.4 and 20.8 px. The Slot icon shapes group puts a span-wrapped 24 px svg and a 32 x 24 px img with explicit width and height in labelled members' icon slots. Geometry and computed object-fit only; no pixel or manual check.",
+}), async ({ page }) => {
+  const button = await fixture(page);
+  const measure = name => button(name).evaluate(el => {
+    const row = el.parentElement.getBoundingClientRect(), own = el.getBoundingClientRect();
+    const icon = el.querySelector(".own-glyph-wrapped, .own-img"), box = icon.getBoundingClientRect();
+    return { top: own.top - row.top, height: own.height, icon: [box.width, box.height], fit: getComputedStyle(icon).objectFit };
+  });
+  const expected = { Wrapped: { icon: [16, 16], fit: "fill" }, Wide: { icon: [16, 16], fit: "contain" } };
+  for (const scale of [0.8, 1, 1.15, 1.3]) {
+    await page.evaluate(size => { document.documentElement.style.fontSize = `${size}px`; }, 16 * scale);
+    for (const name of ["Wrapped", "Wide"]) {
+      await page.mouse.click(1, 1);
+      const rest = await measure(name);
+      expect.soft(rest, `${name} at ${scale}`).toEqual({ top: 1, height: 22, ...expected[name] });
+      await button(name).focus();
+      await page.keyboard.press("Shift+Tab");
+      await page.keyboard.press("Tab");
+      await ring(button(name), "-3px");
+      expect.soft(await measure(name), `${name} focused at ${scale}`).toEqual(rest);
+    }
+  }
+});
+
+test("an icon-only grouped member keeps its own slot icon size; the 16 px cap is for labelled members only (#473, Analyst check)", verification({
+  component: "j3buttongroup", category: "rendering", variants: ["button", "custom-icon", "icon-only"],
+  states: ["default"],
+  note: "Chromium at the configured desktop (1280 CSS px) and narrow (360 CSS px) viewports, default root font-size. The Large icon-only member group puts a 24 px svg in an icon-only member's icon slot. Geometry only; no manual check.",
+}), async ({ page }) => {
+  await fixture(page);
+  const member = page.getByRole("button", { name: "Big only" });
+  const box = await member.evaluate(el => {
+    const own = el.getBoundingClientRect(), icon = el.querySelector(".own-glyph-icon-only").getBoundingClientRect();
+    return { member: [own.width, own.height], icon: [icon.width, icon.height] };
+  });
+  expect(box).toEqual({ member: [32, 32], icon: [24, 24] });
+});
+
 test.describe("narrow touch viewport", () => {
   test.use({ hasTouch: true, viewport: { width: 320, height: 740 } });
   test("swiping a long group scrolls the actions within the frame", verification({
