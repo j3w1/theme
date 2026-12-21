@@ -93,6 +93,7 @@
       "--color-v5-money-out",
       "--color-v5-surface",
       "--color-v5-text",
+      "--j3-money-out-dec-mix",
       "--v5-size-hair",
       "--v5-size-space-2",
       "--v5-size-space-4",
@@ -103,7 +104,7 @@
     ],
     "purpose": "Show a balance or movement in four sizes with tabular digits and smaller decimals.",
     "usage": "Incoming funds use green and a plus sign. Outgoing funds use red and a minus sign. Zero, balances and masked amounts stay neutral.",
-    "onPhones": "The currency code stays with the amount. Long integers wrap within the available width.",
+    "onPhones": "Amounts stay unbroken on one line and scroll horizontally if narrower than the figure; the unit code or note wraps onto another line when space is tight.",
     "doAndDont": {
       "do": [
         "Put the sign before the symbol. Use an arrow and unsigned figures for a change over time."

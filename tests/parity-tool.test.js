@@ -2629,3 +2629,380 @@ test("A117 #4: A48, D-076, and A54 ignore a value difference only when a ruled v
     rmSync(prevRoot, { recursive: true, force: true });
   }
 });
+
+test("A126: runner-class accepted-SHA sets, passAtZero swap, third-value rejection, and runner class logging (#502)", () => {
+  const { runnerClassOf, summaryMarkdown } = parityLib;
+  assert.equal(typeof runnerClassOf, "function", "parity-lib must export runnerClassOf");
+  assert.equal(runnerClassOf("7.0.0-1018-aws"), "aws");
+  assert.equal(runnerClassOf("7.0.0-1020-azure"), "azure");
+  assert.equal(runnerClassOf("6.8.0-1021-gcp"), "gcp");
+  assert.equal(runnerClassOf({ os: ["Linux", "#21", "7.0.0-1020-azure", "x64", "abc"] }), "azure");
+  assert.equal(runnerClassOf(""), null);
+
+  const awsV = "1".repeat(64);
+  const awsK = "2".repeat(64);
+  const azureV = "3".repeat(64);
+  const azureK = "4".repeat(64);
+  const thirdV = "5".repeat(64);
+  const thirdK = "6".repeat(64);
+
+  const twoClassAllow = [{
+    id: "a126-two-class",
+    ruling: "Analyst A126: runner-class AA variance",
+    cause: "AWS and Azure kernels rasterize one SVG edge differently at DPR 1.",
+    removalTrigger: "permanent",
+    state: "rest",
+    pixels: {
+      "w1024-dpr1-s1": {
+        byRunnerClass: {
+          aws: { v138Size: "200x40", kitSize: "200x40", changed: 6, v138Sha256: awsV, kitSha256: awsK },
+          azure: { v138Size: "200x40", kitSize: "200x40", changed: 6, v138Sha256: azureV, kitSha256: azureK },
+        },
+      },
+    },
+  }];
+
+  const mkCap = ({ width = 1024, touch = false, scale = 1, changed = 6, v138Sha256 = awsV, kitSha256 = awsK, maxChannelDelta = 40 } = {}) => ({
+    state: "rest",
+    profile: profile({ width, touch, dpr: 1, scale }),
+    differences: [],
+    pixels: {
+      changed,
+      maxChannelDelta: changed === 0 ? 0 : maxChannelDelta,
+      v138Size: "200x40",
+      kitSize: "200x40",
+      v138Sha256,
+      kitSha256,
+    },
+    facts: { valuesEqual: true, rectsEqual: true, rectDifferences: [], maxChannelDelta: changed === 0 ? 0 : maxChannelDelta },
+  });
+
+  // 1. Validate schema accepts valid two-class pin set.
+  const okSpec = field();
+  okSpec.states = { rest: okSpec.states.help };
+  okSpec.allow = twoClassAllow.map(e => ({ ...e }));
+  validateComponent(okSpec, "j3field", { strictAllowances: true });
+
+  // 2. Both declared runner classes pass with their own exact pair.
+  assert.equal(judge([mkCap({ v138Sha256: awsV, kitSha256: awsK })], twoClassAllow, ["rest"], { runnerClass: "aws" }).pass, true);
+  assert.equal(judge([mkCap({ v138Sha256: azureV, kitSha256: azureK })], twoClassAllow, ["rest"], { runnerClass: "azure" }).pass, true);
+
+  // 3. Cross-class mismatch (Azure bytes on AWS runner) fails; third SHA value fails (even at maxChannelDelta=1); third class fails; missing runnerClass fails.
+  assert.equal(judge([mkCap({ v138Sha256: azureV, kitSha256: azureK })], twoClassAllow, ["rest"], { runnerClass: "aws" }).pass, false);
+  assert.equal(judge([mkCap({ v138Sha256: thirdV, kitSha256: thirdK, maxChannelDelta: 1 })], twoClassAllow, ["rest"], { runnerClass: "aws" }).pass, false);
+  assert.equal(judge([mkCap({ v138Sha256: awsV, kitSha256: awsK })], twoClassAllow, ["rest"], { runnerClass: "gcp" }).pass, false);
+  assert.equal(judge([mkCap({ v138Sha256: awsV, kitSha256: awsK })], twoClassAllow, ["rest"]).pass, false);
+
+  // 4. passAtZero swap: 0 px on AWS + exact pin on Azure.
+  const swapAllow = [{
+    id: "a126-zero-swap",
+    ruling: "Analyst A126: Working-SVG s1.3 AA swap",
+    cause: "AWS matches at 0 px while Azure differs by 6 AA pixels under the same Working-SVG cause.",
+    removalTrigger: "permanent",
+    state: "rest",
+    pixels: {
+      "w412-touch-dpr1-s1.3": {
+        byRunnerClass: {
+          aws: { passAtZero: true },
+          azure: { v138Size: "200x40", kitSize: "200x40", changed: 6, v138Sha256: azureV, kitSha256: azureK },
+        },
+      },
+    },
+  }];
+  const okSwapSpec = field();
+  okSwapSpec.states = { rest: okSwapSpec.states.help };
+  okSwapSpec.allow = swapAllow;
+  validateComponent(okSwapSpec, "j3field", { strictAllowances: true });
+
+  const zeroOnAws = mkCap({ width: 412, touch: true, scale: 1.3, changed: 0 });
+  const vAwsZero = judge([zeroOnAws], swapAllow, ["rest"], { runnerClass: "aws" });
+  assert.equal(vAwsZero.pass, true, `0 px on passAtZero class must pass without stale error: ${vAwsZero.problems.join("; ")}`);
+  assert.equal(vAwsZero.stale.length, 0);
+
+  // Non-zero on passAtZero class fails (even at maxChannelDelta=1, no D-076 bypass).
+  const nonzeroOnAws = mkCap({ width: 412, touch: true, scale: 1.3, changed: 2, v138Sha256: thirdV, kitSha256: thirdK, maxChannelDelta: 1 });
+  assert.equal(judge([nonzeroOnAws], swapAllow, ["rest"], { runnerClass: "aws" }).pass, false);
+
+  // Exact Azure pin passes on Azure; 0 px on Azure fails as stale (Azure did not declare passAtZero).
+  const exactOnAzure = mkCap({ width: 412, touch: true, scale: 1.3, changed: 6, v138Sha256: azureV, kitSha256: azureK });
+  assert.equal(judge([exactOnAzure], swapAllow, ["rest"], { runnerClass: "azure" }).pass, true);
+  const staleOnAzure = judge([mkCap({ width: 412, touch: true, scale: 1.3, changed: 0 })], swapAllow, ["rest"], { runnerClass: "azure" });
+  assert.equal(staleOnAzure.pass, false);
+  assert.ok(staleOnAzure.problems.some(p => /Stale allow-list entry/.test(p)));
+
+  // 5. Invalid byRunnerClass shapes are refused by validateComponent.
+  for (const [label, badPin] of [
+    ["empty-set", { byRunnerClass: {} }],
+    ["mixed-flat-and-set", { v138Size: "200x40", kitSize: "200x40", kitSha256: awsK, byRunnerClass: { aws: { passAtZero: true } } }],
+    ["all-pass-at-zero", { byRunnerClass: { aws: { passAtZero: true }, azure: { passAtZero: true } } }],
+    ["pass-at-zero-false", { byRunnerClass: { aws: { passAtZero: false }, azure: { v138Size: "200x40", kitSize: "200x40", v138Sha256: azureV, kitSha256: azureK } } }],
+    ["pass-at-zero-mixed", { byRunnerClass: { aws: { passAtZero: true, kitSha256: awsK }, azure: { v138Size: "200x40", kitSize: "200x40", v138Sha256: azureV, kitSha256: azureK } } }],
+    ["bad-class-name", { byRunnerClass: { AWS: { v138Size: "200x40", kitSize: "200x40", v138Sha256: awsV, kitSha256: awsK } } }],
+    ["missing-v138-on-permanent", { byRunnerClass: { aws: { v138Size: "200x40", kitSize: "200x40", kitSha256: awsK } } }],
+  ]) {
+    const badSpec = field();
+    badSpec.states = { rest: badSpec.states.help };
+    badSpec.allow = [{
+      id: "a126-bad",
+      ruling: "Analyst A126: bad pin",
+      cause: "Test invalid pin.",
+      removalTrigger: "permanent",
+      state: "rest",
+      pixels: { "w1024-dpr1-s1": badPin },
+    }];
+    assert.throws(() => validateComponent(badSpec, "j3field", { strictAllowances: true }), Refusal, label);
+  }
+
+  // 6. Report logs runner class and kernel string.
+  const md = summaryMarkdown({
+    component: { id: "j3field", route: "/components/j3field/", v138: { hash: "j3field" }, kit: { component: "J3Field", fixture: "/tests/browser/parity.ts" }, states: { rest: {} } },
+    options: { widths: [1024], dprs: [1], scales: [1], touch: false },
+    states: ["rest"],
+    captures: [zeroOnAws],
+    verdict: vAwsZero,
+    browser: "160.0.8195.19",
+    runnerClass: "aws",
+    kernel: "7.0.0-1018-aws",
+  });
+  assert.match(md, /Runner class: aws \(kernel 7\.0\.0-1018-aws\)\./);
+
+  // 7. Review a1.1 & a1.2 regressions: reserved/proxy runnerClassOf, strict direct judge() byRunnerClass validation,
+  //    and unconditional v138Sha256 requirement on non-zero byRunnerClass branches even on temporary/non-strict entries.
+  assert.equal(runnerClassOf("7.0.0-1018-constructor"), null);
+  assert.equal(runnerClassOf("constructor"), null);
+  assert.equal(runnerClassOf("prototype"), null);
+  assert.equal(runnerClassOf("__proto__"), null);
+  assert.equal(runnerClassOf(new Date()), null);
+  assert.equal(runnerClassOf(new Proxy({ runnerClass: "aws" }, {})), null);
+  assert.equal(runnerClassOf({ os: new Proxy(["Linux", "#1", "7.0.0-1018-aws", "x64", "a"], {}) }), null);
+
+  for (const [label, malformedPin] of [
+    ["judge-missing-v138", { byRunnerClass: { aws: { v138Size: "200x40", kitSize: "200x40", kitSha256: awsK } } }],
+    ["judge-missing-kit", { byRunnerClass: { aws: { v138Size: "200x40", kitSize: "200x40", v138Sha256: awsV } } }],
+    ["judge-mixed-pass-at-zero", { byRunnerClass: { aws: { passAtZero: true, v138Size: "200x40", kitSize: "200x40", v138Sha256: awsV, kitSha256: awsK } } }],
+    ["judge-all-pass-at-zero", { byRunnerClass: { aws: { passAtZero: true } } }],
+    ["judge-uppercase-class", { byRunnerClass: { AWS: { v138Size: "200x40", kitSize: "200x40", v138Sha256: awsV, kitSha256: awsK } } }],
+    ["judge-reserved-class", { byRunnerClass: { constructor: { v138Size: "200x40", kitSize: "200x40", v138Sha256: awsV, kitSha256: awsK } } }],
+  ]) {
+    const res = judge(
+      [mkCap({ v138Sha256: awsV, kitSha256: awsK })],
+      [{ ruling: "Analyst A126: malformed", state: "rest", pixels: { "w1024-dpr1-s1": malformedPin } }],
+      ["rest"],
+      { runnerClass: "aws" },
+    );
+    assert.equal(res.pass, false, `${label} must fail in direct judge()`);
+    assert.ok(res.problems.some(p => /Invalid allow-list entry/.test(p)), `${label} must be flagged invalid, got: ${res.problems.join("; ")}`);
+  }
+
+  // Temporary numeric removalTrigger and non-strict validateComponent MUST still require v138Sha256 on byRunnerClass branches (a1.2).
+  const tempNoV138 = field();
+  tempNoV138.states = { rest: tempNoV138.states.help };
+  tempNoV138.allow = [{
+    id: "a126-temp-missing-v138",
+    ruling: "Analyst A126: temp pin missing v138Sha256",
+    cause: "Temp pin must still require both SHAs.",
+    removalTrigger: 486,
+    state: "rest",
+    pixels: { "w1024-dpr1-s1": { byRunnerClass: { aws: { v138Size: "200x40", kitSize: "200x40", kitSha256: awsK } } } },
+  }];
+  assert.throws(() => validateComponent(tempNoV138, "j3field", { strictAllowances: false }), Refusal);
+  assert.throws(() => validateComponent(tempNoV138, "j3field", { strictAllowances: true }), Refusal);
+});
+
+test("A131(b): compareValues and valuesEqual compare sRGB colour values numerically (1/255 rounding, exact alpha) (#451)", () => {
+  const { parseCssColorToSrgb, valuesEqual } = parityLib;
+  assert.equal(typeof parseCssColorToSrgb, "function", "parseCssColorToSrgb must be exported");
+  assert.equal(typeof valuesEqual, "function", "valuesEqual must be exported");
+
+  // 1. Exact J3Checkbox invalid halo example from A131 (#219):
+  //    rgba(229, 57, 53, 0.25) === color(srgb 0.898039 0.223529 0.207843 / 0.25)
+  assert.deepEqual(parseCssColorToSrgb("rgba(229, 57, 53, 0.25)"), { r: 229, g: 57, b: 53, a: "0.25" });
+  assert.deepEqual(parseCssColorToSrgb("color(srgb 0.898039 0.223529 0.207843 / 0.25)"), { r: 229, g: 57, b: 53, a: "0.25" });
+  assert.equal(
+    valuesEqual("background-color", "rgba(229, 57, 53, 0.25)", "color(srgb 0.898039 0.223529 0.207843 / 0.25)"),
+    true,
+  );
+  assert.equal(
+    valuesEqual("color", "rgb(229, 57, 53)", "color(srgb 0.898039 0.223529 0.207843)"),
+    true,
+  );
+  assert.equal(
+    valuesEqual("border-top-color", "rgba(229, 57, 53, 1)", "color(srgb 0.898039 0.223529 0.207843 / 1)"),
+    true,
+  );
+  assert.equal(
+    valuesEqual("outline-color", "rgba(0, 0, 0, 0)", "transparent"),
+    true,
+  );
+  assert.equal(
+    valuesEqual("background-color", "color(srgb 0 0 0 / 0)", "transparent"),
+    true,
+  );
+  // Space-separated rgb() and percentage syntax; unsupported colour spaces (srgb-linear, display-p3) fail closed.
+  assert.equal(
+    valuesEqual("color", "rgb(229 57 53 / 25%)", "rgba(229, 57, 53, 0.25)"),
+    true,
+  );
+  assert.equal(parseCssColorToSrgb("color(srgb-linear 1 0 0 / 0.5)"), null);
+  assert.equal(
+    valuesEqual("color", "color(srgb-linear 1 0 0 / 0.5)", "rgba(255, 0, 0, 0.5)"),
+    false,
+  );
+
+  // 2. Embedded colours in structured box-shadow compare numerically while keeping geometry/order exact.
+  const v138Shadow = "rgba(229, 57, 53, 0.25) 0px 0px 0px 2px, inset rgba(0, 0, 0, 0.5) 0px 4px 12px 0px";
+  const kitShadow = "color(srgb 0.898039 0.223529 0.207843 / 0.25) 0px 0px 0px 2px, inset color(srgb 0 0 0 / 0.5) 0px 4px 12px 0px";
+  assert.equal(valuesEqual("box-shadow", v138Shadow, kitShadow), true);
+  // Different shadow geometry or unsupported tokens in box-shadow fail closed.
+  assert.equal(
+    valuesEqual("box-shadow", v138Shadow, kitShadow.replace("2px", "3px")),
+    false,
+  );
+  assert.equal(
+    valuesEqual("box-shadow", "paint(transparent) 0px 0px 0px 2px", "paint(TRANSPARENT) 0px 0px 0px 2px"),
+    false,
+  );
+  // a3.1 regression: box-shadow blur radius (3rd length) must be non-negative, while negative offsets (1st/2nd) and spread (4th) remain valid.
+  assert.equal(
+    valuesEqual("box-shadow", "rgb(255 0 0) 0px 0px -1px", "color(srgb 1 0 0) 0px 0px -1px"),
+    false,
+  );
+  assert.equal(
+    valuesEqual("box-shadow", "rgb(255 0 0) 0px 0px -0.5px 2px", "color(srgb 1 0 0) 0px 0px -0.5px 2px"),
+    false,
+  );
+  assert.equal(
+    valuesEqual("box-shadow", "rgb(255 0 0) -2px -3px 4px -1px", "color(srgb 1 0 0) -2px -3px 4px -1px"),
+    true,
+  );
+  // background-image stays strictly exact string (never rewrites gradients, url(), u\72l(), paint(), or relative colours).
+  assert.equal(
+    valuesEqual(
+      "background-image",
+      "linear-gradient(rgb(255, 0, 0), rgb(0, 0, 255))",
+      "linear-gradient(color(srgb 1 0 0), color(srgb 0 0 1))",
+    ),
+    false,
+  );
+  assert.equal(
+    valuesEqual(
+      "background-image",
+      'url("data:text/plain,rgba(229, 57, 53, 0.25)")',
+      'url("data:text/plain,color(srgb 0.898039 0.223529 0.207843 / 0.25)")',
+    ),
+    false,
+  );
+  assert.equal(
+    valuesEqual(
+      "background-image",
+      "url(data:text/plain,a\\)transparent)",
+      "url(data:text/plain,a\\)TRANSPARENT)",
+    ),
+    false,
+  );
+  assert.equal(
+    valuesEqual(
+      "background-image",
+      "u\\72l(data:text/plain,transparent)",
+      "u\\72l(data:text/plain,TRANSPARENT)",
+    ),
+    false,
+  );
+  assert.equal(
+    valuesEqual("background-image", "paint(transparent)", "paint(TRANSPARENT)"),
+    false,
+  );
+  assert.equal(
+    valuesEqual(
+      "background-image",
+      "linear-gradient(color(from transparent srgb r g b), rgb(255, 0, 0))",
+      "linear-gradient(color(from rgb(0 0 0 / 0) srgb r g b), rgb(255, 0, 0))",
+    ),
+    false,
+  );
+
+  // 3. Different colours (by even 1/255 channel or any alpha difference) MUST still fail.
+  assert.equal(
+    valuesEqual("background-color", "rgba(229, 57, 53, 0.25)", "color(srgb 0.894118 0.223529 0.207843 / 0.25)"), // r=228 vs 229
+    false,
+  );
+  assert.equal(
+    valuesEqual("background-color", "rgba(229, 57, 53, 0.25)", "color(srgb 0.901961 0.223529 0.207843 / 0.25)"), // r=230 vs 229
+    false,
+  );
+  assert.equal(
+    valuesEqual("background-color", "rgba(229, 57, 53, 0.25)", "color(srgb 0.898039 0.223529 0.207843 / 0.26)"), // alpha 0.25 vs 0.26
+    false,
+  );
+  assert.equal(
+    valuesEqual("background-color", "rgba(229, 57, 53, 0.25)", "color(srgb 0.898039 0.223529 0.207843 / 0.2501)"), // exact alpha required
+    false,
+  );
+  assert.equal(
+    valuesEqual("background-color", "rgba(229, 57, 53, 0)", "rgba(0, 0, 0, 0)"), // different RGB channels even at alpha 0
+    false,
+  );
+
+  // a1.4, a1.5, a2.1 & a2.2 regressions: strict CSS Syntax 3 numbers/whitespace, exact BigInt alpha/gamut, srgb-linear fail-closed.
+  assert.equal(parseCssColorToSrgb("rgb(1. 2 3)"), null);
+  assert.equal(parseCssColorToSrgb("rgb(1\u00a02 3)"), null);
+  assert.equal(valuesEqual("color", "rgb(1. 2 3)", "rgb(1 2 3)"), false);
+  assert.equal(valuesEqual("color", "rgb(1\u00a02 3)", "rgb(1 2 3)"), false);
+  assert.equal(valuesEqual("color", "rgb(229 57 53 / .7%)", "rgba(229, 57, 53, 0.007)"), true);
+  assert.equal(valuesEqual("color", "rgba(229, 57, 53, 0.50000000000000001)", "rgba(229, 57, 53, 0.5)"), false);
+  assert.equal(parseCssColorToSrgb("color(srgb 1.00000000000000001 0 0)"), null);
+  assert.equal(valuesEqual("color", "color(srgb 1.00000000000000001 0 0)", "rgb(255 0 0)"), false);
+  assert.equal(
+    valuesEqual("color", "color(srgb-linear 0.00015176349177441874 0 0)", "color(srgb-linear 0.00015176349177441875 0 0)"),
+    false,
+  );
+
+  // 4. Out-of-gamut, unsupported spaces, malformed syntax, and non-colour properties fail closed.
+  assert.equal(parseCssColorToSrgb("color(srgb 1.2 0 0)"), null);
+  assert.equal(parseCssColorToSrgb("color(srgb -0.1 0 0)"), null);
+  assert.equal(parseCssColorToSrgb("color(srgb none 0 0)"), null);
+  assert.equal(parseCssColorToSrgb("color(display-p3 1 0 0)"), null);
+  assert.equal(parseCssColorToSrgb("rgba(256, 0, 0, 1)"), null);
+  assert.equal(parseCssColorToSrgb("rgba(229, 57, 53, 1.5)"), null);
+  assert.equal(parseCssColorToSrgb("rgb(100%, 0, 0)"), null);
+  assert.equal(valuesEqual("color", "color(srgb 1.2 0 0)", "rgb(255, 0, 0)"), false);
+  assert.equal(valuesEqual("font-family", "rgba(229, 57, 53, 0.25)", "color(srgb 0.898039 0.223529 0.207843 / 0.25)"), false);
+
+  // 5. End-to-end compareValues + captureFacts.valuesEqual integration (J3Checkbox invalid scenario).
+  const v138Vals = {
+    box: {
+      "border-top-width": "1px",
+      "border-top-style": "solid",
+      "border-top-color": "rgb(229, 57, 53)",
+      "background-color": "rgba(229, 57, 53, 0.14)",
+      "box-shadow": "rgba(229, 57, 53, 0.25) 0px 0px 0px 2px",
+      "outline-style": "none",
+    },
+  };
+  const kitValsSame = {
+    box: {
+      "border-top-width": "1px",
+      "border-top-style": "solid",
+      "border-top-color": "color(srgb 0.898039 0.223529 0.207843)",
+      "background-color": "color(srgb 0.898039 0.223529 0.207843 / 0.14)",
+      "box-shadow": "color(srgb 0.898039 0.223529 0.207843 / 0.25) 0px 0px 0px 2px",
+      "outline-style": "none",
+    },
+  };
+  const diffsSame = compareValues(v138Vals, kitValsSame);
+  assert.deepEqual(diffsSame, []);
+  const factsSame = parityLib.captureFacts(diffsSame, { box: { x: 0, y: 0, width: 16, height: 16 } }, { box: { x: 0, y: 0, width: 16, height: 16 } }, { changed: 0, maxChannelDelta: 0 });
+  assert.equal(factsSame.valuesEqual, true);
+
+  const kitValsDiff = {
+    box: {
+      ...kitValsSame.box,
+      "box-shadow": "color(srgb 0.898039 0.223529 0.207843 / 0.3) 0px 0px 0px 2px",
+    },
+  };
+  const diffsDiff = compareValues(v138Vals, kitValsDiff);
+  assert.equal(diffsDiff.length, 1);
+  assert.equal(diffsDiff[0].property, "box-shadow");
+  assert.equal(diffsDiff[0].v138, v138Vals.box["box-shadow"]);
+  assert.equal(diffsDiff[0].kit, kitValsDiff.box["box-shadow"]);
+});

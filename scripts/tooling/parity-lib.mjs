@@ -599,9 +599,50 @@ export function validateComponent(spec, id, options = {}) {
 }
 
 export const ALLOWANCE_ID_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+export const RUNNER_CLASS_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const ANALYST_RULING_RE = /\bA\d+(?:\.\d+|[a-z])?\b/g;
 export const extractRulings = text => [...new Set(String(text ?? "").match(ANALYST_RULING_RE) ?? [])];
 export const isNamedEntry = entry => entry?.kind === "named";
+export const isRunnerClassPin = pin => plain(pin) && Object.hasOwn(pin, "byRunnerClass");
+export const isPassAtZeroPin = pin => plain(pin) && Object.keys(pin).length === 1 && pin.passAtZero === true;
+
+const RESERVED_RUNNER_CLASS_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+
+function validRunnerClass(value) {
+  if (typeof value !== "string") return null;
+  const cls = value.toLowerCase();
+  return RUNNER_CLASS_RE.test(cls) && !RESERVED_RUNNER_CLASS_KEYS.has(cls) ? cls : null;
+}
+
+/** Extracts the lowercase runner class (e.g. "aws", "azure") from a kernel release string or plain parity environment (A126). */
+export function runnerClassOf(releaseOrEnv) {
+  let raw = "";
+  if (typeof releaseOrEnv === "string") {
+    raw = releaseOrEnv;
+  } else if (releaseOrEnv !== null && typeof releaseOrEnv === "object" && !types.isProxy(releaseOrEnv) && plain(releaseOrEnv)) {
+    const osDesc = Object.getOwnPropertyDescriptor(releaseOrEnv, "os");
+    const rcDesc = Object.getOwnPropertyDescriptor(releaseOrEnv, "runnerClass");
+    const osVal = osDesc && "value" in osDesc && osDesc.enumerable ? osDesc.value : null;
+    if (Array.isArray(osVal) && !types.isProxy(osVal) && Object.getPrototypeOf(osVal) === Array.prototype) {
+      const kDesc = Object.getOwnPropertyDescriptor(osVal, "2");
+      if (kDesc && "value" in kDesc && typeof kDesc.value === "string") raw = kDesc.value;
+    } else if (rcDesc && "value" in rcDesc && rcDesc.enumerable && typeof rcDesc.value === "string") {
+      raw = rcDesc.value;
+    } else {
+      return null;
+    }
+  } else {
+    return null;
+  }
+  const release = raw.trim();
+  if (!release) return null;
+  const cloudMatch = /^\d+\.\d+(?:\.\d+)*-\d+-([A-Za-z][A-Za-z0-9-]*)$/.exec(release);
+  if (cloudMatch) return validRunnerClass(cloudMatch[1]);
+  const direct = validRunnerClass(release);
+  if (direct) return direct;
+  const tail = /-([A-Za-z][A-Za-z0-9-]*)$/.exec(release);
+  return tail ? validRunnerClass(tail[1]) : null;
+}
 
 const ALLOW_KEYS = [
   "id", "kind", "ruling", "cause", "removalTrigger", "scope", "count",
@@ -700,16 +741,9 @@ export function parseProfileName(name) {
   return parsed;
 }
 
-/** Why a pixel pin is not exact, or null: a profile of the Job C matrix, both crop sizes, and the SHA-256s. */
-function pixelPinProblem(name, pin, { requireV138Sha = false } = {}) {
-  const parsed = parseProfileName(name);
-  if (!parsed) return "is not a profile name such as w1440-dpr1-s1";
-  const { width, touch, dpr, scale } = parsed;
-  if (!WIDTHS.includes(width) || !DPRS.includes(dpr) || !TEXT_SCALES.includes(scale) || (touch && width !== TOUCH_WIDTH)) {
-    return "is not a profile of the Job C matrix";
-  }
-  if (profileName({ width, touch, dpr, scale }) !== name) return "is not a profile name such as w1440-dpr1-s1";
-  if (typeof pin !== "object" || pin === null) return "must be an object";
+/** Validates one exact pixel pin (crop sizes, kitSha256, optional v138Sha256/changed/maxChannelDelta). */
+function singlePixelPinProblem(pin, { requireV138Sha = false } = {}) {
+  if (!plain(pin)) return "must be a plain object";
   const unknown = Object.keys(pin).filter(key => !PIN_KEYS.includes(key));
   if (unknown.length) return `has unknown keys ${unknown.join(", ")}`;
   if (![pin.v138Size, pin.kitSize].every(size => typeof size === "string" && /^\d+x\d+$/.test(size))) return "needs v138Size and kitSize such as 168x128";
@@ -723,6 +757,50 @@ function pixelPinProblem(name, pin, { requireV138Sha = false } = {}) {
     return "maxChannelDelta must be a whole number from 1 to 255";
   }
   return null;
+}
+
+/** Validates an A126 byRunnerClass pin set (exact {v138Sha256, kitSha256} pair required on every non-zero branch). */
+function byRunnerClassPinProblem(pin) {
+  const keys = Object.keys(pin);
+  if (keys.length !== 1) return "byRunnerClass cannot be mixed with top-level pin keys";
+  const byClass = pin.byRunnerClass;
+  if (!plain(byClass)) return "byRunnerClass must be a plain object keyed by runner class";
+  const classes = Object.keys(byClass);
+  if (!classes.length) return "byRunnerClass must declare at least one runner class";
+  let nonZeroCount = 0;
+  for (const cls of classes) {
+    if (!RUNNER_CLASS_RE.test(cls) || RESERVED_RUNNER_CLASS_KEYS.has(cls)) {
+      return `byRunnerClass key "${cls}" must be a lowercase kebab-case runner class`;
+    }
+    const branch = byClass[cls];
+    if (!plain(branch)) return `byRunnerClass.${cls} must be a plain object`;
+    if (Object.hasOwn(branch, "passAtZero")) {
+      if (!isPassAtZeroPin(branch)) return `byRunnerClass.${cls} passAtZero must be { passAtZero: true } with no other keys`;
+    } else {
+      // A126: every non-zero runner-class branch unconditionally requires an exact { v138Sha256, kitSha256 } pair.
+      const why = singlePixelPinProblem(branch, { requireV138Sha: true });
+      if (why) return `byRunnerClass.${cls} ${why}`;
+      nonZeroCount += 1;
+    }
+  }
+  if (nonZeroCount === 0) return "byRunnerClass must include at least one non-zero exact pixel pin";
+  return null;
+}
+
+/** Why a pixel pin is not exact, or null: a profile of the Job C matrix, both crop sizes, and the SHA-256s (or A126 byRunnerClass set). */
+function pixelPinProblem(name, pin, { requireV138Sha = false } = {}) {
+  const parsed = parseProfileName(name);
+  if (!parsed) return "is not a profile name such as w1440-dpr1-s1";
+  const { width, touch, dpr, scale } = parsed;
+  if (!WIDTHS.includes(width) || !DPRS.includes(dpr) || !TEXT_SCALES.includes(scale) || (touch && width !== TOUCH_WIDTH)) {
+    return "is not a profile of the Job C matrix";
+  }
+  if (profileName({ width, touch, dpr, scale }) !== name) return "is not a profile name such as w1440-dpr1-s1";
+  if (!plain(pin)) return "must be a plain object";
+  if (Object.hasOwn(pin, "byRunnerClass")) {
+    return byRunnerClassPinProblem(pin);
+  }
+  return singlePixelPinProblem(pin, { requireV138Sha });
 }
 
 /** A state's driver on one side: one driver for both, or { v138, kit } when the v1.38 page draws it held. */
@@ -823,6 +901,302 @@ const isZeroBorderWidth = value => value === 0 || (typeof value === "string" && 
 const isSilentBorderSide = (styles, side) =>
   isZeroBorderWidth(styles[`border-${side}-width`]) || styles[`border-${side}-style`] === "none";
 
+// A131(b) (#451): colour-bearing computed style properties compare colours numerically in sRGB
+// (channels rounded to 1/255, alpha exact) so color-mix() `color(srgb ...)` matches equivalent `rgb()`/`rgba()`.
+const COLOR_PROPERTIES = new Set([
+  "color", "background-color", "outline-color",
+  "border-top-color", "border-right-color", "border-bottom-color", "border-left-color",
+]);
+// CSS Syntax 3 whitespace is strictly U+0009, U+000A, U+000C, U+000D, U+0020 (never U+00A0 NBSP).
+const CSS_WS_RE = /[ \t\n\r\f]+/;
+const CSS_TRIM_RE = /^[ \t\n\r\f]+|[ \t\n\r\f]+$/g;
+const cssTrim = text => text.replace(CSS_TRIM_RE, "");
+// CSS Syntax 3 <number-token> requires at least one digit after any decimal point (rejects "1.").
+const CSS_NUM_PARTS_RE = /^([+-]?)(?:(\d+)(?:\.(\d+))?|\.(\d+))(?:[eE]([+-]?\d+))?$/;
+const CSS_LENGTH_RE = /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?(?:px|em|rem|ex|ch|lh|rlh|vw|vh|vi|vb|vmin|vmax|cm|mm|q|in|pc|pt)$/i;
+const CSS_ZERO_NUM_RE = /^[+-]?(?:0+(?:\.0+)?|\.0+)(?:e[+-]?\d+)?$/i;
+const CSS_ZERO_LENGTH_RE = /^[+-]?(?:0+(?:\.0+)?|\.0+)(?:e[+-]?\d+)?(?:px|em|rem|ex|ch|lh|rlh|vw|vh|vi|vb|vmin|vmax|cm|mm|q|in|pc|pt)?$/i;
+const MAX_DECIMAL_EXP = 500;
+
+/** Parses a CSS number or percentage into an exact normalized decimal { digits: BigInt, exp: number, isPct: boolean }. */
+function parseCssDecimal(token, { allowPct = true, allowNum = true } = {}) {
+  const s = cssTrim(token);
+  if (!s) return null;
+  const isPct = s.endsWith("%");
+  if (isPct && !allowPct) return null;
+  if (!isPct && !allowNum) return null;
+  const body = isPct ? s.slice(0, -1) : s;
+  const match = CSS_NUM_PARTS_RE.exec(body);
+  if (!match) return null;
+  const sign = match[1] === "-" ? -1n : 1n;
+  const intPart = match[2] ?? "0";
+  const fracPart = match[3] ?? match[4] ?? "";
+  const rawExp = match[5] ? Number(match[5]) : 0;
+  if (!Number.isSafeInteger(rawExp) || Math.abs(rawExp) > MAX_DECIMAL_EXP) return null;
+  let exp = rawExp - fracPart.length - (isPct ? 2 : 0);
+  if (Math.abs(exp) > MAX_DECIMAL_EXP) return null;
+  let digits = BigInt(intPart + fracPart);
+  if (digits === 0n) return { digits: 0n, exp: 0, isPct };
+  while (digits % 10n === 0n) {
+    digits /= 10n;
+    exp += 1;
+  }
+  return { digits: sign * digits, exp, isPct };
+}
+
+/** Exact range check 0 <= dec <= maxInt using BigInt (zero IEEE-754 rounding). */
+function decimalInRange(dec, maxInt) {
+  if (!dec || dec.digits < 0n) return false;
+  if (dec.digits === 0n) return true;
+  if (dec.exp >= 0) {
+    if (dec.exp > 30) return false;
+    return dec.digits * (10n ** BigInt(dec.exp)) <= BigInt(maxInt);
+  }
+  const scale = -dec.exp;
+  if (scale > MAX_DECIMAL_EXP) return false;
+  return dec.digits <= BigInt(maxInt) * (10n ** BigInt(scale));
+}
+
+/** Formats an exact decimal in [0, 1] into its unique canonical decimal string ("0", "1", or "0.xxx"). */
+function canonicalUnitDecimal(dec) {
+  if (dec.digits === 0n) return "0";
+  if (dec.exp === 0 && dec.digits === 1n) return "1";
+  const str = dec.digits.toString();
+  const fracLen = -dec.exp;
+  if (fracLen <= 0) return str + "0".repeat(dec.exp);
+  if (str.length > fracLen) {
+    return `${str.slice(0, str.length - fracLen)}.${str.slice(str.length - fracLen)}`;
+  }
+  return `0.${"0".repeat(fracLen - str.length)}${str}`;
+}
+
+/** Exact half-up rounding of (dec * multiplier) to a non-negative integer using BigInt. */
+function roundScaledDecimal(dec, multiplier) {
+  if (dec.digits === 0n) return 0;
+  const scaled = dec.digits * BigInt(multiplier);
+  if (dec.exp >= 0) return Number(scaled * (10n ** BigInt(dec.exp)));
+  const den = 10n ** BigInt(-dec.exp);
+  const q = scaled / den;
+  const rem = scaled % den;
+  return Number(rem * 2n >= den ? q + 1n : q);
+}
+
+function parseAlphaToken(token) {
+  const dec = parseCssDecimal(token);
+  if (!decimalInRange(dec, 1)) return null;
+  return canonicalUnitDecimal(dec);
+}
+
+function parseRgbChannel(token, { allowPct = true, allowNum = true } = {}) {
+  const dec = parseCssDecimal(token, { allowPct, allowNum });
+  if (!dec) return null;
+  if (dec.isPct) {
+    if (!decimalInRange(dec, 1)) return null;
+    return roundScaledDecimal(dec, 255);
+  }
+  if (!decimalInRange(dec, 255)) return null;
+  return roundScaledDecimal(dec, 1);
+}
+
+function parseRgbArgs(body) {
+  const trimmed = cssTrim(body);
+  if (!trimmed) return null;
+  if (trimmed.includes(",")) {
+    if (trimmed.includes("/")) return null;
+    const parts = trimmed.split(",").map(cssTrim);
+    if ((parts.length !== 3 && parts.length !== 4) || parts.some(part => !part)) return null;
+    const isPct = parts[0].endsWith("%");
+    const r = parseRgbChannel(parts[0], { allowPct: isPct, allowNum: !isPct });
+    const g = parseRgbChannel(parts[1], { allowPct: isPct, allowNum: !isPct });
+    const b = parseRgbChannel(parts[2], { allowPct: isPct, allowNum: !isPct });
+    const a = parts.length === 4 ? parseAlphaToken(parts[3]) : "1";
+    return r === null || g === null || b === null || a === null ? null : { r, g, b, a };
+  }
+  const slashParts = trimmed.split("/");
+  if (slashParts.length > 2) return null;
+  const rgbParts = cssTrim(slashParts[0]).split(CSS_WS_RE).filter(Boolean);
+  if (rgbParts.length !== 3) return null;
+  const r = parseRgbChannel(rgbParts[0]);
+  const g = parseRgbChannel(rgbParts[1]);
+  const b = parseRgbChannel(rgbParts[2]);
+  let a = "1";
+  if (slashParts.length === 2) {
+    const alphaParts = cssTrim(slashParts[1]).split(CSS_WS_RE).filter(Boolean);
+    if (alphaParts.length !== 1) return null;
+    a = parseAlphaToken(alphaParts[0]);
+  }
+  return r === null || g === null || b === null || a === null ? null : { r, g, b, a };
+}
+
+function parseColorFuncArgs(body) {
+  const trimmed = cssTrim(body);
+  if (!trimmed) return null;
+  const slashParts = trimmed.split("/");
+  if (slashParts.length > 2) return null;
+  const head = cssTrim(slashParts[0]).split(CSS_WS_RE).filter(Boolean);
+  if (head.length !== 4) return null;
+  const space = head[0].toLowerCase();
+  if (space !== "srgb") return null;
+  const decs = [parseCssDecimal(head[1]), parseCssDecimal(head[2]), parseCssDecimal(head[3])];
+  if (decs.some(d => !decimalInRange(d, 1))) return null;
+  const [r, g, b] = decs.map(dec => roundScaledDecimal(dec, 255));
+  let a = "1";
+  if (slashParts.length === 2) {
+    const alphaParts = cssTrim(slashParts[1]).split(CSS_WS_RE).filter(Boolean);
+    if (alphaParts.length !== 1) return null;
+    a = parseAlphaToken(alphaParts[0]);
+  }
+  return a === null ? null : { r, g, b, a };
+}
+
+/** Parses a CSS sRGB colour into rounded 8-bit channels and exact canonical alpha string, or null on invalid/unsupported/out-of-gamut (A131b). */
+export function parseCssColorToSrgb(raw) {
+  if (typeof raw !== "string") return null;
+  const s = cssTrim(raw);
+  if (!s) return null;
+  if (/^transparent$/i.test(s)) return { r: 0, g: 0, b: 0, a: "0" };
+  const rgbMatch = /^rgba?\(([^()]+)\)$/i.exec(s);
+  if (rgbMatch) return parseRgbArgs(rgbMatch[1]);
+  const colorMatch = /^color\(([^()]+)\)$/i.exec(s);
+  if (colorMatch) return parseColorFuncArgs(colorMatch[1]);
+  return null;
+}
+
+const srgbEqual = (a, b) => a.r === b.r && a.g === b.g && a.b === b.b && a.a === b.a;
+
+/** Splits text at top-level commas, respecting quotes, escapes, and balanced parentheses; returns null if malformed. */
+function splitTopLevelCommas(text) {
+  const parts = [];
+  let start = 0;
+  let depth = 0;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === "\\" && i + 1 < text.length) { i++; continue; }
+    if (ch === '"' || ch === "'") {
+      const quote = ch;
+      let closed = false;
+      for (i++; i < text.length; i++) {
+        if (text[i] === "\\" && i + 1 < text.length) { i++; continue; }
+        if (text[i] === quote) { closed = true; break; }
+      }
+      if (!closed) return null;
+      continue;
+    }
+    if (ch === "(") depth++;
+    else if (ch === ")") {
+      depth--;
+      if (depth < 0) return null;
+    } else if (ch === "," && depth === 0) {
+      parts.push(text.slice(start, i));
+      start = i + 1;
+    }
+  }
+  if (depth !== 0) return null;
+  parts.push(text.slice(start));
+  return parts;
+}
+
+/** Splits a CSS component value list on CSS whitespace at depth 0, keeping balanced fn(...) intact; returns null on malformed/quoted input. */
+function splitTopLevelCssTokens(text) {
+  const tokens = [];
+  let i = 0;
+  while (i < text.length) {
+    while (i < text.length && CSS_WS_RE.test(text[i])) i++;
+    if (i >= text.length) break;
+    const start = i;
+    let depth = 0;
+    while (i < text.length) {
+      const ch = text[i];
+      if (ch === '"' || ch === "'" || ch === "\\") return null;
+      if (ch === "(") depth++;
+      else if (ch === ")") {
+        depth--;
+        if (depth < 0) return null;
+      } else if (depth === 0 && CSS_WS_RE.test(ch)) {
+        break;
+      }
+      i++;
+    }
+    if (depth !== 0) return null;
+    tokens.push(text.slice(start, i));
+  }
+  return tokens;
+}
+
+/** Parses structured box-shadow values (none, or comma-separated shadows with lengths, optional inset, and at most one colour). */
+function parseBoxShadow(text) {
+  const trimmed = cssTrim(text);
+  if (!trimmed) return null;
+  if (/^none$/i.test(trimmed)) return [{ kind: "none" }];
+  const layers = splitTopLevelCommas(trimmed);
+  if (!layers || layers.some(layer => !cssTrim(layer))) return null;
+  const parsed = [];
+  for (const layer of layers) {
+    const tokens = splitTopLevelCssTokens(layer);
+    if (!tokens || tokens.length < 2 || tokens.length > 6) return null;
+    let insetCount = 0;
+    let colorCount = 0;
+    let lengthCount = 0;
+    let lengthPhase = 0; // 0 = before lengths, 1 = inside lengths, 2 = after lengths
+    const items = [];
+    for (const token of tokens) {
+      if (/^inset$/i.test(token)) {
+        if (++insetCount > 1) return null;
+        if (lengthPhase === 1) lengthPhase = 2;
+        items.push({ kind: "inset" });
+      } else if (CSS_LENGTH_RE.test(token) || CSS_ZERO_NUM_RE.test(token)) {
+        if (lengthPhase === 2) return null;
+        lengthPhase = 1;
+        if (++lengthCount > 4) return null;
+        // CSS Backgrounds 3 #shadow-blur-radius: the 3rd length (blur radius) must be non-negative;
+        // offsets (1st/2nd) and spread (4th) may be negative.
+        if (lengthCount === 3 && token.startsWith("-") && !CSS_ZERO_LENGTH_RE.test(token)) return null;
+        items.push({ kind: "length", value: token });
+      } else {
+        const color = parseCssColorToSrgb(token);
+        if (!color || ++colorCount > 1) return null;
+        if (lengthPhase === 1) lengthPhase = 2;
+        items.push({ kind: "color", r: color.r, g: color.g, b: color.b, a: color.a });
+      }
+    }
+    if (lengthCount < 2 || lengthCount > 4) return null;
+    parsed.push({ kind: "shadow", items });
+  }
+  return parsed;
+}
+
+function boxShadowEqual(a, b) {
+  const pa = parseBoxShadow(a);
+  const pb = parseBoxShadow(b);
+  if (!pa || !pb || pa.length !== pb.length) return false;
+  for (let i = 0; i < pa.length; i++) {
+    if (pa[i].kind !== pb[i].kind) return false;
+    if (pa[i].kind === "none") continue;
+    const ia = pa[i].items;
+    const ib = pb[i].items;
+    if (ia.length !== ib.length) return false;
+    for (let j = 0; j < ia.length; j++) {
+      if (ia[j].kind !== ib[j].kind) return false;
+      if (ia[j].kind === "length" && ia[j].value !== ib[j].value) return false;
+      if (ia[j].kind === "color" && !srgbEqual(ia[j], ib[j])) return false;
+    }
+  }
+  return true;
+}
+
+/** Compares two measured computed-style values, using numeric sRGB equality on colour properties and box-shadow (A131b). */
+export function valuesEqual(property, v138Value, kitValue) {
+  if (v138Value === kitValue) return true;
+  if (typeof v138Value !== "string" || typeof kitValue !== "string") return false;
+  if (COLOR_PROPERTIES.has(property)) {
+    const a = parseCssColorToSrgb(v138Value);
+    const b = parseCssColorToSrgb(kitValue);
+    return a !== null && b !== null && srgbEqual(a, b);
+  }
+  if (property === "box-shadow") return boxShadowEqual(v138Value, kitValue);
+  return false;
+}
+
 /** Property differences between the two captures, part by part. */
 export function compareValues(v138, kit, { skip = [] } = {}) {
   const differences = [];
@@ -838,7 +1212,7 @@ export function compareValues(v138, kit, { skip = [] } = {}) {
       if (borderSide && isSilentBorderSide(a, borderSide) && isSilentBorderSide(b, borderSide)) continue;
       // A part drawn in a host face proves nothing about fonts/fonts.css, so it differs even when both sides use one.
       const system = property === "font-face" && [a[property], b[property]].some(value => String(value).startsWith("system font"));
-      if (system || a[property] !== b[property]) differences.push({ part, property, v138: a[property], kit: b[property] });
+      if (system || !valuesEqual(property, a[property], b[property])) differences.push({ part, property, v138: a[property], kit: b[property] });
     }
   }
   for (const part of Object.keys(kit)) if (!v138[part] && !skip.includes(part)) differences.push({ part, property: "present", v138: "no", kit: "yes" });
@@ -915,19 +1289,44 @@ const valueMatches = (entry, difference) => entry.part === difference.part && en
 const rectDeltaMatches = (entry, rd) => isPlainRectDeltaEntry(entry) && entry.part === rd.part && entry.property === rd.property &&
   typeof rd.delta === "number" && Number.isFinite(rd.delta) && rd.delta === entry.rectDelta;
 
-// A pixel entry with profile pins matches only the exact crop sizes, SHA-256s and changed count of that profile. A pin
-// on maxChannelDelta is ruling B6's raster noise: it matches only where the tool found the computed values and every
-// part's rect equal on both sides, so it can never stand in for a real difference (#214 review a2.2).
-function pixelMatches(entry, capture) {
-  if (typeof entry.pixels !== "object") return true;
-  const pin = entry.pixels[profileName(capture.profile)];
-  if (!pin) return false;
+function singlePixelPinMatches(pin, capture) {
   const { v138Size, kitSize, v138Sha256, kitSha256, changed, maxChannelDelta } = capture.pixels;
   const noise = pin.maxChannelDelta === undefined ||
     (pin.maxChannelDelta === maxChannelDelta && capture.facts?.valuesEqual === true && capture.facts?.rectsEqual === true);
   return pin.v138Size === v138Size && pin.kitSize === kitSize &&
     (pin.v138Sha256 === undefined || pin.v138Sha256 === v138Sha256) &&
     (pin.kitSha256 === undefined || pin.kitSha256 === kitSha256) && (pin.changed === undefined || pin.changed === changed) && noise;
+}
+
+// A pixel entry with profile pins matches only the exact crop sizes, SHA-256s and changed count of that profile. A pin
+// on maxChannelDelta is ruling B6's raster noise: it matches only where the tool found the computed values and every
+// part's rect equal on both sides, so it can never stand in for a real difference (#214 review a2.2).
+// Under A126, a profile pin may hold `byRunnerClass` keyed by runner class (at most one exact pin or `{ passAtZero: true }`
+// per class); matching is strict to the active runner class with zero tolerance.
+function pixelMatches(entry, capture, runnerClass) {
+  if (typeof entry.pixels !== "object") return true;
+  const pin = entry.pixels[profileName(capture.profile)];
+  if (!pin) return false;
+  if (isRunnerClassPin(pin)) {
+    if (!runnerClass || !Object.hasOwn(pin.byRunnerClass, runnerClass)) return false;
+    const branch = pin.byRunnerClass[runnerClass];
+    if (!plain(branch) || isPassAtZeroPin(branch)) return false;
+    return singlePixelPinMatches(branch, capture);
+  }
+  return singlePixelPinMatches(pin, capture);
+}
+
+function hasRunnerClassPinForCapture(entry, capture) {
+  if (typeof entry.pixels !== "object" || entry.pixels === null) return false;
+  const pin = entry.pixels[profileName(capture.profile)];
+  return isRunnerClassPin(pin);
+}
+
+function isZeroAllowedByRunnerClass(entry, capture, runnerClass) {
+  if (!runnerClass || typeof entry.pixels !== "object" || entry.pixels === null) return false;
+  const pin = entry.pixels[profileName(capture.profile)];
+  if (!isRunnerClassPin(pin) || !Object.hasOwn(pin.byRunnerClass, runnerClass)) return false;
+  return isPassAtZeroPin(pin.byRunnerClass[runnerClass]);
 }
 
 /** Computes the capture clip box with margin, separating viewport overflow (A32.4) from positioning errors. */
@@ -1047,8 +1446,12 @@ function classifyAllowEntry(rawEntry) {
   if (hasScope) return { kind: "invalid", entry: null };
   if (hasPixels) {
     if (hasRectDelta || hasShift || hasValueKeys) return { kind: "invalid", entry: null };
-    if (snap.pixels !== true && snap.pixels !== null && (!plain(snap.pixels) || !Object.values(snap.pixels).every(pin => plain(pin)))) {
-      return { kind: "invalid", entry: null };
+    if (snap.pixels !== true && snap.pixels !== null) {
+      if (!plain(snap.pixels) || !Object.values(snap.pixels).every(pin => plain(pin) && (
+        !Object.hasOwn(pin, "byRunnerClass") || byRunnerClassPinProblem(pin) === null
+      ))) {
+        return { kind: "invalid", entry: null };
+      }
     }
     return { kind: "pixels", entry: snap };
   }
@@ -1416,6 +1819,7 @@ export function isRasterOnly(capture) {
  */
 export function judge(captures, allow, statesRun, options = {}) {
   const images = options?.images;
+  const runnerClass = options?.runnerClass ? runnerClassOf(options.runnerClass) : null;
   const used = new Set();
   const usedPins = new Set();
   const problems = [];
@@ -1450,8 +1854,20 @@ export function judge(captures, allow, statesRun, options = {}) {
       }
     }
     let committedValueIndices = matchedValues.map(m => m.index);
-    if (capture.pixels.changed) {
-      const index = safeAllow.findIndex((entry, i) => kinds[i] === "pixels" && entry.pixels && applies(entry, capture) && pixelMatches(entry, capture));
+    if (capture.pixels.changed === 0) {
+      const zeroIndex = safeAllow.findIndex((entry, i) =>
+        kinds[i] === "pixels" && entry.pixels && applies(entry, capture) && isZeroAllowedByRunnerClass(entry, capture, runnerClass));
+      if (zeroIndex >= 0) {
+        used.add(zeroIndex);
+        usedPins.add(`${zeroIndex} ${profileName(capture.profile)}`);
+        capture.allowed.push({
+          part: "crop", property: "pixels", changed: 0, runnerClass, passAtZero: true, ruling: safeAllow[zeroIndex].ruling,
+        });
+      }
+    } else if (capture.pixels.changed) {
+      const index = safeAllow.findIndex((entry, i) => kinds[i] === "pixels" && entry.pixels && applies(entry, capture) && pixelMatches(entry, capture, runnerClass));
+      const governedByRunnerClass = index < 0 && safeAllow.some((entry, i) =>
+        kinds[i] === "pixels" && entry.pixels && applies(entry, capture) && hasRunnerClassPinForCapture(entry, capture));
       const difference = {
         part: "crop", property: "pixels", v138: capture.pixels.v138Size, kit: capture.pixels.kitSize, changed: capture.pixels.changed,
         ...(capture.pixels.v138Sha256 ? { v138Sha256: capture.pixels.v138Sha256 } : {}),
@@ -1541,7 +1957,14 @@ export function judge(captures, allow, statesRun, options = {}) {
       } else if (index >= 0) {
         used.add(index);
         usedPins.add(`${index} ${profileName(capture.profile)}`);
-        capture.allowed.push({ ...difference, ruling: safeAllow[index].ruling });
+        capture.allowed.push({
+          ...difference,
+          ...(hasRunnerClassPinForCapture(safeAllow[index], capture) && runnerClass ? { runnerClass } : {}),
+          ruling: safeAllow[index].ruling,
+        });
+      } else if (governedByRunnerClass) {
+        // A126: exact runner-class pin governs this profile — never fall through to D-076 / A48 raster-only.
+        capture.unexpected.push(difference);
       } else {
         const resolvedRasterValues = capture.unexpected.length === 0 ? resolveExactRuledValues(capture.differences, safeAllow, kinds, capture) : null;
         if (resolvedRasterValues && isRasterOnly({ ...capture, allowed: resolvedRasterValues.allowed })) {
@@ -1996,7 +2419,7 @@ export function summarizeShiftCompares(captures) {
 }
 
 /** One Markdown table for the run; its first line names the matrix run. */
-export function summaryMarkdown({ component, options, states, allStates = Object.keys(component.states ?? {}), captures, verdict, fonts, browser, previous }) {
+export function summaryMarkdown({ component, options, states, allStates = Object.keys(component.states ?? {}), captures, verdict, fonts, browser, previous, runnerClass, kernel }) {
   const passCount = captures.filter(c => c.pass).length;
   const matrix = matrixName(options, states, allStates);
   const rasterSummary = summarizeRasterOnly(captures, { componentId: component.id, browser, previous, states, matrix });
@@ -2007,12 +2430,17 @@ export function summaryMarkdown({ component, options, states, allStates = Object
   if (rasterSummary.count) resultParts[0] += ` (${rasterSummary.count} raster-only)`;
   if (notComparable.length) resultParts.push(`${notComparable.length} ${NOT_COMPARABLE_OVERFLOW}`);
   if (failCount) resultParts.push(`${failCount} fail`);
+  const resolvedRunnerClass = runnerClass ?? (kernel ? runnerClassOf(kernel) : null);
+  const runnerLine = resolvedRunnerClass || kernel
+    ? `Runner class: ${resolvedRunnerClass ?? "unknown"}${kernel ? ` (kernel ${kernel})` : ""}.`
+    : null;
   const lines = [
     `# v1.38 parity: ${component.kit.component}: ${matrixName(options, states, allStates)}`,
     "",
     `Route ${component.route} (v1.38 #${component.v138.hash}); kit ${component.kit.fixture}.` +
       (options.breakKitBorder ? " The kit border was deliberately widened by 1 px (--break-kit-border)." : ""),
     `Result: **${verdict.pass ? "PASS" : "FAIL"}**, ${resultParts.join(", ")}.`,
+    ...(runnerLine ? [runnerLine] : []),
     ...(fonts ? [`Fonts: ${fonts}`] : []),
     "",
     "| State | Profile | Values | Pixels | Allowed (ruling) | Unexpected | Result |",
@@ -2034,9 +2462,11 @@ export function summaryMarkdown({ component, options, states, allStates = Object
         `${d.part} ${d.property}: ${d.v138} vs ${d.kit}`).join("; ");
     const allowed = (c.allowed ?? []).map(d => d.property === "shift" ?
       `crop shift (dx=${signed(d.dx)}, dy=${signed(d.dy)}) (${d.ruling})` :
+      d.passAtZero ?
+        `crop pixels (pass at 0 px on ${d.runnerClass}) (${d.ruling})` :
       (typeof d.delta === "number" && typeof d.property === "string" && d.property.startsWith("rect.")) ?
         `${d.part} ${d.property} ${signed(d.delta)} (${d.ruling})` :
-        `${d.part} ${d.property} (${d.ruling})`).join("; ");
+        `${d.part} ${d.property}${d.runnerClass ? ` [${d.runnerClass}]` : ""} (${d.ruling})`).join("; ");
     const values = c.error ? "–" : c.differences.length ? `${c.differences.length} differ` : "equal";
     const pixels = c.error ? "–" :
       c.status === "raster-only" ?

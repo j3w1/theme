@@ -81,6 +81,29 @@ test("J3Money sizes, unit code chip, masked width preservation, hero meta, and 6
   await expect(root.locator("#m-hero .j3-money")).toHaveCSS("font-size", "32px");
   await expect(root.locator("#m-hero .j3-money")).toHaveCSS("line-height", "36px");
 
+  // Baseline alignment: normal-width J3Money with note keeps exact single-line baseline alignment (matches overflow:visible with zero shift).
+  const baselineDelta = await root.locator("#m-tint").evaluate(el => {
+    const val = el.querySelector(".j3-money-val");
+    const intEl = el.querySelector(".j3-money-int");
+    const noteEl = el.querySelector(".j3-money-note");
+    const withAuto = {
+      rootH: el.getBoundingClientRect().height,
+      intTop: intEl.getBoundingClientRect().top,
+      noteTop: noteEl.getBoundingClientRect().top,
+    };
+    val.style.overflowX = "visible";
+    val.style.overflowY = "visible";
+    const withVisible = {
+      rootH: el.getBoundingClientRect().height,
+      intTop: intEl.getBoundingClientRect().top,
+      noteTop: noteEl.getBoundingClientRect().top,
+    };
+    val.style.overflowX = "";
+    val.style.overflowY = "";
+    return { withAuto, withVisible };
+  });
+  expect(baselineDelta.withAuto).toEqual(baselineDelta.withVisible);
+
   // Unit code chip on list and hero.
   const listChip = root.locator("#m-list-code .j3-money-code");
   await expect(listChip).toHaveText("USD");
@@ -462,4 +485,85 @@ test("a2.9/a4.2/a4.4: ancestor [aria-disabled=true] dims inflow, code chip hover
     return { allVal, noneVal };
   });
   expect(bareCoinUserSelect).toEqual({ allVal: "all", noneVal: "none" });
+});
+
+test("A125 (#501): J3Money integer never splits mid-number in narrow columns at 200% text scale and prevents document overflow", verification({
+  component: "j3money", category: "reflow",
+  states: ["inflow", "outflow", "masked", "hero"], variants: ["narrow-104px", "412px", "1440px", "text-scale-2x", "code", "note"],
+  note: "Chromium geometry and text-range check under a 104 px column and 320/412/1440 px viewports at 200% root text scale (32px), proving .j3-money-int stays on a single line (Range.getClientRects().length === 1), sign/symbol/integer/decimal stay unbroken in .j3-money-num, unit code/note wrap outside digits, long figures scroll inside .j3-money-val, and document horizontal overflow stays <= 0.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  await page.evaluate(() => { document.documentElement.style.fontSize = "32px"; });
+
+  const measureFigure = async (selector) => {
+    return root.locator(selector).evaluate(el => {
+      const intEl = el.querySelector(".j3-money-int");
+      const numEl = el.querySelector(".j3-money-num");
+      const valEl = el.querySelector(".j3-money-val");
+      const textNode = [...intEl.childNodes].find(n => n.nodeType === Node.TEXT_NODE && n.textContent.trim());
+      const range = document.createRange();
+      range.selectNodeContents(textNode);
+      const intRects = [...range.getClientRects()].map(r => ({ left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height }));
+      const intBox = intEl.getBoundingClientRect();
+      const numBox = numEl.getBoundingClientRect();
+      const valBox = valEl.getBoundingClientRect();
+      const parts = [".j3-money-sign", ".j3-money-sym", ".j3-money-int", ".j3-money-dec"]
+        .map(s => el.querySelector(s))
+        .filter(Boolean)
+        .map(part => {
+          const r = part.getBoundingClientRect();
+          return { cls: part.className, left: r.left, top: r.top, right: r.right, bottom: r.bottom, height: r.height };
+        });
+      const intStyle = getComputedStyle(intEl);
+      const lineHeight = Number.parseFloat(intStyle.lineHeight);
+      return {
+        intRectCount: intRects.length,
+        intHeight: intBox.height,
+        lineHeight,
+        numHeight: numBox.height,
+        valWidth: valBox.width,
+        valScrollWidth: valEl.scrollWidth,
+        valClientWidth: valEl.clientWidth,
+        parts,
+      };
+    });
+  };
+
+  for (const id of ["#m-narrow-long-code", "#m-narrow-short-code", "#m-narrow-long-note", "#m-hero-reflow"]) {
+    const m = await measureFigure(id);
+    expect(m.intRectCount, `${id} integer must never split across lines`).toBe(1);
+    expect(m.intHeight, `${id} integer box stays single-line`).toBeLessThanOrEqual(m.lineHeight * 1.25);
+    expect(m.numHeight, `${id} numeric run stays single-line`).toBeLessThanOrEqual(m.lineHeight * 1.35);
+    for (let i = 1; i < m.parts.length; i++) {
+      expect(m.parts[i - 1].right, `${id} part order ${m.parts[i - 1].cls} < ${m.parts[i].cls}`).toBeLessThanOrEqual(m.parts[i].left + 0.5);
+      // Every part overlaps vertically with the integer (all on one horizontal line).
+      expect(m.parts[i].top, `${id} ${m.parts[i].cls} same line`).toBeLessThan(m.parts[i - 1].bottom);
+      expect(m.parts[i].bottom, `${id} ${m.parts[i].cls} same line`).toBeGreaterThan(m.parts[i - 1].top);
+    }
+  }
+
+  // Long amount in 104 px column contains overflow via .j3-money-val horizontal scroll rather than widening the column.
+  const narrowCol = root.locator("#m-narrow-col");
+  expect(await narrowCol.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+  const longCode = await measureFigure("#m-narrow-long-code");
+  expect(longCode.valScrollWidth).toBeGreaterThan(longCode.valClientWidth);
+
+  // Unit code wraps onto a separate line below the figure when space is tight.
+  const shortValBox = await box(root.locator("#m-narrow-short-code .j3-money-val"));
+  const shortCodeBox = await box(root.locator("#m-narrow-short-code .j3-money-code"));
+  expect(shortCodeBox.top).toBeGreaterThanOrEqual(shortValBox.bottom - 0.5);
+
+  // Masked long figure in 104 px column stays contained (no column overflow) and keeps •••• anchored from the visible start (not pushed off-screen by hidden placeholder digits).
+  const maskedValBox = await box(root.locator("#m-narrow-masked .j3-money-val"));
+  const maskedDotsBox = await box(root.locator("#m-narrow-masked .j3-money-mask"));
+  expect(maskedValBox.width).toBeLessThanOrEqual(104.5);
+  expect(maskedDotsBox.left).toBeGreaterThanOrEqual(maskedValBox.left - 0.5);
+  expect(maskedDotsBox.left).toBeLessThan(maskedValBox.right);
+
+  // Document-level horizontal overflow stays <= 0 at 1440 px and 412 px at 200% text scale.
+  for (const width of [1440, 412]) {
+    await page.setViewportSize({ width, height: 800 });
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow, `viewport ${width}px at 200% text`).toBeLessThanOrEqual(0);
+  }
 });

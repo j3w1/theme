@@ -752,6 +752,32 @@ Import from `@j3w1/ui`.
 | --- | --- | --- |
 | `focus` | — | `void` |
 
+## J3SplitButton
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | No | — |
+| `options` | `readonly J3SplitButtonOption[]` | No | — |
+| `loading` | `boolean` | No | `false` |
+| `disabled` | `boolean` | No | `false` |
+| `icon` | `string` | No | — |
+| `iconOnly` | `boolean` | No | `false` |
+| `variant` | `"primary" \| "outline" \| "danger"` | No | `"primary"` |
+| `open` | `boolean` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `icon` | — |
+
+| Event | Payload |
+| --- | --- |
+| `click` | `event: MouseEvent` |
+| `select` | `option: J3SplitButtonOption` |
+| `update:open` | `open: boolean` |
+
 ## J3VirtualList
 
 Import from `@j3w1/ui`.
@@ -1051,6 +1077,30 @@ Import from `@j3w1/ui`.
 | `update:modelValue` | `value: string \| number` |
 | `update:expanded` | `expanded: (string \| number)[]` |
 | `select` | `item: J3TreeItem` |
+
+## J3Menu
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `items` | `readonly (string \| J3MenuItem \| J3MenuDivider)[]` | Yes | — |
+| `label` | `string` | No | — |
+| `open` | `boolean` | No | — |
+| `disabled` | `boolean` | No | `false` |
+| `variant` | `"primary" \| "secondary" \| "tertiary" \| "danger"` | No | `"secondary"` |
+| `icon` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | `scope: { toggle: () => void; open: boolean; controls: string \| undefined }` |
+| `item` | `scope: { item: J3MenuItem; disabled: boolean }` |
+
+| Event | Payload |
+| --- | --- |
+| `select` | `item: J3MenuItem` |
+| `update:open` | `open: boolean` |
 
 ## J3Dialog
 
@@ -1532,6 +1582,29 @@ Import from `@j3w1/ui`.
 | `select` | `item: J3ChartItem, index: number, seriesIndex: number` |
 | `retry` | — |
 
+## J3List
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `items` | `readonly unknown[]` | No | — |
+| `empty` | `string` | No | — |
+| `sortable` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+| `item` | `scope: { item: unknown; index: number }` |
+| `empty` | — |
+
+| Event | Payload |
+| --- | --- |
+| `select` | `item: unknown` |
+| `update:items` | `items: unknown[]` |
+| `reorder` | `payload: { from: number; to: number; items: unknown[] }` |
+
 ## J3ListRow
 
 Import from `@j3w1/ui`.
@@ -1668,6 +1741,218 @@ Import from `@j3w1/ui`.
 | `max` | `number` | No | `500` |
 | `items` | `readonly J3ChartItem[]` | No | — |
 | `selectable` | `boolean \| "all"` | No | — |
+
+## J3Table
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `stack` | `boolean` | No | `false` |
+| `columns` | `readonly J3TableColumn[]` | No | — |
+| `columnSet` | `readonly J3TableRow[]` | No | — |
+| `rows` | `readonly J3TableRow[]` | No | — |
+| `rowKey` | `string` | No | `"id"` |
+| `label` | `string` | No | — |
+| `empty` | `string` | No | — |
+| `loading` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `showNumbers` | `boolean` | No | `false` |
+| `selected` | `readonly J3TableRowKey[]` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+| `header` | `scope: { column: J3TableColumn }` |
+| `filters` | — |
+| `cell` | `scope: { row: J3TableRow; column: J3TableColumn; value: unknown; index: number }` |
+| `row` | `scope: { row: J3TableRow; index: number }` |
+| `empty` | — |
+
+| Event | Payload |
+| --- | --- |
+| `retry` | — |
+
+## J3DataTable
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `stack` | `boolean` | No | `false` |
+| `columns` | `readonly J3TableColumn[]` | No | — |
+| `columnSet` | `readonly J3TableRow[]` | No | — |
+| `rows` | `readonly J3TableRow[]` | No | — |
+| `rowKey` | `string` | No | `"id"` |
+| `label` | `string` | No | — |
+| `empty` | `string` | No | — |
+| `loading` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `showNumbers` | `boolean` | No | `false` |
+| `sort` | `J3TableSort` | No | — |
+| `selected` | `readonly J3TableRowKey[]` | No | — |
+| `selectRows` | `boolean` | No | `false` |
+| `filterable` | `boolean` | No | `false` |
+| `filters` | `Readonly<Record<string, J3ChoiceValue>>` | No | — |
+| `query` | `string` | No | — |
+| `pageSize` | `number` | No | — |
+| `bulkLabel` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `cell` | `scope: { row: J3TableRow; column: J3TableColumn; value: unknown; index: number; highlight: (value: unknown) => unknown }` |
+| `bulk` | `scope: { selected: readonly J3TableRowKey[] }` |
+| `empty` | — |
+| `actions` | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:sort` | `sort: J3TableSort` |
+| `update:selected` | `selected: J3TableRowKey[]` |
+| `update:query` | `query: string` |
+| `update:filters` | `filters: Record<string, J3ChoiceValue>` |
+| `bulk` | `selected: J3TableRowKey[]` |
+| `retry` | — |
+
+## J3FilterBar
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `modelValue` | `string` | No | — |
+| `filters` | `readonly J3TabsItem[]` | No | — |
+| `active` | `J3ChoiceValue` | No | — |
+| `label` | `string` | No | — |
+| `count` | `number` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+| `actions` | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `value: string` |
+| `update:active` | `value: J3ChoiceValue \| undefined` |
+| `clear` | — |
+
+## J3FxRate
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `base` | `string` | No | `"USD"` |
+| `quote` | `string` | No | `"CNY"` |
+| `rate` | `number` | No | `7.2485` |
+| `bid` | `number` | No | — |
+| `ask` | `number` | No | — |
+| `changePct` | `number` | No | — |
+| `sparkline` | `readonly number[]` | No | — |
+| `asOf` | `string` | No | `"14:02"` |
+| `source` | `string` | No | `"Interbank mid"` |
+| `ageMinutes` | `number` | No | `2` |
+| `stale` | `boolean` | No | `false` |
+| `loading` | `boolean` | No | `false` |
+| `empty` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `decimals` | `number` | No | `4` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `retry` | — |
+
+## J3FxConverter
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `amount` | `number` | No | `10000` |
+| `from` | `string` | No | `"USD"` |
+| `to` | `string` | No | `"CNY"` |
+| `rates` | `Readonly<Record<string, number>>` | No | — |
+| `feePct` | `number` | No | `0.25` |
+| `asOf` | `string` | No | `"14:02"` |
+| `source` | `string` | No | `"Desk quote"` |
+| `ageMinutes` | `number` | No | `3` |
+| `stale` | `boolean` | No | `false` |
+| `loading` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `convert` | `payload: J3FxConvertPayload` |
+| `update:amount` | `value: number` |
+| `update:from` | `value: string` |
+| `update:to` | `value: string` |
+| `retry` | — |
+
+## J3TimeRange
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `modelValue` | `string \| number` | No | `"1M"` |
+| `options` | `readonly J3SegmentedItem[]` | No | — |
+| `label` | `string` | No | `"Time range"` |
+| `disabled` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `value: string \| number` |
+| `custom` | — |
+
+## J3Ledger
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `items` | `readonly J3LedgerItem[]` | No | — |
+| `currency` | `string` | No | `"USD"` |
+| `grouped` | `boolean` | No | `true` |
+| `label` | `string` | No | `"Ledger movements"` |
+| `height` | `number` | No | — |
+| `loading` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `empty` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `select` | `row: J3LedgerItem` |
+| `evidence` | `row: J3LedgerItem` |
+| `retry` | — |
+
+## J3Reconcile
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `left` | `J3ReconcileRecord \| null` | No | — |
+| `right` | `J3ReconcileRecord \| null` | No | — |
+| `state` | `"matched" \| "partial" \| "awaiting" \| "unmatched"` | No | `"matched"` |
+| `note` | `string` | No | — |
+| `loading` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `confirm` | — |
+| `unlink` | — |
+| `resolve` | — |
+| `retry` | — |
 
 ## J3PlatformMark
 
@@ -1948,6 +2233,49 @@ Import from `@j3w1/ui`.
 | Event | Payload |
 | --- | --- |
 | `select` | `item: J3BreadcrumbItem` |
+
+## J3Panel
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `title` | `string` | No | — |
+| `description` | `string` | No | — |
+| `count` | `string \| number` | No | — |
+| `compact` | `boolean` | No | `false` |
+| `height` | `number \| string` | No | — |
+| `label` | `string` | No | — |
+| `scrollKey` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `header` | — |
+| `actions` | — |
+| `default` | — |
+| `footer` | — |
+
+## J3Card
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `title` | `string` | No | — |
+| `description` | `string` | No | — |
+| `count` | `string \| number` | No | — |
+| `compact` | `boolean` | No | `false` |
+| `href` | `string` | No | — |
+| `loading` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `header` | — |
+| `actions` | — |
+| `default` | — |
+| `footer` | — |
 
 ## J3MessageList
 
