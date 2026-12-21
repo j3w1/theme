@@ -1,0 +1,169 @@
+/* J3Alert (C3 row 27): local status notice from v1.38 final cascade (lines 422, 499, 804-806, 1599-1602, 2060-2061,
+   3645-3654): 8% tinted fill and 1 px 30% frame from its own hue over v5 canvas, 6 / 9 px padding, 8 px gap, D-061
+   12 / 18 px typography, bold hue-tinted title with 14 px icon inside 12 px glyph slot, v5 rose body copy. Private
+   inline details disclosure matches C3-03 until C2-10 (J3Disclosure) lands. */
+@layer j3.components {
+  .j3-alert {
+    --_j3-notice-ink: var(--color-v5-sky);
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--v5-size-gap);
+    min-width: 0;
+    padding: var(--v5-size-space-6) 9px;
+    border: var(--v5-size-hair) solid color-mix(in srgb, var(--_j3-notice-ink) 30%, var(--color-v5-canvas));
+    border-radius: var(--radius-none);
+    background-color: color-mix(in srgb, var(--_j3-notice-ink) 8%, var(--color-v5-canvas));
+    box-shadow: none;
+    color: var(--color-v5-rose);
+    font-size: calc(0.923077rem * 0.8125);
+    font-weight: var(--font-weight-regular);
+    line-height: calc(1.384615rem * 0.8125);
+  }
+
+  .j3-alert--info,
+  .j3-alert--quiet { --_j3-notice-ink: var(--color-v5-sky); }
+  .j3-alert--ok { --_j3-notice-ink: var(--color-v5-green); }
+  .j3-alert--warn { --_j3-notice-ink: var(--color-v5-gold); }
+  .j3-alert--danger { --_j3-notice-ink: var(--color-v5-danger); }
+
+  .j3-alert--inline {
+    padding: var(--v5-size-space-4) var(--v5-size-space-8);
+  }
+
+  .j3-alert .j3-alert-copy {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    flex: 1 1 min(120px, 100%);
+    gap: var(--v5-size-space-4) var(--v5-size-gap);
+    min-width: 0;
+    max-width: 100%;
+    color: var(--color-v5-rose);
+    overflow-wrap: anywhere;
+  }
+
+  .j3-alert .j3-alert-title {
+    display: flex;
+    align-items: center;
+    flex: 0 1 auto;
+    gap: var(--v5-size-gap);
+    min-width: 0;
+    max-width: 100%;
+    color: var(--_j3-notice-ink);
+    font-weight: var(--font-weight-bold);
+    overflow-wrap: anywhere;
+  }
+
+  .j3-alert .j3-alert-glyph {
+    flex: none;
+    width: 12px;
+    text-align: center;
+    color: var(--_j3-notice-ink);
+  }
+
+  .j3-alert .j3-alert-message {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    color: var(--color-v5-rose);
+    overflow-wrap: anywhere;
+  }
+
+  .j3-alert .j3-alert-details {
+    display: flex;
+    flex-direction: column;
+    flex-basis: 100%;
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    background-color: transparent;
+    text-align: start;
+  }
+
+  .j3-alert .j3-alert-details-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--v5-size-space-12);
+    width: 100%;
+    padding: var(--v5-size-space-6) var(--v5-size-space-12);
+    border: 0;
+    border-radius: var(--radius-none);
+    background-color: transparent;
+    color: var(--color-v5-heading);
+    font-family: var(--v5-type-mono);
+    font-size: var(--v5-type-font-panel);
+    font-weight: var(--font-weight-bold);
+    line-height: 1.4;
+    text-align: start;
+    cursor: pointer;
+    outline: 0;
+    transition: background-color var(--v5-motion-motion-fast);
+  }
+
+  @media (hover: hover) {
+    .j3-alert .j3-alert-details-toggle:hover {
+      background-color: var(--color-v5-selected);
+    }
+  }
+
+  .j3-alert .j3-alert-details-toggle:focus:not(:focus-visible) { outline: 0; }
+  .j3-alert .j3-alert-details-toggle:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: -1px;
+  }
+
+  @media (forced-colors: active) {
+    .j3-alert .j3-alert-details-toggle:focus-visible {
+      outline-color: Highlight;
+    }
+  }
+
+  .j3-alert .j3-alert-details-label { overflow-wrap: anywhere; }
+
+  .j3-alert .j3-alert-details-chev {
+    display: inline-block;
+    flex: none;
+    color: var(--color-v5-rose);
+    font-size: calc(1.230769rem * 0.8125);
+    line-height: 1;
+    transition: transform var(--v5-motion-motion-regular) ease-out;
+  }
+
+  .j3-alert .j3-alert-details--open > .j3-alert-details-toggle > .j3-alert-details-chev {
+    transform: rotate(90deg);
+  }
+
+  .j3-alert .j3-alert-details-body {
+    min-width: 0;
+    padding: var(--v5-size-space-2) var(--v5-size-space-12) var(--v5-size-space-12) var(--v5-size-space-24);
+    color: var(--color-v5-rose);
+    font-family: var(--v5-type-mono);
+    font-size: var(--v5-type-font-ui);
+    font-weight: var(--font-weight-regular);
+    line-height: 1.6;
+  }
+
+  .j3-alert .j3-alert-details-body[hidden] { display: none; }
+
+  .j3-alert .j3-alert-details-code {
+    display: inline;
+    padding: 0;
+    background-color: transparent;
+    color: var(--color-v5-text);
+    font-family: var(--v5-type-mono);
+    font-size: inherit;
+    line-height: inherit;
+    overflow-wrap: anywhere;
+  }
+
+  .j3-alert .j3-alert-close { flex: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .j3-alert .j3-alert-details-chev { transition: none; }
+  }
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-alert .j3-alert-details-chev { transition: none; }
+}

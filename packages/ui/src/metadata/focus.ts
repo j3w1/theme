@@ -241,6 +241,22 @@ export const focusRings = {
   J3Stat: [],
   J3StatList: [],
   J3DescriptionList: [],
+  // Private inline details toggle matches v1.38 html:4677 (outline-offset -1 px); swapped for J3Disclosure when C2-10 lands.
+  J3Alert: [
+    { part: "The details toggle button", selector: "button.j3-alert-details-toggle", ring: { offset: -1 } },
+    { part: "The Retry button", selector: "button.j3-alert-retry", ring: "J3Button" },
+    { part: "The Dismiss button", selector: "button.j3-alert-close", ring: "J3Button" },
+  ],
+  J3Banner: [
+    { part: "The details toggle button", selector: "button.j3-banner-details-toggle", ring: { offset: -1 } },
+    { part: "The Retry button", selector: "button.j3-banner-retry", ring: "J3Button" },
+    { part: "The Dismiss button", selector: "button.j3-banner-close", ring: "J3Button" },
+  ],
+  J3Toast: [
+    { part: "The details toggle button", selector: "button.j3-toast-details-toggle", ring: { offset: -1 } },
+    { part: "The Retry button", selector: "button.j3-toast-retry", ring: "J3Button" },
+    { part: "The Dismiss button", selector: "button.j3-toast-close", ring: "J3Button" },
+  ],
   // C5 components (C5 coordinator).
   J3PlatformMark: [],
   J3BarcodeLabel: [],

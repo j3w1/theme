@@ -7,7 +7,7 @@
   "version": "5.0.0-alpha.0",
   "counts": {
     "components": 153,
-    "shippedComponents": 68,
+    "shippedComponents": 71,
     "pages": 41,
     "total": 194
   },
@@ -62,9 +62,9 @@
         "j3toast"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3alert/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3alert.md"
     },
     {
       "id": "j3allocationsplit",
@@ -303,9 +303,9 @@
         "j3toast"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3banner/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3banner.md"
     },
     {
       "id": "j3barcodelabel",
@@ -3939,9 +3939,9 @@
         "j3banner"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3toast/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3toast.md"
     },
     {
       "id": "j3togglebutton",

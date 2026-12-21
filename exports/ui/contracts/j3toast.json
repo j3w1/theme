@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "package": {
+    "name": "@j3w1/ui",
+    "version": "5.0.0-alpha.0"
+  },
+  "version": "5.0.0-alpha.0",
+  "component": {
+    "id": "j3toast",
+    "name": "J3Toast",
+    "import": "@j3w1/ui",
+    "group": "Feedback > Messages",
+    "props": {
+      "title": {
+        "type": "string",
+        "required": false
+      },
+      "message": {
+        "type": "string",
+        "required": false
+      },
+      "state": {
+        "type": "\"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"ok\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"info\" | \"warn\" | \"fail\" | \"down\" | \"danger\"",
+        "required": false,
+        "default": "info"
+      },
+      "closable": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "details": {
+        "type": "string",
+        "required": false
+      },
+      "retry": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "inline": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "selectable": {
+        "type": "boolean | \"all\"",
+        "required": false
+      },
+      "duration": {
+        "type": "number",
+        "required": false
+      },
+      "progress": {
+        "type": "number",
+        "required": false
+      }
+    },
+    "slots": {
+      "default": {
+        "props": []
+      },
+      "actions": {
+        "props": []
+      }
+    },
+    "events": {
+      "close": {
+        "payload": []
+      },
+      "retry": {
+        "payload": []
+      }
+    },
+    "methods": {},
+    "tokens": [
+      "--color-v5-canvas",
+      "--color-v5-danger",
+      "--color-v5-focus",
+      "--color-v5-gold",
+      "--color-v5-green",
+      "--color-v5-heading",
+      "--color-v5-rose",
+      "--color-v5-selected",
+      "--color-v5-sky",
+      "--color-v5-text",
+      "--font-weight-bold",
+      "--font-weight-regular",
+      "--radius-none",
+      "--v5-motion-motion",
+      "--v5-motion-motion-ease",
+      "--v5-motion-motion-fast",
+      "--v5-motion-motion-regular",
+      "--v5-size-gap",
+      "--v5-size-hair",
+      "--v5-size-space-12",
+      "--v5-size-space-2",
+      "--v5-size-space-24",
+      "--v5-size-space-4",
+      "--v5-size-space-6",
+      "--v5-size-space-8",
+      "--v5-type-font-panel",
+      "--v5-type-font-ui",
+      "--v5-type-mono"
+    ],
+    "purpose": "Acknowledge a completed action without moving keyboard focus.",
+    "usage": "Use a short status. Keep recovery actions available on the original page after dismissal.",
+    "onPhones": "Transient feedback sits above bottom navigation and the keyboard.",
+    "doAndDont": {
+      "do": [
+        "Use toasts for brief feedback and busy uploads with 2 px progress."
+      ],
+      "dont": [
+        "Never auto-dismiss critical errors before the user can read or retry them."
+      ]
+    },
+    "states": [
+      "Success",
+      "Busy (3 px solid red)",
+      "Danger"
+    ],
+    "related": [
+      "j3alert",
+      "j3banner"
+    ],
+    "change": null,
+    "keyboard": "Adds no tab stop when rendered without actions, retry, closable or details, and never steals keyboard focus when appearing. Optional details toggle, tertiary Retry, actions-slot controls and Dismiss buttons follow source order in Tab and activate with Enter or Space; the private inline details toggle updates aria-expanded and aria-controls and draws a 1 px solid v5 focus ring 1 px inside its edge on keyboard focus only (Highlight under forced colours).",
+    "accessibility": "Exposes role status by default (including busy mode) and role alert when a non-busy toast resolves to a danger tone. Width caps at 330 px (min(100%, 330px)) with an 8 % tinted fill, 1 px 30 % frame, regular-weight hue-tinted title, decorative 14 px leading J3Icon (aria-hidden) and v5 rose copy at 12 / 18 px, rising 8 px over v5.motion (disabled under prefers-reduced-motion or a provider with motion reduce). Setting state to \"busy\" or supplying a finite progress value switches to the info-tinted busy layout pairing a 12 px J3LoadingIndicator (label=\"\") with the status text, an optional \"(N%)\" suffix and a bottom-edge 2 px J3Progress bar whose numeric readout is hidden. Positive finite duration schedules a client-only auto-dismiss timer that emits close, resets on duration/message/title changes and cleans up on unmount (never started during SSR). Optional Retry renders as a trailing tertiary J3Button, Dismiss uses a tertiary icon-only J3Button labelled \"Dismiss\", and details use a private internal inline toggle until J3Disclosure ships. Selection follows the provider, defaults to on for content, and forwards to all composed children.",
+    "docsUrl": "https://j3w1.github.io/theme/components/j3toast/",
+    "markdownUrl": "https://j3w1.github.io/theme/components/j3toast.md"
+  }
+}

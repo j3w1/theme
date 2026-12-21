@@ -1,0 +1,138 @@
+# @j3w1/ui 5.0.0-alpha.0 — J3Toast
+
+Theme 5.0.0-alpha.0 · Feedback > Messages
+
+[Documentation](https://j3w1.github.io/theme/components/j3toast/)
+
+Acknowledge a completed action without moving keyboard focus.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3Stack, J3Toast } from "@j3w1/ui";
+
+const showSaved = ref(true);
+function onRetry(): void {}
+</script>
+
+<template>
+  <J3Stack>
+    <J3Toast
+      v-if="showSaved"
+      state="ok"
+      title="Settings saved."
+      closable
+      @close="showSaved = false"
+    />
+    <J3Toast
+      state="busy"
+      title="Uploading tarball"
+      :progress="68"
+    />
+    <J3Toast
+      state="error"
+      title="Upload timed out."
+      retry
+      @retry="onRetry"
+    />
+  </J3Stack>
+</template>
+```
+
+## Usage
+
+Use a short status. Keep recovery actions available on the original page after dismissal.
+
+### Do and don't
+
+- Do: Use toasts for brief feedback and busy uploads with 2 px progress.
+- Don't: Never auto-dismiss critical errors before the user can read or retry them.
+
+### On phones
+
+Transient feedback sits above bottom navigation and the keyboard.
+
+## States
+
+- Success
+- Busy (3 px solid red)
+- Danger
+
+## Keyboard
+
+Adds no tab stop when rendered without actions, retry, closable or details, and never steals keyboard focus when appearing. Optional details toggle, tertiary Retry, actions-slot controls and Dismiss buttons follow source order in Tab and activate with Enter or Space; the private inline details toggle updates aria-expanded and aria-controls and draws a 1 px solid v5 focus ring 1 px inside its edge on keyboard focus only (Highlight under forced colours).
+
+## Accessibility
+
+Exposes role status by default (including busy mode) and role alert when a non-busy toast resolves to a danger tone. Width caps at 330 px (min(100%, 330px)) with an 8 % tinted fill, 1 px 30 % frame, regular-weight hue-tinted title, decorative 14 px leading J3Icon (aria-hidden) and v5 rose copy at 12 / 18 px, rising 8 px over v5.motion (disabled under prefers-reduced-motion or a provider with motion reduce). Setting state to "busy" or supplying a finite progress value switches to the info-tinted busy layout pairing a 12 px J3LoadingIndicator (label="") with the status text, an optional "(N%)" suffix and a bottom-edge 2 px J3Progress bar whose numeric readout is hidden. Positive finite duration schedules a client-only auto-dismiss timer that emits close, resets on duration/message/title changes and cleans up on unmount (never started during SSR). Optional Retry renders as a trailing tertiary J3Button, Dismiss uses a tertiary icon-only J3Button labelled "Dismiss", and details use a private internal inline toggle until J3Disclosure ships. Selection follows the provider, defaults to on for content, and forwards to all composed children.
+
+## Focus ring
+
+- The details toggle button: 1 px solid v5 focus red, 1 px inside its edge.
+- The Retry button: J3Button's ring.
+- The Dismiss button: J3Button's ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `title` | `string` | No | — |
+| `message` | `string` | No | — |
+| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down" \| "danger"` | No | `"info"` |
+| `closable` | `boolean` | No | `false` |
+| `details` | `string` | No | — |
+| `retry` | `boolean` | No | `false` |
+| `inline` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+| `duration` | `number` | No | — |
+| `progress` | `number` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+| `actions` | — |
+
+| Event | Payload |
+| --- | --- |
+| `close` | — |
+| `retry` | — |
+
+## Tokens
+
+- `--color-v5-canvas`
+- `--color-v5-danger`
+- `--color-v5-focus`
+- `--color-v5-gold`
+- `--color-v5-green`
+- `--color-v5-heading`
+- `--color-v5-rose`
+- `--color-v5-selected`
+- `--color-v5-sky`
+- `--color-v5-text`
+- `--font-weight-bold`
+- `--font-weight-regular`
+- `--radius-none`
+- `--v5-motion-motion`
+- `--v5-motion-motion-ease`
+- `--v5-motion-motion-fast`
+- `--v5-motion-motion-regular`
+- `--v5-size-gap`
+- `--v5-size-hair`
+- `--v5-size-space-12`
+- `--v5-size-space-2`
+- `--v5-size-space-24`
+- `--v5-size-space-4`
+- `--v5-size-space-6`
+- `--v5-size-space-8`
+- `--v5-type-font-panel`
+- `--v5-type-font-ui`
+- `--v5-type-mono`
+
+## Related
+
+- [J3Alert](https://j3w1.github.io/theme/components/j3alert/)
+- [J3Banner](https://j3w1.github.io/theme/components/j3banner/)

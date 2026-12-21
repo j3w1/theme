@@ -91,6 +91,15 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3Stat | none | no focusable element of its own |
 | J3StatList | none | no focusable element of its own |
 | J3DescriptionList | none | no focusable element of its own |
+| J3Alert | The details toggle button | 1 px solid v5 focus red, 1 px inside its edge |
+| J3Alert | The Retry button | J3Button's ring |
+| J3Alert | The Dismiss button | J3Button's ring |
+| J3Banner | The details toggle button | 1 px solid v5 focus red, 1 px inside its edge |
+| J3Banner | The Retry button | J3Button's ring |
+| J3Banner | The Dismiss button | J3Button's ring |
+| J3Toast | The details toggle button | 1 px solid v5 focus red, 1 px inside its edge |
+| J3Toast | The Retry button | J3Button's ring |
+| J3Toast | The Dismiss button | J3Button's ring |
 | J3PlatformMark | none | no focusable element of its own |
 | J3BarcodeLabel | none | no focusable element of its own |
 | J3Code | The active header tab (when tabs are provided) | 1 px solid v5 focus red, 3 px inside its edge |
