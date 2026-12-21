@@ -140,17 +140,30 @@ test("J3FileBrowser matches D-079/D-080 explorer roles, keyboard navigation, sor
   await expect(emptyExplorer.locator('[role="grid"]')).toHaveAttribute("aria-rowcount", "2");
   await expect(emptyExplorer).toContainText("Folder is empty");
 
-  // Narrow container (460 px, <= 480 px) hides Navigation pane, Type column, and resize handles, and sets aria-colcount=3.
+  // Narrow container (460 px, <= 480 px) hides Navigation pane, Type column, and resize handles, and sets aria-colcount=3 with exact column indices/spans.
   const narrow = root.locator("#fb-explorer-narrow");
   await expect(narrow.locator(".j3-ex-pane")).toBeHidden();
   await expect(narrow.locator(".j3-ex-head > :nth-child(3)")).toBeHidden();
   await expect(narrow.locator(".j3-ex-resize").first()).toBeHidden();
   await expect(narrow.locator('[role="grid"]')).toHaveAttribute("aria-colcount", "3");
-  // Date header stays clipped inside its column without overlapping Size, including at 200% text scale.
+  await expect(narrow.locator('.j3-ex-group-row [role="rowheader"]').first()).toHaveAttribute("aria-colspan", "3");
+  await expect(narrow.locator(".j3-ex-head > :nth-child(1)")).toHaveAttribute("aria-colindex", "1");
+  await expect(narrow.locator(".j3-ex-head > :nth-child(2)")).toHaveAttribute("aria-colindex", "2");
+  await expect(narrow.locator(".j3-ex-head > :nth-child(4)")).toHaveAttribute("aria-colindex", "3");
+  // Date sort button and ellipsis label stay clipped inside the Date column without overlapping Size, including at 200% text scale.
   await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
   const dateHeaderBox = await narrow.locator(".j3-ex-head > :nth-child(2)").boundingBox();
-  const sizeHeaderBox = await narrow.locator(".j3-ex-head > :nth-child(4)").boundingBox();
-  expect(dateHeaderBox.x + dateHeaderBox.width).toBeLessThanOrEqual(sizeHeaderBox.x + 1);
+  const dateSortBox = await narrow.locator(".j3-ex-head > :nth-child(2) .j3-ex-sort").boundingBox();
+  const dateLabelBox = await narrow.locator(".j3-ex-head > :nth-child(2) .j3-ex-ellipsis").boundingBox();
+  const sizeSortBox = await narrow.locator(".j3-ex-head > :nth-child(4) .j3-ex-sort").boundingBox();
+  const dateLabelOverflow = await narrow.locator(".j3-ex-head > :nth-child(2) .j3-ex-ellipsis").evaluate((el) => {
+    const cs = getComputedStyle(el);
+    return { overflow: cs.overflow, textOverflow: cs.textOverflow };
+  });
+  expect(dateLabelOverflow.overflow).toBe("hidden");
+  expect(dateLabelOverflow.textOverflow).toBe("ellipsis");
+  expect(dateSortBox.x + dateSortBox.width).toBeLessThanOrEqual(sizeSortBox.x + 1);
+  expect(dateLabelBox.x + dateLabelBox.width).toBeLessThanOrEqual(dateHeaderBox.x + dateHeaderBox.width + 1);
   await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
 });
 

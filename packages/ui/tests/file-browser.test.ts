@@ -383,10 +383,15 @@ describe("J3FileBrowser explorer mode", () => {
     // Empty Explorer grid declares aria-rowcount=2 matching header row 1 + empty row 2.
     expect(tabWrap.get('[role="grid"]').attributes("aria-rowcount")).toBe("2");
     expect(tabWrap.get('[role="grid"] [aria-rowindex="2"]').text()).toContain("Folder is empty");
-    // selectable="false" propagates to Explorer root and all nested J3ScrollArea wrappers.
+    // selectable="false" propagates to Explorer root, all nested J3ScrollArea wrappers, and all composed J3Tooltip hints.
     expect(tabWrap.get(".j3-explorer").attributes("data-j3-selectable")).toBe("false");
     for (const sa of tabWrap.findAll('[data-j3-cmp="J3ScrollArea"]')) {
       expect(sa.attributes("data-j3-selectable")).toBe("false");
+    }
+    const tips = tabWrap.findAll('[role="tooltip"]');
+    expect(tips.length).toBeGreaterThan(0);
+    for (const tip of tips) {
+      expect(tip.attributes("data-j3-selectable")).toBe("false");
     }
 
     await tabWrap.findAll('[role="tab"]')[1].trigger("click");
@@ -403,13 +408,32 @@ describe("J3FileBrowser explorer mode", () => {
     expect(document.activeElement).toBe(tabWrap.findAll('[role="tab"]')[1].element);
     tabWrap.unmount();
 
-    // 2. Controlled currentPlace stays controlled on click; dropping it re-derives from path/pinned; uncontrolled pin click marks pin active.
+    // 1b. Two distinct tab objects with identical label and different icons (no id): closing the first active tab emits fallback and transfers focus.
+    const dupTab1 = { label: "Downloads", icon: "folder" };
+    const dupTab2 = { label: "Downloads", icon: "download" };
+    const dupWrap = mount(J3FileBrowser, {
+      attachTo: document.body,
+      props: { explorer: true, tabs: [dupTab1, dupTab2], path: ["Home", "Downloads"], rows: SAMPLE_ROWS },
+      global: { plugins: [UI] },
+    });
+    expect(dupWrap.findAll('[role="tab"]')[0].attributes("aria-selected")).toBe("true");
+    (dupWrap.findAll(".j3-ex-close")[0].element as HTMLElement).focus();
+    await dupWrap.findAll(".j3-ex-close")[0].trigger("click");
+    expect(dupWrap.emitted("close-tab")).toEqual([[dupTab1]]);
+    await dupWrap.setProps({ tabs: [dupTab2] });
+    await dupWrap.vm.$nextTick();
+    expect(dupWrap.emitted("tab")?.slice(-1)).toEqual([[dupTab2]]);
+    expect(dupWrap.findAll('[role="tab"]')[0].attributes("aria-selected")).toBe("true");
+    expect(document.activeElement).toBe(dupWrap.findAll('[role="tab"]')[0].element);
+    dupWrap.unmount();
+
+    // 2. Controlled currentPlace stays controlled on click; dropping it re-derives; pinned folder sharing label "Home" never collides with built-in Home.
     const placeWrap = mount(J3FileBrowser, {
       props: {
         explorer: true,
         tabs: ["Downloads"],
         path: ["Home", "Downloads"],
-        pinned: [{ label: "Desktop" }, { label: "Downloads" }],
+        pinned: [{ id: "backup", label: "Home" }, { label: "Desktop" }, { label: "Downloads" }],
         currentPlace: "Desktop",
         rows: SAMPLE_ROWS,
       },
@@ -417,22 +441,35 @@ describe("J3FileBrowser explorer mode", () => {
     });
     await placeWrap.findAll(".j3-ex-place")[1].trigger("click"); // Gallery
     expect(placeWrap.emitted("place")).toEqual([["Gallery"]]);
+    expect(placeWrap.findAll('.j3-ex-place[aria-current="page"]')).toHaveLength(1);
     expect(placeWrap.findAll(".j3-ex-place").find((b) => b.text().includes("Desktop"))?.attributes("aria-current")).toBe("page");
     expect(placeWrap.findAll(".j3-ex-place")[1].attributes("aria-current")).toBeUndefined();
 
-    // Drop currentPlace back to undefined -> re-derives "Downloads" from path + pinned.
+    // Controlled label "Home" resolves strictly to the built-in Home location (one aria-current=page), while "backup" resolves strictly to the pinned folder.
+    await placeWrap.setProps({ currentPlace: "Home" });
+    expect(placeWrap.findAll('.j3-ex-place[aria-current="page"]')).toHaveLength(1);
+    expect(placeWrap.findAll(".j3-ex-place")[0].attributes("aria-current")).toBe("page");
+    expect(placeWrap.findAll(".j3-ex-place--pinned")[0].attributes("aria-current")).toBeUndefined();
+    await placeWrap.setProps({ currentPlace: "backup" });
+    expect(placeWrap.findAll('.j3-ex-place[aria-current="page"]')).toHaveLength(1);
+    expect(placeWrap.findAll(".j3-ex-place--pinned")[0].attributes("aria-current")).toBe("page");
+
+    // Drop currentPlace back to undefined -> re-derives "Downloads" from path + pinned; clicking pinned { id: "backup", label: "Home" } marks only that pin.
     await placeWrap.setProps({ currentPlace: undefined });
     expect(placeWrap.findAll(".j3-ex-place").find((b) => b.text().includes("Downloads"))?.attributes("aria-current")).toBe("page");
-    // Uncontrolled click on pinned Desktop marks Desktop active.
-    await placeWrap.findAll(".j3-ex-place").find((b) => b.text().includes("Desktop"))!.trigger("click");
-    expect(placeWrap.findAll(".j3-ex-place").find((b) => b.text().includes("Desktop"))?.attributes("aria-current")).toBe("page");
+    await placeWrap.findAll(".j3-ex-place--pinned")[0].trigger("click");
+    expect(placeWrap.findAll('.j3-ex-place[aria-current="page"]')).toHaveLength(1);
+    expect(placeWrap.findAll(".j3-ex-place--pinned")[0].attributes("aria-current")).toBe("page");
+    expect(placeWrap.findAll(".j3-ex-place")[0].attributes("aria-current")).toBeUndefined();
     placeWrap.unmount();
 
-    // 3. Mixed date formats (MMDD shorthand, ISO, short text, unparseable, missing) and explicit bytes:0 sort deterministically.
+    // 3. Mixed date formats (Unix ms, RFC GMT, MMDD shorthand, Unix seconds < 1e9, ISO 1980, unparseable, missing) and explicit bytes:0 sort deterministically.
     const mixedRows: J3FileBrowserRow[] = [
-      { id: "zero", name: "empty.txt", bytes: 0, date: "2000-12-01" },
+      { id: "iso80", name: "iso1980.txt", date: "1980-01-01", bytes: 0 },
+      { id: "sec2000", name: "sec2000.txt", time: 946684800, date: "Jan 1, 2000", bytes: 128 },
       { id: "mmdd", name: "mmdd.txt", time: 1210.0900, date: "Dec 10, 09:00", bytes: 512 },
-      { id: "short", name: "short.txt", date: "Dec 5, 10:00", size: "2 KB" },
+      { id: "gmt2020", name: "gmt2020.txt", date: "Wed, 01 Jan 2020 00:00:00 GMT", size: "2 KB" },
+      { id: "ms2024", name: "ms2024.txt", time: 1704067200000, date: "2024-01-01", bytes: 4096 },
       { id: "bad", name: "unparseable.txt", date: "Unknown date" },
       { id: "missing", name: "missing.txt" },
     ];
@@ -443,15 +480,17 @@ describe("J3FileBrowser explorer mode", () => {
         tabs: ["Downloads"],
         path: ["Home", "Downloads"],
         rows: mixedRows,
-        selected: "zero",
+        selected: "iso80",
       },
       global: { plugins: [UI] },
     });
-    // Default sort is Date descending: Dec 10 -> Dec 5 -> Dec 1 -> unparseable -> missing.
+    // Default sort is Date descending: 2024 ms -> 2020 GMT -> Dec 2000 MMDD -> Jan 2000 Unix s -> 1980 ISO -> unparseable -> missing.
     expect(sortWrap.findAll(".j3-ex-row .j3-ex-cell-name").map((el) => el.text())).toEqual([
+      "ms2024.txt",
+      "gmt2020.txt",
       "mmdd.txt",
-      "short.txt",
-      "empty.txt",
+      "sec2000.txt",
+      "iso1980.txt",
       "unparseable.txt",
       "missing.txt",
     ]);
@@ -459,14 +498,16 @@ describe("J3FileBrowser explorer mode", () => {
     await sortWrap.findAll(".j3-ex-sort")[3].trigger("click"); // desc
     await sortWrap.findAll(".j3-ex-sort")[3].trigger("click"); // asc
     expect(sortWrap.findAll(".j3-ex-row .j3-ex-cell-name").map((el) => el.text())).toEqual([
-      "empty.txt",
+      "iso1980.txt",
+      "sec2000.txt",
       "mmdd.txt",
-      "short.txt",
+      "gmt2020.txt",
+      "ms2024.txt",
       "missing.txt",
       "unparseable.txt",
     ]);
 
-    // 4. Toolbar retains focus/tabindex=0 on Sort when selection clears and disables Cut/Copy/Rename/Share/Delete.
+    // 4. Toolbar retains focus/tabindex=0 on Sort when selection clears AND recovers focus if the focused command (Delete) becomes disabled.
     const sortMenuBtn = sortWrap.findAll('[role="toolbar"] button').find((b) => b.text().includes("Sort"))!;
     (sortMenuBtn.element as HTMLElement).focus();
     await sortMenuBtn.trigger("focusin");
@@ -474,9 +515,22 @@ describe("J3FileBrowser explorer mode", () => {
     await sortWrap.setProps({ selected: undefined });
     await sortWrap.vm.$nextTick();
     expect(sortMenuBtn.attributes("tabindex")).toBe("0");
+
+    await sortWrap.setProps({ selected: "iso80" });
+    await sortWrap.vm.$nextTick();
+    const deleteBtn = sortWrap.get('[role="toolbar"] button[aria-label="Delete"]');
+    expect(deleteBtn.attributes("disabled")).toBeUndefined();
+    (deleteBtn.element as HTMLElement).focus();
+    await deleteBtn.trigger("focusin");
+    expect(document.activeElement).toBe(deleteBtn.element);
+    await sortWrap.setProps({ selected: undefined });
+    await sortWrap.vm.$nextTick();
+    expect(deleteBtn.attributes("disabled")).toBeDefined();
+    expect(document.activeElement).not.toBe(deleteBtn.element);
+    expect((document.activeElement as HTMLElement)?.getAttribute("tabindex")).toBe("0");
     sortWrap.unmount();
 
-    // 5. Column widths reconcile cleanly when the list shrinks after an aggressive drag (aria-valuenow <= aria-valuemax).
+    // 5. Column widths reconcile cleanly when list shrinks (before/during drag, on Escape cancellation, and on 1 px post-shrink move), plus narrow-grid ARIA indices.
     const roCallbacks: Array<(entries: Array<{ target: Element; contentRect: { width: number } }>) => void> = [];
     vi.stubGlobal(
       "ResizeObserver",
@@ -494,23 +548,56 @@ describe("J3FileBrowser explorer mode", () => {
       global: { plugins: [UI] },
     });
     const listEl = shrinkWrap.get(".j3-ex-list").element;
+    const expEl = shrinkWrap.get(".j3-explorer").element;
     Object.defineProperty(listEl, "clientWidth", { configurable: true, get: () => 900 });
     for (const cb of roCallbacks) cb([{ target: listEl, contentRect: { width: 900 } }]);
     await shrinkWrap.vm.$nextTick();
 
-    // Drag separator 0 far left to grow Date to max (~576 px).
+    // Drag separator 0 far left to grow Date to max (576 px).
     const sep0 = shrinkWrap.findAll('[role="separator"].j3-ex-resize')[0];
     await sep0.trigger("pointerdown", { button: 0, isPrimary: true, pointerId: 3, clientX: 600 });
     window.dispatchEvent(new PointerEvent("pointermove", { pointerId: 3, clientX: 0 }));
     window.dispatchEvent(new PointerEvent("pointerup", { pointerId: 3, clientX: 0 }));
     await shrinkWrap.vm.$nextTick();
-    expect(Number(sep0.attributes("aria-valuenow"))).toBeGreaterThan(400);
+    expect(Number(sep0.attributes("aria-valuenow"))).toBe(576);
 
-    // Shrink container to 640 px -> Date reconciles cleanly so aria-valuenow <= aria-valuemax.
+    // Start a NEW drag while Date is 576 px, shrink list to 640 px mid-drag, then press Escape: cancelled width stays reconciled (<= aria-valuemax).
+    await sep0.trigger("pointerdown", { button: 0, isPrimary: true, pointerId: 4, clientX: 400 });
     Object.defineProperty(listEl, "clientWidth", { configurable: true, get: () => 640 });
     for (const cb of roCallbacks) cb([{ target: listEl, contentRect: { width: 640 } }]);
     await shrinkWrap.vm.$nextTick();
+    const reconciledAfterShrink = Number(sep0.attributes("aria-valuenow"));
+    expect(reconciledAfterShrink).toBeLessThanOrEqual(Number(sep0.attributes("aria-valuemax")));
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    await shrinkWrap.vm.$nextTick();
     expect(Number(sep0.attributes("aria-valuenow"))).toBeLessThanOrEqual(Number(sep0.attributes("aria-valuemax")));
+
+    // Re-expand to 900 px, enlarge Date to 350 px, start a drag, shrink to 640 px mid-drag, then move pointer 1 px: no sudden jump to 316 px.
+    Object.defineProperty(listEl, "clientWidth", { configurable: true, get: () => 900 });
+    for (const cb of roCallbacks) cb([{ target: listEl, contentRect: { width: 900 } }]);
+    await sep0.trigger("keydown", { key: "Home" });
+    await sep0.trigger("pointerdown", { button: 0, isPrimary: true, pointerId: 5, clientX: 500 });
+    window.dispatchEvent(new PointerEvent("pointermove", { pointerId: 5, clientX: 290 })); // Date = 350
+    await shrinkWrap.vm.$nextTick();
+    Object.defineProperty(listEl, "clientWidth", { configurable: true, get: () => 640 });
+    for (const cb of roCallbacks) cb([{ target: listEl, contentRect: { width: 640 } }]);
+    await shrinkWrap.vm.$nextTick();
+    const beforeOnePx = Number(sep0.attributes("aria-valuenow"));
+    window.dispatchEvent(new PointerEvent("pointermove", { pointerId: 5, clientX: 291 })); // +1 px move
+    await shrinkWrap.vm.$nextTick();
+    expect(Math.abs(Number(sep0.attributes("aria-valuenow")) - beforeOnePx)).toBeLessThanOrEqual(1);
+    window.dispatchEvent(new PointerEvent("pointerup", { pointerId: 5, clientX: 291 }));
+
+    // Shrink explorer container to 460 px (<= 480 px): exact narrow-grid aria-colcount=3, aria-colspan=3, and aria-colindex 1/2/3.
+    Object.defineProperty(expEl, "clientWidth", { configurable: true, get: () => 460 });
+    for (const cb of roCallbacks) cb([{ target: expEl, contentRect: { width: 460 } }]);
+    await shrinkWrap.vm.$nextTick();
+    expect(shrinkWrap.get('[role="grid"]').attributes("aria-colcount")).toBe("3");
+    expect(shrinkWrap.get('.j3-ex-group-row [role="rowheader"]').attributes("aria-colspan")).toBe("3");
+    const visibleHeaders = shrinkWrap.findAll('.j3-ex-head [role="columnheader"]').filter((h) => h.attributes("aria-colindex") !== undefined);
+    expect(visibleHeaders.map((h) => h.attributes("aria-colindex"))).toEqual(["1", "2", "3"]);
+    const firstRowCells = shrinkWrap.get(".j3-ex-row").findAll('[role="gridcell"]').filter((c) => c.attributes("aria-colindex") !== undefined);
+    expect(firstRowCells.map((c) => c.attributes("aria-colindex"))).toEqual(["1", "2", "3"]);
     shrinkWrap.unmount();
   });
 

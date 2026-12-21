@@ -124,10 +124,24 @@ function typedKey(value: string | number): string {
   return typeof value === "number" ? `n:${value}` : `s:${value}`;
 }
 
+const tabObjectKeys = new WeakMap<object, number>();
+let nextTabObjectKey = 1;
+
 function tabBaseKey(tab: J3FileBrowserTab): string {
   if (typeof tab === "string") return `s:${tab}`;
   if (tab.id !== undefined) return `id:${typedKey(tab.id)}`;
-  return `l:${tab.label}`;
+  let objId = tabObjectKeys.get(tab);
+  if (objId === undefined) {
+    objId = nextTabObjectKey++;
+    tabObjectKeys.set(tab, objId);
+  }
+  return `obj:${objId}`;
+}
+
+function pinBaseKey(pin: J3FileBrowserPlace): string {
+  if (typeof pin === "string") return `s:${pin}`;
+  if (pin.id !== undefined) return `id:${typedKey(pin.id)}`;
+  return `l:${pin.label}`;
 }
 
 function tabItemAttrs(id: string): Record<string, string> {
@@ -225,21 +239,49 @@ const LOCATIONS = [
   ["Gallery", "gallery"],
 ] as const;
 
-function resolveInitialPlace(): string {
-  if (props.currentPlace !== undefined) return props.currentPlace;
-  if (!pathList.value.length) return "Home";
-  const last = entryLabel(pathList.value[pathList.value.length - 1]);
-  if (pathList.value.length === 1 && LOCATIONS.some(([name]) => name === last)) return last;
-  if (pinnedList.value.some((p) => entryLabel(p) === last)) return last;
+const pinnedEntries = computed(() => {
+  const seen = new Map<string, number>();
+  return pinnedList.value.map((pin, index) => {
+    const base = pinBaseKey(pin);
+    const count = seen.get(base) ?? 0;
+    seen.set(base, count + 1);
+    return {
+      pin,
+      index,
+      navKey: `pin:${count}:${base}`,
+      label: entryLabel(pin),
+      id: typeof pin === "string" ? undefined : pin.id,
+      icon: typeof pin === "string" ? "folder" : (pin.icon || "folder"),
+    };
+  });
+});
+
+function resolveNavKeyForPlace(place: string): string {
+  if (!place) return "";
+  if (LOCATIONS.some(([name]) => name === place)) return `loc:${place}`;
+  const byId = pinnedEntries.value.find((entry) => entry.id !== undefined && String(entry.id) === place);
+  if (byId) return byId.navKey;
+  const byLabel = pinnedEntries.value.find((entry) => entry.label === place);
+  if (byLabel) return byLabel.navKey;
   return "";
 }
 
-const activePlace = ref<string>(resolveInitialPlace());
+function resolveInitialNavKey(): string {
+  if (props.currentPlace !== undefined) return resolveNavKeyForPlace(props.currentPlace);
+  if (!pathList.value.length) return "loc:Home";
+  const last = entryLabel(pathList.value[pathList.value.length - 1]);
+  if (pathList.value.length === 1 && LOCATIONS.some(([name]) => name === last)) return `loc:${last}`;
+  const pinMatch = pinnedEntries.value.find((entry) => entry.label === last);
+  if (pinMatch) return pinMatch.navKey;
+  return "";
+}
+
+const activeNavKey = ref<string>(resolveInitialNavKey());
 
 watch(
   [() => props.currentPlace, () => props.path, () => props.pinned],
   () => {
-    activePlace.value = props.currentPlace !== undefined ? props.currentPlace : resolveInitialPlace();
+    activeNavKey.value = props.currentPlace !== undefined ? resolveNavKeyForPlace(props.currentPlace) : resolveInitialNavKey();
   },
   { deep: true },
 );
@@ -285,7 +327,8 @@ function parseSizeBytes(raw: string | undefined): number | null {
 
 function normalizeNumericTime(val: number): number {
   // Support compact MMDD.HHMM shorthand (e.g. 1212.0655 -> Dec 12, 06:55 UTC in reference year 2000),
-  // Unix seconds, and Unix milliseconds on one consistent UTC millisecond domain.
+  // Unix seconds (|val| < 1e11 outside the MMDD.HHMM shorthand range), and Unix milliseconds (|val| >= 1e11)
+  // on one consistent UTC millisecond domain.
   if (val >= 101 && val <= 1231.2359) {
     const whole = Math.floor(val);
     const month = Math.floor(whole / 100);
@@ -297,7 +340,7 @@ function normalizeNumericTime(val: number): number {
       return Date.UTC(2000, month - 1, day, hh, mm);
     }
   }
-  if (val >= 1e9 && val < 1e11) return val * 1000;
+  if (Math.abs(val) < 1e11) return val * 1000;
   return val;
 }
 
@@ -324,7 +367,8 @@ function parseDisplayDate(raw: string | undefined): number | null {
     const ms = isoLocal[7] ? Number.parseInt(isoLocal[7].padEnd(3, "0"), 10) : 0;
     return Date.UTC(y, m - 1, d, hh, mm, ss, ms);
   }
-  if (/(?:Z|[+-]\d{2}:?\d{2})$/i.test(trimmed)) {
+  // Explicitly zoned ISO or RFC 2822 / HTTP dates (Z, GMT, UTC, or numeric ±HHMM / ±HH:MM offset).
+  if (/(?:Z|\b(?:GMT|UTC)|[+-]\d{2}:?\d{2})$/i.test(trimmed)) {
     const parsed = Date.parse(trimmed);
     return Number.isFinite(parsed) ? parsed : null;
   }
@@ -517,33 +561,33 @@ function onExplorerKeydown(event: KeyboardEvent): void {
   }
   if (canNavigateUp.value) {
     event.preventDefault();
-    if (props.currentPlace === undefined) activePlace.value = "";
+    if (props.currentPlace === undefined) activeNavKey.value = "";
     emit("navigate", "Up");
   }
 }
 
 function onNavButtonClick(navName: "Back" | "Forward" | "Up" | "Refresh"): void {
   if (navDisabled(navName)) return;
-  if (props.currentPlace === undefined && navName !== "Refresh") activePlace.value = "";
+  if (props.currentPlace === undefined && navName !== "Refresh") activeNavKey.value = "";
   emit("navigate", navName);
 }
 
 function onBreadcrumbClick(seg: J3FileBrowserPathSegment): void {
   if (props.currentPlace === undefined) {
     const lbl = entryLabel(seg);
-    activePlace.value = LOCATIONS.some(([name]) => name === lbl) ? lbl : "";
+    activeNavKey.value = LOCATIONS.some(([name]) => name === lbl) ? `loc:${lbl}` : "";
   }
   emit("navigate", seg);
 }
 
 function onLocationClick(locName: string): void {
-  if (props.currentPlace === undefined) activePlace.value = locName;
+  if (props.currentPlace === undefined) activeNavKey.value = `loc:${locName}`;
   emit("place", locName);
 }
 
-function onPinnedClick(pin: J3FileBrowserPlace): void {
-  if (props.currentPlace === undefined) activePlace.value = entryLabel(pin);
-  emit("place", pin);
+function onPinnedClick(pinEntry: (typeof pinnedEntries.value)[number]): void {
+  if (props.currentPlace === undefined) activeNavKey.value = pinEntry.navKey;
+  emit("place", pinEntry.pin);
 }
 
 function onTabSelect(entry: (typeof tabEntries.value)[number]): void {
@@ -715,7 +759,13 @@ function bindObservers(): void {
       if (nextW <= 0) continue;
       if (entry.target === listEl.value) {
         listWidth.value = nextW;
-        colWidths.value = reconcileColumnWidths(colWidths.value, nextW);
+        const reconciled = reconcileColumnWidths(colWidths.value, nextW);
+        colWidths.value = reconciled;
+        if (activeDrag) {
+          activeDrag.cancelSnapshot = reconcileColumnWidths(activeDrag.cancelSnapshot, nextW);
+          activeDrag.before = reconciled.slice();
+          activeDrag.startX = activeDrag.lastX;
+        }
       } else if (entry.target === explorerEl.value) {
         explorerWidth.value = nextW;
       }
@@ -813,6 +863,15 @@ function onResizeKeydown(boundaryIndex: number, event: KeyboardEvent): void {
   }
 }
 
+interface ActiveColumnDrag {
+  startX: number;
+  lastX: number;
+  before: number[];
+  cancelSnapshot: number[];
+  cleanup: () => void;
+}
+
+let activeDrag: ActiveColumnDrag | null = null;
 let activeDragCleanup: (() => void) | null = null;
 
 function startColumnResize(boundaryIndex: number, event: PointerEvent): void {
@@ -820,16 +879,24 @@ function startColumnResize(boundaryIndex: number, event: PointerEvent): void {
   event.stopPropagation();
   activeDragCleanup?.();
   const handle = event.currentTarget as HTMLElement | null;
-  const startX = event.clientX;
   const rtlSign = isRtl() ? -1 : 1;
-  const before = reconcileColumnWidths(colWidths.value, currentListWidth());
-  colWidths.value = before;
+  const initial = reconcileColumnWidths(colWidths.value, currentListWidth());
+  colWidths.value = initial;
   const pointerId = event.pointerId;
   handle?.setPointerCapture?.(pointerId);
 
+  const drag: ActiveColumnDrag = {
+    startX: event.clientX,
+    lastX: event.clientX,
+    before: initial.slice(),
+    cancelSnapshot: initial.slice(),
+    cleanup: () => {},
+  };
+
   const onMove = (moveEvent: PointerEvent) => {
     if (moveEvent.pointerId !== pointerId) return;
-    colWidths.value = adjustColumnBoundary(boundaryIndex, (moveEvent.clientX - startX) * rtlSign, before);
+    drag.lastX = moveEvent.clientX;
+    colWidths.value = adjustColumnBoundary(boundaryIndex, (moveEvent.clientX - drag.startX) * rtlSign, drag.before);
   };
   const onUp = (upEvent: PointerEvent) => {
     if (upEvent.pointerId !== pointerId) return;
@@ -837,7 +904,7 @@ function startColumnResize(boundaryIndex: number, event: PointerEvent): void {
   };
   const onCancel = (cancelEvent: PointerEvent) => {
     if (cancelEvent.pointerId !== pointerId) return;
-    colWidths.value = before;
+    colWidths.value = reconcileColumnWidths(drag.cancelSnapshot, currentListWidth());
     cleanup();
   };
   const onLostCapture = (lostEvent: PointerEvent) => {
@@ -846,7 +913,7 @@ function startColumnResize(boundaryIndex: number, event: PointerEvent): void {
   };
   const onKey = (keyEvent: KeyboardEvent) => {
     if (keyEvent.key === "Escape") {
-      colWidths.value = before;
+      colWidths.value = reconcileColumnWidths(drag.cancelSnapshot, currentListWidth());
       cleanup();
     }
   };
@@ -859,14 +926,17 @@ function startColumnResize(boundaryIndex: number, event: PointerEvent): void {
     if (handle?.hasPointerCapture?.(pointerId)) {
       handle.releasePointerCapture(pointerId);
     }
+    if (activeDrag === drag) activeDrag = null;
     activeDragCleanup = null;
   };
+  drag.cleanup = cleanup;
 
   window.addEventListener("pointermove", onMove);
   window.addEventListener("pointerup", onUp);
   window.addEventListener("pointercancel", onCancel);
   window.addEventListener("keydown", onKey);
   handle?.addEventListener("lostpointercapture", onLostCapture);
+  activeDrag = drag;
   activeDragCleanup = cleanup;
 }
 
@@ -884,7 +954,7 @@ onBeforeUnmount(() => {
 });
 
 function onTreeModelUpdate(value: string | number): void {
-  if (props.currentPlace === undefined) activePlace.value = "";
+  if (props.currentPlace === undefined) activeNavKey.value = "";
   emit("update:modelValue", value);
 }
 
@@ -967,6 +1037,7 @@ const NAV_BUTTONS = [
         v-for="[navName, navGlyph] in NAV_BUTTONS"
         :key="navName"
         :text="navName"
+        :selectable="resolvedSelectable"
         class="j3-ex-tip"
       >
         <button
@@ -1013,42 +1084,42 @@ const NAV_BUTTONS = [
       >
         <J3Menu class="j3-ex-menu" variant="tertiary" label="New" :items="NEW_MENU_ITEMS" :selectable="resolvedSelectable" @select="onSelectNew" />
         <span class="j3-ex-sep" aria-hidden="true" />
-        <J3Tooltip text="Cut" class="j3-ex-tip">
+        <J3Tooltip text="Cut" :selectable="resolvedSelectable" class="j3-ex-tip">
           <button type="button" class="j3-ex-cmd" aria-label="Cut" :disabled="!chosenRow" @click="emit('command', 'Cut')">
             <svg class="j3-ex-glyph" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
               <path :d="glyphPath('cut')" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
           </button>
         </J3Tooltip>
-        <J3Tooltip text="Copy" class="j3-ex-tip">
+        <J3Tooltip text="Copy" :selectable="resolvedSelectable" class="j3-ex-tip">
           <button type="button" class="j3-ex-cmd" aria-label="Copy" :disabled="!chosenRow" @click="emit('command', 'Copy')">
             <svg class="j3-ex-glyph" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
               <path :d="glyphPath('copy')" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
           </button>
         </J3Tooltip>
-        <J3Tooltip text="Paste" class="j3-ex-tip">
+        <J3Tooltip text="Paste" :selectable="resolvedSelectable" class="j3-ex-tip">
           <button type="button" class="j3-ex-cmd" aria-label="Paste" :disabled="!clipboard" @click="emit('command', 'Paste')">
             <svg class="j3-ex-glyph" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
               <path :d="glyphPath('paste')" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
           </button>
         </J3Tooltip>
-        <J3Tooltip text="Rename" class="j3-ex-tip">
+        <J3Tooltip text="Rename" :selectable="resolvedSelectable" class="j3-ex-tip">
           <button type="button" class="j3-ex-cmd" aria-label="Rename" :disabled="!chosenRow" @click="emit('command', 'Rename')">
             <svg class="j3-ex-glyph" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
               <path :d="glyphPath('rename')" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
           </button>
         </J3Tooltip>
-        <J3Tooltip text="Share" class="j3-ex-tip">
+        <J3Tooltip text="Share" :selectable="resolvedSelectable" class="j3-ex-tip">
           <button type="button" class="j3-ex-cmd" aria-label="Share" :disabled="!chosenRow" @click="emit('command', 'Share')">
             <svg class="j3-ex-glyph" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
               <path :d="glyphPath('share')" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
           </button>
         </J3Tooltip>
-        <J3Tooltip text="Delete" class="j3-ex-tip">
+        <J3Tooltip text="Delete" :selectable="resolvedSelectable" class="j3-ex-tip">
           <button type="button" class="j3-ex-cmd" aria-label="Delete" :disabled="!chosenRow" @click="emit('command', 'Delete')">
             <svg class="j3-ex-glyph" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
               <path :d="glyphPath('trash')" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
@@ -1059,7 +1130,7 @@ const NAV_BUTTONS = [
         <J3Menu class="j3-ex-menu" variant="tertiary" label="Sort" :items="SORT_MENU_ITEMS" :selectable="resolvedSelectable" @select="onSelectSort" />
         <J3Menu class="j3-ex-menu" variant="tertiary" label="View" :items="VIEW_MENU_ITEMS" :selectable="resolvedSelectable" @select="onSelectView" />
         <span class="j3-ex-sep" aria-hidden="true" />
-        <J3Tooltip text="More" class="j3-ex-tip">
+        <J3Tooltip text="More" :selectable="resolvedSelectable" class="j3-ex-tip">
           <button type="button" class="j3-ex-cmd" aria-label="More" @click="emit('command', 'More')">
             <svg class="j3-ex-glyph" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
               <path :d="glyphPath('more')" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
@@ -1083,7 +1154,7 @@ const NAV_BUTTONS = [
             :key="locName"
             type="button"
             class="j3-ex-place"
-            :aria-current="activePlace === locName ? 'page' : undefined"
+            :aria-current="activeNavKey === `loc:${locName}` ? 'page' : undefined"
             @click="onLocationClick(locName)"
           >
             <svg class="j3-ex-glyph" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
@@ -1102,20 +1173,20 @@ const NAV_BUTTONS = [
             @update:expanded="emit('update:expanded', $event)"
             @select="onTreeSelect"
           />
-          <template v-if="pinnedList.length">
+          <template v-if="pinnedEntries.length">
             <span class="j3-ex-caption">Pinned</span>
             <button
-              v-for="(pin, i) in pinnedList"
-              :key="`${i}:${entryLabel(pin)}`"
+              v-for="pinEntry in pinnedEntries"
+              :key="pinEntry.navKey"
               type="button"
               class="j3-ex-place j3-ex-place--pinned"
-              :aria-current="activePlace === entryLabel(pin) ? 'page' : undefined"
-              @click="onPinnedClick(pin)"
+              :aria-current="activeNavKey === pinEntry.navKey ? 'page' : undefined"
+              @click="onPinnedClick(pinEntry)"
             >
               <svg class="j3-ex-glyph" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-                <path :d="glyphPath(typeof pin === 'string' ? 'folder' : (pin.icon || 'folder'))" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+                <path :d="glyphPath(pinEntry.icon)" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
-              <span class="j3-ex-ellipsis">{{ entryLabel(pin) }}</span>
+              <span class="j3-ex-ellipsis">{{ pinEntry.label }}</span>
               <svg class="j3-ex-glyph j3-ex-pin" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
                 <path :d="glyphPath('pin')" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
