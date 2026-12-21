@@ -1,0 +1,53 @@
+{
+  "component": "j3sidebarnav",
+  "pass": false,
+  "problems": [
+    "Stale allow-list entry: \"A31: v1.38 lifts a disabled flat row under a hovering pointer; the kit keeps the rest look (non-touch profiles; permanent).\" matched no difference",
+    "Stale allow-list entry: \"A31: v1.38 lifts a disabled flat row under a hovering pointer; the kit keeps the rest look (non-touch profiles; permanent).\" matched no difference",
+    "Stale allow-list entry: \"A31: v1.38 lifts a disabled flat row under a hovering pointer; the kit keeps the rest look (non-touch profiles; permanent).\" matched no difference",
+    "Stale allow-list entry: \"A31: v1.38 lifts a disabled flat row under a hovering pointer; the kit keeps the rest look (non-touch profiles; permanent).\" matched no difference"
+  ],
+  "captures": [
+    {
+      "state": "active-row",
+      "profile": { "width": 1440, "touch": false, "dpr": 1, "scale": 0.8 },
+      "differences": [],
+      "pixels": { "changed": 0, "maxChannelDelta": 0 },
+      "unexpected": [],
+      "allowed": [],
+      "rasterOnly": false,
+      "pass": true,
+      "status": "pass"
+    },
+    {
+      "state": "groups",
+      "profile": { "width": 1440, "touch": false, "dpr": 1.25, "scale": 0.8 },
+      "differences": [],
+      "pixels": { "changed": 62, "maxChannelDelta": 3 },
+      "unexpected": [],
+      "allowed": [],
+      "rasterOnly": true,
+      "pass": true,
+      "status": "raster-only"
+    },
+    {
+      "state": "disabled-row-hover",
+      "profile": { "width": 1440, "touch": false, "dpr": 1, "scale": 0.8 },
+      "differences": [
+        { "part": "root", "property": "color", "v138": "rgb(244, 238, 238)", "kit": "rgb(233, 148, 153)" }
+      ],
+      "pixels": { "changed": 3984, "maxChannelDelta": 35 },
+      "unexpected": [],
+      "allowed": [
+        {
+          "part": "root",
+          "property": "color",
+          "ruling": "A31: v1.38 lifts a disabled flat row under a hovering pointer; the kit keeps the rest look (non-touch profiles; permanent)."
+        }
+      ],
+      "rasterOnly": false,
+      "pass": true,
+      "status": "pass"
+    }
+  ]
+}
