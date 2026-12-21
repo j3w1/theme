@@ -1,0 +1,1004 @@
+<script lang="ts">
+import { defineComponent } from "vue";
+import { provideField } from "../primitives/field";
+
+// Isolates nested popover controls (Hue, Opacity, Hex) from an enclosing J3Field context so IDs and labels never
+// duplicate in DOM or SSR. Marked @__PURE__ so Rollup drops it when J3ColorField is tree-shaken out.
+const ColorFieldBoundary = /* @__PURE__ */ defineComponent({
+  name: "J3ColorFieldBoundary",
+  setup(_, { slots }) {
+    provideField(null);
+    return () => slots.default?.();
+  },
+});
+</script>
+
+<script setup lang="ts">
+import {
+  computed,
+  getCurrentInstance,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  useAttrs,
+  useId,
+  useModel,
+  useTemplateRef,
+  watch,
+} from "vue";
+import { useSelectable } from "../config";
+import {
+  alphaPercentToHex,
+  colorFieldDefaults,
+  DEFAULT_COLOR_SWATCHES,
+  hexToHsva,
+  hsvaToHex,
+  INVALID_HEX_MESSAGE,
+  isValidHexColor,
+  relativeLuminance,
+  resolveSwatchName,
+  type J3ColorFieldEvents,
+  type J3ColorFieldMethods,
+  type J3ColorFieldProps,
+} from "../metadata/color-field";
+import { useField, useFieldsetDisabled } from "../primitives/field";
+import { rovingTarget } from "../primitives/options";
+import J3Button from "./J3Button.vue";
+import J3Icon from "./J3Icon.vue";
+import J3Popover from "./J3Popover.vue";
+import J3Range from "./J3Range.vue";
+import J3TextField from "./J3TextField.vue";
+import J3Tooltip from "./J3Tooltip.vue";
+
+export type { J3ColorFieldEvents, J3ColorFieldMethods, J3ColorFieldProps } from "../metadata/color-field";
+
+defineOptions({ name: "J3ColorField", inheritAttrs: false });
+
+const props = withDefaults(defineProps<J3ColorFieldProps>(), colorFieldDefaults);
+const emit = defineEmits<J3ColorFieldEvents>();
+defineSlots<Record<never, never>>();
+
+const instance = getCurrentInstance();
+const rawAttrs = useAttrs();
+const selectable = useSelectable("content", () => props.selectable);
+const field = useField();
+const fieldsetDisabled = useFieldsetDisabled();
+const ownId = useId();
+
+const model = useModel(props, "modelValue");
+const initialModel = props.modelValue;
+const draft = ref(model.value ?? "");
+const lastValid = ref("#000000");
+const hasValidModel = ref(false);
+const hue = ref(0);
+const sat = ref(0);
+const val = ref(0);
+const alpha = ref(100);
+const open = ref(false);
+const outerComposing = ref(false);
+const popoverComposing = ref(false);
+let outerInputComposing = false;
+let popoverInputComposing = false;
+let pendingHexSeq = 0;
+
+interface PendingHsva {
+  seq: number;
+  hex: string | undefined;
+  h: number;
+  s: number;
+  v: number;
+  a: number;
+  draft: string;
+  lastValid: string;
+  hasValidModel: boolean;
+}
+let pendingHsvaSeq = 0;
+let pendingHsva: PendingHsva | null = null;
+
+const rootEl = useTemplateRef<HTMLDivElement>("rootEl");
+const hiddenInput = useTemplateRef<HTMLInputElement>("hiddenInput");
+const outerFieldEl = useTemplateRef<HTMLDivElement>("outerFieldEl");
+const outerField = useTemplateRef<InstanceType<typeof J3TextField>>("outerField");
+const swatchesValidityInput = useTemplateRef<HTMLInputElement>("swatchesValidityInput");
+const tilesEl = useTemplateRef<HTMLDivElement>("tilesEl");
+const svEl = useTemplateRef<HTMLDivElement>("svEl");
+
+const isControlled = (): boolean => {
+  const vnodeProps = instance?.vnode.props;
+  return Boolean(vnodeProps && ("modelValue" in vnodeProps || "model-value" in vnodeProps));
+};
+const boundModel = computed(() => (isControlled() ? props.modelValue : model.value));
+
+const isDisabled = computed(() => props.disabled || fieldsetDisabled.value || Boolean(field?.value.disabled));
+const isLocked = computed(() => isDisabled.value || props.readonly);
+const isRequired = computed(() => props.required || Boolean(field?.value.required));
+
+const formName = computed(() => (typeof rawAttrs.name === "string" && rawAttrs.name ? rawAttrs.name : undefined));
+const formAttr = computed(() => (typeof rawAttrs.form === "string" && rawAttrs.form ? rawAttrs.form : undefined));
+
+const rootAttrs = computed(() => {
+  const out: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(rawAttrs)) {
+    if (key === "class" || key === "style" || key.startsWith("data-")) out[key] = value;
+  }
+  return out;
+});
+
+const HEX_INPUT_PATTERN = "#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?";
+
+const controlAttrs = computed(() => {
+  const out: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(rawAttrs)) {
+    if (key === "class" || key === "style" || key === "name" || key.startsWith("data-")) continue;
+    out[key] = value;
+  }
+  out.pattern = !isComposing.value && !isDisabled.value && !props.readonly ? HEX_INPUT_PATTERN : undefined;
+  return out;
+});
+
+const swatchesId = computed(() => {
+  if (field?.value.id) return field.value.id;
+  return typeof rawAttrs.id === "string" && rawAttrs.id ? rawAttrs.id : ownId;
+});
+const swatchesErrorId = computed(() => `${swatchesId.value}-error`);
+const swatchesDescribedBy = computed(() =>
+  [field?.value.describedBy, props.error ? swatchesErrorId.value : undefined, rawAttrs["aria-describedby"] as string | undefined]
+    .filter(Boolean)
+    .join(" ") || undefined,
+);
+const callerAriaLabelledBy = computed(() =>
+  typeof rawAttrs["aria-labelledby"] === "string" && rawAttrs["aria-labelledby"] ? rawAttrs["aria-labelledby"] : undefined,
+);
+const callerAriaLabel = computed(() =>
+  typeof rawAttrs["aria-label"] === "string" && rawAttrs["aria-label"] ? rawAttrs["aria-label"] : undefined,
+);
+
+function resetUnsetState(): void {
+  draft.value = "";
+  lastValid.value = "#000000";
+  hasValidModel.value = false;
+  hue.value = 0;
+  sat.value = 0;
+  val.value = 0;
+  alpha.value = 100;
+}
+
+function syncFromHex(raw: string): void {
+  draft.value = raw;
+  if (!isValidHexColor(raw)) {
+    hasValidModel.value = false;
+    return;
+  }
+  const lower = raw.toLowerCase();
+  lastValid.value = lower;
+  hasValidModel.value = true;
+  const hsva = hexToHsva(lower, hue.value);
+  hue.value = hsva.h;
+  sat.value = hsva.s;
+  val.value = hsva.v;
+  alpha.value = hsva.a;
+}
+
+watch(
+  boundModel,
+  (next) => {
+    if (pendingHsva !== null && next === pendingHsva.hex) {
+      const applied = pendingHsva;
+      pendingHsva = null;
+      hue.value = applied.h;
+      sat.value = applied.s;
+      val.value = applied.v;
+      alpha.value = applied.a;
+      draft.value = applied.draft;
+      lastValid.value = applied.lastValid;
+      hasValidModel.value = applied.hasValidModel;
+      return;
+    }
+    pendingHsva = null;
+    const incoming = next ?? "";
+    if (!isValidHexColor(incoming)) {
+      if (incoming === "") {
+        resetUnsetState();
+      } else {
+        draft.value = incoming;
+        hasValidModel.value = false;
+      }
+      return;
+    }
+    if (draft.value !== incoming || lastValid.value !== incoming.toLowerCase() || !hasValidModel.value) {
+      syncFromHex(incoming);
+    }
+  },
+  { immediate: true },
+);
+
+watch(isLocked, (locked) => {
+  if (locked) {
+    endSvDrag?.("lost");
+    if (open.value) open.value = false;
+    outerComposing.value = false;
+    outerInputComposing = false;
+    popoverComposing.value = false;
+    popoverInputComposing = false;
+  }
+});
+
+watch(
+  () => props.swatchesOnly,
+  (only) => {
+    if (only) {
+      endSvDrag?.("lost");
+      open.value = false;
+      outerComposing.value = false;
+      outerInputComposing = false;
+      popoverComposing.value = false;
+      popoverInputComposing = false;
+    }
+  },
+);
+
+watch(
+  [open, svEl],
+  ([shown, el]) => {
+    if (!shown) {
+      endSvDrag?.("lost");
+      popoverComposing.value = false;
+      popoverInputComposing = false;
+      return;
+    }
+    if (!el) {
+      endSvDrag?.("lost");
+      return;
+    }
+    void nextTick(() => {
+      if (open.value && svEl.value) {
+        svEl.value.focus({ preventScroll: true });
+      }
+    });
+  },
+  { flush: "post" },
+);
+
+const isDraftValid = computed(() => isValidHexColor(draft.value));
+const isComposing = computed(() => outerComposing.value || popoverComposing.value);
+const effectiveError = computed(() => {
+  if (isComposing.value) return props.error;
+  if (draft.value === "" && !hasValidModel.value && !isRequired.value) return props.error;
+  return isDraftValid.value ? props.error : INVALID_HEX_MESSAGE;
+});
+
+const validColors = computed(() => (props.colors ?? DEFAULT_COLOR_SWATCHES).filter(isValidHexColor));
+const checkedIndex = computed(() => {
+  if (!hasValidModel.value && (props.swatchesOnly || draft.value === "")) return -1;
+  const exact = validColors.value.findIndex((swatch) => swatch.toLowerCase() === lastValid.value);
+  if (exact >= 0 || props.swatchesOnly) return exact;
+  return validColors.value.findIndex((swatch) => {
+    const lower = swatch.toLowerCase();
+    return lastValid.value.length >= lower.length && lastValid.value.slice(0, lower.length) === lower;
+  });
+});
+const committedFormValue = computed(() => {
+  if (props.swatchesOnly) {
+    return checkedIndex.value >= 0 ? validColors.value[checkedIndex.value].toLowerCase() : "";
+  }
+  return hasValidModel.value ? lastValid.value : "";
+});
+const previewDark = computed(() => relativeLuminance(lastValid.value) < 0.1);
+const swatchesAriaLabel = computed(() => `${props.label || "Colour"} swatches`);
+
+function outerInputEl(): HTMLInputElement | null {
+  return outerFieldEl.value?.querySelector<HTMLInputElement>(
+    ":scope > .j3-text-field > .j3-text-field-box > input.j3-text-field-input",
+  ) ?? null;
+}
+
+const resetTick = ref(0);
+watch(resetTick, () => {});
+
+function syncNativeValidity(): void {
+  const outer = outerInputEl();
+  if (outer) {
+    if (isDisabled.value || props.readonly) {
+      outer.setCustomValidity("");
+    } else if (props.error) {
+      outer.setCustomValidity(props.error);
+    } else {
+      outer.setCustomValidity("");
+    }
+  }
+  const swValidity = swatchesValidityInput.value;
+  if (swValidity) {
+    if (isDisabled.value || props.readonly) {
+      swValidity.setCustomValidity("");
+    } else if (props.error) {
+      swValidity.setCustomValidity(props.error);
+    } else {
+      swValidity.setCustomValidity("");
+    }
+  }
+}
+
+function formValueFor(target: string | undefined): string {
+  const raw = target ?? "";
+  if (!isValidHexColor(raw)) return "";
+  const lower = raw.toLowerCase();
+  if (props.swatchesOnly) {
+    const exact = validColors.value.findIndex((swatch) => swatch.toLowerCase() === lower);
+    return exact >= 0 ? validColors.value[exact].toLowerCase() : "";
+  }
+  return lower;
+}
+
+function setInputDefaultValue(input: HTMLInputElement | null, nextDefault: string): void {
+  if (!input) return;
+  const prev = input.value;
+  input.defaultValue = nextDefault;
+  if (input.value !== prev) input.value = prev;
+}
+
+function owningForm(): HTMLFormElement | null {
+  const outer = outerInputEl();
+  const controlForm = hiddenInput.value?.form ?? outer?.form ?? swatchesValidityInput.value?.form ?? null;
+  if (formAttr.value) {
+    if (controlForm && controlForm.id === formAttr.value) return controlForm;
+    const root = rootEl.value?.getRootNode();
+    if (root && "getElementById" in root) {
+      const byId = (root as Document | ShadowRoot).getElementById(formAttr.value);
+      return byId instanceof HTMLFormElement ? byId : null;
+    }
+    return null;
+  }
+  if (controlForm) return controlForm;
+  if (hiddenInput.value || outer || swatchesValidityInput.value) return null;
+  return rootEl.value?.closest("form") ?? null;
+}
+
+interface PendingReset {
+  event: Event;
+  timer: ReturnType<typeof setTimeout> | null;
+}
+
+let resetRoot: Node | null = null;
+let unmounted = false;
+let pendingReset: PendingReset | null = null;
+
+function clearPendingReset(): void {
+  const pending = pendingReset;
+  if (!pending) return;
+  pendingReset = null;
+  if (pending.timer !== null) clearTimeout(pending.timer);
+}
+
+function applyResetState(target: string | undefined): void {
+  if (target === undefined || target === "") {
+    resetUnsetState();
+  } else {
+    syncFromHex(target);
+  }
+}
+
+function flushPendingReset(): void {
+  const pending = pendingReset;
+  if (!pending) return;
+  clearPendingReset();
+  if (unmounted) return;
+  const outer = outerInputEl();
+  const swValidity = swatchesValidityInput.value;
+  if (pending.event.defaultPrevented) {
+    if (outer && outer.value !== draft.value) outer.value = draft.value;
+    if (swValidity && swValidity.value !== committedFormValue.value) swValidity.value = committedFormValue.value;
+    return;
+  }
+  if (!isControlled()) {
+    model.value = initialModel;
+    applyResetState(initialModel);
+    if (outer) {
+      setInputDefaultValue(outer, initialModel ?? "");
+      outer.value = draft.value;
+    }
+    if (swValidity) {
+      setInputDefaultValue(swValidity, committedFormValue.value);
+      swValidity.value = committedFormValue.value;
+    }
+    if (hiddenInput.value) hiddenInput.value.value = committedFormValue.value;
+  } else {
+    // Keep serialized form controls bound to the parent-accepted modelValue until the parent accepts.
+    applyResetState(boundModel.value);
+    if (outer) {
+      setInputDefaultValue(outer, boundModel.value ?? "");
+      outer.value = draft.value;
+    }
+    if (swValidity) {
+      setInputDefaultValue(swValidity, committedFormValue.value);
+      swValidity.value = committedFormValue.value;
+    }
+    if (hiddenInput.value) hiddenInput.value.value = committedFormValue.value;
+    emit("update:modelValue", initialModel);
+  }
+  syncNativeValidity();
+}
+
+function flushPendingResetIfFinished(event: Event): void {
+  if (pendingReset?.event !== event) return;
+  if (event.eventPhase !== 0) return;
+  flushPendingReset();
+}
+
+function syncDefaultValues(): void {
+  const syncTarget = isControlled() ? boundModel.value : initialModel;
+  setInputDefaultValue(outerInputEl(), syncTarget ?? "");
+  setInputDefaultValue(swatchesValidityInput.value, formValueFor(syncTarget));
+}
+
+function onFormResetCapture(event: Event): void {
+  const form = owningForm();
+  if (!form || event.target !== form) return;
+  if (pendingReset && pendingReset.event.eventPhase === 0) {
+    flushPendingReset();
+  }
+  clearPendingReset();
+  syncDefaultValues();
+  const timer = setTimeout(() => flushPendingResetIfFinished(event), 0);
+  pendingReset = { event, timer };
+  queueMicrotask(() => flushPendingResetIfFinished(event));
+  // Schedule Vue's flush after the post-dispatch microtask so a caller's first nextTick() observes updates.
+  resetTick.value += 1;
+}
+
+function onFormSubmitCapture(event: Event): void {
+  const form = owningForm();
+  if (!form || event.target !== form) return;
+  if (pendingReset && pendingReset.event.eventPhase === 0) {
+    flushPendingReset();
+  }
+}
+
+onMounted(() => {
+  syncDefaultValues();
+  syncNativeValidity();
+  const root = rootEl.value?.getRootNode() ?? null;
+  if (root) {
+    resetRoot = root;
+    root.addEventListener("reset", onFormResetCapture, true);
+    root.addEventListener("submit", onFormSubmitCapture, true);
+  }
+});
+
+watch(
+  [() => props.error, () => props.swatchesOnly, isDisabled, () => props.readonly, isRequired, draft, isComposing, hasValidModel, boundModel, validColors],
+  () => {
+    syncDefaultValues();
+    syncNativeValidity();
+  },
+  { flush: "post" },
+);
+
+function commitHex(next: string): void {
+  draft.value = next;
+  if (!isValidHexColor(next)) {
+    syncNativeValidity();
+    return;
+  }
+  const lower = next.toLowerCase();
+  if (!isControlled()) {
+    model.value = next;
+    lastValid.value = lower;
+    hasValidModel.value = true;
+    const hsva = hexToHsva(lower, hue.value);
+    hue.value = hsva.h;
+    sat.value = hsva.s;
+    val.value = hsva.v;
+    alpha.value = hsva.a;
+  } else {
+    const seq = ++pendingHexSeq;
+    emit("update:modelValue", next);
+    if (boundModel.value !== next) {
+      void nextTick(() => {
+        if (pendingHexSeq === seq && boundModel.value !== next && draft.value === next) {
+          draft.value = boundModel.value ?? "";
+          syncNativeValidity();
+        }
+      });
+    }
+  }
+  syncNativeValidity();
+}
+
+function commitHsva(
+  nextH: number,
+  nextS: number,
+  nextV: number,
+  nextA: number,
+  options?: { preserveRgb?: boolean; preserveAlphaByte?: boolean },
+): string {
+  const includeAlpha = props.opacity || nextA !== 100 || lastValid.value.length === 9;
+  const preservedAlpha = options?.preserveAlphaByte && lastValid.value.length === 9 ? lastValid.value.slice(7, 9) : undefined;
+  const next =
+    options?.preserveRgb && hasValidModel.value
+      ? `${lastValid.value.slice(0, 7)}${includeAlpha ? alphaPercentToHex(nextA) : ""}`
+      : hsvaToHex(nextH, nextS, nextV, nextA, includeAlpha, preservedAlpha);
+  if (!isControlled()) {
+    hue.value = nextH;
+    sat.value = nextS;
+    val.value = nextV;
+    alpha.value = nextA;
+    draft.value = next;
+    lastValid.value = next;
+    hasValidModel.value = true;
+    model.value = next;
+  } else if (next === (boundModel.value ?? "")) {
+    hue.value = nextH;
+    sat.value = nextS;
+    val.value = nextV;
+    alpha.value = nextA;
+    draft.value = next;
+    lastValid.value = next;
+    hasValidModel.value = true;
+    emit("update:modelValue", next);
+  } else {
+    const seq = ++pendingHsvaSeq;
+    pendingHsva = {
+      seq,
+      hex: next,
+      h: nextH,
+      s: nextS,
+      v: nextV,
+      a: nextA,
+      draft: next,
+      lastValid: next,
+      hasValidModel: true,
+    };
+    emit("update:modelValue", next);
+    void nextTick(() => {
+      if (pendingHsva?.seq === seq) pendingHsva = null;
+    });
+  }
+  return next;
+}
+
+function onOuterInputCapture(event: Event): void {
+  const target = event.target;
+  if (!(target instanceof HTMLInputElement) || target !== outerInputEl()) return;
+  outerInputComposing = Boolean((event as InputEvent).isComposing);
+  if (outerInputComposing) outerComposing.value = true;
+}
+
+function onOuterCompositionStart(event: CompositionEvent): void {
+  const target = event.target;
+  if (!(target instanceof HTMLInputElement) || target !== outerInputEl()) return;
+  outerComposing.value = true;
+}
+
+function onOuterCompositionEnd(event: CompositionEvent): void {
+  const target = event.target;
+  if (!(target instanceof HTMLInputElement) || target !== outerInputEl()) return;
+  outerComposing.value = false;
+  outerInputComposing = false;
+  if (!isLocked.value) commitHex(target.value);
+}
+
+function onOuterHexUpdate(next: string): void {
+  if (isLocked.value) return;
+  if (outerComposing.value || outerInputComposing) {
+    outerInputComposing = false;
+    draft.value = next;
+    return;
+  }
+  commitHex(next);
+}
+
+function onPopoverInputCapture(event: Event): void {
+  const target = event.target;
+  if (!(target instanceof HTMLInputElement)) return;
+  popoverInputComposing = Boolean((event as InputEvent).isComposing);
+  if (popoverInputComposing) popoverComposing.value = true;
+}
+
+function onPopoverCompositionStart(event: CompositionEvent): void {
+  const target = event.target;
+  if (!(target instanceof HTMLInputElement)) return;
+  popoverComposing.value = true;
+}
+
+function onPopoverCompositionEnd(event: CompositionEvent): void {
+  const target = event.target;
+  if (!(target instanceof HTMLInputElement)) return;
+  popoverComposing.value = false;
+  popoverInputComposing = false;
+  if (!isLocked.value) commitHex(target.value);
+}
+
+function onPopoverHexUpdate(next: string): void {
+  if (isLocked.value) return;
+  if (popoverComposing.value || popoverInputComposing) {
+    popoverInputComposing = false;
+    draft.value = next;
+    return;
+  }
+  commitHex(next);
+}
+
+function onHueUpdate(next: number): void {
+  if (isLocked.value) return;
+  commitHsva(next, sat.value, val.value, alpha.value, { preserveAlphaByte: true });
+}
+
+function onAlphaUpdate(next: number): void {
+  if (isLocked.value) return;
+  commitHsva(hue.value, sat.value, val.value, next, { preserveRgb: true });
+}
+
+function pickSwatch(hex: string): void {
+  if (isLocked.value) return;
+  if (!isControlled()) {
+    model.value = hex;
+    syncFromHex(hex);
+  } else {
+    if (boundModel.value === hex) syncFromHex(hex);
+    emit("update:modelValue", hex);
+  }
+}
+
+function onSwatchKeydown(event: KeyboardEvent, index: number): void {
+  if (event.isComposing || event.ctrlKey || event.metaKey || event.altKey || isLocked.value) return;
+  const count = validColors.value.length;
+  const target = rovingTarget(event.key, index, count);
+  if (target === null) return;
+  event.preventDefault();
+  event.stopPropagation();
+  pickSwatch(validColors.value[target]);
+  void nextTick(() => {
+    tilesEl.value?.querySelectorAll<HTMLButtonElement>("button.j3-color-field-swatch")[target]?.focus();
+  });
+}
+
+function swatchCheckColor(hex: string): string {
+  return relativeLuminance(hex) > 0.179 ? "var(--color-v5-canvas)" : "var(--color-v5-optical-white)";
+}
+
+let endSvDrag: ((reason: "commit" | "cancel" | "lost") => void) | undefined;
+
+function applySvPointer(event: PointerEvent): void {
+  const el = svEl.value;
+  if (!el) return;
+  const rect = el.getBoundingClientRect();
+  if (rect.width <= 0 || rect.height <= 0) return;
+  const nextS = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+  const nextV = 1 - Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
+  commitHsva(hue.value, nextS, nextV, alpha.value, { preserveAlphaByte: true });
+}
+
+function onSvPointerDown(event: PointerEvent): void {
+  if (event.button !== 0 || isLocked.value || endSvDrag) return;
+  const node = svEl.value;
+  if (!node) return;
+  const id = event.pointerId;
+  const before = {
+    h: hue.value,
+    s: sat.value,
+    v: val.value,
+    a: alpha.value,
+    lastValid: lastValid.value,
+    hasValidModel: hasValidModel.value,
+    draft: draft.value,
+    model: boundModel.value,
+  };
+  let emittedDuringDrag = false;
+  node.setPointerCapture?.(id);
+  const move = (ev: PointerEvent) => {
+    if (ev.pointerId === id) {
+      emittedDuringDrag = true;
+      applySvPointer(ev);
+    }
+  };
+  const up = (ev: PointerEvent) => {
+    if (ev.pointerId === id) endSvDrag?.("commit");
+  };
+  const cancel = (ev: PointerEvent) => {
+    if (ev.pointerId === id) endSvDrag?.("cancel");
+  };
+  const lost = (ev: PointerEvent) => {
+    if (ev.pointerId === id) endSvDrag?.("lost");
+  };
+  const escape = (ev: KeyboardEvent) => {
+    if (ev.key !== "Escape") return;
+    ev.preventDefault();
+    ev.stopImmediatePropagation();
+    endSvDrag?.("cancel");
+  };
+  endSvDrag = (reason) => {
+    endSvDrag = undefined;
+    node.removeEventListener("pointermove", move);
+    node.removeEventListener("pointerup", up);
+    node.removeEventListener("pointercancel", cancel);
+    node.removeEventListener("lostpointercapture", lost);
+    window.removeEventListener("keydown", escape, true);
+    if (node.hasPointerCapture?.(id)) node.releasePointerCapture(id);
+    if (reason === "cancel") {
+      if (!isControlled()) {
+        hue.value = before.h;
+        sat.value = before.s;
+        val.value = before.v;
+        alpha.value = before.a;
+        lastValid.value = before.lastValid;
+        hasValidModel.value = before.hasValidModel;
+        draft.value = before.draft;
+        model.value = before.model;
+      } else if (emittedDuringDrag || before.model !== boundModel.value) {
+        const seq = ++pendingHsvaSeq;
+        pendingHsva = {
+          seq,
+          hex: before.model,
+          h: before.h,
+          s: before.s,
+          v: before.v,
+          a: before.a,
+          draft: before.draft,
+          lastValid: before.lastValid,
+          hasValidModel: before.hasValidModel,
+        };
+        if (before.model === boundModel.value) {
+          hue.value = before.h;
+          sat.value = before.s;
+          val.value = before.v;
+          alpha.value = before.a;
+          lastValid.value = before.lastValid;
+          hasValidModel.value = before.hasValidModel;
+          draft.value = before.draft;
+        }
+        emit("update:modelValue", before.model);
+        void nextTick(() => {
+          if (pendingHsva?.seq === seq) pendingHsva = null;
+        });
+      }
+    }
+  };
+  node.addEventListener("pointermove", move);
+  node.addEventListener("pointerup", up);
+  node.addEventListener("pointercancel", cancel);
+  node.addEventListener("lostpointercapture", lost);
+  window.addEventListener("keydown", escape, true);
+  node.focus({ preventScroll: true });
+  emittedDuringDrag = true;
+  applySvPointer(event);
+}
+
+function onSvKeydown(event: KeyboardEvent): void {
+  if (event.isComposing || event.ctrlKey || event.metaKey || event.altKey || isLocked.value) return;
+  const step = event.shiftKey ? 0.1 : 0.01;
+  const delta: Record<string, readonly [number, number]> = {
+    ArrowLeft: [-step, 0],
+    ArrowRight: [step, 0],
+    ArrowDown: [0, -step],
+    ArrowUp: [0, step],
+  };
+  const move = delta[event.key];
+  if (!move) return;
+  event.preventDefault();
+  const nextS = Math.max(0, Math.min(1, sat.value + move[0]));
+  const nextV = Math.max(0, Math.min(1, val.value + move[1]));
+  commitHsva(hue.value, nextS, nextV, alpha.value, { preserveAlphaByte: true });
+}
+
+onBeforeUnmount(() => {
+  unmounted = true;
+  clearPendingReset();
+  endSvDrag?.("lost");
+  if (resetRoot) {
+    resetRoot.removeEventListener("reset", onFormResetCapture, true);
+    resetRoot.removeEventListener("submit", onFormSubmitCapture, true);
+    resetRoot = null;
+  }
+});
+
+function focusSwatches(): void {
+  tilesEl.value?.querySelector<HTMLButtonElement>('button.j3-color-field-swatch[tabindex="0"]')?.focus();
+}
+
+function focus(): void {
+  if (props.swatchesOnly) {
+    focusSwatches();
+  } else {
+    outerField.value?.focus();
+  }
+}
+
+defineExpose<J3ColorFieldMethods>({ focus });
+</script>
+
+<template>
+  <div
+    ref="rootEl"
+    class="j3-color-field"
+    data-j3-cmp="J3ColorField"
+    :data-j3-selectable="String(selectable)"
+    v-bind="rootAttrs"
+  >
+    <input
+      v-if="formName"
+      ref="hiddenInput"
+      type="hidden"
+      :name="formName"
+      :form="formAttr"
+      :value="committedFormValue"
+      :disabled="isDisabled"
+    />
+    <div
+      v-if="!swatchesOnly"
+      ref="outerFieldEl"
+      class="j3-color-field-field"
+      @input.capture="onOuterInputCapture"
+      @compositionstart.capture="onOuterCompositionStart"
+      @compositionend.capture="onOuterCompositionEnd"
+    >
+      <J3TextField
+        ref="outerField"
+        v-bind="controlAttrs"
+        :model-value="draft"
+        :label="field ? undefined : (label || 'Colour')"
+        :placeholder="placeholder || '#rrggbb'"
+        :disabled="isDisabled"
+        :readonly="readonly"
+        :required="isRequired || (!isComposing && hasValidModel && draft === '')"
+        :error="effectiveError"
+        :selectable="selectable"
+        @update:model-value="onOuterHexUpdate"
+      >
+        <template #prefix>
+          <span
+            :class="['j3-color-field-preview', { 'j3-color-field-preview--dark': previewDark }]"
+            :style="{ backgroundColor: lastValid }"
+            aria-hidden="true"
+          />
+        </template>
+        <template #suffix>
+          <J3Popover
+            v-model:open="open"
+            label="Colour picker"
+            :disabled="isLocked"
+            :selectable="selectable"
+          >
+            <template #trigger="{ toggle, open: popOpen }">
+              <J3Button
+                class="j3-color-field-open"
+                variant="tertiary"
+                aria-label="Open picker"
+                :aria-expanded="String(popOpen)"
+                :disabled="isLocked"
+                :selectable="false"
+                @click="toggle"
+              >
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 16 16"
+                  stroke="currentColor"
+                  fill="none"
+                  stroke-width="1.5"
+                  aria-hidden="true"
+                >
+                  <path d="M2 14l1-4 7-7 3 3-7 7zM8 4l4 4M10 3l1-1a2 2 0 0 1 3 3l-1 1" />
+                </svg>
+              </J3Button>
+            </template>
+
+            <ColorFieldBoundary>
+              <div class="j3-color-field-picker">
+                <div
+                  ref="svEl"
+                  class="j3-color-field-sv"
+                  :style="{ backgroundColor: `hsl(${hue} 100% 50%)` }"
+                  tabindex="0"
+                  role="slider"
+                  aria-label="Saturation and value"
+                  :aria-valuenow="Math.round(sat * 100)"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  :aria-valuetext="`${Math.round(sat * 100)}% saturation, ${Math.round(val * 100)}% value`"
+                  :aria-readonly="readonly ? 'true' : undefined"
+                  @pointerdown="onSvPointerDown"
+                  @keydown="onSvKeydown"
+                >
+                  <i
+                    class="j3-color-field-sv-thumb"
+                    aria-hidden="true"
+                    :style="{ '--_j3-sv-x': `${sat * 100}%`, '--_j3-sv-y': `${(1 - val) * 100}%` }"
+                  />
+                </div>
+                <small class="j3-color-field-hint">← → Saturation · ↑ ↓ Value</small>
+                <J3Range
+                  label="Hue"
+                  :model-value="hue"
+                  :min="0"
+                  :max="359"
+                  :step="1"
+                  :disabled="isDisabled"
+                  :readonly="readonly"
+                  :selectable="selectable"
+                  @update:model-value="onHueUpdate"
+                />
+                <J3Range
+                  label="Opacity (%)"
+                  :model-value="alpha"
+                  :min="0"
+                  :max="100"
+                  :step="1"
+                  :disabled="isDisabled"
+                  :readonly="readonly"
+                  :selectable="selectable"
+                  @update:model-value="onAlphaUpdate"
+                />
+                <div
+                  class="j3-color-field-popover-hex"
+                  @input.capture="onPopoverInputCapture"
+                  @compositionstart.capture="onPopoverCompositionStart"
+                  @compositionend.capture="onPopoverCompositionEnd"
+                >
+                  <J3TextField
+                    label="Hex"
+                    :model-value="draft"
+                    :placeholder="placeholder || '#rrggbb'"
+                    :disabled="isDisabled"
+                    :readonly="readonly"
+                    :error="effectiveError"
+                    :selectable="selectable"
+                    @update:model-value="onPopoverHexUpdate"
+                  />
+                </div>
+              </div>
+            </ColorFieldBoundary>
+          </J3Popover>
+        </template>
+      </J3TextField>
+    </div>
+
+    <div
+      ref="tilesEl"
+      class="j3-color-field-swatches"
+      role="radiogroup"
+      :id="swatchesOnly ? swatchesId : undefined"
+      :aria-labelledby="swatchesOnly ? (callerAriaLabelledBy ?? (callerAriaLabel ? undefined : field?.labelId)) : undefined"
+      :aria-label="swatchesOnly ? (callerAriaLabelledBy ? undefined : (callerAriaLabel ?? (field ? undefined : swatchesAriaLabel))) : swatchesAriaLabel"
+      :aria-describedby="swatchesOnly ? swatchesDescribedBy : undefined"
+      :aria-invalid="swatchesOnly && (Boolean(props.error) || Boolean(field?.invalid)) ? 'true' : undefined"
+      :aria-required="swatchesOnly && isRequired ? 'true' : undefined"
+      :aria-disabled="swatchesOnly && isDisabled ? 'true' : undefined"
+    >
+      <J3Tooltip v-for="(swatch, index) in validColors" :key="swatch" :text="resolveSwatchName(swatch, names)">
+        <button
+          type="button"
+          :class="['j3-color-field-swatch', { 'j3-color-field-swatch--dark': relativeLuminance(swatch) < 0.1 }]"
+          :style="{ backgroundColor: swatch, color: swatchCheckColor(swatch) }"
+          :disabled="isLocked"
+          :aria-label="resolveSwatchName(swatch, names)"
+          role="radio"
+          :aria-checked="checkedIndex === index ? 'true' : 'false'"
+          :tabindex="Math.max(0, checkedIndex) === index ? 0 : -1"
+          @click="pickSwatch(swatch)"
+          @keydown="onSwatchKeydown($event, index)"
+        >
+          <J3Icon v-if="checkedIndex === index" name="check" :size="16" />
+        </button>
+      </J3Tooltip>
+      <input
+        v-if="swatchesOnly && (isRequired || Boolean(error))"
+        ref="swatchesValidityInput"
+        class="j3-color-field-validity"
+        type="text"
+        tabindex="-1"
+        aria-hidden="true"
+        :readonly="readonly"
+        :form="formAttr"
+        :disabled="isDisabled"
+        :required="isRequired"
+        :value="committedFormValue"
+        @focus="focusSwatches"
+      />
+    </div>
+
+    <span v-if="swatchesOnly && error" :id="swatchesErrorId" class="j3-color-field-error" role="alert">
+      <span aria-hidden="true">× </span>{{ error }}
+    </span>
+  </div>
+</template>
