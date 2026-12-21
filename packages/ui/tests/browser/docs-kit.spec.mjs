@@ -76,7 +76,7 @@ test("C6-02 docs-kit base components render v5 styles, keyboard focus rings, and
 
 test("C6-02 docs-kit base hydrates cleanly from SSR markup with zero mismatches", verification({
   component: "j3docslayout,j3docsoutline,j3pager,j3apitable,j3dosanddonts,j3callout",
-  category: "ssr",
+  category: "rendering",
   states: ["hydrated"],
   variants: ["default"],
   note: "Hydrates all six C6-02 components on top of server-rendered HTML with zero console errors or Vue hydration warnings.",
