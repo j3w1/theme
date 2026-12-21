@@ -4,8 +4,10 @@
 // - nth-of-type(3): outline "Study" (options: Study new, Re-study)
 // Analyst A121 (j3w1/theme#388):
 // - R1: the frame follows v1.38 as built (1 px structure at rest, control red only while open).
-// - R2: the primary trigger under the pointer with the menu closed takes the intended active red; v1.38 paints the
-//   selected fill because html:3516 outranks html:3613. Permanent named entry on the trigger's background only.
+// - R2 (extended to the danger trigger and danger main half): under the pointer with the menu closed they take the
+//   intended hover red; v1.38 paints the selected fill because html:3516 outranks html:3613. Permanent named entries
+//   on the primary trigger's background and ink (heading, R3) in that state, with pixel pins; the page draws no
+//   danger split button, so the danger halves are verified in split-button.spec.mjs (R5).
 // - R3: the chevron is heading white on the primary and danger fills (html:3798); decision 223's rose chevron is
 //   the outline split button's, and both specimens below check it.
 // - R4: the primary main half's focus ring sits 1 px inside it (A14); v1.38 draws it 1 px outside because

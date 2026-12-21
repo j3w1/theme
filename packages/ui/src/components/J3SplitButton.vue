@@ -136,7 +136,7 @@ function onKeydown(event: KeyboardEvent): void {
       @click="onMainClick"
     >
       <template v-if="$slots.icon" #icon><slot name="icon" /></template>
-      <template v-if="!iconOnly" #default>{{ label }}</template>
+      <template v-if="!iconOnly" #default><span class="j3-split-button-text">{{ label }}</span></template>
     </J3Button>
     <J3Button
       ref="trigger"
