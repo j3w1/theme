@@ -46,6 +46,7 @@ test("UI API tables and catalogue regenerate together and report drift without w
     "J3Page", "J3PageHeader",
     "J3CommandPalette",
     "J3Tabs",
+    "J3AppBar",
     "J3Dialog", "J3Drawer",
     // C3 components (C3 coordinator).
     "J3Badge", "J3Chip", "J3Avatar",

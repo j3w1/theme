@@ -65,6 +65,8 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3CommandPalette | The body scroll area viewport, when the modal is shorter than its content (tabindex 0) | J3ScrollArea's ring |
 | J3CommandPalette | The results scroll area viewport, when results overflow (tabindex 0) | J3ScrollArea's ring |
 | J3Tabs | The tablist's one tab stop: the selected tab, else the first enabled tab | 1 px solid v5 focus red, 3 px inside its edge |
+| J3AppBar | The version stamp (tabindex 0, while shown inline) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3AppBar | The fallback More popover trigger (when the bar overflows with no inline menu) | J3Button's ring |
 | J3Dialog | The close button (when open) | J3Button's ring |
 | J3Dialog | The body scroll area viewport, when the content scrolls (tabindex 0) | J3ScrollArea's ring |
 | J3Drawer | The close button (when open) | J3Button's ring |

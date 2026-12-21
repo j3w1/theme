@@ -87,6 +87,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3PageHeader: 10 * 1024, // measured 8516 B (+10 % = 9368 B, next KiB; count renders through J3Badge -> J3Button + J3Icon)
   J3CommandPalette: 20 * 1024, // measured 17721 B (+10 % = 19494 B, next KiB; includes J3ScrollArea, J3Button, J3Icon, J3Kbd)
   J3Tabs: 16 * 1024, // measured 14068 B (+10 % = 15475 B, next KiB; composes J3ScrollArea and J3Icon)
+  J3AppBar: 22 * 1024, // measured 19931 B (+10 % = 21925 B, next KiB; composes J3Tooltip, J3Popover -> J3ScrollArea + J3Button + J3Icon)
   J3Dialog: 18 * 1024, // measured 16446 B (+10 % = 18091 B, next KiB; composes J3ScrollArea, J3Button/J3Icon and shared modal primitive)
   J3Drawer: 19 * 1024, // measured 16784 B (+10 % = 18463 B, next KiB; built on J3Dialog)
   // C3 components (C3 coordinator).
@@ -577,6 +578,7 @@ export default defineConfig({
       <J3PageHeader title="Shipments" :count="8" :level="2"><template #leading><J3Icon name="incoming" /></template></J3PageHeader>
       <J3CommandPalette :open="false" title="Commands" :items="[{ label: 'Open tokens', group: 'Foundations', icon: 'arrow', details: 'Foundations › Tokens', shortcut: ['↵'] }]" @update:open="(open: boolean) => open" @select="(item) => item" />
       <J3Tabs label="Views" model-value="Overview" :items="['Overview', { label: 'Review', icon: 'forms', count: 3, disabled: true }]" @update:model-value="(value: string | number) => value" @select="(item: unknown) => item" />
+      <J3AppBar brand="j3w1 / app" app-version="Dev v4.0" :bottom-tabs="false"><template #actions><J3Button variant="tertiary" icon="search" aria-label="Search" /></template></J3AppBar>
       <J3Dialog :open="false" title="Publish release 5.0.0?" width="sm" :persistent="false" :busy="false" :fullscreen-mobile="false" @update:open="(open: boolean) => open">
         <template #header-actions="{ close }"><J3Button variant="tertiary" @click="close">Skip</J3Button></template>
         <p>Creates a release.</p>
@@ -706,6 +708,8 @@ import type { J3PageProps } from "@j3w1/ui";
 import type { J3PageHeaderLevel, J3PageHeaderProps } from "@j3w1/ui";
 import type { J3CommandPaletteItem, J3CommandPaletteOption, J3CommandPaletteProps } from "@j3w1/ui";
 import type { J3TabsItem, J3TabsOption, J3TabsProps } from "@j3w1/ui";
+import { J3_APP_BAR_VERSION_KEY } from "@j3w1/ui";
+import type { J3AppBarFit, J3AppBarProps, J3AppBarSlots, J3AppBarVersionContext } from "@j3w1/ui";
 import type { J3DialogMethods, J3DialogProps, J3DialogWidth } from "@j3w1/ui";
 import type { J3DrawerMethods, J3DrawerProps, J3DrawerSide } from "@j3w1/ui";
 // C3 components: one import type statement each (C3 coordinator).
@@ -901,6 +905,13 @@ export const tabsItem: J3TabsItem = tabsOption;
 export const tabsProps: J3TabsProps = { label: "Settings", items: ["Overview", tabsItem], modelValue: "gen", disabled: false, selectable: false };
 // @ts-expect-error J3Tabs disabled is a boolean.
 export const badTabsDisabled: J3TabsProps = { disabled: "yes" };
+export const appBarVersionKey = J3_APP_BAR_VERSION_KEY;
+export const appBarFit: J3AppBarFit = "compact";
+export const appBarProps: J3AppBarProps = { brand: "j3w1 / app", bottomTabs: true, version: "theme 4.0.0 · Dev v4.0", appVersion: "Dev v4.0", selectable: false };
+export type AppBarSlotsCheck = J3AppBarSlots;
+export type AppBarVersionContextCheck = J3AppBarVersionContext;
+// @ts-expect-error J3AppBar bottomTabs is a boolean.
+export const badAppBarBottomTabs: J3AppBarProps = { bottomTabs: "yes" };
 export const dialogWidth: J3DialogWidth = "md";
 export const dialogProps: J3DialogProps = { open: false, title: "Publish release?", width: dialogWidth, persistent: false, busy: false, fullscreenMobile: true, selectable: true };
 // @ts-expect-error J3Dialog width is a closed list.

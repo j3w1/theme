@@ -49,6 +49,7 @@ const names = [
   "J3Page", "J3PageHeader",
   "J3CommandPalette",
   "J3Tabs",
+  "J3AppBar",
   "J3Dialog", "J3Drawer",
   // C3 components (C3 coordinator).
   "J3Badge", "J3Chip", "J3Avatar",
@@ -109,6 +110,7 @@ const requiredTokens = {
   J3PageHeader: ["--v5-size-gap", "--density-row-height", "--color-v5-heading", "--v5-type-font-h1", "--v5-type-leading-heading", "--v5-type-font-caption", "--color-v5-title-line"], // C2 row 2
   J3CommandPalette: ["--color-v5-canvas", "--color-v5-control", "--color-v5-line", "--color-v5-edge", "--color-v5-active", "--color-v5-focus", "--color-v5-backdrop", "--color-v5-title-line", "--color-v5-text", "--color-v5-rose", "--color-v5-heading", "--color-v5-bright", "--color-v5-muted", "--color-v5-subtle", "--color-v5-hover", "--v5-size-control-height", "--v5-size-option-height", "--v5-size-option-inset", "--v5-size-check-slot", "--v5-size-gutter", "--v5-type-font-panel", "--v5-type-font-ui", "--v5-type-font-caption", "--v5-type-mono"], // C2 row 20
   J3Tabs: ["--color-v5-text", "--color-v5-muted", "--color-v5-heading", "--color-v5-bright", "--color-v5-canvas", "--color-v5-accent", "--color-v5-hover", "--color-v5-ghost-hover", "--color-v5-focus", "--color-v5-disabled-border", "--v5-state-disabled-opacity", "--v5-size-control-height", "--v5-size-space-4", "--v5-size-space-8", "--v5-size-gutter", "--v5-size-hair", "--v5-type-font-panel", "--v5-type-font-caption", "--v5-type-leading-reading", "--v5-type-mono", "--v5-motion-motion", "--v5-motion-motion-fast", "--v5-motion-motion-ease"], // C2 row 13
+  J3AppBar: ["--color-v5-canvas", "--color-v5-text", "--color-v5-heading", "--color-v5-muted", "--color-v5-line", "--color-v5-focus", "--v5-size-hair", "--v5-size-gap", "--v5-size-space-4", "--v5-size-space-10", "--v5-type-font-panel", "--v5-type-font-caption", "--v5-type-mono"], // C2 row 9
   J3Dialog: ["--color-v5-canvas", "--color-v5-control", "--color-v5-line", "--color-v5-backdrop", "--color-v5-title-line", "--color-v5-text", "--color-v5-heading", "--v5-size-space-8", "--v5-size-space-12", "--v5-size-space-16", "--v5-type-font-panel", "--v5-type-mono", "--v5-motion-motion", "--v5-motion-motion-fast", "--v5-motion-motion-regular", "--v5-motion-motion-ease"], // C2 row 21
   J3Drawer: ["--color-v5-canvas", "--color-v5-control", "--color-v5-line", "--color-v5-backdrop", "--v5-motion-motion", "--v5-motion-motion-ease"], // C2 row 23
   // C3 components (C3 coordinator).
@@ -271,6 +273,7 @@ test("the focus table covers every shipped component in it and only them", async
     "J3Page", "J3PageHeader",
     "J3CommandPalette",
     "J3Tabs",
+    "J3AppBar",
     "J3Dialog", "J3Drawer",
   ];
   const c3 = [

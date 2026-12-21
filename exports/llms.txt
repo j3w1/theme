@@ -62,6 +62,7 @@ Reuse shipped components, layouts, sidebars and tokens as they are. Extend only 
 - [J3PageHeader](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3pageheader.md)
 - [J3CommandPalette](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3commandpalette.md)
 - [J3Tabs](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3tabs.md)
+- [J3AppBar](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3appbar.md)
 - [J3Dialog](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3dialog.md)
 - [J3Drawer](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3drawer.md)
 - [J3Badge](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3badge.md)

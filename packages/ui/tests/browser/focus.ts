@@ -25,6 +25,7 @@ import { J3Splitter } from "../../src/index";
 import { J3Page, J3PageHeader } from "../../src/index";
 import { J3CommandPalette } from "../../src/index";
 import { J3Tabs } from "../../src/index";
+import { J3AppBar } from "../../src/index";
 import { J3Dialog, J3Drawer } from "../../src/index";
 // C3 components: one import statement each (C3 coordinator).
 import { J3Avatar, J3Badge, J3Chip } from "../../src/index";
@@ -128,6 +129,14 @@ createApp(() => [
     "onUpdate:open": (value: boolean) => { paletteOpen.value = value; },
   })),
   box("J3Tabs", h(J3Tabs, { label: "Views", modelValue: "Overview", items: ["Overview", { label: "Review", disabled: true }, "Logs"] })),
+  box("J3AppBar", [
+    h(J3AppBar, { brand: "App" }),
+    h(
+      J3AppBar,
+      { style: "width: 166px; margin-top: 8px" },
+      { brand: () => h("span", { style: "display: inline-block; width: 110px" }, "Workspace") },
+    ),
+  ]),
   box("J3Dialog", h(J3Dialog, {
     open: dialogOpen.value,
     title: "Release notes",

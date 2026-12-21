@@ -53,6 +53,7 @@ import J3Page from "./components/J3Page.vue";
 import J3PageHeader from "./components/J3PageHeader.vue";
 import J3CommandPalette from "./components/J3CommandPalette.vue";
 import J3Tabs from "./components/J3Tabs.vue";
+import J3AppBar from "./components/J3AppBar.vue";
 import J3Dialog from "./components/J3Dialog.vue";
 import J3Drawer from "./components/J3Drawer.vue";
 // C3 components: imports (C3 coordinator).
@@ -141,6 +142,9 @@ export type {
 } from "./components/J3CommandPalette.vue";
 export { J3Tabs };
 export type { J3TabsEvents, J3TabsItem, J3TabsOption, J3TabsProps, J3TabsSlots } from "./components/J3Tabs.vue";
+export { J3AppBar };
+export { J3_APP_BAR_VERSION_KEY } from "./metadata/app-bar";
+export type { J3AppBarFit, J3AppBarProps, J3AppBarSlots, J3AppBarVersionContext } from "./components/J3AppBar.vue";
 export { J3Dialog };
 export type { J3DialogEvents, J3DialogMethods, J3DialogProps, J3DialogSlots, J3DialogWidth } from "./components/J3Dialog.vue";
 export { J3Drawer };
@@ -307,6 +311,7 @@ export const components: {
   readonly J3PageHeader: typeof J3PageHeader;
   readonly J3CommandPalette: typeof J3CommandPalette;
   readonly J3Tabs: typeof J3Tabs;
+  readonly J3AppBar: typeof J3AppBar;
   readonly J3Dialog: typeof J3Dialog;
   readonly J3Drawer: typeof J3Drawer;
   // C3 components (C3 coordinator).
@@ -381,6 +386,7 @@ export const components: {
   J3PageHeader,
   J3CommandPalette,
   J3Tabs,
+  J3AppBar,
   J3Dialog,
   J3Drawer,
   // C3 components (C3 coordinator).
@@ -480,6 +486,7 @@ declare module "vue" {
     J3PageHeader: typeof J3PageHeader;
     J3CommandPalette: typeof J3CommandPalette;
     J3Tabs: typeof J3Tabs;
+    J3AppBar: typeof J3AppBar;
     J3Dialog: typeof J3Dialog;
     J3Drawer: typeof J3Drawer;
     // C3 components (C3 coordinator).
