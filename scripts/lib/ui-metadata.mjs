@@ -63,6 +63,12 @@ import {
   sparklineMetadata,
 } from "../../packages/ui/src/metadata/charts.ts";
 import { activityRowMetadata, listRowMetadata } from "../../packages/ui/src/metadata/lists.ts";
+import {
+  STACK_BAR_RUNTIME_TOKENS,
+  gaugeMetadata,
+  latencyMetadata,
+  stackBarMetadata,
+} from "../../packages/ui/src/metadata/status-charts.ts";
 // C5 components: metadata imports (C5 coordinator).
 import { platformMarkMetadata } from "../../packages/ui/src/metadata/marks.ts";
 import { barcodeMetadata } from "../../packages/ui/src/metadata/barcode.ts";
@@ -464,6 +470,21 @@ const records = [
     keyboard: "The sparkline surface (role slider) is one tab stop. ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End step across samples with polite aria-live readouts, Enter or Space emits select, and Escape cancels an active drag or cursor. Keyboard focus draws a 1 px solid v5 focus ring 2 px inside its edge (Highlight under forced colours), never after a mouse press.",
     accessibility: "Compact inline trend chart delegating to J3Chart in compact mode (170 px max width, 44 px plot height) for line or bar sparklines with warm approved v5 series roles (optional color prop and item overrides restricted to approved v5 role keys; arbitrary CSS colours ignored), single-point resting markers, overflow-safe negative/non-finite handling, forced-colors legibility, and state delegation to J3Skeleton (loading), J3ErrorState (error with Retry forwarding retry), and J3EmptyState (empty). Selection follows the provider and defaults to on for content.",
   },
+  {
+    name: "J3StackBar", ...stackBarMetadata,
+    keyboard: "When populated, Tab reaches each legend segment button (a tertiary J3Button) in source order; Enter and Space emit select with that segment's item. Each legend button draws J3Button's 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only, never after a mouse press. Empty and loading states add no tab stops.",
+    accessibility: "Compares parts against one total in a 14 px bar on v5 raised with 4 px gaps and 3 px corners, using the warm-only chart series palette (no blue in chart series; optional item color overrides are restricted to approved v5 series role keys) and exposing role img with an aria-label summarizing every segment. Each segment is paired with a labelled tertiary J3Button in a wrapping legend cluster so inspection never depends on colour or aiming at thin bar segments, and the legend slot lets callers customise each entry. Under forced colours, each segment and legend dot keeps a CanvasText outline and distinct hatched pattern fills so segments stay distinguishable. When items are empty or total zero without a positive max, renders the resting 1 px v5 data-rule hairline track with a tabular \"0\" total in v5 money-label and a short caption (default \"No allocation yet\"), never a skeleton pill. loading delegates to a one-line J3Skeleton. Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3Gauge", ...gaugeMetadata,
+    keyboard: "The gauge adds no tab stop. It renders read-only meter rows with role meter.",
+    accessibility: "Displays one or more aligned usage meters in a three-column grid (label and optional caption, 6 px pill bar on v5 track with a 2 px near-white v5 heading limit marker edged in 1 px v5 canvas, and right-aligned tabular reading) that stacks the bar below the label and reading on narrow containers (440 px container or 520 px viewport). Each bar exposes role meter with aria-valuemin 0, aria-valuemax, aria-valuenow clamped to the valid range, aria-label and descriptive aria-valuetext naming usage and expected pace. Ahead-of-pace readings display a polite status banner (role status) with a gold ⚠ glyph and paceWarning text (default \"Ahead of expected pace\"), and 100 % readings switch the fill and value to v5 danger paired with a hidden ✕ prefix so status never relies on colour alone. Pass items to stack aligned meters, and forecast or marker to place the limit line with an optional markerLabel clamped inside the bar ends. Animations and width transitions stop under prefers-reduced-motion or a provider with motion reduce, and forced colours draw the track, fill and limit marker in system colours. Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3Latency", ...latencyMetadata,
+    keyboard: "When items contains at least one finite sample, Tab reaches the compact sparkline slider surface (role slider), which supports ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home, End, Enter, Space and Escape and draws a 1 px solid v5 focus ring 2 px inside its edge on keyboard focus only, never after a mouse press. When items is absent or has no finite sample, the sparkline is omitted and the component adds no tab stop.",
+    accessibility: "Combines a J3Gauge millisecond meter (unit \" ms\", default max 500, default label \"Latency\") with an optional compact J3Chart sparkline labelled dynamically by sample count (\"Last N samples\", e.g. \"Last 7 samples\") in a wrapping flex container with 8 px gaps and 11.5 px UI typography. When items is absent or contains no finite sample, the sparkline is omitted so no empty or unfocusable chart region is exposed. Values include their ms unit, and the meter and sparkline adapt cleanly to narrow panels without horizontal overflow. Selection follows the provider, defaults to on for content, and forwards to both inner components.",
+  },
   // C5 components (C5 coordinator).
   {
     name: "J3PlatformMark", ...platformMarkMetadata,
@@ -562,6 +583,7 @@ const EXTRA_CSS_SELECTORS = {
 const RUNTIME_TOKENS = {
   J3Chart: CHART_RUNTIME_TOKENS,
   J3Sparkline: SPARKLINE_RUNTIME_TOKENS,
+  J3StackBar: STACK_BAR_RUNTIME_TOKENS,
 };
 
 const tokensUsed = (css, name) => {
