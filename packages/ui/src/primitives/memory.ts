@@ -150,7 +150,7 @@ function useEntry<T>(
   current?: () => T | undefined,
 ) {
   const value = shallowRef<T>(parse(null));
-  const stored = shallowRef(false);
+  const hasStored = shallowRef(false);
   let mounted = false;
   const keyOf = () => (typeof name === "string" ? name : name());
   // Where this caller last read or wrote, to keep what it showed there on leaving.
@@ -159,7 +159,7 @@ function useEntry<T>(
     const key = keyOf();
     if (!mounted) return;
     if (!key) {
-      stored.value = false;
+      hasStored.value = false;
       value.value = parse(null);
       seen = null;
       return;
@@ -169,13 +169,13 @@ function useEntry<T>(
     seen = [rawToken(state), owner, field];
     const waiting = pending.get(key);
     if (waiting && rawToken(state) === pendingEntry) {
-      stored.value = waiting[0] !== undefined;
+      hasStored.value = waiting[0] !== undefined;
       value.value = parse(waiting[0] ?? null);
       return;
     }
     const cached = fallback.get(owner)?.get(field);
     const raw = cached !== undefined ? cached : (record(state) ? state[key] : undefined);
-    stored.value = record(raw);
+    hasStored.value = record(raw);
     value.value = parse(raw ?? null);
   }
   function save(next: T) {
@@ -187,7 +187,7 @@ function useEntry<T>(
     const [owner, field] = cacheAddress(key, history.state, routerKey);
     seen = [rawToken(), owner, field];
     pending.set(key, [clean, owner, field]);
-    stored.value = true;
+    hasStored.value = true;
     value.value = clean;
     schedule(urgent);
     const after = history.state;
@@ -230,7 +230,7 @@ function useEntry<T>(
   });
   // Only call restore after pushState. Unlike traversal it starts fresh,
   // even if a router spread the previous entry into the new one.
-  return { state: value, stored, save, read, restore: () => save(parse(null)) };
+  return { state: value, hasStored, save, read, restore: () => save(parse(null)) };
 }
 
 const parseSidebar = (data: unknown): Sidebar => {
@@ -316,7 +316,43 @@ export function useScrollMemory(
       for (const type of inputs) el.removeEventListener(type, cancel);
     });
   }, { immediate: true }));
-  return Object.assign(entry.restore, { reread: entry.read });
+  return Object.assign(entry.restore, { reread: entry.read, restored: entry.hasStored });
+}
+
+export interface MessageScrollAnchor {
+  rowKey: string;
+  index: number;
+  offsetInRow: number;
+  below: boolean;
+  top: number;
+}
+
+/**
+ * Persists a lightweight message-list viewport anchor keyed by scrollKey alongside the
+ * shared history/fallback entry budget so tall variable-height windowed threads restore
+ * to the exact saved message without raw-pixel clamping loss (a4.3).
+ */
+export function useMessageAnchorMemory(
+  id: string | (() => string),
+  current?: () => MessageScrollAnchor | undefined,
+  routerKey?: () => string,
+) {
+  return useEntry<MessageScrollAnchor | null>(
+    typeof id === "string" ? `j3:msg-anchor:${id}` : () => (id() ? `j3:msg-anchor:${id()}` : ""),
+    (data) => {
+      if (!record(data) || typeof data.rowKey !== "string" || !data.rowKey) return null;
+      return {
+        rowKey: data.rowKey,
+        index: finite(data.index) ? Math.max(0, Math.floor(data.index)) : 0,
+        offsetInRow: finite(data.offsetInRow) ? Math.max(0, data.offsetInRow) : 0,
+        below: Boolean(data.below),
+        top: finite(data.top) ? Math.max(0, data.top) : 0,
+      };
+    },
+    routerKey,
+    false,
+    current,
+  );
 }
 
 // Navigation-API-only scroll and disclosure memory for J3SidebarNav (shell.sidebar).

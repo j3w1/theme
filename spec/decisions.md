@@ -83,6 +83,7 @@ ordered by topic.
 | D-078 | color.v5.remote-scrim | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A92) |
 | D-079 | color.v5.explorer-selected | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look; ref-10 explicit reference, Analyst A93) |
 | D-080 | color.v5.explorer-selected-border | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look; ref-10 explicit reference, Analyst A93) |
+| D-081 | color.v5.optical-white | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look; Analyst A104) |
 
 ### Typography and density
 
@@ -1647,3 +1648,14 @@ A delta of 2–3 at integer DPR stays an exact pin, and above 3 goes to the Anal
 **Decision.** `color.v5.explorer-selected-border` = `#b23a32`: the 1 px frame of the selected J3FileBrowser row, paired with D-079 (ref-10). It is only for this explorer row. Source: `design/docs-site-v1.38.html:2511`. Census v20 row 113 (`VALUE-CENSUS-v20.md`, sha256 `2f0b6563b4702fe241371014e4bb989f162ed08b06cf5412f9630023614b2156`).
 
 **Status.** accepted · 2026-12-20 · owner (j3w1, decision 236 v1.38 final look, Analyst A93).
+
+## D-081 color.v5.optical-white
+
+**Decision.** `color.v5.optical-white` = `#ffffff`: the pure white of the colour model inside J3ColorField, and nowhere else. It has three uses, all measured in v1.38:
+- the start of the saturation gradient (`linear-gradient(90deg, white, transparent)`, html:1405);
+- the 2 px ring of the picker thumb (html:1406);
+- the check glyph on a swatch dark enough to need it (v1.38 picks white when the swatch's relative luminance is 0.179 or less, black otherwise; html:7319).
+
+These are optics of the user's own colour, not theme surfaces, so they need true white whatever the theme does. It is never a surface, text, border or icon colour anywhere else. The black side of the same optics (the value gradient end, the thumb's 1 px outline, the check on a light swatch) stays `color.v5.canvas` (`#000000`); no second role. `color.v5.print-surface` (D-064) keeps its printed-artefact limit. Source: `design/docs-site-v1.38.html:1405`, `:1406`, `:7319`. Census v21 row 114.
+
+**Status.** accepted · 2026-12-20 · owner (j3w1, decision 236 v1.38 final look, Analyst A104).

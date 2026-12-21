@@ -2457,6 +2457,21 @@
       "surface": "outside-terminal",
       "reason": "color.v5.terminal-text: accepted 5.0 colour role not mapped to an Orca port key prior to release."
     },
+    "color.v5.typing-pill": {
+      "state": "out-of-scope",
+      "surface": "outside-terminal",
+      "reason": "color.v5.typing-pill: accepted 5.0 colour role not mapped to an Orca port key prior to release."
+    },
+    "color.v5.latest-count": {
+      "state": "out-of-scope",
+      "surface": "outside-terminal",
+      "reason": "color.v5.latest-count: accepted 5.0 colour role not mapped to an Orca port key prior to release."
+    },
+    "color.v5.media-scrim": {
+      "state": "out-of-scope",
+      "surface": "outside-terminal",
+      "reason": "color.v5.media-scrim: accepted 5.0 colour role not mapped to an Orca port key prior to release."
+    },
     "color.v5.data-rule": {
       "state": "out-of-scope",
       "surface": "outside-terminal",
@@ -2486,6 +2501,11 @@
       "state": "out-of-scope",
       "surface": "outside-terminal",
       "reason": "color.v5.explorer-selected-border: accepted 5.0 colour role not mapped to an Orca port key prior to release."
+    },
+    "color.v5.optical-white": {
+      "state": "out-of-scope",
+      "surface": "outside-terminal",
+      "reason": "color.v5.optical-white: accepted 5.0 colour role not mapped to an Orca port key prior to release."
     },
     "color.v5.sky": {
       "state": "out-of-scope",
