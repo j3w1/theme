@@ -80,6 +80,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3TagInput: 20 * 1024, // measured 18186 B (+10 % = 20005 B, next KiB; composes J3Chip, J3Match, J3Icon, J3ScrollArea and usePopup)
   J3InlineEdit: 14 * 1024, // measured 12912 B (+10 % = 14204 B, next KiB; composes J3TextField, J3Button, J3Chip and J3Tooltip)
   J3DatePicker: 28 * 1024, // measured 25745 B in hosted clean-install-proof (+10 % = 28320 B, next KiB; composes J3TextField, J3Popover, J3Button, and optional J3TimePicker)
+  J3ColorField: 28 * 1024, // measured 25510 B in hosted clean-install-proof (+10 % = 28061 B, next KiB; composes J3TextField, J3Popover, J3Button, J3Range, J3Tooltip and J3Icon)
   // C2 components (C2 coordinator).
   J3Text: 3 * 1024, // measured 2556 B
   J3RelativeTime: 6 * 1024, // measured 4838 B
@@ -574,6 +575,7 @@ export default defineConfig({
       <J3InlineEdit label="Name" model-value="Release" origin="Agent guess" :max-length="24" required @update:model-value="(value: string) => value.length" @save="(value: string) => value.length" @cancel="() => undefined" />
       <J3Field label="Branch"><J3InlineEdit model-value="main" :editing="false" @update:editing="(editing: boolean) => editing" /></J3Field>
       <J3DatePicker model-value="2026-12-12" label="Release date" min="2026-12-01" max="2026-12-31" time="08:30" @update:model-value="(value: string) => value" @update:time="(value: string) => value" @validity="(valid: boolean) => !valid" />
+      <J3ColorField model-value="#f73f35" label="Series colour" :opacity="false" :swatches-only="false" @update:model-value="(value: string | undefined) => value?.length ?? 0" />
       <!-- C2 components (C2 coordinator). -->
       <J3Text kind="h2" tone="bright" text="Shipment 4471" />
       <J3Text kind="small" tone="waiting" :text="-1280.5" truncate lang="en" :selectable="false" />
@@ -713,6 +715,7 @@ import type { J3MultiselectProps } from "@j3w1/ui";
 import type { J3TagInputEvents, J3TagInputMethods, J3TagInputProps } from "@j3w1/ui";
 import type { J3InlineEditEvents, J3InlineEditMethods, J3InlineEditProps } from "@j3w1/ui";
 import type { J3DatePickerEvents, J3DatePickerMethods, J3DatePickerProps } from "@j3w1/ui";
+import type { J3ColorFieldEvents, J3ColorFieldMethods, J3ColorFieldProps } from "@j3w1/ui";
 // C2 components: one import type statement each (C2 coordinator).
 import type { J3TextKind, J3TextProps, J3TextTone } from "@j3w1/ui";
 import type { J3RelativeTimeProps } from "@j3w1/ui";
@@ -908,6 +911,11 @@ export const datePickerFocus: J3DatePickerMethods["focus"] = () => undefined;
 export const datePickerEvents: J3DatePickerEvents["validity"] = [true];
 // @ts-expect-error J3DatePicker modelValue is an ISO date string.
 export const badDatePickerModel: J3DatePickerProps = { modelValue: 20261212 };
+export const colorFieldProps: J3ColorFieldProps = { modelValue: "#f73f35", label: "Series colour", placeholder: "#rrggbb", colors: ["#f73f35", "#000000"], opacity: true, swatchesOnly: false, names: { "#f73f35": "Red" }, disabled: false, readonly: false, required: false, error: "" };
+export type ColorFieldCheck = [J3ColorFieldEvents, J3ColorFieldMethods];
+export const colorFieldUpdateUnset: J3ColorFieldEvents["update:modelValue"] = [undefined];
+// @ts-expect-error J3ColorField's v-model is a hex string.
+export const colorFieldNumber: J3ColorFieldProps = { modelValue: 0xff0000 };
 // C2 components: props checks (C2 coordinator).
 export const textKind: J3TextKind = "small";
 export const textTone: J3TextTone = "violet";
