@@ -93,6 +93,8 @@ Reuse shipped components, layouts, sidebars and tokens as they are. Extend only 
 - [J3JsonViewer](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3jsonviewer.md)
 - [J3Diagnostics](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3diagnostics.md)
 - [J3ExampleFrame](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3exampleframe.md)
+- [J3SkipLink](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3skiplink.md)
+- [J3Breadcrumbs](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3breadcrumbs.md)
 
 ## Data
 

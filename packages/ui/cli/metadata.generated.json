@@ -46,6 +46,11 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3Breadcrumbs",
+      "id": "j3breadcrumbs",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3Button",
       "id": "j3button",
       "import": "@j3w1/ui"
@@ -273,6 +278,11 @@
     {
       "name": "J3Skeleton",
       "id": "j3skeleton",
+      "import": "@j3w1/ui"
+    },
+    {
+      "name": "J3SkipLink",
+      "id": "j3skiplink",
       "import": "@j3w1/ui"
     },
     {
@@ -1399,6 +1409,17 @@
     "j3-board-task-label",
     "j3-board-title",
     "j3-bottom-tabs",
+    "j3-breadcrumbs",
+    "j3-breadcrumbs-current",
+    "j3-breadcrumbs-item",
+    "j3-breadcrumbs-link",
+    "j3-breadcrumbs-link--external",
+    "j3-breadcrumbs-list",
+    "j3-breadcrumbs-out",
+    "j3-breadcrumbs-parent",
+    "j3-breadcrumbs-parent-item",
+    "j3-breadcrumbs-separator",
+    "j3-breadcrumbs-sr-only",
     "j3-button",
     "j3-button--busy",
     "j3-button--danger",
@@ -1888,6 +1909,11 @@
     "j3-skeleton-avatar",
     "j3-skeleton-line",
     "j3-skeleton-lines",
+    "j3-skip-link",
+    "j3-skip-link--external",
+    "j3-skip-link--plain",
+    "j3-skip-link-out",
+    "j3-skip-link-sr-only",
     "j3-sl-dl",
     "j3-sl-k",
     "j3-sl-row",
