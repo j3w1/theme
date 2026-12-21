@@ -220,7 +220,7 @@ interface PendingReset {
   timer: ReturnType<typeof setTimeout> | null;
   patternModified: boolean;
   savedPattern: string | null;
-  winCleanup: (() => void) | null;
+  bubbleCleanups: (() => void)[];
 }
 
 const HAS_V_FLAG = (() => {
@@ -268,7 +268,7 @@ function clearPendingReset(): void {
   if (!pending) return;
   pendingReset = null;
   if (pending.timer !== null) clearTimeout(pending.timer);
-  pending.winCleanup?.();
+  for (const cleanup of pending.bubbleCleanups) cleanup();
 }
 
 function flushPendingReset(options?: { preserveInputValue?: boolean }): boolean {
@@ -351,6 +351,11 @@ function onFormResetCapture(event: Event): void {
     clearPendingReset();
     syncNativeValidity();
   }
+  if (event.defaultPrevented) {
+    if (inputEl.value !== displayedValue.value) inputEl.value = displayedValue.value;
+    syncNativeValidity();
+    return;
+  }
   const targetIso = effectiveIso.value;
   const resetText = editing.value ? targetIso : formatShort(targetIso);
   const curValue = inputEl.value;
@@ -378,8 +383,37 @@ function onFormResetCapture(event: Event): void {
       patternModified = true;
     }
   }
+  const bubbleCleanups: (() => void)[] = [];
   const timer = setTimeout(() => flushPendingResetIfFinished(event), 0);
-  pendingReset = { event, timer, patternModified, savedPattern, winCleanup: null };
+  const pending: PendingReset = { event, timer, patternModified, savedPattern, bubbleCleanups };
+  pendingReset = pending;
+  // Register tail bubble listeners dynamically during capture so they execute after any pre- or
+  // post-mount form/document/window cancellation listeners (including stopPropagation on form/doc).
+  const onTailCancelCheck = (ev: Event) => {
+    if (pendingReset?.event !== ev) return;
+    if (ev.defaultPrevented) {
+      flushPendingReset();
+      return;
+    }
+    if (ev.currentTarget === submitTarget) {
+      const win = rootEl.value?.ownerDocument?.defaultView ?? null;
+      if (win && submitTarget === rootEl.value?.ownerDocument) {
+        const onWinBubble = (winEv: Event) => {
+          if (pendingReset?.event === winEv && winEv.defaultPrevented) {
+            flushPendingReset();
+          }
+        };
+        win.addEventListener("reset", onWinBubble, { once: true });
+        pending.bubbleCleanups.push(() => win.removeEventListener("reset", onWinBubble));
+      }
+    }
+  };
+  form.addEventListener("reset", onTailCancelCheck, { once: true });
+  bubbleCleanups.push(() => form.removeEventListener("reset", onTailCancelCheck));
+  if (submitTarget && submitTarget !== form) {
+    submitTarget.addEventListener("reset", onTailCancelCheck, { once: true });
+    bubbleCleanups.push(() => submitTarget?.removeEventListener("reset", onTailCancelCheck));
+  }
   if (!resetMicrotaskQueued) {
     resetMicrotaskQueued = true;
     queueMicrotask(() => {
@@ -394,19 +428,6 @@ function onFormResetBubble(event: Event): void {
   if (pendingReset?.event !== event) return;
   if (event.defaultPrevented) {
     flushPendingReset();
-    return;
-  }
-  if (event.currentTarget === submitTarget && !pendingReset.winCleanup) {
-    const win = rootEl.value?.ownerDocument?.defaultView ?? null;
-    if (win && win !== submitTarget) {
-      const onWinBubble = (ev: Event) => {
-        if (pendingReset?.event === ev && ev.defaultPrevented) {
-          flushPendingReset();
-        }
-      };
-      win.addEventListener("reset", onWinBubble, { once: true });
-      pendingReset.winCleanup = () => win.removeEventListener("reset", onWinBubble);
-    }
   }
 }
 

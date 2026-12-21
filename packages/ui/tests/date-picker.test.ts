@@ -1613,6 +1613,35 @@ it("preserves caller pattern and INVALID_MESSAGE synchronously on form and late 
     expect(patEl.validity.customError).toBe(true);
     expect(patEl.validationMessage).toBe("Enter a valid date within range.");
 
+    // Window capture cancel, post-mount form stopPropagation+preventDefault, and document-installed dynamic window cancel also restore synchronously
+    window.addEventListener("reset", lateWindowCancel, true);
+    patForm.reset();
+    window.removeEventListener("reset", lateWindowCancel, true);
+    expect(patEl.getAttribute("pattern")).toBe("[0-9\\-]+");
+    expect(patEl.validity.customError).toBe(true);
+    expect(patEl.validationMessage).toBe("Enter a valid date within range.");
+
+    const formStopCancel = (e: Event) => {
+      e.preventDefault();
+      e.stopPropagation();
+    };
+    patForm.addEventListener("reset", formStopCancel);
+    patForm.reset();
+    patForm.removeEventListener("reset", formStopCancel);
+    expect(patEl.getAttribute("pattern")).toBe("[0-9\\-]+");
+    expect(patEl.validity.customError).toBe(true);
+    expect(patEl.validationMessage).toBe("Enter a valid date within range.");
+
+    const docInstallWinCancel = () => {
+      window.addEventListener("reset", lateWindowCancel, { once: true });
+    };
+    document.addEventListener("reset", docInstallWinCancel);
+    patForm.reset();
+    document.removeEventListener("reset", docInstallWinCancel);
+    expect(patEl.getAttribute("pattern")).toBe("[0-9\\-]+");
+    expect(patEl.validity.customError).toBe(true);
+    expect(patEl.validationMessage).toBe("Enter a valid date within range.");
+
     // Accepted reset preserves caller pattern after settlement
     patForm.reset();
     await nextTick();
