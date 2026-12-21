@@ -200,7 +200,7 @@ export interface J3DataTableMethods {
 }
 
 /** Geometry defaults for A57 table-row windowing on J3DataTable; none of these is a colour. */
-export const DATA_TABLE_WINDOW = Object.freeze({
+export const DATA_TABLE_WINDOW = {
   /** Analyst A57: row windowing activates strictly above 200 displayed rows when `virtual` is unset. */
   threshold: 200,
   /** Default estimated body row height in pixels before DOM measurement (plain row: 18 px line + 12 px padding). */
@@ -213,7 +213,7 @@ export const DATA_TABLE_WINDOW = Object.freeze({
   viewport: 360,
   /** Tables with at least this many displayed rows use zebra stripes; shorter tables use hairline dividers. */
   zebraFrom: 6,
-});
+} as const;
 
 export interface DataTableWindowInput {
   count: number;
