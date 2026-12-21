@@ -8,6 +8,7 @@ import {
   provide,
   ref,
   toRaw,
+  useSlots,
   useTemplateRef,
   watch,
   type ComponentPublicInstance,
@@ -29,6 +30,7 @@ import {
   MESSAGE_GROUP_GAP_DELTA,
   MESSAGE_LIST_ITEM_KEY,
   MESSAGE_LIST_ZOOM_BRIDGE,
+  MESSAGE_MEDIA_SENDER_GAP,
   MESSAGE_ROW_ESTIMATE,
   MESSAGE_SENDER_HEADER_ESTIMATE,
   MESSAGE_UNREAD_ESTIMATE,
@@ -58,6 +60,8 @@ export type {
 const props = withDefaults(defineProps<J3MessageListProps>(), messageListDefaults);
 const emit = defineEmits<J3MessageListEvents>();
 defineSlots<J3MessageListSlots>();
+const slots = useSlots();
+const hasCustomMessageSlot = () => Boolean(slots.message);
 const config = useJ3Config();
 const instance = getCurrentInstance();
 const zoomTracker = createZoomListenerTracker();
@@ -86,7 +90,10 @@ interface MeasuredRow {
   showUnread: boolean;
   grouped: boolean;
   hasSenderHeader: boolean;
-  senderHeader: number;
+  /** Measured sender-header contribution (header + card gap); 0 = confirmed absent, null = never measured ungrouped (a12.3, a12.4). */
+  senderHeader: number | null;
+  usesBuiltInBubble: boolean;
+  hasMediaCardGap: boolean;
 }
 const MESSAGE_BASE_SLOT_ESTIMATE =
   MESSAGE_ROW_ESTIMATE - MESSAGE_GROUP_GAP_DELTA - MESSAGE_SENDER_HEADER_ESTIMATE;
@@ -95,6 +102,7 @@ const dirtyRowKeys = new Set<string>();
 let lastMeasuredDayHeight = MESSAGE_DAY_ESTIMATE;
 let lastMeasuredUnreadHeight = MESSAGE_UNREAD_ESTIMATE;
 let lastMeasuredSenderHeaderHeight = MESSAGE_SENDER_HEADER_ESTIMATE;
+let measuredCustomSenderHeader = false;
 let pendingChromeAnchor: { rowKey: string; oldTop: number } | null = null;
 
 type RowPart = "day" | "unread" | "slot";
@@ -123,7 +131,7 @@ let currentAnchor: ViewportAnchor | null = null;
 let restoringAnchor = false;
 let restoreSeq = 0;
 let programmaticScrollTop: number | null = null;
-let pendingSavedAnchor: MessageScrollAnchor | null = null;
+let pendingSavedAnchor: { key: string; anchor: MessageScrollAnchor } | null = null;
 let savingAnchorMemory = false;
 let handlingKeyChange = false;
 
@@ -151,6 +159,35 @@ const activeScrollKey = useAreaKey(
     }
     if (viewportEl) restoreInitialScroll();
   },
+);
+
+// a12.2: invalidate any pending saved anchor immediately whenever scrollKey changes, is removed, or is not acquired.
+watch(
+  () => props.scrollKey ?? "",
+  () => {
+    const hadPending = pendingSavedAnchor !== null;
+    pendingSavedAnchor = null;
+    restoreSeq += 1;
+    restoringAnchor = false;
+    if (hadPending) {
+      below.value = viewportEl
+        ? viewportEl.scrollHeight - viewportEl.scrollTop - viewportEl.clientHeight > 40
+        : false;
+      currentAnchor = null;
+    }
+    void nextTick(() => {
+      if (!activeScrollKey()) {
+        pendingSavedAnchor = null;
+        handlingKeyChange = true;
+        try {
+          anchorMemory.read();
+        } finally {
+          handlingKeyChange = false;
+        }
+      }
+    });
+  },
+  { flush: "sync" },
 );
 
 const anchorMemory = useMessageAnchorMemory(
@@ -201,6 +238,7 @@ interface MessageRow {
   position: J3MessagePosition;
   grouped: boolean;
   hasSenderHeader: boolean;
+  hasMedia: boolean;
   showDay: boolean;
   showUnread: boolean;
   activeDay: string | undefined;
@@ -224,6 +262,7 @@ const rows = computed<MessageRow[]>(() => {
       position,
       grouped: prev,
       hasSenderHeader: Boolean(!item.system && !item.own && item.sender && !prev),
+      hasMedia: Boolean(item.images?.length || item.media?.length || item.image),
       showDay,
       showUnread: item.id != null && item.id === props.unread,
       activeDay: currentDay,
@@ -240,11 +279,34 @@ const effectiveViewportHeight = computed(() => {
   return props.height && props.height > 0 ? props.height : 360;
 });
 
-function estimateSlotHeight(row: MessageRow, senderHeaderEstimate = lastMeasuredSenderHeaderHeight): number {
+function defaultSenderContribution(
+  row: MessageRow,
+  senderHeaderEstimate = lastMeasuredSenderHeaderHeight,
+  customSenderObserved = measuredCustomSenderHeader,
+): number {
+  if (!row.hasSenderHeader) return 0;
+  if (hasCustomMessageSlot() && !customSenderObserved) return 0;
+  return senderHeaderEstimate + (!hasCustomMessageSlot() && row.hasMedia ? MESSAGE_MEDIA_SENDER_GAP : 0);
+}
+
+function resolveCachedSenderContribution(row: MessageRow, cached: MeasuredRow): number {
+  if (cached.senderHeader !== null) return cached.senderHeader;
+  if (!cached.usesBuiltInBubble) return 0;
+  if (hasCustomMessageSlot() && !measuredCustomSenderHeader) return 0;
+  return (
+    lastMeasuredSenderHeaderHeight + (cached.hasMediaCardGap || row.hasMedia ? MESSAGE_MEDIA_SENDER_GAP : 0)
+  );
+}
+
+function estimateSlotHeight(
+  row: MessageRow,
+  senderHeaderEstimate = lastMeasuredSenderHeaderHeight,
+  customSenderObserved = measuredCustomSenderHeader,
+): number {
   return (
     MESSAGE_BASE_SLOT_ESTIMATE +
     (!row.grouped ? MESSAGE_GROUP_GAP_DELTA : 0) +
-    (row.hasSenderHeader ? senderHeaderEstimate : 0)
+    defaultSenderContribution(row, senderHeaderEstimate, customSenderObserved)
   );
 }
 
@@ -411,6 +473,7 @@ function syncMountedRowHeights(targetKeys?: Iterable<string>, entryHeights?: Map
   const prevDayEstimate = lastMeasuredDayHeight;
   const prevUnreadEstimate = lastMeasuredUnreadHeight;
   const prevSenderHeaderEstimate = lastMeasuredSenderHeaderHeight;
+  const prevCustomSenderObserved = measuredCustomSenderHeader;
   const rowByKey = new Map<string, MessageRow>();
   const keySet = new Set<string>(targetKeys ?? rowElements.keys());
   for (const rk of dirtyRowKeys) keySet.add(rk);
@@ -434,11 +497,25 @@ function syncMountedRowHeights(targetKeys?: Iterable<string>, entryHeights?: Map
       const unreadMeasured =
         row.showUnread && parts.unread ? outerHeight(parts.unread, entryHeights?.get(parts.unread) ?? 0) : 0;
       const slotMeasured = parts.slot ? outerHeight(parts.slot, entryHeights?.get(parts.slot) ?? 0) : 0;
-      const senderEl =
-        row.hasSenderHeader && parts.slot
-          ? parts.slot.querySelector<HTMLElement>(".j3-message-bubble-sender")
-          : null;
-      const senderMeasured = senderEl ? outerHeight(senderEl) : 0;
+      const customSlot = hasCustomMessageSlot();
+      const bubbleEl = parts.slot?.querySelector<HTMLElement>('[data-j3-cmp="J3MessageBubble"]') ?? null;
+      const senderEl = parts.slot?.querySelector<HTMLElement>(".j3-message-bubble-sender") ?? null;
+      const usesBuiltInBubble = !customSlot || Boolean(bubbleEl) || Boolean(senderEl);
+      const cardEl =
+        senderEl?.parentElement ?? bubbleEl?.querySelector<HTMLElement>(".j3-message-bubble-card") ?? null;
+      const isSquareCard = Boolean(cardEl?.classList.contains("j3-message-bubble-card--square"));
+      const hasMediaCardGap = usesBuiltInBubble && (isSquareCard || row.hasMedia);
+      let senderElHeight = 0;
+      let measuredCardGap = 0;
+      if (row.hasSenderHeader && senderEl) {
+        senderElHeight = outerHeight(senderEl);
+        const rawRowGap = cardEl ? parseFloat(getComputedStyle(cardEl).rowGap) : NaN;
+        measuredCardGap = Number.isFinite(rawRowGap)
+          ? rawRowGap
+          : hasMediaCardGap
+            ? MESSAGE_MEDIA_SENDER_GAP
+            : 0;
+      }
       if (dayMeasured > 0 && Math.abs(dayMeasured - lastMeasuredDayHeight) >= 0.5) {
         lastMeasuredDayHeight = dayMeasured;
         changed = true;
@@ -447,9 +524,15 @@ function syncMountedRowHeights(targetKeys?: Iterable<string>, entryHeights?: Map
         lastMeasuredUnreadHeight = unreadMeasured;
         changed = true;
       }
-      if (senderMeasured > 0 && Math.abs(senderMeasured - lastMeasuredSenderHeaderHeight) >= 0.5) {
-        lastMeasuredSenderHeaderHeight = senderMeasured;
-        changed = true;
+      if (senderElHeight > 0) {
+        if (customSlot && !measuredCustomSenderHeader) {
+          measuredCustomSenderHeader = true;
+          changed = true;
+        }
+        if (Math.abs(senderElHeight - lastMeasuredSenderHeaderHeight) >= 0.5) {
+          lastMeasuredSenderHeaderHeight = senderElHeight;
+          changed = true;
+        }
       }
       if (!(slotMeasured > 0 || dayMeasured > 0 || unreadMeasured > 0)) {
         if (cached && hasStaleChrome(row, cached)) {
@@ -458,9 +541,28 @@ function syncMountedRowHeights(targetKeys?: Iterable<string>, entryHeights?: Map
         }
         continue;
       }
-      const senderHeaderH =
-        senderMeasured > 0 ? senderMeasured : cached?.senderHeader && cached.senderHeader > 0 ? cached.senderHeader : 0;
-      const effectiveSenderHeader = senderHeaderH > 0 ? senderHeaderH : lastMeasuredSenderHeaderHeight;
+      let senderHeaderH: number | null;
+      if (row.hasSenderHeader && parts.slot) {
+        if (senderEl) {
+          if (senderElHeight > 0) {
+            senderHeaderH = senderElHeight + measuredCardGap;
+          } else if (customSlot) {
+            senderHeaderH = cached?.senderHeader != null && cached.senderHeader > 0 ? cached.senderHeader : 0;
+          } else {
+            senderHeaderH = cached?.senderHeader != null && cached.senderHeader > 0 ? cached.senderHeader : null;
+          }
+        } else {
+          // a12.3: measured while ungrouped and confirmed absent (distinct from null = unmeasured).
+          senderHeaderH = 0;
+        }
+      } else if (!usesBuiltInBubble) {
+        senderHeaderH = 0;
+      } else {
+        senderHeaderH = cached?.senderHeader ?? null;
+      }
+      const effectiveSenderHeader = cached
+        ? resolveCachedSenderContribution(row, cached)
+        : senderHeaderH ?? defaultSenderContribution(row);
       const fallbackSlot =
         cached?.slot && cached.slot > 0
           ? Math.max(
@@ -493,7 +595,7 @@ function syncMountedRowHeights(targetKeys?: Iterable<string>, entryHeights?: Map
       if (!(sum > 0)) continue;
       const prev =
         cached?.total ??
-        (estimateSlotHeight(row, prevSenderHeaderEstimate) +
+        (estimateSlotHeight(row, prevSenderHeaderEstimate, prevCustomSenderObserved) +
           (row.showDay ? prevDayEstimate : 0) +
           (row.showUnread ? prevUnreadEstimate : 0));
       const chromeStale = Boolean(cached && hasStaleChrome(row, cached));
@@ -509,6 +611,8 @@ function syncMountedRowHeights(targetKeys?: Iterable<string>, entryHeights?: Map
             grouped: row.grouped,
             hasSenderHeader: row.hasSenderHeader,
             senderHeader: senderHeaderH,
+            usesBuiltInBubble,
+            hasMediaCardGap,
           });
           if (sum !== prev) changed = true;
         } else if (
@@ -516,7 +620,9 @@ function syncMountedRowHeights(targetKeys?: Iterable<string>, entryHeights?: Map
           cached.slot !== slotH ||
           cached.day !== dayH ||
           cached.unread !== unreadH ||
-          cached.senderHeader !== senderHeaderH
+          cached.senderHeader !== senderHeaderH ||
+          cached.usesBuiltInBubble !== usesBuiltInBubble ||
+          cached.hasMediaCardGap !== hasMediaCardGap
         ) {
           // a10.5: refresh stored part heights even when opposing deltas cancel within the 0.5 px total threshold.
           measuredHeights.set(rowKey, {
@@ -529,6 +635,8 @@ function syncMountedRowHeights(targetKeys?: Iterable<string>, entryHeights?: Map
             grouped: row.grouped,
             hasSenderHeader: row.hasSenderHeader,
             senderHeader: senderHeaderH,
+            usesBuiltInBubble,
+            hasMediaCardGap,
           });
         }
         continue;
@@ -543,6 +651,8 @@ function syncMountedRowHeights(targetKeys?: Iterable<string>, entryHeights?: Map
         grouped: row.grouped,
         hasSenderHeader: row.hasSenderHeader,
         senderHeader: senderHeaderH,
+        usesBuiltInBubble,
+        hasMediaCardGap,
       });
       changed = true;
     } else if (cached && hasStaleChrome(row, cached)) {
@@ -550,14 +660,15 @@ function syncMountedRowHeights(targetKeys?: Iterable<string>, entryHeights?: Map
       const unreadH = row.showUnread ? (cached.unread > 0 ? cached.unread : lastMeasuredUnreadHeight) : 0;
       const groupDelta =
         cached.grouped === row.grouped ? 0 : row.grouped ? -MESSAGE_GROUP_GAP_DELTA : MESSAGE_GROUP_GAP_DELTA;
-      const effectiveSenderHeader = cached.senderHeader > 0 ? cached.senderHeader : lastMeasuredSenderHeaderHeight;
+      const effectiveSenderHeader = resolveCachedSenderContribution(row, cached);
       const headerDelta =
         cached.hasSenderHeader === row.hasSenderHeader
           ? 0
           : row.hasSenderHeader
             ? effectiveSenderHeader
             : -effectiveSenderHeader;
-      const baseSlot = cached.slot > 0 ? cached.slot : estimateSlotHeight(row, prevSenderHeaderEstimate);
+      const baseSlot =
+        cached.slot > 0 ? cached.slot : estimateSlotHeight(row, prevSenderHeaderEstimate, prevCustomSenderObserved);
       const slotH = Math.max(1, baseSlot + groupDelta + headerDelta);
       const sum = dayH + unreadH + slotH;
       const prev = cached.total;
@@ -571,6 +682,8 @@ function syncMountedRowHeights(targetKeys?: Iterable<string>, entryHeights?: Map
         grouped: row.grouped,
         hasSenderHeader: row.hasSenderHeader,
         senderHeader: headerDelta !== 0 ? effectiveSenderHeader : cached.senderHeader,
+        usesBuiltInBubble: cached.usesBuiltInBubble,
+        hasMediaCardGap: cached.hasMediaCardGap,
       });
       if (sum !== prev) {
         changed = true;
@@ -825,9 +938,14 @@ function isSavedAnchorResolved(saved: MessageScrollAnchor, list: readonly Messag
 
 function applySavedAnchor(saved: MessageScrollAnchor, deferEndToNextTick = false): void {
   if (!viewportEl) return;
+  const key = activeScrollKey();
+  if (!key || key !== (props.scrollKey ?? "")) {
+    pendingSavedAnchor = null;
+    return;
+  }
   const list = rows.value;
   if (!list.length) {
-    pendingSavedAnchor = { ...saved };
+    pendingSavedAnchor = { key, anchor: { ...saved } };
     below.value = saved.below;
     return;
   }
@@ -840,7 +958,7 @@ function applySavedAnchor(saved: MessageScrollAnchor, deferEndToNextTick = false
   }
   below.value = true;
   const resolved = isSavedAnchorResolved(saved, list);
-  pendingSavedAnchor = resolved ? null : { ...saved };
+  pendingSavedAnchor = resolved ? null : { key, anchor: { ...saved } };
   restoreAnchor(
     { rowKey: saved.rowKey, index: saved.index, offsetInRow: saved.offsetInRow },
     4,
@@ -1074,10 +1192,15 @@ watch(
     previousRows = nextRows;
     wasWindowed = nowWindowed;
 
-    // a8.2, a10.2: keep retrying a pending saved anchor across incremental initial chunks until resolved, user scrolls, or scrollKey changes.
+    // a8.2, a10.2, a12.2: keep retrying a pending saved anchor across incremental initial chunks until resolved, user scrolls, or scrollKey changes/releases.
     if (pendingSavedAnchor && nextRows.length > 0 && orderChanged) {
-      applySavedAnchor(pendingSavedAnchor, true);
-      return;
+      const currentKey = activeScrollKey();
+      if (!currentKey || currentKey !== pendingSavedAnchor.key || currentKey !== (props.scrollKey ?? "")) {
+        pendingSavedAnchor = null;
+      } else {
+        applySavedAnchor(pendingSavedAnchor.anchor, true);
+        return;
+      }
     }
 
     // a4.1, a6.2: preserve viewport anchor across prepends, insertions, deletions, and <=200 <-> >200 transitions while scrolled up.
@@ -1089,7 +1212,9 @@ watch(
         void nextTick(() => measureVisibleRows());
       }
     } else if (!below.value && lengthChanged) {
-      void nextTick(() => scrollToEnd(false));
+      void nextTick(() => {
+        if (!below.value && !restoringAnchor) scrollToEnd(false);
+      });
     } else if (chromeChanged && nowWindowed) {
       void nextTick(() => measureVisibleRows());
     }
@@ -1135,7 +1260,8 @@ function hasZoomListener(): boolean {
 
 function forwardBubbleZoom(item: J3MessageItem): (src: string) => void {
   const handler = (src: string) => {
-    if (zoomTracker.consume(instance?.vnode.props)) emit("zoom", item, src);
+    zoomTracker.consume(instance?.vnode.props);
+    emit("zoom", item, src);
   };
   (handler as ((src: string) => void) & { [MESSAGE_LIST_ZOOM_BRIDGE]?: () => boolean })[MESSAGE_LIST_ZOOM_BRIDGE] =
     hasZoomListener;

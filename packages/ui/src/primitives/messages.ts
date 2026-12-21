@@ -18,23 +18,6 @@ function hasListenerValue(listener: unknown): boolean {
   return false;
 }
 
-function sameListenerRef(a: unknown, b: unknown): boolean {
-  if (a === b) return true;
-  if (Array.isArray(a) && Array.isArray(b) && a.length === b.length) {
-    for (let i = 0; i < a.length; i += 1) {
-      if (a[i] !== b[i]) return false;
-    }
-    return true;
-  }
-  return false;
-}
-
-/** Whether vnodeProps has an active consumer zoom listener (evaluating bridged J3MessageList listeners live at click time, a8.5). */
-export function hasActiveZoomListener(vnodeProps: Record<string, unknown> | null | undefined): boolean {
-  if (!vnodeProps) return false;
-  return hasListenerValue(vnodeProps.onZoom) || hasListenerValue(vnodeProps.onZoomOnce);
-}
-
 export interface ZoomListenerTracker {
   /** Whether an unspent external zoom listener is active on vnodeProps (does not consume onZoomOnce). */
   hasActive(vnodeProps: Record<string, unknown> | null | undefined): boolean;
@@ -43,41 +26,24 @@ export interface ZoomListenerTracker {
 }
 
 /**
- * Per-instance zoom listener tracker so spent Vue `.once` listeners (`onZoomOnce`, retained on `vnode.props`
- * after first emit) stop suppressing the built-in viewer on subsequent clicks (a10.4).
+ * Per-instance zoom listener tracker matching Vue's instance.emitted["zoom.once"] semantics:
+ * once `onZoomOnce` fires on an instance it stays consumed for the lifetime of that instance even
+ * if the callback prop reference is replaced on re-render (a10.4, a12.1).
  */
 export function createZoomListenerTracker(): ZoomListenerTracker {
-  let consumedOnceRef: unknown = undefined;
-
-  function syncOnceRef(onceProp: unknown): void {
-    if (consumedOnceRef !== undefined && !sameListenerRef(onceProp, consumedOnceRef)) {
-      consumedOnceRef = undefined;
-    }
-  }
+  let onceConsumed = false;
 
   function hasActive(vnodeProps: Record<string, unknown> | null | undefined): boolean {
-    if (!vnodeProps) {
-      consumedOnceRef = undefined;
-      return false;
-    }
-    const onceProp = vnodeProps.onZoomOnce;
-    syncOnceRef(onceProp);
+    if (!vnodeProps) return false;
     if (hasListenerValue(vnodeProps.onZoom)) return true;
-    return !sameListenerRef(onceProp, consumedOnceRef) && hasListenerValue(onceProp);
+    return !onceConsumed && hasListenerValue(vnodeProps.onZoomOnce);
   }
 
   function consume(vnodeProps: Record<string, unknown> | null | undefined): boolean {
-    if (!vnodeProps) {
-      consumedOnceRef = undefined;
-      return false;
-    }
-    const onceProp = vnodeProps.onZoomOnce;
-    syncOnceRef(onceProp);
+    if (!vnodeProps) return false;
     const regularActive = hasListenerValue(vnodeProps.onZoom);
-    const onceActive = !sameListenerRef(onceProp, consumedOnceRef) && hasListenerValue(onceProp);
-    if (onceActive) {
-      consumedOnceRef = Array.isArray(onceProp) ? [...onceProp] : onceProp;
-    }
+    const onceActive = !onceConsumed && hasListenerValue(vnodeProps.onZoomOnce);
+    if (onceActive) onceConsumed = true;
     return regularActive || onceActive;
   }
 
@@ -145,6 +111,8 @@ export const MESSAGE_UNREAD_ESTIMATE = 34;
 export const MESSAGE_GROUP_GAP_DELTA = 6;
 /** Estimated height of the incoming bubble sender header (.j3-message-bubble-sender, 18px line-height) (a10.3). */
 export const MESSAGE_SENDER_HEADER_ESTIMATE = 18;
+/** Grid gap beneath .j3-message-bubble-sender inside a square/media bubble card (j3messagebubble.css:57-76) (a12.4). */
+export const MESSAGE_MEDIA_SENDER_GAP = 4;
 
 export interface MessageWindow {
   start: number;

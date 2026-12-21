@@ -109,10 +109,9 @@ function onKeydown(event: KeyboardEvent): void {
 
 function openZoom(src: string, event: MouseEvent): void {
   const handled = zoomTracker.consume(instance?.vnode.props);
-  if (handled) {
-    emit("zoom", src);
-    return;
-  }
+  // Keep zoom observable on both paths without double-firing a spent onZoomOnce (a12.1, a12.5).
+  emit("zoom", src);
+  if (handled) return;
   // One viewer only (v1.38 chat-i6.js:80): open the built-in viewer only when no parent listens to zoom.
   zoomReturnFocus = event.currentTarget instanceof HTMLElement ? event.currentTarget : null;
   zoomedSrc.value = src;
