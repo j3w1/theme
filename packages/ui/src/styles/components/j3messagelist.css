@@ -1,0 +1,275 @@
+/* J3MessageList (C4 row 2): scrollable chronological thread with sticky day pills, unread divider,
+   sender grouping, three-dot typing indicator, and jump-to-latest control with unread count badge. */
+@layer j3.components {
+  @keyframes j3-message-list-typing {
+    0%, 80%, 100% { opacity: 0.35; }
+    40% { opacity: 1; }
+  }
+  .j3-message-list {
+    position: relative;
+    min-width: 0;
+    max-width: 100%;
+    padding: 0 0 var(--v5-size-space-6) 0;
+    color: var(--color-v5-text);
+    font-family: var(--v5-type-mono);
+    font-size: var(--v5-type-font-reading);
+    font-weight: 400;
+    line-height: calc(1.384615rem * 0.8125);
+  }
+  .j3-message-list > .j3-message-list-thread > .j3-scroll-area-viewport {
+    height: auto;
+    max-height: var(--_j3-thread-limit, 360px);
+    box-sizing: border-box;
+    padding-inline-end: var(--v5-size-gutter);
+    overflow-x: hidden;
+  }
+  .j3-message-list--windowed > .j3-message-list-thread > .j3-scroll-area-viewport {
+    overflow-anchor: none;
+  }
+  .j3-message-list--windowed .j3-message-list-items {
+    position: relative;
+  }
+  .j3-message-list .j3-message-list-slot--pinned {
+    position: absolute;
+    inset-inline: 0;
+    margin-top: 0;
+  }
+  .j3-message-list .j3-message-list-log:focus:not(:focus-visible) {
+    outline: none;
+  }
+  .j3-message-list .j3-message-list-log:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: -1px;
+  }
+  .j3-message-list .j3-message-list-spacer {
+    flex: none;
+    pointer-events: none;
+  }
+  .j3-message-list > .j3-message-list-thread > .j3-scroll-area-viewport > .j3-scroll-area-content {
+    min-width: 0;
+    max-width: 100%;
+    padding: var(--v5-size-space-4) 5px var(--v5-size-space-8) var(--v5-size-space-6);
+  }
+  @media (pointer: fine) and (forced-colors: none) {
+    .j3-message-list > .j3-message-list-thread:has(> .j3-scroll-area-gutter:not(.j3-scroll-area-gutter--across)) > .j3-scroll-area-viewport > .j3-scroll-area-content {
+      padding-inline-end: var(--v5-size-gutter);
+    }
+  }
+  .j3-message-list .j3-message-list-items {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+  .j3-message-list .j3-message-list-slot {
+    padding: 0;
+    margin: var(--v5-size-space-8) 0 0;
+    min-width: 0;
+  }
+  .j3-message-list .j3-message-list-slot--grouped {
+    margin-top: var(--v5-size-space-2);
+  }
+  .j3-message-list .j3-message-list-slot--can-select {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--v5-size-space-8);
+  }
+  .j3-message-list .j3-message-list-slot--can-select > .j3-message-bubble {
+    flex: 1;
+    min-width: 0;
+  }
+  .j3-message-list .j3-message-bubble {
+    display: grid;
+    gap: var(--v5-size-space-4);
+    justify-items: start;
+    margin: 0;
+  }
+  .j3-message-list .j3-message-bubble--own {
+    justify-items: end;
+  }
+  .j3-message-list .j3-message-bubble > .j3-message-bubble-row {
+    margin-inline: var(--v5-size-space-8);
+  }
+  .j3-message-list .j3-message-bubble > .j3-message-bubble-row > .j3-message-bubble-card,
+  .j3-message-list .j3-message-bubble:not(.j3-message-bubble--own) > .j3-message-bubble-row > .j3-message-bubble-card:not(.j3-message-bubble-card--square) {
+    padding-block: 5px;
+  }
+  .j3-message-list .j3-message-bubble > .j3-message-bubble-row > .j3-message-bubble-card--media {
+    padding: 3px;
+  }
+  .j3-message-list .j3-message-list-day {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    display: flex;
+    justify-content: center;
+    align-self: stretch;
+    width: 100%;
+    padding-block: var(--v5-size-space-4) 0;
+    margin: var(--v5-size-space-4) 0 0;
+    background-color: var(--color-v5-canvas);
+    pointer-events: none;
+  }
+  .j3-message-list .j3-message-list-day--carried {
+    margin-top: 0;
+  }
+  .j3-message-list .j3-message-list-day > span {
+    padding: var(--v5-size-space-2) var(--v5-size-space-8);
+    border-radius: 8px;
+    background-color: var(--color-v5-track);
+    border: var(--v5-size-hair) solid var(--color-v5-line);
+    color: var(--color-v5-text);
+    font-size: var(--v5-type-font-caption);
+    line-height: calc(1.230769rem * 0.8125);
+  }
+  .j3-message-list .j3-message-list-day--unread {
+    position: static;
+    align-self: stretch;
+    width: auto;
+    display: flex;
+    align-items: center;
+    gap: var(--v5-size-space-8);
+    margin: var(--v5-size-space-12) 0 var(--v5-size-space-4);
+    padding: 0 var(--v5-size-space-12);
+    background-color: transparent;
+  }
+  .j3-message-list .j3-message-list-day--unread::before,
+  .j3-message-list .j3-message-list-day--unread::after {
+    content: "";
+    flex: 1;
+    height: var(--v5-size-hair);
+    background: linear-gradient(90deg, transparent, var(--color-v5-hairline) 12% 88%, transparent);
+  }
+  .j3-message-list .j3-message-list-day--unread > span {
+    background-color: var(--color-v5-track);
+    color: var(--color-v5-rose);
+    border-color: var(--color-v5-line);
+  }
+  .j3-message-list .j3-message-list-empty {
+    padding: var(--v5-size-space-16) var(--v5-size-space-8);
+    color: var(--color-v5-muted);
+    font-size: var(--v5-type-font-ui);
+    text-align: center;
+  }
+  .j3-message-list .j3-message-list-typing {
+    display: flex;
+    align-items: center;
+    gap: var(--v5-size-space-8);
+    margin-top: var(--v5-size-space-12);
+    color: var(--color-v5-muted);
+    font-size: calc(0.923077rem * 0.8125);
+    line-height: calc(1.384615rem * 0.8125);
+  }
+  .j3-message-list .j3-message-list-typing-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--v5-size-space-4);
+    height: 24px;
+    padding: 0 var(--v5-size-space-8);
+    border-radius: 999px;
+    background-color: var(--color-v5-typing-pill);
+    border: var(--v5-size-hair) solid var(--color-v5-line);
+    color: var(--color-v5-bright);
+  }
+  .j3-message-list .j3-message-list-typing-dots > i {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background-color: var(--color-v5-bright);
+    animation: j3-message-list-typing var(--v5-motion-progress-slide) ease-in-out infinite;
+  }
+  .j3-message-list .j3-message-list-typing-dots > i:nth-child(2) {
+    animation-delay: var(--v5-motion-regular);
+  }
+  .j3-message-list .j3-message-list-typing-dots > i:nth-child(3) {
+    animation-delay: calc(2 * var(--v5-motion-regular));
+  }
+  .j3-message-list .j3-message-list-typing-name {
+    font-size: var(--v5-type-font-caption);
+    line-height: calc(1.384615rem * 0.8125);
+    color: var(--color-v5-muted);
+  }
+  .j3-message-list .j3-message-list-latest-wrap {
+    position: absolute;
+    right: 9px;
+    bottom: var(--v5-size-space-12);
+    z-index: 2;
+    padding: 7px 7px 0 0;
+    pointer-events: none;
+  }
+  @media (pointer: fine) and (forced-colors: none) {
+    .j3-message-list .j3-message-list-latest-wrap {
+      right: calc(var(--v5-size-gutter) + 7px);
+    }
+  }
+  .j3-message-list .j3-message-list-latest {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border-radius: 50%;
+    border: var(--v5-size-hair) solid var(--color-v5-line);
+    background-color: var(--color-v5-canvas);
+    color: var(--color-v5-bright);
+    cursor: pointer;
+    pointer-events: auto;
+  }
+  .j3-message-list .j3-message-list-latest > svg {
+    width: 18px;
+    height: 18px;
+  }
+  @media (hover: hover) {
+    .j3-message-list .j3-message-list-latest:hover {
+      background-color: var(--color-v5-hover);
+      color: var(--color-v5-heading);
+    }
+  }
+  .j3-message-list .j3-message-list-latest:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: 2px;
+  }
+  .j3-message-list .j3-message-list-latest-count {
+    position: absolute;
+    top: 0;
+    right: 0;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 var(--v5-size-space-4);
+    border-radius: 999px;
+    background-color: var(--color-v5-latest-count);
+    color: var(--color-v5-heading);
+    font-size: calc(0.769231rem * 0.8125);
+    line-height: calc(1.230769rem * 0.8125);
+    text-align: center;
+    pointer-events: none;
+  }
+  .j3-message-list .j3-message-list-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .j3-message-list .j3-message-list-typing-dots > i {
+      animation: none !important;
+      opacity: 0.8;
+    }
+  }
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-message-list .j3-message-list-typing-dots > i {
+    animation: none !important;
+    opacity: 0.8;
+  }
+  @media (forced-colors: active) {
+    .j3-message-list .j3-message-list-log:focus-visible,
+    .j3-message-list .j3-message-list-latest:focus-visible {
+      outline-color: Highlight;
+    }
+  }
+}

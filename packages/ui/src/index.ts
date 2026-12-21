@@ -102,6 +102,9 @@ import J3Terminal from "./components/J3Terminal.vue";
 import J3LogViewer from "./components/J3LogViewer.vue";
 import J3JsonViewer from "./components/J3JsonViewer.vue";
 import J3Diagnostics from "./components/J3Diagnostics.vue";
+// C4 components: imports (C4 coordinator).
+import J3MessageBubble from "./components/J3MessageBubble.vue";
+import J3MessageList from "./components/J3MessageList.vue";
 
 export { J3Button, J3Cluster, J3Grid, J3Icon, J3Kbd, J3Match, J3Provider, J3ScrollArea, J3Stack, J3Status, J3Thumbnail, J3Tooltip, J3Popover, J3VirtualList };
 // C1 components: one export statement each, with its types (C1 coordinator).
@@ -310,6 +313,26 @@ export type {
   J3DiagnosticsSlots,
   J3DiagnosticState,
 } from "./components/J3Diagnostics.vue";
+// C4 components: one export statement each, with its types (C4 coordinator).
+export { J3MessageBubble };
+export type {
+  J3MessageBubbleEvents,
+  J3MessageBubbleProps,
+  J3MessageBubbleSlots,
+  J3MessageBubbleState,
+  J3MessageLink,
+  J3MessagePosition,
+  J3MessageQuote,
+  J3MessageReaction,
+} from "./components/J3MessageBubble.vue";
+export { J3MessageList };
+export type {
+  J3MessageId,
+  J3MessageItem,
+  J3MessageListEvents,
+  J3MessageListProps,
+  J3MessageListSlots,
+} from "./components/J3MessageList.vue";
 export type { J3IconProps } from "./components/J3Icon.vue";
 export type { J3KbdProps, J3KbdVariant } from "./components/J3Kbd.vue";
 export type { J3MatchProps } from "./components/J3Match.vue";
@@ -416,6 +439,9 @@ export const components: {
   readonly J3LogViewer: typeof J3LogViewer;
   readonly J3JsonViewer: typeof J3JsonViewer;
   readonly J3Diagnostics: typeof J3Diagnostics;
+  // C4 components (C4 coordinator).
+  readonly J3MessageBubble: typeof J3MessageBubble;
+  readonly J3MessageList: typeof J3MessageList;
 } = {
   J3Button,
   J3Cluster,
@@ -501,6 +527,9 @@ export const components: {
   J3LogViewer,
   J3JsonViewer,
   J3Diagnostics,
+  // C4 components (C4 coordinator).
+  J3MessageBubble,
+  J3MessageList,
 };
 
 export function install(app: App, options?: J3Config): void {
@@ -611,5 +640,8 @@ declare module "vue" {
     J3LogViewer: typeof J3LogViewer;
     J3JsonViewer: typeof J3JsonViewer;
     J3Diagnostics: typeof J3Diagnostics;
+    // C4 components (C4 coordinator).
+    J3MessageBubble: typeof J3MessageBubble;
+    J3MessageList: typeof J3MessageList;
   }
 }
