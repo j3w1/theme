@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from "vue";
 import { useSelectable } from "../config";
 import {
   codeEditorDefaults,
@@ -11,8 +11,11 @@ import {
   replaceEditorRange,
   resolveEditorHeight,
   resolveEditorMarker,
+  runEditorRegexAsync,
   searchEditorMatches,
   sliceLeadingTokens,
+  type AsyncEditorSearchHandle,
+  type EditorSearchResult,
   type J3CodeEditorEvents,
   type J3CodeEditorMarker,
   type J3CodeEditorMethods,
@@ -112,7 +115,69 @@ watch(
   },
 );
 
-const searchResult = computed(() => searchEditorMatches(normalizedSource.value, query.value, searchModes.value));
+const regexSearchResult = ref<EditorSearchResult>({ matches: [], incomplete: false });
+let activeRegexSearch: AsyncEditorSearchHandle | null = null;
+let searchGeneration = 0;
+let pendingReveal = false;
+
+function cancelActiveRegexSearch(): void {
+  if (activeRegexSearch) {
+    activeRegexSearch.cancel();
+    activeRegexSearch = null;
+  }
+}
+
+onBeforeUnmount(() => {
+  cancelActiveRegexSearch();
+});
+
+const isRegexMode = computed(() => searchModes.value.includes(".*"));
+
+watch(
+  [normalizedSource, query, searchModes, findOpen],
+  () => {
+    cancelActiveRegexSearch();
+    const gen = ++searchGeneration;
+    if (!findOpen.value || !query.value || !isRegexMode.value) {
+      regexSearchResult.value = { matches: [], incomplete: false };
+      return;
+    }
+    let resolvedSync = false;
+    let syncResult: EditorSearchResult | null = null;
+    // Hold incomplete=true while an async Worker search is in flight so Replace All stays disabled until completion.
+    const handle = runEditorRegexAsync(normalizedSource.value, query.value, searchModes.value, {
+      onResult(result) {
+        if (gen !== searchGeneration) return;
+        resolvedSync = true;
+        syncResult = result;
+        regexSearchResult.value = result;
+        if (!result.matches.length) matchIndex.value = 0;
+        else if (matchIndex.value >= result.matches.length) matchIndex.value = result.matches.length - 1;
+        if (pendingReveal && findOpen.value && result.matches.length > 0) {
+          pendingReveal = false;
+          void nextTick(() => {
+            if (gen === searchGeneration && findOpen.value && matches.value.length > 0) {
+              revealMatch(Math.min(matchIndex.value, matches.value.length - 1));
+            }
+          });
+        }
+      },
+    });
+    if (resolvedSync && syncResult) {
+      regexSearchResult.value = syncResult;
+    } else {
+      activeRegexSearch = handle;
+      regexSearchResult.value = { matches: [], incomplete: true };
+    }
+  },
+  { flush: "sync" },
+);
+
+const searchResult = computed<EditorSearchResult>(() => {
+  if (!query.value) return { matches: [], incomplete: false };
+  if (isRegexMode.value && findOpen.value) return regexSearchResult.value;
+  return searchEditorMatches(normalizedSource.value, query.value, searchModes.value);
+});
 const matches = computed(() => searchResult.value.matches);
 const searchIncomplete = computed(() => searchResult.value.incomplete);
 
@@ -157,6 +222,110 @@ function closeFind(): void {
   });
 }
 
+interface MeasuredRect {
+  top: number;
+  bottom: number;
+  left: number;
+  right: number;
+  width: number;
+  height: number;
+}
+
+function collectTextNodes(root: Node, out: Text[]): void {
+  for (let child = root.firstChild; child; child = child.nextSibling) {
+    if (child.nodeType === 3) {
+      out.push(child as Text);
+    } else if (child.nodeType === 1 && !(child as HTMLElement).classList?.contains("j3-code-editor-indent")) {
+      collectTextNodes(child, out);
+    }
+  }
+}
+
+/** Measures the rendered viewport rect of the match start on its painted row using DOM Range geometry. */
+function measureMatchRect(
+  rowEl: HTMLElement,
+  lineText: string,
+  colStart: number,
+  colEnd: number,
+  lead: number,
+): MeasuredRect | null {
+  const codeEl = rowEl.querySelector<HTMLElement>(".j3-code-editor-code-text");
+  if (!codeEl || typeof document === "undefined" || typeof document.createRange !== "function") return null;
+
+  if (colStart < lead && lead > 0) {
+    const indentEl = codeEl.querySelector<HTMLElement>(".j3-code-editor-indent");
+    const indentRect = indentEl?.getBoundingClientRect();
+    if (indentRect && indentRect.width > 0 && indentRect.height > 0) {
+      const startX = indentRect.left + (colStart / lead) * indentRect.width;
+      const endCol = Math.min(lead, Math.max(colStart + 1, colEnd));
+      const endX = indentRect.left + (endCol / lead) * indentRect.width;
+      return {
+        top: indentRect.top,
+        bottom: indentRect.bottom,
+        left: startX,
+        right: endX,
+        width: endX - startX,
+        height: indentRect.height,
+      };
+    }
+  }
+
+  const textNodes: Text[] = [];
+  collectTextNodes(codeEl, textNodes);
+  if (!textNodes.length) return null;
+
+  const clampedStart = Math.max(lead, Math.min(colStart, lineText.length));
+  const clampedEnd = Math.min(lineText.length, Math.max(clampedStart + 1, colEnd));
+  let offset = lead;
+  let startNode: Text | null = null;
+  let startOff = 0;
+  let endNode: Text | null = null;
+  let endOff = 0;
+
+  for (let i = 0; i < textNodes.length; i += 1) {
+    const node = textNodes[i];
+    const len = node.data.length;
+    const nextOffset = offset + len;
+    if (!startNode && (clampedStart < nextOffset || (i === textNodes.length - 1 && clampedStart <= nextOffset))) {
+      startNode = node;
+      startOff = Math.max(0, Math.min(len, clampedStart - offset));
+    }
+    if (startNode && !endNode && (clampedEnd <= nextOffset || i === textNodes.length - 1)) {
+      endNode = node;
+      endOff = Math.max(startNode === node ? startOff : 0, Math.min(len, clampedEnd - offset));
+      break;
+    }
+    offset = nextOffset;
+  }
+
+  if (!startNode) return null;
+  if (!endNode) {
+    endNode = startNode;
+    endOff = Math.min(startNode.data.length, startOff + 1);
+  }
+  const domRange = document.createRange();
+  domRange.setStart(startNode, startOff);
+  domRange.setEnd(endNode, endOff);
+  const rects = domRange.getClientRects();
+  let chosen: DOMRect | null = null;
+  for (let i = 0; i < rects.length; i += 1) {
+    if (rects[i].width > 0 || rects[i].height > 0) {
+      chosen = rects[i];
+      break;
+    }
+  }
+  const rect = chosen ?? domRange.getBoundingClientRect();
+  if (!rect || (rect.width === 0 && rect.height === 0)) return null;
+  return {
+    top: rect.top,
+    bottom: rect.bottom,
+    left: rect.left,
+    right: rect.right,
+    width: rect.width,
+    height: rect.height,
+  };
+}
+
 function revealMatch(index: number): void {
   const range = matches.value[index];
   if (!range) return;
@@ -172,29 +341,41 @@ function revealMatch(index: number): void {
   if (!viewport || !rowEl) return;
   const vpRect = viewport.getBoundingClientRect();
   const rowRect = rowEl.getBoundingClientRect();
-  if (vpRect.height > 0 && rowRect.height > 0) {
-    const rowTop = rowRect.top - vpRect.top + viewport.scrollTop;
-    const rowBottom = rowTop + rowRect.height;
-    if (rowTop < viewport.scrollTop) {
-      viewport.scrollTop = Math.max(0, rowTop);
-    } else if (rowBottom > viewport.scrollTop + viewport.clientHeight) {
-      viewport.scrollTop = Math.max(0, rowBottom - viewport.clientHeight);
+  const lineText = sourceLines.value[lineNumber - 1] ?? "";
+  const lineStart = normalizedSource.value.lastIndexOf("\n", Math.max(0, start - 1)) + 1;
+  const colStart = Math.max(0, start - lineStart);
+  const colEnd = Math.min(lineText.length, colStart + Math.max(1, length));
+  const lead = countLeadingSpaces(lineText);
+  const hitRect = measureMatchRect(rowEl, lineText, colStart, colEnd, lead);
+
+  const verticalTarget =
+    rowRect.height > viewport.clientHeight && hitRect && hitRect.height > 0 ? hitRect : rowRect;
+  if (vpRect.height > 0 && verticalTarget.height > 0) {
+    const top = verticalTarget.top - vpRect.top + viewport.scrollTop;
+    const bottom = verticalTarget.bottom - vpRect.top + viewport.scrollTop;
+    if (top < viewport.scrollTop) {
+      viewport.scrollTop = Math.max(0, top);
+    } else if (bottom > viewport.scrollTop + viewport.clientHeight) {
+      // Never push a match start above the viewport when the measured target is taller than the viewport.
+      if (verticalTarget.height > viewport.clientHeight) {
+        viewport.scrollTop = Math.max(0, top);
+      } else {
+        viewport.scrollTop = Math.max(0, bottom - viewport.clientHeight);
+      }
     }
   }
-  if (!props.wrap && viewport.scrollWidth > viewport.clientWidth && vpRect.width > 0) {
-    const lineStart = normalizedSource.value.lastIndexOf("\n", Math.max(0, start - 1)) + 1;
-    const col = start - lineStart;
-    const codeEl = rowEl.querySelector<HTMLElement>(".j3-code-editor-code-text");
-    const lineLen = Math.max(1, (sourceLines.value[lineNumber - 1] ?? "").length);
-    const textWidth = codeEl ? codeEl.scrollWidth : 0;
-    const charW = textWidth > 0 ? textWidth / lineLen : 7.2;
-    const gutterW = codeEl ? codeEl.getBoundingClientRect().left - vpRect.left + viewport.scrollLeft : 48;
-    const targetLeft = gutterW + col * charW;
-    const targetRight = targetLeft + Math.max(1, length) * charW;
-    if (targetLeft < viewport.scrollLeft) {
-      viewport.scrollLeft = Math.max(0, targetLeft - gutterW);
-    } else if (targetRight > viewport.scrollLeft + viewport.clientWidth) {
-      viewport.scrollLeft = Math.max(0, targetRight - viewport.clientWidth + 16);
+
+  if (!props.wrap && viewport.scrollWidth > viewport.clientWidth && vpRect.width > 0 && hitRect && hitRect.width > 0) {
+    const left = hitRect.left - vpRect.left + viewport.scrollLeft;
+    const right = hitRect.right - vpRect.left + viewport.scrollLeft;
+    if (left < viewport.scrollLeft) {
+      viewport.scrollLeft = colStart === 0 ? 0 : Math.max(0, left - 16);
+    } else if (right > viewport.scrollLeft + viewport.clientWidth) {
+      if (hitRect.width > viewport.clientWidth) {
+        viewport.scrollLeft = Math.max(0, left - 16);
+      } else {
+        viewport.scrollLeft = Math.max(0, right - viewport.clientWidth + 16);
+      }
     }
   }
 }
@@ -202,28 +383,43 @@ function revealMatch(index: number): void {
 function toggleFind(): void {
   findOpen.value = !findOpen.value;
   if (findOpen.value) {
+    pendingReveal = true;
     void nextTick(() => {
       searchBar.value?.focus();
-      if (matches.value.length) revealMatch(Math.min(matchIndex.value, matches.value.length - 1));
+      if (matches.value.length) {
+        pendingReveal = false;
+        revealMatch(Math.min(matchIndex.value, matches.value.length - 1));
+      }
     });
+  } else {
+    pendingReveal = false;
   }
 }
 
 function onQueryChange(next: string): void {
+  pendingReveal = true;
   query.value = next;
   matchIndex.value = 0;
-  if (matches.value.length) revealMatch(0);
+  if (matches.value.length) {
+    pendingReveal = false;
+    revealMatch(0);
+  }
 }
 
 function onOptionsChange(next: J3EditorSearchMode[]): void {
+  pendingReveal = true;
   searchModes.value = next;
   matchIndex.value = 0;
-  if (matches.value.length) revealMatch(0);
+  if (matches.value.length) {
+    pendingReveal = false;
+    revealMatch(0);
+  }
 }
 
 function jump(delta: number): void {
   const total = matches.value.length;
   if (!total) return;
+  pendingReveal = false;
   matchIndex.value = (matchIndex.value + total + delta) % total;
   revealMatch(matchIndex.value);
 }
@@ -233,9 +429,11 @@ function onReplace(replacement: string): void {
   const idx = Math.min(matchIndex.value, matches.value.length - 1);
   const [rawRange] = mapNormalizedRangesToRaw(source.value, [matches.value[idx]]);
   const next = replaceEditorRange(source.value, rawRange, replacement);
+  pendingReveal = true;
   emit("update:modelValue", next);
   void nextTick(() => {
     if (findOpen.value && matches.value.length) {
+      pendingReveal = false;
       revealMatch(Math.min(matchIndex.value, matches.value.length - 1));
     }
   });

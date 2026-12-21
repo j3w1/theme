@@ -23,7 +23,7 @@ import {
   replaceEditorRange,
   sliceLeadingTokens,
 } from "../src/metadata/code-editor";
-import { compileEditorRegex, executeEditorRegex, executeEditorRegexWithStatus, searchEditorMatches } from "../src/metadata/code-editor";
+import { compileEditorRegex, executeEditorRegex, executeEditorRegexWithStatus, runEditorRegexAsync, searchEditorMatches } from "../src/metadata/code-editor";
 import { formatSearchCount } from "../src/metadata/editor-search";
 
 afterEach(() => {
@@ -583,7 +583,7 @@ describe("J3CodeEditor", () => {
     ]);
   });
 
-  it("resolves a5–a7 ASCII regex scope, non-empty repeats, incomplete Replace All, Find selection, and Find focus regressions", async () => {
+  it("resolves a5–a8 native non-u regex semantics, interruptible execution, Find reveal, and Find focus regressions", async () => {
     // a5.1: partial prefix inside nested concat finds exact match.
     expect(searchEditorMatches("acb", "(?:a.)b", [".*"])).toEqual({ matches: [[0, 3]], incomplete: false });
 
@@ -638,6 +638,85 @@ describe("J3CodeEditor", () => {
     expect(searchEditorMatches("é".repeat(35) + "!", "(é+)+$", [".*"])).toEqual({ matches: [], incomplete: true });
     expect(searchEditorMatches("a".repeat(35) + "!", "(\\w+)\\1+$", [".*"])).toEqual({ matches: [], incomplete: true });
     expect(searchEditorMatches("a".repeat(600), "(", [".*"])).toEqual({ matches: [], incomplete: false });
+
+    // a8.1: slow native miss (0 matches after >25 ms) reports incomplete=true instead of silent No results.
+    let fakeNow = 100;
+    const nowSpy = vi.spyOn(performance, "now").mockImplementation(() => {
+      const current = fakeNow;
+      fakeNow += 100;
+      return current;
+    });
+    try {
+      expect(searchEditorMatches("plain text without hit", "needle", [".*"])).toEqual({ matches: [], incomplete: true });
+    } finally {
+      nowSpy.mockRestore();
+    }
+
+    // a8.1: cancellable Web Worker runner interrupts hanging native exec on deadline, propagates incomplete while
+    // pending so Replace All stays disabled, and terminates superseded workers cleanly.
+    const originalWorker = globalThis.Worker;
+    const originalCreateObjectURL = URL.createObjectURL;
+    const originalRevokeObjectURL = URL.revokeObjectURL;
+    const spawned: Array<{ terminated: boolean; posted: unknown[]; onmessage: ((e: MessageEvent) => void) | null }> = [];
+    class HangingWorker {
+      onmessage: ((e: MessageEvent) => void) | null = null;
+      onerror: ((e: Event) => void) | null = null;
+      terminated = false;
+      posted: unknown[] = [];
+      constructor() {
+        spawned.push(this);
+      }
+      postMessage(data: unknown) {
+        this.posted.push(data);
+      }
+      terminate() {
+        this.terminated = true;
+      }
+    }
+    vi.stubGlobal("Worker", HangingWorker);
+    URL.createObjectURL = () => "blob:j3-test-worker";
+    URL.revokeObjectURL = () => {};
+    try {
+      let workerResult: { matches: Array<[number, number]>; incomplete: boolean } | null = null;
+      runEditorRegexAsync("hello world", "needle", [".*"], {
+        deadlineMs: 15,
+        onResult(res) {
+          workerResult = res;
+        },
+      });
+      expect(spawned).toHaveLength(1);
+      expect(workerResult).toBeNull();
+      await new Promise((resolve) => setTimeout(resolve, 40));
+      expect(spawned[0].terminated).toBe(true);
+      expect(workerResult).toEqual({ matches: [], incomplete: true });
+
+      // Inside J3CodeEditor, while a regex worker is pending (and after timeout), All stays disabled.
+      const asyncEd = mount(J3CodeEditor, { props: { modelValue: "alpha needle beta", language: "text", label: "async.txt" } });
+      await asyncEd.find("button.j3-code-editor-find-btn").trigger("click");
+      const asyncSearch = asyncEd.findComponent(J3EditorSearch);
+      await asyncSearch.find('button[aria-label="Regular expression"]').trigger("click");
+      await asyncSearch.find('button[aria-label="Show replace"]').trigger("click");
+      await asyncSearch.find("input").setValue("needle");
+      // Pending worker: incomplete=true -> All disabled until worker finishes.
+      expect(asyncSearch.find("button.j3-editor-search-replace-all").attributes("disabled")).toBeDefined();
+      expect(asyncSearch.find(".j3-editor-search-count").text()).toBe("Search limit reached");
+      const firstWorker = spawned[spawned.length - 1];
+      // Superseding query cancels the previous worker immediately.
+      await asyncSearch.find("input").setValue("alpha");
+      expect(firstWorker.terminated).toBe(true);
+      const secondWorker = spawned[spawned.length - 1];
+      // Late message from superseded worker is ignored; second worker delivers exact matches and enables All.
+      firstWorker.onmessage?.({ data: { matches: [[6, 6]], incomplete: false } } as MessageEvent);
+      secondWorker.onmessage?.({ data: { matches: [[0, 5]], incomplete: false } } as MessageEvent);
+      await flushAsync();
+      expect(asyncSearch.find(".j3-editor-search-count").text()).toBe("1 of 1");
+      expect(asyncSearch.find("button.j3-editor-search-replace-all").attributes("disabled")).toBeUndefined();
+      asyncEd.unmount();
+    } finally {
+      vi.stubGlobal("Worker", originalWorker);
+      URL.createObjectURL = originalCreateObjectURL;
+      URL.revokeObjectURL = originalRevokeObjectURL;
+    }
 
     // a5.4: J3EditorSearch disables All when incomplete=true, and J3CodeEditor refuses partial Replace All.
     const partialSearch = mount(J3EditorSearch, {

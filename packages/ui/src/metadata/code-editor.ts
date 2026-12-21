@@ -192,6 +192,7 @@ const MAX_QUANTIFIER_REPEAT = 100;
 const DEFAULT_MAX_STEPS = 500_000;
 const MAX_NATIVE_MATCHES = 100_000;
 const MAX_NATIVE_MS = 25;
+const DEFAULT_WORKER_DEADLINE_MS = 50;
 
 type AnchorKind = "^" | "$" | "b" | "B";
 
@@ -775,14 +776,16 @@ function anchorMatches(anchor: AnchorKind, source: string, pos: number): boolean
   return anchor === "b" ? before !== after : before === after;
 }
 
-/** Runs a compiled Pike VM NFA against `source` with a strict step budget, preserving matches and flagging incomplete runs. */
+/** Runs a compiled Pike VM NFA against `source` with a strict step and wall-clock budget, preserving matches and flagging incomplete runs. */
 export function executeEditorRegexWithStatus(
   source: string,
   program: CompiledEditorRegex,
   maxSteps = DEFAULT_MAX_STEPS,
+  maxMs = MAX_NATIVE_MS,
 ): EditorSearchResult {
   const { states, start, literalPrefix, ignoreCase } = program;
   const visited = new Uint32Array(states.length);
+  const startMs = typeof performance !== "undefined" ? performance.now() : Date.now();
   let epoch = 0;
   let steps = 0;
   let budgetExceeded = false;
@@ -799,7 +802,7 @@ export function executeEditorRegexWithStatus(
       if (visited[id] === epoch) continue;
       visited[id] = epoch;
       steps += 1;
-      if (steps > maxSteps) {
+      if (steps > maxSteps || ((steps & 4095) === 0 && (typeof performance !== "undefined" ? performance.now() : Date.now()) - startMs > maxMs)) {
         budgetExceeded = true;
         return;
       }
@@ -897,6 +900,8 @@ export function executeEditorRegexWithStatus(
     }
   }
 
+  const endMs = typeof performance !== "undefined" ? performance.now() : Date.now();
+  if (endMs - startMs > maxMs) budgetExceeded = true;
   return { matches, incomplete: budgetExceeded };
 }
 
@@ -1071,6 +1076,7 @@ export function searchEditorMatches(
   query: string,
   modes: readonly J3EditorSearchMode[],
   maxSteps = DEFAULT_MAX_STEPS,
+  maxMs = MAX_NATIVE_MS,
 ): EditorSearchResult {
   if (!query) return { matches: [], incomplete: false };
   const useRegex = modes.includes(".*");
@@ -1093,22 +1099,20 @@ export function searchEditorMatches(
       if (!compiled) {
         return { matches: [], incomplete: true };
       }
-      return executeEditorRegexWithStatus(source, compiled, maxSteps);
+      return executeEditorRegexWithStatus(source, compiled, maxSteps, maxMs);
     }
     const matches: Array<[number, number]> = [];
     const matchLimit = Math.min(MAX_NATIVE_MATCHES, maxSteps);
-    const startMs = typeof performance !== "undefined" ? performance.now() : Date.now();
+    const now = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
+    const startMs = now();
     let iterations = 0;
     let incomplete = false;
     let match: RegExpExecArray | null;
     while ((match = nativeRe.exec(source)) !== null) {
       iterations += 1;
-      if ((iterations & 63) === 0) {
-        const now = typeof performance !== "undefined" ? performance.now() : Date.now();
-        if (now - startMs > MAX_NATIVE_MS) {
-          incomplete = true;
-          break;
-        }
+      if (now() - startMs > maxMs) {
+        incomplete = true;
+        break;
       }
       if (match[0].length === 0) {
         if (nativeRe.lastIndex >= source.length) break;
@@ -1124,6 +1128,9 @@ export function searchEditorMatches(
         break;
       }
       matches.push([match.index, match[0].length]);
+    }
+    if (now() - startMs > maxMs) {
+      incomplete = true;
     }
     return { matches, incomplete };
   }
@@ -1199,4 +1206,160 @@ export function replaceAllEditorRanges(
     cursor = start + length;
   }
   return out + source.slice(cursor);
+}
+
+const REGEX_WORKER_SOURCE = [
+  "self.onmessage=function(e){",
+  "var d=e.data,re=new RegExp(d.effective,d.flags),src=d.source,maxM=d.maxMatches,maxI=d.maxSteps,dl=d.deadlineMs;",
+  "var now=function(){return typeof performance!=='undefined'?performance.now():Date.now();};",
+  "var t0=now(),matches=[],it=0,inc=false,m;",
+  "while((m=re.exec(src))!==null){",
+  "it+=1;if(now()-t0>dl){inc=true;break;}",
+  "if(m[0].length===0){if(re.lastIndex>=src.length)break;re.lastIndex+=1;if(it>maxI){inc=true;break;}continue;}",
+  "if(matches.length>=maxM){inc=true;break;}",
+  "matches.push([m.index,m[0].length]);",
+  "}",
+  "if(now()-t0>dl)inc=true;",
+  "self.postMessage({matches:matches,incomplete:inc});",
+  "};",
+].join("");
+
+export interface AsyncEditorSearchHandle {
+  cancel(): void;
+}
+
+export interface AsyncEditorSearchOptions {
+  maxSteps?: number;
+  deadlineMs?: number;
+  maxMatches?: number;
+  onResult: (result: EditorSearchResult) => void;
+}
+
+/**
+ * Runs native non-u RegExp search off the UI thread inside a cancellable Web Worker with a hard
+ * `worker.terminate()` deadline so in-flight slow exec calls can be interrupted without blocking UI.
+ * Falls back cleanly to guarded synchronous `searchEditorMatches` when Workers are unavailable (SSR/CSP).
+ */
+export function runEditorRegexAsync(
+  source: string,
+  query: string,
+  modes: readonly J3EditorSearchMode[],
+  options: AsyncEditorSearchOptions,
+): AsyncEditorSearchHandle {
+  const maxSteps = options.maxSteps ?? DEFAULT_MAX_STEPS;
+  const deadlineMs = options.deadlineMs ?? DEFAULT_WORKER_DEADLINE_MS;
+  const maxMatches = Math.min(options.maxMatches ?? MAX_NATIVE_MATCHES, maxSteps);
+  const noop: AsyncEditorSearchHandle = { cancel() {} };
+
+  if (!query || !modes.includes(".*")) {
+    options.onResult(searchEditorMatches(source, query, modes, maxSteps, deadlineMs));
+    return noop;
+  }
+
+  const wholeWord = modes.includes("ab");
+  const matchCase = modes.includes("Aa");
+  const flags = matchCase ? "g" : "gi";
+  const effective = wholeWord ? `\\b(?:${query})\\b` : query;
+  try {
+    new RegExp(query, flags);
+    new RegExp(effective, flags);
+  } catch {
+    options.onResult({ matches: [], incomplete: false });
+    return noop;
+  }
+
+  // Linear-time Pike VM fast path for ASCII ReDoS patterns that would otherwise always hit the worker deadline.
+  if (hasCatastrophicBacktrackingRisk(query)) {
+    const compiled = compileEditorRegex(query, !matchCase, wholeWord);
+    if (compiled) {
+      options.onResult(executeEditorRegexWithStatus(source, compiled, maxSteps, deadlineMs));
+      return noop;
+    }
+  }
+
+  const WorkerCtor = typeof Worker === "function" ? Worker : null;
+  const canSpawnWorker =
+    WorkerCtor !== null &&
+    typeof Blob === "function" &&
+    typeof URL !== "undefined" &&
+    typeof URL.createObjectURL === "function";
+
+  if (!canSpawnWorker) {
+    options.onResult(searchEditorMatches(source, query, modes, maxSteps, deadlineMs));
+    return noop;
+  }
+
+  let settled = false;
+  let worker: Worker | null = null;
+  let blobUrl: string | null = null;
+  let timer: ReturnType<typeof setTimeout> | null = null;
+
+  const cleanup = () => {
+    if (timer !== null) {
+      clearTimeout(timer);
+      timer = null;
+    }
+    if (worker) {
+      try {
+        worker.terminate();
+      } catch {
+        // Ignore termination errors on already-closed workers.
+      }
+      worker = null;
+    }
+    if (blobUrl && typeof URL.revokeObjectURL === "function") {
+      try {
+        URL.revokeObjectURL(blobUrl);
+      } catch {
+        // Ignore revoke errors.
+      }
+      blobUrl = null;
+    }
+  };
+
+  try {
+    blobUrl = URL.createObjectURL(new Blob([REGEX_WORKER_SOURCE], { type: "text/javascript" }));
+    worker = new WorkerCtor(blobUrl);
+  } catch {
+    cleanup();
+    options.onResult(searchEditorMatches(source, query, modes, maxSteps, deadlineMs));
+    return noop;
+  }
+
+  const finish = (result: EditorSearchResult) => {
+    if (settled) return;
+    settled = true;
+    cleanup();
+    options.onResult(result);
+  };
+
+  worker.onmessage = (event: MessageEvent<EditorSearchResult>) => {
+    const data = event.data;
+    if (data && Array.isArray(data.matches)) {
+      finish({ matches: data.matches, incomplete: Boolean(data.incomplete) });
+    } else {
+      finish({ matches: [], incomplete: true });
+    }
+  };
+  worker.onerror = () => {
+    finish({ matches: [], incomplete: true });
+  };
+
+  timer = setTimeout(() => {
+    finish({ matches: [], incomplete: true });
+  }, deadlineMs);
+
+  try {
+    worker.postMessage({ source, effective, flags, maxMatches, maxSteps, deadlineMs });
+  } catch {
+    finish({ matches: [], incomplete: true });
+  }
+
+  return {
+    cancel() {
+      if (settled) return;
+      settled = true;
+      cleanup();
+    },
+  };
 }

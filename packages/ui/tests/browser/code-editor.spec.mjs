@@ -318,6 +318,96 @@ test("J3CodeEditor and J3EditorSearch support keyboard save, find toggle, Enter/
   await expect(tallTa).not.toBeFocused();
   await page.keyboard.press("Escape");
   await expect(tallSearch).toHaveCount(0);
+
+  // a8.2: Wrapped logical row taller than the viewport reveals matches near both end and start via measured Range geometry.
+  const measureRangeInViewport = async (editorLocator, targetText, rowIndex = 0) =>
+    editorLocator.evaluate((el, { needle, idxRow }) => {
+      const vp = el.querySelector(".j3-scroll-area-viewport");
+      const rows = el.querySelectorAll(".j3-code-editor-row");
+      const row = rows[idxRow];
+      const code = row.querySelector(".j3-code-editor-code-text");
+      const vpRect = vp.getBoundingClientRect();
+      const walker = document.createTreeWalker(code, NodeFilter.SHOW_TEXT);
+      let full = "";
+      const nodes = [];
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        nodes.push({ node: n, start: full.length, end: full.length + n.data.length });
+        full += n.data;
+      }
+      const idx = full.indexOf(needle);
+      const end = idx + needle.length;
+      const startRec = nodes.find((r) => idx >= r.start && idx < r.end);
+      const endRec = nodes.find((r) => end > r.start && end <= r.end);
+      const range = document.createRange();
+      range.setStart(startRec.node, idx - startRec.start);
+      range.setEnd(endRec.node, end - endRec.start);
+      const rect = range.getClientRects()[0] ?? range.getBoundingClientRect();
+      const rowHeight = row.getBoundingClientRect().height;
+      return {
+        rowTallerThanViewport: rowHeight > vp.clientHeight,
+        scrollTop: vp.scrollTop,
+        scrollLeft: vp.scrollLeft,
+        verticallyVisible: rect.top >= vpRect.top - 1 && rect.bottom <= vpRect.bottom + 1,
+        horizontallyVisible: rect.left >= vpRect.left - 1 && rect.right <= vpRect.right + 1,
+      };
+    }, { needle: targetText, idxRow: rowIndex });
+
+  const tallWrap = root.locator("#ce-tall-wrap");
+  await tallWrap.locator("button.j3-code-editor-find-btn").scrollIntoViewIfNeeded();
+  await tallWrap.locator("button.j3-code-editor-find-btn").click();
+  const wrapSearch = tallWrap.locator('[data-j3-cmp="J3EditorSearch"]');
+  const wrapInput = wrapSearch.locator("input").first();
+  // First search near the start of wrapped line 2 (which is taller than the viewport): must keep wrapStartHit visible.
+  await wrapInput.fill("wrapStartHit");
+  await expect(wrapSearch.locator(".j3-editor-search-count")).toHaveText("1 of 1");
+  const wrapStartFirst = await measureRangeInViewport(tallWrap, "wrapStartHit", 1);
+  expect(wrapStartFirst.rowTallerThanViewport).toBe(true);
+  expect(wrapStartFirst.verticallyVisible).toBe(true);
+  // Jump to end of the same tall wrapped row: must scroll down to reveal wrapEndHit.
+  await wrapInput.fill("wrapEndHit");
+  await expect(wrapSearch.locator(".j3-editor-search-count")).toHaveText("1 of 1");
+  const wrapEnd = await measureRangeInViewport(tallWrap, "wrapEndHit", 1);
+  expect(wrapEnd.scrollTop).toBeGreaterThan(0);
+  expect(wrapEnd.verticallyVisible).toBe(true);
+  // Jump back to start of the same tall wrapped row: start hit must be visible again.
+  await wrapInput.fill("wrapStartHit");
+  await expect(wrapSearch.locator(".j3-editor-search-count")).toHaveText("1 of 1");
+  const wrapStart = await measureRangeInViewport(tallWrap, "wrapStartHit", 1);
+  expect(wrapStart.verticallyVisible).toBe(true);
+  await page.keyboard.press("Escape");
+  await expect(wrapSearch).toHaveCount(0);
+
+  // a8.2: Unwrapped horizontal hit with tabs, wide CJK glyphs, and 130% scaled text reveals horizontally via measured Range geometry.
+  await page.evaluate(() => { document.documentElement.style.fontSize = "130%"; });
+  try {
+    const wideHoriz = root.locator("#ce-wide-horiz");
+    await wideHoriz.locator("button.j3-code-editor-find-btn").scrollIntoViewIfNeeded();
+    await wideHoriz.locator("button.j3-code-editor-find-btn").click();
+    const horizSearch = wideHoriz.locator('[data-j3-cmp="J3EditorSearch"]');
+    const horizInput = horizSearch.locator("input").first();
+    await horizInput.fill("horizNeedle");
+    await expect(horizSearch.locator(".j3-editor-search-count")).toHaveText("1 of 1");
+    await expect(horizInput).toBeFocused();
+    const horizHit = await measureRangeInViewport(wideHoriz, "horizNeedle", 0);
+    expect(horizHit.scrollLeft).toBeGreaterThan(0);
+    expect(horizHit.horizontallyVisible).toBe(true);
+    await horizInput.fill("startHit");
+    await expect(horizSearch.locator(".j3-editor-search-count")).toHaveText("1 of 1");
+    const horizStart = await measureRangeInViewport(wideHoriz, "startHit", 0);
+    expect(horizStart.horizontallyVisible).toBe(true);
+    // a8.1: Real Chromium Web Worker regex mode matches native non-u regexes and interrupts catastrophic regexes without freezing.
+    await horizSearch.locator('button[aria-label="Regular expression"]').click();
+    await horizInput.fill("日+");
+    await expect(horizSearch.locator(".j3-editor-search-count")).toHaveText("1 of 1");
+    await horizSearch.locator("button.j3-editor-search-toggle").click();
+    await horizInput.fill("((?:漢|.)+)+!$");
+    await expect(horizSearch.locator(".j3-editor-search-count")).toHaveText("Search limit reached");
+    await expect(horizSearch.locator("button.j3-editor-search-replace-all")).toBeDisabled();
+    await page.keyboard.press("Escape");
+    await expect(horizSearch).toHaveCount(0);
+  } finally {
+    await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+  }
 });
 
 test("J3CodeEditor and J3EditorSearch hydrate from SSR cleanly and have zero horizontal overflow at 1440 and 412", verification({

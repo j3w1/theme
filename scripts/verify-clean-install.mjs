@@ -120,7 +120,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Code: 22 * 1024, // measured 19689 B (+10 % = 21658 B, next KiB; includes J3Button, J3Icon, J3CopyButton and J3ScrollArea)
   J3DiffView: 11 * 1024, // measured 9466 B (+10 % = 10413 B, next KiB; includes J3ScrollArea)
   J3Terminal: 10 * 1024, // measured 8520 B (+10 % = 9372 B, next KiB; includes J3ScrollArea)
-  J3CodeEditor: 28 * 1024, // measured 25339 B local (+10 % = 27873 B, next KiB; includes native RegExp + ReDoS Pike VM guard, J3EditorSearch, J3Button, J3CopyButton, J3TextField, J3Icon and J3ScrollArea; Shiki excluded)
+  J3CodeEditor: 29 * 1024, // measured 26777 B local (+10 % = 29455 B, next KiB; includes native RegExp Worker + ReDoS Pike VM guard, DOM Range Find reveal, J3EditorSearch, J3Button, J3CopyButton, J3TextField, J3Icon and J3ScrollArea; Shiki excluded)
   J3EditorSearch: 13 * 1024, // measured 11139 B local / 11298 B CI (+10 % = 12428 B on CI, next KiB; includes J3Button, J3TextField and J3Icon)
   J3LogViewer: 19 * 1024, // measured 16867 B local / 17064 B hosted CI 50674392011 (17080 B baseline 50670373425; composes J3SearchField, J3Switch, J3VirtualList and J3Match)
   J3JsonViewer: 20 * 1024, // measured 18510 B local / 18674 B hosted CI 50674392011 (18595 B baseline 50670373425; 20 KiB = 20480 B limit; composes J3CopyButton -> J3Button + J3Icon + J3ScrollArea)

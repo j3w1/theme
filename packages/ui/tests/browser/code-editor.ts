@@ -29,6 +29,8 @@ const tallDoc = Array.from({ length: 30 }, (_, i) => {
   if (n === 26) return "const needleBottom = 'needle';";
   return `const fillerLine${n} = ${n};`;
 }).join("\n");
+const tallWrappedLine = `const header = 1;\nwrapStartHit ${"wrappedSegmentToken ".repeat(140)}wrapEndHit`;
+const wideHorizLine = `startHit\t\t日本語表示確認テキスト\t${"漢字テスト項目・".repeat(45)}horizNeedle`;
 
 document.getElementById("app")?.setAttribute("hidden", "");
 const host = document.body.appendChild(document.createElement("section"));
@@ -97,6 +99,22 @@ createApp({
             language: "ts",
             rows: 4,
             modelValue: tallDoc,
+          }),
+          h(J3CodeEditor, {
+            id: "ce-tall-wrap",
+            label: "tall-wrap.ts",
+            language: "text",
+            rows: 3,
+            wrap: true,
+            modelValue: tallWrappedLine,
+          }),
+          h(J3CodeEditor, {
+            id: "ce-wide-horiz",
+            label: "wide-horiz.ts",
+            language: "text",
+            rows: 3,
+            wrap: false,
+            modelValue: wideHorizLine,
           }),
           h(J3EditorSearch, {
             id: "es-found",
