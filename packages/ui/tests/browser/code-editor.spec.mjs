@@ -261,6 +261,63 @@ test("J3CodeEditor and J3EditorSearch support keyboard save, find toggle, Enter/
   await page.keyboard.press("Escape");
   await expect(search).toHaveCount(0);
   await expect(textarea).toBeFocused();
+
+  // a7.4: Typing a query selects the first match immediately and reveals offscreen hits inside J3ScrollArea
+  // while keeping focus in the Find input.
+  const tall = root.locator("#ce-tall");
+  await tall.locator("button.j3-code-editor-find-btn").scrollIntoViewIfNeeded();
+  await tall.locator("button.j3-code-editor-find-btn").click();
+  const tallSearch = tall.locator('[data-j3-cmp="J3EditorSearch"]');
+  const tallInput = tallSearch.locator("input").first();
+  const tallTa = tall.locator("textarea.j3-code-editor-input");
+  const tallViewport = tall.locator(".j3-scroll-area-viewport");
+
+  await tallInput.fill("needleBottom");
+  await expect(tallSearch.locator(".j3-editor-search-count")).toHaveText("1 of 1");
+  await expect(tallInput).toBeFocused();
+  const revealFirst = await tall.evaluate((el) => {
+    const ta = el.querySelector("textarea.j3-code-editor-input");
+    const vp = el.querySelector(".j3-scroll-area-viewport");
+    const row = el.querySelectorAll(".j3-code-editor-row")[25];
+    const vpRect = vp.getBoundingClientRect();
+    const rowRect = row.getBoundingClientRect();
+    return {
+      selected: ta.value.slice(ta.selectionStart, ta.selectionEnd),
+      scrollTop: vp.scrollTop,
+      rowVisible: rowRect.top >= vpRect.top - 1 && rowRect.bottom <= vpRect.bottom + 1,
+    };
+  });
+  expect(revealFirst.selected).toBe("needleBottom");
+  expect(revealFirst.scrollTop).toBeGreaterThan(0);
+  expect(revealFirst.rowVisible).toBe(true);
+
+  // Stepping from top match (line 2) to bottom match (line 26) and back scrolls the viewport both ways.
+  await tallInput.fill("needle");
+  await expect(tallSearch.locator(".j3-editor-search-count")).toHaveText("1 of 4");
+  const atTop = await tallViewport.evaluate((vp) => vp.scrollTop);
+  expect(atTop).toBeLessThanOrEqual(40);
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Enter");
+  await expect(tallSearch.locator(".j3-editor-search-count")).toHaveText("3 of 4");
+  await expect(tallInput).toBeFocused();
+  const atBottom = await tall.evaluate((el) => {
+    const ta = el.querySelector("textarea.j3-code-editor-input");
+    const vp = el.querySelector(".j3-scroll-area-viewport");
+    const row = el.querySelectorAll(".j3-code-editor-row")[25];
+    const vpRect = vp.getBoundingClientRect();
+    const rowRect = row.getBoundingClientRect();
+    return {
+      selected: ta.value.slice(ta.selectionStart, ta.selectionEnd),
+      scrollTop: vp.scrollTop,
+      rowVisible: rowRect.top >= vpRect.top - 1 && rowRect.bottom <= vpRect.bottom + 1,
+    };
+  });
+  expect(atBottom.selected).toBe("needle");
+  expect(atBottom.scrollTop).toBeGreaterThan(200);
+  expect(atBottom.rowVisible).toBe(true);
+  await expect(tallTa).not.toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(tallSearch).toHaveCount(0);
 });
 
 test("J3CodeEditor and J3EditorSearch hydrate from SSR cleanly and have zero horizontal overflow at 1440 and 412", verification({

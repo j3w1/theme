@@ -432,23 +432,23 @@ describe("J3CodeEditor", () => {
     expect(findEditorMatches("foobar", "foobar|foo", [".*"])).toEqual([[0, 6]]);
     expect(findEditorMatches("aaa", "a{1,3}?", [".*"])).toEqual([[0, 1], [1, 1], [2, 1]]);
 
-    // Supported escapes (\xHH, \uHHHH, \u{...}, Unicode \s) and rejection of invalid or unsupported syntax (a4.3).
+    // Supported ASCII escapes (\xHH, \u00HH, Unicode \s) and rejection of invalid, non-ASCII, Unicode-flag, or Annex B syntax (a4.3, a7 scope cut).
     expect(findEditorMatches("! x21", "\\x21", [".*"])).toEqual([[0, 1]]);
     expect(findEditorMatches("a\u2003b", "a\\sb", [".*"])).toEqual([[0, 3]]);
     expect(findEditorMatches("!", "\\u0021", [".*"])).toEqual([[0, 1]]);
-    expect(findEditorMatches("!", "\\u{21}", [".*"])).toEqual([[0, 1]]);
-    for (const bad of ["(\\w+)\\1+", "(?=a)a", "(?!b)a", "(?<=a)b", "a{1}{2}", "\\q", "\\xZZ", "\\u12", "\\p{L}"]) {
+    for (const bad of ["(\\w+)\\1+", "(?=a)a", "(?!b)a", "(?<=a)b", "a{1}{2}", "\\q", "\\xZZ", "\\u12", "\\p{L}", "\\u{21}", "\\x80", "\\u00ff"]) {
       expect(isSafeEditorRegex(bad), bad).toBe(false);
-      expect(findEditorMatches("aa ab a{2} q xZZ", bad, [".*"])).toEqual([]);
+      expect(findEditorMatches("aa ab a{2} q xZZ !", bad, [".*"])).toEqual([]);
     }
 
-    // Bounded O(1) character-class matching work (a4.4): wide case-insensitive range stays fast and respects step budget.
-    const wideClass = compileEditorRegex("[\\u0000-\\uffff]+", true, false)!;
+    // Bounded O(1) character-class matching work (a4.4): full ASCII range stays fast and respects step budget.
+    const wideClass = compileEditorRegex("[\\u0000-\\u007f]+", true, false)!;
     expect(wideClass).not.toBeNull();
     const wideStart = performance.now();
     const wideRes = executeEditorRegexWithStatus("x".repeat(2000), wideClass, 400);
     expect(performance.now() - wideStart).toBeLessThan(50);
     expect(wideRes.incomplete).toBe(true);
+    expect(searchEditorMatches("x", "[\\u0000-\\uffff]+", [".*"])).toEqual({ matches: [], incomplete: true });
     // Oversized character classes (>64 items) are rejected at compile time.
     expect(compileEditorRegex(`[${"a".repeat(70)}]`, false, false)).toBeNull();
 
@@ -583,13 +583,11 @@ describe("J3CodeEditor", () => {
     ]);
   });
 
-  it("resolves a5.1–a5.7 regex, incomplete Replace All, compile-limit status, and Find focus regressions", async () => {
-    // a5.1: partial prefix inside nested concat + surrogate-safe prefix search (monotonic UTF-16 offsets, no overlap).
+  it("resolves a5–a7 ASCII regex scope, non-empty repeats, incomplete Replace All, Find selection, and Find focus regressions", async () => {
+    // a5.1: partial prefix inside nested concat finds exact match.
     expect(searchEditorMatches("acb", "(?:a.)b", [".*"])).toEqual({ matches: [[0, 3]], incomplete: false });
-    expect(searchEditorMatches("😀c 😀a", "😀[ab]", [".*"])).toEqual({ matches: [[4, 3]], incomplete: false });
-    expect(searchEditorMatches("😀😀x", "😀.", [".*"])).toEqual({ matches: [[0, 3]], incomplete: false });
 
-    // a5.2: winning empty match prunes lower-priority branch; nullable optional repeats match ECMAScript semantics.
+    // a5.2 & a6.2: winning empty match prunes lower-priority branch; 2-layer non-empty repeats match ECMAScript semantics.
     expect(searchEditorMatches("b", "a*?|b", [".*"])).toEqual({ matches: [], incomplete: false });
     const rep = searchEditorMatches("bbb", "(?:a?|b){1,3}", [".*"]);
     expect(rep).toEqual({ matches: [[0, 2], [2, 1]], incomplete: false });
@@ -598,23 +596,35 @@ describe("J3CodeEditor", () => {
     expect(searchEditorMatches("bbb", "(?:a?|b)*", [".*"])).toEqual({ matches: [[0, 3]], incomplete: false });
     expect(searchEditorMatches("bbb", "(?:a?|b)+", [".*"])).toEqual({ matches: [[0, 3]], incomplete: false });
     expect(searchEditorMatches("ab", "(?:a?b?){1,3}", [".*"])).toEqual({ matches: [[0, 2]], incomplete: false });
-
-    // a5.3: decoded escapes inside char classes keep exact meaning through execution, and [^] / [] are supported.
-    expect(searchEditorMatches("a u 6 1", "[\\u{61}]", [".*"])).toEqual({ matches: [[0, 1]], incomplete: false });
-    expect(searchEditorMatches("a\nb", "[^]", [".*"])).toEqual({ matches: [[0, 1], [1, 1], [2, 1]], incomplete: false });
-    expect(searchEditorMatches("abc", "[]", [".*"])).toEqual({ matches: [], incomplete: false });
-
-    // a6.1..a6.4: Unicode case-fold prefix scan, exact 2-layer non-empty repeat semantics, Annex B class hyphens, and \u{...} ranges.
-    expect(searchEditorMatches("K", "k", [".*"])).toEqual({ matches: [[0, 1]], incomplete: false });
-    expect(searchEditorMatches("ſ", "s", [".*"])).toEqual({ matches: [[0, 1]], incomplete: false });
-    expect(searchEditorMatches("😀K", "k", [".*"])).toEqual({ matches: [[2, 1]], incomplete: false });
     expect(searchEditorMatches("ba", "(?:\\ba?)*", [".*"])).toEqual({ matches: [], incomplete: false });
     expect(searchEditorMatches("aa", "(?:a??a?)?", [".*"])).toEqual({ matches: [[0, 1], [1, 1]], incomplete: false });
     expect(searchEditorMatches("a", "(?:(?:a?){2})*", [".*"])).toEqual({ matches: [[0, 1]], incomplete: false });
-    expect(searchEditorMatches("0-./", "[\\d--/]", [".*"])).toEqual({ matches: [[0, 1], [1, 1], [3, 1]], incomplete: false });
-    expect(searchEditorMatches("0-abz", "[\\d-a-z]", [".*"])).toEqual({ matches: [[0, 1], [1, 1], [2, 1], [4, 1]], incomplete: false });
-    expect(searchEditorMatches("a-0b", "[a-\\d]", [".*"])).toEqual({ matches: [[0, 1], [1, 1], [2, 1]], incomplete: false });
-    expect(searchEditorMatches("abcd", "[\\u{61}-\\u{63}]", [".*"])).toEqual({ matches: [[0, 1], [1, 1], [2, 1]], incomplete: false });
+
+    // Standard ASCII empty classes [] and [^] plus leading/trailing hyphen classes.
+    expect(searchEditorMatches("a\nb", "[^]", [".*"])).toEqual({ matches: [[0, 1], [1, 1], [2, 1]], incomplete: false });
+    expect(searchEditorMatches("abc", "[]", [".*"])).toEqual({ matches: [], incomplete: false });
+    expect(searchEditorMatches("0-9a", "[\\d-]", [".*"])).toEqual({ matches: [[0, 1], [1, 1], [2, 1]], incomplete: false });
+    expect(searchEditorMatches("0-9a", "[-\\d]", [".*"])).toEqual({ matches: [[0, 1], [1, 1], [2, 1]], incomplete: false });
+
+    // a7.1–a7.3 scope cut: strict ASCII non-Unicode JS RegExp semantics; non-ASCII, \u{...}, and Annex B
+    // shorthand-hyphen ranges fail closed with incomplete=true (0 matches, All disabled, no half-surrogate corruption).
+    for (const outOfScope of ["😀+", "\\u{1F600}+", "😀.", "😀[ab]", "[\\u{61}]", "[\\u{61}-\\u{7a}]", "[\\d--/]\\u{61}", "[\\d--/]", "[\\d-a-z]", "[a-\\d]"]) {
+      expect(searchEditorMatches("😀😀x -a 0-./ 0-abz a-0b K ſ K S", outOfScope, [".*"]), outOfScope).toEqual({
+        matches: [],
+        incomplete: true,
+      });
+      expect(searchEditorMatches("😀😀x -a 0-./", outOfScope, ["Aa", ".*"]), `Aa:${outOfScope}`).toEqual({
+        matches: [],
+        incomplete: true,
+      });
+    }
+    // Non-Unicode JS RegExp case-folding parity across literals, classes, and \b boundaries (matches /k/i, /\bk\b/i, /[a-z]/i).
+    expect(searchEditorMatches("K", "k", [".*"])).toEqual({ matches: [], incomplete: false });
+    expect(searchEditorMatches("K", "\\bk\\b", [".*"])).toEqual({ matches: [], incomplete: false });
+    expect(searchEditorMatches("ſ", "s", [".*"])).toEqual({ matches: [], incomplete: false });
+    expect(searchEditorMatches("K ſ K S", "[a-z]", [".*"])).toEqual({ matches: [[4, 1], [6, 1]], incomplete: false });
+    expect(searchEditorMatches("K", "\\bk\\b", [".*"])).toEqual({ matches: [[0, 1]], incomplete: false });
+    expect(searchEditorMatches("a\u212Ab K", "k", [".*"])).toEqual({ matches: [[4, 1]], incomplete: false });
 
     // a5.5: syntactically valid regex exceeding compile-time limits reports incomplete=true ("Search limit reached"),
     // distinct from genuinely invalid syntax (incomplete=false).
@@ -645,17 +655,27 @@ describe("J3CodeEditor", () => {
     expect(bigEditor.emitted("update:modelValue")).toBeUndefined();
     bigEditor.unmount();
 
-    // a5.7: Enter and Shift+Enter in Find keep focus in the Find input so repeated Enter steps through matches and Escape closes.
+    // a5.7 & a7.4: Query/mode change selects match 0 immediately; Enter and Shift+Enter keep focus in Find.
     const host = document.createElement("div");
     document.body.appendChild(host);
     const editor = mount(J3CodeEditor, {
       attachTo: host,
-      props: { modelValue: "lo one lo two lo three", language: "text", label: "nav.txt" },
+      props: { modelValue: "LO one lo two lo three", language: "text", label: "nav.txt" },
     });
     await editor.find("button.j3-code-editor-find-btn").trigger("click");
     await flushAsync();
+    const taEl = editor.find("textarea.j3-code-editor-input").element as HTMLTextAreaElement;
+    const selSpy = vi.spyOn(taEl, "setSelectionRange");
     const findInput = editor.find('[data-j3-cmp="J3EditorSearch"] input');
     await findInput.setValue("lo");
+    expect(editor.find(".j3-editor-search-count").text()).toBe("1 of 3");
+    expect(selSpy).toHaveBeenLastCalledWith(0, 2);
+    // Toggling Match case ("Aa") immediately selects the new first match ("lo" at index 7).
+    await editor.find('button[aria-label="Match case"]').trigger("click");
+    expect(editor.find(".j3-editor-search-count").text()).toBe("1 of 2");
+    expect(selSpy).toHaveBeenLastCalledWith(7, 9);
+    await editor.find('button[aria-label="Match case"]').trigger("click");
+    expect(selSpy).toHaveBeenLastCalledWith(0, 2);
     (findInput.element as HTMLInputElement).focus();
     await findInput.trigger("keydown", { key: "Enter" });
     await flushAsync();

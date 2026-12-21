@@ -50,6 +50,8 @@ defineSlots<J3CodeEditorSlots>();
 
 const selectable = useSelectable("content", () => props.selectable);
 const textarea = useTemplateRef<HTMLTextAreaElement>("textarea");
+const scrollArea = useTemplateRef<InstanceType<typeof J3ScrollArea>>("scrollArea");
+const paint = useTemplateRef<HTMLDivElement>("paint");
 const findBtn = useTemplateRef<InstanceType<typeof J3Button>>("findBtn");
 const searchBar = useTemplateRef<InstanceType<typeof J3EditorSearch>>("searchBar");
 
@@ -155,33 +157,75 @@ function closeFind(): void {
   });
 }
 
+function revealMatch(index: number): void {
+  const range = matches.value[index];
+  if (!range) return;
+  const [start, length] = range;
+  const lineNumber = lineAtOffset(normalizedSource.value, start);
+  caretLine.value = lineNumber;
+  const el = textarea.value;
+  if (el && !props.disabled) {
+    el.setSelectionRange(start, start + length);
+  }
+  const viewport = scrollArea.value?.view;
+  const rowEl = paint.value?.children[lineNumber - 1] as HTMLElement | undefined;
+  if (!viewport || !rowEl) return;
+  const vpRect = viewport.getBoundingClientRect();
+  const rowRect = rowEl.getBoundingClientRect();
+  if (vpRect.height > 0 && rowRect.height > 0) {
+    const rowTop = rowRect.top - vpRect.top + viewport.scrollTop;
+    const rowBottom = rowTop + rowRect.height;
+    if (rowTop < viewport.scrollTop) {
+      viewport.scrollTop = Math.max(0, rowTop);
+    } else if (rowBottom > viewport.scrollTop + viewport.clientHeight) {
+      viewport.scrollTop = Math.max(0, rowBottom - viewport.clientHeight);
+    }
+  }
+  if (!props.wrap && viewport.scrollWidth > viewport.clientWidth && vpRect.width > 0) {
+    const lineStart = normalizedSource.value.lastIndexOf("\n", Math.max(0, start - 1)) + 1;
+    const col = start - lineStart;
+    const codeEl = rowEl.querySelector<HTMLElement>(".j3-code-editor-code-text");
+    const lineLen = Math.max(1, (sourceLines.value[lineNumber - 1] ?? "").length);
+    const textWidth = codeEl ? codeEl.scrollWidth : 0;
+    const charW = textWidth > 0 ? textWidth / lineLen : 7.2;
+    const gutterW = codeEl ? codeEl.getBoundingClientRect().left - vpRect.left + viewport.scrollLeft : 48;
+    const targetLeft = gutterW + col * charW;
+    const targetRight = targetLeft + Math.max(1, length) * charW;
+    if (targetLeft < viewport.scrollLeft) {
+      viewport.scrollLeft = Math.max(0, targetLeft - gutterW);
+    } else if (targetRight > viewport.scrollLeft + viewport.clientWidth) {
+      viewport.scrollLeft = Math.max(0, targetRight - viewport.clientWidth + 16);
+    }
+  }
+}
+
 function toggleFind(): void {
   findOpen.value = !findOpen.value;
   if (findOpen.value) {
-    void nextTick(() => searchBar.value?.focus());
+    void nextTick(() => {
+      searchBar.value?.focus();
+      if (matches.value.length) revealMatch(Math.min(matchIndex.value, matches.value.length - 1));
+    });
   }
 }
 
 function onQueryChange(next: string): void {
   query.value = next;
   matchIndex.value = 0;
+  if (matches.value.length) revealMatch(0);
 }
 
 function onOptionsChange(next: J3EditorSearchMode[]): void {
   searchModes.value = next;
   matchIndex.value = 0;
+  if (matches.value.length) revealMatch(0);
 }
 
 function jump(delta: number): void {
   const total = matches.value.length;
   if (!total) return;
   matchIndex.value = (matchIndex.value + total + delta) % total;
-  const [start, length] = matches.value[matchIndex.value];
-  caretLine.value = lineAtOffset(normalizedSource.value, start);
-  const el = textarea.value;
-  if (el && !props.disabled) {
-    el.setSelectionRange(start, start + length);
-  }
+  revealMatch(matchIndex.value);
 }
 
 function onReplace(replacement: string): void {
@@ -190,6 +234,11 @@ function onReplace(replacement: string): void {
   const [rawRange] = mapNormalizedRangesToRaw(source.value, [matches.value[idx]]);
   const next = replaceEditorRange(source.value, rawRange, replacement);
   emit("update:modelValue", next);
+  void nextTick(() => {
+    if (findOpen.value && matches.value.length) {
+      revealMatch(Math.min(matchIndex.value, matches.value.length - 1));
+    }
+  });
 }
 
 function onReplaceAll(replacement: string): void {
@@ -291,6 +340,7 @@ defineExpose<J3CodeEditorMethods>({
       @close="closeFind"
     />
     <J3ScrollArea
+      ref="scrollArea"
       :label="accessibleLabel"
       :both="!wrap"
       :selectable="selectable"
@@ -298,7 +348,7 @@ defineExpose<J3CodeEditorMethods>({
       :style="viewStyle"
     >
       <div class="j3-code-editor-surface">
-        <div class="j3-code-editor-paint" aria-hidden="true">
+        <div ref="paint" class="j3-code-editor-paint" aria-hidden="true">
           <div
             v-for="row in paintedRows"
             :key="row.number"

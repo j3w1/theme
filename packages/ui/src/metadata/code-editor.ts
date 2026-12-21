@@ -247,19 +247,23 @@ function isLineTerminatorCode(code: number): boolean {
   return code === 10 || code === 13 || code === 0x2028 || code === 0x2029;
 }
 
-function foldCharCode(code: number): number {
-  if (code >= 65 && code <= 90) return code + 32;
-  if (code < 128) return code;
-  const lower = String.fromCharCode(code).toLowerCase();
-  return lower.length === 1 ? lower.charCodeAt(0) : code;
+function isAsciiOnly(text: string): boolean {
+  for (let i = 0; i < text.length; i += 1) {
+    if (text.charCodeAt(i) >= 128) return false;
+  }
+  return true;
 }
 
 function literalTest(ch: string, ignoreCase: boolean): (code: number) => boolean {
   const raw = ch.charCodeAt(0);
   if (!ignoreCase) return (code) => code === raw;
-  const folded = foldCharCode(raw);
-  const re = new RegExp(`^${ch.replace(/[.*+?^{}()|[\]\\$]/g, "\\$&")}$`, "iu");
-  return (code) => code === raw || foldCharCode(code) === folded || re.test(String.fromCharCode(code));
+  // Strict non-Unicode ECMAScript Canonicalize for ASCII: only ASCII letters fold to each other
+  // (non-ASCII characters such as K U+212A and ſ U+017F never fold to ASCII without the `u` flag).
+  if ((raw >= 65 && raw <= 90) || (raw >= 97 && raw <= 122)) {
+    const alt = raw ^ 32;
+    return (code) => code === raw || code === alt;
+  }
+  return (code) => code === raw;
 }
 
 function shorthandTest(esc: string): ((code: number) => boolean) | null {
@@ -318,28 +322,19 @@ function readEscape(pattern: string, startPos: number, inCharClass: boolean): { 
     case "x": {
       const hex = pattern.slice(after, after + 2);
       if (hex.length !== 2 || !isHexDigit(hex[0]) || !isHexDigit(hex[1])) return null;
-      return { value: { kind: "literal", text: String.fromCharCode(parseInt(hex, 16)) }, nextPos: after + 2 };
+      const code = parseInt(hex, 16);
+      if (code >= 128) return null;
+      return { value: { kind: "literal", text: String.fromCharCode(code) }, nextPos: after + 2 };
     }
     case "u": {
-      if (pattern[after] === "{") {
-        const close = pattern.indexOf("}", after + 1);
-        if (close === -1) return null;
-        const hex = pattern.slice(after + 1, close);
-        if (!hex.length || hex.length > 6) return null;
-        for (let i = 0; i < hex.length; i += 1) {
-          if (!isHexDigit(hex[i])) return null;
-        }
-        const cp = parseInt(hex, 16);
-        if (cp > 0x10ffff) return null;
-        if (inCharClass && cp > 0xffff) return null;
-        return { value: { kind: "literal", text: String.fromCodePoint(cp) }, nextPos: close + 1 };
-      }
       const hex = pattern.slice(after, after + 4);
       if (hex.length !== 4) return null;
       for (let i = 0; i < 4; i += 1) {
         if (!isHexDigit(hex[i])) return null;
       }
-      return { value: { kind: "literal", text: String.fromCharCode(parseInt(hex, 16)) }, nextPos: after + 4 };
+      const code = parseInt(hex, 16);
+      if (code >= 128) return null;
+      return { value: { kind: "literal", text: String.fromCharCode(code) }, nextPos: after + 4 };
     }
     case "c": {
       const ctrl = pattern[after];
@@ -441,15 +436,10 @@ function parsePatternAst(pattern: string, ignoreCase: boolean): AstNode | null {
         pos += 1; // skip '-'
         const second = readClassAtom();
         if (!second) return null;
-        if (first.kind === "char" && second.kind === "char") {
-          if (first.ch.charCodeAt(0) > second.ch.charCodeAt(0)) return null;
-          reParts.push(`${encodeClassUnit(first.ch)}-${encodeClassUnit(second.ch)}`);
-        } else {
-          // Annex B ClassRanges: a hyphen adjacent to a shorthand (\d, \w, \s) is literal and consumes both atoms.
-          reParts.push(first.kind === "shorthand" ? `\\${first.esc}` : encodeClassUnit(first.ch));
-          reParts.push(encodeClassUnit("-"));
-          reParts.push(second.kind === "shorthand" ? `\\${second.esc}` : encodeClassUnit(second.ch));
-        }
+        // Reject Annex B shorthand-adjacent hyphen ranges (e.g. [\d--/], [a-\d]); they fail closed as incomplete.
+        if (first.kind !== "char" || second.kind !== "char") return null;
+        if (first.ch.charCodeAt(0) > second.ch.charCodeAt(0)) return null;
+        reParts.push(`${encodeClassUnit(first.ch)}-${encodeClassUnit(second.ch)}`);
       } else {
         reParts.push(first.kind === "shorthand" ? `\\${first.esc}` : encodeClassUnit(first.ch));
       }
@@ -625,11 +615,15 @@ interface Frag {
   outs: Array<(target: number) => void>;
 }
 
-/** Compiles an editor search regular expression into a bounded Pike VM NFA, returning null if invalid or oversized. */
+/** Compiles a strict ASCII non-Unicode editor search regular expression into a bounded Pike VM NFA, returning null if invalid or outside engine scope. */
 export function compileEditorRegex(pattern: string, ignoreCase: boolean, wholeWord: boolean): CompiledEditorRegex | null {
-  if (!pattern || pattern.length > MAX_PATTERN_LENGTH) return null;
-  // Validate against JS RegExp syntax first (including Unicode-mode \u{...} ranges) so invalid patterns are rejected cleanly.
-  if (!isJsRegexSyntaxValid(pattern, ignoreCase)) return null;
+  if (!pattern || pattern.length > MAX_PATTERN_LENGTH || !isAsciiOnly(pattern)) return null;
+  // Validate strictly against non-Unicode JS RegExp syntax; Unicode-only or Annex B forms fail closed as incomplete.
+  try {
+    new RegExp(pattern, ignoreCase ? "i" : "");
+  } catch {
+    return null;
+  }
   const inner = parsePatternAst(pattern, ignoreCase);
   if (!inner) return null;
   const root: AstNode = wholeWord
@@ -836,19 +830,13 @@ export function executeEditorRegexWithStatus(
     }
   }
 
-  // Unicode "giu" preserves the VM's full Unicode case folding (e.g. k/K, s/ſ); nextCandidateStart
-  // advances past low surrogates of valid surrogate pairs so candidate offsets stay strictly monotonic.
+  // Non-Unicode "gi" prefix scan matches the VM's strict ASCII non-Unicode case folding identically.
   let prefixRe: RegExp | null = null;
   if (literalPrefix && ignoreCase) {
-    const escapedPrefix = escapeLiteralForRegex(literalPrefix);
     try {
-      prefixRe = new RegExp(escapedPrefix, "giu");
+      prefixRe = new RegExp(escapeLiteralForRegex(literalPrefix), "gi");
     } catch {
-      try {
-        prefixRe = new RegExp(escapedPrefix, "gi");
-      } catch {
-        prefixRe = null;
-      }
+      prefixRe = null;
     }
   }
 
@@ -860,26 +848,8 @@ export function executeEditorRegexWithStatus(
       return idx === -1 ? source.length + 1 : idx;
     }
     if (prefixRe) {
-      let searchFrom = from;
-      if (
-        prefixRe.unicode &&
-        searchFrom > 0 &&
-        searchFrom < source.length &&
-        source.charCodeAt(searchFrom) >= 0xdc00 &&
-        source.charCodeAt(searchFrom) <= 0xdfff &&
-        source.charCodeAt(searchFrom - 1) >= 0xd800 &&
-        source.charCodeAt(searchFrom - 1) <= 0xdbff
-      ) {
-        searchFrom += 1;
-      }
-      prefixRe.lastIndex = searchFrom;
-      let found = prefixRe.exec(source);
-      while (found && found.index < from) {
-        const nextPos = Math.max(prefixRe.lastIndex, from + 1);
-        if (nextPos > source.length) return source.length + 1;
-        prefixRe.lastIndex = nextPos;
-        found = prefixRe.exec(source);
-      }
+      prefixRe.lastIndex = from;
+      const found = prefixRe.exec(source);
       return found ? found.index : source.length + 1;
     }
     return from;

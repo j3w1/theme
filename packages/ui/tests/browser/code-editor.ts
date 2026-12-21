@@ -23,6 +23,12 @@ const markers: J3CodeEditorMarkers = {
 };
 
 const longLine = "export const veryLongIdentifierForHorizontalScrollAndReflowTesting = 'https://example.invalid/very/long/segment/without/spaces/to/test/reflow';";
+const tallDoc = Array.from({ length: 30 }, (_, i) => {
+  const n = i + 1;
+  if (n === 2) return "const needleTop = 'needle';";
+  if (n === 26) return "const needleBottom = 'needle';";
+  return `const fillerLine${n} = ${n};`;
+}).join("\n");
 
 document.getElementById("app")?.setAttribute("hidden", "");
 const host = document.body.appendChild(document.createElement("section"));
@@ -84,6 +90,13 @@ createApp({
             rows: 3,
             wrap: true,
             modelValue: longLine,
+          }),
+          h(J3CodeEditor, {
+            id: "ce-tall",
+            label: "tall.ts",
+            language: "ts",
+            rows: 4,
+            modelValue: tallDoc,
           }),
           h(J3EditorSearch, {
             id: "es-found",
