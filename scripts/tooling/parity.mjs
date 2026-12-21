@@ -202,14 +202,23 @@ async function wholePixel(page, selector, dpr) {
     const node = document.querySelector(selector);
     const result = { from: before, step };
     if (!dx && !dy) return { ...result, to: before, whole: true, shifted: null };
-    let host = node.parentElement;
-    while (host && getComputedStyle(host).position !== "relative") host = host.parentElement;
+    const nodeStyle = getComputedStyle(node);
+    const fixedFloating = nodeStyle.position === "fixed" && nodeStyle.right === "auto" && nodeStyle.bottom === "auto";
+    let host = fixedFloating ? node : node.parentElement;
+    if (!fixedFloating) {
+      while (host && getComputedStyle(host).position !== "relative") host = host.parentElement;
+    }
     if (!host) return { ...result, to: before, whole: false, reason: "no relatively positioned ancestor" };
     const style = getComputedStyle(host);
     const old = { top: host.style.top, left: host.style.left };
     const size = node.getBoundingClientRect();
-    host.style.top = `${parseFloat(style.top) + dy}px`;
-    host.style.left = `${parseFloat(style.left) + dx}px`;
+    const topPx = parseFloat(style.top);
+    const leftPx = parseFloat(style.left);
+    if (!Number.isFinite(topPx) || !Number.isFinite(leftPx)) {
+      return { ...result, to: before, whole: false, reason: "host top/left is not numeric" };
+    }
+    host.style.top = `${topPx + dy}px`;
+    host.style.left = `${leftPx + dx}px`;
     const after = node.getBoundingClientRect();
     const name = `${host.localName}${host.id ? `#${host.id}` : ""}${[...host.classList].map(item => `.${item}`).join("")}`;
     if (after.x !== before.x + dx || after.y !== before.y + dy || after.width !== size.width || after.height !== size.height) {
@@ -725,8 +734,9 @@ async function run(argv) {
           capture.record = { environment };
           continue;
         }
+        let v138 = null;
         try {
-          const v138 = await captureV138(browser, { origin, reference, fonts, component, state, profile });
+          v138 = await captureV138(browser, { origin, reference, fonts, component, state, profile });
           const kit = await captureKit(browser, {
             origin, fonts, component, state, profile, at: { x: v138.rect.x, y: v138.rect.y }, scroller: v138.scroller, copy: v138.copy,
             width: holderWidth(component, v138.widths), breakKitBorder: options.breakKitBorder, declared,
@@ -760,6 +770,11 @@ async function run(argv) {
             capture.record = { environment };
           } else {
             capture.error = String(error.message ?? error).split("\n")[0];
+            if (v138) {
+              const { png, png0, overflow4, outOfBounds4, copy, ...rest } = v138;
+              void png; void png0; void overflow4; void outOfBounds4; void copy;
+              capture.record = { environment, v138: rest };
+            }
           }
         }
       }
