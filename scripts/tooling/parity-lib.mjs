@@ -7,6 +7,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { types } from "node:util";
 import { PNG } from "pngjs";
 import { parseAst } from "vite";
+import { checkSvgAA, svgCaptures } from "./parity-svg-aa.mjs";
 
 export const decodePng = bytes => PNG.sync.read(bytes);
 export const repoRoot = fileURLToPath(new URL("../../", import.meta.url));
@@ -46,6 +47,9 @@ const VALUE_ONLY_PROPERTIES = new Set([...MEASURED_STYLE_PROPERTIES, "font-face"
 // near zero, so a capture never catches a mid-transition frame, and transitionend still fires.
 export const KIT_MOTION_CSS = "@media (prefers-reduced-motion: reduce) { #parity *, #parity *::before, #parity *::after { " +
   "transition-duration: 0.01ms !important; transition-delay: 0s !important; } }";
+
+// A132 reduces CPU-dependent variation, but cannot eliminate SVG raster variation.
+export const PARITY_BROWSER_ARGS = Object.freeze(["--disable-skia-runtime-opts"]);
 
 /** A refusal: the tool exits 2 and writes nothing. */
 export class Refusal extends Error {}
@@ -2061,12 +2065,17 @@ function equalRectsEvidenceProblem(item) {
  * Resolves exact A117 #4 ruled value-only entries for a list of value differences on one capture.
  * Returns { indices, allowed } when every difference has a matching exact A-number ruled value-only entry, else null.
  */
-function resolveExactRuledValues(differences, allow, kinds, capture) {
+function resolveExactRuledValues(differences, allow, kinds, capture, ruledRects = []) {
   const indices = [];
   const allowed = [];
   for (const difference of differences) {
     if (!hasOnlyKeys(difference, DIFF_KEYS)) return null;
-    const index = allow.findIndex((entry, i) => kinds[i] === "value" && isExactRuledValueEntry(entry, difference) && applies(entry, capture));
+    const dimension = ["width", "height"].includes(difference.property) && ruledRects.some(r =>
+      r.part === difference.part && r.property === difference.property &&
+      r.v138 === difference.v138 && r.kit === difference.kit && r.delta === r.kit - r.v138);
+    const index = allow.findIndex((entry, i) => kinds[i] === "value" && applies(entry, capture) &&
+      (dimension ? /\bA124\b/.test(entry.ruling) && entry.v138 === difference.v138 &&
+        entry.kit === difference.kit && valueMatches(entry, difference) : isExactRuledValueEntry(entry, difference)));
     if (index < 0) return null;
     indices.push(index);
     allowed.push({ ...difference, ruling: allow[index].ruling });
@@ -2397,10 +2406,14 @@ export function judge(captures, allow, statesRun, options = {}) {
   const used = new Set();
   const usedPins = new Set();
   const problems = [];
-  const classified = snapshotAllowEntries(allow, problems, options?.spec);
+  const spec = options?.spec;
+  const classified = snapshotAllowEntries(allow, problems, spec);
+  // Never read a live component getter or Proxy while resolving a capture.
+  const id = plain(spec) ? Object.getOwnPropertyDescriptor(spec, "id")?.value : undefined;
   const kinds = classified.map(item => item.kind);
   const safeAllow = classified.map(item => item.entry);
   for (const capture of captures) {
+    delete capture.svgAA;
     const error = captureError(capture);
     const overflow = capture.notComparable?.reason === NOT_COMPARABLE_OVERFLOW &&
       !error && referenceOverflow(capture, images);
@@ -2451,6 +2464,35 @@ export function judge(captures, allow, statesRun, options = {}) {
       }
     }
     let committedValueIndices = matchedValues.map(m => m.index);
+    const svgKey = typeof id === "string" ? `${id}/${capture.state}/${profileName(capture.profile)}` : null;
+    const list = options.svgAA ?? svgCaptures;
+    if (svgKey && Object.hasOwn(list, svgKey)) {
+      // D-082 replaces only the pixel pin. All underlying value rulings must still match exactly.
+      try {
+        const row = list[svgKey];
+        const values = resolveExactRuledValues(capture.differences, safeAllow, kinds, capture, row.rectDeltas);
+        if (!values || capture.unexpected.length) throw new Error("D-082 unruled value difference");
+        const stats = checkSvgAA(svgKey, row, capture, images?.get(capture), runnerClass, options.readFixture);
+        if (row.replaces !== undefined) {
+          const name = profileName(capture.profile);
+          const index = safeAllow.findIndex((entry, i) => kinds[i] === "pixels" && entry.id === row.replaces &&
+            entry.state === capture.state && applies(entry, capture) && Object.hasOwn(entry.pixels ?? {}, name));
+          if (index < 0 || typeof row.replaces !== "string" || !row.replaces) throw new Error("D-082 missing superseded pin");
+          used.add(index);
+          usedPins.add(`${index} ${name}`);
+        }
+        capture.allowed = values.allowed;
+        for (const index of values.indices) used.add(index);
+        capture.svgAA = stats;
+        capture.pass = true;
+        capture.status = "svg-aa-bounded";
+      } catch (error) {
+        capture.error = error.message;
+        capture.pass = false;
+        capture.status = "FAIL";
+      }
+      continue;
+    }
     if (capture.pixels.changed === 0) {
       const zeroIndex = safeAllow.findIndex((entry, i) =>
         kinds[i] === "pixels" && entry.pixels && applies(entry, capture) && isZeroAllowedByRunnerClass(entry, capture, runnerClass));
@@ -3087,7 +3129,9 @@ export function summaryMarkdown({ component, options, states, allStates = Object
           `${c.pixels.v138Sha256 ? `, v1.38 sha256 ${c.pixels.v138Sha256}` : ""}` +
           `${c.pixels.kitSha256 ? `, kit sha256 ${c.pixels.kitSha256}` : ""})` :
         c.pixels.changed ? `${c.pixels.changed} changed` : "0 changed";
-    const statusLabel = captureFailed(c) ? "FAIL" : c.status ?? (c.pass ? "pass" : "FAIL");
+    const statusLabel = captureFailed(c) ? "FAIL" : c.status === "svg-aa-bounded" && c.svgAA ?
+      `svg-aa-bounded (kit ${c.svgAA.kit.count} px Δ${c.svgAA.kit.delta}, v1.38 ${c.svgAA.v138.count} px Δ${c.svgAA.v138.delta}, ${cell(c.svgAA.runnerClass)})` :
+      c.status ?? (c.pass ? "pass" : "FAIL");
     lines.push(`| ${cell(c.state)} | ${cell(profileName(c.profile))} | ${values} | ${cell(pixels)} | ${cell(allowed) || "–"} | ${cell(unexpected) || "–"} | ${statusLabel} |`);
   }
   if (captures.length > 0 || (rasterSummary.compared && rasterSummary.previousCount > 0)) {
