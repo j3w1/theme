@@ -92,6 +92,7 @@ import J3Toast from "./components/J3Toast.vue";
 import J3Chart from "./components/J3Chart.vue";
 import J3ListRow from "./components/J3ListRow.vue";
 import J3ActivityRow from "./components/J3ActivityRow.vue";
+import J3Sparkline from "./components/J3Sparkline.vue";
 // C5 components: imports (C5 coordinator).
 import J3PlatformMark from "./components/J3PlatformMark.vue";
 import { ensureBrandRenderer, installAppMarksStore, registerMarks } from "./icons/brands";
@@ -262,6 +263,13 @@ export { J3ListRow };
 export type { J3ListRowEvents, J3ListRowProps, J3ListRowSlots } from "./components/J3ListRow.vue";
 export { J3ActivityRow };
 export type { J3ActivityRowEvents, J3ActivityRowProps, J3ActivityRowSlots } from "./components/J3ActivityRow.vue";
+export { J3Sparkline };
+export type {
+  J3SparklineEvents,
+  J3SparklineProps,
+  J3SparklineSlots,
+  J3SparklineType,
+} from "./components/J3Sparkline.vue";
 // C5 components: one export statement each, with its types (C5 coordinator).
 export { J3PlatformMark, registerMarks };
 export type { J3MarkInput, J3PlatformMarkProps } from "./components/J3PlatformMark.vue";
@@ -437,6 +445,7 @@ export const components: {
   readonly J3Chart: typeof J3Chart;
   readonly J3ListRow: typeof J3ListRow;
   readonly J3ActivityRow: typeof J3ActivityRow;
+  readonly J3Sparkline: typeof J3Sparkline;
   // C5 components (C5 coordinator).
   readonly J3PlatformMark: typeof J3PlatformMark;
   readonly J3BarcodeLabel: typeof J3BarcodeLabel;
@@ -527,6 +536,7 @@ export const components: {
   J3Chart,
   J3ListRow,
   J3ActivityRow,
+  J3Sparkline,
   // C5 components (C5 coordinator).
   J3PlatformMark,
   J3BarcodeLabel,
@@ -642,6 +652,7 @@ declare module "vue" {
     J3Chart: typeof J3Chart;
     J3ListRow: typeof J3ListRow;
     J3ActivityRow: typeof J3ActivityRow;
+    J3Sparkline: typeof J3Sparkline;
     // C5 components (C5 coordinator).
     J3PlatformMark: typeof J3PlatformMark;
     J3BarcodeLabel: typeof J3BarcodeLabel;
