@@ -62,9 +62,9 @@ export function scheduleTableRule(table: HTMLTableElement): void {
 
 function measureTable(table: HTMLTableElement, writes: Array<() => void>): void {
   if (!table.isConnected) return;
-  const head = table.tHead?.rows[0];
+  const head = table.tHead?.rows?.[0] ?? table.querySelector<HTMLTableRowElement>("thead > tr");
   if (!head) return;
-  const columns = Array.from(head.cells);
+  const columns = Array.from((head.cells ?? head.children) as ArrayLike<HTMLTableCellElement>);
   if (!columns.length) return;
 
   let fill = Number(table.dataset.fill);
@@ -79,9 +79,13 @@ function measureTable(table: HTMLTableElement, writes: Array<() => void>): void 
   }
   if (fill < 0) fill = columns.length - 1;
 
-  for (const row of Array.from(table.rows)) {
-    for (const cell of Array.from(row.cells)) {
-      const isFill = cell.cellIndex === fill || cell.colSpan > 1;
+  const allRows = Array.from((table.rows ?? table.querySelectorAll("tr")) as ArrayLike<HTMLTableRowElement>);
+  for (const row of allRows) {
+    const cells = Array.from((row.cells ?? row.children) as ArrayLike<HTMLTableCellElement>);
+    for (let cellIdx = 0; cellIdx < cells.length; cellIdx += 1) {
+      const cell = cells[cellIdx]!;
+      const colSpan = cell.colSpan || Number(cell.getAttribute("colspan")) || 1;
+      const isFill = cellIdx === fill || colSpan > 1;
       if (cell.hasAttribute("data-flexible") !== isFill) {
         writes.push(() => {
           cell.toggleAttribute("data-flexible", isFill);
@@ -123,6 +127,22 @@ function attachTable(table: HTMLTableElement): void {
   scheduleTableRule(table);
 
   let disposed = false;
+  let dprMedia: MediaQueryList | null = null;
+  const onDprChange = () => {
+    if (disposed || !table.isConnected) return;
+    scheduleTableRule(table);
+    watchDpr();
+  };
+  const watchDpr = () => {
+    dprMedia?.removeEventListener("change", onDprChange);
+    dprMedia = null;
+    if (disposed || typeof window === "undefined" || typeof window.matchMedia !== "function") return;
+    const dpr = window.devicePixelRatio || 1;
+    dprMedia = window.matchMedia(`(resolution: ${dpr}dppx)`);
+    dprMedia.addEventListener("change", onDprChange);
+  };
+  watchDpr();
+
   if (typeof document !== "undefined" && document.fonts?.ready) {
     void document.fonts.ready.then(() => {
       if (!disposed && table.isConnected) scheduleTableRule(table);
@@ -132,6 +152,8 @@ function attachTable(table: HTMLTableElement): void {
   map.set(table, () => {
     disposed = true;
     pending?.delete(table);
+    dprMedia?.removeEventListener("change", onDprChange);
+    dprMedia = null;
     resize?.disconnect();
     mutation?.disconnect();
   });

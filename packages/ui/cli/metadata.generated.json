@@ -1535,6 +1535,7 @@
     "j3-currency-coin-mark--sgd",
     "j3-currency-coin-mark--usd",
     "j3-data-table",
+    "j3-data-table--interactive",
     "j3-data-table-bulk",
     "j3-data-table-bulk-count",
     "j3-data-table-filters",

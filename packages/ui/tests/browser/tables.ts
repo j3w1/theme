@@ -68,6 +68,20 @@ const inlineFilters = ref<Record<string, string | number>>({ id: "", group: "" }
 const filterQuery = ref("red");
 const filterActive = ref<string | number | undefined>("Open");
 
+const wideStickyColumns: J3TableColumn[] = [
+  { key: "id", label: "Order" },
+  { key: "origin", label: "Origin warehouse" },
+  { key: "destination", label: "Destination warehouse" },
+  { key: "carrier", label: "Carrier service" },
+  { key: "notes", label: "Handling instructions" },
+  { key: "boxes", label: "Boxes", numeric: true },
+];
+
+const wideStickyRows: J3TableRow[] = [
+  { id: "R14", origin: "Arequipa Central Hub", destination: "Lima South Terminal", carrier: "Andes Express Freight", notes: "Keep dry and upright", boxes: 18 },
+  { id: "R15", origin: "Cusco Highland Depot", destination: "Piura Coastal Dock", carrier: "Pacific Cargo Line", notes: "Verify customs seal", boxes: 24 },
+];
+
 createApp(() =>
   h(J3Provider, null, () =>
     h("div", {
@@ -91,7 +105,22 @@ createApp(() =>
             { key: "boxes", label: "Boxes", numeric: true },
           ],
           rows: zebraRows,
+          selected: ["R17"],
           showNumbers: true,
+        }),
+      ]),
+      h("div", { id: "table-wide-sticky-host", style: "max-width: 280px" }, [
+        h(J3Table, {
+          label: "Wide scroll table",
+          columns: wideStickyColumns,
+          rows: wideStickyRows,
+        }),
+      ]),
+      h("div", { id: "table-wide-sticky-rtl-host", dir: "rtl", style: "max-width: 280px" }, [
+        h(J3Table, {
+          label: "Wide RTL scroll table",
+          columns: wideStickyColumns,
+          rows: wideStickyRows,
         }),
       ]),
       h("div", { id: "table-money-host" }, [

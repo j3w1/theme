@@ -8,6 +8,8 @@
 const PERMANENT = "permanent";
 const A71_RULING = "Analyst A116 #1 / A71 (2)+(3) / decision 134: J3ScrollArea hides its coarse-pointer horizontal scroll indicator at rest instead of v1.38's red rest thumb (html:5192); scrollbar-strip pixels only (bottom 4 px).";
 const A71_CAUSE = "decision 134: no touch scrollbar at rest; v1.38 drew desktop scrollbars under touch emulation.";
+const A117_ZEBRA_COMPOSITE_RULING = "Analyst A117 #2 / A112 composite (permanent): zebra-8 w412-touch fractional DPR combines decision 134/A71 bottom scrollbar strip + A48 fractional-DPR sticky first-column zebra row-edge seams (valuesEqual and rectsEqual; DPR 1.25: 1896 scrollbar + 671 sticky zebra edge = 2567 px, 0 unassigned; DPR 1.5: 2728 scrollbar + 675 sticky zebra edge = 3403 px, 0 unassigned).";
+const A117_ZEBRA_COMPOSITE_CAUSE = "A117 #2 composite: decision 134 touch scrollbar strip (1896 px at DPR 1.25, 2728 px at DPR 1.5) plus A48 fractional-DPR sticky first-column zebra row-edge seams (671 px at DPR 1.25, 675 px at DPR 1.5); mask sums match totals with 0 unassigned.";
 const A116_SVG_S4_RULING = "Analyst A116 #2 (A115 class, permanent; re-check on #451 placement pass-through): J3Status failed SVG icon raster phase on static-4 at DPR 1 s2 from v1.38 div.viewport wholePixel() dy +0.34375 px offset; values and rects equal, all changed pixels inside that one SVG.";
 const A116_SVG_S4_CAUSE = "A116/A115: J3Status SVG icon raster phase on static-4 at DPR 1 s2; v1.38 div.viewport sits at wholePixel() dy +0.34375 px (A15) while kit renders at a whole pixel.";
 const A116_SVG_Z8_RULING = "Analyst A116 #2 (A115 class, permanent; re-check on #451 placement pass-through): J3Status queued SVG icon raster phase on zebra-8 at DPR 1 s2 from v1.38 div.viewport wholePixel() dy -0.453125 px offset; values and rects equal, all changed pixels inside that one SVG.";
@@ -116,9 +118,18 @@ export default {
       state: "zebra-8",
       pixels: {
         "w412-touch-dpr1-s2": { v138Size: "396x437", kitSize: "396x437", v138Sha256: "20a22833b6e5b1f8b50140b79ef005f55866ca3f5543c43b0e85f7a44a652f13", kitSha256: "9fc656c604fb40faa16d6c2577919b50d12fbacd46218cd76a9be4a51c018303", changed: 1301 }, // maxChannelDelta: 200
-        "w412-touch-dpr1.25-s2": { v138Size: "495x546", kitSize: "495x546", v138Sha256: "f6ef924696ccb86cd702b0ec58562234d2f4978f7cf30beda63486c10647d602", kitSha256: "1746d52d27d9551eab0f98f1a06777d9b7736b86aaa5b2b0b8b52c97f14e7329", changed: 2567 }, // maxChannelDelta: 200
-        "w412-touch-dpr1.5-s2": { v138Size: "594x656", kitSize: "594x656", v138Sha256: "7cd3e267b0a423da761cacb97667bb21ffafb7975320cd9b6ef906ecf8119367", kitSha256: "4210265f8e24c80338841eb600e421743d8fe4c70798e15a2389d70aff5e2b9d", changed: 3403 }, // maxChannelDelta: 200
         "w412-touch-dpr2-s2": { v138Size: "792x874", kitSize: "792x874", v138Sha256: "57ff991364f6131158783d013c99df7e5e6c38e91a0439fcb11a142e8d602bde", kitSha256: "89fc972c1d60c551b5339159f3b3e7e667885d21473f8f96de70d0f177cf161f", changed: 5200 }, // maxChannelDelta: 200
+      },
+    },
+    {
+      id: "a117-a112-zebra-8-touch-composite-s2",
+      ruling: A117_ZEBRA_COMPOSITE_RULING,
+      cause: A117_ZEBRA_COMPOSITE_CAUSE,
+      removalTrigger: PERMANENT,
+      state: "zebra-8",
+      pixels: {
+        "w412-touch-dpr1.25-s2": { v138Size: "495x546", kitSize: "495x546", v138Sha256: "f6ef924696ccb86cd702b0ec58562234d2f4978f7cf30beda63486c10647d602", kitSha256: "1746d52d27d9551eab0f98f1a06777d9b7736b86aaa5b2b0b8b52c97f14e7329", changed: 2567 }, // maxChannelDelta: 200 (1896 scrollbar + 671 sticky zebra edge = 2567)
+        "w412-touch-dpr1.5-s2": { v138Size: "594x656", kitSize: "594x656", v138Sha256: "7cd3e267b0a423da761cacb97667bb21ffafb7975320cd9b6ef906ecf8119367", kitSha256: "4210265f8e24c80338841eb600e421743d8fe4c70798e15a2389d70aff5e2b9d", changed: 3403 }, // maxChannelDelta: 200 (2728 scrollbar + 675 sticky zebra edge = 3403)
       },
     },
     {

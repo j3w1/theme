@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, h, onBeforeUnmount, onMounted, ref, watch, type VNode } from "vue";
+import { computed, h, nextTick, onBeforeUnmount, onMounted, provide, ref, watch, type VNode } from "vue";
 import { useSelectable } from "../config";
 import { matches } from "../metadata/display";
 import {
@@ -8,10 +8,12 @@ import {
   paginationTokens,
   resolveTableMoneyKind,
   SELECT_COLUMN_KEY,
+  TABLE_DATATABLE_CONTEXT_KEY,
   tableColumnKey,
   tableColumnLabel,
   tableColumnObject,
   tableRowId,
+  type J3DataTableBridge,
   type J3DataTableEvents,
   type J3DataTableProps,
   type J3DataTableSlots,
@@ -40,11 +42,18 @@ export type {
   J3DataTableSlots,
 } from "../metadata/tables";
 
+interface IndexedTableRow {
+  row: J3TableRow;
+  key: J3TableRowKey;
+  sourceIndex: number;
+}
+
 const props = withDefaults(defineProps<J3DataTableProps>(), dataTableDefaults);
 const emit = defineEmits<J3DataTableEvents>();
 const slots = defineSlots<J3DataTableSlots>();
 
 const resolvedSelectable = useSelectable("content", () => props.selectable);
+const rootEl = ref<HTMLElement | null>(null);
 
 // Coarse-pointer layout switches only after mount so SSR and initial hydration markup match identically.
 const isPhone = ref(false);
@@ -53,49 +62,87 @@ const refreshPhone = () => {
   isPhone.value = Boolean(coarseQuery?.matches);
 };
 
-onMounted(() => {
-  if (typeof window !== "undefined" && typeof window.matchMedia === "function") {
-    coarseQuery = window.matchMedia("(pointer: coarse)");
-    refreshPhone();
-    coarseQuery.addEventListener("change", refreshPhone);
-  }
-});
-
-onBeforeUnmount(() => {
-  coarseQuery?.removeEventListener("change", refreshPhone);
-});
-
 const queryState = ref(props.query ?? "");
 const page = ref(1);
 const sortState = ref<J3TableSort | undefined>(props.sort ? { ...props.sort } : undefined);
 const numbersState = ref(Boolean(props.showNumbers));
 const filtersState = ref<Record<string, J3ChoiceValue>>({ ...(props.filters ?? {}) });
 
+function sameFilters(
+  a: Readonly<Record<string, J3ChoiceValue>>,
+  b: Readonly<Record<string, J3ChoiceValue>>,
+): boolean {
+  const keysA = Object.keys(a);
+  const keysB = Object.keys(b);
+  if (keysA.length !== keysB.length) return false;
+  for (const key of keysA) {
+    if (!Object.prototype.hasOwnProperty.call(b, key) || !Object.is(a[key], b[key])) return false;
+  }
+  return true;
+}
+
 watch(() => props.query, (next) => {
-  queryState.value = next ?? "";
-  page.value = 1;
+  const normalized = next ?? "";
+  if (queryState.value !== normalized) {
+    queryState.value = normalized;
+    page.value = 1;
+  }
 });
-watch(() => props.sort, (next) => {
-  sortState.value = next ? { ...next } : undefined;
-});
+watch(
+  () => props.sort,
+  (next) => {
+    sortState.value = next ? { ...next } : undefined;
+  },
+  { deep: true },
+);
 watch(() => props.showNumbers, (next) => {
   numbersState.value = Boolean(next);
 });
-watch(() => props.filters, (next) => {
-  filtersState.value = { ...(next ?? {}) };
-  page.value = 1;
-});
+watch(
+  () => props.filters,
+  (next) => {
+    const normalized = { ...(next ?? {}) };
+    if (!sameFilters(filtersState.value, normalized)) {
+      filtersState.value = normalized;
+      page.value = 1;
+    }
+  },
+  { deep: true },
+);
 
 const sourceColumns = computed<readonly J3TableColumn[]>(() => props.columns ?? []);
 const sourceRows = computed<readonly J3TableRow[]>(() => props.rows ?? []);
 const selectedList = computed<readonly J3TableRowKey[]>(() => props.selected ?? []);
 
+// Resolve one stable key per source row before filtering, sorting or paging so rows without explicit IDs keep
+// identical identity across pages, sort orders, filters and virtualized slices (review a2.4).
+const indexedSourceRows = computed<IndexedTableRow[]>(() =>
+  sourceRows.value.map((row, sourceIndex) => ({
+    row,
+    key: tableRowId(row, props.rowKey, sourceIndex),
+    sourceIndex,
+  })),
+);
+
+const disabledRowKeySet = computed<ReadonlySet<J3TableRowKey>>(() => {
+  const disabled = new Set<J3TableRowKey>();
+  for (const entry of indexedSourceRows.value) {
+    if (entry.row.disabled) disabled.add(entry.key);
+  }
+  return disabled;
+});
+
+// Active selection excludes rows currently marked disabled while preserving enabled selections hidden by filters (review a2.5).
+const activeSelectedList = computed<J3TableRowKey[]>(() =>
+  selectedList.value.filter((id) => !disabledRowKeySet.value.has(id)),
+);
+
 const inlineFilters = computed(() =>
   Boolean(props.filterable && sourceColumns.value.some((col) => Boolean(tableColumnObject(col)?.filter))),
 );
 
-const processedRows = computed<J3TableRow[]>(() => {
-  let list = filterTableRows(sourceRows.value, queryState.value, (row) =>
+const processedEntries = computed<IndexedTableRow[]>(() => {
+  let list = filterTableRows(indexedSourceRows.value, queryState.value, ({ row }) =>
     Object.values(row)
       .filter((v) => v !== null && v !== undefined && typeof v !== "object")
       .join(" "),
@@ -109,9 +156,10 @@ const processedRows = computed<J3TableRow[]>(() => {
       const filterValue = filtersState.value[key];
       if (filterValue == null || filterValue === "") continue;
       if (Array.isArray(obj.filter)) {
-        list = list.filter((row) => row[key] === filterValue || String(row[key] ?? "") === String(filterValue));
+        // Preserve strict value identity matching J3Select and v1.38 data.js:59 (review a2.7).
+        list = list.filter(({ row }) => Object.is(row[key], filterValue));
       } else {
-        list = list.filter((row) => matches(String(row[key] ?? ""), String(filterValue), true));
+        list = list.filter(({ row }) => matches(String(row[key] ?? ""), String(filterValue), true));
       }
     }
   }
@@ -121,7 +169,7 @@ const processedRows = computed<J3TableRow[]>(() => {
     const sortKey = activeSort.key;
     const factor = activeSort.direction === "desc" ? -1 : 1;
     list = list.slice().sort((a, b) =>
-      String(a[sortKey] ?? "").localeCompare(String(b[sortKey] ?? ""), undefined, { numeric: true }) * factor,
+      String(a.row[sortKey] ?? "").localeCompare(String(b.row[sortKey] ?? ""), undefined, { numeric: true }) * factor,
     );
   }
   return list;
@@ -134,18 +182,40 @@ const validPageSize = computed(() =>
 );
 
 const totalPages = computed(() =>
-  validPageSize.value ? Math.max(1, Math.ceil(processedRows.value.length / validPageSize.value)) : 1,
+  validPageSize.value ? Math.max(1, Math.ceil(processedEntries.value.length / validPageSize.value)) : 1,
 );
 
 watch(totalPages, (pagesCount) => {
   page.value = Math.min(Math.max(1, pagesCount), Math.max(1, page.value));
 });
 
-const visibleRows = computed<J3TableRow[]>(() => {
-  if (!validPageSize.value) return processedRows.value;
+// Long-table row windowing (A117 / A57 pattern) is tracked in follow-up issue #481 (blocks Job F).
+const visibleEntries = computed<IndexedTableRow[]>(() => {
+  if (!validPageSize.value) return processedEntries.value;
   const start = isPhone.value ? 0 : (page.value - 1) * validPageSize.value;
   const end = page.value * validPageSize.value;
-  return processedRows.value.slice(start, end);
+  return processedEntries.value.slice(start, end);
+});
+
+const visibleRows = computed<J3TableRow[]>(() => visibleEntries.value.map((entry) => entry.row));
+const visibleRowKeys = computed<J3TableRowKey[]>(() => visibleEntries.value.map((entry) => entry.key));
+
+const tableBridge = computed<J3DataTableBridge>(() => ({
+  rowKeys: visibleRowKeys.value,
+}));
+
+provide(TABLE_DATATABLE_CONTEXT_KEY, tableBridge);
+
+onMounted(() => {
+  if (typeof window !== "undefined" && typeof window.matchMedia === "function") {
+    coarseQuery = window.matchMedia("(pointer: coarse)");
+    refreshPhone();
+    coarseQuery.addEventListener("change", refreshPhone);
+  }
+});
+
+onBeforeUnmount(() => {
+  coarseQuery?.removeEventListener("change", refreshPhone);
 });
 
 const tableColumns = computed<J3TableColumn[]>(() => {
@@ -163,11 +233,11 @@ const tableColumns = computed<J3TableColumn[]>(() => {
 });
 
 const enabledRowIds = computed<J3TableRowKey[]>(() =>
-  processedRows.value.flatMap((row, index) => (row.disabled ? [] : [tableRowId(row, props.rowKey, index)])),
+  processedEntries.value.flatMap((entry) => (entry.row.disabled ? [] : [entry.key])),
 );
 
 const selectedEnabledCount = computed(() =>
-  enabledRowIds.value.filter((id) => selectedList.value.includes(id)).length,
+  enabledRowIds.value.filter((id) => activeSelectedList.value.includes(id)).length,
 );
 
 const allSelected = computed(
@@ -178,11 +248,15 @@ const someSelected = computed(
   () => selectedEnabledCount.value > 0 && selectedEnabledCount.value < enabledRowIds.value.length,
 );
 
-const bulkCountLabel = computed(() => tableCountText(selectedList.value.length, "selected item"));
+const bulkCountLabel = computed(() => tableCountText(activeSelectedList.value.length, "selected item"));
 
 // Private internal pagination tokens (v1.38 navigation.js:331-340; removal trigger: C2-09 #389 J3Pagination).
 const showPagination = computed(() => !props.loading && !props.error && totalPages.value > 1);
 const pageItems = computed(() => paginationTokens(page.value, totalPages.value));
+
+function entryKeyAt(row: J3TableRow, localIndex: number): J3TableRowKey {
+  return visibleEntries.value[localIndex]?.key ?? tableRowId(row, props.rowKey, localIndex);
+}
 
 function setQuery(next: string): void {
   queryState.value = next;
@@ -207,14 +281,24 @@ function setSort(key: string): void {
 }
 
 function choose(checked: boolean, keys: readonly J3TableRowKey[]): void {
+  const usableKeys = keys.filter((id) => !disabledRowKeySet.value.has(id));
   const next = checked
-    ? [...new Set([...selectedList.value, ...keys])]
-    : selectedList.value.filter((item) => !keys.includes(item));
+    ? [...new Set([...activeSelectedList.value, ...usableKeys])]
+    : activeSelectedList.value.filter((item) => !keys.includes(item));
   emit("update:selected", next);
 }
 
-function setPage(next: number): void {
-  page.value = Math.min(totalPages.value, Math.max(1, next));
+function setPage(next: number, source?: "prev" | "next"): void {
+  const clamped = Math.min(totalPages.value, Math.max(1, next));
+  page.value = clamped;
+  if ((source === "prev" && clamped <= 1) || (source === "next" && clamped >= totalPages.value)) {
+    void nextTick(() => {
+      const currentBtn = rootEl.value?.querySelector<HTMLElement>(
+        'nav.j3-data-table-pagination .j3-data-table-page-btn[aria-current="page"]',
+      );
+      currentBtn?.focus();
+    });
+  }
 }
 
 function isColumnFilterOptions(col: J3TableColumn): readonly J3ChoiceItem[] | null {
@@ -265,7 +349,8 @@ function resolveCurrency(col: J3TableColumn, row: J3TableRow): string {
 
 <template>
   <div
-    class="j3-data-table"
+    ref="rootEl"
+    :class="['j3-data-table', { 'j3-data-table--interactive': selectRows }]"
     data-j3-cmp="J3DataTable"
     :data-j3-selectable="String(resolvedSelectable)"
   >
@@ -275,7 +360,7 @@ function resolveCurrency(col: J3TableColumn, row: J3TableRow): string {
         :model-value="queryState"
         label="Filter rows"
         placeholder="Filter rows"
-        :count="processedRows.length"
+        :count="processedEntries.length"
         :selectable="resolvedSelectable"
         @update:model-value="setQuery"
       />
@@ -288,13 +373,13 @@ function resolveCurrency(col: J3TableColumn, row: J3TableRow): string {
       <slot name="actions" />
     </div>
 
-    <div v-if="selectRows && selectedList.length" class="j3-data-table-bulk">
+    <div v-if="selectRows && activeSelectedList.length" class="j3-data-table-bulk">
       <span class="j3-data-table-bulk-count">{{ bulkCountLabel }}</span>
-      <slot name="bulk" :selected="selectedList">
+      <slot name="bulk" :selected="activeSelectedList">
         <J3Button
           class="j3-data-table-bulk-apply"
           :selectable="resolvedSelectable"
-          @click="emit('bulk', [...selectedList])"
+          @click="emit('bulk', [...activeSelectedList])"
         >{{ bulkLabel || "Apply to selection" }}</J3Button>
       </slot>
       <J3Button
@@ -316,7 +401,7 @@ function resolveCurrency(col: J3TableColumn, row: J3TableRow): string {
       :loading="loading"
       :error="error"
       :show-numbers="numbersState"
-      :selected="selectRows ? selectedList : []"
+      :selected="selectRows ? activeSelectedList : []"
       :selectable="resolvedSelectable"
       @retry="emit('retry')"
     >
@@ -372,20 +457,20 @@ function resolveCurrency(col: J3TableColumn, row: J3TableRow): string {
       <template #cell="{ row, column, value, index }">
         <J3Checkbox
           v-if="tableColumnKey(column) === SELECT_COLUMN_KEY"
-          :model-value="selectedList.includes(tableRowId(row, rowKey, index))"
+          :model-value="activeSelectedList.includes(entryKeyAt(row, index))"
           :disabled="Boolean(row.disabled)"
-          :label="String(tableRowId(row, rowKey, index))"
+          :label="String(entryKeyAt(row, index))"
           :selectable="resolvedSelectable"
-          @update:model-value="!row.disabled && choose($event, [tableRowId(row, rowKey, index)])"
+          @update:model-value="!row.disabled && choose($event, [entryKeyAt(row, index)])"
         >
-          <em v-if="inlineFilters" class="j3-table-sr">Select {{ tableRowId(row, rowKey, index) }}</em>
+          <em v-if="inlineFilters" class="j3-table-sr">Select {{ entryKeyAt(row, index) }}</em>
           <J3Match
             v-else-if="queryState"
-            :text="String(tableRowId(row, rowKey, index))"
+            :text="String(entryKeyAt(row, index))"
             :query="queryState"
             :selectable="resolvedSelectable"
           />
-          <template v-else>{{ tableRowId(row, rowKey, index) }}</template>
+          <template v-else>{{ entryKeyAt(row, index) }}</template>
         </J3Checkbox>
         <slot
           v-else-if="slots.cell"
@@ -442,10 +527,10 @@ function resolveCurrency(col: J3TableColumn, row: J3TableRow): string {
         class="j3-data-table-page-prev"
         :disabled="page <= 1"
         :selectable="resolvedSelectable"
-        @click="setPage(page - 1)"
+        @click="setPage(page - 1, 'prev')"
       >Previous</J3Button>
       <span class="j3-data-table-page-numbers">
-        <template v-for="(token, tokenIdx) in pageItems" :key="`${token}-${tokenIdx}`">
+        <template v-for="(token, tokenIdx) in pageItems" :key="token === '…' ? `gap-${tokenIdx}` : `page-${token}`">
           <span v-if="token === '…'" class="j3-data-table-page-gap" aria-hidden="true">…</span>
           <J3Button
             v-else
@@ -463,7 +548,7 @@ function resolveCurrency(col: J3TableColumn, row: J3TableRow): string {
         class="j3-data-table-page-next"
         :disabled="page >= totalPages"
         :selectable="resolvedSelectable"
-        @click="setPage(page + 1)"
+        @click="setPage(page + 1, 'next')"
       >Next</J3Button>
     </nav>
   </div>

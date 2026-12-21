@@ -97,7 +97,8 @@
     background: var(--color-v5-hairline);
   }
 
-  .j3-table thead > tr:first-child > th {
+  /* Keep the sticky first header cell pinned while positioning subsequent headers for separator pseudo-elements. */
+  .j3-table thead > tr:first-child > th:not(:first-child) {
     position: relative;
   }
 
@@ -158,11 +159,11 @@
     }
   }
 
-  .j3-table tbody:not(.j3-table-column-set):has(> tr:nth-child(6)) > tr:nth-child(even) {
+  .j3-table tbody:not(.j3-table-column-set):has(> tr:nth-child(6)) > tr:nth-child(even):not([aria-selected="true"]) {
     background-color: var(--color-v5-zebra);
   }
 
-  .j3-table tbody:not(.j3-table-column-set):has(> tr:nth-child(6)) > tr:nth-child(even) > td:first-child {
+  .j3-table tbody:not(.j3-table-column-set):has(> tr:nth-child(6)) > tr:nth-child(even):not([aria-selected="true"]) > td:first-child {
     background-color: var(--color-v5-zebra);
   }
 
@@ -177,6 +178,12 @@
   .j3-table tbody:not(.j3-table-column-set) > tr[aria-disabled="true"] {
     opacity: var(--v5-state-disabled-opacity);
     cursor: not-allowed;
+  }
+
+  /* Prevent nested disabled controls inside a disabled row from compounding opacity below 38 %. */
+  .j3-table tbody:not(.j3-table-column-set) > tr[aria-disabled="true"] .j3-checkbox > .j3-checkbox-control:disabled,
+  .j3-table tbody:not(.j3-table-column-set) > tr[aria-disabled="true"] .j3-money[aria-disabled="true"] {
+    opacity: 1;
   }
 
   .j3-table .j3-money {
@@ -287,7 +294,7 @@
 
     .j3-table:not(.j3-table--stack) :is(td, th):first-child {
       position: sticky;
-      left: 0;
+      inset-inline-start: 0;
       z-index: 1;
       background: var(--color-v5-canvas);
       max-width: 40vw;

@@ -1,6 +1,6 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
-import { createSSRApp, defineComponent, h, nextTick } from "vue";
+import { createSSRApp, defineComponent, h, nextTick, reactive, ref } from "vue";
 import { renderToString } from "@vue/server-renderer";
 import UI, {
   J3DataTable,
@@ -9,12 +9,14 @@ import UI, {
   J3Table,
   type J3TableColumn,
   type J3TableRow,
+  type J3TableSort,
 } from "../src/index";
 import {
   isTableMoneyCell,
   paginationTokens,
   resolveTableMoneyKind,
   TABLE_NEUTRAL_MONEY_KINDS,
+  tableColumnKey,
   tableFillIndex,
 } from "../src/metadata/tables";
 import {
@@ -82,6 +84,13 @@ describe("tables metadata helpers", () => {
     }
     expect(resolveTableMoneyKind(amountCol, { amount: 20, direction: "in" })).toBe("in");
     expect(resolveTableMoneyKind(totalCol, { total: 20 })).toBe("balance");
+  });
+
+  it("resolves column keys with value and id fallbacks before label (v1.38 parts.js:6)", () => {
+    expect(tableColumnKey({ key: "order_id", value: "v", id: "i", label: "Order" })).toBe("order_id");
+    expect(tableColumnKey({ value: "order_val", id: "i", label: "Order" })).toBe("order_val");
+    expect(tableColumnKey({ id: "order_id_only", label: "Order" })).toBe("order_id_only");
+    expect(tableColumnKey({ label: "Order" })).toBe("Order");
   });
 });
 
@@ -453,6 +462,322 @@ describe("J3DataTable", () => {
     expect(errored.find(".j3-data-table-pagination").exists()).toBe(false);
     await errored.find(".j3-error-state-retry").trigger("click");
     expect(onRetry).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps stable source row identity across pageSize=1 pagination, sorting and filtering when rows omit IDs", async () => {
+    const selected = ref<Array<string | number>>([]);
+    const keylessRows: J3TableRow[] = [
+      { supplier: "Bravo Pier", items: 20 },
+      { supplier: "Alpha Quay", items: 10 },
+      { supplier: "Charlie Basin", items: 30 },
+    ];
+    const wrapper = mount(defineComponent({
+      setup() {
+        return () => h(J3Provider, null, () =>
+          h(J3DataTable, {
+            label: "Keyless orders",
+            columns: [
+              { key: "supplier", label: "Supplier" },
+              { key: "items", label: "Items", numeric: true },
+            ],
+            rows: keylessRows,
+            selectRows: true,
+            selected: selected.value,
+            pageSize: 1,
+            "onUpdate:selected": (next: Array<string | number>) => { selected.value = next; },
+          }),
+        );
+      },
+    }));
+
+    // Navigate to page 2 (source index 1: Alpha Quay) and select it.
+    await wrapper.find("button.j3-data-table-page-next").trigger("click");
+    await nextTick();
+    expect(wrapper.find("tbody tr").text()).toContain("Alpha Quay");
+    await wrapper.find("tbody tr button.j3-checkbox-control").trigger("click");
+    await nextTick();
+    expect(selected.value).toEqual([1]);
+
+    // Returning to page 1 (source index 0: Bravo Pier) must NOT show Bravo Pier selected.
+    await wrapper.find("button.j3-data-table-page-prev").trigger("click");
+    await nextTick();
+    expect(wrapper.find("tbody tr").text()).toContain("Bravo Pier");
+    expect(wrapper.find("tbody tr").attributes("aria-selected")).toBeUndefined();
+    expect(wrapper.find("tbody tr button.j3-checkbox-control").attributes("aria-checked")).toBe("false");
+
+    // Sorting ascending moves Alpha Quay (source key 1) to page 1 while keeping its selection intact.
+    await wrapper.find("thead th button.j3-table-sort-btn").trigger("click");
+    await nextTick();
+    expect(wrapper.find("tbody tr").text()).toContain("Alpha Quay");
+    expect(wrapper.find("tbody tr").attributes("aria-selected")).toBe("true");
+    expect(wrapper.find("tbody tr button.j3-checkbox-control").attributes("aria-checked")).toBe("true");
+  });
+
+  it("excludes rows that become disabled from bulk actions while preserving hidden enabled selections", async () => {
+    const selected = ref<Array<string | number>>(["R1", "R2"]);
+    const rowsState = ref<J3TableRow[]>([
+      { id: "R1", group: "Ops", disabled: false },
+      { id: "R2", group: "Docs", disabled: false },
+      { id: "R3", group: "Ops", disabled: false },
+    ]);
+    const filtersState = ref<Record<string, string | number>>({ group: "Ops" });
+    const bulkEvents: Array<Array<string | number>> = [];
+    const slotCounts: number[] = [];
+
+    const wrapper = mount(defineComponent({
+      setup() {
+        return () => h(J3Provider, null, () =>
+          h(J3DataTable, {
+            label: "Tasks",
+            columns: [
+              { key: "id", label: "ID" },
+              { key: "group", label: "Group", filter: ["Ops", "Docs"] },
+            ],
+            rows: rowsState.value,
+            filterable: true,
+            filters: filtersState.value,
+            selectRows: true,
+            selected: selected.value,
+            "onUpdate:selected": (next: Array<string | number>) => { selected.value = next; },
+            onBulk: (ids: Array<string | number>) => bulkEvents.push(ids),
+          }),
+        );
+      },
+    }));
+
+    // R1 (visible) and R2 (hidden by Ops filter) are both enabled and counted.
+    expect(wrapper.find(".j3-data-table-bulk-count").text()).toBe("2 selected items");
+
+    // Now disable R1 after it was already selected.
+    rowsState.value = [
+      { id: "R1", group: "Ops", disabled: true },
+      { id: "R2", group: "Docs", disabled: false },
+      { id: "R3", group: "Ops", disabled: false },
+    ];
+    await nextTick();
+
+    // Only enabled R2 remains active in bulk count and Apply payload; disabled R1 is excluded.
+    expect(wrapper.find(".j3-data-table-bulk-count").text()).toBe("1 selected item");
+    await wrapper.find(".j3-data-table-bulk-apply").trigger("click");
+    expect(bulkEvents).toEqual([["R2"]]);
+
+    // Also verify custom bulk slot receives only active non-disabled keys.
+    const slotWrapper = mount(defineComponent({
+      setup() {
+        return () => h(J3Provider, null, () =>
+          h(
+            J3DataTable,
+            {
+              label: "Tasks",
+              columns: [{ key: "id", label: "ID" }],
+              rows: rowsState.value,
+              selectRows: true,
+              selected: selected.value,
+            },
+            {
+              bulk: ({ selected: ids }: { selected: readonly (string | number)[] }) => {
+                slotCounts.push(ids.length);
+                return h("span", { class: "slot-bulk" }, ids.join(","));
+              },
+            },
+          ),
+        );
+      },
+    }));
+    expect(slotWrapper.find(".slot-bulk").text()).toBe("R2");
+    expect(slotCounts.at(-1)).toBe(1);
+  });
+
+  it("reacts to in-place parent mutations of reactive sort and filters and resets page on filter change", async () => {
+    const sortModel = reactive<J3TableSort>({ key: "id", direction: "asc" });
+    const filtersModel = reactive<Record<string, string | number>>({ group: "" });
+
+    const wrapper = mount(defineComponent({
+      setup() {
+        return () => h(J3Provider, null, () =>
+          h(J3DataTable, {
+            label: "Components",
+            columns,
+            rows,
+            filterable: true,
+            sort: sortModel,
+            filters: filtersModel,
+            pageSize: 2,
+          }),
+        );
+      },
+    }));
+
+    expect(wrapper.findAll("tbody tr")[0]!.text()).toContain("J3Button");
+    // Move to page 2 before mutating in-place.
+    await wrapper.find("button.j3-data-table-page-next").trigger("click");
+    await nextTick();
+    expect(wrapper.find('.j3-data-table-page-btn[aria-current="page"]').text()).toBe("2");
+
+    // Mutate sort.direction in place without replacing object.
+    sortModel.direction = "desc";
+    await nextTick();
+    expect(wrapper.find("thead th").attributes("aria-sort")).toBe("descending");
+
+    // Mutate filters.group in place without replacing object: results update and page resets to 1.
+    filtersModel.group = "Data display";
+    await nextTick();
+    expect(wrapper.findAll("tbody tr")).toHaveLength(2);
+    expect(wrapper.findAll("tbody tr")[0]!.text()).toContain("J3Table");
+    expect(wrapper.find("nav.j3-data-table-pagination").exists()).toBe(false);
+  });
+
+  it("preserves strict value identity for J3Select option filters alongside an active text filter", async () => {
+    const mixedColumns: J3TableColumn[] = [
+      { key: "name", label: "Name", filter: "text" },
+      {
+        key: "code",
+        label: "Code",
+        filter: [
+          { label: "Number 1", value: 1 },
+          { label: "String 1", value: "1" },
+        ],
+      },
+    ];
+    const mixedRows: J3TableRow[] = [
+      { id: "a", name: "Item alpha", code: 1 },
+      { id: "b", name: "Item alpha string", code: "1" },
+      { id: "c", name: "Other beta", code: 1 },
+    ];
+    const activeFilters = ref<Record<string, string | number>>({ name: "alpha", code: 1 });
+
+    const wrapper = mount(defineComponent({
+      setup() {
+        return () => h(J3Provider, null, () =>
+          h(J3DataTable, {
+            label: "Mixed codes",
+            columns: mixedColumns,
+            rows: mixedRows,
+            filterable: true,
+            filters: activeFilters.value,
+          }),
+        );
+      },
+    }));
+
+    expect(wrapper.findAll("tbody tr")).toHaveLength(1);
+    expect(wrapper.find("tbody tr").text()).toContain("Item alpha");
+    expect(wrapper.find("tbody tr").text()).not.toContain("string");
+
+    activeFilters.value = { name: "alpha", code: "1" };
+    await nextTick();
+    expect(wrapper.findAll("tbody tr")).toHaveLength(1);
+    expect(wrapper.find("tbody tr").text()).toContain("Item alpha string");
+  });
+
+  it("preserves focused pagination button across ellipsis window shifts and hands off focus when Previous/Next disables", async () => {
+    const eightRows: J3TableRow[] = Array.from({ length: 8 }, (_, i) => ({
+      id: `R${i + 1}`,
+      supplier: `Supplier ${i + 1}`,
+      items: i + 1,
+    }));
+    const wrapper = mount(defineComponent({
+      setup() {
+        return () => h(J3Provider, null, () =>
+          h(J3DataTable, {
+            label: "Paginated",
+            columns: sampleColumns,
+            rows: eightRows,
+            pageSize: 1,
+          }),
+        );
+      },
+    }), { attachTo: document.body });
+
+    try {
+      // Navigate to page 4 so window is [1, '…', 3, 4, 5, '…', 8].
+      const nextBtn = wrapper.find("button.j3-data-table-page-next");
+      await nextBtn.trigger("click");
+      await nextBtn.trigger("click");
+      await nextBtn.trigger("click");
+      await nextTick();
+      expect(wrapper.find('.j3-data-table-page-btn[aria-current="page"]').text()).toBe("4");
+
+      // Focus Page 5 button and activate it: ellipsis shifts but Page 5 button DOM node and focus stay intact.
+      const page5Btn = wrapper.find('button.j3-data-table-page-btn[aria-label="Page 5"]');
+      const page5El = page5Btn.element as HTMLButtonElement;
+      page5El.focus();
+      expect(document.activeElement).toBe(page5El);
+      await page5Btn.trigger("click");
+      await nextTick();
+      expect(wrapper.find('.j3-data-table-page-btn[aria-current="page"]').text()).toBe("5");
+      expect(wrapper.find('button.j3-data-table-page-btn[aria-label="Page 5"]').element).toBe(page5El);
+      expect(document.activeElement).toBe(page5El);
+
+      // Navigate to page 7 then press Next -> page 8 disables Next and moves focus to current page button (not body).
+      await wrapper.find('button.j3-data-table-page-btn[aria-label="Page 8"]').trigger("click");
+      await nextTick();
+      await wrapper.find("button.j3-data-table-page-prev").trigger("click");
+      await nextTick();
+      const nextEl = wrapper.find("button.j3-data-table-page-next").element as HTMLButtonElement;
+      nextEl.focus();
+      await wrapper.find("button.j3-data-table-page-next").trigger("click");
+      await nextTick();
+      expect(nextEl.disabled).toBe(true);
+      expect(document.activeElement).toBe(wrapper.find('.j3-data-table-page-btn[aria-current="page"]').element);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("updates header separator --_j3-sep-pixel on DPR-only resolution changes and cleans up on unmount", async () => {
+    const origDpr = Object.getOwnPropertyDescriptor(window, "devicePixelRatio");
+    const origMatchMedia = window.matchMedia;
+    let currentDpr = 2;
+    const listeners = new Map<string, Set<() => void>>();
+
+    Object.defineProperty(window, "devicePixelRatio", {
+      configurable: true,
+      get: () => currentDpr,
+    });
+    window.matchMedia = ((query: string) => {
+      const set = listeners.get(query) ?? new Set<() => void>();
+      listeners.set(query, set);
+      return {
+        matches: query.includes(`${currentDpr}dppx`),
+        media: query,
+        onchange: null,
+        addEventListener: (_type: string, fn: () => void) => set.add(fn),
+        removeEventListener: (_type: string, fn: () => void) => set.delete(fn),
+        addListener: () => {},
+        removeListener: () => {},
+        dispatchEvent: () => true,
+      } as unknown as MediaQueryList;
+    }) as typeof window.matchMedia;
+
+    const wrapper = mount(defineComponent({
+      setup() {
+        return () => h(J3Provider, null, () =>
+          h(J3Table, { label: "DPR", columns: sampleColumns, rows: sampleRows }),
+        );
+      },
+    }), { attachTo: document.body });
+
+    const waitFrame = () => new Promise<void>((resolve) => setTimeout(resolve, 40));
+
+    try {
+      await waitFrame();
+      const headRow = wrapper.find("thead tr").element as HTMLElement;
+      expect(headRow.style.getPropertyValue("--_j3-sep-pixel")).toBe("0.5px");
+
+      // Simulate DPR-only change (2 -> 1.25) with zero DOM or box-size mutation.
+      currentDpr = 1.25;
+      for (const fn of [...(listeners.get("(resolution: 2dppx)") ?? [])]) fn();
+      await waitFrame();
+      expect(headRow.style.getPropertyValue("--_j3-sep-pixel")).toBe("0.8px");
+      expect(listeners.get("(resolution: 2dppx)")?.size ?? 0).toBe(0);
+      expect(listeners.get("(resolution: 1.25dppx)")?.size ?? 0).toBe(1);
+    } finally {
+      wrapper.unmount();
+      expect(listeners.get("(resolution: 1.25dppx)")?.size ?? 0).toBe(0);
+      window.matchMedia = origMatchMedia;
+      if (origDpr) Object.defineProperty(window, "devicePixelRatio", origDpr);
+    }
   });
 });
 

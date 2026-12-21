@@ -1,3 +1,4 @@
+import type { ComputedRef, InjectionKey } from "vue";
 import type { J3Selectable } from "../config";
 import type { J3ChoiceItem, J3ChoiceValue } from "../primitives/options";
 import type { ComponentMetadata } from "./component";
@@ -23,6 +24,10 @@ export type J3TableColumnFilter = "text" | boolean | readonly J3ChoiceItem[];
 export interface J3TableColumnObject {
   /** Property key read from each row object (defaults to value, id, label, title or name). */
   key?: string;
+  /** Fallback property key matching v1.38 parts.js:6 when `key` is omitted. */
+  value?: string;
+  /** Fallback property key matching v1.38 parts.js:6 when `key` and `value` are omitted. */
+  id?: string;
   /** Header text shown in the column header cell. */
   label?: string;
   /** Fallback header text when `label` is omitted. */
@@ -297,6 +302,13 @@ export const TABLE_NEUTRAL_MONEY_KINDS: ReadonlySet<string> = new Set([
 
 export const SELECT_COLUMN_KEY = "__selected";
 
+export interface J3DataTableBridge {
+  rowKeys?: readonly J3TableRowKey[];
+}
+
+/** Module-internal bridge letting J3DataTable supply stable source row keys to J3Table without extra public props. */
+export const TABLE_DATATABLE_CONTEXT_KEY: InjectionKey<ComputedRef<J3DataTableBridge>> = Symbol("j3DataTableBridge");
+
 export function tableColumnObject(column: J3TableColumn): J3TableColumnObject | null {
   return column !== null && typeof column === "object" ? column : null;
 }
@@ -309,7 +321,7 @@ export function tableColumnLabel(column: J3TableColumn): string {
 
 export function tableColumnKey(column: J3TableColumn): string {
   const obj = tableColumnObject(column);
-  if (obj) return obj.key ?? tableColumnLabel(obj);
+  if (obj) return obj.key ?? obj.value ?? obj.id ?? tableColumnLabel(obj);
   return String(column ?? "");
 }
 

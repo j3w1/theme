@@ -111,9 +111,9 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Alert: 10 * 1024, // measured 8867 B (+10 % = 9754 B, next KiB; composes J3Button and J3Icon)
   J3Banner: 10 * 1024, // measured 8870 B (+10 % = 9757 B, next KiB; composes J3Button and J3Icon)
   J3Toast: 13 * 1024, // measured 11210 B (+10 % = 12332 B, next KiB; composes J3Button, J3Icon, J3LoadingIndicator and J3Progress)
-  J3Table: 23 * 1024, // measured 21330 B (+10 % = 23464 B, next KiB; composes J3ScrollArea, J3Money, J3ErrorState)
-  J3DataTable: 37 * 1024, // measured 34246 B (+10 % = 37671 B, next KiB; composes J3Table, J3Button, J3Checkbox, J3SearchField, J3Select, J3TextField, J3Switch, J3Match)
-  J3FilterBar: 19 * 1024, // measured 17459 B (+10 % = 19205 B, next KiB; composes J3SearchField, J3Tabs, J3Button)
+  J3Table: 24 * 1024, // hosted clean-install-proof measured 21533 B (+10 % = 23687 B, next KiB; composes J3ScrollArea, J3Money, J3ErrorState)
+  J3DataTable: 37 * 1024, // hosted clean-install-proof measured 34381 B (+10 % = 37820 B, next KiB; composes J3Table, J3Button, J3Checkbox, J3SearchField, J3Select, J3TextField, J3Switch, J3Match)
+  J3FilterBar: 19 * 1024, // hosted clean-install-proof measured 17639 B (+10 % = 19403 B, next KiB; composes J3SearchField, J3Tabs, J3Button)
   // C5 components (C5 coordinator).
   J3PlatformMark: 33 * 1024, // measured 30444 B (+10 % = 33489 B, next KiB): includes the full v1.38 brand artwork register (brand-paths.json + reference outlines + platform stroke paths), A40 app-scoped brand registry, root SVG validator, and J3Icon grid fallback
   J3BarcodeLabel: 11 * 1024, // measured 9724 B (+10 % = 10697 B, next KiB): includes zero-dependency CODE128 auto encoder, pHYs PNG dpi writer, SVG recorder and local logo crop

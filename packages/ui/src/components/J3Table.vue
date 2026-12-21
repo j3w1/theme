@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, inject } from "vue";
 import { useSelectable } from "../config";
 import {
   isTableMoneyCell,
   resolveTableMoneyKind,
   SELECT_COLUMN_KEY,
+  TABLE_DATATABLE_CONTEXT_KEY,
   tableColumnKey,
   tableColumnLabel,
   tableColumnObject,
@@ -57,6 +58,7 @@ const emit = defineEmits<J3TableEvents>();
 const slots = defineSlots<J3TableSlots>();
 
 const resolvedSelectable = useSelectable("content", () => props.selectable);
+const dataTableBridge = inject(TABLE_DATATABLE_CONTEXT_KEY, undefined);
 
 const colEntries = computed<NormalizedColumn[]>(() =>
   (props.columns ?? []).map((raw) => {
@@ -113,13 +115,13 @@ function isFillCell(cellIndex: number): boolean {
 }
 
 function rowId(row: J3TableRow, index: number): J3TableRowKey {
+  const bridged = dataTableBridge?.value?.rowKeys?.[index];
+  if (bridged !== undefined) return bridged;
   return tableRowId(row, props.rowKey, index);
 }
 
 function isSelected(row: J3TableRow, index: number): boolean {
   if (!selectedSet.value.size) return false;
-  const key = row[props.rowKey];
-  if (typeof key === "string" || typeof key === "number") return selectedSet.value.has(key);
   return selectedSet.value.has(rowId(row, index));
 }
 

@@ -56,16 +56,28 @@ test("J3Table, J3DataTable and J3FilterBar match v1.38 final cascade tokens, zeb
   expect(await staticTable.locator("thead > tr").evaluate((el) => getComputedStyle(el, "::after").backgroundColor)).toBe(structure);
   expect(await staticTable.locator("tbody:not(.j3-table-column-set) > tr").first().evaluate((el) => getComputedStyle(el, "::after").backgroundColor)).toBe(hairline);
 
-  // Static J3Table rows NEVER lift on pointer hover.
+  // Static J3Table rows NEVER lift on pointer hover (verified on every cell).
   const staticRow = staticTable.locator("tbody:not(.j3-table-column-set) > tr").nth(1);
-  const staticRowRestBg = await staticRow.evaluate((el) => getComputedStyle(el).backgroundColor);
+  const staticCellRest = await staticRow.locator("td").evaluateAll((cells) =>
+    cells.map((el) => ({ bg: getComputedStyle(el).backgroundColor, color: getComputedStyle(el).color })),
+  );
   await staticRow.hover();
-  expect(await staticRow.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(staticRowRestBg);
+  const staticCellHovered = await staticRow.locator("td").evaluateAll((cells) =>
+    cells.map((el) => ({ bg: getComputedStyle(el).backgroundColor, color: getComputedStyle(el).color })),
+  );
+  expect(staticCellHovered).toEqual(staticCellRest);
 
-  // Zebra stripes appear from 6 body rows.
+  // Zebra stripes appear from 6 body rows, and an even selected row wins over zebra on both row and sticky first cell.
   const zebraTable = root.locator("#table-zebra-host table.j3-table");
   await expect(zebraTable.locator("tbody > tr").nth(1)).toHaveCSS("background-color", zebra);
   await expect(zebraTable.locator("tbody > tr").nth(1).locator("td").first()).toHaveCSS("background-color", zebra);
+  const evenSelectedRow = zebraTable.locator("tbody > tr").nth(3);
+  await expect(evenSelectedRow).toHaveAttribute("aria-selected", "true");
+  await expect(evenSelectedRow).toHaveCSS("background-color", selected);
+  await expect(evenSelectedRow.locator("td").first()).toHaveCSS("background-color", selected);
+
+  // Disabled row nested J3Money does not compound opacity below 38 % (a2.19).
+  await expect(root.locator('#table-money-host tbody tr[aria-disabled="true"] .j3-money')).toHaveCSS("opacity", "1");
 
   // J3Table empty and loading skeleton match v1.38 computed values directly (Analyst A113 / A47.2 / A53 route;
   // v1.38 #examples .table-states sits inside a 240 px docs grid with sibling cross-stretch).
@@ -128,28 +140,107 @@ test("J3Table, J3DataTable and J3FilterBar match v1.38 final cascade tokens, zeb
   await expect(dtRows.nth(0)).toHaveAttribute("aria-selected", "true");
   await expect(dtRows.nth(0)).toHaveCSS("background-color", selected);
 
-  // Enabled unselected row lifts its cells to v5 hover fill and heading text under pointer (v1.38 html:1257
-  // and html:6167, Analyst A114).
+  // Enabled unselected row lifts EVERY cell (including sticky cell 0) to v5 hover fill and heading text under pointer
+  // (v1.38 html:1257 and html:6167, Analyst A114).
   const enabledRow = dtRows.nth(1);
   await enabledRow.hover();
   await expect(enabledRow).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-  await expect(enabledRow.locator("td").first()).toHaveCSS("background-color", hover);
-  await expect(enabledRow.locator("td").first()).toHaveCSS("color", heading);
-  await expect(enabledRow.locator("td").nth(1)).toHaveCSS("background-color", hover);
-  await expect(enabledRow.locator("td").nth(1)).toHaveCSS("color", heading);
+  const enabledCellsCount = await enabledRow.locator("td").count();
+  expect(enabledCellsCount).toBe(4);
+  for (let i = 0; i < enabledCellsCount; i += 1) {
+    await expect(enabledRow.locator("td").nth(i)).toHaveCSS("background-color", hover);
+    await expect(enabledRow.locator("td").nth(i)).toHaveCSS("color", heading);
+  }
 
-  // A31: disabled row NEVER lifts on hover and keeps its rest opacity, canvas sticky cell and rest text colour.
+  // A31: disabled row NEVER lifts on hover and keeps its rest opacity, canvas sticky cell and rest text colour across ALL cells.
   const disabledRow = dtRows.nth(2);
   await expect(disabledRow).toHaveAttribute("aria-disabled", "true");
+  await expect(disabledRow.locator(".j3-checkbox > .j3-checkbox-control")).toHaveCSS("opacity", "1");
   const disabledRestBg = await disabledRow.evaluate((el) => getComputedStyle(el).backgroundColor);
-  const disabledCellRestBg = await disabledRow.locator("td").first().evaluate((el) => getComputedStyle(el).backgroundColor);
-  const disabledCellRestColor = await disabledRow.locator("td").first().evaluate((el) => getComputedStyle(el).color);
+  const disabledCellsRest = await disabledRow.locator("td").evaluateAll((cells) =>
+    cells.map((el) => ({ bg: getComputedStyle(el).backgroundColor, color: getComputedStyle(el).color })),
+  );
   await disabledRow.hover({ force: true });
   expect(await disabledRow.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(disabledRestBg);
-  expect(await disabledRow.locator("td").first().evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(disabledCellRestBg);
-  expect(await disabledRow.locator("td").first().evaluate((el) => getComputedStyle(el).color)).toBe(disabledCellRestColor);
-  expect(disabledCellRestBg).toBe(canvas);
-  expect(disabledCellRestColor).toBe(text);
+  const disabledCellsHovered = await disabledRow.locator("td").evaluateAll((cells) =>
+    cells.map((el) => ({ bg: getComputedStyle(el).backgroundColor, color: getComputedStyle(el).color })),
+  );
+  expect(disabledCellsHovered).toEqual(disabledCellsRest);
+  expect(disabledCellsRest[0]).toEqual({ bg: canvas, color: text });
+
+  // A114: read-only J3DataTable (selectRows=false, plain cells) NEVER lifts on hover.
+  const readOnlyRow = root.locator("#datatable-inline-host .j3-table tbody:not(.j3-table-column-set) > tr").nth(0);
+  const readOnlyRest = await readOnlyRow.locator("td").evaluateAll((cells) =>
+    cells.map((el) => ({ bg: getComputedStyle(el).backgroundColor, color: getComputedStyle(el).color })),
+  );
+  await readOnlyRow.hover();
+  const readOnlyHovered = await readOnlyRow.locator("td").evaluateAll((cells) =>
+    cells.map((el) => ({ bg: getComputedStyle(el).backgroundColor, color: getComputedStyle(el).color })),
+  );
+  expect(readOnlyHovered).toEqual(readOnlyRest);
+});
+
+test("J3Table keeps sticky first header and body cell pinned on horizontal scroll (LTR fine and RTL coarse)", verification({
+  component: "j3table",
+  category: "reflow",
+  states: ["sticky-horizontal", "rtl-coarse"],
+  variants: ["table"],
+  note: "Chromium sticky first-column header and body pinning during horizontal scroll (fine LTR and coarse RTL).",
+}), async ({ browser }) => {
+  // Fine-pointer LTR horizontal scroll keeps both th:first-child and td:first-child pinned at viewport left.
+  const fineCtx = await browser.newContext({ viewport: { width: 1280, height: 900 }, hasTouch: false, isMobile: false });
+  const finePage = await fineCtx.newPage();
+  try {
+    const root = await fixture(finePage);
+    const vp = root.locator("#table-wide-sticky-host .j3-scroll-area-viewport");
+    const firstTh = root.locator("#table-wide-sticky-host thead th").first();
+    const firstTd = root.locator("#table-wide-sticky-host tbody td").first();
+    await expect(firstTh).toHaveCSS("position", "sticky");
+    const before = await finePage.evaluate(() => {
+      const v = document.querySelector("#table-wide-sticky-host .j3-scroll-area-viewport");
+      const th = document.querySelector("#table-wide-sticky-host thead th:first-child");
+      const td = document.querySelector("#table-wide-sticky-host tbody td:first-child");
+      return { vLeft: v.getBoundingClientRect().left, thLeft: th.getBoundingClientRect().left, tdLeft: td.getBoundingClientRect().left };
+    });
+    await vp.evaluate((el) => { el.scrollLeft = 220; });
+    const after = await finePage.evaluate(() => {
+      const v = document.querySelector("#table-wide-sticky-host .j3-scroll-area-viewport");
+      const th = document.querySelector("#table-wide-sticky-host thead th:first-child");
+      const td = document.querySelector("#table-wide-sticky-host tbody td:first-child");
+      return { scrollLeft: v.scrollLeft, vLeft: v.getBoundingClientRect().left, thLeft: th.getBoundingClientRect().left, tdLeft: td.getBoundingClientRect().left };
+    });
+    expect(after.scrollLeft).toBeGreaterThan(100);
+    expect(Math.abs(after.thLeft - before.vLeft)).toBeLessThanOrEqual(1);
+    expect(Math.abs(after.tdLeft - before.vLeft)).toBeLessThanOrEqual(1);
+    await expect(firstTd).toBeVisible();
+  } finally {
+    await fineCtx.close();
+  }
+
+  // Coarse-pointer RTL horizontal scroll keeps both th:first-child and td:first-child pinned at viewport right (inline-start).
+  const coarseCtx = await browser.newContext({ viewport: { width: 412, height: 900 }, hasTouch: true, isMobile: true });
+  const coarsePage = await coarseCtx.newPage();
+  try {
+    const root = await fixture(coarsePage);
+    const rtlVp = root.locator("#table-wide-sticky-rtl-host .j3-scroll-area-viewport");
+    await rtlVp.evaluate((el) => { el.scrollLeft = -180; });
+    const rtlMetrics = await coarsePage.evaluate(() => {
+      const v = document.querySelector("#table-wide-sticky-rtl-host .j3-scroll-area-viewport");
+      const th = document.querySelector("#table-wide-sticky-rtl-host thead th:first-child");
+      const td = document.querySelector("#table-wide-sticky-rtl-host tbody td:first-child");
+      return {
+        scrollLeft: v.scrollLeft,
+        vRight: v.getBoundingClientRect().right,
+        thRight: th.getBoundingClientRect().right,
+        tdRight: td.getBoundingClientRect().right,
+      };
+    });
+    expect(Math.abs(rtlMetrics.scrollLeft)).toBeGreaterThan(50);
+    expect(Math.abs(rtlMetrics.thRight - rtlMetrics.vRight)).toBeLessThanOrEqual(1);
+    expect(Math.abs(rtlMetrics.tdRight - rtlMetrics.vRight)).toBeLessThanOrEqual(1);
+  } finally {
+    await coarseCtx.close();
+  }
 });
 
 test("J3DataTable and J3FilterBar keyboard navigation, inset focus rings (A14) and forced-colors Highlight", verification({
