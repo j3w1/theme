@@ -1,4 +1,4 @@
-import { h, type InjectionKey, type Ref, type VNode } from "vue";
+import { computed, getCurrentInstance, h, onMounted, ref, type InjectionKey, type Ref, type VNode } from "vue";
 import J3Status from "../components/J3Status.vue";
 import type { J3MoneyChange, J3MoneyChangeDirection } from "../metadata/money";
 
@@ -307,3 +307,158 @@ export function finIcon(kind = "transfer", size = 32, tone?: "in" | "out" | "neu
 
 /** Injection key for scoped privacy masking of J3Money descendants. */
 export const J3_PRIVACY_KEY: InjectionKey<Ref<boolean>> = Symbol("j3-privacy");
+
+const PRIVACY_STORAGE_KEY = "j3-privacy";
+
+function readStoredPrivacy(): { ok: true; raw: string | null } | { ok: false } {
+  if (typeof window === "undefined") return { ok: false };
+  try {
+    const storage = window.sessionStorage;
+    if (!storage) return { ok: false };
+    const raw = storage.getItem(PRIVACY_STORAGE_KEY);
+    lastObservedRaw = raw;
+    return { ok: true, raw };
+  } catch {
+    // Ignore storage access errors in restricted frames or disabled storage.
+    return { ok: false };
+  }
+}
+
+function writeStoredPrivacy(masked: boolean): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    const storage = window.sessionStorage;
+    if (!storage) return false;
+    const raw = masked ? "1" : "0";
+    storage.setItem(PRIVACY_STORAGE_KEY, raw);
+    lastObservedRaw = raw;
+    return true;
+  } catch {
+    // Ignore storage access errors in restricted frames or disabled storage.
+    return false;
+  }
+}
+
+function applyPrivacyDocumentAttr(masked: boolean): void {
+  if (typeof document === "undefined" || !document.documentElement) return;
+  if (masked) document.documentElement.dataset.j3Privacy = "1";
+  else delete document.documentElement.dataset.j3Privacy;
+}
+
+// Allocate lazily so importing unrelated components from @j3w1/ui never retains Vue ref state.
+let sessionPrivacyRef: Ref<boolean> | null = null;
+let lastObservedRaw: string | null | undefined = undefined;
+let hasExplicitChoice = false;
+let storageWriteFallback = false;
+let fallbackBaselineRaw: string | null | undefined = undefined;
+
+function clearStorageWriteFallback(): void {
+  storageWriteFallback = false;
+  fallbackBaselineRaw = undefined;
+}
+
+function getSessionPrivacy(): Ref<boolean> {
+  return (sessionPrivacyRef ??= ref(false));
+}
+
+export function syncPrivacyFromStorage(): void {
+  if (typeof window === "undefined") return;
+  const sessionPrivacy = getSessionPrivacy();
+  const read = readStoredPrivacy();
+  if (!read.ok) {
+    if (hasExplicitChoice || storageWriteFallback) {
+      applyPrivacyDocumentAttr(sessionPrivacy.value);
+    } else if (typeof document !== "undefined" && document.documentElement?.dataset.j3Privacy === "1") {
+      if (!sessionPrivacy.value) {
+        sessionPrivacy.value = true;
+      }
+    }
+    return;
+  }
+  if (storageWriteFallback) {
+    if (fallbackBaselineRaw === undefined) {
+      fallbackBaselineRaw = read.raw;
+      applyPrivacyDocumentAttr(sessionPrivacy.value);
+      return;
+    }
+    if (read.raw === fallbackBaselineRaw) {
+      applyPrivacyDocumentAttr(sessionPrivacy.value);
+      return;
+    }
+  }
+  clearStorageWriteFallback();
+  const stored = read.raw === "1";
+  applyPrivacyDocumentAttr(stored);
+  if (sessionPrivacy.value !== stored) {
+    sessionPrivacy.value = stored;
+  }
+}
+
+export function resetPrivacyMode(): void {
+  lastObservedRaw = undefined;
+  hasExplicitChoice = false;
+  clearStorageWriteFallback();
+  applyPrivacyDocumentAttr(false);
+  if (sessionPrivacyRef) sessionPrivacyRef.value = false;
+}
+
+export interface J3PrivacyMode {
+  readonly masked: Readonly<Ref<boolean>>;
+  readonly toggle: () => void;
+  readonly set: (value: boolean) => void;
+}
+
+export function usePrivacyMode(): J3PrivacyMode {
+  if (typeof window === "undefined") {
+    const local = ref(false);
+    const set = (value: boolean): void => {
+      local.value = Boolean(value);
+    };
+    return {
+      masked: local,
+      toggle: () => set(!local.value),
+      set,
+    };
+  }
+
+  const sessionPrivacy = getSessionPrivacy();
+  function set(value: boolean): void {
+    const next = Boolean(value);
+    hasExplicitChoice = true;
+    if (writeStoredPrivacy(next)) {
+      clearStorageWriteFallback();
+    } else {
+      storageWriteFallback = true;
+      const observed = readStoredPrivacy();
+      fallbackBaselineRaw = observed.ok ? observed.raw : lastObservedRaw;
+    }
+    applyPrivacyDocumentAttr(next);
+    sessionPrivacy.value = next;
+  }
+
+  const instance = getCurrentInstance();
+  if (instance && !instance.isMounted) {
+    const mounted = ref(false);
+    onMounted(() => {
+      syncPrivacyFromStorage();
+      mounted.value = true;
+    });
+    const masked = computed(() => (mounted.value ? sessionPrivacy.value : false));
+    const setMounted = (value: boolean): void => {
+      set(value);
+      mounted.value = true;
+    };
+    return {
+      masked,
+      toggle: () => setMounted(!masked.value),
+      set: setMounted,
+    };
+  }
+
+  syncPrivacyFromStorage();
+  return {
+    masked: sessionPrivacy,
+    toggle: () => set(!sessionPrivacy.value),
+    set,
+  };
+}
