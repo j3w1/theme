@@ -50,7 +50,7 @@ test("J3ExampleFrame matches v5 token styles, keyboard toggle, and focus rings",
   await expect(toggle).toHaveText("Show code");
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
   await expect(toggle).toHaveCSS("color", V5.rose);
-  await expect(toggleLabel).toHaveCSS("gap", "4px");
+  await expect(toggleLabel).toHaveCSS("gap", "2.875px");
   await expect(toggleLabel).toHaveCSS("color", V5.rose);
   await expect(toggleText).toHaveCSS("color", V5.rose);
   await expect(toggleIcon).toHaveCSS("color", V5.rose);
@@ -125,7 +125,7 @@ test("J3ExampleFrame matches v5 token styles, keyboard toggle, and focus rings",
   await expect(codePanel).toBeHidden();
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
 
-  // Expanded bare-span fallback frame shows J3Code directly and keeps rose label/icon at rest with 4 px gap, turning heading on hover (#471).
+  // Expanded bare-span fallback frame shows J3Code directly and keeps rose label/icon at rest with 0.25em (2.875 px) link-icon gap, turning heading on hover (#471).
   const expanded = root.locator("#ef-expanded");
   await expect(expanded.locator("> .j3-example-frame-code")).toBeVisible();
   await expect(expanded.locator("> .j3-example-frame-code > div[data-j3-cmp='J3Code']")).toBeVisible();
@@ -133,7 +133,7 @@ test("J3ExampleFrame matches v5 token styles, keyboard toggle, and focus rings",
   const expandedLabel = expandedToggle.locator("> .j3-button-label");
   const expandedText = expandedLabel.locator("> .j3-example-frame-toggle-label");
   const expandedIcon = expandedLabel.locator("> [data-j3-cmp='J3Icon']");
-  await expect(expandedLabel).toHaveCSS("gap", "4px");
+  await expect(expandedLabel).toHaveCSS("gap", "2.875px");
   await expect(expandedLabel).toHaveCSS("color", V5.rose);
   await expect(expandedText).toHaveCSS("color", V5.rose);
   await expect(expandedIcon).toHaveCSS("color", V5.rose);
