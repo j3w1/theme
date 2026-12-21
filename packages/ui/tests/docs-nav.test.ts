@@ -115,6 +115,64 @@ describe("J3DocsSearch", () => {
     wrapper.unmount();
   });
 
+  it("falls back to Search docs for whitespace-only titles, restores focus on committed controlled close, and routes shortcuts to the active instance", async () => {
+    // Whitespace-only title falls back to "Search docs" on trigger, dialog heading, and combobox label.
+    const blank = mount(J3DocsSearch, {
+      attachTo: document.body,
+      props: { title: "   \t  ", items: [], open: true },
+      global: { plugins: [UI] },
+    });
+    expect(blank.get("button.j3-docs-search-trigger").attributes("aria-label")).toBe("Search docs");
+    expect(blank.get(".j3-command-palette-title").text()).toBe("Search docs");
+    expect(blank.get("label.j3-command-palette-sr").text()).toBe("Search docs");
+    blank.unmount();
+
+    // Delayed / declined controlled close restores focus to trigger only when open actually commits false.
+    const controlled = mount(J3DocsSearch, {
+      attachTo: document.body,
+      props: { items: [{ label: "Tokens" }], open: false },
+      global: { plugins: [UI] },
+    });
+    (document.activeElement as HTMLElement | null)?.blur?.();
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true, cancelable: true }));
+    expect(controlled.emitted("update:open")).toEqual([[true]]);
+    await controlled.setProps({ open: true });
+    await controlled.vm.$nextTick();
+
+    // Parent declines first close request (open stays true): focus must NOT be dropped on later real close.
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true, cancelable: true }));
+    expect(controlled.emitted("update:open")).toEqual([[true], [false]]);
+    await controlled.vm.$nextTick();
+    // Now parent actually commits open=false: focus restores to the trigger button.
+    await controlled.setProps({ open: false });
+    await controlled.vm.$nextTick();
+    expect(document.activeElement).toBe(controlled.get("button.j3-docs-search-trigger").element);
+    controlled.unmount();
+
+    // Multiple mounted instances: Ctrl+K closes whichever instance is currently open.
+    const first = mount(J3DocsSearch, {
+      attachTo: document.body,
+      props: { title: "First", items: [{ label: "A" }] },
+      global: { plugins: [UI] },
+    });
+    const second = mount(J3DocsSearch, {
+      attachTo: document.body,
+      props: { title: "Second", items: [{ label: "B" }] },
+      global: { plugins: [UI] },
+    });
+    await second.get("button.j3-docs-search-trigger").trigger("click");
+    expect(first.find(".j3-command-palette-content").exists()).toBe(false);
+    expect(second.find(".j3-command-palette-content").exists()).toBe(true);
+
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true, cancelable: true }));
+    await first.vm.$nextTick();
+    await second.vm.$nextTick();
+    expect(first.find(".j3-command-palette-content").exists()).toBe(false);
+    expect(second.find(".j3-command-palette-content").exists()).toBe(false);
+    first.unmount();
+    second.unmount();
+  });
+
   it("renders deterministically under SSR", async () => {
     const app = createSSRApp({
       render: () =>
@@ -209,6 +267,42 @@ describe("J3VersionSwitch", () => {
     await wrapper.vm.$nextTick();
     const after = wrapper.findAll('[role="menuitem"]');
     expect(after[0].attributes("tabindex")).toBe("0");
+    wrapper.unmount();
+  });
+
+  it("keeps duplicate and delimiter-bearing option ids collision-free between rendered rows and select emissions", async () => {
+    const wrapper = mount(J3VersionSwitch, {
+      props: {
+        label: "5.0",
+        options: [
+          { id: "v5", label: "First v5" },
+          { id: "v5", label: "Second v5" },
+          { id: "v5#1", label: "Hash release" },
+          { id: "1:v5", label: "Colon release" },
+        ],
+      },
+      global: { plugins: [UI] },
+    });
+
+    await wrapper.get(".j3-popover-trigger > button.j3-button").trigger("click");
+    const items = wrapper.findAll('[role="menuitem"]');
+    expect(items.map((el) => el.text().trim())).toEqual([
+      "First v5",
+      "Second v5",
+      "Hash release",
+      "Colon release",
+    ]);
+
+    await items[1].trigger("click");
+    expect(wrapper.emitted("select")?.[0]?.[0]).toMatchObject({ id: "v5", label: "Second v5" });
+
+    await wrapper.get(".j3-popover-trigger > button.j3-button").trigger("click");
+    await wrapper.findAll('[role="menuitem"]')[2].trigger("click");
+    expect(wrapper.emitted("select")?.[1]?.[0]).toMatchObject({ id: "v5#1", label: "Hash release" });
+
+    await wrapper.get(".j3-popover-trigger > button.j3-button").trigger("click");
+    await wrapper.findAll('[role="menuitem"]')[3].trigger("click");
+    expect(wrapper.emitted("select")?.[2]?.[0]).toMatchObject({ id: "1:v5", label: "Colon release" });
     wrapper.unmount();
   });
 

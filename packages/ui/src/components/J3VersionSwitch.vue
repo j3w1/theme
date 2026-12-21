@@ -39,7 +39,9 @@ const normalized = computed(() => {
     const base = option.id ?? option.label;
     const count = seen.get(base) ?? 0;
     seen.set(base, count + 1);
-    const key = count === 0 ? base : `${base}#${count}`;
+    // Prefix occurrence count before the base identifier so duplicate ids (e.g. "v5", "v5", "v5#1")
+    // can never collide while keeping keys stable across unique-option reordering.
+    const key = `${count}:${base}`;
     return {
       key,
       option,

@@ -1,3 +1,63 @@
+<script lang="ts">
+export type {
+  J3DocsSearchEvents,
+  J3DocsSearchProps,
+  J3DocsSearchSlots,
+} from "../metadata/docs-search";
+
+// Shared registry of mounted J3DocsSearch instances so global Ctrl+K / Cmd+K
+// routes cleanly to an already-open instance rather than opening a second one.
+interface DocsSearchController {
+  isOpen: () => boolean;
+  containsFocus: (active: Element | null) => boolean;
+  openFromShortcut: () => void;
+  closeFromShortcut: () => void;
+}
+
+const activeSearchInstances = new Set<DocsSearchController>();
+let shortcutListenerBound = false;
+
+function handleGlobalSearchShortcut(event: KeyboardEvent): void {
+  if (event.defaultPrevented || event.isComposing) return;
+  if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return;
+  if (event.key.toLowerCase() !== "k") return;
+  if (!activeSearchInstances.size) return;
+
+  const active = typeof document !== "undefined" ? document.activeElement : null;
+  let openInstance: DocsSearchController | null = null;
+  let focusedInstance: DocsSearchController | null = null;
+  let firstInstance: DocsSearchController | null = null;
+  for (const inst of activeSearchInstances) {
+    if (!firstInstance) firstInstance = inst;
+    if (inst.isOpen() && !openInstance) openInstance = inst;
+    if (!focusedInstance && inst.containsFocus(active)) focusedInstance = inst;
+  }
+
+  event.preventDefault();
+  if (openInstance) {
+    openInstance.closeFromShortcut();
+  } else {
+    (focusedInstance ?? firstInstance)?.openFromShortcut();
+  }
+}
+
+function registerSearchInstance(controller: DocsSearchController): void {
+  activeSearchInstances.add(controller);
+  if (!shortcutListenerBound && typeof window !== "undefined") {
+    window.addEventListener("keydown", handleGlobalSearchShortcut);
+    shortcutListenerBound = true;
+  }
+}
+
+function unregisterSearchInstance(controller: DocsSearchController): void {
+  activeSearchInstances.delete(controller);
+  if (shortcutListenerBound && !activeSearchInstances.size && typeof window !== "undefined") {
+    window.removeEventListener("keydown", handleGlobalSearchShortcut);
+    shortcutListenerBound = false;
+  }
+}
+</script>
+
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useSelectable } from "../config";
@@ -14,18 +74,12 @@ import J3Kbd from "./J3Kbd.vue";
 
 defineOptions({ name: "J3DocsSearch" });
 
-export type {
-  J3DocsSearchEvents,
-  J3DocsSearchProps,
-  J3DocsSearchSlots,
-} from "../metadata/docs-search";
-
 const props = withDefaults(defineProps<J3DocsSearchProps>(), docsSearchDefaults);
 const emit = defineEmits<J3DocsSearchEvents>();
 defineSlots<J3DocsSearchSlots>();
 
 const resolvedSelectable = useSelectable("chrome", () => props.selectable);
-const resolvedTitle = computed(() => props.title || "Search docs");
+const resolvedTitle = computed(() => props.title?.trim() || "Search docs");
 
 const root = ref<HTMLElement | null>(null);
 const ownOpen = ref(Boolean(props.open));
@@ -43,40 +97,38 @@ function focusTrigger(): void {
   root.value?.querySelector<HTMLButtonElement>("button.j3-docs-search-trigger")?.focus();
 }
 
-function setOpen(next: boolean): void {
-  const wasOpen = isOpen.value;
-  ownOpen.value = next;
-  emit("update:open", next);
-  if (wasOpen && !next && restoreToTriggerOnClose) {
+// Restore focus only on a committed open -> closed transition, never on a declined controlled close request.
+watch(isOpen, (next, prev) => {
+  if (prev && !next && restoreToTriggerOnClose) {
     restoreToTriggerOnClose = false;
     void nextTick(focusTrigger);
   }
+});
+
+function setOpen(next: boolean): void {
+  ownOpen.value = next;
+  emit("update:open", next);
 }
 
-function onGlobalKeydown(event: KeyboardEvent): void {
-  if (event.defaultPrevented || event.isComposing) return;
-  if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return;
-  if (event.key.toLowerCase() !== "k") return;
-  event.preventDefault();
-  if (isOpen.value) {
+const controller: DocsSearchController = {
+  isOpen: () => isOpen.value,
+  containsFocus: (active) => Boolean(active && root.value?.contains(active)),
+  openFromShortcut: () => {
+    const active = typeof document !== "undefined" ? document.activeElement : null;
+    restoreToTriggerOnClose = !active || active === document.body || active === document.documentElement;
+    setOpen(true);
+  },
+  closeFromShortcut: () => {
     setOpen(false);
-    return;
-  }
-  const active = typeof document !== "undefined" ? document.activeElement : null;
-  restoreToTriggerOnClose = !active || active === document.body || active === document.documentElement;
-  setOpen(true);
-}
+  },
+};
 
 onMounted(() => {
-  if (typeof window !== "undefined") {
-    window.addEventListener("keydown", onGlobalKeydown);
-  }
+  registerSearchInstance(controller);
 });
 
 onBeforeUnmount(() => {
-  if (typeof window !== "undefined") {
-    window.removeEventListener("keydown", onGlobalKeydown);
-  }
+  unregisterSearchInstance(controller);
 });
 
 function onSelect(item: J3CommandPaletteItem): void {
