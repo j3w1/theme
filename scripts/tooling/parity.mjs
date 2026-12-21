@@ -203,7 +203,7 @@ async function wholePixel(page, selector, dpr) {
     const result = { from: before, step };
     if (!dx && !dy) return { ...result, to: before, whole: true, shifted: null };
     const nodeStyle = getComputedStyle(node);
-    const fixedFloating = nodeStyle.position === "fixed" && nodeStyle.right === "auto" && nodeStyle.bottom === "auto";
+    const fixedFloating = nodeStyle.position === "fixed" && (node.style.top !== "" || node.style.left !== "");
     let host = fixedFloating ? node : node.parentElement;
     if (!fixedFloating) {
       while (host && getComputedStyle(host).position !== "relative") host = host.parentElement;
