@@ -1,0 +1,293 @@
+/* J3DataTable (C3 row 13): interactive sortable, filterable, selectable and paginated table matching v1.38 final
+   cascade. Interactive non-disabled rows lift to v5 hover under hover pointers (A31: disabled rows keep their rest
+   look under pointer). Sort header buttons add zero horizontal inset. Private internal pagination follows v1.38
+   joined group framing until C2-09 J3Pagination ships. */
+@layer j3.components {
+  .j3-data-table {
+    display: grid;
+    align-content: start;
+    align-items: start;
+    gap: var(--v5-size-gap);
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .j3-data-table > .j3-table-wrap,
+  .j3-data-table > .j3-data-table-toolbar,
+  .j3-data-table > .j3-data-table-bulk {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  /* Component-scoped 12 / 18 px table typography matching v1.38 html:794 and html:3340 (Analyst A113).
+     Scoped to J3DataTable's own direct table so static J3Tables nested in slots keep standalone styling. */
+  .j3-data-table > .j3-data-table-table > .j3-scroll-area-viewport > .j3-scroll-area-content > .j3-table {
+    font-size: calc(0.923077rem * 0.8125);
+    line-height: calc(1.384615rem * 0.8125);
+  }
+
+  .j3-data-table > .j3-data-table-table > .j3-scroll-area-viewport > .j3-scroll-area-content > .j3-table > thead > tr > th {
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  .j3-data-table > .j3-data-table-toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--v5-size-gap);
+  }
+
+  .j3-data-table > .j3-data-table-bulk {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--v5-size-gap);
+    width: 100%;
+    container-type: inline-size;
+    font-size: var(--v5-type-font-ui);
+    line-height: var(--v5-type-leading-ui);
+    color: var(--color-v5-text);
+  }
+
+  @container (max-width: 390px) {
+    .j3-data-table .j3-data-table-bulk-count {
+      flex: 1 0 100%;
+    }
+  }
+
+  /* Interactive row hover gated to selectable or clickable rows of J3DataTable's own tbody (v5 hover fill + heading
+     text on cells matching v1.38 html:1257 and html:6167, Analyst A114; disabled rows never lift per A31; never
+     leaks into static J3Tables rendered inside slots). */
+  @media (hover: hover) {
+    .j3-data-table.j3-data-table--interactive > .j3-data-table-table > .j3-scroll-area-viewport > .j3-scroll-area-content > .j3-table > tbody:not(.j3-table-column-set) > tr:not([aria-disabled="true"]):not([aria-selected="true"]):not(.j3-table-empty-row):hover > td,
+    .j3-data-table > .j3-data-table-table > .j3-scroll-area-viewport > .j3-scroll-area-content > .j3-table > tbody:not(.j3-table-column-set) > tr:not([aria-disabled="true"]):not([aria-selected="true"]):not(.j3-table-empty-row):has(a, button:not(:disabled)):hover > td {
+      background-color: var(--color-v5-hover);
+      color: var(--color-v5-heading);
+    }
+  }
+
+  /* Sort header controls add zero horizontal inset (Rulebook section 5 and star 291). */
+  .j3-data-table .j3-table thead th > .j3-table-sort-btn {
+    padding: 0;
+    border: 0;
+    margin: 0;
+    min-width: 0;
+    height: auto;
+    min-height: 18px;
+    line-height: var(--v5-type-leading-ui);
+    font: inherit;
+    background: transparent;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--v5-size-space-4);
+  }
+
+  .j3-data-table .j3-table thead th > .j3-table-sort-btn > .j3-button-label {
+    padding: 0;
+    line-height: var(--v5-type-leading-ui);
+  }
+
+  .j3-data-table .j3-table thead th.j3-table-numeric > .j3-table-sort-btn,
+  .j3-data-table .j3-table thead th > .j3-table-sort-btn.j3-table-sort-btn--numeric {
+    justify-content: flex-end;
+    margin-inline-start: auto;
+  }
+
+  @media (hover: hover) {
+    .j3-data-table .j3-table thead th > .j3-table-sort-btn:hover:not(:disabled) {
+      background: transparent;
+      color: var(--color-v5-heading);
+    }
+  }
+
+  .j3-data-table .j3-table thead th > .j3-table-sort-btn:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: -3px;
+  }
+
+  /* Inline per-column filter row. */
+  .j3-data-table .j3-table:has(.j3-data-table-filters) :is(td, th) {
+    padding-inline: var(--v5-size-space-6);
+  }
+
+  .j3-data-table .j3-table .j3-data-table-filters th {
+    padding: 3px var(--v5-size-space-6);
+    background: var(--color-v5-canvas);
+  }
+
+  .j3-data-table .j3-data-table-filters :is(.j3-text-field-label, .j3-select-label) {
+    position: absolute;
+    clip-path: inset(50%);
+    height: 1px;
+    width: 0;
+    overflow: hidden;
+  }
+
+  .j3-data-table .j3-data-table-filters :is(.j3-text-field, .j3-select) {
+    min-width: 92px;
+    width: 100%;
+  }
+
+  .j3-data-table .j3-data-table-filters .j3-text-field-box {
+    height: var(--v5-size-control-height);
+    min-height: var(--v5-size-control-height);
+  }
+
+  .j3-data-table .j3-data-table-filters .j3-text-field-input {
+    width: 0;
+    min-width: 0;
+  }
+
+  .j3-data-table .j3-data-table-filters .j3-text-field-clear {
+    width: var(--v5-size-space-20);
+    height: 22px;
+  }
+
+  .j3-data-table .j3-data-table-filters .j3-select-trigger {
+    height: var(--v5-size-control-height);
+    min-width: 92px;
+    width: 100%;
+    padding: 0 var(--v5-size-space-8);
+    font-weight: 400;
+  }
+
+  /* Private internal pagination nav (removal trigger: C2-09 issue 389 J3Pagination). */
+  .j3-data-table .j3-data-table-pagination {
+    display: inline-flex;
+    align-items: stretch;
+    gap: 0;
+    flex-wrap: nowrap;
+    justify-self: start;
+    padding: 0;
+    width: fit-content;
+    max-width: 100%;
+    border: var(--v5-size-hair) solid var(--color-v5-edge);
+    background: var(--color-v5-canvas);
+    color: var(--color-v5-text);
+    box-sizing: border-box;
+    vertical-align: middle;
+    overflow: visible;
+  }
+
+  .j3-data-table .j3-data-table-pagination--more {
+    border: 0;
+    background: transparent;
+  }
+
+  .j3-data-table .j3-data-table-pagination:not(.j3-data-table-pagination--more) .j3-button {
+    border: 0;
+    box-shadow: none;
+    min-height: 22px;
+    height: 22px;
+    margin: 0;
+    position: relative;
+    border-radius: 0;
+    padding: 0 var(--v5-size-space-6);
+    color: var(--color-v5-text);
+    font-size: calc(0.923077rem * 0.8125);
+    font-weight: 400;
+    line-height: calc(1.692308rem * 0.8125);
+  }
+
+  .j3-data-table .j3-data-table-pagination:not(.j3-data-table-pagination--more) > .j3-button:disabled {
+    opacity: 1;
+  }
+
+  .j3-data-table .j3-data-table-pagination:not(.j3-data-table-pagination--more) > .j3-button:disabled > .j3-button-label {
+    opacity: var(--v5-state-disabled-opacity);
+  }
+
+  .j3-data-table .j3-data-table-page-numbers {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    padding-inline: 0;
+    flex-wrap: wrap;
+    font-size: calc(0.923077rem * 0.8125);
+  }
+
+  .j3-data-table .j3-data-table-page-gap {
+    padding-inline: var(--v5-size-space-4);
+    color: var(--color-v5-muted);
+  }
+
+  .j3-data-table .j3-data-table-page-numbers > .j3-data-table-page-btn {
+    padding-inline: var(--v5-size-space-8);
+    min-width: var(--v5-size-control-height);
+    isolation: isolate;
+    --_j3-on-face: var(--color-v5-select);
+    --_j3-on-hover: var(--color-v5-on-hover);
+    --_j3-on-down: var(--color-v5-on-press);
+  }
+
+  .j3-data-table .j3-data-table-page-numbers > .j3-data-table-page-btn + .j3-data-table-page-btn::before {
+    content: "";
+    position: absolute;
+    inset: 20% auto 20% 0;
+    width: var(--v5-size-hair);
+    background: var(--color-v5-structure);
+    pointer-events: none;
+  }
+
+  .j3-data-table .j3-data-table-page-numbers > .j3-data-table-page-btn[aria-current="page"] {
+    background-color: var(--_j3-on-face);
+    border-color: transparent;
+    color: var(--color-v5-heading);
+    font-weight: 700;
+  }
+
+  .j3-data-table .j3-data-table-page-numbers > .j3-data-table-page-btn[aria-current="page"]::before,
+  .j3-data-table .j3-data-table-page-numbers > .j3-data-table-page-btn[aria-current="page"] + .j3-data-table-page-btn::before {
+    opacity: 0;
+  }
+
+  @media (hover: hover) {
+    .j3-data-table .j3-data-table-page-numbers > .j3-data-table-page-btn[aria-current="page"]:not(:disabled):hover {
+      background-color: var(--_j3-on-hover);
+    }
+
+    .j3-data-table .j3-data-table-page-numbers > .j3-data-table-page-btn:hover::before,
+    .j3-data-table .j3-data-table-page-numbers > .j3-data-table-page-btn:hover + .j3-data-table-page-btn::before {
+      opacity: 0;
+    }
+  }
+
+  .j3-data-table .j3-data-table-pagination:not(.j3-data-table-pagination--more) .j3-button:not(:disabled):active {
+    background-color: var(--color-v5-select);
+    color: var(--color-v5-heading);
+  }
+
+  .j3-data-table .j3-data-table-page-numbers > .j3-data-table-page-btn[aria-current="page"]:not(:disabled):active {
+    background-color: var(--_j3-on-down);
+  }
+
+  .j3-data-table .j3-data-table-page-numbers > .j3-data-table-page-btn:active::before,
+  .j3-data-table .j3-data-table-page-numbers > .j3-data-table-page-btn:active + .j3-data-table-page-btn::before {
+    opacity: 0;
+  }
+
+  .j3-data-table .j3-data-table-pagination .j3-button:focus-visible {
+    position: relative;
+    z-index: 4;
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: -1px;
+  }
+
+  @media (pointer: coarse) {
+    .j3-data-table .j3-table :is(th, td):has(> .j3-checkbox) {
+      min-width: 46px;
+    }
+
+    .j3-data-table .j3-data-table-filters {
+      white-space: nowrap;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .j3-data-table .j3-table thead th > .j3-table-sort-btn:focus-visible,
+    .j3-data-table .j3-data-table-pagination .j3-button:focus-visible {
+      outline-color: Highlight;
+    }
+  }
+}

@@ -1,7 +1,7 @@
 import type { J3Selectable } from "../config";
 import type { ComponentMetadata } from "./component";
 
-// J3Chart metadata (C3 row 15, v1.38 chart.js, chart-i4.js, plot.js, visuals.js).
+// J3Chart and J3Sparkline metadata (C3 rows 15-16, v1.38 chart.js, chart-i4.js, plot.js, visuals.js).
 // Warm-only series palette (colour.charts-no-blue, chart.style, star 314): no blue in charts.
 export const CHART_SERIES_PALETTE = [
   "var(--color-v5-accent)",
@@ -59,6 +59,23 @@ export const CHART_RUNTIME_TOKENS = [
   "--color-v5-edge",
   "--color-v5-line",
   "--color-v5-track",
+  "--color-v5-canvas",
+  "--color-v5-money-in",
+  "--color-v5-money-out",
+  "--color-v5-money-out-fill",
+  "--color-v5-money-label",
+] as const;
+
+export const SPARKLINE_RUNTIME_TOKENS = [
+  "--color-v5-accent",
+  "--color-v5-gold",
+  "--color-v5-green",
+  "--color-v5-violet",
+  "--color-v5-bright",
+  "--color-v5-heading",
+  "--color-v5-muted",
+  "--color-v5-rose",
+  "--color-v5-edge",
   "--color-v5-canvas",
   "--color-v5-money-in",
   "--color-v5-money-out",
@@ -176,6 +193,31 @@ export interface J3ChartSlots {
   detail?(props: J3ChartDetailSlotProps): unknown;
 }
 
+export type J3SparklineType = "line" | "bar";
+
+export interface J3SparklineProps {
+  /** Compact series values to render as an inline line or bar sparkline. */
+  items?: readonly J3ChartItem[];
+  /** Accessible name for the sparkline slider surface. */
+  label?: string;
+  /** Sparkline mark kind: "line" (default) or "bar". */
+  type?: J3SparklineType;
+  /** Approved v5 colour role for the sparkline series (arbitrary CSS colours are ignored). */
+  color?: J3ChartColorRole;
+  /** Renders J3Skeleton in place of the sparkline while data is loading. */
+  loading?: boolean;
+  /** Error message; renders J3ErrorState with a Retry action that emits retry. */
+  error?: string;
+  selectable?: J3Selectable;
+}
+
+export interface J3SparklineEvents {
+  select: [item: J3ChartItem, index: number, seriesIndex: number];
+  retry: [];
+}
+
+export type J3SparklineSlots = Record<never, never>;
+
 const CHART_TYPE_UNION =
   '"line" | "bar" | "area" | "forecast" | "sparkline" | "scatter" | "grouped" | "grouped-bar" | "donut" | "treemap" | "hbar" | "gauge" | "multi-line" | "combo" | "waterfall" | "stacked" | "histogram" | "candlestick"';
 
@@ -208,3 +250,21 @@ export const chartMetadata = {
   },
   methods: {},
 } satisfies ComponentMetadata<J3ChartProps, J3ChartSlots, J3ChartEvents>;
+
+export const sparklineMetadata = {
+  props: {
+    items: { required: false, type: "readonly J3ChartItem[]" },
+    label: { required: false, type: "string" },
+    type: { required: false, type: '"line" | "bar"', default: "line" },
+    color: { required: false, type: "J3ChartColorRole" },
+    loading: { required: false, type: "boolean", default: false },
+    error: { required: false, type: "string" },
+    selectable: { required: false, type: 'boolean | "all"' },
+  },
+  slots: {},
+  events: {
+    select: { payload: ["item: J3ChartItem", "index: number", "seriesIndex: number"] },
+    retry: { payload: [] },
+  },
+  methods: {},
+} satisfies ComponentMetadata<J3SparklineProps, J3SparklineSlots, J3SparklineEvents>;

@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 1,
+  "package": {
+    "name": "@j3w1/ui",
+    "version": "5.0.0-alpha.0"
+  },
+  "version": "5.0.0-alpha.0",
+  "component": {
+    "id": "j3ledger",
+    "name": "J3Ledger",
+    "import": "@j3w1/ui",
+    "group": "Finance > Ledger",
+    "props": {
+      "items": {
+        "type": "readonly J3LedgerItem[]",
+        "required": false
+      },
+      "currency": {
+        "type": "string",
+        "required": false,
+        "default": "USD"
+      },
+      "grouped": {
+        "type": "boolean",
+        "required": false,
+        "default": true
+      },
+      "label": {
+        "type": "string",
+        "required": false,
+        "default": "Ledger movements"
+      },
+      "height": {
+        "type": "number",
+        "required": false
+      },
+      "loading": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "error": {
+        "type": "string",
+        "required": false
+      },
+      "empty": {
+        "type": "string",
+        "required": false
+      },
+      "selectable": {
+        "type": "boolean | \"all\"",
+        "required": false
+      }
+    },
+    "slots": {},
+    "events": {
+      "select": {
+        "payload": [
+          "row: J3LedgerItem"
+        ]
+      },
+      "evidence": {
+        "payload": [
+          "row: J3LedgerItem"
+        ]
+      },
+      "retry": {
+        "payload": []
+      }
+    },
+    "methods": {},
+    "tokens": [
+      "--color-v5-accent",
+      "--color-v5-canvas",
+      "--color-v5-control",
+      "--color-v5-data-rule",
+      "--color-v5-focus",
+      "--color-v5-hairline",
+      "--color-v5-heading",
+      "--color-v5-hover",
+      "--color-v5-money-label",
+      "--color-v5-rose",
+      "--color-v5-strip",
+      "--color-v5-subtle",
+      "--color-v5-text",
+      "--v5-motion-motion-ease",
+      "--v5-motion-motion-fast",
+      "--v5-size-control-height",
+      "--v5-size-gap",
+      "--v5-size-hair",
+      "--v5-size-link-icon-gap",
+      "--v5-size-panel-padding",
+      "--v5-size-space-10",
+      "--v5-size-space-12",
+      "--v5-size-space-16",
+      "--v5-size-space-2",
+      "--v5-size-space-20",
+      "--v5-size-space-4",
+      "--v5-size-space-6",
+      "--v5-size-space-8",
+      "--v5-type-font-caption",
+      "--v5-type-font-panel",
+      "--v5-type-mono"
+    ],
+    "purpose": "Group financial movements by day with sticky day totals, circular kind icons, evidence links and J3Status pills.",
+    "usage": "Pending and declined movements stay neutral with their status glyph. Keep currency codes in the header or only on mixed-currency rows.",
+    "onPhones": "Scroll the ledger under its day headers. Amounts move below long party names.",
+    "doAndDont": {
+      "do": [],
+      "dont": []
+    },
+    "states": [
+      "Grouped by day",
+      "Loading",
+      "Empty",
+      "Error"
+    ],
+    "related": [
+      "j3reconcile",
+      "j3allocationsplit",
+      "j3cashflow"
+    ],
+    "change": null,
+    "keyboard": "Each movement row wrapper is a non-focusable listitem; interactive rows expose a named native select button (button.j3-ledger-select) with a 1 px solid v5 focus ring 2 px inside its edge that emits select on Enter or Space. Evidence links sit independently in Tab order (never nested inside the select button) with a 24 x 24 px hit area and a 1 px solid v5 focus ring 2 px outside their edge, emitting evidence without triggering select. When height is set and the list overflows, the J3ScrollArea viewport is a tab stop with J3ScrollArea's 3 px inset focus ring and scroll-padding-top so sticky day headers never cover focused controls on Tab or Shift+Tab.",
+    "accessibility": "Renders a framed financial movement ledger with role list named by label (default \"Ledger movements\") and role listitem per movement. Grouped mode renders sticky day headers on color.v5.strip (D-060) with color.v5.data-rule dividers (D-073) and net day totals excluding declined rows; flat mode renders a single list. Pending and declined rows stay muted in color.v5.rose with neutral or disabled J3Money figures and explicit J3Status glyphs, never colour alone. Evidence links validate evidenceHref through row-url.ts, refusing unsafe schemes and network paths so refused URLs render a button with no href. Loading renders three avatar J3Skeleton blocks with aria-busy; error delegates to J3ErrorState with Retry; empty renders the centred finance zero-state with a color.v5.data-rule hairline. Below 550 px container width, amounts and status pills reflow cleanly under the body column. Selection follows the provider and defaults to on for content.",
+    "docsUrl": "https://j3w1.github.io/theme/components/j3ledger/",
+    "markdownUrl": "https://j3w1.github.io/theme/components/j3ledger.md"
+  }
+}

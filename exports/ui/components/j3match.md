@@ -64,5 +64,5 @@ Import from `@j3w1/ui`.
 ## Related
 
 - [J3SearchField](https://j3w1.github.io/theme/components/j3searchfield/)
-- J3DataTable
-- J3Tree
+- [J3DataTable](https://j3w1.github.io/theme/components/j3datatable/)
+- [J3Tree](https://j3w1.github.io/theme/components/j3tree/)

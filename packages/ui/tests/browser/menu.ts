@@ -1,0 +1,93 @@
+import { createApp, h, ref } from "vue";
+import UI, { J3Button, J3Cluster, J3Menu, J3Provider, type J3MenuEntry, type J3MenuItem } from "../../src/index";
+
+const fullItems: J3MenuEntry[] = [
+  { label: "New file", value: "new", icon: "plus", keys: ["N"] },
+  { label: "Duplicate", value: "dup", icon: "copy", keys: ["D"] },
+  { label: "Export as", value: "export", submenu: true },
+  { divider: true },
+  { label: "Archive (locked)", value: "archive", disabled: true },
+  { label: "Delete", value: "delete", icon: "trash", danger: true },
+];
+
+const linkItems: J3MenuEntry[] = [
+  { label: "Internal link", value: "internal", href: "#menu-target" },
+  { label: "External link", value: "external", href: "https://example.com/docs" },
+  { label: "Refused link", value: "refused", href: "javascript:alert(1)" },
+  { label: "Disabled link", value: "disabled", href: "#locked", disabled: true },
+];
+
+const plainItems: J3MenuEntry[] = ["Activity", "-", "Settings"];
+
+const longItems: J3MenuEntry[] = Array.from({ length: 20 }, (_, i) => ({
+  label: `Command ${i + 1}`,
+  value: `cmd-${i + 1}`,
+}));
+
+const selected = ref("none");
+const openControlled = ref(false);
+
+document.getElementById("app")?.setAttribute("hidden", "");
+const target = document.body.appendChild(document.createElement("section"));
+target.id = "menu-fixture";
+target.style.cssText = "padding: 32px; display: grid; gap: 24px; justify-items: start";
+
+createApp(() => h(J3Provider, null, () => [
+  h("div", { id: "menu-status" }, selected.value),
+  h(J3Cluster, { gap: 12 }, () => [
+    h(J3Menu, {
+      id: "menu-full",
+      label: "File",
+      items: fullItems,
+      onSelect: (item: J3MenuItem) => { selected.value = `${item.value}:${item.label}`; },
+    }),
+    h(J3Button, { id: "after-full" }, () => "After"),
+  ]),
+  h(J3Menu, {
+    id: "menu-plain",
+    label: "Plain",
+    items: plainItems,
+    onSelect: (item: J3MenuItem) => { selected.value = `${item.value}:${item.label}`; },
+  }),
+  h(J3Menu, {
+    id: "menu-links",
+    label: "Links",
+    items: linkItems,
+    onSelect: (item: J3MenuItem) => { selected.value = `link:${item.value}`; },
+  }),
+  h(J3Menu, {
+    id: "menu-custom",
+    label: "Overflow",
+    items: [{ label: "Theme", value: "theme", checked: true, count: 1200 }, { label: "Components", value: "components" }],
+    onSelect: (item: J3MenuItem) => { selected.value = `custom:${item.value}`; },
+  }, {
+    default: ({ toggle, open, controls }: { toggle: () => void; open: boolean; controls: string | undefined }) =>
+      h(J3Button, {
+        id: "custom-trigger",
+        variant: "tertiary",
+        "aria-haspopup": "menu",
+        "aria-expanded": String(open),
+        "aria-controls": controls,
+        onClick: toggle,
+      }, () => "More"),
+  }),
+  h(J3Menu, {
+    id: "menu-long",
+    label: "Long",
+    items: longItems,
+    onSelect: (item: J3MenuItem) => { selected.value = `long:${item.value}`; },
+  }),
+  h(J3Menu, {
+    id: "menu-controlled",
+    label: "Controlled",
+    items: [{ label: "Rename", value: "rename", icon: "edit", keys: ["F2"] }],
+    open: openControlled.value,
+    "onUpdate:open": (v: boolean) => { openControlled.value = v; },
+  }),
+  h(J3Menu, {
+    id: "menu-disabled",
+    label: "Disabled",
+    items: ["Never"],
+    disabled: true,
+  }),
+])).use(UI).mount(target);

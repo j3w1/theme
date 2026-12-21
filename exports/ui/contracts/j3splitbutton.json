@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 1,
+  "package": {
+    "name": "@j3w1/ui",
+    "version": "5.0.0-alpha.0"
+  },
+  "version": "5.0.0-alpha.0",
+  "component": {
+    "id": "j3splitbutton",
+    "name": "J3SplitButton",
+    "import": "@j3w1/ui",
+    "group": "Actions > Buttons",
+    "props": {
+      "label": {
+        "type": "string",
+        "required": false
+      },
+      "options": {
+        "type": "readonly J3SplitButtonOption[]",
+        "required": false
+      },
+      "loading": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "disabled": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "icon": {
+        "type": "string",
+        "required": false
+      },
+      "iconOnly": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "variant": {
+        "type": "\"primary\" | \"outline\" | \"danger\"",
+        "required": false,
+        "default": "primary"
+      },
+      "open": {
+        "type": "boolean",
+        "required": false
+      },
+      "selectable": {
+        "type": "boolean | \"all\"",
+        "required": false
+      }
+    },
+    "slots": {
+      "icon": {
+        "props": []
+      }
+    },
+    "events": {
+      "click": {
+        "payload": [
+          "event: MouseEvent"
+        ]
+      },
+      "select": {
+        "payload": [
+          "option: J3SplitButtonOption"
+        ]
+      },
+      "update:open": {
+        "payload": [
+          "open: boolean"
+        ]
+      }
+    },
+    "methods": {},
+    "tokens": [
+      "--color-v5-active",
+      "--color-v5-bright",
+      "--color-v5-canvas",
+      "--color-v5-control",
+      "--color-v5-focus",
+      "--color-v5-heading",
+      "--color-v5-primary",
+      "--color-v5-primary-hover",
+      "--color-v5-rose",
+      "--color-v5-select",
+      "--color-v5-selected",
+      "--color-v5-structure",
+      "--color-v5-text",
+      "--density-control-height",
+      "--font-weight-regular",
+      "--mono",
+      "--radius-none",
+      "--v5-motion-motion-ease",
+      "--v5-motion-motion-fast",
+      "--v5-motion-motion-regular",
+      "--v5-size-control-height",
+      "--v5-size-control-padding",
+      "--v5-size-hair",
+      "--v5-state-disabled-opacity",
+      "--v5-type-font-panel"
+    ],
+    "purpose": "Keep a common command one click away and place its alternatives in a menu.",
+    "usage": "Tab reaches both halves. Down opens alternatives. Escape returns to the menu trigger. Moving focus from the open menu to the main half closes the menu.",
+    "onPhones": "Use the main action directly or open its alternatives in a sheet.",
+    "doAndDont": {
+      "do": [],
+      "dont": []
+    },
+    "states": [
+      "Rest: a 1 px structure frame around both halves; primary and danger halves are filled, outline halves sit on the canvas",
+      "Hover on either half: that half brightens (primary to active red, danger to its hover red, outline to the selected fill)",
+      "Pressed on either half",
+      "Menu open: the frame turns control red, the chevron turns over, and alternatives open in J3Menu (bottom sheet on coarse pointers)",
+      "Primary, danger and outline variants. The chevron is heading white on the primary and danger fills in every enabled state; the rose chevron that brightens on hover and turns active red while open (decision 223) is the outline split button's",
+      "Disabled (38%) and loading: the trigger is disabled and the menu closes",
+      "Keyboard focus on either half: a 1 px focus ring 1 px inside the half",
+      "A label wider than its container is not shortened: the main half keeps its full width and the trigger can extend past a narrow container, so keep the main action's label short or give the split button room"
+    ],
+    "related": [
+      "j3button",
+      "j3iconbutton",
+      "j3togglebutton"
+    ],
+    "change": null,
+    "keyboard": "Tab reaches both halves in source order: the main action first, then the menu trigger. Enter and Space activate the main action or toggle the J3Menu trigger. ArrowDown and ArrowUp on the menu trigger open alternatives in J3Menu and focus the first or last enabled item. Inside the open menu, ArrowDown, ArrowUp, ArrowRight, ArrowLeft, Home and End move roving focus across enabled items (skipping disabled items and dividers), Enter or Space chooses an option (emitting select with the original option, closing the menu and returning focus to the trigger), Escape closes the menu and returns focus to the trigger, and Tab, outside press, or moving focus to the main half closes the menu. Disabled buttons are skipped; while loading, the main action stays focusable with aria-busy and ignores activation while the menu trigger is disabled. Both halves draw a 1 px solid v5 focus ring 1 px inside their edge on keyboard focus only, never after a mouse press.",
+    "accessibility": "Joins a primary action J3Button and a 26 px J3Menu trigger button inside one shared outer frame (1 px v5 structure border at rest and when disabled, v5 control red while open) with square corners and no inner borders on the halves. At compact density, labelled primary, labelled outline and outline icon-only roots are 24 px tall (22 px halves), labelled danger is 26 px (24 px main), danger icon-only is 34 px (32 x 32 px main) and primary icon-only is 38 px (36 x 36 px main); the 26 px trigger keeps 22 px height (30 px in comfortable density), fixed 8 px horizontal padding so the 8 x 5 px chevron stays unclipped, and a 24 px minimum coarse-pointer touch target without widening painted bounds or crossing halves. The main half takes label as its visible text and aria-label (falling back to \"Run action\"); iconOnly hides the text while keeping the accessible name and defaults to the play icon when neither icon nor the #icon slot is provided. The menu trigger is named \"More actions\" with aria-haspopup=\"menu\", aria-expanded reflecting open (v-model:open, or internal state when unset), aria-controls referencing the open role=menu list, and a chevron that turns 180 degrees while open. Options (strings, \"-\" dividers, or objects with label/title/name, value/id/key, icon, keys/keycap, danger, disabled, divider) render inside J3Menu as a desktop popover and a coarse-pointer bottom sheet over the v5 backdrop scrim; choosing an item emits select with the original option, closes the menu and returns focus to the trigger. Outline rests on v5 canvas with v5 text labels, a v5 rose chevron that brightens to v5 bright on hover and turns v5 active red while open, v5 selected hover fill, v5 select pressed fill, and a 60 % inset v5 structure divider that hides on hover, press or open. Primary fills both halves with v5 control red (v5 active on hover, v5 primary solid divider) and danger fills both halves with v5 primary red (v5 primary-hover on hover, v5 select solid divider), both keeping v5 heading ink and chevron across enabled states; holding press on either trigger or the danger main paints v5 select. Disabled sets 38 % opacity and not-allowed cursor with no hover change, keeping the v5 structure frame, the variant's inner divider, a transparent main half and a v5 canvas trigger fill. Loading shows the 12 px spinner arc (v5 heading on primary, v5 active on outline, v5 danger on danger), keeps busy hover fills on the main half, and disables the trigger on v5 canvas. Selection follows the provider and defaults to off for chrome.",
+    "docsUrl": "https://j3w1.github.io/theme/components/j3splitbutton/",
+    "markdownUrl": "https://j3w1.github.io/theme/components/j3splitbutton.md"
+  }
+}

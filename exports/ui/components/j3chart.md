@@ -146,4 +146,4 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- J3Sparkline
+- [J3Sparkline](https://j3w1.github.io/theme/components/j3sparkline/)

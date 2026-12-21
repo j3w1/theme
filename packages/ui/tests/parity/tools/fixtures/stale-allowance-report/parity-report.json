@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "scales": ["0.8", "1", "1.15", "1.3", "2"],
+  "components": [
+    {
+      "component": "j3sidebarnav",
+      "exitCode": 1,
+      "pass": false,
+      "counts": {
+        "total": 3,
+        "passed": 2,
+        "rasterOnly": 1,
+        "failed": 0,
+        "notComparable": 0,
+        "other": 0
+      },
+      "summaryPath": "j3sidebarnav/summary.json"
+    }
+  ],
+  "allowances": {
+    "ok": true,
+    "skipped": false,
+    "exitCode": 1,
+    "schemaErrors": 0,
+    "commentOnlyErrors": 0,
+    "evidenceErrors": 0,
+    "openTriggers": 1,
+    "nonOpenProblems": 0
+  }
+}
