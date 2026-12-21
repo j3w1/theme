@@ -433,12 +433,13 @@ test(
     });
 
     // v1.38 .j3-color-picker .j3-range (line 1407; both Hue and Opacity (%) rendered in v1.38 open picker;
-    // at <= 400 px viewports j3range.css wraps name + 4 px gap + 24 px track = 46 px)
+    // at <= 400 px viewports j3range.css enables flex-wrap so "Hue" stays 24 px while "Opacity (%)" wraps to 46 px)
     const ranges = picker.locator(".j3-range");
     await expect(ranges).toHaveCount(2);
     for (let i = 0; i < 2; i++) {
       expect((await ranges.nth(i).locator(".j3-range-track").boundingBox()).height).toBe(24);
-      expect((await ranges.nth(i).boundingBox()).height).toBe(testInfo.project.name === "narrow" ? 46 : 24);
+      const expectedHeight = testInfo.project.name === "narrow" && i === 1 ? 46 : 24;
+      expect((await ranges.nth(i).boundingBox()).height).toBe(expectedHeight);
       expect(await styleOf(ranges.nth(i), ["font-size", "line-height", "color"])).toEqual({
         "font-size": "12px",
         "line-height": "18px",
