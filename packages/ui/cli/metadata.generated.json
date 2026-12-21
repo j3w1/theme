@@ -66,6 +66,11 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3Card",
+      "id": "j3card",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3Chart",
       "id": "j3chart",
       "import": "@j3w1/ui"
@@ -278,6 +283,11 @@
     {
       "name": "J3PageHeader",
       "id": "j3pageheader",
+      "import": "@j3w1/ui"
+    },
+    {
+      "name": "J3Panel",
+      "id": "j3panel",
       "import": "@j3w1/ui"
     },
     {
@@ -1537,6 +1547,8 @@
     "j3-button-label",
     "j3-button-text",
     "j3-card",
+    "j3-card--compact",
+    "j3-card-footer",
     "j3-change-arrow",
     "j3-change-arrow--flat",
     "j3-change-pill",
@@ -2051,6 +2063,10 @@
     "j3-page-header-description",
     "j3-page-header-text",
     "j3-page-header-title",
+    "j3-panel",
+    "j3-panel--compact",
+    "j3-panel-body",
+    "j3-panel-footer",
     "j3-platform-mark",
     "j3-platform-mark--brand-1688",
     "j3-platform-mark--brand-aliwangwang",

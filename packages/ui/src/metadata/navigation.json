@@ -91,6 +91,8 @@
   { "id": "j3exampleframe", "group": "Docs kit > Page content", "route": "/components/j3exampleframe/" },
   { "id": "j3skiplink", "group": "Navigation > App shell", "route": "/components/j3skiplink/" },
   { "id": "j3breadcrumbs", "group": "Navigation > In the page", "route": "/components/j3breadcrumbs/" },
+  { "id": "j3panel", "group": "Layout > Page", "route": "/components/j3panel/" },
+  { "id": "j3card", "group": "Layout > Surface", "route": "/components/j3card/" },
   { "id": "j3messagelist", "group": "Messaging > Conversations", "route": "/components/j3messagelist/" },
   { "id": "j3messagebubble", "group": "Messaging > Conversations", "route": "/components/j3messagebubble/" }
 ]

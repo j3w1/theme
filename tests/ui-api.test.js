@@ -73,6 +73,7 @@ test("UI API tables and catalogue regenerate together and report drift without w
     "J3LogViewer", "J3JsonViewer", "J3Diagnostics", "J3ExampleFrame",
     // C2 components (C2 coordinator), appended.
     "J3SkipLink", "J3Breadcrumbs",
+    "J3Panel", "J3Card",
     // C4 components (C4 coordinator).
     "J3MessageList", "J3MessageBubble",
   ];

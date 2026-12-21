@@ -9396,6 +9396,184 @@
       "markdownUrl": "https://j3w1.github.io/theme/components/j3breadcrumbs.md"
     },
     {
+      "name": "J3Panel",
+      "props": {
+        "title": {
+          "required": false,
+          "type": "string"
+        },
+        "description": {
+          "required": false,
+          "type": "string"
+        },
+        "count": {
+          "required": false,
+          "type": "string | number"
+        },
+        "compact": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "height": {
+          "required": false,
+          "type": "number | string"
+        },
+        "label": {
+          "required": false,
+          "type": "string"
+        },
+        "scrollKey": {
+          "required": false,
+          "type": "string"
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {
+        "header": {
+          "props": []
+        },
+        "actions": {
+          "props": []
+        },
+        "default": {
+          "props": []
+        },
+        "footer": {
+          "props": []
+        }
+      },
+      "events": {},
+      "methods": {},
+      "keyboard": "The panel adds no tab stop of its own; its content keeps its own keyboard behavior and source order. With a height, content that overflows scrolls: Firefox makes the scrolling content one tab stop; Chromium does so only when the content holds no focusable control, and otherwise Tab reaches the controls inside it; Safari is not verified; arrow keys, Page Up, Page Down, Home, End and Space scroll it natively. The j3w1 bar is pointer-only and hidden from assistive technology.",
+      "accessibility": "A section that frames related content: its header, the content and the footer slot, in source order, as a grid with the v5 gap (8 px). As in v1.38, a title (or an actions slot) draws the header as a J3PageHeader at level 2: the title as a level 2 heading, the description under it, any count as a J3Badge beside it, the actions at the row's end, and the level 2 title line, one device pixel in v5 title-line across the header's bottom edge, 8 px under its text; the header slot replaces that header. It is drawn with a 1 px v5 line border on the v5 canvas, v5 panel padding (12 px; compact uses the v5 gap, 8 px), square corners and no shadow, as measured on the v1.38 panel; its text follows the page around it. The footer is a row of its content aligned to the end, with the v5 gap, 8 px above it and a 1 px v5 line rule on top. A panel or card inside a panel draws no frame, fill or padding. height (a positive number of pixels, or a CSS length) fixes the content's height; 0 or an empty string leaves it unset, as in v1.38; taller content scrolls through v-j3-scroll with the j3w1 bar, and without JavaScript the browser's own bar shows. label names that scrolling content as a region, and the title names it when label is unset. Only a panel with a height and a scrollKey remembers its scroll position, under exactly that key and with the same rules as J3ScrollArea's scrollKey: kept per history entry, restored on Back, Forward and reload, and unique among mounted areas. Its keyboard focus ring is the scroll area's: 1 px v5 focus red, 3 px inside the edge, never after a mouse press. Selection follows the provider and defaults to on for content.",
+      "purpose": "Keep a scannable group of records and its actions together.",
+      "usage": "For long content, bound the body height. Actions belong in the header or footer so they remain reachable.",
+      "onPhones": "The heading stays outside the scrollable body to keep its context visible.",
+      "doAndDont": {
+        "do": [],
+        "dont": []
+      },
+      "states": [
+        "The component has one state; the examples above show it."
+      ],
+      "related": [
+        "j3provider",
+        "j3page",
+        "j3pageheader"
+      ],
+      "change": null,
+      "id": "j3panel",
+      "group": "Layout > Page",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-canvas",
+        "--color-v5-focus",
+        "--color-v5-line",
+        "--v5-size-gap",
+        "--v5-size-hair",
+        "--v5-size-panel-padding"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3panel/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3panel.md"
+    },
+    {
+      "name": "J3Card",
+      "props": {
+        "title": {
+          "required": false,
+          "type": "string"
+        },
+        "description": {
+          "required": false,
+          "type": "string"
+        },
+        "count": {
+          "required": false,
+          "type": "string | number"
+        },
+        "compact": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "href": {
+          "required": false,
+          "type": "string"
+        },
+        "loading": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {
+        "header": {
+          "props": []
+        },
+        "actions": {
+          "props": []
+        },
+        "default": {
+          "props": []
+        },
+        "footer": {
+          "props": []
+        }
+      },
+      "events": {},
+      "methods": {},
+      "keyboard": "A static card adds no tab stop. A link card (href) is one link: Tab to it and press Enter to follow it. Do not put buttons, links or fields inside a link card.",
+      "accessibility": "A section that frames one item: its header, the content and the footer slot, in source order, as a grid with the v5 gap (8 px). As in v1.38, a title (or an actions slot) draws the header as a J3PageHeader at level 2: the title as a level 2 heading, the description under it, any count as a J3Badge beside it, the actions at the row's end, and the level 2 title line, one device pixel in v5 title-line across the header's bottom edge, 8 px under its text; the header slot replaces that header. Its resting frame is 1 px v5 control red on the v5 surface, with v5 panel padding (12 px; compact uses the v5 gap, 8 px), square corners and no shadow, as measured on the v1.38 card; its own text is v5 text, regular, 13 px on 18 px at the 16 px default, in rem so it follows the reader's text size. A static card has no hover. href makes the whole card one link: on hover, where the pointer can hover (not on touch), it lifts to the v5 hover fill with a v5 edge border, and on keyboard focus it shows the one 1 px solid v5 focus ring 2 px outside its edge, never after a mouse press; leave at least 3 px around it so the ring is never cut off. loading marks the card busy with aria-busy and draws a three-line J3Skeleton in place of the content, a status named Loading (role status) which assistive technology lists by that name; whether a screen reader speaks it when loading starts is not verified: three decorative lines at 86, 100 and 67 % of the width, 10 px tall pills 7 px apart on the v5 skeleton colour, with one soft band (40 % of the width, peaking at v5 track) sweeping all lines together in 1.6 s, then 0.4 s of rest, for ever; under reduced motion the lines stay still on the base colour. A card that is not loading never shows a skeleton, even with no content. The footer is a row aligned to the end with the v5 gap, 8 px above it and a 1 px v5 line rule on top. A card inside a card or a panel draws no frame, fill or padding. Do not put buttons, links or fields inside a link card. Build kit surfaces such as a balance hero from J3Card rather than a private card style. Selection follows the provider and defaults to on for content.",
+      "purpose": "Separate a small, self-contained summary from its surroundings.",
+      "usage": "Use the raised card for a short summary. Static cards have no hover effect. Put actions inside the card.",
+      "onPhones": "Allow the title and actions to wrap before compressing the body.",
+      "doAndDont": {
+        "do": [
+          "Reserve hover tint strictly for clickable cards."
+        ],
+        "dont": [
+          "Don’t put buttons inside a clickable card wrapper (nested interactive elements)."
+        ]
+      },
+      "states": [
+        "Static (no hover)",
+        "Clickable hover (#0d0707 lift)",
+        "Clickable focus",
+        "Loading skeleton"
+      ],
+      "related": [
+        "components"
+      ],
+      "change": null,
+      "id": "j3card",
+      "group": "Layout > Surface",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-control",
+        "--color-v5-edge",
+        "--color-v5-focus",
+        "--color-v5-hover",
+        "--color-v5-line",
+        "--color-v5-surface",
+        "--color-v5-text",
+        "--font-weight-regular",
+        "--v5-size-gap",
+        "--v5-size-hair",
+        "--v5-size-panel-padding",
+        "--v5-type-font-panel"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3card/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3card.md"
+    },
+    {
       "name": "J3MessageList",
       "props": {
         "messages": {

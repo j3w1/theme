@@ -103,6 +103,8 @@ Start with the [theme index](https://raw.githubusercontent.com/j3w1/theme/v4.0.0
 - [j3exampleframe brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3exampleframe.md)
 - [j3skiplink brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3skiplink.md)
 - [j3breadcrumbs brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3breadcrumbs.md)
+- [j3panel brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3panel.md)
+- [j3card brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3card.md)
 - [j3messagelist brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3messagelist.md)
 - [j3messagebubble brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3messagebubble.md)
 
