@@ -47,6 +47,10 @@
       color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
   }
 
+  .j3-page-actions > .j3-copy-button.j3-page-actions-copy > .j3-button {
+    font-size: var(--v5-type-font-caption);
+  }
+
   .j3-page-actions > .j3-page-actions-link {
     /* v1.38 caption typography inside 24 px anchor chips (D-061). */
     font-size: var(--v5-type-font-caption);

@@ -22,6 +22,10 @@
     justify-content: space-between;
   }
 
+  .j3-menu.j3-version-switch .j3-menu-trigger-label {
+    line-height: calc(1.384615rem * 0.8125);
+  }
+
   .j3-menu.j3-version-switch .j3-popover-chevron {
     margin-inline-start: auto;
   }
