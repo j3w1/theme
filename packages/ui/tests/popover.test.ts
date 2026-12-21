@@ -3,7 +3,7 @@ import { mount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
 import { createSSRApp, defineComponent, h, KeepAlive, nextTick, ref } from "vue";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { J3Popover, J3Provider } from "../src/index";
+import { J3Button, J3ButtonGroup, J3Popover, J3Provider } from "../src/index";
 import { headOf, POPUP_MARGIN, POPUP_MAX_WIDTH, popupPlace, popupWidth } from "../src/primitives/popup";
 
 const view = { x: 0, y: 0, width: 800, height: 600 };
@@ -114,7 +114,7 @@ it("renders a J3Button trigger with the label, a chevron, aria-expanded and aria
 
 it("renders a J3Badge inside the default trigger when count is set, including 0, and formats numbers", () => {
   const counted = mountPopover({ label: "Filters", count: 3 });
-  const badge = counted.get(".j3-popover-trigger > button.j3-button > .j3-badge");
+  const badge = counted.get(".j3-popover-trigger > button.j3-button > .j3-button-label > .j3-badge");
   expect(badge.text()).toBe("3");
   expect(badge.attributes("data-j3-cmp")).toBe("J3Badge");
 
@@ -461,7 +461,7 @@ it("follows the provider's selection on the panel", async () => {
 
 it("renders on the server: a closed trigger with no panel, and an open one with a manual popover panel", async () => {
   const closed = await renderToString(createSSRApp({ render: () => h(J3Popover, { label: "Shipment" }, () => "Text") }));
-  expect(closed).toMatch(/^<div class="j3-popover" data-j3-cmp="J3Popover"><div class="j3-popover-trigger"><!--\[--><button type="button" class="j3-button j3-button--secondary" data-j3-selectable="true" aria-expanded="false" aria-controls="[^"]+"><!--\[-->Shipment<svg class="j3-popover-chevron"[^>]*>.*<\/svg><!--\]--><\/button><!--\]--><\/div><!--v-if--><\/div>$/);
+  expect(closed).toMatch(/^<div class="j3-popover" data-j3-cmp="J3Popover"><div class="j3-popover-trigger"><!--\[--><button type="button" class="j3-button j3-button--secondary" data-j3-selectable="true" aria-expanded="false" aria-controls="[^"]+"><span class="j3-button-label"><!--\[-->Shipment<svg class="j3-popover-chevron"[^>]*>.*<\/svg><!--\]--><\/span><\/button><!--\]--><\/div><!--v-if--><\/div>$/);
   const shown = await renderToString(createSSRApp({ render: () => h(J3Popover, { label: "Shipment", open: true }, () => "Text") }));
   expect(shown).toMatch(/<div id="([^"]+)" popover="manual" class="j3-popover-panel" role="group" aria-label="Shipment" tabindex="-1" data-j3-selectable="true">/);
   expect(shown).toContain("Text");
@@ -481,9 +481,33 @@ it("draws the overlay look from v5 roles only", () => {
   expect(block).toContain(`max-width: min(${POPUP_MAX_WIDTH}px, calc(100vw - ${2 * POPUP_MARGIN}px));`);
   expect(css).toContain(".j3-popover > .j3-popover-trigger [data-j3-join] { border-color: var(--color-v5-control) !important; }");
   expect(css).toContain(".j3-popover > .j3-popover-panel[data-sheet]::backdrop { background: var(--color-v5-backdrop); }");
-  expect(css).toContain(".j3-popover :hover:not(:disabled) > .j3-popover-chevron { color: var(--color-v5-bright); }");
-  expect(css).toContain('.j3-popover [aria-expanded="true"]:not(:disabled) > .j3-popover-chevron { color: var(--color-v5-active); }');
+  expect(css).toContain(".j3-popover :hover:not(:disabled) > .j3-button-label > .j3-popover-chevron { color: var(--color-v5-bright); }");
+  expect(css).toContain('.j3-popover [aria-expanded="true"]:not(:disabled) > .j3-button-label > .j3-popover-chevron { color: var(--color-v5-active); }');
   expect(css).not.toContain(":disabled > .j3-popover-chevron");
+  expect(css).not.toContain(":disabled > .j3-button-label > .j3-popover-chevron");
   expect(css).toContain(".j3-popover > .j3-popover-panel[data-sheet] { translate: none !important; }");
   expect(css.slice(css.indexOf("/* J3Popover:"))).not.toMatch(/#[0-9a-f]{3,8}\b/i);
+});
+
+it("keeps its trigger's chevron state styling inside a J3ButtonGroup (#430 review a5)", async () => {
+  // A popover is not a joined-row member: its trigger's chevron stays directly inside .j3-button-label,
+  // beside the label text, where the hover, open and rotation selectors match, and buttons in its panel
+  // get no grouped text box either.
+  const row = mount(J3ButtonGroup, {
+    props: { label: "Row" },
+    slots: { default: () => [h(J3Button, null, () => "Save"), h(J3Popover, { label: "More", open: true }, () => h(J3Button, null, () => "Inside"))] },
+    attachTo: document.body,
+  });
+  await nextTick();
+  const chevron = row.get(".j3-popover-chevron").element;
+  expect(chevron.parentElement?.classList.contains("j3-button-label")).toBe(true);
+  expect(chevron.matches('.j3-popover [aria-expanded="true"] > .j3-button-label > .j3-popover-chevron')).toBe(true);
+  const trigger = chevron.closest("button");
+  expect(trigger?.querySelector(".j3-button-text")).toBeNull();
+  const inside = [...document.querySelectorAll(".j3-popover-panel button")];
+  expect(inside.length).toBe(1);
+  expect(inside[0].querySelector(".j3-button-text")).toBeNull();
+  const member = row.findAll("button").find(button => button.text() === "Save");
+  expect(member?.find(".j3-button-label > .j3-button-text").exists()).toBe(true);
+  row.unmount();
 });
