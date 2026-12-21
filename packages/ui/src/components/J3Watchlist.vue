@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/// <reference lib="es2024.collection" />
 import { computed, onBeforeUpdate, onUpdated, ref, toRaw, useAttrs, watch, type VNode } from "vue";
 import { useSelectable } from "../config";
 import {
@@ -148,10 +147,16 @@ function accountIdentity(row: AccountRow) {
 
 // Group before filtering. Even a hidden row can make an ID or object ambiguous.
 function indexRows(rows: AccountRow[]) {
-  return {
-    identities: Map.groupBy(rows, accountIdentity),
-    objects: Map.groupBy(rows, (row) => toRaw(row.item)),
-  };
+  // A null value marks an ambiguous key. Missing keys return undefined.
+  const identities = new Map<string, AccountRow | null>();
+  const objects = new Map<J3WatchlistItem, AccountRow | null>();
+  for (const row of rows) {
+    const identity = accountIdentity(row);
+    const raw = toRaw(row.item);
+    identities.set(identity, identities.has(identity) ? null : row);
+    objects.set(raw, objects.has(raw) ? null : row);
+  }
+  return { identities, objects };
 }
 
 const accounts = computed<AccountRow[]>((previous = []) => {
@@ -167,19 +172,17 @@ const accounts = computed<AccountRow[]>((previous = []) => {
   const after = indexRows(next);
   for (const row of next) {
     const identity = accountIdentity(row);
-    const candidates = before.identities.get(identity);
-    const match = candidates?.length === 1 && after.identities.get(identity)?.length === 1 && candidates[0];
+    const match = after.identities.get(identity) && before.identities.get(identity);
     if (match && row.id) {
       row.key = match.key;
       continue;
     }
     // An object can be edited in place to represent a different account.
     const raw = toRaw(row.item);
-    const prior = before.objects.get(raw);
-    if (prior) {
-      const survivor = prior[0];
+    const survivor = before.objects.get(raw);
+    if (survivor !== undefined) {
       if (
-        prior.length === 1 && after.objects.get(raw)?.length === 1 &&
+        survivor && after.objects.get(raw) &&
         survivor.id === row.id && survivor.display === row.display
       ) {
         row.key = survivor.key;

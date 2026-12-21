@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import ts from "typescript";
+import { parse } from "vue/compiler-sfc";
 import { mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createSSRApp, h, nextTick, ref } from "vue";
@@ -824,7 +826,37 @@ describe("J3TimeRange", () => {
   });
 });
 
+// The watchlist needs two per-update indexes. Reject allocations anywhere else,
+// including a second, module-level script in the same Vue file.
+function hasOnlyLocalWatchlistMaps(source: string): boolean {
+  const { descriptor, errors } = parse(source);
+  if (errors.length || !descriptor.scriptSetup || descriptor.script) return false;
+  const code = descriptor.scriptSetup.content;
+  const file = ts.createSourceFile("watchlist.ts", code, ts.ScriptTarget.ES2023, true);
+  const indexes = file.statements.filter(ts.isFunctionDeclaration).filter((fn) => fn.name?.text === "indexRows");
+  const body = indexes[0]?.body;
+  if (indexes.length !== 1 || !body) return false;
+  const allocations: ts.NewExpression[] = [];
+  function visit(node: ts.Node): void {
+    if (ts.isNewExpression(node)) allocations.push(node);
+    ts.forEachChild(node, visit);
+  }
+  visit(file);
+  return allocations.length === 2 && allocations.every((node) =>
+    ts.isIdentifier(node.expression) && node.expression.text === "Map" &&
+    ts.isVariableDeclaration(node.parent) && ts.findAncestor(node, ts.isBlock) === body,
+  );
+}
+
 describe("C3-15 & C3-16 static source invariants", () => {
+  it("rejects an import-time Map even alongside the two local watchlist indexes", () => {
+    const local = "function indexRows() { const one = new Map(); const two = new Map(); }";
+    const fixture = (code: string) => `<script setup lang="ts">${code}</script>`;
+    expect(hasOnlyLocalWatchlistMaps(fixture(local))).toBe(true);
+    expect(hasOnlyLocalWatchlistMaps(fixture(local + " const leaked = new Map();"))).toBe(false);
+    expect(hasOnlyLocalWatchlistMaps(fixture("const leaked = new Map(); " + local))).toBe(false);
+  });
+
   it("contains zero module-scope side-effecting allocations and zero raw colour literals", () => {
     for (const rel of [
       "src/metadata/markets.ts",
@@ -835,7 +867,12 @@ describe("C3-15 & C3-16 static source invariants", () => {
       "src/components/J3Watchlist.vue",
     ]) {
       const src = readFileSync(path.join(pkgRoot, rel), "utf8");
-      expect(src).not.toMatch(/new\s+(?:Map|Set|WeakMap|Intl\.)/);
+      if (rel === "src/components/J3Watchlist.vue") {
+        expect(hasOnlyLocalWatchlistMaps(src)).toBe(true);
+        expect(src).not.toContain("Map.groupBy");
+      } else {
+        expect(src).not.toMatch(/new\s+(?:Map|Set|WeakMap|Intl\.)/);
+      }
       expect(src).not.toMatch(/default:\s*\w+Defaults\./);
       expect(src).not.toMatch(/Math\.(?:min|max)\(\s*\.\.\./);
     }
