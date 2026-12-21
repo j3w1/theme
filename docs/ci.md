@@ -156,6 +156,22 @@ same pinned Playwright Ubuntu 24.04 image as `ui-browser`, serially per componen
 `.github/workflows/parity.yml` or `scripts/ci/hosted-parity.mjs` are selected as CI controls by `scripts/ci/select.mjs`
 without making `ui-parity` a required check.
 
+The parity browser uses `--disable-skia-runtime-opts` for both pages and records the arguments in
+`environment.browserArgs`. SVG edges can still vary within a single browser process.
+
+D-082 applies only to entries in `packages/ui/tests/parity/d082/captures.json`, keyed by component,
+state and profile. The fixture stem joins those three names with underscores. Each `.rgba.gz` contains
+the kit reference in row-major RGBA order. Its `.bin` partner packs the original difference mask
+least-significant bit first, with zero padding. The kit reference supplies the original colour on
+both sides wherever the mask is clear. Marked pixels keep their existing cause. No v1.38 colours
+are stored. Missing or malformed fixtures fail the comparison, including at zero changed pixels.
+
+The tool checks exact ruled value differences and the recorded geometry before accepting variation.
+A156 requires every recorded A124 rect delta to match on the four affected graph profiles.
+Other profiles require equal rects. Both pages supply the named SVG child bounds after placement.
+The report labels a successful comparison `svg-aa-bounded` and shows the count and maximum channel
+delta per side along with the runner class. The raw image upload rules remain unchanged.
+
 To dispatch a hosted parity run and inspect its artifacts:
 
 ```sh

@@ -3640,3 +3640,22 @@ test("A32.4 geometry copied into a capture is not a reference overflow result", 
       clip: { x: 0, y: 0, width: 412, height: 960 }, viewport: { width: 412, height: 900 } } };
   assert.equal(judge([capture("rest", []), c], [], ["rest"]).pass, false);
 });
+test("A132: parity browser launches with --disable-skia-runtime-opts for both v1.38 and kit (#512)", () => {
+  assert.ok(Array.isArray(parityLib.PARITY_BROWSER_ARGS), "PARITY_BROWSER_ARGS must be exported as an array");
+  assert.ok(Object.isFrozen(parityLib.PARITY_BROWSER_ARGS), "PARITY_BROWSER_ARGS must be frozen");
+  assert.ok(
+    parityLib.PARITY_BROWSER_ARGS.includes("--disable-skia-runtime-opts"),
+    "PARITY_BROWSER_ARGS must include --disable-skia-runtime-opts",
+  );
+  const src = readFileSync(path.join(parityLib.repoRoot, "scripts/tooling/parity.mjs"), "utf8");
+  assert.match(
+    src,
+    /chromium\.launch\(\{\s*headless:\s*true,\s*args:\s*\[\.\.\.PARITY_BROWSER_ARGS\]\s*\}\)/,
+    "parity.mjs must pass PARITY_BROWSER_ARGS to chromium.launch()",
+  );
+  assert.match(
+    src,
+    /browserArgs:\s*\[\.\.\.PARITY_BROWSER_ARGS\]/,
+    "parity.mjs must record browserArgs in environment",
+  );
+});
