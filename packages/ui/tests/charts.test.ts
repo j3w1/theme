@@ -8,7 +8,14 @@ import UI, {
   type J3ChartItem,
 } from "../src/index";
 import { CHART_SERIES_PALETTE, PLOT_SERIES_PALETTE } from "../src/metadata/charts";
-import { computeCoreExtents, normalizeFlexWeights, normalizePlotData, plotAxes } from "../src/primitives/charts";
+import {
+  computeCoreExtents,
+  formatCssFlexGrow,
+  normalizeFlexWeights,
+  normalizePlotData,
+  plotAxes,
+  sanitizeSvgDimension,
+} from "../src/primitives/charts";
 
 const SAMPLE_SERIES: J3ChartItem[] = [14, 27, null, 33, 22, 36, 40].map((value, i) => ({
   value,
@@ -1835,6 +1842,8 @@ describe("J3Chart (C3-05)", () => {
       });
       await core.vm.$nextTick();
       const figure = core.find("figure.j3-chart").element;
+      triggerResize(figure, 200);
+      await core.vm.$nextTick();
       const svg = core.find("svg.j3-point");
       vi.spyOn(svg.element, "getBoundingClientRect").mockReturnValue({
         left: 0, top: 0, width: 200, height: 44, right: 200, bottom: 44, x: 0, y: 0, toJSON: () => ({}),
@@ -1857,6 +1866,8 @@ describe("J3Chart (C3-05)", () => {
       });
       await special.vm.$nextTick();
       const plotHost = special.find(".j3-plot").element;
+      triggerResize(plotHost, 480);
+      await special.vm.$nextTick();
       const body = special.find('.j3-plot-body[role="slider"]');
       vi.spyOn(body.element, "getBoundingClientRect").mockReturnValue({
         left: 0, top: 0, width: 480, height: 184, right: 480, bottom: 184, x: 0, y: 0, toJSON: () => ({}),
@@ -1995,7 +2006,8 @@ describe("J3Chart (C3-05)", () => {
     const textSizes = [...css.matchAll(/(font-size|line-height):\s*([^;]+);/g)].map((m) => `${m[1]}: ${m[2]}`);
     expect(textSizes.filter((entry) => /\dpx/.test(entry))).toEqual([]);
     const badgeRule = css.match(/\.j3-plot-series-badge\s*\{[^}]*\}/)?.[0] ?? "";
-    expect(badgeRule).toContain("font-size: calc(0.692308rem * 0.8125)");
+    expect(badgeRule).toContain("font-size: var(--v5-type-font-caption)");
+    expect(badgeRule).not.toMatch(/0\.692308rem|\dpx/);
   });
 
   it("a10.2: renders long gauge reading and custom detail in separate wrapping HTML nodes without SVG text clipping in compact and normal modes", async () => {
@@ -2501,7 +2513,7 @@ describe("J3Chart (C3-05)", () => {
     });
   });
 
-  it("a12.2: preserves drag selection when initial ResizeObserver delivery matches press-time width while still cancelling on real width changes", async () => {
+  it("a12.2 / a14.3: preserves drag selection under ancestor CSS transforms, initial ResizeObserver delivery, and pre-press layout changes while cancelling on genuine mid-drag resizes", async () => {
     const observers: Array<{ cb: ResizeObserverCallback; targets: Element[] }> = [];
     const origRO = globalThis.ResizeObserver;
     class InitialRO {
@@ -2531,36 +2543,56 @@ describe("J3Chart (C3-05)", () => {
         }
       }
     };
+    const mockObservedBox = (el: Element, clientW: number, clientH: number, transformScale = 1) => {
+      Object.defineProperty(el, "clientWidth", { value: clientW, configurable: true });
+      Object.defineProperty(el, "clientHeight", { value: clientH, configurable: true });
+      vi.spyOn(el, "getBoundingClientRect").mockReturnValue({
+        left: 0,
+        top: 0,
+        width: clientW * transformScale,
+        height: clientH * transformScale,
+        right: clientW * transformScale,
+        bottom: clientH * transformScale,
+        x: 0,
+        y: 0,
+        toJSON: () => ({}),
+      });
+    };
 
     vi.stubGlobal("ResizeObserver", InitialRO);
     try {
-      // 1. Regular bar chart: first RO delivery arrives after pointerdown with unchanged width 560 -> select IS emitted
-      const unchanged = mount(J3Chart, {
-        props: { items: [14, 27], type: "bar", label: "Initial unchanged RO bar" },
+      // (a) Ancestor CSS transform (scale(0.9)): getBoundingClientRect returns 0.9 * contentRect while clientWidth matches contentRect;
+      //     initial ResizeObserver delivery during drag MUST NOT cancel the drag.
+      const transformed = mount(J3Chart, {
+        props: { items: [14, 27], type: "bar", label: "Transformed ancestor RO bar" },
       });
-      await unchanged.vm.$nextTick();
-      const figure1 = unchanged.find("figure.j3-chart").element;
-      const svg1 = unchanged.find("svg.j3-point");
+      await transformed.vm.$nextTick();
+      const figure1 = transformed.find("figure.j3-chart").element;
+      const svg1 = transformed.find("svg.j3-point");
+      mockObservedBox(figure1, 560, 160, 0.9);
       vi.spyOn(svg1.element, "getBoundingClientRect").mockReturnValue({
-        left: 0, top: 0, width: 560, height: 160, right: 560, bottom: 160, x: 0, y: 0, toJSON: () => ({}),
+        left: 0, top: 0, width: 504, height: 144, right: 504, bottom: 144, x: 0, y: 0, toJSON: () => ({}),
       });
       svg1.element.dispatchEvent(new PointerEvent("pointerdown", { button: 0, pointerId: 51, clientX: 120, clientY: 80, bubbles: true }));
       triggerResize(figure1, 560, 160);
-      await unchanged.vm.$nextTick();
+      await transformed.vm.$nextTick();
       svg1.element.dispatchEvent(new PointerEvent("pointerup", { button: 0, pointerId: 51, clientX: 120, clientY: 80, bubbles: true }));
-      expect(unchanged.emitted("select")).toHaveLength(1);
-      unchanged.unmount();
+      expect(transformed.emitted("select")).toHaveLength(1);
+      transformed.unmount();
 
-      // 2. Regular bar chart: real sub-pixel change 560 -> 560.3 on initial delivery still cancels drag
+      // (b) Subsequent genuine ResizeObserver size change (560 -> 560.3) during drag DOES cancel the drag.
       const changed = mount(J3Chart, {
-        props: { items: [14, 27], type: "bar", label: "Initial changed RO bar" },
+        props: { items: [14, 27], type: "bar", label: "Subsequent changed RO bar" },
       });
       await changed.vm.$nextTick();
       const figure2 = changed.find("figure.j3-chart").element;
       const svg2 = changed.find("svg.j3-point");
+      mockObservedBox(figure2, 560, 160, 0.9);
       vi.spyOn(svg2.element, "getBoundingClientRect").mockReturnValue({
-        left: 0, top: 0, width: 560, height: 160, right: 560, bottom: 160, x: 0, y: 0, toJSON: () => ({}),
+        left: 0, top: 0, width: 504, height: 144, right: 504, bottom: 144, x: 0, y: 0, toJSON: () => ({}),
       });
+      triggerResize(figure2, 560, 160);
+      await changed.vm.$nextTick();
       svg2.element.dispatchEvent(new PointerEvent("pointerdown", { button: 0, pointerId: 52, clientX: 120, clientY: 80, bubbles: true }));
       triggerResize(figure2, 560.3, 160);
       await changed.vm.$nextTick();
@@ -2568,6 +2600,30 @@ describe("J3Chart (C3-05)", () => {
       svg2.element.dispatchEvent(new MouseEvent("click", { clientX: 120, clientY: 80, bubbles: true }));
       expect(changed.emitted("select")).toBeUndefined();
       changed.unmount();
+
+      // (c) Pre-press layout change delivered after pointerdown (500 -> 560 before press, live clientWidth is 560) does NOT falsely cancel drag,
+      //     while a subsequent genuine mid-drag change (560 -> 590) DOES cancel.
+      const prePress = mount(J3Chart, {
+        props: { items: [14, 27], type: "bar", label: "Pre-press layout change RO bar" },
+      });
+      await prePress.vm.$nextTick();
+      const figure3 = prePress.find("figure.j3-chart").element;
+      const svg3 = prePress.find("svg.j3-point");
+      mockObservedBox(figure3, 500, 160, 1);
+      triggerResize(figure3, 500, 160);
+      await prePress.vm.$nextTick();
+      // Layout changes to 560 BEFORE pointerdown, but RO hasn't delivered 560 yet
+      mockObservedBox(figure3, 560, 160, 1);
+      vi.spyOn(svg3.element, "getBoundingClientRect").mockReturnValue({
+        left: 0, top: 0, width: 560, height: 160, right: 560, bottom: 160, x: 0, y: 0, toJSON: () => ({}),
+      });
+      svg3.element.dispatchEvent(new PointerEvent("pointerdown", { button: 0, pointerId: 53, clientX: 120, clientY: 80, bubbles: true }));
+      // Delayed pre-press RO delivery arrives with 560 (matches live press-time baseline)
+      triggerResize(figure3, 560, 160);
+      await prePress.vm.$nextTick();
+      svg3.element.dispatchEvent(new PointerEvent("pointerup", { button: 0, pointerId: 53, clientX: 120, clientY: 80, bubbles: true }));
+      expect(prePress.emitted("select")).toHaveLength(1);
+      prePress.unmount();
     } finally {
       vi.stubGlobal("ResizeObserver", origRO);
     }
@@ -2657,5 +2713,136 @@ describe("J3Chart (C3-05)", () => {
     minTm.unmount();
     e300Tm.unmount();
     e304Tm.unmount();
+  });
+
+  // --- Red-first regression tests for review a14 (a14.1 – a14.5) + formatCssFlexGrow ---
+
+  it("a14.1: keeps all rendered multi-line badges strictly inside a compact 170x44 SVG without overlap or below-viewport spill", () => {
+    const sevenSeries = Array.from({ length: 7 }, (_, idx) => `Series ${idx + 1}`);
+    const denseItems: J3ChartItem[] = Array.from({ length: 8 }, (_, period) => ({
+      label: `P${period + 1}`,
+      bars: Array.from({ length: 7 }, (_, s) => 10 + ((period + s) % 5) * 4),
+    }));
+    const w = mount(J3Chart, {
+      props: {
+        items: denseItems,
+        type: "multi-line",
+        series: sevenSeries,
+        compact: true,
+        height: 44,
+        label: "Dense compact multi-line",
+      },
+    });
+    const svg = w.find("svg.j3-plot-svg");
+    const viewBox = (svg.attributes("viewBox") ?? "").split(/\s+/).map(Number);
+    expect(viewBox).toEqual([0, 0, 170, 44]);
+    const [, , svgW, svgH] = viewBox as [number, number, number, number];
+
+    const badges = svg.findAll("text.j3-plot-series-badge");
+    expect(badges.length).toBeGreaterThan(0);
+    // 56 badges cannot all fit collision-free inside 170x44; excess badges are omitted rather than spilled outside
+    expect(badges.length).toBeLessThan(56);
+
+    const boxes = badges.map((el) => {
+      const label = el.text();
+      const x = Number(el.attributes("x"));
+      const y = Number(el.attributes("y"));
+      const bw = Math.max(18, label.length * 8 + 8);
+      const bh = 16;
+      expect(Number.isFinite(x) && Number.isFinite(y)).toBe(true);
+      expect(el.attributes("font-size")).toBe("11");
+      expect(el.attributes("dominant-baseline")).toBe("central");
+      // Strictly inside [0, svgW] x [0, svgH] — never spilling below y = svgH
+      expect(x - bw / 2).toBeGreaterThanOrEqual(0);
+      expect(x + bw / 2).toBeLessThanOrEqual(svgW);
+      expect(y - bh / 2).toBeGreaterThanOrEqual(0);
+      expect(y + bh / 2).toBeLessThanOrEqual(svgH);
+      return { label, x, y, w: bw, h: bh };
+    });
+
+    for (let a = 0; a < boxes.length; a++) {
+      for (let b = a + 1; b < boxes.length; b++) {
+        const ba = boxes[a]!;
+        const bb = boxes[b]!;
+        const overlaps =
+          Math.abs(ba.x - bb.x) < (ba.w + bb.w) / 2 &&
+          Math.abs(ba.y - bb.y) < (ba.h + bb.h) / 2;
+        expect(overlaps, `badges ${ba.label} (${ba.x},${ba.y}) and ${bb.label} (${bb.x},${bb.y}) overlap`).toBe(false);
+      }
+    }
+    w.unmount();
+  });
+
+  it("a14.2: terminates immediately and emits only finite SVG coordinates for height=Number.MAX_VALUE and height=Infinity with 20 all-zero series", () => {
+    const twentySeries = Array.from({ length: 20 }, (_, idx) => `S${idx + 1}`);
+    const zeroPeriod: J3ChartItem[] = [{ label: "P1", bars: Array.from({ length: 20 }, () => 0) }];
+
+    expect(sanitizeSvgDimension(Number.MAX_VALUE, 184, 144)).toBe(16384);
+    expect(sanitizeSvgDimension(Infinity, 184, 144)).toBe(184);
+    expect(sanitizeSvgDimension(-50, 184, 144)).toBe(184);
+    expect(sanitizeSvgDimension(Number.NaN, 184, 144)).toBe(184);
+
+    const axes = plotAxes(Infinity, Number.MAX_VALUE, 0, 10, ["P1"]);
+    expect(Number.isFinite(axes.left) && Number.isFinite(axes.right)).toBe(true);
+    expect(Number.isFinite(axes.top) && Number.isFinite(axes.bottom)).toBe(true);
+    expect(Number.isFinite(axes.x(0)) && Number.isFinite(axes.y(0))).toBe(true);
+
+    for (const extremeHeight of [Number.MAX_VALUE, Infinity]) {
+      const w = mount(J3Chart, {
+        props: {
+          items: zeroPeriod,
+          type: "multi-line",
+          series: twentySeries,
+          height: extremeHeight,
+          label: `Extreme height ${String(extremeHeight)}`,
+        },
+      });
+      const svgEl = w.find("svg.j3-plot-svg");
+      expect(svgEl.exists()).toBe(true);
+      const html = svgEl.html();
+      expect(html.includes("NaN")).toBe(false);
+      expect(html.includes("Infinity")).toBe(false);
+      const vb = (svgEl.attributes("viewBox") ?? "").split(/\s+/).map(Number);
+      expect(vb).toHaveLength(4);
+      expect(vb.every((n) => Number.isFinite(n) && n >= 0 && n <= 16384)).toBe(true);
+      w.unmount();
+    }
+  });
+
+  it("a14.4 / a14.5 / parseGrow: serializes flex-grow without scientific notation, expands focused treemap rows via CSS, and keeps SVG badge font-size >= 11", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { resolve } = await import("node:path");
+    const css = readFileSync(resolve(process.cwd(), "src/styles/components/j3chart.css"), "utf8");
+
+    // formatCssFlexGrow never produces scientific notation
+    for (const sample of [1, 0.5, 1e-5, 1e-6, 1e-7, 5.56e-9, 1e-12]) {
+      const formatted = formatCssFlexGrow(sample);
+      expect(formatted).not.toMatch(/[eE]/);
+      expect(Number(formatted)).toBeCloseTo(sample, 12);
+    }
+    expect(formatCssFlexGrow(0)).toBe("0");
+    expect(formatCssFlexGrow(Number.NaN)).toBe("0");
+
+    // Focused treemap row expands cleanly without inflating unfocused proportional rows
+    const focusWithinRule = css.match(/\.j3-treemap\s*>\s*\.j3-treemap-row:focus-within\s*\{[^}]*\}/)?.[0] ?? "";
+    expect(focusWithinRule).toContain("min-height: min(2rem, 45%)");
+    expect(focusWithinRule).toContain("overflow: visible");
+    const btnFocusRule = css.match(/\.j3-treemap\s+button:focus-visible\s*\{[^}]*\}/)?.[0] ?? "";
+    expect(btnFocusRule).toContain("min-height: min(2rem, 100%)");
+
+    // Stacked, grouped, and multi-line badges all emit font-size="11" (never "9")
+    const tenSeries = Array.from({ length: 10 }, (_, idx) => `S${idx + 1}`);
+    const tenItems: J3ChartItem[] = [{ label: "Q1", bars: Array.from({ length: 10 }, () => 10) }];
+    for (const type of ["stacked", "grouped", "multi-line"] as const) {
+      const w = mount(J3Chart, {
+        props: { items: tenItems, type, series: tenSeries, label: `Badge size ${type}` },
+      });
+      const badges = w.findAll("text.j3-plot-series-badge");
+      expect(badges.length).toBeGreaterThan(0);
+      for (const badge of badges) {
+        expect(badge.attributes("font-size")).toBe("11");
+      }
+      w.unmount();
+    }
   });
 });

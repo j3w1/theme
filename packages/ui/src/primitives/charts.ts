@@ -84,8 +84,40 @@ export function needsLineSeriesBadges(seriesCount: number): boolean {
   return seriesCount > SERIES_MARKER_SHAPES.length;
 }
 
-export const MIN_POSITIVE_WEIGHT = 1e-6;
-export const ZERO_FALLBACK_WEIGHT = 1e-7;
+export const MIN_POSITIVE_WEIGHT = 1e-5;
+export const ZERO_FALLBACK_WEIGHT = 1e-6;
+export const MAX_SVG_DIMENSION = 16384;
+
+/** Formats a non-negative finite number as a plain non-scientific decimal string for CSS flex-grow (safe in jsdom/cssstyle). */
+export function formatCssFlexGrow(n: number): string {
+  if (!Number.isFinite(n) || n <= 0) return "0";
+  const str = String(n);
+  if (!/[eE]/.test(str)) return str;
+  if (n < 1) {
+    const match = str.match(/^(\d+(?:\.\d+)?)[eE]-(\d+)$/);
+    if (match) {
+      const exp = Number(match[2]);
+      const raw = match[1]!;
+      const dotIdx = raw.indexOf(".");
+      const digits = dotIdx === -1 ? raw : raw.replace(".", "");
+      const intLen = dotIdx === -1 ? raw.length : dotIdx;
+      const zeros = exp - intLen;
+      if (zeros >= 0) {
+        return `0.${"0".repeat(zeros)}${digits}`.replace(/\.?0+$/, "") || "0";
+      }
+    }
+    const decimals = Math.min(20, Math.max(6, Math.ceil(-Math.log10(n)) + 4));
+    return n.toFixed(decimals).replace(/\.?0+$/, "") || "0";
+  }
+  return String(Math.min(n, 1e15));
+}
+
+/** Validates and clamps an SVG pixel dimension to [min, MAX_SVG_DIMENSION], falling back when non-finite or <= 0. */
+export function sanitizeSvgDimension(raw: unknown, fallback: number, min: number): number {
+  const n = typeof raw === "number" ? raw : Number(raw);
+  const valid = Number.isFinite(n) && n > 0 ? n : fallback;
+  return Math.min(MAX_SVG_DIMENSION, Math.max(min, valid));
+}
 
 /** Normalizes non-negative sibling weights monotonically across the full positive IEEE-754 range so positive entries stay >= MIN_POSITIVE_WEIGHT (strictly above ZERO_FALLBACK_WEIGHT), ratios above the floor stay exact, sum >= 1, and outputs stay finite. */
 export function normalizeFlexWeights(rawWeights: readonly number[]): number[] {
@@ -1141,12 +1173,14 @@ export function plotAxes(
   digits?: number,
   scale = 1,
 ) {
+  const safeWidth = sanitizeSvgDimension(width, 480, 44);
+  const safeHeight = sanitizeSvgDimension(height, 184, 44);
   const fmt = (v: number) => formatScaledTick(v, scale, digits);
   const rawLeft = 10 + Math.max(fmt(low).length, fmt(high).length) * 7;
-  const left = Math.min(Math.max(10, Math.floor(width * 0.4)), rawLeft);
-  const right = width - 8;
+  const left = Math.min(Math.max(10, Math.floor(safeWidth * 0.4)), rawLeft);
+  const right = safeWidth - 8;
   const top = 12;
-  const bottom = height - 28;
+  const bottom = safeHeight - 28;
   const step = (right - left) / Math.max(1, labels.length);
   const x = (i: number) => left + step * (i + 0.5);
   const y = (v: number) => bottom - domainRatio(v, low, high) * (bottom - top);
@@ -1172,8 +1206,8 @@ export function plotAxes(
         h(
           "text",
           {
-            x: bounded(x(i), width - 4 - String(txt).length * 3.5, String(txt).length * 3.5 + 4),
-            y: height - 6,
+            x: bounded(x(i), safeWidth - 4 - String(txt).length * 3.5, String(txt).length * 3.5 + 4),
+            y: safeHeight - 6,
             "text-anchor": "middle",
           },
           txt,
@@ -1208,7 +1242,8 @@ export function drawSpecialSeries(
   const stack = type === "stacked";
   const hist = type === "histogram";
   const combo = type === "combo";
-  const hgt = compact ? Math.max(44, height || 80) : Math.max(144, height || 184);
+  const safeWidth = sanitizeSvgDimension(width, compact ? 170 : 480, 44);
+  const hgt = sanitizeSvgDimension(height, compact ? 80 : 184, compact ? 44 : 144);
   const { bars, candles, waterfallSteps, waterfallScale, labels, seriesCount } = normalized;
 
   let minVal = Infinity;
@@ -1314,7 +1349,7 @@ export function drawSpecialSeries(
   }
 
   const axisScale = stack ? stackScale : water ? waterfallScale : 1;
-  const { grid, x, y, step, left, right, cross } = plotAxes(width, hgt, low, high, labels, candle ? 4 : undefined, axisScale);
+  const { grid, x, y, step, left, right, cross } = plotAxes(safeWidth, hgt, low, high, labels, candle ? 4 : undefined, axisScale);
   const defs = stack || water ? h("defs", seriesPatternNodes(patternId)) : null;
   const marks: VNode[] = [];
 
@@ -1381,7 +1416,7 @@ export function drawSpecialSeries(
             y: by + bh / 2,
             "text-anchor": "middle",
             "dominant-baseline": "central",
-            "font-size": 9,
+            "font-size": 11,
             fill: "var(--color-v5-heading)",
             stroke: "var(--color-v5-canvas)",
             "stroke-width": 2.5,
@@ -1446,10 +1481,11 @@ export function drawSpecialSeries(
       drawLine(j, seriesColor(j), showLineBadges);
     }
     if (pendingLineBadges.length) {
-      const badgeH = 11;
-      const stepY = 12;
-      const minY = 10;
-      const maxY = Math.max(minY, hgt - 6);
+      const badgeH = 16;
+      const stepY = badgeH;
+      const maxRings = 4;
+      const minY = badgeH / 2;
+      const maxY = hgt - badgeH / 2;
       const placed: { x: number; y: number; w: number; h: number }[] = [];
       const collides = (bx: number, by: number, bw: number, bh: number): boolean => {
         for (let p = 0; p < placed.length; p++) {
@@ -1460,35 +1496,42 @@ export function drawSpecialSeries(
         }
         return false;
       };
-      const findSlot = (cx: number, cy: number, bw: number): [number, number] => {
-        const stepX = Math.max(12, Math.ceil(bw) + 2);
-        const padX = Math.max(8, Math.ceil(bw / 2) + 2);
-        const minX = Math.min(padX, width / 2);
-        const maxX = Math.max(minX, width - padX);
+      const findSlot = (cx: number, cy: number, bw: number): [number, number] | null => {
+        const halfW = bw / 2;
+        const minX = halfW;
+        const maxX = safeWidth - halfW;
+        if (minX > maxX || minY > maxY) return null;
+        const stepX = Math.ceil(bw);
         const baseX = bounded(cx, maxX, minX);
-        const preferDown = cy < 20;
-        const primaryY = preferDown ? cy + 12 : cy - 7;
-        const secondaryY = preferDown ? cy - 7 : cy + 12;
+        const preferDown = cy - 12 < minY;
+        const primaryY = preferDown ? cy + 12 : cy - 12;
+        const secondaryY = preferDown ? cy - 12 : cy + 12;
         const clampedBaseY = bounded(primaryY, maxY, minY);
         const dirY = preferDown ? 1 : -1;
-        const canPlace = (tx: number, ty: number, requireBounds = true): boolean =>
-          (!requireBounds || (tx >= minX && tx <= maxX && ty >= minY && ty <= maxY)) &&
+        const canPlace = (tx: number, ty: number): boolean =>
+          Number.isFinite(tx) &&
+          Number.isFinite(ty) &&
+          tx >= minX &&
+          tx <= maxX &&
+          ty >= minY &&
+          ty <= maxY &&
           !collides(tx, ty, bw, badgeH);
 
         const direct: readonly [number, number][] = [
           [baseX, primaryY],
           [baseX, secondaryY],
-          [baseX + stepX, bounded(cy + 3, maxY, minY)],
-          [baseX - stepX, bounded(cy + 3, maxY, minY)],
+          [baseX + stepX, bounded(cy, maxY, minY)],
+          [baseX - stepX, bounded(cy, maxY, minY)],
           [baseX, clampedBaseY],
+          [baseX, minY],
+          [baseX, maxY],
         ];
         for (let c = 0; c < direct.length; c++) {
           const [tx, ty] = direct[c]!;
           if (canPlace(tx, ty)) return [tx, ty];
         }
 
-        const maxRing = Math.ceil(Math.max((maxX - minX) / stepX, (maxY - minY) / stepY)) + 1;
-        for (let r = 1; r <= maxRing; r++) {
+        for (let r = 1; r <= maxRings; r++) {
           const dyMain = r * stepY * dirY;
           const dyAlt = -dyMain;
           const dxPos = r * stepX;
@@ -1498,6 +1541,10 @@ export function drawSpecialSeries(
             [baseX, clampedBaseY + dyAlt],
             [baseX + dxPos, clampedBaseY],
             [baseX + dxNeg, clampedBaseY],
+            [baseX + dxPos, minY],
+            [baseX - dxPos, minY],
+            [baseX + dxPos, maxY],
+            [baseX - dxPos, maxY],
           ];
           for (let s = 1; s <= r; s++) {
             ringPts.push(
@@ -1521,23 +1568,16 @@ export function drawSpecialSeries(
           }
         }
 
-        for (let gy = minY; gy <= maxY; gy += stepY) {
-          for (let gx = minX; gx <= maxX; gx += stepX) {
-            if (canPlace(gx, gy)) return [gx, gy];
-          }
-        }
-
-        for (let r = 1; ; r++) {
-          const ty = maxY + r * stepY;
-          if (canPlace(baseX, ty, false)) return [baseX, ty];
-        }
+        return null;
       };
 
       for (let k = 0; k < pendingLineBadges.length; k++) {
         const entry = pendingLineBadges[k]!;
         const label = String(entry.j + 1);
-        const bw = Math.max(10, label.length * 6.5);
-        const [bx, by] = findSlot(entry.cx, entry.cy, bw);
+        const bw = Math.max(18, label.length * 8 + 8);
+        const slot = findSlot(entry.cx, entry.cy, bw);
+        if (!slot) continue;
+        const [bx, by] = slot;
         placed.push({ x: bx, y: by, w: bw, h: badgeH });
         marks.push(
           h(
@@ -1547,7 +1587,8 @@ export function drawSpecialSeries(
               x: bx,
               y: by,
               "text-anchor": "middle",
-              "font-size": 9,
+              "dominant-baseline": "central",
+              "font-size": 11,
               fill: "var(--color-v5-heading)",
               stroke: "var(--color-v5-canvas)",
               "stroke-width": 2.5,
@@ -1643,10 +1684,10 @@ export function drawSpecialSeries(
     "svg",
     {
       class: "j3-plot-svg",
-      viewBox: `0 0 ${width} ${hgt}`,
+      viewBox: `0 0 ${safeWidth} ${hgt}`,
       "data-plot-left": String(left),
       "data-plot-right": String(right),
-      "data-plot-width": String(width),
+      "data-plot-width": String(safeWidth),
       "data-plot-count": String(items.length),
       "aria-hidden": "true",
     },

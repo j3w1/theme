@@ -86,7 +86,7 @@
   .j3-chart .j3-plot-series-badge {
     fill: var(--color-v5-heading);
     stroke: var(--color-v5-canvas);
-    font-size: calc(0.692308rem * 0.8125);
+    font-size: var(--v5-type-font-caption);
     pointer-events: none;
     user-select: none;
     font-variant-numeric: tabular-nums;
@@ -345,6 +345,12 @@
     max-height: min(2.25rem, 35%);
   }
 
+  .j3-treemap > .j3-treemap-row:focus-within {
+    min-height: min(2rem, 45%);
+    overflow: visible;
+    z-index: 2;
+  }
+
   .j3-treemap button {
     flex-basis: 0;
     min-width: 0;
@@ -374,6 +380,10 @@
   }
 
   .j3-treemap button:focus-visible {
+    position: relative;
+    z-index: 3;
+    min-height: min(2rem, 100%);
+    min-width: min(6rem, 45%);
     color: var(--color-v5-heading);
     outline: var(--v5-size-hair) solid var(--color-v5-focus);
     outline-offset: -1px;

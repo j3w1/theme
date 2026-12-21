@@ -449,96 +449,124 @@ test(
 );
 
 test(
-  "J3Chart treemap separates zero-row fallback sizing from proportional positive rows without overlap in Chromium (a12.3)",
+  "J3Chart treemap preserves proportional unfocused rows and expands focused tiny rows inside bounds in Chromium (a12.3, a14.4, a14.6)",
   verification({
     component: "j3chart",
     category: "rendering",
-    states: ["populated"],
+    states: ["populated", "focused"],
     variants: ["treemap"],
-    note: "Chromium bounding-box geometry verification of 160 px treemaps for [0, 0, 20, 10] (all-zero fallback row) and [1, 0, 20, 10] (genuine 1:30 positive row), asserting zero row/button overlap in both cases and that the positive 1:30 row stays proportional rather than inflated to a 32 px fallback floor.",
+    note: "Chromium bounding-box geometry and Tab-focus verification of mounted 160 px treemaps for [0, 0, 20, 10] (all-zero fallback row), [1, 0, 20, 10] and [20, 10, 1, 0] (proportional 1:30 positive rows), and [1_000_000, 1_000_000, 1, 0] (ultra-skewed positive row), asserting zero overlap, strict unfocused proportionality, and visible >= 20 px height and focus outline when Tab-focusing buttons inside tiny positive rows.",
   }),
   async ({ page }) => {
-    await fixture(page);
-    await page.evaluate(async () => {
-      const chartsSrc = await (await fetch("/tests/browser/charts.ts")).text();
-      const vueSpec = chartsSrc.match(/import\s*\{[^}]*\bcreateApp\b[^}]*\}\s*from\s*["']([^"']+)["']/)?.[1];
-      if (!vueSpec) throw new Error("Unable to resolve Vite Vue module specifier from charts.ts");
-      const [{ createApp, h }, uiMod] = await Promise.all([
-        import(vueSpec),
-        import("/src/index.ts"),
-      ]);
-      const { default: UI, J3Chart, J3Provider } = uiMod;
-      const host = document.body.appendChild(document.createElement("section"));
-      host.id = "treemap-a12";
-      createApp(() =>
-        h(J3Provider, null, () =>
-          h("div", { style: "padding: 24px; display: grid; gap: 16px; max-width: 760px" }, [
-            h(J3Chart, {
-              id: "tm-zero-row",
-              label: "Zero row treemap",
-              type: "treemap",
-              height: 160,
-              items: [0, 0, 20, 10],
-            }),
-            h(J3Chart, {
-              id: "tm-pos-row",
-              label: "Positive proportional treemap",
-              type: "treemap",
-              height: 160,
-              items: [1, 0, 20, 10],
-            }),
-          ]),
-        ),
-      )
-        .use(UI)
-        .mount(host);
-    });
+    const root = await fixture(page);
 
-    await expect(page.locator("#tm-zero-row .j3-treemap")).toBeVisible();
-    await expect(page.locator("#tm-pos-row .j3-treemap")).toBeVisible();
+    for (const id of ["#tm-zero-row", "#tm-pos-row", "#tm-pos-second-row", "#tm-ultra-skewed"]) {
+      await expect(root.locator(`${id} .j3-treemap`)).toBeVisible();
+    }
 
     const measureTreemap = (id) =>
-      page.locator(`#${id}`).evaluate((root) => {
-        const rows = [...root.querySelectorAll(".j3-treemap > .j3-treemap-row")];
-        return rows.map((row) => {
-          const r = row.getBoundingClientRect();
-          const buttons = [...row.querySelectorAll("button")].map((btn) => {
-            const b = btn.getBoundingClientRect();
-            return { top: b.top, bottom: b.bottom, height: b.height };
-          });
-          return {
-            isFallback: row.classList.contains("j3-treemap-row--fallback"),
-            top: r.top,
-            bottom: r.bottom,
-            height: r.height,
-            buttons,
-          };
-        });
+      root.locator(`#${id}`).evaluate((chartRoot) => {
+        const container = chartRoot.querySelector(".j3-treemap");
+        const c = container.getBoundingClientRect();
+        const rows = [...chartRoot.querySelectorAll(".j3-treemap > .j3-treemap-row")];
+        return {
+          container: { top: c.top, bottom: c.bottom, left: c.left, right: c.right, height: c.height },
+          rows: rows.map((row) => {
+            const r = row.getBoundingClientRect();
+            const buttons = [...row.querySelectorAll("button")].map((btn) => {
+              const b = btn.getBoundingClientRect();
+              return { top: b.top, bottom: b.bottom, left: b.left, right: b.right, width: b.width, height: b.height };
+            });
+            return {
+              isFallback: row.classList.contains("j3-treemap-row--fallback"),
+              top: r.top,
+              bottom: r.bottom,
+              height: r.height,
+              buttons,
+            };
+          }),
+        };
       });
 
-    const zeroRows = await measureTreemap("tm-zero-row");
-    const posRows = await measureTreemap("tm-pos-row");
+    const zero = await measureTreemap("tm-zero-row");
+    const posFirst = await measureTreemap("tm-pos-row");
+    const posSecond = await measureTreemap("tm-pos-second-row");
+    const ultraSkewed = await measureTreemap("tm-ultra-skewed");
 
-    expect(zeroRows).toHaveLength(2);
-    expect(posRows).toHaveLength(2);
+    expect(zero.rows).toHaveLength(2);
+    expect(posFirst.rows).toHaveLength(2);
+    expect(posSecond.rows).toHaveLength(2);
+    expect(ultraSkewed.rows).toHaveLength(2);
 
-    // Zero-row treemap [0, 0, 20, 10]: row 0 uses fallback class, zero overlap with row 1, positive row 1 dominates
-    expect(zeroRows[0].isFallback).toBe(true);
-    expect(zeroRows[1].isFallback).toBe(false);
-    expect(zeroRows[0].height).toBeGreaterThan(0);
-    expect(zeroRows[0].bottom).toBeLessThanOrEqual(zeroRows[1].top + 0.5);
-    for (const btn of zeroRows[0].buttons) {
-      expect(btn.bottom).toBeLessThanOrEqual(zeroRows[1].top + 0.5);
+    // 1. Zero-row treemap [0, 0, 20, 10]: row 0 uses fallback class, stays inside container, zero overlap with row 1, positive row 1 dominates
+    expect(zero.rows[0].isFallback).toBe(true);
+    expect(zero.rows[1].isFallback).toBe(false);
+    expect(zero.rows[0].height).toBeGreaterThan(0);
+    expect(zero.rows[0].top).toBeGreaterThanOrEqual(zero.container.top - 0.5);
+    expect(zero.rows[0].bottom).toBeLessThanOrEqual(zero.rows[1].top + 0.5);
+    expect(zero.rows[1].bottom).toBeLessThanOrEqual(zero.container.bottom + 0.5);
+    for (const btn of zero.rows[0].buttons) {
+      expect(btn.top).toBeGreaterThanOrEqual(zero.container.top - 0.5);
+      expect(btn.bottom).toBeLessThanOrEqual(zero.rows[1].top + 0.5);
     }
-    expect(zeroRows[1].height).toBeGreaterThan(zeroRows[0].height * 2);
+    expect(zero.rows[1].height).toBeGreaterThan(zero.rows[0].height * 2);
 
-    // Positive treemap [1, 0, 20, 10]: neither row is fallback, zero overlap, row 0 stays strictly proportional (~5 px, NOT inflated to 32 px floor)
-    expect(posRows[0].isFallback).toBe(false);
-    expect(posRows[1].isFallback).toBe(false);
-    expect(posRows[0].height).toBeGreaterThan(0);
-    expect(posRows[0].bottom).toBeLessThanOrEqual(posRows[1].top + 0.5);
-    expect(posRows[0].height).toBeLessThan(16);
-    expect(posRows[0].height).toBeLessThan(zeroRows[0].height);
-    expect(posRows[1].height / posRows[0].height).toBeGreaterThan(20);
+    // 2. Unfocused proportional positive treemaps [1, 0, 20, 10] and [20, 10, 1, 0]: neither row is fallback, zero overlap, [20, 10] row dominates (> 20x)
+    expect(posFirst.rows[0].isFallback).toBe(false);
+    expect(posFirst.rows[1].isFallback).toBe(false);
+    expect(posFirst.rows[0].height).toBeGreaterThan(0);
+    expect(posFirst.rows[0].height).toBeLessThan(16);
+    expect(posFirst.rows[0].height).toBeLessThan(zero.rows[0].height);
+    expect(posFirst.rows[0].bottom).toBeLessThanOrEqual(posFirst.rows[1].top + 0.5);
+    expect(posFirst.rows[1].height / posFirst.rows[0].height).toBeGreaterThan(20);
+
+    expect(posSecond.rows[0].isFallback).toBe(false);
+    expect(posSecond.rows[1].isFallback).toBe(false);
+    expect(posSecond.rows[1].height).toBeGreaterThan(0);
+    expect(posSecond.rows[1].height).toBeLessThan(16);
+    expect(posSecond.rows[0].bottom).toBeLessThanOrEqual(posSecond.rows[1].top + 0.5);
+    expect(posSecond.rows[0].height / posSecond.rows[1].height).toBeGreaterThan(20);
+
+    // 3. Unfocused ultra-skewed treemap [1_000_000, 1_000_000, 1, 0]: row 0 dominates while row 1 stays strictly proportional (< 2 px)
+    expect(ultraSkewed.rows[0].isFallback).toBe(false);
+    expect(ultraSkewed.rows[1].isFallback).toBe(false);
+    expect(ultraSkewed.rows[0].height).toBeGreaterThan(140);
+    expect(ultraSkewed.rows[1].height).toBeLessThan(2);
+
+    // 4. Tab-focusing buttons inside tiny positive rows ([20, 10, 1, 0] and [1_000_000, 1_000_000, 1, 0]) expands them to >= 20 px height inside the treemap with a visible focus outline
+    for (const id of ["tm-pos-second-row", "tm-ultra-skewed"]) {
+      const row0LastBtn = root.locator(`#${id} .j3-treemap > .j3-treemap-row`).nth(0).locator("button").last();
+      await row0LastBtn.focus();
+
+      for (const expectedIdx of [0, 1]) {
+        await page.keyboard.press("Tab");
+        const focusedState = await root.locator(`#${id}`).evaluate((chartRoot, idx) => {
+          const container = chartRoot.querySelector(".j3-treemap").getBoundingClientRect();
+          const row1Buttons = [...chartRoot.querySelectorAll(".j3-treemap > .j3-treemap-row")[1].querySelectorAll("button")];
+          const target = row1Buttons[idx];
+          const rect = target.getBoundingClientRect();
+          const style = getComputedStyle(target);
+          return {
+            isFocused: document.activeElement === target,
+            height: rect.height,
+            width: rect.width,
+            top: rect.top,
+            bottom: rect.bottom,
+            containerTop: container.top,
+            containerBottom: container.bottom,
+            outlineStyle: style.outlineStyle,
+            outlineWidth: parseFloat(style.outlineWidth),
+          };
+        }, expectedIdx);
+
+        expect(focusedState.isFocused, `${id} row1 button ${expectedIdx} focused`).toBe(true);
+        expect(focusedState.height, `${id} row1 button ${expectedIdx} height`).toBeGreaterThanOrEqual(20);
+        expect(focusedState.width, `${id} row1 button ${expectedIdx} width`).toBeGreaterThanOrEqual(20);
+        expect(focusedState.top, `${id} row1 button ${expectedIdx} top inside container`).toBeGreaterThanOrEqual(focusedState.containerTop - 0.5);
+        expect(focusedState.bottom, `${id} row1 button ${expectedIdx} bottom inside container`).toBeLessThanOrEqual(focusedState.containerBottom + 0.5);
+        expect(focusedState.outlineStyle, `${id} row1 button ${expectedIdx} outlineStyle`).toBe("solid");
+        expect(focusedState.outlineWidth, `${id} row1 button ${expectedIdx} outlineWidth`).toBeGreaterThanOrEqual(1);
+      }
+    }
   },
 );

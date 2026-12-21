@@ -30,6 +30,7 @@ import {
   drawSpecialSeries,
   finiteNumber,
   finiteValue,
+  formatCssFlexGrow,
   isGroupedBarChart,
   isItemObject,
   isValueObject,
@@ -48,6 +49,7 @@ import {
   resolveChartColor,
   resolveSeriesColor,
   roundTick,
+  sanitizeSvgDimension,
   seriesMoneyFill,
   seriesName,
   seriesPatternId,
@@ -163,8 +165,24 @@ function exactPlottedSnapshot(value: unknown): string {
   return parts.join("\x1f");
 }
 
+const RESIZE_EPSILON = 0.01;
+
 function measureBoxSize(el: Element | null, axis: "width" | "height"): number | null {
   if (!el) return null;
+  const clientSize = axis === "width" ? el.clientWidth : el.clientHeight;
+  if (Number.isFinite(clientSize) && clientSize > 0) {
+    if (typeof getComputedStyle === "function") {
+      const cs = getComputedStyle(el);
+      const padding =
+        axis === "width"
+          ? (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0)
+          : (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+      const content = clientSize - padding;
+      if (Number.isFinite(content) && content > 0) return content;
+    }
+    return clientSize;
+  }
+  if (el.namespaceURI !== "http://www.w3.org/2000/svg") return null;
   const rect = el.getBoundingClientRect();
   const raw = axis === "width" ? rect.width : rect.height;
   if (!Number.isFinite(raw) || raw <= 0) return null;
@@ -184,6 +202,13 @@ function measureBoxSize(el: Element | null, axis: "width" | "height"): number | 
     if (Number.isFinite(content) && content > 0) return content;
   }
   return raw;
+}
+
+function hasDimensionChanged(next: number | null, prev: number | null, dragStart: number | null): boolean {
+  if (next === null || prev === null) return false;
+  if (Math.abs(next - prev) <= RESIZE_EPSILON) return false;
+  if (dragStart !== null && Math.abs(next - dragStart) <= RESIZE_EPSILON) return false;
+  return true;
 }
 
 export default /* @__PURE__ */ defineComponent({
@@ -225,8 +250,9 @@ export default /* @__PURE__ */ defineComponent({
     const patternId = useId();
     const coreRoot = ref<HTMLElement | null>(null);
     const coreWidth = ref(560);
-    const rawCoreWidth = ref<number | null>(null);
-    const rawCoreHeight = ref<number | null>(null);
+    let rawCoreWidth: number | null = null;
+    let rawCoreHeight: number | null = null;
+    let hasInitialCoreResizeObservation = false;
     let coreDragStartWidth: number | null = null;
     let coreDragStartHeight: number | null = null;
     let coreObserver: ResizeObserver | undefined;
@@ -236,24 +262,37 @@ export default /* @__PURE__ */ defineComponent({
       (el) => {
         coreObserver?.disconnect();
         coreObserver = undefined;
-        if (!el) {
-          rawCoreWidth.value = null;
-          rawCoreHeight.value = null;
-          return;
-        }
+        rawCoreWidth = null;
+        rawCoreHeight = null;
+        hasInitialCoreResizeObservation = false;
+        if (!el) return;
         const initW = measureBoxSize(el, "width");
-        const initH = measureBoxSize(el, "height");
-        rawCoreWidth.value = initW;
-        rawCoreHeight.value = initH;
         if (initW !== null) coreWidth.value = Math.round(initW);
         if (typeof ResizeObserver === "undefined") return;
         coreObserver = new ResizeObserver(([entry]) => {
           const measuredW = entry?.contentRect?.width ?? measureBoxSize(el, "width");
           const measuredH = entry?.contentRect?.height ?? measureBoxSize(el, "height");
-          if (typeof measuredW === "number" && Number.isFinite(measuredW)) rawCoreWidth.value = measuredW;
-          if (typeof measuredH === "number" && Number.isFinite(measuredH)) rawCoreHeight.value = measuredH;
-          if (typeof measuredW === "number" && Number.isFinite(measuredW) && measuredW > 0) {
-            coreWidth.value = Math.round(measuredW);
+          const nextW = typeof measuredW === "number" && Number.isFinite(measuredW) ? measuredW : null;
+          const nextH = typeof measuredH === "number" && Number.isFinite(measuredH) ? measuredH : null;
+          const prevW = rawCoreWidth;
+          const prevH = rawCoreHeight;
+          rawCoreWidth = nextW;
+          rawCoreHeight = nextH;
+          if (nextW !== null && nextW > 0) {
+            coreWidth.value = Math.round(nextW);
+          }
+          if (!hasInitialCoreResizeObservation) {
+            hasInitialCoreResizeObservation = true;
+            return;
+          }
+          if (!coreDrag.isActive()) return;
+          const widthChanged = hasDimensionChanged(nextW, prevW, coreDragStartWidth);
+          const heightChanged = hasDimensionChanged(nextH, prevH, coreDragStartHeight);
+          if ((widthChanged || heightChanged) && coreDrag.cancel()) {
+            coreSuppressClick = true;
+            coreDragging.value = false;
+            coreInspecting.value = false;
+            cursor.value = -1;
           }
         });
         coreObserver.observe(el);
@@ -265,8 +304,9 @@ export default /* @__PURE__ */ defineComponent({
     const tableView = ref(false);
     const plotActive = ref(-1);
     const plotWidth = ref<number | null>(null);
-    const rawPlotWidth = ref<number | null>(null);
-    const rawPlotHeight = ref<number | null>(null);
+    let rawPlotWidth: number | null = null;
+    let rawPlotHeight: number | null = null;
+    let hasInitialPlotResizeObservation = false;
     let plotDragStartWidth: number | null = null;
     let plotDragStartHeight: number | null = null;
     const plotHost = ref<HTMLElement | null>(null);
@@ -280,15 +320,11 @@ export default /* @__PURE__ */ defineComponent({
       (el) => {
         plotObserver?.disconnect();
         plotObserver = undefined;
-        if (!el) {
-          rawPlotWidth.value = null;
-          rawPlotHeight.value = null;
-          return;
-        }
+        rawPlotWidth = null;
+        rawPlotHeight = null;
+        hasInitialPlotResizeObservation = false;
+        if (!el) return;
         const initW = measureBoxSize(el, "width");
-        const initH = measureBoxSize(el, "height");
-        rawPlotWidth.value = initW;
-        rawPlotHeight.value = initH;
         if (initW !== null) {
           plotWidth.value = Math.max(120, Math.floor(initW));
         }
@@ -296,10 +332,26 @@ export default /* @__PURE__ */ defineComponent({
         plotObserver = new ResizeObserver(([entry]) => {
           const measuredW = entry?.contentRect?.width ?? measureBoxSize(el, "width");
           const measuredH = entry?.contentRect?.height ?? measureBoxSize(el, "height");
-          if (typeof measuredW === "number" && Number.isFinite(measuredW)) rawPlotWidth.value = measuredW;
-          if (typeof measuredH === "number" && Number.isFinite(measuredH)) rawPlotHeight.value = measuredH;
-          if (typeof measuredW === "number" && Number.isFinite(measuredW) && measuredW > 0) {
-            plotWidth.value = Math.max(120, Math.floor(measuredW));
+          const nextW = typeof measuredW === "number" && Number.isFinite(measuredW) ? measuredW : null;
+          const nextH = typeof measuredH === "number" && Number.isFinite(measuredH) ? measuredH : null;
+          const prevW = rawPlotWidth;
+          const prevH = rawPlotHeight;
+          rawPlotWidth = nextW;
+          rawPlotHeight = nextH;
+          if (nextW !== null && nextW > 0) {
+            plotWidth.value = Math.max(120, Math.floor(nextW));
+          }
+          if (!hasInitialPlotResizeObservation) {
+            hasInitialPlotResizeObservation = true;
+            return;
+          }
+          if (!plotDrag.isActive()) return;
+          const widthChanged = hasDimensionChanged(nextW, prevW, plotDragStartWidth);
+          const heightChanged = hasDimensionChanged(nextH, prevH, plotDragStartHeight);
+          if ((widthChanged || heightChanged) && plotDrag.cancel()) {
+            plotSuppressClick = true;
+            plotTracking = false;
+            plotActive.value = -1;
           }
         });
         plotObserver.observe(el);
@@ -389,55 +441,12 @@ export default /* @__PURE__ */ defineComponent({
       { flush: "sync" },
     );
 
-    // Container resize cancels only active pointer drag transactions when dimensions actually change from press time,
-    // avoiding false cancels on initial ResizeObserver delivery while preserving sub-pixel/clamped cancellation and keyboard cursor (a8.5, a10.4, a10.5, a12.2).
-    watch(
-      [rawCoreWidth, rawCoreHeight],
-      ([nextW, nextH], [prevW, prevH]) => {
-        if (!coreDrag.isActive()) return;
-        const widthChanged =
-          prevW != null
-            ? nextW !== null && nextW !== prevW
-            : nextW !== null && coreDragStartWidth !== null && nextW !== coreDragStartWidth;
-        const heightChanged =
-          prevH != null
-            ? nextH !== null && nextH !== prevH
-            : nextH !== null && coreDragStartHeight !== null && nextH !== coreDragStartHeight;
-        if ((widthChanged || heightChanged) && coreDrag.cancel()) {
-          coreSuppressClick = true;
-          coreDragging.value = false;
-          coreInspecting.value = false;
-          cursor.value = -1;
-        }
-      },
-      { flush: "sync" },
-    );
-
-    watch(
-      [rawPlotWidth, rawPlotHeight],
-      ([nextW, nextH], [prevW, prevH]) => {
-        if (!plotDrag.isActive()) return;
-        const widthChanged =
-          prevW != null
-            ? nextW !== null && nextW !== prevW
-            : nextW !== null && plotDragStartWidth !== null && nextW !== plotDragStartWidth;
-        const heightChanged =
-          prevH != null
-            ? nextH !== null && nextH !== prevH
-            : nextH !== null && plotDragStartHeight !== null && nextH !== plotDragStartHeight;
-        if ((widthChanged || heightChanged) && plotDrag.cancel()) {
-          plotSuppressClick = true;
-          plotTracking = false;
-          plotActive.value = -1;
-        }
-      },
-      { flush: "sync" },
-    );
-
     onUnmounted(() => {
       coreObserver?.disconnect();
       plotObserver?.disconnect();
       tableObserver?.disconnect();
+      hasInitialCoreResizeObservation = false;
+      hasInitialPlotResizeObservation = false;
     });
 
     const selectableAttr = computed(() => String(selectable.value));
@@ -680,21 +689,24 @@ export default /* @__PURE__ */ defineComponent({
               "div",
               {
                 class: "j3-treemap",
-                style: props.height ? { height: `${props.height}px` } : undefined,
+                style:
+                  props.height !== undefined && Number.isFinite(props.height) && props.height > 0
+                    ? { height: `${sanitizeSvgDimension(props.height, 160, 44)}px` }
+                    : undefined,
               },
               rows.map(({ rowWeight, isFallback, tiles }) =>
                 h(
                   "div",
                   {
                     class: ["j3-treemap-row", { "j3-treemap-row--fallback": isFallback }],
-                    style: { flexGrow: rowWeight },
+                    style: { flexGrow: formatCssFlexGrow(rowWeight) },
                   },
                   tiles.map(({ v, idx, num, weight }) =>
                     h(
                       "button",
                       {
                         type: "button",
-                        style: { flexGrow: weight, "--_j3-series": paintSeries(v, idx) },
+                        style: { flexGrow: formatCssFlexGrow(weight), "--_j3-series": paintSeries(v, idx) },
                         onFocus: () => {
                           cursor.value = idx;
                         },
@@ -722,8 +734,8 @@ export default /* @__PURE__ */ defineComponent({
         );
       }
 
-      const w = donut ? 160 : Math.max(44, coreWidth.value);
-      const ht = donut ? 160 : Math.max(44, props.height || (compact ? 44 : 160));
+      const w = donut ? 160 : sanitizeSvgDimension(coreWidth.value, 560, 44);
+      const ht = donut ? 160 : sanitizeSvgDimension(props.height, compact ? 44 : 160, 44);
       const axis = props.axis && !compact && !donut;
       const all = props.values === "all" || (props.values == null && cells.length <= 24 && props.showValues !== false);
       const labels = !line && !donut && props.values !== "none" && (props.values === "all" || (!compact && (props.showValues || all)));
@@ -1009,7 +1021,7 @@ export default /* @__PURE__ */ defineComponent({
                     y: barTop + barHeight / 2,
                     "text-anchor": "middle",
                     "dominant-baseline": "central",
-                    "font-size": 9,
+                    "font-size": 11,
                     fill: "var(--color-v5-heading)",
                     stroke: "var(--color-v5-canvas)",
                     "stroke-width": 2.5,
@@ -1149,14 +1161,8 @@ export default /* @__PURE__ */ defineComponent({
             ) {
               return;
             }
-            coreDragStartWidth =
-              rawCoreWidth.value ??
-              measureBoxSize(coreRoot.value, "width") ??
-              measureBoxSize(e.currentTarget as Element | null, "width") ??
-              coreWidth.value;
-            coreDragStartHeight =
-              rawCoreHeight.value ??
-              measureBoxSize(coreRoot.value, "height");
+            coreDragStartWidth = measureBoxSize(coreRoot.value, "width") ?? rawCoreWidth;
+            coreDragStartHeight = measureBoxSize(coreRoot.value, "height") ?? rawCoreHeight;
             coreDragging.value = true;
             cursor.value = initialHit;
           },
@@ -1371,7 +1377,7 @@ export default /* @__PURE__ */ defineComponent({
         plotActive.value = next;
         return next;
       };
-      const resolvedPlotWidth = plotWidth.value ?? (props.compact ? 170 : 480);
+      const resolvedPlotWidth = sanitizeSvgDimension(plotWidth.value, props.compact ? 170 : 480, 44);
       const hitPlot = (e: MouseEvent | PointerEvent): number => {
         const target = e.currentTarget as Element;
         const directNode = (e.target as Element | null)?.closest?.("[data-plot-index]") as HTMLElement | null;
@@ -1449,14 +1455,8 @@ export default /* @__PURE__ */ defineComponent({
                   },
                 })
               ) {
-                plotDragStartWidth =
-                  rawPlotWidth.value ??
-                  measureBoxSize(plotHost.value, "width") ??
-                  measureBoxSize(e.currentTarget as Element | null, "width") ??
-                  resolvedPlotWidth;
-                plotDragStartHeight =
-                  rawPlotHeight.value ??
-                  measureBoxSize(plotHost.value, "height");
+                plotDragStartWidth = measureBoxSize(plotHost.value, "width") ?? rawPlotWidth;
+                plotDragStartHeight = measureBoxSize(plotHost.value, "height") ?? rawPlotHeight;
                 plotTracking = true;
                 hitPlot(e);
               }
