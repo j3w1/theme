@@ -1,4 +1,7 @@
-import { computed, nextTick, ref, watch, type Ref } from "vue";
+import { computed, nextTick, ref, watch, type InjectionKey, type Ref } from "vue";
+
+/** Internal injection key so wrapper components delegating to J3Segmented preserve their own data-j3-cmp identity. */
+export const SEGMENTED_CMP_KEY: InjectionKey<string> = Symbol("j3-segmented-cmp");
 
 // The option list a one-of-several choice draws (J3RadioGroup and J3Segmented), read the way the frozen v1.38 kit reads it
 // (parts.js label, key and navigation): an item is a string, a number or an object, and one tab stop moves through the
