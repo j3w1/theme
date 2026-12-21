@@ -98,6 +98,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-danger`
 - `--color-v5-disabled-border`
 - `--color-v5-focus`
+- `--color-v5-green`
 - `--color-v5-heading`
 - `--color-v5-hint`
 - `--color-v5-hover`
@@ -129,8 +130,11 @@ Import from `@j3w1/ui`.
 - `--v5-size-hair`
 - `--v5-size-space-4`
 - `--v5-size-space-6`
+- `--v5-size-space-8`
 - `--v5-state-disabled-opacity`
+- `--v5-type-font-caption`
 - `--v5-type-font-ui`
+- `--v5-type-mono`
 
 ## Related
 
