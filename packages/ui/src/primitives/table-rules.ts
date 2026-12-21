@@ -2,7 +2,10 @@ import type { Directive } from "vue";
 import { matches } from "../metadata/display";
 import { numberText } from "./money";
 
-const pluralRules = new Intl.PluralRules("en");
+let pluralRules: Intl.PluralRules | undefined;
+function getPluralRules(): Intl.PluralRules {
+  return (pluralRules ??= new Intl.PluralRules("en"));
+}
 
 /** Formats a plain table cell value matching v1.38 data.js `cellText()`. */
 export function formatTableCellText(value: unknown): string {
@@ -13,7 +16,7 @@ export function formatTableCellText(value: unknown): string {
 /** Formats a count with a space and proper English plural (Rulebook §2, v1.38 count.js). */
 export function tableCountText(value: number, one: string, many = `${one}s`): string {
   const n = Number(value);
-  return `${Number.isFinite(n) ? numberText(n) : String(value)} ${pluralRules.select(n) === "one" ? one : many}`;
+  return `${Number.isFinite(n) ? numberText(n) : String(value)} ${getPluralRules().select(n) === "one" ? one : many}`;
 }
 
 /** Exact-first then fuzzy filter matching v1.38 matches.js `filtered()`. */
@@ -27,12 +30,13 @@ export function filterTableRows<T>(items: readonly T[], query: string, toText: (
 // Marks the designated flexible column cells (and colSpan > 1 cells such as empty states) with data-flexible so
 // narrow columns size to their longest content while one flexible column absorbs remaining width.
 
-const pending = new Set<HTMLTableElement>();
-const cleanups = new WeakMap<HTMLTableElement, () => void>();
+let pending: Set<HTMLTableElement> | undefined;
+let cleanups: WeakMap<HTMLTableElement, () => void> | undefined;
 let frameId: number | null = null;
 
 function flush(): void {
   frameId = null;
+  if (!pending) return;
   const writes: Array<() => void> = [];
   for (const table of pending) {
     measureTable(table, writes);
@@ -50,7 +54,7 @@ export function scheduleTableRule(table: HTMLTableElement): void {
     for (const write of writes) write();
     return;
   }
-  pending.add(table);
+  (pending ??= new Set()).add(table);
   if (frameId === null) {
     frameId = requestAnimationFrame(flush);
   }
@@ -99,7 +103,8 @@ function measureTable(table: HTMLTableElement, writes: Array<() => void>): void 
 }
 
 function attachTable(table: HTMLTableElement): void {
-  if (cleanups.has(table)) return;
+  const map = (cleanups ??= new WeakMap());
+  if (map.has(table)) return;
   const resize = typeof ResizeObserver === "function"
     ? new ResizeObserver(() => scheduleTableRule(table))
     : null;
@@ -124,9 +129,9 @@ function attachTable(table: HTMLTableElement): void {
     });
   }
 
-  cleanups.set(table, () => {
+  map.set(table, () => {
     disposed = true;
-    pending.delete(table);
+    pending?.delete(table);
     resize?.disconnect();
     mutation?.disconnect();
   });
@@ -141,7 +146,7 @@ export const vTableRules: Directive<HTMLTableElement, void> = {
     scheduleTableRule(el);
   },
   unmounted(el) {
-    cleanups.get(el)?.();
-    cleanups.delete(el);
+    cleanups?.get(el)?.();
+    cleanups?.delete(el);
   },
 };

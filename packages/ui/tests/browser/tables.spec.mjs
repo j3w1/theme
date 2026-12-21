@@ -40,6 +40,7 @@ test("J3Table, J3DataTable and J3FilterBar match v1.38 final cascade tokens, zeb
   const hairline = await resolvedColor(page, "var(--color-v5-hairline)");
   const zebra = await resolvedColor(page, "var(--color-v5-zebra)");
   const hover = await resolvedColor(page, "var(--color-v5-hover)");
+  const heading = await resolvedColor(page, "var(--color-v5-heading)");
   const selected = await resolvedColor(page, "var(--color-v5-selected)");
 
   // Static J3Table typography, alignment, header rule and hairline row dividers (< 6 rows).
@@ -127,22 +128,28 @@ test("J3Table, J3DataTable and J3FilterBar match v1.38 final cascade tokens, zeb
   await expect(dtRows.nth(0)).toHaveAttribute("aria-selected", "true");
   await expect(dtRows.nth(0)).toHaveCSS("background-color", selected);
 
-  // Enabled unselected row lifts its cells to v5 hover under pointer (matching v1.38 html:1257).
+  // Enabled unselected row lifts its cells to v5 hover fill and heading text under pointer (v1.38 html:1257
+  // and html:6167, Analyst A114).
   const enabledRow = dtRows.nth(1);
   await enabledRow.hover();
   await expect(enabledRow).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await expect(enabledRow.locator("td").first()).toHaveCSS("background-color", hover);
+  await expect(enabledRow.locator("td").first()).toHaveCSS("color", heading);
   await expect(enabledRow.locator("td").nth(1)).toHaveCSS("background-color", hover);
+  await expect(enabledRow.locator("td").nth(1)).toHaveCSS("color", heading);
 
-  // A31: disabled row NEVER lifts on hover and keeps its rest opacity and canvas sticky cell.
+  // A31: disabled row NEVER lifts on hover and keeps its rest opacity, canvas sticky cell and rest text colour.
   const disabledRow = dtRows.nth(2);
   await expect(disabledRow).toHaveAttribute("aria-disabled", "true");
   const disabledRestBg = await disabledRow.evaluate((el) => getComputedStyle(el).backgroundColor);
   const disabledCellRestBg = await disabledRow.locator("td").first().evaluate((el) => getComputedStyle(el).backgroundColor);
+  const disabledCellRestColor = await disabledRow.locator("td").first().evaluate((el) => getComputedStyle(el).color);
   await disabledRow.hover({ force: true });
   expect(await disabledRow.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(disabledRestBg);
   expect(await disabledRow.locator("td").first().evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(disabledCellRestBg);
+  expect(await disabledRow.locator("td").first().evaluate((el) => getComputedStyle(el).color)).toBe(disabledCellRestColor);
   expect(disabledCellRestBg).toBe(canvas);
+  expect(disabledCellRestColor).toBe(text);
 });
 
 test("J3DataTable and J3FilterBar keyboard navigation, inset focus rings (A14) and forced-colors Highlight", verification({

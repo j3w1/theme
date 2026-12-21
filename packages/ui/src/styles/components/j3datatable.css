@@ -55,10 +55,12 @@
     }
   }
 
-  /* Interactive row hover (v5 hover role on cells matching v1.38 html:1257; disabled rows never lift per A31). */
+  /* Interactive row hover (v5 hover fill + heading text on cells matching v1.38 html:1257 and html:6167,
+     Analyst A114; disabled rows never lift per A31). */
   @media (hover: hover) {
     .j3-data-table .j3-table tbody:not(.j3-table-column-set) > tr:not([aria-disabled="true"]):not([aria-selected="true"]):not(.j3-table-empty-row):hover > td {
       background-color: var(--color-v5-hover);
+      color: var(--color-v5-heading);
     }
   }
 
@@ -72,7 +74,6 @@
     min-height: 18px;
     line-height: var(--v5-type-leading-ui);
     font: inherit;
-    color: inherit;
     background: transparent;
     display: inline-flex;
     align-items: center;

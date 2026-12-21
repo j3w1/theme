@@ -1,26 +1,34 @@
 // J3Table against the pinned v1.38 docs page, for scripts/tooling/parity.mjs (docs/ci.md).
-// Analyst A113 (A15): compares the un-hugged full-width #example specimen ("Order totals", catalog.js:91) across the
-// full 100-profile matrix. #states .hug-table (html:6168) and #examples .table-states (html:6123, Examples.vue:290,
-// 240 px CSS Grid holding empty and loading side by side) are docs-page layout (not comparable: docs grid, A15;
-// tracked in #451 for kit width from a grid track and sibling cross-stretch); empty and loading computed values are
-// verified directly against v1.38 in packages/ui/tests/browser/tables.spec.mjs (A47.2 / A53 route).
+// Analyst A113 / A114 (A15): compares both un-hugged full-width #example .table-sample specimens from
+// ComponentSample.vue ("Today's pickups" 4-row hairline table and "Weekly dispatches" 8-row zebra table) through
+// parity-table.ts (rendering J3Status size="sm" in the state #cell slot). #states .hug-table (html:6168) and
+// #examples .table-states (html:6123, Examples.vue:290, 240 px CSS Grid) are docs-page layout (not comparable: docs
+// grid, A15; tracked in #451); empty and loading computed values are verified directly in
+// packages/ui/tests/browser/tables.spec.mjs (A47.2 / A53 route).
 const PERMANENT = "permanent";
-const A113_LINE_HEIGHT = "Analyst A113 (A50.1 / A53 / A82): v1.38 wraps the #example J3Table specimen inside .j3-prose, leaking 1.6 prose line-height (20.8 px at s1) onto .j3-table-wrap while the standalone kit uses body line-height (18 px at s1); inner table and pixels match at 0 changed px.";
+const A113_LINE_HEIGHT = "Analyst A113 (A50.1 / A53 / A82): v1.38 wraps #example .table-sample > .j3-table-wrap inside .j3-prose, leaking 1.6 prose line-height (20.8 px at s1) onto .j3-table-wrap while the standalone kit uses body line-height (18 px at s1); inner table and pixels match at 0 changed px.";
 const A113_LINE_HEIGHT_CAUSE = "A113/A50.1: v1.38 .j3-prose leaks 1.6 line-height into .j3-table-wrap (docs page context, not component).";
 
-const exampleTable = "#example .usage-spec[data-example=J3Table] > .j3-table-wrap";
+const sample1 = "#example .table-sample:nth-of-type(1) > .j3-table-wrap";
+const sample2 = "#example .table-sample:nth-of-type(2) > .j3-table-wrap";
 const kit = "#parity-table";
 
 const columns = [
-  { key: "label", label: "Order" },
-  { key: "count", label: "Items", numeric: true },
+  { key: "id", label: "Order" },
+  { key: "city", label: "City" },
   { key: "state", label: "State" },
+  { key: "boxes", label: "Boxes", numeric: true },
 ];
 
 const rows = [
-  { id: "R14", label: "Red labels", count: 18, state: "review", date: "Dec 12" },
-  { id: "R15", label: "Packing slips", count: 8, state: "queued", date: "Dec 12" },
-  { id: "R16", label: "Shelf markers", count: 42, state: "ok", date: "Dec 11" },
+  { id: "R14", city: "Arequipa", boxes: 18, state: "working" },
+  { id: "R15", city: "Lima", boxes: 6, state: "review" },
+  { id: "R16", city: "Cusco", boxes: 25, state: "failed" },
+  { id: "R17", city: "Piura", boxes: 12, state: "ok" },
+  { id: "R18", city: "Tacna", boxes: 4, state: "queued" },
+  { id: "R19", city: "Iquitos", boxes: 16, state: "idle" },
+  { id: "R20", city: "Trujillo", boxes: 9, state: "working" },
+  { id: "R21", city: "Chiclayo", boxes: 21, state: "ok" },
 ];
 
 export default {
@@ -28,13 +36,11 @@ export default {
   route: "/components/j3table/",
   v138: { hash: "j3table" },
   kit: {
-    fixture: "/tests/browser/parity.ts",
+    fixture: "/tests/browser/parity-table.ts",
     component: "J3Table",
     props: {
       id: "parity-table",
-      label: "Order totals",
       columns,
-      rows,
     },
     width: "container",
   },
@@ -44,11 +50,25 @@ export default {
     firstRow: "table tbody:first-of-type > tr:first-child",
   },
   states: {
-    static: {
-      inventory: "Static rows (no hover fill, un-hugged #example per A113)",
+    "static-4": {
+      inventory: "Static rows (4 rows, hairline dividers, un-hugged #example per A113 / A114)",
       drive: "rest",
-      v138: exampleTable,
+      v138: sample1,
       kit,
+      props: {
+        label: "Today",
+        rows: rows.slice(0, 4),
+      },
+    },
+    "zebra-8": {
+      inventory: "Static rows (8 rows, zebra stripes from 6 rows, un-hugged #example per A113 / A114)",
+      drive: "rest",
+      v138: sample2,
+      kit,
+      props: {
+        label: "This week",
+        rows,
+      },
     },
   },
   allow: [

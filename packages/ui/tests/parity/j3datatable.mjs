@@ -1,8 +1,10 @@
 // J3DataTable against the pinned v1.38 docs page, for scripts/tooling/parity.mjs (docs/ci.md).
-// Compares the pure-prop J3DataTable in #examples (Examples.vue:291, "Shipping queue", stack: true, 3 rows)
-// at rest and under pointer hover on the first data row. Analyst A113 confirms component-scoped 12 / 18 px
-// table typography (html:794, D-061), td hover fill (html:1257), and permanent value-only .j3-prose root
-// line-height allowances (A50.1 / A53 / A82).
+// Compares the pure-prop J3DataTable in #examples (Examples.vue:291, "Shipping queue", stack: true, 3 rows) at rest.
+// Analyst A113 / A114 confirms component-scoped 12 / 18 px table typography (html:794, D-061), J3Button bright sort
+// header labels, and permanent value-only .j3-prose root line-height allowances (A50.1 / A53 / A82). Live row hover
+// (#0d0707 fill + heading text on cells, plus A31 disabled no-hover) is verified directly in
+// packages/ui/tests/browser/tables.spec.mjs (A114: v1.38 html:3340/3665 specificity reset shadowed live hover on
+// #examples, so v1.38 only showed hover via #states .held-row-hover at html:6167).
 const PERMANENT = "permanent";
 const A113_LINE_HEIGHT = "Analyst A113 (A50.1 / A53 / A82): v1.38 wraps #examples .table-refresh > .j3-data-table inside .j3-prose, leaking 1.6 prose line-height (20.8 px at s1) onto .j3-data-table while the standalone kit uses body line-height (18 px at s1); inner table, cells and pixels match at 0 changed px.";
 const A113_LINE_HEIGHT_CAUSE = "A113/A50.1: v1.38 .j3-prose leaks 1.6 line-height into .j3-data-table (docs page context, not component).";
@@ -45,15 +47,8 @@ export default {
   },
   states: {
     rest: {
-      inventory: "Clickable rows (rest)",
+      inventory: "Clickable rows (rest; live hover verified by spec per A114)",
       drive: "rest",
-      v138,
-      kit,
-    },
-    hover: {
-      inventory: "Clickable hover (#0d0707 lift)",
-      drive: "hover",
-      target: "firstRow",
       v138,
       kit,
     },
