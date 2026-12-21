@@ -3591,14 +3591,14 @@
       "onPhones": "Tap a folder to expand it. Indentation keeps children associated with their parent.",
       "doAndDont": {
         "do": [
-          "Keep nesting to 3–4 levels and pair folders with the rotating 16 px triangle."
+          "Keep nesting to 3–4 levels and pair folders with the rotating 8 x 10 px triangle."
         ],
         "dont": [
           "Don’t use J3Tree for flat one-level lists (use J3List or J3SidebarNav)."
         ]
       },
       "states": [
-        "Selected row (checked, #0d0707 lift)",
+        "Selected row (file icon, bold text, #0d0707 lift, aria-selected)",
         "Hover row (#0d0707 lift)",
         "Disabled node (38%)"
       ],

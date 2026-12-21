@@ -92,6 +92,8 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3CommandPalette: 20 * 1024, // measured 17721 B (+10 % = 19494 B, next KiB; includes J3ScrollArea, J3Button, J3Icon, J3Kbd)
   J3Tabs: 16 * 1024, // measured 14068 B (+10 % = 15475 B, next KiB; composes J3ScrollArea and J3Icon)
   J3AppBar: 22 * 1024, // measured 19931 B (+10 % = 21925 B, next KiB; composes J3Tooltip, J3Popover -> J3ScrollArea + J3Button + J3Icon)
+  J3Disclosure: 3 * 1024, // measured 2291 B (+10 % = 2521 B, next KiB)
+  J3Tree: 10 * 1024, // measured 8616 B (+10 % = 9478 B, next KiB; composes J3Icon and matchRuns)
   // C3 components (C3 coordinator).
   J3Badge: 10 * 1024, // measured 8758 B, +10 % to the next KiB: removable badge reuses J3Button (and its J3Icon path data)
   J3Chip: 4 * 1024, // measured 3097 B
@@ -599,6 +601,8 @@ export default defineConfig({
       <J3CommandPalette :open="false" title="Commands" :items="[{ label: 'Open tokens', group: 'Foundations', icon: 'arrow', details: 'Foundations › Tokens', shortcut: ['↵'] }]" @update:open="(open: boolean) => open" @select="(item) => item" />
       <J3Tabs label="Views" model-value="Overview" :items="['Overview', { label: 'Review', icon: 'forms', count: 3, disabled: true }]" @update:model-value="(value: string | number) => value" @select="(item: unknown) => item" />
       <J3AppBar brand="j3w1 / app" app-version="Dev v4.0" :bottom-tabs="false"><template #actions><J3Button variant="tertiary" icon="search" aria-label="Search" /></template></J3AppBar>
+      <J3Disclosure label="Shipment details" :open="false" @update:open="(open: boolean) => open"><p>18 labels · 2 cartons</p></J3Disclosure>
+      <J3Tree label="Evidence" model-value="draft" :expanded="['release']" :items="[{ id: 'release', label: 'Release notes', children: [{ id: 'draft', label: 'draft.md' }] }, 'checks.json']" @update:model-value="(value: string | number) => value" @update:expanded="(keys: Array<string | number>) => keys" @select="(item: unknown) => item" />
       <!-- C3 components (C3 coordinator). -->
       <J3Badge :label="24" tone="action" />
       <J3Chip label="Forms" :pressed="true" />
@@ -738,6 +742,8 @@ import type { J3CommandPaletteItem, J3CommandPaletteOption, J3CommandPaletteProp
 import type { J3TabsItem, J3TabsOption, J3TabsProps } from "@j3w1/ui";
 import { J3_APP_BAR_VERSION_KEY } from "@j3w1/ui";
 import type { J3AppBarFit, J3AppBarProps, J3AppBarSlots, J3AppBarVersionContext } from "@j3w1/ui";
+import type { J3DisclosureProps, J3DisclosureVariant } from "@j3w1/ui";
+import type { J3TreeItem, J3TreeOption, J3TreeProps } from "@j3w1/ui";
 // C3 components: one import type statement each (C3 coordinator).
 import type { J3BadgeProps, J3BadgeTone, J3BadgeVariant } from "@j3w1/ui";
 import type { J3ChipProps, J3ChipTone, J3ChipVariant } from "@j3w1/ui";
@@ -983,6 +989,15 @@ export type AppBarSlotsCheck = J3AppBarSlots;
 export type AppBarVersionContextCheck = J3AppBarVersionContext;
 // @ts-expect-error J3AppBar bottomTabs is a boolean.
 export const badAppBarBottomTabs: J3AppBarProps = { bottomTabs: "yes" };
+export const disclosureVariant: J3DisclosureVariant = "summary";
+export const disclosureProps: J3DisclosureProps = { label: "Details", open: false, disabled: false, variant: disclosureVariant, summaryPrefix: "Included", summaryItems: ["a.txt", "b.txt"], previewCount: 3, selectable: true };
+// @ts-expect-error J3Disclosure variant is "default" or "summary".
+export const badDisclosureVariant: J3DisclosureProps = { variant: "card" };
+export const treeOption: J3TreeOption = { id: "release", label: "Release notes", children: [{ id: "draft", label: "draft.md", disabled: false }] };
+export const treeItem: J3TreeItem = treeOption;
+export const treeProps: J3TreeProps = { label: "Evidence", items: [treeItem, "checks.json"], modelValue: "draft", expanded: ["release"], query: "draft", selectable: false };
+// @ts-expect-error J3Tree expanded is a readonly array of string | number keys.
+export const badTreeExpanded: J3TreeProps = { expanded: "release" };
 // C3 components: props checks (C3 coordinator).
 export const popoverCountProps: J3PopoverProps = { label: "Filter", count: 8 };
 export const badgeTone: J3BadgeTone = "action";
