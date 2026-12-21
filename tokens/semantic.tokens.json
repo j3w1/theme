@@ -2725,6 +2725,27 @@
           }
         }
       },
+      "tool-frame": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1216,
+            0.0706,
+            0.0706
+          ],
+          "alpha": 1,
+          "hex": "#1f1212"
+        },
+        "$description": "Theme 5.0 colour role tool-frame (#1f1212): decorative 1 px outer frame border on compact tool bars such as J3EditorSearch and J3Toolbar on color.v5.canvas (D-075).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-075"
+            }
+          }
+        }
+      },
       "device-bezel": {
         "$value": {
           "colorSpace": "srgb",

@@ -176,14 +176,14 @@
   .j3-graph .j3-node-chip.j3-node-chip--edge-hot[aria-pressed="true"] .j3-node-chip-body,
   .j3-graph .j3-node-chip.j3-node-chip--edge-hot.j3-node-chip--dim .j3-node-chip-body,
   .j3-graph .j3-node-chip.j3-node-chip--edge-hot .j3-node-chip-body.j3-node-chip-body--has-color {
-    /* Analyst A120: edge-hot fill mapped to --color-v5-selected (matches v1.38 foundations.css:1304 !important background across all edge-hot nodes including selected [aria-pressed="true"]). */
+    /* Analyst A120: edge-hot fill mapped to --color-v5-selected (matches v1.38 foundations stylesheet line 1304 !important background across all edge-hot nodes including selected [aria-pressed="true"]). */
     background: var(--color-v5-selected);
   }
 
   .j3-graph .j3-node-chip.j3-node-chip--edge-hot:not([aria-pressed="true"]) .j3-node-chip-body,
   .j3-graph .j3-node-chip.j3-node-chip--edge-hot.j3-node-chip--dim:not([aria-pressed="true"]) .j3-node-chip-body,
   .j3-graph .j3-node-chip.j3-node-chip--edge-hot:not([aria-pressed="true"]) .j3-node-chip-body.j3-node-chip-body--has-color {
-    /* Selected [aria-pressed="true"] keeps v1.38 foundations.css:1309 accent border; unselected edge-hot nodes use heading border. */
+    /* Selected [aria-pressed="true"] keeps v1.38 foundations stylesheet line 1309 accent border; unselected edge-hot nodes use heading border. */
     border-color: var(--color-v5-heading);
   }
 

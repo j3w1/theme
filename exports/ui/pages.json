@@ -7,7 +7,7 @@
   "version": "5.0.0-alpha.0",
   "counts": {
     "components": 153,
-    "shippedComponents": 87,
+    "shippedComponents": 89,
     "pages": 41,
     "total": 194
   },
@@ -747,9 +747,9 @@
         "j3diffview"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3codeeditor/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3codeeditor.md"
     },
     {
       "id": "j3colorfield",
@@ -1378,9 +1378,9 @@
         "j3diffview"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3editorsearch/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3editorsearch.md"
     },
     {
       "id": "j3emptystate",
