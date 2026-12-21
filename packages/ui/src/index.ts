@@ -123,6 +123,9 @@ import J3PlatformMark from "./components/J3PlatformMark.vue";
 import { ensureBrandRenderer, installAppMarksStore, registerMarks } from "./icons/brands";
 import J3BarcodeLabel from "./components/J3BarcodeLabel.vue";
 import { J3BarcodeError } from "./primitives/barcode";
+import J3DocumentCard from "./components/J3DocumentCard.vue";
+import J3DocumentGallery from "./components/J3DocumentGallery.vue";
+import J3FileBrowser from "./components/J3FileBrowser.vue";
 // C6 components: imports (C5/C6 coordinator).
 import J3Code from "./components/J3Code.vue";
 import J3DiffView from "./components/J3DiffView.vue";
@@ -388,6 +391,33 @@ export type {
   J3BarcodeRenderResult,
   J3BarcodeSymbology,
 } from "./components/J3BarcodeLabel.vue";
+export { J3DocumentCard };
+export type {
+  J3DocumentCardEvents,
+  J3DocumentCardProps,
+  J3DocumentCardSlots,
+  J3DocumentCardView,
+} from "./components/J3DocumentCard.vue";
+export { J3DocumentGallery };
+export type {
+  J3DocumentGalleryBulkPayload,
+  J3DocumentGalleryEvents,
+  J3DocumentGalleryItem,
+  J3DocumentGalleryProps,
+  J3DocumentGallerySlots,
+} from "./components/J3DocumentGallery.vue";
+export { J3FileBrowser };
+export type {
+  J3FileBrowserEvents,
+  J3FileBrowserPathSegment,
+  J3FileBrowserPlace,
+  J3FileBrowserProps,
+  J3FileBrowserRow,
+  J3FileBrowserRowKind,
+  J3FileBrowserSlots,
+  J3FileBrowserTab,
+  J3FileBrowserTimeUnit,
+} from "./components/J3FileBrowser.vue";
 // C6 components: one export statement each, with its types (C5/C6 coordinator).
 export { J3Code };
 export type { J3CodeEvents, J3CodeProps, J3CodeSlots, J3CodeTab } from "./components/J3Code.vue";
@@ -586,6 +616,9 @@ export const components: {
   // C5 components (C5 coordinator).
   readonly J3PlatformMark: typeof J3PlatformMark;
   readonly J3BarcodeLabel: typeof J3BarcodeLabel;
+  readonly J3DocumentCard: typeof J3DocumentCard;
+  readonly J3DocumentGallery: typeof J3DocumentGallery;
+  readonly J3FileBrowser: typeof J3FileBrowser;
   // C6 components (C5/C6 coordinator).
   readonly J3Code: typeof J3Code;
   readonly J3DiffView: typeof J3DiffView;
@@ -697,6 +730,9 @@ export const components: {
   // C5 components (C5 coordinator).
   J3PlatformMark,
   J3BarcodeLabel,
+  J3DocumentCard,
+  J3DocumentGallery,
+  J3FileBrowser,
   // C6 components (C5/C6 coordinator).
   J3Code,
   J3DiffView,
@@ -833,6 +869,9 @@ declare module "vue" {
     // C5 components (C5 coordinator).
     J3PlatformMark: typeof J3PlatformMark;
     J3BarcodeLabel: typeof J3BarcodeLabel;
+    J3DocumentCard: typeof J3DocumentCard;
+    J3DocumentGallery: typeof J3DocumentGallery;
+    J3FileBrowser: typeof J3FileBrowser;
     // C6 components (C5/C6 coordinator).
     J3Code: typeof J3Code;
     J3DiffView: typeof J3DiffView;
