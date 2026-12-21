@@ -150,14 +150,19 @@ test("J3EditorSearch matches v1.38 computed styles for Matches found, Replace op
   });
 
   // Pressed mode button uses D-062 select fill and bold heading ink; unpressed uses v5 text ink (v1.38 html:3087).
+  // Non-icon-only search buttons inherit v1.38 button line-height (1.384615rem * 0.8125 = 18 px at 1x, 23.4 px at 1.3x).
   const aa = found.locator('button[aria-label="Match case"]');
   const ab = found.locator('button[aria-label="Whole words"]');
-  expect(await styleOf(aa, ["background-color", "color", "font-weight"])).toEqual({
+  const prevMatch = found.locator('button[aria-label="Previous match"]');
+  expect(await styleOf(aa, ["background-color", "color", "font-weight", "line-height"])).toEqual({
     "background-color": V138.select,
     color: V138.heading,
     "font-weight": "700",
+    "line-height": "18px",
   });
   await expect(ab).toHaveCSS("color", V138.text);
+  await expect(ab).toHaveCSS("line-height", "18px");
+  await expect(prevMatch).toHaveCSS("line-height", "18px");
 
   const count = found.locator(".j3-editor-search-count");
   await expect(count).toHaveText("3 of 12");

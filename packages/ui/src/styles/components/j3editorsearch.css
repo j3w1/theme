@@ -106,8 +106,10 @@
     outline-offset: 2px;
   }
 
+  /* v1.38 j3-find text buttons are ghost non-icon-only buttons, inheriting button's 1.384615rem line-height (D-061). */
   .j3-editor-search .j3-editor-search-row > .j3-button:not(.j3-editor-search-close) {
     margin: 0;
+    line-height: calc(1.384615rem * 0.8125);
   }
 
   .j3-editor-search .j3-editor-search-mode.j3-button {
