@@ -84,7 +84,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3RelativeTime: 6 * 1024, // measured 4838 B
   J3SkipLink: 3 * 1024, // measured 2563 B in hosted clean-install-proof (PR CI 50730312294 on 1d0089c1; +10 % = 2819.3 B, next KiB)
   J3Breadcrumbs: 9 * 1024, // measured 7911 B in hosted clean-install-proof (PR CI 50730312294 on 1d0089c1; +10 % = 8702.1 B, next KiB; includes J3Icon chevron path data and shared external-link/route-link primitives)
-  J3SidebarNav: 18 * 1024, // measured 18098 B in hosted clean-install-proof (CI 50718896219) (18 KiB cap retained; J3Icon, v-j3-scroll, scroll and disclosure memory with positive entry identity and fallback promotion, guarded redirect reconciliation, and route-link included)
+  J3SidebarNav: 19 * 1024, // measured 16888 B in hosted clean-install-proof (CI 50738200449 on 8c206be9; +10 % = 18576.8 B, next KiB; J3Icon, v-j3-scroll, Navigation-API-only scroll and disclosure memory with fallback promotion, guarded redirect reconciliation, and route-link included)
   J3Splitter: 3 * 1024, // measured 2471 B after v5's tree-shaking (+10 % = 2718 B, next KiB)
   J3Page: 16 * 1024, // measured 14554 B (+10 % = 16010 B, next KiB; includes J3ScrollArea for height and J3PageHeader's J3Badge -> J3Button + J3Icon)
   J3PageHeader: 10 * 1024, // measured 8516 B (+10 % = 9368 B, next KiB; count renders through J3Badge -> J3Button + J3Icon)
