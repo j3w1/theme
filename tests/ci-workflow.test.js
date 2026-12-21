@@ -88,10 +88,14 @@ test("release runs only on v* tag pushes after proof and gate pass, with no draf
   assert.match(release.if, /github\.event_name == 'push'/);
   assert.match(release.if, /startsWith\(github\.ref, 'refs\/tags\/v'\)/);
   assert.equal(release.environment, "npm", "release must run in the npm GitHub environment");
-  assert.deepEqual(release.permissions, { contents: "write", "id-token": "write" });
+  assert.deepEqual(release.permissions, { contents: "write", "id-token": "write", issues: "read" });
 
-  const allowancesStepIndex = release.steps.findIndex((s) => s.run?.includes("pnpm run ui:parity:allowances --no-write"));
+  const installStep = release.steps.find((s) => s.run === "pnpm install --frozen-lockfile --ignore-scripts");
+  assert.ok(installStep, "release installs frozen lockfile with --ignore-scripts");
+  const allowancesStepIndex = release.steps.findIndex((s) => s.run === "pnpm run ui:parity:allowances --no-write");
   assert.ok(allowancesStepIndex >= 0, "release runs the A61.1 parity allowances gate before publishing");
+  assert.equal(release.steps[allowancesStepIndex].if, undefined, "parity allowances gate must not be conditionally skipped");
+  assert.equal(release.steps[allowancesStepIndex]["continue-on-error"], undefined, "parity allowances gate must fail closed");
   assert.equal(
     release.steps[allowancesStepIndex].env?.GH_TOKEN,
     "${{ github.token }}",

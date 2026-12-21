@@ -30,12 +30,16 @@ test("packages/ui ships LICENSE.md and THIRD-PARTY-NOTICES.md covering all requi
     "Inter",
     "SIL Open Font License 1.1",
     "Hack Nerd Font",
-    "JsBarcode",
+    "portions adapted from JsBarcode",
+    "Copyright (c) 2016 Johan Lindell",
+    "Permission is hereby granted, free of charge",
+    "Vue",
     "Shiki",
     "pdfjs-dist",
     "Apache License 2.0",
     "Android",
     "Creative Commons Attribution 3.0",
+    "Product names, logos and brands are property of",
   ]) {
     assert.ok(notices.includes(required), `THIRD-PARTY-NOTICES.md missing required attribution: ${required}`);
   }

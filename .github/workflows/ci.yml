@@ -400,6 +400,7 @@ jobs:
     permissions:
       contents: write
       id-token: write
+      issues: read
     steps:
       - uses: actions/checkout@v7
         with:

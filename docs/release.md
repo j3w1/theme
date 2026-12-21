@@ -43,14 +43,17 @@ to proceed if `theme.json`, the packed `package.json`, `release.json`, and the
 
 ## Pre-tag release gates (A61)
 
-Before tagging `v5.0.0` (and enforced in CI before publication):
+Before tagging `v5.0.0`, the release operator verifies all three A61 gates, and
+the tag-only `release` workflow repeats the allowances check before publication:
 
-- `pnpm run ui:parity:allowances` passes with zero temporary parity allowances
-  referencing an open trigger issue. The tag-only `release` job runs
-  `pnpm run ui:parity:allowances --no-write` before `npm publish`.
-- The owner (`j3w1`) has signed `exports/parity/permanent-differences.md`.
-- The release-candidate site quality job (`#368`, core mockup suite + page
-  compare vs v1.38) has passed on the release-candidate build.
+- **Enforced in CI (`release` job before `npm publish`):**
+  `pnpm run ui:parity:allowances --no-write` passes with zero temporary parity
+  allowances referencing an open trigger issue.
+- **Pre-tag operator requirement:** the owner (`j3w1`) has signed
+  `exports/parity/permanent-differences.md`.
+- **Pre-tag operator requirement:** the release-candidate site quality job
+  (`#368`, core mockup suite + page compare vs v1.38) has passed on the
+  release-candidate build.
 
 ## Staged GitHub repository About (A13, applied at 5.0.0 release only)
 
