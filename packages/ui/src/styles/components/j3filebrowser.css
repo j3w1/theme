@@ -6,9 +6,9 @@
     width: 100%;
     min-width: 0;
     border: var(--v5-size-hair) solid var(--color-v5-line);
-    background-color: var(--color-v5-canvas);
     color: var(--color-v5-text);
     font-family: var(--v5-type-mono);
+    line-height: 1.6;
   }
 
   .j3-files-shell > .j3-files {
@@ -19,10 +19,6 @@
     font-size: calc(0.923077rem * 0.8125);
     font-weight: var(--font-weight-regular);
     line-height: calc(1.384615rem * 0.8125);
-  }
-
-  .j3-files-shell > .j3-files:first-child {
-    border-top: 0;
   }
 
   .j3-files-shell > .j3-files:last-child {
