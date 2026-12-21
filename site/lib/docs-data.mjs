@@ -1,0 +1,695 @@
+/* Deterministic D2-09 docs chrome and page template view-model builders (#375).
+   Reads exclusively from site/lib/routes.mjs, scripts/lib/ui-page-text.mjs (D2-07),
+   exports/ui/contracts/<id>.json (D1), and packages/ui/examples/<Name>.vue so zero
+   prose or API facts are duplicated in site/. Zero browser imports so Node unit tests
+   can verify every route directly. */
+
+import fs from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import postcss from "postcss";
+import {
+  getComponentPageText,
+  getDocPageText,
+  labelForId,
+  routePathForId,
+} from "../../scripts/lib/ui-page-text.mjs";
+import {
+  buildDetailedRoutes,
+  COMPONENT_SECTIONS,
+  COMPONENT_TREE,
+  TOP_TABS,
+} from "./routes.mjs";
+
+const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+
+const REPO_EDIT_BASE = "https://github.com/j3w1/theme/edit/main/docs";
+const REPO_BLOB_BASE = "https://github.com/j3w1/theme/blob/main/docs";
+
+export const SIDEBAR_GROUP_ORDER = Object.freeze([
+  { id: "introduction", label: "Introduction", icon: "file" },
+  { id: "getting-started", label: "Getting started", icon: "steps" },
+  { id: "foundations", label: "Foundations", icon: "layers" },
+  { id: "tokens", label: "Tokens", icon: "code" },
+  { id: "components", label: "Components", icon: "grid" },
+  { id: "patterns", label: "Patterns", icon: "forms" },
+  { id: "app-themes", label: "App themes", icon: "screen" },
+  { id: "resources", label: "Resources", icon: "folder" },
+]);
+
+const ACCESSIBILITY_SUBGROUP_IDS = Object.freeze([
+  "checklist",
+  "contrast",
+  "focus-and-selection",
+]);
+
+const EDITOR_SUBGROUP_IDS = Object.freeze([
+  "editor-colour-scheme",
+  "editor-syntax",
+  "editor-chrome",
+  "editor-diff",
+  "editor-terminal",
+  "editor-exports",
+]);
+
+function normalizeSiteBase(siteBase) {
+  const trimmed = String(siteBase || "/").replace(/^\/+|\/+$/g, "");
+  return trimmed ? `/${trimmed}/` : "/";
+}
+
+export function withSiteBase(siteBase, routePath) {
+  const base = normalizeSiteBase(siteBase);
+  const rel = String(routePath || "/").replace(/^\/+/, "");
+  return `${base}${rel}`;
+}
+
+function sidebarLink(route, label = route.title) {
+  return {
+    id: route.id,
+    value: route.id,
+    label,
+    href: route.fullPath,
+  };
+}
+
+/**
+ * Build the J3SidebarNav `groups` prop matching v1.38's canonical sidebar order
+ * and nested disclosure groups (Introduction, Getting started, Foundations with
+ * Accessibility, Tokens, Components with 14 categories and Kits divider caption,
+ * Patterns with Editor and terminal, App themes, Resources).
+ */
+export function buildSidebarGroups(detailed) {
+  const byId = new Map(detailed.orderedRoutes.map((entry) => [entry.id, entry]));
+  const componentsByCat = new Map();
+  for (const comp of detailed.componentEntries) {
+    const key = comp.group;
+    if (!componentsByCat.has(key)) componentsByCat.set(key, []);
+    componentsByCat.get(key).push(comp);
+  }
+
+  const pick = (ids) => ids.map((id) => byId.get(id)).filter(Boolean);
+
+  const componentItems = [];
+  const overview = byId.get("components");
+  if (overview) componentItems.push(sidebarLink(overview, "Overview"));
+
+  let addedKitsCaption = false;
+  for (const cat of COMPONENT_TREE) {
+    const members = componentsByCat.get(cat.name) ?? [];
+    if (!members.length) continue;
+    if (cat.kit && !addedKitsCaption) {
+      componentItems.push({ caption: "Kits" });
+      addedKitsCaption = true;
+    }
+    const children = [];
+    for (const subgroup of cat.subgroups) {
+      const subMembers = members.filter((entry) => entry.subgroup === subgroup);
+      if (!subMembers.length) continue;
+      children.push({ caption: subgroup });
+      for (const comp of subMembers) {
+        children.push(sidebarLink(comp, comp.title));
+      }
+    }
+    const ungrouped = members.filter(
+      (entry) => !entry.subgroup || !cat.subgroups.includes(entry.subgroup),
+    );
+    for (const comp of ungrouped) {
+      children.push(sidebarLink(comp, comp.title));
+    }
+    if (cat.name === "Finance") {
+      const financePatterns = byId.get("finance-patterns");
+      if (financePatterns) {
+        children.push({ caption: "Patterns" });
+        children.push(sidebarLink(financePatterns, "Finance patterns"));
+      }
+    }
+    componentItems.push({
+      id: cat.slug,
+      label: cat.name,
+      count: members.length,
+      open: false,
+      items: children,
+    });
+  }
+
+  const accessibilityEntries = pick(ACCESSIBILITY_SUBGROUP_IDS);
+  const foundationsItems = [
+    ...pick(["colour", "type", "spacing-and-density", "motion", "icons", "scrollbar"]).map((entry) =>
+      sidebarLink(entry),
+    ),
+    ...(accessibilityEntries.length
+      ? [
+          {
+            id: "accessibility-group",
+            label: "Accessibility",
+            open: false,
+            items: accessibilityEntries.map((entry) => sidebarLink(entry)),
+          },
+        ]
+      : []),
+  ];
+
+  const editorEntries = pick(EDITOR_SUBGROUP_IDS);
+  const patternsItems = [
+    ...pick(["forms", "tables-and-filters", "chat", "dashboards", "finance-patterns"]).map((entry) =>
+      sidebarLink(entry),
+    ),
+    ...(editorEntries.length
+      ? [
+          {
+            id: "editor-and-terminal-group",
+            label: "Editor and terminal",
+            open: false,
+            items: editorEntries.map((entry) => sidebarLink(entry)),
+          },
+        ]
+      : []),
+  ];
+
+  const appThemeItems = [
+    ...(byId.has("app-themes") ? [sidebarLink(byId.get("app-themes"), "Overview")] : []),
+    ...detailed.portEntries.map((entry) => sidebarLink(entry)),
+  ];
+
+  const groupsById = {
+    introduction: pick(["introduction", "principles"]).map((entry) => sidebarLink(entry)),
+    "getting-started": pick(["install", "use-in-vue", "use-with-agents", "build-docs"]).map((entry) =>
+      sidebarLink(entry),
+    ),
+    foundations: foundationsItems,
+    tokens: pick(["tokens"]).map((entry) => sidebarLink(entry)),
+    components: componentItems,
+    patterns: patternsItems,
+    "app-themes": appThemeItems,
+    resources: pick(["changelog"]).map((entry) => sidebarLink(entry)),
+  };
+
+  return SIDEBAR_GROUP_ORDER.map((meta) => {
+    const items = groupsById[meta.id] ?? [];
+    const count =
+      meta.id === "components"
+        ? detailed.componentEntries.length
+        : items.length;
+    return {
+      id: meta.id,
+      label: meta.label,
+      icon: meta.icon,
+      count,
+      open: true,
+      items,
+    };
+  }).filter((group) => group.items.length > 0);
+}
+
+/**
+ * Flatten sidebar groups into canonical Previous / Next reading order
+ * (matching v1.38 nav.js `order`: every unique sidebar leaf top-to-bottom,
+ * followed by `playground`).
+ */
+export function buildReadingOrder(detailed) {
+  const groups = buildSidebarGroups(detailed);
+  const seen = new Set();
+  const order = [];
+
+  const visit = (entries) => {
+    for (const entry of entries) {
+      if ("caption" in entry) continue;
+      if ("items" in entry && Array.isArray(entry.items)) {
+        visit(entry.items);
+        continue;
+      }
+      if (entry.id && !seen.has(entry.id)) {
+        seen.add(entry.id);
+        order.push(entry.id);
+      }
+    }
+  };
+
+  for (const group of groups) visit(group.items);
+  if (!seen.has("playground") && detailed.orderedRoutes.some((r) => r.id === "playground")) {
+    seen.add("playground");
+    order.push("playground");
+  }
+  return order;
+}
+
+/**
+ * Build Previous / Next destination objects for J3Pager.
+ */
+export function buildPagerNeighbors(route, detailed, readingOrder = buildReadingOrder(detailed)) {
+  if (!route || route.id === "home") {
+    const first = detailed.orderedRoutes.find((r) => r.id === readingOrder[0]);
+    return {
+      previous: null,
+      next: first ? { id: first.id, label: first.title, href: first.fullPath } : null,
+    };
+  }
+  const index = readingOrder.indexOf(route.id);
+  if (index < 0) return { previous: null, next: null };
+  const byId = new Map(detailed.orderedRoutes.map((entry) => [entry.id, entry]));
+  const prev = index > 0 ? byId.get(readingOrder[index - 1]) : null;
+  const next = index + 1 < readingOrder.length ? byId.get(readingOrder[index + 1]) : null;
+  return {
+    previous: prev ? { id: prev.id, label: prev.title, href: prev.fullPath } : null,
+    next: next ? { id: next.id, label: next.title, href: next.fullPath } : null,
+  };
+}
+
+/**
+ * Build J3Breadcrumbs items (ancestors with href + current page as plain label).
+ * Home renders an empty trail.
+ */
+export function buildBreadcrumbs(route, detailed) {
+  if (!route || route.id === "home") return [];
+  const byId = new Map(detailed.orderedRoutes.map((entry) => [entry.id, entry]));
+  const crumbs = [];
+
+  if (route.kind === "component") {
+    const overview = byId.get("components");
+    if (overview) crumbs.push({ label: "Components", href: overview.fullPath });
+    if (route.group && route.group !== "Components") {
+      crumbs.push({ label: route.group, href: overview?.fullPath });
+    }
+    crumbs.push({ label: route.title });
+    return crumbs;
+  }
+
+  if (route.kind === "app-theme") {
+    const hub = byId.get("app-themes");
+    if (hub) crumbs.push({ label: "App themes", href: hub.fullPath });
+    crumbs.push({ label: route.title });
+    return crumbs;
+  }
+
+  const tabEntry = TOP_TABS.find((t) => t.label === route.tab) ?? TOP_TABS[0];
+  const tabRoute = byId.get(tabEntry.id);
+  if (tabRoute && tabRoute.id !== route.id) {
+    crumbs.push({ label: route.group || tabEntry.label, href: tabRoute.fullPath });
+  }
+  if (route.subgroup && route.subgroup !== route.title) {
+    crumbs.push({ label: route.subgroup });
+  }
+  crumbs.push({ label: route.title });
+  return crumbs;
+}
+
+/**
+ * Build J3DocsSearch / J3CommandPalette items for all canonical routes.
+ */
+export function buildSearchItems(detailed) {
+  const readingOrder = buildReadingOrder(detailed);
+  const rank = new Map(readingOrder.map((id, idx) => [id, idx]));
+
+  return [...detailed.orderedRoutes]
+    .sort((a, b) => {
+      const ra = rank.has(a.id) ? rank.get(a.id) : Number.MAX_SAFE_INTEGER;
+      const rb = rank.has(b.id) ? rank.get(b.id) : Number.MAX_SAFE_INTEGER;
+      return ra - rb || a.id.localeCompare(b.id);
+    })
+    .map((route) => {
+      const tags = [route.id, route.group, route.subgroup, route.tab]
+        .filter(Boolean)
+        .join(" ");
+      return {
+        value: route.id,
+        label: route.title,
+        group: route.kind === "component" ? route.group : route.group || route.tab,
+        details: route.description,
+        tags,
+        href: route.fullPath,
+      };
+    });
+}
+
+function formatDefaultValue(spec) {
+  if (!Object.hasOwn(spec, "default") || spec.default === undefined) return "—";
+  if (spec.default === "") return "empty";
+  if (typeof spec.default === "string") return JSON.stringify(spec.default);
+  if (typeof spec.default === "number" || typeof spec.default === "boolean") {
+    return String(spec.default);
+  }
+  if (spec.default === null) return "null";
+  return JSON.stringify(spec.default);
+}
+
+/**
+ * Convert a D1 component contract (exports/ui/contracts/<id>.json) into
+ * deterministic [name, typeAndDefault, description] rows for J3ApiTable.
+ */
+export function buildApiTableRows(contract) {
+  const comp = contract?.component ?? contract;
+  if (!comp || typeof comp !== "object") {
+    throw new Error("buildApiTableRows requires a component contract object");
+  }
+
+  const props = comp.props ?? {};
+  const events = comp.events ?? {};
+  const slots = comp.slots ?? {};
+  const methods = comp.methods ?? {};
+  const modelProps = new Set(
+    Object.keys(events)
+      .filter((eventName) => eventName.startsWith("update:"))
+      .map((eventName) => eventName.slice("update:".length)),
+  );
+
+  const rows = [];
+
+  for (const [propName, spec] of Object.entries(props)) {
+    const displayName = modelProps.has(propName)
+      ? propName === "modelValue"
+        ? "v-model"
+        : `v-model:${propName}`
+      : propName;
+    const typeText = String(spec.type ?? "unknown");
+    const defaultPart = spec.required ? "required" : formatDefaultValue(spec);
+    const typeAndDefault =
+      defaultPart === "—" ? typeText : `${typeText} · ${defaultPart}`;
+    const descParts = [];
+    if (spec.description) {
+      descParts.push(String(spec.description));
+    } else if (propName === "selectable") {
+      descParts.push("Inherit text selection from J3Provider or choose true, false, or all.");
+    } else if (modelProps.has(propName)) {
+      descParts.push(`Two-way binding for ${propName}.`);
+    } else if (spec.required) {
+      descParts.push(`Required ${propName} value.`);
+    } else {
+      descParts.push(`Controls ${propName}.`);
+    }
+    rows.push([displayName, typeAndDefault, descParts.join(" ")]);
+  }
+
+  for (const [eventName, spec] of Object.entries(events)) {
+    const payload = Array.isArray(spec.payload) && spec.payload.length
+      ? `event (${spec.payload.join(", ")})`
+      : "event";
+    const description = eventName.startsWith("update:")
+      ? `Emitted when ${eventName.slice("update:".length)} changes.`
+      : String(spec.description ?? `Emitted on ${eventName}.`);
+    rows.push([`@${eventName}`, payload, description]);
+  }
+
+  for (const [slotName, spec] of Object.entries(slots)) {
+    const slotProps = Array.isArray(spec.props) && spec.props.length
+      ? `slot (${spec.props.join(", ")})`
+      : "slot";
+    const description = String(
+      spec.description ??
+        (slotName === "default" ? "Main component content." : `Named ${slotName} content slot.`),
+    );
+    rows.push([`#${slotName}`, slotProps, description]);
+  }
+
+  for (const [methodName, spec] of Object.entries(methods)) {
+    const params = Array.isArray(spec.parameters) ? spec.parameters.join(", ") : "";
+    const ret = spec.returns ? ` => ${spec.returns}` : "";
+    const sig = `method (${params})${ret}`;
+    const description = String(
+      spec.description ??
+        (methodName === "focus"
+          ? "Focus the underlying interactive control."
+          : `Exposed ${methodName}() method.`),
+    );
+    rows.push([`${methodName}()`, sig, description]);
+  }
+
+  return rows;
+}
+
+/**
+ * Split a Vue SFC example file into optional Script + Template code tabs for
+ * J3ExampleFrame / J3Code (preserving the exact source verbatim).
+ */
+export function splitExampleTabs(source) {
+  const text = String(source ?? "").trim();
+  if (!text) return undefined;
+  const scriptMatch = text.match(/<script\b[^>]*>([\s\S]*?)<\/script>/);
+  const templateMatch = text.match(/<template\b[^>]*>([\s\S]*?)<\/template>/);
+  if (!scriptMatch || !templateMatch) return undefined;
+  const scriptText = scriptMatch[1].trim();
+  const templateText = templateMatch[1].trim();
+  if (!scriptText || !templateText) return undefined;
+  return [
+    { label: "Script", lang: "ts", text: scriptText },
+    { label: "Template", lang: "vue", text: templateText },
+  ];
+}
+
+export function buildImportSnippet(componentName, importPath = "@j3w1/ui") {
+  const exported = componentName === "J3Toast" ? "J3Toast, useToast" : componentName;
+  return `import { ${exported} } from '${importPath}'`;
+}
+
+/**
+ * Build the complete component page template model strictly from D2-07 page-text.json,
+ * D1 exports/ui/contracts/<id>.json, and packages/ui/examples/<Name>.vue.
+ */
+export function buildComponentPageModel(route, { pageText, contract, exampleSource = "", shippedIds, siteBase }) {
+  const text = getComponentPageText(pageText, route.id);
+  const compContract = contract?.component ?? contract;
+  const importPath = route.importPath || compContract?.import || "@j3w1/ui";
+  const shipped = shippedIds instanceof Set ? shippedIds : new Set(shippedIds ?? []);
+
+  const relatedComponents = [];
+  const relatedGuides = [];
+  for (const relId of text.related) {
+    if (Object.hasOwn(pageText.components, relId)) {
+      if (shipped.has(relId)) {
+        relatedComponents.push({
+          id: relId,
+          label: labelForId(pageText, relId),
+          href: withSiteBase(siteBase, routePathForId(relId)),
+        });
+      }
+    } else if (Object.hasOwn(pageText.pages, relId)) {
+      relatedGuides.push({
+        id: relId,
+        label: labelForId(pageText, relId),
+        href: withSiteBase(siteBase, routePathForId(relId)),
+      });
+    }
+  }
+
+  const good = text.doAndDont.do.join(" ");
+  const bad = text.doAndDont.dont.join(" ");
+
+  return {
+    kind: "component",
+    id: route.id,
+    name: route.title,
+    title: route.title,
+    purpose: text.purpose,
+    importPath,
+    importSnippet: buildImportSnippet(route.title, importPath),
+    example: {
+      label: `${route.title}.vue`,
+      source: String(exampleSource).trim(),
+      tabs: splitExampleTabs(exampleSource),
+      playgroundHref: withSiteBase(siteBase, `/playground/?pick=${route.id}`),
+    },
+    usage: {
+      summary: text.usage,
+      doAndDont: {
+        do: text.doAndDont.do,
+        dont: text.doAndDont.dont,
+        good: good || text.usage,
+        bad: bad || "Keep the current state and keyboard focus visible.",
+      },
+      onPhones: text.onPhones,
+    },
+    states: [...text.states],
+    accessibility: {
+      summary: String(compContract?.accessibility ?? ""),
+    },
+    api: {
+      name: route.title,
+      rows: buildApiTableRows(contract),
+      tokens: Array.isArray(compContract?.tokens) ? [...compContract.tokens] : [],
+    },
+    related: {
+      components: relatedComponents,
+      guides: relatedGuides,
+    },
+    change: text.change,
+    sections: COMPONENT_SECTIONS,
+  };
+}
+
+/**
+ * Build the complete doc, index, or app-theme page template model strictly from D2-07 page-text.json.
+ */
+export function buildDocPageModel(route, { pageText, portEntries = [], shippedIds, siteBase }) {
+  const doc = getDocPageText(pageText, route.id);
+  const shipped = shippedIds instanceof Set ? shippedIds : new Set(shippedIds ?? []);
+  const sectionById = new Map(doc.sections.map((section) => [section.id, section]));
+
+  const sections = route.sections.map((entry) => {
+    const content = sectionById.get(entry.id) ?? null;
+    const links = [];
+    if (route.id === "home" && entry.id === "start") {
+      for (const target of [
+        { id: "introduction", label: "Introduction", path: "/introduction/" },
+        { id: "components", label: "Components", path: "/components/" },
+        { id: "tokens", label: "Token reference", path: "/tokens/" },
+        { id: "app-themes", label: "App themes", path: "/app-themes/" },
+      ]) {
+        links.push({ id: target.id, label: target.label, href: withSiteBase(siteBase, target.path) });
+      }
+    } else if (route.id === "app-themes" && entry.id === "supported-apps") {
+      for (const portRoute of portEntries) {
+        links.push({ id: portRoute.id, label: portRoute.title, href: portRoute.fullPath });
+      }
+    }
+    return {
+      id: entry.id,
+      title: entry.title,
+      paragraphs: content ? [...content.paragraphs] : [],
+      bullets: content ? [...content.bullets] : [],
+      links,
+    };
+  });
+
+  const related = [];
+  for (const relId of doc.related) {
+    const isDoc = Object.hasOwn(pageText.pages, relId);
+    const isShippedComp = Object.hasOwn(pageText.components, relId) && shipped.has(relId);
+    if (isDoc || isShippedComp) {
+      related.push({
+        id: relId,
+        label: labelForId(pageText, relId),
+        href: withSiteBase(siteBase, routePathForId(relId)),
+      });
+    }
+  }
+
+  return {
+    kind: route.kind,
+    id: route.id,
+    title: doc.title,
+    description: doc.description,
+    sections,
+    related,
+  };
+}
+
+/**
+ * Build per-route chrome metadata (active tab, breadcrumbs, outline items,
+ * pager prev/next, page actions links, and version switch options).
+ */
+export function buildPageChromeModel(route, detailed, readingOrder = buildReadingOrder(detailed)) {
+  const slug = route.path === "/" ? "/home" : route.path.replace(/\/$/, "");
+  const version = detailed.version;
+  return {
+    routeId: route.id,
+    kind: route.kind,
+    title: route.title,
+    description: route.description,
+    activeTab: route.tab,
+    breadcrumbs: buildBreadcrumbs(route, detailed),
+    outline: route.sections.map((section) => ({
+      id: section.id,
+      label: section.title,
+      text: section.title,
+      href: `${route.fullPath}#${section.id}`,
+    })),
+    pager: buildPagerNeighbors(route, detailed, readingOrder),
+    actions: {
+      markdownHref: route.markdownFullPath,
+      editHref: `${REPO_EDIT_BASE}${slug}.md`,
+      sourceHref: `${REPO_BLOB_BASE}${slug}.md`,
+      playgroundHref:
+        route.kind === "component"
+          ? withSiteBase(detailed.siteBase, `/playground/?pick=${route.id}`)
+          : undefined,
+    },
+    versions: [
+      { id: version, label: `${version} · current`, href: detailed.siteBase },
+      { id: "changelog", label: "Changelog", href: withSiteBase(detailed.siteBase, "/changelog/") },
+    ],
+  };
+}
+
+/**
+ * Load all D1 contracts and packages/ui/examples/<Name>.vue sources for shipped components
+ * and build the complete site docs-data bundle used by VitePress and tests.
+ */
+export async function loadDocsData(inputs = {}) {
+  const detailed = inputs.detailed ?? (await buildDetailedRoutes(inputs));
+  const sidebarGroups = buildSidebarGroups(detailed);
+  const readingOrder = buildReadingOrder(detailed);
+  const searchItems = buildSearchItems(detailed);
+
+  const contracts = new Map();
+  const exampleSources = new Map();
+
+  await Promise.all(
+    detailed.componentEntries.map(async (entry) => {
+      const contractPath = path.join(rootDir, "exports/ui/contracts", `${entry.id}.json`);
+      const examplePath = path.join(rootDir, "packages/ui/examples", `${entry.title}.vue`);
+      const [contractRaw, exampleRaw] = await Promise.all([
+        fs.readFile(contractPath, "utf8"),
+        fs.readFile(examplePath, "utf8").catch(() => ""),
+      ]);
+      contracts.set(entry.id, JSON.parse(contractRaw));
+      exampleSources.set(entry.id, exampleRaw);
+    }),
+  );
+
+  const pages = {};
+  const chrome = {};
+  for (const route of detailed.orderedRoutes) {
+    chrome[route.id] = buildPageChromeModel(route, detailed, readingOrder);
+    if (route.kind === "component") {
+      pages[route.id] = buildComponentPageModel(route, {
+        pageText: detailed.pageText,
+        contract: contracts.get(route.id),
+        exampleSource: exampleSources.get(route.id) ?? "",
+        shippedIds: detailed.shippedIds,
+        siteBase: detailed.siteBase,
+      });
+    } else {
+      pages[route.id] = buildDocPageModel(route, {
+        pageText: detailed.pageText,
+        portEntries: detailed.portEntries,
+        shippedIds: detailed.shippedIds,
+        siteBase: detailed.siteBase,
+      });
+    }
+  }
+
+  return {
+    version: detailed.version,
+    packageName: detailed.packageName,
+    siteBase: detailed.siteBase,
+    tabs: TOP_TABS.map((tab) => ({
+      ...tab,
+      href: withSiteBase(detailed.siteBase, tab.path),
+    })),
+    sidebarGroups,
+    readingOrder,
+    searchItems,
+    pages,
+    chrome,
+  };
+}
+
+/**
+ * A60 docs-CSS static guard: site stylesheets may style docs chrome only and
+ * must never target any `@j3w1/ui` component class (`.j3-*`).
+ * Returns an array of `{ selector, line }` violations.
+ */
+export function findLeakedComponentSelectors(cssText) {
+  const root = postcss.parse(String(cssText ?? ""));
+  const violations = [];
+  root.walkRules((rule) => {
+    for (const selector of rule.selectors ?? [rule.selector]) {
+      if (/\.(?:j3-[a-z0-9_-]+)/i.test(selector)) {
+        violations.push({
+          selector: selector.trim(),
+          line: rule.source?.start?.line ?? 1,
+        });
+      }
+    }
+  });
+  return violations;
+}

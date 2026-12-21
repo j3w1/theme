@@ -1,0 +1,185 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { readJson } from "../scripts/lib/fs.mjs";
+import { SITE_COMPONENT_SECTIONS } from "../scripts/lib/anchors.mjs";
+import {
+  buildApiTableRows,
+  buildBreadcrumbs,
+  buildPagerNeighbors,
+  buildReadingOrder,
+  buildSearchItems,
+  buildSidebarGroups,
+  findLeakedComponentSelectors,
+  loadDocsData,
+  splitExampleTabs,
+} from "../site/lib/docs-data.mjs";
+import { buildDetailedRoutes } from "../site/lib/routes.mjs";
+
+test("docs-data builds deterministic chrome and page models for every canonical route", async () => {
+  const detailed = await buildDetailedRoutes();
+  const first = await loadDocsData({ detailed });
+  const second = await loadDocsData({ detailed });
+
+  assert.deepEqual(first, second, "loadDocsData must be deterministic");
+  assert.equal(Object.keys(first.pages).length, detailed.orderedRoutes.length);
+  assert.equal(Object.keys(first.chrome).length, detailed.orderedRoutes.length);
+
+  // Zero timestamps or commit SHAs in serialized view-models.
+  const serialized = JSON.stringify(first);
+  assert.doesNotMatch(serialized, /\b20\d{2}-\d{2}-\d{2}T\d{2}:\d{2}/);
+
+  // Every route has valid chrome data, /theme/ links, and non-empty outline items.
+  for (const route of detailed.orderedRoutes) {
+    const c = first.chrome[route.id];
+    assert.ok(c, `missing chrome model for ${route.id}`);
+    assert.equal(c.routeId, route.id);
+    assert.ok(c.outline.length > 0, `empty outline on ${route.id}`);
+    for (const item of c.outline) {
+      assert.equal(item.href, `${route.fullPath}#${item.id}`);
+    }
+    assert.ok(c.actions.markdownHref.startsWith(detailed.siteBase));
+    assert.ok(c.actions.markdownHref.endsWith(".md"));
+    assert.match(c.actions.editHref, /^https:\/\/github\.com\/j3w1\/theme\/edit\/main\/docs\/.+\.md$/);
+    if (route.kind === "component") {
+      assert.equal(c.actions.playgroundHref, `${detailed.siteBase}playground/?pick=${route.id}`);
+    } else {
+      assert.equal(c.actions.playgroundHref, undefined);
+    }
+  }
+});
+
+test("sidebar groups match J3SidebarNav contract with real base-prefixed hrefs and full route coverage", async () => {
+  const detailed = await buildDetailedRoutes();
+  const groups = buildSidebarGroups(detailed);
+  assert.deepEqual(
+    groups.map((g) => g.label),
+    [
+      "Introduction",
+      "Getting started",
+      "Foundations",
+      "Tokens",
+      "Components",
+      "Patterns",
+      "App themes",
+      "Resources",
+    ],
+  );
+
+  const compGroup = groups.find((g) => g.id === "components");
+  assert.equal(compGroup.count, detailed.componentEntries.length);
+
+  const leafIds = new Set();
+  const checkEntries = (entries) => {
+    for (const entry of entries) {
+      if ("caption" in entry) {
+        assert.equal(typeof entry.caption, "string");
+        assert.ok(entry.caption.length > 0);
+        continue;
+      }
+      if ("items" in entry) {
+        assert.equal(typeof entry.id, "string");
+        assert.equal(typeof entry.label, "string");
+        checkEntries(entry.items);
+        continue;
+      }
+      assert.equal(typeof entry.id, "string");
+      assert.equal(entry.value, entry.id);
+      assert.ok(entry.href.startsWith(detailed.siteBase), `sidebar href outside siteBase: ${entry.href}`);
+      assert.ok(entry.href.endsWith("/"), `sidebar href missing trailing slash: ${entry.href}`);
+      leafIds.add(entry.id);
+    }
+  };
+  for (const g of groups) checkEntries(g.items);
+
+  for (const comp of detailed.componentEntries) {
+    assert.ok(leafIds.has(comp.id), `shipped component missing from sidebar: ${comp.id}`);
+  }
+  for (const port of detailed.portEntries) {
+    assert.ok(leafIds.has(port.id), `app-theme port missing from sidebar: ${port.id}`);
+  }
+});
+
+test("reading order, pager neighbors, breadcrumbs, and search items cover every route cleanly", async () => {
+  const detailed = await buildDetailedRoutes();
+  const order = buildReadingOrder(detailed);
+  assert.equal(new Set(order).size, order.length, "reading order must contain unique ids");
+  assert.equal(order[0], "introduction");
+  assert.equal(order.at(-1), "playground");
+
+  const home = detailed.orderedRoutes.find((r) => r.id === "home");
+  assert.deepEqual(buildBreadcrumbs(home, detailed), []);
+  const homePager = buildPagerNeighbors(home, detailed, order);
+  assert.equal(homePager.previous, null);
+  assert.equal(homePager.next?.id, "introduction");
+
+  const btn = detailed.orderedRoutes.find((r) => r.id === "j3button");
+  const btnCrumbs = buildBreadcrumbs(btn, detailed);
+  assert.equal(btnCrumbs[0].label, "Components");
+  assert.equal(btnCrumbs[1].label, "Actions");
+  assert.equal(btnCrumbs.at(-1).label, "J3Button");
+  assert.equal(btnCrumbs.at(-1).href, undefined);
+
+  const btnPager = buildPagerNeighbors(btn, detailed, order);
+  assert.ok(btnPager.previous?.href.startsWith(detailed.siteBase));
+  assert.ok(btnPager.next?.href.startsWith(detailed.siteBase));
+
+  const searchItems = buildSearchItems(detailed);
+  assert.equal(searchItems.length, detailed.orderedRoutes.length);
+  for (const item of searchItems) {
+    assert.ok(item.value && item.label && item.group);
+    assert.ok(item.href.startsWith(detailed.siteBase));
+  }
+});
+
+test("component page models load live example source, API rows, and all seven canonical sections", async () => {
+  const detailed = await buildDetailedRoutes();
+  const data = await loadDocsData({ detailed });
+
+  for (const route of detailed.componentEntries) {
+    const model = data.pages[route.id];
+    assert.equal(model.kind, "component");
+    assert.equal(model.name, route.title);
+    assert.ok(model.purpose.length > 0, `${route.id}: empty purpose`);
+    assert.ok(model.importSnippet.includes(route.title), `${route.id}: bad importSnippet`);
+    assert.ok(model.example.source.length > 0, `${route.id}: missing packages/ui/examples/${route.title}.vue`);
+    assert.ok(model.usage.summary.length > 0, `${route.id}: empty usage summary`);
+    assert.ok(model.usage.onPhones.length > 0, `${route.id}: empty onPhones`);
+    assert.ok(model.usage.doAndDont.good.length > 0, `${route.id}: empty do guidance`);
+    assert.ok(model.usage.doAndDont.bad.length > 0, `${route.id}: empty don't guidance`);
+    assert.ok(model.states.length > 0, `${route.id}: empty states`);
+    assert.deepEqual(
+      model.sections.map((s) => s.id),
+      [...SITE_COMPONENT_SECTIONS],
+      `${route.id}: canonical section anchors mismatch`,
+    );
+  }
+
+  const buttonContract = await readJson("exports/ui/contracts/j3button.json");
+  const rows = buildApiTableRows(buttonContract);
+  assert.ok(rows.some(([name]) => name === "variant"));
+  assert.ok(rows.some(([name]) => name === "@click"));
+  assert.ok(rows.some(([name]) => name === "#default"));
+  assert.ok(rows.some(([name]) => name === "focus()"));
+
+  const tabs = splitExampleTabs(data.pages.j3button.example.source);
+  assert.equal(tabs?.length, 2);
+  assert.equal(tabs[0].label, "Script");
+  assert.equal(tabs[1].label, "Template");
+});
+
+test("A60 findLeakedComponentSelectors flags any .j3-* selector and allows pure chrome selectors", () => {
+  const cleanCss = `
+    .docs-shell-header { display: flex; }
+    .docs-chrome-footer > span { color: var(--color-v5-muted); }
+  `;
+  assert.deepEqual(findLeakedComponentSelectors(cleanCss), []);
+
+  const leakedCss = `
+    .docs-shell .j3-button { padding: 8px; }
+    .j3-prose p { margin: 0; }
+  `;
+  const violations = findLeakedComponentSelectors(leakedCss);
+  assert.equal(violations.length, 2);
+  assert.match(violations[0].selector, /\.j3-button/);
+  assert.match(violations[1].selector, /\.j3-prose/);
+});
