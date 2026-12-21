@@ -922,6 +922,135 @@ describe("J3DataTable", () => {
     expect(bulkEvents[0]).not.toContain(0);
   });
 
+  it("tracks in-place rows.push and selected.splice/push mutations without stale selection remaps (a5.1)", async () => {
+    const keylessRow: J3TableRow = { name: "Original keyless" };
+    const rowsRef = ref<J3TableRow[]>([
+      { id: 1, name: "First" },
+      keylessRow,
+    ]);
+    const selectedRef = ref<Array<string | number>>([1, 0]);
+    const emitted: Array<Array<string | number>> = [];
+
+    const wrapper = mount(defineComponent({
+      setup() {
+        return () => h(J3Provider, null, () =>
+          h(J3DataTable, {
+            label: "In-place mutations",
+            columns: [{ key: "name", label: "Name" }],
+            rows: rowsRef.value,
+            selectRows: true,
+            selected: selectedRef.value,
+            pageSize: 1,
+            "onUpdate:selected": (next: Array<string | number>) => { emitted.push(next); },
+          }),
+        );
+      },
+    }));
+
+    // In-place rows.push with an explicit ID colliding with fallback key 0 must update pages to 3 and emit [1, 2].
+    rowsRef.value.push({ id: 0, name: "New explicit" });
+    await nextTick();
+    expect(wrapper.findAll("button.j3-data-table-page-btn")).toHaveLength(3);
+    expect(emitted).toEqual([[1, 2]]);
+
+    // Clear selected in-place via splice, then push 0: must select New explicit (id: 0), NOT Original keyless.
+    selectedRef.value.splice(0);
+    await nextTick();
+    selectedRef.value.push(0);
+    await nextTick();
+
+    // Navigate to page 2 (Original keyless) -> must NOT be selected.
+    await wrapper.find("button.j3-data-table-page-next").trigger("click");
+    await nextTick();
+    expect(wrapper.find("tbody tr").text()).toContain("Original keyless");
+    expect(wrapper.find("tbody tr").attributes("aria-selected")).toBeUndefined();
+
+    // Navigate to page 3 (New explicit, id: 0) -> MUST be selected.
+    await wrapper.find("button.j3-data-table-page-next").trigger("click");
+    await nextTick();
+    expect(wrapper.find("tbody tr").text()).toContain("New explicit");
+    expect(wrapper.find("tbody tr").attributes("aria-selected")).toBe("true");
+  });
+
+  it("reserves surviving fallback owners on prepend and tracks chained displacements with unsynced parent props (a5.2, a5.3)", async () => {
+    const keylessRow: J3TableRow = { name: "Original keyless" };
+    const rowsRef = ref<J3TableRow[]>([
+      { id: 1, name: "First" },
+      keylessRow,
+    ]);
+    const selectedRef = ref<Array<string | number>>([1, 0]);
+    const queryRef = ref("");
+    const emitted: Array<Array<string | number>> = [];
+
+    const wrapper = mount(defineComponent({
+      setup() {
+        return () => h(J3Provider, null, () =>
+          h(J3DataTable, {
+            label: "Chained ownership",
+            columns: [{ key: "name", label: "Name" }],
+            rows: rowsRef.value,
+            selectRows: true,
+            selected: selectedRef.value,
+            query: queryRef.value,
+            "onUpdate:selected": (next: Array<string | number>) => { emitted.push(next); },
+          }),
+        );
+      },
+    }));
+
+    // Prepending a new keyless row must let surviving Original keyless keep fallback key 0 (new keyless gets 2).
+    rowsRef.value = [{ name: "Prepended keyless" }, ...rowsRef.value];
+    await nextTick();
+    const afterPrepend = wrapper.findAll("tbody tr");
+    expect(afterPrepend[0].text()).toContain("Prepended keyless");
+    expect(afterPrepend[0].attributes("aria-selected")).toBeUndefined();
+    expect(afterPrepend[2].text()).toContain("Original keyless");
+    expect(afterPrepend[2].attributes("aria-selected")).toBe("true");
+    expect(emitted).toEqual([]);
+
+    // Drop Prepended keyless and append explicit id: 0 with unsynced selected [1, 0] -> keyless moves 0 -> 2, emits [1, 2].
+    rowsRef.value = [{ id: 1, name: "First" }, keylessRow, { id: 0, name: "New explicit 0" }];
+    await nextTick();
+    expect(emitted).toEqual([[1, 2]]);
+
+    // While parent props.selected stays [1, 0], clicking New explicit 0 emits [1, 2, 0] and keeps local selection [1, 2].
+    await wrapper.findAll("tbody tr")[2].find("button.j3-checkbox-control").trigger("click");
+    await nextTick();
+    expect(emitted[emitted.length - 1]).toEqual([1, 2, 0]);
+    expect(wrapper.findAll("tbody tr")[1].attributes("aria-selected")).toBe("true");
+    expect(wrapper.findAll("tbody tr")[2].attributes("aria-selected")).toBeUndefined();
+
+    // Filtering out Original keyless and clicking Select-All while unsynced must also emit [1, 2, 0] (not [1, 0]).
+    queryRef.value = "New explicit 0";
+    await nextTick();
+    await wrapper.find("thead button.j3-checkbox-control").trigger("click");
+    await nextTick();
+    expect(emitted[emitted.length - 1]).toEqual([1, 2, 0]);
+    queryRef.value = "";
+    await nextTick();
+
+    // Still unsynced at [1, 0], append explicit id: 2 -> Original keyless moves 2 -> 3, emits [1, 3], id: 2 NOT selected.
+    rowsRef.value = [...rowsRef.value, { id: 2, name: "New explicit 2" }];
+    await nextTick();
+    expect(emitted[emitted.length - 1]).toEqual([1, 3]);
+    const rowsAfterChain = wrapper.findAll("tbody tr");
+    expect(rowsAfterChain[1].text()).toContain("Original keyless");
+    expect(rowsAfterChain[1].attributes("aria-selected")).toBe("true");
+    expect(rowsAfterChain[2].text()).toContain("New explicit 0");
+    expect(rowsAfterChain[2].attributes("aria-selected")).toBeUndefined();
+    expect(rowsAfterChain[3].text()).toContain("New explicit 2");
+    expect(rowsAfterChain[3].attributes("aria-selected")).toBeUndefined();
+
+    // Once parent acknowledges [1, 3, 0], First (1), Original keyless (3), and New explicit 0 (0) are all selected.
+    selectedRef.value = [1, 3, 0];
+    await nextTick();
+    const rowsAfterSync = wrapper.findAll("tbody tr");
+    expect(rowsAfterSync[0].attributes("aria-selected")).toBe("true");
+    expect(rowsAfterSync[1].attributes("aria-selected")).toBe("true");
+    expect(rowsAfterSync[2].attributes("aria-selected")).toBe("true");
+    expect(rowsAfterSync[3].attributes("aria-selected")).toBeUndefined();
+  });
+
   it("keeps pagination endpoint focus handoff inside the outer J3DataTable when a slotted inner J3DataTable also paginates", async () => {
     const outerRows: J3TableRow[] = [
       { id: "O1", name: "Outer 1" },

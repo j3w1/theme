@@ -82,12 +82,6 @@ export function buildTableCompositeMasks(values) {
     if (!boxes.root || !boxes.table || !boxes.firstRow || !boxes.firstCell) {
       throw new Error("j3table v138.rects must include root, table, firstRow, and firstCell");
     }
-    const tableBottom = Math.ceil(boxes.table.y1);
-    const rootLeft = Math.floor(boxes.root.x0);
-    const rootRight = Math.ceil(boxes.root.x1);
-    const rootBottom = Math.ceil(boxes.root.y1);
-    const colLeft = Math.floor(boxes.firstCell.x0);
-    const colRight = Math.ceil(boxes.firstCell.x1);
     const bodyTop = boxes.firstRow.y0;
     const rowHeight = boxes.firstRow.y1 - boxes.firstRow.y0;
     if (!(rowHeight > 0)) {
@@ -100,19 +94,21 @@ export function buildTableCompositeMasks(values) {
       seamYValues.push(seamY);
     }
     const seamHalfBand = 1.5;
+    const seamBottom = boxes.table.y1 + seamHalfBand;
 
     return [
       {
         ...TABLE_CAUSE_CATALOG["a116-1-touch-scrollbar"],
-        test: (x, y) => x >= rootLeft && x < rootRight && y > tableBottom && y < rootBottom,
+        test: (x, y) =>
+          x >= boxes.root.x0 && x <= boxes.root.x1 && y > seamBottom && y < boxes.root.y1,
       },
       {
         ...TABLE_CAUSE_CATALOG["a48-sticky-zebra-edge"],
         test: (x, y) =>
-          x >= colLeft &&
-          x <= colRight &&
-          y >= Math.floor(bodyTop) &&
-          y <= tableBottom &&
+          x >= boxes.firstCell.x0 &&
+          x <= boxes.firstCell.x1 &&
+          y >= bodyTop &&
+          y <= seamBottom &&
           seamYValues.some((seamY) => Math.abs(y - seamY) <= seamHalfBand),
       },
     ];
@@ -122,24 +118,24 @@ export function buildTableCompositeMasks(values) {
     if (!boxes.root || !boxes.switchTrack || !boxes.table || !boxes.orderHeader) {
       throw new Error("j3datatable v138.rects must include root, switchTrack, table, and orderHeader");
     }
-    const swLeft = Math.floor(boxes.switchTrack.x0) - 1;
-    const swRight = Math.ceil(boxes.switchTrack.x1) + 1;
-    const swTop = Math.floor(boxes.switchTrack.y0) - 1;
-    const swBottom = Math.ceil(boxes.switchTrack.y1) + 1;
-    const tableTop = Math.floor(boxes.table.y0);
-    const hLeft = Math.floor(boxes.orderHeader.x0);
-    const hRight = Math.ceil(boxes.orderHeader.x1);
-    const hTop = Math.floor(boxes.orderHeader.y0);
-    const hBottom = Math.ceil(boxes.orderHeader.y1);
+    const swLeft = boxes.switchTrack.x0 - 1;
+    const swRight = boxes.switchTrack.x1 + 1;
+    const swTop = boxes.switchTrack.y0 - 1;
+    const swBottom = boxes.switchTrack.y1 + 1;
 
     return [
       {
         ...TABLE_CAUSE_CATALOG["a48-toolbar-switch"],
-        test: (x, y) => x >= swLeft && x <= swRight && y >= swTop && y <= Math.min(swBottom, tableTop - 1),
+        test: (x, y) =>
+          x >= swLeft && x <= swRight && y >= swTop && y <= swBottom && y < boxes.table.y0,
       },
       {
         ...TABLE_CAUSE_CATALOG["a116-3-sticky-order-header"],
-        test: (x, y) => x >= hLeft && x <= hRight && y >= Math.max(tableTop, hTop) && y <= hBottom,
+        test: (x, y) =>
+          x >= boxes.orderHeader.x0 &&
+          x <= boxes.orderHeader.x1 &&
+          y >= Math.max(boxes.table.y0, boxes.orderHeader.y0) &&
+          y <= boxes.orderHeader.y1,
       },
     ];
   }

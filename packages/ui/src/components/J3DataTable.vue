@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, h, nextTick, onBeforeUnmount, onMounted, provide, ref, watch, type VNode } from "vue";
+import { computed, h, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowRef, toRaw, watch, type VNode } from "vue";
 import { useSelectable } from "../config";
 import { matches } from "../metadata/display";
 import {
@@ -115,36 +115,73 @@ const sourceRows = computed<readonly J3TableRow[]>(() => props.rows ?? []);
 const selectedList = computed<readonly J3TableRowKey[]>(() => props.selected ?? []);
 
 // Resolve one stable unique key per source row before filtering, sorting or paging. Explicit row keys are reserved
-// first, and per-row fallback ownership is tracked across reactive updates so appending an explicit-ID row whose key
-// collides with an earlier fallback integer never transfers selection ownership to the new row (reviews a3.1, a4.1).
+// first, surviving cached fallback owners are reserved before allocating new fallback keys, and displaced selection
+// ownership is tracked by owning row across both prop replacements and in-place mutations (reviews a3.1, a4.1, a5.1-a5.3).
 const fallbackKeyByRow = new WeakMap<J3TableRow, J3TableRowKey>();
 const fallbackOwnerByKey = new Map<J3TableRowKey, J3TableRow>();
 
 interface RowIdentityState {
   entries: IndexedTableRow[];
-  displaced: Set<J3TableRowKey>;
+  currentKeyByRow: Map<J3TableRow, J3TableRowKey>;
+  pendingDisplacements: Map<J3TableRowKey, J3TableRow>;
   remap: Map<J3TableRowKey, J3TableRowKey>;
 }
 
-const rowIdentity = ref<RowIdentityState>({
+const rowIdentity = shallowRef<RowIdentityState>({
   entries: [],
-  displaced: new Set(),
+  currentKeyByRow: new Map(),
+  pendingDisplacements: new Map(),
   remap: new Map(),
 });
+
+let lastChooseAck: { addedKeys: Set<J3TableRowKey>; emitted: readonly J3TableRowKey[] } | null = null;
+
+function sameKeyArray(a: readonly J3TableRowKey[], b: readonly J3TableRowKey[]): boolean {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i += 1) {
+    if (!Object.is(a[i], b[i])) return false;
+  }
+  return true;
+}
+
+function buildDisplacementRemap(
+  pendingDisplacements: ReadonlyMap<J3TableRowKey, J3TableRow>,
+  currentKeyByRow: ReadonlyMap<J3TableRow, J3TableRowKey>,
+): Map<J3TableRowKey, J3TableRowKey> {
+  const remap = new Map<J3TableRowKey, J3TableRowKey>();
+  for (const [staleKey, ownerRaw] of pendingDisplacements) {
+    const ownerKey = currentKeyByRow.get(ownerRaw);
+    if (ownerKey !== undefined) remap.set(staleKey, ownerKey);
+  }
+  return remap;
+}
 
 function recomputeRowIdentity(): void {
   const rows = sourceRows.value;
   const rowKeyProp = props.rowKey;
+  const currentSelected = props.selected ?? [];
+  const prevState = rowIdentity.value;
+
+  // Pass 1: reserve all explicit row[rowKey] IDs first.
   const explicitByKey = new Map<J3TableRowKey, J3TableRow>();
   const usedKeys = new Set<J3TableRowKey>();
   for (const row of rows) {
+    const raw = toRaw(row);
     const explicit = row[rowKeyProp];
     if (typeof explicit === "string" || typeof explicit === "number") {
       usedKeys.add(explicit);
-      if (!explicitByKey.has(explicit)) explicitByKey.set(explicit, row);
+      if (!explicitByKey.has(explicit)) explicitByKey.set(explicit, raw);
+      const prevFallback = fallbackKeyByRow.get(raw);
+      if (prevFallback !== undefined) {
+        fallbackKeyByRow.delete(raw);
+        if (fallbackOwnerByKey.get(prevFallback) === raw) {
+          fallbackOwnerByKey.delete(prevFallback);
+        }
+      }
     }
   }
 
+  // Detect fallback keys newly claimed by a different explicit-ID row.
   const newlyDisplaced = new Map<J3TableRowKey, J3TableRow>();
   for (const [key, prevOwner] of [...fallbackOwnerByKey.entries()]) {
     const explicitOwner = explicitByKey.get(key);
@@ -157,67 +194,100 @@ function recomputeRowIdentity(): void {
     }
   }
 
-  const nextDisplaced = new Set<J3TableRowKey>();
-  const nextRemap = new Map<J3TableRowKey, J3TableRowKey>();
-  const currentSelected = selectedList.value;
-  for (const key of rowIdentity.value.displaced) {
-    if (currentSelected.includes(key) && explicitByKey.has(key)) {
-      nextDisplaced.add(key);
-      const mapped = rowIdentity.value.remap.get(key);
-      if (mapped !== undefined) nextRemap.set(key, mapped);
+  // Carry forward pending stale-key -> owning-row displacements while the stale key remains in props.selected.
+  const nextPendingDisplacements = new Map<J3TableRowKey, J3TableRow>();
+  for (const [staleKey, ownerRaw] of prevState.pendingDisplacements) {
+    if (currentSelected.includes(staleKey)) {
+      nextPendingDisplacements.set(staleKey, ownerRaw);
     }
   }
-  for (const key of newlyDisplaced.keys()) {
-    if (currentSelected.includes(key)) {
-      nextDisplaced.add(key);
+  for (const [key, prevOwner] of newlyDisplaced) {
+    if (currentSelected.includes(key) && !nextPendingDisplacements.has(key)) {
+      nextPendingDisplacements.set(key, prevOwner);
     }
   }
 
+  // Pass 2: reserve surviving cached fallback assignments before allocating any new fallback keys (review a5.2).
+  const assignedKeyByRow = new Map<J3TableRow, J3TableRowKey>();
+  for (const row of rows) {
+    const raw = toRaw(row);
+    const explicit = row[rowKeyProp];
+    if (typeof explicit === "string" || typeof explicit === "number") continue;
+    const cached = fallbackKeyByRow.get(raw);
+    if (cached !== undefined && !usedKeys.has(cached) && !nextPendingDisplacements.has(cached)) {
+      usedKeys.add(cached);
+      assignedKeyByRow.set(raw, cached);
+      fallbackOwnerByKey.set(cached, raw);
+    }
+  }
+
+  // Pass 3: allocate non-colliding fallback keys for remaining keyless rows (new or displaced).
   let nextFallback = 0;
-  const newKeyByRow = new Map<J3TableRow, J3TableRowKey>();
+  const currentKeyByRow = new Map<J3TableRow, J3TableRowKey>();
   const entries: IndexedTableRow[] = rows.map((row, sourceIndex) => {
+    const raw = toRaw(row);
     const explicit = row[rowKeyProp];
     if (typeof explicit === "string" || typeof explicit === "number") {
+      currentKeyByRow.set(raw, explicit);
       return { row, key: explicit, sourceIndex };
     }
-    const cached = fallbackKeyByRow.get(row);
-    let candidate: J3TableRowKey;
-    if (cached !== undefined && !usedKeys.has(cached) && !nextDisplaced.has(cached)) {
-      candidate = cached;
-    } else {
+    let candidate = assignedKeyByRow.get(raw);
+    if (candidate === undefined) {
       let numeric = sourceIndex;
-      if (usedKeys.has(numeric) || nextDisplaced.has(numeric)) {
-        while (usedKeys.has(nextFallback) || nextDisplaced.has(nextFallback)) nextFallback += 1;
+      if (usedKeys.has(numeric) || nextPendingDisplacements.has(numeric)) {
+        while (usedKeys.has(nextFallback) || nextPendingDisplacements.has(nextFallback)) nextFallback += 1;
         numeric = nextFallback;
       }
       candidate = numeric;
+      usedKeys.add(candidate);
+      assignedKeyByRow.set(raw, candidate);
+      fallbackKeyByRow.set(raw, candidate);
+      fallbackOwnerByKey.set(candidate, raw);
     }
-    usedKeys.add(candidate);
-    fallbackKeyByRow.set(row, candidate);
-    fallbackOwnerByKey.set(candidate, row);
-    newKeyByRow.set(row, candidate);
+    currentKeyByRow.set(raw, candidate);
     return { row, key: candidate, sourceIndex };
   });
 
-  let shouldEmitRemap = false;
-  for (const [oldKey, prevOwner] of newlyDisplaced) {
-    if (!currentSelected.includes(oldKey)) continue;
-    shouldEmitRemap = true;
-    const reassigned = newKeyByRow.get(prevOwner);
-    if (reassigned !== undefined) {
-      nextRemap.set(oldKey, reassigned);
-    } else {
-      nextRemap.delete(oldKey);
+  // Drop pending displacements once the owning row returns to its original key or is already selected directly.
+  for (const [staleKey, ownerRaw] of [...nextPendingDisplacements.entries()]) {
+    const ownerKey = currentKeyByRow.get(ownerRaw);
+    if (ownerKey === staleKey || (ownerKey !== undefined && currentSelected.includes(ownerKey))) {
+      nextPendingDisplacements.delete(staleKey);
     }
   }
 
-  rowIdentity.value = { entries, displaced: nextDisplaced, remap: nextRemap };
+  // Prune fallbackOwnerByKey entries that are neither active rows nor currently referenced by props.selected.
+  for (const [key, ownerRaw] of [...fallbackOwnerByKey.entries()]) {
+    if (!currentKeyByRow.has(ownerRaw) && !currentSelected.includes(key)) {
+      fallbackOwnerByKey.delete(key);
+    }
+  }
 
-  if (shouldEmitRemap) {
+  const nextRemap = buildDisplacementRemap(nextPendingDisplacements, currentKeyByRow);
+
+  // Determine whether any key in currentSelected changed its resolved target (initial displacement or chained move).
+  let resolvedSelectionChanged = false;
+  for (const id of currentSelected) {
+    const prevResolved = prevState.pendingDisplacements.has(id) ? prevState.remap.get(id) : id;
+    const nextResolved = nextPendingDisplacements.has(id) ? nextRemap.get(id) : id;
+    if (!Object.is(prevResolved, nextResolved)) {
+      resolvedSelectionChanged = true;
+      break;
+    }
+  }
+
+  rowIdentity.value = {
+    entries,
+    currentKeyByRow,
+    pendingDisplacements: nextPendingDisplacements,
+    remap: nextRemap,
+  };
+
+  if (resolvedSelectionChanged) {
     const remapped: J3TableRowKey[] = [];
     const seen = new Set<J3TableRowKey>();
     for (const id of currentSelected) {
-      const target = nextDisplaced.has(id) ? nextRemap.get(id) : id;
+      const target = nextPendingDisplacements.has(id) ? nextRemap.get(id) : id;
       if (target === undefined || seen.has(target)) continue;
       seen.add(target);
       remapped.push(target);
@@ -226,25 +296,40 @@ function recomputeRowIdentity(): void {
   }
 }
 
-watch([sourceRows, () => props.rowKey], recomputeRowIdentity, { immediate: true, flush: "sync" });
+watch(
+  () => [props.rowKey, ...(props.rows ?? []).flatMap((row) => [row, row?.[props.rowKey]])],
+  recomputeRowIdentity,
+  { immediate: true, flush: "sync" },
+);
 
 watch(
-  selectedList,
-  (next) => {
-    const { displaced, remap, entries } = rowIdentity.value;
-    if (!displaced.size) return;
+  () => [props.selected, ...(props.selected ?? [])],
+  () => {
+    const next = props.selected ?? [];
+    const { pendingDisplacements, currentKeyByRow, entries } = rowIdentity.value;
+    if (!pendingDisplacements.size) {
+      lastChooseAck = null;
+      return;
+    }
     let changed = false;
-    const nextDisplaced = new Set(displaced);
-    const nextRemap = new Map(remap);
-    for (const key of displaced) {
-      if (!next.includes(key)) {
-        nextDisplaced.delete(key);
-        nextRemap.delete(key);
+    const nextPending = new Map(pendingDisplacements);
+    for (const [staleKey, ownerRaw] of pendingDisplacements) {
+      const ownerKey = currentKeyByRow.get(ownerRaw);
+      const ownerSelectedDirectly = ownerKey !== undefined && next.includes(ownerKey);
+      const removedOwnerAck =
+        ownerKey === undefined &&
+        lastChooseAck !== null &&
+        lastChooseAck.addedKeys.has(staleKey) &&
+        sameKeyArray(next, lastChooseAck.emitted);
+      if (!next.includes(staleKey) || ownerSelectedDirectly || removedOwnerAck) {
+        nextPending.delete(staleKey);
         changed = true;
       }
     }
+    lastChooseAck = null;
     if (changed) {
-      rowIdentity.value = { entries, displaced: nextDisplaced, remap: nextRemap };
+      const nextRemap = buildDisplacementRemap(nextPending, currentKeyByRow);
+      rowIdentity.value = { entries, currentKeyByRow, pendingDisplacements: nextPending, remap: nextRemap };
     }
   },
   { flush: "sync" },
@@ -260,14 +345,14 @@ const disabledRowKeySet = computed<ReadonlySet<J3TableRowKey>>(() => {
   return disabled;
 });
 
-// Active selection excludes rows currently marked disabled and any displaced fallback key claimed by a different
-// newly appended explicit-ID row, while preserving enabled selections hidden by filters (reviews a2.5, a4.1).
+// Active selection excludes rows currently marked disabled and resolves displaced fallback keys to their owning row's
+// current key while preserving enabled selections hidden by filters (reviews a2.5, a4.1, a5.1-a5.3).
 const activeSelectedList = computed<J3TableRowKey[]>(() => {
-  const { displaced, remap } = rowIdentity.value;
+  const { pendingDisplacements, remap } = rowIdentity.value;
   const out: J3TableRowKey[] = [];
   const seen = new Set<J3TableRowKey>();
   for (const id of selectedList.value) {
-    const resolved = displaced.has(id) ? remap.get(id) : id;
+    const resolved = pendingDisplacements.has(id) ? remap.get(id) : id;
     if (resolved === undefined || disabledRowKeySet.value.has(resolved) || seen.has(resolved)) continue;
     seen.add(resolved);
     out.push(resolved);
@@ -420,20 +505,11 @@ function setSort(key: string): void {
 }
 
 function choose(checked: boolean, keys: readonly J3TableRowKey[]): void {
-  const { displaced, remap, entries } = rowIdentity.value;
-  if (displaced.size && keys.some((k) => displaced.has(k))) {
-    const nextDisplaced = new Set(displaced);
-    const nextRemap = new Map(remap);
-    for (const k of keys) {
-      nextDisplaced.delete(k);
-      nextRemap.delete(k);
-    }
-    rowIdentity.value = { entries, displaced: nextDisplaced, remap: nextRemap };
-  }
   const usableKeys = keys.filter((id) => !disabledRowKeySet.value.has(id));
   const next = checked
     ? [...new Set([...activeSelectedList.value, ...usableKeys])]
     : activeSelectedList.value.filter((item) => !keys.includes(item));
+  lastChooseAck = checked ? { addedKeys: new Set(usableKeys), emitted: next } : null;
   emit("update:selected", next);
 }
 

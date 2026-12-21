@@ -12,8 +12,6 @@ const A116_STICKY_RULING = "Analyst A116 #3 (A115 sticky class, permanent; re-ch
 const A116_STICKY_CAUSE = "A116: sticky th:first-child snaps 1 CSS px differently because v1.38's docs viewport sits at dy -0.203125 (A15).";
 const A117_STICKY_COMPOSITE_RULING = "Analyst A117 #3 / A112 composite (permanent; re-check on #451; verified via packages/ui/tests/parity/tools/table-mask-attribution.mjs): w412 DPR 1.25 s2 combines A116 #3 sticky Order header snap (709 px, inside orderHeader rect) + A48 fractional-DPR toolbar switch anti-aliasing (21 px, inside switchTrack rect) = 730 px, 0 unassigned.";
 const A117_STICKY_COMPOSITE_CAUSE = "A117 #3 composite: A116 #3 sticky Order header snap (709 px) plus A48 fractional-DPR toolbar switch anti-aliasing (21 px); mask sums match 730 px with 0 unassigned.";
-const A116_NOISE_RULING = "Analyst A116 #4 / A117 #4 (temporary, wait on #451): 5 A48 fractional-DPR captures (<=1 %, <=2000 px, maxD 1-7) and 3 A54 DPR 1.5 s2 1-device-pixel vertical shifts (dy +1, shiftedChanged 0, maxChannelDelta 0) blocked from automatic pass only because A113's ruled root line-height sets facts.valuesEqual=false; drops once #451 makes valuesEqual ignore ruled value-only allowances. The 3 varying w412-touch-dpr1 D-076 toolbar-switch captures (s0.8, s1.15, s1.3) are unpinned per A54.2 / A117 #4 and reported apart as pending A117 gate fix.";
-const A116_NOISE_CAUSE = "A116 #4: A48 fractional-DPR and A54 dy +1 (shiftedChanged 0) captures blocked by A113 allowed root line-height (tracked in #451).";
 
 const v138 = "#examples .table-refresh > .j3-data-table";
 const kit = "#parity-data-table";
@@ -88,23 +86,6 @@ export default {
       state: "rest",
       pixels: {
         "w412-dpr1.25-s2": { v138Size: "458x306", kitSize: "458x306", v138Sha256: "c846c69924c49dad963da05bf05b9866f3f06bc3112074658cbb449c7335e471", kitSha256: "7ca95ea63d9982287cf866f67efeaf45fac0fbfb45b0208ff973397c7de9d4c3", changed: 730 }, // maxChannelDelta: 255 (709 sticky Order + 21 toolbar switch = 730)
-      },
-    },
-    {
-      id: "a116-raster-noise-under-a113",
-      ruling: A116_NOISE_RULING,
-      cause: A116_NOISE_CAUSE,
-      removalTrigger: 451,
-      state: "rest",
-      pixels: {
-        "w1024-dpr1.25-s2": { v138Size: "903x291", kitSize: "903x291", v138Sha256: "714ddc8b5adc0f35908a604223a16fc12205d83b64d0c9e9b8c2524e323f0f96", kitSha256: "130fd7831aabe81a04d4004c05a35891dc2529fc68a6bd2ee9611ae076717037", changed: 2 }, // maxChannelDelta: 1
-        "w1024-dpr1.5-s2": { v138Size: "1083x350", kitSize: "1083x350", v138Sha256: "9b1f69428e51bc24ad4a4d259f1f7656fbccfab8dec7ed73dd8b444f716bd8a9", kitSha256: "f7a08fe6a0da00191137d4e7b7ce54c419f80c82c95ac7bbd727bfabf576aab1", changed: 20903 }, // A54 dy +1 shiftedChanged: 0, maxChannelDelta: 255
-        "w1280-dpr1.5-s2": { v138Size: "1113x350", kitSize: "1113x350", v138Sha256: "c8801eb998d50972d549fcc5cf9ddf5f08cc193f0f0da3a0e0f448625a973689", kitSha256: "68fcd4d1dfd353375860fd7d7a7c078f2054e329bb5b57d8cdf9202cd3b7c903", changed: 21173 }, // A54 dy +1 shiftedChanged: 0, maxChannelDelta: 255
-        "w1440-dpr1.5-s2": { v138Size: "1113x350", kitSize: "1113x350", v138Sha256: "2d5c336252c678e62cd6cae6adb0f3c73efeeb421e170e463631c1d1a68ee5de", kitSha256: "d3af3dae06af3bc653bcc49a29b742934a6579a03f3545e67f74343ac787a917", changed: 21172 }, // A54 dy +1 shiftedChanged: 0, maxChannelDelta: 255
-        "w412-dpr1.25-s0.8": { v138Size: "458x186", kitSize: "458x186", v138Sha256: "8421d2542b93263790c277cb7bfeba60b76877703668f137483b26d7cceb4e90", kitSha256: "eabfc25d3362471f35a45f6d881845598e540d4ca1ca73d689d29dd6d426c3ab", changed: 46 }, // maxChannelDelta: 7
-        "w412-dpr1.25-s1": { v138Size: "458x200", kitSize: "458x200", v138Sha256: "a5396092c515a12ddd9789881283e71605d95594ab49fb15cf5131278e2c09d3", kitSha256: "1cfc81bf8d97fc6b9a6a647f2dad48ce250fac93413e50a14ca0c5e428049fb6", changed: 33 }, // maxChannelDelta: 7
-        "w412-dpr1.25-s1.15": { v138Size: "458x214", kitSize: "458x214", v138Sha256: "c21ee9f79f5effbbefd4ce7abdb924cbbf84c7ef82bea71001b266fef8239e7b", kitSha256: "d377785c38873d17f5b8d6786a7926c2a19a8248c74cf38122264d21ac7ee540", changed: 22 }, // maxChannelDelta: 3
-        "w412-dpr1.25-s1.3": { v138Size: "458x226", kitSize: "458x226", v138Sha256: "45a0e3a7c4d31afa540cba4e07ebe86ad548f608e639d5945d9cf08ee91dbce7", kitSha256: "ac11245eca345606e8970dc29ed5d9e759c063ece66161aafd9fce2bbf664a19", changed: 39 }, // maxChannelDelta: 7
       },
     },
   ],

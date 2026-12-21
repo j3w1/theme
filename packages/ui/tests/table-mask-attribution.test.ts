@@ -99,6 +99,21 @@ describe("A112/A117 table region-mask attribution tool", () => {
     expect(interiorRes.ok).toBe(false);
     expect(interiorRes.unassignedCount).toBe(1);
     expect(interiorRes.unassignedSamples).toEqual([{ x: 30, y: 90 }]);
+
+    // Just outside fractional firstCell.x1 = (12 + 88.8 - 8) * 1.25 = 116.0 (or 116.25 for width 89): (117, 177) MUST fail (a5.4).
+    const outsideCellValues = makeValues(goodPts.length);
+    outsideCellValues.v138.rects.firstCell = { x: 12, y: 313, width: 89, height: 46.5 }; // x1 = 116.25
+    const outsideCellPts: Array<[number, number]> = [
+      [117, 177], [60, 236], [116, 527],
+      [25, 531], [200, 533], [403, 535],
+    ];
+    const outsideCellRes = mod.attributeTableCapture({
+      values: outsideCellValues,
+      diffPng: makeDiffPng(495, 546, outsideCellPts),
+    });
+    expect(outsideCellRes.ok).toBe(false);
+    expect(outsideCellRes.unassignedCount).toBe(1);
+    expect(outsideCellRes.unassignedSamples).toEqual([{ x: 117, y: 177 }]);
   });
 
   it("attributes j3datatable w412-dpr1.25-s2 sticky Order header + exact switchTrack bounds and rejects unrelated toolbar or body pixels", async () => {
@@ -164,5 +179,17 @@ describe("A112/A117 table region-mask attribution tool", () => {
     });
     expect(bodyRes.ok).toBe(false);
     expect(bodyRes.unassignedCount).toBe(1);
+
+    // Just outside fractional switchTrack.x0 = (30 - 24) * 1.25 = 7.5 (allowed >= 6.5): (6, 15) MUST fail while (7, 15) passes (a5.4).
+    const fractionalSwitchValues = baseValues(4);
+    fractionalSwitchValues.v138.rects.switchTrack = { x: 30, y: 358, width: 30, height: 16 }; // x0 = 7.5
+    const outsideSwitchPts: Array<[number, number]> = [[6, 15], [42, 24], [21, 63], [106, 87]];
+    const outsideSwitchRes = mod.attributeTableCapture({
+      values: fractionalSwitchValues,
+      diffPng: makeDiffPng(458, 306, outsideSwitchPts),
+    });
+    expect(outsideSwitchRes.ok).toBe(false);
+    expect(outsideSwitchRes.unassignedCount).toBe(1);
+    expect(outsideSwitchRes.unassignedSamples).toEqual([{ x: 6, y: 15 }]);
   });
 });
