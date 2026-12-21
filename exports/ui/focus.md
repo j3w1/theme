@@ -65,6 +65,8 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3CommandPalette | The body scroll area viewport, when the modal is shorter than its content (tabindex 0) | J3ScrollArea's ring |
 | J3CommandPalette | The results scroll area viewport, when results overflow (tabindex 0) | J3ScrollArea's ring |
 | J3Tabs | The tablist's one tab stop: the selected tab, else the first enabled tab | 1 px solid v5 focus red, 3 px inside its edge |
+| J3AppBar | The version stamp (tabindex 0, while shown inline) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3AppBar | The fallback More popover trigger (when the bar overflows with no inline menu) | J3Button's ring |
 | J3Badge | A toggle badge (when pressed is set) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Badge | The remove button (when removable) | J3Button's ring |
 | J3Chip | A toggle chip (when pressed is set) | 1 px solid v5 focus red, 2 px outside its edge |
@@ -89,6 +91,8 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3Stat | none | no focusable element of its own |
 | J3StatList | none | no focusable element of its own |
 | J3DescriptionList | none | no focusable element of its own |
+| J3Timeline | none | no focusable element of its own |
+| J3Board | Each enabled task button (and each enabled ←/→ move button on coarse pointers) | J3Button's ring |
 | J3Chart | The interactive chart surface (role slider) | 1 px solid v5 focus red, 2 px inside its edge |
 | J3Chart | The accessible data table region, when its content overflows (tabindex 0) | 1 px solid v5 focus red, 2 px inside its edge |
 | J3Chart | The View as table toggle button | J3Button's ring |

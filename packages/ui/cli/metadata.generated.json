@@ -11,6 +11,11 @@
   },
   "components": [
     {
+      "name": "J3AppBar",
+      "id": "j3appbar",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3Avatar",
       "id": "j3avatar",
       "import": "@j3w1/ui"
@@ -23,6 +28,11 @@
     {
       "name": "J3BarcodeLabel",
       "id": "j3barcodelabel",
+      "import": "@j3w1/ui"
+    },
+    {
+      "name": "J3Board",
+      "id": "j3board",
       "import": "@j3w1/ui"
     },
     {
@@ -318,6 +328,11 @@
     {
       "name": "J3Thumbnail",
       "id": "j3thumbnail",
+      "import": "@j3w1/ui"
+    },
+    {
+      "name": "J3Timeline",
+      "id": "j3timeline",
       "import": "@j3w1/ui"
     },
     {
@@ -1281,6 +1296,20 @@
     ]
   },
   "coreClasses": [
+    "j3-app-bar",
+    "j3-app-bar-brand",
+    "j3-app-bar-chrome",
+    "j3-app-bar-end",
+    "j3-app-bar-place",
+    "j3-app-bar-route",
+    "j3-app-bar-row",
+    "j3-app-bar-stamp-fallback",
+    "j3-app-bar-stamp-full",
+    "j3-app-bar-stamp-host",
+    "j3-app-bar-stamp-short",
+    "j3-app-bar-tabs",
+    "j3-app-bar-version",
+    "j3-app-bar-version-note",
     "j3-avatar",
     "j3-avatar--presence",
     "j3-avatar-image",
@@ -1300,6 +1329,23 @@
     "j3-barcode-label",
     "j3-barcode-label--src",
     "j3-barcode-meta",
+    "j3-board",
+    "j3-board-column",
+    "j3-board-column--target",
+    "j3-board-columns",
+    "j3-board-empty",
+    "j3-board-entry",
+    "j3-board-head",
+    "j3-board-hint",
+    "j3-board-move",
+    "j3-board-moves",
+    "j3-board-scroll",
+    "j3-board-task",
+    "j3-board-task-body",
+    "j3-board-task-id",
+    "j3-board-task-label",
+    "j3-board-title",
+    "j3-bottom-tabs",
     "j3-button",
     "j3-button--busy",
     "j3-button--danger",
@@ -1310,6 +1356,7 @@
     "j3-button-arc",
     "j3-button-group",
     "j3-button-label",
+    "j3-button-text",
     "j3-card",
     "j3-change-arrow",
     "j3-change-arrow--flat",
@@ -1957,6 +2004,19 @@
     "j3-time-scroll-fade",
     "j3-time-tick",
     "j3-time-val",
+    "j3-timeline",
+    "j3-timeline--day",
+    "j3-timeline--progress-nodes",
+    "j3-timeline--steps",
+    "j3-timeline-day-bar",
+    "j3-timeline-day-lane",
+    "j3-timeline-item",
+    "j3-timeline-item--current",
+    "j3-timeline-item--done",
+    "j3-timeline-item--pending",
+    "j3-timeline-label",
+    "j3-timeline-meta",
+    "j3-timeline-time",
     "j3-toggle-button",
     "j3-toggle-label",
     "j3-tooltip",

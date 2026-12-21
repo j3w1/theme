@@ -45,6 +45,7 @@
 @import "./components/j3pageheader.css";
 @import "./components/j3commandpalette.css";
 @import "./components/j3tabs.css";
+@import "./components/j3appbar.css";
 /* C3 components (C3 coordinator): each in its own @layer j3.components block. */
 @import "./components/j3badge.css";
 @import "./components/j3chip.css";
@@ -61,6 +62,8 @@
 @import "./components/j3stat.css";
 @import "./components/j3statlist.css";
 @import "./components/j3descriptionlist.css";
+@import "./components/j3timeline.css";
+@import "./components/j3board.css";
 @import "./components/j3chart.css";
 /* C5 components (C5 coordinator): each in its own @layer j3.components block. */
 @import "./components/j3platformmark.css";
