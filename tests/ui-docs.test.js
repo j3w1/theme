@@ -63,7 +63,7 @@ const names = [
   "J3Timeline", "J3Board",
   "J3Alert", "J3Banner", "J3Toast",
   "J3Chart",
-  "J3ListRow", "J3ActivityRow",
+  "J3List", "J3ListRow", "J3ActivityRow",
   "J3Sparkline",
   "J3StackBar", "J3Gauge", "J3Latency",
   "J3Table", "J3DataTable", "J3FilterBar",
@@ -161,6 +161,7 @@ const requiredTokens = {
     "--color-v5-header-separator", "--color-v5-hairline", "--v5-size-hair", "--v5-size-space-4", "--v5-size-space-8",
     "--v5-type-font-panel", "--v5-type-font-caption",
   ], // C3 row 15
+  J3List: ["--color-v5-text", "--color-v5-selected", "--color-v5-disabled-border", "--v5-state-disabled-opacity", "--v5-size-control-height", "--v5-size-gap", "--v5-size-space-4", "--v5-size-space-8", "--v5-size-space-12", "--v5-size-hair", "--v5-type-font-panel", "--v5-type-mono"], // C3 row 6
   J3ListRow: ["--color-v5-line", "--color-v5-text", "--color-v5-bright", "--color-v5-heading", "--color-v5-muted", "--color-v5-hover", "--color-v5-focus", "--color-v5-disabled-border", "--v5-state-disabled-opacity", "--v5-size-gap", "--v5-size-space-2", "--v5-size-space-4", "--v5-size-space-10", "--v5-size-hair", "--v5-type-font-ui", "--v5-type-font-caption", "--v5-type-leading-ui", "--v5-type-mono", "--v5-motion-motion-fast", "--v5-motion-motion-ease"], // C3 row 7
   J3ActivityRow: ["--color-v5-line", "--color-v5-text", "--color-v5-bright", "--color-v5-heading", "--color-v5-hover", "--color-v5-focus", "--color-v5-disabled-border", "--v5-state-disabled-opacity", "--v5-size-gap", "--v5-size-space-2", "--v5-size-space-4", "--v5-size-space-10", "--v5-size-hair", "--v5-type-font-ui", "--v5-type-font-caption", "--v5-type-leading-ui", "--v5-type-mono", "--v5-motion-motion-fast", "--v5-motion-motion-ease"], // C3 row 8
   J3Sparkline: [
@@ -360,7 +361,7 @@ test("the focus table covers every shipped component in it and only them", async
     "J3Timeline", "J3Board",
     "J3Alert", "J3Banner", "J3Toast",
     "J3Chart",
-    "J3ListRow", "J3ActivityRow",
+    "J3List", "J3ListRow", "J3ActivityRow",
     "J3Sparkline",
     "J3StackBar", "J3Gauge", "J3Latency",
     "J3Table", "J3DataTable", "J3FilterBar",
