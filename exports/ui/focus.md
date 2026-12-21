@@ -126,6 +126,13 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3ActivityRow | The row action overlay (when interactive, href, or activate is set) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3ActivityRow | The mobile actions toggle (coarse pointer, when actions slot is set) | J3Button's ring |
 | J3Sparkline | The interactive sparkline surface (role slider) | 1 px solid v5 focus red, 2 px inside its edge |
+| J3FxRate | none | no focusable element of its own |
+| J3FxConverter | The send amount input | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
+| J3FxConverter | The source currency selector trigger | 1 px solid v5 focus red, 2 px outside its edge |
+| J3FxConverter | The currency swap button | J3Button's ring |
+| J3FxConverter | The target currency selector trigger | 1 px solid v5 focus red, 2 px outside its edge |
+| J3FxConverter | The primary convert or refresh button | 1 px solid v5 focus red, 1 px outside its edge |
+| J3TimeRange | The group's one tab stop: the chosen period, else the first enabled period | 1 px solid v5 focus red, 1 px inside its edge |
 | J3PlatformMark | none | no focusable element of its own |
 | J3BarcodeLabel | none | no focusable element of its own |
 | J3Code | The active header tab (when tabs are provided) | 1 px solid v5 focus red, 3 px inside its edge |

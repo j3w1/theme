@@ -166,6 +166,16 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3FxConverter",
+      "id": "j3fxconverter",
+      "import": "@j3w1/ui"
+    },
+    {
+      "name": "J3FxRate",
+      "id": "j3fxrate",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3Grid",
       "id": "j3grid",
       "import": "@j3w1/ui"
@@ -398,6 +408,11 @@
     {
       "name": "J3TimePicker",
       "id": "j3timepicker",
+      "import": "@j3w1/ui"
+    },
+    {
+      "name": "J3TimeRange",
+      "id": "j3timerange",
       "import": "@j3w1/ui"
     },
     {
@@ -1742,6 +1757,42 @@
     "j3-fin-icon--neutral",
     "j3-fin-icon--out",
     "j3-fin-icon--warn",
+    "j3-fx-code",
+    "j3-fx-converter",
+    "j3-fx-dec",
+    "j3-fx-fresh",
+    "j3-fx-fresh--stale",
+    "j3-fx-head",
+    "j3-fx-mid",
+    "j3-fx-pair",
+    "j3-fx-pair-meta",
+    "j3-fx-quote",
+    "j3-fx-rate",
+    "j3-fx-rate--flash-down",
+    "j3-fx-rate--flash-up",
+    "j3-fx-side",
+    "j3-fx-spread",
+    "j3-fx-spread-val",
+    "j3-fx-sr",
+    "j3-fxc-amt",
+    "j3-fxc-amt-box",
+    "j3-fxc-amt-box--focused",
+    "j3-fxc-amt-cur",
+    "j3-fxc-amt-input",
+    "j3-fxc-amt-label",
+    "j3-fxc-amt-sym",
+    "j3-fxc-amt-top",
+    "j3-fxc-fee",
+    "j3-fxc-foot",
+    "j3-fxc-fresh",
+    "j3-fxc-fresh--stale",
+    "j3-fxc-rate-line",
+    "j3-fxc-result",
+    "j3-fxc-result-head",
+    "j3-fxc-result-val",
+    "j3-fxc-row",
+    "j3-fxc-swap",
+    "j3-fxc-swap-bar",
     "j3-grid",
     "j3-hbar",
     "j3-hbar-name",
@@ -2255,6 +2306,7 @@
     "j3-time-picker-label",
     "j3-time-picker-trigger",
     "j3-time-pop",
+    "j3-time-range",
     "j3-time-range-row",
     "j3-time-scroll-fade",
     "j3-time-tick",

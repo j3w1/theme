@@ -62,6 +62,7 @@ import {
   sparklineMetadata,
 } from "../../packages/ui/src/metadata/charts.ts";
 import { activityRowMetadata, listRowMetadata } from "../../packages/ui/src/metadata/lists.ts";
+import { fxConverterMetadata, fxRateMetadata, timeRangeMetadata } from "../../packages/ui/src/metadata/markets.ts";
 // C5 components: metadata imports (C5 coordinator).
 import { platformMarkMetadata } from "../../packages/ui/src/metadata/marks.ts";
 import { barcodeMetadata } from "../../packages/ui/src/metadata/barcode.ts";
@@ -452,6 +453,21 @@ const records = [
     name: "J3Sparkline", ...sparklineMetadata,
     keyboard: "The sparkline surface (role slider) is one tab stop. ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End step across samples with polite aria-live readouts, Enter or Space emits select, and Escape cancels an active drag or cursor. Keyboard focus draws a 1 px solid v5 focus ring 2 px inside its edge (Highlight under forced colours), never after a mouse press.",
     accessibility: "Compact inline trend chart delegating to J3Chart in compact mode (170 px max width, 44 px plot height) for line or bar sparklines with warm approved v5 series roles (optional color prop and item overrides restricted to approved v5 role keys; arbitrary CSS colours ignored), single-point resting markers, overflow-safe negative/non-finite handling, forced-colors legibility, and state delegation to J3Skeleton (loading), J3ErrorState (error with Retry forwarding retry), and J3EmptyState (empty). Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3FxRate", ...fxRateMetadata,
+    keyboard: "Live, stale, loading and empty quotes add no tab stop. In the error state, the Retry button delegates to J3ErrorState and draws J3Button's focus ring on keyboard focus only.",
+    accessibility: "Renders a currency-pair quote card on v5 canvas with a 1 px v5 control frame, overlapping fixed-pixel J3CurrencyCoin marks (24 px), tabular exchange-rate figures following comma thousands and dot decimals (never spaces in thousands) with 0.72 em fractional digits mixed 75 % into canvas, an optional directional change pill built on J3Status (unsigned percentage plus arrow), an optional inline 84 x 26 px mini sparkline (ignoring sparse holes and non-finite entries), and a bid/ask spread row in basis points over a 1 px v5 hairline. Quotes older than 15 minutes (or stale true) switch to the v5 gold stale warning with a decorative warning glyph; rate updates announce politely via an aria-live region and flash 14 % money-in or money-out over v5 raised for 600 ms unless reduced motion is active. Non-finite rates or empty true show the centred finance empty state; loading delegates to J3Skeleton and error delegates to J3ErrorState forwarding retry. Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3FxConverter", ...fxConverterMetadata,
+    keyboard: "Tab moves in source order across the send amount input (whose 1 px box border turns v5 focus red on any focus with no outline), the source currency J3Select trigger (2 px focus ring), the tertiary currency swap J3Button (J3Button's 2 px focus ring), the target currency J3Select trigger (2 px focus ring), and the primary convert or refresh J3Button (1 px focus ring). Enter or Space activates the swap button, currency selectors, or conversion action; Escape closes an open currency selector.",
+    accessibility: "Interactive currency converter card on v5 canvas with a 1 px v5 control frame, container-type inline-size, and live comma-grouped numeric input parsing that clamps negative, non-finite, and overflow values safely to 0 without leaking NaN or Infinity. The source currency selector sits inside the amount box at 82 px width with its label visually hidden while keeping its full accessible name; the swap button carries a dynamic aria-label naming both currencies and exchanges source and target in place. Shows the live 4-decimal pair rate (resolving direct or positive finite inverse rates from rates), quote freshness with v5 gold stale warning past 15 minutes, recipient output with fixed-pixel J3CurrencyCoin and card-size J3Money, desk fee breakdown, and a primary Lock & convert (or Refresh quote when stale) button disabled when the amount is 0. Loading delegates to J3Skeleton and error delegates to J3ErrorState forwarding retry. Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3TimeRange", ...timeRangeMetadata,
+    keyboard: "The group is one tab stop: the chosen period, else the first enabled period. ArrowLeft, ArrowRight, ArrowUp and ArrowDown move selection and focus together, wrapping at either end; Home and End choose the first and last enabled period. Disabled periods and disabled groups are skipped. Keyboard focus draws a 1 px solid v5 focus ring 1 px inside the period segment, never after a mouse press.",
+    accessibility: "Compact segmented time-period radio group delegating to J3Segmented with standard finance defaults (1D, 7D, 1M, 3M, 6M, YTD, 1Y, All, Custom) or custom string, number, and option objects (supporting per-option disabled state and skipping sparse holes). Choosing Custom emits both update:modelValue and custom. Chosen period hover uses color.v5.on-hover and chosen press uses color.v5.on-press on both the sliding thumb and pre-thumb fallback, with forced-colors Highlight/HighlightText overrides beating hover, active, and selected states. Wraps into balanced rows on narrow widths and scrolls sideways on coarse pointers. Selection follows the provider and defaults to off for chrome.",
   },
   // C5 components (C5 coordinator).
   {

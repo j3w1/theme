@@ -1,0 +1,88 @@
+/* J3TimeRange (C3 row 46, Finance > Markets): segmented time-period chooser delegating to J3Segmented.
+   Slice ruling (D-062): chosen item under the pointer uses v5 on-hover and pressed uses v5 on-press
+   on both the sliding thumb and pre-thumb fallback, with forced-colors high-contrast legibility beating hover,
+   active, and selected states. */
+@layer j3.components {
+  .j3-time-range {
+    border-color: var(--color-v5-structure);
+    background-color: var(--color-v5-canvas);
+    color: var(--color-v5-text);
+    height: var(--v5-size-control-height);
+    min-height: var(--v5-size-control-height);
+    font: 400 var(--v5-type-font-panel) / calc(1.384615rem * 0.8125) var(--v5-type-mono);
+  }
+  .j3-time-range.j3-segmented--wrapped {
+    height: auto;
+  }
+  .j3-time-range > .j3-segmented-thumb {
+    background: var(--color-v5-select);
+  }
+  .j3-time-range.j3-segmented--ready > .j3-segmented-thumb {
+    transition:
+      transform var(--v5-motion-regular) var(--v5-motion-motion-ease),
+      width var(--v5-motion-regular) var(--v5-motion-motion-ease),
+      height var(--v5-motion-regular) var(--v5-motion-motion-ease);
+  }
+  .j3-time-range > .j3-segmented-option {
+    padding: 0 var(--v5-size-space-8);
+    color: var(--color-v5-muted);
+    font-size: var(--v5-type-font-ui);
+  }
+  .j3-time-range > .j3-segmented-option[aria-checked="true"] {
+    color: var(--color-v5-heading);
+    font-weight: 700;
+  }
+  .j3-time-range:not(.j3-segmented--thumb) > .j3-segmented-option[aria-checked="true"] {
+    background: var(--color-v5-select);
+  }
+  .j3-time-range:has(> [aria-checked="true"]:active:not(:disabled)) > .j3-segmented-thumb,
+  .j3-time-range:not(.j3-segmented--thumb) > .j3-segmented-option[aria-checked="true"]:active:not(:disabled) {
+    background: var(--color-v5-on-press);
+  }
+  @media (hover: hover) {
+    .j3-time-range > .j3-segmented-option[aria-checked="false"]:hover:not(:disabled) {
+      background: var(--color-v5-selected);
+      color: var(--color-v5-bright);
+    }
+    .j3-time-range > .j3-segmented-option[aria-checked="false"]:active:not(:disabled) {
+      background: var(--color-v5-select);
+    }
+    .j3-time-range:has(> [aria-checked="true"]:hover:not(:disabled)) > .j3-segmented-thumb,
+    .j3-time-range:not(.j3-segmented--thumb) > .j3-segmented-option[aria-checked="true"]:hover:not(:disabled) {
+      background: var(--color-v5-on-hover);
+    }
+    .j3-time-range:has(> [aria-checked="true"]:active:not(:disabled)) > .j3-segmented-thumb,
+    .j3-time-range:not(.j3-segmented--thumb) > .j3-segmented-option[aria-checked="true"]:active:not(:disabled) {
+      background: var(--color-v5-on-press);
+    }
+  }
+  .j3-time-range > .j3-segmented-option:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: -1px;
+  }
+  .j3-time-range > .j3-segmented-option:disabled {
+    opacity: var(--v5-state-disabled-opacity);
+  }
+  @media (forced-colors: active) {
+    .j3-time-range > .j3-segmented-option:focus-visible {
+      outline-color: Highlight;
+    }
+    .j3-time-range > .j3-segmented-thumb,
+    .j3-time-range:has(> [aria-checked="true"]:hover:not(:disabled)) > .j3-segmented-thumb,
+    .j3-time-range:has(> [aria-checked="true"]:active:not(:disabled)) > .j3-segmented-thumb,
+    .j3-time-range:not(.j3-segmented--thumb) > .j3-segmented-option[aria-checked="true"],
+    .j3-time-range:not(.j3-segmented--thumb) > .j3-segmented-option[aria-checked="true"]:hover:not(:disabled),
+    .j3-time-range:not(.j3-segmented--thumb) > .j3-segmented-option[aria-checked="true"]:active:not(:disabled) {
+      forced-color-adjust: none;
+      background: Highlight !important;
+    }
+    .j3-time-range > .j3-segmented-option[aria-checked="true"] {
+      forced-color-adjust: none;
+      color: HighlightText !important;
+    }
+    .j3-time-range:has(> [aria-checked="true"]:focus-visible) > .j3-segmented-thumb {
+      box-sizing: border-box;
+      border: 2px solid Canvas;
+    }
+  }
+}

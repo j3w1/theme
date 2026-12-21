@@ -317,6 +317,17 @@ export const focusRings = {
   J3Sparkline: [
     { part: "The interactive sparkline surface (role slider)", selector: "svg.j3-point", ring: { offset: -2 } },
   ],
+  J3FxRate: [],
+  J3FxConverter: [
+    { part: "The send amount input", selector: "input.j3-fxc-amt-input", ring: { frame: ".j3-fxc-amt-box" } },
+    { part: "The source currency selector trigger", selector: ".j3-fxc-amt-cur .j3-select-trigger", ring: { offset: 2 } },
+    { part: "The currency swap button", selector: "button.j3-fxc-swap", ring: "J3Button" },
+    { part: "The target currency selector trigger", selector: ".j3-fxc-to-cur .j3-select-trigger", ring: { offset: 2 } },
+    { part: "The primary convert or refresh button", selector: "button.j3-fxc-submit", ring: { offset: 1 } },
+  ],
+  J3TimeRange: [
+    { part: "The group's one tab stop: the chosen period, else the first enabled period", selector: 'button.j3-segmented-option[tabindex="0"]', ring: { offset: -1 } },
+  ],
   // C5 components (C5 coordinator).
   J3PlatformMark: [],
   J3BarcodeLabel: [],

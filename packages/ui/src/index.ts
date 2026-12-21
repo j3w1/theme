@@ -93,6 +93,9 @@ import J3Chart from "./components/J3Chart.vue";
 import J3ListRow from "./components/J3ListRow.vue";
 import J3ActivityRow from "./components/J3ActivityRow.vue";
 import J3Sparkline from "./components/J3Sparkline.vue";
+import J3FxRate from "./components/J3FxRate.vue";
+import J3FxConverter from "./components/J3FxConverter.vue";
+import J3TimeRange from "./components/J3TimeRange.vue";
 // C5 components: imports (C5 coordinator).
 import J3PlatformMark from "./components/J3PlatformMark.vue";
 import { ensureBrandRenderer, installAppMarksStore, registerMarks } from "./icons/brands";
@@ -270,6 +273,26 @@ export type {
   J3SparklineSlots,
   J3SparklineType,
 } from "./components/J3Sparkline.vue";
+export { J3FxRate };
+export type {
+  J3FxRateEvents,
+  J3FxRateProps,
+  J3FxRateSelectPayload,
+  J3FxRateSlots,
+} from "./components/J3FxRate.vue";
+export { J3FxConverter };
+export type {
+  J3FxConverterEvents,
+  J3FxConverterProps,
+  J3FxConverterSlots,
+  J3FxConvertPayload,
+} from "./components/J3FxConverter.vue";
+export { J3TimeRange };
+export type {
+  J3TimeRangeEvents,
+  J3TimeRangeProps,
+  J3TimeRangeSlots,
+} from "./components/J3TimeRange.vue";
 // C5 components: one export statement each, with its types (C5 coordinator).
 export { J3PlatformMark, registerMarks };
 export type { J3MarkInput, J3PlatformMarkProps } from "./components/J3PlatformMark.vue";
@@ -446,6 +469,9 @@ export const components: {
   readonly J3ListRow: typeof J3ListRow;
   readonly J3ActivityRow: typeof J3ActivityRow;
   readonly J3Sparkline: typeof J3Sparkline;
+  readonly J3FxRate: typeof J3FxRate;
+  readonly J3FxConverter: typeof J3FxConverter;
+  readonly J3TimeRange: typeof J3TimeRange;
   // C5 components (C5 coordinator).
   readonly J3PlatformMark: typeof J3PlatformMark;
   readonly J3BarcodeLabel: typeof J3BarcodeLabel;
@@ -537,6 +563,9 @@ export const components: {
   J3ListRow,
   J3ActivityRow,
   J3Sparkline,
+  J3FxRate,
+  J3FxConverter,
+  J3TimeRange,
   // C5 components (C5 coordinator).
   J3PlatformMark,
   J3BarcodeLabel,
@@ -653,6 +682,9 @@ declare module "vue" {
     J3ListRow: typeof J3ListRow;
     J3ActivityRow: typeof J3ActivityRow;
     J3Sparkline: typeof J3Sparkline;
+    J3FxRate: typeof J3FxRate;
+    J3FxConverter: typeof J3FxConverter;
+    J3TimeRange: typeof J3TimeRange;
     // C5 components (C5 coordinator).
     J3PlatformMark: typeof J3PlatformMark;
     J3BarcodeLabel: typeof J3BarcodeLabel;

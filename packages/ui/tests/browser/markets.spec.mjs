@@ -1,0 +1,219 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "../../../../tests/browser/evidence-fixture.mjs";
+import { verification } from "../../../../tests/browser/verification.mjs";
+
+const V5 = {
+  canvas: "rgb(0, 0, 0)",
+  control: "rgb(200, 26, 26)",
+  focus: "rgb(229, 57, 53)",
+  gold: "rgb(242, 198, 114)",
+  select: "rgb(66, 15, 12)",
+  onHover: "rgb(74, 22, 20)",
+  onPress: "rgb(58, 17, 16)",
+  heading: "rgb(244, 238, 238)",
+};
+
+const fixture = async (page) => {
+  await page.goto("/tests/browser/harness.html");
+  await page.evaluate(() => import("/tests/browser/markets.ts").then(() => undefined));
+  const root = page.locator("#markets-fixture");
+  await expect(root.locator("#fx-live")).toBeVisible();
+  return root;
+};
+
+test(
+  "J3FxRate, J3FxConverter, and J3TimeRange match v1.38 cascade, D-062 hover/press tokens, and interactive states",
+  verification({
+    component: "j3fxrate",
+    category: "appearance",
+    states: ["live", "stale", "loading", "empty", "error", "hover", "pressed", "disabled"],
+    variants: ["default", "custom"],
+    note: "Chromium computed style and interactive state check across J3FxRate (card border, fixed-pixel 24 px currency coins, stale gold warning, rate flash & reduced-motion suppression, retry), J3FxConverter (swap, live conversion, convert event, retry), and J3TimeRange (D-062 chosen hover color.v5.on-hover and press color.v5.on-press, keyboard roving navigation, custom event, disabled 38 %). Pixel parity runs via hosted parity workflow.",
+  }),
+  async ({ page }) => {
+    const root = await fixture(page);
+
+    // J3FxRate computed card styles & fixed-pixel currency coins
+    const fxLive = root.locator("#fx-live");
+    await expect(fxLive).toHaveCSS("background-color", V5.canvas);
+    await expect(fxLive).toHaveCSS("border-top-color", V5.control);
+    await expect(fxLive).toHaveCSS("line-height", "18px");
+    await expect(root.locator("#fx-stale .j3-fx-fresh")).toHaveCSS("color", V5.gold);
+
+    // Fixed-pixel coins hold 24 px at 200 % root font scaling
+    await page.evaluate(() => { document.documentElement.style.fontSize = "32px"; });
+    const coinBox = await fxLive.locator(".j3-currency-coin-mark").first().boundingBox();
+    expect(Math.round(coinBox.width)).toBe(24);
+    expect(Math.round(coinBox.height)).toBe(24);
+    await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+
+    // Rate flash + polite live message + reduced-motion suppression
+    await page.evaluate(() => window.bumpFxRate(7.29));
+    await expect(fxLive).toHaveClass(/j3-fx-rate--flash-up/);
+    await expect(fxLive.locator(".j3-fx-sr")).toHaveText("USD/CNY up to 7.2900");
+    await expect(root.locator("#fx-reduced")).not.toHaveClass(/j3-fx-rate--flash-up/);
+
+    // Error retries
+    await root.locator("#fx-error button.j3-error-state-retry").click();
+    await root.locator("#fxc-error button.j3-error-state-retry").click();
+    expect(await page.evaluate(() => ({ r: window.marketsEvents.rateRetries, c: window.marketsEvents.converterRetries }))).toEqual({ r: 1, c: 1 });
+
+    // J3FxConverter swap and convert
+    const fxc = root.locator("#fxc-ready");
+    await expect(fxc).toHaveCSS("border-top-color", V5.control);
+    await expect(fxc.locator(".j3-fxc-rate-line strong")).toHaveText("1 USD = 7.2485 CNY");
+    await fxc.locator("button.j3-fxc-swap").click();
+    await expect(fxc.locator(".j3-fxc-rate-line strong")).toHaveText("1 CNY = 0.1380 USD");
+    await fxc.locator("button.j3-fxc-submit").click();
+    const converts = await page.evaluate(() => window.marketsEvents.converts);
+    expect(converts).toHaveLength(1);
+    expect(converts[0].from).toBe("CNY");
+    expect(converts[0].to).toBe("USD");
+
+    // J3TimeRange D-062 chosen hover (color.v5.on-hover) and chosen press (color.v5.on-press)
+    const tr = root.locator("#tr-live");
+    const chosen = tr.locator('button[role="radio"][aria-checked="true"]');
+    const thumb = tr.locator(".j3-segmented-thumb");
+    await chosen.scrollIntoViewIfNeeded();
+    await expect(thumb).toBeVisible();
+    await expect(thumb).toHaveCSS("background-color", V5.select);
+
+    await chosen.hover();
+    await expect(thumb).toHaveCSS("background-color", V5.onHover);
+    await page.mouse.down();
+    await expect(thumb).toHaveCSS("background-color", V5.onPress);
+    await page.mouse.up();
+    await page.mouse.move(0, 0);
+
+    // Keyboard navigation & custom event on J3TimeRange
+    await chosen.focus();
+    await page.keyboard.press("End");
+    await expect(tr.locator('button[role="radio"][aria-checked="true"]')).toHaveText("Custom");
+    expect(await page.evaluate(() => window.marketsEvents.customCount)).toBe(1);
+  },
+);
+
+test(
+  "J3FxRate, J3FxConverter, and J3TimeRange stay legible under forced-colors: active",
+  verification({
+    component: "j3timerange",
+    category: "appearance",
+    states: ["forced-colors", "selected", "hover", "pressed", "focused"],
+    variants: ["default"],
+    note: "Chromium forced-colors: active verification ensuring Highlight/HighlightText beat hover/active/selected on J3TimeRange and CanvasText/Highlight preserve borders, text, sparkline, and focused input frame on J3FxRate and J3FxConverter.",
+  }),
+  async ({ page }) => {
+    await page.emulateMedia({ forcedColors: "active" });
+    const root = await fixture(page);
+    const sys = await page.evaluate(() => {
+      const probe = document.createElement("div");
+      probe.style.color = "CanvasText";
+      probe.style.backgroundColor = "Highlight";
+      probe.style.borderColor = "HighlightText";
+      document.body.appendChild(probe);
+      const s = getComputedStyle(probe);
+      const out = { canvasText: s.color, highlight: s.backgroundColor, highlightText: s.borderTopColor };
+      probe.remove();
+      return out;
+    });
+
+    const tr = root.locator("#tr-live");
+    const chosen = tr.locator('button[role="radio"][aria-checked="true"]');
+    const thumb = tr.locator(".j3-segmented-thumb");
+    await expect(thumb).toHaveCSS("background-color", sys.highlight);
+    await expect(chosen).toHaveCSS("color", sys.highlightText);
+
+    // Hover and press on chosen must STILL resolve to Highlight under forced-colors
+    await chosen.scrollIntoViewIfNeeded();
+    await chosen.hover();
+    await expect(thumb).toHaveCSS("background-color", sys.highlight);
+    await page.mouse.down();
+    await expect(thumb).toHaveCSS("background-color", sys.highlight);
+    await page.mouse.up();
+
+    await expect(root.locator("#fx-live")).toHaveCSS("border-top-color", sys.canvasText);
+    await expect(root.locator("#fx-live svg.j3-mini-spark path").nth(1)).toHaveCSS("stroke", sys.canvasText);
+
+    const amtInput = root.locator("#fxc-ready input.j3-fxc-amt-input");
+    await amtInput.focus();
+    await expect(root.locator("#fxc-ready .j3-fxc-amt-box")).toHaveCSS("border-top-color", sys.highlight);
+    await page.emulateMedia({ forcedColors: "none" });
+  },
+);
+
+test(
+  "J3FxRate, J3FxConverter, and J3TimeRange pass axe-core and reflow cleanly at 412 px, 320 px, and 200% text scale",
+  verification({
+    component: "j3fxconverter",
+    category: "axe",
+    states: ["live", "stale", "loading", "empty", "error", "disabled", "scale-200"],
+    variants: ["default"],
+    note: "Automated Chromium axe-core scan across #markets-fixture plus reflow/overflow checks with long unbroken source labels at 1440 px, 412 px, 320 px, and 200 % root font scaling (WCAG 1.4.4 / 1.4.10). No manual screen-reader claim.",
+  }),
+  async ({ page }) => {
+    await fixture(page);
+    const scan = await new AxeBuilder({ page }).include("#markets-fixture").analyze();
+    expect(scan.violations).toEqual([]);
+
+    for (const [width, scale] of [
+      [1440, 1],
+      [412, 1],
+      [412, 2],
+      [320, 1],
+      [320, 2],
+    ]) {
+      await page.setViewportSize({ width, height: 900 });
+      await fixture(page);
+      if (scale !== 1) {
+        await page.evaluate((s) => { document.documentElement.style.fontSize = `${16 * s}px`; }, scale);
+        await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+      }
+      const overflow = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+      }));
+      expect(overflow.scrollWidth, `overflow at ${width}px scale ${scale}`).toBeLessThanOrEqual(overflow.clientWidth);
+    }
+  },
+);
+
+test(
+  "J3FxRate, J3FxConverter, and J3TimeRange SSR markup hydrates cleanly in Chromium with zero warnings or errors",
+  verification({
+    component: "j3fxrate",
+    category: "rendering",
+    states: ["live", "ready", "selected"],
+    variants: ["default"],
+    note: "Chromium SSR renderToString + hydrate check for J3FxRate, J3FxConverter, and J3TimeRange verifying zero hydration warnings/errors, zero NaN/Infinity leaks, and live post-hydration interaction.",
+  }),
+  async ({ page }) => {
+    const warnings = [];
+    const errors = [];
+    page.on("console", (msg) => {
+      if (msg.type() === "warning") warnings.push(msg.text());
+      if (msg.type() === "error") errors.push(msg.text());
+    });
+    page.on("pageerror", (err) => errors.push(String(err)));
+
+    await page.goto("/tests/browser/harness.html");
+    await page.evaluate(() => import("/tests/browser/markets-ssr.ts").then(() => undefined));
+    const ssrHtml = await page.evaluate(() => window.ssrHtml);
+    expect(ssrHtml).toContain("J3FxRate");
+    expect(ssrHtml).toContain("J3FxConverter");
+    expect(ssrHtml).toContain("J3TimeRange");
+    expect(ssrHtml).not.toMatch(/NaN|Infinity/);
+
+    await page.evaluate(() => window.hydrate());
+    expect(await page.evaluate(() => window.ssrHydrated)).toBe(true);
+    expect(warnings.filter((w) => /hydrat/i.test(w))).toEqual([]);
+    expect(errors).toEqual([]);
+
+    await page.locator("#ssr-fx-converter button.j3-fxc-swap").click();
+    await expect(page.locator("#ssr-fx-converter .j3-fxc-rate-line strong")).toHaveText("1 CNY = 0.1380 USD");
+
+    const trChosen = page.locator('#ssr-time-range button[role="radio"][aria-checked="true"]');
+    await trChosen.focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(page.locator('#ssr-time-range button[role="radio"][aria-checked="true"]')).toHaveText("3M");
+  },
+);

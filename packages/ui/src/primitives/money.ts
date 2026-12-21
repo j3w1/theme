@@ -41,6 +41,42 @@ export function numberText(value: unknown, digits?: number): string {
   return nf.format(value || 0).replace(/^-(?=0(?:\.0+)?$)/, "").replace(/^-/, "−");
 }
 
+/** Keep the insertion point next to the same digit as commas appear and disappear during live amount editing. */
+export function groupDraft(input: HTMLInputElement, decimal = false): string {
+  const old = input.value;
+  let pos = input.selectionStart ?? old.length;
+  if (input.dataset.erase === "back" && old[pos - 1] && input.dataset.before?.[pos] === ",") {
+    input.value = old.slice(0, pos - 1) + old.slice(pos);
+    pos--;
+  }
+  const raw = input.value.replaceAll(",", "").replace(/^-/, "−");
+  if (!/^−?\d*(?:\.\d*)?$/.test(raw)) return input.value;
+  const offset = input.value.slice(0, pos).replaceAll(",", "").length;
+  const [intPart = "", fracPart] = raw.split(".");
+  const grouped = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ",") + (decimal && fracPart !== undefined ? `.${fracPart.slice(0, 2)}` : "");
+  input.value = grouped;
+  let i = 0;
+  let n = 0;
+  while (i < grouped.length && n < offset) {
+    if (grouped[i++] !== ",") n++;
+  }
+  try {
+    input.setSelectionRange(i, i);
+  } catch {
+    // Ignore selection errors on unsupported input types in non-DOM test shims.
+  }
+  return grouped;
+}
+
+/** Remember the pre-edit value and backspace direction so groupDraft skips over inserted thousands commas cleanly. */
+export function rememberEdit(e: Event): void {
+  const target = e.target as HTMLInputElement | null;
+  if (!target) return;
+  const ie = e as InputEvent;
+  target.dataset.before = target.value;
+  target.dataset.erase = ie.inputType === "deleteContentBackward" && target.selectionStart === target.selectionEnd ? "back" : "";
+}
+
 export type J3MoneyRole = "in" | "out" | "neutral" | "note";
 
 export function movement(amount: number, kind?: string, disabled = false): J3MoneyRole {
