@@ -249,6 +249,16 @@ export const focusRings = {
   J3Card: [
     { part: "The link card (href)", selector: "a.j3-card", ring: { offset: 2 } },
   ],
+  // While closed J3Dialog and J3Drawer add no page tab stop; when open the header Close button is a tertiary J3Button
+  // (2 px ring) and an overflowing body draws J3ScrollArea's -3 px ring.
+  J3Dialog: [
+    { part: "The close button (when open)", selector: "button.j3-dialog-close", ring: "J3Button" },
+    { part: "The body scroll area viewport, when the content scrolls (tabindex 0)", selector: ".j3-dialog-body > .j3-scroll-area-viewport", ring: "J3ScrollArea" },
+  ],
+  J3Drawer: [
+    { part: "The close button (when open)", selector: "button.j3-dialog-close", ring: "J3Button" },
+    { part: "The body scroll area viewport, when the content scrolls (tabindex 0)", selector: ".j3-dialog-body > .j3-scroll-area-viewport", ring: "J3ScrollArea" },
+  ],
   J3HoverCard: [],
   // C3 components (C3 coordinator).
   J3Badge: [
