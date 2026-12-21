@@ -87,7 +87,7 @@ export const balanceHeroMetadata = {
   methods: {},
 } satisfies ComponentMetadata<J3BalanceHeroProps, J3BalanceHeroSlots, J3BalanceHeroEvents>;
 
-export const DEFAULT_AMOUNT_CURRENCIES: readonly string[] = Object.freeze(["USD", "CNY", "PEN", "EUR", "GBP"]);
+export const DEFAULT_AMOUNT_CURRENCIES: readonly string[] = /* @__PURE__ */ Object.freeze(["USD", "CNY", "PEN", "EUR", "GBP"]);
 
 export interface J3AmountFieldProps {
   /** Numeric amount in major currency units, for v-model. */
@@ -196,11 +196,11 @@ export interface J3QuickActionItem {
   disabled?: boolean;
 }
 
-export const DEFAULT_QUICK_ACTIONS: readonly J3QuickActionItem[] = Object.freeze([
-  Object.freeze({ id: "add", label: "Add", icon: "add", tone: "in" as const }),
-  Object.freeze({ id: "send", label: "Send", icon: "send", tone: "out" as const }),
-  Object.freeze({ id: "convert", label: "Convert", icon: "exchange", tone: "neutral" as const }),
-  Object.freeze({ id: "request", label: "Request", icon: "request", tone: "in" as const }),
+export const DEFAULT_QUICK_ACTIONS: readonly J3QuickActionItem[] = /* @__PURE__ */ Object.freeze([
+  /* @__PURE__ */ Object.freeze({ id: "add", label: "Add", icon: "add", tone: "in" as const }),
+  /* @__PURE__ */ Object.freeze({ id: "send", label: "Send", icon: "send", tone: "out" as const }),
+  /* @__PURE__ */ Object.freeze({ id: "convert", label: "Convert", icon: "exchange", tone: "neutral" as const }),
+  /* @__PURE__ */ Object.freeze({ id: "request", label: "Request", icon: "request", tone: "in" as const }),
 ]);
 
 export interface J3QuickActionsProps {
