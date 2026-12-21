@@ -2,6 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
 import { useSelectable } from "../config";
 import {
+  documentCardDefaults,
   documentGalleryDefaults,
   type J3DocumentCardView,
   type J3DocumentGalleryEvents,
@@ -62,16 +63,28 @@ watch(
   (next) => {
     if (Array.isArray(next)) sel.value = [...next];
   },
+  { deep: true },
 );
 
 const filtered = computed<readonly J3DocumentGalleryItem[]>(() => {
   return (props.items ?? []).filter((item) => {
-    if (typeFilter.value !== "All" && item.type !== typeFilter.value) return false;
-    if (statusFilter.value === "Matched" && item.status !== "ok") return false;
-    if (statusFilter.value === "Awaiting" && item.status !== "waiting" && item.status !== "warning") return false;
-    if (statusFilter.value === "Superseded" && !item.supersededBy) return false;
+    const effectiveType = item.type || documentCardDefaults.type;
+    const isSuperseded = Boolean(item.supersededBy);
+    const effectiveStatus = item.status || documentCardDefaults.status;
+    if (typeFilter.value !== "All" && effectiveType !== typeFilter.value) return false;
+    if (statusFilter.value === "Matched" && (isSuperseded || effectiveStatus !== "ok")) return false;
+    if (statusFilter.value === "Awaiting" && (isSuperseded || (effectiveStatus !== "waiting" && effectiveStatus !== "warning"))) {
+      return false;
+    }
+    if (statusFilter.value === "Superseded" && !isSuperseded) return false;
     if (query.value) {
-      const hay = [item.title, item.parties, item.type, item.account, item.statusLabel].filter(Boolean).join(" ");
+      const effectiveTitle = item.title || documentCardDefaults.title;
+      const effectiveStatusText = isSuperseded
+        ? `Superseded ${item.supersededBy}`
+        : (item.statusLabel || documentCardDefaults.statusLabel);
+      const hay = [effectiveTitle, item.parties, item.date, effectiveType, item.account, effectiveStatusText]
+        .filter(Boolean)
+        .join(" ");
       if (!matchesDocumentQuery(hay, query.value)) return false;
     }
     return true;
@@ -135,8 +148,13 @@ watch(
       scrollTarget = null;
     }
     const viewEl = node?.view;
-    if (!viewEl) return;
+    if (!viewEl) {
+      scrollTop.value = 0;
+      return;
+    }
     scrollTarget = viewEl;
+    scrollTop.value = viewEl.scrollTop;
+    if (viewEl.clientWidth > 0) width.value = viewEl.clientWidth;
     viewEl.addEventListener("scroll", onViewScroll, { passive: true });
     if (typeof ResizeObserver !== "undefined") {
       observer = new ResizeObserver(([entry]) => {
@@ -165,6 +183,14 @@ const totalRows = computed(() => Math.ceil(filtered.value.length / cols.value));
 const startRow = computed(() => Math.max(0, Math.floor(scrollTop.value / rowH.value) - 2));
 const endRow = computed(() => Math.min(totalRows.value, Math.ceil((scrollTop.value + safeHeight.value) / rowH.value) + 2));
 const totalHeight = computed(() => totalRows.value * rowH.value);
+
+watch([totalHeight, safeHeight], () => {
+  const maxScroll = Math.max(0, totalHeight.value - safeHeight.value);
+  if (scrollTop.value > maxScroll) {
+    scrollTop.value = maxScroll;
+    if (scrollTarget) scrollTarget.scrollTop = maxScroll;
+  }
+});
 
 const visibleSlice = computed(() => {
   const from = startRow.value * cols.value;
@@ -219,7 +245,7 @@ function onGridKeydown(event: KeyboardEvent): void {
     :data-j3-selectable="String(resolvedSelectable)"
     :selectable="resolvedSelectable"
   >
-    <J3Skeleton :lines="2" label="Loading" />
+    <J3Skeleton :lines="2" label="Loading" :selectable="resolvedSelectable" />
   </J3Card>
 
   <J3Card
@@ -233,6 +259,7 @@ function onGridKeydown(event: KeyboardEvent): void {
       title="Documents unavailable"
       :message="error"
       retry
+      :selectable="resolvedSelectable"
       @retry="emit('retry')"
     />
   </J3Card>
@@ -250,6 +277,7 @@ function onGridKeydown(event: KeyboardEvent): void {
         placeholder="Find documents"
         :model-value="query"
         :count="filtered.length"
+        :selectable="resolvedSelectable"
         @update:model-value="onSearchUpdate"
       />
       <J3Select
@@ -257,6 +285,7 @@ function onGridKeydown(event: KeyboardEvent): void {
         label="Type"
         :model-value="typeFilter"
         :options="TYPES"
+        :selectable="resolvedSelectable"
         @update:model-value="onTypeUpdate($event)"
       />
       <J3Select
@@ -264,12 +293,14 @@ function onGridKeydown(event: KeyboardEvent): void {
         label="Status"
         :model-value="statusFilter"
         :options="STATUSES"
+        :selectable="resolvedSelectable"
         @update:model-value="onStatusUpdate($event)"
       />
       <J3Segmented
         label="Gallery layout"
         :model-value="curView"
         :items="VIEWS"
+        :selectable="resolvedSelectable"
         @update:model-value="onViewUpdate"
       />
     </div>
@@ -280,11 +311,13 @@ function onGridKeydown(event: KeyboardEvent): void {
         class="j3-doc-gallery-compare"
         variant="secondary"
         :disabled="sel.length < 2"
+        :selectable="resolvedSelectable"
         @click="emit('bulk', { action: 'compare', ids: [...sel] })"
       >Compare selected</J3Button>
       <J3Button
         class="j3-doc-gallery-clear"
         variant="tertiary"
+        :selectable="resolvedSelectable"
         @click="clearSelection"
       >Clear</J3Button>
     </div>
@@ -339,6 +372,7 @@ function onGridKeydown(event: KeyboardEvent): void {
       <J3EmptyState
         title="No matching documents"
         message="Adjust the type or status filter, or clear your search."
+        :selectable="resolvedSelectable"
       />
     </div>
 

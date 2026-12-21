@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { mount } from "@vue/test-utils";
 import { createSSRApp, h } from "vue";
 import { renderToString } from "@vue/server-renderer";
@@ -249,5 +249,155 @@ describe("J3DocumentGallery", () => {
     expect(html).toContain("j3-doc-card");
     expect(html).toContain("j3-doc-gallery");
     expect(html).toContain("W12 · SWIFT transfer acknowledgment");
+  });
+
+  it("clears hold reveal on redacted/loading toggle, resets virtual scrollTop across loading/error, propagates selectable to all children, filters by displayed defaults/superseded override, tracks in-place selected mutations, and rejects backslash/C1 thumb URLs", async () => {
+    // a1.1: holding Space then toggling redacted or loading never leaves reveal stuck open.
+    const holdCard = mount(J3DocumentCard, {
+      props: { ...SAMPLE_ITEMS[0], redacted: true, thumb: "https://example.com/doc.png" },
+      global: { plugins: [UI] },
+    });
+    await holdCard.get("button.j3-doc-card-redact").trigger("keydown", { key: " " });
+    expect(holdCard.find(".j3-doc-card-img--blurred").exists()).toBe(false);
+    await holdCard.setProps({ redacted: false });
+    await holdCard.setProps({ redacted: true });
+    expect(holdCard.find(".j3-doc-card-img--blurred").exists()).toBe(true);
+
+    await holdCard.get("button.j3-doc-card-redact").trigger("keydown", { key: " " });
+    expect(holdCard.find(".j3-doc-card-img--blurred").exists()).toBe(false);
+    await holdCard.setProps({ loading: true });
+    await holdCard.setProps({ loading: false });
+    expect(holdCard.find(".j3-doc-card-img--blurred").exists()).toBe(true);
+
+    // Changing document id or thumb while holding also resets the reveal immediately.
+    await holdCard.get("button.j3-doc-card-redact").trigger("keydown", { key: " " });
+    expect(holdCard.find(".j3-doc-card-img--blurred").exists()).toBe(false);
+    await holdCard.setProps({ thumb: "https://example.com/doc2.png" });
+    expect(holdCard.find(".j3-doc-card-img--blurred").exists()).toBe(true);
+    holdCard.unmount();
+
+    // a1.7: backslash network-path and C1 control URLs are refused.
+    const badThumb = mount(J3DocumentCard, {
+      props: { ...SAMPLE_ITEMS[0], redacted: false, thumb: "/\\evil.example/doc.png" },
+      global: { plugins: [UI] },
+    });
+    expect(badThumb.find("img.j3-doc-card-img").exists()).toBe(false);
+    await badThumb.setProps({ thumb: "https://example.com/\u0085doc.png" });
+    expect(badThumb.find("img.j3-doc-card-img").exists()).toBe(false);
+    badThumb.unmount();
+
+    // a1.3: selectable="false" and selectable="all" propagate to every nested component in J3DocumentCard and J3DocumentGallery.
+    const nonSelCard = mount(J3DocumentCard, {
+      props: { ...SAMPLE_ITEMS[0], query: "SWIFT", selectable: false },
+      global: { plugins: [UI] },
+    });
+    for (const cmp of nonSelCard.findAll("[data-j3-selectable]")) {
+      expect(cmp.attributes("data-j3-selectable"), cmp.attributes("data-j3-cmp")).toBe("false");
+    }
+    await nonSelCard.setProps({ selectable: "all" });
+    for (const cmp of nonSelCard.findAll("[data-j3-selectable]")) {
+      expect(cmp.attributes("data-j3-selectable"), cmp.attributes("data-j3-cmp")).toBe("all");
+    }
+    nonSelCard.unmount();
+
+    const nonSelGal = mount(J3DocumentGallery, {
+      props: { items: SAMPLE_ITEMS.slice(0, 2), selected: ["doc-w12"], selectable: false },
+      global: { plugins: [UI] },
+    });
+    for (const cmp of nonSelGal.findAll("[data-j3-selectable]")) {
+      expect(cmp.attributes("data-j3-selectable"), cmp.attributes("data-j3-cmp")).toBe("false");
+    }
+    nonSelGal.unmount();
+
+    // a1.2: scrolling 500 items in list view then cycling loading/error resets virtual scrollTop to 0.
+    const many: J3DocumentGalleryItem[] = Array.from({ length: 500 }, (_, i) => ({
+      id: `doc-${i + 1}`,
+      type: "PDF",
+      title: `Document ${i + 1}`,
+      amount: 100 + i,
+      currency: "USD",
+      status: "ok",
+    }));
+    const virtWrap = mount(J3DocumentGallery, {
+      props: { items: many, view: "list", height: 320 },
+      global: { plugins: [UI] },
+    });
+    const viewport = virtWrap.get(".j3-doc-gallery-scroll .j3-scroll-area-viewport").element as HTMLElement;
+    viewport.scrollTop = 12000;
+    viewport.dispatchEvent(new Event("scroll"));
+    await virtWrap.vm.$nextTick();
+    expect(virtWrap.get(".j3-doc-gallery-window").attributes("style")).not.toContain("translateY(0px)");
+
+    await virtWrap.setProps({ loading: true });
+    await virtWrap.setProps({ loading: false });
+    await virtWrap.vm.$nextTick();
+    expect(virtWrap.get(".j3-doc-gallery-window").attributes("style")).toContain("translateY(0px)");
+    expect(virtWrap.find(".j3-doc-card-title").text()).toBe("Document 1");
+
+    // Shrinking the dataset from 500 to 2 while scrolled to 12000 px clamps scrollTop so both cards render.
+    const viewport2 = virtWrap.get(".j3-doc-gallery-scroll .j3-scroll-area-viewport").element as HTMLElement;
+    viewport2.scrollTop = 12000;
+    viewport2.dispatchEvent(new Event("scroll"));
+    await virtWrap.vm.$nextTick();
+    await virtWrap.setProps({ items: many.slice(0, 2) });
+    await virtWrap.vm.$nextTick();
+    expect(virtWrap.findAll(".j3-doc-card")).toHaveLength(2);
+    expect(virtWrap.get(".j3-doc-gallery-window").attributes("style")).toContain("translateY(0px)");
+    virtWrap.unmount();
+
+    // a1.4: filtering honors displayed defaults (missing type -> PDF, missing status -> ok) and superseded override.
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(20, 20, 112, 24));
+    vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(800);
+    vi.spyOn(document.documentElement, "clientHeight", "get").mockReturnValue(600);
+    const defaultAndSuperseded: J3DocumentGalleryItem[] = [
+      { id: "implicit-pdf", title: "Implicit invoice" },
+      { id: "superseded-ok", type: "PDF", title: "Old rev", status: "ok", supersededBy: "rev 2" },
+    ];
+    const filterWrap = mount(J3DocumentGallery, {
+      attachTo: document.body,
+      props: { items: defaultAndSuperseded },
+      global: { plugins: [UI] },
+    });
+    const pickOption = async (selectRoot: ReturnType<typeof filterWrap.get>, label: string) => {
+      await selectRoot.get("button").trigger("click");
+      const opt = selectRoot.findAll('[role="option"]').find((el) => el.text().includes(label));
+      expect(opt, `option ${label}`).toBeTruthy();
+      await opt!.trigger("click");
+    };
+    await pickOption(filterWrap.get(".j3-doc-gallery-type"), "PDF");
+    expect(filterWrap.findAll(".j3-doc-card")).toHaveLength(2);
+
+    // Searching "PDF" also matches implicit-pdf (whose displayed badge defaults to PDF).
+    await filterWrap.get(".j3-search-field input").setValue("PDF");
+    expect(filterWrap.findAll(".j3-doc-card")).toHaveLength(2);
+    await filterWrap.get(".j3-search-field input").setValue("");
+
+    // Status = Matched: implicit-pdf matches (default Verified/ok), superseded-ok does NOT (displays as Superseded).
+    await pickOption(filterWrap.get(".j3-doc-gallery-status"), "Matched");
+    expect(filterWrap.findAll(".j3-doc-card")).toHaveLength(1);
+    expect(filterWrap.get(".j3-doc-card-title").text()).toBe("Implicit invoice");
+
+    await pickOption(filterWrap.get(".j3-doc-gallery-status"), "Superseded");
+    expect(filterWrap.findAll(".j3-doc-card")).toHaveLength(1);
+    expect(filterWrap.get(".j3-doc-card-title").text()).toBe("Old rev");
+    filterWrap.unmount();
+    vi.restoreAllMocks();
+
+    // a1.5: in-place mutation of parent reactive selected array updates bulk selection immediately.
+    const { reactive } = await import("vue");
+    const state = reactive({ selected: ["doc-w12"] });
+    const mutWrap = mount(
+      {
+        render: () => h(J3DocumentGallery, { items: SAMPLE_ITEMS, selected: state.selected }),
+      },
+      { global: { plugins: [UI] } },
+    );
+    expect(mutWrap.get(".j3-doc-gallery-bulk").text()).toContain("1 selected");
+    expect((mutWrap.get("button.j3-doc-gallery-compare").element as HTMLButtonElement).disabled).toBe(true);
+    state.selected.push("doc-w15");
+    await mutWrap.vm.$nextTick();
+    expect(mutWrap.get(".j3-doc-gallery-bulk").text()).toContain("2 selected");
+    expect((mutWrap.get("button.j3-doc-gallery-compare").element as HTMLButtonElement).disabled).toBe(false);
+    mutWrap.unmount();
   });
 });

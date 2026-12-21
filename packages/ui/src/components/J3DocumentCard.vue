@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { useSelectable } from "../config";
 import {
   documentCardDefaults,
@@ -37,6 +37,13 @@ const revealing = ref(false);
 function stopReveal(): void {
   revealing.value = false;
 }
+
+watch([() => props.redacted, () => props.loading, () => props.id, () => props.thumb], ([redacted, loading], [, , prevId, prevThumb]) => {
+  if (!redacted || loading || props.id !== prevId || props.thumb !== prevThumb) {
+    revealing.value = false;
+  }
+});
+onBeforeUnmount(stopReveal);
 
 const isSuperseded = computed(() => Boolean(props.supersededBy));
 const isHidden = computed(() => Boolean(props.redacted) && !revealing.value);
@@ -121,7 +128,7 @@ const revealBind = computed<Record<string, unknown>>(() => ({
     :data-j3-selectable="String(resolvedSelectable)"
     :selectable="resolvedSelectable"
   >
-    <J3Skeleton :lines="3" label="Loading" />
+    <J3Skeleton :lines="3" label="Loading" :selectable="resolvedSelectable" />
   </J3Card>
 
   <J3Card
@@ -148,39 +155,41 @@ const revealBind = computed<Record<string, unknown>>(() => ({
         draggable="false"
       />
       <div v-else class="j3-doc-card-placeholder">
-        <J3Icon :name="kindIcon" :size="24" />
+        <J3Icon :name="kindIcon" :size="24" :selectable="resolvedSelectable" />
       </div>
 
       <div class="j3-doc-card-check" @click.stop @keydown.stop>
         <J3Checkbox
           :model-value="Boolean(selected)"
           :label="selectLabel"
+          :selectable="resolvedSelectable"
           @update:model-value="emit('select', id)"
         >
           <span class="j3-doc-card-sr">{{ selectLabel }}</span>
         </J3Checkbox>
       </div>
 
-      <J3Badge class="j3-doc-card-type" :label="type" />
+      <J3Badge class="j3-doc-card-type" :label="type" :selectable="resolvedSelectable" />
 
       <J3Button
         v-if="redacted"
         variant="secondary"
+        :selectable="resolvedSelectable"
         :class="['j3-doc-card-redact', { 'j3-doc-card-redact--holding': revealing }]"
         v-bind="revealBind"
       >
-        <J3Icon :name="revealing ? 'eye' : 'eye-off'" :size="14" />
+        <J3Icon :name="revealing ? 'eye' : 'eye-off'" :size="14" :selectable="resolvedSelectable" />
       </J3Button>
     </div>
 
     <div class="j3-doc-card-body">
       <strong class="j3-doc-card-title">
-        <J3Match v-if="query" :text="title" :query="query" />
+        <J3Match v-if="query" :text="title" :query="query" :selectable="resolvedSelectable" />
         <template v-else>{{ title }}</template>
       </strong>
 
       <small v-if="metaLine" class="j3-doc-card-meta">
-        <J3Match v-if="query" :text="metaLine" :query="query" />
+        <J3Match v-if="query" :text="metaLine" :query="query" :selectable="resolvedSelectable" />
         <template v-else>{{ metaLine }}</template>
       </small>
 
@@ -192,15 +201,16 @@ const revealBind = computed<Record<string, unknown>>(() => ({
           :kind="isSuperseded ? 'neutral' : 'balance'"
           code
           :disabled="isSuperseded"
+          :selectable="resolvedSelectable"
         />
       </div>
 
       <div class="j3-doc-card-foot">
         <div v-if="isSuperseded" class="j3-doc-card-revision">
-          <J3Status state="warning" label="Superseded" />
+          <J3Status state="warning" label="Superseded" :selectable="resolvedSelectable" />
           <small>{{ supersededBy }}</small>
         </div>
-        <J3Status v-else :state="status || 'ok'" :label="statusLabel || 'Verified'" />
+        <J3Status v-else :state="status || 'ok'" :label="statusLabel || 'Verified'" :selectable="resolvedSelectable" />
       </div>
     </div>
   </J3Card>

@@ -6043,7 +6043,7 @@ Incoming funds use green and a plus sign. Outgoing funds use red and a minus sig
 
 ### On phones
 
-The currency code stays with the amount. Long integers wrap within the available width.
+Amounts stay unbroken on one line and scroll horizontally if narrower than the figure; the unit code or note wraps onto another line when space is tight.
 
 ## States
 
@@ -8733,6 +8733,343 @@ Import from `@j3w1/ui`.
 
 - [J3Table](https://j3w1.github.io/theme/components/j3table/)
 - [J3DataTable](https://j3w1.github.io/theme/components/j3datatable/)
+
+# @j3w1/ui 5.0.0-alpha.0 — J3FxRate
+
+Theme 5.0.0-alpha.0 · Finance > Markets
+
+[Documentation](https://j3w1.github.io/theme/components/j3fxrate/)
+
+Quote a currency pair with bid/ask spread, change pill, sparkline, 600 ms flash and stale freshness warning.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { J3FxRate } from "@j3w1/ui";
+</script>
+
+<template>
+  <J3FxRate
+    base="USD"
+    quote="CNY"
+    :rate="7.2485"
+    :bid="7.2473"
+    :ask="7.2497"
+    :change-pct="0.42"
+    as-of="14:02"
+    source="Interbank mid"
+    :age-minutes="2"
+    :sparkline="[7.21, 7.22, 7.218, 7.232, 7.241, 7.239, 7.2485]"
+  />
+</template>
+```
+
+## Usage
+
+Always pair the rate with its "as of" time and source. Quotes older than 15 minutes switch to the stale warning state automatically.
+
+### On phones
+
+The change stays beside the pair. The source and time wrap below the pair name.
+
+## States
+
+- Live · fresh
+- Stale (> 15 min)
+- Loading
+- Empty
+- Error
+
+## Keyboard
+
+Live, stale, loading and empty quotes add no tab stop. In the error state, the Retry button delegates to J3ErrorState's primary J3Button and draws a 1 px solid v5 focus red ring 1 px outside its edge on keyboard focus only.
+
+## Accessibility
+
+Renders a currency-pair quote card on v5 canvas with a 1 px v5 control frame, overlapping fixed-pixel J3CurrencyCoin marks (24 px), tabular exchange-rate figures following comma thousands and dot decimals (never spaces in thousands) with 0.72 em fractional digits mixed 75 % into canvas, an optional directional change pill built on J3Status (unsigned percentage plus arrow), an optional inline 84 x 26 px mini sparkline (ignoring sparse holes and non-finite entries), and a bid/ask spread row in basis points over a 1 px v5 hairline. Quotes older than 15 minutes (or stale true) switch to the v5 gold stale warning with a decorative warning glyph; rate updates announce politely via an aria-live region and flash 14 % money-in or money-out over v5 raised for 600 ms unless reduced motion is active. Non-positive or non-finite rates or empty true show the centred finance empty state (clearing any prior live-region announcement and previous-rate history); loading delegates to J3Skeleton and error delegates to J3ErrorState forwarding retry. Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+It adds no focusable element of its own, so it draws no focus ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `base` | `string` | No | `"USD"` |
+| `quote` | `string` | No | `"CNY"` |
+| `rate` | `number` | No | `7.2485` |
+| `bid` | `number` | No | — |
+| `ask` | `number` | No | — |
+| `changePct` | `number` | No | — |
+| `sparkline` | `readonly number[]` | No | — |
+| `asOf` | `string` | No | `"14:02"` |
+| `source` | `string` | No | `"Interbank mid"` |
+| `ageMinutes` | `number` | No | `2` |
+| `stale` | `boolean` | No | `false` |
+| `loading` | `boolean` | No | `false` |
+| `empty` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `decimals` | `number` | No | `4` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `retry` | — |
+
+## Tokens
+
+- `--color-v5-canvas`
+- `--color-v5-control`
+- `--color-v5-data-rule`
+- `--color-v5-gold`
+- `--color-v5-hairline`
+- `--color-v5-heading`
+- `--color-v5-money-in`
+- `--color-v5-money-label`
+- `--color-v5-money-out`
+- `--color-v5-raised`
+- `--color-v5-subtle`
+- `--color-v5-text`
+- `--v5-size-gap`
+- `--v5-size-hair`
+- `--v5-size-space-10`
+- `--v5-size-space-12`
+- `--v5-size-space-2`
+- `--v5-size-space-4`
+- `--v5-size-space-6`
+- `--v5-size-space-8`
+- `--v5-type-font-caption`
+- `--v5-type-font-panel`
+- `--v5-type-font-ui`
+- `--v5-type-mono`
+
+## Related
+
+- [J3FxConverter](https://j3w1.github.io/theme/components/j3fxconverter/)
+- J3AssetRow
+- J3Watchlist
+
+# @j3w1/ui 5.0.0-alpha.0 — J3FxConverter
+
+Theme 5.0.0-alpha.0 · Finance > Markets
+
+[Documentation](https://j3w1.github.io/theme/components/j3fxconverter/)
+
+Convert between two currencies with a swap action, live rate freshness and desk fee breakdown.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3FxConverter } from "@j3w1/ui";
+
+const amount = ref(10000);
+const from = ref("USD");
+const to = ref("CNY");
+</script>
+
+<template>
+  <J3FxConverter
+    v-model:amount="amount"
+    v-model:from="from"
+    v-model:to="to"
+    :fee-pct="0.25"
+    as-of="14:02"
+    source="Desk quote"
+    :age-minutes="3"
+  />
+</template>
+```
+
+## Usage
+
+Swap exchanges source and target currencies in place. Stale quotes prompt a refresh before locking the conversion.
+
+### On phones
+
+Currency choices open in sheets. Swap keeps both amounts in the same column.
+
+## States
+
+- Ready
+- Stale quote
+- Loading
+- Error
+
+## Keyboard
+
+Tab moves in source order across the send amount input (whose 1 px box border turns v5 focus red on any focus with no outline), the source currency J3Select trigger (1 px solid v5 focus red ring, 2 px outside its edge), the tertiary currency swap J3Button (J3Button's 1 px solid v5 focus red ring, 2 px outside its edge), the target currency J3Select trigger (1 px solid v5 focus red ring, 2 px outside its edge), and the primary convert or refresh J3Button (1 px solid v5 focus red ring, 1 px outside its edge), on keyboard focus only. Enter or Space activates the swap button, currency selectors, or conversion action; Escape closes an open currency selector.
+
+## Accessibility
+
+Interactive currency converter card on v5 canvas with a 1 px v5 control frame, container-type inline-size, and live comma-grouped numeric input parsing that rejects signs, scientific notation, and invalid characters while enforcing a consistent maximum supported amount across initial props, edits, paste, and converted results without leaking NaN or Infinity. The source currency selector sits inside the amount box at 82 px width with its label visually hidden while keeping its full accessible name; the swap button carries a dynamic aria-label naming both currencies and exchanges source and target in place. Shows the live 4-decimal pair rate (resolving same-currency pairs to 1 and cross-currency pairs from positive finite direct or inverse rates in rates, or an em dash when no valid quote exists), quote freshness with v5 gold stale warning past 15 minutes, recipient output with fixed-pixel J3CurrencyCoin and card-size J3Money (or a polite status unavailable-result message—"Amount out of range" on input or converted-result overflow, or "Quote unavailable" on an invalid cross-currency quote—rather than substituting zero or rate 1), desk fee breakdown, and a primary Lock & convert (or Refresh quote when stale) button disabled whenever the amount is 0 or invalid, the input or converted result overflows the supported range, or the cross-currency quote is unavailable. Loading delegates to J3Skeleton and error delegates to J3ErrorState forwarding retry. Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+- The send amount input: no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer.
+- The source currency selector trigger: 1 px solid v5 focus red, 2 px outside its edge.
+- The currency swap button: J3Button's ring.
+- The target currency selector trigger: 1 px solid v5 focus red, 2 px outside its edge.
+- The primary convert or refresh button: 1 px solid v5 focus red, 1 px outside its edge.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `amount` | `number` | No | `10000` |
+| `from` | `string` | No | `"USD"` |
+| `to` | `string` | No | `"CNY"` |
+| `rates` | `Readonly<Record<string, number>>` | No | — |
+| `feePct` | `number` | No | `0.25` |
+| `asOf` | `string` | No | `"14:02"` |
+| `source` | `string` | No | `"Desk quote"` |
+| `ageMinutes` | `number` | No | `3` |
+| `stale` | `boolean` | No | `false` |
+| `loading` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `convert` | `payload: J3FxConvertPayload` |
+| `update:amount` | `value: number` |
+| `update:from` | `value: string` |
+| `update:to` | `value: string` |
+| `retry` | — |
+
+## Tokens
+
+- `--color-v5-canvas`
+- `--color-v5-control`
+- `--color-v5-edge`
+- `--color-v5-focus`
+- `--color-v5-gold`
+- `--color-v5-heading`
+- `--color-v5-subtle`
+- `--color-v5-text`
+- `--v5-motion-motion-ease`
+- `--v5-motion-motion-fast`
+- `--v5-size-gap`
+- `--v5-size-hair`
+- `--v5-size-space-10`
+- `--v5-size-space-12`
+- `--v5-size-space-2`
+- `--v5-size-space-4`
+- `--v5-size-space-6`
+- `--v5-size-space-8`
+- `--v5-type-font-caption`
+- `--v5-type-font-lead`
+- `--v5-type-font-panel`
+- `--v5-type-font-ui`
+- `--v5-type-mono`
+
+## Related
+
+- [J3FxRate](https://j3w1.github.io/theme/components/j3fxrate/)
+- J3AssetRow
+- J3Watchlist
+
+# @j3w1/ui 5.0.0-alpha.0 — J3TimeRange
+
+Theme 5.0.0-alpha.0 · Finance > Markets
+
+[Documentation](https://j3w1.github.io/theme/components/j3timerange/)
+
+Switch a chart or ledger window across standard finance periods in one compact segmented row.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3TimeRange } from "@j3w1/ui";
+
+const selection = ref<string | number>("1M");
+</script>
+
+<template>
+  <J3TimeRange v-model="selection" label="Time range" />
+</template>
+```
+
+## Usage
+
+Use arrow keys to move across periods. Selected chips take the wine fill without moving neighbours.
+
+### On phones
+
+Period options wrap below the heading on narrow cards.
+
+## States
+
+- Selected · 1M
+- Custom selected
+- Disabled (38%)
+
+## Keyboard
+
+The group is one tab stop: the chosen period, else the first enabled period. ArrowLeft, ArrowRight, ArrowUp and ArrowDown move selection and focus together, wrapping at either end; Home and End choose the first and last enabled period. Disabled periods and disabled groups are skipped. Keyboard focus draws a 1 px solid v5 focus ring 1 px inside the period segment, never after a mouse press.
+
+## Accessibility
+
+Compact segmented time-period radio group delegating to J3Segmented with standard finance defaults (1D, 7D, 1M, 3M, 6M, YTD, 1Y, All, Custom) or custom string, number, and option objects (supporting per-option disabled state, skipping sparse holes, and deduplicating options by value using the first-occurrence rule). Choosing Custom emits both update:modelValue and custom. Chosen period hover uses color.v5.on-hover and chosen press uses color.v5.on-press on both the sliding thumb and pre-thumb fallback; under forced-colors: active, enabled chosen periods force Highlight/HighlightText over hover, active, and selected states while disabled chosen periods render at full opacity in GrayText on Canvas with a 1 px GrayText border so disabled selection stays legible. Wraps into balanced rows on narrow widths and scrolls sideways on coarse pointers. Selection follows the provider and defaults to off for chrome.
+
+## Focus ring
+
+- The group's one tab stop: the chosen period, else the first enabled period: 1 px solid v5 focus red, 1 px inside its edge.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `modelValue` | `string \| number` | No | `"1M"` |
+| `options` | `readonly J3SegmentedItem[]` | No | — |
+| `label` | `string` | No | `"Time range"` |
+| `disabled` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `value: string \| number` |
+| `custom` | — |
+
+## Tokens
+
+- `--color-v5-bright`
+- `--color-v5-canvas`
+- `--color-v5-focus`
+- `--color-v5-heading`
+- `--color-v5-muted`
+- `--color-v5-on-hover`
+- `--color-v5-on-press`
+- `--color-v5-select`
+- `--color-v5-selected`
+- `--color-v5-structure`
+- `--color-v5-text`
+- `--v5-motion-motion-ease`
+- `--v5-motion-regular`
+- `--v5-size-control-height`
+- `--v5-size-hair`
+- `--v5-size-space-8`
+- `--v5-state-disabled-opacity`
+- `--v5-type-font-panel`
+- `--v5-type-font-ui`
+- `--v5-type-mono`
+
+## Related
+
+- [J3FxRate](https://j3w1.github.io/theme/components/j3fxrate/)
+- [J3FxConverter](https://j3w1.github.io/theme/components/j3fxconverter/)
+- J3AssetRow
 
 # @j3w1/ui 5.0.0-alpha.0 — J3PlatformMark
 

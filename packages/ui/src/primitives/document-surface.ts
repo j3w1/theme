@@ -12,8 +12,8 @@ const ALLOWED_THUMB_PROTOCOLS = new Set(["http:", "https:", "blob:"]);
 export function safeThumbSrc(raw: string | undefined): string | undefined {
   if (typeof raw !== "string") return undefined;
   const trimmed = raw.trim();
-  if (!trimmed || /[\u0000-\u001f\u007f]/.test(trimmed)) return undefined;
-  if (trimmed.startsWith("//")) return undefined;
+  if (!trimmed || /[\u0000-\u001f\u007f-\u009f]/.test(trimmed)) return undefined;
+  if (/^[/\\]{2}/.test(trimmed)) return undefined;
   if (/^data:image\/(?:svg\+xml|png|jpeg|jpg|webp|gif|avif)[;,]/i.test(trimmed)) {
     return trimmed;
   }
