@@ -2408,14 +2408,17 @@
         "--color-v5-muted",
         "--color-v5-rose",
         "--color-v5-selected",
+        "--color-v5-subtle",
         "--color-v5-text",
         "--v5-size-control-height",
         "--v5-size-hair",
         "--v5-size-space-16",
         "--v5-size-space-2",
         "--v5-size-space-4",
+        "--v5-size-space-6",
         "--v5-size-space-8",
         "--v5-state-disabled-opacity",
+        "--v5-type-font-caption",
         "--v5-type-font-ui",
         "--v5-type-mono"
       ],
@@ -2953,6 +2956,7 @@
         "--color-v5-muted",
         "--color-v5-primary",
         "--color-v5-rose",
+        "--color-v5-text",
         "--v5-size-control-height",
         "--v5-size-hair",
         "--v5-size-space-16",
@@ -4970,6 +4974,11 @@
           "required": false,
           "type": "string"
         },
+        "searchable": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
         "selectable": {
           "required": false,
           "type": "boolean | \"all\""
@@ -5026,6 +5035,7 @@
       "import": "@j3w1/ui",
       "tokens": [
         "--color-v5-bright",
+        "--color-v5-canvas",
         "--color-v5-danger",
         "--color-v5-focus",
         "--color-v5-heading",

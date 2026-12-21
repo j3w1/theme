@@ -684,8 +684,17 @@ test.describe("touch", () => {
     await expect(trigger).not.toHaveAttribute("data-j3-join", /.*/);
     const box = await rect(panel);
     expect(box.bottom).toBe(size.height);
-    expect(box.width).toBe(Math.min(size.width, 38 * 16));
+    expect(box.width).toBe(Math.min(size.width, 30.875 * 16));
     expect(box.left).toBe((size.width - box.width) / 2);
+    // D-061 / A145: 30.875 rem matches v1.38's 38 rem on a 13 px root, so at 0.8 text scale (12.8 px root) a 412 px
+    // viewport caps the sheet at 395.2 px and centres it horizontally.
+    await page.evaluate(() => { document.documentElement.style.fontSize = "12.8px"; });
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    const scaledBox = await rect(panel);
+    expect(scaledBox.width).toBeCloseTo(30.875 * 12.8, 1);
+    expect(scaledBox.left).toBeCloseTo((size.width - scaledBox.width) / 2, 1);
+    await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     const backdrop = await root.evaluate(el => {
       const probe = el.appendChild(document.createElement("i"));
       probe.style.backgroundColor = "var(--color-v5-backdrop)";

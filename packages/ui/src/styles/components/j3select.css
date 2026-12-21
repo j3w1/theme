@@ -108,18 +108,33 @@
     display: flex;
     box-sizing: border-box;
     align-items: center;
-    padding: 0 var(--v5-size-space-8);
-    gap: var(--v5-size-space-4);
+    padding: 0 var(--v5-size-space-6) 0 var(--v5-size-space-8);
+    gap: var(--v5-size-space-8);
     height: 34px;
     border: var(--v5-size-hair) solid var(--color-v5-edge);
-    color: var(--color-v5-muted);
+    background: var(--color-v5-canvas);
+    color: var(--color-v5-text);
+  }
+  .j3-select .j3-select-filter > span[role="status"] {
+    flex: none;
+    padding-inline-start: var(--v5-size-space-2);
+    color: var(--color-v5-subtle);
+    font-size: var(--v5-type-font-caption);
+    line-height: calc(1.230769rem * 0.8125);
   }
   .j3-select .j3-select-filter:has(button) { padding-inline-end: 0; }
+  .j3-select .j3-select-filter:has(button) > span[role="status"] {
+    margin-inline-start: var(--v5-size-space-8);
+    padding-inline-end: var(--v5-size-space-4);
+  }
   .j3-select .j3-select-filter button {
     justify-content: center;
     width: 32px;
     height: 32px;
     padding: 0;
+  }
+  @media (hover: hover) {
+    .j3-select .j3-select-filter:hover { border-color: var(--color-v5-active); }
   }
   .j3-select .j3-select-filter:focus-within { border-color: var(--color-v5-active); }
   .j3-select .j3-select-filter input {

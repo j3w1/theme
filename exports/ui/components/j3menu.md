@@ -78,6 +78,7 @@ Import from `@j3w1/ui`.
 | `disabled` | `boolean` | No | `false` |
 | `variant` | `"primary" \| "secondary" \| "tertiary" \| "danger"` | No | `"secondary"` |
 | `icon` | `string` | No | — |
+| `searchable` | `boolean` | No | `false` |
 | `selectable` | `boolean \| "all"` | No | — |
 
 | Slot | Props |
@@ -93,6 +94,7 @@ Import from `@j3w1/ui`.
 ## Tokens
 
 - `--color-v5-bright`
+- `--color-v5-canvas`
 - `--color-v5-danger`
 - `--color-v5-focus`
 - `--color-v5-heading`

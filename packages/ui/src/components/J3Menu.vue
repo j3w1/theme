@@ -7,10 +7,13 @@ import { linkAttrs, type J3LinkAttrs } from "../primitives/url";
 import J3Button from "./J3Button.vue";
 import J3Icon from "./J3Icon.vue";
 import J3Kbd from "./J3Kbd.vue";
+import J3Match from "./J3Match.vue";
 import J3Popover from "./J3Popover.vue";
+import J3SearchField from "./J3SearchField.vue";
+import { matches } from "../metadata/display";
 import {
   isMenuDivider, menuDefaults, normalizeMenuItem,
-  type J3MenuEvents, type J3MenuItem, type J3MenuProps, type J3MenuSlots,
+  type J3MenuEntry, type J3MenuEvents, type J3MenuItem, type J3MenuProps, type J3MenuSlots,
 } from "../metadata/menu";
 
 export type { J3MenuDivider, J3MenuEntry, J3MenuItem, J3MenuProps } from "../metadata/menu";
@@ -54,20 +57,32 @@ const PanelContentScope = defineComponent({
 const slots = useSlots();
 const menuId = useId();
 const root = useTemplateRef<HTMLElement>("root");
+const body = useTemplateRef<HTMLElement>("body");
 const list = useTemplateRef<HTMLElement>("list");
 
 // Unset open leaves the state here; a bound open (v-model:open) owns it, matching J3Popover.
 const own = ref(false);
 const isOpen = computed(() => !props.disabled && (props.open ?? own.value));
+const coarse = ref(false);
+const query = ref("");
+// A145: v1.38 shows the 42 px filter bar when searchable or on live coarse-pointer sheets with >= 5 entries.
+const showFilter = computed(() => Boolean(props.searchable) || (coarse.value && props.items.length >= 5));
+const hasQuery = computed(() => showFilter.value && query.value.trim().length > 0);
 
 type MenuRow =
   | { kind: "divider"; key: string }
   | { kind: "item"; key: string; item: J3MenuItem; enabledIndex: number; link: J3LinkAttrs | null };
 
 const rows = computed<MenuRow[]>(() => {
+  let source: readonly J3MenuEntry[] = props.items;
+  if (hasQuery.value) {
+    const entries = props.items.filter((entry): entry is string | J3MenuItem => !isMenuDivider(entry));
+    const direct = entries.filter(entry => matches(normalizeMenuItem(entry).label, query.value));
+    source = direct.length ? direct : entries.filter(entry => matches(normalizeMenuItem(entry).label, query.value, true));
+  }
   const seen = new Map<string, number>();
   let enabledIndex = 0;
-  return props.items.map((entry, index): MenuRow => {
+  return source.map((entry, index): MenuRow => {
     if (isMenuDivider(entry)) return { kind: "divider", key: `d:${index}` };
     const item = normalizeMenuItem(entry);
     const rawValue = item.value ?? item.label;
@@ -107,7 +122,7 @@ function setCursor(index: number) {
 }
 
 function panelEl(): HTMLElement | null {
-  return list.value?.closest<HTMLElement>(".j3-popover-panel") ?? null;
+  return (body.value ?? list.value)?.closest<HTMLElement>(".j3-popover-panel") ?? null;
 }
 
 function activeElementOf(node: HTMLElement | null | undefined): Element | null {
@@ -170,8 +185,9 @@ function revealItem(target: HTMLElement | null | undefined) {
     height = tRect.height;
   }
   const bottom = top + height;
-  if (top < viewport.scrollTop) {
-    viewport.scrollTop = top;
+  const stickyTop = body.value?.querySelector<HTMLElement>(".j3-menu-search")?.offsetHeight ?? 0;
+  if (top - stickyTop < viewport.scrollTop) {
+    viewport.scrollTop = Math.max(0, top - stickyTop);
   } else if (bottom > viewport.scrollTop + viewHeight) {
     viewport.scrollTop = bottom - viewHeight;
   }
@@ -180,6 +196,7 @@ function revealItem(target: HTMLElement | null | undefined) {
 function setOpen(value: boolean) {
   if (value === isOpen.value || (value && props.disabled)) return;
   if (value) {
+    query.value = "";
     setCursor(pendingCursor ?? defaultCursor());
   }
   own.value = value;
@@ -196,12 +213,21 @@ watch(() => props.disabled, (disabled, was) => {
   emit("update:open", false);
 });
 
+watch(showFilter, (yes) => {
+  if (!yes) query.value = "";
+});
+
+watch(query, () => {
+  setCursor(0);
+}, { flush: "sync" });
+
 watch(isOpen, (open) => {
   if (!open) {
     pendingCursor = null;
     clearTabClose();
     return;
   }
+  query.value = "";
   if (pendingCursor !== null) {
     setCursor(pendingCursor);
     pendingCursor = null;
@@ -249,13 +275,22 @@ watch(rows, () => {
   });
 }, { flush: "pre" });
 
+let stopCoarse: (() => void) | undefined;
+
 onMounted(() => {
   if (!slots.default && !props.label) {
     warn("J3Menu: the default trigger needs a label to have an accessible name. Set label, or pass a trigger in the default slot.");
   }
-  watch([isOpen, list], ([open, listEl], _, cleanup) => {
-    if (!open || !listEl) return;
-    const panel = listEl.closest<HTMLElement>(".j3-popover-panel");
+  if (typeof matchMedia === "function") {
+    const media = matchMedia("(pointer: coarse)");
+    const sync = () => { coarse.value = media.matches; };
+    sync();
+    media.addEventListener("change", sync);
+    stopCoarse = () => media.removeEventListener("change", sync);
+  }
+  watch([isOpen, body], ([open, bodyEl], _, cleanup) => {
+    if (!open || !bodyEl) return;
+    const panel = bodyEl.closest<HTMLElement>(".j3-popover-panel");
     if (panel) {
       const doc = panel.ownerDocument;
       const onDocEscape = (event: KeyboardEvent) => {
@@ -282,6 +317,8 @@ onMounted(() => {
         doc.removeEventListener("focusin", onDocFocusin, true);
       });
     }
+    const listEl = list.value;
+    if (!listEl) return;
     const activeTarget = listEl.querySelector<HTMLElement>('[role="menuitem"][tabindex="0"]');
     revealItem(activeTarget);
     // J3ScrollArea's useScrollMemory applies its initial scrollTop=0 in a post-flush watch created when the panel
@@ -293,7 +330,10 @@ onMounted(() => {
   }, { immediate: true, flush: "post" });
 });
 
-onUnmounted(clearTabClose);
+onUnmounted(() => {
+  clearTabClose();
+  stopCoarse?.();
+});
 
 function formatCount(value: number): string {
   try {
@@ -361,6 +401,7 @@ function onPanelFocusout(event: FocusEvent) {
   const panel = event.currentTarget as HTMLElement | null;
   const next = event.relatedTarget as HTMLElement | null;
   if (next && panel?.contains(next)) {
+    clearTabClose();
     lostFocusInPanel = false;
     return;
   }
@@ -452,6 +493,23 @@ function onItemClick(event: MouseEvent, row: Extract<MenuRow, { kind: "item" }>,
   else close();
 }
 
+function onFilterKeydown(event: KeyboardEvent, close: () => void) {
+  if (event.isComposing) return;
+  const first = enabledRows.value[0];
+  if (event.key === "ArrowDown" && first) {
+    event.preventDefault();
+    event.stopPropagation();
+    focusItem(0);
+  } else if (event.key === "Enter") {
+    event.preventDefault();
+    event.stopPropagation();
+    if (!first) return;
+    emit("select", first.item);
+    if (first.link) setOpen(false);
+    else close();
+  }
+}
+
 const menuLabel = computed(() => props.label || "Commands");
 // Vue's strict HTML attribute types predate arbitrary data-* keys in templates.
 const currentAttr: Record<string, string> = { "data-current": "true" };
@@ -505,74 +563,97 @@ const currentAttr: Record<string, string> = { "data-current": "true" };
       </template>
       <template #default="{ close }">
         <PanelContentScope>
-          <div
-            :id="menuId"
-            ref="list"
-            class="j3-menu-list"
-            role="menu"
-            :aria-label="menuLabel"
-          >
-            <template v-for="row in rows" :key="row.key">
-              <div v-if="row.kind === 'divider'" role="separator" class="j3-menu-divider" />
-              <a
-                v-else-if="row.link"
-                :href="row.link.href"
-                :target="row.link.external ? '_blank' : undefined"
-                :rel="row.link.external ? 'noopener noreferrer' : undefined"
-                role="menuitem"
-                v-bind="row.item.checked ? currentAttr : undefined"
-                :aria-haspopup="row.item.submenu ? 'menu' : undefined"
-                :tabindex="row.enabledIndex === cursor ? 0 : -1"
-                :class="['j3-menu-item', { 'j3-menu-item--danger': row.item.danger }]"
-                @click="onItemClick($event, row, close)"
-                @focus="onItemFocus(row)"
-                @keydown="onItemKeydown($event, row.enabledIndex, true)"
-              >
-                <span v-if="hasLead" class="j3-menu-icon" aria-hidden="true">
-                  <J3Icon v-if="row.item.checked" name="check" :size="14" />
-                  <J3Icon v-else-if="row.item.icon" :name="row.item.icon" :size="14" />
-                </span>
-                <span class="j3-menu-label">
-                  <slot name="item" :item="row.item" :disabled="false">{{ row.item.label }}</slot>
-                </span>
-                <small v-if="typeof row.item.count === 'number' && Number.isFinite(row.item.count)" class="j3-menu-count">{{ formatCount(row.item.count) }}</small>
-                <span v-if="row.item.keys?.length" class="j3-menu-keys">
-                  <J3Kbd v-for="(keyName, ki) in row.item.keys" :key="ki">{{ keyName }}</J3Kbd>
-                </span>
-                <span v-if="row.item.submenu" class="j3-menu-submenu" aria-hidden="true">
-                  <J3Icon name="right" :size="12" />
-                </span>
-              </a>
-              <button
-                v-else
-                type="button"
-                role="menuitem"
-                :disabled="row.item.disabled"
-                :aria-disabled="row.item.disabled ? 'true' : undefined"
-                v-bind="row.item.checked ? currentAttr : undefined"
-                :aria-haspopup="row.item.submenu ? 'menu' : undefined"
-                :tabindex="row.enabledIndex === cursor ? 0 : -1"
-                :class="['j3-menu-item', { 'j3-menu-item--danger': row.item.danger }]"
-                @click="onItemClick($event, row, close)"
-                @focus="onItemFocus(row)"
-                @keydown="onItemKeydown($event, row.enabledIndex, false)"
-              >
-                <span v-if="hasLead" class="j3-menu-icon" aria-hidden="true">
-                  <J3Icon v-if="row.item.checked" name="check" :size="14" />
-                  <J3Icon v-else-if="row.item.icon" :name="row.item.icon" :size="14" />
-                </span>
-                <span class="j3-menu-label">
-                  <slot name="item" :item="row.item" :disabled="Boolean(row.item.disabled)">{{ row.item.label }}</slot>
-                </span>
-                <small v-if="typeof row.item.count === 'number' && Number.isFinite(row.item.count)" class="j3-menu-count">{{ formatCount(row.item.count) }}</small>
-                <span v-if="row.item.keys?.length" class="j3-menu-keys">
-                  <J3Kbd v-for="(keyName, ki) in row.item.keys" :key="ki">{{ keyName }}</J3Kbd>
-                </span>
-                <span v-if="row.item.submenu" class="j3-menu-submenu" aria-hidden="true">
-                  <J3Icon name="right" :size="12" />
-                </span>
-              </button>
-            </template>
+          <div ref="body" class="j3-menu-body">
+            <div v-if="showFilter" class="j3-menu-search">
+              <J3SearchField
+                v-model="query"
+                label="Filter options"
+                :count="rows.length"
+                :selectable="selectable"
+                :aria-controls="menuId"
+                autocomplete="off"
+                @keydown="onFilterKeydown($event, close)"
+              />
+            </div>
+            <div
+              v-if="rows.length"
+              :id="menuId"
+              ref="list"
+              class="j3-menu-list"
+              role="menu"
+              :aria-label="menuLabel"
+            >
+              <template v-for="row in rows" :key="row.key">
+                <div v-if="row.kind === 'divider'" role="separator" class="j3-menu-divider" />
+                <a
+                  v-else-if="row.link"
+                  :href="row.link.href"
+                  :target="row.link.external ? '_blank' : undefined"
+                  :rel="row.link.external ? 'noopener noreferrer' : undefined"
+                  role="menuitem"
+                  :aria-label="hasQuery ? row.item.label : undefined"
+                  v-bind="row.item.checked ? currentAttr : undefined"
+                  :aria-haspopup="row.item.submenu ? 'menu' : undefined"
+                  :tabindex="row.enabledIndex === cursor ? 0 : -1"
+                  :class="['j3-menu-item', { 'j3-menu-item--danger': row.item.danger }]"
+                  @click="onItemClick($event, row, close)"
+                  @focus="onItemFocus(row)"
+                  @keydown="onItemKeydown($event, row.enabledIndex, true)"
+                >
+                  <span v-if="hasLead" class="j3-menu-icon" aria-hidden="true">
+                    <J3Icon v-if="row.item.checked" name="check" :size="14" />
+                    <J3Icon v-else-if="row.item.icon" :name="row.item.icon" :size="14" />
+                  </span>
+                  <span class="j3-menu-label">
+                    <slot name="item" :item="row.item" :disabled="false">
+                      <J3Match v-if="hasQuery" :text="row.item.label" :query="query" :selectable="selectable" />
+                      <template v-else>{{ row.item.label }}</template>
+                    </slot>
+                  </span>
+                  <small v-if="typeof row.item.count === 'number' && Number.isFinite(row.item.count)" class="j3-menu-count">{{ formatCount(row.item.count) }}</small>
+                  <span v-if="row.item.keys?.length" class="j3-menu-keys">
+                    <J3Kbd v-for="(keyName, ki) in row.item.keys" :key="ki">{{ keyName }}</J3Kbd>
+                  </span>
+                  <span v-if="row.item.submenu" class="j3-menu-submenu" aria-hidden="true">
+                    <J3Icon name="right" :size="12" />
+                  </span>
+                </a>
+                <button
+                  v-else
+                  type="button"
+                  role="menuitem"
+                  :disabled="row.item.disabled"
+                  :aria-disabled="row.item.disabled ? 'true' : undefined"
+                  :aria-label="hasQuery ? row.item.label : undefined"
+                  v-bind="row.item.checked ? currentAttr : undefined"
+                  :aria-haspopup="row.item.submenu ? 'menu' : undefined"
+                  :tabindex="row.enabledIndex === cursor ? 0 : -1"
+                  :class="['j3-menu-item', { 'j3-menu-item--danger': row.item.danger }]"
+                  @click="onItemClick($event, row, close)"
+                  @focus="onItemFocus(row)"
+                  @keydown="onItemKeydown($event, row.enabledIndex, false)"
+                >
+                  <span v-if="hasLead" class="j3-menu-icon" aria-hidden="true">
+                    <J3Icon v-if="row.item.checked" name="check" :size="14" />
+                    <J3Icon v-else-if="row.item.icon" :name="row.item.icon" :size="14" />
+                  </span>
+                  <span class="j3-menu-label">
+                    <slot name="item" :item="row.item" :disabled="Boolean(row.item.disabled)">
+                      <J3Match v-if="hasQuery" :text="row.item.label" :query="query" :selectable="selectable" />
+                      <template v-else>{{ row.item.label }}</template>
+                    </slot>
+                  </span>
+                  <small v-if="typeof row.item.count === 'number' && Number.isFinite(row.item.count)" class="j3-menu-count">{{ formatCount(row.item.count) }}</small>
+                  <span v-if="row.item.keys?.length" class="j3-menu-keys">
+                    <J3Kbd v-for="(keyName, ki) in row.item.keys" :key="ki">{{ keyName }}</J3Kbd>
+                  </span>
+                  <span v-if="row.item.submenu" class="j3-menu-submenu" aria-hidden="true">
+                    <J3Icon name="right" :size="12" />
+                  </span>
+                </button>
+              </template>
+            </div>
+            <span v-else :id="menuId" class="j3-menu-empty" role="status">No matches</span>
           </div>
         </PanelContentScope>
       </template>

@@ -1122,4 +1122,94 @@ describe("J3Menu", () => {
     wrapper.unmount();
     outside.remove();
   });
+
+  it("A145: shows the Filter options search bar on coarse-pointer sheets when items.length >= 5 without auto-focusing the input, and omits it below 5", async () => {
+    vi.stubGlobal("matchMedia", (q: string) => ({
+      matches: q === "(pointer: coarse)",
+      addEventListener() {},
+      removeEventListener() {},
+    }));
+    const longMenu = mount(J3Menu, {
+      props: { label: "File", items: SAMPLE },
+      attachTo: document.body,
+    });
+    await longMenu.find("button.j3-button").trigger("click");
+    await nextTick();
+    const input = longMenu.find<HTMLInputElement>('.j3-menu-search input[type="text"]');
+    expect(input.exists()).toBe(true);
+    expect(longMenu.find(".j3-menu-search label").text()).toBe("Filter options");
+    expect(longMenu.find('.j3-menu-search .j3-search-field-count span[aria-hidden="true"]').text()).toBe("6");
+    expect(document.activeElement).not.toBe(input.element);
+    expect(document.activeElement).toBe(longMenu.get(".j3-popover-panel").element);
+
+    // Filtering removes dividers, updates count, highlights matches, handles empty state, ArrowDown and Enter.
+    await input.setValue("dup");
+    expect(longMenu.findAll('[role="menuitem"]')).toHaveLength(1);
+    expect(longMenu.findAll('[role="separator"]')).toHaveLength(0);
+    expect(longMenu.find("mark.j3-match").text()).toBe("Dup");
+    expect(longMenu.find('.j3-menu-search .j3-search-field-count span[aria-hidden="true"]').text()).toBe("1");
+
+    await input.setValue("zzz");
+    expect(longMenu.find('[role="menu"]').exists()).toBe(false);
+    expect(longMenu.get(".j3-menu-empty").text()).toBe("No matches");
+    const enterEmpty = input.element.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", cancelable: true, bubbles: true }));
+    expect(enterEmpty).toBe(false);
+    expect(longMenu.emitted("select")).toBeUndefined();
+
+    await input.setValue("new");
+    await input.trigger("keydown", { key: "ArrowDown" });
+    await nextTick();
+    expect(document.activeElement).toBe(longMenu.get('[role="menuitem"]').element);
+
+    await input.trigger("keydown", { key: "Enter" });
+    expect(longMenu.emitted("select")?.[0]?.[0]).toMatchObject({ label: "New file", value: "new" });
+    expect(longMenu.find('[role="menu"]').exists()).toBe(false);
+    longMenu.unmount();
+
+    const shortMenu = mount(J3Menu, {
+      props: { label: "Short", items: ["One", "-", "Two", "Three"] },
+      attachTo: document.body,
+    });
+    await shortMenu.find("button.j3-button").trigger("click");
+    await nextTick();
+    expect(shortMenu.find(".j3-menu-search").exists()).toBe(false);
+    shortMenu.unmount();
+  });
+
+  it("A145: supports searchable prop on desktop, resets query on reopen, keeps Tab inside panel open, and converts sheet width to 30.875rem", async () => {
+    const wrapper = mount(J3Menu, {
+      props: { label: "Commands", items: ["Alpha", "Beta", "Gamma"], searchable: true },
+      attachTo: document.body,
+    });
+    await wrapper.find("button.j3-button").trigger("click");
+    await nextTick();
+    const input = wrapper.get<HTMLInputElement>('.j3-menu-search input[type="text"]');
+    expect(document.activeElement).toBe(input.element);
+    await input.setValue("bet");
+    expect(wrapper.findAll('[role="menuitem"]')).toHaveLength(1);
+
+    // Tabbing from filter input to a menuitem inside the same panel keeps the menu open.
+    const item = wrapper.get('[role="menuitem"]');
+    await input.trigger("keydown", { key: "Tab" });
+    await input.trigger("focusout", { relatedTarget: item.element });
+    await new Promise(resolve => setTimeout(resolve, 10));
+    expect(wrapper.find('[role="menu"]').exists()).toBe(true);
+
+    // First Escape clears the query while keeping the menu open; closing and reopening resets query.
+    await input.trigger("keydown", { key: "Escape" });
+    expect(input.element.value).toBe("");
+    expect(wrapper.findAll('[role="menuitem"]')).toHaveLength(3);
+
+    await wrapper.find("button.j3-button").trigger("click");
+    await wrapper.find("button.j3-button").trigger("click");
+    expect(wrapper.get<HTMLInputElement>('.j3-menu-search input[type="text"]').element.value).toBe("");
+    wrapper.unmount();
+
+    const popoverCss = readFileSync(path.join(pkgRoot, "src/styles/components/j3popover.css"), "utf8");
+    const tagInputCss = readFileSync(path.join(pkgRoot, "src/styles/components/j3taginput.css"), "utf8");
+    expect(popoverCss).toContain("width: min(100%, 30.875rem);");
+    expect(popoverCss).not.toContain("38rem");
+    expect(tagInputCss).toContain("width: min(100%, 30.875rem);");
+    expect(tagInputCss).not.toContain("38rem");
+  });
 });

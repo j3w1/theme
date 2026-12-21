@@ -37,6 +37,11 @@
         "type": "string",
         "required": false
       },
+      "searchable": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
       "selectable": {
         "type": "boolean | \"all\"",
         "required": false
@@ -69,6 +74,7 @@
     "methods": {},
     "tokens": [
       "--color-v5-bright",
+      "--color-v5-canvas",
       "--color-v5-danger",
       "--color-v5-focus",
       "--color-v5-heading",

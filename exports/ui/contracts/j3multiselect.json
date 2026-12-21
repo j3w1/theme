@@ -102,6 +102,7 @@
       "--color-v5-muted",
       "--color-v5-primary",
       "--color-v5-rose",
+      "--color-v5-text",
       "--v5-size-control-height",
       "--v5-size-hair",
       "--v5-size-space-16",

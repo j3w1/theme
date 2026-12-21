@@ -302,9 +302,24 @@ test.describe("touch", () => {
     await settle(page);
     await expect(panel).toHaveAttribute("data-sheet", "");
     const box = await panel.evaluate(el => el.getBoundingClientRect().toJSON());
-    expect(box.width).toBe(Math.min(size.width, 38 * 16));
+    expect(box.width).toBe(Math.min(size.width, 30.875 * 16));
     expect(Math.round(box.bottom)).toBe(size.height);
     expect(await panel.evaluate(el => getComputedStyle(el, "::backdrop").backgroundColor)).toBe(V138.backdrop);
+    // A145: live phone bottom sheets with >= 5 entries render the 42 px Filter options search bar without auto-focusing the input.
+    const searchWrap = panel.locator(".j3-menu-search");
+    await expect(searchWrap).toBeVisible();
+    const searchBox = await searchWrap.evaluate(el => el.getBoundingClientRect().toJSON());
+    expect(Math.round(searchBox.height)).toBe(42);
+    const filterInput = searchWrap.getByRole("textbox", { name: "Filter options" });
+    await expect(filterInput).toBeVisible();
+    await expect(filterInput).not.toBeFocused();
+    // D-061: at 0.8 text scale (12.8 px root) the 30.875 rem cap narrows a 412 px sheet to 395.2 px.
+    await page.evaluate(() => { document.documentElement.style.fontSize = "12.8px"; });
+    await settle(page);
+    const scaledBox = await panel.evaluate(el => el.getBoundingClientRect().toJSON());
+    expect(scaledBox.width).toBeCloseTo(30.875 * 12.8, 1);
+    await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+    await settle(page);
     // Rows stay compact 24 px on phones (phones never resize component rows), and disabled rows keep v1.38 interior styles (A55.4 / A26).
     expect(await styleOf(panel.locator('[role="menuitem"]').nth(0), ["height"])).toEqual({ height: "24px" });
     expect(await styleOf(panel.locator('[role="menuitem"]').nth(3), [
@@ -321,9 +336,25 @@ test.describe("touch", () => {
       opacity: "0.38",
       cursor: "not-allowed",
     });
-    // Tap the scrim above the sheet to dismiss
+    // Filtering narrows the list, strips dividers, and Enter activates the first enabled match.
+    await filterInput.fill("dup");
+    await expect(panel.locator('[role="menuitem"]')).toHaveCount(1);
+    await expect(panel.locator('[role="separator"]')).toHaveCount(0);
+    await filterInput.press("Enter");
+    await expect(panel).toBeHidden();
+    await expect(root.locator("#menu-status")).toHaveText("dup:Duplicate");
+    // Reopen and tap the scrim above the sheet to dismiss; short menus (< 5 entries) omit the filter bar.
+    await trigger.tap();
+    await expect(panel).toBeVisible();
+    await expect(filterInput).toHaveValue("");
     await page.touchscreen.tap(200, 100);
     await expect(panel).toBeHidden();
+    await root.locator("#menu-plain button.j3-button").tap();
+    const plainPanel = root.locator("#menu-plain .j3-popover-panel");
+    await expect(plainPanel).toBeVisible();
+    await expect(plainPanel.locator(".j3-menu-search")).toHaveCount(0);
+    await page.touchscreen.tap(200, 100);
+    await expect(plainPanel).toBeHidden();
   });
 });
 
