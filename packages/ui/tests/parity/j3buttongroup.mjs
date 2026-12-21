@@ -210,7 +210,63 @@ export default {
         "w412-touch-dpr1.5-s1.3": { v138Size: "198x48", kitSize: "198x48", v138Sha256: "355cf06bb0fe33c3191d8bda86dd0e31f9a50b6f4938b0d8613462ad51cf2b23", kitSha256: "63a0dcef9804730026c0fe83d2a8a6c005cac67cc110974184989ddc7c6a4043", changed: 432, maxChannelDelta: 15 },
       },
     },
-    // A105(b): equal values and rects; v1.38 sits in the docs scroller shifted by 0.515625 CSS px. Named capture only.
+    // A110: at text scale 2 and fractional DPR the frame and divider rows rasterise differently (delta 20 to 118) with equal
+    // values and rects; the frame is drawn on all four edges on both pages (measured). Permanent exact pins, past A26.2 and
+    // D-076 by explicit exception for these named captures only; caps unchanged for everything else.
+    {
+      id: "a110-default-frame-divider-pixels",
+      ruling: "A110: A107: kit group is a local scroll container (overflow-x:auto, j3w1 option A); frame and divider rows rasterise differently at fractional DPR",
+      cause: "A107: kit group is a local scroll container (overflow-x:auto, j3w1 option A); frame and divider rows rasterise differently at fractional DPR",
+      removalTrigger: "permanent",
+      state: "default",
+      pixels: {
+        "w1024-dpr1.25-s2": { v138Size: "193x40", kitSize: "193x40", v138Sha256: "e5cf42a7d4a5943f9a26eaf31f68d66f033526e16dd27ac7e69bca3856490263", kitSha256: "fddaa227d047909bc8cd9e52952949d961f6b769611a15078c2cbd2545c2d47f", changed: 433, maxChannelDelta: 20 }, // maxChannelDelta 20
+        "w1280-dpr1.25-s2": { v138Size: "193x40", kitSize: "193x40", v138Sha256: "b47dd35714b6c253f439c094cd53e71333c0dca2fa41cdd30e5e4ff5cfea658e", kitSha256: "fddaa227d047909bc8cd9e52952949d961f6b769611a15078c2cbd2545c2d47f", changed: 419, maxChannelDelta: 20 }, // maxChannelDelta 20
+        "w1440-dpr1.25-s2": { v138Size: "193x40", kitSize: "193x40", v138Sha256: "e87a8c3fb9345ee337736e6398ba3579f772b455a17eea2a43ec1acfed806d80", kitSha256: "fddaa227d047909bc8cd9e52952949d961f6b769611a15078c2cbd2545c2d47f", changed: 420, maxChannelDelta: 20 }, // maxChannelDelta 20
+        "w412-dpr1.25-s2": { v138Size: "193x40", kitSize: "193x40", v138Sha256: "ee3d6ca63b100dc5b1398cd3e543d1b95d8c3717e5e248f0cb45cb6699f9831c", kitSha256: "fddaa227d047909bc8cd9e52952949d961f6b769611a15078c2cbd2545c2d47f", changed: 416, maxChannelDelta: 20 }, // maxChannelDelta 20
+        "w412-dpr1.5-s2": { v138Size: "231x48", kitSize: "231x48", v138Sha256: "48d2340532e276887c1cfaa32ce13046712b813b25a489e93b2599c2581e1bb7", kitSha256: "5cf9b06cce5f09506b508467d46668ea0e8ca03ea0585e625b6a27f5f74685dd", changed: 504, maxChannelDelta: 59 }, // maxChannelDelta 59
+        "w412-touch-dpr1.25-s2": { v138Size: "193x40", kitSize: "193x40", v138Sha256: "7e545e22e46faef19b2cee410184a773b72a376121fcd606e20afc369415b1a7", kitSha256: "fddaa227d047909bc8cd9e52952949d961f6b769611a15078c2cbd2545c2d47f", changed: 419, maxChannelDelta: 20 }, // maxChannelDelta 20
+        "w412-touch-dpr1.5-s2": { v138Size: "231x48", kitSize: "231x48", v138Sha256: "48d2340532e276887c1cfaa32ce13046712b813b25a489e93b2599c2581e1bb7", kitSha256: "5cf9b06cce5f09506b508467d46668ea0e8ca03ea0585e625b6a27f5f74685dd", changed: 504, maxChannelDelta: 59 }, // maxChannelDelta 59
+      },
+    },
+    {
+      id: "a110-disabled-frame-divider-pixels",
+      ruling: "A110: A107: kit group is a local scroll container (overflow-x:auto, j3w1 option A); frame and divider rows rasterise differently at fractional DPR",
+      cause: "A107: kit group is a local scroll container (overflow-x:auto, j3w1 option A); frame and divider rows rasterise differently at fractional DPR",
+      removalTrigger: "permanent",
+      state: "disabled",
+      pixels: {
+        "w1024-dpr1.25-s2": { v138Size: "193x40", kitSize: "193x40", v138Sha256: "442b277b075b62bd7458ce1144b0450f8a9f4e2472b249f4732c40f3a46c8fda", kitSha256: "6a6ad2f6b2f521b929b76e6220eb07203581d66da2571dd199a44a2b80bae726", changed: 392, maxChannelDelta: 26 }, // maxChannelDelta 26
+        "w1280-dpr1.25-s2": { v138Size: "193x40", kitSize: "193x40", v138Sha256: "442b277b075b62bd7458ce1144b0450f8a9f4e2472b249f4732c40f3a46c8fda", kitSha256: "6a6ad2f6b2f521b929b76e6220eb07203581d66da2571dd199a44a2b80bae726", changed: 392, maxChannelDelta: 26 }, // maxChannelDelta 26
+        "w1440-dpr1.25-s2": { v138Size: "193x40", kitSize: "193x40", v138Sha256: "442b277b075b62bd7458ce1144b0450f8a9f4e2472b249f4732c40f3a46c8fda", kitSha256: "6a6ad2f6b2f521b929b76e6220eb07203581d66da2571dd199a44a2b80bae726", changed: 392, maxChannelDelta: 26 }, // maxChannelDelta 26
+        "w412-dpr1.25-s2": { v138Size: "193x40", kitSize: "193x40", v138Sha256: "fa9109c014da64fe28aea92ba7b86579a9074d5531623f94d3212c9b702f2765", kitSha256: "6a6ad2f6b2f521b929b76e6220eb07203581d66da2571dd199a44a2b80bae726", changed: 404, maxChannelDelta: 26 }, // maxChannelDelta 26
+        "w412-dpr1.5-s2": { v138Size: "231x48", kitSize: "231x48", v138Sha256: "e30ccc53eb0a3b75ef47065f5e2e0df0706466f92d4fbf7a7c1ceb07e89e905f", kitSha256: "b25c072749fec4a5d51d10036204ccb31b0ff9e878abaf961a9fc8d75a0e758e", changed: 391, maxChannelDelta: 79 }, // maxChannelDelta 79
+        "w412-touch-dpr1.25-s2": { v138Size: "193x40", kitSize: "193x40", v138Sha256: "88d0397b05228b5bcd0be761e94213fb0884d5ea3957b4cc0386b07e2d6ec3a5", kitSha256: "6a6ad2f6b2f521b929b76e6220eb07203581d66da2571dd199a44a2b80bae726", changed: 402, maxChannelDelta: 26 }, // maxChannelDelta 26
+        "w412-touch-dpr1.5-s2": { v138Size: "231x48", kitSize: "231x48", v138Sha256: "4dcc1d4b409f52f47d76b28f1d50965db64525c30823dc6bfeb1696f7c8aae63", kitSha256: "b25c072749fec4a5d51d10036204ccb31b0ff9e878abaf961a9fc8d75a0e758e", changed: 390, maxChannelDelta: 79 }, // maxChannelDelta 79
+      },
+    },
+    {
+      id: "a110-busy-frame-divider-pixels",
+      ruling: "A110: A107: kit group is a local scroll container (overflow-x:auto, j3w1 option A); frame and divider rows rasterise differently at fractional DPR; A87(3) spinner arc",
+      cause: "A107: kit group is a local scroll container (overflow-x:auto, j3w1 option A); frame and divider rows rasterise differently at fractional DPR; A87(3) spinner arc",
+      removalTrigger: "permanent",
+      state: "busy",
+      pixels: {
+        "w1024-dpr1.25-s2": { v138Size: "193x40", kitSize: "193x40", v138Sha256: "b9a572f45c64d34e5d2ae9bb565a5d52ac49f59f10ba17703723865fcf0788c8", kitSha256: "74bfd4ad2b2bc5411756b3719e304eacbe4cd2e0dd558b573b6712b7c8381bcc", changed: 433, maxChannelDelta: 20 }, // maxChannelDelta 20
+        "w1024-dpr1.5-s2": { v138Size: "231x48", kitSize: "231x48", v138Sha256: "4d2e6fee4bbad4171d9c32d7043fcd27ee32dec2da4bd75828f3c897cfdee9b5", kitSha256: "e2cde7b1abcac710f4a97f5563643e0ac9afcb149a0f8b45ee97c7606483ea90", changed: 167, maxChannelDelta: 118 }, // maxChannelDelta 118
+        "w1280-dpr1.25-s2": { v138Size: "193x40", kitSize: "193x40", v138Sha256: "b9a572f45c64d34e5d2ae9bb565a5d52ac49f59f10ba17703723865fcf0788c8", kitSha256: "74bfd4ad2b2bc5411756b3719e304eacbe4cd2e0dd558b573b6712b7c8381bcc", changed: 433, maxChannelDelta: 20 }, // maxChannelDelta 20
+        "w1280-dpr1.5-s2": { v138Size: "231x48", kitSize: "231x48", v138Sha256: "8920d53474445e24c033e830fc76e15282b32996416b2351dcb4d9abe4d74274", kitSha256: "e2cde7b1abcac710f4a97f5563643e0ac9afcb149a0f8b45ee97c7606483ea90", changed: 167, maxChannelDelta: 118 }, // maxChannelDelta 118
+        "w1440-dpr1.25-s2": { v138Size: "193x40", kitSize: "193x40", v138Sha256: "b9a572f45c64d34e5d2ae9bb565a5d52ac49f59f10ba17703723865fcf0788c8", kitSha256: "74bfd4ad2b2bc5411756b3719e304eacbe4cd2e0dd558b573b6712b7c8381bcc", changed: 433, maxChannelDelta: 20 }, // maxChannelDelta 20
+        "w1440-dpr1.5-s2": { v138Size: "231x48", kitSize: "231x48", v138Sha256: "c378b8d6ac8839f3bf01525a2ba81bbb6ef6ce1adf88098efd25def1332f1c5d", kitSha256: "e2cde7b1abcac710f4a97f5563643e0ac9afcb149a0f8b45ee97c7606483ea90", changed: 167, maxChannelDelta: 118 }, // maxChannelDelta 118
+        "w412-dpr1.25-s2": { v138Size: "193x40", kitSize: "193x40", v138Sha256: "d3a6e20eb046fc60df62e8fa398030288b43228fb8455db3bc98e7261ae30dee", kitSha256: "74bfd4ad2b2bc5411756b3719e304eacbe4cd2e0dd558b573b6712b7c8381bcc", changed: 416, maxChannelDelta: 20 }, // maxChannelDelta 20
+        "w412-dpr1.5-s2": { v138Size: "231x48", kitSize: "231x48", v138Sha256: "bc9b9480fbb4ad4b9f8dfbfa356de86bb04bb504cd4f8849162a535eb59438b9", kitSha256: "74dcd3a99426089c83c336969ed8feb3f115a27a38bb88fa33758356d0b8fa40", changed: 504, maxChannelDelta: 59 }, // maxChannelDelta 59
+        "w412-touch-dpr1.25-s2": { v138Size: "193x40", kitSize: "193x40", v138Sha256: "3d42b52512992fdef9ec0785581075dfe9c347d42913bf5f3815a803ab2baae9", kitSha256: "74bfd4ad2b2bc5411756b3719e304eacbe4cd2e0dd558b573b6712b7c8381bcc", changed: 429, maxChannelDelta: 20 }, // maxChannelDelta 20
+        "w412-touch-dpr1.5-s2": { v138Size: "231x48", kitSize: "231x48", v138Sha256: "bc9b9480fbb4ad4b9f8dfbfa356de86bb04bb504cd4f8849162a535eb59438b9", kitSha256: "74dcd3a99426089c83c336969ed8feb3f115a27a38bb88fa33758356d0b8fa40", changed: 504, maxChannelDelta: 59 }, // maxChannelDelta 59
+      },
+    },
+    // A105(b), extended by A110 to the named toggles captures below: equal values and rects; v1.38 sits in the docs
+    // scroller, which the tool shifts by the measured fractional offset recorded on each capture (hosted values.json).
+    // Past A26.2 and D-076 by explicit exception for these named captures only.
     {
       id: "a105-toggles-container-offset-pixels",
       ruling: "A105: glyph raster phase of the overflowing grouped label at fractional DPR; container offset differs (A15)",
@@ -218,7 +274,16 @@ export default {
       removalTrigger: "permanent",
       state: "toggles",
       pixels: {
-        "w1440-dpr1.5-s2": { v138Size: "273x48", kitSize: "273x48", v138Sha256: "f38388d81e7254c2d4fef1c0e172c6f49f37622c003a426c050553c78bcb8561", kitSha256: "2cab7d800976eac7b810838acef3ec96f8177d6ce17838849564a818756736b4", changed: 3085, maxChannelDelta: 233 },
+        "w1024-dpr1.25-s2": { v138Size: "228x40", kitSize: "228x40", v138Sha256: "4504dddeeb23d54678f7c7a90180cf92a9f974d7ee09b47ed587372448c147df", kitSha256: "3653b9c29846ffb29617b3cd20f11dd7d7ee99a33d6ae28a90034a5dbe9252a0", changed: 619, maxChannelDelta: 59 }, // measured docs-scroller shift dx 0, dy 1.640625 CSS px; maxChannelDelta 59
+        "w1024-dpr1.5-s2": { v138Size: "273x48", kitSize: "273x48", v138Sha256: "f38388d81e7254c2d4fef1c0e172c6f49f37622c003a426c050553c78bcb8561", kitSha256: "2cab7d800976eac7b810838acef3ec96f8177d6ce17838849564a818756736b4", changed: 3085, maxChannelDelta: 233 }, // measured docs-scroller shift dx 0, dy 0.640625 CSS px; maxChannelDelta 233
+        "w1280-dpr1.25-s2": { v138Size: "228x40", kitSize: "228x40", v138Sha256: "047067e7d7b5cd7ac71d01d5c9776be745f7b6cc9070dca58c5bc98dc68ea0dc", kitSha256: "dda6c7dc7eb00b5cda67ea9e99800d85bff19150c9feca9b4a2cbbce85bd2824", changed: 1287, maxChannelDelta: 228 }, // measured docs-scroller shift dx 2, dy 1.515625 CSS px; maxChannelDelta 228
+        "w1280-dpr1.5-s2": { v138Size: "273x48", kitSize: "273x48", v138Sha256: "f38388d81e7254c2d4fef1c0e172c6f49f37622c003a426c050553c78bcb8561", kitSha256: "2cab7d800976eac7b810838acef3ec96f8177d6ce17838849564a818756736b4", changed: 3085, maxChannelDelta: 233 }, // measured docs-scroller shift dx 0, dy 0.515625 CSS px; maxChannelDelta 233
+        "w1440-dpr1.25-s2": { v138Size: "228x40", kitSize: "228x40", v138Sha256: "047067e7d7b5cd7ac71d01d5c9776be745f7b6cc9070dca58c5bc98dc68ea0dc", kitSha256: "dda6c7dc7eb00b5cda67ea9e99800d85bff19150c9feca9b4a2cbbce85bd2824", changed: 1287, maxChannelDelta: 228 }, // measured docs-scroller shift dx 2, dy 1.515625 CSS px; maxChannelDelta 228
+        "w1440-dpr1.5-s2": { v138Size: "273x48", kitSize: "273x48", v138Sha256: "f38388d81e7254c2d4fef1c0e172c6f49f37622c003a426c050553c78bcb8561", kitSha256: "2cab7d800976eac7b810838acef3ec96f8177d6ce17838849564a818756736b4", changed: 3085, maxChannelDelta: 233 }, // measured docs-scroller shift dx 0, dy 0.515625 CSS px; maxChannelDelta 233
+        "w412-dpr1.25-s2": { v138Size: "228x40", kitSize: "228x40", v138Sha256: "0dac586f45eee715bba7c229cd772d47ad422fc1f896c2fa7823bf4ddee0114a", kitSha256: "24053b73ccab5d990b6cddf44651322fb36c91db5724b1421ee3a7257f107059", changed: 403, maxChannelDelta: 29 }, // measured docs-scroller shift dx 0, dy -1.296875 CSS px; maxChannelDelta 29
+        "w412-dpr1.5-s2": { v138Size: "273x48", kitSize: "273x48", v138Sha256: "4369eba24c26c61f0ff07de627ab362509629df9db3bd5c49ee5295d4fd8ee36", kitSha256: "544d7cc3dff18760f047270e41b790f8918e9bf7c823d2529cca514a80c73018", changed: 227, maxChannelDelta: 66 }, // measured docs-scroller shift dx 0, dy 0.703125 CSS px; maxChannelDelta 66
+        "w412-touch-dpr1.25-s2": { v138Size: "228x40", kitSize: "228x40", v138Sha256: "4504dddeeb23d54678f7c7a90180cf92a9f974d7ee09b47ed587372448c147df", kitSha256: "3653b9c29846ffb29617b3cd20f11dd7d7ee99a33d6ae28a90034a5dbe9252a0", changed: 619, maxChannelDelta: 59 }, // measured docs-scroller shift dx 0, dy 1.984375 CSS px; maxChannelDelta 59
+        "w412-touch-dpr1.5-s2": { v138Size: "273x48", kitSize: "273x48", v138Sha256: "da407bf96de16458307111a61d633ed96d79daa1f9278fe8cf8436b17b4f437a", kitSha256: "2cab7d800976eac7b810838acef3ec96f8177d6ce17838849564a818756736b4", changed: 614, maxChannelDelta: 59 }, // measured docs-scroller shift dx 0, dy -0.015625 CSS px; maxChannelDelta 59
       },
     },
     // A106 item 5: the busy arc rasterises differently at DPR 2 (values and rects equal), plus five delta-1 glyph-edge pixels.
