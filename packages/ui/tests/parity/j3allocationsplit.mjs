@@ -24,9 +24,12 @@ export default {
   parts: {
     root: ":scope",
     content: ":scope > :first-child",
-    head: ":scope :is(.plot-top, .j3-plot-top, .alloc-head, .j3-allocation-split-head, .j3-skeleton-line:first-child, .j3-notice.error strong, .j3-error-state-title)",
-    bar: ":scope :is(.alloc-bar, .j3-allocation-split-bar, .j3-empty-hairline, .j3-skeleton-line:nth-child(2), .j3-notice.error svg, .j3-error-state svg)",
-    firstRow: ":scope :is(.alloc-row:first-child, .j3-allocation-split-row, .alloc-cap, .j3-allocation-split-cap, .j3-skeleton-line:last-child, .j3-notice.error button, .j3-error-state-retry)",
+    head: [
+      ":scope :is(.plot-top, .j3-plot-top, .j3-skeleton > div > span:first-child, .j3-notice.error strong, .j3-error-state-title)",
+      ":scope:not(:has(.plot-top, .j3-plot-top)) :is(.alloc-head, .j3-allocation-split-head)",
+    ].join(", "),
+    bar: ":scope :is(.alloc-bar, .j3-allocation-split-bar, .j3-empty-hairline, .j3-skeleton > div > span:nth-child(2), .j3-notice.error svg, .j3-error-state svg)",
+    firstRow: ":scope :is(.alloc-row:first-child, .j3-allocation-split-item:first-child > .j3-allocation-split-row, .alloc-cap, .j3-allocation-split-cap, .j3-skeleton > div > span:last-child, .j3-notice.error button, .j3-error-state-retry)",
   },
   states: {
     populated: {

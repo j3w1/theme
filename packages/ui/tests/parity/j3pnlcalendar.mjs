@@ -46,9 +46,9 @@ export default {
   },
   parts: {
     root: ":scope",
-    head: ":scope :is(.pnl-head, .j3-pnl-cal-head, .j3-empty-hairline, .j3-skeleton-line:first-child)",
-    grid: ":scope :is(.heat-calendar, .j3-heat-calendar, .j3-fin-empty-zero, .j3-skeleton-line:last-child)",
-    firstCell: ":scope :is(.heat-cell, .j3-heat-cell, .j3-fin-empty-title, .j3-skeleton)",
+    head: ":scope :is(.pnl-head, .j3-pnl-cal-head, .j3-empty-hairline, .j3-skeleton > div > span:first-child)",
+    grid: ":scope :is(.heat-calendar, .j3-heat-calendar, .j3-fin-empty-zero, .j3-skeleton > div > span:last-child)",
+    firstCell: ":scope :is(:nth-child(1 of .heat-cell, .j3-heat-cell), .j3-fin-empty-title, .j3-skeleton)",
   },
   states: {
     monthly: {

@@ -16,9 +16,12 @@ export default {
   parts: {
     root: ":scope",
     head: ":scope :is(.bgt-head, .j3-budget-head, .j3-skeleton)",
-    body: ":scope :is(.bgt-body, .j3-budget-body, .j3-skeleton-line:first-child)",
-    indicator: ":scope :is(.bgt-ring-wrap, .j3-budget-ring-wrap, .bgt-bar-track, .j3-budget-bar-track, .j3-skeleton-line:nth-child(2))",
-    status: ":scope :is(.j3-status, .j3-skeleton-line:last-child)",
+    body: ":scope :is(.bgt-body, .j3-budget-body, .j3-skeleton > div > span:first-child)",
+    indicator: [
+      ":scope :is(.bgt-ring-wrap, .j3-budget-ring-wrap, .j3-skeleton > div > span:nth-child(2))",
+      ":scope:not(:has(.bgt-ring-wrap, .j3-budget-ring-wrap)) :is(.bgt-bar-track, .j3-budget-bar-track)",
+    ].join(", "),
+    status: ":scope :is(.j3-status, .j3-skeleton > div > span:last-child)",
   },
   states: {
     onTrack: {

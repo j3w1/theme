@@ -25,9 +25,9 @@ export default {
   parts: {
     root: ":scope",
     content: ":scope > :first-child",
-    head: ":scope :is(.cf-head, .j3-cash-flow-head, .j3-empty-hairline, .j3-skeleton-line:first-child, .j3-notice.error strong, .j3-error-state-title)",
-    bars: ":scope :is(.cf-bars, .j3-cash-flow-bars, .j3-fin-empty-zero, .j3-skeleton-line:nth-child(2), .j3-notice.error svg, .j3-error-state svg)",
-    firstTrack: ":scope :is(.cf-track, .j3-cash-flow-track, .j3-fin-empty-title, .j3-skeleton-line:last-child, .j3-notice.error button, .j3-error-state-retry)",
+    head: ":scope :is(.cf-head, .j3-cash-flow-head, .j3-empty-hairline, .j3-skeleton > div > span:first-child, .j3-notice.error strong, .j3-error-state-title)",
+    bars: ":scope :is(.cf-bars, .j3-cash-flow-bars, .j3-fin-empty-zero, .j3-skeleton > div > span:nth-child(2), .j3-notice.error svg, .j3-error-state svg)",
+    firstTrack: ":scope :is(.cf-bars > :first-child .cf-track:first-child, .j3-cash-flow-item:first-child .j3-cash-flow-track:first-child, .j3-fin-empty-title, .j3-skeleton > div > span:last-child, .j3-notice.error button, .j3-error-state-retry)",
   },
   states: {
     populated: {
