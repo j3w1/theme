@@ -175,6 +175,15 @@
     min-width: 0;
     max-width: 100%;
   }
+  .j3-fx-converter .j3-fxc-unavailable {
+    color: var(--color-v5-subtle);
+    font-size: var(--v5-type-font-lead);
+    line-height: calc(1.384615rem * 0.8125);
+    font-weight: 700;
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
   .j3-fx-converter .j3-fxc-foot {
     display: flex;
     align-items: center;
@@ -219,7 +228,8 @@
     .j3-fx-converter .j3-fxc-amt-sym,
     .j3-fx-converter .j3-fxc-rate-line,
     .j3-fx-converter .j3-fxc-fresh,
-    .j3-fx-converter .j3-fxc-fresh.j3-fxc-fresh--stale {
+    .j3-fx-converter .j3-fxc-fresh.j3-fxc-fresh--stale,
+    .j3-fx-converter .j3-fxc-unavailable {
       color: CanvasText;
     }
   }

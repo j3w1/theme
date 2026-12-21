@@ -67,18 +67,42 @@
     .j3-time-range > .j3-segmented-option:focus-visible {
       outline-color: Highlight;
     }
-    .j3-time-range > .j3-segmented-thumb,
+    .j3-time-range > .j3-segmented-option:disabled {
+      opacity: 1;
+      color: GrayText;
+    }
+    .j3-time-range:not(:has(> [aria-checked="true"]:disabled)) > .j3-segmented-thumb,
     .j3-time-range:has(> [aria-checked="true"]:hover:not(:disabled)) > .j3-segmented-thumb,
     .j3-time-range:has(> [aria-checked="true"]:active:not(:disabled)) > .j3-segmented-thumb,
-    .j3-time-range:not(.j3-segmented--thumb) > .j3-segmented-option[aria-checked="true"],
+    .j3-time-range:not(.j3-segmented--thumb) > .j3-segmented-option[aria-checked="true"]:not(:disabled),
     .j3-time-range:not(.j3-segmented--thumb) > .j3-segmented-option[aria-checked="true"]:hover:not(:disabled),
     .j3-time-range:not(.j3-segmented--thumb) > .j3-segmented-option[aria-checked="true"]:active:not(:disabled) {
       forced-color-adjust: none;
       background: Highlight !important;
     }
-    .j3-time-range > .j3-segmented-option[aria-checked="true"] {
+    .j3-time-range > .j3-segmented-option[aria-checked="true"]:not(:disabled) {
       forced-color-adjust: none;
       color: HighlightText !important;
+    }
+    .j3-time-range:has(> [aria-checked="true"]:disabled) > .j3-segmented-thumb,
+    .j3-time-range:has(> .j3-segmented-option:disabled:only-of-type) > .j3-segmented-thumb {
+      forced-color-adjust: none;
+      opacity: 1;
+      background: Canvas !important;
+      box-sizing: border-box;
+      border: var(--v5-size-hair) solid GrayText;
+    }
+    .j3-time-range:not(.j3-segmented--thumb) > .j3-segmented-option[aria-checked="true"]:disabled {
+      forced-color-adjust: none;
+      opacity: 1;
+      background: Canvas !important;
+      color: GrayText !important;
+      box-shadow: inset 0 0 0 var(--v5-size-hair) GrayText;
+    }
+    .j3-time-range > .j3-segmented-option[aria-checked="true"]:disabled {
+      forced-color-adjust: none;
+      opacity: 1;
+      color: GrayText !important;
     }
     .j3-time-range:has(> [aria-checked="true"]:focus-visible) > .j3-segmented-thumb {
       box-sizing: border-box;

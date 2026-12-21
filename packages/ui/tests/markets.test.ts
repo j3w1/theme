@@ -132,13 +132,30 @@ describe("J3FxRate", () => {
     expect(error.emitted("retry")).toHaveLength(1);
     error.unmount();
 
-    for (const rate of [Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY]) {
+    for (const rate of [0, -7, Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY]) {
       const bad = mount(J3FxRate, { props: { rate } });
       expect(bad.classes()).toContain("j3-fx-rate--empty");
       expect(bad.text()).toContain("No rate quoted");
+      expect(bad.text()).not.toContain("0.0000");
+      expect(bad.text()).not.toContain("-7.0000");
       expect(bad.text()).not.toMatch(/NaN|Infinity/);
       bad.unmount();
     }
+
+    // Transitioning to or from <= 0 must never announce a bogus rate update or flash
+    const zeroCheck = mount(J3FxRate, { props: { rate: 7.25 } });
+    await zeroCheck.setProps({ rate: 0 });
+    await nextTick();
+    expect(zeroCheck.classes()).toContain("j3-fx-rate--empty");
+    expect(zeroCheck.classes()).not.toContain("j3-fx-rate--flash-down");
+    await zeroCheck.setProps({ rate: -7 });
+    await nextTick();
+    expect(zeroCheck.classes()).toContain("j3-fx-rate--empty");
+    await zeroCheck.setProps({ rate: 7.3 });
+    await nextTick();
+    expect(zeroCheck.classes()).not.toContain("j3-fx-rate--flash-up");
+    expect(zeroCheck.find(".j3-fx-sr").text()).toBe("");
+    zeroCheck.unmount();
 
     const sparse: number[] = [];
     sparse[0] = 7.21;
@@ -152,6 +169,43 @@ describe("J3FxRate", () => {
     expect(withSparse.find(".j3-fx-spread-val").text()).toBe("Spread — bp");
     expect(withSparse.text()).not.toMatch(/NaN|Infinity/);
     withSparse.unmount();
+  });
+
+  it("forwards safe root attrs while protecting internal identity, pair, and state attrs", () => {
+    const live = mount(J3FxRate, {
+      props: { base: "EUR", quote: "USD", rate: 1.0842, selectable: true },
+      attrs: {
+        id: "fx-custom",
+        class: "caller-card",
+        style: "margin-top: 4px",
+        "aria-label": "EUR USD quote",
+        "data-test": "fx-ok",
+        "data-j3-cmp": "Spoof",
+        "data-j3-selectable": "false",
+        "data-pair": "FAKE/PAIR",
+        "data-state": "tampered",
+      },
+    });
+    expect(live.attributes("id")).toBe("fx-custom");
+    expect(live.classes()).toContain("j3-fx-rate");
+    expect(live.classes()).toContain("caller-card");
+    expect(live.attributes("style")).toContain("margin-top: 4px");
+    expect(live.attributes("aria-label")).toBe("EUR USD quote");
+    expect(live.attributes("data-test")).toBe("fx-ok");
+    expect(live.attributes("data-j3-cmp")).toBe("J3FxRate");
+    expect(live.attributes("data-j3-selectable")).toBe("true");
+    expect(live.attributes("data-pair")).toBe("EUR/USD");
+    expect(live.attributes("data-state")).toBeUndefined();
+    live.unmount();
+
+    const loading = mount(J3FxRate, {
+      props: { loading: true },
+      attrs: { "aria-busy": "false", "data-pair": "FAKE/PAIR", "data-j3-cmp": "Spoof" },
+    });
+    expect(loading.attributes("aria-busy")).toBe("true");
+    expect(loading.attributes("data-pair")).toBeUndefined();
+    expect(loading.attributes("data-j3-cmp")).toBe("J3FxRate");
+    loading.unmount();
   });
 
   it("renders cleanly under SSR with zero NaN/Infinity", async () => {
@@ -226,23 +280,178 @@ describe("J3FxConverter", () => {
       w.unmount();
     }
 
+    // Invalid cross-currency rate (0) must never substitute rate = 1 or allow convert
+    const badCross = mount(J3FxConverter, {
+      props: { amount: 3, from: "USD", to: "CNY", rates: { "USD/CNY": 0 }, feePct: 0.25 },
+    });
+    expect(badCross.find(".j3-fxc-rate-line strong").text()).toBe("1 USD = — CNY");
+    expect(badCross.find(".j3-fxc-unavailable").text()).toBe("Quote unavailable");
+    expect(badCross.find(".j3-fxc-result-val .j3-money").exists()).toBe(false);
+    expect(badCross.find("button.j3-fxc-submit").attributes("disabled")).toBeDefined();
+    await badCross.find("button.j3-fxc-submit").trigger("click");
+    expect(badCross.emitted("convert")).toBeUndefined();
+    badCross.unmount();
+
+    // Same-currency still keeps rate = 1 even with an empty rates table
+    const sameCur = mount(J3FxConverter, {
+      props: { amount: 100, from: "USD", to: "USD", rates: {}, feePct: 0 },
+    });
+    expect(sameCur.find(".j3-fxc-rate-line strong").text()).toBe("1 USD = 1.0000 USD");
+    expect(sameCur.find("button.j3-fxc-submit").attributes("disabled")).toBeUndefined();
+    await sameCur.find("button.j3-fxc-submit").trigger("click");
+    expect(sameCur.emitted("convert")?.[0]?.[0]).toEqual({
+      amount: 100,
+      from: "USD",
+      to: "USD",
+      rate: 1,
+      converted: 100,
+      fee: 0,
+    });
+    sameCur.unmount();
+
+    // Number.MAX_VALUE and result overflow render unavailable-result state and disable convert
+    const maxVal = mount(J3FxConverter, {
+      props: { amount: Number.MAX_VALUE, from: "USD", to: "CNY" },
+    });
+    expect(maxVal.find(".j3-fxc-unavailable").text()).toBe("Amount out of range");
+    expect(maxVal.find("button.j3-fxc-submit").attributes("disabled")).toBeDefined();
+    await maxVal.find("button.j3-fxc-submit").trigger("click");
+    expect(maxVal.emitted("convert")).toBeUndefined();
+    expect(maxVal.text()).not.toMatch(/NaN|Infinity/);
+    maxVal.unmount();
+
+    const resultOverflow = mount(J3FxConverter, {
+      props: { amount: 1e12, from: "USD", to: "CNY", rates: { "USD/CNY": 100 }, feePct: 0 },
+    });
+    expect(resultOverflow.find(".j3-fxc-unavailable").text()).toBe("Amount out of range");
+    expect(resultOverflow.find("button.j3-fxc-submit").attributes("disabled")).toBeDefined();
+    await resultOverflow.find("button.j3-fxc-submit").trigger("click");
+    expect(resultOverflow.emitted("convert")).toBeUndefined();
+    resultOverflow.unmount();
+
     const overflow = mount(J3FxConverter, {
       props: { amount: 1e308, feePct: 250, rates: { "USD/CNY": 1e308 } },
     });
+    expect(overflow.find("button.j3-fxc-submit").attributes("disabled")).toBeDefined();
     expect(overflow.text()).not.toMatch(/NaN|Infinity/);
     overflow.unmount();
 
+    // Validate input BEFORE stripping sign/exponent/invalid characters, with consistent supported range
     const inputWrap = mount(J3FxConverter, { props: { amount: 0 } });
     const input = inputWrap.find("input.j3-fxc-amt-input");
     await input.trigger("focus");
+
+    (input.element as HTMLInputElement).value = "-123.45";
+    await input.trigger("input");
+    expect(inputWrap.emitted("update:amount")?.at(-1)).toEqual([0]);
+    expect(inputWrap.find("button.j3-fxc-submit").attributes("disabled")).toBeDefined();
+
+    (input.element as HTMLInputElement).value = "1e+21";
+    await input.trigger("input");
+    expect(inputWrap.emitted("update:amount")?.at(-1)).toEqual([0]);
+
     (input.element as HTMLInputElement).value = "12345.67abc";
     await input.trigger("input");
-    expect(inputWrap.emitted("update:amount")?.at(-1)).toEqual([12345.67]);
+    expect(inputWrap.emitted("update:amount")?.at(-1)).toEqual([0]);
+
+    const pasteEvent = { clipboardData: { getData: () => "1e+21" } };
+    await input.trigger("paste", pasteEvent);
+    expect(inputWrap.emitted("update:amount")?.at(-1)).toEqual([0]);
+    expect((input.element as HTMLInputElement).value).toBe("");
+
+    const validPaste = { clipboardData: { getData: () => "1,234.56" } };
+    await input.trigger("paste", validPaste);
+    expect(inputWrap.emitted("update:amount")?.at(-1)).toEqual([1234.56]);
+    expect((input.element as HTMLInputElement).value).toBe("1,234.56");
+
     (input.element as HTMLInputElement).value = "9".repeat(400);
     await input.trigger("input");
     expect(inputWrap.emitted("update:amount")?.at(-1)).toEqual([0]);
+    expect(inputWrap.find(".j3-fxc-unavailable").exists()).toBe(true);
     expect(inputWrap.text()).not.toMatch(/NaN|Infinity/);
     inputWrap.unmount();
+
+    // Over-limit initial prop is rejected consistently (not accepted on mount then reset on blur)
+    const overProp = mount(J3FxConverter, { props: { amount: 1e14 } });
+    expect((overProp.find("input.j3-fxc-amt-input").element as HTMLInputElement).value).toBe("");
+    expect(overProp.find(".j3-fxc-unavailable").exists()).toBe(true);
+    expect(overProp.find("button.j3-fxc-submit").attributes("disabled")).toBeDefined();
+    await overProp.find("input.j3-fxc-amt-input").trigger("focus");
+    await overProp.find("input.j3-fxc-amt-input").trigger("blur");
+    expect(overProp.emitted("update:amount")).toBeUndefined();
+    expect(overProp.find(".j3-fxc-unavailable").exists()).toBe(true);
+    overProp.unmount();
+  });
+
+  it("syncs draft on genuine external amount updates while focused and preserves v-model echo formatting", async () => {
+    const ext = mount(J3FxConverter, { props: { amount: 123.45 } });
+    const extInput = ext.find("input.j3-fxc-amt-input");
+    await extInput.trigger("focus");
+    expect((extInput.element as HTMLInputElement).value).toBe("123.45");
+
+    // External parent update from 123.45 -> 5 while focused must update input immediately
+    await ext.setProps({ amount: 5 });
+    await nextTick();
+    expect((extInput.element as HTMLInputElement).value).toBe("5.00");
+
+    // Blurring must NOT re-emit stale 123.45
+    await extInput.trigger("blur");
+    expect(ext.emitted("update:amount")).toBeUndefined();
+    expect((extInput.element as HTMLInputElement).value).toBe("5.00");
+    ext.unmount();
+
+    // Normal v-model echo while focused preserves in-progress decimal draft ("123.")
+    const echoed = mount(J3FxConverter, { props: { amount: 100 } });
+    const echoInput = echoed.find("input.j3-fxc-amt-input");
+    await echoInput.trigger("focus");
+    (echoInput.element as HTMLInputElement).value = "123.";
+    await echoInput.trigger("input");
+    expect(echoed.emitted("update:amount")?.at(-1)).toEqual([123]);
+    await echoed.setProps({ amount: 123 });
+    await nextTick();
+    expect((echoInput.element as HTMLInputElement).value).toBe("123.");
+
+    // Subsequent genuine external update after echo still syncs immediately
+    await echoed.setProps({ amount: 5 });
+    await nextTick();
+    expect((echoInput.element as HTMLInputElement).value).toBe("5.00");
+    echoed.unmount();
+  });
+
+  it("forwards safe root attrs while protecting internal identity and state attrs", () => {
+    const w = mount(J3FxConverter, {
+      props: { amount: 100, selectable: true },
+      attrs: {
+        id: "fxc-custom",
+        class: "caller-fxc",
+        style: "padding: 8px",
+        "aria-label": "FX desk",
+        "data-test": "fxc-ok",
+        "data-j3-cmp": "Spoof",
+        "data-j3-selectable": "false",
+        "data-pair": "FAKE/PAIR",
+        "data-state": "tampered",
+      },
+    });
+    expect(w.attributes("id")).toBe("fxc-custom");
+    expect(w.classes()).toContain("j3-fx-converter");
+    expect(w.classes()).toContain("caller-fxc");
+    expect(w.attributes("style")).toContain("padding: 8px");
+    expect(w.attributes("aria-label")).toBe("FX desk");
+    expect(w.attributes("data-test")).toBe("fxc-ok");
+    expect(w.attributes("data-j3-cmp")).toBe("J3FxConverter");
+    expect(w.attributes("data-j3-selectable")).toBe("true");
+    expect(w.attributes("data-pair")).toBeUndefined();
+    expect(w.attributes("data-state")).toBeUndefined();
+    w.unmount();
+
+    const loading = mount(J3FxConverter, {
+      props: { loading: true },
+      attrs: { "aria-busy": "false", "data-j3-cmp": "Spoof" },
+    });
+    expect(loading.attributes("aria-busy")).toBe("true");
+    expect(loading.attributes("data-j3-cmp")).toBe("J3FxConverter");
+    loading.unmount();
   });
 
   it("handles stale, loading, error (with retry), and SSR cleanly", async () => {
@@ -319,6 +528,25 @@ describe("J3TimeRange", () => {
       expect(btn.attributes("disabled")).toBeDefined();
     }
     off.unmount();
+
+    // Deduplicate options by optionValue (first-occurrence rule) so keys, checked state, and roving arrows stay unique
+    const dupes = mount(J3TimeRange, {
+      props: { modelValue: "1M", options: ["1M", "1M", "Custom"] },
+    });
+    const dupeButtons = dupes.findAll("button[role='radio']");
+    expect(dupeButtons.map((b) => b.text())).toEqual(["1M", "Custom"]);
+    expect(dupeButtons.filter((b) => b.attributes("aria-checked") === "true")).toHaveLength(1);
+    expect(dupeButtons.filter((b) => b.attributes("tabindex") === "0")).toHaveLength(1);
+    await dupeButtons[0].trigger("keydown", { key: "ArrowRight" });
+    expect(dupes.emitted("update:modelValue")?.[0]).toEqual(["Custom"]);
+    expect(dupes.emitted("custom")).toHaveLength(1);
+    dupes.unmount();
+
+    const firstWins = mount(J3TimeRange, {
+      props: { modelValue: "1M", options: [{ label: "1 Month", value: "1M" }, "1M", "Custom"] },
+    });
+    expect(firstWins.findAll("button[role='radio']").map((b) => b.text())).toEqual(["1 Month", "Custom"]);
+    firstWins.unmount();
 
     const html = await renderToString(
       createSSRApp(() => h(J3Provider, null, () => h(J3TimeRange, { modelValue: "1M" }))),

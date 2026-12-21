@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useId, watch, type VNode } from "vue";
+import { computed, ref, useAttrs, useId, watch, type VNode } from "vue";
 import { useSelectable } from "../config";
 import {
   DEFAULT_FX_FROM_CURRENCIES,
@@ -17,7 +17,7 @@ import J3Money from "./J3Money.vue";
 import J3Select from "./J3Select.vue";
 import J3Skeleton from "./J3Skeleton.vue";
 
-defineOptions({ name: "J3FxConverter" });
+defineOptions({ name: "J3FxConverter", inheritAttrs: false });
 
 export type {
   J3FxConverterEvents,
@@ -26,33 +26,89 @@ export type {
   J3FxConvertPayload,
 } from "../metadata/markets";
 
-const MAX_EDITABLE_AMOUNT = 1e15;
+// Consistent maximum supported monetary amount across initial props, edits, paste, and results
+// (1e13 * 100 <= Number.MAX_SAFE_INTEGER so cent rounding stays exact).
+const MAX_SUPPORTED_AMOUNT = 1e13;
 
-function safeRound2(value: number): number {
+type ParsedAmount =
+  | { readonly kind: "empty" }
+  | { readonly kind: "valid"; readonly value: number }
+  | { readonly kind: "overflow" }
+  | { readonly kind: "invalid" };
+
+function safeRound2(value: number): number | null {
   if (!Number.isFinite(value) || value <= 0) return 0;
+  if (value > MAX_SUPPORTED_AMOUNT) return null;
   const scaled = value * 100;
-  if (!Number.isFinite(scaled)) return 0;
-  return Math.round(scaled) / 100;
+  if (!Number.isFinite(scaled)) return null;
+  const rounded = Math.round(scaled) / 100;
+  if (!Number.isFinite(rounded) || rounded > MAX_SUPPORTED_AMOUNT) return null;
+  return rounded;
 }
 
-function sanitizeAmount(value: unknown): number {
-  if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) return 0;
-  return safeRound2(value);
+function sanitizeAmountProp(value: unknown): ParsedAmount {
+  if (typeof value !== "number" || Number.isNaN(value) || value <= 0) {
+    return { kind: "valid", value: 0 };
+  }
+  if (!Number.isFinite(value) || value > MAX_SUPPORTED_AMOUNT) {
+    return { kind: "overflow" };
+  }
+  const rounded = safeRound2(value);
+  if (rounded === null) return { kind: "overflow" };
+  return { kind: "valid", value: rounded };
 }
 
-function parseClean(str: string): number {
-  const cleaned = String(str || "")
-    .replace(/−/g, "-")
-    .replace(/[^\d.,-]/g, "")
-    .replace(/,/g, "");
-  const n = parseFloat(cleaned);
-  if (!Number.isFinite(n) || n <= 0 || n > MAX_EDITABLE_AMOUNT) return 0;
-  return safeRound2(n);
+function parseDraft(str: string): ParsedAmount {
+  const trimmed = String(str ?? "").trim();
+  if (!trimmed) return { kind: "empty" };
+  // Validate BEFORE stripping any characters: reject negative signs (-, −), plus signs,
+  // scientific notation (e, E), letters, multiple dots, or commas after the decimal point.
+  if (!/^[\d,]*(?:\.\d*)?$/.test(trimmed)) return { kind: "invalid" };
+  if (trimmed.includes(",") && !/\d/.test(trimmed)) return { kind: "invalid" };
+  const normalized = trimmed.replaceAll(",", "");
+  if (!normalized || normalized === ".") return { kind: "empty" };
+  const n = Number(normalized);
+  if (!Number.isFinite(n) || n > MAX_SUPPORTED_AMOUNT) return { kind: "overflow" };
+  if (n <= 0) return { kind: "valid", value: 0 };
+  const rounded = safeRound2(n);
+  if (rounded === null) return { kind: "overflow" };
+  return { kind: "valid", value: rounded };
 }
 
 function normalizeCode(raw: unknown, fallback: string): string {
   const trimmed = typeof raw === "string" ? raw.trim().toUpperCase() : "";
   return trimmed || fallback;
+}
+
+function isSafeRootAttr(key: string): boolean {
+  switch (key) {
+    case "id":
+    case "class":
+    case "style":
+    case "title":
+    case "dir":
+    case "lang":
+    case "hidden":
+    case "inert":
+    case "part":
+    case "slot":
+    case "translate":
+    case "role":
+    case "tabindex":
+      return true;
+    default:
+      if (key.startsWith("data-")) {
+        return (
+          key !== "data-j3-cmp" &&
+          key !== "data-j3-selectable" &&
+          key !== "data-pair" &&
+          key !== "data-state" &&
+          key !== "data-j3-state"
+        );
+      }
+      if (key.startsWith("aria-")) return true;
+      return /^on[A-Z]/.test(key) && key !== "onRetry" && key !== "onConvert" && !key.includes(":");
+  }
 }
 
 const props = withDefaults(defineProps<J3FxConverterProps>(), {
@@ -71,22 +127,39 @@ const props = withDefaults(defineProps<J3FxConverterProps>(), {
 });
 
 const emit = defineEmits<J3FxConverterEvents>();
+const attrs = useAttrs();
 const selectable = useSelectable("content", () => props.selectable);
 
 const inputId = `j3-fxc-amt-${useId()}`;
 const focused = ref(false);
-const amt = ref<number>(sanitizeAmount(props.amount));
+const initialAmount = sanitizeAmountProp(props.amount);
+const amt = ref<number>(initialAmount.kind === "valid" ? initialAmount.value : 0);
+const amtOverflow = ref<boolean>(initialAmount.kind === "overflow");
 const fromC = ref<string>(normalizeCode(props.from, "USD"));
 const toC = ref<string>(normalizeCode(props.to, "CNY"));
 const rawText = ref<string>(amt.value ? numberText(amt.value, 2) : "");
+let lastEmittedAmount: number | undefined = undefined;
+let dirtyDraft = false;
+
+function emitAmount(value: number): void {
+  amt.value = value;
+  lastEmittedAmount = value;
+  emit("update:amount", value);
+}
 
 watch(
   () => props.amount,
   (next) => {
-    const clean = sanitizeAmount(next);
+    const parsed = sanitizeAmountProp(next);
+    const clean = parsed.kind === "valid" ? parsed.value : 0;
+    const isOverflow = parsed.kind === "overflow";
+    const isEcho = !isOverflow && lastEmittedAmount !== undefined && Object.is(clean, lastEmittedAmount);
+    lastEmittedAmount = undefined;
     amt.value = clean;
-    if (!focused.value) {
+    amtOverflow.value = isOverflow;
+    if (!focused.value || !isEcho) {
       rawText.value = clean ? numberText(clean, 2) : "";
+      dirtyDraft = false;
     }
   },
 );
@@ -116,29 +189,39 @@ const safeFeePct = computed(() => {
   return Math.min(100, props.feePct);
 });
 
-const pairRate = computed(() => {
+const pairRate = computed<number | null>(() => {
   if (fromC.value === toC.value) return 1;
   const table = resolvedRates.value;
-  const direct = table[`${fromC.value}/${toC.value}`];
+  const directKey = `${fromC.value}/${toC.value}`;
+  const direct = Object.hasOwn(table, directKey) ? table[directKey] : undefined;
   if (typeof direct === "number" && Number.isFinite(direct) && direct > 0) return direct;
-  const inv = table[`${toC.value}/${fromC.value}`];
+  const invKey = `${toC.value}/${fromC.value}`;
+  const inv = Object.hasOwn(table, invKey) ? table[invKey] : undefined;
   if (typeof inv === "number" && Number.isFinite(inv) && inv > 0) {
     const inverted = 1 / inv;
     if (Number.isFinite(inverted) && inverted > 0) return inverted;
   }
-  return 1;
+  return null;
 });
 
-const fee = computed(() => {
+const fee = computed<number>(() => {
+  if (amt.value <= 0) return 0;
   const raw = amt.value * (safeFeePct.value / 100);
-  return Number.isFinite(raw) ? safeRound2(raw) : 0;
+  const rounded = safeRound2(raw);
+  return rounded ?? 0;
 });
 
-const converted = computed(() => {
+const converted = computed<number | null>(() => {
+  if (amtOverflow.value || pairRate.value === null) return null;
+  if (amt.value <= 0) return 0;
   const net = Math.max(0, amt.value - fee.value);
   const raw = net * pairRate.value;
-  return Number.isFinite(raw) ? safeRound2(raw) : 0;
+  if (!Number.isFinite(raw) || raw > MAX_SUPPORTED_AMOUNT) return null;
+  return safeRound2(raw);
 });
+
+const hasValidResult = computed(() => pairRate.value !== null && converted.value !== null && !amtOverflow.value);
+const canConvert = computed(() => amt.value > 0 && hasValidResult.value);
 
 const isStale = computed(() =>
   Boolean(props.stale || (typeof props.ageMinutes === "number" && Number.isFinite(props.ageMinutes) && props.ageMinutes > 15)),
@@ -158,12 +241,35 @@ const toCurrencies = computed<readonly string[]>(() =>
     : [...DEFAULT_FX_TO_CURRENCIES, toC.value],
 );
 
-const rateLineText = computed(() => `1 ${fromC.value} = ${numberText(pairRate.value, 4)} ${toC.value}`);
+const rateLineText = computed(() =>
+  pairRate.value === null
+    ? `1 ${fromC.value} = — ${toC.value}`
+    : `1 ${fromC.value} = ${numberText(pairRate.value, 4)} ${toC.value}`,
+);
+const unavailableText = computed(() => (pairRate.value === null ? "Quote unavailable" : "Amount out of range"));
 const freshnessText = computed(() =>
   isStale.value ? `⚠ Stale · as of ${props.asOf}` : `As of ${props.asOf} · ${props.source}`,
 );
 const swapLabel = computed(() => `Swap ${fromC.value} and ${toC.value}`);
 const exchangeIconNode = computed(() => finIcon("exchange", 24, "neutral"));
+
+function getRootAttrs(baseClass: unknown, internal?: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(attrs)) {
+    if (isSafeRootAttr(k)) {
+      out[k] = v;
+    }
+  }
+  out.class = out.class ? [baseClass, out.class] : baseClass;
+  if (internal) {
+    for (const [k, v] of Object.entries(internal)) {
+      out[k] = v;
+    }
+  }
+  out["data-j3-cmp"] = "J3FxConverter";
+  out["data-j3-selectable"] = String(selectable.value);
+  return out;
+}
 
 function onBeforeInput(e: Event): void {
   rememberEdit(e);
@@ -172,36 +278,69 @@ function onBeforeInput(e: Event): void {
 function onInput(e: Event): void {
   const target = e.target as HTMLInputElement | null;
   if (!target) return;
-  if (/[^\d.,]|\..*\./.test(target.value)) {
-    target.value = target.value.replace(/[^\d.,]/g, "").replace(/(\..*)\./, "$1");
+  dirtyDraft = true;
+  const parsed = parseDraft(target.value);
+  if (parsed.kind === "invalid") {
+    rawText.value = target.value;
+    amtOverflow.value = false;
+    emitAmount(0);
+    return;
+  }
+  if (parsed.kind === "overflow") {
+    rawText.value = target.value;
+    amtOverflow.value = true;
+    emitAmount(0);
+    return;
+  }
+  if (target.value !== target.value.trim()) {
+    target.value = target.value.trim();
   }
   rawText.value = groupDraft(target, true);
-  const parsed = parseClean(rawText.value);
-  amt.value = parsed;
-  emit("update:amount", parsed);
+  const grouped = parseDraft(rawText.value);
+  amtOverflow.value = grouped.kind === "overflow";
+  emitAmount(grouped.kind === "valid" ? grouped.value : 0);
 }
 
 function onPaste(e: ClipboardEvent): void {
   const clip = e.clipboardData?.getData("text");
   if (clip == null) return;
   e.preventDefault();
-  const parsed = parseClean(clip);
-  amt.value = parsed;
-  rawText.value = parsed ? numberText(parsed, 2) : "";
-  emit("update:amount", parsed);
+  dirtyDraft = true;
+  const parsed = parseDraft(clip);
+  if (parsed.kind === "valid") {
+    amtOverflow.value = false;
+    rawText.value = parsed.value ? numberText(parsed.value, 2) : "";
+    emitAmount(parsed.value);
+    return;
+  }
+  amtOverflow.value = parsed.kind === "overflow";
+  rawText.value = "";
+  emitAmount(0);
 }
 
 function onFocus(): void {
   focused.value = true;
-  if (!amt.value) rawText.value = "";
+  if (!amt.value && !dirtyDraft) rawText.value = "";
 }
 
 function onBlur(): void {
   focused.value = false;
-  const parsed = parseClean(rawText.value);
-  amt.value = parsed;
-  rawText.value = parsed ? numberText(parsed, 2) : "";
-  emit("update:amount", parsed);
+  if (!dirtyDraft) {
+    lastEmittedAmount = undefined;
+    return;
+  }
+  dirtyDraft = false;
+  const parsed = parseDraft(rawText.value);
+  if (parsed.kind === "valid") {
+    amtOverflow.value = false;
+    rawText.value = parsed.value ? numberText(parsed.value, 2) : "";
+    if (parsed.value !== amt.value) emitAmount(parsed.value);
+  } else {
+    amtOverflow.value = parsed.kind === "overflow";
+    rawText.value = "";
+    if (amt.value !== 0) emitAmount(0);
+  }
+  lastEmittedAmount = undefined;
 }
 
 function onSelectFrom(next: string | number | undefined): void {
@@ -227,7 +366,7 @@ function swap(): void {
 }
 
 function onConvert(): void {
-  if (amt.value <= 0) return;
+  if (!canConvert.value || pairRate.value === null || converted.value === null) return;
   emit("convert", {
     amount: amt.value,
     from: fromC.value,
@@ -244,18 +383,13 @@ const RenderNode = (p: { node: VNode | null }) => p.node;
 <template>
   <section
     v-if="loading"
-    class="j3-fx-converter j3-fx-converter--loading"
-    aria-busy="true"
-    data-j3-cmp="J3FxConverter"
-    :data-j3-selectable="String(selectable)"
+    v-bind="getRootAttrs('j3-fx-converter j3-fx-converter--loading', { 'aria-busy': 'true' })"
   >
     <J3Skeleton :lines="4" label="Loading" :selectable="selectable" />
   </section>
   <section
     v-else-if="error"
-    class="j3-fx-converter j3-fx-converter--error"
-    data-j3-cmp="J3FxConverter"
-    :data-j3-selectable="String(selectable)"
+    v-bind="getRootAttrs('j3-fx-converter j3-fx-converter--error')"
   >
     <J3ErrorState
       title="Quote unavailable"
@@ -267,9 +401,7 @@ const RenderNode = (p: { node: VNode | null }) => p.node;
   </section>
   <section
     v-else
-    :class="['j3-fx-converter', { 'j3-fx-converter--stale': isStale }]"
-    data-j3-cmp="J3FxConverter"
-    :data-j3-selectable="String(selectable)"
+    v-bind="getRootAttrs(['j3-fx-converter', { 'j3-fx-converter--stale': isStale }])"
   >
     <div class="j3-fxc-row">
       <div class="j3-fxc-amt">
@@ -333,7 +465,16 @@ const RenderNode = (p: { node: VNode | null }) => p.node;
       </div>
       <div class="j3-fxc-result-val">
         <J3CurrencyCoin :code="toC" :size="24" :selectable="selectable" />
-        <J3Money :amount="converted" :currency="toC" size="card" kind="in" code :selectable="selectable" />
+        <J3Money
+          v-if="hasValidResult"
+          :amount="converted!"
+          :currency="toC"
+          size="card"
+          kind="in"
+          code
+          :selectable="selectable"
+        />
+        <span v-else class="j3-fxc-unavailable" role="status">{{ unavailableText }}</span>
       </div>
     </div>
     <div class="j3-fxc-foot">
@@ -344,7 +485,7 @@ const RenderNode = (p: { node: VNode | null }) => p.node;
       <J3Button
         variant="primary"
         class="j3-fxc-submit"
-        :disabled="amt <= 0"
+        :disabled="!canConvert"
         :selectable="selectable"
         @click="onConvert"
       >

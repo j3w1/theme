@@ -13,6 +13,7 @@ const events = {
 
 const liveRate = ref(7.2485);
 const timeRange = ref<string | number>("1M");
+const customRange = ref<string | number>("1D");
 const convAmount = ref(10000);
 const convFrom = ref("USD");
 const convTo = ref("CNY");
@@ -60,6 +61,17 @@ createApp(() =>
       }),
     ]),
     h("div", { style: "width: 380px; max-width: 100%;" }, [
+      h(J3FxRate, {
+        id: "fx-extreme-change",
+        base: "USD",
+        quote: "JPY",
+        rate: 154.25,
+        changePct: 1e40,
+        asOf: "14:05",
+        source: "Tokyo desk",
+      }),
+    ]),
+    h("div", { style: "width: 380px; max-width: 100%;" }, [
       h(J3FxRate, { id: "fx-loading", loading: true }),
     ]),
     h("div", { style: "width: 380px; max-width: 100%;" }, [
@@ -88,12 +100,23 @@ createApp(() =>
     ]),
     h("div", { style: "width: 380px; max-width: 100%;" }, [
       h(J3FxConverter, {
+        id: "fxc-long-source",
+        amount: 10000,
+        from: "USD",
+        to: "CNY",
+        asOf: "14:04",
+        source: "SuperLongUnbrokenDeskQuoteSourceLabelForReflowCheck",
+        stale: false,
+      }),
+    ]),
+    h("div", { style: "width: 380px; max-width: 100%;" }, [
+      h(J3FxConverter, {
         id: "fxc-stale",
         amount: 10000,
         from: "USD",
         to: "CNY",
         asOf: "13:20",
-        source: "SuperLongUnbrokenDeskQuoteSourceLabelForReflowCheck",
+        source: "Desk quote",
         stale: true,
       }),
     ]),
@@ -115,6 +138,23 @@ createApp(() =>
         "onUpdate:modelValue": (v: string | number) => {
           timeRange.value = v;
           events.timeRanges.push(v);
+        },
+        onCustom: () => { events.customCount += 1; },
+      }),
+    ]),
+    h("div", { style: "max-width: 100%;" }, [
+      h(J3TimeRange, {
+        id: "tr-custom",
+        modelValue: customRange.value,
+        label: "Custom reporting window",
+        options: [
+          "1D",
+          { label: "1M", disabled: true },
+          "QuarterToDateExtendedReportingWindowRangeLabel",
+          "Custom",
+        ],
+        "onUpdate:modelValue": (v: string | number) => {
+          customRange.value = v;
         },
         onCustom: () => { events.customCount += 1; },
       }),

@@ -6,7 +6,7 @@ import {
   type J3TimeRangeProps,
 } from "../metadata/markets";
 import type { J3SegmentedItem } from "../metadata/segmented";
-import { SEGMENTED_CMP_KEY, type J3ChoiceValue } from "../primitives/options";
+import { optionValue, SEGMENTED_CMP_KEY, type J3ChoiceValue } from "../primitives/options";
 import J3Segmented from "./J3Segmented.vue";
 
 defineOptions({ name: "J3TimeRange", inheritAttrs: false });
@@ -30,11 +30,16 @@ const resolvedOptions = computed<readonly J3SegmentedItem[]>(() => {
   if (raw === undefined) return DEFAULT_TIME_RANGE_OPTIONS;
   if (!Array.isArray(raw)) return DEFAULT_TIME_RANGE_OPTIONS;
   const out: J3SegmentedItem[] = [];
+  const seen: J3ChoiceValue[] = [];
   for (let i = 0; i < raw.length; i++) {
     if (i in raw) {
       const item = raw[i];
       if (typeof item === "string" || typeof item === "number" || (typeof item === "object" && item !== null)) {
-        out.push(item);
+        const value = optionValue(item);
+        if (!seen.includes(value)) {
+          seen.push(value);
+          out.push(item);
+        }
       }
     }
   }

@@ -43,7 +43,7 @@ export interface J3FxRateProps {
   base?: string;
   /** Quote ISO 4217 currency code (e.g. "CNY"). */
   quote?: string;
-  /** Exchange rate of 1 base currency in quote currency. Non-finite values show the empty state. */
+  /** Exchange rate of 1 base currency in quote currency. Non-finite or non-positive values show the empty state. */
   rate?: number;
   /** Explicit bid quote; defaults to rate - 0.0012 when omitted or non-finite. */
   bid?: number;
@@ -116,13 +116,13 @@ export interface J3FxConvertPayload {
 }
 
 export interface J3FxConverterProps {
-  /** Source amount to convert (non-finite or negative values clamp to 0). */
+  /** Source amount to convert (non-finite, negative, or out-of-range values clamp or mark the result unavailable). */
   amount?: number;
   /** Source ISO 4217 currency code (v-model:from). */
   from?: string;
   /** Target ISO 4217 currency code (v-model:to). */
   to?: string;
-  /** Direct pair rate table keyed as "BASE/QUOTE"; inverse pairs are derived when positive and finite. Defaults to built-in USD/CNY/PEN/EUR desk rates. */
+  /** Direct pair rate table keyed as "BASE/QUOTE"; inverse pairs are derived when strictly positive and finite, otherwise cross-currency conversion is unavailable. Defaults to built-in USD/CNY/PEN/EUR desk rates. */
   rates?: Readonly<Record<string, number>>;
   /** Desk fee percentage deducted before conversion (clamped to 0..100). */
   feePct?: number;

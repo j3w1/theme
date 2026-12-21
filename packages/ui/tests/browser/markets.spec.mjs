@@ -90,6 +90,30 @@ test(
     await page.keyboard.press("End");
     await expect(tr.locator('button[role="radio"][aria-checked="true"]')).toHaveText("Custom");
     expect(await page.evaluate(() => window.marketsEvents.customCount)).toBe(1);
+
+    // Held-arrow (repeat: true) keyboard journey skipping a disabled custom option
+    const trCustom = root.locator("#tr-custom");
+    const firstCustom = trCustom.locator('button[role="radio"]').first();
+    await firstCustom.focus();
+    const stepHeldRight = async (expectedText) => {
+      await page.evaluate(() => {
+        document.activeElement?.dispatchEvent(
+          new KeyboardEvent("keydown", { key: "ArrowRight", repeat: true, bubbles: true, cancelable: true }),
+        );
+      });
+      const selected = trCustom.locator('button[role="radio"][aria-checked="true"]');
+      await expect(selected).toHaveCount(1);
+      await expect(selected).toHaveText(expectedText);
+      const tabStops = trCustom.locator('button[role="radio"][tabindex="0"]');
+      await expect(tabStops).toHaveCount(1);
+      await expect(tabStops).toHaveText(expectedText);
+      const activeText = await page.evaluate(() => document.activeElement?.textContent?.trim() ?? "");
+      expect(activeText).toBe(expectedText);
+    };
+    await stepHeldRight("QuarterToDateExtendedReportingWindowRangeLabel");
+    await stepHeldRight("Custom");
+    await stepHeldRight("1D");
+    await stepHeldRight("QuarterToDateExtendedReportingWindowRangeLabel");
   },
 );
 
@@ -98,9 +122,9 @@ test(
   verification({
     component: "j3timerange",
     category: "appearance",
-    states: ["forced-colors", "selected", "hover", "pressed", "focused"],
+    states: ["forced-colors", "selected", "hover", "pressed", "focused", "disabled"],
     variants: ["default"],
-    note: "Chromium forced-colors: active verification ensuring Highlight/HighlightText beat hover/active/selected on J3TimeRange and CanvasText/Highlight preserve borders, text, sparkline, and focused input frame on J3FxRate and J3FxConverter.",
+    note: "Chromium forced-colors: active verification ensuring Highlight/HighlightText beat hover/active/selected on enabled J3TimeRange, full-opacity GrayText/Canvas disabled styling preserves disabled selected legibility, and CanvasText/Highlight preserve borders, text, sparkline, and focused input frame on J3FxRate and J3FxConverter.",
   }),
   async ({ page }) => {
     await page.emulateMedia({ forcedColors: "active" });
@@ -112,8 +136,20 @@ test(
       probe.style.borderColor = "HighlightText";
       document.body.appendChild(probe);
       const s = getComputedStyle(probe);
-      const out = { canvasText: s.color, highlight: s.backgroundColor, highlightText: s.borderTopColor };
+      const disabledProbe = document.createElement("div");
+      disabledProbe.style.color = "GrayText";
+      disabledProbe.style.backgroundColor = "Canvas";
+      document.body.appendChild(disabledProbe);
+      const ds = getComputedStyle(disabledProbe);
+      const out = {
+        canvasText: s.color,
+        highlight: s.backgroundColor,
+        highlightText: s.borderTopColor,
+        grayText: ds.color,
+        canvas: ds.backgroundColor,
+      };
       probe.remove();
+      disabledProbe.remove();
       return out;
     });
 
@@ -130,6 +166,16 @@ test(
     await page.mouse.down();
     await expect(thumb).toHaveCSS("background-color", sys.highlight);
     await page.mouse.up();
+
+    // Disabled selected option must use full-opacity system disabled styling (GrayText on Canvas with GrayText indicator)
+    const trDisabled = root.locator("#tr-disabled");
+    const disabledChosen = trDisabled.locator('button[role="radio"][aria-checked="true"]');
+    const disabledThumb = trDisabled.locator(".j3-segmented-thumb");
+    await expect(disabledChosen).toHaveCSS("opacity", "1");
+    await expect(disabledChosen).toHaveCSS("color", sys.grayText);
+    await expect(disabledThumb).toHaveCSS("opacity", "1");
+    await expect(disabledThumb).toHaveCSS("background-color", sys.canvas);
+    await expect(disabledThumb).toHaveCSS("border-top-color", sys.grayText);
 
     await expect(root.locator("#fx-live")).toHaveCSS("border-top-color", sys.canvasText);
     await expect(root.locator("#fx-live svg.j3-mini-spark path").nth(1)).toHaveCSS("stroke", sys.canvasText);
@@ -155,6 +201,10 @@ test(
     const scan = await new AxeBuilder({ page }).include("#markets-fixture").analyze();
     expect(scan.violations).toEqual([]);
 
+    await expect(page.locator("#fxc-long-source .j3-fxc-fresh")).toContainText(
+      "SuperLongUnbrokenDeskQuoteSourceLabelForReflowCheck",
+    );
+
     for (const [width, scale] of [
       [1440, 1],
       [412, 1],
@@ -168,11 +218,23 @@ test(
         await page.evaluate((s) => { document.documentElement.style.fontSize = `${16 * s}px`; }, scale);
         await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
       }
-      const overflow = await page.evaluate(() => ({
-        scrollWidth: document.documentElement.scrollWidth,
-        clientWidth: document.documentElement.clientWidth,
-      }));
+      const overflow = await page.evaluate(() => {
+        const card = document.querySelector("#fx-extreme-change");
+        const pair = card?.querySelector(".j3-fx-pair");
+        const pill = card?.querySelector(".j3-change-pill");
+        const cardRect = card?.getBoundingClientRect();
+        const pairRect = pair?.getBoundingClientRect();
+        const pillRect = pill?.getBoundingClientRect();
+        return {
+          scrollWidth: document.documentElement.scrollWidth,
+          clientWidth: document.documentElement.clientWidth,
+          pairWidth: pairRect?.width ?? 0,
+          pillRightOverflow: pillRect && cardRect ? pillRect.right - cardRect.right : 0,
+        };
+      });
       expect(overflow.scrollWidth, `overflow at ${width}px scale ${scale}`).toBeLessThanOrEqual(overflow.clientWidth);
+      expect(overflow.pairWidth, `pair crowded at ${width}px scale ${scale}`).toBeGreaterThan(40);
+      expect(overflow.pillRightOverflow, `pill overflow at ${width}px scale ${scale}`).toBeLessThanOrEqual(1);
     }
   },
 );

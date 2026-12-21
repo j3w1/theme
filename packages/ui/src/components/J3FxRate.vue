@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch, type VNode } from "vue";
+import { computed, onBeforeUnmount, ref, useAttrs, watch, type VNode } from "vue";
 import { useJ3Config, useSelectable } from "../config";
 import type { J3FxRateEvents, J3FxRateProps } from "../metadata/markets";
 import { changePill, FLASH_HOLD_MS, miniSparkline, numberText } from "../primitives/money";
@@ -7,9 +7,44 @@ import J3CurrencyCoin from "./J3CurrencyCoin.vue";
 import J3ErrorState from "./J3ErrorState.vue";
 import J3Skeleton from "./J3Skeleton.vue";
 
-defineOptions({ name: "J3FxRate" });
+defineOptions({ name: "J3FxRate", inheritAttrs: false });
 
 export type { J3FxRateEvents, J3FxRateProps, J3FxRateSelectPayload, J3FxRateSlots } from "../metadata/markets";
+
+function isValidRate(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value) && value > 0;
+}
+
+function isSafeRootAttr(key: string): boolean {
+  switch (key) {
+    case "id":
+    case "class":
+    case "style":
+    case "title":
+    case "dir":
+    case "lang":
+    case "hidden":
+    case "inert":
+    case "part":
+    case "slot":
+    case "translate":
+    case "role":
+    case "tabindex":
+      return true;
+    default:
+      if (key.startsWith("data-")) {
+        return (
+          key !== "data-j3-cmp" &&
+          key !== "data-j3-selectable" &&
+          key !== "data-pair" &&
+          key !== "data-state" &&
+          key !== "data-j3-state"
+        );
+      }
+      if (key.startsWith("aria-")) return true;
+      return /^on[A-Z]/.test(key) && key !== "onRetry" && key !== "onSelect" && !key.includes(":");
+  }
+}
 
 const props = withDefaults(defineProps<J3FxRateProps>(), {
   base: "USD",
@@ -31,13 +66,14 @@ const props = withDefaults(defineProps<J3FxRateProps>(), {
 });
 
 const emit = defineEmits<J3FxRateEvents>();
+const attrs = useAttrs();
 const config = useJ3Config();
 const selectable = useSelectable("content", () => props.selectable);
 
 const baseCode = computed(() => String(props.base || "USD").toUpperCase());
 const quoteCode = computed(() => String(props.quote || "CNY").toUpperCase());
 const pairAttr = computed(() => `${baseCode.value}/${quoteCode.value}`);
-const isFiniteRate = computed(() => typeof props.rate === "number" && Number.isFinite(props.rate));
+const hasValidRate = computed(() => isValidRate(props.rate));
 const resolvedDecimals = computed(() => {
   const raw = typeof props.decimals === "number" && Number.isFinite(props.decimals) ? props.decimals : 4;
   return Math.max(2, Math.min(6, Math.trunc(raw || 4)));
@@ -87,7 +123,7 @@ function isReducedMotion(): boolean {
 watch(
   () => props.rate,
   (next, prev) => {
-    if (prev == null || next == null || !Number.isFinite(prev) || !Number.isFinite(next)) {
+    if (props.loading || props.error || props.empty || !isValidRate(prev) || !isValidRate(next)) {
       resetFlash();
       return;
     }
@@ -115,7 +151,7 @@ onBeforeUnmount(() => {
   clearFlash();
 });
 
-const rateStr = computed(() => (isFiniteRate.value ? numberText(props.rate!, resolvedDecimals.value) : "—"));
+const rateStr = computed(() => (hasValidRate.value ? numberText(props.rate!, resolvedDecimals.value) : "—"));
 const rateParts = computed(() => {
   const text = rateStr.value;
   const dot = text.indexOf(".");
@@ -127,14 +163,14 @@ const rateParts = computed(() => {
 
 const bidVal = computed(() => {
   if (typeof props.bid === "number" && Number.isFinite(props.bid)) return props.bid;
-  if (!isFiniteRate.value) return 0;
+  if (!hasValidRate.value) return 0;
   const derived = props.rate! - 0.0012;
   return Number.isFinite(derived) ? derived : props.rate!;
 });
 
 const askVal = computed(() => {
   if (typeof props.ask === "number" && Number.isFinite(props.ask)) return props.ask;
-  if (!isFiniteRate.value) return 0;
+  if (!hasValidRate.value) return 0;
   const derived = props.rate! + 0.0012;
   return Number.isFinite(derived) ? derived : props.rate!;
 });
@@ -159,24 +195,39 @@ const sparkNode = computed(() => {
 const freshText = computed(() => `As of ${props.asOf} · ${props.source}`);
 const staleText = computed(() => ` Stale · as of ${props.asOf} · ${props.source}`);
 
+// Read attrs at render time (never cached in computed) so dynamic root attributes forward cleanly
+// while keeping internal component identity and state attributes authoritative.
+function getRootAttrs(baseClass: unknown, internal?: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(attrs)) {
+    if (isSafeRootAttr(k)) {
+      out[k] = v;
+    }
+  }
+  out.class = out.class ? [baseClass, out.class] : baseClass;
+  if (internal) {
+    for (const [k, v] of Object.entries(internal)) {
+      out[k] = v;
+    }
+  }
+  out["data-j3-cmp"] = "J3FxRate";
+  out["data-j3-selectable"] = String(selectable.value);
+  return out;
+}
+
 const RenderNode = (p: { node: VNode | null }) => p.node;
 </script>
 
 <template>
   <section
     v-if="loading"
-    class="j3-fx-rate j3-fx-rate--loading"
-    aria-busy="true"
-    data-j3-cmp="J3FxRate"
-    :data-j3-selectable="String(selectable)"
+    v-bind="getRootAttrs('j3-fx-rate j3-fx-rate--loading', { 'aria-busy': 'true' })"
   >
     <J3Skeleton :lines="3" avatar label="Loading" :selectable="selectable" />
   </section>
   <section
     v-else-if="error"
-    class="j3-fx-rate j3-fx-rate--error"
-    data-j3-cmp="J3FxRate"
-    :data-j3-selectable="String(selectable)"
+    v-bind="getRootAttrs('j3-fx-rate j3-fx-rate--error')"
   >
     <J3ErrorState
       title="Rate unavailable"
@@ -187,10 +238,8 @@ const RenderNode = (p: { node: VNode | null }) => p.node;
     />
   </section>
   <section
-    v-else-if="empty || !isFiniteRate"
-    class="j3-fx-rate j3-fx-rate--empty"
-    data-j3-cmp="J3FxRate"
-    :data-j3-selectable="String(selectable)"
+    v-else-if="empty || !hasValidRate"
+    v-bind="getRootAttrs('j3-fx-rate j3-fx-rate--empty')"
   >
     <div class="j3-fin-empty">
       <div class="j3-empty-hairline" aria-hidden="true" />
@@ -201,17 +250,17 @@ const RenderNode = (p: { node: VNode | null }) => p.node;
   </section>
   <section
     v-else
-    :class="[
-      'j3-fx-rate',
-      {
-        'j3-fx-rate--stale': isStale,
-        'j3-fx-rate--flash-up': flashDir === 'up',
-        'j3-fx-rate--flash-down': flashDir === 'down',
-      },
-    ]"
-    :data-pair="pairAttr"
-    data-j3-cmp="J3FxRate"
-    :data-j3-selectable="String(selectable)"
+    v-bind="getRootAttrs(
+      [
+        'j3-fx-rate',
+        {
+          'j3-fx-rate--stale': isStale,
+          'j3-fx-rate--flash-up': flashDir === 'up',
+          'j3-fx-rate--flash-down': flashDir === 'down',
+        },
+      ],
+      { 'data-pair': pairAttr },
+    )"
   >
     <div class="j3-fx-head">
       <div class="j3-fx-pair">
