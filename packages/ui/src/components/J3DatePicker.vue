@@ -57,7 +57,7 @@ const rootAttrs = vueComputed<Record<string, unknown>>(() => {
 });
 
 const formName = vueComputed(() => (typeof attrs.name === "string" && attrs.name ? attrs.name : undefined));
-const formAttr = vueComputed(() => (typeof attrs.form === "string" && attrs.form ? attrs.form : undefined));
+const formAttr = vueComputed(() => (typeof attrs.form === "string" ? attrs.form : undefined));
 const dialogId = `${useId()}-calendar`;
 
 const controlAttrs = vueComputed<Record<string, unknown>>(() => {
@@ -218,45 +218,95 @@ function scheduleMidnightRefresh(): void {
 interface PendingReset {
   event: Event;
   timer: ReturnType<typeof setTimeout> | null;
+  patternModified: boolean;
+  savedPattern: string | null;
+  bubbleCleanups: (() => void)[];
 }
 
+const HAS_V_FLAG = (() => {
+  try {
+    new RegExp("", "v");
+    return true;
+  } catch {
+    return false;
+  }
+})();
+
 const resetTick = ref(0);
-watch(resetTick, () => {});
+watch(resetTick, () => {
+  settleFinishedReset();
+});
 
 let submitTarget: EventTarget | null = null;
+let boundForm: HTMLFormElement | null = null;
 let unmounted = false;
 let pendingReset: PendingReset | null = null;
+let resetMicrotaskQueued = false;
+const handledSubmitEvents = new WeakSet<Event>();
+
+function escapePatternLiteral(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function matchesHtmlPattern(pattern: string, value: string): boolean {
+  if (value === "") return true;
+  try {
+    return new RegExp(`^(?:${pattern})$`, HAS_V_FLAG ? "v" : "u").test(value);
+  } catch {
+    return true;
+  }
+}
+
+function restorePendingPattern(pending: PendingReset, inputEl: HTMLInputElement | null | undefined): void {
+  if (!pending.patternModified || !inputEl) return;
+  if (pending.savedPattern === null) inputEl.removeAttribute("pattern");
+  else inputEl.setAttribute("pattern", pending.savedPattern);
+}
 
 function clearPendingReset(): void {
   const pending = pendingReset;
   if (!pending) return;
   pendingReset = null;
   if (pending.timer !== null) clearTimeout(pending.timer);
+  for (const cleanup of pending.bubbleCleanups) cleanup();
 }
 
-function flushPendingReset(): void {
+function flushPendingReset(options?: { preserveInputValue?: boolean }): boolean {
   const pending = pendingReset;
-  if (!pending) return;
+  if (!pending) return false;
   clearPendingReset();
-  if (unmounted) return;
+  if (unmounted) return false;
   const inputEl = rootEl.value?.querySelector<HTMLInputElement>("input.j3-text-field-input");
-  inputEl?.removeAttribute("pattern");
+  restorePendingPattern(pending, inputEl);
   if (pending.event.defaultPrevented) {
-    if (inputEl && inputEl.value !== displayedValue.value) inputEl.value = displayedValue.value;
+    if (!options?.preserveInputValue && inputEl && inputEl.value !== displayedValue.value) {
+      inputEl.value = displayedValue.value;
+    }
     syncNativeValidity();
-    return;
+    return false;
   }
   draft.value = undefined;
   bad.value = false;
-  lastSelfCommit = undefined;
-  pendingCommitIso.value = undefined;
-  const resetText = editing.value ? selectedIso.value : formatShort(selectedIso.value);
+  const targetIso = effectiveIso.value;
+  const resetText = editing.value ? targetIso : formatShort(targetIso);
   if (inputEl) {
-    inputEl.defaultValue = resetText;
-    inputEl.value = resetText;
+    if (options?.preserveInputValue) {
+      setInputDefaultValue(inputEl, resetText);
+    } else {
+      inputEl.defaultValue = resetText;
+      inputEl.value = resetText;
+    }
   }
-  if (hiddenInput.value) hiddenInput.value.value = selectedIso.value;
-  syncNativeValidity(selectedIso.value);
+  if (hiddenInput.value) hiddenInput.value.value = targetIso;
+  syncNativeValidity(targetIso);
+  return true;
+}
+
+function settleFinishedReset(options?: { preserveInputValue?: boolean }): boolean {
+  if (pendingReset && pendingReset.event.eventPhase === 0) {
+    return flushPendingReset(options);
+  }
+  return false;
 }
 
 function flushPendingResetIfFinished(event: Event): void {
@@ -265,12 +315,18 @@ function flushPendingResetIfFinished(event: Event): void {
   flushPendingReset();
 }
 
+function owningForm(inputEl: HTMLInputElement | null | undefined): HTMLFormElement | null {
+  if (formAttr.value === "") return null;
+  return inputEl?.form ?? null;
+}
+
 function onSubmitCapture(event: Event): void {
+  if (handledSubmitEvents.has(event)) return;
   const inputEl = rootEl.value?.querySelector<HTMLInputElement>("input.j3-text-field-input");
-  if (!inputEl || !inputEl.form || event.target !== inputEl.form) return;
-  if (pendingReset && pendingReset.event.eventPhase === 0) {
-    flushPendingReset();
-  }
+  const form = owningForm(inputEl);
+  if (!inputEl || !form || event.target !== form) return;
+  handledSubmitEvents.add(event);
+  settleFinishedReset();
   if (isDisabled.value || props.readonly) return;
   if (draft.value !== undefined) {
     commit(editing.value);
@@ -284,44 +340,135 @@ function setInputDefaultValue(inputEl: HTMLInputElement, nextDefault: string): v
 }
 
 function onFormResetCapture(event: Event): void {
+  if (pendingReset?.event === event) return;
   const inputEl = rootEl.value?.querySelector<HTMLInputElement>("input.j3-text-field-input");
-  if (!inputEl || !inputEl.form || event.target !== inputEl.form) return;
-  if (pendingReset && pendingReset.event.eventPhase === 0) {
+  const form = owningForm(inputEl);
+  if (!inputEl || !form || event.target !== form) return;
+  settleFinishedReset();
+  const inheritedPattern = pendingReset?.patternModified ? pendingReset.savedPattern : undefined;
+  if (pendingReset) {
+    restorePendingPattern(pendingReset, inputEl);
+    clearPendingReset();
+    syncNativeValidity();
+  }
+  if (event.defaultPrevented) {
+    if (inputEl.value !== displayedValue.value) inputEl.value = displayedValue.value;
+    syncNativeValidity();
+    return;
+  }
+  const targetIso = effectiveIso.value;
+  const resetText = editing.value ? targetIso : formatShort(targetIso);
+  const curValue = inputEl.value;
+  setInputDefaultValue(inputEl, resetText);
+  // Keep native constraint validity accurate synchronously on both accepted and cancelled resets
+  // (including when stopPropagation/stopImmediatePropagation skips bubble listeners), while
+  // preserving any caller-supplied pattern attribute.
+  const boundValid = targetIso === "" || parseIso(targetIso) !== null;
+  let patternModified = false;
+  let savedPattern: string | null = inheritedPattern !== undefined ? inheritedPattern : inputEl.getAttribute("pattern");
+  if (!isDisabled.value && !props.readonly && !props.error) {
+    if (boundValid && inputEl.validity.customError) {
+      const callerAllowsReset = savedPattern === null || matchesHtmlPattern(savedPattern, resetText);
+      const nextPattern = callerAllowsReset ? (resetText ? escapePatternLiteral(resetText) : "$^") : "$^";
+      inputEl.setAttribute("pattern", nextPattern);
+      inputEl.setCustomValidity("");
+      patternModified = true;
+    } else if (!boundValid && !inputEl.validity.customError) {
+      const callerAllowsCur = savedPattern === null || matchesHtmlPattern(savedPattern, curValue);
+      const nextPattern =
+        callerAllowsCur && curValue !== resetText
+          ? (curValue ? escapePatternLiteral(curValue) : "$^")
+          : "$^";
+      inputEl.setAttribute("pattern", nextPattern);
+      patternModified = true;
+    }
+  }
+  const bubbleCleanups: (() => void)[] = [];
+  const timer = setTimeout(() => flushPendingResetIfFinished(event), 0);
+  const pending: PendingReset = { event, timer, patternModified, savedPattern, bubbleCleanups };
+  pendingReset = pending;
+  // Register tail bubble listeners dynamically during capture so they execute after any pre- or
+  // post-mount form/document/window cancellation listeners (including stopPropagation on form/doc).
+  const onTailCancelCheck = (ev: Event) => {
+    if (pendingReset?.event !== ev) return;
+    if (ev.defaultPrevented) {
+      flushPendingReset();
+      return;
+    }
+    if (ev.currentTarget === submitTarget) {
+      const win = rootEl.value?.ownerDocument?.defaultView ?? null;
+      if (win && submitTarget === rootEl.value?.ownerDocument) {
+        const onWinBubble = (winEv: Event) => {
+          if (pendingReset?.event === winEv && winEv.defaultPrevented) {
+            flushPendingReset();
+          }
+        };
+        win.addEventListener("reset", onWinBubble, { once: true });
+        pending.bubbleCleanups.push(() => win.removeEventListener("reset", onWinBubble));
+      }
+    }
+  };
+  form.addEventListener("reset", onTailCancelCheck, { once: true });
+  bubbleCleanups.push(() => form.removeEventListener("reset", onTailCancelCheck));
+  if (submitTarget && submitTarget !== form) {
+    submitTarget.addEventListener("reset", onTailCancelCheck, { once: true });
+    bubbleCleanups.push(() => submitTarget?.removeEventListener("reset", onTailCancelCheck));
+  }
+  if (!resetMicrotaskQueued) {
+    resetMicrotaskQueued = true;
+    queueMicrotask(() => {
+      resetMicrotaskQueued = false;
+      settleFinishedReset();
+    });
+  }
+  resetTick.value += 1;
+}
+
+function onFormResetBubble(event: Event): void {
+  if (pendingReset?.event !== event) return;
+  if (event.defaultPrevented) {
     flushPendingReset();
   }
-  clearPendingReset();
-  const resetText = editing.value ? selectedIso.value : formatShort(selectedIso.value);
-  setInputDefaultValue(inputEl, resetText);
-  // Swap draft-only customValidity for a pattern matching resetText so native reset updates validity
-  // synchronously even if stopPropagation/stopImmediatePropagation skips bubble listeners.
-  const boundValid = selectedIso.value === "" || parseIso(selectedIso.value) !== null;
-  if (!isDisabled.value && !props.readonly && !props.error && boundValid && inputEl.validity.customError) {
-    inputEl.setAttribute("pattern", resetText || "$^");
-    inputEl.setCustomValidity("");
-  }
-  const timer = setTimeout(() => flushPendingResetIfFinished(event), 0);
-  pendingReset = { event, timer };
-  queueMicrotask(() => flushPendingResetIfFinished(event));
-  resetTick.value += 1;
+}
+
+function unbindTarget(target: EventTarget | null): void {
+  if (!target) return;
+  target.removeEventListener("submit", onSubmitCapture, true);
+  target.removeEventListener("reset", onFormResetCapture, true);
+  target.removeEventListener("reset", onFormResetBubble, false);
+}
+
+function bindTarget(target: EventTarget | null): void {
+  if (!target) return;
+  target.addEventListener("submit", onSubmitCapture, true);
+  target.addEventListener("reset", onFormResetCapture, true);
+  target.addEventListener("reset", onFormResetBubble, false);
 }
 
 function bindSubmitTarget(): void {
   const nextTarget = rootEl.value?.getRootNode() ?? null;
-  if (nextTarget === submitTarget) return;
-  submitTarget?.removeEventListener("submit", onSubmitCapture, true);
-  submitTarget?.removeEventListener("reset", onFormResetCapture, true);
-  submitTarget = nextTarget;
-  submitTarget?.addEventListener("submit", onSubmitCapture, true);
-  submitTarget?.addEventListener("reset", onFormResetCapture, true);
+  const inputEl = rootEl.value?.querySelector<HTMLInputElement>("input.j3-text-field-input");
+  const nextForm = owningForm(inputEl);
+  if (nextTarget !== submitTarget) {
+    if (submitTarget && submitTarget !== boundForm) unbindTarget(submitTarget);
+    submitTarget = nextTarget;
+    if (submitTarget && submitTarget !== boundForm) bindTarget(submitTarget);
+  }
+  if (nextForm !== boundForm) {
+    if (boundForm && boundForm !== submitTarget) unbindTarget(boundForm);
+    boundForm = nextForm;
+    if (boundForm && boundForm !== submitTarget) bindTarget(boundForm);
+  }
 }
 
 onBeforeUnmount(() => {
   unmounted = true;
   clearPendingReset();
   clearMidnightTimer();
-  submitTarget?.removeEventListener("submit", onSubmitCapture, true);
-  submitTarget?.removeEventListener("reset", onFormResetCapture, true);
+  unbindTarget(submitTarget);
+  if (boundForm && boundForm !== submitTarget) unbindTarget(boundForm);
   submitTarget = null;
+  boundForm = null;
 });
 
 let lastSelfCommit: string | undefined;
@@ -376,7 +523,7 @@ const effectiveError = vueComputed(() => props.error || (bad.value ? INVALID_MES
 function syncNativeValidity(rawDraft: string = currentDraft.value): void {
   const inputEl = rootEl.value?.querySelector<HTMLInputElement>("input.j3-text-field-input");
   if (!inputEl) return;
-  setInputDefaultValue(inputEl, editing.value ? selectedIso.value : formatShort(selectedIso.value));
+  setInputDefaultValue(inputEl, editing.value ? effectiveIso.value : formatShort(effectiveIso.value));
   if (isDisabled.value || props.readonly) {
     inputEl.setCustomValidity("");
     return;
@@ -399,8 +546,9 @@ onMounted(() => {
 });
 
 watch(
-  [() => props.error, () => props.min, () => props.max, () => model.value, isDisabled, isRequired, () => props.readonly, bad, draft],
+  [() => props.error, () => props.min, () => props.max, () => model.value, isDisabled, isRequired, () => props.readonly, bad, draft, formAttr],
   () => {
+    bindSubmitTarget();
     syncNativeValidity();
   },
   { flush: "post" },
@@ -451,11 +599,25 @@ function commit(keepEditing = false): void {
   syncNativeValidity(normalized);
 }
 
+function onRootInputCapture(event: Event): void {
+  const inputEl = rootEl.value?.querySelector<HTMLInputElement>("input.j3-text-field-input");
+  if (!inputEl || event.target !== inputEl) return;
+  if (isDisabled.value || props.readonly) return;
+  bindSubmitTarget();
+  if (pendingReset && pendingReset.event.eventPhase === 0) {
+    const postResetValue = inputEl.value;
+    flushPendingReset({ preserveInputValue: true });
+    draft.value = postResetValue;
+    syncNativeValidity();
+  }
+}
+
 function onTextFieldUpdate(next: string): void {
   const cleared = fromClearButton;
   fromClearButton = false;
   if (isDisabled.value || props.readonly) return;
   bindSubmitTarget();
+  settleFinishedReset({ preserveInputValue: true });
   draft.value = next;
   // Clearing via the clear × button commits "" immediately even while focused or unfocused;
   // ordinary typing/backspacing keeps the draft uncommitted until Enter or blur.
@@ -469,11 +631,14 @@ function onTextFieldUpdate(next: string): void {
 function onInputFocus(): void {
   if (isDisabled.value || props.readonly) return;
   bindSubmitTarget();
+  settleFinishedReset();
   editing.value = true;
 }
 
 function onInputBlur(): void {
   if (isDisabled.value || props.readonly) return;
+  bindSubmitTarget();
+  settleFinishedReset();
   if (draft.value !== undefined) {
     commit(false);
   } else {
@@ -489,7 +654,9 @@ function onInputBlur(): void {
 function onInputKeydown(event: KeyboardEvent): void {
   if (event.isComposing || event.key === "Process") return;
   if (isDisabled.value || props.readonly) return;
+  const settledAccepted = settleFinishedReset();
   if (event.key === "Enter") {
+    if (settledAccepted && draft.value === undefined) return;
     commit(true);
   } else if (event.key === "ArrowDown") {
     event.preventDefault();
@@ -693,6 +860,7 @@ defineExpose({
     v-bind="rootAttrs"
     @click.capture="onRootClickCapture"
     @click="onRootClickBubble"
+    @input.capture="onRootInputCapture"
   >
     <input
       v-if="formName"
