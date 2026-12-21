@@ -118,7 +118,6 @@ import J3FxConverter from "./components/J3FxConverter.vue";
 import J3TimeRange from "./components/J3TimeRange.vue";
 import J3AssetRow from "./components/J3AssetRow.vue";
 import J3Watchlist from "./components/J3Watchlist.vue";
-import J3PriceChart from "./components/J3PriceChart.vue";
 import J3Ledger from "./components/J3Ledger.vue";
 import J3Reconcile from "./components/J3Reconcile.vue";
 // C5 components: imports (C5 coordinator).
@@ -390,17 +389,6 @@ export type {
   J3WatchlistSummaryTile,
   J3WatchlistTab,
 } from "./components/J3Watchlist.vue";
-export { J3PriceChart };
-export type {
-  J3PriceChartEvents,
-  J3PriceChartMode,
-  J3PriceChartPoint,
-  J3PriceChartPointObject,
-  J3PriceChartProps,
-  J3PriceChartSelectPayload,
-  J3PriceChartSelectPoint,
-  J3PriceChartSlots,
-} from "./components/J3PriceChart.vue";
 export { J3Ledger };
 export type { J3LedgerEvents, J3LedgerItem, J3LedgerProps, J3LedgerStatus } from "./components/J3Ledger.vue";
 export { J3Reconcile };
@@ -643,7 +631,6 @@ export const components: {
   readonly J3TimeRange: typeof J3TimeRange;
   readonly J3AssetRow: typeof J3AssetRow;
   readonly J3Watchlist: typeof J3Watchlist;
-  readonly J3PriceChart: typeof J3PriceChart;
   readonly J3Ledger: typeof J3Ledger;
   readonly J3Reconcile: typeof J3Reconcile;
   // C5 components (C5 coordinator).
@@ -760,7 +747,6 @@ export const components: {
   J3TimeRange,
   J3AssetRow,
   J3Watchlist,
-  J3PriceChart,
   J3Ledger,
   J3Reconcile,
   // C5 components (C5 coordinator).
@@ -902,7 +888,6 @@ declare module "vue" {
     J3TimeRange: typeof J3TimeRange;
     J3AssetRow: typeof J3AssetRow;
     J3Watchlist: typeof J3Watchlist;
-    J3PriceChart: typeof J3PriceChart;
     J3Ledger: typeof J3Ledger;
     J3Reconcile: typeof J3Reconcile;
     // C5 components (C5 coordinator).

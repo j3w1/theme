@@ -2392,7 +2392,7 @@
       "group": "Finance > Markets",
       "purpose": "Track portfolio values or inspect exchange rates with open, high, low and close candles.",
       "usage": "Compare against the opening level. Use candlestick mode to expose the full trading range.",
-      "onPhones": "Tap the curve or candle to inspect a date. The table shows candlestick prices to four decimal places and up to 15 decimal places for area prices.",
+      "onPhones": "Tap the curve or candle to inspect a date. The table preserves quote precision.",
       "doAndDont": {
         "do": [],
         "dont": []

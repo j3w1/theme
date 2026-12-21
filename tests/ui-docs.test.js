@@ -69,7 +69,7 @@ const names = [
   "J3Sparkline",
   "J3StackBar", "J3Gauge", "J3Latency",
   "J3Table", "J3DataTable", "J3FilterBar",
-  "J3FxRate", "J3FxConverter", "J3AssetRow", "J3Watchlist", "J3TimeRange", "J3PriceChart",
+  "J3FxRate", "J3FxConverter", "J3AssetRow", "J3Watchlist", "J3TimeRange",
   "J3Ledger", "J3Reconcile",
   // C5 components (C5 coordinator).
   "J3PlatformMark",
@@ -227,15 +227,6 @@ const requiredTokens = {
     "--color-v5-focus", "--v5-state-disabled-opacity", "--v5-size-control-height", "--v5-size-hair", "--v5-size-space-8",
     "--v5-type-font-panel", "--v5-type-font-ui", "--v5-type-mono", "--v5-motion-regular", "--v5-motion-motion-ease",
   ], // C3 row 46
-  J3PriceChart: [
-    "--color-v5-canvas", "--color-v5-control", "--color-v5-text", "--color-v5-rose", "--color-v5-heading",
-    "--color-v5-subtle", "--color-v5-gold", "--color-v5-focus", "--color-v5-data-rule", "--color-v5-structure",
-    "--color-v5-edge", "--color-v5-line", "--color-v5-track", "--color-v5-hairline",
-    "--color-v5-money-in", "--color-v5-money-out", "--color-v5-money-label",
-    "--v5-size-gap", "--v5-size-hair", "--v5-size-space-2", "--v5-size-space-4", "--v5-size-space-6",
-    "--v5-size-space-8", "--v5-size-space-10", "--v5-size-space-12", "--v5-size-space-16", "--v5-size-space-20",
-    "--v5-type-mono", "--v5-type-font-panel", "--v5-type-font-ui", "--v5-type-font-caption",
-  ], // C3 row 47
   J3Ledger: ["--color-v5-canvas", "--color-v5-control", "--color-v5-text", "--color-v5-strip", "--color-v5-data-rule", "--color-v5-subtle", "--color-v5-hairline", "--color-v5-hover", "--color-v5-focus", "--color-v5-rose", "--color-v5-heading", "--color-v5-accent", "--color-v5-money-label", "--v5-size-gap", "--v5-size-panel-padding", "--v5-size-hair", "--v5-size-control-height", "--v5-size-link-icon-gap", "--v5-size-space-2", "--v5-size-space-4", "--v5-size-space-6", "--v5-size-space-8", "--v5-size-space-10", "--v5-size-space-12", "--v5-size-space-16", "--v5-size-space-20", "--v5-type-mono", "--v5-type-font-panel", "--v5-type-font-caption", "--v5-motion-motion-fast", "--v5-motion-motion-ease"], // C3 row 17
   J3Reconcile: ["--color-v5-data-rule", "--color-v5-text", "--color-v5-canvas", "--color-v5-control", "--color-v5-subtle", "--color-v5-heading", "--color-v5-line", "--color-v5-money-in", "--color-v5-gold", "--color-v5-accent", "--color-v5-hairline", "--color-v5-money-label", "--v5-size-gap", "--v5-size-panel-padding", "--v5-size-hair", "--v5-size-space-4", "--v5-size-space-6", "--v5-size-space-8", "--v5-size-space-10", "--v5-size-space-12", "--v5-size-space-20", "--v5-type-mono", "--v5-type-font-panel", "--v5-type-font-ui", "--v5-type-font-caption", "--v5-type-leading-reading"], // C3 row 17
   // C5 components (C5 coordinator).
@@ -422,7 +413,7 @@ test("the focus table covers every shipped component in it and only them", async
     "J3Sparkline",
     "J3StackBar", "J3Gauge", "J3Latency",
     "J3Table", "J3DataTable", "J3FilterBar",
-    "J3FxRate", "J3FxConverter", "J3AssetRow", "J3Watchlist", "J3TimeRange", "J3PriceChart",
+    "J3FxRate", "J3FxConverter", "J3AssetRow", "J3Watchlist", "J3TimeRange",
     "J3Ledger", "J3Reconcile",
   ];
   const c4 = [

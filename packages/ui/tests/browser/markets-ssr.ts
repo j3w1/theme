@@ -4,7 +4,6 @@ import UI, {
   J3AssetRow,
   J3FxConverter,
   J3FxRate,
-  J3PriceChart,
   J3Provider,
   J3TimeRange,
   J3Watchlist,
@@ -14,7 +13,6 @@ import UI, {
 function buildApp() {
   const period = ref<string | number>("1M");
   const wlTab = ref<J3WatchlistTab>("Watchlist");
-  const pcRange = ref<string | number>("1M");
   return createSSRApp({
     setup() {
       return () =>
@@ -60,19 +58,6 @@ function buildApp() {
               { code: "EUR", name: "Euro Escrows", amount: 14600, currency: "EUR", changePct: -0.92, watched: false },
             ],
             "onUpdate:tab": (v: J3WatchlistTab) => { wlTab.value = v; },
-          }),
-          h(J3PriceChart, {
-            id: "ssr-price-chart",
-            title: "Treasury net value",
-            currency: "USD",
-            points: [
-              { label: "Nov 15", value: 118200 },
-              { label: "Nov 19", value: 119450 },
-              { label: "Dec 14", value: 126480 },
-            ],
-            baseline: 119000,
-            range: pcRange.value,
-            "onUpdate:range": (v: string | number) => { pcRange.value = v; },
           }),
         ]);
     },

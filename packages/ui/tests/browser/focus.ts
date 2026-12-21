@@ -46,7 +46,7 @@ import { J3Chart, J3Sparkline } from "../../src/index";
 import { J3ActivityRow, J3List, J3ListRow } from "../../src/index";
 import { J3Gauge, J3Latency, J3StackBar } from "../../src/index";
 import { J3DataTable, J3FilterBar, J3Table } from "../../src/index";
-import { J3AssetRow, J3FxConverter, J3FxRate, J3PriceChart, J3TimeRange, J3Watchlist } from "../../src/index";
+import { J3AssetRow, J3FxConverter, J3FxRate, J3TimeRange, J3Watchlist } from "../../src/index";
 import { J3Ledger, J3Reconcile } from "../../src/index";
 // C5 components: one import statement each (C5 coordinator).
 import { J3PlatformMark } from "../../src/index";
@@ -322,18 +322,6 @@ createApp(() => [
         watched: true,
       },
     ],
-  })),
-  box("J3PriceChart", h(J3PriceChart, {
-    title: "Treasury net value",
-    currency: "USD",
-    points: [
-      { label: "Nov 15", value: 118200 },
-      { label: "Nov 19", value: 119450 },
-      { label: "Dec 14", value: 126480 },
-    ],
-    baseline: 119000,
-    asOf: "14:02",
-    source: "Desk mark",
   })),
   box("J3Ledger", h(J3Ledger, {
     height: 76,

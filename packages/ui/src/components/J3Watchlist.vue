@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/// <reference lib="es2024.collection" />
 import { computed, onBeforeUpdate, onUpdated, ref, toRaw, useAttrs, watch, type VNode } from "vue";
 import { useSelectable } from "../config";
 import {
@@ -136,48 +137,57 @@ const summaryTiles = computed<readonly {
 interface AccountRow {
   item: J3WatchlistItem;
   id?: string;
-  identity: string;
+  display: string;
   quote: readonly unknown[];
   key: symbol;
 }
 
-// Match before filtering. A duplicate on another tab still makes an ID or display name ambiguous.
-function uniqueRows(rows: AccountRow[]) {
-  const unique: Record<string, AccountRow | null> = Object.create(null);
-  for (const row of rows) {
-    unique[row.identity] = row.identity in unique ? null : row;
-  }
-  return unique;
+function accountIdentity(row: AccountRow) {
+  return row.id ? `id:${row.id}` : row.display;
+}
+
+// Group before filtering. Even a hidden row can make an ID or object ambiguous.
+function indexRows(rows: AccountRow[]) {
+  return {
+    identities: Map.groupBy(rows, accountIdentity),
+    objects: Map.groupBy(rows, (row) => toRaw(row.item)),
+  };
 }
 
 const accounts = computed<AccountRow[]>((previous = []) => {
   const next = cleanItems.value.map((item) => ({
     item,
     id: item.id,
-    identity: item.id ? `id:${item.id}` : JSON.stringify([item.code, item.name, item.subtitle, item.currency, item.initials]),
-    quote: item.id ? [] : [item.amount, item.changePct, item.sparkline, item.watched, item.selected, item.interactive],
+    display: JSON.stringify([item.code, item.name, item.subtitle, item.currency, item.initials]),
+    quote: item.id ? [] : [item.amount, item.changePct, item.sparkline, item.watched, item.interactive],
     key: Symbol(),
   }));
-  const before = uniqueRows(previous);
-  const after = uniqueRows(next);
-  const previousObjects = previous.map(({ item }) => toRaw(item));
-  const nextObjects = next.map(({ item }) => toRaw(item));
-  const used: Record<symbol, boolean> = Object.create(null);
+  if (!previous.length) return next;
+  const before = indexRows(previous);
+  const after = indexRows(next);
   for (const row of next) {
-    const match = after[row.identity] && before[row.identity];
+    const identity = accountIdentity(row);
+    const candidates = before.identities.get(identity);
+    const match = candidates?.length === 1 && after.identities.get(identity)?.length === 1 && candidates[0];
     if (match && row.id) {
       row.key = match.key;
       continue;
     }
-    const survivor = previous[previousObjects.indexOf(toRaw(row.item))];
-    if (survivor && !used[survivor.key] && survivor.id === row.id) {
-      row.key = survivor.key;
-      used[row.key] = true;
+    // An object can be edited in place to represent a different account.
+    const raw = toRaw(row.item);
+    const prior = before.objects.get(raw);
+    if (prior) {
+      const survivor = prior[0];
+      if (
+        prior.length === 1 && after.objects.get(raw)?.length === 1 &&
+        survivor.id === row.id && survivor.display === row.display
+      ) {
+        row.key = survivor.key;
+      }
       continue;
     }
-    // Without a supplied ID, only accept an unchanged clone whose display
-    // identity was unique in both snapshots and whose original has gone.
-    if (match && !nextObjects.includes(toRaw(match.item)) && match.quote.every((value, i) => Object.is(value, row.quote[i]))) {
+    // A parent may clone the selected row. Selection alone is presentation.
+    if (match && !after.objects.has(toRaw(match.item)) && match.quote.every((value, i) => Object.is(value, row.quote[i]))) {
       row.key = match.key;
     }
   }
