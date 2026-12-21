@@ -3037,3 +3037,26 @@ test("A131(b): compareValues and valuesEqual compare sRGB colour values numerica
   assert.equal(diffsDiff[0].v138, v138Vals.box["box-shadow"]);
   assert.equal(diffsDiff[0].kit, kitValsDiff.box["box-shadow"]);
 });
+
+test("A152 records each Markdown fence, line and title rule before and after the fence modifier", async () => {
+  const { proseLayout } = await import("../scripts/tooling/parity.mjs");
+  let corrected = true;
+  const box = (y, height) => ({ getBoundingClientRect: () => ({ x: 15, y, width: 200, height }) });
+  const fence = {
+    ...box(40, 86),
+    classList: {
+      contains: name => name === "j3-prose-code--fence" && corrected,
+      remove: () => { corrected = false; },
+      add: () => { corrected = true; },
+    },
+    querySelectorAll: selector => selector === ".j3-code-line" ? [box(70, 20), box(90, 20)] : [box(41, corrected ? 28 : 29)],
+  };
+  const root = { ...box(30, 150), querySelectorAll: selector => selector === ".j3-prose-code" ? [fence] : [box(30, 10)] };
+  const { before, after } = proseLayout(root, "kit");
+  assert.equal(corrected, true);
+  assert.deepEqual(after.fences[0].lines.map(line => line.y), [40, 60]);
+  assert.equal(after.fences[0].box.y, 10);
+  assert.equal(after.rules[0].y, 0);
+  assert.equal(before.fences[0].bars[0].height, 29);
+  assert.equal(after.fences[0].bars[0].height, 28);
+});
