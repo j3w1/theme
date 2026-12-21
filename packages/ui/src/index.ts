@@ -72,6 +72,9 @@ import J3StatList from "./components/J3StatList.vue";
 import J3DescriptionList from "./components/J3DescriptionList.vue";
 import J3Timeline from "./components/J3Timeline.vue";
 import J3Board from "./components/J3Board.vue";
+import J3Alert from "./components/J3Alert.vue";
+import J3Banner from "./components/J3Banner.vue";
+import J3Toast from "./components/J3Toast.vue";
 // C5 components: imports (C5 coordinator).
 import J3PlatformMark from "./components/J3PlatformMark.vue";
 import { ensureBrandRenderer, installAppMarksStore, registerMarks } from "./icons/brands";
@@ -201,6 +204,12 @@ export type {
   J3BoardSlots,
   J3BoardTask,
 } from "./components/J3Board.vue";
+export { J3Alert };
+export type { J3AlertProps } from "./components/J3Alert.vue";
+export { J3Banner };
+export type { J3BannerProps } from "./components/J3Banner.vue";
+export { J3Toast };
+export type { J3MessageEvents, J3MessageSlots, J3MessageState, J3MessageTone, J3ToastProps } from "./components/J3Toast.vue";
 // C5 components: one export statement each, with its types (C5 coordinator).
 export { J3PlatformMark, registerMarks };
 export type { J3MarkInput, J3PlatformMarkProps } from "./components/J3PlatformMark.vue";
@@ -344,6 +353,9 @@ export const components: {
   readonly J3DescriptionList: typeof J3DescriptionList;
   readonly J3Timeline: typeof J3Timeline;
   readonly J3Board: typeof J3Board;
+  readonly J3Alert: typeof J3Alert;
+  readonly J3Banner: typeof J3Banner;
+  readonly J3Toast: typeof J3Toast;
   // C5 components (C5 coordinator).
   readonly J3PlatformMark: typeof J3PlatformMark;
   readonly J3BarcodeLabel: typeof J3BarcodeLabel;
@@ -419,6 +431,9 @@ export const components: {
   J3DescriptionList,
   J3Timeline,
   J3Board,
+  J3Alert,
+  J3Banner,
+  J3Toast,
   // C5 components (C5 coordinator).
   J3PlatformMark,
   J3BarcodeLabel,
@@ -519,6 +534,9 @@ declare module "vue" {
     J3DescriptionList: typeof J3DescriptionList;
     J3Timeline: typeof J3Timeline;
     J3Board: typeof J3Board;
+    J3Alert: typeof J3Alert;
+    J3Banner: typeof J3Banner;
+    J3Toast: typeof J3Toast;
     // C5 components (C5 coordinator).
     J3PlatformMark: typeof J3PlatformMark;
     J3BarcodeLabel: typeof J3BarcodeLabel;

@@ -11,6 +11,11 @@
   },
   "components": [
     {
+      "name": "J3Alert",
+      "id": "j3alert",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3AppBar",
       "id": "j3appbar",
       "import": "@j3w1/ui"
@@ -23,6 +28,11 @@
     {
       "name": "J3Badge",
       "id": "j3badge",
+      "import": "@j3w1/ui"
+    },
+    {
+      "name": "J3Banner",
+      "id": "j3banner",
       "import": "@j3w1/ui"
     },
     {
@@ -333,6 +343,11 @@
     {
       "name": "J3TimePicker",
       "id": "j3timepicker",
+      "import": "@j3w1/ui"
+    },
+    {
+      "name": "J3Toast",
+      "id": "j3toast",
       "import": "@j3w1/ui"
     },
     {
@@ -1291,6 +1306,25 @@
     ]
   },
   "coreClasses": [
+    "j3-alert",
+    "j3-alert--danger",
+    "j3-alert--info",
+    "j3-alert--inline",
+    "j3-alert--ok",
+    "j3-alert--quiet",
+    "j3-alert--warn",
+    "j3-alert-close",
+    "j3-alert-copy",
+    "j3-alert-details",
+    "j3-alert-details--open",
+    "j3-alert-details-body",
+    "j3-alert-details-chev",
+    "j3-alert-details-code",
+    "j3-alert-details-label",
+    "j3-alert-details-toggle",
+    "j3-alert-glyph",
+    "j3-alert-message",
+    "j3-alert-title",
     "j3-app-bar",
     "j3-app-bar-brand",
     "j3-app-bar-chrome",
@@ -1319,6 +1353,25 @@
     "j3-badge--info",
     "j3-badge--ok",
     "j3-badge--warn",
+    "j3-banner",
+    "j3-banner--danger",
+    "j3-banner--info",
+    "j3-banner--inline",
+    "j3-banner--ok",
+    "j3-banner--quiet",
+    "j3-banner--warn",
+    "j3-banner-close",
+    "j3-banner-copy",
+    "j3-banner-details",
+    "j3-banner-details--open",
+    "j3-banner-details-body",
+    "j3-banner-details-chev",
+    "j3-banner-details-code",
+    "j3-banner-details-label",
+    "j3-banner-details-toggle",
+    "j3-banner-glyph",
+    "j3-banner-message",
+    "j3-banner-title",
     "j3-barcode-error",
     "j3-barcode-label",
     "j3-barcode-label--src",
@@ -1972,6 +2025,28 @@
     "j3-timeline-label",
     "j3-timeline-meta",
     "j3-timeline-time",
+    "j3-toast",
+    "j3-toast--busy",
+    "j3-toast--danger",
+    "j3-toast--info",
+    "j3-toast--inline",
+    "j3-toast--ok",
+    "j3-toast--quiet",
+    "j3-toast--warn",
+    "j3-toast-busy-text",
+    "j3-toast-close",
+    "j3-toast-copy",
+    "j3-toast-details",
+    "j3-toast-details--open",
+    "j3-toast-details-body",
+    "j3-toast-details-chev",
+    "j3-toast-details-code",
+    "j3-toast-details-label",
+    "j3-toast-details-toggle",
+    "j3-toast-glyph",
+    "j3-toast-message",
+    "j3-toast-retry",
+    "j3-toast-title",
     "j3-toggle-button",
     "j3-toggle-label",
     "j3-tooltip",
