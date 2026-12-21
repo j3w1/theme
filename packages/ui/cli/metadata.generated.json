@@ -11,6 +11,11 @@
   },
   "components": [
     {
+      "name": "J3AppBar",
+      "id": "j3appbar",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3Avatar",
       "id": "j3avatar",
       "import": "@j3w1/ui"
@@ -1276,6 +1281,20 @@
     ]
   },
   "coreClasses": [
+    "j3-app-bar",
+    "j3-app-bar-brand",
+    "j3-app-bar-chrome",
+    "j3-app-bar-end",
+    "j3-app-bar-place",
+    "j3-app-bar-route",
+    "j3-app-bar-row",
+    "j3-app-bar-stamp-fallback",
+    "j3-app-bar-stamp-full",
+    "j3-app-bar-stamp-host",
+    "j3-app-bar-stamp-short",
+    "j3-app-bar-tabs",
+    "j3-app-bar-version",
+    "j3-app-bar-version-note",
     "j3-avatar",
     "j3-avatar--presence",
     "j3-avatar-image",
@@ -1294,6 +1313,7 @@
     "j3-barcode-label",
     "j3-barcode-label--src",
     "j3-barcode-meta",
+    "j3-bottom-tabs",
     "j3-button",
     "j3-button--busy",
     "j3-button--danger",
