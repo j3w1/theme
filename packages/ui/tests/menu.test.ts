@@ -1123,6 +1123,43 @@ describe("J3Menu", () => {
     outside.remove();
   });
 
+  it("activates the filtered link once, preserves slot naming and reopens at the unfiltered end", async () => {
+    const wrapper = mount(J3Menu, {
+      props: { label: "Commands", items: [{ label: "First", href: "#first" }, "Last"], searchable: true },
+      slots: { item: '<template #item="{ item }">Go to {{ item.label }}</template>' },
+      attachTo: document.body,
+    });
+    const trigger = wrapper.get("button.j3-button");
+    await trigger.trigger("click");
+    const input = wrapper.get(".j3-menu-search input");
+    await input.setValue("First");
+    const link = wrapper.get('a[role="menuitem"]');
+    expect(link.attributes("aria-label")).toBeUndefined();
+    expect(link.text()).toBe("Go to First");
+    const click = vi.fn((event: Event) => event.preventDefault());
+    link.element.addEventListener("click", click);
+    await input.trigger("keydown", { key: "Enter" });
+    expect(click).toHaveBeenCalledOnce();
+    expect(wrapper.emitted("select")).toHaveLength(1);
+    await trigger.trigger("keydown", { key: "ArrowUp" });
+    await nextTick();
+    expect(wrapper.get('[role="menuitem"][tabindex="0"]').text()).toBe("Go to Last");
+    wrapper.unmount();
+  });
+
+  it("keeps the menu filter independent of an enclosing field", async () => {
+    const wrapper = mount(defineComponent({
+      template: '<J3Field label="Outer" required><J3Menu label="Commands" :items="[1, 2].map(String)" searchable /></J3Field>',
+    }), { global: { plugins: [UI] }, attachTo: document.body });
+    await wrapper.get("button.j3-button").trigger("click");
+    const input = wrapper.get(".j3-menu-search input");
+    const label = wrapper.get(".j3-menu-search label");
+    expect(label.text()).toBe("Filter options");
+    expect(label.attributes("for")).toBe(input.attributes("id"));
+    expect(input.attributes("required")).toBeUndefined();
+    wrapper.unmount();
+  });
+
   it("A145: shows the Filter options search bar on coarse-pointer sheets when items.length >= 5 without auto-focusing the input, and omits it below 5", async () => {
     vi.stubGlobal("matchMedia", (q: string) => ({
       matches: q === "(pointer: coarse)",

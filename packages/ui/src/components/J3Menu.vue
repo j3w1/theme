@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, defineComponent, inject, nextTick, onMounted, onUnmounted, provide, ref, useId, useSlots, useTemplateRef, warn, watch } from "vue";
 import { selectionKey, useJ3Config, useSelectable } from "../config";
+import { provideField } from "../primitives/field";
 import { embeddedScroll } from "../primitives/scroll-bar";
 import { headOf, popupAnchorKey, popupPlacementAnchorKey } from "../primitives/popup";
 import { linkAttrs, type J3LinkAttrs } from "../primitives/url";
@@ -48,6 +49,7 @@ const TriggerSlotScope = defineComponent({
 // so any J3Popover or J3Menu nested inside the panel keeps its own opener geometry and framing.
 const PanelContentScope = defineComponent({
   setup(_, { slots: inner }) {
+    provideField(null);
     provide(popupAnchorKey, null);
     provide(popupPlacementAnchorKey, null);
     return () => inner.default?.();
@@ -367,21 +369,14 @@ function onTriggerKeydown(event: KeyboardEvent) {
   const target = event.target as HTMLElement | null;
   const trigger = menuTriggerEl();
   if (!target || !trigger || !trigger.contains(target)) return;
-  if (event.key === "ArrowDown") {
-    event.preventDefault();
-    pendingCursor = 0;
-    setOpen(true);
-    void nextTick(() => {
-      if (!isOpen.value) pendingCursor = null;
-    });
-  } else if (event.key === "ArrowUp") {
-    event.preventDefault();
-    pendingCursor = Math.max(0, enabledRows.value.length - 1);
-    setOpen(true);
-    void nextTick(() => {
-      if (!isOpen.value) pendingCursor = null;
-    });
-  }
+  if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+  event.preventDefault();
+  query.value = "";
+  pendingCursor = event.key === "ArrowDown" ? 0 : Math.max(0, enabledRows.value.length - 1);
+  setOpen(true);
+  void nextTick(() => {
+    if (!isOpen.value) pendingCursor = null;
+  });
 }
 
 let tabCloseTimer: ReturnType<typeof setTimeout> | undefined;
@@ -493,7 +488,7 @@ function onItemClick(event: MouseEvent, row: Extract<MenuRow, { kind: "item" }>,
   else close();
 }
 
-function onFilterKeydown(event: KeyboardEvent, close: () => void) {
+function onFilterKeydown(event: KeyboardEvent) {
   if (event.isComposing || !(event.target instanceof HTMLInputElement)) return;
   const first = enabledRows.value[0];
   if (event.key === "ArrowDown" && first) {
@@ -503,10 +498,7 @@ function onFilterKeydown(event: KeyboardEvent, close: () => void) {
   } else if (event.key === "Enter") {
     event.preventDefault();
     event.stopPropagation();
-    if (!first) return;
-    emit("select", first.item);
-    if (first.link) setOpen(false);
-    else close();
+    enabledElements()[0]?.click();
   }
 }
 
@@ -564,7 +556,7 @@ const currentAttr: Record<string, string> = { "data-current": "true" };
       <template #default="{ close }">
         <PanelContentScope>
           <div ref="body" class="j3-menu-body">
-            <div v-if="showFilter" class="j3-menu-search" @keydown="onFilterKeydown($event, close)">
+            <div v-if="showFilter" class="j3-menu-search" @keydown="onFilterKeydown">
               <J3SearchField
                 v-model="query"
                 label="Filter options"
@@ -584,53 +576,24 @@ const currentAttr: Record<string, string> = { "data-current": "true" };
             >
               <template v-for="row in rows" :key="row.key">
                 <div v-if="row.kind === 'divider'" role="separator" class="j3-menu-divider" />
-                <a
-                  v-else-if="row.link"
-                  :href="row.link.href"
-                  :target="row.link.external ? '_blank' : undefined"
-                  :rel="row.link.external ? 'noopener noreferrer' : undefined"
-                  role="menuitem"
-                  :aria-label="hasQuery ? row.item.label : undefined"
-                  v-bind="row.item.checked ? currentAttr : undefined"
-                  :aria-haspopup="row.item.submenu ? 'menu' : undefined"
-                  :tabindex="row.enabledIndex === cursor ? 0 : -1"
-                  :class="['j3-menu-item', { 'j3-menu-item--danger': row.item.danger }]"
-                  @click="onItemClick($event, row, close)"
-                  @focus="onItemFocus(row)"
-                  @keydown="onItemKeydown($event, row.enabledIndex, true)"
-                >
-                  <span v-if="hasLead" class="j3-menu-icon" aria-hidden="true">
-                    <J3Icon v-if="row.item.checked" name="check" :size="14" />
-                    <J3Icon v-else-if="row.item.icon" :name="row.item.icon" :size="14" />
-                  </span>
-                  <span class="j3-menu-label">
-                    <slot name="item" :item="row.item" :disabled="false">
-                      <J3Match v-if="hasQuery" :text="row.item.label" :query="query" :selectable="selectable" />
-                      <template v-else>{{ row.item.label }}</template>
-                    </slot>
-                  </span>
-                  <small v-if="typeof row.item.count === 'number' && Number.isFinite(row.item.count)" class="j3-menu-count">{{ formatCount(row.item.count) }}</small>
-                  <span v-if="row.item.keys?.length" class="j3-menu-keys">
-                    <J3Kbd v-for="(keyName, ki) in row.item.keys" :key="ki">{{ keyName }}</J3Kbd>
-                  </span>
-                  <span v-if="row.item.submenu" class="j3-menu-submenu" aria-hidden="true">
-                    <J3Icon name="right" :size="12" />
-                  </span>
-                </a>
-                <button
+                <component
                   v-else
-                  type="button"
+                  :is="row.link ? 'a' : 'button'"
+                  :type="row.link ? undefined : 'button'"
+                  :href="row.link?.href"
+                  :target="row.link?.external ? '_blank' : undefined"
+                  :rel="row.link?.external ? 'noopener noreferrer' : undefined"
                   role="menuitem"
                   :disabled="row.item.disabled"
                   :aria-disabled="row.item.disabled ? 'true' : undefined"
-                  :aria-label="hasQuery ? row.item.label : undefined"
+                  :aria-label="hasQuery && !slots.item ? row.item.label : undefined"
                   v-bind="row.item.checked ? currentAttr : undefined"
                   :aria-haspopup="row.item.submenu ? 'menu' : undefined"
                   :tabindex="row.enabledIndex === cursor ? 0 : -1"
                   :class="['j3-menu-item', { 'j3-menu-item--danger': row.item.danger }]"
                   @click="onItemClick($event, row, close)"
                   @focus="onItemFocus(row)"
-                  @keydown="onItemKeydown($event, row.enabledIndex, false)"
+                  @keydown="onItemKeydown($event, row.enabledIndex, Boolean(row.link))"
                 >
                   <span v-if="hasLead" class="j3-menu-icon" aria-hidden="true">
                     <J3Icon v-if="row.item.checked" name="check" :size="14" />
@@ -649,7 +612,7 @@ const currentAttr: Record<string, string> = { "data-current": "true" };
                   <span v-if="row.item.submenu" class="j3-menu-submenu" aria-hidden="true">
                     <J3Icon name="right" :size="12" />
                   </span>
-                </button>
+                </component>
               </template>
             </div>
             <span v-else :id="menuId" class="j3-menu-empty" role="status">No matches</span>
