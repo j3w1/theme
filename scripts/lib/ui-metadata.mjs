@@ -44,6 +44,8 @@ import { pageHeaderMetadata, pageMetadata } from "../../packages/ui/src/metadata
 import { commandPaletteMetadata } from "../../packages/ui/src/metadata/command-palette.ts";
 import { tabsMetadata } from "../../packages/ui/src/metadata/tabs.ts";
 import { appBarMetadata } from "../../packages/ui/src/metadata/app-bar.ts";
+import { disclosureMetadata } from "../../packages/ui/src/metadata/disclosure.ts";
+import { treeMetadata } from "../../packages/ui/src/metadata/tree.ts";
 // C3 components: metadata imports (C3 coordinator).
 import { avatarMetadata, badgeMetadata, chipMetadata } from "../../packages/ui/src/metadata/labels.ts";
 import { loadingIndicatorMetadata, progressMetadata, routeProgressMetadata, skeletonMetadata } from "../../packages/ui/src/metadata/progress.ts";
@@ -55,7 +57,9 @@ import { boardMetadata } from "../../packages/ui/src/metadata/board.ts";
 import { alertMetadata, bannerMetadata, toastMetadata } from "../../packages/ui/src/metadata/messages.ts";
 import {
   CHART_RUNTIME_TOKENS,
+  SPARKLINE_RUNTIME_TOKENS,
   chartMetadata,
+  sparklineMetadata,
 } from "../../packages/ui/src/metadata/charts.ts";
 import { activityRowMetadata, listRowMetadata } from "../../packages/ui/src/metadata/lists.ts";
 // C5 components: metadata imports (C5 coordinator).
@@ -318,6 +322,16 @@ const records = [
     keyboard: "Tab moves through slotted controls and the version stamp (tabindex 0) in source order. Focusing the version stamp opens its J3Tooltip with the full version string immediately; Escape dismisses the tooltip and leaves focus on the stamp. On keyboard focus the stamp draws a 1 px solid v5 focus ring 2 px outside its edge, never after a mouse press. When the bar overflows with no inline menu, the stamp moves into the fallback More J3Popover whose tertiary icon-only J3Button trigger draws J3Button's 2 px outside focus ring and opens the popover on Enter or Space.",
     accessibility: "Renders a header element framed on v5 canvas by a 1 px v5 line border (v1.38 html:1226-1228), at least 36 px tall (34 px inner row on v5 canvas) with 0 10 px side padding (narrowing to 4 px from tight down), 8 px column gaps and 13 / 18 px mono text (D-061 rem products). The leading brand renders in bold v5 heading ink unless replaced by the brand slot; the default slot holds inline navigation such as J3Tabs (shrinking to 88 px before wrapping onto a full-width second row when overflowing or clipped). The trailing end group pairs the 11 / 16 px v5 muted version stamp (always derived from the kit's package version, with appVersion or legacy version app segments appended after a middle dot and always exposed via aria-label and J3Tooltip) with the agents slot (or actions when no agents slot is given; when agents is present, actions sit before the end group). As horizontal room narrows on fine pointers in either LTR or RTL, data-fit steps through full, compact (10 / 16 px short stamp), tight (4 px side padding), more or fallback (moving the full version note into an inline menu via J3_APP_BAR_VERSION_KEY or the fallback More popover), and dense or fallback-dense; if content still overflows at the final step, data-wrap lets inline tabs and control groups wrap cleanly onto additional rows, and on coarse pointers the full version stamp wraps inside the row without overflowing while retaining full aria-label and tooltip access. Optional place and tabs slots render below the primary row; setting bottomTabs wraps the tabs slot in a nav landmark named Main destinations that sticks to the bottom edge on coarse-pointer phones. Pass an inline J3RouteProgress through the route slot to anchor the 2 px route bar immediately below the header's bottom border without covering it. Selection follows the provider and defaults to off for chrome.",
   },
+  {
+    name: "J3Disclosure", ...disclosureMetadata,
+    keyboard: "The disclosure trigger is a native button tab stop. Enter and Space toggle the expanded state and emit update:open. Disabled disclosures cannot be focused or toggled.",
+    accessibility: "Renders a native button with aria-expanded true or false (and aria-controls pointing to the expanded body) above a conditionally rendered content body. The default full-width row draws a bold 13 px / 1.4 v5 heading trigger with 6 x 12 px padding, a trailing 16 px v5 rose chevron (›) that rotates 90 deg when open, v5 selected hover fill on hover-capable pointers, and an indented 11.5 px / 1.6 v5 rose reading body bounded by the reading measure. Setting variant=\"summary\" or passing summaryItems switches to the compact summary form with a leading 14 px v5 rose chevron, 12 px / 1.4 v5 rose trigger (lifting to v5 heading on v5 selected under hover) formatted as \"<summaryPrefix>: <first items> and N more\", and a 12 px v5 subtle indented body listing all items unless the default slot overrides it. Disabled disclosures dim to 38 % with cursor not-allowed and no hover lift. Keyboard focus draws a 1 px solid v5 focus ring 1 px inside the trigger (Highlight under forced colours), never after a mouse press. Reduced motion disables chevron and background transitions. Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3Tree", ...treeMetadata,
+    keyboard: "The tree is one tab stop: the focused or first enabled row. ArrowDown and ArrowUp move focus through visible enabled rows with wrapping, skipping disabled nodes, without changing selection; Home and End jump to the first and last enabled visible row. ArrowRight expands a collapsed branch or enters its first enabled child; ArrowLeft collapses an expanded branch or returns to its nearest enabled ancestor. Enter and Space activate the focused row to select it (and toggle expansion on branches). Tab leaves the tree.",
+    accessibility: "Renders role=\"tree\" (named by label or aria-labelledby, defaulting to \"Folders\") containing native button role=\"treeitem\" rows with aria-level, aria-selected, aria-expanded on branches only, and 14 px per-level logical inline-start indentation from an 8 px base. Branch nodes show an 8 x 10 px solid triangle (aria-hidden) in v5 muted when closed that rotates 90 deg and turns v5 active red when open (decision 108); leaf nodes show a 14 px file J3Icon inheriting row ink. Selected rows expose aria-selected=\"true\" and draw bold v5 heading text on the #0d0707 v5 hover lift (keeping the file icon on leaves, never a checkmark); hovering enabled rows lifts to v5 hover and v5 heading ink on hover-capable pointers. Disabled nodes fade to 38 % with cursor not-allowed, no hover lift, and cannot be activated or reached by arrow navigation. Passing query filters branches using accent- and case-folded matching, auto-expands matching ancestors, and highlights matched characters in bold v5 heading ink. Keyboard focus draws a 1 px solid v5 focus ring 3 px inside the row, never after a mouse press; under forced colours, focus rings and open triangles use Highlight, and selected rows use Highlight with HighlightText ink, triangle and inset focus ring. Selection follows the provider and defaults to off for chrome.",
+  },
   // C3 components (C3 coordinator).
   {
     name: "J3Badge", ...badgeMetadata,
@@ -434,6 +448,11 @@ const records = [
     keyboard: "A static activity row adds no tab stop. When interactive, href (passing URL safety), or an activate listener is present, the row renders a full-row overlay control (.j3-row-action) as a single tab stop drawing a 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only; nested controls such as Retry in actions remain independent tab stops, and on coarse pointers the mobile actions toggle (.j3-row-more) draws J3Button's focus ring. Disabled rows set aria-disabled on the hit-testable root, keep static text exposed to assistive technology, mark the actions container inert, disable the built-in row action and mobile toggle, and remove slotted controls in leading, content and trailing slots from the tab order while blocking activation and moving focus out if already focused.",
     accessibility: "Shares the compact row layout (5 / 10 px padding, 8 px gaps, 1 px v5 line bottom border, 11.5 px mono text at 1.5 line height) tailored for activity and sync history: leading J3Status state (or leading slot), bold v5 bright title at rest switching to bold v5 heading when unread, 11 / 16 px v5 text rose metadata and short trailing timestamp, and an actions slot for recovery actions such as Retry. Active rows expose aria-current=\"true\" (with Highlight/HighlightText under forced-colors on enabled rows). Safe href handling, clickable v5 hover lift, A31 disabled guard (38 % opacity, 1 px v5 disabled border, not-allowed cursor on the hit-testable root, never lifts on hover), and coarse-pointer swipe/toggle row actions match J3ListRow. Selection follows the provider and defaults to on for content.",
   },
+  {
+    name: "J3Sparkline", ...sparklineMetadata,
+    keyboard: "The sparkline surface (role slider) is one tab stop. ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End step across samples with polite aria-live readouts, Enter or Space emits select, and Escape cancels an active drag or cursor. Keyboard focus draws a 1 px solid v5 focus ring 2 px inside its edge (Highlight under forced colours), never after a mouse press.",
+    accessibility: "Compact inline trend chart delegating to J3Chart in compact mode (170 px max width, 44 px plot height) for line or bar sparklines with warm approved v5 series roles (optional color prop and item overrides restricted to approved v5 role keys; arbitrary CSS colours ignored), single-point resting markers, overflow-safe negative/non-finite handling, forced-colors legibility, and state delegation to J3Skeleton (loading), J3ErrorState (error with Retry forwarding retry), and J3EmptyState (empty). Selection follows the provider and defaults to on for content.",
+  },
   // C5 components (C5 coordinator).
   {
     name: "J3PlatformMark", ...platformMarkMetadata,
@@ -503,6 +522,7 @@ const EXTRA_CSS_SELECTORS = {
 
 const RUNTIME_TOKENS = {
   J3Chart: CHART_RUNTIME_TOKENS,
+  J3Sparkline: SPARKLINE_RUNTIME_TOKENS,
 };
 
 const tokensUsed = (css, name) => {
