@@ -6259,7 +6259,7 @@ Swipe between snapping columns. Use a task control to move work without dragging
 
 ## Keyboard
 
-Each enabled task card is a native tertiary J3Button in source order drawing J3Button's 1 px v5 focus ring at 2 px offset on keyboard focus only. Pressing ArrowLeft or ArrowRight moves the focused task to the adjacent column when capacity allows, emits move and update:columns, announces the result in the role status live region, and restores focus to the moved task. Pressing Escape during a pointer drag cancels the drag without moving. On coarse pointers, per-task ← and → buttons provide single-tap column moves without dragging and are disabled at the first or last column.
+Each enabled task card is a native tertiary J3Button in source order drawing J3Button's 1 px v5 focus ring at 2 px offset on keyboard focus only. Pressing ArrowLeft or ArrowRight moves the focused task to the adjacent column when capacity allows, emits move and update:columns, announces the result in the role status live region, and restores focus to the moved task. Focus after a move follows the card by its id. Give every task a unique id (or keep the same object when you re-sort); two tasks with the same id can't be told apart. Pressing Escape during a pointer drag cancels the drag without moving, announces the cancellation in the role status live region, and returns focus to the dragged card or its column. On coarse pointers, per-task ← and → buttons provide single-tap column moves without dragging and are disabled at the first or last column.
 
 ## Accessibility
 

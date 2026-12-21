@@ -5,7 +5,7 @@ import type { ComponentMetadata } from "./component";
 // keyboard arrow moves, pointer drag-and-drop and coarse-pointer rail/buttons from v1.38 (operations.js:78-112).
 
 export interface J3BoardTask {
-  /** Task identifier displayed above the title; post-move focus restoration tracks each entry by its internal identity. */
+  /** Task identifier displayed above the title. Focus after a move follows the card by its id. Give every task a unique id (or keep the same object when you re-sort); two tasks with the same id can't be told apart. */
   id: string;
   /** Visible task label shown on the card button. */
   label: string;

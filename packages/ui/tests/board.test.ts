@@ -781,6 +781,148 @@ describe("J3Board", () => {
     wrapper.unmount();
   });
 
+  it("announces drag cancellation and returns focus to the dragged card or origin column when columns update mid-drag", async () => {
+    // (a) Card kept on mid-drag props.columns change: announces "Move cancelled." and focuses the dragged card button.
+    const hostKept = document.createElement("div");
+    document.body.appendChild(hostKept);
+    const alpha: J3BoardTask = { id: "A", label: "Alpha" };
+    const beta: J3BoardTask = { id: "B", label: "Beta" };
+    const keptWrapper = mount(J3Board, {
+      attachTo: hostKept,
+      props: {
+        columns: [
+          { label: "Queue", limit: 4, items: [alpha, beta] },
+          { label: "Review", limit: 2, items: [] },
+        ] satisfies J3BoardColumn[],
+      },
+    });
+    const keptCols = keptWrapper.findAll("section.j3-board-column");
+    vi.spyOn(keptCols[0].element, "getBoundingClientRect").mockReturnValue({
+      left: 0, right: 200, top: 0, bottom: 200, width: 200, height: 200, x: 0, y: 0, toJSON: () => ({}),
+    });
+    vi.spyOn(keptCols[1].element, "getBoundingClientRect").mockReturnValue({
+      left: 220, right: 420, top: 0, bottom: 200, width: 200, height: 200, x: 220, y: 0, toJSON: () => ({}),
+    });
+
+    expect(keptWrapper.get('small[role="status"]').text()).toBe("Drag a task or use ← and → to move it.");
+    const alphaBtn = keptWrapper.get('button[data-task="A"]').element as HTMLButtonElement;
+    const betaBtn = keptWrapper.get('button[data-task="B"]').element as HTMLButtonElement;
+    betaBtn.focus();
+    alphaBtn.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0, pointerId: 40, clientX: 50, clientY: 50 }));
+    alphaBtn.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, pointerId: 40, clientX: 300, clientY: 50 }));
+    await nextTick();
+    expect(keptCols[1].classes()).toContain("j3-board-column--target");
+
+    const reorderedKept: J3BoardColumn[] = [
+      { label: "Queue", limit: 4, items: [beta, alpha] },
+      { label: "Review", limit: 2, items: [] },
+    ];
+    await keptWrapper.setProps({ columns: reorderedKept });
+    await nextTick();
+
+    expect(keptWrapper.get('small[role="status"]').text()).toBe("Move cancelled.");
+    expect(document.activeElement).toBe(keptWrapper.get('button[data-task="A"]').element);
+    keptWrapper.unmount();
+
+    // (b) Card removed on mid-drag props.columns change: announces "Move cancelled." and focuses the origin column section.
+    const hostRemoved = document.createElement("div");
+    document.body.appendChild(hostRemoved);
+    const gamma: J3BoardTask = { id: "C", label: "Gamma" };
+    const removedWrapper = mount(J3Board, {
+      attachTo: hostRemoved,
+      props: {
+        columns: [
+          { label: "Queue", limit: 4, items: [alpha] },
+          { label: "Review", limit: 2, items: [gamma] },
+        ] satisfies J3BoardColumn[],
+      },
+    });
+    const removedCols = removedWrapper.findAll("section.j3-board-column");
+    vi.spyOn(removedCols[0].element, "getBoundingClientRect").mockReturnValue({
+      left: 0, right: 200, top: 0, bottom: 200, width: 200, height: 200, x: 0, y: 0, toJSON: () => ({}),
+    });
+    vi.spyOn(removedCols[1].element, "getBoundingClientRect").mockReturnValue({
+      left: 220, right: 420, top: 0, bottom: 200, width: 200, height: 200, x: 220, y: 0, toJSON: () => ({}),
+    });
+
+    const gammaBtn = removedWrapper.get('button[data-task="C"]').element as HTMLButtonElement;
+    gammaBtn.focus();
+    gammaBtn.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0, pointerId: 41, clientX: 300, clientY: 50 }));
+    gammaBtn.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, pointerId: 41, clientX: 50, clientY: 50 }));
+    await nextTick();
+    expect(removedCols[0].classes()).toContain("j3-board-column--target");
+
+    const afterRemoval: J3BoardColumn[] = [
+      { label: "Queue", limit: 4, items: [alpha] },
+      { label: "Review", limit: 2, items: [] },
+    ];
+    await removedWrapper.setProps({ columns: afterRemoval });
+    await nextTick();
+
+    const originSection = removedWrapper.findAll("section.j3-board-column")[1].element;
+    expect(originSection.getAttribute("tabindex")).toBe("-1");
+    expect(removedWrapper.get('small[role="status"]').text()).toBe("Move cancelled.");
+    expect(document.activeElement).toBe(originSection);
+
+    // (c) Card and its origin column removed mid-drag: falls back to focusing the first remaining column section.
+    const afterColReset: J3BoardColumn[] = [
+      { label: "Queue", limit: 4, items: [] },
+      { label: "Review", limit: 2, items: [gamma] },
+    ];
+    await removedWrapper.setProps({ columns: afterColReset });
+    await nextTick();
+    const reviewGamma = removedWrapper.get('button[data-task="C"]').element as HTMLButtonElement;
+    reviewGamma.focus();
+    reviewGamma.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0, pointerId: 42, clientX: 300, clientY: 50 }));
+    const onlyQueueCols: J3BoardColumn[] = [{ label: "Queue", limit: 4, items: [] }];
+    await removedWrapper.setProps({ columns: onlyQueueCols });
+    await nextTick();
+
+    expect(removedWrapper.get('small[role="status"]').text()).toBe("Move cancelled.");
+    expect(document.activeElement).toBe(removedWrapper.findAll("section.j3-board-column")[0].element);
+    removedWrapper.unmount();
+  });
+
+  it("warns once per duplicate non-empty task id in development and does not warn for unique ids", async () => {
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+
+    const uniqueCols: J3BoardColumn[] = [
+      { label: "Queue", limit: 4, items: [{ id: "U1", label: "One" }, { id: "U2", label: "Two" }] },
+      { label: "Review", limit: 4, items: [{ id: "U3", label: "Three" }] },
+    ];
+    const uniqueWrapper = mount(J3Board, { props: { columns: uniqueCols } });
+    const nextUniqueCols: J3BoardColumn[] = [
+      { label: "Queue", limit: 4, items: [{ id: "U1", label: "One" }] },
+      { label: "Review", limit: 4, items: [{ id: "U2", label: "Two" }, { id: "U3", label: "Three" }] },
+    ];
+    await uniqueWrapper.setProps({ columns: nextUniqueCols });
+    expect(warnSpy).not.toHaveBeenCalled();
+    uniqueWrapper.unmount();
+
+    const dupCols: J3BoardColumn[] = [
+      { label: "Queue", limit: 4, items: [{ id: "D1", label: "First" }, { id: "D1", label: "Second" }, { id: "D2", label: "Cross A" }] },
+      { label: "Review", limit: 4, items: [{ id: "D2", label: "Cross B" }, { id: "", label: "Empty A" }, { id: "", label: "Empty B" }] },
+    ];
+    const dupWrapper = mount(J3Board, { props: { columns: dupCols } });
+    const dupMessages = () => warnSpy.mock.calls.map((args) => String(args[0]));
+    expect(dupMessages().filter((msg) => msg.includes('J3Board: duplicate task id "D1".'))).toHaveLength(1);
+    expect(dupMessages().filter((msg) => msg.includes('J3Board: duplicate task id "D2".'))).toHaveLength(1);
+    expect(dupMessages().filter((msg) => msg.includes('duplicate task id ""'))).toHaveLength(0);
+    expect(dupMessages()[0]).toContain(
+      "Focus after a move follows the card by its id. Give every task a unique id (or keep the same object when you re-sort); two tasks with the same id can't be told apart.",
+    );
+
+    const updatedDupCols: J3BoardColumn[] = [
+      { label: "Queue", limit: 4, items: [{ id: "D1", label: "First" }, { id: "D1", label: "Second" }, { id: "D3", label: "New A" }] },
+      { label: "Review", limit: 4, items: [{ id: "D2", label: "Cross B" }, { id: "D2", label: "Cross C" }, { id: "D3", label: "New B" }] },
+    ];
+    await dupWrapper.setProps({ columns: updatedDupCols });
+    expect(dupMessages().filter((msg) => msg.includes('J3Board: duplicate task id "D1".'))).toHaveLength(1);
+    expect(dupMessages().filter((msg) => msg.includes('J3Board: duplicate task id "D2".'))).toHaveLength(1);
+    expect(dupMessages().filter((msg) => msg.includes('J3Board: duplicate task id "D3".'))).toHaveLength(1);
+    dupWrapper.unmount();
+  });
+
   it("restores focus to the exact moved task when ids are duplicated or missing", async () => {
     const host = document.createElement("div");
     document.body.appendChild(host);

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, toRaw, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, toRaw, warn, watch } from "vue";
 import { useSelectable } from "../config";
 import { useFieldsetDisabled } from "../primitives/field";
 import J3Button from "./J3Button.vue";
@@ -444,6 +444,27 @@ const localColumns = ref<InternalBoardColumn[]>(reconcileColumns([], props.colum
 const hint = ref("");
 const dropTarget = ref(-1);
 const isCoarse = ref(false);
+const warnedDuplicateIds = new Set<string>();
+
+function warnDuplicateTaskIds(columns: readonly InternalBoardColumn[]): void {
+  const seen = new Set<string>();
+  for (const col of columns) {
+    for (const entry of col.entries) {
+      const id = entry.task && typeof entry.task === "object" ? entry.task.id : undefined;
+      if (typeof id !== "string" || id.length === 0) continue;
+      if (seen.has(id)) {
+        if (!warnedDuplicateIds.has(id)) {
+          warnedDuplicateIds.add(id);
+          warn(`J3Board: duplicate task id "${id}". Focus after a move follows the card by its id. Give every task a unique id (or keep the same object when you re-sort); two tasks with the same id can't be told apart.`);
+        }
+      } else {
+        seen.add(id);
+      }
+    }
+  }
+}
+
+warnDuplicateTaskIds(localColumns.value);
 
 function findEntryByKey(entryKey: string): { colIndex: number; taskIndex: number; entry: InternalBoardEntry } | null {
   for (let colIndex = 0; colIndex < localColumns.value.length; colIndex += 1) {
@@ -462,6 +483,7 @@ type EndDrag = (event: PointerEvent | null, reason?: "commit" | "cancel" | "lost
 interface ActiveDrag {
   pointerId: number;
   entryKey: string;
+  originColIndex: number;
   isAttached: () => boolean;
   end: EndDrag;
 }
@@ -481,6 +503,7 @@ watch(
       cancelDrag();
     }
     localColumns.value = reconcileColumns(localColumns.value, next, pending);
+    warnDuplicateTaskIds(localColumns.value);
   },
   { deep: true },
 );
@@ -569,6 +592,7 @@ function onTaskPointerDown(event: PointerEvent, entryKey: string): void {
   if (event.button !== 0 || activeDrag !== null) return;
   const located = findEntryByKey(entryKey);
   if (!located || !localColumns.value[located.colIndex]) return;
+  const originColIndex = located.colIndex;
   const node = event.currentTarget as HTMLElement | null;
   if (!node || !root.value) return;
   const pointerId = event.pointerId;
@@ -595,6 +619,7 @@ function onTaskPointerDown(event: PointerEvent, entryKey: string): void {
   const end: EndDrag = (ev, reason) => {
     if (!activeDrag || activeDrag.pointerId !== pointerId || (ev && ev.pointerId !== pointerId)) return;
     const draggedKey = activeDrag.entryKey;
+    const cancelOriginColIndex = activeDrag.originColIndex;
     const attached = activeDrag.isAttached();
     activeDrag = null;
     node.removeEventListener("pointermove", onMove);
@@ -611,15 +636,34 @@ function onTaskPointerDown(event: PointerEvent, entryKey: string): void {
     if (typeof node.hasPointerCapture === "function" && node.hasPointerCapture(pointerId)) {
       node.releasePointerCapture(pointerId);
     }
-    const result = !attached
-      ? "cancel"
-      : reason ?? (ev?.type === "pointerup" ? "commit" : ev?.type === "pointercancel" ? "cancel" : "lost");
+    const result = reason === "lost"
+      ? "lost"
+      : !attached
+        ? "cancel"
+        : reason ?? (ev?.type === "pointerup" ? "commit" : ev?.type === "pointercancel" ? "cancel" : "lost");
     dropTarget.value = -1;
     if (result === "commit" && ev) {
       const destIndex = hitTestColumn(ev.clientX, ev.clientY);
       if (destIndex >= 0) {
         moveEntry(draggedKey, destIndex, node);
       }
+    } else if (result === "cancel") {
+      hint.value = "Move cancelled.";
+      void nextTick(() => {
+        const tasks = root.value?.querySelectorAll<HTMLElement>("[data-j3-board-entry]");
+        if (tasks) {
+          for (const taskNode of tasks) {
+            if (taskNode.dataset.j3BoardEntry === draggedKey) {
+              taskNode.focus();
+              return;
+            }
+          }
+        }
+        const cols = root.value?.querySelectorAll<HTMLElement>("section.j3-board-column");
+        if (cols && cols.length > 0) {
+          (cols[cancelOriginColIndex] ?? cols[0])?.focus();
+        }
+      });
     }
   };
 
@@ -628,6 +672,7 @@ function onTaskPointerDown(event: PointerEvent, entryKey: string): void {
   activeDrag = {
     pointerId,
     entryKey,
+    originColIndex,
     isAttached,
     end,
   };
@@ -704,6 +749,7 @@ onBeforeUnmount(() => {
         <section
           v-for="(column, colIndex) in localColumns"
           :key="`${column.label}-${colIndex}`"
+          tabindex="-1"
           :class="['j3-board-column', { 'j3-board-column--target': dropTarget === colIndex }]"
         >
           <div class="j3-board-head">
@@ -763,6 +809,7 @@ onBeforeUnmount(() => {
       <section
         v-for="(column, colIndex) in localColumns"
         :key="`${column.label}-${colIndex}`"
+        tabindex="-1"
         :class="['j3-board-column', { 'j3-board-column--target': dropTarget === colIndex }]"
       >
         <div class="j3-board-head">
