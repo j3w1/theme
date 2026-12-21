@@ -1811,6 +1811,16 @@ export function isRasterOnly(capture) {
   return capture.scrollLayer === true ? true : changed <= RASTER_ONLY_MAX_PIXELS;
 }
 
+// A32.4 stops before any A54 comparison. Inspect the previous results before judge resets them.
+function captureError(c) {
+  if (c.error !== undefined) return String(c.error ?? "").trim() || "Capture failed without a diagnostic";
+  if (c.notComparable && (c.shifted != null || Object.keys(c.shiftResults ?? {}).length ||
+      c.shiftAttempts?.length || c.allowed?.some(d => d.property === "shift"))) {
+    return "Reference crop overflow conflicts with earlier shift results";
+  }
+  return null;
+}
+
 /**
  * Applies the allow-list to the captures. A capture passes when every value difference and any pixel difference
  * is allowed by an entry naming its ruling, or (A48/A55.1/A59a) qualifies as fractional-DPR raster-only. Crops
@@ -1827,6 +1837,7 @@ export function judge(captures, allow, statesRun, options = {}) {
   const kinds = classified.map(item => item.kind);
   const safeAllow = classified.map(item => item.entry);
   for (const capture of captures) {
+    const error = captureError(capture);
     capture.unexpected = [];
     capture.allowed = [];
     capture.rasterOnly = false;
@@ -1834,13 +1845,15 @@ export function judge(captures, allow, statesRun, options = {}) {
     capture.shifted = null;
     capture.shiftAttempts = [];
     capture.shiftResults = {};
-    if (capture.notComparable) {
-      capture.status = NOT_COMPARABLE_OVERFLOW;
+    if (error) {
+      capture.error = error;
+      delete capture.notComparable;
+      capture.status = "FAIL";
       capture.pass = false;
       continue;
     }
-    if (capture.error) {
-      capture.status = "FAIL";
+    if (capture.notComparable) {
+      capture.status = NOT_COMPARABLE_OVERFLOW;
       capture.pass = false;
       continue;
     }
@@ -2397,6 +2410,7 @@ export function matrixName(options, states, allStates = states) {
 export function summarizeShiftCompares(captures) {
   const rows = [];
   for (const c of captures) {
+    if (c.error !== undefined || c.notComparable) continue;
     for (const attempt of c.shiftAttempts ?? []) {
       rows.push({
         state: c.state,
@@ -2420,6 +2434,11 @@ export function summarizeShiftCompares(captures) {
 
 /** One Markdown table for the run; its first line names the matrix run. */
 export function summaryMarkdown({ component, options, states, allStates = Object.keys(component.states ?? {}), captures, verdict, fonts, browser, previous, runnerClass, kernel }) {
+  // The renderer also accepts captures directly, without a preceding judge call.
+  captures = captures.map(c => {
+    const error = captureError(c);
+    return error ? { ...c, error, allowed: [], notComparable: null, pass: false, status: "FAIL" } : c;
+  });
   const passCount = captures.filter(c => c.pass).length;
   const matrix = matrixName(options, states, allStates);
   const rasterSummary = summarizeRasterOnly(captures, { componentId: component.id, browser, previous, states, matrix });
@@ -2439,7 +2458,7 @@ export function summaryMarkdown({ component, options, states, allStates = Object
     "",
     `Route ${component.route} (v1.38 #${component.v138.hash}); kit ${component.kit.fixture}.` +
       (options.breakKitBorder ? " The kit border was deliberately widened by 1 px (--break-kit-border)." : ""),
-    `Result: **${verdict.pass ? "PASS" : "FAIL"}**, ${resultParts.join(", ")}.`,
+    `Result: **${verdict.pass && !failCount ? "PASS" : "FAIL"}**, ${resultParts.join(", ")}.`,
     ...(runnerLine ? [runnerLine] : []),
     ...(fonts ? [`Fonts: ${fonts}`] : []),
     "",
