@@ -38,6 +38,7 @@
 @import "./components/j3taginput.css";
 @import "./components/j3inlineedit.css";
 @import "./components/j3datepicker.css";
+@import "./components/j3colorfield.css";
 /* C2 components, navigation, layout, text and overlays (C2 coordinator): each in its own @layer j3.components block. */
 @import "./components/j3text.css";
 @import "./components/j3relativetime.css";
