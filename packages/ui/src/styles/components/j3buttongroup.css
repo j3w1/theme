@@ -28,8 +28,10 @@
     min-height: calc(var(--density-control-height, var(--v5-size-control-height)) - 2 * var(--v5-size-hair));
     padding-block: 0;
   }
-  /* On keyboard focus an oversized member wraps its full label inside the inset ring, so it grows past 22 px. */
+  /* On keyboard focus an oversized member wraps its full label inside the inset ring, so it grows past 22 px. It does not
+     stretch: beside taller icon-only members it keeps v1.38's top-aligned 22 px box unless its label wraps. */
   .j3-button-group > .j3-button:not(.j3-button--icon-only):focus-visible {
+    align-self: flex-start;
     height: auto;
     padding-block: 3px;
   }

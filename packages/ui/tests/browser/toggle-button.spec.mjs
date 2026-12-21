@@ -330,6 +330,25 @@ test("grouped icons stay centred beside their text with the icon gap (#430 revie
   }
 });
 
+test("a grouped labelled button keeps v1.38's 22 px box beside taller icon-only members and on keyboard focus (#433 review a1)", verification({
+  component: "j3buttongroup", category: "keyboard", variants: ["toggle", "icon", "mixed", "no-provider"],
+  states: ["default", "focus-visible"],
+  note: "Chromium at the configured desktop (1280 CSS px) and narrow (360 CSS px) viewports: the Files group mixes 32 px icon-only toggles with a labelled toggle. v1.38 top-aligns its 22 px labelled members in such a row. Geometry only; no manual check.",
+}), async ({ page }) => {
+  const button = await fixture(page);
+  const publish = button("Publish");
+  const box = () => publish.evaluate(el => {
+    const row = el.parentElement.getBoundingClientRect(), own = el.getBoundingClientRect();
+    return { top: own.top - row.top, height: own.height };
+  });
+  const rest = await box();
+  expect(rest).toEqual({ top: 1, height: 22 });
+  await button("Keep file").focus();
+  await page.keyboard.press("Tab");
+  await ring(publish, "-3px");
+  expect(await box()).toEqual(rest);
+});
+
 test.describe("narrow touch viewport", () => {
   test.use({ hasTouch: true, viewport: { width: 320, height: 740 } });
   test("swiping a long group scrolls the actions within the frame", verification({
