@@ -101,6 +101,20 @@ createApp(() => [
         src: "data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='32' height='24'><rect width='32' height='24'/></svg>") }),
       default: () => "Wide",
     }),
+    // #473 review a2: a dimensioned svg without a viewBox (A119: not scaled, keeps its own size and all its art)
+    // and an img inside an svg's foreignObject, which scales with its svg.
+    h(J3Button, null, {
+      icon: () => h("svg", { class: "own-glyph-bare", width: 32, height: 24, "aria-hidden": "true" },
+        h("rect", { class: "own-glyph-bare-art", x: 18, y: 8, width: 12, height: 8, fill: "currentColor" })),
+      default: () => "Bare",
+    }),
+    h(J3Button, null, {
+      icon: () => h("svg", { class: "own-glyph-foreign", width: 32, height: 24, viewBox: "0 0 32 24", "aria-hidden": "true" },
+        h("foreignObject", { width: 32, height: 24 },
+          h("img", { class: "own-foreign-img", width: 32, height: 24, alt: "",
+            src: "data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='32' height='24'><rect width='32' height='24'/></svg>") }))),
+      default: () => "Inner",
+    }),
   ]),
   // The Analyst's check on #473: the cap is for labelled members only; an icon-only member keeps its slot icon's size.
   h(J3ButtonGroup, { label: "Large icon-only member" }, () => [

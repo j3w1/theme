@@ -405,6 +405,32 @@ test("a wrapped slot svg and a non-square slot img in a grouped labelled member 
   }
 });
 
+test("in a grouped labelled member, a slot svg without a viewBox keeps its own size and all its art, and an img inside a capped svg scales with that svg (#473 review a2, A119)", verification({
+  component: "j3buttongroup", category: "rendering", variants: ["button", "custom-icon"],
+  states: ["default", "focus-visible"],
+  note: "Chromium at the configured desktop (1280 CSS px) and narrow (360 CSS px) viewports, default root font-size. The Slot icon shapes group puts a 32 x 24 svg with no viewBox (a 12 x 8 rect at 18, 8) and a 32 x 24 viewBox svg whose foreignObject holds a 32 x 24 img in labelled members' icon slots. A119: an svg without a viewBox is not scaled by the group. Geometry only; no pixel or manual check.",
+}), async ({ page }) => {
+  const button = await fixture(page);
+  const measure = () => page.evaluate(() => {
+    const rect = el => { const r = el.getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; };
+    const [bx, by, bw, bh] = rect(document.querySelector(".own-glyph-bare"));
+    const [ax, ay, aw, ah] = rect(document.querySelector(".own-glyph-bare-art"));
+    const [ox, oy, ow, oh] = rect(document.querySelector(".own-glyph-foreign"));
+    const [ix, iy, iw, ih] = rect(document.querySelector(".own-foreign-img"));
+    return { bare: [bw, bh], art: [ax - bx, ay - by, aw, ah], inner: [iw, ih], innerCentred: [ix - ox, iy - oy, ow, oh] };
+  });
+  const expected = { bare: [32, 24], art: [18, 8, 12, 8], inner: [16, 12], innerCentred: [0, 2, 16, 16] };
+  await page.mouse.click(1, 1);
+  expect.soft(await measure(), "at rest").toEqual(expected);
+  for (const name of ["Bare", "Inner"]) {
+    await button(name).focus();
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Tab");
+    await ring(button(name), "-3px");
+    expect.soft(await measure(), `${name} focused`).toEqual(expected);
+  }
+});
+
 test("an icon-only grouped member keeps its own slot icon size; the 16 px cap is for labelled members only (#473, Analyst check)", verification({
   component: "j3buttongroup", category: "rendering", variants: ["button", "custom-icon", "icon-only"],
   states: ["default"],
