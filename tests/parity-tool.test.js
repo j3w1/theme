@@ -2021,6 +2021,22 @@ test("A117 #4: A48, D-076, and A54 ignore a value difference only when a ruled v
   const ordinaryVerdict = judge([ordinaryDpr1, ordinaryDpr2], [legacyDpr1Override, broadA113Rule], ["rest"]);
   assert.equal(ordinaryVerdict.pass, true, `ordinary zero-pixel matching preserves declaration order (a2.3): ${ordinaryVerdict.problems.join("; ")}`);
   assert.deepEqual(ordinaryVerdict.problems, []);
+  assert.equal(ordinaryDpr1.allowed[0]?.ruling, "legacy DPR-1 override");
+  // Pixel-pinned and failing captures with overlapping rules also preserve declaration order and stale bookkeeping (a3.3).
+  const pinnedDpr1 = mkCap({ state: "rest", dpr: 1, scale: 1.3, changed: 40, maxChannelDelta: 120 });
+  const hashPinDpr1 = {
+    ruling: "A116 hash pin",
+    state: "rest",
+    pixels: { "w412-touch-dpr1-s1.3": { v138Size: "400x200", kitSize: "400x200", v138Sha256: "1".repeat(64), kitSha256: "2".repeat(64), changed: 40 } },
+  };
+  const pinnedOrderVerdict = judge([pinnedDpr1, ordinaryDpr2], [legacyDpr1Override, broadA113Rule, hashPinDpr1], ["rest"]);
+  assert.equal(pinnedOrderVerdict.pass, true, `pixel-pinned capture preserves declaration order: ${pinnedOrderVerdict.problems.join("; ")}`);
+  assert.equal(pinnedDpr1.allowed[0]?.ruling, "legacy DPR-1 override");
+  const failingDpr1 = mkCap({ state: "rest", dpr: 1, scale: 1.3, changed: 40, maxChannelDelta: 2 });
+  const failingOrderVerdict = judge([failingDpr1], [legacyDpr1Override, broadA113Rule], ["rest"]);
+  assert.equal(failingOrderVerdict.pass, false);
+  assert.equal(failingDpr1.allowed[0]?.ruling, "legacy DPR-1 override");
+  assert.ok(failingOrderVerdict.problems.some(p => p.includes("Analyst A113")), "unused second rule reported stale on failing capture");
 
   // (2) A48 fractional DPR passes both standalone and combined with A59(a) rectDelta.
   for (const dpr of [1.25, 1.5]) {
@@ -2190,6 +2206,40 @@ test("A117 #4: A48, D-076, and A54 ignore a value difference only when a ruled v
     { ...allowShift, part: "root", property: "line-height", v138: "27.04px", kit: "23.4px" },
     exactAllow,
   ], ["rest"], { images: new Map([[mixedShiftCap, { v138: basePng, kit: shift1Down }]]) }).pass, false, "A54 rejects mixed shift declaration");
+
+  // Unsupported non-object pixels values and nested throwing getters in pixels/scope fail closed with indexed problems (a3.1, a3.2).
+  for (const [tag, badPixels] of [
+    ["number", 1],
+    ["string", "unrecognized"],
+    ["function", () => true],
+    ["false", false],
+    ["array", []],
+    ["non-plain-pin", { "w412-touch-dpr1-s1.3": 1 }],
+  ]) {
+    const cap = mkCap({ dpr: 1, changed: 12, maxChannelDelta: 10, differences: [] });
+    const v = judge([cap], [{ ruling: "A116 bad pixels", state: "rest", pixels: badPixels }], ["rest"]);
+    assert.equal(v.pass, false, `judge rejects pixels=${tag}`);
+    assert.ok(v.problems.some(p => p.includes("Invalid allow-list entry at index 0")), `indexed diagnostic for pixels=${tag}`);
+  }
+  const nestedPinGetter = { v138Size: "400x200", kitSize: "400x200", v138Sha256: "1".repeat(64), kitSha256: "2".repeat(64), changed: 12 };
+  Object.defineProperty(nestedPinGetter, "maxChannelDelta", { enumerable: true, get() { throw new Error("nested pin getter must never run"); } });
+  const nestedPinVerdict = judge(
+    [mkCap({ dpr: 1, changed: 12, maxChannelDelta: 1, differences: [] })],
+    [{ ruling: "A116 nested pin getter", state: "rest", pixels: { "w412-touch-dpr1-s1.3": nestedPinGetter } }],
+    ["rest"],
+  );
+  assert.equal(nestedPinVerdict.pass, false, "nested pin getter fails closed without throwing");
+  assert.ok(nestedPinVerdict.problems.some(p => p.includes("Invalid allow-list entry at index 0")));
+  const nestedScopeStates = [];
+  Object.defineProperty(nestedScopeStates, "0", { enumerable: true, get() { throw new Error("nested scope getter must never run"); } });
+  nestedScopeStates.length = 1;
+  const nestedScopeVerdict = judge(
+    [mkCap({ dpr: 1, changed: 0, maxChannelDelta: 0, differences: [] })],
+    [{ id: "a50-bad", kind: "named", ruling: "A50", cause: "test", removalTrigger: 1, scope: { states: nestedScopeStates } }],
+    ["rest"],
+  );
+  assert.equal(nestedScopeVerdict.pass, false, "nested scope getter fails closed without throwing");
+  assert.ok(nestedScopeVerdict.problems.some(p => p.includes("Invalid allow-list entry at index 0")));
 
   // (4) Negative / fail-closed matrix across ALL three gates (D-076, A48, A54).
   const getterAllow = { state: "rest", scale: 1.3, part: "root", property: "line-height", v138: "27.04px", kit: "23.4px" };

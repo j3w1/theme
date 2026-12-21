@@ -1001,11 +1001,17 @@ function isPlainShiftEntry(entry) {
 }
 
 /**
- * Classifies an allow-list entry by own-key presence and plain-data descriptors BEFORE any scope lookup.
- * Returns "named", "pixels", "rectDelta", "shift", "value", or "invalid". Never invokes getters.
+ * Classifies an allow-list entry by own-key presence and recursive plain-data descriptors BEFORE any scope lookup.
+ * Returns "named", "pixels", "rectDelta", "shift", "value", or "invalid". Never invokes getters (top-level or nested).
  */
 function classifyAllowEntry(entry) {
-  if (!hasPlainOwnData(entry) || !Object.keys(entry).every(k => ALLOW_KEYS.includes(k))) return "invalid";
+  if (!plain(entry)) return "invalid";
+  try {
+    snapshotPlainData(entry, "allow");
+  } catch {
+    return "invalid";
+  }
+  if (!Object.keys(entry).every(k => ALLOW_KEYS.includes(k))) return "invalid";
   const hasPixels = Object.hasOwn(entry, "pixels");
   const hasRectDelta = Object.hasOwn(entry, "rectDelta");
   const hasShift = Object.hasOwn(entry, "shift");
@@ -1014,13 +1020,17 @@ function classifyAllowEntry(entry) {
   const hasScope = Object.hasOwn(entry, "scope");
   if (hasKind) {
     if (entry.kind !== "named" || hasPixels || hasRectDelta || hasShift || hasValueKeys) return "invalid";
-    if (hasScope && !hasPlainOwnData(entry.scope)) return "invalid";
+    if (hasScope && (!plain(entry.scope) || !Object.keys(entry.scope).every(k => SCOPE_KEYS.includes(k) && Array.isArray(entry.scope[k])))) {
+      return "invalid";
+    }
     return "named";
   }
   if (hasScope) return "invalid";
   if (hasPixels) {
     if (hasRectDelta || hasShift || hasValueKeys) return "invalid";
-    if (typeof entry.pixels === "object" && entry.pixels !== null && !hasPlainOwnData(entry.pixels)) return "invalid";
+    if (entry.pixels !== true && entry.pixels !== null && (!plain(entry.pixels) || !Object.values(entry.pixels).every(pin => plain(pin)))) {
+      return "invalid";
+    }
     return "pixels";
   }
   if (hasShift) {
