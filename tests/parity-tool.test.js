@@ -2002,7 +2002,8 @@ test("A117 #4: A48, D-076, and A54 ignore a value difference only when a ruled v
   assert.equal(judge([multiCap], [exactAllow, secondAllow], ["rest"]).pass, true);
   assert.equal(multiCap.status, "raster-only");
 
-  // Overlapping exact rules (legacy without A-number + A-number rule) are order-independent on the raster gate (a1.7).
+  // Overlapping exact rules (legacy without A-number + A-number rule) are order-independent on the raster gate (a1.7),
+  // while ordinary zero-pixel and pixel-pinned captures keep declaration-order matching (a2.3).
   const legacyLineHeight = { ruling: "legacy line-height", state: "rest", part: "root", property: "line-height", v138: "27.04px", kit: "23.4px" };
   const dpr1LineHeight = { ...exactAllow, state: undefined, dpr: 1, scale: undefined };
   for (const allowOrder of [[legacyLineHeight, dpr1LineHeight], [dpr1LineHeight, legacyLineHeight]]) {
@@ -2013,6 +2014,13 @@ test("A117 #4: A48, D-076, and A54 ignore a value difference only when a ruled v
     assert.equal(orderVerdict.pass, true, `order-independent raster gate should pass: ${orderVerdict.problems.join("; ")}`);
     assert.equal(restDpr1.status, "raster-only");
   }
+  const legacyDpr1Override = { ruling: "legacy DPR-1 override", state: "rest", dpr: 1, scale: 1.3, part: "root", property: "line-height", v138: "27.04px", kit: "23.4px" };
+  const broadA113Rule = { ...exactAllow };
+  const ordinaryDpr1 = mkCap({ state: "rest", dpr: 1, scale: 1.3, changed: 0, maxChannelDelta: 0 });
+  const ordinaryDpr2 = mkCap({ state: "rest", dpr: 2, scale: 1.3, changed: 0, maxChannelDelta: 0 });
+  const ordinaryVerdict = judge([ordinaryDpr1, ordinaryDpr2], [legacyDpr1Override, broadA113Rule], ["rest"]);
+  assert.equal(ordinaryVerdict.pass, true, `ordinary zero-pixel matching preserves declaration order (a2.3): ${ordinaryVerdict.problems.join("; ")}`);
+  assert.deepEqual(ordinaryVerdict.problems, []);
 
   // (2) A48 fractional DPR passes both standalone and combined with A59(a) rectDelta.
   for (const dpr of [1.25, 1.5]) {
@@ -2123,11 +2131,25 @@ test("A117 #4: A48, D-076, and A54 ignore a value difference only when a ruled v
   assert.equal(shiftCap.allowed.length, 2);
   assert.equal(shiftCap.shifted?.shiftedChanged, 0);
 
-  // Direct judge rejects accessor-backed scope and mixed rectDelta/shift declarations (a1.4).
+  // Direct judge rejects accessor-backed scope (including throwing getters without invoking them) and mixed declarations (a1.4, a2.1, a2.2).
   const getterScopeAllow = { ruling: exactAllow.ruling, scale: 1.3, part: "root", property: "line-height", v138: "27.04px", kit: "23.4px" };
   Object.defineProperty(getterScopeAllow, "state", { enumerable: true, get: () => "rest" });
+  const throwingValueAllow = { ruling: exactAllow.ruling, scale: 1.3, part: "root", property: "line-height", v138: "27.04px", kit: "23.4px" };
+  Object.defineProperty(throwingValueAllow, "state", { enumerable: true, get() { throw new Error("scope getter must never be invoked"); } });
+  const throwingShiftAllow = { ruling: allowShift.ruling, dpr: 1.5, scale: 1.3, shift: { dx: 0, dy: 1 } };
+  Object.defineProperty(throwingShiftAllow, "state", { enumerable: true, get() { throw new Error("shift getter must never be invoked"); } });
+  const throwingRectAllow = { ruling: "A56 title width +4", part: "title", property: "width", rectDelta: 4 };
+  Object.defineProperty(throwingRectAllow, "state", { enumerable: true, get() { throw new Error("rectDelta getter must never be invoked"); } });
   assert.equal(judge([mkCap({ dpr: 1 })], [getterScopeAllow], ["rest"]).pass, false, "D-076 rejects getter state");
+  assert.equal(judge([mkCap({ dpr: 1 })], [throwingValueAllow], ["rest"]).pass, false, "throwing value getter fails closed without throwing");
   assert.equal(judge([mkCap({ dpr: 1.5, width: 1440, touch: false, scale: 1.3, maxChannelDelta: 120 })], [getterScopeAllow], ["rest"]).pass, false, "A48 rejects getter state");
+  const throwShiftCap = mkCap({ dpr: 1.5, width: 1440, touch: false, scale: 1.3, changed: 8, maxChannelDelta: 237, v138Size: "16x16", kitSize: "16x16" });
+  assert.equal(judge([throwShiftCap], [throwingShiftAllow, exactAllow], ["rest"], { images: new Map([[throwShiftCap, { v138: basePng, kit: shift1Down }]]) }).pass, false, "throwing shift getter fails closed without throwing");
+  assert.equal(judge([mkCap({
+    dpr: 1.5, width: 1440, touch: false, scale: 1.3, changed: 40, maxChannelDelta: 120, rectsEqual: false,
+    differences: [{ part: "title", property: "width", v138: 100, kit: 104 }, lineHeightDiff],
+    rectDeltas: [{ part: "title", property: "width", v138: 100, kit: 104, delta: 4 }],
+  })], [throwingRectAllow, exactAllow], ["rest"]).pass, false, "throwing rectDelta getter fails closed without throwing");
   assert.equal(judge([mkCap({
     dpr: 1.5, width: 1440, touch: false, scale: 1.3, changed: 40, maxChannelDelta: 120, rectsEqual: false,
     differences: [{ part: "title", property: "width", v138: 100, kit: 104 }, lineHeightDiff],
@@ -2139,14 +2161,28 @@ test("A117 #4: A48, D-076, and A54 ignore a value difference only when a ruled v
   for (const mixedRectDelta of [
     { ruling: "A56 mixed values", state: "rest", part: "title", property: "width", rectDelta: 4, v138: 100, kit: 104 },
     { ruling: "A56 mixed named", state: "rest", part: "title", property: "width", rectDelta: 4, kind: "named" },
+    {
+      ruling: "A56 mixed pixels", state: "rest", part: "title", property: "width", rectDelta: 4,
+      pixels: { "w1440-dpr1.5-s1.3": { v138Size: "400x200", kitSize: "400x200", v138Sha256: "1".repeat(64), kitSha256: "2".repeat(64), changed: 40 } },
+    },
   ]) {
     const cap = mkCap({
       dpr: 1.5, width: 1440, touch: false, scale: 1.3, changed: 40, maxChannelDelta: 120, rectsEqual: false,
       differences: [{ part: "title", property: "width", v138: 100, kit: 104 }, lineHeightDiff],
       rectDeltas: [{ part: "title", property: "width", v138: 100, kit: 104, delta: 4 }],
     });
-    assert.equal(judge([cap], [mixedRectDelta, exactAllow], ["rest"]).pass, false, "A59a rejects mixed rectDelta");
+    assert.equal(judge([cap], [mixedRectDelta, exactAllow], ["rest"]).pass, false, "A59a rejects mixed rectDelta (including rectDelta+pixels)");
   }
+  // Mixed pixels: false on a legacy width rule cannot pass A59(a) as plain legacy evidence (a2.2).
+  const mixedPixelsFalseA59 = mkCap({
+    dpr: 1.5, width: 1440, touch: false, scale: 1, changed: 40, maxChannelDelta: 120, rectsEqual: false,
+    differences: [{ part: "title", property: "width", v138: 100, kit: 104 }],
+    rectDeltas: [{ part: "title", property: "width", v138: 100, kit: 104, delta: 4 }],
+  });
+  assert.equal(judge([mixedPixelsFalseA59], [
+    { ruling: "Legacy exact width", state: "rest", part: "title", property: "width", v138: 100, kit: 104, pixels: false },
+    { ruling: "A56 title width +4", state: "rest", part: "title", property: "width", rectDelta: 4 },
+  ], ["rest"]).pass, false, "A59a rejects mixed pixels:false on legacy width rule");
   const mixedShiftCap = mkCap({
     dpr: 1.5, width: 1440, touch: false, scale: 1.3, changed: 8, maxChannelDelta: 237, v138Size: "16x16", kitSize: "16x16",
   });
@@ -2300,8 +2336,8 @@ test("A117 #4: A48, D-076, and A54 ignore a value difference only when a ruled v
       ["mixed-pixels-on-a59-row", validA59Row({ allowed: [{ ...lineHeightDiff, ruling: exactAllow.ruling, pixels: {} }, { part: "title", property: "width", v138: 100, kit: 104, ruling: "A56" }, { part: "title", property: "rect.width", v138: 100, kit: 104, delta: 4, ruling: "A56" }] })],
       ["mixed-named-on-a59-row", validA59Row({ allowed: [{ ...lineHeightDiff, ruling: exactAllow.ruling, kind: "named" }, { part: "title", property: "width", v138: 100, kit: 104, ruling: "A56" }, { part: "title", property: "rect.width", v138: 100, kit: 104, delta: 4, ruling: "A56" }] })],
       ["nul-delimiter-collision", validSavedRow({
-        differences: [{ part: "root", property: "line\u0000height", v138: "27.04px", kit: "23.4px" }],
-        allowed: [{ part: "root\u0000line", property: "height", v138: "27.04px", kit: "23.4px", ruling: "A113" }],
+        differences: [{ part: "root", property: "x\u0000color", v138: "rgb(1, 2, 3)", kit: "rgb(4, 5, 6)" }],
+        allowed: [{ part: "root\u0000x", property: "color", v138: "rgb(1, 2, 3)", kit: "rgb(4, 5, 6)", ruling: "A113" }],
       })],
       // Contradictory measured geometry (width diff with rectsEqual=true or unmatched width diff under A59a) must be refused (a1.3).
       ["d076-width-contradiction", validSavedRow({ differences: [widthDiff], allowed: [{ ...widthDiff, ruling: "A116 #4" }] })],
