@@ -1,0 +1,205 @@
+import type { J3Selectable } from "../config";
+import type { J3ChoiceValue } from "../primitives/options";
+import type { ComponentMetadata } from "./component";
+import type { J3SegmentedItem } from "./segmented";
+
+// J3FxRate, J3FxConverter, and J3TimeRange metadata (C3 rows 42, 43, 46; Finance > Markets;
+// promoted from frozen v1.38 finance.js).
+
+export const DEFAULT_FX_RATES: Readonly<Record<string, number>> = {
+  "USD/CNY": 7.2485,
+  "CNY/USD": 0.13796,
+  "USD/PEN": 3.742,
+  "PEN/USD": 0.26724,
+  "EUR/USD": 1.0842,
+  "USD/EUR": 0.9223,
+  "CNY/PEN": 0.5162,
+  "PEN/CNY": 1.9371,
+};
+
+export const DEFAULT_FX_FROM_CURRENCIES: readonly string[] = ["USD", "CNY", "PEN", "EUR"];
+export const DEFAULT_FX_TO_CURRENCIES: readonly string[] = ["CNY", "USD", "PEN", "EUR"];
+
+export const DEFAULT_TIME_RANGE_OPTIONS: readonly string[] = [
+  "1D",
+  "7D",
+  "1M",
+  "3M",
+  "6M",
+  "YTD",
+  "1Y",
+  "All",
+  "Custom",
+];
+
+export interface J3FxRateProps {
+  /** Base ISO 4217 currency code (e.g. "USD"). */
+  base?: string;
+  /** Quote ISO 4217 currency code (e.g. "CNY"). */
+  quote?: string;
+  /** Exchange rate of 1 base currency in quote currency. Non-finite or non-positive values show the empty state. */
+  rate?: number;
+  /** Explicit bid quote; defaults to rate - 0.0012 when omitted or non-finite. */
+  bid?: number;
+  /** Explicit ask quote; defaults to rate + 0.0012 when omitted or non-finite. */
+  ask?: number;
+  /** Signed percentage change rendered as an unsigned change pill with directional arrow. */
+  changePct?: number;
+  /** Recent rate points plotted as an inline mini sparkline (sparse holes and non-finite values are ignored). */
+  sparkline?: readonly number[];
+  /** Quote timestamp label paired with source (e.g. "14:02"). */
+  asOf?: string;
+  /** Quote venue or desk source label (e.g. "Interbank mid"). */
+  source?: string;
+  /** Quote age in minutes; values above 15 automatically switch the card to stale warning styling. */
+  ageMinutes?: number;
+  /** Explicitly mark the quote as stale regardless of ageMinutes. */
+  stale?: boolean;
+  /** Renders a J3Skeleton card placeholder while the quote is loading. */
+  loading?: boolean;
+  /** Renders the centred finance empty state ("No rate quoted"). */
+  empty?: boolean;
+  /** Error message; renders J3ErrorState with Retry that emits retry. */
+  error?: string;
+  /** Decimal precision for rate, bid and ask formatting, clamped to 2..6 (0 or non-finite falls back to 4). */
+  decimals?: number;
+  selectable?: J3Selectable;
+}
+
+export interface J3FxRateEvents {
+  retry: [];
+}
+
+export type J3FxRateSlots = Record<never, never>;
+
+export const fxRateMetadata = {
+  props: {
+    base: { required: false, type: "string", default: "USD" },
+    quote: { required: false, type: "string", default: "CNY" },
+    rate: { required: false, type: "number", default: 7.2485 },
+    bid: { required: false, type: "number" },
+    ask: { required: false, type: "number" },
+    changePct: { required: false, type: "number" },
+    sparkline: { required: false, type: "readonly number[]" },
+    asOf: { required: false, type: "string", default: "14:02" },
+    source: { required: false, type: "string", default: "Interbank mid" },
+    ageMinutes: { required: false, type: "number", default: 2 },
+    stale: { required: false, type: "boolean", default: false },
+    loading: { required: false, type: "boolean", default: false },
+    empty: { required: false, type: "boolean", default: false },
+    error: { required: false, type: "string" },
+    decimals: { required: false, type: "number", default: 4 },
+    selectable: { required: false, type: 'boolean | "all"' },
+  },
+  slots: {},
+  events: {
+    retry: { payload: [] },
+  },
+  methods: {},
+} satisfies ComponentMetadata<J3FxRateProps, J3FxRateSlots, J3FxRateEvents>;
+
+export interface J3FxConvertPayload {
+  readonly amount: number;
+  readonly from: string;
+  readonly to: string;
+  readonly rate: number;
+  readonly converted: number;
+  readonly fee: number;
+}
+
+export interface J3FxConverterProps {
+  /** Source amount to convert (non-finite, negative, or out-of-range values clamp or mark the result unavailable). */
+  amount?: number;
+  /** Source ISO 4217 currency code (v-model:from). */
+  from?: string;
+  /** Target ISO 4217 currency code (v-model:to). */
+  to?: string;
+  /** Direct pair rate table keyed as "BASE/QUOTE"; inverse pairs are derived when strictly positive and finite, otherwise cross-currency conversion is unavailable. Defaults to built-in USD/CNY/PEN/EUR desk rates. */
+  rates?: Readonly<Record<string, number>>;
+  /** Desk fee percentage deducted before conversion (clamped to 0..100). */
+  feePct?: number;
+  /** Quote timestamp label (e.g. "14:02"). */
+  asOf?: string;
+  /** Quote source label (e.g. "Desk quote"). */
+  source?: string;
+  /** Quote age in minutes; values above 15 mark the quote stale and prompt a refresh. */
+  ageMinutes?: number;
+  /** Explicitly mark the quote as stale regardless of ageMinutes. */
+  stale?: boolean;
+  /** Renders a J3Skeleton card placeholder while the quote is loading. */
+  loading?: boolean;
+  /** Error message; renders J3ErrorState with Retry that emits retry. */
+  error?: string;
+  selectable?: J3Selectable;
+}
+
+export interface J3FxConverterEvents {
+  convert: [payload: J3FxConvertPayload];
+  "update:amount": [value: number];
+  "update:from": [value: string];
+  "update:to": [value: string];
+  retry: [];
+}
+
+export type J3FxConverterSlots = Record<never, never>;
+
+export const fxConverterMetadata = {
+  props: {
+    amount: { required: false, type: "number", default: 10000 },
+    from: { required: false, type: "string", default: "USD" },
+    to: { required: false, type: "string", default: "CNY" },
+    rates: { required: false, type: "Readonly<Record<string, number>>" },
+    feePct: { required: false, type: "number", default: 0.25 },
+    asOf: { required: false, type: "string", default: "14:02" },
+    source: { required: false, type: "string", default: "Desk quote" },
+    ageMinutes: { required: false, type: "number", default: 3 },
+    stale: { required: false, type: "boolean", default: false },
+    loading: { required: false, type: "boolean", default: false },
+    error: { required: false, type: "string" },
+    selectable: { required: false, type: 'boolean | "all"' },
+  },
+  slots: {},
+  events: {
+    convert: { payload: ["payload: J3FxConvertPayload"] },
+    "update:amount": { payload: ["value: number"] },
+    "update:from": { payload: ["value: string"] },
+    "update:to": { payload: ["value: string"] },
+    retry: { payload: [] },
+  },
+  methods: {},
+} satisfies ComponentMetadata<J3FxConverterProps, J3FxConverterSlots, J3FxConverterEvents>;
+
+export interface J3TimeRangeProps {
+  /** Selected time range value (v-model). */
+  modelValue?: J3ChoiceValue;
+  /** Period choices in display order: strings, numbers, or { label, value, disabled, count } objects. Defaults to ["1D","7D","1M","3M","6M","YTD","1Y","All","Custom"]. */
+  options?: readonly J3SegmentedItem[];
+  /** Accessible name of the time-range radio group. */
+  label?: string;
+  /** Disables every period option at 38 % opacity with no tab stop. */
+  disabled?: boolean;
+  selectable?: J3Selectable;
+}
+
+export interface J3TimeRangeEvents {
+  "update:modelValue": [value: J3ChoiceValue];
+  custom: [];
+}
+
+export type J3TimeRangeSlots = Record<never, never>;
+
+export const timeRangeMetadata = {
+  props: {
+    modelValue: { required: false, type: "string | number", default: "1M" },
+    options: { required: false, type: "readonly J3SegmentedItem[]" },
+    label: { required: false, type: "string", default: "Time range" },
+    disabled: { required: false, type: "boolean", default: false },
+    selectable: { required: false, type: 'boolean | "all"' },
+  },
+  slots: {},
+  events: {
+    "update:modelValue": { payload: ["value: string | number"] },
+    custom: { payload: [] },
+  },
+  methods: {},
+} satisfies ComponentMetadata<J3TimeRangeProps, J3TimeRangeSlots, J3TimeRangeEvents>;
