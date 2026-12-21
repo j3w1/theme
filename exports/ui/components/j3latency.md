@@ -45,7 +45,7 @@ Combines a J3Gauge millisecond meter (unit " ms", default max 500, default label
 
 ## Focus ring
 
-- The recent-samples sparkline surface (when items are supplied): 1 px solid v5 focus red, 2 px inside its edge.
+- The recent-samples sparkline surface (when items contains at least one finite sample): 1 px solid v5 focus red, 2 px inside its edge.
 
 ## API
 

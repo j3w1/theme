@@ -315,7 +315,8 @@ test(
       expect(endCapBounds.whiteSpace).toBe("normal");
       expect(endCapBounds.scrollWidth).toBeLessThanOrEqual(endCapBounds.clientWidth + 1);
 
-      // Centered long markerLabel at marker=16, max=100 on 380 px bar wraps strictly inside bar & row bounds (a4.1, A123)
+      // Centered long markerLabel at marker=16, max=100 on 380 px bar wraps at word boundaries (zero mid-word breaks)
+      // and stays strictly inside bar & row bounds (a4.1, a6.2, A123)
       const centerCapBounds = await root.locator("#gauge-center-cap").evaluate((el) => {
         const parent = el.parentElement;
         const next = el.nextSibling;
@@ -328,6 +329,17 @@ test(
         const capEl = el.querySelector(".j3-gauge-mark-cap");
         const cap = capEl.getBoundingClientRect();
         const cs = getComputedStyle(capEl);
+        const textNode = capEl.firstChild;
+        const words = [];
+        const re = /\S+/g;
+        let match;
+        while ((match = re.exec(textNode.data)) !== null) {
+          const range = document.createRange();
+          range.setStart(textNode, match.index);
+          range.setEnd(textNode, match.index + match[0].length);
+          const rects = [...range.getClientRects()].map((r) => ({ left: r.left, right: r.right }));
+          words.push({ word: match[0], rects });
+        }
         const res = {
           barWidth: bar.width,
           barLeft: bar.left,
@@ -341,9 +353,12 @@ test(
           clientWidth: capEl.clientWidth,
           overflowX: cs.overflowX,
           overflowY: cs.overflowY,
+          overflowWrap: cs.overflowWrap,
+          wordBreak: cs.wordBreak,
           textOverflow: cs.textOverflow,
           whiteSpace: cs.whiteSpace,
           text: capEl.textContent,
+          words,
         };
         parent.insertBefore(el, next);
         holder.remove();
@@ -355,10 +370,18 @@ test(
       expect(centerCapBounds.capBottom, `center markerLabel bottom at ${width}px 200%`).toBeLessThanOrEqual(centerCapBounds.rowBottom + 0.5);
       expect(centerCapBounds.overflowX).toBe("visible");
       expect(centerCapBounds.overflowY).toBe("visible");
+      expect(centerCapBounds.overflowWrap).toBe("normal");
+      expect(centerCapBounds.wordBreak).toBe("normal");
       expect(centerCapBounds.textOverflow).not.toBe("ellipsis");
       expect(centerCapBounds.whiteSpace).toBe("normal");
       expect(centerCapBounds.scrollWidth).toBeLessThanOrEqual(centerCapBounds.clientWidth + 1);
       expect(centerCapBounds.text).toBe("Expected weekly allocation checkpoint label");
+      expect(centerCapBounds.words.map((w) => w.word)).toEqual(["Expected", "weekly", "allocation", "checkpoint", "label"]);
+      for (const entry of centerCapBounds.words) {
+        expect(entry.rects, `word "${entry.word}" must not split mid-word at ${width}px 200%`).toHaveLength(1);
+        expect(entry.rects[0].left, `word "${entry.word}" left inside bar at ${width}px 200%`).toBeGreaterThanOrEqual(centerCapBounds.barLeft - 0.5);
+        expect(entry.rects[0].right, `word "${entry.word}" right inside bar at ${width}px 200%`).toBeLessThanOrEqual(centerCapBounds.barRight + 0.5);
+      }
 
       // Narrow gauge row with centered markerLabel ("Now · day 5 of 7") clears vertically and never truncates at 200% text (a4.1, A123)
       const narrowAtBounds = await root.locator("#gauge-at").evaluate((el) => {
@@ -427,6 +450,32 @@ test(
       document.documentElement.style.fontSize = "";
     });
     await page.setViewportSize({ width: 1440, height: 900 });
+
+    // RTL J3Gauge (dir="rtl", marker=70, markerLabel="Limit"): marker and caption stay inside bar bounds
+    // and align at 70% from the right edge (a6.3)
+    const rtlBounds = await root.locator("#gauge-rtl").evaluate((el) => {
+      const bar = el.querySelector(".j3-gauge-bar-col").getBoundingClientRect();
+      const marker = el.querySelector(".j3-gauge-marker").getBoundingClientRect();
+      const cap = el.querySelector(".j3-gauge-mark-cap").getBoundingClientRect();
+      return {
+        barLeft: bar.left,
+        barRight: bar.right,
+        barWidth: bar.width,
+        markerLeft: marker.left,
+        markerRight: marker.right,
+        markerCenter: (marker.left + marker.right) / 2,
+        capLeft: cap.left,
+        capRight: cap.right,
+        capCenter: (cap.left + cap.right) / 2,
+      };
+    });
+    const expectedRtlX = rtlBounds.barRight - 0.7 * rtlBounds.barWidth;
+    expect(rtlBounds.markerLeft).toBeGreaterThanOrEqual(rtlBounds.barLeft - 1);
+    expect(rtlBounds.markerRight).toBeLessThanOrEqual(rtlBounds.barRight + 1);
+    expect(Math.abs(rtlBounds.markerCenter - expectedRtlX)).toBeLessThanOrEqual(1);
+    expect(rtlBounds.capLeft).toBeGreaterThanOrEqual(rtlBounds.barLeft - 0.5);
+    expect(rtlBounds.capRight).toBeLessThanOrEqual(rtlBounds.barRight + 0.5);
+    expect(Math.abs(rtlBounds.capCenter - expectedRtlX)).toBeLessThanOrEqual(1);
 
     // Forced colors active (a2.9, a2.10)
     await page.emulateMedia({ forcedColors: "active" });

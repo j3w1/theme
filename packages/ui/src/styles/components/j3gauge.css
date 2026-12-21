@@ -90,15 +90,16 @@
 
   .j3-gauge .j3-gauge-bar-col {
     position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    justify-content: center;
+    display: grid;
+    grid-template-columns: fit-content(var(--_j3-cap-max, 100%)) minmax(0, 1fr);
+    align-content: center;
     min-width: 0;
     width: 100%;
+    container-type: inline-size;
   }
 
   .j3-gauge .j3-gauge-track {
+    grid-column: 1 / -1;
     display: flex;
     position: relative;
     width: 100%;
@@ -118,6 +119,10 @@
     transition: width var(--v5-motion-slow) var(--v5-motion-motion-ease);
   }
 
+  .j3-gauge:dir(rtl) .j3-gauge-fill {
+    transform-origin: right center;
+  }
+
   .j3-gauge .j3-gauge-row--danger .j3-gauge-fill {
     background-color: var(--color-v5-danger);
   }
@@ -134,43 +139,55 @@
     z-index: 2;
   }
 
+  .j3-gauge:dir(rtl) .j3-gauge-marker {
+    transform: translateX(50%);
+  }
+
   /* A123: keep marker label in normal flow so s0.8/s1 hold exact 20 px clearance (6 px gap + 14 px min-height)
-     while larger scales and wrapped labels grow continuously without clipping or truncation (WCAG 1.4.4). */
+     while larger scales and wrapped labels grow continuously without clipping, truncation, or mid-word breaks
+     (WCAG 1.4.4, star 156). Grid fit-content(var(--_j3-cap-max)) wraps multi-word captions within the available
+     span while expanding to min-content (capped at 100cqi) so whole words stay intact, and clamped translateX
+     keeps the caption strictly inside [0, 100cqi] in both LTR and RTL. */
   .j3-gauge .j3-gauge-mark-cap {
+    --_j3-dir: 1;
+    grid-column: 1;
     position: relative;
-    align-self: flex-start;
     margin-top: var(--v5-size-space-6);
     min-height: calc(var(--v5-size-space-20) - var(--v5-size-space-6));
-    width: max-content;
+    max-width: 100cqi;
     font-size: var(--v5-type-font-caption);
     line-height: calc(1.076923rem * 0.8125);
     color: var(--color-v5-subtle);
     white-space: normal;
-    max-width: 100%;
-    overflow-wrap: break-word;
+    overflow-wrap: normal;
+    word-break: normal;
     pointer-events: none;
   }
 
+  .j3-gauge:dir(rtl) .j3-gauge-mark-cap {
+    --_j3-dir: -1;
+  }
+
   .j3-gauge .j3-gauge-mark-cap--center {
-    transform: translateX(-50%);
+    transform: translateX(calc(var(--_j3-dir) * clamp(0px, calc(var(--_j3-mark-pos) * 1cqi - 50%), calc(100cqi - 100%))));
     text-align: center;
   }
 
   .j3-gauge .j3-gauge-mark-cap--start {
-    transform: translateX(0);
-    text-align: left;
+    transform: translateX(calc(var(--_j3-dir) * clamp(0px, calc(var(--_j3-mark-pos) * 1cqi), calc(100cqi - 100%))));
+    text-align: start;
   }
 
   .j3-gauge .j3-gauge-mark-cap--end {
-    transform: translateX(-100%);
-    text-align: right;
+    transform: translateX(calc(var(--_j3-dir) * clamp(0px, calc(var(--_j3-mark-pos) * 1cqi - 100%), calc(100cqi - 100%))));
+    text-align: end;
   }
 
   .j3-gauge .j3-gauge-val {
     margin: 0;
     min-width: 0;
     max-width: 100%;
-    text-align: right;
+    text-align: end;
     white-space: normal;
     overflow-wrap: anywhere;
     color: var(--color-v5-heading);

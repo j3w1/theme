@@ -187,7 +187,7 @@ export default /* @__PURE__ */ defineComponent({
             resolved.map((row, idx) => {
               const capMaxWidth =
                 row.capAlign === "start"
-                  ? `calc(100% - ${row.capPos}%)`
+                  ? `${100 - row.capPos}%`
                   : row.capAlign === "end"
                     ? `${row.capPos}%`
                     : `${Math.min(row.capPos, 100 - row.capPos) * 2}%`;
@@ -210,43 +210,50 @@ export default /* @__PURE__ */ defineComponent({
                     h("span", { class: "j3-gauge-label" }, row.label),
                     row.caption ? h("small", { class: "j3-gauge-cap" }, row.caption) : null,
                   ]),
-                  h("div", { class: "j3-gauge-bar-col" }, [
-                    h(
-                      "div",
-                      {
-                        class: "j3-gauge-track",
-                        role: "meter",
-                        "aria-valuemin": 0,
-                        "aria-valuemax": row.ariaMax,
-                        "aria-valuenow": row.ariaNow,
-                        "aria-label": row.label,
-                        "aria-valuetext": row.ariaText,
-                      },
-                      [
-                        h("i", {
-                          class: "j3-gauge-fill",
-                          style: { width: `${row.pct}%` },
-                        }),
-                        row.markPct !== null
-                          ? h("b", {
-                              class: "j3-gauge-marker",
-                              style: { left: `${row.markPct}%` },
-                              "aria-hidden": "true",
-                            })
-                          : null,
-                      ],
-                    ),
-                    row.hasMarkerCap
-                      ? h(
-                          "small",
-                          {
-                            class: ["j3-gauge-mark-cap", `j3-gauge-mark-cap--${row.capAlign}`],
-                            style: { left: `${row.capPos}%`, maxWidth: capMaxWidth },
-                          },
-                          row.markerLabel,
-                        )
-                      : null,
-                  ]),
+                  h(
+                    "div",
+                    {
+                      class: "j3-gauge-bar-col",
+                      style: row.hasMarkerCap ? { "--_j3-cap-max": capMaxWidth } : undefined,
+                    },
+                    [
+                      h(
+                        "div",
+                        {
+                          class: "j3-gauge-track",
+                          role: "meter",
+                          "aria-valuemin": 0,
+                          "aria-valuemax": row.ariaMax,
+                          "aria-valuenow": row.ariaNow,
+                          "aria-label": row.label,
+                          "aria-valuetext": row.ariaText,
+                        },
+                        [
+                          h("i", {
+                            class: "j3-gauge-fill",
+                            style: { width: `${row.pct}%` },
+                          }),
+                          row.markPct !== null
+                            ? h("b", {
+                                class: "j3-gauge-marker",
+                                style: { insetInlineStart: `${row.markPct}%` },
+                                "aria-hidden": "true",
+                              })
+                            : null,
+                        ],
+                      ),
+                      row.hasMarkerCap
+                        ? h(
+                            "small",
+                            {
+                              class: ["j3-gauge-mark-cap", `j3-gauge-mark-cap--${row.capAlign}`],
+                              style: { "--_j3-mark-pos": String(row.capPos) },
+                            },
+                            row.markerLabel,
+                          )
+                        : null,
+                    ],
+                  ),
                   h(
                     "strong",
                     {

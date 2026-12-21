@@ -322,7 +322,7 @@ export const focusRings = {
   ],
   J3Gauge: [],
   J3Latency: [
-    { part: "The recent-samples sparkline surface (when items are supplied)", selector: "figure.j3-chart > svg.j3-point", ring: { offset: -2 } },
+    { part: "The recent-samples sparkline surface (when items contains at least one finite sample)", selector: "figure.j3-chart > svg.j3-point", ring: { offset: -2 } },
   ],
   // C5 components (C5 coordinator).
   J3PlatformMark: [],

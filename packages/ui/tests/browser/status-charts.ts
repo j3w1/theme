@@ -156,6 +156,18 @@ createApp(() =>
           { label: "Realtime telemetry indices", value: 52 },
         ],
       }),
+      // RTL gauge specimen (a6.3)
+      h("div", { id: "gauge-rtl-host", dir: "rtl" }, [
+        h(J3Gauge, {
+          id: "gauge-rtl",
+          label: "Disk storage",
+          caption: "Resets monthly",
+          value: 48,
+          max: 100,
+          marker: 70,
+          markerLabel: "Limit",
+        }),
+      ]),
     ]),
   ),
 )

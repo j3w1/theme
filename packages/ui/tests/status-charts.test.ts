@@ -231,7 +231,7 @@ describe("J3Gauge", () => {
     expect(under.find(".j3-gauge-pace").text()).toBe("");
     expect(under.find(".j3-gauge-row").attributes("data-gauge-state")).toBe("under-pace");
     expect(under.find(".j3-gauge-fill").attributes("style")).toContain("width: 48%");
-    expect(under.find(".j3-gauge-marker").attributes("style")).toContain("left: 70%");
+    expect(under.find(".j3-gauge-marker").attributes("style")).toContain("inset-inline-start: 70%");
     expect(under.find(".j3-gauge-mark-cap").text()).toBe("Limit");
     expect(under.find(".j3-gauge-val").text()).toBe("48%");
     const underMeter = under.find('[role="meter"]');
@@ -294,15 +294,17 @@ describe("J3Gauge", () => {
     const rows = wrapper.findAll(".j3-gauge-row");
     expect(rows).toHaveLength(items.length);
 
-    // Start alignment clamping (< 16% -> left 12%, align start)
+    // Start alignment clamping (< 16% -> capPos 12, align start, capMax 88%)
     expect(rows[0]!.find(".j3-gauge-mark-cap").classes()).toContain("j3-gauge-mark-cap--start");
-    expect(rows[0]!.find(".j3-gauge-mark-cap").attributes("style")).toContain("left: 12%");
+    expect(rows[0]!.find(".j3-gauge-mark-cap").attributes("style")).toContain("--_j3-mark-pos: 12");
+    expect(rows[0]!.find(".j3-gauge-bar-col").attributes("style")).toContain("--_j3-cap-max: 88%");
 
-    // End alignment clamping (> 84% -> left 88%, align end)
+    // End alignment clamping (> 84% -> capPos 88, align end, capMax 88%)
     expect(rows[1]!.find(".j3-gauge-mark-cap").classes()).toContain("j3-gauge-mark-cap--end");
-    expect(rows[1]!.find(".j3-gauge-mark-cap").attributes("style")).toContain("left: 88%");
+    expect(rows[1]!.find(".j3-gauge-mark-cap").attributes("style")).toContain("--_j3-mark-pos: 88");
+    expect(rows[1]!.find(".j3-gauge-bar-col").attributes("style")).toContain("--_j3-cap-max: 88%");
 
-    // Centered marker caption caps width strictly to 2 * min(p, 100 - p)% (a4.1)
+    // Centered marker caption scopes multi-word wrapping to 2 * min(p, 100 - p)% without breaking whole words (a4.1, a6.2)
     const centerBounds = mount(J3Gauge, {
       props: {
         items: [
@@ -311,13 +313,14 @@ describe("J3Gauge", () => {
         ],
       },
     });
+    const centerRows = centerBounds.findAll(".j3-gauge-row");
     const centerCaps = centerBounds.findAll(".j3-gauge-mark-cap");
     expect(centerCaps[0]!.classes()).toContain("j3-gauge-mark-cap--center");
-    expect(centerCaps[0]!.attributes("style")).toContain("left: 16%");
-    expect(centerCaps[0]!.attributes("style")).toContain("max-width: 32%");
+    expect(centerCaps[0]!.attributes("style")).toContain("--_j3-mark-pos: 16");
+    expect(centerRows[0]!.find(".j3-gauge-bar-col").attributes("style")).toContain("--_j3-cap-max: 32%");
     expect(centerCaps[1]!.classes()).toContain("j3-gauge-mark-cap--center");
-    expect(centerCaps[1]!.attributes("style")).toContain("left: 84%");
-    expect(centerCaps[1]!.attributes("style")).toContain("max-width: 32%");
+    expect(centerCaps[1]!.attributes("style")).toContain("--_j3-mark-pos: 84");
+    expect(centerRows[1]!.find(".j3-gauge-bar-col").attributes("style")).toContain("--_j3-cap-max: 32%");
 
     // Missing value -> No data
     expect(rows[2]!.find(".j3-gauge-val").text()).toBe("No data");
@@ -377,7 +380,7 @@ describe("J3Gauge", () => {
     expect(extreme.find(".j3-gauge-row").attributes("data-gauge-state")).toBe("danger");
     expect(extreme.find(".j3-gauge-row").classes()).toContain("j3-gauge-row--danger");
     expect(extreme.find(".j3-gauge-fill").attributes("style")).toContain("width: 100%");
-    expect(extreme.find(".j3-gauge-marker").attributes("style")).toContain("left: 100%");
+    expect(extreme.find(".j3-gauge-marker").attributes("style")).toContain("inset-inline-start: 100%");
     expect(extreme.find('[role="meter"]').attributes("aria-valuemax")).toBe("1");
     expect(extreme.find('[role="meter"]').attributes("aria-valuenow")).toBe("1");
 
@@ -394,7 +397,7 @@ describe("J3Gauge", () => {
     expect(ssrHtml).toContain('aria-valuetext="10% of 100%"');
     expect(ssrHtml).toContain('data-gauge-state="danger"');
     expect(ssrHtml).toContain("width:100%");
-    expect(ssrHtml).toContain("left:100%");
+    expect(ssrHtml).toContain("inset-inline-start:100%");
   });
 });
 
