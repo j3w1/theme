@@ -68,6 +68,7 @@ import J3Tabs from "./components/J3Tabs.vue";
 import J3AppBar from "./components/J3AppBar.vue";
 import J3Disclosure from "./components/J3Disclosure.vue";
 import J3Tree from "./components/J3Tree.vue";
+import J3Menu from "./components/J3Menu.vue";
 import J3Panel from "./components/J3Panel.vue";
 import J3Card from "./components/J3Card.vue";
 // C3 components: imports (C3 coordinator).
@@ -189,6 +190,8 @@ export { J3Disclosure };
 export type { J3DisclosureEvents, J3DisclosureProps, J3DisclosureSlots, J3DisclosureVariant } from "./components/J3Disclosure.vue";
 export { J3Tree };
 export type { J3TreeEvents, J3TreeItem, J3TreeOption, J3TreeProps, J3TreeSlots } from "./components/J3Tree.vue";
+export { J3Menu };
+export type { J3MenuDivider, J3MenuEntry, J3MenuItem, J3MenuProps } from "./components/J3Menu.vue";
 export { J3Panel };
 export type { J3PanelProps } from "./components/J3Panel.vue";
 export { J3Card };
@@ -462,6 +465,7 @@ export const components: {
   readonly J3AppBar: typeof J3AppBar;
   readonly J3Disclosure: typeof J3Disclosure;
   readonly J3Tree: typeof J3Tree;
+  readonly J3Menu: typeof J3Menu;
   readonly J3Panel: typeof J3Panel;
   readonly J3Card: typeof J3Card;
   // C3 components (C3 coordinator).
@@ -560,6 +564,7 @@ export const components: {
   J3AppBar,
   J3Disclosure,
   J3Tree,
+  J3Menu,
   J3Panel,
   J3Card,
   // C3 components (C3 coordinator).
@@ -683,6 +688,7 @@ declare module "vue" {
     J3AppBar: typeof J3AppBar;
     J3Disclosure: typeof J3Disclosure;
     J3Tree: typeof J3Tree;
+    J3Menu: typeof J3Menu;
     J3Panel: typeof J3Panel;
     J3Card: typeof J3Card;
     // C3 components (C3 coordinator).

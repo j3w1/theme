@@ -52,6 +52,7 @@
 @import "./components/j3appbar.css";
 @import "./components/j3disclosure.css";
 @import "./components/j3tree.css";
+@import "./components/j3menu.css";
 @import "./components/j3panel.css";
 @import "./components/j3card.css";
 /* C3 components (C3 coordinator): each in its own @layer j3.components block. */

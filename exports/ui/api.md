@@ -1052,6 +1052,30 @@ Import from `@j3w1/ui`.
 | `update:expanded` | `expanded: (string \| number)[]` |
 | `select` | `item: J3TreeItem` |
 
+## J3Menu
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `items` | `readonly (string \| J3MenuItem \| J3MenuDivider)[]` | Yes | — |
+| `label` | `string` | No | — |
+| `open` | `boolean` | No | — |
+| `disabled` | `boolean` | No | `false` |
+| `variant` | `"primary" \| "secondary" \| "tertiary" \| "danger"` | No | `"secondary"` |
+| `icon` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | `scope: { toggle: () => void; open: boolean; controls: string \| undefined }` |
+| `item` | `scope: { item: J3MenuItem; disabled: boolean }` |
+
+| Event | Payload |
+| --- | --- |
+| `select` | `item: J3MenuItem` |
+| `update:open` | `open: boolean` |
+
 ## J3Badge
 
 Import from `@j3w1/ui`.

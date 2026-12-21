@@ -30,6 +30,7 @@ import { J3CommandPalette } from "../../src/index";
 import { J3Tabs } from "../../src/index";
 import { J3AppBar } from "../../src/index";
 import { J3Disclosure, J3Tree } from "../../src/index";
+import { J3Menu } from "../../src/index";
 import { J3Card, J3Panel } from "../../src/index";
 // C3 components: one import statement each (C3 coordinator).
 import { J3Avatar, J3Badge, J3Chip } from "../../src/index";
@@ -165,6 +166,7 @@ createApp(() => [
       { id: "report", label: "checks.json" },
     ],
   })),
+  box("J3Menu", h(J3Menu, { label: "Commands", items: [{ label: "Rename", value: "rename" }, { label: "Delete", value: "delete" }] })),
   // Content taller than its height, so the browser makes the panel's scrolling content a tab stop.
   box("J3Panel", h(J3Panel, { height: 120, label: "Log" }, () => lines)),
   box("J3Card", h(J3Card, { href: "#shipments" }, () => "All shipments")),

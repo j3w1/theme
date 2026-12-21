@@ -94,6 +94,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3AppBar: 22 * 1024, // measured 19931 B (+10 % = 21925 B, next KiB; composes J3Tooltip, J3Popover -> J3ScrollArea + J3Button + J3Icon)
   J3Disclosure: 3 * 1024, // measured 2291 B (+10 % = 2521 B, next KiB)
   J3Tree: 10 * 1024, // measured 8616 B (+10 % = 9478 B, next KiB; composes J3Icon and matchRuns)
+  J3Menu: 23 * 1024, // measured 20938 B in hosted clean-install-proof (single import, gzip 9; exact-head run cited in PR #465; #274, +10 % = 23031.8 B, next KiB; opens through J3Popover and uses J3Button, J3Icon and J3Kbd)
   J3Panel: 18 * 1024, // measured 16463 B in hosted clean-install-proof (job 156705224896 on fc2da4d4; +10 % = 18109.3 B, next KiB; includes J3PageHeader's J3Badge -> J3Button + J3Icon and v-j3-scroll)
   J3Card: 11 * 1024, // measured 9990 B in hosted clean-install-proof (job 156705224896 on fc2da4d4; +10 % = 10989.0 B, next KiB; includes J3PageHeader's J3Badge and J3Skeleton)
   // C3 components (C3 coordinator).
@@ -610,6 +611,7 @@ export default defineConfig({
       <J3AppBar brand="j3w1 / app" app-version="Dev v4.0" :bottom-tabs="false"><template #actions><J3Button variant="tertiary" icon="search" aria-label="Search" /></template></J3AppBar>
       <J3Disclosure label="Shipment details" :open="false" @update:open="(open: boolean) => open"><p>18 labels · 2 cartons</p></J3Disclosure>
       <J3Tree label="Evidence" model-value="draft" :expanded="['release']" :items="[{ id: 'release', label: 'Release notes', children: [{ id: 'draft', label: 'draft.md' }] }, 'checks.json']" @update:model-value="(value: string | number) => value" @update:expanded="(keys: Array<string | number>) => keys" @select="(item: unknown) => item" />
+      <J3Menu label="File" :items="[{ label: 'Rename', value: 'rename', icon: 'edit', keys: ['F2'] }, '-', { label: 'Delete', value: 'delete', danger: true }]" @select="(item) => item.label" />
       <J3Panel compact :height="80" label="Log" scroll-key="panel-log"><template #header><h2>Log</h2></template><p>Line</p><template #footer><button type="button">Review</button></template></J3Panel>
       <J3Card href="#shipments" :loading="false"><template #header><h3>Shipments</h3></template><p>Open the list</p></J3Card>
       <J3Panel title="Packing list" description="2 rows" :count="5"><template #actions><button type="button">Refresh</button></template><p>Labels</p></J3Panel>
@@ -760,6 +762,7 @@ import { J3_APP_BAR_VERSION_KEY } from "@j3w1/ui";
 import type { J3AppBarFit, J3AppBarProps, J3AppBarSlots, J3AppBarVersionContext } from "@j3w1/ui";
 import type { J3DisclosureProps, J3DisclosureVariant } from "@j3w1/ui";
 import type { J3TreeItem, J3TreeOption, J3TreeProps } from "@j3w1/ui";
+import type { J3MenuDivider, J3MenuEntry, J3MenuItem, J3MenuProps } from "@j3w1/ui";
 import type { J3PanelProps } from "@j3w1/ui";
 import type { J3CardProps } from "@j3w1/ui";
 // C3 components: one import type statement each (C3 coordinator).
@@ -1019,6 +1022,14 @@ export const treeItem: J3TreeItem = treeOption;
 export const treeProps: J3TreeProps = { label: "Evidence", items: [treeItem, "checks.json"], modelValue: "draft", expanded: ["release"], query: "draft", selectable: false };
 // @ts-expect-error J3Tree expanded is a readonly array of string | number keys.
 export const badTreeExpanded: J3TreeProps = { expanded: "release" };
+export const menuDivider: J3MenuDivider = { divider: true };
+export const menuItem: J3MenuItem = { label: "Rename", value: "rename", icon: "edit", keys: ["F2"], disabled: false, danger: false };
+export const menuEntries: J3MenuEntry[] = [menuItem, "-", menuDivider, "Plain"];
+export const menuProps: J3MenuProps = { label: "Actions", items: menuEntries, variant: "secondary", open: false, disabled: false };
+// @ts-expect-error J3Menu needs its items.
+export const missingMenuItems: J3MenuProps = { label: "Actions" };
+// @ts-expect-error J3Menu variant follows J3Button levels.
+export const badMenuVariant: J3MenuProps = { items: [], variant: "ghost" };
 export const panelProps: J3PanelProps = { compact: true, height: "40vh", label: "Log", scrollKey: "log", count: 5 };
 // @ts-expect-error J3Panel height is a number of pixels or a CSS length.
 export const panelHeight: J3PanelProps = { height: true };

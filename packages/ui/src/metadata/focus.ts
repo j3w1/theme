@@ -234,6 +234,10 @@ export const focusRings = {
   J3Tree: [
     { part: "The tree's one tab stop: the focused or first enabled tree item", selector: 'button.j3-tree-option[tabindex="0"]', ring: { offset: -3 } },
   ],
+  J3Menu: [
+    { part: "The default trigger", selector: ".j3-popover-trigger > .j3-button", ring: "J3Button" },
+    { part: "A menu item (roving tabindex)", selector: '[role="menuitem"]', ring: { offset: -1 } },
+  ],
   J3Panel: [
     { part: "The content, when the panel has a height and its content scrolls (the browser makes the scroller a tab stop)", selector: ".j3-panel-body", ring: { offset: -3 } },
   ],

@@ -1,0 +1,25 @@
+{
+  "pass": false,
+  "entries": [
+    {
+      "id": "j3sample/a89-sample-permanent",
+      "entryId": "a89-sample-permanent",
+      "component": "j3sample",
+      "kind": "pixels",
+      "ruling": "A89",
+      "rulingText": "Analyst A89: sample permanent pin",
+      "removalTrigger": "permanent",
+      "count": 1
+    },
+    {
+      "id": "j3sample/a18-sample-temp",
+      "entryId": "a18-sample-temp",
+      "component": "j3sample",
+      "kind": "pixels",
+      "ruling": "A18",
+      "rulingText": "Analyst A18: sample temporary pin",
+      "removalTrigger": 337,
+      "count": 1
+    }
+  ]
+}
