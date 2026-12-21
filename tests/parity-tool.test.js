@@ -1897,17 +1897,37 @@ test("A74 (D-076): integer-DPR delta-1 raster-only enforces values/rects equalit
 
 // Analyst A117 #4 + A116 #4 (#451): narrow valuesEqual handling for A48 / D-076 / A54 gates only.
 test("A117 #4: A48, D-076, and A54 ignore a value difference only when a ruled value-only allowance names exact part, property, both values, and an A-number (#451)", () => {
-  const borderDiff = { part: "table", property: "border-collapse", v138: "collapse", kit: "separate" };
+  // Exercise the real J3DataTable CLI measurement inputs (A113/A50.1/A53/A82 root line-height from parity.mjs's measured PROPERTIES).
+  const measuredRoot = lineHeight => ({
+    root: {
+      width: 380,
+      height: 180,
+      "outline-style": "none",
+      "outline-width": "0px",
+      "outline-color": "rgb(0, 0, 0)",
+      "outline-offset": "0px",
+      "font-family": '"Hack Nerd Font"',
+      "font-size": "15.6px",
+      "line-height": lineHeight,
+      color: "rgb(200, 200, 200)",
+      "font-face": "Hack Nerd Font",
+    },
+  });
+  const measuredRects = { root: { x: 0, y: 0, width: 380, height: 180 } };
+  const lineHeightDiffs = compareValues(measuredRoot("27.04px"), measuredRoot("23.4px"));
+  assert.deepEqual(lineHeightDiffs, [{ part: "root", property: "line-height", v138: "27.04px", kit: "23.4px" }]);
+  const lineHeightDiff = lineHeightDiffs[0];
   const exactAllow = {
-    id: "a116-table-border-collapse",
-    ruling: "A116 #4: table border-collapse differs without changing rendered rects",
-    cause: "Kit uses separate borders for radius clipping while rects remain equal.",
+    id: "a113-root-line-height-s1-3",
+    ruling: "Analyst A113 (A50.1 / A53 / A82): v1.38 .j3-prose leaks 1.6 line-height onto .j3-data-table",
+    cause: "A113/A50.1: v1.38 .j3-prose leaks 1.6 line-height into .j3-data-table (docs page context, not component).",
     removalTrigger: "permanent",
     state: "rest",
-    part: "table",
-    property: "border-collapse",
-    v138: "collapse",
-    kit: "separate",
+    scale: 1.3,
+    part: "root",
+    property: "line-height",
+    v138: "27.04px",
+    kit: "23.4px",
   };
   const mkCap = ({
     dpr = 1,
@@ -1918,25 +1938,36 @@ test("A117 #4: A48, D-076, and A54 ignore a value difference only when a ruled v
     v138Size = "400x200",
     kitSize = "400x200",
     maxChannelDelta = 1,
-    differences = [borderDiff],
-    valuesEqual = differences.length === 0,
-    rectsEqual = true,
+    differences = lineHeightDiffs,
+    v138Rects = measuredRects,
+    kitRects = measuredRects,
+    valuesEqual,
+    rectsEqual,
     rectDeltas,
     state = "rest",
-  } = {}) => ({
-    state,
-    profile: profile({ width: w, touch, dpr, scale }),
-    differences,
-    ...(rectDeltas ? { rectDeltas } : {}),
-    pixels: { changed, maxChannelDelta, v138Size, kitSize, v138Sha256: "1".repeat(64), kitSha256: "2".repeat(64) },
-    facts: { valuesEqual, rectsEqual, rectDifferences: rectsEqual ? [] : ["title"], maxChannelDelta },
-  });
+  } = {}) => {
+    const pixels = { changed, maxChannelDelta, v138Size, kitSize, v138Sha256: "1".repeat(64), kitSha256: "2".repeat(64) };
+    const facts = captureFacts(differences, v138Rects, kitRects, pixels);
+    if (valuesEqual !== undefined) facts.valuesEqual = valuesEqual;
+    if (rectsEqual !== undefined) {
+      facts.rectsEqual = rectsEqual;
+      facts.rectDifferences = rectsEqual ? [] : ["title"];
+    }
+    return {
+      state,
+      profile: profile({ width: w, touch, dpr, scale }),
+      differences,
+      ...(rectDeltas ? { rectDeltas } : {}),
+      pixels,
+      facts,
+    };
+  };
 
-  // (1) D-076 integer DPR (including the exact w412-touch-dpr1-s1.3 scenario from A117 #4) passes as raster-only
+  // (1) D-076 integer DPR (including the exact j3datatable w412-touch-dpr1-s1.3 scenario from A117 #4) passes as raster-only
   // while keeping raw facts.valuesEqual === false and reporting the ruled value difference honestly.
   for (const cfg of [
     { dpr: 1, width: 412, touch: true, scale: 1.3 },
-    { dpr: 2, width: 1440, touch: false, scale: 1 },
+    { dpr: 2, width: 1440, touch: false, scale: 1.3 },
   ]) {
     const cap = mkCap(cfg);
     const verdict = judge([cap], [exactAllow], ["rest"]);
@@ -1954,20 +1985,38 @@ test("A117 #4: A48, D-076, and A54 ignore a value difference only when a ruled v
       browser: "136.0.7103.25",
     });
     assert.match(md, /\| 1 differ \|/);
-    assert.match(md, /table border-collapse \(A116 #4:/);
+    assert.match(md, /root line-height \(Analyst A113/);
     assert.match(md, /\| raster-only \|/);
   }
 
-  // Multiple exact A-number ruled value-only differences on one capture also pass when every one is covered.
+  // Subsequent unruled change to the measured line-height or another measured property immediately fails the gate.
+  const driftedDiffs = compareValues(measuredRoot("27.04px"), measuredRoot("24px"));
+  assert.equal(judge([mkCap({ differences: driftedDiffs })], [exactAllow], ["rest"]).pass, false);
+  const colorDiffs = compareValues(measuredRoot("27.04px"), { root: { ...measuredRoot("23.4px").root, color: "rgb(255, 0, 0)" } });
+  assert.equal(judge([mkCap({ differences: colorDiffs })], [exactAllow], ["rest"]).pass, false);
+
+  // Multiple exact A-number ruled value-only differences on one capture (including a part named "crop") pass when every one is covered.
   const secondDiff = { part: "crop", property: "color", v138: "rgb(1, 2, 3)", kit: "rgb(4, 5, 6)" };
   const secondAllow = { ruling: "A113/A50/A82: crop part text colour", state: "rest", ...secondDiff };
-  const multiCap = mkCap({ dpr: 1, differences: [borderDiff, secondDiff] });
+  const multiCap = mkCap({ dpr: 1, differences: [lineHeightDiff, secondDiff] });
   assert.equal(judge([multiCap], [exactAllow, secondAllow], ["rest"]).pass, true);
   assert.equal(multiCap.status, "raster-only");
 
+  // Overlapping exact rules (legacy without A-number + A-number rule) are order-independent on the raster gate (a1.7).
+  const legacyLineHeight = { ruling: "legacy line-height", state: "rest", part: "root", property: "line-height", v138: "27.04px", kit: "23.4px" };
+  const dpr1LineHeight = { ...exactAllow, state: undefined, dpr: 1, scale: undefined };
+  for (const allowOrder of [[legacyLineHeight, dpr1LineHeight], [dpr1LineHeight, legacyLineHeight]]) {
+    const restDpr1 = mkCap({ state: "rest", dpr: 1, scale: 1.3, changed: 12, maxChannelDelta: 1 });
+    const hoverDpr1Zero = mkCap({ state: "hover", dpr: 1, scale: 1.3, changed: 0, maxChannelDelta: 0 });
+    const restDpr2Zero = mkCap({ state: "rest", dpr: 2, scale: 1.3, changed: 0, maxChannelDelta: 0 });
+    const orderVerdict = judge([restDpr1, hoverDpr1Zero, restDpr2Zero], allowOrder, ["rest", "hover"]);
+    assert.equal(orderVerdict.pass, true, `order-independent raster gate should pass: ${orderVerdict.problems.join("; ")}`);
+    assert.equal(restDpr1.status, "raster-only");
+  }
+
   // (2) A48 fractional DPR passes both standalone and combined with A59(a) rectDelta.
   for (const dpr of [1.25, 1.5]) {
-    const fracCap = mkCap({ dpr, width: 1440, touch: false, scale: 1, maxChannelDelta: 120, changed: 40 });
+    const fracCap = mkCap({ dpr, width: 1440, touch: false, scale: 1.3, maxChannelDelta: 120, changed: 40 });
     const fracVerdict = judge([fracCap], [exactAllow], ["rest"]);
     assert.equal(fracVerdict.pass, true, `A48 dpr ${dpr} should pass`);
     assert.equal(fracCap.status, "raster-only");
@@ -1976,11 +2025,11 @@ test("A117 #4: A48, D-076, and A54 ignore a value difference only when a ruled v
     dpr: 1.5,
     width: 1440,
     touch: false,
-    scale: 1,
+    scale: 1.3,
     changed: 40,
     maxChannelDelta: 120,
     rectsEqual: false,
-    differences: [{ part: "title", property: "width", v138: 100, kit: 104 }, borderDiff],
+    differences: [{ part: "title", property: "width", v138: 100, kit: 104 }, lineHeightDiff],
     rectDeltas: [{ part: "title", property: "width", v138: 100, kit: 104, delta: 4 }],
   });
   const a59Verdict = judge([a59Cap], [
@@ -1990,8 +2039,8 @@ test("A117 #4: A48, D-076, and A54 ignore a value difference only when a ruled v
   assert.equal(a59Verdict.pass, true, `A59a + A117 #4 should pass: ${a59Verdict.problems.join("; ")}`);
   assert.equal(a59Cap.status, "raster-only");
   assert.equal(a59Cap.rectsAllowed, true);
-  // A59a + loose/unruled extra value allowance still fails.
-  const a59LooseCap = mkCap({
+  // Existing A59(a) pass with a coexisting legacy width entry (no A-number) and no extra value diff is preserved (a1.5).
+  const legacyCoexistCap = mkCap({
     dpr: 1.5,
     width: 1440,
     touch: false,
@@ -1999,15 +2048,55 @@ test("A117 #4: A48, D-076, and A54 ignore a value difference only when a ruled v
     changed: 40,
     maxChannelDelta: 120,
     rectsEqual: false,
-    differences: [{ part: "title", property: "width", v138: 100, kit: 104 }, borderDiff],
+    differences: [{ part: "title", property: "width", v138: 100, kit: 104 }],
+    rectDeltas: [{ part: "title", property: "width", v138: 100, kit: 104, delta: 4 }],
+  });
+  const legacyCoexistVerdict = judge([legacyCoexistCap], [
+    { ruling: "Legacy exact width", state: "rest", part: "title", property: "width", v138: 100, kit: 104 },
+    { ruling: "A56 title width +4", state: "rest", part: "title", property: "width", rectDelta: 4 },
+  ], ["rest"]);
+  assert.equal(legacyCoexistVerdict.pass, true, `legacy A59a coexisting width entry stays green: ${legacyCoexistVerdict.problems.join("; ")}`);
+  assert.equal(legacyCoexistCap.status, "raster-only");
+  assert.equal(legacyCoexistCap.rectsAllowed, true);
+  // A59a + loose/unruled extra value allowance still fails.
+  const a59LooseCap = mkCap({
+    dpr: 1.5,
+    width: 1440,
+    touch: false,
+    scale: 1.3,
+    changed: 40,
+    maxChannelDelta: 120,
+    rectsEqual: false,
+    differences: [{ part: "title", property: "width", v138: 100, kit: 104 }, lineHeightDiff],
     rectDeltas: [{ part: "title", property: "width", v138: 100, kit: 104, delta: 4 }],
   });
   assert.equal(judge([a59LooseCap], [
     { ruling: "A56 title width +4", state: "rest", part: "title", property: "width", rectDelta: 4 },
-    { ruling: "A116 #4: missing kit", state: "rest", part: "table", property: "border-collapse", v138: "collapse" },
+    { ruling: "A113: missing kit", state: "rest", part: "root", property: "line-height", v138: "27.04px" },
   ], ["rest"]).pass, false);
 
-  // (3) A54 declared 1-px shift passes with an exact A-number ruled value-only allowance and rejects loose/unruled ones.
+  // Contradictory measured geometry (width/height value diff without a matching width/height rectDelta) fails BOTH D-076 and A59(a) (a1.3).
+  const widthDiff = { part: "title", property: "width", v138: 100, kit: 104 };
+  const widthAllow = { ruling: "A116 #4: width", state: "rest", ...widthDiff };
+  assert.equal(judge([mkCap({ dpr: 1, differences: [widthDiff] })], [widthAllow], ["rest"]).pass, false, "D-076 rejects width diff when rectsEqual=true");
+  assert.equal(judge([mkCap({ dpr: 1.5, width: 1440, touch: false, scale: 1, maxChannelDelta: 120, differences: [widthDiff] })], [widthAllow], ["rest"]).pass, false, "A48 rejects width diff when rectsEqual=true");
+  const a59MismatchGeom = mkCap({
+    dpr: 1.5,
+    width: 1440,
+    touch: false,
+    scale: 1,
+    changed: 40,
+    maxChannelDelta: 120,
+    rectsEqual: false,
+    differences: [widthDiff],
+    rectDeltas: [{ part: "title", property: "x", v138: 1, kit: 5, delta: 4 }],
+  });
+  assert.equal(judge([a59MismatchGeom], [
+    { ruling: "A56 title x +4", state: "rest", part: "title", property: "x", rectDelta: 4 },
+    widthAllow,
+  ], ["rest"]).pass, false, "A59a rejects unmatched width diff when only title.x rectDelta is declared");
+
+  // (3) A54 declared 1-px shift passes with an exact A-number ruled value-only allowance and rejects loose/unruled/mixed ones.
   const makeBoxPng = (bx, by) => {
     const img = new PNG({ width: 16, height: 16 });
     for (let y = 0; y < 16; y++) {
@@ -2021,9 +2110,9 @@ test("A117 #4: A48, D-076, and A54 ignore a value difference only when a ruled v
   };
   const basePng = makeBoxPng(6, 6);
   const shift1Down = makeBoxPng(6, 7);
-  const allowShift = { ruling: "A54 scroll-layer 1 px shift", state: "rest", dpr: 1.5, scale: 2, shift: { dx: 0, dy: 1 } };
+  const allowShift = { ruling: "A54 scroll-layer 1 px shift", state: "rest", dpr: 1.5, scale: 1.3, shift: { dx: 0, dy: 1 } };
   const shiftCap = mkCap({
-    dpr: 1.5, width: 1440, touch: false, scale: 2, changed: 8, maxChannelDelta: 237, v138Size: "16x16", kitSize: "16x16",
+    dpr: 1.5, width: 1440, touch: false, scale: 1.3, changed: 8, maxChannelDelta: 237, v138Size: "16x16", kitSize: "16x16",
   });
   const shiftVerdict = judge([shiftCap], [allowShift, exactAllow], ["rest"], {
     images: new Map([[shiftCap, { v138: basePng, kit: shift1Down }]]),
@@ -2034,55 +2123,87 @@ test("A117 #4: A48, D-076, and A54 ignore a value difference only when a ruled v
   assert.equal(shiftCap.allowed.length, 2);
   assert.equal(shiftCap.shifted?.shiftedChanged, 0);
 
+  // Direct judge rejects accessor-backed scope and mixed rectDelta/shift declarations (a1.4).
+  const getterScopeAllow = { ruling: exactAllow.ruling, scale: 1.3, part: "root", property: "line-height", v138: "27.04px", kit: "23.4px" };
+  Object.defineProperty(getterScopeAllow, "state", { enumerable: true, get: () => "rest" });
+  assert.equal(judge([mkCap({ dpr: 1 })], [getterScopeAllow], ["rest"]).pass, false, "D-076 rejects getter state");
+  assert.equal(judge([mkCap({ dpr: 1.5, width: 1440, touch: false, scale: 1.3, maxChannelDelta: 120 })], [getterScopeAllow], ["rest"]).pass, false, "A48 rejects getter state");
+  assert.equal(judge([mkCap({
+    dpr: 1.5, width: 1440, touch: false, scale: 1.3, changed: 40, maxChannelDelta: 120, rectsEqual: false,
+    differences: [{ part: "title", property: "width", v138: 100, kit: 104 }, lineHeightDiff],
+    rectDeltas: [{ part: "title", property: "width", v138: 100, kit: 104, delta: 4 }],
+  })], [
+    { ruling: "A56 title width +4", state: "rest", part: "title", property: "width", rectDelta: 4 },
+    getterScopeAllow,
+  ], ["rest"]).pass, false, "A59a rejects getter state on value rule");
+  for (const mixedRectDelta of [
+    { ruling: "A56 mixed values", state: "rest", part: "title", property: "width", rectDelta: 4, v138: 100, kit: 104 },
+    { ruling: "A56 mixed named", state: "rest", part: "title", property: "width", rectDelta: 4, kind: "named" },
+  ]) {
+    const cap = mkCap({
+      dpr: 1.5, width: 1440, touch: false, scale: 1.3, changed: 40, maxChannelDelta: 120, rectsEqual: false,
+      differences: [{ part: "title", property: "width", v138: 100, kit: 104 }, lineHeightDiff],
+      rectDeltas: [{ part: "title", property: "width", v138: 100, kit: 104, delta: 4 }],
+    });
+    assert.equal(judge([cap], [mixedRectDelta, exactAllow], ["rest"]).pass, false, "A59a rejects mixed rectDelta");
+  }
+  const mixedShiftCap = mkCap({
+    dpr: 1.5, width: 1440, touch: false, scale: 1.3, changed: 8, maxChannelDelta: 237, v138Size: "16x16", kitSize: "16x16",
+  });
+  assert.equal(judge([mixedShiftCap], [
+    { ...allowShift, part: "root", property: "line-height", v138: "27.04px", kit: "23.4px" },
+    exactAllow,
+  ], ["rest"], { images: new Map([[mixedShiftCap, { v138: basePng, kit: shift1Down }]]) }).pass, false, "A54 rejects mixed shift declaration");
+
   // (4) Negative / fail-closed matrix across ALL three gates (D-076, A48, A54).
-  const getterAllow = { state: "rest", part: "table", property: "border-collapse", v138: "collapse", kit: "separate" };
-  Object.defineProperty(getterAllow, "ruling", { enumerable: true, get: () => "A116 #4" });
-  const getterKitAllow = { ruling: "A116 #4", state: "rest", part: "table", property: "border-collapse", v138: "collapse" };
-  Object.defineProperty(getterKitAllow, "kit", { enumerable: true, get: () => "separate" });
+  const getterAllow = { state: "rest", scale: 1.3, part: "root", property: "line-height", v138: "27.04px", kit: "23.4px" };
+  Object.defineProperty(getterAllow, "ruling", { enumerable: true, get: () => "A113" });
+  const getterKitAllow = { ruling: "A113", state: "rest", scale: 1.3, part: "root", property: "line-height", v138: "27.04px" };
+  Object.defineProperty(getterKitAllow, "kit", { enumerable: true, get: () => "23.4px" });
   const badValueAllows = [
-    ["no-a-number", { ...exactAllow, ruling: "D-076 border-collapse" }],
-    ["b6-not-a-number", { ...exactAllow, ruling: "B6 border-collapse" }],
-    ["issue-only-no-a-number", { ...exactAllow, ruling: "#451 border-collapse" }],
-    ["missing-kit", { ruling: "A116 #4", state: "rest", part: "table", property: "border-collapse", v138: "collapse" }],
-    ["missing-v138", { ruling: "A116 #4", state: "rest", part: "table", property: "border-collapse", kit: "separate" }],
-    ["wrong-kit", { ...exactAllow, kit: "inherit" }],
-    ["wrong-v138", { ...exactAllow, v138: "initial" }],
+    ["no-a-number", { ...exactAllow, ruling: "D-076 line-height" }],
+    ["b6-not-a-number", { ...exactAllow, ruling: "B6 line-height" }],
+    ["issue-only-no-a-number", { ...exactAllow, ruling: "#451 line-height" }],
+    ["missing-kit", { ruling: "A113", state: "rest", scale: 1.3, part: "root", property: "line-height", v138: "27.04px" }],
+    ["missing-v138", { ruling: "A113", state: "rest", scale: 1.3, part: "root", property: "line-height", kit: "23.4px" }],
+    ["wrong-kit", { ...exactAllow, kit: "24px" }],
+    ["wrong-v138", { ...exactAllow, v138: "28px" }],
     ["wrong-part", { ...exactAllow, part: "other" }],
-    ["wrong-property", { ...exactAllow, property: "border-spacing" }],
+    ["wrong-property", { ...exactAllow, property: "font-size" }],
     ["pixels-false-mixed", { ...exactAllow, pixels: false }],
     ["getter-ruling", getterAllow],
     ["getter-kit", getterKitAllow],
   ];
   for (const [tag, badEntry] of badValueAllows) {
     assert.equal(judge([mkCap({ dpr: 1, maxChannelDelta: 1 })], [badEntry], ["rest"]).pass, false, `D-076 rejects ${tag}`);
-    assert.equal(judge([mkCap({ dpr: 1.5, width: 1440, touch: false, scale: 1, maxChannelDelta: 120 })], [badEntry], ["rest"]).pass, false, `A48 rejects ${tag}`);
-    const sCap = mkCap({ dpr: 1.5, width: 1440, touch: false, scale: 2, changed: 8, maxChannelDelta: 237, v138Size: "16x16", kitSize: "16x16" });
+    assert.equal(judge([mkCap({ dpr: 1.5, width: 1440, touch: false, scale: 1.3, maxChannelDelta: 120 })], [badEntry], ["rest"]).pass, false, `A48 rejects ${tag}`);
+    const sCap = mkCap({ dpr: 1.5, width: 1440, touch: false, scale: 1.3, changed: 8, maxChannelDelta: 237, v138Size: "16x16", kitSize: "16x16" });
     assert.equal(judge([sCap], [allowShift, badEntry], ["rest"], { images: new Map([[sCap, { v138: basePng, kit: shift1Down }]]) }).pass, false, `A54 rejects ${tag}`);
   }
 
   // Extra unruled or uncovered second value difference fails all three gates.
   const extraDiff = { part: "root", property: "color", v138: "rgb(1, 1, 1)", kit: "rgb(2, 2, 2)" };
   for (const extraAllows of [[exactAllow], [exactAllow, { ruling: "unruled", state: "rest", ...extraDiff }]]) {
-    assert.equal(judge([mkCap({ dpr: 1, differences: [borderDiff, extraDiff] })], extraAllows, ["rest"]).pass, false);
-    assert.equal(judge([mkCap({ dpr: 1.5, width: 1440, touch: false, scale: 1, maxChannelDelta: 120, differences: [borderDiff, extraDiff] })], extraAllows, ["rest"]).pass, false);
-    const sCap = mkCap({ dpr: 1.5, width: 1440, touch: false, scale: 2, changed: 8, maxChannelDelta: 237, v138Size: "16x16", kitSize: "16x16", differences: [borderDiff, extraDiff] });
+    assert.equal(judge([mkCap({ dpr: 1, differences: [lineHeightDiff, extraDiff] })], extraAllows, ["rest"]).pass, false);
+    assert.equal(judge([mkCap({ dpr: 1.5, width: 1440, touch: false, scale: 1.3, maxChannelDelta: 120, differences: [lineHeightDiff, extraDiff] })], extraAllows, ["rest"]).pass, false);
+    const sCap = mkCap({ dpr: 1.5, width: 1440, touch: false, scale: 1.3, changed: 8, maxChannelDelta: 237, v138Size: "16x16", kitSize: "16x16", differences: [lineHeightDiff, extraDiff] });
     assert.equal(judge([sCap], [allowShift, ...extraAllows], ["rest"], { images: new Map([[sCap, { v138: basePng, kit: shift1Down }]]) }).pass, false);
   }
 
   // Missing DOM part (property "present"), system font-face, duplicate diff, contradictory valuesEqual, getter diff, and unequal rects all fail closed.
   const presentDiff = { part: "badge", property: "present", v138: "yes", kit: "no" };
   assert.equal(judge([mkCap({ dpr: 1, differences: [presentDiff] })], [{ ruling: "A116 #4", state: "rest", ...presentDiff }], ["rest"]).pass, false);
-  const sysFontDiff = { part: "table", property: "font-face", v138: "Hack Nerd Font", kit: "system font (DejaVu)" };
+  const sysFontDiff = { part: "root", property: "font-face", v138: "Hack Nerd Font", kit: "system font (DejaVu)" };
   assert.equal(judge([mkCap({ dpr: 1, differences: [sysFontDiff] })], [{ ruling: "A116 #4", state: "rest", ...sysFontDiff }], ["rest"]).pass, false);
-  assert.equal(judge([mkCap({ dpr: 1, differences: [borderDiff, borderDiff] })], [exactAllow], ["rest"]).pass, false);
-  assert.equal(judge([mkCap({ dpr: 1, differences: [borderDiff], valuesEqual: true })], [exactAllow], ["rest"]).pass, false);
+  assert.equal(judge([mkCap({ dpr: 1, differences: [lineHeightDiff, lineHeightDiff] })], [exactAllow], ["rest"]).pass, false);
+  assert.equal(judge([mkCap({ dpr: 1, differences: [lineHeightDiff], valuesEqual: true })], [exactAllow], ["rest"]).pass, false);
   assert.equal(judge([mkCap({ dpr: 1, rectsEqual: false })], [exactAllow], ["rest"]).pass, false);
-  const getterDiff = { part: "table", property: "border-collapse", kit: "separate" };
-  Object.defineProperty(getterDiff, "v138", { enumerable: true, get: () => "collapse" });
+  const getterDiff = { part: "root", property: "line-height", kit: "23.4px" };
+  Object.defineProperty(getterDiff, "v138", { enumerable: true, get: () => "27.04px" });
   assert.equal(judge([mkCap({ dpr: 1, differences: [getterDiff] })], [exactAllow], ["rest"]).pass, false);
 
   // (5) B6 pixelMatches (maxChannelDelta) is NOT loosened: raw facts.valuesEqual === false still blocks a B6 pin,
-  // and a leftover temporary D-076 pin becomes stale so it must be dropped.
+  // and a leftover temporary B6 maxChannelDelta pin becomes stale once D-076 passes automatically.
   const b6Delta2Cap = mkCap({ dpr: 1, changed: 4, maxChannelDelta: 2 });
   assert.equal(judge([b6Delta2Cap], [
     exactAllow,
@@ -2097,16 +2218,16 @@ test("A117 #4: A48, D-076, and A54 ignore a value difference only when a ruled v
   const staleTempVerdict = judge([staleTempPinCap], [
     exactAllow,
     {
-      ruling: "A116 #4 temp pin",
+      ruling: "A116 #4 temp B6 pin",
       state: "rest",
       pixels: { "w412-touch-dpr1-s1.3": { v138Size: "400x200", kitSize: "400x200", v138Sha256: "1".repeat(64), kitSha256: "2".repeat(64), changed: 4, maxChannelDelta: 1 } },
     },
   ], ["rest"]);
   assert.equal(staleTempPinCap.status, "raster-only");
-  assert.equal(staleTempVerdict.pass, false, "leftover temporary B6 pin is flagged stale once D-076 passes automatically");
+  assert.equal(staleTempVerdict.pass, false, "leftover temporary B6 maxChannelDelta pin is flagged stale once D-076 passes automatically");
   assert.ok(staleTempVerdict.problems.some(p => p.includes("Stale allow-list entry")));
 
-  // (6) Saved --previous baselines accept valid A117 #4 rows (D-076, A48, and A59a + A117 #4) and reject tampered ones.
+  // (6) Saved --previous baselines accept valid A117 #4 rows (D-076, A48, and A59a + A117 #4) and reject tampered/mixed/colliding/contradictory ones.
   const prevRoot = mkdtempSync(path.join(os.tmpdir(), "parity-a117-"));
   const validSavedRow = (over = {}) => ({
     state: "rest",
@@ -2114,11 +2235,25 @@ test("A117 #4: A48, D-076, and A54 ignore a value difference only when a ruled v
     status: "raster-only",
     rasterOnly: true,
     pass: true,
-    differences: [borderDiff],
+    differences: [lineHeightDiff],
     unexpected: [],
-    allowed: [{ ...borderDiff, ruling: exactAllow.ruling }],
+    allowed: [{ ...lineHeightDiff, ruling: exactAllow.ruling }],
     pixels: { changed: 12, v138Size: "400x200", kitSize: "400x200", maxChannelDelta: 1 },
     facts: { valuesEqual: false, rectsEqual: true, rectDifferences: [], maxChannelDelta: 1 },
+    ...over,
+  });
+  const validA59Row = (over = {}) => validSavedRow({
+    profile: "w1440-dpr1.5-s1.3",
+    rectsAllowed: true,
+    differences: [{ part: "title", property: "width", v138: 100, kit: 104 }, lineHeightDiff],
+    rectDeltas: [{ part: "title", property: "width", v138: 100, kit: 104, delta: 4 }],
+    allowed: [
+      { ...lineHeightDiff, ruling: exactAllow.ruling },
+      { part: "title", property: "width", v138: 100, kit: 104, ruling: "A56" },
+      { part: "title", property: "rect.width", v138: 100, kit: 104, delta: 4, ruling: "A56" },
+    ],
+    pixels: { changed: 40, v138Size: "400x200", kitSize: "400x200", maxChannelDelta: 120 },
+    facts: { valuesEqual: false, rectsEqual: false, rectDifferences: ["title"], maxChannelDelta: 120 },
     ...over,
   });
   try {
@@ -2142,48 +2277,51 @@ test("A117 #4: A48, D-076, and A54 ignore a value difference only when a ruled v
     writeFileSync(okA59File, JSON.stringify({
       component: "j3datatable",
       environment: { browser: "136.0.7103.25" },
-      captures: [validSavedRow({
-        profile: "w1440-dpr1.5-s1",
-        rectsAllowed: true,
-        differences: [{ part: "title", property: "width", v138: 100, kit: 104 }, borderDiff],
-        rectDeltas: [{ part: "title", property: "width", v138: 100, kit: 104, delta: 4 }],
-        allowed: [
-          { ...borderDiff, ruling: exactAllow.ruling },
-          { part: "title", property: "width", v138: 100, kit: 104, ruling: "A56" },
-          { part: "title", property: "rect.width", v138: 100, kit: 104, delta: 4, ruling: "A56" },
-        ],
-        pixels: { changed: 40, v138Size: "400x200", kitSize: "400x200", maxChannelDelta: 120 },
-        facts: { valuesEqual: false, rectsEqual: false, rectDifferences: ["title"], maxChannelDelta: 120 },
-      })],
+      captures: [validA59Row()],
     }));
     assert.equal(parityLib.loadPreviousSummary(okA59File).captures.length, 1);
 
     for (const [tag, badRow] of [
-      ["missing-a-number", validSavedRow({ allowed: [{ ...borderDiff, ruling: "D-076" }] })],
-      ["missing-kit", validSavedRow({ allowed: [{ part: "table", property: "border-collapse", v138: "collapse", ruling: "A116 #4" }] })],
-      ["mismatched-kit", validSavedRow({ allowed: [{ ...borderDiff, kit: "inherit", ruling: "A116 #4" }] })],
-      ["equal-sides", validSavedRow({ differences: [{ part: "table", property: "border-collapse", v138: "collapse", kit: "collapse" }], allowed: [{ part: "table", property: "border-collapse", v138: "collapse", kit: "collapse", ruling: "A116 #4" }] })],
-      ["extra-allowed", validSavedRow({ allowed: [{ ...borderDiff, ruling: "A116 #4" }, { part: "root", property: "color", v138: "a", kit: "b", ruling: "A116 #4" }] })],
-      ["dup-allowed", validSavedRow({ allowed: [{ ...borderDiff, ruling: "A116 #4" }, { ...borderDiff, ruling: "A116 #4" }] })],
+      ["missing-a-number", validSavedRow({ allowed: [{ ...lineHeightDiff, ruling: "D-076" }] })],
+      ["missing-kit", validSavedRow({ allowed: [{ part: "root", property: "line-height", v138: "27.04px", ruling: "A113" }] })],
+      ["mismatched-kit", validSavedRow({ allowed: [{ ...lineHeightDiff, kit: "24px", ruling: "A113" }] })],
+      ["equal-sides", validSavedRow({ differences: [{ part: "root", property: "line-height", v138: "27.04px", kit: "27.04px" }], allowed: [{ part: "root", property: "line-height", v138: "27.04px", kit: "27.04px", ruling: "A113" }] })],
+      ["extra-allowed", validSavedRow({ allowed: [{ ...lineHeightDiff, ruling: "A113" }, { part: "root", property: "color", v138: "a", kit: "b", ruling: "A113" }] })],
+      ["dup-allowed", validSavedRow({ allowed: [{ ...lineHeightDiff, ruling: "A113" }, { ...lineHeightDiff, ruling: "A113" }] })],
       ["missing-allowed", validSavedRow({ allowed: [] })],
       ["null-allowed", validSavedRow({ allowed: null })],
-      ["smuggled-pixel-pin", validSavedRow({ allowed: [{ ...borderDiff, ruling: "A116 #4" }, { part: "crop", property: "pixels", ruling: "A116 #4" }] })],
-      ["smuggled-shift", validSavedRow({ allowed: [{ ...borderDiff, ruling: "A116 #4" }, { part: "crop", property: "shift", ruling: "A54" }] })],
+      ["smuggled-pixel-pin", validSavedRow({ allowed: [{ ...lineHeightDiff, ruling: "A113" }, { part: "crop", property: "pixels", ruling: "A113" }] })],
+      ["smuggled-shift", validSavedRow({ allowed: [{ ...lineHeightDiff, ruling: "A113" }, { part: "crop", property: "shift", ruling: "A54" }] })],
+      // Mixed fields on existing allowed rows and null-byte tuple collisions must be refused (a1.2).
+      ["mixed-pixels-on-d076-row", validSavedRow({ allowed: [{ ...lineHeightDiff, ruling: exactAllow.ruling, pixels: {} }] })],
+      ["mixed-rectDelta-on-d076-row", validSavedRow({ allowed: [{ ...lineHeightDiff, ruling: exactAllow.ruling, rectDelta: 4 }] })],
+      ["mixed-shift-on-d076-row", validSavedRow({ allowed: [{ ...lineHeightDiff, ruling: exactAllow.ruling, shift: { dx: 1, dy: 0 } }] })],
+      ["mixed-named-on-d076-row", validSavedRow({ allowed: [{ ...lineHeightDiff, ruling: exactAllow.ruling, kind: "named" }] })],
+      ["mixed-pixels-on-a59-row", validA59Row({ allowed: [{ ...lineHeightDiff, ruling: exactAllow.ruling, pixels: {} }, { part: "title", property: "width", v138: 100, kit: 104, ruling: "A56" }, { part: "title", property: "rect.width", v138: 100, kit: 104, delta: 4, ruling: "A56" }] })],
+      ["mixed-named-on-a59-row", validA59Row({ allowed: [{ ...lineHeightDiff, ruling: exactAllow.ruling, kind: "named" }, { part: "title", property: "width", v138: 100, kit: 104, ruling: "A56" }, { part: "title", property: "rect.width", v138: 100, kit: 104, delta: 4, ruling: "A56" }] })],
+      ["nul-delimiter-collision", validSavedRow({
+        differences: [{ part: "root", property: "line\u0000height", v138: "27.04px", kit: "23.4px" }],
+        allowed: [{ part: "root\u0000line", property: "height", v138: "27.04px", kit: "23.4px", ruling: "A113" }],
+      })],
+      // Contradictory measured geometry (width diff with rectsEqual=true or unmatched width diff under A59a) must be refused (a1.3).
+      ["d076-width-contradiction", validSavedRow({ differences: [widthDiff], allowed: [{ ...widthDiff, ruling: "A116 #4" }] })],
+      ["a59-unmatched-width", validA59Row({
+        differences: [widthDiff],
+        rectDeltas: [{ part: "title", property: "x", v138: 1, kit: 5, delta: 4 }],
+        allowed: [
+          { ...widthDiff, ruling: "A116 #4" },
+          { part: "title", property: "rect.x", v138: 1, kit: 5, delta: 4, ruling: "A56" },
+        ],
+      })],
       ["valuesEqual-true-contradiction", validSavedRow({ facts: { valuesEqual: true, rectsEqual: true, rectDifferences: [], maxChannelDelta: 1 } })],
       ["present-property", validSavedRow({ differences: [presentDiff], allowed: [{ ...presentDiff, ruling: "A116 #4" }] })],
       ["system-font", validSavedRow({ differences: [sysFontDiff], allowed: [{ ...sysFontDiff, ruling: "A116 #4" }] })],
-      ["a59-unruled-extra", validSavedRow({
-        profile: "w1440-dpr1.5-s1",
-        rectsAllowed: true,
-        differences: [{ part: "title", property: "width", v138: 100, kit: 104 }, borderDiff],
-        rectDeltas: [{ part: "title", property: "width", v138: 100, kit: 104, delta: 4 }],
+      ["a59-unruled-extra", validA59Row({
         allowed: [
-          { ...borderDiff, ruling: "no-a-number" },
+          { ...lineHeightDiff, ruling: "no-a-number" },
           { part: "title", property: "width", v138: 100, kit: 104, ruling: "A56" },
           { part: "title", property: "rect.width", v138: 100, kit: 104, delta: 4, ruling: "A56" },
         ],
-        pixels: { changed: 40, v138Size: "400x200", kitSize: "400x200", maxChannelDelta: 120 },
-        facts: { valuesEqual: false, rectsEqual: false, rectDifferences: ["title"], maxChannelDelta: 120 },
       })],
     ]) {
       const f = path.join(prevRoot, `${tag}.json`);
