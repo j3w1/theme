@@ -4,6 +4,11 @@ name: rc-site-quality
 # Runs ONCE on demand via workflow_dispatch on the release candidate, never per PR
 # and never gates release-gate. Opens each site page once for both the adapted A61.2
 # core mockup suite and P5 page compare against docs-site-v1.38.html.
+#
+# Note on GitHub workflow_dispatch registration: GitHub only allows dispatching a
+# workflow_dispatch file that exists on the default branch (main). Before running
+# the RC job, register this workflow on main (same pattern as parity.yml) and
+# dispatch with `ref: v5` (or the RC commit SHA) so the candidate checkout stays on v5.
 
 on:
   workflow_dispatch:
@@ -18,8 +23,13 @@ on:
         required: false
         default: ""
         type: string
+      allow:
+        description: "Optional repo-relative path to a reviewed route-keyed allowance JSON file or directory."
+        required: false
+        default: ""
+        type: string
       max_minutes:
-        description: "Runtime cap in minutes (1-45; default 40)."
+        description: "Runtime cap in minutes (integer 1-45; default 40)."
         required: false
         default: "40"
         type: string
@@ -132,32 +142,32 @@ jobs:
           EOF
           fc-cache -f
       - name: Build @j3w1/ui and docs site
+        shell: bash
         run: |
           pnpm --filter @j3w1/ui build
           pnpm run site:build
       - name: Run RC site quality job (core mockup suite + page compare vs v1.38)
         id: quality
+        shell: bash
         env:
           RC_QUALITY_GROUPS: ${{ inputs.groups }}
+          RC_QUALITY_ALLOW: ${{ inputs.allow }}
           RC_QUALITY_MAX_MINUTES: ${{ inputs.max_minutes }}
           RC_QUALITY_REF: ${{ runner.temp }}/j3w1-rc-quality-ref/docs-site-v1.38.html
           RC_QUALITY_OUT: ${{ runner.temp }}/j3w1-rc-quality-out
           RC_QUALITY_UPLOAD: ${{ runner.temp }}/j3w1-rc-quality-upload
           GH_TOKEN: ${{ github.token }}
         run: |
-          args=(--dist site/.vitepress/dist --v138 "$RC_QUALITY_REF" --out "$RC_QUALITY_OUT" --upload-dir "$RC_QUALITY_UPLOAD" --max-minutes "$RC_QUALITY_MAX_MINUTES")
+          rm -rf "$RC_QUALITY_OUT" "$RC_QUALITY_UPLOAD"
+          args=(--dist dist --v138 "$RC_QUALITY_REF" --out "$RC_QUALITY_OUT" --upload-dir "$RC_QUALITY_UPLOAD" --max-minutes "$RC_QUALITY_MAX_MINUTES")
           if [ -n "$RC_QUALITY_GROUPS" ]; then
             args+=(--groups "$RC_QUALITY_GROUPS")
           fi
-          status=0
-          node scripts/ci/rc-site-quality.mjs "${args[@]}" || status=$?
-          if [ -d "$RC_QUALITY_UPLOAD" ] && [ -n "$(ls -A "$RC_QUALITY_UPLOAD" 2>/dev/null)" ]; then
-            echo "has_artifacts=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "has_artifacts=false" >> "$GITHUB_OUTPUT"
+          if [ -n "$RC_QUALITY_ALLOW" ]; then
+            args+=(--allow "$RC_QUALITY_ALLOW")
           fi
-          exit "$status"
-      - name: Upload RC site quality reports and paired images
+          node scripts/ci/rc-site-quality.mjs "${args[@]}"
+      - name: Upload verified RC site quality reports and paired images
         if: always() && steps.quality.outputs.has_artifacts == 'true'
         uses: actions/upload-artifact@v7
         with:
