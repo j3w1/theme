@@ -1468,7 +1468,9 @@ describe("Review a7 regressions (a7.1, a7.2)", () => {
       await macrotaskDone;
       expect(macrotaskRan).toBe(true);
 
-      await new Promise((r) => setTimeout(r, 30));
+      for (let i = 0; i < 5; i += 1) {
+        await new Promise((r) => setTimeout(r, 0));
+      }
       expect(tabindexWrites).toBeGreaterThan(0);
       expect(tabindexWrites).toBeLessThanOrEqual(4);
       expect(inertWrites).toBe(2);
@@ -1477,7 +1479,9 @@ describe("Review a7 regressions (a7.1, a7.2)", () => {
       // Once exhausted, subsequent mutations on the rogue element while still disabled trigger zero writes.
       const totalAfterCap = tabindexWrites + inertWrites;
       origSetAttr("tabindex", "0");
-      await new Promise((r) => setTimeout(r, 20));
+      for (let i = 0; i < 3; i += 1) {
+        await new Promise((r) => setTimeout(r, 0));
+      }
       expect(tabindexWrites + inertWrites).toBe(totalAfterCap);
     } finally {
       wrapper.unmount();
@@ -1546,7 +1550,9 @@ describe("Review a7 regressions (a7.1, a7.2)", () => {
       };
 
       attachStep(0);
-      await new Promise((r) => setTimeout(r, 40));
+      for (let i = 0; i < 6; i += 1) {
+        await new Promise((r) => setTimeout(r, 0));
+      }
 
       expect(fallbackInertWrites).toBe(1);
       expect(fallbackRogue.hasAttribute("inert")).toBe(true);
