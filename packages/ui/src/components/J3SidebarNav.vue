@@ -143,8 +143,9 @@ function rescueFocusFromClosedDisclosure() {
   while (rowsEl && view.contains(rowsEl)) {
     const path = rowsEl.id ? tree.value.domToPath.get(rowsEl.id) : undefined;
     const title = rowsEl.previousElementSibling;
-    if (path !== undefined && !isOpen(path) && title instanceof HTMLElement && !title.hasAttribute("disabled")) {
-      targetTitle = title;
+    if (path !== undefined && !isOpen(path)) {
+      // The outermost closing group wins. Its disabled title cannot receive focus.
+      targetTitle = title instanceof HTMLElement && !title.hasAttribute("disabled") ? title : view;
     }
     rowsEl = rowsEl.parentElement?.closest(".j3-sidebar-nav-rows") ?? null;
   }
@@ -310,7 +311,7 @@ watch(() => groupMemory.state.value, (next) => {
   }
 });
 // Late-arriving groups inherit restored disclosure intent or establish the first loaded snapshot once groups arrive.
-watch(tree, () => {
+watch(tree, (next, previous) => {
   const loaded = Object.keys(tree.value.defaults).length > 0;
   if (pendingRestore) {
     applyPendingRestore();
@@ -318,6 +319,9 @@ watch(tree, () => {
     openBranch();
     remember();
     void nextTick(reveal);
+  } else if (Object.keys(next.defaults).some(path => !(path in previous.defaults))) {
+    // A partial first load is not a decision to collapse newly arriving groups.
+    remember();
   }
   sawGroups = loaded;
 });
@@ -544,6 +548,7 @@ const Rows = () => (props.groups
 <template>
   <nav
     ref="root"
+    tabindex="-1"
     v-j3-scroll
     :class="['j3-sidebar-nav', { 'j3-sidebar-nav--groups': groups }]"
     data-j3-cmp="J3SidebarNav"

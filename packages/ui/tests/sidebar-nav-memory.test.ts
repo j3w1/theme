@@ -1461,3 +1461,96 @@ it("keeps no history memory without the Navigation API while still revealing an 
   expect(replaceSpy).not.toHaveBeenCalled();
   remountInView.unmount();
 });
+
+// Split from the complete history journeys in #452. Unavailable state must leave usable controls.
+it("starts fresh on copied state pushed while the drawer was closed (a23.1)", async () => {
+  const host = installNavHarness();
+  const props = { groups, modelValue: "overview", scrollKey: "split/copied" };
+  const first = mount(J3SidebarNav, { props, attachTo: document.body });
+  try {
+    await titleOf(first, "Settings").trigger("click");
+    first.get("nav").element.scrollTop = 150;
+    await first.get("nav").trigger("scroll");
+    first.unmount();
+    host.push({ ...history.state, page: "B" });
+    const next = mount(J3SidebarNav, { props, attachTo: document.body });
+    try {
+      await nextTick();
+      expect(next.get("nav").element.scrollTop).toBe(0);
+      expect(titleOf(next, "Settings").attributes("aria-expanded")).toBe("true");
+      expect(history.state.page).toBe("B");
+    } finally { next.unmount(); }
+  } finally { host.cleanup(); }
+});
+
+it("uses defaults after the app replaces the closed drawer's state without its fields (a23.2)", async () => {
+  const host = installNavHarness();
+  const props = { groups, modelValue: "overview", scrollKey: "split/replaced" };
+  try {
+    const first = mount(J3SidebarNav, { props, attachTo: document.body });
+    await titleOf(first, "Settings").trigger("click");
+    first.get("nav").element.scrollTop = 150;
+    await first.get("nav").trigger("scroll");
+    first.unmount();
+    history.replaceState({ page: "A", tracking: true }, "");
+    const fresh = mount(J3SidebarNav, { props, attachTo: document.body });
+    try {
+      await nextTick();
+      expect(fresh.get("nav").element.scrollTop).toBe(0);
+      expect(titleOf(fresh, "Settings").attributes("aria-expanded")).toBe("true");
+      expect(history.state.tracking).toBe(true);
+    } finally { fresh.unmount(); }
+  } finally { host.cleanup(); }
+});
+
+it("keeps the displayed disclosures on a fragment push followed by popstate (a23.3)", async () => {
+  const host = installNavHarness();
+  const view = mount(J3SidebarNav, { props: { groups, modelValue: "overview", scrollKey: "split/hash" }, attachTo: document.body });
+  try {
+    await titleOf(view, "Settings").trigger("click");
+    host.push(null, "#guide");
+    window.dispatchEvent(new PopStateEvent("popstate", { state: history.state }));
+    await nextTick();
+    await nextTick();
+    expect(titleOf(view, "Settings").attributes("aria-expanded")).toBe("false");
+  } finally { view.unmount(); host.cleanup(); }
+});
+
+it("preserves the displayed default for a group appended after first mount (a23.4)", async () => {
+  const host = installNavHarness();
+  const props = { groups, modelValue: "overview", scrollKey: "split/append" };
+  try {
+    const partial = mount(J3SidebarNav, { props: { ...props, groups: groups.slice(0, 1) } });
+    await partial.setProps({ groups });
+    expect(titleOf(partial, "Settings").attributes("aria-expanded")).toBe("true");
+    partial.unmount();
+    const full = mount(J3SidebarNav, { props });
+    try {
+      await nextTick();
+      expect(titleOf(full, "Settings").attributes("aria-expanded")).toBe("true");
+    } finally { full.unmount(); }
+  } finally { host.cleanup(); }
+});
+
+it("moves focus to the navigation landmark when the closing title is disabled (a23.5)", async () => {
+  const host = installNavHarness();
+  const view = mount(J3SidebarNav, {
+    props: { groups: [groups[0], { ...groups[1], open: false, disabled: true }], modelValue: "overview", scrollKey: "split/focus" },
+    attachTo: document.body,
+  });
+  try {
+    await nextTick();
+    host.push(null, "#profile");
+    await view.setProps({ modelValue: "profile" });
+    await view.setProps({ modelValue: "overview" });
+    const profile = view.findAll(".j3-sidebar-nav-item").find(row => row.text() === "Profile")!.element as HTMLElement;
+    profile.focus();
+    expect(document.activeElement).toBe(profile);
+    host.back();
+    await nextTick();
+    await nextTick();
+    expect(titleOf(view, "Settings").attributes("aria-expanded")).toBe("false");
+    expect(document.activeElement).toBe(view.get("nav").element);
+    expect(document.activeElement?.closest("[hidden]")).toBeNull();
+  } finally { view.unmount(); host.cleanup(); }
+});

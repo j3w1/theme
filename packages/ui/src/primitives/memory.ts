@@ -414,12 +414,22 @@ export function useSidebarScrollMemory(
   let retarget = () => {};
   let syncTarget = () => {};
   let capture: (hasStored: boolean) => Position | undefined = () => undefined;
+  // A router can copy history.state while the drawer is closed. Associate each
+  // sidebar field with its own entry, even if a later deletion is throttled.
+  // Older untagged records keep their original shape and remain readable.
+  const ownerKey = (field: string) => `j3:entry:${field}`;
+  function readField(state: unknown, field: string, entry: string) {
+    if (!record(state)) return undefined;
+    const owner = state[ownerKey(field)];
+    return owner === undefined || owner === entry ? state[field] : undefined;
+  }
   const queueWrite = (storageKey: string, clean: unknown, field: string, urgent: boolean) => {
     const navKey = navKeyOf();
     if (!navKey) return;
     flushOther();
     if (!pending.size) pendingEntry = navKey;
     pending.set(storageKey, [clean, window, field]);
+    pending.set(ownerKey(storageKey), [navKey, window, ""]);
     schedule(urgent);
   };
   const notify = (detail: string) => {
@@ -444,8 +454,11 @@ export function useSidebarScrollMemory(
     if (copiedScroll || copiedSidebar) {
       flushOther();
       if (!pending.size) pendingEntry = navKey;
-      if (copiedScroll) pending.set(key, [undefined, window, ""]);
-      if (copiedSidebar && gKey) pending.set(gKey, [undefined, window, ""]);
+      for (const field of [copiedScroll && key, copiedSidebar && gKey]) {
+        if (!field) continue;
+        pending.set(field, [undefined, window, ""]);
+        pending.set(ownerKey(field), [undefined, window, ""]);
+      }
       schedule(true);
     }
     retarget();
@@ -471,7 +484,7 @@ export function useSidebarScrollMemory(
     const state = history.state;
     const waiting = pending.get(key);
     const cached = fallback.get(window)?.get(field);
-    const persisted = record(state) ? state[key] : undefined;
+    const persisted = readField(state, key, navKey);
     if (waiting && rawToken(state) === pendingEntry) {
       stored.value = waiting[0] !== undefined;
       value.value = parse(waiting[0] ?? null);
@@ -495,7 +508,7 @@ export function useSidebarScrollMemory(
     const gWaiting = pending.get(gKey);
     const gCached = fallback.get(window)?.get(gField);
     const liveState = history.state;
-    const gPersisted = record(liveState) ? liveState[gKey] : undefined;
+    const gPersisted = readField(liveState, gKey, navKey);
     if (gWaiting && rawToken(liveState) === pendingEntry) {
       sidebarStored.value = gWaiting[0] !== undefined;
       sidebarState.value = parseSidebarNav(gWaiting[0] ?? null);
@@ -589,7 +602,12 @@ export function useSidebarScrollMemory(
     const detail = (event as CustomEvent).detail;
     if (detail === keyOf() || (detail && detail === sidebarKeyOf())) read();
   };
-  const onShow = () => read();
+  const onShow = (event: Event) => {
+    // A same-document fragment push also emits popstate. Its in-flight push
+    // already owns the displayed pane, so do not reset it as a traversal.
+    if (event.type === "popstate" && pendingPushNavKey && pendingPushNavKey === navKeyOf()) return;
+    read();
+  };
   const events: readonly [string, EventListener][] = [[changed, sync], ["popstate", onShow], ["pageshow", onShow]];
   let navTarget: Navigation | undefined;
   onMounted(() => {
