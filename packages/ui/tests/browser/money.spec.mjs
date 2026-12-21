@@ -188,6 +188,43 @@ test("J3Money and J3CurrencyCoin have zero horizontal overflow at 1440 px and 41
   }
 });
 
+test("the shared first-paint privacy guard hides opt-in text and ARIA without moving layout", verification({
+  component: "j3money", category: "rendering",
+  states: ["clear", "session privacy", "privacy resolved"], variants: ["shared stylesheet"],
+  note: "Chromium checks the opt-in marker using unhydrated example markup and a simulated hydration-state transition. It checks the accessibility tree, computed visibility and exact rects.",
+}), async ({ page }) => {
+  await fixture(page);
+  await page.evaluate(() => {
+    document.documentElement.dataset.j3Privacy = "1";
+    const region = document.createElement("section");
+    region.id = "privacy-guard";
+    region.innerHTML = `
+      <button type="button" class="j3-private-until-hydrated" aria-label="April cash flow 640">640</button>
+      <button type="button">May cash flow</button>
+    `;
+    document.body.appendChild(region);
+  });
+  const region = page.locator("#privacy-guard");
+  const period = region.locator(".j3-private-until-hydrated");
+  await expect(period).toHaveCSS("visibility", "hidden");
+  await expect(region.getByRole("button", { name: "April cash flow 640", exact: true })).toHaveCount(0);
+  await expect(region.getByRole("button", { name: "May cash flow", exact: true })).toBeVisible();
+  const maskedBox = await box(period);
+
+  await page.evaluate(() => { delete document.documentElement.dataset.j3Privacy; });
+  await expect(region.getByRole("button", { name: "April cash flow 640", exact: true })).toBeVisible();
+  expect(await box(period)).toEqual(maskedBox);
+
+  await period.evaluate((element) => {
+    document.documentElement.dataset.j3Privacy = "1";
+    element.textContent = "••••";
+    element.setAttribute("aria-label", "April cash flow, amounts hidden");
+    element.dataset.j3Hydrated = "1";
+  });
+  await expect(region.getByRole("button", { name: "April cash flow, amounts hidden", exact: true })).toBeVisible();
+  expect(await region.ariaSnapshot()).not.toContain("640");
+});
+
 test("server-rendered J3Money and J3CurrencyCoin hydrate in Chromium with zero mismatch warnings", verification({
   component: "j3money", category: "rendering",
   states: ["inflow", "hero", "pair"], variants: ["ssr", "hydration"],

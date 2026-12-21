@@ -44,6 +44,19 @@ app.use(J3w1UI, {
 });
 ```
 
+## Session privacy before hydration
+
+When browser session privacy is active, set `data-j3-privacy="1"` on the
+document element before first paint. Mark sensitive text and the elements that
+own sensitive ARIA labels with `j3-private-until-hydrated`. The shared
+stylesheet hides marked elements from display and the accessibility tree while
+reserving their space. Set `data-j3-hydrated="1"` on each marked element when
+the owning component has applied its resolved privacy state.
+
+For private values to be absent from HTTP markup, provide
+`J3_PRIVACY_KEY` with a request-scoped ref and use the same privacy value for
+client hydration.
+
 ## Public API metadata
 
 Add a typed record in `src/metadata/` when adding a public component. Share
