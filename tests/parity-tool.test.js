@@ -3640,6 +3640,7 @@ test("A32.4 geometry copied into a capture is not a reference overflow result", 
       clip: { x: 0, y: 0, width: 412, height: 960 }, viewport: { width: 412, height: 900 } } };
   assert.equal(judge([capture("rest", []), c], [], ["rest"]).pass, false);
 });
+
 test("A132: parity browser launches with --disable-skia-runtime-opts for both v1.38 and kit (#512)", () => {
   assert.ok(Array.isArray(parityLib.PARITY_BROWSER_ARGS), "PARITY_BROWSER_ARGS must be exported as an array");
   assert.ok(Object.isFrozen(parityLib.PARITY_BROWSER_ARGS), "PARITY_BROWSER_ARGS must be frozen");

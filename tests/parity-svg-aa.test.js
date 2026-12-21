@@ -65,3 +65,38 @@ test("hosted parity counts only successful SVG checks as passed", async () => {
   assert.equal(summary.passed, 1);
   assert.equal(summary.failed, 1);
 });
+
+test("A156 checks the full ruled array, including its part list", () => {
+  const rectDeltas = [
+    { part: "edge", property: "x", v138: 189.9140625, kit: 192.25, delta: 2.3359375 },
+    { part: "endpointBody", property: "x", v138: 106.4140625, kit: 108.75, delta: 2.3359375 },
+  ];
+  const facts = { valuesEqual: true, rectsEqual: false, rectDifferences: ["edge", "endpointBody"] };
+  const entry = { rectDeltas };
+  assert.equal(probe({ entry, capture: { rectDeltas, facts } }).verdict.pass, true);
+  for (const changed of [[], rectDeltas.slice(0, 1), [...rectDeltas, rectDeltas[0]],
+    [rectDeltas[0], { ...rectDeltas[1], delta: 2.3359376 }]]) {
+    assert.equal(probe({ entry, capture: { rectDeltas: changed, facts } }).verdict.pass, false);
+  }
+  assert.equal(probe({ entry, capture: { rectDeltas, facts: { ...facts, rectDifferences: ["edge"] } } }).verdict.pass, false);
+});
+
+test("D-082 rejects contradictory image sizes and inconsistent facts", () => {
+  for (const capture of [
+    { pixels: { changed: 2, v138Size: "4x1", kitSize: "5x1" } },
+    { facts: { valuesEqual: true, rectsEqual: true, rectDifferences: ["different"] } },
+    { differences: [{ part: "root", property: "width", v138: 3, kit: 4 }] },
+  ]) assert.equal(probe({ capture }).verdict.pass, false);
+});
+
+test("A136 projects the named child's stroke into device pixels after placement", async () => {
+  const { svgBoxes } = await import("../scripts/tooling/parity-svg-aa.mjs");
+  const path = { getBoundingClientRect: () => ({ left: 12.25, right: 16.5, top: 22, bottom: 23.5 }) };
+  const root = { getBoundingClientRect: () => ({ left: 10, top: 20 }),
+    querySelectorAll: selector => selector === "path.edge" ? [path] : [] };
+  const env = { document: { querySelector: () => root }, isSvg: el => el === path,
+    getComputedStyle: () => ({ stroke: "currentColor", strokeWidth: "1.5px" }) };
+  const args = { root: ".graph", selectors: ["path.edge"], margin: 4, dpr: 2 };
+  assert.deepEqual(svgBoxes(args, env), [{ left: 11, top: 10, right: 23, bottom: 17 }]);
+  assert.throws(() => svgBoxes({ ...args, selectors: ["missing"] }, env), /missing/);
+});
