@@ -14,7 +14,7 @@ import { pathToFileURL } from "node:url";
 import { PNG } from "pngjs";
 import { assertVisualBrowser, assertVisualEnvironment, pixelDifference, visualClock, visualOptions, visualSystem } from "../ci/visual.mjs";
 import {
-  captureFacts, checkOutput, chooseCropMargin, collectZeroMarginPaintSnapshot, compareValues, cropBox, declaredProps, driveOf, evaluateZeroMarginPaint, holderWidth, judge, KIT_MOTION_CSS, kitProps,
+  captureFacts, checkOutput, chooseCropMargin, collectZeroMarginPaintSnapshot, compareValues, cropBox, declaredProps, driveOf, evaluateZeroMarginPaint, holderWidth, isWholeDevicePixelOrigin, judge, KIT_MOTION_CSS, kitProps,
   loadComponent, loadPreviousSummary, MARGIN, matrixName, MEASURED_STYLE_PROPERTIES, NOT_COMPARABLE_OVERFLOW, notComparableFor, parseArgs, profileName, profiles, readReference,
   rectDeltas, Refusal, runnerClassOf, scrollerContentSize, splitInputs, fixtureInputs, REFERENCE_SHA256, repoRoot, summarizeRasterOnly,
   summarizeShiftCompares, summaryMarkdown, targetOf, wholePixelShift,
@@ -432,9 +432,10 @@ async function captureV138(browser, { origin, reference, fonts, component, state
     let overflow4 = null;
     let outOfBounds4 = null;
     if (openedViaTrigger) {
+      // a2.4: verify the post-input measured origin sits on the whole-device-pixel grid (not just pre-drive placement.whole).
       zeroMargin = evaluateZeroMarginPaint(zeroMarginSnap, {
         expectedRect: result.rect,
-        placementWhole: placement.whole === true,
+        placementWhole: placement.whole === true && isWholeDevicePixelOrigin(result.rect, profile.dpr),
       });
       const box4 = cropBox(result.rect, result.viewport, MARGIN);
       if (zeroMargin.eligible) {
@@ -573,7 +574,12 @@ async function captureKit(browser, {
     }
     const zeroMarginSnap = openedViaTrigger ? await inspectZeroMarginPaint(page, state.kit) : null;
     requestsClean("Kit");
-    const zeroMargin = openedViaTrigger ? evaluateZeroMarginPaint(zeroMarginSnap, { expectedRect: result.rect }) : null;
+    const zeroMargin = openedViaTrigger
+      ? evaluateZeroMarginPaint(zeroMarginSnap, {
+          expectedRect: result.rect,
+          placementWhole: isWholeDevicePixelOrigin(result.rect, profile.dpr),
+        })
+      : null;
     const cropMargin = chooseCropMargin({ openedViaTrigger, v138ZeroMargin, kitZeroMargin: zeroMargin });
     // Classify deferred v1.38 4 px reference overflow/out-of-bounds BEFORE attempting kit crop (#520 a1.7).
     if (cropMargin !== 0 && !v138HasPng4) {

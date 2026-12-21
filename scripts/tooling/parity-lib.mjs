@@ -1267,7 +1267,7 @@ const applies = (entry, capture) => {
   return true;
 };
 
-/** Shared strict validator for kind "not-comparable" allow-list entries (A133, a1.4). */
+/** Shared strict validator for kind "not-comparable" allow-list entries (A133, a1.4, a2.5, a2.6). */
 function notComparableEntryProblem(entry, { spec = null } = {}) {
   if (
     Object.hasOwn(entry, "part") || Object.hasOwn(entry, "property") || Object.hasOwn(entry, "v138") ||
@@ -1275,6 +1275,9 @@ function notComparableEntryProblem(entry, { spec = null } = {}) {
     Object.hasOwn(entry, "shift")
   ) {
     return 'mixes kind "not-comparable" with a value, pixels, rectDelta or shift';
+  }
+  if (typeof entry.ruling !== "string" || !extractRulings(entry.ruling).length) {
+    return 'kind "not-comparable" ruling must cite an Analyst A-number (such as A133)';
   }
   if (
     typeof entry.reason !== "string" ||
@@ -1304,11 +1307,11 @@ function notComparableEntryProblem(entry, { spec = null } = {}) {
     if (!scopeKeys.length) return 'kind "not-comparable" scope must declare at least one state/profile filter';
     const badScope = scopeKeys.filter(k => !SCOPE_KEYS.includes(k));
     if (badScope.length) return `scope has unknown keys ${badScope.join(", ")}`;
+    const { scope } = entry;
     if (spec) {
-      const err = scopeProblem(entry.scope, spec, entry);
+      const err = scopeProblem(scope, spec, entry);
       if (err) return `scope ${err}`;
     } else {
-      const { scope } = entry;
       if ("states" in scope) {
         if (!Array.isArray(scope.states) || !scope.states.length) return "scope states must be a non-empty array";
         const seen = new Set();
@@ -1357,6 +1360,15 @@ function notComparableEntryProblem(entry, { spec = null } = {}) {
           return "scope touch [true] contradicts non-412 widths";
         }
       }
+    }
+    // a2.5: at least one declared dimension must actually narrow the matrix (reject default- or full-matrix no-op scopes).
+    const narrowsStates = "states" in scope && (!spec || scope.states.length < Object.keys(spec.states).length);
+    const narrowsWidths = "widths" in scope && !DEFAULT_WIDTHS.every(w => scope.widths.includes(w));
+    const narrowsDprs = "dprs" in scope && !DPRS.every(d => scope.dprs.includes(d));
+    const narrowsScales = "scales" in scope && !SCALES.every(sc => scope.scales.includes(sc));
+    const narrowsTouch = "touch" in scope && scope.touch.length < 2;
+    if (!narrowsStates && !narrowsWidths && !narrowsDprs && !narrowsScales && !narrowsTouch) {
+      return 'kind "not-comparable" scope does not restrict any state or profile dimension';
     }
     return null;
   }
@@ -1502,16 +1514,27 @@ export function cropBox(rect, viewport, margin = MARGIN) {
 
 const ZERO_MARGIN_EPS = 0.01;
 const SCREENSHOT_INT_EPS = 1e-6;
+const CSS_OVERFLOW_VALUES = new Set(["visible", "hidden", "clip", "scroll", "auto"]);
 const finiteRect = r =>
   r && typeof r === "object" &&
   [r.left, r.top, r.right, r.bottom].every(v => typeof v === "number" && Number.isFinite(v)) &&
   r.right >= r.left && r.bottom >= r.top;
+const finiteBox = r =>
+  r && typeof r === "object" &&
+  [r.x, r.y, r.width, r.height].every(v => typeof v === "number" && Number.isFinite(v)) &&
+  r.width > 0 && r.height > 0;
 const isExactInteger = n => typeof n === "number" && Number.isFinite(n) && Math.abs(n - Math.round(n)) <= SCREENSHOT_INT_EPS;
 const isNonNegativeFinite = n => typeof n === "number" && Number.isFinite(n) && n >= 0;
-const isZeroClipMargin = value => value === "0px" || value === "";
+const isZeroClipMargin = value => value === "0px";
+
+/** True when a measured rect's origin (x, y) sits on an exact whole device pixel at dpr (a2.4). */
+export function isWholeDevicePixelOrigin(rect, dpr) {
+  if (!finiteBox(rect) || typeof dpr !== "number" || !Number.isFinite(dpr) || dpr <= 0) return false;
+  return isExactInteger(rect.x * dpr) && isExactInteger(rect.y * dpr);
+}
 
 /**
- * Self-contained DOM collector for Analyst A141's zero-margin paint containment snapshot (a1.1).
+ * Self-contained DOM collector for Analyst A141's zero-margin paint containment snapshot (a1.1, a2.2, a2.3).
  * Runs directly in Playwright `page.evaluate(collectZeroMarginPaintSnapshot, selector)` and in Node unit tests
  * as `collectZeroMarginPaintSnapshot(rootElement, { getComputedStyle, isHtmlElement })`.
  */
@@ -1532,9 +1555,18 @@ export function collectZeroMarginPaintSnapshot(selectorOrRoot, testEnv) {
   ]);
   const isTransparent = c => !c || c === "transparent" || c === "rgba(0, 0, 0, 0)";
   const clipsToPaddingBox = (ov, clipMargin) => {
-    if (ov === "visible" || !ov) return false;
-    if (clipMargin !== undefined && clipMargin !== "" && clipMargin !== "0px") return false;
+    if (clipMargin !== "0px") return false;
     return ov === "hidden" || ov === "clip" || ov === "auto" || ov === "scroll";
+  };
+  const establishesAbsContainingBlock = (anc, as) => {
+    if (anc === root) return true;
+    if (typeof as.position === "string" && as.position !== "static" && as.position !== "") return true;
+    if (typeof as.transform === "string" && as.transform !== "" && as.transform !== "none") return true;
+    if (typeof as.filter === "string" && as.filter !== "" && as.filter !== "none") return true;
+    if (typeof as.perspective === "string" && as.perspective !== "" && as.perspective !== "none") return true;
+    if (typeof as.backdropFilter === "string" && as.backdropFilter !== "" && as.backdropFilter !== "none") return true;
+    if (typeof as.contain === "string" && /\b(paint|layout|strict|content)\b/.test(as.contain)) return true;
+    return false;
   };
   const paddingBoxOf = el => {
     const b = el.getBoundingClientRect();
@@ -1567,8 +1599,8 @@ export function collectZeroMarginPaintSnapshot(selectorOrRoot, testEnv) {
     const hasDirectText = [...(el.childNodes ?? [])].some(n => n.nodeType === 3 && String(n.textContent ?? "").trim().length > 0);
     const hasBorder = ["borderTopWidth", "borderRightWidth", "borderBottomWidth", "borderLeftWidth"]
       .some(prop => parseFloat(style[prop]) > 0);
-    const filter = style.filter ?? "none";
-    const textShadow = style.textShadow ?? "none";
+    const filter = style.filter;
+    const textShadow = style.textShadow;
     const paints = PAINT_TAGS.has(tag) || hasDirectText || !isTransparent(style.backgroundColor) ||
       style.backgroundImage !== "none" || hasBorder || style.boxShadow !== "none" ||
       style.outlineStyle !== "none" || filter !== "none" || textShadow !== "none" ||
@@ -1583,20 +1615,33 @@ export function collectZeroMarginPaintSnapshot(selectorOrRoot, testEnv) {
     let right = r.right;
     let bottom = r.bottom;
     // Any fixed-positioned or top-layer :popover-open element at el or an intermediate ancestor strictly inside root
-    // escapes root's overflow clip (a1.1).
-    let escapesRoot = false;
-    for (let node = el; node && node !== root; node = node.parentElement) {
-      const ns = node === el ? style : gcs(node);
-      if (ns.position === "fixed" || (typeof node.matches === "function" && node.matches(":popover-open"))) {
-        escapesRoot = true;
-        break;
+    // escapes root's overflow clip (a1.1). Unknown position also fails closed.
+    let escapesRoot = typeof style.position !== "string" || !style.position;
+    if (!escapesRoot) {
+      for (let node = el; node && node !== root; node = node.parentElement) {
+        const ns = node === el ? style : gcs(node);
+        if (ns.position === "fixed" || (typeof node.matches === "function" && node.matches(":popover-open"))) {
+          escapesRoot = true;
+          break;
+        }
       }
     }
     let clippedX = false;
     let clippedY = false;
     if (!escapesRoot) {
+      // a2.2: respect CSS containing blocks for position:absolute descendants (static wrappers between an absolute
+      // element and its containing block do not clip it).
+      let skipUntilContainingBlock = style.position === "absolute";
       for (let anc = el.parentElement; anc; anc = anc.parentElement) {
         const as = gcs(anc);
+        if (skipUntilContainingBlock) {
+          if (establishesAbsContainingBlock(anc, as)) {
+            skipUntilContainingBlock = false;
+          } else {
+            if (anc === root) break;
+            continue;
+          }
+        }
         const box = paddingBoxOf(anc);
         if (clipsToPaddingBox(as.overflowX, as.overflowClipMargin)) {
           left = Math.max(left, box.left);
@@ -1609,6 +1654,7 @@ export function collectZeroMarginPaintSnapshot(selectorOrRoot, testEnv) {
           if (box.top >= panelRect.top - 0.01 && box.bottom <= panelRect.bottom + 0.01) clippedY = true;
         }
         if (anc === root) break;
+        if (as.position === "absolute") skipUntilContainingBlock = true;
       }
     }
     if (right < left) right = left;
@@ -1640,13 +1686,13 @@ export function collectZeroMarginPaintSnapshot(selectorOrRoot, testEnv) {
     popoverOpen: typeof root.matches === "function" ? root.matches(":popover-open") : false,
     boxShadow: rootStyle.boxShadow,
     outlineStyle: rootStyle.outlineStyle,
-    filter: rootStyle.filter ?? "none",
-    textShadow: rootStyle.textShadow ?? "none",
+    filter: rootStyle.filter,
+    textShadow: rootStyle.textShadow,
     beforeContent: rootBefore,
     afterContent: rootAfter,
     overflowX: rootStyle.overflowX,
     overflowY: rootStyle.overflowY,
-    overflowClipMargin: rootStyle.overflowClipMargin ?? "0px",
+    overflowClipMargin: rootStyle.overflowClipMargin,
     clientWidth: root.clientWidth,
     clientHeight: root.clientHeight,
     scrollWidth: root.scrollWidth,
@@ -1658,16 +1704,17 @@ export function collectZeroMarginPaintSnapshot(selectorOrRoot, testEnv) {
 
 /**
  * Evaluates Analyst A141's zero-margin crop condition on one side of a live top-layer popover opened via v138Open:
- * the panel must be a live :popover-open popover with computed box-shadow none, outline-style none, filter none,
- * text-shadow none, no ::before/::after, valid metrics, no unclipped scroll overflow, no painting descendant
- * outside the panel's border box, and exact integer-CSS screenshot rect matching expectedRect (a1.1, a1.2, a1.5).
+ * requires complete finite evidence, explicit placementWhole === true, valid expectedRect matching snapshot.rect at
+ * integer CSS screenshot precision, computed box-shadow/outline/filter/text-shadow/::before/::after all none,
+ * valid CSS overflow + overflowClipMargin === "0px", no unclipped scroll overflow, and every painting descendant
+ * carrying all 6 style strings and contained inside the panel border box (a1.1, a1.2, a1.5, a2.3).
  */
-export function evaluateZeroMarginPaint(snapshot, { expectedRect = null, placementWhole = true } = {}) {
+export function evaluateZeroMarginPaint(snapshot, { expectedRect, placementWhole } = {}) {
   const reasons = [];
   if (!snapshot || typeof snapshot !== "object") {
     return { eligible: false, reasons: ["missing paint snapshot"] };
   }
-  if (placementWhole !== true) reasons.push("specimen origin is not whole-pixel aligned");
+  if (placementWhole !== true) reasons.push("specimen origin is not explicitly proven whole-device-pixel aligned");
   if (snapshot.popoverOpen !== true) reasons.push("panel is not a live :popover-open top-layer popover");
   if (snapshot.boxShadow !== "none") reasons.push(`panel box-shadow is ${String(snapshot.boxShadow)}`);
   if (snapshot.outlineStyle !== "none") reasons.push(`panel outline-style is ${String(snapshot.outlineStyle)}`);
@@ -1675,9 +1722,13 @@ export function evaluateZeroMarginPaint(snapshot, { expectedRect = null, placeme
   if (snapshot.textShadow !== "none") reasons.push(`panel text-shadow is ${String(snapshot.textShadow)}`);
   if (snapshot.beforeContent !== "none") reasons.push(`panel ::before has content ${String(snapshot.beforeContent)}`);
   if (snapshot.afterContent !== "none") reasons.push(`panel ::after has content ${String(snapshot.afterContent)}`);
-  if (typeof snapshot.overflowX !== "string" || !snapshot.overflowX) reasons.push("panel overflowX is missing");
-  if (typeof snapshot.overflowY !== "string" || !snapshot.overflowY) reasons.push("panel overflowY is missing");
-  if (typeof snapshot.overflowClipMargin !== "string" || !isZeroClipMargin(snapshot.overflowClipMargin)) {
+  if (typeof snapshot.overflowX !== "string" || !CSS_OVERFLOW_VALUES.has(snapshot.overflowX)) {
+    reasons.push(`panel overflowX is invalid (${String(snapshot.overflowX)})`);
+  }
+  if (typeof snapshot.overflowY !== "string" || !CSS_OVERFLOW_VALUES.has(snapshot.overflowY)) {
+    reasons.push(`panel overflowY is invalid (${String(snapshot.overflowY)})`);
+  }
+  if (!isZeroClipMargin(snapshot.overflowClipMargin)) {
     reasons.push(`panel overflow-clip-margin is ${String(snapshot.overflowClipMargin)}`);
   }
   if (!isNonNegativeFinite(snapshot.clientWidth) || !isNonNegativeFinite(snapshot.clientHeight) ||
@@ -1692,7 +1743,9 @@ export function evaluateZeroMarginPaint(snapshot, { expectedRect = null, placeme
   if (![pr.left, pr.top, pr.right, pr.bottom].every(isExactInteger)) {
     reasons.push(`panel border rect (${pr.left}, ${pr.top}, ${pr.right - pr.left}x${pr.bottom - pr.top}) is not integer CSS screenshot precision`);
   }
-  if (expectedRect) {
+  if (!finiteBox(expectedRect)) {
+    reasons.push("expectedRect is missing or non-finite");
+  } else {
     const expRight = expectedRect.x + expectedRect.width;
     const expBottom = expectedRect.y + expectedRect.height;
     if (
@@ -1704,8 +1757,8 @@ export function evaluateZeroMarginPaint(snapshot, { expectedRect = null, placeme
       reasons.push("panel border rect drifted between measure and paint inspection");
     }
   }
-  const panelClipsX = snapshot.overflowX !== "visible" && isZeroClipMargin(snapshot.overflowClipMargin);
-  const panelClipsY = snapshot.overflowY !== "visible" && isZeroClipMargin(snapshot.overflowClipMargin);
+  const panelClipsX = CSS_OVERFLOW_VALUES.has(snapshot.overflowX) && snapshot.overflowX !== "visible" && isZeroClipMargin(snapshot.overflowClipMargin);
+  const panelClipsY = CSS_OVERFLOW_VALUES.has(snapshot.overflowY) && snapshot.overflowY !== "visible" && isZeroClipMargin(snapshot.overflowClipMargin);
   if (isNonNegativeFinite(snapshot.scrollWidth) && isNonNegativeFinite(snapshot.clientWidth) &&
       !panelClipsX && snapshot.scrollWidth > snapshot.clientWidth + ZERO_MARGIN_EPS) {
     reasons.push(`panel unclipped scrollWidth (${snapshot.scrollWidth}) exceeds clientWidth (${snapshot.clientWidth})`);
@@ -1740,6 +1793,12 @@ export function evaluateZeroMarginPaint(snapshot, { expectedRect = null, placeme
     if (!finiteRect(desc.paintedRect)) {
       reasons.push(`${label} has invalid paintedRect`);
       continue;
+    }
+    // a2.3: require all 6 paint style strings to be present on every painting descendant before clipping exemption.
+    for (const field of ["boxShadow", "outlineStyle", "filter", "textShadow", "beforeContent", "afterContent"]) {
+      if (typeof desc[field] !== "string" || !desc[field]) {
+        reasons.push(`${label} missing required paint style field ${field}`);
+      }
     }
     const r = desc.paintedRect;
     if (
@@ -2269,8 +2328,9 @@ export function judge(captures, allow, statesRun, options = {}) {
     capture.shifted = null;
     capture.shiftAttempts = [];
     capture.shiftResults = {};
-    // Never mask an already recorded capture error (e.g. request failure or runtime exception) with an exclusion (a1.6).
+    // Never mask an already recorded capture error (e.g. request failure or runtime exception) with an exclusion (a1.6, a2.1).
     if (capture.error) {
+      delete capture.notComparable;
       capture.status = "FAIL";
       capture.pass = false;
       continue;
@@ -2558,7 +2618,7 @@ export function judge(captures, allow, statesRun, options = {}) {
       }
     }
   });
-  const pass = problems.length === 0 && captures.every(capture => capture.pass || Boolean(capture.notComparable));
+  const pass = problems.length === 0 && captures.every(capture => !capture.error && (capture.pass || Boolean(capture.notComparable)));
   return { pass, problems, stale };
 }
 
@@ -2878,8 +2938,8 @@ export function summaryMarkdown({ component, options, states, allStates = Object
   const matrix = matrixName(options, states, allStates);
   const rasterSummary = summarizeRasterOnly(captures, { componentId: component.id, browser, previous, states, matrix });
   const shiftSummary = summarizeShiftCompares(captures);
-  const notComparable = captures.filter(c => Boolean(c.notComparable));
-  const failCount = captures.filter(c => !c.pass && !c.notComparable).length;
+  const notComparable = captures.filter(c => !c.error && Boolean(c.notComparable));
+  const failCount = captures.filter(c => Boolean(c.error) || (!c.pass && !c.notComparable)).length;
   const resultParts = [`${passCount} of ${captures.length} captures pass`];
   if (rasterSummary.count) resultParts[0] += ` (${rasterSummary.count} raster-only)`;
   if (notComparable.length) {
@@ -2908,7 +2968,7 @@ export function summaryMarkdown({ component, options, states, allStates = Object
     "|---|---|---|---|---|---|---|",
   ];
   for (const c of captures) {
-    if (c.notComparable) {
+    if (!c.error && c.notComparable) {
       lines.push(`| ${cell(c.state)} | ${cell(profileName(c.profile))} | – | – | – | – | ${cell(c.notComparable.reason ?? NOT_COMPARABLE_OVERFLOW)} |`);
       continue;
     }
