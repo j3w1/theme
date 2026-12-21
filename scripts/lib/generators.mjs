@@ -10,9 +10,6 @@ import sync, { promises as fs } from "node:fs";
 import { replaceDurableTemp } from "./host-install/files.mjs";
 import { join } from "node:path";
 import { z } from "zod";
-import { formSchema } from "../../schemas/form-schema.mjs";
-import { patternExportSchema } from "../../schemas/pattern.mjs";
-import { patternGenerator } from "./patterns.mjs";
 import { evidenceSchema } from "../../schemas/evidence.mjs";
 import { eligibilitySchema } from "../../schemas/eligibility.mjs";
 import { POLICY_TEXT, releaseOf, eligibilityOf, eligibilityText } from "./eligibility.mjs";
@@ -33,12 +30,11 @@ import { usageSchema, portMappingSchema } from "../../schemas/usage.mjs";
 import { usageGenerator } from "./usage-generator.mjs";
 import { recipeGenerator } from "./recipe-generator.mjs";
 import { recipeDependenciesSchema } from "../../schemas/recipe.mjs";
-import { taskInputsGenerator } from "./task-inputs-generator.mjs";
 import { uiContractSchema } from "../../schemas/ui-contract.mjs";
 import { uiSkillGenerator } from "./ui-skill.mjs";
+import { uiCliMetadataGenerator } from "./ui-cli-metadata.mjs";
 import { applyUiRules } from "./ui-rules.mjs";
 import { uiMetadataGenerator } from "./ui-metadata.mjs";
-import { taskInputsSchema, kitRequestSchema } from "../../schemas/task-kit.mjs";
 import { portCapabilitiesSchema, portImportEvidenceSchema, portCatalogueSchema } from "../../schemas/port-capabilities.mjs";
 import { portCatalogueGenerator, readPortDescription } from "./port-capabilities.mjs";
 import { installerSpecimenGenerator, portArtifactsGenerator } from "./port-artifacts.mjs";
@@ -47,6 +43,7 @@ import { buildChatgptPresets, chatgptReadmeBlock, CHATGPT_SOURCE } from "./chatg
 import { releaseComparisonSchema, releaseCatalogueSchema, releaseMigrationSchema } from "../../schemas/release-comparison.mjs";
 import { telegramReadmeBlock, telegramCoverageBlock, telegramPublishingBlock } from "./telegram-port.mjs";
 import { readCloudConfig } from "../../ports/telegram/src/contract.mjs";
+import { collectAllowances, readUiVersion, renderPermanentDifferencesMarkdown } from "../tooling/parity-allowances-lib.mjs";
 
 const write = async (relative, content, { check, changed, files }) => {
   files.push(relative);
@@ -71,8 +68,6 @@ export const schemasGenerator = {
     const emit = async (name, schema) => write(`schemas/json/${name}.schema.json`, stableJson(z.toJSONSchema(schema, { unrepresentable: "any" })), { check, changed, files });
     await emit("theme", themeSchema(z));
     await emit("ui-contract", uiContractSchema(z));
-    await emit("form-definition", formSchema(z));
-    await emit("form-pattern", patternExportSchema(z));
     await emit("eligibility", eligibilitySchema(z));
     await emit("token-usage", usageSchema(z));
     await emit("port-mapping", portMappingSchema(z));
@@ -80,8 +75,6 @@ export const schemasGenerator = {
     await emit("port-catalogue", portCatalogueSchema(z));
     await emit("port-import-evidence", portImportEvidenceSchema(z));
     await emit("recipe-dependencies", recipeDependenciesSchema(z));
-    await emit("task-inputs", taskInputsSchema(z));
-    await emit("task-kit-request", kitRequestSchema(z));
     await emit("release-comparison", releaseComparisonSchema(z));
     await emit("release-catalogue", releaseCatalogueSchema(z));
     await emit("release-migration", releaseMigrationSchema(z));
@@ -351,16 +344,20 @@ export const readmeGenerator = {
     const coverage = context.coverage ?? (await coverageOf(components));
     const ports = context.ports ?? (await validatePorts());
     let readme = await readText("README.md");
-    readme = replaceMarkerBlock(readme, "ports", portsTable(ports).join("\n"));
-    readme = replaceMarkerBlock(readme, "downloads", downloadsTable(manifest, ports).join("\n"));
-    readme = replaceMarkerBlock(readme, "coverage", components.length ? coverageTable(components, coverage).join("\n") : "No components are specified yet.");
+    if (readme.includes("<!-- ports:start -->")) readme = replaceMarkerBlock(readme, "ports", portsTable(ports).join("\n"));
+    if (readme.includes("<!-- ports-list:start -->")) {
+      const list = ports.map((p) => `- [${p.displayName}](ports/${p.id}/README.md) — ${p.summary ?? p.id}`);
+      readme = replaceMarkerBlock(readme, "ports-list", list.join("\n"));
+    }
+    if (readme.includes("<!-- downloads:start -->")) readme = replaceMarkerBlock(readme, "downloads", downloadsTable(manifest, ports).join("\n"));
+    if (readme.includes("<!-- coverage:start -->")) readme = replaceMarkerBlock(readme, "coverage", components.length ? coverageTable(components, coverage).join("\n") : "No components are specified yet.");
     const resolved = profiles.get(defaultId);
     const keyRoles = ["color.surface.canvas", "color.surface.default", "color.surface.raised", "color.text.default", "color.text.bright", "color.text.prose", "color.text.muted", "color.text.subtle", "color.border.control", "color.border.default", "color.interaction.focus.ring", "color.interaction.selection.bg", "color.action.primary.bg", "color.status.danger.text", "color.status.warning.text", "color.status.success.text", "color.status.info.text"];
     const rows = keyRoles.map((path) => {
       const token = resolved.get(path);
       return `| \`${path}\` | \`${toCss(token.type, token.resolved)}\` | ${statusOf(token)}; ${eligibilityText(eligibilityOf(manifest.profiles.find((p) => p.id === defaultId), token, resolved))} | ${token.description ?? ""} |`;
     });
-    readme = replaceMarkerBlock(readme, "tokens", ["| Role | Value | Status | Use |", "| --- | --- | --- | --- |", ...rows].join("\n"));
+    if (readme.includes("<!-- tokens:start -->")) readme = replaceMarkerBlock(readme, "tokens", ["| Role | Value | Status | Use |", "| --- | --- | --- | --- |", ...rows].join("\n"));
     readme = replaceMarkerBlock(readme, "version", `Specification version **${manifest.version}** (${releaseOf(manifest.version).stability}; ${manifest.profiles.map((p) => `${p.id}: ${p.status}`).join(", ")}).\n\n${POLICY_TEXT}`);
     {
       const guide = "ports/chatgpt/README.md";
@@ -398,6 +395,24 @@ export const readmeGenerator = {
   },
 };
 
+export const parityPermanentDifferencesGenerator = {
+  name: "parity-permanent-differences",
+  async run({ check }) {
+    const changed = [];
+    const files = [];
+    const collected = await collectAllowances();
+    const errors = [...collected.schemaErrors, ...collected.commentOnlyErrors];
+    if (errors.length) {
+      throw new Error(`invalid parity allowances:\n  ${errors.join("\n  ")}`);
+    }
+    const version = readUiVersion();
+    const md = renderPermanentDifferencesMarkdown({ entries: collected.entries, version });
+    await write("exports/parity/permanent-differences.md", md, { check, changed, files });
+    const permanentCount = collected.entries.filter((e) => e.removalTrigger === "permanent").length;
+    return { files, changed, note: `${permanentCount} permanent` };
+  },
+};
+
 export const digestsGenerator = {
   name: "digests",
   async run({ manifest, check }) {
@@ -409,4 +424,4 @@ export const digestsGenerator = {
   },
 };
 
-export const GENERATORS = [schemasGenerator, tokensGenerator, portTokenDigestGenerator, contrastGenerator, componentsGenerator, patternGenerator, portArtifactsGenerator, usageGenerator, installerSpecimenGenerator, portCatalogueGenerator, recipeGenerator, docsGenerator, coverageGenerator, readmeGenerator, taskInputsGenerator, uiMetadataGenerator, uiSkillGenerator, digestsGenerator];
+export const GENERATORS = [schemasGenerator, tokensGenerator, portTokenDigestGenerator, contrastGenerator, componentsGenerator, portArtifactsGenerator, usageGenerator, installerSpecimenGenerator, portCatalogueGenerator, recipeGenerator, docsGenerator, coverageGenerator, readmeGenerator, uiMetadataGenerator, uiSkillGenerator, uiCliMetadataGenerator, parityPermanentDifferencesGenerator, digestsGenerator];

@@ -181,11 +181,33 @@ jobs:
       - name: Verify clean install outside the workspace
         run: node scripts/verify-clean-install.mjs
 
+  release-dry-run:
+    needs: [pack]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - *pnpm
+      - *node
+      - *store
+      - *cache
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v8
+        with:
+          name: ui-package-tarball
+          path: .cache/packages
+      - name: Dry-run release pack, digest, and notices verification
+        run: node scripts/ci/release-dry-run.mjs --dry-run
+
   ui-browser:
     needs: [check]
     runs-on: ubuntu-24.04
     container:
-      image: &visual-image mcr.microsoft.com/playwright:v1.65.2-noble@sha256:3f936b2fe433744e8e63bb238a2659b9eb1fdd201d7aa65e4c43f2a84726f97c
+      image: &visual-image mcr.microsoft.com/playwright:v1.66.0-noble@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe
     env:
       VISUAL_RUNNER_IMAGE: *visual-image
     timeout-minutes: 15
@@ -202,6 +224,14 @@ jobs:
           system-deps: "false"
       - name: Run @j3w1/ui Vue axe and Playwright browser checks
         run: pnpm run test:browser:ui
+      # #475: keep the failure traces, screenshots and attachments of the @j3w1/ui browser checks.
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: ui-browser-failures-${{ github.run_id }}-${{ github.run_attempt }}
+          path: test-results/ui/
+          retention-days: 14
+          if-no-files-found: ignore
       - name: Run site-independent Windows port browser checks
         run: pnpm run test:browser:ports
 
@@ -346,7 +376,7 @@ jobs:
 
   release-gate:
     name: ${{ github.event_name == 'pull_request' && 'release-gate' || 'release-gate (non-PR)' }}
-    needs: [select, check, pack, clean-install-proof, ui-browser, linux-core, linux-exports, linux-ports, linux-host, linux-orca, linux-windows, linux-windows-port, windows-port, windows-lockscreen, windows-install, windows-native]
+    needs: [select, check, pack, clean-install-proof, release-dry-run, ui-browser, linux-core, linux-exports, linux-ports, linux-host, linux-orca, linux-windows, linux-windows-port, windows-port, windows-lockscreen, windows-install, windows-native]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -360,31 +390,64 @@ jobs:
           NEEDS: ${{ toJSON(needs) }}
         run: node scripts/ci/select.mjs --gate
 
-  # Release creation and tarball upload run ONLY on v* tag pushes after proof passes.
+  # Release publication (npm trusted publishing + GitHub release) runs ONLY on v* tag pushes after proof passes.
   release:
     needs: [pack, clean-install-proof, release-gate]
     if: ${{ !cancelled() && github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && needs.clean-install-proof.result == 'success' && needs.release-gate.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    environment: npm
     permissions:
       contents: write
+      id-token: write
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24.22.3"
+          registry-url: "https://registry.npmjs.org"
       - uses: actions/download-artifact@v8
         with:
           name: ui-package-tarball
           path: .cache/packages
-      - name: Create GitHub release and upload verified package tarball
+      - name: Verify single pack, digest, notices, version alignment, and main reachability
+        run: node scripts/ci/release-dry-run.mjs --tag "${GITHUB_REF_NAME}" ${{ vars.NPM_PUBLISH_DRY_RUN == 'true' && '--dry-run' || '' }}
+      - name: Publish verified tarball to npm (trusted publishing / provenance, idempotent on retry)
+        if: ${{ vars.NPM_PUBLISH_DRY_RUN != 'true' }}
+        env:
+          # Empty for OIDC trusted publishing; temporarily set in the npm environment only for the initial 5.0.0 bootstrap publish.
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_BOOTSTRAP_TOKEN }}
+        run: |
+          state=$(node scripts/ci/release-dry-run.mjs --check-npm-state)
+          if [ "$state" = "matched" ]; then
+            echo "Package version already published on npm with matching integrity; skipping npm publish."
+            exit 0
+          fi
+          tarball=$(node -e 'const r = JSON.parse(require("node:fs").readFileSync(".cache/packages/release.json", "utf8")); console.log(".cache/packages/" + r.file);')
+          dist_tag=$(node -e 'const r = JSON.parse(require("node:fs").readFileSync(".cache/packages/release.json", "utf8")); console.log(r.version.includes("-") ? "next" : "");')
+          if [ -n "$dist_tag" ]; then
+            npm publish "$tarball" --provenance --access public --tag "$dist_tag"
+          else
+            npm publish "$tarball" --provenance --access public
+          fi
+      - name: Create GitHub release and upload the exact same tarball (idempotent on retry)
+        if: ${{ vars.NPM_PUBLISH_DRY_RUN != 'true' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "${GITHUB_REF_NAME}" \
-            .cache/packages/*.tgz \
-            .cache/packages/release.json \
-            --verify-tag \
-            --generate-notes
+          tarball=$(node -e 'const r = JSON.parse(require("node:fs").readFileSync(".cache/packages/release.json", "utf8")); console.log(".cache/packages/" + r.file);')
+          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
+            node scripts/ci/release-dry-run.mjs --sync-github-release --tag "${GITHUB_REF_NAME}"
+          else
+            gh release create "${GITHUB_REF_NAME}" \
+              "$tarball" \
+              .cache/packages/release.json \
+              --verify-tag \
+              --generate-notes
+          fi
 
   # Owner opt-in only. Telegram artifacts can change without a Pages deployment.
   # The decision runs in a job without an environment, so a refusal or a no-op

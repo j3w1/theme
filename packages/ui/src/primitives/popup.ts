@@ -1,5 +1,5 @@
 import { onMounted, shallowRef, watch, type Ref } from "vue";
-import { useOverlay } from "./interaction";
+import { returnFocus, useOverlay } from "./interaction";
 
 /*
  * The anchored popup: the placement shared by J3Popover and, later, the pickers and J3HoverCard.
@@ -16,7 +16,16 @@ import { useOverlay } from "./interaction";
  * - either way the panel aligns to the anchor's left edge, shifts to stay 6 px inside the visible
  *   viewport, is at least as wide as the anchor and at most 320 px (less those margins), flips above
  *   when below is too short and above has more room, and is never taller than the room on its side;
- * - on a coarse pointer it is a bottom sheet instead (data-sheet), with no join.
+ * - on a coarse pointer it is a bottom sheet instead (data-sheet), with no join. Its dim is a scrim: a transparent
+ *   popover child of the panel marked data-j3-scrim, shown just before it, so in the top layer it lies under the
+ *   panel and over the whole page. A press on the dim lands on the scrim, not the page: for the scrim's whole life,
+ *   the leave fade included, its pointerdown is prevented (so focus stays put) and its pointerdown, touchstart,
+ *   click and dblclick go no further. A press that began on the scrim stays its own after the scrim has left the page
+ *   with the panel: its pointerup, click and dblclick, which would land on whatever is then under the finger, are
+ *   stopped too (hold).
+ *   Only a tap closes the sheet: the scrim's own click, while open, closes it (so a slow tap ends on it too) and
+ *   returns focus to the anchor. A drag, a cancelled touch or a long press that ends without a click leaves it open,
+ *   and a drag may scroll the page.
  *
  * It follows scroll (inside open shadow roots too), resize, the visual viewport and size changes of the panel and the
  * anchor. While anchored, not as a sheet, it calls close when the anchor leaves the screen or when the browser's
@@ -98,6 +107,66 @@ export function popupFocus(panel: HTMLElement) {
   (coarse() && target.matches("input") ? panel : target).focus({ preventScroll: true });
 }
 
+/**
+ * Keeps a press that began on the scrim from reaching anything once the scrim has left the page: the panel goes at the
+ * end of its leave fade, and a finger still down then would give its pointerup and click to whatever is under it. One
+ * capture listener on the document, which every composed event passes before any shadow root, stops that pointer's
+ * pointerup, click and, once that click has come, the dblclick a double tap ends with, while the scrim is gone. Other
+ * pointers' events carry their own pointerId and pass, so a second finger or a mouse used meanwhile is not touched,
+ * and its press does not end the guard: a second finger landing as this one lifts comes before this one's click. The
+ * guard goes in the task after the click (the dblclick comes in the same task), with this pointer's pointercancel or
+ * next press, or a second after its pointerup, so it never eats an unrelated click. Events a script makes are not
+ * the finger's and pass.
+ */
+function hold(scrim: HTMLElement, id: number) {
+  const doc = scrim.ownerDocument;
+  const types = ["pointerdown", "pointerup", "pointercancel", "click", "dblclick"];
+  let up = false;
+  let clicked = false;
+  // Once another pointer has gone down after this one lifted, an event with no pointerId (an older browser's click)
+  // may be that pointer's, so it passes.
+  let other = false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const release = () => {
+    clearTimeout(timer);
+    for (const type of types) doc.removeEventListener(type, guard, true);
+  };
+  function guard(event: Event) {
+    if (!event.isTrusted) return;
+    const pointer = (event as PointerEvent).pointerId;
+    if (event.type === "pointerdown") {
+      if (pointer === id) release();
+      else if (up) other = true;
+      return;
+    }
+    // A dblclick has no pointerId: it is this press's only right after this press's click.
+    if (event.type === "dblclick" ? !clicked : pointer === undefined ? other : pointer !== id) return;
+    if (!scrim.isConnected) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+    if (event.type === "pointercancel") release();
+    else if (event.type === "click") {
+      clicked = true;
+      clearTimeout(timer);
+      timer = setTimeout(release);
+    } else if (event.type === "pointerup" && !up) {
+      up = true;
+      timer = setTimeout(release, 1000);
+    }
+  }
+  for (const type of types) doc.addEventListener(type, guard, true);
+}
+
+// The scrim takes every press for its whole life, so a tap during the leave fade, or the second of a double tap,
+// reaches nothing. These are shared, so attaching them again on another opening adds nothing.
+const swallow = (event: Event) => {
+  event.preventDefault();
+  event.stopPropagation();
+  hold(event.currentTarget as HTMLElement, (event as PointerEvent).pointerId);
+};
+const stop = (event: Event) => event.stopPropagation();
+
 function visible(): PopupView {
   const visual = window.visualViewport;
   const root = document.documentElement;
@@ -130,7 +199,7 @@ function shadowRootsOf(node: Element | null): ShadowRoot[] {
   return [...roots];
 }
 
-export function usePopup(open: Readonly<Ref<boolean>>, trigger: Target, panel: Target, close: () => void, focus = true) {
+export function usePopup(open: Readonly<Ref<boolean>>, trigger: Target, panel: Target, close: () => void, focus = true, anchorOverride?: Target) {
   const anchor = shallowRef<HTMLElement | null>(null);
   const id = useOverlay(open, trigger, panel, close, anchor);
   let framed = false;
@@ -190,6 +259,11 @@ export function usePopup(open: Readonly<Ref<boolean>>, trigger: Target, panel: T
     if (place.joined) {
       if (joined !== head) unjoin();
       head.dataset.j3Join = place.side;
+      // A composite frame can keep its own seam. Only paint the overhangs on its panel.
+      if (head.matches(".j3-multiselect-trigger")) {
+        el.style.setProperty("--_j3-over-left", Math.max(0, r.left - place.left) + "px");
+        el.style.setProperty("--_j3-over-right", Math.max(0, place.left + box.width - r.right) + "px");
+      }
       joined = head;
     } else unjoin();
   }
@@ -197,9 +271,12 @@ export function usePopup(open: Readonly<Ref<boolean>>, trigger: Target, panel: T
   onMounted(() => watch([open, panel], ([shown, el], _, cleanup) => {
     if (!shown || !el) return;
     ended = false;
-    const head = headOf(trigger.value);
+    const head = anchorOverride?.value ?? headOf(trigger.value);
     anchor.value = head;
     framed = isFramedTrigger(head);
+    // Shown first, so the panel lies above it. Its events pass through the panel, so useOverlay counts them inside.
+    const scrim = el.querySelector<HTMLElement>(":scope > [data-j3-scrim]");
+    scrim?.showPopover?.();
     el.showPopover?.();
     position();
     const sources = [window, window.visualViewport].filter(Boolean) as EventTarget[];
@@ -222,8 +299,19 @@ export function usePopup(open: Readonly<Ref<boolean>>, trigger: Target, panel: T
       visibility.unobserve(head);
       visibility.observe(head);
     };
+    // These stay with the scrim until it leaves the page; only the close goes when the popup closes.
+    scrim?.addEventListener("pointerdown", swallow);
+    scrim?.addEventListener("touchstart", stop, { passive: true });
+    scrim?.addEventListener("click", stop);
+    scrim?.addEventListener("dblclick", stop);
+    const dismiss = () => {
+      end();
+      returnFocus(head);
+    };
+    scrim?.addEventListener("click", dismiss);
     if (focus && open.value) popupFocus(el);
     cleanup(() => {
+      scrim?.removeEventListener("click", dismiss);
       unjoin();
       observer?.disconnect();
       visibility?.disconnect();

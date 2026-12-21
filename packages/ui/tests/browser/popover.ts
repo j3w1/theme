@@ -78,6 +78,14 @@ createApp(() => [
       default: () => [h("a", { href: "#carton", id: "linked-first" }, "Carton"), h("button", { type: "button", id: "linked-button" }, "Ship")],
     }),
     h(J3Popover, { id: "muted", label: "Muted", disabled: true }, { default: () => h("p", "Never opens") }),
+    // A trigger with a checkbox first and its toggle second: the checkbox is the anchor focus returns to.
+    h(J3Popover, { id: "checked", label: "Checked" }, {
+      trigger: ({ toggle, open }: { toggle: () => void; open: boolean }) => h("span", { style: "display: inline-flex; gap: 4px" }, [
+        h("input", { type: "checkbox", id: "checked-box", "aria-label": "Select carton" }),
+        h(J3Button, { id: "checked-toggle", "aria-expanded": String(open), onClick: toggle }, () => "Options"),
+      ]),
+      default: ({ close }: { close: () => void }) => h(J3Button, { id: "checked-done", onClick: close }, () => "Done"),
+    }),
   ]),
   // A popover inside a scrolling box closes once its trigger scrolls out of the box.
   h("div", { id: "box", style: "height: 120px; width: 260px; overflow: auto; margin: 0 0 40px; border: 1px solid" }, [
