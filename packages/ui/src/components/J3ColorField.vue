@@ -326,7 +326,7 @@ function syncNativeValidity(): void {
       outer.setCustomValidity("");
     }
   }
-  syncHiddenGuard(optionalClearedGuard.value);
+  syncHiddenGuard(false);
   const swValidity = swatchesValidityInput.value;
   if (swValidity) {
     if (isDisabled.value || props.readonly) {
@@ -462,6 +462,7 @@ function flushPendingReset(options?: { preserveOuterValue?: boolean }): boolean 
     emit("update:modelValue", initialModel);
   }
   syncNativeValidity();
+  bindResetTargets();
   return true;
 }
 
@@ -505,14 +506,15 @@ function onFormResetCapture(event: Event): void {
     }
     if (hidden && hidden.value !== committedFormValue.value) hidden.value = committedFormValue.value;
     syncNativeValidity();
+    bindResetTargets();
     return;
   }
   syncDefaultValues();
+  const liveRoot = rootEl.value?.getRootNode() ?? null;
   const syncTarget = isControlled() ? boundModel.value : initialModel;
   let temporarilyClearedRequired = false;
   let deferClearRequiredToBubble = false;
   if (outer && hidden && !isRequired.value && outer.required && (syncTarget ?? "") === "") {
-    syncHiddenGuard(true);
     const engineAlreadyReset = hidden.value === "" && committedFormValue.value !== "";
     if (engineAlreadyReset) {
       // Some DOM engines (e.g. happy-dom) clear input values before dispatching the reset event;
@@ -520,9 +522,11 @@ function onFormResetCapture(event: Event): void {
       // requestSubmit() stays natively blocked and accepted resets still clear outer.required.
       deferClearRequiredToBubble = true;
     } else {
-      // Spec-compliant browsers reset hidden.value after reset dispatch completes; delegating to
-      // the resettable hidden control keeps mid-dispatch and cancelled submits natively blocked
-      // while accepted reset atomically clears both FormData and patternMismatch.
+      // Spec-compliant browsers reset hidden.value after reset dispatch completes; delegate to
+      // the resettable hidden control ONLY during this empty-target reset so mid-dispatch and
+      // cancelled submits stay natively blocked while accepted reset atomically clears both
+      // FormData and patternMismatch.
+      syncHiddenGuard(true);
       outer.required = false;
       temporarilyClearedRequired = true;
     }
@@ -550,10 +554,20 @@ function onFormResetCapture(event: Event): void {
       flushPendingReset();
       return;
     }
-    if (ev.currentTarget === resetRoot) {
-      const win = rootEl.value?.ownerDocument?.defaultView ?? null;
-      const targetForm = ev.target instanceof HTMLFormElement ? ev.target : null;
-      if (win && resetRoot === rootEl.value?.ownerDocument && targetForm?.isConnected !== false) {
+    const currentRoot = rootEl.value?.getRootNode() ?? null;
+    const doc = rootEl.value?.ownerDocument ?? null;
+    const targetForm = ev.target instanceof HTMLFormElement ? ev.target : null;
+    const willReachRoot = currentRoot !== null && currentRoot !== form && !ev.cancelBubble;
+    if (ev.currentTarget === form) {
+      if (!willReachRoot) {
+        clearDeferredRequired();
+      }
+      return;
+    }
+    if (ev.currentTarget === liveRoot) {
+      const win = doc?.defaultView ?? null;
+      const willReachWin = Boolean(win && currentRoot === doc && targetForm?.isConnected !== false && !ev.cancelBubble);
+      if (willReachWin && win) {
         const onWinBubble = (winEv: Event) => {
           if (pendingReset?.event !== winEv) return;
           if (winEv.defaultPrevented) {
@@ -571,9 +585,9 @@ function onFormResetCapture(event: Event): void {
   };
   form.addEventListener("reset", onTailCancelCheck, { once: true });
   bubbleCleanups.push(() => form.removeEventListener("reset", onTailCancelCheck));
-  if (resetRoot && resetRoot !== form) {
-    resetRoot.addEventListener("reset", onTailCancelCheck, { once: true });
-    bubbleCleanups.push(() => resetRoot?.removeEventListener("reset", onTailCancelCheck));
+  if (liveRoot && liveRoot !== form) {
+    liveRoot.addEventListener("reset", onTailCancelCheck, { once: true });
+    bubbleCleanups.push(() => liveRoot.removeEventListener("reset", onTailCancelCheck));
   }
   if (!resetMicrotaskQueued) {
     resetMicrotaskQueued = true;
@@ -744,7 +758,7 @@ function onOuterInputCapture(event: Event): void {
   }
   const clearedGuardNow = !props.swatchesOnly && !isRequired.value && !composingNow && hasValidModel.value && target.value === "";
   target.required = isRequired.value || clearedGuardNow;
-  syncHiddenGuard(clearedGuardNow);
+  syncHiddenGuard(false);
 }
 
 function onOuterCompositionStart(event: CompositionEvent): void {
@@ -1182,9 +1196,8 @@ defineExpose<J3ColorFieldMethods>({ focus });
         aria-hidden="true"
         :name="formName"
         :form="formAttr"
-        :readonly="readonly || !optionalClearedGuard"
+        readonly
         :disabled="isDisabled"
-        :pattern="optionalClearedGuard ? '$^' : undefined"
         :value="committedFormValue"
         @focus="focus"
       />

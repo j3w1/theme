@@ -1325,10 +1325,108 @@ it("J3ColorField: syncs optional cleared validity in capture before caller onInp
     expect(formSubmits).toEqual([""]);
     await nextTick();
     expect((unsetOptInput.element as HTMLInputElement).required).toBe(false);
+
+    // a4.3: Accepted reset with form stopPropagation() also clears outer.required synchronously
+    await unsetOptInput.setValue("#f73f35");
+    await nextTick();
+    await unsetOptInput.setValue("");
+    await nextTick();
+    windowCaptureSubmits.length = 0;
+    formSubmits.length = 0;
+    const stopOnlyForm = (ev: Event) => ev.stopPropagation();
+    unsetOptForm.addEventListener("reset", stopOnlyForm);
+    unsetOptForm.reset();
+    unsetOptForm.removeEventListener("reset", stopOnlyForm);
+    expect((unsetOptInput.element as HTMLInputElement).required).toBe(false);
+    expect(unsetOptForm.checkValidity()).toBe(true);
+    unsetOptForm.requestSubmit();
+    expect(windowCaptureSubmits).toEqual([""]);
+    expect(formSubmits).toEqual([""]);
+    await nextTick();
   } finally {
     window.removeEventListener("reset", winCancel);
     window.removeEventListener("submit", onWindowCaptureSubmit, true);
     unsetOptWrapper.unmount();
+  }
+
+  // a4.1: Cleared controlled optional field with valid modelValue passes synchronous checkValidity() and requestSubmit() on accepted reset
+  const ctrlOptSubmits: string[] = [];
+  const CtrlOptHost = defineComponent(() => () =>
+    h(
+      "form",
+      {
+        onSubmit: (ev: Event) => {
+          ev.preventDefault();
+          ctrlOptSubmits.push(String(new FormData(ev.currentTarget as HTMLFormElement).get("ctrlopt") ?? ""));
+        },
+      },
+      [
+        h(J3ColorField, {
+          label: "Controlled optional",
+          name: "ctrlopt",
+          modelValue: "#f73f35",
+        }),
+      ],
+    ),
+  );
+  const ctrlOptWrapper = mount(CtrlOptHost, { attachTo: document.body });
+  try {
+    const ctrlOptForm = ctrlOptWrapper.get("form").element as HTMLFormElement;
+    const ctrlOptInput = ctrlOptWrapper.get(".j3-text-field-input");
+    await ctrlOptInput.setValue("");
+    await nextTick();
+    expect(ctrlOptForm.checkValidity()).toBe(false);
+    ctrlOptForm.reset();
+    expect(ctrlOptForm.checkValidity()).toBe(true);
+    ctrlOptForm.requestSubmit();
+    expect(ctrlOptSubmits).toEqual(["#f73f35"]);
+  } finally {
+    ctrlOptWrapper.unmount();
+  }
+
+  // a4.2: Dynamic attach (mounted detached -> appended to document) and dynamic detach (mounted attached -> removed) both handle reset accurately
+  const dynAttachSubmits: string[] = [];
+  const detachedContainer = document.createElement("div");
+  const DynAttachHost = defineComponent(() => () =>
+    h(
+      "form",
+      {
+        onSubmit: (ev: Event) => {
+          ev.preventDefault();
+          dynAttachSubmits.push(String(new FormData(ev.currentTarget as HTMLFormElement).get("dynatt") ?? ""));
+        },
+      },
+      [h(J3ColorField, { label: "Dynamic attach", name: "dynatt" })],
+    ),
+  );
+  const dynAttachWrapper = mount(DynAttachHost, { attachTo: detachedContainer });
+  try {
+    const dynForm = dynAttachWrapper.get("form").element as HTMLFormElement;
+    const dynInput = dynAttachWrapper.get(".j3-text-field-input");
+    await dynInput.setValue("#f73f35");
+    await nextTick();
+    await dynInput.setValue("");
+    await nextTick();
+    // Attach without any reactive prop update, then cancel reset at window bubble -> must stay blocked
+    document.body.appendChild(detachedContainer);
+    window.addEventListener("reset", winCancel);
+    dynForm.reset();
+    window.removeEventListener("reset", winCancel);
+    expect((dynInput.element as HTMLInputElement).required).toBe(true);
+    expect(dynForm.checkValidity()).toBe(false);
+    dynForm.requestSubmit();
+    expect(dynAttachSubmits).toEqual([]);
+    // Now detach without any reactive prop update, then accept reset -> must become valid synchronously
+    detachedContainer.remove();
+    dynForm.reset();
+    expect((dynInput.element as HTMLInputElement).required).toBe(false);
+    expect(dynForm.checkValidity()).toBe(true);
+    dynForm.requestSubmit();
+    expect(dynAttachSubmits).toEqual([""]);
+  } finally {
+    window.removeEventListener("reset", winCancel);
+    dynAttachWrapper.unmount();
+    detachedContainer.remove();
   }
 });
 
@@ -1400,6 +1498,23 @@ it("J3ColorField: settles cancelled-then-accepted reset on first nextTick even w
     expect(postResetColour.value).toBe("#82d9a0");
     expect(postInput.value).toBe("#82d9a0");
     expect(new FormData(postForm).get("post")).toBe("#82d9a0");
+    // Accepted reset followed synchronously by typing (both new and identical prior value) or compositionend preserves the incoming edit (a4.4)
+    postForm.reset();
+    postInput.value = "#82d9a0";
+    postInput.dispatchEvent(new Event("input", { bubbles: true }));
+    expect(postInput.value).toBe("#82d9a0");
+    await nextTick();
+    expect(postResetColour.value).toBe("#82d9a0");
+    expect(postInput.value).toBe("#82d9a0");
+    expect(new FormData(postForm).get("post")).toBe("#82d9a0");
+
+    postForm.reset();
+    postInput.value = "#82b4ff";
+    postInput.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true, data: "#82b4ff" }));
+    expect(postInput.value).toBe("#82b4ff");
+    await nextTick();
+    expect(postResetColour.value).toBe("#82b4ff");
+    expect(new FormData(postForm).get("post")).toBe("#82b4ff");
   } finally {
     window.removeEventListener("reset", winCancel);
     postWrapper.unmount();
