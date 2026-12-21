@@ -150,6 +150,16 @@ const callerAriaLabel = computed(() =>
   typeof rawAttrs["aria-label"] === "string" && rawAttrs["aria-label"] ? rawAttrs["aria-label"] : undefined,
 );
 
+function resetUnsetState(): void {
+  draft.value = "";
+  lastValid.value = "#000000";
+  hasValidModel.value = false;
+  hue.value = 0;
+  sat.value = 0;
+  val.value = 0;
+  alpha.value = 100;
+}
+
 function syncFromHex(raw: string): void {
   draft.value = raw;
   if (!isValidHexColor(raw)) {
@@ -184,8 +194,12 @@ watch(
     pendingHsva = null;
     const incoming = next ?? "";
     if (!isValidHexColor(incoming)) {
-      draft.value = incoming;
-      hasValidModel.value = false;
+      if (incoming === "") {
+        resetUnsetState();
+      } else {
+        draft.value = incoming;
+        hasValidModel.value = false;
+      }
       return;
     }
     if (draft.value !== incoming || lastValid.value !== incoming.toLowerCase() || !hasValidModel.value) {
@@ -246,9 +260,9 @@ const isDraftValid = computed(() => isValidHexColor(draft.value));
 const isComposing = computed(() => outerComposing.value || popoverComposing.value);
 const effectiveError = computed(() => {
   if (isComposing.value) return props.error;
+  if (draft.value === "" && !hasValidModel.value && !isRequired.value) return props.error;
   return isDraftValid.value ? props.error : INVALID_HEX_MESSAGE;
 });
-const committedFormValue = computed(() => (hasValidModel.value ? lastValid.value : ""));
 
 const validColors = computed(() => (props.colors ?? DEFAULT_COLOR_SWATCHES).filter(isValidHexColor));
 const checkedIndex = computed(() => {
@@ -259,6 +273,12 @@ const checkedIndex = computed(() => {
     const lower = swatch.toLowerCase();
     return lastValid.value.length >= lower.length && lastValid.value.slice(0, lower.length) === lower;
   });
+});
+const committedFormValue = computed(() => {
+  if (props.swatchesOnly) {
+    return checkedIndex.value >= 0 ? validColors.value[checkedIndex.value].toLowerCase() : "";
+  }
+  return hasValidModel.value ? lastValid.value : "";
 });
 const previewDark = computed(() => relativeLuminance(lastValid.value) < 0.1);
 const swatchesAriaLabel = computed(() => `${props.label || "Colour"} swatches`);
@@ -305,19 +325,27 @@ function owningForm(): HTMLFormElement | null {
 }
 
 let resetRoot: Node | null = null;
+function applyResetState(target: string | undefined): void {
+  if (target === undefined || target === "") {
+    resetUnsetState();
+  } else {
+    syncFromHex(target);
+  }
+}
+
 function onFormReset(event: Event): void {
   const form = owningForm();
-  if (!form || event.target !== form || isLocked.value) return;
+  if (event.defaultPrevented || !form || event.target !== form) return;
   if (!isControlled()) {
     model.value = initialModel;
-    syncFromHex(initialModel ?? "");
+    applyResetState(initialModel);
   } else {
     const seq = ++pendingHexSeq;
-    draft.value = initialModel ?? "";
+    applyResetState(initialModel);
     emit("update:modelValue", initialModel);
     void nextTick(() => {
       if (pendingHexSeq === seq && boundModel.value !== initialModel) {
-        syncFromHex(boundModel.value ?? "");
+        applyResetState(boundModel.value);
       }
       syncNativeValidity();
     });
@@ -330,7 +358,7 @@ onMounted(() => {
   const root = rootEl.value?.getRootNode() ?? null;
   if (root) {
     resetRoot = root;
-    root.addEventListener("reset", onFormReset, true);
+    root.addEventListener("reset", onFormReset, false);
   }
 });
 
@@ -652,18 +680,13 @@ function onSvKeydown(event: KeyboardEvent): void {
 onBeforeUnmount(() => {
   endSvDrag?.("lost");
   if (resetRoot) {
-    resetRoot.removeEventListener("reset", onFormReset, true);
+    resetRoot.removeEventListener("reset", onFormReset, false);
     resetRoot = null;
   }
 });
 
 function focusSwatches(): void {
   tilesEl.value?.querySelector<HTMLButtonElement>('button.j3-color-field-swatch[tabindex="0"]')?.focus();
-}
-
-function onSwatchesInvalid(): void {
-  focusSwatches();
-  void nextTick(focusSwatches);
 }
 
 function focus(): void {
@@ -863,7 +886,6 @@ defineExpose<J3ColorFieldMethods>({ focus });
         :required="isRequired"
         :value="committedFormValue"
         @focus="focusSwatches"
-        @invalid="onSwatchesInvalid"
       />
     </div>
 

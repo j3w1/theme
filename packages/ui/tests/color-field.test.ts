@@ -693,12 +693,29 @@ it("J3ColorField: native form submission and constraint validation work for norm
   const swRadios = swWrapper.findAll('[role="radio"]');
   expect(swRadios.every((r) => r.attributes("aria-checked") === "false")).toBe(true);
   expect(swRadios[0].attributes("tabindex")).toBe("0");
+  // Passive checkValidity() must NOT steal focus from another control (a4.1)
+  const unrelated = document.body.appendChild(document.createElement("input"));
+  unrelated.focus();
   expect(swForm.checkValidity()).toBe(false);
+  expect(document.activeElement).toBe(unrelated);
   expect(new FormData(swForm).get("brand")).toBe("");
-  // Invalid validation routes focus to the visible swatch radio rather than the hidden validator input
-  swForm.reportValidity();
+  // When the browser focuses the validator input (e.g. reportValidity/requestSubmit), focus redirects to the visible swatch radio
+  (swWrapper.get(".j3-color-field-validity").element as HTMLInputElement).focus();
   await nextTick();
   expect(document.activeElement).toBe(swRadios[0].element);
+  unrelated.remove();
+
+  // Out-of-palette value in required swatchesOnly mode keeps all radios unchecked and invalid (a4.4)
+  const outOfPalette = mount(
+    defineComponent(() => () =>
+      h("form", null, [h(J3ColorField, { label: "Brand", name: "oop", swatchesOnly: true, required: true, modelValue: "#123456" })]),
+    ),
+    { attachTo: document.body },
+  );
+  const oopForm = outOfPalette.get("form").element as HTMLFormElement;
+  expect(outOfPalette.findAll('[role="radio"]').every((r) => r.attributes("aria-checked") === "false")).toBe(true);
+  expect(oopForm.checkValidity()).toBe(false);
+  expect(new FormData(oopForm).get("oop")).toBe("");
 
   await swRadios[2].trigger("click");
   await nextTick();
@@ -706,6 +723,16 @@ it("J3ColorField: native form submission and constraint validation work for norm
   expect(swRadios[2].attributes("aria-checked")).toBe("true");
   expect(swForm.checkValidity()).toBe(true);
   expect(new FormData(swForm).get("brand")).toBe("#82d9a0");
+
+  // Untouched optional unset field does not display format alert on mount and is natively valid (a4.5)
+  const untouchedOpt = mount(
+    defineComponent(() => () =>
+      h("form", null, [h(J3ColorField, { label: "Optional unset", name: "opt-unset" })]),
+    ),
+    { attachTo: document.body },
+  );
+  expect(untouchedOpt.find('[role="alert"]').exists()).toBe(false);
+  expect((untouchedOpt.get("form").element as HTMLFormElement).checkValidity()).toBe(true);
 
   // Named optional field initially set to #f73f35: clearing text blocks submit so FormData never silently submits stale #f73f35
   const optColour = ref<string | undefined>("#f73f35");
@@ -750,30 +777,79 @@ it("J3ColorField: native form submission and constraint validation work for norm
   expect(new FormData(rejectForm).get("locked")).toBe("#f73f35");
   expect(rejectForm.checkValidity()).toBe(true);
 
-  // Native form reset restores initial modelValue across visible input and hidden FormData
+  // Native form reset respects event.preventDefault() (a4.2), restores initial unset/disabled state when accepted (a4.3)
   const resetColour = ref<string | undefined>("#f73f35");
+  const preventReset = ref(true);
+  const resetDisabled = ref(false);
   const ResetHost = defineComponent(() => () =>
-    h("form", null, [
-      h(J3ColorField, {
-        label: "Resettable accent",
-        name: "resettable",
-        modelValue: resetColour.value,
-        "onUpdate:modelValue": (next: string | undefined) => {
-          resetColour.value = next;
+    h(
+      "form",
+      {
+        onReset: (ev: Event) => {
+          if (preventReset.value) ev.preventDefault();
         },
-      }),
-    ]),
+      },
+      [
+        h(J3ColorField, {
+          label: "Resettable accent",
+          name: "resettable",
+          disabled: resetDisabled.value,
+          modelValue: resetColour.value,
+          "onUpdate:modelValue": (next: string | undefined) => {
+            resetColour.value = next;
+          },
+        }),
+      ],
+    ),
   );
   const resetWrapper = mount(ResetHost, { attachTo: document.body });
   const resetForm = resetWrapper.get("form").element as HTMLFormElement;
   await resetWrapper.get(".j3-text-field-input").setValue("#82d9a0");
   await nextTick();
   expect(resetColour.value).toBe("#82d9a0");
+
+  // Cancelled reset leaves model, visible value, and FormData intact
   resetForm.reset();
+  await nextTick();
+  expect(resetColour.value).toBe("#82d9a0");
+  expect((resetWrapper.get(".j3-text-field-input").element as HTMLInputElement).value).toBe("#82d9a0");
+  expect(new FormData(resetForm).get("resettable")).toBe("#82d9a0");
+
+  // Accepted reset (even while disabled) restores initial value
+  preventReset.value = false;
+  resetDisabled.value = true;
+  await nextTick();
+  resetForm.reset();
+  await nextTick();
+  resetDisabled.value = false;
   await nextTick();
   expect(resetColour.value).toBe("#f73f35");
   expect((resetWrapper.get(".j3-text-field-input").element as HTMLInputElement).value).toBe("#f73f35");
   expect(new FormData(resetForm).get("resettable")).toBe("#f73f35");
+
+  // Accepted reset on an initially unset optional field also restores #000000 preview fallback
+  const unsetResetColour = ref<string | undefined>(undefined);
+  const UnsetResetHost = defineComponent(() => () =>
+    h("form", null, [
+      h(J3ColorField, {
+        label: "Optional reset",
+        name: "opt-reset",
+        modelValue: unsetResetColour.value,
+        "onUpdate:modelValue": (next: string | undefined) => {
+          unsetResetColour.value = next;
+        },
+      }),
+    ]),
+  );
+  const unsetResetWrapper = mount(UnsetResetHost, { attachTo: document.body });
+  await unsetResetWrapper.get(".j3-text-field-input").setValue("#82d9a0");
+  await nextTick();
+  expect(unsetResetColour.value).toBe("#82d9a0");
+  (unsetResetWrapper.get("form").element as HTMLFormElement).reset();
+  await nextTick();
+  expect(unsetResetColour.value).toBeUndefined();
+  expect((unsetResetWrapper.get(".j3-text-field-input").element as HTMLInputElement).value).toBe("");
+  expect(unsetResetWrapper.get(".j3-color-field-preview").attributes("style")).toMatch(/#000000|rgb\(0,\s*0,\s*0\)/i);
 });
 
 it("J3ColorField: exact RGBA swatch matching distinguishes alpha variants and preserves caller radiogroup label", async () => {
