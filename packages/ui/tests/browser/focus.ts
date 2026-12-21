@@ -52,7 +52,7 @@ import { J3PlatformMark } from "../../src/index";
 import { J3BarcodeLabel } from "../../src/index";
 // C6 components: one import statement each (C5/C6 coordinator).
 import { J3Code, J3CodeEditor, J3Diagnostics, J3DiffView, J3EditorSearch, J3JsonViewer, J3LogViewer, J3Terminal } from "../../src/index";
-import { J3ExampleFrame } from "../../src/docs";
+import { J3DocsSearch, J3ExampleFrame, J3PageActions, J3VersionSwitch } from "../../src/docs";
 // C4 components: one import statement each (C4 coordinator).
 import { J3MessageBubble, J3MessageList } from "../../src/index";
 
@@ -372,6 +372,22 @@ createApp(() => [
     code: '<J3Status state="ok" label="Delivered" />',
     playground: "playground-j3status",
   }, () => h(J3Status, { state: "ok", label: "Delivered" }))),
+  box("J3DocsSearch", h(J3DocsSearch, {
+    title: "Search docs",
+    items: [{ label: "Tokens", group: "Foundations" }],
+  })),
+  box("J3VersionSwitch", h(J3VersionSwitch, {
+    label: "5.0.0",
+    options: [
+      { id: "current", label: "5.0 · current", checked: true },
+      { id: "previous", label: "4.0 · archive" },
+    ],
+  })),
+  box("J3PageActions", h(J3PageActions, {
+    text: "# Welcome",
+    editHref: "#focus-page-edit",
+    playground: "playground-j3status",
+  })),
   // C4 components (C4 coordinator).
   box("J3MessageBubble", h(J3MessageBubble, {
     sender: "Ana",
