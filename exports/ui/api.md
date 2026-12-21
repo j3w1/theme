@@ -1440,6 +1440,39 @@ Import from `@j3w1/ui`.
 | `close` | — |
 | `retry` | — |
 
+## J3Chart
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `items` | `readonly J3ChartItem[]` | No | — |
+| `label` | `string` | No | — |
+| `type` | `"line" \| "bar" \| "area" \| "forecast" \| "sparkline" \| "scatter" \| "grouped" \| "grouped-bar" \| "donut" \| "treemap" \| "hbar" \| "gauge" \| "multi-line" \| "combo" \| "waterfall" \| "stacked" \| "histogram" \| "candlestick"` | No | `"line"` |
+| `max` | `number` | No | — |
+| `forecastFrom` | `number` | No | — |
+| `unit` | `string` | No | — |
+| `height` | `number` | No | — |
+| `compact` | `boolean` | No | `false` |
+| `grouped` | `boolean` | No | `false` |
+| `series` | `readonly J3ChartSeries[]` | No | — |
+| `values` | `"all" \| "none"` | No | — |
+| `showValues` | `boolean` | No | — |
+| `axis` | `boolean` | No | `false` |
+| `track` | `boolean` | No | `false` |
+| `loading` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `detail` | `props: J3ChartDetailSlotProps` |
+
+| Event | Payload |
+| --- | --- |
+| `select` | `item: J3ChartItem, index: number, seriesIndex: number` |
+| `retry` | — |
+
 ## J3PlatformMark
 
 Import from `@j3w1/ui`.

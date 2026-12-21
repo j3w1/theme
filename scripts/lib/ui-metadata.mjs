@@ -55,6 +55,10 @@ import { descriptionListMetadata, statListMetadata, statMetadata } from "../../p
 import { timelineMetadata } from "../../packages/ui/src/metadata/timeline.ts";
 import { boardMetadata } from "../../packages/ui/src/metadata/board.ts";
 import { alertMetadata, bannerMetadata, toastMetadata } from "../../packages/ui/src/metadata/messages.ts";
+import {
+  CHART_RUNTIME_TOKENS,
+  chartMetadata,
+} from "../../packages/ui/src/metadata/charts.ts";
 // C5 components: metadata imports (C5 coordinator).
 import { platformMarkMetadata } from "../../packages/ui/src/metadata/marks.ts";
 import { barcodeMetadata } from "../../packages/ui/src/metadata/barcode.ts";
@@ -424,6 +428,11 @@ const records = [
     keyboard: "Adds no tab stop when rendered without actions, retry, closable or details, and never steals keyboard focus when appearing. Optional details toggle, tertiary Retry, actions-slot controls and Dismiss buttons follow source order in Tab and activate with Enter or Space; the private inline details toggle updates aria-expanded and aria-controls and draws a 1 px solid v5 focus ring 1 px inside its edge on keyboard focus only (Highlight under forced colours).",
     accessibility: "Exposes role status by default (including busy mode) and role alert when a non-busy toast resolves to a danger tone. Width caps at 330 px (min(100%, 330px)) with an 8 % tinted fill, 1 px 30 % frame, regular-weight hue-tinted title, decorative 14 px leading J3Icon (aria-hidden) and v5 rose copy at 12 / 18 px, rising 8 px over v5.motion (disabled under prefers-reduced-motion or a provider with motion reduce). Setting state to \"busy\" or supplying a finite progress value switches to the info-tinted busy layout pairing a decorative 12 px J3LoadingIndicator (aria-hidden) with the status text (or aria-label \"Loading\" when no title, message or progress is provided), an optional \"(N%)\" suffix clamped to 0–100 and a bottom-edge 2 px J3Progress bar whose numeric readout is hidden; busy mode omits details and Retry while keeping the root, actions slot and Dismiss button persistently mounted across transitions. Positive finite duration schedules a client-only auto-dismiss timer (chunked safely past the 32-bit timer limit) that emits close, resets on duration, message, title or state changes, cancels on manual Dismiss and cleans up on unmount (never started during SSR). In non-busy mode, optional Retry renders as a trailing tertiary J3Button, Dismiss uses a tertiary icon-only J3Button labelled \"Dismiss\", and details use a private internal inline toggle until J3Disclosure ships. Selection follows the provider, defaults to on for content, and forwards to all composed children.",
   },
+  {
+    name: "J3Chart", ...chartMetadata,
+    keyboard: "Tab reaches the View as table toggle button (a tertiary J3Button) and the interactive chart surface (role slider; a donut exposes role slider only when at least one drawable slice has a nonzero arc), or horizontal bar rows, treemap tiles, and enabled donut legend buttons (slices with zero rendered arc are disabled and skipped) on those variants; when the accessible data table overflows, its scroll region takes tabindex 0 and draws a 1 px solid v5 focus ring 2 px inside its edge. ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End step across plotted marks (or drawable donut slices), announcing each reading in the polite aria-live output; Enter and Space emit select for the active mark and Escape cancels an active drag or cursor. On keyboard focus the core chart and interactive donut SVG surfaces draw a 1 px solid v5 focus ring 2 px inside their edge, special-plot slider surfaces draw it 2 px outside, and hbar/treemap items draw it 1 px inside (Highlight under forced colours), never after a mouse press.",
+    accessibility: "Renders one shared chart foundation with a warm-only series palette (no blue in chart series; optional item/series color overrides are restricted to approved v5 series role keys), non-colour SVG patterns on grouped/stacked/waterfall bars, distinct dash patterns and marker shapes (circle, square, diamond, triangle, triangle-down, cross) on multi-line series, and matching inline SVG legend swatches surviving forced colours (adding direct numeric series badges on plotted marks and legend entries—plus a compact visible series key on compact grouped, stacked and multi-line charts—whenever series exceed the unique base pattern or marker pool), tabular figures, missing-value dashes, wrapping gauge reading and detail lines below the SVG arc, optional forecast caps and utilization tracks, and a View as table toggle exposing variant-specific normalized series data (including OHLC columns for candlestick, Increase/Decrease/Total columns for waterfall, and single-reading gauge data) in an accessible data table. Loading delegates to J3Skeleton, error delegates to J3ErrorState with Retry forwarding retry, and empty data delegates to J3EmptyState. Compact charts omit the header and table toggle across both core and special chart types. On touch, tapping or dragging inspects marks with pointer capture, Escape cancels a drag and suppresses click selection, container resizes mid-drag cancel an active pointer drag without resetting keyboard focus position, and replacing, mutating, or reordering items or entering loading/error mid-drag cancels the active transaction. Selection follows the provider and defaults to on for content.",
+  },
   // C5 components (C5 coordinator).
   {
     name: "J3PlatformMark", ...platformMarkMetadata,
@@ -476,11 +485,20 @@ const records = [
 
 const twinPath = (id) => `exports/ui/components/${id}.md`;
 
+const EXTRA_CSS_SELECTORS = {
+  J3Chart: /\.(?:j3-plot(?:-[\w-]+)?|j3-axis|j3-donut-key|j3-treemap(?:-[\w-]+)?|j3-hbar(?:-[\w-]+)?)(?=--|[^\w-]|$)/,
+};
+
+const RUNTIME_TOKENS = {
+  J3Chart: CHART_RUNTIME_TOKENS,
+};
+
 const tokensUsed = (css, name) => {
   const selector = new RegExp(`\\.j3-${name.slice(2).replace(/([a-z])([A-Z])/g, "$1-$2").toLowerCase()}(?=--|[^\\w-]|$)`);
-  const tokens = new Set();
+  const extraSelector = EXTRA_CSS_SELECTORS[name];
+  const tokens = new Set(RUNTIME_TOKENS[name] ?? []);
   css.walkRules((rule) => {
-    if (!selector.test(rule.selector)) return;
+    if (!selector.test(rule.selector) && !(extraSelector && extraSelector.test(rule.selector))) return;
     rule.walkDecls(({ value }) => {
       valueParser(value).walk((node) => {
         if (node.type !== "function" || node.value !== "var") return;
