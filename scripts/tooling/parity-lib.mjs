@@ -915,6 +915,7 @@ const cssTrim = text => text.replace(CSS_TRIM_RE, "");
 const CSS_NUM_PARTS_RE = /^([+-]?)(?:(\d+)(?:\.(\d+))?|\.(\d+))(?:[eE]([+-]?\d+))?$/;
 const CSS_LENGTH_RE = /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?(?:px|em|rem|ex|ch|lh|rlh|vw|vh|vi|vb|vmin|vmax|cm|mm|q|in|pc|pt)$/i;
 const CSS_ZERO_NUM_RE = /^[+-]?(?:0+(?:\.0+)?|\.0+)(?:e[+-]?\d+)?$/i;
+const CSS_ZERO_LENGTH_RE = /^[+-]?(?:0+(?:\.0+)?|\.0+)(?:e[+-]?\d+)?(?:px|em|rem|ex|ch|lh|rlh|vw|vh|vi|vb|vmin|vmax|cm|mm|q|in|pc|pt)?$/i;
 const MAX_DECIMAL_EXP = 500;
 
 /** Parses a CSS number or percentage into an exact normalized decimal { digits: BigInt, exp: number, isPct: boolean }. */
@@ -1147,6 +1148,9 @@ function parseBoxShadow(text) {
         if (lengthPhase === 2) return null;
         lengthPhase = 1;
         if (++lengthCount > 4) return null;
+        // CSS Backgrounds 3 #shadow-blur-radius: the 3rd length (blur radius) must be non-negative;
+        // offsets (1st/2nd) and spread (4th) may be negative.
+        if (lengthCount === 3 && token.startsWith("-") && !CSS_ZERO_LENGTH_RE.test(token)) return null;
         items.push({ kind: "length", value: token });
       } else {
         const color = parseCssColorToSrgb(token);

@@ -2862,6 +2862,19 @@ test("A131(b): compareValues and valuesEqual compare sRGB colour values numerica
     valuesEqual("box-shadow", "paint(transparent) 0px 0px 0px 2px", "paint(TRANSPARENT) 0px 0px 0px 2px"),
     false,
   );
+  // a3.1 regression: box-shadow blur radius (3rd length) must be non-negative, while negative offsets (1st/2nd) and spread (4th) remain valid.
+  assert.equal(
+    valuesEqual("box-shadow", "rgb(255 0 0) 0px 0px -1px", "color(srgb 1 0 0) 0px 0px -1px"),
+    false,
+  );
+  assert.equal(
+    valuesEqual("box-shadow", "rgb(255 0 0) 0px 0px -0.5px 2px", "color(srgb 1 0 0) 0px 0px -0.5px 2px"),
+    false,
+  );
+  assert.equal(
+    valuesEqual("box-shadow", "rgb(255 0 0) -2px -3px 4px -1px", "color(srgb 1 0 0) -2px -3px 4px -1px"),
+    true,
+  );
   // background-image stays strictly exact string (never rewrites gradients, url(), u\72l(), paint(), or relative colours).
   assert.equal(
     valuesEqual(
