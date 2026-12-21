@@ -257,6 +257,7 @@ createApp(() => [
     filters: ["All", "Open", "Failed"],
     active: "All",
     label: "Find a shipment",
+  })),
   box("J3Graph", h(J3Graph, {
     label: "Review handoffs",
     height: 180,
