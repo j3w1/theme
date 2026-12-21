@@ -860,6 +860,21 @@ describe("J3AssetRow", () => {
     usePrivacyMode().set(false);
   });
 
+  it("gives the press fill precedence over hover for an unselected interactive row", () => {
+    const css = readFileSync(path.join(pkgRoot, "src/styles/components/j3assetrow.css"), "utf8");
+    const hover = css.indexOf(".j3-asset-row--interactive:hover:not(:disabled)");
+    const press = css.indexOf(".j3-asset-row--interactive:active:not(:disabled)");
+    expect(hover).toBeGreaterThan(-1);
+    expect(press).toBeGreaterThan(hover);
+    expect(css.slice(press).split("}")[0]).toContain("var(--color-v5-select)");
+  });
+
+  it("uses the D-061 caption size inside the fixed initials badge", () => {
+    const css = readFileSync(path.join(pkgRoot, "src/styles/components/j3assetrow.css"), "utf8");
+    const badge = css.match(/\.j3-asset-row > \.j3-asset-initials \{([^}]*)\}/)?.[1];
+    expect(badge).toContain("font-size: var(--v5-type-font-caption)");
+  });
+
   it("renders interactive coin row, emits select payload, and reflects selected aria-pressed", async () => {
     const wrapper = mount(J3AssetRow, {
       props: {
@@ -954,6 +969,31 @@ describe("J3Watchlist", () => {
     { code: "EUR", name: "Euro Escrows", amount: 14600, currency: "EUR", changePct: -0.92, watched: false },
   ];
 
+  it("retains the focused account when another instrument is inserted before it", async () => {
+    const items = sampleItems.slice(1, 3).map((item) => ({ ...item, id: item.code }));
+    const wrapper = mount(J3Watchlist, { attachTo: document.body, props: { items } });
+    try {
+      const pen = wrapper.findAll<HTMLButtonElement>(".j3-asset-row")[1].element;
+      pen.focus();
+      expect(document.activeElement).toBe(pen);
+      await wrapper.setProps({ items: [{ ...sampleItems[0], id: "USD" }, ...items] });
+      expect(document.activeElement === pen).toBe(true);
+      expect(wrapper.findAll(".j3-asset-row")[2].element).toBe(pen);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("marks non-finite summary values unavailable and preserves string precision", () => {
+    const wrapper = mount(J3Watchlist, { props: { summary: [
+      { label: "Missing quote", value: Number.NaN },
+      { label: "Zero denominator", value: Infinity },
+      { label: "USD / PEN", value: "3.7420" },
+    ] } });
+    expect(wrapper.findAll(".j3-watchlist-tile-val").map((tile) => tile.text())).toEqual(["—", "—", "3.7420"]);
+    wrapper.unmount();
+  });
+
   it("caps summary tiles at 3, filters and sorts tabs cleanly, and emits update:tab and select", async () => {
     const wrapper = mount(J3Watchlist, {
       props: {
@@ -1014,6 +1054,102 @@ describe("J3PriceChart", () => {
     { label: "Nov 23", value: 117100 },
     { label: "Dec 14", value: 126480 },
   ];
+
+  function pointer(slider: Element, type: string, x: number) {
+    slider.dispatchEvent(new PointerEvent(type, { pointerId: 1, button: 0, clientX: x }));
+  }
+
+  it("hits the drawn candle centres and commits the release position without a final move", async () => {
+    const points = [...samplePoints, ...samplePoints, ...samplePoints.slice(0, 2)];
+    const wrapper = mount(J3PriceChart, { props: { mode: "candlestick", points } });
+    const slider = wrapper.get('[role="slider"]').element;
+    vi.spyOn(slider, "getBoundingClientRect").mockReturnValue(new DOMRect(20, 0, 480, 180));
+    const centres = wrapper.findAll(".j3-price-chart-wick").map((wick) => 20 + Number(wick.attributes("x1")));
+    pointer(slider, "pointermove", centres[0]);
+    await nextTick();
+    expect.soft(slider.getAttribute("aria-valuenow")).toBe("1");
+    pointer(slider, "pointerdown", centres[0]);
+    pointer(slider, "pointerup", centres[0]);
+    pointer(slider, "pointerdown", centres[0]);
+    pointer(slider, "pointerup", centres[3]);
+    expect(wrapper.emitted("select")).toEqual([[points[0]], [points[3]]]);
+    wrapper.unmount();
+  });
+
+  it.each(["area", "candlestick"] as const)("fits %s price ticks after the rendered font doubles", async (mode) => {
+    const advance = 13.245;
+    vi.stubGlobal("ResizeObserver", class {
+      constructor(private deliver: (entries: Partial<ResizeObserverEntry>[]) => void) {}
+      observe(target: Element) {
+        if (target.tagName.toLowerCase() === "text") {
+          this.deliver([{ target, contentRect: new DOMRect(0, 0, advance * target.textContent!.length, 26) }]);
+        }
+      }
+      disconnect() {}
+    });
+    try {
+      const wrapper = mount(J3PriceChart, { props: { mode, points: samplePoints, ranges: [] } });
+      await nextTick();
+      const viewBox = wrapper.get('[role="slider"] svg').attributes("viewBox");
+      if (!viewBox) throw new Error("Missing chart viewBox");
+      const width = Number(viewBox.split(" ")[2]);
+      const ticks = wrapper.findAll("svg g > text");
+      expect(ticks).toHaveLength(3);
+      for (const tick of ticks) {
+        const x = Number(tick.attributes("x"));
+        const available = mode === "area" ? width - x : x;
+        expect(available).toBeGreaterThanOrEqual(tick.text().length * advance);
+      }
+      wrapper.unmount();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("resets inspection when a new instrument title reuses the same feed buffer", async () => {
+    const points = ref([3.71, 3.72, 3.73]);
+    const wrapper = mount(J3PriceChart, { props: { mode: "candlestick", title: "USD / PEN", points: points.value } });
+    const slider = wrapper.get('[role="slider"]');
+    await slider.trigger("keydown", { key: "End" });
+    expect(slider.attributes("aria-valuenow")).toBe("3");
+    points.value.splice(0, 3, 7.21, 7.24, 7.27);
+    await wrapper.setProps({ title: "USD / CNY" });
+    expect(slider.attributes("aria-valuenow")).toBe("1");
+    expect(slider.attributes("aria-valuetext")).toContain("7.2100");
+    wrapper.unmount();
+  });
+
+  it.each(["area", "candlestick"] as const)("detaches the old %s drag when loading replaces the plot", async (mode) => {
+    const wrapper = mount(J3PriceChart, { props: { mode, points: samplePoints } });
+    try {
+      const old = wrapper.get('[role="slider"]').element;
+      vi.spyOn(old, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 480, 180));
+      pointer(old, "pointerdown", 0);
+      await wrapper.setProps({ loading: true });
+      await wrapper.setProps({ loading: false });
+      const slider = wrapper.get('[role="slider"]').element;
+      vi.spyOn(slider, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 480, 180));
+      pointer(slider, "pointermove", 475);
+      await nextTick();
+      expect.soft(slider.getAttribute("aria-valuenow")).toBe("4");
+      const escape = new KeyboardEvent("keydown", { key: "Escape", cancelable: true });
+      window.dispatchEvent(escape);
+      expect(escape.defaultPrevented).toBe(false);
+      pointer(slider, "pointerdown", 0);
+      pointer(slider, "pointerup", 0);
+      await nextTick();
+      expect(slider.getAttribute("aria-valuenow")).toBe("1");
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("outlines lower closes in forced colours on the chart and the matching legend mark", () => {
+    const css = readFileSync(path.join(pkgRoot, "src/styles/components/j3pricechart.css"), "utf8");
+    const forced = css.split("@media (forced-colors: active)")[1];
+    expect(forced).toMatch(/\.j3-price-chart-candle--out\s*\{[^}]*fill: Canvas;[^}]*stroke: CanvasText;/);
+    expect(forced).toMatch(/\.j3-price-chart-key-dot--out\s*\{[^}]*border: [^;]*solid CanvasText;/);
+  });
 
   it("renders area chart with baseline split, keyboard scrubbing, table toggle, range event, and privacy masking", async () => {
     const wrapper = mount(J3PriceChart, {

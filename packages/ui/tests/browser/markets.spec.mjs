@@ -311,6 +311,12 @@ test(
     expect(await page.evaluate(() => window.marketsEvents.assetSelections)).toEqual([
       { code: "USD", name: "US Dollar Reserve", amount: 84240.5 },
     ]);
+    for (const [row, fill] of [[arPositive, V5.select], [arSelected, V5.onPress]]) {
+      await row.hover();
+      await page.mouse.down();
+      await expect(row).toHaveCSS("background-color", fill);
+      await page.mouse.up();
+    }
 
     await page.evaluate(() => { document.documentElement.style.fontSize = "32px"; });
     const arCoinBox = await arPositive.locator(".j3-currency-coin-mark").first().boundingBox();
@@ -319,6 +325,7 @@ test(
     expect(Math.round(arCoinBox.height)).toBe(32);
     expect(Math.round(arInitBox.width)).toBe(32);
     expect(Math.round(arInitBox.height)).toBe(32);
+    await expect(arInitials.locator(".j3-asset-initials")).toHaveCSS("font-size", "22px");
     await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
 
     // J3Watchlist: tabs filter and sort items, stale warning is gold, retry delegates to J3ErrorState
@@ -383,6 +390,15 @@ test(
     await expect(wlLive).toHaveCSS("border-top-color", sys.canvasText);
     await expect(pcLive).toHaveCSS("border-top-color", sys.canvasText);
     await expect(pcLive.locator(".j3-price-chart-line")).toHaveCSS("stroke", sys.canvasText);
+    const candles = root.locator("#pc-candle");
+    const canvas = await candles.evaluate((el) => getComputedStyle(el).backgroundColor);
+    await expect(candles.locator(".j3-price-chart-candle--in").first()).toHaveCSS("fill", sys.canvasText);
+    await expect(candles.locator(".j3-price-chart-candle--out").first()).toHaveCSS("fill", canvas);
+    await expect(candles.locator(".j3-price-chart-candle--out").first()).toHaveCSS("stroke", sys.canvasText);
+    await expect(candles.locator(".j3-price-chart-key-dot--in")).toHaveCSS("background-color", sys.canvasText);
+    await expect(candles.locator(".j3-price-chart-key-dot--out")).toHaveCSS("background-color", canvas);
+    await expect(candles.locator(".j3-price-chart-key-dot--out")).toHaveCSS("border-top-style", "solid");
+    await expect(candles.locator(".j3-price-chart-key-dot--out")).toHaveCSS("border-top-color", sys.canvasText);
     await page.emulateMedia({ forcedColors: "none" });
   },
 );
@@ -417,6 +433,20 @@ test(
       expect(metrics.scrollWidth, `doc overflow at ${width}px s=${scale}`).toBeLessThanOrEqual(metrics.clientWidth);
       expect(metrics.wlOverflow, `watchlist overflow at ${width}px s=${scale}`).toBeLessThanOrEqual(1);
       expect(metrics.pcOverflow, `pricechart overflow at ${width}px s=${scale}`).toBeLessThanOrEqual(1);
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      });
+      for (const id of ["pc-live", "pc-candle"]) {
+        const labels = page.locator(`#${id} svg .j3-price-chart-axis-txt`);
+        await expect(labels.first()).toBeVisible();
+        const clipped = await labels.evaluateAll((nodes) => nodes.filter((node) => {
+          const box = node.getBoundingClientRect();
+          const svg = node.ownerSVGElement.getBoundingClientRect();
+          return box.left < svg.left || box.right > svg.right || box.top < svg.top || box.bottom > svg.bottom;
+        }).map((node) => node.textContent));
+        expect(clipped, `${id} clipped labels at ${width}px s=${scale}`).toEqual([]);
+      }
     }
   },
 );

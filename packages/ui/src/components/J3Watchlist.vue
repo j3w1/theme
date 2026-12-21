@@ -121,7 +121,7 @@ const summaryTiles = computed<readonly {
     if (!(i in raw) || raw[i] == null || typeof raw[i] !== "object") continue;
     const tile = raw[i] as J3WatchlistSummaryTile;
     const label = String(tile.label ?? "");
-    const valueText = typeof tile.value === "number" ? numberText(tile.value) : String(tile.value ?? "—");
+    const valueText = typeof tile.value === "number" && !Number.isFinite(tile.value) ? "—" : numberText(tile.value);
     const pct = typeof tile.changePct === "number" && Number.isFinite(tile.changePct) ? tile.changePct : undefined;
     out.push({
       key: `${label}-${out.length}`,
@@ -178,9 +178,15 @@ function onRowSelect(payload: J3AssetRowSelectPayload): void {
   emit("select", payload);
 }
 
-function rowKey(item: J3WatchlistItem, index: number): string {
-  return `${item.id ?? `${item.code ?? ""}-${item.name ?? ""}`}-${index}`;
-}
+const rows = computed(() => {
+  const occurrences: Record<string, number> = Object.create(null);
+  return visibleItems.value.map((item) => {
+    const identity = item.id == null ? JSON.stringify([item.code, item.name]) : `id:${item.id}`;
+    const occurrence = occurrences[identity] ?? 0;
+    occurrences[identity] = occurrence + 1;
+    return { item, key: occurrence ? `${occurrence}:${identity}` : identity };
+  });
+});
 
 function getRootAttrs(baseClass: unknown, internal?: Record<string, unknown>): Record<string, unknown> {
   const out: Record<string, unknown> = {};
@@ -244,10 +250,10 @@ const RenderNode = (p: { node: VNode | null }) => p.node;
       />
       <span :class="['j3-watchlist-fresh', { 'j3-watchlist-fresh--stale': stale }]">{{ freshText }}</span>
     </div>
-    <div v-if="visibleItems.length" class="j3-watchlist-rows">
+    <div v-if="rows.length" class="j3-watchlist-rows">
       <J3AssetRow
-        v-for="(item, idx) in visibleItems"
-        :key="rowKey(item, idx)"
+        v-for="{ item, key } in rows"
+        :key="key"
         :code="item.code"
         :name="item.name"
         :subtitle="item.subtitle"
