@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
-import { parse } from "vue/compiler-sfc";
+import { compileTemplate, parse } from "vue/compiler-sfc";
 import { mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createSSRApp, h, nextTick, ref } from "vue";
@@ -834,6 +834,21 @@ function hasOnlyLocalWatchlistMaps(source: string): boolean {
   const setup = descriptor.scriptSetup;
   const outside = source.slice(0, setup.loc.start.offset) + source.slice(setup.loc.end.offset);
   if (/new\s+(?:Map|Set|WeakMap|Intl\.)/.test(outside)) return false;
+  // Vue decodes entities and rewrites directives, bindings and slot expressions.
+  // Inspect the emitted render function so alternate syntax is checked too.
+  if (descriptor.template) {
+    const render = compileTemplate({ source: descriptor.template.content, filename: "J3Watchlist.vue", id: "watchlist" });
+    if (render.errors.length) return false;
+    const template = ts.createSourceFile("render.js", render.code, ts.ScriptTarget.ES2023, true);
+    function createsCollection(node: ts.Node): boolean {
+      if (ts.isNewExpression(node)) return true;
+      if (ts.isPropertyAccessExpression(node) && node.name.text === "groupBy") return true;
+      if (ts.isElementAccessExpression(node) && ts.isStringLiteral(node.argumentExpression) &&
+          node.argumentExpression.text === "groupBy") return true;
+      return ts.forEachChild(node, createsCollection) === true;
+    }
+    if (createsCollection(template)) return false;
+  }
   const code = setup.content;
   const file = ts.createSourceFile("watchlist.ts", code, ts.ScriptTarget.ES2023, true);
   const indexes = file.statements.filter(ts.isFunctionDeclaration).filter((fn) => fn.name?.text === "indexRows");
@@ -865,6 +880,17 @@ describe("C3-15 & C3-16 static source invariants", () => {
     const changed = source.replace('v-if="summaryTiles.length"', 'v-if="new Set(summaryTiles).size"');
     expect(changed).not.toBe(source);
     expect(hasOnlyLocalWatchlistMaps(changed)).toBe(false);
+  });
+
+  it.each([
+    '<div v-if="new (Set)(items).size" />',
+    '<div v-for="item in new/**/Set(items)" :key="item.id" />',
+    '<div v-bind="{ rows: new&#32;Map() }" />',
+    '<Panel><template #default="{ items }">{{ new (Set)(items).size }}</template></Panel>',
+    '<div v-if="Map.groupBy(items, keyOf).size" />',
+  ])("rejects collection creation in compiled template %s", (template) => {
+    const local = "function indexRows() { const one = new Map(); const two = new Map(); }";
+    expect(hasOnlyLocalWatchlistMaps(`<script setup lang="ts">${local}</script><template>${template}</template>`)).toBe(false);
   });
 
   it("contains zero module-scope side-effecting allocations and zero raw colour literals", () => {
@@ -1044,6 +1070,25 @@ describe("J3Watchlist", () => {
       await wrapper.setProps({ items: [{ ...reserve, selected: true, sparkline: [1, 2, 4] }] });
       expect(button.isConnected).toBe(false);
       expect(document.activeElement).toBe(document.body);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it.each([NaN, Infinity, -Infinity, undefined])("ignores skipped sparkline points on a selection clone (%s)", async (point) => {
+    const sparkline = [1, point ?? 0, 2, 3];
+    if (point === undefined) delete sparkline[1];
+    const row = { ...sampleItems[0], sparkline };
+    const wrapper = mount(J3Watchlist, { attachTo: document.body, props: { items: [row] } });
+    try {
+      const button = wrapper.get<HTMLButtonElement>(".j3-asset-row").element;
+      button.focus();
+      sparkline.splice(1, 1);
+      await wrapper.setProps({ items: [{ ...row, selected: true }] });
+      expect(document.activeElement === button).toBe(true);
+      expect(button.getAttribute("aria-pressed")).toBe("true");
+      await wrapper.setProps({ items: [{ ...row, sparkline: [1, 2] }] });
+      expect(button.isConnected).toBe(false);
     } finally {
       wrapper.unmount();
     }

@@ -172,7 +172,7 @@ const accounts = computed<AccountRow[]>((previous = []) => {
       // Snapshot values so a cloned array matches, but changed points do not.
       quote: item.id ? [] : [
         item.amount ?? 0, item.changePct, item.watched ?? true, item.interactive ?? true,
-        ...(Array.isArray(item.sparkline) ? item.sparkline : []),
+        ...(Array.isArray(item.sparkline) ? item.sparkline.filter(Number.isFinite) : []),
       ],
       key: Symbol(),
     };
