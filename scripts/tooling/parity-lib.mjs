@@ -2401,7 +2401,10 @@ export function judge(captures, allow, statesRun, options = {}) {
   const used = new Set();
   const usedPins = new Set();
   const problems = [];
-  const classified = snapshotAllowEntries(allow, problems, options?.spec);
+  const spec = options?.spec;
+  const classified = snapshotAllowEntries(allow, problems, spec);
+  // Never read a live component getter or Proxy while resolving a capture.
+  const id = plain(spec) ? Object.getOwnPropertyDescriptor(spec, "id")?.value : undefined;
   const kinds = classified.map(item => item.kind);
   const safeAllow = classified.map(item => item.entry);
   for (const capture of captures) {
@@ -2456,9 +2459,9 @@ export function judge(captures, allow, statesRun, options = {}) {
       }
     }
     let committedValueIndices = matchedValues.map(m => m.index);
-    const svgKey = `${options.spec?.id}/${capture.state}/${profileName(capture.profile)}`;
+    const svgKey = typeof id === "string" ? `${id}/${capture.state}/${profileName(capture.profile)}` : null;
     const list = options.svgAA ?? svgCaptures;
-    if (Object.hasOwn(list, svgKey)) {
+    if (svgKey && Object.hasOwn(list, svgKey)) {
       // D-082 replaces only the pixel pin. All underlying value rulings must still match exactly.
       try {
         const values = resolveExactRuledValues(capture.differences, safeAllow, kinds, capture);
