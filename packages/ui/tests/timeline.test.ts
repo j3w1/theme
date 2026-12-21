@@ -116,6 +116,77 @@ describe("J3Timeline", () => {
     expect(keyRows.map(li => li.classes().includes("j3-timeline-item--current"))).toEqual([true, false, false]);
   });
 
+  it("aligns aria-current=\"step\" and visual current state when explicit node overrides conflict with current", () => {
+    const overrideConflict = mount(J3Timeline, {
+      props: {
+        progress: true,
+        current: "a",
+        items: [
+          { id: "a", label: "A", node: "pending" },
+          { id: "b", label: "B", node: "current" },
+          { id: "c", label: "C", node: "done" },
+        ],
+      },
+    });
+    const rows = overrideConflict.findAll("li");
+    expect(rows[0].classes()).toContain("j3-timeline-item--pending");
+    expect(rows[0].attributes("aria-current")).toBeUndefined();
+    expect(rows[1].classes()).toContain("j3-timeline-item--current");
+    expect(rows[1].attributes("aria-current")).toBe("step");
+    expect(rows[2].classes()).toContain("j3-timeline-item--done");
+    expect(rows[2].attributes("aria-current")).toBeUndefined();
+
+    // When current matches an item explicitly overridden to pending/done and no item is current, nothing gets aria-current.
+    const suppressedCurrent = mount(J3Timeline, {
+      props: {
+        progress: true,
+        current: "a",
+        items: [
+          { id: "a", label: "A", node: "pending" },
+          { id: "b", label: "B" },
+        ],
+      },
+    });
+    const suppressedRows = suppressedCurrent.findAll("li");
+    expect(suppressedRows[0].classes()).toContain("j3-timeline-item--pending");
+    expect(suppressedRows[0].attributes("aria-current")).toBeUndefined();
+    expect(suppressedRows[1].classes()).toContain("j3-timeline-item--pending");
+    expect(suppressedRows[1].attributes("aria-current")).toBeUndefined();
+
+    // Multiple explicit node: "current" items resolve to one single active step for both DOM and visual dot.
+    const multiCurrent = mount(J3Timeline, {
+      props: {
+        progress: true,
+        items: [
+          { id: "a", label: "A", node: "current" },
+          { id: "b", label: "B", node: "current" },
+          { id: "c", label: "C" },
+        ],
+      },
+    });
+    const multiRows = multiCurrent.findAll("li");
+    expect(multiRows.map(li => li.attributes("aria-current"))).toEqual(["step", undefined, undefined]);
+    expect(multiRows.map(li => li.classes().includes("j3-timeline-item--current"))).toEqual([true, false, false]);
+    expect(multiRows[1].classes()).toContain("j3-timeline-item--pending");
+
+    // Horizontal stepper obeys the same unified active-step resolution.
+    const stepperConflict = mount(J3Timeline, {
+      props: {
+        stepper: true,
+        current: "a",
+        items: [
+          { id: "a", label: "A", node: "done" },
+          { id: "b", label: "B", node: "current" },
+        ],
+      },
+    });
+    const stepperRows = stepperConflict.findAll("li");
+    expect(stepperRows[0].classes()).toContain("j3-timeline-item--done");
+    expect(stepperRows[0].attributes("aria-current")).toBeUndefined();
+    expect(stepperRows[1].classes()).toContain("j3-timeline-item--current");
+    expect(stepperRows[1].attributes("aria-current")).toBe("step");
+  });
+
   it("renders horizontal stepper mode with progress-node classes and connector siblings", () => {
     const wrapper = mount(J3Timeline, {
       props: {

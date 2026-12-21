@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, toRaw, watch } from "vue";
 import { useSelectable } from "../config";
 import { useFieldsetDisabled } from "../primitives/field";
 import J3Button from "./J3Button.vue";
@@ -40,6 +40,14 @@ interface InternalBoardColumn {
   raw: J3BoardColumn;
 }
 
+interface PendingMove {
+  destColIndex: number;
+  destItemIndex: number;
+  id: string | undefined;
+  label: string;
+  entryKey: string;
+}
+
 const DEFAULT_HINT = "Drag a task or use ← and → to move it.";
 
 const props = withDefaults(defineProps<J3BoardProps>(), boardDefaults);
@@ -54,22 +62,64 @@ const boardLabel = computed(() => props.label || "Work board");
 const entryIds = new WeakMap<J3BoardTask, string>();
 let nextEntrySeq = 0;
 
-function toInternalColumns(columns: readonly J3BoardColumn[] | undefined): InternalBoardColumn[] {
-  const seen = new Map<J3BoardTask, number>();
-  return cloneBoardColumns(columns).map((col, idx) => {
-    const raw = columns?.[idx] ?? col;
-    const entries = col.items.map((task) => {
-      if (task && typeof task === "object") {
-        let base = entryIds.get(task);
+function nextUniqueKey(base: string, usedKeys: Set<string>): string {
+  if (!usedKeys.has(base)) {
+    usedKeys.add(base);
+    return base;
+  }
+  let occ = 1;
+  while (usedKeys.has(`${base}-${occ}`)) {
+    occ += 1;
+  }
+  const key = `${base}-${occ}`;
+  usedKeys.add(key);
+  return key;
+}
+
+function toInternalColumns(
+  columns: readonly J3BoardColumn[] | undefined,
+  pending: PendingMove | null = null,
+): InternalBoardColumn[] {
+  const cloned = cloneBoardColumns(columns);
+  const usedKeys = new Set<string>();
+  let reservedCol = -1;
+  let reservedItem = -1;
+
+  if (pending) {
+    const destCol = cloned[pending.destColIndex];
+    const destTask = destCol?.items[pending.destItemIndex];
+    if (
+      destTask
+      && typeof destTask === "object"
+      && destTask.id === pending.id
+      && destTask.label === pending.label
+    ) {
+      reservedCol = pending.destColIndex;
+      reservedItem = pending.destItemIndex;
+      usedKeys.add(pending.entryKey);
+      const rawDestTask = toRaw(destTask);
+      if (!entryIds.has(rawDestTask)) {
+        entryIds.set(rawDestTask, pending.entryKey);
+      }
+    }
+  }
+
+  return cloned.map((col, colIndex) => {
+    const raw = columns?.[colIndex] ?? col;
+    const entries = col.items.map((task, itemIndex) => {
+      const rawTask = task && typeof task === "object" ? toRaw(task) : task;
+      if (colIndex === reservedCol && itemIndex === reservedItem && pending) {
+        return { key: pending.entryKey, task: rawTask };
+      }
+      if (rawTask && typeof rawTask === "object") {
+        let base = entryIds.get(rawTask);
         if (!base) {
           base = `j3b-${++nextEntrySeq}`;
-          entryIds.set(task, base);
+          entryIds.set(rawTask, base);
         }
-        const occ = seen.get(task) ?? 0;
-        seen.set(task, occ + 1);
-        return { key: occ === 0 ? base : `${base}-${occ}`, task };
+        return { key: nextUniqueKey(base, usedKeys), task: rawTask };
       }
-      return { key: `j3b-${++nextEntrySeq}`, task };
+      return { key: nextUniqueKey(`j3b-${++nextEntrySeq}`, usedKeys), task: rawTask };
     });
     return { label: col.label, limit: col.limit, entries, raw };
   });
@@ -77,10 +127,10 @@ function toInternalColumns(columns: readonly J3BoardColumn[] | undefined): Inter
 
 function columnToPublic(col: InternalBoardColumn): J3BoardColumn {
   return {
-    ...col.raw,
+    ...toRaw(col.raw),
     label: col.label,
     limit: col.limit,
-    items: col.entries.map((entry) => entry.task),
+    items: col.entries.map((entry) => toRaw(entry.task)),
   };
 }
 
@@ -111,9 +161,12 @@ type EndDrag = (event: PointerEvent | null, reason?: "commit" | "cancel" | "lost
 interface ActiveDrag {
   pointerId: number;
   entryKey: string;
+  node: HTMLElement;
+  isAttached: () => boolean;
   end: EndDrag;
 }
 let activeDrag: ActiveDrag | null = null;
+let pendingMove: PendingMove | null = null;
 
 function cancelDrag(): void {
   activeDrag?.end(null, "cancel");
@@ -122,10 +175,20 @@ function cancelDrag(): void {
 watch(
   () => props.columns,
   (next) => {
-    localColumns.value = toInternalColumns(next);
-    if (activeDrag && !findEntryByKey(activeDrag.entryKey)) {
+    const pending = pendingMove;
+    pendingMove = null;
+    localColumns.value = toInternalColumns(next, pending);
+    if (!activeDrag) return;
+    if (!findEntryByKey(activeDrag.entryKey) || !activeDrag.isAttached()) {
       cancelDrag();
+      return;
     }
+    const drag = activeDrag;
+    void nextTick(() => {
+      if (activeDrag === drag && (!findEntryByKey(drag.entryKey) || !drag.isAttached())) {
+        cancelDrag();
+      }
+    });
   },
   { deep: true },
 );
@@ -152,11 +215,23 @@ function moveEntry(entryKey: string, toIndex: number, trigger?: EventTarget | nu
   const [moved] = source.entries.splice(taskIndex, 1);
   if (!moved) return;
   dest.entries.push(moved);
-  hint.value = `${moved.task.label} moved to ${dest.label}.`;
+  const movedTask = toRaw(moved.task);
+  const currentPending: PendingMove = {
+    destColIndex: toIndex,
+    destItemIndex: dest.entries.length - 1,
+    id: movedTask.id,
+    label: movedTask.label,
+    entryKey: moved.key,
+  };
+  pendingMove = currentPending;
+  hint.value = `${movedTask.label} moved to ${dest.label}.`;
   const snapshot: J3BoardColumn[] = localColumns.value.map(columnToPublic);
-  emit("move", { item: moved.task, from: fromIndex, to: toIndex });
+  emit("move", { item: movedTask, from: fromIndex, to: toIndex });
   emit("update:columns", snapshot);
   void nextTick(() => {
+    if (pendingMove === currentPending) {
+      pendingMove = null;
+    }
     const tasks = root.value?.querySelectorAll<HTMLElement>("[data-j3-board-entry]");
     if (!tasks) return;
     for (const node of tasks) {
@@ -201,6 +276,9 @@ function onTaskPointerDown(event: PointerEvent, entryKey: string): void {
   const node = event.currentTarget as HTMLElement | null;
   if (!node || !root.value) return;
   const pointerId = event.pointerId;
+  const doc = node.ownerDocument;
+  const wasConnected = node.isConnected;
+  const isAttached = () => Boolean(root.value?.contains(node)) && (!wasConnected || node.isConnected);
   if (typeof node.setPointerCapture === "function") {
     try {
       node.setPointerCapture(pointerId);
@@ -211,22 +289,35 @@ function onTaskPointerDown(event: PointerEvent, entryKey: string): void {
 
   const onMove = (ev: PointerEvent) => {
     if (!activeDrag || activeDrag.pointerId !== ev.pointerId) return;
+    if (!activeDrag.isAttached()) {
+      cancelDrag();
+      return;
+    }
     dropTarget.value = hitTestColumn(ev.clientX, ev.clientY);
   };
 
   const end: EndDrag = (ev, reason) => {
     if (!activeDrag || activeDrag.pointerId !== pointerId || (ev && ev.pointerId !== pointerId)) return;
     const draggedKey = activeDrag.entryKey;
+    const attached = activeDrag.isAttached();
     activeDrag = null;
     node.removeEventListener("pointermove", onMove);
     node.removeEventListener("pointerup", onEnd);
     node.removeEventListener("pointercancel", onEnd);
     node.removeEventListener("lostpointercapture", onEnd);
+    doc.removeEventListener("pointerup", onEnd);
+    doc.removeEventListener("pointercancel", onEnd);
+    doc.removeEventListener("lostpointercapture", onEnd);
+    window.removeEventListener("pointerup", onEnd);
+    window.removeEventListener("pointercancel", onEnd);
+    window.removeEventListener("lostpointercapture", onEnd);
     window.removeEventListener("keydown", onWindowKeydown, true);
     if (typeof node.hasPointerCapture === "function" && node.hasPointerCapture(pointerId)) {
       node.releasePointerCapture(pointerId);
     }
-    const result = reason ?? (ev?.type === "pointerup" ? "commit" : ev?.type === "pointercancel" ? "cancel" : "lost");
+    const result = !attached
+      ? "cancel"
+      : reason ?? (ev?.type === "pointerup" ? "commit" : ev?.type === "pointercancel" ? "cancel" : "lost");
     dropTarget.value = -1;
     if (result === "commit" && ev) {
       const destIndex = hitTestColumn(ev.clientX, ev.clientY);
@@ -238,11 +329,17 @@ function onTaskPointerDown(event: PointerEvent, entryKey: string): void {
 
   const onEnd = (ev: PointerEvent) => end(ev);
 
-  activeDrag = { pointerId, entryKey, end };
+  activeDrag = { pointerId, entryKey, node, isAttached, end };
   node.addEventListener("pointermove", onMove);
   node.addEventListener("pointerup", onEnd);
   node.addEventListener("pointercancel", onEnd);
   node.addEventListener("lostpointercapture", onEnd);
+  doc.addEventListener("pointerup", onEnd);
+  doc.addEventListener("pointercancel", onEnd);
+  doc.addEventListener("lostpointercapture", onEnd);
+  window.addEventListener("pointerup", onEnd);
+  window.addEventListener("pointercancel", onEnd);
+  window.addEventListener("lostpointercapture", onEnd);
   window.addEventListener("keydown", onWindowKeydown, true);
 }
 
@@ -265,7 +362,11 @@ function taskButtonAttrs(entry: InternalBoardEntry): Record<string, unknown> {
 
 let pointerMedia: MediaQueryList | null = null;
 function syncCoarse(): void {
-  isCoarse.value = Boolean(pointerMedia?.matches);
+  const next = Boolean(pointerMedia?.matches);
+  if (isCoarse.value !== next && activeDrag) {
+    cancelDrag();
+  }
+  isCoarse.value = next;
 }
 
 onMounted(() => {

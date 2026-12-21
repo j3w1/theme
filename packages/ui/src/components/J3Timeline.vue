@@ -30,20 +30,30 @@ const slots = defineSlots<J3TimelineSlots>();
 const resolvedSelectable = useSelectable("content", () => props.selectable);
 const entries = computed(() => props.items ?? []);
 const progressNodes = computed(() => Boolean(props.progress || props.stepper));
-const currentIndex = computed(() =>
-  props.current === undefined
+const activeIndex = computed(() => {
+  if (progressNodes.value) {
+    const explicitCurrent = entries.value.findIndex((item) => timelineItemObject(item)?.node === "current");
+    if (explicitCurrent >= 0) return explicitCurrent;
+    if (props.current === undefined) return -1;
+    return entries.value.findIndex((item) => {
+      const node = timelineItemObject(item)?.node;
+      if (node === "done" || node === "pending") return false;
+      return timelineItemKey(item) === props.current;
+    });
+  }
+  return props.current === undefined
     ? -1
-    : entries.value.findIndex((item) => timelineItemKey(item) === props.current),
-);
+    : entries.value.findIndex((item) => timelineItemKey(item) === props.current);
+});
 
 function isCurrent(index: number): boolean {
-  return currentIndex.value >= 0 && index === currentIndex.value;
+  return activeIndex.value >= 0 && index === activeIndex.value;
 }
 
 function itemClasses(item: J3TimelineItem, index: number): string[] {
   const classes = ["j3-timeline-item"];
   if (progressNodes.value) {
-    classes.push(`j3-timeline-item--${timelineNodeState(item, index, currentIndex.value)}`);
+    classes.push(`j3-timeline-item--${timelineNodeState(item, index, activeIndex.value)}`);
   }
   return classes;
 }

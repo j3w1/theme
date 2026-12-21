@@ -102,18 +102,18 @@ export function timelineItemKey(item: J3TimelineItem): string | number {
   return String(item ?? "");
 }
 
-/** Resolves the progress-node state for an item at `index` given `currentIndex`. */
+/** Resolves the progress-node state for an item at `index` given the resolved `activeIndex`. */
 export function timelineNodeState(
   item: J3TimelineItem,
   index: number,
-  currentIndex: number,
+  activeIndex: number,
 ): J3TimelineNodeState {
   const obj = timelineItemObject(item);
-  if (obj?.node === "done" || obj?.node === "current" || obj?.node === "pending") {
+  if (obj?.node === "done" || obj?.node === "pending") {
     return obj.node;
   }
-  if (index < currentIndex) return "done";
-  if (index === currentIndex) return "current";
+  if (index < activeIndex) return "done";
+  if (index === activeIndex) return "current";
   return "pending";
 }
 
