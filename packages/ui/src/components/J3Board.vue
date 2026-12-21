@@ -41,11 +41,20 @@ interface InternalBoardColumn {
 }
 
 interface PendingMove {
-  destColIndex: number;
-  destItemIndex: number;
+  entryKey: string;
+  rawTask: J3BoardTask;
   id: string | undefined;
   label: string;
-  entryKey: string;
+  fromColIndex: number;
+  destColIndex: number;
+  destItemIndex: number;
+}
+
+interface PrevPoolEntry {
+  key: string;
+  rawTask: J3BoardTask;
+  id: string | undefined;
+  label: string;
 }
 
 const DEFAULT_HINT = "Drag a task or use ← and → to move it.";
@@ -59,68 +68,218 @@ const fieldsetDisabled = useFieldsetDisabled();
 const isDisabled = computed(() => Boolean(props.disabled || fieldsetDisabled.value));
 const boardLabel = computed(() => props.label || "Work board");
 
-const entryIds = new WeakMap<J3BoardTask, string>();
 let nextEntrySeq = 0;
 
-function nextUniqueKey(base: string, usedKeys: Set<string>): string {
-  if (!usedKeys.has(base)) {
-    usedKeys.add(base);
-    return base;
-  }
-  let occ = 1;
-  while (usedKeys.has(`${base}-${occ}`)) {
-    occ += 1;
-  }
-  const key = `${base}-${occ}`;
-  usedKeys.add(key);
-  return key;
+function nextEntryKey(): string {
+  return `j3b-${++nextEntrySeq}`;
 }
 
-function toInternalColumns(
-  columns: readonly J3BoardColumn[] | undefined,
+function rawTaskOf(task: J3BoardTask): J3BoardTask {
+  return task && typeof task === "object" ? toRaw(task) : task;
+}
+
+function sameIdAndLabel(
+  a: { id: string | undefined; label: string } | J3BoardTask | null | undefined,
+  b: { id: string | undefined; label: string } | J3BoardTask | null | undefined,
+): boolean {
+  if (!a || !b || typeof a !== "object" || typeof b !== "object") return false;
+  return a.id === b.id && a.label === b.label;
+}
+
+function reconcileColumns(
+  prevColumns: readonly InternalBoardColumn[],
+  nextRawColumns: readonly J3BoardColumn[] | undefined,
   pending: PendingMove | null = null,
 ): InternalBoardColumn[] {
-  const cloned = cloneBoardColumns(columns);
-  const usedKeys = new Set<string>();
-  let reservedCol = -1;
-  let reservedItem = -1;
+  const nextCols = cloneBoardColumns(nextRawColumns);
+  const prevPools: PrevPoolEntry[][] = prevColumns.map((col) =>
+    col.entries
+      .filter((entry) => !pending || entry.key !== pending.entryKey)
+      .map((entry) => {
+        const rawTask = rawTaskOf(entry.task);
+        return {
+          key: entry.key,
+          rawTask,
+          id: rawTask && typeof rawTask === "object" ? rawTask.id : undefined,
+          label: rawTask && typeof rawTask === "object" ? rawTask.label : "",
+        };
+      }),
+  );
+  const nextRawTasks: J3BoardTask[][] = nextCols.map((col) => col.items.map(rawTaskOf));
+  const assignedKeys: Array<Array<string | null>> = nextCols.map((col) =>
+    new Array<string | null>(col.items.length).fill(null),
+  );
+  let pendingMatched = false;
 
-  if (pending) {
-    const destCol = cloned[pending.destColIndex];
-    const destTask = destCol?.items[pending.destItemIndex];
-    if (
-      destTask
-      && typeof destTask === "object"
-      && destTask.id === pending.id
-      && destTask.label === pending.label
-    ) {
-      reservedCol = pending.destColIndex;
-      reservedItem = pending.destItemIndex;
-      usedKeys.add(pending.entryKey);
-      const rawDestTask = toRaw(destTask);
-      if (!entryIds.has(rawDestTask)) {
-        entryIds.set(rawDestTask, pending.entryKey);
+  // Pass 1a: Match pending move by raw object identity in destCol first.
+  if (pending && pending.destColIndex >= 0 && pending.destColIndex < nextCols.length) {
+    const destCol = pending.destColIndex;
+    const destRawTasks = nextRawTasks[destCol];
+    const destPool = prevPools[destCol] ?? [];
+    const matchingSlots: number[] = [];
+    for (let i = 0; i < destRawTasks.length; i += 1) {
+      if (destRawTasks[i] === pending.rawTask) {
+        matchingSlots.push(i);
+      }
+    }
+    if (matchingSlots.length > 0) {
+      const prevSameRawCount = destPool.filter((entry) => entry.rawTask === pending.rawTask).length;
+      let targetSlot = -1;
+      if (prevSameRawCount === 0) {
+        targetSlot = matchingSlots[0];
+      } else if (
+        pending.destItemIndex >= 0
+        && pending.destItemIndex < destRawTasks.length
+        && destRawTasks[pending.destItemIndex] === pending.rawTask
+      ) {
+        targetSlot = pending.destItemIndex;
+      } else {
+        targetSlot = matchingSlots[Math.min(prevSameRawCount, matchingSlots.length - 1)];
+      }
+      if (targetSlot >= 0) {
+        assignedKeys[destCol][targetSlot] = pending.entryKey;
+        pendingMatched = true;
       }
     }
   }
 
-  return cloned.map((col, colIndex) => {
-    const raw = columns?.[colIndex] ?? col;
-    const entries = col.items.map((task, itemIndex) => {
-      const rawTask = task && typeof task === "object" ? toRaw(task) : task;
-      if (colIndex === reservedCol && itemIndex === reservedItem && pending) {
-        return { key: pending.entryKey, task: rawTask };
+  // Pass 1b: Same-column surviving raw object identity for unchanged columns & entries.
+  for (let c = 0; c < nextCols.length; c += 1) {
+    const pool = prevPools[c];
+    if (!pool || pool.length === 0) continue;
+    const rawTasks = nextRawTasks[c];
+    for (let i = 0; i < rawTasks.length; i += 1) {
+      if (assignedKeys[c][i] !== null) continue;
+      const rawTask = rawTasks[i];
+      if (!rawTask || typeof rawTask !== "object") continue;
+      const matchIdx = pool.findIndex((entry) => entry.rawTask === rawTask);
+      if (matchIdx >= 0) {
+        const [matched] = pool.splice(matchIdx, 1);
+        assignedKeys[c][i] = matched.key;
       }
-      if (rawTask && typeof rawTask === "object") {
-        let base = entryIds.get(rawTask);
-        if (!base) {
-          base = `j3b-${++nextEntrySeq}`;
-          entryIds.set(rawTask, base);
+    }
+  }
+
+  // Pass 1c: Cross-column surviving raw object identity.
+  for (let c = 0; c < nextCols.length; c += 1) {
+    const rawTasks = nextRawTasks[c];
+    for (let i = 0; i < rawTasks.length; i += 1) {
+      if (assignedKeys[c][i] !== null) continue;
+      const rawTask = rawTasks[i];
+      if (!rawTask || typeof rawTask !== "object") continue;
+      for (let pc = 0; pc < prevPools.length; pc += 1) {
+        if (pc === c) continue;
+        const pool = prevPools[pc];
+        const matchIdx = pool.findIndex((entry) => entry.rawTask === rawTask);
+        if (matchIdx >= 0) {
+          const [matched] = pool.splice(matchIdx, 1);
+          assignedKeys[c][i] = matched.key;
+          break;
         }
-        return { key: nextUniqueKey(base, usedKeys), task: rawTask };
       }
-      return { key: nextUniqueKey(`j3b-${++nextEntrySeq}`, usedKeys), task: rawTask };
+    }
+  }
+
+  // Pass 2: Shallow-cloned controlled move fallback when pending was not matched by raw object identity.
+  if (pending && !pendingMatched && pending.destColIndex >= 0 && pending.destColIndex < nextCols.length) {
+    const destCol = pending.destColIndex;
+    const destTasks = nextRawTasks[destCol];
+    const destPool = prevPools[destCol] ?? [];
+
+    const pendingMatchingSlots: number[] = [];
+    for (let i = 0; i < destTasks.length; i += 1) {
+      if (assignedKeys[destCol][i] === null && sameIdAndLabel(destTasks[i], pending)) {
+        pendingMatchingSlots.push(i);
+      }
+    }
+    const holdSlot =
+      pendingMatchingSlots.length > 1 && pendingMatchingSlots.includes(pending.destItemIndex)
+        ? pending.destItemIndex
+        : -1;
+
+    for (let p = 0; p < destPool.length; ) {
+      const prevEntry = destPool[p];
+      let slotIdx = -1;
+      for (let i = 0; i < destTasks.length; i += 1) {
+        if (i === holdSlot) continue;
+        if (assignedKeys[destCol][i] !== null) continue;
+        if (sameIdAndLabel(destTasks[i], prevEntry)) {
+          slotIdx = i;
+          break;
+        }
+      }
+      if (slotIdx >= 0) {
+        assignedKeys[destCol][slotIdx] = prevEntry.key;
+        destPool.splice(p, 1);
+      } else {
+        p += 1;
+      }
+    }
+
+    let targetSlot = -1;
+    if (
+      pending.destItemIndex >= 0
+      && pending.destItemIndex < destTasks.length
+      && assignedKeys[destCol][pending.destItemIndex] === null
+      && sameIdAndLabel(destTasks[pending.destItemIndex], pending)
+    ) {
+      targetSlot = pending.destItemIndex;
+    } else {
+      for (let i = 0; i < destTasks.length; i += 1) {
+        if (assignedKeys[destCol][i] === null && sameIdAndLabel(destTasks[i], pending)) {
+          targetSlot = i;
+          break;
+        }
+      }
+    }
+    if (targetSlot >= 0) {
+      assignedKeys[destCol][targetSlot] = pending.entryKey;
+      pendingMatched = true;
+    }
+  }
+
+  // If a pending move did not match in destCol (e.g. controlled parent rejected the move),
+  // return its entry to prevPools[fromColIndex] so an unmoved item can retain its key.
+  if (pending && !pendingMatched && prevPools[pending.fromColIndex]) {
+    prevPools[pending.fromColIndex].push({
+      key: pending.entryKey,
+      rawTask: pending.rawTask,
+      id: pending.id,
+      label: pending.label,
     });
+  }
+
+  // Pass 3: Same-column cloned entry retention + fresh monotonic keys for genuinely new entries.
+  for (let c = 0; c < nextCols.length; c += 1) {
+    const pool = prevPools[c];
+    const rawTasks = nextRawTasks[c];
+    for (let i = 0; i < rawTasks.length; i += 1) {
+      if (assignedKeys[c][i] !== null) continue;
+      const rawTask = rawTasks[i];
+      if (pool && pool.length > 0) {
+        let matchIdx = rawTask && typeof rawTask === "object"
+          ? pool.findIndex((entry) => entry.rawTask === rawTask)
+          : -1;
+        if (matchIdx < 0) {
+          matchIdx = pool.findIndex((entry) => sameIdAndLabel(rawTask, entry));
+        }
+        if (matchIdx >= 0) {
+          const [matched] = pool.splice(matchIdx, 1);
+          assignedKeys[c][i] = matched.key;
+          continue;
+        }
+      }
+      assignedKeys[c][i] = nextEntryKey();
+    }
+  }
+
+  return nextCols.map((col, colIndex) => {
+    const rawCol = nextRawColumns?.[colIndex];
+    const raw = rawCol ? toRaw(rawCol) : col;
+    const entries: InternalBoardEntry[] = col.items.map((_task, itemIndex) => ({
+      key: assignedKeys[colIndex][itemIndex] ?? nextEntryKey(),
+      task: nextRawTasks[colIndex][itemIndex],
+    }));
     return { label: col.label, limit: col.limit, entries, raw };
   });
 }
@@ -139,7 +298,7 @@ function isColumnAtLimit(col: InternalBoardColumn): boolean {
 }
 
 const root = ref<HTMLDivElement | null>(null);
-const localColumns = ref<InternalBoardColumn[]>(toInternalColumns(props.columns));
+const localColumns = ref<InternalBoardColumn[]>(reconcileColumns([], props.columns));
 const hint = ref("");
 const dropTarget = ref(-1);
 const isCoarse = ref(false);
@@ -161,6 +320,10 @@ type EndDrag = (event: PointerEvent | null, reason?: "commit" | "cancel" | "lost
 interface ActiveDrag {
   pointerId: number;
   entryKey: string;
+  sourceColIndex: number;
+  sourceRawCol: J3BoardColumn;
+  sourceLabel: string;
+  sourceLimit: number | null | undefined;
   node: HTMLElement;
   isAttached: () => boolean;
   end: EndDrag;
@@ -177,13 +340,26 @@ watch(
   (next) => {
     const pending = pendingMove;
     pendingMove = null;
-    localColumns.value = toInternalColumns(next, pending);
+    localColumns.value = reconcileColumns(localColumns.value, next, pending);
     if (!activeDrag) return;
-    if (!findEntryByKey(activeDrag.entryKey) || !activeDrag.isAttached()) {
+    const drag = activeDrag;
+    const located = findEntryByKey(drag.entryKey);
+    const nextCol = located ? localColumns.value[located.colIndex] : undefined;
+    const sourceMoved = (next ?? []).some(
+      (col, idx) => idx !== drag.sourceColIndex && toRaw(col) === drag.sourceRawCol,
+    );
+    if (
+      !located
+      || !nextCol
+      || !drag.isAttached()
+      || located.colIndex !== drag.sourceColIndex
+      || nextCol.label !== drag.sourceLabel
+      || nextCol.limit !== drag.sourceLimit
+      || sourceMoved
+    ) {
       cancelDrag();
       return;
     }
-    const drag = activeDrag;
     void nextTick(() => {
       if (activeDrag === drag && (!findEntryByKey(drag.entryKey) || !drag.isAttached())) {
         cancelDrag();
@@ -217,11 +393,13 @@ function moveEntry(entryKey: string, toIndex: number, trigger?: EventTarget | nu
   dest.entries.push(moved);
   const movedTask = toRaw(moved.task);
   const currentPending: PendingMove = {
-    destColIndex: toIndex,
-    destItemIndex: dest.entries.length - 1,
+    entryKey: moved.key,
+    rawTask: movedTask,
     id: movedTask.id,
     label: movedTask.label,
-    entryKey: moved.key,
+    fromColIndex: fromIndex,
+    destColIndex: toIndex,
+    destItemIndex: dest.entries.length - 1,
   };
   pendingMove = currentPending;
   hint.value = `${movedTask.label} moved to ${dest.label}.`;
@@ -272,7 +450,14 @@ function onWindowKeydown(event: KeyboardEvent): void {
 function onTaskPointerDown(event: PointerEvent, entryKey: string): void {
   if (effectivelyDisabled(event.currentTarget)) return;
   if (event.button !== 0 || activeDrag !== null) return;
-  if (!findEntryByKey(entryKey)) return;
+  const located = findEntryByKey(entryKey);
+  if (!located) return;
+  const sourceCol = localColumns.value[located.colIndex];
+  if (!sourceCol) return;
+  const sourceColIndex = located.colIndex;
+  const sourceRawCol = toRaw(sourceCol.raw);
+  const sourceLabel = sourceCol.label;
+  const sourceLimit = sourceCol.limit;
   const node = event.currentTarget as HTMLElement | null;
   if (!node || !root.value) return;
   const pointerId = event.pointerId;
@@ -329,7 +514,17 @@ function onTaskPointerDown(event: PointerEvent, entryKey: string): void {
 
   const onEnd = (ev: PointerEvent) => end(ev);
 
-  activeDrag = { pointerId, entryKey, node, isAttached, end };
+  activeDrag = {
+    pointerId,
+    entryKey,
+    sourceColIndex,
+    sourceRawCol,
+    sourceLabel,
+    sourceLimit,
+    node,
+    isAttached,
+    end,
+  };
   node.addEventListener("pointermove", onMove);
   node.addEventListener("pointerup", onEnd);
   node.addEventListener("pointercancel", onEnd);

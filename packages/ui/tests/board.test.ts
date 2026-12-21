@@ -306,7 +306,13 @@ describe("J3Board", () => {
 
     // Swap Queue and Review mid-drag (remounts the captured Queue task button).
     await wrapper.setProps({ columns: [review, queue, done] });
+    await nextTick();
     const colsAfter = mockRects();
+
+    // Drag cancels immediately on prop update before any lostpointercapture or pointerup arrives.
+    for (const col of colsAfter) {
+      expect(col.classes()).not.toContain("j3-board-column--target");
+    }
 
     // Browser delivers lostpointercapture to document when captured node detaches, then pointerup lands over Done.
     document.dispatchEvent(new PointerEvent("lostpointercapture", { bubbles: true, pointerId: 20 }));
@@ -331,6 +337,58 @@ describe("J3Board", () => {
     expect(wrapper.emitted("move")).toHaveLength(1);
     expect(wrapper.emitted("move")![0][0]).toEqual({ item: alpha, from: 1, to: 2 });
 
+    wrapper.unmount();
+  });
+
+  it("cancels an active drag immediately when same-label columns with a shared task swap mid-drag", async () => {
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const shared = { id: "SH1", label: "Shared task" };
+    const queueA: J3BoardColumn = { label: "Queue", limit: 4, items: [shared] };
+    const queueB: J3BoardColumn = { label: "Queue", limit: 2, items: [shared] };
+    const done: J3BoardColumn = { label: "Done", limit: 4, items: [] };
+    const wrapper = mount(J3Board, {
+      attachTo: host,
+      props: { columns: [queueA, queueB, done] },
+    });
+
+    const mockRects = () => {
+      const cols = wrapper.findAll("section.j3-board-column");
+      vi.spyOn(cols[0].element, "getBoundingClientRect").mockReturnValue({
+        left: 0, right: 200, top: 0, bottom: 200, width: 200, height: 200, x: 0, y: 0, toJSON: () => ({}),
+      });
+      vi.spyOn(cols[1].element, "getBoundingClientRect").mockReturnValue({
+        left: 220, right: 420, top: 0, bottom: 200, width: 200, height: 200, x: 220, y: 0, toJSON: () => ({}),
+      });
+      vi.spyOn(cols[2].element, "getBoundingClientRect").mockReturnValue({
+        left: 440, right: 640, top: 0, bottom: 200, width: 200, height: 200, x: 440, y: 0, toJSON: () => ({}),
+      });
+      return cols;
+    };
+
+    const colsBefore = mockRects();
+    const firstQueueBtn = colsBefore[0].get("button.j3-board-task").element as HTMLButtonElement;
+    firstQueueBtn.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0, pointerId: 30, clientX: 50, clientY: 50 }));
+    firstQueueBtn.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, pointerId: 30, clientX: 500, clientY: 50 }));
+    await nextTick();
+    expect(colsBefore[2].classes()).toContain("j3-board-column--target");
+
+    // Swap the two same-label columns mid-drag; button stays in slot 0 so drag must cancel on source identity/limit change.
+    await wrapper.setProps({ columns: [queueB, queueA, done] });
+    await nextTick();
+    const colsAfter = mockRects();
+
+    for (const col of colsAfter) {
+      expect(col.classes()).not.toContain("j3-board-column--target");
+    }
+
+    firstQueueBtn.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, pointerId: 30, clientX: 500, clientY: 50 }));
+    await nextTick();
+
+    expect(wrapper.emitted("move")).toBeUndefined();
+    expect(colsAfter[0].findAll("button.j3-board-task")).toHaveLength(1);
+    expect(colsAfter[1].findAll("button.j3-board-task")).toHaveLength(1);
+    expect(colsAfter[2].findAll("button.j3-board-task")).toHaveLength(0);
     wrapper.unmount();
   });
 
@@ -429,6 +487,137 @@ describe("J3Board", () => {
     expect(remainingInQueue[0].attributes("data-j3-board-entry")).toBeTruthy();
     expect(movedToReview[0].attributes("data-j3-board-entry")).toBeTruthy();
     expect(remainingInQueue[0].attributes("data-j3-board-entry")).not.toBe(movedToReview[0].attributes("data-j3-board-entry"));
+    wrapper.unmount();
+  });
+
+  it("restores focus to the moved task when a controlled parent sorts the destination (same-identity and shallow-cloned)", async () => {
+    // (a) Distinct A and B with identical id/label; controlled parent sorts Review into [A, B] after moving A.
+    const hostA = document.createElement("div");
+    document.body.appendChild(hostA);
+    const taskA = { id: "DUP", label: "Same task" };
+    const taskB = { id: "DUP", label: "Same task" };
+    const SameIdSortedHost = defineComponent({
+      setup() {
+        const columns = ref<J3BoardColumn[]>([
+          { label: "Queue", limit: 4, items: [taskA] },
+          { label: "Review", limit: 4, items: [taskB] },
+        ]);
+        return () => h(J3Board, {
+          columns: columns.value,
+          "onUpdate:columns": (next: J3BoardColumn[]) => {
+            columns.value = [
+              next[0],
+              { ...next[1], items: [taskA, taskB] },
+            ];
+          },
+        });
+      },
+    });
+    const wrapperA = mount(SameIdSortedHost, { attachTo: hostA });
+    const queueBtnA = wrapperA.findAll("section.j3-board-column")[0].get("button.j3-board-task");
+    const reviewBtnB = wrapperA.findAll("section.j3-board-column")[1].get("button.j3-board-task");
+    const keyA = queueBtnA.attributes("data-j3-board-entry");
+    const keyB = reviewBtnB.attributes("data-j3-board-entry");
+
+    (queueBtnA.element as HTMLButtonElement).focus();
+    await queueBtnA.trigger("keydown", { key: "ArrowRight" });
+    await nextTick();
+    await nextTick();
+
+    const reviewButtonsA = wrapperA.findAll("section.j3-board-column")[1].findAll("button.j3-board-task");
+    expect(reviewButtonsA).toHaveLength(2);
+    expect(reviewButtonsA[0].attributes("data-j3-board-entry")).toBe(keyA);
+    expect(reviewButtonsA[1].attributes("data-j3-board-entry")).toBe(keyB);
+    expect(document.activeElement).toBe(reviewButtonsA[0].element);
+    expect(document.activeElement).not.toBe(reviewButtonsA[1].element);
+    wrapperA.unmount();
+
+    // (b) Distinct tasks where controlled parent shallow-clones AND sorts destination so the moved clone lands at index 0.
+    const hostB = document.createElement("div");
+    document.body.appendChild(hostB);
+    const ClonedSortedHost = defineComponent({
+      setup() {
+        const columns = ref<J3BoardColumn[]>([
+          { label: "Queue", limit: 4, items: [{ id: "Q01", label: "Alpha" }] },
+          { label: "Review", limit: 4, items: [{ id: "Q02", label: "Beta" }] },
+        ]);
+        return () => h(J3Board, {
+          columns: columns.value,
+          "onUpdate:columns": (next: J3BoardColumn[]) => {
+            columns.value = next.map((col, idx) => ({
+              ...col,
+              items: (idx === 1
+                ? [...col.items].sort((a, b) => a.id.localeCompare(b.id))
+                : col.items
+              ).map(t => ({ ...t })),
+            }));
+          },
+        });
+      },
+    });
+    const wrapperB = mount(ClonedSortedHost, { attachTo: hostB });
+    const alphaBtn = wrapperB.findAll("section.j3-board-column")[0].get('button[data-task="Q01"]');
+    (alphaBtn.element as HTMLButtonElement).focus();
+    await alphaBtn.trigger("keydown", { key: "ArrowRight" });
+    await nextTick();
+    await nextTick();
+
+    const reviewButtonsB = wrapperB.findAll("section.j3-board-column")[1].findAll("button.j3-board-task");
+    expect(reviewButtonsB.map(b => b.attributes("data-task"))).toEqual(["Q01", "Q02"]);
+    expect(document.activeElement).toBe(reviewButtonsB[0].element);
+    expect(document.activeElement).not.toBe(reviewButtonsB[1].element);
+    wrapperB.unmount();
+  });
+
+  it("keeps moved shared-task entry key, DOM element and focus stable across unrelated shallowRef column updates", async () => {
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const shared = { id: "SH1", label: "Shared task" };
+    const columns = shallowRef<J3BoardColumn[]>([
+      { label: "Queue", limit: 4, items: [shared, shared] },
+      { label: "Review", limit: 4, items: [] },
+      { label: "Done", limit: 4, items: [] },
+    ]);
+    const ShallowSharedHost = defineComponent({
+      setup() {
+        return () => h(J3Board, {
+          columns: columns.value,
+          "onUpdate:columns": (next: J3BoardColumn[]) => {
+            columns.value = next;
+          },
+        });
+      },
+    });
+    const wrapper = mount(ShallowSharedHost, { attachTo: host });
+
+    const initialQueueButtons = wrapper.findAll("section.j3-board-column")[0].findAll("button.j3-board-task");
+    expect(initialQueueButtons).toHaveLength(2);
+    (initialQueueButtons[0].element as HTMLButtonElement).focus();
+    await initialQueueButtons[0].trigger("keydown", { key: "ArrowRight" });
+    await nextTick();
+    await nextTick();
+
+    const reviewBtnBefore = wrapper.findAll("section.j3-board-column")[1].get("button.j3-board-task");
+    const reviewElementBefore = reviewBtnBefore.element;
+    const reviewKeyBefore = reviewBtnBefore.attributes("data-j3-board-entry");
+    expect(reviewKeyBefore).toBeTruthy();
+    expect(document.activeElement).toBe(reviewElementBefore);
+
+    // Update unrelated Done column without moving anything in Queue or Review.
+    columns.value = [
+      columns.value[0],
+      columns.value[1],
+      { ...columns.value[2], items: [{ id: "D1", label: "Done item" }] },
+    ];
+    await nextTick();
+    await nextTick();
+
+    const reviewBtnAfter = wrapper.findAll("section.j3-board-column")[1].get("button.j3-board-task");
+    const queueBtnAfter = wrapper.findAll("section.j3-board-column")[0].get("button.j3-board-task");
+    expect(reviewBtnAfter.attributes("data-j3-board-entry")).toBe(reviewKeyBefore);
+    expect(reviewBtnAfter.attributes("data-j3-board-entry")).not.toBe(queueBtnAfter.attributes("data-j3-board-entry"));
+    expect(reviewBtnAfter.element).toBe(reviewElementBefore);
+    expect(document.activeElement).toBe(reviewElementBefore);
     wrapper.unmount();
   });
 

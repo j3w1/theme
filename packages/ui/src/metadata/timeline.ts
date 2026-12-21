@@ -28,7 +28,7 @@ export interface J3TimelineItemObject {
   stateLabel?: string;
   /** Optional muted secondary line rendered under the row (`who · when`). */
   meta?: string;
-  /** Explicit progress-node state overriding index comparison against `current`. */
+  /** Explicit progress-node state overriding index comparison against `current`; in `progress` and `stepper` modes the first explicit `"current"` takes precedence for the single active step, and `"done"` or `"pending"` excludes that item from `current`-key selection. */
   node?: J3TimelineNodeState;
   /** Local start hour (0–24) for day-lane bars. */
   start?: number;
@@ -41,7 +41,7 @@ export type J3TimelineItem = string | number | J3TimelineItemObject;
 export interface J3TimelineProps {
   /** Ordered milestones or scheduled day entries (defaults to []). */
   items?: readonly J3TimelineItem[];
-  /** Key of the active step (`aria-current="step"`). */
+  /** Key of the active step (`aria-current="step"`); in `progress` and `stepper` modes the first explicit `node: "current"` takes precedence, and items with `node: "done"` or `node: "pending"` are excluded from `current`-key selection. */
   current?: string | number;
   /** Render a 24-hour horizontal day lane for each item's `start` and `end` hours. */
   day?: boolean;
