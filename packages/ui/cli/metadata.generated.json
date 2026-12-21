@@ -331,6 +331,11 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3Sparkline",
+      "id": "j3sparkline",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3Splitter",
       "id": "j3splitter",
       "import": "@j3w1/ui"
@@ -2133,6 +2138,7 @@
     "j3-sl-tone-out",
     "j3-sl-tone-warn",
     "j3-sl-v",
+    "j3-sparkline",
     "j3-splitter",
     "j3-splitter--stack",
     "j3-splitter-handle",

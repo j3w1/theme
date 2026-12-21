@@ -57,7 +57,9 @@ import { boardMetadata } from "../../packages/ui/src/metadata/board.ts";
 import { alertMetadata, bannerMetadata, toastMetadata } from "../../packages/ui/src/metadata/messages.ts";
 import {
   CHART_RUNTIME_TOKENS,
+  SPARKLINE_RUNTIME_TOKENS,
   chartMetadata,
+  sparklineMetadata,
 } from "../../packages/ui/src/metadata/charts.ts";
 import { activityRowMetadata, listRowMetadata } from "../../packages/ui/src/metadata/lists.ts";
 // C5 components: metadata imports (C5 coordinator).
@@ -448,6 +450,11 @@ const records = [
     keyboard: "A static activity row adds no tab stop. When interactive, href (passing URL safety), or an activate listener is present, the row renders a full-row overlay control (.j3-row-action) as a single tab stop drawing a 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only; nested controls such as Retry in actions remain independent tab stops, and on coarse pointers the mobile actions toggle (.j3-row-more) draws J3Button's focus ring. Disabled rows set aria-disabled on the hit-testable root, keep static text exposed to assistive technology, mark the actions container inert, disable the built-in row action and mobile toggle, and remove slotted controls in leading, content and trailing slots from the tab order while blocking activation and moving focus out if already focused.",
     accessibility: "Shares the compact row layout (5 / 10 px padding, 8 px gaps, 1 px v5 line bottom border, 11.5 px mono text at 1.5 line height) tailored for activity and sync history: leading J3Status state (or leading slot), bold v5 bright title at rest switching to bold v5 heading when unread, 11 / 16 px v5 text rose metadata and short trailing timestamp, and an actions slot for recovery actions such as Retry. Active rows expose aria-current=\"true\" (with Highlight/HighlightText under forced-colors on enabled rows). Safe href handling, clickable v5 hover lift, A31 disabled guard (38 % opacity, 1 px v5 disabled border, not-allowed cursor on the hit-testable root, never lifts on hover), and coarse-pointer swipe/toggle row actions match J3ListRow. Selection follows the provider and defaults to on for content.",
   },
+  {
+    name: "J3Sparkline", ...sparklineMetadata,
+    keyboard: "The sparkline surface (role slider) is one tab stop. ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End step across samples with polite aria-live readouts, Enter or Space emits select, and Escape cancels an active drag or cursor. Keyboard focus draws a 1 px solid v5 focus ring 2 px inside its edge (Highlight under forced colours), never after a mouse press.",
+    accessibility: "Compact inline trend chart delegating to J3Chart in compact mode (170 px max width, 44 px plot height) for line or bar sparklines with warm approved v5 series roles (optional color prop and item overrides restricted to approved v5 role keys; arbitrary CSS colours ignored), single-point resting markers, overflow-safe negative/non-finite handling, forced-colors legibility, and state delegation to J3Skeleton (loading), J3ErrorState (error with Retry forwarding retry), and J3EmptyState (empty). Selection follows the provider and defaults to on for content.",
+  },
   // C5 components (C5 coordinator).
   {
     name: "J3PlatformMark", ...platformMarkMetadata,
@@ -527,6 +534,7 @@ const EXTRA_CSS_SELECTORS = {
 
 const RUNTIME_TOKENS = {
   J3Chart: CHART_RUNTIME_TOKENS,
+  J3Sparkline: SPARKLINE_RUNTIME_TOKENS,
 };
 
 const tokensUsed = (css, name) => {
