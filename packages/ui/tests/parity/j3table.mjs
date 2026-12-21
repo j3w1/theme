@@ -8,7 +8,7 @@
 const PERMANENT = "permanent";
 const A71_RULING = "Analyst A116 #1 / A71 (2)+(3) / decision 134: J3ScrollArea hides its coarse-pointer horizontal scroll indicator at rest instead of v1.38's red rest thumb (html:5192); scrollbar-strip pixels only (bottom 4 px).";
 const A71_CAUSE = "decision 134: no touch scrollbar at rest; v1.38 drew desktop scrollbars under touch emulation.";
-const A117_ZEBRA_COMPOSITE_RULING = "Analyst A117 #2 / A112 composite (permanent): zebra-8 w412-touch fractional DPR combines decision 134/A71 bottom scrollbar strip + A48 fractional-DPR sticky first-column zebra row-edge seams (valuesEqual and rectsEqual; DPR 1.25: 1896 scrollbar + 671 sticky zebra edge = 2567 px, 0 unassigned; DPR 1.5: 2728 scrollbar + 675 sticky zebra edge = 3403 px, 0 unassigned).";
+const A117_ZEBRA_COMPOSITE_RULING = "Analyst A117 #2 / A112 composite (permanent; verified via packages/ui/tests/parity/tools/table-mask-attribution.mjs): zebra-8 w412-touch fractional DPR combines decision 134/A71 bottom scrollbar strip + A48 fractional-DPR sticky first-column zebra row-edge seams (valuesEqual and rectsEqual; DPR 1.25: 1896 scrollbar + 671 sticky zebra edge = 2567 px, 0 unassigned; DPR 1.5: 2728 scrollbar + 675 sticky zebra edge = 3403 px, 0 unassigned).";
 const A117_ZEBRA_COMPOSITE_CAUSE = "A117 #2 composite: decision 134 touch scrollbar strip (1896 px at DPR 1.25, 2728 px at DPR 1.5) plus A48 fractional-DPR sticky first-column zebra row-edge seams (671 px at DPR 1.25, 675 px at DPR 1.5); mask sums match totals with 0 unassigned.";
 const A116_SVG_S4_RULING = "Analyst A116 #2 (A115 class, permanent; re-check on #451 placement pass-through): J3Status failed SVG icon raster phase on static-4 at DPR 1 s2 from v1.38 div.viewport wholePixel() dy +0.34375 px offset; values and rects equal, all changed pixels inside that one SVG.";
 const A116_SVG_S4_CAUSE = "A116/A115: J3Status SVG icon raster phase on static-4 at DPR 1 s2; v1.38 div.viewport sits at wholePixel() dy +0.34375 px (A15) while kit renders at a whole pixel.";
@@ -54,6 +54,7 @@ export default {
     root: ":scope",
     table: "table",
     firstRow: "table tbody:first-of-type > tr:first-child",
+    firstCell: "table tbody:first-of-type > tr:first-child > td:first-child",
   },
   states: {
     "static-4": {

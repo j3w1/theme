@@ -779,6 +779,89 @@ describe("J3DataTable", () => {
       if (origDpr) Object.defineProperty(window, "devicePixelRatio", origDpr);
     }
   });
+
+  it("reserves explicit row IDs before assigning fallback keys so mixed keyed and keyless rows never collide", async () => {
+    const selected = ref<Array<string | number>>([]);
+    const bulkEvents: Array<Array<string | number>> = [];
+    const mixedRows = ref<J3TableRow[]>([
+      { id: 1, supplier: "Explicit Row 1", items: 10 },
+      { supplier: "Keyless Row 2", items: 20, disabled: false },
+    ]);
+
+    const wrapper = mount(defineComponent({
+      setup() {
+        return () => h(J3Provider, null, () =>
+          h(J3DataTable, {
+            label: "Mixed identity",
+            columns: [
+              { key: "supplier", label: "Supplier" },
+              { key: "items", label: "Items", numeric: true },
+            ],
+            rows: mixedRows.value,
+            selectRows: true,
+            selected: selected.value,
+            pageSize: 1,
+            "onUpdate:selected": (next: Array<string | number>) => { selected.value = next; },
+            onBulk: (ids: Array<string | number>) => bulkEvents.push(ids),
+          }),
+        );
+      },
+    }));
+
+    // Select page 1 (explicit id: 1).
+    await wrapper.find("tbody tr button.j3-checkbox-control").trigger("click");
+    await nextTick();
+    expect(selected.value).toEqual([1]);
+
+    // Page 2 (keyless row at source index 1) must NOT inherit key 1 or appear selected.
+    await wrapper.find("button.j3-data-table-page-next").trigger("click");
+    await nextTick();
+    expect(wrapper.find("tbody tr").text()).toContain("Keyless Row 2");
+    expect(wrapper.find("tbody tr").attributes("aria-selected")).toBeUndefined();
+    expect(wrapper.find("tbody tr button.j3-checkbox-control").attributes("aria-checked")).toBe("false");
+
+    // Disabling the keyless second row must NOT strip the explicit id: 1 row's selection or bulk action.
+    mixedRows.value = [
+      { id: 1, supplier: "Explicit Row 1", items: 10 },
+      { supplier: "Keyless Row 2", items: 20, disabled: true },
+    ];
+    await nextTick();
+    await wrapper.find("button.j3-data-table-page-prev").trigger("click");
+    await nextTick();
+    expect(wrapper.find("tbody tr").attributes("aria-selected")).toBe("true");
+    expect(wrapper.find("tbody tr button.j3-checkbox-control").attributes("aria-checked")).toBe("true");
+    expect(wrapper.find(".j3-data-table-bulk-count").text()).toBe("1 selected item");
+    await wrapper.find(".j3-data-table-bulk-apply").trigger("click");
+    expect(bulkEvents).toEqual([[1]]);
+  });
+
+  it("does not leak J3DataTable row-key bridge to unrelated J3Tables rendered in public slots", () => {
+    const wrapper = withProvider(() =>
+      h(
+        J3DataTable,
+        {
+          label: "Outer data table",
+          columns: [{ key: "id", label: "Order" }],
+          rows: [{ id: "outer-id" }],
+          selectRows: true,
+          selected: ["outer-id"],
+        },
+        {
+          actions: () =>
+            h(J3Table, {
+              label: "Inner static table",
+              columns: [{ key: "id", label: "Inner" }],
+              rows: [{ id: "inner-id" }],
+              selected: ["inner-id"],
+            }),
+        },
+      ),
+    );
+
+    const innerTable = wrapper.find('.j3-data-table-toolbar table.j3-table[aria-label="Inner static table"]');
+    expect(innerTable.exists()).toBe(true);
+    expect(innerTable.find("tbody tr").attributes("aria-selected")).toBe("true");
+  });
 });
 
 describe("J3FilterBar", () => {

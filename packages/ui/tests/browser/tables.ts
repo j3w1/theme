@@ -174,18 +174,34 @@ createApp(() =>
         }),
       ]),
       h("div", { id: "datatable-main-host" }, [
-        h(J3DataTable, {
-          label: "Orders",
-          columns: dtColumns,
-          rows: dtRows,
-          filterable: true,
-          selectRows: true,
-          selected: dtSelected.value,
-          sort: dtSort.value,
-          pageSize: 3,
-          "onUpdate:selected": (next: Array<string | number>) => { dtSelected.value = next; },
-          "onUpdate:sort": (next: J3TableSort) => { dtSort.value = next; },
-        }),
+        h(
+          J3DataTable,
+          {
+            label: "Orders",
+            columns: dtColumns,
+            rows: dtRows,
+            filterable: true,
+            selectRows: true,
+            selected: dtSelected.value,
+            sort: dtSort.value,
+            pageSize: 3,
+            "onUpdate:selected": (next: Array<string | number>) => { dtSelected.value = next; },
+            "onUpdate:sort": (next: J3TableSort) => { dtSort.value = next; },
+          },
+          {
+            actions: () =>
+              h("div", { id: "slotted-static-table-host" }, [
+                h(J3Table, {
+                  label: "Slotted static summary",
+                  columns: [
+                    { key: "id", label: "Code" },
+                    { key: "note", label: "Note" },
+                  ],
+                  rows: [{ id: "S1", note: "Static slot row" }],
+                }),
+              ]),
+          },
+        ),
       ]),
       h("div", { id: "datatable-inline-host" }, [
         h(J3DataTable, {

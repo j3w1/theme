@@ -115,8 +115,11 @@ function isFillCell(cellIndex: number): boolean {
 }
 
 function rowId(row: J3TableRow, index: number): J3TableRowKey {
-  const bridged = dataTableBridge?.value?.rowKeys?.[index];
-  if (bridged !== undefined) return bridged;
+  const bridge = dataTableBridge?.value;
+  if (bridge && bridge.rows === props.rows) {
+    const bridged = bridge.rowKeys[index];
+    if (bridged !== undefined) return bridged;
+  }
   return tableRowId(row, props.rowKey, index);
 }
 

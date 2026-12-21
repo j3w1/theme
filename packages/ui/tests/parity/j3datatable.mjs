@@ -10,7 +10,7 @@ const A113_LINE_HEIGHT = "Analyst A113 (A50.1 / A53 / A82): v1.38 wraps #example
 const A113_LINE_HEIGHT_CAUSE = "A113/A50.1: v1.38 .j3-prose leaks 1.6 line-height into .j3-data-table (docs page context, not component).";
 const A116_STICKY_RULING = "Analyst A116 #3 (A115 sticky class, permanent; re-check on #451): w412 s2 sticky th:first-child ('Order') snaps 1 CSS px differently due to v1.38 div.viewport wholePixel() dy -0.203125; Items, State and all body rows match at 0 px.";
 const A116_STICKY_CAUSE = "A116: sticky th:first-child snaps 1 CSS px differently because v1.38's docs viewport sits at dy -0.203125 (A15).";
-const A117_STICKY_COMPOSITE_RULING = "Analyst A117 #3 / A112 composite (permanent; re-check on #451): w412 DPR 1.25 s2 combines A116 #3 sticky Order header snap (709 px, y=63..87) + A48 fractional-DPR toolbar switch anti-aliasing (21 px, y=15..24, x=7..45) = 730 px, 0 unassigned.";
+const A117_STICKY_COMPOSITE_RULING = "Analyst A117 #3 / A112 composite (permanent; re-check on #451; verified via packages/ui/tests/parity/tools/table-mask-attribution.mjs): w412 DPR 1.25 s2 combines A116 #3 sticky Order header snap (709 px, inside orderHeader rect) + A48 fractional-DPR toolbar switch anti-aliasing (21 px, above table rect) = 730 px, 0 unassigned.";
 const A117_STICKY_COMPOSITE_CAUSE = "A117 #3 composite: A116 #3 sticky Order header snap (709 px) plus A48 fractional-DPR toolbar switch anti-aliasing (21 px); mask sums match 730 px with 0 unassigned.";
 const A116_NOISE_RULING = "Analyst A116 #4 / A117 #4 (temporary, wait on #451): 5 A48 fractional-DPR captures (<=1 %, <=2000 px, maxD 1-7) and 3 A54 DPR 1.5 s2 1-device-pixel vertical shifts (dy +1, shiftedChanged 0, maxChannelDelta 0) blocked from automatic pass only because A113's ruled root line-height sets facts.valuesEqual=false; drops once #451 makes valuesEqual ignore ruled value-only allowances. The 3 varying w412-touch-dpr1 D-076 toolbar-switch captures (s0.8, s1.15, s1.3) are unpinned per A54.2 / A117 #4 and reported apart as pending A117 gate fix.";
 const A116_NOISE_CAUSE = "A116 #4: A48 fractional-DPR and A54 dy +1 (shiftedChanged 0) captures blocked by A113 allowed root line-height (tracked in #451).";
@@ -48,6 +48,8 @@ export default {
   },
   parts: {
     root: ":scope",
+    table: "table",
+    orderHeader: "table thead > tr:first-child > th:first-child",
     firstRow: "table tbody:first-of-type > tr:first-child",
     firstCell: "table tbody:first-of-type > tr:first-child > td:first-child",
   },

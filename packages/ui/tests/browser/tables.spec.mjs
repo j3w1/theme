@@ -131,12 +131,12 @@ test("J3Table, J3DataTable and J3FilterBar match v1.38 final cascade tokens, zeb
 
   // J3DataTable inner table keeps component-scoped 12 / 18 px typography (v1.38 html:794, Analyst A113),
   // selected row fill, interactive td hover fill, and A31 disabled row keeping rest look under pointer.
-  const dtTable = root.locator("#datatable-main-host table.j3-table");
+  const dtTable = root.locator("#datatable-main-host > .j3-data-table > .j3-data-table-table table.j3-table");
   expect(await styleOf(dtTable, ["font-size", "line-height"])).toEqual({
     "font-size": "12px",
     "line-height": "18px",
   });
-  const dtRows = root.locator("#datatable-main-host .j3-table tbody:not(.j3-table-column-set) > tr");
+  const dtRows = dtTable.locator("tbody:not(.j3-table-column-set) > tr");
   await expect(dtRows.nth(0)).toHaveAttribute("aria-selected", "true");
   await expect(dtRows.nth(0)).toHaveCSS("background-color", selected);
 
@@ -178,6 +178,22 @@ test("J3Table, J3DataTable and J3FilterBar match v1.38 final cascade tokens, zeb
     cells.map((el) => ({ bg: getComputedStyle(el).backgroundColor, color: getComputedStyle(el).color })),
   );
   expect(readOnlyHovered).toEqual(readOnlyRest);
+
+  // a3.3: a plain static J3Table nested in a selectable J3DataTable slot NEVER inherits hover lift or 12/18 typography.
+  const slottedStaticTable = root.locator("#slotted-static-table-host table.j3-table");
+  expect(await styleOf(slottedStaticTable, ["font-size", "line-height"])).toEqual({
+    "font-size": "11.5px",
+    "line-height": "17.25px",
+  });
+  const slottedStaticRow = slottedStaticTable.locator("tbody > tr").first();
+  const slottedRest = await slottedStaticRow.locator("td").evaluateAll((cells) =>
+    cells.map((el) => ({ bg: getComputedStyle(el).backgroundColor, color: getComputedStyle(el).color })),
+  );
+  await slottedStaticRow.hover();
+  const slottedHovered = await slottedStaticRow.locator("td").evaluateAll((cells) =>
+    cells.map((el) => ({ bg: getComputedStyle(el).backgroundColor, color: getComputedStyle(el).color })),
+  );
+  expect(slottedHovered).toEqual(slottedRest);
 });
 
 test("J3Table keeps sticky first header and body cell pinned on horizontal scroll (LTR fine and RTL coarse)", verification({
@@ -255,7 +271,7 @@ test("J3DataTable and J3FilterBar keyboard navigation, inset focus rings (A14) a
   const activeColor = await resolvedColor(page, "var(--color-v5-active)");
 
   // Sort header button draws -3 px inset keyboard focus ring and toggles aria-sort on Enter.
-  const sortBtn = root.locator("#datatable-main-host thead th > button.j3-table-sort-btn").first();
+  const sortBtn = root.locator("#datatable-main-host > .j3-data-table > .j3-data-table-table thead th > button.j3-table-sort-btn").first();
   await sortBtn.focus();
   await page.keyboard.press("Shift+Tab");
   await page.keyboard.press("Tab");
@@ -267,7 +283,7 @@ test("J3DataTable and J3FilterBar keyboard navigation, inset focus rings (A14) a
     "outline-offset": "-3px",
   });
   await page.keyboard.press("Enter");
-  await expect(root.locator("#datatable-main-host thead th").nth(1)).toHaveAttribute("aria-sort", "ascending");
+  await expect(root.locator("#datatable-main-host > .j3-data-table > .j3-data-table-table thead th").nth(1)).toHaveAttribute("aria-sort", "ascending");
 
   // Pagination button draws -1 px inset keyboard focus ring.
   const pageBtn = root.locator('#datatable-main-host .j3-data-table-page-btn[aria-current="page"]');

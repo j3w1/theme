@@ -303,7 +303,8 @@ export const TABLE_NEUTRAL_MONEY_KINDS: ReadonlySet<string> = new Set([
 export const SELECT_COLUMN_KEY = "__selected";
 
 export interface J3DataTableBridge {
-  rowKeys?: readonly J3TableRowKey[];
+  rows: readonly J3TableRow[];
+  rowKeys: readonly J3TableRowKey[];
 }
 
 /** Module-internal bridge letting J3DataTable supply stable source row keys to J3Table without extra public props. */

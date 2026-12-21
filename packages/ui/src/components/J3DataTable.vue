@@ -114,15 +114,31 @@ const sourceColumns = computed<readonly J3TableColumn[]>(() => props.columns ?? 
 const sourceRows = computed<readonly J3TableRow[]>(() => props.rows ?? []);
 const selectedList = computed<readonly J3TableRowKey[]>(() => props.selected ?? []);
 
-// Resolve one stable key per source row before filtering, sorting or paging so rows without explicit IDs keep
-// identical identity across pages, sort orders, filters and virtualized slices (review a2.4).
-const indexedSourceRows = computed<IndexedTableRow[]>(() =>
-  sourceRows.value.map((row, sourceIndex) => ({
-    row,
-    key: tableRowId(row, props.rowKey, sourceIndex),
-    sourceIndex,
-  })),
-);
+// Resolve one stable unique key per source row before filtering, sorting or paging. Explicit row keys are reserved
+// first so a keyless row's fallback index can never collide with an explicit numeric key on another row (review a3.1).
+const indexedSourceRows = computed<IndexedTableRow[]>(() => {
+  const usedKeys = new Set<J3TableRowKey>();
+  for (const row of sourceRows.value) {
+    const explicit = row[props.rowKey];
+    if (typeof explicit === "string" || typeof explicit === "number") {
+      usedKeys.add(explicit);
+    }
+  }
+  let nextFallback = 0;
+  return sourceRows.value.map((row, sourceIndex) => {
+    const explicit = row[props.rowKey];
+    if (typeof explicit === "string" || typeof explicit === "number") {
+      return { row, key: explicit, sourceIndex };
+    }
+    let candidate = sourceIndex;
+    if (usedKeys.has(candidate)) {
+      while (usedKeys.has(nextFallback)) nextFallback += 1;
+      candidate = nextFallback;
+    }
+    usedKeys.add(candidate);
+    return { row, key: candidate, sourceIndex };
+  });
+});
 
 const disabledRowKeySet = computed<ReadonlySet<J3TableRowKey>>(() => {
   const disabled = new Set<J3TableRowKey>();
@@ -201,6 +217,7 @@ const visibleRows = computed<J3TableRow[]>(() => visibleEntries.value.map((entry
 const visibleRowKeys = computed<J3TableRowKey[]>(() => visibleEntries.value.map((entry) => entry.key));
 
 const tableBridge = computed<J3DataTableBridge>(() => ({
+  rows: visibleRows.value,
   rowKeys: visibleRowKeys.value,
 }));
 
@@ -391,6 +408,7 @@ function resolveCurrency(col: J3TableColumn, row: J3TableRow): string {
     </div>
 
     <J3Table
+      class="j3-data-table-table"
       :stack="stack"
       :columns="tableColumns"
       :column-set="columnSet"
