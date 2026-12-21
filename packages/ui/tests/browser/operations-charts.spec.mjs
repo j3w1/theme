@@ -153,6 +153,34 @@ test(
 );
 
 test(
+  "J3Heatmap keeps keyboard selection through hover and adopts a clicked cell",
+  verification({
+    component: "j3heatmap",
+    category: "keyboard",
+    states: ["focused", "hover", "selected"],
+    variants: ["activity"],
+    note: "Checks slider attributes and emitted indices with keyboard and mouse in Chromium, without a screen reader.",
+  }),
+  async ({ page }) => {
+    const plot = (await fixture(page)).locator("#hm-populated");
+    const slider = plot.getByRole("slider");
+    const cell = plot.locator('[data-plot-index="2"]');
+    await slider.focus();
+    await page.keyboard.press("End");
+    await cell.hover();
+    await expect(plot.getByRole("tooltip")).toContainText("Wed 00:00");
+    await expect(slider).toHaveAttribute("aria-valuetext", /Sun 23:00/);
+    await page.keyboard.press("Enter");
+    await cell.click();
+    await plot.locator('[data-plot-index="0"]').hover();
+    await expect(slider).toHaveAttribute("aria-valuenow", "3");
+    await page.keyboard.press("Enter");
+    expect(await page.evaluate(() => window.operationsChartEvents.selected))
+      .toEqual(["hm:167:Sun 23:00", "hm:2:Wed 00:00", "hm:2:Wed 00:00"]);
+  },
+);
+
+test(
   "C3-11 operations charts produce zero horizontal overflow at 1440 px, 412 px, 320 px, 200% text scale, and RTL",
   verification({
     component: "j3gantt",
@@ -310,7 +338,7 @@ test(
     category: "rendering",
     states: ["ssr", "hydrated"],
     variants: ["activity", "calendar"],
-    note: "Measures a missing Tuesday, eight consecutive empty rows and Apr 8–14 in Chromium at desktop and phone widths with default text size.",
+    note: "Measures a missing Tuesday, eight consecutive empty rows and blank middle or final weeks in Chromium at desktop and phone widths with default text size.",
   }),
   async ({ page }) => {
     for (const width of [1440, 412]) {
@@ -340,6 +368,9 @@ test(
         expect(tracks).toHaveLength(4);
         expect(parseFloat(tracks[0])).toBeLessThan(44);
         expect(tracks.slice(1)).toEqual(["44px", "44px", "44px"]);
+        const trailing = page.locator("#ssr-trailing-week .j3-heatmap-calendar");
+        await expect(trailing.locator("[data-plot-index]")).toHaveCount(14);
+        expect(await trailing.evaluate((el) => getComputedStyle(el).gridTemplateRows.split(" "))).toEqual(tracks);
       }
     }
   },

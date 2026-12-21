@@ -123,7 +123,7 @@ export function useOperationsPlot(config: {
   const selectableAttr = computed(() => String(selectable.value));
   const tableView = ref(false);
   const active = ref(-1);
-  const keyboardIndex = ref(0);
+  const keyboardIndex = ref<number | null>(null);
   const drag = useDrag();
   let tracking = false;
   let suppressClick = false;
@@ -180,8 +180,9 @@ export function useOperationsPlot(config: {
       });
     }
 
-    // A gap dismisses the readout without moving the focused slider.
-    const activeIdx = bounded(active.value < 0 ? keyboardIndex.value : active.value, count - 1, 0);
+    // Hover and gaps affect the preview only. A focused slider moves on keys or pointer commit.
+    const previewIdx = bounded(active.value, count - 1, -1);
+    const activeIdx = bounded(keyboardIndex.value ?? previewIdx, count - 1, 0);
     const describeRow = (k: number): string => {
       if (options.describe) return options.describe(k);
       const row = rows[k];
@@ -200,8 +201,13 @@ export function useOperationsPlot(config: {
     };
 
     function keyboardStep(k: number) {
-      const next = update(k);
-      if (options.marksOnly) keyboardIndex.value = next;
+      keyboardIndex.value = update(k);
+    }
+
+    function selectPointer(idx: number) {
+      if (idx < 0 || idx >= count) return;
+      if (keyboardIndex.value !== null) keyboardIndex.value = idx;
+      choose(idx);
     }
 
     function hit(e: MouseEvent | PointerEvent): number {
@@ -242,7 +248,7 @@ export function useOperationsPlot(config: {
       onFocus: () => keyboardStep(activeIdx),
       onBlur: () => {
         active.value = -1;
-        keyboardIndex.value = 0;
+        keyboardIndex.value = null;
       },
       onKeydown: (e: KeyboardEvent) => {
         if (e.target !== e.currentTarget) return;
@@ -265,8 +271,7 @@ export function useOperationsPlot(config: {
             move: hit,
             commit: (ev) => {
               suppressClick = true;
-              const idx = ev ? hit(ev) : active.value;
-              if (idx >= 0 && idx < count) choose(idx);
+              selectPointer(ev ? hit(ev) : active.value);
             },
             restore: () => {
               active.value = before;
@@ -294,8 +299,7 @@ export function useOperationsPlot(config: {
           suppressClick = false;
           return;
         }
-        const idx = hit(e);
-        if (idx >= 0 && idx < count) choose(idx);
+        selectPointer(hit(e));
       },
     };
 
@@ -374,9 +378,13 @@ export function useOperationsPlot(config: {
                 )
               : null,
             h("div", { class: "j3-plot-body", ...sliderAttrs }, [
-              body(active.value >= 0 ? activeIdx : -1),
-              active.value >= 0
-                ? h("output", { class: "j3-plot-tip j3-plot-tip--operations", role: "tooltip", "aria-live": "polite" }, describeRow(activeIdx))
+              body(previewIdx),
+              previewIdx >= 0
+                ? h("output", {
+                    class: "j3-plot-tip j3-plot-tip--operations",
+                    role: "tooltip",
+                    "aria-live": previewIdx === activeIdx ? "polite" : "off",
+                  }, describeRow(previewIdx))
                 : null,
             ]),
           ],

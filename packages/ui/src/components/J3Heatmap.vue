@@ -30,6 +30,13 @@ function isHeatmapObject(item: J3HeatmapItem): item is J3HeatmapItemObject {
   return typeof item === "object" && item !== null;
 }
 
+function calendarSlot(day: number) {
+  return {
+    gridColumnStart: String(day % 7 + 1),
+    gridRowStart: String(Math.floor(day / 7) + 2),
+  };
+}
+
 export default /* @__PURE__ */ defineComponent({
   name: "J3Heatmap",
   inheritAttrs: false,
@@ -112,7 +119,6 @@ export default /* @__PURE__ */ defineComponent({
             const ratio = peak > 0 ? Math.abs(n) / peak : 0;
             const level = Math.round((props.calendar ? 34 : 90) * ratio) + 8;
             const intensity = n ? String(Math.min(4, Math.max(1, Math.ceil(ratio * 4)))) : "0";
-            const day = safeOffset + entry.originalIndex;
             return h(
               "div",
               {
@@ -122,8 +128,7 @@ export default /* @__PURE__ */ defineComponent({
                 "data-sign": props.calendar && n !== 0 ? (n < 0 ? "neg" : "pos") : undefined,
                 class: ["j3-heatmap-cell", { "j3-plot-hot": i === hot }],
                 style: {
-                  gridColumnStart: props.calendar ? String(day % 7 + 1) : undefined,
-                  gridRowStart: props.calendar ? String(Math.floor(day / 7) + 2) : undefined,
+                  ...(props.calendar && calendarSlot(safeOffset + entry.originalIndex)),
                   background: n
                     ? `color-mix(in srgb, ${ink} ${level}%, var(--color-v5-canvas))`
                     : "var(--color-v5-track)",
@@ -154,6 +159,11 @@ export default /* @__PURE__ */ defineComponent({
             }
             for (let i = 0; i < entries.length; i++) {
               calendarNodes.push(renderCell(i));
+            }
+            // Anchor the end of the period even when no mark reaches its final week.
+            const last = raw.length - 1;
+            if (raw[last] === undefined) {
+              calendarNodes.push(h("span", { key: "end", "aria-hidden": "true", style: calendarSlot(safeOffset + last) }));
             }
             return h("div", { class: "j3-heatmap-calendar" }, calendarNodes);
           }

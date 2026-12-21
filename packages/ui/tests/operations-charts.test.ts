@@ -140,6 +140,26 @@ describe("C3-11 operations charts: shared plot shell, states, and accessibility"
       expect(wrapper.find('output[role="tooltip"]').exists()).toBe(false);
     });
 
+    it(`${name} steps from the focused value until a pointer selection commits`, async () => {
+      const plot = mount(component, { props });
+      const slider = plot.get('[role="slider"]');
+      const second = plot.get('[data-plot-index="1"]');
+      await slider.trigger("focus");
+      await slider.trigger("keydown", { key: "End" });
+      await second.trigger("pointermove");
+      expect(second.classes()).toContain("j3-plot-hot");
+      await slider.trigger("keydown", { key: "ArrowLeft" });
+      expect(slider.attributes("aria-valuenow")).toBe(String(props.items.length - 1));
+      await second.trigger("click");
+      await slider.trigger("pointerleave");
+      expect(slider.attributes("aria-valuenow")).toBe("2");
+      await slider.trigger("keydown", { key: " " });
+      expect(plot.emitted("select")).toEqual([[props.items[1], 1], [props.items[1], 1]]);
+      await slider.trigger("blur");
+      expect(slider.attributes("aria-valuenow")).toBe("1");
+      expect(plot.find("output").exists()).toBe(false);
+    });
+
     it(`${name} filters protected fallthrough attributes ASCII case-insensitively`, () => {
       const populated = mount(component, {
         props,
@@ -336,6 +356,54 @@ describe("J3MilestoneTrack", () => {
 });
 
 describe("J3Heatmap", () => {
+  it.each([
+    { offset: 0, start: 0, weeks: 3 },
+    { offset: 0, start: 7, weeks: 3 },
+    { offset: 0, start: 14, weeks: 3 },
+    { offset: 2, start: 14, weeks: 4 },
+  ])("reserves all calendar weeks in SSR with seven gaps from slot $start at offset $offset", async ({ offset, start, weeks }) => {
+    const items = Array.from({ length: 21 }, (_, i) => ({ label: `Apr ${i + 1}`, day: i + 1, value: i }));
+    for (let i = start; i < start + 7; i++) delete items[i];
+    const host = document.createElement("div");
+    host.innerHTML = await renderToString(createSSRApp(() => h(J3Heatmap, { calendar: true, items, offset })));
+    const calendar = host.querySelector(".j3-heatmap-calendar")!;
+    const marks = calendar.querySelectorAll<HTMLElement>("[data-plot-index]");
+    expect(marks).toHaveLength(14);
+    expect(host.querySelector('[role="slider"]')?.getAttribute("aria-valuemax")).toBe("14");
+    for (const mark of marks) {
+      const day = Number(mark.querySelector("span")!.textContent) - 1 + offset;
+      expect(mark.style.gridRowStart).toBe(String(2 + Math.floor(day / 7)));
+      expect(mark.style.gridColumnStart).toBe(String(1 + day % 7));
+    }
+    const slots = calendar.querySelectorAll<HTMLElement>(':scope > [data-plot-index], :scope > [aria-hidden="true"]');
+    expect(Math.max(...Array.from(slots, (slot) => Number(slot.style.gridRowStart)))).toBe(weeks + 1);
+  });
+
+  it("selects the keyboard slot during another cell's preview and follows a committed pointer release", async () => {
+    const items = Array.from({ length: 168 }, (_, i) => ({ label: `Slot ${i}`, value: i }));
+    delete items[1];
+    const plot = mount(J3Heatmap, { props: { items } });
+    const slider = plot.get('[role="slider"]');
+    const cell = plot.get('[data-plot-index="1"]');
+    const gap = plot.findAll(".j3-heatmap-cells")[1].get(":scope > :first-child");
+    await slider.trigger("focus");
+    await slider.trigger("keydown", { key: "End" });
+    await cell.trigger("pointermove");
+    expect(plot.get("output").text()).toContain("Slot 2");
+    await slider.trigger("keydown", { key: "Enter" });
+    expect(plot.emitted("select")).toEqual([[items[167], 167]]);
+    expect(slider.attributes("aria-valuenow")).toBe("167");
+    expect(slider.attributes("aria-valuetext")).toContain("Slot 167");
+    await cell.trigger("pointerdown", { button: 0, pointerId: 1 });
+    expect(slider.attributes("aria-valuenow")).toBe("167");
+    await cell.trigger("pointerup", { button: 0, pointerId: 1 });
+    await cell.trigger("click");
+    await gap.trigger("pointermove");
+    expect(slider.attributes("aria-valuetext")).toContain("Slot 2");
+    await slider.trigger("keydown", { key: "Enter" });
+    expect(plot.emitted("select")).toEqual([[items[167], 167], [items[2], 2], [items[2], 2]]);
+  });
+
   it("keeps an unnamed Tuesday between Monday and Wednesday in the eight-row SSR grid", async () => {
     const items = Array.from({ length: 192 }, (_, i) => i);
     const renderRows = async () => {

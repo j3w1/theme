@@ -16,6 +16,8 @@ const sparse = new Array<number>(10);
 sparse[0] = 1;
 sparse[9] = 2;
 const calendar = Array.from({ length: 21 }, (_, i) => ({ label: `Apr ${i + 1}`, day: i + 1, value: i }));
+const trailingWeek = calendar.slice();
+for (let i = 14; i < 21; i++) delete trailingWeek[i];
 for (let i = 7; i < 14; i++) delete calendar[i];
 
 const tree = () =>
@@ -36,6 +38,7 @@ const tree = () =>
       h(J3Heatmap, { id: "ssr-missing-row", items: activity }),
       h(J3Heatmap, { id: "ssr-missing-rows", items: sparse, columns: 1 }),
       h(J3Heatmap, { id: "ssr-missing-week", items: calendar, calendar: true }),
+      h(J3Heatmap, { id: "ssr-trailing-week", items: trailingWeek, calendar: true }),
       h(J3Funnel, {
         id: "ssr-fn",
         label: "Order pipeline",
