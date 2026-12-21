@@ -8,6 +8,7 @@ import {
   DPRS,
   extractRulings,
   isNamedEntry,
+  isNotComparableEntry,
   isPassAtZeroPin,
   isRunnerClassPin,
   parseProfileName,
@@ -171,6 +172,7 @@ function countScopeSlots(scope) {
 }
 
 function entryKind(entry) {
+  if (isNotComparableEntry(entry)) return "not-comparable";
   if (isNamedEntry(entry)) return "named";
   if ("pixels" in entry) return "pixels";
   if ("rectDelta" in entry) return "rectDelta";
@@ -306,6 +308,7 @@ export function normalizeEntry(spec, entry, fileRel) {
   if (kind === "value") detail = { part: entry.part, property: entry.property, v138: entry.v138, kit: entry.kit };
   else if (kind === "rectDelta") detail = { part: entry.part, property: entry.property, rectDelta: entry.rectDelta };
   else if (kind === "shift") detail = { dx: entry.shift.dx, dy: entry.shift.dy };
+  else if (kind === "not-comparable") detail = { reason: entry.reason };
 
   return {
     id: `${spec.id}/${entry.id}`,
@@ -728,6 +731,9 @@ function formatPairedColumn(entry, imagesByEntryId) {
   }
   if (entry.kind === "shift" && entry.detail) {
     return `shifted compare (dx=${entry.detail.dx}, dy=${entry.detail.dy}, 0 changed pixels after shift)`;
+  }
+  if (entry.kind === "not-comparable" && entry.detail) {
+    return `not comparable (\`${entry.detail.reason}\`)`;
   }
   return "named allowance (no pinned crops)";
 }
