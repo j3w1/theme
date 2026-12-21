@@ -154,6 +154,13 @@ export const focusRings = {
     { part: "The clear ×, while a date is chosen", selector: ".j3-text-field-clear", ring: { offset: -1 } },
     { part: "The calendar trigger button", selector: "button.j3-date-picker-trigger", ring: { offset: -1 } },
   ],
+  // v1.38 html:1447 (hex input frame), html:1451 (.j3-open-picker -1 px), html:3437 (.j3-swatch -3 px).
+  J3ColorField: [
+    { part: "The hex input", selector: ".j3-color-field-field .j3-text-field-input", ring: { frame: ".j3-text-field-box" } },
+    { part: "The open-picker button", selector: "button.j3-color-field-open", ring: { offset: -1 } },
+    { part: "The saturation and value plane (while open)", selector: ".j3-color-field-sv", ring: { offset: -1 } },
+    { part: "The swatches group's one tab stop: the selected swatch, else the first", selector: 'button.j3-color-field-swatch[tabindex="0"]', ring: { offset: -3 } },
+  ],
   // C2 components (C2 coordinator).
   J3Text: [],
   J3RelativeTime: [
@@ -277,6 +284,16 @@ export const focusRings = {
     { part: "The details toggle button", selector: "button.j3-toast-details-toggle", ring: { offset: -1 } },
     { part: "The Retry button", selector: "button.j3-toast-retry", ring: "J3Button" },
     { part: "The Dismiss button", selector: "button.j3-toast-close", ring: "J3Button" },
+  ],
+  J3Chart: [
+    { part: "The interactive chart surface (role slider)", selector: "figure.j3-chart:not(.j3-chart--donut) > svg.j3-point", ring: { offset: -2 } },
+    { part: "The accessible data table region, when its content overflows (tabindex 0)", selector: '.j3-plot-table-wrap[tabindex="0"]', ring: { offset: -2 } },
+    { part: "The View as table toggle button", selector: "button.j3-plot-toggle", ring: "J3Button" },
+    { part: "The special-plot slider surface (multi-line, combo, waterfall, stacked, histogram, candlestick)", selector: '.j3-plot-body[role="slider"]', ring: { offset: 2 } },
+    { part: "A horizontal bar row (hbar)", selector: "button.j3-hbar", ring: { offset: -1 } },
+    { part: "A treemap tile (treemap)", selector: ".j3-treemap button", ring: { offset: -1 } },
+    { part: "The interactive donut surface (role slider, when at least one drawable slice exists)", selector: 'figure.j3-chart--donut > svg.j3-point[role="slider"]', ring: { offset: -2 } },
+    { part: "Each enabled donut legend item button (donut)", selector: ".j3-donut-key > .j3-button:not(:disabled)", ring: "J3Button" },
   ],
   // C5 components (C5 coordinator).
   J3PlatformMark: [],

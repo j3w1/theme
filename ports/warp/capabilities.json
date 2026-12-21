@@ -2474,6 +2474,11 @@
       "surface": "outside-terminal",
       "reason": "color.v5.explorer-selected-border: accepted 5.0 colour role; a Warp theme file carries terminal colours only."
     },
+    "color.v5.optical-white": {
+      "state": "out-of-scope",
+      "surface": "outside-terminal",
+      "reason": "color.v5.optical-white: accepted 5.0 colour role; a Warp theme file carries terminal colours only."
+    },
     "color.v5.sky": {
       "state": "out-of-scope",
       "surface": "outside-terminal",

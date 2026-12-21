@@ -725,6 +725,33 @@ Import from `@j3w1/ui`.
 | --- | --- | --- |
 | `focus` | — | `void` |
 
+## J3ColorField
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `modelValue` | `string` | No | — |
+| `label` | `string` | No | — |
+| `placeholder` | `string` | No | — |
+| `disabled` | `boolean` | No | `false` |
+| `readonly` | `boolean` | No | `false` |
+| `required` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `colors` | `readonly string[]` | No | — |
+| `opacity` | `boolean` | No | `false` |
+| `swatchesOnly` | `boolean` | No | `false` |
+| `names` | `Readonly<Record<string, string>>` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `value: string \| undefined` |
+
+| Method | Parameters | Returns |
+| --- | --- | --- |
+| `focus` | — | `void` |
+
 ## J3VirtualList
 
 Import from `@j3w1/ui`.
@@ -1364,6 +1391,39 @@ Import from `@j3w1/ui`.
 | Event | Payload |
 | --- | --- |
 | `close` | — |
+| `retry` | — |
+
+## J3Chart
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `items` | `readonly J3ChartItem[]` | No | — |
+| `label` | `string` | No | — |
+| `type` | `"line" \| "bar" \| "area" \| "forecast" \| "sparkline" \| "scatter" \| "grouped" \| "grouped-bar" \| "donut" \| "treemap" \| "hbar" \| "gauge" \| "multi-line" \| "combo" \| "waterfall" \| "stacked" \| "histogram" \| "candlestick"` | No | `"line"` |
+| `max` | `number` | No | — |
+| `forecastFrom` | `number` | No | — |
+| `unit` | `string` | No | — |
+| `height` | `number` | No | — |
+| `compact` | `boolean` | No | `false` |
+| `grouped` | `boolean` | No | `false` |
+| `series` | `readonly J3ChartSeries[]` | No | — |
+| `values` | `"all" \| "none"` | No | — |
+| `showValues` | `boolean` | No | — |
+| `axis` | `boolean` | No | `false` |
+| `track` | `boolean` | No | `false` |
+| `loading` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `detail` | `props: J3ChartDetailSlotProps` |
+
+| Event | Payload |
+| --- | --- |
+| `select` | `item: J3ChartItem, index: number, seriesIndex: number` |
 | `retry` | — |
 
 ## J3PlatformMark

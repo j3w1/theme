@@ -10697,6 +10697,30 @@
             "decisionIds": []
           }
         },
+        "color.v5.optical-white": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              1,
+              1,
+              1
+            ],
+            "alpha": 1,
+            "hex": "#ffffff"
+          },
+          "css": "#ffffff",
+          "aliasOf": null,
+          "description": "J3ColorField colour-model optics only; never a surface, text, border or icon colour.",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-081",
+          "eligibility": {
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
+          }
+        },
         "color.v5.sky": {
           "type": "color",
           "value": {
@@ -26054,6 +26078,30 @@
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-080",
+          "eligibility": {
+            "action": "historical-only",
+            "reason": "Historical fidelity only; preserve all documented limitations and deprecations.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.optical-white": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              1,
+              1,
+              1
+            ],
+            "alpha": 1,
+            "hex": "#ffffff"
+          },
+          "css": "#ffffff",
+          "aliasOf": null,
+          "description": "J3ColorField colour-model optics only; never a surface, text, border or icon colour.",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-081",
           "eligibility": {
             "action": "historical-only",
             "reason": "Historical fidelity only; preserve all documented limitations and deprecations.",
@@ -41493,6 +41541,30 @@
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-080",
+          "eligibility": {
+            "action": "blocked",
+            "reason": "Proposed profile: preview only, not downstream delivery.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.optical-white": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              1,
+              1,
+              1
+            ],
+            "alpha": 1,
+            "hex": "#ffffff"
+          },
+          "css": "#ffffff",
+          "aliasOf": null,
+          "description": "J3ColorField colour-model optics only; never a surface, text, border or icon colour.",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-081",
           "eligibility": {
             "action": "blocked",
             "reason": "Proposed profile: preview only, not downstream delivery.",

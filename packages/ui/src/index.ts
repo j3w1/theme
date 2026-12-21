@@ -50,6 +50,11 @@ import J3DatePicker, {
   type J3DatePickerMethods,
   type J3DatePickerProps,
 } from "./components/J3DatePicker.vue";
+import J3ColorField, {
+  type J3ColorFieldEvents,
+  type J3ColorFieldMethods,
+  type J3ColorFieldProps,
+} from "./components/J3ColorField.vue";
 // C2 components: imports (C2 coordinator).
 import J3Text from "./components/J3Text.vue";
 import J3RelativeTime from "./components/J3RelativeTime.vue";
@@ -82,6 +87,7 @@ import J3Board from "./components/J3Board.vue";
 import J3Alert from "./components/J3Alert.vue";
 import J3Banner from "./components/J3Banner.vue";
 import J3Toast from "./components/J3Toast.vue";
+import J3Chart from "./components/J3Chart.vue";
 // C5 components: imports (C5 coordinator).
 import J3PlatformMark from "./components/J3PlatformMark.vue";
 import { ensureBrandRenderer, installAppMarksStore, registerMarks } from "./icons/brands";
@@ -140,6 +146,7 @@ export {
   type J3DatePickerMethods,
   type J3DatePickerProps,
 };
+export { J3ColorField, type J3ColorFieldEvents, type J3ColorFieldMethods, type J3ColorFieldProps };
 // C2 components: one export statement each, with its types (C2 coordinator).
 export { J3Text };
 export type { J3TextKind, J3TextProps, J3TextTone } from "./components/J3Text.vue";
@@ -228,6 +235,21 @@ export { J3Banner };
 export type { J3BannerProps } from "./components/J3Banner.vue";
 export { J3Toast };
 export type { J3MessageEvents, J3MessageSlots, J3MessageState, J3MessageTone, J3ToastProps } from "./components/J3Toast.vue";
+export { J3Chart };
+export type {
+  J3ChartColorRole,
+  J3ChartDetailSlotProps,
+  J3ChartEvents,
+  J3ChartItem,
+  J3ChartItemObject,
+  J3ChartProps,
+  J3ChartSeries,
+  J3ChartSlots,
+  J3ChartType,
+  J3ChartValueEntry,
+  J3ChartValueObject,
+  J3ChartValuesMode,
+} from "./components/J3Chart.vue";
 // C5 components: one export statement each, with its types (C5 coordinator).
 export { J3PlatformMark, registerMarks };
 export type { J3MarkInput, J3PlatformMarkProps } from "./components/J3PlatformMark.vue";
@@ -365,6 +387,7 @@ export const components: {
   readonly J3TagInput: typeof J3TagInput;
   readonly J3InlineEdit: typeof J3InlineEdit;
   readonly J3DatePicker: typeof J3DatePicker;
+  readonly J3ColorField: typeof J3ColorField;
   // C2 components (C2 coordinator).
   readonly J3Text: typeof J3Text;
   readonly J3RelativeTime: typeof J3RelativeTime;
@@ -397,6 +420,7 @@ export const components: {
   readonly J3Alert: typeof J3Alert;
   readonly J3Banner: typeof J3Banner;
   readonly J3Toast: typeof J3Toast;
+  readonly J3Chart: typeof J3Chart;
   // C5 components (C5 coordinator).
   readonly J3PlatformMark: typeof J3PlatformMark;
   readonly J3BarcodeLabel: typeof J3BarcodeLabel;
@@ -449,6 +473,7 @@ export const components: {
   J3TagInput,
   J3InlineEdit,
   J3DatePicker,
+  J3ColorField,
   // C2 components (C2 coordinator).
   J3Text,
   J3RelativeTime,
@@ -481,6 +506,7 @@ export const components: {
   J3Alert,
   J3Banner,
   J3Toast,
+  J3Chart,
   // C5 components (C5 coordinator).
   J3PlatformMark,
   J3BarcodeLabel,
@@ -558,6 +584,7 @@ declare module "vue" {
     J3TagInput: typeof J3TagInput;
     J3InlineEdit: typeof J3InlineEdit;
     J3DatePicker: typeof J3DatePicker;
+    J3ColorField: typeof J3ColorField;
     // C2 components (C2 coordinator).
     J3Text: typeof J3Text;
     J3RelativeTime: typeof J3RelativeTime;
@@ -590,6 +617,7 @@ declare module "vue" {
     J3Alert: typeof J3Alert;
     J3Banner: typeof J3Banner;
     J3Toast: typeof J3Toast;
+    J3Chart: typeof J3Chart;
     // C5 components (C5 coordinator).
     J3PlatformMark: typeof J3PlatformMark;
     J3BarcodeLabel: typeof J3BarcodeLabel;

@@ -57,6 +57,10 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3DatePicker | The date input | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
 | J3DatePicker | The clear ×, while a date is chosen | 1 px solid v5 focus red, 1 px inside its edge |
 | J3DatePicker | The calendar trigger button | 1 px solid v5 focus red, 1 px inside its edge |
+| J3ColorField | The hex input | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
+| J3ColorField | The open-picker button | 1 px solid v5 focus red, 1 px inside its edge |
+| J3ColorField | The saturation and value plane (while open) | 1 px solid v5 focus red, 1 px inside its edge |
+| J3ColorField | The swatches group's one tab stop: the selected swatch, else the first | 1 px solid v5 focus red, 3 px inside its edge |
 | J3Text | none | no focusable element of its own |
 | J3RelativeTime | The time (tabindex 0) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3SkipLink | The link, shown while it has focus | 1 px solid v5 focus red, 2 px outside its edge |
@@ -107,6 +111,14 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3Toast | The details toggle button | 1 px solid v5 focus red, 1 px inside its edge |
 | J3Toast | The Retry button | J3Button's ring |
 | J3Toast | The Dismiss button | J3Button's ring |
+| J3Chart | The interactive chart surface (role slider) | 1 px solid v5 focus red, 2 px inside its edge |
+| J3Chart | The accessible data table region, when its content overflows (tabindex 0) | 1 px solid v5 focus red, 2 px inside its edge |
+| J3Chart | The View as table toggle button | J3Button's ring |
+| J3Chart | The special-plot slider surface (multi-line, combo, waterfall, stacked, histogram, candlestick) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3Chart | A horizontal bar row (hbar) | 1 px solid v5 focus red, 1 px inside its edge |
+| J3Chart | A treemap tile (treemap) | 1 px solid v5 focus red, 1 px inside its edge |
+| J3Chart | The interactive donut surface (role slider, when at least one drawable slice exists) | 1 px solid v5 focus red, 2 px inside its edge |
+| J3Chart | Each enabled donut legend item button (donut) | J3Button's ring |
 | J3PlatformMark | none | no focusable element of its own |
 | J3BarcodeLabel | none | no focusable element of its own |
 | J3Code | The active header tab (when tabs are provided) | 1 px solid v5 focus red, 3 px inside its edge |
