@@ -117,6 +117,7 @@ test("a native port consumer can resolve aliases, units, the CJK stack and artif
         : name === "color.v5.media-scrim" ? "D-072"
         : name === "color.v5.data-rule" ? "D-073"
         : name === "color.v5.toggle-rest" ? "D-074"
+        : name === "color.v5.tool-frame" ? "D-075"
         : name === "color.v5.device-bezel" ? "D-077"
         : name === "color.v5.remote-scrim" ? "D-078"
         : name === "color.v5.explorer-selected" ? "D-079"

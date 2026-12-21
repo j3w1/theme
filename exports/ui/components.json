@@ -8062,6 +8062,291 @@
       "markdownUrl": "https://j3w1.github.io/theme/components/j3terminal.md"
     },
     {
+      "name": "J3CodeEditor",
+      "props": {
+        "modelValue": {
+          "required": false,
+          "type": "string"
+        },
+        "language": {
+          "required": false,
+          "type": "string"
+        },
+        "label": {
+          "required": false,
+          "type": "string"
+        },
+        "readonly": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "disabled": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "rows": {
+          "required": false,
+          "type": "number",
+          "default": 8
+        },
+        "markers": {
+          "required": false,
+          "type": "J3CodeEditorMarkers"
+        },
+        "activeLine": {
+          "required": false,
+          "type": "number"
+        },
+        "wrap": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {
+        "toolbar": {
+          "props": []
+        }
+      },
+      "events": {
+        "update:modelValue": {
+          "payload": [
+            "value: string"
+          ]
+        },
+        "save": {
+          "payload": [
+            "value: string"
+          ]
+        }
+      },
+      "methods": {
+        "focus": {
+          "parameters": [],
+          "returns": "void"
+        }
+      },
+      "keyboard": "Tab moves through toolbar actions (any toolbar slot controls, Find, Copy source), the scrolling viewport when lines overflow, and the editable textarea. Pressing Find toggles the inline J3EditorSearch bar and moves focus to the Find input; entering a query, toggling modes, or pressing Enter / Shift+Enter selects the current match in the textarea and scrolls the outer J3ScrollArea to reveal offscreen hits while keeping focus in Find, and Escape or Close closes the bar and restores focus to the textarea (or the Find button when disabled). Control or Command plus S inside the textarea prevents browser save and emits save with the current source string.",
+      "accessibility": "Pairs an aria-hidden painted code overlay with a native spellcheck-off textarea inside J3ScrollArea named by label (default \"Source\"). Uses approved v5 roles on true-black canvas with a 1 px v5 edge border that turns v5 active red on focus (no outline, no resize grip), tabular 12 / 20 px mono rows (D-061 rem products with Analyst A80 20 px floor on textarea and wrapped paint lines so caret and overlay align across text scales), active-line lift on v5 hover, 36 px gutter line numbers with severity markers (× error in danger, ! warning in gold, i info in sky, ▾ block-open fold mark) paired with wavy or dotted line underlines, and quiet leading-space indent guides in v5 line colour. Inline search supports full-Unicode literal matching and native JS regular expressions without the u flag (matching v1.38, guarded against runaway backtracking, time, and match-count limits so incomplete runs disable Replace All); replacements preserve untouched CRLF line endings while direct typing/pasting emits the native textarea's LF-normalised value. Read-only mode shows the Read-only lock tag, keeps syntax colours and copy, and passes readonly to the embedded search bar so replace actions are disabled; disabled mode fades the editor view to 38 % with the disabled border and not-allowed cursor. Syntax highlighting loads lazily through the @j3w1/ui/code registry without bundling Shiki into the main entry, rendering plain text immediately on SSR and fallback. Selection defaults to on for editor content while toolbar chrome stays non-selectable.",
+      "purpose": "Edit a small source file while keeping search and copy nearby.",
+      "usage": "Use Find to step through matches. Control or Command plus S emits save with the current source. The parent handles persistence.",
+      "onPhones": "Lines stay whole. Swipe sideways for long ones and scroll down for longer files.",
+      "doAndDont": {
+        "do": [
+          "Pair J3CodeEditor with J3EditorSearch and J3Diagnostics for complete code workflows."
+        ],
+        "dont": [
+          "Don’t inject light editor themes or dim grey comments below 4.50:1 contrast."
+        ]
+      },
+      "states": [
+        "Editable (#000)",
+        "Read-only"
+      ],
+      "related": [
+        "j3code",
+        "j3editorsearch",
+        "j3diffview"
+      ],
+      "change": null,
+      "id": "j3codeeditor",
+      "group": "Developer tools > Code",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-active",
+        "--color-v5-bright",
+        "--color-v5-canvas",
+        "--color-v5-danger",
+        "--color-v5-disabled-border",
+        "--color-v5-edge",
+        "--color-v5-gold",
+        "--color-v5-green",
+        "--color-v5-heading",
+        "--color-v5-hover",
+        "--color-v5-line",
+        "--color-v5-money-out",
+        "--color-v5-muted",
+        "--color-v5-select",
+        "--color-v5-sky",
+        "--color-v5-subtle",
+        "--color-v5-syntax-bracket",
+        "--color-v5-syntax-comment",
+        "--color-v5-syntax-function",
+        "--color-v5-syntax-keyword",
+        "--color-v5-syntax-number",
+        "--color-v5-syntax-operator",
+        "--color-v5-syntax-plain",
+        "--color-v5-syntax-property",
+        "--color-v5-syntax-punctuation",
+        "--color-v5-syntax-string",
+        "--color-v5-syntax-tag",
+        "--color-v5-syntax-type",
+        "--color-v5-text",
+        "--v5-motion-motion-ease",
+        "--v5-motion-motion-fast",
+        "--v5-size-gap",
+        "--v5-size-hair",
+        "--v5-size-space-16",
+        "--v5-size-space-4",
+        "--v5-state-disabled-opacity",
+        "--v5-type-font-caption",
+        "--v5-type-font-ui",
+        "--v5-type-leading-ui",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3codeeditor/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3codeeditor.md"
+    },
+    {
+      "name": "J3EditorSearch",
+      "props": {
+        "modelValue": {
+          "required": false,
+          "type": "string"
+        },
+        "count": {
+          "required": false,
+          "type": "number",
+          "default": 0
+        },
+        "index": {
+          "required": false,
+          "type": "number",
+          "default": 0
+        },
+        "replaceText": {
+          "required": false,
+          "type": "string"
+        },
+        "replaceOpen": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "modes": {
+          "required": false,
+          "type": "readonly J3EditorSearchMode[]"
+        },
+        "readonly": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "incomplete": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {},
+      "events": {
+        "update:modelValue": {
+          "payload": [
+            "value: string"
+          ]
+        },
+        "update:replaceText": {
+          "payload": [
+            "value: string"
+          ]
+        },
+        "update:replaceOpen": {
+          "payload": [
+            "open: boolean"
+          ]
+        },
+        "next": {
+          "payload": []
+        },
+        "previous": {
+          "payload": []
+        },
+        "close": {
+          "payload": []
+        },
+        "options": {
+          "payload": [
+            "modes: J3EditorSearchMode[]"
+          ]
+        },
+        "replace": {
+          "payload": [
+            "text: string"
+          ]
+        },
+        "replace-all": {
+          "payload": [
+            "text: string"
+          ]
+        }
+      },
+      "methods": {
+        "focus": {
+          "parameters": [],
+          "returns": "void"
+        }
+      },
+      "keyboard": "Tab moves through the Replace disclosure toggle, the Find input, the Aa / ab / .* mode toggle buttons, Previous match, Next match, Close search, and when expanded the Replace input, Replace and All buttons. Inside the Find input, Enter emits next, Shift+Enter emits previous, and Escape stops propagation and emits close. Inside the Replace input, Enter emits replace when matches exist and readonly is false, and Escape emits close.",
+      "accessibility": "Compact find-and-replace bar on v5 canvas with a 1 px v5 tool-frame border (D-075), 3 px padding and a flush 32 x 30 px inline-end close button (30 px height with 32 px minimum width; 40 px end inset on coarse pointers). The disclosure button exposes aria-expanded and links to the expanded replace row with aria-controls (useId). The Find and Replace J3TextField inputs keep visually hidden labels for screen readers; when a non-empty query completes with zero matches, the Find box border turns v5 active red and the polite live match counter announces \"No results\" in bold danger text instead of \"X of Y\". When incomplete is true (the regex safety guard tripped on runaway backtracking, time, or match-count limits), the counter announces \"Search limit reached\" at zero matches or \"X of Y+\" when partial matches exist without the danger zero-results frame. Mode buttons expose aria-pressed and adopt the D-062 pressed toggle fill (v5 select, v5 on-hover, v5 on-press) with bold heading text. Previous and Next disable cleanly when count is zero; Replace disables when count is zero or readonly is true (making the Replace input read-only), and All also disables whenever incomplete is true so partial searches never perform an unintended global replace. Selection defaults to off for bar chrome while the inputs remain selectable.",
+      "purpose": "Move between matches without replacing the current document.",
+      "usage": "Enter advances and Shift with Enter moves back. The parent supplies the match count and zero-based position.",
+      "onPhones": "Match and replace actions wrap below the query when the row is full.",
+      "doAndDont": {
+        "do": [
+          "Dock J3EditorSearch at the top-right of the editor without shifting document line numbers."
+        ],
+        "dont": [
+          "Don’t use browser",
+          "window.find()",
+          "chrome when editing inside J3CodeEditor."
+        ]
+      },
+      "states": [
+        "Matches found",
+        "Zero matches"
+      ],
+      "related": [
+        "j3code",
+        "j3codeeditor",
+        "j3diffview"
+      ],
+      "change": null,
+      "id": "j3editorsearch",
+      "group": "Developer tools > Code",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-active",
+        "--color-v5-canvas",
+        "--color-v5-focus",
+        "--color-v5-heading",
+        "--color-v5-money-out",
+        "--color-v5-on-hover",
+        "--color-v5-on-press",
+        "--color-v5-select",
+        "--color-v5-subtle",
+        "--color-v5-text",
+        "--color-v5-tool-frame",
+        "--v5-motion-motion-ease",
+        "--v5-motion-quick",
+        "--v5-size-hair",
+        "--v5-size-space-4",
+        "--v5-size-space-8",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3editorsearch/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3editorsearch.md"
+    },
+    {
       "name": "J3LogViewer",
       "props": {
         "items": {

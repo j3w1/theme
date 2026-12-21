@@ -105,6 +105,8 @@ import { J3BarcodeError } from "./primitives/barcode";
 import J3Code from "./components/J3Code.vue";
 import J3DiffView from "./components/J3DiffView.vue";
 import J3Terminal from "./components/J3Terminal.vue";
+import J3CodeEditor from "./components/J3CodeEditor.vue";
+import J3EditorSearch from "./components/J3EditorSearch.vue";
 import J3LogViewer from "./components/J3LogViewer.vue";
 import J3JsonViewer from "./components/J3JsonViewer.vue";
 import J3Diagnostics from "./components/J3Diagnostics.vue";
@@ -318,6 +320,23 @@ export type {
   J3TerminalSlots,
   J3TerminalTone,
 } from "./components/J3Terminal.vue";
+export { J3CodeEditor };
+export type {
+  J3CodeEditorEvents,
+  J3CodeEditorMarker,
+  J3CodeEditorMarkers,
+  J3CodeEditorMethods,
+  J3CodeEditorProps,
+  J3CodeEditorSlots,
+} from "./components/J3CodeEditor.vue";
+export { J3EditorSearch };
+export type {
+  J3EditorSearchEvents,
+  J3EditorSearchMethods,
+  J3EditorSearchMode,
+  J3EditorSearchProps,
+  J3EditorSearchSlots,
+} from "./components/J3EditorSearch.vue";
 export { J3LogViewer };
 export type {
   J3LogLevel,
@@ -472,6 +491,8 @@ export const components: {
   readonly J3Code: typeof J3Code;
   readonly J3DiffView: typeof J3DiffView;
   readonly J3Terminal: typeof J3Terminal;
+  readonly J3CodeEditor: typeof J3CodeEditor;
+  readonly J3EditorSearch: typeof J3EditorSearch;
   readonly J3LogViewer: typeof J3LogViewer;
   readonly J3JsonViewer: typeof J3JsonViewer;
   readonly J3Diagnostics: typeof J3Diagnostics;
@@ -566,6 +587,8 @@ export const components: {
   J3Code,
   J3DiffView,
   J3Terminal,
+  J3CodeEditor,
+  J3EditorSearch,
   J3LogViewer,
   J3JsonViewer,
   J3Diagnostics,
@@ -685,6 +708,8 @@ declare module "vue" {
     J3Code: typeof J3Code;
     J3DiffView: typeof J3DiffView;
     J3Terminal: typeof J3Terminal;
+    J3CodeEditor: typeof J3CodeEditor;
+    J3EditorSearch: typeof J3EditorSearch;
     J3LogViewer: typeof J3LogViewer;
     J3JsonViewer: typeof J3JsonViewer;
     J3Diagnostics: typeof J3Diagnostics;

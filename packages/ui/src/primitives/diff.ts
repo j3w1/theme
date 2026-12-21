@@ -15,6 +15,7 @@ import {
 export interface DiffToken {
   text: string;
   style?: string;
+  italic?: boolean;
 }
 
 export interface DiffLineRuns {
@@ -29,6 +30,7 @@ export type DiffHighlighterLoader = CodeHighlighterLoader;
 
 const PLAIN_LANGS = new Set(["", "text", "txt", "plain", "plaintext"]);
 const SAFE_COLOR_VAR = /color\s*:\s*(var\(--j3-code-[a-z0-9-]+\))/i;
+const SAFE_ITALIC = /font-style\s*:\s*italic\b/i;
 
 export function isPlainLanguage(language: string | undefined): boolean {
   return PLAIN_LANGS.has((language ?? "").trim().toLowerCase());
@@ -78,8 +80,14 @@ function parseSpanTokens(lineHtml: string): DiffToken[] {
     }
     const openTag = match[0].slice(0, match[0].indexOf(">") + 1);
     const colorMatch = SAFE_COLOR_VAR.exec(openTag);
+    const italic = SAFE_ITALIC.test(openTag);
     const text = decodeEntities(match[1]);
-    if (text) tokens.push(colorMatch ? { text, style: colorMatch[1] } : { text });
+    if (text) {
+      const token: DiffToken = { text };
+      if (colorMatch) token.style = colorMatch[1];
+      if (italic) token.italic = true;
+      tokens.push(token);
+    }
     cursor = match.index + match[0].length;
   }
   if (cursor < lineHtml.length) {
@@ -136,7 +144,10 @@ export function splitDiffRuns(
       const r = Math.min(b, last);
       if (l < r) {
         const slice = token.text.slice(l - at, r - at);
-        bucket.push(token.style ? { text: slice, style: token.style } : { text: slice });
+        const next: DiffToken = { text: slice };
+        if (token.style) next.style = token.style;
+        if (token.italic) next.italic = true;
+        bucket.push(next);
       }
     }
     at = last;

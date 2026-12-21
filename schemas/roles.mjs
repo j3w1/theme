@@ -39,6 +39,7 @@ export const REQUIRED_COLOR_ROLES = [
   ...under("color.terminal.ansi", Array.from({ length: 16 }, (_, i) => String(i))),
   ...under("color.chart", ["series-1", "series-2", "series-3", "series-4", "axis", "grid", "label"]),
   ...under("color.icon", ["default", "decorative"]),
+  "color.v5.tool-frame",
 ];
 
 export const REQUIRED_FOUNDATION_ROLES = [
