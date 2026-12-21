@@ -76,6 +76,8 @@ test(
       "border-top-width": "0px",
       "background-color": V138.clear,
     });
+    // Picker trigger SVG uses v5 icon (#f4eeee) even when J3Button wraps slot content in .j3-button-label (a5.3)
+    await expect(openBtn.locator("svg")).toHaveCSS("color", V138.heading);
 
     // Hover on box turns border control-red; hover on open button lifts to v5 hover.
     await cf.locator(".j3-text-field-input").hover();
@@ -276,11 +278,15 @@ test(
     await root.locator("#cf-form-submit").click();
     await expect(root.locator("#cf-form-out")).toHaveText("#82d9a0");
 
-    // Swatches-only form: unset required model starts with no radio checked and routes invalid submit focus to a visible radio
+    // Swatches-only form: unset required model starts with no radio checked, passive checkValidity preserves focus, and invalid submit focuses a visible radio
     const swFormRadios = root.locator('#cf-swatches-form [role="radio"]');
     for (let i = 0; i < 6; i++) {
       await expect(swFormRadios.nth(i)).toHaveAttribute("aria-checked", "false");
     }
+    await root.locator("#before-cf").focus();
+    const passiveValid = await page.evaluate(() => document.getElementById("cf-swatches-form").checkValidity());
+    expect(passiveValid).toBe(false);
+    await expect(root.locator("#before-cf")).toBeFocused();
     await root.locator("#cf-swatches-form-submit").click();
     await expect(root.locator("#cf-swatches-form-out")).toHaveText("");
     await expect(swFormRadios.nth(0)).toBeFocused();

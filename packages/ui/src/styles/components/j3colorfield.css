@@ -62,7 +62,7 @@
     border: 0;
     color: var(--color-v5-bright);
   }
-  .j3-color-field .j3-color-field-open.j3-button:not(:disabled) > svg {
+  .j3-color-field .j3-color-field-open.j3-button:not(:disabled) svg {
     color: var(--color-v5-icon);
   }
   .j3-color-field .j3-color-field-open.j3-button:focus-visible {

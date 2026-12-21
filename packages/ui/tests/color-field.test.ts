@@ -705,7 +705,7 @@ it("J3ColorField: native form submission and constraint validation work for norm
   expect(document.activeElement).toBe(swRadios[0].element);
   unrelated.remove();
 
-  // Out-of-palette value in required swatchesOnly mode keeps all radios unchecked and invalid (a4.4)
+  // Out-of-palette value (including RGBA with matching RGB prefix) in required swatchesOnly keeps radios unchecked and invalid (a4.4, a5.2)
   const outOfPalette = mount(
     defineComponent(() => () =>
       h("form", null, [h(J3ColorField, { label: "Brand", name: "oop", swatchesOnly: true, required: true, modelValue: "#123456" })]),
@@ -716,6 +716,26 @@ it("J3ColorField: native form submission and constraint validation work for norm
   expect(outOfPalette.findAll('[role="radio"]').every((r) => r.attributes("aria-checked") === "false")).toBe(true);
   expect(oopForm.checkValidity()).toBe(false);
   expect(new FormData(oopForm).get("oop")).toBe("");
+
+  const rgbaPrefix = mount(
+    defineComponent(() => () =>
+      h("form", null, [
+        h(J3ColorField, {
+          label: "Opaque only",
+          name: "rgba-prefix",
+          swatchesOnly: true,
+          required: true,
+          colors: ["#f73f35"],
+          modelValue: "#f73f3580",
+        }),
+      ]),
+    ),
+    { attachTo: document.body },
+  );
+  const rgbaForm = rgbaPrefix.get("form").element as HTMLFormElement;
+  expect(rgbaPrefix.findAll('[role="radio"]')[0].attributes("aria-checked")).toBe("false");
+  expect(rgbaForm.checkValidity()).toBe(false);
+  expect(new FormData(rgbaForm).get("rgba-prefix")).toBe("");
 
   await swRadios[2].trigger("click");
   await nextTick();
@@ -808,15 +828,38 @@ it("J3ColorField: native form submission and constraint validation work for norm
   await nextTick();
   expect(resetColour.value).toBe("#82d9a0");
 
-  // Cancelled reset leaves model, visible value, and FormData intact
+  // Cancelled reset at form level leaves model, visible value, and FormData intact
   resetForm.reset();
   await nextTick();
   expect(resetColour.value).toBe("#82d9a0");
   expect((resetWrapper.get(".j3-text-field-input").element as HTMLInputElement).value).toBe("#82d9a0");
   expect(new FormData(resetForm).get("resettable")).toBe("#82d9a0");
 
-  // Accepted reset (even while disabled) restores initial value
+  // Cancelled reset at window bubble level also leaves model, visible value, and FormData intact (a5.1)
   preventReset.value = false;
+  await nextTick();
+  const onWindowReset = (ev: Event) => ev.preventDefault();
+  window.addEventListener("reset", onWindowReset);
+  resetForm.reset();
+  await nextTick();
+  window.removeEventListener("reset", onWindowReset);
+  expect(resetColour.value).toBe("#82d9a0");
+  expect((resetWrapper.get(".j3-text-field-input").element as HTMLInputElement).value).toBe("#82d9a0");
+  expect(new FormData(resetForm).get("resettable")).toBe("#82d9a0");
+
+  // Accepted reset whose form listener calls stopPropagation() still resets model and FormData (a5.1)
+  const stopOnly = (ev: Event) => ev.stopPropagation();
+  resetForm.addEventListener("reset", stopOnly);
+  resetForm.reset();
+  await nextTick();
+  resetForm.removeEventListener("reset", stopOnly);
+  expect(resetColour.value).toBe("#f73f35");
+  expect((resetWrapper.get(".j3-text-field-input").element as HTMLInputElement).value).toBe("#f73f35");
+  expect(new FormData(resetForm).get("resettable")).toBe("#f73f35");
+
+  // Accepted reset (even while disabled) restores initial value
+  await resetWrapper.get(".j3-text-field-input").setValue("#82d9a0");
+  await nextTick();
   resetDisabled.value = true;
   await nextTick();
   resetForm.reset();

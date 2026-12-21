@@ -97,6 +97,7 @@ let pendingHsvaSeq = 0;
 let pendingHsva: PendingHsva | null = null;
 
 const rootEl = useTemplateRef<HTMLDivElement>("rootEl");
+const hiddenInput = useTemplateRef<HTMLInputElement>("hiddenInput");
 const outerFieldEl = useTemplateRef<HTMLDivElement>("outerFieldEl");
 const outerField = useTemplateRef<InstanceType<typeof J3TextField>>("outerField");
 const swatchesValidityInput = useTemplateRef<HTMLInputElement>("swatchesValidityInput");
@@ -268,7 +269,7 @@ const validColors = computed(() => (props.colors ?? DEFAULT_COLOR_SWATCHES).filt
 const checkedIndex = computed(() => {
   if (!hasValidModel.value && (props.swatchesOnly || draft.value === "")) return -1;
   const exact = validColors.value.findIndex((swatch) => swatch.toLowerCase() === lastValid.value);
-  if (exact >= 0) return exact;
+  if (exact >= 0 || props.swatchesOnly) return exact;
   return validColors.value.findIndex((swatch) => {
     const lower = swatch.toLowerCase();
     return lastValid.value.length >= lower.length && lastValid.value.slice(0, lower.length) === lower;
@@ -325,6 +326,8 @@ function owningForm(): HTMLFormElement | null {
 }
 
 let resetRoot: Node | null = null;
+let unmounted = false;
+let pendingReset: { event: Event; bubbleTarget: EventTarget } | null = null;
 function applyResetState(target: string | undefined): void {
   if (target === undefined || target === "") {
     resetUnsetState();
@@ -333,9 +336,17 @@ function applyResetState(target: string | undefined): void {
   }
 }
 
-function onFormReset(event: Event): void {
-  const form = owningForm();
-  if (event.defaultPrevented || !form || event.target !== form) return;
+function flushPendingReset(): void {
+  const pending = pendingReset;
+  if (!pending) return;
+  pendingReset = null;
+  pending.bubbleTarget.removeEventListener("reset", onFormResetBubble, false);
+  if (unmounted) return;
+  if (pending.event.defaultPrevented) {
+    const outer = outerInputEl();
+    if (outer && outer.value !== draft.value) outer.value = draft.value;
+    return;
+  }
   if (!isControlled()) {
     model.value = initialModel;
     applyResetState(initialModel);
@@ -350,15 +361,52 @@ function onFormReset(event: Event): void {
       syncNativeValidity();
     });
   }
+  const outer = outerInputEl();
+  if (outer) outer.value = draft.value;
+  if (hiddenInput.value) hiddenInput.value.value = committedFormValue.value;
   syncNativeValidity();
 }
 
+function onFormResetBubble(event: Event): void {
+  if (pendingReset?.event !== event) return;
+  flushPendingReset();
+}
+
+function onFormResetCapture(event: Event): void {
+  const form = owningForm();
+  if (!form || event.target !== form) return;
+  if (pendingReset) {
+    pendingReset.bubbleTarget.removeEventListener("reset", onFormResetBubble, false);
+    pendingReset = null;
+  }
+  const outer = outerInputEl();
+  if (outer) {
+    const prev = outer.value;
+    outer.defaultValue = initialModel ?? "";
+    if (outer.value !== prev) outer.value = prev;
+  }
+  const bubbleTarget: EventTarget =
+    resetRoot === document && typeof window !== "undefined" ? window : (resetRoot ?? form);
+  pendingReset = { event, bubbleTarget };
+  bubbleTarget.addEventListener("reset", onFormResetBubble, false);
+  queueMicrotask(flushPendingReset);
+}
+
+function onFormSubmitCapture(event: Event): void {
+  const form = owningForm();
+  if (!form || event.target !== form) return;
+  flushPendingReset();
+}
+
 onMounted(() => {
+  const outer = outerInputEl();
+  if (outer) outer.defaultValue = initialModel ?? "";
   syncNativeValidity();
   const root = rootEl.value?.getRootNode() ?? null;
   if (root) {
     resetRoot = root;
-    root.addEventListener("reset", onFormReset, false);
+    root.addEventListener("reset", onFormResetCapture, true);
+    root.addEventListener("submit", onFormSubmitCapture, true);
   }
 });
 
@@ -678,9 +726,15 @@ function onSvKeydown(event: KeyboardEvent): void {
 }
 
 onBeforeUnmount(() => {
+  unmounted = true;
+  if (pendingReset) {
+    pendingReset.bubbleTarget.removeEventListener("reset", onFormResetBubble, false);
+    pendingReset = null;
+  }
   endSvDrag?.("lost");
   if (resetRoot) {
-    resetRoot.removeEventListener("reset", onFormReset, false);
+    resetRoot.removeEventListener("reset", onFormResetCapture, true);
+    resetRoot.removeEventListener("submit", onFormSubmitCapture, true);
     resetRoot = null;
   }
 });
@@ -710,6 +764,7 @@ defineExpose<J3ColorFieldMethods>({ focus });
   >
     <input
       v-if="formName"
+      ref="hiddenInput"
       type="hidden"
       :name="formName"
       :form="formAttr"
