@@ -1,11 +1,12 @@
 import { mount } from "@vue/test-utils";
-import { createSSRApp, h, nextTick } from "vue";
+import { createSSRApp, defineComponent, h, nextTick, provide, ref } from "vue";
 import { renderToString } from "@vue/server-renderer";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import postcss from "postcss";
 import UI, { J3Menu, J3Popover, J3Provider, type J3MenuEntry, type J3MenuItem } from "../src/index";
 import { isMenuDivider, normalizeMenuItem } from "../src/metadata/menu";
 import { isExternal as isExternalUrl, linkAttrs, safeUrl } from "../src/primitives/url";
+import { popupPlacementAnchorKey } from "../src/primitives/popup";
 import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import path from "node:path";
@@ -978,4 +979,147 @@ describe("J3Menu", () => {
       wrapper.unmount();
     },
   );
+
+  it("a8.2: consumes A130 placement anchor once for its own popup and isolates J3Popover and J3Menu nested in #item slot", async () => {
+    const CompositeHost = defineComponent({
+      components: { J3Menu, J3Popover },
+      setup() {
+        const frame = ref<HTMLElement | null>(null);
+        provide(popupPlacementAnchorKey, () => frame.value);
+        return { frame };
+      },
+      template: `
+        <div ref="frame" class="composite-frame">
+          <J3Menu
+            label="Outer"
+            :items="[
+              { label: 'With popover', href: '#popover' },
+              { label: 'With menu', href: '#menu' },
+            ]"
+          >
+            <template #item="{ item }">
+              <span v-if="item.label === 'With popover'" class="nested-popover-wrap" @click.stop.prevent>
+                <J3Popover label="Row details">
+                  <template #trigger="{ toggle }">
+                    <span class="nested-popover-opener" @click="toggle">Row details</span>
+                  </template>
+                  <p>Nested popover body</p>
+                </J3Popover>
+              </span>
+              <span v-else class="nested-menu-wrap" @click.stop.prevent>
+                <J3Menu label="Row actions" :items="['Nested action']">
+                  <template #default="{ toggle }">
+                    <span class="nested-menu-opener" @click="toggle">Row actions</span>
+                  </template>
+                </J3Menu>
+              </span>
+            </template>
+          </J3Menu>
+        </div>
+      `,
+    });
+
+    const wrapper = mount(CompositeHost, { attachTo: document.body });
+    await nextTick();
+
+    const frameEl = wrapper.get(".composite-frame").element as HTMLElement;
+    const outerTrigger = wrapper.get("button.j3-button").element as HTMLElement;
+
+    let nestedPopoverOpener: HTMLElement | null = null;
+    let nestedMenuOpener: HTMLElement | null = null;
+
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      let r = rect(200, 300, 24, 80);
+      if (this === frameEl) r = rect(200, 300, 24, 140);
+      else if (this === outerTrigger) r = rect(200, 416, 24, 24);
+      else if (this === nestedPopoverOpener) r = rect(240, 480, 24, 60);
+      else if (this === nestedMenuOpener) r = rect(270, 520, 24, 70);
+      else if (this.classList.contains("j3-popover-panel")) r = rect(0, 0, 120, 160);
+      return { ...r, x: r.left, y: r.top, toJSON() {} } as DOMRect;
+    });
+    const framedStyle = { borderTopWidth: "1px", borderTopStyle: "solid", borderTopColor: "rgb(72, 43, 43)" } as CSSStyleDeclaration;
+    const framelessStyle = { borderTopWidth: "0px", borderTopStyle: "none", borderTopColor: "rgba(0, 0, 0, 0)" } as CSSStyleDeclaration;
+    vi.spyOn(window, "getComputedStyle").mockImplementation((el: Element) => (el === frameEl ? framedStyle : framelessStyle));
+
+    // Outer J3Menu uses the framed 300 px composite box.
+    outerTrigger.click();
+    await nextTick();
+    await nextTick();
+    expect(wrapper.findAll("button button, a button, button a")).toHaveLength(0);
+    const outerPanel = wrapper.get('.j3-popover-panel[aria-label="Outer"]').element as HTMLElement;
+    expect(outerPanel.style.left).toBe("300px");
+    expect(outerPanel.style.minWidth).toBe("140px");
+    expect(outerPanel.dataset.attach).toBe("join");
+    expect(frameEl.getAttribute("data-j3-join")).toBe("below");
+
+    nestedPopoverOpener = wrapper.get(".nested-popover-wrap .nested-popover-opener").element as HTMLElement;
+    nestedMenuOpener = wrapper.get(".nested-menu-wrap .nested-menu-opener").element as HTMLElement;
+
+    // Nested J3Popover inside #item slot must use its own 480 px opener and frameless detached placement.
+    nestedPopoverOpener.click();
+    await nextTick();
+    await nextTick();
+    const nestedPopoverPanel = wrapper.get('.j3-popover-panel[aria-label="Row details"]').element as HTMLElement;
+    expect(nestedPopoverPanel.style.left).toBe("480px");
+    expect(nestedPopoverPanel.style.minWidth).toBe("60px");
+    expect(nestedPopoverPanel.dataset.attach).toBe("detached");
+
+    // Close nested popover and open nested J3Menu inside #item slot; it must use its own 520 px trigger and frameless placement.
+    nestedPopoverOpener.click();
+    await nextTick();
+    nestedMenuOpener.click();
+    await nextTick();
+    await nextTick();
+    const nestedMenuPanel = wrapper.get('.j3-popover-panel[aria-label="Row actions"]').element as HTMLElement;
+    expect(nestedMenuPanel.style.left).toBe("520px");
+    expect(nestedMenuPanel.style.minWidth).toBe("70px");
+    expect(nestedMenuPanel.dataset.attach).toBe("detached");
+
+    wrapper.unmount();
+  });
+
+  it("a10.2: emits update:open(false) once when focus moves straight from a menu item to an outside control on a controlled menu", async () => {
+    const outside = document.body.appendChild(document.createElement("button"));
+    outside.type = "button";
+    outside.textContent = "Outside";
+
+    const updates: boolean[] = [];
+    const open = ref(true);
+    const wrapper = mount({
+      components: { J3Menu },
+      setup() {
+        const onUpdate = (next: boolean) => {
+          updates.push(next);
+          open.value = next;
+        };
+        return { open, onUpdate };
+      },
+      template: `<J3Menu label="Actions" :items="['One', 'Two']" :open="open" @update:open="onUpdate" />`,
+    }, { attachTo: document.body });
+    await nextTick();
+
+    const firstItem = wrapper.get('[role="menuitem"]').element as HTMLElement;
+    expect(document.activeElement).toBe(firstItem);
+
+    // Moving focus straight from the panel item to an outside button emits update:open(false) synchronously and once.
+    outside.focus();
+    expect(updates).toEqual([false]);
+    await nextTick();
+    expect(updates).toEqual([false]);
+    expect(wrapper.find('[role="menu"]').exists()).toBe(false);
+
+    // Reopening on a subsequent tick can still dismiss once again.
+    open.value = true;
+    await nextTick();
+    const reopenedItem = wrapper.get('[role="menuitem"]').element as HTMLElement;
+    expect(document.activeElement).toBe(reopenedItem);
+    outside.focus();
+    expect(updates).toEqual([false, false]);
+    await nextTick();
+    expect(updates).toEqual([false, false]);
+    expect(wrapper.find('[role="menu"]').exists()).toBe(false);
+
+    wrapper.unmount();
+    outside.remove();
+  });
 });
