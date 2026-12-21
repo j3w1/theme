@@ -69,7 +69,7 @@ export const boardMetadata = {
   methods: {},
 } satisfies ComponentMetadata<J3BoardProps, J3BoardSlots, J3BoardEvents>;
 
-const BOARD_NUMBER_FORMAT = new Intl.NumberFormat("en-US", { maximumFractionDigits: 15 });
+const BOARD_NUMBER_FORMAT = /* @__PURE__ */ new Intl.NumberFormat("en-US", { maximumFractionDigits: 15 });
 
 /** Formats integer counts with en-US grouping matching v1.38 numbers.js `numberText()`. */
 export function formatBoardNumber(value: number): string {
