@@ -882,3 +882,169 @@ test(
     }
   },
 );
+
+test(
+  "J3Chart keeps RTL SVG ticks left of bars, keeps RTL 10-series badges disjoint from axis ticks, and bounds wide CJK category labels in Chromium (a22.2, a22.3)",
+  verification({
+    component: "j3chart",
+    category: "reflow",
+    states: ["rtl", "scale-200", "populated", "table-view"],
+    variants: ["histogram", "multi-line"],
+    note: "Chromium bounding-box verification for a22.2 (dir='rtl' container on 170x44 1M histogram at 200% text asserting y-tick stays left of bar with zero overlap and in-bounds, and dir='rtl' 170x44 10-reading multi-line asserting pairwise disjointness across all badges and visible axis ticks) and a22.3 (31-char CJK category in 170x44 compact histogram at 100% text asserting both left and right edges stay inside SVG with zero clipping while full CJK text remains intact in readout and accessible table).",
+  }),
+  async ({ page }) => {
+    const LONG_CJK = "华东区域季度仓储履约吞吐量汇总分析指标明细报表记录数据统计结果";
+
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const root = await fixture(page);
+
+    // 1. a22.2 (part 2): dir="rtl" 170x44 10-reading multi-line plot — zero pairwise overlap across all badges and all visible axis labels
+    const rtlMulti = root.locator("#chart-rtl-multiline-10-identical");
+    await expect(rtlMulti.locator("svg.j3-plot-svg")).toBeVisible();
+    const rtlMultiReport = await rtlMulti.evaluate((chartRoot) => {
+      const svg = chartRoot.querySelector("svg.j3-plot-svg");
+      const svgRect = svg.getBoundingClientRect();
+      const boxOf = (el, kind) => {
+        const r = el.getBoundingClientRect();
+        const cs = getComputedStyle(el);
+        const strokeHalf =
+          kind === "badge"
+            ? (parseFloat(cs.strokeWidth) || parseFloat(el.getAttribute("stroke-width") || "0") || 0) / 2
+            : 0;
+        return {
+          kind,
+          text: el.textContent,
+          direction: cs.direction,
+          left: r.left - strokeHalf,
+          right: r.right + strokeHalf,
+          top: r.top - strokeHalf,
+          bottom: r.bottom + strokeHalf,
+        };
+      };
+      return {
+        svgDirection: getComputedStyle(svg).direction,
+        svg: {
+          left: svgRect.left,
+          right: svgRect.right,
+          top: svgRect.top,
+          bottom: svgRect.bottom,
+          width: svgRect.width,
+          height: svgRect.height,
+        },
+        badges: [...svg.querySelectorAll("text.j3-plot-series-badge")].map((el) => boxOf(el, "badge")),
+        axes: [...svg.querySelectorAll("text[data-axis]")].map((el) => boxOf(el, `axis-${el.getAttribute("data-axis")}`)),
+      };
+    });
+
+    expect(rtlMultiReport.svgDirection).toBe("ltr");
+    expect(rtlMultiReport.svg.width).toBeLessThanOrEqual(170.5);
+    expect(rtlMultiReport.svg.height).toBeLessThanOrEqual(44.5);
+    expect(rtlMultiReport.badges).toHaveLength(10);
+    expect(rtlMultiReport.axes.length).toBeGreaterThanOrEqual(2);
+    const allRtlBoxes = [...rtlMultiReport.badges, ...rtlMultiReport.axes];
+    for (const box of allRtlBoxes) {
+      expect(box.direction, `RTL ${box.kind} '${box.text}' direction`).toBe("ltr");
+      expect(box.left, `RTL ${box.kind} '${box.text}' left inside SVG`).toBeGreaterThanOrEqual(rtlMultiReport.svg.left - 0.5);
+      expect(box.right, `RTL ${box.kind} '${box.text}' right inside SVG`).toBeLessThanOrEqual(rtlMultiReport.svg.right + 0.5);
+      expect(box.top, `RTL ${box.kind} '${box.text}' top inside SVG`).toBeGreaterThanOrEqual(rtlMultiReport.svg.top - 0.5);
+      expect(box.bottom, `RTL ${box.kind} '${box.text}' bottom inside SVG`).toBeLessThanOrEqual(rtlMultiReport.svg.bottom + 0.5);
+    }
+    for (let a = 0; a < allRtlBoxes.length; a++) {
+      for (let b = a + 1; b < allRtlBoxes.length; b++) {
+        const ba = allRtlBoxes[a];
+        const bb = allRtlBoxes[b];
+        const overlaps = ba.left < bb.right && bb.left < ba.right && ba.top < bb.bottom && bb.top < ba.bottom;
+        expect(overlaps, `RTL ${ba.kind} '${ba.text}' and ${bb.kind} '${bb.text}' must not overlap`).toBe(false);
+      }
+    }
+
+    // 2. a22.3: 31-char CJK category in 170x44 compact histogram at 100% text — zero clipping on left or right; full CJK text in readout & table
+    const cjkCompact = root.locator("#chart-histogram-cjk-compact");
+    await expect(cjkCompact.locator("svg.j3-plot-svg")).toBeVisible();
+    const cjkCompactReport = await cjkCompact.evaluate((chartRoot) => {
+      const svg = chartRoot.querySelector("svg.j3-plot-svg");
+      const svgRect = svg.getBoundingClientRect();
+      const xLabels = [...svg.querySelectorAll('text[data-axis="x"]')].map((el) => {
+        const r = el.getBoundingClientRect();
+        return { text: el.textContent, left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width };
+      });
+      const slider = chartRoot.querySelector('.j3-plot-body[role="slider"]');
+      return {
+        svg: { left: svgRect.left, right: svgRect.right, top: svgRect.top, bottom: svgRect.bottom, width: svgRect.width, height: svgRect.height },
+        xLabels,
+        valueText: slider?.getAttribute("aria-valuetext") ?? "",
+      };
+    });
+
+    expect(cjkCompactReport.svg.width).toBeLessThanOrEqual(170.5);
+    expect(cjkCompactReport.xLabels.length).toBeGreaterThanOrEqual(1);
+    for (const label of cjkCompactReport.xLabels) {
+      expect(label.text).toMatch(/…$/);
+      expect(label.width).toBeGreaterThan(10);
+      expect(label.left, `CJK label '${label.text}' left inside SVG`).toBeGreaterThanOrEqual(cjkCompactReport.svg.left - 0.5);
+      expect(label.right, `CJK label '${label.text}' right inside SVG`).toBeLessThanOrEqual(cjkCompactReport.svg.right + 0.5);
+    }
+    expect(cjkCompactReport.valueText).toContain(LONG_CJK);
+
+    // Full CJK text preserved intact in accessible table view
+    const cjkFull = root.locator("#chart-histogram-cjk-full");
+    await expect(cjkFull.locator('.j3-plot-body[role="slider"]')).toHaveAttribute("aria-valuetext", new RegExp(LONG_CJK));
+    await cjkFull.locator("button.j3-plot-toggle").click();
+    await expect(cjkFull.locator("table.j3-plot-table")).toBeVisible();
+    const cjkTableCells = await cjkFull.locator("table.j3-plot-table tbody tr td").allTextContents();
+    expect(cjkTableCells[0]).toBe(LONG_CJK);
+    expect(cjkTableCells[1]).toBe("420");
+
+    // 3. a22.2 (part 1): dir="rtl" 170x44 1M histogram at 200% text — tick stays left of the bar with zero overlap and in-bounds
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = "200%";
+    });
+    await page.waitForTimeout(100);
+
+    const rtlHist1m = root.locator("#chart-rtl-histogram-compact-1m");
+    await expect(rtlHist1m.locator("svg.j3-plot-svg")).toBeVisible();
+    const rtlHistReport = await rtlHist1m.evaluate((chartRoot) => {
+      const svg = chartRoot.querySelector("svg.j3-plot-svg");
+      const svgRect = svg.getBoundingClientRect();
+      const yTicks = [...svg.querySelectorAll('text[data-axis="y"]')].map((el) => {
+        const r = el.getBoundingClientRect();
+        return {
+          text: el.textContent,
+          direction: getComputedStyle(el).direction,
+          left: r.left,
+          right: r.right,
+          top: r.top,
+          bottom: r.bottom,
+          width: r.width,
+        };
+      });
+      const bars = [...svg.querySelectorAll("rect.j3-plot-bar")].map((el) => {
+        const r = el.getBoundingClientRect();
+        return { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+      });
+      return {
+        svgDirection: getComputedStyle(svg).direction,
+        svg: { left: svgRect.left, right: svgRect.right, top: svgRect.top, bottom: svgRect.bottom, width: svgRect.width, height: svgRect.height },
+        yTicks,
+        bars,
+      };
+    });
+
+    expect(rtlHistReport.svgDirection).toBe("ltr");
+    expect(rtlHistReport.svg.width).toBeLessThanOrEqual(170.5);
+    expect(rtlHistReport.svg.height).toBeLessThanOrEqual(44.5);
+    expect(rtlHistReport.yTicks.length).toBeGreaterThanOrEqual(1);
+    expect(rtlHistReport.bars.length).toBeGreaterThanOrEqual(1);
+    for (const tick of rtlHistReport.yTicks) {
+      expect(tick.direction).toBe("ltr");
+      expect(tick.width).toBeGreaterThan(10);
+      expect(tick.left, `RTL 1M tick '${tick.text}' left inside SVG`).toBeGreaterThanOrEqual(rtlHistReport.svg.left - 0.5);
+      expect(tick.right, `RTL 1M tick '${tick.text}' right inside SVG`).toBeLessThanOrEqual(rtlHistReport.svg.right + 0.5);
+      for (const bar of rtlHistReport.bars) {
+        expect(tick.right, `RTL 1M tick '${tick.text}' stays left of bar`).toBeLessThanOrEqual(bar.left + 0.5);
+        const overlaps = tick.left < bar.right && bar.left < tick.right && tick.top < bar.bottom && bar.top < tick.bottom;
+        expect(overlaps, `RTL 1M tick '${tick.text}' must not overlap histogram bar`).toBe(false);
+      }
+    }
+  },
+);

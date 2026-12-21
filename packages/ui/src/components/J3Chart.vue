@@ -21,6 +21,7 @@ import J3ErrorState from "./J3ErrorState.vue";
 import J3Skeleton from "./J3Skeleton.vue";
 import { moneyFill, numberText } from "../primitives/money";
 import {
+  AXIS_CHAR_WIDTH_RATIO,
   BADGE_STROKE_WIDTH,
   EXTRA_CHART_TYPES,
   MIN_POSITIVE_WEIGHT,
@@ -32,6 +33,7 @@ import {
   domainLerp,
   domainRatio,
   drawSpecialSeries,
+  estimateTextEmWidth,
   finiteNumber,
   finiteValue,
   formatCssFlexGrow,
@@ -62,7 +64,7 @@ import {
   seriesValues,
   svgRect,
   svgText,
-  truncateAxisLabel,
+  truncateTextToEmWidth,
   useDrag,
   withUnit,
   type NormalizedPlotData,
@@ -585,6 +587,55 @@ function measureBoxSize(el: Element | null, axis: "width" | "height"): number | 
   return raw;
 }
 
+interface ClickSuppressor {
+  begin: (pointerId: number) => void;
+  suppress: (pointerId: number) => void;
+  consume: (e: MouseEvent) => boolean;
+  clear: () => void;
+}
+
+/** Per-pointer click suppression (setup-local, zero module-scope allocations) so one pointer's click never clears another pointer's suppression. */
+function createClickSuppressor(): ClickSuppressor {
+  let suppressedIds: Set<number> | undefined;
+  let pendingFallback = 0;
+
+  return {
+    begin(pointerId: number): void {
+      if (suppressedIds?.delete(pointerId)) {
+        pendingFallback = Math.max(0, pendingFallback - 1);
+      }
+    },
+    suppress(pointerId: number): void {
+      if (!suppressedIds?.has(pointerId)) {
+        (suppressedIds ??= new Set()).add(pointerId);
+        pendingFallback += 1;
+      }
+    },
+    consume(e: MouseEvent): boolean {
+      const rawPid = (e as Partial<PointerEvent>).pointerId;
+      if (typeof rawPid === "number" && Number.isFinite(rawPid)) {
+        if (rawPid < 0) return false;
+        if (suppressedIds?.delete(rawPid)) {
+          pendingFallback = Math.max(0, pendingFallback - 1);
+          if (pendingFallback === 0) suppressedIds.clear();
+          return true;
+        }
+        return false;
+      }
+      if (pendingFallback > 0) {
+        pendingFallback -= 1;
+        if (pendingFallback === 0) suppressedIds?.clear();
+        return true;
+      }
+      return false;
+    },
+    clear(): void {
+      suppressedIds?.clear();
+      pendingFallback = 0;
+    },
+  };
+}
+
 export default /* @__PURE__ */ defineComponent({
   name: "J3Chart",
   inheritAttrs: false,
@@ -629,7 +680,7 @@ export default /* @__PURE__ */ defineComponent({
     const coreDrag = useDrag();
     const coreDragging = ref(false);
     const coreInspecting = ref(false);
-    let coreSuppressClick = false;
+    const coreClick = createClickSuppressor();
     const cursor = ref(-1);
     const patternId = useId();
     const coreRoot = ref<HTMLElement | null>(null);
@@ -696,7 +747,6 @@ export default /* @__PURE__ */ defineComponent({
             coreDrag.cancel()
           ) {
             coreDragStartBoxes?.clear();
-            coreSuppressClick = true;
             coreDragging.value = false;
             coreInspecting.value = false;
             cursor.value = -1;
@@ -722,7 +772,7 @@ export default /* @__PURE__ */ defineComponent({
     let plotObserver: ResizeObserver | undefined;
     const plotDrag = useDrag();
     let plotTracking = false;
-    let plotSuppressClick = false;
+    const plotClick = createClickSuppressor();
 
     watch(
       plotHost,
@@ -779,7 +829,6 @@ export default /* @__PURE__ */ defineComponent({
             plotDrag.cancel()
           ) {
             plotDragStartBoxes?.clear();
-            plotSuppressClick = true;
             plotTracking = false;
             plotActive.value = -1;
           }
@@ -860,8 +909,8 @@ export default /* @__PURE__ */ defineComponent({
           tableView.value,
         ]),
       () => {
-        if (coreDrag.cancel()) coreSuppressClick = true;
-        if (plotDrag.cancel()) plotSuppressClick = true;
+        coreDrag.cancel();
+        plotDrag.cancel();
         coreDragStartBoxes?.clear();
         plotDragStartBoxes?.clear();
         coreDragging.value = false;
@@ -900,6 +949,8 @@ export default /* @__PURE__ */ defineComponent({
       lastPlotObservedBox = null;
       coreDragStartBoxes?.clear();
       plotDragStartBoxes?.clear();
+      coreClick.clear();
+      plotClick.clear();
       hasInitialCoreResizeObservation = false;
       hasInitialPlotResizeObservation = false;
     });
@@ -1196,7 +1247,7 @@ export default /* @__PURE__ */ defineComponent({
       const labels = !line && !donut && props.values !== "none" && (props.values === "all" || (!compact && (props.showValues || all)));
       const midTick = roundTick(hasNegative ? domainLerp(domainMin, domainMax, 0.5) : maximum * 0.5);
       const axisFontPx = Math.max(DEFAULT_BADGE_FONT_PX, badgeFontPx.value);
-      const axisCharW = axisFontPx * 0.66;
+      const axisCharW = axisFontPx * AXIS_CHAR_WIDTH_RATIO;
       const axisAscent = Math.ceil(axisFontPx * 0.94);
       const axisDescent = Math.ceil(axisFontPx * 0.28);
       const axisTickLineH = axisAscent + axisDescent + 2;
@@ -1206,7 +1257,14 @@ export default /* @__PURE__ */ defineComponent({
       const x0 = axis
         ? Math.min(
             maxAxisX0,
-            10 + Math.ceil(Math.max(fmtAxisTick(domainMax).length, fmtAxisTick(domainMin).length, fmtAxisTick(midTick).length) * axisCharW),
+            10 +
+              Math.ceil(
+                Math.max(
+                  estimateTextEmWidth(fmtAxisTick(domainMax)),
+                  estimateTextEmWidth(fmtAxisTick(domainMin)),
+                  estimateTextEmWidth(fmtAxisTick(midTick)),
+                ) * axisFontPx,
+              ),
           )
         : 0;
       const pitch = ((w - x0) * 0.84) / (n * count);
@@ -1218,15 +1276,17 @@ export default /* @__PURE__ */ defineComponent({
       const bottom = ht - (axis ? 20 : 4) - (props.track ? 8 : 0);
       const step = (w - x0) / n;
       const axisXAvailSpan = Math.max(0, w - 2 - x0);
-      let maxNameLen = 1;
+      let maxNameEm = AXIS_CHAR_WIDTH_RATIO;
       if (axis) {
         for (let i = 0; i < n; i++) {
-          const len = String(name(i)).length;
-          if (len > maxNameLen) maxNameLen = len;
+          const em = estimateTextEmWidth(String(name(i)));
+          if (em > maxNameEm) maxNameEm = em;
         }
       }
-      const cappedNameLen = axis ? Math.min(maxNameLen, Math.max(1, Math.floor(axisXAvailSpan / axisCharW))) : 1;
-      const stride = axis ? Math.max(1, Math.ceil((cappedNameLen * axisCharW + 12) / Math.max(1, step))) : 1;
+      const cappedNameEm = axis
+        ? Math.min(maxNameEm, Math.max(AXIS_CHAR_WIDTH_RATIO, axisXAvailSpan / axisFontPx))
+        : AXIS_CHAR_WIDTH_RATIO;
+      const stride = axis ? Math.max(1, Math.ceil((cappedNameEm * axisFontPx + 12) / Math.max(1, step))) : 1;
       const yNum = (num: number) =>
         hasNegative
           ? bottom - (bottom - top) * bounded(domainRatio(bounded(num, domainMax, domainMin), domainMin, domainMax), 1, 0)
@@ -1305,7 +1365,7 @@ export default /* @__PURE__ */ defineComponent({
             axis && (f === 1 || (f === 0 && showBotTick) || (f === 0.5 && showMidTick));
           if (showThisTick) {
             const label = fmtAxisTick(tickVal);
-            if (Array.from(label).length * axisCharW <= x0 - 6) {
+            if (estimateTextEmWidth(label) * axisFontPx <= x0 - 6) {
               chart.push(svgText(x0 - 6, coreTickBy(f), label, "end"));
             }
           }
@@ -1574,15 +1634,16 @@ export default /* @__PURE__ */ defineComponent({
           const anchor = line && n > 1 && i === 0 ? "start" : line && n > 1 && i === n - 1 ? "end" : "middle";
           const slotPx =
             stride >= n ? axisXAvailSpan : Math.min(axisXAvailSpan, Math.max(axisCharW, stride * step - 8));
-          const displayName = truncateAxisLabel(name(i), Math.max(1, Math.floor(slotPx / axisCharW)));
+          const displayName = truncateTextToEmWidth(name(i), slotPx / axisFontPx);
           if (displayName) {
-            const labelW = Array.from(displayName).length * axisCharW;
+            const labelW = estimateTextEmWidth(displayName) * axisFontPx;
+            const midX = (x0 + w - 2) / 2;
             const lx =
               anchor === "start"
-                ? bounded(x(i), w - 2 - labelW, x0)
+                ? bounded(x(i), Math.max(x0, w - 2 - labelW), x0)
                 : anchor === "end"
-                  ? bounded(x(i), w - 2, x0 + labelW)
-                  : bounded(x(i), w - 2 - labelW / 2, x0 + labelW / 2);
+                  ? bounded(x(i), w - 2, Math.min(w - 2, x0 + labelW))
+                  : bounded(x(i), Math.max(midX, w - 2 - labelW / 2), Math.min(midX, x0 + labelW / 2));
             chart.push(svgText(lx, ht - 3, displayName, anchor));
           }
         }
@@ -1630,6 +1691,7 @@ export default /* @__PURE__ */ defineComponent({
         "svg",
         {
           class: "j3-point",
+          direction: "ltr",
           "data-columns": n,
           "data-marks": cells.length,
           ...surfaceAria,
@@ -1651,13 +1713,13 @@ export default /* @__PURE__ */ defineComponent({
                   const startSnap = coreDragStartBoxes?.get(pid) ?? null;
                   if (startSnap !== null && hasLiveBoxChanged(measureLiveBox(coreRoot.value), startSnap.live)) {
                     cancelledOnRelease = true;
-                    coreSuppressClick = true;
+                    coreClick.suppress(pid);
                     coreInspecting.value = false;
                     cursor.value = -1;
                     return;
                   }
                   const idx = ev ? hit(ev) : cursor.value;
-                  coreSuppressClick = true;
+                  coreClick.suppress(pid);
                   if (idx >= 0) activate(idx);
                 },
                 restore: () => {
@@ -1669,14 +1731,17 @@ export default /* @__PURE__ */ defineComponent({
                   if (result === "commit" && !cancelledOnRelease) {
                     coreInspecting.value = true;
                   } else {
-                    coreSuppressClick = true;
+                    coreClick.suppress(pid);
                   }
                 },
               })
             ) {
+              if (e.button === 0 && coreDrag.isActive()) {
+                coreClick.suppress(pid);
+              }
               return;
             }
-            coreSuppressClick = false;
+            coreClick.begin(pid);
             const startSnap = captureDragStartSnapshot(
               coreRoot.value,
               hasInitialCoreResizeObservation,
@@ -1702,10 +1767,7 @@ export default /* @__PURE__ */ defineComponent({
             if (!coreDragging.value && !coreInspecting.value) cursor.value = -1;
           },
           onClick: (e: MouseEvent) => {
-            if (coreSuppressClick) {
-              coreSuppressClick = false;
-              return;
-            }
+            if (coreClick.consume(e)) return;
             const idx = hit(e);
             if (idx >= 0) activate(idx);
           },
@@ -1965,12 +2027,12 @@ export default /* @__PURE__ */ defineComponent({
                     const startSnap = plotDragStartBoxes?.get(pid) ?? null;
                     if (startSnap !== null && hasLiveBoxChanged(measureLiveBox(plotHost.value), startSnap.live)) {
                       cancelledOnRelease = true;
-                      plotSuppressClick = true;
+                      plotClick.suppress(pid);
                       plotActive.value = -1;
                       return;
                     }
                     const idx = ev ? hitPlot(ev) : plotActive.value;
-                    plotSuppressClick = true;
+                    plotClick.suppress(pid);
                     const currentItems = props.items ?? [];
                     if (idx >= 0 && idx < currentItems.length) {
                       pick(currentItems[idx]!, idx, 0);
@@ -1983,12 +2045,12 @@ export default /* @__PURE__ */ defineComponent({
                     plotDragStartBoxes?.delete(pid);
                     plotTracking = plotDrag.isActive();
                     if (result !== "commit" || cancelledOnRelease) {
-                      plotSuppressClick = true;
+                      plotClick.suppress(pid);
                     }
                   },
                 })
               ) {
-                plotSuppressClick = false;
+                plotClick.begin(pid);
                 const startSnap = captureDragStartSnapshot(
                   plotHost.value,
                   hasInitialPlotResizeObservation,
@@ -2003,6 +2065,8 @@ export default /* @__PURE__ */ defineComponent({
                 }
                 plotTracking = true;
                 hitPlot(e);
+              } else if (e.button === 0 && plotDrag.isActive()) {
+                plotClick.suppress(pid);
               }
             },
             onPointermove: (e: PointerEvent) => {
@@ -2012,10 +2076,7 @@ export default /* @__PURE__ */ defineComponent({
               if (!plotTracking) plotActive.value = -1;
             },
             onClick: (e: MouseEvent) => {
-              if (plotSuppressClick) {
-                plotSuppressClick = false;
-                return;
-              }
+              if (plotClick.consume(e)) return;
               const idx = hitPlot(e);
               const currentItems = props.items ?? [];
               if (idx >= 0 && idx < currentItems.length) {

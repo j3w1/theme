@@ -204,6 +204,49 @@ createApp(() =>
         series: Array.from({ length: 10 }, (_, idx) => `Series ${idx + 1}`),
         items: [{ label: "P1", bars: Array.from({ length: 10 }, () => 10) }],
       }),
+      h("div", { id: "charts-rtl", dir: "rtl", style: "display: grid; gap: 16px;" }, [
+        h(J3Chart, {
+          id: "chart-rtl-histogram-compact-1m",
+          label: "RTL compact 1M histogram",
+          type: "histogram",
+          compact: true,
+          height: 44,
+          items: [{ label: "P1", value: 1_000_000 }],
+        }),
+        h(J3Chart, {
+          id: "chart-rtl-multiline-10-identical",
+          label: "RTL compact 10 identical readings multi-line",
+          type: "multi-line",
+          compact: true,
+          height: 44,
+          series: Array.from({ length: 10 }, (_, idx) => `Series ${idx + 1}`),
+          items: [{ label: "P1", bars: Array.from({ length: 10 }, () => 10) }],
+        }),
+      ]),
+      h(J3Chart, {
+        id: "chart-histogram-cjk-compact",
+        label: "Compact CJK long category histogram",
+        type: "histogram",
+        compact: true,
+        height: 44,
+        items: [
+          {
+            label: "华东区域季度仓储履约吞吐量汇总分析指标明细报表记录数据统计结果",
+            value: 420,
+          },
+        ],
+      }),
+      h(J3Chart, {
+        id: "chart-histogram-cjk-full",
+        label: "Full CJK long category histogram",
+        type: "histogram",
+        items: [
+          {
+            label: "华东区域季度仓储履约吞吐量汇总分析指标明细报表记录数据统计结果",
+            value: 420,
+          },
+        ],
+      }),
       h(J3Chart, {
         id: "chart-hbar",
         label: "Aging",

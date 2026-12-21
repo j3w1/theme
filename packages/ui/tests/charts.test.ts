@@ -13,6 +13,7 @@ import {
   badgeBoxHeight,
   badgeBoxWidth,
   computeCoreExtents,
+  estimateTextEmWidth,
   formatCssFlexGrow,
   formatScaledTick,
   normalizeFlexWeights,
@@ -20,6 +21,7 @@ import {
   plotAxes,
   sanitizeSvgDimension,
   truncateAxisLabel,
+  truncateTextToEmWidth,
 } from "../src/primitives/charts";
 
 const SAMPLE_SERIES: J3ChartItem[] = [14, 27, null, 33, 22, 36, 40].map((value, i) => ({
@@ -3400,7 +3402,7 @@ describe("J3Chart (C3-05)", () => {
     }
   });
 
-  it("a20.2: isolates multi-pointer press snapshots so releasing pointer 1 before resize cannot let pointer 2 emit select on core or special surfaces", async () => {
+  it("a20.2 / a22.1: isolates per-pointer click suppression (including rejected presses) so pointer 1's click + resize never lets pointer 2 emit select on core or special surfaces", async () => {
     const origRO = globalThis.ResizeObserver;
     class DeferredRO {
       observe() {}
@@ -3429,81 +3431,157 @@ describe("J3Chart (C3-05)", () => {
     try {
       for (const kind of ["core", "multi-line"] as const) {
         for (const releaseFirst of ["pointercancel", "pointerup"] as const) {
-          const host = document.createElement("div");
-          document.body.appendChild(host);
-          const wrapper =
-            kind === "core"
-              ? mount(J3Chart, {
-                  attachTo: host,
-                  props: { items: [14, 27], type: "bar", label: `${kind} two-pointer ${releaseFirst}` },
-                })
-              : mount(J3Chart, {
-                  attachTo: host,
-                  props: {
-                    items: [
-                      { label: "Jan", bars: [10, 14] },
-                      { label: "Feb", bars: [16, 12] },
-                    ],
-                    type: "multi-line",
-                    series: ["Primary", "Baseline"],
-                    label: `${kind} two-pointer ${releaseFirst}`,
-                  },
-                });
-          try {
-            await wrapper.vm.$nextTick();
-            const observedEl = (
+          for (const clickMode of ["pointer", "mouse"] as const) {
+            const host = document.createElement("div");
+            document.body.appendChild(host);
+            const wrapper =
               kind === "core"
-                ? wrapper.find("figure.j3-chart").element
-                : wrapper.find(".j3-plot").element
-            ) as HTMLElement;
-            const dragSurface = (
-              kind === "core"
-                ? wrapper.find("svg.j3-point").element
-                : wrapper.find('.j3-plot-body[role="slider"]').element
-            ) as HTMLElement;
-            mockBox(observedEl, 480, 160);
-            vi.spyOn(dragSurface, "getBoundingClientRect").mockReturnValue({
-              left: 0,
-              top: 0,
-              width: 480,
-              height: 160,
-              right: 480,
-              bottom: 160,
-              x: 0,
-              y: 0,
-              toJSON: () => ({}),
-            });
+                ? mount(J3Chart, {
+                    attachTo: host,
+                    props: { items: [14, 27], type: "bar", label: `${kind} two-pointer ${releaseFirst} ${clickMode}` },
+                  })
+                : mount(J3Chart, {
+                    attachTo: host,
+                    props: {
+                      items: [
+                        { label: "Jan", bars: [10, 14] },
+                        { label: "Feb", bars: [16, 12] },
+                      ],
+                      type: "multi-line",
+                      series: ["Primary", "Baseline"],
+                      label: `${kind} two-pointer ${releaseFirst} ${clickMode}`,
+                    },
+                  });
+            try {
+              await wrapper.vm.$nextTick();
+              const observedEl = (
+                kind === "core"
+                  ? wrapper.find("figure.j3-chart").element
+                  : wrapper.find(".j3-plot").element
+              ) as HTMLElement;
+              const dragSurface = (
+                kind === "core"
+                  ? wrapper.find("svg.j3-point").element
+                  : wrapper.find('.j3-plot-body[role="slider"]').element
+              ) as HTMLElement;
+              mockBox(observedEl, 480, 160);
+              vi.spyOn(dragSurface, "getBoundingClientRect").mockReturnValue({
+                left: 0,
+                top: 0,
+                width: 480,
+                height: 160,
+                right: 480,
+                bottom: 160,
+                x: 0,
+                y: 0,
+                toJSON: () => ({}),
+              });
 
-            // Press pointer 1, then pointer 2 while pointer 1 is held.
-            dragSurface.dispatchEvent(
-              new PointerEvent("pointerdown", { button: 0, pointerId: 1, clientX: 100, clientY: 80, bubbles: true }),
-            );
-            dragSurface.dispatchEvent(
-              new PointerEvent("pointerdown", { button: 0, pointerId: 2, clientX: 300, clientY: 80, bubbles: true }),
-            );
-            // Release pointer 1 before resize.
-            dragSurface.dispatchEvent(
-              new PointerEvent(releaseFirst, { button: 0, pointerId: 1, clientX: 100, clientY: 80, bubbles: true }),
-            );
-            const countAfterFirst = wrapper.emitted("select")?.length ?? 0;
-            expect(countAfterFirst).toBe(releaseFirst === "pointerup" ? 1 : 0);
+              const makeClick = (pointerId: number, clientX: number) =>
+                clickMode === "pointer"
+                  ? new PointerEvent("click", { pointerId, clientX, clientY: 80, bubbles: true })
+                  : new MouseEvent("click", { clientX, clientY: 80, bubbles: true });
 
-            // Resize before ResizeObserver delivers.
-            mockBox(observedEl, 540, 160);
+              // 1. Press pointer 1 (mouse), then a second primary pointer (touch, rejected by single-pointer gate).
+              dragSurface.dispatchEvent(
+                new PointerEvent("pointerdown", {
+                  button: 0,
+                  pointerId: 1,
+                  pointerType: "mouse",
+                  clientX: 100,
+                  clientY: 80,
+                  bubbles: true,
+                }),
+              );
+              dragSurface.dispatchEvent(
+                new PointerEvent("pointerdown", {
+                  button: 0,
+                  pointerId: 2,
+                  pointerType: "touch",
+                  clientX: 300,
+                  clientY: 80,
+                  bubbles: true,
+                }),
+              );
 
-            // Release pointer 2 (and any trailing synthetic click): MUST NOT emit select.
-            dragSurface.dispatchEvent(
-              new PointerEvent("pointerup", { button: 0, pointerId: 2, clientX: 300, clientY: 80, bubbles: true }),
-            );
-            dragSurface.dispatchEvent(new MouseEvent("click", { clientX: 300, clientY: 80, bubbles: true }));
+              // 2. Release pointer 1 AND fire pointer 1's click before resize (must consume ONLY pointer 1's suppression).
+              dragSurface.dispatchEvent(
+                new PointerEvent(releaseFirst, {
+                  button: 0,
+                  pointerId: 1,
+                  pointerType: "mouse",
+                  clientX: 100,
+                  clientY: 80,
+                  bubbles: true,
+                }),
+              );
+              if (releaseFirst === "pointerup") {
+                dragSurface.dispatchEvent(makeClick(1, 100));
+              }
+              const countAfterFirst = wrapper.emitted("select")?.length ?? 0;
+              expect(countAfterFirst, `${kind} (${releaseFirst}, ${clickMode}) after pointer 1`).toBe(
+                releaseFirst === "pointerup" ? 1 : 0,
+              );
 
-            const countAfterSecond = wrapper.emitted("select")?.length ?? 0;
-            expect(countAfterSecond, `${kind} (${releaseFirst}) pointer 2 must not emit select after resize`).toBe(
-              countAfterFirst,
-            );
-          } finally {
-            wrapper.unmount();
-            host.remove();
+              // 3. Resize before ResizeObserver delivers and before pointer 2 releases.
+              mockBox(observedEl, 540, 160);
+
+              // 4. Release pointer 2 AND fire pointer 2's click: MUST NOT emit select.
+              dragSurface.dispatchEvent(
+                new PointerEvent("pointerup", {
+                  button: 0,
+                  pointerId: 2,
+                  pointerType: "touch",
+                  clientX: 300,
+                  clientY: 80,
+                  bubbles: true,
+                }),
+              );
+              dragSurface.dispatchEvent(makeClick(2, 300));
+
+              const countAfterSecond = wrapper.emitted("select")?.length ?? 0;
+              expect(
+                countAfterSecond,
+                `${kind} (${releaseFirst}, ${clickMode}) pointer 2 click must stay suppressed after pointer 1 click + resize`,
+              ).toBe(countAfterFirst);
+
+              // 5. Subsequent normal single-pointer click and non-pointer activation (pointerId: -1) still emit select cleanly.
+              dragSurface.dispatchEvent(
+                new PointerEvent("pointerdown", {
+                  button: 0,
+                  pointerId: 3,
+                  pointerType: "mouse",
+                  clientX: 100,
+                  clientY: 80,
+                  bubbles: true,
+                }),
+              );
+              dragSurface.dispatchEvent(
+                new PointerEvent("pointerup", {
+                  button: 0,
+                  pointerId: 3,
+                  pointerType: "mouse",
+                  clientX: 100,
+                  clientY: 80,
+                  bubbles: true,
+                }),
+              );
+              dragSurface.dispatchEvent(makeClick(3, 100));
+              expect(wrapper.emitted("select")?.length ?? 0, `${kind} (${releaseFirst}, ${clickMode}) normal single click`).toBe(
+                countAfterFirst + 1,
+              );
+
+              dragSurface.dispatchEvent(
+                new PointerEvent("click", { pointerId: -1, detail: 0, clientX: 100, clientY: 80, bubbles: true }),
+              );
+              expect(
+                wrapper.emitted("select")?.length ?? 0,
+                `${kind} (${releaseFirst}, ${clickMode}) non-pointer click (pointerId -1) still activates`,
+              ).toBe(countAfterFirst + 2);
+            } finally {
+              wrapper.unmount();
+              host.remove();
+            }
           }
         }
       }
@@ -3662,5 +3740,124 @@ describe("J3Chart (C3-05)", () => {
     } finally {
       document.documentElement.style.fontSize = prevFontSize;
     }
+  });
+
+  it("a22.2: locks SVG coordinate and axis text direction to ltr so RTL containers never flip text-anchor geometry", () => {
+    const special = mount(J3Chart, {
+      props: {
+        items: [{ label: "P1", value: 1_000_000 }],
+        type: "histogram",
+        compact: true,
+        height: 44,
+        label: "RTL special histogram",
+      },
+    });
+    const plotSvg = special.find("svg.j3-plot-svg");
+    expect(plotSvg.attributes("direction")).toBe("ltr");
+    const plotAxisTexts = plotSvg.findAll("text[data-axis]");
+    expect(plotAxisTexts.length).toBeGreaterThanOrEqual(2);
+    for (const el of plotAxisTexts) {
+      expect(el.attributes("direction")).toBe("ltr");
+    }
+    special.unmount();
+
+    const core = mount(J3Chart, {
+      props: {
+        items: [
+          { label: "Jan", value: 12 },
+          { label: "Feb", value: 24 },
+        ],
+        type: "bar",
+        axis: true,
+        label: "RTL core bar",
+      },
+    });
+    const coreSvg = core.find("svg.j3-point");
+    expect(coreSvg.attributes("direction")).toBe("ltr");
+    const coreAxisTexts = coreSvg.findAll("text").filter((el) => !el.classes("j3-chart-value"));
+    expect(coreAxisTexts.length).toBeGreaterThanOrEqual(3);
+    for (const el of coreAxisTexts) {
+      expect(el.attributes("direction")).toBe("ltr");
+    }
+    core.unmount();
+  });
+
+  it("a22.3: budgets wide CJK/Hangul/full-width/emoji glyphs at 1.12em for truncation and bounds while keeping ASCII parity and full table/readout text", async () => {
+    // Pure helper checks: ASCII at 0.66em, ellipsis at 1.0em, CJK/Hangul/full-width/emoji at 1.12em
+    expect(estimateTextEmWidth("Mon")).toBeCloseTo(3 * 0.66, 6);
+    expect(estimateTextEmWidth("…")).toBeCloseTo(1.0, 6);
+    expect(estimateTextEmWidth("华东仓")).toBeCloseTo(3 * 1.12, 6);
+    expect(estimateTextEmWidth("가나다")).toBeCloseTo(3 * 1.12, 6);
+    expect(estimateTextEmWidth("ＡＢ")).toBeCloseTo(2 * 1.12, 6);
+    expect(estimateTextEmWidth("🚀📊")).toBeCloseTo(2 * 1.12, 6);
+
+    const longCjk = "华东区域季度仓储履约吞吐量汇总分析指标明细报表记录数据统计结果";
+    expect(Array.from(longCjk).length).toBeGreaterThanOrEqual(30);
+
+    // Truncated CJK label fits within em budget (170px compact slot ~15em -> <= 13 CJK glyphs + ellipsis, never 21+)
+    const truncCjk = truncateTextToEmWidth(longCjk, 15);
+    expect(truncCjk).toMatch(/…$/);
+    expect(estimateTextEmWidth(truncCjk)).toBeLessThanOrEqual(15 + 1e-9);
+    expect(Array.from(truncCjk).length).toBeLessThanOrEqual(14);
+    expect(truncateTextToEmWidth("Mon", 5)).toBe("Mon");
+    expect(truncateTextToEmWidth(longCjk, 0.5)).toBe("");
+
+    // Compact 170x44 histogram with 31-char CJK category keeps all SVG text strictly inside [0, 170]
+    const compactCjk = mount(J3Chart, {
+      props: {
+        items: [{ label: longCjk, value: 420 }],
+        type: "histogram",
+        compact: true,
+        height: 44,
+        label: "Compact CJK histogram",
+      },
+    });
+    const compactSvg = compactCjk.find("svg.j3-plot-svg");
+    const xLabel = compactSvg.find('text[data-axis="x"]');
+    expect(xLabel.exists()).toBe(true);
+    expect(xLabel.text()).toMatch(/…$/);
+    expect(Array.from(xLabel.text()).length).toBeLessThanOrEqual(14);
+    for (const textEl of compactSvg.findAll("text")) {
+      const txt = textEl.text();
+      const anchor = (textEl.attributes("text-anchor") as "start" | "middle" | "end") || "middle";
+      const box = axisLabelBox(Number(textEl.attributes("x")), Number(textEl.attributes("y")), txt, anchor, 11);
+      expect(box.x - box.w / 2, `compact CJK text '${txt}' left >= 0`).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.w / 2, `compact CJK text '${txt}' right <= 170`).toBeLessThanOrEqual(170);
+    }
+    expect(compactCjk.find('.j3-plot-body[role="slider"]').attributes("aria-valuetext")).toContain(longCjk);
+    compactCjk.unmount();
+
+    // Full histogram with long CJK category preserves full untruncated CJK text in readout and accessible table
+    const fullCjk = mount(J3Chart, {
+      props: {
+        items: [{ label: longCjk, value: 420 }],
+        type: "histogram",
+        label: "Full CJK histogram",
+      },
+    });
+    expect(fullCjk.find('.j3-plot-body[role="slider"]').attributes("aria-valuetext")).toContain(longCjk);
+    await fullCjk.find("button.j3-plot-toggle").trigger("click");
+    const tableCells = fullCjk.findAll("table.j3-plot-table tbody tr td").map((td) => td.text());
+    expect(tableCells[0]).toBe(longCjk);
+    expect(tableCells[1]).toBe("420");
+    fullCjk.unmount();
+
+    // CoreChart bar with axis: true also bounds long CJK category labels inside SVG while keeping table intact
+    const coreCjk = mount(J3Chart, {
+      props: {
+        items: [{ label: longCjk, value: 420 }],
+        type: "bar",
+        axis: true,
+        label: "Core CJK bar",
+      },
+    });
+    for (const textEl of coreCjk.findAll("svg.j3-point text")) {
+      const txt = textEl.text();
+      if (textEl.classes("j3-chart-value")) continue;
+      expect(estimateTextEmWidth(txt) * 11).toBeLessThanOrEqual(560);
+    }
+    await coreCjk.find("button.j3-plot-toggle").trigger("click");
+    expect(coreCjk.findAll("table.j3-plot-table tbody tr td")[0]!.text()).toBe(longCjk);
+    coreCjk.unmount();
   });
 });

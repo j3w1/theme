@@ -255,6 +255,60 @@ export function formatScaledTick(v: number, scale = 1, digits?: number, maxChars
   return formatSciTick(v, 1, limit);
 }
 
+export const AXIS_CHAR_WIDTH_RATIO = 0.66;
+export const WIDE_CHAR_EM_WIDTH = 1.12;
+export const ELLIPSIS_EM_WIDTH = 1.0;
+
+function codePointEmWidth(cp: number): number {
+  if (cp === 0x2026) return ELLIPSIS_EM_WIDTH;
+  if (
+    (cp >= 0x1100 && cp <= 0x115f) ||
+    (cp >= 0x2e80 && cp <= 0xa4cf) ||
+    (cp >= 0xac00 && cp <= 0xd7a3) ||
+    (cp >= 0xf900 && cp <= 0xfaff) ||
+    (cp >= 0xfe10 && cp <= 0xfe6f) ||
+    (cp >= 0xff00 && cp <= 0xff60) ||
+    (cp >= 0xffe0 && cp <= 0xffe6) ||
+    cp >= 0x1f000
+  ) {
+    return WIDE_CHAR_EM_WIDTH;
+  }
+  return AXIS_CHAR_WIDTH_RATIO;
+}
+
+/** Estimates rendered SVG text width in em units, reserving conservative width for CJK/Hangul/full-width/emoji glyphs. */
+export function estimateTextEmWidth(text: string): number {
+  let narrow = 0;
+  let wide = 0;
+  let ellipsis = 0;
+  for (const ch of String(text ?? "")) {
+    const cp = ch.codePointAt(0)!;
+    if (cp === 0x2026) ellipsis += 1;
+    else if (codePointEmWidth(cp) === WIDE_CHAR_EM_WIDTH) wide += 1;
+    else narrow += 1;
+  }
+  return narrow * AXIS_CHAR_WIDTH_RATIO + wide * WIDE_CHAR_EM_WIDTH + ellipsis * ELLIPSIS_EM_WIDTH;
+}
+
+/** Truncates visible SVG text with an ellipsis so its estimated em width never exceeds maxEm. */
+export function truncateTextToEmWidth(raw: string, maxEm: number): string {
+  const str = String(raw ?? "");
+  if (Number.isNaN(maxEm) || maxEm <= 0) return "";
+  if (!Number.isFinite(maxEm)) return str;
+  if (estimateTextEmWidth(str) <= maxEm + 1e-9) return str;
+  if (maxEm + 1e-9 < ELLIPSIS_EM_WIDTH) return "";
+  const budget = maxEm - ELLIPSIS_EM_WIDTH + 1e-9;
+  let used = 0;
+  let out = "";
+  for (const ch of str) {
+    const w = codePointEmWidth(ch.codePointAt(0)!);
+    if (used + w > budget) break;
+    out += ch;
+    used += w;
+  }
+  return `${out.trimEnd()}…`;
+}
+
 /** Truncates visible SVG category/axis labels with an ellipsis to stay within maxChars. */
 export function truncateAxisLabel(raw: string, maxChars: number): string {
   const str = String(raw ?? "");
@@ -689,7 +743,7 @@ export function svgText(
   ink = "var(--color-v5-muted)",
   size = 11,
 ): VNode {
-  return h("text", { x, y, "text-anchor": anchor, fill: ink, "font-size": size }, String(s));
+  return h("text", { x, y, "text-anchor": anchor, direction: "ltr", fill: ink, "font-size": size }, String(s));
 }
 
 export function svgRect(
@@ -1256,7 +1310,6 @@ export interface PlotTextBox {
   readonly h: number;
 }
 
-const AXIS_CHAR_WIDTH_RATIO = 0.66;
 const AXIS_ASCENT_RATIO = 0.94;
 const AXIS_DESCENT_RATIO = 0.28;
 
@@ -1269,10 +1322,9 @@ export function axisLabelBox(
   fontPx = 11,
 ): PlotTextBox {
   const safeFont = Number.isFinite(fontPx) && fontPx > 0 ? Math.max(11, fontPx) : 11;
-  const charW = safeFont * AXIS_CHAR_WIDTH_RATIO;
   const ascent = Math.ceil(safeFont * AXIS_ASCENT_RATIO);
   const descent = Math.ceil(safeFont * AXIS_DESCENT_RATIO);
-  const w = Math.ceil(Array.from(text).length * charW) + 2;
+  const w = Math.ceil(estimateTextEmWidth(text) * safeFont) + 2;
   const h = ascent + descent + 2;
   const cy = y - (ascent - descent) / 2;
   const cx = anchor === "end" ? x - w / 2 + 1 : anchor === "start" ? x + w / 2 - 1 : x;
@@ -1323,15 +1375,16 @@ export function plotAxes(
   visibleTs.push(1);
 
   const tickLabels = new Map<number, string>();
-  let maxTickLen = 0;
+  let maxTickEm = 0;
   for (let i = 0; i < visibleTs.length; i++) {
     const t = visibleTs[i]!;
     const txt = formatScaledTick(domainLerp(low, high, t), scale, digits, maxTickChars);
     tickLabels.set(t, txt);
-    if (txt.length > maxTickLen) maxTickLen = txt.length;
+    const tickEm = estimateTextEmWidth(txt);
+    if (tickEm > maxTickEm) maxTickEm = tickEm;
   }
 
-  const rawLeft = tickGap + Math.ceil(maxTickLen * charW) + 2;
+  const rawLeft = tickGap + Math.ceil(maxTickEm * safeFont) + 2;
   const left = Math.min(maxLeft, rawLeft);
   const step = (right - left) / Math.max(1, labels.length);
   const x = (i: number) => left + step * (i + 0.5);
@@ -1342,7 +1395,7 @@ export function plotAxes(
     const value = domainLerp(low, high, t);
     const yy = y(value);
     const label = tickLabels.get(t);
-    const tickFits = label !== undefined && Math.ceil(Array.from(label).length * charW) + 1 <= left - tickGap;
+    const tickFits = label !== undefined && Math.ceil(estimateTextEmWidth(label) * safeFont) + 1 <= left - tickGap;
     if (tickFits) {
       const tx = left - tickGap;
       const ty = tickBaseline(t);
@@ -1358,6 +1411,7 @@ export function plotAxes(
             x: tx,
             y: ty,
             "text-anchor": "end",
+            direction: "ltr",
             "data-axis": "y",
           },
           label,
@@ -1376,24 +1430,25 @@ export function plotAxes(
   const xLabelMax = safeWidth - 2;
   const availXSpan = Math.max(0, xLabelMax - xLabelMin);
   if (availXSpan >= charW) {
-    let maxLabelLen = 1;
+    let maxLabelEm = AXIS_CHAR_WIDTH_RATIO;
     for (let i = 0; i < labels.length; i++) {
-      const len = String(labels[i]).length;
-      if (len > maxLabelLen) maxLabelLen = len;
+      const em = estimateTextEmWidth(String(labels[i] ?? ""));
+      if (em > maxLabelEm) maxLabelEm = em;
     }
-    const maxAvailChars = Math.max(1, Math.floor(availXSpan / charW));
-    const cappedLen = Math.min(maxLabelLen, maxAvailChars);
-    const maxLabel = cappedLen * charW + 12;
+    const maxAvailEm = Math.max(AXIS_CHAR_WIDTH_RATIO, availXSpan / safeFont);
+    const cappedEm = Math.min(maxLabelEm, maxAvailEm);
+    const maxLabel = cappedEm * safeFont + 12;
     const skip = Math.max(1, Math.ceil(maxLabel / Math.max(1, step)));
     const slotPx =
       skip >= labels.length ? availXSpan : Math.min(availXSpan, Math.max(charW, skip * step - 8));
-    const slotMaxChars = Math.max(1, Math.floor(slotPx / charW));
+    const slotMaxEm = slotPx / safeFont;
+    const midX = (xLabelMin + xLabelMax) / 2;
     for (let i = 0; i < labels.length; i++) {
       if (i % skip === 0) {
-        const displayTxt = truncateAxisLabel(labels[i]!, slotMaxChars);
+        const displayTxt = truncateTextToEmWidth(labels[i]!, slotMaxEm);
         if (!displayTxt) continue;
-        const halfLbl = (Array.from(displayTxt).length * charW) / 2;
-        const lx = bounded(x(i), xLabelMax - halfLbl, xLabelMin + halfLbl);
+        const halfLbl = (estimateTextEmWidth(displayTxt) * safeFont) / 2;
+        const lx = bounded(x(i), Math.max(midX, xLabelMax - halfLbl), Math.min(midX, xLabelMin + halfLbl));
         labelBoxes.push(axisLabelBox(lx, xAxisBaseline, displayTxt, "middle", safeFont));
         grid.push(
           h(
@@ -1402,6 +1457,7 @@ export function plotAxes(
               x: lx,
               y: xAxisBaseline,
               "text-anchor": "middle",
+              direction: "ltr",
               "data-axis": "x",
             },
             displayTxt,
@@ -1419,8 +1475,10 @@ export const BADGE_STROKE_WIDTH = 2.5;
 
 export function badgeBoxWidth(label: string, fontPx = 11): number {
   const safeFont = Number.isFinite(fontPx) && fontPx > 0 ? Math.max(11, fontPx) : 11;
-  const scaledHalfW = (label.length * safeFont * 0.68) / 2 + BADGE_STROKE_WIDTH;
-  return Math.max(18, label.length * 8 + 8, Math.ceil(scaledHalfW * 2));
+  const emW = estimateTextEmWidth(label);
+  const charUnits = Math.max(label.length, Math.ceil(emW / AXIS_CHAR_WIDTH_RATIO));
+  const scaledHalfW = (Math.max(emW, label.length * 0.68) * safeFont) / 2 + BADGE_STROKE_WIDTH;
+  return Math.max(18, charUnits * 8 + 8, Math.ceil(scaledHalfW * 2));
 }
 
 export function badgeBoxHeight(fontPx = 11): number {
@@ -2000,6 +2058,7 @@ export function drawSpecialSeries(
     "svg",
     {
       class: "j3-plot-svg",
+      direction: "ltr",
       viewBox: `0 0 ${safeWidth} ${hgt}`,
       "data-plot-left": String(left),
       "data-plot-right": String(right),

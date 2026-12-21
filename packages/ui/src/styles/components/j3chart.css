@@ -118,11 +118,13 @@
     width: 100%;
     max-width: 100%;
     overflow: hidden;
+    direction: ltr;
   }
 
   .j3-plot-svg text {
     font: var(--font-weight-regular) var(--v5-type-font-caption) var(--v5-type-mono);
     fill: var(--color-v5-subtle);
+    direction: ltr;
   }
 
   .j3-plot-tip {
@@ -174,6 +176,7 @@
     width: 100%;
     height: auto;
     display: block;
+    direction: ltr;
   }
 
   .j3-chart .j3-point {
@@ -202,6 +205,7 @@
 
   .j3-chart .j3-point text {
     font-variant-numeric: tabular-nums;
+    direction: ltr;
   }
 
   .j3-chart-value {
