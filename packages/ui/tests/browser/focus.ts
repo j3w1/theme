@@ -44,6 +44,7 @@ import { J3Alert, J3Banner, J3Toast } from "../../src/index";
 import { J3Chart, J3Sparkline } from "../../src/index";
 import { J3ActivityRow, J3List, J3ListRow } from "../../src/index";
 import { J3Gauge, J3Latency, J3StackBar } from "../../src/index";
+import { J3Funnel, J3Gantt, J3Heatmap, J3MilestoneTrack, J3UptimeBar } from "../../src/index";
 import { J3DataTable, J3FilterBar, J3Table } from "../../src/index";
 import { J3FxConverter, J3FxRate, J3TimeRange } from "../../src/index";
 import { J3Ledger, J3Reconcile } from "../../src/index";
@@ -226,6 +227,54 @@ createApp(() => [
   box("J3StackBar", h(J3StackBar, { label: "Capacity", items: [{ label: "Photos", value: 48 }] })),
   box("J3Gauge", h(J3Gauge, { label: "Disk storage", caption: "Resets monthly", value: 48, max: 100, marker: 70, markerLabel: "Limit" })),
   box("J3Latency", h(J3Latency, { label: "Sync API", value: 148, max: 500, items: [122, 135, 181, 115, 152, 142, 148] })),
+  box("J3Heatmap", h(J3Heatmap, {
+    label: "Deploys by hour",
+    columns: 4,
+    rowNames: ["Mon", "Tue"],
+    items: [
+      { label: "Mon 00:00", value: 3 },
+      { label: "Tue 00:00", value: 8 },
+      { label: "Mon 06:00", value: 12 },
+      { label: "Tue 06:00", value: 6 },
+      { label: "Mon 12:00", value: 18 },
+      { label: "Tue 12:00", value: 11 },
+      { label: "Mon 18:00", value: 9 },
+      { label: "Tue 18:00", value: 5 },
+    ],
+  })),
+  box("J3Funnel", h(J3Funnel, {
+    label: "Order pipeline",
+    items: [
+      { label: "Quoted", value: 240 },
+      { label: "Confirmed", value: 186 },
+      { label: "Delivered", value: 84 },
+    ],
+  })),
+  box("J3Gantt", h(J3Gantt, {
+    label: "April schedule",
+    today: 13,
+    max: 30,
+    items: [
+      { label: "Purchase order", start: 0, end: 4, progress: 1, range: "Apr 1–4" },
+      { label: "Production", start: 3, end: 14, progress: 0.85, range: "Apr 4–14" },
+      { label: "Ocean freight", start: 16, end: 27, progress: 0, range: "Apr 17–27" },
+    ],
+  })),
+  box("J3MilestoneTrack", h(J3MilestoneTrack, {
+    label: "Container route",
+    items: [
+      { label: "Factory · Shenzhen", planned: "Apr 04", actual: "Apr 04", state: "ok" },
+      { label: "Port · Callao", planned: "Apr 28", eta: "Apr 30", delay: 2, state: "warning" },
+    ],
+  })),
+  box("J3UptimeBar", h(J3UptimeBar, {
+    label: "Dispatch API",
+    items: [
+      { label: "Check #1", state: "up", value: 120 },
+      { label: "Check #2", state: "degraded", value: 410 },
+      { label: "Check #3", state: "down", value: 0 },
+    ],
+  })),
   // Wide 5-column table so J3ScrollArea's horizontal viewport overflows 320 px and becomes J3Table's one tab stop.
   box("J3Table", h(J3Table, {
     label: "Components",

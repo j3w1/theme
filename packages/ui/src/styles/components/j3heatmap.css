@@ -1,0 +1,129 @@
+/* J3Heatmap (C3 row 18): hour-by-weekday activity grid and weekday calendar on approved v5 roles (A15, D-061). */
+@layer j3.components {
+  .j3-heatmap .j3-heatmap-grid {
+    display: grid;
+    gap: var(--v5-size-space-4);
+    min-width: 0;
+  }
+
+  .j3-heatmap .j3-heatmap-axis {
+    display: flex;
+    justify-content: space-between;
+    margin-inline-start: 36px;
+    min-width: 0;
+  }
+
+  .j3-heatmap .j3-heatmap-row {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    gap: var(--v5-size-space-8);
+    align-items: center;
+    min-width: 0;
+  }
+
+  .j3-heatmap .j3-heatmap-row-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .j3-heatmap .j3-heatmap-cells {
+    display: grid;
+    gap: var(--v5-size-space-2);
+    min-width: 0;
+  }
+
+  .j3-heatmap .j3-heatmap-cell {
+    height: clamp(13px, 3cqi, 23px);
+    border-radius: 2px;
+    min-width: 0;
+  }
+
+  .j3-heatmap .j3-heatmap-cell.j3-plot-hot {
+    outline: var(--v5-size-hair) solid var(--color-v5-heading);
+    outline-offset: 1px;
+  }
+
+  .j3-heatmap .j3-heatmap-scale {
+    flex: 1;
+    max-width: 120px;
+    height: 6px;
+    background: linear-gradient(to right, var(--color-v5-track), var(--color-v5-rose));
+  }
+
+  .j3-heatmap .j3-heatmap-grid small,
+  .j3-heatmap .j3-heatmap-ends small {
+    font-size: var(--v5-type-font-caption);
+    color: var(--color-v5-subtle);
+  }
+
+  .j3-heatmap .j3-heatmap-calendar {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: var(--v5-size-space-4);
+    text-align: center;
+    min-width: 0;
+  }
+
+  .j3-heatmap .j3-heatmap-calendar .j3-heatmap-cell {
+    height: 44px;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    color: var(--color-v5-heading);
+    overflow: hidden;
+  }
+
+  .j3-heatmap .j3-heatmap-calendar small {
+    font-size: var(--v5-type-font-caption);
+  }
+
+  .j3-heatmap .j3-heatmap-weekday {
+    color: var(--color-v5-subtle);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  @container (max-width: 350px) {
+    .j3-heatmap .j3-heatmap-calendar {
+      gap: var(--v5-size-space-2);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .j3-heatmap .j3-heatmap-cell {
+      forced-color-adjust: none;
+      border: 1px solid CanvasText;
+      background: Canvas !important;
+      color: CanvasText;
+    }
+
+    .j3-heatmap .j3-heatmap-cell[data-intensity="1"] {
+      background: repeating-linear-gradient(45deg, CanvasText 0 1px, Canvas 1px 5px) !important;
+    }
+
+    .j3-heatmap .j3-heatmap-cell[data-intensity="2"] {
+      background: repeating-linear-gradient(45deg, CanvasText 0 2px, Canvas 2px 5px) !important;
+    }
+
+    .j3-heatmap .j3-heatmap-cell[data-intensity="3"] {
+      background: repeating-linear-gradient(-45deg, CanvasText 0 2px, Canvas 2px 4px) !important;
+    }
+
+    .j3-heatmap .j3-heatmap-cell[data-intensity="4"] {
+      background: Highlight !important;
+      color: HighlightText;
+    }
+
+    .j3-heatmap .j3-heatmap-cell.j3-plot-hot {
+      outline-color: Highlight;
+    }
+
+    .j3-heatmap .j3-heatmap-scale {
+      forced-color-adjust: none;
+      border: 1px solid CanvasText;
+      background: linear-gradient(to right, Canvas, CanvasText);
+    }
+  }
+}

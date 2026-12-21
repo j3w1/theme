@@ -16,12 +16,26 @@
   }
 
   .j3-plot-top,
-  .j3-plot-key {
+  .j3-plot-key,
+  .j3-plot-ends {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: var(--v5-size-space-4) var(--v5-size-space-8);
+  }
+
+  .j3-plot-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex: none;
+  }
+
+  .j3-plot .j3-table-wrap,
+  .j3-plot .j3-table-wrap > .j3-scroll-area-viewport {
+    max-height: 320px;
   }
 
   .j3-plot-top {

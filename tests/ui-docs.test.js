@@ -67,6 +67,7 @@ const names = [
   "J3List", "J3ListRow", "J3ActivityRow",
   "J3Sparkline",
   "J3StackBar", "J3Gauge", "J3Latency",
+  "J3Heatmap", "J3Funnel", "J3Gantt", "J3MilestoneTrack", "J3UptimeBar",
   "J3Table", "J3DataTable", "J3FilterBar",
   "J3FxRate", "J3FxConverter", "J3TimeRange",
   "J3Ledger", "J3Reconcile",
@@ -186,6 +187,37 @@ const requiredTokens = {
   J3Latency: [
     "--v5-size-gap", "--v5-type-mono", "--v5-type-font-ui", "--v5-type-leading-ui", "--color-v5-text",
   ], // C3 row 25
+  J3Heatmap: [
+    "--v5-size-space-2", "--v5-size-space-4", "--v5-size-space-8", "--v5-size-hair",
+    "--color-v5-canvas", "--color-v5-line", "--color-v5-track", "--color-v5-rose", "--color-v5-heading",
+    "--color-v5-subtle", "--color-v5-focus", "--color-v5-money-in", "--color-v5-money-out",
+    "--v5-type-font-ui", "--v5-type-font-caption", "--v5-type-mono",
+  ], // C3 row 18
+  J3Funnel: [
+    "--v5-size-space-4", "--v5-size-space-8", "--v5-size-hair",
+    "--color-v5-canvas", "--color-v5-line", "--color-v5-track", "--color-v5-hover",
+    "--color-v5-rose", "--color-v5-heading", "--color-v5-subtle", "--color-v5-focus", "--color-v5-money-in",
+    "--v5-type-font-ui", "--v5-type-font-caption", "--v5-type-mono",
+  ], // C3 row 19
+  J3Gantt: [
+    "--v5-size-space-4", "--v5-size-space-8", "--v5-size-hair",
+    "--color-v5-canvas", "--color-v5-line", "--color-v5-track", "--color-v5-hover",
+    "--color-v5-rose", "--color-v5-heading", "--color-v5-subtle", "--color-v5-focus", "--color-v5-money-in",
+    "--v5-type-font-ui", "--v5-type-font-caption", "--v5-type-mono",
+  ], // C3 row 22
+  J3MilestoneTrack: [
+    "--v5-size-space-4", "--v5-size-space-8", "--v5-size-hair",
+    "--color-v5-canvas", "--color-v5-line", "--color-v5-hover",
+    "--color-v5-rose", "--color-v5-heading", "--color-v5-subtle", "--color-v5-focus", "--color-v5-money-out",
+    "--v5-type-font-ui", "--v5-type-font-caption", "--v5-type-mono",
+  ], // C3 row 23
+  J3UptimeBar: [
+    "--v5-size-space-2", "--v5-size-space-8", "--v5-size-hair",
+    "--color-v5-canvas", "--color-v5-line", "--color-v5-track",
+    "--color-v5-rose", "--color-v5-heading", "--color-v5-subtle", "--color-v5-focus",
+    "--color-v5-money-in", "--color-v5-money-out", "--color-v5-violet",
+    "--v5-type-font-ui", "--v5-type-font-caption", "--v5-type-mono",
+  ], // C3 row 26
   J3Table: ["--color-v5-canvas", "--color-v5-text", "--color-v5-subtle", "--color-v5-structure", "--color-v5-hairline", "--color-v5-header-separator", "--color-v5-zebra", "--color-v5-selected", "--color-v5-rose", "--color-v5-focus", "--color-v5-line", "--color-v5-skeleton", "--color-v5-track", "--v5-size-hair", "--v5-size-gap", "--v5-size-space-4", "--v5-size-space-6", "--v5-size-space-8", "--v5-size-space-10", "--v5-size-space-12", "--v5-size-space-16", "--v5-type-font-ui", "--v5-type-font-caption", "--v5-type-leading-ui", "--v5-type-mono", "--v5-state-disabled-opacity"], // C3 row 12
   J3DataTable: ["--color-v5-canvas", "--color-v5-text", "--color-v5-heading", "--color-v5-muted", "--color-v5-hover", "--color-v5-edge", "--color-v5-structure", "--color-v5-select", "--color-v5-on-hover", "--color-v5-on-press", "--color-v5-focus", "--v5-size-hair", "--v5-size-gap", "--v5-size-control-height", "--v5-size-space-4", "--v5-size-space-6", "--v5-size-space-8", "--v5-size-space-20", "--v5-type-font-ui", "--v5-type-leading-ui", "--v5-state-disabled-opacity"], // C3 row 13
   J3FilterBar: ["--v5-size-gap"], // C3 row 14
@@ -385,6 +417,7 @@ test("the focus table covers every shipped component in it and only them", async
     "J3List", "J3ListRow", "J3ActivityRow",
     "J3Sparkline",
     "J3StackBar", "J3Gauge", "J3Latency",
+    "J3Heatmap", "J3Funnel", "J3Gantt", "J3MilestoneTrack", "J3UptimeBar",
     "J3Table", "J3DataTable", "J3FilterBar",
     "J3FxRate", "J3FxConverter", "J3TimeRange",
     "J3Ledger", "J3Reconcile",

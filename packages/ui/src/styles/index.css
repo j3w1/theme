@@ -93,6 +93,11 @@
 @import "./components/j3timerange.css";
 @import "./components/j3ledger.css";
 @import "./components/j3reconcile.css";
+@import "./components/j3heatmap.css";
+@import "./components/j3funnel.css";
+@import "./components/j3gantt.css";
+@import "./components/j3milestonetrack.css";
+@import "./components/j3uptimebar.css";
 /* C5 components (C5 coordinator): each in its own @layer j3.components block. */
 @import "./components/j3platformmark.css";
 @import "./components/j3barcodelabel.css";

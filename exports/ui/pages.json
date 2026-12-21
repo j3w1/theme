@@ -7,7 +7,7 @@
   "version": "5.0.0-alpha.0",
   "counts": {
     "components": 153,
-    "shippedComponents": 103,
+    "shippedComponents": 108,
     "pages": 41,
     "total": 194
   },
@@ -1622,9 +1622,9 @@
         "j3nodechip"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3funnel/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3funnel.md"
     },
     {
       "id": "j3fxconverter",
@@ -1701,9 +1701,9 @@
         "j3milestonetrack"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3gantt/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3gantt.md"
     },
     {
       "id": "j3gauge",
@@ -1797,9 +1797,9 @@
         "j3stackbar"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3heatmap/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3heatmap.md"
     },
     {
       "id": "j3hovercard",
@@ -2349,9 +2349,9 @@
         "j3gantt"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3milestonetrack/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3milestonetrack.md"
     },
     {
       "id": "j3money",
@@ -4086,9 +4086,9 @@
         "j3latency"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3uptimebar/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3uptimebar.md"
     },
     {
       "id": "j3versionswitch",

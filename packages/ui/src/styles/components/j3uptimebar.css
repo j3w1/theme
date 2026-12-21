@@ -1,0 +1,72 @@
+/* J3UptimeBar (C3 row 26): chronological service health bars on approved v5 roles (A15, D-061). */
+@layer j3.components {
+  .j3-uptime-bar {
+    display: grid;
+    gap: var(--v5-size-space-8);
+    min-width: 0;
+  }
+
+  .j3-uptime-bar .j3-uptime-bar-history {
+    display: flex;
+    gap: var(--v5-size-space-2);
+    height: 36px;
+    min-width: 0;
+  }
+
+  .j3-uptime-bar .j3-uptime-bar-cell {
+    flex: 1;
+    min-width: 0;
+    border-radius: 2px;
+    background-color: var(--color-v5-track);
+  }
+
+  .j3-uptime-bar .j3-uptime-bar-cell[data-state="degraded"] {
+    height: 70%;
+    align-self: end;
+  }
+
+  .j3-uptime-bar .j3-uptime-bar-cell[data-state="down"] {
+    height: 40%;
+    align-self: end;
+  }
+
+  .j3-uptime-bar .j3-uptime-bar-cell.j3-plot-hot {
+    outline: var(--v5-size-hair) solid var(--color-v5-heading);
+    outline-offset: 1px;
+  }
+
+  .j3-uptime-bar .j3-uptime-bar-ends small {
+    font-size: var(--v5-type-font-caption);
+    color: var(--color-v5-subtle);
+  }
+
+  .j3-uptime-bar .j3-uptime-bar-ends strong {
+    color: var(--color-v5-heading);
+  }
+
+  @media (forced-colors: active) {
+    .j3-uptime-bar .j3-uptime-bar-cell {
+      forced-color-adjust: none;
+      border: 1px solid CanvasText;
+      background-color: CanvasText !important;
+    }
+
+    .j3-uptime-bar .j3-uptime-bar-cell[data-state="degraded"] {
+      background: repeating-linear-gradient(45deg, CanvasText 0 2px, Canvas 2px 5px) !important;
+    }
+
+    .j3-uptime-bar .j3-uptime-bar-cell[data-state="down"] {
+      background-color: Canvas !important;
+      border-width: 2px;
+    }
+
+    .j3-uptime-bar .j3-uptime-bar-cell[data-state="unknown"] {
+      background-color: Canvas !important;
+      border-style: dotted;
+    }
+
+    .j3-uptime-bar .j3-uptime-bar-cell.j3-plot-hot {
+      outline-color: Highlight;
+    }
+  }
+}

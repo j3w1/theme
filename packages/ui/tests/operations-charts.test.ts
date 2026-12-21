@@ -1,0 +1,392 @@
+import { mount } from "@vue/test-utils";
+import { describe, expect, it } from "vitest";
+import { createSSRApp, h } from "vue";
+import { renderToString } from "@vue/server-renderer";
+import UI, {
+  J3Funnel,
+  J3Gantt,
+  J3Heatmap,
+  J3MilestoneTrack,
+  J3Provider,
+  J3UptimeBar,
+  type J3FunnelItem,
+  type J3GanttItem,
+  type J3HeatmapItem,
+  type J3MilestoneTrackItem,
+  type J3UptimeBarItem,
+} from "../src/index";
+
+const CARGO: J3FunnelItem[] = [
+  { label: "Quoted", value: 240 },
+  { label: "Confirmed", value: 186 },
+  { label: "Packed", value: 143 },
+  { label: "In transit", value: 102 },
+  { label: "Delivered", value: 84 },
+];
+
+const SCHEDULE: J3GanttItem[] = [
+  { label: "Production", start: 0, end: 8, range: "Apr 1–8", progress: 1 },
+  { label: "Inspection", start: 7, end: 11, range: "Apr 8–11", progress: 1 },
+  { label: "Load container", start: 10, end: 15, range: "Apr 11–15", progress: 0.6 },
+  { label: "Port transfer", start: 15, end: 20, range: "Apr 16–20", progress: 0 },
+  { label: "Ocean transit", start: 19, end: 30, range: "Apr 20–30", progress: 0 },
+];
+
+const STOPS: J3MilestoneTrackItem[] = [
+  { label: "Supplier pickup", planned: "Apr 2", actual: "Apr 2", state: "ok" },
+  { label: "Port arrival", planned: "Apr 4", actual: "Apr 5", delay: 1, state: "warning" },
+  { label: "Vessel departure", planned: "Apr 7", actual: "Apr 7", state: "ok" },
+  { label: "Destination port", planned: "Apr 26", eta: "Apr 27", delay: 2, state: "warning" },
+  { label: "Delivery", planned: "Apr 30", eta: "Apr 30", state: "idle" },
+];
+
+const HEALTH: J3UptimeBarItem[] = [
+  { label: "Check 1", state: "up", value: 82 },
+  { label: "Check 2", state: "degraded", value: 340 },
+  { label: "Check 3", state: "down", value: 0 },
+  { label: "Check 4", state: "unknown", value: null },
+];
+
+const HEATMAP_ACTIVITY: J3HeatmapItem[] = [
+  { label: "Mon 00:00", value: 4 },
+  { label: "Tue 00:00", value: 12 },
+  { label: "Mon 06:00", value: 20 },
+  { label: "Tue 06:00", value: 0 },
+];
+
+describe("C3-11 operations charts: shared plot shell, states, and accessibility", () => {
+  const cases = [
+    { name: "J3Heatmap", component: J3Heatmap, props: { label: "Deploys by hour", items: HEATMAP_ACTIVITY, columns: 2, rowNames: ["Mon", "Tue"] } },
+    { name: "J3Funnel", component: J3Funnel, props: { label: "Order pipeline", items: CARGO } },
+    { name: "J3Gantt", component: J3Gantt, props: { label: "April schedule", items: SCHEDULE, today: 13, max: 30 } },
+    { name: "J3MilestoneTrack", component: J3MilestoneTrack, props: { label: "Container route", items: STOPS } },
+    { name: "J3UptimeBar", component: J3UptimeBar, props: { label: "Dispatch API", items: HEALTH } },
+  ] as const;
+
+  for (const { name, component, props } of cases) {
+    it(`${name} delegates loading, empty, and error states cleanly and forwards retry`, async () => {
+      const loading = mount(component, { props: { loading: true, label: "Metrics" } });
+      expect(loading.attributes("data-j3-cmp")).toBe("J3Skeleton");
+      expect(loading.attributes("data-j3-state")).toBe("loading");
+      expect(loading.findAll(".j3-skeleton-line")).toHaveLength(4);
+
+      const empty = mount(component, { props: { items: [] } });
+      expect(empty.attributes("data-j3-cmp")).toBe("J3EmptyState");
+      expect(empty.attributes("data-j3-state")).toBe("empty");
+      expect(empty.text()).toContain("No observations");
+      expect(empty.text()).toContain("Choose another period.");
+
+      const error = mount(component, { props: { error: "Could not load the report." } });
+      expect(error.attributes("data-j3-cmp")).toBe("J3ErrorState");
+      expect(error.attributes("data-j3-state")).toBe("error");
+      expect(error.text()).toContain("Data unavailable");
+      expect(error.text()).toContain("Could not load the report.");
+      await error.find("button.j3-error-state-retry").trigger("click");
+      expect(error.emitted("retry")).toHaveLength(1);
+    });
+
+    it(`${name} toggles View as table with J3Table and restores chart view`, async () => {
+      const wrapper = mount(component, { props });
+      expect(wrapper.attributes("data-j3-cmp")).toBe(name);
+      expect(wrapper.attributes("data-j3-state")).toBe("populated");
+      expect(wrapper.find('[role="slider"]').exists()).toBe(true);
+
+      const toggle = wrapper.find("button.j3-plot-toggle");
+      expect(toggle.text()).toBe("View as table");
+      expect(toggle.attributes("aria-pressed")).toBe("false");
+
+      await toggle.trigger("click");
+      expect(toggle.text()).toBe("View as chart");
+      expect(toggle.attributes("aria-pressed")).toBe("true");
+      expect(wrapper.find('[role="slider"]').exists()).toBe(false);
+      expect(wrapper.find("table").exists()).toBe(true);
+      expect(wrapper.findAll("tbody tr").length).toBeGreaterThan(0);
+
+      await toggle.trigger("click");
+      expect(toggle.text()).toBe("View as table");
+      expect(wrapper.find('[role="slider"]').exists()).toBe(true);
+    });
+
+    it(`${name} supports keyboard slider navigation, Enter/Space selection, and Escape`, async () => {
+      const wrapper = mount(component, { props });
+      const slider = wrapper.find('[role="slider"]');
+      expect(slider.attributes("tabindex")).toBe("0");
+      expect(slider.attributes("aria-valuemin")).toBe("1");
+
+      await slider.trigger("focus");
+      expect(slider.attributes("aria-valuenow")).toBe("1");
+      expect(wrapper.find('output[role="tooltip"]').exists()).toBe(true);
+
+      await slider.trigger("keydown", { key: "ArrowRight" });
+      expect(slider.attributes("aria-valuenow")).toBe("2");
+
+      await slider.trigger("keydown", { key: "End" });
+      const maxVal = Number(slider.attributes("aria-valuemax"));
+      expect(slider.attributes("aria-valuenow")).toBe(String(maxVal));
+
+      await slider.trigger("keydown", { key: "Home" });
+      expect(slider.attributes("aria-valuenow")).toBe("1");
+
+      await slider.trigger("keydown", { key: "Enter" });
+      await slider.trigger("keydown", { key: " " });
+      const emitted = wrapper.emitted("select");
+      expect(emitted).toHaveLength(2);
+      expect(emitted?.[0]?.[1]).toBe(0);
+
+      await slider.trigger("keydown", { key: "Escape" });
+      expect(wrapper.find('output[role="tooltip"]').exists()).toBe(false);
+    });
+
+    it(`${name} filters protected fallthrough attributes ASCII case-insensitively`, () => {
+      const populated = mount(component, {
+        props,
+        attrs: {
+          id: "safe-id",
+          "data-testid": "safe-test",
+          "DATA-J3-CMP": "Hijacked",
+          "Data-J3-State": "hijacked",
+          "DATA-J3-SELECTABLE": "false",
+          class: "custom-class",
+        },
+      });
+      expect(populated.attributes("id")).toBe("safe-id");
+      expect(populated.attributes("data-testid")).toBe("safe-test");
+      expect(populated.attributes("data-j3-cmp")).toBe(name);
+      expect(populated.attributes("data-j3-state")).toBe("populated");
+      expect(populated.classes()).toContain("custom-class");
+
+      const delegated = mount(component, {
+        props: { error: "Failed" },
+        attrs: {
+          id: "err-id",
+          ROLE: "presentation",
+          "ARIA-LABEL": "hijacked",
+          "DATA-J3-STATE": "hijacked",
+        },
+      });
+      expect(delegated.attributes("id")).toBe("err-id");
+      expect(delegated.attributes("data-j3-state")).toBe("error");
+      expect(delegated.attributes("role")).not.toBe("presentation");
+    });
+  }
+});
+
+describe("J3Funnel", () => {
+  it("scales cohort bars against the first stage and handles sparse, NaN, zero, and negative values safely", async () => {
+    const sparse: J3FunnelItem[] = [];
+    sparse[1] = { label: "Quoted", value: 200 };
+    sparse[3] = { label: "Bad", value: Number.NaN };
+    sparse[4] = { label: "Negative", value: -10 };
+    sparse[6] = { label: "Delivered", value: 50 };
+
+    const wrapper = mount(J3Funnel, { props: { label: "Cohort", items: sparse } });
+    const steps = wrapper.findAll(".j3-funnel-step");
+    expect(steps).toHaveLength(4);
+    expect(steps[0].find(".j3-funnel-pct").text()).toBe("100.0%");
+    expect(steps[1].find(".j3-funnel-count").text()).toBe("—");
+    expect(steps[2].find(".j3-funnel-pct").text()).toBe("−5.0%");
+    expect(steps[2].find(".j3-funnel-bar").attributes("style")).toContain("width: 0%");
+    expect(steps[3].find(".j3-funnel-pct").text()).toBe("25.0%");
+
+    // Preserve originalIndex on select when sparse holes were skipped.
+    const slider = wrapper.find('[role="slider"]');
+    await slider.trigger("focus");
+    await slider.trigger("keydown", { key: "End" });
+    await slider.trigger("keydown", { key: "Enter" });
+    expect(wrapper.emitted("select")?.[0]).toEqual([{ label: "Delivered", value: 50 }, 6]);
+
+    // Zero first stage avoids divide-by-zero NaN/Infinity.
+    const zeroFirst = mount(J3Funnel, {
+      props: { items: [{ label: "Zero", value: 0 }, { label: "Next", value: 12 }] },
+    });
+    expect(zeroFirst.html()).not.toContain("NaN");
+    expect(zeroFirst.html()).not.toContain("Infinity");
+  });
+});
+
+describe("J3UptimeBar", () => {
+  it("renders variable-height bars, dynamic filtered legend, healthy percentage, and normalizes unknown states", async () => {
+    const sparse: J3UptimeBarItem[] = [];
+    sparse[0] = { label: "Check 1", state: "up", value: 100 };
+    sparse[2] = { label: "Check 2", state: "degraded", value: 280 };
+    sparse[5] = { label: "Check 3", state: "bogus" as never, value: Number.NaN };
+
+    const wrapper = mount(J3UptimeBar, { props: { label: "API", items: sparse } });
+    const cells = wrapper.findAll(".j3-uptime-bar-cell");
+    expect(cells).toHaveLength(3);
+    expect(cells[0].attributes("data-state")).toBe("up");
+    expect(cells[1].attributes("data-state")).toBe("degraded");
+    expect(cells[2].attributes("data-state")).toBe("unknown");
+
+    // Legend only includes present states (up, degraded, unknown; not down).
+    const keyText = wrapper.find(".j3-plot-key").text();
+    expect(keyText).toContain("up");
+    expect(keyText).toContain("degraded");
+    expect(keyText).toContain("unknown");
+    expect(keyText).not.toContain("down");
+
+    // Healthy share: 1/3 = 33.3%.
+    expect(wrapper.find(".j3-uptime-bar-ends strong").text()).toBe("33.3% healthy");
+
+    // Select preserves originalIndex 5.
+    const slider = wrapper.find('[role="slider"]');
+    await slider.trigger("focus");
+    await slider.trigger("keydown", { key: "End" });
+    await slider.trigger("keydown", { key: "Enter" });
+    expect(wrapper.emitted("select")?.[0]?.[1]).toBe(5);
+  });
+});
+
+describe("J3Gantt", () => {
+  it("normalizes inverted start>end, clamps progress and today, and handles large arrays in O(n)", async () => {
+    const wrapper = mount(J3Gantt, {
+      props: {
+        label: "Schedule",
+        today: 12,
+        items: [
+          { label: "Inverted", start: 18, end: 10, progress: 1.8 },
+          { label: "Negative", start: -5, end: 4, progress: -0.4 },
+        ],
+      },
+    });
+    const tasks = wrapper.findAll(".j3-gantt-task");
+    expect(tasks).toHaveLength(2);
+    expect(tasks[0].find(".j3-gantt-range").text()).toBe("10–18");
+    expect(tasks[0].find(".j3-gantt-progress").attributes("style")).toContain("width: 100%");
+    expect(tasks[1].find(".j3-gantt-progress").attributes("style")).toContain("width: 0%");
+    expect(wrapper.findAll(".j3-gantt-today")).toHaveLength(2);
+    expect(wrapper.find(".j3-plot-key").text()).toContain("Today · day 12");
+
+    // Large dataset O(n) max loop: 150,000-length array (exceeds V8 Math.max(...arr) arg stack limit) without overflow.
+    const big: J3GanttItem[] = new Array(150_000);
+    big[0] = { label: "Start", start: 0, end: 10 };
+    big[75_000] = { label: "Mid", start: 10, end: 250 };
+    big[149_999] = { label: "End", start: 200, end: 500 };
+    const large = mount(J3Gantt, { props: { items: big, today: 250 } });
+    expect(large.findAll(".j3-gantt-task")).toHaveLength(3);
+    expect(large.find(".j3-plot-key").text()).toContain("Today · day 250");
+    expect(large.findAll(".j3-gantt-today")[0].attributes("style")).toContain("50%");
+  });
+});
+
+describe("J3MilestoneTrack", () => {
+  it("renders Arrived vs ETA status, planned date, and signed delay counts cleanly", () => {
+    const wrapper = mount(J3MilestoneTrack, {
+      props: {
+        label: "Route",
+        items: [
+          { label: "Pickup", planned: "Apr 2", actual: "Apr 2", delay: 0, state: "ok" },
+          { label: "Port", planned: "Apr 4", actual: "Apr 5", delay: 1, state: "warning" },
+          { label: "Customs", planned: "Apr 10", eta: "Apr 12", delay: 2, state: "warning" },
+          { label: "Early", planned: "Apr 15", eta: "Apr 14", delay: -1, state: "ok" },
+          { label: "NaN delay", planned: "Apr 20", eta: "Apr 20", delay: Number.NaN, state: "idle" },
+        ],
+      },
+    });
+    const rows = wrapper.findAll(".j3-milestone-track-row");
+    expect(rows).toHaveLength(5);
+    expect(rows[0].text()).toContain("Arrived");
+    expect(rows[0].find(".j3-milestone-track-delay").exists()).toBe(false);
+    expect(rows[1].find(".j3-milestone-track-delay").text()).toBe("+1 day");
+    expect(rows[2].text()).toContain("ETA");
+    expect(rows[2].find(".j3-milestone-track-delay").text()).toBe("+2 days");
+    expect(rows[3].find(".j3-milestone-track-delay").text()).toBe("−1 day");
+    expect(rows[4].find(".j3-milestone-track-delay").exists()).toBe(false);
+  });
+});
+
+describe("J3Heatmap", () => {
+  it("supports activity grid, calendar mode with offset and signed values, masked mode, and O(n) large arrays", async () => {
+    // Activity mode
+    const activity = mount(J3Heatmap, {
+      props: {
+        label: "Activity",
+        columns: 24,
+        items: Array.from({ length: 168 }, (_, i) => ({ label: `Slot ${i}`, value: i })),
+      },
+    });
+    expect(activity.findAll(".j3-heatmap-row")).toHaveLength(7);
+    expect(activity.findAll(".j3-heatmap-cell")).toHaveLength(168);
+    expect(activity.find(".j3-heatmap-axis").text()).toContain("00");
+    expect(activity.find(".j3-heatmap-axis").text()).toContain("23");
+    expect(activity.find(".j3-heatmap-ends").text()).toContain("Low");
+    expect(activity.find(".j3-heatmap-ends").text()).toContain("High");
+
+    // Calendar + offset + signed values + masked mode
+    const calendar = mount(J3Heatmap, {
+      props: {
+        label: "Daily P&L",
+        calendar: true,
+        offset: 2,
+        masked: true,
+        items: [
+          { label: "Apr 1", day: 1, value: 420 },
+          { label: "Apr 2", day: 2, value: -180 },
+          { label: "Apr 3", day: 3, value: 0 },
+        ],
+      },
+    });
+    expect(calendar.findAll(".j3-heatmap-weekday")).toHaveLength(7);
+    expect(calendar.findAll('.j3-heatmap-calendar > span[aria-hidden="true"]')).toHaveLength(2);
+    const cells = calendar.findAll(".j3-heatmap-cell");
+    expect(cells).toHaveLength(3);
+    expect(cells[0].text()).toBe("1");
+    expect(cells[0].text()).not.toContain("420");
+    expect(cells[0].attributes("data-sign")).toBe("pos");
+    expect(cells[1].attributes("data-sign")).toBe("neg");
+    // Verify SSR emits approved v5 token color-mix fills (jsdom strips color-mix from element.style).
+    const calendarHtml = await renderToString(
+      createSSRApp(() =>
+        h(J3Heatmap, {
+          label: "Daily P&L",
+          calendar: true,
+          offset: 2,
+          masked: true,
+          items: [
+            { label: "Apr 1", day: 1, value: 420 },
+            { label: "Apr 2", day: 2, value: -180 },
+          ],
+        }),
+      ),
+    );
+    expect(calendarHtml).toContain("var(--color-v5-money-in)");
+    expect(calendarHtml).toContain("var(--color-v5-money-out)");
+
+    // Masked table also hides values
+    await calendar.find("button.j3-plot-toggle").trigger("click");
+    const tableText = calendar.find("table").text();
+    expect(tableText).toContain("••••");
+    expect(tableText).not.toContain("420");
+    expect(tableText).not.toContain("-180");
+
+    // O(n) safety on 150,000-length array without Math.max(...arr) call-stack overflow
+    const bigNumbers = new Array<number>(150_000);
+    bigNumbers[0] = 10;
+    bigNumbers[149_999] = 100;
+    const largeHm = mount(J3Heatmap, { props: { items: bigNumbers, columns: 2 } });
+    expect(largeHm.findAll(".j3-heatmap-cell")).toHaveLength(2);
+  });
+});
+
+describe("C3-11 operations charts SSR", () => {
+  it("renders all 5 components cleanly with @vue/server-renderer", async () => {
+    const app = createSSRApp(() =>
+      h(J3Provider, null, () => [
+        h(J3Heatmap, { label: "Deploys", items: HEATMAP_ACTIVITY, columns: 2, rowNames: ["Mon", "Tue"] }),
+        h(J3Heatmap, { label: "Calendar", calendar: true, offset: 1, masked: true, items: [{ label: "D1", day: 1, value: 50 }] }),
+        h(J3Funnel, { label: "Pipeline", items: CARGO }),
+        h(J3Gantt, { label: "Schedule", items: SCHEDULE, today: 13, max: 30 }),
+        h(J3MilestoneTrack, { label: "Route", items: STOPS }),
+        h(J3UptimeBar, { label: "API", items: HEALTH }),
+      ]),
+    ).use(UI);
+
+    const html = await renderToString(app);
+    expect(html).toContain('data-j3-cmp="J3Heatmap"');
+    expect(html).toContain('data-j3-cmp="J3Funnel"');
+    expect(html).toContain('data-j3-cmp="J3Gantt"');
+    expect(html).toContain('data-j3-cmp="J3MilestoneTrack"');
+    expect(html).toContain('data-j3-cmp="J3UptimeBar"');
+    expect(html).not.toContain("NaN");
+  });
+});

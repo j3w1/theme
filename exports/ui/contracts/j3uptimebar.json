@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "package": {
+    "name": "@j3w1/ui",
+    "version": "5.0.0-alpha.0"
+  },
+  "version": "5.0.0-alpha.0",
+  "component": {
+    "id": "j3uptimebar",
+    "name": "J3UptimeBar",
+    "import": "@j3w1/ui",
+    "group": "Charts > Status",
+    "props": {
+      "label": {
+        "type": "string",
+        "required": false
+      },
+      "items": {
+        "type": "readonly J3UptimeBarItem[]",
+        "required": false
+      },
+      "loading": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "error": {
+        "type": "string",
+        "required": false
+      },
+      "selectable": {
+        "type": "boolean | \"all\"",
+        "required": false
+      }
+    },
+    "slots": {},
+    "events": {
+      "select": {
+        "payload": [
+          "item: J3UptimeBarItem",
+          "index: number"
+        ]
+      },
+      "retry": {
+        "payload": []
+      }
+    },
+    "methods": {},
+    "tokens": [
+      "--color-v5-canvas",
+      "--color-v5-focus",
+      "--color-v5-hairline",
+      "--color-v5-header-separator",
+      "--color-v5-heading",
+      "--color-v5-hover",
+      "--color-v5-line",
+      "--color-v5-money-in",
+      "--color-v5-money-out",
+      "--color-v5-muted",
+      "--color-v5-rose",
+      "--color-v5-structure",
+      "--color-v5-subtle",
+      "--color-v5-text",
+      "--color-v5-track",
+      "--color-v5-violet",
+      "--font-weight-bold",
+      "--font-weight-regular",
+      "--v5-size-hair",
+      "--v5-size-space-16",
+      "--v5-size-space-2",
+      "--v5-size-space-4",
+      "--v5-size-space-8",
+      "--v5-type-font-caption",
+      "--v5-type-font-panel",
+      "--v5-type-font-ui",
+      "--v5-type-mono"
+    ],
+    "purpose": "Scan recent service checks for interruptions.",
+    "usage": "Keep checks in time order and use View as table for exact response times.",
+    "onPhones": "Tap a check for status and response time. The table gives a larger reading surface.",
+    "doAndDont": {
+      "do": [],
+      "dont": []
+    },
+    "states": [
+      "Loading",
+      "Empty",
+      "Error"
+    ],
+    "related": [
+      "j3gauge",
+      "j3latency"
+    ],
+    "change": null,
+    "keyboard": "Tab reaches the View as table toggle button (a tertiary J3Button drawing J3Button's 2 px focus ring) and the interactive uptime history surface (role slider, drawing a 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only). ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End step across checks, announcing check label, state and response time in the polite aria-live tooltip; Enter and Space emit select with the active check and its original index; Escape clears the active readout or cancels a pointer drag. Switching to View as table replaces the bars with an accessible J3Table.",
+    "accessibility": "Shows chronological service checks as variable-height bars (100 % height in v5 money-in for up, 70 % in v5 violet for degraded, 40 % in v5 money-out for down, and v5 line for unknown) paired with a dynamic state legend, first/last window labels and overall healthy percentage so status never relies on colour alone. Under forced colours, each state uses distinct fill, hatch, border width and dotted border styling. Loading delegates to J3Skeleton, error delegates to J3ErrorState with Retry forwarding retry, and empty datasets delegate to J3EmptyState. Selection follows the provider and defaults to on for content.",
+    "docsUrl": "https://j3w1.github.io/theme/components/j3uptimebar/",
+    "markdownUrl": "https://j3w1.github.io/theme/components/j3uptimebar.md"
+  }
+}
