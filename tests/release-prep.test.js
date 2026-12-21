@@ -43,7 +43,19 @@ test("packages/ui ships LICENSE.md and THIRD-PARTY-NOTICES.md covering all requi
 
 test("release docs document SemVer boundaries, synchronized theme.json bump, and A37 npm distribution starting at 5.0.0", () => {
   const doc = readFileSync("docs/release.md", "utf8");
-  for (const phrase of ["Vue component API", "Design tokens", "CLI", "trusted publishing", "id-token: write", "NPM_BOOTSTRAP_TOKEN", "theme.json", "node scripts/ci/release-dry-run.mjs --dry-run"]) {
+  for (const phrase of [
+    "Vue component API",
+    "Design tokens",
+    "CLI",
+    "trusted publishing",
+    "id-token: write",
+    "NPM_BOOTSTRAP_TOKEN",
+    "theme.json",
+    "node scripts/ci/release-dry-run.mjs --dry-run",
+    "pnpm run ui:parity:allowances",
+    "exports/parity/permanent-differences.md",
+    "#368",
+  ]) {
     assert.ok(doc.includes(phrase), `docs/release.md missing: ${phrase}`);
   }
   const consume = readFileSync("agents/consume.md", "utf8");

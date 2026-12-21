@@ -405,16 +405,25 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - *pnpm
       - uses: actions/setup-node@v7
         with:
           node-version: "24.22.3"
+          package-manager-cache: false
           registry-url: "https://registry.npmjs.org"
+      - *store
+      - *cache
+      - run: pnpm install --frozen-lockfile --ignore-scripts
       - uses: actions/download-artifact@v8
         with:
           name: ui-package-tarball
           path: .cache/packages
       - name: Verify single pack, digest, notices, version alignment, and main reachability
         run: node scripts/ci/release-dry-run.mjs --tag "${GITHUB_REF_NAME}" ${{ vars.NPM_PUBLISH_DRY_RUN == 'true' && '--dry-run' || '' }}
+      - name: Verify parity allowances gate (A61.1)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: pnpm run ui:parity:allowances --no-write
       - name: Publish verified tarball to npm (trusted publishing / provenance, idempotent on retry)
         if: ${{ vars.NPM_PUBLISH_DRY_RUN != 'true' }}
         env:
