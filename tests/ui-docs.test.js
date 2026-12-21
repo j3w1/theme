@@ -65,11 +65,13 @@ const names = [
   "J3Chart",
   "J3ListRow", "J3ActivityRow",
   "J3Sparkline",
+  "J3StackBar", "J3Gauge", "J3Latency",
   // C5 components (C5 coordinator).
   "J3PlatformMark",
   "J3BarcodeLabel",
   // C6 components (C5/C6 coordinator).
   "J3Code", "J3DiffView", "J3Terminal",
+  "J3CodeEditor", "J3EditorSearch",
   "J3LogViewer", "J3JsonViewer", "J3Diagnostics", "J3ExampleFrame",
   // C2 components (C2 coordinator), appended.
   "J3SkipLink", "J3Breadcrumbs",
@@ -162,6 +164,21 @@ const requiredTokens = {
     "--color-v5-text", "--color-v5-raised", "--color-v5-accent", "--color-v5-gold", "--color-v5-bright", "--color-v5-heading",
     "--color-v5-focus", "--color-v5-money-in", "--v5-size-hair", "--v5-size-space-4", "--v5-type-font-panel", "--v5-type-font-caption",
   ], // C3 row 16
+  J3StackBar: [
+    "--v5-size-gap", "--v5-size-space-4", "--v5-size-space-12", "--color-v5-text", "--color-v5-raised", "--color-v5-money-label",
+    "--color-v5-data-rule", "--color-v5-subtle", "--color-v5-accent", "--color-v5-gold", "--color-v5-green", "--color-v5-violet",
+    "--color-v5-bright", "--color-v5-money-out-fill", "--v5-type-mono", "--v5-type-font-panel", "--v5-type-font-caption",
+    "--v5-type-leading-reading",
+  ], // C3 row 17
+  J3Gauge: [
+    "--v5-size-space-2", "--v5-size-space-6", "--v5-size-space-10", "--v5-size-space-16", "--v5-size-space-20",
+    "--color-v5-text", "--color-v5-gold", "--color-v5-heading", "--color-v5-subtle", "--color-v5-track", "--color-v5-accent",
+    "--color-v5-danger", "--color-v5-canvas", "--v5-type-mono", "--v5-type-font-panel", "--v5-type-font-caption",
+    "--v5-motion-slow", "--v5-motion-motion-ease",
+  ], // C3 row 24
+  J3Latency: [
+    "--v5-size-gap", "--v5-type-mono", "--v5-type-font-ui", "--v5-type-leading-ui", "--color-v5-text",
+  ], // C3 row 25
   // C5 components (C5 coordinator).
   J3PlatformMark: ["--v5-size-space-16", "--v5-type-mono", "--color-v5-1688-brand", "--color-v5-aliwangwang", "--color-v5-wechat", "--color-v5-whatsapp", "--color-v5-taobao", "--color-v5-active", "--color-v5-facebook", "--color-v5-instagram", "--color-v5-xiaohongshu", "--color-v5-pinduoduo", "--color-v5-jd", "--color-v5-telegram"], // C5 row 1
   J3BarcodeLabel: ["--color-v5-print-surface", "--color-v5-line", "--color-v5-rose", "--color-v5-danger", "--v5-size-hair", "--v5-size-space-4", "--v5-size-space-8", "--v5-size-space-12", "--v5-type-font-caption", "--v5-type-font-panel", "--v5-type-leading-reading", "--v5-type-mono"], // C5 row 11
@@ -169,6 +186,8 @@ const requiredTokens = {
   J3Code: ["--color-v5-line", "--color-v5-code-surface", "--color-v5-text", "--color-v5-terminal-text", "--color-v5-strip", "--color-v5-subtle", "--color-v5-title-line", "--color-v5-muted", "--color-v5-selected", "--color-v5-heading", "--color-v5-active", "--color-v5-focus", "--color-v5-hint", "--color-v5-bright", "--color-v5-inline-frame", "--color-v5-structure", "--color-v5-canvas", "--color-v5-hairline", "--color-v5-green", "--color-v5-danger", "--color-v5-syntax-plain", "--color-v5-syntax-keyword", "--color-v5-syntax-string", "--color-v5-syntax-number", "--color-v5-syntax-function", "--color-v5-syntax-type", "--color-v5-syntax-property", "--color-v5-syntax-tag", "--color-v5-syntax-bracket", "--color-v5-syntax-operator", "--color-v5-syntax-comment", "--v5-type-mono", "--v5-type-font-ui", "--v5-type-font-inline", "--v5-type-font-caption", "--v5-motion-motion-fast", "--v5-motion-copy-hold"], // C6 row 11
   J3DiffView: ["--color-v5-canvas", "--color-v5-track", "--color-v5-text", "--color-v5-muted", "--color-v5-line", "--color-v5-heading", "--color-v5-green", "--color-v5-bright", "--color-v5-diff-add", "--color-v5-diff-remove", "--color-v5-diff-change", "--color-v5-diff-remove-text", "--color-v5-diff-word-add", "--color-v5-diff-word-remove", "--v5-size-hair", "--v5-size-gap", "--v5-type-font-caption", "--v5-type-mono"], // C6 row 14
   J3Terminal: ["--color-v5-canvas", "--color-v5-track", "--color-v5-terminal-text", "--color-v5-text", "--color-v5-muted", "--color-v5-heading", "--color-v5-accent", "--color-v5-active", "--color-v5-bright", "--color-v5-money-in", "--color-v5-money-out", "--color-v5-gold", "--color-v5-danger", "--color-v5-green", "--color-v5-sky", "--color-v5-select", "--color-v5-syntax-property", "--color-v5-syntax-string", "--color-v5-syntax-number", "--v5-size-hair", "--v5-size-gutter", "--v5-size-progress-height", "--v5-motion-progress-slide", "--v5-type-mono"], // C6 row 15
+  J3CodeEditor: ["--color-v5-canvas", "--color-v5-edge", "--color-v5-active", "--color-v5-hover", "--color-v5-select", "--color-v5-heading", "--color-v5-bright", "--color-v5-text", "--color-v5-muted", "--color-v5-subtle", "--color-v5-line", "--color-v5-danger", "--color-v5-money-out", "--color-v5-gold", "--color-v5-sky", "--color-v5-disabled-border", "--color-v5-syntax-plain", "--v5-size-hair", "--v5-size-gap", "--v5-type-font-ui", "--v5-type-font-caption", "--v5-type-mono", "--v5-state-disabled-opacity"], // C6 row 12
+  J3EditorSearch: ["--color-v5-canvas", "--color-v5-tool-frame", "--color-v5-text", "--color-v5-subtle", "--color-v5-heading", "--color-v5-active", "--color-v5-focus", "--color-v5-select", "--color-v5-on-hover", "--color-v5-on-press", "--color-v5-money-out", "--v5-size-hair", "--v5-size-space-4", "--v5-size-space-8", "--v5-type-mono"], // C6 row 13
   J3LogViewer: ["--color-v5-canvas", "--color-v5-line", "--color-v5-text", "--color-v5-terminal-text", "--color-v5-muted", "--color-v5-green", "--color-v5-gold", "--color-v5-danger", "--color-v5-sky", "--v5-size-hair", "--v5-size-gap", "--v5-size-gutter", "--v5-type-font-panel", "--v5-type-font-caption", "--v5-type-mono"], // C6 row 16
   J3JsonViewer: ["--color-v5-canvas", "--color-v5-line", "--color-v5-text", "--color-v5-hover", "--color-v5-focus", "--color-v5-muted", "--color-v5-syntax-property", "--color-v5-syntax-string", "--color-v5-syntax-number", "--color-v5-syntax-bracket", "--color-v5-syntax-operator", "--color-v5-sky", "--v5-size-hair", "--v5-size-gap", "--v5-size-space-16", "--v5-type-font-ui", "--v5-type-font-caption", "--v5-type-mono"], // C6 row 17
   J3Diagnostics: ["--color-v5-canvas", "--color-v5-line", "--color-v5-track", "--color-v5-text", "--color-v5-rose", "--color-v5-heading", "--color-v5-muted", "--color-v5-subtle", "--color-v5-hover", "--color-v5-focus", "--color-v5-sky", "--color-v5-money-out", "--color-v5-gold", "--color-v5-money-in", "--v5-size-hair", "--v5-size-gap", "--v5-size-control-height", "--v5-type-font-panel", "--v5-type-font-ui", "--v5-type-font-caption", "--v5-type-mono"], // C6 row 18
@@ -331,6 +350,7 @@ test("the focus table covers every shipped component in it and only them", async
     "J3Chart",
     "J3ListRow", "J3ActivityRow",
     "J3Sparkline",
+    "J3StackBar", "J3Gauge", "J3Latency",
   ];
   const c4 = [
     // C4 components (C4 coordinator).
@@ -344,6 +364,7 @@ test("the focus table covers every shipped component in it and only them", async
   const c6 = [
     // C6 components (C5/C6 coordinator).
     "J3Code", "J3DiffView", "J3Terminal",
+    "J3CodeEditor", "J3EditorSearch",
     "J3LogViewer", "J3JsonViewer", "J3Diagnostics", "J3ExampleFrame",
   ];
   const listed = [...c0, ...c1, ...c2, ...c3, ...c4, ...c5, ...c6].sort();

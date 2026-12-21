@@ -321,6 +321,13 @@ export const focusRings = {
   J3Sparkline: [
     { part: "The interactive sparkline surface (role slider)", selector: "svg.j3-point", ring: { offset: -2 } },
   ],
+  J3StackBar: [
+    { part: "Each legend segment button (populated)", selector: ".j3-stack-bar-legend > button.j3-button", ring: "J3Button" },
+  ],
+  J3Gauge: [],
+  J3Latency: [
+    { part: "The recent-samples sparkline surface (when items contains at least one finite sample)", selector: "figure.j3-chart > svg.j3-point", ring: { offset: -2 } },
+  ],
   // C5 components (C5 coordinator).
   J3PlatformMark: [],
   J3BarcodeLabel: [],
@@ -342,6 +349,25 @@ export const focusRings = {
   ],
   J3Terminal: [
     { part: "Its scroll area's viewport, when the terminal scrolls (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
+  ],
+  J3CodeEditor: [
+    { part: "The Copy source button in the toolbar", selector: ".j3-copy-button > button.j3-button", ring: "J3Button" },
+    { part: "Its scroll area's viewport, when the source scrolls (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
+    { part: "The editable source textarea", selector: "textarea.j3-code-editor-input", ring: { frame: ".j3-code-editor-view" } },
+    { part: "The Find toggle button in the toolbar", selector: "button.j3-code-editor-find-btn", ring: "J3Button" },
+  ],
+  J3EditorSearch: [
+    { part: "The Find input", selector: ".j3-editor-search-row:first-child .j3-editor-search-field .j3-text-field-input", ring: { frame: ".j3-text-field-box" } },
+    { part: "The Match case option button", selector: 'button.j3-editor-search-mode[aria-label="Match case"]', ring: "J3Button" },
+    { part: "The Whole words option button", selector: 'button.j3-editor-search-mode[aria-label="Whole words"]', ring: "J3Button" },
+    { part: "The Regular expression option button", selector: 'button.j3-editor-search-mode[aria-label="Regular expression"]', ring: "J3Button" },
+    { part: "The Previous match button", selector: 'button.j3-editor-search-nav[aria-label="Previous match"]', ring: "J3Button" },
+    { part: "The Next match button", selector: 'button.j3-editor-search-nav[aria-label="Next match"]', ring: "J3Button" },
+    { part: "The Close search button", selector: "button.j3-editor-search-close", ring: "J3Button" },
+    { part: "The Replace input", selector: ".j3-editor-search-replace-row .j3-editor-search-field .j3-text-field-input", ring: { frame: ".j3-text-field-box" } },
+    { part: "The Replace button", selector: "button.j3-editor-search-replace", ring: "J3Button" },
+    { part: "The Replace all button", selector: "button.j3-editor-search-replace-all", ring: "J3Button" },
+    { part: "The Replace disclosure toggle", selector: "button.j3-editor-search-toggle", ring: { offset: -1 } },
   ],
   J3LogViewer: [
     { part: "The filter search input", selector: ".j3-search-field .j3-text-field-input", ring: { frame: ".j3-text-field-box" } },
