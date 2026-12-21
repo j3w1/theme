@@ -322,6 +322,13 @@ export const focusRings = {
   J3Sparkline: [
     { part: "The interactive sparkline surface (role slider)", selector: "svg.j3-point", ring: { offset: -2 } },
   ],
+  J3StackBar: [
+    { part: "Each legend segment button (populated)", selector: ".j3-stack-bar-legend > button.j3-button", ring: "J3Button" },
+  ],
+  J3Gauge: [],
+  J3Latency: [
+    { part: "The recent-samples sparkline surface (when items contains at least one finite sample)", selector: "figure.j3-chart > svg.j3-point", ring: { offset: -2 } },
+  ],
   // C5 components (C5 coordinator).
   J3PlatformMark: [],
   J3BarcodeLabel: [],

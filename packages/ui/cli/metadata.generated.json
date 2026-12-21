@@ -176,6 +176,11 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3Gauge",
+      "id": "j3gauge",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3Grid",
       "id": "j3grid",
       "import": "@j3w1/ui"
@@ -198,6 +203,11 @@
     {
       "name": "J3Kbd",
       "id": "j3kbd",
+      "import": "@j3w1/ui"
+    },
+    {
+      "name": "J3Latency",
+      "id": "j3latency",
       "import": "@j3w1/ui"
     },
     {
@@ -348,6 +358,11 @@
     {
       "name": "J3Stack",
       "id": "j3stack",
+      "import": "@j3w1/ui"
+    },
+    {
+      "name": "J3StackBar",
+      "id": "j3stackbar",
       "import": "@j3w1/ui"
     },
     {
@@ -1791,6 +1806,26 @@
     "j3-fin-icon--neutral",
     "j3-fin-icon--out",
     "j3-fin-icon--warn",
+    "j3-gauge",
+    "j3-gauge-bar-col",
+    "j3-gauge-cap",
+    "j3-gauge-fill",
+    "j3-gauge-info",
+    "j3-gauge-label",
+    "j3-gauge-mark-cap",
+    "j3-gauge-mark-cap--center",
+    "j3-gauge-mark-cap--end",
+    "j3-gauge-mark-cap--start",
+    "j3-gauge-marker",
+    "j3-gauge-pace",
+    "j3-gauge-pace--empty",
+    "j3-gauge-pace-glyph",
+    "j3-gauge-row",
+    "j3-gauge-row--danger",
+    "j3-gauge-rows",
+    "j3-gauge-track",
+    "j3-gauge-val",
+    "j3-gauge-val--danger",
     "j3-grid",
     "j3-hbar",
     "j3-hbar-name",
@@ -1833,6 +1868,7 @@
     "j3-kbd",
     "j3-kbd--lit",
     "j3-kbd--pressed",
+    "j3-latency",
     "j3-list-row",
     "j3-list-row--active",
     "j3-list-row--unread",
@@ -2158,6 +2194,18 @@
     "j3-splitter-handle--dragging",
     "j3-splitter-pane",
     "j3-stack",
+    "j3-stack-bar",
+    "j3-stack-bar-cap",
+    "j3-stack-bar-dot",
+    "j3-stack-bar-head",
+    "j3-stack-bar-lbl",
+    "j3-stack-bar-legend",
+    "j3-stack-bar-legend-text",
+    "j3-stack-bar-seg",
+    "j3-stack-bar-title",
+    "j3-stack-bar-track",
+    "j3-stack-bar-track--empty",
+    "j3-stack-bar-zero",
     "j3-stat",
     "j3-stat--error",
     "j3-stat--framed",
