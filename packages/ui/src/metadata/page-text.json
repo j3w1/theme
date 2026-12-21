@@ -20,7 +20,11 @@
         "j3listrow",
         "j3virtuallist"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3alert": {
       "id": "j3alert",
@@ -47,7 +51,11 @@
         "j3banner",
         "j3toast"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3allocationsplit": {
       "id": "j3allocationsplit",
@@ -71,7 +79,16 @@
         "j3reconcile",
         "j3cashflow"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter Space",
+            "Activate the focused control."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3amountfield": {
       "id": "j3amountfield",
@@ -95,7 +112,20 @@
         "j3currencycoin",
         "j3balancehero"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Tab",
+            "Move between the limit, amount, currency and presets."
+          ],
+          [
+            "Ctrl V",
+            "Paste a value with a currency symbol or grouping commas."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3apitable": {
       "id": "j3apitable",
@@ -116,7 +146,11 @@
         "j3exampleframe",
         "j3dosanddonts"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3appbar": {
       "id": "j3appbar",
@@ -142,7 +176,11 @@
         "j3sidebarnav",
         "j3skiplink"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3assetrow": {
       "id": "j3assetrow",
@@ -166,7 +204,16 @@
         "j3fxconverter",
         "j3watchlist"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter Space",
+            "Activate the focused control."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3avatar": {
       "id": "j3avatar",
@@ -195,7 +242,11 @@
         "j3chip",
         "j3status"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3badge": {
       "id": "j3badge",
@@ -216,7 +267,11 @@
         "j3status",
         "j3avatar"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3balancehero": {
       "id": "j3balancehero",
@@ -241,7 +296,18 @@
         "j3currencycoin",
         "j3amountfield"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter Space",
+            "Use the eye button to hide or show amounts for the session."
+          ]
+        ],
+        "notes": [
+          "The eye button announces its state. Hidden values keep their space."
+        ]
+      }
     },
     "j3banner": {
       "id": "j3banner",
@@ -261,7 +327,11 @@
         "j3alert",
         "j3toast"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3barcodelabel": {
       "id": "j3barcodelabel",
@@ -283,7 +353,11 @@
       "related": [
         "j3remoteframe"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3board": {
       "id": "j3board",
@@ -305,7 +379,24 @@
         "j3listrow",
         "j3activityrow"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Tab",
+            "Focus a task."
+          ],
+          [
+            "← →",
+            "Move it to an adjacent stage if capacity allows."
+          ],
+          [
+            "Escape",
+            "Cancel the current drag."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3breadcrumbs": {
       "id": "j3breadcrumbs",
@@ -331,7 +422,11 @@
         "j3pagination",
         "j3toolbar"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3budget": {
       "id": "j3budget",
@@ -353,7 +448,13 @@
       "related": [
         "j3pnlcalendar"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": [
+          "The meter announces the proportion used and the budget state."
+        ]
+      }
     },
     "j3button": {
       "id": "j3button",
@@ -382,7 +483,28 @@
         "j3dialog",
         "forms"
       ],
-      "change": "J3Button is 24 px tall. Labels use 12 px text."
+      "change": "J3Button is 24 px tall. Labels use 12 px text.",
+      "a11y": {
+        "keys": [
+          [
+            "Tab",
+            "Move focus to the button (skipped when disabled)."
+          ],
+          [
+            "Enter",
+            "Activate the focused button."
+          ],
+          [
+            "Space",
+            "Press and activate the focused button on key release."
+          ]
+        ],
+        "notes": [
+          "Renders a native button element. Name the action with a concise verb in the default slot; icon-only buttons require aria-label, aria-labelledby, or title.",
+          "While loading is true, the button sets aria-busy and aria-disabled while keeping its accessible name; announce the completed action result in the surrounding view.",
+          "Keyboard focus draws a solid focus ring outside the frame and never appears on pointer click."
+        ]
+      }
     },
     "j3buttongroup": {
       "id": "j3buttongroup",
@@ -409,7 +531,20 @@
         "j3iconbutton",
         "j3splitbutton"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Tab",
+            "Reach each action independently."
+          ],
+          [
+            "Enter Space",
+            "Activate the focused action."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3callout": {
       "id": "j3callout",
@@ -431,7 +566,11 @@
         "j3exampleframe",
         "j3apitable"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3card": {
       "id": "j3card",
@@ -457,7 +596,11 @@
       "related": [
         "components"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3cashflow": {
       "id": "j3cashflow",
@@ -481,7 +624,16 @@
         "j3reconcile",
         "j3allocationsplit"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter Space",
+            "Activate the focused control."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3chart": {
       "id": "j3chart",
@@ -506,7 +658,24 @@
       "related": [
         "j3sparkline"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Move through data points or categories."
+          ],
+          [
+            "Home End",
+            "Inspect the first or last value."
+          ],
+          [
+            "Enter Space",
+            "Select the active value."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3chatrow": {
       "id": "j3chatrow",
@@ -533,7 +702,11 @@
         "j3messagebubble",
         "j3composer"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3checkbox": {
       "id": "j3checkbox",
@@ -562,7 +735,16 @@
         "j3switch",
         "j3segmented"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Space",
+            "Toggle the current value. A partial group becomes checked."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3chip": {
       "id": "j3chip",
@@ -590,7 +772,11 @@
         "j3status",
         "j3avatar"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3cluster": {
       "id": "j3cluster",
@@ -610,7 +796,11 @@
         "j3stack",
         "j3grid"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3code": {
       "id": "j3code",
@@ -631,7 +821,11 @@
         "j3editorsearch",
         "j3diffview"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3codeeditor": {
       "id": "j3codeeditor",
@@ -657,7 +851,20 @@
         "j3editorsearch",
         "j3diffview"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Ctrl S",
+            "Request a save from the owner of the model."
+          ],
+          [
+            "Tab",
+            "Move focus through Find, Copy and the edit surface."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3colorfield": {
       "id": "j3colorfield",
@@ -684,7 +891,11 @@
         "j3timepicker",
         "j3range"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3commandpalette": {
       "id": "j3commandpalette",
@@ -708,7 +919,24 @@
       "related": [
         "j3menu"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "↓ ↑",
+            "Move through enabled options."
+          ],
+          [
+            "Enter",
+            "Select the current option."
+          ],
+          [
+            "Escape",
+            "Close and return to the trigger."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3composer": {
       "id": "j3composer",
@@ -736,7 +964,20 @@
         "j3messagelist",
         "j3messagebubble"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter",
+            "Send a nonempty reply."
+          ],
+          [
+            "Shift Enter",
+            "Insert a new line."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3confirmdialog": {
       "id": "j3confirmdialog",
@@ -765,7 +1006,20 @@
         "j3drawer",
         "j3shortcutsdialog"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Tab",
+            "Stay inside the overlay. Shift reverses the order."
+          ],
+          [
+            "Escape",
+            "Dismiss and restore the trigger."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3copybutton": {
       "id": "j3copybutton",
@@ -801,7 +1055,11 @@
         "j3iconbutton",
         "j3splitbutton"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3currencycoin": {
       "id": "j3currencycoin",
@@ -824,7 +1082,13 @@
         "j3balancehero",
         "j3amountfield"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": [
+          "The accessible name gives the base and quote codes in order."
+        ]
+      }
     },
     "j3datatable": {
       "id": "j3datatable",
@@ -849,7 +1113,11 @@
         "j3table",
         "j3filterbar"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3datepicker": {
       "id": "j3datepicker",
@@ -880,7 +1148,11 @@
         "j3colorfield",
         "j3range"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3descriptionlist": {
       "id": "j3descriptionlist",
@@ -906,7 +1178,11 @@
         "j3listrow",
         "j3activityrow"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3diagnostics": {
       "id": "j3diagnostics",
@@ -933,7 +1209,11 @@
         "j3logviewer",
         "j3jsonviewer"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3dialog": {
       "id": "j3dialog",
@@ -958,7 +1238,20 @@
         "j3button",
         "scrollbar"
       ],
-      "change": "A single width prop replaces the conflicting size and width examples. The body scrolls independently above 85% of viewport height."
+      "change": "A single width prop replaces the conflicting size and width examples. The body scrolls independently above 85% of viewport height.",
+      "a11y": {
+        "keys": [
+          [
+            "Tab",
+            "Stay inside the overlay. Shift reverses the order."
+          ],
+          [
+            "Escape",
+            "Dismiss and restore the trigger."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3diffview": {
       "id": "j3diffview",
@@ -985,7 +1278,11 @@
         "j3codeeditor",
         "j3editorsearch"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3disclosure": {
       "id": "j3disclosure",
@@ -1012,7 +1309,16 @@
         "j3breadcrumbs",
         "j3pagination"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter Space",
+            "Expand or collapse the focused row."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3docslayout": {
       "id": "j3docslayout",
@@ -1033,7 +1339,11 @@
         "j3docssearch",
         "j3versionswitch"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3docsoutline": {
       "id": "j3docsoutline",
@@ -1054,7 +1364,11 @@
         "j3docssearch",
         "j3versionswitch"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3docssearch": {
       "id": "j3docssearch",
@@ -1075,7 +1389,24 @@
         "j3docsoutline",
         "j3versionswitch"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter",
+            "Open the search or follow a result."
+          ],
+          [
+            "↑ ↓",
+            "Change the active result."
+          ],
+          [
+            "Escape",
+            "Close the search."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3documentcard": {
       "id": "j3documentcard",
@@ -1100,7 +1431,20 @@
         "j3documentgallery",
         "j3thumbnail"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter",
+            "Open the document."
+          ],
+          [
+            "Space",
+            "Select the card. Hold the eye button to reveal the preview."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3documentgallery": {
       "id": "j3documentgallery",
@@ -1124,7 +1468,24 @@
         "j3documentcard",
         "j3thumbnail"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← → ↑ ↓",
+            "Move between documents."
+          ],
+          [
+            "Enter",
+            "Open the focused document."
+          ],
+          [
+            "Space",
+            "Toggle selection."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3documentviewer": {
       "id": "j3documentviewer",
@@ -1147,7 +1508,36 @@
         "j3lightbox",
         "j3sheetviewer"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "?",
+            "Show the keyboard shortcuts."
+          ],
+          [
+            "F",
+            "Toggle full screen."
+          ],
+          [
+            "Esc",
+            "Close the shortcuts or leave full screen."
+          ],
+          [
+            "+ −",
+            "Zoom in or out."
+          ],
+          [
+            "0",
+            "Reset the view."
+          ],
+          [
+            "← →",
+            "Move between pages."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3dosanddonts": {
       "id": "j3dosanddonts",
@@ -1168,7 +1558,11 @@
         "j3exampleframe",
         "j3apitable"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3drawer": {
       "id": "j3drawer",
@@ -1194,7 +1588,20 @@
         "j3confirmdialog",
         "j3shortcutsdialog"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Tab",
+            "Stay inside the overlay. Shift reverses the order."
+          ],
+          [
+            "Escape",
+            "Dismiss and restore the trigger."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3editorsearch": {
       "id": "j3editorsearch",
@@ -1222,7 +1629,24 @@
         "j3codeeditor",
         "j3diffview"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter",
+            "Request the next match."
+          ],
+          [
+            "Shift Enter",
+            "Request the previous match."
+          ],
+          [
+            "Escape",
+            "Request dismissal."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3emptystate": {
       "id": "j3emptystate",
@@ -1247,7 +1671,11 @@
         "j3errorstate",
         "j3waitstate"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3errorstate": {
       "id": "j3errorstate",
@@ -1272,7 +1700,11 @@
         "j3emptystate",
         "j3waitstate"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3exampleframe": {
       "id": "j3exampleframe",
@@ -1293,7 +1725,16 @@
         "j3apitable",
         "j3dosanddonts"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter Space",
+            "Show or hide the source."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3field": {
       "id": "j3field",
@@ -1319,7 +1760,11 @@
         "j3fieldset",
         "j3wizard"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3fieldset": {
       "id": "j3fieldset",
@@ -1344,7 +1789,11 @@
         "j3field",
         "j3wizard"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3filebrowser": {
       "id": "j3filebrowser",
@@ -1370,7 +1819,11 @@
         "j3documentcard",
         "j3thumbnail"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3fileinput": {
       "id": "j3fileinput",
@@ -1397,7 +1850,11 @@
         "j3timepicker",
         "j3colorfield"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3filterbar": {
       "id": "j3filterbar",
@@ -1417,7 +1874,11 @@
         "j3table",
         "j3datatable"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3funnel": {
       "id": "j3funnel",
@@ -1439,7 +1900,24 @@
         "j3graph",
         "j3nodechip"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Inspect the previous or next observation."
+          ],
+          [
+            "Home End",
+            "Jump to the first or last observation."
+          ],
+          [
+            "Enter Space",
+            "Select the observation or activate the table toggle."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3fxconverter": {
       "id": "j3fxconverter",
@@ -1463,7 +1941,20 @@
         "j3assetrow",
         "j3watchlist"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Tab",
+            "Follow the fields from source to destination."
+          ],
+          [
+            "Enter Space",
+            "Swap currencies or confirm the conversion."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3fxrate": {
       "id": "j3fxrate",
@@ -1488,7 +1979,13 @@
         "j3assetrow",
         "j3watchlist"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": [
+          "Screen readers announce each rate change and its direction. Reduced motion disables the flash."
+        ]
+      }
     },
     "j3gantt": {
       "id": "j3gantt",
@@ -1509,7 +2006,24 @@
       "related": [
         "j3milestonetrack"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Inspect the previous or next observation."
+          ],
+          [
+            "Home End",
+            "Jump to the first or last observation."
+          ],
+          [
+            "Enter Space",
+            "Select the observation or activate the table toggle."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3gauge": {
       "id": "j3gauge",
@@ -1532,7 +2046,11 @@
         "j3latency",
         "j3uptimebar"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3graph": {
       "id": "j3graph",
@@ -1552,7 +2070,24 @@
         "j3funnel",
         "j3nodechip"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Move through nodes in data order."
+          ],
+          [
+            "Enter Space",
+            "Select the focused node."
+          ],
+          [
+            "Tab",
+            "Reach zoom and fit controls independently."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3grid": {
       "id": "j3grid",
@@ -1572,7 +2107,11 @@
         "j3stack",
         "j3cluster"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3heatmap": {
       "id": "j3heatmap",
@@ -1593,7 +2132,24 @@
       "related": [
         "j3stackbar"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Inspect the previous or next observation."
+          ],
+          [
+            "Home End",
+            "Jump to the first or last observation."
+          ],
+          [
+            "Enter Space",
+            "Select the observation or activate the table toggle."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3hovercard": {
       "id": "j3hovercard",
@@ -1613,7 +2169,11 @@
         "j3tooltip",
         "j3popover"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3icon": {
       "id": "j3icon",
@@ -1632,7 +2192,11 @@
       "related": [
         "j3platformmark"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3iconbutton": {
       "id": "j3iconbutton",
@@ -1662,7 +2226,11 @@
         "j3splitbutton",
         "j3togglebutton"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3imageviewer": {
       "id": "j3imageviewer",
@@ -1685,7 +2253,40 @@
         "j3lightbox",
         "j3sheetviewer"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "?",
+            "Show the keyboard shortcuts."
+          ],
+          [
+            "F",
+            "Toggle full screen."
+          ],
+          [
+            "Esc",
+            "Close the shortcuts or leave full screen."
+          ],
+          [
+            "+ −",
+            "Zoom in or out."
+          ],
+          [
+            "0",
+            "Reset the view."
+          ],
+          [
+            "← →",
+            "Move between images."
+          ],
+          [
+            "I",
+            "Show or hide image details."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3inlineedit": {
       "id": "j3inlineedit",
@@ -1712,7 +2313,20 @@
         "j3textarea",
         "j3numberfield"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter",
+            "Commit the current value when it passes validation."
+          ],
+          [
+            "Escape",
+            "Discard the edit and restore trigger focus."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3jsonviewer": {
       "id": "j3jsonviewer",
@@ -1738,7 +2352,11 @@
         "j3logviewer",
         "j3diagnostics"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3kbd": {
       "id": "j3kbd",
@@ -1764,7 +2382,11 @@
         "j3prose",
         "j3match"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3latency": {
       "id": "j3latency",
@@ -1784,7 +2406,11 @@
         "j3gauge",
         "j3uptimebar"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3ledger": {
       "id": "j3ledger",
@@ -1808,7 +2434,16 @@
         "j3allocationsplit",
         "j3cashflow"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter Space",
+            "Inspect the focused movement."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3lightbox": {
       "id": "j3lightbox",
@@ -1834,7 +2469,20 @@
         "j3imageviewer",
         "j3sheetviewer"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Tab",
+            "Stay inside the overlay. Shift reverses the order."
+          ],
+          [
+            "Escape",
+            "Dismiss and restore the trigger."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3link": {
       "id": "j3link",
@@ -1861,7 +2509,11 @@
       "related": [
         "components"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3list": {
       "id": "j3list",
@@ -1888,7 +2540,20 @@
         "j3activityrow",
         "j3virtuallist"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "↑ ↓",
+            "Move an item using its reorder handle."
+          ],
+          [
+            "Escape",
+            "Cancel a drag."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3listrow": {
       "id": "j3listrow",
@@ -1909,7 +2574,11 @@
         "j3activityrow",
         "j3virtuallist"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3loadingindicator": {
       "id": "j3loadingindicator",
@@ -1936,7 +2605,11 @@
         "j3routeprogress",
         "j3skeleton"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3logviewer": {
       "id": "j3logviewer",
@@ -1962,7 +2635,11 @@
         "j3jsonviewer",
         "j3diagnostics"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3match": {
       "id": "j3match",
@@ -1985,7 +2662,13 @@
         "j3datatable",
         "j3tree"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": [
+          "Screen readers hear the plain text once. The highlighted words stay in reading order and add no tab stops."
+        ]
+      }
     },
     "j3menu": {
       "id": "j3menu",
@@ -2009,7 +2692,24 @@
       "related": [
         "j3commandpalette"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "↓ ↑",
+            "Move through enabled options."
+          ],
+          [
+            "Enter",
+            "Select the current option."
+          ],
+          [
+            "Escape",
+            "Close and return to the trigger."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3messagebubble": {
       "id": "j3messagebubble",
@@ -2038,7 +2738,11 @@
         "j3messagelist",
         "j3composer"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3messagelist": {
       "id": "j3messagelist",
@@ -2064,7 +2768,11 @@
         "j3messagebubble",
         "j3composer"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3milestonetrack": {
       "id": "j3milestonetrack",
@@ -2085,7 +2793,24 @@
       "related": [
         "j3gantt"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Inspect the previous or next observation."
+          ],
+          [
+            "Home End",
+            "Jump to the first or last observation."
+          ],
+          [
+            "Enter Space",
+            "Select the observation or activate the table toggle."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3money": {
       "id": "j3money",
@@ -2113,7 +2838,13 @@
         "j3balancehero",
         "j3amountfield"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": [
+          "Screen readers announce the direction, full amount and currency. Hidden amounts are announced as masked."
+        ]
+      }
     },
     "j3multiselect": {
       "id": "j3multiselect",
@@ -2140,7 +2871,24 @@
         "j3radiogroup",
         "j3switch"
       ],
-      "change": "Added listbox type-ahead. Type a prefix to move focus without choosing. With search, printable keys edit the filter. Space on a row toggles it."
+      "change": "Added listbox type-ahead. Type a prefix to move focus without choosing. With search, printable keys edit the filter. Space on a row toggles it.",
+      "a11y": {
+        "keys": [
+          [
+            "↓ ↑",
+            "Move through enabled options."
+          ],
+          [
+            "Enter",
+            "Select the current option."
+          ],
+          [
+            "Escape",
+            "Close and return to the trigger."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3nodechip": {
       "id": "j3nodechip",
@@ -2160,7 +2908,11 @@
         "j3funnel",
         "j3graph"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3numberfield": {
       "id": "j3numberfield",
@@ -2186,7 +2938,20 @@
         "j3textfield",
         "forms"
       ],
-      "change": "Side buttons replace stacked browser arrows. The input takes its width from the bounds. Hold a button for 400 ms to repeat every 80 ms."
+      "change": "Side buttons replace stacked browser arrows. The input takes its width from the bounds. Hold a button for 400 ms to repeat every 80 ms.",
+      "a11y": {
+        "keys": [
+          [
+            "↑ ↓",
+            "Adjust one step."
+          ],
+          [
+            "Home End",
+            "Jump to the first or last allowed step."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3page": {
       "id": "j3page",
@@ -2207,7 +2972,11 @@
         "j3pageheader",
         "j3panel"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3pageactions": {
       "id": "j3pageactions",
@@ -2229,7 +2998,11 @@
         "j3apitable",
         "j3dosanddonts"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3pageheader": {
       "id": "j3pageheader",
@@ -2250,7 +3023,11 @@
         "j3page",
         "j3panel"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3pager": {
       "id": "j3pager",
@@ -2272,7 +3049,11 @@
         "j3docsoutline",
         "j3docssearch"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3pagination": {
       "id": "j3pagination",
@@ -2298,7 +3079,11 @@
         "j3breadcrumbs",
         "j3toolbar"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3panel": {
       "id": "j3panel",
@@ -2319,7 +3104,11 @@
         "j3page",
         "j3pageheader"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3platformmark": {
       "id": "j3platformmark",
@@ -2338,7 +3127,11 @@
       "related": [
         "j3icon"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3pnlcalendar": {
       "id": "j3pnlcalendar",
@@ -2359,7 +3152,16 @@
       "related": [
         "j3budget"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter Space",
+            "Activate the focused control."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3popover": {
       "id": "j3popover",
@@ -2384,7 +3186,11 @@
         "j3tooltip",
         "j3hovercard"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3pricechart": {
       "id": "j3pricechart",
@@ -2409,7 +3215,22 @@
         "j3fxconverter",
         "j3assetrow"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Inspect the previous or next price."
+          ],
+          [
+            "Home End",
+            "Jump to the first or last price."
+          ]
+        ],
+        "notes": [
+          "The chart label includes the price and currency. The current value also appears above the plot."
+        ]
+      }
     },
     "j3progress": {
       "id": "j3progress",
@@ -2436,7 +3257,11 @@
         "j3loadingindicator",
         "j3skeleton"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3prose": {
       "id": "j3prose",
@@ -2462,7 +3287,11 @@
         "j3kbd",
         "j3match"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3provider": {
       "id": "j3provider",
@@ -2493,7 +3322,11 @@
         "j3pageheader",
         "j3panel"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3quickactions": {
       "id": "j3quickactions",
@@ -2515,7 +3348,20 @@
         "j3currencycoin",
         "j3balancehero"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Tab",
+            "Move to the next available action."
+          ],
+          [
+            "Enter Space",
+            "Run the focused action."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3radiogroup": {
       "id": "j3radiogroup",
@@ -2542,7 +3388,20 @@
         "j3switch",
         "j3segmented"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "↑ ↓ ← →",
+            "Move to the next enabled option and select it."
+          ],
+          [
+            "Tab",
+            "Enter or leave the group as one stop."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3range": {
       "id": "j3range",
@@ -2569,7 +3428,24 @@
         "j3timepicker",
         "j3colorfield"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Adjust the focused handle one step."
+          ],
+          [
+            "PageUp PageDown",
+            "Adjust ten steps."
+          ],
+          [
+            "Home End",
+            "Move within the current bounds."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3rangeslider": {
       "id": "j3rangeslider",
@@ -2594,7 +3470,24 @@
         "j3timepicker",
         "j3colorfield"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Adjust the focused handle one step."
+          ],
+          [
+            "PageUp PageDown",
+            "Adjust ten steps."
+          ],
+          [
+            "Home End",
+            "Move within the current bounds."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3reconcile": {
       "id": "j3reconcile",
@@ -2620,7 +3513,16 @@
         "j3allocationsplit",
         "j3cashflow"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter Space",
+            "Activate the focused control."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3relativetime": {
       "id": "j3relativetime",
@@ -2646,7 +3548,11 @@
         "j3prose",
         "j3kbd"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3remoteframe": {
       "id": "j3remoteframe",
@@ -2669,7 +3575,11 @@
       "related": [
         "j3barcodelabel"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3routeprogress": {
       "id": "j3routeprogress",
@@ -2696,7 +3606,11 @@
         "j3loadingindicator",
         "j3skeleton"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3scrollarea": {
       "id": "j3scrollarea",
@@ -2717,7 +3631,11 @@
         "j3page",
         "j3pageheader"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3searchfield": {
       "id": "j3searchfield",
@@ -2745,7 +3663,11 @@
         "j3textarea",
         "j3numberfield"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3segmented": {
       "id": "j3segmented",
@@ -2772,7 +3694,20 @@
         "j3radiogroup",
         "j3switch"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Move selection and focus together."
+          ],
+          [
+            "Home End",
+            "Choose the first or last enabled option."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3select": {
       "id": "j3select",
@@ -2799,7 +3734,24 @@
         "j3radiogroup",
         "j3switch"
       ],
-      "change": "Added listbox type-ahead so keyboard users can move to an option by typing its prefix without selecting it. In searchable lists, printable keys edit the filter."
+      "change": "Added listbox type-ahead so keyboard users can move to an option by typing its prefix without selecting it. In searchable lists, printable keys edit the filter.",
+      "a11y": {
+        "keys": [
+          [
+            "↓ ↑",
+            "Move through enabled options."
+          ],
+          [
+            "Enter",
+            "Select the current option."
+          ],
+          [
+            "Escape",
+            "Close and return to the trigger."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3settingspanel": {
       "id": "j3settingspanel",
@@ -2823,7 +3775,11 @@
       "related": [
         "components"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3sheetviewer": {
       "id": "j3sheetviewer",
@@ -2846,7 +3802,48 @@
         "j3imageviewer",
         "j3lightbox"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "?",
+            "Show the keyboard shortcuts."
+          ],
+          [
+            "F",
+            "Toggle full screen."
+          ],
+          [
+            "Esc",
+            "Close the shortcuts or leave full screen."
+          ],
+          [
+            "← → ↑ ↓",
+            "Move the selected cell."
+          ],
+          [
+            "Shift →",
+            "Extend the range. Hold Control or Command while selecting to add a range."
+          ],
+          [
+            "Ctrl A",
+            "Select the full sheet."
+          ],
+          [
+            "Tab Enter",
+            "Move across or down. Shift reverses direction."
+          ],
+          [
+            "Home End",
+            "Move to the first or last column. Control or Command with an arrow jumps to the edge."
+          ],
+          [
+            "Ctrl C",
+            "Copy the selection as tab-separated values."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3shortcutsdialog": {
       "id": "j3shortcutsdialog",
@@ -2872,7 +3869,20 @@
         "j3confirmdialog",
         "j3drawer"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Tab",
+            "Stay inside the overlay. Shift reverses the order."
+          ],
+          [
+            "Escape",
+            "Dismiss and restore the trigger."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3sidebarnav": {
       "id": "j3sidebarnav",
@@ -2899,7 +3909,24 @@
         "j3workspaceswitcher",
         "j3skiplink"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter Space",
+            "Toggle a group or select a button. Enter follows a link."
+          ],
+          [
+            "Tab",
+            "Move through visible controls."
+          ],
+          [
+            "Escape",
+            "Collapse the nearest group and return focus to its button."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3skeleton": {
       "id": "j3skeleton",
@@ -2925,7 +3952,11 @@
         "j3routeprogress",
         "j3loadingindicator"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3skiplink": {
       "id": "j3skiplink",
@@ -2955,7 +3986,11 @@
         "j3workspaceswitcher",
         "j3sidebarnav"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3sparkline": {
       "id": "j3sparkline",
@@ -2978,7 +4013,11 @@
       "related": [
         "j3chart"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3splitbutton": {
       "id": "j3splitbutton",
@@ -3006,7 +4045,11 @@
         "j3iconbutton",
         "j3togglebutton"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3splitter": {
       "id": "j3splitter",
@@ -3032,7 +4075,20 @@
         "j3page",
         "j3pageheader"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Move the divider two percentage points."
+          ],
+          [
+            "Home End",
+            "Use the minimum or maximum split."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3stack": {
       "id": "j3stack",
@@ -3052,7 +4108,11 @@
         "j3cluster",
         "j3grid"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3stackbar": {
       "id": "j3stackbar",
@@ -3076,7 +4136,11 @@
       "related": [
         "j3heatmap"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3stat": {
       "id": "j3stat",
@@ -3101,7 +4165,11 @@
       "related": [
         "j3statlist"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3statlist": {
       "id": "j3statlist",
@@ -3122,7 +4190,13 @@
       "related": [
         "j3stat"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": [
+          "Each figure follows its label in reading order."
+        ]
+      }
     },
     "j3status": {
       "id": "j3status",
@@ -3149,7 +4223,11 @@
         "j3chip",
         "j3avatar"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3switch": {
       "id": "j3switch",
@@ -3177,7 +4255,16 @@
         "j3radiogroup",
         "j3segmented"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Space",
+            "Toggle the setting. An unavailable switch is skipped."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3table": {
       "id": "j3table",
@@ -3201,7 +4288,11 @@
         "j3datatable",
         "j3filterbar"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3tabs": {
       "id": "j3tabs",
@@ -3227,7 +4318,20 @@
         "j3pagination",
         "j3toolbar"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Move selection and focus together."
+          ],
+          [
+            "Home End",
+            "Choose the first or last enabled option."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3taginput": {
       "id": "j3taginput",
@@ -3254,7 +4358,20 @@
         "j3textarea",
         "j3numberfield"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter ,",
+            "Add a unique label."
+          ],
+          [
+            "Backspace",
+            "Remove the last chip if the input is empty."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3terminal": {
       "id": "j3terminal",
@@ -3281,7 +4398,11 @@
         "j3jsonviewer",
         "j3diagnostics"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3text": {
       "id": "j3text",
@@ -3302,7 +4423,11 @@
         "j3kbd",
         "j3match"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3textarea": {
       "id": "j3textarea",
@@ -3331,7 +4456,11 @@
         "j3numberfield",
         "j3searchfield"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3textfield": {
       "id": "j3textfield",
@@ -3361,7 +4490,20 @@
         "j3numberfield",
         "forms"
       ],
-      "change": "Use one labelled input. Pass external validation through error."
+      "change": "Use one labelled input. Pass external validation through error.",
+      "a11y": {
+        "keys": [
+          [
+            "Tab",
+            "Focus the input, then its clear action when present."
+          ],
+          [
+            "Escape",
+            "Leave the draft intact. An enclosing dialog can still close."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3textviewer": {
       "id": "j3textviewer",
@@ -3385,7 +4527,24 @@
         "j3imageviewer",
         "j3lightbox"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "?",
+            "Show the keyboard shortcuts."
+          ],
+          [
+            "F",
+            "Toggle full screen."
+          ],
+          [
+            "Esc",
+            "Close the shortcuts or leave full screen."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3thumbnail": {
       "id": "j3thumbnail",
@@ -3412,7 +4571,11 @@
         "j3documentgallery",
         "j3documentcard"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3timeline": {
       "id": "j3timeline",
@@ -3439,7 +4602,11 @@
         "j3listrow",
         "j3activityrow"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3timepicker": {
       "id": "j3timepicker",
@@ -3466,7 +4633,24 @@
         "j3colorfield",
         "j3range"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "↑ ↓",
+            "Move between available times."
+          ],
+          [
+            "Enter",
+            "Choose a time."
+          ],
+          [
+            "Escape",
+            "Close the list."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3timerange": {
       "id": "j3timerange",
@@ -3489,7 +4673,20 @@
         "j3fxconverter",
         "j3assetrow"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Move selection and focus together."
+          ],
+          [
+            "Home End",
+            "Choose the first or last enabled option."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3toast": {
       "id": "j3toast",
@@ -3515,7 +4712,11 @@
         "j3alert",
         "j3banner"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3togglebutton": {
       "id": "j3togglebutton",
@@ -3536,7 +4737,11 @@
         "j3iconbutton",
         "j3splitbutton"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3toolbar": {
       "id": "j3toolbar",
@@ -3562,7 +4767,11 @@
         "j3breadcrumbs",
         "j3pagination"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3tooltip": {
       "id": "j3tooltip",
@@ -3587,7 +4796,11 @@
         "j3popover",
         "j3hovercard"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3tree": {
       "id": "j3tree",
@@ -3614,7 +4827,24 @@
         "j3breadcrumbs",
         "j3pagination"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "↓ ↑",
+            "Move through visible rows."
+          ],
+          [
+            "→ ←",
+            "Expand a folder, enter it or return to the parent."
+          ],
+          [
+            "Home End",
+            "Move to the first or last visible row."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3uptimebar": {
       "id": "j3uptimebar",
@@ -3636,7 +4866,24 @@
         "j3gauge",
         "j3latency"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Inspect the previous or next observation."
+          ],
+          [
+            "Home End",
+            "Jump to the first or last observation."
+          ],
+          [
+            "Enter Space",
+            "Select the observation or activate the table toggle."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3versionswitch": {
       "id": "j3versionswitch",
@@ -3657,7 +4904,24 @@
         "j3docsoutline",
         "j3docssearch"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "↓ ↑",
+            "Move through enabled options."
+          ],
+          [
+            "Enter",
+            "Select the current option."
+          ],
+          [
+            "Escape",
+            "Close and return to the trigger."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3virtuallist": {
       "id": "j3virtuallist",
@@ -3683,7 +4947,11 @@
         "j3listrow",
         "j3activityrow"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3waitstate": {
       "id": "j3waitstate",
@@ -3703,7 +4971,11 @@
         "j3emptystate",
         "j3errorstate"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3watchlist": {
       "id": "j3watchlist",
@@ -3727,7 +4999,20 @@
         "j3fxconverter",
         "j3assetrow"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Choose a market tab."
+          ],
+          [
+            "Enter Space",
+            "Inspect a tracked asset."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3wizard": {
       "id": "j3wizard",
@@ -3753,7 +5038,11 @@
         "j3field",
         "j3fieldset"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3workspaceswitcher": {
       "id": "j3workspaceswitcher",
@@ -3774,14 +5063,31 @@
         "j3sidebarnav",
         "j3skiplink"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "↓ ↑",
+            "Move through enabled options."
+          ],
+          [
+            "Enter",
+            "Select the current option."
+          ],
+          [
+            "Escape",
+            "Close and return to the trigger."
+          ]
+        ],
+        "notes": []
+      }
     }
   },
   "pages": {
     "app-chatgpt": {
       "id": "app-chatgpt",
       "title": "ChatGPT",
-      "description": "ChatGPT desktop Appearance dark-theme presets imported via Settings > Appearance preset strings or manual values.",
+      "description": "ChatGPT desktop dark theme presets, imported through Settings > Appearance or entered by hand.",
       "sections": [
         {
           "id": "overview",
@@ -3991,7 +5297,7 @@
     "app-orca": {
       "id": "app-orca",
       "title": "Orca",
-      "description": "Orca app, editor and terminal theme.",
+      "description": "Orca app, editor and terminal theme from the canonical palette.",
       "sections": [
         {
           "id": "overview",

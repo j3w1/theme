@@ -269,6 +269,42 @@
             }
           ]
         },
+        "a11y": {
+          "type": "object",
+          "properties": {
+            "keys": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                ],
+                "items": false,
+                "minItems": 2,
+                "maxItems": 2
+              }
+            },
+            "notes": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "keys",
+            "notes"
+          ],
+          "additionalProperties": false
+        },
         "keyboard": {
           "type": "string",
           "minLength": 1
@@ -303,6 +339,7 @@
         "states",
         "related",
         "change",
+        "a11y",
         "keyboard",
         "accessibility",
         "docsUrl",

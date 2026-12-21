@@ -35,6 +35,10 @@ export const componentPageTextFieldsSchema = (zod = z) => {
     states: zod.array(text).min(1),
     related: zod.array(zod.string().regex(/^[a-z0-9-]+$/)),
     change: text.nullable(),
+    a11y: zod.object({
+      keys: zod.array(zod.tuple([text, text])),
+      notes: zod.array(text),
+    }).strict(),
   };
 };
 
@@ -138,8 +142,22 @@ export function getComponentPageText(pageText, id) {
   if (!Object.hasOwn(pageText.components, key)) {
     throw new Error(`Missing page-text.json entry for component ${id}`);
   }
-  const { purpose, usage, onPhones, doAndDont, states, related, change } = pageText.components[key];
-  return { purpose, usage, onPhones, doAndDont, states, related, change };
+  const { purpose, usage, onPhones, doAndDont, states, related, change, a11y } = pageText.components[key];
+  return { purpose, usage, onPhones, doAndDont, states, related, change, a11y };
+}
+
+export const A11Y_FALLBACK_NOTE = "Interactive children keep their keyboard controls and focus indicators.";
+
+/**
+ * Format component meta description per A148: exact approved purpose line +
+ * " <Name> for Vue 3.5 in @j3w1/ui." when the combined text stays under 155 characters.
+ */
+export function formatComponentMetaDescription(purpose, name) {
+  const base = String(purpose ?? "").trim();
+  const suffix = `${name} for Vue 3.5 in @j3w1/ui.`;
+  if (!base) return suffix;
+  const combined = `${base} ${suffix}`;
+  return combined.length < 155 ? combined : base;
 }
 
 export function getDocPageText(pageText, id) {
@@ -212,7 +230,20 @@ export function renderComponentTwinText(item, { pageText, shippedIds, siteUrl } 
     ? ["## Change note", "", item.change, ""]
     : [];
 
-  return { usageLines, statesLines, relatedLines, changeLines };
+  const a11yKeys = Array.isArray(item.a11y?.keys) ? item.a11y.keys : [];
+  const a11yNotes = Array.isArray(item.a11y?.notes) ? item.a11y.notes : [];
+  const a11yLines = ["## Accessibility", ""];
+  if (a11yKeys.length) {
+    for (const [key, desc] of a11yKeys) a11yLines.push(`- \`${key}\` — ${desc}`);
+    a11yLines.push("");
+  }
+  if (a11yNotes.length) {
+    for (const note of a11yNotes) a11yLines.push(note, "");
+  } else if (!a11yKeys.length) {
+    a11yLines.push(A11Y_FALLBACK_NOTE, "");
+  }
+
+  return { usageLines, statesLines, a11yLines, relatedLines, changeLines };
 }
 
 function escapeVitePressProse(text) {
@@ -242,7 +273,7 @@ export function renderRouteMarkdown(route, { pageText, portEntries = [], shipped
 
   if (route.kind === "component") {
     const comp = getComponentPageText(pageText, route.id);
-    const { usageLines, statesLines, relatedLines, changeLines } = renderComponentTwinText(comp, {
+    const { usageLines, statesLines, a11yLines, relatedLines, changeLines } = renderComponentTwinText(comp, {
       pageText,
       shippedIds,
     });
@@ -267,8 +298,7 @@ export function renderRouteMarkdown(route, { pageText, portEntries = [], shipped
       ...statesLines.slice(2).map(escapeVitePressProse),
       "## Accessibility {#accessibility}",
       "",
-      `Follow keyboard and screen-reader rules in the \`${route.title}\` component contract.`,
-      "",
+      ...a11yLines.slice(2).map(escapeVitePressProse),
       "## API {#api}",
       "",
       `See \`exports/ui/contracts/${route.id}.json\` for the typed prop, slot, event, and method contract.`,

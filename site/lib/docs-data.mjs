@@ -9,6 +9,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import postcss from "postcss";
 import {
+  A11Y_FALLBACK_NOTE,
+  formatComponentMetaDescription,
   getComponentPageText,
   getDocPageText,
   labelForId,
@@ -445,11 +447,7 @@ export function buildImportSnippet(componentName, importPath = "@j3w1/ui") {
  * D1 exports/ui/contracts/<id>.json, and packages/ui/examples/<Name>.vue.
  */
 export function buildComponentMetaDescription(purpose, name) {
-  const base = String(purpose ?? "").trim();
-  const suffix = `${name} for Vue 3.5 in @j3w1/ui.`;
-  if (!base) return suffix;
-  const combined = `${base} ${suffix}`;
-  return combined.length < 155 ? combined : base;
+  return formatComponentMetaDescription(purpose, name);
 }
 
 export function buildComponentPageModel(route, { pageText, contract, exampleSource = "", shippedIds, siteBase }) {
@@ -512,7 +510,7 @@ export function buildComponentPageModel(route, { pageText, contract, exampleSour
     accessibility: {
       keys: a11yKeys,
       notes: a11yNotes,
-      fallback: "Interactive children keep their keyboard controls and focus indicators.",
+      fallback: A11Y_FALLBACK_NOTE,
     },
     api: {
       name: route.title,

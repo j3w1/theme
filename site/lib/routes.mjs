@@ -5,6 +5,7 @@ import manifestJson from "../../theme.json" with { type: "json" };
 import { PORTS } from "../../scripts/ci/shards.mjs";
 import { anchorFor, SITE_COMPONENT_SECTIONS } from "../../scripts/lib/anchors.mjs";
 import {
+  formatComponentMetaDescription,
   getComponentPageText,
   getDocPageText,
   loadPageText,
@@ -263,12 +264,15 @@ export async function buildDetailedRoutes(inputs = {}) {
         throw new Error(`Invalid component route id in exports/ui/components.json: ${comp.id}`);
       }
       const { group, subgroup } = parseComponentGroup(comp.group);
-      const description =
+      const rawPurpose =
         typeof comp.purpose === "string" && comp.purpose
           ? comp.purpose
           : Object.hasOwn(pageText.components, comp.id)
             ? getComponentPageText(pageText, comp.id).purpose
-            : `${comp.name} (${uiPkg.name}).`;
+            : "";
+      const description = rawPurpose
+        ? formatComponentMetaDescription(rawPurpose, comp.name)
+        : `${comp.name} (${uiPkg.name}).`;
       const entry = {
         ...makeRouteEntry({
           id: comp.id,
