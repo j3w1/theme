@@ -16,4 +16,13 @@
     border-color: var(--color-v5-structure);
     color: var(--color-v5-text);
   }
+
+  .j3-menu.j3-version-switch > .j3-menu-popup > .j3-popover-trigger > .j3-button > .j3-button-label {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .j3-menu.j3-version-switch .j3-popover-chevron {
+    margin-inline-start: auto;
+  }
 }

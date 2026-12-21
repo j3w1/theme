@@ -139,9 +139,9 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3JsonViewer: 20 * 1024, // measured 18510 B local / 18674 B hosted CI 50674392011 (18595 B baseline 50670373425; 20 KiB = 20480 B limit; composes J3CopyButton -> J3Button + J3Icon + J3ScrollArea)
   J3Diagnostics: 3 * 1024, // measured 2366 B local / 2402 B hosted CI 50674392011 (2402 B baseline 50670373425)
   J3ExampleFrame: 23 * 1024, // measured 21084 B CI from @j3w1/ui/docs (+10 % = 23193 B, next KiB; includes J3Code, J3Button, J3Icon, J3CopyButton and J3ScrollArea)
-  J3DocsSearch: 26 * 1024, // initial @j3w1/ui/docs budget (includes J3CommandPalette, J3Button, J3Kbd, J3Icon and J3ScrollArea; calibrate from hosted clean-install-proof)
-  J3VersionSwitch: 26 * 1024, // initial @j3w1/ui/docs budget (includes J3Menu -> J3Popover, J3Button, J3Icon, J3Kbd and J3ScrollArea; calibrate from hosted clean-install-proof)
-  J3PageActions: 32 * 1024, // initial @j3w1/ui/docs budget (includes J3CopyButton, J3Button, J3Icon and J3Menu overflow; calibrate from hosted clean-install-proof)
+  J3DocsSearch: 20 * 1024, // measured 18256 B hosted CI 156695998417 from @j3w1/ui/docs (+10 % = 20082 B, next KiB; includes J3CommandPalette, J3Button, J3Kbd, J3Icon and J3ScrollArea)
+  J3VersionSwitch: 23 * 1024, // measured 21140 B hosted CI 156695998417 from @j3w1/ui/docs (+10 % = 23254 B, next KiB; includes J3Menu -> J3Popover, J3Button, J3Icon, J3Kbd and J3ScrollArea)
+  J3PageActions: 25 * 1024, // measured 23071 B hosted CI 156695998417 from @j3w1/ui/docs (+10 % = 25379 B, next KiB; includes J3CopyButton, J3Button, J3Icon and J3Menu overflow)
 };
 
 // Components exported from an optional subpath instead of the main @j3w1/ui entry (e.g. docs kit).
