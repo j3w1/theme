@@ -445,6 +445,7 @@
     --color-v5-media-scrim: rgb(0 0 0 / 55%);
     --color-v5-data-rule: #241414;
     --color-v5-toggle-rest: #0d0707;
+    --color-v5-tool-frame: #1f1212;
     --color-v5-device-bezel: #5a1714;
     --color-v5-remote-scrim: rgb(0 0 0 / 78%);
     --color-v5-explorer-selected: #4a1010;
@@ -799,6 +800,7 @@
     --media-scrim: rgb(0 0 0 / 55%);
     --data-rule: var(--wine-300);
     --toggle-rest: var(--wine-100);
+    --tool-frame: #1f1212;
     --device-bezel: #5a1714;
     --remote-scrim: rgb(0 0 0 / 78%);
     --explorer-selected: #4a1010;
