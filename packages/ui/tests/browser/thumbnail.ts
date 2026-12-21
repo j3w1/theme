@@ -28,4 +28,5 @@ createApp(() => [
     h(J3Thumbnail, { id: "thumb-empty" }),
     h(J3Thumbnail, { id: "thumb-loading", state: "loading" }),
   ]),
+  h("div", { id: "narrow", style: "width: 120px" }, [h(J3Thumbnail, { id: "thumb-narrow", src: wide, alt: "Narrow receipt" })]),
 ]).use(UI).mount(target);
