@@ -39,6 +39,7 @@ test("UI API tables and catalogue regenerate together and report drift without w
     "J3Range", "J3RangeSlider",
     "J3Multiselect",
     "J3TagInput", "J3InlineEdit",
+    "J3DatePicker",
     "J3VirtualList", "J3Status", "J3Thumbnail", "J3Tooltip", "J3Popover",
     // C2 components (C2 coordinator).
     "J3Text", "J3RelativeTime",

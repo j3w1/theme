@@ -544,22 +544,24 @@ function updateEnd(value: string): void {
           @keydown="filterPointerFocus = false"
           @click="onTriggerClick(toggle)"
         >
-          <span :id="ids.val" class="j3-time-val">{{ displayValue }}</span>
-          <span class="j3-time-picker-end" aria-hidden="true">
-            <svg
-              class="j3-time-picker-chevron"
-              width="8"
-              height="5"
-              viewBox="0 0 8 5"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M.75 .75 4 4.25 7.25 .75" />
-            </svg>
+          <span class="j3-time-picker-content">
+            <span :id="ids.val" class="j3-time-val">{{ displayValue }}</span>
+            <span class="j3-time-picker-end" aria-hidden="true">
+              <svg
+                class="j3-time-picker-chevron"
+                width="8"
+                height="5"
+                viewBox="0 0 8 5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M.75 .75 4 4.25 7.25 .75" />
+              </svg>
+            </span>
           </span>
         </button>
       </template>
