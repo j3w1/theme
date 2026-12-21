@@ -15,7 +15,11 @@
     font: var(--font-weight-regular) var(--v5-type-font-panel) / calc(1.384615rem * 0.8125) var(--mono);
   }
 
-  .j3-button-group > .j3-button { border: 0; min-width: 0; white-space: nowrap; }
+  /* A106: v1.38's members keep white-space normal (the label keeps its own pre), its pressed toggles are isolated, and
+     its resting members keep the initial outline width (medium, with no outline style). The focus ring is unchanged. */
+  .j3-button-group > .j3-button { border: 0; min-width: 0; white-space: normal; }
+  .j3-button-group > .j3-button[aria-pressed] { isolation: isolate; }
+  .j3-button-group > .j3-button:not(:focus-visible) { outline-width: medium; }
   .j3-button-group > .j3-button.j3-toggle-button[aria-pressed="false"] { border-color: currentColor; }
   /* v1.38 fixes a grouped button at 22 px (the control height less the group's frame) with no vertical padding, at
      every text scale. */
@@ -23,6 +27,11 @@
     height: calc(var(--density-control-height, var(--v5-size-control-height)) - 2 * var(--v5-size-hair));
     min-height: calc(var(--density-control-height, var(--v5-size-control-height)) - 2 * var(--v5-size-hair));
     padding-block: 0;
+  }
+  /* On keyboard focus an oversized member wraps its full label inside the inset ring, so it grows past 22 px. */
+  .j3-button-group > .j3-button:not(.j3-button--icon-only):focus-visible {
+    height: auto;
+    padding-block: 3px;
   }
 
   /* A15, D-061: group labels use v1.38's 16 px line at the default root.

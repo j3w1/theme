@@ -241,6 +241,15 @@ describe("J3ButtonGroup member height (#433)", () => {
     expect(declarations).toContain("padding-block: 0");
     expect(declarations.filter(d => /^(height|min-height|padding|padding-block|padding-top|padding-bottom):/.test(d))).toHaveLength(3);
   });
+
+  it("matches v1.38's grouped member values: white-space normal, isolated pressed toggles and the initial outline width at rest (A106, A107)", () => {
+    const css = readUiStyles();
+    const rule = (selector: string) => css.match(new RegExp(`\\n  ${selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} \\{([^}]+)\\}`))?.[1]
+      ?.split(";").map(d => d.trim()).filter(Boolean);
+    expect(rule(".j3-button-group > .j3-button")).toEqual(["border: 0", "min-width: 0", "white-space: normal"]);
+    expect(rule(".j3-button-group > .j3-button[aria-pressed]")).toEqual(["isolation: isolate"]);
+    expect(rule(".j3-button-group > .j3-button:not(:focus-visible)")).toEqual(["outline-width: medium"]);
+  });
 });
 
 describe("J3Button row look (A18 B1)", () => {
