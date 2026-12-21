@@ -84,6 +84,10 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3Menu | A menu item (roving tabindex) | 1 px solid v5 focus red, 1 px inside its edge |
 | J3Panel | The content, when the panel has a height and its content scrolls (the browser makes the scroller a tab stop) | 1 px solid v5 focus red, 3 px inside its edge |
 | J3Card | The link card (href) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3Dialog | The close button (when open) | J3Button's ring |
+| J3Dialog | The body scroll area viewport, when the content scrolls (tabindex 0) | J3ScrollArea's ring |
+| J3Drawer | The close button (when open) | J3Button's ring |
+| J3Drawer | The body scroll area viewport, when the content scrolls (tabindex 0) | J3ScrollArea's ring |
 | J3Badge | A toggle badge (when pressed is set) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Badge | The remove button (when removable) | J3Button's ring |
 | J3Chip | A toggle chip (when pressed is set) | 1 px solid v5 focus red, 2 px outside its edge |
@@ -204,6 +208,12 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3Diagnostics | Each diagnostic row button | 1 px solid v5 focus red, 1 px inside its edge |
 | J3ExampleFrame | The Show code / Hide code toggle button | J3Button's ring |
 | J3ExampleFrame | The Open in Playground link (when playground is set) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3DocsSearch | The Search trigger button (opens J3CommandPalette) | J3Button's ring |
+| J3VersionSwitch | The version switch trigger button (opens J3Menu) | J3Button's ring |
+| J3PageActions | The Copy page as Markdown button | J3Button's ring |
+| J3PageActions | The View as Markdown / View page toggle button | J3Button's ring |
+| J3PageActions | The Edit on GitHub link (when editHref is set) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3PageActions | The Open in Playground link (when playground is set) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3MessageBubble | A reply quote button | 1 px solid v5 focus red, 3 px inside its edge |
 | J3MessageBubble | A media grid photo button | 1 px solid v5 focus red, 2 px inside its edge |
 | J3MessageBubble | A validated link card anchor | 1 px solid v5 focus red, 2 px outside its edge |
