@@ -4,12 +4,41 @@ import path from "node:path";
 import { mount, enableAutoUnmount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
 import { createSSRApp, h, nextTick, ref } from "vue";
-import { afterEach, expect, it, vi } from "vitest";
-import { J3Provider, J3SplitButton } from "../src/index";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { J3Provider, J3SplitButton, type J3SplitButtonOption } from "../src/index";
 import paths from "../src/icons/paths.json";
 import { readUiStyles } from "./helpers/styles";
 
 enableAutoUnmount(afterEach);
+
+const rect = (top: number, left: number, height = 24, width = 80) => ({
+  top, left, height, width, bottom: top + height, right: left + width,
+});
+let openPopovers: Set<Element>;
+
+beforeEach(() => {
+  openPopovers = new Set();
+  vi.spyOn(HTMLElement.prototype, "matches").mockImplementation(function (this: HTMLElement, selector: string) {
+    if (selector === ":popover-open") return openPopovers.has(this);
+    return Element.prototype.matches.call(this, selector);
+  });
+  Object.assign(HTMLElement.prototype, {
+    showPopover(this: HTMLElement) { openPopovers.add(this); },
+    hidePopover(this: HTMLElement) { openPopovers.delete(this); },
+  });
+  vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
+  vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+    const r = this.classList.contains("j3-popover-panel") ? rect(0, 0, 120, 160) : rect(200, 300);
+    return { ...r, x: r.left, y: r.top, toJSON() {} } as DOMRect;
+  });
+  vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(800);
+  vi.spyOn(document.documentElement, "clientHeight", "get").mockReturnValue(600);
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
 
 it("renders both halves with accessible names, menu attributes and 8x5 chevron", () => {
   const wrapper = mount(J3SplitButton, {
@@ -120,9 +149,10 @@ it("manages uncontrolled open state on trigger click, ArrowDown, ArrowUp, Escape
 
   await trigger.trigger("keydown", { key: "ArrowDown" });
   expect(trigger.attributes("aria-expanded")).toBe("true");
+  const firstItem = wrapper.get('[role="menuitem"]');
+  expect(document.activeElement).toBe(firstItem.element);
 
-  main.element.focus();
-  await wrapper.trigger("keydown", { key: "Escape" });
+  await firstItem.trigger("keydown", { key: "Escape" });
   expect(trigger.attributes("aria-expanded")).toBe("false");
   expect(document.activeElement).toBe(trigger.element);
 
@@ -170,7 +200,7 @@ it("supports controlled v-model:open without mutating when the parent declines",
     label: "Sync now",
     open: open.value,
     "onUpdate:open": (value: boolean) => { events.push(value); },
-  }));
+  }), { attachTo: document.body });
   const [, trigger] = wrapper.findAll("button");
 
   expect(trigger.attributes("aria-expanded")).toBe("false");
@@ -242,16 +272,17 @@ it("closes on outside focusin without closing on internal focus movement and cle
 
   const wrapper = mount(J3SplitButton, {
     attachTo: document.body,
-    props: { label: "Sync now", options: ["From a date"] },
+    props: { label: "Sync now", options: ["From a date", "Full history"] },
   });
-  const [main, trigger] = wrapper.findAll("button");
+  const [, trigger] = wrapper.findAll("button");
 
   trigger.element.focus();
   await trigger.trigger("keydown", { key: "ArrowDown" });
   expect(trigger.attributes("aria-expanded")).toBe("true");
 
-  // Moving focus to the main half stays inside the split button
-  main.element.focus();
+  // Moving focus between menu items stays inside the open menu (A130: leaving J3Menu for the main half closes it)
+  const menuItems = wrapper.findAll('[role="menuitem"]');
+  (menuItems[1].element as HTMLElement).focus();
   await nextTick();
   expect(trigger.attributes("aria-expanded")).toBe("true");
 
@@ -332,4 +363,216 @@ it("uses rem text metrics and v5 roles in its stylesheet", () => {
   for (const rule of text) expect(rule).not.toMatch(/\dpx/);
   expect(tokens).toContain("--color-v5-control: #c81a1a;");
   expect(tokens).toContain("--color-v5-rose: #e99499;");
+});
+
+describe("J3SplitButton menu (part 2)", () => {
+  const richOptions: J3SplitButtonOption[] = [
+    "From a date",
+    { label: "Full history", icon: "rotate", keys: ["Shift", "R"] },
+    { title: "Export CSV", keycap: "Ctrl E" },
+    { divider: true },
+    { name: "Archive (locked)", disabled: true },
+    "-",
+    { label: "Delete history", icon: "trash", danger: true, value: "delete" },
+  ];
+
+  it("opens J3Menu on click, ArrowDown and ArrowUp, sets aria-controls, and maps all option shapes", async () => {
+    const wrapper = mount(J3SplitButton, {
+      attachTo: document.body,
+      props: { label: "Sync now", options: richOptions },
+    });
+    const trigger = wrapper.get("button.j3-split-button-trigger");
+
+    expect(trigger.attributes("aria-haspopup")).toBe("menu");
+    expect(trigger.attributes("aria-expanded")).toBe("false");
+    expect(trigger.attributes("aria-controls")).toBeUndefined();
+    expect(wrapper.find('[role="menu"]').exists()).toBe(false);
+
+    // Click opens menu and links aria-controls
+    await trigger.trigger("click");
+    await nextTick();
+    const menu = wrapper.get('[role="menu"]');
+    expect(trigger.attributes("aria-expanded")).toBe("true");
+    expect(trigger.attributes("aria-controls")).toBe(menu.attributes("id"));
+
+    const items = menu.findAll('[role="menuitem"]');
+    expect(items).toHaveLength(5);
+    expect(menu.findAll('[role="separator"]')).toHaveLength(2);
+    expect(items[0].text()).toBe("From a date");
+    expect(items[1].find(".j3-menu-icon [data-j3-cmp='J3Icon']").exists()).toBe(true);
+    expect(items[1].findAll(".j3-menu-keys .j3-kbd").map(k => k.text())).toEqual(["Shift", "R"]);
+    expect(items[2].find(".j3-menu-label").text()).toBe("Export CSV");
+    expect(items[2].findAll(".j3-menu-keys .j3-kbd").map(k => k.text())).toEqual(["Ctrl", "E"]);
+    expect(items[3].attributes("disabled")).toBe("");
+    expect(items[3].attributes("aria-disabled")).toBe("true");
+    expect(items[4].classes()).toContain("j3-menu-item--danger");
+    expect(items[4].find(".j3-menu-icon [data-j3-cmp='J3Icon']").exists()).toBe(true);
+
+    // Close by clicking trigger again
+    await trigger.trigger("click");
+    await nextTick();
+    expect(wrapper.find('[role="menu"]').exists()).toBe(false);
+    expect(trigger.attributes("aria-controls")).toBeUndefined();
+
+    // ArrowDown focuses first enabled item
+    await trigger.trigger("keydown", { key: "ArrowDown" });
+    await nextTick();
+    const downItems = wrapper.findAll('[role="menuitem"]');
+    expect(downItems[0].attributes("tabindex")).toBe("0");
+    expect(document.activeElement).toBe(downItems[0].element);
+
+    // Escape closes and returns focus to trigger
+    await downItems[0].trigger("keydown", { key: "Escape" });
+    await nextTick();
+    expect(wrapper.find('[role="menu"]').exists()).toBe(false);
+    expect(document.activeElement).toBe(trigger.element);
+
+    // ArrowUp focuses last enabled item
+    await trigger.trigger("keydown", { key: "ArrowUp" });
+    await nextTick();
+    const upItems = wrapper.findAll('[role="menuitem"]');
+    expect(upItems[4].attributes("tabindex")).toBe("0");
+    expect(document.activeElement).toBe(upItems[4].element);
+  });
+
+  it("emits select with the original option, ignores disabled options, closes the menu and returns focus to the trigger", async () => {
+    const objectOption = richOptions[6];
+    const wrapper = mount(J3SplitButton, {
+      attachTo: document.body,
+      props: { label: "Sync now", options: richOptions },
+    });
+    const trigger = wrapper.get("button.j3-split-button-trigger");
+
+    await trigger.trigger("click");
+    await nextTick();
+    const items = wrapper.findAll('[role="menuitem"]');
+
+    // Disabled option does not emit select or close
+    await items[3].trigger("click");
+    await nextTick();
+    expect(wrapper.emitted("select")).toBeUndefined();
+    expect(wrapper.find('[role="menu"]').exists()).toBe(true);
+
+    // String option emits original string, closes menu, returns focus to trigger
+    await items[0].trigger("click");
+    await nextTick();
+    expect(wrapper.emitted("select")?.[0]).toEqual(["From a date"]);
+    expect(wrapper.emitted("update:open")?.at(-1)).toEqual([false]);
+    expect(wrapper.find('[role="menu"]').exists()).toBe(false);
+    expect(document.activeElement).toBe(trigger.element);
+
+    // Object option emits exact original object reference
+    await trigger.trigger("click");
+    await nextTick();
+    await wrapper.findAll('[role="menuitem"]')[4].trigger("click");
+    await nextTick();
+    expect(wrapper.emitted("select")?.[1]?.[0]).toBe(objectOption);
+    expect(wrapper.find('[role="menu"]').exists()).toBe(false);
+    expect(document.activeElement).toBe(trigger.element);
+  });
+
+  it("closes the menu on outside press, disabled, loading, and supports controlled v-model:open with the real menu", async () => {
+    const open = ref(false);
+    const wrapper = mount(() => h(J3SplitButton, {
+      label: "Sync now",
+      options: richOptions,
+      open: open.value,
+      "onUpdate:open": (value: boolean) => { open.value = value; },
+    }), { attachTo: document.body });
+    const trigger = wrapper.get("button.j3-split-button-trigger");
+
+    expect(wrapper.find('[role="menu"]').exists()).toBe(false);
+    open.value = true;
+    await nextTick();
+    expect(wrapper.find('[role="menu"]').exists()).toBe(true);
+    expect(trigger.attributes("aria-controls")).toBe(wrapper.get('[role="menu"]').attributes("id"));
+
+    // Outside press closes controlled menu via update:open
+    document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+    await nextTick();
+    expect(open.value).toBe(false);
+    expect(wrapper.find('[role="menu"]').exists()).toBe(false);
+
+    // A130: moving focus from the open menu to the main half closes the menu
+    open.value = true;
+    await nextTick();
+    expect(wrapper.find('[role="menu"]').exists()).toBe(true);
+    (wrapper.get("button.j3-split-button-main").element as HTMLButtonElement).focus();
+    await nextTick();
+    expect(open.value).toBe(false);
+    expect(wrapper.find('[role="menu"]').exists()).toBe(false);
+
+    // Disabled and loading keep the menu closed
+    const disabledWrapper = mount(J3SplitButton, {
+      attachTo: document.body,
+      props: { label: "Sync now", options: richOptions, disabled: true },
+    });
+    await disabledWrapper.get("button.j3-split-button-trigger").trigger("click");
+    expect(disabledWrapper.find('[role="menu"]').exists()).toBe(false);
+
+    const loadingWrapper = mount(J3SplitButton, {
+      attachTo: document.body,
+      props: { label: "Sync now", options: richOptions, loading: true },
+    });
+    await loadingWrapper.get("button.j3-split-button-trigger").trigger("click");
+    expect(loadingWrapper.find('[role="menu"]').exists()).toBe(false);
+  });
+
+  it("hydrates SSR output with menu options (closed and open) without mismatch and activates interactively", async () => {
+    const selected: J3SplitButtonOption[] = [];
+    const component = () => h("section", [
+      h(J3SplitButton, {
+        label: "Sync now",
+        options: richOptions,
+        onSelect: (opt: J3SplitButtonOption) => { selected.push(opt); },
+      }),
+      h(J3SplitButton, {
+        label: "Study",
+        variant: "outline",
+        open: true,
+        options: ["Study new", { divider: true }, { label: "Re-study", keycap: "R" }],
+      }),
+    ]);
+    const host = document.body.appendChild(document.createElement("div"));
+    const html = await renderToString(createSSRApp(component));
+    expect(html).toContain('role="menu"');
+    expect(html).toContain('role="menuitem"');
+    expect(html).toContain('role="separator"');
+    host.innerHTML = html;
+
+    const warn = vi.spyOn(console, "warn");
+    const error = vi.spyOn(console, "error");
+    const app = createSSRApp(component);
+    app.mount(host);
+    await nextTick();
+    expect(warn).not.toHaveBeenCalled();
+    expect(error).not.toHaveBeenCalled();
+
+    // Open the first split button after hydration and choose an option
+    const firstTrigger = host.querySelectorAll<HTMLButtonElement>("button.j3-split-button-trigger")[0];
+    firstTrigger.click();
+    await nextTick();
+    const firstMenu = host.querySelector<HTMLElement>(`#${CSS.escape(firstTrigger.getAttribute("aria-controls") ?? "")}`);
+    expect(firstMenu).not.toBeNull();
+    firstMenu!.querySelector<HTMLButtonElement>('[role="menuitem"]')!.click();
+    await nextTick();
+    expect(selected).toEqual(["From a date"]);
+
+    app.unmount();
+    host.remove();
+  });
+
+  it("verifies A121 R5 cascade tokens for the menu-open frame and J3Menu surface", () => {
+    const here = path.dirname(fileURLToPath(import.meta.url));
+    const css = readUiStyles();
+    const tokens = readFileSync(path.resolve(here, "../../../exports/tokens.css"), "utf8");
+    expect(css).toContain(".j3-split-button--open:not(.j3-split-button--disabled)");
+    expect(css).toContain(".j3-split-button > .j3-split-button-menu");
+    expect(css).toContain(".j3-menu .j3-menu-item");
+    expect(tokens).toContain("--color-v5-control: #c81a1a;");
+    expect(tokens).toContain("--color-v5-hover: #0d0707;");
+    expect(tokens).toContain("--color-v5-selected: #140808;");
+    expect(tokens).toContain("--color-v5-danger: #f07178;");
+    expect(tokens).toContain("--color-v5-line: #482b2b;");
+  });
 });

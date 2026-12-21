@@ -1,11 +1,15 @@
 <script setup lang="ts">
-import { computed, ref, useSlots, useTemplateRef, watch } from "vue";
+import { computed, provide, ref, useSlots, useTemplateRef, watch } from "vue";
 import J3Button from "./J3Button.vue";
+import J3Menu from "./J3Menu.vue";
 import { useJ3Config, useSelectable } from "../config";
+import { popupPlacementAnchorKey } from "../primitives/popup";
 import type { J3ButtonVariant } from "../metadata/button";
+import type { J3MenuEntry, J3MenuItem } from "../metadata/menu";
 import {
   splitButtonDefaults,
   type J3SplitButtonEvents,
+  type J3SplitButtonOption,
   type J3SplitButtonProps,
   type J3SplitButtonSlots,
 } from "../metadata/split-button";
@@ -19,6 +23,9 @@ export type {
   J3SplitButtonVariant,
 } from "../metadata/split-button";
 
+const OPTION_SOURCE = Symbol("j3-split-option");
+type MappedMenuItem = J3MenuItem & { [OPTION_SOURCE]: J3SplitButtonOption };
+
 const props = withDefaults(defineProps<J3SplitButtonProps>(), splitButtonDefaults);
 const emit = defineEmits<J3SplitButtonEvents>();
 defineSlots<J3SplitButtonSlots>();
@@ -27,7 +34,9 @@ const slots = useSlots();
 const config = useJ3Config();
 const selectable = useSelectable("chrome", () => props.selectable);
 const root = useTemplateRef<HTMLElement>("root");
-const trigger = useTemplateRef<InstanceType<typeof J3Button>>("trigger");
+// Internal hook (A130): anchor J3Menu's desktop panel to the framed split-button root (join, left edge, at least root width)
+// while keeping focus return on the menu trigger button.
+provide(popupPlacementAnchorKey, () => root.value);
 
 const internalOpen = ref(false);
 const triggerDisabled = computed(() => Boolean(props.disabled || props.loading));
@@ -37,6 +46,37 @@ const resolvedIcon = computed(() => props.icon || (props.iconOnly && !slots.icon
 const mainAriaLabel = computed(() => props.label || "Run action");
 
 const rootDataAttrs = computed<Record<string, string>>(() => ({ "data-variant": props.variant }));
+
+function toMenuEntry(option: J3SplitButtonOption): J3MenuEntry {
+  if (option === "-") return { divider: true };
+  if (typeof option === "string") {
+    const item: MappedMenuItem = { label: option, value: option, [OPTION_SOURCE]: option };
+    return item;
+  }
+  if (option.divider === true) return { divider: true };
+  const label = option.label
+    ?? option.title
+    ?? option.name
+    ?? (option.value !== undefined ? String(option.value)
+      : option.id !== undefined ? String(option.id)
+        : option.key !== undefined ? String(option.key)
+          : "");
+  const value = option.value ?? option.id ?? option.key ?? label;
+  const rawKeys = option.keys ?? (option.keycap ? option.keycap.trim().split(/\s+/).filter(Boolean) : undefined);
+  const keys = rawKeys && rawKeys.length > 0 ? rawKeys : undefined;
+  const item: MappedMenuItem = {
+    label,
+    value,
+    disabled: option.disabled,
+    danger: option.danger,
+    icon: option.icon,
+    keys,
+    [OPTION_SOURCE]: option,
+  };
+  return item;
+}
+
+const menuItems = computed<J3MenuEntry[]>(() => (props.options ?? []).map(toMenuEntry));
 
 function setOpen(next: boolean): void {
   if (triggerDisabled.value && next) return;
@@ -56,55 +96,15 @@ watch(
   { immediate: true },
 );
 
-watch(
-  [isOpen, root],
-  ([open, host], _, onCleanup) => {
-    if (!open || !host) return;
-    const doc = host.ownerDocument;
-    const onOutside = (event: Event) => {
-      const path = typeof event.composedPath === "function" ? event.composedPath() : [];
-      const inside = path.length > 0
-        ? path.includes(host)
-        : event.target instanceof Node && host.contains(event.target);
-      if (!inside) setOpen(false);
-    };
-    doc.addEventListener("pointerdown", onOutside, true);
-    doc.addEventListener("focusin", onOutside, true);
-    onCleanup(() => {
-      doc.removeEventListener("pointerdown", onOutside, true);
-      doc.removeEventListener("focusin", onOutside, true);
-    });
-  },
-  { immediate: true, flush: "post" },
-);
-
 function onMainClick(event: MouseEvent): void {
   if (props.disabled || props.loading) return;
   if (isOpen.value) setOpen(false);
   emit("click", event);
 }
 
-function onTriggerClick(): void {
-  if (triggerDisabled.value) return;
-  setOpen(!isOpen.value);
-}
-
-function onKeydown(event: KeyboardEvent): void {
-  if (event.key === "Escape" && isOpen.value) {
-    event.preventDefault();
-    event.stopPropagation();
-    setOpen(false);
-    trigger.value?.focus();
-    return;
-  }
-  if ((event.key === "ArrowDown" || event.key === "ArrowUp") && !triggerDisabled.value) {
-    const triggerEl = trigger.value?.$el as HTMLElement | null | undefined;
-    const target = event.target as Node | null;
-    if (triggerEl && target && triggerEl.contains(target)) {
-      event.preventDefault();
-      setOpen(true);
-    }
-  }
+function onMenuSelect(item: J3MenuItem): void {
+  const source = (item as Partial<MappedMenuItem>)[OPTION_SOURCE];
+  emit("select", source !== undefined ? source : item.label);
 }
 </script>
 
@@ -123,7 +123,6 @@ function onKeydown(event: KeyboardEvent): void {
     v-bind="rootDataAttrs"
     :data-j3-selectable="String(selectable)"
     :data-j3-motion="config.motion === 'reduce' ? 'reduce' : undefined"
-    @keydown="onKeydown"
   >
     <J3Button
       class="j3-split-button-main"
@@ -138,33 +137,46 @@ function onKeydown(event: KeyboardEvent): void {
       <template v-if="$slots.icon" #icon><slot name="icon" /></template>
       <template v-if="!iconOnly" #default>{{ label }}</template>
     </J3Button>
-    <J3Button
-      ref="trigger"
-      class="j3-split-button-trigger"
-      variant="secondary"
+    <J3Menu
+      class="j3-split-button-menu"
+      label="More actions"
+      :items="menuItems"
+      :open="isOpen"
       :disabled="triggerDisabled"
       :selectable="selectable"
-      aria-label="More actions"
-      aria-haspopup="menu"
-      :aria-expanded="isOpen ? 'true' : 'false'"
-      @click="onTriggerClick"
+      @update:open="setOpen"
+      @select="onMenuSelect"
     >
-      <span class="j3-split-button-chevron-wrap" aria-hidden="true">
-        <svg
-          class="j3-split-button-chevron"
-          width="8"
-          height="5"
-          viewBox="0 0 8 5"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.5"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          focusable="false"
+      <template #default="{ toggle, open: menuOpen, controls }">
+        <J3Button
+          class="j3-split-button-trigger"
+          variant="secondary"
+          :disabled="triggerDisabled"
+          :selectable="selectable"
+          aria-label="More actions"
+          aria-haspopup="menu"
+          :aria-expanded="menuOpen ? 'true' : 'false'"
+          :aria-controls="controls"
+          @click="toggle"
         >
-          <path d="M.75 .75 4 4.25 7.25 .75" />
-        </svg>
-      </span>
-    </J3Button>
+          <span class="j3-split-button-chevron-wrap" aria-hidden="true">
+            <svg
+              class="j3-split-button-chevron"
+              width="8"
+              height="5"
+              viewBox="0 0 8 5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              focusable="false"
+            >
+              <path d="M.75 .75 4 4.25 7.25 .75" />
+            </svg>
+          </span>
+        </J3Button>
+      </template>
+    </J3Menu>
   </div>
 </template>

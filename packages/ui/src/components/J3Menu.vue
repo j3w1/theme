@@ -2,7 +2,7 @@
 import { computed, defineComponent, inject, nextTick, onMounted, onUnmounted, provide, ref, useId, useSlots, useTemplateRef, warn, watch } from "vue";
 import { selectionKey, useJ3Config, useSelectable } from "../config";
 import { embeddedScroll } from "../primitives/scroll-bar";
-import { headOf, popupAnchorKey } from "../primitives/popup";
+import { headOf, popupAnchorKey, popupPlacementAnchorKey } from "../primitives/popup";
 import { linkAttrs, type J3LinkAttrs } from "../primitives/url";
 import J3Button from "./J3Button.vue";
 import J3Icon from "./J3Icon.vue";
@@ -23,16 +23,21 @@ const config = useJ3Config();
 const selectable = useSelectable("chrome", () => props.selectable);
 const parentEmbedded = inject(embeddedScroll, false);
 const parentSelection = inject(selectionKey, null);
+// Internal hook (A130): let a framed composite owner (such as J3SplitButton) name its outer placement box
+// while resolveMenuTrigger keeps returning the focusable menu trigger button.
+const parentPlacementAnchor = inject(popupPlacementAnchorKey, null);
 // Menu-owned scrolling uses the roving menuitem as its single sequential Tab stop and inherits the menu's selection setting.
 provide(embeddedScroll, true);
 provide(selectionKey, selectable);
 provide(popupAnchorKey, resolveMenuTrigger);
+provide(popupPlacementAnchorKey, (triggerBox) => parentPlacementAnchor?.(triggerBox) ?? resolveMenuTrigger(triggerBox));
 // Isolate custom trigger slot descendants from J3Menu's embedded-scroll, chrome-default, and opener-anchor scopes.
 const TriggerSlotScope = defineComponent({
   setup(_, { slots: inner }) {
     provide(embeddedScroll, parentEmbedded);
     provide(selectionKey, computed(() => props.selectable ?? parentSelection?.value));
     provide(popupAnchorKey, null);
+    provide(popupPlacementAnchorKey, null);
     return () => inner.default?.();
   },
 });

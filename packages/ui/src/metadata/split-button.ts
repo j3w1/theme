@@ -23,7 +23,7 @@ export type J3SplitButtonOption = string | J3SplitButtonOptionObject;
 export interface J3SplitButtonProps {
   /** Primary action label; also names the main button when iconOnly is set. */
   label?: string;
-  /** Alternative actions for the menu (wired to J3Menu in part 2). */
+  /** Alternative actions opened in a J3Menu command menu (and bottom sheet on phones). */
   options?: readonly J3SplitButtonOption[];
   /** Busy state on the main action; disables the menu trigger while loading. */
   loading?: boolean;

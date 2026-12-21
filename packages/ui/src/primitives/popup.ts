@@ -1,8 +1,10 @@
-import { onMounted, shallowRef, watch, type InjectionKey, type Ref } from "vue";
+import { inject, onMounted, shallowRef, watch, type InjectionKey, type Ref } from "vue";
 import { returnFocus, useOverlay } from "./interaction";
 
 /** Internal hook allowing composite wrappers (such as J3Menu) to name their single opener inside J3Popover's trigger slot. */
 export const popupAnchorKey: InjectionKey<((trigger: HTMLElement | null) => HTMLElement | null) | null> = Symbol("j3-popup-anchor");
+/** Internal hook (A130) allowing a framed composite owner (such as J3SplitButton) to name its outer placement box apart from the focus-returning trigger opener. */
+export const popupPlacementAnchorKey: InjectionKey<((trigger: HTMLElement | null) => HTMLElement | null) | null> = Symbol("j3-popup-placement-anchor");
 
 /*
  * The anchored popup: the placement shared by J3Popover and, later, the pickers and J3HoverCard.
@@ -204,6 +206,8 @@ function shadowRootsOf(node: Element | null): ShadowRoot[] {
 
 export function usePopup(open: Readonly<Ref<boolean>>, trigger: Target, panel: Target, close: () => void, focus = true, anchorOverride?: Target) {
   const anchor = shallowRef<HTMLElement | null>(null);
+  const resolvePlacement = inject(popupPlacementAnchorKey, null);
+  let placementAnchor: HTMLElement | null = null;
   const id = useOverlay(open, trigger, panel, close, anchor);
   let framed = false;
   let joined: HTMLElement | null = null;
@@ -225,7 +229,7 @@ export function usePopup(open: Readonly<Ref<boolean>>, trigger: Target, panel: T
 
   function position() {
     const el = panel.value;
-    const head = anchor.value;
+    const head = placementAnchor ?? anchor.value;
     if (!el || !head || !open.value) return;
     const view = visible();
     if (coarse()) {
@@ -276,31 +280,33 @@ export function usePopup(open: Readonly<Ref<boolean>>, trigger: Target, panel: T
     ended = false;
     const head = anchorOverride?.value ?? headOf(trigger.value);
     anchor.value = head;
-    framed = isFramedTrigger(head);
+    const box = resolvePlacement?.(trigger.value ?? null) ?? head;
+    placementAnchor = box;
+    framed = isFramedTrigger(box);
     // Shown first, so the panel lies above it. Its events pass through the panel, so useOverlay counts them inside.
     const scrim = el.querySelector<HTMLElement>(":scope > [data-j3-scrim]");
     scrim?.showPopover?.();
     el.showPopover?.();
     position();
     const sources = [window, window.visualViewport].filter(Boolean) as EventTarget[];
-    const scrollers = [...sources, ...shadowRootsOf(head)];
+    const scrollers = [...sources, ...shadowRootsOf(box)];
     for (const source of sources) source.addEventListener("resize", position);
     for (const source of scrollers) source.addEventListener("scroll", position, true);
     const observer = typeof ResizeObserver === "function" ? new ResizeObserver(position) : null;
     observer?.observe(el);
-    if (head) observer?.observe(head);
+    if (box) observer?.observe(box);
     // Closing waits for the browser's own observation of the anchor: its first report comes after layout, so a
     // popover is never closed on a guess before then. Only an anchored panel follows its anchor; a sheet stays open
     // when the page scrolls or an on-screen keyboard shrinks the viewport.
-    const visibility = head && typeof IntersectionObserver === "function" ? new IntersectionObserver(entries => {
+    const visibility = box && typeof IntersectionObserver === "function" ? new IntersectionObserver(entries => {
       if (open.value && entries.length && !entries[entries.length - 1].isIntersecting && !("sheet" in el.dataset)) end();
     }) : null;
-    if (head) visibility?.observe(head);
+    if (box) visibility?.observe(box);
     // Observing again queues a fresh first report, so a sheet that turns anchored is closed only if its anchor is
     // still hidden then.
-    if (head && visibility) reobserve = () => {
-      visibility.unobserve(head);
-      visibility.observe(head);
+    if (box && visibility) reobserve = () => {
+      visibility.unobserve(box);
+      visibility.observe(box);
     };
     // These stay with the scrim until it leaves the page; only the close goes when the popup closes.
     scrim?.addEventListener("pointerdown", swallow);
@@ -316,6 +322,7 @@ export function usePopup(open: Readonly<Ref<boolean>>, trigger: Target, panel: T
     cleanup(() => {
       scrim?.removeEventListener("click", dismiss);
       unjoin();
+      placementAnchor = null;
       observer?.disconnect();
       visibility?.disconnect();
       for (const source of sources) source.removeEventListener("resize", position);

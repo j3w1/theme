@@ -18,9 +18,73 @@ if (scenario === "reduce") {
     h(J3SplitButton, { id: "comf-outline", label: "Study", variant: "outline", options: ["Study new"] }),
     h(J3SplitButton, { id: "comf-danger", label: "Delete", variant: "danger", options: ["Archive"] }),
   ])).mount(target);
+} else if (scenario === "menu") {
+  const selected = ref<string[]>([]);
+  const controlledOpen = ref(false);
+  const richOptions = [
+    "From a date",
+    { label: "Full history", icon: "rotate", keys: ["Shift", "R"] },
+    { title: "Export CSV", keycap: "Ctrl E" },
+    { divider: true },
+    { name: "Archive (locked)", disabled: true },
+    "-",
+    { label: "Delete history", icon: "trash", danger: true, value: "delete" },
+  ] as const;
+
+  const formatOption = (opt: unknown) => (typeof opt === "string" ? opt : JSON.stringify(opt));
+
+  createApp(() => h(J3Provider, { style: "padding:16px; display:grid; gap:12px; justify-items:start" }, () => [
+    h("div", { style: "padding:4px" }, h(J3SplitButton, {
+      id: "menu-primary",
+      label: "Sync now",
+      variant: "primary",
+      options: richOptions,
+      onSelect: (opt: unknown) => selected.value.push(formatOption(opt)),
+    })),
+    h("div", { style: "padding:4px" }, h(J3SplitButton, {
+      id: "menu-outline",
+      label: "Study",
+      variant: "outline",
+      options: richOptions,
+      onSelect: (opt: unknown) => selected.value.push(formatOption(opt)),
+    })),
+    h("div", { style: "padding:4px" }, h(J3SplitButton, {
+      id: "menu-danger",
+      label: "Delete",
+      variant: "danger",
+      options: richOptions,
+      onSelect: (opt: unknown) => selected.value.push(formatOption(opt)),
+    })),
+    h("div", { style: "padding:4px" }, h(J3SplitButton, {
+      id: "menu-controlled",
+      label: "Controlled",
+      variant: "outline",
+      open: controlledOpen.value,
+      "onUpdate:open": (v: boolean) => { controlledOpen.value = v; },
+      options: ["Alpha", "Beta"],
+      onSelect: (opt: unknown) => selected.value.push(formatOption(opt)),
+    })),
+    h("div", { style: "padding:4px" }, h(J3SplitButton, {
+      id: "menu-disabled",
+      label: "Disabled",
+      variant: "primary",
+      disabled: true,
+      options: ["Never opens"],
+    })),
+    h("div", { style: "padding:4px" }, h(J3SplitButton, {
+      id: "menu-loading",
+      label: "Loading",
+      variant: "primary",
+      loading: true,
+      options: ["Never opens"],
+    })),
+    h("button", { id: "menu-toggle-controlled", type: "button", onClick: () => { controlledOpen.value = !controlledOpen.value; } }, "Toggle controlled"),
+    h("button", { id: "menu-outside", type: "button" }, "Outside"),
+    h("output", { id: "menu-select-log" }, selected.value.join("|")),
+  ])).mount(target);
 } else {
   const clicks = ref<string[]>([]);
-  const controlledOpen = ref(true);
+  const controlledOpen = ref(scenario === "open");
 
   createApp(() => h(J3Provider, { style: "padding:16px; display:grid; gap:12px; justify-items:start" }, () => [
     h("div", { style: "padding:4px" }, h(J3SplitButton, {
