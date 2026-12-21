@@ -831,7 +831,10 @@ describe("J3TimeRange", () => {
 function hasOnlyLocalWatchlistMaps(source: string): boolean {
   const { descriptor, errors } = parse(source);
   if (errors.length || !descriptor.scriptSetup || descriptor.script) return false;
-  const code = descriptor.scriptSetup.content;
+  const setup = descriptor.scriptSetup;
+  const outside = source.slice(0, setup.loc.start.offset) + source.slice(setup.loc.end.offset);
+  if (/new\s+(?:Map|Set|WeakMap|Intl\.)/.test(outside)) return false;
+  const code = setup.content;
   const file = ts.createSourceFile("watchlist.ts", code, ts.ScriptTarget.ES2023, true);
   const indexes = file.statements.filter(ts.isFunctionDeclaration).filter((fn) => fn.name?.text === "indexRows");
   const body = indexes[0]?.body;
@@ -855,6 +858,13 @@ describe("C3-15 & C3-16 static source invariants", () => {
     expect(hasOnlyLocalWatchlistMaps(fixture(local))).toBe(true);
     expect(hasOnlyLocalWatchlistMaps(fixture(local + " const leaked = new Map();"))).toBe(false);
     expect(hasOnlyLocalWatchlistMaps(fixture("const leaked = new Map(); " + local))).toBe(false);
+  });
+
+  it("rejects allocations inside the watchlist template", () => {
+    const source = readFileSync(path.join(pkgRoot, "src/components/J3Watchlist.vue"), "utf8");
+    const changed = source.replace('v-if="summaryTiles.length"', 'v-if="new Set(summaryTiles).size"');
+    expect(changed).not.toBe(source);
+    expect(hasOnlyLocalWatchlistMaps(changed)).toBe(false);
   });
 
   it("contains zero module-scope side-effecting allocations and zero raw colour literals", () => {
@@ -1002,6 +1012,42 @@ describe("J3Watchlist", () => {
     { code: "PEN", name: "Sol Working Account", amount: 41280, currency: "PEN", changePct: -0.45, watched: true },
     { code: "EUR", name: "Euro Escrows", amount: 14600, currency: "EUR", changePct: -0.92, watched: false },
   ];
+
+  it.each([{ currency: "USD" }, { initials: "US" }, { subtitle: "USD" }])(
+    "retains an unchanged account when its display defaults or badge change: %o",
+    async (update) => {
+      const row = ref({ code: "USD", name: "US Dollar Reserve", amount: 8450 });
+      const wrapper = mount(J3Watchlist, { attachTo: document.body, props: { items: [row.value] } });
+      try {
+        const button = wrapper.get<HTMLButtonElement>(".j3-asset-row").element;
+        button.focus();
+        Object.assign(row.value, update);
+        await nextTick();
+        expect(document.activeElement === button).toBe(true);
+        button.click();
+        expect(wrapper.emitted("select")).toEqual([[{ code: "USD", name: row.value.name, amount: 8450 }]]);
+      } finally {
+        wrapper.unmount();
+      }
+    },
+  );
+
+  it("retains selection focus for a copied sparkline but not a changed quote", async () => {
+    const reserve = { ...sampleItems[0], sparkline: [1, 2, 3] };
+    const wrapper = mount(J3Watchlist, { attachTo: document.body, props: { items: [reserve] } });
+    try {
+      const button = wrapper.get<HTMLButtonElement>(".j3-asset-row").element;
+      button.focus();
+      await wrapper.setProps({ items: [{ ...reserve, selected: true, sparkline: [...reserve.sparkline] }] });
+      expect(button.getAttribute("aria-pressed")).toBe("true");
+      expect(document.activeElement === button).toBe(true);
+      await wrapper.setProps({ items: [{ ...reserve, selected: true, sparkline: [1, 2, 4] }] });
+      expect(button.isConnected).toBe(false);
+      expect(document.activeElement).toBe(document.body);
+    } finally {
+      wrapper.unmount();
+    }
+  });
 
   it("retains the focused account when another instrument is inserted before it", async () => {
     const items = sampleItems.slice(1, 3).map((item) => ({ ...item, id: item.code }));

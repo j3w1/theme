@@ -160,13 +160,23 @@ function indexRows(rows: AccountRow[]) {
 }
 
 const accounts = computed<AccountRow[]>((previous = []) => {
-  const next = cleanItems.value.map((item) => ({
-    item,
-    id: item.id,
-    display: JSON.stringify([item.code, item.name, item.subtitle, item.currency, item.initials]),
-    quote: item.id ? [] : [item.amount, item.changePct, item.sparkline, item.watched, item.interactive],
-    key: Symbol(),
-  }));
+  const next = cleanItems.value.map((item) => {
+    // Match J3AssetRow defaults. Badge initials and selection are presentation.
+    const code = item.code ?? "USD";
+    const name = item.name ?? "US Dollar Reserve";
+    const currency = String(item.currency || "USD").trim().toUpperCase() || "USD";
+    return {
+      item,
+      id: item.id || undefined,
+      display: JSON.stringify([code, name, item.subtitle || code, currency]),
+      // Snapshot values so a cloned array matches, but changed points do not.
+      quote: item.id ? [] : [
+        item.amount ?? 0, item.changePct, item.watched ?? true, item.interactive ?? true,
+        ...(Array.isArray(item.sparkline) ? item.sparkline : []),
+      ],
+      key: Symbol(),
+    };
+  });
   if (!previous.length) return next;
   const before = indexRows(previous);
   const after = indexRows(next);
@@ -190,7 +200,8 @@ const accounts = computed<AccountRow[]>((previous = []) => {
       continue;
     }
     // A parent may clone the selected row. Selection alone is presentation.
-    if (match && !after.objects.has(toRaw(match.item)) && match.quote.every((value, i) => Object.is(value, row.quote[i]))) {
+    if (match && !after.objects.has(toRaw(match.item)) &&
+        match.quote.length === row.quote.length && match.quote.every((value, i) => Object.is(value, row.quote[i]))) {
       row.key = match.key;
     }
   }
