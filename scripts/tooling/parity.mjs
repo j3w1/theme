@@ -113,6 +113,7 @@ async function measure(page, selector, parts, families, target = "root") {
     // Every listed part's rect in the viewport, which both sides share once the kit root sits where v1.38's does (B6).
     const rects = {};
     const nodes = {};
+    let netDecimalMetrics;
     for (const [name, partSelector] of Object.entries(parts)) {
       const found = partSelector === ":scope" ? [root] : [...root.querySelectorAll(partSelector)];
       if (found.length !== 1) throw new Error(`Part ${name} (${partSelector}) matched ${found.length}, expected 1`);
@@ -126,6 +127,25 @@ async function measure(page, selector, parts, families, target = "root") {
       const font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
       const text = found[0].textContent;
       if (!(text ? document.fonts.check(font, text) : document.fonts.check(font))) throw new Error(`Part ${name} font ${font} is not loaded`);
+      if (name === "netDecimal") {
+        const money = found[0].closest(".j3-money");
+        if (money) {
+          const inspect = (element) => {
+            const box = element.getBoundingClientRect();
+            const css = getComputedStyle(element);
+            const properties = ["overflow-x", "overflow-y", "text-overflow", "letter-spacing", "font-size",
+              "font-feature-settings", "text-rendering", "color"];
+            return {
+              rect: { x: box.x, y: box.y, width: box.width, height: box.height },
+              scrollWidth: element.scrollWidth,
+              clientWidth: element.clientWidth,
+              style: Object.fromEntries(properties.map(property => [property, css.getPropertyValue(property)])),
+            };
+          };
+          const value = found[0].closest(".money-val, .j3-money-val");
+          netDecimalMetrics = { decimal: inspect(found[0]), money: inspect(money), ...(value && { value: inspect(value) }) };
+        }
+      }
     }
     const active = document.activeElement;
     const focused = active === root || root.contains(active);
@@ -140,7 +160,8 @@ async function measure(page, selector, parts, families, target = "root") {
       "focus-visible": String((node === active || node.contains(active)) && active.matches(":focus-visible")), active: String(node.matches(":active")),
     };
     const { x, y, width, height } = root.getBoundingClientRect();
-    return { values, rects, driven, rect: { x, y, width, height }, viewport: { width: innerWidth, height: innerHeight } };
+    return { values, rects, driven, rect: { x, y, width, height }, viewport: { width: innerWidth, height: innerHeight },
+      ...(netDecimalMetrics && { netDecimalMetrics }) };
   }, { selector, parts, properties: PROPERTIES, families, target });
 }
 
@@ -293,6 +314,36 @@ function diffImages(v138Png, kitPng) {
     }
   }
   return { changed: count, maxChannelDelta, png: PNG.sync.write(out), v138Size: `${a.width}x${a.height}`, kitSize: `${b.width}x${b.height}` };
+}
+
+// Report numerical edge measurements without staging either reference or kit image in the public artifact.
+function netDecimalEdge(v138, kit, v138Png, dpr) {
+  if (!v138.netDecimalMetrics || !kit.netDecimalMetrics) return undefined;
+  const a = PNG.sync.read(v138Png);
+  const b = PNG.sync.read(kit.png);
+  const edge = (side) => {
+    const box = side.netDecimalMetrics.decimal.rect;
+    return {
+      right: Math.ceil((box.x + box.width - side.rect.x + kit.cropMargin) * dpr),
+      top: Math.floor((box.y - side.rect.y + kit.cropMargin) * dpr),
+      bottom: Math.ceil((box.y + box.height - side.rect.y + kit.cropMargin) * dpr),
+    };
+  };
+  const reference = edge(v138);
+  const current = edge(kit);
+  const luma = (data, offset) => 299 * data[offset] + 587 * data[offset + 1] + 114 * data[offset + 2];
+  const columns = [];
+  for (let x = Math.max(0, Math.min(reference.right, current.right) - 4);
+    x < Math.min(a.width, b.width, Math.max(reference.right, current.right)); x++) {
+    const changed = [];
+    for (let y = Math.max(0, Math.min(reference.top, current.top));
+      y < Math.min(a.height, b.height, Math.max(reference.bottom, current.bottom)); y++) {
+      const delta = luma(b.data, (y * b.width + x) * 4) - luma(a.data, (y * a.width + x) * 4);
+      if (delta !== 0) changed.push({ y, kitMinusReferenceLuma: delta / 1000 });
+    }
+    columns.push({ x, changed });
+  }
+  return { reference, kit: current, columns };
 }
 
 async function context(browser, profile, origin) {
@@ -671,7 +722,9 @@ async function run(argv) {
           const side = ({ png, png0, overflow4, outOfBounds4, copy, ...rest }) => {
             void png; void png0; void overflow4; void outOfBounds4; void copy; return rest;
           };
-          capture.record = { environment, cropMargin: kit.cropMargin, v138: side(v138), kit: side(kit) };
+          const edge = netDecimalEdge(v138, kit, v138Png, profile.dpr);
+          capture.record = { environment, cropMargin: kit.cropMargin, v138: side(v138), kit: side(kit),
+            ...(edge && { netDecimalEdge: edge }) };
         } catch (error) {
           if (error instanceof Refusal) throw error;
           if (error instanceof CropOverflow) {
