@@ -242,6 +242,12 @@ export const focusRings = {
     { part: "The default trigger", selector: ".j3-popover-trigger > .j3-button", ring: "J3Button" },
     { part: "A menu item (roving tabindex)", selector: '[role="menuitem"]', ring: { offset: -1 } },
   ],
+  J3Panel: [
+    { part: "The content, when the panel has a height and its content scrolls (the browser makes the scroller a tab stop)", selector: ".j3-panel-body", ring: { offset: -3 } },
+  ],
+  J3Card: [
+    { part: "The link card (href)", selector: "a.j3-card", ring: { offset: 2 } },
+  ],
   // C3 components (C3 coordinator).
   J3Badge: [
     { part: "A toggle badge (when pressed is set)", selector: "button.j3-badge", ring: { offset: 2 } },
@@ -314,6 +320,9 @@ export const focusRings = {
     { part: "The interactive donut surface (role slider, when at least one drawable slice exists)", selector: 'figure.j3-chart--donut > svg.j3-point[role="slider"]', ring: { offset: -2 } },
     { part: "Each enabled donut legend item button (donut)", selector: ".j3-donut-key > .j3-button:not(:disabled)", ring: "J3Button" },
   ],
+  J3List: [
+    { part: "The reorder grip (when sortable)", selector: ".j3-sort-grip", ring: "J3Button" },
+  ],
   J3ListRow: [
     { part: "The row action overlay (when interactive, href, or activate is set)", selector: ".j3-row-action", ring: { offset: 2 } },
     { part: "The mobile actions toggle (coarse pointer, when actions slot is set)", selector: ".j3-row-more", ring: "J3Button", coarse: true },
@@ -331,6 +340,28 @@ export const focusRings = {
   J3Gauge: [],
   J3Latency: [
     { part: "The recent-samples sparkline surface (when items contains at least one finite sample)", selector: "figure.j3-chart > svg.j3-point", ring: { offset: -2 } },
+  ],
+  J3Table: [
+    { part: "Its horizontal scroll area viewport, when columns overflow (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
+  ],
+  // Private internal pagination matches v1.38 html:3596 (outline-offset -1 px); swapped for J3Pagination when C2-09 (#389) lands.
+  // page-next precedes page-btn entries because focus.spec.mjs clicks closed parts sequentially on one specimen.
+  J3DataTable: [
+    { part: "The toolbar search input (when filterable without inline column filters)", selector: ".j3-search-field .j3-text-field-input", ring: { frame: ".j3-text-field-box" } },
+    { part: "The Show numbers switch", selector: "button.j3-switch", ring: { offset: 2 } },
+    { part: "The bulk apply button (when rows are selected)", selector: ".j3-data-table-bulk > button.j3-data-table-bulk-apply", ring: "J3Button" },
+    { part: "The Clear selection button (when rows are selected)", selector: ".j3-data-table-bulk > button.j3-data-table-bulk-clear", ring: "J3Button" },
+    { part: "The select-all header checkbox (when selectRows is enabled)", selector: ".j3-table thead th button.j3-checkbox-control", ring: { offset: -3 } },
+    { part: "Each sortable column header button", selector: ".j3-table thead th > button.j3-table-sort-btn", ring: { offset: -3 } },
+    { part: "Each enabled row selection checkbox (when selectRows is enabled)", selector: ".j3-table tbody td button.j3-checkbox-control:not(:disabled)", ring: { offset: -3 } },
+    { part: "The Next page button (when paginated)", selector: ".j3-data-table-pagination > button.j3-data-table-page-next", ring: { offset: -1 } },
+    { part: "The current page button (when paginated)", selector: '.j3-data-table-pagination .j3-data-table-page-btn[aria-current="page"]', ring: { offset: -1 } },
+    { part: "An inactive page button (when paginated)", selector: '.j3-data-table-pagination .j3-data-table-page-btn:not([aria-current="page"])', ring: { offset: -1 } },
+  ],
+  J3FilterBar: [
+    { part: "The search input", selector: ".j3-search-field .j3-text-field-input", ring: { frame: ".j3-text-field-box" } },
+    { part: "The active quick-filter tab stop (when filters are provided)", selector: '.j3-tabs button.j3-tabs-tab[tabindex="0"]', ring: { offset: -3 } },
+    { part: "The Clear button", selector: "button.j3-filter-bar-clear", ring: "J3Button" },
   ],
   // C5 components (C5 coordinator).
   J3PlatformMark: [],

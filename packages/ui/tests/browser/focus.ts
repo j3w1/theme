@@ -31,6 +31,7 @@ import { J3Tabs } from "../../src/index";
 import { J3AppBar } from "../../src/index";
 import { J3Disclosure, J3Tree } from "../../src/index";
 import { J3Menu } from "../../src/index";
+import { J3Card, J3Panel } from "../../src/index";
 import { J3Prose } from "../../src/index";
 // C3 components: one import statement each (C3 coordinator).
 import { J3Avatar, J3Badge, J3Chip } from "../../src/index";
@@ -41,8 +42,9 @@ import { J3DescriptionList, J3Stat, J3StatList } from "../../src/index";
 import { J3Board, J3Timeline } from "../../src/index";
 import { J3Alert, J3Banner, J3Toast } from "../../src/index";
 import { J3Chart, J3Sparkline } from "../../src/index";
-import { J3ActivityRow, J3ListRow } from "../../src/index";
+import { J3ActivityRow, J3List, J3ListRow } from "../../src/index";
 import { J3Gauge, J3Latency, J3StackBar } from "../../src/index";
+import { J3DataTable, J3FilterBar, J3Table } from "../../src/index";
 // C5 components: one import statement each (C5 coordinator).
 import { J3PlatformMark } from "../../src/index";
 import { J3BarcodeLabel } from "../../src/index";
@@ -167,6 +169,9 @@ createApp(() => [
     ],
   })),
   box("J3Menu", h(J3Menu, { label: "Commands", items: [{ label: "Rename", value: "rename" }, { label: "Delete", value: "delete" }] })),
+  // Content taller than its height, so the browser makes the panel's scrolling content a tab stop.
+  box("J3Panel", h(J3Panel, { height: 120, label: "Log" }, () => lines)),
+  box("J3Card", h(J3Card, { href: "#shipments" }, () => "All shipments")),
   // A link and a table wider than the 320 px box, so the table's scroll area viewport is a tab stop.
   box("J3Prose", h(J3Prose, { markdown: "Read [the guide](#j3prose).\n\n| Reference | Note |\n| --- | --- |\n| R-1 | " + "a long note that never wraps ".repeat(4).trim() + " |" })),
   // C3 components (C3 coordinator).
@@ -212,6 +217,7 @@ createApp(() => [
     h(J3Chart, { label: "Storage", type: "treemap", compact: true, items: [{ label: "Photos", value: 48 }] }),
     h(J3Chart, { label: "Split", type: "donut", compact: true, items: [{ label: "Photos", value: 60 }] }),
   ]),
+  box("J3List", h(J3List, { sortable: true, items: [{ id: "default", label: "Default" }] })),
   box("J3ListRow", h(J3ListRow, { title: "Order R14", meta: "18 labels · Today", value: "$84", interactive: true }, { actions: () => h("span", "Row action") })),
   box("J3ActivityRow", h(J3ActivityRow, { title: "Packing list", meta: "Last sync", time: "14:25", state: "ok", interactive: true }, { actions: () => h("span", "Activity action") })),
   box("J3Sparkline", h(J3Sparkline, { label: "Latency", items: [7, 11, 10, 6, 9, 8] })),
@@ -219,6 +225,46 @@ createApp(() => [
   box("J3StackBar", h(J3StackBar, { label: "Capacity", items: [{ label: "Photos", value: 48 }] })),
   box("J3Gauge", h(J3Gauge, { label: "Disk storage", caption: "Resets monthly", value: 48, max: 100, marker: 70, markerLabel: "Limit" })),
   box("J3Latency", h(J3Latency, { label: "Sync API", value: 148, max: 500, items: [122, 135, 181, 115, 152, 142, 148] })),
+  // Wide 5-column table so J3ScrollArea's horizontal viewport overflows 320 px and becomes J3Table's one tab stop.
+  box("J3Table", h(J3Table, {
+    label: "Components",
+    columns: [
+      { key: "id", label: "Component" },
+      { key: "family", label: "Family" },
+      { key: "group", label: "Group" },
+      { key: "priority", label: "Priority" },
+      { key: "states", label: "States", numeric: true },
+    ],
+    rows: [
+      { id: "j3datatable", family: "data-display", group: "Tables", priority: "R1", states: 8 },
+      { id: "j3filterbar", family: "data-display", group: "Tables", priority: "R1", states: 3 },
+    ],
+  })),
+  // Compact 2-column table with one sortable header, controlled selection (so Clear stays mounted), and 2 pages of 1 row
+  // so every interactive stop is distinct and the table fits within 320 px without adding a horizontal scroll stop.
+  box("J3DataTable", h(J3DataTable, {
+    label: "Orders",
+    columns: [
+      { key: "id", label: "ID" },
+      { key: "qty", label: "Qty", numeric: true, sortable: false },
+    ],
+    rows: [
+      { id: "R14", qty: 18 },
+      { id: "R15", qty: 8 },
+    ],
+    filterable: true,
+    query: "",
+    selectRows: true,
+    selected: ["R14"],
+    "onUpdate:selected": () => undefined,
+    pageSize: 1,
+  })),
+  box("J3FilterBar", h(J3FilterBar, {
+    modelValue: "",
+    filters: ["All", "Open", "Failed"],
+    active: "All",
+    label: "Find a shipment",
+  })),
   // C5 components (C5 coordinator).
   box("J3PlatformMark", h(J3PlatformMark, { platform: "aliwangwang" })),
   box("J3BarcodeLabel", h(J3BarcodeLabel, { kind: "barcode", code: "NP00012345A", name: "Taza de cerámica roja 350 ml", category: "陶瓷杯", language: "zh" })),

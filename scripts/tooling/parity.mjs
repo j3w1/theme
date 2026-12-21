@@ -16,7 +16,7 @@ import { assertVisualBrowser, assertVisualEnvironment, pixelDifference, visualCl
 import {
   captureFacts, checkOutput, compareValues, cropBox, declaredProps, driveOf, holderWidth, judge, KIT_MOTION_CSS, kitProps,
   loadComponent, loadPreviousSummary, matrixName, MEASURED_STYLE_PROPERTIES, NOT_COMPARABLE_OVERFLOW, parseArgs, profileName, profiles, readReference,
-  rectDeltas, Refusal, scrollerContentSize, splitInputs, fixtureInputs, REFERENCE_SHA256, repoRoot, summarizeRasterOnly,
+  rectDeltas, Refusal, runnerClassOf, scrollerContentSize, splitInputs, fixtureInputs, REFERENCE_SHA256, repoRoot, summarizeRasterOnly,
   summarizeShiftCompares, summaryMarkdown, targetOf, wholePixelShift,
 } from "./parity-lib.mjs";
 
@@ -526,8 +526,10 @@ async function run(argv) {
     await server.listen();
     browser = await chromium.launch({ headless: true });
     assertVisualBrowser(browser);
+    const sys = visualSystem();
+    const runnerClass = runnerClassOf(sys.os?.[2]);
     environment = {
-      browser: browser.version(), ...visualSystem(), clock: visualClock, locale: visualOptions.locale,
+      browser: browser.version(), ...sys, runnerClass, clock: visualClock, locale: visualOptions.locale,
       timezoneId: visualOptions.timezoneId, reducedMotion: visualOptions.reducedMotion, colorScheme: visualOptions.colorScheme,
       fonts: fonts.digest, reference: REFERENCE_SHA256,
     };
@@ -576,7 +578,7 @@ async function run(argv) {
     rmSync(cacheDir, { recursive: true, force: true });
   }
   const matrix = matrixName(options, stateNames, Object.keys(component.states));
-  const verdict = judge(captures, component.allow, stateNames, { images: artifacts });
+  const verdict = judge(captures, component.allow, stateNames, { images: artifacts, runnerClass: environment.runnerClass });
   const rasterOnly = summarizeRasterOnly(captures, { componentId: component.id, browser: environment.browser, previous, states: stateNames, matrix });
   const shiftedCompares = summarizeShiftCompares(captures);
   for (const capture of captures) {
@@ -594,7 +596,10 @@ async function run(argv) {
   }
   const fontsUsed = "Hack Nerd Font and the rest of fonts/fonts.css from the repository's fonts/ (every file checked against " +
     "fonts/manifest.json), served to v1.38 at its own ./dist/theme-5.0.0-v1.38/fonts/fonts.css link and to the kit as the same stylesheet.";
-  const summary = summaryMarkdown({ component, options, states: stateNames, captures, verdict, fonts: fontsUsed, browser: environment.browser, previous });
+  const summary = summaryMarkdown({
+    component, options, states: stateNames, captures, verdict, fonts: fontsUsed, browser: environment.browser, previous,
+    runnerClass: environment.runnerClass, kernel: environment.os?.[2],
+  });
   writeFileSync(path.join(out, "summary.md"), summary);
   writeFileSync(path.join(out, "summary.json"), JSON.stringify({
     component: component.id, environment, matrix,
