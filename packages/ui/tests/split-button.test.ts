@@ -5,7 +5,7 @@ import { mount, enableAutoUnmount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
 import { createSSRApp, h, nextTick, ref } from "vue";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { J3Provider, J3SplitButton, type J3SplitButtonOption } from "../src/index";
+import { J3Popover, J3Provider, J3SplitButton, type J3SplitButtonOption } from "../src/index";
 import paths from "../src/icons/paths.json";
 import { readUiStyles } from "./helpers/styles";
 
@@ -574,5 +574,130 @@ describe("J3SplitButton menu (part 2)", () => {
     expect(tokens).toContain("--color-v5-selected: #140808;");
     expect(tokens).toContain("--color-v5-danger: #f07178;");
     expect(tokens).toContain("--color-v5-line: #482b2b;");
+  });
+
+  it("closes the menu when focus lands on the main half after a null-relatedTarget menu item blur (a8.1)", async () => {
+    const outside = document.body.appendChild(document.createElement("button"));
+    outside.type = "button";
+    outside.textContent = "Outside";
+
+    const wrapper = mount(J3SplitButton, {
+      attachTo: document.body,
+      props: { label: "Sync now", options: ["From a date", "Full history"] },
+    });
+    const [main, trigger] = wrapper.findAll("button");
+
+    await trigger.trigger("keydown", { key: "ArrowDown" });
+    await nextTick();
+    expect(trigger.attributes("aria-expanded")).toBe("true");
+    const firstItem = wrapper.get('[role="menuitem"]').element as HTMLElement;
+    expect(document.activeElement).toBe(firstItem);
+
+    // Blurring with no relatedTarget (disabled row, separator, padding, scrollbar press) keeps the menu open.
+    firstItem.blur();
+    await nextTick();
+    expect(trigger.attributes("aria-expanded")).toBe("true");
+    expect(wrapper.find('[role="menu"]').exists()).toBe(true);
+
+    // Moving focus to the split button's main half afterwards must close the menu (A130).
+    (main.element as HTMLElement).focus();
+    await nextTick();
+    expect(trigger.attributes("aria-expanded")).toBe("false");
+    expect(wrapper.find('[role="menu"]').exists()).toBe(false);
+    expect(wrapper.emitted("update:open")?.at(-1)).toEqual([false]);
+
+    // Returning focus to the menu's own trigger after a null-relatedTarget blur keeps the menu open;
+    // landing outside the panel and trigger afterwards closes it.
+    await trigger.trigger("keydown", { key: "ArrowDown" });
+    await nextTick();
+    (wrapper.get('[role="menuitem"]').element as HTMLElement).blur();
+    await nextTick();
+    expect(trigger.attributes("aria-expanded")).toBe("true");
+    (trigger.element as HTMLElement).focus();
+    await nextTick();
+    expect(trigger.attributes("aria-expanded")).toBe("true");
+    outside.focus();
+    await nextTick();
+    expect(trigger.attributes("aria-expanded")).toBe("false");
+    expect(wrapper.find('[role="menu"]').exists()).toBe(false);
+
+    outside.remove();
+  });
+
+  it("scopes A130 placement anchor to the split button's own menu so an icon-slot J3Popover keeps its own opener edge and framing (a8.2)", async () => {
+    const resizeObserved: Element[] = [];
+    const intersectionObserved: Element[] = [];
+    class SpyResizeObserver {
+      observe(target: Element) { resizeObserved.push(target); }
+      unobserve() {}
+      disconnect() {}
+    }
+    class SpyIntersectionObserver {
+      observe(target: Element) { intersectionObserved.push(target); }
+      unobserve() {}
+      disconnect() {}
+    }
+    vi.stubGlobal("ResizeObserver", SpyResizeObserver);
+    vi.stubGlobal("IntersectionObserver", SpyIntersectionObserver);
+
+    const wrapper = mount(J3SplitButton, {
+      attachTo: document.body,
+      props: { label: "Sync now", options: ["From a date", "Full history"] },
+      slots: {
+        icon: () => h("span", { onClick: (e: MouseEvent) => e.stopPropagation() }, [
+          h(J3Popover, { label: "Hint" }, { default: () => h("p", "Icon hint") }),
+        ]),
+      },
+    });
+    await nextTick();
+
+    const splitRoot = wrapper.get('[data-j3-cmp="J3SplitButton"]').element as HTMLElement;
+    const splitTrigger = wrapper.get("button.j3-split-button-trigger").element as HTMLElement;
+    const iconOpener = wrapper.get(".j3-split-button-main .j3-popover-trigger > button").element as HTMLElement;
+
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      let r = rect(200, 300, 24, 80);
+      if (this === splitRoot) r = rect(200, 300, 24, 140);
+      else if (this === splitTrigger) r = rect(200, 416, 24, 24);
+      else if (this === iconOpener) r = rect(200, 480, 24, 60);
+      else if (this.classList.contains("j3-popover-panel")) r = rect(0, 0, 120, 160);
+      return { ...r, x: r.left, y: r.top, toJSON() {} } as DOMRect;
+    });
+    const framedStyle = { borderTopWidth: "1px", borderTopStyle: "solid", borderTopColor: "rgb(72, 43, 43)" } as CSSStyleDeclaration;
+    const framelessStyle = { borderTopWidth: "0px", borderTopStyle: "none", borderTopColor: "rgba(0, 0, 0, 0)" } as CSSStyleDeclaration;
+    vi.spyOn(window, "getComputedStyle").mockImplementation((el: Element) => (el === splitRoot ? framedStyle : framelessStyle));
+
+    // Opening the independent J3Popover inside #icon must anchor, frame, and observe its own 480 px opener, not the 300 px split root.
+    resizeObserved.length = 0;
+    intersectionObserved.length = 0;
+    iconOpener.click();
+    await nextTick();
+    await nextTick();
+    const hintPanel = wrapper.get('.j3-popover-panel[aria-label="Hint"]').element as HTMLElement;
+    expect(hintPanel.style.left).toBe("480px");
+    expect(hintPanel.style.minWidth).toBe("60px");
+    expect(hintPanel.dataset.attach).toBe("detached");
+    expect(splitRoot.getAttribute("data-j3-join")).toBeNull();
+    expect(resizeObserved).toContain(iconOpener);
+    expect(resizeObserved).not.toContain(splitRoot);
+    expect(intersectionObserved).toContain(iconOpener);
+    expect(intersectionObserved).not.toContain(splitRoot);
+
+    // Close the icon popover and verify the split button's own menu still joins the 300 px framed split root (A130).
+    iconOpener.click();
+    await nextTick();
+    resizeObserved.length = 0;
+    intersectionObserved.length = 0;
+
+    splitTrigger.click();
+    await nextTick();
+    await nextTick();
+    const menuPanel = wrapper.get('[role="menu"]').element.closest<HTMLElement>(".j3-popover-panel")!;
+    expect(menuPanel.style.left).toBe("300px");
+    expect(menuPanel.style.minWidth).toBe("140px");
+    expect(menuPanel.dataset.attach).toBe("join");
+    expect(splitRoot.getAttribute("data-j3-join")).toBe("below");
+    expect(resizeObserved).toContain(splitRoot);
+    expect(intersectionObserved).toContain(splitRoot);
   });
 });

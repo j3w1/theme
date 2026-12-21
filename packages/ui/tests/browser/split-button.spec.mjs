@@ -303,7 +303,7 @@ test("menu open state updates outer frame, chevron rotation and colour, and divi
   category: "appearance",
   variants: ["primary", "outline", "danger"],
   states: ["menu-open"],
-  note: "Chromium open-state visual check driven by trigger aria-expanded and v-model:open (part 1, pre-J3Menu).",
+  note: "Chromium open-state visual check with J3Menu wired, driven by trigger aria-expanded, v-model:open, and outside click dismissal.",
 }), async ({ page }) => {
   await fixture(page, "open");
 

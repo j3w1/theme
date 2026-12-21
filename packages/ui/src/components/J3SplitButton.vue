@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, provide, ref, useSlots, useTemplateRef, watch } from "vue";
+import { computed, defineComponent, provide, ref, useSlots, useTemplateRef, watch } from "vue";
 import J3Button from "./J3Button.vue";
 import J3Menu from "./J3Menu.vue";
 import { useJ3Config, useSelectable } from "../config";
@@ -35,8 +35,14 @@ const config = useJ3Config();
 const selectable = useSelectable("chrome", () => props.selectable);
 const root = useTemplateRef<HTMLElement>("root");
 // Internal hook (A130): anchor J3Menu's desktop panel to the framed split-button root (join, left edge, at least root width)
-// while keeping focus return on the menu trigger button.
-provide(popupPlacementAnchorKey, () => root.value);
+// while keeping focus return on the menu trigger button. Scoped around J3Menu only so popups in the main half (#icon slot)
+// keep their own opener geometry and framing.
+const MenuPlacementScope = defineComponent({
+  setup(_, { slots: inner }) {
+    provide(popupPlacementAnchorKey, () => root.value);
+    return () => inner.default?.();
+  },
+});
 
 const internalOpen = ref(false);
 const triggerDisabled = computed(() => Boolean(props.disabled || props.loading));
@@ -137,46 +143,48 @@ function onMenuSelect(item: J3MenuItem): void {
       <template v-if="$slots.icon" #icon><slot name="icon" /></template>
       <template v-if="!iconOnly" #default>{{ label }}</template>
     </J3Button>
-    <J3Menu
-      class="j3-split-button-menu"
-      label="More actions"
-      :items="menuItems"
-      :open="isOpen"
-      :disabled="triggerDisabled"
-      :selectable="selectable"
-      @update:open="setOpen"
-      @select="onMenuSelect"
-    >
-      <template #default="{ toggle, open: menuOpen, controls }">
-        <J3Button
-          class="j3-split-button-trigger"
-          variant="secondary"
-          :disabled="triggerDisabled"
-          :selectable="selectable"
-          aria-label="More actions"
-          aria-haspopup="menu"
-          :aria-expanded="menuOpen ? 'true' : 'false'"
-          :aria-controls="controls"
-          @click="toggle"
-        >
-          <span class="j3-split-button-chevron-wrap" aria-hidden="true">
-            <svg
-              class="j3-split-button-chevron"
-              width="8"
-              height="5"
-              viewBox="0 0 8 5"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              focusable="false"
-            >
-              <path d="M.75 .75 4 4.25 7.25 .75" />
-            </svg>
-          </span>
-        </J3Button>
-      </template>
-    </J3Menu>
+    <MenuPlacementScope>
+      <J3Menu
+        class="j3-split-button-menu"
+        label="More actions"
+        :items="menuItems"
+        :open="isOpen"
+        :disabled="triggerDisabled"
+        :selectable="selectable"
+        @update:open="setOpen"
+        @select="onMenuSelect"
+      >
+        <template #default="{ toggle, open: menuOpen, controls }">
+          <J3Button
+            class="j3-split-button-trigger"
+            variant="secondary"
+            :disabled="triggerDisabled"
+            :selectable="selectable"
+            aria-label="More actions"
+            aria-haspopup="menu"
+            :aria-expanded="menuOpen ? 'true' : 'false'"
+            :aria-controls="controls"
+            @click="toggle"
+          >
+            <span class="j3-split-button-chevron-wrap" aria-hidden="true">
+              <svg
+                class="j3-split-button-chevron"
+                width="8"
+                height="5"
+                viewBox="0 0 8 5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                focusable="false"
+              >
+                <path d="M.75 .75 4 4.25 7.25 .75" />
+              </svg>
+            </span>
+          </J3Button>
+        </template>
+      </J3Menu>
+    </MenuPlacementScope>
   </div>
 </template>

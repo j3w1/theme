@@ -1,4 +1,4 @@
-import { inject, onMounted, shallowRef, watch, type InjectionKey, type Ref } from "vue";
+import { inject, onMounted, provide, shallowRef, watch, type InjectionKey, type Ref } from "vue";
 import { returnFocus, useOverlay } from "./interaction";
 
 /** Internal hook allowing composite wrappers (such as J3Menu) to name their single opener inside J3Popover's trigger slot. */
@@ -206,7 +206,9 @@ function shadowRootsOf(node: Element | null): ShadowRoot[] {
 
 export function usePopup(open: Readonly<Ref<boolean>>, trigger: Target, panel: Target, close: () => void, focus = true, anchorOverride?: Target) {
   const anchor = shallowRef<HTMLElement | null>(null);
+  // Internal hook (A130): consume any composite placement override once at this popup so nested popups keep their own opener.
   const resolvePlacement = inject(popupPlacementAnchorKey, null);
+  if (resolvePlacement) provide(popupPlacementAnchorKey, null);
   let placementAnchor: HTMLElement | null = null;
   const id = useOverlay(open, trigger, panel, close, anchor);
   let framed = false;

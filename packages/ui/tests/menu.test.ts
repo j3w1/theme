@@ -1,11 +1,12 @@
 import { mount } from "@vue/test-utils";
-import { createSSRApp, h, nextTick } from "vue";
+import { createSSRApp, defineComponent, h, nextTick, provide, ref } from "vue";
 import { renderToString } from "@vue/server-renderer";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import postcss from "postcss";
 import UI, { J3Menu, J3Popover, J3Provider, type J3MenuEntry, type J3MenuItem } from "../src/index";
 import { isMenuDivider, normalizeMenuItem } from "../src/metadata/menu";
 import { isExternal as isExternalUrl, linkAttrs, safeUrl } from "../src/primitives/url";
+import { popupPlacementAnchorKey } from "../src/primitives/popup";
 import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import path from "node:path";
@@ -978,4 +979,128 @@ describe("J3Menu", () => {
       wrapper.unmount();
     },
   );
+
+  it("a8.1: keeps menu open on null-relatedTarget blur and trigger focus, and closes when focus then lands outside", async () => {
+    const outside = document.body.appendChild(document.createElement("button"));
+    outside.type = "button";
+    outside.textContent = "Outside";
+
+    const wrapper = mount(J3Menu, {
+      props: { label: "Actions", items: ["One", "Two"] },
+      attachTo: document.body,
+    });
+    const trigger = wrapper.find("button.j3-button");
+    await trigger.trigger("keydown", { key: "ArrowDown" });
+    await nextTick();
+    const firstItem = wrapper.find('[role="menuitem"]').element as HTMLElement;
+    expect(document.activeElement).toBe(firstItem);
+
+    // Null-relatedTarget blur keeps the menu open.
+    firstItem.blur();
+    await nextTick();
+    expect(wrapper.find('[role="menu"]').exists()).toBe(true);
+
+    // Focusing the menu's own trigger keeps the menu open.
+    (trigger.element as HTMLElement).focus();
+    await nextTick();
+    expect(wrapper.find('[role="menu"]').exists()).toBe(true);
+
+    // Focusing an item, blurring it, and then focusing an outside button closes the menu.
+    firstItem.focus();
+    await nextTick();
+    firstItem.blur();
+    await nextTick();
+    expect(wrapper.find('[role="menu"]').exists()).toBe(true);
+    outside.focus();
+    await nextTick();
+    expect(wrapper.find('[role="menu"]').exists()).toBe(false);
+    expect(trigger.attributes("aria-expanded")).toBe("false");
+
+    wrapper.unmount();
+    outside.remove();
+  });
+
+  it("a8.2: consumes A130 placement anchor once for its own popup and isolates J3Popover and J3Menu nested in #item slot", async () => {
+    const CompositeHost = defineComponent({
+      components: { J3Menu, J3Popover },
+      setup() {
+        const frame = ref<HTMLElement | null>(null);
+        provide(popupPlacementAnchorKey, () => frame.value);
+        return { frame };
+      },
+      template: `
+        <div ref="frame" class="composite-frame">
+          <J3Menu label="Outer" :items="['With popover', 'With menu']">
+            <template #item="{ item }">
+              <span v-if="item.label === 'With popover'" class="nested-popover-wrap" @click.stop>
+                <J3Popover label="Row details">
+                  <p>Nested popover body</p>
+                </J3Popover>
+              </span>
+              <span v-else class="nested-menu-wrap" @click.stop>
+                <J3Menu label="Row actions" :items="['Nested action']" />
+              </span>
+            </template>
+          </J3Menu>
+        </div>
+      `,
+    });
+
+    const wrapper = mount(CompositeHost, { attachTo: document.body });
+    await nextTick();
+
+    const frameEl = wrapper.get(".composite-frame").element as HTMLElement;
+    const outerTrigger = wrapper.get("button.j3-button").element as HTMLElement;
+
+    let nestedPopoverOpener: HTMLElement | null = null;
+    let nestedMenuOpener: HTMLElement | null = null;
+
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      let r = rect(200, 300, 24, 80);
+      if (this === frameEl) r = rect(200, 300, 24, 140);
+      else if (this === outerTrigger) r = rect(200, 416, 24, 24);
+      else if (this === nestedPopoverOpener) r = rect(240, 480, 24, 60);
+      else if (this === nestedMenuOpener) r = rect(270, 520, 24, 70);
+      else if (this.classList.contains("j3-popover-panel")) r = rect(0, 0, 120, 160);
+      return { ...r, x: r.left, y: r.top, toJSON() {} } as DOMRect;
+    });
+    const framedStyle = { borderTopWidth: "1px", borderTopStyle: "solid", borderTopColor: "rgb(72, 43, 43)" } as CSSStyleDeclaration;
+    const framelessStyle = { borderTopWidth: "0px", borderTopStyle: "none", borderTopColor: "rgba(0, 0, 0, 0)" } as CSSStyleDeclaration;
+    vi.spyOn(window, "getComputedStyle").mockImplementation((el: Element) => (el === frameEl ? framedStyle : framelessStyle));
+
+    // Outer J3Menu uses the framed 300 px composite box.
+    outerTrigger.click();
+    await nextTick();
+    await nextTick();
+    const outerPanel = wrapper.get('.j3-popover-panel[aria-label="Outer"]').element as HTMLElement;
+    expect(outerPanel.style.left).toBe("300px");
+    expect(outerPanel.style.minWidth).toBe("140px");
+    expect(outerPanel.dataset.attach).toBe("join");
+    expect(frameEl.getAttribute("data-j3-join")).toBe("below");
+
+    nestedPopoverOpener = wrapper.get(".nested-popover-wrap .j3-popover-trigger > button").element as HTMLElement;
+    nestedMenuOpener = wrapper.get(".nested-menu-wrap .j3-popover-trigger > button").element as HTMLElement;
+
+    // Nested J3Popover inside #item slot must use its own 480 px opener and frameless detached placement.
+    nestedPopoverOpener.click();
+    await nextTick();
+    await nextTick();
+    const nestedPopoverPanel = wrapper.get('.j3-popover-panel[aria-label="Row details"]').element as HTMLElement;
+    expect(nestedPopoverPanel.style.left).toBe("480px");
+    expect(nestedPopoverPanel.style.minWidth).toBe("60px");
+    expect(nestedPopoverPanel.dataset.attach).toBe("detached");
+
+    // Close nested popover and open nested J3Menu inside #item slot; it must use its own 520 px trigger and frameless placement.
+    nestedPopoverOpener.click();
+    await nextTick();
+    nestedMenuOpener.click();
+    await nextTick();
+    await nextTick();
+    const nestedMenuPanel = wrapper.get('.j3-popover-panel[aria-label="Row actions"]').element as HTMLElement;
+    expect(nestedMenuPanel.style.left).toBe("520px");
+    expect(nestedMenuPanel.style.minWidth).toBe("70px");
+    expect(nestedMenuPanel.dataset.attach).toBe("detached");
+
+    wrapper.unmount();
+  });
 });
