@@ -79,12 +79,22 @@ function rawTaskOf(task: J3BoardTask): J3BoardTask {
   return task && typeof task === "object" ? toRaw(task) : task;
 }
 
+function hasNonEmptyId(
+  value: { id?: string | undefined } | J3BoardTask | null | undefined,
+): value is { id: string } {
+  return Boolean(value && typeof value === "object" && typeof value.id === "string" && value.id.length > 0);
+}
+
 function sameIdAndLabel(
   a: { id: string | undefined; label: string } | J3BoardTask | null | undefined,
   b: { id: string | undefined; label: string } | J3BoardTask | null | undefined,
 ): boolean {
   if (!a || !b || typeof a !== "object" || typeof b !== "object") return false;
   return a.id === b.id && a.label === b.label;
+}
+
+function enumerableOwnKeys(obj: object): Array<string | symbol> {
+  return Reflect.ownKeys(obj).filter((key) => Object.prototype.propertyIsEnumerable.call(obj, key));
 }
 
 function tasksShallowEqual(
@@ -94,13 +104,13 @@ function tasksShallowEqual(
   if (!a || !b || typeof a !== "object" || typeof b !== "object") return false;
   if (a === b) return true;
   if (a.id !== b.id || a.label !== b.label) return false;
-  const keysA = Object.keys(a);
-  const keysB = Object.keys(b);
+  const keysA = enumerableOwnKeys(a);
+  const keysB = enumerableOwnKeys(b);
   if (keysA.length !== keysB.length) return false;
-  const recA = a as unknown as Record<string, unknown>;
-  const recB = b as unknown as Record<string, unknown>;
+  const recA = a as unknown as Record<PropertyKey, unknown>;
+  const recB = b as unknown as Record<PropertyKey, unknown>;
   return keysA.every(
-    (key) => Object.prototype.hasOwnProperty.call(b, key) && Object.is(recA[key], recB[key]),
+    (key) => Object.prototype.propertyIsEnumerable.call(b, key) && Object.is(recA[key], recB[key]),
   );
 }
 
@@ -133,6 +143,7 @@ function reconcileColumns(
   let rawAccepted = false;
   let shallowAccepted = false;
   let idLabelAccepted = false;
+  let idAccepted = false;
 
   if (pending && pending.destColIndex >= 0 && pending.destColIndex < nextCols.length) {
     const fromPool = prevPools[pending.fromColIndex] ?? [];
@@ -160,7 +171,15 @@ function reconcileColumns(
     const nextDestIdLabel = nextDestTasks.filter((task) => sameIdAndLabel(task, pending)).length;
     idLabelAccepted = nextDestIdLabel > preDestIdLabel && nextFromIdLabel < preFromIdLabel;
 
-    if (rawAccepted || shallowAccepted || idLabelAccepted) {
+    if (hasNonEmptyId(pending)) {
+      const preFromId = fromPool.filter((entry) => entry.id === pending.id).length + 1;
+      const nextFromId = nextFromTasks.filter((task) => hasNonEmptyId(task) && task.id === pending.id).length;
+      const preDestId = destPool.filter((entry) => entry.id === pending.id).length;
+      const nextDestId = nextDestTasks.filter((task) => hasNonEmptyId(task) && task.id === pending.id).length;
+      idAccepted = nextDestId > preDestId && nextFromId < preFromId;
+    }
+
+    if (rawAccepted || shallowAccepted || idLabelAccepted || idAccepted) {
       activePending = pending;
     }
   }
@@ -366,6 +385,75 @@ function reconcileColumns(
         pendingMatched = true;
       }
     }
+
+    // Sub-pass 2c: Stable non-empty id fallback when label changed during an accepted move.
+    if (!pendingMatched && idAccepted && hasNonEmptyId(activePending)) {
+      for (let p = 0; p < destPool.length; ) {
+        const prevEntry = destPool[p];
+        let slotIdx = -1;
+        for (let i = 0; i < destTasks.length; i += 1) {
+          if (assignedKeys[destCol][i] !== null) continue;
+          if (sameIdAndLabel(destTasks[i], prevEntry)) {
+            slotIdx = i;
+            break;
+          }
+        }
+        if (slotIdx >= 0) {
+          assignedKeys[destCol][slotIdx] = prevEntry.key;
+          destPool.splice(p, 1);
+        } else {
+          p += 1;
+        }
+      }
+
+      for (let p = 0; p < destPool.length; ) {
+        const prevEntry = destPool[p];
+        if (!hasNonEmptyId(prevEntry) || prevEntry.id === activePending.id) {
+          p += 1;
+          continue;
+        }
+        const poolCount = destPool.filter((entry) => entry.id === prevEntry.id).length;
+        if (poolCount !== 1) {
+          p += 1;
+          continue;
+        }
+        const matchingSlots: number[] = [];
+        for (let i = 0; i < destTasks.length; i += 1) {
+          if (assignedKeys[destCol][i] === null && hasNonEmptyId(destTasks[i]) && destTasks[i].id === prevEntry.id) {
+            matchingSlots.push(i);
+          }
+        }
+        if (matchingSlots.length === 1) {
+          assignedKeys[destCol][matchingSlots[0]] = prevEntry.key;
+          destPool.splice(p, 1);
+        } else {
+          p += 1;
+        }
+      }
+
+      const unassignedIdSlots: number[] = [];
+      for (let i = 0; i < destTasks.length; i += 1) {
+        if (assignedKeys[destCol][i] === null && hasNonEmptyId(destTasks[i]) && destTasks[i].id === activePending.id) {
+          unassignedIdSlots.push(i);
+        }
+      }
+      let targetSlot = -1;
+      if (
+        activePending.destItemIndex >= 0
+        && activePending.destItemIndex < destTasks.length
+        && assignedKeys[destCol][activePending.destItemIndex] === null
+        && hasNonEmptyId(destTasks[activePending.destItemIndex])
+        && destTasks[activePending.destItemIndex].id === activePending.id
+      ) {
+        targetSlot = activePending.destItemIndex;
+      } else if (unassignedIdSlots.length === 1) {
+        targetSlot = unassignedIdSlots[0];
+      }
+      if (targetSlot >= 0) {
+        assignedKeys[destCol][targetSlot] = activePending.entryKey;
+        pendingMatched = true;
+      }
+    }
   }
 
   // Safety fallback if an accepted pending move still found no free slot in destCol.
@@ -441,10 +529,27 @@ function isColumnAtLimit(col: InternalBoardColumn): boolean {
 
 const root = ref<HTMLDivElement | null>(null);
 const localColumns = ref<InternalBoardColumn[]>(reconcileColumns([], props.columns));
-const hint = ref("");
+const hasAnnounced = ref(false);
+const statusMessage = ref("");
+let announceSeq = 0;
 const dropTarget = ref(-1);
 const isCoarse = ref(false);
 const warnedDuplicateIds = new Set<string>();
+
+function announceStatus(message: string): void {
+  const seq = ++announceSeq;
+  hasAnnounced.value = true;
+  if (statusMessage.value === message) {
+    statusMessage.value = "";
+    void nextTick(() => {
+      if (announceSeq === seq) {
+        statusMessage.value = message;
+      }
+    });
+  } else {
+    statusMessage.value = message;
+  }
+}
 
 function warnDuplicateTaskIds(columns: readonly InternalBoardColumn[]): void {
   const seen = new Set<string>();
@@ -480,15 +585,87 @@ function findEntryByKey(entryKey: string): { colIndex: number; taskIndex: number
 
 // One pointer transaction at a time, matching v1.38 drag.js (Escape / pointercancel / lostpointercapture cancel cleanly).
 type EndDrag = (event: PointerEvent | null, reason?: "commit" | "cancel" | "lost") => void;
-interface ActiveDrag {
-  pointerId: number;
+interface DragIdentity {
   entryKey: string;
-  originColIndex: number;
+  rawTask: J3BoardTask;
+  taskId: string | undefined;
+  taskLabel: string;
+  sourceColIndex: number;
+  sourceRawCol: J3BoardColumn;
+  sourceColLabel: string;
+  sourceColLimit: number | null | undefined;
+}
+interface ActiveDrag extends DragIdentity {
+  pointerId: number;
   isAttached: () => boolean;
   end: EndDrag;
 }
 let activeDrag: ActiveDrag | null = null;
 let pendingMove: PendingMove | null = null;
+
+function resolveSurvivingDragEntryKey(drag: DragIdentity): string | null {
+  const byKey = findEntryByKey(drag.entryKey);
+  if (byKey) return byKey.entry.key;
+
+  const rawMatches: InternalBoardEntry[] = [];
+  for (const col of localColumns.value) {
+    for (const entry of col.entries) {
+      if (rawTaskOf(entry.task) === drag.rawTask) {
+        rawMatches.push(entry);
+      }
+    }
+  }
+  if (rawMatches.length === 1) return rawMatches[0].key;
+
+  if (typeof drag.taskId === "string" && drag.taskId.length > 0) {
+    const idMatches: InternalBoardEntry[] = [];
+    for (const col of localColumns.value) {
+      for (const entry of col.entries) {
+        const task = rawTaskOf(entry.task);
+        if (hasNonEmptyId(task) && task.id === drag.taskId) {
+          idMatches.push(entry);
+        }
+      }
+    }
+    if (idMatches.length === 1) return idMatches[0].key;
+  }
+
+  const shallowMatches: InternalBoardEntry[] = [];
+  for (const col of localColumns.value) {
+    for (const entry of col.entries) {
+      if (tasksShallowEqual(rawTaskOf(entry.task), drag.rawTask)) {
+        shallowMatches.push(entry);
+      }
+    }
+  }
+  if (shallowMatches.length === 1) return shallowMatches[0].key;
+
+  return null;
+}
+
+function resolveSurvivingOriginColumnIndex(drag: DragIdentity): number {
+  const rawColIndex = localColumns.value.findIndex((c) => toRaw(c.raw) === drag.sourceRawCol);
+  if (rawColIndex >= 0) return rawColIndex;
+
+  const labelLimitMatches: number[] = [];
+  for (let i = 0; i < localColumns.value.length; i += 1) {
+    const col = localColumns.value[i];
+    if (col.label === drag.sourceColLabel && col.limit === drag.sourceColLimit) {
+      labelLimitMatches.push(i);
+    }
+  }
+  if (labelLimitMatches.length === 1) return labelLimitMatches[0];
+
+  const labelMatches: number[] = [];
+  for (let i = 0; i < localColumns.value.length; i += 1) {
+    if (localColumns.value[i].label === drag.sourceColLabel) {
+      labelMatches.push(i);
+    }
+  }
+  if (labelMatches.length === 1) return labelMatches[0];
+
+  return 0;
+}
 
 function cancelDrag(): void {
   activeDrag?.end(null, "cancel");
@@ -524,7 +701,7 @@ function moveEntry(entryKey: string, toIndex: number, trigger?: EventTarget | nu
   if (!source || !dest || fromIndex === toIndex || effectivelyDisabled(trigger)) return;
   if (taskIndex < 0 || taskIndex >= source.entries.length) return;
   if (isColumnAtLimit(dest)) {
-    hint.value = `${dest.label} is at its limit.`;
+    announceStatus(`${dest.label} is at its limit.`);
     return;
   }
   const [moved] = source.entries.splice(taskIndex, 1);
@@ -542,7 +719,7 @@ function moveEntry(entryKey: string, toIndex: number, trigger?: EventTarget | nu
     destItemIndex: dest.entries.length - 1,
   };
   pendingMove = currentPending;
-  hint.value = `${movedTask.label} moved to ${dest.label}.`;
+  announceStatus(`${movedTask.label} moved to ${dest.label}.`);
   const snapshot: J3BoardColumn[] = localColumns.value.map(columnToPublic);
   emit("move", { item: movedTask, from: fromIndex, to: toIndex });
   emit("update:columns", snapshot);
@@ -592,7 +769,14 @@ function onTaskPointerDown(event: PointerEvent, entryKey: string): void {
   if (event.button !== 0 || activeDrag !== null) return;
   const located = findEntryByKey(entryKey);
   if (!located || !localColumns.value[located.colIndex]) return;
-  const originColIndex = located.colIndex;
+  const sourceCol = localColumns.value[located.colIndex];
+  const sourceColIndex = located.colIndex;
+  const rawTask = rawTaskOf(located.entry.task);
+  const taskId = rawTask && typeof rawTask === "object" ? rawTask.id : undefined;
+  const taskLabel = rawTask && typeof rawTask === "object" ? rawTask.label : "";
+  const sourceRawCol = toRaw(sourceCol.raw);
+  const sourceColLabel = sourceCol.label;
+  const sourceColLimit = sourceCol.limit;
   const node = event.currentTarget as HTMLElement | null;
   if (!node || !root.value) return;
   const pointerId = event.pointerId;
@@ -618,8 +802,16 @@ function onTaskPointerDown(event: PointerEvent, entryKey: string): void {
 
   const end: EndDrag = (ev, reason) => {
     if (!activeDrag || activeDrag.pointerId !== pointerId || (ev && ev.pointerId !== pointerId)) return;
-    const draggedKey = activeDrag.entryKey;
-    const cancelOriginColIndex = activeDrag.originColIndex;
+    const dragSnapshot: DragIdentity = {
+      entryKey: activeDrag.entryKey,
+      rawTask: activeDrag.rawTask,
+      taskId: activeDrag.taskId,
+      taskLabel: activeDrag.taskLabel,
+      sourceColIndex: activeDrag.sourceColIndex,
+      sourceRawCol: activeDrag.sourceRawCol,
+      sourceColLabel: activeDrag.sourceColLabel,
+      sourceColLimit: activeDrag.sourceColLimit,
+    };
     const attached = activeDrag.isAttached();
     activeDrag = null;
     node.removeEventListener("pointermove", onMove);
@@ -645,23 +837,27 @@ function onTaskPointerDown(event: PointerEvent, entryKey: string): void {
     if (result === "commit" && ev) {
       const destIndex = hitTestColumn(ev.clientX, ev.clientY);
       if (destIndex >= 0) {
-        moveEntry(draggedKey, destIndex, node);
+        moveEntry(dragSnapshot.entryKey, destIndex, node);
       }
     } else if (result === "cancel") {
-      hint.value = "Move cancelled.";
+      announceStatus("Move cancelled.");
       void nextTick(() => {
-        const tasks = root.value?.querySelectorAll<HTMLElement>("[data-j3-board-entry]");
-        if (tasks) {
-          for (const taskNode of tasks) {
-            if (taskNode.dataset.j3BoardEntry === draggedKey) {
-              taskNode.focus();
-              return;
+        const survivingEntryKey = resolveSurvivingDragEntryKey(dragSnapshot);
+        if (survivingEntryKey !== null) {
+          const tasks = root.value?.querySelectorAll<HTMLElement>("[data-j3-board-entry]");
+          if (tasks) {
+            for (const taskNode of tasks) {
+              if (taskNode.dataset.j3BoardEntry === survivingEntryKey) {
+                taskNode.focus();
+                return;
+              }
             }
           }
         }
         const cols = root.value?.querySelectorAll<HTMLElement>("section.j3-board-column");
         if (cols && cols.length > 0) {
-          (cols[cancelOriginColIndex] ?? cols[0])?.focus();
+          const targetColIndex = resolveSurvivingOriginColumnIndex(dragSnapshot);
+          (cols[targetColIndex] ?? cols[0])?.focus();
         }
       });
     }
@@ -672,7 +868,13 @@ function onTaskPointerDown(event: PointerEvent, entryKey: string): void {
   activeDrag = {
     pointerId,
     entryKey,
-    originColIndex,
+    rawTask,
+    taskId,
+    taskLabel,
+    sourceColIndex,
+    sourceRawCol,
+    sourceColLabel,
+    sourceColLimit,
     isAttached,
     end,
   };
@@ -864,6 +1066,6 @@ onBeforeUnmount(() => {
       </section>
     </div>
 
-    <small class="j3-board-hint" role="status">{{ hint || DEFAULT_HINT }}</small>
+    <small class="j3-board-hint" role="status">{{ hasAnnounced ? statusMessage : DEFAULT_HINT }}</small>
   </div>
 </template>
