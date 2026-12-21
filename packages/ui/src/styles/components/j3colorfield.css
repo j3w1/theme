@@ -16,17 +16,6 @@
     font-weight: 400;
     line-height: var(--v5-type-leading-ui);
   }
-  .j3-color-field > .j3-color-field-validity {
-    position: absolute;
-    inset: 0 auto auto 0;
-    width: 1px;
-    height: 1px;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    opacity: 0;
-    pointer-events: none;
-  }
   .j3-color-field > .j3-color-field-field {
     display: contents;
   }
@@ -104,7 +93,7 @@
     height: 120px;
     background-image:
       linear-gradient(transparent, var(--color-v5-canvas)),
-      linear-gradient(90deg, var(--color-v5-print-surface), transparent);
+      linear-gradient(90deg, var(--color-v5-optical-white), transparent);
     touch-action: none;
     cursor: crosshair;
   }
@@ -119,7 +108,7 @@
     width: 10px;
     height: 10px;
     border-radius: 50%;
-    border: 2px solid var(--color-v5-print-surface);
+    border: 2px solid var(--color-v5-optical-white);
     outline: var(--v5-size-hair) solid var(--color-v5-canvas);
     transform: translate(-50%, -50%);
     pointer-events: none;
@@ -147,10 +136,23 @@
     height: 20px;
   }
   .j3-color-field .j3-color-field-swatches {
+    position: relative;
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     gap: var(--v5-size-space-8);
+  }
+  .j3-color-field .j3-color-field-swatches > .j3-color-field-validity {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    pointer-events: none;
+    z-index: -1;
   }
   .j3-color-field .j3-color-field-swatch {
     display: grid;

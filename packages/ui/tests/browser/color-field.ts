@@ -6,11 +6,11 @@ target.id = "color-fields";
 target.style.cssText = "padding: 24px; max-width: 640px";
 document.getElementById("app")?.setAttribute("hidden", "");
 
-const restColour = ref("#f73f35");
-const opacityColour = ref("#f73f35");
-const swatchesColour = ref("#82b4ff");
-const fieldColour = ref("#ffa2a7");
-const formColour = ref("#f73f35");
+const restColour = ref<string | undefined>("#f73f35");
+const opacityColour = ref<string | undefined>("#f73f35");
+const swatchesColour = ref<string | undefined>("#82b4ff");
+const fieldColour = ref<string | undefined>("#ffa2a7");
+const formColour = ref<string | undefined>("#f73f35");
 const formSubmitted = ref("");
 const swatchesFormColour = ref<string | undefined>(undefined);
 const swatchesFormSubmitted = ref("");
@@ -23,7 +23,7 @@ createApp(() =>
         h(J3ColorField, {
           label: "Accent",
           modelValue: restColour.value,
-          "onUpdate:modelValue": (next: string) => {
+          "onUpdate:modelValue": (next: string | undefined) => {
             restColour.value = next;
           },
         }),
@@ -43,7 +43,7 @@ createApp(() =>
           label: "Overlay",
           opacity: true,
           modelValue: opacityColour.value,
-          "onUpdate:modelValue": (next: string) => {
+          "onUpdate:modelValue": (next: string | undefined) => {
             opacityColour.value = next;
           },
         }),
@@ -54,7 +54,7 @@ createApp(() =>
           label: "Palette",
           swatchesOnly: true,
           modelValue: swatchesColour.value,
-          "onUpdate:modelValue": (next: string) => {
+          "onUpdate:modelValue": (next: string | undefined) => {
             swatchesColour.value = next;
           },
         }),
@@ -64,7 +64,7 @@ createApp(() =>
         h(J3Field, { label: "Series colour", hint: "Choose a swatch or hex.", required: true }, () =>
           h(J3ColorField, {
             modelValue: fieldColour.value,
-            "onUpdate:modelValue": (next: string) => {
+            "onUpdate:modelValue": (next: string | undefined) => {
               fieldColour.value = next;
             },
           }),
@@ -91,7 +91,7 @@ createApp(() =>
             name: "accent",
             required: true,
             modelValue: formColour.value,
-            "onUpdate:modelValue": (next: string) => {
+            "onUpdate:modelValue": (next: string | undefined) => {
               formColour.value = next;
             },
           }),
@@ -116,7 +116,7 @@ createApp(() =>
             swatchesOnly: true,
             required: true,
             modelValue: swatchesFormColour.value,
-            "onUpdate:modelValue": (next: string) => {
+            "onUpdate:modelValue": (next: string | undefined) => {
               swatchesFormColour.value = next;
             },
           }),

@@ -51,7 +51,7 @@ export interface J3ColorFieldProps {
 }
 
 export interface J3ColorFieldEvents {
-  "update:modelValue": [value: string];
+  "update:modelValue": [value: string | undefined];
 }
 
 export interface J3ColorFieldMethods {
@@ -90,7 +90,7 @@ export const colorFieldMetadata = {
   },
   slots: {},
   events: {
-    "update:modelValue": { payload: ["value: string"] },
+    "update:modelValue": { payload: ["value: string | undefined"] },
   },
   methods: {
     focus: { parameters: [], returns: "void" },
@@ -158,7 +158,18 @@ export function hexToHsva(hex: string, currentHue = 0): HsvaColor {
   return { h, s, v, a };
 }
 
-export function hsvaToHex(h: number, s: number, v: number, a: number, includeAlpha: boolean): string {
+export function alphaPercentToHex(alpha: number): string {
+  return byteToHex(Math.max(0, Math.min(100, Math.round(alpha))) / 100);
+}
+
+export function hsvaToHex(
+  h: number,
+  s: number,
+  v: number,
+  a: number,
+  includeAlpha: boolean,
+  alphaByte?: string,
+): string {
   const sat = Math.max(0, Math.min(1, s));
   const val = Math.max(0, Math.min(1, v));
   const hue = ((h % 360) + 360) % 360;
@@ -176,6 +187,6 @@ export function hsvaToHex(h: number, s: number, v: number, a: number, includeAlp
   ];
   const [r1, g1, b1] = table[Math.floor(sector) % 6];
   const m = val - c;
-  const alphaHex = includeAlpha || alpha !== 100 ? byteToHex(alpha / 100) : "";
+  const alphaHex = includeAlpha || alpha !== 100 ? (alphaByte ?? alphaPercentToHex(alpha)) : "";
   return `#${byteToHex(r1 + m)}${byteToHex(g1 + m)}${byteToHex(b1 + m)}${alphaHex}`;
 }

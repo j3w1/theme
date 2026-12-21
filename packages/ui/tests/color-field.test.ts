@@ -2,7 +2,7 @@ import { mount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
 import { createSSRApp, defineComponent, h, nextTick, ref } from "vue";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import UI, { components, J3ColorField, J3Field, J3Fieldset, J3Popover } from "../src/index";
+import UI, { components, J3ColorField, J3Field, J3Fieldset, J3Popover, type J3ColorFieldEvents } from "../src/index";
 import {
   DEFAULT_COLOR_SWATCHES,
   hexToHsva,
@@ -142,12 +142,12 @@ it("J3ColorField: renders 16 px preview chip, hex input, picker button and 6 def
 });
 
 it("J3ColorField: invalid text stays in the field while model and preview keep the last valid colour", async () => {
-  const colour = ref("#f73f35");
+  const colour = ref<string | undefined>("#f73f35");
   const Host = defineComponent(() => () =>
     h(J3ColorField, {
       label: "Series colour",
       modelValue: colour.value,
-      "onUpdate:modelValue": (next: string) => {
+      "onUpdate:modelValue": (next: string | undefined) => {
         colour.value = next;
       },
     }),
@@ -177,13 +177,13 @@ it("J3ColorField: invalid text stays in the field while model and preview keep t
 });
 
 it("J3ColorField: hex typing honours IME isComposing guard and commits on compositionend", async () => {
-  const colour = ref("#f73f35");
-  const updates: string[] = [];
+  const colour = ref<string | undefined>("#f73f35");
+  const updates: Array<string | undefined> = [];
   const Host = defineComponent(() => () =>
     h(J3ColorField, {
       label: "Accent",
       modelValue: colour.value,
-      "onUpdate:modelValue": (next: string) => {
+      "onUpdate:modelValue": (next: string | undefined) => {
         updates.push(next);
         colour.value = next;
       },
@@ -221,12 +221,12 @@ it("J3ColorField: hex typing honours IME isComposing guard and commits on compos
 });
 
 it("J3ColorField: swatch radiogroup supports click, arrow wrap, Home and End with focus movement", async () => {
-  const colour = ref("#f73f35");
+  const colour = ref<string | undefined>("#f73f35");
   const Host = defineComponent(() => () =>
     h(J3ColorField, {
       label: "Accent",
       modelValue: colour.value,
-      "onUpdate:modelValue": (next: string) => {
+      "onUpdate:modelValue": (next: string | undefined) => {
         colour.value = next;
       },
     }),
@@ -295,13 +295,13 @@ it("J3ColorField: disabled and readonly block edits while readonly keeps hex inp
 });
 
 it("J3ColorField: popover SV pad keyboard + pointer drag with Escape restore, Hue/Opacity ranges, and opacity #rrggbbaa", async () => {
-  const colour = ref("#f73f35");
+  const colour = ref<string | undefined>("#f73f35");
   const Host = defineComponent(() => () =>
     h(J3ColorField, {
       label: "Accent",
       opacity: true,
       modelValue: colour.value,
-      "onUpdate:modelValue": (next: string) => {
+      "onUpdate:modelValue": (next: string | undefined) => {
         colour.value = next;
       },
     }),
@@ -343,16 +343,16 @@ it("J3ColorField: popover SV pad keyboard + pointer drag with Escape restore, Hu
   expect(sliders[1].attributes("aria-label")).toBe("Opacity (%)");
 
   await sliders[1].trigger("keydown", { key: "ArrowLeft", shiftKey: true });
-  expect(colour.value.endsWith("e6")).toBe(true);
+  expect(colour.value?.endsWith("e6")).toBe(true);
 });
 
 it("J3ColorField: wires enclosing J3Field/J3Fieldset and isolates nested popover controls from J3Field context", async () => {
-  const colour = ref("#f73f35");
+  const colour = ref<string | undefined>("#f73f35");
   const Host = defineComponent(() => () =>
     h(J3Field, { label: "Brand colour", hint: "Used for chart accents.", required: true, error: "Contrast too low." }, () =>
       h(J3ColorField, {
         modelValue: colour.value,
-        "onUpdate:modelValue": (next: string) => {
+        "onUpdate:modelValue": (next: string | undefined) => {
           colour.value = next;
         },
       }),
@@ -518,14 +518,14 @@ it("J3ColorField: SV Escape rollback restores unset modelValue (undefined) witho
 });
 
 it("J3ColorField: toggling swatchesOnly or disabled mid-drag cleans up drag/Escape listeners and popover open state", async () => {
-  const colour = ref("#f73f35");
+  const colour = ref<string | undefined>("#f73f35");
   const swatchesOnly = ref(false);
   const Host = defineComponent(() => () =>
     h(J3ColorField, {
       label: "Accent",
       swatchesOnly: swatchesOnly.value,
       modelValue: colour.value,
-      "onUpdate:modelValue": (next: string) => {
+      "onUpdate:modelValue": (next: string | undefined) => {
         colour.value = next;
       },
     }),
@@ -554,11 +554,54 @@ it("J3ColorField: toggling swatchesOnly or disabled mid-drag cleans up drag/Esca
   swatchesOnly.value = false;
   await nextTick();
   expect(wrapper.get("button.j3-color-field-open").attributes("aria-expanded")).toBe("false");
+
+  // Disabling or making readonly mid-IME composition clears outerComposing so typing after unlock commits normally
+  const disabled = ref(false);
+  const readonly = ref(false);
+  const lockColour = ref("#f73f35");
+  const LockHost = defineComponent(() => () =>
+    h(J3ColorField, {
+      label: "Accent",
+      disabled: disabled.value,
+      readonly: readonly.value,
+      modelValue: lockColour.value,
+      "onUpdate:modelValue": (next: string | undefined) => {
+        if (next !== undefined) lockColour.value = next;
+      },
+    }),
+  );
+  const lockWrapper = mount(LockHost, { attachTo: document.body });
+  const lockInput = lockWrapper.get(".j3-text-field-input");
+  const lockInputEl = lockInput.element as HTMLInputElement;
+
+  lockInputEl.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
+  lockInputEl.value = "#82d";
+  lockInputEl.dispatchEvent(new InputEvent("input", { bubbles: true, isComposing: true }));
+  await nextTick();
+  disabled.value = true;
+  await nextTick();
+  disabled.value = false;
+  await nextTick();
+  await lockInput.setValue("#82d9a0");
+  await nextTick();
+  expect(lockColour.value).toBe("#82d9a0");
+
+  lockInputEl.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
+  lockInputEl.value = "#ffa";
+  lockInputEl.dispatchEvent(new InputEvent("input", { bubbles: true, isComposing: true }));
+  await nextTick();
+  readonly.value = true;
+  await nextTick();
+  readonly.value = false;
+  await nextTick();
+  await lockInput.setValue("#ffa2a7");
+  await nextTick();
+  expect(lockColour.value).toBe("#ffa2a7");
 });
 
 it("J3ColorField: IME composition works on the outer hex input even when mounted inside a J3Popover", async () => {
-  const colour = ref("#f73f35");
-  const updates: string[] = [];
+  const colour = ref<string | undefined>("#f73f35");
+  const updates: Array<string | undefined> = [];
   const Host = defineComponent(() => () =>
     h(J3Popover, { open: true, label: "Filter settings" }, {
       trigger: () => h("button", { type: "button" }, "Open host popover"),
@@ -566,7 +609,7 @@ it("J3ColorField: IME composition works on the outer hex input even when mounted
         h(J3ColorField, {
           label: "Accent",
           modelValue: colour.value,
-          "onUpdate:modelValue": (next: string) => {
+          "onUpdate:modelValue": (next: string | undefined) => {
             updates.push(next);
             colour.value = next;
           },
@@ -592,7 +635,7 @@ it("J3ColorField: IME composition works on the outer hex input even when mounted
 });
 
 it("J3ColorField: native form submission and constraint validation work for normal and swatchesOnly modes", async () => {
-  const colour = ref("#f73f35");
+  const colour = ref<string | undefined>("#f73f35");
   const Host = defineComponent(() => () =>
     h("form", null, [
       h(J3ColorField, {
@@ -600,7 +643,7 @@ it("J3ColorField: native form submission and constraint validation work for norm
         name: "accent",
         required: true,
         modelValue: colour.value,
-        "onUpdate:modelValue": (next: string) => {
+        "onUpdate:modelValue": (next: string | undefined) => {
           colour.value = next;
         },
       }),
@@ -629,7 +672,7 @@ it("J3ColorField: native form submission and constraint validation work for norm
   expect(form.checkValidity()).toBe(true);
   expect(new FormData(form).get("accent")).toBe("#82d9a0");
 
-  // swatchesOnly mode participates in FormData and required constraint validation
+  // swatchesOnly mode participates in FormData, keeps unset radios unchecked, and routes validation focus to visible radio
   const swColour = ref<string | undefined>(undefined);
   const SwatchesHost = defineComponent(() => () =>
     h("form", null, [
@@ -639,7 +682,7 @@ it("J3ColorField: native form submission and constraint validation work for norm
         swatchesOnly: true,
         required: true,
         modelValue: swColour.value,
-        "onUpdate:modelValue": (next: string) => {
+        "onUpdate:modelValue": (next: string | undefined) => {
           swColour.value = next;
         },
       }),
@@ -647,25 +690,101 @@ it("J3ColorField: native form submission and constraint validation work for norm
   );
   const swWrapper = mount(SwatchesHost, { attachTo: document.body });
   const swForm = swWrapper.get("form").element as HTMLFormElement;
+  const swRadios = swWrapper.findAll('[role="radio"]');
+  expect(swRadios.every((r) => r.attributes("aria-checked") === "false")).toBe(true);
+  expect(swRadios[0].attributes("tabindex")).toBe("0");
   expect(swForm.checkValidity()).toBe(false);
   expect(new FormData(swForm).get("brand")).toBe("");
+  // Invalid validation routes focus to the visible swatch radio rather than the hidden validator input
+  swForm.reportValidity();
+  await nextTick();
+  expect(document.activeElement).toBe(swRadios[0].element);
 
-  await swWrapper.findAll('[role="radio"]')[2].trigger("click");
+  await swRadios[2].trigger("click");
   await nextTick();
   expect(swColour.value).toBe("#82d9a0");
+  expect(swRadios[2].attributes("aria-checked")).toBe("true");
   expect(swForm.checkValidity()).toBe(true);
   expect(new FormData(swForm).get("brand")).toBe("#82d9a0");
+
+  // Named optional field initially set to #f73f35: clearing text blocks submit so FormData never silently submits stale #f73f35
+  const optColour = ref<string | undefined>("#f73f35");
+  const OptHost = defineComponent(() => () =>
+    h("form", null, [
+      h(J3ColorField, {
+        label: "Optional accent",
+        name: "opt",
+        modelValue: optColour.value,
+        "onUpdate:modelValue": (next: string | undefined) => {
+          optColour.value = next;
+        },
+      }),
+    ]),
+  );
+  const optWrapper = mount(OptHost, { attachTo: document.body });
+  const optForm = optWrapper.get("form").element as HTMLFormElement;
+  const optInput = optWrapper.get(".j3-text-field-input");
+  await optInput.setValue("");
+  await nextTick();
+  expect((optInput.element as HTMLInputElement).validity.valid).toBe(false);
+  expect(optForm.checkValidity()).toBe(false);
+
+  // Controlled parent rejecting a syntactically valid text edit reconciles displayed input with accepted modelValue and FormData
+  const RejectFormHost = defineComponent(() => () =>
+    h("form", null, [
+      h(J3ColorField, {
+        label: "Locked accent",
+        name: "locked",
+        modelValue: "#f73f35",
+        "onUpdate:modelValue": () => {},
+      }),
+    ]),
+  );
+  const rejectWrapper = mount(RejectFormHost, { attachTo: document.body });
+  const rejectForm = rejectWrapper.get("form").element as HTMLFormElement;
+  const rejectInput = rejectWrapper.get(".j3-text-field-input");
+  await rejectInput.setValue("#82d9a0");
+  await nextTick();
+  await nextTick();
+  expect((rejectInput.element as HTMLInputElement).value).toBe("#f73f35");
+  expect(new FormData(rejectForm).get("locked")).toBe("#f73f35");
+  expect(rejectForm.checkValidity()).toBe(true);
+
+  // Native form reset restores initial modelValue across visible input and hidden FormData
+  const resetColour = ref<string | undefined>("#f73f35");
+  const ResetHost = defineComponent(() => () =>
+    h("form", null, [
+      h(J3ColorField, {
+        label: "Resettable accent",
+        name: "resettable",
+        modelValue: resetColour.value,
+        "onUpdate:modelValue": (next: string | undefined) => {
+          resetColour.value = next;
+        },
+      }),
+    ]),
+  );
+  const resetWrapper = mount(ResetHost, { attachTo: document.body });
+  const resetForm = resetWrapper.get("form").element as HTMLFormElement;
+  await resetWrapper.get(".j3-text-field-input").setValue("#82d9a0");
+  await nextTick();
+  expect(resetColour.value).toBe("#82d9a0");
+  resetForm.reset();
+  await nextTick();
+  expect(resetColour.value).toBe("#f73f35");
+  expect((resetWrapper.get(".j3-text-field-input").element as HTMLInputElement).value).toBe("#f73f35");
+  expect(new FormData(resetForm).get("resettable")).toBe("#f73f35");
 });
 
 it("J3ColorField: exact RGBA swatch matching distinguishes alpha variants and preserves caller radiogroup label", async () => {
-  const colour = ref("#f73f35");
+  const colour = ref<string | undefined>("#f73f35");
   const Host = defineComponent(() => () =>
     h(J3ColorField, {
       label: "Overlay",
       opacity: true,
       colors: ["#f73f35", "#f73f3580", "#82d9a0"],
       modelValue: colour.value,
-      "onUpdate:modelValue": (next: string) => {
+      "onUpdate:modelValue": (next: string | undefined) => {
         colour.value = next;
       },
     }),
@@ -684,18 +803,33 @@ it("J3ColorField: exact RGBA swatch matching distinguishes alpha variants and pr
   expect(swatches()[1].attributes("aria-checked")).toBe("true");
   expect(swatches()[1].attributes("tabindex")).toBe("0");
 
-  // swatchesOnly preserves explicit caller aria-label on the radiogroup
+  // swatchesOnly preserves explicit caller aria-label standalone and inside J3Field
   const customAria = mountColorField({ swatchesOnly: true, label: "Accent" }, { "aria-label": "Custom palette" });
   expect(customAria.get('[role="radiogroup"]').attributes("aria-label")).toBe("Custom palette");
+
+  const inFieldCustomAria = mount(
+    defineComponent(() => () =>
+      h(J3Field, { label: "Field label" }, () =>
+        h(J3ColorField, { swatchesOnly: true, modelValue: "#f73f35", "aria-label": "Explicit group label" }),
+      ),
+    ),
+    { attachTo: document.body },
+  );
+  expect(inFieldCustomAria.get('[role="radiogroup"]').attributes("aria-label")).toBe("Explicit group label");
+  expect(inFieldCustomAria.get('[role="radiogroup"]').attributes("aria-labelledby")).toBeUndefined();
+
+  // Public J3ColorFieldEvents allows string | undefined payload (e.g. Escape rollback on unset model)
+  const checkPayload: J3ColorFieldEvents["update:modelValue"] = [undefined];
+  expect(checkPayload[0]).toBeUndefined();
 });
 
 it("J3ColorField: opening popover focuses SV pad, keyboard steps by exact 1%/10%, and pointermove tracks drag", async () => {
-  const colour = ref("#f73f35");
+  const colour = ref<string | undefined>("#f73f35");
   const Host = defineComponent(() => () =>
     h(J3ColorField, {
       label: "Accent",
       modelValue: colour.value,
-      "onUpdate:modelValue": (next: string) => {
+      "onUpdate:modelValue": (next: string | undefined) => {
         colour.value = next;
       },
     }),
@@ -715,11 +849,11 @@ it("J3ColorField: opening popover focuses SV pad, keyboard steps by exact 1%/10%
   await sv.trigger("keydown", { key: "ArrowLeft", shiftKey: true });
   expect(Number(sv.attributes("aria-valuenow"))).toBe(initialSat - 11);
 
-  const beforeDown = hexToHsva(colour.value);
+  const beforeDown = hexToHsva(colour.value!);
   await sv.trigger("keydown", { key: "ArrowDown" });
-  expect(Math.round(hexToHsva(colour.value).v * 100)).toBe(Math.round(beforeDown.v * 100) - 1);
+  expect(Math.round(hexToHsva(colour.value!).v * 100)).toBe(Math.round(beforeDown.v * 100) - 1);
   await sv.trigger("keydown", { key: "ArrowDown", shiftKey: true });
-  expect(Math.round(hexToHsva(colour.value).v * 100)).toBe(Math.round(beforeDown.v * 100) - 11);
+  expect(Math.round(hexToHsva(colour.value!).v * 100)).toBe(Math.round(beforeDown.v * 100) - 11);
 
   // Pointer drag tracks pointermove (both Escape rollback and pointerup commit)
   const svEl = mockRect(sv.element as HTMLElement, { left: 100, top: 50, width: 200, height: 100 });
@@ -745,4 +879,30 @@ it("J3ColorField: opening popover focuses SV pad, keyboard steps by exact 1%/10%
   svEl.dispatchEvent(new PointerEvent("pointerup", { pointerId: 3, clientX: 260, clientY: 55, bubbles: true }));
   await nextTick();
   expect(colour.value).toBe(afterMove2);
+
+  // Channel fidelity: opacity slider preserves untouched RGB (#ff0100), SV edit preserves untouched alpha byte (#12345601)
+  const fidelityColour = ref<string | undefined>("#ff0100");
+  const FidelityHost = defineComponent(() => () =>
+    h(J3ColorField, {
+      label: "Fidelity",
+      opacity: true,
+      modelValue: fidelityColour.value,
+      "onUpdate:modelValue": (next: string | undefined) => {
+        fidelityColour.value = next;
+      },
+    }),
+  );
+  const fWrapper = mount(FidelityHost, { attachTo: document.body });
+  await fWrapper.get("button.j3-color-field-open").trigger("click");
+  await nextTick();
+  const fSliders = fWrapper.findAll('.j3-color-field-picker .j3-range [role="slider"]');
+  await fSliders[1].trigger("keydown", { key: "ArrowLeft", shiftKey: true });
+  await nextTick();
+  expect(fidelityColour.value).toBe("#ff0100e6");
+
+  fidelityColour.value = "#12345601";
+  await nextTick();
+  await fWrapper.get(".j3-color-field-sv").trigger("keydown", { key: "ArrowRight" });
+  await nextTick();
+  expect(fidelityColour.value?.endsWith("01")).toBe(true);
 });

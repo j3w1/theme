@@ -13,7 +13,7 @@ Choose a swatch, type a hex colour or use the colour picker.
 import { ref } from "vue";
 import { J3ColorField } from "@j3w1/ui";
 
-const selection = ref("#ffa2a7");
+const selection = ref<string | undefined>("#ffa2a7");
 </script>
 
 <template>
@@ -42,7 +42,7 @@ Open the picker sheet and drag within the colour plane, or tap a swatch.
 
 ## Keyboard
 
-Tab moves from the hex input to the open-picker button and then to the swatch radiogroup's one tab stop (the selected swatch, else the first). Typing edits the hex draft; valid #rrggbb or #rrggbbaa values update the model immediately while invalid text stays in the input and IME composition waits until compositionend before validating. In the swatch radiogroup, Arrow keys wrap through swatches and Home and End jump to the first and last, moving focus and updating the colour. Enter or Space on the open-picker button opens the colour picker popover: Tab reaches the Saturation and Value plane (Arrow keys move 1 % and Shift+Arrow 10 %; pointer drag supports Escape to restore the pre-drag colour without closing), Hue (0–359) and Opacity (0–100 %) sliders, and a synced Hex input; Escape closes the popover and returns focus to the open-picker button. Disabled controls are skipped; readonly keeps the hex input focusable while disabling swatches and the picker.
+Tab moves from the hex input to the open-picker button and then to the swatch radiogroup's one tab stop (the selected swatch, else the first). Typing edits the hex draft; valid #rrggbb or #rrggbbaa values update the model immediately while invalid text stays in the input and IME composition waits until compositionend before validating. In the swatch radiogroup, Arrow keys wrap through swatches and Home and End jump to the first and last, moving focus and updating the colour. Enter or Space on the open-picker button opens the colour picker popover and focuses the Saturation and Value plane (Arrow keys move 1 % and Shift+Arrow 10 %; pointer drag supports Escape to restore the pre-drag colour without closing); Tab then moves to the Hue (0–359) and Opacity (0–100 %) sliders and the synced Hex input; Escape closes the popover and returns focus to the open-picker button. Disabled controls are skipped; readonly keeps the hex input focusable while disabling swatches and the picker.
 
 ## Accessibility
 
@@ -76,7 +76,7 @@ Import from `@j3w1/ui`.
 
 | Event | Payload |
 | --- | --- |
-| `update:modelValue` | `value: string` |
+| `update:modelValue` | `value: string \| undefined` |
 
 | Method | Parameters | Returns |
 | --- | --- | --- |
@@ -93,7 +93,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-heading`
 - `--color-v5-icon`
 - `--color-v5-line`
-- `--color-v5-print-surface`
+- `--color-v5-optical-white`
 - `--color-v5-text`
 - `--v5-size-hair`
 - `--v5-size-panel-padding`

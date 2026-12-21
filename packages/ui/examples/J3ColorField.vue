@@ -2,7 +2,7 @@
 import { ref } from "vue";
 import { J3ColorField } from "@j3w1/ui";
 
-const selection = ref("#ffa2a7");
+const selection = ref<string | undefined>("#ffa2a7");
 </script>
 
 <template>

@@ -276,19 +276,36 @@ test(
     await root.locator("#cf-form-submit").click();
     await expect(root.locator("#cf-form-out")).toHaveText("#82d9a0");
 
+    // Swatches-only form: unset required model starts with no radio checked and routes invalid submit focus to a visible radio
+    const swFormRadios = root.locator('#cf-swatches-form [role="radio"]');
+    for (let i = 0; i < 6; i++) {
+      await expect(swFormRadios.nth(i)).toHaveAttribute("aria-checked", "false");
+    }
     await root.locator("#cf-swatches-form-submit").click();
     await expect(root.locator("#cf-swatches-form-out")).toHaveText("");
-    await root.locator('#cf-swatches-form [role="radio"]').nth(1).click();
+    await expect(swFormRadios.nth(0)).toBeFocused();
+    await swFormRadios.nth(1).click();
     await root.locator("#cf-swatches-form-submit").click();
     await expect(root.locator("#cf-swatches-form-out")).toHaveText("#ffa2a7");
 
-    // Forced-colors mode: focused selected swatch outline resolves to system Highlight (not theme red)
+    // Forced-colors mode: focused AND selected swatch (#82d9a0 at index 2) outline matches system Highlight (not theme red)
     await page.emulateMedia({ forcedColors: "active" });
+    const systemHighlight = await page.evaluate(() => {
+      const probe = document.createElement("span");
+      probe.style.outline = "1px solid Highlight";
+      document.body.appendChild(probe);
+      const color = getComputedStyle(probe).outlineColor;
+      probe.remove();
+      return color;
+    });
     await root.locator("#before-cf").focus();
     await page.keyboard.press("Tab");
     await page.keyboard.press("Tab");
     await page.keyboard.press("Tab");
-    const forcedOutline = await swatches.nth(0).evaluate((el) => getComputedStyle(el).outlineColor);
+    await expect(swatches.nth(2)).toBeFocused();
+    await expect(swatches.nth(2)).toHaveAttribute("aria-checked", "true");
+    const forcedOutline = await swatches.nth(2).evaluate((el) => getComputedStyle(el).outlineColor);
+    expect(forcedOutline).toBe(systemHighlight);
     expect(forcedOutline).not.toBe(V138.focus);
     await page.emulateMedia({ forcedColors: "none" });
 
@@ -351,7 +368,7 @@ test(
     category: "appearance",
     states: ["open", "rest"],
     variants: ["default", "opacity", "swatches-only"],
-    note: "Analyst A97: (1) Open picker popover (SV pad, thumb, hint, Hue, Opacity, picker Hex) is reported apart as 'not compared yet: tool limit (#451)' and verified against values measured in Chromium (1440x900, getComputedStyle + getBoundingClientRect) on pinned docs-site-v1.38.html (sha256 84219155..., #j3colorfield, lines 748, 1237, 1404-1407, 1555-1557, 4841) after clicking .j3-open-picker; #451 reruns it. (2) swatchesOnly and closed-field #rrggbbaa output have 'no v1.38 reference' (A47.2, spec/components/j3colorfield.md) and reuse only approved v5 roles and sizes measured on #j3colorfield. No manual screen reader claim.",
+    note: "Analyst A97: (1) Open picker popover (SV pad, thumb, hint, Hue, Opacity, picker Hex) is reported apart as 'not compared yet: tool limit (#451)' and verified against values measured in Chromium (1440x900, getComputedStyle + getBoundingClientRect) on pinned docs-site-v1.38.html (sha256 84219155..., #j3colorfield, lines 748, 1237, 1404-1407, 1555-1557, 4841) after clicking .j3-open-picker; #451 reruns it. (2) swatchesOnly and closed-field #rrggbbaa output have 'no v1.38 reference' (A47.2, inventory C1 row 22 and exports/ui/contracts/j3colorfield.json) and reuse only approved v5 roles and sizes measured on #j3colorfield. No manual screen reader claim.",
   }),
   async ({ page }, testInfo) => {
     const root = await fixture(page);
@@ -471,7 +488,7 @@ test(
     });
     await page.keyboard.press("Escape");
 
-    // swatchesOnly (A47.2: no v1.38 reference on #j3colorfield; spec/components/j3colorfield.md):
+    // swatchesOnly (A47.2: no v1.38 reference on #j3colorfield; inventory C1 row 22 and exports/ui/contracts/j3colorfield.json):
     // reuses only the approved v5 roles and sizes measured on #j3colorfield (24 px swatches, 8 px gap, 2 px heading ring, 1 px line dark ring).
     const swGroup = root.locator('#cf-swatches-only [role="radiogroup"]');
     expect(await styleOf(swGroup, ["display", "flex-wrap", "row-gap", "column-gap"])).toEqual({

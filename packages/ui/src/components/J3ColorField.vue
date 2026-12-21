@@ -29,6 +29,7 @@ import {
 } from "vue";
 import { useSelectable } from "../config";
 import {
+  alphaPercentToHex,
   colorFieldDefaults,
   DEFAULT_COLOR_SWATCHES,
   hexToHsva,
@@ -66,6 +67,7 @@ const fieldsetDisabled = useFieldsetDisabled();
 const ownId = useId();
 
 const model = useModel(props, "modelValue");
+const initialModel = props.modelValue;
 const draft = ref(model.value ?? "");
 const lastValid = ref("#000000");
 const hasValidModel = ref(false);
@@ -78,6 +80,7 @@ const outerComposing = ref(false);
 const popoverComposing = ref(false);
 let outerInputComposing = false;
 let popoverInputComposing = false;
+let pendingHexSeq = 0;
 
 interface PendingHsva {
   seq: number;
@@ -93,6 +96,7 @@ interface PendingHsva {
 let pendingHsvaSeq = 0;
 let pendingHsva: PendingHsva | null = null;
 
+const rootEl = useTemplateRef<HTMLDivElement>("rootEl");
 const outerFieldEl = useTemplateRef<HTMLDivElement>("outerFieldEl");
 const outerField = useTemplateRef<InstanceType<typeof J3TextField>>("outerField");
 const swatchesValidityInput = useTemplateRef<HTMLInputElement>("swatchesValidityInput");
@@ -195,6 +199,10 @@ watch(isLocked, (locked) => {
   if (locked) {
     endSvDrag?.("lost");
     if (open.value) open.value = false;
+    outerComposing.value = false;
+    outerInputComposing = false;
+    popoverComposing.value = false;
+    popoverInputComposing = false;
   }
 });
 
@@ -244,6 +252,7 @@ const committedFormValue = computed(() => (hasValidModel.value ? lastValid.value
 
 const validColors = computed(() => (props.colors ?? DEFAULT_COLOR_SWATCHES).filter(isValidHexColor));
 const checkedIndex = computed(() => {
+  if (!hasValidModel.value && (props.swatchesOnly || draft.value === "")) return -1;
   const exact = validColors.value.findIndex((swatch) => swatch.toLowerCase() === lastValid.value);
   if (exact >= 0) return exact;
   return validColors.value.findIndex((swatch) => {
@@ -267,7 +276,7 @@ function syncNativeValidity(): void {
       outer.setCustomValidity("");
     } else if (props.error) {
       outer.setCustomValidity(props.error);
-    } else if (!isComposing.value && draft.value !== "" && !isDraftValid.value) {
+    } else if (!isComposing.value && !isDraftValid.value && (draft.value !== "" || hasValidModel.value)) {
       outer.setCustomValidity(INVALID_HEX_MESSAGE);
     } else if (isRequired.value && !isDraftValid.value) {
       outer.setCustomValidity(outer.value !== "" ? INVALID_HEX_MESSAGE : "");
@@ -287,8 +296,42 @@ function syncNativeValidity(): void {
   }
 }
 
+function owningForm(): HTMLFormElement | null {
+  if (formAttr.value && typeof document !== "undefined") {
+    const byId = document.getElementById(formAttr.value);
+    if (byId instanceof HTMLFormElement) return byId;
+  }
+  return rootEl.value?.closest("form") ?? null;
+}
+
+let resetRoot: Node | null = null;
+function onFormReset(event: Event): void {
+  const form = owningForm();
+  if (!form || event.target !== form || isLocked.value) return;
+  if (!isControlled()) {
+    model.value = initialModel;
+    syncFromHex(initialModel ?? "");
+  } else {
+    const seq = ++pendingHexSeq;
+    draft.value = initialModel ?? "";
+    emit("update:modelValue", initialModel);
+    void nextTick(() => {
+      if (pendingHexSeq === seq && boundModel.value !== initialModel) {
+        syncFromHex(boundModel.value ?? "");
+      }
+      syncNativeValidity();
+    });
+  }
+  syncNativeValidity();
+}
+
 onMounted(() => {
   syncNativeValidity();
+  const root = rootEl.value?.getRootNode() ?? null;
+  if (root) {
+    resetRoot = root;
+    root.addEventListener("reset", onFormReset, true);
+  }
 });
 
 watch(
@@ -316,14 +359,33 @@ function commitHex(next: string): void {
     val.value = hsva.v;
     alpha.value = hsva.a;
   } else {
+    const seq = ++pendingHexSeq;
     emit("update:modelValue", next);
+    if (boundModel.value !== next) {
+      void nextTick(() => {
+        if (pendingHexSeq === seq && boundModel.value !== next && draft.value === next) {
+          draft.value = boundModel.value ?? "";
+          syncNativeValidity();
+        }
+      });
+    }
   }
   syncNativeValidity();
 }
 
-function commitHsva(nextH: number, nextS: number, nextV: number, nextA: number): string {
+function commitHsva(
+  nextH: number,
+  nextS: number,
+  nextV: number,
+  nextA: number,
+  options?: { preserveRgb?: boolean; preserveAlphaByte?: boolean },
+): string {
   const includeAlpha = props.opacity || nextA !== 100 || lastValid.value.length === 9;
-  const next = hsvaToHex(nextH, nextS, nextV, nextA, includeAlpha);
+  const preservedAlpha = options?.preserveAlphaByte && lastValid.value.length === 9 ? lastValid.value.slice(7, 9) : undefined;
+  const next =
+    options?.preserveRgb && hasValidModel.value
+      ? `${lastValid.value.slice(0, 7)}${includeAlpha ? alphaPercentToHex(nextA) : ""}`
+      : hsvaToHex(nextH, nextS, nextV, nextA, includeAlpha, preservedAlpha);
   if (!isControlled()) {
     hue.value = nextH;
     sat.value = nextS;
@@ -427,12 +489,12 @@ function onPopoverHexUpdate(next: string): void {
 
 function onHueUpdate(next: number): void {
   if (isLocked.value) return;
-  commitHsva(next, sat.value, val.value, alpha.value);
+  commitHsva(next, sat.value, val.value, alpha.value, { preserveAlphaByte: true });
 }
 
 function onAlphaUpdate(next: number): void {
   if (isLocked.value) return;
-  commitHsva(hue.value, sat.value, val.value, next);
+  commitHsva(hue.value, sat.value, val.value, next, { preserveRgb: true });
 }
 
 function pickSwatch(hex: string): void {
@@ -460,7 +522,7 @@ function onSwatchKeydown(event: KeyboardEvent, index: number): void {
 }
 
 function swatchCheckColor(hex: string): string {
-  return relativeLuminance(hex) > 0.179 ? "var(--color-v5-canvas)" : "var(--color-v5-print-surface)";
+  return relativeLuminance(hex) > 0.179 ? "var(--color-v5-canvas)" : "var(--color-v5-optical-white)";
 }
 
 let endSvDrag: ((reason: "commit" | "cancel" | "lost") => void) | undefined;
@@ -472,7 +534,7 @@ function applySvPointer(event: PointerEvent): void {
   if (rect.width <= 0 || rect.height <= 0) return;
   const nextS = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
   const nextV = 1 - Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
-  commitHsva(hue.value, nextS, nextV, alpha.value);
+  commitHsva(hue.value, nextS, nextV, alpha.value, { preserveAlphaByte: true });
 }
 
 function onSvPointerDown(event: PointerEvent): void {
@@ -553,7 +615,7 @@ function onSvPointerDown(event: PointerEvent): void {
           hasValidModel.value = before.hasValidModel;
           draft.value = before.draft;
         }
-        emit("update:modelValue", before.model as string);
+        emit("update:modelValue", before.model);
         void nextTick(() => {
           if (pendingHsva?.seq === seq) pendingHsva = null;
         });
@@ -584,16 +646,29 @@ function onSvKeydown(event: KeyboardEvent): void {
   event.preventDefault();
   const nextS = Math.max(0, Math.min(1, sat.value + move[0]));
   const nextV = Math.max(0, Math.min(1, val.value + move[1]));
-  commitHsva(hue.value, nextS, nextV, alpha.value);
+  commitHsva(hue.value, nextS, nextV, alpha.value, { preserveAlphaByte: true });
 }
 
 onBeforeUnmount(() => {
   endSvDrag?.("lost");
+  if (resetRoot) {
+    resetRoot.removeEventListener("reset", onFormReset, true);
+    resetRoot = null;
+  }
 });
+
+function focusSwatches(): void {
+  tilesEl.value?.querySelector<HTMLButtonElement>('button.j3-color-field-swatch[tabindex="0"]')?.focus();
+}
+
+function onSwatchesInvalid(): void {
+  focusSwatches();
+  void nextTick(focusSwatches);
+}
 
 function focus(): void {
   if (props.swatchesOnly) {
-    tilesEl.value?.querySelector<HTMLButtonElement>('button.j3-color-field-swatch[tabindex="0"]')?.focus();
+    focusSwatches();
   } else {
     outerField.value?.focus();
   }
@@ -604,6 +679,7 @@ defineExpose<J3ColorFieldMethods>({ focus });
 
 <template>
   <div
+    ref="rootEl"
     class="j3-color-field"
     data-j3-cmp="J3ColorField"
     :data-j3-selectable="String(selectable)"
@@ -616,19 +692,6 @@ defineExpose<J3ColorFieldMethods>({ focus });
       :form="formAttr"
       :value="committedFormValue"
       :disabled="isDisabled"
-    />
-    <input
-      v-if="swatchesOnly && (isRequired || Boolean(error))"
-      ref="swatchesValidityInput"
-      class="j3-color-field-validity"
-      type="text"
-      tabindex="-1"
-      aria-hidden="true"
-      :readonly="readonly"
-      :form="formAttr"
-      :disabled="isDisabled"
-      :required="isRequired"
-      :value="committedFormValue"
     />
     <div
       v-if="!swatchesOnly"
@@ -764,8 +827,8 @@ defineExpose<J3ColorFieldMethods>({ focus });
       class="j3-color-field-swatches"
       role="radiogroup"
       :id="swatchesOnly ? swatchesId : undefined"
-      :aria-labelledby="swatchesOnly ? (callerAriaLabelledBy ?? field?.labelId) : undefined"
-      :aria-label="swatchesOnly ? (callerAriaLabelledBy || field ? undefined : (callerAriaLabel ?? swatchesAriaLabel)) : swatchesAriaLabel"
+      :aria-labelledby="swatchesOnly ? (callerAriaLabelledBy ?? (callerAriaLabel ? undefined : field?.labelId)) : undefined"
+      :aria-label="swatchesOnly ? (callerAriaLabelledBy ? undefined : (callerAriaLabel ?? (field ? undefined : swatchesAriaLabel))) : swatchesAriaLabel"
       :aria-describedby="swatchesOnly ? swatchesDescribedBy : undefined"
       :aria-invalid="swatchesOnly && (Boolean(props.error) || Boolean(field?.invalid)) ? 'true' : undefined"
       :aria-required="swatchesOnly && isRequired ? 'true' : undefined"
@@ -787,6 +850,21 @@ defineExpose<J3ColorFieldMethods>({ focus });
           <J3Icon v-if="checkedIndex === index" name="check" :size="16" />
         </button>
       </J3Tooltip>
+      <input
+        v-if="swatchesOnly && (isRequired || Boolean(error))"
+        ref="swatchesValidityInput"
+        class="j3-color-field-validity"
+        type="text"
+        tabindex="-1"
+        aria-hidden="true"
+        :readonly="readonly"
+        :form="formAttr"
+        :disabled="isDisabled"
+        :required="isRequired"
+        :value="committedFormValue"
+        @focus="focusSwatches"
+        @invalid="onSwatchesInvalid"
+      />
     </div>
 
     <span v-if="swatchesOnly && error" :id="swatchesErrorId" class="j3-color-field-error" role="alert">

@@ -718,7 +718,7 @@ Import from `@j3w1/ui`.
 
 | Event | Payload |
 | --- | --- |
-| `update:modelValue` | `value: string` |
+| `update:modelValue` | `value: string \| undefined` |
 
 | Method | Parameters | Returns |
 | --- | --- | --- |
@@ -954,6 +954,28 @@ Import from `@j3w1/ui`.
 | --- | --- |
 | `update:modelValue` | `value: string \| number` |
 | `select` | `item: J3TabsItem` |
+
+## J3AppBar
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `brand` | `string` | No | — |
+| `bottomTabs` | `boolean` | No | `false` |
+| `version` | `string` | No | — |
+| `appVersion` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `brand` | — |
+| `default` | — |
+| `actions` | — |
+| `place` | — |
+| `tabs` | — |
+| `agents` | — |
+| `route` | — |
 
 ## J3Badge
 
