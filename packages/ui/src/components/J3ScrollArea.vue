@@ -58,7 +58,7 @@ onMounted(() => {
   reserve();
 });
 
-defineExpose({ view, measure: bar.measure, toTop: bar.toTop });
+defineExpose({ view, measure: bar.measure, toTop: bar.toTop, restored: memory.restored, hush: bar.hush });
 </script>
 
 <template>

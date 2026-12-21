@@ -113,6 +113,14 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3Toast | The details toggle button | 1 px solid v5 focus red, 1 px inside its edge |
 | J3Toast | The Retry button | J3Button's ring |
 | J3Toast | The Dismiss button | J3Button's ring |
+| J3Chart | The interactive chart surface (role slider) | 1 px solid v5 focus red, 2 px inside its edge |
+| J3Chart | The accessible data table region, when its content overflows (tabindex 0) | 1 px solid v5 focus red, 2 px inside its edge |
+| J3Chart | The View as table toggle button | J3Button's ring |
+| J3Chart | The special-plot slider surface (multi-line, combo, waterfall, stacked, histogram, candlestick) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3Chart | A horizontal bar row (hbar) | 1 px solid v5 focus red, 1 px inside its edge |
+| J3Chart | A treemap tile (treemap) | 1 px solid v5 focus red, 1 px inside its edge |
+| J3Chart | The interactive donut surface (role slider, when at least one drawable slice exists) | 1 px solid v5 focus red, 2 px inside its edge |
+| J3Chart | Each enabled donut legend item button (donut) | J3Button's ring |
 | J3PlatformMark | none | no focusable element of its own |
 | J3BarcodeLabel | none | no focusable element of its own |
 | J3Code | The active header tab (when tabs are provided) | 1 px solid v5 focus red, 3 px inside its edge |
@@ -133,3 +141,13 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3Diagnostics | Each diagnostic row button | 1 px solid v5 focus red, 1 px inside its edge |
 | J3ExampleFrame | The Show code / Hide code toggle button | J3Button's ring |
 | J3ExampleFrame | The Open in Playground link (when playground is set) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3MessageBubble | A reply quote button | 1 px solid v5 focus red, 3 px inside its edge |
+| J3MessageBubble | A media grid photo button | 1 px solid v5 focus red, 2 px inside its edge |
+| J3MessageBubble | A validated link card anchor | 1 px solid v5 focus red, 2 px outside its edge |
+| J3MessageBubble | The forward button | 1 px solid v5 focus red, 2 px outside its edge |
+| J3MessageBubble | A reaction chip button | 1 px solid v5 focus red, 2 px outside its edge |
+| J3MessageBubble | The Retry button on a failed message | J3Button's ring |
+| J3MessageList | Its scroll area's viewport, when the thread scrolls (tabindex 0) | J3ScrollArea's ring |
+| J3MessageList | The Load earlier button (when hasMore is set) | J3Button's ring |
+| J3MessageList | A message selection checkbox (when selection is enabled) | 1 px solid v5 focus red, 1 px outside its edge |
+| J3MessageList | The jump-to-latest button | 1 px solid v5 focus red, 2 px outside its edge |
