@@ -76,6 +76,7 @@ const names = [
   "J3BarcodeLabel",
   "J3DocumentGallery",
   "J3DocumentCard",
+  "J3FileBrowser",
   // C6 components (C5/C6 coordinator).
   "J3Code", "J3DiffView", "J3Terminal",
   "J3CodeEditor", "J3EditorSearch",
@@ -125,7 +126,7 @@ const requiredTokens = {
   J3SplitButton: ["--color-v5-structure", "--color-v5-canvas", "--color-v5-text", "--color-v5-control", "--color-v5-active", "--color-v5-primary", "--color-v5-primary-hover", "--color-v5-select", "--color-v5-selected", "--color-v5-rose", "--color-v5-bright", "--color-v5-heading", "--color-v5-focus", "--v5-state-disabled-opacity", "--v5-size-hair", "--v5-size-control-height", "--v5-size-control-padding", "--v5-type-font-panel", "--v5-motion-motion-fast", "--v5-motion-motion-ease", "--v5-motion-motion-regular"], // C1 row 3
   J3VirtualList: ["--v5-size-space-8", "--v5-size-hair", "--color-v5-hairline", "--color-v5-zebra", "--color-v5-muted"], // C0 row 10
   J3Status: ["--color-v5-status-quiet", "--color-v5-status-ok", "--v5-type-font-ui", "--v5-motion-progress-slide"], // C0 row 9
-  J3Thumbnail: ["--v5-size-hair", "--color-v5-edge", "--color-v5-active", "--color-v5-focus", "--color-v5-muted", "--v5-type-font-caption", "--color-v5-disabled-border", "--v5-state-disabled-opacity"], // C0 row 13
+  J3Thumbnail: ["--v5-size-hair", "--color-v5-edge", "--color-v5-line", "--color-v5-canvas", "--color-v5-active", "--color-v5-focus", "--color-v5-muted", "--v5-type-font-caption", "--color-v5-disabled-border", "--v5-state-disabled-opacity"], // C0 row 13
   J3Tooltip: ["--color-v5-canvas", "--color-v5-control", "--color-v5-heading", "--v5-size-hair", "--v5-motion-motion-fast"], // C0 row 11
   J3Popover: ["--color-v5-canvas", "--color-v5-control", "--color-v5-text", "--v5-size-hair", "--v5-motion-motion-fast", "--v5-motion-motion-regular"], // C0 row 12
   // C2 components (C2 coordinator).
@@ -220,6 +221,7 @@ const requiredTokens = {
   J3BarcodeLabel: ["--color-v5-print-surface", "--color-v5-line", "--color-v5-rose", "--color-v5-danger", "--v5-size-hair", "--v5-size-space-4", "--v5-size-space-8", "--v5-size-space-12", "--v5-type-font-caption", "--v5-type-font-panel", "--v5-type-leading-reading", "--v5-type-mono"], // C5 row 11
   J3DocumentGallery: ["--color-v5-raised", "--color-v5-line", "--color-v5-heading", "--color-v5-data-rule", "--color-v5-subtle", "--v5-size-hair", "--v5-size-space-6", "--v5-size-space-8", "--v5-size-space-10", "--v5-type-font-caption"], // C5 row 3
   J3DocumentCard: ["--color-v5-focus", "--color-v5-select", "--color-v5-raised", "--color-v5-data-rule", "--color-v5-subtle", "--color-v5-canvas", "--color-v5-heading", "--v5-size-hair", "--v5-size-space-2", "--v5-size-space-4", "--v5-size-space-6", "--v5-size-space-8", "--v5-type-font-caption", "--font-weight-bold", "--v5-motion-motion-fast", "--v5-motion-motion-ease"], // C5 row 4
+  J3FileBrowser: ["--color-v5-line", "--color-v5-canvas", "--color-v5-text", "--color-v5-muted", "--color-v5-hover", "--color-v5-heading", "--color-v5-focus", "--color-v5-control", "--color-v5-active", "--color-v5-select", "--color-v5-bright", "--color-v5-explorer-selected", "--color-v5-explorer-selected-border", "--v5-size-hair", "--v5-size-space-2", "--v5-size-space-4", "--v5-size-space-6", "--v5-size-space-8", "--v5-size-space-10", "--v5-size-space-12", "--v5-type-mono", "--v5-type-font-caption", "--v5-type-font-panel", "--v5-state-disabled-opacity"], // C5 row 2
   // C6 components (C5/C6 coordinator).
   J3Code: ["--color-v5-line", "--color-v5-code-surface", "--color-v5-text", "--color-v5-terminal-text", "--color-v5-strip", "--color-v5-subtle", "--color-v5-title-line", "--color-v5-muted", "--color-v5-selected", "--color-v5-heading", "--color-v5-active", "--color-v5-focus", "--color-v5-hint", "--color-v5-bright", "--color-v5-inline-frame", "--color-v5-structure", "--color-v5-canvas", "--color-v5-hairline", "--color-v5-green", "--color-v5-danger", "--color-v5-syntax-plain", "--color-v5-syntax-keyword", "--color-v5-syntax-string", "--color-v5-syntax-number", "--color-v5-syntax-function", "--color-v5-syntax-type", "--color-v5-syntax-property", "--color-v5-syntax-tag", "--color-v5-syntax-bracket", "--color-v5-syntax-operator", "--color-v5-syntax-comment", "--v5-type-mono", "--v5-type-font-ui", "--v5-type-font-inline", "--v5-type-font-caption", "--v5-motion-motion-fast", "--v5-motion-copy-hold"], // C6 row 11
   J3DiffView: ["--color-v5-canvas", "--color-v5-track", "--color-v5-text", "--color-v5-muted", "--color-v5-line", "--color-v5-heading", "--color-v5-green", "--color-v5-bright", "--color-v5-diff-add", "--color-v5-diff-remove", "--color-v5-diff-change", "--color-v5-diff-remove-text", "--color-v5-diff-word-add", "--color-v5-diff-word-remove", "--v5-size-hair", "--v5-size-gap", "--v5-type-font-caption", "--v5-type-mono"], // C6 row 14
@@ -411,6 +413,7 @@ test("the focus table covers every shipped component in it and only them", async
     "J3BarcodeLabel",
     "J3DocumentGallery",
     "J3DocumentCard",
+    "J3FileBrowser",
   ];
   const c6 = [
     // C6 components (C5/C6 coordinator).

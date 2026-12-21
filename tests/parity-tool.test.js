@@ -894,6 +894,37 @@ test("A32.4: crops exceeding the viewport are reported as not comparable, never 
   assert.match(md, /## Not comparable \(crop exceeds viewport\)/);
 });
 
+test("A54 errors suppress stale shift allowances and attempts even before judging", () => {
+  const shift = { property: "shift", dx: 1, dy: 0, ruling: "stale A54", pass: true };
+  for (const error of ["blocked", "", "  "]) {
+    const c = { ...capture("rest", []), error, allowed: [shift], shiftAttempts: [shift],
+      unexpected: [], status: "pass", pass: true };
+    const md = summaryMarkdown({ component: field(), options: { widths: [1440], dprs: [1], scales: [1] },
+      states: ["rest"], captures: [c], verdict: { pass: true, problems: [] } });
+    assert.doesNotMatch(md, /stale A54|crop shift|Shifted compares/);
+    assert.match(md, /Result: \*\*FAIL\*\*, 0 of 1 captures pass, 1 fail/);
+    assert.match(md, /\| – \| error: [^|]+ \| FAIL \|/);
+    assert.equal(parityLib.summarizeShiftCompares([c]).count, 0);
+    assert.equal(judge([c], [], ["rest"]).pass, false);
+    assert.ok(c.error.trim());
+  }
+});
+
+test("A32.4 checks for prior A54 results before clearing comparison data", () => {
+  const shift = { property: "shift", dx: 1, dy: 0, pass: true };
+  const overflow = { reason: parityLib.NOT_COMPARABLE_OVERFLOW, side: "v138",
+    clip: { x: 0, y: 0, width: 412, height: 960 }, viewport: { width: 412, height: 900 } };
+  for (const prior of [{ shifted: shift }, { shiftResults: { "1,0": shift } },
+    { shiftAttempts: [shift] }, { allowed: [shift] }]) {
+    const c = { state: "rest", profile: profile({ width: 412 }), differences: [], pixels: { changed: 0 },
+      notComparable: new parityLib.CropOverflow("v138", parityLib.cropBox(overflow.clip, overflow.viewport, 0)), ...prior };
+    assert.equal(judge([capture("rest", []), c], [], ["rest"]).pass, false);
+    assert.equal(c.notComparable, undefined);
+    assert.equal(c.status, "FAIL");
+    assert.match(c.error, /shift/i);
+  }
+});
+
 test("A48: fractional-DPR raster-only status enforces DPR, values/rects equality, 1%/2000 caps, report and same-Chromium delta (#267)", () => {
   const mk = ({ dpr = 1.5, changed = 40, v138Size = "200x100", kitSize = "200x100", maxChannelDelta = 255, valuesEqual = true, rectsEqual = true, differences = [], state = "rest", width: w = 1440 } = {}) => ({
     state,

@@ -2341,7 +2341,6 @@ export function isRasterOnly(capture) {
 }
 
 const captureFailed = c => c.error !== undefined;
-const diagnostic = c => String(c.error ?? "").trim() || "Capture failed without a diagnostic";
 
 // Keep the exception provenance in memory only. Serialized report metadata cannot exempt another run.
 export class CropOverflow extends Error {
@@ -2372,8 +2371,18 @@ function referenceOverflow(c, images) {
     viewport.width === c.profile.width && cropBox(clip, viewport, 0).overflow &&
     Array.isArray(c.differences) && !c.differences.length && c.pixels?.changed === 0 &&
     Object.keys(c.pixels).length === 1 && !c.facts && !c.rectDeltas && !images?.has(c) &&
-    !c.record?.kit && !c.record?.v138 && !c.pass && !c.shiftAttempts?.length &&
+    !c.record?.kit && !c.record?.v138 && !c.pass &&
     (!c.status || c.status === NOT_COMPARABLE_OVERFLOW);
+}
+
+// A32.4 stops before any A54 comparison. Inspect the previous results before judge resets them.
+function captureError(c) {
+  if (c.error !== undefined) return String(c.error ?? "").trim() || "Capture failed without a diagnostic";
+  if (c.notComparable && (c.shifted != null || Object.keys(c.shiftResults ?? {}).length ||
+      c.shiftAttempts?.length || c.allowed?.some(d => d.property === "shift"))) {
+    return "Reference crop overflow conflicts with earlier shift results";
+  }
+  return null;
 }
 
 /**
@@ -2392,8 +2401,9 @@ export function judge(captures, allow, statesRun, options = {}) {
   const kinds = classified.map(item => item.kind);
   const safeAllow = classified.map(item => item.entry);
   for (const capture of captures) {
+    const error = captureError(capture);
     const overflow = capture.notComparable?.reason === NOT_COMPARABLE_OVERFLOW &&
-      !captureFailed(capture) && referenceOverflow(capture, images);
+      !error && referenceOverflow(capture, images);
     capture.unexpected = [];
     capture.allowed = [];
     capture.rasterOnly = false;
@@ -2401,9 +2411,8 @@ export function judge(captures, allow, statesRun, options = {}) {
     capture.shifted = null;
     capture.shiftAttempts = [];
     capture.shiftResults = {};
-    // Never mask an already recorded capture error (e.g. request failure or runtime exception) with an exclusion (a1.6, a2.1).
-    if (captureFailed(capture)) {
-      capture.error = diagnostic(capture);
+    if (error) {
+      capture.error = error;
       delete capture.notComparable;
       capture.status = "FAIL";
       capture.pass = false;
@@ -3012,6 +3021,11 @@ export function summarizeShiftCompares(captures) {
 
 /** One Markdown table for the run; its first line names the matrix run. */
 export function summaryMarkdown({ component, options, states, allStates = Object.keys(component.states ?? {}), captures, verdict, fonts, browser, previous, runnerClass, kernel }) {
+  // The renderer also accepts captures directly, without a preceding judge call.
+  captures = captures.map(c => {
+    const error = captureError(c);
+    return error ? { ...c, error, allowed: [], notComparable: null, pass: false, status: "FAIL" } : c;
+  });
   const passCount = captures.filter(c => !captureFailed(c) && !c.notComparable && c.pass).length;
   const matrix = matrixName(options, states, allStates);
   const rasterSummary = summarizeRasterOnly(captures, { componentId: component.id, browser, previous, states, matrix });
@@ -3050,7 +3064,7 @@ export function summaryMarkdown({ component, options, states, allStates = Object
       lines.push(`| ${cell(c.state)} | ${cell(profileName(c.profile))} | – | – | – | – | ${cell(c.notComparable.reason ?? NOT_COMPARABLE_OVERFLOW)} |`);
       continue;
     }
-    const unexpected = captureFailed(c) ? `error: ${diagnostic(c)}` :
+    const unexpected = captureFailed(c) ? `error: ${c.error}` :
       c.unexpected.map(d => d.property === "pixels" ?
         `pixels: ${d.changed} changed (${d.v138} vs ${d.kit}${d.v138Sha256 ? `, v1.38 sha256 ${d.v138Sha256}` : ""}` +
           `${d.kitSha256 ? `, kit sha256 ${d.kitSha256}` : ""}` +
