@@ -88,6 +88,9 @@ Start with the [theme index](https://raw.githubusercontent.com/j3w1/theme/v4.0.0
 - [j3stackbar brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3stackbar.md)
 - [j3gauge brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3gauge.md)
 - [j3latency brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3latency.md)
+- [j3table brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3table.md)
+- [j3datatable brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3datatable.md)
+- [j3filterbar brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3filterbar.md)
 - [j3platformmark brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3platformmark.md)
 - [j3barcodelabel brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3barcodelabel.md)
 - [j3code brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3code.md)
@@ -101,6 +104,8 @@ Start with the [theme index](https://raw.githubusercontent.com/j3w1/theme/v4.0.0
 - [j3exampleframe brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3exampleframe.md)
 - [j3skiplink brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3skiplink.md)
 - [j3breadcrumbs brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3breadcrumbs.md)
+- [j3panel brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3panel.md)
+- [j3card brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3card.md)
 - [j3messagelist brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3messagelist.md)
 - [j3messagebubble brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3messagebubble.md)
 

@@ -66,6 +66,11 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3Card",
+      "id": "j3card",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3Chart",
       "id": "j3chart",
       "import": "@j3w1/ui"
@@ -113,6 +118,11 @@
     {
       "name": "J3CurrencyCoin",
       "id": "j3currencycoin",
+      "import": "@j3w1/ui"
+    },
+    {
+      "name": "J3DataTable",
+      "id": "j3datatable",
       "import": "@j3w1/ui"
     },
     {
@@ -173,6 +183,11 @@
     {
       "name": "J3FileInput",
       "id": "j3fileinput",
+      "import": "@j3w1/ui"
+    },
+    {
+      "name": "J3FilterBar",
+      "id": "j3filterbar",
       "import": "@j3w1/ui"
     },
     {
@@ -273,6 +288,11 @@
     {
       "name": "J3PageHeader",
       "id": "j3pageheader",
+      "import": "@j3w1/ui"
+    },
+    {
+      "name": "J3Panel",
+      "id": "j3panel",
       "import": "@j3w1/ui"
     },
     {
@@ -388,6 +408,11 @@
     {
       "name": "J3Switch",
       "id": "j3switch",
+      "import": "@j3w1/ui"
+    },
+    {
+      "name": "J3Table",
+      "id": "j3table",
       "import": "@j3w1/ui"
     },
     {
@@ -1527,6 +1552,8 @@
     "j3-button-label",
     "j3-button-text",
     "j3-card",
+    "j3-card--compact",
+    "j3-card-footer",
     "j3-change-arrow",
     "j3-change-arrow--flat",
     "j3-change-pill",
@@ -1670,6 +1697,18 @@
     "j3-currency-coin-mark--sgd",
     "j3-currency-coin-mark--usd",
     "j3-data-row",
+    "j3-data-table",
+    "j3-data-table--interactive",
+    "j3-data-table-bulk",
+    "j3-data-table-bulk-count",
+    "j3-data-table-filters",
+    "j3-data-table-page-btn",
+    "j3-data-table-page-gap",
+    "j3-data-table-page-numbers",
+    "j3-data-table-pagination",
+    "j3-data-table-pagination--more",
+    "j3-data-table-table",
+    "j3-data-table-toolbar",
     "j3-date-picker",
     "j3-date-picker-cal",
     "j3-date-picker-chevron",
@@ -1801,6 +1840,7 @@
     "j3-file-input-size",
     "j3-file-input-status",
     "j3-file-input-text",
+    "j3-filter-bar",
     "j3-fin-empty",
     "j3-fin-empty-cap",
     "j3-fin-empty-title",
@@ -2030,6 +2070,10 @@
     "j3-page-header-description",
     "j3-page-header-text",
     "j3-page-header-title",
+    "j3-panel",
+    "j3-panel--compact",
+    "j3-panel-body",
+    "j3-panel-footer",
     "j3-platform-mark",
     "j3-platform-mark--brand-1688",
     "j3-platform-mark--brand-aliwangwang",
@@ -2261,6 +2305,17 @@
     "j3-switch",
     "j3-switch-thumb",
     "j3-switch-track",
+    "j3-table",
+    "j3-table--skeleton",
+    "j3-table--stack",
+    "j3-table-column-set",
+    "j3-table-empty-row",
+    "j3-table-numeric",
+    "j3-table-skeleton-cell",
+    "j3-table-sort-btn",
+    "j3-table-sort-btn--numeric",
+    "j3-table-sr",
+    "j3-table-wrap",
     "j3-tabs",
     "j3-tabs-count",
     "j3-tabs-ink",

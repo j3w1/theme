@@ -69,6 +69,8 @@ import J3AppBar from "./components/J3AppBar.vue";
 import J3Disclosure from "./components/J3Disclosure.vue";
 import J3Tree from "./components/J3Tree.vue";
 import J3Menu from "./components/J3Menu.vue";
+import J3Panel from "./components/J3Panel.vue";
+import J3Card from "./components/J3Card.vue";
 // C3 components: imports (C3 coordinator).
 import J3Badge from "./components/J3Badge.vue";
 import J3Chip from "./components/J3Chip.vue";
@@ -98,6 +100,9 @@ import J3Sparkline from "./components/J3Sparkline.vue";
 import J3StackBar from "./components/J3StackBar.vue";
 import J3Gauge from "./components/J3Gauge.vue";
 import J3Latency from "./components/J3Latency.vue";
+import J3Table from "./components/J3Table.vue";
+import J3DataTable from "./components/J3DataTable.vue";
+import J3FilterBar from "./components/J3FilterBar.vue";
 // C5 components: imports (C5 coordinator).
 import J3PlatformMark from "./components/J3PlatformMark.vue";
 import { ensureBrandRenderer, installAppMarksStore, registerMarks } from "./icons/brands";
@@ -191,6 +196,10 @@ export { J3Tree };
 export type { J3TreeEvents, J3TreeItem, J3TreeOption, J3TreeProps, J3TreeSlots } from "./components/J3Tree.vue";
 export { J3Menu };
 export type { J3MenuDivider, J3MenuEntry, J3MenuItem, J3MenuProps } from "./components/J3Menu.vue";
+export { J3Panel };
+export type { J3PanelProps } from "./components/J3Panel.vue";
+export { J3Card };
+export type { J3CardProps } from "./components/J3Card.vue";
 // C3 components: one export statement each, with its types (C3 coordinator).
 export { J3Badge };
 export type { J3BadgeEvents, J3BadgeProps, J3BadgeSlots, J3BadgeTone, J3BadgeVariant } from "./components/J3Badge.vue";
@@ -294,6 +303,24 @@ export { J3Gauge };
 export type { J3GaugeItem, J3GaugeProps } from "./components/J3Gauge.vue";
 export { J3Latency };
 export type { J3LatencyProps } from "./components/J3Latency.vue";
+export { J3Table };
+export type {
+  J3TableAriaSort,
+  J3TableColumn,
+  J3TableColumnFilter,
+  J3TableColumnObject,
+  J3TableEvents,
+  J3TableProps,
+  J3TableRow,
+  J3TableRowKey,
+  J3TableSlots,
+  J3TableSort,
+  J3TableSortDirection,
+} from "./components/J3Table.vue";
+export { J3DataTable };
+export type { J3DataTableEvents, J3DataTableProps, J3DataTableSlots } from "./components/J3DataTable.vue";
+export { J3FilterBar };
+export type { J3FilterBarEvents, J3FilterBarProps, J3FilterBarSlots } from "./components/J3FilterBar.vue";
 // C5 components: one export statement each, with its types (C5 coordinator).
 export { J3PlatformMark, registerMarks };
 export type { J3MarkInput, J3PlatformMarkProps } from "./components/J3PlatformMark.vue";
@@ -463,6 +490,8 @@ export const components: {
   readonly J3Disclosure: typeof J3Disclosure;
   readonly J3Tree: typeof J3Tree;
   readonly J3Menu: typeof J3Menu;
+  readonly J3Panel: typeof J3Panel;
+  readonly J3Card: typeof J3Card;
   // C3 components (C3 coordinator).
   readonly J3Badge: typeof J3Badge;
   readonly J3Chip: typeof J3Chip;
@@ -492,6 +521,9 @@ export const components: {
   readonly J3StackBar: typeof J3StackBar;
   readonly J3Gauge: typeof J3Gauge;
   readonly J3Latency: typeof J3Latency;
+  readonly J3Table: typeof J3Table;
+  readonly J3DataTable: typeof J3DataTable;
+  readonly J3FilterBar: typeof J3FilterBar;
   // C5 components (C5 coordinator).
   readonly J3PlatformMark: typeof J3PlatformMark;
   readonly J3BarcodeLabel: typeof J3BarcodeLabel;
@@ -561,6 +593,8 @@ export const components: {
   J3Disclosure,
   J3Tree,
   J3Menu,
+  J3Panel,
+  J3Card,
   // C3 components (C3 coordinator).
   J3Badge,
   J3Chip,
@@ -590,6 +624,9 @@ export const components: {
   J3StackBar,
   J3Gauge,
   J3Latency,
+  J3Table,
+  J3DataTable,
+  J3FilterBar,
   // C5 components (C5 coordinator).
   J3PlatformMark,
   J3BarcodeLabel,
@@ -684,6 +721,8 @@ declare module "vue" {
     J3Disclosure: typeof J3Disclosure;
     J3Tree: typeof J3Tree;
     J3Menu: typeof J3Menu;
+    J3Panel: typeof J3Panel;
+    J3Card: typeof J3Card;
     // C3 components (C3 coordinator).
     J3Badge: typeof J3Badge;
     J3Chip: typeof J3Chip;
@@ -713,6 +752,9 @@ declare module "vue" {
     J3StackBar: typeof J3StackBar;
     J3Gauge: typeof J3Gauge;
     J3Latency: typeof J3Latency;
+    J3Table: typeof J3Table;
+    J3DataTable: typeof J3DataTable;
+    J3FilterBar: typeof J3FilterBar;
     // C5 components (C5 coordinator).
     J3PlatformMark: typeof J3PlatformMark;
     J3BarcodeLabel: typeof J3BarcodeLabel;
