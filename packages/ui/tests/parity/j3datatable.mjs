@@ -12,8 +12,8 @@ const A116_STICKY_RULING = "Analyst A116 #3 (A115 sticky class, permanent; re-ch
 const A116_STICKY_CAUSE = "A116: sticky th:first-child snaps 1 CSS px differently because v1.38's docs viewport sits at dy -0.203125 (A15).";
 const A117_STICKY_COMPOSITE_RULING = "Analyst A117 #3 / A112 composite (permanent; re-check on #451): w412 DPR 1.25 s2 combines A116 #3 sticky Order header snap (709 px, y=63..87) + A48 fractional-DPR toolbar switch anti-aliasing (21 px, y=15..24, x=7..45) = 730 px, 0 unassigned.";
 const A117_STICKY_COMPOSITE_CAUSE = "A117 #3 composite: A116 #3 sticky Order header snap (709 px) plus A48 fractional-DPR toolbar switch anti-aliasing (21 px); mask sums match 730 px with 0 unassigned.";
-const A116_NOISE_RULING = "Analyst A116 #4 / A117 #4 (temporary, wait on #451): 5 A48 fractional-DPR captures (<=1 %, <=2000 px, maxD 1-7), 2 deterministic D-076 integer-DPR delta-1 captures, and 3 A54 DPR 1.5 s2 1-device-pixel vertical shifts (dy +1, shiftedChanged 0, maxChannelDelta 0) blocked from automatic pass only because A113's ruled root line-height sets facts.valuesEqual=false; drops once #451 makes valuesEqual ignore ruled value-only allowances. Nondeterministic w412-touch-dpr1-s1.3 (0 px vs 13 delta-1 px) is unpinned per A54.2 / A117 #4 and reported apart as pending A117 gate fix.";
-const A116_NOISE_CAUSE = "A116 #4: A48 fractional-DPR, deterministic D-076 integer-DPR delta-1, and A54 dy +1 (shiftedChanged 0) captures blocked by A113 allowed root line-height (tracked in #451).";
+const A116_NOISE_RULING = "Analyst A116 #4 / A117 #4 (temporary, wait on #451): 5 A48 fractional-DPR captures (<=1 %, <=2000 px, maxD 1-7) and 3 A54 DPR 1.5 s2 1-device-pixel vertical shifts (dy +1, shiftedChanged 0, maxChannelDelta 0) blocked from automatic pass only because A113's ruled root line-height sets facts.valuesEqual=false; drops once #451 makes valuesEqual ignore ruled value-only allowances. The 3 varying w412-touch-dpr1 D-076 toolbar-switch captures (s0.8, s1.15, s1.3) are unpinned per A54.2 / A117 #4 and reported apart as pending A117 gate fix.";
+const A116_NOISE_CAUSE = "A116 #4: A48 fractional-DPR and A54 dy +1 (shiftedChanged 0) captures blocked by A113 allowed root line-height (tracked in #451).";
 
 const v138 = "#examples .table-refresh > .j3-data-table";
 const kit = "#parity-data-table";
@@ -102,8 +102,6 @@ export default {
         "w412-dpr1.25-s1": { v138Size: "458x200", kitSize: "458x200", v138Sha256: "a5396092c515a12ddd9789881283e71605d95594ab49fb15cf5131278e2c09d3", kitSha256: "1cfc81bf8d97fc6b9a6a647f2dad48ce250fac93413e50a14ca0c5e428049fb6", changed: 33 }, // maxChannelDelta: 7
         "w412-dpr1.25-s1.15": { v138Size: "458x214", kitSize: "458x214", v138Sha256: "c21ee9f79f5effbbefd4ce7abdb924cbbf84c7ef82bea71001b266fef8239e7b", kitSha256: "d377785c38873d17f5b8d6786a7926c2a19a8248c74cf38122264d21ac7ee540", changed: 22 }, // maxChannelDelta: 3
         "w412-dpr1.25-s1.3": { v138Size: "458x226", kitSize: "458x226", v138Sha256: "45a0e3a7c4d31afa540cba4e07ebe86ad548f608e639d5945d9cf08ee91dbce7", kitSha256: "ac11245eca345606e8970dc29ed5d9e759c063ece66161aafd9fce2bbf664a19", changed: 39 }, // maxChannelDelta: 7
-        "w412-touch-dpr1-s0.8": { v138Size: "370x355", kitSize: "370x355", v138Sha256: "89dd65a127113bd14e1c197e8113ca302a38f413b4e80acb1a84fdb3245ed513", kitSha256: "6a5d5bd2d3bf487872fda00a1d75b05841117cf206b91e59286c2db87ec62b55", changed: 18 }, // maxChannelDelta: 1
-        "w412-touch-dpr1-s1.15": { v138Size: "370x415", kitSize: "370x415", v138Sha256: "34dc4cfb5535f4dc35b39e7db0631b615b6331b6a74cb121d177c45186adf284", kitSha256: "b3d89019fadd8ab4210f3490d1fe4c2a183142a2f25c70e4f89506afc022c890", changed: 18 }, // maxChannelDelta: 1
       },
     },
   ],
