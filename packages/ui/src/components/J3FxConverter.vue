@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useAttrs, useId, watch, type VNode } from "vue";
+import { computed, nextTick, ref, useAttrs, useId, watch, type VNode } from "vue";
 import { useSelectable } from "../config";
 import {
   DEFAULT_FX_FROM_CURRENCIES,
@@ -81,7 +81,8 @@ function normalizeCode(raw: unknown, fallback: string): string {
 }
 
 function isSafeRootAttr(key: string): boolean {
-  switch (key) {
+  const lower = key.toLowerCase();
+  switch (lower) {
     case "id":
     case "class":
     case "style":
@@ -97,16 +98,16 @@ function isSafeRootAttr(key: string): boolean {
     case "tabindex":
       return true;
     default:
-      if (key.startsWith("data-")) {
+      if (lower.startsWith("data-")) {
         return (
-          key !== "data-j3-cmp" &&
-          key !== "data-j3-selectable" &&
-          key !== "data-pair" &&
-          key !== "data-state" &&
-          key !== "data-j3-state"
+          lower !== "data-j3-cmp" &&
+          lower !== "data-j3-selectable" &&
+          lower !== "data-pair" &&
+          lower !== "data-state" &&
+          lower !== "data-j3-state"
         );
       }
-      if (key.startsWith("aria-")) return true;
+      if (lower.startsWith("aria-")) return true;
       return /^on[A-Z]/.test(key) && key !== "onRetry" && key !== "onConvert" && !key.includes(":");
   }
 }
@@ -138,13 +139,20 @@ const amtOverflow = ref<boolean>(initialAmount.kind === "overflow");
 const fromC = ref<string>(normalizeCode(props.from, "USD"));
 const toC = ref<string>(normalizeCode(props.to, "CNY"));
 const rawText = ref<string>(amt.value ? numberText(amt.value, 2) : "");
-let lastEmittedAmount: number | undefined = undefined;
+let pendingEcho: { readonly amount: number; readonly overflow: boolean; readonly token: number } | undefined;
+let echoToken = 0;
 let dirtyDraft = false;
 
-function emitAmount(value: number): void {
+function emitAmount(value: number, overflow = false): void {
   amt.value = value;
-  lastEmittedAmount = value;
+  const token = ++echoToken;
+  pendingEcho = { amount: value, overflow, token };
   emit("update:amount", value);
+  void nextTick(() => {
+    if (pendingEcho?.token === token) {
+      pendingEcho = undefined;
+    }
+  });
 }
 
 watch(
@@ -153,10 +161,11 @@ watch(
     const parsed = sanitizeAmountProp(next);
     const clean = parsed.kind === "valid" ? parsed.value : 0;
     const isOverflow = parsed.kind === "overflow";
-    const isEcho = !isOverflow && lastEmittedAmount !== undefined && Object.is(clean, lastEmittedAmount);
-    lastEmittedAmount = undefined;
+    const echo = pendingEcho;
+    const isEcho = !isOverflow && echo !== undefined && Object.is(clean, echo.amount);
+    pendingEcho = undefined;
     amt.value = clean;
-    amtOverflow.value = isOverflow;
+    amtOverflow.value = isOverflow || (isEcho && echo.overflow);
     if (!focused.value || !isEcho) {
       rawText.value = clean ? numberText(clean, 2) : "";
       dirtyDraft = false;
@@ -256,9 +265,10 @@ const exchangeIconNode = computed(() => finIcon("exchange", 24, "neutral"));
 function getRootAttrs(baseClass: unknown, internal?: Record<string, unknown>): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(attrs)) {
-    if (isSafeRootAttr(k)) {
-      out[k] = v;
-    }
+    if (!isSafeRootAttr(k)) continue;
+    const lower = k.toLowerCase();
+    if (internal && Object.hasOwn(internal, lower)) continue;
+    out[/^on[A-Z]/.test(k) ? k : lower] = v;
   }
   out.class = out.class ? [baseClass, out.class] : baseClass;
   if (internal) {
@@ -289,7 +299,7 @@ function onInput(e: Event): void {
   if (parsed.kind === "overflow") {
     rawText.value = target.value;
     amtOverflow.value = true;
-    emitAmount(0);
+    emitAmount(0, true);
     return;
   }
   if (target.value !== target.value.trim()) {
@@ -297,25 +307,27 @@ function onInput(e: Event): void {
   }
   rawText.value = groupDraft(target, true);
   const grouped = parseDraft(rawText.value);
-  amtOverflow.value = grouped.kind === "overflow";
-  emitAmount(grouped.kind === "valid" ? grouped.value : 0);
+  const groupedOverflow = grouped.kind === "overflow";
+  amtOverflow.value = groupedOverflow;
+  emitAmount(grouped.kind === "valid" ? grouped.value : 0, groupedOverflow);
 }
 
 function onPaste(e: ClipboardEvent): void {
   const clip = e.clipboardData?.getData("text");
   if (clip == null) return;
   e.preventDefault();
-  dirtyDraft = true;
+  dirtyDraft = false;
   const parsed = parseDraft(clip);
   if (parsed.kind === "valid") {
     amtOverflow.value = false;
     rawText.value = parsed.value ? numberText(parsed.value, 2) : "";
-    emitAmount(parsed.value);
+    emitAmount(parsed.value, false);
     return;
   }
-  amtOverflow.value = parsed.kind === "overflow";
+  const pasteOverflow = parsed.kind === "overflow";
+  amtOverflow.value = pasteOverflow;
   rawText.value = "";
-  emitAmount(0);
+  emitAmount(0, pasteOverflow);
 }
 
 function onFocus(): void {
@@ -326,7 +338,6 @@ function onFocus(): void {
 function onBlur(): void {
   focused.value = false;
   if (!dirtyDraft) {
-    lastEmittedAmount = undefined;
     return;
   }
   dirtyDraft = false;
@@ -334,13 +345,13 @@ function onBlur(): void {
   if (parsed.kind === "valid") {
     amtOverflow.value = false;
     rawText.value = parsed.value ? numberText(parsed.value, 2) : "";
-    if (parsed.value !== amt.value) emitAmount(parsed.value);
+    if (parsed.value !== amt.value) emitAmount(parsed.value, false);
   } else {
-    amtOverflow.value = parsed.kind === "overflow";
+    const blurOverflow = parsed.kind === "overflow";
+    amtOverflow.value = blurOverflow;
     rawText.value = "";
-    if (amt.value !== 0) emitAmount(0);
+    if (amt.value !== 0) emitAmount(0, blurOverflow);
   }
-  lastEmittedAmount = undefined;
 }
 
 function onSelectFrom(next: string | number | undefined): void {

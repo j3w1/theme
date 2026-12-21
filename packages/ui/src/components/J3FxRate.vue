@@ -16,7 +16,8 @@ function isValidRate(value: unknown): value is number {
 }
 
 function isSafeRootAttr(key: string): boolean {
-  switch (key) {
+  const lower = key.toLowerCase();
+  switch (lower) {
     case "id":
     case "class":
     case "style":
@@ -32,16 +33,16 @@ function isSafeRootAttr(key: string): boolean {
     case "tabindex":
       return true;
     default:
-      if (key.startsWith("data-")) {
+      if (lower.startsWith("data-")) {
         return (
-          key !== "data-j3-cmp" &&
-          key !== "data-j3-selectable" &&
-          key !== "data-pair" &&
-          key !== "data-state" &&
-          key !== "data-j3-state"
+          lower !== "data-j3-cmp" &&
+          lower !== "data-j3-selectable" &&
+          lower !== "data-pair" &&
+          lower !== "data-state" &&
+          lower !== "data-j3-state"
         );
       }
-      if (key.startsWith("aria-")) return true;
+      if (lower.startsWith("aria-")) return true;
       return /^on[A-Z]/.test(key) && key !== "onRetry" && key !== "onSelect" && !key.includes(":");
   }
 }
@@ -120,14 +121,21 @@ function isReducedMotion(): boolean {
   return false;
 }
 
+const isQuoteAvailable = computed(() => !props.loading && !props.error && !props.empty && hasValidRate.value);
+let lastValidRate: number | undefined = isQuoteAvailable.value ? props.rate : undefined;
+
 watch(
-  () => props.rate,
-  (next, prev) => {
-    if (props.loading || props.error || props.empty || !isValidRate(prev) || !isValidRate(next)) {
+  [isQuoteAvailable, () => props.rate] as const,
+  ([available, next]) => {
+    if (!available || !isValidRate(next)) {
       resetFlash();
+      liveMsg.value = "";
+      lastValidRate = undefined;
       return;
     }
-    if (next === prev) return;
+    const prev = lastValidRate;
+    lastValidRate = next;
+    if (prev === undefined || next === prev) return;
     const up = next > prev;
     liveMsg.value = `${baseCode.value}/${quoteCode.value} ${up ? "up" : "down"} to ${numberText(next, resolvedDecimals.value)}`;
     if (isReducedMotion()) {
@@ -200,9 +208,10 @@ const staleText = computed(() => ` Stale · as of ${props.asOf} · ${props.sourc
 function getRootAttrs(baseClass: unknown, internal?: Record<string, unknown>): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(attrs)) {
-    if (isSafeRootAttr(k)) {
-      out[k] = v;
-    }
+    if (!isSafeRootAttr(k)) continue;
+    const lower = k.toLowerCase();
+    if (internal && Object.hasOwn(internal, lower)) continue;
+    out[/^on[A-Z]/.test(k) ? k : lower] = v;
   }
   out.class = out.class ? [baseClass, out.class] : baseClass;
   if (internal) {

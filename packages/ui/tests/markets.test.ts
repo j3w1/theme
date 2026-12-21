@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createSSRApp, h, nextTick } from "vue";
+import { createSSRApp, h, nextTick, ref } from "vue";
 import { renderToString } from "vue/server-renderer";
 import { J3FxConverter, J3FxRate, J3Provider, J3TimeRange } from "../src/index";
 
@@ -142,8 +142,11 @@ describe("J3FxRate", () => {
       bad.unmount();
     }
 
-    // Transitioning to or from <= 0 must never announce a bogus rate update or flash
-    const zeroCheck = mount(J3FxRate, { props: { rate: 7.25 } });
+    // Transitioning to or from <= 0 must never announce a bogus rate update, flash, or replay stale liveMsg (a4.1)
+    const zeroCheck = mount(J3FxRate, { props: { rate: 7 } });
+    await zeroCheck.setProps({ rate: 8 });
+    await nextTick();
+    expect(zeroCheck.find(".j3-fx-sr").text()).toBe("USD/CNY up to 8.0000");
     await zeroCheck.setProps({ rate: 0 });
     await nextTick();
     expect(zeroCheck.classes()).toContain("j3-fx-rate--empty");
@@ -151,9 +154,21 @@ describe("J3FxRate", () => {
     await zeroCheck.setProps({ rate: -7 });
     await nextTick();
     expect(zeroCheck.classes()).toContain("j3-fx-rate--empty");
-    await zeroCheck.setProps({ rate: 7.3 });
+    await zeroCheck.setProps({ rate: 9 });
     await nextTick();
+    expect(zeroCheck.find(".j3-fx-main").text()).toBe("9");
+    expect(zeroCheck.find(".j3-fx-dec").text()).toBe(".0000");
     expect(zeroCheck.classes()).not.toContain("j3-fx-rate--flash-up");
+    expect(zeroCheck.find(".j3-fx-sr").text()).toBe("");
+    // Subsequent valid rate update after recovery announces cleanly against 9
+    await zeroCheck.setProps({ rate: 9.5 });
+    await nextTick();
+    expect(zeroCheck.find(".j3-fx-sr").text()).toBe("USD/CNY up to 9.5000");
+    // Unavailability via loading/empty/error also clears liveMsg and previous rate tracking
+    await zeroCheck.setProps({ loading: true });
+    await nextTick();
+    await zeroCheck.setProps({ loading: false, rate: 10 });
+    await nextTick();
     expect(zeroCheck.find(".j3-fx-sr").text()).toBe("");
     zeroCheck.unmount();
 
@@ -171,19 +186,21 @@ describe("J3FxRate", () => {
     withSparse.unmount();
   });
 
-  it("forwards safe root attrs while protecting internal identity, pair, and state attrs", () => {
-    const live = mount(J3FxRate, {
-      props: { base: "EUR", quote: "USD", rate: 1.0842, selectable: true },
-      attrs: {
-        id: "fx-custom",
-        class: "caller-card",
-        style: "margin-top: 4px",
-        "aria-label": "EUR USD quote",
-        "data-test": "fx-ok",
-        "data-j3-cmp": "Spoof",
-        "data-j3-selectable": "false",
-        "data-pair": "FAKE/PAIR",
-        "data-state": "tampered",
+  it("forwards safe root attrs while protecting internal identity, pair, and state attrs including dynamic mixed-case updates (a4.4)", async () => {
+    const extraAttrs = ref<Record<string, unknown>>({
+      id: "fx-custom",
+      class: "caller-card",
+      style: "margin-top: 4px",
+      "aria-label": "EUR USD quote",
+      "data-test": "fx-ok",
+      "data-j3-cmp": "Spoof",
+      "data-j3-selectable": "false",
+      "data-pair": "FAKE/PAIR",
+      "data-state": "tampered",
+    });
+    const live = mount({
+      setup() {
+        return () => h(J3FxRate, { base: "EUR", quote: "USD", rate: 1.0842, selectable: true, ...extraAttrs.value });
       },
     });
     expect(live.attributes("id")).toBe("fx-custom");
@@ -196,12 +213,40 @@ describe("J3FxRate", () => {
     expect(live.attributes("data-j3-selectable")).toBe("true");
     expect(live.attributes("data-pair")).toBe("EUR/USD");
     expect(live.attributes("data-state")).toBeUndefined();
+
+    // Dynamic mixed-case attribute updates after mount must never overwrite protected markers
+    extraAttrs.value = {
+      "data-paiR": "SPOOF/PAIR",
+      "data-j3-selectablE": "false",
+      "data-j3-cmP": "FakeCmp",
+      "data-StatE": "hacked",
+      "data-j3-StatE": "hacked",
+      "data-Safe": "kept",
+    };
+    await nextTick();
+    expect(live.attributes("data-pair")).toBe("EUR/USD");
+    expect(live.attributes("data-j3-selectable")).toBe("true");
+    expect(live.attributes("data-j3-cmp")).toBe("J3FxRate");
+    expect(live.attributes("data-state")).toBeUndefined();
+    expect(live.attributes("data-j3-state")).toBeUndefined();
+    expect(live.attributes("data-safe")).toBe("kept");
     live.unmount();
 
-    const loading = mount(J3FxRate, {
-      props: { loading: true },
-      attrs: { "aria-busy": "false", "data-pair": "FAKE/PAIR", "data-j3-cmp": "Spoof" },
+    const loadingAttrs = ref<Record<string, unknown>>({
+      "aria-busy": "false",
+      "data-pair": "FAKE/PAIR",
+      "data-j3-cmp": "Spoof",
     });
+    const loading = mount({
+      setup() {
+        return () => h(J3FxRate, { loading: true, ...loadingAttrs.value });
+      },
+    });
+    expect(loading.attributes("aria-busy")).toBe("true");
+    expect(loading.attributes("data-pair")).toBeUndefined();
+    expect(loading.attributes("data-j3-cmp")).toBe("J3FxRate");
+    loadingAttrs.value = { "aria-Busy": "false", "data-paiR": "FAKE/PAIR", "data-j3-cmP": "Spoof" };
+    await nextTick();
     expect(loading.attributes("aria-busy")).toBe("true");
     expect(loading.attributes("data-pair")).toBeUndefined();
     expect(loading.attributes("data-j3-cmp")).toBe("J3FxRate");
@@ -383,7 +428,7 @@ describe("J3FxConverter", () => {
     overProp.unmount();
   });
 
-  it("syncs draft on genuine external amount updates while focused and preserves v-model echo formatting", async () => {
+  it("syncs draft on genuine external updates, bounds echoes to the same tick, and preserves v-model overflow/decimal state (a4.2, a4.3)", async () => {
     const ext = mount(J3FxConverter, { props: { amount: 123.45 } });
     const extInput = ext.find("input.j3-fxc-amt-input");
     await extInput.trigger("focus");
@@ -400,37 +445,134 @@ describe("J3FxConverter", () => {
     expect((extInput.element as HTMLInputElement).value).toBe("5.00");
     ext.unmount();
 
-    // Normal v-model echo while focused preserves in-progress decimal draft ("123.")
-    const echoed = mount(J3FxConverter, { props: { amount: 100 } });
-    const echoInput = echoed.find("input.j3-fxc-amt-input");
+    // Real v-model:amount parent: normal echo preserves in-progress decimal drafts ("12.", "12.0")
+    const vModelAmount = ref(100);
+    const vModelHost = mount({
+      setup() {
+        return () =>
+          h(J3FxConverter, {
+            amount: vModelAmount.value,
+            "onUpdate:amount": (v: number) => {
+              vModelAmount.value = v;
+            },
+          });
+      },
+    });
+    const echoInput = vModelHost.find("input.j3-fxc-amt-input");
     await echoInput.trigger("focus");
-    (echoInput.element as HTMLInputElement).value = "123.";
+    (echoInput.element as HTMLInputElement).value = "12.";
     await echoInput.trigger("input");
-    expect(echoed.emitted("update:amount")?.at(-1)).toEqual([123]);
-    await echoed.setProps({ amount: 123 });
     await nextTick();
-    expect((echoInput.element as HTMLInputElement).value).toBe("123.");
+    expect(vModelAmount.value).toBe(12);
+    expect((echoInput.element as HTMLInputElement).value).toBe("12.");
+
+    (echoInput.element as HTMLInputElement).value = "12.0";
+    await echoInput.trigger("input");
+    await nextTick();
+    expect(vModelAmount.value).toBe(12);
+    expect((echoInput.element as HTMLInputElement).value).toBe("12.0");
 
     // Subsequent genuine external update after echo still syncs immediately
-    await echoed.setProps({ amount: 5 });
+    vModelAmount.value = 5;
     await nextTick();
     expect((echoInput.element as HTMLInputElement).value).toBe("5.00");
-    echoed.unmount();
+    vModelHost.unmount();
+
+    // Real v-model:amount parent: out-of-range input echo preserves amtOverflow and unavailable result (a4.2)
+    const overflowInputAmount = ref(10);
+    const overflowInputHost = mount({
+      setup() {
+        return () =>
+          h(J3FxConverter, {
+            amount: overflowInputAmount.value,
+            "onUpdate:amount": (v: number) => {
+              overflowInputAmount.value = v;
+            },
+          });
+      },
+    });
+    const ovInput = overflowInputHost.find("input.j3-fxc-amt-input");
+    await ovInput.trigger("focus");
+    (ovInput.element as HTMLInputElement).value = "100000000000001";
+    await ovInput.trigger("input");
+    await nextTick();
+    expect(overflowInputAmount.value).toBe(0);
+    expect(overflowInputHost.find(".j3-fxc-unavailable").text()).toBe("Amount out of range");
+    expect(overflowInputHost.find(".j3-fxc-result-val .j3-money").exists()).toBe(false);
+    expect(overflowInputHost.find("button.j3-fxc-submit").attributes("disabled")).toBeDefined();
+    await ovInput.trigger("blur");
+    await nextTick();
+    expect(overflowInputHost.find(".j3-fxc-unavailable").text()).toBe("Amount out of range");
+    expect(overflowInputHost.find(".j3-fxc-result-val .j3-money").exists()).toBe(false);
+    overflowInputHost.unmount();
+
+    // Real v-model:amount parent: out-of-range paste echo preserves amtOverflow and unavailable result (a4.2)
+    const overflowPasteAmount = ref(10);
+    const overflowPasteHost = mount({
+      setup() {
+        return () =>
+          h(J3FxConverter, {
+            amount: overflowPasteAmount.value,
+            "onUpdate:amount": (v: number) => {
+              overflowPasteAmount.value = v;
+            },
+          });
+      },
+    });
+    const ovPasteInput = overflowPasteHost.find("input.j3-fxc-amt-input");
+    await ovPasteInput.trigger("focus");
+    await ovPasteInput.trigger("paste", { clipboardData: { getData: () => "100000000000001" } });
+    await nextTick();
+    expect(overflowPasteAmount.value).toBe(0);
+    expect(overflowPasteHost.find(".j3-fxc-unavailable").text()).toBe("Amount out of range");
+    expect(overflowPasteHost.find(".j3-fxc-result-val .j3-money").exists()).toBe(false);
+    expect(overflowPasteHost.find("button.j3-fxc-submit").attributes("disabled")).toBeDefined();
+    await ovPasteInput.trigger("blur");
+    await nextTick();
+    expect(overflowPasteHost.find(".j3-fxc-unavailable").text()).toBe("Amount out of range");
+    expect(overflowPasteHost.find(".j3-fxc-result-val .j3-money").exists()).toBe(false);
+    // Recovering with a valid amount restores J3Money and submit
+    await ovPasteInput.trigger("focus");
+    (ovPasteInput.element as HTMLInputElement).value = "25";
+    await ovPasteInput.trigger("input");
+    await nextTick();
+    expect(overflowPasteAmount.value).toBe(25);
+    expect(overflowPasteHost.find(".j3-fxc-unavailable").exists()).toBe(false);
+    expect(overflowPasteHost.find(".j3-fxc-result-val .j3-money").exists()).toBe(true);
+    expect(overflowPasteHost.find("button.j3-fxc-submit").attributes("disabled")).toBeUndefined();
+    overflowPasteHost.unmount();
+
+    // Late external reset while focused must NOT be mistaken for an echo of an ignored edit (a4.3)
+    const ignored = mount(J3FxConverter, { props: { amount: 10 } });
+    const ignoredInput = ignored.find("input.j3-fxc-amt-input");
+    await ignoredInput.trigger("focus");
+    (ignoredInput.element as HTMLInputElement).value = "-5";
+    await ignoredInput.trigger("input");
+    await nextTick();
+    expect(ignored.emitted("update:amount")?.at(-1)).toEqual([0]);
+    expect((ignoredInput.element as HTMLInputElement).value).toBe("-5");
+    // Parent ignored emitted 0, then externally resets amount to 0 after the edit flushed
+    await ignored.setProps({ amount: 0 });
+    await nextTick();
+    expect((ignoredInput.element as HTMLInputElement).value).toBe("");
+    ignored.unmount();
   });
 
-  it("forwards safe root attrs while protecting internal identity and state attrs", () => {
-    const w = mount(J3FxConverter, {
-      props: { amount: 100, selectable: true },
-      attrs: {
-        id: "fxc-custom",
-        class: "caller-fxc",
-        style: "padding: 8px",
-        "aria-label": "FX desk",
-        "data-test": "fxc-ok",
-        "data-j3-cmp": "Spoof",
-        "data-j3-selectable": "false",
-        "data-pair": "FAKE/PAIR",
-        "data-state": "tampered",
+  it("forwards safe root attrs while protecting internal identity and state attrs including dynamic mixed-case updates (a4.4)", async () => {
+    const extraAttrs = ref<Record<string, unknown>>({
+      id: "fxc-custom",
+      class: "caller-fxc",
+      style: "padding: 8px",
+      "aria-label": "FX desk",
+      "data-test": "fxc-ok",
+      "data-j3-cmp": "Spoof",
+      "data-j3-selectable": "false",
+      "data-pair": "FAKE/PAIR",
+      "data-state": "tampered",
+    });
+    const w = mount({
+      setup() {
+        return () => h(J3FxConverter, { amount: 100, selectable: true, ...extraAttrs.value });
       },
     });
     expect(w.attributes("id")).toBe("fxc-custom");
@@ -443,12 +585,33 @@ describe("J3FxConverter", () => {
     expect(w.attributes("data-j3-selectable")).toBe("true");
     expect(w.attributes("data-pair")).toBeUndefined();
     expect(w.attributes("data-state")).toBeUndefined();
+
+    // Dynamic mixed-case attribute updates after mount must never overwrite protected markers
+    extraAttrs.value = {
+      "data-j3-cmP": "FakeConverter",
+      "data-j3-selectablE": "false",
+      "data-paiR": "SPOOF/PAIR",
+      "data-StatE": "hacked",
+      "data-Safe": "ok",
+    };
+    await nextTick();
+    expect(w.attributes("data-j3-cmp")).toBe("J3FxConverter");
+    expect(w.attributes("data-j3-selectable")).toBe("true");
+    expect(w.attributes("data-pair")).toBeUndefined();
+    expect(w.attributes("data-state")).toBeUndefined();
+    expect(w.attributes("data-safe")).toBe("ok");
     w.unmount();
 
-    const loading = mount(J3FxConverter, {
-      props: { loading: true },
-      attrs: { "aria-busy": "false", "data-j3-cmp": "Spoof" },
+    const loadingAttrs = ref<Record<string, unknown>>({ "aria-busy": "false", "data-j3-cmp": "Spoof" });
+    const loading = mount({
+      setup() {
+        return () => h(J3FxConverter, { loading: true, ...loadingAttrs.value });
+      },
     });
+    expect(loading.attributes("aria-busy")).toBe("true");
+    expect(loading.attributes("data-j3-cmp")).toBe("J3FxConverter");
+    loadingAttrs.value = { "aria-Busy": "false", "data-j3-cmP": "Spoof" };
+    await nextTick();
     expect(loading.attributes("aria-busy")).toBe("true");
     expect(loading.attributes("data-j3-cmp")).toBe("J3FxConverter");
     loading.unmount();
@@ -547,6 +710,22 @@ describe("J3TimeRange", () => {
     });
     expect(firstWins.findAll("button[role='radio']").map((b) => b.text())).toEqual(["1 Month", "Custom"]);
     firstWins.unmount();
+
+    // Dynamic mixed-case protected attrs cannot overwrite J3TimeRange markers
+    const trAttrs = ref<Record<string, unknown>>({ "data-j3-cmP": "Spoof", "data-j3-selectablE": "true", "data-Safe": "tr" });
+    const trDynamic = mount({
+      setup() {
+        return () => h(J3TimeRange, { modelValue: "1M", ...trAttrs.value });
+      },
+    });
+    expect(trDynamic.attributes("data-j3-cmp")).toBe("J3TimeRange");
+    expect(trDynamic.attributes("data-j3-selectable")).toBe("false");
+    expect(trDynamic.attributes("data-safe")).toBe("tr");
+    trAttrs.value = { "data-j3-CMP": "Spoof2", "data-j3-SELECTABLE": "true" };
+    await nextTick();
+    expect(trDynamic.attributes("data-j3-cmp")).toBe("J3TimeRange");
+    expect(trDynamic.attributes("data-j3-selectable")).toBe("false");
+    trDynamic.unmount();
 
     const html = await renderToString(
       createSSRApp(() => h(J3Provider, null, () => h(J3TimeRange, { modelValue: "1M" }))),

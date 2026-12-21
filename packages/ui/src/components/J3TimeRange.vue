@@ -47,7 +47,8 @@ const resolvedOptions = computed<readonly J3SegmentedItem[]>(() => {
 });
 
 function isSafeRootAttr(key: string): boolean {
-  switch (key) {
+  const lower = key.toLowerCase();
+  switch (lower) {
     case "id":
     case "class":
     case "style":
@@ -61,10 +62,10 @@ function isSafeRootAttr(key: string): boolean {
     case "translate":
       return true;
     default:
-      if (key.startsWith("data-")) {
-        return key !== "data-j3-cmp" && key !== "data-j3-selectable";
+      if (lower.startsWith("data-")) {
+        return lower !== "data-j3-cmp" && lower !== "data-j3-selectable";
       }
-      if (key.startsWith("aria-")) return true;
+      if (lower.startsWith("aria-")) return true;
       return /^on[A-Z]/.test(key) && key !== "onCustom" && !key.includes(":");
   }
 }
@@ -74,9 +75,8 @@ function isSafeRootAttr(key: string): boolean {
 function getRootAttrs(): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(attrs)) {
-    if (isSafeRootAttr(k)) {
-      out[k] = v;
-    }
+    if (!isSafeRootAttr(k)) continue;
+    out[/^on[A-Z]/.test(k) ? k : k.toLowerCase()] = v;
   }
   out.class = out.class ? ["j3-time-range", out.class] : "j3-time-range";
   return out;
