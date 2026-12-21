@@ -5,7 +5,7 @@ import { buildA87DialogButtonEntries } from "../helpers/a87-dialog-button-guard.
 const stateUnit = (n) => `#states .state-grid > .state-unit:nth-child(${n}) > .state-render > .open-sample > section.inline-dialog`;
 const kit = "#parity-dialog";
 const A50_PROSE_LH =
-  "Analyst A15 + A25 + A50.1 + A53 + A73(1): v1.38 section.inline-dialog and .dialog-content inherit line-height 1.6 from docs article.j3-prose (html:3113) while kit inherits J3Provider body line-height (18px at s1); neither holds direct text (0 changed pixels)";
+  "Analyst A15 + A25 + A50.1 + A53 + A73(1) + D-061: v1.38 section.inline-dialog and .dialog-content inherit line-height 1.6 from docs article.j3-prose (html:3113) while kit inherits J3Provider D-061 body line-height calc(1.384615rem * 0.8125) (18px at s1, 23.4px at s1.3); neither holds direct text (0 changed pixels)";
 const A50_CAUSE =
   "Inline dialog root and content wrapper inherit J3Provider body line-height instead of v1.38 docs article .j3-prose 1.6 line-height; neither holds direct text (0 changed pixels).";
 const A29_TITLE =
@@ -30,18 +30,6 @@ const A87_1_A32_5_RULING =
   "A87.1 (as A86.2); A32.5: Cancel top border from v1.38 dialog-context footer override (y=191..195, x=312..439; #450) combined with DPR 2 busy spinner arc round-mark antialiasing (y=204..225, x=514..533; busyArc rects equal)";
 const A87_1_A32_5_CAUSE =
   "Cancel top border difference in Submitting state (#450) combined with DPR 2 busy spinner arc antialiasing (busyArc rects equal).";
-const A102_B_FRAME_PHASE_RULING =
-  "A102(B) case (b) / A89; A29 / A87.4 (permanent): both sides draw a 1 CSS px root border (1px solid rgb(72, 43, 43)) with all 11 part rects equal (only already-ruled A50.1 line-height and A87.1 #450 close values differ; integer DPR has 0 frame-edge px). At DPR 1.5, v1.38's in-flow div.state-render transform snap (dx=0 dy=-0.109375 at w1280/w1440 s1; dx=1 dy=+0.28125 at w412/w412-touch s0.8; dx=0 dy=+0.4375 at w1280/w1440 s1.3) vs kit direct integer placement shifts sub-pixel raster phase at the 2 inner left/right frame-border seam pixels (x=7, 454 at row y=142 for s1, y=124 for s0.8, y=67 for s1.3; byte-stable across hosted runs per A54.2), combined with the A29 header::after title line (row y=66, and y=67 x=31..430 at s1.3; measured maxChannelDelta 63)";
-const A102_B_FRAME_PHASE_CAUSE =
-  "A102(B) case (b) / A89 fractional-DPR 1.5 raster phase of the 1 CSS px left/right frame border seam (2 px at x=7, 454 on row y=142 at s1, y=124 at s0.8, y=67 at s1.3; equal 1 CSS px borders and equal rects, v1.38 div.state-render shift dx=0 dy=-0.109375 / dx=1 dy=+0.28125 / dx=0 dy=+0.4375, integer DPR 0 frame-edge px, byte-stable per A54.2) combined with unscaled v1.38 header::after title line (A29; measured maxChannelDelta 63).";
-const A102_B_A29_A32_5_RULING_15 =
-  "A102(B) case (b) / A89; A29; A32.5 (permanent): w1024-dpr1.5-s1 header::after title line (A29, y=66 x=31..430, 400 px), 1 CSS px left/right frame border seam phase (A102(B) case (b) / A89, y=142 x=7,454, 2 px; equal 1 CSS px borders and rects, v1.38 shift dx=0 dy=-0.109375, byte-stable per A54.2), and busy spinner arc round-mark edge (A32.5, y=172..180 x=373..388, 27 px; total 429 px, measured maxChannelDelta 63, busyArc rects equal)";
-const A29_A32_5_RULING_125 =
-  "A29; A32.5 (permanent): w412-touch-dpr1.25-s1 header::after title line (A29, y=55 x=21..363, 343 px) plus busy spinner arc round-mark edge (A32.5, y=134..138 x=321..333, 12 px; total 355 px, measured maxChannelDelta 31, busyArc rects equal)";
-const A102_B_A29_A67_A77_RULING =
-  "A102(B) case (b) / A89; A29; A67; A77 (permanent): w1024-dpr1.5-s1.3 header::after title line (A29, y=66..67 x=31..430, 800 px), 1 CSS px left/right frame border seam phase (A102(B) case (b) / A89, y=67 x=7,454, 2 px; equal 1 CSS px borders and rects, v1.38 shift dx=0 dy=+0.4375, byte-stable per A54.2), and header close glyph tips (A67/A77, y=29..45 x=397..415, 114 px; total 916 px, measured maxChannelDelta 63, closeGlyph rects equal)";
-const A102_B_A29_A67_A77_CAUSE =
-  "A102(B) case (b) / A89 fractional-DPR 1.5 frame border seam phase (y=67 x=7,454, 2 px; v1.38 shift dx=0 dy=+0.4375, byte-stable per A54.2), unscaled v1.38 header::after title line (A29, 800 px), and close-icon glyph tips (A67/A77, 114 px) at w1024-dpr1.5-s1.3 (measured maxChannelDelta 63, closeGlyph rects equal).";
 
 const LINE_HEIGHT_SCALES = [
   [0.8, "s0-8", "16.64px", "14.4px"],
@@ -121,61 +109,46 @@ const A87_1_ENTRIES = buildA87DialogButtonEntries([
   },
   {
     id: "a87-1-a29-standard-fractional-dpr-pixels",
-    ruling: `${A87_1_RULING}; ${A29_TITLE}`,
-    cause: "Footer Cancel label color (#450) combined with unscaled v1.38 header::after title line at fractional DPR (A29).",
+    ruling: `A112; ${A87_1_RULING}; ${A29_TITLE} (35 pure A29 title line + #450 Cancel text captures verified via packages/ui/tests/parity/tools/region-mask-attribution.mjs with 0 unassigned pixels; temporary composite: re-cut when #450 or #451 lands, whichever comes first)`,
+    cause: "Footer Cancel label color (#450) combined with unscaled v1.38 header::after title line at fractional DPR (A29; 0 unassigned pixels via region-mask attribution; re-cut when #450 or #451 lands, whichever comes first).",
     removalTrigger: 450,
     state: "standard",
     pixels: {
-      "w1024-dpr1.25-s0.8": { v138Size: "385x170", kitSize: "385x170", changed: 520, v138Sha256: "72aa7b43795a4e9a32ce5ee1ef85f3403050a37453959b01872800e5d9cc7df9", kitSha256: "c966f1ecef5069b22cfac3780f2bb66d9dcbac9795ae8007efc1e0134dbd0048" },
       "w1024-dpr1.25-s1": { v138Size: "385x175", kitSize: "385x175", changed: 565, v138Sha256: "e57212615e714432a5f425666e5e0dd3627359d365fd77a3bd9af4ea8fc5e682", kitSha256: "61d4a9781af36d6505e848f06e45fff9e00af7fdfc97d41d216be09a7b549ad7" },
       "w1024-dpr1.25-s1.15": { v138Size: "385x178", kitSize: "385x178", changed: 637, v138Sha256: "93e91ba8a018d8ae1468d82b014ab9c96e5451d38234261e0f7fb80e903ab0dd", kitSha256: "db8da8f976833ac44722c3c256a64fc08bca1acc868f3c0ee2707b68fbea4402" },
       "w1024-dpr1.25-s1.3": { v138Size: "385x210", kitSize: "385x210", changed: 726, v138Sha256: "56e30a64953784cf000f72d62b0dabaeb3cc3fcc94b7bd6e460b0e69ba1077e8", kitSha256: "8374c25ddeaf40e5bb0f306cdb2ba3de680a7f0a81be63a0b6d570ff2559866f" },
       "w1024-dpr1.25-s2": { v138Size: "385x243", kitSize: "385x243", changed: 1113, v138Sha256: "32bed66fdc255a4b7e4e8bc774874eeb1d45635e5b34efe8e72e30b2e9766487", kitSha256: "4ef5ca840804f1a99cdd37a6fb0679aead40cf0b36c18e82df1d0ec7abb556d0" },
-      "w1024-dpr1.5-s0.8": { v138Size: "462x204", kitSize: "462x204", changed: 697, v138Sha256: "9be0e2f5dec08c390bedf75e028ba5d573b77a792960e4147b3aa9dc850cc0bc", kitSha256: "8296d6770a442dbbc4cf351441b61b14b55de5fd647304400951049e91c0d59a" },
       "w1024-dpr1.5-s1": { v138Size: "462x210", kitSize: "462x210", changed: 726, v138Sha256: "60784f9a88ecf0f9d5b2f4b6576e70d7de752317d61998f63629cf25854ce61e", kitSha256: "a93a96c1f520718834b418e2745cf1140fa6218801659f30be13b46473e468cc" },
       "w1024-dpr1.5-s1.15": { v138Size: "462x213", kitSize: "462x213", changed: 811, v138Sha256: "2fade7caf0cde8f0b606a9a61620f0027b6ca560aa6deb563ce2d7405b3bb80a", kitSha256: "79bddebf4ff3f0d9039dd7e85f0c557b7230bb2fdb83ed09fafd23366a905d12" },
       "w1024-dpr1.5-s1.3": { v138Size: "462x252", kitSize: "462x252", changed: 908, v138Sha256: "3b005fbd07882899197fa8b16dbcb84a222b0b7a62919709f87ccc16a6c4a8c7", kitSha256: "e64760126b8212d594590f3dde2e7f26863fb4574ca4f29d5993c2c206b20923" },
-      "w1024-dpr1.5-s2": { v138Size: "462x291", kitSize: "462x291", changed: 1506, v138Sha256: "6ee9d2a7b13326561963465b86a451c52964bd88387d932b7d9d69229d1ab0fc", kitSha256: "d8e8d141c680618d935587f243f039716327e9073afd034f919a0d965cbf4550" },
-      "w1280-dpr1.25-s0.8": { v138Size: "385x170", kitSize: "385x170", changed: 520, v138Sha256: "72aa7b43795a4e9a32ce5ee1ef85f3403050a37453959b01872800e5d9cc7df9", kitSha256: "c966f1ecef5069b22cfac3780f2bb66d9dcbac9795ae8007efc1e0134dbd0048" },
       "w1280-dpr1.25-s1": { v138Size: "385x175", kitSize: "385x175", changed: 565, v138Sha256: "e57212615e714432a5f425666e5e0dd3627359d365fd77a3bd9af4ea8fc5e682", kitSha256: "61d4a9781af36d6505e848f06e45fff9e00af7fdfc97d41d216be09a7b549ad7" },
       "w1280-dpr1.25-s1.15": { v138Size: "385x178", kitSize: "385x178", changed: 637, v138Sha256: "93e91ba8a018d8ae1468d82b014ab9c96e5451d38234261e0f7fb80e903ab0dd", kitSha256: "db8da8f976833ac44722c3c256a64fc08bca1acc868f3c0ee2707b68fbea4402" },
       "w1280-dpr1.25-s1.3": { v138Size: "385x210", kitSize: "385x210", changed: 726, v138Sha256: "56e30a64953784cf000f72d62b0dabaeb3cc3fcc94b7bd6e460b0e69ba1077e8", kitSha256: "8374c25ddeaf40e5bb0f306cdb2ba3de680a7f0a81be63a0b6d570ff2559866f" },
       "w1280-dpr1.25-s2": { v138Size: "385x243", kitSize: "385x243", changed: 1113, v138Sha256: "32bed66fdc255a4b7e4e8bc774874eeb1d45635e5b34efe8e72e30b2e9766487", kitSha256: "4ef5ca840804f1a99cdd37a6fb0679aead40cf0b36c18e82df1d0ec7abb556d0" },
-      "w1280-dpr1.5-s0.8": { v138Size: "462x204", kitSize: "462x204", changed: 697, v138Sha256: "9be0e2f5dec08c390bedf75e028ba5d573b77a792960e4147b3aa9dc850cc0bc", kitSha256: "8296d6770a442dbbc4cf351441b61b14b55de5fd647304400951049e91c0d59a" },
       "w1280-dpr1.5-s1": { v138Size: "462x210", kitSize: "462x210", changed: 726, v138Sha256: "60784f9a88ecf0f9d5b2f4b6576e70d7de752317d61998f63629cf25854ce61e", kitSha256: "a93a96c1f520718834b418e2745cf1140fa6218801659f30be13b46473e468cc" },
       "w1280-dpr1.5-s1.15": { v138Size: "462x213", kitSize: "462x213", changed: 811, v138Sha256: "00f93847ff9e5aa2e29b3caf153fbd59deecea0752cc256abc376938b31cfcfe", kitSha256: "81c46166cb7291df5ecf968d6a2973c61c2f2b8c99957de2726ec87dbfc099cd" },
       "w1280-dpr1.5-s1.3": { v138Size: "462x252", kitSize: "462x252", changed: 908, v138Sha256: "3b005fbd07882899197fa8b16dbcb84a222b0b7a62919709f87ccc16a6c4a8c7", kitSha256: "e64760126b8212d594590f3dde2e7f26863fb4574ca4f29d5993c2c206b20923" },
-      "w1280-dpr1.5-s2": { v138Size: "462x291", kitSize: "462x291", changed: 1506, v138Sha256: "6ee9d2a7b13326561963465b86a451c52964bd88387d932b7d9d69229d1ab0fc", kitSha256: "d8e8d141c680618d935587f243f039716327e9073afd034f919a0d965cbf4550" },
-      "w1440-dpr1.25-s0.8": { v138Size: "385x170", kitSize: "385x170", changed: 520, v138Sha256: "72aa7b43795a4e9a32ce5ee1ef85f3403050a37453959b01872800e5d9cc7df9", kitSha256: "c966f1ecef5069b22cfac3780f2bb66d9dcbac9795ae8007efc1e0134dbd0048" },
       "w1440-dpr1.25-s1": { v138Size: "385x175", kitSize: "385x175", changed: 565, v138Sha256: "e57212615e714432a5f425666e5e0dd3627359d365fd77a3bd9af4ea8fc5e682", kitSha256: "61d4a9781af36d6505e848f06e45fff9e00af7fdfc97d41d216be09a7b549ad7" },
       "w1440-dpr1.25-s1.15": { v138Size: "385x178", kitSize: "385x178", changed: 637, v138Sha256: "93e91ba8a018d8ae1468d82b014ab9c96e5451d38234261e0f7fb80e903ab0dd", kitSha256: "db8da8f976833ac44722c3c256a64fc08bca1acc868f3c0ee2707b68fbea4402" },
       "w1440-dpr1.25-s1.3": { v138Size: "385x210", kitSize: "385x210", changed: 726, v138Sha256: "56e30a64953784cf000f72d62b0dabaeb3cc3fcc94b7bd6e460b0e69ba1077e8", kitSha256: "8374c25ddeaf40e5bb0f306cdb2ba3de680a7f0a81be63a0b6d570ff2559866f" },
       "w1440-dpr1.25-s2": { v138Size: "385x243", kitSize: "385x243", changed: 1113, v138Sha256: "32bed66fdc255a4b7e4e8bc774874eeb1d45635e5b34efe8e72e30b2e9766487", kitSha256: "4ef5ca840804f1a99cdd37a6fb0679aead40cf0b36c18e82df1d0ec7abb556d0" },
-      "w1440-dpr1.5-s0.8": { v138Size: "462x204", kitSize: "462x204", changed: 697, v138Sha256: "9be0e2f5dec08c390bedf75e028ba5d573b77a792960e4147b3aa9dc850cc0bc", kitSha256: "8296d6770a442dbbc4cf351441b61b14b55de5fd647304400951049e91c0d59a" },
       "w1440-dpr1.5-s1": { v138Size: "462x210", kitSize: "462x210", changed: 726, v138Sha256: "60784f9a88ecf0f9d5b2f4b6576e70d7de752317d61998f63629cf25854ce61e", kitSha256: "a93a96c1f520718834b418e2745cf1140fa6218801659f30be13b46473e468cc" },
       "w1440-dpr1.5-s1.15": { v138Size: "462x213", kitSize: "462x213", changed: 811, v138Sha256: "00f93847ff9e5aa2e29b3caf153fbd59deecea0752cc256abc376938b31cfcfe", kitSha256: "81c46166cb7291df5ecf968d6a2973c61c2f2b8c99957de2726ec87dbfc099cd" },
       "w1440-dpr1.5-s1.3": { v138Size: "462x252", kitSize: "462x252", changed: 908, v138Sha256: "3b005fbd07882899197fa8b16dbcb84a222b0b7a62919709f87ccc16a6c4a8c7", kitSha256: "e64760126b8212d594590f3dde2e7f26863fb4574ca4f29d5993c2c206b20923" },
-      "w1440-dpr1.5-s2": { v138Size: "462x291", kitSize: "462x291", changed: 1506, v138Sha256: "6ee9d2a7b13326561963465b86a451c52964bd88387d932b7d9d69229d1ab0fc", kitSha256: "d8e8d141c680618d935587f243f039716327e9073afd034f919a0d965cbf4550" },
-      "w412-dpr1.25-s0.8": { v138Size: "385x160", kitSize: "385x160", changed: 530, v138Sha256: "d4f8c260636fa0be9901fae2e0e29daf404e7d8451c2e5a7445e16d95a9ddd1f", kitSha256: "34f5d0e81b0addafdc9984e58a60f1b45e2c91b29e889652193a787b4b100529" },
       "w412-dpr1.25-s1": { v138Size: "385x165", kitSize: "385x165", changed: 575, v138Sha256: "96fc0f47ba5c5a29557f506458e3d0050cf90c1702c84974b15cb6b850ad2173", kitSha256: "e68de8cc1d11e4e51cf58a16812732e1e409787a95a5a9d56ca43a8c6848ac63" },
       "w412-dpr1.25-s1.15": { v138Size: "385x168", kitSize: "385x168", changed: 647, v138Sha256: "e5dc79136a5169135261f29f059877678658b590897b614d7a3c42da14c7b6e0", kitSha256: "0c2ed07d025158d167463643db21f3363183c4f6c345efe84872c876fda714a2" },
       "w412-dpr1.25-s1.3": { v138Size: "385x200", kitSize: "385x200", changed: 736, v138Sha256: "9183ca43b297f38b2185e81c71a115803ec3734e66b6d23c3fc1ebc8c2370fba", kitSha256: "ac2044460387a1b99051ea90b93b14bff91bfcacaa9d8183a2449d975194bfa0" },
       "w412-dpr1.25-s2": { v138Size: "385x233", kitSize: "385x233", changed: 1123, v138Sha256: "66fc359eef562dcc599e276dfa9314a2374a119845854556096ca2d953760e0b", kitSha256: "8e44afb528918b6bea175055f23e8d306b0ebbf3457fea493f20acfe9ab88cd7" },
-      "w412-dpr1.5-s0.8": { v138Size: "462x192", kitSize: "462x192", changed: 649, v138Sha256: "136625f651a2e0b074addb82dc679ce4c9d90290a7115baf31fcd4d893e2728a", kitSha256: "2e1f8089cd668cca197fb04bae16504d8762d0f13455aef1bd91d19a479c3425" },
       "w412-dpr1.5-s1": { v138Size: "462x198", kitSize: "462x198", changed: 738, v138Sha256: "f40be9fb3bbd873dfafcf7ea77fc6d21ff4d83d6ae5875cce4e219e8cd920575", kitSha256: "c331f6be12b0ab0977ba2aa4c2a6263bd895a1eef1c0a3a13552020bfe1fa08f" },
       "w412-dpr1.5-s1.15": { v138Size: "462x201", kitSize: "462x201", changed: 823, v138Sha256: "a16026cc809ee1ea63cf701f6c0f5ec20cb96bf3b0dd8f657fd7bf084de67842", kitSha256: "3eb013bbfd25a6cefd6c21f2b2bd6aa46fe2d635f8c4680031633d8d328e644d" },
       "w412-dpr1.5-s1.3": { v138Size: "462x240", kitSize: "462x240", changed: 920, v138Sha256: "9ac2c4ae4110843782ed8de2e549f9f2cf20ce3bc3da2d716e46888f3833d2e8", kitSha256: "2a6ddadbacbaadf88cfa08229cc68b5b004a27957622377c5de3cb4e2bb6aed7" },
       "w412-dpr1.5-s2": { v138Size: "462x279", kitSize: "462x279", changed: 1446, v138Sha256: "d02f4b1e45ab7d63c40d412842a9e78b8eea8d6acc222e723c96a8abf8537145", kitSha256: "0fa4321ae34318cba3a49b1eca904db5cfac6350f3363d7b9e66152e3bc3995e" },
-      "w412-touch-dpr1.25-s0.8": { v138Size: "385x160", kitSize: "385x160", changed: 1053, v138Sha256: "dc3b6cce7babf62bf1f14b0dbc811b50afec53d1ebb3fffaae6f70db7d9124aa", kitSha256: "233a975cfffc0f05bfbaf4cab0c424699efb07d2133c77aa7c7227413d9ebdfb" },
       "w412-touch-dpr1.25-s1": { v138Size: "385x165", kitSize: "385x165", changed: 575, v138Sha256: "d63e183e134f9021cf1431857a5a03c0ff680dcc7abffeb4200aff5d87e29b46", kitSha256: "967ef99ed69c5a65e0ca6236d3c0c5ea4c8c939e98749cbc21bf3374515546ac" },
       "w412-touch-dpr1.25-s1.15": { v138Size: "385x168", kitSize: "385x168", changed: 647, v138Sha256: "1b5d0d04804abf8fb499c9b26fe8e6cf90637460e8181833172c84df68513822", kitSha256: "7b712c7e586d1927fdb623a0c1a74adf84ca1eeccb9a1bb35d4119b7b387c05c" },
       "w412-touch-dpr1.25-s1.3": { v138Size: "385x200", kitSize: "385x200", changed: 736, v138Sha256: "1d1cc2173f5821bea6cb9a7409c06e47168ba605bad3a205696e1235bb8d6036", kitSha256: "053cdc9724e656eb6297e0f4a5931fe475b33e0de37702e844a1c4de4eb300fe" },
-      "w412-touch-dpr1.25-s2": { v138Size: "385x238", kitSize: "385x238", changed: 1185, v138Sha256: "124de6d9a38d2e431630efef3313499c61824abb3cb7d331aba2fc9f24369b3d", kitSha256: "36fef5c4b65821dea736e7753c3142a063a2934d1b810e3b491edefcd63f50c4" },
-      "w412-touch-dpr1.5-s0.8": { v138Size: "462x192", kitSize: "462x192", changed: 649, v138Sha256: "0a89d7078e01ca8da796adf92cb467d1bf4ebefcd3256fad6e54733daa880c47", kitSha256: "6637e8b9bb4335946c7f6513caa82339f76c364b74d085df09d8aae9ff507625" },
       "w412-touch-dpr1.5-s1": { v138Size: "462x198", kitSize: "462x198", changed: 738, v138Sha256: "82a10ff546a604b5d8c527c5ca95118f84f46b021862a9d4d563b58181c7c92f", kitSha256: "d9107dbbf16b8920e8ee315042ebf1e11ef5984dca3aaf6dd715bbe313cf6e83" },
       "w412-touch-dpr1.5-s1.15": { v138Size: "462x201", kitSize: "462x201", changed: 823, v138Sha256: "b73db5b89dcbddfd95d521e8a9aea7042c3b18274836a9cb1706de57b0cd07d0", kitSha256: "cd9ef4c30957f17e84eb638af6b82bc0d7a44e66fe5aa0b55ff0604a66060f09" },
       "w412-touch-dpr1.5-s1.3": { v138Size: "462x240", kitSize: "462x240", changed: 920, v138Sha256: "20b5d471cd98fd50043636df90f0afb12a2371a1acbbb991db90044088b82bd8", kitSha256: "9b37ca8bab12519ae201510c406d52c1bff1bfb7ec94c72e66bbf608b4dec627" },
-      "w412-touch-dpr1.5-s2": { v138Size: "462x285", kitSize: "462x285", changed: 1520, v138Sha256: "a331dd86a92a74109226945902028aa1c6bb35725c3ec1e88ace1913b67fffe6", kitSha256: "e683fe0183ce895ef7010b22061c9a78628cc5549a71cec542de16009c490504" },
     },
   },
   {
@@ -199,17 +172,153 @@ const A87_1_ENTRIES = buildA87DialogButtonEntries([
     },
   },
   {
-    id: "a87-1-a29-submitting-cancel-border-fractional-dpr-pixels",
-    ruling: `${A87_1_RULING}; ${A29_TITLE}`,
-    cause: "Disabled Cancel border in Submitting state (#450) combined with unscaled v1.38 header::after title line at fractional DPR (A29).",
+    id: "a112-composite-standard-w1024-dpr1-25-s0-8",
+    ruling: "A112; A29; A87.1; A87.2; A54.2: standard w1024-dpr1.25-s0.8 composite (333 + 181 + 6 = 520 px, 0 unassigned via packages/ui/tests/parity/tools/region-mask-attribution.mjs; A29 title line: 333 px (x=26..358, y=55..55); #450 Cancel text color: 181 px (x=240..283, y=134..143); A87.2 title left-bearing overhang (overflow: visible vs v1.38 overflow: hidden): 6 px (x=26..26, y=28..35); measured maxChannelDelta 31; byte-stable over 4 hosted runs per A54.2). Temporary composite (includes #450 / A87.1 Cancel text): re-cut when #450 (J3Button dialog tone hooks) or #451 (per-cause pins / placement pass-through) lands, whichever comes first.",
+    cause: "standard w1024-dpr1.25-s0.8 fractional-DPR composite (333 + 181 + 6 = 520 px, 0 unassigned): A29 title line: 333 px (x=26..358, y=55..55); #450 Cancel text color: 181 px (x=240..283, y=134..143); A87.2 title left-bearing overhang (overflow: visible vs v1.38 overflow: hidden): 6 px (x=26..26, y=28..35). Temporary composite (includes #450 / A87.1 Cancel text): re-cut when #450 (J3Button dialog tone hooks) or #451 (per-cause pins / placement pass-through) lands, whichever comes first.",
     removalTrigger: 450,
-    state: "submitting",
+    state: "standard",
     pixels: {
-      "w412-dpr1.5-s1.15": { v138Size: "462x201", kitSize: "462x201", changed: 484, v138Sha256: "0114853627d32182864be6937457513e4073cbed51cd024d2608d9ac15a46431", kitSha256: "bf5f7ca465917197bcf96211f43d25e74cc81f91af1e2449a5ec3beba2b26201" },
-      "w412-touch-dpr1.25-s0.8": { v138Size: "385x160", kitSize: "385x160", changed: 867, v138Sha256: "3f5b75802981a9559d34df10ea5f90bad26e17d65324545e3de2cd63aa71f7a4", kitSha256: "93b7edf3ecc4b0eec86679f1e3e882baf3da6cbd78dadec8cce34f395ce9799e" },
-      "w412-touch-dpr1.25-s2": { v138Size: "385x283", kitSize: "385x283", changed: 374, v138Sha256: "cdf5db358dc33c12922e104847419c7b3062ad350a4774e412a71f6dd9108ebe", kitSha256: "d4a0854857bc29cea3a9b08a6b4e8a4aedb1bdcf42e82d851123be5af68fe3b6" },
-      "w412-touch-dpr1.5-s1.15": { v138Size: "462x201", kitSize: "462x201", changed: 484, v138Sha256: "36dbeac640c63cb5158ce9ef802cbdd22d4d474e00f7891b518ad5a678544b63", kitSha256: "ca7c9034b3fa154b0b2ae074648a1aced02960551f71d3c012629431eeeebd74" },
-      "w412-touch-dpr1.5-s2": { v138Size: "462x339", kitSize: "462x339", changed: 607, v138Sha256: "726521f560c827f8d05cf05ad83edb7a207a4ae4aea50264954f230aa59b9cd9", kitSha256: "a17085e3e21e9feaa38d87b0774264d3d1d1845eb0f940b8c79d58f00edb99a5" },
+      "w1024-dpr1.25-s0.8": { v138Size: "385x170", kitSize: "385x170", changed: 520, v138Sha256: "72aa7b43795a4e9a32ce5ee1ef85f3403050a37453959b01872800e5d9cc7df9", kitSha256: "c966f1ecef5069b22cfac3780f2bb66d9dcbac9795ae8007efc1e0134dbd0048" },
+    },
+  },
+  {
+    id: "a112-composite-standard-w1024-dpr1-5-s0-8",
+    ruling: "A112; A29; A89; A87.1; A54.2: standard w1024-dpr1.5-s0.8 composite (400 + 62 + 235 = 697 px, 0 unassigned via packages/ui/tests/parity/tools/region-mask-attribution.mjs; A29 title line: 400 px (x=31..430, y=66..66); A89-class frame border seam phase: 62 px (x=7..454, y=136..196); #450 Cancel text color: 235 px (x=288..340, y=162..172); measured maxChannelDelta 63; byte-stable over 4 hosted runs per A54.2). Temporary composite (includes #450 / A87.1 Cancel text): re-cut when #450 (J3Button dialog tone hooks) or #451 (per-cause pins / placement pass-through) lands, whichever comes first.",
+    cause: "standard w1024-dpr1.5-s0.8 fractional-DPR composite (400 + 62 + 235 = 697 px, 0 unassigned): A29 title line: 400 px (x=31..430, y=66..66); A89-class frame border seam phase: 62 px (x=7..454, y=136..196); #450 Cancel text color: 235 px (x=288..340, y=162..172). Temporary composite (includes #450 / A87.1 Cancel text): re-cut when #450 (J3Button dialog tone hooks) or #451 (per-cause pins / placement pass-through) lands, whichever comes first.",
+    removalTrigger: 450,
+    state: "standard",
+    pixels: {
+      "w1024-dpr1.5-s0.8": { v138Size: "462x204", kitSize: "462x204", changed: 697, v138Sha256: "9be0e2f5dec08c390bedf75e028ba5d573b77a792960e4147b3aa9dc850cc0bc", kitSha256: "8296d6770a442dbbc4cf351441b61b14b55de5fd647304400951049e91c0d59a" },
+    },
+  },
+  {
+    id: "a112-composite-standard-w1024-dpr1-5-s2",
+    ruling: "A112; A29; A89; A87.1; A54.2: standard w1024-dpr1.5-s2 composite (400 + 36 + 1034 + 36 = 1506 px, 0 unassigned via packages/ui/tests/parity/tools/region-mask-attribution.mjs; A29 title line: 400 px (x=31..430, y=65..65); A89-class Cancel border phase: 36 px (x=154..154, y=235..270); #450 Cancel text color: 1034 px (x=170..290, y=239..264); A89-class Confirm border phase: 36 px (x=430..430, y=235..270); measured maxChannelDelta 73; byte-stable over 4 hosted runs per A54.2). Temporary composite (includes #450 / A87.1 Cancel text): re-cut when #450 (J3Button dialog tone hooks) or #451 (per-cause pins / placement pass-through) lands, whichever comes first.",
+    cause: "standard w1024-dpr1.5-s2 fractional-DPR composite (400 + 36 + 1034 + 36 = 1506 px, 0 unassigned): A29 title line: 400 px (x=31..430, y=65..65); A89-class Cancel border phase: 36 px (x=154..154, y=235..270); #450 Cancel text color: 1034 px (x=170..290, y=239..264); A89-class Confirm border phase: 36 px (x=430..430, y=235..270). Temporary composite (includes #450 / A87.1 Cancel text): re-cut when #450 (J3Button dialog tone hooks) or #451 (per-cause pins / placement pass-through) lands, whichever comes first.",
+    removalTrigger: 450,
+    state: "standard",
+    pixels: {
+      "w1024-dpr1.5-s2": { v138Size: "462x291", kitSize: "462x291", changed: 1506, v138Sha256: "6ee9d2a7b13326561963465b86a451c52964bd88387d932b7d9d69229d1ab0fc", kitSha256: "d8e8d141c680618d935587f243f039716327e9073afd034f919a0d965cbf4550" },
+    },
+  },
+  {
+    id: "a112-composite-standard-w1280-dpr1-25-s0-8",
+    ruling: "A112; A29; A87.1; A87.2; A54.2: standard w1280-dpr1.25-s0.8 composite (333 + 181 + 6 = 520 px, 0 unassigned via packages/ui/tests/parity/tools/region-mask-attribution.mjs; A29 title line: 333 px (x=26..358, y=55..55); #450 Cancel text color: 181 px (x=240..283, y=134..143); A87.2 title left-bearing overhang (overflow: visible vs v1.38 overflow: hidden): 6 px (x=26..26, y=28..35); measured maxChannelDelta 31; byte-stable over 4 hosted runs per A54.2). Temporary composite (includes #450 / A87.1 Cancel text): re-cut when #450 (J3Button dialog tone hooks) or #451 (per-cause pins / placement pass-through) lands, whichever comes first.",
+    cause: "standard w1280-dpr1.25-s0.8 fractional-DPR composite (333 + 181 + 6 = 520 px, 0 unassigned): A29 title line: 333 px (x=26..358, y=55..55); #450 Cancel text color: 181 px (x=240..283, y=134..143); A87.2 title left-bearing overhang (overflow: visible vs v1.38 overflow: hidden): 6 px (x=26..26, y=28..35). Temporary composite (includes #450 / A87.1 Cancel text): re-cut when #450 (J3Button dialog tone hooks) or #451 (per-cause pins / placement pass-through) lands, whichever comes first.",
+    removalTrigger: 450,
+    state: "standard",
+    pixels: {
+      "w1280-dpr1.25-s0.8": { v138Size: "385x170", kitSize: "385x170", changed: 520, v138Sha256: "72aa7b43795a4e9a32ce5ee1ef85f3403050a37453959b01872800e5d9cc7df9", kitSha256: "c966f1ecef5069b22cfac3780f2bb66d9dcbac9795ae8007efc1e0134dbd0048" },
+    },
+  },
+  {
+    id: "a112-composite-standard-w1280-dpr1-5-s0-8",
+    ruling: "A112; A29; A89; A87.1; A54.2: standard w1280-dpr1.5-s0.8 composite (400 + 62 + 235 = 697 px, 0 unassigned via packages/ui/tests/parity/tools/region-mask-attribution.mjs; A29 title line: 400 px (x=31..430, y=66..66); A89-class frame border seam phase: 62 px (x=7..454, y=136..196); #450 Cancel text color: 235 px (x=288..340, y=162..172); measured maxChannelDelta 63; byte-stable over 4 hosted runs per A54.2). Temporary composite (includes #450 / A87.1 Cancel text): re-cut when #450 (J3Button dialog tone hooks) or #451 (per-cause pins / placement pass-through) lands, whichever comes first.",
+    cause: "standard w1280-dpr1.5-s0.8 fractional-DPR composite (400 + 62 + 235 = 697 px, 0 unassigned): A29 title line: 400 px (x=31..430, y=66..66); A89-class frame border seam phase: 62 px (x=7..454, y=136..196); #450 Cancel text color: 235 px (x=288..340, y=162..172). Temporary composite (includes #450 / A87.1 Cancel text): re-cut when #450 (J3Button dialog tone hooks) or #451 (per-cause pins / placement pass-through) lands, whichever comes first.",
+    removalTrigger: 450,
+    state: "standard",
+    pixels: {
+      "w1280-dpr1.5-s0.8": { v138Size: "462x204", kitSize: "462x204", changed: 697, v138Sha256: "9be0e2f5dec08c390bedf75e028ba5d573b77a792960e4147b3aa9dc850cc0bc", kitSha256: "8296d6770a442dbbc4cf351441b61b14b55de5fd647304400951049e91c0d59a" },
+    },
+  },
+  {
+    id: "a112-composite-standard-w1280-dpr1-5-s2",
+    ruling: "A112; A29; A89; A87.1; A54.2: standard w1280-dpr1.5-s2 composite (400 + 36 + 1034 + 36 = 1506 px, 0 unassigned via packages/ui/tests/parity/tools/region-mask-attribution.mjs; A29 title line: 400 px (x=31..430, y=65..65); A89-class Cancel border phase: 36 px (x=154..154, y=235..270); #450 Cancel text color: 1034 px (x=170..290, y=239..264); A89-class Confirm border phase: 36 px (x=430..430, y=235..270); measured maxChannelDelta 73; byte-stable over 4 hosted runs per A54.2). Temporary composite (includes #450 / A87.1 Cancel text): re-cut when #450 (J3Button dialog tone hooks) or #451 (per-cause pins / placement pass-through) lands, whichever comes first.",
+    cause: "standard w1280-dpr1.5-s2 fractional-DPR composite (400 + 36 + 1034 + 36 = 1506 px, 0 unassigned): A29 title line: 400 px (x=31..430, y=65..65); A89-class Cancel border phase: 36 px (x=154..154, y=235..270); #450 Cancel text color: 1034 px (x=170..290, y=239..264); A89-class Confirm border phase: 36 px (x=430..430, y=235..270). Temporary composite (includes #450 / A87.1 Cancel text): re-cut when #450 (J3Button dialog tone hooks) or #451 (per-cause pins / placement pass-through) lands, whichever comes first.",
+    removalTrigger: 450,
+    state: "standard",
+    pixels: {
+      "w1280-dpr1.5-s2": { v138Size: "462x291", kitSize: "462x291", changed: 1506, v138Sha256: "6ee9d2a7b13326561963465b86a451c52964bd88387d932b7d9d69229d1ab0fc", kitSha256: "d8e8d141c680618d935587f243f039716327e9073afd034f919a0d965cbf4550" },
+    },
+  },
+  {
+    id: "a112-composite-standard-w1440-dpr1-25-s0-8",
+    ruling: "A112; A29; A87.1; A87.2; A54.2: standard w1440-dpr1.25-s0.8 composite (333 + 181 + 6 = 520 px, 0 unassigned via packages/ui/tests/parity/tools/region-mask-attribution.mjs; A29 title line: 333 px (x=26..358, y=55..55); #450 Cancel text color: 181 px (x=240..283, y=134..143); A87.2 title left-bearing overhang (overflow: visible vs v1.38 overflow: hidden): 6 px (x=26..26, y=28..35); measured maxChannelDelta 31; byte-stable over 4 hosted runs per A54.2). Temporary composite (includes #450 / A87.1 Cancel text): re-cut when #450 (J3Button dialog tone hooks) or #451 (per-cause pins / placement pass-through) lands, whichever comes first.",
+    cause: "standard w1440-dpr1.25-s0.8 fractional-DPR composite (333 + 181 + 6 = 520 px, 0 unassigned): A29 title line: 333 px (x=26..358, y=55..55); #450 Cancel text color: 181 px (x=240..283, y=134..143); A87.2 title left-bearing overhang (overflow: visible vs v1.38 overflow: hidden): 6 px (x=26..26, y=28..35). Temporary composite (includes #450 / A87.1 Cancel text): re-cut when #450 (J3Button dialog tone hooks) or #451 (per-cause pins / placement pass-through) lands, whichever comes first.",
+    removalTrigger: 450,
+    state: "standard",
+    pixels: {
+      "w1440-dpr1.25-s0.8": { v138Size: "385x170", kitSize: "385x170", changed: 520, v138Sha256: "72aa7b43795a4e9a32ce5ee1ef85f3403050a37453959b01872800e5d9cc7df9", kitSha256: "c966f1ecef5069b22cfac3780f2bb66d9dcbac9795ae8007efc1e0134dbd0048" },
+    },
+  },
+  {
+    id: "a112-composite-standard-w1440-dpr1-5-s0-8",
+    ruling: "A112; A29; A89; A87.1; A54.2: standard w1440-dpr1.5-s0.8 composite (400 + 62 + 235 = 697 px, 0 unassigned via packages/ui/tests/parity/tools/region-mask-attribution.mjs; A29 title line: 400 px (x=31..430, y=66..66); A89-class frame border seam phase: 62 px (x=7..454, y=136..196); #450 Cancel text color: 235 px (x=288..340, y=162..172); measured maxChannelDelta 63; byte-stable over 4 hosted runs per A54.2). Temporary composite (includes #450 / A87.1 Cancel text): re-cut when #450 (J3Button dialog tone hooks) or #451 (per-cause pins / placement pass-through) lands, whichever comes first.",
+    cause: "standard w1440-dpr1.5-s0.8 fractional-DPR composite (400 + 62 + 235 = 697 px, 0 unassigned): A29 title line: 400 px (x=31..430, y=66..66); A89-class frame border seam phase: 62 px (x=7..454, y=136..196); #450 Cancel text color: 235 px (x=288..340, y=162..172). Temporary composite (includes #450 / A87.1 Cancel text): re-cut when #450 (J3Button dialog tone hooks) or #451 (per-cause pins / placement pass-through) lands, whichever comes first.",
+    removalTrigger: 450,
+    state: "standard",
+    pixels: {
+      "w1440-dpr1.5-s0.8": { v138Size: "462x204", kitSize: "462x204", changed: 697, v138Sha256: "9be0e2f5dec08c390bedf75e028ba5d573b77a792960e4147b3aa9dc850cc0bc", kitSha256: "8296d6770a442dbbc4cf351441b61b14b55de5fd647304400951049e91c0d59a" },
+    },
+  },
+  {
+    id: "a112-composite-standard-w1440-dpr1-5-s2",
+    ruling: "A112; A29; A89; A87.1; A54.2: standard w1440-dpr1.5-s2 composite (400 + 36 + 1034 + 36 = 1506 px, 0 unassigned via packages/ui/tests/parity/tools/region-mask-attribution.mjs; A29 title line: 400 px (x=31..430, y=65..65); A89-class Cancel border phase: 36 px (x=154..154, y=235..270); #450 Cancel text color: 1034 px (x=170..290, y=239..264); A89-class Confirm border phase: 36 px (x=430..430, y=235..270); measured maxChannelDelta 73; byte-stable over 4 hosted runs per A54.2). Temporary composite (includes #450 / A87.1 Cancel text): re-cut when #450 (J3Button dialog tone hooks) or #451 (per-cause pins / placement pass-through) lands, whichever comes first.",
+    cause: "standard w1440-dpr1.5-s2 fractional-DPR composite (400 + 36 + 1034 + 36 = 1506 px, 0 unassigned): A29 title line: 400 px (x=31..430, y=65..65); A89-class Cancel border phase: 36 px (x=154..154, y=235..270); #450 Cancel text color: 1034 px (x=170..290, y=239..264); A89-class Confirm border phase: 36 px (x=430..430, y=235..270). Temporary composite (includes #450 / A87.1 Cancel text): re-cut when #450 (J3Button dialog tone hooks) or #451 (per-cause pins / placement pass-through) lands, whichever comes first.",
+    removalTrigger: 450,
+    state: "standard",
+    pixels: {
+      "w1440-dpr1.5-s2": { v138Size: "462x291", kitSize: "462x291", changed: 1506, v138Sha256: "6ee9d2a7b13326561963465b86a451c52964bd88387d932b7d9d69229d1ab0fc", kitSha256: "d8e8d141c680618d935587f243f039716327e9073afd034f919a0d965cbf4550" },
+    },
+  },
+  {
+    id: "a112-composite-standard-w412-dpr1-25-s0-8",
+    ruling: "A112; A29; A87.1; A87.2; A54.2: standard w412-dpr1.25-s0.8 composite (343 + 181 + 6 = 530 px, 0 unassigned via packages/ui/tests/parity/tools/region-mask-attribution.mjs; A29 title line: 343 px (x=21..363, y=55..55); #450 Cancel text color: 181 px (x=245..288, y=124..133); A87.2 title left-bearing overhang (overflow: visible vs v1.38 overflow: hidden): 6 px (x=21..21, y=28..35); measured maxChannelDelta 31; byte-stable over 4 hosted runs per A54.2). Temporary composite (includes #450 / A87.1 Cancel text): re-cut when #450 (J3Button dialog tone hooks) or #451 (per-cause pins / placement pass-through) lands, whichever comes first.",
+    cause: "standard w412-dpr1.25-s0.8 fractional-DPR composite (343 + 181 + 6 = 530 px, 0 unassigned): A29 title line: 343 px (x=21..363, y=55..55); #450 Cancel text color: 181 px (x=245..288, y=124..133); A87.2 title left-bearing overhang (overflow: visible vs v1.38 overflow: hidden): 6 px (x=21..21, y=28..35). Temporary composite (includes #450 / A87.1 Cancel text): re-cut when #450 (J3Button dialog tone hooks) or #451 (per-cause pins / placement pass-through) lands, whichever comes first.",
+    removalTrigger: 450,
+    state: "standard",
+    pixels: {
+      "w412-dpr1.25-s0.8": { v138Size: "385x160", kitSize: "385x160", changed: 530, v138Sha256: "d4f8c260636fa0be9901fae2e0e29daf404e7d8451c2e5a7445e16d95a9ddd1f", kitSha256: "34f5d0e81b0addafdc9984e58a60f1b45e2c91b29e889652193a787b4b100529" },
+    },
+  },
+  {
+    id: "a112-composite-standard-w412-dpr1-5-s0-8",
+    ruling: "A112; A29; A89; A87.1; A54.2: standard w412-dpr1.5-s0.8 composite (412 + 2 + 235 = 649 px, 0 unassigned via packages/ui/tests/parity/tools/region-mask-attribution.mjs; A29 title line: 412 px (x=25..436, y=66..66); A89-class frame border seam phase: 2 px (x=7..454, y=124..124); #450 Cancel text color: 235 px (x=294..346, y=150..160); measured maxChannelDelta 63; byte-stable over 4 hosted runs per A54.2). Temporary composite (includes #450 / A87.1 Cancel text): re-cut when #450 (J3Button dialog tone hooks) or #451 (per-cause pins / placement pass-through) lands, whichever comes first.",
+    cause: "standard w412-dpr1.5-s0.8 fractional-DPR composite (412 + 2 + 235 = 649 px, 0 unassigned): A29 title line: 412 px (x=25..436, y=66..66); A89-class frame border seam phase: 2 px (x=7..454, y=124..124); #450 Cancel text color: 235 px (x=294..346, y=150..160). Temporary composite (includes #450 / A87.1 Cancel text): re-cut when #450 (J3Button dialog tone hooks) or #451 (per-cause pins / placement pass-through) lands, whichever comes first.",
+    removalTrigger: 450,
+    state: "standard",
+    pixels: {
+      "w412-dpr1.5-s0.8": { v138Size: "462x192", kitSize: "462x192", changed: 649, v138Sha256: "136625f651a2e0b074addb82dc679ce4c9d90290a7115baf31fcd4d893e2728a", kitSha256: "2e1f8089cd668cca197fb04bae16504d8762d0f13455aef1bd91d19a479c3425" },
+    },
+  },
+  {
+    id: "a112-composite-standard-w412-touch-dpr1-25-s0-8",
+    ruling: "A112; A29; A89; A87.1; A87.2; A54.2: standard w412-touch-dpr1.25-s0.8 composite (343 + 523 + 181 + 6 = 1053 px, 0 unassigned via packages/ui/tests/parity/tools/region-mask-attribution.mjs; A29 title line: 343 px (x=21..363, y=55..55); A89-class frame border seam phase: 523 px (x=6..379, y=103..153); #450 Cancel text color: 181 px (x=250..293, y=124..133); A87.2 title left-bearing overhang (overflow: visible vs v1.38 overflow: hidden): 6 px (x=16..16, y=28..35); measured maxChannelDelta 31; byte-stable over 4 hosted runs per A54.2). Temporary composite (includes #450 / A87.1 Cancel text): re-cut when #450 (J3Button dialog tone hooks) or #451 (per-cause pins / placement pass-through) lands, whichever comes first.",
+    cause: "standard w412-touch-dpr1.25-s0.8 fractional-DPR composite (343 + 523 + 181 + 6 = 1053 px, 0 unassigned): A29 title line: 343 px (x=21..363, y=55..55); A89-class frame border seam phase: 523 px (x=6..379, y=103..153); #450 Cancel text color: 181 px (x=250..293, y=124..133); A87.2 title left-bearing overhang (overflow: visible vs v1.38 overflow: hidden): 6 px (x=16..16, y=28..35). Temporary composite (includes #450 / A87.1 Cancel text): re-cut when #450 (J3Button dialog tone hooks) or #451 (per-cause pins / placement pass-through) lands, whichever comes first.",
+    removalTrigger: 450,
+    state: "standard",
+    pixels: {
+      "w412-touch-dpr1.25-s0.8": { v138Size: "385x160", kitSize: "385x160", changed: 1053, v138Sha256: "dc3b6cce7babf62bf1f14b0dbc811b50afec53d1ebb3fffaae6f70db7d9124aa", kitSha256: "233a975cfffc0f05bfbaf4cab0c424699efb07d2133c77aa7c7227413d9ebdfb" },
+    },
+  },
+  {
+    id: "a112-composite-standard-w412-touch-dpr1-25-s2",
+    ruling: "A112; A29; A89; A87.1; A54.2: standard w412-touch-dpr1.25-s2 composite (343 + 31 + 780 + 31 = 1185 px, 0 unassigned via packages/ui/tests/parity/tools/region-mask-attribution.mjs; A29 title line: 343 px (x=21..363, y=60..60); A89-class Cancel border phase: 31 px (x=138..138, y=191..221); #450 Cancel text color: 780 px (x=151..252, y=194..215); A89-class Confirm border phase: 31 px (x=368..368, y=191..221); measured maxChannelDelta 48; byte-stable over 4 hosted runs per A54.2). Temporary composite (includes #450 / A87.1 Cancel text): re-cut when #450 (J3Button dialog tone hooks) or #451 (per-cause pins / placement pass-through) lands, whichever comes first.",
+    cause: "standard w412-touch-dpr1.25-s2 fractional-DPR composite (343 + 31 + 780 + 31 = 1185 px, 0 unassigned): A29 title line: 343 px (x=21..363, y=60..60); A89-class Cancel border phase: 31 px (x=138..138, y=191..221); #450 Cancel text color: 780 px (x=151..252, y=194..215); A89-class Confirm border phase: 31 px (x=368..368, y=191..221). Temporary composite (includes #450 / A87.1 Cancel text): re-cut when #450 (J3Button dialog tone hooks) or #451 (per-cause pins / placement pass-through) lands, whichever comes first.",
+    removalTrigger: 450,
+    state: "standard",
+    pixels: {
+      "w412-touch-dpr1.25-s2": { v138Size: "385x238", kitSize: "385x238", changed: 1185, v138Sha256: "124de6d9a38d2e431630efef3313499c61824abb3cb7d331aba2fc9f24369b3d", kitSha256: "36fef5c4b65821dea736e7753c3142a063a2934d1b810e3b491edefcd63f50c4" },
+    },
+  },
+  {
+    id: "a112-composite-standard-w412-touch-dpr1-5-s0-8",
+    ruling: "A112; A29; A89; A87.1; A54.2: standard w412-touch-dpr1.5-s0.8 composite (412 + 2 + 235 = 649 px, 0 unassigned via packages/ui/tests/parity/tools/region-mask-attribution.mjs; A29 title line: 412 px (x=25..436, y=66..66); A89-class frame border seam phase: 2 px (x=7..454, y=124..124); #450 Cancel text color: 235 px (x=300..352, y=150..160); measured maxChannelDelta 63; byte-stable over 4 hosted runs per A54.2). Temporary composite (includes #450 / A87.1 Cancel text): re-cut when #450 (J3Button dialog tone hooks) or #451 (per-cause pins / placement pass-through) lands, whichever comes first.",
+    cause: "standard w412-touch-dpr1.5-s0.8 fractional-DPR composite (412 + 2 + 235 = 649 px, 0 unassigned): A29 title line: 412 px (x=25..436, y=66..66); A89-class frame border seam phase: 2 px (x=7..454, y=124..124); #450 Cancel text color: 235 px (x=300..352, y=150..160). Temporary composite (includes #450 / A87.1 Cancel text): re-cut when #450 (J3Button dialog tone hooks) or #451 (per-cause pins / placement pass-through) lands, whichever comes first.",
+    removalTrigger: 450,
+    state: "standard",
+    pixels: {
+      "w412-touch-dpr1.5-s0.8": { v138Size: "462x192", kitSize: "462x192", changed: 649, v138Sha256: "0a89d7078e01ca8da796adf92cb467d1bf4ebefcd3256fad6e54733daa880c47", kitSha256: "6637e8b9bb4335946c7f6513caa82339f76c364b74d085df09d8aae9ff507625" },
+    },
+  },
+  {
+    id: "a112-composite-standard-w412-touch-dpr1-5-s2",
+    ruling: "A112; A29; A89; A87.1; A54.2: standard w412-touch-dpr1.5-s2 composite (412 + 37 + 1034 + 37 = 1520 px, 0 unassigned via packages/ui/tests/parity/tools/region-mask-attribution.mjs; A29 title line: 412 px (x=25..436, y=72..72); A89-class Cancel border phase: 37 px (x=166..166, y=229..265); #450 Cancel text color: 1034 px (x=182..302, y=234..259); A89-class Confirm border phase: 37 px (x=442..442, y=229..265); measured maxChannelDelta 73; byte-stable over 4 hosted runs per A54.2). Temporary composite (includes #450 / A87.1 Cancel text): re-cut when #450 (J3Button dialog tone hooks) or #451 (per-cause pins / placement pass-through) lands, whichever comes first.",
+    cause: "standard w412-touch-dpr1.5-s2 fractional-DPR composite (412 + 37 + 1034 + 37 = 1520 px, 0 unassigned): A29 title line: 412 px (x=25..436, y=72..72); A89-class Cancel border phase: 37 px (x=166..166, y=229..265); #450 Cancel text color: 1034 px (x=182..302, y=234..259); A89-class Confirm border phase: 37 px (x=442..442, y=229..265). Temporary composite (includes #450 / A87.1 Cancel text): re-cut when #450 (J3Button dialog tone hooks) or #451 (per-cause pins / placement pass-through) lands, whichever comes first.",
+    removalTrigger: 450,
+    state: "standard",
+    pixels: {
+      "w412-touch-dpr1.5-s2": { v138Size: "462x285", kitSize: "462x285", changed: 1520, v138Sha256: "a331dd86a92a74109226945902028aa1c6bb35725c3ec1e88ace1913b67fffe6", kitSha256: "e683fe0183ce895ef7010b22061c9a78628cc5549a71cec542de16009c490504" },
     },
   },
 ]);
@@ -439,48 +548,143 @@ export default {
       },
     },
     {
-      id: "a102-b-a29-submitting-frame-phase-fractional-dpr-pixels",
-      ruling: A102_B_FRAME_PHASE_RULING,
-      cause: A102_B_FRAME_PHASE_CAUSE,
-      removalTrigger: "permanent",
-      state: "submitting",
-      pixels: {
-        "w1280-dpr1.5-s1": { v138Size: "462x210", kitSize: "462x210", changed: 402, v138Sha256: "8d8db71f3b3e35660482adac32383969691b6a3b0a770fbca37fdcdc1645742b", kitSha256: "2cdcc088aaad99c5d3acf81d0fa029b4266d9002dacb7401451bb05dbe501406" },
-        "w1280-dpr1.5-s1.3": { v138Size: "462x218", kitSize: "462x218", changed: 802, v138Sha256: "235364781805b4f3450c72264e29cf0858132fb91c72d669efb6b83a45daf401", kitSha256: "fbd949ae588851ec7f5d85f16e7195091a22ebcb1ca7c744b02cd146c8af6ed4" },
-        "w1440-dpr1.5-s1": { v138Size: "462x210", kitSize: "462x210", changed: 402, v138Sha256: "8d8db71f3b3e35660482adac32383969691b6a3b0a770fbca37fdcdc1645742b", kitSha256: "2cdcc088aaad99c5d3acf81d0fa029b4266d9002dacb7401451bb05dbe501406" },
-        "w1440-dpr1.5-s1.3": { v138Size: "462x218", kitSize: "462x218", changed: 802, v138Sha256: "235364781805b4f3450c72264e29cf0858132fb91c72d669efb6b83a45daf401", kitSha256: "fbd949ae588851ec7f5d85f16e7195091a22ebcb1ca7c744b02cd146c8af6ed4" },
-        "w412-dpr1.5-s0.8": { v138Size: "462x192", kitSize: "462x192", changed: 414, v138Sha256: "a5931e5f84109e82ce917960fe7de76547c74ee17ed549fe78e66410bad096c1", kitSha256: "62676259b4230271a4e8144ffc4e799c5f7c900b6f4b67d3e27638bf3d121e73" },
-        "w412-touch-dpr1.5-s0.8": { v138Size: "462x192", kitSize: "462x192", changed: 414, v138Sha256: "aef5bdce145e21651b71b9c1f6cae1797aa94badd1ccec70e633b664241e71f7", kitSha256: "45fd50ce474fe966ec34cfe25cfad911e69cddca600cabca1c5ddd1206e6d64b" },
-      },
-    },
-    {
-      id: "a102-b-a29-a32-5-submitting-w1024-dpr1-5-s1",
-      ruling: A102_B_A29_A32_5_RULING_15,
-      cause: "A102(B) case (b) / A89 fractional-DPR 1.5 frame border seam phase (y=142 x=7,454, 2 px; v1.38 shift dx=0 dy=-0.109375, byte-stable per A54.2), unscaled v1.38 header::after title line (A29, 400 px), and busy spinner arc round-mark edge (A32.5, 27 px) at w1024-dpr1.5-s1 (measured maxChannelDelta 63, busyArc rects equal).",
-      removalTrigger: "permanent",
+      id: "a112-composite-submitting-w1024-dpr1-5-s1",
+      ruling: "A112; A29; A89; A32.5; A54.2: submitting w1024-dpr1.5-s1 composite (400 + 2 + 27 = 429 px, 0 unassigned via packages/ui/tests/parity/tools/region-mask-attribution.mjs; A29 title line: 400 px (x=31..430, y=66..66); A89-class frame border seam phase: 2 px (x=7..454, y=142..142); A32.5 spinner arc: 27 px (x=373..388, y=172..180); measured maxChannelDelta 63; byte-stable over 4 hosted runs per A54.2). Permanent-cause composite: removed when #451 (per-cause pins / placement pass-through) lands.",
+      cause: "submitting w1024-dpr1.5-s1 fractional-DPR composite (400 + 2 + 27 = 429 px, 0 unassigned): A29 title line: 400 px (x=31..430, y=66..66); A89-class frame border seam phase: 2 px (x=7..454, y=142..142); A32.5 spinner arc: 27 px (x=373..388, y=172..180). Permanent-cause composite: removed when #451 (per-cause pins / placement pass-through) lands.",
+      removalTrigger: 451,
       state: "submitting",
       pixels: {
         "w1024-dpr1.5-s1": { v138Size: "462x210", kitSize: "462x210", changed: 429, v138Sha256: "5c8650af73455daf2b12d4271ba10868ae207c783cbcbcdc54a23b7d8b46da8e", kitSha256: "04ffa2f881e79a50baf295d26abaf6bef4eeeae48a0cd98669e192dee6722e49" },
       },
     },
     {
-      id: "a29-a32-5-submitting-w412-touch-dpr1-25-s1",
-      ruling: A29_A32_5_RULING_125,
-      cause: "Unscaled v1.38 header::after title line (A29) plus busy spinner arc round-mark edge (A32.5) at w412-touch-dpr1.25-s1 (measured maxChannelDelta 31, busyArc rects equal).",
-      removalTrigger: "permanent",
+      id: "a112-composite-submitting-w1024-dpr1-5-s1-3",
+      ruling: "A112; A29; A89; A50.1; A53; A73.1; A54.2: submitting w1024-dpr1.5-s1.3 composite (800 + 2 + 114 = 916 px, 0 unassigned via packages/ui/tests/parity/tools/region-mask-attribution.mjs; A29 title line: 800 px (x=31..430, y=66..67); A89-class frame border seam phase: 2 px (x=7..454, y=67..67); A112: close-glyph raster phase at fractional DPR (A89 class): 114 px (x=397..415, y=29..45); measured maxChannelDelta 63; byte-stable over 4 hosted runs per A54.2). Permanent-cause composite: removed when #451 (per-cause pins / placement pass-through) lands. Throwaway local probe setting kit .j3-dialog-close to v1.38 color rgb(255, 162, 167) and border 0px none eliminated all 13 close value diffs (15 -> 2) while leaving kitSha256 byte-identical (a590e870364487cb1813e4c8a01174604446fc8f47f1ba70fe2b6401c9bf7b92) and all 114 closeGlyph pixels unchanged (maxChannelDelta 29; both sides draw closeGlyph SVG in rgb(244, 238, 238)), proving A112: close-glyph raster phase at fractional DPR (A89 class). Root/content line-height at s1.3 (27.04px vs 23.4px) is covered by A50.1/A53/A73(1) + D-061 (docs article.j3-prose 1.6 vs J3Provider calc(1.384615rem * 0.8125) = 23.4px; 0 changed px).",
+      cause: "submitting w1024-dpr1.5-s1.3 fractional-DPR composite (800 + 2 + 114 = 916 px, 0 unassigned): A29 title line: 800 px (x=31..430, y=66..67); A89-class frame border seam phase: 2 px (x=7..454, y=67..67); A112: close-glyph raster phase at fractional DPR (A89 class): 114 px (x=397..415, y=29..45). Permanent-cause composite: removed when #451 (per-cause pins / placement pass-through) lands. Throwaway local probe setting kit .j3-dialog-close to v1.38 color rgb(255, 162, 167) and border 0px none eliminated all 13 close value diffs (15 -> 2) while leaving kitSha256 byte-identical (a590e870364487cb1813e4c8a01174604446fc8f47f1ba70fe2b6401c9bf7b92) and all 114 closeGlyph pixels unchanged (maxChannelDelta 29; both sides draw closeGlyph SVG in rgb(244, 238, 238)), proving A112: close-glyph raster phase at fractional DPR (A89 class). Root/content line-height at s1.3 (27.04px vs 23.4px) is covered by A50.1/A53/A73(1) + D-061 (docs article.j3-prose 1.6 vs J3Provider calc(1.384615rem * 0.8125) = 23.4px; 0 changed px).",
+      removalTrigger: 451,
+      state: "submitting",
+      pixels: {
+        "w1024-dpr1.5-s1.3": { v138Size: "462x218", kitSize: "462x218", changed: 916, v138Sha256: "235364781805b4f3450c72264e29cf0858132fb91c72d669efb6b83a45daf401", kitSha256: "a590e870364487cb1813e4c8a01174604446fc8f47f1ba70fe2b6401c9bf7b92" },
+      },
+    },
+    {
+      id: "a112-composite-submitting-w1280-dpr1-5-s1",
+      ruling: "A112; A29; A89; A54.2: submitting w1280-dpr1.5-s1 composite (400 + 2 = 402 px, 0 unassigned via packages/ui/tests/parity/tools/region-mask-attribution.mjs; A29 title line: 400 px (x=31..430, y=66..66); A89-class frame border seam phase: 2 px (x=7..454, y=142..142); measured maxChannelDelta 63; byte-stable over 4 hosted runs per A54.2). Permanent-cause composite: removed when #451 (per-cause pins / placement pass-through) lands.",
+      cause: "submitting w1280-dpr1.5-s1 fractional-DPR composite (400 + 2 = 402 px, 0 unassigned): A29 title line: 400 px (x=31..430, y=66..66); A89-class frame border seam phase: 2 px (x=7..454, y=142..142). Permanent-cause composite: removed when #451 (per-cause pins / placement pass-through) lands.",
+      removalTrigger: 451,
+      state: "submitting",
+      pixels: {
+        "w1280-dpr1.5-s1": { v138Size: "462x210", kitSize: "462x210", changed: 402, v138Sha256: "8d8db71f3b3e35660482adac32383969691b6a3b0a770fbca37fdcdc1645742b", kitSha256: "2cdcc088aaad99c5d3acf81d0fa029b4266d9002dacb7401451bb05dbe501406" },
+      },
+    },
+    {
+      id: "a112-composite-submitting-w1280-dpr1-5-s1-3",
+      ruling: "A112; A29; A89; A54.2: submitting w1280-dpr1.5-s1.3 composite (800 + 2 = 802 px, 0 unassigned via packages/ui/tests/parity/tools/region-mask-attribution.mjs; A29 title line: 800 px (x=31..430, y=66..67); A89-class frame border seam phase: 2 px (x=7..454, y=67..67); measured maxChannelDelta 63; byte-stable over 4 hosted runs per A54.2). Permanent-cause composite: removed when #451 (per-cause pins / placement pass-through) lands.",
+      cause: "submitting w1280-dpr1.5-s1.3 fractional-DPR composite (800 + 2 = 802 px, 0 unassigned): A29 title line: 800 px (x=31..430, y=66..67); A89-class frame border seam phase: 2 px (x=7..454, y=67..67). Permanent-cause composite: removed when #451 (per-cause pins / placement pass-through) lands.",
+      removalTrigger: 451,
+      state: "submitting",
+      pixels: {
+        "w1280-dpr1.5-s1.3": { v138Size: "462x218", kitSize: "462x218", changed: 802, v138Sha256: "235364781805b4f3450c72264e29cf0858132fb91c72d669efb6b83a45daf401", kitSha256: "fbd949ae588851ec7f5d85f16e7195091a22ebcb1ca7c744b02cd146c8af6ed4" },
+      },
+    },
+    {
+      id: "a112-composite-submitting-w1440-dpr1-5-s1",
+      ruling: "A112; A29; A89; A54.2: submitting w1440-dpr1.5-s1 composite (400 + 2 = 402 px, 0 unassigned via packages/ui/tests/parity/tools/region-mask-attribution.mjs; A29 title line: 400 px (x=31..430, y=66..66); A89-class frame border seam phase: 2 px (x=7..454, y=142..142); measured maxChannelDelta 63; byte-stable over 4 hosted runs per A54.2). Permanent-cause composite: removed when #451 (per-cause pins / placement pass-through) lands.",
+      cause: "submitting w1440-dpr1.5-s1 fractional-DPR composite (400 + 2 = 402 px, 0 unassigned): A29 title line: 400 px (x=31..430, y=66..66); A89-class frame border seam phase: 2 px (x=7..454, y=142..142). Permanent-cause composite: removed when #451 (per-cause pins / placement pass-through) lands.",
+      removalTrigger: 451,
+      state: "submitting",
+      pixels: {
+        "w1440-dpr1.5-s1": { v138Size: "462x210", kitSize: "462x210", changed: 402, v138Sha256: "8d8db71f3b3e35660482adac32383969691b6a3b0a770fbca37fdcdc1645742b", kitSha256: "2cdcc088aaad99c5d3acf81d0fa029b4266d9002dacb7401451bb05dbe501406" },
+      },
+    },
+    {
+      id: "a112-composite-submitting-w1440-dpr1-5-s1-3",
+      ruling: "A112; A29; A89; A54.2: submitting w1440-dpr1.5-s1.3 composite (800 + 2 = 802 px, 0 unassigned via packages/ui/tests/parity/tools/region-mask-attribution.mjs; A29 title line: 800 px (x=31..430, y=66..67); A89-class frame border seam phase: 2 px (x=7..454, y=67..67); measured maxChannelDelta 63; byte-stable over 4 hosted runs per A54.2). Permanent-cause composite: removed when #451 (per-cause pins / placement pass-through) lands.",
+      cause: "submitting w1440-dpr1.5-s1.3 fractional-DPR composite (800 + 2 = 802 px, 0 unassigned): A29 title line: 800 px (x=31..430, y=66..67); A89-class frame border seam phase: 2 px (x=7..454, y=67..67). Permanent-cause composite: removed when #451 (per-cause pins / placement pass-through) lands.",
+      removalTrigger: 451,
+      state: "submitting",
+      pixels: {
+        "w1440-dpr1.5-s1.3": { v138Size: "462x218", kitSize: "462x218", changed: 802, v138Sha256: "235364781805b4f3450c72264e29cf0858132fb91c72d669efb6b83a45daf401", kitSha256: "fbd949ae588851ec7f5d85f16e7195091a22ebcb1ca7c744b02cd146c8af6ed4" },
+      },
+    },
+    {
+      id: "a112-composite-submitting-w412-dpr1-5-s0-8",
+      ruling: "A112; A29; A89; A54.2: submitting w412-dpr1.5-s0.8 composite (412 + 2 = 414 px, 0 unassigned via packages/ui/tests/parity/tools/region-mask-attribution.mjs; A29 title line: 412 px (x=25..436, y=66..66); A89-class frame border seam phase: 2 px (x=7..454, y=124..124); measured maxChannelDelta 63; byte-stable over 4 hosted runs per A54.2). Permanent-cause composite: removed when #451 (per-cause pins / placement pass-through) lands.",
+      cause: "submitting w412-dpr1.5-s0.8 fractional-DPR composite (412 + 2 = 414 px, 0 unassigned): A29 title line: 412 px (x=25..436, y=66..66); A89-class frame border seam phase: 2 px (x=7..454, y=124..124). Permanent-cause composite: removed when #451 (per-cause pins / placement pass-through) lands.",
+      removalTrigger: 451,
+      state: "submitting",
+      pixels: {
+        "w412-dpr1.5-s0.8": { v138Size: "462x192", kitSize: "462x192", changed: 414, v138Sha256: "a5931e5f84109e82ce917960fe7de76547c74ee17ed549fe78e66410bad096c1", kitSha256: "62676259b4230271a4e8144ffc4e799c5f7c900b6f4b67d3e27638bf3d121e73" },
+      },
+    },
+    {
+      id: "a112-composite-submitting-w412-dpr1-5-s1-15",
+      ruling: "A112; A29; A89; A54.2: submitting w412-dpr1.5-s1.15 composite (412 + 72 = 484 px, 0 unassigned via packages/ui/tests/parity/tools/region-mask-attribution.mjs; A29 title line: 412 px (x=25..436, y=66..66); A89-class Cancel border phase: 72 px (x=214..215, y=147..182); measured maxChannelDelta 63; byte-stable over 4 hosted runs per A54.2). Permanent-cause composite: removed when #451 (per-cause pins / placement pass-through) lands.",
+      cause: "submitting w412-dpr1.5-s1.15 fractional-DPR composite (412 + 72 = 484 px, 0 unassigned): A29 title line: 412 px (x=25..436, y=66..66); A89-class Cancel border phase: 72 px (x=214..215, y=147..182). Permanent-cause composite: removed when #451 (per-cause pins / placement pass-through) lands.",
+      removalTrigger: 451,
+      state: "submitting",
+      pixels: {
+        "w412-dpr1.5-s1.15": { v138Size: "462x201", kitSize: "462x201", changed: 484, v138Sha256: "0114853627d32182864be6937457513e4073cbed51cd024d2608d9ac15a46431", kitSha256: "bf5f7ca465917197bcf96211f43d25e74cc81f91af1e2449a5ec3beba2b26201" },
+      },
+    },
+    {
+      id: "a112-composite-submitting-w412-touch-dpr1-25-s0-8",
+      ruling: "A112; A29; A89; A54.2: submitting w412-touch-dpr1.25-s0.8 composite (343 + 524 = 867 px, 0 unassigned via packages/ui/tests/parity/tools/region-mask-attribution.mjs; A29 title line: 343 px (x=21..363, y=55..55); A89-class frame border seam phase: 524 px (x=6..379, y=103..153); measured maxChannelDelta 31; byte-stable over 4 hosted runs per A54.2). Permanent-cause composite: removed when #451 (per-cause pins / placement pass-through) lands.",
+      cause: "submitting w412-touch-dpr1.25-s0.8 fractional-DPR composite (343 + 524 = 867 px, 0 unassigned): A29 title line: 343 px (x=21..363, y=55..55); A89-class frame border seam phase: 524 px (x=6..379, y=103..153). Permanent-cause composite: removed when #451 (per-cause pins / placement pass-through) lands.",
+      removalTrigger: 451,
+      state: "submitting",
+      pixels: {
+        "w412-touch-dpr1.25-s0.8": { v138Size: "385x160", kitSize: "385x160", changed: 867, v138Sha256: "3f5b75802981a9559d34df10ea5f90bad26e17d65324545e3de2cd63aa71f7a4", kitSha256: "93b7edf3ecc4b0eec86679f1e3e882baf3da6cbd78dadec8cce34f395ce9799e" },
+      },
+    },
+    {
+      id: "a112-composite-submitting-w412-touch-dpr1-25-s1",
+      ruling: "A112; A29; A32.5; A54.2: submitting w412-touch-dpr1.25-s1 composite (343 + 12 = 355 px, 0 unassigned via packages/ui/tests/parity/tools/region-mask-attribution.mjs; A29 title line: 343 px (x=21..363, y=55..55); A32.5 spinner arc: 12 px (x=321..333, y=134..138); measured maxChannelDelta 31; byte-stable over 4 hosted runs per A54.2). Permanent-cause composite: removed when #451 (per-cause pins / placement pass-through) lands.",
+      cause: "submitting w412-touch-dpr1.25-s1 fractional-DPR composite (343 + 12 = 355 px, 0 unassigned): A29 title line: 343 px (x=21..363, y=55..55); A32.5 spinner arc: 12 px (x=321..333, y=134..138). Permanent-cause composite: removed when #451 (per-cause pins / placement pass-through) lands.",
+      removalTrigger: 451,
       state: "submitting",
       pixels: {
         "w412-touch-dpr1.25-s1": { v138Size: "385x165", kitSize: "385x165", changed: 355, v138Sha256: "ea913df1450dee1029b7214b4e4f4ba446fdde87a90ac800d4d40707d5a75b57", kitSha256: "75d89bd28878a3f8b843709ced4631ed51391b85a47a5a6f6e3b153d46c854dc" },
       },
     },
     {
-      id: "a102-b-a29-a67-a77-submitting-w1024-dpr1-5-s1-3",
-      ruling: A102_B_A29_A67_A77_RULING,
-      cause: A102_B_A29_A67_A77_CAUSE,
-      removalTrigger: "permanent",
+      id: "a112-composite-submitting-w412-touch-dpr1-25-s2",
+      ruling: "A112; A29; A89; A54.2: submitting w412-touch-dpr1.25-s2 composite (343 + 31 = 374 px, 0 unassigned via packages/ui/tests/parity/tools/region-mask-attribution.mjs; A29 title line: 343 px (x=21..363, y=105..105); A89-class Cancel border phase: 31 px (x=86..86, y=236..266); measured maxChannelDelta 31; byte-stable over 4 hosted runs per A54.2). Permanent-cause composite: removed when #451 (per-cause pins / placement pass-through) lands.",
+      cause: "submitting w412-touch-dpr1.25-s2 fractional-DPR composite (343 + 31 = 374 px, 0 unassigned): A29 title line: 343 px (x=21..363, y=105..105); A89-class Cancel border phase: 31 px (x=86..86, y=236..266). Permanent-cause composite: removed when #451 (per-cause pins / placement pass-through) lands.",
+      removalTrigger: 451,
       state: "submitting",
       pixels: {
-        "w1024-dpr1.5-s1.3": { v138Size: "462x218", kitSize: "462x218", changed: 916, v138Sha256: "235364781805b4f3450c72264e29cf0858132fb91c72d669efb6b83a45daf401", kitSha256: "a590e870364487cb1813e4c8a01174604446fc8f47f1ba70fe2b6401c9bf7b92" },
+        "w412-touch-dpr1.25-s2": { v138Size: "385x283", kitSize: "385x283", changed: 374, v138Sha256: "cdf5db358dc33c12922e104847419c7b3062ad350a4774e412a71f6dd9108ebe", kitSha256: "d4a0854857bc29cea3a9b08a6b4e8a4aedb1bdcf42e82d851123be5af68fe3b6" },
+      },
+    },
+    {
+      id: "a112-composite-submitting-w412-touch-dpr1-5-s0-8",
+      ruling: "A112; A29; A89; A54.2: submitting w412-touch-dpr1.5-s0.8 composite (412 + 2 = 414 px, 0 unassigned via packages/ui/tests/parity/tools/region-mask-attribution.mjs; A29 title line: 412 px (x=25..436, y=66..66); A89-class frame border seam phase: 2 px (x=7..454, y=124..124); measured maxChannelDelta 63; byte-stable over 4 hosted runs per A54.2). Permanent-cause composite: removed when #451 (per-cause pins / placement pass-through) lands.",
+      cause: "submitting w412-touch-dpr1.5-s0.8 fractional-DPR composite (412 + 2 = 414 px, 0 unassigned): A29 title line: 412 px (x=25..436, y=66..66); A89-class frame border seam phase: 2 px (x=7..454, y=124..124). Permanent-cause composite: removed when #451 (per-cause pins / placement pass-through) lands.",
+      removalTrigger: 451,
+      state: "submitting",
+      pixels: {
+        "w412-touch-dpr1.5-s0.8": { v138Size: "462x192", kitSize: "462x192", changed: 414, v138Sha256: "aef5bdce145e21651b71b9c1f6cae1797aa94badd1ccec70e633b664241e71f7", kitSha256: "45fd50ce474fe966ec34cfe25cfad911e69cddca600cabca1c5ddd1206e6d64b" },
+      },
+    },
+    {
+      id: "a112-composite-submitting-w412-touch-dpr1-5-s1-15",
+      ruling: "A112; A29; A89; A54.2: submitting w412-touch-dpr1.5-s1.15 composite (412 + 72 = 484 px, 0 unassigned via packages/ui/tests/parity/tools/region-mask-attribution.mjs; A29 title line: 412 px (x=25..436, y=66..66); A89-class Cancel border phase: 72 px (x=220..221, y=147..182); measured maxChannelDelta 63; byte-stable over 4 hosted runs per A54.2). Permanent-cause composite: removed when #451 (per-cause pins / placement pass-through) lands.",
+      cause: "submitting w412-touch-dpr1.5-s1.15 fractional-DPR composite (412 + 72 = 484 px, 0 unassigned): A29 title line: 412 px (x=25..436, y=66..66); A89-class Cancel border phase: 72 px (x=220..221, y=147..182). Permanent-cause composite: removed when #451 (per-cause pins / placement pass-through) lands.",
+      removalTrigger: 451,
+      state: "submitting",
+      pixels: {
+        "w412-touch-dpr1.5-s1.15": { v138Size: "462x201", kitSize: "462x201", changed: 484, v138Sha256: "36dbeac640c63cb5158ce9ef802cbdd22d4d474e00f7891b518ad5a678544b63", kitSha256: "ca7c9034b3fa154b0b2ae074648a1aced02960551f71d3c012629431eeeebd74" },
+      },
+    },
+    {
+      id: "a112-composite-submitting-w412-touch-dpr1-5-s2",
+      ruling: "A112; A29; A89; A54.2: submitting w412-touch-dpr1.5-s2 composite (412 + 121 + 37 + 37 = 607 px, 0 unassigned via packages/ui/tests/parity/tools/region-mask-attribution.mjs; A29 title line: 412 px (x=25..436, y=126..126); A89-class frame border seam phase: 121 px (x=7..7, y=7..127); A89-class Cancel border phase: 37 px (x=103..103, y=283..319); A89-class Confirm border phase: 37 px (x=442..442, y=283..319); measured maxChannelDelta 73; byte-stable over 4 hosted runs per A54.2). Permanent-cause composite: removed when #451 (per-cause pins / placement pass-through) lands.",
+      cause: "submitting w412-touch-dpr1.5-s2 fractional-DPR composite (412 + 121 + 37 + 37 = 607 px, 0 unassigned): A29 title line: 412 px (x=25..436, y=126..126); A89-class frame border seam phase: 121 px (x=7..7, y=7..127); A89-class Cancel border phase: 37 px (x=103..103, y=283..319); A89-class Confirm border phase: 37 px (x=442..442, y=283..319). Permanent-cause composite: removed when #451 (per-cause pins / placement pass-through) lands.",
+      removalTrigger: 451,
+      state: "submitting",
+      pixels: {
+        "w412-touch-dpr1.5-s2": { v138Size: "462x339", kitSize: "462x339", changed: 607, v138Sha256: "726521f560c827f8d05cf05ad83edb7a207a4ae4aea50264954f230aa59b9cd9", kitSha256: "a17085e3e21e9feaa38d87b0774264d3d1d1845eb0f940b8c79d58f00edb99a5" },
       },
     },
   ],
