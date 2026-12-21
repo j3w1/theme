@@ -82,6 +82,8 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   // C2 components (C2 coordinator).
   J3Text: 3 * 1024, // measured 2556 B
   J3RelativeTime: 6 * 1024, // measured 4838 B
+  J3SkipLink: 3 * 1024, // measured 2563 B in hosted clean-install-proof (PR CI 50730312294 on 1d0089c1; +10 % = 2819.3 B, next KiB)
+  J3Breadcrumbs: 9 * 1024, // measured 7911 B in hosted clean-install-proof (PR CI 50730312294 on 1d0089c1; +10 % = 8702.1 B, next KiB; includes J3Icon chevron path data and shared external-link/route-link primitives)
   J3SidebarNav: 18 * 1024, // measured 18098 B in hosted clean-install-proof (CI 50718896219) (18 KiB cap retained; J3Icon, v-j3-scroll, scroll and disclosure memory with positive entry identity and fallback promotion, guarded redirect reconciliation, and route-link included)
   J3Splitter: 3 * 1024, // measured 2471 B after v5's tree-shaking (+10 % = 2718 B, next KiB)
   J3Page: 16 * 1024, // measured 14554 B (+10 % = 16010 B, next KiB; includes J3ScrollArea for height and J3PageHeader's J3Badge -> J3Button + J3Icon)
@@ -107,6 +109,9 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3DescriptionList: 3 * 1024, // measured 2392 B (+10 % = 2632 B, next KiB; composes J3Skeleton)
   J3Timeline: 4 * 1024, // measured 3190 B (+10 % = 3510 B, next KiB; composes J3Status)
   J3Board: 21 * 1024, // measured 19037 B hosted CI 156479482026 (+10 % = 20941 B, next KiB; composes J3Button, J3Icon, J3Status and J3ScrollArea)
+  J3Alert: 10 * 1024, // measured 8867 B (+10 % = 9754 B, next KiB; composes J3Button and J3Icon)
+  J3Banner: 10 * 1024, // measured 8870 B (+10 % = 9757 B, next KiB; composes J3Button and J3Icon)
+  J3Toast: 13 * 1024, // measured 11210 B (+10 % = 12332 B, next KiB; composes J3Button, J3Icon, J3LoadingIndicator and J3Progress)
   // C5 components (C5 coordinator).
   J3PlatformMark: 33 * 1024, // measured 30444 B (+10 % = 33489 B, next KiB): includes the full v1.38 brand artwork register (brand-paths.json + reference outlines + platform stroke paths), A40 app-scoped brand registry, root SVG validator, and J3Icon grid fallback
   J3BarcodeLabel: 11 * 1024, // measured 9724 B (+10 % = 10697 B, next KiB): includes zero-dependency CODE128 auto encoder, pHYs PNG dpi writer, SVG recorder and local logo crop
@@ -570,6 +575,10 @@ export default defineConfig({
       <J3Text kind="h2" tone="bright" text="Shipment 4471" />
       <J3Text kind="small" tone="waiting" :text="-1280.5" truncate lang="en" :selectable="false" />
       <J3RelativeTime :time="new Date(0)" selectable="all" />
+      <J3SkipLink href="#main" label="Skip to content" />
+      <J3Breadcrumbs :items="[{ label: 'Library', href: '#library' }, { label: 'Gallery', href: '#gallery' }, 'Workboard']" @select="(item) => item">
+        <template #item="{ item }">{{ typeof item === "string" ? item : item.label }}</template>
+      </J3Breadcrumbs>
       <J3SidebarNav label="Workspace" model-value="queue" scroll-key="consumer/sidebar" :groups="[{ id: 'work', label: 'Work', icon: 'folder', count: 2, items: [{ caption: 'Today' }, { label: 'Queue', value: 'queue', href: '#queue' }, { label: 'Billing', disabled: true }] }]" @update:model-value="(value: string | number) => value" @select="(item: unknown) => item">
         <template #item="{ item }">{{ typeof item === "string" ? item : item.label }}</template>
       </J3SidebarNav>
@@ -606,6 +615,10 @@ export default defineConfig({
       <J3WaitState state="waiting" title="Awaiting confirmation" message="Lin is reviewing the shipment." details="job_id=4471" retry closable />
       <J3Timeline progress :items="[{ id: 'Published', label: 'Published', node: 'done' }, { id: 'Verifying', label: 'Verifying' }]" current="Verifying" />
       <J3Board label="Release work" :columns="[{ label: 'Queue', limit: 4, items: [{ id: 'Q14', label: 'Inspect slow queries' }] }]" @move="(payload) => payload.item.id" />
+      <J3Alert state="warning" title="Unsaved changes." message="Draft stays local." details="draft=local" retry closable @retry="() => undefined" @close="() => undefined" />
+      <J3Banner state="danger" title="Save failed" message="Reconnect and try again." details="503" retry closable @retry="() => undefined" @close="() => undefined" />
+      <J3Toast state="busy" title="Uploading tarball" :progress="68" :duration="5000" closable @close="() => undefined" />
+      <J3Toast state="error" title="Upload timed out." retry closable @retry="() => undefined" @close="() => undefined" />
       <!-- C5 components (C5 coordinator). -->
       <J3PlatformMark platform="aliwangwang" />
       <J3PlatformMark name="telegram" :size="20" :brand="true" />
@@ -701,6 +714,8 @@ import type { J3InlineEditEvents, J3InlineEditMethods, J3InlineEditProps } from 
 // C2 components: one import type statement each (C2 coordinator).
 import type { J3TextKind, J3TextProps, J3TextTone } from "@j3w1/ui";
 import type { J3RelativeTimeProps } from "@j3w1/ui";
+import type { J3SkipLinkProps } from "@j3w1/ui";
+import type { J3BreadcrumbItem, J3Breadcrumbs, J3BreadcrumbsProps, J3BreadcrumbsSlots } from "@j3w1/ui";
 import type { J3SidebarNavGroup, J3SidebarNavItem, J3SidebarNavProps } from "@j3w1/ui";
 import type { J3SplitterProps } from "@j3w1/ui";
 import type { J3PageProps } from "@j3w1/ui";
@@ -717,7 +732,7 @@ import type { J3SkeletonProps } from "@j3w1/ui";
 import type { J3LoadingIndicatorProps, J3LoadingIndicatorSize } from "@j3w1/ui";
 import type { J3ProgressItem, J3ProgressProps } from "@j3w1/ui";
 import type { J3RouteProgressProps, J3RouteProgressState } from "@j3w1/ui";
-import { J3_PRIVACY_KEY } from "@j3w1/ui";
+import { J3_PRIVACY_KEY, usePrivacyMode, type J3PrivacyMode } from "@j3w1/ui";
 import type { J3MoneyChange, J3MoneyKind, J3MoneyProps, J3MoneySize } from "@j3w1/ui";
 import type { J3CurrencyCoinProps } from "@j3w1/ui";
 import type { J3EmptyStateProps } from "@j3w1/ui";
@@ -728,6 +743,7 @@ import type { J3StatListItem, J3StatListProps, J3StatListTone } from "@j3w1/ui";
 import type { J3DescriptionListItem, J3DescriptionListProps } from "@j3w1/ui";
 import type { J3TimelineItem, J3TimelineNodeState, J3TimelineProps, J3TimelineSlots } from "@j3w1/ui";
 import type { J3BoardColumn, J3BoardEvents, J3BoardMovePayload, J3BoardProps, J3BoardTask } from "@j3w1/ui";
+import type { J3AlertProps, J3BannerProps, J3MessageEvents, J3MessageSlots, J3MessageState, J3MessageTone, J3ToastProps } from "@j3w1/ui";
 // C5 components: one import type statement each (C5 coordinator).
 import { registerMarks, type J3MarkInput, type J3PlatformMarkProps } from "@j3w1/ui";
 import type { J3BarcodeError, J3BarcodeLabelKind, J3BarcodeLabelMethods, J3BarcodeLabelProps, J3BarcodeLanguage, J3BarcodeSymbology } from "@j3w1/ui";
@@ -884,6 +900,20 @@ export const textRed: J3TextProps = { tone: "red" };
 export const relativeTimeProps: J3RelativeTimeProps = { time: "2026-01-01T00:00:00Z", selectable: false };
 // @ts-expect-error J3RelativeTime needs its time.
 export const missingTime: J3RelativeTimeProps = {};
+export const skipLinkProps: J3SkipLinkProps = { href: "#main", label: "Skip to content", selectable: false };
+// @ts-expect-error J3SkipLink's label is text, not a node.
+export const skipLinkNode: J3SkipLinkProps = { label: 1 };
+export const breadcrumbItems: J3BreadcrumbItem[] = ["Home", { label: "Projects", href: "/projects" }, { label: "Docs", to: { name: "docs" } }, { label: "Theme" }];
+export const breadcrumbsProps: J3BreadcrumbsProps = { items: breadcrumbItems, selectable: "all" };
+// @ts-expect-error J3Breadcrumbs needs its items.
+export const breadcrumbsEmpty: J3BreadcrumbsProps = {};
+export const breadcrumbsSlots: J3BreadcrumbsSlots = { item: ({ item }) => (typeof item === "string" ? item : item.label) };
+export function renderBreadcrumbsItemSlot(breadcrumbs: InstanceType<typeof J3Breadcrumbs>) {
+  const valid = breadcrumbs.$slots.item?.({ item: breadcrumbItems[0] });
+  // @ts-expect-error J3Breadcrumbs item slot payload only accepts { item: J3BreadcrumbItem }.
+  const misspelled = breadcrumbs.$slots.item?.({ itme: breadcrumbItems[0] });
+  return [valid, misspelled];
+}
 interface ConsumerRouteLocationPath { path: string; query?: Record<string, string | null | undefined>; hash?: string; replace?: boolean; }
 interface ConsumerRouteLocationNamed { name?: string | symbol; params?: Record<string, string | number>; path?: undefined; query?: Record<string, string | null | undefined>; hash?: string; }
 type ConsumerRouteLocationRaw = string | ConsumerRouteLocationPath | ConsumerRouteLocationNamed;
@@ -954,6 +984,7 @@ export const routeProgressProps: J3RouteProgressProps = { loading: true, state: 
 // @ts-expect-error J3RouteProgress state is a closed list.
 export const routeProgressBadState: J3RouteProgressProps = { state: "done" };
 export const privacyKey = J3_PRIVACY_KEY;
+export const privacyComposable: () => J3PrivacyMode = usePrivacyMode;
 export const moneySize: J3MoneySize = "hero";
 export const moneyKind: J3MoneyKind = "balance";
 export const moneyChange: J3MoneyChange = { pct: 2.4, amount: 1240, currency: "USD" };
@@ -1000,6 +1031,20 @@ export const boardProps: J3BoardProps = { label: "Release work", columns: [board
 export type BoardEvents = J3BoardEvents;
 // @ts-expect-error J3Board disabled is a boolean.
 export const badBoardDisabled: J3BoardProps = { disabled: "yes" };
+export const messageState: J3MessageState = "danger";
+export const messageTone: J3MessageTone = "danger";
+export type MessageCheck = [J3MessageEvents, J3MessageSlots];
+export const alertProps: J3AlertProps = { title: "Unsaved changes.", message: "Draft stays local.", state: messageState, closable: true, details: "draft=local", retry: true, inline: false, selectable: true };
+// @ts-expect-error J3Alert state is a closed list.
+export const badAlertState: J3AlertProps = { state: "urgent" };
+export const bannerProps: J3BannerProps = { title: "Read only", message: "Editing is paused.", state: "warning", closable: true, details: "lock=1", retry: false, inline: true };
+// @ts-expect-error J3Banner closable is a boolean.
+export const badBannerClosable: J3BannerProps = { closable: "yes" };
+export const toastProps: J3ToastProps = { title: "Uploading tarball", state: "busy", progress: 68, duration: 3000, closable: true, retry: false };
+// @ts-expect-error J3Toast progress is a number.
+export const badToastProgress: J3ToastProps = { progress: "68%" };
+// @ts-expect-error J3Toast duration is a number.
+export const badToastDuration: J3ToastProps = { duration: "3000ms" };
 // C5 components: props checks (C5 coordinator).
 export const platformMarkProps: J3PlatformMarkProps = { platform: "aliwangwang", name: "telegram", size: 20, brand: true, selectable: false };
 export const markInput: J3MarkInput = { svg: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/></svg>', color: "#ffa2a7" };

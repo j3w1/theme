@@ -153,6 +153,13 @@ export const focusRings = {
   J3RelativeTime: [
     { part: "The time (tabindex 0)", selector: "time.j3-relative-time-label", ring: { offset: 2 } },
   ],
+  // Links take v1.38's link ring, 1 px solid at 2 px outside (html:3424), measured on the skip link and a trail link.
+  J3SkipLink: [
+    { part: "The link, shown while it has focus", selector: "a.j3-skip-link", ring: { offset: 2 } },
+  ],
+  J3Breadcrumbs: [
+    { part: "Each level's link, or the parent link or button on a coarse pointer", selector: ":is(a.j3-breadcrumbs-link, button.j3-breadcrumbs-parent)", ring: { offset: 2 } },
+  ],
   // J3SidebarNav: v1.38's final cascade (A15): a flat list's row (.j3-side > button) rings 2 px outside, as J3Button;
   // every row of a list of groups (.docnav button, a) rings 3 px inside (html body .docnav *:focus-visible).
   J3SidebarNav: [
@@ -255,6 +262,22 @@ export const focusRings = {
       selector: ":is(button.j3-board-task, button.j3-board-move):not(:disabled)",
       ring: "J3Button",
     },
+  ],
+  // Private inline details toggle matches v1.38 html:4677 (outline-offset -1 px); swapped for J3Disclosure when C2-10 lands.
+  J3Alert: [
+    { part: "The details toggle button", selector: "button.j3-alert-details-toggle", ring: { offset: -1 } },
+    { part: "The Retry button", selector: "button.j3-alert-retry", ring: "J3Button" },
+    { part: "The Dismiss button", selector: "button.j3-alert-close", ring: "J3Button" },
+  ],
+  J3Banner: [
+    { part: "The details toggle button", selector: "button.j3-banner-details-toggle", ring: { offset: -1 } },
+    { part: "The Retry button", selector: "button.j3-banner-retry", ring: "J3Button" },
+    { part: "The Dismiss button", selector: "button.j3-banner-close", ring: "J3Button" },
+  ],
+  J3Toast: [
+    { part: "The details toggle button", selector: "button.j3-toast-details-toggle", ring: { offset: -1 } },
+    { part: "The Retry button", selector: "button.j3-toast-retry", ring: "J3Button" },
+    { part: "The Dismiss button", selector: "button.j3-toast-close", ring: "J3Button" },
   ],
   // C5 components (C5 coordinator).
   J3PlatformMark: [],

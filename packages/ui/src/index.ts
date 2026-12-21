@@ -48,6 +48,8 @@ import J3InlineEdit, { type J3InlineEditEvents, type J3InlineEditMethods, type J
 // C2 components: imports (C2 coordinator).
 import J3Text from "./components/J3Text.vue";
 import J3RelativeTime from "./components/J3RelativeTime.vue";
+import J3SkipLink, { type J3SkipLinkProps } from "./components/J3SkipLink.vue";
+import J3Breadcrumbs, { type J3BreadcrumbItem, type J3BreadcrumbsProps, type J3BreadcrumbsSlots } from "./components/J3Breadcrumbs.vue";
 import J3SidebarNav, {
   type J3RouteLocation, type J3SidebarNavCaption, type J3SidebarNavEntry, type J3SidebarNavGroup, type J3SidebarNavItem,
   type J3SidebarNavLink, type J3SidebarNavProps, type J3SidebarNavValue,
@@ -76,6 +78,9 @@ import J3StatList from "./components/J3StatList.vue";
 import J3DescriptionList from "./components/J3DescriptionList.vue";
 import J3Timeline from "./components/J3Timeline.vue";
 import J3Board from "./components/J3Board.vue";
+import J3Alert from "./components/J3Alert.vue";
+import J3Banner from "./components/J3Banner.vue";
+import J3Toast from "./components/J3Toast.vue";
 // C5 components: imports (C5 coordinator).
 import J3PlatformMark from "./components/J3PlatformMark.vue";
 import { ensureBrandRenderer, installAppMarksStore, registerMarks } from "./icons/brands";
@@ -130,6 +135,8 @@ export { J3Text };
 export type { J3TextKind, J3TextProps, J3TextTone } from "./components/J3Text.vue";
 export { J3RelativeTime };
 export type { J3RelativeTimeProps } from "./components/J3RelativeTime.vue";
+export { J3SkipLink, type J3SkipLinkProps };
+export { J3Breadcrumbs, type J3BreadcrumbItem, type J3BreadcrumbsProps, type J3BreadcrumbsSlots };
 export {
   J3SidebarNav, type J3RouteLocation, type J3SidebarNavCaption, type J3SidebarNavEntry, type J3SidebarNavGroup,
   type J3SidebarNavItem, type J3SidebarNavLink, type J3SidebarNavProps, type J3SidebarNavValue,
@@ -169,7 +176,8 @@ export type { J3ProgressEvents, J3ProgressItem, J3ProgressProps, J3ProgressSlots
 export { J3RouteProgress };
 export type { J3RouteProgressProps, J3RouteProgressState } from "./components/J3RouteProgress.vue";
 export { J3Money };
-export { J3_PRIVACY_KEY } from "./primitives/money";
+export { J3_PRIVACY_KEY, usePrivacyMode } from "./primitives/money";
+export type { J3PrivacyMode } from "./primitives/money";
 export type { J3MoneyChange, J3MoneyChangeDirection, J3MoneyKind, J3MoneyProps, J3MoneySize } from "./components/J3Money.vue";
 export { J3CurrencyCoin };
 export type { J3CurrencyCoinProps } from "./components/J3CurrencyCoin.vue";
@@ -208,6 +216,12 @@ export type {
   J3BoardSlots,
   J3BoardTask,
 } from "./components/J3Board.vue";
+export { J3Alert };
+export type { J3AlertProps } from "./components/J3Alert.vue";
+export { J3Banner };
+export type { J3BannerProps } from "./components/J3Banner.vue";
+export { J3Toast };
+export type { J3MessageEvents, J3MessageSlots, J3MessageState, J3MessageTone, J3ToastProps } from "./components/J3Toast.vue";
 // C5 components: one export statement each, with its types (C5 coordinator).
 export { J3PlatformMark, registerMarks };
 export type { J3MarkInput, J3PlatformMarkProps } from "./components/J3PlatformMark.vue";
@@ -327,6 +341,8 @@ export const components: {
   // C2 components (C2 coordinator).
   readonly J3Text: typeof J3Text;
   readonly J3RelativeTime: typeof J3RelativeTime;
+  readonly J3SkipLink: typeof J3SkipLink;
+  readonly J3Breadcrumbs: typeof J3Breadcrumbs;
   readonly J3SidebarNav: typeof J3SidebarNav;
   readonly J3Splitter: typeof J3Splitter;
   readonly J3Page: typeof J3Page;
@@ -352,6 +368,9 @@ export const components: {
   readonly J3DescriptionList: typeof J3DescriptionList;
   readonly J3Timeline: typeof J3Timeline;
   readonly J3Board: typeof J3Board;
+  readonly J3Alert: typeof J3Alert;
+  readonly J3Banner: typeof J3Banner;
+  readonly J3Toast: typeof J3Toast;
   // C5 components (C5 coordinator).
   readonly J3PlatformMark: typeof J3PlatformMark;
   readonly J3BarcodeLabel: typeof J3BarcodeLabel;
@@ -403,6 +422,8 @@ export const components: {
   // C2 components (C2 coordinator).
   J3Text,
   J3RelativeTime,
+  J3SkipLink,
+  J3Breadcrumbs,
   J3SidebarNav,
   J3Splitter,
   J3Page,
@@ -428,6 +449,9 @@ export const components: {
   J3DescriptionList,
   J3Timeline,
   J3Board,
+  J3Alert,
+  J3Banner,
+  J3Toast,
   // C5 components (C5 coordinator).
   J3PlatformMark,
   J3BarcodeLabel,
@@ -504,6 +528,8 @@ declare module "vue" {
     // C2 components (C2 coordinator).
     J3Text: typeof J3Text;
     J3RelativeTime: typeof J3RelativeTime;
+    J3SkipLink: typeof J3SkipLink;
+    J3Breadcrumbs: typeof J3Breadcrumbs;
     J3SidebarNav: typeof J3SidebarNav;
     J3Splitter: typeof J3Splitter;
     J3Page: typeof J3Page;
@@ -529,6 +555,9 @@ declare module "vue" {
     J3DescriptionList: typeof J3DescriptionList;
     J3Timeline: typeof J3Timeline;
     J3Board: typeof J3Board;
+    J3Alert: typeof J3Alert;
+    J3Banner: typeof J3Banner;
+    J3Toast: typeof J3Toast;
     // C5 components (C5 coordinator).
     J3PlatformMark: typeof J3PlatformMark;
     J3BarcodeLabel: typeof J3BarcodeLabel;

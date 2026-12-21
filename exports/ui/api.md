@@ -950,28 +950,6 @@ Import from `@j3w1/ui`.
 | `agents` | — |
 | `route` | — |
 
-## J3SidebarNav
-
-Import from `@j3w1/ui`.
-
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `items` | `J3SidebarNavItem[]` | No | — |
-| `groups` | `J3SidebarNavGroup[]` | No | — |
-| `label` | `string` | No | `"Pages"` |
-| `modelValue` | `string \| number` | No | — |
-| `scrollKey` | `string` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
-
-| Slot | Props |
-| --- | --- |
-| `item` | `scope: { item: J3SidebarNavItem }` |
-
-| Event | Payload |
-| --- | --- |
-| `update:modelValue` | `value: string \| number` |
-| `select` | `item: J3SidebarNavItem` |
-
 ## J3Badge
 
 Import from `@j3w1/ui`.
@@ -1100,7 +1078,7 @@ Import from `@j3w1/ui`.
 | `size` | `"row" \| "list" \| "card" \| "hero"` | No | `"list"` |
 | `note` | `string` | No | — |
 | `code` | `boolean` | No | `false` |
-| `masked` | `boolean` | No | `false` |
+| `masked` | `boolean` | No | — |
 | `tint` | `boolean` | No | `false` |
 | `disabled` | `boolean` | No | `false` |
 | `signed` | `boolean` | No | `false` |
@@ -1282,6 +1260,83 @@ Import from `@j3w1/ui`.
 | --- | --- |
 | `move` | `payload: J3BoardMovePayload` |
 | `update:columns` | `columns: J3BoardColumn[]` |
+
+## J3Alert
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `title` | `string` | No | — |
+| `message` | `string` | No | — |
+| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down" \| "danger"` | No | `"info"` |
+| `closable` | `boolean` | No | `false` |
+| `details` | `string` | No | — |
+| `retry` | `boolean` | No | `false` |
+| `inline` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+| `actions` | — |
+
+| Event | Payload |
+| --- | --- |
+| `close` | — |
+| `retry` | — |
+
+## J3Banner
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `title` | `string` | No | — |
+| `message` | `string` | No | — |
+| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down" \| "danger"` | No | `"info"` |
+| `closable` | `boolean` | No | `false` |
+| `details` | `string` | No | — |
+| `retry` | `boolean` | No | `false` |
+| `inline` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+| `actions` | — |
+
+| Event | Payload |
+| --- | --- |
+| `close` | — |
+| `retry` | — |
+
+## J3Toast
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `title` | `string` | No | — |
+| `message` | `string` | No | — |
+| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down" \| "danger"` | No | `"info"` |
+| `closable` | `boolean` | No | `false` |
+| `details` | `string` | No | — |
+| `retry` | `boolean` | No | `false` |
+| `inline` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+| `duration` | `number` | No | — |
+| `progress` | `number` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+| `actions` | — |
+
+| Event | Payload |
+| --- | --- |
+| `close` | — |
+| `retry` | — |
 
 ## J3PlatformMark
 
@@ -1469,3 +1524,56 @@ Import from `@j3w1/ui/docs`.
 | Event | Payload |
 | --- | --- |
 | `toggle` | `shown: boolean` |
+
+## J3SkipLink
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `href` | `string` | No | `"#main"` |
+| `label` | `string` | No | `"Skip to content"` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `click` | `event: MouseEvent` |
+
+## J3Breadcrumbs
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `items` | `readonly J3BreadcrumbItem[]` | Yes | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `item` | `scope: { item: J3BreadcrumbItem }` |
+
+| Event | Payload |
+| --- | --- |
+| `select` | `item: J3BreadcrumbItem` |
+
+## J3SidebarNav
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `items` | `J3SidebarNavItem[]` | No | — |
+| `groups` | `J3SidebarNavGroup[]` | No | — |
+| `label` | `string` | No | `"Pages"` |
+| `modelValue` | `string \| number` | No | — |
+| `scrollKey` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `item` | `scope: { item: J3SidebarNavItem }` |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `value: string \| number` |
+| `select` | `item: J3SidebarNavItem` |

@@ -47,7 +47,6 @@ test("UI API tables and catalogue regenerate together and report drift without w
     "J3CommandPalette",
     "J3Tabs",
     "J3AppBar",
-    "J3SidebarNav",
     // C3 components (C3 coordinator).
     "J3Badge", "J3Chip", "J3Avatar",
     "J3Skeleton", "J3LoadingIndicator", "J3Progress", "J3RouteProgress",
@@ -55,12 +54,16 @@ test("UI API tables and catalogue regenerate together and report drift without w
     "J3EmptyState", "J3ErrorState", "J3WaitState",
     "J3Stat", "J3StatList", "J3DescriptionList",
     "J3Timeline", "J3Board",
+    "J3Alert", "J3Banner", "J3Toast",
     // C5 components (C5 coordinator).
     "J3PlatformMark",
     "J3BarcodeLabel",
     // C6 components (C5/C6 coordinator).
     "J3Code", "J3DiffView", "J3Terminal",
     "J3LogViewer", "J3JsonViewer", "J3Diagnostics", "J3ExampleFrame",
+    // C2 components (C2 coordinator), appended.
+    "J3SkipLink", "J3Breadcrumbs",
+    "J3SidebarNav",
   ];
   const twinPaths = names.map((name) => `exports/ui/components/${name.toLowerCase()}.md`);
   const briefPaths = names.map((name) => `exports/ui/briefs/${name.toLowerCase()}.md`);

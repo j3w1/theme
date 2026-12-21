@@ -56,6 +56,8 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3InlineEdit | The read-mode edit trigger | J3Button's ring |
 | J3Text | none | no focusable element of its own |
 | J3RelativeTime | The time (tabindex 0) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3SkipLink | The link, shown while it has focus | 1 px solid v5 focus red, 2 px outside its edge |
+| J3Breadcrumbs | Each level's link, or the parent link or button on a coarse pointer | 1 px solid v5 focus red, 2 px outside its edge |
 | J3SidebarNav | An item of a flat list (items) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3SidebarNav | An item in a group | 1 px solid v5 focus red, 3 px inside its edge |
 | J3SidebarNav | A group's title, the button that opens and closes it | 1 px solid v5 focus red, 3 px inside its edge |
@@ -96,6 +98,15 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3DescriptionList | none | no focusable element of its own |
 | J3Timeline | none | no focusable element of its own |
 | J3Board | Each enabled task button (and each enabled ←/→ move button on coarse pointers) | J3Button's ring |
+| J3Alert | The details toggle button | 1 px solid v5 focus red, 1 px inside its edge |
+| J3Alert | The Retry button | J3Button's ring |
+| J3Alert | The Dismiss button | J3Button's ring |
+| J3Banner | The details toggle button | 1 px solid v5 focus red, 1 px inside its edge |
+| J3Banner | The Retry button | J3Button's ring |
+| J3Banner | The Dismiss button | J3Button's ring |
+| J3Toast | The details toggle button | 1 px solid v5 focus red, 1 px inside its edge |
+| J3Toast | The Retry button | J3Button's ring |
+| J3Toast | The Dismiss button | J3Button's ring |
 | J3PlatformMark | none | no focusable element of its own |
 | J3BarcodeLabel | none | no focusable element of its own |
 | J3Code | The active header tab (when tabs are provided) | 1 px solid v5 focus red, 3 px inside its edge |

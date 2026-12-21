@@ -63,7 +63,6 @@ Reuse shipped components, layouts, sidebars and tokens as they are. Extend only 
 - [J3CommandPalette](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3commandpalette.md)
 - [J3Tabs](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3tabs.md)
 - [J3AppBar](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3appbar.md)
-- [J3SidebarNav](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3sidebarnav.md)
 - [J3Badge](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3badge.md)
 - [J3Chip](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3chip.md)
 - [J3Avatar](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3avatar.md)
@@ -81,6 +80,9 @@ Reuse shipped components, layouts, sidebars and tokens as they are. Extend only 
 - [J3DescriptionList](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3descriptionlist.md)
 - [J3Timeline](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3timeline.md)
 - [J3Board](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3board.md)
+- [J3Alert](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3alert.md)
+- [J3Banner](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3banner.md)
+- [J3Toast](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3toast.md)
 - [J3PlatformMark](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3platformmark.md)
 - [J3BarcodeLabel](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3barcodelabel.md)
 - [J3Code](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3code.md)
@@ -90,6 +92,9 @@ Reuse shipped components, layouts, sidebars and tokens as they are. Extend only 
 - [J3JsonViewer](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3jsonviewer.md)
 - [J3Diagnostics](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3diagnostics.md)
 - [J3ExampleFrame](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3exampleframe.md)
+- [J3SkipLink](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3skiplink.md)
+- [J3Breadcrumbs](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3breadcrumbs.md)
+- [J3SidebarNav](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3sidebarnav.md)
 
 ## Data
 

@@ -55,7 +55,6 @@ Start with the [theme index](https://raw.githubusercontent.com/j3w1/theme/v4.0.0
 - [j3commandpalette brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3commandpalette.md)
 - [j3tabs brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3tabs.md)
 - [j3appbar brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3appbar.md)
-- [j3sidebarnav brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3sidebarnav.md)
 - [j3badge brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3badge.md)
 - [j3chip brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3chip.md)
 - [j3avatar brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3avatar.md)
@@ -73,6 +72,9 @@ Start with the [theme index](https://raw.githubusercontent.com/j3w1/theme/v4.0.0
 - [j3descriptionlist brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3descriptionlist.md)
 - [j3timeline brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3timeline.md)
 - [j3board brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3board.md)
+- [j3alert brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3alert.md)
+- [j3banner brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3banner.md)
+- [j3toast brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3toast.md)
 - [j3platformmark brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3platformmark.md)
 - [j3barcodelabel brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3barcodelabel.md)
 - [j3code brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3code.md)
@@ -82,5 +84,8 @@ Start with the [theme index](https://raw.githubusercontent.com/j3w1/theme/v4.0.0
 - [j3jsonviewer brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3jsonviewer.md)
 - [j3diagnostics brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3diagnostics.md)
 - [j3exampleframe brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3exampleframe.md)
+- [j3skiplink brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3skiplink.md)
+- [j3breadcrumbs brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3breadcrumbs.md)
+- [j3sidebarnav brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3sidebarnav.md)
 
 Run `j3w1-ui check` before finishing consumer work.

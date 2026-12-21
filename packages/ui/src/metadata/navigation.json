@@ -43,7 +43,6 @@
   { "id": "j3commandpalette", "group": "Navigation > Commands", "route": "/components/j3commandpalette/" },
   { "id": "j3tabs", "group": "Navigation > In the page", "route": "/components/j3tabs/" },
   { "id": "j3appbar", "group": "Navigation > App shell", "route": "/components/j3appbar/" },
-  { "id": "j3sidebarnav", "group": "Navigation > App shell", "route": "/components/j3sidebarnav/" },
   { "id": "j3badge", "group": "Data display > Labels and status", "route": "/components/j3badge/" },
   { "id": "j3chip", "group": "Data display > Labels and status", "route": "/components/j3chip/" },
   { "id": "j3avatar", "group": "Data display > Labels and status", "route": "/components/j3avatar/" },
@@ -61,6 +60,9 @@
   { "id": "j3descriptionlist", "group": "Data display > Lists", "route": "/components/j3descriptionlist/" },
   { "id": "j3timeline", "group": "Data display > Lists", "route": "/components/j3timeline/" },
   { "id": "j3board", "group": "Data display > Lists", "route": "/components/j3board/" },
+  { "id": "j3alert", "group": "Feedback > Messages", "route": "/components/j3alert/" },
+  { "id": "j3banner", "group": "Feedback > Messages", "route": "/components/j3banner/" },
+  { "id": "j3toast", "group": "Feedback > Messages", "route": "/components/j3toast/" },
   { "id": "j3platformmark", "group": "Text and content > Icons and marks", "route": "/components/j3platformmark/" },
   { "id": "j3barcodelabel", "group": "Documents and media > Media", "route": "/components/j3barcodelabel/" },
   { "id": "j3code", "group": "Developer tools > Code", "route": "/components/j3code/" },
@@ -69,5 +71,8 @@
   { "id": "j3logviewer", "group": "Developer tools > Runtime", "route": "/components/j3logviewer/" },
   { "id": "j3jsonviewer", "group": "Developer tools > Runtime", "route": "/components/j3jsonviewer/" },
   { "id": "j3diagnostics", "group": "Developer tools > Runtime", "route": "/components/j3diagnostics/" },
-  { "id": "j3exampleframe", "group": "Docs kit > Page content", "route": "/components/j3exampleframe/" }
+  { "id": "j3exampleframe", "group": "Docs kit > Page content", "route": "/components/j3exampleframe/" },
+  { "id": "j3skiplink", "group": "Navigation > App shell", "route": "/components/j3skiplink/" },
+  { "id": "j3breadcrumbs", "group": "Navigation > In the page", "route": "/components/j3breadcrumbs/" },
+  { "id": "j3sidebarnav", "group": "Navigation > App shell", "route": "/components/j3sidebarnav/" }
 ]

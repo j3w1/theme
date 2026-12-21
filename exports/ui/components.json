@@ -2236,7 +2236,7 @@
       "events": {},
       "methods": {},
       "keyboard": "Tab and Shift+Tab visit independent buttons in source order, skipping disabled members. Enter and Space activate the focused button. Busy members stay in the sequence and ignore activation. Arrow keys do not move focus. The keyboard ring sits 3 px inside each member and clears on a mouse press.",
-      "accessibility": "Name the group with label or aria-labelledby. Place J3Button and J3ToggleButton children in the default slot. Each member keeps its own accessible name and state. The group draws one 1 px structure frame around a single row of 22 px text buttons. A long row scrolls horizontally within its frame. A label wider than the available space ends in an ellipsis and wraps in full on keyboard focus. Toggle labels reserve their bold width and pressed primary toggles keep the primary fill. A 1 px gradient separates unfilled neighbours. Disabled labels fade to 38% while joins stay visible. A loading button keeps its width, shows a 12 px arc and sets aria-busy and aria-disabled. Announce progress in a nearby status region. Group selection follows the provider and defaults to off.",
+      "accessibility": "Name the group with label or aria-labelledby. Place J3Button and J3ToggleButton children in the default slot. Each member keeps its own accessible name and state. The group draws one 1 px structure frame around a single row of 22 px text buttons. A long row scrolls horizontally within its frame. A label wider than the available space ends in an ellipsis and wraps in full on keyboard focus. Labelled group members take 16 px icons; larger slot content is not sized by the group and grows on keyboard focus. Toggle labels reserve their bold width and pressed primary toggles keep the primary fill. A 1 px gradient separates unfilled neighbours. Disabled labels fade to 38% while joins stay visible. A loading button keeps its width, shows a 12 px arc and sets aria-busy and aria-disabled. Announce progress in a nearby status region. Group selection follows the provider and defaults to off.",
       "purpose": "Keep related actions together while each retains its own focus stop.",
       "usage": "Use one primary action per group. Choose a toolbar for arrow-key navigation between tools.",
       "onPhones": "Keep related commands together and swipe a long group to reach the rest.",
@@ -4335,112 +4335,6 @@
       "markdownUrl": "https://j3w1.github.io/theme/components/j3appbar.md"
     },
     {
-      "name": "J3SidebarNav",
-      "props": {
-        "items": {
-          "required": false,
-          "type": "J3SidebarNavItem[]"
-        },
-        "groups": {
-          "required": false,
-          "type": "J3SidebarNavGroup[]"
-        },
-        "label": {
-          "required": false,
-          "type": "string",
-          "default": "Pages"
-        },
-        "modelValue": {
-          "required": false,
-          "type": "string | number"
-        },
-        "scrollKey": {
-          "required": false,
-          "type": "string"
-        },
-        "selectable": {
-          "required": false,
-          "type": "boolean | \"all\""
-        }
-      },
-      "slots": {
-        "item": {
-          "props": [
-            "scope: { item: J3SidebarNavItem }"
-          ]
-        }
-      },
-      "events": {
-        "update:modelValue": {
-          "payload": [
-            "value: string | number"
-          ]
-        },
-        "select": {
-          "payload": [
-            "item: J3SidebarNavItem"
-          ]
-        }
-      },
-      "methods": {},
-      "keyboard": "Tab moves through every visible item and group title in order; there is no roving focus and no arrow-key movement, as in v1.38. Enter or Space on a group title opens or closes the group; Enter follows a link item and Enter or Space chooses a button item. Escape inside an open enabled group closes it and returns focus to its title; a disabled group stays inert and lets Escape bubble to the nearest enabled ancestor. A disabled item or title is skipped.",
-      "accessibility": "A nav landmark named by label (\"Pages\" when unset). The first item matching the current value has aria-current=\"page\". Items with an href are real links (an absolute http or https link opens in a new tab; a refused URL, such as javascript:, makes the item a button). Items also accept a vue-router to location without importing vue-router: when the app installs $router (globalProperties.$router), an item with to renders an anchor whose href comes from router.resolve(to).href, and a plain unmodified left click prevents the default and calls router.push(to) while modified clicks stay native; without a router, a safe string to renders a native anchor while an unsafe string or object location renders a button (object locations warn in development); href wins when both href and to are given. Other items are native buttons. Group titles follow the disclosure-navigation pattern: native buttons with aria-expanded and aria-controls naming their rows, which are hidden while closed. Choosing an item updates v-model (unbound, the nav keeps its own current item; clearing a bound v-model leaves no item current) and then emits select with the original item; a disabled item does nothing, and a link opened with a modifier key stays native and changes nothing. A top-level group starts open and a nested one closed unless its open says otherwise, and the current item's branch opens when its branch changes. The item slot replaces an item's content. The look is v1.38's final computed cascade, measured in Chromium. A flat list (items) is at least 168 px wide and as wide as its widest row, in a 1 px v5 track frame on the v5 canvas with 6 px above and below; rows are 24 px, 12 px text on an 18 px line in v5 text, 26 px from the start and 10 px from the end. The current row is v5 heading 700 on the v5 hover lift, a hovered row takes the same lift in v5 heading 400, and a disabled row fades to v5.state.disabled-opacity with no lift (A31). Under a coarse pointer (phones) the rows sit 4 px apart, as v1.38 places them; no size changes. A list of groups has 8 px above and 16 px below and 4 px under each group, with 28 px rows: a title in v5 rose 700 at 11.5 px (v5.type.font-ui) with an optional 12 px icon in v5 active, a count in v5 subtle at 11 px and a 12 px solid arrow, v5 muted while closed and v5 active turned a quarter while open (a nested title starts with its arrow, always v5 active, 28 px in); items 32 px in (48 px in a nested group) with an optional icon and count; captions in v5 subtle 700 at 10 px upper case with 0.1em tracking. The arrow turns over v5.motion-fast, at once under reduced motion, and mirrors right to left. Hover and press lift any row to v5 hover in v5 heading. The keyboard focus ring is 1 px solid v5 focus, 2 px outside a flat row and 3 px inside a grouped row or title. Only a list of groups scrolls (give the nav or its container a height): through v-j3-scroll, with the j3w1 bar. Memory is by scrollKey only (A8): with one, the scroll position (as J3ScrollArea, snapshotted before unmount or key release) and the open groups (plus the current item in uncontrolled mode, preserving string vs number types) are kept per history entry under that key and restored on Back, Forward and reload; switching to an unused scrollKey starts again from the defaults and the active branch, and scrollKey follows J3ScrollArea's key rules, one mounted holder per key. Browsers without the Navigation API remember scroll and open groups per entry only when the entry is identified by its saved entry token or a route update; the rest is tracked in #452. Without a matching record a new page or deep link brings the current item into view by the smallest scroll. Not yet ported from v1.38: a flat item's count, which v1.38 draws as a badge pill and waits for J3Badge (C3); v1.38's memoryKey and remember props, which scrollKey replaces. Selection follows the provider and defaults to off for chrome.",
-      "purpose": "Navigate a set of destinations with one current item.",
-      "usage": "Use items for a flat list or groups for nested sections. Give groups stable IDs. Links follow href. The model updates before select returns the original item. Use the item slot for custom content. Browsers without the Navigation API remember scroll and open groups per entry only when the entry is identified by its saved entry token or a route update; the rest is tracked in #452.",
-      "onPhones": "Place the same navigation in a drawer with one scroll area. Share a scrollKey across layouts to keep groups and scroll position on close. Escape collapses the nearest group or closes the drawer.",
-      "doAndDont": {
-        "do": [
-          "Keep group labels short and expand the group containing the active route."
-        ],
-        "dont": [
-          "Don’t nest 3+ levels of collapsible accordions in the sidebar."
-        ]
-      },
-      "states": [
-        "Active row",
-        "Hover (#0d0707 lift)",
-        "Disabled (38%)"
-      ],
-      "related": [
-        "j3appbar",
-        "j3workspaceswitcher",
-        "j3skiplink"
-      ],
-      "change": null,
-      "id": "j3sidebarnav",
-      "group": "Navigation > App shell",
-      "import": "@j3w1/ui",
-      "tokens": [
-        "--color-v5-active",
-        "--color-v5-canvas",
-        "--color-v5-focus",
-        "--color-v5-heading",
-        "--color-v5-hover",
-        "--color-v5-muted",
-        "--color-v5-rose",
-        "--color-v5-subtle",
-        "--color-v5-text",
-        "--color-v5-track",
-        "--v5-motion-motion-ease",
-        "--v5-motion-motion-fast",
-        "--v5-size-control-height",
-        "--v5-size-hair",
-        "--v5-size-space-12",
-        "--v5-size-space-16",
-        "--v5-size-space-24",
-        "--v5-size-space-4",
-        "--v5-size-space-6",
-        "--v5-size-space-8",
-        "--v5-state-disabled-opacity",
-        "--v5-type-font-caption",
-        "--v5-type-font-panel",
-        "--v5-type-font-ui",
-        "--v5-type-mono"
-      ],
-      "docsUrl": "https://j3w1.github.io/theme/components/j3sidebarnav/",
-      "markdownUrl": "https://j3w1.github.io/theme/components/j3sidebarnav.md"
-    },
-    {
       "name": "J3Badge",
       "props": {
         "label": {
@@ -5050,8 +4944,7 @@
         },
         "masked": {
           "required": false,
-          "type": "boolean",
-          "default": false
+          "type": "boolean"
         },
         "tint": {
           "required": false,
@@ -5090,7 +4983,7 @@
       "events": {},
       "methods": {},
       "keyboard": "The amount adds no tab stop.",
-      "accessibility": "Formats a monetary balance or movement in one consistent convention across every locale: comma thousands with no spaces, dot decimals, S/ for Peruvian soles (PEN), a true minus sign (−) and the sign before the currency symbol, with the numeric run isolated left-to-right so RTL containers keep host direction on the unit code or note. Movements never rely on colour alone: inflows carry a + sign in v5 money-in green, outflows a − sign in v5 money-out red, and zero, neutral, balance, category and masked amounts stay neutral in v5 money-neutral without a plus sign; directly disabled amounts render in v5 money-note at 38 % opacity with aria-disabled, while figures inside an aria-disabled ancestor shift to v5 money-note without adding a local opacity or aria-disabled attribute. Every figure exposes its spoken wording (or \"masked amount\" when masked) through visually hidden screen-reader text with aria-hidden on the visual digits and mask, never through a prohibited aria-label on a bare span. Four sizes follow v1.38 on D-061 rem scales with weight 700 and tabular figures: row 12 / 16 px, list 14 / 18 px (default), card 20 / 24 px and hero 32 / 36 px (−0.02em tracking); decimals sit at 0.72em in 75 % of the amount's colour mixed with canvas (77 % on outflow per A42 / D-048 to meet 4.5:1 contrast), aligned to the top on card and hero. code adds a non-interactive unit chip sized with clamp(caption, 0.70em, 15 px) and centred on the digits (hovering takes v5 hover); masked (or an injected Ref<boolean> provided under the exported J3_PRIVACY_KEY) hides the digits behind width-preserving dots (••••) sized via CSS grid so short figures never overflow, omitting clear amounts and change pills from both server HTML and hydrated DOM deterministically. Amount changes hold a 22 % money tint for 600 ms and then ease out over 600 ms once the flash class clears (matching v1.38; no --v5-motion-flash-hold token exists yet), suppressing both tint and transition immediately when masked or disabled, and skipping under non-finite values, prefers-reduced-motion or provider motion reduce. At hero size, change renders a wrapping J3Status change pill with one decorative arrow, visually hidden direction text (Up, Down or Unchanged) and unsigned magnitudes (hidden while masked or non-finite), and sparkline renders a compact SVG trend line from finite points. Selection follows the provider and defaults to on for content.",
+      "accessibility": "Formats a monetary balance or movement in one consistent convention across every locale: comma thousands with no spaces, dot decimals, S/ for Peruvian soles (PEN), a true minus sign (−) and the sign before the currency symbol, with the numeric run isolated left-to-right so RTL containers keep host direction on the unit code or note. Movements never rely on colour alone: inflows carry a + sign in v5 money-in green, outflows a − sign in v5 money-out red, and zero, neutral, balance, category and masked amounts stay neutral in v5 money-neutral without a plus sign; directly disabled amounts render in v5 money-note at 38 % opacity with aria-disabled, while figures inside an aria-disabled ancestor shift to v5 money-note without adding a local opacity or aria-disabled attribute. Every figure exposes its spoken wording (or \"masked amount\" when masked) through visually hidden screen-reader text with aria-hidden on the visual digits and mask, never through a prohibited aria-label on a bare span. Four sizes follow v1.38 on D-061 rem scales with weight 700 and tabular figures: row 12 / 16 px, list 14 / 18 px (default), card 20 / 24 px and hero 32 / 36 px (−0.02em tracking); decimals sit at 0.72em in 75 % of the amount's colour mixed with canvas (77 % on outflow per A42 / D-048 to meet 4.5:1 contrast), aligned to the top on card and hero. code adds a non-interactive unit chip sized with clamp(caption, 0.70em, 15 px) and centred on the digits (hovering takes v5 hover); privacy masking hides the digits behind width-preserving dots (••••) sized via CSS grid so short figures never overflow, resolving in strict precedence order: explicit :masked=\"true\" wins, a provided J3_PRIVACY_KEY Ref<boolean> scope supplies the next decision, explicit :masked=\"false\" opts out of session privacy when no scope is provided, and otherwise J3Money adopts usePrivacyMode() (backed by sessionStorage j3-privacy=1) on mount. To omit clear amounts and change pills from the initial HTTP markup itself, server and client must agree via the exported J3_PRIVACY_KEY or the masked prop. Separately, when privacy state lives only in browser sessionStorage (j3-privacy=1), setting data-j3-privacy=\"1\" on html before first paint hides clear digits, spoken text and change pills from both display and assistive technology until each figure mounts and stamps data-j3-hydrated=\"1\" to apply its resolved privacy state. Amount changes hold a 22 % money tint for 600 ms and then ease out over 600 ms once the flash class clears (matching v1.38; no --v5-motion-flash-hold token exists yet), suppressing both tint and transition immediately when masked or disabled, and skipping under non-finite values, prefers-reduced-motion or provider motion reduce. At hero size, change renders a wrapping J3Status change pill with one decorative arrow, visually hidden direction text (Up, Down or Unchanged) and unsigned magnitudes (hidden while masked or non-finite), and sparkline renders a compact SVG trend line from finite points. Selection follows the provider and defaults to on for content.",
       "purpose": "Show a balance or movement in four sizes with tabular digits and smaller decimals.",
       "usage": "Incoming funds use green and a plus sign. Outgoing funds use red and a minus sign. Zero, balances and masked amounts stay neutral.",
       "onPhones": "The currency code stays with the amount. Long integers wrap within the available width.",
@@ -5970,6 +5863,355 @@
       ],
       "docsUrl": "https://j3w1.github.io/theme/components/j3board/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3board.md"
+    },
+    {
+      "name": "J3Alert",
+      "props": {
+        "title": {
+          "required": false,
+          "type": "string"
+        },
+        "message": {
+          "required": false,
+          "type": "string"
+        },
+        "state": {
+          "required": false,
+          "type": "\"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"ok\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"info\" | \"warn\" | \"fail\" | \"down\" | \"danger\"",
+          "default": "info"
+        },
+        "closable": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "details": {
+          "required": false,
+          "type": "string"
+        },
+        "retry": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "inline": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {
+        "default": {
+          "props": []
+        },
+        "actions": {
+          "props": []
+        }
+      },
+      "events": {
+        "close": {
+          "payload": []
+        },
+        "retry": {
+          "payload": []
+        }
+      },
+      "methods": {},
+      "keyboard": "Adds no tab stop when rendered without actions, retry, closable or details. Optional details toggle, Retry, actions-slot controls and Dismiss buttons follow source order in Tab and activate with Enter or Space; the private inline details toggle updates aria-expanded and aria-controls and draws a 1 px solid v5 focus ring 1 px inside its edge on keyboard focus only (Highlight under forced colours).",
+      "accessibility": "Exposes role status by default and role alert when state resolves to a danger tone (error, failed, fail, down, busy or danger). Each notice derives its 8 % tinted fill, 1 px 30 % frame, bold title and decorative 14 px leading J3Icon (aria-hidden; note for info/quiet, check for ok/success, warning triangle for warning/warn, close cross for danger/error) from its own hue over v5 canvas (v5 sky, v5 green, v5 gold or v5 danger), with v5 rose supporting copy (or default slot) at 12 / 18 px and 6 / 9 px padding (4 / 8 px when inline). Optional technical details render through a private internal inline toggle (not exported) matching the disclosure layout until J3Disclosure ships. Optional Retry and Dismiss buttons use J3Button with Dismiss labelled \"Dismiss\". Selection follows the provider, defaults to on for content, and forwards to composed icon and button children.",
+      "purpose": "Explain a local problem or success beside the affected task.",
+      "usage": "Use the close event to dismiss a notice. Leave blocking errors visible until corrected.",
+      "onPhones": "The message wraps and its action remains a separate tap target.",
+      "doAndDont": {
+        "do": [
+          "Keep alerts to 1–2 sentences with one clear next action."
+        ],
+        "dont": [
+          "Don’t stack 5 persistent alerts at the top of a form; use a single Error summary."
+        ]
+      },
+      "states": [
+        "Info",
+        "Success",
+        "Warning",
+        "Danger (warning triangle)"
+      ],
+      "related": [
+        "j3banner",
+        "j3toast"
+      ],
+      "change": null,
+      "id": "j3alert",
+      "group": "Feedback > Messages",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-canvas",
+        "--color-v5-danger",
+        "--color-v5-focus",
+        "--color-v5-gold",
+        "--color-v5-green",
+        "--color-v5-heading",
+        "--color-v5-rose",
+        "--color-v5-selected",
+        "--color-v5-sky",
+        "--color-v5-text",
+        "--font-weight-bold",
+        "--font-weight-regular",
+        "--radius-none",
+        "--v5-motion-motion-fast",
+        "--v5-motion-motion-regular",
+        "--v5-size-gap",
+        "--v5-size-hair",
+        "--v5-size-space-12",
+        "--v5-size-space-2",
+        "--v5-size-space-24",
+        "--v5-size-space-4",
+        "--v5-size-space-6",
+        "--v5-size-space-8",
+        "--v5-type-font-panel",
+        "--v5-type-font-ui",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3alert/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3alert.md"
+    },
+    {
+      "name": "J3Banner",
+      "props": {
+        "title": {
+          "required": false,
+          "type": "string"
+        },
+        "message": {
+          "required": false,
+          "type": "string"
+        },
+        "state": {
+          "required": false,
+          "type": "\"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"ok\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"info\" | \"warn\" | \"fail\" | \"down\" | \"danger\"",
+          "default": "info"
+        },
+        "closable": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "details": {
+          "required": false,
+          "type": "string"
+        },
+        "retry": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "inline": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {
+        "default": {
+          "props": []
+        },
+        "actions": {
+          "props": []
+        }
+      },
+      "events": {
+        "close": {
+          "payload": []
+        },
+        "retry": {
+          "payload": []
+        }
+      },
+      "methods": {},
+      "keyboard": "Adds no tab stop when rendered without actions, retry, closable or details. Optional details toggle, Retry, actions-slot controls and Dismiss buttons follow source order in Tab and activate with Enter or Space; the private inline details toggle updates aria-expanded and aria-controls and draws a 1 px solid v5 focus ring 1 px inside its edge on keyboard focus only (Highlight under forced colours).",
+      "accessibility": "Exposes role status by default and role alert when state resolves to a danger tone (error, failed, fail, down, busy or danger). Renders a workspace-wide status banner with an 8 % tinted fill, 1 px 30 % frame, bold hue-tinted title and decorative 14 px leading J3Icon (aria-hidden; note, check, warning or close) from its own hue over v5 canvas (v5 sky, v5 green, v5 gold or v5 danger), with v5 rose supporting copy stacked beneath the title (or inline when inline is true) at 11.5 px / 1.5 UI typography and 6 / 9 px padding (4 / 8 px when inline). Dismissal is controlled by the caller through closable and the close event. Optional technical details render through a private internal inline toggle (not exported) until J3Disclosure ships. Selection follows the provider, defaults to on for content, and forwards to composed icon and button children.",
+      "purpose": "Keep a workspace-wide condition visible above affected controls.",
+      "usage": "Keep the action and the explanation together. Use a toast for short confirmations.",
+      "onPhones": "Actions wrap beneath a long notice to preserve the full message.",
+      "doAndDont": {
+        "do": [],
+        "dont": []
+      },
+      "states": [
+        "The component has one state; the examples above show it."
+      ],
+      "related": [
+        "j3alert",
+        "j3toast"
+      ],
+      "change": null,
+      "id": "j3banner",
+      "group": "Feedback > Messages",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-canvas",
+        "--color-v5-danger",
+        "--color-v5-focus",
+        "--color-v5-gold",
+        "--color-v5-green",
+        "--color-v5-heading",
+        "--color-v5-rose",
+        "--color-v5-selected",
+        "--color-v5-sky",
+        "--color-v5-text",
+        "--font-weight-bold",
+        "--font-weight-regular",
+        "--radius-none",
+        "--v5-motion-motion-fast",
+        "--v5-motion-motion-regular",
+        "--v5-size-gap",
+        "--v5-size-hair",
+        "--v5-size-space-12",
+        "--v5-size-space-2",
+        "--v5-size-space-24",
+        "--v5-size-space-4",
+        "--v5-size-space-6",
+        "--v5-size-space-8",
+        "--v5-type-font-panel",
+        "--v5-type-font-ui",
+        "--v5-type-leading-ui",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3banner/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3banner.md"
+    },
+    {
+      "name": "J3Toast",
+      "props": {
+        "title": {
+          "required": false,
+          "type": "string"
+        },
+        "message": {
+          "required": false,
+          "type": "string"
+        },
+        "state": {
+          "required": false,
+          "type": "\"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"ok\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"info\" | \"warn\" | \"fail\" | \"down\" | \"danger\"",
+          "default": "info"
+        },
+        "closable": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "details": {
+          "required": false,
+          "type": "string"
+        },
+        "retry": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "inline": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        },
+        "duration": {
+          "required": false,
+          "type": "number"
+        },
+        "progress": {
+          "required": false,
+          "type": "number"
+        }
+      },
+      "slots": {
+        "default": {
+          "props": []
+        },
+        "actions": {
+          "props": []
+        }
+      },
+      "events": {
+        "close": {
+          "payload": []
+        },
+        "retry": {
+          "payload": []
+        }
+      },
+      "methods": {},
+      "keyboard": "Adds no tab stop when rendered without actions, retry, closable or details, and never steals keyboard focus when appearing. Optional details toggle, tertiary Retry, actions-slot controls and Dismiss buttons follow source order in Tab and activate with Enter or Space; the private inline details toggle updates aria-expanded and aria-controls and draws a 1 px solid v5 focus ring 1 px inside its edge on keyboard focus only (Highlight under forced colours).",
+      "accessibility": "Exposes role status by default (including busy mode) and role alert when a non-busy toast resolves to a danger tone. Width caps at 330 px (min(100%, 330px)) with an 8 % tinted fill, 1 px 30 % frame, regular-weight hue-tinted title, decorative 14 px leading J3Icon (aria-hidden) and v5 rose copy at 12 / 18 px, rising 8 px over v5.motion (disabled under prefers-reduced-motion or a provider with motion reduce). Setting state to \"busy\" or supplying a finite progress value switches to the info-tinted busy layout pairing a decorative 12 px J3LoadingIndicator (aria-hidden) with the status text (or aria-label \"Loading\" when no title, message or progress is provided), an optional \"(N%)\" suffix clamped to 0–100 and a bottom-edge 2 px J3Progress bar whose numeric readout is hidden; busy mode omits details and Retry while keeping the root, actions slot and Dismiss button persistently mounted across transitions. Positive finite duration schedules a client-only auto-dismiss timer (chunked safely past the 32-bit timer limit) that emits close, resets on duration, message, title or state changes, cancels on manual Dismiss and cleans up on unmount (never started during SSR). In non-busy mode, optional Retry renders as a trailing tertiary J3Button, Dismiss uses a tertiary icon-only J3Button labelled \"Dismiss\", and details use a private internal inline toggle until J3Disclosure ships. Selection follows the provider, defaults to on for content, and forwards to all composed children.",
+      "purpose": "Acknowledge a completed action without moving keyboard focus.",
+      "usage": "Use a short status. Keep recovery actions available on the original page after dismissal.",
+      "onPhones": "Transient feedback sits above bottom navigation and the keyboard.",
+      "doAndDont": {
+        "do": [
+          "Use toasts for brief feedback and busy uploads with 2 px progress."
+        ],
+        "dont": [
+          "Never auto-dismiss critical errors before the user can read or retry them."
+        ]
+      },
+      "states": [
+        "Success",
+        "Busy (3 px solid red)",
+        "Danger"
+      ],
+      "related": [
+        "j3alert",
+        "j3banner"
+      ],
+      "change": null,
+      "id": "j3toast",
+      "group": "Feedback > Messages",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-canvas",
+        "--color-v5-danger",
+        "--color-v5-focus",
+        "--color-v5-gold",
+        "--color-v5-green",
+        "--color-v5-heading",
+        "--color-v5-rose",
+        "--color-v5-selected",
+        "--color-v5-sky",
+        "--color-v5-text",
+        "--font-weight-bold",
+        "--font-weight-regular",
+        "--radius-none",
+        "--v5-motion-motion",
+        "--v5-motion-motion-ease",
+        "--v5-motion-motion-fast",
+        "--v5-motion-motion-regular",
+        "--v5-size-gap",
+        "--v5-size-hair",
+        "--v5-size-progress-height",
+        "--v5-size-space-12",
+        "--v5-size-space-2",
+        "--v5-size-space-24",
+        "--v5-size-space-4",
+        "--v5-size-space-6",
+        "--v5-size-space-8",
+        "--v5-type-font-panel",
+        "--v5-type-font-ui",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3toast/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3toast.md"
     },
     {
       "name": "J3PlatformMark",
@@ -6915,6 +7157,262 @@
       ],
       "docsUrl": "https://j3w1.github.io/theme/components/j3exampleframe/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3exampleframe.md"
+    },
+    {
+      "name": "J3SkipLink",
+      "props": {
+        "href": {
+          "required": false,
+          "type": "string",
+          "default": "#main"
+        },
+        "label": {
+          "required": false,
+          "type": "string",
+          "default": "Skip to content"
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {},
+      "events": {
+        "click": {
+          "payload": [
+            "event: MouseEvent"
+          ]
+        }
+      },
+      "methods": {},
+      "keyboard": "The link is a tab stop: place J3SkipLink first in the page, before the app bar, so the first Tab reaches it. Enter follows it: focus moves to the target and the next Tab continues from there unless a click handler calls preventDefault().",
+      "accessibility": "A link, hidden until it has keyboard focus: at rest it is clipped to nothing and takes no pointer events, but stays in the tab order and the accessibility tree, so never hide it with display none or visibility hidden. href defaults to \"#main\" and label to \"Skip to content\". Following it emits click, scrolls to the target, puts the fragment in the address and moves focus to the target; if a click listener on the link or an ancestor cancels navigation (for example @click.prevent), focus stays where it is. A target that takes no focus of its own (a main or a section) gets tabindex -1 until it loses focus again, and shows no ring. External http or https destinations open in a new tab with rel=\"noopener noreferrer\", append the shared inline aria-hidden 1em arrow spaced by v5.size.link-icon-gap (0.25em), and include visually hidden \" (opens in new tab)\" text inside the anchor. A destination the link rule refuses (javascript:, data: and the like) renders the label as text without a link. The look is v1.38's final computed cascade, measured in Chromium at 1440 x 900 with a real Tab: absolute at 4 px from the top-left of its positioned ancestor, above the page (z-index 20), a 24 px box with 0 / 10 px padding and 12 px / 18 px bold v5 heading text in the mono face, its colours easing over v5.motion-quick (0.1 s); at rest clip-path inset(50%) on the v5 message-own fill with no frame (v1.38: 125 x 24 px for \"Skip to results\"); focused, unclipped, a 1 px v5 control frame on the v5 primary fill, 2 px wider (127 x 24 px), with the link ring outside: 1 px solid v5 focus at a 2 px offset. On phones it stays available for hardware keyboards and switch access. The link is chrome, so selection is off unless selectable turns it on.",
+      "purpose": "Let keyboard users bypass repeated navigation.",
+      "usage": "Tab to reveal the link. Activate it to reach the Components index. Keep the first skip link early in the page.",
+      "onPhones": "The shortcut stays available for hardware keyboards and switch navigation.",
+      "doAndDont": {
+        "do": [
+          "Place J3SkipLink as the very first child of your app shell before the top bar."
+        ],
+        "dont": [
+          "Don’t hide J3SkipLink with",
+          "display: none",
+          "or",
+          "visibility: hidden",
+          "(keyboard users could never focus it)."
+        ]
+      },
+      "states": [
+        "At rest",
+        "Focused (first Tab)"
+      ],
+      "related": [
+        "j3appbar",
+        "j3workspaceswitcher",
+        "j3sidebarnav"
+      ],
+      "change": null,
+      "id": "j3skiplink",
+      "group": "Navigation > App shell",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-control",
+        "--color-v5-focus",
+        "--color-v5-heading",
+        "--color-v5-message-own",
+        "--color-v5-primary",
+        "--font-weight-bold",
+        "--radius-none",
+        "--v5-motion-quick",
+        "--v5-size-control-height",
+        "--v5-size-hair",
+        "--v5-size-link-icon-gap",
+        "--v5-size-space-10",
+        "--v5-size-space-4",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3skiplink/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3skiplink.md"
+    },
+    {
+      "name": "J3Breadcrumbs",
+      "props": {
+        "items": {
+          "required": true,
+          "type": "readonly J3BreadcrumbItem[]"
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {
+        "item": {
+          "props": [
+            "scope: { item: J3BreadcrumbItem }"
+          ]
+        }
+      },
+      "events": {
+        "select": {
+          "payload": [
+            "item: J3BreadcrumbItem"
+          ]
+        }
+      },
+      "methods": {},
+      "keyboard": "Each level's link is a tab stop, in trail order; plain levels and the current page are not. On a coarse pointer the parent link or button is the one tab stop, and Enter (or Space on a parent button) activates it. The separators are not focusable.",
+      "accessibility": "A navigation landmark named \"Breadcrumb\" holding an ordered list, one list item per level; a page with a second trail names it with its own aria-label, which replaces the default. The last item is the current page: plain text with aria-current=\"page\", never a link. A level with an href the link rule allows is a link, else plain text; select fires with the item when a level is pressed (modified clicks on a link stay native). Items also accept a vue-router to location without importing vue-router: when the app installs $router (globalProperties.$router), a level with to renders an anchor whose href comes from router.resolve(to).href, and a plain unmodified left click prevents the default and calls router.push(to) while modified clicks stay native; href wins when both href and to are given, and without a router an item with href, or with only a safe string to, renders a plain anchor, while an item whose only destination is a location object falls back (plain text on a fine pointer, parent button on a coarse pointer) with a development warning. External http or https links open in a new tab with rel=\"noopener noreferrer\", append an inline aria-hidden 1em arrow spaced by v5.size.link-icon-gap (0.25em) with the underline shortened before the arrow (keeping the stroked SVG in forced colours and preserving the coarse-pointer ::after 24 x 24 px touch reach), and include visually hidden \" (opens in new tab)\" text inside the anchor so custom item slots keep their accessible name. The chevron after every level but the last is a J3Icon, hidden from assistive technology; it ends its level's item, so a wrapped line ends with a chevron, as v1.38's row wraps. The collapsed state for deep paths is held and arrives with J3Menu (C2-12); until then the full trail always renders. An item slot renders every level, including the parent and hidden current page on a coarse pointer. On a coarse pointer v1.38's parent-only look shows only the parent level visually (its link, else a text button at 11.5 px v5.type.font-ui on the trail's 18 px line, v5 muted, no frame, firing select), while the current page stays in the landmark visually hidden with aria-current=\"page\" for assistive technology; either parent control answers across at least 24 x 24 px through a transparent extension (v1.38's touch reach, with no extra reach in a packed trail) and draws the focus ring on keyboard focus. The look is v1.38's final computed cascade, measured in Chromium: one wrapping row, 8 px between items and 4 px between lines, aligned on the text baseline, at 11 px / 18 px (v5.type.font-caption) in the mono face and v5 muted; links in v5 link with no text decoration, underlined instead by v1.38's reading-link strip, one device pixel (--hair, exact calc steps at 1.25, 1.5, 1.75, 2 and 3 dppx per A29/A32) of v5 link at 60 % that goes to full v5 link under a hover-capable pointer and on focus, with the link ring on keyboard focus: 1 px solid v5 focus at a 2 px offset; the current page bold in v5 heading; a 10 px chevron in v5 muted. Measured in v1.38's 359 px States cell (Home, Projects, Theme) the trail is 18 px tall and its chevrons 10 x 10 px. The trail is chrome, so selection is off unless selectable turns it on.",
+      "purpose": "Show the path to the current page and let people return to a parent.",
+      "usage": "Give ancestors an href. Leave the current item without a link and expose it as the current page.",
+      "onPhones": "The parent link replaces the full trail on narrow screens.",
+      "doAndDont": {
+        "do": [
+          "Collapse middle crumbs cleanly on deep paths."
+        ],
+        "dont": [
+          "Don’t turn breadcrumbs into a primary app navigation bar."
+        ]
+      },
+      "states": [
+        "Default trail",
+        "Focused link"
+      ],
+      "related": [
+        "j3tabs",
+        "j3pagination",
+        "j3toolbar"
+      ],
+      "change": null,
+      "id": "j3breadcrumbs",
+      "group": "Navigation > In the page",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-focus",
+        "--color-v5-heading",
+        "--color-v5-link",
+        "--color-v5-muted",
+        "--font-weight-bold",
+        "--font-weight-regular",
+        "--hair",
+        "--radius-none",
+        "--v5-size-control-height",
+        "--v5-size-hair",
+        "--v5-size-link-icon-gap",
+        "--v5-size-space-4",
+        "--v5-size-space-8",
+        "--v5-type-font-caption",
+        "--v5-type-font-ui",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3breadcrumbs/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3breadcrumbs.md"
+    },
+    {
+      "name": "J3SidebarNav",
+      "props": {
+        "items": {
+          "required": false,
+          "type": "J3SidebarNavItem[]"
+        },
+        "groups": {
+          "required": false,
+          "type": "J3SidebarNavGroup[]"
+        },
+        "label": {
+          "required": false,
+          "type": "string",
+          "default": "Pages"
+        },
+        "modelValue": {
+          "required": false,
+          "type": "string | number"
+        },
+        "scrollKey": {
+          "required": false,
+          "type": "string"
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {
+        "item": {
+          "props": [
+            "scope: { item: J3SidebarNavItem }"
+          ]
+        }
+      },
+      "events": {
+        "update:modelValue": {
+          "payload": [
+            "value: string | number"
+          ]
+        },
+        "select": {
+          "payload": [
+            "item: J3SidebarNavItem"
+          ]
+        }
+      },
+      "methods": {},
+      "keyboard": "Tab moves through every visible item and group title in order; there is no roving focus and no arrow-key movement, as in v1.38. Enter or Space on a group title opens or closes the group; Enter follows a link item and Enter or Space chooses a button item. Escape inside an open enabled group closes it and returns focus to its title; a disabled group stays inert and lets Escape bubble to the nearest enabled ancestor. A disabled item or title is skipped.",
+      "accessibility": "A nav landmark named by label (\"Pages\" when unset). The first item matching the current value has aria-current=\"page\". Items with an href are real links (an absolute http or https link opens in a new tab; a refused URL, such as javascript:, makes the item a button). Items also accept a vue-router to location without importing vue-router: when the app installs $router (globalProperties.$router), an item with to renders an anchor whose href comes from router.resolve(to).href, and a plain unmodified left click prevents the default and calls router.push(to) while modified clicks stay native; without a router, a safe string to renders a native anchor while an unsafe string or object location renders a button (object locations warn in development); href wins when both href and to are given. Other items are native buttons. Group titles follow the disclosure-navigation pattern: native buttons with aria-expanded and aria-controls naming their rows, which are hidden while closed. Choosing an item updates v-model (unbound, the nav keeps its own current item; clearing a bound v-model leaves no item current) and then emits select with the original item; a disabled item does nothing, and a link opened with a modifier key stays native and changes nothing. A top-level group starts open and a nested one closed unless its open says otherwise, and the current item's branch opens when its branch changes. The item slot replaces an item's content. The look is v1.38's final computed cascade, measured in Chromium. A flat list (items) is at least 168 px wide and as wide as its widest row, in a 1 px v5 track frame on the v5 canvas with 6 px above and below; rows are 24 px, 12 px text on an 18 px line in v5 text, 26 px from the start and 10 px from the end. The current row is v5 heading 700 on the v5 hover lift, a hovered row takes the same lift in v5 heading 400, and a disabled row fades to v5.state.disabled-opacity with no lift (A31). Under a coarse pointer (phones) the rows sit 4 px apart, as v1.38 places them; no size changes. A list of groups has 8 px above and 16 px below and 4 px under each group, with 28 px rows: a title in v5 rose 700 at 11.5 px (v5.type.font-ui) with an optional 12 px icon in v5 active, a count in v5 subtle at 11 px and a 12 px solid arrow, v5 muted while closed and v5 active turned a quarter while open (a nested title starts with its arrow, always v5 active, 28 px in); items 32 px in (48 px in a nested group) with an optional icon and count; captions in v5 subtle 700 at 10 px upper case with 0.1em tracking. The arrow turns over v5.motion-fast, at once under reduced motion, and mirrors right to left. Hover and press lift any row to v5 hover in v5 heading. The keyboard focus ring is 1 px solid v5 focus, 2 px outside a flat row and 3 px inside a grouped row or title. Only a list of groups scrolls (give the nav or its container a height): through v-j3-scroll, with the j3w1 bar. Memory is by scrollKey only (A8): with one, the scroll position (as J3ScrollArea, snapshotted before unmount or key release) and the open groups (plus the current item in uncontrolled mode, preserving string vs number types) are kept per history entry under that key and restored on Back, Forward and reload; switching to an unused scrollKey starts again from the defaults and the active branch, and scrollKey follows J3ScrollArea's key rules, one mounted holder per key. Browsers without the Navigation API remember scroll and open groups per entry only when the entry is identified by its saved entry token or a route update; the rest is tracked in #452. Without a matching record a new page or deep link brings the current item into view by the smallest scroll. Not yet ported from v1.38: a flat item's count, which v1.38 draws as a badge pill and waits for J3Badge (C3); v1.38's memoryKey and remember props, which scrollKey replaces. Selection follows the provider and defaults to off for chrome.",
+      "purpose": "Navigate a set of destinations with one current item.",
+      "usage": "Use items for a flat list or groups for nested sections. Give groups stable IDs. Links follow href. The model updates before select returns the original item. Use the item slot for custom content. Browsers without the Navigation API remember scroll and open groups per entry only when the entry is identified by its saved entry token or a route update; the rest is tracked in #452.",
+      "onPhones": "Place the same navigation in a drawer with one scroll area. Share a scrollKey across layouts to keep groups and scroll position on close. Escape collapses the nearest group or closes the drawer.",
+      "doAndDont": {
+        "do": [
+          "Keep group labels short and expand the group containing the active route."
+        ],
+        "dont": [
+          "Don’t nest 3+ levels of collapsible accordions in the sidebar."
+        ]
+      },
+      "states": [
+        "Active row",
+        "Hover (#0d0707 lift)",
+        "Disabled (38%)"
+      ],
+      "related": [
+        "j3appbar",
+        "j3workspaceswitcher",
+        "j3skiplink"
+      ],
+      "change": null,
+      "id": "j3sidebarnav",
+      "group": "Navigation > App shell",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-active",
+        "--color-v5-canvas",
+        "--color-v5-focus",
+        "--color-v5-heading",
+        "--color-v5-hover",
+        "--color-v5-muted",
+        "--color-v5-rose",
+        "--color-v5-subtle",
+        "--color-v5-text",
+        "--color-v5-track",
+        "--v5-motion-motion-ease",
+        "--v5-motion-motion-fast",
+        "--v5-size-control-height",
+        "--v5-size-hair",
+        "--v5-size-space-12",
+        "--v5-size-space-16",
+        "--v5-size-space-24",
+        "--v5-size-space-4",
+        "--v5-size-space-6",
+        "--v5-size-space-8",
+        "--v5-state-disabled-opacity",
+        "--v5-type-font-caption",
+        "--v5-type-font-panel",
+        "--v5-type-font-ui",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3sidebarnav/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3sidebarnav.md"
     }
   ]
 }
