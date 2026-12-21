@@ -491,13 +491,15 @@ export const focusRings = {
   ],
   J3DocsLayout: [],
   J3DocsOutline: [
-    { part: "Each section link in the outline", selector: "a.j3-docs-outline-link", ring: { offset: 2 } },
+    { part: "The current section link", selector: 'a.j3-docs-outline-link[href][aria-current="location"]', ring: { offset: 2 } },
+    { part: "Other section links", selector: "a.j3-docs-outline-link[href]:not([aria-current])", ring: { offset: 2 } },
   ],
   J3Pager: [
-    { part: "The Previous and Next destination links", selector: "a.j3-pager-link", ring: { offset: 2 } },
+    { part: "The Previous destination link", selector: "a.j3-pager-prev", ring: { offset: 2 } },
+    { part: "The Next destination link", selector: "a.j3-pager-next", ring: { offset: 2 } },
   ],
   J3ApiTable: [
-    { part: "Its horizontal scroll area viewport, when the table scrolls (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
+    { part: "Its horizontal scroll area viewport, when the table scrolls (tabindex 0)", selector: '.j3-scroll-area-viewport[tabindex="0"]', ring: "J3ScrollArea" },
   ],
   J3DosAndDonts: [],
   J3Callout: [],

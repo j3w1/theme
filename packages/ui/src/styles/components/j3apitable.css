@@ -18,9 +18,9 @@
 
   .j3-api-table {
     display: grid;
-    grid-template-columns: 21% 28% minmax(0, 1fr);
+    grid-template-columns: repeat(2, max-content) minmax(24ch, 1fr);
     min-width: 100%;
-    width: 100%;
+    width: fit-content;
     color: var(--color-v5-text);
     font-family: var(--v5-type-mono);
     font-size: var(--v5-type-font-reading);
@@ -41,9 +41,19 @@
 
   .j3-api-table > .j3-api-table-head {
     position: relative;
-    line-height: var(--v5-type-leading-reading);
-    border-bottom: var(--v5-size-hair) solid var(--color-v5-line);
+    font-size: var(--v5-type-font-caption);
+    line-height: calc(1.230769rem * 0.8125);
     color: var(--color-v5-subtle);
+  }
+
+  .j3-api-table > .j3-api-table-head::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 1px;
+    background: var(--color-v5-structure);
+    pointer-events: none;
+    z-index: 2;
   }
 
   .j3-api-table > .j3-api-table-head > span {
@@ -74,6 +84,8 @@
   }
 
   .j3-api-table > .j3-api-table-row {
+    padding-block: 9px;
+    font-size: var(--v5-type-font-ui);
     background-color: var(--color-v5-canvas);
   }
 
@@ -93,7 +105,7 @@
     padding: 0.1em 0.3em;
     border: 0;
     border-radius: 2px;
-    background-color: var(--color-v5-canvas);
+    background-color: var(--color-v5-inline-tint);
     box-shadow: inset 0 0 0 var(--v5-size-hair) var(--color-v5-inline-frame);
     color: var(--color-v5-bright);
     font-family: var(--v5-type-mono);
@@ -126,6 +138,12 @@
 
   .j3-api-table > .j3-api-table-row > .j3-api-table-note:empty {
     display: block;
+  }
+
+  @media (pointer: coarse) {
+    .j3-api-table > .j3-api-table-row > .j3-api-table-name {
+      background-color: var(--color-v5-canvas);
+    }
   }
 
   @media (max-width: 600px) {

@@ -50,7 +50,7 @@ const calloutAttrs = computed<Record<string, unknown>>(() => ({
     v-bind="calloutAttrs"
   >
     <strong class="j3-callout-title">
-      <J3Icon :name="meta.icon" :size="14" class="j3-callout-glyph" :selectable="scopedSelection" />
+      <J3Icon :name="meta.icon" class="j3-callout-glyph" :selectable="scopedSelection" />
       <span>{{ title || meta.title }}</span>
     </strong>
     <slot>{{ text }}</slot>

@@ -44,7 +44,8 @@ Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never 
 
 ## Focus ring
 
-- The Previous and Next destination links: 1 px solid v5 focus red, 2 px outside its edge.
+- The Previous destination link: 1 px solid v5 focus red, 2 px outside its edge.
+- The Next destination link: 1 px solid v5 focus red, 2 px outside its edge.
 
 ## API
 

@@ -65,9 +65,10 @@ Import from `@j3w1/ui/docs`.
 - `--color-v5-canvas`
 - `--color-v5-header-separator`
 - `--color-v5-inline-frame`
-- `--color-v5-line`
+- `--color-v5-inline-tint`
 - `--color-v5-muted`
 - `--color-v5-rose`
+- `--color-v5-structure`
 - `--color-v5-subtle`
 - `--color-v5-text`
 - `--color-v5-zebra`
@@ -76,8 +77,10 @@ Import from `@j3w1/ui/docs`.
 - `--v5-size-space-4`
 - `--v5-size-space-6`
 - `--v5-size-space-8`
+- `--v5-type-font-caption`
 - `--v5-type-font-inline`
 - `--v5-type-font-reading`
+- `--v5-type-font-ui`
 - `--v5-type-leading-reading`
 - `--v5-type-mono`
 

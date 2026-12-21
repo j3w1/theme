@@ -226,8 +226,10 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3PageActions | The Edit on GitHub link (when editHref is set) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3PageActions | The Open in Playground link (when playground is set) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3DocsLayout | none | no focusable element of its own |
-| J3DocsOutline | Each section link in the outline | 1 px solid v5 focus red, 2 px outside its edge |
-| J3Pager | The Previous and Next destination links | 1 px solid v5 focus red, 2 px outside its edge |
+| J3DocsOutline | The current section link | 1 px solid v5 focus red, 2 px outside its edge |
+| J3DocsOutline | Other section links | 1 px solid v5 focus red, 2 px outside its edge |
+| J3Pager | The Previous destination link | 1 px solid v5 focus red, 2 px outside its edge |
+| J3Pager | The Next destination link | 1 px solid v5 focus red, 2 px outside its edge |
 | J3ApiTable | Its horizontal scroll area viewport, when the table scrolls (tabindex 0) | J3ScrollArea's ring |
 | J3DosAndDonts | none | no focusable element of its own |
 | J3Callout | none | no focusable element of its own |

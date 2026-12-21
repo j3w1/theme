@@ -46,7 +46,8 @@ Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never 
 
 ## Focus ring
 
-- Each section link in the outline: 1 px solid v5 focus red, 2 px outside its edge.
+- The current section link: 1 px solid v5 focus red, 2 px outside its edge.
+- Other section links: 1 px solid v5 focus red, 2 px outside its edge.
 
 ## API
 
@@ -79,6 +80,7 @@ Import from `@j3w1/ui/docs`.
 - `--link-underline-width`
 - `--v5-motion-motion-ease`
 - `--v5-motion-motion-fast`
+- `--v5-size-gutter`
 - `--v5-size-hair`
 - `--v5-size-space-10`
 - `--v5-size-space-12`
