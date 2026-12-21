@@ -12,7 +12,7 @@ import UI, {
   J3Provider,
   J3QuickActions,
 } from "../src/index";
-import { resetPrivacyMode } from "../src/primitives/money";
+import { J3_PRIVACY_KEY, resetPrivacyMode } from "../src/primitives/money";
 import { readUiStyles } from "./helpers/styles";
 
 beforeEach(() => {
@@ -533,5 +533,92 @@ describe("C3-14 stylesheet rules", () => {
     expect(css).toContain(".j3-quick-actions");
     const literals = css.match(/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/gi) ?? [];
     expect(literals).toEqual([]);
+  });
+});
+
+describe("C3-14 review regressions", () => {
+  it("toggles the scoped privacy ref for both amounts without changing session privacy", async () => {
+    const privacy = ref(false);
+    const hero = mount(J3BalanceHero, {
+      props: { amount: 31, approxAmount: 15, approxCurrency: "PEN" },
+      global: { provide: { [J3_PRIVACY_KEY as symbol]: privacy } },
+    });
+    await hero.get(".j3-balance-hero-eye").trigger("click");
+    expect(privacy.value).toBe(true);
+    expect(hero.findAll(".j3-money--masked")).toHaveLength(2);
+    expect(hero.emitted("privacy")).toEqual([[true]]);
+    expect(sessionStorage.getItem("j3-privacy")).toBeNull();
+    hero.unmount();
+  });
+
+  it("uses the only allowed currency initially and after narrowing", async () => {
+    const field = mount(J3AmountField, { props: { currencies: ["PEN"], max: 1, modelValue: 2 } });
+    expect(field.get(".j3-amount-field-cur-fixed").text()).toContain("PEN");
+    expect(field.get('[role="alert"]').text()).toContain("PEN");
+    await field.setProps({ currencies: ["CNY"] });
+    expect(field.emitted("update:currency")?.at(-1)).toEqual(["CNY"]);
+    field.unmount();
+  });
+
+  it("honours parent resets during focus and never writes a stale amount on blur", async () => {
+    const field = mount(J3AmountField, { props: { modelValue: 100 } });
+    const input = field.get("input");
+    await input.trigger("focus");
+    await field.setProps({ modelValue: 0 });
+    expect(input.element.value).toBe("");
+    await input.trigger("blur");
+    await field.setProps({ readonly: true, modelValue: 2.005 });
+    await input.trigger("focus");
+    await input.trigger("blur");
+    expect(field.emitted("update:modelValue")).toBeUndefined();
+    field.unmount();
+  });
+
+  it("rejects a duplicate decimal while preserving the original caret", async () => {
+    const field = mount(J3AmountField, { props: { modelValue: 12.34 } });
+    const input = field.get("input");
+    input.element.setSelectionRange(1, 1);
+    await input.trigger("beforeinput", { inputType: "insertText", data: "." });
+    input.element.value = "1.2.34";
+    await input.trigger("input");
+    expect(input.element.value).toBe("12.34");
+    expect(input.element.selectionStart).toBe(1);
+    expect(field.emitted("update:modelValue")).toBeUndefined();
+    field.unmount();
+  });
+
+  it("rounds pasted decimal ties from the original digits", async () => {
+    const field = mount(J3AmountField);
+    await field.get("input").trigger("paste", { clipboardData: { getData: () => "$1.005" } });
+    expect(field.emitted("update:modelValue")?.at(-1)).toEqual([1.01]);
+    field.unmount();
+  });
+
+  it("offers whole cents without letting Max exceed its bound", async () => {
+    const field = mount(J3AmountField, { props: { max: 10.006, quickAmounts: [1.005] } });
+    await field.get(".j3-amount-field-max").trigger("click");
+    expect(field.emitted("update:modelValue")?.at(-1)).toEqual([10]);
+    expect(field.get("input").element.value).toBe("10.00");
+    await field.get(".j3-amount-field-chip").trigger("click");
+    expect(field.emitted("update:modelValue")?.at(-1)).toEqual([1.01]);
+    field.unmount();
+  });
+
+  it("shows a Highlight border on amount focus in forced colors", () => {
+    const css = readUiStyles().split("@media (forced-colors: active)").slice(1);
+    expect(css.some(block => /\.j3-amount-field-box[^{}]*\{[^}]*border-color: Highlight/.test(block.split("\n  }")[0]))).toBe(true);
+  });
+
+  it("avoids double-fading the disabled amount controls", () => {
+    const css = readUiStyles();
+    for (const selector of [".j3-select-trigger", ".j3-button"]) {
+      expect(css.split(".j3-amount-field--disabled").slice(1).some(rule =>
+        rule.split("{")[0].includes(selector) && /opacity: 1;/.test(rule.split("}")[0]))).toBe(true);
+    }
+  });
+
+  it("reserves bottom inset for sticky actions on wide coarse pointers", () => {
+    const css = readUiStyles().split("@media (pointer: coarse)").slice(1);
+    expect(css.some(block => /\.j3-quick-actions--sticky-mobile\s*\{[^}]*padding-bottom: [^;]*env\(safe-area-inset-bottom/.test(block.split("\n  }")[0]))).toBe(true);
   });
 });

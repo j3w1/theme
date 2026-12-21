@@ -127,6 +127,14 @@ test("J3AmountField renders all four inventory states, groups live digits, clean
   await expect(input).toHaveValue("45,678.9");
   expect(await page.evaluate(() => window.getEditableAmount())).toBe(45678.9);
 
+  await input.evaluate(el => {
+    const data = new DataTransfer();
+    data.setData("text/plain", "$1.005");
+    el.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }));
+  });
+  await expect(input).toHaveValue("1.01");
+  expect(await page.evaluate(() => window.getEditableAmount())).toBe(1.01);
+
   // Clicking a quick chip sets the value and activates aria-pressed styling.
   const chip10k = editRoot.locator("button.j3-amount-field-chip").nth(1);
   await chip10k.click();
@@ -157,6 +165,7 @@ test("J3AmountField renders all four inventory states, groups live digits, clean
   const disabledRoot = root.locator('#af-disabled-wrap > [data-j3-cmp="J3AmountField"]');
   await expect(disabledRoot).toHaveCSS("opacity", "0.38");
   await expect(disabledRoot.locator("input.j3-amount-field-input")).toBeDisabled();
+  await expect(disabledRoot.locator(".j3-select-trigger")).toHaveCSS("opacity", "1");
 
   // Loading state.
   const loadingRoot = root.locator('#af-loading-wrap > [data-j3-cmp="J3AmountField"]');
@@ -195,6 +204,9 @@ test("J3QuickActions renders circular icons, emits select via click and keyboard
   await btns.nth(2).focus();
   await page.keyboard.press("Enter");
   expect(await page.evaluate(() => window.getQuickLog())).toEqual(["add", "convert"]);
+
+  await page.keyboard.press("Space");
+  expect(await page.evaluate(() => window.getQuickLog())).toEqual(["add", "convert", "convert"]);
 
   // Disabled row blocks clicks and has 0.38 opacity on buttons.
   const disabledQa = root.locator("#qa-disabled");

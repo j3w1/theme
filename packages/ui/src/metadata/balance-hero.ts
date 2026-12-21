@@ -36,7 +36,7 @@ export interface J3BalanceHeroProps {
 export interface J3BalanceHeroEvents {
   /** Emitted when the user activates Retry in the error state. */
   retry: [];
-  /** Emitted when the privacy eye toggles, with the new session masking state. */
+  /** Emitted when the privacy eye toggles, with the new scoped or session masking state. */
   privacy: [masked: boolean];
 }
 
@@ -94,7 +94,7 @@ export interface J3AmountFieldProps {
   modelValue?: number;
   /** Selected ISO 4217 currency code, for v-model:currency. */
   currency?: string;
-  /** Currency codes available in the selector; a single-entry list shows a fixed currency coin instead. */
+  /** Currency codes available in the selector; an unavailable selection falls back to the first code and emits update:currency. A single code shows a fixed coin. */
   currencies?: readonly string[];
   /** Visible label above the amount box (omitted when nested inside a J3Field). */
   label?: string;
@@ -102,7 +102,7 @@ export interface J3AmountFieldProps {
   hint?: string;
   /** Explicit validation error message; takes precedence over the built-in max-limit message. */
   error?: string;
-  /** Optional upper limit in major currency units; adds a Max shortcut button and over-limit validation. */
+  /** Optional upper limit in major currency units; rounded down to whole cents for the Max shortcut and limit alert. */
   max?: number;
   /** Optional preset amounts in major currency units rendered as secondary quick-pick buttons. */
   quickAmounts?: readonly number[];
@@ -175,8 +175,12 @@ export function parseCleanAmount(str: string): number {
     .replace(/[^\d.,-]/g, "")
     .replaceAll(",", "")
     .replace(/(\..*)\./g, "$1");
-  const n = Number.parseFloat(cleaned);
-  return Number.isFinite(n) ? Math.max(0, Math.round(n * 100) / 100) : 0;
+  const match = /^(\d*)(?:\.(\d*))?/.exec(cleaned);
+  const whole = match?.[1] || "0";
+  const fraction = match?.[2] ?? "";
+  // Round from decimal digits before any binary floating-point conversion.
+  const cents = Number(whole + fraction.padEnd(2, "0").slice(0, 2)) + ((fraction[2] ?? "0") >= "5" ? 1 : 0);
+  return Number.isFinite(cents) ? cents / 100 : 0;
 }
 
 export type J3QuickActionTone = "in" | "out" | "neutral" | "warn";

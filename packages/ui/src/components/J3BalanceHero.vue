@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, inject, isReadonly, type Ref } from "vue";
 import { useSelectable } from "../config";
 import {
   balanceHeroDefaults,
@@ -7,7 +7,7 @@ import {
   type J3BalanceHeroProps,
   type J3BalanceHeroSlots,
 } from "../metadata/balance-hero";
-import { usePrivacyMode } from "../primitives/money";
+import { J3_PRIVACY_KEY, usePrivacyMode } from "../primitives/money";
 import J3Button from "./J3Button.vue";
 import J3ErrorState from "./J3ErrorState.vue";
 import J3Money from "./J3Money.vue";
@@ -20,7 +20,9 @@ const props = withDefaults(defineProps<J3BalanceHeroProps>(), balanceHeroDefault
 const emit = defineEmits<J3BalanceHeroEvents>();
 const slots = defineSlots<J3BalanceHeroSlots>();
 const selectable = useSelectable("content", () => props.selectable);
-const { masked, toggle } = usePrivacyMode();
+const scope = inject(J3_PRIVACY_KEY, null) ?? inject<Ref<boolean> | null>("j3-privacy", null);
+const session = usePrivacyMode();
+const masked = scope ?? session.masked;
 
 const hasApprox = computed(
   () => typeof props.approxAmount === "number" && Number.isFinite(props.approxAmount) && Boolean(props.approxCurrency),
@@ -31,7 +33,8 @@ const freshnessText = computed(() => {
 });
 
 function onTogglePrivacy(): void {
-  toggle();
+  if (scope) scope.value = !scope.value;
+  else session.toggle();
   emit("privacy", masked.value);
 }
 </script>
@@ -93,6 +96,7 @@ function onTogglePrivacy(): void {
           class="j3-balance-hero-eye"
           :icon="masked ? 'eye-off' : 'eye'"
           :aria-label="masked ? 'Show amounts' : 'Hide amounts'"
+          :disabled="isReadonly(scope)"
           :aria-pressed="String(masked)"
           :selectable="selectable"
           @click="onTogglePrivacy"

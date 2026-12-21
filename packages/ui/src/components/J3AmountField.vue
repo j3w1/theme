@@ -36,21 +36,33 @@ const curModel = useModel(props, "currency");
 const safeModelValue = computed(() =>
   typeof amountModel.value === "number" && Number.isFinite(amountModel.value) ? Math.max(0, amountModel.value) : 0,
 );
-const normalizedCurrency = computed(() => String(curModel.value || "USD").toUpperCase());
+const requestedCurrency = computed(() => String(curModel.value || "USD").toUpperCase());
 const currencyList = computed(() => {
   const source = props.currencies ?? DEFAULT_AMOUNT_CURRENCIES;
   const list = source.map(code => String(code || "").toUpperCase()).filter(Boolean);
-  return list.length ? list : [normalizedCurrency.value];
+  return list.length ? list : [requestedCurrency.value];
 });
-const quickList = computed(() =>
-  (props.quickAmounts ?? []).filter((v): v is number => typeof v === "number" && Number.isFinite(v) && v >= 0),
-);
+const normalizedCurrency = computed(() => currencyList.value.includes(requestedCurrency.value)
+  ? requestedCurrency.value : currencyList.value[0]!);
+watch([requestedCurrency, normalizedCurrency], ([requested, allowed]) => {
+  if (requested !== allowed) curModel.value = allowed;
+}, { immediate: true });
 
 const formatGrouped = (num: number): string => numberText(num, 2);
+const roundAmount = (num: number) => Number(formatGrouped(num).replaceAll(",", ""));
+const quickList = computed(() =>
+  (props.quickAmounts ?? []).filter((v): v is number => typeof v === "number" && Number.isFinite(v) && v >= 0).map(roundAmount),
+);
+
 const hasMax = computed(() => typeof props.max === "number" && Number.isFinite(props.max) && props.max >= 0);
-const overMax = computed(() => hasMax.value && safeModelValue.value > props.max!);
+// Truncate positive limits to whole cents without multiplying binary fractions.
+const limit = computed(() => {
+  if (!hasMax.value || props.max! < 0.01) return 0;
+  return Number(String(props.max!).replace(/(\.\d{2})\d+$/, "$1"));
+});
+const overMax = computed(() => hasMax.value && roundAmount(safeModelValue.value) > limit.value);
 const errText = computed(() =>
-  props.error || (overMax.value ? `Exceeds limit of ${formatGrouped(props.max!)} ${normalizedCurrency.value}` : ""),
+  props.error || (overMax.value ? `Exceeds limit of ${formatGrouped(limit.value)} ${normalizedCurrency.value}` : ""),
 );
 
 const wiring = useFieldControl(
@@ -79,32 +91,40 @@ const rawText = ref("");
 watch(
   safeModelValue,
   next => {
-    if (!focused.value) rawText.value = next ? formatGrouped(next) : "";
+    if (focused.value && parseCleanAmount(rawText.value) === next) return;
+    rawText.value = next ? formatGrouped(next) : "";
   },
   { immediate: true },
 );
 
 let before: string | undefined;
 let eraseBack = false;
+let selection: [number, number] = [0, 0];
 
 function onBeforeinput(event: InputEvent): void {
   const target = event.target as HTMLInputElement;
   before = target.value;
+  selection = [target.selectionStart ?? 0, target.selectionEnd ?? 0];
   eraseBack = event.inputType === "deleteContentBackward" && target.selectionStart === target.selectionEnd;
 }
 
 function onInput(event: Event): void {
   const target = event.target as HTMLInputElement;
-  if (locked.value) {
-    target.value = rawText.value;
-    return;
-  }
-  if (/[^\d.,]|\..*\./.test(target.value)) {
-    target.value = target.value.replace(/[^\d.,]/g, "").replace(/(\..*)\./g, "$1");
-  }
-  rawText.value = groupDraft(target, before, eraseBack, 2);
+  const previous = before;
+  const backspace = eraseBack;
   before = undefined;
   eraseBack = false;
+  if (locked.value || /\..*\./.test(target.value)) {
+    target.value = rawText.value;
+    if (previous !== undefined) target.setSelectionRange(...selection);
+    return;
+  }
+  if (/[^\d.,]/.test(target.value)) {
+    const pos = target.value.slice(0, target.selectionStart ?? 0).replace(/[^\d.,]/g, "").length;
+    target.value = target.value.replace(/[^\d.,]/g, "");
+    target.setSelectionRange(pos, pos);
+  }
+  rawText.value = groupDraft(target, previous, backspace, 2);
   amountModel.value = parseCleanAmount(rawText.value);
 }
 
@@ -129,10 +149,8 @@ function onFocus(): void {
 
 function onBlur(): void {
   focused.value = false;
-  const parsed = parseCleanAmount(rawText.value);
-  rawText.value = parsed ? formatGrouped(parsed) : "";
+  rawText.value = safeModelValue.value ? formatGrouped(safeModelValue.value) : "";
   if (input.value) input.value.value = rawText.value;
-  amountModel.value = parsed;
 }
 
 function onPickAmount(val: number): void {
@@ -189,9 +207,9 @@ defineExpose<J3AmountFieldMethods>({
         class="j3-amount-field-max"
         :disabled="locked"
         :selectable="selectable"
-        @click="onPickAmount(max!)"
+        @click="onPickAmount(limit)"
       >
-        Max {{ formatGrouped(max!) }}
+        Max {{ formatGrouped(limit) }}
       </J3Button>
     </div>
     <div :class="['j3-amount-field-box', { 'j3-amount-field-box--focused': focused }]">
@@ -235,8 +253,8 @@ defineExpose<J3AmountFieldMethods>({
     </div>
     <div v-if="quickList.length" class="j3-amount-field-quick">
       <J3Button
-        v-for="val in quickList"
-        :key="val"
+        v-for="(val, index) in quickList"
+        :key="index"
         type="button"
         variant="secondary"
         class="j3-amount-field-chip"

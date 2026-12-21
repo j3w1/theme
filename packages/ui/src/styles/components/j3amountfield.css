@@ -16,6 +16,11 @@
     opacity: var(--v5-state-disabled-opacity);
   }
 
+  /* The disabled root already fades the whole field. */
+  .j3-amount-field--disabled :is(.j3-select .j3-select-trigger, .j3-button):disabled {
+    opacity: 1;
+  }
+
   .j3-amount-field > .j3-amount-field-top {
     display: flex;
     flex-wrap: wrap;
@@ -171,5 +176,8 @@
     color: var(--color-v5-subtle);
     font-size: var(--v5-type-font-caption);
     line-height: calc(1.153846rem * 0.8125);
+  }
+  @media (forced-colors: active) {
+    .j3-amount-field > .j3-amount-field-box:has(> .j3-amount-field-input:focus) { border-color: Highlight; }
   }
 }

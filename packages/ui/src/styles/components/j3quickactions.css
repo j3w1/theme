@@ -38,6 +38,7 @@
       position: sticky;
       bottom: 0;
       z-index: 4;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
       scroll-margin-bottom: calc(var(--v5-size-space-12) + env(safe-area-inset-bottom, 0px));
     }
   }
