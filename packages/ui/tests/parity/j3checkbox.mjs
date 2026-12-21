@@ -5,17 +5,13 @@
 // hover and press are driven by real input on the usage specimen (an unchecked "Wrap long lines", whose card sets no
 // value on it), and the card's own specimens are compared at rest. The parts are the root, the row's button and the
 // box; v1.38 draws the label as the button's own text, so the button carries its values.
-// What the v5 tool cannot express yet (issue #219, Dec 19): the per-state props below (checked, the error) and the
-// States card's width (kit.width) and the focus drive's target part come with P5 #214. Until then Checked, Disabled on
-// and Invalid render unchecked or valid on the kit side and differ, and Focus cannot reach :focus-visible on the root;
-// Rest, Hover, Pressed and Disabled off are expressible now. In the States card v1.38's root inherits the docs prose
-// line height (18.4 px) where its own context gives 18 px, as the kit sets; reported, not allow-listed. The invalid
-// halo is the same colour on both sides, but the kit mixes v5 active with transparent, which Chromium serialises as
-// color(srgb 0.898039 0.223529 0.207843 / 0.25) where v1.38's literal reads rgba(229, 57, 53, 0.25); reported, not
-// allow-listed. No difference is allow-listed.
+// P5 (#214) supplies the per-state props (checked, the error), the States card's width (kit.width) and the focus
+// drive's target part. The consumer id lands on the row's button (#227), so the kit root is the J3Checkbox that holds
+// it. In the States card v1.38's root inherits the docs prose line height (18.4 px) where its own context gives 18 px,
+// as the kit sets, and the invalid halo is the same colour serialised two ways: both wait on an Analyst ruling.
 const usage = n => `#example .check-measure:nth-child(${n}) > .j3-check`;
 const unit = n => `#states .state-unit:nth-child(${n}) > .state-render > .j3-check`;
-const kit = "#parity-checkbox";
+const kit = '[data-j3-cmp="J3Checkbox"]:has(> #parity-checkbox)';
 
 export default {
   id: "j3checkbox",
