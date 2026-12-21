@@ -1194,6 +1194,189 @@ it("J3ColorField: native form submission and constraint validation work for norm
   expect(detachedColour.value).toBe("#82d9a0");
 });
 
+it("J3ColorField: syncs optional cleared validity immediately, settles cancelled-then-accepted reset on first nextTick, and respects form='' (#480)", async () => {
+  // 1a. Optional named field cleared via input event blocks immediate synchronous requestSubmit()
+  const optSubmits: string[] = [];
+  const OptClearHost = defineComponent(() => () =>
+    h(
+      "form",
+      {
+        onSubmit: (ev: Event) => {
+          ev.preventDefault();
+          optSubmits.push(String(new FormData(ev.currentTarget as HTMLFormElement).get("opt") ?? ""));
+        },
+      },
+      [
+        h(J3ColorField, {
+          label: "Optional",
+          name: "opt",
+          modelValue: "#f73f35",
+        }),
+      ],
+    ),
+  );
+  const optWrapper = mount(OptClearHost, { attachTo: document.body });
+  const optForm = optWrapper.get("form").element as HTMLFormElement;
+  const optInput = optWrapper.get(".j3-text-field-input").element as HTMLInputElement;
+  optInput.value = "";
+  optInput.dispatchEvent(new Event("input", { bubbles: true }));
+  expect(optInput.required).toBe(true);
+  expect(optInput.checkValidity()).toBe(false);
+  optForm.requestSubmit();
+  expect(optSubmits).toEqual([]);
+  optWrapper.unmount();
+
+  // 1b. Unset uncontrolled optional field filled -> cleared -> form.reset() -> immediate synchronous requestSubmit() submits empty
+  const unsetOptSubmits: string[] = [];
+  const UnsetOptHost = defineComponent(() => () =>
+    h(
+      "form",
+      {
+        onSubmit: (ev: Event) => {
+          ev.preventDefault();
+          unsetOptSubmits.push(String(new FormData(ev.currentTarget as HTMLFormElement).get("unsetopt") ?? ""));
+        },
+      },
+      [
+        h(J3ColorField, {
+          label: "Unset optional",
+          name: "unsetopt",
+        }),
+      ],
+    ),
+  );
+  const unsetOptWrapper = mount(UnsetOptHost, { attachTo: document.body });
+  const unsetOptForm = unsetOptWrapper.get("form").element as HTMLFormElement;
+  const unsetOptInput = unsetOptWrapper.get(".j3-text-field-input");
+  await unsetOptInput.setValue("#f73f35");
+  await nextTick();
+  await unsetOptInput.setValue("");
+  await nextTick();
+  expect((unsetOptInput.element as HTMLInputElement).required).toBe(true);
+  // Cancelled reset keeps required=true and still blocks stale hidden submit synchronously
+  const cancelOnce = (ev: Event) => ev.preventDefault();
+  unsetOptForm.addEventListener("reset", cancelOnce);
+  unsetOptForm.reset();
+  unsetOptForm.removeEventListener("reset", cancelOnce);
+  expect((unsetOptInput.element as HTMLInputElement).required).toBe(true);
+  unsetOptForm.requestSubmit();
+  expect(unsetOptSubmits).toEqual([]);
+  // Accepted reset immediately allows synchronous requestSubmit() with empty serialized value
+  unsetOptForm.reset();
+  unsetOptForm.requestSubmit();
+  expect(unsetOptSubmits).toEqual([""]);
+  await nextTick();
+  expect((unsetOptInput.element as HTMLInputElement).required).toBe(false);
+  unsetOptWrapper.unmount();
+
+  // 2. Back-to-back cancelled-then-accepted reset updates controlled model and FormData on first nextTick()
+  const seqColour = ref<string | undefined>("#f73f35");
+  const SeqReverseHost = defineComponent(() => () =>
+    h("form", null, [
+      h(J3ColorField, {
+        label: "Reverse sequential reset",
+        name: "seqrev",
+        modelValue: seqColour.value,
+        "onUpdate:modelValue": (next: string | undefined) => {
+          seqColour.value = next;
+        },
+      }),
+    ]),
+  );
+  const seqRevWrapper = mount(SeqReverseHost, { attachTo: document.body });
+  const seqRevForm = seqRevWrapper.get("form").element as HTMLFormElement;
+  await seqRevWrapper.get(".j3-text-field-input").setValue("#82d9a0");
+  await nextTick();
+  expect(seqColour.value).toBe("#82d9a0");
+  let revCount = 0;
+  const onRevReset = (ev: Event) => {
+    revCount += 1;
+    if (revCount === 1) ev.preventDefault();
+  };
+  seqRevForm.addEventListener("reset", onRevReset);
+  seqRevForm.reset();
+  seqRevForm.reset();
+  await nextTick();
+  seqRevForm.removeEventListener("reset", onRevReset);
+  expect(seqColour.value).toBe("#f73f35");
+  expect(new FormData(seqRevForm).get("seqrev")).toBe("#f73f35");
+  seqRevWrapper.unmount();
+
+  // 3. Empty form="" forwards form="" consistently to visible, hidden, and swatches validity inputs and ignores ancestor reset
+  const emptyFormColour = ref<string | undefined>("#f73f35");
+  const EmptyFormHost = defineComponent(() => () =>
+    h("form", null, [
+      h(J3ColorField, {
+        label: "Detached form",
+        name: "detached",
+        form: "",
+        modelValue: emptyFormColour.value,
+        "onUpdate:modelValue": (next: string | undefined) => {
+          emptyFormColour.value = next;
+        },
+      }),
+      h(J3ColorField, {
+        label: "Detached swatches",
+        name: "detachedsw",
+        form: "",
+        swatchesOnly: true,
+        required: true,
+      }),
+    ]),
+  );
+  const emptyFormWrapper = mount(EmptyFormHost, { attachTo: document.body });
+  const ancestorForm = emptyFormWrapper.get("form").element as HTMLFormElement;
+  const hiddenInputs = emptyFormWrapper.findAll('input[type="hidden"]');
+  const visibleInput = emptyFormWrapper.get(".j3-text-field-input").element as HTMLInputElement;
+  const swValidityInput = emptyFormWrapper.get(".j3-color-field-validity").element as HTMLInputElement;
+  expect(visibleInput.getAttribute("form")).toBe("");
+  expect((hiddenInputs[0].element as HTMLInputElement).getAttribute("form")).toBe("");
+  expect((hiddenInputs[1].element as HTMLInputElement).getAttribute("form")).toBe("");
+  expect(swValidityInput.getAttribute("form")).toBe("");
+  emptyFormColour.value = "#82d9a0";
+  await nextTick();
+  ancestorForm.reset();
+  await nextTick();
+  expect(emptyFormColour.value).toBe("#82d9a0");
+  emptyFormWrapper.unmount();
+
+  // 4. Detached form reset still clears uncontrolled state before reattach
+  const detachColourSubmits: string[] = [];
+  const DetachColorHost = defineComponent(() => () =>
+    h(
+      "form",
+      {
+        onSubmit: (ev: Event) => {
+          ev.preventDefault();
+          detachColourSubmits.push(String(new FormData(ev.currentTarget as HTMLFormElement).get("det") ?? ""));
+        },
+      },
+      [
+        h(J3ColorField, {
+          label: "Detachable",
+          name: "det",
+          modelValue: "#f73f35",
+        }),
+      ],
+    ),
+  );
+  const detachColorWrapper = mount(DetachColorHost, { attachTo: document.body });
+  const detachColorForm = detachColorWrapper.get("form").element as HTMLFormElement;
+  const detachColorInput = detachColorWrapper.get(".j3-text-field-input");
+  await detachColorInput.setValue("#123");
+  await nextTick();
+  expect((detachColorInput.element as HTMLInputElement).checkValidity()).toBe(false);
+  const detachParent = detachColorForm.parentNode!;
+  detachColorForm.remove();
+  detachColorForm.reset();
+  await nextTick();
+  detachParent.appendChild(detachColorForm);
+  expect((detachColorInput.element as HTMLInputElement).checkValidity()).toBe(true);
+  detachColorForm.requestSubmit();
+  expect(detachColourSubmits).toEqual(["#f73f35"]);
+  detachColorWrapper.unmount();
+});
+
 it("J3ColorField: exact RGBA swatch matching distinguishes alpha variants and preserves caller radiogroup label", async () => {
   const colour = ref<string | undefined>("#f73f35");
   const Host = defineComponent(() => () =>
