@@ -150,6 +150,12 @@ export const focusRings = {
   J3InlineEdit: [
     { part: "The read-mode edit trigger", selector: "button.j3-inline-edit-trigger", ring: "J3Button" },
   ],
+  // v1.38 html:1447 (.j3-date .field .input-box:has(>input:focus)), :1355/:1697 (.j3-date .input-box .j3-date-end:focus-visible, -1px).
+  J3DatePicker: [
+    { part: "The date input", selector: ".j3-text-field-input", ring: { frame: ".j3-text-field-box" } },
+    { part: "The clear ×, while a date is chosen", selector: ".j3-text-field-clear", ring: { offset: -1 } },
+    { part: "The calendar trigger button", selector: "button.j3-date-picker-trigger", ring: { offset: -1 } },
+  ],
   // C2 components (C2 coordinator).
   J3Text: [],
   J3RelativeTime: [
