@@ -53,6 +53,7 @@ import { J3Ledger, J3Reconcile } from "../../src/index";
 import { J3PlatformMark } from "../../src/index";
 import { J3BarcodeLabel } from "../../src/index";
 import { J3DocumentCard, J3DocumentGallery } from "../../src/index";
+import { J3FileBrowser } from "../../src/index";
 // C6 components: one import statement each (C5/C6 coordinator).
 import { J3Code, J3CodeEditor, J3Diagnostics, J3DiffView, J3EditorSearch, J3JsonViewer, J3LogViewer, J3Terminal } from "../../src/index";
 import { J3DocsSearch, J3ExampleFrame, J3PageActions, J3VersionSwitch } from "../../src/docs";
@@ -408,6 +409,13 @@ createApp(() => [
       redacted: false,
     }],
   })),
+  box("J3FileBrowser", h(J3FileBrowser, {
+    stack: false,
+    places: ["Downloads"],
+    items: [{ id: "tokens.css", label: "tokens.css" }, { id: "styles.css", label: "styles.css" }],
+    modelValue: "tokens.css",
+    footer: "2 items · 1 selected",
+  }, { detail: () => "tokens.css · 18 KB" })),
   // C6 components (C5/C6 coordinator).
   box("J3Code", [
     h(J3Code, {
