@@ -54,10 +54,6 @@
     justify-content: flex-start;
   }
 
-  .j3-toast--busy > .j3-loading-indicator {
-    flex: none;
-  }
-
   .j3-toast--busy > .j3-loading-indicator > .j3-loading-indicator-ring {
     width: 12px;
     height: 12px;
