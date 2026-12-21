@@ -166,23 +166,105 @@ export function domainRatio(value: number, low: number, high: number): number {
   return Number.isFinite(r) ? r : 0;
 }
 
-/** Formats a tick in original source units without overflowing IEEE-754 when coordinates are internally scaled. */
-export function formatScaledTick(v: number, scale = 1, digits?: number): string {
-  if (scale === 1) return numberText(v, digits);
+const COMPACT_UNITS: readonly [number, string][] = [
+  [1e12, "T"],
+  [1e9, "B"],
+  [1e6, "M"],
+  [1e3, "K"],
+];
+
+function formatSciTick(v: number, scale: number, maxChars: number): string {
   if (!Number.isFinite(v) || !Number.isFinite(scale) || scale <= 0) return "—";
   if (v === 0) return "0";
   const sign = v < 0 ? "−" : "";
   const log10Val = Math.log10(Math.abs(v)) + Math.log10(scale);
   if (!Number.isFinite(log10Val)) return "—";
-  let exp = Math.floor(log10Val);
-  let rounded = Number(Math.pow(10, log10Val - exp).toFixed(2));
-  if (rounded >= 10) {
-    rounded /= 10;
-    exp += 1;
+  for (const [dec, plusSign] of [
+    [2, true],
+    [1, true],
+    [0, true],
+    [1, false],
+    [0, false],
+  ] as const) {
+    let exp = Math.floor(log10Val);
+    let rounded = Number(Math.pow(10, log10Val - exp).toFixed(dec));
+    if (rounded >= 10) {
+      rounded /= 10;
+      exp += 1;
+    }
+    const mantissa = dec > 0 ? rounded.toFixed(dec).replace(/\.?0+$/, "") : String(Math.round(rounded));
+    const expStr = exp >= 0 ? (plusSign ? `+${exp}` : `${exp}`) : String(exp);
+    const out = `${sign}${mantissa}e${expStr}`;
+    if (out.length <= maxChars || (dec === 0 && !plusSign)) return out;
   }
-  const mantissa = rounded.toFixed(2).replace(/\.?0+$/, "");
-  const expSign = exp >= 0 ? "+" : "";
-  return `${sign}${mantissa}e${expSign}${exp}`;
+  return "—";
+}
+
+/** Formats a tick in original source units, compacting huge/tiny or overly wide values to fit maxChars. */
+export function formatScaledTick(v: number, scale = 1, digits?: number, maxChars = Infinity): string {
+  if (!Number.isFinite(v) || !Number.isFinite(scale) || scale <= 0) return "—";
+  if (v === 0) return "0";
+  const limit = Number.isFinite(maxChars) ? Math.max(1, Math.floor(maxChars)) : Infinity;
+  if (scale !== 1) return formatSciTick(v, scale, limit);
+  const abs = Math.abs(v);
+  if (abs >= 1e15 || abs < 1e-6) {
+    return formatSciTick(v, 1, limit);
+  }
+  const full = numberText(v, digits);
+  if (full.length <= limit) return full;
+  const sign = v < 0 ? "−" : "";
+  if (abs >= 1e3) {
+    for (let i = 0; i < COMPACT_UNITS.length; i++) {
+      const [div, suffix] = COMPACT_UNITS[i]!;
+      if (abs >= div) {
+        const scaled = abs / div;
+        for (const dec of [1, 0] as const) {
+          const r = Number(scaled.toFixed(dec));
+          if (r >= 1000 && i > 0) {
+            const [nextDiv, nextSuffix] = COMPACT_UNITS[i - 1]!;
+            const nextBody =
+              dec > 0
+                ? Number((abs / nextDiv).toFixed(dec))
+                    .toFixed(dec)
+                    .replace(/\.?0+$/, "")
+                : String(Math.round(abs / nextDiv));
+            const nextCand = `${sign}${nextBody}${nextSuffix}`;
+            if (nextCand.length <= limit) return nextCand;
+          }
+          const body = dec > 0 ? r.toFixed(dec).replace(/\.?0+$/, "") : String(Math.round(r));
+          const cand = `${sign}${body}${suffix}`;
+          if (cand.length <= limit) return cand;
+        }
+        break;
+      }
+    }
+  }
+  if (abs >= 1) {
+    if (digits !== undefined && digits > 0) {
+      for (let d = digits - 1; d >= 0; d--) {
+        const cand = numberText(v, d);
+        if (cand.length <= limit) return cand;
+      }
+    } else if (!Number.isInteger(v)) {
+      for (const d of [2, 1, 0] as const) {
+        const cand = numberText(v, d);
+        if (cand.length <= limit) return cand;
+      }
+    }
+  }
+  return formatSciTick(v, 1, limit);
+}
+
+/** Truncates visible SVG category/axis labels with an ellipsis to stay within maxChars. */
+export function truncateAxisLabel(raw: string, maxChars: number): string {
+  const str = String(raw ?? "");
+  const limit = Math.floor(maxChars);
+  if (limit <= 0) return "";
+  if (str.length <= limit) return str;
+  const chars = Array.from(str);
+  if (chars.length <= limit) return str;
+  if (limit === 1) return "…";
+  return `${chars.slice(0, limit - 1).join("").trimEnd()}…`;
 }
 
 /** Overflow-safe linear interpolation between finite low and high for t in [0, 1]. */
@@ -546,7 +628,7 @@ export function useDrag(): DragController {
   }
 
   function start(e: PointerEvent, { move, commit, restore, finish }: DragCallbacks): boolean {
-    if (e.button !== 0 || active.has(e.pointerId)) return false;
+    if (e.button !== 0 || active.size > 0) return false;
     const node = e.currentTarget as Element | null;
     if (!node) return false;
     const id = e.pointerId;
@@ -900,7 +982,10 @@ export function computeCoreExtents(
       if (fv < minVal) minVal = fv;
       if (fv > maxVal) maxVal = fv;
       if (fv > maxPos) maxPos = fv;
-      const dLen = numberText(fv).length;
+      const dLen =
+        Math.abs(fv) >= 1e15 || (fv !== 0 && Math.abs(fv) < 1e-6)
+          ? formatScaledTick(fv).length
+          : numberText(fv).length;
       if (dLen > maxDigits) maxDigits = dLen;
     }
     if (isValueObject(entry.v)) {
@@ -1164,6 +1249,36 @@ export function normalizePlotData(p: {
   };
 }
 
+export interface PlotTextBox {
+  readonly x: number;
+  readonly y: number;
+  readonly w: number;
+  readonly h: number;
+}
+
+const AXIS_CHAR_WIDTH_RATIO = 0.66;
+const AXIS_ASCENT_RATIO = 0.94;
+const AXIS_DESCENT_RATIO = 0.28;
+
+/** Estimates the center-based bounding box of a rendered monospace SVG axis label. */
+export function axisLabelBox(
+  x: number,
+  y: number,
+  text: string,
+  anchor: "start" | "middle" | "end" = "middle",
+  fontPx = 11,
+): PlotTextBox {
+  const safeFont = Number.isFinite(fontPx) && fontPx > 0 ? Math.max(11, fontPx) : 11;
+  const charW = safeFont * AXIS_CHAR_WIDTH_RATIO;
+  const ascent = Math.ceil(safeFont * AXIS_ASCENT_RATIO);
+  const descent = Math.ceil(safeFont * AXIS_DESCENT_RATIO);
+  const w = Math.ceil(Array.from(text).length * charW) + 2;
+  const h = ascent + descent + 2;
+  const cy = y - (ascent - descent) / 2;
+  const cx = anchor === "end" ? x - w / 2 + 1 : anchor === "start" ? x + w / 2 - 1 : x;
+  return { x: cx, y: cy, w, h };
+}
+
 export function plotAxes(
   width: number,
   height: number,
@@ -1177,61 +1292,127 @@ export function plotAxes(
   const safeWidth = sanitizeSvgDimension(width, 480, 44);
   const safeHeight = sanitizeSvgDimension(height, 184, 44);
   const safeFont = Number.isFinite(fontPx) && fontPx > 0 ? Math.max(11, fontPx) : 11;
-  const charW = safeFont * 0.64;
-  const fmt = (v: number) => formatScaledTick(v, scale, digits);
-  const rawLeft = 10 + Math.ceil(Math.max(fmt(low).length, fmt(high).length) * charW);
-  const left = Math.min(Math.max(10, Math.floor(safeWidth * 0.4)), rawLeft);
+  const charW = safeFont * AXIS_CHAR_WIDTH_RATIO;
+  const ascent = Math.ceil(safeFont * AXIS_ASCENT_RATIO);
+  const descent = Math.ceil(safeFont * AXIS_DESCENT_RATIO);
+  const tickLineH = ascent + descent + 2;
+  const tickGap = 8;
   const right = safeWidth - 8;
+  const minPlotW = Math.min(56, Math.floor(safeWidth * 0.45));
+  const maxLeft = Math.max(tickGap, right - minPlotW);
+  const maxTickChars = Math.max(1, Math.floor((maxLeft - tickGap - 2) / charW));
   const top = 12;
   const bottom = safeHeight - 28;
+  const y = (v: number) => bottom - domainRatio(v, low, high) * (bottom - top);
+
+  const tickBaseline = (t: number): number => {
+    const yy = y(domainLerp(low, high, t));
+    return bounded(yy + 4, safeHeight - descent, ascent);
+  };
+
+  // Thin y-axis ticks when plot height is too short to stack labels without vertical glyph overlap.
+  const topBy = tickBaseline(1);
+  const botBy = tickBaseline(0);
+  const midBy = tickBaseline(0.5);
+  const includeBot = Math.abs(botBy - topBy) >= tickLineH;
+  const includeMid =
+    includeBot && Math.abs(midBy - topBy) >= tickLineH && Math.abs(botBy - midBy) >= tickLineH;
+  const visibleTs: number[] = [];
+  if (includeBot) visibleTs.push(0);
+  if (includeMid) visibleTs.push(0.5);
+  visibleTs.push(1);
+
+  const tickLabels = new Map<number, string>();
+  let maxTickLen = 0;
+  for (let i = 0; i < visibleTs.length; i++) {
+    const t = visibleTs[i]!;
+    const txt = formatScaledTick(domainLerp(low, high, t), scale, digits, maxTickChars);
+    tickLabels.set(t, txt);
+    if (txt.length > maxTickLen) maxTickLen = txt.length;
+  }
+
+  const rawLeft = tickGap + Math.ceil(maxTickLen * charW) + 2;
+  const left = Math.min(maxLeft, rawLeft);
   const step = (right - left) / Math.max(1, labels.length);
   const x = (i: number) => left + step * (i + 0.5);
-  const y = (v: number) => bottom - domainRatio(v, low, high) * (bottom - top);
+
+  const labelBoxes: PlotTextBox[] = [];
+  let lowestYTickBottom = -Infinity;
   const grid: VNode[] = [0, 0.5, 1].map((t) => {
     const value = domainLerp(low, high, t);
     const yy = y(value);
-    const label = fmt(value);
-    const overflowsLeft = label.length * charW > left - 8;
-    return h("g", [
-      h("line", { x1: left, x2: right, y1: yy, y2: yy, stroke: "var(--color-v5-track)" }),
-      h(
-        "text",
-        {
-          x: overflowsLeft ? 0 : left - 8,
-          y: yy + 4,
-          "text-anchor": overflowsLeft ? "start" : "end",
-        },
-        label,
-      ),
-    ]);
-  });
-  let maxLabelLen = 1;
-  for (let i = 0; i < labels.length; i++) {
-    const len = String(labels[i]).length;
-    if (len > maxLabelLen) maxLabelLen = len;
-  }
-  const maxLabel = maxLabelLen * charW + 12;
-  const skip = Math.max(1, Math.ceil(maxLabel / Math.max(1, step)));
-  for (let i = 0; i < labels.length; i++) {
-    if (i % skip === 0) {
-      const txt = labels[i]!;
-      const halfLbl = Math.min(safeWidth / 2, (String(txt).length * charW) / 2 + 4);
-      grid.push(
+    const label = tickLabels.get(t);
+    const tickFits = label !== undefined && Math.ceil(Array.from(label).length * charW) + 1 <= left - tickGap;
+    if (tickFits) {
+      const tx = left - tickGap;
+      const ty = tickBaseline(t);
+      const box = axisLabelBox(tx, ty, label, "end", safeFont);
+      labelBoxes.push(box);
+      const boxBottom = box.y + box.h / 2;
+      if (boxBottom > lowestYTickBottom) lowestYTickBottom = boxBottom;
+      return h("g", [
+        h("line", { x1: left, x2: right, y1: yy, y2: yy, stroke: "var(--color-v5-track)" }),
         h(
           "text",
           {
-            x: bounded(x(i), safeWidth - halfLbl, halfLbl),
-            y: safeHeight - 6,
-            "text-anchor": "middle",
+            x: tx,
+            y: ty,
+            "text-anchor": "end",
+            "data-axis": "y",
           },
-          txt,
+          label,
         ),
-      );
+      ]);
+    }
+    return h("g", [
+      h("line", { x1: left, x2: right, y1: yy, y2: yy, stroke: "var(--color-v5-track)" }),
+    ]);
+  });
+
+  const xAxisBaseline = safeHeight - Math.max(6, Math.ceil(safeFont * 0.25));
+  const xAxisTop = xAxisBaseline - ascent;
+  // Keep x-axis labels clear of the y-axis tick gutter when short plots bring them onto the same vertical band.
+  const xLabelMin = xAxisTop < lowestYTickBottom + 2 ? left : 2;
+  const xLabelMax = safeWidth - 2;
+  const availXSpan = Math.max(0, xLabelMax - xLabelMin);
+  if (availXSpan >= charW) {
+    let maxLabelLen = 1;
+    for (let i = 0; i < labels.length; i++) {
+      const len = String(labels[i]).length;
+      if (len > maxLabelLen) maxLabelLen = len;
+    }
+    const maxAvailChars = Math.max(1, Math.floor(availXSpan / charW));
+    const cappedLen = Math.min(maxLabelLen, maxAvailChars);
+    const maxLabel = cappedLen * charW + 12;
+    const skip = Math.max(1, Math.ceil(maxLabel / Math.max(1, step)));
+    const slotPx =
+      skip >= labels.length ? availXSpan : Math.min(availXSpan, Math.max(charW, skip * step - 8));
+    const slotMaxChars = Math.max(1, Math.floor(slotPx / charW));
+    for (let i = 0; i < labels.length; i++) {
+      if (i % skip === 0) {
+        const displayTxt = truncateAxisLabel(labels[i]!, slotMaxChars);
+        if (!displayTxt) continue;
+        const halfLbl = (Array.from(displayTxt).length * charW) / 2;
+        const lx = bounded(x(i), xLabelMax - halfLbl, xLabelMin + halfLbl);
+        labelBoxes.push(axisLabelBox(lx, xAxisBaseline, displayTxt, "middle", safeFont));
+        grid.push(
+          h(
+            "text",
+            {
+              x: lx,
+              y: xAxisBaseline,
+              "text-anchor": "middle",
+              "data-axis": "x",
+            },
+            displayTxt,
+          ),
+        );
+      }
     }
   }
   const cross = (i: number) =>
     i < 0 ? null : h("line", { x1: x(i), x2: x(i), y1: top, y2: bottom, stroke: "var(--color-v5-subtle)", "stroke-width": 1 });
-  return { grid, x, y, step, left, right, bottom, top, cross };
+  return { grid, x, y, step, left, right, bottom, top, cross, labelBoxes };
 }
 
 export const BADGE_STROKE_WIDTH = 2.5;
@@ -1383,7 +1564,7 @@ export function drawSpecialSeries(
   }
 
   const axisScale = stack ? stackScale : water ? waterfallScale : 1;
-  const { grid, x, y, step, left, right, cross } = plotAxes(
+  const { grid, x, y, step, left, right, cross, labelBoxes } = plotAxes(
     safeWidth,
     hgt,
     low,
@@ -1415,7 +1596,8 @@ export function drawSpecialSeries(
     const minY = badgeH / 2;
     const maxY = hgt - badgeH / 2;
     const offsetY = Math.max(12, Math.ceil(badgeH * 0.65));
-    const placed: { x: number; y: number; w: number; h: number }[] = [];
+    // Pre-populate with every visible y-axis tick and x-axis category label box so badges never overlap axis text.
+    const placed: { x: number; y: number; w: number; h: number }[] = labelBoxes.map((box) => ({ ...box }));
     const collides = (bx: number, by: number, bw: number, bh: number): boolean => {
       for (let p = 0; p < placed.length; p++) {
         const box = placed[p]!;
@@ -1511,6 +1693,8 @@ export function drawSpecialSeries(
       return null;
     };
 
+    // Fixed bounded fallback probe grid: at most 4 rows x 19 columns (76 candidate probes)
+    // checked against already-placed badges and reserved axis label boxes.
     const findFallbackSlot = (bw: number): [number, number] | null => {
       const halfW = bw / 2;
       const minX = halfW;
@@ -1592,12 +1776,20 @@ export function drawSpecialSeries(
       bySeries[entry.j]?.push(entry);
     }
 
-    // Pass 1: give every populated series one in-bounds collision-free badge first (preferring rightmost finite point, with edge-aligned fallback before omission).
+    // Pass 1: give every populated series one in-bounds collision-free badge first,
+    // prioritizing series that repeat non-colour encodings before base-encoded series,
+    // preferring the rightmost finite point with bounded fallback probes before omission.
+    const uniqueEncodingCount = preferCenter ? BAR_PATTERN_COUNT + 1 : SERIES_MARKER_SHAPES.length;
+    const pass1Order: number[] = [];
+    for (let j = uniqueEncodingCount; j < bySeries.length; j++) pass1Order.push(j);
+    for (let j = 0; j < Math.min(uniqueEncodingCount, bySeries.length); j++) pass1Order.push(j);
+
     const remainingBySeries: { i: number; j: number; cx: number; cy: number }[][] = Array.from(
       { length: seriesCount },
       () => [],
     );
-    for (let j = 0; j < bySeries.length; j++) {
+    for (let o = 0; o < pass1Order.length; o++) {
+      const j = pass1Order[o]!;
       const list = bySeries[j]!;
       let placedIdx = -1;
       for (let idx = list.length - 1; idx >= 0; idx--) {

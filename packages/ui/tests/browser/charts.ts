@@ -172,6 +172,39 @@ createApp(() =>
         items: [{ label: "P1", value: 1_000_000 }],
       }),
       h(J3Chart, {
+        id: "chart-histogram-long-cat-compact",
+        label: "Compact long category histogram",
+        type: "histogram",
+        compact: true,
+        height: 44,
+        items: [
+          {
+            label: "Quarterly regional fulfillment throughput summary for warehouse cluster north-east",
+            value: 420,
+          },
+        ],
+      }),
+      h(J3Chart, {
+        id: "chart-histogram-extreme",
+        label: "Extreme finite histogram",
+        type: "histogram",
+        items: [
+          {
+            label: "Quarterly regional fulfillment throughput summary for warehouse cluster north-east",
+            value: Number.MAX_VALUE,
+          },
+        ],
+      }),
+      h(J3Chart, {
+        id: "chart-multiline-10-identical",
+        label: "Compact 10 identical readings multi-line",
+        type: "multi-line",
+        compact: true,
+        height: 44,
+        series: Array.from({ length: 10 }, (_, idx) => `Series ${idx + 1}`),
+        items: [{ label: "P1", bars: Array.from({ length: 10 }, () => 10) }],
+      }),
+      h(J3Chart, {
         id: "chart-hbar",
         label: "Aging",
         type: "hbar",

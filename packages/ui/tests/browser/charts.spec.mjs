@@ -694,62 +694,191 @@ test(
 );
 
 test(
-  "J3Chart compact 170x44 histogram keeps .j3-plot-svg overflow visible and avoids clipping 1,000,000 tick at 200% root text scale in Chromium (a18.3)",
+  "J3Chart bounds SVG axis ticks/categories, prevents tick-tick and tick-bar overlap at 200% text, and keeps 10-series badges disjoint from axis labels in Chromium (a20.3, a20.4, a20.5)",
   verification({
     component: "j3chart",
     category: "reflow",
-    states: ["scale-200", "populated"],
-    variants: ["histogram"],
-    note: "Chromium 200% root text scale verification on a 170x44 compact histogram with value 1,000,000 asserting .j3-plot-svg has computed overflow visible and the rendered 1,000,000 axis tick label is unclipped within the SVG and viewport bounds.",
+    states: ["scale-200", "320", "populated", "table-view"],
+    variants: ["histogram", "multi-line"],
+    note: "Chromium bounding-box verification for a20.3 (170x44 1M histogram at 200% text with zero tick-tick or tick-bar overlap), a20.4 (80-char category in compact histogram and finite Number.MAX_VALUE histogram at 320px viewport with zero horizontal page scroll and full unclipped text in readout + accessible table), and a20.5 (170x44 10-series identical-reading multi-line with pairwise disjointness across all 10 badges and all visible axis labels).",
   }),
   async ({ page }) => {
+    const LONG_CAT = "Quarterly regional fulfillment throughput summary for warehouse cluster north-east";
+
+    // 1. a20.5: 170x44 ten identical readings of 10 at default text size — all 10 badges and visible axis labels are pairwise disjoint and in-bounds
     await page.setViewportSize({ width: 1280, height: 900 });
-    const root = await fixture(page);
+    let root = await fixture(page);
+    const identicalChart = root.locator("#chart-multiline-10-identical");
+    await expect(identicalChart.locator("svg.j3-plot-svg")).toBeVisible();
+    const identicalReport = await identicalChart.evaluate((chartRoot) => {
+      const svg = chartRoot.querySelector("svg.j3-plot-svg");
+      const svgRect = svg.getBoundingClientRect();
+      const boxOf = (el, kind) => {
+        const r = el.getBoundingClientRect();
+        const cs = getComputedStyle(el);
+        const strokeHalf =
+          kind === "badge"
+            ? (parseFloat(cs.strokeWidth) || parseFloat(el.getAttribute("stroke-width") || "0") || 0) / 2
+            : 0;
+        return {
+          kind,
+          text: el.textContent,
+          left: r.left - strokeHalf,
+          right: r.right + strokeHalf,
+          top: r.top - strokeHalf,
+          bottom: r.bottom + strokeHalf,
+        };
+      };
+      const badges = [...svg.querySelectorAll("text.j3-plot-series-badge")].map((el) => boxOf(el, "badge"));
+      const axes = [...svg.querySelectorAll("text[data-axis]")].map((el) => boxOf(el, `axis-${el.getAttribute("data-axis")}`));
+      return {
+        svg: {
+          left: svgRect.left,
+          right: svgRect.right,
+          top: svgRect.top,
+          bottom: svgRect.bottom,
+          width: svgRect.width,
+          height: svgRect.height,
+        },
+        badges,
+        axes,
+      };
+    });
+
+    expect(identicalReport.svg.width).toBeLessThanOrEqual(170.5);
+    expect(identicalReport.svg.height).toBeLessThanOrEqual(44.5);
+    expect(identicalReport.badges).toHaveLength(10);
+    expect(identicalReport.axes.length).toBeGreaterThanOrEqual(2);
+    const allIdenticalBoxes = [...identicalReport.badges, ...identicalReport.axes];
+    for (const box of allIdenticalBoxes) {
+      expect(box.left, `${box.kind} '${box.text}' left inside SVG`).toBeGreaterThanOrEqual(identicalReport.svg.left - 0.5);
+      expect(box.right, `${box.kind} '${box.text}' right inside SVG`).toBeLessThanOrEqual(identicalReport.svg.right + 0.5);
+      expect(box.top, `${box.kind} '${box.text}' top inside SVG`).toBeGreaterThanOrEqual(identicalReport.svg.top - 0.5);
+      expect(box.bottom, `${box.kind} '${box.text}' bottom inside SVG`).toBeLessThanOrEqual(identicalReport.svg.bottom + 0.5);
+    }
+    for (let a = 0; a < allIdenticalBoxes.length; a++) {
+      for (let b = a + 1; b < allIdenticalBoxes.length; b++) {
+        const ba = allIdenticalBoxes[a];
+        const bb = allIdenticalBoxes[b];
+        const overlaps = ba.left < bb.right && bb.left < ba.right && ba.top < bb.bottom && bb.top < ba.bottom;
+        expect(overlaps, `${ba.kind} '${ba.text}' and ${bb.kind} '${bb.text}' must not overlap`).toBe(false);
+      }
+    }
+
+    // 2. a20.3: 170x44 1M histogram at 200% root text scale — zero tick-tick overlap and zero tick-bar overlap
     await page.evaluate(() => {
       document.documentElement.style.fontSize = "200%";
     });
     await page.waitForTimeout(100);
 
-    const chart = root.locator("#chart-histogram-compact-1m");
-    await expect(chart.locator("svg.j3-plot-svg")).toBeVisible();
-
-    const report = await chart.evaluate((chartRoot) => {
+    const hist1m = root.locator("#chart-histogram-compact-1m");
+    await expect(hist1m.locator("svg.j3-plot-svg")).toBeVisible();
+    const hist1mReport = await hist1m.evaluate((chartRoot) => {
       const svg = chartRoot.querySelector("svg.j3-plot-svg");
       const svgCs = getComputedStyle(svg);
       const svgRect = svg.getBoundingClientRect();
-      const tickEl = [...svg.querySelectorAll("text")].find((el) => el.textContent === "1,000,000");
-      const tickRect = tickEl ? tickEl.getBoundingClientRect() : null;
+      const yTicks = [...svg.querySelectorAll('text[data-axis="y"]')].map((el) => {
+        const r = el.getBoundingClientRect();
+        return { text: el.textContent, left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height };
+      });
+      const bars = [...svg.querySelectorAll("rect.j3-plot-bar")].map((el) => {
+        const r = el.getBoundingClientRect();
+        return { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+      });
+      const slider = chartRoot.querySelector('.j3-plot-body[role="slider"]');
       return {
-        overflow: svgCs.overflow,
         overflowX: svgCs.overflowX,
         overflowY: svgCs.overflowY,
-        svg: {
-          left: svgRect.left,
-          right: svgRect.right,
-          width: svgRect.width,
-          height: svgRect.height,
-        },
-        tick: tickRect
-          ? {
-              left: tickRect.left,
-              right: tickRect.right,
-              width: tickRect.width,
-              height: tickRect.height,
-              anchor: tickEl.getAttribute("text-anchor"),
-            }
-          : null,
+        svg: { left: svgRect.left, right: svgRect.right, top: svgRect.top, bottom: svgRect.bottom, width: svgRect.width, height: svgRect.height },
+        yTicks,
+        bars,
+        valueText: slider?.getAttribute("aria-valuetext") ?? "",
       };
     });
 
-    expect(report.overflowX).toBe("visible");
-    expect(report.overflowY).toBe("visible");
-    expect(report.svg.width).toBeLessThanOrEqual(170.5);
-    expect(report.svg.height).toBeLessThanOrEqual(44.5);
-    expect(report.tick).not.toBeNull();
-    expect(report.tick.width).toBeGreaterThan(50);
-    expect(report.tick.height).toBeGreaterThan(10);
-    expect(report.tick.left).toBeGreaterThanOrEqual(0);
-    expect(report.tick.left).toBeGreaterThanOrEqual(report.svg.left - 0.5);
-    expect(report.tick.right).toBeLessThanOrEqual(report.svg.right + 0.5);
+    expect(hist1mReport.overflowX).toBe("hidden");
+    expect(hist1mReport.overflowY).toBe("hidden");
+    expect(hist1mReport.svg.width).toBeLessThanOrEqual(170.5);
+    expect(hist1mReport.svg.height).toBeLessThanOrEqual(44.5);
+    expect(hist1mReport.yTicks.length).toBeGreaterThanOrEqual(1);
+    expect(hist1mReport.bars.length).toBeGreaterThanOrEqual(1);
+    expect(hist1mReport.valueText).toContain("1,000,000");
+
+    for (const tick of hist1mReport.yTicks) {
+      expect(tick.width).toBeGreaterThan(10);
+      expect(tick.height).toBeGreaterThan(10);
+      expect(tick.left, `tick '${tick.text}' left inside SVG`).toBeGreaterThanOrEqual(hist1mReport.svg.left - 0.5);
+      expect(tick.right, `tick '${tick.text}' right inside SVG`).toBeLessThanOrEqual(hist1mReport.svg.right + 0.5);
+      expect(tick.top, `tick '${tick.text}' top inside SVG`).toBeGreaterThanOrEqual(hist1mReport.svg.top - 0.5);
+      expect(tick.bottom, `tick '${tick.text}' bottom inside SVG`).toBeLessThanOrEqual(hist1mReport.svg.bottom + 0.5);
+    }
+    for (let a = 0; a < hist1mReport.yTicks.length; a++) {
+      for (let b = a + 1; b < hist1mReport.yTicks.length; b++) {
+        const ta = hist1mReport.yTicks[a];
+        const tb = hist1mReport.yTicks[b];
+        const overlaps = ta.left < tb.right && tb.left < ta.right && ta.top < tb.bottom && tb.top < ta.bottom;
+        expect(overlaps, `y-ticks '${ta.text}' and '${tb.text}' must not overlap`).toBe(false);
+      }
+    }
+    for (const tick of hist1mReport.yTicks) {
+      for (const bar of hist1mReport.bars) {
+        const overlaps = tick.left < bar.right && bar.left < tick.right && tick.top < bar.bottom && bar.top < tick.bottom;
+        expect(overlaps, `y-tick '${tick.text}' must not overlap histogram bar`).toBe(false);
+      }
+    }
+
+    // 3. a20.4: 80-char category in compact histogram and finite Number.MAX_VALUE histogram at 320px viewport (100% and 200%)
+    for (const scale of [1, 2]) {
+      await page.setViewportSize({ width: 320, height: 900 });
+      root = await fixture(page);
+      if (scale !== 1) {
+        await page.evaluate((s) => {
+          document.documentElement.style.fontSize = `${16 * s}px`;
+        }, scale);
+        await page.waitForTimeout(100);
+      }
+
+      const overflowReport = await page.evaluate(() => {
+        const doc = document.documentElement;
+        const outOfSvg = [];
+        for (const id of ["chart-histogram-long-cat-compact", "chart-histogram-extreme"]) {
+          const svg = document.querySelector(`#${id} svg.j3-plot-svg`);
+          const sr = svg.getBoundingClientRect();
+          for (const textEl of svg.querySelectorAll("text")) {
+            const tr = textEl.getBoundingClientRect();
+            if (tr.width > 0 && (tr.left < sr.left - 1 || tr.right > sr.right + 1 || tr.left < -1 || tr.right > doc.clientWidth + 1)) {
+              outOfSvg.push({ id, text: textEl.textContent, trLeft: tr.left, trRight: tr.right, srLeft: sr.left, srRight: sr.right });
+            }
+          }
+        }
+        return { scrollWidth: doc.scrollWidth, clientWidth: doc.clientWidth, outOfSvg };
+      });
+
+      expect(overflowReport.scrollWidth, `320px scale=${scale} scrollWidth`).toBeLessThanOrEqual(overflowReport.clientWidth);
+      expect(overflowReport.outOfSvg, `320px scale=${scale} bounded SVG text`).toEqual([]);
+
+      // Full unclipped 80-char category and finite Number.MAX_VALUE preserved in inspection readout and accessible table
+      await expect(root.locator('#chart-histogram-long-cat-compact .j3-plot-body[role="slider"]')).toHaveAttribute(
+        "aria-valuetext",
+        new RegExp(LONG_CAT),
+      );
+      const extremeSlider = root.locator('#chart-histogram-extreme .j3-plot-body[role="slider"]');
+      const extremeReadout = await extremeSlider.getAttribute("aria-valuetext");
+      expect(extremeReadout).toContain(LONG_CAT);
+      expect(extremeReadout).toContain("179,769,313,486,231,570");
+
+      await root.locator("#chart-histogram-extreme button.j3-plot-toggle").click();
+      await expect(root.locator("#chart-histogram-extreme table.j3-plot-table")).toBeVisible();
+      const tableTexts = await root.locator("#chart-histogram-extreme table.j3-plot-table tbody tr td").allTextContents();
+      expect(tableTexts[0]).toBe(LONG_CAT);
+      expect(tableTexts[1]).toContain("179,769,313,486,231,570");
+      const tableScrollCheck = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+      }));
+      expect(tableScrollCheck.scrollWidth, `320px scale=${scale} table view scrollWidth`).toBeLessThanOrEqual(
+        tableScrollCheck.clientWidth,
+      );
+    }
   },
 );

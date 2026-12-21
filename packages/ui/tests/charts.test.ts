@@ -9,14 +9,17 @@ import UI, {
 } from "../src/index";
 import { CHART_SERIES_PALETTE, PLOT_SERIES_PALETTE } from "../src/metadata/charts";
 import {
+  axisLabelBox,
   badgeBoxHeight,
   badgeBoxWidth,
   computeCoreExtents,
   formatCssFlexGrow,
+  formatScaledTick,
   normalizeFlexWeights,
   normalizePlotData,
   plotAxes,
   sanitizeSvgDimension,
+  truncateAxisLabel,
 } from "../src/primitives/charts";
 
 const SAMPLE_SERIES: J3ChartItem[] = [14, 27, null, 33, 22, 36, 40].map((value, i) => ({
@@ -3104,7 +3107,7 @@ describe("J3Chart (C3-05)", () => {
     }
   });
 
-  it("a18.2: places non-overlapping in-bounds badges for all 10 identical-value series on compact 170x44 multi-line via edge-aligned fallback", () => {
+  it("a18.2 / a20.5: places non-overlapping in-bounds badges for all 10 identical-value series on compact 170x44 multi-line disjoint from every visible axis label", () => {
     const tenSeries = Array.from({ length: 10 }, (_, idx) => `Series ${idx + 1}`);
     const items: J3ChartItem[] = [{ label: "P1", bars: Array.from({ length: 10 }, () => 10) }];
     const w = mount(J3Chart, {
@@ -3127,7 +3130,7 @@ describe("J3Chart (C3-05)", () => {
     expect(labels).toEqual(["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]);
 
     const bh = badgeBoxHeight(11);
-    const boxes = badges.map((el) => {
+    const badgeBoxes = badges.map((el) => {
       const label = el.text();
       const x = Number(el.attributes("x"));
       const y = Number(el.attributes("y"));
@@ -3136,29 +3139,44 @@ describe("J3Chart (C3-05)", () => {
       expect(x + bw / 2, `badge ${label} right in bounds`).toBeLessThanOrEqual(svgW);
       expect(y - bh / 2, `badge ${label} top in bounds`).toBeGreaterThanOrEqual(0);
       expect(y + bh / 2, `badge ${label} bottom in bounds`).toBeLessThanOrEqual(svgH);
-      return { label, x, y, w: bw, h: bh };
+      return { kind: "badge", label, x, y, w: bw, h: bh };
     });
 
-    for (let a = 0; a < boxes.length; a++) {
-      for (let b = a + 1; b < boxes.length; b++) {
-        const ba = boxes[a]!;
-        const bb = boxes[b]!;
+    const axisEls = svg.findAll("text[data-axis]");
+    expect(axisEls.length).toBeGreaterThanOrEqual(2);
+    const axisBoxes = axisEls.map((el) => {
+      const label = el.text();
+      const x = Number(el.attributes("x"));
+      const y = Number(el.attributes("y"));
+      const anchor = (el.attributes("text-anchor") as "start" | "middle" | "end") || "middle";
+      const box = axisLabelBox(x, y, label, anchor, 11);
+      return { kind: `axis-${el.attributes("data-axis")}`, label, ...box };
+    });
+
+    const allBoxes = [...badgeBoxes, ...axisBoxes];
+    for (let a = 0; a < allBoxes.length; a++) {
+      for (let b = a + 1; b < allBoxes.length; b++) {
+        const ba = allBoxes[a]!;
+        const bb = allBoxes[b]!;
         const overlaps =
           Math.abs(ba.x - bb.x) < (ba.w + bb.w) / 2 &&
           Math.abs(ba.y - bb.y) < (ba.h + bb.h) / 2;
-        expect(overlaps, `badges ${ba.label} and ${bb.label} must not overlap`).toBe(false);
+        expect(
+          overlaps,
+          `${ba.kind} '${ba.label}' (${ba.x},${ba.y}) and ${bb.kind} '${bb.label}' (${bb.x},${bb.y}) must not overlap`,
+        ).toBe(false);
       }
     }
     w.unmount();
   });
 
-  it("a18.3: keeps .j3-plot-svg overflow visible and anchors large scaled histogram ticks without left-edge clipping at 200% root text size", async () => {
+  it("a18.3 / a20.3 / a20.4: bounds .j3-plot-svg with overflow:hidden, thins overlapping y-ticks, and compacts 1,000,000 cleanly left of histogram bar at 200% root text size", async () => {
     const { readFileSync } = await import("node:fs");
     const { resolve } = await import("node:path");
     const css = readFileSync(resolve(process.cwd(), "src/styles/components/j3chart.css"), "utf8");
     const plotSvgRule = css.match(/\.j3-plot-svg\s*\{[^}]*\}/)?.[0] ?? "";
-    expect(plotSvgRule).toContain("overflow: visible");
-    expect(plotSvgRule).not.toContain("overflow: hidden");
+    expect(plotSvgRule).toContain("overflow: hidden");
+    expect(plotSvgRule).not.toContain("overflow: visible");
 
     const prevFontSize = document.documentElement.style.fontSize;
     document.documentElement.style.fontSize = "32px";
@@ -3176,14 +3194,420 @@ describe("J3Chart (C3-05)", () => {
 
       const svg = w.find("svg.j3-plot-svg");
       expect(svg.attributes("viewBox")).toBe("0 0 170 44");
-      const millionTick = svg.findAll("text").find((t) => t.text() === "1,000,000");
-      expect(millionTick).toBeDefined();
-      expect(millionTick!.attributes("text-anchor")).toBe("start");
-      expect(Number(millionTick!.attributes("x"))).toBeGreaterThanOrEqual(0);
+      const fontPx = 32 * 0.687500125;
+      const yTicks = svg.findAll('text[data-axis="y"]');
+      expect(yTicks).toHaveLength(1);
+      const topTick = yTicks[0]!;
+      expect(topTick.text()).toBe("1M");
+      expect(topTick.attributes("text-anchor")).toBe("end");
+
+      const tickBox = axisLabelBox(
+        Number(topTick.attributes("x")),
+        Number(topTick.attributes("y")),
+        topTick.text(),
+        "end",
+        fontPx,
+      );
+      expect(tickBox.x - tickBox.w / 2).toBeGreaterThanOrEqual(0);
+      expect(tickBox.x + tickBox.w / 2).toBeLessThanOrEqual(170);
+
+      const bar = svg.find("rect.j3-plot-bar");
+      expect(bar.exists()).toBe(true);
+      const barLeft = Number(bar.attributes("x"));
+      expect(tickBox.x + tickBox.w / 2).toBeLessThan(barLeft);
+
+      // Full exact value stays intact in inspection readout
+      const slider = w.find('.j3-plot-body[role="slider"]');
+      expect(slider.attributes("aria-valuetext")).toContain("1,000,000");
       w.unmount();
     } finally {
       document.documentElement.style.fontSize = prevFontSize;
     }
+  });
+
+  // --- Red-first regression tests for review a20 (a20.1 – a20.5) ---
+
+  it("a20.1: cancels active drag on rotate(45deg) fractional 480x160 -> 480.25x159.75 resize before ResizeObserver fires on both core and special surfaces", async () => {
+    const observers: Array<{ cb: ResizeObserverCallback; targets: Element[] }> = [];
+    const origRO = globalThis.ResizeObserver;
+    class DeferredRO {
+      cb: ResizeObserverCallback;
+      targets: Element[] = [];
+      constructor(cb: ResizeObserverCallback) {
+        this.cb = cb;
+        observers.push(this);
+      }
+      observe(el: Element) {
+        this.targets.push(el);
+      }
+      unobserve(el: Element) {
+        this.targets = this.targets.filter((t) => t !== el);
+      }
+      disconnect() {
+        this.targets = [];
+      }
+    }
+
+    const mountRotatedSubject = async (kind: "core" | "multi-line", title: string) => {
+      const host = document.createElement("div");
+      document.body.appendChild(host);
+      const wrapper =
+        kind === "core"
+          ? mount(J3Chart, {
+              attachTo: host,
+              props: { items: [14, 27], type: "bar", label: title },
+            })
+          : mount(J3Chart, {
+              attachTo: host,
+              props: {
+                items: [
+                  { label: "Jan", bars: [10, 14] },
+                  { label: "Feb", bars: [16, 12] },
+                ],
+                type: "multi-line",
+                series: ["Primary", "Baseline"],
+                label: title,
+              },
+            });
+      await wrapper.vm.$nextTick();
+      const observedEl = (
+        kind === "core"
+          ? wrapper.find("figure.j3-chart").element
+          : wrapper.find(".j3-plot").element
+      ) as HTMLElement;
+      const dragSurface = (
+        kind === "core"
+          ? wrapper.find("svg.j3-point").element
+          : wrapper.find('.j3-plot-body[role="slider"]').element
+      ) as HTMLElement;
+      const cleanup = () => {
+        wrapper.unmount();
+        host.remove();
+      };
+      return { wrapper, host, observedEl, dragSurface, cleanup };
+    };
+
+    vi.stubGlobal("ResizeObserver", DeferredRO);
+    try {
+      let nextPointerId = 121;
+      // For rotate(45deg), axis-aligned BCR is (w + h) * SQRT1_2 on both axes; 480+160 === 480.25+159.75 === 640.
+      const rotatedBcr = 640 * Math.SQRT1_2;
+      for (const kind of ["core", "multi-line"] as const) {
+        // 1. Fractional 480x160 -> 480.25x159.75 resize under rotate(45deg) before RO fires cancels drag and emits no select.
+        {
+          const { wrapper, observedEl, dragSurface, cleanup } = await mountRotatedSubject(
+            kind,
+            `${kind} rotate(45deg) fractional resize`,
+          );
+          try {
+            observedEl.style.transform = "rotate(45deg)";
+            observedEl.style.width = "480px";
+            observedEl.style.height = "160px";
+            Object.defineProperty(observedEl, "clientWidth", { value: 480, configurable: true });
+            Object.defineProperty(observedEl, "clientHeight", { value: 160, configurable: true });
+            vi.spyOn(observedEl, "getBoundingClientRect").mockReturnValue({
+              left: 0,
+              top: 0,
+              width: rotatedBcr,
+              height: rotatedBcr,
+              right: rotatedBcr,
+              bottom: rotatedBcr,
+              x: 0,
+              y: 0,
+              toJSON: () => ({}),
+            });
+            vi.spyOn(dragSurface, "getBoundingClientRect").mockReturnValue({
+              left: 0,
+              top: 0,
+              width: rotatedBcr,
+              height: rotatedBcr,
+              right: rotatedBcr,
+              bottom: rotatedBcr,
+              x: 0,
+              y: 0,
+              toJSON: () => ({}),
+            });
+
+            const pid = nextPointerId++;
+            dragSurface.dispatchEvent(
+              new PointerEvent("pointerdown", { button: 0, pointerId: pid, clientX: 120, clientY: 80, bubbles: true }),
+            );
+
+            // Resize from 480x160 to 480.25x159.75: BCR stays identical (640*SQRT1_2) and rounded clientWidth/Height stay 480/160.
+            observedEl.style.width = "480.25px";
+            observedEl.style.height = "159.75px";
+
+            dragSurface.dispatchEvent(
+              new PointerEvent("pointerup", { button: 0, pointerId: pid, clientX: 120, clientY: 80, bubbles: true }),
+            );
+            dragSurface.dispatchEvent(new MouseEvent("click", { clientX: 120, clientY: 80, bubbles: true }));
+            expect(wrapper.emitted("select"), `${kind} rotate(45deg) 480x160->480.25x159.75 cancels`).toBeUndefined();
+          } finally {
+            cleanup();
+          }
+        }
+
+        // 2. Unresized rotate(45deg) drag still commits cleanly and emits select.
+        {
+          const { wrapper, observedEl, dragSurface, cleanup } = await mountRotatedSubject(
+            kind,
+            `${kind} rotate(45deg) unchanged`,
+          );
+          try {
+            observedEl.style.transform = "rotate(45deg)";
+            observedEl.style.width = "480px";
+            observedEl.style.height = "160px";
+            Object.defineProperty(observedEl, "clientWidth", { value: 480, configurable: true });
+            Object.defineProperty(observedEl, "clientHeight", { value: 160, configurable: true });
+            vi.spyOn(observedEl, "getBoundingClientRect").mockReturnValue({
+              left: 0,
+              top: 0,
+              width: rotatedBcr,
+              height: rotatedBcr,
+              right: rotatedBcr,
+              bottom: rotatedBcr,
+              x: 0,
+              y: 0,
+              toJSON: () => ({}),
+            });
+            vi.spyOn(dragSurface, "getBoundingClientRect").mockReturnValue({
+              left: 0,
+              top: 0,
+              width: rotatedBcr,
+              height: rotatedBcr,
+              right: rotatedBcr,
+              bottom: rotatedBcr,
+              x: 0,
+              y: 0,
+              toJSON: () => ({}),
+            });
+
+            const pid = nextPointerId++;
+            dragSurface.dispatchEvent(
+              new PointerEvent("pointerdown", { button: 0, pointerId: pid, clientX: 120, clientY: 80, bubbles: true }),
+            );
+            dragSurface.dispatchEvent(
+              new PointerEvent("pointerup", { button: 0, pointerId: pid, clientX: 120, clientY: 80, bubbles: true }),
+            );
+            expect(wrapper.emitted("select"), `${kind} rotate(45deg) unchanged commits`).toHaveLength(1);
+          } finally {
+            cleanup();
+          }
+        }
+      }
+    } finally {
+      vi.stubGlobal("ResizeObserver", origRO);
+    }
+  });
+
+  it("a20.2: isolates multi-pointer press snapshots so releasing pointer 1 before resize cannot let pointer 2 emit select on core or special surfaces", async () => {
+    const origRO = globalThis.ResizeObserver;
+    class DeferredRO {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    }
+    const mockBox = (el: HTMLElement, w: number, h: number) => {
+      el.style.width = `${w}px`;
+      el.style.height = `${h}px`;
+      Object.defineProperty(el, "clientWidth", { value: Math.round(w), configurable: true });
+      Object.defineProperty(el, "clientHeight", { value: Math.round(h), configurable: true });
+      vi.spyOn(el, "getBoundingClientRect").mockReturnValue({
+        left: 0,
+        top: 0,
+        width: w,
+        height: h,
+        right: w,
+        bottom: h,
+        x: 0,
+        y: 0,
+        toJSON: () => ({}),
+      });
+    };
+
+    vi.stubGlobal("ResizeObserver", DeferredRO);
+    try {
+      for (const kind of ["core", "multi-line"] as const) {
+        for (const releaseFirst of ["pointercancel", "pointerup"] as const) {
+          const host = document.createElement("div");
+          document.body.appendChild(host);
+          const wrapper =
+            kind === "core"
+              ? mount(J3Chart, {
+                  attachTo: host,
+                  props: { items: [14, 27], type: "bar", label: `${kind} two-pointer ${releaseFirst}` },
+                })
+              : mount(J3Chart, {
+                  attachTo: host,
+                  props: {
+                    items: [
+                      { label: "Jan", bars: [10, 14] },
+                      { label: "Feb", bars: [16, 12] },
+                    ],
+                    type: "multi-line",
+                    series: ["Primary", "Baseline"],
+                    label: `${kind} two-pointer ${releaseFirst}`,
+                  },
+                });
+          try {
+            await wrapper.vm.$nextTick();
+            const observedEl = (
+              kind === "core"
+                ? wrapper.find("figure.j3-chart").element
+                : wrapper.find(".j3-plot").element
+            ) as HTMLElement;
+            const dragSurface = (
+              kind === "core"
+                ? wrapper.find("svg.j3-point").element
+                : wrapper.find('.j3-plot-body[role="slider"]').element
+            ) as HTMLElement;
+            mockBox(observedEl, 480, 160);
+            vi.spyOn(dragSurface, "getBoundingClientRect").mockReturnValue({
+              left: 0,
+              top: 0,
+              width: 480,
+              height: 160,
+              right: 480,
+              bottom: 160,
+              x: 0,
+              y: 0,
+              toJSON: () => ({}),
+            });
+
+            // Press pointer 1, then pointer 2 while pointer 1 is held.
+            dragSurface.dispatchEvent(
+              new PointerEvent("pointerdown", { button: 0, pointerId: 1, clientX: 100, clientY: 80, bubbles: true }),
+            );
+            dragSurface.dispatchEvent(
+              new PointerEvent("pointerdown", { button: 0, pointerId: 2, clientX: 300, clientY: 80, bubbles: true }),
+            );
+            // Release pointer 1 before resize.
+            dragSurface.dispatchEvent(
+              new PointerEvent(releaseFirst, { button: 0, pointerId: 1, clientX: 100, clientY: 80, bubbles: true }),
+            );
+            const countAfterFirst = wrapper.emitted("select")?.length ?? 0;
+            expect(countAfterFirst).toBe(releaseFirst === "pointerup" ? 1 : 0);
+
+            // Resize before ResizeObserver delivers.
+            mockBox(observedEl, 540, 160);
+
+            // Release pointer 2 (and any trailing synthetic click): MUST NOT emit select.
+            dragSurface.dispatchEvent(
+              new PointerEvent("pointerup", { button: 0, pointerId: 2, clientX: 300, clientY: 80, bubbles: true }),
+            );
+            dragSurface.dispatchEvent(new MouseEvent("click", { clientX: 300, clientY: 80, bubbles: true }));
+
+            const countAfterSecond = wrapper.emitted("select")?.length ?? 0;
+            expect(countAfterSecond, `${kind} (${releaseFirst}) pointer 2 must not emit select after resize`).toBe(
+              countAfterFirst,
+            );
+          } finally {
+            wrapper.unmount();
+            host.remove();
+          }
+        }
+      }
+    } finally {
+      vi.stubGlobal("ResizeObserver", origRO);
+    }
+  });
+
+  it("a20.4: bounds 80-character category labels and finite Number.MAX_VALUE readings inside SVG while preserving full text in readouts and table (SSR + DOM)", async () => {
+    const longCat = "Quarterly regional fulfillment throughput summary for warehouse cluster north-east";
+    expect(longCat.length).toBeGreaterThanOrEqual(80);
+    expect(truncateAxisLabel(longCat, 12)).toMatch(/…$/);
+    expect(truncateAxisLabel(longCat, 12).length).toBeLessThanOrEqual(12);
+    expect(formatScaledTick(Number.MAX_VALUE, 1, undefined, 10)).toBe("1.8e+308");
+
+    // 1. SSR markup for compact histogram with 80-char category and Number.MAX_VALUE emits bounded SVG text only
+    const ssrHtml = await renderToString(
+      createSSRApp(() =>
+        h(J3Provider, null, () =>
+          h(J3Chart, {
+            items: [{ label: longCat, value: Number.MAX_VALUE }],
+            type: "histogram",
+            compact: true,
+            height: 44,
+            label: "SSR extreme compact histogram",
+          }),
+        ),
+      ),
+    );
+    expect(ssrHtml).not.toMatch(/NaN|Infinity/);
+    const svgMatch = ssrHtml.match(/<svg[^>]*class="j3-plot-svg"[^>]*>[\s\S]*?<\/svg>/);
+    expect(svgMatch).toBeTruthy();
+    expect(svgMatch![0]).not.toContain(longCat);
+    expect(svgMatch![0]).toContain("…");
+    expect(svgMatch![0]).toContain("1.8e+308");
+    // Inspection aria-valuetext preserves full category and exact finite Number.MAX_VALUE
+    expect(ssrHtml).toContain(longCat);
+
+    // 2. Mounted compact histogram with 80-char category stays strictly inside [0, 170] x [0, 44]
+    const compactHist = mount(J3Chart, {
+      props: {
+        items: [{ label: longCat, value: 420 }],
+        type: "histogram",
+        compact: true,
+        height: 44,
+        label: "Compact long category histogram",
+      },
+    });
+    const compactSvg = compactHist.find("svg.j3-plot-svg");
+    for (const textEl of compactSvg.findAll("text")) {
+      const txt = textEl.text();
+      expect(txt.length).toBeLessThan(30);
+      const anchor = (textEl.attributes("text-anchor") as "start" | "middle" | "end") || "middle";
+      const box = axisLabelBox(Number(textEl.attributes("x")), Number(textEl.attributes("y")), txt, anchor, 11);
+      expect(box.x - box.w / 2, `compact text '${txt}' left >= 0`).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.w / 2, `compact text '${txt}' right <= 170`).toBeLessThanOrEqual(170);
+    }
+    expect(compactHist.find('.j3-plot-body[role="slider"]').attributes("aria-valuetext")).toContain(longCat);
+    compactHist.unmount();
+
+    // 3. Non-compact histogram with 80-char category and Number.MAX_VALUE preserves full unclipped text in readout + accessible table
+    const fullHist = mount(J3Chart, {
+      props: {
+        items: [{ label: longCat, value: Number.MAX_VALUE }],
+        type: "histogram",
+        label: "Extreme full histogram",
+      },
+    });
+    const fullSvg = fullHist.find("svg.j3-plot-svg");
+    for (const textEl of fullSvg.findAll("text")) {
+      const txt = textEl.text();
+      expect(txt.length, `full SVG text '${txt}' stays bounded`).toBeLessThan(80);
+      const anchor = (textEl.attributes("text-anchor") as "start" | "middle" | "end") || "middle";
+      const box = axisLabelBox(Number(textEl.attributes("x")), Number(textEl.attributes("y")), txt, anchor, 11);
+      expect(box.x - box.w / 2, `full text '${txt}' left >= 0`).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.w / 2, `full text '${txt}' right <= 480`).toBeLessThanOrEqual(480);
+    }
+    const readout = fullHist.find('.j3-plot-body[role="slider"]').attributes("aria-valuetext") ?? "";
+    expect(readout).toContain(longCat);
+    expect(readout).toContain("179,769,313,486,231,570");
+
+    await fullHist.find("button.j3-plot-toggle").trigger("click");
+    const cells = fullHist.findAll("table.j3-plot-table tbody tr td").map((td) => td.text());
+    expect(cells[0]).toBe(longCat);
+    expect(cells[1]).toContain("179,769,313,486,231,570");
+    fullHist.unmount();
+
+    // 4. CoreChart bar with axis: true + 80-char category + Number.MAX_VALUE also keeps all SVG text bounded
+    const coreExtreme = mount(J3Chart, {
+      props: {
+        items: [{ label: longCat, value: Number.MAX_VALUE }],
+        type: "bar",
+        axis: true,
+        label: "Core extreme bar",
+      },
+    });
+    for (const textEl of coreExtreme.findAll("svg.j3-point text")) {
+      expect(textEl.text().length).toBeLessThan(80);
+    }
+    await coreExtreme.find("button.j3-plot-toggle").trigger("click");
+    const coreCells = coreExtreme.findAll("table.j3-plot-table tbody tr td").map((td) => td.text());
+    expect(coreCells[0]).toBe(longCat);
+    expect(coreCells[1]).toContain("179,769,313,486,231,570");
+    coreExtreme.unmount();
   });
 
   it("a18.4: routes stacked-bar badges through collision-free in-bounds placement at 22px text size instead of piling onto identical coordinates", async () => {
