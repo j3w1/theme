@@ -406,7 +406,9 @@ function revealMatch(index: number): void {
         viewport.scrollLeft += leftDelta;
       }
     } else if (leftDelta < 0) {
-      viewport.scrollLeft += colStart === 0 ? -viewport.scrollLeft : leftDelta - pad;
+      // Only snap back to scrollLeft = 0 on column 0 when the gutter + hit still fit inside the viewport (a11.1).
+      const canResetToZero = colStart === 0 && rightDelta + viewport.scrollLeft <= 0;
+      viewport.scrollLeft += canResetToZero ? -viewport.scrollLeft : leftDelta - pad;
     } else if (rightDelta > 0) {
       viewport.scrollLeft += rightDelta + pad;
     }

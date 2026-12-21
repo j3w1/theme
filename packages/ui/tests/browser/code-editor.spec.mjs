@@ -576,16 +576,37 @@ test("J3CodeEditor and J3EditorSearch support keyboard save, find toggle, Enter/
       const equalWidthVisible = nrAfterEq.left >= vpAfterEq.left - 1 && nrAfterEq.right <= vpAfterEq.right + 1;
       const widthsMatched = Math.abs(nrAfterEq.width - vpAfterEq.width) < 0.05;
 
+      // a11.1: Column-0 equal-width match ("startHit") approached from the right (clipped on the left at x=-8)
+      // must NOT reset scrollLeft to 0 (which would push it to x=48 behind the gutter and clip its right edge).
+      const startRect0 = measureNeedle("startHit");
+      const exactStartW = `${startRect0.width}px`;
+      vp.style.width = exactStartW;
+      vp.style.minWidth = exactStartW;
+      vp.style.maxWidth = exactStartW;
+      setVal("horizNeedle");
+      await new Promise((r) => setTimeout(r, 20));
+      const srBefore = measureNeedle("startHit");
+      const vpBeforeCol0 = vp.getBoundingClientRect();
+      vp.scrollLeft += srBefore.left - vpBeforeCol0.left + 8;
+      setVal("startHit");
+      await new Promise((r) => setTimeout(r, 30));
+      const vpAfterCol0 = vp.getBoundingClientRect();
+      const srAfterCol0 = measureNeedle("startHit");
+      const col0EqualWidthVisible = srAfterCol0.left >= vpAfterCol0.left - 1 && srAfterCol0.right <= vpAfterCol0.right + 1;
+      const col0WidthsMatched = Math.abs(srAfterCol0.width - vpAfterCol0.width) < 0.05;
+
       vp.style.width = prevVpWidth;
       vp.style.minWidth = prevVpMinWidth;
       vp.style.maxWidth = prevVpMaxWidth;
       el.style.width = prevWidth;
       el.style.maxWidth = prevMaxWidth;
       code.innerHTML = origHtml;
-      return { equalWidthVisible, widthsMatched, nrWidth: nrAfterEq.width, vpWidth: vpAfterEq.width };
+      return { equalWidthVisible, widthsMatched, col0EqualWidthVisible, col0WidthsMatched };
     });
     expect(a10Scroll.widthsMatched).toBe(true);
     expect(a10Scroll.equalWidthVisible).toBe(true);
+    expect(a10Scroll.col0WidthsMatched).toBe(true);
+    expect(a10Scroll.col0EqualWidthVisible).toBe(true);
 
     // a10.3 Part 2: Match starting inside leading indentation on an indented editable row and extending into code
     // must union the indent rect with same-line painted code fragments so the full match is revealed.
@@ -647,16 +668,30 @@ test("J3CodeEditor and J3EditorSearch support keyboard save, find toggle, Enter/
     expect(indentSpanScroll.scrolled).toBe(true);
     expect(indentSpanScroll.fullyVisible).toBe(true);
 
-    // a8.1, a9.4 & a10.4: Real Chromium same-origin Web Worker regex mode matches native non-u regexes and interrupts
-    // catastrophic regexes past the 50 ms deadline (verified via observed Worker.prototype.terminate before recovery).
+    // a8.1, a9.4, a10.4 & a11.3: Real Chromium same-origin Web Worker regex mode matches native non-u regexes and
+    // interrupts catastrophic regexes via the 50 ms deadline (verified by observing terminate with no prior message/error
+    // and elapsed time >= 40 ms BEFORE entering the recovery query).
     await page.evaluate(() => {
-      window.__j3TerminatedWorkers = 0;
-      if (!window.__j3OrigTerminate) {
-        window.__j3OrigTerminate = Worker.prototype.terminate;
-        Worker.prototype.terminate = function patchedTerminate() {
-          window.__j3TerminatedWorkers += 1;
-          return window.__j3OrigTerminate.call(this);
+      window.__j3DeadlineTerminations = [];
+      if (!window.__j3OrigWorker) {
+        const OrigWorker = window.Worker;
+        window.__j3OrigWorker = OrigWorker;
+        window.Worker = function TrackedWorker(url, opts) {
+          const w = new OrigWorker(url, opts);
+          const startedAt = performance.now();
+          let settledByEvent = false;
+          w.addEventListener("message", () => { settledByEvent = true; });
+          w.addEventListener("error", () => { settledByEvent = true; });
+          const origTerm = w.terminate.bind(w);
+          w.terminate = () => {
+            if (!settledByEvent) {
+              window.__j3DeadlineTerminations.push(performance.now() - startedAt);
+            }
+            return origTerm();
+          };
+          return w;
         };
+        window.Worker.prototype = OrigWorker.prototype;
       }
     });
     try {
@@ -664,10 +699,12 @@ test("J3CodeEditor and J3EditorSearch support keyboard save, find toggle, Enter/
       await horizInput.fill("日+");
       await expect(horizSearch.locator(".j3-editor-search-count")).toHaveText("1 of 1");
       await horizSearch.locator("button.j3-editor-search-toggle").click();
-      const beforeTerm = await page.evaluate(() => window.__j3TerminatedWorkers);
+      const beforeDeadlines = await page.evaluate(() => window.__j3DeadlineTerminations.length);
       await horizInput.fill("((?:漢|.)+)+!$");
-      // Observe real deadline termination BEFORE entering recovery query (a10.4).
-      await expect.poll(() => page.evaluate(() => window.__j3TerminatedWorkers)).toBeGreaterThan(beforeTerm);
+      // Observe real deadline termination (no message/error event, elapsed >= 40 ms) BEFORE entering recovery query.
+      await expect.poll(() =>
+        page.evaluate((prev) => window.__j3DeadlineTerminations.slice(prev).some((ms) => ms >= 40), beforeDeadlines),
+      ).toBe(true);
       await expect(horizSearch.locator(".j3-editor-search-count")).toHaveText("Search limit reached");
       await expect(horizSearch.locator("button.j3-editor-search-replace-all")).toBeDisabled();
       // Subsequent ordinary regex recovers cleanly after termination.
@@ -677,9 +714,9 @@ test("J3CodeEditor and J3EditorSearch support keyboard save, find toggle, Enter/
       await expect(horizSearch).toHaveCount(0);
     } finally {
       await page.evaluate(() => {
-        if (window.__j3OrigTerminate) {
-          Worker.prototype.terminate = window.__j3OrigTerminate;
-          delete window.__j3OrigTerminate;
+        if (window.__j3OrigWorker) {
+          window.Worker = window.__j3OrigWorker;
+          delete window.__j3OrigWorker;
         }
       });
     }

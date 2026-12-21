@@ -587,7 +587,7 @@ describe("J3CodeEditor", () => {
     ]);
   });
 
-  it("resolves a5–a10 native non-u regex semantics, same-origin worker fallback, Find reveal, and Find focus regressions", async () => {
+  it("resolves a5–a11 native non-u regex semantics, same-origin worker fallback, Find reveal, and Find focus regressions", async () => {
     // a5.1: partial prefix inside nested concat finds exact match.
     expect(searchEditorMatches("acb", "(?:a.)b", [".*"])).toEqual({ matches: [[0, 3]], incomplete: false });
 
@@ -853,6 +853,25 @@ describe("J3CodeEditor", () => {
         },
       });
       expect(matchCapRes).toEqual({ matches: [[0, 5]], incomplete: true });
+
+      // a11.2: Inner prefix character comparisons charge steps and check deadlines in both Aa and non-Aa modes.
+      let innerPrefixCi: { matches: Array<[number, number]>; incomplete: boolean } | null = null;
+      runEditorRegexAsync("append", "apples", [".*"], {
+        maxSteps: 1,
+        onResult(res) {
+          innerPrefixCi = res;
+        },
+      });
+      expect(innerPrefixCi).toEqual({ matches: [], incomplete: true });
+
+      let innerPrefixCs: { matches: Array<[number, number]>; incomplete: boolean } | null = null;
+      runEditorRegexAsync("append", "apples", ["Aa", ".*"], {
+        maxSteps: 1,
+        onResult(res) {
+          innerPrefixCs = res;
+        },
+      });
+      expect(innerPrefixCs).toEqual({ matches: [], incomplete: true });
     } finally {
       vi.stubGlobal("Worker", originalWorker);
     }

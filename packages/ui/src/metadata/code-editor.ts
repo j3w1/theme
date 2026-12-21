@@ -848,6 +848,11 @@ export function executeEditorRegexWithStatus(
         }
         if (source.charCodeAt(i) !== first) continue;
         for (let j = 1; j < len; j += 1) {
+          steps += 1;
+          if (steps > maxSteps || ((steps & 4095) === 0 && (typeof performance !== "undefined" ? performance.now() : Date.now()) - startMs > maxMs)) {
+            budgetExceeded = true;
+            return source.length + 1;
+          }
           if (source.charCodeAt(i + j) !== literalPrefix.charCodeAt(j)) continue outer;
         }
         return i;
@@ -865,6 +870,11 @@ export function executeEditorRegexWithStatus(
         const c0 = source.charCodeAt(i);
         if ((c0 >= 65 && c0 <= 90 ? c0 | 32 : c0) !== first) continue;
         for (let j = 1; j < len; j += 1) {
+          steps += 1;
+          if (steps > maxSteps || ((steps & 4095) === 0 && (typeof performance !== "undefined" ? performance.now() : Date.now()) - startMs > maxMs)) {
+            budgetExceeded = true;
+            return source.length + 1;
+          }
           const cj = source.charCodeAt(i + j);
           if ((cj >= 65 && cj <= 90 ? cj | 32 : cj) !== prefixLowerCodes[j]) continue outer;
         }
