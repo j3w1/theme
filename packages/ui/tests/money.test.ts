@@ -1176,3 +1176,146 @@ it("C3-04b (#312, a6.1): preserves lastObservedRaw baseline across temporary sto
     storageMock.mockRestore();
   }
 });
+
+it("C3-04b (#312, a8.1): establishes fallback baseline on first recovery read after cold startup outage and resyncs on external change", async () => {
+  let storedRaw: string | null = "0";
+  let outage = true;
+  const securityError = () => { throw new DOMException("Storage access denied", "SecurityError"); };
+  const storageMock = vi.spyOn(window, "sessionStorage", "get").mockReturnValue({
+    getItem: (key: string) => {
+      if (outage) securityError();
+      return key === "j3-privacy" ? storedRaw : null;
+    },
+    setItem: (key: string, value: string) => {
+      if (outage) securityError();
+      if (key === "j3-privacy") storedRaw = value;
+    },
+    removeItem: (key: string) => {
+      if (outage) securityError();
+      if (key === "j3-privacy") storedRaw = null;
+    },
+  } as unknown as Storage);
+
+  try {
+    // 1) Cold startup outage with pre-existing '0' (no prior successful read): set(true) enters fallback with unknown baseline.
+    const mode = usePrivacyMode();
+    expect(mode.masked.value).toBe(false);
+    expect(() => mode.set(true)).not.toThrow();
+    expect(mode.masked.value).toBe(true);
+    expect(document.documentElement.dataset.j3Privacy).toBe("1");
+
+    // 2) Storage recovers with '0' unchanged -> first read establishes baseline and preserves masked state; mounting J3Money stays masked.
+    outage = false;
+    const afterRecover = usePrivacyMode();
+    expect(afterRecover.masked.value).toBe(true);
+    expect(mode.masked.value).toBe(true);
+    expect(document.documentElement.dataset.j3Privacy).toBe("1");
+
+    const mountedMasked = mount(J3Money, { props: { amount: 500 } });
+    await nextTick();
+    expect(mode.masked.value).toBe(true);
+    expect(document.documentElement.dataset.j3Privacy).toBe("1");
+    expect(mountedMasked.attributes("data-money")).toBe("neutral");
+    expect(mountedMasked.find(".j3-money-sr").text()).toBe("masked amount");
+    mountedMasked.unmount();
+
+    // 3) Genuine external change ('0' -> null) clears fallback and resyncs cleanly.
+    window.sessionStorage.removeItem("j3-privacy");
+    const afterExternalClear = usePrivacyMode();
+    expect(afterExternalClear.masked.value).toBe(false);
+    expect(mode.masked.value).toBe(false);
+    expect(document.documentElement.dataset.j3Privacy).toBeUndefined();
+
+    // 4) Cold startup outage with empty/null storage: set(true) survives recovery with null unchanged, then resyncs on null -> '0'.
+    resetPrivacyMode();
+    storedRaw = null;
+    outage = true;
+    const modeNull = usePrivacyMode();
+    expect(() => modeNull.set(true)).not.toThrow();
+    expect(modeNull.masked.value).toBe(true);
+    expect(document.documentElement.dataset.j3Privacy).toBe("1");
+
+    outage = false;
+    expect(usePrivacyMode().masked.value).toBe(true);
+    expect(document.documentElement.dataset.j3Privacy).toBe("1");
+
+    const mountedMaskedNull = mount(J3Money, { props: { amount: 500 } });
+    await nextTick();
+    expect(modeNull.masked.value).toBe(true);
+    expect(document.documentElement.dataset.j3Privacy).toBe("1");
+    expect(mountedMaskedNull.attributes("data-money")).toBe("neutral");
+    expect(mountedMaskedNull.find(".j3-money-sr").text()).toBe("masked amount");
+    mountedMaskedNull.unmount();
+
+    storedRaw = "0";
+    expect(usePrivacyMode().masked.value).toBe(false);
+    expect(modeNull.masked.value).toBe(false);
+    expect(document.documentElement.dataset.j3Privacy).toBeUndefined();
+
+    // 5) Cold startup outage inverse direction: pre-existing '1' + set(false) stays unmasked on recovery, then resyncs on '1' -> '0' -> '1'.
+    resetPrivacyMode();
+    storedRaw = "1";
+    outage = true;
+    const modeInv = usePrivacyMode();
+    expect(() => modeInv.set(false)).not.toThrow();
+    expect(modeInv.masked.value).toBe(false);
+    expect(document.documentElement.dataset.j3Privacy).toBeUndefined();
+
+    outage = false;
+    expect(usePrivacyMode().masked.value).toBe(false);
+    expect(document.documentElement.dataset.j3Privacy).toBeUndefined();
+
+    const mountedUnmasked = mount(J3Money, { props: { amount: 500 } });
+    await nextTick();
+    expect(modeInv.masked.value).toBe(false);
+    expect(document.documentElement.dataset.j3Privacy).toBeUndefined();
+    expect(mountedUnmasked.attributes("data-money")).toBe("in");
+    mountedUnmasked.unmount();
+
+    storedRaw = "0";
+    expect(usePrivacyMode().masked.value).toBe(false);
+    storedRaw = "1";
+    expect(usePrivacyMode().masked.value).toBe(true);
+    expect(document.documentElement.dataset.j3Privacy).toBe("1");
+  } finally {
+    storageMock.mockRestore();
+  }
+});
+
+it("C3-04b (#312, a8.2): preserves pre-existing html[data-j3-privacy='1'] when initial storage read throws SecurityError with no explicit choice", async () => {
+  const securityError = () => { throw new DOMException("Storage access denied", "SecurityError"); };
+  const storageMock = vi.spyOn(window, "sessionStorage", "get").mockReturnValue({
+    getItem: securityError,
+    setItem: securityError,
+  } as unknown as Storage);
+
+  try {
+    // Host pre-paint script set data-j3-privacy="1" before hydration.
+    document.documentElement.dataset.j3Privacy = "1";
+
+    // Standalone usePrivacyMode() and direct syncPrivacyFromStorage() must NOT erase the pre-hydration marker on read failure.
+    const mode = usePrivacyMode();
+    expect(document.documentElement.dataset.j3Privacy).toBe("1");
+    expect(() => syncPrivacyFromStorage()).not.toThrow();
+    expect(document.documentElement.dataset.j3Privacy).toBe("1");
+
+    // Mounting J3Money while storage reads still throw also leaves pre-hydration marker intact.
+    const money = mount(J3Money, { props: { amount: 500 } });
+    await nextTick();
+    expect(document.documentElement.dataset.j3Privacy).toBe("1");
+    money.unmount();
+
+    // Once the user makes an explicit choice, applyPrivacyDocumentAttr reflects it even while storage throws.
+    expect(() => mode.set(false)).not.toThrow();
+    expect(document.documentElement.dataset.j3Privacy).toBeUndefined();
+    expect(() => syncPrivacyFromStorage()).not.toThrow();
+    expect(document.documentElement.dataset.j3Privacy).toBeUndefined();
+
+    expect(() => mode.set(true)).not.toThrow();
+    expect(document.documentElement.dataset.j3Privacy).toBe("1");
+    expect(() => syncPrivacyFromStorage()).not.toThrow();
+    expect(document.documentElement.dataset.j3Privacy).toBe("1");
+  } finally {
+    storageMock.mockRestore();
+  }
+});

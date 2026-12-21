@@ -348,6 +348,7 @@ function applyPrivacyDocumentAttr(masked: boolean): void {
 // Allocate lazily so importing unrelated components from @j3w1/ui never retains Vue ref state.
 let sessionPrivacyRef: Ref<boolean> | null = null;
 let lastObservedRaw: string | null | undefined = undefined;
+let hasExplicitChoice = false;
 let storageWriteFallback = false;
 let fallbackBaselineRaw: string | null | undefined = undefined;
 
@@ -365,12 +366,21 @@ export function syncPrivacyFromStorage(): void {
   const sessionPrivacy = getSessionPrivacy();
   const read = readStoredPrivacy();
   if (!read.ok) {
-    applyPrivacyDocumentAttr(sessionPrivacy.value);
+    if (hasExplicitChoice || storageWriteFallback) {
+      applyPrivacyDocumentAttr(sessionPrivacy.value);
+    }
     return;
   }
-  if (storageWriteFallback && fallbackBaselineRaw !== undefined && read.raw === fallbackBaselineRaw) {
-    applyPrivacyDocumentAttr(sessionPrivacy.value);
-    return;
+  if (storageWriteFallback) {
+    if (fallbackBaselineRaw === undefined) {
+      fallbackBaselineRaw = read.raw;
+      applyPrivacyDocumentAttr(sessionPrivacy.value);
+      return;
+    }
+    if (read.raw === fallbackBaselineRaw) {
+      applyPrivacyDocumentAttr(sessionPrivacy.value);
+      return;
+    }
   }
   clearStorageWriteFallback();
   const stored = read.raw === "1";
@@ -382,6 +392,7 @@ export function syncPrivacyFromStorage(): void {
 
 export function resetPrivacyMode(): void {
   lastObservedRaw = undefined;
+  hasExplicitChoice = false;
   clearStorageWriteFallback();
   applyPrivacyDocumentAttr(false);
   if (sessionPrivacyRef) sessionPrivacyRef.value = false;
@@ -409,6 +420,7 @@ export function usePrivacyMode(): J3PrivacyMode {
   const sessionPrivacy = getSessionPrivacy();
   function set(value: boolean): void {
     const next = Boolean(value);
+    hasExplicitChoice = true;
     if (writeStoredPrivacy(next)) {
       clearStorageWriteFallback();
     } else {
