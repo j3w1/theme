@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "package": {
+    "name": "@j3w1/ui",
+    "version": "5.0.0-alpha.0"
+  },
+  "version": "5.0.0-alpha.0",
+  "component": {
+    "id": "j3timeline",
+    "name": "J3Timeline",
+    "import": "@j3w1/ui",
+    "group": "Data display > Lists",
+    "props": {
+      "items": {
+        "type": "readonly J3TimelineItem[]",
+        "required": false
+      },
+      "current": {
+        "type": "string | number",
+        "required": false
+      },
+      "day": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "progress": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "stepper": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "selectable": {
+        "type": "boolean | \"all\"",
+        "required": false
+      }
+    },
+    "slots": {
+      "item": {
+        "props": [
+          "scope: { item: J3TimelineItem }"
+        ]
+      }
+    },
+    "events": {},
+    "methods": {},
+    "tokens": [
+      "--color-v5-accent",
+      "--color-v5-active",
+      "--color-v5-canvas",
+      "--color-v5-edge",
+      "--color-v5-green",
+      "--color-v5-heading",
+      "--color-v5-line",
+      "--color-v5-money-in",
+      "--color-v5-muted",
+      "--color-v5-text",
+      "--color-v5-track",
+      "--font-weight-bold",
+      "--font-weight-regular",
+      "--radius-none",
+      "--v5-size-control-height",
+      "--v5-size-gap",
+      "--v5-size-hair",
+      "--v5-size-space-12",
+      "--v5-size-space-16",
+      "--v5-size-space-4",
+      "--v5-size-space-6",
+      "--v5-type-font-caption",
+      "--v5-type-font-panel",
+      "--v5-type-mono"
+    ],
+    "purpose": "Show a sequence of decisions or a day of scheduled work.",
+    "usage": "Use the current item key for the active step. Set start and end as local hours for day lanes.",
+    "onPhones": "Milestone details wrap alongside the rail. Scroll the schedule inside its frame.",
+    "doAndDont": {
+      "do": [
+        "Use the vertical variant for audit logs and the compact stepper for 3–6 linear stages."
+      ],
+      "dont": [
+        "Don’t crowd more than 6 steps into a horizontal stepper (switch to vertical)."
+      ]
+    },
+    "states": [
+      "Done node",
+      "Current node",
+      "Pending node"
+    ],
+    "related": [
+      "j3list",
+      "j3listrow",
+      "j3activityrow"
+    ],
+    "change": null,
+    "keyboard": "Adds no tab stop of its own. Controls placed inside the #item slot keep their own keyboard order and focus rings.",
+    "accessibility": "Renders an ordered list (ol) of milestones or scheduled work with 13 / 18 px mono typography (D-061 rem products). The active step matched by current sets aria-current=\"step\" with bold v5 heading text; progress and stepper modes draw 10 px circular progress nodes (money-in ✓ for done, accent dot with a 2 px canvas inner ring for current, hollow edge ring and muted text for pending), horizontal stepper mode connects adjacent steps with 1 px v5 line rules, meta lines render as muted 11 / 16 px rows under the title in a subgrid, and day mode plots bounded 0–24 hour accent bars on 4 px v5 track lanes (aria-hidden). Selection follows the provider and defaults to on for content.",
+    "docsUrl": "https://j3w1.github.io/theme/components/j3timeline/",
+    "markdownUrl": "https://j3w1.github.io/theme/components/j3timeline.md"
+  }
+}
