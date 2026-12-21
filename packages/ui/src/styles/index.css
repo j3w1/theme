@@ -72,6 +72,8 @@
 @import "./components/j3banner.css";
 @import "./components/j3toast.css";
 @import "./components/j3chart.css";
+@import "./components/j3listrow.css";
+@import "./components/j3activityrow.css";
 @import "./components/j3graph.css";
 @import "./components/j3nodechip.css";
 /* C5 components (C5 coordinator): each in its own @layer j3.components block. */
@@ -85,3 +87,5 @@
 @import "./components/j3jsonviewer.css";
 @import "./components/j3diagnostics.css";
 @import "./components/j3exampleframe.css";
+@import "./components/j3messagebubble.css";
+@import "./components/j3messagelist.css";

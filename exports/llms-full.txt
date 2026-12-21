@@ -3689,8 +3689,8 @@ Import from `@j3w1/ui`.
 ## Related
 
 - J3List
-- J3ListRow
-- J3ActivityRow
+- [J3ListRow](https://j3w1.github.io/theme/components/j3listrow/)
+- [J3ActivityRow](https://j3w1.github.io/theme/components/j3activityrow/)
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Status
 
@@ -6467,8 +6467,8 @@ Import from `@j3w1/ui`.
 ## Related
 
 - J3List
-- J3ListRow
-- J3ActivityRow
+- [J3ListRow](https://j3w1.github.io/theme/components/j3listrow/)
+- [J3ActivityRow](https://j3w1.github.io/theme/components/j3activityrow/)
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Timeline
 
@@ -6574,8 +6574,8 @@ Import from `@j3w1/ui`.
 ## Related
 
 - J3List
-- J3ListRow
-- J3ActivityRow
+- [J3ListRow](https://j3w1.github.io/theme/components/j3listrow/)
+- [J3ActivityRow](https://j3w1.github.io/theme/components/j3activityrow/)
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Board
 
@@ -6667,8 +6667,8 @@ Import from `@j3w1/ui`.
 ## Related
 
 - J3List
-- J3ListRow
-- J3ActivityRow
+- [J3ListRow](https://j3w1.github.io/theme/components/j3listrow/)
+- [J3ActivityRow](https://j3w1.github.io/theme/components/j3activityrow/)
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Alert
 
@@ -7220,6 +7220,243 @@ Import from `@j3w1/ui`.
 ## Related
 
 - J3Sparkline
+
+# @j3w1/ui 5.0.0-alpha.0 — J3ListRow
+
+Theme 5.0.0-alpha.0 · Data display > Lists
+
+[Documentation](https://j3w1.github.io/theme/components/j3listrow/)
+
+Align a record name with metadata and a trailing value.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3ListRow } from "@j3w1/ui";
+
+const active = ref(false);
+</script>
+
+<template>
+  <J3ListRow
+    title="Order R14"
+    meta="18 labels · Today"
+    value="$84"
+    interactive
+    :active="active"
+    @select="active = !active"
+  />
+</template>
+```
+
+## Usage
+
+Enable interactive only when selecting the row does something. Keep independent actions in the actions slot.
+
+### On phones
+
+Swipe to reveal row actions or use the visible actions button.
+
+## States
+
+- The component has one state; the examples above show it.
+
+## Keyboard
+
+A static row adds no tab stop. When interactive, href (passing URL safety), or an activate listener is present, the row renders a full-row overlay control (.j3-row-action) as a single tab stop drawing a 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only; nested controls in actions remain separate tab stops above the overlay, and on coarse pointers the mobile actions toggle (.j3-row-more) draws J3Button's focus ring. Disabled rows set aria-disabled on the hit-testable root, keep static text exposed to assistive technology, mark the actions container inert, disable the built-in row action and mobile toggle, and remove slotted controls in leading, content and trailing slots from the tab order while blocking activation and moving focus out if already focused.
+
+## Accessibility
+
+Aligns a record title, optional metadata and detail lines, optional leading slot or J3Status state, trailing value/time/J3Badge count column, and optional independent actions. Standalone rows use 5 / 10 px padding, 8 px gaps, a 1 px v5 line bottom border, and 11.5 px mono UI text (1.5 line height); titles use bold v5 heading ink when paired with metadata (resting in v5 text rose when title-only), metadata uses 11 / 16 px v5 muted ink (v5 text rose when active), active rows expose aria-current="true" (with Highlight/HighlightText under forced-colors on enabled rows), and unread rows draw bold v5 heading titles. Safe href values (http/https with host, mailto, anchors, queries, relative paths) render an anchor with external target and noopener noreferrer for absolute http(s); unsafe schemes (javascript:, data:, vbscript:, file:, ftp:, tel:, blob:, network-path //, control chars) are refused and fall back to a button when otherwise actionable or a plain row. Clickable rows lift to v5 hover under pointer; disabled rows fade to 38 % with a 1 px v5 disabled border, not-allowed cursor on the hit-testable root, blocked activation, and never lift on hover (A31). On coarse pointers with an actions slot, swipe left/right or use the visible actions toggle button to reveal actions. Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+- The row action overlay (when interactive, href, or activate is set): 1 px solid v5 focus red, 2 px outside its edge.
+- The mobile actions toggle (coarse pointer, when actions slot is set): J3Button's ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `title` | `string` | No | — |
+| `meta` | `string` | No | — |
+| `value` | `string \| number` | No | — |
+| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "warn" \| "fail" \| "down" \| "info"` | No | — |
+| `detail` | `string` | No | — |
+| `time` | `string` | No | — |
+| `count` | `number` | No | — |
+| `unread` | `boolean` | No | `false` |
+| `active` | `boolean` | No | `false` |
+| `disabled` | `boolean` | No | `false` |
+| `interactive` | `boolean` | No | `false` |
+| `href` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `leading` | — |
+| `default` | — |
+| `meta` | — |
+| `trailing` | — |
+| `actions` | — |
+
+| Event | Payload |
+| --- | --- |
+| `select` | — |
+| `activate` | `event: MouseEvent` |
+
+## Tokens
+
+- `--color-v5-bright`
+- `--color-v5-disabled-border`
+- `--color-v5-focus`
+- `--color-v5-heading`
+- `--color-v5-hover`
+- `--color-v5-icon`
+- `--color-v5-line`
+- `--color-v5-muted`
+- `--color-v5-text`
+- `--v5-motion-motion-ease`
+- `--v5-motion-motion-fast`
+- `--v5-size-gap`
+- `--v5-size-hair`
+- `--v5-size-space-10`
+- `--v5-size-space-2`
+- `--v5-size-space-4`
+- `--v5-state-disabled-opacity`
+- `--v5-type-font-caption`
+- `--v5-type-font-ui`
+- `--v5-type-leading-ui`
+- `--v5-type-mono`
+
+## Related
+
+- J3List
+- [J3ActivityRow](https://j3w1.github.io/theme/components/j3activityrow/)
+- [J3VirtualList](https://j3w1.github.io/theme/components/j3virtuallist/)
+
+# @j3w1/ui 5.0.0-alpha.0 — J3ActivityRow
+
+Theme 5.0.0-alpha.0 · Data display > Lists
+
+[Documentation](https://j3w1.github.io/theme/components/j3activityrow/)
+
+Explain what changed, when it happened and how to recover.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3ActivityRow, J3Button } from "@j3w1/ui";
+
+const state = ref<"failed" | "ok">("failed");
+</script>
+
+<template>
+  <J3ActivityRow
+    title="Packing list"
+    meta="Last sync"
+    time="14:25"
+    :state="state"
+  >
+    <template #actions>
+      <J3Button v-if="state === 'failed'" @click="state = 'ok'">Retry</J3Button>
+    </template>
+  </J3ActivityRow>
+</template>
+```
+
+## Usage
+
+A failed row should offer a relevant retry action. Keep the time short and preserve the original record.
+
+### On phones
+
+Open row actions from the visible control when swiping is inconvenient.
+
+## States
+
+- The component has one state; the examples above show it.
+
+## Keyboard
+
+A static activity row adds no tab stop. When interactive, href (passing URL safety), or an activate listener is present, the row renders a full-row overlay control (.j3-row-action) as a single tab stop drawing a 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only; nested controls such as Retry in actions remain independent tab stops, and on coarse pointers the mobile actions toggle (.j3-row-more) draws J3Button's focus ring. Disabled rows set aria-disabled on the hit-testable root, keep static text exposed to assistive technology, mark the actions container inert, disable the built-in row action and mobile toggle, and remove slotted controls in leading, content and trailing slots from the tab order while blocking activation and moving focus out if already focused.
+
+## Accessibility
+
+Shares the compact row layout (5 / 10 px padding, 8 px gaps, 1 px v5 line bottom border, 11.5 px mono text at 1.5 line height) tailored for activity and sync history: leading J3Status state (or leading slot), bold v5 bright title at rest switching to bold v5 heading when unread, 11 / 16 px v5 text rose metadata and short trailing timestamp, and an actions slot for recovery actions such as Retry. Active rows expose aria-current="true" (with Highlight/HighlightText under forced-colors on enabled rows). Safe href handling, clickable v5 hover lift, A31 disabled guard (38 % opacity, 1 px v5 disabled border, not-allowed cursor on the hit-testable root, never lifts on hover), and coarse-pointer swipe/toggle row actions match J3ListRow. Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+- The row action overlay (when interactive, href, or activate is set): 1 px solid v5 focus red, 2 px outside its edge.
+- The mobile actions toggle (coarse pointer, when actions slot is set): J3Button's ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `title` | `string` | No | — |
+| `meta` | `string` | No | — |
+| `value` | `string \| number` | No | — |
+| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "warn" \| "fail" \| "down" \| "info"` | No | — |
+| `detail` | `string` | No | — |
+| `time` | `string` | No | — |
+| `count` | `number` | No | — |
+| `unread` | `boolean` | No | `false` |
+| `active` | `boolean` | No | `false` |
+| `disabled` | `boolean` | No | `false` |
+| `interactive` | `boolean` | No | `false` |
+| `href` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `leading` | — |
+| `default` | — |
+| `meta` | — |
+| `trailing` | — |
+| `actions` | — |
+
+| Event | Payload |
+| --- | --- |
+| `select` | — |
+| `activate` | `event: MouseEvent` |
+
+## Tokens
+
+- `--color-v5-bright`
+- `--color-v5-disabled-border`
+- `--color-v5-focus`
+- `--color-v5-heading`
+- `--color-v5-hover`
+- `--color-v5-icon`
+- `--color-v5-line`
+- `--color-v5-text`
+- `--v5-motion-motion-ease`
+- `--v5-motion-motion-fast`
+- `--v5-size-gap`
+- `--v5-size-hair`
+- `--v5-size-space-10`
+- `--v5-size-space-2`
+- `--v5-size-space-4`
+- `--v5-state-disabled-opacity`
+- `--v5-type-font-caption`
+- `--v5-type-font-ui`
+- `--v5-type-leading-ui`
+- `--v5-type-mono`
+
+## Related
+
+- J3List
+- [J3ListRow](https://j3w1.github.io/theme/components/j3listrow/)
+- [J3VirtualList](https://j3w1.github.io/theme/components/j3virtuallist/)
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Graph
 
@@ -8751,3 +8988,313 @@ Import from `@j3w1/ui`.
 - [J3Tabs](https://j3w1.github.io/theme/components/j3tabs/)
 - J3Pagination
 - J3Toolbar
+
+# @j3w1/ui 5.0.0-alpha.0 — J3MessageList
+
+Theme 5.0.0-alpha.0 · Messaging > Conversations
+
+[Documentation](https://j3w1.github.io/theme/components/j3messagelist/)
+
+Group a chronological conversation by day and sender.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3MessageList, type J3MessageId, type J3MessageItem } from "@j3w1/ui";
+
+const selected = ref<J3MessageId[]>([]);
+const unreadCount = ref(2);
+const transcript: J3MessageItem[] = [
+  { id: 1, day: "Dec 11", sender: "Ana", text: "Grouped messages sit 2 px apart.", time: "09:12" },
+  { id: 2, day: "Dec 11", sender: "Ana", text: "First bubble carries the tail.", time: "09:12" },
+  { id: 3, day: "Dec 12", sender: "Lin", text: "Ships today.", time: "09:11" },
+  { id: 4, day: "Dec 12", text: "Confirmed.", own: true, state: "read", time: "09:14" },
+];
+</script>
+
+<template>
+  <J3MessageList
+    :messages="transcript"
+    selection
+    v-model:selected="selected"
+    :unread="3"
+    :unread-count="unreadCount"
+    typing="Ana"
+    @latest="unreadCount = 0"
+  />
+</template>
+```
+
+## Usage
+
+Keep messages in order and identify the first unread one by id. Use the jump button to return to the latest message.
+
+### Do and don't
+
+- Do: Use J3MessageList for thread chrome and grouping, and J3MessageBubble for individual message layouts.
+- Don't: Don’t hijack user scroll position when the user has scrolled up to read earlier messages (show jump-to-latest instead).
+
+### On phones
+
+Day labels stick while messages scroll. Tap the latest control to return to the end.
+
+## States
+
+- Typing indicator
+- Jump to latest
+
+## Keyboard
+
+The thread scrolls inside J3ScrollArea: when messages overflow, its viewport is one tab stop with arrow, Page Up, Page Down, Home, End and Space scrolling. When hasMore is set, Load earlier is a J3Button tab stop; when selection is enabled, each message adds a J3Checkbox tab stop; when scrolled up or unreadCount is positive, the jump-to-latest button is one tab stop (1 px solid v5 focus ring 2 px outside its edge) and recovers focus deterministically into the thread when activating it removes the button. Interactive parts inside each J3MessageBubble keep their own tab stops in source order.
+
+## Accessibility
+
+Renders a chronological conversation inside a named J3ScrollArea (label, default "Messages") wrapping a polite live region (role log, aria-live polite, default "Conversation") and a role list whose message wrappers own one role listitem per row (including any selection checkbox, with zero nested listitems on J3MessageBubble). Consecutive messages from the same sender and side on the same day sit 2 px apart with joined corners, while separate groups sit 8 px apart with a tail on the first bubble. Sticky day pills use color.v5.track on a 1 px color.v5.line border; the unread divider marks the first unread message id with hairlines and an Intl.PluralRules count label. Threads up to 200 messages render every row in the DOM; above 200 messages, J3MessageList switches to measured variable-height windowing inside J3ScrollArea (one viewport of overscan above and below) with aria-setsize and aria-posinset on rendered rows, anchored scroll position as heights are measured, and polite live-region announcements restricted to newly appended messages (above 200 messages, browser find-in-page searches only rendered rows). Typing renders three pulsing 5 px dots on color.v5.typing-pill (D-070) with a 1 px color.v5.line border that stop at 0.8 opacity under reduced motion or a provider with motion reduce. Jump to latest exposes a full accessible name including the unread count and uses a color.v5.latest-count (D-071) count pill with color.v5.heading text. When a scrollKey already holds a stored or fallback-cached message anchor, mount restores that anchored message and offset across both non-windowed and windowed modes (including remounts that cross the 200-message threshold) rather than jumping to the bottom; otherwise a fresh thread opens at the latest message and stays pinned while late media loads unless the reader scrolls up. Selection follows the provider (forwarded to J3ScrollArea, fallback bubbles and slotted children) and defaults to on for content.
+
+## Focus ring
+
+- Its scroll area's viewport, when the thread scrolls (tabindex 0): J3ScrollArea's ring.
+- The Load earlier button (when hasMore is set): J3Button's ring.
+- A message selection checkbox (when selection is enabled): 1 px solid v5 focus red, 1 px outside its edge.
+- The jump-to-latest button: 1 px solid v5 focus red, 2 px outside its edge.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `messages` | `readonly J3MessageItem[]` | No | — |
+| `typing` | `string` | No | — |
+| `unread` | `string \| number` | No | — |
+| `unreadCount` | `number` | No | — |
+| `loading` | `boolean` | No | `false` |
+| `hasMore` | `boolean` | No | `false` |
+| `height` | `number` | No | `360` |
+| `label` | `string` | No | — |
+| `selection` | `boolean` | No | `false` |
+| `selected` | `readonly (string \| number)[]` | No | — |
+| `scrollKey` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `message` | `scope: { message: J3MessageItem; position: J3MessagePosition }` |
+| `empty` | — |
+
+| Event | Payload |
+| --- | --- |
+| `retry` | `message: J3MessageItem` |
+| `react` | `message: J3MessageItem, reaction: J3MessageReaction` |
+| `zoom` | `message: J3MessageItem, src: string` |
+| `older` | — |
+| `update:selected` | `selected: (string \| number)[]` |
+| `latest` | — |
+| `forward` | `message: J3MessageItem` |
+| `quote` | `message: J3MessageItem, quote: J3MessageQuote` |
+
+## Tokens
+
+- `--color-v5-bright`
+- `--color-v5-canvas`
+- `--color-v5-focus`
+- `--color-v5-hairline`
+- `--color-v5-heading`
+- `--color-v5-hover`
+- `--color-v5-latest-count`
+- `--color-v5-line`
+- `--color-v5-muted`
+- `--color-v5-rose`
+- `--color-v5-text`
+- `--color-v5-track`
+- `--color-v5-typing-pill`
+- `--v5-motion-progress-slide`
+- `--v5-motion-regular`
+- `--v5-size-gutter`
+- `--v5-size-hair`
+- `--v5-size-space-12`
+- `--v5-size-space-16`
+- `--v5-size-space-2`
+- `--v5-size-space-4`
+- `--v5-size-space-6`
+- `--v5-size-space-8`
+- `--v5-type-font-caption`
+- `--v5-type-font-reading`
+- `--v5-type-font-ui`
+- `--v5-type-mono`
+
+## Related
+
+- J3ChatRow
+- [J3MessageBubble](https://j3w1.github.io/theme/components/j3messagebubble/)
+- J3Composer
+
+# @j3w1/ui 5.0.0-alpha.0 — J3MessageBubble
+
+Theme 5.0.0-alpha.0 · Messaging > Conversations
+
+[Documentation](https://j3w1.github.io/theme/components/j3messagebubble/)
+
+Represent one message, its translation and its delivery state.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3MessageBubble, J3Stack } from "@j3w1/ui";
+
+const state = ref<"failed" | "sending">("failed");
+</script>
+
+<template>
+  <J3Stack :gap="8">
+    <J3MessageBubble sender="Ana" text="Please confirm the carton count." time="15:20" />
+    <J3MessageBubble text="Confirmed, 14 cartons." own state="read" time="15:21" />
+    <J3MessageBubble
+      text="Uploading build"
+      :state="state"
+      own
+      time="15:22"
+      error="Network timeout"
+      @retry="state = 'sending'"
+    />
+  </J3Stack>
+</template>
+```
+
+## Usage
+
+Keep delivery metadata inside the bubble. A failed message offers Retry. Interactive or image content uses square corners.
+
+### Do and don't
+
+- Do: Use
+- Do: square
+- Do: whenever a bubble embeds buttons, fields, or cards.
+- Don't: Don’t repeat sender avatar and name on every consecutive bubble in the same group.
+
+### On phones
+
+Time and delivery state stay inside the bubble and sender notes wrap.
+
+## States
+
+- Incoming (#0d0707)
+- Sent and read
+- Square (controls)
+
+## Keyboard
+
+Plain bubbles add no tab stop. Reply quotes (-3 px ring), media grid photos (-2 px ring), validated link cards (2 px ring), forward buttons (2 px ring), reaction chips (2 px ring) and failed-message Retry J3Buttons (2 px ring) are native interactive controls in source order; the built-in image preview modal traps Tab and Shift+Tab within its focusable controls and pressing Escape closes it and returns focus to the triggering photo.
+
+## Accessibility
+
+Renders a role listitem when standalone (and omits nested role listitem inside J3MessageList) whose aria-label combines sender, senderNote, time and state (or "deleted") so truncated notes are still read in full without native title attributes. Message body, quoted text and translations use Inter sans (--v5-type-font-sans) while code inside messages, sender names, times, ticks and badges stay Hack Nerd Font (--v5-type-mono). Incoming bubbles fill color.v5.raised with a 1 px color.v5.line frame; own bubbles fill color.v5.message-own with a 1 px color.v5.frame-hover frame; failed bubbles draw a 2 px color.v5.danger frame inside the bubble's box without layout shift; deleted bubbles drop the frame and render italic muted text; system messages render a centred color.v5.track pill. Link cards validate url through safeUrl/linkAttrs (refusing javascript:, data:, vbscript:, file:, ftp:, tel:, blob:, network-path //host and control characters): refused URLs render as a plain role group with no anchor, while valid URLs wrap an anchor in J3Tooltip showing the full destination. Media grids show up to 4 photos with a +N color.v5.media-scrim (D-072) overlay and color.v5.heading text (with the 4th cell naming photo 4 of N plus remaining count) and emit zoom, opening the built-in preview dialog only when no parent zoom listener is attached. Delivery states show J3LoadingIndicator for sending, accessible tick labels (Sent, Delivered, Read in color.v5.green) for own ticks, and J3Status for held, failed, unclear, marked, draft and stopped, positioned by CSS anchor layout with a static fallback. Selection follows the provider (forwarded to nested J3Status, J3LoadingIndicator and slotted children, and honoured by quote text) and defaults to on for content.
+
+## Focus ring
+
+- A reply quote button: 1 px solid v5 focus red, 3 px inside its edge.
+- A media grid photo button: 1 px solid v5 focus red, 2 px inside its edge.
+- A validated link card anchor: 1 px solid v5 focus red, 2 px outside its edge.
+- The forward button: 1 px solid v5 focus red, 2 px outside its edge.
+- A reaction chip button: 1 px solid v5 focus red, 2 px outside its edge.
+- The Retry button on a failed message: J3Button's ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `text` | `string` | No | — |
+| `own` | `boolean` | No | `false` |
+| `sender` | `string` | No | — |
+| `senderNote` | `string` | No | — |
+| `senderColor` | `string` | No | — |
+| `time` | `string` | No | — |
+| `state` | `"sending" \| "sent" \| "delivered" \| "read" \| "edited" \| "deleted" \| "held" \| "failed" \| "unclear" \| "marked" \| "draft" \| "stopped"` | No | — |
+| `image` | `string` | No | — |
+| `images` | `readonly string[]` | No | — |
+| `media` | `readonly string[]` | No | — |
+| `alt` | `string` | No | — |
+| `translation` | `string` | No | — |
+| `lang` | `string` | No | — |
+| `position` | `"single" \| "first" \| "middle" \| "last"` | No | — |
+| `group` | `string` | No | — |
+| `reply` | `string` | No | — |
+| `quote` | `J3MessageQuote` | No | — |
+| `reactions` | `readonly J3MessageReaction[]` | No | — |
+| `file` | `string` | No | — |
+| `size` | `string` | No | — |
+| `error` | `string` | No | — |
+| `link` | `J3MessageLink` | No | — |
+| `forward` | `boolean` | No | `false` |
+| `system` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+| `actions` | — |
+| `meta` | — |
+
+| Event | Payload |
+| --- | --- |
+| `retry` | — |
+| `zoom` | `src: string` |
+| `react` | `reaction: J3MessageReaction` |
+| `forward` | — |
+| `quote` | `quote: J3MessageQuote` |
+
+## Tokens
+
+- `--color-v5-backdrop`
+- `--color-v5-bright`
+- `--color-v5-canvas`
+- `--color-v5-control`
+- `--color-v5-danger`
+- `--color-v5-edge`
+- `--color-v5-focus`
+- `--color-v5-frame-hover`
+- `--color-v5-green`
+- `--color-v5-heading`
+- `--color-v5-hover`
+- `--color-v5-line`
+- `--color-v5-link`
+- `--color-v5-media-scrim`
+- `--color-v5-message-own`
+- `--color-v5-money-out`
+- `--color-v5-muted`
+- `--color-v5-raised`
+- `--color-v5-rose`
+- `--color-v5-text`
+- `--color-v5-track`
+- `--v5-size-bubble`
+- `--v5-size-chip-height`
+- `--v5-size-control-height`
+- `--v5-size-hair`
+- `--v5-size-joined`
+- `--v5-size-link-icon-gap`
+- `--v5-size-space-10`
+- `--v5-size-space-12`
+- `--v5-size-space-16`
+- `--v5-size-space-2`
+- `--v5-size-space-4`
+- `--v5-size-space-6`
+- `--v5-size-space-8`
+- `--v5-type-font-caption`
+- `--v5-type-font-reading`
+- `--v5-type-font-sans`
+- `--v5-type-font-ui`
+- `--v5-type-leading-reading`
+- `--v5-type-leading-ui`
+- `--v5-type-mono`
+
+## Related
+
+- J3ChatRow
+- [J3MessageList](https://j3w1.github.io/theme/components/j3messagelist/)
+- J3Composer
