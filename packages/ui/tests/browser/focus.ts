@@ -38,6 +38,7 @@ import { J3DescriptionList, J3Stat, J3StatList } from "../../src/index";
 import { J3Board, J3Timeline } from "../../src/index";
 import { J3Alert, J3Banner, J3Toast } from "../../src/index";
 import { J3Chart } from "../../src/index";
+import { J3Gauge, J3Latency, J3StackBar } from "../../src/index";
 // C5 components: one import statement each (C5 coordinator).
 import { J3PlatformMark } from "../../src/index";
 import { J3BarcodeLabel } from "../../src/index";
@@ -192,6 +193,10 @@ createApp(() => [
     h(J3Chart, { label: "Storage", type: "treemap", compact: true, items: [{ label: "Photos", value: 48 }] }),
     h(J3Chart, { label: "Split", type: "donut", compact: true, items: [{ label: "Photos", value: 60 }] }),
   ]),
+  // One segment so the focus walk sees one legend button stop without a repeated part name.
+  box("J3StackBar", h(J3StackBar, { label: "Capacity", items: [{ label: "Photos", value: 48 }] })),
+  box("J3Gauge", h(J3Gauge, { label: "Disk storage", caption: "Resets monthly", value: 48, max: 100, marker: 70, markerLabel: "Limit" })),
+  box("J3Latency", h(J3Latency, { label: "Sync API", value: 148, max: 500, items: [122, 135, 181, 115, 152, 142, 148] })),
   // C5 components (C5 coordinator).
   box("J3PlatformMark", h(J3PlatformMark, { platform: "aliwangwang" })),
   box("J3BarcodeLabel", h(J3BarcodeLabel, { kind: "barcode", code: "NP00012345A", name: "Taza de cerámica roja 350 ml", category: "陶瓷杯", language: "zh" })),

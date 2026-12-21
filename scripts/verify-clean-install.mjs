@@ -114,6 +114,9 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Banner: 10 * 1024, // measured 8870 B (+10 % = 9757 B, next KiB; composes J3Button and J3Icon)
   J3Toast: 13 * 1024, // measured 11210 B (+10 % = 12332 B, next KiB; composes J3Button, J3Icon, J3LoadingIndicator and J3Progress)
   J3Chart: 32 * 1024, // measured 29783 B (+10 % = 32762 B, next KiB; composes J3Button, J3Skeleton, J3EmptyState, J3ErrorState, plus normalized plot, overflow guards, legend swatches, badge collision avoidance, rotated/multi-pointer/per-pointer click isolation, RTL LTR direction lock, and wide-glyph axis bounds)
+  J3StackBar: 11 * 1024, // measured 9710 B (+10 % = 10681 B, next KiB; composes J3Button and J3Skeleton)
+  J3Gauge: 4 * 1024, // measured 2967 B (+10 % = 3264 B, next KiB)
+  J3Latency: 34 * 1024, // measured 30885 B (+10 % = 33974 B, next KiB; composes J3Gauge and J3Chart compact sparkline)
   // C5 components (C5 coordinator).
   J3PlatformMark: 33 * 1024, // measured 30444 B (+10 % = 33489 B, next KiB): includes the full v1.38 brand artwork register (brand-paths.json + reference outlines + platform stroke paths), A40 app-scoped brand registry, root SVG validator, and J3Icon grid fallback
   J3BarcodeLabel: 11 * 1024, // measured 9724 B (+10 % = 10697 B, next KiB): includes zero-dependency CODE128 auto encoder, pHYs PNG dpi writer, SVG recorder and local logo crop
@@ -638,6 +641,9 @@ export default defineConfig({
         <template #value="{ item }">{{ item.value }}</template>
       </J3DescriptionList>
       <J3Chart label="Daily orders" type="bar" :height="130" :items="[{ label: 'Mon', value: 14 }, { label: 'Tue', value: 27 }]" @select="(_item, index: number, seriesIndex: number) => index + seriesIndex" />
+      <J3StackBar label="Capacity" :items="[{ label: 'Photos', value: 48 }, { label: 'Logs', value: 26 }]" @select="(item) => item" />
+      <J3Gauge label="Weekly compute" caption="Resets Thu 04:00" :value="73" :max="100" :marker="71" marker-label="Now · day 5 of 7" pace-warning="At this pace it runs out Wed 22:00" />
+      <J3Latency label="Sync API" :value="148" :max="500" :items="[122, 135, 181, 115, 152, 142, 148]" />
     </J3Stack>
   </J3Provider>
 </template>
@@ -747,6 +753,7 @@ import type { J3TimelineItem, J3TimelineNodeState, J3TimelineProps, J3TimelineSl
 import type { J3BoardColumn, J3BoardEvents, J3BoardMovePayload, J3BoardProps, J3BoardTask } from "@j3w1/ui";
 import type { J3AlertProps, J3BannerProps, J3MessageEvents, J3MessageSlots, J3MessageState, J3MessageTone, J3ToastProps } from "@j3w1/ui";
 import type { J3ChartItem, J3ChartProps, J3ChartType } from "@j3w1/ui";
+import type { J3GaugeItem, J3GaugeProps, J3LatencyProps, J3StackBarItem, J3StackBarProps } from "@j3w1/ui";
 // C5 components: one import type statement each (C5 coordinator).
 import { registerMarks, type J3MarkInput, type J3PlatformMarkProps } from "@j3w1/ui";
 import type { J3BarcodeError, J3BarcodeLabelKind, J3BarcodeLabelMethods, J3BarcodeLabelProps, J3BarcodeLanguage, J3BarcodeSymbology } from "@j3w1/ui";
@@ -1063,6 +1070,19 @@ export const chartItem: J3ChartItem = { label: "Mon", value: 14, series: 0 };
 export const chartProps: J3ChartProps = { items: [chartItem], label: "Daily orders", type: chartType, height: 130, axis: true, track: false, loading: false };
 // @ts-expect-error J3Chart type is a closed list.
 export const badChartType: J3ChartProps = { type: "pie" };
+export const stackBarItem: J3StackBarItem = { label: "Photos", value: 48, color: "accent" };
+export const stackBarProps: J3StackBarProps = { items: [stackBarItem], label: "Capacity", max: 100, empty: "No allocation yet", loading: false, selectable: true };
+// @ts-expect-error J3StackBar max is a number.
+export const badStackBarMax: J3StackBarProps = { max: "100" };
+// @ts-expect-error J3StackBar item color is restricted to approved v5 series roles.
+export const badStackBarColor: J3StackBarItem = { label: "Raw", value: 10, color: "#123456" };
+export const gaugeItem: J3GaugeItem = { label: "Weekly compute", caption: "Resets Thu 04:00", value: 73, max: 100, marker: 71, markerLabel: "Now · day 5 of 7" };
+export const gaugeProps: J3GaugeProps = { value: 73, max: 100, unit: "%", marker: 71, paceWarning: "Ahead of pace", items: [gaugeItem], selectable: true };
+// @ts-expect-error J3Gauge max is a number.
+export const badGaugeMax: J3GaugeProps = { max: "100%" };
+export const latencyProps: J3LatencyProps = { label: "Sync API", value: 148, max: 500, items: [122, 135, 181], selectable: false };
+// @ts-expect-error J3Latency max is a number.
+export const badLatencyMax: J3LatencyProps = { max: "500ms" };
 // C5 components: props checks (C5 coordinator).
 export const platformMarkProps: J3PlatformMarkProps = { platform: "aliwangwang", name: "telegram", size: 20, brand: true, selectable: false };
 export const markInput: J3MarkInput = { svg: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/></svg>', color: "#ffa2a7" };

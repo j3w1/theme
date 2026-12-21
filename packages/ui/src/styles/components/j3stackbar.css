@@ -1,0 +1,163 @@
+/* J3StackBar (C3 row 17): v1.38 final cascade on approved v5 roles (A15, D-061, D-073, star 11, check 202). */
+@layer j3.components {
+  .j3-stack-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    align-items: start;
+    gap: var(--v5-size-gap);
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    color: var(--color-v5-text);
+    font-family: var(--v5-type-mono);
+    font-size: var(--v5-type-font-panel);
+    font-weight: var(--font-weight-regular);
+    line-height: calc(1.384615rem * 0.8125);
+    overflow-wrap: anywhere;
+  }
+
+  .j3-stack-bar .j3-stack-bar-title {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .j3-stack-bar .j3-stack-bar-track {
+    display: flex;
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    height: 14px;
+    padding: 0;
+    gap: var(--v5-size-space-4);
+    border: 0;
+    border-radius: 3px;
+    background-color: var(--color-v5-raised);
+    overflow: hidden;
+    box-shadow: none;
+  }
+
+  .j3-stack-bar .j3-stack-bar-seg {
+    display: block;
+    height: 100%;
+    flex: 0 1 auto;
+    min-width: 2px;
+  }
+
+  .j3-stack-bar .j3-stack-bar-seg[data-zero="true"] {
+    display: none;
+    min-width: 0;
+  }
+
+  .j3-stack-bar .j3-stack-bar-legend {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .j3-stack-bar .j3-stack-bar-dot {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+  }
+
+  .j3-stack-bar .j3-stack-bar-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--v5-size-space-12);
+    width: 100%;
+    min-width: 0;
+  }
+
+  .j3-stack-bar .j3-stack-bar-lbl {
+    font-size: calc(0.923077rem * 0.8125);
+    color: var(--color-v5-text);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .j3-stack-bar .j3-stack-bar-zero {
+    font-size: calc(0.923077rem * 0.8125);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-v5-money-label);
+    font-variant-numeric: tabular-nums;
+    flex: none;
+  }
+
+  .j3-stack-bar .j3-stack-bar-track--empty {
+    width: 100%;
+    height: 1px;
+    min-height: 1px;
+    background-color: var(--color-v5-data-rule);
+    border-radius: 0;
+    margin: 6px 0 4px;
+  }
+
+  .j3-stack-bar .j3-stack-bar-cap {
+    font-size: var(--v5-type-font-caption);
+    line-height: calc(1.153846rem * 0.8125);
+    color: var(--color-v5-subtle);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  @media (forced-colors: active) {
+    .j3-stack-bar .j3-stack-bar-track {
+      border: 1px solid CanvasText;
+      background-color: Canvas;
+    }
+
+    .j3-stack-bar .j3-stack-bar-track--empty {
+      border: 0;
+      background-color: CanvasText;
+    }
+
+    .j3-stack-bar .j3-stack-bar-seg {
+      box-sizing: border-box;
+      border: 1px solid CanvasText;
+      forced-color-adjust: none;
+      background-color: CanvasText;
+    }
+
+    .j3-stack-bar .j3-stack-bar-seg[data-series="1"] {
+      background: repeating-linear-gradient(-45deg, CanvasText 0 2px, Canvas 2px 5px);
+    }
+
+    .j3-stack-bar .j3-stack-bar-seg[data-series="2"] {
+      background: repeating-linear-gradient(45deg, CanvasText 0 2px, Canvas 2px 5px);
+    }
+
+    .j3-stack-bar .j3-stack-bar-seg[data-series="3"] {
+      background: repeating-linear-gradient(90deg, CanvasText 0 2px, Canvas 2px 5px);
+    }
+
+    .j3-stack-bar .j3-stack-bar-seg[data-series="4"] {
+      background: repeating-linear-gradient(0deg, CanvasText 0 2px, Canvas 2px 5px);
+    }
+
+    .j3-stack-bar .j3-stack-bar-seg[data-series="5"] {
+      background-color: Highlight;
+    }
+
+    .j3-stack-bar .j3-stack-bar-dot {
+      box-sizing: border-box;
+      border: 1px solid CanvasText;
+      forced-color-adjust: none;
+      background-color: CanvasText;
+    }
+
+    .j3-stack-bar .j3-stack-bar-dot[data-series="1"],
+    .j3-stack-bar .j3-stack-bar-dot[data-series="2"],
+    .j3-stack-bar .j3-stack-bar-dot[data-series="3"],
+    .j3-stack-bar .j3-stack-bar-dot[data-series="4"] {
+      background-color: Canvas;
+    }
+
+    .j3-stack-bar .j3-stack-bar-dot[data-series="5"] {
+      background-color: Highlight;
+    }
+  }
+}

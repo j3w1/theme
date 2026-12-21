@@ -57,6 +57,12 @@ import {
   CHART_RUNTIME_TOKENS,
   chartMetadata,
 } from "../../packages/ui/src/metadata/charts.ts";
+import {
+  STACK_BAR_RUNTIME_TOKENS,
+  gaugeMetadata,
+  latencyMetadata,
+  stackBarMetadata,
+} from "../../packages/ui/src/metadata/status-charts.ts";
 // C5 components: metadata imports (C5 coordinator).
 import { platformMarkMetadata } from "../../packages/ui/src/metadata/marks.ts";
 import { barcodeMetadata } from "../../packages/ui/src/metadata/barcode.ts";
@@ -421,6 +427,21 @@ const records = [
     keyboard: "Tab reaches the View as table toggle button (a tertiary J3Button) and the interactive chart surface (role slider; a donut exposes role slider only when at least one drawable slice has a nonzero arc), or horizontal bar rows, treemap tiles, and enabled donut legend buttons (slices with zero rendered arc are disabled and skipped) on those variants; when the accessible data table overflows, its scroll region takes tabindex 0 and draws a 1 px solid v5 focus ring 2 px inside its edge. ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End step across plotted marks (or drawable donut slices), announcing each reading in the polite aria-live output; Enter and Space emit select for the active mark and Escape cancels an active drag or cursor. On keyboard focus the core chart and interactive donut SVG surfaces draw a 1 px solid v5 focus ring 2 px inside their edge, special-plot slider surfaces draw it 2 px outside, and hbar/treemap items draw it 1 px inside (Highlight under forced colours), never after a mouse press.",
     accessibility: "Renders one shared chart foundation with a warm-only series palette (no blue in chart series; optional item/series color overrides are restricted to approved v5 series role keys), non-colour SVG patterns on grouped/stacked/waterfall bars, distinct dash patterns and marker shapes (circle, square, diamond, triangle, triangle-down, cross) on multi-line series, and matching inline SVG legend swatches surviving forced colours (adding direct numeric series badges on plotted marks and legend entries—plus a compact visible series key on compact grouped, stacked and multi-line charts—whenever series exceed the unique base pattern or marker pool), tabular figures, missing-value dashes, wrapping gauge reading and detail lines below the SVG arc, optional forecast caps and utilization tracks, and a View as table toggle exposing variant-specific normalized series data (including OHLC columns for candlestick, Increase/Decrease/Total columns for waterfall, and single-reading gauge data) in an accessible data table. Loading delegates to J3Skeleton, error delegates to J3ErrorState with Retry forwarding retry, and empty data delegates to J3EmptyState. Compact charts omit the header and table toggle across both core and special chart types. On touch, tapping or dragging inspects marks with pointer capture, Escape cancels a drag and suppresses click selection, container resizes mid-drag cancel an active pointer drag without resetting keyboard focus position, and replacing, mutating, or reordering items or entering loading/error mid-drag cancels the active transaction. Selection follows the provider and defaults to on for content.",
   },
+  {
+    name: "J3StackBar", ...stackBarMetadata,
+    keyboard: "When populated, Tab reaches each legend segment button (a tertiary J3Button) in source order; Enter and Space emit select with that segment's item. Each legend button draws J3Button's 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only, never after a mouse press. Empty and loading states add no tab stops.",
+    accessibility: "Compares parts against one total in a 14 px bar on v5 raised with 4 px gaps and 3 px corners, using the warm-only chart series palette (no blue in chart series; optional item color overrides are restricted to approved v5 series role keys) and exposing role img with an aria-label summarizing every segment. Each segment is paired with a labelled tertiary J3Button in a wrapping legend cluster so inspection never depends on colour or aiming at thin bar segments, and the legend slot lets callers customise each entry. Under forced colours, each segment and legend dot keeps a CanvasText outline and distinct hatched pattern fills so segments stay distinguishable. When items are empty or total zero without a positive max, renders the resting 1 px v5 data-rule hairline track with a tabular \"0\" total in v5 money-label and a short caption (default \"No allocation yet\"), never a skeleton pill. loading delegates to a one-line J3Skeleton. Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3Gauge", ...gaugeMetadata,
+    keyboard: "The gauge adds no tab stop. It renders read-only meter rows with role meter.",
+    accessibility: "Displays one or more aligned usage meters in a three-column grid (label and optional caption, 6 px pill bar on v5 track with a 2 px near-white v5 heading limit marker edged in 1 px v5 canvas, and right-aligned tabular reading) that stacks the bar below the label and reading on narrow containers (440 px container or 520 px viewport). Each bar exposes role meter with aria-valuemin 0, aria-valuemax, aria-valuenow clamped to the valid range, aria-label and descriptive aria-valuetext naming usage and expected pace. Ahead-of-pace readings display a polite status banner (role status) with a gold ⚠ glyph and paceWarning text (default \"Ahead of expected pace\"), and 100 % readings switch the fill and value to v5 danger paired with a hidden ✕ prefix so status never relies on colour alone. Pass items to stack aligned meters, and forecast or marker to place the limit line with an optional markerLabel clamped inside the bar ends. Animations and width transitions stop under prefers-reduced-motion or a provider with motion reduce, and forced colours draw the track, fill and limit marker in system colours. Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3Latency", ...latencyMetadata,
+    keyboard: "When recent samples are supplied in items, Tab reaches the compact sparkline slider surface (role slider), which supports ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home, End, Enter, Space and Escape and draws a 1 px solid v5 focus ring 2 px inside its edge on keyboard focus only, never after a mouse press. Without items, the component adds no tab stop.",
+    accessibility: "Combines a J3Gauge millisecond meter (unit \" ms\", default max 500, default label \"Latency\") with an optional compact J3Chart sparkline labelled \"Last 7 samples\" in a wrapping flex container with 8 px gaps and 11.5 px UI typography. Values include their ms unit, and the meter and sparkline adapt cleanly to narrow panels without horizontal overflow. Selection follows the provider, defaults to on for content, and forwards to both inner components.",
+  },
   // C5 components (C5 coordinator).
   {
     name: "J3PlatformMark", ...platformMarkMetadata,
@@ -479,6 +500,7 @@ const EXTRA_CSS_SELECTORS = {
 
 const RUNTIME_TOKENS = {
   J3Chart: CHART_RUNTIME_TOKENS,
+  J3StackBar: STACK_BAR_RUNTIME_TOKENS,
 };
 
 const tokensUsed = (css, name) => {

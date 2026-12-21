@@ -1,0 +1,17 @@
+/* J3Latency (C3 row 25): v1.38 final cascade (.j3-compact wrapper composing J3Gauge + compact J3Chart sparkline). */
+@layer j3.components {
+  .j3-latency {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--v5-size-gap);
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    font-family: var(--v5-type-mono);
+    font-size: var(--v5-type-font-ui);
+    line-height: var(--v5-type-leading-ui);
+    color: var(--color-v5-text);
+    overflow-wrap: anywhere;
+  }
+}
