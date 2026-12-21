@@ -188,6 +188,104 @@ it("supports controlled v-model:open without mutating when the parent declines",
   expect(trigger.attributes("aria-expanded")).toBe("true");
 });
 
+it("requests closure when controlled open is true while initially or already loading or disabled", async () => {
+  for (const blocker of ["loading", "disabled"] as const) {
+    // Initial mount with open=true and loading/disabled=true
+    const open = ref(true);
+    const blocked = ref(true);
+    const events: boolean[] = [];
+    const wrapper = mount(() => h(J3SplitButton, {
+      label: "Sync now",
+      open: open.value,
+      [blocker]: blocked.value,
+      "onUpdate:open": (value: boolean) => {
+        events.push(value);
+        open.value = value;
+      },
+    }));
+    const [, trigger] = wrapper.findAll("button");
+
+    expect(events).toEqual([false]);
+    expect(open.value).toBe(false);
+    expect(trigger.attributes("aria-expanded")).toBe("false");
+
+    // Clearing the blocker does not reopen
+    blocked.value = false;
+    await nextTick();
+    expect(open.value).toBe(false);
+    expect(trigger.attributes("aria-expanded")).toBe("false");
+
+    // Subsequent parent open=true while already loading/disabled also requests closure
+    blocked.value = true;
+    await nextTick();
+    open.value = true;
+    await nextTick();
+    expect(events).toEqual([false, false]);
+    expect(open.value).toBe(false);
+    expect(trigger.attributes("aria-expanded")).toBe("false");
+
+    blocked.value = false;
+    await nextTick();
+    expect(open.value).toBe(false);
+    expect(trigger.attributes("aria-expanded")).toBe("false");
+    wrapper.unmount();
+  }
+});
+
+it("closes on outside focusin without closing on internal focus movement and cleans up listeners", async () => {
+  const addSpy = vi.spyOn(document, "addEventListener");
+  const removeSpy = vi.spyOn(document, "removeEventListener");
+
+  const outside = document.body.appendChild(document.createElement("button"));
+  outside.type = "button";
+  outside.textContent = "Next";
+
+  const wrapper = mount(J3SplitButton, {
+    attachTo: document.body,
+    props: { label: "Sync now", options: ["From a date"] },
+  });
+  const [main, trigger] = wrapper.findAll("button");
+
+  trigger.element.focus();
+  await trigger.trigger("keydown", { key: "ArrowDown" });
+  expect(trigger.attributes("aria-expanded")).toBe("true");
+
+  // Moving focus to the main half stays inside the split button
+  main.element.focus();
+  await nextTick();
+  expect(trigger.attributes("aria-expanded")).toBe("true");
+
+  // Moving focus to an external native button closes immediately
+  outside.focus();
+  await nextTick();
+  expect(trigger.attributes("aria-expanded")).toBe("false");
+  expect(wrapper.emitted("update:open")?.at(-1)).toEqual([false]);
+
+  const addedFocusin = addSpy.mock.calls.filter(([type]) => type === "focusin").length;
+  const removedFocusin = removeSpy.mock.calls.filter(([type]) => type === "focusin").length;
+  const addedPointer = addSpy.mock.calls.filter(([type]) => type === "pointerdown").length;
+  const removedPointer = removeSpy.mock.calls.filter(([type]) => type === "pointerdown").length;
+  expect(addedFocusin).toBeGreaterThan(0);
+  expect(removedFocusin).toBe(addedFocusin);
+  expect(removedPointer).toBe(addedPointer);
+
+  // Unmounting while open also cleans up both listeners
+  await trigger.trigger("click");
+  expect(trigger.attributes("aria-expanded")).toBe("true");
+  wrapper.unmount();
+
+  expect(removeSpy.mock.calls.filter(([type]) => type === "focusin").length).toBe(
+    addSpy.mock.calls.filter(([type]) => type === "focusin").length,
+  );
+  expect(removeSpy.mock.calls.filter(([type]) => type === "pointerdown").length).toBe(
+    addSpy.mock.calls.filter(([type]) => type === "pointerdown").length,
+  );
+
+  outside.remove();
+  addSpy.mockRestore();
+  removeSpy.mockRestore();
+});
+
 it("inherits selectable from J3Provider and allows prop override", () => {
   const wrapper = mount(() => h(J3Provider, { selectable: true }, () => [
     h(J3SplitButton, { label: "Inherited" }),

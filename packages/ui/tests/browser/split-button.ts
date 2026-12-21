@@ -12,6 +12,12 @@ if (scenario === "reduce") {
     h(J3SplitButton, { id: "reduce-open", label: "Study", variant: "outline", open: true }),
     h(J3SplitButton, { id: "reduce-loading", label: "Sync now", variant: "primary", loading: true }),
   ]).use(J3w1UI, { motion: "reduce" }).mount(target);
+} else if (scenario === "comfortable") {
+  createApp(() => h(J3Provider, { "data-density": "comfortable", style: "padding:16px; display:grid; gap:12px; justify-items:start" }, () => [
+    h(J3SplitButton, { id: "comf-primary", label: "Sync now", variant: "primary", options: ["From a date"] }),
+    h(J3SplitButton, { id: "comf-outline", label: "Study", variant: "outline", options: ["Study new"] }),
+    h(J3SplitButton, { id: "comf-danger", label: "Delete", variant: "danger", options: ["Archive"] }),
+  ])).mount(target);
 } else {
   const clicks = ref<string[]>([]);
   const controlledOpen = ref(true);
@@ -71,6 +77,51 @@ if (scenario === "reduce") {
       "onUpdate:open": (value: boolean) => { controlledOpen.value = value; },
       options: ["Study new", "Re-study"],
     })),
+    h("div", { style: "padding:4px" }, h(J3SplitButton, {
+      id: "split-icon-only-primary",
+      label: "Run",
+      icon: "play",
+      iconOnly: true,
+      variant: "primary",
+      options: ["Run once", "Run all"],
+    })),
+    h("div", { style: "padding:4px" }, h(J3SplitButton, {
+      id: "split-icon-only-danger",
+      label: "Delete",
+      icon: "trash",
+      iconOnly: true,
+      variant: "danger",
+      options: ["Delete permanently"],
+    })),
+    h("div", { style: "padding:4px" }, h(J3SplitButton, {
+      id: "split-disabled-danger",
+      label: "Delete",
+      variant: "danger",
+      disabled: true,
+      options: ["Delete permanently"],
+    })),
+    h("div", { style: "padding:4px" }, h(J3SplitButton, {
+      id: "split-disabled-outline",
+      label: "Study",
+      variant: "outline",
+      disabled: true,
+      options: ["Study new"],
+    })),
+    h("div", { style: "padding:4px" }, h(J3SplitButton, {
+      id: "split-loading-danger",
+      label: "Delete",
+      variant: "danger",
+      loading: true,
+      options: ["Delete permanently"],
+    })),
+    h("div", { style: "padding:4px" }, h(J3SplitButton, {
+      id: "split-loading-outline",
+      label: "Study",
+      variant: "outline",
+      loading: true,
+      options: ["Study new"],
+    })),
+    h("button", { id: "split-outside-btn", type: "button" }, "Outside"),
     h("output", { id: "split-log" }, clicks.value.join(",")),
   ])).mount(target);
 }

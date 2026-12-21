@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, useSlots, useTemplateRef, watch } from "vue";
+import { computed, ref, useSlots, useTemplateRef, watch } from "vue";
 import J3Button from "./J3Button.vue";
 import { useJ3Config, useSelectable } from "../config";
 import type { J3ButtonVariant } from "../metadata/button";
@@ -36,6 +36,8 @@ const mainVariant = computed<J3ButtonVariant>(() => (props.variant === "outline"
 const resolvedIcon = computed(() => props.icon || (props.iconOnly && !slots.icon ? "play" : undefined));
 const mainAriaLabel = computed(() => props.label || "Run action");
 
+const rootDataAttrs = computed<Record<string, string>>(() => ({ "data-variant": props.variant }));
+
 function setOpen(next: boolean): void {
   if (triggerDisabled.value && next) return;
   const current = isOpen.value;
@@ -43,26 +45,38 @@ function setOpen(next: boolean): void {
   if (next !== current) emit("update:open", next);
 }
 
-watch(triggerDisabled, (off) => {
-  if (!off) return;
-  const wasOpen = props.open !== undefined ? props.open : internalOpen.value;
-  internalOpen.value = false;
-  if (wasOpen) emit("update:open", false);
-});
+watch(
+  [triggerDisabled, () => props.open],
+  ([off, controlledOpen]) => {
+    if (!off) return;
+    const wasOpen = controlledOpen !== undefined ? controlledOpen : internalOpen.value;
+    internalOpen.value = false;
+    if (wasOpen) emit("update:open", false);
+  },
+  { immediate: true },
+);
 
-onMounted(() => {
-  watch(isOpen, (open, _, onCleanup) => {
-    if (!open) return;
-    const host = root.value;
-    if (!host) return;
+watch(
+  [isOpen, root],
+  ([open, host], _, onCleanup) => {
+    if (!open || !host) return;
     const doc = host.ownerDocument;
-    const onOutside = (event: PointerEvent) => {
-      if (!event.composedPath().includes(host)) setOpen(false);
+    const onOutside = (event: Event) => {
+      const path = typeof event.composedPath === "function" ? event.composedPath() : [];
+      const inside = path.length > 0
+        ? path.includes(host)
+        : event.target instanceof Node && host.contains(event.target);
+      if (!inside) setOpen(false);
     };
     doc.addEventListener("pointerdown", onOutside, true);
-    onCleanup(() => doc.removeEventListener("pointerdown", onOutside, true));
-  }, { immediate: true, flush: "post" });
-});
+    doc.addEventListener("focusin", onOutside, true);
+    onCleanup(() => {
+      doc.removeEventListener("pointerdown", onOutside, true);
+      doc.removeEventListener("focusin", onOutside, true);
+    });
+  },
+  { immediate: true, flush: "post" },
+);
 
 function onMainClick(event: MouseEvent): void {
   if (props.disabled || props.loading) return;
@@ -75,20 +89,22 @@ function onTriggerClick(): void {
   setOpen(!isOpen.value);
 }
 
-function onTriggerKeydown(event: KeyboardEvent): void {
-  if (triggerDisabled.value) return;
-  if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-    event.preventDefault();
-    setOpen(true);
-  }
-}
-
 function onKeydown(event: KeyboardEvent): void {
-  if (event.key !== "Escape" || !isOpen.value) return;
-  event.preventDefault();
-  event.stopPropagation();
-  setOpen(false);
-  trigger.value?.focus();
+  if (event.key === "Escape" && isOpen.value) {
+    event.preventDefault();
+    event.stopPropagation();
+    setOpen(false);
+    trigger.value?.focus();
+    return;
+  }
+  if ((event.key === "ArrowDown" || event.key === "ArrowUp") && !triggerDisabled.value) {
+    const triggerEl = trigger.value?.$el as HTMLElement | null | undefined;
+    const target = event.target as Node | null;
+    if (triggerEl && target && triggerEl.contains(target)) {
+      event.preventDefault();
+      setOpen(true);
+    }
+  }
 }
 </script>
 
@@ -104,7 +120,7 @@ function onKeydown(event: KeyboardEvent): void {
       },
     ]"
     data-j3-cmp="J3SplitButton"
-    :data-variant="variant"
+    v-bind="rootDataAttrs"
     :data-j3-selectable="String(selectable)"
     :data-j3-motion="config.motion === 'reduce' ? 'reduce' : undefined"
     @keydown="onKeydown"
@@ -132,7 +148,6 @@ function onKeydown(event: KeyboardEvent): void {
       aria-haspopup="menu"
       :aria-expanded="isOpen ? 'true' : 'false'"
       @click="onTriggerClick"
-      @keydown="onTriggerKeydown"
     >
       <span class="j3-split-button-chevron-wrap" aria-hidden="true">
         <svg

@@ -77,6 +77,14 @@ export default {
       kit,
       props: primaryProps,
     },
+    "primary-pressed-trigger": {
+      inventory: "Primary · pressed trigger half",
+      drive: "pressed",
+      target: "trigger",
+      v138: primaryV138,
+      kit,
+      props: primaryProps,
+    },
     "primary-focus-main": {
       inventory: "Primary · keyboard focus main (A121 R4)",
       drive: "focus",
