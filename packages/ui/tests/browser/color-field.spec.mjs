@@ -304,9 +304,15 @@ test(
     await page.keyboard.press("Tab");
     await expect(swatches.nth(2)).toBeFocused();
     await expect(swatches.nth(2)).toHaveAttribute("aria-checked", "true");
-    const forcedOutline = await swatches.nth(2).evaluate((el) => getComputedStyle(el).outlineColor);
-    expect(forcedOutline).toBe(systemHighlight);
-    expect(forcedOutline).not.toBe(V138.focus);
+    await expect
+      .poll(() => styleOf(swatches.nth(2), ["outline-width", "outline-style", "outline-color", "outline-offset"]))
+      .toEqual({
+        "outline-width": "1px",
+        "outline-style": "solid",
+        "outline-color": systemHighlight,
+        "outline-offset": "-3px",
+      });
+    expect(systemHighlight).not.toBe(V138.focus);
     await page.emulateMedia({ forcedColors: "none" });
 
     // J3Field wiring: clicking J3Field label focuses outer hex input; opening popover keeps IDs unique
