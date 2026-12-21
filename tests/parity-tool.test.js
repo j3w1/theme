@@ -2962,6 +2962,55 @@ test("A131(b): compareValues and valuesEqual compare sRGB colour values numerica
   assert.equal(parseCssColorToSrgb("color(srgb 1.00000000000000001 0 0)"), null);
   assert.equal(valuesEqual("color", "color(srgb 1.00000000000000001 0 0)", "rgb(255 0 0)"), false);
 
+  // a2.1 regression: invalid/unsupported first stop in a 3-stop gradient must never be swallowed as a gradient prefix.
+  for (const badFirst of [
+    "color(from red srgb r g b)",
+    "rgb(1. 2 3)",
+    "rgb(1\u00a02 3)",
+    "color(srgb 1.00000000000000001 0 0)",
+  ]) {
+    assert.equal(
+      valuesEqual(
+        "background-image",
+        `linear-gradient(${badFirst}, rgb(255, 0, 0), rgb(0, 0, 255))`,
+        `linear-gradient(${badFirst}, rgb(255 0 0), rgb(0 0 255))`,
+      ),
+      false,
+      `bad first stop ${badFirst} must keep 3-stop gradient opaque`,
+    );
+  }
+  assert.equal(
+    valuesEqual(
+      "background-image",
+      "radial-gradient(circle at 50% 50% in srgb, rgba(229, 57, 53, 0.25), rgb(13, 7, 7))",
+      "radial-gradient(circle at 50% 50% in srgb, color(srgb 0.898039 0.223529 0.207843 / 0.25), color(srgb 0.0509804 0.027451 0.027451))",
+    ),
+    true,
+  );
+  assert.equal(
+    valuesEqual(
+      "background-image",
+      "conic-gradient(from 90deg at 50% 50% in srgb, rgb(255, 0, 0) 0deg, rgb(0, 0, 255) 180deg)",
+      "conic-gradient(from 90deg at 50% 50% in srgb, color(srgb 1 0 0) 0deg, color(srgb 0 0 1) 180deg)",
+    ),
+    true,
+  );
+
+  // a2.2 regression: exact BigInt srgb-linear -> 8-bit sRGB rounding at linear and power thresholds.
+  assert.deepEqual(parseCssColorToSrgb("color(srgb-linear 0.00015176349177441874 0 0)"), { r: 0, g: 0, b: 0, a: "1" });
+  assert.deepEqual(parseCssColorToSrgb("color(srgb-linear 0.00015176349177441875 0 0)"), { r: 1, g: 0, b: 0, a: "1" });
+  assert.equal(
+    valuesEqual("color", "color(srgb-linear 0.00015176349177441874 0 0)", "color(srgb-linear 0.00015176349177441875 0 0)"),
+    false,
+  );
+  // Power segment threshold for k=127 vs 128: exact ((127.5/255 + 0.055)/1.055)^2.4 = 0.214041140482232442... (identical in IEEE-754 double).
+  assert.deepEqual(parseCssColorToSrgb("color(srgb-linear 0.214041140482232442 0 0)"), { r: 127, g: 0, b: 0, a: "1" });
+  assert.deepEqual(parseCssColorToSrgb("color(srgb-linear 0.214041140482232443 0 0)"), { r: 128, g: 0, b: 0, a: "1" });
+  assert.equal(
+    valuesEqual("color", "color(srgb-linear 0.214041140482232442 0 0)", "color(srgb-linear 0.214041140482232443 0 0)"),
+    false,
+  );
+
   // 4. Out-of-gamut, unsupported spaces, malformed syntax, and non-colour properties fail closed.
   assert.equal(parseCssColorToSrgb("color(srgb 1.2 0 0)"), null);
   assert.equal(parseCssColorToSrgb("color(srgb -0.1 0 0)"), null);

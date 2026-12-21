@@ -914,6 +914,7 @@ const cssTrim = text => text.replace(CSS_TRIM_RE, "");
 // CSS Syntax 3 <number-token> requires at least one digit after any decimal point (rejects "1.").
 const CSS_NUM_PARTS_RE = /^([+-]?)(?:(\d+)(?:\.(\d+))?|\.(\d+))(?:[eE]([+-]?\d+))?$/;
 const CSS_LENGTH_RE = /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?(?:px|em|rem|ex|ch|lh|rlh|vw|vh|vi|vb|vmin|vmax|cm|mm|q|in|pc|pt)$/i;
+const CSS_ANGLE_RE = /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?(?:deg|grad|rad|turn)$/i;
 const CSS_ZERO_NUM_RE = /^[+-]?(?:0+(?:\.0+)?|\.0+)(?:e[+-]?\d+)?$/i;
 const CSS_STOP_LEN_PCT_RE = /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?(?:%|px|em|rem|ex|ch|lh|rlh|vw|vh|vi|vb|vmin|vmax|cm|mm|q|in|pc|pt)$/i;
 const CSS_STOP_ANGLE_PCT_RE = /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?(?:%|deg|grad|rad|turn)$/i;
@@ -923,6 +924,11 @@ const RECT_COLOR_SPACES = new Set([
 ]);
 const POLAR_COLOR_SPACES = new Set(["hsl", "hwb", "lch", "oklch"]);
 const HUE_METHODS = new Set(["shorter", "longer", "increasing", "decreasing"]);
+const RADIAL_EXTENTS = new Set(["closest-side", "farthest-side", "closest-corner", "farthest-corner"]);
+const LINEAR_V_SIDES = new Set(["top", "bottom"]);
+const LINEAR_H_SIDES = new Set(["left", "right"]);
+const POS_KEYWORDS = new Set(["left", "right", "top", "bottom", "center"]);
+const SRGB_LINEAR_Q12 = 10761n ** 12n;
 
 /** Parses a CSS number or percentage into an exact normalized decimal { digits: BigInt, exp: number, isPct: boolean }. */
 function parseCssDecimal(token, { allowPct = true, allowNum = true } = {}) {
@@ -987,7 +993,33 @@ function roundScaledDecimal(dec, multiplier) {
   return Number(rem * 2n >= den ? q + 1n : q);
 }
 
-const linearToSrgb = c => (c <= 0.0031308 ? 12.92 * c : 1.055 * (c ** (1 / 2.4)) - 0.055);
+/** Exact IEC 61966-2-1 srgb-linear -> 8-bit sRGB rounding (half-up) using pure BigInt arithmetic (no IEEE-754 loss). */
+function roundLinearSrgbToByte(dec) {
+  if (dec.digits === 0n) return 0;
+  if (dec.exp === 0 && dec.digits === 1n) return 255;
+  const num = dec.exp >= 0 ? dec.digits * (10n ** BigInt(dec.exp)) : dec.digits;
+  const den = dec.exp < 0 ? 10n ** BigInt(-dec.exp) : 1n;
+  // Linear segment: c <= 0.0031308 => srgb = 12.92 * c => 255 * srgb = (32946 * num) / (10 * den).
+  if (num * 10_000_000n <= 31_308n * den) {
+    const scaled = 32_946n * num;
+    const d = 10n * den;
+    const q = scaled / d;
+    const rem = scaled % d;
+    return Number(rem * 2n >= d ? q + 1n : q);
+  }
+  // Power segment: 1.055 * c^(5/12) - 0.055 >= (m + 0.5) / 255  <=>  num^5 * 10761^12 >= den^5 * (40*m + 581)^12.
+  const lhs = (num ** 5n) * SRGB_LINEAR_Q12;
+  const den5 = den ** 5n;
+  let lo = 0;
+  let hi = 255;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    const p = BigInt(40 * mid + 581);
+    if (lhs >= den5 * (p ** 12n)) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo;
+}
 
 function parseAlphaToken(token) {
   const dec = parseCssDecimal(token);
@@ -1047,14 +1079,7 @@ function parseColorFuncArgs(body) {
   if (space !== "srgb" && space !== "srgb-linear") return null;
   const decs = [parseCssDecimal(head[1]), parseCssDecimal(head[2]), parseCssDecimal(head[3])];
   if (decs.some(d => !decimalInRange(d, 1))) return null;
-  const [r, g, b] = decs.map(dec => {
-    if (space === "srgb") return roundScaledDecimal(dec, 255);
-    if (dec.digits === 0n) return 0;
-    if (dec.exp === 0 && dec.digits === 1n) return 255;
-    const numeric = Number(canonicalUnitDecimal(dec));
-    const rounded = Math.round(linearToSrgb(numeric) * 255);
-    return rounded === 0 ? 0 : rounded;
-  });
+  const [r, g, b] = decs.map(dec => (space === "srgb" ? roundScaledDecimal(dec, 255) : roundLinearSrgbToByte(dec)));
   let a = "1";
   if (slashParts.length === 2) {
     const alphaParts = cssTrim(slashParts[1]).split(CSS_WS_RE).filter(Boolean);
@@ -1216,35 +1241,140 @@ function parseGradientStop(arg, { allowHint = true, conic = false } = {}) {
   return { kind: "stop", color, positions };
 }
 
-/** Extracts an explicit CSS Color 4 `in <space> [<hue-method> hue]` clause from a gradient prefix arg. */
-function parseGradientPrefix(arg) {
+const isLenPct = token => CSS_STOP_LEN_PCT_RE.test(token) || CSS_ZERO_NUM_RE.test(token);
+const isCssLength = token => CSS_LENGTH_RE.test(token) || CSS_ZERO_NUM_RE.test(token);
+
+function isValidCssPosition(tokens) {
+  if (!tokens.length || tokens.length > 4) return false;
+  const lower = tokens.map(t => t.toLowerCase());
+  const isPosTok = (t, l) => POS_KEYWORDS.has(l) || isLenPct(t);
+  if (!tokens.every((t, idx) => isPosTok(t, lower[idx]))) return false;
+  if (tokens.length === 1) return true;
+  if (tokens.length === 2) {
+    const [a, b] = lower;
+    if (LINEAR_H_SIDES.has(a) && LINEAR_H_SIDES.has(b)) return false;
+    if (LINEAR_V_SIDES.has(a) && LINEAR_V_SIDES.has(b)) return false;
+    return true;
+  }
+  if (tokens.length === 3) {
+    const k0 = POS_KEYWORDS.has(lower[0]);
+    const k1 = POS_KEYWORDS.has(lower[1]);
+    const k2 = POS_KEYWORDS.has(lower[2]);
+    // Either [edge, offset, center/edge] or [center/edge, edge, offset] on distinct axes.
+    if (k0 && !k1 && k2 && lower[0] !== "center") {
+      if ((LINEAR_H_SIDES.has(lower[0]) && LINEAR_H_SIDES.has(lower[2])) || (LINEAR_V_SIDES.has(lower[0]) && LINEAR_V_SIDES.has(lower[2]))) return false;
+      return true;
+    }
+    if (k0 && k1 && !k2 && lower[1] !== "center") {
+      if ((LINEAR_H_SIDES.has(lower[0]) && LINEAR_H_SIDES.has(lower[1])) || (LINEAR_V_SIDES.has(lower[0]) && LINEAR_V_SIDES.has(lower[1]))) return false;
+      return true;
+    }
+    return false;
+  }
+  // 4 tokens: [edge1, offset1, edge2, offset2] on distinct axes (neither edge is center).
+  const [a, , c] = lower;
+  if (isLenPct(tokens[1]) && isLenPct(tokens[3])) {
+    if ((LINEAR_H_SIDES.has(a) && LINEAR_V_SIDES.has(c)) || (LINEAR_V_SIDES.has(a) && LINEAR_H_SIDES.has(c))) return true;
+  }
+  return false;
+}
+
+function isValidGradientGeometry(fn, tokens) {
+  if (!tokens.length) return true;
+  const lower = tokens.map(t => t.toLowerCase());
+  if (fn.endsWith("linear-gradient")) {
+    if (tokens.length === 1) return CSS_ANGLE_RE.test(tokens[0]);
+    if (lower[0] === "to") {
+      if (tokens.length === 2) return LINEAR_H_SIDES.has(lower[1]) || LINEAR_V_SIDES.has(lower[1]);
+      if (tokens.length === 3) {
+        return (LINEAR_H_SIDES.has(lower[1]) && LINEAR_V_SIDES.has(lower[2])) ||
+          (LINEAR_V_SIDES.has(lower[1]) && LINEAR_H_SIDES.has(lower[2]));
+      }
+    }
+    return false;
+  }
+  if (fn.endsWith("radial-gradient")) {
+    const atIndices = lower.flatMap((t, idx) => (t === "at" ? [idx] : []));
+    if (atIndices.length > 1) return false;
+    const atIdx = atIndices.length ? atIndices[0] : tokens.length;
+    const shapeSize = tokens.slice(0, atIdx);
+    const shapeSizeLower = lower.slice(0, atIdx);
+    if (atIndices.length && !isValidCssPosition(tokens.slice(atIdx + 1))) return false;
+    let shape = null;
+    let extent = null;
+    const sizes = [];
+    for (let i = 0; i < shapeSize.length; i++) {
+      const l = shapeSizeLower[i];
+      if (l === "circle" || l === "ellipse") {
+        if (shape !== null) return false;
+        shape = l;
+      } else if (RADIAL_EXTENTS.has(l)) {
+        if (extent !== null || sizes.length) return false;
+        extent = l;
+      } else if (isLenPct(shapeSize[i])) {
+        if (extent !== null || sizes.length >= 2) return false;
+        sizes.push(shapeSize[i]);
+      } else {
+        return false;
+      }
+    }
+    if (sizes.length === 1 && (shape === "ellipse" || !isCssLength(sizes[0]))) return false;
+    if (sizes.length === 2 && shape === "circle") return false;
+    return true;
+  }
+  if (fn.endsWith("conic-gradient")) {
+    let i = 0;
+    if (lower[i] === "from") {
+      if (i + 1 >= tokens.length || !CSS_ANGLE_RE.test(tokens[i + 1])) return false;
+      i += 2;
+    }
+    if (i < tokens.length) {
+      if (lower[i] !== "at") return false;
+      return isValidCssPosition(tokens.slice(i + 1));
+    }
+    return true;
+  }
+  return false;
+}
+
+function consumeInterpolationClause(tokens, index) {
+  if (index + 1 >= tokens.length || tokens[index].toLowerCase() !== "in") return null;
+  const space = tokens[index + 1].toLowerCase();
+  if (RECT_COLOR_SPACES.has(space)) return { space, length: 2 };
+  if (POLAR_COLOR_SPACES.has(space)) {
+    if (index + 3 < tokens.length && HUE_METHODS.has(tokens[index + 2].toLowerCase()) && tokens[index + 3].toLowerCase() === "hue") {
+      return { space: `${space} ${tokens[index + 2].toLowerCase()} hue`, length: 4 };
+    }
+    return { space: `${space} shorter hue`, length: 2 };
+  }
+  return null;
+}
+
+/** Extracts a validated gradient geometry prefix and optional CSS Color 4 `in <space>` clause; rejects invalid/unsupported prefixes. */
+function parseGradientPrefix(arg, fn) {
   const tokens = splitTopLevelCssTokens(arg);
   if (!tokens || !tokens.length) return null;
   let explicitSpace = null;
-  const remaining = [];
-  for (let i = 0; i < tokens.length; i++) {
-    if (tokens[i].toLowerCase() === "in") {
-      if (explicitSpace !== null || i + 1 >= tokens.length) return null;
-      const space = tokens[i + 1].toLowerCase();
-      if (RECT_COLOR_SPACES.has(space)) {
-        explicitSpace = space;
-        i += 1;
-      } else if (POLAR_COLOR_SPACES.has(space)) {
-        if (i + 3 < tokens.length && HUE_METHODS.has(tokens[i + 2].toLowerCase()) && tokens[i + 3].toLowerCase() === "hue") {
-          explicitSpace = `${space} ${tokens[i + 2].toLowerCase()} hue`;
-          i += 3;
-        } else {
-          explicitSpace = `${space} shorter hue`;
-          i += 1;
-        }
-      } else {
-        return null;
-      }
-      continue;
+  let geom = tokens;
+  if (tokens[0].toLowerCase() === "in") {
+    const clause = consumeInterpolationClause(tokens, 0);
+    if (!clause) return null;
+    explicitSpace = clause.space;
+    geom = tokens.slice(clause.length);
+  } else {
+    const inIndices = tokens.flatMap((t, idx) => (t.toLowerCase() === "in" ? [idx] : []));
+    if (inIndices.length > 1) return null;
+    if (inIndices.length === 1) {
+      const idx = inIndices[0];
+      const clause = consumeInterpolationClause(tokens, idx);
+      if (!clause || idx + clause.length !== tokens.length) return null;
+      explicitSpace = clause.space;
+      geom = tokens.slice(0, idx);
     }
-    remaining.push(tokens[i]);
   }
-  return { explicitSpace, prefix: remaining.join(" ") };
+  if (!geom.length && explicitSpace === null) return null;
+  if (!isValidGradientGeometry(fn, geom)) return null;
+  return { explicitSpace, prefix: geom.join(" ") };
 }
 
 /** Parses a background-image layer list: structured gradients preserve effective interpolation space; url()/paint()/other layers stay opaque. */
@@ -1261,7 +1391,7 @@ function parseBackgroundImageLayer(layer) {
   let prefix = "";
   const firstStop = parseGradientStop(args[0], { allowHint: false, conic });
   if (!firstStop) {
-    const parsedPrefix = parseGradientPrefix(args[0]);
+    const parsedPrefix = parseGradientPrefix(args[0], fn);
     if (!parsedPrefix) return { kind: "opaque", raw: trimmed };
     explicitSpace = parsedPrefix.explicitSpace;
     prefix = parsedPrefix.prefix;
