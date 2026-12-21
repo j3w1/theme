@@ -140,6 +140,7 @@ let handlingKeyChange = false;
 let lastSeenRawScrollKey = props.scrollKey ?? "";
 let keyChangedThisTurn = false;
 let rowsChangedThisTurn = false;
+let rowsChangedSeq = 0;
 let pendingKeyReleaseScrollToEnd = false;
 
 const rawScrollKey = () => props.scrollKey ?? "";
@@ -600,13 +601,22 @@ function syncMountedRowHeights(targetKeys?: Iterable<string>, entryHeights?: Map
         }
         continue;
       }
+      const presentationChanged = Boolean(
+        cached &&
+          (cached.hasBuiltInBubble !== hasBuiltInBubble ||
+            cached.hasMediaCardGap !== hasMediaCardGap ||
+            cached.isMediaOnlyCard !== isMediaOnlyCard),
+      );
       let senderHeaderH: number | null;
       if (row.hasSenderHeader && parts.slot) {
         if (senderEl) {
           if (senderElHeight > 0) {
             senderHeaderH = senderElHeight + measuredCardGap;
           } else {
-            senderHeaderH = cached?.senderHeader != null && cached.senderHeader > 0 ? cached.senderHeader : null;
+            senderHeaderH =
+              !presentationChanged && cached?.senderHeader != null && cached.senderHeader > 0
+                ? cached.senderHeader
+                : null;
           }
         } else {
           // a12.3: measured while ungrouped and confirmed absent (distinct from null = unmeasured).
@@ -615,10 +625,20 @@ function syncMountedRowHeights(targetKeys?: Iterable<string>, entryHeights?: Map
       } else if (!hasBuiltInBubble) {
         senderHeaderH = 0;
       } else {
-        senderHeaderH = cached?.senderHeader ?? null;
+        // a16.2: invalidate stale cached senderHeader when a mounted grouped row changes bubble/card presentation.
+        senderHeaderH = presentationChanged ? null : cached?.senderHeader ?? null;
       }
       const effectiveSenderHeader = cached
-        ? resolveCachedSenderContribution(cached)
+        ? presentationChanged && row.hasSenderHeader
+          ? senderHeaderH ??
+            resolveCachedSenderContribution({
+              ...cached,
+              senderHeader: null,
+              hasBuiltInBubble,
+              hasMediaCardGap,
+              isMediaOnlyCard,
+            })
+          : resolveCachedSenderContribution(cached)
         : senderHeaderH ?? defaultSenderContribution(row);
       const fallbackSlot =
         cached?.slot && cached.slot > 0
@@ -1145,6 +1165,7 @@ onBeforeUnmount(() => {
   pendingKeyReleaseScrollToEnd = false;
   keyChangedThisTurn = false;
   rowsChangedThisTurn = false;
+  rowsChangedSeq += 1;
   resizeObserver?.disconnect();
   resizeObserver = null;
   observedElements.clear();
@@ -1277,6 +1298,8 @@ watch(
     const lengthChanged = nextRows.length !== prevKeys.length;
     const thresholdCrossed = nowWindowed !== wasWindowed;
     const orderChanged = lengthChanged || thresholdCrossed || nextRows.some((r, i) => r.rowKey !== prevKeys[i]);
+    const itemsChanged = lengthChanged || nextRows.some((r, i) => toRaw(r.item) !== toRaw(prevRows[i]?.item));
+    const messagesReplaced = orderChanged || itemsChanged;
     const chromeChanged =
       !orderChanged &&
       nextRows.some((r, i) => {
@@ -1286,7 +1309,9 @@ watch(
           r.showDay !== p.showDay ||
           r.showUnread !== p.showUnread ||
           r.grouped !== p.grouped ||
-          r.hasSenderHeader !== p.hasSenderHeader
+          r.hasSenderHeader !== p.hasSenderHeader ||
+          r.hasMedia !== p.hasMedia ||
+          r.isMediaOnly !== p.isMediaOnly
         );
       });
 
@@ -1303,16 +1328,17 @@ watch(
     previousRows = nextRows;
     wasWindowed = nowWindowed;
 
-    if (orderChanged) {
+    if (messagesReplaced) {
       rowsChangedThisTurn = true;
+      const seq = ++rowsChangedSeq;
       void nextTick(() => {
-        rowsChangedThisTurn = false;
+        if (seq === rowsChangedSeq) rowsChangedThisTurn = false;
       });
     }
 
-    // a14.1: when scrollKey changed in this same render, let useAreaKey / reconcileScrollKeyChange own the restore.
+    // a14.1, a16.1: when scrollKey changed in this same render, let useAreaKey / reconcileScrollKeyChange own the restore.
     if (keyChangedThisTurn) {
-      if (orderChanged) {
+      if (messagesReplaced) {
         pendingKeyReleaseScrollToEnd = true;
         below.value = false;
         currentAnchor = null;
