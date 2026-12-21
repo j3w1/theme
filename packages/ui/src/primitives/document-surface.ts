@@ -1,7 +1,29 @@
 // Single adapter isolating C2-02 J3Card (#202 / PR #499) and document helpers for C5-04.
 import J3Card from "../components/J3Card.vue";
+import { documentCardDefaults, type J3DocumentCardProps } from "../metadata/document-card";
 
 export { J3Card };
+
+export const DEFAULT_DOCUMENT_STATUS_LABEL = "Verified";
+
+export function effectiveDocumentDisplay(item: {
+  type?: string;
+  title?: string;
+  status?: J3DocumentCardProps["status"];
+  statusLabel?: string;
+  supersededBy?: string;
+}) {
+  const isSuperseded = Boolean(item.supersededBy);
+  return {
+    isSuperseded,
+    type: item.type ?? documentCardDefaults.type,
+    title: item.title ?? documentCardDefaults.title,
+    status: item.status ?? documentCardDefaults.status,
+    statusText: isSuperseded
+      ? `Superseded ${item.supersededBy}`
+      : (item.statusLabel || DEFAULT_DOCUMENT_STATUS_LABEL),
+  };
+}
 
 const ALLOWED_THUMB_PROTOCOLS = new Set(["http:", "https:", "blob:"]);
 
@@ -11,9 +33,9 @@ const ALLOWED_THUMB_PROTOCOLS = new Set(["http:", "https:", "blob:"]);
  */
 export function safeThumbSrc(raw: string | undefined): string | undefined {
   if (typeof raw !== "string") return undefined;
+  if (/[\u0000-\u001f\u007f-\u009f]/.test(raw)) return undefined;
   const trimmed = raw.trim();
-  if (!trimmed || /[\u0000-\u001f\u007f-\u009f]/.test(trimmed)) return undefined;
-  if (/^[/\\]{2}/.test(trimmed)) return undefined;
+  if (!trimmed || /^[/\\]{2}/.test(trimmed)) return undefined;
   if (/^data:image\/(?:svg\+xml|png|jpeg|jpg|webp|gif|avif)[;,]/i.test(trimmed)) {
     return trimmed;
   }

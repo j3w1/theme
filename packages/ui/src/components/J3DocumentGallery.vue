@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
-import { useSelectable } from "../config";
+import { computed, inject, nextTick, onBeforeUnmount, provide, ref, watch } from "vue";
+import { J3_CONFIG_KEY, resolveConfig, selectionKey, useJ3Config, useSelectable, type J3Selectable } from "../config";
 import {
-  documentCardDefaults,
   documentGalleryDefaults,
   type J3DocumentCardView,
   type J3DocumentGalleryEvents,
@@ -11,7 +10,7 @@ import {
   type J3DocumentGallerySlots,
 } from "../metadata/document-card";
 import { numberText } from "../metadata/number-field";
-import { J3Card, matchesDocumentQuery } from "../primitives/document-surface";
+import { effectiveDocumentDisplay, J3Card, matchesDocumentQuery } from "../primitives/document-surface";
 import J3Button from "./J3Button.vue";
 import J3DocumentCard from "./J3DocumentCard.vue";
 import J3EmptyState from "./J3EmptyState.vue";
@@ -36,6 +35,18 @@ const props = withDefaults(defineProps<J3DocumentGalleryProps>(), documentGaller
 const emit = defineEmits<J3DocumentGalleryEvents>();
 defineSlots<J3DocumentGallerySlots>();
 
+const parentConfig = useJ3Config();
+const parentSelection = inject(selectionKey, null);
+const scopedSelection = computed<J3Selectable | undefined>(() => props.selectable ?? parentSelection?.value);
+provide(selectionKey, scopedSelection);
+provide(
+  J3_CONFIG_KEY,
+  computed(() =>
+    props.selectable === undefined
+      ? parentConfig.value
+      : resolveConfig(parentConfig.value, { selectable: props.selectable }),
+  ),
+);
 const resolvedSelectable = useSelectable("content", () => props.selectable);
 
 const TYPES: readonly string[] = ["All", "PDF", "PNG", "JPG", "XLSX", "TEXT"];
@@ -68,21 +79,15 @@ watch(
 
 const filtered = computed<readonly J3DocumentGalleryItem[]>(() => {
   return (props.items ?? []).filter((item) => {
-    const effectiveType = item.type || documentCardDefaults.type;
-    const isSuperseded = Boolean(item.supersededBy);
-    const effectiveStatus = item.status || documentCardDefaults.status;
-    if (typeFilter.value !== "All" && effectiveType !== typeFilter.value) return false;
-    if (statusFilter.value === "Matched" && (isSuperseded || effectiveStatus !== "ok")) return false;
-    if (statusFilter.value === "Awaiting" && (isSuperseded || (effectiveStatus !== "waiting" && effectiveStatus !== "warning"))) {
+    const displayed = effectiveDocumentDisplay(item);
+    if (typeFilter.value !== "All" && displayed.type !== typeFilter.value) return false;
+    if (statusFilter.value === "Matched" && (displayed.isSuperseded || displayed.status !== "ok")) return false;
+    if (statusFilter.value === "Awaiting" && (displayed.isSuperseded || (displayed.status !== "waiting" && displayed.status !== "warning"))) {
       return false;
     }
-    if (statusFilter.value === "Superseded" && !isSuperseded) return false;
+    if (statusFilter.value === "Superseded" && !displayed.isSuperseded) return false;
     if (query.value) {
-      const effectiveTitle = item.title || documentCardDefaults.title;
-      const effectiveStatusText = isSuperseded
-        ? `Superseded ${item.supersededBy}`
-        : (item.statusLabel || documentCardDefaults.statusLabel);
-      const hay = [effectiveTitle, item.parties, item.date, effectiveType, item.account, effectiveStatusText]
+      const hay = [displayed.title, item.parties, item.date, displayed.type, item.account, displayed.statusText]
         .filter(Boolean)
         .join(" ");
       if (!matchesDocumentQuery(hay, query.value)) return false;
@@ -245,7 +250,7 @@ function onGridKeydown(event: KeyboardEvent): void {
     :data-j3-selectable="String(resolvedSelectable)"
     :selectable="resolvedSelectable"
   >
-    <J3Skeleton :lines="2" label="Loading" :selectable="resolvedSelectable" />
+    <J3Skeleton :lines="2" label="Loading" :selectable="scopedSelection" />
   </J3Card>
 
   <J3Card
@@ -259,7 +264,7 @@ function onGridKeydown(event: KeyboardEvent): void {
       title="Documents unavailable"
       :message="error"
       retry
-      :selectable="resolvedSelectable"
+      :selectable="scopedSelection"
       @retry="emit('retry')"
     />
   </J3Card>
@@ -277,7 +282,7 @@ function onGridKeydown(event: KeyboardEvent): void {
         placeholder="Find documents"
         :model-value="query"
         :count="filtered.length"
-        :selectable="resolvedSelectable"
+        :selectable="scopedSelection"
         @update:model-value="onSearchUpdate"
       />
       <J3Select
@@ -285,7 +290,7 @@ function onGridKeydown(event: KeyboardEvent): void {
         label="Type"
         :model-value="typeFilter"
         :options="TYPES"
-        :selectable="resolvedSelectable"
+        :selectable="scopedSelection"
         @update:model-value="onTypeUpdate($event)"
       />
       <J3Select
@@ -293,14 +298,14 @@ function onGridKeydown(event: KeyboardEvent): void {
         label="Status"
         :model-value="statusFilter"
         :options="STATUSES"
-        :selectable="resolvedSelectable"
+        :selectable="scopedSelection"
         @update:model-value="onStatusUpdate($event)"
       />
       <J3Segmented
         label="Gallery layout"
         :model-value="curView"
         :items="VIEWS"
-        :selectable="resolvedSelectable"
+        :selectable="scopedSelection"
         @update:model-value="onViewUpdate"
       />
     </div>
@@ -311,13 +316,13 @@ function onGridKeydown(event: KeyboardEvent): void {
         class="j3-doc-gallery-compare"
         variant="secondary"
         :disabled="sel.length < 2"
-        :selectable="resolvedSelectable"
+        :selectable="scopedSelection"
         @click="emit('bulk', { action: 'compare', ids: [...sel] })"
       >Compare selected</J3Button>
       <J3Button
         class="j3-doc-gallery-clear"
         variant="tertiary"
-        :selectable="resolvedSelectable"
+        :selectable="scopedSelection"
         @click="clearSelection"
       >Clear</J3Button>
     </div>
@@ -328,7 +333,7 @@ function onGridKeydown(event: KeyboardEvent): void {
       class="j3-doc-gallery-scroll"
       :label="label"
       :style="{ height: `${safeHeight}px` }"
-      :selectable="resolvedSelectable"
+      :selectable="scopedSelection"
     >
       <div
         class="j3-doc-gallery-spacer"
@@ -359,7 +364,7 @@ function onGridKeydown(event: KeyboardEvent): void {
             :query="query"
             :selected="sel.includes(item.id)"
             :active="focusedIdx === index"
-            :selectable="resolvedSelectable"
+            :selectable="scopedSelection"
             v-bind="cardFocusAttrs(index)"
             @select="toggleSelect"
             @open="focusedIdx = index; emit('open', item)"
@@ -372,7 +377,7 @@ function onGridKeydown(event: KeyboardEvent): void {
       <J3EmptyState
         title="No matching documents"
         message="Adjust the type or status filter, or clear your search."
-        :selectable="resolvedSelectable"
+        :selectable="scopedSelection"
       />
     </div>
 

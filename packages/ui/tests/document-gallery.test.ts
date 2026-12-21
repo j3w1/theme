@@ -269,14 +269,23 @@ describe("J3DocumentGallery", () => {
     await holdCard.setProps({ loading: false });
     expect(holdCard.find(".j3-doc-card-img--blurred").exists()).toBe(true);
 
-    // Changing document id or thumb while holding also resets the reveal immediately.
+    // Changing document id or thumb while holding resets reveal and ignores repeat keydowns until a fresh press.
     await holdCard.get("button.j3-doc-card-redact").trigger("keydown", { key: " " });
     expect(holdCard.find(".j3-doc-card-img--blurred").exists()).toBe(false);
+    await holdCard.setProps({ id: "doc-w99" });
+    expect(holdCard.find(".j3-doc-card-img--blurred").exists()).toBe(true);
+    await holdCard.get("button.j3-doc-card-redact").trigger("keydown", { key: " ", repeat: true });
+    expect(holdCard.find(".j3-doc-card-img--blurred").exists()).toBe(true);
+    await holdCard.get("button.j3-doc-card-redact").trigger("keydown", { key: " ", repeat: false });
+    expect(holdCard.find(".j3-doc-card-img--blurred").exists()).toBe(false);
+
     await holdCard.setProps({ thumb: "https://example.com/doc2.png" });
     expect(holdCard.find(".j3-doc-card-img--blurred").exists()).toBe(true);
+    await holdCard.get("button.j3-doc-card-redact").trigger("keydown", { key: " " });
+    expect(holdCard.find(".j3-doc-card-img--blurred").exists()).toBe(false);
     holdCard.unmount();
 
-    // a1.7: backslash network-path and C1 control URLs are refused.
+    // a1.7 / a2.5: backslash network-path, C1 control, and leading/trailing raw control URLs (tab/CR) are refused before trim.
     const badThumb = mount(J3DocumentCard, {
       props: { ...SAMPLE_ITEMS[0], redacted: false, thumb: "/\\evil.example/doc.png" },
       global: { plugins: [UI] },
@@ -284,9 +293,13 @@ describe("J3DocumentGallery", () => {
     expect(badThumb.find("img.j3-doc-card-img").exists()).toBe(false);
     await badThumb.setProps({ thumb: "https://example.com/\u0085doc.png" });
     expect(badThumb.find("img.j3-doc-card-img").exists()).toBe(false);
+    await badThumb.setProps({ thumb: "\thttps://example.com/tab.png" });
+    expect(badThumb.find("img.j3-doc-card-img").exists()).toBe(false);
+    await badThumb.setProps({ thumb: "https://example.com/cr.png\r" });
+    expect(badThumb.find("img.j3-doc-card-img").exists()).toBe(false);
     badThumb.unmount();
 
-    // a1.3: selectable="false" and selectable="all" propagate to every nested component in J3DocumentCard and J3DocumentGallery.
+    // a1.3 / a2.2: selectable="false" and selectable="all" propagate through selection scope to every nested component (including search lens, error, and empty icons).
     const nonSelCard = mount(J3DocumentCard, {
       props: { ...SAMPLE_ITEMS[0], query: "SWIFT", selectable: false },
       global: { plugins: [UI] },
@@ -307,9 +320,24 @@ describe("J3DocumentGallery", () => {
     for (const cmp of nonSelGal.findAll("[data-j3-selectable]")) {
       expect(cmp.attributes("data-j3-selectable"), cmp.attributes("data-j3-cmp")).toBe("false");
     }
+    await nonSelGal.setProps({ selectable: "all" });
+    expect(nonSelGal.get(".j3-search-field [data-j3-cmp='J3Icon']").attributes("data-j3-selectable")).toBe("all");
+    for (const cmp of nonSelGal.findAll("[data-j3-selectable]")) {
+      expect(cmp.attributes("data-j3-selectable"), cmp.attributes("data-j3-cmp")).toBe("all");
+    }
+    await nonSelGal.setProps({ items: [] });
+    expect(nonSelGal.find(".j3-doc-gallery-empty [data-j3-selectable]").exists()).toBe(true);
+    for (const cmp of nonSelGal.findAll("[data-j3-selectable]")) {
+      expect(cmp.attributes("data-j3-selectable"), cmp.attributes("data-j3-cmp")).toBe("all");
+    }
+    await nonSelGal.setProps({ error: "Backend offline" });
+    expect(nonSelGal.find(".j3-doc-gallery--error [data-j3-selectable]").exists()).toBe(true);
+    for (const cmp of nonSelGal.findAll("[data-j3-selectable]")) {
+      expect(cmp.attributes("data-j3-selectable"), cmp.attributes("data-j3-cmp")).toBe("all");
+    }
     nonSelGal.unmount();
 
-    // a1.2: scrolling 500 items in list view then cycling loading/error resets virtual scrollTop to 0.
+    // a1.2 / a2.4: scrolling 500 items in list view then cycling loading AND error resets native scrollTop and virtual offset to 0; shrinking clamps native scrollTop too.
     const many: J3DocumentGalleryItem[] = Array.from({ length: 500 }, (_, i) => ({
       id: `doc-${i + 1}`,
       type: "PDF",
@@ -331,27 +359,42 @@ describe("J3DocumentGallery", () => {
     await virtWrap.setProps({ loading: true });
     await virtWrap.setProps({ loading: false });
     await virtWrap.vm.$nextTick();
+    expect((virtWrap.get(".j3-doc-gallery-scroll .j3-scroll-area-viewport").element as HTMLElement).scrollTop).toBe(0);
     expect(virtWrap.get(".j3-doc-gallery-window").attributes("style")).toContain("translateY(0px)");
     expect(virtWrap.find(".j3-doc-card-title").text()).toBe("Document 1");
 
-    // Shrinking the dataset from 500 to 2 while scrolled to 12000 px clamps scrollTop so both cards render.
+    const viewportErr = virtWrap.get(".j3-doc-gallery-scroll .j3-scroll-area-viewport").element as HTMLElement;
+    viewportErr.scrollTop = 12000;
+    viewportErr.dispatchEvent(new Event("scroll"));
+    await virtWrap.vm.$nextTick();
+    await virtWrap.setProps({ error: "Temporary outage" });
+    await virtWrap.setProps({ error: "" });
+    await virtWrap.vm.$nextTick();
+    expect((virtWrap.get(".j3-doc-gallery-scroll .j3-scroll-area-viewport").element as HTMLElement).scrollTop).toBe(0);
+    expect(virtWrap.get(".j3-doc-gallery-window").attributes("style")).toContain("translateY(0px)");
+    expect(virtWrap.find(".j3-doc-card-title").text()).toBe("Document 1");
+
+    // Shrinking the dataset from 500 to 2 while scrolled to 12000 px clamps both native scrollTop and virtual offset.
     const viewport2 = virtWrap.get(".j3-doc-gallery-scroll .j3-scroll-area-viewport").element as HTMLElement;
     viewport2.scrollTop = 12000;
     viewport2.dispatchEvent(new Event("scroll"));
     await virtWrap.vm.$nextTick();
     await virtWrap.setProps({ items: many.slice(0, 2) });
     await virtWrap.vm.$nextTick();
+    expect(viewport2.scrollTop).toBe(0);
     expect(virtWrap.findAll(".j3-doc-card")).toHaveLength(2);
     expect(virtWrap.get(".j3-doc-gallery-window").attributes("style")).toContain("translateY(0px)");
     virtWrap.unmount();
 
-    // a1.4: filtering honors displayed defaults (missing type -> PDF, missing status -> ok) and superseded override.
+    // a1.4 / a2.3: filtering shares displayed fallbacks (omitted type -> PDF, omitted title -> Document, omitted statusLabel -> Verified), honors explicit empty strings, and gives supersededBy precedence over status.
     vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(20, 20, 112, 24));
     vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(800);
     vi.spyOn(document.documentElement, "clientHeight", "get").mockReturnValue(600);
     const defaultAndSuperseded: J3DocumentGalleryItem[] = [
-      { id: "implicit-pdf", title: "Implicit invoice" },
+      { id: "implicit-default" },
+      { id: "blank-fields", type: "", title: "", status: "ok", statusLabel: "Custom" },
       { id: "superseded-ok", type: "PDF", title: "Old rev", status: "ok", supersededBy: "rev 2" },
+      { id: "superseded-warn", type: "PDF", title: "Old awaiting rev", status: "warning", supersededBy: "rev 3" },
     ];
     const filterWrap = mount(J3DocumentGallery, {
       attachTo: document.body,
@@ -364,22 +407,37 @@ describe("J3DocumentGallery", () => {
       expect(opt, `option ${label}`).toBeTruthy();
       await opt!.trigger("click");
     };
-    await pickOption(filterWrap.get(".j3-doc-gallery-type"), "PDF");
-    expect(filterWrap.findAll(".j3-doc-card")).toHaveLength(2);
+    // Searching "Verified" matches implicit-default (renders literal Verified fallback), not blank-fields ("Custom") or superseded items.
+    await filterWrap.get(".j3-search-field input").setValue("Verified");
+    expect(filterWrap.findAll(".j3-doc-card")).toHaveLength(1);
+    expect(filterWrap.get(".j3-doc-card-title").text()).toBe("Document");
 
-    // Searching "PDF" also matches implicit-pdf (whose displayed badge defaults to PDF).
+    // Searching "Document" matches implicit-default (omitted title -> Document), not blank-fields (explicit title: "").
+    await filterWrap.get(".j3-search-field input").setValue("Document");
+    expect(filterWrap.findAll(".j3-doc-card")).toHaveLength(1);
+    expect(filterWrap.get(".j3-doc-card-title").text()).toBe("Document");
+
+    // Searching "PDF" matches implicit-default + both superseded PDFs, NOT blank-fields (explicit type: "").
     await filterWrap.get(".j3-search-field input").setValue("PDF");
-    expect(filterWrap.findAll(".j3-doc-card")).toHaveLength(2);
+    expect(filterWrap.findAll(".j3-doc-card")).toHaveLength(3);
     await filterWrap.get(".j3-search-field input").setValue("");
 
-    // Status = Matched: implicit-pdf matches (default Verified/ok), superseded-ok does NOT (displays as Superseded).
+    // Type = PDF excludes explicit type: "".
+    await pickOption(filterWrap.get(".j3-doc-gallery-type"), "PDF");
+    expect(filterWrap.findAll(".j3-doc-card")).toHaveLength(3);
+
+    // Status = Matched matches implicit-default (default ok) only under Type=PDF; excludes superseded-ok.
     await pickOption(filterWrap.get(".j3-doc-gallery-status"), "Matched");
     expect(filterWrap.findAll(".j3-doc-card")).toHaveLength(1);
-    expect(filterWrap.get(".j3-doc-card-title").text()).toBe("Implicit invoice");
+    expect(filterWrap.get(".j3-doc-card-title").text()).toBe("Document");
 
+    // Status = Awaiting excludes superseded-warn (supersededBy takes precedence over status: "warning").
+    await pickOption(filterWrap.get(".j3-doc-gallery-status"), "Awaiting");
+    expect(filterWrap.findAll(".j3-doc-card")).toHaveLength(0);
+
+    // Status = Superseded matches both superseded items.
     await pickOption(filterWrap.get(".j3-doc-gallery-status"), "Superseded");
-    expect(filterWrap.findAll(".j3-doc-card")).toHaveLength(1);
-    expect(filterWrap.get(".j3-doc-card-title").text()).toBe("Old rev");
+    expect(filterWrap.findAll(".j3-doc-card")).toHaveLength(2);
     filterWrap.unmount();
     vi.restoreAllMocks();
 
