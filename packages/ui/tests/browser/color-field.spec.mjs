@@ -145,8 +145,8 @@ test(
     component: "j3colorfield",
     category: "keyboard",
     states: ["focus-visible", "open", "invalid", "dragging"],
-    variants: ["default", "opacity", "in-field"],
-    note: "Chromium keyboard and pointer journeys: Tab focus rings on input box (active red frame), open-picker button (-1 px ring), and swatch radiogroup (-3 px ring); invalid hex keeping last valid model; swatch Arrow/Home/End navigation; popover open, SV pad Arrow/Shift+Arrow and pointer drag with Escape restore, Hue and Opacity ranges producing #rrggbbaa, popover Escape focus return, and J3Field/J3Fieldset wiring without duplicate IDs. No manual screen reader claim.",
+    variants: ["default", "opacity", "in-field", "swatches-only"],
+    note: "Chromium keyboard, pointer and form journeys: Tab focus rings on input box (active red frame), open-picker button (-1 px ring), and swatch radiogroup (-3 px ring); invalid hex keeping last valid model; swatch Arrow/Home/End navigation; popover open, SV pad Arrow/Shift+Arrow and pointer drag with Escape restore, Hue and Opacity ranges producing #rrggbbaa, popover Escape focus return, real reset-button click with form- and window-level cancellation, passive checkValidity() focus preservation, swatches-only invalid submit focus routing to first visible radio, and J3Field/J3Fieldset wiring without duplicate IDs. No manual screen reader claim.",
   }),
   async ({ page }) => {
     const root = await fixture(page);
@@ -277,6 +277,32 @@ test(
     await formInput.fill("#82d9a0");
     await root.locator("#cf-form-submit").click();
     await expect(root.locator("#cf-form-out")).toHaveText("#82d9a0");
+
+    // Real click on native <button type="reset"> honours both form- and window-level preventDefault() (a6.1)
+    await page.evaluate(() => {
+      const form = document.getElementById("cf-form");
+      const stopForm = (e) => e.preventDefault();
+      form.__j3StopForm = stopForm;
+      form.addEventListener("reset", stopForm);
+    });
+    await root.locator("#cf-form-reset").click();
+    await expect(formInput).toHaveValue("#82d9a0");
+    await page.evaluate(() => {
+      const form = document.getElementById("cf-form");
+      form.removeEventListener("reset", form.__j3StopForm);
+      const stopWin = (e) => e.preventDefault();
+      window.__j3StopWin = stopWin;
+      window.addEventListener("reset", stopWin);
+    });
+    await root.locator("#cf-form-reset").click();
+    await expect(formInput).toHaveValue("#82d9a0");
+    await page.evaluate(() => {
+      window.removeEventListener("reset", window.__j3StopWin);
+    });
+    await root.locator("#cf-form-reset").click();
+    await expect(formInput).toHaveValue("#f73f35");
+    await root.locator("#cf-form-submit").click();
+    await expect(root.locator("#cf-form-out")).toHaveText("#f73f35");
 
     // Swatches-only form: unset required model starts with no radio checked, passive checkValidity preserves focus, and invalid submit focuses a visible radio
     const swFormRadios = root.locator('#cf-swatches-form [role="radio"]');

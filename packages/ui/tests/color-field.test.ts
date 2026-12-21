@@ -870,7 +870,7 @@ it("J3ColorField: native form submission and constraint validation work for norm
   expect((resetWrapper.get(".j3-text-field-input").element as HTMLInputElement).value).toBe("#f73f35");
   expect(new FormData(resetForm).get("resettable")).toBe("#f73f35");
 
-  // Accepted reset on an initially unset optional field also restores #000000 preview fallback
+  // Accepted reset on an initially unset optional field also restores #000000 preview fallback on first nextTick even with stopPropagation (a6.2)
   const unsetResetColour = ref<string | undefined>(undefined);
   const UnsetResetHost = defineComponent(() => () =>
     h("form", null, [
@@ -885,14 +885,213 @@ it("J3ColorField: native form submission and constraint validation work for norm
     ]),
   );
   const unsetResetWrapper = mount(UnsetResetHost, { attachTo: document.body });
+  const unsetForm = unsetResetWrapper.get("form").element as HTMLFormElement;
   await unsetResetWrapper.get(".j3-text-field-input").setValue("#82d9a0");
   await nextTick();
   expect(unsetResetColour.value).toBe("#82d9a0");
-  (unsetResetWrapper.get("form").element as HTMLFormElement).reset();
+  const stopUnset = (ev: Event) => ev.stopPropagation();
+  unsetForm.addEventListener("reset", stopUnset);
+  unsetForm.reset();
   await nextTick();
+  unsetForm.removeEventListener("reset", stopUnset);
   expect(unsetResetColour.value).toBeUndefined();
   expect((unsetResetWrapper.get(".j3-text-field-input").element as HTMLInputElement).value).toBe("");
   expect(unsetResetWrapper.get(".j3-color-field-preview").attributes("style")).toMatch(/#000000|rgb\(0,\s*0,\s*0\)/i);
+
+  // a6.1: requestSubmit() called inside a reset listener before later cancellation does not prematurely flush reset
+  const midSubmitValues: string[] = [];
+  const midColour = ref<string | undefined>("#f73f35");
+  const MidHost = defineComponent(() => () =>
+    h(
+      "form",
+      {
+        onSubmit: (ev: Event) => {
+          ev.preventDefault();
+          midSubmitValues.push(String(new FormData(ev.currentTarget as HTMLFormElement).get("mid") ?? ""));
+        },
+      },
+      [
+        h(J3ColorField, {
+          label: "Mid-reset",
+          name: "mid",
+          modelValue: midColour.value,
+          "onUpdate:modelValue": (next: string | undefined) => {
+            midColour.value = next;
+          },
+        }),
+      ],
+    ),
+  );
+  const midWrapper = mount(MidHost, { attachTo: document.body });
+  const midForm = midWrapper.get("form").element as HTMLFormElement;
+  await midWrapper.get(".j3-text-field-input").setValue("#82d9a0");
+  await nextTick();
+  const onMidResetForm = () => midForm.requestSubmit();
+  const onMidResetWin = (ev: Event) => ev.preventDefault();
+  midForm.addEventListener("reset", onMidResetForm);
+  window.addEventListener("reset", onMidResetWin);
+  midForm.reset();
+  await nextTick();
+  midForm.removeEventListener("reset", onMidResetForm);
+  window.removeEventListener("reset", onMidResetWin);
+  expect(midColour.value).toBe("#82d9a0");
+  expect(midSubmitValues).toEqual(["#82d9a0"]);
+
+  // a6.2: invalid draft + form stopPropagation() + same-script form.reset(); form.requestSubmit() validates and submits initial value
+  const stopInvalidSubmits: string[] = [];
+  const StopInvalidHost = defineComponent(() => () =>
+    h(
+      "form",
+      {
+        onSubmit: (ev: Event) => {
+          ev.preventDefault();
+          stopInvalidSubmits.push(String(new FormData(ev.currentTarget as HTMLFormElement).get("stopped") ?? ""));
+        },
+      },
+      [
+        h(J3ColorField, {
+          label: "Stopped invalid",
+          name: "stopped",
+          modelValue: "#f73f35",
+        }),
+      ],
+    ),
+  );
+  const stopInvalidWrapper = mount(StopInvalidHost, { attachTo: document.body });
+  const stopInvalidForm = stopInvalidWrapper.get("form").element as HTMLFormElement;
+  await stopInvalidWrapper.get(".j3-text-field-input").setValue("#123");
+  await nextTick();
+  expect((stopInvalidWrapper.get(".j3-text-field-input").element as HTMLInputElement).checkValidity()).toBe(false);
+  const stopPropOnly = (ev: Event) => ev.stopPropagation();
+  stopInvalidForm.addEventListener("reset", stopPropOnly);
+  stopInvalidForm.reset();
+  stopInvalidForm.requestSubmit();
+  stopInvalidForm.removeEventListener("reset", stopPropOnly);
+  expect(stopInvalidSubmits).toEqual(["#f73f35"]);
+
+  // a6.3: required swatchesOnly same-script form.reset(); form.requestSubmit() in both directions
+  const swUnsetSubmits: string[] = [];
+  const SwUnsetHost = defineComponent(() => () =>
+    h(
+      "form",
+      {
+        onSubmit: (ev: Event) => {
+          ev.preventDefault();
+          swUnsetSubmits.push(String(new FormData(ev.currentTarget as HTMLFormElement).get("swunset") ?? ""));
+        },
+      },
+      [
+        h(J3ColorField, {
+          label: "Unset required swatches",
+          name: "swunset",
+          swatchesOnly: true,
+          required: true,
+        }),
+      ],
+    ),
+  );
+  const swUnsetWrapper = mount(SwUnsetHost, { attachTo: document.body });
+  const swUnsetForm = swUnsetWrapper.get("form").element as HTMLFormElement;
+  await swUnsetWrapper.findAll('[role="radio"]')[0].trigger("click");
+  await nextTick();
+  swUnsetForm.reset();
+  swUnsetForm.requestSubmit();
+  expect(swUnsetSubmits).toEqual([]);
+
+  const swValidPalette = ref(["#f73f35", "#82d9a0"]);
+  const swValidSubmits: string[] = [];
+  const SwValidHost = defineComponent(() => () =>
+    h(
+      "form",
+      {
+        onSubmit: (ev: Event) => {
+          ev.preventDefault();
+          swValidSubmits.push(String(new FormData(ev.currentTarget as HTMLFormElement).get("swvalid") ?? ""));
+        },
+      },
+      [
+        h(J3ColorField, {
+          label: "Initial valid swatches",
+          name: "swvalid",
+          swatchesOnly: true,
+          required: true,
+          colors: swValidPalette.value,
+          modelValue: "#f73f35",
+        }),
+      ],
+    ),
+  );
+  const swValidWrapper = mount(SwValidHost, { attachTo: document.body });
+  const swValidForm = swValidWrapper.get("form").element as HTMLFormElement;
+  await swValidWrapper.findAll('[role="radio"]')[1].trigger("click");
+  await nextTick();
+  swValidPalette.value = ["#f73f35"];
+  await nextTick();
+  swValidForm.reset();
+  swValidForm.requestSubmit();
+  expect(swValidSubmits).toEqual(["#f73f35"]);
+
+  // a6.4: controlled parent declining or substituting reset never submits unaccepted initialModel
+  const controlledMode = ref<"decline" | "substitute">("decline");
+  const controlledVal = ref<string | undefined>("#f73f35");
+  const controlledSubmits: string[] = [];
+  const ControlledResetHost = defineComponent(() => () =>
+    h(
+      "form",
+      {
+        onSubmit: (ev: Event) => {
+          ev.preventDefault();
+          controlledSubmits.push(String(new FormData(ev.currentTarget as HTMLFormElement).get("ctrl") ?? ""));
+        },
+      },
+      [
+        h(J3ColorField, {
+          label: "Controlled reset",
+          name: "ctrl",
+          modelValue: controlledVal.value,
+          "onUpdate:modelValue": () => {
+            if (controlledMode.value === "substitute") controlledVal.value = "#00ff00";
+          },
+        }),
+      ],
+    ),
+  );
+  const controlledWrapper = mount(ControlledResetHost, { attachTo: document.body });
+  const controlledForm = controlledWrapper.get("form").element as HTMLFormElement;
+  controlledVal.value = "#82d9a0";
+  await nextTick();
+  controlledForm.reset();
+  controlledForm.requestSubmit();
+  expect(controlledSubmits).toEqual(["#82d9a0"]);
+  await nextTick();
+  expect(new FormData(controlledForm).get("ctrl")).toBe("#82d9a0");
+  controlledMode.value = "substitute";
+  controlledForm.reset();
+  await nextTick();
+  expect(controlledVal.value).toBe("#00ff00");
+  expect(new FormData(controlledForm).get("ctrl")).toBe("#00ff00");
+
+  // a6.5: unresolved form attribute inside ancestor form does not reset with ancestor form
+  const detachedColour = ref<string | undefined>("#f73f35");
+  const DetachedFormHost = defineComponent(() => () =>
+    h("form", null, [
+      h(J3ColorField, {
+        label: "Other form",
+        name: "other",
+        form: "nonexistent-form-id",
+        modelValue: detachedColour.value,
+        "onUpdate:modelValue": (next: string | undefined) => {
+          detachedColour.value = next;
+        },
+      }),
+    ]),
+  );
+  const detachedWrapper = mount(DetachedFormHost, { attachTo: document.body });
+  detachedColour.value = "#82d9a0";
+  await nextTick();
+  (detachedWrapper.get("form").element as HTMLFormElement).reset();
+  await nextTick();
+  expect(detachedColour.value).toBe("#82d9a0");
 });
 
 it("J3ColorField: exact RGBA swatch matching distinguishes alpha variants and preserves caller radiogroup label", async () => {

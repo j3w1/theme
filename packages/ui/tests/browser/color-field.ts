@@ -96,6 +96,7 @@ createApp(() =>
             },
           }),
           h("button", { id: "cf-form-submit", type: "submit" }, "Submit"),
+          h("button", { id: "cf-form-reset", type: "reset" }, "Reset"),
           h("output", { id: "cf-form-out" }, formSubmitted.value),
         ],
       ),
