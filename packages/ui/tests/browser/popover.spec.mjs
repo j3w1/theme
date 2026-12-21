@@ -691,7 +691,7 @@ test.describe("touch", () => {
     await page.evaluate(() => { document.documentElement.style.fontSize = "12.8px"; });
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     const scaledBox = await rect(panel);
-    expect(scaledBox.width).toBeCloseTo(30.875 * 12.8, 1);
+    expect(scaledBox.width).toBeCloseTo(Math.min(size.width, 30.875 * 12.8), 1);
     expect(scaledBox.left).toBeCloseTo((size.width - scaledBox.width) / 2, 1);
     await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));

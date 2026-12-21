@@ -494,7 +494,7 @@ function onItemClick(event: MouseEvent, row: Extract<MenuRow, { kind: "item" }>,
 }
 
 function onFilterKeydown(event: KeyboardEvent, close: () => void) {
-  if (event.isComposing) return;
+  if (event.isComposing || !(event.target instanceof HTMLInputElement)) return;
   const first = enabledRows.value[0];
   if (event.key === "ArrowDown" && first) {
     event.preventDefault();
@@ -564,7 +564,7 @@ const currentAttr: Record<string, string> = { "data-current": "true" };
       <template #default="{ close }">
         <PanelContentScope>
           <div ref="body" class="j3-menu-body">
-            <div v-if="showFilter" class="j3-menu-search">
+            <div v-if="showFilter" class="j3-menu-search" @keydown="onFilterKeydown($event, close)">
               <J3SearchField
                 v-model="query"
                 label="Filter options"
@@ -572,7 +572,6 @@ const currentAttr: Record<string, string> = { "data-current": "true" };
                 :selectable="selectable"
                 :aria-controls="menuId"
                 autocomplete="off"
-                @keydown="onFilterKeydown($event, close)"
               />
             </div>
             <div
