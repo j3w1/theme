@@ -1,0 +1,87 @@
+/* J3DocumentGallery: filterable virtualized grid and list gallery on J3Card (C5 row 3, D-061 rem text scaling, D-073 viewer data-rule). */
+@layer j3.components {
+  .j3-card.j3-doc-gallery {
+    grid-template-columns: minmax(0, 1fr);
+    container-type: inline-size;
+  }
+
+  .j3-doc-gallery .j3-skeleton {
+    width: 100%;
+  }
+
+  .j3-doc-gallery-toolbar {
+    --_j3-slot: 34px;
+    display: flex;
+    align-items: flex-end;
+    gap: var(--v5-size-space-8);
+    flex-wrap: wrap;
+  }
+
+  .j3-doc-gallery-toolbar > .j3-search-field {
+    flex: 1 1 200px;
+    min-width: 0;
+  }
+
+  .j3-doc-gallery-toolbar > .j3-select {
+    display: grid;
+    grid-template-rows: auto var(--_j3-slot);
+    align-items: center;
+  }
+
+  .j3-doc-gallery-toolbar > :is(.j3-segmented, .j3-segmented-rail) {
+    margin-block: calc((var(--_j3-slot) - 24px) / 2);
+  }
+
+  .j3-doc-gallery-bulk {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--v5-size-space-10);
+    padding: var(--v5-size-space-6) var(--v5-size-space-10);
+    background-color: var(--color-v5-raised);
+    border: var(--v5-size-hair) solid var(--color-v5-line);
+    font-size: calc(0.923077rem * 0.8125);
+    color: var(--color-v5-heading);
+  }
+
+  .j3-doc-gallery-scroll {
+    border: var(--v5-size-hair) solid var(--color-v5-data-rule);
+    background-color: var(--color-v5-raised);
+  }
+
+  .j3-doc-gallery-scroll > .j3-scroll-area-gutter {
+    opacity: 1;
+  }
+
+  @media (forced-colors: none) {
+    .j3-doc-gallery-scroll:has(> .j3-scroll-area-gutter:not(.j3-scroll-area-gutter--across)) > .j3-scroll-area-viewport > .j3-scroll-area-content {
+      padding-inline-end: var(--v5-size-gutter);
+    }
+  }
+
+  .j3-doc-gallery-spacer {
+    position: relative;
+  }
+
+  .j3-doc-gallery-window {
+    display: grid;
+    gap: var(--v5-size-space-8);
+    padding-inline: var(--v5-size-space-8);
+    align-items: start;
+  }
+
+  .j3-doc-gallery-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--v5-size-space-8);
+    flex-wrap: wrap;
+    font-size: var(--v5-type-font-caption);
+    color: var(--color-v5-subtle);
+  }
+
+  .j3-doc-gallery-foot > small {
+    font-size: var(--v5-type-font-caption);
+    line-height: calc(1.230769rem * 0.8125);
+  }
+}

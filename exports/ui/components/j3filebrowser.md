@@ -138,6 +138,6 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- J3DocumentGallery
-- J3DocumentCard
+- [J3DocumentGallery](https://j3w1.github.io/theme/components/j3documentgallery/)
+- [J3DocumentCard](https://j3w1.github.io/theme/components/j3documentcard/)
 - [J3Thumbnail](https://j3w1.github.io/theme/components/j3thumbnail/)
