@@ -2056,6 +2056,50 @@ Import from `@j3w1/ui`.
 | `open` | `id: string \| undefined` |
 | `select` | `id: string \| undefined` |
 
+## J3FileBrowser
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `items` | `readonly J3TreeItem[]` | No | — |
+| `modelValue` | `string \| number` | No | — |
+| `expanded` | `readonly (string \| number)[]` | No | — |
+| `places` | `readonly J3FileBrowserPlace[]` | No | — |
+| `treeLabel` | `string` | No | — |
+| `footer` | `string` | No | — |
+| `explorer` | `boolean` | No | `false` |
+| `tabs` | `readonly J3FileBrowserTab[]` | No | — |
+| `path` | `readonly J3FileBrowserPathSegment[]` | No | — |
+| `rows` | `readonly J3FileBrowserRow[]` | No | — |
+| `selected` | `string \| number` | No | — |
+| `pinned` | `readonly J3FileBrowserPlace[]` | No | — |
+| `total` | `number` | No | — |
+| `clipboard` | `boolean` | No | `false` |
+| `canBack` | `boolean` | No | `true` |
+| `canForward` | `boolean` | No | `false` |
+| `canUp` | `boolean` | No | — |
+| `currentPlace` | `string` | No | — |
+| `stack` | `boolean` | No | `true` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `detail` | `scope: { id: string \| number \| undefined }` |
+| `bar` | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `value: string \| number` |
+| `update:expanded` | `keys: Array<string \| number>` |
+| `open` | `item: J3TreeItem \| J3FileBrowserRow` |
+| `place` | `place: J3FileBrowserPlace` |
+| `update:selected` | `id: string \| number` |
+| `command` | `name: string` |
+| `navigate` | `target: J3FileBrowserPathSegment` |
+| `tab` | `tab: J3FileBrowserTab` |
+| `close-tab` | `tab: J3FileBrowserTab` |
+
 ## J3Code
 
 Import from `@j3w1/ui`.
