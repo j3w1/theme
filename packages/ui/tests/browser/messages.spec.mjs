@@ -1,323 +1,219 @@
 import { expect, test } from "../../../../tests/browser/evidence-fixture.mjs";
 import { verification } from "../../../../tests/browser/verification.mjs";
 
-const V5 = {
-  canvas: "rgb(0, 0, 0)",
-  raised: "rgb(7, 3, 3)",
-  typingPill: "rgb(13, 7, 7)",
-  messageOwn: "rgb(26, 9, 8)",
-  track: "rgb(36, 20, 20)",
-  line: "rgb(72, 43, 43)",
-  frameHover: "rgb(107, 42, 40)",
-  latestCount: "rgb(158, 29, 26)",
-  focus: "rgb(229, 57, 53)",
-  danger: "rgb(240, 113, 120)",
-  green: "rgb(130, 217, 160)",
-  heading: "rgb(244, 238, 238)",
-  rose: "rgb(233, 148, 153)",
-  mediaScrim: "rgba(0, 0, 0, 0.55)",
-};
-
-const styleOf = (locator, properties) =>
-  locator.evaluate((el, properties) => {
-    const s = getComputedStyle(el);
-    return Object.fromEntries(properties.map(name => [name, s.getPropertyValue(name)]));
-  }, properties);
-
-const fixture = async (page, { reduced = false } = {}) => {
-  if (reduced) await page.emulateMedia({ reducedMotion: "reduce" });
+const fixture = async (page) => {
   await page.goto("/tests/browser/harness.html");
   await page.evaluate(() => import("/tests/browser/messages.ts").then(() => undefined));
-  const root = page.locator("#messages-fixture");
-  await expect(root.locator("#mb-incoming")).toBeVisible();
+  const root = page.locator("#messages");
+  await expect(root.locator("#alert-info")).toBeVisible();
   return root;
 };
 
-test("J3MessageBubble computes approved v5 fills, 2 px failed border, media scrim, safe links and built-in zoom", verification({
-  component: "j3messagebubble",
-  category: "appearance",
-  states: ["incoming", "own-read", "failed", "square", "media", "link", "deleted", "system"],
-  variants: ["incoming", "own", "failed", "actions", "media-2x2", "safe-link", "unsafe-link", "deleted", "system"],
-  note: "Chromium computed styles against v1.38 final cascade and Analyst A43 rulings (incoming #070303 var(--color-v5-raised), own #1a0908 var(--color-v5-message-own) + #6b2a28 var(--color-v5-frame-hover), own failed full 2 px #f07178, D-072 media scrim rgba(0,0,0,0.55) with #f4eeee heading text, Inter on body text, safeUrl refusal on unsafe link card, built-in zoom open and Escape close returning focus). No manual screen reader claim.",
+const styleOf = (locator, properties) => locator.evaluate((el, properties) => {
+  const style = getComputedStyle(el);
+  return Object.fromEntries(properties.map((name) => [name, style.getPropertyValue(name)]));
+}, properties);
+
+const resolvedColor = (page, expr) => page.evaluate((value) => {
+  const host = document.querySelector(".j3-provider") ?? document.body;
+  const probe = document.createElement("span");
+  probe.style.backgroundColor = value;
+  host.appendChild(probe);
+  const out = getComputedStyle(probe).backgroundColor;
+  probe.remove();
+  return out;
+}, expr);
+
+test("J3Alert, J3Banner and J3Toast match v1.38 final cascade tokens, typography and busy progress layout", verification({
+  component: "j3alert", category: "appearance",
+  states: ["info", "ok", "warning", "danger", "busy"], variants: ["alert", "banner", "toast"],
+  note: "Chromium computed tokens for J3Alert (12/18 px, bold title, 8%/30% tone tint), J3Banner (11.5/17.25 px, bold title, grid copy), and J3Toast (330 px max width, 12/18 px, 400 title, busy 12 px indicator + 2 px edge progress bar); inventory C3 rows 27-29.",
 }), async ({ page }) => {
   const root = await fixture(page);
+  const rose = await resolvedColor(page, "var(--color-v5-rose)");
 
-  expect(await styleOf(root.locator("#mb-incoming .j3-message-bubble-card"), [
-    "background-color", "border-top-color", "border-top-width", "color",
-  ])).toEqual({
-    "background-color": V5.raised,
-    "border-top-color": V5.line,
-    "border-top-width": "1px",
-    color: V5.rose,
-  });
-
-  expect(await styleOf(root.locator("#mb-own-read .j3-message-bubble-card"), [
-    "background-color", "border-top-color", "border-top-width", "color",
-  ])).toEqual({
-    "background-color": V5.messageOwn,
-    "border-top-color": V5.frameHover,
-    "border-top-width": "1px",
-    color: V5.rose,
-  });
-  await expect(root.locator("#mb-own-read .j3-message-bubble-meta .j3-message-bubble-ticks")).toHaveCSS("color", V5.green);
-
-  // A43.5: own AND incoming failed bubbles draw full 2 px danger border (1 px border + 1 px inset shadow).
-  for (const selector of ["#mb-failed .j3-message-bubble-card", "#mb-incoming-failed .j3-message-bubble-card"]) {
-    const failedStyle = await styleOf(root.locator(selector), [
-      "border-top-color", "border-top-width", "box-shadow",
-    ]);
-    expect(failedStyle["border-top-color"], selector).toBe(V5.danger);
-    expect(failedStyle["border-top-width"], selector).toBe("1px");
-    expect(failedStyle["box-shadow"], selector).toContain(V5.danger);
+  for (const [id, inkToken] of [
+    ["#alert-info", "--color-v5-sky"],
+    ["#alert-ok", "--color-v5-green"],
+    ["#alert-warn", "--color-v5-gold"],
+    ["#alert-danger", "--color-v5-danger"],
+  ]) {
+    const el = root.locator(id);
+    const ink = await resolvedColor(page, `var(${inkToken})`);
+    const fill = await resolvedColor(page, `color-mix(in srgb, var(${inkToken}) 8%, var(--color-v5-canvas))`);
+    const border = await resolvedColor(page, `color-mix(in srgb, var(${inkToken}) 30%, var(--color-v5-canvas))`);
+    expect(await styleOf(el, [
+      "background-color", "border-top-width", "border-top-style", "border-top-color",
+      "border-top-left-radius", "padding-top", "padding-left", "font-size", "line-height", "color",
+    ])).toEqual({
+      "background-color": fill,
+      "border-top-width": "1px",
+      "border-top-style": "solid",
+      "border-top-color": border,
+      "border-top-left-radius": "0px",
+      "padding-top": "6px",
+      "padding-left": "9px",
+      "font-size": "12px",
+      "line-height": "18px",
+      color: rose,
+    });
+    await expect(el.locator(".j3-alert-title")).toHaveCSS("color", ink);
+    await expect(el.locator(".j3-alert-title")).toHaveCSS("font-weight", "700");
+    await expect(el.locator(".j3-alert-glyph")).toHaveCSS("color", ink);
   }
 
-  // Inter on message text; Hack Nerd Font on metadata.
-  const textFont = await root.locator("#mb-incoming .j3-message-bubble-text").evaluate(el => getComputedStyle(el).fontFamily);
-  const metaFont = await root.locator("#mb-incoming .j3-message-bubble-meta").evaluate(el => getComputedStyle(el).fontFamily);
-  expect(textFont).toContain("Inter");
-  expect(metaFont).toContain("Hack Nerd Font");
-
-  // D-072 + A43.4: 2x2 media grid +N scrim and heading text.
-  expect(await styleOf(root.locator("#mb-media .j3-message-bubble-media-more"), [
-    "background-color", "color",
-  ])).toEqual({
-    "background-color": V5.mediaScrim,
-    color: V5.heading,
+  // J3Banner uses 11.5 px / 1.5 (17.25 px) UI font and bold title.
+  const banner = root.locator("#banner-info");
+  const sky = await resolvedColor(page, "var(--color-v5-sky)");
+  expect(await styleOf(banner, ["font-size", "line-height", "padding-top", "padding-left"])).toEqual({
+    "font-size": "11.5px",
+    "line-height": "17.25px",
+    "padding-top": "6px",
+    "padding-left": "9px",
   });
+  await expect(banner.locator(".j3-banner-title")).toHaveCSS("color", sky);
+  await expect(banner.locator(".j3-banner-title")).toHaveCSS("font-weight", "700");
+  await expect(banner.locator(".j3-banner-message")).toHaveCSS("color", rose);
 
-  // Built-in zoom opens when no parent zoom listener is attached, traps Tab/Shift+Tab, and closes on Escape returning focus.
-  const firstCell = root.locator("#mb-media button.j3-message-bubble-media-cell").first();
-  await firstCell.click();
-  const lightbox = root.locator("#mb-media .j3-message-bubble-lightbox");
-  const closeBtn = root.locator("#mb-media .j3-message-bubble-lightbox-close");
-  await expect(lightbox).toBeVisible();
-  await expect(closeBtn).toBeFocused();
-  await page.keyboard.press("Tab");
-  await expect(closeBtn).toBeFocused();
-  await page.keyboard.press("Shift+Tab");
-  await expect(closeBtn).toBeFocused();
-  await page.keyboard.press("Escape");
-  await expect(lightbox).toHaveCount(0);
-  await expect(firstCell).toBeFocused();
+  // J3Toast uses 330 px max width, 12/18 px, regular-weight title.
+  const toastOk = root.locator("#toast-ok");
+  const green = await resolvedColor(page, "var(--color-v5-green)");
+  expect(await styleOf(toastOk, ["font-size", "line-height", "padding-top", "padding-left"])).toEqual({
+    "font-size": "12px",
+    "line-height": "18px",
+    "padding-top": "6px",
+    "padding-left": "9px",
+  });
+  const toastWidth = await toastOk.evaluate((el) => el.getBoundingClientRect().width);
+  expect(toastWidth).toBeLessThanOrEqual(330.5);
+  await expect(toastOk.locator(".j3-toast-title")).toHaveCSS("color", green);
+  await expect(toastOk.locator(".j3-toast-title")).toHaveCSS("font-weight", "400");
 
-  // Safe link renders anchor; unsafe link renders plain group with zero anchors.
-  await expect(root.locator("#mb-link-safe a.j3-message-bubble-link-card")).toHaveAttribute("href", "https://j3w1.github.io/theme/");
-  await expect(root.locator("#mb-link-unsafe a")).toHaveCount(0);
-  await expect(root.locator("#mb-link-unsafe .j3-message-bubble-link-card--plain")).toHaveAttribute("role", "group");
-
-  // System pill uses track fill.
-  await expect(root.locator("#mb-system > span")).toHaveCSS("background-color", V5.track);
+  // J3Toast busy layout: 12 px indicator ring and bottom-pinned 2 px progress track with hidden readout.
+  const toastBusy = root.locator("#toast-busy");
+  expect(await styleOf(toastBusy.locator(".j3-loading-indicator-ring"), ["width", "height"])).toEqual({
+    width: "12px",
+    height: "12px",
+  });
+  expect(await styleOf(toastBusy.locator(".j3-progress-track"), ["height"])).toEqual({ height: "2px" });
+  await expect(toastBusy.locator(".j3-progress-readout")).toBeHidden();
 });
 
-test("J3MessageList renders day pill, typing pill (D-070), latest count (D-071), keyboard rings and reduced motion", verification({
-  component: "j3messagelist",
-  category: "keyboard",
-  states: ["day-pill", "unread-divider", "typing", "jump-to-latest", "reduced-motion", "focus-visible"],
-  variants: ["default", "provider-reduced-motion", "media-reduced-motion"],
-  note: "Chromium computed styles, keyboard focus rings and reduced-motion pause for J3MessageList (day pill #241414, D-070 typing pill #0d0707, D-071 latest count #9e1d1a on #f4eeee, 1 px solid #e53935 keyboard focus rings at v1.38 offsets).",
+test("J3Alert, J3Banner and J3Toast keyboard disclosure, focus rings (A14), forced-colors and banner dismissal", verification({
+  component: "j3banner", category: "keyboard",
+  states: ["details-open", "focus-visible", "dismissed", "forced-colors"], variants: ["alert", "banner", "toast"],
+  note: "Chromium keyboard Tab/Enter/Space on private details toggles (-1 px focus-visible ring and Highlight under forced-colors), J3Banner dismissal via closable + close event, and J3Toast reduced motion; inventory C3 rows 27-29. No manual screen reader claim.",
 }), async ({ page }) => {
   const root = await fixture(page);
+  const focusColor = await resolvedColor(page, "var(--color-v5-focus)");
 
-  await expect(root.locator("#ml-thread .j3-message-list-day:not(.j3-message-list-day--unread) > span").first()).toHaveCSS("background-color", V5.track);
-  await expect(root.locator("#ml-thread .j3-message-list-typing-dots")).toHaveCSS("background-color", V5.typingPill);
-  expect(await styleOf(root.locator("#ml-thread .j3-message-list-latest-count"), ["background-color", "color"])).toEqual({
-    "background-color": V5.latestCount,
-    color: V5.heading,
-  });
-
-  // Dots animate normally, stop under provider motion="reduce".
-  await expect(root.locator("#ml-thread .j3-message-list-typing-dots > i").first()).toHaveCSS("animation-name", "j3-message-list-typing");
-  await expect(root.locator("#ml-reduced .j3-message-list-typing-dots > i").first()).toHaveCSS("animation-name", "none");
-  await expect(root.locator("#ml-reduced .j3-message-list-typing-dots > i").first()).toHaveCSS("opacity", "0.8");
-
-  // Keyboard focus ring on jump-to-latest button.
-  const latest = root.locator("#ml-thread button.j3-message-list-latest");
-  await latest.focus();
-  await page.keyboard.press("Shift+Tab");
-  await page.keyboard.press("Tab");
-  expect(await styleOf(latest, ["outline-style", "outline-width", "outline-color", "outline-offset"])).toEqual({
-    "outline-style": "solid",
-    "outline-width": "1px",
-    "outline-color": V5.focus,
-    "outline-offset": "2px",
-  });
-  await page.keyboard.press("Enter");
-  await expect(root.locator("#mb-counters")).toHaveAttribute("data-latest", "1");
-
-  // Media prefers-reduced-motion also stops the typing dots.
-  const reducedRoot = await fixture(page, { reduced: true });
-  await expect(reducedRoot.locator("#ml-thread .j3-message-list-typing-dots > i").first()).toHaveCSS("animation-name", "none");
-});
-
-test("J3MessageList jump-to-latest recovers focus on both disappearance paths without dropping to document.body (a2.6)", verification({
-  component: "j3messagelist",
-  category: "keyboard",
-  states: ["jump-to-latest-below-zero-unread", "jump-to-latest-unread-reset"],
-  variants: ["below-path", "unread-reset-path"],
-  note: "Chromium keyboard activation of Jump to latest verifies focus moves deterministically inside the message list (never document.body) when the button unmounts via below->false with unreadCount=0 AND when @latest resets unreadCount>0 to 0.",
-}), async ({ page }) => {
-  const root = await fixture(page);
-
-  // Path 1: scrolled up with unreadCount = 0 -> Enter activates jump-to-latest -> button unmounts -> focus inside #ml-focus-below.
-  const belowView = root.locator("#ml-focus-below .j3-scroll-area-viewport");
-  await belowView.evaluate(el => {
-    el.scrollTop = 0;
-    el.dispatchEvent(new Event("scroll"));
-  });
-  const btnBelow = root.locator("#ml-focus-below button.j3-message-list-latest");
-  await expect(btnBelow).toBeVisible();
-  await btnBelow.focus();
-  await page.keyboard.press("Enter");
-  await expect(btnBelow).toHaveCount(0);
-  const path1Focus = await page.evaluate(() => {
-    const active = document.activeElement;
-    const host = document.getElementById("ml-focus-below");
-    return {
-      isBody: active === document.body,
-      inside: Boolean(host && active && host.contains(active)),
-    };
-  });
-  expect(path1Focus).toEqual({ isBody: false, inside: true });
-
-  // Path 2: @latest handler resets unreadCount from 3 to 0 -> button unmounts -> focus inside #ml-focus-unread.
-  const btnUnread = root.locator("#ml-focus-unread button.j3-message-list-latest");
-  await expect(btnUnread).toBeVisible();
-  await btnUnread.focus();
-  await page.keyboard.press("Enter");
-  await expect(btnUnread).toHaveCount(0);
-  const path2Focus = await page.evaluate(() => {
-    const active = document.activeElement;
-    const host = document.getElementById("ml-focus-unread");
-    return {
-      isBody: active === document.body,
-      inside: Boolean(host && active && host.contains(active)),
-    };
-  });
-  expect(path2Focus).toEqual({ isBody: false, inside: true });
-});
-
-test("J3MessageList windows 1,000 mixed-height messages with bounded DOM, unread scroll, sticky day pill, and zero layout jump on append (a2.4)", verification({
-  component: "j3messagelist",
-  category: "rendering",
-  states: ["windowed-1000", "scroll-to-unread", "append-while-scrolled-up"],
-  variants: ["mixed-height-1000"],
-  note: "Chromium measured variable-height windowing (Analyst A57): 1,000 mixed-height messages render < 100 DOM listitems with accurate aria-setsize/aria-posinset, scrolling to unread id 700 renders the unread divider and sticky day pill, and appending a live message while scrolled up preserves the anchored visible row's viewport position with zero jump.",
-}), async ({ page }) => {
-  const root = await fixture(page);
-  const windowed = root.locator("#ml-windowed");
-  const viewport = windowed.locator(".j3-scroll-area-viewport");
-
-  await expect(windowed).toBeVisible();
-  const initialCount = await windowed.locator('[role="listitem"]').count();
-  expect(initialCount).toBeGreaterThan(0);
-  expect(initialCount).toBeLessThan(100);
-  await expect(windowed.locator('[role="listitem"]').first()).toHaveAttribute("aria-setsize", "1000");
-
-  // Scroll up to the unread message (id 700, ~70% down the thread) in a couple of steps so rows settle and unread renders.
-  for (let attempt = 0; attempt < 4; attempt += 1) {
-    const found = await windowed.locator(".j3-message-list-day--unread").count();
-    if (found > 0) break;
-    await viewport.evaluate((el, step) => {
-      const target = Math.round(el.scrollHeight * (0.68 + step * 0.015));
-      el.scrollTop = target;
-      el.dispatchEvent(new Event("scroll"));
-    }, attempt);
-    await page.waitForTimeout(50);
+  for (const [hostId, toggleSel, bodySel] of [
+    ["#alert-danger", "button.j3-alert-details-toggle", ".j3-alert-details-body"],
+    ["#banner-danger", "button.j3-banner-details-toggle", ".j3-banner-details-body"],
+    ["#toast-danger", "button.j3-toast-details-toggle", ".j3-toast-details-body"],
+  ]) {
+    const toggle = root.locator(`${hostId} ${toggleSel}`);
+    const body = root.locator(`${hostId} ${bodySel}`);
+    await expect(body).toBeHidden();
+    await toggle.focus();
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Tab");
+    await expect(toggle).toBeFocused();
+    expect(await toggle.evaluate((el) => el.matches(":focus-visible"))).toBe(true);
+    expect(await styleOf(toggle, ["outline-style", "outline-width", "outline-color", "outline-offset"])).toEqual({
+      "outline-style": "solid",
+      "outline-width": "1px",
+      "outline-color": focusColor,
+      "outline-offset": "-1px",
+    });
+    await page.keyboard.press("Enter");
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await expect(body).toBeVisible();
+    await page.keyboard.press("Space");
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(body).toBeHidden();
   }
-  const unreadDivider = windowed.locator(".j3-message-list-day--unread");
-  await expect(unreadDivider).toHaveCount(1);
-  await expect(unreadDivider).toContainText("300 unread messages");
 
-  // Bring the unread divider cleanly inside the viewport and let measurements settle.
-  await unreadDivider.evaluate(el => el.scrollIntoView({ block: "center" }));
-  await page.waitForTimeout(80);
-  const countAtUnread = await windowed.locator('[role="listitem"]').count();
-  expect(countAtUnread).toBeGreaterThan(0);
-  expect(countAtUnread).toBeLessThan(100);
+  // Banner dismissed flow via closable Dismiss button.
+  await expect(root.locator("#banner-dismissible")).toBeVisible();
+  await root.locator("#banner-dismissible button.j3-banner-close").click();
+  await expect(root.locator("#banner-dismissible")).toHaveCount(0);
+  await expect(root.locator("#banner-dismissed-marker")).toBeVisible();
 
-  // Sticky day pill exists in DOM with position: sticky.
-  const stickyDay = windowed.locator(".j3-message-list-day:not(.j3-message-list-day--unread)").first();
-  await expect(stickyDay).toBeVisible();
-  await expect(stickyDay).toHaveCSS("position", "sticky");
+  // Reduced motion cancels J3Toast entrance animation under both OS preference and J3Provider motion="reduce".
+  await expect(root.locator("#toast-reduced-motion")).toHaveCSS("animation-name", "none");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(root.locator("#toast-ok")).toHaveCSS("animation-name", "none");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
 
-  // Record the viewport-relative top of the unread divider before appending a new live message while scrolled up.
-  const before = await page.evaluate(() => {
-    const vp = document.querySelector("#ml-windowed .j3-scroll-area-viewport");
-    const marker = document.querySelector("#ml-windowed .j3-message-list-day--unread");
-    if (!vp || !marker) return null;
-    return {
-      scrollTop: vp.scrollTop,
-      relativeTop: marker.getBoundingClientRect().top - vp.getBoundingClientRect().top,
-    };
+  // Forced-colors Highlight check on details toggle.
+  await page.emulateMedia({ forcedColors: "active" });
+  const toggle = root.locator("#alert-danger button.j3-alert-details-toggle");
+  await toggle.focus();
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Tab");
+  const { actual, expected } = await toggle.evaluate((el) => {
+    const probe = document.createElement("span");
+    probe.style.outline = "1px solid Highlight";
+    document.body.appendChild(probe);
+    const out = { actual: getComputedStyle(el).outlineColor, expected: getComputedStyle(probe).outlineColor };
+    probe.remove();
+    return out;
   });
-  expect(before).not.toBeNull();
-
-  // Append a new message while scrolled up -> visible anchor must not jump and DOM stays bounded (< 100).
-  await root.locator("#ml-windowed-append").click();
-  await page.waitForTimeout(80);
-  const after = await page.evaluate(() => {
-    const vp = document.querySelector("#ml-windowed .j3-scroll-area-viewport");
-    const marker = document.querySelector("#ml-windowed .j3-message-list-day--unread");
-    if (!vp || !marker) return null;
-    return {
-      scrollTop: vp.scrollTop,
-      relativeTop: marker.getBoundingClientRect().top - vp.getBoundingClientRect().top,
-      items: document.querySelectorAll('#ml-windowed [role="listitem"]').length,
-      setsize: document.querySelector('#ml-windowed [role="listitem"]')?.getAttribute("aria-setsize"),
-    };
-  });
-  expect(after).not.toBeNull();
-  expect(Math.abs(after.relativeTop - before.relativeTop)).toBeLessThanOrEqual(1);
-  expect(after.items).toBeGreaterThan(0);
-  expect(after.items).toBeLessThan(100);
-  expect(after.setsize).toBe("1001");
+  expect(actual).toBe(expected);
 });
 
-test("J3MessageBubble and J3MessageList hydrate from SSR with zero warnings and zero overflow at 1440 px and 412 px", verification({
-  component: "j3messagelist",
-  category: "rendering",
-  states: ["ssr", "hydrated", "responsive-1440", "responsive-412"],
-  variants: ["1440px", "412px"],
-  note: "Chromium SSR renderToString + client hydration with zero console warnings/errors, plus zero horizontal document overflow at 1440 px and 412 px.",
+test("J3Alert, J3Banner and J3Toast hydrate from SSR HTML without mismatch warnings", verification({
+  component: "j3toast", category: "rendering",
+  states: ["warning", "danger", "busy"], variants: ["ssr", "hydration"],
+  note: "Chromium SSR renderToString + createSSRApp hydration for J3Alert, J3Banner and J3Toast, asserting zero hydration/mismatch warnings and interactive post-hydration disclosures.",
 }), async ({ page }) => {
   const warnings = [];
-  page.on("console", msg => {
-    if (msg.type() === "warning" || msg.type() === "error") warnings.push(msg.text());
+  page.on("console", (msg) => {
+    if (["warning", "error"].includes(msg.type())) warnings.push(msg.text());
   });
-  page.on("pageerror", err => warnings.push(err.message));
-
   await page.goto("/tests/browser/harness.html");
   await page.evaluate(() => import("/tests/browser/messages-ssr.ts").then(() => undefined));
-  await expect(page.locator("#ssr-mb")).toBeVisible();
-  await expect(page.locator("#ssr-ml")).toBeVisible();
+  await expect(page.locator("#ssr-alert")).toBeVisible();
+  await expect(page.locator("#ssr-banner")).toBeVisible();
+  await expect(page.locator("#ssr-toast-busy")).toBeVisible();
   await page.evaluate(() => window.hydrate());
-  expect(await page.evaluate(() => window.ssrHydrated)).toBe(true);
-  expect(warnings).toEqual([]);
+  await page.waitForFunction(() => window.ssrHydrated === true);
+  expect(warnings.filter((text) => /hydrat|mismatch/i.test(text))).toEqual([]);
+  await page.locator("#ssr-alert button.j3-alert-details-toggle").click();
+  await expect(page.locator("#ssr-alert .j3-alert-details-body")).toBeVisible();
+  await page.locator("#ssr-banner button.j3-banner-details-toggle").click();
+  await expect(page.locator("#ssr-banner .j3-banner-details-body")).toBeVisible();
+  await page.locator("#ssr-toast-error button.j3-toast-details-toggle").click();
+  await expect(page.locator("#ssr-toast-error .j3-toast-details-body")).toBeVisible();
+});
 
-  for (const width of [1440, 412]) {
-    await page.setViewportSize({ width, height: 900 });
-    await fixture(page);
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-    expect(overflow, `zero horizontal overflow at ${width} px`).toBeLessThanOrEqual(0);
+test("J3Alert, J3Banner and J3Toast have zero horizontal overflow at 1440 px, 412 px and 320 px/200% with long unbroken text", verification({
+  component: "j3alert", category: "reflow",
+  states: ["warning", "danger", "busy"], variants: ["1440px", "412px", "320px-200%-text"],
+  note: "Chromium viewport reflow at 1440 px, 412 px, and 320 px at 200% text scale (fine and coarse pointers) with long unbroken titles, messages and details; asserts zero document and component horizontal overflow.",
+}), async ({ browser }) => {
+  for (const hasTouch of [false, true]) {
+    const context = await browser.newContext({ hasTouch, isMobile: hasTouch });
+    const page = await context.newPage();
+    try {
+      for (const [width, fontSize] of [[1440, "16px"], [412, "16px"], [320, "32px"]]) {
+        await page.setViewportSize({ width, height: 900 });
+        const root = await fixture(page);
+        await page.evaluate((size) => { document.documentElement.style.fontSize = size; }, fontSize);
+        // Open long details blocks to verify code wrapping under narrow/200% reflow.
+        await root.locator("#alert-long button.j3-alert-details-toggle").click();
+        await root.locator("#banner-long button.j3-banner-details-toggle").click();
+        await root.locator("#toast-long-copy button.j3-toast-details-toggle").click();
+        const docOverflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        expect(docOverflow, `doc overflow at ${width}px fontSize=${fontSize} touch=${hasTouch}`).toBeLessThanOrEqual(0);
+        for (const id of ["#alert-long", "#banner-long", "#toast-long", "#toast-long-copy"]) {
+          const itemOverflow = await root.locator(id).evaluate((el) => el.scrollWidth - el.clientWidth);
+          expect(itemOverflow, `${id} overflow at ${width}px fontSize=${fontSize} touch=${hasTouch}`).toBeLessThanOrEqual(0);
+        }
+      }
+    } finally {
+      await context.close();
+    }
   }
-
-  // a2.11: 200% text scale checks box-level overflow on the square actions card & actions footer, not just document width.
-  await page.setViewportSize({ width: 412, height: 900 });
-  await fixture(page);
-  await page.evaluate(() => {
-    document.documentElement.style.fontSize = "200%";
-  });
-  const scaled = await page.evaluate(() => {
-    const docOverflow = document.documentElement.scrollWidth - document.documentElement.clientWidth;
-    const card = document.querySelector("#mb-square .j3-message-bubble-card");
-    const actions = document.querySelector("#mb-square .j3-message-bubble-actions");
-    return {
-      docOverflow,
-      cardOverflow: card ? card.scrollWidth - card.clientWidth : -1,
-      actionsOverflow: actions ? actions.scrollWidth - actions.clientWidth : -1,
-    };
-  });
-  expect(scaled.docOverflow, "200% text scale document overflow").toBeLessThanOrEqual(0);
-  expect(scaled.cardOverflow, "200% text scale #mb-square card box overflow").toBeLessThanOrEqual(0);
-  expect(scaled.actionsOverflow, "200% text scale #mb-square actions footer box overflow").toBeLessThanOrEqual(0);
 });

@@ -1,292 +1,153 @@
 import type { J3Selectable } from "../config";
 import type { ComponentMetadata } from "./component";
-import type { J3StatusState } from "./display";
+import { STATUS_STATES, type J3StatusState, type J3StatusTone } from "./display.ts";
 
-// J3MessageBubble and J3MessageList metadata and TypeScript contracts from v1.38 chat-i6.js.
+// J3Alert, J3Banner and J3Toast: notice messages from the frozen v1.38 kit
+// (layout.js feedback() and parts.js tone/glyphs).
 
-export type J3MessagePosition = "single" | "first" | "middle" | "last";
+const MESSAGE_STATE_TYPE = '"online" | "away" | "busy" | "offline" | "working" | "review" | "ok" | "success" | "failed" | "error" | "waiting" | "idle" | "queued" | "unknown" | "absent" | "warning" | "info" | "warn" | "fail" | "down" | "danger"';
 
-export type J3MessageState =
-  | "sending"
-  | "sent"
-  | "delivered"
-  | "read"
-  | "edited"
-  | "deleted"
-  | "held"
-  | "failed"
-  | "unclear"
-  | "marked"
-  | "draft"
-  | "stopped";
+export type J3MessageState = J3StatusState | "danger";
+export type J3MessageTone = Exclude<J3StatusTone, "violet" | "bright">;
+export type J3MessageIconName = "note" | "check" | "warning" | "close";
 
-export interface J3MessageQuote {
-  sender?: string;
-  text?: string;
-  image?: string;
-}
-
-export interface J3MessageLink {
-  url: string;
+export interface J3MessageBaseProps {
+  /** Short bold heading (regular weight on J3Toast) shown beside the tone icon. */
   title?: string;
-  description?: string;
-  host?: string;
-  image?: string;
-}
-
-export type J3MessageReaction =
-  | string
-  | {
-      label?: string;
-      title?: string;
-      name?: string;
-      count?: number;
-    };
-
-export type J3MessageId = string | number;
-
-export interface J3MessageBubbleProps {
-  /** Message body text (renders in Inter sans). */
-  text?: string;
-  /** Marks the message as sent by the current user (right-aligned, own surface). */
-  own?: boolean;
-  /** Sender display name (shown on incoming first/single bubbles). */
-  sender?: string;
-  /** Secondary sender note (such as a phone number for an unknown contact). */
-  senderNote?: string;
-  /** Optional explicit CSS colour override for the sender name. */
-  senderColor?: string;
-  /** Formatted timestamp shown in the bubble footer. */
-  time?: string;
-  /** Delivery, edit, deletion or review state. */
+  /** Supporting body copy in v5 rose; replaced by the default slot when provided. */
+  message?: string;
+  /** Semantic state determining the notice hue, icon glyph and ARIA live-region role. */
   state?: J3MessageState;
-  /** Single attached image source. */
-  image?: string;
-  /** Multiple attached image sources (rendered in a 2 x 2 grid with +N overflow). */
-  images?: readonly string[];
-  /** Alias for images carrying attached media sources. */
-  media?: readonly string[];
-  /** Alternative text for attached media images. */
-  alt?: string;
-  /** Translated message text shown beneath the original body. */
-  translation?: string;
-  /** BCP 47 language tag for the original message text. */
-  lang?: string;
-  /** Position within a sender group controlling spacing, tail and joined corners. */
-  position?: J3MessagePosition;
-  /** Optional channel or group label prefixed before the time. */
-  group?: string;
-  /** Quoted text shorthand (string); quote object takes precedence when both are set. */
-  reply?: string;
-  /** Structured reply quote with sender, text and optional thumbnail image. */
-  quote?: J3MessageQuote;
-  /** Reaction chips displayed beneath the bubble. */
-  reactions?: readonly J3MessageReaction[];
-  /** Attached document file name. */
-  file?: string;
-  /** Human-readable size label beside the file attachment. */
-  size?: string;
-  /** Failure reason shown beside the Retry action when state is "failed". */
-  error?: string;
-  /** Link preview card object validated through safeUrl/linkAttrs. */
-  link?: J3MessageLink;
-  /** Shows the round forward button beside the bubble. */
-  forward?: boolean;
-  /** Renders a centred system notice pill instead of a message bubble. */
-  system?: boolean;
+  /** Shows a tertiary Dismiss icon button that emits close. */
+  closable?: boolean;
+  /** Optional technical details revealed through a private inline disclosure toggle. */
+  details?: string;
+  /** Shows a Retry button that emits retry. */
+  retry?: boolean;
+  /** Renders the compact inline padding and horizontal copy layout. */
+  inline?: boolean;
   selectable?: J3Selectable;
 }
 
-export interface J3MessageBubbleSlots {
+export type J3AlertProps = J3MessageBaseProps;
+export type J3BannerProps = J3MessageBaseProps;
+
+export interface J3ToastProps extends J3MessageBaseProps {
+  /** Auto-dismiss delay in milliseconds; emits close when elapsed (client-only, positive finite values). */
+  duration?: number;
+  /** Finite progress percentage (0-100); activates busy toast layout with J3LoadingIndicator and a 2 px J3Progress bar. */
+  progress?: number;
+}
+
+export interface J3MessageSlots {
   default?(): unknown;
   actions?(): unknown;
-  meta?(): unknown;
 }
 
-export interface J3MessageBubbleEvents {
+export interface J3MessageEvents {
+  close: [];
   retry: [];
-  zoom: [src: string];
-  react: [reaction: J3MessageReaction];
-  forward: [];
-  quote: [quote: J3MessageQuote];
 }
 
-export const messageBubbleDefaults = {
-  text: undefined,
-  own: false,
-  sender: undefined,
-  senderNote: undefined,
-  senderColor: undefined,
-  time: undefined,
-  state: undefined,
-  image: undefined,
-  images: undefined,
-  media: undefined,
-  alt: undefined,
-  translation: undefined,
-  lang: undefined,
-  position: undefined,
-  group: undefined,
-  reply: undefined,
-  quote: undefined,
-  reactions: undefined,
-  file: undefined,
-  size: undefined,
-  error: undefined,
-  link: undefined,
-  forward: false,
-  system: false,
+export const alertDefaults = {
+  title: undefined,
+  message: undefined,
+  state: "info",
+  closable: false,
+  details: undefined,
+  retry: false,
+  inline: false,
   selectable: undefined,
-} as const satisfies Partial<J3MessageBubbleProps>;
+} as const satisfies Partial<J3AlertProps>;
 
-/** Maps non-tick bubble states to J3Status state and label (v1.38 chat-i6.js:72). */
-export const BUBBLE_STATUS_MAP: Readonly<Record<string, readonly [J3StatusState, string]>> = {
-  held: ["waiting", "On hold"],
-  failed: ["failed", "Failed"],
-  unclear: ["unknown", "Unclear"],
-  marked: ["ok", "Marked sent by you"],
-  draft: ["queued", "Draft"],
-  stopped: ["warning", "Stopped"],
-};
+export const bannerDefaults = {
+  title: undefined,
+  message: undefined,
+  state: "info",
+  closable: false,
+  details: undefined,
+  retry: false,
+  inline: false,
+  selectable: undefined,
+} as const satisfies Partial<J3BannerProps>;
 
-export const messageBubbleMetadata = {
+export const toastDefaults = {
+  title: undefined,
+  message: undefined,
+  state: "info",
+  closable: false,
+  details: undefined,
+  retry: false,
+  inline: false,
+  duration: undefined,
+  progress: undefined,
+  selectable: undefined,
+} as const satisfies Partial<J3ToastProps>;
+
+const makeMessageMetadata = (stateDefault: J3MessageState) => ({
   props: {
-    text: { required: false, type: "string" },
-    own: { required: false, type: "boolean", default: messageBubbleDefaults.own },
-    sender: { required: false, type: "string" },
-    senderNote: { required: false, type: "string" },
-    senderColor: { required: false, type: "string" },
-    time: { required: false, type: "string" },
-    state: {
-      required: false,
-      type: '"sending" | "sent" | "delivered" | "read" | "edited" | "deleted" | "held" | "failed" | "unclear" | "marked" | "draft" | "stopped"',
-    },
-    image: { required: false, type: "string" },
-    images: { required: false, type: "readonly string[]" },
-    media: { required: false, type: "readonly string[]" },
-    alt: { required: false, type: "string" },
-    translation: { required: false, type: "string" },
-    lang: { required: false, type: "string" },
-    position: { required: false, type: '"single" | "first" | "middle" | "last"' },
-    group: { required: false, type: "string" },
-    reply: { required: false, type: "string" },
-    quote: { required: false, type: "J3MessageQuote" },
-    reactions: { required: false, type: "readonly J3MessageReaction[]" },
-    file: { required: false, type: "string" },
-    size: { required: false, type: "string" },
-    error: { required: false, type: "string" },
-    link: { required: false, type: "J3MessageLink" },
-    forward: { required: false, type: "boolean", default: messageBubbleDefaults.forward },
-    system: { required: false, type: "boolean", default: messageBubbleDefaults.system },
+    title: { required: false, type: "string" },
+    message: { required: false, type: "string" },
+    state: { required: false, type: MESSAGE_STATE_TYPE, default: stateDefault },
+    closable: { required: false, type: "boolean", default: false },
+    details: { required: false, type: "string" },
+    retry: { required: false, type: "boolean", default: false },
+    inline: { required: false, type: "boolean", default: false },
     selectable: { required: false, type: 'boolean | "all"' },
   },
   slots: {
     default: { props: [] },
     actions: { props: [] },
-    meta: { props: [] },
   },
   events: {
+    close: { payload: [] },
     retry: { payload: [] },
-    zoom: { payload: ["src: string"] },
-    react: { payload: ["reaction: J3MessageReaction"] },
-    forward: { payload: [] },
-    quote: { payload: ["quote: J3MessageQuote"] },
   },
   methods: {},
-} satisfies ComponentMetadata<J3MessageBubbleProps, J3MessageBubbleSlots, J3MessageBubbleEvents>;
+}) satisfies ComponentMetadata<J3MessageBaseProps, J3MessageSlots, J3MessageEvents>;
 
-export interface J3MessageItem extends Omit<J3MessageBubbleProps, "position" | "selectable"> {
-  /** Stable identifier used for keys, unread divider matching and multi-selection. */
-  id?: J3MessageId;
-  /** Day heading label; a sticky day pill renders whenever this changes. */
-  day?: string;
-}
-
-export interface J3MessageListProps {
-  /** Chronological conversation messages grouped by day and consecutive sender. Threads above 200 messages use measured variable-height windowing (above 200 messages, browser find-in-page searches only rendered rows). */
-  messages?: readonly J3MessageItem[];
-  /** Name of the participant currently typing; renders the three-dot typing indicator. */
-  typing?: string;
-  /** Message id where the unread divider is inserted. */
-  unread?: J3MessageId;
-  /** Number of unread messages shown in the unread divider and jump-to-latest badge. */
-  unreadCount?: number;
-  /** Shows a loading skeleton at the top of the thread. */
-  loading?: boolean;
-  /** Shows a "Load earlier" action at the top of the thread when not loading. */
-  hasMore?: boolean;
-  /** Maximum viewport height in pixels (default 360). */
-  height?: number;
-  /** Accessible name for the scroll region and conversation log. */
-  label?: string;
-  /** Enables per-message J3Checkbox selection. */
-  selection?: boolean;
-  /** Selected message ids when selection is enabled (v-model:selected). */
-  selected?: readonly J3MessageId[];
-  /** Unique scroll-memory key forwarded to J3ScrollArea. */
-  scrollKey?: string;
-  selectable?: J3Selectable;
-}
-
-export interface J3MessageListSlots {
-  message?(scope: { message: J3MessageItem; position: J3MessagePosition }): unknown;
-  empty?(): unknown;
-}
-
-export interface J3MessageListEvents {
-  retry: [message: J3MessageItem];
-  react: [message: J3MessageItem, reaction: J3MessageReaction];
-  zoom: [message: J3MessageItem, src: string];
-  older: [];
-  "update:selected": [selected: J3MessageId[]];
-  latest: [];
-  forward: [message: J3MessageItem];
-  quote: [message: J3MessageItem, quote: J3MessageQuote];
-}
-
-export const messageListDefaults = {
-  messages: undefined,
-  typing: undefined,
-  unread: undefined,
-  unreadCount: undefined,
-  loading: false,
-  hasMore: false,
-  height: 360,
-  label: undefined,
-  selection: false,
-  selected: undefined,
-  scrollKey: undefined,
-  selectable: undefined,
-} as const satisfies Partial<J3MessageListProps>;
-
-export const messageListMetadata = {
+export const alertMetadata = makeMessageMetadata(alertDefaults.state);
+export const bannerMetadata = makeMessageMetadata(bannerDefaults.state);
+export const toastMetadata = {
   props: {
-    messages: { required: false, type: "readonly J3MessageItem[]" },
-    typing: { required: false, type: "string" },
-    unread: { required: false, type: "string | number" },
-    unreadCount: { required: false, type: "number" },
-    loading: { required: false, type: "boolean", default: messageListDefaults.loading },
-    hasMore: { required: false, type: "boolean", default: messageListDefaults.hasMore },
-    height: { required: false, type: "number", default: messageListDefaults.height },
-    label: { required: false, type: "string" },
-    selection: { required: false, type: "boolean", default: messageListDefaults.selection },
-    selected: { required: false, type: "readonly (string | number)[]" },
-    scrollKey: { required: false, type: "string" },
-    selectable: { required: false, type: 'boolean | "all"' },
+    ...makeMessageMetadata(toastDefaults.state).props,
+    duration: { required: false, type: "number" },
+    progress: { required: false, type: "number" },
   },
   slots: {
-    message: { props: ["scope: { message: J3MessageItem; position: J3MessagePosition }"] },
-    empty: { props: [] },
+    default: { props: [] },
+    actions: { props: [] },
   },
   events: {
-    retry: { payload: ["message: J3MessageItem"] },
-    react: { payload: ["message: J3MessageItem", "reaction: J3MessageReaction"] },
-    zoom: { payload: ["message: J3MessageItem", "src: string"] },
-    older: { payload: [] },
-    "update:selected": { payload: ["selected: (string | number)[]"] },
-    latest: { payload: [] },
-    forward: { payload: ["message: J3MessageItem"] },
-    quote: { payload: ["message: J3MessageItem", "quote: J3MessageQuote"] },
+    close: { payload: [] },
+    retry: { payload: [] },
   },
   methods: {},
-} satisfies ComponentMetadata<J3MessageListProps, J3MessageListSlots, J3MessageListEvents>;
+} satisfies ComponentMetadata<J3ToastProps, J3MessageSlots, J3MessageEvents>;
+
+const ALIASES: Partial<Record<string, keyof typeof STATUS_STATES>> = {
+  warn: "warning",
+  fail: "failed",
+  down: "failed",
+  danger: "error",
+};
+
+/** Resolves a message state name to its v1.38 status tone (parts.js tone). */
+export function messageTone(state: string | undefined, fallback: J3MessageState = "info"): J3MessageTone {
+  const raw = state || fallback;
+  const named = ALIASES[raw] ?? raw;
+  return Object.hasOwn(STATUS_STATES, named) ? STATUS_STATES[named as keyof typeof STATUS_STATES][2] : "quiet";
+}
+
+/** ARIA live-region role for a resolved notice tone (layout.js:68: danger is alert, others status). */
+export function messageRole(tone: J3MessageTone): "alert" | "status" {
+  return tone === "danger" ? "alert" : "status";
+}
+
+/** Leading 14 px J3Icon glyph for J3Alert, J3Banner and non-busy J3Toast (v1.38 layout.js:71). */
+export function messageIcon(tone: J3MessageTone): J3MessageIconName {
+  if (tone === "ok") return "check";
+  if (tone === "warn") return "warning";
+  if (tone === "danger") return "close";
+  return "note";
+}

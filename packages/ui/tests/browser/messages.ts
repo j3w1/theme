@@ -1,211 +1,115 @@
 import { createApp, h, ref } from "vue";
-import UI, {
-  J3Button,
-  J3MessageBubble,
-  J3MessageList,
-  J3Provider,
-  type J3MessageId,
-  type J3MessageItem,
-} from "../../src/index";
+import UI, { J3Alert, J3Banner, J3Button, J3Provider, J3Toast } from "../../src/index";
 
-const sampleImg =
-  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAABQCAAAAAC7NiHoAAAATklEQVR42u3OMQEAAAwCIPsnM5YlduyABKTPRVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUPDSAEmsEkp0Z+95AAAAAElFTkSuQmCC";
+const retries = ref<string[]>([]);
+const closes = ref<string[]>([]);
+const bannerVisible = ref(true);
+const state = window as unknown as {
+  messageEvents: { retries: string[]; closes: string[] };
+  resetBanner: () => void;
+};
+state.messageEvents = { retries: retries.value, closes: closes.value };
+state.resetBanner = () => {
+  bannerVisible.value = true;
+};
 
-const target = document.body.appendChild(document.createElement("section"));
-target.id = "messages-fixture";
-target.style.cssText = "padding: 16px; max-width: 100%; box-sizing: border-box";
+const LONG_TOKEN = "supercalifragilisticexpialidocious_unbroken_shipment_manifest_identifier_2026_12_20_alpha";
+
 document.getElementById("app")?.setAttribute("hidden", "");
-
-createApp({
-  setup() {
-    const retries = ref(0);
-    const reacts = ref<string[]>([]);
-    const forwards = ref(0);
-    const quotes = ref(0);
-    const latestClicks = ref(0);
-    const selected = ref<J3MessageId[]>([]);
-    const threadMessages: J3MessageItem[] = [
-      { id: 1, day: "Dec 11", sender: "Ana", text: "Grouped messages sit 2 px apart.", time: "09:12" },
-      { id: 2, day: "Dec 11", sender: "Ana", text: "Second bubble joins at 6 px.", time: "09:12" },
-      { id: 3, day: "Dec 12", sender: "Lin", text: "Ships today.", time: "09:11" },
-      { id: 4, day: "Dec 12", text: "Confirmed.", own: true, state: "read", time: "09:14" },
-    ];
-
-    // Path 1 (a2.6): overflowing thread with unreadCount = 0 so jump-to-latest unmounts when below becomes false.
-    const focusBelowMessages: J3MessageItem[] = Array.from({ length: 24 }, (_, i) => ({
-      id: `fb-${i + 1}`,
-      day: i < 12 ? "Dec 11" : "Dec 12",
-      sender: i % 2 === 0 ? "Ana" : "Lin",
-      text: `Overflow line ${i + 1} to keep the thread scrollable for focus recovery.`,
-      time: `09:${String(i).padStart(2, "0")}`,
-    }));
-
-    // Path 2 (a2.6): thread where @latest resets unreadCount from > 0 to 0.
-    const focusUnreadCount = ref(3);
-
-    // Windowed 1,000 mixed-height thread (a2.4).
-    const makeBigMessages = (): J3MessageItem[] =>
-      Array.from({ length: 1000 }, (_, i) => {
-        const idx = i + 1;
-        const day = `Day ${Math.floor(i / 200) + 1}`;
-        const long =
-          i % 4 === 0
-            ? `Message ${idx}: detailed shipment confirmation with extra wrapped lines so variable-height measurement differs materially from uniform estimates across the thread.`
-            : i % 4 === 2
-              ? `Message ${idx}: medium status update with quote context.`
-              : `Message ${idx}`;
-        return {
-          id: idx,
-          day,
-          sender: i % 3 === 0 ? "Ana" : i % 3 === 1 ? "Lin" : "You",
-          own: i % 3 === 2,
-          text: long,
-          translation: i % 7 === 0 ? `Translated note for message ${idx}.` : undefined,
-          time: `${String(8 + Math.floor(i / 60) % 12).padStart(2, "0")}:${String(i % 60).padStart(2, "0")}`,
-        };
-      });
-    const bigMessages = ref<J3MessageItem[]>(makeBigMessages());
-    const appendBigMessage = () => {
-      const nextId = bigMessages.value.length + 1;
-      bigMessages.value = [
-        ...bigMessages.value,
-        {
-          id: nextId,
-          day: "Day 6",
-          sender: "Lin",
-          text: `Live appended message ${nextId}`,
-          time: "19:59",
+const target = document.body.appendChild(document.createElement("section"));
+target.id = "messages";
+createApp(() => h(J3Provider, null, () => h("div", { id: "messages-canvas", style: "padding: 16px; display: grid; gap: 12px; max-width: 760px" }, [
+  h(J3Alert, { id: "alert-info", state: "info", title: "Info notice", message: "Fonts ship inside the package." }),
+  h(J3Alert, { id: "alert-ok", state: "ok", title: "Saved" }),
+  h(J3Alert, { id: "alert-warn", state: "warning", title: "Check budget", message: "Draft stays local." }),
+  h(J3Alert, {
+    id: "alert-danger",
+    state: "error",
+    title: "Build failed",
+    message: "Fix 1 banned native control before merging.",
+    details: "src/Form.vue:12 native <select>",
+    retry: true,
+    closable: true,
+    onRetry: () => retries.value.push("alert-danger"),
+    onClose: () => closes.value.push("alert-danger"),
+  }, {
+    actions: () => h(J3Button, { variant: "tertiary", id: "alert-inspect-btn" }, () => "Inspect"),
+  }),
+  h(J3Banner, { id: "banner-info", state: "info", title: "Read only", message: "Editing is paused." }),
+  h(J3Banner, { id: "banner-warn", state: "warning", title: "Check the address" }),
+  h(J3Banner, {
+    id: "banner-danger",
+    state: "danger",
+    title: "Save failed",
+    message: "Reconnect and try again.",
+    details: "503 Service Unavailable",
+    retry: true,
+    closable: true,
+    onRetry: () => retries.value.push("banner-danger"),
+    onClose: () => closes.value.push("banner-danger"),
+  }),
+  bannerVisible.value
+    ? h(J3Banner, {
+        id: "banner-dismissible",
+        state: "warning",
+        title: "Maintenance window",
+        closable: true,
+        onClose: () => {
+          bannerVisible.value = false;
+          closes.value.push("banner-dismissible");
         },
-      ];
-    };
-
-    return () =>
-      h(J3Provider, null, () => [
-        h("div", { id: "mb-counters", "data-retries": retries.value, "data-reacts": reacts.value.join(","), "data-forwards": forwards.value, "data-quotes": quotes.value, "data-latest": latestClicks.value }),
-        h("div", { style: "max-width: 480px" }, [
-          h(J3MessageBubble, { id: "mb-incoming", sender: "Ana", senderNote: "+51 999 000", text: "Please confirm.", time: "15:20" }),
-          h(J3MessageBubble, { id: "mb-own-read", text: "Confirmed.", own: true, state: "read", time: "15:21" }),
-          h(J3MessageBubble, {
-            id: "mb-failed",
-            text: "Uploading build",
-            own: true,
-            state: "failed",
-            time: "09:18",
-            error: "Network timeout",
-            onRetry: () => { retries.value += 1; },
-          }),
-          h(J3MessageBubble, {
-            id: "mb-incoming-failed",
-            sender: "Ana",
-            text: "Incoming relay failed",
-            own: false,
-            state: "failed",
-            time: "09:19",
-            error: "Relay rejected",
-          }),
-          h(
-            J3MessageBubble,
-            { id: "mb-square", text: "Please confirm.", state: "held", time: "15:20" },
-            {
-              actions: () => [
-                h(J3Button, { variant: "primary" }, () => "Approve"),
-                h(J3Button, { variant: "secondary" }, () => "Hold"),
-              ],
-            },
-          ),
-          h(J3MessageBubble, {
-            id: "mb-media",
-            images: [sampleImg, sampleImg, sampleImg, sampleImg, sampleImg, sampleImg],
-            alt: "Parcel",
-            time: "10:00",
-          }),
-          h(J3MessageBubble, {
-            id: "mb-link-safe",
-            text: "Read the guide",
-            link: { url: "https://j3w1.github.io/theme/", title: "Theme guide", description: "Tokens and components" },
-            time: "10:05",
-          }),
-          h(J3MessageBubble, {
-            id: "mb-link-unsafe",
-            text: "Blocked scheme",
-            link: { url: "javascript:alert(1)", title: "Untrusted", description: "Must stay plain" },
-            time: "10:06",
-          }),
-          h(J3MessageBubble, {
-            id: "mb-rich",
-            sender: "Lin",
-            text: "今天可以发货。",
-            lang: "zh",
-            translation: "Can ship today.",
-            quote: { sender: "Ana", text: "Status update?" },
-            file: "packing-list.pdf",
-            size: "148 KB",
-            forward: true,
-            reactions: ["✓ 2"],
-            time: "10:31",
-            onReact: r => { reacts.value = [...reacts.value, String(r)]; },
-            onForward: () => { forwards.value += 1; },
-            onQuote: () => { quotes.value += 1; },
-          }),
-          h(J3MessageBubble, { id: "mb-deleted", text: "Removed", own: true, state: "deleted", time: "10:32" }),
-          h(J3MessageBubble, { id: "mb-system", system: true, text: "Ana created this group" }),
-        ]),
-        h("div", { style: "max-width: 480px; margin-top: 16px" }, [
-          h(J3MessageList, {
-            id: "ml-thread",
-            messages: threadMessages,
-            unread: 3,
-            unreadCount: 2,
-            typing: "Lin",
-            hasMore: true,
-            selection: true,
-            selected: selected.value,
-            "onUpdate:selected": (next: J3MessageId[]) => { selected.value = next; },
-            onLatest: () => { latestClicks.value += 1; },
-            height: 240,
-          }),
-        ]),
-        h(J3Provider, { motion: "reduce" }, () =>
-          h("div", { style: "max-width: 480px; margin-top: 16px" }, [
-            h(J3MessageList, {
-              id: "ml-reduced",
-              messages: [{ id: 1, sender: "Lin", text: "Ships today.", time: "09:11" }],
-              typing: "Lin",
-              height: 150,
-            }),
-          ]),
-        ),
-        h("div", { style: "max-width: 480px; margin-top: 16px" }, [
-          h(J3MessageList, {
-            id: "ml-focus-below",
-            messages: focusBelowMessages,
-            height: 200,
-          }),
-        ]),
-        h("div", { style: "max-width: 480px; margin-top: 16px" }, [
-          h(J3MessageList, {
-            id: "ml-focus-unread",
-            messages: threadMessages,
-            unreadCount: focusUnreadCount.value,
-            height: 200,
-            onLatest: () => {
-              focusUnreadCount.value = 0;
-            },
-          }),
-        ]),
-        h("div", { style: "max-width: 480px; margin-top: 16px" }, [
-          h("button", { id: "ml-windowed-append", type: "button", onClick: appendBigMessage }, "Append message"),
-          h(J3MessageList, {
-            id: "ml-windowed",
-            messages: bigMessages.value,
-            unread: 700,
-            unreadCount: 300,
-            typing: "Lin",
-            height: 320,
-          }),
-        ]),
-      ]);
-  },
-})
-  .use(UI)
-  .mount(target);
+      })
+    : h("span", { id: "banner-dismissed-marker" }, "Banner dismissed"),
+  h(J3Toast, { id: "toast-ok", state: "ok", title: "Saved", closable: true, onClose: () => closes.value.push("toast-ok") }),
+  h(J3Toast, { id: "toast-busy", state: "busy", title: "Checking", progress: 68, closable: true }),
+  h(J3Toast, {
+    id: "toast-danger",
+    state: "error",
+    title: "Save failed",
+    details: "ETIMEDOUT",
+    retry: true,
+    closable: true,
+    onRetry: () => retries.value.push("toast-danger"),
+    onClose: () => closes.value.push("toast-danger"),
+  }),
+  h(J3Provider, { motion: "reduce" }, () => h(J3Toast, { id: "toast-reduced-motion", state: "ok", title: "Reduced motion" })),
+  // Reflow torture specimens: long unbroken titles, messages, details and actions at 320 px / 200% scale.
+  h(J3Alert, {
+    id: "alert-long",
+    state: "warning",
+    title: LONG_TOKEN,
+    message: LONG_TOKEN,
+    details: LONG_TOKEN,
+    retry: true,
+    closable: true,
+  }, {
+    actions: () => h(J3Button, { variant: "tertiary" }, () => "Inspect"),
+  }),
+  h(J3Banner, {
+    id: "banner-long",
+    state: "danger",
+    title: LONG_TOKEN,
+    message: LONG_TOKEN,
+    details: LONG_TOKEN,
+    retry: true,
+    closable: true,
+  }),
+  h(J3Toast, {
+    id: "toast-long",
+    state: "busy",
+    title: LONG_TOKEN,
+    progress: 68,
+    closable: true,
+  }),
+  h(J3Toast, {
+    id: "toast-long-copy",
+    state: "error",
+    title: LONG_TOKEN,
+    message: LONG_TOKEN,
+    details: LONG_TOKEN,
+    retry: true,
+    closable: true,
+  }, {
+    actions: () => h(J3Button, { variant: "tertiary" }, () => "Inspect"),
+  }),
+]))).use(UI).mount(target);

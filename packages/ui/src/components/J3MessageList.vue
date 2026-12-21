@@ -22,7 +22,7 @@ import {
   type J3MessageListProps,
   type J3MessageListSlots,
   type J3MessagePosition,
-} from "../metadata/messages";
+} from "../metadata/chat-messages";
 import { useMessageAnchorMemory, type MessageScrollAnchor } from "../primitives/memory";
 import { useAreaKey } from "../primitives/scroll-keys";
 import {
@@ -56,7 +56,7 @@ export type {
   J3MessageListEvents,
   J3MessageListProps,
   J3MessageListSlots,
-} from "../metadata/messages";
+} from "../metadata/chat-messages";
 
 const props = withDefaults(defineProps<J3MessageListProps>(), messageListDefaults);
 const emit = defineEmits<J3MessageListEvents>();

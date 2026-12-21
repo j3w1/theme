@@ -8,7 +8,7 @@ import {
   type J3MessageBubbleProps,
   type J3MessageBubbleSlots,
   type J3MessageQuote,
-} from "../metadata/messages";
+} from "../metadata/chat-messages";
 import { returnFocus } from "../primitives/interaction";
 import { MESSAGE_LIST_ITEM_KEY, createZoomListenerTracker, linkAttrs, reactionLabel, senderColour } from "../primitives/messages";
 import J3Button from "./J3Button.vue";
@@ -26,7 +26,7 @@ export type {
   J3MessageQuote,
   J3MessageReaction,
   J3MessageState,
-} from "../metadata/messages";
+} from "../metadata/chat-messages";
 
 const props = withDefaults(defineProps<J3MessageBubbleProps>(), messageBubbleDefaults);
 const emit = defineEmits<J3MessageBubbleEvents>();
