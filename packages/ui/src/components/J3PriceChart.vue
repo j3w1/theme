@@ -125,10 +125,13 @@ const showTable = ref(false);
 const hoverIdx = ref(-1);
 const dragging = ref(false);
 const inspecting = ref(false);
-const areaPlotEl = ref<HTMLElement | null>(null);
-const candlePlotEl = ref<HTMLElement | null>(null);
+const plotEl = ref<HTMLElement | null>(null);
 const areaWidth = ref(520);
 const candleWidth = ref(480);
+// Keep the v1.38 spacing as a minimum until the SVG reports its monospace metrics.
+const axisAdvance = ref(7);
+const axisHeight = ref(0);
+const axisDescent = ref(0);
 
 // Pointer drag state scoped to this component instance.
 let activeDragCleanup: (() => void) | null = null;
@@ -205,47 +208,33 @@ function startPointerDrag(
   return true;
 }
 
-let areaObserver: ResizeObserver | undefined;
 watch(
-  areaPlotEl,
-  (node) => {
-    areaObserver?.disconnect();
-    areaObserver = undefined;
+  [plotEl, masked],
+  ([node], _, onCleanup) => {
     if (!node || typeof ResizeObserver === "undefined") return;
-    areaObserver = new ResizeObserver(([entry]) => {
-      const w = entry?.contentRect?.width;
-      if (typeof w === "number" && Number.isFinite(w) && w > 0) {
-        areaWidth.value = Math.max(220, Math.round(w));
+    // The slider can keep its width when the reader resizes text or a font loads.
+    const tick = node.querySelector<SVGTextElement>("svg g > text");
+    const observer = new ResizeObserver((entries) => {
+      for (const { target, contentRect: { width, height } } of entries) {
+        if (!Number.isFinite(width) || width <= 0) continue;
+        if (target === tick && tick.textContent) {
+          axisAdvance.value = Math.max(7, width / tick.textContent.length);
+          axisHeight.value = height;
+          axisDescent.value = Math.max(0, Math.ceil(tick.getBBox().bottom - Number(tick.getAttribute("y"))));
+        } else if (target === node) {
+          if (props.mode === "candlestick") candleWidth.value = Math.max(160, Math.floor(width));
+          else areaWidth.value = Math.max(220, Math.round(width));
+        }
       }
     });
-    areaObserver.observe(node);
+    observer.observe(node);
+    if (tick) observer.observe(tick);
+    onCleanup(() => observer.disconnect());
   },
   { flush: "post" },
 );
 
-let candleObserver: ResizeObserver | undefined;
-watch(
-  candlePlotEl,
-  (node) => {
-    candleObserver?.disconnect();
-    candleObserver = undefined;
-    if (!node || typeof ResizeObserver === "undefined") return;
-    candleObserver = new ResizeObserver(([entry]) => {
-      const w = entry?.contentRect?.width;
-      if (typeof w === "number" && Number.isFinite(w) && w > 0) {
-        candleWidth.value = Math.max(160, Math.floor(w));
-      }
-    });
-    candleObserver.observe(node);
-  },
-  { flush: "post" },
-);
-
-onBeforeUnmount(() => {
-  stopActiveDrag();
-  areaObserver?.disconnect();
-  candleObserver?.disconnect();
-});
+onBeforeUnmount(stopActiveDrag);
 
 const normalizedCurrency = computed(() => String(props.currency || "USD").trim().toUpperCase() || "USD");
 
@@ -323,15 +312,22 @@ const resolvedRanges = computed<readonly J3SegmentedItem[]>(() => {
   return out;
 });
 
-// Reset transient hover/drag/inspect state when the series identity, mode, range, or currency changes.
+function resetInspection(): void {
+  stopActiveDrag();
+  hoverIdx.value = -1;
+  dragging.value = false;
+  inspecting.value = false;
+}
+
+// A plot can mount and disappear within one render batch. Release its capture immediately.
+watch(plotEl, (_, previous) => {
+  if (previous) resetInspection();
+}, { flush: "sync" });
+
+// Title identifies the instrument even when its feed reuses the same points buffer.
 watch(
-  [() => props.mode, () => props.currency, () => props.range, () => props.points],
-  () => {
-    stopActiveDrag();
-    hoverIdx.value = -1;
-    dragging.value = false;
-    inspecting.value = false;
-  },
+  [() => props.title, () => props.mode, () => props.currency, () => props.range, () => props.points],
+  resetInspection,
 );
 
 const areaGeometry = computed(() => {
@@ -352,9 +348,9 @@ const areaGeometry = computed(() => {
   const H = Math.max(120, Math.min(2000, rawHeight || 180));
   const padL = 6;
   const maxTickChars = Math.max(fmtTick(min).length, fmtTick(max).length);
-  const padR = Math.min(Math.max(48, Math.floor(W * 0.45)), 12 + 7 * maxTickChars);
-  const padT = 14;
-  const padB = 22;
+  const padR = Math.min(W - padL - 1, 12 + Math.ceil(axisAdvance.value * maxTickChars));
+  const padT = Math.max(14, axisHeight.value - axisDescent.value - 2);
+  const padB = Math.max(22, axisHeight.value + axisDescent.value);
   const plotW = Math.max(1, W - padL - padR);
   const plotH = Math.max(1, H - padT - padB);
   const xAt = (i: number) => +(padL + (i / (pts.length - 1)) * plotW).toFixed(1);
@@ -444,10 +440,11 @@ const candleGeometry = computed(() => {
   const W = candleWidth.value;
   const rawHeight = typeof props.height === "number" && Number.isFinite(props.height) ? props.height : 184;
   const H = Math.max(144, Math.min(2000, rawHeight || 184));
-  const left = Math.min(Math.floor(W * 0.4), 10 + Math.max(fmt(low).length, fmt(high).length) * 7);
+  const advance = axisAdvance.value;
+  const left = Math.min(W - 9, 10 + Math.ceil(Math.max(fmt(low).length, fmt(high).length) * advance));
   const right = Math.max(left + 1, W - 8);
-  const top = 12;
-  const bottom = Math.max(top + 1, H - 28);
+  const top = Math.max(12, axisHeight.value - axisDescent.value - 3);
+  const bottom = Math.max(top + 1, H - Math.max(28, axisHeight.value + axisDescent.value));
   const step = (right - left) / Math.max(1, pts.length);
   const xAt = (i: number) => left + step * (i + 0.5);
   const yAt = (v: number) => bottom - normalizeInRange(v, low, high) * (bottom - top);
@@ -455,13 +452,13 @@ const candleGeometry = computed(() => {
     const value = t === 0 ? low : t === 1 ? high : midpoint(low, high);
     return { y: yAt(value), label: fmt(value) };
   });
-  const maxLabelPx = maxLabelLen * 7 + 12;
+  const maxLabelPx = maxLabelLen * advance + 12;
   const skip = Math.max(1, Math.ceil(maxLabelPx / Math.max(1, step)));
   const xLabels: Array<{ x: number; text: string }> = [];
   for (let i = 0; i < pts.length; i++) {
     if (i % skip === 0) {
       const txt = pts[i]!.label;
-      const half = txt.length * 3.5;
+      const half = txt.length * advance / 2;
       xLabels.push({ x: clamp(xAt(i), half + 4, Math.max(half + 4, W - 4 - half)), text: txt });
     }
   }
@@ -485,7 +482,7 @@ const candleGeometry = computed(() => {
       up,
     };
   });
-  return { pts, W, H, left, right, top, bottom, xAt, gridTicks, xLabels, candles };
+  return { pts, W, H, left, right, top, bottom, step, xAt, gridTicks, xLabels, candles };
 });
 
 const candleActiveIdx = computed(() => {
@@ -531,8 +528,8 @@ function updateCandleFromClientX(el: HTMLElement | null, clientX: number): void 
   if (!g || !el) return;
   const r = el.getBoundingClientRect();
   if (!r.width) return;
-  const idx = clamp(Math.floor(((clientX - r.left) / r.width) * g.pts.length), 0, g.pts.length - 1);
-  hoverIdx.value = idx;
+  const x = ((clientX - r.left) / r.width) * g.W;
+  hoverIdx.value = clamp(Math.floor((x - g.left) / g.step), 0, g.pts.length - 1);
 }
 
 function onAreaKeydown(e: KeyboardEvent): void {
@@ -620,7 +617,8 @@ function onCandlePointerdown(e: PointerEvent): void {
   if (
     !startPointerDrag(e, {
       move: (ev) => updateCandleFromClientX(target, ev.clientX),
-      commit: () => {
+      commit: (ev) => {
+        updateCandleFromClientX(target, ev.clientX);
         const g = candleGeometry.value;
         if (g && hoverIdx.value >= 0 && hoverIdx.value < g.pts.length) {
           emit("select", g.pts[hoverIdx.value]!.source);
@@ -718,7 +716,7 @@ const RenderNode = (p: { node: VNode | null }) => p.node;
     v-else-if="isCandlestick && candleGeometry"
     v-bind="getRootAttrs(['j3-price-chart', 'j3-price-chart--candlestick', { 'j3-price-chart--stale': stale }])"
   >
-    <div ref="candlePlotEl" class="j3-price-chart-plot">
+    <div class="j3-price-chart-plot">
       <div class="j3-price-chart-top">
         <strong class="j3-price-chart-title">{{ title }}</strong>
         <J3Button
@@ -763,6 +761,7 @@ const RenderNode = (p: { node: VNode | null }) => p.node;
           <span><i class="j3-price-chart-key-dot j3-price-chart-key-dot--out" aria-hidden="true" />Lower close</span>
         </div>
         <div
+          ref="plotEl"
           class="j3-price-chart-body j3-price-chart-slider"
           role="slider"
           tabindex="0"
@@ -801,7 +800,7 @@ const RenderNode = (p: { node: VNode | null }) => p.node;
               v-for="(xl, idx) in candleGeometry.xLabels"
               :key="`x-${idx}`"
               :x="xl.x"
-              :y="candleGeometry.H - 6"
+              :y="candleGeometry.H - Math.max(6, axisDescent)"
               text-anchor="middle"
               class="j3-price-chart-axis-txt"
             >{{ xl.text }}</text>
@@ -897,7 +896,7 @@ const RenderNode = (p: { node: VNode | null }) => p.node;
           </div>
         </div>
         <div
-          ref="areaPlotEl"
+          ref="plotEl"
           class="j3-price-chart-canvas j3-price-chart-slider"
           tabindex="0"
           role="slider"
@@ -1022,12 +1021,12 @@ const RenderNode = (p: { node: VNode | null }) => p.node;
                 :class="['j3-price-chart-dot', areaActive.isUp ? 'j3-price-chart-dot--in' : 'j3-price-chart-dot--out']"
               />
             </g>
-            <text :x="areaGeometry.padL" :y="areaGeometry.H - 4" class="j3-price-chart-axis-txt">
+            <text :x="areaGeometry.padL" :y="areaGeometry.H - Math.max(4, axisDescent)" class="j3-price-chart-axis-txt">
               {{ areaGeometry.pts[0]!.label }}
             </text>
             <text
               :x="areaGeometry.W - areaGeometry.padR"
-              :y="areaGeometry.H - 4"
+              :y="areaGeometry.H - Math.max(4, axisDescent)"
               class="j3-price-chart-axis-txt"
               text-anchor="end"
             >{{ areaGeometry.pts[areaGeometry.pts.length - 1]!.label }}</text>

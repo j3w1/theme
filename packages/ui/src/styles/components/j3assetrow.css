@@ -44,10 +44,6 @@
       color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
   }
 
-  .j3-asset-row--interactive:active:not(:disabled) {
-    background-color: var(--color-v5-select);
-  }
-
   .j3-asset-row--selected {
     background-color: var(--color-v5-hover);
     color: var(--color-v5-heading);
@@ -62,6 +58,10 @@
       background-color: var(--color-v5-on-hover);
       color: var(--color-v5-heading);
     }
+  }
+
+  .j3-asset-row--interactive:active:not(:disabled) {
+    background-color: var(--color-v5-select);
   }
 
   .j3-asset-row--interactive.j3-asset-row--selected:active:not(:disabled) {
@@ -82,7 +82,7 @@
   .j3-asset-row > .j3-asset-initials {
     width: 32px;
     height: 32px;
-    font-size: 11px;
+    font-size: var(--v5-type-font-caption);
     line-height: 1;
   }
 

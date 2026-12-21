@@ -439,16 +439,29 @@
       fill-opacity: 0.14;
     }
     .j3-price-chart .j3-price-chart-dot--in,
-    .j3-price-chart .j3-price-chart-dot--out,
-    .j3-price-chart .j3-price-chart-candle--in,
-    .j3-price-chart .j3-price-chart-candle--out {
+    .j3-price-chart .j3-price-chart-dot--out {
       fill: CanvasText;
       stroke: Canvas;
     }
+    .j3-price-chart .j3-price-chart-candle,
+    .j3-price-chart .j3-price-chart-key-dot {
+      forced-color-adjust: none;
+    }
+    .j3-price-chart .j3-price-chart-candle--in {
+      fill: CanvasText;
+    }
+    .j3-price-chart .j3-price-chart-candle--out {
+      fill: Canvas;
+      stroke: CanvasText;
+    }
     .j3-price-chart .j3-price-chart-key-dot--in,
-    .j3-price-chart .j3-price-chart-key-dot--out,
     .j3-price-chart .j3-empty-hairline {
       background-color: CanvasText;
+    }
+    .j3-price-chart .j3-price-chart-key-dot--out {
+      box-sizing: border-box;
+      background-color: Canvas;
+      border: var(--v5-size-hair) solid CanvasText;
     }
     .j3-price-chart .j3-price-chart-tip {
       background-color: Canvas;
