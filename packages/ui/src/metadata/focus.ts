@@ -359,6 +359,17 @@ export const focusRings = {
     { part: "The active quick-filter tab stop (when filters are provided)", selector: '.j3-tabs button.j3-tabs-tab[tabindex="0"]', ring: { offset: -3 } },
     { part: "The Clear button", selector: "button.j3-filter-bar-clear", ring: "J3Button" },
   ],
+  J3FxRate: [],
+  J3FxConverter: [
+    { part: "The send amount input", selector: "input.j3-fxc-amt-input", ring: { frame: ".j3-fxc-amt-box" } },
+    { part: "The source currency selector trigger", selector: ".j3-fxc-amt-cur .j3-select-trigger", ring: { offset: 2 } },
+    { part: "The currency swap button", selector: "button.j3-fxc-swap", ring: "J3Button" },
+    { part: "The target currency selector trigger", selector: ".j3-fxc-to-cur .j3-select-trigger", ring: { offset: 2 } },
+    { part: "The primary convert or refresh button", selector: "button.j3-fxc-submit", ring: { offset: 1 } },
+  ],
+  J3TimeRange: [
+    { part: "The group's one tab stop: the chosen period, else the first enabled period", selector: 'button.j3-segmented-option[tabindex="0"]', ring: { offset: -1 } },
+  ],
   J3Ledger: [
     { part: "Its scroll area's viewport, when height is set and the list scrolls (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
     { part: "Each movement row select button", selector: "button.j3-ledger-select", ring: { offset: -2 } },

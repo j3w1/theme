@@ -1390,3 +1390,16 @@ it("C3-04b (#312, a8.2, a10.1): hands off pre-existing html[data-j3-privacy='1']
     storageMock.mockRestore();
   }
 });
+
+it("A125 (#501): J3Money keeps integer and numeric figure unbroken and moves wrap/scroll containment outside digits", () => {
+  const moneyCss = readFileSync(path.join(pkgRoot, "src/styles/components/j3money.css"), "utf8");
+  expect(moneyCss).not.toMatch(/\.j3-money-int\s*\{[^}]*white-space:\s*normal/);
+  expect(moneyCss).not.toMatch(/\.j3-money-int\s*\{[^}]*overflow-wrap:\s*anywhere/);
+  expect(moneyCss).toMatch(/\.j3-money-int\s*\{[^}]*white-space:\s*nowrap;/);
+  expect(moneyCss).toMatch(/\.j3-money-int\s*\{[^}]*overflow-wrap:\s*normal;/);
+  expect(moneyCss).toMatch(/\.j3-money-int\s*\{[^}]*word-break:\s*normal;/);
+  expect(moneyCss).toMatch(/\.j3-money-num\s*\{[^}]*flex-wrap:\s*nowrap;/);
+  expect(moneyCss).toMatch(/\.j3-money-num\s*\{[^}]*white-space:\s*nowrap;/);
+  expect(moneyCss).toMatch(/\.j3-money\s*>\s*\.j3-money-val\s*\{[^}]*max-width:\s*100%;[^}]*overflow-x:\s*auto;[^}]*overflow-y:\s*hidden;/);
+  expect(moneyCss).not.toMatch(/\.j3-money:has\(>\s*\.j3-money-code\)\s*\{[^}]*flex-wrap:\s*nowrap/);
+});

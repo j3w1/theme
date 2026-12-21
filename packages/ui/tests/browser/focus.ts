@@ -44,6 +44,7 @@ import { J3Chart, J3Sparkline } from "../../src/index";
 import { J3ActivityRow, J3List, J3ListRow } from "../../src/index";
 import { J3Gauge, J3Latency, J3StackBar } from "../../src/index";
 import { J3DataTable, J3FilterBar, J3Table } from "../../src/index";
+import { J3FxConverter, J3FxRate, J3TimeRange } from "../../src/index";
 import { J3Ledger, J3Reconcile } from "../../src/index";
 // C5 components: one import statement each (C5 coordinator).
 import { J3PlatformMark } from "../../src/index";
@@ -263,6 +264,17 @@ createApp(() => [
     active: "All",
     label: "Find a shipment",
   })),
+  box("J3FxRate", h(J3FxRate, {
+    base: "USD",
+    quote: "CNY",
+    rate: 7.2485,
+    bid: 7.2473,
+    ask: 7.2497,
+    changePct: 0.42,
+    sparkline: [7.21, 7.22, 7.218, 7.232, 7.241, 7.239, 7.2485],
+  })),
+  box("J3FxConverter", h(J3FxConverter, { amount: 10000, from: "USD", to: "CNY" })),
+  box("J3TimeRange", h(J3TimeRange, { modelValue: "1M", label: "Time range" })),
   box("J3Ledger", h(J3Ledger, {
     height: 76,
     items: [
