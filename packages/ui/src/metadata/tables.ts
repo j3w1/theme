@@ -365,6 +365,7 @@ export const SELECT_COLUMN_KEY = "__selected";
 export interface J3DataTableBridge {
   rows: readonly J3TableRow[];
   rowKeys: readonly J3TableRowKey[];
+  domKeys: readonly symbol[];
 }
 
 /** Module-internal bridge letting J3DataTable supply stable source row keys to J3Table without extra public props. */
@@ -384,6 +385,17 @@ export function tableColumnKey(column: J3TableColumn): string {
   const obj = tableColumnObject(column);
   if (obj) return obj.key ?? obj.value ?? obj.id ?? tableColumnLabel(obj);
   return String(column ?? "");
+}
+
+/** Keep cell state with the field when a selection or data column moves. */
+export function tableColumnDomKeys(columns: readonly J3TableColumn[]): string[] {
+  const counts = new Map<string, number>();
+  return columns.map((column) => {
+    const key = tableColumnKey(column);
+    const ordinal = counts.get(key) ?? 0;
+    counts.set(key, ordinal + 1);
+    return `${ordinal}:${key}`;
+  });
 }
 
 export function tableColumnWidth(column: J3TableColumn): { width: string } | undefined {
