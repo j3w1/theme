@@ -490,8 +490,9 @@ it("draws the overlay look from v5 roles only", () => {
 });
 
 it("keeps its trigger's chevron state styling inside a J3ButtonGroup (#430 review a5)", async () => {
-  // A popover is not a joined-row member: its trigger keeps the chevron beside the label, where the
-  // hover, open and rotation selectors match, and buttons in its panel get no grouped text box either.
+  // A popover is not a joined-row member: its trigger's chevron stays directly inside .j3-button-label,
+  // beside the label text, where the hover, open and rotation selectors match, and buttons in its panel
+  // get no grouped text box either.
   const row = mount(J3ButtonGroup, {
     props: { label: "Row" },
     slots: { default: () => [h(J3Button, null, () => "Save"), h(J3Popover, { label: "More", open: true }, () => h(J3Button, null, () => "Inside"))] },

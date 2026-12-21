@@ -145,6 +145,8 @@
     width: var(--v5-size-arc-size);
     height: var(--v5-size-arc-size);
     margin: auto;
+    /* v1.38's arc value (A96); the arc is absolutely placed, so this moves no pixel. */
+    vertical-align: middle;
     animation: j3-button-turn var(--v5-motion-busy-turn) linear infinite;
   }
 

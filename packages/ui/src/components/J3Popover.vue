@@ -15,8 +15,9 @@ const props = withDefaults(defineProps<J3PopoverProps>(), popoverDefaults);
 const emit = defineEmits<J3PopoverEvents>();
 defineSlots<J3PopoverSlots>();
 const selectable = useSelectable("content", () => props.selectable);
-// A popover in a J3ButtonGroup is not a joined-row member: its trigger keeps the chevron beside the
-// label, where the state selectors match, and buttons in its panel are not grouped (#430 review a5).
+// A popover in a J3ButtonGroup is not a joined-row member: its trigger's chevron stays directly inside
+// .j3-button-label, beside the label text, where the state selectors match, and buttons in its panel
+// are not grouped (#430 review a5).
 provide(buttonGroupKey, false);
 const trigger = useTemplateRef<HTMLElement>("trigger");
 const panel = useTemplateRef<HTMLElement>("panel");
