@@ -7,7 +7,7 @@
   "version": "5.0.0-alpha.0",
   "counts": {
     "components": 153,
-    "shippedComponents": 92,
+    "shippedComponents": 100,
     "pages": 41,
     "total": 194
   },
@@ -523,9 +523,9 @@
         "components"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3card/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3card.md"
     },
     {
       "id": "j3cashflow",
@@ -960,9 +960,9 @@
         "j3filterbar"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3datatable/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3datatable.md"
     },
     {
       "id": "j3datepicker",
@@ -1597,9 +1597,9 @@
         "j3datatable"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3filterbar/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3filterbar.md"
     },
     {
       "id": "j3funnel",
@@ -1649,9 +1649,9 @@
         "j3watchlist"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3fxconverter/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3fxconverter.md"
     },
     {
       "id": "j3fxrate",
@@ -1677,9 +1677,9 @@
         "j3watchlist"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3fxrate/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3fxrate.md"
     },
     {
       "id": "j3gantt",
@@ -2128,9 +2128,9 @@
         "j3virtuallist"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3list/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3list.md"
     },
     {
       "id": "j3listrow",
@@ -2359,7 +2359,7 @@
       "group": "Finance > Amounts",
       "purpose": "Show a balance or movement in four sizes with tabular digits and smaller decimals.",
       "usage": "Incoming funds use green and a plus sign. Outgoing funds use red and a minus sign. Zero, balances and masked amounts stay neutral.",
-      "onPhones": "The currency code stays with the amount. Long integers wrap within the available width.",
+      "onPhones": "Amounts stay unbroken on one line and scroll horizontally if narrower than the figure; the unit code or note wraps onto another line when space is tight.",
       "doAndDont": {
         "do": [
           "Put the sign before the symbol. Use an arrow and unsigned figures for a change over time."
@@ -2613,9 +2613,9 @@
         "j3pageheader"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3panel/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3panel.md"
     },
     {
       "id": "j3platformmark",
@@ -3359,21 +3359,14 @@
       "name": "J3SplitButton",
       "group": "Actions > Buttons",
       "purpose": "Keep a common command one click away and place its alternatives in a menu.",
-      "usage": "Tab reaches both halves. Down opens alternatives. Escape returns to the menu trigger. Moving focus from the open menu to the main half closes the menu.",
+      "usage": "Tab reaches both halves. Down opens alternatives. Escape returns to the menu trigger.",
       "onPhones": "Use the main action directly or open its alternatives in a sheet.",
       "doAndDont": {
         "do": [],
         "dont": []
       },
       "states": [
-        "Rest: a 1 px structure frame around both halves; primary and danger halves are filled, outline halves sit on the canvas",
-        "Hover on either half: that half brightens (primary to active red, danger to its hover red, outline to the selected fill)",
-        "Pressed on either half",
-        "Menu open: the frame turns control red, the chevron turns over, and alternatives open in J3Menu (bottom sheet on coarse pointers)",
-        "Primary, danger and outline variants. The chevron is heading white on the primary and danger fills in every enabled state; the rose chevron that brightens on hover and turns active red while open (decision 223) is the outline split button's",
-        "Disabled (38%) and loading: the trigger is disabled and the menu closes",
-        "Keyboard focus on either half: a 1 px focus ring 1 px inside the half",
-        "A label wider than its container is not shortened: the main half keeps its full width and the trigger can extend past a narrow container, so keep the main action's label short or give the split button room"
+        "The component has one state; the examples above show it."
       ],
       "related": [
         "j3button",
@@ -3381,9 +3374,9 @@
         "j3togglebutton"
       ],
       "change": null,
-      "shipped": true,
-      "docsUrl": "https://j3w1.github.io/theme/components/j3splitbutton/",
-      "markdownUrl": "https://j3w1.github.io/theme/components/j3splitbutton.md"
+      "shipped": false,
+      "docsUrl": null,
+      "markdownUrl": null
     },
     {
       "id": "j3splitter",
@@ -3600,9 +3593,9 @@
         "j3filterbar"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3table/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3table.md"
     },
     {
       "id": "j3tabs",
@@ -3921,9 +3914,9 @@
         "j3assetrow"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3timerange/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3timerange.md"
     },
     {
       "id": "j3toast",

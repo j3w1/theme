@@ -252,8 +252,15 @@ description is refused otherwise:
   `w1440-dpr1-s1`) to that profile's exact `v138Size` and `kitSize` and the kit crop's `kitSha256`, which every pin
   needs; v1.38's `v138Sha256`, the exact `changed` count and `maxChannelDelta` are optional extra pins. A pin on
   `maxChannelDelta` is ruling B6's raster noise: it matches only where the capture's facts show equal values and equal
-  rects, so a real difference is never accepted as noise. Its `width`, `dpr`, `scale` or `touch` scope may not
-  contradict its own pin names;
+  rects, so a real difference is never accepted as noise. Under Analyst ruling A126, a profile pin may instead hold
+  `{ byRunnerClass: { <class>: <pin | { passAtZero: true }>, ... } }` keyed by lowercase runner class (derived from
+  the host kernel release string, e.g. `aws` from `7.0.0-1018-aws` or `azure` from `7.0.0-1020-azure`, logged in
+  `environment.runnerClass` and in `summary.md` as `Runner class: <class> (kernel <release>).`), with at most one
+  exact `{ v138Size, kitSize, v138Sha256, kitSha256, ... }` pin or `{ passAtZero: true }` per runner class and at least
+  one non-zero pin in the set. Matching is strict to the active runner class with zero tolerance (a mismatched class,
+  a third SHA value, or a non-zero capture on a `passAtZero: true` class fails and never falls back to A48/D-076; a
+  `0 changed` capture on a `passAtZero: true` class passes without triggering stale failure). Its `width`, `dpr`,
+  `scale` or `touch` scope may not contradict its own pin names;
 - a rect-delta entry (A59a) has `part`, `property` (`x`, `y`, `width` or `height`) and a non-zero finite `rectDelta`
   (exact unrounded `kit - v138`), optionally scoped by `state`, `width`, fractional `dpr`, `scale` or `touch`, with no
   `v138`/`kit` values or `pixels`. It applies only inside A48 fractional-DPR `raster-only` classification;
