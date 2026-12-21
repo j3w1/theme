@@ -1157,10 +1157,11 @@ it("keeps in-flight commit authoritative across same-stack blur+submit, uses tim
   expect(val.value).toBe("2026-12-21");
   wrap.unmount();
 
-  // a6.1 sequence 2: submit handler calling input.blur() before reading FormData keeps committed date
+  // a6.1 sequence 2: submit handler calling real DOM input.blur() before reading FormData keeps committed date (a7.5)
   const val2 = ref("2026-12-12");
   const emitted2: string[] = [];
   const submits2: string[] = [];
+  let blurFired = false;
   const wrap2 = mount(
     () =>
       h(
@@ -1189,13 +1190,82 @@ it("keeps in-flight commit authoritative across same-stack blur+submit, uses tim
   );
   const form2 = wrap2.get("form").element as HTMLFormElement;
   const input2 = wrap2.get("input.j3-text-field-input");
-  await input2.trigger("focus");
+  const input2El = input2.element as HTMLInputElement;
+  input2El.addEventListener("blur", () => {
+    blurFired = true;
+  });
+  input2El.focus();
   await input2.setValue("2026-12-21");
   form2.requestSubmit();
+  expect(blurFired).toBe(true);
   expect(emitted2).toEqual(["2026-12-21"]);
   expect(val2.value).toBe("2026-12-21");
   expect(submits2).toEqual(["2026-12-21"]);
   wrap2.unmount();
+
+  // a7.1: Same-stack commit 2026-12-21 -> commit back to pre-flush 2026-12-12 -> Enter + requestSubmit submits 2026-12-12
+  const bounceVal = ref("2026-12-12");
+  const bounceSubmits: string[] = [];
+  const bounceWrap = mount(
+    () =>
+      h(
+        "form",
+        {
+          onSubmit: (e: Event) => {
+            e.preventDefault();
+            bounceSubmits.push(String(new FormData(e.target as HTMLFormElement).get("due")));
+          },
+        },
+        [
+          h(J3DatePicker, {
+            label: "Due",
+            name: "due",
+            modelValue: bounceVal.value,
+            "onUpdate:modelValue": (v: string) => {
+              bounceVal.value = v;
+            },
+          }),
+        ],
+      ),
+    { attachTo: document.body },
+  );
+  const bounceForm = bounceWrap.get("form").element as HTMLFormElement;
+  const bounceEl = bounceWrap.get("input.j3-text-field-input").element as HTMLInputElement;
+  bounceEl.focus();
+  bounceEl.value = "2026-12-21";
+  bounceEl.dispatchEvent(new Event("input", { bubbles: true }));
+  bounceEl.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+  bounceEl.value = "2026-12-12";
+  bounceEl.dispatchEvent(new Event("input", { bubbles: true }));
+  bounceEl.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+  bounceEl.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+  bounceForm.requestSubmit();
+  expect(bounceVal.value).toBe("2026-12-12");
+  expect(bounceSubmits).toEqual(["2026-12-12"]);
+  bounceWrap.unmount();
+
+  // a7.4: Narrowing max below chosen date while focused and blurring without typing still reports invalid
+  const maxRef = ref("2026-12-31");
+  const validityLog: boolean[] = [];
+  const narrowWrap = mount(
+    () =>
+      h(J3DatePicker, {
+        label: "Bounded",
+        modelValue: "2026-12-20",
+        max: maxRef.value,
+        onValidity: (v: boolean) => validityLog.push(v),
+      }),
+    { attachTo: document.body },
+  );
+  const narrowInput = narrowWrap.get("input.j3-text-field-input").element as HTMLInputElement;
+  narrowInput.focus();
+  maxRef.value = "2026-12-15";
+  await nextTick();
+  narrowInput.blur();
+  await nextTick();
+  expect(narrowWrap.get('[role="alert"]').text()).toContain("Enter a valid date within range.");
+  expect(validityLog.at(-1)).toBe(false);
+  narrowWrap.unmount();
 
   // a6.2: Timezone-independent Gregorian parsing and December 2011 calendar grid (2011-12-30 skipped in TZ=Pacific/Apia)
   const apiaVal = ref("2011-12-01");
@@ -1226,7 +1296,7 @@ it("keeps in-flight commit authoritative across same-stack blur+submit, uses tim
   expect(apiaVal.value).toBe("2011-12-30");
   apiaWrap.unmount();
 
-  // a6.3: Native form reset clears uncommitted draft and custom validity while honouring @reset.prevent
+  // a6.3 / a7.2 / a7.3: Native form reset (synchronous reset+requestSubmit on required empty draft, stopPropagation, and late document preventDefault)
   const resetVal = ref("2026-12-12");
   const preventReset = ref(true);
   const resetSubmits: string[] = [];
@@ -1247,6 +1317,7 @@ it("keeps in-flight commit authoritative across same-stack blur+submit, uses tim
           h(J3DatePicker, {
             label: "Due",
             name: "due",
+            required: true,
             modelValue: resetVal.value,
             "onUpdate:modelValue": (v: string) => {
               resetVal.value = v;
@@ -1258,19 +1329,39 @@ it("keeps in-flight commit authoritative across same-stack blur+submit, uses tim
   );
   const resetForm = resetWrap.get("form").element as HTMLFormElement;
   const resetInput = resetWrap.get("input.j3-text-field-input");
-  await resetInput.trigger("focus");
+  (resetInput.element as HTMLInputElement).focus();
   await resetInput.setValue("2026-12-21");
-  // Cancelled reset preserves the typed draft
+  // Cancelled reset at form level preserves typed draft
   resetForm.reset();
   await nextTick();
   expect((resetInput.element as HTMLInputElement).value).toBe("2026-12-21");
-  // Accepted reset clears the uncommitted draft so requestSubmit submits the bound model
+
+  // Cancelled reset at late document listener also preserves typed draft (a7.3)
   preventReset.value = false;
   await nextTick();
+  const lateDocPrevent = (e: Event) => e.preventDefault();
+  document.addEventListener("reset", lateDocPrevent);
   resetForm.reset();
   await nextTick();
+  document.removeEventListener("reset", lateDocPrevent);
+  expect((resetInput.element as HTMLInputElement).value).toBe("2026-12-21");
+
+  // Accepted reset with stopPropagation() clears draft and submits bound date (a7.3)
+  const formStopOnly = (e: Event) => e.stopPropagation();
+  resetForm.addEventListener("reset", formStopOnly);
+  resetForm.reset();
+  resetForm.removeEventListener("reset", formStopOnly);
   resetForm.requestSubmit();
   expect(resetVal.value).toBe("2026-12-12");
   expect(resetSubmits).toEqual(["2026-12-12"]);
+
+  // a7.2: Backspace required picker to empty, let Vue render, then call form.reset() + form.requestSubmit() synchronously (zero nextTick)
+  await resetInput.setValue("");
+  await nextTick();
+  expect((resetInput.element as HTMLInputElement).value).toBe("");
+  resetForm.reset();
+  resetForm.requestSubmit();
+  expect(resetVal.value).toBe("2026-12-12");
+  expect(resetSubmits).toEqual(["2026-12-12", "2026-12-12"]);
   resetWrap.unmount();
 });

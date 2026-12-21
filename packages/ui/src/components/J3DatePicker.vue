@@ -216,41 +216,89 @@ function scheduleMidnightRefresh(): void {
 }
 
 let submitTarget: EventTarget | null = null;
+let unmounted = false;
+let pendingReset: { event: Event; bubbleTarget: EventTarget } | null = null;
+
+function flushPendingReset(): void {
+  const pending = pendingReset;
+  if (!pending) return;
+  pendingReset = null;
+  pending.bubbleTarget.removeEventListener("reset", onFormResetBubble, false);
+  if (unmounted) return;
+  if (pending.event.defaultPrevented) {
+    const inputEl = rootEl.value?.querySelector<HTMLInputElement>("input.j3-text-field-input");
+    if (inputEl && inputEl.value !== displayedValue.value) inputEl.value = displayedValue.value;
+    return;
+  }
+  draft.value = undefined;
+  bad.value = false;
+  lastSelfCommit = undefined;
+  pendingCommitIso.value = undefined;
+  const inputEl = rootEl.value?.querySelector<HTMLInputElement>("input.j3-text-field-input");
+  const resetText = editing.value ? selectedIso.value : formatShort(selectedIso.value);
+  if (inputEl) {
+    inputEl.defaultValue = resetText;
+    inputEl.value = resetText;
+  }
+  if (hiddenInput.value) hiddenInput.value.value = selectedIso.value;
+  syncNativeValidity(selectedIso.value);
+}
+
+function onFormResetBubble(event: Event): void {
+  if (pendingReset?.event !== event) return;
+  flushPendingReset();
+}
 
 function onSubmitCapture(event: Event): void {
   const inputEl = rootEl.value?.querySelector<HTMLInputElement>("input.j3-text-field-input");
   if (!inputEl || !inputEl.form || event.target !== inputEl.form) return;
+  flushPendingReset();
   if (isDisabled.value || props.readonly) return;
   if (draft.value !== undefined) {
     commit(editing.value);
   }
 }
 
-function onFormReset(event: Event): void {
-  if (event.defaultPrevented) return;
+function setInputDefaultValue(inputEl: HTMLInputElement, nextDefault: string): void {
+  const prev = inputEl.value;
+  inputEl.defaultValue = nextDefault;
+  if (inputEl.value !== prev) inputEl.value = prev;
+}
+
+function onFormResetCapture(event: Event): void {
   const inputEl = rootEl.value?.querySelector<HTMLInputElement>("input.j3-text-field-input");
   if (!inputEl || !inputEl.form || event.target !== inputEl.form) return;
-  draft.value = undefined;
-  bad.value = false;
-  lastSelfCommit = undefined;
-  pendingCommitIso.value = undefined;
-  syncNativeValidity(selectedIso.value);
+  if (pendingReset) {
+    pendingReset.bubbleTarget.removeEventListener("reset", onFormResetBubble, false);
+    pendingReset = null;
+  }
+  setInputDefaultValue(inputEl, editing.value ? selectedIso.value : formatShort(selectedIso.value));
+  const bubbleTarget: EventTarget =
+    submitTarget === document && typeof window !== "undefined" ? window : (submitTarget ?? inputEl.form);
+  pendingReset = { event, bubbleTarget };
+  bubbleTarget.addEventListener("reset", onFormResetBubble, false);
+  queueMicrotask(flushPendingReset);
 }
 
 function bindSubmitTarget(): void {
   const nextTarget = rootEl.value?.getRootNode() ?? null;
   if (nextTarget === submitTarget) return;
   submitTarget?.removeEventListener("submit", onSubmitCapture, true);
-  submitTarget?.removeEventListener("reset", onFormReset, false);
+  submitTarget?.removeEventListener("reset", onFormResetCapture, true);
   submitTarget = nextTarget;
   submitTarget?.addEventListener("submit", onSubmitCapture, true);
-  submitTarget?.addEventListener("reset", onFormReset, false);
+  submitTarget?.addEventListener("reset", onFormResetCapture, true);
 }
 
 onBeforeUnmount(() => {
+  unmounted = true;
+  if (pendingReset) {
+    pendingReset.bubbleTarget.removeEventListener("reset", onFormResetBubble, false);
+    pendingReset = null;
+  }
   clearMidnightTimer();
   submitTarget?.removeEventListener("submit", onSubmitCapture, true);
-  submitTarget?.removeEventListener("reset", onFormReset, false);
+  submitTarget?.removeEventListener("reset", onFormResetCapture, true);
   submitTarget = null;
 });
 
@@ -306,6 +354,7 @@ const effectiveError = vueComputed(() => props.error || (bad.value ? INVALID_MES
 function syncNativeValidity(rawDraft: string = currentDraft.value): void {
   const inputEl = rootEl.value?.querySelector<HTMLInputElement>("input.j3-text-field-input");
   if (!inputEl) return;
+  setInputDefaultValue(inputEl, editing.value ? selectedIso.value : formatShort(selectedIso.value));
   if (isDisabled.value || props.readonly) {
     inputEl.setCustomValidity("");
     return;
@@ -357,8 +406,12 @@ function commit(keepEditing = false): void {
   if (valid) {
     draft.value = undefined;
     if (hiddenInput.value) hiddenInput.value.value = normalized;
-    if (model.value === normalized) emit("update:modelValue", normalized);
-    else {
+    if (model.value === normalized) {
+      selfCommitSeq += 1;
+      lastSelfCommit = undefined;
+      pendingCommitIso.value = undefined;
+      emit("update:modelValue", normalized);
+    } else {
       const seq = ++selfCommitSeq;
       lastSelfCommit = normalized;
       pendingCommitIso.value = normalized;
@@ -403,7 +456,11 @@ function onInputBlur(): void {
     commit(false);
   } else {
     editing.value = false;
-    syncNativeValidity();
+    const normalized = normalizeInput(effectiveIso.value);
+    const valid = normalized === "" || parseIso(normalized) !== null;
+    bad.value = !valid;
+    emit("validity", valid);
+    syncNativeValidity(normalized);
   }
 }
 
