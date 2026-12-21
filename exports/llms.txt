@@ -107,7 +107,6 @@ Reuse shipped components, layouts, sidebars and tokens as they are. Extend only 
 - [J3AssetRow](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3assetrow.md)
 - [J3Watchlist](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3watchlist.md)
 - [J3TimeRange](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3timerange.md)
-- [J3PriceChart](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3pricechart.md)
 - [J3Ledger](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3ledger.md)
 - [J3Reconcile](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3reconcile.md)
 - [J3PlatformMark](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3platformmark.md)
