@@ -724,7 +724,7 @@ import type { J3SkeletonProps } from "@j3w1/ui";
 import type { J3LoadingIndicatorProps, J3LoadingIndicatorSize } from "@j3w1/ui";
 import type { J3ProgressItem, J3ProgressProps } from "@j3w1/ui";
 import type { J3RouteProgressProps, J3RouteProgressState } from "@j3w1/ui";
-import { J3_PRIVACY_KEY } from "@j3w1/ui";
+import { J3_PRIVACY_KEY, usePrivacyMode, type J3PrivacyMode } from "@j3w1/ui";
 import type { J3MoneyChange, J3MoneyKind, J3MoneyProps, J3MoneySize } from "@j3w1/ui";
 import type { J3CurrencyCoinProps } from "@j3w1/ui";
 import type { J3EmptyStateProps } from "@j3w1/ui";
@@ -952,6 +952,7 @@ export const routeProgressProps: J3RouteProgressProps = { loading: true, state: 
 // @ts-expect-error J3RouteProgress state is a closed list.
 export const routeProgressBadState: J3RouteProgressProps = { state: "done" };
 export const privacyKey = J3_PRIVACY_KEY;
+export const privacyComposable: () => J3PrivacyMode = usePrivacyMode;
 export const moneySize: J3MoneySize = "hero";
 export const moneyKind: J3MoneyKind = "balance";
 export const moneyChange: J3MoneyChange = { pct: 2.4, amount: 1240, currency: "USD" };

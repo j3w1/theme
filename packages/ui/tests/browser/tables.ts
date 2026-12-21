@@ -72,7 +72,7 @@ createApp(() =>
   h(J3Provider, null, () =>
     h("div", {
       id: "tables-canvas",
-      style: "padding: 24px; display: grid; gap: 24px; max-width: 760px",
+      style: "padding: 24px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; max-width: 760px",
     }, [
       h("div", { id: "table-static-host" }, [
         h(J3Table, {

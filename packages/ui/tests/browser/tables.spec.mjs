@@ -211,7 +211,7 @@ test("J3DataTable and J3FilterBar keyboard navigation, inset focus rings (A14) a
 
 test("J3Table, J3DataTable and J3FilterBar hydrate from SSR markup with zero mismatch warnings", verification({
   component: "j3filterbar",
-  category: "ssr",
+  category: "rendering",
   states: ["hydrated"],
   variants: ["table", "datatable", "filterbar"],
   note: "Chromium SSR renderToString + createSSRApp hydration check confirming zero Vue hydration warnings and interactive recovery; inventory C3 rows 12-14.",
