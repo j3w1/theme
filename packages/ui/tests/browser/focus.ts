@@ -25,12 +25,14 @@ import { J3Splitter } from "../../src/index";
 import { J3Page, J3PageHeader } from "../../src/index";
 import { J3CommandPalette } from "../../src/index";
 import { J3Tabs } from "../../src/index";
+import { J3AppBar } from "../../src/index";
 // C3 components: one import statement each (C3 coordinator).
 import { J3Avatar, J3Badge, J3Chip } from "../../src/index";
 import { J3LoadingIndicator, J3Progress, J3RouteProgress, J3Skeleton } from "../../src/index";
 import { J3CurrencyCoin, J3Money } from "../../src/index";
 import { J3EmptyState, J3ErrorState, J3WaitState } from "../../src/index";
 import { J3DescriptionList, J3Stat, J3StatList } from "../../src/index";
+import { J3Board, J3Timeline } from "../../src/index";
 // C5 components: one import statement each (C5 coordinator).
 import { J3PlatformMark } from "../../src/index";
 import { J3BarcodeLabel } from "../../src/index";
@@ -120,6 +122,14 @@ createApp(() => [
     "onUpdate:open": (value: boolean) => { paletteOpen.value = value; },
   })),
   box("J3Tabs", h(J3Tabs, { label: "Views", modelValue: "Overview", items: ["Overview", { label: "Review", disabled: true }, "Logs"] })),
+  box("J3AppBar", [
+    h(J3AppBar, { brand: "App" }),
+    h(
+      J3AppBar,
+      { style: "width: 166px; margin-top: 8px" },
+      { brand: () => h("span", { style: "display: inline-block; width: 110px" }, "Workspace") },
+    ),
+  ]),
   // C3 components (C3 coordinator).
   box("J3Badge", [h(J3Badge, { label: "Alerts", pressed: false }), h(J3Badge, { label: "Draft", removable: true, style: "margin-left: 16px" })]),
   box("J3Chip", [h(J3Chip, { label: "Forms", pressed: false }), h(J3Chip, { label: "Peru", removable: true, style: "margin-left: 16px" })]),
@@ -139,6 +149,14 @@ createApp(() => [
   box("J3Stat", h(J3Stat, { framed: true, label: "Components", value: 70 })),
   box("J3StatList", h(J3StatList, { title: "Treasury snapshot", items: [{ label: "Available cash", amount: 84240.5, currency: "USD", kind: "balance", code: true }] })),
   box("J3DescriptionList", h(J3DescriptionList, { items: { Commit: "cd721daf", Status: "✓ verified" }, selectable: "all" })),
+  box("J3Timeline", h(J3Timeline, { progress: true, current: "Verifying", items: [{ id: "Published", label: "Published", node: "done" }, { id: "Verifying", label: "Verifying" }, { id: "Notify", label: "Notify", node: "pending" }] })),
+  box("J3Board", h(J3Board, {
+    label: "Release work",
+    columns: [
+      { label: "Queue", limit: 4, items: [{ id: "Q14", label: "Inspect slow queries" }] },
+      { label: "Review", limit: 2, items: [] },
+    ],
+  })),
   // C5 components (C5 coordinator).
   box("J3PlatformMark", h(J3PlatformMark, { platform: "aliwangwang" })),
   box("J3BarcodeLabel", h(J3BarcodeLabel, { kind: "barcode", code: "NP00012345A", name: "Taza de cerámica roja 350 ml", category: "陶瓷杯", language: "zh" })),

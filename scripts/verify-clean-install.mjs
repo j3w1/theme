@@ -87,6 +87,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3PageHeader: 10 * 1024, // measured 8516 B (+10 % = 9368 B, next KiB; count renders through J3Badge -> J3Button + J3Icon)
   J3CommandPalette: 20 * 1024, // measured 17721 B (+10 % = 19494 B, next KiB; includes J3ScrollArea, J3Button, J3Icon, J3Kbd)
   J3Tabs: 16 * 1024, // measured 14068 B (+10 % = 15475 B, next KiB; composes J3ScrollArea and J3Icon)
+  J3AppBar: 22 * 1024, // measured 19931 B (+10 % = 21925 B, next KiB; composes J3Tooltip, J3Popover -> J3ScrollArea + J3Button + J3Icon)
   // C3 components (C3 coordinator).
   J3Badge: 10 * 1024, // measured 8758 B, +10 % to the next KiB: removable badge reuses J3Button (and its J3Icon path data)
   J3Chip: 4 * 1024, // measured 3097 B
@@ -103,6 +104,8 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Stat: 12 * 1024, // measured 10343 B (+10 % = 11378 B, next KiB; composes J3Icon, J3Status, J3Money, J3Skeleton)
   J3StatList: 7 * 1024, // measured 6414 B (+10 % = 7056 B, next KiB; composes J3Money and J3Skeleton)
   J3DescriptionList: 3 * 1024, // measured 2392 B (+10 % = 2632 B, next KiB; composes J3Skeleton)
+  J3Timeline: 4 * 1024, // measured 3190 B (+10 % = 3510 B, next KiB; composes J3Status)
+  J3Board: 21 * 1024, // measured 19037 B hosted CI 156479482026 (+10 % = 20941 B, next KiB; composes J3Button, J3Icon, J3Status and J3ScrollArea)
   // C4 components (C4 coordinator).
   J3MessageBubble: 15 * 1024, // measured 13404 B (+10 % = 14745 B, next KiB): includes J3Button, J3Icon, J3LoadingIndicator, J3Status, J3Tooltip, modal focus trap
   J3MessageList: 27 * 1024, // baseline 23234 B + a6 anchor/chrome/live-region fixes (+10 % next KiB headroom; hosted clean-install-proof records exact size): includes J3MessageBubble, J3ScrollArea, J3Checkbox, J3Skeleton, J3LoadingIndicator, built-in measured windowing (A57)
@@ -578,6 +581,7 @@ export default defineConfig({
       <J3PageHeader title="Shipments" :count="8" :level="2"><template #leading><J3Icon name="incoming" /></template></J3PageHeader>
       <J3CommandPalette :open="false" title="Commands" :items="[{ label: 'Open tokens', group: 'Foundations', icon: 'arrow', details: 'Foundations › Tokens', shortcut: ['↵'] }]" @update:open="(open: boolean) => open" @select="(item) => item" />
       <J3Tabs label="Views" model-value="Overview" :items="['Overview', { label: 'Review', icon: 'forms', count: 3, disabled: true }]" @update:model-value="(value: string | number) => value" @select="(item: unknown) => item" />
+      <J3AppBar brand="j3w1 / app" app-version="Dev v4.0" :bottom-tabs="false"><template #actions><J3Button variant="tertiary" icon="search" aria-label="Search" /></template></J3AppBar>
       <!-- C3 components (C3 coordinator). -->
       <J3Badge :label="24" tone="action" />
       <J3Chip label="Forms" :pressed="true" />
@@ -598,6 +602,8 @@ export default defineConfig({
       <J3ErrorState boundary @error="(err: unknown) => err"><p>Protected</p></J3ErrorState>
       <J3ErrorState title="Could not load metrics" inline retry closable />
       <J3WaitState state="waiting" title="Awaiting confirmation" message="Lin is reviewing the shipment." details="job_id=4471" retry closable />
+      <J3Timeline progress :items="[{ id: 'Published', label: 'Published', node: 'done' }, { id: 'Verifying', label: 'Verifying' }]" current="Verifying" />
+      <J3Board label="Release work" :columns="[{ label: 'Queue', limit: 4, items: [{ id: 'Q14', label: 'Inspect slow queries' }] }]" @move="(payload) => payload.item.id" />
       <!-- C5 components (C5 coordinator). -->
       <J3PlatformMark platform="aliwangwang" />
       <J3PlatformMark name="telegram" :size="20" :brand="true" />
@@ -701,6 +707,8 @@ import type { J3PageProps } from "@j3w1/ui";
 import type { J3PageHeaderLevel, J3PageHeaderProps } from "@j3w1/ui";
 import type { J3CommandPaletteItem, J3CommandPaletteOption, J3CommandPaletteProps } from "@j3w1/ui";
 import type { J3TabsItem, J3TabsOption, J3TabsProps } from "@j3w1/ui";
+import { J3_APP_BAR_VERSION_KEY } from "@j3w1/ui";
+import type { J3AppBarFit, J3AppBarProps, J3AppBarSlots, J3AppBarVersionContext } from "@j3w1/ui";
 // C3 components: one import type statement each (C3 coordinator).
 import type { J3BadgeProps, J3BadgeTone, J3BadgeVariant } from "@j3w1/ui";
 import type { J3ChipProps, J3ChipTone, J3ChipVariant } from "@j3w1/ui";
@@ -718,6 +726,8 @@ import type { J3WaitStateProps } from "@j3w1/ui";
 import type { J3StatProps, J3StatTone } from "@j3w1/ui";
 import type { J3StatListItem, J3StatListProps, J3StatListTone } from "@j3w1/ui";
 import type { J3DescriptionListItem, J3DescriptionListProps } from "@j3w1/ui";
+import type { J3TimelineItem, J3TimelineNodeState, J3TimelineProps, J3TimelineSlots } from "@j3w1/ui";
+import type { J3BoardColumn, J3BoardEvents, J3BoardMovePayload, J3BoardProps, J3BoardTask } from "@j3w1/ui";
 // C5 components: one import type statement each (C5 coordinator).
 import { registerMarks, type J3MarkInput, type J3PlatformMarkProps } from "@j3w1/ui";
 import type { J3BarcodeError, J3BarcodeLabelKind, J3BarcodeLabelMethods, J3BarcodeLabelProps, J3BarcodeLanguage, J3BarcodeSymbology } from "@j3w1/ui";
@@ -897,6 +907,13 @@ export const tabsItem: J3TabsItem = tabsOption;
 export const tabsProps: J3TabsProps = { label: "Settings", items: ["Overview", tabsItem], modelValue: "gen", disabled: false, selectable: false };
 // @ts-expect-error J3Tabs disabled is a boolean.
 export const badTabsDisabled: J3TabsProps = { disabled: "yes" };
+export const appBarVersionKey = J3_APP_BAR_VERSION_KEY;
+export const appBarFit: J3AppBarFit = "compact";
+export const appBarProps: J3AppBarProps = { brand: "j3w1 / app", bottomTabs: true, version: "theme 4.0.0 · Dev v4.0", appVersion: "Dev v4.0", selectable: false };
+export type AppBarSlotsCheck = J3AppBarSlots;
+export type AppBarVersionContextCheck = J3AppBarVersionContext;
+// @ts-expect-error J3AppBar bottomTabs is a boolean.
+export const badAppBarBottomTabs: J3AppBarProps = { bottomTabs: "yes" };
 // C3 components: props checks (C3 coordinator).
 export const popoverCountProps: J3PopoverProps = { label: "Filter", count: 8 };
 export const badgeTone: J3BadgeTone = "action";
@@ -962,6 +979,19 @@ export const descriptionListItem: J3DescriptionListItem = { label: "Commit", val
 export const descriptionListProps: J3DescriptionListProps = { items: [descriptionListItem], loading: false, selectable: "all" };
 // @ts-expect-error J3DescriptionList loading is a boolean.
 export const badDescriptionLoading: J3DescriptionListProps = { loading: "yes" };
+export const timelineNode: J3TimelineNodeState = "current";
+export const timelineItem: J3TimelineItem = { id: "verify", label: "Verifying", state: "info", stateLabel: "in review", meta: "Ana · 10:00", node: timelineNode, start: 8, end: 12 };
+export const timelineProps: J3TimelineProps = { items: [timelineItem], current: "verify", day: false, progress: true, stepper: false, selectable: true };
+export type TimelineSlots = J3TimelineSlots;
+// @ts-expect-error J3Timeline node values are a closed list.
+export const badTimelineNode: J3TimelineItem = { id: "x", label: "Bad", node: "complete" };
+export const boardTask: J3BoardTask = { id: "Q14", label: "Inspect slow queries" };
+export const boardColumn: J3BoardColumn = { label: "Queue", limit: 4, items: [boardTask] };
+export const boardMove: J3BoardMovePayload = { item: boardTask, from: 0, to: 1 };
+export const boardProps: J3BoardProps = { label: "Release work", columns: [boardColumn], disabled: false, selectable: true };
+export type BoardEvents = J3BoardEvents;
+// @ts-expect-error J3Board disabled is a boolean.
+export const badBoardDisabled: J3BoardProps = { disabled: "yes" };
 // C5 components: props checks (C5 coordinator).
 export const platformMarkProps: J3PlatformMarkProps = { platform: "aliwangwang", name: "telegram", size: 20, brand: true, selectable: false };
 export const markInput: J3MarkInput = { svg: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/></svg>', color: "#ffa2a7" };
