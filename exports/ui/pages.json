@@ -7,7 +7,7 @@
   "version": "5.0.0-alpha.0",
   "counts": {
     "components": 153,
-    "shippedComponents": 71,
+    "shippedComponents": 73,
     "pages": 41,
     "total": 194
   },
@@ -353,9 +353,9 @@
         "j3activityrow"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3board/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3board.md"
     },
     {
       "id": "j3breadcrumbs",
@@ -3854,9 +3854,9 @@
         "j3activityrow"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3timeline/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3timeline.md"
     },
     {
       "id": "j3timepicker",

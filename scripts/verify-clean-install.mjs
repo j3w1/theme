@@ -104,6 +104,8 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Stat: 12 * 1024, // measured 10343 B (+10 % = 11378 B, next KiB; composes J3Icon, J3Status, J3Money, J3Skeleton)
   J3StatList: 7 * 1024, // measured 6414 B (+10 % = 7056 B, next KiB; composes J3Money and J3Skeleton)
   J3DescriptionList: 3 * 1024, // measured 2392 B (+10 % = 2632 B, next KiB; composes J3Skeleton)
+  J3Timeline: 4 * 1024, // measured 3190 B (+10 % = 3510 B, next KiB; composes J3Status)
+  J3Board: 21 * 1024, // measured 19037 B hosted CI 156479482026 (+10 % = 20941 B, next KiB; composes J3Button, J3Icon, J3Status and J3ScrollArea)
   J3Alert: 10 * 1024, // measured 8867 B (+10 % = 9754 B, next KiB; composes J3Button and J3Icon)
   J3Banner: 10 * 1024, // measured 8870 B (+10 % = 9757 B, next KiB; composes J3Button and J3Icon)
   J3Toast: 13 * 1024, // measured 11210 B (+10 % = 12332 B, next KiB; composes J3Button, J3Icon, J3LoadingIndicator and J3Progress)
@@ -600,6 +602,8 @@ export default defineConfig({
       <J3ErrorState boundary @error="(err: unknown) => err"><p>Protected</p></J3ErrorState>
       <J3ErrorState title="Could not load metrics" inline retry closable />
       <J3WaitState state="waiting" title="Awaiting confirmation" message="Lin is reviewing the shipment." details="job_id=4471" retry closable />
+      <J3Timeline progress :items="[{ id: 'Published', label: 'Published', node: 'done' }, { id: 'Verifying', label: 'Verifying' }]" current="Verifying" />
+      <J3Board label="Release work" :columns="[{ label: 'Queue', limit: 4, items: [{ id: 'Q14', label: 'Inspect slow queries' }] }]" @move="(payload) => payload.item.id" />
       <J3Alert state="warning" title="Unsaved changes." message="Draft stays local." details="draft=local" retry closable @retry="() => undefined" @close="() => undefined" />
       <J3Banner state="danger" title="Save failed" message="Reconnect and try again." details="503" retry closable @retry="() => undefined" @close="() => undefined" />
       <J3Toast state="busy" title="Uploading tarball" :progress="68" :duration="5000" closable @close="() => undefined" />
@@ -723,6 +727,8 @@ import type { J3WaitStateProps } from "@j3w1/ui";
 import type { J3StatProps, J3StatTone } from "@j3w1/ui";
 import type { J3StatListItem, J3StatListProps, J3StatListTone } from "@j3w1/ui";
 import type { J3DescriptionListItem, J3DescriptionListProps } from "@j3w1/ui";
+import type { J3TimelineItem, J3TimelineNodeState, J3TimelineProps, J3TimelineSlots } from "@j3w1/ui";
+import type { J3BoardColumn, J3BoardEvents, J3BoardMovePayload, J3BoardProps, J3BoardTask } from "@j3w1/ui";
 import type { J3AlertProps, J3BannerProps, J3MessageEvents, J3MessageSlots, J3MessageState, J3MessageTone, J3ToastProps } from "@j3w1/ui";
 // C5 components: one import type statement each (C5 coordinator).
 import { registerMarks, type J3MarkInput, type J3PlatformMarkProps } from "@j3w1/ui";
@@ -972,6 +978,19 @@ export const descriptionListItem: J3DescriptionListItem = { label: "Commit", val
 export const descriptionListProps: J3DescriptionListProps = { items: [descriptionListItem], loading: false, selectable: "all" };
 // @ts-expect-error J3DescriptionList loading is a boolean.
 export const badDescriptionLoading: J3DescriptionListProps = { loading: "yes" };
+export const timelineNode: J3TimelineNodeState = "current";
+export const timelineItem: J3TimelineItem = { id: "verify", label: "Verifying", state: "info", stateLabel: "in review", meta: "Ana · 10:00", node: timelineNode, start: 8, end: 12 };
+export const timelineProps: J3TimelineProps = { items: [timelineItem], current: "verify", day: false, progress: true, stepper: false, selectable: true };
+export type TimelineSlots = J3TimelineSlots;
+// @ts-expect-error J3Timeline node values are a closed list.
+export const badTimelineNode: J3TimelineItem = { id: "x", label: "Bad", node: "complete" };
+export const boardTask: J3BoardTask = { id: "Q14", label: "Inspect slow queries" };
+export const boardColumn: J3BoardColumn = { label: "Queue", limit: 4, items: [boardTask] };
+export const boardMove: J3BoardMovePayload = { item: boardTask, from: 0, to: 1 };
+export const boardProps: J3BoardProps = { label: "Release work", columns: [boardColumn], disabled: false, selectable: true };
+export type BoardEvents = J3BoardEvents;
+// @ts-expect-error J3Board disabled is a boolean.
+export const badBoardDisabled: J3BoardProps = { disabled: "yes" };
 export const messageState: J3MessageState = "danger";
 export const messageTone: J3MessageTone = "danger";
 export type MessageCheck = [J3MessageEvents, J3MessageSlots];

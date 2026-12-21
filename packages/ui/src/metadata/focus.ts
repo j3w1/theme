@@ -241,6 +241,14 @@ export const focusRings = {
   J3Stat: [],
   J3StatList: [],
   J3DescriptionList: [],
+  J3Timeline: [],
+  J3Board: [
+    {
+      part: "Each enabled task button (and each enabled ←/→ move button on coarse pointers)",
+      selector: ":is(button.j3-board-task, button.j3-board-move):not(:disabled)",
+      ring: "J3Button",
+    },
+  ],
   // Private inline details toggle matches v1.38 html:4677 (outline-offset -1 px); swapped for J3Disclosure when C2-10 lands.
   J3Alert: [
     { part: "The details toggle button", selector: "button.j3-alert-details-toggle", ring: { offset: -1 } },

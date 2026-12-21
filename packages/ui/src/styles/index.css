@@ -62,6 +62,8 @@
 @import "./components/j3stat.css";
 @import "./components/j3statlist.css";
 @import "./components/j3descriptionlist.css";
+@import "./components/j3timeline.css";
+@import "./components/j3board.css";
 @import "./components/j3alert.css";
 @import "./components/j3banner.css";
 @import "./components/j3toast.css";

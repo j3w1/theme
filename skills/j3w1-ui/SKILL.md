@@ -70,6 +70,8 @@ Start with the [theme index](https://raw.githubusercontent.com/j3w1/theme/v4.0.0
 - [j3stat brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3stat.md)
 - [j3statlist brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3statlist.md)
 - [j3descriptionlist brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3descriptionlist.md)
+- [j3timeline brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3timeline.md)
+- [j3board brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3board.md)
 - [j3alert brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3alert.md)
 - [j3banner brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3banner.md)
 - [j3toast brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3toast.md)

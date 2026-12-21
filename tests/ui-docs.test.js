@@ -56,6 +56,7 @@ const names = [
   "J3Money", "J3CurrencyCoin",
   "J3EmptyState", "J3ErrorState", "J3WaitState",
   "J3Stat", "J3StatList", "J3DescriptionList",
+  "J3Timeline", "J3Board",
   "J3Alert", "J3Banner", "J3Toast",
   // C5 components (C5 coordinator).
   "J3PlatformMark",
@@ -127,6 +128,8 @@ const requiredTokens = {
   J3Stat: ["--v5-size-space-4", "--v5-size-space-12", "--v5-size-hair", "--v5-size-gap", "--color-v5-text", "--color-v5-canvas", "--color-v5-line", "--color-v5-active", "--color-v5-money-out", "--color-v5-money-in", "--color-v5-money-label", "--color-v5-heading", "--color-v5-danger", "--color-v5-gold", "--color-v5-green", "--color-v5-status-info", "--color-v5-muted"], // C3 row 4
   J3StatList: ["--v5-size-gap", "--v5-size-space-12", "--v5-size-space-8", "--v5-size-space-6", "--v5-size-space-10", "--v5-size-hair", "--color-v5-canvas", "--color-v5-control", "--color-v5-text", "--color-v5-heading", "--color-v5-title-line", "--color-v5-data-rule", "--color-v5-subtle", "--color-v5-money-in", "--color-v5-money-out", "--color-v5-money-label", "--color-v5-gold", "--v5-type-font-h2", "--v5-type-leading-heading"], // C3 row 5
   J3DescriptionList: ["--v5-size-space-8", "--v5-size-space-16", "--v5-size-space-10", "--v5-size-space-12", "--v5-size-hair", "--color-v5-canvas", "--color-v5-line", "--color-v5-text", "--color-v5-muted"], // C3 row 9
+  J3Timeline: ["--color-v5-canvas", "--color-v5-text", "--color-v5-heading", "--color-v5-muted", "--color-v5-edge", "--color-v5-line", "--color-v5-active", "--color-v5-accent", "--color-v5-green", "--color-v5-money-in", "--color-v5-track", "--v5-size-hair", "--v5-size-gap", "--v5-size-control-height", "--v5-type-font-panel", "--v5-type-font-caption", "--v5-type-mono"], // C3 row 10
+  J3Board: ["--color-v5-text", "--color-v5-heading", "--color-v5-subtle", "--color-v5-line", "--color-v5-hover", "--v5-size-hair", "--v5-size-gap", "--v5-size-space-4", "--v5-size-space-6", "--v5-size-space-8", "--v5-size-space-12", "--v5-type-font-panel", "--v5-type-font-ui", "--v5-type-font-caption", "--v5-type-mono"], // C3 row 11
   J3Alert: ["--color-v5-sky", "--color-v5-green", "--color-v5-gold", "--color-v5-danger", "--color-v5-canvas", "--color-v5-rose", "--color-v5-heading", "--color-v5-selected", "--color-v5-focus", "--color-v5-text", "--v5-size-gap", "--v5-size-hair", "--v5-size-space-4", "--v5-size-space-6", "--v5-size-space-8", "--v5-type-font-panel", "--v5-type-font-ui", "--v5-type-mono", "--v5-motion-motion-fast", "--v5-motion-motion-regular"], // C3 row 27
   J3Banner: ["--color-v5-sky", "--color-v5-green", "--color-v5-gold", "--color-v5-danger", "--color-v5-canvas", "--color-v5-rose", "--color-v5-heading", "--color-v5-selected", "--color-v5-focus", "--color-v5-text", "--v5-size-gap", "--v5-size-hair", "--v5-size-space-4", "--v5-size-space-6", "--v5-size-space-8", "--v5-type-font-panel", "--v5-type-font-ui", "--v5-type-leading-ui", "--v5-type-mono", "--v5-motion-motion-fast", "--v5-motion-motion-regular"], // C3 row 28
   J3Toast: ["--color-v5-sky", "--color-v5-green", "--color-v5-gold", "--color-v5-danger", "--color-v5-canvas", "--color-v5-rose", "--color-v5-heading", "--color-v5-selected", "--color-v5-focus", "--color-v5-text", "--v5-size-gap", "--v5-size-hair", "--v5-size-space-4", "--v5-size-space-6", "--v5-size-space-8", "--v5-type-font-panel", "--v5-type-font-ui", "--v5-type-mono", "--v5-motion-motion", "--v5-motion-motion-ease", "--v5-motion-motion-fast", "--v5-motion-motion-regular"], // C3 row 29
@@ -283,6 +286,7 @@ test("the focus table covers every shipped component in it and only them", async
     "J3Money", "J3CurrencyCoin",
     "J3EmptyState", "J3ErrorState", "J3WaitState",
     "J3Stat", "J3StatList", "J3DescriptionList",
+    "J3Timeline", "J3Board",
     "J3Alert", "J3Banner", "J3Toast",
   ];
   const c5 = [
