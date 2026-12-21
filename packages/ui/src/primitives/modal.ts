@@ -27,14 +27,15 @@ interface SavedShorthandProp {
 
 interface ScrollLockRecord {
   holders: Set<HTMLElement>;
-  htmlOverflow: SavedShorthandProp;
-  htmlOverscroll: SavedShorthandProp;
-  bodyOverflow: SavedShorthandProp;
-  bodyOverscroll: SavedShorthandProp;
+  saved: Array<[CSSStyleDeclaration, SavedShorthandProp]>;
   bodyPaddingRight: SavedStyleProp;
 }
 
 const scrollLocks = new WeakMap<Document, ScrollLockRecord>();
+const LOCK_PROPS = [
+  ["overflow", "hidden"],
+  ["overscroll-behavior", "none"],
+] as const;
 
 function saveStyleProp(style: CSSStyleDeclaration, property: string): SavedStyleProp {
   return {
@@ -45,79 +46,51 @@ function saveStyleProp(style: CSSStyleDeclaration, property: string): SavedStyle
 }
 
 function restoreStyleProp(style: CSSStyleDeclaration, saved: SavedStyleProp): void {
-  if (saved.value) {
-    style.setProperty(saved.property, saved.value, saved.priority);
-  } else {
-    style.removeProperty(saved.property);
-  }
+  if (saved.value) style.setProperty(saved.property, saved.value, saved.priority);
+  else style.removeProperty(saved.property);
 }
 
-function saveShorthandProp(
-  style: CSSStyleDeclaration,
-  property: string,
-  longhandNames: readonly string[],
-): SavedShorthandProp {
+function saveShorthandProp(style: CSSStyleDeclaration, property: string): SavedShorthandProp {
   return {
     shorthand: saveStyleProp(style, property),
-    longhands: longhandNames.map((name) => saveStyleProp(style, name)),
+    longhands: [`${property}-x`, `${property}-y`].map((name) => saveStyleProp(style, name)),
   };
 }
 
 function restoreShorthandProp(style: CSSStyleDeclaration, saved: SavedShorthandProp): void {
   style.removeProperty(saved.shorthand.property);
   const [first, second] = saved.longhands;
-  const splitLonghands =
-    Boolean(first && second) &&
-    (first.value !== second.value || first.priority !== second.priority);
-  if (saved.shorthand.value && !splitLonghands) {
+  const split = Boolean(first && second) && (first.value !== second.value || first.priority !== second.priority);
+  if (saved.shorthand.value && !split) {
     restoreStyleProp(style, saved.shorthand);
     return;
   }
   if (saved.longhands.some((lh) => Boolean(lh.value))) {
-    for (const lh of saved.longhands) {
-      restoreStyleProp(style, lh);
-    }
+    for (const lh of saved.longhands) restoreStyleProp(style, lh);
     return;
   }
   restoreStyleProp(style, saved.shorthand);
 }
 
-function savedShorthandPriority(saved: SavedShorthandProp): string {
-  if (saved.shorthand.priority === "important") return "important";
-  if (saved.longhands.some((lh) => lh.priority === "important")) return "important";
-  return "";
-}
-
 export function lockModalScroll(doc: Document, holder: HTMLElement): void {
   let record = scrollLocks.get(doc);
   if (!record) {
-    const html = doc.documentElement;
-    const body = doc.body;
-    const view = doc.defaultView;
+    const { documentElement: html, body, defaultView: view } = doc;
     const scrollbarWidth = Math.max(0, (view?.innerWidth ?? 0) - html.clientWidth);
-    record = {
-      holders: new Set(),
-      htmlOverflow: saveShorthandProp(html.style, "overflow", ["overflow-x", "overflow-y"]),
-      htmlOverscroll: saveShorthandProp(html.style, "overscroll-behavior", [
-        "overscroll-behavior-x",
-        "overscroll-behavior-y",
-      ]),
-      bodyOverflow: saveShorthandProp(body.style, "overflow", ["overflow-x", "overflow-y"]),
-      bodyOverscroll: saveShorthandProp(body.style, "overscroll-behavior", [
-        "overscroll-behavior-x",
-        "overscroll-behavior-y",
-      ]),
-      bodyPaddingRight: saveStyleProp(body.style, "padding-right"),
-    };
+    const saved: Array<[CSSStyleDeclaration, SavedShorthandProp]> = [];
+    const bodyPaddingRight = saveStyleProp(body.style, "padding-right");
+    for (const style of [html.style, body.style]) {
+      for (const [prop] of LOCK_PROPS) saved.push([style, saveShorthandProp(style, prop)]);
+    }
+    record = { holders: new Set(), saved, bodyPaddingRight };
     scrollLocks.set(doc, record);
     if (scrollbarWidth > 0) {
       const current = view ? parseFloat(view.getComputedStyle(body).paddingRight) || 0 : 0;
-      body.style.setProperty("padding-right", `${current + scrollbarWidth}px`, record.bodyPaddingRight.priority);
+      body.style.setProperty("padding-right", `${current + scrollbarWidth}px`, "important");
     }
-    html.style.setProperty("overflow", "hidden", savedShorthandPriority(record.htmlOverflow));
-    html.style.setProperty("overscroll-behavior", "none", savedShorthandPriority(record.htmlOverscroll));
-    body.style.setProperty("overflow", "hidden", savedShorthandPriority(record.bodyOverflow));
-    body.style.setProperty("overscroll-behavior", "none", savedShorthandPriority(record.bodyOverscroll));
+    for (const style of [html.style, body.style]) {
+      for (const [prop, value] of LOCK_PROPS) style.setProperty(prop, value, "important");
+    }
   }
   record.holders.add(holder);
 }
@@ -128,13 +101,8 @@ export function unlockModalScroll(doc: Document, holder: HTMLElement): void {
   record.holders.delete(holder);
   if (record.holders.size > 0) return;
   scrollLocks.delete(doc);
-  const html = doc.documentElement;
-  const body = doc.body;
-  restoreShorthandProp(html.style, record.htmlOverflow);
-  restoreShorthandProp(html.style, record.htmlOverscroll);
-  restoreShorthandProp(body.style, record.bodyOverflow);
-  restoreShorthandProp(body.style, record.bodyOverscroll);
-  restoreStyleProp(body.style, record.bodyPaddingRight);
+  for (const [style, prop] of record.saved) restoreShorthandProp(style, prop);
+  restoreStyleProp(doc.body.style, record.bodyPaddingRight);
 }
 
 export function bindModalViewport(el: HTMLElement): () => void {
@@ -145,9 +113,9 @@ export function bindModalViewport(el: HTMLElement): () => void {
     const height = Math.round(view?.height ?? window.innerHeight);
     const top = Math.round(view?.offsetTop ?? 0);
     const bottom = Math.max(0, Math.round(window.innerHeight - top - height));
-    el.style.setProperty("--_j3-view-height", `${height}px`);
-    el.style.setProperty("--_j3-view-top", `${top}px`);
-    el.style.setProperty("--_j3-view-bottom", `${bottom}px`);
+    for (const [k, v] of [["height", height], ["top", top], ["bottom", bottom]] as const) {
+      el.style.setProperty(`--_j3-view-${k}`, `${v}px`);
+    }
   };
   update();
   window.addEventListener("resize", update);
@@ -160,16 +128,14 @@ export function bindModalViewport(el: HTMLElement): () => void {
   };
 }
 
+function isEditableNode(node: HTMLElement | null): boolean {
+  if (!node) return false;
+  const value = node.getAttribute("contenteditable");
+  return value !== null ? value === "" || /^(true|plaintext-only)$/i.test(value) : Boolean(node.isContentEditable);
+}
+
 function isEditableHost(node: HTMLElement): boolean {
-  if (node.hasAttribute("contenteditable")) {
-    const value = node.getAttribute("contenteditable")!.toLowerCase();
-    if (value === "" || value === "true" || value === "plaintext-only") {
-      const parent = node.parentElement;
-      return !parent || !isEditableHost(parent);
-    }
-    return false;
-  }
-  return Boolean(node.isContentEditable && !node.parentElement?.isContentEditable);
+  return isEditableNode(node) && !isEditableNode(node.parentElement);
 }
 
 function isHiddenInAncestry(node: HTMLElement, root: HTMLElement, hasLayout: boolean, view: Window | null): boolean {
@@ -192,60 +158,58 @@ function isHiddenInAncestry(node: HTMLElement, root: HTMLElement, hasLayout: boo
   return false;
 }
 
-function isSequentiallyTabbable(node: HTMLElement, root: HTMLElement): { tabbable: boolean; order: number } {
-  if (node.matches(":disabled")) return { tabbable: false, order: 0 };
-  if (node.tagName === "INPUT" && (node as HTMLInputElement).type === "hidden") return { tabbable: false, order: 0 };
+const TAB_TAGS = /^(BUTTON|INPUT|SELECT|TEXTAREA|IFRAME|OBJECT|EMBED)$/;
+const DRAG_END_EVENTS = ["pointerup", "pointercancel", "lostpointercapture"] as const;
+
+function sequentialTabOrder(
+  node: HTMLElement,
+  root: HTMLElement,
+  hasLayout: boolean,
+  view: Window | null,
+): number {
+  if (node.matches(":disabled") || (node.tagName === "INPUT" && (node as HTMLInputElement).type === "hidden")) return -1;
 
   const rawTabIndex = node.getAttribute("tabindex");
   if (rawTabIndex !== null) {
     const parsed = Number.parseInt(rawTabIndex.trim(), 10);
-    if (!Number.isNaN(parsed)) {
-      if (parsed < 0) return { tabbable: false, order: 0 };
-      return { tabbable: true, order: parsed };
-    }
+    if (!Number.isNaN(parsed)) return parsed < 0 ? -1 : parsed;
   }
 
-  // Named radio groups: when one radio is checked, only the checked radio is a sequential tab stop.
+  // Named radio groups are keyed by (form owner, name): when one is checked, only it is a sequential tab stop.
   if (node.tagName === "INPUT" && (node as HTMLInputElement).type === "radio") {
     const radio = node as HTMLInputElement;
     if (radio.name && !radio.checked) {
-      const scope = radio.form ?? root;
-      const checked = scope.querySelector<HTMLInputElement>(
-        `input[type="radio"][name="${CSS.escape ? CSS.escape(radio.name) : radio.name}"]:checked:not(:disabled)`,
-      );
-      if (checked && checked !== radio) return { tabbable: false, order: 0 };
+      for (const candidate of root.querySelectorAll<HTMLInputElement>('input[type="radio"]:checked')) {
+        if (
+          candidate !== radio &&
+          candidate.name === radio.name &&
+          candidate.form === radio.form &&
+          !candidate.matches(":disabled") &&
+          !isHiddenInAncestry(candidate, root, hasLayout, view)
+        ) {
+          return -1;
+        }
+      }
     }
-    return { tabbable: true, order: 0 };
+    return 0;
   }
 
   const tag = node.tagName;
-  if (tag === "BUTTON" || tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || tag === "IFRAME" || tag === "OBJECT" || tag === "EMBED") {
-    return { tabbable: true, order: 0 };
-  }
-  if ((tag === "A" || tag === "AREA") && node.hasAttribute("href")) {
-    return { tabbable: true, order: 0 };
-  }
-  if ((tag === "AUDIO" || tag === "VIDEO") && node.hasAttribute("controls")) {
-    return { tabbable: true, order: 0 };
-  }
-  if (tag === "SUMMARY") {
-    const parent = node.parentElement;
-    return {
-      tabbable: Boolean(parent?.tagName === "DETAILS" && node === parent.querySelector(":scope > summary")),
-      order: 0,
-    };
-  }
-  if (tag === "DETAILS") {
-    return { tabbable: !node.querySelector(":scope > summary"), order: 0 };
-  }
-  if (isEditableHost(node)) {
-    return { tabbable: true, order: 0 };
+  if (
+    TAB_TAGS.test(tag) ||
+    ((tag === "A" || tag === "AREA") && node.hasAttribute("href")) ||
+    ((tag === "AUDIO" || tag === "VIDEO") && node.hasAttribute("controls")) ||
+    (tag === "SUMMARY" && node.parentElement?.tagName === "DETAILS" && node === node.parentElement.querySelector(":scope > summary")) ||
+    (tag === "DETAILS" && !node.querySelector(":scope > summary")) ||
+    isEditableHost(node)
+  ) {
+    return 0;
   }
   // Catch any other host-native sequential tab stop (e.g. custom form-associated elements), excluding inner editing children.
   if (node.tabIndex >= 0 && !(node.isContentEditable && node.parentElement?.isContentEditable)) {
-    return { tabbable: true, order: node.tabIndex };
+    return node.tabIndex;
   }
-  return { tabbable: false, order: 0 };
+  return -1;
 }
 
 export function modalFocusables(root: HTMLElement): HTMLElement[] {
@@ -254,9 +218,8 @@ export function modalFocusables(root: HTMLElement): HTMLElement[] {
   const found: Array<{ node: HTMLElement; order: number; index: number }> = [];
   let index = 0;
   for (const el of root.querySelectorAll<HTMLElement>("*")) {
-    const { tabbable, order } = isSequentiallyTabbable(el, root);
-    if (!tabbable) continue;
-    if (isHiddenInAncestry(el, root, hasLayout, view)) continue;
+    const order = sequentialTabOrder(el, root, hasLayout, view);
+    if (order < 0 || isHiddenInAncestry(el, root, hasLayout, view)) continue;
     found.push({ node: el, order, index: index++ });
   }
   // Sequential keyboard focus order: positive tabindex ascending first, then order 0 in DOM order.
@@ -268,6 +231,8 @@ export function modalFocusables(root: HTMLElement): HTMLElement[] {
   return found.map((entry) => entry.node);
 }
 
+const NO_SCROLL = { preventScroll: true } as const;
+
 export function focusModalInitial(root: HTMLElement): void {
   const preferred = root.querySelector<HTMLElement>(
     '[data-initial]:not(:disabled), footer button:not(:disabled), input:not(:disabled):not([type="hidden"])',
@@ -275,7 +240,7 @@ export function focusModalInitial(root: HTMLElement): void {
   const candidates = modalFocusables(root);
   const target = (preferred && candidates.includes(preferred) ? preferred : candidates[0]) ?? root;
   if (target === root && !root.hasAttribute("tabindex")) root.setAttribute("tabindex", "-1");
-  target.focus({ preventScroll: true });
+  target.focus(NO_SCROLL);
 }
 
 export function trapModalTab(event: KeyboardEvent, root: HTMLElement): void {
@@ -283,34 +248,24 @@ export function trapModalTab(event: KeyboardEvent, root: HTMLElement): void {
   const controls = modalFocusables(root);
   if (!controls.length) {
     event.preventDefault();
-    root.focus({ preventScroll: true });
+    root.focus(NO_SCROLL);
     return;
   }
   const first = controls[0]!;
   const last = controls[controls.length - 1]!;
   const active = root.ownerDocument.activeElement as HTMLElement | null;
-  if (!active || !root.contains(active) || active === root) {
+  const wrap = () => {
     event.preventDefault();
-    (event.shiftKey ? last : first).focus({ preventScroll: true });
-    return;
-  }
-  if (active === (event.shiftKey ? first : last)) {
-    event.preventDefault();
-    (event.shiftKey ? last : first).focus({ preventScroll: true });
+    (event.shiftKey ? last : first).focus(NO_SCROLL);
+  };
+  if (!active || !root.contains(active) || active === root || active === (event.shiftKey ? first : last)) {
+    wrap();
     return;
   }
   // If focus sits on a non-tab-stop inside root (e.g. tabindex="-1") with no tab stop further in that direction, wrap.
   if (!controls.includes(active)) {
-    const hasMore = controls.some((ctrl) => {
-      const pos = active.compareDocumentPosition(ctrl);
-      return event.shiftKey
-        ? Boolean(pos & Node.DOCUMENT_POSITION_PRECEDING)
-        : Boolean(pos & Node.DOCUMENT_POSITION_FOLLOWING);
-    });
-    if (!hasMore) {
-      event.preventDefault();
-      (event.shiftKey ? last : first).focus({ preventScroll: true });
-    }
+    const bit = event.shiftKey ? Node.DOCUMENT_POSITION_PRECEDING : Node.DOCUMENT_POSITION_FOLLOWING;
+    if (!controls.some((ctrl) => Boolean(active.compareDocumentPosition(ctrl) & bit))) wrap();
   }
 }
 
@@ -357,9 +312,7 @@ export function useDrag() {
       if (!active.has(id) || (ev && ev.pointerId !== id)) return;
       active.delete(id);
       node.removeEventListener("pointermove", track);
-      for (const type of ["pointerup", "pointercancel", "lostpointercapture"] as const) {
-        node.removeEventListener(type, end);
-      }
+      for (const type of DRAG_END_EVENTS) node.removeEventListener(type, end);
       if (!active.size && typeof window !== "undefined") {
         window.removeEventListener("keydown", onEscape, true);
       }
@@ -376,9 +329,7 @@ export function useDrag() {
     };
     active.set(id, end);
     node.addEventListener("pointermove", track);
-    for (const type of ["pointerup", "pointercancel", "lostpointercapture"] as const) {
-      node.addEventListener(type, end);
-    }
+    for (const type of DRAG_END_EVENTS) node.addEventListener(type, end);
     if (typeof window !== "undefined") {
       window.addEventListener("keydown", onEscape, true);
     }
@@ -422,26 +373,28 @@ export function useModalDialog(options: UseModalDialogOptions) {
     options.emitClose();
   }
 
+  function bodyViewport(): HTMLElement | null {
+    return options.surface.value?.querySelector<HTMLElement>(".j3-dialog-body > .j3-scroll-area-viewport") ?? null;
+  }
+
+  function hasUnderflow(vp: HTMLElement): boolean {
+    return vp.scrollHeight - vp.clientHeight - vp.scrollTop > 1;
+  }
+
   function measureUnderflow(): void {
-    const el = options.surface.value;
-    const viewport = el?.querySelector<HTMLElement>(".j3-dialog-body > .j3-scroll-area-viewport");
-    if (!viewport) {
-      bodyUnderflow.value = false;
-      return;
-    }
-    bodyUnderflow.value = viewport.scrollHeight - viewport.clientHeight - viewport.scrollTop > 1;
+    const vp = bodyViewport();
+    bodyUnderflow.value = vp ? hasUnderflow(vp) : false;
   }
 
   function watchBodyUnderflow(): void {
     bodyResize?.disconnect();
     bodyResize = null;
     measureUnderflow();
-    const el = options.surface.value;
-    const viewport = el?.querySelector<HTMLElement>(".j3-dialog-body > .j3-scroll-area-viewport");
-    const content = viewport?.firstElementChild as HTMLElement | null;
-    if (!viewport || typeof ResizeObserver !== "function") return;
+    const vp = bodyViewport();
+    const content = vp?.firstElementChild as HTMLElement | null;
+    if (!vp || typeof ResizeObserver !== "function") return;
     bodyResize = new ResizeObserver(measureUnderflow);
-    bodyResize.observe(viewport);
+    bodyResize.observe(vp);
     if (content) bodyResize.observe(content);
   }
 
@@ -474,6 +427,13 @@ export function useModalDialog(options: UseModalDialogOptions) {
     }
   }
 
+  function openNativeTopLayer(el: HTMLDialogElement): void {
+    if (typeof el.showModal === "function") el.showModal();
+    else el.setAttribute("open", "");
+    overlayHandle?.remove();
+    overlayHandle = pushOverlayLayer(options.surface, undefined, true);
+  }
+
   async function showDialog(): Promise<void> {
     if (options.specimen || deactivated || unmounted) return;
     if (typeof document !== "undefined") {
@@ -482,15 +442,14 @@ export function useModalDialog(options: UseModalDialogOptions) {
     await nextTick();
     const el = options.surface.value as HTMLDialogElement | null;
     if (!options.open() || deactivated || unmounted || !el || !el.isConnected) return;
-    if (!el.open && !el.hasAttribute("open")) {
-      if (typeof el.showModal === "function") el.showModal();
-      else el.setAttribute("open", "");
+    if (!el.open && !el.hasAttribute("open")) openNativeTopLayer(el);
+    else {
+      overlayHandle?.remove();
+      overlayHandle = pushOverlayLayer(options.surface, undefined, true);
     }
     lockedDoc = el.ownerDocument;
     lockedEl = el;
     lockModalScroll(lockedDoc, lockedEl);
-    overlayHandle?.remove();
-    overlayHandle = pushOverlayLayer(options.surface);
     cleanupViewport?.();
     cleanupViewport = bindModalViewport(el);
     focusModalInitial(el);
@@ -533,20 +492,12 @@ export function useModalDialog(options: UseModalDialogOptions) {
     hideDialog(false);
   });
 
-  function isDialogMethodSubmit(event: Event): boolean {
-    const submitter = (event as SubmitEvent).submitter as (HTMLButtonElement | HTMLInputElement | null) | undefined;
-    const submitterMethod = submitter?.getAttribute?.("formmethod")?.trim().toLowerCase();
-    if (submitterMethod) return submitterMethod === "dialog";
-    const target = event.target as Element | null;
-    if (!target || target.tagName !== "FORM") return false;
-    return target.getAttribute("method")?.trim().toLowerCase() === "dialog";
-  }
-
   function onSubmit(event: Event): void {
-    if (options.specimen || event.defaultPrevented) return;
-    if (isBusyNow() && isDialogMethodSubmit(event)) {
-      event.preventDefault();
-    }
+    if (options.specimen || event.defaultPrevented || !isBusyNow()) return;
+    const submitter = (event as SubmitEvent).submitter as HTMLElement | null | undefined;
+    const target = event.target as Element | null;
+    const method = submitter?.getAttribute?.("formmethod") ?? (target?.tagName === "FORM" ? target.getAttribute("method") : null);
+    if (method?.trim().toLowerCase() === "dialog") event.preventDefault();
   }
 
   function onClose(event: Event): void {
@@ -554,6 +505,13 @@ export function useModalDialog(options: UseModalDialogOptions) {
     const el = options.surface.value as HTMLDialogElement | null;
     // Ignore stale close events if the dialog has already been reopened.
     if (el && (el.open || el.hasAttribute("open"))) return;
+    if (!deactivated && !unmounted && options.open() && isBusyNow()) {
+      if (el?.isConnected) {
+        openNativeTopLayer(el);
+        if (!el.contains(el.ownerDocument.activeElement)) focusModalInitial(el);
+      }
+      return;
+    }
     cleanupOpenState(!deactivated && !unmounted);
     if (!deactivated && !unmounted && options.open()) {
       options.emitClose();
@@ -596,14 +554,9 @@ export function useModalDialog(options: UseModalDialogOptions) {
 
   function onBodyScroll(event: Event): void {
     const target = event.target as HTMLElement | null;
-    if (
-      !target ||
-      !target.classList.contains("j3-scroll-area-viewport") ||
-      !target.parentElement?.classList.contains("j3-dialog-body")
-    ) {
-      return;
+    if (target?.classList.contains("j3-scroll-area-viewport") && target.parentElement?.classList.contains("j3-dialog-body")) {
+      bodyUnderflow.value = hasUnderflow(target);
     }
-    bodyUnderflow.value = target.scrollHeight - target.clientHeight - target.scrollTop > 1;
   }
 
   return {

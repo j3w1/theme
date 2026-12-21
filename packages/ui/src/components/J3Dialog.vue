@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, inject, onMounted, useAttrs, useId, useSlots, useTemplateRef, warn } from "vue";
+import { computed, inject, onBeforeUnmount, onMounted, ref, useAttrs, useId, useSlots, useTemplateRef, warn, watch } from "vue";
 import { useSelectable } from "../config";
 import {
   dialogDefaults,
@@ -34,19 +34,51 @@ const titleId = useId();
 const surface = useTemplateRef<HTMLElement>("surface");
 
 const resolvedTitle = computed(() => props.title?.trim() ?? "");
-const hasTitle = computed(() => Boolean(resolvedTitle.value));
-const explicitAriaLabel = computed(() => {
-  const raw = attrs["aria-label"] ?? attrs["ariaLabel"];
+function readTrimmedAttr(k1: string, k2: string): string | undefined {
+  const raw = attrs[k1] ?? attrs[k2];
   return typeof raw === "string" && raw.trim() ? raw.trim() : undefined;
+}
+const explicitAriaLabelledby = computed(() => readTrimmedAttr("aria-labelledby", "ariaLabelledby"));
+const resolvedLabel = computed(() => props.label?.trim() || readTrimmedAttr("aria-label", "ariaLabel"));
+const labelTick = ref(0);
+let labelObserver: MutationObserver | null = null;
+
+function labelRoot(): Document | null {
+  const root = surface.value?.getRootNode();
+  return (root && "getElementById" in root ? root : typeof document !== "undefined" ? document : null) as Document | null;
+}
+
+function stopLabelObserver(): void {
+  labelObserver?.disconnect();
+  labelObserver = null;
+}
+
+function syncLabelObserver(): void {
+  stopLabelObserver();
+  const root = explicitAriaLabelledby.value && typeof MutationObserver === "function" ? labelRoot() : null;
+  if (!root) return;
+  labelObserver = new MutationObserver(() => { labelTick.value++; });
+  labelObserver.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ["id", "aria-label", "alt"], characterData: true });
+}
+
+const activeAriaLabelledby = computed(() => {
+  void labelTick.value;
+  const ids = explicitAriaLabelledby.value;
+  if (ids) {
+    const lookup = labelRoot();
+    if (
+      !lookup ||
+      ids.split(/\s+/).some((id) => {
+        const el = id ? lookup.getElementById(id) : null;
+        return Boolean(el && (el.textContent?.trim() || el.getAttribute("aria-label")?.trim() || el.getAttribute("alt")?.trim()));
+      })
+    ) {
+      return ids;
+    }
+  }
+  return resolvedTitle.value ? titleId : undefined;
 });
-const explicitAriaLabelledby = computed(() => {
-  const raw = attrs["aria-labelledby"] ?? attrs["ariaLabelledby"];
-  return typeof raw === "string" && raw.trim() ? raw.trim() : undefined;
-});
-const resolvedLabel = computed(() => props.label?.trim() || explicitAriaLabel.value);
-const accessibleLabel = computed(() =>
-  explicitAriaLabelledby.value || hasTitle.value ? undefined : resolvedLabel.value || "Dialog",
-);
+const accessibleLabel = computed(() => (activeAriaLabelledby.value ? undefined : resolvedLabel.value || "Dialog"));
 const widthClass = computed(() => (props.width === "md" || props.width === "lg" ? `j3-dialog--${props.width}` : "j3-dialog--sm"));
 const rootAttrs = computed(() => {
   const {
@@ -61,10 +93,21 @@ const rootAttrs = computed(() => {
 });
 
 onMounted(() => {
-  if (!hasTitle.value && !resolvedLabel.value && !explicitAriaLabelledby.value) {
+  if (!activeAriaLabelledby.value && !resolvedLabel.value) {
     warn("J3Dialog: a dialog needs an accessible name. Set title or label, or pass aria-label or aria-labelledby.");
   }
 });
+
+watch(
+  [explicitAriaLabelledby, () => props.open],
+  () => {
+    labelTick.value++;
+    syncLabelObserver();
+  },
+  { immediate: true, flush: "post" },
+);
+
+onBeforeUnmount(stopLabelObserver);
 
 function openDialog(): void {
   if (!props.open) emit("update:open", true);
@@ -113,7 +156,7 @@ function onHeaderPointerDown(event: PointerEvent): void {
     return;
   }
   const left = el.classList.contains("j3-drawer--start");
-  const bottom = !left && typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(max-width: 600px)").matches;
+  const bottom = !left && typeof window !== "undefined" && Boolean(window.matchMedia?.("(max-width: 600px)").matches);
   const axis = bottom ? "clientY" : "clientX";
   const sign = left ? -1 : 1;
   const start = event[axis];
@@ -143,7 +186,7 @@ defineExpose<J3DialogMethods>({ open: openDialog, close });
     data-j3-cmp="J3Dialog"
     v-bind="rootAttrs"
     :role="specimen ? undefined : 'dialog'"
-    :aria-labelledby="explicitAriaLabelledby ?? (hasTitle ? titleId : undefined)"
+    :aria-labelledby="activeAriaLabelledby"
     :aria-label="accessibleLabel"
     :aria-modal="specimen ? undefined : 'true'"
     :class="[
@@ -157,7 +200,6 @@ defineExpose<J3DialogMethods>({ open: openDialog, close });
     ]"
     :data-j3-selectable="String(selectable)"
     @submit.capture="onSubmit"
-    @submit="onSubmit"
     @close="onClose"
     @pointerdown="onPointerDown"
     @click="onClick"
@@ -174,7 +216,7 @@ defineExpose<J3DialogMethods>({ open: openDialog, close });
         :class="['j3-dialog-header', { 'j3-dialog-header--actions': Boolean(slots['header-actions']) }]"
         @pointerdown="onHeaderPointerDown"
       >
-        <h3 v-if="hasTitle" :id="titleId" class="j3-dialog-title">{{ resolvedTitle }}</h3>
+        <h3 v-if="resolvedTitle" :id="titleId" class="j3-dialog-title">{{ resolvedTitle }}</h3>
         <span v-else class="j3-dialog-title" aria-hidden="true" />
         <div v-if="slots['header-actions']" class="j3-dialog-header-actions">
           <slot name="header-actions" :close="dismissClose" />

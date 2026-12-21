@@ -12,7 +12,7 @@ import UI, {
   J3Provider,
   J3Text,
 } from "../src/index";
-import { bindModalViewport } from "../src/primitives/modal";
+import { bindModalViewport, modalFocusables } from "../src/primitives/modal";
 import { buildA87DialogButtonEntries } from "./helpers/a87-dialog-button-guard.mjs";
 
 // Red-first behavioural suite for C2-16 (J3Drawer built on J3Dialog):
@@ -1456,5 +1456,381 @@ describe("J3Dialog and J3Drawer (C2-16)", () => {
       document.body.style.removeProperty("overscroll-behavior");
       document.body.style.removeProperty("padding-right");
     }
+  });
+
+  // Review a7 finding 4: radio groups in modal focus trap are keyed by form owner AND name.
+  it("keys named radio groups by form owner and name in the light-DOM focus trap (a7 finding 4)", async () => {
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          return () =>
+            h(J3Provider, null, () =>
+              h(
+                J3Dialog,
+                { id: "a7-radio-dialog", open: true, title: "Radio groups" },
+                {
+                  default: () => [
+                    h("form", { id: "a7-form-1" }, [
+                      h("input", { id: "a7-r-form1-checked", type: "radio", name: "mode", value: "a", checked: true }),
+                      h("input", { id: "a7-r-form1-unchecked", type: "radio", name: "mode", value: "b" }),
+                    ]),
+                    h("input", { id: "a7-r-noform-unchecked", type: "radio", name: "mode", value: "c" }),
+                  ],
+                },
+              ),
+            );
+        },
+      }),
+      { attachTo: document.body, global: { plugins: [UI] } },
+    );
+    const dialogEl = wrapper.find("#a7-radio-dialog").element as HTMLElement;
+    installDialogPolyfill(dialogEl);
+    await nextTick();
+    await nextTick();
+
+    const closeBtn = dialogEl.querySelector("button.j3-dialog-close") as HTMLButtonElement;
+    const form1Checked = dialogEl.querySelector("#a7-r-form1-checked") as HTMLInputElement;
+    const form1Unchecked = dialogEl.querySelector("#a7-r-form1-unchecked") as HTMLInputElement;
+    const noFormUnchecked = dialogEl.querySelector("#a7-r-noform-unchecked") as HTMLInputElement;
+
+    // Checked radio in form-1 excludes only unchecked same-name radios in form-1, NOT the no-form radio group.
+    const stops = modalFocusables(dialogEl);
+    expect(stops).toContain(form1Checked);
+    expect(stops).not.toContain(form1Unchecked);
+    expect(stops).toContain(noFormUnchecked);
+
+    // Tab from checked radio in form-1 must NOT be canceled or wrap to Close; forward Tab reaches the no-form group.
+    form1Checked.focus();
+    const tabFromForm1 = new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true });
+    dialogEl.dispatchEvent(tabFromForm1);
+    expect(tabFromForm1.defaultPrevented).toBe(false);
+
+    // Tab from the true last stop (no-form unchecked radio) wraps to Close; Shift+Tab from Close wraps to no-form radio.
+    noFormUnchecked.focus();
+    const tabFromLast = new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true });
+    dialogEl.dispatchEvent(tabFromLast);
+    expect(tabFromLast.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(closeBtn);
+
+    const shiftTabFromFirst = new KeyboardEvent("keydown", { key: "Tab", shiftKey: true, bubbles: true, cancelable: true });
+    dialogEl.dispatchEvent(shiftTabFromFirst);
+    expect(shiftTabFromFirst.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(noFormUnchecked);
+    wrapper.unmount();
+  });
+
+  // Review a7 finding 5: kit overlay stack follows native showModal() top-layer order when a parent opens with an open child modal.
+  it("follows native showModal() top-layer order for Escape and cancel when a parent J3Dialog opens around an open J3Drawer (a7 finding 5)", async () => {
+    const outerOpen = ref(false);
+    const innerOpen = ref(true);
+    const showOrder: string[] = [];
+
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          return () =>
+            h(J3Provider, null, () =>
+              h(
+                J3Dialog,
+                {
+                  id: "a7-outer-dialog",
+                  open: outerOpen.value,
+                  title: "Outer dialog",
+                  "onUpdate:open": (v: boolean) => { outerOpen.value = v; },
+                },
+                {
+                  default: () =>
+                    h(
+                      J3Drawer,
+                      {
+                        id: "a7-inner-drawer",
+                        open: innerOpen.value,
+                        title: "Inner drawer",
+                        "onUpdate:open": (v: boolean) => { innerOpen.value = v; },
+                      },
+                      () => "Drawer body",
+                    ),
+                },
+              ),
+            );
+        },
+      }),
+      { attachTo: document.body, global: { plugins: [UI] } },
+    );
+
+    const outerEl = wrapper.find("#a7-outer-dialog").element as HTMLDialogElement;
+    const origShowModal = HTMLDialogElement.prototype.showModal;
+    vi.spyOn(HTMLDialogElement.prototype, "showModal").mockImplementation(function (this: HTMLDialogElement) {
+      showOrder.push(this.id);
+      if (typeof origShowModal === "function") {
+        try { origShowModal.call(this); return; } catch { /* fallback */ }
+      }
+      this.setAttribute("open", "");
+      Object.defineProperty(this, "open", { value: true, configurable: true, writable: true });
+    });
+
+    outerOpen.value = true;
+    await nextTick();
+    await nextTick();
+    await nextTick();
+
+    const innerEl = wrapper.find("#a7-inner-drawer").element as HTMLDialogElement;
+    expect(showOrder).toEqual(["a7-inner-drawer", "a7-outer-dialog"]);
+    expect(outerEl.open || outerEl.hasAttribute("open")).toBe(true);
+    expect(innerEl.open || innerEl.hasAttribute("open")).toBe(true);
+
+    // Outer opened last natively, so Escape on outer must close outer instead of deadlocking.
+    outerEl.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    await nextTick();
+    await nextTick();
+    expect(outerOpen.value).toBe(false);
+
+    // Reopen outer with inner still open: native cancel event on outer must also dismiss outer.
+    showOrder.length = 0;
+    outerOpen.value = true;
+    await nextTick();
+    await nextTick();
+    await nextTick();
+    expect(showOrder).toEqual(["a7-inner-drawer", "a7-outer-dialog"]);
+    const cancelEv = new Event("cancel", { cancelable: true });
+    outerEl.dispatchEvent(cancelEv);
+    await nextTick();
+    expect(cancelEv.defaultPrevented).toBe(true);
+    expect(outerOpen.value).toBe(false);
+
+    // Normal nested open order (outer first, then inner): Escape closes inner first, then outer.
+    showOrder.length = 0;
+    innerOpen.value = false;
+    outerOpen.value = true;
+    await nextTick();
+    await nextTick();
+    innerOpen.value = true;
+    await nextTick();
+    await nextTick();
+    expect(showOrder).toEqual(["a7-outer-dialog", "a7-inner-drawer"]);
+    const inner2 = wrapper.find("#a7-inner-drawer").element as HTMLDialogElement;
+    inner2.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    await nextTick();
+    expect(innerOpen.value).toBe(false);
+    expect(outerOpen.value).toBe(true);
+    outerEl.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    await nextTick();
+    expect(outerOpen.value).toBe(false);
+    wrapper.unmount();
+  });
+
+  // Review a7 finding 6: busy guards HTMLFormElement.submit() on method="dialog" forms (no submit event), keeping parent completion working.
+  it("blocks HTMLFormElement.submit() on method=\"dialog\" forms while busy without patching globals (a7 finding 6)", async () => {
+    const open = ref(true);
+    const busy = ref(true);
+    const updates: boolean[] = [];
+    const submitEvents: Event[] = [];
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          return () =>
+            h(J3Provider, null, () =>
+              h(
+                J3Dialog,
+                {
+                  id: "a7-busy-form-submit-dialog",
+                  open: open.value,
+                  busy: busy.value,
+                  title: "Busy programmatic submit",
+                  "onUpdate:open": (v: boolean) => {
+                    updates.push(v);
+                    open.value = v;
+                  },
+                },
+                {
+                  default: () =>
+                    h(
+                      "form",
+                      {
+                        id: "a7-method-dialog-form",
+                        method: "dialog",
+                        onSubmit: (e: Event) => { submitEvents.push(e); },
+                      },
+                      [
+                        h(J3Button, { id: "a7-normal-submit", type: "submit" }, () => "Normal submit"),
+                        h(
+                          J3Button,
+                          {
+                            id: "a7-programmatic-submit",
+                            type: "button",
+                            onClick: () => {
+                              (document.getElementById("a7-method-dialog-form") as HTMLFormElement).submit();
+                            },
+                          },
+                          () => "Call form.submit()",
+                        ),
+                      ],
+                    ),
+                },
+              ),
+            );
+        },
+      }),
+      { attachTo: document.body, global: { plugins: [UI] } },
+    );
+
+    await nextTick();
+    await nextTick();
+    const dialogEl = wrapper.find("#a7-busy-form-submit-dialog").element as HTMLDialogElement;
+    expect(dialogEl.open).toBe(true);
+    expect(open.value).toBe(true);
+    expect(document.documentElement.style.overflow).toBe("hidden");
+
+    // Clicking the button that calls form.submit() raises no submit event, yet must NOT dismiss while busy.
+    await wrapper.find("#a7-programmatic-submit").trigger("click");
+    await nextTick();
+    await nextTick();
+    expect(submitEvents).toHaveLength(0);
+    expect(dialogEl.open).toBe(true);
+    expect(open.value).toBe(true);
+    expect(updates).toEqual([]);
+    expect(document.documentElement.style.overflow).toBe("hidden");
+
+    // Parent-driven completion while still busy closes cleanly and releases scroll lock.
+    open.value = false;
+    await nextTick();
+    await nextTick();
+    expect(dialogEl.open).toBe(false);
+    expect(document.documentElement.style.overflow).toBe("");
+
+    // Reopen idle (busy=false): programmatic form.submit() closes natively and syncs update:open(false).
+    busy.value = false;
+    open.value = true;
+    await nextTick();
+    await nextTick();
+    expect(dialogEl.open).toBe(true);
+    await wrapper.find("#a7-programmatic-submit").trigger("click");
+    await nextTick();
+    await nextTick();
+    expect(dialogEl.open).toBe(false);
+    expect(open.value).toBe(false);
+    expect(updates).toEqual([false]);
+    expect(document.documentElement.style.overflow).toBe("");
+    wrapper.unmount();
+  });
+
+  // Review a7 finding 7: scroll lock wins over stylesheet !important rules even without pre-existing inline !important declarations.
+  it("overrides stylesheet !important overflow rules when locking scroll and restores exact inline declarations on unlock (a7 finding 7)", async () => {
+    const styleEl = document.createElement("style");
+    styleEl.textContent = "html, body { overflow: auto !important; overscroll-behavior: contain !important; }";
+    document.head.appendChild(styleEl);
+
+    expect(document.documentElement.style.getPropertyValue("overflow")).toBe("");
+    expect(document.body.style.getPropertyValue("overflow")).toBe("");
+    expect(getComputedStyle(document.documentElement).overflow).toBe("auto");
+    expect(getComputedStyle(document.body).overflow).toBe("auto");
+
+    const open = ref(false);
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          return () =>
+            h(J3Provider, null, () =>
+              h(J3Dialog, { open: open.value, title: "Stylesheet important lock", "onUpdate:open": (v: boolean) => { open.value = v; } }, () => "Body"),
+            );
+        },
+      }),
+      { attachTo: document.body, global: { plugins: [UI] } },
+    );
+    try {
+      installDialogPolyfill(wrapper.find('[data-j3-cmp="J3Dialog"]').element as HTMLElement);
+      open.value = true;
+      await nextTick();
+      await nextTick();
+      expect(document.documentElement.style.getPropertyPriority("overflow")).toBe("important");
+      expect(document.body.style.getPropertyPriority("overflow")).toBe("important");
+      expect(getComputedStyle(document.documentElement).overflow).toBe("hidden");
+      expect(getComputedStyle(document.body).overflow).toBe("hidden");
+      expect(getComputedStyle(document.documentElement).overscrollBehavior).toBe("none");
+      expect(getComputedStyle(document.body).overscrollBehavior).toBe("none");
+
+      open.value = false;
+      await nextTick();
+      await nextTick();
+      expect(document.documentElement.style.getPropertyValue("overflow")).toBe("");
+      expect(document.documentElement.style.getPropertyPriority("overflow")).toBe("");
+      expect(document.body.style.getPropertyValue("overflow")).toBe("");
+      expect(document.body.style.getPropertyPriority("overflow")).toBe("");
+      expect(getComputedStyle(document.documentElement).overflow).toBe("auto");
+      expect(getComputedStyle(document.body).overflow).toBe("auto");
+
+      // Also verify a normal-priority inline value is restored with normal priority (not promoted to important).
+      document.documentElement.style.setProperty("overflow", "scroll");
+      open.value = true;
+      await nextTick();
+      await nextTick();
+      expect(getComputedStyle(document.documentElement).overflow).toBe("hidden");
+      open.value = false;
+      await nextTick();
+      await nextTick();
+      expect(document.documentElement.style.getPropertyValue("overflow")).toBe("scroll");
+      expect(document.documentElement.style.getPropertyPriority("overflow")).toBe("");
+    } finally {
+      wrapper.unmount();
+      styleEl.remove();
+      document.documentElement.style.removeProperty("overflow");
+      document.documentElement.style.removeProperty("overscroll-behavior");
+      document.body.style.removeProperty("overflow");
+      document.body.style.removeProperty("overscroll-behavior");
+    }
+  });
+
+  // Review a7 finding 8: unresolved/stale/delayed aria-labelledby ID must not suppress fallback label or title.
+  it("retains fallback label/title while aria-labelledby is unresolved and binds once the target mounts (a7 finding 8)", async () => {
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          return () =>
+            h(J3Provider, null, () => [
+              h(
+                J3Dialog,
+                { id: "a7-missing-label-dialog", open: true, label: "Settings", "aria-labelledby": "a7-async-heading" },
+                () => "Settings body",
+              ),
+              h(
+                J3Dialog,
+                { id: "a7-missing-title-dialog", open: true, title: "Account", "aria-labelledby": "a7-async-title-heading" },
+                () => "Account body",
+              ),
+            ]);
+        },
+      }),
+      { attachTo: document.body, global: { plugins: [UI] } },
+    );
+    await nextTick();
+    await nextTick();
+
+    const labelDlg = wrapper.find("#a7-missing-label-dialog").element as HTMLElement;
+    const titleDlg = wrapper.find("#a7-missing-title-dialog").element as HTMLElement;
+    const titleH3 = titleDlg.querySelector("h3") as HTMLElement;
+
+    // While IDs do not exist in DOM, fallback naming applies (no dangling aria-labelledby).
+    expect(labelDlg.getAttribute("aria-labelledby")).toBeNull();
+    expect(labelDlg.getAttribute("aria-label")).toBe("Settings");
+    expect(titleDlg.getAttribute("aria-labelledby")).toBe(titleH3.id);
+    expect(titleDlg.getAttribute("aria-label")).toBeNull();
+
+    // Once the delayed heading renders asynchronously, aria-labelledby takes over.
+    const asyncHeading = document.createElement("h2");
+    asyncHeading.id = "a7-async-heading";
+    asyncHeading.textContent = "Workspace settings";
+    document.body.appendChild(asyncHeading);
+    await nextTick();
+    await nextTick();
+    expect(labelDlg.getAttribute("aria-labelledby")).toBe("a7-async-heading");
+    expect(labelDlg.getAttribute("aria-label")).toBeNull();
+
+    // Removing the referenced heading restores the fallback label.
+    asyncHeading.remove();
+    await nextTick();
+    await nextTick();
+    expect(labelDlg.getAttribute("aria-labelledby")).toBeNull();
+    expect(labelDlg.getAttribute("aria-label")).toBe("Settings");
+    wrapper.unmount();
   });
 });

@@ -40,18 +40,22 @@ function containsLayerNode(panel: HTMLElement, node: Target["value"]) {
   return false;
 }
 
-export function pushOverlayLayer(panel: Target, trigger: Target = emptyTarget): OverlayLayerHandle {
+export function pushOverlayLayer(panel: Target, trigger: Target = emptyTarget, top = false): OverlayLayerHandle {
   const element = panel.value;
   if (!element) return { isTop: () => true, remove: () => {} };
   const doc = element.ownerDocument;
   const stack = layers.get(doc) ?? [];
   layers.set(doc, stack);
   const layer: Layer = { trigger, panel };
-  // Vue mounts children first, including children teleported outside the panel.
-  const child = stack.findIndex(other =>
-    containsLayerNode(element, other.panel.value) || containsLayerNode(element, other.trigger.value),
-  );
-  stack.splice(child < 0 ? stack.length : child, 0, layer);
+  if (top) {
+    stack.push(layer);
+  } else {
+    // Vue mounts children first, including children teleported outside the panel.
+    const child = stack.findIndex(other =>
+      containsLayerNode(element, other.panel.value) || containsLayerNode(element, other.trigger.value),
+    );
+    stack.splice(child < 0 ? stack.length : child, 0, layer);
+  }
   return {
     isTop: () => stack.at(-1) === layer,
     remove: () => {

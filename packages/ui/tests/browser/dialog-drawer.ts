@@ -15,6 +15,10 @@ const openReducedDrawer = ref(false);
 const openBareDialog = ref(false);
 const openBusyFormDialog = ref(false);
 const busyFormActive = ref(true);
+const openA7Radios = ref(false);
+const openA7NestedOuter = ref(false);
+const openA7NestedInner = ref(true);
+const openA7LabelledBy = ref(false);
 const behindClicks = ref(0);
 
 const SpecimenBox = defineComponent({
@@ -107,6 +111,9 @@ createApp(() => [
       h(J3Button, { id: "open-persistent-drawer", onClick: () => { openPersistentDrawer.value = true; } }, () => "Open persistent drawer"),
       h(J3Button, { id: "open-bare-dialog", onClick: () => { openBareDialog.value = true; } }, () => "Open bare dialog"),
       h(J3Button, { id: "open-busy-form-dialog", onClick: () => { busyFormActive.value = true; openBusyFormDialog.value = true; } }, () => "Open busy form dialog"),
+      h(J3Button, { id: "open-a7-radios", onClick: () => { openA7Radios.value = true; } }, () => "Open radio groups dialog"),
+      h(J3Button, { id: "open-a7-nested", onClick: () => { openA7NestedInner.value = true; openA7NestedOuter.value = true; } }, () => "Open nested modal"),
+      h(J3Button, { id: "open-a7-labelledby", onClick: () => { openA7LabelledBy.value = true; } }, () => "Open delayed labelledby dialog"),
       h(
         "button",
         {
@@ -287,8 +294,72 @@ createApp(() => [
         default: () =>
           h("form", { id: "live-method-dialog-form", method: "dialog" }, [
             h(J3Button, { id: "live-method-dialog-submit", type: "submit", variant: "primary" }, () => "Submit dialog form"),
+            h(
+              J3Button,
+              {
+                id: "live-method-dialog-programmatic-submit",
+                type: "button",
+                onClick: () => { (document.getElementById("live-method-dialog-form") as HTMLFormElement | null)?.submit(); },
+              },
+              () => "Programmatic submit",
+            ),
           ]),
       },
+    ),
+
+    // Review a7 findings 4, 5, 8 Chromium probes.
+    h(
+      J3Dialog,
+      {
+        id: "live-dialog-a7-radios",
+        open: openA7Radios.value,
+        title: "Radio groups",
+        "onUpdate:open": (v: boolean) => { openA7Radios.value = v; },
+      },
+      {
+        default: () => [
+          h("form", { id: "live-a7-form-1" }, [
+            h("input", { id: "live-a7-r1-checked", type: "radio", name: "mode", value: "a", checked: true }),
+            h("input", { id: "live-a7-r1-unchecked", type: "radio", name: "mode", value: "b" }),
+          ]),
+          h("input", { id: "live-a7-r-noform", type: "radio", name: "mode", value: "c" }),
+        ],
+      },
+    ),
+
+    h(
+      J3Dialog,
+      {
+        id: "live-dialog-a7-nested",
+        open: openA7NestedOuter.value,
+        title: "Outer dialog",
+        "onUpdate:open": (v: boolean) => { openA7NestedOuter.value = v; },
+      },
+      {
+        default: () =>
+          h(
+            J3Drawer,
+            {
+              id: "live-drawer-a7-nested",
+              open: openA7NestedInner.value,
+              title: "Inner drawer",
+              "onUpdate:open": (v: boolean) => { openA7NestedInner.value = v; },
+            },
+            () => "Nested drawer body",
+          ),
+      },
+    ),
+
+    h(
+      J3Dialog,
+      {
+        id: "live-dialog-a7-labelledby",
+        open: openA7LabelledBy.value,
+        label: "Settings",
+        "aria-labelledby": "live-a7-async-heading",
+        "onUpdate:open": (v: boolean) => { openA7LabelledBy.value = v; },
+      },
+      { default: () => "Settings body" },
     ),
   ]),
 

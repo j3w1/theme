@@ -802,3 +802,95 @@ test("J3Dialog satisfies a5 findings 2-5 in Chromium: nonempty fallback name, li
     document.documentElement.style.removeProperty("overflow");
   });
 });
+
+test("J3Dialog and J3Drawer satisfy a7 findings 4-8 in Chromium: form-scoped radios, top-layer nested Escape, programmatic form.submit() busy guard, stylesheet !important scroll lock, and unresolved aria-labelledby fallback", verification({
+  component: "j3dialog",
+  category: "keyboard",
+  states: ["open", "submitting", "closed"],
+  variants: ["desktop-1440", "radio-groups", "nested-modal", "form-dialog", "important-scroll-lock", "delayed-labelledby"],
+  note: "Chromium real-DOM proof for review a7 findings 4-8: forward Tab moves from a checked radio inside a form to a same-name unchecked radio outside the form, Escape closes the natively topmost modal when an outer J3Dialog mounts around an already-open J3Drawer, calling form.submit() on a busy <form method=dialog> keeps the dialog open and scroll locked while idle form.submit() closes natively, stylesheet html/body { overflow: auto !important } is overridden while open and restored on close, and an unresolved aria-labelledby falls back to label='Settings' until the target heading mounts.",
+}), async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const root = await fixture(page);
+
+  // Finding 4: radio groups with different form owners stay distinct tab stops.
+  await root.locator("#open-a7-radios").click();
+  const radioDlg = page.locator("dialog#live-dialog-a7-radios[open]");
+  await expect(radioDlg).toBeVisible();
+  const r1 = radioDlg.locator("#live-a7-r1-checked");
+  const rNoForm = radioDlg.locator("#live-a7-r-noform");
+  const rClose = radioDlg.locator("button.j3-dialog-close");
+  await r1.focus();
+  await page.keyboard.press("Tab");
+  await expect(rNoForm).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(rClose).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(radioDlg).toBeHidden();
+
+  // Finding 5: outer J3Dialog opening around already-open J3Drawer puts outer natively on top; Escape closes outer.
+  await root.locator("#open-a7-nested").click();
+  const outerDlg = page.locator("dialog#live-dialog-a7-nested[open]");
+  await expect(outerDlg).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(outerDlg).toBeHidden();
+
+  // Finding 6: programmatic HTMLFormElement.submit() on busy <form method="dialog"> keeps dialog open & scroll locked.
+  await root.locator("#open-busy-form-dialog").click();
+  const busyFormDlg = page.locator("dialog#live-dialog-busy-form[open]");
+  await expect(busyFormDlg).toBeVisible();
+  await busyFormDlg.locator("#live-method-dialog-programmatic-submit").click();
+  await expect(busyFormDlg).toBeVisible();
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).toBe("hidden");
+  expect(await page.evaluate(() => window.__isBusyFormOpen?.())).toBe(true);
+  await page.evaluate(() => window.__setBusyFormActive(false));
+  await busyFormDlg.locator("#live-method-dialog-programmatic-submit").click();
+  await expect(busyFormDlg).toBeHidden();
+  await expect.poll(() => page.evaluate(() => document.documentElement.style.overflow)).toBe("");
+
+  // Finding 7: stylesheet-only !important overflow is overridden on open and restored on close.
+  await page.evaluate(() => {
+    const s = document.createElement("style");
+    s.id = "a7-important-overflow-rule";
+    s.textContent = "html, body { overflow: auto !important; }";
+    document.head.appendChild(s);
+  });
+  expect(await page.evaluate(() => ({
+    html: getComputedStyle(document.documentElement).overflow,
+    body: getComputedStyle(document.body).overflow,
+  }))).toEqual({ html: "auto", body: "auto" });
+  await root.locator("#open-standard").click();
+  const stdDlg = page.locator("dialog#live-dialog-standard[open]");
+  await expect(stdDlg).toBeVisible();
+  expect(await page.evaluate(() => ({
+    html: getComputedStyle(document.documentElement).overflow,
+    body: getComputedStyle(document.body).overflow,
+  }))).toEqual({ html: "hidden", body: "hidden" });
+  await page.keyboard.press("Escape");
+  await expect(stdDlg).toBeHidden();
+  expect(await page.evaluate(() => ({
+    html: getComputedStyle(document.documentElement).overflow,
+    body: getComputedStyle(document.body).overflow,
+  }))).toEqual({ html: "auto", body: "auto" });
+  await page.evaluate(() => { document.getElementById("a7-important-overflow-rule")?.remove(); });
+
+  // Finding 8: unresolved aria-labelledby falls back to label='Settings', then binds when target renders asynchronously.
+  await root.locator("#open-a7-labelledby").click();
+  const lblDlg = page.locator("dialog#live-dialog-a7-labelledby[open]");
+  await expect(lblDlg).toBeVisible();
+  await expect(lblDlg).toHaveAttribute("aria-label", "Settings");
+  expect(await lblDlg.getAttribute("aria-labelledby")).toBeNull();
+  await page.evaluate(() => {
+    const h2 = document.createElement("h2");
+    h2.id = "live-a7-async-heading";
+    h2.textContent = "Async workspace settings";
+    document.body.appendChild(h2);
+  });
+  await expect(lblDlg).toHaveAttribute("aria-labelledby", "live-a7-async-heading");
+  expect(await lblDlg.getAttribute("aria-label")).toBeNull();
+  await page.evaluate(() => { document.getElementById("live-a7-async-heading")?.remove(); });
+  await expect(lblDlg).toHaveAttribute("aria-label", "Settings");
+  expect(await lblDlg.getAttribute("aria-labelledby")).toBeNull();
+  await page.keyboard.press("Escape");
+  await expect(lblDlg).toBeHidden();
+});
