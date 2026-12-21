@@ -1,6 +1,6 @@
 import { mount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
-import { createSSRApp, h, withDirectives } from "vue";
+import { createSSRApp, h, ref, withDirectives } from "vue";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -849,4 +849,71 @@ it("does not ship the four A25.3(b)/A32.4 not-comparable captures as permanent d
   const permDoc = readFileSync(path.resolve(pkgRoot, "../../exports/parity/permanent-differences.md"), "utf8");
   expect(paritySrc).not.toContain("a25-3b-markdown-w412-s2-not-comparable");
   expect(permDoc).not.toContain("a25-3b-markdown-w412-s2-not-comparable");
+});
+
+it("rebinds inline copy after replacing the prose element", async () => {
+  const wrapper = mount(J3Prose, { props: { markdown: "Use `go`" }, attachTo: document.body });
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  const original = navigator.clipboard;
+  Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
+  try {
+    await wrapper.setProps({ as: "section" });
+    const code = wrapper.get("code");
+    expect(code.attributes("role")).toBe("button");
+    expect(code.attributes("tabindex")).toBe("0");
+    await code.trigger("click");
+    expect(writeText).toHaveBeenCalledWith("go");
+  } finally {
+    wrapper.unmount();
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: original });
+  }
+});
+
+it("reconciles a chip when its adjacent copy control appears or disappears", async () => {
+  const show = ref(false);
+  const view = mount(() => h(J3Prose, null, () => h("p", [
+    h("code", "go"), show.value ? h(J3CopyButton, { value: "go" }) : null,
+  ])), { attachTo: document.body });
+  try {
+    for (const visible of [true, false]) {
+      show.value = visible;
+      await vi.waitFor(() => {
+        expect(view.get("code").attributes("role")).toBe(visible ? undefined : "button");
+        expect(view.get("code").attributes("tabindex")).toBe(visible ? undefined : "0");
+      });
+    }
+  } finally { view.unmount(); }
+});
+
+it("keeps new-tab names current and restores the author's labels", async () => {
+  const text = ref("Old guide");
+  const target = ref<string | undefined>("_blank");
+  const view = mount(() => h(J3Prose, null, () => [
+    h("span", { id: "guide-name" }, "Reference"),
+    ...[{}, { "aria-label": "Guide" }, { "aria-labelledby": "guide-name" }].map(attrs =>
+      h("a", { href: "/guide", target: target.value, ...attrs }, text.value)),
+  ]), { attachTo: document.body });
+  try {
+    const [plain, named, referenced] = view.findAll("a");
+    text.value = "New guide";
+    await vi.waitFor(() => expect(plain.attributes("aria-label")).toBe("New guide (opens in new tab)"));
+    expect(named.attributes("aria-label")).toBe("Guide (opens in new tab)");
+    const [source, suffix] = (referenced.attributes("aria-labelledby") ?? "").split(" ");
+    expect(source).toBe("guide-name");
+    expect(document.getElementById(suffix)?.textContent).toBe("(opens in new tab)");
+    target.value = undefined;
+    await vi.waitFor(() => expect(plain.attributes("aria-label")).toBeUndefined());
+    expect(named.attributes("aria-label")).toBe("Guide");
+    expect(referenced.attributes("aria-labelledby")).toBe("guide-name");
+  } finally { view.unmount(); }
+});
+
+it("paints the slotted external cue in forced colors and scales Markdown fence headers at fractional DPR", () => {
+  const rules = parseProseCss();
+  expect(rules.some(r => r.media === "(forced-colors: active)" && r.selector.includes('target="_blank"') &&
+    r.body.includes("↗") && r.body.includes("LinkText"))).toBe(true);
+  for (const dpr of [1.25, 1.5, 1.75]) {
+    expect(rules.some(r => r.media?.includes(dpr + "dppx") && r.selector.includes(".j3-prose-code") &&
+      r.selector.includes(".j3-code-bar::after") && r.body.includes("scaleY"))).toBe(true);
+  }
 });

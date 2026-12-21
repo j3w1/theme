@@ -2308,6 +2308,7 @@
     "j3-prose-callout",
     "j3-prose-callout-title",
     "j3-prose-code",
+    "j3-prose-code--fence",
     "j3-prose-glyph",
     "j3-prose-ink",
     "j3-prose-link",

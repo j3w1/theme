@@ -2,7 +2,7 @@
    values of v1.38's final cascade (measured in Chromium at 1440, DPR 1). The root holds
    the colour and size roles; the element rules run in a scope that stops at any other kit component, so a component
    placed in the default slot keeps its own look. D-061 keeps the exact v1.38 rem product for Compact (html:5808).
-   Fenced code blocks render through J3Code without restyling it. */
+   Only Markdown fences opt into the fractional title-line steps below. */
 @layer j3.components {
   .j3-prose {
     --_j3-prose-body: var(--color-v5-text);
@@ -64,12 +64,23 @@
      in the prose is never styled by it, neither its root margin nor its internals. A kit component root carries
      data-j3-cmp; J3Button and J3CopyButton carry none, so they are named by their classes. The prose's own Markdown
      tables (.j3-prose-table) and Markdown fenced code blocks (.j3-prose-code) join the 12 px prose flow rhythm; the
-     @scope below still stops at J3Code so J3Prose never restyles J3Code. The v-j3-selectable directive marks plain
+     @scope below still stops at J3Code to preserve slotted J3Code styles. The v-j3-selectable directive marks plain
      elements too, so its attribute never ends the prose. */
   .j3-prose > * + :not([data-j3-cmp], .j3-button, .j3-copy-button),
   .j3-prose > * + :is(.j3-prose-table, .j3-prose-code) { margin-block-start: var(--_j3-prose-flow); }
   .j3-prose > :first-child:not([data-j3-cmp], .j3-button, .j3-copy-button),
   .j3-prose > :first-child:is(.j3-prose-table, .j3-prose-code) { margin-block-start: 0; }
+
+  /* A29 applies to the Markdown renderer's fence bar, never an arbitrary slotted J3Code. */
+  @media (1.25dppx <= resolution < 2dppx) {
+    .j3-prose .j3-prose-code--fence > .j3-code-bar::after { transform: scaleY(calc(1 / 1.25)); transform-origin: center bottom; }
+  }
+  @media (1.5dppx <= resolution < 2dppx) {
+    .j3-prose .j3-prose-code--fence > .j3-code-bar::after { transform: scaleY(calc(1 / 1.5)); }
+  }
+  @media (1.75dppx <= resolution < 2dppx) {
+    .j3-prose .j3-prose-code--fence > .j3-code-bar::after { transform: scaleY(calc(1 / 1.75)); }
+  }
 
   @scope (.j3-prose) to (:is([data-j3-cmp], .j3-button, .j3-copy-button):not(.j3-prose-table)) {
     /* The scope ends at every component root but the prose's own scroll areas (ruling A23), so a slotted component's
@@ -266,6 +277,11 @@
       }
     }
     @media (forced-colors: active) {
+      :scope.j3-prose a[href]:is([class~="external"], :not([class]), [class="j3-selectable"])[target="_blank"]:not(:has(.j3-prose-out))::after {
+        content: "↗";
+        color: LinkText;
+        line-height: 1;
+      }
       :scope.j3-prose a[href]:is(.j3-prose-link, [class~="external"], :not([class]), [class="j3-selectable"]) { --_j3-prose-ink: LinkText; }
       :scope.j3-prose code:not(pre code)[data-copy-chip]:focus-visible { outline-color: Highlight; }
     }

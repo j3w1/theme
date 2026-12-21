@@ -65,7 +65,7 @@ export function renderMarkdown(list: readonly J3MarkdownBlock[], selectable?: J3
       case "rule":
         return h("hr");
       case "code":
-        return h(J3Code, { class: "j3-prose-code", lang: block.lang, text: block.text, label: block.lang, selectable });
+        return h(J3Code, { class: "j3-prose-code j3-prose-code--fence", lang: block.lang, text: block.text, label: block.lang, selectable });
       case "quote":
         return h("blockquote", renderMarkdown(block.children, selectable));
       case "callout":
