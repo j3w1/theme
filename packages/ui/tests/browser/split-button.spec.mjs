@@ -436,6 +436,32 @@ test("reduced motion suppresses chevron, divider and busy arc motion", verificat
   expect((await dividerOf(page.locator("#reduce-open > button.j3-split-button-trigger"))).transitionDuration).toBe("1e-05s");
 });
 
+test("a long label in a narrow container ellipsizes the main half and keeps the trigger inside", verification({
+  component: "j3splitbutton",
+  category: "reflow",
+  variants: ["primary", "outline", "danger"],
+  states: ["rest"],
+  note: "Chromium, a 290 px container and a label wider than it: the frame stays inside, the 26 px trigger keeps its size, and the main label ellipsizes. v1.38 as built pushes the trigger 25 px past the container (J3Button flex none).",
+}), async ({ page }) => {
+  await fixture(page);
+  for (const variant of ["primary", "outline", "danger"]) {
+    const root = page.locator(`#split-narrow-${variant}`);
+    const host = page.locator(`[data-narrow="${variant}"]`);
+    const main = root.locator("> button.j3-split-button-main");
+    const trigger = root.locator("> button.j3-split-button-trigger");
+    const label = main.locator("> .j3-button-label");
+    const hostBox = await host.boundingBox();
+    const rootBox = await root.boundingBox();
+    const triggerBox = await trigger.boundingBox();
+    expect(rootBox.x + rootBox.width).toBeLessThanOrEqual(hostBox.x + hostBox.width + 0.01);
+    expect(triggerBox.x + triggerBox.width).toBeLessThanOrEqual(rootBox.x + rootBox.width + 0.01);
+    expect(triggerBox.width).toBe(26);
+    await expect(label).toHaveCSS("text-overflow", "ellipsis");
+    const clipped = await label.evaluate(el => el.scrollWidth > el.clientWidth);
+    expect(clipped).toBe(true);
+  }
+});
+
 test("comfortable density keeps the 8x5 chevron unclipped inside the 26 px trigger", verification({
   component: "j3splitbutton",
   category: "appearance",
