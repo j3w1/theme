@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, h, onDeactivated, onMounted, ref, useSlots, useTemplateRef, warn, watch } from "vue";
+import { computed, h, onDeactivated, onMounted, provide, ref, useSlots, useTemplateRef, warn, watch } from "vue";
 import { useSelectable } from "../config";
+import { buttonGroupKey } from "../primitives/button-row";
 import { returnFocus } from "../primitives/interaction";
 import { usePopup } from "../primitives/popup";
 import J3Badge from "./J3Badge.vue";
@@ -14,6 +15,10 @@ const props = withDefaults(defineProps<J3PopoverProps>(), popoverDefaults);
 const emit = defineEmits<J3PopoverEvents>();
 defineSlots<J3PopoverSlots>();
 const selectable = useSelectable("content", () => props.selectable);
+// A popover in a J3ButtonGroup is not a joined-row member: its trigger's chevron stays directly inside
+// .j3-button-label, beside the label text, where the state selectors match, and buttons in its panel
+// are not grouped (#430 review a5).
+provide(buttonGroupKey, false);
 const trigger = useTemplateRef<HTMLElement>("trigger");
 const panel = useTemplateRef<HTMLElement>("panel");
 
