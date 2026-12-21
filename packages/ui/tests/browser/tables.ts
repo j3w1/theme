@@ -1,0 +1,228 @@
+import { createApp, h, ref } from "vue";
+import UI, {
+  J3DataTable,
+  J3FilterBar,
+  J3Provider,
+  J3Table,
+  type J3TableColumn,
+  type J3TableRow,
+  type J3TableSort,
+} from "../../src/index";
+
+document.getElementById("app")?.setAttribute("hidden", "");
+const target = document.body.appendChild(document.createElement("section"));
+target.id = "tables-harness";
+
+const staticColumns: J3TableColumn[] = [
+  { key: "id", label: "Component" },
+  { key: "family", label: "Family" },
+  { key: "priority", label: "Priority" },
+  { key: "states", label: "States", numeric: true },
+];
+
+const staticRows: J3TableRow[] = [
+  { id: "tabs", family: "navigation", priority: "R1", states: 7 },
+  { id: "menu", family: "navigation", priority: "R1", states: 8 },
+  { id: "table", family: "display", priority: "R1", states: 8 },
+  { id: "chart", family: "display", priority: "R2", states: 0 },
+];
+
+const zebraRows: J3TableRow[] = [
+  { id: "R14", city: "Arequipa", boxes: 18 },
+  { id: "R15", city: "Lima", boxes: 6 },
+  { id: "R16", city: "Cusco", boxes: 25 },
+  { id: "R17", city: "Piura", boxes: 12 },
+  { id: "R18", city: "Tacna", boxes: 4 },
+  { id: "R19", city: "Iquitos", boxes: 16 },
+];
+
+const dtColumns: J3TableColumn[] = [
+  { key: "id", label: "Order" },
+  { key: "label", label: "Contents" },
+  { key: "count", label: "Items", numeric: true },
+];
+
+const dtRows: J3TableRow[] = [
+  { id: "R14", label: "Red labels", count: 18 },
+  { id: "R15", label: "Packing slips", count: 8 },
+  { id: "R16", label: "Archived carton", count: 4, disabled: true },
+  { id: "R17", label: "Return labels", count: 6 },
+];
+
+const inlineColumns: J3TableColumn[] = [
+  { key: "id", label: "Component", filter: "text" },
+  { key: "group", label: "Group", filter: ["Navigation", "Data display", "Actions"] },
+  { key: "states", label: "States", numeric: true },
+];
+
+const inlineRows: J3TableRow[] = [
+  { id: "J3Tabs", group: "Navigation", states: 7 },
+  { id: "J3Table", group: "Data display", states: 5 },
+  { id: "J3DataTable", group: "Data display", states: 8 },
+  { id: "J3Button", group: "Actions", states: 6 },
+];
+
+const dtSelected = ref<Array<string | number>>(["R14"]);
+const dtSort = ref<J3TableSort | undefined>(undefined);
+const inlineFilters = ref<Record<string, string | number>>({ id: "", group: "" });
+const filterQuery = ref("red");
+const filterActive = ref<string | number | undefined>("Open");
+
+const wideStickyColumns: J3TableColumn[] = [
+  { key: "id", label: "Order" },
+  { key: "origin", label: "Origin warehouse" },
+  { key: "destination", label: "Destination warehouse" },
+  { key: "carrier", label: "Carrier service" },
+  { key: "notes", label: "Handling instructions" },
+  { key: "boxes", label: "Boxes", numeric: true },
+];
+
+const wideStickyRows: J3TableRow[] = [
+  { id: "R14", origin: "Arequipa Central Hub", destination: "Lima South Terminal", carrier: "Andes Express Freight", notes: "Keep dry and upright", boxes: 18 },
+  { id: "R15", origin: "Cusco Highland Depot", destination: "Piura Coastal Dock", carrier: "Pacific Cargo Line", notes: "Verify customs seal", boxes: 24 },
+];
+
+createApp(() =>
+  h(J3Provider, null, () =>
+    h("div", {
+      id: "tables-canvas",
+      style: "padding: 24px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; max-width: 760px",
+    }, [
+      h("div", { id: "table-static-host" }, [
+        h(J3Table, {
+          label: "Components",
+          columns: staticColumns,
+          rows: staticRows,
+          columnSet: staticRows,
+        }),
+      ]),
+      h("div", { id: "table-zebra-host" }, [
+        h(J3Table, {
+          label: "Weekly dispatches",
+          columns: [
+            { key: "id", label: "Order" },
+            { key: "city", label: "City" },
+            { key: "boxes", label: "Boxes", numeric: true },
+          ],
+          rows: zebraRows,
+          selected: ["R17"],
+          showNumbers: true,
+        }),
+      ]),
+      h("div", { id: "table-wide-sticky-host", style: "max-width: 280px" }, [
+        h(J3Table, {
+          label: "Wide scroll table",
+          columns: wideStickyColumns,
+          rows: wideStickyRows,
+        }),
+      ]),
+      h("div", { id: "table-wide-sticky-rtl-host", dir: "rtl", style: "max-width: 280px" }, [
+        h(J3Table, {
+          label: "Wide RTL scroll table",
+          columns: wideStickyColumns,
+          rows: wideStickyRows,
+        }),
+      ]),
+      h("div", { id: "table-money-host" }, [
+        h(J3Table, {
+          label: "Statement",
+          columns: [
+            { key: "title", label: "Entry" },
+            { key: "amount", label: "Amount (USD)", numeric: true },
+          ],
+          rows: [
+            { id: 1, title: "Fee", amount: 20, kind: "fee", direction: "out" },
+            { id: 2, title: "Payment", amount: 450, direction: "in" },
+            { id: 3, title: "Unavailable", amount: 420, disabled: true },
+          ],
+        }),
+      ]),
+      h("div", { id: "table-empty-host" }, [
+        h(J3Table, {
+          label: "Empty orders",
+          columns: [
+            { key: "label", label: "Order" },
+            { key: "count", label: "Qty", numeric: true },
+          ],
+          rows: [],
+          empty: "No rows to display.",
+        }),
+      ]),
+      h("div", { id: "table-skeleton-host" }, [
+        h(J3Table, {
+          label: "Loading orders",
+          columns: [
+            { key: "label", label: "Order" },
+            { key: "count", label: "Qty", numeric: true },
+          ],
+          loading: true,
+        }),
+      ]),
+      h("div", { id: "table-error-host" }, [
+        h(J3Table, {
+          label: "Failed orders",
+          columns: dtColumns,
+          error: "Orders unavailable.",
+        }),
+      ]),
+      h("div", { id: "table-stack-host" }, [
+        h(J3Table, {
+          label: "Stacked orders",
+          columns: dtColumns,
+          rows: dtRows.slice(0, 2),
+          stack: true,
+        }),
+      ]),
+      h("div", { id: "datatable-main-host" }, [
+        h(
+          J3DataTable,
+          {
+            label: "Orders",
+            columns: dtColumns,
+            rows: dtRows,
+            filterable: true,
+            selectRows: true,
+            selected: dtSelected.value,
+            sort: dtSort.value,
+            pageSize: 3,
+            "onUpdate:selected": (next: Array<string | number>) => { dtSelected.value = next; },
+            "onUpdate:sort": (next: J3TableSort) => { dtSort.value = next; },
+          },
+          {
+            actions: () =>
+              h("div", { id: "slotted-static-table-host" }, [
+                h(J3Table, {
+                  label: "Slotted static summary",
+                  columns: [
+                    { key: "id", label: "Code" },
+                    { key: "note", label: "Note" },
+                  ],
+                  rows: [{ id: "S1", note: "Static slot row" }],
+                }),
+              ]),
+          },
+        ),
+      ]),
+      h("div", { id: "datatable-inline-host" }, [
+        h(J3DataTable, {
+          label: "Component states",
+          columns: inlineColumns,
+          rows: inlineRows,
+          filterable: true,
+          filters: inlineFilters.value,
+          "onUpdate:filters": (next: Record<string, string | number>) => { inlineFilters.value = next; },
+        }),
+      ]),
+      h("div", { id: "filterbar-host" }, [
+        h(J3FilterBar, {
+          modelValue: filterQuery.value,
+          filters: ["All", "Open", "Failed"],
+          active: filterActive.value,
+          label: "Find a shipment",
+          "onUpdate:modelValue": (v: string) => { filterQuery.value = v; },
+          "onUpdate:active": (v: string | number | undefined) => { filterActive.value = v; },
+        }),
+      ]),
+    ]),
+  ),
+).use(UI).mount(target);
