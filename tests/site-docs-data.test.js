@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { readJson } from "../scripts/lib/fs.mjs";
+import { readJson, readText } from "../scripts/lib/fs.mjs";
 import { SITE_COMPONENT_SECTIONS } from "../scripts/lib/anchors.mjs";
 import {
   buildApiTableRows,
   buildBreadcrumbs,
+  buildComponentMetaDescription,
   buildPagerNeighbors,
   buildReadingOrder,
   buildSearchItems,
@@ -41,7 +42,7 @@ test("docs-data builds deterministic chrome and page models for every canonical 
     assert.ok(c.actions.markdownHref.endsWith(".md"));
     assert.match(c.actions.editHref, /^https:\/\/github\.com\/j3w1\/theme\/edit\/main\/docs\/.+\.md$/);
     if (route.kind === "component") {
-      assert.equal(c.actions.playgroundHref, `${detailed.siteBase}playground/?pick=${route.id}`);
+      assert.equal(c.actions.playgroundHref, `${detailed.siteBase}playground/?c=${route.id}`);
     } else {
       assert.equal(c.actions.playgroundHref, undefined);
     }
@@ -140,6 +141,7 @@ test("component page models load live example source, API rows, and all seven ca
     assert.equal(model.kind, "component");
     assert.equal(model.name, route.title);
     assert.ok(model.purpose.length > 0, `${route.id}: empty purpose`);
+    assert.ok(model.metaDescription.length < 155, `${route.id}: metaDescription >= 155 chars`);
     assert.ok(model.importSnippet.includes(route.title), `${route.id}: bad importSnippet`);
     assert.ok(model.example.source.length > 0, `${route.id}: missing packages/ui/examples/${route.title}.vue`);
     assert.ok(model.usage.summary.length > 0, `${route.id}: empty usage summary`);
@@ -153,6 +155,11 @@ test("component page models load live example source, API rows, and all seven ca
       `${route.id}: canonical section anchors mismatch`,
     );
   }
+
+  assert.equal(
+    buildComponentMetaDescription("Copy a value with one action.", "J3CopyButton"),
+    "Copy a value with one action. J3CopyButton for Vue 3.5 in @j3w1/ui.",
+  );
 
   const buttonContract = await readJson("exports/ui/contracts/j3button.json");
   const rows = buildApiTableRows(buttonContract);
@@ -182,4 +189,30 @@ test("A60 findLeakedComponentSelectors flags any .j3-* selector and allows pure 
   assert.equal(violations.length, 2);
   assert.match(violations[0].selector, /\.j3-button/);
   assert.match(violations[1].selector, /\.j3-prose/);
+});
+
+test("docs-chrome.css passes A60, zero literal colours, zero 81.25%, and resolves every var() in exports/tokens.css", async () => {
+  const [chromeCss, tokensCss] = await Promise.all([
+    readText("site/.vitepress/theme/docs-chrome.css"),
+    readText("exports/tokens.css"),
+  ]);
+
+  assert.deepEqual(
+    findLeakedComponentSelectors(chromeCss),
+    [],
+    "docs-chrome.css must never target any .j3-* component selector (A60)",
+  );
+  assert.doesNotMatch(
+    chromeCss,
+    /#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i,
+    "docs-chrome.css must not contain literal colour values",
+  );
+  assert.doesNotMatch(chromeCss, /81\.25%/, "docs-chrome.css must not set 81.25% root font-size (A16)");
+
+  const declaredVars = new Set([...tokensCss.matchAll(/(--[a-z0-9-]+)\s*:/gi)].map((m) => m[1]));
+  const referencedVars = [...new Set([...chromeCss.matchAll(/var\((--[a-z0-9-]+)/gi)].map((m) => m[1]))];
+  assert.ok(referencedVars.length > 0, "docs-chrome.css should reference v5 token custom properties");
+  for (const name of referencedVars) {
+    assert.ok(declaredVars.has(name), `docs-chrome.css references unknown token ${name}`);
+  }
 });

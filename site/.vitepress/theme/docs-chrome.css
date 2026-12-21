@@ -1,0 +1,435 @@
+/* Theme 5.0 docs chrome styles (D2-09).
+   Styles site chrome and page layout regions only; never targets any
+   @j3w1/ui component class, never uses literal colour values, and never
+   overrides :root font-size. */
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--color-v5-canvas);
+  color: var(--color-v5-text);
+  font-family: var(--v5-type-mono);
+}
+
+.docs-app {
+  display: grid;
+  grid-template-rows: 40px minmax(0, 1fr);
+  height: 100dvh;
+  min-height: 0;
+  background: var(--color-v5-canvas);
+}
+
+/* Top bar: single 40 px row matching the classic docs frame. */
+.docs-top {
+  display: flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 var(--v5-size-space-12);
+  gap: var(--v5-size-space-12);
+  background: var(--color-v5-canvas);
+  border-bottom: 1px solid var(--color-v5-line);
+  min-width: 0;
+}
+
+.docs-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--v5-size-space-4);
+  font-size: var(--v5-type-font-reading);
+  font-weight: 700;
+  color: var(--color-v5-heading);
+  text-decoration: none;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.docs-brand:focus-visible {
+  outline: 1px solid var(--color-v5-focus);
+  outline-offset: var(--v5-size-space-2);
+}
+
+.docs-brand-mark {
+  display: block;
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.docs-tabs {
+  display: flex;
+  align-items: stretch;
+  align-self: stretch;
+  gap: 0;
+  margin-left: var(--v5-size-space-8);
+  min-width: 0;
+}
+
+.docs-tabs a {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding: 0 var(--v5-size-space-10);
+  font-size: var(--v5-type-font-ui);
+  color: var(--color-v5-rose);
+  text-decoration: none;
+  white-space: nowrap;
+  position: relative;
+}
+
+.docs-tabs a::after {
+  content: "";
+  position: absolute;
+  left: var(--v5-size-space-10);
+  right: var(--v5-size-space-10);
+  bottom: -1px;
+  height: 2px;
+  background: var(--color-v5-active);
+  transform: scaleX(0);
+  transition: transform var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
+}
+
+.docs-tabs a:hover {
+  color: var(--color-v5-heading);
+}
+
+.docs-tabs a[aria-current="page"] {
+  color: var(--color-v5-heading);
+  font-weight: 600;
+}
+
+.docs-tabs a[aria-current="page"]::after {
+  transform: scaleX(1);
+}
+
+.docs-tabs a:focus-visible {
+  outline: 1px solid var(--color-v5-focus);
+  outline-offset: -1px;
+}
+
+.docs-top-end {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--v5-size-space-8);
+  min-width: 0;
+}
+
+.docs-stamp {
+  font-size: var(--v5-type-font-caption);
+  color: var(--color-v5-subtle);
+  white-space: nowrap;
+}
+
+.docs-github-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--v5-size-control-height);
+  height: var(--v5-size-control-height);
+  color: var(--color-v5-rose);
+  text-decoration: none;
+  flex: none;
+}
+
+.docs-github-link:hover {
+  color: var(--color-v5-heading);
+}
+
+.docs-github-link:focus-visible {
+  outline: 1px solid var(--color-v5-focus);
+  outline-offset: var(--v5-size-space-2);
+}
+
+.docs-settings-body {
+  display: grid;
+  gap: var(--v5-size-space-8);
+  padding: var(--v5-size-space-8);
+  min-width: 180px;
+}
+
+.docs-settings-body small {
+  color: var(--color-v5-rose);
+  font-size: var(--v5-type-font-caption);
+}
+
+.docs-side-foot {
+  display: flex;
+  align-items: center;
+  gap: var(--v5-size-space-6);
+  height: 28px;
+  padding: 0 var(--v5-size-space-12);
+  border-top: 1px solid var(--color-v5-line);
+  font-size: var(--v5-type-font-caption);
+  color: var(--color-v5-rose);
+}
+
+.docs-side-foot span {
+  color: var(--color-v5-subtle);
+}
+
+/* Main article container inside J3DocsLayout default slot. */
+.docs-main-wrap {
+  padding: var(--v5-size-space-20) 32px 48px;
+}
+
+.docs-main {
+  max-width: 760px;
+  margin: 0 auto;
+  min-width: 0;
+}
+
+.docs-main[data-wide="true"] {
+  max-width: 960px;
+}
+
+/* Page header region. */
+.docs-page-head {
+  margin: 0 0 var(--v5-size-space-16);
+}
+
+.docs-page-head h1 {
+  margin: var(--v5-size-space-6) 0 0;
+  font-size: var(--v5-type-font-h1);
+  line-height: var(--v5-type-leading-heading);
+  color: var(--color-v5-heading);
+  font-weight: 700;
+}
+
+.docs-lead {
+  font-size: var(--v5-type-font-lead);
+  line-height: var(--v5-type-leading-reading);
+  margin: var(--v5-size-space-4) 0 var(--v5-size-space-10);
+  color: var(--color-v5-rose);
+  max-width: 68ch;
+}
+
+.docs-contents-menu {
+  display: none;
+  margin-top: var(--v5-size-space-10);
+}
+
+/* Page body sections. */
+.docs-section {
+  margin: var(--v5-size-space-24) 0 0;
+  scroll-margin-top: var(--v5-size-space-12);
+}
+
+.docs-section > h2 {
+  scroll-margin-top: var(--v5-size-space-12);
+}
+
+.docs-phone-note {
+  margin-top: var(--v5-size-space-12);
+}
+
+.docs-phone-note strong {
+  display: block;
+  color: var(--color-v5-heading);
+  margin-bottom: var(--v5-size-space-4);
+}
+
+.docs-states-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--v5-size-space-8);
+  padding: 0;
+  margin: var(--v5-size-space-8) 0 0;
+  list-style: none;
+}
+
+.docs-state-item {
+  padding: var(--v5-size-space-2) var(--v5-size-space-8);
+  border: 1px solid var(--color-v5-line);
+  font-size: var(--v5-type-font-ui);
+  color: var(--color-v5-text);
+}
+
+.docs-key-row {
+  display: grid;
+  grid-template-columns: minmax(150px, 24%) minmax(0, 1fr);
+  gap: var(--v5-size-space-8);
+  align-items: baseline;
+  padding: var(--v5-size-space-4) 0;
+}
+
+.docs-key-caps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--v5-size-space-4);
+}
+
+.docs-related-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--v5-size-space-8);
+}
+
+.docs-related-guides {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--v5-size-space-12);
+  font-size: var(--v5-type-font-ui);
+  margin-top: var(--v5-size-space-8);
+}
+
+.docs-related-guides a,
+.docs-related-list a {
+  color: var(--color-v5-bright);
+  text-decoration: underline 1px var(--color-v5-control);
+  text-underline-offset: 3px;
+}
+
+.docs-related-guides a:hover,
+.docs-related-list a:hover {
+  color: var(--color-v5-heading);
+  text-decoration-color: var(--color-v5-active);
+}
+
+.docs-related-guides a:focus-visible,
+.docs-related-list a:focus-visible {
+  outline: 1px solid var(--color-v5-focus);
+  outline-offset: var(--v5-size-space-2);
+}
+
+/* Outline extra links. */
+.docs-rail-extra {
+  display: grid;
+  gap: 0;
+  margin-top: var(--v5-size-space-12);
+  padding-top: var(--v5-size-space-8);
+  border-top: 1px solid var(--color-v5-line);
+}
+
+.docs-rail-extra a {
+  display: flex;
+  align-items: center;
+  gap: var(--v5-size-space-6);
+  min-height: var(--v5-size-control-height);
+  font-size: var(--v5-type-font-ui);
+  color: var(--color-v5-rose);
+  text-decoration: none;
+}
+
+.docs-rail-extra a:hover {
+  color: var(--color-v5-heading);
+}
+
+.docs-rail-extra a:focus-visible {
+  outline: 1px solid var(--color-v5-focus);
+  outline-offset: -1px;
+}
+
+/* Footer with J3Pager and metadata strip. */
+.docs-footer {
+  display: block;
+  border-top: 1px solid var(--color-v5-line);
+  margin-top: 32px;
+  padding-top: var(--v5-size-space-12);
+}
+
+.docs-footer-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--v5-size-space-12);
+  margin-top: var(--v5-size-space-12);
+  font-size: var(--v5-type-font-caption);
+  color: var(--color-v5-subtle);
+}
+
+.docs-footer-top {
+  margin-left: auto;
+}
+
+/* 404 recovery panel. */
+.docs-not-found {
+  display: grid;
+  gap: var(--v5-size-space-12);
+  padding: var(--v5-size-space-16);
+  border: 1px solid var(--color-v5-line);
+  background: var(--color-v5-canvas);
+}
+
+.docs-not-found-copy {
+  margin: 0;
+  color: var(--color-v5-muted);
+}
+
+.docs-not-found-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--v5-size-space-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.docs-not-found-nav a {
+  color: var(--color-v5-bright);
+  text-decoration: underline 1px var(--color-v5-control);
+  text-underline-offset: 3px;
+}
+
+.docs-not-found-nav a:hover {
+  color: var(--color-v5-heading);
+  text-decoration-color: var(--color-v5-active);
+}
+
+.docs-mobile-nav {
+  padding: 0;
+}
+
+.docs-nav-toggle {
+  display: none;
+}
+
+/* Responsive folds for narrow desktops, tablets, and phones. */
+@media (max-width: 1279px) {
+  .docs-stamp {
+    display: none;
+  }
+}
+
+@media (max-width: 1199px) {
+  .docs-contents-menu {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 1023px) {
+  .docs-tabs a {
+    padding: 0 var(--v5-size-space-6);
+  }
+}
+
+@media (max-width: 840px) {
+  .docs-nav-toggle {
+    display: inline-flex;
+  }
+
+  .docs-tabs {
+    display: none;
+  }
+
+  .docs-main-wrap {
+    padding: var(--v5-size-space-16);
+  }
+}
+
+@media (max-width: 600px) {
+  .docs-top {
+    gap: var(--v5-size-space-8);
+    padding: 0 var(--v5-size-space-8);
+  }
+
+  .docs-brand {
+    overflow: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .docs-tabs a::after {
+    transition: none;
+  }
+}

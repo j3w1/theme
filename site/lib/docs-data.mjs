@@ -444,6 +444,14 @@ export function buildImportSnippet(componentName, importPath = "@j3w1/ui") {
  * Build the complete component page template model strictly from D2-07 page-text.json,
  * D1 exports/ui/contracts/<id>.json, and packages/ui/examples/<Name>.vue.
  */
+export function buildComponentMetaDescription(purpose, name) {
+  const base = String(purpose ?? "").trim();
+  const suffix = `${name} for Vue 3.5 in @j3w1/ui.`;
+  if (!base) return suffix;
+  const combined = `${base} ${suffix}`;
+  return combined.length < 155 ? combined : base;
+}
+
 export function buildComponentPageModel(route, { pageText, contract, exampleSource = "", shippedIds, siteBase }) {
   const text = getComponentPageText(pageText, route.id);
   const compContract = contract?.component ?? contract;
@@ -472,6 +480,8 @@ export function buildComponentPageModel(route, { pageText, contract, exampleSour
 
   const good = text.doAndDont.do.join(" ");
   const bad = text.doAndDont.dont.join(" ");
+  const a11yKeys = Array.isArray(text.a11y?.keys) ? text.a11y.keys.map(([k, d]) => [String(k), String(d)]) : [];
+  const a11yNotes = Array.isArray(text.a11y?.notes) ? text.a11y.notes.map(String) : [];
 
   return {
     kind: "component",
@@ -479,13 +489,14 @@ export function buildComponentPageModel(route, { pageText, contract, exampleSour
     name: route.title,
     title: route.title,
     purpose: text.purpose,
+    metaDescription: buildComponentMetaDescription(text.purpose, route.title),
     importPath,
     importSnippet: buildImportSnippet(route.title, importPath),
     example: {
       label: `${route.title}.vue`,
       source: String(exampleSource).trim(),
       tabs: splitExampleTabs(exampleSource),
-      playgroundHref: withSiteBase(siteBase, `/playground/?pick=${route.id}`),
+      playgroundHref: withSiteBase(siteBase, `/playground/?c=${route.id}`),
     },
     usage: {
       summary: text.usage,
@@ -499,7 +510,9 @@ export function buildComponentPageModel(route, { pageText, contract, exampleSour
     },
     states: [...text.states],
     accessibility: {
-      summary: String(compContract?.accessibility ?? ""),
+      keys: a11yKeys,
+      notes: a11yNotes,
+      fallback: "Interactive children keep their keyboard controls and focus indicators.",
     },
     api: {
       name: route.title,
@@ -599,7 +612,7 @@ export function buildPageChromeModel(route, detailed, readingOrder = buildReadin
       sourceHref: `${REPO_BLOB_BASE}${slug}.md`,
       playgroundHref:
         route.kind === "component"
-          ? withSiteBase(detailed.siteBase, `/playground/?pick=${route.id}`)
+          ? withSiteBase(detailed.siteBase, `/playground/?c=${route.id}`)
           : undefined,
     },
     versions: [
