@@ -44,8 +44,7 @@
       },
       "masked": {
         "type": "boolean",
-        "required": false,
-        "default": false
+        "required": false
       },
       "tint": {
         "type": "boolean",

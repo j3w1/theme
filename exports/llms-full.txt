@@ -5350,7 +5350,7 @@ Import from `@j3w1/ui`.
 | `size` | `"row" \| "list" \| "card" \| "hero"` | No | `"list"` |
 | `note` | `string` | No | — |
 | `code` | `boolean` | No | `false` |
-| `masked` | `boolean` | No | `false` |
+| `masked` | `boolean` | No | — |
 | `tint` | `boolean` | No | `false` |
 | `disabled` | `boolean` | No | `false` |
 | `signed` | `boolean` | No | `false` |

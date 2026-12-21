@@ -4850,8 +4850,7 @@
         },
         "masked": {
           "required": false,
-          "type": "boolean",
-          "default": false
+          "type": "boolean"
         },
         "tint": {
           "required": false,

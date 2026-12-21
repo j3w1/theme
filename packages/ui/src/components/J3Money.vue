@@ -3,7 +3,7 @@ import { computed, inject, onBeforeUnmount, onMounted, ref, watch, type Ref, typ
 import { useJ3Config, useSelectable } from "../config";
 import { moneyDefaults, type J3MoneyProps, type J3MoneySize } from "../metadata/money";
 import {
-  changePill, FLASH_HOLD_MS, formatMoneyParts, J3_PRIVACY_KEY, miniSparkline, movement, syncPrivacyFromStorage,
+  changePill, FLASH_HOLD_MS, formatMoneyParts, J3_PRIVACY_KEY, miniSparkline, movement,
   usePrivacyMode,
 } from "../primitives/money";
 
@@ -17,7 +17,6 @@ const injectedPrivacy = inject<Ref<boolean> | null>(J3_PRIVACY_KEY, null) ?? inj
 const { masked: sessionPrivacy } = usePrivacyMode();
 const hydrated = ref(false);
 onMounted(() => {
-  syncPrivacyFromStorage();
   hydrated.value = true;
 });
 
@@ -28,9 +27,12 @@ const numericAmount = computed(() => (isFiniteAmount.value ? props.amount! : 0))
 const currencyCode = computed(() => String(props.currency || "USD").toUpperCase());
 const locale = computed(() => props.locale || config.value.locale || "en");
 
-const isMasked = computed(() =>
-  Boolean(props.masked || (injectedPrivacy ? injectedPrivacy.value : (hydrated.value ? sessionPrivacy.value : false))),
-);
+const isMasked = computed(() => {
+  if (props.masked === true) return true;
+  if (injectedPrivacy !== null) return Boolean(injectedPrivacy.value);
+  if (props.masked === false) return false;
+  return Boolean(sessionPrivacy.value);
+});
 const resolvedMovement = computed(() => movement(numericAmount.value, props.kind));
 const parts = computed(() => formatMoneyParts(numericAmount.value, currencyCode.value, locale.value, resolvedMovement.value));
 

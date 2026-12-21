@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readUiStyles } from "./helpers/styles";
 import { mount } from "@vue/test-utils";
@@ -10,6 +11,8 @@ import {
   changeArrow, changePill, finIcon, formatMoneyParts, J3_PRIVACY_KEY, miniSparkline, moneyFill, movement, numberText,
   resetPrivacyMode, solSymbol, syncPrivacyFromStorage, usePrivacyMode,
 } from "../src/primitives/money";
+
+const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 
 beforeEach(() => {
@@ -207,11 +210,23 @@ it("J3Money honours masked prop, injected J3_PRIVACY_KEY ref, and usePrivacyMode
   expect(sessionStorage.getItem("j3-privacy")).toBe("1");
   expect(document.documentElement.dataset.j3Privacy).toBe("1");
 
-  // Explicit :masked="false" defers to active session privacy when no J3_PRIVACY_KEY is injected.
+  // Explicit :masked="false" stays unmasked and never falls through to active session privacy when no J3_PRIVACY_KEY is injected.
   const explicitFalseSession = mount(J3Money, { props: { amount: 500, masked: false } });
   await nextTick();
+  expect(explicitFalseSession.attributes("data-money")).toBe("in");
+  expect(explicitFalseSession.find(".j3-money-sr").text()).toBe("plus 500.00 US dollars");
+  expect(explicitFalseSession.classes()).not.toContain("j3-money--masked");
+
+  // Dynamically toggling :masked between false and undefined reacts cleanly with active session privacy.
+  await explicitFalseSession.setProps({ masked: undefined });
   expect(explicitFalseSession.attributes("data-money")).toBe("neutral");
   expect(explicitFalseSession.find(".j3-money-sr").text()).toBe("masked amount");
+  expect(explicitFalseSession.classes()).toContain("j3-money--masked");
+  await explicitFalseSession.setProps({ masked: false });
+  expect(explicitFalseSession.attributes("data-money")).toBe("in");
+  expect(explicitFalseSession.find(".j3-money-sr").text()).toBe("plus 500.00 US dollars");
+  expect(explicitFalseSession.classes()).not.toContain("j3-money--masked");
+  explicitFalseSession.unmount();
 
   // Scoped J3_PRIVACY_KEY=ref(false) overrides active session privacy and stays unmasked.
   const injected = ref(false);
@@ -676,6 +691,7 @@ it("C3-04b (#312): standalone usePrivacyMode reads storage, toggles 1 -> 0 -> 1,
   sessionStorage.setItem("j3-privacy", "1");
   const mode = usePrivacyMode();
   expect(mode.masked.value).toBe(true);
+  expect(document.documentElement.dataset.j3Privacy).toBe("1");
   mode.toggle();
   expect(mode.masked.value).toBe(false);
   expect(sessionStorage.getItem("j3-privacy")).toBe("0");
@@ -684,6 +700,119 @@ it("C3-04b (#312): standalone usePrivacyMode reads storage, toggles 1 -> 0 -> 1,
   expect(mode.masked.value).toBe(true);
   expect(sessionStorage.getItem("j3-privacy")).toBe("1");
   expect(document.documentElement.dataset.j3Privacy).toBe("1");
+});
+
+it("C3-04b (#312): warm-ref SSR toggle-only route hydrates with zero mismatch and SSR server calls stay isolated", async () => {
+  const PrivacyToggle = defineComponent({
+    setup() {
+      const privacy = usePrivacyMode();
+      return () => h("button", {
+        type: "button",
+        "aria-pressed": String(privacy.masked.value),
+        onClick: privacy.toggle,
+      }, privacy.masked.value ? "Privacy on" : "Privacy off");
+    },
+  });
+
+  // Warm the shared client ref before SSR render and hydration.
+  sessionStorage.setItem("j3-privacy", "1");
+  const warmed = usePrivacyMode();
+  expect(warmed.masked.value).toBe(true);
+  expect(document.documentElement.dataset.j3Privacy).toBe("1");
+
+  const warmSsr = await renderToString(createSSRApp(PrivacyToggle));
+  expect(warmSsr).toContain('aria-pressed="false"');
+  expect(warmSsr).toContain("Privacy off");
+
+  const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+  const errSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+  const host = document.createElement("div");
+  document.body.appendChild(host);
+  host.innerHTML = warmSsr;
+  const app = createSSRApp(PrivacyToggle);
+  app.mount(host);
+  await nextTick();
+
+  const mismatches = [...warnSpy.mock.calls, ...errSpy.mock.calls]
+    .map(args => args.join(" "))
+    .filter(text => /hydrat|mismatch/i.test(text));
+  expect(mismatches).toEqual([]);
+  const btn = host.querySelector("button")!;
+  expect(btn.getAttribute("aria-pressed")).toBe("true");
+  expect(btn.textContent).toBe("Privacy on");
+  app.unmount();
+  host.remove();
+  warnSpy.mockRestore();
+  errSpy.mockRestore();
+
+  // SSR isolation: when window is undefined, usePrivacyMode uses a per-call local ref and never leaks across calls or mutates client state.
+  sessionStorage.clear();
+  resetPrivacyMode();
+  vi.stubGlobal("window", undefined);
+  try {
+    const first = usePrivacyMode();
+    expect(first.masked.value).toBe(false);
+    first.set(true);
+    expect(first.masked.value).toBe(true);
+
+    const second = usePrivacyMode();
+    expect(second.masked.value).toBe(false);
+    second.toggle();
+    expect(second.masked.value).toBe(true);
+
+    const third = usePrivacyMode();
+    expect(third.masked.value).toBe(false);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+  expect(usePrivacyMode().masked.value).toBe(false);
+  expect(document.documentElement.dataset.j3Privacy).toBeUndefined();
+});
+
+it("C3-04b (#312): usePrivacyMode resynchronizes after external sessionStorage.clear() and keeps fallback state only when setItem throws", async () => {
+  const mode = usePrivacyMode();
+  mode.set(true);
+  expect(mode.masked.value).toBe(true);
+  expect(sessionStorage.getItem("j3-privacy")).toBe("1");
+  expect(document.documentElement.dataset.j3Privacy).toBe("1");
+
+  // External clear after successful set(true) resyncs on subsequent standalone call.
+  sessionStorage.clear();
+  const resynced = usePrivacyMode();
+  expect(resynced.masked.value).toBe(false);
+  expect(mode.masked.value).toBe(false);
+  expect(document.documentElement.dataset.j3Privacy).toBeUndefined();
+
+  // External clear after successful set(true) also resyncs when a component mounts.
+  mode.set(true);
+  expect(document.documentElement.dataset.j3Privacy).toBe("1");
+  sessionStorage.clear();
+  const money = mount(J3Money, { props: { amount: 500 } });
+  await nextTick();
+  expect(mode.masked.value).toBe(false);
+  expect(document.documentElement.dataset.j3Privacy).toBeUndefined();
+  expect(money.attributes("data-money")).toBe("in");
+  money.unmount();
+
+  // When setItem throws SecurityError (while getItem still returns null), in-memory fallback survives subsequent calls.
+  sessionStorage.clear();
+  resetPrivacyMode();
+  const writeDenied = vi.spyOn(window, "sessionStorage", "get").mockReturnValue({
+    getItem: () => null,
+    setItem: () => { throw new DOMException("Storage write denied", "SecurityError"); },
+  } as unknown as Storage);
+  try {
+    const fallbackMode = usePrivacyMode();
+    expect(() => fallbackMode.set(true)).not.toThrow();
+    expect(fallbackMode.masked.value).toBe(true);
+    expect(document.documentElement.dataset.j3Privacy).toBe("1");
+
+    const again = usePrivacyMode();
+    expect(again.masked.value).toBe(true);
+    expect(document.documentElement.dataset.j3Privacy).toBe("1");
+  } finally {
+    writeDenied.mockRestore();
+  }
 });
 
 it("C3-04b (#312): SSR toggle-only route calling usePrivacyMode hydrates with zero mismatch and adopts saved sessionStorage on mount", async () => {
@@ -732,8 +861,8 @@ it("C3-04b (#312): SSR toggle-only route calling usePrivacyMode hydrates with ze
 });
 
 it("C3-04b (#312): pre-hydration CSS guard lives in j3money.css (not index.css), hydrates session privacy cleanly, and releases scoped J3_PRIVACY_KEY=ref(false)", async () => {
-  const moneyCss = readFileSync(fileURLToPath(new URL("../src/styles/components/j3money.css", import.meta.url)), "utf8");
-  const indexCss = readFileSync(fileURLToPath(new URL("../src/styles/index.css", import.meta.url)), "utf8");
+  const moneyCss = readFileSync(path.join(pkgRoot, "src/styles/components/j3money.css"), "utf8");
+  const indexCss = readFileSync(path.join(pkgRoot, "src/styles/index.css"), "utf8");
   expect(moneyCss).toContain('[data-j3-privacy="1"] .j3-money:not(.j3-money--masked):not([data-j3-hydrated="1"]) > .j3-money-val > .j3-money-num { visibility: hidden; }');
   expect(moneyCss).toContain('[data-j3-privacy="1"] .j3-money:not(.j3-money--masked):not([data-j3-hydrated="1"]) > .j3-money-val > .j3-money-sr,');
   expect(moneyCss).toContain('[data-j3-privacy="1"] .j3-money-hero:not([data-j3-hydrated="1"]) > .j3-money-hero-meta > .j3-change-pill { display: none; }');
@@ -783,17 +912,26 @@ it("C3-04b (#312): pre-hydration CSS guard lives in j3money.css (not index.css),
   });
   const ssrScoped = await renderToString(createSSRApp(ScopedUnmasked).use(UI));
   expect(ssrScoped).not.toContain("data-j3-hydrated");
-  const w = mount(ScopedUnmasked);
+  const scopedWarnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+  const scopedErrSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+  const scopedHost = document.body.appendChild(document.createElement("div"));
+  scopedHost.innerHTML = ssrScoped;
+  const scopedApp = createSSRApp(ScopedUnmasked).use(UI);
+  scopedApp.mount(scopedHost);
   await nextTick();
-  const moneyEls = w.findAll(".j3-money");
+  expect([...scopedWarnSpy.mock.calls, ...scopedErrSpy.mock.calls].map(String).filter(t => /hydrat|mismatch/i.test(t))).toEqual([]);
+  const moneyEls = scopedHost.querySelectorAll(".j3-money");
   expect(moneyEls).toHaveLength(2);
-  expect(moneyEls[0]!.attributes("data-j3-hydrated")).toBe("1");
-  expect(moneyEls[0]!.classes()).not.toContain("j3-money--masked");
-  expect(w.find(".j3-money-hero").attributes("data-j3-hydrated")).toBe("1");
-  expect(moneyEls[1]!.attributes("data-j3-hydrated")).toBe("1");
-  expect(moneyEls[1]!.classes()).not.toContain("j3-money--masked");
-  expect(w.find(".j3-change-pill").exists()).toBe(true);
-  w.unmount();
+  expect(moneyEls[0]!.getAttribute("data-j3-hydrated")).toBe("1");
+  expect(moneyEls[0]!.classList.contains("j3-money--masked")).toBe(false);
+  expect(scopedHost.querySelector(".j3-money-hero")?.getAttribute("data-j3-hydrated")).toBe("1");
+  expect(moneyEls[1]!.getAttribute("data-j3-hydrated")).toBe("1");
+  expect(moneyEls[1]!.classList.contains("j3-money--masked")).toBe(false);
+  expect(scopedHost.querySelector(".j3-change-pill")).not.toBeNull();
+  scopedApp.unmount();
+  scopedHost.remove();
+  scopedWarnSpy.mockRestore();
+  scopedErrSpy.mockRestore();
 });
 
 it("C3-04b (#312): usePrivacyMode and J3Money tolerate SecurityError from restricted sessionStorage", async () => {

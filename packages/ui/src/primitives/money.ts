@@ -1,4 +1,4 @@
-import { getCurrentInstance, h, onMounted, ref, type InjectionKey, type Ref, type VNode } from "vue";
+import { computed, getCurrentInstance, h, onMounted, ref, type InjectionKey, type Ref, type VNode } from "vue";
 import J3Status from "../components/J3Status.vue";
 import type { J3MoneyChange, J3MoneyChangeDirection } from "../metadata/money";
 
@@ -310,22 +310,28 @@ export const J3_PRIVACY_KEY: InjectionKey<Ref<boolean>> = Symbol("j3-privacy");
 
 const PRIVACY_STORAGE_KEY = "j3-privacy";
 
-function readStoredPrivacy(): boolean {
-  if (typeof window === "undefined") return false;
+function readStoredPrivacy(): { ok: true; raw: string | null } | { ok: false } {
+  if (typeof window === "undefined") return { ok: false };
   try {
-    return window.sessionStorage?.getItem(PRIVACY_STORAGE_KEY) === "1";
+    const storage = window.sessionStorage;
+    if (!storage) return { ok: false };
+    return { ok: true, raw: storage.getItem(PRIVACY_STORAGE_KEY) };
   } catch {
     // Ignore storage access errors in restricted frames or disabled storage.
+    return { ok: false };
   }
-  return false;
 }
 
-function writeStoredPrivacy(masked: boolean): void {
-  if (typeof window === "undefined") return;
+function writeStoredPrivacy(masked: boolean): boolean {
+  if (typeof window === "undefined") return false;
   try {
-    window.sessionStorage?.setItem(PRIVACY_STORAGE_KEY, masked ? "1" : "0");
+    const storage = window.sessionStorage;
+    if (!storage) return false;
+    storage.setItem(PRIVACY_STORAGE_KEY, masked ? "1" : "0");
+    return true;
   } catch {
     // Ignore storage access errors in restricted frames or disabled storage.
+    return false;
   }
 }
 
@@ -337,47 +343,82 @@ function applyPrivacyDocumentAttr(masked: boolean): void {
 
 // Allocate lazily so importing unrelated components from @j3w1/ui never retains Vue ref state.
 let sessionPrivacyRef: Ref<boolean> | null = null;
-let privacyExplicit = false;
+let storageWriteFallback = false;
 
 function getSessionPrivacy(): Ref<boolean> {
   return (sessionPrivacyRef ??= ref(false));
 }
 
 export function syncPrivacyFromStorage(): void {
-  if (privacyExplicit) return;
-  const stored = readStoredPrivacy();
-  getSessionPrivacy().value = stored;
+  if (typeof window === "undefined") return;
+  const sessionPrivacy = getSessionPrivacy();
+  const read = readStoredPrivacy();
+  if (!read.ok) {
+    applyPrivacyDocumentAttr(sessionPrivacy.value);
+    return;
+  }
+  if (storageWriteFallback && read.raw !== "1" && read.raw !== "0") {
+    applyPrivacyDocumentAttr(sessionPrivacy.value);
+    return;
+  }
+  storageWriteFallback = false;
+  const stored = read.raw === "1";
+  sessionPrivacy.value = stored;
   applyPrivacyDocumentAttr(stored);
 }
 
 export function resetPrivacyMode(): void {
-  privacyExplicit = false;
+  storageWriteFallback = false;
   if (sessionPrivacyRef) sessionPrivacyRef.value = false;
   applyPrivacyDocumentAttr(false);
 }
 
 export interface J3PrivacyMode {
-  readonly masked: Ref<boolean>;
+  readonly masked: Readonly<Ref<boolean>>;
   readonly toggle: () => void;
   readonly set: (value: boolean) => void;
 }
 
 export function usePrivacyMode(): J3PrivacyMode {
-  const sessionPrivacy = getSessionPrivacy();
-  if (getCurrentInstance()) {
-    onMounted(() => {
-      syncPrivacyFromStorage();
-    });
-  } else if (!privacyExplicit) {
-    sessionPrivacy.value = readStoredPrivacy();
+  if (typeof window === "undefined") {
+    const local = ref(false);
+    const set = (value: boolean): void => {
+      local.value = Boolean(value);
+    };
+    return {
+      masked: local,
+      toggle: () => set(!local.value),
+      set,
+    };
   }
+
+  const sessionPrivacy = getSessionPrivacy();
   function set(value: boolean): void {
-    privacyExplicit = true;
     const next = Boolean(value);
     sessionPrivacy.value = next;
     applyPrivacyDocumentAttr(next);
-    writeStoredPrivacy(next);
+    storageWriteFallback = !writeStoredPrivacy(next);
   }
+
+  if (getCurrentInstance()) {
+    const mounted = ref(false);
+    onMounted(() => {
+      syncPrivacyFromStorage();
+      mounted.value = true;
+    });
+    const masked = computed(() => (mounted.value ? sessionPrivacy.value : false));
+    const setMounted = (value: boolean): void => {
+      set(value);
+      mounted.value = true;
+    };
+    return {
+      masked,
+      toggle: () => setMounted(!masked.value),
+      set: setMounted,
+    };
+  }
+
+  syncPrivacyFromStorage();
   return {
     masked: sessionPrivacy,
     toggle: () => set(!sessionPrivacy.value),
