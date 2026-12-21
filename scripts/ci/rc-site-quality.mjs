@@ -1,36 +1,41 @@
 #!/usr/bin/env node
 // Theme 5.0 RC site quality runner (#368, ADDENDA A61.2-3).
-// Opens each canonical site route ONCE per viewport on one shared local server and
-// one Chromium instance for BOTH:
+// Opens each canonical site route ONCE per viewport on an isolated candidate server
+// (separate loopback origin from the private v1.38 reference server, with off-origin
+// requests blocked in both browser contexts) for BOTH:
 //   1. Adapted A61.2 core mockup suite (15 checks with real DOM/style assertions).
 //   2. P5 page compare against docs-site-v1.38.html #<v138Hash> (reusing
-//      captureFullScrollablePng, diffImages, and judgePageCaptures directly).
+//      captureFullScrollablePng, diffImages, buildMappedPageCapture, and judgePageCaptures).
 // Runs serial per route group with per-operation deadlines (--max-minutes) and
-// stages verified JSON reports + paired PNGs into a fresh out-of-repo uploadDir.
+// writes partial/failed reports plus verified out-of-repo staged artifacts even on error.
 
 import { createHash } from "node:crypto";
-import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
 import http from "node:http";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { PNG } from "pngjs";
 import { buildPageMap } from "../../site/lib/page-map.mjs";
 import { judgePageCaptures, stitchVerticalPngs, withDeadline } from "../../site/lib/page-check.mjs";
-import { captureFullScrollablePng, diffImages } from "../tooling/page-check.mjs";
+import { captureFullScrollablePng, diffImages, measurePageLandmarks } from "../tooling/page-check.mjs";
 import {
   assertNoSymlinks,
   assertSafeDirs,
+  buildMappedPageCapture,
   checksForRoute,
   CORE_SUITE_CHECKS,
   DROPPED_MOCKUP_ONLY,
-  loadAllowancesForRoute,
+  loadApprovedTokenHexes,
+  loadRouteAllowanceIndex,
   parseRcQualityArgs,
   partitionRouteGroups,
+  readRegularNoFollow,
   REFERENCE_SHA256,
   REPO_ROOT,
   selectPlannedGroups,
   stageRcQualityArtifacts,
   summarizeRcQuality,
+  writeExclusiveNoFollow,
 } from "./rc-site-quality-lib.mjs";
 
 const MIME_TYPES = {
@@ -49,75 +54,114 @@ const MIME_TYPES = {
 const V138_ROUTE_PATH = "/__parity/v138/index.html";
 const CLEANUP_TIMEOUT_MS = 5_000;
 
-function loadApprovedPaletteHexes() {
-  const palettePath = path.join(REPO_ROOT, "tokens/palette.json");
-  const raw = JSON.parse(readFileSync(palettePath, "utf8"));
-  const hexes = new Set(["#000000", "#ffffff"]);
-  const walk = (node) => {
-    if (!node || typeof node !== "object") return;
-    if (typeof node.$value === "string" && /^#[0-9a-f]{6}$/i.test(node.$value)) {
-      hexes.add(node.$value.toLowerCase());
-    }
-    for (const val of Object.values(node)) walk(val);
-  };
-  walk(raw);
-  return [...hexes];
+function listenLoopback(server, remaining) {
+  return withDeadline(
+    new Promise((resolve, reject) => {
+      server.once("error", reject);
+      server.listen(0, "127.0.0.1", () => {
+        server.off("error", reject);
+        const { port } = server.address();
+        resolve(`http://127.0.0.1:${port}`);
+      });
+    }),
+    remaining(),
+    "http.listen",
+  );
 }
 
-function startUnifiedServer(distDir, v138Path) {
+function serveFontFile(reqPath, fontsRoot, res) {
+  const relFont = reqPath.replace(/^\/__parity\/(?:v138\/dist\/theme-5\.0\.0-v1\.38\/)?fonts\//, "");
+  const candidate = path.resolve(fontsRoot, relFont);
+  const relative = path.relative(fontsRoot, candidate);
+  if (relative.startsWith("..") || path.isAbsolute(relative) || !existsSync(candidate)) {
+    res.writeHead(404);
+    res.end("Not found");
+    return;
+  }
+  const ext = path.extname(candidate).toLowerCase();
+  res.writeHead(200, { "content-type": MIME_TYPES[ext] || "application/octet-stream" });
+  res.end(readFileSync(candidate));
+}
+
+async function startCandidateServer(distDir, remaining) {
   const distRoot = path.resolve(distDir);
   const fontsRoot = path.join(REPO_ROOT, "fonts");
-  const v138Bytes = readFileSync(v138Path);
-
   const server = http.createServer((req, res) => {
-    const reqPath = decodeURIComponent((req.url || "/").split("?")[0]);
-    if (reqPath === V138_ROUTE_PATH) {
-      res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
-      res.end(v138Bytes);
-      return;
-    }
-    if (reqPath.startsWith("/__parity/fonts/") || reqPath.startsWith("/__parity/v138/dist/theme-5.0.0-v1.38/fonts/")) {
-      const relFont = reqPath.replace(/^\/__parity\/(?:v138\/dist\/theme-5\.0\.0-v1\.38\/)?fonts\//, "");
-      const candidate = path.resolve(fontsRoot, relFont);
-      const relative = path.relative(fontsRoot, candidate);
-      if (relative.startsWith("..") || path.isAbsolute(relative) || !existsSync(candidate)) {
+    try {
+      const reqPath = decodeURIComponent((req.url || "/").split("?")[0]);
+      if (reqPath.startsWith("/__parity/fonts/")) {
+        serveFontFile(reqPath, fontsRoot, res);
+        return;
+      }
+      const stripped = reqPath.replace(/^\/theme(?=\/|$)/, "") || "/";
+      let rel = stripped.replace(/^\/+/, "");
+      if (!rel || rel.endsWith("/")) rel = `${rel}index.html`;
+      const candidate = path.resolve(distRoot, rel);
+      const relative = path.relative(distRoot, candidate);
+      if (relative.startsWith("..") || path.isAbsolute(relative)) {
+        res.writeHead(403);
+        res.end("Forbidden");
+        return;
+      }
+      const filePath = existsSync(candidate) ? candidate : path.resolve(distRoot, rel, "index.html");
+      if (!existsSync(filePath)) {
         res.writeHead(404);
         res.end("Not found");
         return;
       }
-      const ext = path.extname(candidate).toLowerCase();
+      const ext = path.extname(filePath).toLowerCase();
       res.writeHead(200, { "content-type": MIME_TYPES[ext] || "application/octet-stream" });
-      res.end(readFileSync(candidate));
-      return;
+      res.end(readFileSync(filePath));
+    } catch {
+      res.writeHead(400);
+      res.end("Bad request");
     }
+  });
+  const baseUrl = await listenLoopback(server, remaining);
+  return { server, baseUrl };
+}
 
-    const stripped = reqPath.replace(/^\/theme(?=\/|$)/, "") || "/";
-    let rel = stripped.replace(/^\/+/, "");
-    if (!rel || rel.endsWith("/")) rel = `${rel}index.html`;
-    const candidate = path.resolve(distRoot, rel);
-    const relative = path.relative(distRoot, candidate);
-    if (relative.startsWith("..") || path.isAbsolute(relative)) {
-      res.writeHead(403);
-      res.end("Forbidden");
-      return;
-    }
-    const filePath = existsSync(candidate) ? candidate : path.resolve(distRoot, rel, "index.html");
-    if (!existsSync(filePath)) {
+async function startReferenceServer(v138Bytes, remaining) {
+  const fontsRoot = path.join(REPO_ROOT, "fonts");
+  const server = http.createServer((req, res) => {
+    try {
+      const reqPath = decodeURIComponent((req.url || "/").split("?")[0]);
+      if (reqPath === V138_ROUTE_PATH) {
+        res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+        res.end(v138Bytes);
+        return;
+      }
+      if (reqPath.startsWith("/__parity/v138/dist/theme-5.0.0-v1.38/fonts/") || reqPath.startsWith("/__parity/fonts/")) {
+        serveFontFile(reqPath, fontsRoot, res);
+        return;
+      }
       res.writeHead(404);
       res.end("Not found");
-      return;
+    } catch {
+      res.writeHead(400);
+      res.end("Bad request");
     }
-    const ext = path.extname(filePath).toLowerCase();
-    res.writeHead(200, { "content-type": MIME_TYPES[ext] || "application/octet-stream" });
-    res.end(readFileSync(filePath));
   });
+  const baseUrl = await listenLoopback(server, remaining);
+  return { server, baseUrl };
+}
 
-  return new Promise((resolve) => {
-    server.listen(0, "127.0.0.1", () => {
-      const { port } = server.address();
-      resolve({ server, baseUrl: `http://127.0.0.1:${port}` });
-    });
-  });
+async function restrictContextOrigin(ctx, allowedOrigin, remaining) {
+  await withDeadline(
+    ctx.route("**/*", (route) => {
+      const url = new URL(route.request().url());
+      return url.origin === allowedOrigin
+        ? route.continue()
+        : route.abort("blockedbyclient");
+    }),
+    remaining(),
+    "ctx.route(origin-lock)",
+  );
+  await withDeadline(
+    ctx.routeWebSocket("**/*", (socket) => socket.close()),
+    remaining(),
+    "ctx.routeWebSocket",
+  );
 }
 
 // Run all applicable A61.2 core-suite assertions on the ALREADY-LOADED site page.
@@ -131,12 +175,15 @@ async function runCoreSuiteProbes(page, route, applicableChecks, { themeVersion,
       const paletteSet = new Set(approvedHexes);
 
       const parseRgb = (cssColor) => {
-        const m = String(cssColor || "").match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
-        if (!m || m[4] === "0") return null;
+        const s = String(cssColor || "").trim();
+        if (!s || s === "transparent" || s === "none") return null;
+        const m = s.match(/^rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)$/);
+        if (!m) return { unparsed: s };
+        if (m[4] === "0") return null;
         return { r: Number(m[1]), g: Number(m[2]), b: Number(m[3]) };
       };
       const toHex = ({ r, g, b }) => `#${[r, g, b].map((n) => n.toString(16).padStart(2, "0")).join("")}`;
-      const isLight = (rgb) => Boolean(rgb && rgb.r >= 220 && rgb.g >= 210 && rgb.b >= 210);
+      const isLight = (rgb) => Boolean(rgb && !rgb.unparsed && rgb.r >= 220 && rgb.g >= 210 && rgb.b >= 210);
       const rgbToHue = ({ r, g, b }) => {
         const rn = r / 255; const gn = g / 255; const bn = b / 255;
         const max = Math.max(rn, gn, bn); const min = Math.min(rn, gn, bn);
@@ -176,8 +223,7 @@ async function runCoreSuiteProbes(page, route, applicableChecks, { themeVersion,
           if (!text) continue;
           const el = node.parentElement;
           if (!el || !visible(el)) continue;
-          const style = getComputedStyle(el);
-          const rgb = parseRgb(style.color);
+          const rgb = parseRgb(getComputedStyle(el).color);
           const range = document.createRange();
           range.selectNodeContents(node);
           const rects = [...range.getClientRects()].filter((r) => r.width > 0.5 && r.height > 0.5);
@@ -196,7 +242,7 @@ async function runCoreSuiteProbes(page, route, applicableChecks, { themeVersion,
         }
       }
 
-      // 1. white-mass: <= 3 consecutive light visual rows AND <= 35% light chars in any 240x240 px window (>= 40 chars).
+      // 1. white-mass: <= 3 consecutive light visual rows AND <= 35% light chars in any 240x240 px window across full page height.
       if (has("white-mass") && textRuns.length) {
         const sorted = [...textRuns].sort((a, b) => a.rect.top - b.rect.top || a.rect.left - b.rect.left);
         const lines = [];
@@ -246,9 +292,8 @@ async function runCoreSuiteProbes(page, route, applicableChecks, { themeVersion,
           faults.push({ check: "white-mass", route: routeId, detail: `${maxConsecutive} consecutive light visual rows (> 3)` });
         }
 
-        // 240x240 px grid (40 px step) for windows with >= 40 chars.
         let maxWindowShare = 0;
-        const maxY = Math.min(4000, Math.max(...sorted.map((r) => r.rect.bottom)));
+        const maxY = Math.max(...sorted.map((r) => r.rect.bottom));
         const maxX = Math.max(...sorted.map((r) => r.rect.right));
         for (let wy = 0; wy < maxY; wy += 40) {
           for (let wx = 0; wx < maxX; wx += 40) {
@@ -257,9 +302,13 @@ async function runCoreSuiteProbes(page, route, applicableChecks, { themeVersion,
             let lightCount = 0;
             for (const run of sorted) {
               if (run.rect.bottom < win.top || run.rect.top > win.bottom) continue;
-              if (intersect(run.rect, win)) {
-                total += run.chars;
-                if (run.light && !run.exemptWindow) lightCount += run.chars;
+              const ov = intersect(run.rect, win);
+              if (ov) {
+                const area = Math.max(1, run.rect.width * run.rect.height);
+                const frac = Math.min(1, (ov.w * ov.h) / area);
+                const contrib = run.chars * frac;
+                total += contrib;
+                if (run.light && !run.exemptWindow) lightCount += contrib;
               }
             }
             if (total >= 40) {
@@ -274,15 +323,22 @@ async function runCoreSuiteProbes(page, route, applicableChecks, { themeVersion,
         }
       }
 
-      // 2. body-colour: every visible text element in main uses an approved palette RGB.
+      // 2. body-colour: every visible text element & value-bearing input/textarea uses an approved token colour.
       if (has("body-colour")) {
         const offPalette = [];
-        for (const el of mainEl.querySelectorAll("p, li, td, th, label, button, a, span, code, h1, h2, h3, h4")) {
+        for (const el of mainEl.querySelectorAll("p, li, td, th, label, button, a, span, code, h1, h2, h3, h4, input, textarea")) {
           if (!visible(el)) continue;
-          const ownText = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join("").trim();
+          const isField = el.tagName === "INPUT" || el.tagName === "TEXTAREA";
+          const ownText = isField
+            ? String(el.value || "").trim()
+            : [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join("").trim();
           if (!ownText) continue;
           const rgb = parseRgb(getComputedStyle(el).color);
           if (!rgb) continue;
+          if (rgb.unparsed) {
+            offPalette.push({ tag: el.tagName.toLowerCase(), raw: rgb.unparsed, text: ownText.slice(0, 30) });
+            continue;
+          }
           const hex = toHex(rgb);
           if (!paletteSet.has(hex)) {
             offPalette.push({ tag: el.tagName.toLowerCase(), hex, text: ownText.slice(0, 30) });
@@ -327,14 +383,22 @@ async function runCoreSuiteProbes(page, route, applicableChecks, { themeVersion,
         }
       }
 
-      // 4. overlay-collision: fixed/sticky/absolute buttons/links must not overlap visible main text >= 2x2 px.
+      // 4. overlay-collision: controls whose own OR ancestor element is fixed/sticky/absolute must not overlap visible main text >= 2x2 px.
       if (has("overlay-collision")) {
         const collisions = [];
+        const hasFloatingAncestor = (el) => {
+          let cur = el;
+          while (cur && cur !== document.body) {
+            const pos = getComputedStyle(cur).position;
+            if (pos === "fixed" || pos === "sticky" || pos === "absolute") return true;
+            cur = cur.parentElement;
+          }
+          return false;
+        };
         const floaters = [...document.querySelectorAll("button, a[href]")].filter((el) => {
           if (!visible(el)) return false;
           if (el.closest("[popover]:popover-open, dialog[open], [role='dialog'], [role='menu'], [role='listbox']")) return false;
-          const pos = getComputedStyle(el).position;
-          return pos === "fixed" || pos === "sticky" || pos === "absolute";
+          return hasFloatingAncestor(el);
         });
         for (const f of floaters) {
           const fr = f.getBoundingClientRect();
@@ -353,7 +417,7 @@ async function runCoreSuiteProbes(page, route, applicableChecks, { themeVersion,
         }
       }
 
-      // 5. scroll-all: visible in-page overflow auto/scroll containers with overflow must actually scroll.
+      // 5. scroll-all: visible in-page overflow auto/scroll containers with overflow must advance scrollTop.
       if (has("scroll-all")) {
         const stuck = [];
         for (const el of mainEl.querySelectorAll("*")) {
@@ -364,9 +428,7 @@ async function runCoreSuiteProbes(page, route, applicableChecks, { themeVersion,
             el.scrollTop = Math.min(20, el.scrollHeight - el.clientHeight);
             const after = el.scrollTop;
             el.scrollTop = before;
-            if (after === before) {
-              stuck.push(el.className || el.tagName.toLowerCase());
-            }
+            if (after === before) stuck.push(el.className || el.tagName.toLowerCase());
           }
         }
         metrics.stuckScrollers = stuck.length;
@@ -375,7 +437,7 @@ async function runCoreSuiteProbes(page, route, applicableChecks, { themeVersion,
         }
       }
 
-      // 6. gutter-hit: vertical .j3-scroll gutter column must not be covered by unrelated elements or intruded on by controls.
+      // 6. gutter-hit: vertical .j3-scroll gutter column must not be covered or intruded on by interactive controls.
       if (has("gutter-hit")) {
         const gutterFaults = [];
         for (const area of document.querySelectorAll(".j3-scroll")) {
@@ -405,12 +467,12 @@ async function runCoreSuiteProbes(page, route, applicableChecks, { themeVersion,
         }
       }
 
-      // 7. states: component pages must render live component specimens.
+      // 7. states: component pages must render visible [data-j3-cmp] specimens.
       if (has("states")) {
-        const liveSpecs = mainEl.querySelectorAll("[data-j3-cmp], [class*='j3-']").length;
+        const liveSpecs = [...mainEl.querySelectorAll("[data-j3-cmp]")].filter(visible).length;
         metrics.liveSpecimens = liveSpecs;
         if (liveSpecs === 0) {
-          faults.push({ check: "states", route: routeId, detail: "Component page rendered zero live @j3w1/ui specimens" });
+          faults.push({ check: "states", route: routeId, detail: "Component page rendered zero visible [data-j3-cmp] specimens" });
         }
       }
 
@@ -423,7 +485,7 @@ async function runCoreSuiteProbes(page, route, applicableChecks, { themeVersion,
           const px = parseFloat(s.fontSize);
           const rgb = parseRgb(s.color);
           if (px < 11 || px > 20) proseFaults.push({ kind: "size", px });
-          if (rgb && toHex(rgb) === "#ffffff") proseFaults.push({ kind: "pure-white" });
+          if (rgb && !rgb.unparsed && toHex(rgb) === "#ffffff") proseFaults.push({ kind: "pure-white" });
         }
         metrics.proseFaults = proseFaults.length;
         if (proseFaults.length) {
@@ -431,18 +493,18 @@ async function runCoreSuiteProbes(page, route, applicableChecks, { themeVersion,
         }
       }
 
-      // 9. chip: visible .j3-chip text stays on palette; current breadcrumb uses light ink.
+      // 9. chip: visible .j3-chip and current breadcrumb text stay on approved token colours.
       if (has("chip")) {
         const chipFaults = [];
         for (const chip of mainEl.querySelectorAll(".j3-chip")) {
           if (!visible(chip)) continue;
           const rgb = parseRgb(getComputedStyle(chip).color);
-          if (rgb && !paletteSet.has(toHex(rgb))) chipFaults.push({ kind: "chip-ink", hex: toHex(rgb) });
+          if (rgb && !rgb.unparsed && !paletteSet.has(toHex(rgb))) chipFaults.push({ kind: "chip-ink", hex: toHex(rgb) });
         }
         for (const crumb of document.querySelectorAll("[aria-current='page']")) {
           if (!visible(crumb)) continue;
           const rgb = parseRgb(getComputedStyle(crumb).color);
-          if (rgb && !paletteSet.has(toHex(rgb))) chipFaults.push({ kind: "crumb-ink", hex: toHex(rgb) });
+          if (rgb && !rgb.unparsed && !paletteSet.has(toHex(rgb))) chipFaults.push({ kind: "crumb-ink", hex: toHex(rgb) });
         }
         metrics.chipFaults = chipFaults.length;
         if (chipFaults.length) {
@@ -450,20 +512,25 @@ async function runCoreSuiteProbes(page, route, applicableChecks, { themeVersion,
         }
       }
 
-      // 10. colour-share: no saturated blue (hue 190-250 deg, s >= 0.35) in data-viz marks (exempting #8ac4ff).
+      // 10. colour-share: no saturated blue (hue 190-250 deg, s >= 0.35) in SVG or HTML data-viz series marks (exempting #8ac4ff).
       if (has("colour-share")) {
         const badBlue = [];
-        const vizSelector = ".j3-chart svg *, .j3-graph svg *, .j3-gauge svg *, .j3-sparkline svg *, .j3-meter svg *, .j3-treemap svg *, .j3-funnel svg *, .j3-heatmap svg *";
-        for (const el of document.querySelectorAll(vizSelector)) {
-          if (!/^(path|rect|circle|ellipse|polygon|polyline|line)$/i.test(el.tagName)) continue;
+        const checkPaint = (el, props) => {
           const s = getComputedStyle(el);
-          for (const prop of ["fill", "stroke"]) {
+          for (const prop of props) {
             const rgb = parseRgb(s[prop]);
-            if (!rgb) continue;
+            if (!rgb || rgb.unparsed) continue;
             if (rgb.r === 138 && rgb.g === 196 && rgb.b === 255) continue;
             const { h, s: sat } = rgbToHue(rgb);
             if (h >= 190 && h <= 250 && sat >= 0.35) badBlue.push({ prop, hex: toHex(rgb), h });
           }
+        };
+        const svgViz = ".j3-chart svg *, .j3-graph svg *, .j3-gauge svg *, .j3-sparkline svg *, .j3-meter svg *, .j3-treemap svg *, .j3-funnel svg *, .j3-heatmap svg *";
+        for (const el of document.querySelectorAll(svgViz)) {
+          if (/^(path|rect|circle|ellipse|polygon|polyline|line)$/i.test(el.tagName)) checkPaint(el, ["fill", "stroke"]);
+        }
+        for (const el of document.querySelectorAll(".j3-gauge-fill, .j3-meter-fill, .j3-bar-fill, .j3-treemap-cell, .j3-heatmap-cell")) {
+          if (visible(el)) checkPaint(el, ["backgroundColor", "borderColor"]);
         }
         metrics.badBlueCount = badBlue.length;
         if (badBlue.length) {
@@ -471,7 +538,7 @@ async function runCoreSuiteProbes(page, route, applicableChecks, { themeVersion,
         }
       }
 
-      // 11. graph: on graph routes, verify SVG graph exists and edges do not cross interior of non-endpoint node boxes.
+      // 11. graph: verify SVG graph renders nodes and edge midpoints (via getScreenCTM) do not cross node interiors (R07).
       if (has("graph")) {
         const graphs = [...document.querySelectorAll(".j3-graph")].filter(visible);
         metrics.graphs = graphs.length;
@@ -482,15 +549,13 @@ async function runCoreSuiteProbes(page, route, applicableChecks, { themeVersion,
             faults.push({ check: "graph", route: routeId, detail: "Visible .j3-graph has zero rendered nodes" });
           }
           for (const edge of edges) {
-            if (typeof edge.getTotalLength !== "function") continue;
+            if (typeof edge.getTotalLength !== "function" || typeof edge.getScreenCTM !== "function") continue;
             const len = edge.getTotalLength();
-            if (!(len > 0)) continue;
-            const mid = edge.getPointAtLength(len / 2);
-            const svg = edge.ownerSVGElement;
-            if (!svg) continue;
-            const sr = svg.getBoundingClientRect();
-            const px = sr.left + mid.x;
-            const py = sr.top + mid.y;
+            const ctm = edge.getScreenCTM();
+            if (!(len > 0) || !ctm) continue;
+            const pt = edge.getPointAtLength(len / 2);
+            const px = ctm.a * pt.x + ctm.c * pt.y + ctm.e;
+            const py = ctm.b * pt.x + ctm.d * pt.y + ctm.f;
             for (const n of nodes) {
               const nr = n.getBoundingClientRect();
               if (px > nr.left + 1 && px < nr.right - 1 && py > nr.top + 1 && py < nr.bottom - 1) {
@@ -502,10 +567,11 @@ async function runCoreSuiteProbes(page, route, applicableChecks, { themeVersion,
         }
       }
 
-      // 12. motion: under prefers-reduced-motion: reduce, interactive components must not keep long (> 50 ms) durations.
+      // 12. motion: under prefers-reduced-motion: reduce, listed interactive component roots & descendants must not run > 50 ms.
       if (has("motion")) {
         const longMotion = [];
-        for (const el of document.querySelectorAll(".j3-switch *, .j3-checkbox *, .j3-radio *, .j3-disclosure *, .j3-tooltip")) {
+        const sel = ".j3-switch, .j3-switch *, .j3-checkbox, .j3-checkbox *, .j3-radio, .j3-radio *, .j3-select, .j3-select *, .j3-menu, .j3-menu *, .j3-disclosure, .j3-disclosure *, .j3-tooltip";
+        for (const el of document.querySelectorAll(sel)) {
           if (!visible(el)) continue;
           const s = getComputedStyle(el);
           for (const durStr of [s.transitionDuration, s.animationDuration]) {
@@ -522,16 +588,16 @@ async function runCoreSuiteProbes(page, route, applicableChecks, { themeVersion,
         }
       }
 
-      // 13. copy: <= 1 .j3-copy-live per mounted Vue app, <= 1 speaking.
+      // 13. copy: <= 1 .j3-copy-button-live / .j3-copy-live per mounted Vue app, <= 1 speaking.
       if (has("copy")) {
-        const regions = [...document.querySelectorAll(".j3-copy-live")];
+        const regions = [...document.querySelectorAll(".j3-copy-button-live, .j3-copy-live")];
         const apps = [...document.querySelectorAll("[data-v-app]")].filter((x) => x.__vue_app__).length;
         const speaking = regions.filter((el) => /Copied/.test(el.textContent || "")).length;
         if (apps > 0 && regions.length > apps) {
-          faults.push({ check: "copy", route: routeId, detail: `${regions.length} .j3-copy-live regions for ${apps} mounted Vue apps` });
+          faults.push({ check: "copy", route: routeId, detail: `${regions.length} copy live regions for ${apps} mounted Vue apps` });
         }
         if (speaking > 1) {
-          faults.push({ check: "copy", route: routeId, detail: `${speaking} .j3-copy-live regions speaking simultaneously` });
+          faults.push({ check: "copy", route: routeId, detail: `${speaking} copy live regions speaking simultaneously` });
         }
       }
 
@@ -556,9 +622,7 @@ async function runCoreSuiteProbes(page, route, applicableChecks, { themeVersion,
           let rules;
           try { rules = sheet.cssRules; } catch { continue; }
           for (const rule of rules) {
-            if (rule.cssText && /--j3-v4-/.test(rule.cssText)) {
-              retired.push(rule.cssText.slice(0, 60));
-            }
+            if (rule.cssText && /--j3-v4-/.test(rule.cssText)) retired.push(rule.cssText.slice(0, 60));
           }
         }
         if (retired.length) {
@@ -602,30 +666,40 @@ export async function runRcSiteQuality(options) {
     uploadDir: options.uploadDir,
     refPath: options.v138Path,
   });
-
-  // Verify v1.38 reference SHA-256 before launching Chromium.
-  const v138Bytes = readFileSync(safe.refFile);
-  const actualSha = createHash("sha256").update(v138Bytes).digest("hex");
-  if (actualSha !== REFERENCE_SHA256) {
-    throw new Error(`v1.38 reference SHA-256 mismatch: expected ${REFERENCE_SHA256}, got ${actualSha}`);
+  if (existsSync(safe.out) && readdirSync(safe.out).length > 0) {
+    throw new Error(`--out directory (${safe.out}) must be empty before running.`);
   }
-
   mkdirSync(safe.out, { recursive: true, mode: 0o700 });
   assertNoSymlinks(safe.out);
 
-  const themeVersion = JSON.parse(readFileSync(path.join(REPO_ROOT, "theme.json"), "utf8")).version;
-  const paletteHexes = loadApprovedPaletteHexes();
+  const allowanceIndex = loadRouteAllowanceIndex(options.allowPath, pageMap.routes, { repoDir: REPO_ROOT });
   const startedAt = Date.now();
   const deadline = startedAt + options.maxMinutes * 60_000;
   const remaining = () => Math.max(0, deadline - Date.now());
   let timedOut = false;
   const routeResults = [];
 
-  const { chromium } = await import("@playwright/test");
-  const { server, baseUrl } = await startUnifiedServer(options.distDir, safe.refFile);
-  const browser = await chromium.launch();
+  let siteSrv = null;
+  let refSrv = null;
+  let browser = null;
+  let startupError = null;
+
   try {
-    // Serial per route group; each site route is opened ONCE per viewport for BOTH core suite AND P5 page compare.
+    const v138Bytes = readRegularNoFollow(safe.refFile);
+    const actualSha = createHash("sha256").update(v138Bytes).digest("hex");
+    if (actualSha !== REFERENCE_SHA256) {
+      throw new Error(`v1.38 reference SHA-256 mismatch: expected ${REFERENCE_SHA256}, got ${actualSha}`);
+    }
+    const themeVersion = JSON.parse(readFileSync(path.join(REPO_ROOT, "theme.json"), "utf8")).version;
+    const paletteHexes = loadApprovedTokenHexes(REPO_ROOT);
+    const fontManifest = JSON.parse(readFileSync(path.join(REPO_ROOT, "fonts", "manifest.json"), "utf8"));
+    const fontFamilies = fontManifest.families.map(({ family }) => family);
+
+    const { chromium } = await import("@playwright/test");
+    siteSrv = await startCandidateServer(options.distDir, remaining);
+    refSrv = await startReferenceServer(v138Bytes, remaining);
+    browser = await withDeadline(chromium.launch(), remaining(), "chromium.launch");
+
     for (const group of selectedGroups) {
       if (remaining() <= 0) { timedOut = true; break; }
       for (const route of group.routes) {
@@ -638,19 +712,21 @@ export async function runRcSiteQuality(options) {
         try {
           for (const width of options.widths) {
             if (remaining() <= 0) { timedOut = true; break; }
-            const profile = { width, dpr: 1, scale: 1, touch: width === 412 };
-            const siteCtx = await withDeadline(
-              browser.newContext({
-                viewport: { width, height: 900 },
-                deviceScaleFactor: 1,
-                colorScheme: "dark",
-                reducedMotion: "reduce",
-              }),
-              remaining(),
-              `newContext(${route.id},w${width})`,
-            );
+            const isTouch = width === 412;
+            const profile = { width, dpr: 1, scale: 1, touch: isTouch };
+            const ctxOpts = {
+              viewport: { width, height: 900 },
+              deviceScaleFactor: 1,
+              hasTouch: isTouch,
+              isMobile: isTouch,
+              colorScheme: "dark",
+              reducedMotion: "reduce",
+              serviceWorkers: "block",
+            };
+            const siteCtx = await withDeadline(browser.newContext(ctxOpts), remaining(), `siteCtx(${route.id},w${width})`);
             try {
-              const sitePage = await siteCtx.newPage();
+              await restrictContextOrigin(siteCtx, siteSrv.baseUrl, remaining);
+              const sitePage = await withDeadline(siteCtx.newPage(), remaining(), `sitePage(${route.id},w${width})`);
               sitePage.on("pageerror", (err) => {
                 routeCoreFaults.push({ check: "regression-list", route: route.id, width, detail: `pageerror: ${err.message}` });
               });
@@ -661,7 +737,7 @@ export async function runRcSiteQuality(options) {
               });
 
               const response = await withDeadline(
-                sitePage.goto(`${baseUrl}${route.fullPath}`, { waitUntil: "networkidle" }),
+                sitePage.goto(`${siteSrv.baseUrl}${route.fullPath}`, { waitUntil: "networkidle" }),
                 remaining(),
                 `goto(${route.fullPath},w${width})`,
               );
@@ -677,57 +753,72 @@ export async function runRcSiteQuality(options) {
                 for (const f of probe.faults) routeCoreFaults.push({ ...f, width });
                 routeMetrics[`w${width}`] = probe.metrics;
 
-                // 2. P5 page compare capture on the EXACT SAME loaded site page vs v1.38 reference.
+                // 2. P5 page compare capture on the EXACT SAME loaded site page vs isolated v1.38 reference server.
                 if (route.status === "mapped" && route.v138Hash) {
+                  const siteRoot = "main, #main";
+                  const siteLandmarks = await measurePageLandmarks(sitePage, siteRoot, fontFamilies, remaining, withDeadline);
+                  if (!siteLandmarks.found) throw new Error(`Missing site content landmark for ${route.fullPath}`);
                   const siteShot = await captureFullScrollablePng(sitePage, {
-                    rootSelector: "main",
+                    rootSelector: siteRoot,
                     dpr: 1,
                     remaining,
                     withDeadline,
                     stitchVerticalPngs,
                     PNG,
                   });
-                  const refCtx = await withDeadline(
-                    browser.newContext({ viewport: { width, height: 900 }, deviceScaleFactor: 1, colorScheme: "dark", reducedMotion: "reduce" }),
-                    remaining(),
-                    `refContext(${route.id},w${width})`,
-                  );
+                  if (!siteShot.belowFoldCovered || siteShot.coverageError) {
+                    pageCaptures.push({ state: "page", profile, error: siteShot.coverageError || "Site capture truncated below fold" });
+                    continue;
+                  }
+                  const refCtx = await withDeadline(browser.newContext(ctxOpts), remaining(), `refCtx(${route.id},w${width})`);
                   try {
-                    const refPage = await refCtx.newPage();
+                    const refRoot = `main[data-page="${route.v138Hash}"]`;
+                    await restrictContextOrigin(refCtx, refSrv.baseUrl, remaining);
+                    const refPage = await withDeadline(refCtx.newPage(), remaining(), `refPage(${route.id},w${width})`);
                     await withDeadline(
-                      refPage.goto(`${baseUrl}${V138_ROUTE_PATH}#${route.v138Hash}`, { waitUntil: "networkidle" }),
+                      refPage.goto(`${refSrv.baseUrl}${V138_ROUTE_PATH}#${route.v138Hash}`, { waitUntil: "networkidle" }),
                       remaining(),
                       `refGoto(${route.v138Hash},w${width})`,
                     );
+                    await withDeadline(
+                      refPage.locator(refRoot).waitFor({ state: "visible" }),
+                      remaining(),
+                      `refVisible(${route.v138Hash},w${width})`,
+                    );
                     await withDeadline(refPage.evaluate(() => document.fonts?.ready), remaining(), `refFonts(${route.id},w${width})`);
+                    const refLandmarks = await measurePageLandmarks(refPage, refRoot, fontFamilies, remaining, withDeadline);
+                    if (!refLandmarks.found) throw new Error(`Missing v1.38 content landmark for ${route.v138Hash}`);
                     const refShot = await captureFullScrollablePng(refPage, {
-                      rootSelector: "main",
+                      rootSelector: refRoot,
                       dpr: 1,
                       remaining,
                       withDeadline,
                       stitchVerticalPngs,
                       PNG,
                     });
+                    if (!refShot.belowFoldCovered || refShot.coverageError) {
+                      pageCaptures.push({ state: "page", profile, error: refShot.coverageError || "v1.38 capture truncated below fold" });
+                      continue;
+                    }
                     const diff = diffImages(refShot.png, siteShot.png, { PNG });
-                    const cap = {
-                      state: "page",
+                    const cap = buildMappedPageCapture({
                       profile,
-                      v138Size: `${refShot.width}x${refShot.height}`,
-                      kitSize: `${siteShot.width}x${siteShot.height}`,
+                      v138Values: refLandmarks.values,
+                      siteValues: siteLandmarks.values,
+                      v138Rects: refLandmarks.rects,
+                      siteRects: siteLandmarks.rects,
+                      diff,
                       v138Sha256: createHash("sha256").update(refShot.png).digest("hex"),
                       kitSha256: createHash("sha256").update(siteShot.png).digest("hex"),
-                      changed: diff.changed,
-                      total: diff.total,
-                      maxChannelDelta: diff.maxChannelDelta,
-                      valueDiffs: [],
-                      rectDiffs: [],
-                    };
+                      v138Coverage: refShot,
+                      siteCoverage: siteShot,
+                    });
                     if (diff.changed > 0) {
                       const pairDir = path.join(safe.out, "page-compare", `${route.id}-w${width}`);
                       mkdirSync(pairDir, { recursive: true, mode: 0o700 });
-                      writeFileSync(path.join(pairDir, "v138.png"), refShot.png, { mode: 0o600 });
-                      writeFileSync(path.join(pairDir, "site.png"), siteShot.png, { mode: 0o600 });
-                      if (diff.diffPng) writeFileSync(path.join(pairDir, "diff.png"), diff.diffPng, { mode: 0o600 });
+                      writeExclusiveNoFollow(path.join(pairDir, "v138.png"), refShot.png, 0o600);
+                      writeExclusiveNoFollow(path.join(pairDir, "site.png"), siteShot.png, 0o600);
+                      writeExclusiveNoFollow(path.join(pairDir, "diff.png"), diff.png, 0o600);
                     }
                     pageCaptures.push(cap);
                   } finally {
@@ -740,7 +831,7 @@ export async function runRcSiteQuality(options) {
             }
           }
 
-          const routeAllow = loadAllowancesForRoute(options.allowPath, route);
+          const routeAllow = allowanceIndex.get(route.id) ?? [];
           const pageCompare = timedOut
             ? { pass: false, status: "timed-out", problems: ["Timed out before completing all viewports"], stale: [], captures: pageCaptures, diagnostics: [] }
             : judgePageCaptures({ routeEntry: route, captures: pageCaptures, allow: routeAllow, statesRun: ["page"] });
@@ -779,29 +870,36 @@ export async function runRcSiteQuality(options) {
         }
       }
     }
+  } catch (err) {
+    startupError = String(err?.message ?? err);
+    if (/timed out|deadline/i.test(startupError)) timedOut = true;
   } finally {
-    await withDeadline(browser.close(), CLEANUP_TIMEOUT_MS, "browser.close").catch(() => {});
-    await withDeadline(new Promise((resolve) => server.close(resolve)), CLEANUP_TIMEOUT_MS, "server.close").catch(() => {});
+    if (browser) await withDeadline(browser.close(), CLEANUP_TIMEOUT_MS, "browser.close").catch(() => {});
+    if (siteSrv) await withDeadline(new Promise((resolve) => siteSrv.server.close(resolve)), CLEANUP_TIMEOUT_MS, "siteSrv.close").catch(() => {});
+    if (refSrv) await withDeadline(new Promise((resolve) => refSrv.server.close(resolve)), CLEANUP_TIMEOUT_MS, "refSrv.close").catch(() => {});
   }
 
   const elapsedMs = Date.now() - startedAt;
   if (elapsedMs > options.maxMinutes * 60_000) timedOut = true;
 
-  const summary = summarizeRcQuality({
-    groups: selectedGroups,
-    plannedRoutes,
-    routeResults,
-    droppedChecks: DROPPED_MOCKUP_ONLY,
-    elapsedMs,
-    maxMinutes: options.maxMinutes,
-    timedOut,
-  });
+  const summary = {
+    ...summarizeRcQuality({
+      groups: selectedGroups,
+      plannedRoutes,
+      routeResults,
+      droppedChecks: DROPPED_MOCKUP_ONLY,
+      elapsedMs,
+      maxMinutes: options.maxMinutes,
+      timedOut,
+    }),
+    ...(startupError ? { startupError, pass: false } : {}),
+  };
 
-  // Always write reports (even on failure/timeout) before attempting staging.
-  writeFileSync(path.join(safe.out, "rc-site-quality-summary.json"), JSON.stringify(summary, null, 2) + "\n", { mode: 0o600 });
-  writeFileSync(path.join(safe.out, "core-suite-report.json"), JSON.stringify({ checks: CORE_SUITE_CHECKS, routes: routeResults.map(({ id, group, fullPath, checksRun, coreFaults, metrics }) => ({ id, group, fullPath, checksRun, coreFaults, metrics })) }, null, 2) + "\n", { mode: 0o600 });
-  writeFileSync(path.join(safe.out, "page-compare-report.json"), JSON.stringify({ routes: routeResults.map(({ id, group, fullPath, v138Hash, pageCompare }) => ({ id, group, fullPath, v138Hash, pageCompare })) }, null, 2) + "\n", { mode: 0o600 });
-  writeFileSync(path.join(safe.out, "dropped-mockup-checks.json"), JSON.stringify({ dropped: DROPPED_MOCKUP_ONLY }, null, 2) + "\n", { mode: 0o600 });
+  // Always write reports exclusively into the fresh outDir before staging.
+  writeExclusiveNoFollow(path.join(safe.out, "rc-site-quality-summary.json"), Buffer.from(JSON.stringify(summary, null, 2) + "\n"), 0o600);
+  writeExclusiveNoFollow(path.join(safe.out, "core-suite-report.json"), Buffer.from(JSON.stringify({ checks: CORE_SUITE_CHECKS, routes: routeResults.map(({ id, group, fullPath, checksRun, coreFaults, metrics }) => ({ id, group, fullPath, checksRun, coreFaults, metrics })) }, null, 2) + "\n"), 0o600);
+  writeExclusiveNoFollow(path.join(safe.out, "page-compare-report.json"), Buffer.from(JSON.stringify({ routes: routeResults.map(({ id, group, fullPath, v138Hash, pageCompare }) => ({ id, group, fullPath, v138Hash, pageCompare })) }, null, 2) + "\n"), 0o600);
+  writeExclusiveNoFollow(path.join(safe.out, "dropped-mockup-checks.json"), Buffer.from(JSON.stringify({ dropped: DROPPED_MOCKUP_ONLY }, null, 2) + "\n"), 0o600);
 
   let staged = null;
   if (safe.upload) {

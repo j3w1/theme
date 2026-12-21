@@ -600,7 +600,7 @@ async function loadPartFontsOnHandle(page, rootHandle, parts, remaining, withDea
  * Measure full-page landmarks (main, h1, and every visible section heading across the
  * full document including below-fold sections and guide .special-guide headings, a2.4).
  */
-async function measurePageLandmarks(page, rootSelector, families, remaining, withDeadline) {
+export async function measurePageLandmarks(page, rootSelector, families, remaining, withDeadline) {
   await loadPartFonts(page, rootSelector, { main: ":scope", h1: "h1" }, remaining, withDeadline);
   return withDeadline(
     page.evaluate(

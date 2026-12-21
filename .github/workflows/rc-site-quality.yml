@@ -5,19 +5,15 @@ name: rc-site-quality
 # and never gates release-gate. Opens each site page once for both the adapted A61.2
 # core mockup suite and P5 page compare against docs-site-v1.38.html.
 #
-# Note on GitHub workflow_dispatch registration: GitHub only allows dispatching a
-# workflow_dispatch file that exists on the default branch (main). Before running
-# the RC job, register this workflow on main (same pattern as parity.yml) and
-# dispatch with `ref: v5` (or the RC commit SHA) so the candidate checkout stays on v5.
+# GitHub workflow_dispatch registration: GitHub only allows dispatching a workflow
+# registered on the default branch (main). Register this workflow on main via a
+# placeholder PR (same pattern as parity.yml), then dispatch with workflow_dispatch
+# ref=v5 (or the RC branch) so the workflow and scripts/ci/hosted-parity.mjs both
+# come from the v5 candidate revision.
 
 on:
   workflow_dispatch:
     inputs:
-      ref:
-        description: "Git ref or commit SHA in this repository to verify (defaults to the dispatched commit)."
-        required: false
-        default: ""
-        type: string
       groups:
         description: "Optional comma-separated route groups (e.g. docs,app-themes,components-1). Leave blank for all routes."
         required: false
@@ -29,9 +25,9 @@ on:
         default: ""
         type: string
       max_minutes:
-        description: "Runtime cap in minutes (integer 1-45; default 40)."
+        description: "Runner budget in minutes (integer 1-35; default 30, leaving 10-15m of the 45m job cap for setup/build/upload)."
         required: false
-        default: "40"
+        default: "30"
         type: string
 
 permissions:
@@ -64,7 +60,7 @@ jobs:
             echo "::error::Missing repository secret secrets.V138_REFERENCE_DEPLOY_KEY (read-only deploy key for vars.V138_REFERENCE_REPO)."
             exit 1
           fi
-      - name: Checkout workflow revision
+      - name: Checkout target revision
         uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
@@ -99,14 +95,6 @@ jobs:
         run: |
           trap 'rm -rf reference' EXIT
           node "$RUNNER_TEMP/j3w1-rc-quality-helper/hosted-parity.mjs" --stage-reference
-      - name: Checkout requested target ref
-        if: inputs.ref != ''
-        uses: actions/checkout@v7
-        with:
-          ref: ${{ inputs.ref }}
-          fetch-depth: 0
-          clean: true
-          persist-credentials: false
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v7
         with:

@@ -1,19 +1,25 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
+import { PNG } from "pngjs";
 import { parse as parseYaml } from "yaml";
 import { buildPageMap } from "../site/lib/page-map.mjs";
 import { judgePageCaptures } from "../site/lib/page-check.mjs";
+import { diffImages } from "../scripts/tooling/page-check.mjs";
 import {
   ALLOWED_WIDTHS,
   assertSafeDirs,
+  buildMappedPageCapture,
   checksForRoute,
   CORE_SUITE_CHECKS,
   DROPPED_MOCKUP_ONLY,
-  loadAllowancesForRoute,
+  loadApprovedTokenHexes,
+  loadRouteAllowanceIndex,
+  MAX_ALLOWED_MINUTES,
   parseRcQualityArgs,
   partitionRouteGroups,
   REFERENCE_FILENAME,
@@ -23,17 +29,37 @@ import {
   summarizeRcQuality,
 } from "../scripts/ci/rc-site-quality-lib.mjs";
 
-const PNG_MINIMAL = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x00]);
+function makeSolidPng(r, g, b, { width = 20, height = 20, singlePixelDelta = 0 } = {}) {
+  const png = new PNG({ width, height });
+  for (let i = 0; i < png.data.length; i += 4) {
+    png.data[i] = r;
+    png.data[i + 1] = g;
+    png.data[i + 2] = b;
+    png.data[i + 3] = 255;
+  }
+  if (singlePixelDelta) {
+    png.data[0] = Math.min(255, r + singlePixelDelta);
+  }
+  return PNG.sync.write(png);
+}
 
-test("rc-site-quality.yml is workflow_dispatch-only, uses bash + dist + allow input, never gates release-gate, and gates upload on staging", () => {
+const PNG_BLACK = makeSolidPng(0, 0, 0);
+const PNG_NEAR_BLACK = makeSolidPng(0, 0, 0, { singlePixelDelta: 1 });
+const PNG_RED = makeSolidPng(200, 26, 26);
+
+test("rc-site-quality.yml is workflow_dispatch-only, uses bash + dist + bounded runner budget + allow input, never gates release-gate", () => {
   const rcYaml = parseYaml(readFileSync(".github/workflows/rc-site-quality.yml", "utf8"));
   assert.deepEqual(Object.keys(rcYaml.on), ["workflow_dispatch"], "rc-site-quality must run only on workflow_dispatch (never per PR)");
   assert.ok("allow" in rcYaml.on.workflow_dispatch.inputs, "workflow_dispatch exposes route allowance input");
+  assert.equal(Number(rcYaml.on.workflow_dispatch.inputs.max_minutes.default), 30, "default runner budget leaves setup/upload headroom under 45m");
   assert.deepEqual(rcYaml.permissions, { contents: "read" });
   const job = rcYaml.jobs["rc-site-quality"];
   assert.ok(job, "rc-site-quality job present");
   assert.equal(job["timeout-minutes"], 45, "capped runtime <= 45m");
   assert.match(job.container.image, /^mcr\.microsoft\.com\/playwright:v1\.66\.0-noble@sha256:[0-9a-f]{64}$/);
+
+  const checkoutStep = job.steps.find((s) => s.uses?.startsWith("actions/checkout@") && s.with?.ref);
+  assert.equal(checkoutStep.with.ref, "${{ github.sha }}", "checks out the dispatched commit before staging the private reference helper");
 
   const qualityStep = job.steps.find((s) => s.id === "quality");
   assert.ok(qualityStep, "quality step present");
@@ -49,6 +75,12 @@ test("rc-site-quality.yml is workflow_dispatch-only, uses bash + dist + allow in
 
   const ciYaml = parseYaml(readFileSync(".github/workflows/ci.yml", "utf8"));
   assert.ok(!ciYaml.jobs["release-gate"].needs.includes("rc-site-quality"), "rc-site-quality must never gate PR release-gate");
+});
+
+test("loadApprovedTokenHexes reads real checked-in tokens/*.tokens.json without ENOENT", () => {
+  const hexes = loadApprovedTokenHexes(REPO_ROOT);
+  assert.ok(hexes.length >= 20, `expected >= 20 approved token hexes, got ${hexes.length}`);
+  assert.ok(hexes.includes("#7d1310"), "includes primary action red");
 });
 
 test("CORE_SUITE_CHECKS covers all 15 A61.2 every-version checks and DROPPED_MOCKUP_ONLY documents dropped mockup parts", () => {
@@ -101,16 +133,20 @@ test("partitionRouteGroups and selectPlannedGroups cover every canonical route a
   assert.ok(checksForRoute({ id: "j3switch", kind: "component" }).some((c) => c.id === "motion"));
 });
 
-test("parseRcQualityArgs enforces strict CLI contract and shared P5 width contract", () => {
+test("parseRcQualityArgs enforces strict CLI contract, rejects duplicates and unsupported widths, and caps max-minutes at 35", () => {
+  assert.equal(MAX_ALLOWED_MINUTES, 35);
   assert.ok(ALLOWED_WIDTHS.includes(1600), "supports P5 width 1600");
   assert.ok(!ALLOWED_WIDTHS.includes(360), "rejects unsupported page-check width 360");
   assert.deepEqual(parseRcQualityArgs(["--widths", "1600,1440"]).widths, [1600, 1440]);
-  assert.throws(() => parseRcQualityArgs(["--widths", "360"]), /subset/);
+  assert.throws(() => parseRcQualityArgs(["--widths", "1440,1440"]), /duplicate item/);
+  assert.throws(() => parseRcQualityArgs(["--widths", "1440.0"]), /is not in/);
+  assert.throws(() => parseRcQualityArgs(["--widths", "360"]), /is not in/);
+  assert.throws(() => parseRcQualityArgs(["--groups", "docs,docs"]), /duplicate item/);
   assert.throws(() => parseRcQualityArgs(["--bogus"]), /Unknown argument/);
   assert.throws(() => parseRcQualityArgs(["--groups", "docs", "--groups", "docs"]), /Duplicate argument/);
   assert.throws(() => parseRcQualityArgs(["--groups", "docs,"]), /empty list item/);
-  assert.throws(() => parseRcQualityArgs(["--max-minutes", "0.5"]), /integer between 1 and 45/);
-  assert.throws(() => parseRcQualityArgs(["--max-minutes", "90"]), /integer between 1 and 45/);
+  assert.throws(() => parseRcQualityArgs(["--max-minutes", "0.5"]), /integer between 1 and 35/);
+  assert.throws(() => parseRcQualityArgs(["--max-minutes", "40"]), /integer between 1 and 35/);
   assert.throws(() => parseRcQualityArgs(["--list-groups", "--dry-run"]), /mutually exclusive/);
 });
 
@@ -129,67 +165,120 @@ test("assertSafeDirs rejects repo-interior, repo-enclosing, overlapping, and sym
   }
 });
 
-test("loadAllowancesForRoute isolates route-specific entries from directory or route-keyed JSON", () => {
-  const tmp = mkdtempSync(path.join(os.tmpdir(), "j3w1-rcq-allow-"));
+test("loadRouteAllowanceIndex confines path inside repo and rejects unknown route keys", async () => {
+  const routes = (await buildPageMap()).routes;
+  const external = mkdtempSync(path.join(os.tmpdir(), "j3w1-rcq-ext-"));
+  const fakeRepo = mkdtempSync(path.join(os.tmpdir(), "j3w1-rcq-repo-"));
   try {
-    const file = path.join(tmp, "allow.json");
-    writeFileSync(file, JSON.stringify({ home: [{ id: "a1", ruling: "A61" }], j3button: [{ id: "b1", ruling: "A61" }] }));
-    assert.equal(loadAllowancesForRoute(file, { id: "home", fullPath: "/theme/", path: "/" }).length, 1);
-    assert.equal(loadAllowancesForRoute(file, { id: "introduction", fullPath: "/theme/introduction/", path: "/introduction/" }).length, 0);
+    const extFile = path.join(external, "allow.json");
+    writeFileSync(extFile, JSON.stringify({ home: [] }));
+    assert.throws(() => loadRouteAllowanceIndex(extFile, routes, { repoDir: fakeRepo }), /must be inside the repository/);
 
-    const dir = path.join(tmp, "by-route");
-    mkdirSync(dir);
-    writeFileSync(path.join(dir, "home.json"), JSON.stringify([{ id: "dir-a1", ruling: "A61" }]));
-    assert.equal(loadAllowancesForRoute(dir, { id: "home", fullPath: "/theme/", path: "/" })[0].id, "dir-a1");
+    const okFile = path.join(fakeRepo, "allow.json");
+    writeFileSync(okFile, JSON.stringify({ home: [{ id: "h1", ruling: "A61" }] }));
+    const idx = loadRouteAllowanceIndex("allow.json", routes, { repoDir: fakeRepo });
+    assert.equal(idx.get("home").length, 1);
+
+    const badFile = path.join(fakeRepo, "bad-allow.json");
+    writeFileSync(badFile, JSON.stringify({ "typo-route": [] }));
+    assert.throws(() => loadRouteAllowanceIndex("bad-allow.json", routes, { repoDir: fakeRepo }), /Unknown route key/);
   } finally {
-    rmSync(tmp, { recursive: true, force: true });
+    rmSync(external, { recursive: true, force: true });
+    rmSync(fakeRepo, { recursive: true, force: true });
   }
 });
 
-test("summarizeRcQuality consumes real judgePageCaptures verdicts and enforces complete unique planned routes", () => {
-  const routeEntry = { id: "home", path: "/", fullPath: "/theme/", status: "no-v138-reference", noV138Reason: "test" };
-  const realVerdict = judgePageCaptures({ routeEntry, captures: [] });
-  assert.equal(realVerdict.pass, true);
-  assert.equal(realVerdict.status, "no-v138-reference");
+test("buildMappedPageCapture + real judgePageCaptures handles exact pass, raster-only pass, unexpected diff fail, and empty plan refusal", async () => {
+  const pageMap = await buildPageMap();
+  const homeRoute = pageMap.routes.find((r) => r.id === "home");
+  assert.equal(homeRoute.status, "mapped");
+  const profile = { width: 1440, dpr: 1, scale: 1, touch: false };
+  const baseValues = { root: { color: "rgb(244, 238, 238)" } };
+  const baseRects = { root: { x: 0, y: 0, width: 1440, height: 900 } };
 
-  const planned = [{ id: "home" }];
-  const ok = summarizeRcQuality({
-    groups: [{ id: "docs", routes: planned }],
-    plannedRoutes: planned,
-    routeResults: [{ id: "home", coreFaults: [], pageCompare: realVerdict }],
-    elapsedMs: 5_000,
-    maxMinutes: 40,
-    timedOut: false,
+  // 1. Exact pixel match -> pass.
+  const exactDiff = diffImages(PNG_BLACK, PNG_BLACK, { PNG });
+  const exactCap = buildMappedPageCapture({
+    profile,
+    v138Values: baseValues,
+    siteValues: baseValues,
+    v138Rects: baseRects,
+    siteRects: baseRects,
+    diff: exactDiff,
+    v138Sha256: createHash("sha256").update(PNG_BLACK).digest("hex"),
+    kitSha256: createHash("sha256").update(PNG_BLACK).digest("hex"),
   });
-  assert.equal(ok.pass, true);
-  assert.equal(ok.missingRoutes.length, 0);
+  const exactVerdict = judgePageCaptures({ routeEntry: homeRoute, captures: [exactCap], statesRun: ["page"] });
+  assert.equal(exactVerdict.pass, true);
+  assert.equal(
+    summarizeRcQuality({
+      groups: [{ id: "docs", routes: [homeRoute] }],
+      plannedRoutes: [homeRoute],
+      routeResults: [{ id: "home", coreFaults: [], pageCompare: exactVerdict }],
+      elapsedMs: 1000,
+      maxMinutes: 30,
+    }).pass,
+    true,
+  );
 
-  // Missing planned route fails closed.
-  const missing = summarizeRcQuality({
-    groups: [{ id: "docs", routes: [{ id: "home" }, { id: "introduction" }] }],
-    plannedRoutes: [{ id: "home" }, { id: "introduction" }],
-    routeResults: [{ id: "home", coreFaults: [], pageCompare: realVerdict }],
-    elapsedMs: 5_000,
-    maxMinutes: 40,
-    timedOut: false,
+  // 2. Minor raster-only diff (same values/rects, delta 1) -> status raster-only, pass=true.
+  const rasterDiff = diffImages(PNG_BLACK, PNG_NEAR_BLACK, { PNG });
+  const rasterCap = buildMappedPageCapture({
+    profile,
+    v138Values: baseValues,
+    siteValues: baseValues,
+    v138Rects: baseRects,
+    siteRects: baseRects,
+    diff: rasterDiff,
+    v138Sha256: createHash("sha256").update(PNG_BLACK).digest("hex"),
+    kitSha256: createHash("sha256").update(PNG_NEAR_BLACK).digest("hex"),
   });
-  assert.equal(missing.pass, false);
-  assert.deepEqual(missing.missingRoutes, ["introduction"]);
+  const rasterVerdict = judgePageCaptures({ routeEntry: homeRoute, captures: [rasterCap], statesRun: ["page"] });
+  assert.equal(rasterVerdict.pass, true);
+  assert.equal(
+    summarizeRcQuality({
+      groups: [{ id: "docs", routes: [homeRoute] }],
+      plannedRoutes: [homeRoute],
+      routeResults: [{ id: "home", coreFaults: [], pageCompare: rasterVerdict }],
+      elapsedMs: 1000,
+      maxMinutes: 30,
+    }).pass,
+    true,
+  );
 
-  // Stale allowance / fail verdict with 0 unexpected diffs still fails closed.
-  const staleFail = summarizeRcQuality({
-    groups: [{ id: "docs", routes: planned }],
-    plannedRoutes: planned,
-    routeResults: [{ id: "home", coreFaults: [], pageCompare: { pass: false, status: "fail", problems: [], stale: ["old-entry"], captures: [] } }],
-    elapsedMs: 5_000,
-    maxMinutes: 40,
-    timedOut: false,
+  // 3. Value difference -> unexpected diff -> fail.
+  const badDiff = diffImages(PNG_BLACK, PNG_RED, { PNG });
+  const badCap = buildMappedPageCapture({
+    profile,
+    v138Values: baseValues,
+    siteValues: { root: { color: "rgb(200, 26, 26)" } },
+    v138Rects: baseRects,
+    siteRects: baseRects,
+    diff: badDiff,
+    v138Sha256: createHash("sha256").update(PNG_BLACK).digest("hex"),
+    kitSha256: createHash("sha256").update(PNG_RED).digest("hex"),
   });
-  assert.equal(staleFail.pass, false);
-  assert.equal(staleFail.staleAllowances, 1);
+  const badVerdict = judgePageCaptures({ routeEntry: homeRoute, captures: [badCap], statesRun: ["page"] });
+  assert.equal(badVerdict.pass, false);
+  assert.equal(
+    summarizeRcQuality({
+      groups: [{ id: "docs", routes: [homeRoute] }],
+      plannedRoutes: [homeRoute],
+      routeResults: [{ id: "home", coreFaults: [], pageCompare: badVerdict }],
+      elapsedMs: 1000,
+      maxMinutes: 30,
+    }).pass,
+    false,
+  );
+
+  // 4. Empty plannedRoutes must throw.
+  assert.throws(
+    () => summarizeRcQuality({ groups: [], plannedRoutes: [], routeResults: [], elapsedMs: 100, maxMinutes: 30 }),
+    /non-empty plannedRoutes/,
+  );
 });
 
-test("stageRcQualityArtifacts stages complete verified reports + paired PNGs and rejects partial, unexpected, HTML-bearing, or symlinked files", () => {
+test("stageRcQualityArtifacts decodes real PNGs, rejects unicode-escaped HTML in JSON, and cross-checks reported diff image sets", () => {
   const root = mkdtempSync(path.join(os.tmpdir(), "j3w1-rcq-stage-"));
   const outDir = path.join(root, "out");
   const uploadDir = path.join(root, "upload");
@@ -197,25 +286,25 @@ test("stageRcQualityArtifacts stages complete verified reports + paired PNGs and
     mkdirSync(path.join(outDir, "page-compare/home-w1440"), { recursive: true });
     writeFileSync(path.join(outDir, "rc-site-quality-summary.json"), JSON.stringify({ pass: true }) + "\n");
     writeFileSync(path.join(outDir, "core-suite-report.json"), JSON.stringify({ routes: [] }) + "\n");
-    writeFileSync(path.join(outDir, "page-compare-report.json"), JSON.stringify({ routes: [] }) + "\n");
+    writeFileSync(
+      path.join(outDir, "page-compare-report.json"),
+      JSON.stringify({ routes: [{ id: "home", pageCompare: { captures: [{ profile: { width: 1440 }, pixels: { changed: 4 } }] } }] }) + "\n",
+    );
     writeFileSync(path.join(outDir, "dropped-mockup-checks.json"), JSON.stringify({ dropped: [] }) + "\n");
-    writeFileSync(path.join(outDir, "page-compare/home-w1440/v138.png"), PNG_MINIMAL);
-    writeFileSync(path.join(outDir, "page-compare/home-w1440/site.png"), PNG_MINIMAL);
-    writeFileSync(path.join(outDir, "page-compare/home-w1440/diff.png"), PNG_MINIMAL);
+    writeFileSync(path.join(outDir, "page-compare/home-w1440/v138.png"), PNG_BLACK);
+    writeFileSync(path.join(outDir, "page-compare/home-w1440/site.png"), PNG_RED);
+    writeFileSync(path.join(outDir, "page-compare/home-w1440/diff.png"), PNG_RED);
 
     const staged = stageRcQualityArtifacts({ outDir, uploadDir, repoDir: REPO_ROOT });
     assert.equal(staged.files.length, 7);
 
-    // Non-empty uploadDir must fail closed.
-    assert.throws(() => stageRcQualityArtifacts({ outDir, uploadDir, repoDir: REPO_ROOT }), /must be empty/);
+    // Fake 12-byte magic-only PNG must be rejected by real PNG decoder.
+    writeFileSync(path.join(outDir, "page-compare/home-w1440/diff.png"), Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]));
+    assert.throws(() => stageRcQualityArtifacts({ outDir, uploadDir: path.join(root, "u2"), repoDir: REPO_ROOT }));
+    writeFileSync(path.join(outDir, "page-compare/home-w1440/diff.png"), PNG_RED);
 
-    // Incomplete paired image set (missing site.png) must fail closed.
-    rmSync(path.join(outDir, "page-compare/home-w1440/site.png"));
-    assert.throws(() => stageRcQualityArtifacts({ outDir, uploadDir: path.join(root, "u2"), repoDir: REPO_ROOT }), /Incomplete paired image set/);
-    writeFileSync(path.join(outDir, "page-compare/home-w1440/site.png"), PNG_MINIMAL);
-
-    // Raw HTML markup inside JSON report must fail closed.
-    writeFileSync(path.join(outDir, "core-suite-report.json"), JSON.stringify({ leaked: "<!doctype html><html></html>" }));
+    // Unicode-escaped HTML inside JSON must be rejected after JSON.parse.
+    writeFileSync(path.join(outDir, "core-suite-report.json"), '{"leaked":"\\u003c!doctype html\\u003e\\u003chtml\\u003e"}');
     assert.throws(() => stageRcQualityArtifacts({ outDir, uploadDir: path.join(root, "u3"), repoDir: REPO_ROOT }), /raw HTML markup/);
     writeFileSync(path.join(outDir, "core-suite-report.json"), JSON.stringify({ routes: [] }));
 

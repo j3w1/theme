@@ -16,18 +16,25 @@ import {
 } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { DEFAULT_WIDTHS as P5_DEFAULT_WIDTHS, REFERENCE_SHA256, WIDTHS as P5_WIDTHS } from "../tooling/parity-lib.mjs";
+import { PNG } from "pngjs";
+import {
+  captureFacts,
+  compareValues,
+  DEFAULT_WIDTHS as P5_DEFAULT_WIDTHS,
+  rectDeltas,
+  REFERENCE_SHA256,
+  WIDTHS as P5_WIDTHS,
+} from "../tooling/parity-lib.mjs";
 
 export const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-export const DEFAULT_MAX_MINUTES = 40;
-export const MAX_ALLOWED_MINUTES = 45;
+export const DEFAULT_MAX_MINUTES = 30;
+export const MAX_ALLOWED_MINUTES = 35;
 export const DEFAULT_GROUP_SIZE = 30;
 export const ALLOWED_WIDTHS = Object.freeze([...P5_WIDTHS]);
 export const DEFAULT_WIDTHS = Object.freeze([1440, 1024, 412].filter((w) => P5_DEFAULT_WIDTHS.includes(w)));
 export const REFERENCE_FILENAME = "docs-site-v1.38.html";
 export { REFERENCE_SHA256 };
 
-const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 const EXPECTED_REPORT_FILES = new Set([
   "rc-site-quality-summary.json",
   "core-suite-report.json",
@@ -38,19 +45,19 @@ const ALLOWED_IMAGE_NAMES = new Set(["v138.png", "site.png", "diff.png"]);
 
 // A61.2 every-version core mockup suite adapted to /theme/.../ site routes.
 export const CORE_SUITE_CHECKS = Object.freeze([
-  { id: "white-mass", source: "white-mass-check.mjs", scope: "all-routes", description: "No more than 3 consecutive light rendered text rows; <= 35% light chars per 240x240 px window (h1-h6 and example captions exempt from window share)." },
-  { id: "body-colour", source: "body-colour-check.mjs", scope: "all-routes", description: "Visible body and control text stays on approved palette RGB values from tokens/palette.json; semantic text and data roles reported separately." },
+  { id: "white-mass", source: "white-mass-check.mjs", scope: "all-routes", description: "No more than 3 consecutive light rendered text rows; <= 35% light chars per 240x240 px window across full page height (h1-h6 and example captions exempt from window share)." },
+  { id: "body-colour", source: "body-colour-check.mjs", scope: "all-routes", description: "Visible body and control text (including input/textarea values) stays on approved token hexes from tokens/*.tokens.json." },
   { id: "overflow", source: "overflow-check.mjs", scope: "all-routes", description: "No document horizontal overflow > 1 px and no text run overflowing its framed/clipped ancestor content box by > 1 px." },
-  { id: "overlay-collision", source: "overlay-collision-check.mjs", scope: "all-routes", description: "No fixed, sticky, or absolute floating button/link overlaps visible main text by >= 2x2 px." },
-  { id: "scroll-all", source: "scroll-all-check.mjs", scope: "all-routes", description: "In-page overflow auto/scroll containers with scrollable overflow actually advance scrollTop when scrolled." },
+  { id: "overlay-collision", source: "overlay-collision-check.mjs", scope: "all-routes", description: "No control inside a fixed, sticky, or absolute floating ancestor overlaps visible main text by >= 2x2 px." },
+  { id: "scroll-all", source: "scroll-all-check.mjs", scope: "all-routes", description: "In-page overflow auto/scroll containers with scrollable overflow advance scrollTop when scrolled." },
   { id: "gutter-hit", source: "gutter-hit-check.mjs", scope: "all-routes", description: "Vertical .j3-scroll gutter columns are unobstructed by unrelated elements and interactive controls do not intrude into the gutter." },
-  { id: "states", source: "states-check.mjs", scope: "component-routes", description: "Every component page renders live component specimens ([data-j3-cmp] or .j3-*) with zero pageerror." },
+  { id: "states", source: "states-check.mjs", scope: "component-routes", description: "Every component page renders visible live [data-j3-cmp] specimens with zero pageerror." },
   { id: "prose", source: "prose-check.mjs", scope: "all-routes", description: ".j3-prose reading paragraphs stay on approved reading scale (12-18 px) and non-pure-white ink while live components keep their own scale." },
-  { id: "chip", source: "chip-check.mjs", scope: "all-routes", description: "Visible .j3-chip elements keep approved palette ink and current breadcrumbs stay light." },
-  { id: "colour-share", source: "colour-share.mjs", scope: "all-routes", description: "No saturated blue (hue 190-250 deg, s >= 0.35) in chart/graph/sparkline/gauge/meter/treemap/funnel/heatmap series fills or strokes (exempting #8ac4ff status/working)." },
-  { id: "graph", source: "graph-check.mjs", scope: "graph-routes", description: "Graph routes have 0 edge segments crossing interior of node boxes (1 px inset, R07)." },
-  { id: "motion", source: "motion-check.mjs", scope: "motion-routes", description: "Listed interactive components disable long (> 50 ms) transitions/animations under prefers-reduced-motion: reduce." },
-  { id: "copy", source: "copy-check.mjs", scope: "all-routes", description: "At most one .j3-copy-live live region per mounted Vue app and at most one speaking; copy buttons are enabled/focusable." },
+  { id: "chip", source: "chip-check.mjs", scope: "all-routes", description: "Visible .j3-chip elements keep approved token ink and current breadcrumbs stay on approved light ink." },
+  { id: "colour-share", source: "colour-share.mjs", scope: "all-routes", description: "No saturated blue (hue 190-250 deg, s >= 0.35) in SVG or HTML chart/graph/sparkline/gauge/meter/treemap/funnel/heatmap series marks (exempting #8ac4ff status/working)." },
+  { id: "graph", source: "graph-check.mjs", scope: "graph-routes", description: "Graph routes have 0 edge segments crossing interior of node boxes (1 px inset, R07) in screen CTM coordinates." },
+  { id: "motion", source: "motion-check.mjs", scope: "motion-routes", description: "Listed interactive component roots and descendants (.j3-switch, .j3-checkbox, .j3-radio, .j3-select, .j3-menu, .j3-disclosure, .j3-tooltip) disable long (> 50 ms) transitions/animations under prefers-reduced-motion: reduce." },
+  { id: "copy", source: "copy-check.mjs", scope: "all-routes", description: "At most one .j3-copy-button-live / .j3-copy-live live region per mounted Vue app and at most one speaking; copy buttons are enabled/focusable." },
   { id: "stamp", source: "stamp-check.mjs", scope: "all-routes", description: "Built site carries no stale v1.38-bad stamp and matches theme.json version wherever [data-theme-version] is rendered." },
   { id: "regression-list", source: "regression-list-check.mjs", scope: "all-routes", description: "Zero pageerror, zero console.error, and zero retired 4.0-only CSS custom properties in active stylesheets." },
 ]);
@@ -83,6 +90,75 @@ export const DROPPED_MOCKUP_ONLY = Object.freeze([
     reason: "Hardcoded shots-v1.38/ writes are replaced by out-of-repo $RUNNER_TEMP staging and GitHub Actions artifact upload.",
   },
 ]);
+
+/** Load approved token hex colours from tokens/primitives.tokens.json and tokens/semantic.tokens.json. */
+export function loadApprovedTokenHexes(repoDir = REPO_ROOT) {
+  const files = [
+    path.join(repoDir, "tokens/primitives.tokens.json"),
+    path.join(repoDir, "tokens/semantic.tokens.json"),
+  ];
+  const hexes = new Set();
+  const walk = (node) => {
+    if (!node || typeof node !== "object") return;
+    const rawHex = typeof node.$value === "string" ? node.$value : node.$value?.hex;
+    if (typeof rawHex === "string" && /^#[0-9a-f]{6}$/i.test(rawHex)) {
+      hexes.add(rawHex.toLowerCase());
+    }
+    for (const val of Object.values(node)) walk(val);
+  };
+  for (const file of files) {
+    if (!existsSync(file)) {
+      throw new Error(`Missing required token source: ${file}`);
+    }
+    walk(JSON.parse(readFileSync(file, "utf8")));
+  }
+  if (hexes.size === 0) {
+    throw new Error("No approved hex colours loaded from tokens/*.tokens.json");
+  }
+  return [...hexes].sort();
+}
+
+/** Build the exact P5 capture object expected by site/lib/page-check.mjs judgePageCaptures() / judge(). */
+export function buildMappedPageCapture({
+  profile,
+  v138Values = {},
+  siteValues = {},
+  v138Rects = {},
+  siteRects = {},
+  diff,
+  v138Sha256,
+  kitSha256,
+  v138Coverage = {},
+  siteCoverage = {},
+}) {
+  const differences = compareValues(v138Values, siteValues);
+  const pixels = {
+    changed: diff.changed,
+    maxChannelDelta: diff.maxChannelDelta,
+    v138Size: diff.v138Size,
+    kitSize: diff.kitSize,
+    v138Sha256,
+    kitSha256,
+    changedInsideScrollLayer: diff.changedInsideScrollLayer ?? 0,
+    changedOutsideScrollLayer: diff.changedOutsideScrollLayer ?? diff.changed,
+  };
+  return {
+    state: "page",
+    profile,
+    differences,
+    pixels,
+    facts: captureFacts(differences, v138Rects, siteRects, pixels),
+    rectDeltas: rectDeltas(v138Rects, siteRects),
+    coverage: {
+      v138FullHeight: v138Coverage.fullHeight ?? null,
+      v138Tiles: v138Coverage.tilesCaptured ?? 1,
+      siteFullHeight: siteCoverage.fullHeight ?? null,
+      siteTiles: siteCoverage.tilesCaptured ?? 1,
+      belowFoldCovered: Boolean((v138Coverage.belowFoldCovered ?? true) && (siteCoverage.belowFoldCovered ?? true)),
+      truncated: Boolean(v138Coverage.truncated || siteCoverage.truncated),
+    },
+  };
+}
 
 function assertNoSymlinkAncestors(target, label) {
   const resolved = path.resolve(target);
@@ -216,14 +292,19 @@ function parseStrictCsv(raw, flag) {
   }
   const parts = raw.split(",");
   const values = [];
+  const seen = new Set();
   for (const part of parts) {
     const trimmed = part.trim();
     if (!trimmed) {
       throw Object.assign(new Error(`${flag} contains an empty list item: ${JSON.stringify(raw)}`), { code: "CLI_USAGE" });
     }
+    if (seen.has(trimmed)) {
+      throw Object.assign(new Error(`${flag} contains duplicate item: ${JSON.stringify(trimmed)}`), { code: "CLI_USAGE" });
+    }
+    seen.add(trimmed);
     values.push(trimmed);
   }
-  return [...new Set(values)];
+  return values;
 }
 
 export function parseRcQualityArgs(argv) {
@@ -257,6 +338,7 @@ export function parseRcQualityArgs(argv) {
     }
     return val;
   };
+  const allowedWidthTokens = new Set(ALLOWED_WIDTHS.map(String));
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === "--dist") { options.distDir = take(arg, i); i += 1; }
@@ -271,11 +353,15 @@ export function parseRcQualityArgs(argv) {
       options.routes = parseStrictCsv(take(arg, i), arg);
       i += 1;
     } else if (arg === "--widths") {
-      const items = parseStrictCsv(take(arg, i), arg).map(Number);
-      if (items.some((w) => !ALLOWED_WIDTHS.includes(w))) {
-        throw Object.assign(new Error(`--widths must be a subset of ${ALLOWED_WIDTHS.join(",")}`), { code: "CLI_USAGE" });
+      const tokens = parseStrictCsv(take(arg, i), arg);
+      const parsed = [];
+      for (const tok of tokens) {
+        if (!allowedWidthTokens.has(tok)) {
+          throw Object.assign(new Error(`--widths token ${JSON.stringify(tok)} is not in ${ALLOWED_WIDTHS.join(",")}`), { code: "CLI_USAGE" });
+        }
+        parsed.push(Number(tok));
       }
-      options.widths = [...new Set(items)];
+      options.widths = parsed;
       i += 1;
     } else if (arg === "--max-minutes") {
       const raw = take(arg, i);
@@ -312,35 +398,74 @@ export function parseRcQualityArgs(argv) {
   return options;
 }
 
-/** Resolve route-specific P5 page-compare allowances from a directory (<dir>/<routeId>.json) or a route-keyed JSON file. */
-export function loadAllowancesForRoute(allowPath, route) {
-  if (!allowPath) return [];
-  const resolved = path.resolve(allowPath);
-  if (!existsSync(resolved)) {
+/**
+ * Load and validate a repo-confined route allowance index against the canonical route map.
+ * Rejects repo-external paths, symlinks, and unknown route keys/tags (failing closed on typos).
+ */
+export function loadRouteAllowanceIndex(allowPath, canonicalRoutes, { repoDir = REPO_ROOT } = {}) {
+  const index = new Map();
+  if (!allowPath) return index;
+  const repo = realish(repoDir);
+  const candidate = path.isAbsolute(allowPath) ? path.resolve(allowPath) : path.resolve(repo, allowPath);
+  assertNoSymlinkAncestors(candidate, "allowPath");
+  if (!inside(candidate, repo)) {
+    throw Object.assign(new Error(`Allowance path (${allowPath}) must be inside the repository (${repo}).`), { code: "CLI_USAGE" });
+  }
+  if (!existsSync(candidate)) {
     throw Object.assign(new Error(`Allowance path does not exist: ${allowPath}`), { code: "CLI_USAGE" });
   }
-  const st = statSync(resolved);
-  if (st.isDirectory()) {
-    const perRoute = path.join(resolved, `${route.id}.json`);
-    if (!existsSync(perRoute)) return [];
-    const parsed = JSON.parse(readFileSync(perRoute, "utf8"));
-    if (!Array.isArray(parsed)) {
-      throw new Error(`Route allowance file ${perRoute} must contain a JSON array`);
-    }
-    return parsed;
+
+  const routeByKey = new Map();
+  for (const r of canonicalRoutes) {
+    routeByKey.set(r.id, r.id);
+    if (r.fullPath) routeByKey.set(r.fullPath, r.id);
+    if (r.path) routeByKey.set(r.path, r.id);
   }
-  const parsed = JSON.parse(readFileSync(resolved, "utf8"));
+  const pushEntry = (routeKey, entries, sourceLabel) => {
+    const canonicalId = routeByKey.get(routeKey);
+    if (!canonicalId) {
+      throw new Error(`Unknown route key ${JSON.stringify(routeKey)} in ${sourceLabel}`);
+    }
+    if (!index.has(canonicalId)) index.set(canonicalId, []);
+    index.get(canonicalId).push(...entries);
+  };
+
+  const st = statSync(candidate);
+  if (st.isDirectory()) {
+    assertNoSymlinks(candidate);
+    for (const entry of readdirSync(candidate, { withFileTypes: true })) {
+      if (!entry.name.endsWith(".json")) {
+        throw new Error(`Unexpected non-JSON file in allowance directory: ${entry.name}`);
+      }
+      const routeKey = entry.name.slice(0, -5);
+      const parsed = JSON.parse(readRegularNoFollow(path.join(candidate, entry.name)).toString("utf8"));
+      if (!Array.isArray(parsed)) {
+        throw new Error(`Route allowance file ${entry.name} must contain a JSON array`);
+      }
+      pushEntry(routeKey, parsed, entry.name);
+    }
+    return index;
+  }
+
+  const parsed = JSON.parse(readRegularNoFollow(candidate).toString("utf8"));
   if (Array.isArray(parsed)) {
-    return parsed
-      .filter((entry) => entry && (entry.route === route.id || entry.route === route.fullPath || entry.route === route.path))
-      .map(({ route: _route, ...rest }) => rest);
+    for (const item of parsed) {
+      if (!item || typeof item !== "object" || typeof item.route !== "string") {
+        throw new Error(`Array allowance entry in ${allowPath} must include a string route field`);
+      }
+      const { route: routeKey, ...rest } = item;
+      pushEntry(routeKey, [rest], allowPath);
+    }
+    return index;
   }
   if (parsed && typeof parsed === "object") {
-    const entries = parsed[route.id] ?? parsed[route.fullPath] ?? parsed[route.path] ?? [];
-    if (!Array.isArray(entries)) {
-      throw new Error(`Allowance entry for ${route.id} in ${allowPath} must be an array`);
+    for (const [routeKey, entries] of Object.entries(parsed)) {
+      if (!Array.isArray(entries)) {
+        throw new Error(`Allowance entry for ${routeKey} in ${allowPath} must be an array`);
+      }
+      pushEntry(routeKey, entries, allowPath);
     }
-    return entries;
+    return index;
   }
   throw new Error(`Allowance file ${allowPath} must be a JSON object keyed by route or a route-tagged array`);
 }
@@ -383,22 +508,26 @@ export function selectPlannedGroups(allGroups, { groups = null, routes = null } 
   return selected;
 }
 
+const PASSING_P5_STATUSES = new Set(["pass", "raster-only", "no-v138-reference"]);
+
 /**
  * Summarize RC site quality results against planned routes using the real P5 judgePageCaptures shape.
- * Passes iff !timedOut, every planned route completed uniquely with 0 core faults and positive P5 verdict.
+ * Passes iff !timedOut, plannedRoutes is non-empty, every planned route completed uniquely with 0 core faults
+ * and positive P5 verdict (pass / raster-only / no-v138-reference) with zero problems, stale, or unexpected diffs.
  */
 export function summarizeRcQuality({
   groups,
-  plannedRoutes = null,
+  plannedRoutes,
   routeResults,
   droppedChecks = DROPPED_MOCKUP_ONLY,
   elapsedMs,
   maxMinutes,
   timedOut = false,
 }) {
-  const expectedIds = plannedRoutes
-    ? plannedRoutes.map((r) => r.id)
-    : groups.flatMap((g) => (Array.isArray(g.routes) ? g.routes.map((r) => r.id) : []));
+  if (!Array.isArray(plannedRoutes) || plannedRoutes.length === 0) {
+    throw new Error("summarizeRcQuality requires a non-empty plannedRoutes list.");
+  }
+  const expectedIds = plannedRoutes.map((r) => r.id);
   const expectedSet = new Set(expectedIds);
   const seenIds = new Set();
 
@@ -413,7 +542,7 @@ export function summarizeRcQuality({
   for (const r of routeResults) {
     if (seenIds.has(r.id)) duplicateRoutes += 1;
     seenIds.add(r.id);
-    if (expectedSet.size > 0 && !expectedSet.has(r.id)) unexpectedRoutes += 1;
+    if (!expectedSet.has(r.id)) unexpectedRoutes += 1;
 
     const routeCoreFaults = Array.isArray(r.coreFaults) ? r.coreFaults.length : 0;
     const pc = r.pageCompare ?? {};
@@ -421,11 +550,16 @@ export function summarizeRcQuality({
     const routeStale = Array.isArray(pc.stale) ? pc.stale.length : 0;
     const routeAllowed = Array.isArray(pc.captures)
       ? pc.captures.reduce((sum, cap) => sum + (Array.isArray(cap.allowed) ? cap.allowed.length : 0), 0)
-      : Number(pc.allowedCount ?? 0);
+      : 0;
     const routeUnexpected = Array.isArray(pc.captures)
       ? pc.captures.reduce((sum, cap) => sum + (Array.isArray(cap.unexpected) ? cap.unexpected.length : 0), 0)
-      : Number(pc.unexpectedCount ?? 0);
-    const pcPassed = pc.pass === true && (pc.status === "pass" || pc.status === "no-v138-reference") && routeProblems === 0 && routeStale === 0 && routeUnexpected === 0;
+      : 0;
+    const pcPassed =
+      pc.pass === true &&
+      PASSING_P5_STATUSES.has(pc.status) &&
+      routeProblems === 0 &&
+      routeStale === 0 &&
+      routeUnexpected === 0;
 
     coreFaults += routeCoreFaults;
     allowedDifferences += routeAllowed;
@@ -435,10 +569,9 @@ export function summarizeRcQuality({
   }
 
   const missingRoutes = expectedIds.filter((id) => !seenIds.has(id));
-  const plannedCount = expectedIds.length || routeResults.length;
+  const plannedCount = expectedIds.length;
   const pass =
     !timedOut &&
-    plannedCount > 0 &&
     missingRoutes.length === 0 &&
     duplicateRoutes === 0 &&
     unexpectedRoutes === 0 &&
@@ -470,7 +603,7 @@ export function summarizeRcQuality({
   };
 }
 
-function readRegularNoFollow(filePath) {
+export function readRegularNoFollow(filePath) {
   const resolved = path.resolve(filePath);
   let fd;
   try {
@@ -483,7 +616,7 @@ function readRegularNoFollow(filePath) {
   }
 }
 
-function writeExclusiveNoFollow(destPath, bytes, mode = 0o600) {
+export function writeExclusiveNoFollow(destPath, bytes, mode = 0o600) {
   const flags =
     fsConstants.O_WRONLY |
     fsConstants.O_CREAT |
@@ -519,9 +652,29 @@ export function assertNoSymlinks(rootDir, { forbidFilename = REFERENCE_FILENAME 
   }
 }
 
+function assertNoHtmlInDecodedJson(value, label) {
+  if (typeof value === "string") {
+    if (/<!doctype\s+html|<html[\s>]/i.test(value)) {
+      throw new Error(`Refusing raw HTML markup inside decoded JSON report: ${label}`);
+    }
+    return;
+  }
+  if (Array.isArray(value)) {
+    for (const item of value) assertNoHtmlInDecodedJson(item, label);
+    return;
+  }
+  if (value && typeof value === "object") {
+    for (const [k, v] of Object.entries(value)) {
+      assertNoHtmlInDecodedJson(k, label);
+      assertNoHtmlInDecodedJson(v, label);
+    }
+  }
+}
+
 /**
- * Stage ONLY expected verified JSON reports and complete paired PNG sets from outDir into a fresh uploadDir.
- * Refuses symlinks, non-empty uploadDir, private v1.38 HTML, raw HTML markup inside JSON, or partial image sets.
+ * Stage ONLY expected verified JSON reports and complete decoded PNG sets from outDir into a fresh uploadDir.
+ * Refuses symlinks, non-empty uploadDir, private v1.38 HTML, HTML markup in decoded JSON, corrupt PNGs,
+ * or image folders not referenced by page-compare-report.json.
  */
 export function stageRcQualityArtifacts({ outDir, uploadDir, repoDir = REPO_ROOT, refPath = null }) {
   const { out, upload } = assertSafeDirs({ repoDir, outDir, uploadDir, refPath });
@@ -534,6 +687,7 @@ export function stageRcQualityArtifacts({ outDir, uploadDir, repoDir = REPO_ROOT
 
   const staged = [];
   const imageDirs = new Map();
+  let pageCompareReport = null;
 
   const walk = (srcDir, relPrefix = "") => {
     for (const entry of readdirSync(srcDir, { withFileTypes: true })) {
@@ -551,11 +705,9 @@ export function stageRcQualityArtifacts({ outDir, uploadDir, repoDir = REPO_ROOT
 
       if (!relPrefix && EXPECTED_REPORT_FILES.has(entry.name)) {
         const bytes = readRegularNoFollow(srcPath);
-        const text = bytes.toString("utf8");
-        if (/<!doctype\s+html|<html[\s>]/i.test(text)) {
-          throw new Error(`Refusing raw HTML markup inside JSON report: ${relPosix}`);
-        }
-        JSON.parse(text);
+        const decoded = JSON.parse(bytes.toString("utf8"));
+        assertNoHtmlInDecodedJson(decoded, relPosix);
+        if (entry.name === "page-compare-report.json") pageCompareReport = decoded;
         writeExclusiveNoFollow(path.join(upload, rel), bytes, 0o600);
         staged.push(relPosix);
         continue;
@@ -563,8 +715,9 @@ export function stageRcQualityArtifacts({ outDir, uploadDir, repoDir = REPO_ROOT
 
       if (relPosix.startsWith("page-compare/") && ALLOWED_IMAGE_NAMES.has(entry.name)) {
         const bytes = readRegularNoFollow(srcPath);
-        if (bytes.length < PNG_MAGIC.length || !bytes.subarray(0, PNG_MAGIC.length).equals(PNG_MAGIC)) {
-          throw new Error(`Invalid PNG artifact: ${srcPath}`);
+        const decodedPng = PNG.sync.read(bytes);
+        if (!(decodedPng.width > 0 && decodedPng.height > 0)) {
+          throw new Error(`Invalid PNG dimensions in ${srcPath}`);
         }
         writeExclusiveNoFollow(path.join(upload, rel), bytes, 0o600);
         staged.push(relPosix);
@@ -585,9 +738,29 @@ export function stageRcQualityArtifacts({ outDir, uploadDir, repoDir = REPO_ROOT
       throw new Error(`Missing required report in RC quality output: ${required}`);
     }
   }
+
+  // Cross-check image directories against reported routes/diffs in page-compare-report.json.
+  const expectedImageDirs = new Set();
+  for (const r of pageCompareReport?.routes ?? []) {
+    for (const cap of r.pageCompare?.captures ?? []) {
+      const w = cap?.profile?.width;
+      const changed = cap?.pixels?.changed ?? 0;
+      if (w && changed > 0) {
+        expectedImageDirs.add(`page-compare/${r.id}-w${w}`);
+      }
+    }
+  }
   for (const [dirRel, names] of imageDirs.entries()) {
-    if (!names.has("v138.png") || !names.has("site.png")) {
+    if (!names.has("v138.png") || !names.has("site.png") || !names.has("diff.png")) {
       throw new Error(`Incomplete paired image set in ${dirRel}: found ${[...names].sort().join(", ")}`);
+    }
+    if (!expectedImageDirs.has(dirRel)) {
+      throw new Error(`Unreferenced image directory in RC quality output: ${dirRel}`);
+    }
+  }
+  for (const expectedDir of expectedImageDirs) {
+    if (!imageDirs.has(expectedDir)) {
+      throw new Error(`Missing paired image set for reported diff: ${expectedDir}`);
     }
   }
 
