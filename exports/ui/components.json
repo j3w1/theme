@@ -5831,6 +5831,180 @@
       "markdownUrl": "https://j3w1.github.io/theme/components/j3descriptionlist.md"
     },
     {
+      "name": "J3Timeline",
+      "props": {
+        "items": {
+          "required": false,
+          "type": "readonly J3TimelineItem[]"
+        },
+        "current": {
+          "required": false,
+          "type": "string | number"
+        },
+        "day": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "progress": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "stepper": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {
+        "item": {
+          "props": [
+            "scope: { item: J3TimelineItem }"
+          ]
+        }
+      },
+      "events": {},
+      "methods": {},
+      "keyboard": "Adds no tab stop of its own. Controls placed inside the #item slot keep their own keyboard order and focus rings.",
+      "accessibility": "Renders an ordered list (ol) of milestones or scheduled work with 13 / 18 px mono typography (D-061 rem products). The active step matched by current sets aria-current=\"step\" with bold v5 heading text; progress and stepper modes draw 10 px circular progress nodes (money-in ✓ for done, accent dot with a 2 px canvas inner ring for current, hollow edge ring and muted text for pending), horizontal stepper mode connects adjacent steps with 1 px v5 line rules, meta lines render as muted 11 / 16 px rows under the title in a subgrid, and day mode plots bounded 0–24 hour accent bars on 4 px v5 track lanes (aria-hidden). Selection follows the provider and defaults to on for content.",
+      "purpose": "Show a sequence of decisions or a day of scheduled work.",
+      "usage": "Use the current item key for the active step. Set start and end as local hours for day lanes.",
+      "onPhones": "Milestone details wrap alongside the rail. Scroll the schedule inside its frame.",
+      "doAndDont": {
+        "do": [
+          "Use the vertical variant for audit logs and the compact stepper for 3–6 linear stages."
+        ],
+        "dont": [
+          "Don’t crowd more than 6 steps into a horizontal stepper (switch to vertical)."
+        ]
+      },
+      "states": [
+        "Done node",
+        "Current node",
+        "Pending node"
+      ],
+      "related": [
+        "j3list",
+        "j3listrow",
+        "j3activityrow"
+      ],
+      "change": null,
+      "id": "j3timeline",
+      "group": "Data display > Lists",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-accent",
+        "--color-v5-active",
+        "--color-v5-canvas",
+        "--color-v5-edge",
+        "--color-v5-green",
+        "--color-v5-heading",
+        "--color-v5-line",
+        "--color-v5-money-in",
+        "--color-v5-muted",
+        "--color-v5-text",
+        "--color-v5-track",
+        "--font-weight-bold",
+        "--font-weight-regular",
+        "--radius-none",
+        "--v5-size-control-height",
+        "--v5-size-gap",
+        "--v5-size-hair",
+        "--v5-size-space-12",
+        "--v5-size-space-16",
+        "--v5-size-space-4",
+        "--v5-size-space-6",
+        "--v5-type-font-caption",
+        "--v5-type-font-panel",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3timeline/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3timeline.md"
+    },
+    {
+      "name": "J3Board",
+      "props": {
+        "label": {
+          "required": false,
+          "type": "string"
+        },
+        "columns": {
+          "required": false,
+          "type": "readonly J3BoardColumn[]"
+        },
+        "disabled": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {},
+      "events": {
+        "move": {
+          "payload": [
+            "payload: J3BoardMovePayload"
+          ]
+        },
+        "update:columns": {
+          "payload": [
+            "columns: J3BoardColumn[]"
+          ]
+        }
+      },
+      "methods": {},
+      "keyboard": "Each enabled task card is a native tertiary J3Button in source order drawing J3Button's 1 px v5 focus ring at 2 px offset on keyboard focus only. Pressing ArrowLeft or ArrowRight moves the focused task to the adjacent column when capacity allows, emits move and update:columns, announces the result in the role status live region, and restores focus to the moved task. Focus after a move follows the card by its id. Give every task a unique id (or keep the same object when you re-sort); two tasks with the same id can't be told apart. Pressing Escape during a pointer drag cancels the drag without moving, announces the cancellation in the role status live region, and returns focus to the dragged card or its column. On coarse pointers, per-task ← and → buttons provide single-tap column moves without dragging and are disabled at the first or last column.",
+      "accessibility": "Renders a role group container named by label (default \"Work board\") with stage sections carrying bold 13 / 18 px heading titles over a 1 px v5 line rule and a J3Status count chip (warning at or above limit, idle below limit, formatted with en-US grouping as n or n / limit). Empty stages render a \"No tasks\" note, and a trailing role status live region announces guidance, capacity refusals (\"<column> is at its limit.\") and completed moves (\"<task> moved to <column>.\"). On coarse pointers, columns snap inside a horizontal J3ScrollArea rail while task buttons switch touch-action to pan-x pan-y pinch-zoom so scrolling stays smooth. disabled and enclosing disabled fieldsets lock all keyboard moves, drags and move buttons with 38 % opacity and not-allowed cursors. Selection follows the provider and defaults to on for content.",
+      "purpose": "Move tasks across work stages with a limit on each queue.",
+      "usage": "Drag a task or focus it and press an arrow key. A full stage refuses another task.",
+      "onPhones": "Swipe between snapping columns. Use a task control to move work without dragging.",
+      "doAndDont": {
+        "do": [],
+        "dont": []
+      },
+      "states": [
+        "At capacity",
+        "Read only"
+      ],
+      "related": [
+        "j3list",
+        "j3listrow",
+        "j3activityrow"
+      ],
+      "change": null,
+      "id": "j3board",
+      "group": "Data display > Lists",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-heading",
+        "--color-v5-hover",
+        "--color-v5-line",
+        "--color-v5-subtle",
+        "--color-v5-text",
+        "--font-weight-bold",
+        "--v5-size-gap",
+        "--v5-size-hair",
+        "--v5-size-space-12",
+        "--v5-size-space-4",
+        "--v5-size-space-6",
+        "--v5-size-space-8",
+        "--v5-type-font-caption",
+        "--v5-type-font-panel",
+        "--v5-type-font-ui",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3board/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3board.md"
+    },
+    {
       "name": "J3PlatformMark",
       "props": {
         "platform": {

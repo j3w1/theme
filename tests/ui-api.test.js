@@ -54,6 +54,7 @@ test("UI API tables and catalogue regenerate together and report drift without w
     "J3Money", "J3CurrencyCoin",
     "J3EmptyState", "J3ErrorState", "J3WaitState",
     "J3Stat", "J3StatList", "J3DescriptionList",
+    "J3Timeline", "J3Board",
     // C5 components (C5 coordinator).
     "J3PlatformMark",
     "J3BarcodeLabel",
