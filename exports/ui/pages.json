@@ -7,7 +7,7 @@
   "version": "5.0.0-alpha.0",
   "counts": {
     "components": 153,
-    "shippedComponents": 64,
+    "shippedComponents": 75,
     "pages": 41,
     "total": 194
   },
@@ -62,9 +62,9 @@
         "j3toast"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3alert/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3alert.md"
     },
     {
       "id": "j3allocationsplit",
@@ -169,9 +169,9 @@
         "j3skiplink"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3appbar/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3appbar.md"
     },
     {
       "id": "j3assetrow",
@@ -303,9 +303,9 @@
         "j3toast"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3banner/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3banner.md"
     },
     {
       "id": "j3barcodelabel",
@@ -353,9 +353,9 @@
         "j3activityrow"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3board/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3board.md"
     },
     {
       "id": "j3breadcrumbs",
@@ -1023,9 +1023,9 @@
         "j3activityrow"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3descriptionlist/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3descriptionlist.md"
     },
     {
       "id": "j3diagnostics",
@@ -1931,9 +1931,9 @@
         "j3numberfield"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3inlineedit/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3inlineedit.md"
     },
     {
       "id": "j3jsonviewer",
@@ -3477,9 +3477,9 @@
         "j3statlist"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3stat/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3stat.md"
     },
     {
       "id": "j3statlist",
@@ -3501,9 +3501,9 @@
         "j3stat"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3statlist/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3statlist.md"
     },
     {
       "id": "j3status",
@@ -3648,9 +3648,9 @@
         "j3numberfield"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3taginput/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3taginput.md"
     },
     {
       "id": "j3terminal",
@@ -3854,9 +3854,9 @@
         "j3activityrow"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3timeline/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3timeline.md"
     },
     {
       "id": "j3timepicker",
@@ -3939,9 +3939,9 @@
         "j3banner"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3toast/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3toast.md"
     },
     {
       "id": "j3togglebutton",

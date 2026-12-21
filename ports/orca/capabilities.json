@@ -2472,6 +2472,26 @@
       "surface": "outside-terminal",
       "reason": "color.v5.tool-frame: accepted 5.0 colour role not mapped to an Orca port key prior to release."
     },
+    "color.v5.device-bezel": {
+      "state": "out-of-scope",
+      "surface": "outside-terminal",
+      "reason": "color.v5.device-bezel: accepted 5.0 colour role not mapped to an Orca port key prior to release."
+    },
+    "color.v5.remote-scrim": {
+      "state": "out-of-scope",
+      "surface": "outside-terminal",
+      "reason": "color.v5.remote-scrim: accepted 5.0 colour role not mapped to an Orca port key prior to release."
+    },
+    "color.v5.explorer-selected": {
+      "state": "out-of-scope",
+      "surface": "outside-terminal",
+      "reason": "color.v5.explorer-selected: accepted 5.0 colour role not mapped to an Orca port key prior to release."
+    },
+    "color.v5.explorer-selected-border": {
+      "state": "out-of-scope",
+      "surface": "outside-terminal",
+      "reason": "color.v5.explorer-selected-border: accepted 5.0 colour role not mapped to an Orca port key prior to release."
+    },
     "color.v5.sky": {
       "state": "out-of-scope",
       "surface": "outside-terminal",

@@ -41,6 +41,7 @@ const names = [
   "J3TimePicker",
   "J3Range", "J3RangeSlider",
   "J3Multiselect",
+  "J3TagInput", "J3InlineEdit",
   "J3VirtualList", "J3Status", "J3Thumbnail", "J3Tooltip", "J3Popover",
   // C2 components (C2 coordinator).
   "J3Text", "J3RelativeTime",
@@ -48,11 +49,15 @@ const names = [
   "J3Page", "J3PageHeader",
   "J3CommandPalette",
   "J3Tabs",
+  "J3AppBar",
   // C3 components (C3 coordinator).
   "J3Badge", "J3Chip", "J3Avatar",
   "J3Skeleton", "J3LoadingIndicator", "J3Progress", "J3RouteProgress",
   "J3Money", "J3CurrencyCoin",
   "J3EmptyState", "J3ErrorState", "J3WaitState",
+  "J3Stat", "J3StatList", "J3DescriptionList",
+  "J3Timeline", "J3Board",
+  "J3Alert", "J3Banner", "J3Toast",
   // C5 components (C5 coordinator).
   "J3PlatformMark",
   "J3BarcodeLabel",
@@ -92,6 +97,8 @@ const requiredTokens = {
   J3Range: ["--v5-size-control-height", "--v5-size-space-8", "--v5-size-space-6", "--v5-size-space-4", "--v5-size-space-2", "--v5-size-space-10", "--v5-size-hair", "--v5-size-icon-size", "--color-v5-canvas", "--color-v5-text", "--color-v5-heading", "--color-v5-bright", "--color-v5-control", "--color-v5-active", "--color-v5-accent", "--color-v5-focus", "--color-v5-danger", "--v5-state-disabled-opacity", "--v5-type-mono", "--v5-type-font-ui", "--v5-motion-quick"], // C1 row 23
   J3RangeSlider: ["--v5-size-control-height", "--v5-size-space-8", "--v5-size-space-6", "--v5-size-space-4", "--v5-size-space-2", "--v5-size-space-10", "--v5-size-hair", "--v5-size-icon-size", "--color-v5-canvas", "--color-v5-text", "--color-v5-heading", "--color-v5-bright", "--color-v5-control", "--color-v5-active", "--color-v5-accent", "--color-v5-focus", "--color-v5-danger", "--v5-state-disabled-opacity", "--v5-type-mono", "--v5-type-font-ui", "--v5-motion-quick"], // C1 row 24
   J3Multiselect: ["--color-v5-rose", "--color-v5-control", "--color-v5-primary", "--color-v5-bright", "--v5-state-disabled-opacity"],
+  J3TagInput: ["--color-v5-text", "--color-v5-edge", "--color-v5-canvas", "--color-v5-heading", "--color-v5-muted", "--color-v5-active", "--color-v5-control", "--color-v5-danger", "--color-v5-hover", "--v5-size-hair", "--v5-size-space-2", "--v5-size-space-4", "--v5-size-space-6", "--v5-size-space-8", "--v5-size-option-height", "--v5-size-option-inset", "--v5-size-check-slot", "--v5-type-font-ui", "--v5-type-leading-ui", "--v5-type-font-panel", "--v5-type-mono", "--v5-state-disabled-opacity"], // C1 row 12
+  J3InlineEdit: ["--color-v5-heading", "--color-v5-line", "--color-v5-danger", "--v5-size-hair", "--v5-size-control-height", "--v5-size-space-4", "--v5-size-space-6", "--v5-size-space-8", "--v5-type-font-ui", "--v5-type-mono"], // C1 row 13
   J3VirtualList: ["--v5-size-space-8", "--v5-size-hair", "--color-v5-hairline", "--color-v5-zebra", "--color-v5-muted"], // C0 row 10
   J3Status: ["--color-v5-status-quiet", "--color-v5-status-ok", "--v5-type-font-ui", "--v5-motion-progress-slide"], // C0 row 9
   J3Thumbnail: ["--v5-size-hair", "--color-v5-edge", "--color-v5-active", "--color-v5-focus", "--color-v5-muted", "--v5-type-font-caption", "--color-v5-disabled-border", "--v5-state-disabled-opacity"], // C0 row 13
@@ -105,6 +112,7 @@ const requiredTokens = {
   J3PageHeader: ["--v5-size-gap", "--density-row-height", "--color-v5-heading", "--v5-type-font-h1", "--v5-type-leading-heading", "--v5-type-font-caption", "--color-v5-title-line"], // C2 row 2
   J3CommandPalette: ["--color-v5-canvas", "--color-v5-control", "--color-v5-line", "--color-v5-edge", "--color-v5-active", "--color-v5-focus", "--color-v5-backdrop", "--color-v5-title-line", "--color-v5-text", "--color-v5-rose", "--color-v5-heading", "--color-v5-bright", "--color-v5-muted", "--color-v5-subtle", "--color-v5-hover", "--v5-size-control-height", "--v5-size-option-height", "--v5-size-option-inset", "--v5-size-check-slot", "--v5-size-gutter", "--v5-type-font-panel", "--v5-type-font-ui", "--v5-type-font-caption", "--v5-type-mono"], // C2 row 20
   J3Tabs: ["--color-v5-text", "--color-v5-muted", "--color-v5-heading", "--color-v5-bright", "--color-v5-canvas", "--color-v5-accent", "--color-v5-hover", "--color-v5-ghost-hover", "--color-v5-focus", "--color-v5-disabled-border", "--v5-state-disabled-opacity", "--v5-size-control-height", "--v5-size-space-4", "--v5-size-space-8", "--v5-size-gutter", "--v5-size-hair", "--v5-type-font-panel", "--v5-type-font-caption", "--v5-type-leading-reading", "--v5-type-mono", "--v5-motion-motion", "--v5-motion-motion-fast", "--v5-motion-motion-ease"], // C2 row 13
+  J3AppBar: ["--color-v5-canvas", "--color-v5-text", "--color-v5-heading", "--color-v5-muted", "--color-v5-line", "--color-v5-focus", "--v5-size-hair", "--v5-size-gap", "--v5-size-space-4", "--v5-size-space-10", "--v5-type-font-panel", "--v5-type-font-caption", "--v5-type-mono"], // C2 row 9
   // C3 components (C3 coordinator).
   J3Badge: ["--color-v5-canvas", "--color-v5-line", "--color-v5-muted", "--color-v5-green", "--color-v5-gold", "--color-v5-danger", "--color-v5-sky", "--color-v5-accent", "--color-v5-track", "--color-v5-heading", "--color-v5-focus", "--v5-size-hair", "--v5-size-space-4", "--v5-type-font-caption", "--v5-type-mono"], // C3 row 1
   J3Chip: ["--color-v5-canvas", "--color-v5-line", "--color-v5-edge", "--color-v5-text", "--color-v5-heading", "--color-v5-raised", "--color-v5-hover", "--color-v5-ghost-hover", "--color-v5-select", "--color-v5-on-hover", "--color-v5-on-press", "--color-v5-selected", "--color-v5-chip-remove", "--color-v5-accent", "--color-v5-focus", "--color-v5-disabled-border", "--v5-state-disabled-opacity", "--v5-size-chip-height", "--v5-size-hair", "--v5-type-font-caption", "--v5-type-font-h3", "--v5-type-mono"], // C3 row 2
@@ -118,6 +126,14 @@ const requiredTokens = {
   J3EmptyState: ["--color-v5-canvas", "--color-v5-line", "--color-v5-structure", "--color-v5-text", "--color-v5-rose", "--color-v5-heading", "--color-v5-active", "--v5-size-hair", "--v5-size-space-12", "--v5-type-font-panel", "--v5-type-font-caption", "--v5-motion-motion-fast"], // C3 row 34
   J3ErrorState: ["--color-v5-canvas", "--color-v5-line", "--color-v5-track", "--color-v5-text", "--color-v5-rose", "--color-v5-heading", "--color-v5-muted", "--color-v5-danger", "--color-v5-active", "--color-v5-accent", "--v5-size-hair", "--v5-size-space-12", "--v5-type-font-panel", "--v5-type-mono", "--v5-motion-motion-fast"], // C3 row 35
   J3WaitState: ["--color-v5-canvas", "--color-v5-line", "--color-v5-selected", "--color-v5-text", "--color-v5-rose", "--color-v5-heading", "--color-v5-focus", "--v5-size-hair", "--v5-size-space-8", "--v5-size-space-12", "--v5-type-font-ui", "--v5-type-font-panel", "--v5-type-mono", "--v5-motion-motion-fast", "--v5-motion-motion-regular"], // C3 row 36
+  J3Stat: ["--v5-size-space-4", "--v5-size-space-12", "--v5-size-hair", "--v5-size-gap", "--color-v5-text", "--color-v5-canvas", "--color-v5-line", "--color-v5-active", "--color-v5-money-out", "--color-v5-money-in", "--color-v5-money-label", "--color-v5-heading", "--color-v5-danger", "--color-v5-gold", "--color-v5-green", "--color-v5-status-info", "--color-v5-muted"], // C3 row 4
+  J3StatList: ["--v5-size-gap", "--v5-size-space-12", "--v5-size-space-8", "--v5-size-space-6", "--v5-size-space-10", "--v5-size-hair", "--color-v5-canvas", "--color-v5-control", "--color-v5-text", "--color-v5-heading", "--color-v5-title-line", "--color-v5-data-rule", "--color-v5-subtle", "--color-v5-money-in", "--color-v5-money-out", "--color-v5-money-label", "--color-v5-gold", "--v5-type-font-h2", "--v5-type-leading-heading"], // C3 row 5
+  J3DescriptionList: ["--v5-size-space-8", "--v5-size-space-16", "--v5-size-space-10", "--v5-size-space-12", "--v5-size-hair", "--color-v5-canvas", "--color-v5-line", "--color-v5-text", "--color-v5-muted"], // C3 row 9
+  J3Timeline: ["--color-v5-canvas", "--color-v5-text", "--color-v5-heading", "--color-v5-muted", "--color-v5-edge", "--color-v5-line", "--color-v5-active", "--color-v5-accent", "--color-v5-green", "--color-v5-money-in", "--color-v5-track", "--v5-size-hair", "--v5-size-gap", "--v5-size-control-height", "--v5-type-font-panel", "--v5-type-font-caption", "--v5-type-mono"], // C3 row 10
+  J3Board: ["--color-v5-text", "--color-v5-heading", "--color-v5-subtle", "--color-v5-line", "--color-v5-hover", "--v5-size-hair", "--v5-size-gap", "--v5-size-space-4", "--v5-size-space-6", "--v5-size-space-8", "--v5-size-space-12", "--v5-type-font-panel", "--v5-type-font-ui", "--v5-type-font-caption", "--v5-type-mono"], // C3 row 11
+  J3Alert: ["--color-v5-sky", "--color-v5-green", "--color-v5-gold", "--color-v5-danger", "--color-v5-canvas", "--color-v5-rose", "--color-v5-heading", "--color-v5-selected", "--color-v5-focus", "--color-v5-text", "--v5-size-gap", "--v5-size-hair", "--v5-size-space-4", "--v5-size-space-6", "--v5-size-space-8", "--v5-type-font-panel", "--v5-type-font-ui", "--v5-type-mono", "--v5-motion-motion-fast", "--v5-motion-motion-regular"], // C3 row 27
+  J3Banner: ["--color-v5-sky", "--color-v5-green", "--color-v5-gold", "--color-v5-danger", "--color-v5-canvas", "--color-v5-rose", "--color-v5-heading", "--color-v5-selected", "--color-v5-focus", "--color-v5-text", "--v5-size-gap", "--v5-size-hair", "--v5-size-space-4", "--v5-size-space-6", "--v5-size-space-8", "--v5-type-font-panel", "--v5-type-font-ui", "--v5-type-leading-ui", "--v5-type-mono", "--v5-motion-motion-fast", "--v5-motion-motion-regular"], // C3 row 28
+  J3Toast: ["--color-v5-sky", "--color-v5-green", "--color-v5-gold", "--color-v5-danger", "--color-v5-canvas", "--color-v5-rose", "--color-v5-heading", "--color-v5-selected", "--color-v5-focus", "--color-v5-text", "--v5-size-gap", "--v5-size-hair", "--v5-size-space-4", "--v5-size-space-6", "--v5-size-space-8", "--v5-type-font-panel", "--v5-type-font-ui", "--v5-type-mono", "--v5-motion-motion", "--v5-motion-motion-ease", "--v5-motion-motion-fast", "--v5-motion-motion-regular"], // C3 row 29
   // C5 components (C5 coordinator).
   J3PlatformMark: ["--v5-size-space-16", "--v5-type-mono", "--color-v5-1688-brand", "--color-v5-aliwangwang", "--color-v5-wechat", "--color-v5-whatsapp", "--color-v5-taobao", "--color-v5-active", "--color-v5-facebook", "--color-v5-instagram", "--color-v5-xiaohongshu", "--color-v5-pinduoduo", "--color-v5-jd", "--color-v5-telegram"], // C5 row 1
   J3BarcodeLabel: ["--color-v5-print-surface", "--color-v5-line", "--color-v5-rose", "--color-v5-danger", "--v5-size-hair", "--v5-size-space-4", "--v5-size-space-8", "--v5-size-space-12", "--v5-type-font-caption", "--v5-type-font-panel", "--v5-type-leading-reading", "--v5-type-mono"], // C5 row 11
@@ -255,6 +271,7 @@ test("the focus table covers every shipped component in it and only them", async
     "J3TimePicker",
     "J3Range", "J3RangeSlider",
     "J3Multiselect",
+    "J3TagInput", "J3InlineEdit",
   ];
   const c2 = [
     // C2 components (C2 coordinator).
@@ -263,6 +280,7 @@ test("the focus table covers every shipped component in it and only them", async
     "J3Page", "J3PageHeader",
     "J3CommandPalette",
     "J3Tabs",
+    "J3AppBar",
   ];
   const c3 = [
     // C3 components (C3 coordinator).
@@ -270,6 +288,9 @@ test("the focus table covers every shipped component in it and only them", async
     "J3Skeleton", "J3LoadingIndicator", "J3Progress", "J3RouteProgress",
     "J3Money", "J3CurrencyCoin",
     "J3EmptyState", "J3ErrorState", "J3WaitState",
+    "J3Stat", "J3StatList", "J3DescriptionList",
+    "J3Timeline", "J3Board",
+    "J3Alert", "J3Banner", "J3Toast",
   ];
   const c5 = [
     // C5 components (C5 coordinator).
@@ -299,6 +320,8 @@ test("the focus table covers every shipped component in it and only them", async
   assert.match(table, /\| J3RangeSlider \| .*lower handle.* \| 1 px solid v5 focus red, 1 px outside its edge \|/);
   assert.match(table, /\| J3RangeSlider \| .*upper handle.* \| 1 px solid v5 focus red, 1 px outside its edge \|/);
   assert.match(table, /\| J3Multiselect \| .* \| 1 px solid v5 focus red, 2 px outside its edge \|/);
+  assert.match(table, /\| J3TagInput \| .* \| 1 px solid v5 focus red, 0 px outside its edge \|/);
+  assert.match(table, /\| J3InlineEdit \| .* \| J3Button's ring \|/);
 });
 
 test("llms links use the release tag and full text preserves exact twins in navigation order", async () => {

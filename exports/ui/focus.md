@@ -51,6 +51,9 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3RangeSlider | The lower handle (whose border clears while the ring shows) | 1 px solid v5 focus red, 1 px outside its edge |
 | J3RangeSlider | The upper handle (whose border clears while the ring shows) | 1 px solid v5 focus red, 1 px outside its edge |
 | J3Multiselect | The multiple selection trigger | 1 px solid v5 focus red, 2 px outside its edge |
+| J3TagInput | Each tag's remove button (when populated and editable) | 1 px solid v5 focus red, 0 px outside its edge |
+| J3TagInput | The input | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
+| J3InlineEdit | The read-mode edit trigger | J3Button's ring |
 | J3Text | none | no focusable element of its own |
 | J3RelativeTime | The time (tabindex 0) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Splitter | The divider | 1 px solid v5 focus red, 2 px outside its edge |
@@ -62,6 +65,8 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3CommandPalette | The body scroll area viewport, when the modal is shorter than its content (tabindex 0) | J3ScrollArea's ring |
 | J3CommandPalette | The results scroll area viewport, when results overflow (tabindex 0) | J3ScrollArea's ring |
 | J3Tabs | The tablist's one tab stop: the selected tab, else the first enabled tab | 1 px solid v5 focus red, 3 px inside its edge |
+| J3AppBar | The version stamp (tabindex 0, while shown inline) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3AppBar | The fallback More popover trigger (when the bar overflows with no inline menu) | J3Button's ring |
 | J3Badge | A toggle badge (when pressed is set) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Badge | The remove button (when removable) | J3Button's ring |
 | J3Chip | A toggle chip (when pressed is set) | 1 px solid v5 focus red, 2 px outside its edge |
@@ -83,6 +88,20 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3WaitState | The details toggle button | 1 px solid v5 focus red, 1 px inside its edge |
 | J3WaitState | The Retry button | J3Button's ring |
 | J3WaitState | The Dismiss button | J3Button's ring |
+| J3Stat | none | no focusable element of its own |
+| J3StatList | none | no focusable element of its own |
+| J3DescriptionList | none | no focusable element of its own |
+| J3Timeline | none | no focusable element of its own |
+| J3Board | Each enabled task button (and each enabled ←/→ move button on coarse pointers) | J3Button's ring |
+| J3Alert | The details toggle button | 1 px solid v5 focus red, 1 px inside its edge |
+| J3Alert | The Retry button | J3Button's ring |
+| J3Alert | The Dismiss button | J3Button's ring |
+| J3Banner | The details toggle button | 1 px solid v5 focus red, 1 px inside its edge |
+| J3Banner | The Retry button | J3Button's ring |
+| J3Banner | The Dismiss button | J3Button's ring |
+| J3Toast | The details toggle button | 1 px solid v5 focus red, 1 px inside its edge |
+| J3Toast | The Retry button | J3Button's ring |
+| J3Toast | The Dismiss button | J3Button's ring |
 | J3PlatformMark | none | no focusable element of its own |
 | J3BarcodeLabel | none | no focusable element of its own |
 | J3Code | The active header tab (when tabs are provided) | 1 px solid v5 focus red, 3 px inside its edge |

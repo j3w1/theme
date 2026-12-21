@@ -35,6 +35,8 @@
 @import "./components/j3range.css";
 @import "./components/j3rangeslider.css";
 @import "./components/j3multiselect.css";
+@import "./components/j3taginput.css";
+@import "./components/j3inlineedit.css";
 /* C2 components, navigation, layout, text and overlays (C2 coordinator): each in its own @layer j3.components block. */
 @import "./components/j3text.css";
 @import "./components/j3relativetime.css";
@@ -43,6 +45,7 @@
 @import "./components/j3pageheader.css";
 @import "./components/j3commandpalette.css";
 @import "./components/j3tabs.css";
+@import "./components/j3appbar.css";
 /* C3 components (C3 coordinator): each in its own @layer j3.components block. */
 @import "./components/j3badge.css";
 @import "./components/j3chip.css";
@@ -56,6 +59,14 @@
 @import "./components/j3emptystate.css";
 @import "./components/j3errorstate.css";
 @import "./components/j3waitstate.css";
+@import "./components/j3stat.css";
+@import "./components/j3statlist.css";
+@import "./components/j3descriptionlist.css";
+@import "./components/j3timeline.css";
+@import "./components/j3board.css";
+@import "./components/j3alert.css";
+@import "./components/j3banner.css";
+@import "./components/j3toast.css";
 /* C5 components (C5 coordinator): each in its own @layer j3.components block. */
 @import "./components/j3platformmark.css";
 @import "./components/j3barcodelabel.css";
