@@ -16,10 +16,10 @@
   }
   /* Rose at rest and when disabled, bright on hover, active while open (hovered or not). */
   @media (hover: hover) {
-    .j3-popover :hover:not(:disabled) > .j3-popover-chevron { color: var(--color-v5-bright); }
+    .j3-popover :hover:not(:disabled) > .j3-button-label > .j3-popover-chevron { color: var(--color-v5-bright); }
   }
-  .j3-popover [aria-expanded="true"] > .j3-popover-chevron { transform: rotate(180deg); }
-  .j3-popover [aria-expanded="true"]:not(:disabled) > .j3-popover-chevron { color: var(--color-v5-active); }
+  .j3-popover [aria-expanded="true"] > .j3-button-label > .j3-popover-chevron { transform: rotate(180deg); }
+  .j3-popover [aria-expanded="true"]:not(:disabled) > .j3-button-label > .j3-popover-chevron { color: var(--color-v5-active); }
   .j3-popover > .j3-popover-panel {
     position: fixed;
     inset: auto;

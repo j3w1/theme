@@ -56,7 +56,8 @@
       border-color: Highlight !important;
       color: HighlightText !important;
     }
-    .j3-toggle-button[aria-pressed="true"] > :is(.j3-icon, .j3-button-arc) { color: inherit !important; }
+    .j3-toggle-button[aria-pressed="true"] > .j3-button-label > .j3-icon,
+    .j3-toggle-button[aria-pressed="true"] > .j3-button-arc { color: inherit !important; }
     .j3-toggle-button[aria-pressed="true"]:disabled {
       background-color: GrayText !important;
       border-color: GrayText !important;
