@@ -35,14 +35,14 @@
      It does not stretch beside taller icon-only members. */
   /* A labelled member draws its icon at J3Button's 16 px, so its row stays one label line and the focus padding above
      holds for it too. The cap takes the kit's J3Icon holder, an img, or an svg with a viewBox, at the top of the icon
-     slot or inside HTML wrappers; an img keeps its proportions. What sits inside a capped svg scales with it. A wrapped
-     graphic is laid out as a block, so no text line around it makes the row taller; wrappers keep their own display,
-     hidden included. An svg without a viewBox cannot scale, so it keeps its own size (A119). Icon-only members keep
-     their own icon size. */
-  .j3-button-group > .j3-button:not(.j3-button--icon-only) > .j3-button-label > .j3-icon,
+     slot or inside HTML wrappers; an img keeps its proportions. Nothing inside an svg is capped: it scales with that
+     svg. A wrapped graphic sits at the top of its text line, so the line's descent does not make the row taller, and
+     text beside it stays inline. An svg without a viewBox, alone or in a J3Icon, cannot scale, so it keeps its own size
+     (A119). Icon-only members keep their own icon size. */
+  .j3-button-group > .j3-button:not(.j3-button--icon-only) > .j3-button-label > .j3-icon:not(:has(> svg:not([viewBox]))),
   .j3-button-group > .j3-button:not(.j3-button--icon-only) > .j3-button-label > svg[viewBox],
   .j3-button-group > .j3-button:not(.j3-button--icon-only) > .j3-button-label > img,
-  .j3-button-group > .j3-button:not(.j3-button--icon-only) > .j3-button-label > :not(.j3-button-text) .j3-icon,
+  .j3-button-group > .j3-button:not(.j3-button--icon-only) > .j3-button-label > :not(.j3-button-text) .j3-icon:not(:has(> svg:not([viewBox]))):not(svg *),
   .j3-button-group > .j3-button:not(.j3-button--icon-only) > .j3-button-label > :not(.j3-button-text) svg[viewBox]:not(svg svg),
   .j3-button-group > .j3-button:not(.j3-button--icon-only) > .j3-button-label > :not(.j3-button-text) img:not(svg img) {
     min-width: 0;
@@ -54,11 +54,8 @@
   .j3-button-group > .j3-button:not(.j3-button--icon-only) > .j3-button-label > :not(.j3-button-text) img:not(svg img) {
     object-fit: contain;
   }
-  .j3-button-group > .j3-button:not(.j3-button--icon-only) > .j3-button-label > :not(.j3-button-text) :is(svg[viewBox]:not(svg svg), img:not(svg img)):not([hidden]) {
-    display: block;
-  }
-  .j3-button-group > .j3-button:not(.j3-button--icon-only) > .j3-button-label > :not(.j3-button-text) .j3-icon:not([hidden]) {
-    display: flex;
+  .j3-button-group > .j3-button:not(.j3-button--icon-only) > .j3-button-label > :not(.j3-button-text) :is(.j3-icon:not(svg *), svg[viewBox]:not(svg svg), img:not(svg img)) {
+    vertical-align: top;
   }
   .j3-button-group > .j3-button:not(.j3-button--icon-only):focus-visible {
     align-self: flex-start;

@@ -141,6 +141,38 @@ createApp(() => [
       default: () => "Hidden",
     }),
   ]),
+  // #473 review a4: an icon and text sharing a wrapper; a registry icon whose svg has no viewBox; a J3Icon inside an
+  // svg's foreignObject, with and without a viewBox on the outer svg.
+  h(J3Provider, { icons: { "own-plain": () => h("svg", { class: "own-registry-svg", width: 24, height: 24, "aria-hidden": "true" },
+    h("rect", { class: "own-registry-art", x: 18, y: 8, width: 6, height: 8, fill: "currentColor" })) } }, () =>
+    h(J3ButtonGroup, { label: "Mixed and registry icons" }, () => [
+      h(J3Button, null, {
+        icon: () => h("span", null, h("span", { class: "own-mixed-svg" }, [
+          h("svg", { class: "own-mixed-glyph", width: 12, height: 12, viewBox: "0 0 12 12", "aria-hidden": "true" },
+            h("rect", { width: 12, height: 12, fill: "currentColor" })),
+          " x",
+        ])),
+        default: () => "MixedSvg",
+      }),
+      h(J3Button, null, {
+        icon: () => h("span", null, h("span", { class: "own-mixed-icon" }, [h(J3Icon, { name: "save", size: 12, class: "own-mixed-glyph" }), " y"])),
+        default: () => "MixedIcon",
+      }),
+      h(J3Button, null, {
+        icon: () => h(J3Icon, { name: "own-plain", size: 24, class: "own-registry" }),
+        default: () => "Registry",
+      }),
+      h(J3Button, null, {
+        icon: () => h("svg", { width: 32, height: 24, viewBox: "0 0 32 24", "aria-hidden": "true" },
+          h("foreignObject", { width: 32, height: 24 }, h(J3Icon, { name: "save", size: 24, class: "own-foreign-icon" }))),
+        default: () => "Foreign",
+      }),
+      h(J3Button, null, {
+        icon: () => h("svg", { width: 32, height: 24, "aria-hidden": "true" },
+          h("foreignObject", { width: 32, height: 24 }, h(J3Icon, { name: "save", size: 24, class: "own-foreign-bare-icon" }))),
+        default: () => "ForeignBare",
+      }),
+    ])),
   // The Analyst's check on #473: the cap is for labelled members only; an icon-only member keeps its slot icon's size.
   h(J3ButtonGroup, { label: "Large icon-only member" }, () => [
     h(J3Button, { "aria-label": "Big only" }, {

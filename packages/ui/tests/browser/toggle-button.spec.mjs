@@ -461,6 +461,55 @@ test("in a grouped labelled member, an svg two wrappers deep, an img in a pictur
   expect(await hidden.evaluate(el => el.querySelector("svg").getBoundingClientRect().width)).toBe(0);
 });
 
+test("in a grouped labelled member, an icon and text sharing a wrapper stay on one line and keep the member at 22 px on keyboard focus (#473 review a4)", verification({
+  component: "j3buttongroup", category: "keyboard", variants: ["button", "custom-icon", "text-scale-0.8", "text-scale-1", "text-scale-1.15", "text-scale-1.3"],
+  states: ["default", "focus-visible"],
+  note: "Chromium at the configured desktop (1280 CSS px) and narrow (360 CSS px) viewports, root font-size 12.8, 16, 18.4 and 20.8 px. The Mixed and registry icons group puts span > span > (12 px viewBox svg, text) and span > span > (J3Icon size 12, text) in labelled members' icon slots. Geometry only; no pixel or manual check.",
+}), async ({ page }) => {
+  await fixture(page);
+  // The wrapper's text joins the accessible name, so the members are found by their label text.
+  const button = name => page.locator(".j3-button", { has: page.locator(".j3-button-text", { hasText: new RegExp(`^${name}$`) }) });
+  const measure = name => button(name).evaluate(el => {
+    const row = el.parentElement.getBoundingClientRect(), own = el.getBoundingClientRect();
+    const glyph = el.querySelector(".own-mixed-glyph").getBoundingClientRect();
+    const text = [...el.querySelector(".own-mixed-svg, .own-mixed-icon").childNodes].find(n => n.nodeType === 3);
+    const range = document.createRange(); range.selectNodeContents(text);
+    const t = range.getBoundingClientRect();
+    return { top: own.top - row.top, height: own.height, glyph: [glyph.width, glyph.height], textBeside: t.left >= glyph.right && t.top < glyph.bottom && t.bottom > glyph.top };
+  });
+  for (const scale of [0.8, 1, 1.15, 1.3]) {
+    await page.evaluate(size => { document.documentElement.style.fontSize = `${size}px`; }, 16 * scale);
+    for (const name of ["MixedSvg", "MixedIcon"]) {
+      await page.mouse.click(1, 1);
+      const rest = await measure(name);
+      expect.soft(rest, `${name} at ${scale}`).toEqual({ top: 1, height: 22, glyph: [12, 12], textBeside: true });
+      await button(name).focus();
+      await page.keyboard.press("Shift+Tab");
+      await page.keyboard.press("Tab");
+      await ring(button(name), "-3px");
+      expect.soft(await measure(name), `${name} focused at ${scale}`).toEqual(rest);
+    }
+  }
+});
+
+test("in a grouped labelled member, a registry J3Icon whose svg has no viewBox keeps its size and art, and a J3Icon inside an svg's foreignObject scales only with that svg (#473 review a4, A119)", verification({
+  component: "j3buttongroup", category: "rendering", variants: ["button", "custom-icon"],
+  states: ["default"],
+  note: "Chromium at the configured desktop (1280 CSS px) and narrow (360 CSS px) viewports, default root font-size. J3Provider.icons registers a 24 px svg with no viewBox (a 6 x 8 rect at 18, 8) used as J3Icon size 24; a J3Icon size 24 sits in the foreignObject of a 32 x 24 svg with and without a viewBox. A119: an svg without a viewBox is not scaled by the group. Geometry only; no pixel or manual check.",
+}), async ({ page }) => {
+  await fixture(page);
+  const box = selector => page.locator(selector).evaluate(el => { const r = el.getBoundingClientRect(); return [r.width, r.height]; });
+  const art = await page.locator(".own-registry-svg").evaluate(svg => {
+    const s = svg.getBoundingClientRect(), a = svg.querySelector(".own-registry-art").getBoundingClientRect();
+    return [a.left - s.left, a.top - s.top, a.width, a.height];
+  });
+  expect.soft(await box(".own-registry"), "registry holder").toEqual([24, 24]);
+  expect.soft(await box(".own-registry-svg"), "registry svg").toEqual([24, 24]);
+  expect.soft(art, "registry art").toEqual([18, 8, 6, 8]);
+  expect.soft(await box(".own-foreign-icon"), "J3Icon in a viewBox svg").toEqual([12, 12]);
+  expect.soft(await box(".own-foreign-bare-icon"), "J3Icon in an svg without a viewBox").toEqual([24, 24]);
+});
+
 test("an icon-only grouped member keeps its own slot icon size; the 16 px cap is for labelled members only (#473, Analyst check)", verification({
   component: "j3buttongroup", category: "rendering", variants: ["button", "custom-icon", "icon-only"],
   states: ["default"],
