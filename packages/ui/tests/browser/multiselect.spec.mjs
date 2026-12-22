@@ -244,6 +244,26 @@ test("the filter's text is not cut at 200% text size", verification({
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
+test("the list has its full width from its first frame under reduced motion", verification({
+  component: "j3multiselect", category: "motion", states: ["open"], variants: ["searchable", "reduced-motion"],
+  note: "Chromium with prefers-reduced-motion: every width the opening list shows, frame by frame (A207).",
+}), async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await fixture(page);
+  const widths = await page.evaluate(async () => {
+    document.querySelector("#topics").click();
+    const seen = [];
+    for (let frame = 0; frame < 60 && seen.length < 6; frame++) {
+      await new Promise(done => requestAnimationFrame(done));
+      const panel = document.querySelector(".j3-popover-panel:popover-open");
+      if (panel) seen.push(panel.getBoundingClientRect().width);
+    }
+    return seen;
+  });
+  expect(widths).toHaveLength(6);
+  expect(new Set(widths).size).toBe(1);
+});
+
 test.describe("coarse pointer", () => {
   test.use({ hasTouch: true, viewport: { width: 412, height: 800 } });
   test("long choices open in a searchable bottom sheet at desktop sizes", verification({

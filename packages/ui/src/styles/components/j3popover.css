@@ -40,6 +40,9 @@
     font-size: var(--v5-type-font-ui);
     line-height: 0.9999998125rem;
     outline: none;
+    /* Only the leave below transitions. base.css gives reduced motion a 0.01 ms duration, which would otherwise show the
+       panel for one frame before popup.ts's size and seam apply. */
+    transition-property: none;
   }
   .j3-popover > .j3-popover-panel:not(:popover-open) { display: none; }
   .j3-popover > .j3-popover-panel:popover-open { display: flex; flex-direction: column; }
