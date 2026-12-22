@@ -14,6 +14,10 @@ const V5 = {
 };
 
 const fixture = async (page) => {
+  await page.addInitScript(() => {
+    window.errors = [];
+    addEventListener("error", event => window.errors.push(event.message));
+  });
   await page.goto("/tests/browser/harness.html");
   await page.evaluate(() => import("/tests/browser/text-viewer.ts").then(() => undefined));
   const viewer = page.locator("#viewer");
@@ -163,6 +167,7 @@ test("J3TextViewer keys, buttons and full screen work from the keyboard", verifi
   await view(viewer).focus();
   await page.keyboard.press("End");
   await expect.poll(() => view(viewer).evaluate(el => el.scrollTop)).toBeGreaterThan(0);
+  expect(await page.evaluate(() => window.errors)).toEqual([]);
 });
 
 test("J3TextViewer keeps 100,000 lines responsive and holds the reader's line", verification({
@@ -226,6 +231,8 @@ test("J3TextViewer keeps 100,000 lines responsive and holds the reader's line", 
   times.nextSearch = await search("line 99999");
   await expect(viewer.locator(".j3-search-field-count")).toContainText("1 result");
   await expect(viewer.locator(".j3-text-viewer-line--hit")).toHaveCount(1);
+  // Measuring lines must not loop a ResizeObserver, which reaches an app's error reporting.
+  expect(await page.evaluate(() => window.errors)).toEqual([]);
   times.longTasks = await page.evaluate(() => window.tasks);
   info.annotations.push({ type: "timings", description: JSON.stringify(times) });
 });

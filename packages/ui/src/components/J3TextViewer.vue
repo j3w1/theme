@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, onUpdated, ref, shallowRef, useTemplateRef, watch } from "vue";
+import { computed, onBeforeUnmount, onMounted, onUpdated, provide, ref, shallowRef, useTemplateRef, watch } from "vue";
 import { useSelectable } from "../config";
 import { numberText } from "../metadata/number-field";
 import {
@@ -7,6 +7,7 @@ import {
   type J3TextViewerEvents, type J3TextViewerProps, type J3TextViewerSlots,
 } from "../metadata/text-viewer";
 import { buildRowOffsets, computeMessageWindow, findFirstRowEndingAfter } from "../primitives/messages";
+import { embeddedScroll } from "../primitives/scroll-bar";
 import { useViewerFullscreen } from "../primitives/viewer";
 import J3Button from "./J3Button.vue";
 import J3Card from "./J3Card.vue";
@@ -64,6 +65,9 @@ function onKeydown(event: KeyboardEvent): void {
   }
   event.preventDefault();
 }
+
+// The room kept beside a vertical bar changes the text's height, so the bar measures a frame later (as J3Tabs).
+provide(embeddedScroll, true);
 
 // A long text draws only the lines near the viewport. Lines wrap, so their heights differ: a line counts with an
 // estimate until it is drawn and measured, and the line at the top of the viewport stays where it is meanwhile.
@@ -161,8 +165,14 @@ const rootAttrs = { tabindex: 0, onKeydown };
 const areaAttrs = { onScrollCapturePassive: onScroll };
 
 let observer: ResizeObserver | undefined;
+let frame = 0;
 onMounted(() => {
-  if (typeof ResizeObserver === "function") observer = new ResizeObserver(measure);
+  // A resized viewport is measured before it paints, so it never shows blank. Measuring changes the text's own height,
+  // so a change of that alone waits for the next frame instead of looping the observer.
+  if (typeof ResizeObserver === "function") observer = new ResizeObserver((entries) => {
+    if (entries.some(entry => entry.target === area.value?.view)) measure();
+    else frame ||= requestAnimationFrame(() => { frame = 0; measure(); });
+  });
   watch([() => area.value?.view, body], (targets) => {
     observer?.disconnect();
     for (const target of targets) if (target) observer?.observe(target);
@@ -171,7 +181,7 @@ onMounted(() => {
   measure();
 });
 onUpdated(measure);
-onBeforeUnmount(() => observer?.disconnect());
+onBeforeUnmount(() => { observer?.disconnect(); cancelAnimationFrame(frame); });
 </script>
 
 <template>
