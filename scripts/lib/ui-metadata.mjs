@@ -96,6 +96,7 @@ import { platformMarkMetadata } from "../../packages/ui/src/metadata/marks.ts";
 import { barcodeMetadata } from "../../packages/ui/src/metadata/barcode.ts";
 import { documentCardMetadata, documentGalleryMetadata } from "../../packages/ui/src/metadata/document-card.ts";
 import { fileBrowserMetadata } from "../../packages/ui/src/metadata/file-browser.ts";
+import { textViewerMetadata } from "../../packages/ui/src/metadata/text-viewer.ts";
 // C6 components: metadata imports (C5/C6 coordinator).
 import { codeMetadata } from "../../packages/ui/src/metadata/code.ts";
 import { diffViewMetadata, terminalMetadata } from "../../packages/ui/src/metadata/devtools.ts";
