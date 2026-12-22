@@ -317,3 +317,62 @@ describe("J3Link forwarding boundaries", () => {
     wrapper.unmount();
   });
 });
+
+// Vue's .attr and .prop binding modifiers reach a component as ^name and .name keys and lose the prefix only in the
+// DOM, so these mount compiled templates and read the result from the DOM (review a6).
+describe("J3Link binding modifiers", () => {
+  const compiled = (attrs: string, global = {}) => mount(
+    { components: { J3Link }, template: `<J3Link label="Report" ${attrs} />` },
+    { attachTo: document.body, global },
+  );
+
+  it.each([`:download.attr="'report.pdf'"`, `:download.prop="'report.pdf'"`])("drops and warns about %s", binding => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const wrapper = compiled(`href="/report.pdf" ${binding}`);
+    expect(wrapper.get("a").element.hasAttribute("download")).toBe(false);
+    expect(warn.mock.calls.filter(args => String(args[0]).includes("J3Link does not support download"))).toHaveLength(1);
+    wrapper.unmount();
+  });
+
+  it.each([`:tabindex.attr="0"`, `:tabIndex.prop="0"`])("leaves %s out of a disabled link and keeps it on an enabled one", binding => {
+    const off = compiled(`href="/report" disabled ${binding}`);
+    expect(off.get("a").element.hasAttribute("tabindex")).toBe(false);
+    off.unmount();
+    const on = compiled(`href="/report" ${binding}`);
+    expect(on.get("a").attributes("tabindex")).toBe("0");
+    on.unmount();
+  });
+
+  it.each([`:aria-description.attr="'CSV'"`, `:ariaDescription.prop="'CSV'"`, `:title.attr="'CSV'"`, `:title.prop="'CSV'"`])("keeps the description from %s with the new-tab note", binding => {
+    const wrapper = compiled(`href="/report" external aria-label="May report" ${binding}`);
+    const id = wrapper.get("a").attributes("aria-describedby");
+    expect(document.getElementById(id ?? "")?.textContent).toBe("CSV (opens in a new tab)");
+    wrapper.unmount();
+  });
+
+  it.each([`:target.attr="'_blank'"`, `:target.prop="'_blank'"`])("treats %s as the link's one target: note, rel and native navigation", async binding => {
+    const push = vi.fn();
+    const $router = { resolve: (to: string) => ({ href: to }), push };
+    const wrapper = compiled(`to="/report" ${binding}`, { config: { globalProperties: { $router } } });
+    const link = wrapper.get("a");
+    expect(link.attributes("target")).toBe("_blank");
+    expect(link.attributes("rel")).toBe("noopener noreferrer");
+    expect(link.text()).toContain("(opens in a new tab)");
+    link.element.addEventListener("click", event => event.preventDefault());
+    await link.trigger("click");
+    expect(push).not.toHaveBeenCalled();
+    wrapper.unmount();
+  });
+
+  it.each([`:href.attr="next"`, `:href.prop="next"`])("never lets an updated %s past the destination rule or the disabled state", async binding => {
+    for (const [disabled, expected] of [[false, "/report"], [true, null]] as const) {
+      const wrapper = mount({
+        components: { J3Link }, data: () => ({ next: "/first", disabled }),
+        template: `<J3Link label="Report" href="/report" :disabled="disabled" ${binding} />`,
+      });
+      await wrapper.setData({ next: "javascript:alert(1)" });
+      expect(wrapper.get("a").element.getAttribute("href")).toBe(expected);
+      wrapper.unmount();
+    }
+  });
+});

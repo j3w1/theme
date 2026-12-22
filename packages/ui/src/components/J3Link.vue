@@ -6,6 +6,19 @@ import { routeLink, type J3RouteLocation } from "../primitives/route-link";
 
 export type { J3LinkProps, J3RouteLocation } from "../metadata/link";
 
+// The attributes J3Link reads or decides itself.
+const managed = new Set(["href", "download", "tabindex", "target", "rel", "role", "title", "aria-label", "aria-labelledby", "aria-describedby",
+  "aria-description", "aria-disabled"]);
+
+// Vue hands a component :name.attr as "^name" and :name.prop as ".name" and drops the prefix only in the DOM, so every
+// spelling of a managed attribute is read and forwarded under its one DOM name.
+function domAttrs(attrs: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(attrs).map(([key, value]) => {
+    const name = key.replace(/^[.^]/, "").replace(/^aria(?=[A-Z])/, "aria-").toLowerCase();
+    return [managed.has(name) ? name : key, value];
+  }));
+}
+
 // v1.38's J3Link (layout.js): the label sits in an ink span that carries the hairline underline, so the underline
 // stops at the text; an external link ends in a ↗ mark (hidden from assistive technology) and a hidden
 // "(opens in a new tab)". A refused destination renders the label as plain text. A render function, so the server
@@ -30,38 +43,34 @@ export default /* @__PURE__ */ defineComponent({
     return () => {
       // href wins over to; with $router on the app, to resolves through it and a plain left click calls router.push
       // (route-link.ts, shared with J3Breadcrumbs). Read in the render, where the instance's router is in reach.
-      const forwarded = { ...attrs };
-      for (const key of Object.keys(forwarded)) {
-        const name = key.toLowerCase();
-        if (name === "download") {
-          if (!warnedDownload && forwarded[key] != null) {
-            warn("J3Link does not support download. Use a native anchor for downloads.");
-            warnedDownload = true;
-          }
-          delete forwarded[key];
-        }
-        if (props.disabled && name === "tabindex") delete forwarded[key];
+      const forwarded = domAttrs(attrs);
+      if (!warnedDownload && forwarded.download != null) {
+        warn("J3Link does not support download. Use a native anchor for downloads.");
+        warnedDownload = true;
       }
+      delete forwarded.download;
+      delete forwarded.href;
+      if (props.disabled) delete forwarded.tabindex;
       const link = routeLink(props.to, props.href);
       const text = slots.default?.() ?? props.label ?? "";
       const flag = String(selectable.value);
       if (!link && !props.disabled) return h("span", mergeProps(forwarded, { class: "j3-link j3-link--plain", "data-j3-selectable": flag }), text);
       // Resolve attributes once so fallthrough cannot undo the announced target.
-      const target = props.disabled ? undefined : attrs.target ?? (props.external ? "_blank" : link?.target);
+      const target = props.disabled ? undefined : forwarded.target ?? (props.external ? "_blank" : link?.target);
       const context = String(target ?? "").toLowerCase();
       const external = context === "_blank";
-      const rel = attrs.rel ?? (external ? "noopener noreferrer" : undefined);
+      const rel = forwarded.rel ?? (external ? "noopener noreferrer" : undefined);
       const native = (context !== "" && context !== "_self")
         || String(rel ?? "").toLowerCase().split(/\s+/).includes("external");
       // When an explicit name replaces the link contents, expose the note as a description.
-      const describe = external && ["aria-label", "aria-labelledby"].some(key => String(attrs[key] ?? "").trim());
-      const priorDescription = String(attrs["aria-describedby"] ?? "").trim();
+      const describe = external && ["aria-label", "aria-labelledby"].some(key => String(forwarded[key] ?? "").trim());
+      const priorDescription = String(forwarded["aria-describedby"] ?? "").trim();
       const fallback = describe && !priorDescription
-        ? String(attrs["aria-description"] ?? "").trim() || String(attrs.title ?? "").trim()
+        ? String(forwarded["aria-description"] ?? "").trim() || String(forwarded.title ?? "").trim()
         : "";
       const describedBy = describe
         ? [priorDescription, noteId].filter(Boolean).join(" ")
-        : attrs["aria-describedby"];
+        : forwarded["aria-describedby"];
       function onClick(event: MouseEvent): void {
         if (props.disabled) {
           event.preventDefault();
@@ -80,8 +89,8 @@ export default /* @__PURE__ */ defineComponent({
         class: ["j3-link", { "j3-link--external": external, "j3-link--disabled": props.disabled }],
         "data-j3-selectable": flag,
         href: props.disabled ? undefined : link?.href,
-        role: props.disabled ? "link" : attrs.role,
-        "aria-disabled": props.disabled ? "true" : attrs["aria-disabled"],
+        role: props.disabled ? "link" : forwarded.role,
+        "aria-disabled": props.disabled ? "true" : forwarded["aria-disabled"],
         "aria-describedby": describedBy,
         target,
         rel,
