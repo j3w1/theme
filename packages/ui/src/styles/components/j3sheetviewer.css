@@ -135,16 +135,13 @@
     background: var(--color-v5-hairline);
     pointer-events: none;
   }
-  .j3-sheet-viewer-table .j3-sheet-viewer-row--zebra { background: var(--color-v5-zebra); }
+  .j3-sheet-viewer-table .j3-sheet-viewer-row--zebra { --_j3-sheet-row: var(--color-v5-zebra); background: var(--_j3-sheet-row); }
   .j3-sheet-viewer-letter { margin-inline-end: var(--v5-size-space-4); color: var(--color-v5-subtle); font-size: var(--v5-type-font-caption); font-weight: 400; }
   .j3-sheet-viewer-table .j3-sheet-viewer-number { text-align: right; }
   .j3-sheet-viewer-table td.j3-sheet-viewer-number { color: var(--color-v5-heading); }
 
-  /* The second and third columns hold descriptions and wrap; phones and long sheets keep one line per row. */
+  /* The second and third columns hold descriptions and wrap; long sheets, and touch by its table width, keep one line per row. */
   .j3-sheet-viewer-table :is(th, td):is(:nth-child(3), :nth-child(4)):not(.j3-sheet-viewer-number) { min-width: 15ch; white-space: normal; }
-  @media (max-width: 480px) {
-    .j3-sheet-viewer-table :is(th, td):is(:nth-child(3), :nth-child(4)):not(.j3-sheet-viewer-number) { white-space: nowrap; }
-  }
 
   .j3-sheet-viewer-table tr > :first-child {
     position: sticky;
@@ -156,7 +153,7 @@
     padding-inline: var(--v5-size-space-4);
     background: var(--color-v5-strip);
   }
-  .j3-sheet-viewer-table tbody th { color: var(--color-v5-subtle); }
+  .j3-sheet-viewer-table tbody th { color: var(--color-v5-subtle); font-weight: 400; }
   .j3-sheet-viewer-table tr > :nth-child(2) {
     position: sticky;
     left: var(--_j3-sheet-first);
@@ -208,14 +205,14 @@
   }
 
   /* Coarse pointers: the table takes its content's width and the first column sits 44 px in, at most 11ch wide. The
-     shadow covers the 6 px beside the row numbers, where scrolled cells would show through. */
+     shadow continues the row's own fill over the 6 px beside the row numbers, where scrolled cells would show through. */
   @media (pointer: coarse) {
     .j3-sheet-viewer-table { width: max-content; }
     .j3-sheet-viewer-table tr > :nth-child(2) {
       left: max(44px, var(--_j3-sheet-first));
       min-width: 7ch;
       max-width: min(32vw, 11ch);
-      box-shadow: -6px 0 0 var(--color-v5-canvas);
+      box-shadow: -6px 0 0 var(--_j3-sheet-row, var(--color-v5-canvas));
       white-space: normal;
     }
   }
