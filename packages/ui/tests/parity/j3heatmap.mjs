@@ -1,3 +1,5 @@
+import { operationsLoading } from "./tools/operations-loading.mjs";
+
 // J3Heatmap against the pinned v1.38 docs page, for scripts/tooling/parity.mjs (docs/ci.md).
 // Inventory C3 row 18 draws the populated live specimen in #example (.usage-spec[data-example="J3Heatmap"] > .j3-plot)
 // via catalog.js:178 and visual-samples.js:18-21, plus Loading, Empty, and Error in #states via state-names.js:152-154.
@@ -57,5 +59,5 @@ export default {
       props: { error: "Could not load the report." },
     },
   },
-  allow: [],
+  allow: operationsLoading,
 };

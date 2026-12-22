@@ -1,3 +1,5 @@
+import { operationsLoading } from "./tools/operations-loading.mjs";
+
 // J3Funnel against the pinned v1.38 docs page, for scripts/tooling/parity.mjs (docs/ci.md).
 // Inventory C3 row 19 draws the populated live specimen in #example (.usage-spec[data-example="J3Funnel"] > .j3-plot)
 // via catalog.js:177 and visual-samples.js:1-3, plus Loading, Empty, and Error in #states via state-names.js:152-154.
@@ -55,5 +57,5 @@ export default {
       props: { error: "Could not load the report." },
     },
   },
-  allow: [],
+  allow: operationsLoading,
 };
