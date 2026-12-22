@@ -53,17 +53,6 @@
     line-height: var(--v5-type-leading-reading);
     overflow-wrap: break-word;
   }
-  /* The new-tab cue inside a link that holds images, code or other elements: part of its name, never drawn or copied. */
-  .j3-prose-tab-hint {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-    pointer-events: none;
-    user-select: none;
-  }
   /* Compact (cards): v1.38's held compact state sets the root's own text to 12 / 18 px with 6 px padding; paragraphs,
      list items and quotes keep the reading size, as they do in v1.38. */
   .j3-prose--compact {

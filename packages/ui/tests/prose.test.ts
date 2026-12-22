@@ -1289,16 +1289,18 @@ describe("review a1 of #548", () => {
     view.unmount();
   });
 
-  it("does not add the cue to a label that already holds a cued link (a1.2)", async () => {
+  it("announces the cue once when a label holds a cued link (a1.2)", async () => {
     const view = show(() => [
       h("a", { ...blank, id: "first", "aria-labelledby": "t" }, "Before"),
       h("h3", { id: "t" }, [h("a", blank, [h("code", "x")])]),
-      h("a", { ...blank, id: "m", "aria-labelledby": "t m" }, "More"),
+      h("h3", { id: "plain" }, [h("a", blank, "Plain")]),
+      h("a", { ...blank, id: "m", "aria-labelledby": "plain m" }, "More"),
     ]);
     await settle();
     expect(view.get("h3 .j3-prose-tab-hint").text()).toBe(cue);
-    expect(view.get("#first").attributes("aria-labelledby")).toBe("t");
-    expect(view.get("#m").attributes("aria-labelledby")).toBe("t m");
+    // The hidden cue of the rich link is not part of the label; the plain link's name already has it.
+    expect(view.get("#first").attributes("aria-labelledby")).toMatch(/^t j3-prose-tab-/);
+    expect(view.get("#m").attributes("aria-labelledby")).toBe("plain m");
     view.unmount();
   });
 
@@ -1360,5 +1362,61 @@ describe("review a1 of #548", () => {
       view.unmount();
       Object.defineProperty(navigator, "clipboard", { configurable: true, value: original });
     }
+  });
+});
+
+describe("review a2 of #548", () => {
+  const blank = { href: "/guide", target: "_blank" };
+  const settle = () => new Promise(resolve => setTimeout(resolve, 0));
+
+  it("names links the same inside a hidden parent, without a false report (a2.1)", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const view = mount(() => h("div", { style: "visibility:hidden" }, h(J3Prose, null, () => [
+      h("a", { ...blank, title: "More info" }, "Guide"), h("a", blank, ["Read the ", h("b", "guide")]),
+    ])), { attachTo: document.body });
+    await settle();
+    const [plain, rich] = view.findAll("a");
+    expect(plain.attributes("aria-label")).toBe("Guide (opens in new tab)");
+    expect(rich.find(".j3-prose-tab-hint").exists()).toBe(true);
+    expect(error).not.toHaveBeenCalled();
+    view.unmount();
+  });
+
+  it("adds the cue to an author's label on a link that holds elements", async () => {
+    const view = mount(() => h(J3Prose, null, () => h("a", { ...blank, "aria-label": "Label" }, [h("b", "Guide")])), { attachTo: document.body });
+    await settle();
+    expect(view.get("a").attributes("aria-label")).toBe("Label (opens in new tab)");
+    expect(view.find(".j3-prose-tab-hint").exists()).toBe(false);
+    view.unmount();
+  });
+
+  it("lets a rich link name itself, by its own id or one Prose adds and takes back (a2.2, a2.3)", async () => {
+    const target = ref<string | undefined>("_blank");
+    const id = ref<string | undefined>();
+    const view = mount(() => h(J3Prose, null, () => [
+      h("a", { href: "/x", target: target.value, id: id.value }, [h("b", "Guide")]),
+      h("a", { href: "/y", target: "_blank", id: "twice" }, [h("b", "One")]),
+      h("a", { href: "/z", target: "_blank", id: "twice" }, [h("b", "Two")]),
+    ]), { attachTo: document.body });
+    await settle();
+    const [link, , duplicate] = view.findAll("a");
+    const refs = () => (link.attributes("aria-labelledby") ?? "").split(" ");
+    expect(refs()[0]).toBe(link.attributes("id"));
+    expect(link.get(`[hidden] > [id="${refs()[1]}"]`).text()).toBe("(opens in new tab)");
+    // A second element with the same id would lend the link the wrong name.
+    expect(duplicate.attributes("aria-labelledby")).toBeUndefined();
+    expect(duplicate.attributes("aria-label")).toBeUndefined();
+    id.value = "mine";
+    await vi.waitFor(() => expect(refs()[0]).toBe("mine"));
+    target.value = undefined;
+    await vi.waitFor(() => expect(link.attributes("aria-labelledby")).toBeUndefined());
+    expect(link.attributes("id")).toBe("mine");
+    id.value = undefined;
+    target.value = "_blank";
+    await vi.waitFor(() => expect(refs()[0]).toMatch(/^j3-prose-link-/));
+    target.value = undefined;
+    await vi.waitFor(() => expect(link.attributes("id")).toBeUndefined());
+    expect(link.html()).toBe('<a href="/x"><b>Guide</b></a>');
+    view.unmount();
   });
 });

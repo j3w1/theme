@@ -43,7 +43,6 @@ let popupTimer: ReturnType<typeof setTimeout> | undefined;
 let activeCopyRequest: AbortController | undefined;
 let disconnectObservers: MutationObserver[] = [];
 let hostObserver: MutationObserver | null = null;
-let resizeObserver: ResizeObserver | undefined;
 let pointerStart: [number, number] | null = null;
 let unmounted = false;
 
@@ -65,6 +64,8 @@ const suffix = "(opens in new tab)";
 const HINT = "j3-prose-tab-hint";
 const names = new WeakMap<HTMLElement, { original: string | null; generated: string }>();
 const hints = new WeakMap<HTMLElement, HTMLElement>();
+// Ids Prose put on or refers to for a link that names itself.
+const selfIds = new WeakMap<HTMLElement, { id: string; added: boolean }>();
 const describedLinks = new Set<HTMLElement>();
 let hintSerial = 0;
 
@@ -82,26 +83,24 @@ interface Naming {
   sources?: Map<string, LabelSource>;
   /** Inside a referenced label, which does not follow references of its own. */
   referenced?: boolean;
-  /** The label itself is invisible, so its invisible parts count. */
-  invisible?: boolean;
 }
 interface LabelSource { el: Element | null; name: string; skip?: Element }
 
 const NOT_CONTENT = 'style, script, template, noscript, [hidden], [aria-hidden="true"]';
-const styleOf = (el: Element) => el.ownerDocument.defaultView?.getComputedStyle(el);
-const isInvisible = (el: Element) => /hidden|collapse/.test(styleOf(el)?.visibility ?? "");
+/** Hidden by its own markup, as v-show does. What a stylesheet hides is left to the browser. */
+const isHidden = (el: Element) => {
+  const style = (el as HTMLElement).style;
+  return el.matches(NOT_CONTENT) || style?.display === "none" || style?.visibility === "hidden";
+};
 
 function labelName(el: Element | null, skip?: Element): string {
-  return el ? ownName(el, { skip, referenced: true, invisible: isInvisible(el) }) : "";
+  return el ? ownName(el, { skip, referenced: true }) : "";
 }
 
-/**
- * The name the browser would find: a referenced label, a label, an image alternative, rendered content, then a title.
- * When in doubt it finds none: a missing cue is better than a link whose only name is the cue.
- */
+/** The name an element has by its markup: a referenced label, a label, an image alternative, content, then a title. */
 function ownName(el: Element, how: Naming): string {
   if (el === how.skip) return "";
-  const own = (name: string) => how.invisible || !isInvisible(el) ? el.getAttribute(name)?.trim() : "";
+  const own = (name: string) => el.getAttribute(name)?.trim();
   const refs = how.referenced ? "" : idsOf(el).map(id => {
     const source = byId(el, id);
     const name = labelName(source, how.skip);
@@ -109,15 +108,13 @@ function ownName(el: Element, how: Naming): string {
     return name;
   }).join(" ").trim();
   // An empty alternative marks a decorative image, whatever its title says.
-  if (!refs && !own("aria-label") && el.getAttribute("alt")?.trim() === "") return "";
+  if (!refs && !own("aria-label") && own("alt") === "") return "";
   return refs || own("aria-label") || own("alt") || contentName(el, how) || own("title") || "";
 }
 function contentName(el: Element, how: Naming): string {
-  const text = how.invisible || !isInvisible(el);
   return Array.from(el.childNodes, child => {
-    if (child.nodeType === Node.TEXT_NODE) return text ? child.textContent : "";
-    if (!(child instanceof Element) || child.matches(NOT_CONTENT) || styleOf(child)?.display === "none") return "";
-    return ownName(child, how);
+    if (child.nodeType === Node.TEXT_NODE) return child.textContent;
+    return child instanceof Element && !isHidden(child) ? ownName(child, how) : "";
   }).join("").trim();
 }
 
@@ -144,14 +141,16 @@ function watchLabels(root: HTMLElement): void {
   });
   labelObserver.observe(tree, {
     subtree: true, childList: true, characterData: true,
-    attributeFilter: ["id", "aria-label", "alt", "title", "hidden", "aria-hidden", "class", "style"],
+    attributeFilter: ["id", "aria-label", "alt", "title", "hidden", "aria-hidden", "style"],
   });
 }
 
 /** Adds the new-tab cue to a link that has a name, and takes it away again when it no longer applies. */
 function describeLink(link: HTMLElement, blank: boolean): void {
   const hint = hints.get(link);
-  const ids = idsOf(link).filter(id => id !== hint?.id);
+  const hintId = hint?.firstElementChild?.id;
+  const self = selfIds.get(link);
+  const ids = idsOf(link).filter(id => id !== hintId && id !== self?.id);
   const how: Naming = { skip: hint, sources: labelSources };
   const labels = blank ? ids.map(id => {
     const el = byId(link, id);
@@ -165,31 +164,47 @@ function describeLink(link: HTMLElement, blank: boolean): void {
   const content = blank ? contentName(link, how) : "";
   const name = labels || original?.trim() || content || link.getAttribute("title")?.trim() || "";
   const cue = blank && name !== "" && !name.includes(suffix);
-  // The browser names a link holding elements better than a copied string would, so the cue joins its content.
-  const rich = !labels && !original?.trim() && content !== "" && Array.from(link.children).some(child => child !== hint);
+  // A link holding elements refers to itself, so the browser keeps naming it from what it shows, or else its title.
+  const elements = cue && !labels && !original?.trim() && content !== "" && Array.from(link.children).some(child => child !== hint);
+  if (elements) {
+    if (!link.id) {
+      link.id = `j3-prose-link-${uid}-${++hintSerial}`;
+      selfIds.set(link, { id: link.id, added: true });
+    } else if (self?.id !== link.id) selfIds.set(link, { id: link.id, added: false });
+  } else if (self) {
+    selfIds.delete(link);
+    if (self.added && link.id === self.id) link.removeAttribute("id");
+  }
+  // A duplicate id would name the link after another element: it keeps its own name, without the cue.
+  const rich = elements && byId(link, link.id) === link;
+  const refs = [...ids];
   if (cue && (labels || rich)) {
     const node = hint ?? link.ownerDocument.createElement("span");
     if (!hint) {
-      node.id = `j3-prose-tab-${uid}-${++hintSerial}`;
       node.className = HINT;
-      node.textContent = suffix;
+      node.hidden = true;
+      // Naming visits an element once and passes the hint on its way through the link, so the reference is to its text.
+      const text = node.appendChild(link.ownerDocument.createElement("span"));
+      text.id = `j3-prose-tab-${uid}-${++hintSerial}`;
+      text.textContent = suffix;
       hints.set(link, node);
     }
-    if (node.hidden !== Boolean(labels)) node.hidden = Boolean(labels);
     if (link.lastChild !== node) link.append(node);
-    if (labels) ids.push(node.id);
+    // An author's reference that names nothing stays in front of it.
+    if (rich) refs.push(link.id);
+    refs.push(node.firstElementChild!.id);
   } else if (hint) {
     hint.remove();
     hints.delete(link);
   }
-  const refs = ids.join(" ");
-  if ((link.getAttribute("aria-labelledby") ?? "") !== refs) {
-    if (refs) link.setAttribute("aria-labelledby", refs);
+  const labelledBy = refs.join(" ");
+  if ((link.getAttribute("aria-labelledby") ?? "") !== labelledBy) {
+    if (labelledBy) link.setAttribute("aria-labelledby", labelledBy);
     else link.removeAttribute("aria-labelledby");
   }
 
   let next = original;
-  if (cue && !labels && !rich) {
+  if (cue && !labels && !elements) {
     next = `${name} ${suffix}`;
     names.set(link, { original, generated: next });
   } else names.delete(link);
@@ -436,7 +451,6 @@ function bindHost(): void {
   hostObserver?.disconnect();
   activeCopyRequest?.abort();
   observedRoot = root;
-  resizeObserver?.disconnect();
   if (!root) return;
   if (typeof MutationObserver !== "undefined") {
     // A changed sibling can make an existing chip eligible or ineligible.
@@ -452,18 +466,12 @@ function bindHost(): void {
     });
   }
   settle(root);
-  // A narrower column can hide the text of a link through a media or container query.
-  if (typeof ResizeObserver !== "undefined") {
-    resizeObserver = new ResizeObserver(() => { if (describedLinks.size) settle(root); });
-    resizeObserver.observe(root);
-  }
 }
 onMounted(bindHost);
 onUpdated(bindHost);
 
 onBeforeUnmount(() => {
   unmounted = true;
-  resizeObserver?.disconnect();
   labelObserver?.disconnect();
   hostObserver?.disconnect();
   hostObserver = null;

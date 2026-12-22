@@ -834,6 +834,8 @@ test("J3Prose adds the new-tab cue to the name the browser computes, without cha
       link("empty-alt", "", '<img alt="" title="Foo">'), link("invisible", "", '<span style="visibility:hidden">Docs</span>'),
       '<h3 id="cued-heading"><a href="#h" target="_blank"><code>x</code></a></h3>', link("by-cued", 'aria-labelledby="cued-heading"', "More"),
       '<style>@media (max-width: 500px) { #slot .wide { display: none } }</style>', link("responsive", 'title="Docs"', `${star}<b class="wide">Documentation</b>`),
+      '<style>@media (max-width: 1000px) { .late { display: none } } .shut .veiled { display: none }</style>',
+      link("same-box", 'title="Docs"', `${star}<b class="late">Documentation</b>`), link("veiled", 'title="Docs"', `${star}<b class="veiled">Documentation</b>`),
     ].join(""));
   });
   const cue = "(opens in new tab)";
@@ -854,11 +856,18 @@ test("J3Prose adds the new-tab cue to the name the browser computes, without cha
     await page.setViewportSize({ width, height: 800 });
     await expect.poll(() => nameOf("responsive")).toBe(`${name} ${cue}`);
   }
+  // Hidden by a breakpoint that leaves the prose's size alone, and by a class outside the prose (review a2).
+  for (const [width, name] of [[1280, "Documentation"], [900, "Docs"], [1280, "Documentation"]]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.evaluate(shut => document.body.classList.toggle("shut", shut), width === 900);
+    await expect.poll(() => nameOf("same-box")).toBe(`${name} ${cue}`);
+    await expect.poll(() => nameOf("veiled")).toBe(`${name} ${cue}`);
+  }
   const mixed = slot.locator('a[href="#mixed"]');
   const measured = await mixed.evaluate(el => {
     const box = () => { const { width, height } = el.getBoundingClientRect(); return [width, height, document.documentElement.scrollWidth, document.documentElement.scrollHeight]; };
     const before = box();
-    el.querySelector(".j3-prose-tab-hint").style.display = "none";
+    el.querySelector(".j3-prose-tab-hint").remove();
     return [before, box()];
   });
   expect(measured[0]).toEqual(measured[1]);
