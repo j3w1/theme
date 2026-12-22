@@ -64,8 +64,6 @@ const suffix = "(opens in new tab)";
 const HINT = "j3-prose-tab-hint";
 const names = new WeakMap<HTMLElement, { original: string | null; generated: string }>();
 const hints = new WeakMap<HTMLElement, HTMLElement>();
-// Ids Prose put on or refers to for a link that names itself.
-const selfIds = new WeakMap<HTMLElement, { id: string; added: boolean }>();
 const describedLinks = new Set<HTMLElement>();
 let hintSerial = 0;
 
@@ -83,15 +81,14 @@ interface Naming {
   sources?: Map<string, LabelSource>;
   /** Inside a referenced label, which does not follow references of its own. */
   referenced?: boolean;
+  /** Inside content its own markup makes invisible, which a part of it can undo. */
+  invisible?: boolean;
 }
 interface LabelSource { el: Element | null; name: string; skip?: Element }
 
 const NOT_CONTENT = 'style, script, template, noscript, [hidden], [aria-hidden="true"]';
 /** Hidden by its own markup, as v-show does. What a stylesheet hides is left to the browser. */
-const isHidden = (el: Element) => {
-  const style = (el as HTMLElement).style;
-  return el.matches(NOT_CONTENT) || style?.display === "none" || style?.visibility === "hidden";
-};
+const isHidden = (el: Element) => el.matches(NOT_CONTENT) || (el as HTMLElement).style?.display === "none";
 
 function labelName(el: Element | null, skip?: Element): string {
   return el ? ownName(el, { skip, referenced: true }) : "";
@@ -100,21 +97,23 @@ function labelName(el: Element | null, skip?: Element): string {
 /** The name an element has by its markup: a referenced label, a label, an image alternative, content, then a title. */
 function ownName(el: Element, how: Naming): string {
   if (el === how.skip) return "";
-  const own = (name: string) => el.getAttribute(name)?.trim();
-  const refs = how.referenced ? "" : idsOf(el).map(id => {
+  const own = (name: string) => how.invisible ? "" : el.getAttribute(name)?.trim();
+  const refs = how.referenced || how.invisible ? "" : idsOf(el).map(id => {
     const source = byId(el, id);
     const name = labelName(source, how.skip);
     how.sources?.set(id, { el: source, name, skip: how.skip });
     return name;
   }).join(" ").trim();
   // An empty alternative marks a decorative image, whatever its title says.
-  if (!refs && !own("aria-label") && own("alt") === "") return "";
+  if (!refs && !own("aria-label") && own("alt") === "" && el.hasAttribute("alt")) return "";
   return refs || own("aria-label") || own("alt") || contentName(el, how) || own("title") || "";
 }
 function contentName(el: Element, how: Naming): string {
   return Array.from(el.childNodes, child => {
-    if (child.nodeType === Node.TEXT_NODE) return child.textContent;
-    return child instanceof Element && !isHidden(child) ? ownName(child, how) : "";
+    if (child.nodeType === Node.TEXT_NODE) return how.invisible ? "" : child.textContent;
+    if (!(child instanceof Element) || isHidden(child)) return "";
+    const visibility = (child as HTMLElement).style?.visibility;
+    return ownName(child, visibility ? { ...how, invisible: visibility !== "visible" } : how);
   }).join("").trim();
 }
 
@@ -148,9 +147,7 @@ function watchLabels(root: HTMLElement): void {
 /** Adds the new-tab cue to a link that has a name, and takes it away again when it no longer applies. */
 function describeLink(link: HTMLElement, blank: boolean): void {
   const hint = hints.get(link);
-  const hintId = hint?.firstElementChild?.id;
-  const self = selfIds.get(link);
-  const ids = idsOf(link).filter(id => id !== hintId && id !== self?.id);
+  const ids = idsOf(link).filter(id => id !== hint?.id);
   const how: Naming = { skip: hint, sources: labelSources };
   const labels = blank ? ids.map(id => {
     const el = byId(link, id);
@@ -162,37 +159,25 @@ function describeLink(link: HTMLElement, blank: boolean): void {
   const previous = names.get(link);
   const original = previous && previous.generated === current ? previous.original : current;
   const content = blank ? contentName(link, how) : "";
-  const name = labels || original?.trim() || content || link.getAttribute("title")?.trim() || "";
+  const title = link.getAttribute("title")?.trim();
+  const name = labels || original?.trim() || content || title || "";
   const cue = blank && name !== "" && !name.includes(suffix);
-  // A link holding elements refers to itself, so the browser keeps naming it from what it shows, or else its title.
+  // The browser names a link holding elements better than a copied string would, so the cue joins its content.
   const elements = cue && !labels && !original?.trim() && content !== "" && Array.from(link.children).some(child => child !== hint);
-  if (elements) {
-    if (!link.id) {
-      link.id = `j3-prose-link-${uid}-${++hintSerial}`;
-      selfIds.set(link, { id: link.id, added: true });
-    } else if (self?.id !== link.id) selfIds.set(link, { id: link.id, added: false });
-  } else if (self) {
-    selfIds.delete(link);
-    if (self.added && link.id === self.id) link.removeAttribute("id");
-  }
-  // A duplicate id would name the link after another element: it keeps its own name, without the cue.
-  const rich = elements && byId(link, link.id) === link;
+  // Where a stylesheet hides that content the title is the name, and the cue must not take its place.
+  const rich = elements && !title;
   const refs = [...ids];
   if (cue && (labels || rich)) {
     const node = hint ?? link.ownerDocument.createElement("span");
     if (!hint) {
+      node.id = `j3-prose-tab-${uid}-${++hintSerial}`;
       node.className = HINT;
-      node.hidden = true;
-      // Naming visits an element once and passes the hint on its way through the link, so the reference is to its text.
-      const text = node.appendChild(link.ownerDocument.createElement("span"));
-      text.id = `j3-prose-tab-${uid}-${++hintSerial}`;
-      text.textContent = suffix;
+      node.textContent = suffix;
       hints.set(link, node);
     }
+    if (node.hidden !== !rich) node.hidden = !rich;
     if (link.lastChild !== node) link.append(node);
-    // An author's reference that names nothing stays in front of it.
-    if (rich) refs.push(link.id);
-    refs.push(node.firstElementChild!.id);
+    if (labels) refs.push(node.id);
   } else if (hint) {
     hint.remove();
     hints.delete(link);

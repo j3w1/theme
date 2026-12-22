@@ -1281,9 +1281,10 @@ describe("review a1 of #548", () => {
     await settle();
     expect(all.map(a => a.attributes("aria-label"))).toEqual([`Docs ${cue}`, `Docs ${cue}`, undefined, undefined]);
     expect(view.find(".j3-prose-tab-hint").exists()).toBe(false);
+    // Shown content beside a title: the browser's own name stays, without the cue.
     display.value = "inline";
-    await vi.waitFor(() => expect(all[0].find(".j3-prose-tab-hint").exists()).toBe(true));
-    expect(all[0].attributes("aria-label")).toBeUndefined();
+    await vi.waitFor(() => expect(all[0].attributes("aria-label")).toBeUndefined());
+    expect(all[0].find(".j3-prose-tab-hint").exists()).toBe(false);
     display.value = "none";
     await vi.waitFor(() => expect(all[0].attributes("aria-label")).toBe(`Docs ${cue}`));
     view.unmount();
@@ -1298,8 +1299,7 @@ describe("review a1 of #548", () => {
     ]);
     await settle();
     expect(view.get("h3 .j3-prose-tab-hint").text()).toBe(cue);
-    // The hidden cue of the rich link is not part of the label; the plain link's name already has it.
-    expect(view.get("#first").attributes("aria-labelledby")).toMatch(/^t j3-prose-tab-/);
+    expect(view.get("#first").attributes("aria-labelledby")).toBe("t");
     expect(view.get("#m").attributes("aria-labelledby")).toBe("plain m");
     view.unmount();
   });
@@ -1390,33 +1390,35 @@ describe("review a2 of #548", () => {
     view.unmount();
   });
 
-  it("lets a rich link name itself, by its own id or one Prose adds and takes back (a2.2, a2.3)", async () => {
-    const target = ref<string | undefined>("_blank");
-    const id = ref<string | undefined>();
-    const view = mount(() => h(J3Prose, null, () => [
-      h("a", { href: "/x", target: target.value, id: id.value }, [h("b", "Guide")]),
-      h("a", { href: "/y", target: "_blank", id: "twice" }, [h("b", "One")]),
-      h("a", { href: "/z", target: "_blank", id: "twice" }, [h("b", "Two")]),
-    ]), { attachTo: document.body });
+  it("puts nothing on a rich link but the cue in its content, whatever its id (a3.2 to a3.4)", async () => {
+    const labelledby = ref<string | undefined>();
+    const view = mount(() => h("div", [h("i", { id: "extra" }, "Extra"), h(J3Prose, null, () => [
+      h("a", { ...blank, id: "m", "aria-labelledby": labelledby.value }, [h("b", "Guide")]),
+      ...["dup", "dup", "my link"].map(id => h("a", { ...blank, id }, [h("b", "Guide")])),
+    ])]), { attachTo: document.body });
     await settle();
-    const [link, , duplicate] = view.findAll("a");
-    const refs = () => (link.attributes("aria-labelledby") ?? "").split(" ");
-    expect(refs()[0]).toBe(link.attributes("id"));
-    expect(link.get(`[hidden] > [id="${refs()[1]}"]`).text()).toBe("(opens in new tab)");
-    // A second element with the same id would lend the link the wrong name.
-    expect(duplicate.attributes("aria-labelledby")).toBeUndefined();
-    expect(duplicate.attributes("aria-label")).toBeUndefined();
-    id.value = "mine";
-    await vi.waitFor(() => expect(refs()[0]).toBe("mine"));
-    target.value = undefined;
+    for (const link of view.findAll("a")) {
+      expect(link.attributes("aria-labelledby")).toBeUndefined();
+      expect(link.findAll(".j3-prose-tab-hint")).toHaveLength(1);
+    }
+    expect(view.findAll("a").map(a => a.attributes("id"))).toEqual(["m", "dup", "dup", "my link"]);
+    labelledby.value = "m extra";
+    const [link] = view.findAll("a");
+    await vi.waitFor(() => expect(link.attributes("aria-labelledby")).toMatch(/^m extra j3-prose-tab-/));
+    labelledby.value = undefined;
     await vi.waitFor(() => expect(link.attributes("aria-labelledby")).toBeUndefined());
-    expect(link.attributes("id")).toBe("mine");
-    id.value = undefined;
-    target.value = "_blank";
-    await vi.waitFor(() => expect(refs()[0]).toMatch(/^j3-prose-link-/));
-    target.value = undefined;
-    await vi.waitFor(() => expect(link.attributes("id")).toBeUndefined());
-    expect(link.html()).toBe('<a href="/x"><b>Guide</b></a>');
+    expect(link.findAll(".j3-prose-tab-hint")).toHaveLength(1);
+    view.unmount();
+  });
+
+  it("names visible content inside an invisible part, without a false report (a3)", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const view = mount(() => h(J3Prose, null, () => h("a", blank, [
+      h("span", { style: "visibility:hidden" }, ["Not this", h("b", { style: "visibility:visible" }, "Docs")]),
+    ])), { attachTo: document.body });
+    await settle();
+    expect(view.find(".j3-prose-tab-hint").exists()).toBe(true);
+    expect(error).not.toHaveBeenCalled();
     view.unmount();
   });
 });

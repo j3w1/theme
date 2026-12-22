@@ -836,6 +836,10 @@ test("J3Prose adds the new-tab cue to the name the browser computes, without cha
       '<style>@media (max-width: 500px) { #slot .wide { display: none } }</style>', link("responsive", 'title="Docs"', `${star}<b class="wide">Documentation</b>`),
       '<style>@media (max-width: 1000px) { .late { display: none } } .shut .veiled { display: none }</style>',
       link("same-box", 'title="Docs"', `${star}<b class="late">Documentation</b>`), link("veiled", 'title="Docs"', `${star}<b class="veiled">Documentation</b>`),
+      // Names the browser takes from labels inside the content (review a3).
+      '<p id="cap">Sales by month</p>', link("chart", "", '<svg role="img" aria-labelledby="cap"></svg>'), link("inner", "", '<b aria-labelledby="cap">Inner</b>'),
+      link("logo", "", '<svg role="img" aria-labelledby="lt ld"><title id="lt">GitHub</title><desc id="ld">Logo</desc></svg>'),
+      link("spaced", 'id="my link"', "<b>Guide</b>"), link("twin", 'id="twin"', "<b>Guide</b>"),
     ].join(""));
   });
   const cue = "(opens in new tab)";
@@ -843,6 +847,7 @@ test("J3Prose adds the new-tab cue to the name the browser computes, without cha
     title: `Titled ${cue}`, decorative: "", mixed: `Read the guide ${cue}`, void: `Fallback ${cue}`,
     alt: `Diagram ${cue}`, hidden: `Hidden label ${cue}`, cued: `Guide ${cue}`,
     none: `Docs ${cue}`, svg: `Docs ${cue}`, "empty-alt": "", invisible: "", "by-cued": `x ${cue}`,
+    chart: `Sales by month ${cue}`, inner: `Sales by month ${cue}`, logo: `GitHub Logo ${cue}`, spaced: `Guide ${cue}`, twin: `Guide ${cue}`,
   };
   // Chromium's own accessibility tree: Playwright's name computation differs from it on decorative images.
   const cdp = await page.context().newCDPSession(page);
@@ -854,15 +859,18 @@ test("J3Prose adds the new-tab cue to the name the browser computes, without cha
   for (const [id, name] of Object.entries(names)) await expect.poll(() => nameOf(id), id).toBe(name);
   for (const [width, name] of [[900, "Documentation"], [400, "Docs"], [900, "Documentation"]]) {
     await page.setViewportSize({ width, height: 800 });
-    await expect.poll(() => nameOf("responsive")).toBe(`${name} ${cue}`);
+    // A title beside content: the browser's own name, without the cue.
+    await expect.poll(() => nameOf("responsive")).toBe(name);
   }
   // Hidden by a breakpoint that leaves the prose's size alone, and by a class outside the prose (review a2).
   for (const [width, name] of [[1280, "Documentation"], [900, "Docs"], [1280, "Documentation"]]) {
     await page.setViewportSize({ width, height: 800 });
     await page.evaluate(shut => document.body.classList.toggle("shut", shut), width === 900);
-    await expect.poll(() => nameOf("same-box")).toBe(`${name} ${cue}`);
-    await expect.poll(() => nameOf("veiled")).toBe(`${name} ${cue}`);
+    await expect.poll(() => nameOf("same-box")).toBe(name);
+    await expect.poll(() => nameOf("veiled")).toBe(name);
   }
+  await page.evaluate(() => document.body.prepend(Object.assign(document.createElement("div"), { id: "twin", textContent: "Somewhere else" })));
+  await expect.poll(() => nameOf("twin")).toBe(`Guide ${cue}`);
   const mixed = slot.locator('a[href="#mixed"]');
   const measured = await mixed.evaluate(el => {
     const box = () => { const { width, height } = el.getBoundingClientRect(); return [width, height, document.documentElement.scrollWidth, document.documentElement.scrollHeight]; };
