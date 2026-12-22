@@ -1,3 +1,4 @@
+import "../../../../fonts/fonts.css";
 import { createApp, defineComponent, h, provide, ref } from "vue";
 import UI, { J3AppBar, J3Button, J3Dialog, J3Menu, J3Multiselect, J3Popover, J3Provider, J3Select, J3Switch, J3Tabs } from "../../src/index";
 
