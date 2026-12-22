@@ -383,7 +383,19 @@ test("A61.1 repo inventory: every committed packages/ui/tests/parity/*.mjs entry
   assert.equal(collected.schemaErrors.length, 0, collected.schemaErrors.join("\n"));
   assert.equal(collected.commentOnlyErrors.length, 0, collected.commentOnlyErrors.join("\n"));
   assert.ok(!collected.entries.some(e => e.component === "j3diffview" && e.removalTrigger === 296), "j3diffview A50.2 #296 allowance must remain removed now that #296 is closed");
-  assert.ok(collected.entries.some(e => e.component === "j3button" && e.removalTrigger === 337), "j3button B2 pins must carry removalTrigger 337");
+  // A175: the B2 pins are complete and permanent, so nothing waits on #337.
+  assert.ok(!collected.entries.some(e => e.component === "j3button" && e.removalTrigger === 337), "no j3button entry may still wait on #337");
+  const { default: j3button } = await import("../packages/ui/tests/parity/j3button.mjs");
+  for (const state of ["disabled-icon-only-hover", "disabled-secondary-hover", "disabled-danger-hover"]) {
+    const pins = j3button.allow.filter(e => e.state === state && e.pixels);
+    assert.equal(pins.length, 1, state);
+    assert.equal(pins[0].removalTrigger, "permanent", state);
+    assert.equal(Object.keys(pins[0].pixels).length, 80, state);
+    for (const [profile, pin] of Object.entries(pins[0].pixels)) {
+      assert.match(pin.v138Sha256 ?? "", /^[0-9a-f]{64}$/, `${state} ${profile} v138Sha256`);
+      assert.match(pin.kitSha256 ?? "", /^[0-9a-f]{64}$/, `${state} ${profile} kitSha256`);
+    }
+  }
   assert.ok(collected.entries.every(e => e.removalTrigger !== "permanent" || (typeof e.cause === "string" && e.cause.trim().length > 0)));
 });
 
