@@ -61,11 +61,16 @@ watch(() => route.path, (_path, previous) => {
   browse.value = false;
 });
 
+// VitePress scrolls to a #section one frame after the page changes, so a return to a saved place waits for it.
 watch(docs, () => nextTick(() => {
-  if (article.value?.view && !window.location.hash) {
-    article.value.view.scrollTop = returning ? positions.get(route.path) ?? 0 : 0;
-  }
+  const view = article.value?.view;
+  const saved = returning ? positions.get(route.path) : undefined;
   returning = false;
+  if (view && saved !== undefined) {
+    requestAnimationFrame(() => requestAnimationFrame(() => { view.scrollTop = saved; }));
+  } else if (view && !window.location.hash) {
+    view.scrollTop = 0;
+  }
   follow();
 }), { flush: "post" });
 
@@ -202,7 +207,7 @@ watch(
       <template #navigation>
         <div class="docs-side">
           <J3ScrollArea label="Page navigation" scroll-key="docs-nav">
-            <J3SidebarNav :groups="theme.sidebarGroups" :model-value="chrome.routeId" />
+            <J3SidebarNav class="docs-side-nav" :groups="theme.sidebarGroups" :model-value="chrome.routeId" />
           </J3ScrollArea>
           <div class="docs-side-foot"><J3Icon name="pin" :size="12" /> {{ chrome.versions[0].id }}</div>
         </div>

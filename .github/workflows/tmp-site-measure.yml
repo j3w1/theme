@@ -1,0 +1,87 @@
+# Temporary (#375, A176): hosted site timings. Removed before the merge.
+name: tmp site measure
+on:
+  push:
+    branches: [theme5/d2-09-docs-chrome]
+permissions:
+  contents: read
+concurrency:
+  group: tmp-site-measure
+  cancel-in-progress: true
+jobs:
+  shell:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24.22.3"
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @j3w1/ui build
+      - uses: ./.github/actions/playwright
+        with:
+          browsers: chromium
+      - run: pnpm exec vitepress build site --outDir "$PWD/dist"
+      - run: pnpm exec playwright test tests/browser/docs-shell.spec.js --project=desktop --workers=1
+  timings:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24.22.3"
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @j3w1/ui build
+      - uses: ./.github/actions/playwright
+        with:
+          browsers: chromium
+      - run: pnpm exec vitepress build site --outDir "$PWD/dist"
+      - name: Three measured runs
+        run: |
+          status=0
+          mkdir -p out
+          for run in 1 2 3; do
+            node scripts/site-speed.mjs --measure --dist dist --json > "out/run-$run.json" || status=1
+            cat "out/run-$run.json"
+          done
+          exit $status
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: site-timings
+          path: out
+          retention-days: 7
+          include-hidden-files: true
+  lighthouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24.22.3"
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @j3w1/ui build
+      - run: pnpm exec vitepress build site --outDir "$PWD/dist"
+      - run: npx --yes @lhci/cli@0.18.0 autorun --upload.target=filesystem --upload.outputDir=lhci
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: lighthouse
+          path: lhci
+          retention-days: 7
+          include-hidden-files: true

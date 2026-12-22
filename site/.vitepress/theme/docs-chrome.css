@@ -19,6 +19,9 @@ body {
   grid-template-rows: auto minmax(0, 1fr);
   height: 100dvh;
   min-height: 0;
+  /* Only the columns scroll. Hidden labels placed outside them must not make the window scroll too. */
+  position: relative;
+  overflow: clip;
   background: var(--color-v5-canvas);
 }
 
@@ -131,6 +134,12 @@ body {
 }
 
 /* The scrollbar gutter fills the rest of the 32 px (16 px on phones) on the right. */
+/* Holds the hidden labels inside each scrolling column; outside it they would stretch the window. */
+.docs-side-nav,
+.docs-main-wrap {
+  position: relative;
+}
+
 .docs-main-wrap {
   padding: var(--v5-size-space-20) var(--v5-size-space-12) 48px 32px;
 }

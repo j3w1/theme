@@ -58,6 +58,7 @@ const ACTIVE_BROWSER_SPECS = [
   "tests/browser/windows-markdown.spec.js",
   "tests/browser/windows-search.spec.js",
   "tests/browser/site-speed.spec.js",
+  "tests/browser/docs-shell.spec.js",
 ];
 
 // Which active v5 browser specs import each file, directly or transitively.
