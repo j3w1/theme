@@ -196,6 +196,11 @@ describe("J3SheetViewer", () => {
     expect(wrapper.get("table").attributes("aria-label")).toBe("FX");
     await key(wrapper, "ArrowDown");
     expect(selection(wrapper)).toMatchObject({ sheet: "FX", ref: "A2", value: "W14" });
+    // The same cell exists on the next sheet, but a new sheet starts at A1.
+    const twins = viewer({ sheets: [goods, { ...goods, name: "Copy" }] });
+    await key(twins, "ArrowDown");
+    await twins.findAll('[role="tab"]')[1].trigger("click");
+    expect(twins.get(".j3-chip").text()).toBe("A1");
     expect(viewer({ sheets: [goods] }).find('[role="tablist"]').exists()).toBe(false);
   });
 
@@ -222,14 +227,14 @@ describe("J3SheetViewer", () => {
   });
 
   it("draws only part of a long sheet, with its real row count and an exact sum", async () => {
-    const rows = Array.from({ length: 10_000 }, (_, i) => [`L-${i + 1}`, 0.1]);
-    const wrapper = viewer({ sheets: [{ name: "Long", columns: ["Ref", "Amount"], rows }] });
+    const rows = Array.from({ length: 10_000 }, (_, i) => [`L-${i + 1}`, i * 1.25, 7.2485]);
+    const wrapper = viewer({ sheets: [{ name: "Long", columns: ["Ref", "Amount", "Rate"], rows }] });
     expect(wrapper.findAll("tr[data-row]").length).toBeLessThan(60);
     expect(wrapper.get("table").attributes("aria-rowcount")).toBe("10001");
     expect(wrapper.get('tr[data-row="0"]').attributes("aria-rowindex")).toBe("2");
     expect(wrapper.get(".j3-sheet-viewer-gap").attributes("aria-hidden")).toBe("true");
     await key(wrapper, "a", { ctrlKey: true });
-    expect(wrapper.get(".j3-sheet-viewer-summary").text()).toBe("Count 20,000Sum 1,000Average 0.10");
+    expect(wrapper.get(".j3-sheet-viewer-summary").text()).toBe("Count 30,000Sum 62,566,235Average 3,128.31");
   });
 
   it("shows loading, error with Retry and the empty card", async () => {
