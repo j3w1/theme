@@ -147,7 +147,7 @@ export default {
     {
       id: "a198-open-row-edge", state: "open",
       ruling: "Analyst A198 and A217 (#383)",
-      cause: "At zoom 1.25 and 1.5 the open list sits on half pixels: the kit draws the selected row's edge, its check and its letters softer than v1.38. At zoom 1.25 up to 4 px of the crop's last column are v1.38's page behind the crop edge.",
+      cause: "At zoom 1.25 and 1.5 the open list sits on half pixels: the kit draws the selected row's edge, its check and its letters softer than v1.38. At zoom 1.25 and text sizes 0.8, 1.15 and 2, exactly 4 px of the crop's last column are v1.38's page behind the crop edge (A15).",
       removalTrigger: 586,
       pixels: {
         "w1024-dpr1.25-s0.8": {"v138Size": "158x68", "kitSize": "158x68", "v138Sha256": "e5741cd1932eae03b78fc248975003a454a0bfe83bc4cdbea3e700fccb5694aa", "kitSha256": "f8b2323f1666cf10f77f51d779d02a945a707ed492e622dd38da8a39266f3e8b", "changed": 621},
@@ -200,6 +200,24 @@ export default {
       pixels: {
         "w1280-dpr1-s2": {"v138Size": "238x54", "kitSize": "238x54", "v138Sha256": "ce035acc1ef8a90b782e39d75c972bbfce8a52b47683cb0b5e897834d1881c5d", "kitSha256": "162ee2bb7581a88230d0e44b29182acf64e81f1302d5548f124044500505f274", "changed": 13},
         "w1440-dpr1-s2": {"v138Size": "238x54", "kitSize": "238x54", "v138Sha256": "ce035acc1ef8a90b782e39d75c972bbfce8a52b47683cb0b5e897834d1881c5d", "kitSha256": "162ee2bb7581a88230d0e44b29182acf64e81f1302d5548f124044500505f274", "changed": 13},
+      },
+    },
+    {
+      id: "a217-sheet-raster", state: "open",
+      ruling: "Analyst A217 (#383)",
+      cause: "A217: the sheet's edge falls on a different fraction of a pixel in v1.38 and the kit. That part is permanent. The selected row's edge, its letters and its check are drawn softer until the shared list sits on whole pixels. Changed px per element, 0 unassigned (region-mask-attribution.mjs): dpr1.25-s0.8: border 2467, row edge 984, letters 10, check 44; dpr1.25-s1: border 2569, row edge 1024, letters 252, check 44; dpr1.25-s1.15: border 2569, row edge 1024, letters 10, check 44; dpr1.25-s1.3: border 2569, row edge 1024, letters 1466, check 44; dpr1.25-s2: border 2569, row edge 616, letters 419, check 44; dpr1.5-s0.8: border 2961, row edge 1180, letters 1285, check 60; dpr1.5-s1: border 3082, row edge 1228, letters 648, check 60; dpr1.5-s1.15: border 3082, row edge 1228, letters 0, check 60; dpr1.5-s1.3: border 3082, row edge 1228, letters 1949, check 60; dpr1.5-s2: border 3082, row edge 739, letters 489, check 60.",
+      removalTrigger: 586,
+      pixels: {
+        "w412-touch-dpr1.25-s0.8": {"v138Size": "494x88", "kitSize": "494x88", "v138Sha256": "7c88234050b90623eb1e2967518705c584a1989a01ee4f1b6865787c22aa922d", "kitSha256": "e384e732676d8f43048403b512aabfbe45a0e91646760e2e2b76fec0a50a3973", "changed": 3505},
+        "w412-touch-dpr1.25-s1": {"v138Size": "515x88", "kitSize": "515x88", "v138Sha256": "3673a11eca3302b58b0065d946aac717875fbe139e8e774dce8e3b28abb91457", "kitSha256": "eb0eb2bced35640f74d6b7503bd948692edbdb99490a8ff76155a73ffdeca4eb", "changed": 3889},
+        "w412-touch-dpr1.25-s1.15": {"v138Size": "515x88", "kitSize": "515x88", "v138Sha256": "61dd4ee763897ba22a4d02ff75272eb9178652b5b9d1bdf55c47b19563f737ff", "kitSha256": "b5cb2a5ddf5788590eda30001a1a4f7ea05b85ff9b493254f58a9be3641133cd", "changed": 3647},
+        "w412-touch-dpr1.25-s1.3": {"v138Size": "515x88", "kitSize": "515x88", "v138Sha256": "c9a94a3287e45c4a48d8ebc7552e1c507f100c8318ce60efde7cf3fb17c4649a", "kitSha256": "2337c687ba8390058c992abc6a3aa0075ff7a62d2ca4700c20f8a137d63ed917", "changed": 5103},
+        "w412-touch-dpr1.25-s2": {"v138Size": "515x88", "kitSize": "515x88", "v138Sha256": "9b756b2e169860ab4a8ec7afbb023296e85cd29be25853a169480175c35f85ec", "kitSha256": "52ef63a1e9cb36902a20c3e3b27dbacc2572466f630bd80ec37f6ea971b74c94", "changed": 3648},
+        "w412-touch-dpr1.5-s0.8": {"v138Size": "593x105", "kitSize": "593x105", "v138Sha256": "4bd8b7e9de033c4d9eb1e7a53c48852005302c4631c47ee88cc4067923cc80d8", "kitSha256": "4c4e4b8f2bfa517d5f16f0832f65b8303f67f1c932d7a0d678c4516448e124e6", "changed": 5486},
+        "w412-touch-dpr1.5-s1": {"v138Size": "618x105", "kitSize": "618x105", "v138Sha256": "2f18f6aec910ca1af3c9a301449e2a08ae43361fd3abea2e94cdbb5a3b94e458", "kitSha256": "4c92f97530ed2d8630241e94d8f53ba96203da1a2baff9a238f3d8c9bafcb5e7", "changed": 5018},
+        "w412-touch-dpr1.5-s1.15": {"v138Size": "618x105", "kitSize": "618x105", "v138Sha256": "2f0bcc20bbf2561cea7b30bd0d43fae7ec07d7c4651980f9ec920a4f55083537", "kitSha256": "7f76ec1784a8482daa9b5a9be88f28c6a9e698945070cae763acc99e3788b828", "changed": 4370},
+        "w412-touch-dpr1.5-s1.3": {"v138Size": "618x105", "kitSize": "618x105", "v138Sha256": "3cd89b9ce23ff56f13acbe23c470aaa2678fedb4198dd7f42c24181256a0282c", "kitSha256": "12a7f4afe8e878b112bd00318caa4a47b3ce658a98d1ea69eaba4cdd2e56afe4", "changed": 6319},
+        "w412-touch-dpr1.5-s2": {"v138Size": "618x105", "kitSize": "618x105", "v138Sha256": "00c81a636ffc17d32690748b680529ad9b40055e8835e2c89b453dd6f8f898b8", "kitSha256": "09413dd44d3815f101c8106dd29ebfceb2161199d0dbccaa931696bf994e39db", "changed": 4370},
       },
     },
   ],
