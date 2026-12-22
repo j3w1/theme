@@ -207,6 +207,8 @@
   /* Coarse pointers: the table takes its content's width and the first column sits 44 px in, at most 11ch wide. The
      shadow continues the row's own fill over the 6 px beside the row numbers, where scrolled cells would show through. */
   @media (pointer: coarse) {
+    /* The sideways bar stays in view, as the only sign that columns continue. */
+    .j3-sheet-viewer .j3-sheet-viewer-scroll > .j3-scroll-area-gutter.j3-scroll-area-gutter--across { visibility: visible; opacity: 1; }
     .j3-sheet-viewer-table { width: max-content; }
     .j3-sheet-viewer-table tr > :nth-child(2) {
       left: max(44px, var(--_j3-sheet-first));
@@ -222,6 +224,8 @@
     .j3-sheet-viewer-table td[aria-selected="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
     .j3-sheet-viewer-table td.j3-sheet-viewer-active { outline: 2px solid HighlightText; outline-offset: -3px; }
     .j3-sheet-viewer-table thead th + th::before { background: CanvasText; }
+    /* Shadows are dropped here, so the first column sits right beside the row numbers. */
+    .j3-sheet-viewer-table tr > :nth-child(2) { left: var(--_j3-sheet-first); }
     .j3-sheet-viewer-handle::before { forced-color-adjust: none; border-color: Canvas; background: Highlight; }
     .j3-sheet-viewer-actions > .j3-sheet-viewer-full[aria-pressed="true"] { forced-color-adjust: none; background-color: Highlight; color: HighlightText; }
   }
