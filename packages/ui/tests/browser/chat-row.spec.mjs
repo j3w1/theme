@@ -15,6 +15,7 @@ const V5 = {
   gold: "rgb(242, 198, 114)",
   heading: "rgb(244, 238, 238)",
   rose: "rgb(233, 148, 153)",
+  bright: "rgb(255, 162, 167)",
   typingPill: "rgb(13, 7, 7)",
 };
 
@@ -143,6 +144,10 @@ test("J3Composer computes pill geometry, 170 px grow cap, review state tones, ke
     height: "40px",
     "border-top-left-radius": "50%",
   });
+
+  // The record glyph takes the button's own ink, as the send glyph does
+  await expect(root.locator("#cmp-empty .j3-composer-mic-glyph")).toHaveCSS("color", V5.bright);
+  await expect(root.locator("#cmp-typing .j3-composer-send svg")).toHaveCSS("color", V5.bright);
 
   // Review state caption tones
   await expect(root.locator("#cmp-live .j3-composer-state")).toHaveCSS("color", V5.violet);

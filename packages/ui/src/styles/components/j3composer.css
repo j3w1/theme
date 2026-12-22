@@ -176,10 +176,6 @@
     align-self: flex-end;
   }
 
-  .j3-composer > .j3-composer-row > .j3-composer-send:not(:disabled) > .j3-button-label > .j3-composer-mic-glyph {
-    color: var(--color-v5-icon);
-  }
-
   .j3-composer > .j3-composer-row > .j3-composer-send:disabled {
     opacity: 0.45;
   }
