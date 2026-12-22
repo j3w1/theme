@@ -3137,12 +3137,14 @@ test("A168: a live sheet's paint must be contained and its scrim is compared by 
   ]) assert.equal(check(change), false, JSON.stringify(change));
   assert.equal(evaluateSheetPaint(null, { expectedRect: rect }).eligible, false);
 
-  const scrim = { display: "block", "background-color": "rgba(0, 0, 0, 0.6)", "background-image": "none", opacity: "1", filter: "none", "backdrop-filter": "none" };
+  const scrim = { display: "block", "background-color": "rgba(0, 0, 0, 0.6)", "background-image": "none", opacity: "1", filter: "none", "backdrop-filter": "none",
+    "box-shadow": "none", "outline-style": "none", content: "none", "border-width": "0px 0px 0px 0px", "border-image-source": "none" };
   assert.deepEqual(compareBackdrops(scrim, { ...scrim }), []);
+  assert.equal(compareBackdrops(scrim, { ...scrim, "box-shadow": "rgb(0, 0, 0) 0px 0px 4px 0px", "border-width": "1px 0px 0px 0px" }).length, 2);
   assert.deepEqual(compareBackdrops(scrim, { ...scrim, "background-color": "rgba(0, 0, 0, 0.65)" }),
     [{ part: "::backdrop", property: "background-color", v138: "rgba(0, 0, 0, 0.6)", kit: "rgba(0, 0, 0, 0.65)" }]);
   assert.equal(compareBackdrops(scrim, { ...scrim, opacity: "0.5" }).length, 1);
-  assert.equal(compareBackdrops(undefined, undefined).length, 6);
+  assert.equal(compareBackdrops(undefined, undefined).length, 11);
   // An unruled scrim difference fails the capture; only the exact D-055 pair is allowed.
   const allow = [{ ruling: "A12", removalTrigger: "permanent", cause: "D-055", id: "scrim", state: "example", touch: true,
     part: "::backdrop", property: "background-color", v138: "rgba(0, 0, 0, 0.6)", kit: "rgba(0, 0, 0, 0.65)" }];
@@ -3152,6 +3154,29 @@ test("A168: a live sheet's paint must be contained and its scrim is compared by 
   });
   assert.equal(judge([capture("rgba(0, 0, 0, 0.65)")], allow, ["example"]).pass, true);
   assert.equal(judge([capture("rgba(0, 0, 0, 0.7)")], allow, ["example"]).pass, false);
+});
+
+test("A168: every committed sheet pin accepts its capture together with the ruled scrim, and nothing else (#524 review a3.1)", async () => {
+  const { judge, profileName, profiles } = parityLib;
+  const { default: menu } = await import("../packages/ui/tests/parity/j3menu.mjs");
+  const scrim = menu.allow.find(entry => entry.id === "a12-touch-sheet-scrim");
+  const pins = menu.allow.filter(entry => entry.id.startsWith("a168-example-"));
+  assert.equal(pins.length, 10);
+  const matrix = profiles({ widths: [], touch: true, dprs: [1.25, 1.5], scales: [0.8, 1, 1.15, 1.3, 2] });
+  for (const entry of pins) {
+    const [[name, pin]] = Object.entries(entry.pixels);
+    const profile = matrix.find(candidate => profileName(candidate) === name);
+    assert.ok(profile, name);
+    const run = ({ kit = scrim.kit, ...pixels } = {}) => judge([{
+      state: "example", profile, facts: { valuesEqual: false, rectsEqual: true },
+      pixels: { ...pin, maxChannelDelta: 233, ...pixels },
+      differences: [{ part: "::backdrop", property: "background-color", v138: scrim.v138, kit }],
+    }], [scrim, entry], ["example"]).pass;
+    assert.equal(run(), true, name);
+    for (const change of [{ kit: "rgba(0, 0, 0, 0.7)" }, { kitSha256: "0".repeat(64) }, { v138Sha256: "0".repeat(64) }, { changed: pin.changed + 1 }]) {
+      assert.equal(run(change), false, `${name} ${JSON.stringify(change)}`);
+    }
+  }
 });
 
 test("A141: zero-margin crop for v138Open live top-layer popover requires paint containment on both sides (#451)", () => {

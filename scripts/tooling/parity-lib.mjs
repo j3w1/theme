@@ -1618,6 +1618,9 @@ export function collectZeroMarginPaintSnapshot(selectorOrRoot, testEnv) {
     display: rootBackdrop.display, "background-color": rootBackdrop.backgroundColor,
     "background-image": rootBackdrop.backgroundImage, opacity: rootBackdrop.opacity,
     filter: rootBackdrop.filter, "backdrop-filter": rootBackdrop.backdropFilter,
+    "box-shadow": rootBackdrop.boxShadow, "outline-style": rootBackdrop.outlineStyle, content: rootBackdrop.content,
+    "border-width": ["Top", "Right", "Bottom", "Left"].map(edge => rootBackdrop[`border${edge}Width`]).join(" "),
+    "border-image-source": rootBackdrop.borderImageSource,
   };
   const rootBackdropClear = clearBackdrop(root);
   let nestedBackdropsClear = true;
@@ -1931,7 +1934,8 @@ export function evaluateSheetPaint(snapshot, { expectedRect } = {}) {
 
 /** A168: the scrim behind both sheets, compared by computed value; a missing value is a difference. */
 export function compareBackdrops(v138, kit) {
-  return ["display", "background-color", "background-image", "opacity", "filter", "backdrop-filter"].flatMap(property => {
+  return ["display", "background-color", "background-image", "opacity", "filter", "backdrop-filter", "box-shadow",
+    "outline-style", "content", "border-width", "border-image-source"].flatMap(property => {
     const [a, b] = [v138?.[property], kit?.[property]];
     return typeof a === "string" && a && typeof b === "string" && b && valuesEqual(property, a, b) ? [] :
       [{ part: "::backdrop", property, v138: a ?? null, kit: b ?? null }];
