@@ -1,6 +1,9 @@
 // C1 row 19. v1.38 state-demo.js uses the same three colours for every state.
 const unit = n => `#states .state-unit:nth-child(${n}) > .state-render > .j3-multiple`;
 const kit = ".j3-multiselect:has(#parity-multiselect)";
+// Analyst A184: the States card draws no open list, so open presses the live Topics example's own chevron and compares
+// the real list: filter bar, Clear and checks. .multi-stage beside it is a static copy and is not used.
+const topics = "#example .multi-usage > .j3-multiple";
 // Analyst A81 (star156, WCAG 1.4.4), follow-up 3: the chip's line box never drops below the font's text box
 // (1.2em), so from text scale 1.3 the chip grows past v1.38's fixed 18 px, whose text box already crosses its
 // 16 px content box there. Selected and Disabled are pinned at scales 1.3 and 2 only; every other state,
@@ -20,19 +23,30 @@ export default {
   route: "/components/j3multiselect/",
   v138: { hash: "j3multiselect" },
   kit: {
-    fixture: "/tests/browser/parity.ts",
+    fixture: "/tests/browser/parity-multiselect.ts",
     component: "J3Multiselect",
     props: { id: "parity-multiselect", label: "Colours", options: ["Red", "Rose", "Mint"], modelValue: ["Red", "Rose"] },
   },
   parts: {
     root: ":scope",
-    label: ":scope > :is(.j3-label, .j3-select-label)",
-    chevron: ":scope .j3-chevron, :scope .j3-select-end svg",
+    // Every part exists once in every state. In the open list, label is the filter's text and chevron the first row.
+    label: ":scope > :is(.j3-label, .j3-select-label), :scope input",
+    chevron: ':scope .j3-chevron, :scope .j3-select-end svg, :scope [role="option"]:first-child',
   },
   states: {
     empty: { inventory: "Empty", drive: "rest", v138: unit(1), kit, props: { modelValue: [] } },
     selected: { inventory: "Selected", drive: "rest", v138: unit(2), kit },
     disabled: { inventory: "Disabled (38%)", drive: "rest", v138: unit(3), kit, props: { disabled: true } },
+    open: {
+      inventory: "Open, two of four topics checked (live Example, A184)", drive: "rest", scrollLayer: true,
+      v138: `${topics} .j3-fly`,
+      v138Open: { trigger: `${topics} button.j3-multi-open`, selector: `${topics} .j3-fly:popover-open`, whenHidden: true },
+      kit: ".j3-multiselect .j3-popover-panel",
+      props: {
+        label: "Topics", searchable: true, options: ["Releases", "Components", "Guides", "App themes"],
+        modelValue: ["Releases", "Components"], openList: true,
+      },
+    },
   },
   allow: [
     { ...A81_13, id: "a81-disabled-root-height-s1-3", state: "disabled", scale: 1.3, part: "root", property: "height", v138: 52.421875, kit: 53.578125 },
