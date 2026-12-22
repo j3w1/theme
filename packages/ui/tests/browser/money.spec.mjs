@@ -91,6 +91,17 @@ test("J3Money sizes, unit code chip, masked width preservation, hero meta, and 6
   expect(room.right).toBeCloseTo(1, 1);
   expect(room.offset).toBeCloseTo(0, 1);
   expect(room.scroll).toBe(0);
+  // That room never reaches a parent: an amount flush with the end of an unpadded scroller adds no sideways scroll.
+  const flush = await root.evaluate(el => ["#m-row", "#m-list-code", "#m-tint", "#m-masked"].map(id => {
+    const wrap = document.createElement("div");
+    wrap.style.cssText = "width: 300px; padding: 0; overflow: auto; display: flex; justify-content: flex-end";
+    wrap.append(el.querySelector(id).cloneNode(true));
+    el.append(wrap);
+    const over = wrap.scrollWidth - wrap.clientWidth;
+    wrap.remove();
+    return [id, over];
+  }));
+  expect(flush).toEqual([["#m-row", 0], ["#m-list-code", 0], ["#m-tint", 0], ["#m-masked", 0]]);
 
   // Baseline alignment: normal-width J3Money with note keeps exact single-line baseline alignment (matches overflow:visible with zero shift).
   const baselineDelta = await root.locator("#m-tint").evaluate(el => {

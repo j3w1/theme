@@ -1428,6 +1428,8 @@ it("#549: J3Money's scroll box leaves 1 px of room so it never clips the edge of
   expect(val).toContain("box-sizing: content-box;");
   expect(val).toContain("padding-inline: 1px;");
   expect(val).toContain("margin-inline: -1px;");
+  expect(moneyCss).toMatch(/\.j3-money \{[^}]*overflow-x: clip;/);
+  expect(moneyCss).toContain(".j3-money > .j3-money-val--masked { margin-inline: 0; padding-inline: 0; }");
 });
 
 it("A125 (#501): J3Money keeps integer and numeric figure unbroken and moves wrap/scroll containment outside digits", () => {
