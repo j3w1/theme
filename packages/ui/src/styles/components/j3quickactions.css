@@ -19,7 +19,7 @@
     display: grid;
     justify-items: center;
     gap: var(--v5-size-space-4);
-    min-width: 52px;
+    min-width: 0;
     height: auto;
     line-height: calc(1.384615rem * 0.8125);
     padding: var(--v5-size-space-4);

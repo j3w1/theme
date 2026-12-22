@@ -816,3 +816,8 @@ describe("Finance action buttons that size to their text", () => {
     expect(rule).toMatch(/line-height: calc\(1\.384615rem \* 0\.8125\);/);
   });
 });
+
+it("lets quick action buttons shrink to their label, as v1.38 draws them", () => {
+  const rule = readUiStyles().split("}").find(block => block.split("{")[0].trim().endsWith("> .j3-quick-actions-btn"));
+  expect(rule).toMatch(/min-width: 0;/);
+});
