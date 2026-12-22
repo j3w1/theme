@@ -367,6 +367,9 @@ test("Focus table outlines appear only on keyboard focus, while field frames tur
     "J3Dialog .j3-dialog-body > .j3-scroll-area-viewport",
     "J3Drawer button.j3-dialog-close",
     "J3Drawer .j3-dialog-body > .j3-scroll-area-viewport",
+    // Opened and checked in hovercard.spec.mjs: Close is drawn only on the phone sheet.
+    "J3HoverCard button.j3-hovercard-close",
+    "J3HoverCard .j3-hovercard-scroll > .j3-scroll-area-viewport",
   ]);
 });
 

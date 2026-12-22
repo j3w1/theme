@@ -48,7 +48,8 @@ Renders a manual popover with role dialog named by label (default "Details") wra
 
 ## Focus ring
 
-It adds no focusable element of its own, so it draws no focus ring.
+- The close button (on the phone sheet, when open): J3Button's ring.
+- The card's scroll area viewport, when open and its content scrolls (tabindex 0): J3ScrollArea's ring.
 
 ## API
 

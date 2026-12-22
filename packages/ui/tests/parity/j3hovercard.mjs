@@ -6,7 +6,8 @@
 // - focus: real keyboard focus opens the card on both sides. The card must exist while the wrapper has focus, or its
 //   parts match nothing and the capture fails. A fine pointer compares the anchored card's box, frame, colours and type
 //   by value (the crop is the wrapper: the tool needs its root before the input that opens the card). A coarse pointer
-//   opens the sheet, which moves focus to Close, so the link part is Close there.
+//   opens the sheet, which moves focus to Close, so the link part is Close there. The crop is then the trigger under
+//   the scrim, so its pixels carry the D-055 dim and are not expected to be equal; the values are.
 // - tap: v138Open taps the live v1.38 trigger and the crop is the open sheet. The tool then blurs it on both sides, so
 //   a sheet that did not stay open fails. Coarse pointers only: a mouse click on v1.38's trigger follows its link.
 //

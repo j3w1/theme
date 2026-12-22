@@ -127,7 +127,7 @@
     "exports/contrast.json": "sha256-p4nCvLnE6DqNV2ht/0cR+e3URbOz2tdHrTHfbvCQkLk=",
     "exports/contrast.md": "sha256-gzaDD1isZyt7xym3al2h3Mj8np+wnCshYx/CCvt1NvU=",
     "exports/coverage.json": "sha256-k9nWKt/plf6Jezmsr7LBjshpV5pR+y/pXAR2OVaGuBg=",
-    "exports/llms-full.txt": "sha256-zZlxMeR/W533rfe5fpBcDYGxkSmclMcrz0SpJQF+Tuk=",
+    "exports/llms-full.txt": "sha256-FxfVeqP7lKS7yk6zIM1ul922IEdym++0F/r22szkqUY=",
     "exports/llms.txt": "sha256-tef8M/IUUL5qa4IuhaWky28EjHtHzKDjmYPfPQYzVlg=",
     "exports/parity/permanent-differences.md": "sha256-zmlGQryR4Y3YWb/k4lpGpWGDx28IcWEw9ZoAgOyBddo=",
     "exports/port-capabilities.json": "sha256-HLP76a8tzMU0A8atBd9xWC4wTgCoCRh/6IdMdpi80t0=",
@@ -337,7 +337,7 @@
     "exports/ui/components/j3gauge.md": "sha256-te43QFW8KtON+S05pTfE4qMUsztOFU3u8d36MIdW8Pw=",
     "exports/ui/components/j3graph.md": "sha256-kmbVvLIYBQ0HfP1p+UvLSkJJ97GNUcC5/0rQLDJPWJg=",
     "exports/ui/components/j3grid.md": "sha256-XRUqXoiWAKgSdLdNWTShavSI24WRso9JOuJJ5qrrr+w=",
-    "exports/ui/components/j3hovercard.md": "sha256-k+gwCupV5CJFtNNOtK78veN97537rHL1ZzYwLEpfQpQ=",
+    "exports/ui/components/j3hovercard.md": "sha256-8lR/Hgt8dgxm5+bAyF1qA7MJR5e96zIbuy0mMprY1e8=",
     "exports/ui/components/j3icon.md": "sha256-0CMIUoKGk6fHo96BAtbIlrnSwlVfa00vsK58wE/MZ0M=",
     "exports/ui/components/j3inlineedit.md": "sha256-eSm9XT6iIZebeigfDRl/5hMX+JCyJNV6ya5MOIj6K3g=",
     "exports/ui/components/j3jsonviewer.md": "sha256-Dww0iUfAXR3CeJ5AKefdEIYtOt1qsMb3LkYh7MCgY8o=",
@@ -527,7 +527,7 @@
     "exports/ui/contracts/j3virtuallist.json": "sha256-aQPn49eEgHU7gRw1UmWOD1Kq5ZohRqh94MhIRiGHJJI=",
     "exports/ui/contracts/j3waitstate.json": "sha256-HSgeMXHiSMCSEA88qAj2glNVJ6W1Cdewiq0+ptVXflk=",
     "exports/ui/contracts/j3wizard.json": "sha256-4qqg9d3EotQSKstN/EBnSM2ROGuvNT+y88itYuGaA/M=",
-    "exports/ui/focus.md": "sha256-TFgXNfoSedUiQJlliDkx+jFvf6zK7XFQL1AR20lhonM=",
+    "exports/ui/focus.md": "sha256-tWpFJFtG230szmbyxaWoIlW3yNe5BID2HDEX9LkwKyY=",
     "exports/ui/pages.json": "sha256-hCCLJTEUCdGF2v+ChTK+ernOPiIo/iYo545bSe2v90M="
   }
 }
