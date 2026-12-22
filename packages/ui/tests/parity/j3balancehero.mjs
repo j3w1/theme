@@ -25,20 +25,30 @@ const H_EYE_LINE = "Analyst A23.1, A200, A29: differences in the header, body an
 const H_EYE_LINE_CAUSE = "A23.1: v1.38's docs padding adds 8 px under the card title, partly hidden by the 32 px eye button; A29: v1.38 draws the title line 1 CSS px high at DPR 1.25 and 1.5, the kit one device pixel";
 const H_HEAD_AMOUNT_LINE = "Analyst A23.1, A193, A125, A200, A29: differences in the header, body and title line of the hero, measured part by part";
 const H_HEAD_AMOUNT_LINE_CAUSE = "A23.1: v1.38's docs padding adds 8 px under the card title; A125/A200: v1.38 splits the integer at 200 % text; the kit keeps it whole and shrinks it to fit; A29: v1.38 draws the title line 1 CSS px high at DPR 1.25 and 1.5, the kit one device pixel";
+const H_HEAD_AMOUNT_LINE_SCROLL = "Analyst A23.1, A193, A125, A200, A29, A230, A169: differences in the header, body and title line of the hero, measured part by part";
+const H_HEAD_AMOUNT_LINE_SCROLL_CAUSE = "A23.1: v1.38's docs padding adds 8 px under the card title; A125/A200: v1.38 splits the integer at 200 % text; the kit keeps it whole and shrinks it to fit; A29: v1.38 draws the title line 1 CSS px high at DPR 1.25 and 1.5, the kit one device pixel; A169: v1.38 docs scrollbar inside the crop margin (A15/A137)";
 const H_HEAD_AMOUNT_PILL_LINE = "Analyst A23.1, A193, A125, A200, A29: differences in the header, body and title line of the hero, measured part by part";
 const H_HEAD_AMOUNT_PILL_LINE_CAUSE = "A23.1: v1.38's docs padding adds 8 px under the card title; A125/A200: v1.38 splits the integer at 200 % text; the kit keeps it whole and shrinks it to fit; A200: v1.38's change pill stays 16 px high at 200 % text so its 23 px text sticks out; the kit pill grows with the text; A29: v1.38 draws the title line 1 CSS px high at DPR 1.25 and 1.5, the kit one device pixel";
 const H_HEAD_ERROR_LINE = "Analyst A23.1, A193, A35, A29: differences in the header, body and title line of the hero, measured part by part";
 const H_HEAD_ERROR_LINE_CAUSE = "A23.1: v1.38's docs padding adds 8 px under the card title; A35: the error state is stacked and centred, so its text wraps differently; A29: v1.38 draws the title line 1 CSS px high at DPR 1.25 and 1.5, the kit one device pixel";
 const H_HEAD_LINE = "Analyst A23.1, A193, A29: differences in the header, body and title line of the hero, measured part by part";
 const H_HEAD_LINE_CAUSE = "A23.1: v1.38's docs padding adds 8 px under the card title; A29: v1.38 draws the title line 1 CSS px high at DPR 1.25 and 1.5, the kit one device pixel";
+const H_HEAD_LINE_SCROLL = "Analyst A23.1, A193, A29, A230, A169: differences in the header, body and title line of the hero, measured part by part";
+const H_HEAD_LINE_SCROLL_CAUSE = "A23.1: v1.38's docs padding adds 8 px under the card title; A29: v1.38 draws the title line 1 CSS px high at DPR 1.25 and 1.5, the kit one device pixel; A169: v1.38 docs scrollbar inside the crop margin (A15/A137)";
 const H_MIN_ERROR_LINE = "Analyst A23.1, A221, A35, A193, A29: differences in the header, body and title line of the hero, measured part by part";
 const H_MIN_ERROR_LINE_CAUSE = "A23.1: v1.38's docs padding adds 8 px under the card title; the header's 28 px minimum height hides 1.28 px of it at text size 0.8; A35: the error state is stacked and centred, so its text wraps differently; A29: v1.38 draws the title line 1 CSS px high at DPR 1.25 and 1.5, the kit one device pixel";
 const H_MIN_LINE = "Analyst A23.1, A221, A29: differences in the header, body and title line of the hero, measured part by part";
 const H_MIN_LINE_CAUSE = "A23.1: v1.38's docs padding adds 8 px under the card title; the header's 28 px minimum height hides 1.28 px of it at text size 0.8; A29: v1.38 draws the title line 1 CSS px high at DPR 1.25 and 1.5, the kit one device pixel";
+const H_MIN_LINE_SCROLL = "Analyst A23.1, A221, A29, A230, A169: differences in the header, body and title line of the hero, measured part by part";
+const H_MIN_LINE_SCROLL_CAUSE = "A23.1: v1.38's docs padding adds 8 px under the card title; the header's 28 px minimum height hides 1.28 px of it at text size 0.8; A29: v1.38 draws the title line 1 CSS px high at DPR 1.25 and 1.5, the kit one device pixel; A169: v1.38 docs scrollbar inside the crop margin (A15/A137)";
 const H_TITLE = "Analyst A23.1, A221: differences in the header, body and title line of the hero, measured part by part";
 const H_TITLE_CAUSE = "A23.1: v1.38's docs padding under the card title is hidden by the 32 px eye button, so only the title text sits 4 px lower in the kit";
 const H_TITLE_LINE = "Analyst A23.1, A221, A29: differences in the header, body and title line of the hero, measured part by part";
 const H_TITLE_LINE_CAUSE = "A23.1: v1.38's docs padding under the card title is hidden by the 32 px eye button, so only the title text sits 4 px lower in the kit; A29: v1.38 draws the title line 1 CSS px high at DPR 1.25 and 1.5, the kit one device pixel";
+const H_TITLE_LINE_SCROLL = "Analyst A23.1, A221, A29, A230, A169: differences in the header, body and title line of the hero, measured part by part";
+const H_TITLE_LINE_SCROLL_CAUSE = "A23.1: v1.38's docs padding under the card title is hidden by the 32 px eye button, so only the title text sits 4 px lower in the kit; A29: v1.38 draws the title line 1 CSS px high at DPR 1.25 and 1.5, the kit one device pixel; A169: v1.38 docs scrollbar inside the crop margin (A15/A137)";
+const H_TITLE_LINE_START = "Analyst A23.1, A221, A29, A230: differences in the header, body and title line of the hero, measured part by part";
+const H_TITLE_LINE_START_CAUSE = "A23.1: v1.38's docs padding under the card title is hidden by the 32 px eye button, so only the title text sits 4 px lower in the kit; A29: v1.38 draws the title line 1 CSS px high at DPR 1.25 and 1.5, the kit one device pixel; A230: the kit's scroll box cuts the first pixel column of the approximate amount, until #598 gives that row its start room";
 
 export default {
   id: "j3balancehero",
@@ -448,7 +458,6 @@ export default {
     {
       id: "a23-1-stale-h-head-amount-line-pixels", ruling: H_HEAD_AMOUNT_LINE, cause: H_HEAD_AMOUNT_LINE_CAUSE, removalTrigger: "permanent", state: "stale",
       pixels: {
-        "w1024-dpr1.25-s2": { v138Size: "463x534", kitSize: "463x363", v138Sha256: "eea492c0fa005149e7bddc74a92dfc5364b5cb80b679b4fb78e0875d8535f82d", kitSha256: "dc5ddda4f9790499605a297425ea4b97b765e08d1d3623645572009e5729d7df", changed: 101577 }, // maxChannelDelta: 255
         "w1024-dpr1.5-s2": { v138Size: "555x641", kitSize: "555x435", v138Sha256: "0a2cbfb789641639ea5b154366982c27a05b1853ab102f78d88893c7deff77c3", kitSha256: "67e57423b678a93dbcf159cca63bf86d085fd6364e6cb7321d0cfec3df55bc41", changed: 143897 }, // maxChannelDelta: 255
         "w1280-dpr1.25-s2": { v138Size: "475x534", kitSize: "475x365", v138Sha256: "935f081ad8747bfbcd64eea4bde026c77a54bdcd22252c56adfb002903ab1646", kitSha256: "db057997aaaa1bd22f7066a582f31399316d6207a29fd7ce9113a319beb78c8b", changed: 103117 }, // maxChannelDelta: 255
         "w1280-dpr1.5-s2": { v138Size: "570x641", kitSize: "570x438", v138Sha256: "a18abdbda0218a19db02b553798c3627d02b57f284138961347e606e6c17e773", kitSha256: "ffd413e6c504e3a74b143e7c3080f55307ebf49fd096474954e03c68e2c57712", changed: 146307 }, // maxChannelDelta: 255
@@ -458,6 +467,12 @@ export default {
         "w412-dpr1.5-s2": { v138Size: "588x450", kitSize: "588x371", v138Sha256: "3f391c5907b43669af3d5040cd42ac689df9487058d8fc8311f5e748cc226452", kitSha256: "2813db1d34f3e7589dca3c965f9e95c4e3e35fe2b11af57dc28ebbff0d9a7b9a", changed: 80896 }, // maxChannelDelta: 255
         "w412-touch-dpr1.25-s2": { v138Size: "495x375", kitSize: "495x310", v138Sha256: "24090b45da583aaba06f2b80ea332aa87dc5e1c9a9db1196f03246fc488b5d52", kitSha256: "40e35482c0c7cd1ce32ce2b33168674a7f51c4d465d228d2196add999539d08b", changed: 57459 }, // maxChannelDelta: 255
         "w412-touch-dpr1.5-s2": { v138Size: "594x450", kitSize: "594x372", v138Sha256: "231d719ec690095bbfee86dd6047c28056c534447f4ce2d7d57d3297c8205068", kitSha256: "b41977ed5b0bb5c931168c04bce551f7ba352bbddd9eafd5917bfc89a7badae8", changed: 81032 }, // maxChannelDelta: 255
+      },
+    },
+    {
+      id: "a23-1-stale-h-head-amount-line-scroll-pixels", ruling: H_HEAD_AMOUNT_LINE_SCROLL, cause: H_HEAD_AMOUNT_LINE_SCROLL_CAUSE, removalTrigger: "permanent", state: "stale",
+      pixels: {
+        "w1024-dpr1.25-s2": { v138Size: "463x534", kitSize: "463x363", v138Sha256: "eea492c0fa005149e7bddc74a92dfc5364b5cb80b679b4fb78e0875d8535f82d", kitSha256: "dc5ddda4f9790499605a297425ea4b97b765e08d1d3623645572009e5729d7df", changed: 101577 }, // maxChannelDelta: 255
       },
     },
     {
@@ -587,10 +602,6 @@ export default {
     {
       id: "a23-1-empty-h-head-line-pixels", ruling: H_HEAD_LINE, cause: H_HEAD_LINE_CAUSE, removalTrigger: "permanent", state: "empty",
       pixels: {
-        "w1024-dpr1.25-s1": { v138Size: "463x258", kitSize: "463x248", v138Sha256: "29cc3ef0c2444b56bddabbb5860d0a7b7d456775f01cb165bea1ea620e418cab", kitSha256: "571accc79025df6608d70e9edd9bb6cef8b7de1ef16ff73f0a886691d507c567", changed: 12775 }, // maxChannelDelta: 255
-        "w1024-dpr1.25-s1.15": { v138Size: "463x274", kitSize: "463x264", v138Sha256: "dd08b40b83f8ef4ebb0ffe290d8f23fdbf274ab24f2ba2a516a4fc9182f8772e", kitSha256: "3620a8435c3d8643d8782bf694cf3659441e5f59aac663fe42e7f9ca29c84219", changed: 13651 }, // maxChannelDelta: 255
-        "w1024-dpr1.25-s1.3": { v138Size: "463x291", kitSize: "463x281", v138Sha256: "04c31f6bb627c2b7bb47c20451e30dd7f0434a444954e9f6c4dc237c10a295c6", kitSha256: "3263927828a8c29bf46ef201cf1f9a4d42065c1c78e63dd8cbb686a1a9e79aa9", changed: 14994 }, // maxChannelDelta: 255
-        "w1024-dpr1.25-s2": { v138Size: "463x369", kitSize: "463x359", v138Sha256: "20483e68171d67fc933b317c359a6f46ba426f2f4deb126342ce4106b565e098", kitSha256: "a3ac8c54a0de8d34d3c32a3ac284ea3faa795ae165d7529f0ab7bd52c0e51ed0", changed: 18931 }, // maxChannelDelta: 255
         "w1024-dpr1.5-s1": { v138Size: "555x309", kitSize: "555x297", v138Sha256: "e1de3b657b8e1384598c66486e5ec51934432ff703afab27ac0d3eb3bab381dc", kitSha256: "12cbb827623fa4678bfdfb3f6382ca51955ab69b14085c21557abcfa5ef29d93", changed: 16138 }, // maxChannelDelta: 255
         "w1024-dpr1.5-s1.15": { v138Size: "555x329", kitSize: "555x317", v138Sha256: "1d5237a01dbda7b279a22ea3a1064725cec5e9c5b57df53743c43ed0e0f55582", kitSha256: "90755292951439162ffb59465321bfdd7d435ad20fcc4e22a710ca521acecdf6", changed: 17515 }, // maxChannelDelta: 255
         "w1024-dpr1.5-s1.3": { v138Size: "555x350", kitSize: "555x338", v138Sha256: "a576d4567753385b40a250f1ae46e9ebd079ba9c0f8c00647dce692210e19773", kitSha256: "40bc97f54eaf82d671723a6cfe099d0645974f31b7eb2580f17528e6237347db", changed: 18802 }, // maxChannelDelta: 255
@@ -712,9 +723,6 @@ export default {
     {
       id: "a23-1-stale-h-head-line-pixels", ruling: H_HEAD_LINE, cause: H_HEAD_LINE_CAUSE, removalTrigger: "permanent", state: "stale",
       pixels: {
-        "w1024-dpr1.25-s1": { v138Size: "463x196", kitSize: "463x186", v138Sha256: "ff924aedcc397bfdce73542c01114e2bb71429c4de279caedd3540abde61421c", kitSha256: "eb9f761bf9a77769bafeac84a0408781aeaa316e8904e9de394cfe3ddfd40dae", changed: 14288 }, // maxChannelDelta: 255
-        "w1024-dpr1.25-s1.15": { v138Size: "463x208", kitSize: "463x198", v138Sha256: "84c880d3a1a336bc66efab7252e2611a8272366fc26f208ce52b1f092115e929", kitSha256: "52903f51b49c7e8e71268135a00ce4b365ad8adf0c30869083cbcfbf9f91c9bd", changed: 15824 }, // maxChannelDelta: 255
-        "w1024-dpr1.25-s1.3": { v138Size: "463x220", kitSize: "463x210", v138Sha256: "9f5659a2cb45c4832a143f9a485a102dc1c1a260a5ba80c5ad9db6e01e01d6c1", kitSha256: "ef65e69dcfe6d80eb18ec6ecac5479e1b9d965b804e1ac295669ac3130046af5", changed: 17550 }, // maxChannelDelta: 255
         "w1024-dpr1.5-s1": { v138Size: "555x236", kitSize: "555x224", v138Sha256: "07103ee921e0be4bd00f295b85d4f58bea36682f1501c152af00f583f3b1397f", kitSha256: "08dac75ec9bcb5d4c066b5ddb7cdfcedff08ea2dd480418af1d408ae838a24d6", changed: 18512 }, // maxChannelDelta: 255
         "w1024-dpr1.5-s1.15": { v138Size: "555x249", kitSize: "555x237", v138Sha256: "0ce61bb5cfcdc10d35acebec46345b9b3206d61505cbfb40af25712fe60923e8", kitSha256: "edb8125a0f0dcab6b03cae62957a697a5dff9a6bbd4270f35548c49cc850d489", changed: 20685 }, // maxChannelDelta: 255
         "w1024-dpr1.5-s1.3": { v138Size: "555x264", kitSize: "555x252", v138Sha256: "e56b9f93e2a7d91648b6dd10bcaa066b572f685944c3d6a7a3ad7cf63305e206", kitSha256: "e5f5b480beef10f814ba1e5ec87ac291954323e3830bd4ed45527cfde48a0e44", changed: 23600 }, // maxChannelDelta: 255
@@ -746,6 +754,23 @@ export default {
         "w412-touch-dpr1.5-s1": { v138Size: "594x236", kitSize: "594x224", v138Sha256: "e49f2dae8a5703ce09fac3407bbaf9a14ce189279ede4f1ca7bdae515f35be78", kitSha256: "6babcfbd7abaef4838fa0e61aab205b9dbd2122aa75f6a2fc93b0f5a0749bba6", changed: 19177 }, // maxChannelDelta: 255
         "w412-touch-dpr1.5-s1.15": { v138Size: "594x249", kitSize: "594x237", v138Sha256: "59c3d1ee29b0eb8521e6b69145960caf2950704a78dd0382d6f6aecf24f9272f", kitSha256: "7d4759fc3ab3486b7ceb07c341d8a8c9183dc6548667cfc89a2d4d6629164de0", changed: 21348 }, // maxChannelDelta: 255
         "w412-touch-dpr1.5-s1.3": { v138Size: "594x264", kitSize: "594x252", v138Sha256: "70b185390eb0528a517aaf81100736f5218f9be2a9dc3c26283d1b896a6c71a7", kitSha256: "7b215d7bda8bc5a6f2f31a5f57350b271fd38d15671d5ac98da8b5a8973c5453", changed: 24302 }, // maxChannelDelta: 255
+      },
+    },
+    {
+      id: "a23-1-empty-h-head-line-scroll-pixels", ruling: H_HEAD_LINE_SCROLL, cause: H_HEAD_LINE_SCROLL_CAUSE, removalTrigger: "permanent", state: "empty",
+      pixels: {
+        "w1024-dpr1.25-s1": { v138Size: "463x258", kitSize: "463x248", v138Sha256: "29cc3ef0c2444b56bddabbb5860d0a7b7d456775f01cb165bea1ea620e418cab", kitSha256: "571accc79025df6608d70e9edd9bb6cef8b7de1ef16ff73f0a886691d507c567", changed: 12775 }, // maxChannelDelta: 255
+        "w1024-dpr1.25-s1.15": { v138Size: "463x274", kitSize: "463x264", v138Sha256: "dd08b40b83f8ef4ebb0ffe290d8f23fdbf274ab24f2ba2a516a4fc9182f8772e", kitSha256: "3620a8435c3d8643d8782bf694cf3659441e5f59aac663fe42e7f9ca29c84219", changed: 13651 }, // maxChannelDelta: 255
+        "w1024-dpr1.25-s1.3": { v138Size: "463x291", kitSize: "463x281", v138Sha256: "04c31f6bb627c2b7bb47c20451e30dd7f0434a444954e9f6c4dc237c10a295c6", kitSha256: "3263927828a8c29bf46ef201cf1f9a4d42065c1c78e63dd8cbb686a1a9e79aa9", changed: 14994 }, // maxChannelDelta: 255
+        "w1024-dpr1.25-s2": { v138Size: "463x369", kitSize: "463x359", v138Sha256: "20483e68171d67fc933b317c359a6f46ba426f2f4deb126342ce4106b565e098", kitSha256: "a3ac8c54a0de8d34d3c32a3ac284ea3faa795ae165d7529f0ab7bd52c0e51ed0", changed: 18931 }, // maxChannelDelta: 255
+      },
+    },
+    {
+      id: "a23-1-stale-h-head-line-scroll-pixels", ruling: H_HEAD_LINE_SCROLL, cause: H_HEAD_LINE_SCROLL_CAUSE, removalTrigger: "permanent", state: "stale",
+      pixels: {
+        "w1024-dpr1.25-s1": { v138Size: "463x196", kitSize: "463x186", v138Sha256: "ff924aedcc397bfdce73542c01114e2bb71429c4de279caedd3540abde61421c", kitSha256: "eb9f761bf9a77769bafeac84a0408781aeaa316e8904e9de394cfe3ddfd40dae", changed: 14288 }, // maxChannelDelta: 255
+        "w1024-dpr1.25-s1.15": { v138Size: "463x208", kitSize: "463x198", v138Sha256: "84c880d3a1a336bc66efab7252e2611a8272366fc26f208ce52b1f092115e929", kitSha256: "52903f51b49c7e8e71268135a00ce4b365ad8adf0c30869083cbcfbf9f91c9bd", changed: 15824 }, // maxChannelDelta: 255
+        "w1024-dpr1.25-s1.3": { v138Size: "463x220", kitSize: "463x210", v138Sha256: "9f5659a2cb45c4832a143f9a485a102dc1c1a260a5ba80c5ad9db6e01e01d6c1", kitSha256: "ef65e69dcfe6d80eb18ec6ecac5479e1b9d965b804e1ac295669ac3130046af5", changed: 17550 }, // maxChannelDelta: 255
       },
     },
     {
@@ -795,7 +820,6 @@ export default {
     {
       id: "a23-1-empty-h-min-line-pixels", ruling: H_MIN_LINE, cause: H_MIN_LINE_CAUSE, removalTrigger: "permanent", state: "empty",
       pixels: {
-        "w1024-dpr1.25-s0.8": { v138Size: "463x235", kitSize: "463x226", v138Sha256: "e088eb7c0c065d0c7c8eccf32630156dfcd51e85642374fee7b3d22e3bff6e46", kitSha256: "6ea3fb492d56a514f8217ada89a1b3198437240a2303d47774750aedfd6dacb5", changed: 12125 }, // maxChannelDelta: 255
         "w1024-dpr1.5-s0.8": { v138Size: "555x282", kitSize: "555x272", v138Sha256: "c79011bc8b92bf09555290675e19207e70c9089589e542cb9553511302eae4af", kitSha256: "9e7c5196dc4a3b9c11f3ea96e029a1099ad9c55da4a62f1b4e92ed9cef18cf1f", changed: 14852 }, // maxChannelDelta: 255
         "w1280-dpr1.25-s0.8": { v138Size: "475x235", kitSize: "475x226", v138Sha256: "3db106af6e584cd33e19881b3aca8c65aee502aa1a297637a04594c56b5600ba", kitSha256: "fca9e1b8ef6cc99a97de1ca0baae76ae03cdc7f648418f8d0307a23079a21df5", changed: 11668 }, // maxChannelDelta: 255
         "w1280-dpr1.5-s0.8": { v138Size: "570x282", kitSize: "570x272", v138Sha256: "8f4f38698acc551552e7923e9e0a04cd5403cbb8e555c543746409d59c56f0c2", kitSha256: "adcba6cd1762a77014d7f5f05504a7d53165591f4dd0e29bdb37018aa21c1425", changed: 15083 }, // maxChannelDelta: 255
@@ -812,6 +836,12 @@ export default {
         "w1280-dpr1.5-s0.8": { v138Size: "570x155", kitSize: "570x146", v138Sha256: "2c8ce33ecaecf55c133499807dd718e25595cf97b33b51d0878fe6e128a8103a", kitSha256: "d855ea81e11ed01c033703c7c455fe92e78bf1786b830bb86f6acf03e5367aeb", changed: 30483 }, // maxChannelDelta: 255
         "w1440-dpr1.25-s0.8": { v138Size: "475x129", kitSize: "475x121", v138Sha256: "d423532d640e79fc45107c18c4110b9e2c80e70a4d538d6a3f1ec9d4bfe82bc1", kitSha256: "cead51c6686a1f07d5292391900dc2ee16817410b511fb82a4ce21044a548e1e", changed: 21777 }, // maxChannelDelta: 255
         "w1440-dpr1.5-s0.8": { v138Size: "570x155", kitSize: "570x146", v138Sha256: "2c8ce33ecaecf55c133499807dd718e25595cf97b33b51d0878fe6e128a8103a", kitSha256: "d855ea81e11ed01c033703c7c455fe92e78bf1786b830bb86f6acf03e5367aeb", changed: 30483 }, // maxChannelDelta: 255
+      },
+    },
+    {
+      id: "a23-1-empty-h-min-line-scroll-pixels", ruling: H_MIN_LINE_SCROLL, cause: H_MIN_LINE_SCROLL_CAUSE, removalTrigger: "permanent", state: "empty",
+      pixels: {
+        "w1024-dpr1.25-s0.8": { v138Size: "463x235", kitSize: "463x226", v138Sha256: "e088eb7c0c065d0c7c8eccf32630156dfcd51e85642374fee7b3d22e3bff6e46", kitSha256: "6ea3fb492d56a514f8217ada89a1b3198437240a2303d47774750aedfd6dacb5", changed: 12125 }, // maxChannelDelta: 255
       },
     },
     {
@@ -864,6 +894,20 @@ export default {
         "w1280-dpr1.5-s0.8": { v138Size: "570x170", kitSize: "570x170", v138Sha256: "724fc1a778524aa9f34ea245a518cbf7c7af4bd639895a05de5a5e753c3a075f", kitSha256: "8b9b7c9cd0d0789393bcd181134e82cfad2eda7e5a5c52ce0b0f276405d61766", changed: 2701 }, // maxChannelDelta: 244
         "w1440-dpr1.25-s0.8": { v138Size: "475x141", kitSize: "475x141", v138Sha256: "b1e2591e3454676b8274b592b1bcac3db2a96a848a8fb597237c71b05ae199ca", kitSha256: "040b3cc464b0f18475db4c16e3b79f816f12af74305cab9203301d59c312243e", changed: 2022 }, // maxChannelDelta: 244
         "w1440-dpr1.5-s0.8": { v138Size: "570x170", kitSize: "570x170", v138Sha256: "724fc1a778524aa9f34ea245a518cbf7c7af4bd639895a05de5a5e753c3a075f", kitSha256: "8b9b7c9cd0d0789393bcd181134e82cfad2eda7e5a5c52ce0b0f276405d61766", changed: 2701 }, // maxChannelDelta: 244
+      },
+    },
+    {
+      id: "a23-1-stale-h-title-line-scroll-pixels", ruling: H_TITLE_LINE_SCROLL, cause: H_TITLE_LINE_SCROLL_CAUSE, removalTrigger: "permanent", state: "stale",
+      pixels: {
+        "w1024-dpr1.25-s0.8": { v138Size: "463x141", kitSize: "463x141", v138Sha256: "a3b70eab36235cc08542072c8f4b151e1c37ffa93a1f2488f30cc58a116d511f", kitSha256: "6290e099ddd00d8695582a6c36c6f18f0f80b2652aa759f1b14c4661e9c0670a", changed: 2433 }, // maxChannelDelta: 244
+      },
+    },
+    {
+      id: "a23-1-live-h-title-line-start-pixels", ruling: H_TITLE_LINE_START, cause: H_TITLE_LINE_START_CAUSE, removalTrigger: 598, state: "live",
+      pixels: {
+        "w1024-dpr1.25-s1": { v138Size: "463x228", kitSize: "463x228", v138Sha256: "ab406223362a150b104120ea8a22d434e3db64749145c975f017694c373e0880", kitSha256: "ae438f48b95a339d75585f8f3149b1754041dc8a3b0215bceb1528ce4a1e46fe", changed: 2564 }, // maxChannelDelta: 244
+        "w1280-dpr1.25-s1": { v138Size: "475x228", kitSize: "475x228", v138Sha256: "7028cb5b39f5ca937a9049245eabde7fbcf5cdabe57b9a83f29a86ba63627dbf", kitSha256: "3a73e3fe046ec958eec80d0fabfb3b4e33757542f0742fa768ad9625892cd152", changed: 2576 }, // maxChannelDelta: 244
+        "w1440-dpr1.25-s1": { v138Size: "475x228", kitSize: "475x228", v138Sha256: "a6c6aa447064c8cb490340ac656387f3a55f473f84fdb8015d62449f6018e39c", kitSha256: "cae0489fcdf7ee1a937c552b21a55f56d335574fbfa4480faee56e62eefc52f8", changed: 2576 }, // maxChannelDelta: 244
       },
     },
   ],
