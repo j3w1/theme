@@ -85,7 +85,8 @@ export default {
     root: ":scope",
   },
   states: {
-    gallery: { inventory: "Gallery · fit mode", drive: "rest", v138: unit(1), kit, props: { items, modelValue: 0 } },
+    gallery: { inventory: "Gallery · fit mode", drive: "rest", v138: unit(1), kit, props: { items, modelValue: 0 },
+      parts: { icon: ":is(.dv-bar, .j3-image-viewer-bar) svg", previous: "[aria-label='Previous image']", "previous-icon": "[aria-label='Previous image'] svg" } },
     loading: { inventory: "Loading", drive: "rest", v138: unit(2), kit, props: { loading: true } },
     error: { inventory: "Error", drive: "rest", v138: unit(3), kit, props: { error: "Image failed to decode." } },
   },
