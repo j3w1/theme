@@ -218,6 +218,12 @@ focusTest("Focus table: Tab reaches exactly the listed stops and draws each list
       expect(ringsByStop.get(`${name} ${selector}`), `${name}: ${selector}`).toEqual(expectedRing(ring, references));
     }
   }
+  // Tab has moved on from every field, so each frame it turned red must be clear again.
+  await page.evaluate(() => document.activeElement?.blur());
+  for (const { name, selector, ring } of closed) {
+    if (!isFrame(ring)) continue;
+    await expect.poll(() => frameOf(partOf(root, name, selector), ring.frame).then(({ border }) => border), { message: `${name}: ${selector} frame clears after Tab moves on` }).not.toBe(FOCUS_RED);
+  }
   expect(closed.filter(({ ring }) => ring === null), "every programmatic target is checked while open").toEqual([]);
   expect(open.map(({ name, selector }) => `${name} ${selector}`)).toEqual([
     "J3Popover .j3-popover-panel",
