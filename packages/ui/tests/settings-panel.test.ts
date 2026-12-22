@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mount, type VueWrapper } from "@vue/test-utils";
-import { createSSRApp, h, nextTick } from "vue";
+import { createSSRApp, h, KeepAlive, nextTick } from "vue";
 import { renderToString } from "@vue/server-renderer";
 import UI, { J3SettingsPanel, J3Switch, type J3SettingsPanelProps, type J3SettingsSection } from "../src/index";
 
@@ -47,6 +47,26 @@ afterEach(() => {
   wrapper = undefined;
   vi.useRealTimers();
   vi.restoreAllMocks();
+});
+
+describe("J3SettingsPanel in KeepAlive", () => {
+  it("stops asking before the page is left while hidden, and asks again when shown with unsaved changes", async () => {
+    const Tabs = { props: ["show", "unsaved"], setup: (p: { show: boolean; unsaved: number }) => () =>
+      h(KeepAlive, null, { default: () => (p.show ? h(J3SettingsPanel, { sections: SECTIONS, unsaved: p.unsaved }) : null) }) };
+    const tabs = mount(Tabs as never, { props: { show: true, unsaved: 1 } as never, attachTo: document.body });
+    wrapper = tabs;
+    expect(leaving()).toBe(true);
+    await tabs.setProps({ show: false, unsaved: 0 } as never);
+    expect(leaving()).toBe(false);
+    await tabs.setProps({ show: true } as never);
+    expect(leaving()).toBe(false);
+    await tabs.setProps({ unsaved: 2 } as never);
+    expect(leaving()).toBe(true);
+    await tabs.setProps({ show: false } as never);
+    expect(leaving()).toBe(false);
+    await tabs.setProps({ show: true } as never);
+    expect(leaving()).toBe(true);
+  });
 });
 
 describe("J3SettingsPanel sections", () => {
@@ -96,6 +116,26 @@ describe("J3SettingsPanel sections", () => {
     expect(picker.props("mode")).toBe("duration");
     picker.vm.$emit("update:modelValue", "2 h");
     expect(w.emitted("change")).toEqual([[{ id: "language", value: "Spanish" }], [{ id: "breaks", value: "2 h" }]]);
+  });
+
+  it("returns a duration option's own value and keeps its disabled options from being chosen", async () => {
+    const options = [{ label: "1 h", value: 60 }, { label: "2 h", value: 120 }, { label: "Never", value: 0, disabled: true }];
+    const rows = (value: number, list = options) => [{ id: "a", label: "A", rows: [{ id: "breaks", title: "Breaks", control: "duration", value, options: list }] }];
+    const w = panel({ sections: rows(60) });
+    const picker = w.findComponent({ name: "J3TimePicker" });
+    expect(picker.props("options")).toEqual([{ label: "1 h", value: "60" }, { label: "2 h", value: "120" }]);
+    picker.vm.$emit("update:modelValue", "120");
+    expect(w.emitted("change")).toEqual([[{ id: "breaks", value: 120 }]]);
+    await w.setProps({ sections: rows(120) } as never);
+    await nextTick();
+    expect(w.text()).toContain("Saved");
+    // The current value keeps its label even when it can no longer be chosen.
+    await w.setProps({ sections: rows(0) } as never);
+    expect(picker.props("options")).toContainEqual({ label: "Never", value: "0" });
+    // With nothing left to choose the picker is off; it never falls back to its own list.
+    await w.setProps({ sections: rows(60, options.map(option => ({ ...option, disabled: true }))) } as never);
+    expect(picker.props("disabled")).toBe(true);
+    expect(picker.props("options")).toHaveLength(3);
   });
 
   it("names a control after its row and describes it with the help and locked note", () => {

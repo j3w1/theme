@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, h, inject, nextTick, onBeforeUnmount, onMounted, provide, ref, useId, watch, type ComponentPublicInstance } from "vue";
+import { computed, h, inject, nextTick, onActivated, onBeforeUnmount, onDeactivated, onMounted, provide, ref, useId, watch, type ComponentPublicInstance } from "vue";
 import { J3_CONFIG_KEY, resolveConfig, selectionKey, useJ3Config, useSelectable, type J3Selectable } from "../config";
 import { matches } from "../metadata/display";
 import { numberText } from "../metadata/number-field";
@@ -146,8 +146,19 @@ const describe = (row: J3SettingsRow, index: number) => words(
 const text = (value: J3SettingsValue | undefined) => (value === undefined || value === null ? undefined : String(value));
 const choice = (value: J3SettingsValue | undefined) => (typeof value === "number" ? value : text(value));
 const options = (row: J3SettingsRow) => (Array.isArray(row.options) ? row.options as readonly J3SettingsOption[] : undefined);
-const durations = (row: J3SettingsRow) => options(row)?.map(option =>
-  typeof option === "object" ? { label: option.label, value: String(option.value) } : String(option));
+
+// J3TimePicker takes text values and has no disabled choice: a disabled one is left out unless it is the current value,
+// and with nothing left to choose the picker itself is off.
+const optionValue = (option: J3SettingsOption) => (typeof option === "object" ? option.value : option);
+const usable = (option: J3SettingsOption) => typeof option !== "object" || !option.disabled;
+const noDuration = (row: J3SettingsRow) => Boolean(options(row)?.length) && !options(row)!.some(usable);
+const durations = (row: J3SettingsRow) => options(row)
+  ?.filter(option => usable(option) || noDuration(row) || String(optionValue(option)) === text(row.value))
+  .map(option => (typeof option === "object" ? { label: option.label, value: String(option.value) } : String(option)));
+const pickDuration = (row: J3SettingsRow, value: string) => {
+  const option = options(row)?.find(item => String(optionValue(item)) === value);
+  change(row, option === undefined ? value : optionValue(option));
+};
 
 // Unsaved changes. The caller counts them; unset means changes apply at once.
 const drafts = computed(() => props.unsaved !== undefined && props.unsaved !== null);
@@ -186,11 +197,21 @@ function reset() {
 function warnBeforeLeaving(event: BeforeUnloadEvent) {
   event.preventDefault();
 }
+// A panel hidden by KeepAlive no longer receives its count, so it stops asking until it is shown again.
+let hidden = false;
 const guard = (on: boolean) => {
   window.removeEventListener("beforeunload", warnBeforeLeaving);
-  if (on) window.addEventListener("beforeunload", warnBeforeLeaving);
+  if (on && !hidden) window.addEventListener("beforeunload", warnBeforeLeaving);
 };
 onMounted(() => guard(dirty.value));
+onActivated(() => {
+  hidden = false;
+  guard(dirty.value);
+});
+onDeactivated(() => {
+  hidden = true;
+  guard(false);
+});
 onBeforeUnmount(() => {
   guard(false);
   clearTimeout(timer);
@@ -370,7 +391,8 @@ const rootAttrs = computed(() => (simple.value
                 />
                 <J3TimePicker
                   v-else-if="row.control === 'duration'" mode="duration" :model-value="text(row.value)" :label="row.title" :options="durations(row)"
-                  :aria-describedby="describe(row, index)" :disabled="Boolean(row.locked) || off(row)" @update:model-value="change(row, $event)"
+                  :aria-describedby="describe(row, index)" :disabled="Boolean(row.locked) || off(row) || noDuration(row)"
+                  @update:model-value="pickDuration(row, $event)"
                 />
                 <J3Button
                   v-else-if="row.control === 'button'" :aria-label="`${row.actionLabel || 'Edit'} ${row.title}`"
