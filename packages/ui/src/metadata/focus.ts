@@ -541,6 +541,20 @@ export const focusRings = {
     { part: "The Edit on GitHub link (when editHref is set)", selector: "a.j3-page-actions-edit", ring: { offset: 2 } },
     { part: "The Open in Playground link (when playground is set)", selector: "a.j3-page-actions-playground", ring: { offset: 2 } },
   ],
+  J3DocsLayout: [],
+  J3DocsOutline: [
+    { part: "The current section link", selector: 'a.j3-docs-outline-link[href][aria-current="location"]', ring: { offset: 2 } },
+    { part: "Other section links", selector: "a.j3-docs-outline-link[href]:not([aria-current])", ring: { offset: 2 } },
+  ],
+  J3Pager: [
+    { part: "The Previous destination link", selector: "a.j3-pager-prev", ring: { offset: 2 } },
+    { part: "The Next destination link", selector: "a.j3-pager-next", ring: { offset: 2 } },
+  ],
+  J3ApiTable: [
+    { part: "Its horizontal scroll area viewport, when the table scrolls (tabindex 0)", selector: '.j3-scroll-area-viewport[tabindex="0"]', ring: "J3ScrollArea" },
+  ],
+  J3DosAndDonts: [],
+  J3Callout: [],
   // C4 components (C4 coordinator).
   J3MessageBubble: [
     { part: "A reply quote button", selector: "button.j3-message-bubble-quote", ring: { offset: -3 } },
