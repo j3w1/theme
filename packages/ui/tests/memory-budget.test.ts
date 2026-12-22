@@ -66,3 +66,26 @@ it("writes a waiting position once on pagehide, outside the budget", async () =>
   expect(history.state["j3:scroll:pane"]).toEqual({ top: 50, left: 0 });
   wrapper.unmount();
 });
+
+it("drops a waiting write when the document is gone before its timer fires (#521)", async () => {
+  vi.useFakeTimers();
+  try {
+    const wrapper = mount(Both());
+    await nextTick();
+    const element = wrapper.element as HTMLElement;
+    for (let top = 1; top <= 50; top++) {
+      element.scrollTop = top;
+      element.dispatchEvent(new Event("scroll"));
+    }
+    expect(vi.getTimerCount()).toBe(1);
+    const writes = vi.spyOn(history, "replaceState");
+    vi.stubGlobal("window", undefined);
+    expect(() => vi.advanceTimersByTime(2000)).not.toThrow();
+    vi.unstubAllGlobals();
+    expect(writes).not.toHaveBeenCalled();
+    wrapper.unmount();
+  } finally {
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  }
+});
