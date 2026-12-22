@@ -1,6 +1,6 @@
 import { mount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
-import { createSSRApp, defineComponent, h, nextTick, ref, withDirectives } from "vue";
+import { createSSRApp, defineComponent, h, nextTick, ref, Teleport, withDirectives } from "vue";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -1076,4 +1076,187 @@ it("does not adopt code originally managed by a nested inline owner", async () =
     expect(view.get("code").attributes("role")).toBeUndefined();
     expect(view.get("code").attributes("tabindex")).toBeUndefined();
   } finally { view.unmount(); }
+});
+
+it("preserves native rich link names and drops dangling new-tab references (a19.1)", async () => {
+  const show = ref(true);
+  const attrs = { href: "/guide", target: "_blank" };
+  const view = mount(() => h(J3Prose, null, () => [
+    show.value ? h("span", { id: "guide-title" }, "Author name") : null,
+    h("a", attrs, [h("span", { "aria-hidden": "true" }, "★"), h("img", { alt: "Installation guide" })]),
+    h("a", attrs, [h("img", { alt: "Image only" })]),
+    h("a", attrs, [h("code", "install")]),
+    h("a", { ...attrs, "aria-labelledby": "guide-title" }, "Fallback"),
+  ]), { attachTo: document.body });
+  try {
+    const links = view.findAll("a");
+    for (const link of links.slice(0, 3)) {
+      expect(link.attributes("aria-label")).toBeUndefined();
+      expect(link.get(".j3-prose-tab-hint").text()).toBe("(opens in new tab)");
+    }
+    expect(view.get("code").attributes("tabindex")).toBeUndefined();
+    show.value = false;
+    await vi.waitFor(() => expect(links[3].attributes("aria-labelledby")).toBe("guide-title"));
+    expect(links[3].attributes("aria-label")).toBe("Fallback (opens in new tab)");
+    show.value = true;
+    await vi.waitFor(() => expect(links[3].attributes("aria-labelledby")).toMatch(/^guide-title j3-prose-tab-/));
+    expect(links[3].attributes("aria-label")).toBeUndefined();
+  } finally { view.unmount(); }
+});
+
+it("restores fallback naming when a label outside the prose host disappears", async () => {
+  const label = document.createElement("span");
+  label.id = "outside-name";
+  label.textContent = "External title";
+  document.body.append(label);
+  const view = mount(() => h(J3Prose, null, () => h("a", {
+    href: "/guide", target: "_blank", "aria-labelledby": label.id,
+  }, "Guide")), { attachTo: document.body });
+  try {
+    const link = view.get("a");
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(link.attributes("aria-labelledby")).toMatch(/^outside-name j3-prose-tab-/);
+    label.remove();
+    await vi.waitFor(() => expect(link.attributes("aria-labelledby")).toBe("outside-name"));
+    expect(link.attributes("aria-label")).toBe("Guide (opens in new tab)");
+  } finally { view.unmount(); label.remove(); }
+});
+
+describe("rich slotted links (#548)", () => {
+  const cue = "(opens in new tab)";
+  const blank = { href: "/guide", target: "_blank" };
+  const settle = () => new Promise(resolve => setTimeout(resolve, 0));
+  /** Mounts links in a prose and returns them once Prose has settled. */
+  const links = async (children: () => unknown) => {
+    const view = mount(() => h(J3Prose, null, children as never), { attachTo: document.body });
+    await settle();
+    return { view, all: () => view.findAll("a") };
+  };
+
+  it("adds the cue once, after content the author changes or appends later", async () => {
+    const extra = ref(false);
+    const { view, all } = await links(() => h("a", blank, [h("b", "Guide"), extra.value ? h("img", { alt: "diagram" }) : null]));
+    for (const value of [true, false, true]) {
+      extra.value = value;
+      await settle();
+      const [link] = all();
+      expect(link.findAll(".j3-prose-tab-hint")).toHaveLength(1);
+      expect(link.element.lastElementChild?.textContent).toBe(cue);
+      expect(link.findAll("img")).toHaveLength(value ? 1 : 0);
+    }
+    view.unmount();
+  });
+
+  it("never makes the cue a link's only name, and keeps a title as the name", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const star = () => h("span", { "aria-hidden": "true" }, "★");
+    const { view, all } = await links(() => [
+      h("a", blank, [star()]), h("a", blank, [h("img", { alt: "" })]),
+      h("a", { ...blank, title: "Titled" }, [star()]),
+      h("span", { id: "blank-name" }, " "), h("a", { ...blank, "aria-labelledby": "blank-name" }, [star()]),
+    ]);
+    const [decorative, image, titled, empty] = all();
+    for (const link of [decorative, image, empty]) {
+      expect(link.find(".j3-prose-tab-hint").exists()).toBe(false);
+      expect(link.attributes("aria-label")).toBeUndefined();
+    }
+    expect(empty.attributes("aria-labelledby")).toBe("blank-name");
+    expect(titled.attributes("aria-label")).toBe(`Titled ${cue}`);
+    expect(error).toHaveBeenCalledTimes(3);
+    view.unmount();
+  });
+
+  it("does not repeat a cue the author already wrote", async () => {
+    const { view, all } = await links(() => [
+      h("a", blank, [h("b", "Guide"), ` ${cue}`]),
+      h("a", blank, [h("img", { alt: `Guide ${cue}` })]),
+      h("span", { id: "cued" }, `Guide ${cue}`), h("a", { ...blank, "aria-labelledby": "cued" }, "x"),
+    ]);
+    for (const link of all()) {
+      expect(link.find(".j3-prose-tab-hint").exists()).toBe(false);
+      expect(link.attributes("aria-label")).toBeUndefined();
+    }
+    expect(all()[2].attributes("aria-labelledby")).toBe("cued");
+    view.unmount();
+  });
+
+  it("follows a label source that gains, loses or changes its name, inside or outside the prose", async () => {
+    const outside = document.body.appendChild(document.createElement("span"));
+    outside.id = "outside";
+    const { view, all } = await links(() => h("a", { ...blank, "aria-labelledby": "outside" }, "Fallback"));
+    const [link] = all();
+    expect(link.attributes("aria-labelledby")).toBe("outside");
+    expect(link.attributes("aria-label")).toBe(`Fallback ${cue}`);
+    outside.innerHTML = '<img alt="Diagram">';
+    await vi.waitFor(() => expect(link.attributes("aria-labelledby")).toMatch(/^outside j3-prose-tab-/));
+    expect(link.attributes("aria-label")).toBeUndefined();
+    outside.querySelector("img")!.alt = "";
+    await vi.waitFor(() => expect(link.attributes("aria-labelledby")).toBe("outside"));
+    expect(link.attributes("aria-label")).toBe(`Fallback ${cue}`);
+    outside.setAttribute("aria-label", "Named");
+    await vi.waitFor(() => expect(link.attributes("aria-labelledby")).toMatch(/^outside j3-prose-tab-/));
+    view.unmount();
+    outside.remove();
+  });
+
+  it("reports only links without a name when a label is an image, a label, cyclic, or in a shadow tree (a21)", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const host = document.body.appendChild(document.createElement("div"));
+    const shadow = host.attachShadow({ mode: "open" });
+    const content = () => [
+      h("img", { id: "by-image", alt: "Diagram" }), h("span", { id: "by-label", "aria-label": "Named" }),
+      h("span", { id: "by-text" }, "Text"), h("span", { id: "loop", "aria-labelledby": "loop" }),
+      ...["by-image", "by-label", "by-text", "loop"].map(id => h("a", { href: `#${id}`, "aria-labelledby": id })),
+    ];
+    const detached = document.createElement("div");
+    for (const attachTo of [document.body, shadow as unknown as HTMLElement, detached]) {
+      const view = mount(() => h(J3Prose, null, content), { attachTo });
+      await settle();
+      expect(error.mock.calls.map(call => (call[1] as Element).getAttribute("href"))).toEqual(["#loop"]);
+      error.mockClear();
+      view.unmount();
+    }
+    host.remove();
+  });
+});
+
+describe("copy ownership of slotted code (#548)", () => {
+  const settle = () => new Promise(resolve => setTimeout(resolve, 0));
+
+  it("leaves no tab stop or link name behind on content that moves out of the prose", async () => {
+    const away = document.body.appendChild(document.createElement("div"));
+    const moved = ref(false);
+    const view = mount(() => h(J3Prose, null, () => h(Teleport, { to: away, disabled: !moved.value }, [
+      h("code", "go"), h("a", { href: "/x", target: "_blank" }, "Guide"), h("a", { href: "/y", target: "_blank" }, [h("b", "Rich")]),
+    ])), { attachTo: document.body });
+    const [code, plain, rich] = [view.get("code").element, ...view.findAll("a").map(a => a.element)];
+    for (const value of [false, true, false]) {
+      moved.value = value;
+      await settle();
+      expect(away.contains(code)).toBe(value);
+      expect(code.getAttribute("role")).toBe(value ? null : "button");
+      expect(code.getAttribute("tabindex")).toBe(value ? null : "0");
+      expect(plain.getAttribute("aria-label")).toBe(value ? null : "Guide (opens in new tab)");
+      expect(rich.querySelectorAll(".j3-prose-tab-hint")).toHaveLength(value ? 0 : 1);
+    }
+    view.unmount();
+    away.remove();
+  });
+
+  it("yields to a role or tab index the author sets later, and takes over again when it goes", async () => {
+    const attrs = ref<Record<string, unknown>>({});
+    const view = mount(() => h(J3Prose, null, () => h("code", attrs.value, "go")), { attachTo: document.body });
+    const code = view.get("code");
+    for (const own of [{ role: "note" }, { tabindex: "-1" }]) {
+      attrs.value = own;
+      await settle();
+      expect(code.attributes("data-copy-chip")).toBeUndefined();
+      expect(code.attributes("role")).toBe("role" in own ? "note" : undefined);
+      expect(code.attributes("tabindex")).toBe("tabindex" in own ? "-1" : undefined);
+      attrs.value = {};
+      await vi.waitFor(() => expect(code.attributes("tabindex")).toBe("0"));
+      expect(code.attributes("role")).toBe("button");
+    }
+    view.unmount();
+  });
 });

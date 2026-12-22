@@ -763,10 +763,13 @@ test("J3Prose forwarded slots keep every link and its name and avoid inactive ke
   page.on("console", message => { if (message.type() === "error" && message.text().includes("[J3Prose]")) errors.push(message.text()); });
   const slot = (await fixture(page)).locator("#forwarded");
   const names = { guide: "Guide", image: "Installation guide", icon: "Illustration", code: "install", component: "Component guide", decorative: "", empty: "" };
+  // Mounted new-tab links carry the cue once (#548). The server's markup has the author's names.
+  const cued = ["image", "code", "component"];
   for (const output of [slot, page.locator("#prose-server")]) {
     await expect(output.locator("a")).toHaveCount(Object.keys(names).length);
     for (const [id, name] of Object.entries(names)) {
-      await expect(output.locator(`a[href="#${id}"]`)).toHaveAccessibleName(name);
+      const expected = output === slot && cued.includes(id) ? `${name} (opens in new tab)` : name;
+      await expect(output.locator(`a[href="#${id}"]`)).toHaveAccessibleName(expected);
     }
   }
   // One report per nameless link, none for the named ones.
@@ -779,4 +782,70 @@ test("J3Prose forwarded slots keep every link and its name and avoid inactive ke
   });
   await expect(chip).not.toHaveAttribute("tabindex");
   await expect(chip).not.toHaveAttribute("role");
+});
+
+test("J3Prose rich links keep their native names and inline code yields to an interactive parent", verification({
+  component: "j3prose", category: "structure", states: ["rest", "updated"],
+  variants: ["slot", "image", "code", "labelledby"],
+  note: "Chromium accessible names and DOM tab stops after slot changes. No screen reader or manual keyboard claim.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const slot = root.locator("#slot");
+  await slot.evaluate(el => {
+    el.insertAdjacentHTML("beforeend", [
+      '<a href="#image" target="_blank"><span aria-hidden="true">★</span><img alt="Installation guide"></a>',
+      '<a href="#code" target="_blank"><code>install</code></a>',
+      '<span id="guide-heading">Read me</span><a href="#guide" target="_blank" aria-labelledby="guide-heading">Guide</a>',
+      '<span id="code-parent"><code>example</code></span>',
+    ].join(""));
+  });
+  await expect(slot.locator('a[href="#image"]')).toHaveAccessibleName("Installation guide (opens in new tab)");
+  await expect(slot.locator('a[href="#code"]')).toHaveAccessibleName("install (opens in new tab)");
+  const guide = slot.locator('a[href="#guide"]');
+  await expect(guide).toHaveAccessibleName("Read me (opens in new tab)");
+  const chip = slot.locator("#code-parent code");
+  await expect(chip).toHaveAttribute("tabindex", "0");
+  await slot.evaluate(el => {
+    el.querySelector("#guide-heading").remove();
+    const parent = el.querySelector("#code-parent");
+    parent.setAttribute("role", "button");
+    parent.tabIndex = 0;
+  });
+  await expect(guide).toHaveAccessibleName("Guide (opens in new tab)");
+  await expect(chip).not.toHaveAttribute("tabindex");
+  await expect(chip).not.toHaveAttribute("role");
+});
+
+test("J3Prose adds the new-tab cue to the name the browser computes, without changing the link's box", verification({
+  component: "j3prose", category: "structure", states: ["rest", "updated"],
+  variants: ["slot", "image", "title", "labelledby", "decorative"],
+  note: "Chromium accessible names, link boxes and page overflow. No screen reader claim.",
+}), async ({ page }) => {
+  const slot = (await fixture(page)).locator("#slot");
+  await slot.evaluate(el => {
+    const star = '<span aria-hidden="true">★</span>';
+    const link = (id, attrs, body, blank = true) => `<p><a href="#${id}" ${blank ? 'target="_blank"' : ""} ${attrs}>${body}</a></p>`;
+    el.insertAdjacentHTML("beforeend", [
+      '<span id="void-name"></span><span id="alt-name"><img alt="Diagram"></span><span id="hidden-name" hidden>Hidden label</span>',
+      link("title", 'title="Titled"', star), link("decorative", "", star), link("mixed", "", "Read the <b>guide</b>"),
+      link("void", 'aria-labelledby="void-name"', "Fallback"), link("alt", 'aria-labelledby="alt-name"', "x"),
+      link("hidden", 'aria-labelledby="hidden-name"', "x"), link("cued", "", "<b>Guide</b> (opens in new tab)"),
+    ].join(""));
+  });
+  const cue = "(opens in new tab)";
+  const names = {
+    title: `Titled ${cue}`, decorative: "", mixed: `Read the guide ${cue}`, void: `Fallback ${cue}`,
+    alt: `Diagram ${cue}`, hidden: `Hidden label ${cue}`, cued: `Guide ${cue}`,
+  };
+  for (const [id, name] of Object.entries(names)) {
+    await expect(slot.locator(`a[href="#${id}"]`)).toHaveAccessibleName(name);
+  }
+  const mixed = slot.locator('a[href="#mixed"]');
+  const measured = await mixed.evaluate(el => {
+    const box = () => { const { width, height } = el.getBoundingClientRect(); return [width, height, document.documentElement.scrollWidth, document.documentElement.scrollHeight]; };
+    const before = box();
+    el.querySelector(".j3-prose-tab-hint").style.display = "none";
+    return [before, box()];
+  });
+  expect(measured[0]).toEqual(measured[1]);
 });

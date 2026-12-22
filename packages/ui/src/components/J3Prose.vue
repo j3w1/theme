@@ -61,60 +61,106 @@ function owns(el: Element): boolean {
 }
 
 const suffix = "(opens in new tab)";
+const HINT = "j3-prose-tab-hint";
 const names = new WeakMap<HTMLElement, { original: string | null; generated: string }>();
 const hints = new WeakMap<HTMLElement, HTMLElement>();
+const describedLinks = new Set<HTMLElement>();
 let hintSerial = 0;
 
+const idsOf = (el: Element) => (el.getAttribute("aria-labelledby") ?? "").split(/\s+/).filter(Boolean);
+
+/** The element an id names in the same document, shadow tree or detached tree. */
+function byId(from: Element, id: string): Element | null {
+  return (from.getRootNode() as ParentNode).querySelector(`[id="${id.replace(/["\\]/g, "\\$&")}"]`);
+}
+
+/**
+ * The name the browser would find: a referenced label, a label, an image alternative, content, then a title.
+ * Prose's own hint never counts. As in the browser, a referenced label does not follow references of its own.
+ */
+function nameOf(node: Node | null, referenced = false): string {
+  if (node?.nodeType === Node.TEXT_NODE) return node.textContent ?? "";
+  if (!(node instanceof Element) || node.classList.contains(HINT)) return "";
+  if (!referenced && node.matches('[hidden], [aria-hidden="true"]')) return "";
+  const own = (name: string) => node.getAttribute(name)?.trim();
+  const refs = referenced ? "" : idsOf(node).map(id => nameOf(byId(node, id), true)).join(" ").trim();
+  return refs || own("aria-label") || own("alt") || contentName(node, referenced) || own("title") || "";
+}
+function contentName(el: Element, referenced = false): string {
+  // Only the referenced element itself may be hidden, not a part of it.
+  return Array.from(el.childNodes, child => referenced && child instanceof Element && child.matches('[hidden], [aria-hidden="true"]')
+    ? "" : nameOf(child, referenced)).join("").trim();
+}
+
+// Labels may live outside the prose. The names they had when their links were described.
+const labelSources = new Map<string, string>();
+let labelObserver: MutationObserver | undefined;
+let labelTree: Node | undefined;
+function watchLabels(root: HTMLElement): void {
+  const tree = labelSources.size ? root.getRootNode() : undefined;
+  if (tree === labelTree) return;
+  labelObserver?.disconnect();
+  labelTree = tree;
+  if (!tree || typeof MutationObserver === "undefined") return;
+  labelObserver = new MutationObserver(() => {
+    for (const [id, name] of labelSources) {
+      if (nameOf(byId(root, id), true) !== name) return prepare(root);
+    }
+  });
+  labelObserver.observe(tree, {
+    subtree: true, childList: true, characterData: true,
+    attributeFilter: ["id", "aria-label", "alt", "title", "hidden", "aria-hidden"],
+  });
+}
+
+/** Adds the new-tab cue to a link that has a name, and takes it away again when it no longer applies. */
 function describeLink(link: HTMLElement, blank: boolean): void {
   const hint = hints.get(link);
-  const refs = link.getAttribute("aria-labelledby") ?? "";
-  const ids = refs.split(/\s+/).filter(id => id && id !== hint?.id);
-  const root = host.value;
-  const labelled = ids.length > 0 && root &&
-    Array.from(root.querySelectorAll("[id]")).some(el => ids.includes(el.id) && el.textContent?.trim());
+  const ids = idsOf(link).filter(id => id !== hint?.id);
+  const labels = blank ? ids.map(id => {
+    const name = nameOf(byId(link, id), true);
+    labelSources.set(id, name);
+    return name;
+  }).join(" ").trim() : "";
   const current = link.getAttribute("aria-label");
   const previous = names.get(link);
   const original = previous && previous.generated === current ? previous.original : current;
-  if (blank && labelled) {
+  const content = contentName(link);
+  const name = labels || original?.trim() || content || link.title.trim();
+  const cue = blank && name !== "" && !name.endsWith(suffix);
+  // The browser names a link holding elements better than a copied string would, so the cue joins its content.
+  const rich = !labels && !original?.trim() && content !== "" && Array.from(link.children).some(child => child !== hint);
+  if (cue && (labels || rich)) {
     const node = hint ?? link.ownerDocument.createElement("span");
     if (!hint) {
       node.id = `j3-prose-tab-${uid}-${++hintSerial}`;
-      node.hidden = true;
+      node.className = HINT;
       node.textContent = suffix;
       hints.set(link, node);
     }
-    if (node.parentNode !== link) link.append(node);
-    ids.push(node.id);
+    if (node.hidden !== Boolean(labels)) node.hidden = Boolean(labels);
+    if (link.lastChild !== node) link.append(node);
+    if (labels) ids.push(node.id);
   } else if (hint) {
     hint.remove();
     hints.delete(link);
   }
-  const nextRefs = ids.join(" ");
-  if (refs !== nextRefs) {
-    if (nextRefs) link.setAttribute("aria-labelledby", nextRefs);
+  const refs = ids.join(" ");
+  if ((link.getAttribute("aria-labelledby") ?? "") !== refs) {
+    if (refs) link.setAttribute("aria-labelledby", refs);
     else link.removeAttribute("aria-labelledby");
   }
 
-  // Only a label of plain text is copied. The browser names any other link better than its text would.
-  const label = original || (link.childElementCount ? "" : link.textContent?.trim());
   let next = original;
-  if (blank && !labelled && label && !label.endsWith(suffix)) {
-    next = `${label} ${suffix}`;
+  if (cue && !labels && !rich) {
+    next = `${name} ${suffix}`;
     names.set(link, { original, generated: next });
   } else names.delete(link);
+  if (hints.has(link) || names.has(link)) describedLinks.add(link);
+  else describedLinks.delete(link);
   if (next === current) return;
   if (next === null) link.removeAttribute("aria-label");
   else link.setAttribute("aria-label", next);
-}
-
-/** Whether the browser can find a name in this node: text, an image alternative, a label or a title. */
-function hasName(node: Node): boolean {
-  if (node.nodeType === Node.TEXT_NODE) return Boolean(node.textContent?.trim());
-  if (!(node instanceof Element) || node.matches('[hidden], [aria-hidden="true"]')) return false;
-  const refs = node.getAttribute("aria-labelledby")?.split(/\s+/) ?? [];
-  return ["aria-label", "alt", "title"].some(name => node.getAttribute(name)?.trim()) ||
-    refs.some(id => id && node.ownerDocument.getElementById(id)?.textContent?.trim()) ||
-    Array.from(node.childNodes).some(hasName);
 }
 
 // Bundlers replace this expression, as they do in Vue itself. A page without a bundler has no `process`.
@@ -127,7 +173,7 @@ try {
 }
 const reported = new WeakSet<Element>();
 function reportNameless(link: HTMLElement): void {
-  if (reported.has(link) || !link.matches("a[href]") || !owns(link) || link.closest('[hidden], [aria-hidden="true"]') || hasName(link)) return;
+  if (reported.has(link) || !link.matches("a[href]") || !owns(link) || link.closest('[hidden], [aria-hidden="true"]') || nameOf(link)) return;
   reported.add(link);
   console.error("[J3Prose] A slotted link has no accessible name. Give it text, an image alternative or an aria-label.", link);
 }
@@ -135,35 +181,46 @@ function reportNameless(link: HTMLElement): void {
 // A code node first encountered under another component belongs to it for
 // its lifetime. Cross-owner transfers are outside the ordinary slot contract.
 const initialOwnership = new WeakMap<HTMLElement, boolean>();
-const ownedChips = new WeakSet<HTMLElement>();
+const ownedChips = new Set<HTMLElement>();
 function canCopy(chip: HTMLElement): boolean {
   return props.copyable && owns(chip) && !chip.parentElement?.closest(BLOCKED_CODE_ANCESTOR) && !isInlineCopyBlocked(chip);
 }
 
+/** Whether the author gave a chip Prose manages a role or tab index of their own. */
+function authorTookOver(chip: HTMLElement): boolean {
+  return (chip.getAttribute("role") ?? "button") !== "button" || (chip.getAttribute("tabindex") ?? "0") !== "0";
+}
+function release(chip: HTMLElement): void {
+  ownedChips.delete(chip);
+  if (chip.getAttribute("role") === "button") chip.removeAttribute("role");
+  if (chip.getAttribute("tabindex") === "0") chip.removeAttribute("tabindex");
+  delete chip.dataset.copyChip;
+  delete chip.dataset.pointerFocus;
+}
+
 function prepare(root: HTMLElement): void {
+  // Content that moved out of this prose takes nothing of it along.
+  for (const chip of ownedChips) if (!root.contains(chip)) release(chip);
+  for (const link of describedLinks) if (!root.contains(link)) describeLink(link, false);
   for (const chip of root.querySelectorAll<HTMLElement>("code")) {
     if (!initialOwnership.has(chip)) initialOwnership.set(chip, owns(chip));
     if (!initialOwnership.get(chip)) continue;
     const managed = ownedChips.has(chip);
-    if (canCopy(chip)) {
+    if (canCopy(chip) && !(managed && authorTookOver(chip))) {
       if (!managed && chip.matches("[role], [tabindex], [data-copy-chip]")) continue;
       ownedChips.add(chip);
       if (chip.tabIndex !== 0) chip.tabIndex = 0;
       if (chip.getAttribute("role") !== "button") chip.setAttribute("role", "button");
       if (!chip.hasAttribute("data-copy-chip")) chip.dataset.copyChip = "";
-    } else if (managed) {
-      ownedChips.delete(chip);
-      if (chip.getAttribute("role") === "button") chip.removeAttribute("role");
-      if (chip.tabIndex === 0) chip.removeAttribute("tabindex");
-      delete chip.dataset.copyChip;
-      delete chip.dataset.pointerFocus;
-    }
+    } else if (managed) release(chip);
   }
+  labelSources.clear();
   for (const link of root.querySelectorAll<HTMLElement>("a")) {
     const blank = owns(link) && link.matches('a[href][target="_blank"]') && !link.querySelector(".j3-prose-out");
-    if (blank || hints.has(link) || names.has(link)) describeLink(link, blank);
+    if (blank || describedLinks.has(link)) describeLink(link, blank);
     if (development) reportNameless(link);
   }
+  watchLabels(root);
 }
 
 function dismissPopup(): void {
@@ -326,7 +383,7 @@ function bindHost(): void {
       childList: true,
       subtree: true,
       characterData: true,
-      attributeFilter: ["role", "class", "contenteditable", "data-j3-cmp", "id", "data-inline", "data-copy-value", "data-value", "target", "href", "aria-label", "aria-labelledby"],
+      attributeFilter: ["role", "class", "contenteditable", "data-j3-cmp", "id", "data-inline", "data-copy-value", "data-value", "target", "href", "aria-label", "aria-labelledby", "tabindex", "alt", "title", "hidden", "aria-hidden"],
     });
   }
 }
@@ -335,6 +392,7 @@ onUpdated(bindHost);
 
 onBeforeUnmount(() => {
   unmounted = true;
+  labelObserver?.disconnect();
   hostObserver?.disconnect();
   hostObserver = null;
   activeCopyRequest?.abort();
