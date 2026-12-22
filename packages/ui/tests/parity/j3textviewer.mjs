@@ -38,6 +38,8 @@ export default {
       v138: unit(1),
       kit: "#pf-text-viewer",
       parts: {
+        bar: ".dv-bar, .j3-text-viewer-bar",
+        "copy-icon": ":is(.dv-bar button[aria-label='Copy text'], .j3-text-viewer-bar button[aria-label='Copy text']) svg",
         body: ".tv-body, .j3-text-viewer-body",
         "line-number": ":is(.tv-line, .j3-text-viewer-line):first-child > :is(.tv-ln, .j3-text-viewer-number)",
         line: ":is(.tv-line, .j3-text-viewer-line):first-child > :is(.tv-txt, .j3-text-viewer-text)",
