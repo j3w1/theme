@@ -109,6 +109,14 @@ import { exampleFrameMetadata } from "../../packages/ui/src/metadata/example-fra
 import { docsSearchMetadata } from "../../packages/ui/src/metadata/docs-search.ts";
 import { versionSwitchMetadata } from "../../packages/ui/src/metadata/version-switch.ts";
 import { pageActionsMetadata } from "../../packages/ui/src/metadata/page-actions.ts";
+import {
+  apiTableMetadata,
+  calloutMetadata,
+  docsLayoutMetadata,
+  docsOutlineMetadata,
+  dosAndDontsMetadata,
+  pagerMetadata,
+} from "../../packages/ui/src/metadata/docs-kit.ts";
 // C4 components: metadata imports (C4 coordinator).
 import { messageBubbleMetadata, messageListMetadata } from "../../packages/ui/src/metadata/chat-messages.ts";
 import { pruneOrphans, readJson, readText, stableJson, writeOrCheck } from "./fs.mjs";
@@ -720,6 +728,42 @@ const records = [
     subpath: "docs",
     keyboard: "Tab reaches Copy page as Markdown, View as Markdown (or View page), and when present Edit on GitHub and Open in Playground in source order. Inside a narrow page-actions container (540 px or narrower), Edit on GitHub and Open in Playground move into the More page actions J3Menu button, which opens with Enter, Space, ArrowDown or ArrowUp and closes with Escape. Buttons draw J3Button's 1 px solid v5 focus ring 2 px outside their edge and links draw a 1 px solid v5 focus ring 2 px outside their edge, on keyboard focus only.",
     accessibility: "Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components. Composes J3CopyButton (24 px framed chip with show-label), a secondary J3Button toggle carrying aria-pressed for Markdown view (emitting toggle with the next boolean state and syncing with the markdown prop), an optional Edit on GitHub anchor and an optional Open in Playground anchor both validated against raw C0/C1 control characters, network paths and the shared safe URL allowlist (omitted when refused; external http(s) destinations open in a new tab with rel=\"noopener noreferrer\" and visually hidden \" (opens in new tab)\" text in both wide and narrow layouts, with the external arrow glyph shown on wide links), and a 24 x 24 px More page actions J3Menu revealed under @container page-actions (max-width: 540px). On coarse pointers (pointer: coarse), labels shorten to \"Copy Markdown\", \"Read Markdown\" and \"Playground\" while keeping Copy and Read visible. Reduced motion suppresses chip colour and border transitions. Selection follows the provider and defaults to off for chrome.",
+  },
+  {
+    name: "J3DocsLayout", ...docsLayoutMetadata,
+    subpath: "docs",
+    keyboard: layoutKeyboard,
+    accessibility: "Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components. Arranges three regions in a CSS grid (1fr / 2.5fr / 1fr with 16 px gap, collapsing to one column with 8 px gap at 620 px and narrower): an <aside> navigation rail (falling back to \"Contents\"), the default article slot (falling back to a J3Prose \"Guide content\" block), and the outline slot (falling back to \"On this page\"). Setting wide only adds the j3-docs-layout--wide class for the page's own wide-example styles; the layout itself does not change. Selection follows the provider, defaults to on for content, and scopes overrides to descendants.",
+  },
+  {
+    name: "J3DocsOutline", ...docsOutlineMetadata,
+    subpath: "docs",
+    keyboard: "Tab moves across the section links in document order. Enter follows the section anchor and emits navigate with the section id. Each link draws a 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only.",
+    accessibility: "Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components. Wraps a named <nav aria-label=\"On this page\"> inside J3ScrollArea (label \"Section navigation\") with an \"On this page\" heading (11 px caption in v5 rose), a left-bordered section list (1 px v5 line), an optional finite-geometry active-section marker bar (2 px v5 active red, still under reduced motion), and an optional extra slot separated by a 1 px v5 line. Section links are v5 link red with a one-screen-pixel underline at 60 % that turns full red on hover and focus. The active link carries data-active=\"true\" and aria-current=\"location\" and looks like the others, so pass marker to show the active section. Every id links to a \"#\" anchor on the page; an id that is empty or holds a control character, or a javascript:, data: or vbscript: prefix, renders without a link. Under forced colours the marker uses Highlight and the underlines use LinkText. Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3Pager", ...pagerMetadata,
+    subpath: "docs",
+    keyboard: "Tab moves across the Previous and Next destination links in source order. Enter follows the link. Each link draws a 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only.",
+    accessibility: "Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components. Renders a named <nav aria-label=\"Previous and next page\"> in a two-column 12 px grid (collapsing to one column at 600 px and narrower) with Previous aligned to the start and Next aligned to the end. Each card has a 1 px v5 line frame, no fill, 8 12 px padding, a subtle caption direction label, and a v5 text destination title. Hover and press turn the frame v5 active red and the title v5 heading; keyboard focus turns only the title v5 heading and adds the focus ring. A missing end leaves an empty grid spacer at every width. id links to a \"#\" anchor; href takes any destination the kit's link rule allows (http, https, mailto, anchors, queries and relative paths), and a refused one renders the card as plain text without a link. Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3ApiTable", ...apiTableMetadata,
+    subpath: "docs",
+    keyboard: "When rows overflow horizontally, the enclosing J3ScrollArea viewport is one tab stop (1 px solid v5 focus ring 3 px inside its edge) with arrow-key horizontal scrolling. Descriptions are plain text, so the rows add no other tab stop.",
+    accessibility: "Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components. Wraps an ARIA role=\"table\" (named \"<name> API\" or \"<name>\" when contract is true) inside a horizontal J3ScrollArea. Desktop layouts use a 3-column subgrid (the name and type columns fit their content, the description takes the rest and at least 24ch) with one-device-pixel v5 header-separator column rules, zebra striping (v5 zebra on even rows), sticky framed code names (inline tint on odd rows, or canvas on touch; zebra on even rows), a v5 muted type/default column, and plain-text J3Prose descriptions in v5 rose; below 600 px the column header hides and each row stacks into a wrapping flex card with zero horizontal overflow. Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3DosAndDonts", ...dosAndDontsMetadata,
+    subpath: "docs",
+    keyboard: layoutKeyboard,
+    accessibility: "Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components. Renders a J3Prose auto-fit two-column grid (min 295 px per card, 12 px gap, stacking cleanly on narrow screens) pairing two 1 px v5 line bordered cards with no fill and 8 px padding: \"✓ Do\" headed in v5 green and \"× Don’t\" headed in v5 danger, each paired with body copy in v5 text. Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3Callout", ...calloutMetadata,
+    subpath: "docs",
+    keyboard: layoutKeyboard,
+    accessibility: "Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components. Renders a J3Prose callout block (8 12 px padding, 4 px grid gap) tinted at 8 % tone over v5 canvas with a 30 % tone border, v5 rose body copy, and a bold inline-flex title pairing a 14 px J3Icon glyph with the tone label or custom title (note: sky/note, tip: green/idea, warning: gold/warning, danger and error: danger/close). Unknown kinds fall back safely to note; the default slot replaces the plain text prop. Selection follows the provider, defaults to on for content, and scopes overrides to descendants.",
   },
   // C4 components (C4 coordinator).
   {
