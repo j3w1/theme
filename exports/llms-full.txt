@@ -10751,7 +10751,10 @@ With a label, the root is a role group named by it. The bar shows a J3Status wit
 
 ## Focus ring
 
-- Each toolbar button of a connected session: Send keys, Rotate (phone only), Full screen and Pause: J3Button's ring.
+- The Send keys button (while connected): J3Button's ring.
+- The Rotate button (phone, while connected): J3Button's ring.
+- The Full screen button (while connected): J3Button's ring.
+- The Pause button (while connected): J3Button's ring.
 - Connect, Reconnect or Resume on the screen (its frame clears while the ring shows): 1 px solid v5 focus red, 1 px outside its edge.
 
 ## API

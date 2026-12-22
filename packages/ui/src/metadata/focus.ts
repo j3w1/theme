@@ -452,7 +452,10 @@ export const focusRings = {
     { part: "The pane splitter handle (classic mode)", selector: ".j3-splitter-handle", ring: { offset: 2 } },
   ],
   J3RemoteFrame: [
-    { part: "Each toolbar button of a connected session: Send keys, Rotate (phone only), Full screen and Pause", selector: ".j3-remote-frame-tools > button.j3-button", ring: "J3Button" },
+    { part: "The Send keys button (while connected)", selector: '.j3-remote-frame-tools > button[aria-label="Send keys"]', ring: "J3Button" },
+    { part: "The Rotate button (phone, while connected)", selector: '.j3-remote-frame-tools > button[aria-label="Rotate"]', ring: "J3Button" },
+    { part: "The Full screen button (while connected)", selector: '.j3-remote-frame-tools > button[aria-label="Full screen"]', ring: "J3Button" },
+    { part: "The Pause button (while connected)", selector: '.j3-remote-frame-tools > button:last-child', ring: "J3Button" },
     { part: "Connect, Reconnect or Resume on the screen (its frame clears while the ring shows)", selector: ".j3-remote-frame-action > button.j3-button", ring: { offset: 1 } },
   ],
   // C6 components (C5/C6 coordinator).

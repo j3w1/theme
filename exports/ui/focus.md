@@ -198,7 +198,10 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3FileBrowser | Each pinned place button (when places is set in classic mode) | 1 px solid v5 focus red, 1 px inside its edge |
 | J3FileBrowser | The folder tree's one tab stop: the focused or first enabled tree item | 1 px solid v5 focus red, 3 px inside its edge |
 | J3FileBrowser | The pane splitter handle (classic mode) | 1 px solid v5 focus red, 2 px outside its edge |
-| J3RemoteFrame | Each toolbar button of a connected session: Send keys, Rotate (phone only), Full screen and Pause | J3Button's ring |
+| J3RemoteFrame | The Send keys button (while connected) | J3Button's ring |
+| J3RemoteFrame | The Rotate button (phone, while connected) | J3Button's ring |
+| J3RemoteFrame | The Full screen button (while connected) | J3Button's ring |
+| J3RemoteFrame | The Pause button (while connected) | J3Button's ring |
 | J3RemoteFrame | Connect, Reconnect or Resume on the screen (its frame clears while the ring shows) | 1 px solid v5 focus red, 1 px outside its edge |
 | J3Code | The active header tab (when tabs are provided) | 1 px solid v5 focus red, 3 px inside its edge |
 | J3Code | The wrap toggle button in the header strip | 1 px solid v5 focus red, 3 px inside its edge |
