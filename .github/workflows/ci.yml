@@ -84,14 +84,17 @@ jobs:
     needs: [select, check]
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    steps: &shard
+    steps:
       - *checkout
       - *pnpm
       - *node
       - *store
       - *cache
       - run: pnpm install --frozen-lockfile
-      - name: Run all files assigned to this shard
+      - name: Build @j3w1/ui, which the site build imports
+        run: pnpm --filter @j3w1/ui build
+      - &run-shard
+        name: Run all files assigned to this shard
         env:
           PORTS: ${{ needs.select.outputs.ports }}
         run: node scripts/ci/shards.mjs "$GITHUB_JOB"
@@ -100,7 +103,14 @@ jobs:
     needs: [select, check]
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    steps: *shard
+    steps: &shard
+      - *checkout
+      - *pnpm
+      - *node
+      - *store
+      - *cache
+      - run: pnpm install --frozen-lockfile
+      - *run-shard
 
   linux-ports:
     needs: [select, check]
@@ -232,7 +242,9 @@ jobs:
           path: test-results/ui/
           retention-days: 14
           if-no-files-found: ignore
-      - name: Run site-independent Windows port browser checks
+      - name: Build @j3w1/ui, which the site build imports
+        run: pnpm --filter @j3w1/ui build
+      - name: Run the Windows port, site speed and docs shell browser checks
         run: pnpm run test:browser:ports
 
   # Four Windows port jobs so each keeps its own 15-minute limit.

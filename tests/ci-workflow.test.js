@@ -49,6 +49,13 @@ test("ci.yml runs check -> pack -> clean-install-proof plus ui-browser on eligib
     workflow.jobs["ui-browser"].steps.some((s) => s.run?.includes("test:browser:ports")),
     "ui-browser runs the site-independent Windows port browser specs",
   );
+  // The site imports @j3w1/ui, so a job that builds the site needs the package built first.
+  for (const [job, command] of [["linux-core", "scripts/ci/shards.mjs"], ["ui-browser", "test:browser:ports"]]) {
+    const { steps } = workflow.jobs[job];
+    const built = steps.findIndex((s) => s.run === "pnpm --filter @j3w1/ui build");
+    assert.ok(built >= 0 && built < steps.findIndex((s) => s.run?.includes(command)), `${job} builds @j3w1/ui first`);
+    assert.equal(steps[built].if, undefined, `${job} always runs that build`);
+  }
 });
 
 test("ci.yml keeps all required port and ops jobs listed and wired into release-gate", () => {
