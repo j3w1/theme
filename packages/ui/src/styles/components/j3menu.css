@@ -33,10 +33,42 @@
   .j3-menu > .j3-menu-popup > .j3-popover-panel:has(> .j3-scroll-area > .j3-scroll-area-gutter) > .j3-scroll-area > .j3-scroll-area-viewport > .j3-scroll-area-content {
     padding-inline-end: var(--v5-size-gutter);
   }
+  .j3-menu .j3-menu-body {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  /* A145: v1.38's 42 px filter bar (4 px vertical padding around the 34 px J3SearchField; flush inline padding on bottom sheets). */
+  .j3-menu .j3-menu-search {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: var(--v5-size-space-8);
+    padding: var(--v5-size-space-4);
+    background-color: var(--color-v5-canvas);
+  }
+  .j3-menu [data-sheet] .j3-menu-search {
+    padding-inline: 0;
+  }
+  .j3-menu .j3-menu-search > .j3-search-field {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .j3-menu .j3-menu-search + .j3-menu-list > .j3-menu-item {
+    scroll-margin-top: 42px;
+  }
   .j3-menu .j3-menu-list {
     display: flex;
     flex-direction: column;
     min-width: 0;
+  }
+  .j3-menu .j3-menu-empty {
+    padding: var(--v5-size-space-4) var(--v5-size-space-8);
+    color: var(--color-v5-muted);
+    font-size: var(--v5-type-font-ui);
+    line-height: calc(1.230769rem * 0.8125);
   }
   .j3-menu .j3-menu-item {
     display: flex;
