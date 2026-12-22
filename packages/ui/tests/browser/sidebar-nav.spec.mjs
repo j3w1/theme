@@ -488,7 +488,8 @@ for (const late of ["", "beforeunload", "pagehide"]) {
     await page.reload();
     await open();
     await expect(group2).toHaveAttribute("aria-expanded", "false");
-    expect(await page.evaluate(() => history.state.app)).toBe("h2");
+    // Chromium keeps no write made in pagehide across a reload, the app's included.
+    expect(await page.evaluate(() => history.state.app)).toBe(late === "pagehide" ? "h" : "h2");
   });
 }
 
@@ -510,4 +511,36 @@ test("J3SidebarNav memory: a push copies no groups into its entry, and Back retu
   await page.goForward();
   await expect(group2).toHaveAttribute("aria-expanded", "true");
   expect(await page.evaluate(() => Object.keys(history.state ?? {}).filter(key => key.includes("group") || key.includes("sidebar")))).toEqual([]);
+});
+
+test("J3SidebarNav memory: a scroll write keeps the app's Navigation API state and the open groups, also through a reload", verification({
+  component: "j3sidebarnav", category: "structure",
+  states: ["restore"], variants: ["groups", "scroll-key", "app-state"],
+  note: "Chromium, real history and reloads (#452, A199), also with the scroll and the reload in one task. Firefox and WebKit not run.",
+}), async ({ page }) => {
+  const open = () => page.evaluate(() => import("/tests/browser/sidebar-nav.ts").then(() => undefined));
+  const root = await fixture(page, "?key=app/state");
+  const nav = root.locator("#scroll nav");
+  const group2 = root.locator("#scroll .j3-sidebar-nav-title").nth(1);
+  const app = () => page.evaluate(() => navigation.currentEntry.getState().app);
+  await page.evaluate(() => navigation.updateCurrentEntry({ state: { ...navigation.currentEntry.getState(), app: "n" } }));
+  await group2.click();
+  const top = () => nav.evaluate(el => el.scrollTop);
+  const kept = () => page.evaluate(() => history.state?.["j3:scroll:app/state"]?.top);
+  await nav.evaluate(el => { el.scrollTop = 200; });
+  await expect.poll(kept).toBe(200);
+  expect(await app()).toBe("n");
+  await page.reload();
+  await open();
+  await expect(group2).toHaveAttribute("aria-expanded", "false");
+  await expect.poll(top).toBe(200);
+  expect(await app()).toBe("n");
+  await Promise.all([page.waitForEvent("load"), nav.evaluate(el => {
+    for (let to = 201; to <= 300; to++) { el.scrollTop = to; el.dispatchEvent(new Event("scroll")); }
+    location.reload();
+  })]);
+  await open();
+  await expect(group2).toHaveAttribute("aria-expanded", "false");
+  await expect.poll(top).toBe(300);
+  expect(await app()).toBe("n");
 });

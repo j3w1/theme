@@ -8,6 +8,8 @@ interface Sidebar {
 interface Position { top: number; left: number }
 
 const changed = "j3:entry-change";
+/** The field for J3SidebarNav's open groups in an entry's Navigation API state. */
+export const GROUPS = "j3:groups";
 const record = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === "object" && Object.getPrototypeOf(value) === Object.prototype;
 const finite = (n: unknown): n is number => typeof n === "number" && Number.isFinite(n);
@@ -55,6 +57,31 @@ function remember(owner: object, field: string, value: unknown) {
   fallback.set(owner, entries);
 }
 
+const entryState = () => navigationApi()?.currentEntry?.getState?.();
+
+// history.replaceState clears the entry's Navigation API state. After a write of
+// ours, put back what the app had there. What was written during the replace wins.
+// Browsers may count that call too, so it takes tokens of its own.
+function keepEntryState(before: unknown) {
+  if (before == null) return;
+  try {
+    const now = entryState();
+    let state = before;
+    if (now != null) {
+      tokens -= 1;
+      if (!record(now)) return;
+      if (record(before)) {
+        if (Object.keys(before).every((key) => key in now)) return;
+        state = { ...before, ...now };
+      } else if (Object.keys(now).some((key) => key !== GROUPS)) return;
+    }
+    tokens -= 1;
+    navigationApi()?.updateCurrentEntry?.({ state });
+  } catch {
+    // The scroll position is saved; the entry takes no state.
+  }
+}
+
 // The document is leaving: write what waits even without a token. The token is
 // owed, so with the back-forward cache at most one write per leave goes over the
 // bound until the debt is refilled.
@@ -81,8 +108,10 @@ function flush() {
   }
   const next: Record<string, unknown> = { ...state };
   for (const [key, { value }] of writes) next[key] = value;
+  const app = entryState();
   try {
     window.history.replaceState(next, "");
+    keepEntryState(app);
   } catch {
     // Handled below like a dropped write.
   }
@@ -131,7 +160,10 @@ interface EntryOptions<T> {
   current?: () => T | undefined;
 }
 
-type Navigation = EventTarget & { currentEntry?: { key: string } };
+type Navigation = EventTarget & {
+  currentEntry?: { key: string; getState?(): unknown };
+  updateCurrentEntry?(options: { state: unknown }): void;
+};
 const navigationApi = () => (window as Window & { navigation?: Navigation }).navigation;
 
 // name may be a function: the key is resolved on every read and write, and an

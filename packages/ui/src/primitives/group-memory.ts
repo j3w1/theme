@@ -2,6 +2,8 @@
 // state for a reload. A push never copies that state, and history.state and web storage stay untouched. A browser
 // without the API remembers no groups.
 
+import { GROUPS } from "./memory";
+
 export interface GroupSnapshot {
   /** Every group the nav has shown, by path. */
   open: Record<string, boolean>;
@@ -11,7 +13,6 @@ export interface GroupSnapshot {
 interface Entry { key: string; getState(): unknown }
 type Navigation = EventTarget & { currentEntry?: Entry | null; updateCurrentEntry(options: { state: unknown }): void };
 
-const FIELD = "j3:groups";
 const record = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === "object" && Object.getPrototypeOf(value) === Object.prototype;
 
@@ -37,12 +38,12 @@ function mirror() {
   if (!mine) return;
   const state = api.currentEntry.getState();
   // State that cannot take a field, or a field that is not ours, belongs to the app.
-  if (state != null && (!record(state) || (state[FIELD] !== undefined && !record(state[FIELD])))) return;
-  const stored = (state?.[FIELD] ?? {}) as Record<string, unknown>;
+  if (state != null && (!record(state) || (state[GROUPS] !== undefined && !record(state[GROUPS])))) return;
+  const stored = (state?.[GROUPS] ?? {}) as Record<string, unknown>;
   const next = { ...stored, ...mine };
   if (JSON.stringify(next) === JSON.stringify(stored)) return;
   try {
-    api.updateCurrentEntry({ state: { ...state, [FIELD]: next } });
+    api.updateCurrentEntry({ state: { ...state, [GROUPS]: next } });
   } catch {
     // The document still has it.
   }
@@ -68,7 +69,7 @@ export function readGroups(key: string): GroupSnapshot | undefined {
   const known = kept.get(entry)?.[key];
   if (known) return known;
   const state = api.currentEntry.getState();
-  const stored = record(state) && record(state[FIELD]) && Object.hasOwn(state[FIELD], key) ? parse(state[FIELD][key]) : undefined;
+  const stored = record(state) && record(state[GROUPS]) && Object.hasOwn(state[GROUPS], key) ? parse(state[GROUPS][key]) : undefined;
   if (stored) kept.set(entry, { ...kept.get(entry), [key]: stored });
   return stored;
 }
