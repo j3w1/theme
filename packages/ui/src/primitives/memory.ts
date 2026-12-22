@@ -341,10 +341,10 @@ export interface DocumentPlace {
   zoom: number;
 }
 
-/** Page and zoom of a document viewer. id is resolved on every read and write; an empty id keeps nothing. */
-export function useDocumentMemory(id: () => string, current: () => DocumentPlace | undefined, routerKey?: () => string) {
+/** Page and zoom of a document viewer. key is resolved on every read and write; an empty key keeps nothing. */
+export function useDocumentMemory(key: () => string, current: () => DocumentPlace | undefined, routerKey?: () => string) {
   return useEntry<DocumentPlace | null>(
-    () => (id() ? `j3:document:${id()}` : ""),
+    key,
     (data) => (record(data) && finite(data.page) && finite(data.zoom) ? { page: data.page, zoom: data.zoom } : null),
     routerKey,
     { current },

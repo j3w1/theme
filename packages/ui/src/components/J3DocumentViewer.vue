@@ -97,9 +97,9 @@ const rotate = (): void => { rotation.value = (rotation.value + 90) % 360; };
 
 // Where the document opens: this history entry's own place, then a link to it, then the initial props.
 const key = useAreaKey(
-  () => (typeof props.docId === "string" ? props.docId : ""),
+  () => (props.docId ? `j3:document:${props.docId}` : ""),
   () => memory.read(),
-  (id) => `J3DocumentViewer: docId "${id}" is already used by a mounted viewer, so this viewer does not remember its page and zoom until that viewer unmounts. Give each viewer its own docId.`,
+  () => `J3DocumentViewer: docId "${props.docId}" is already used by a mounted viewer, so this viewer does not remember its page and zoom until that viewer unmounts. Give each viewer its own docId.`,
 );
 const memory = useDocumentMemory(key, () => (ready.value ? { page: page.value, zoom: zoom.value } : undefined));
 

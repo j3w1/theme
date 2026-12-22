@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { flushPromises, mount, type VueWrapper } from "@vue/test-utils";
 import { createSSRApp, h, nextTick } from "vue";
 import { renderToString } from "@vue/server-renderer";
-import UI, { J3DocumentViewer, J3Provider, type J3DocumentViewerPage } from "../src/index";
+import UI, { J3DocumentViewer, J3Provider, J3ScrollArea, type J3DocumentViewerPage } from "../src/index";
 import { readPdfPages, type J3PdfjsLike } from "../src/documents";
 import { documentPages, documentPdf } from "../src/primitives/document-pages";
 
@@ -254,7 +254,9 @@ describe("J3DocumentViewer place, link and file", () => {
     await nextTick();
     expect([count(linked), zoom(linked)]).toEqual(["Page 3 of 3", "150%"]);
     expect(linked.emitted("page-change")).toEqual([[3]]);
-    expect(count(viewer({ docId: "doc-w15" }))).toBe("Page 1 of 3");
+    const unlinked = viewer({ docId: "doc-w15" });
+    await nextTick();
+    expect([count(unlinked), zoom(unlinked)]).toEqual(["Page 1 of 3", "100%"]);
     window.history.replaceState(null, "", "/files?doc=doc-w16&page=99&zoom=-5");
     const wild = viewer({ docId: "doc-w16" });
     await nextTick();
@@ -268,6 +270,10 @@ describe("J3DocumentViewer place, link and file", () => {
     await wrapper.setProps({ docId: "doc-b" });
     await nextTick();
     expect(count(wrapper)).toBe("Page 1 of 3");
+    const area = mount(J3ScrollArea, { props: { scrollKey: "doc-b" }, global: { plugins: [UI] } });
+    mounted.push(area);
+    await flushPromises();
+    expect(warn).not.toHaveBeenCalled();
     const twin = viewer({ docId: "doc-b" });
     await flushPromises();
     await press(wrapper, "PageDown");
