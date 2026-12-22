@@ -1,0 +1,242 @@
+import { expect, test } from "../../../../tests/browser/evidence-fixture.mjs";
+import { verification } from "../../../../tests/browser/verification.mjs";
+
+const V5 = {
+  heading: "rgb(244, 238, 238)",
+  bright: "rgb(255, 162, 167)",
+  danger: "rgb(240, 113, 120)",
+  latestCount: "rgb(158, 29, 26)",
+  control: "rgb(200, 26, 26)",
+  primary: "rgb(125, 19, 16)",
+  focus: "rgb(229, 57, 53)",
+  backdrop: "rgba(0, 0, 0, 0.65)",
+};
+
+const fixture = async (page) => {
+  await page.goto("/tests/browser/harness.html");
+  await page.evaluate(() => import("/tests/browser/confirm-dialog.ts").then(() => undefined));
+  const root = page.locator("#confirm-dialog-fixture");
+  await expect(root.locator("#open-standard")).toBeVisible();
+  return root;
+};
+
+const partsOf = (dialog) => ({
+  cancel: dialog.locator("footer > button").first(),
+  confirm: dialog.locator("footer > button").last(),
+  close: dialog.locator("button.j3-dialog-close"),
+});
+
+const ringOf = (locator) => locator.evaluate((el) => {
+  const s = getComputedStyle(el);
+  return `${s.outlineWidth} ${s.outlineStyle} ${s.outlineColor} ${s.outlineOffset}`;
+});
+
+const open = async (page, root, id) => {
+  await root.locator(`#open-${id}`).click();
+  const dialog = page.locator(`dialog#live-${id}[open]`);
+  await expect(dialog).toBeVisible();
+  return dialog;
+};
+
+test("J3ConfirmDialog draws v1.38's three states: primary confirm, filled danger confirm and its busy arc", verification({
+  component: "j3confirmdialog",
+  category: "appearance",
+  states: ["standard", "danger", "busy", "hover"],
+  variants: ["inline-specimen"],
+  note: "Chromium inline specimens at 300 px: button order, the primary fill, the filled danger fill, border and label from v5 roles, the danger hover fill (never while busy), the 12 px busy arc in heading ink and the busy button's unchanged width.",
+}), async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const root = await fixture(page);
+  const [standard, danger, busy] = ["standard", "danger", "busy"].map((id) => partsOf(root.locator(`#specimen-${id}`)));
+
+  await expect(standard.cancel).toHaveText("Cancel");
+  await expect(standard.confirm).toHaveText("Publish");
+  await expect(standard.confirm).toHaveCSS("background-color", V5.primary);
+
+  await expect(danger.confirm).toHaveText("Delete");
+  for (const { confirm } of [danger, busy]) {
+    await expect(confirm).toHaveCSS("background-color", V5.latestCount);
+    await expect(confirm).toHaveCSS("border-top-color", V5.danger);
+    await expect(confirm).toHaveCSS("color", V5.heading);
+  }
+  const arc = busy.confirm.locator("svg.j3-button-arc");
+  await expect(arc).toHaveCSS("color", V5.heading);
+  await expect(arc).toHaveCSS("width", "12px");
+  expect((await busy.confirm.boundingBox()).width).toBe((await danger.confirm.boundingBox()).width);
+
+  await danger.confirm.hover();
+  await expect(danger.confirm).toHaveCSS("background-color", V5.control);
+  await expect(danger.confirm).toHaveCSS("border-top-color", V5.bright);
+  await busy.confirm.hover();
+  await expect(busy.confirm).toHaveCSS("background-color", V5.latestCount);
+});
+
+test("J3ConfirmDialog focuses the safe action, traps Tab, returns focus and leaves completion to the parent", verification({
+  component: "j3confirmdialog",
+  category: "keyboard",
+  states: ["standard", "danger", "busy", "focus-visible"],
+  variants: ["live-modal"],
+  note: "Chromium live modal with real keys: initial focus on Cancel, the Tab and Shift+Tab cycle, focus rings, Escape, backdrop and Close without a cancel event, Cancel with one, confirm completed by the parent, and a running action that no key or press can dismiss, cancel or confirm twice.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const log = (id) => root.locator(`#log-${id}`);
+
+  let dialog = await open(page, root, "standard");
+  await expect(dialog).toHaveAttribute("role", "dialog");
+  await expect(dialog).toHaveAttribute("aria-modal", "true");
+  await expect(dialog).toHaveAccessibleName("Publish v5.0.0?");
+  expect(await dialog.evaluate((el) => getComputedStyle(el, "::backdrop").backgroundColor)).toBe(V5.backdrop);
+  let { cancel, confirm, close } = partsOf(dialog);
+  await expect(cancel).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(confirm).toBeFocused();
+  expect(await ringOf(confirm)).toBe(`1px solid ${V5.focus} 1px`);
+  await page.keyboard.press("Tab");
+  await expect(close).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(cancel).toBeFocused();
+  expect(await ringOf(cancel)).toBe(`1px solid ${V5.focus} 2px`);
+  await page.keyboard.press("Shift+Tab");
+  await expect(close).toBeFocused();
+
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(root.locator("#open-standard")).toBeFocused();
+  await open(page, root, "standard");
+  await page.mouse.click(4, 4);
+  await expect(dialog).toBeHidden();
+  await open(page, root, "standard");
+  await close.click();
+  await expect(dialog).toBeHidden();
+  await expect(log("standard")).toHaveText("open:false open:false open:false");
+  await open(page, root, "standard");
+  await page.keyboard.press("Enter");
+  await expect(dialog).toBeHidden();
+  await open(page, root, "standard");
+  await confirm.click();
+  await expect(dialog).toBeHidden();
+  await expect(log("standard")).toHaveText("open:false open:false open:false cancel open:false confirm");
+
+  // The danger confirm starts work: until the parent ends it, nothing closes, cancels or confirms again.
+  dialog = await open(page, root, "danger");
+  ({ cancel, confirm, close } = partsOf(dialog));
+  await page.keyboard.press("Tab");
+  expect(await ringOf(confirm)).toBe(`1px solid ${V5.focus} 2px`);
+  await confirm.dblclick();
+  await expect(confirm).toHaveAttribute("aria-busy", "true");
+  await expect(confirm).toBeFocused();
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Space");
+  await page.keyboard.press("Escape");
+  await page.mouse.click(4, 4);
+  await close.click();
+  // Playwright waits for an aria-disabled button to become enabled, so this presses the mouse on it.
+  const box = await cancel.boundingBox();
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(cancel).toBeFocused();
+  await expect(dialog).toBeVisible();
+  await expect(log("danger")).toHaveText("confirm");
+  await expect(dialog.getByRole("status")).toHaveText("Working");
+
+  await page.evaluate(() => window.__finish_danger(false));
+  await expect(confirm).not.toHaveAttribute("aria-busy", "true");
+  await confirm.click();
+  await page.evaluate(() => window.__finish_danger(true));
+  await expect(dialog).toBeHidden();
+  await expect(root.locator("#open-danger")).toBeFocused();
+  await expect(log("danger")).toHaveText("confirm confirm");
+});
+
+test("J3ConfirmDialog stays compact on a phone, with both actions inside the frame at twice the text size", verification({
+  component: "j3confirmdialog",
+  category: "reflow",
+  states: ["danger", "busy"],
+  variants: ["phone-412-touch", "phone-320-touch", "text-scale-2"],
+  note: "Chromium touch contexts at 412 and 320 px with a 16 px and a 32 px root: the dialog keeps J3Dialog's phone layout without going full screen, fits the viewport, and keeps the title and both footer buttons inside its frame.",
+}), async ({ browser }) => {
+  for (const width of [412, 320]) {
+    const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width, height: 740 } });
+    try {
+      const page = await context.newPage();
+      const root = await fixture(page);
+      for (const [id, scale] of [["danger", 1], ["busy", 2]]) {
+        await page.evaluate((value) => { document.documentElement.style.fontSize = `${value * 100}%`; }, scale);
+        const dialog = await open(page, root, id);
+        const frame = await dialog.boundingBox();
+        expect(frame.x).toBeGreaterThanOrEqual(0);
+        expect(frame.x + frame.width).toBeLessThanOrEqual(width);
+        expect(frame.height).toBeLessThan(740 * 0.6);
+        const { cancel, confirm } = partsOf(dialog);
+        for (const part of [cancel, confirm, dialog.locator("h3")]) {
+          const box = await part.boundingBox();
+          expect(box.x).toBeGreaterThanOrEqual(frame.x);
+          expect(box.x + box.width).toBeLessThanOrEqual(frame.x + frame.width);
+          expect(box.y + box.height).toBeLessThanOrEqual(frame.y + frame.height);
+        }
+        await page.evaluate((name) => window[`__finish_${name}`](true), id);
+        await expect(dialog).toBeHidden();
+      }
+    } finally {
+      await context.close();
+    }
+  }
+});
+
+test("J3ConfirmDialog stays readable in forced colours, busy arc included", verification({
+  component: "j3confirmdialog",
+  category: "appearance",
+  states: ["danger", "busy", "focus-visible"],
+  variants: ["forced-colors-light", "forced-colors-dark"],
+  note: "Chromium forced-colors: active in light and dark: the danger confirm's fill, border and label are system colours, its focus outline is Highlight, and the busy arc is ButtonText.",
+}), async ({ page }) => {
+  for (const colorScheme of ["light", "dark"]) {
+    await page.emulateMedia({ forcedColors: "active", colorScheme });
+    const root = await fixture(page);
+    const system = await page.evaluate(() => {
+      const probe = document.body.appendChild(document.createElement("div"));
+      const read = (name) => { probe.style.cssText = `forced-color-adjust: none; color: ${name}`; return getComputedStyle(probe).color; };
+      const colors = Object.fromEntries(["ButtonText", "ButtonFace", "Highlight"].map((name) => [name, read(name)]));
+      probe.remove();
+      return colors;
+    });
+    expect(system.ButtonText).not.toBe(system.ButtonFace);
+    const paint = (locator) => locator.evaluate((el) => {
+      const s = getComputedStyle(el);
+      return { color: s.color, background: s.backgroundColor };
+    });
+    expect(await paint(partsOf(root.locator("#specimen-danger")).confirm)).toEqual({ color: system.ButtonText, background: system.ButtonFace });
+    const arc = partsOf(root.locator("#specimen-busy")).confirm.locator("svg.j3-button-arc");
+    await expect(arc).toHaveCSS("color", system.ButtonText);
+
+    const dialog = await open(page, root, "danger");
+    await page.keyboard.press("Tab");
+    const { confirm } = partsOf(dialog);
+    await expect(confirm).toBeFocused();
+    expect(await ringOf(confirm)).toBe(`1px solid ${system.Highlight} 2px`);
+  }
+});
+
+test("J3ConfirmDialog server-renders every state and hydrates it without a mismatch", verification({
+  component: "j3confirmdialog",
+  category: "rendering",
+  states: ["standard", "danger", "busy", "closed", "open"],
+  variants: ["ssr-hydration"],
+  note: "renderToString and hydration in Chromium: each state as a specimen and closed, and one live open dialog that becomes modal with focus on the safe action, with no Vue warning or page error.",
+}), async ({ page }) => {
+  const problems = [];
+  page.on("console", (message) => { if (["warning", "error"].includes(message.type())) problems.push(message.text()); });
+  page.on("pageerror", (error) => problems.push(error.message));
+  await page.goto("/tests/browser/harness.html");
+  await page.evaluate(() => import("/tests/browser/confirm-dialog-ssr.ts").then(() => undefined));
+  const [specimens, closed, live] = await page.evaluate(() => window.ssrHtml);
+  expect(specimens.match(/<section[^>]*data-j3-cmp="J3ConfirmDialog"/g)).toHaveLength(3);
+  expect(closed.match(/<dialog/g)).toHaveLength(3);
+  expect(closed).not.toContain("Removes the draft permanently.");
+  expect(live).toContain("Removes the draft permanently.");
+  await page.evaluate(() => window.hydrate());
+  await expect(page.locator("#ssr-specimen-busy footer > button").last()).toHaveAttribute("aria-busy", "true");
+  const dialog = page.locator("dialog#ssr-open[open]");
+  await expect(dialog).toBeVisible();
+  await expect(partsOf(dialog).cancel).toBeFocused();
+  expect(problems).toEqual([]);
+});

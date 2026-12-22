@@ -219,6 +219,7 @@ test("Focus table outlines appear only on keyboard focus, while field frames tur
   const openMenu = open.filter(({ name }) => name === "J3Menu");
   const openDialog = open.filter(({ name }) => name === "J3Dialog");
   const openDrawer = open.filter(({ name }) => name === "J3Drawer");
+  const openConfirmDialog = open.filter(({ name }) => name === "J3ConfirmDialog");
   const trigger = partOf(root, "J3Popover", ".j3-popover-trigger > .j3-button");
   await tabTo(page, trigger, maxSteps);
   await page.keyboard.press("Enter");
@@ -352,6 +353,19 @@ test("Focus table outlines appear only on keyboard focus, while field frames tur
     await page.keyboard.press("Escape");
     await expect(closeBtn).toBeHidden();
   }
+  // Open J3ConfirmDialog: the safe action has the focus first, then the danger confirm, Close and the scrolling body.
+  await page.evaluate(() => window.__setFocusConfirmDialogOpen(true));
+  const safeAction = partOf(root, "J3ConfirmDialog", ".j3-dialog-footer > button.j3-button--secondary");
+  await expect(safeAction).toBeFocused();
+  const [confirmClose, confirmBody, confirmSafe, confirmDanger] = openConfirmDialog;
+  for (const entry of [confirmDanger, confirmClose, confirmBody, confirmSafe]) {
+    expect(entry, "every J3ConfirmDialog open part is listed in focusRings").toBeDefined();
+    await page.keyboard.press("Tab");
+    expect(await focusedName(page)).toBe(`J3ConfirmDialog ${entry.selector}`);
+    await expectRing(partOf(root, "J3ConfirmDialog", entry.selector), entry.ring, references, `J3ConfirmDialog: ${entry.selector}`);
+  }
+  await page.keyboard.press("Escape");
+  await expect(safeAction).toBeHidden();
 
   expect(open.map(({ name, selector }) => `${name} ${selector}`)).toEqual([
     "J3Popover .j3-popover-panel",
@@ -367,6 +381,10 @@ test("Focus table outlines appear only on keyboard focus, while field frames tur
     "J3Dialog .j3-dialog-body > .j3-scroll-area-viewport",
     "J3Drawer button.j3-dialog-close",
     "J3Drawer .j3-dialog-body > .j3-scroll-area-viewport",
+    "J3ConfirmDialog button.j3-dialog-close",
+    "J3ConfirmDialog .j3-dialog-body > .j3-scroll-area-viewport",
+    "J3ConfirmDialog .j3-dialog-footer > button.j3-button--secondary",
+    "J3ConfirmDialog .j3-dialog-footer > button.j3-button--danger",
   ]);
 });
 
