@@ -16,7 +16,7 @@ import { svgBoxes, svgCaptures } from "./parity-svg-aa.mjs";
 import { assertVisualBrowser, assertVisualEnvironment, pixelDifference, visualClock, visualOptions, visualSystem } from "../ci/visual.mjs";
 import {
   captureFacts, checkOutput, chooseCropMargin, collectZeroMarginPaintSnapshot, compareValues, cropBox, CropOverflow, declaredProps, driveOf, evaluateZeroMarginPaint, holderWidth, isWholeDevicePixelOrigin, judge, KIT_MOTION_CSS, kitProps,
-  loadComponent, loadPreviousSummary, MARGIN, matrixName, MEASURED_STYLE_PROPERTIES, NOT_COMPARABLE_OVERFLOW, notComparableFor, PARITY_BROWSER_ARGS, parseArgs, profileName, profiles, readReference,
+  loadComponent, loadPreviousSummary, MARGIN, matrixName, MEASURED_STYLE_PROPERTIES, NOT_COMPARABLE_OVERFLOW, notComparableFor, parityBrowserArgs, parseArgs, profileName, profiles, readReference,
   rectDeltas, Refusal, runnerClassOf, scrollerContentSize, splitInputs, fixtureInputs, REFERENCE_SHA256, repoRoot, summarizeRasterOnly,
   summarizeShiftCompares, summaryMarkdown, targetOf, wholePixelShift,
 } from "./parity-lib.mjs";
@@ -664,12 +664,13 @@ async function run(argv) {
       logLevel: "warn", clearScreen: false,
     });
     await server.listen();
-    browser = await chromium.launch({ headless: true, args: [...PARITY_BROWSER_ARGS] });
+    const browserArgs = parityBrowserArgs(component.id);
+    browser = await chromium.launch({ headless: true, args: browserArgs });
     assertVisualBrowser(browser);
     const sys = visualSystem();
     const runnerClass = runnerClassOf(sys.os?.[2]);
     environment = {
-      browser: browser.version(), browserArgs: [...PARITY_BROWSER_ARGS], ...sys, runnerClass, clock: visualClock, locale: visualOptions.locale,
+      browser: browser.version(), browserArgs, ...sys, runnerClass, clock: visualClock, locale: visualOptions.locale,
       timezoneId: visualOptions.timezoneId, reducedMotion: visualOptions.reducedMotion, colorScheme: visualOptions.colorScheme,
       fonts: fonts.digest, reference: REFERENCE_SHA256,
     };
