@@ -1,0 +1,207 @@
+/* J3SidebarNav (C2 row 11): v1.38's final computed cascade, measured in Chromium on the j3sidebarnav page (A15).
+   A flat list (items) is a framed list: at least 168 px wide and as wide as its widest row, a 1 px v5 track frame on
+   the canvas with 6 px above and below, 24 px rows of 12 px text indented 26 px. The current row is heading 700 on
+   the v5 hover lift; a hovered row takes the same lift in heading 400; a disabled row fades to 38 %. Its focus ring
+   is 1 px solid v5 focus red 2 px outside the row. Under a coarse pointer its rows sit 4 px apart.
+   Groups are a sidebar: 28 px rows, 8 px above and 16 px below the list, 4 px under each group. A group title is
+   rose 700 at 11.5 px with a 12 px v5 active icon, a count in v5 subtle at 11 px and a 12 px solid arrow at the end,
+   v5 muted while closed and v5 active turned a quarter while open; a nested title starts with its arrow, always v5
+   active, 28 px in. Items sit 32 px in (48 px in a nested group, at 11.5 px), links at 11.5 px and buttons at 12 px.
+   Captions are v5 subtle 700 at 10 / 14 px, upper case with 0.1em tracking, 16 px above and 4 px below (4 px above
+   the first). Hover and press lift a row to v5 hover in heading; the rings sit 3 px inside every row. Only the list
+   of groups scrolls, through v-j3-scroll. */
+@layer j3.components {
+  .j3-sidebar-nav {
+    display: block;
+    box-sizing: border-box;
+    min-width: 168px;
+    width: max-content;
+    max-width: 100%;
+    margin: 0;
+    padding: var(--v5-size-space-6) 0;
+    border: var(--v5-size-hair) solid var(--color-v5-track);
+    border-radius: 0;
+    background: var(--color-v5-canvas);
+    color: var(--color-v5-text);
+    font: 400 var(--v5-type-font-panel) / calc(1.384615rem * 0.8125) var(--v5-type-mono);
+  }
+  .j3-sidebar-nav > .j3-sidebar-nav-item {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    width: 100%;
+    height: var(--v5-size-control-height);
+    min-height: var(--v5-size-control-height);
+    margin: 0;
+    padding: 0 10px 0 26px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    color: var(--color-v5-text);
+    font: inherit;
+    font-size: calc(0.923077rem * 0.8125);
+    line-height: calc(1.384615rem * 0.8125);
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .j3-sidebar-nav > .j3-sidebar-nav-item[aria-current="page"] {
+    background: var(--color-v5-hover);
+    color: var(--color-v5-heading);
+    font-weight: 700;
+  }
+  @media (hover: hover) {
+    .j3-sidebar-nav > .j3-sidebar-nav-item:hover:not(:disabled) {
+      background: var(--color-v5-hover);
+      color: var(--color-v5-heading);
+    }
+  }
+  .j3-sidebar-nav > .j3-sidebar-nav-item:disabled {
+    opacity: var(--v5-state-disabled-opacity);
+    cursor: not-allowed;
+  }
+  .j3-sidebar-nav > .j3-sidebar-nav-item:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: 2px;
+  }
+  /* Phones (placement and spacing only): under a coarse pointer the flat list is a one-column grid with 4 px between rows,
+     as v1.38 places it on a phone. */
+  @media (pointer: coarse) {
+    .j3-sidebar-nav:not(.j3-sidebar-nav--groups) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--v5-size-space-4);
+    }
+  }
+
+  .j3-sidebar-nav--groups {
+    width: auto;
+    min-width: 0;
+    max-height: 100%;
+    overflow-y: auto;
+    padding: var(--v5-size-space-8) 0 var(--v5-size-space-16);
+    border: 0;
+    background: none;
+    font-size: calc(0.923077rem * 0.8125);
+    line-height: calc(1.230769rem * 0.8125);
+  }
+  .j3-sidebar-nav--groups .j3-sidebar-nav-group:not(.j3-sidebar-nav-group--nested) { padding: 0 0 var(--v5-size-space-4); }
+  .j3-sidebar-nav--groups :is(.j3-sidebar-nav-title, .j3-sidebar-nav-item) {
+    display: flex;
+    align-items: center;
+    gap: var(--v5-size-space-8);
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 28px;
+    margin: 0;
+    padding: 0 var(--v5-size-space-12) 0 32px;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--color-v5-rose);
+    font: inherit;
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .j3-sidebar-nav--groups .j3-sidebar-nav-title {
+    padding-inline: var(--v5-size-space-12);
+    font-size: var(--v5-type-font-ui);
+    font-weight: 700;
+  }
+  .j3-sidebar-nav--groups .j3-sidebar-nav-group--nested > .j3-sidebar-nav-title { padding-inline-start: 28px; }
+  .j3-sidebar-nav--groups .j3-sidebar-nav-title > [data-j3-cmp="J3Icon"] { color: var(--color-v5-active); }
+  .j3-sidebar-nav--groups .j3-sidebar-nav-group--nested > .j3-sidebar-nav-title > [data-j3-cmp="J3Icon"] { color: inherit; }
+  .j3-sidebar-nav--groups .j3-sidebar-nav-label { min-width: 0; overflow-wrap: anywhere; white-space: normal; }
+  .j3-sidebar-nav--groups .j3-sidebar-nav-group:not(.j3-sidebar-nav-group--nested) > .j3-sidebar-nav-title > .j3-sidebar-nav-label { flex: 1 1 0%; }
+  .j3-sidebar-nav--groups .j3-sidebar-nav-meta {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    gap: var(--v5-size-space-8);
+    margin-inline-start: auto;
+  }
+  .j3-sidebar-nav--groups .j3-sidebar-nav-count {
+    margin: 0;
+    color: var(--color-v5-subtle);
+    font-size: var(--v5-type-font-caption);
+    font-weight: 400;
+  }
+  .j3-sidebar-nav--groups .j3-sidebar-nav-arrow {
+    display: block;
+    flex: none;
+    width: 12px;
+    height: 12px;
+    margin: 0;
+    background: var(--color-v5-muted);
+    clip-path: polygon(3px 2px, 9px 6px, 3px 10px);
+    transition: transform var(--v5-motion-motion-fast) var(--v5-motion-motion-ease), background-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
+  }
+  .j3-sidebar-nav--groups .j3-sidebar-nav-group:not(.j3-sidebar-nav-group--nested, .j3-sidebar-nav-group--open) > .j3-sidebar-nav-title > .j3-sidebar-nav-arrow { transform: rotate(0deg); }
+  .j3-sidebar-nav--groups .j3-sidebar-nav-group--open > .j3-sidebar-nav-title > .j3-sidebar-nav-arrow { transform: rotate(90deg); }
+  .j3-sidebar-nav--groups :is(.j3-sidebar-nav-group--open, .j3-sidebar-nav-group--nested) > .j3-sidebar-nav-title > .j3-sidebar-nav-arrow { background: var(--color-v5-active); }
+  .j3-sidebar-nav--groups .j3-sidebar-nav-arrow:dir(rtl) { scale: -1 1; }
+  @media (prefers-reduced-motion: reduce) {
+    .j3-sidebar-nav--groups .j3-sidebar-nav-arrow { transition: none; }
+  }
+  .j3-sidebar-nav--groups a.j3-sidebar-nav-item { font-size: var(--v5-type-font-ui); }
+  .j3-sidebar-nav--groups .j3-sidebar-nav-group--nested .j3-sidebar-nav-item {
+    padding-inline: 48px var(--v5-size-space-12);
+    font-size: var(--v5-type-font-ui);
+  }
+  .j3-sidebar-nav--groups .j3-sidebar-nav-item[aria-current="page"] {
+    background: var(--color-v5-hover);
+    color: var(--color-v5-heading);
+    font-weight: 700;
+  }
+  @media (hover: hover) {
+    .j3-sidebar-nav--groups :is(.j3-sidebar-nav-title, .j3-sidebar-nav-item):hover:not(:disabled) {
+      background: var(--color-v5-hover);
+      color: var(--color-v5-heading);
+    }
+  }
+  .j3-sidebar-nav--groups :is(.j3-sidebar-nav-title, .j3-sidebar-nav-item):active:not(:disabled) {
+    background: var(--color-v5-hover);
+    color: var(--color-v5-heading);
+  }
+  .j3-sidebar-nav--groups :is(.j3-sidebar-nav-title, .j3-sidebar-nav-item):disabled {
+    opacity: var(--v5-state-disabled-opacity);
+    cursor: default;
+  }
+  .j3-sidebar-nav--groups :is(.j3-sidebar-nav-title, .j3-sidebar-nav-item):focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: -3px;
+  }
+  .j3-sidebar-nav--groups .j3-sidebar-nav-caption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: var(--v5-size-space-16) 0 var(--v5-size-space-4);
+    padding: 0 var(--v5-size-space-8) 0 var(--v5-size-space-24);
+    color: var(--color-v5-subtle);
+    font: 700 calc(0.769231rem * 0.8125) / calc(1.076923rem * 0.8125) var(--v5-type-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .j3-sidebar-nav--groups .j3-sidebar-nav-group--nested .j3-sidebar-nav-caption { padding-inline-start: 40px; }
+  .j3-sidebar-nav--groups .j3-sidebar-nav-rows > .j3-sidebar-nav-caption:first-child { margin-block: var(--v5-size-space-4); }
+
+  @media (forced-colors: active) {
+    .j3-sidebar-nav :is(.j3-sidebar-nav-title, .j3-sidebar-nav-item):focus-visible { outline-color: Highlight; }
+    /* Specific enough to outrank the hover and press rules above. */
+    .j3-sidebar-nav .j3-sidebar-nav-item.j3-sidebar-nav-item[aria-current="page"] {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+    }
+    .j3-sidebar-nav .j3-sidebar-nav-item[aria-current="page"] :is(.j3-sidebar-nav-count, [data-j3-cmp="J3Icon"]) { color: inherit; }
+    /* A grouped row's ring sits inside its Highlight fill, so it takes the ink to stay visible. */
+    .j3-sidebar-nav--groups .j3-sidebar-nav-item[aria-current="page"]:focus-visible { outline-color: HighlightText; }
+    .j3-sidebar-nav--groups .j3-sidebar-nav-group > .j3-sidebar-nav-title > .j3-sidebar-nav-arrow {
+      forced-color-adjust: none;
+      background: ButtonText;
+    }
+  }
+}

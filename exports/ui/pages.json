@@ -7,7 +7,7 @@
   "version": "5.0.0-alpha.0",
   "counts": {
     "components": 153,
-    "shippedComponents": 122,
+    "shippedComponents": 123,
     "pages": 41,
     "total": 194
   },
@@ -3241,8 +3241,8 @@
       "name": "J3SidebarNav",
       "group": "Navigation > App shell",
       "purpose": "Navigate a set of destinations with one current item.",
-      "usage": "Use items for a flat list or groups for nested sections. Give groups stable IDs. Links follow href. The model updates before select returns the original item. Use the item slot for custom content.",
-      "onPhones": "Place the same navigation in a drawer with one scroll area. Share a memoryKey across layouts to keep groups and scroll position on close. Escape collapses the nearest group or closes the drawer.",
+      "usage": "Use items for a flat list or groups for nested sections. Give groups stable IDs. Links follow href. The model updates before select returns the original item. Use the item slot for custom content. Give it a scrollKey to keep the scroll position per history entry. Open groups last while the sidebar is mounted; a new mount starts from the defaults with the current item's branch open (#452, J3SidebarNav per-entry memory journeys, will keep them per history entry).",
+      "onPhones": "Place the same navigation in a drawer with one scroll area. Share a scrollKey across layouts to keep the scroll position on close; groups start from their defaults when the drawer opens again. Escape collapses the nearest group or closes the drawer.",
       "doAndDont": {
         "do": [
           "Keep group labels short and expand the group containing the active route."
@@ -3262,9 +3262,9 @@
         "j3skiplink"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3sidebarnav/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3sidebarnav.md"
     },
     {
       "id": "j3skeleton",

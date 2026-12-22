@@ -2631,6 +2631,28 @@ Import from `@j3w1/ui`.
 | `default` | — |
 | `footer` | — |
 
+## J3SidebarNav
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `items` | `J3SidebarNavItem[]` | No | — |
+| `groups` | `J3SidebarNavGroup[]` | No | — |
+| `label` | `string` | No | `"Pages"` |
+| `modelValue` | `string \| number` | No | — |
+| `scrollKey` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `item` | `scope: { item: J3SidebarNavItem }` |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `value: string \| number` |
+| `select` | `item: J3SidebarNavItem` |
+
 ## J3Prose
 
 Import from `@j3w1/ui`.

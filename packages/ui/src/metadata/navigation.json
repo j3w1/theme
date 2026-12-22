@@ -116,6 +116,7 @@
   { "id": "j3breadcrumbs", "group": "Navigation > In the page", "route": "/components/j3breadcrumbs/" },
   { "id": "j3panel", "group": "Layout > Page", "route": "/components/j3panel/" },
   { "id": "j3card", "group": "Layout > Surface", "route": "/components/j3card/" },
+  { "id": "j3sidebarnav", "group": "Navigation > App shell", "route": "/components/j3sidebarnav/" },
   { "id": "j3prose", "group": "Text and content > Text", "route": "/components/j3prose/" },
   { "id": "j3pagination", "group": "Navigation > In the page", "route": "/components/j3pagination/" },
   { "id": "j3toolbar", "group": "Navigation > In the page", "route": "/components/j3toolbar/" },

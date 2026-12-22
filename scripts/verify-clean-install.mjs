@@ -87,6 +87,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3RelativeTime: 6 * 1024, // measured 4838 B
   J3SkipLink: 3 * 1024, // measured 2563 B in hosted clean-install-proof (PR CI 50730312294 on 1d0089c1; +10 % = 2819.3 B, next KiB)
   J3Breadcrumbs: 9 * 1024, // measured 7911 B in hosted clean-install-proof (PR CI 50730312294 on 1d0089c1; +10 % = 8702.1 B, next KiB; includes J3Icon chevron path data and shared external-link/route-link primitives)
+  J3SidebarNav: 16 * 1024, // measured 14781 B from a local single-import build (gzip 9; +10 % = 16260 B, next KiB; hosted figure in PR #491); lowered from 19 KiB when per-entry group memory moved to #452; J3Icon, v-j3-scroll, scroll memory and route-link included
   J3Prose: 28 * 1024, // measured 25850 B in hosted clean-install-proof (single import, gzip 9; 5bed366d baseline, job 156853932417; #207, +10 % = 28435 B, next KiB; composes J3Code -> J3Button, J3Icon, J3CopyButton, J3ScrollArea and J3Checkbox; +804 B A24.2 J3Checkbox in 485dc577, +100 B v5 shared primitives in 3e65cc32, +942 B a16.1 inline-copy support in d855ca14)
   J3Splitter: 3 * 1024, // measured 2471 B after v5's tree-shaking (+10 % = 2718 B, next KiB)
   J3Page: 16 * 1024, // measured 14554 B (+10 % = 16010 B, next KiB; includes J3ScrollArea for height and J3PageHeader's J3Badge -> J3Button + J3Icon)
@@ -633,6 +634,10 @@ export default defineConfig({
       <J3Breadcrumbs :items="[{ label: 'Library', href: '#library' }, { label: 'Gallery', href: '#gallery' }, 'Workboard']" @select="(item) => item">
         <template #item="{ item }">{{ typeof item === "string" ? item : item.label }}</template>
       </J3Breadcrumbs>
+      <J3SidebarNav label="Workspace" model-value="queue" scroll-key="consumer/sidebar" :groups="[{ id: 'work', label: 'Work', icon: 'folder', count: 2, items: [{ caption: 'Today' }, { label: 'Queue', value: 'queue', href: '#queue' }, { label: 'Billing', disabled: true }] }]" @update:model-value="(value: string | number) => value" @select="(item: unknown) => item">
+        <template #item="{ item }">{{ typeof item === "string" ? item : item.label }}</template>
+      </J3SidebarNav>
+      <J3SidebarNav label="Project" :items="['Labels', { label: 'Orders', value: 2 }]" :model-value="2" />
       <J3Prose :markdown="'## Notes\\n\\nRead [the guide](#guide) before you **print**.'" as="section" />
       <J3Prose compact selectable="all"><p>Review the latest draft.</p></J3Prose>
       <J3Splitter :model-value="40" :min="20" :max="80" label="Resize the order list" stack @update:model-value="(value: number) => value"><template #first>Orders</template><template #second>Order 14</template></J3Splitter>
@@ -821,6 +826,7 @@ import type { J3TextKind, J3TextProps, J3TextTone } from "@j3w1/ui";
 import type { J3RelativeTimeProps } from "@j3w1/ui";
 import type { J3SkipLinkProps } from "@j3w1/ui";
 import type { J3BreadcrumbItem, J3Breadcrumbs, J3BreadcrumbsProps, J3BreadcrumbsSlots } from "@j3w1/ui";
+import type { J3SidebarNavGroup, J3SidebarNavItem, J3SidebarNavProps } from "@j3w1/ui";
 import type { J3ProseElement, J3ProseProps } from "@j3w1/ui";
 import type { J3SplitterProps } from "@j3w1/ui";
 import type { J3PageProps } from "@j3w1/ui";
@@ -1107,6 +1113,17 @@ export function renderBreadcrumbsItemSlot(breadcrumbs: InstanceType<typeof J3Bre
   const misspelled = breadcrumbs.$slots.item?.({ itme: breadcrumbItems[0] });
   return [valid, misspelled];
 }
+interface ConsumerRouteLocationPath { path: string; query?: Record<string, string | null | undefined>; hash?: string; replace?: boolean; }
+interface ConsumerRouteLocationNamed { name?: string | symbol; params?: Record<string, string | number>; path?: undefined; query?: Record<string, string | null | undefined>; hash?: string; }
+type ConsumerRouteLocationRaw = string | ConsumerRouteLocationPath | ConsumerRouteLocationNamed;
+const consumerRouteLoc: ConsumerRouteLocationRaw = { name: "audit", params: { id: 1 } };
+export const sidebarItems: J3SidebarNavItem[] = ["Overview", { label: "Releases", value: 3, href: "/releases", icon: "folder", count: 3 }, { label: "Audit", to: consumerRouteLoc }, { label: "Billing", disabled: true }];
+export const sidebarGroups: J3SidebarNavGroup[] = [{ id: "work", label: "Work", open: true, items: [{ caption: "Today" }, ...sidebarItems, { id: "more", label: "More", items: ["Archive"] }] }];
+export const sidebarProps: J3SidebarNavProps = { label: "Workspace", groups: sidebarGroups, modelValue: 3, scrollKey: "app/sidebar" };
+// @ts-expect-error A J3SidebarNav group needs its stable id.
+export const unkeyedGroup: J3SidebarNavGroup = { label: "Work", items: [] };
+// @ts-expect-error J3SidebarNav scrollKey is a string.
+export const numericKey: J3SidebarNavProps = { scrollKey: 1 };
 export const proseElement: J3ProseElement = "aside";
 export const proseProps: J3ProseProps = { markdown: "# Notes", compact: true, copyable: true, as: proseElement, selectable: "all" };
 // @ts-expect-error J3Prose renders only article, section, div, aside or main.

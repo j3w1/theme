@@ -25,6 +25,7 @@ import { J3SplitButton } from "../../src/index";
 // C2 components: one import statement each (C2 coordinator).
 import { J3RelativeTime, J3Text } from "../../src/index";
 import { J3Breadcrumbs, J3SkipLink } from "../../src/index";
+import { J3SidebarNav } from "../../src/index";
 import { J3Splitter } from "../../src/index";
 import { J3Page, J3PageHeader } from "../../src/index";
 import { J3CommandPalette } from "../../src/index";
@@ -159,6 +160,12 @@ createApp(() => [
     { label: "Theme", href: "#focus-crumb-theme" },
     { label: "J3TimePicker" },
   ] })),
+  // One of each part, so every table selector names one tab stop: a flat list of one item, then one group of one item.
+  // Its title is the last part checked, since the check's press closes the group.
+  box("J3SidebarNav", [
+    h(J3SidebarNav, { label: "Views", items: ["Overview"] }),
+    h(J3SidebarNav, { label: "Pages", groups: [{ id: "docs", label: "Docs", items: [{ label: "Tokens", href: "#tokens" }] }] }),
+  ]),
   box("J3Splitter", h(J3Splitter, { modelValue: 40 }, { first: () => "Orders", second: () => "Order 14" })),
   // A page with a height and enough content that its scroll area scrolls, so the viewport is its one tab stop.
   box("J3Page", h(J3Page, { title: "Batch review", height: 120, role: "region", "aria-label": "Batch review" }, () => lines)),
