@@ -1,7 +1,7 @@
 {
   "component": "j3menu",
-  "note": "Machine-readable real status for the 60 J3Menu parity matrix captures (36 at default 3 scales, 60 at full 5 scales) reported directly by scripts/tooling/parity.mjs as 'not comparable' via kind 'not-comparable': 40 permanent hover/disabled 412-touch captures (A133) and 20 temporary example 412-touch captures (A145, follow-up #517, BLOCKS Job F). None of these captures are counted as passing. The 20 desktop example/w412 captures are compared directly via v138Open + A141 margin 0.",
-  "totalNonMatrixComparable": 60,
+  "note": "Only the static hover and disabled specimens are excluded on 412 touch (A133). This covers 24 captures at three scales and 40 at five scales. No exclusion counts as a pass. The live example is compared on both desktop and touch via v138Open.",
+  "totalNonMatrixComparable": 40,
   "countedAsPassing": 0,
   "groups": [
     {
@@ -19,22 +19,6 @@
         "touch": [true]
       },
       "reason": "not comparable: kit phone sheet vs v1.38 static specimen (A133)"
-    },
-    {
-      "id": "a145-example-touch-sheet-followup",
-      "status": "not comparable",
-      "ruling": "A145 / A133 / A141",
-      "removalTrigger": 517,
-      "countedAsPassing": false,
-      "count": 20,
-      "scope": {
-        "states": ["example"],
-        "widths": [412],
-        "dprs": [1, 1.25, 1.5, 2],
-        "scales": [0.8, 1, 1.15, 1.3, 2],
-        "touch": [true]
-      },
-      "reason": "not comparable: kit sheet lacks v1.38's phone filter field and width (A145), follow-up #517"
     }
   ]
 }

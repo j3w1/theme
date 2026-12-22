@@ -42,5 +42,13 @@ export default {
   },
   parts: { root: ":scope", ink: ".j3-link-ink" },
   states,
-  allow: [],
+  allow: [{
+    id: "a213-prose-hover-wrapped",
+    kind: "named",
+    ruling: "Analyst A213: not compared yet; needs the tool's first-line hover point",
+    cause: "At 412 px and text scale 2 the paragraph link wraps, and the centre of its whole box misses the text, so the pointer never reaches v1.38's link.",
+    removalTrigger: 593,
+    scope: { states: ["prose-hover"], widths: [412], scales: [2] },
+    count: 8,
+  }],
 };

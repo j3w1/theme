@@ -47,6 +47,8 @@ export interface J3MenuProps {
   variant?: J3ButtonVariant;
   /** Optional J3Icon name on the default J3Button trigger. */
   icon?: string;
+  /** Shows the filter field above the list; coarse-pointer sheets also show it automatically when items.length >= 5. */
+  searchable?: boolean;
   selectable?: J3Selectable;
 }
 
@@ -77,6 +79,7 @@ export const menuDefaults = {
   disabled: false,
   variant: "secondary" as J3ButtonVariant,
   icon: undefined,
+  searchable: false,
   selectable: undefined,
 } as const satisfies Partial<J3MenuProps>;
 
@@ -88,6 +91,7 @@ export const menuMetadata = {
     disabled: { required: false, type: "boolean", default: menuDefaults.disabled },
     variant: { required: false, type: '"primary" | "secondary" | "tertiary" | "danger"', default: menuDefaults.variant },
     icon: { required: false, type: "string" },
+    searchable: { required: false, type: "boolean", default: menuDefaults.searchable },
     selectable: { required: false, type: 'boolean | "all"' },
   },
   slots: {
