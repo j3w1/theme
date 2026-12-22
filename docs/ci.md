@@ -319,6 +319,11 @@ description is refused otherwise:
   box, A141) only when both sides satisfy the paint-containment check (computed `box-shadow: none`, `outline-style: none`,
   no `::before`/`::after`, no unclipped scroll overflow, and no painting descendant outside the panel's border box); if
   either side fails, both sides fall back to `MARGIN = 4`.
+  A live phone sheet (touch, bottom edge on the viewport's) is always cropped at exactly its border box (A168): the page
+  behind its scrim is page context. Both sides must pass the same containment check and have identical edges, or the
+  capture fails. Each side's computed `::backdrop` values are compared as part `::backdrop` and listed per capture in
+  `summary.md`. `values.json` records where the sheet draws text, icons and lines (`pixels.sheetLayout`), which
+  `region-mask-attribution.mjs` uses to count changed pixels per element.
 
 Every committed allow entry in `packages/ui/tests/parity/*.mjs` carries A61.1 machine data: a unique kebab-case `id`,
 an Analyst A-number in `ruling`, a `removalTrigger` (positive integer GitHub issue number or `"permanent"`), a plain-word
