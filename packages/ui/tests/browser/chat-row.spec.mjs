@@ -275,3 +275,39 @@ test("Overflowing J3Composer keeps one editing tab stop", verification({
   await page.keyboard.press("Tab");
   await expect(root.locator("#cmp-overflow .j3-composer-attach")).toBeFocused();
 });
+
+test("Holding Enter on J3Composer's send button sends once and never records", verification({
+  component: "j3composer", category: "keyboard",
+  states: ["typing", "empty"], variants: ["held-enter"],
+  note: "Real key repeat in Chromium: Send becomes Record under the held key.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  await root.locator("#cmp-live textarea").fill("Held");
+  await root.locator("#cmp-live .j3-composer-send").focus();
+  await page.keyboard.down("Enter");
+  await expect(root.locator("#cmp-live .j3-composer-send")).toHaveAccessibleName("Record voice message");
+  await page.keyboard.down("Enter");
+  await page.keyboard.down("Enter");
+  await page.keyboard.up("Enter");
+  await expect(root.locator("#c402-counters")).toHaveAttribute("data-sent", "Held");
+  await expect(root.locator("#c402-counters")).toHaveAttribute("data-records", "0");
+  await page.keyboard.press("Enter");
+  await expect(root.locator("#c402-counters")).toHaveAttribute("data-records", "1");
+});
+
+test("A locked J3Composer disables a slotted submit button for its form", verification({
+  component: "j3composer", category: "keyboard",
+  states: ["readonly", "unlocked"], variants: ["actions-slot", "form"],
+  note: "Implicit submission from a sibling input in Chromium, and the actions fieldset adds no box.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const submit = root.locator("#cmp-form-submit"), counters = root.locator("#c402-counters");
+  await expect(submit).toBeDisabled();
+  await expect(root.locator("#cmp-form .j3-composer-actions")).toHaveCSS("display", "contents");
+  await root.locator("#cmp-form-input").press("Enter");
+  await expect(counters).toHaveAttribute("data-submits", "0");
+  await root.locator("#cmp-form-unlock").click();
+  await expect(submit).toBeEnabled();
+  await root.locator("#cmp-form-input").press("Enter");
+  await expect(counters).toHaveAttribute("data-submits", "1");
+});

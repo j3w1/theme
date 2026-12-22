@@ -14,6 +14,8 @@ createApp({
     const sent = ref<string[]>([]);
     const records = ref(0);
     const attaches = ref(0);
+    const submits = ref(0);
+    const locked = ref(true);
     const longDraft = ref(
       Array.from({ length: 18 }, (_, i) => `Line ${i + 1}: carton check and dispatch note for batch 14.`).join("\n"),
     );
@@ -27,6 +29,7 @@ createApp({
           "data-sent": sent.value.join("|"),
           "data-records": records.value,
           "data-attaches": attaches.value,
+          "data-submits": submits.value,
         }),
         h("div", { style: "max-width: 480px; display: grid; gap: 4px" }, [
           h(J3ChatRow, {
@@ -187,6 +190,13 @@ createApp({
             label: "Long reply",
             "onUpdate:modelValue": (next: string) => { longDraft.value = next; },
           }),
+          h("form", { id: "cmp-form", onSubmit: (event: Event) => { event.preventDefault(); submits.value += 1; } }, [
+            h("input", { id: "cmp-form-input", "aria-label": "Subject" }),
+            h(J3Composer, { modelValue: "", readonly: locked.value }, {
+              actions: () => h("button", { id: "cmp-form-submit", type: "submit" }, "File"),
+            }),
+            h("button", { id: "cmp-form-unlock", type: "button", onClick: () => { locked.value = false; } }, "Unlock"),
+          ]),
         ]),
       ]);
   },

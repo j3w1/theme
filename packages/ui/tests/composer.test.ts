@@ -375,13 +375,14 @@ describe("Composer drafts and locks", () => {
     wrapper.unmount();
   });
 
-  it.each(["disabled", "readonly", "loading"])("disables a slotted submit button when %s", async flag => {
+  // happy-dom matches :disabled on the element's own attribute only; chat-row.spec.mjs proves the button itself.
+  it.each(["disabled", "readonly", "loading"])("disables the slotted actions' fieldset when %s", async flag => {
     const wrapper = mount(J3Composer, { props: { [flag]: true }, slots: { actions: () => h("button", { id: "extra", type: "submit" }) } });
-    const button = wrapper.get("#extra").element;
-    expect(button.matches(":disabled")).toBe(true);
+    const fieldset = wrapper.get("#extra").element.closest("fieldset")!;
+    expect(fieldset.hasAttribute("disabled")).toBe(true);
     await wrapper.setProps({ [flag]: false });
-    expect(button.matches(":disabled")).toBe(false);
-    expect(button.closest("fieldset")?.getAttribute("role")).toBe("presentation");
+    expect(fieldset.hasAttribute("disabled")).toBe(false);
+    expect(fieldset.getAttribute("role")).toBe("presentation");
     wrapper.unmount();
   });
 });
