@@ -268,21 +268,32 @@ test("the v1.38 trigger opens by tap, by click, or by a touch pointerdown and a 
 
 test("a touch-opened state's fixed card follows the holder by a resize before the root is read again; others get none", async () => {
   const { placeKitRoot } = await import("../scripts/tooling/parity.mjs");
-  // The card is fixed: it is where the holder was at the last resize, 5 px right of and 7 px below it.
+  // The card is fixed: a resize puts it 5 px right of and 7 px below the holder. As under KIT_MOTION_CSS, both move by
+  // a transition, so they are still drawn at the old place until it is finished.
   const place = follow => {
     const holder = { dataset: { x: "0", y: "0" }, style: {} };
-    let card = { x: 5, y: 7 };
+    let drawnHolder = { x: 0, y: 0 };
+    let target = { x: 5, y: 7 };
+    let card = target;
     let resizes = 0;
     const before = Object.fromEntries(["document", "window"].map(name => [name, Object.getOwnPropertyDescriptor(globalThis, name)]));
     globalThis.document = {
       querySelector: () => ({ getBoundingClientRect: () => card }),
       getElementById: id => id === "parity-at" ? holder : null,
+      getAnimations: () => [
+        { effect: { getComputedTiming: () => ({ endTime: 0.01 }) }, finish: () => {
+          drawnHolder = { x: Number(holder.dataset.x), y: Number(holder.dataset.y) };
+          card = target;
+        } },
+        // A spinner never ends, and finishing it throws.
+        { effect: { getComputedTiming: () => ({ endTime: Infinity }) }, finish: () => { throw new Error("InvalidStateError"); } },
+      ],
     };
     globalThis.window = {
       dispatchEvent: event => {
         assert.equal(event.type, "resize");
         resizes++;
-        card = { x: Number(holder.dataset.x) + 5, y: Number(holder.dataset.y) + 7 };
+        target = { x: drawnHolder.x + 5, y: drawnHolder.y + 7 };
       },
     };
     try {

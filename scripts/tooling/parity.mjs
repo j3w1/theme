@@ -595,10 +595,21 @@ export async function mountFixtureInPage(page, { component, state, copy, at, scr
 /**
  * In the page: moves the kit holder until the kit root sits at the v1.38 root's point, and returns where it landed.
  * An open anchored card is position: fixed and stays behind when its holder moves; with follow, a resize makes it
- * place itself again before each reading of the root.
+ * place itself again before each reading of the root. KIT_MOTION_CSS moves holder and card by a 0.01 ms transition, so
+ * both are read at the old place until it is finished.
  */
 export function placeKitRoot({ selector, at, scroller, contentSize, follow = false }) {
-  const reposition = () => { if (follow) window.dispatchEvent(new Event("resize")); };
+  const finish = () => {
+    for (const animation of document.getAnimations()) {
+      if (Number.isFinite(animation.effect?.getComputedTiming().endTime ?? Infinity)) animation.finish();
+    }
+  };
+  const reposition = () => {
+    if (!follow) return;
+    finish();
+    window.dispatchEvent(new Event("resize"));
+    finish();
+  };
   const root = document.querySelector(selector);
   const holder = document.getElementById("parity-at");
   if (!root || !holder) throw new Error(`Kit ${selector} is missing`);
