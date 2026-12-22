@@ -231,6 +231,28 @@ test("J3Switch busy under the system reduced-motion setting: the ring stands sti
   }
 });
 
+test("J3Switch toggled under the system reduced-motion setting: the thumb and track change at once, with the default provider and with none", verification({
+  component: "j3switch", category: "motion",
+  states: ["off", "on"], variants: ["reduced-motion", "no-provider"],
+  note: "Chromium with Playwright's emulated prefers-reduced-motion (review a10.1): the longest computed transition of the row, track and thumb is at most 0.01 ms under reduce, and a click puts the thumb at its end on the next frame, inside the default J3Provider and with no provider; the same standalone switch tweens for 140 ms without the setting. No manual screen reader claim.",
+}), async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const root = await fixture(page);
+  const longest = toggle => toggle.evaluate(el => Math.max(...[el, ...el.querySelectorAll(".j3-switch-track, .j3-switch-thumb")]
+    .flatMap(part => getComputedStyle(part).transitionDuration.split(",").map(value => Number.parseFloat(value) * 1000))));
+  const bare = page.locator("#bare-switches [data-id='bare-off']");
+  expect(await longest(bare)).toBe(140);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const toggle of [at(root, "off"), bare]) {
+    expect(await longest(toggle)).toBeLessThanOrEqual(0.01);
+    expect(await toggle.evaluate(async el => {
+      el.click();
+      for (let frame = 0; frame < 2; frame += 1) await new Promise(resolve => requestAnimationFrame(resolve));
+      return { checked: el.getAttribute("aria-checked"), translate: getComputedStyle(el.querySelector(".j3-switch-thumb")).translate };
+    })).toEqual({ checked: "true", translate: "14px" });
+  }
+});
+
 test("J3Switch under forced colours: on and off differ in the thumb's place and in system colours, busy and disabled stay visible", verification({
   component: "j3switch", category: "appearance",
   states: ["on", "off", "disabled", "busy"], variants: ["forced-colors"],
