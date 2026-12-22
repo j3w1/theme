@@ -324,7 +324,11 @@ description is refused otherwise:
   A live phone sheet (touch, bottom edge on the viewport's) is always cropped at exactly its border box (A168): the page
   behind its scrim is page context. Both sides must pass the same containment check and have identical edges, or the
   capture fails. Each side's computed `::backdrop` values are compared as part `::backdrop` and listed per capture in
-  `summary.md`. `values.json` records where the sheet draws text, icons and lines (`pixels.sheetLayout`), which
+  `summary.md`. The sheet's top edge may be fractional (A210) when it is the same on both sides to the last decimal and
+  the bottom is on the screen's edge. The crop then starts at the device pixel row the edge is drawn on (820.1875 is
+  820 at DPR 1, 807.59375 is 808 at DPR 1 and 1616 at DPR 2), or at the first row wholly inside the sheet when the
+  edge falls between two rows. On both sides that first row must be the sheet's top border and the row above must not,
+  or the capture fails. `values.json` records where the sheet draws text, icons and lines (`pixels.sheetLayout`), which
   `region-mask-attribution.mjs` uses to count changed pixels per element.
 
 A state may exist for one pointer type only: `pointer: { only: "touch" | "fine", ruling: "A191" }` (A191). The loader
@@ -336,6 +340,9 @@ comparable, and are listed by name with their own count: the result line reads `
 state compares nothing fails, unless the caller selected only the other pointer type. An allow entry or a pinned
 profile that can only match profiles its states do not apply to fails as stale, whatever profiles ran; an entry that
 also covers applicable ones stays valid.
+J3HoverCard needs both kinds. Its `focus` state is fine only: on a phone, focus opens the sheet, and the crop would
+show the trigger behind the dimmed page. Its `tap` state, the phone sheet itself, is touch only. The anchored desktop
+card gets its own fine-only state, opened with `v138Open.pointer: "touch"`.
 
 Every committed allow entry in `packages/ui/tests/parity/*.mjs` carries A61.1 machine data: a unique kebab-case `id`,
 an Analyst A-number in `ruling`, a `removalTrigger` (positive integer GitHub issue number or `"permanent"`), a plain-word

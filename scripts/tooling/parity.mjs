@@ -15,7 +15,7 @@ import { PNG } from "pngjs";
 import { svgBoxes, svgCaptures } from "./parity-svg-aa.mjs";
 import { assertVisualBrowser, assertVisualEnvironment, pixelDifference, visualClock, visualOptions, visualSystem } from "../ci/visual.mjs";
 import {
-  captureFacts, checkOutput, chooseCropMargin, collectZeroMarginPaintSnapshot, compareBackdrops, compareValues, cropBox, CropOverflow, declaredProps, driveOf, evaluateSheetPaint, evaluateZeroMarginPaint, holderWidth, isWholeDevicePixelOrigin, judge, KIT_MOTION_CSS, kitProps,
+  captureFacts, checkOutput, chooseCropMargin, collectZeroMarginPaintSnapshot, compareBackdrops, compareValues, cropBox, CropOverflow, cropSheetRows, declaredProps, driveOf, evaluateSheetPaint, evaluateZeroMarginPaint, hasWholeTop, holderWidth, isWholeDevicePixelOrigin, judge, KIT_MOTION_CSS, kitProps,
   loadComponent, loadPreviousSummary, MARGIN, matrixName, MEASURED_STYLE_PROPERTIES, NOT_COMPARABLE_OVERFLOW, parityBrowserArgs, parseArgs, planCapture, profileName, profiles, readReference,
   rectDeltas, Refusal, runnerClassOf, scrollerContentSize, splitInputs, fixtureInputs, REFERENCE_SHA256, repoRoot, summarizeNotApplicable, summarizeRasterOnly,
   summarizeShiftCompares, summaryMarkdown, targetOf, viewportOf, wholePixelShift,
@@ -260,6 +260,19 @@ function crop(rect, viewport, side, margin = MARGIN, referenceSheet = null) {
 const inspectZeroMarginPaint = (page, selector) => page.evaluate(collectZeroMarginPaintSnapshot, selector);
 
 const shot = (page, clip) => page.screenshot({ clip, animations: "disabled", caret: "hide", scale: "device" });
+
+/**
+ * A live sheet's crop. With a fractional top (A210) the screenshot starts at the screen's top and the rows above the
+ * sheet are cut off, because Playwright rounds a clip's height down to a whole CSS pixel and would lose the last rows.
+ */
+export async function shotSheet(page, selector, clip, viewport, dpr) {
+  if (hasWholeTop(clip)) return shot(page, clip);
+  const border = await page.$eval(selector, sheet => {
+    const { borderTopWidth: width, borderTopStyle: style, borderTopColor: color, backgroundColor: fill } = getComputedStyle(sheet);
+    return { width, style, color, fill };
+  });
+  return cropSheetRows(await shot(page, { ...clip, y: 0, height: viewport.height }), { top: clip.y, dpr, border });
+}
 
 /** Changed pixels and a diff image: changed pixels magenta over the dimmed v1.38 crop; size differences count. */
 function diffImages(v138Png, kitPng) {
@@ -534,7 +547,7 @@ async function captureV138(browser, { origin, reference, fonts, component, state
     let sheet = null;
     if (referenceSheet) {
       sheet = requireSheetPaint(zeroMarginSnap, result.rect, "v1.38");
-      png0 = await shot(page, crop(result.rect, result.viewport, "v138", 0, referenceSheet));
+      png0 = await shotSheet(page, v138Selector, crop(result.rect, result.viewport, "v138", 0, referenceSheet), result.viewport, profile.dpr);
       sheet.layout = await page.$eval(v138Selector, sheetLayout);
     } else if (openedViaTrigger) {
       // a2.4: verify the post-input measured origin sits on the whole-device-pixel grid (not just pre-drive placement.whole).
@@ -718,7 +731,8 @@ async function captureKit(browser, {
       if (v138Overflow4) throw new CropOverflow("v138", v138Overflow4);
       throw new Error(`The crop ${JSON.stringify(v138OutOfBounds4?.clip)} leaves the ${v138Viewport?.width} x ${v138Viewport?.height} viewport`);
     }
-    const png = await shot(page, crop(result.rect, result.viewport, "kit", cropMargin, referenceSheet));
+    const clip = crop(result.rect, result.viewport, "kit", cropMargin, referenceSheet);
+    const png = sheet ? await shotSheet(page, state.kit, clip, result.viewport, profile.dpr) : await shot(page, clip);
     if (sheet) sheet.layout = await page.$eval(state.kit, sheetLayout);
     requestsClean("Kit");
     return { ...result, prose: await markdownLayout(page, component, state, "kit"), png, cropMargin, ...(sheet ? { sheet } : {}), ...(zeroMargin ? { zeroMargin } : {}), root, holder: { ...holder, given: width }, blocked, fonts: [...served].sort() };

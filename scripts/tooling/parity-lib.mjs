@@ -1995,6 +1995,7 @@ export function evaluateZeroMarginPaint(snapshot, { expectedRect, placementWhole
  * A168: A141's paint containment for a live phone sheet. The sheet dims the page by design and may sit at a fractional
  * x (min(100%, 30.875rem) centred), so only those three A141 conditions are replaced: the sheet's own ::backdrop is
  * compared by value (compareBackdrops), and cropBox requires both sheets' edges to be identical. Everything else holds.
+ * A210: the top edge may be fractional too; cropSheetRows then proves the first cropped row.
  */
 export function evaluateSheetPaint(snapshot, { expectedRect } = {}) {
   if (snapshot?.nestedBackdropsClear !== true) {
@@ -2006,17 +2007,66 @@ export function evaluateSheetPaint(snapshot, { expectedRect } = {}) {
         [rect.bottom, expectedRect.y + expectedRect.height]].some(([a, b]) => Math.abs(a - b) > SCREENSHOT_INT_EPS)) {
     return { eligible: false, reasons: ["sheet border rect is invalid or drifted between measure and paint inspection"] };
   }
-  // The horizontal edges are proved above; round them outwards for A141's whole-pixel test of the same rect.
-  const whole = { ...rect, left: Math.floor(rect.left), right: Math.ceil(rect.right) };
+  // These edges are proved above; round them outwards for A141's whole-pixel test of the same rect.
+  const whole = { ...rect, left: Math.floor(rect.left), top: Math.floor(rect.top), right: Math.ceil(rect.right) };
   const result = evaluateZeroMarginPaint({ ...snapshot, backdropClear: true, rect: whole }, {
     expectedRect: { x: whole.left, y: whole.top, width: whole.right - whole.left, height: whole.bottom - whole.top },
     placementWhole: true,
   });
   const outside = (snapshot.descendants ?? []).filter(d => d?.paints && finiteRect(d.paintedRect) &&
-    (d.paintedRect.left < rect.left - ZERO_MARGIN_EPS || d.paintedRect.right > rect.right + ZERO_MARGIN_EPS))
+    (d.paintedRect.left < rect.left - ZERO_MARGIN_EPS || d.paintedRect.right > rect.right + ZERO_MARGIN_EPS ||
+      d.paintedRect.top < rect.top - ZERO_MARGIN_EPS))
     .map(d => `${d.label} paints outside the sheet's border box`);
   const reasons = [...result.reasons, ...outside];
   return { eligible: reasons.length === 0, reasons };
+}
+
+/** Whether a sheet's top edge is on a whole CSS pixel, as A168's crop takes it. */
+export const hasWholeTop = rect => isExactInteger(rect.y);
+
+/**
+ * The device row a sheet with a fractional top is cropped from (A210). Chromium draws the edge at the top rounded to a
+ * whole CSS pixel, then scaled: 807.59375 is 808 at DPR 1 and 1616 at DPR 2. Where that is between two device rows
+ * (only at DPR 1.25 and 1.5) it is the first row wholly inside the sheet, so the page behind is never mixed in.
+ */
+export const sheetTopRow = (top, dpr) => Math.ceil(Math.round(top) * dpr);
+
+const opaqueRgb = color => /^rgb\((\d+), (\d+), (\d+)\)$/.exec(color ?? "")?.slice(1).map(Number) ?? null;
+
+/**
+ * A210: a sheet with a fractional top, cut from a screenshot that starts at the screen's top. The first row must be the
+ * sheet's top border and the row above must not, so the crop can neither take in the page behind nor lose the border.
+ * Where the border covers only part of the first row, that row must be exactly its mix with the sheet's fill. The
+ * corners are not read: side borders and a fractional x are drawn there.
+ */
+export function cropSheetRows(bytes, { top, dpr, border }) {
+  const color = opaqueRgb(border?.color);
+  const width = parseFloat(border?.width);
+  if (!color || border.style !== "solid" || !(width > 0)) {
+    throw new Error("Live sheet has no solid opaque top border to check its first cropped row against");
+  }
+  const png = decodePng(bytes);
+  const start = sheetTopRow(top, dpr);
+  const covered = Math.min(1, Math.round(top) * dpr + Math.max(1, width * dpr) - start);
+  const fill = opaqueRgb(border.fill);
+  if (covered < 1 && !fill) throw new Error("Live sheet's top border is mixed with a fill that is not opaque");
+  const mixed = covered < 1 ? color.map((value, channel) => value * covered + fill[channel] * (1 - covered)) : color;
+  const corner = Math.ceil(dpr) + 1;
+  const rowIs = (y, expected) => {
+    for (let x = corner; x < png.width - corner; x++) {
+      const at = (y * png.width + x) * 4;
+      // The browser writes whole shades, so a mix is one of its two neighbours; a plain border is exact.
+      if (expected.some((value, channel) => ![Math.floor(value), Math.ceil(value)].includes(png.data[at + channel]))) return false;
+    }
+    return png.width > 2 * corner;
+  };
+  if (start >= png.height || !rowIs(start, mixed)) throw new Error(`Live sheet's first cropped row (device pixel ${start}) is not its top border`);
+  if (start > 0 && (rowIs(start - 1, color) || rowIs(start - 1, mixed))) {
+    throw new Error(`Live sheet's top border starts above its first cropped row (device pixel ${start})`);
+  }
+  const out = new PNG({ width: png.width, height: png.height - start });
+  png.data.copy(out.data, 0, start * png.width * 4);
+  return PNG.sync.write(out);
 }
 
 /** A168: the scrim behind both sheets, compared by computed value; a missing value is a difference. */
