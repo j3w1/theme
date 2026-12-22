@@ -18,7 +18,7 @@ import {
   captureFacts, checkOutput, chooseCropMargin, collectZeroMarginPaintSnapshot, compareValues, cropBox, CropOverflow, declaredProps, driveOf, evaluateZeroMarginPaint, holderWidth, isWholeDevicePixelOrigin, judge, KIT_MOTION_CSS, kitProps,
   loadComponent, loadPreviousSummary, MARGIN, matrixName, MEASURED_STYLE_PROPERTIES, NOT_COMPARABLE_OVERFLOW, notComparableFor, parityBrowserArgs, parseArgs, profileName, profiles, readReference,
   rectDeltas, Refusal, runnerClassOf, scrollerContentSize, splitInputs, fixtureInputs, REFERENCE_SHA256, repoRoot, summarizeRasterOnly,
-  summarizeShiftCompares, summaryMarkdown, targetOf, wholePixelShift,
+  summarizeShiftCompares, summaryMarkdown, targetOf, viewportOf, wholePixelShift,
 } from "./parity-lib.mjs";
 
 const sha = bytes => createHash("sha256").update(bytes).digest("hex");
@@ -296,12 +296,12 @@ function diffImages(v138Png, kitPng) {
   return { changed: count, maxChannelDelta, png: PNG.sync.write(out), v138Size: `${a.width}x${a.height}`, kitSize: `${b.width}x${b.height}` };
 }
 
-async function context(browser, profile, origin) {
+async function context(browser, profile, origin, state) {
   const { browserName, headless, ...options } = visualOptions;
   void browserName; void headless;
   const result = await browser.newContext({
     ...options, deviceScaleFactor: profile.dpr, baseURL: origin,
-    viewport: { width: profile.width, height: profile.touch ? 915 : 900 }, hasTouch: profile.touch, isMobile: profile.touch,
+    viewport: viewportOf(profile, state), hasTouch: profile.touch, isMobile: profile.touch,
   });
   return result;
 }
@@ -349,7 +349,7 @@ const markdownLayout = (page, component, state, side) =>
     ? page.$eval(state[side], proseLayout, side) : undefined;
 
 async function captureV138(browser, { origin, reference, fonts, component, state, profile }) {
-  const ctx = await context(browser, profile, origin);
+  const ctx = await context(browser, profile, origin, state);
   const blocked = [];
   const served = new Set();
   const requestsClean = watchRequests(ctx, blocked);
@@ -529,7 +529,7 @@ async function captureKit(browser, {
   origin, fonts, component, state, profile, at, scroller, copy, width, breakKitBorder, declared,
   openedViaTrigger = false, v138ZeroMargin = null, v138HasPng4 = true, v138Overflow4 = null, v138OutOfBounds4 = null, v138Viewport = null,
 }) {
-  const ctx = await context(browser, profile, origin);
+  const ctx = await context(browser, profile, origin, state);
   const blocked = [];
   const served = new Set();
   // The kit side's own 404s and failures count too (#193 a2.3).
@@ -681,6 +681,7 @@ async function run(argv) {
         const capture = {
           state: name, inventory: state.inventory, profile, differences: [], pixels: { changed: 0 },
           ...(state.scrollLayer === true ? { scrollLayer: true } : {}),
+          ...(!profile.touch && state.viewportHeight?.[profile.scale] ? { viewportHeight: state.viewportHeight[profile.scale] } : {}),
         };
         captures.push(capture);
         const declaredNotComparable = notComparableFor(component.allow, capture, component);

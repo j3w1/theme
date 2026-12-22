@@ -86,6 +86,7 @@
   { "id": "j3nodechip", "group": "Charts > Flows and pipelines", "route": "/components/j3nodechip/" },
   { "id": "j3fxrate", "group": "Finance > Markets", "route": "/components/j3fxrate/" },
   { "id": "j3fxconverter", "group": "Finance > Markets", "route": "/components/j3fxconverter/" },
+  { "id": "j3assetrow", "group": "Finance > Markets", "route": "/components/j3assetrow/" },
   { "id": "j3timerange", "group": "Finance > Markets", "route": "/components/j3timerange/" },
   { "id": "j3ledger", "group": "Finance > Ledger", "route": "/components/j3ledger/" },
   { "id": "j3reconcile", "group": "Finance > Ledger", "route": "/components/j3reconcile/" },

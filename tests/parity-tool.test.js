@@ -1154,6 +1154,33 @@ test("A48: fractional-DPR raster-only status enforces DPR, values/rects equality
   }
 });
 
+test("viewportHeight gives only the named state, scale and pointer captures a taller viewport on both sides (#256)", () => {
+  const { viewportOf } = parityLib;
+  const tall = { viewportHeight: { 2: 1400 } };
+  for (const p of profiles({ widths: [1440, 1280, 1024, 412], dprs: DPRS, scales: parityLib.TEXT_SCALES, touch: true })) {
+    const usual = { width: p.width, height: p.touch ? 915 : 900 };
+    assert.deepEqual(viewportOf(p, {}), usual, profileName(p));
+    assert.deepEqual(viewportOf(p, tall), !p.touch && p.scale === 2 ? { width: p.width, height: 1400 } : usual, profileName(p));
+  }
+  // One context() helper builds the viewport for v1.38 and the kit from the same profile and state.
+  const source = readFileSync(tool, "utf8");
+  assert.equal(source.match(/await context\(browser, profile, origin, state\)/g)?.length, 2);
+  assert.equal(source.match(/viewport: viewportOf\(profile, state\)/g)?.length, 1);
+
+  const ok = field();
+  ok.states.help.viewportHeight = { 1.15: 1000, 2: 1400 };
+  validateComponent(ok, "j3field");
+  for (const [bad, message] of [
+    [1400, /must be a non-empty/], [{}, /must be a non-empty/], [{ 3: 1400 }, /scale 3 must be one of/],
+    [{ 2: 900 }, /whole number above 900/], [{ 2: 1000.5 }, /whole number above 900/], [{ 2: "1400" }, /whole number above 900/],
+    [{ 2: 4001 }, /at most 4000/],
+  ]) {
+    const spec = field();
+    spec.states.help.viewportHeight = bad;
+    assert.throws(() => validateComponent(spec, "j3field"), message, JSON.stringify(bad));
+  }
+});
+
 // Issue #356: A55.1 scrollLayer flag and #267 a5.1/a5.2/a5.3 baseline tightening (A59(1) split to its own PR).
 test("A55.1: scrollLayer: true drops the 2,000 px cap while keeping the 1 % cap and all other A48 conditions (#356)", () => {
   const mk = ({ dpr = 1.5, changed = 3112, v138Size = "800x500", kitSize = "800x500", scrollLayer, maxChannelDelta = 180 } = {}) => ({

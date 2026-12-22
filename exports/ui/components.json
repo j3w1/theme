@@ -9112,6 +9112,123 @@
       "markdownUrl": "https://j3w1.github.io/theme/components/j3fxconverter.md"
     },
     {
+      "name": "J3AssetRow",
+      "props": {
+        "code": {
+          "required": false,
+          "type": "string",
+          "default": "USD"
+        },
+        "name": {
+          "required": false,
+          "type": "string",
+          "default": "US Dollar Reserve"
+        },
+        "subtitle": {
+          "required": false,
+          "type": "string"
+        },
+        "amount": {
+          "required": false,
+          "type": "number",
+          "default": 0
+        },
+        "currency": {
+          "required": false,
+          "type": "string",
+          "default": "USD"
+        },
+        "changePct": {
+          "required": false,
+          "type": "number"
+        },
+        "sparkline": {
+          "required": false,
+          "type": "readonly number[]"
+        },
+        "initials": {
+          "required": false,
+          "type": "string"
+        },
+        "interactive": {
+          "required": false,
+          "type": "boolean",
+          "default": true
+        },
+        "selected": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "loading": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {},
+      "events": {
+        "select": {
+          "payload": [
+            "payload: J3AssetRowSelectPayload"
+          ]
+        }
+      },
+      "methods": {},
+      "keyboard": "When interactive is true (default), the row is one native button tab stop: Enter or Space activates it and emits select with { code, name, amount }, drawing a 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only. When interactive is false or loading is true, the row adds no tab stop.",
+      "accessibility": "Displays one account or market instrument in a four-column aligned grid: a fixed-pixel 32 px J3CurrencyCoin (or, when initials is set, a circular initials badge that is 32 px at the default text size and grows with text scaling, as its column does), wrapping account name and subtitle/code, an optional 68 x 22 px inline mini sparkline (hidden in containers at or below 550 px and on coarse pointers so values never crowd), and a right-aligned tabular J3Money figure over an optional unsigned directional change pill built on J3Status. Interactive rows expose aria-pressed reflecting selected, fill with color.v5.hover when selected or hovered under hover pointers, color.v5.on-hover / color.v5.on-press when hovered or pressed while selected (D-062), and color.v5.select when pressed. Respects usePrivacyMode masking through J3Money; loading renders an avatar J3Skeleton with aria-busy; forced-colors mode highlights selected rows in Highlight/HighlightText. Selection follows the provider and defaults to on for content.",
+      "purpose": "Display one account or instrument with a circular coin or initials, mini sparkline and value over change.",
+      "usage": "Keep the sparkline and tabular value right-aligned so rows scan cleanly in a watchlist or account list.",
+      "onPhones": "The sparkline yields space to the account name and current amount.",
+      "doAndDont": {
+        "do": [],
+        "dont": []
+      },
+      "states": [
+        "Positive · interactive",
+        "Negative · selected",
+        "Initials fallback",
+        "Loading"
+      ],
+      "related": [
+        "j3fxrate",
+        "j3fxconverter",
+        "j3watchlist"
+      ],
+      "change": null,
+      "id": "j3assetrow",
+      "group": "Finance > Markets",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-bright",
+        "--color-v5-focus",
+        "--color-v5-heading",
+        "--color-v5-hover",
+        "--color-v5-on-hover",
+        "--color-v5-on-press",
+        "--color-v5-select",
+        "--color-v5-subtle",
+        "--color-v5-text",
+        "--v5-motion-motion-ease",
+        "--v5-motion-motion-fast",
+        "--v5-size-hair",
+        "--v5-size-space-12",
+        "--v5-size-space-2",
+        "--v5-size-space-4",
+        "--v5-size-space-8",
+        "--v5-type-font-caption",
+        "--v5-type-font-panel",
+        "--v5-type-font-ui",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3assetrow/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3assetrow.md"
+    },
+    {
       "name": "J3TimeRange",
       "props": {
         "modelValue": {

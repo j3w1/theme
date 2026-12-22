@@ -26,6 +26,11 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3AssetRow",
+      "id": "j3assetrow",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3Avatar",
       "id": "j3avatar",
       "import": "@j3w1/ui"
@@ -1569,6 +1574,15 @@
     "j3-app-bar-tabs",
     "j3-app-bar-version",
     "j3-app-bar-version-note",
+    "j3-asset-code",
+    "j3-asset-info",
+    "j3-asset-initials",
+    "j3-asset-name",
+    "j3-asset-row",
+    "j3-asset-row--interactive",
+    "j3-asset-row--selected",
+    "j3-asset-spark",
+    "j3-asset-val",
     "j3-avatar",
     "j3-avatar--presence",
     "j3-avatar-image",

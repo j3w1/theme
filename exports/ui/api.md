@@ -1977,6 +1977,29 @@ Import from `@j3w1/ui`.
 | `update:to` | `value: string` |
 | `retry` | — |
 
+## J3AssetRow
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `code` | `string` | No | `"USD"` |
+| `name` | `string` | No | `"US Dollar Reserve"` |
+| `subtitle` | `string` | No | — |
+| `amount` | `number` | No | `0` |
+| `currency` | `string` | No | `"USD"` |
+| `changePct` | `number` | No | — |
+| `sparkline` | `readonly number[]` | No | — |
+| `initials` | `string` | No | — |
+| `interactive` | `boolean` | No | `true` |
+| `selected` | `boolean` | No | `false` |
+| `loading` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `select` | `payload: J3AssetRowSelectPayload` |
+
 ## J3TimeRange
 
 Import from `@j3w1/ui`.
