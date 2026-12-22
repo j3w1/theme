@@ -69,8 +69,9 @@
     min-width: 0;
   }
 
-  /* A pressed control or page: v5 select fill, heading and bold. J3Button's own hover fill still wins over it. */
-  .j3-doc-viewer :is(.j3-doc-viewer-tools, .j3-doc-viewer-thumbs) > .j3-button[aria-pressed="true"] {
+  /* A pressed control or page: v5 select fill, heading and bold. The selector stays weaker than J3Button's hover rule,
+     so the hover fill still shows on it. */
+  :is(.j3-doc-viewer-tools, .j3-doc-viewer-thumbs) > .j3-button[aria-pressed="true"] {
     background-color: var(--color-v5-select);
     color: var(--color-v5-heading);
     font-weight: var(--font-weight-bold);
@@ -199,6 +200,9 @@
     color: var(--color-v5-text);
     box-sizing: border-box;
     transform-origin: center;
+    /* The sheet follows the pointer at once (v1.38). Without this, reduced motion's near-zero transition on every
+       element would draw it a frame late. */
+    transition-property: none;
   }
 
   .j3-doc-viewer-sheet-head {

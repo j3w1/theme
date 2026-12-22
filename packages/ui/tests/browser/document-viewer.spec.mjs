@@ -26,7 +26,7 @@ const centre = async (locator) => {
 };
 
 test("J3DocumentViewer draws v1.38's frame, bars, thumbnails and sheet on v5 roles, with real hover and pressed fills", verification({
-  component, category: "computed-style",
+  component, category: "appearance",
   states: ["ready", "hover", "pressed", "loading", "error", "empty"], variants: ["wide"],
   note: "Chromium computed styles at 1440 px: roles, 760 x 500 frame, 136 px rail, text sizes at a 16 px root, hover over resting and pressed buttons, and the state groups centred in a taller frame. Parity with v1.38 pixels is the hosted parity run's job.",
 }), async ({ page }) => {
@@ -134,7 +134,7 @@ test("J3DocumentViewer reads, zooms, searches, compares and fills the screen fro
 });
 
 test("J3DocumentViewer zooms around the pointer, pans with it and keeps its place over Back", verification({
-  component, category: "interaction",
+  component, category: "motion",
   states: ["zoomed", "panned", "restored", "linked"], variants: ["mouse"],
   note: "Chromium mouse: Ctrl+wheel keeps the point under the pointer, a plain wheel scrolls, a drag above 100 % moves the sheet 1:1 without selecting text, reload and Back restore page and zoom, and a link opens them. Real touch hardware is not tested.",
 }), async ({ page }) => {
@@ -145,21 +145,22 @@ test("J3DocumentViewer zooms around the pointer, pans with it and keeps its plac
   const view = viewer.locator(".j3-doc-viewer-view > .j3-scroll-area-viewport");
   const line = viewer.locator(".j3-doc-viewer-block > p").first();
   const before = await line.boundingBox();
-  const at = { x: before.x + 40, y: before.y + before.height / 2 };
+  // Near the middle, where the zoomed sheet's edges stay outside the frame and the pan is not held back.
+  const at = { x: before.x + before.width / 2 + 40, y: before.y + before.height / 2 };
   await page.mouse.move(at.x, at.y);
   await page.keyboard.down("Control");
   await page.mouse.wheel(0, -100);
   await page.keyboard.up("Control");
   await expect(zoom).toHaveText("125%");
   const after = await line.boundingBox();
-  expect(Math.abs(after.x + 40 * 1.25 - at.x)).toBeLessThanOrEqual(1);
+  expect(Math.abs(after.x + after.width / 2 + 40 * 1.25 - at.x)).toBeLessThanOrEqual(1);
   expect(Math.abs(after.y + after.height / 2 - at.y)).toBeLessThanOrEqual(1);
 
   const from = await transform(viewer);
   await page.mouse.down();
-  await page.mouse.move(at.x - 20, at.y - 15, { steps: 4 });
+  await page.mouse.move(at.x - 10, at.y - 15, { steps: 4 });
   const during = await transform(viewer);
-  expect([during.x - from.x, during.y - from.y]).toEqual([-20, -15]);
+  expect([during.x - from.x, during.y - from.y]).toEqual([-10, -15]);
   await page.waitForTimeout(80);
   await page.mouse.up();
   expect(await transform(viewer)).toEqual(during);
