@@ -958,7 +958,7 @@ it("uses only approved v5 tokens and D-061 rem products with zero literal colour
   expect(block).not.toMatch(/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i);
 });
 
-it("fails A84.1 parity self-check when package version loses prerelease and builds permanent pixel + #319 stamp entries", async () => {
+it("fails A84.1 parity self-check when package version loses prerelease and builds #319 pixel entries", async () => {
   const parityFile = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "parity/j3appbar.mjs");
   const mod = existsSync(parityFile)
     ? ((await import(/* @vite-ignore */ parityFile)) as {
@@ -982,21 +982,20 @@ it("fails A84.1 parity self-check when package version loses prerelease and buil
   const permanentPixels = entries.filter(
     (e) => typeof e.pixels === "object" && e.pixels !== null && e.removalTrigger === "permanent",
   );
-  expect(permanentPixels.map((e) => ({ id: e.id, state: e.state, count: e.count }))).toEqual([
-    { id: "a84-2-route-navigating-pixels", state: "route-navigating", count: 80 },
-    { id: "a84-2-a86-1-route-navigating-s0-8-pixels", state: "route-navigating", count: 20 },
-    { id: "a86-1-idle-s0-8-pixels", state: "idle", count: 20 },
-    { id: "a86-1-focus-s0-8-pixels", state: "focus", count: 20 },
-  ]);
+  expect(permanentPixels.map((e) => ({ id: e.id, state: e.state, count: e.count }))).toEqual([]);
 
   const widthEntries = entries.filter((e) => e.property === "width" && e.removalTrigger === 319);
   expect(widthEntries).toHaveLength(10);
   expect(widthEntries.every((e) => e.part === "end" || e.part === "version")).toBe(true);
 
-  const stampOnlyPixels319 = entries.filter(
+  const pixels319 = entries.filter(
     (e) => typeof e.pixels === "object" && e.pixels !== null && e.removalTrigger === 319,
   );
-  expect(stampOnlyPixels319.map((e) => ({ id: e.id, state: e.state, count: e.count }))).toEqual([
+  expect(pixels319.map((e) => ({ id: e.id, state: e.state, count: e.count }))).toEqual([
+    { id: "a84-2-route-navigating-pixels", state: "route-navigating", count: 80 },
+    { id: "a84-2-a86-1-route-navigating-s0-8-pixels", state: "route-navigating", count: 20 },
+    { id: "a86-1-idle-s0-8-pixels", state: "idle", count: 20 },
+    { id: "a86-1-focus-s0-8-pixels", state: "focus", count: 20 },
     { id: "a84-1-idle-stamp-pixels", state: "idle", count: 80 },
     { id: "a84-1-focus-stamp-pixels", state: "focus", count: 80 },
   ]);
@@ -1017,12 +1016,12 @@ const spec = snapshotPlainData(parityMod.default, "j3appbar");
 validateComponent(spec, "j3appbar", { strictAllowances: true });
 const normalized = spec.allow.map((entry) => normalizeEntry(spec, entry, "packages/ui/tests/parity/j3appbar.mjs"));
 const permanent = normalized.filter((e) => e.removalTrigger === "permanent");
-const named319 = normalized.filter((e) => e.kind === "named" && e.removalTrigger === 319);
+const named = normalized.filter((e) => e.kind === "named");
 const pixels319 = normalized.filter((e) => e.kind === "pixels" && e.removalTrigger === 319);
 process.stdout.write(JSON.stringify({
-  permanent: permanent.map((e) => ({ entryId: e.entryId, kind: e.kind, scope: e.scope, count: e.count })),
-  named319: named319.map((e) => ({ entryId: e.entryId, rulings: e.rulings, scope: e.scope, count: e.count, cause: e.cause })),
-  pixels319: pixels319.map((e) => ({ entryId: e.entryId, rulings: e.rulings, scope: e.scope, count: e.count })),
+  permanent: permanent.map((e) => e.entryId),
+  named: named.map((e) => e.entryId),
+  pixels319: pixels319.map((e) => ({ entryId: e.entryId, rulings: e.rulings, scope: e.scope, count: e.count, cause: e.cause })),
 }));
 `;
 
@@ -1031,50 +1030,33 @@ process.stdout.write(JSON.stringify({
     encoding: "utf8",
   });
   const result = JSON.parse(raw) as {
-    permanent: Array<{
-      entryId: string;
-      kind: string;
-      scope: { states: string[]; widths: number[]; dprs: number[]; scales: number[]; touch: boolean[] };
-      count: number;
-    }>;
-    named319: Array<{
+    permanent: string[];
+    named: string[];
+    pixels319: Array<{
       entryId: string;
       rulings: string[];
       scope: { states: string[]; widths: number[]; dprs: number[]; scales: number[]; touch: boolean[] };
       count: number;
       cause: string | null;
     }>;
-    pixels319: Array<{
-      entryId: string;
-      rulings: string[];
-      scope: { states: string[]; widths: number[]; dprs: number[]; scales: number[]; touch: boolean[] };
-      count: number;
-    }>;
   };
 
-  expect(result.named319.map((e) => ({ entryId: e.entryId, states: e.scope.states, scales: e.scope.scales, count: e.count }))).toEqual([
-    { entryId: "a84-1-route-navigating-stamp-pixels", states: ["route-navigating"], scales: [1, 1.15, 1.3, 2], count: 80 },
-    { entryId: "a84-1-route-navigating-s0-8-stamp-pixels", states: ["route-navigating"], scales: [0.8], count: 20 },
-    { entryId: "a84-1-idle-s0-8-stamp-pixels", states: ["idle"], scales: [0.8], count: 20 },
-    { entryId: "a84-1-focus-s0-8-stamp-pixels", states: ["focus"], scales: [0.8], count: 20 },
+  // A211: the images that hold a lasting difference and the stamp are temporary exact pins, with no named twins
+  expect(result.named).toEqual([]);
+  expect(result.permanent).toEqual([]);
+  const combined = result.pixels319.filter((e) => e.rulings.includes("A84.2") || e.rulings.includes("A86.1"));
+  expect(combined.map((e) => ({ entryId: e.entryId, states: e.scope.states, scales: e.scope.scales, count: e.count }))).toEqual([
+    { entryId: "a84-2-route-navigating-pixels", states: ["route-navigating"], scales: [1, 1.15, 1.3, 2], count: 80 },
+    { entryId: "a84-2-a86-1-route-navigating-s0-8-pixels", states: ["route-navigating"], scales: [0.8], count: 20 },
+    { entryId: "a86-1-idle-s0-8-pixels", states: ["idle"], scales: [0.8], count: 20 },
+    { entryId: "a86-1-focus-s0-8-pixels", states: ["focus"], scales: [0.8], count: 20 },
   ]);
-  for (const entry of result.named319) {
+  for (const entry of combined) {
     expect(entry.rulings).toContain("A84.1");
-    expect(entry.cause).toContain("#319");
-  }
-  // Every permanent pixel entry scope is matched 1-to-1 by a #319 named entry
-  for (const perm of result.permanent) {
-    const match = result.named319.find(
-      (n) =>
-        JSON.stringify(n.scope) === JSON.stringify(perm.scope) &&
-        n.count === perm.count,
-    );
-    expect(match).toBeDefined();
+    expect(entry.cause).toContain("cut again without it when the version becomes 5.0.0, then permanent");
   }
   // Total #319 crop-stamp coverage across idle (100), route-navigating (100), and focus (100) = 300 captures
-  const total319CropCount =
-    result.pixels319.reduce((sum, e) => sum + e.count, 0) +
-    result.named319.reduce((sum, e) => sum + e.count, 0);
+  const total319CropCount = result.pixels319.reduce((sum, e) => sum + e.count, 0);
   expect(total319CropCount).toBe(300);
 });
 
@@ -1095,7 +1077,9 @@ const { snapshotPlainData, validateComponent } = await import(${JSON.stringify(p
 const { normalizeEntry, renderPermanentDifferencesMarkdown, resolvePairedImages } = await import(${JSON.stringify(allowancesLibUrl)});
 const spec = snapshotPlainData(parityMod.default, "j3appbar");
 validateComponent(spec, "j3appbar", { strictAllowances: true });
-const normalized = spec.allow.map((entry) => normalizeEntry(spec, entry, "packages/ui/tests/parity/j3appbar.mjs"));
+// A211: these entries wait for the 5.0.0 stamp; the probe treats them as the permanent entries they become then.
+const normalized = spec.allow.map((entry) => normalizeEntry(spec, entry, "packages/ui/tests/parity/j3appbar.mjs"))
+  .map((entry) => entry.rulings.includes("A84.2") || entry.rulings.includes("A86.1") ? { ...entry, removalTrigger: "permanent" } : entry);
 const permanent = normalized.filter((entry) => entry.removalTrigger === "permanent");
 const seenCapturePins = new Set();
 const duplicateCapturePins = [];
