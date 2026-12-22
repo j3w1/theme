@@ -1,5 +1,13 @@
 import { createApp, h, ref } from "vue";
-import UI, { J3FxConverter, J3FxRate, J3Provider, J3TimeRange, type J3FxConvertPayload } from "../../src/index";
+import UI, {
+  J3AssetRow,
+  J3FxConverter,
+  J3FxRate,
+  J3Provider,
+  J3TimeRange,
+  type J3AssetRowSelectPayload,
+  type J3FxConvertPayload,
+} from "../../src/index";
 
 const events = {
   rateRetries: 0,
@@ -7,6 +15,7 @@ const events = {
   converts: [] as J3FxConvertPayload[],
   timeRanges: [] as Array<string | number>,
   customCount: 0,
+  assetSelections: [] as J3AssetRowSelectPayload[],
 };
 
 (window as unknown as { marketsEvents?: typeof events }).marketsEvents = events;
@@ -172,5 +181,46 @@ createApp(() =>
         h(J3FxRate, { id: "fx-reduced", rate: liveRate.value }),
       ]),
     ),
+    h("div", { style: "width: 380px; max-width: 100%;" }, [
+      h(J3AssetRow, {
+        id: "ar-positive",
+        code: "USD",
+        name: "US Dollar Reserve",
+        subtitle: "Alderstone Operating · USD",
+        amount: 84240.5,
+        currency: "USD",
+        changePct: 1.84,
+        sparkline: [81200, 82100, 81950, 83100, 83800, 84240.5],
+        onSelect: (p: J3AssetRowSelectPayload) => { events.assetSelections.push(p); },
+      }),
+    ]),
+    h("div", { style: "width: 380px; max-width: 100%;" }, [
+      h(J3AssetRow, {
+        id: "ar-selected",
+        code: "PEN",
+        name: "Sol Working Account",
+        subtitle: "Retail Treasury · PEN",
+        amount: 41280,
+        currency: "PEN",
+        changePct: -0.45,
+        sparkline: [41900, 41820, 41650, 41700, 41420, 41280],
+        selected: true,
+      }),
+    ]),
+    h("div", { style: "width: 380px; max-width: 100%;" }, [
+      h(J3AssetRow, {
+        id: "ar-initials",
+        code: "TR",
+        name: "SuperLongUnbrokenTreasurySweepAccountIdentifierForReflowCheck",
+        subtitle: "AlderstoneOperationalReserveHoldingUnitIdentifier",
+        initials: "TS",
+        amount: 18400,
+        currency: "USD",
+        changePct: 0.45,
+      }),
+    ]),
+    h("div", { style: "width: 380px; max-width: 100%;" }, [
+      h(J3AssetRow, { id: "ar-loading", loading: true }),
+    ]),
   ]),
 ).use(UI).mount(host);

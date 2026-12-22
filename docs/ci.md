@@ -156,6 +156,27 @@ same pinned Playwright Ubuntu 24.04 image as `ui-browser`, serially per componen
 `.github/workflows/parity.yml` or `scripts/ci/hosted-parity.mjs` are selected as CI controls by `scripts/ci/select.mjs`
 without making `ui-parity` a required check.
 
+For `j3graph` and `j3documentgallery` only, the parity browser uses `--disable-skia-runtime-opts` for both pages,
+because their D-082 references were confirmed in runs that used it. Every other component runs without it: the switch also changes
+text pixels at DPR 1.25 and 1.5, which would break their pins. The arguments are recorded in
+`environment.browserArgs`. SVG edges can still vary within a single browser process.
+
+D-082 applies only to entries in `packages/ui/tests/parity/d082/captures.json`, keyed by component,
+state and profile. The fixture stem joins those three names with underscores. Each `.rgba.gz` contains
+the kit reference in row-major RGBA order. Each corresponding v1.38 PNG is a named reference crop
+under `references/d082/`, covered by D-004. The list records the designated hosted run and the runs
+used to calculate the limits. Missing or malformed fixtures fail the comparison, even at zero changed
+pixels. The optional `replaces` field names the exact superseded pixel entry for that profile only.
+
+The tool checks exact ruled value differences and the recorded geometry before accepting variation.
+A156 requires every recorded A124 rect delta to match on the four affected graph profiles.
+Other profiles require equal rects. Both pages supply the named SVG child bounds after placement.
+A162 separately limits the two graph badge regions at width 412 and scale 2. The pointer case
+allows one changed kit pixel and the touch case allows two, each at most one channel step.
+The touch glyph retains its own count and channel limits. Changes outside both regions fail.
+The report labels a successful comparison `svg-aa-bounded` and shows the count and maximum channel
+delta per side along with the runner class. The raw image upload rules remain unchanged.
+
 To dispatch a hosted parity run and inspect its artifacts:
 
 ```sh
@@ -211,6 +232,9 @@ A description may also use these options; without them a run is the same as befo
   styles or nested specimen props during code review. Every value is plain data: no function, no class instance, no
   accessor, no cycle and no Vue internal (a `__v_` key) at any depth, so a VNode-shaped object cannot mount an element;
   `kit.slot` is text. A component name must match its contract's name.
+- `viewportHeight: { 2: 1400 }` on a state gives both sides a taller pointer viewport (900 px by default, at most 4000)
+  at the named text scales only, for a specimen that does not fit; touch captures keep 915 px, every other capture is
+  unchanged, and `summary.md` lists the captures that used it. It is coverage, never a tolerance;
 - `kit.width: "container"`: the kit holder takes, per capture, the measured width of the v1.38 specimen's parent
   content box, as one `minmax(0, 1fr)` grid column whose item stretches. By A15 the container width is page layout,
   so the kit takes the same width. Use it only for a component that stretches to its container in v1.38 (a field);

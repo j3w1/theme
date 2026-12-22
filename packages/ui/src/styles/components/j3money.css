@@ -70,6 +70,9 @@
     max-width: 100%;
     overflow-x: auto;
     overflow-y: hidden;
+    /* The scroll box clips at its padding edge, so one hairline of room keeps the last glyph's edge (A165); the margin cancels it. */
+    padding-inline: var(--v5-size-hair);
+    margin-inline: calc(-1 * var(--v5-size-hair));
   }
   .j3-money > .j3-money-val > .j3-money-num {
     grid-area: 1 / 1;

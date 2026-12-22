@@ -3189,7 +3189,7 @@
       },
       "selected": {
         "$value": "{color.primitive.ramp.wine-150}",
-        "$description": "Theme 5.0 colour role selected aliasing ramp step wine-150 (D-048).",
+        "$description": "Theme 5.0 colour role selected aliasing ramp step wine-150 (D-048); also the J3Graph endpoint highlight when an adjacent edge is hovered or focused (v1.38 literal #140a0a, A120).",
         "$extensions": {
           "io.github.j3w1.theme": {
             "status": "approved",
