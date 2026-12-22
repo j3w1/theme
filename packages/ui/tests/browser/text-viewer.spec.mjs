@@ -65,7 +65,7 @@ test("J3TextViewer draws v1.38's bar and lines on v5 roles", verification({
 
   // A blank line keeps one row and an indent stays visible while lines wrap.
   const rows = viewer.locator(".j3-text-viewer-line");
-  const [plain, blank] = await Promise.all([rows.nth(0).boundingBox(), rows.nth(2).boundingBox()]);
+  const [plain, blank] = await Promise.all([rows.nth(5).boundingBox(), rows.nth(2).boundingBox()]);
   expect(Math.abs(plain.height - blank.height)).toBeLessThan(0.1);
   await expect(rows.nth(3).locator(".j3-text-viewer-text")).toHaveCSS("white-space", "pre-wrap");
 
@@ -199,7 +199,11 @@ test("J3TextViewer keeps 100,000 lines responsive and holds the reader's line", 
   for (let step = 0; step < 8; step += 1) {
     const before = await reading(viewer);
     await page.mouse.wheel(0, -120);
-    await expect.poll(async () => { const now = await reading(viewer); return now.filled && now.index < before.index; }).toBe(true);
+    // A tall wrapped line can hold a whole step, so the step may end higher up in the same line.
+    await expect.poll(async () => {
+      const now = await reading(viewer);
+      return now.filled && (now.index < before.index || (now.index === before.index && now.offset >= before.offset + 100));
+    }).toBe(true);
     expect((await reading(viewer)).index).toBeGreaterThan(before.index - 12);
   }
 
@@ -224,7 +228,6 @@ test("J3TextViewer keeps 100,000 lines responsive and holds the reader's line", 
   await expect(viewer.locator(".j3-text-viewer-line--hit")).toHaveCount(1);
   times.longTasks = await page.evaluate(() => window.tasks);
   info.annotations.push({ type: "timings", description: JSON.stringify(times) });
-  console.log(`J3TextViewer 100,000 lines (ms): ${JSON.stringify(times)}`);
 });
 
 test("J3TextViewer fits 1440 and 412 px, follows text size and hydrates cleanly", verification({
@@ -275,12 +278,16 @@ test("J3TextViewer fits 1440 and 412 px, follows text size and hydrates cleanly"
 test("J3TextViewer keeps its marks in forced colours, its targets on touch and has no motion of its own", verification({
   component: "j3textviewer", category: "appearance",
   states: ["wrapped", "match"], variants: ["forced-colors", "coarse-pointer", "reduced-motion"],
-  note: "Chromium emulation: a matching line gets a Highlight outline and the switched-on button a Highlight border in forced colours; the bar's buttons are at least 24 px tall under a coarse pointer; the viewer's own elements have no transition or animation.",
+  note: "Chromium emulation: a matching line gets a Highlight outline and the switched-on button a Highlight border in forced colours; the bar's buttons are at least 24 px tall under a coarse pointer; the viewer's own parts have no transition or animation, and reduced motion shortens its controls' transitions to 0.01 ms.",
 }), async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, forcedColors: "active" });
   const page = await context.newPage();
   try {
     const viewer = await fixture(page);
+    for (const part of [".j3-text-viewer-bar", ".j3-text-viewer-line", ".j3-text-viewer-body"]) {
+      await expect(viewer.locator(part).first()).toHaveCSS("transition-duration", "0s");
+      await expect(viewer.locator(part).first()).toHaveCSS("animation-name", "none");
+    }
     await viewer.locator("input").fill("supplier");
     const line = viewer.locator(".j3-text-viewer-line--hit").first();
     await expect(line).toHaveCSS("outline-style", "solid");
@@ -303,10 +310,10 @@ test("J3TextViewer keeps its marks in forced colours, its targets on touch and h
     for (const name of ["Wrap", "Lines", "Full screen"]) {
       expect((await button(viewer, name).boundingBox()).height, name).toBeGreaterThanOrEqual(24);
     }
-    for (const part of [".j3-text-viewer-bar", ".j3-text-viewer-line", ".j3-text-viewer-body"]) {
-      await expect(viewer.locator(part).first()).toHaveCSS("transition-duration", "0s");
-      await expect(viewer.locator(part).first()).toHaveCSS("animation-name", "none");
-    }
+    // The kit's reduced-motion rule shortens every transition in the viewer to 0.01 ms.
+    const longest = await viewer.evaluate(el => Math.max(...[el, ...el.querySelectorAll("*")].flatMap(node =>
+      getComputedStyle(node).transitionDuration.split(",").map(parseFloat))));
+    expect(longest).toBeLessThanOrEqual(0.00001);
   } finally {
     await touch.close();
   }

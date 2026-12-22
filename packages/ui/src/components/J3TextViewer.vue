@@ -71,6 +71,7 @@ const area = useTemplateRef<InstanceType<typeof J3ScrollArea>>("area");
 const body = useTemplateRef<HTMLElement>("body");
 const windowed = computed(() => lines.value.length > TEXT_VIEWER.windowAbove);
 const top = ref(0);
+let atEnd = false;
 const height = ref<number>(TEXT_VIEWER.viewport);
 const row = ref<number>(TEXT_VIEWER.size * TEXT_VIEWER.leading);
 const columns = ref(Infinity);
@@ -104,27 +105,32 @@ watch(offsets, (next, previous) => {
   const view = area.value?.view;
   if (!view || !windowed.value || top.value <= TEXT_VIEWER.padding) return;
   const at = top.value - TEXT_VIEWER.padding;
-  const count = previous.length - 1;
-  const index = Math.min(findFirstRowEndingAfter(previous, count, at), lines.value.length - 1);
-  const atEnd = count === lines.value.length && at + height.value >= previous[count]! + TEXT_VIEWER.padding - 1;
+  const index = Math.min(findFirstRowEndingAfter(previous, previous.length - 1, at), lines.value.length - 1);
   const into = at - previous[index]!;
   const tall = next[index + 1]! - next[index]!;
   // A line that is now shorter than the part scrolled past keeps its last row in view.
-  view.scrollTop = atEnd
+  view.scrollTop = atEnd && next.length === previous.length
     ? view.scrollHeight
     : next[index]! + (into < tall ? into : Math.max(0, tall - row.value)) + TEXT_VIEWER.padding;
   top.value = view.scrollTop;
 }, { flush: "post" });
 
+// Only a scroll moves the reader's place: lines that turn out shorter than estimated can make the browser clamp the
+// offset before the correction above runs, and that clamped offset is not where the reader was.
+function readScroll(): void {
+  const view = area.value?.view;
+  if (!view) return;
+  top.value = view.scrollTop;
+  atEnd = view.scrollTop + view.clientHeight >= view.scrollHeight - 1;
+}
 function onScroll(event: Event): void {
-  if (event.target === area.value?.view) top.value = (event.target as HTMLElement).scrollTop;
+  if (event.target === area.value?.view) readScroll();
 }
 
 function measure(): void {
   const view = area.value?.view;
   const first = body.value?.firstElementChild as HTMLElement | null | undefined;
   if (!view || !first || !windowed.value) return;
-  top.value = view.scrollTop;
   height.value = view.clientHeight;
   const style = getComputedStyle(first);
   const pitch = parseFloat(style.lineHeight);
@@ -161,6 +167,7 @@ onMounted(() => {
     observer?.disconnect();
     for (const target of targets) if (target) observer?.observe(target);
   }, { immediate: true, flush: "post" });
+  readScroll();
   measure();
 });
 onUpdated(measure);
