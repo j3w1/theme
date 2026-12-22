@@ -139,6 +139,9 @@
   .j3-multiselect .j3-select-filter input::placeholder { color: var(--color-v5-muted); opacity: 1; }
   .j3-multiselect .j3-select-filter button { height: 100%; width: var(--v5-size-control-height); }
   .j3-multiselect .j3-multiselect-clear {
+    /* Flex keeps the text centred when large text makes its line taller than the button. */
+    display: flex;
+    align-items: center;
     appearance: none;
     height: var(--v5-size-control-height);
     border: var(--v5-size-hair) solid transparent;
@@ -146,6 +149,7 @@
     background: none;
     color: var(--color-v5-rose);
     font: inherit;
+    line-height: 1.1249996875rem;
     cursor: pointer;
   }
   .j3-multiselect .j3-multiselect-clear:disabled {

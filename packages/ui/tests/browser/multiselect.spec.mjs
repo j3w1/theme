@@ -241,6 +241,14 @@ test("the filter's text is not cut at 200% text size", verification({
   });
   expect(text).toBeGreaterThan(100);
   expect(room).toBeGreaterThanOrEqual(text);
+  // Clear's text stays centred in its button, though its line is taller than the button here.
+  const off = await panel.locator(".j3-multiselect-clear").evaluate(button => {
+    const range = document.createRange();
+    range.selectNodeContents(button);
+    const [line, box] = [range.getBoundingClientRect(), button.getBoundingClientRect()];
+    return line.top + line.height / 2 - (box.top + box.height / 2);
+  });
+  expect(Math.abs(off)).toBeLessThanOrEqual(1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 

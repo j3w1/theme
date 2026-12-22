@@ -141,7 +141,8 @@
     gap: var(--v5-size-space-4);
     text-align: start;
     white-space: nowrap;
-    overflow: hidden;
+    /* Sideways only: large text hangs a pixel below its 24 px row, and must not lose it. */
+    overflow: clip visible;
     line-height: 0.9999998125rem;
   }
   .j3-select .j3-select-option[aria-selected="true"] {
