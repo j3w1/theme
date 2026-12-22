@@ -51,5 +51,15 @@ export default {
       props: { tap: true },
     },
   },
-  allow: [],
+  allow: [
+    {
+      id: "a191-tap-fine-pointer-not-compared-yet",
+      kind: "not-comparable",
+      reason: "not comparable: not compared yet, the tool cannot tap v1.38's link trigger on a fine pointer (A191), follow-up #577",
+      ruling: "Analyst A191 (A182): tap becomes touch only and a fine-pointer tap-anchored state compares the open anchored card; #391 may merge before that tool change",
+      cause: "v138Open clicks with the mouse on fine pointers and v1.38's trigger is a real link, so the page navigates instead of opening the card. #577 adds the touch opener and pointer-limited states before the 5.0.0 tag; until then the focus state compares the anchored card's values, not its pixels.",
+      removalTrigger: 577,
+      scope: { states: ["tap"], touch: [false] },
+    },
+  ],
 };
