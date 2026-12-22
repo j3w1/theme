@@ -15,7 +15,7 @@ import { PNG } from "pngjs";
 import { svgBoxes, svgCaptures } from "./parity-svg-aa.mjs";
 import { assertVisualBrowser, assertVisualEnvironment, pixelDifference, visualClock, visualOptions, visualSystem } from "../ci/visual.mjs";
 import {
-  captureFacts, checkOutput, chooseCropMargin, collectZeroMarginPaintSnapshot, compareValues, cropBox, CropOverflow, declaredProps, driveOf, evaluateZeroMarginPaint, holderWidth, isWholeDevicePixelOrigin, judge, KIT_MOTION_CSS, kitProps,
+  captureFacts, checkOutput, chooseCropMargin, collectZeroMarginPaintSnapshot, compareBackdrops, compareValues, cropBox, CropOverflow, declaredProps, driveOf, evaluateSheetPaint, evaluateZeroMarginPaint, holderWidth, isWholeDevicePixelOrigin, judge, KIT_MOTION_CSS, kitProps,
   loadComponent, loadPreviousSummary, MARGIN, matrixName, MEASURED_STYLE_PROPERTIES, NOT_COMPARABLE_OVERFLOW, notComparableFor, parityBrowserArgs, parseArgs, profileName, profiles, readReference,
   rectDeltas, Refusal, runnerClassOf, scrollerContentSize, splitInputs, fixtureInputs, REFERENCE_SHA256, repoRoot, summarizeRasterOnly,
   summarizeShiftCompares, summaryMarkdown, targetOf, viewportOf, wholePixelShift,
@@ -348,6 +348,47 @@ const markdownLayout = (page, component, state, side) =>
   component.id === "j3prose" && state === component.states.markdown
     ? page.$eval(state[side], proseLayout, side) : undefined;
 
+/**
+ * A168: where a live sheet draws text, icons and lines, relative to the sheet, so changed pixels can be counted per
+ * element. Structural, so v1.38 and the kit are read by the same rule whatever their class names are.
+ */
+export function sheetLayout(root) {
+  const origin = root.getBoundingClientRect();
+  const marks = [];
+  const add = (kind, { x, y, width, height }) => {
+    if (width > 0 && height > 0) marks.push({ kind, x: x - origin.x, y: y - origin.y, width, height });
+  };
+  const visit = el => {
+    const style = getComputedStyle(el);
+    if (style.display === "none" || style.visibility === "hidden") return;
+    const box = el.getBoundingClientRect();
+    if (box.width <= 1 && box.height <= 1 && style.overflowX !== "visible") return; // visually hidden text
+    if (el.localName === "svg") return add("icon", box);
+    const bordered = ["Top", "Right", "Bottom", "Left"].some(edge =>
+      parseFloat(style[`border${edge}Width`]) > 0 && !["none", "hidden"].includes(style[`border${edge}Style`]));
+    if (el === root) add("frame", box);
+    else if (box.height > 0 && box.height <= 2 && box.width > 20) add("divider", box);
+    else if (bordered) add(box.height > 24 ? "field" : "key", box);
+    for (const node of el.childNodes) {
+      if (node.nodeType === 1) visit(node);
+      else if (node.nodeType === 3 && node.textContent.trim()) {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        for (const rect of range.getClientRects()) add("text", rect);
+      }
+    }
+  };
+  visit(root);
+  return marks.sort((a, b) => a.y - b.y || a.x - b.x || a.kind.localeCompare(b.kind));
+}
+
+/** Throws unless a live sheet passes A168's paint containment; a sheet has no wider crop to fall back to. */
+function requireSheetPaint(snapshot, rect, side) {
+  const paint = evaluateSheetPaint(snapshot, { expectedRect: rect });
+  if (!paint.eligible) throw new Error(`${side} live sheet paint is not contained: ${paint.reasons.join("; ")}`);
+  return { paint, backdrop: snapshot.backdrop };
+}
+
 async function captureV138(browser, { origin, reference, fonts, component, state, profile }) {
   const ctx = await context(browser, profile, origin, state);
   const blocked = [];
@@ -469,11 +510,14 @@ async function captureV138(browser, { origin, reference, fonts, component, state
     let zeroMargin = null;
     let overflow4 = null;
     let outOfBounds4 = null;
-    // A164 uses visible margins for live touch sheets, not A141's zero-margin crop.
+    // A168: a live touch sheet is cropped at exactly its border box; its scrim is compared by value.
     const referenceSheet = openedViaTrigger && profile.touch && result.rect.y + result.rect.height === result.viewport.height
       ? result.rect : null;
+    let sheet = null;
     if (referenceSheet) {
-      png = await shot(page, crop(result.rect, result.viewport, "v138", MARGIN, referenceSheet));
+      sheet = requireSheetPaint(zeroMarginSnap, result.rect, "v1.38");
+      png0 = await shot(page, crop(result.rect, result.viewport, "v138", 0, referenceSheet));
+      sheet.layout = await page.$eval(v138Selector, sheetLayout);
     } else if (openedViaTrigger) {
       // a2.4: verify the post-input measured origin sits on the whole-device-pixel grid (not just pre-drive placement.whole).
       zeroMargin = evaluateZeroMarginPaint(zeroMarginSnap, {
@@ -494,7 +538,7 @@ async function captureV138(browser, { origin, reference, fonts, component, state
     }
     requestsClean("v1.38");
     return {
-      ...result, prose: await markdownLayout(page, component, state, "v138"), png, png0, openedViaTrigger, referenceSheet, ...(zeroMargin ? { zeroMargin } : {}), overflow4, outOfBounds4,
+      ...result, prose: await markdownLayout(page, component, state, "v138"), png, png0, openedViaTrigger, referenceSheet, ...(sheet ? { sheet } : {}), ...(zeroMargin ? { zeroMargin } : {}), overflow4, outOfBounds4,
       copy, scroller, root, placement, ...(widths ? { widths } : {}), blocked, fonts: [...served].sort(),
     };
   } finally {
@@ -620,21 +664,23 @@ async function captureKit(browser, {
     }
     const zeroMarginSnap = openedViaTrigger ? await inspectZeroMarginPaint(page, state.kit) : null;
     requestsClean("Kit");
-    const zeroMargin = openedViaTrigger
+    const sheet = referenceSheet ? requireSheetPaint(zeroMarginSnap, result.rect, "Kit") : null;
+    const zeroMargin = openedViaTrigger && !sheet
       ? evaluateZeroMarginPaint(zeroMarginSnap, {
           expectedRect: result.rect,
           placementWhole: isWholeDevicePixelOrigin(result.rect, profile.dpr),
         })
       : null;
-    const cropMargin = chooseCropMargin({ openedViaTrigger, v138ZeroMargin, kitZeroMargin: zeroMargin });
+    const cropMargin = sheet ? 0 : chooseCropMargin({ openedViaTrigger, v138ZeroMargin, kitZeroMargin: zeroMargin });
     // Classify deferred v1.38 4 px reference overflow/out-of-bounds BEFORE attempting kit crop (#520 a1.7).
     if (cropMargin !== 0 && !v138HasPng4) {
       if (v138Overflow4) throw new CropOverflow("v138", v138Overflow4);
       throw new Error(`The crop ${JSON.stringify(v138OutOfBounds4?.clip)} leaves the ${v138Viewport?.width} x ${v138Viewport?.height} viewport`);
     }
     const png = await shot(page, crop(result.rect, result.viewport, "kit", cropMargin, referenceSheet));
+    if (sheet) sheet.layout = await page.$eval(state.kit, sheetLayout);
     requestsClean("Kit");
-    return { ...result, prose: await markdownLayout(page, component, state, "kit"), png, cropMargin, ...(zeroMargin ? { zeroMargin } : {}), root, holder: { ...holder, given: width }, blocked, fonts: [...served].sort() };
+    return { ...result, prose: await markdownLayout(page, component, state, "kit"), png, cropMargin, ...(sheet ? { sheet } : {}), ...(zeroMargin ? { zeroMargin } : {}), root, holder: { ...holder, given: width }, blocked, fonts: [...served].sort() };
   } finally {
     await ctx.close();
   }
@@ -720,10 +766,16 @@ async function run(argv) {
           // A held v1.38 copy is at rest while the kit is driven, so their input facts are not compared.
           const held = driveOf(state, "v138") !== driveOf(state, "kit");
           capture.differences = compareValues(v138.values, kit.values, { skip: held ? ["input"] : [] });
+          if (v138.sheet) {
+            const scrim = compareBackdrops(v138.sheet.backdrop, kit.sheet.backdrop);
+            capture.backdrop = { v138: v138.sheet.backdrop, kit: kit.sheet.backdrop, equal: scrim.length === 0 };
+            capture.differences.push(...scrim);
+          }
           capture.pixels = {
             changed: diff.changed, maxChannelDelta: diff.maxChannelDelta, v138Size: diff.v138Size, kitSize: diff.kitSize,
             v138Sha256: sha(v138Png), kitSha256: sha(kit.png),
             ...(kit.prose ? { proseLayout: { v138: v138.prose, kit: kit.prose } } : {}),
+            ...(v138.sheet ? { sheetLayout: { v138: v138.sheet.layout, kit: kit.sheet.layout } } : {}),
           };
           capture.facts = captureFacts(capture.differences, v138.rects, kit.rects, capture.pixels);
           capture.rectDeltas = rectDeltas(v138.rects, kit.rects);

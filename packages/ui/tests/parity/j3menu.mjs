@@ -268,6 +268,18 @@ export default {
       },
     },
     {
+      id: "a12-touch-sheet-scrim",
+      ruling: "Analyst A12 (accepted D-055): phone sheets dim the page at 65 % like every dialog and drawer; compared by value under A168",
+      cause: "v1.38's popover sheet alone carried a local #0009 (60 %) backdrop; D-055 gives every scrim the one v5 backdrop role, rgb(0 0 0 / 65%).",
+      removalTrigger: "permanent",
+      state: "example",
+      touch: true,
+      part: "::backdrop",
+      property: "background-color",
+      v138: "rgba(0, 0, 0, 0.6)",
+      kit: "rgba(0, 0, 0, 0.65)",
+    },
+    {
       id: "a133-touch-sheet-vs-static",
       kind: "not-comparable",
       reason: "not comparable: kit phone sheet vs v1.38 static specimen (A133)",

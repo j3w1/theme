@@ -541,7 +541,9 @@ export function validateComponent(spec, id, options = {}) {
     if (entry.state !== undefined && (typeof entry.state !== "string" || (entry.state !== "*" && !Object.hasOwn(spec.states, entry.state)))) {
       fail(`allow entry "${entry.ruling}" names unknown state ${entry.state}`);
     }
-    if (entry.part !== undefined && (typeof entry.part !== "string" || !Object.hasOwn(spec.parts, entry.part))) {
+    // "::backdrop" is a live sheet's scrim (A168), which is compared by value and is not a measured part.
+    const scrim = entry.part === "::backdrop" && Object.values(spec.states).some(state => state?.v138Open);
+    if (entry.part !== undefined && !scrim && (typeof entry.part !== "string" || !Object.hasOwn(spec.parts, entry.part))) {
       fail(`allow entry "${entry.ruling}" names unknown part ${entry.part}`);
     }
     if (strictAllowances) {
@@ -1538,19 +1540,14 @@ export function cropBox(rect, viewport, margin = MARGIN, referenceSheet = null) 
     throw new RangeError(`cropBox margin must be a non-negative finite number, got ${String(margin)}`);
   }
   const clip = { x: rect.x - margin, y: rect.y - margin, width: rect.width + 2 * margin, height: rect.height + 2 * margin };
-  // A164: the live sheet backdrop is visible beyond its border. Compare the
-  // entire visible strip, trimming only offscreen margin, never panel pixels.
+  // A168: a live phone sheet is compared at exactly its border box. The page behind its scrim is page context (A15),
+  // which evaluateSheetPaint and compareBackdrops check by value instead of by pixel.
   if (referenceSheet) {
-    if (!finiteBox(rect) || rect.x < 0 || rect.y < 0 || rect.x + rect.width > viewport.width ||
+    if (margin !== 0 || !finiteBox(rect) || rect.x < 0 || rect.y < 0 || rect.x + rect.width > viewport.width ||
         rect.y + rect.height !== viewport.height ||
         ["x", "y", "width", "height"].some(key => rect[key] !== referenceSheet[key])) {
-      throw new Error("Live sheet must fit the viewport and match the reference edges exactly");
+      throw new Error("Live sheet must fit the viewport and match the reference edges exactly, without a margin");
     }
-    const right = Math.min(viewport.width, clip.x + clip.width);
-    clip.x = Math.max(0, clip.x);
-    clip.y = Math.max(0, clip.y);
-    clip.width = right - clip.x;
-    clip.height = viewport.height - clip.y;
   }
   if (clip.width > viewport.width || clip.height > viewport.height) {
     return { overflow: true, clip, viewport, reason: NOT_COMPARABLE_OVERFLOW };
@@ -1616,7 +1613,14 @@ export function collectZeroMarginPaintSnapshot(selectorOrRoot, testEnv) {
     );
   };
   const isTopLayer = el => el.matches?.(":popover-open") || el.matches?.(":modal") || el.matches?.(":fullscreen");
-  let backdropClear = clearBackdrop(root);
+  const rootBackdrop = gcs(root, "::backdrop");
+  const backdrop = {
+    display: rootBackdrop.display, "background-color": rootBackdrop.backgroundColor,
+    "background-image": rootBackdrop.backgroundImage, opacity: rootBackdrop.opacity,
+    filter: rootBackdrop.filter, "backdrop-filter": rootBackdrop.backdropFilter,
+  };
+  const rootBackdropClear = clearBackdrop(root);
+  let nestedBackdropsClear = true;
   const clipsToPaddingBox = (ov, clipMargin) => {
     if (clipMargin !== "0px") return false;
     return ov === "hidden" || ov === "clip" || ov === "auto" || ov === "scroll";
@@ -1646,7 +1650,7 @@ export function collectZeroMarginPaintSnapshot(selectorOrRoot, testEnv) {
   const descendants = [];
   for (const el of root.querySelectorAll("*")) {
     if (isTopLayer(el)) {
-      backdropClear &&= clearBackdrop(el);
+      nestedBackdropsClear &&= clearBackdrop(el);
     }
     const style = gcs(el);
     const beforeContent = gcs(el, "::before").content;
@@ -1755,7 +1759,9 @@ export function collectZeroMarginPaintSnapshot(selectorOrRoot, testEnv) {
   }
   return {
     popoverOpen: typeof root.matches === "function" ? root.matches(":popover-open") : false,
-    backdropClear,
+    backdropClear: rootBackdropClear && nestedBackdropsClear,
+    nestedBackdropsClear,
+    backdrop,
     boxShadow: rootStyle.boxShadow,
     outlineStyle: rootStyle.outlineStyle,
     filter: rootStyle.filter,
@@ -1893,6 +1899,43 @@ export function evaluateZeroMarginPaint(snapshot, { expectedRect, placementWhole
     }
   }
   return { eligible: reasons.length === 0, reasons };
+}
+
+/**
+ * A168: A141's paint containment for a live phone sheet. The sheet dims the page by design and may sit at a fractional
+ * x (min(100%, 30.875rem) centred), so only those three A141 conditions are replaced: the sheet's own ::backdrop is
+ * compared by value (compareBackdrops), and cropBox requires both sheets' edges to be identical. Everything else holds.
+ */
+export function evaluateSheetPaint(snapshot, { expectedRect } = {}) {
+  if (snapshot?.nestedBackdropsClear !== true) {
+    return { eligible: false, reasons: ["a nested top-layer ::backdrop may paint outside the crop"] };
+  }
+  const { rect } = snapshot;
+  if (!finiteRect(rect) || !finiteBox(expectedRect) ||
+      [[rect.left, expectedRect.x], [rect.top, expectedRect.y], [rect.right, expectedRect.x + expectedRect.width],
+        [rect.bottom, expectedRect.y + expectedRect.height]].some(([a, b]) => Math.abs(a - b) > SCREENSHOT_INT_EPS)) {
+    return { eligible: false, reasons: ["sheet border rect is invalid or drifted between measure and paint inspection"] };
+  }
+  // The horizontal edges are proved above; round them outwards for A141's whole-pixel test of the same rect.
+  const whole = { ...rect, left: Math.floor(rect.left), right: Math.ceil(rect.right) };
+  const result = evaluateZeroMarginPaint({ ...snapshot, backdropClear: true, rect: whole }, {
+    expectedRect: { x: whole.left, y: whole.top, width: whole.right - whole.left, height: whole.bottom - whole.top },
+    placementWhole: true,
+  });
+  const outside = (snapshot.descendants ?? []).filter(d => d?.paints && finiteRect(d.paintedRect) &&
+    (d.paintedRect.left < rect.left - ZERO_MARGIN_EPS || d.paintedRect.right > rect.right + ZERO_MARGIN_EPS))
+    .map(d => `${d.label} paints outside the sheet's border box`);
+  const reasons = [...result.reasons, ...outside];
+  return { eligible: reasons.length === 0, reasons };
+}
+
+/** A168: the scrim behind both sheets, compared by computed value; a missing value is a difference. */
+export function compareBackdrops(v138, kit) {
+  return ["display", "background-color", "background-image", "opacity", "filter", "backdrop-filter"].flatMap(property => {
+    const [a, b] = [v138?.[property], kit?.[property]];
+    return typeof a === "string" && a && typeof b === "string" && b && valuesEqual(property, a, b) ? [] :
+      [{ part: "::backdrop", property, v138: a ?? null, kit: b ?? null }];
+  });
 }
 
 /** Picks crop margin 0 iff a capture opened a live v138Open popover AND both sides pass A141; otherwise MARGIN (4). */
@@ -3178,6 +3221,16 @@ export function summaryMarkdown({ component, options, states, allStates = Object
       `svg-aa-bounded (kit ${c.svgAA.kit.count} px Δ${c.svgAA.kit.delta}, v1.38 ${c.svgAA.v138.count} px Δ${c.svgAA.v138.delta}, ${cell(c.svgAA.runnerClass)})` :
       c.status ?? (c.pass ? "pass" : "FAIL");
     lines.push(`| ${cell(c.state)} | ${cell(profileName(c.profile))} | ${values} | ${cell(pixels)} | ${cell(allowed) || "–"} | ${cell(unexpected) || "–"} | ${statusLabel} |`);
+  }
+  const sheets = captures.filter(c => c.backdrop);
+  if (sheets.length) {
+    lines.push("", "## Live sheet scrims (A168)", "",
+      "The crop is the sheet's exact border box; its ::backdrop is compared by computed value.", "",
+      "| State | Profile | v1.38 background | Kit background | Result |", "|---|---|---|---|---|");
+    for (const c of sheets) {
+      lines.push(`| ${cell(c.state)} | ${cell(profileName(c.profile))} | ${cell(c.backdrop.v138["background-color"])} | ` +
+        `${cell(c.backdrop.kit["background-color"])} | ${c.backdrop.equal ? "equal" : "FAIL"} |`);
+    }
   }
   if (captures.length > 0 || (rasterSummary.compared && rasterSummary.previousCount > 0)) {
     const idLabel = component.id ?? component.kit.component;

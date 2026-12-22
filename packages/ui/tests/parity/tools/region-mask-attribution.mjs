@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * A112 region-mask attribution tool for J3Dialog, J3Drawer and J3Prose fractional-DPR
+ * A112 region-mask attribution tool for J3Dialog, J3Drawer, J3Prose and live phone sheet (A168) fractional-DPR
  * composite parity allowances (following the A90 precedent).
  *
  * Derives disjoint crop-space device-pixel region masks purely from each
@@ -265,6 +265,39 @@ function proseMasks(values) {
   ];
 }
 
+/**
+ * A168: per-element masks for a live phone sheet, whose crop is exactly its border box. Both sides must record the
+ * same element rectangles, and only the ruled scrim value may differ. A line mask covers only the line's own edge,
+ * one device pixel either side; text and icon masks cover their drawn box. Nothing covers the sheet's open surface.
+ */
+function sheetMasks(values) {
+  const { v138, kit } = values.pixels.sheetLayout;
+  const dpr = values.profile.dpr;
+  if (!isDeepStrictEqual(v138, kit) || !v138.length || !isDeepStrictEqual(values.v138.rect, values.kit.rect) ||
+      values.differences.some(d => d.part !== "::backdrop")) {
+    throw new Error("A168 requires equal sheet layouts, edges and values apart from the scrim");
+  }
+  // The crop starts at the sheet's own, possibly fractional, corner; paint snaps to the page's device grid.
+  const phase = { x: values.v138.rect.x * dpr % 1, y: values.v138.rect.y * dpr % 1 };
+  const box = m => ({
+    x0: Math.floor(m.x * dpr + phase.x) - 1, y0: Math.floor(m.y * dpr + phase.y) - 1,
+    x1: Math.ceil((m.x + m.width) * dpr + phase.x) + 1, y1: Math.ceil((m.y + m.height) * dpr + phase.y) + 1,
+  });
+  const inside = (b, x, y) => x >= b.x0 && x < b.x1 && y >= b.y0 && y < b.y1;
+  // The 1 px margin, the line and its neighbour.
+  const edge = Math.ceil(dpr) + 2;
+  const onRing = (b, x, y) => inside(b, x, y) &&
+    (x < b.x0 + edge || x >= b.x1 - edge || y < b.y0 + edge || y >= b.y1 - edge);
+  const kinds = [
+    ["text", "text glyphs", inside], ["icon", "icon strokes", inside], ["key", "key cap borders", onRing],
+    ["divider", "divider line", inside], ["field", "filter field border", onRing], ["frame", "sheet border", onRing],
+  ].map(([kind, label, test]) => ({ kind, label, test, boxes: v138.filter(m => m.kind === kind).map(box) }));
+  const kindAt = (x, y) => kinds.find(k => k.boxes.some(b => k.test(b, x, y)))?.kind;
+  return kinds.map(({ kind, label }) => ({
+    id: `a168-${kind}`, label: `A168 ${label}`, ruling: "A168", test: (x, y) => kindAt(x, y) === kind,
+  }));
+}
+
 function profileString(profile) {
   if (!profile) return "unknown";
   return `w${profile.width}${profile.touch ? "-touch" : ""}-dpr${profile.dpr}-s${profile.scale}`;
@@ -320,7 +353,7 @@ export function attributeCapture({ values, diffPng, masks: customMasks } = {}) {
   if (!masks) {
     try {
       masks = values?.component === "j3prose" && values.state === "markdown"
-        ? proseMasks(values) : buildDialogDrawerMasks(values);
+        ? proseMasks(values) : values?.pixels?.sheetLayout ? sheetMasks(values) : buildDialogDrawerMasks(values);
     } catch (error) {
       errors.push(error.message);
       masks = [];
