@@ -1551,6 +1551,13 @@ async function verifyComponentBudgets(dir, stylesGzip = null) {
     const codeText = code.toString("utf8");
     assert.doesNotMatch(codeText, /\bfrom\s*["']@j3w1\/ui/, `${name} must be bundled, not re-imported`);
     assert.doesNotMatch(codeText, /node_modules|^\s+(?:const|let|var|function|return|import|export)\b/m, `${name} must be measured fully minified, without comments or indentation`);
+    if (name === "J3TextField") {
+      assert.doesNotMatch(
+        codeText,
+        /M-0\.19 5\.78L3\.88|Preview unavailable|zebraFrom:|shortInset:|new Intl\.NumberFormat\(/,
+        "J3TextField must not retain status glyphs, thumbnail, list or scroll settings, or numeric formatters (#536)",
+      );
+    }
     if (name === "J3Icon" || name === "J3Cluster") {
       assert.doesNotMatch(
         codeText,
