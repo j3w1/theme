@@ -107,6 +107,8 @@ createApp({
           ]),
           h("section", { id: "tb-parts-section" }, [
             h(J3Toolbar, { id: "tb-parts", label: "Parts", items: [{ label: "Forms", icon: "search", count: 1200 }] }),
+            // One pressed tool: outside a joined row, J3Button gives its icon an ink of its own.
+            h(J3Toolbar, { id: "tb-parts-on", label: "Pressed parts", modelValue: "Forms", items: [{ label: "Forms", icon: "search", count: 1200 }] }),
           ]),
         ]),
       );

@@ -239,3 +239,30 @@ for (const [component, selector] of [
     await expect(button).toHaveCSS("outline-color", system.color);
   });
 }
+
+test("J3Toolbar draws a pressed tool's icon and count in HighlightText when colours are forced", verification({
+  component: "j3toolbar",
+  category: "appearance",
+  states: ["selected", "hover", "disabled"],
+  variants: ["icon", "count"],
+  note: "Chromium forcedColors emulation: the parts of a pressed tool take the same ink as its label on the Highlight fill.",
+}), async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  const root = await fixture(page);
+  const ink = await root.evaluate(el => {
+    const probe = el.appendChild(document.createElement("i"));
+    probe.style.cssText = "forced-color-adjust: none; color: HighlightText";
+    const { color } = getComputedStyle(probe);
+    probe.remove();
+    return color;
+  });
+  const button = root.locator("#tb-parts-on .j3-toolbar-item");
+  const parts = async () => {
+    for (const part of [button, button.locator(".j3-icon"), button.locator(".j3-toolbar-count")]) await expect(part).toHaveCSS("color", ink);
+  };
+  await parts();
+  await button.hover();
+  await parts();
+  await button.evaluate(el => { el.disabled = true; });
+  await parts();
+});

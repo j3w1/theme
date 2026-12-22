@@ -192,6 +192,11 @@
       color: HighlightText;
     }
 
+    /* The count and icon have inks of their own, which can vanish on the Highlight fill. Brand marks keep theirs. */
+    .j3-toolbar > .j3-button.j3-toolbar-item[aria-pressed="true"] > .j3-button-label > :is(.j3-toolbar-count, .j3-icon:not(.j3-icon-brand)) {
+      color: HighlightText;
+    }
+
     /* The inset ring sits on the Highlight fill, so switch it to HighlightText to stay visible. */
     .j3-toolbar > .j3-button.j3-toolbar-item[aria-pressed="true"]:focus-visible {
       outline-color: HighlightText;
