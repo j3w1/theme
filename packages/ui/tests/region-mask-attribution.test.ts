@@ -269,3 +269,22 @@ describe("A112 region-mask attribution tool", () => {
     expect(closeProbeEntry!.removalTrigger).toBe(451);
   });
 });
+
+it("attributes A155 Prose changes only to measured A29 rows and A98 code text", async () => {
+  const { attributeCapture } = await import(pathToFileURL(scriptPath).href);
+  const box = { x: 0, y: 20, width: 290, height: 80 };
+  const layout = {
+    rules: [{ x: 0, y: 0, width: 290, height: 20 }],
+    fences: [{ box, bars: [{ ...box, height: 28 }], lines: [{ ...box, y: 60, height: 20 }] }],
+  };
+  const pair = { before: layout, after: layout };
+  const values = makeSubmittingValues(3, {
+    component: "j3prose", state: "markdown", profile: { width: 1440, dpr: 1.5, scale: 1 },
+    facts: { valuesEqual: true, rectsEqual: true }, differences: [],
+    pixels: { ...makeSubmittingValues(3).pixels, proseLayout: { v138: pair, kit: pair } },
+  });
+  const check = (y: number) => attributeCapture({ values, diffPng: makeDiffPng(462, 218, [[40, 34], [40, 76], [40, y]]) });
+  expect(check(101).counts).toEqual({ "a29-heading": 1, "a29-fence": 1, "a98-shell": 1 });
+  expect(check(101).ok).toBe(true);
+  expect(check(90).unassignedCount).toBe(1);
+});

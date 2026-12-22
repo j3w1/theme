@@ -6,7 +6,6 @@ import {
   resolveTableMoneyKind,
   SELECT_COLUMN_KEY,
   TABLE_DATATABLE_CONTEXT_KEY,
-  tableColumnDomKeys,
   tableColumnKey,
   tableColumnLabel,
   tableColumnObject,
@@ -77,7 +76,6 @@ const colEntries = computed<NormalizedColumn[]>(() =>
 );
 
 const rowEntries = computed<readonly J3TableRow[]>(() => props.rows ?? []);
-const cellKeys = computed(() => tableColumnDomKeys(props.columns ?? []));
 const columnSetEntries = computed<readonly J3TableRow[]>(() => props.columnSet ?? []);
 const selectedSet = computed<ReadonlySet<J3TableRowKey>>(() => new Set(props.selected ?? []));
 
@@ -116,14 +114,18 @@ function isFillCell(cellIndex: number): boolean {
   return fillColIndex.value >= 0 && cellIndex === fillColIndex.value;
 }
 
-const rowBridge = computed(() => {
+function rowId(row: J3TableRow, index: number): J3TableRowKey {
   const bridge = dataTableBridge?.value;
-  return bridge?.rows === props.rows ? bridge : undefined;
-});
+  if (bridge && bridge.rows === props.rows) {
+    const bridged = bridge.rowKeys[index];
+    if (bridged !== undefined) return bridged;
+  }
+  return tableRowId(row, props.rowKey, index);
+}
 
 function isSelected(row: J3TableRow, index: number): boolean {
   if (!selectedSet.value.size) return false;
-  return selectedSet.value.has(rowBridge.value?.rowKeys[index] ?? tableRowId(row, props.rowKey, index));
+  return selectedSet.value.has(rowId(row, index));
 }
 
 function resolveCurrency(col: NormalizedColumn, row: J3TableRow): string {
@@ -202,7 +204,7 @@ function resolveCurrency(col: NormalizedColumn, row: J3TableRow): string {
           <template v-if="rowEntries.length">
             <tr
               v-for="(row, rowIdx) in rowEntries"
-              :key="rowBridge?.domKeys[rowIdx] ?? tableRowId(row, rowKey, rowIdx)"
+              :key="rowId(row, rowIdx)"
               :aria-selected="isSelected(row, rowIdx) ? 'true' : undefined"
               :aria-disabled="row.disabled ? 'true' : undefined"
             >
@@ -215,7 +217,7 @@ function resolveCurrency(col: NormalizedColumn, row: J3TableRow): string {
                 >{{ numberText(rowIdx + 1) }}</td>
                 <td
                   v-for="(col, colIdx) in colEntries"
-                  :key="cellKeys[colIdx]"
+                  :key="`${col.key}-${colIdx}`"
                   :class="{ 'j3-table-numeric': col.numeric }"
                   v-bind="dataAttrs({
                     'data-column': col.key === SELECT_COLUMN_KEY ? 'Select' : col.label,

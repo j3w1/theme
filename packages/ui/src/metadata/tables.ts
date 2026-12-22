@@ -4,7 +4,6 @@ import type { J3ChoiceItem, J3ChoiceValue } from "../primitives/options";
 import type { ComponentMetadata } from "./component";
 import type { J3MoneyKind } from "./money";
 import type { J3TabsItem } from "./tabs";
-import { indexOffset, virtualWindow, type J3VirtualListAlign } from "./virtual-list.ts";
 
 // J3Table (C3 row 12), J3DataTable (C3 row 13) and J3FilterBar (C3 row 14):
 // Data display > Tables, ported from frozen v1.38 data.js:1-96 and layout.js:109-112.
@@ -144,8 +143,6 @@ export const tableMetadata = {
 } satisfies ComponentMetadata<J3TableProps, J3TableSlots, J3TableEvents>;
 
 export interface J3DataTableProps extends Omit<J3TableProps, "selected"> {
-  /** Unique strings and finite numbers are IDs. Other values use stable numeric fallback keys. */
-  rowKey?: string;
   /** Controlled active sort state (`v-model:sort`). */
   sort?: J3TableSort;
   /** Controlled selected row keys (`v-model:selected`). */
@@ -162,15 +159,6 @@ export interface J3DataTableProps extends Omit<J3TableProps, "selected"> {
   pageSize?: number;
   /** Label for the default bulk action button (defaults to `"Apply to selection"`). */
   bulkLabel?: string;
-  /** Window fixed-height rows (automatic above 200 displayed rows). Custom cell slots,
-   * editable tables and stacked layouts always render in full, even with virtual=true. */
-  virtual?: boolean;
-  /** Scroll viewport height in pixels when row windowing is active (defaults to 360 px). */
-  height?: number;
-  /** Initial pixel estimate for the uniform row height. Tiny estimates can render every row, including during SSR. */
-  rowHeight?: number;
-  /** Extra rows rendered above and below the visible window when windowing is active (default 4). Large values can render all rows. */
-  overscan?: number;
 }
 
 export interface J3DataTableEvents {
@@ -195,43 +183,6 @@ export interface J3DataTableSlots {
   actions?(): unknown;
 }
 
-export interface J3DataTableMethods {
-  measure(): void;
-  scrollToIndex(index: number, align?: J3VirtualListAlign): void;
-}
-
-/** Geometry defaults for A57 table-row windowing on J3DataTable; none of these is a colour. */
-export const DATA_TABLE_WINDOW = {
-  /** Analyst A57: row windowing activates strictly above 200 displayed rows when `virtual` is unset. */
-  threshold: 200,
-  /** Default estimated body row height in pixels before DOM measurement (plain row: 18 px line + 12 px padding). */
-  rowHeight: 30,
-  /** Default estimated body row height in pixels when row selection checkboxes are shown (24 px control + 12 px padding). */
-  selectableRowHeight: 36,
-  /** Rows rendered beyond each edge of the visible window (matches J3VirtualList). */
-  overscan: 4,
-  /** Default viewport height in pixels when row windowing is active and `height` is omitted. */
-  viewport: 360,
-  /** Tables with at least this many displayed rows use zebra stripes; shorter tables use hairline dividers. */
-  zebraFrom: 6,
-} as const;
-
-export interface DataTableWindowInput {
-  count: number;
-  rowHeight: number;
-  overscan: number;
-  offset: number;
-  viewport: number;
-}
-
-export interface DataTableWindow {
-  start: number;
-  end: number;
-  topSpacer: number;
-  bottomSpacer: number;
-  totalHeight: number;
-}
-
 export const dataTableDefaults = {
   ...tableDefaults,
   sort: undefined,
@@ -241,10 +192,6 @@ export const dataTableDefaults = {
   query: undefined,
   pageSize: undefined,
   bulkLabel: undefined,
-  virtual: undefined,
-  height: undefined,
-  rowHeight: undefined,
-  overscan: undefined,
 } as const satisfies Partial<J3DataTableProps>;
 
 export const dataTableMetadata = {
@@ -267,10 +214,6 @@ export const dataTableMetadata = {
     query: { required: false, type: "string" },
     pageSize: { required: false, type: "number" },
     bulkLabel: { required: false, type: "string" },
-    virtual: { required: false, type: "boolean" },
-    height: { required: false, type: "number" },
-    rowHeight: { required: false, type: "number" },
-    overscan: { required: false, type: "number" },
     selectable: { required: false, type: 'boolean | "all"' },
   },
   slots: {
@@ -287,11 +230,8 @@ export const dataTableMetadata = {
     bulk: { payload: ["selected: J3TableRowKey[]"] },
     retry: { payload: [] },
   },
-  methods: {
-    measure: { parameters: [], returns: "void" },
-    scrollToIndex: { parameters: ["index: number", 'align?: "start" | "center" | "end" | "nearest"'], returns: "void" },
-  },
-} satisfies ComponentMetadata<J3DataTableProps, J3DataTableSlots, J3DataTableEvents, J3DataTableMethods>;
+  methods: {},
+} satisfies ComponentMetadata<J3DataTableProps, J3DataTableSlots, J3DataTableEvents>;
 
 export interface J3FilterBarProps {
   /** Controlled search query (`v-model`). */
@@ -365,7 +305,6 @@ export const SELECT_COLUMN_KEY = "__selected";
 export interface J3DataTableBridge {
   rows: readonly J3TableRow[];
   rowKeys: readonly J3TableRowKey[];
-  domKeys: readonly symbol[];
 }
 
 /** Module-internal bridge letting J3DataTable supply stable source row keys to J3Table without extra public props. */
@@ -385,17 +324,6 @@ export function tableColumnKey(column: J3TableColumn): string {
   const obj = tableColumnObject(column);
   if (obj) return obj.key ?? obj.value ?? obj.id ?? tableColumnLabel(obj);
   return String(column ?? "");
-}
-
-/** Keep cell state with the field when a selection or data column moves. */
-export function tableColumnDomKeys(columns: readonly J3TableColumn[]): string[] {
-  const counts = new Map<string, number>();
-  return columns.map((column) => {
-    const key = tableColumnKey(column);
-    const ordinal = counts.get(key) ?? 0;
-    counts.set(key, ordinal + 1);
-    return `${ordinal}:${key}`;
-  });
 }
 
 export function tableColumnWidth(column: J3TableColumn): { width: string } | undefined {
@@ -456,45 +384,4 @@ export function paginationTokens(current: number, pages: number): Array<number |
     out.push(n);
   }
   return out;
-}
-
-/** Sanitizes an explicit positive row height, falling back to `fallback`. */
-export function tableWindowRowHeight(value: number | undefined, fallback: number = DATA_TABLE_WINDOW.rowHeight): number {
-  return value !== undefined && Number.isFinite(value) && value > 0 ? value : fallback;
-}
-
-/** Sanitizes a whole, non-negative overscan row count. */
-export function tableWindowOverscan(value: number | undefined): number {
-  return value !== undefined && Number.isFinite(value) && value >= 0 ? Math.floor(value) : DATA_TABLE_WINDOW.overscan;
-}
-
-/** Computes the rendered row window `[start, end)` and top/bottom tbody spacer heights (A57 pattern). */
-export function computeTableWindow(input: DataTableWindowInput): DataTableWindow {
-  const count = Number.isFinite(input.count) && input.count > 0 ? Math.floor(input.count) : 0;
-  if (count <= 0) {
-    return { start: 0, end: 0, topSpacer: 0, bottomSpacer: 0, totalHeight: 0 };
-  }
-  const itemHeight = tableWindowRowHeight(input.rowHeight);
-  const overscan = tableWindowOverscan(input.overscan);
-  const viewport = Number.isFinite(input.viewport) && input.viewport > 0 ? input.viewport : DATA_TABLE_WINDOW.viewport;
-  const offset = Number.isFinite(input.offset) ? input.offset : 0;
-  const totalHeight = count * itemHeight;
-  const { start, end } = virtualWindow({ count, itemHeight, overscan, offset, viewport });
-  const topSpacer = start * itemHeight;
-  const bottomSpacer = (count - end) * itemHeight;
-  return { start, end, topSpacer, bottomSpacer, totalHeight };
-}
-
-/** Computes the clamped vertical scroll offset that brings logical row `index` into view. */
-export function tableRowIndexOffset(
-  index: number,
-  align: J3VirtualListAlign,
-  input: Omit<DataTableWindowInput, "overscan">,
-): number {
-  const count = Number.isFinite(input.count) && input.count > 0 ? Math.floor(input.count) : 0;
-  if (count <= 0) return 0;
-  const itemHeight = tableWindowRowHeight(input.rowHeight);
-  const viewport = Number.isFinite(input.viewport) && input.viewport > 0 ? input.viewport : DATA_TABLE_WINDOW.viewport;
-  const offset = Number.isFinite(input.offset) ? input.offset : 0;
-  return indexOffset(index, align, { count, itemHeight, viewport, offset });
 }

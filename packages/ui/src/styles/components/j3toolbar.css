@@ -1,0 +1,205 @@
+/* J3Toolbar: collect related tools in one keyboard group (inventory row 16, v1.38 navigation).
+   Base 1 px tool-strip frame uses v5 tool-frame (A72 / D-075) on v5 canvas; toolbars holding toggle
+   items (aria-pressed) take v5 structure (v1.38 html:3504 final cascade, A15) with faded 1 px v5 structure
+   vertical seams between adjacent items that hide beside the pressed, hovered or active item. Items reuse J3Button
+   (22 px tall, 0 8 px padding, 12 / 16 px D-061 rem products, 4 px gap): unselected draws v5 muted (lifting to
+   v5 bright on v5 selected on hover), pressed draws bold v5 heading on v5 select (v5 on-hover / v5 on-press, D-062),
+   busy items keep their label width (0 px shift) while turning J3Button's 12 px arc, and keyboard focus draws a
+   1 px solid v5 focus ring 1 px inside the button (v1.38 html:3596). */
+@layer j3.components {
+  .j3-toolbar {
+    display: inline-flex;
+    align-items: stretch;
+    flex-wrap: nowrap;
+    gap: 0;
+    width: fit-content;
+    max-width: 100%;
+    min-width: 0;
+    padding: 0;
+    border: var(--v5-size-hair) solid var(--color-v5-tool-frame);
+    border-radius: var(--radius-none);
+    background-color: var(--color-v5-canvas);
+    color: var(--color-v5-text);
+    font: var(--font-weight-regular) var(--v5-type-font-panel) / calc(1.384615rem * 0.8125) var(--v5-type-mono);
+    letter-spacing: normal;
+    box-shadow: none;
+    text-decoration-line: none;
+    box-sizing: border-box;
+    vertical-align: middle;
+    overflow: visible;
+  }
+
+  .j3-toolbar:has(> button[aria-pressed]) {
+    border-color: var(--color-v5-structure);
+  }
+
+  .j3-toolbar > .j3-button.j3-toolbar-item {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--v5-size-space-4);
+    min-width: 0;
+    height: 22px;
+    min-height: 22px;
+    margin: 0;
+    padding: 0 var(--v5-size-space-8);
+    border: 0;
+    border-radius: var(--radius-none);
+    background-color: transparent;
+    color: var(--color-v5-text);
+    font-family: var(--v5-type-mono);
+    font-size: calc(0.923077rem * 0.8125);
+    font-weight: var(--font-weight-regular);
+    line-height: calc(1.230769rem * 0.8125);
+    letter-spacing: normal;
+    box-shadow: none;
+    text-decoration-line: none;
+  }
+
+  .j3-toolbar > .j3-button.j3-toolbar-item > .j3-button-label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--v5-size-space-4);
+    line-height: inherit;
+    vertical-align: middle;
+  }
+
+  .j3-toolbar > .j3-button.j3-toolbar-item[aria-pressed="false"]:not(:disabled),
+  .j3-toolbar > .j3-button.j3-toolbar-item[aria-pressed="false"]:disabled {
+    color: var(--color-v5-muted);
+  }
+
+  .j3-toolbar > .j3-button.j3-toolbar-item[aria-pressed="true"]:not(:disabled) {
+    z-index: 1;
+    background-color: var(--color-v5-select);
+    color: var(--color-v5-heading);
+    font-weight: var(--font-weight-bold);
+    box-shadow: none;
+  }
+
+  .j3-toolbar > .j3-button.j3-toolbar-item:disabled {
+    opacity: var(--v5-state-disabled-opacity);
+    border: 0;
+    background-color: transparent;
+    cursor: not-allowed;
+  }
+
+  .j3-toolbar > .j3-button.j3-toolbar-item[aria-pressed="true"]:disabled {
+    background-color: var(--color-v5-hover);
+    color: var(--color-v5-heading);
+  }
+
+  .j3-toolbar:has(> button[aria-pressed]) > .j3-toolbar-item + .j3-toolbar-item::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 20%;
+    inset-inline-start: 0;
+    width: var(--v5-size-hair);
+    height: 60%;
+    border: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(transparent, var(--color-v5-structure) 12% 88%, transparent);
+    transition: opacity var(--v5-motion-motion-regular) ease-out;
+  }
+
+  .j3-toolbar > .j3-toolbar-item[aria-pressed="true"]::before {
+    content: none;
+  }
+
+  .j3-toolbar > .j3-toolbar-item:is([aria-pressed="true"], :active:not(:disabled, [data-j3-press-cancelled]))::before,
+  .j3-toolbar > .j3-toolbar-item:is([aria-pressed="true"], :active:not(:disabled, [data-j3-press-cancelled])) + .j3-toolbar-item::before {
+    opacity: 0;
+  }
+
+  @media (hover: hover) {
+    .j3-toolbar > .j3-toolbar-item:hover:not(:disabled)::before,
+    .j3-toolbar > .j3-toolbar-item:hover:not(:disabled) + .j3-toolbar-item::before {
+      opacity: 0;
+    }
+
+    .j3-toolbar > .j3-button.j3-toolbar-item[aria-pressed="false"]:hover:not(:disabled) {
+      z-index: 1;
+      background-color: var(--color-v5-selected);
+      color: var(--color-v5-bright);
+    }
+
+    .j3-toolbar > .j3-button.j3-toolbar-item[aria-pressed="true"]:hover:not(:disabled) {
+      z-index: 1;
+      background-color: var(--color-v5-on-hover);
+      color: var(--color-v5-heading);
+    }
+  }
+
+  .j3-toolbar > .j3-button.j3-toolbar-item[aria-pressed="false"]:active:not(:disabled, [data-j3-press-cancelled]) {
+    z-index: 1;
+    background-color: var(--color-v5-select);
+    color: var(--color-v5-heading);
+  }
+
+  .j3-toolbar > .j3-button.j3-toolbar-item[aria-pressed="true"]:active:not(:disabled, [data-j3-press-cancelled]) {
+    z-index: 1;
+    background-color: var(--color-v5-on-press);
+    color: var(--color-v5-heading);
+  }
+
+  .j3-toolbar > .j3-button.j3-toolbar-item:focus-visible {
+    z-index: 4;
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: -1px;
+  }
+
+  .j3-toolbar > .j3-button.j3-toolbar-item[aria-pressed="false"]:focus-visible:not(:disabled) {
+    color: var(--color-v5-muted);
+  }
+
+  .j3-toolbar > .j3-button.j3-toolbar-item[aria-pressed="true"]:focus-visible:not(:disabled) {
+    color: var(--color-v5-heading);
+  }
+
+  .j3-toolbar .j3-toolbar-count {
+    color: var(--color-v5-bright);
+    font-size: var(--v5-type-font-caption);
+    font-weight: var(--font-weight-regular);
+    line-height: inherit;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .j3-toolbar:has(> button[aria-pressed]) > .j3-toolbar-item + .j3-toolbar-item::before {
+      transition: none;
+    }
+  }
+
+  .j3-provider[data-j3-motion="reduce"] .j3-toolbar:has(> button[aria-pressed]) > .j3-toolbar-item + .j3-toolbar-item::before {
+    transition: none;
+  }
+
+  @media (forced-colors: active) {
+    .j3-toolbar > .j3-button.j3-toolbar-item:focus-visible {
+      outline-color: Highlight;
+    }
+
+    /* The last selector outranks the hover, press and focus inks above. */
+    .j3-toolbar > .j3-button.j3-toolbar-item[aria-pressed="true"]:disabled,
+    .j3-toolbar > .j3-button.j3-toolbar-item[aria-pressed="true"]:not(:disabled),
+    .j3-toolbar > .j3-button.j3-toolbar-item[aria-pressed="true"]:not(:disabled):is(:hover, :active, :focus-visible) {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      color: HighlightText;
+    }
+
+    /* The count and icon have inks of their own, which can vanish on the Highlight fill. Brand marks keep theirs. */
+    .j3-toolbar > .j3-button.j3-toolbar-item[aria-pressed="true"] > .j3-button-label > :is(.j3-toolbar-count, .j3-icon:not(.j3-icon-brand)) {
+      color: HighlightText;
+    }
+
+    /* The inset ring sits on the Highlight fill, so switch it to HighlightText to stay visible. */
+    .j3-toolbar > .j3-button.j3-toolbar-item[aria-pressed="true"]:focus-visible {
+      outline-color: HighlightText;
+    }
+  }
+}

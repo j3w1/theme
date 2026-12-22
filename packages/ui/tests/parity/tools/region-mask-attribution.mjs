@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * A112 region-mask attribution tool for J3Dialog and J3Drawer fractional-DPR
+ * A112 region-mask attribution tool for J3Dialog, J3Drawer and J3Prose fractional-DPR
  * composite parity allowances (following the A90 precedent).
  *
  * Derives disjoint crop-space device-pixel region masks purely from each
@@ -21,6 +21,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { isDeepStrictEqual } from "node:util";
 import { PNG } from "pngjs";
 
 const MARGIN_CSS = 4;
@@ -236,6 +237,34 @@ export function buildDialogDrawerMasks(values) {
   return masks;
 }
 
+// A152/A155: all four layout samples must agree. Coordinates are relative
+// to the prose root, so only the crop margin and DPR enter this conversion.
+function proseMasks(values) {
+  const { v138, kit } = values.pixels.proseLayout;
+  const layout = v138.after;
+  const dpr = values.profile.dpr;
+  if (!values.facts.valuesEqual || ![v138.before, kit.before, kit.after].every(r => isDeepStrictEqual(r, layout))) {
+    throw new Error("A155 requires matching Prose values and A152 layout rectangles");
+  }
+  const device = rect => toDeviceBox(rect, -MARGIN_CSS, -MARGIN_CSS, dpr);
+  const bars = layout.fences.flatMap(f => f.bars);
+  const lines = layout.fences.flatMap(f => f.lines).map(device);
+  // As with dialog headers, the last CSS pixel snaps to the device grid.
+  // Check the actual changed row and exact count separately in the composite.
+  const rule = (id, label, rects, inset) => {
+    const boxes = rects.map(device);
+    return { id, label, ruling: "A29", test: (x, y) => boxes.some(b =>
+      x >= Math.floor(b.x0 + inset * dpr) && x < Math.ceil(b.x1 - inset * dpr) &&
+      y >= Math.floor(b.y1 - dpr - 1) && y < Math.ceil(b.y1)) };
+  };
+  return [
+    rule("a29-heading", "A29 heading rule", layout.rules, 0),
+    rule("a29-fence", "A29 fence header", bars, 12),
+    { id: "a98-shell", label: "A98 shell glyphs", ruling: "A98", test: (x, y) =>
+      lines.some(b => x + 0.5 >= b.x0 && x + 0.5 < b.x1 && y + 0.5 >= b.y0 && y + 0.5 < b.y1) },
+  ];
+}
+
 function profileString(profile) {
   if (!profile) return "unknown";
   return `w${profile.width}${profile.touch ? "-touch" : ""}-dpr${profile.dpr}-s${profile.scale}`;
@@ -290,7 +319,8 @@ export function attributeCapture({ values, diffPng, masks: customMasks } = {}) {
   let masks = customMasks;
   if (!masks) {
     try {
-      masks = buildDialogDrawerMasks(values);
+      masks = values?.component === "j3prose" && values.state === "markdown"
+        ? proseMasks(values) : buildDialogDrawerMasks(values);
     } catch (error) {
       errors.push(error.message);
       masks = [];
@@ -361,6 +391,9 @@ export function attributeCapture({ values, diffPng, masks: customMasks } = {}) {
     );
   }
 
+  for (const id of ["a29-heading", "a29-fence"]) {
+    if (boxes[id] && boxes[id].minY !== boxes[id].maxY) errors.push(id + " must occupy exactly one row");
+  }
   const attributedSum = Object.values(counts).reduce((sum, n) => sum + n, 0);
   if (Number.isSafeInteger(changed) && attributedSum !== changed && errors.length === 0) {
     errors.push(`Attributed pixel sum (${attributedSum}) does not equal changed (${changed})`);
