@@ -85,6 +85,17 @@ export default {
       },
     },
     {
+      id: "a138-disabled-off-w1280-dpr1-5-s2-outline-pixels",
+      ruling: "A131(a) with A138 as amended by A180: the row moves by the prose line height, and the box outline carries raster noise at fractional DPR 1.5 (A48 / A26.2)",
+      cause: "Two causes, 2445 px in all, 0 unassigned. A131(a) line height: 2265 px on the label, at the same positions as w1440-dpr1.5-s2. A138/A180 box-outline raster: 180 px, max delta 1, only on the box's outline.",
+      removalTrigger: "permanent",
+      state: "disabled-off",
+      count: 1,
+      pixels: {
+        "w1280-dpr1.5-s2": {"v138Size": "363x48", "kitSize": "363x48", "v138Sha256": "c713df75d9aedde7075b644a6e1a69eba4025945314ad59715ce181887a3b5a1", "kitSha256": "9ec2aaf341855fc1a12e16a493e22509c2802c906fcab64f8eabd9337d5518a5", "changed": 2445},
+      },
+    },
+    {
       id: "a131-disabled-on-pixels",
       ruling: "A131(a) with A26.3: the row moves by the prose line height, and at text scale 2 v1.38 centres a wrapped label where the kit starts it",
       cause: "Pixels differ only by the line-height shift and, where the label wraps, v1.38's centred wrap (the button's default text-align leaking, A26.3).",
