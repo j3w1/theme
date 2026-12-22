@@ -56,6 +56,8 @@ void nextTick(async () => {
     await frames();
     const panel = target.querySelector<HTMLElement>(".j3-popover-panel")!;
     if (!panel.hasAttribute("data-sheet")) {
+      // The tool gives every element a 0.01 ms transition, so a moved panel would still report its old place.
+      panel.style.transition = "none";
       const align = () => {
         // The panel follows its trigger when the window reports a resize.
         window.dispatchEvent(new Event("resize"));
