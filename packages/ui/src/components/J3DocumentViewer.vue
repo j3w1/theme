@@ -174,7 +174,7 @@ const earlierPage = computed(() => earlier.value[page.value - 1]);
 let echo: { view: HTMLElement; top: number } | null = null;
 function follow(event: Event): void {
   const from = event.target as HTMLElement;
-  const views = [mainView.value?.view, earlierView.value?.view];
+  const views: (HTMLElement | null | undefined)[] = [mainView.value?.view, earlierView.value?.view];
   const other = views[1 - views.indexOf(from)];
   if (!views.includes(from) || !other || (echo?.view === from && echo.top === from.scrollTop)) return;
   other.scrollTop = from.scrollTop;
@@ -232,6 +232,8 @@ function onKeydown(event: KeyboardEvent): void {
 }
 // J3Card declares neither, so they pass through to its element as one object.
 const keys: Record<string, unknown> = { tabindex: -1, onKeydown };
+// viewer-motion measures the first scroll viewport inside this mark.
+const stage: Record<string, unknown> = { "data-j3-viewer-stage": "" };
 </script>
 
 <template>
@@ -317,7 +319,7 @@ const keys: Record<string, unknown> = { tabindex: -1, onKeydown };
             </J3Button>
           </div>
         </J3ScrollArea>
-        <div :class="['j3-doc-viewer-panes', { 'j3-doc-viewer-panes--split': split }]" data-j3-viewer-stage @scroll.capture="follow">
+        <div :class="['j3-doc-viewer-panes', { 'j3-doc-viewer-panes--split': split }]" v-bind="stage" @scroll.capture="follow">
           <J3ScrollArea
             ref="mainView"
             class="j3-doc-viewer-view"

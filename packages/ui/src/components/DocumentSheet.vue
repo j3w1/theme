@@ -1,15 +1,17 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import type { DocumentPage } from "../primitives/document-pages";
 import J3Badge from "./J3Badge.vue";
 import J3Match from "./J3Match.vue";
 
 // One drawn page of J3DocumentViewer; the comparison draws a second one. The main one is what viewer-motion measures.
 // Not exported.
-defineProps<{ page: DocumentPage; query: string; version?: string; main?: boolean }>();
+const props = defineProps<{ page: DocumentPage; query: string; version?: string; main?: boolean }>();
+const mark = computed<Record<string, unknown>>(() => (props.main ? { "data-j3-viewer-media": "" } : {}));
 </script>
 
 <template>
-  <div class="j3-doc-viewer-sheet" :data-j3-viewer-media="main ? '' : undefined">
+  <div class="j3-doc-viewer-sheet" v-bind="mark">
     <J3Badge v-if="version" :label="version" />
     <header v-if="page.header || page.ref" class="j3-doc-viewer-sheet-head">
       <strong v-if="page.header"><J3Match :text="page.header" :query="query" /></strong>

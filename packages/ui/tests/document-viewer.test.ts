@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { flushPromises, mount, type VueWrapper } from "@vue/test-utils";
 import { createSSRApp, h, nextTick } from "vue";
 import { renderToString } from "@vue/server-renderer";
-import UI, { J3DocumentViewer, J3Provider, J3ScrollArea, type J3DocumentViewerPage } from "../src/index";
+import UI, { J3DocumentViewer, J3Provider, J3ScrollArea, type J3DocumentViewerPage, type J3DocumentViewerProps } from "../src/index";
 import { readPdfPages, type J3PdfjsLike } from "../src/documents";
 import { documentPages, documentPdf } from "../src/primitives/document-pages";
 
@@ -373,7 +373,10 @@ describe("J3DocumentViewer server rendering and selection", () => {
     const wrapper = viewer({ docId: "doc-w12", comparePages: EARLIER, selectable: "all" });
     await press(wrapper, "c");
     await button(wrapper, "find").trigger("click");
-    for (const props of [{ selectable: "all" }, { selectable: false }, { error: "Interrupted." }, { error: "", loading: true }, { loading: false, pages: [] }]) {
+    const steps: Partial<J3DocumentViewerProps>[] = [
+      { selectable: "all" }, { selectable: false }, { error: "Interrupted." }, { error: "", loading: true }, { loading: false, pages: [] },
+    ];
+    for (const props of steps) {
       await wrapper.setProps(props);
       const parts = wrapper.findAll("[data-j3-selectable]");
       expect(parts.length).toBeGreaterThan(0);
