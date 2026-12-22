@@ -183,10 +183,18 @@
       outline-color: Highlight;
     }
 
-    .j3-toolbar > .j3-button.j3-toolbar-item[aria-pressed="true"] {
+    /* The last selector outranks the hover, press and focus inks above. */
+    .j3-toolbar > .j3-button.j3-toolbar-item[aria-pressed="true"]:disabled,
+    .j3-toolbar > .j3-button.j3-toolbar-item[aria-pressed="true"]:not(:disabled),
+    .j3-toolbar > .j3-button.j3-toolbar-item[aria-pressed="true"]:not(:disabled):is(:hover, :active, :focus-visible) {
       forced-color-adjust: none;
       background-color: Highlight;
       color: HighlightText;
+    }
+
+    /* The inset ring sits on the Highlight fill, so switch it to HighlightText to stay visible. */
+    .j3-toolbar > .j3-button.j3-toolbar-item[aria-pressed="true"]:focus-visible {
+      outline-color: HighlightText;
     }
   }
 }

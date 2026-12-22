@@ -187,6 +187,27 @@ describe("J3Pagination", () => {
     wrapper.unmount();
   });
 
+  it("moves back into range when the model lies outside the pages", async () => {
+    for (const [modelValue, pages, control, target] of [
+      [9, 5, "prev", 5], [-3, 5, "next", 1], [0, 5, "next", 1], [3, 0, "prev", 1],
+    ] as const) {
+      const wrapper = mount(J3Pagination, { props: { modelValue, pages } });
+      await wrapper.get(`button.j3-pagination-${control}`).trigger("click");
+      expect(wrapper.emitted("update:modelValue"), `${modelValue} of ${pages}`).toEqual([[target]]);
+      wrapper.unmount();
+    }
+  });
+
+  it.each([[undefined, "false"], [false, "false"], [true, "true"], ["all", "all"]] as const)("passes selectable %s to every button", (selectable, expected) => {
+    for (const more of [false, true]) {
+      const wrapper = mount(J3Pagination, { props: { pages: 5, modelValue: 2, more, selectable } });
+      const values = wrapper.findAll("button").map((b) => b.attributes("data-j3-selectable"));
+      expect(values.length).toBeGreaterThan(0);
+      expect(new Set(values)).toEqual(new Set([expected]));
+      wrapper.unmount();
+    }
+  });
+
   it("server-renders and hydrates cleanly without warnings or mismatches", async () => {
     const warnings: string[] = [];
     const App = defineComponent({

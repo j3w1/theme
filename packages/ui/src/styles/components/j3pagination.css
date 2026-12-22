@@ -180,10 +180,16 @@
       outline-color: Highlight;
     }
 
-    .j3-pagination .j3-button[aria-current="page"] {
+    /* Specific enough to outrank J3Button's joined-row ink and the hover, press and focus inks above. */
+    .j3-pagination .j3-pagination-pages > .j3-pagination-page[aria-current="page"]:not(:disabled) {
       forced-color-adjust: none;
       background-color: Highlight;
       color: HighlightText;
+    }
+
+    /* The inset ring sits on the Highlight fill, so switch it to HighlightText to stay visible. */
+    .j3-pagination .j3-button[aria-current="page"]:focus-visible {
+      outline-color: HighlightText;
     }
   }
 }

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, provide, ref, useAttrs } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, useAttrs } from "vue";
 import { useSelectable } from "../config";
 import {
   paginationDefaults,
@@ -7,7 +7,6 @@ import {
   type J3PaginationProps,
   type J3PaginationSlots,
 } from "../metadata/pagination";
-import { buttonGroupKey } from "../primitives/button-row";
 import J3Button from "./J3Button.vue";
 
 export type { J3PaginationEvents, J3PaginationProps, J3PaginationSlots } from "../metadata/pagination";
@@ -19,9 +18,6 @@ defineSlots<J3PaginationSlots>();
 
 const selectable = useSelectable("chrome", () => props.selectable);
 const attrs = useAttrs();
-// Provide buttonGroupKey so J3Button wraps its text in .j3-button-label (matching v1.38's span.label),
-// letting disabled Previous/Next fade only their label while keeping the joined frame intact.
-provide(buttonGroupKey, true);
 
 const isCoarse = ref(false);
 let pointerQuery: MediaQueryList | null = null;
@@ -84,14 +80,14 @@ const pageTokens = computed<PageToken[]>(() => {
   return tokens;
 });
 
+// A filter can leave the model outside the pages; the next step then lands on the nearest real page.
 function goTo(page: number): void {
-  if (page < 1 || page > totalPages.value) return;
-  emit("update:modelValue", page);
+  emit("update:modelValue", Math.max(1, Math.min(page, totalPages.value)));
 }
 
 function onMore(): void {
   if (atLast.value) return;
-  if (!props.more) emit("update:modelValue", currentPage.value + 1);
+  if (!props.more) goTo(currentPage.value + 1);
   emit("more");
 }
 </script>
@@ -109,6 +105,7 @@ function onMore(): void {
       v-if="appendMode"
       class="j3-pagination-more"
       variant="secondary"
+      :selectable="selectable"
       :disabled="atLast"
       @click="onMore"
     >{{ isCoarse ? "Load more" : "Show more" }}</J3Button>
@@ -116,6 +113,7 @@ function onMore(): void {
       <J3Button
         class="j3-pagination-prev"
         variant="secondary"
+        :selectable="selectable"
         :disabled="atFirst"
         @click="goTo(currentPage - 1)"
       >Previous</J3Button>
@@ -126,6 +124,7 @@ function onMore(): void {
             v-else
             class="j3-pagination-page"
             variant="tertiary"
+            :selectable="selectable"
             :aria-label="`Page ${token.page}`"
             :aria-current="token.page === currentPage ? 'page' : undefined"
             @click="goTo(token.page)"
@@ -135,6 +134,7 @@ function onMore(): void {
       <J3Button
         class="j3-pagination-next"
         variant="secondary"
+        :selectable="selectable"
         :disabled="atLast"
         @click="goTo(currentPage + 1)"
       >Next</J3Button>

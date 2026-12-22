@@ -177,3 +177,65 @@ test("J3Toolbar enforces v5 structure border, inset -1 px focus ring, roving arr
   await expect(wrapBtn).toHaveAttribute("aria-pressed", "true");
   await expect(root.locator("#tb-selects")).toHaveText("1");
 });
+
+test("J3Toolbar keeps a 4 px gap between a tool's icon, text and count", verification({
+  component: "j3toolbar",
+  category: "rendering",
+  states: ["default"],
+  variants: ["icon", "count"],
+  note: "Chromium measures the space between the icon, the text and the count of one tool.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const gaps = await root.locator("#tb-parts .j3-toolbar-item").evaluate(button => {
+    const range = document.createRange();
+    const walker = document.createTreeWalker(button, NodeFilter.SHOW_TEXT);
+    let text = walker.nextNode();
+    while (text && text.textContent !== "Forms") text = walker.nextNode();
+    range.selectNodeContents(text);
+    const label = range.getBoundingClientRect();
+    const icon = button.querySelector(".j3-icon").getBoundingClientRect();
+    const count = button.querySelector(".j3-toolbar-count").getBoundingClientRect();
+    return [label.left - icon.right, count.left - label.right];
+  });
+  for (const gap of gaps) expect(gap).toBeCloseTo(4, 1);
+});
+
+for (const [component, selector] of [
+  ["j3pagination", '#pg-live .j3-pagination-page[aria-current="page"]'],
+  ["j3toolbar", '#tb-default .j3-toolbar-item[aria-pressed="true"]'],
+]) {
+  test(`${component} marks its selected button with system colours when colours are forced`, verification({
+    component,
+    category: "appearance",
+    states: ["selected", "hover", "focus-visible"],
+    variants: ["default"],
+    note: "Chromium forcedColors emulation: Highlight fill, HighlightText ink and an inset HighlightText ring on keyboard focus.",
+  }), async ({ page }) => {
+    await page.emulateMedia({ forcedColors: "active" });
+    const root = await fixture(page);
+    const system = await root.evaluate(el => {
+      const probe = el.appendChild(document.createElement("i"));
+      probe.style.cssText = "forced-color-adjust: none; color: HighlightText; background-color: Highlight";
+      const { color, backgroundColor } = getComputedStyle(probe);
+      probe.remove();
+      return { color, backgroundColor };
+    });
+    const button = root.locator(selector);
+    const selected = async () => {
+      await expect(button).toHaveCSS("background-color", system.backgroundColor);
+      await expect(button).toHaveCSS("color", system.color);
+    };
+    await selected();
+    await button.hover();
+    await selected();
+    await button.focus();
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Tab");
+    await expect(button).toBeFocused();
+    await selected();
+    await expect(button).toHaveCSS("outline-style", "solid");
+    await expect(button).toHaveCSS("outline-width", "1px");
+    await expect(button).toHaveCSS("outline-offset", "-1px");
+    await expect(button).toHaveCSS("outline-color", system.color);
+  });
+}

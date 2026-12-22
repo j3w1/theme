@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, getCurrentInstance, provide, ref, useAttrs, type Component } from "vue";
+import { computed, getCurrentInstance, ref, useAttrs, type Component } from "vue";
 import { useJ3Config, useSelectable } from "../config";
 import {
   toolbarDefaults,
@@ -9,7 +9,6 @@ import {
   type J3ToolbarProps,
   type J3ToolbarSlots,
 } from "../metadata/toolbar";
-import { buttonGroupKey } from "../primitives/button-row";
 import { optionDisabled, optionText, optionValue, useChoiceFocus } from "../primitives/options";
 import J3Button from "./J3Button.vue";
 import J3Icon from "./J3Icon.vue";
@@ -31,8 +30,6 @@ const selectable = useSelectable("chrome", () => props.selectable);
 const config = useJ3Config();
 const attrs = useAttrs();
 const appContext = getCurrentInstance()?.appContext;
-// Wrap each J3Button's content in .j3-button-label so busy items keep their exact width (0 px shift).
-provide(buttonGroupKey, true);
 
 const root = ref<HTMLElement>();
 
@@ -124,6 +121,7 @@ function itemAttrs(item: J3ToolbarItem): Record<string, unknown> {
       :key="optionValue(item)"
       v-bind="itemAttrs(item)"
       variant="tertiary"
+      :selectable="selectable"
       class="j3-toolbar-item"
       :disabled="isOff(item)"
       :loading="isBusy(item)"

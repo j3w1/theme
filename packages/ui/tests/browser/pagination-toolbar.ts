@@ -105,6 +105,9 @@ createApp({
             h("output", { id: "tb-selects" }, String(selections.value)),
             h("output", { id: "tb-roving-out" }, String(editorTool.value)),
           ]),
+          h("section", { id: "tb-parts-section" }, [
+            h(J3Toolbar, { id: "tb-parts", label: "Parts", items: [{ label: "Forms", icon: "search", count: 1200 }] }),
+          ]),
         ]),
       );
   },

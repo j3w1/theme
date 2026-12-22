@@ -203,4 +203,20 @@ describe("J3Toolbar", () => {
     clientApp.unmount();
     host.remove();
   });
+
+  it.each([[undefined, "false"], [false, "false"], [true, "true"], ["all", "all"]] as const)("passes selectable %s to every tool", (selectable, expected) => {
+    const wrapper = mount(J3Toolbar, { props: { label: "Layout", items: ["List", "Grid"], selectable } });
+    expect(wrapper.findAll("button").map((b) => b.attributes("data-j3-selectable"))).toEqual([expected, expected]);
+    wrapper.unmount();
+  });
+
+  it("lays the icon, text and count out as separate parts of the label row", () => {
+    const wrapper = mount(J3Toolbar, { props: { label: "Tools", items: [{ label: "Forms", icon: "search", count: 1200 }] } });
+    const row = wrapper.get("button .j3-button-label").element;
+    const parts = [...row.childNodes].filter((node) => node.nodeType !== Node.COMMENT_NODE && node.textContent !== "" || node instanceof Element);
+    expect(parts).toHaveLength(3);
+    expect(parts[1].textContent).toBe("Forms");
+    expect((parts[2] as Element).classList.contains("j3-toolbar-count")).toBe(true);
+    wrapper.unmount();
+  });
 });
