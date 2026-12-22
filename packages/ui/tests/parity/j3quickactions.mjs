@@ -17,6 +17,10 @@ export default {
   },
   parts: {
     root: ":scope",
+    // A212: the Request button, its icon circle and its label.
+    request: ":scope > button:nth-child(4)",
+    requestIcon: ":scope > button:nth-child(4) .j3-fin-icon",
+    requestLabel: ":scope > button:nth-child(4) :is(.qa-label, .j3-quick-actions-label)",
   },
   states: {
     default: {

@@ -17,6 +17,8 @@ export default {
   },
   parts: {
     root: ":scope",
+    // A212: the currency symbol; the loading state draws none, so its skeleton's lines are measured there instead.
+    symbol: ":is(.amt-sym, .j3-amount-field-sym, .j3-skeleton > div)",
   },
   states: {
     editable: {
