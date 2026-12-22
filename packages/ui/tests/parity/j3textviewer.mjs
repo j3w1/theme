@@ -30,7 +30,6 @@ export default {
     width: "container",
     props: {},
   },
-  // The tool needs each part once in every state, and only the root is; the crops compare the rest.
   parts: { root: ":scope" },
   states: {
     wrapped: {
@@ -38,6 +37,11 @@ export default {
       drive: "rest",
       v138: unit(1),
       kit: "#pf-text-viewer",
+      parts: {
+        body: ".tv-body, .j3-text-viewer-body",
+        "line-number": ".tv-ln, .j3-text-viewer-number",
+        line: ".tv-txt, .j3-text-viewer-text",
+      },
       props: { title: "tallowbox-payment-instruction.txt", text },
     },
     loading: {
