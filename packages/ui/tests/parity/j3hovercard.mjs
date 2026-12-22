@@ -9,7 +9,9 @@
 //   opens the sheet, which moves focus to Close, so the link part is Close there. The crop is then the trigger under
 //   the scrim, so its pixels carry the D-055 dim and are not expected to be equal; the values are.
 // - tap: v138Open taps the live v1.38 trigger and the crop is the open sheet. The tool then blurs it on both sides, so
-//   a sheet that did not stay open fails. Coarse pointers only: a mouse click on v1.38's trigger follows its link.
+//   a sheet that did not stay open fails. The sheet needs a coarse pointer. A finger or pen press opens the card pinned
+//   on any screen (v1.38 hovercard.js), anchored on a fine one; this state does not capture that, because v138Open
+//   clicks with the mouse there and a mouse click follows v1.38's link.
 //
 // Expected differences, to be pinned from hosted runs under their rulings: the scrim is color.v5.backdrop (65 %) where
 // v1.38 dims at 60 % (D-055, A12). Hover-open (300 ms) has no state here: the tool measures right after the pointer
