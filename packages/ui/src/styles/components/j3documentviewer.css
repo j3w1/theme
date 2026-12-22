@@ -1,4 +1,4 @@
-/* J3DocumentViewer: paged document reader on J3Card (C5 row 5; v1.38 .j3-doc-viewer, .dv-* and .pdf-sheet, final
+/* J3DocumentViewer: paged document reader on J3Card (C5 row 5; v1.38's document viewer and PDF sheet rules, final
    cascade). Bars and rail sit on v5 raised with 1 px v5 data-rule lines (D-073), the search bar on v5 strip (D-060).
    Text sizes are v1.38 rem * 0.8125 (D-061); spacing, borders and the 400 px workspace stay px (A16). */
 @layer j3.components {
