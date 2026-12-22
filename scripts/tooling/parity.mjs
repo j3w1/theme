@@ -12,10 +12,11 @@ import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { PNG } from "pngjs";
+import { svgBoxes, svgCaptures } from "./parity-svg-aa.mjs";
 import { assertVisualBrowser, assertVisualEnvironment, pixelDifference, visualClock, visualOptions, visualSystem } from "../ci/visual.mjs";
 import {
   captureFacts, checkOutput, chooseCropMargin, collectZeroMarginPaintSnapshot, compareValues, cropBox, CropOverflow, declaredProps, driveOf, evaluateZeroMarginPaint, holderWidth, isWholeDevicePixelOrigin, judge, KIT_MOTION_CSS, kitProps,
-  loadComponent, loadPreviousSummary, MARGIN, matrixName, MEASURED_STYLE_PROPERTIES, NOT_COMPARABLE_OVERFLOW, notComparableFor, parseArgs, profileName, profiles, readReference,
+  loadComponent, loadPreviousSummary, MARGIN, matrixName, MEASURED_STYLE_PROPERTIES, NOT_COMPARABLE_OVERFLOW, notComparableFor, parityBrowserArgs, parseArgs, profileName, profiles, readReference,
   rectDeltas, Refusal, runnerClassOf, scrollerContentSize, splitInputs, fixtureInputs, REFERENCE_SHA256, repoRoot, summarizeRasterOnly,
   summarizeShiftCompares, summaryMarkdown, targetOf, wholePixelShift,
 } from "./parity-lib.mjs";
@@ -441,6 +442,9 @@ async function captureV138(browser, { origin, reference, fonts, component, state
     // in whole steps of the placement's step, so a whole-pixel specimen stays whole.
     if (how === "focus") { await centre(); await settle(page); }
     const result = await measure(page, v138Selector, component.parts, fonts.families, target);
+    if (state.svgSelectors) result.svgBoxes = await page.evaluate(svgBoxes, {
+      root: v138Selector, selectors: state.svgSelectors, badge: state.badge, margin: MARGIN, dpr: profile.dpr,
+    });
     if (REACHED[how] && !reachedOn(result, how)) throw new Error(`v1.38 specimen did not reach ${how} by real input${target === "root" ? "" : ` on ${target}`}`);
     // The specimen's nearest scroller that scrolls, which the kit fixture reproduces at the same place and offset.
     const scroller = await page.evaluate(selector => {
@@ -593,6 +597,9 @@ async function captureKit(browser, {
     const target = targetOf(state, "kit");
     await drive(page, state.kit, how, component.parts[target]);
     const result = await measure(page, state.kit, component.parts, fonts.families, target);
+    if (state.svgSelectors) result.svgBoxes = await page.evaluate(svgBoxes, {
+      root: state.kit, selectors: state.svgSelectors, badge: state.badge, margin: MARGIN, dpr: profile.dpr,
+    });
     // The kit must reach its driven state by real input too, also when the v1.38 side is a held copy (#193 a2.4).
     if (REACHED[how] && !reachedOn(result, how)) throw new Error(`Kit ${target} did not reach ${how} by real input`);
     // The holder's measured width and the reduced motion the holder reads, recorded for values.json.
@@ -657,18 +664,20 @@ async function run(argv) {
       logLevel: "warn", clearScreen: false,
     });
     await server.listen();
-    browser = await chromium.launch({ headless: true });
+    const browserArgs = parityBrowserArgs(component.id);
+    browser = await chromium.launch({ headless: true, args: browserArgs });
     assertVisualBrowser(browser);
     const sys = visualSystem();
     const runnerClass = runnerClassOf(sys.os?.[2]);
     environment = {
-      browser: browser.version(), ...sys, runnerClass, clock: visualClock, locale: visualOptions.locale,
+      browser: browser.version(), browserArgs, ...sys, runnerClass, clock: visualClock, locale: visualOptions.locale,
       timezoneId: visualOptions.timezoneId, reducedMotion: visualOptions.reducedMotion, colorScheme: visualOptions.colorScheme,
       fonts: fonts.digest, reference: REFERENCE_SHA256,
     };
     for (const profile of profiles(options)) {
       for (const name of stateNames) {
-        const state = component.states[name];
+        const svg = svgCaptures[`${component.id}/${name}/${profileName(profile)}`];
+        const state = svg ? { ...component.states[name], svgSelectors: svg.selectors, badge: svg.badge } : component.states[name];
         const capture = {
           state: name, inventory: state.inventory, profile, differences: [], pixels: { changed: 0 },
           ...(state.scrollLayer === true ? { scrollLayer: true } : {}),
@@ -694,6 +703,7 @@ async function run(argv) {
             openedViaTrigger: v138.openedViaTrigger, v138ZeroMargin: v138.zeroMargin,
             v138HasPng4: Boolean(v138.png), v138Overflow4: v138.overflow4, v138OutOfBounds4: v138.outOfBounds4, v138Viewport: v138.viewport,
           });
+          if (svg && kit.cropMargin !== MARGIN) throw new Error("D-082 requires the standard crop margin");
           if (kit.cropMargin !== 0 && !v138.png) {
             if (v138.overflow4) throw new CropOverflow("v138", v138.overflow4);
             throw new Error(`The crop ${JSON.stringify(v138.outOfBounds4?.clip)} leaves the ${v138.viewport.width} x ${v138.viewport.height} viewport`);
