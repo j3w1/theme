@@ -44,7 +44,7 @@ export const scrollAreaMetadata = {
 } satisfies ComponentMetadata<J3ScrollAreaProps, J3ScrollAreaSlots, Record<never, never>, J3ScrollAreaMethods>;
 
 /** Geometry from scroll.bar (SPEC-5.0-final-v2) and the frozen v1.38 ScrollArea; none of these is a colour. */
-export const SCROLL = Object.freeze({
+export const SCROLL = /* @__PURE__ */ Object.freeze({
   /** Areas shorter than this along their axis drop the arrows and use the short inset. */
   small: 160,
   /** Thumb inset from each end of the gutter, in pixels. */

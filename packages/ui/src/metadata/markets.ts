@@ -3,8 +3,8 @@ import type { J3ChoiceValue } from "../primitives/options";
 import type { ComponentMetadata } from "./component";
 import type { J3SegmentedItem } from "./segmented";
 
-// J3FxRate, J3FxConverter, and J3TimeRange metadata (C3 rows 42, 43, 46; Finance > Markets;
-// promoted from frozen v1.38 finance.js).
+// J3FxRate, J3FxConverter, J3AssetRow, and J3TimeRange metadata
+// (C3 rows 42-44, 46; Finance > Markets; promoted from frozen v1.38 finance.js).
 
 export const DEFAULT_FX_RATES: Readonly<Record<string, number>> = {
   "USD/CNY": 7.2485,
@@ -203,3 +203,63 @@ export const timeRangeMetadata = {
   },
   methods: {},
 } satisfies ComponentMetadata<J3TimeRangeProps, J3TimeRangeSlots, J3TimeRangeEvents>;
+
+export interface J3AssetRowSelectPayload {
+  readonly code: string;
+  readonly name: string;
+  readonly amount: number;
+}
+
+export interface J3AssetRowProps {
+  /** ISO 4217 currency or instrument code rendered in J3CurrencyCoin and as the fallback subtitle (e.g. "USD"). */
+  code?: string;
+  /** Primary account or instrument name (e.g. "US Dollar Reserve"). */
+  name?: string;
+  /** Secondary line beneath the name; defaults to code when omitted. */
+  subtitle?: string;
+  /** Balance or market value formatted with J3Money (Rulebook §20; non-finite values fall back to 0). */
+  amount?: number;
+  /** ISO 4217 currency code used to format amount (e.g. "USD", "CNY", "PEN"). */
+  currency?: string;
+  /** Signed percentage change rendered as an unsigned change pill with a directional arrow. */
+  changePct?: number;
+  /** Recent series points rendered as a 68 x 22 px mini sparkline (hidden on narrow containers <= 550 px and coarse pointers). */
+  sparkline?: readonly number[];
+  /** Optional 1-2 character initials shown inside a circular badge (32 px at the default text size, growing with text) instead of J3CurrencyCoin. */
+  initials?: string;
+  /** Renders the row as an interactive button (default true); false renders a static div row. */
+  interactive?: boolean;
+  /** Marks the row selected (aria-pressed="true" when interactive) with the v5 hover fill and heading ink. */
+  selected?: boolean;
+  /** Renders a 2-line J3Skeleton placeholder with avatar while the row is loading. */
+  loading?: boolean;
+  selectable?: J3Selectable;
+}
+
+export interface J3AssetRowEvents {
+  select: [payload: J3AssetRowSelectPayload];
+}
+
+export type J3AssetRowSlots = Record<never, never>;
+
+export const assetRowMetadata = {
+  props: {
+    code: { required: false, type: "string", default: "USD" },
+    name: { required: false, type: "string", default: "US Dollar Reserve" },
+    subtitle: { required: false, type: "string" },
+    amount: { required: false, type: "number", default: 0 },
+    currency: { required: false, type: "string", default: "USD" },
+    changePct: { required: false, type: "number" },
+    sparkline: { required: false, type: "readonly number[]" },
+    initials: { required: false, type: "string" },
+    interactive: { required: false, type: "boolean", default: true },
+    selected: { required: false, type: "boolean", default: false },
+    loading: { required: false, type: "boolean", default: false },
+    selectable: { required: false, type: 'boolean | "all"' },
+  },
+  slots: {},
+  events: {
+    select: { payload: ["payload: J3AssetRowSelectPayload"] },
+  },
+  methods: {},
+} satisfies ComponentMetadata<J3AssetRowProps, J3AssetRowSlots, J3AssetRowEvents>;

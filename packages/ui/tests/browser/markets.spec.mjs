@@ -277,5 +277,96 @@ test(
     await trChosen.focus();
     await page.keyboard.press("ArrowRight");
     await expect(page.locator('#ssr-time-range button[role="radio"][aria-checked="true"]')).toHaveText("3M");
+
+    expect(ssrHtml).toContain("J3AssetRow");
+  },
+);
+
+test(
+  "J3AssetRow matches v1.38 cascade, badge sizes under text scaling, and forced-colors legibility",
+  verification({
+    component: "j3assetrow",
+    category: "appearance",
+    states: ["live", "selected", "loading", "forced-colors"],
+    variants: ["initials"],
+    note: "Chromium computed style, interaction, forced-colors, and badge size checks for J3AssetRow: the coin stays 32 px and the initials badge follows text scaling. Pixel parity runs via hosted parity workflow.",
+  }),
+  async ({ page }) => {
+    const root = await fixture(page);
+
+    // J3AssetRow at 200 % text scaling: the coin sprite stays 32 px; the initials badge grows with its text to 64 px
+    const arPositive = root.locator("#ar-positive");
+    const arSelected = root.locator("#ar-selected");
+    const arInitials = root.locator("#ar-initials");
+    await expect(arPositive).toHaveCSS("line-height", "18px");
+    await expect(arSelected).toHaveCSS("line-height", "18px");
+    await expect(arSelected).toHaveCSS("color", "rgb(255, 162, 167)");
+    await expect(arSelected).toHaveAttribute("aria-pressed", "true");
+    await arPositive.click();
+    expect(await page.evaluate(() => window.marketsEvents.assetSelections)).toEqual([
+      { code: "USD", name: "US Dollar Reserve", amount: 84240.5 },
+    ]);
+    for (const [row, fill] of [[arPositive, V5.select], [arSelected, V5.onPress]]) {
+      await row.hover();
+      await page.mouse.down();
+      await expect(row).toHaveCSS("background-color", fill);
+      await page.mouse.up();
+    }
+
+    await page.evaluate(() => { document.documentElement.style.fontSize = "32px"; });
+    const arCoinBox = await arPositive.locator(".j3-currency-coin-mark").first().boundingBox();
+    const arInitBox = await arInitials.locator(".j3-asset-initials").boundingBox();
+    expect(Math.round(arCoinBox.width)).toBe(32);
+    expect(Math.round(arCoinBox.height)).toBe(32);
+    expect(Math.round(arInitBox.width)).toBe(64);
+    expect(Math.round(arInitBox.height)).toBe(64);
+    await expect(arInitials.locator(".j3-asset-initials")).toHaveCSS("font-size", "22px");
+    await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+
+    // Forced-colors: active legibility on selected J3AssetRow
+    await page.emulateMedia({ forcedColors: "active" });
+    const sys = await page.evaluate(() => {
+      const probe = document.createElement("div");
+      probe.style.backgroundColor = "Highlight";
+      probe.style.borderColor = "HighlightText";
+      document.body.appendChild(probe);
+      const s = getComputedStyle(probe);
+      const out = { highlight: s.backgroundColor, highlightText: s.borderTopColor };
+      probe.remove();
+      return out;
+    });
+    await expect(arSelected).toHaveCSS("background-color", sys.highlight);
+    await expect(arSelected.locator(".j3-asset-name")).toHaveCSS("color", sys.highlightText);
+    await page.emulateMedia({ forcedColors: "none" });
+  },
+);
+
+test(
+  "J3AssetRow has zero horizontal overflow at 1440 px and 412 px (100% and 200% text scale)",
+  verification({
+    component: "j3assetrow",
+    category: "rendering",
+    states: ["live", "scale-200"],
+    variants: ["default"],
+    note: "Chromium viewport reflow audit for J3AssetRow at 1440 px and 412 px across 100 % and 200 % text scale confirming zero document horizontal overflow.",
+  }),
+  async ({ page }) => {
+    for (const [width, scale] of [
+      [1440, 1],
+      [412, 1],
+      [412, 2],
+    ]) {
+      await page.setViewportSize({ width, height: 900 });
+      await fixture(page);
+      if (scale !== 1) {
+        await page.evaluate((s) => { document.documentElement.style.fontSize = `${16 * s}px`; }, scale);
+        await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+      }
+      const metrics = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+      }));
+      expect(metrics.scrollWidth, `doc overflow at ${width}px s=${scale}`).toBeLessThanOrEqual(metrics.clientWidth);
+    }
   },
 );
