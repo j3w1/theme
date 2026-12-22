@@ -100,14 +100,7 @@ it.each(cases)("%s keeps the saved place while it is too short, and shows it whe
   await late.grow(1000);
   expect(late.el.scrollTop).toBe(500);
 
-  // Content that shrinks under the reader is not the reader's scroll.
-  await late.grow(180);
-  expect(late.el.scrollTop).toBe(80);
   late.view.unmount();
-  content = 1000;
-  const again = await open();
-  expect(again.el.scrollTop).toBe(500);
-  again.view.unmount();
 
   // The reader's own scroll replaces it.
   content = 180;

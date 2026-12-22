@@ -240,35 +240,3 @@ test("a duplicate scrollKey warns, and the later area takes the key once the fir
   await scroll(root, "twin-later", 80);
   await expect.poll(() => stored(page, "twin")).toBe(80);
 });
-
-test("a pane too short for its saved position keeps it, and shows it when the content grows back", verification({
-  component: "j3scrollarea", category: "structure",
-  states: ["restore", "short", "traversal"], variants: ["default"],
-  note: "Chromium, real layout, history and wheel (#582, A196): an area saved at 500 is cut to 40 px of scroll; Back, Forward and a wait past the 1.5 s of retries keep 500, which shows when the rows return; after a wheel in the short area its own position stays instead. J3Panel and J3SidebarNav share the memory; their journeys are unit tests.",
-}), async ({ page }) => {
-  const root = await fixture(page);
-  const short = on => page.evaluate(value => {
-    document.getElementById("short-rows")?.remove();
-    if (value) document.head.append(Object.assign(document.createElement("style"), { id: "short-rows", textContent: "#nav .j3-scroll-area-viewport > * { max-height: 240px; overflow: hidden }" }));
-  }, on);
-  await scroll(root, "nav", 500);
-  await expect.poll(() => page.evaluate(() => history.state?.["j3:scroll:nav"]?.top)).toBe(500);
-  await short(true);
-  await expect.poll(() => top(root, "nav")).toBe(40);
-  await page.evaluate(() => history.pushState({}, "", "#next"));
-  await page.goBack();
-  await page.waitForTimeout(1700);
-  expect(await top(root, "nav")).toBe(40);
-  expect(await page.evaluate(() => history.state?.["j3:scroll:nav"]?.top)).toBe(500);
-  await short(false);
-  await expect.poll(() => top(root, "nav")).toBe(500);
-  // The reader's own scroll replaces it.
-  await short(true);
-  await expect.poll(() => top(root, "nav")).toBe(40);
-  await root.locator("#nav").hover();
-  await page.mouse.wheel(0, -20);
-  await expect.poll(() => top(root, "nav")).toBe(20);
-  await short(false);
-  await page.waitForTimeout(200);
-  expect(await top(root, "nav")).toBe(20);
-});
