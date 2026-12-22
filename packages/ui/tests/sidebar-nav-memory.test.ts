@@ -1211,10 +1211,10 @@ it("remembers no groups without the Navigation API, and works", async () => {
 });
 
 // Moved from sidebar-nav.test.ts as it was before #491.
-const stubNavigation = (_key: string, state: unknown) => installNavHarness("#stub", state);
+const stubNavigation = (state: unknown, url = "#stub") => installNavHarness(url, state);
 
 it("keeps the open groups and the scroll position per history entry only under a scrollKey on Navigation API hosts", async () => {
-  const navHost = stubNavigation("key-1", { router: 1 });
+  const navHost = stubNavigation({ router: 1 });
   try {
     const first = mount(J3SidebarNav, { props: { groups, modelValue: "overview", scrollKey: "app/sidebar" }, attachTo: document.body });
     await nextTick();
@@ -1236,7 +1236,7 @@ it("keeps the open groups and the scroll position per history entry only under a
     expect(titleOf(moved, "Settings").attributes("aria-expanded")).toBe("true");
     moved.unmount();
     // Without a scrollKey nothing is written or read.
-    navHost.push({ router: 2 }, "key-2");
+    navHost.push({ router: 2 });
     const keyless = mount(J3SidebarNav, { props: { groups, modelValue: "overview" }, attachTo: document.body });
     await nextTick();
     await titleOf(keyless, "Settings").trigger("click");
@@ -1250,7 +1250,7 @@ it("keeps the open groups and the scroll position per history entry only under a
 });
 
 it("preserves destination disclosures on Back when the router updates modelValue after popstate on Navigation API hosts", async () => {
-  const navHost = stubNavigation("back-a", { router: "a" });
+  const navHost = stubNavigation({ router: "a" });
   try {
     const wrapper = mount(J3SidebarNav, { props: { groups, modelValue: "overview", scrollKey: "app/back" }, attachTo: document.body });
     await nextTick();
@@ -1261,7 +1261,7 @@ it("preserves destination disclosures on Back when the router updates modelValue
     expect(titleOf(wrapper, "Workspace").attributes("aria-expanded")).toBe("false");
 
     // Navigate forward to Entry B (profile): Settings opens, Entry B records it.
-    navHost.push({ router: "b" }, "back-b");
+    navHost.push({ router: "b" });
     await wrapper.setProps({ modelValue: "profile" });
     await nextTick();
     expect(titleOf(wrapper, "Settings").attributes("aria-expanded")).toBe("true");
@@ -1281,7 +1281,7 @@ it("preserves destination disclosures on Back when the router updates modelValue
 });
 
 it("restores valid snapshots with no current item and restores the saved current item in uncontrolled mode on Navigation API hosts", async () => {
-  const navHost = stubNavigation("u1", { router: "u1" });
+  const navHost = stubNavigation({ router: "u1" });
   try {
     // Case A: uncontrolled nav with no selected item (current: null) keeps closed groups across remount.
     const noCurrent = mount(J3SidebarNav, { props: { groups, scrollKey: "uncontrolled/null" }, attachTo: document.body });
@@ -1298,7 +1298,7 @@ it("restores valid snapshots with no current item and restores the saved current
     remountNull.unmount();
 
     // Case B: uncontrolled nav restores the saved current item AND disclosures on remount.
-    navHost.push({ router: "u2" }, "u2");
+    navHost.push({ router: "u2" });
     const picked = mount(J3SidebarNav, { props: { groups, scrollKey: "uncontrolled/picked" }, attachTo: document.body });
     await nextTick();
     const overview = picked.findAll(".j3-sidebar-nav-item").find((row) => row.text() === "Overview")!;
@@ -1318,7 +1318,7 @@ it("restores valid snapshots with no current item and restores the saved current
 });
 
 it("keeps the value type of numeric and string current values in history records and matching on Navigation API hosts", async () => {
-  const navHost = stubNavigation("t1", { router: "t1" });
+  const navHost = stubNavigation({ router: "t1" });
   try {
     const typedGroups: J3SidebarNavGroup[] = [
       { id: "work", label: "Work", items: [{ label: "Num One", value: 1 }, { label: "Str One", value: "1" }] },
@@ -1346,7 +1346,7 @@ it("keeps the value type of numeric and string current values in history records
 });
 
 it("starts from defaults and the active branch when switching to an unused scrollKey on Navigation API hosts", async () => {
-  const navHost = stubNavigation("k1", { router: "k1" });
+  const navHost = stubNavigation({ router: "k1" });
   try {
     const wrapper = mount(J3SidebarNav, { props: { groups, modelValue: "overview", scrollKey: "nav/a" }, attachTo: document.body });
     await nextTick();
@@ -1369,7 +1369,7 @@ it("starts from defaults and the active branch when switching to an unused scrol
 });
 
 it("keeps the source entry snapshot intact while a guarded router.push is pending, then restores it on Back on Navigation API hosts", async () => {
-  const navHost = stubNavigation("guard-c-a", { current: "/overview" }, "/overview");
+  const navHost = stubNavigation({ current: "/overview" }, "/overview");
   try {
     const routedGroups: J3SidebarNavGroup[] = [
       { id: "work", label: "Work", items: [{ label: "Overview", value: "overview", to: "/overview" }] },
@@ -1388,7 +1388,7 @@ it("keeps the source entry snapshot intact while a guarded router.push is pendin
             return;
           }
           const path = typeof to === "string" ? to : (to.path ?? "/");
-          navHost.push({ current: path }, "guard-c-b", path);
+          navHost.push({ current: path }, path);
           boundCurrent.value = path === "/account" ? "account" : "overview";
           resolve(undefined);
         };
@@ -1442,7 +1442,7 @@ it("keeps the source entry snapshot intact while a guarded router.push is pendin
     bound.unmount();
 
     // Unbound mode with a guarded push and Back.
-    navHost.push({ current: "/overview-u" }, "guard-u-a", "/overview-u");
+    navHost.push({ current: "/overview-u" }, "/overview-u");
     let releaseUnbound: ((allow: boolean) => void) | null = null;
     const unboundRouter = {
       resolve: (to: string | { path?: string }) => ({ href: typeof to === "string" ? to : (to.path ?? "") }),
@@ -1453,7 +1453,7 @@ it("keeps the source entry snapshot intact while a guarded router.push is pendin
             return;
           }
           const path = typeof to === "string" ? to : (to.path ?? "/");
-          navHost.push({ current: path }, "guard-u-b", path);
+          navHost.push({ current: path }, path);
           resolve(undefined);
         };
       }),
@@ -1483,7 +1483,7 @@ it("keeps the source entry snapshot intact while a guarded router.push is pendin
 });
 
 it("keeps saved disclosure intent across a delayed-data remount in both controlled and unbound modes on Navigation API hosts", async () => {
-  const navHost = stubNavigation("delayed-c", { router: "delayed-c" });
+  const navHost = stubNavigation({ router: "delayed-c" });
   try {
     const twoGroups: J3SidebarNavGroup[] = [
       { id: "work", label: "Work", items: [{ label: "Overview", value: "overview" }] },
@@ -1512,7 +1512,7 @@ it("keeps saved disclosure intent across a delayed-data remount in both controll
     c2.unmount();
 
     // Controlled mode with even the active Work group closed: delayed groups must not reopen Work either.
-    navHost.push({ router: "delayed-c2" }, "delayed-c2");
+    navHost.push({ router: "delayed-c2" });
     const c3 = mount(J3SidebarNav, {
       props: { groups: twoGroups, modelValue: "overview", scrollKey: "delayed/controlled-all-closed" },
       attachTo: document.body,
@@ -1534,7 +1534,7 @@ it("keeps saved disclosure intent across a delayed-data remount in both controll
     c4.unmount();
 
     // Unbound mode (with current item selected): close Settings, unmount, remount with groups: [], then supply groups.
-    navHost.push({ router: "delayed-u" }, "delayed-u");
+    navHost.push({ router: "delayed-u" });
     const u1 = mount(J3SidebarNav, {
       props: { groups: twoGroups, scrollKey: "delayed/unbound" },
       attachTo: document.body,
@@ -1557,7 +1557,7 @@ it("keeps saved disclosure intent across a delayed-data remount in both controll
     u2.unmount();
 
     // Unbound mode (no current item): close Settings, unmount, remount with groups: [], then supply groups.
-    navHost.push({ router: "delayed-unull" }, "delayed-unull");
+    navHost.push({ router: "delayed-unull" });
     const u3 = mount(J3SidebarNav, {
       props: { groups: twoGroups, scrollKey: "delayed/unbound-null" },
       attachTo: document.body,
