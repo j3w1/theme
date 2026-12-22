@@ -117,7 +117,9 @@ export function useViewerMotion(
   function settle(speed = zero()): void {
     stop();
     const from = pan.value;
-    const goal = bound({ x: from.x + speed.x * 80, y: from.y + speed.y * 80 });
+    // Reduced motion drops the glide itself, not only its animation: the picture stays where it was let go.
+    const glide = still() ? 0 : 80;
+    const goal = bound({ x: from.x + speed.x * glide, y: from.y + speed.y * glide });
     if (still()) {
       pan.value = goal;
       return;
