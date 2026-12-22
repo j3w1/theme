@@ -118,6 +118,12 @@
 @import "./components/j3jsonviewer.css";
 @import "./components/j3diagnostics.css";
 @import "./components/j3exampleframe.css";
+@import "./components/j3docslayout.css";
+@import "./components/j3docsoutline.css";
+@import "./components/j3pager.css";
+@import "./components/j3apitable.css";
+@import "./components/j3dosanddonts.css";
+@import "./components/j3callout.css";
 @import "./components/j3docssearch.css";
 @import "./components/j3versionswitch.css";
 @import "./components/j3pageactions.css";
