@@ -2206,6 +2206,38 @@ Import from `@j3w1/ui`.
 | `tab` | `tab: J3FileBrowserTab` |
 | `close-tab` | `tab: J3FileBrowserTab` |
 
+## J3RemoteFrame
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `state` | `"connected" \| "connecting" \| "lost" \| "paused" \| "disconnected"` | No | `"disconnected"` |
+| `label` | `string` | No | — |
+| `device` | `"phone" \| "desktop" \| "none"` | No | `"none"` |
+| `src` | `string` | No | — |
+| `quality` | `"good" \| "fair" \| "poor"` | No | — |
+| `latency` | `number` | No | — |
+| `resolution` | `string` | No | — |
+| `step` | `string` | No | — |
+| `reason` | `string` | No | — |
+| `status` | `string \| readonly string[]` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+| `actions` | — |
+
+| Event | Payload |
+| --- | --- |
+| `connect` | — |
+| `reconnect` | — |
+| `pause` | — |
+| `fullscreen` | — |
+| `rotate` | — |
+| `keyboard` | — |
+
 ## J3Code
 
 Import from `@j3w1/ui`.

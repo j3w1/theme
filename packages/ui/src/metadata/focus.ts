@@ -451,6 +451,10 @@ export const focusRings = {
     { part: "The folder tree's one tab stop: the focused or first enabled tree item", selector: 'button.j3-tree-option[tabindex="0"]', ring: { offset: -3 } },
     { part: "The pane splitter handle (classic mode)", selector: ".j3-splitter-handle", ring: { offset: 2 } },
   ],
+  J3RemoteFrame: [
+    { part: "Each toolbar button of a connected session: Send keys, Rotate (phone only), Full screen and Pause", selector: ".j3-remote-frame-tools > button.j3-button", ring: "J3Button" },
+    { part: "Connect, Reconnect or Resume on the screen (its frame clears while the ring shows)", selector: ".j3-remote-frame-action > button.j3-button", ring: { offset: 1 } },
+  ],
   // C6 components (C5/C6 coordinator).
   // fullscreen precedes expand because focus.spec.mjs clicks entries sequentially on one expanded specimen and
   // clicking expand folds the block, hiding fullscreen; Tab order is verified independently by DOM order.

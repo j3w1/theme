@@ -1,0 +1,11 @@
+# @j3w1/ui 5.0.0-alpha.0 — J3RemoteFrame brief
+
+Theme 5.0.0-alpha.0 · Documents and media > Media
+
+Import `J3RemoteFrame` from `@j3w1/ui`.
+
+While connected, Tab moves through Send keys, Rotate (phone only), Full screen and Pause, then into the slotted screen if it takes focus. While lost, paused or disconnected, the frame's own stop is the one button on the screen: Reconnect, Resume or Connect. Enter or Space presses a button. While connecting the frame adds no tab stop. A slotted screen is inert while lost or paused.
+
+With a label, the root is a role group named by it. The bar shows a J3Status with the state's word, so state is never colour alone, then the label in bold v5 heading. While connected or paused, a valid quality adds an image named Quality Good, Fair or Poor (four signal bars and the word); while connected, a finite latency adds N ms in v5 green below 80, v5 gold below 200 and v5 danger from 200, and resolution adds its text in v5 muted. Connecting shows a J3LoadingIndicator (role status) with step on the color.v5.remote-scrim (D-078) overlay. Lost, paused and disconnected show one screen icon, heading, explanation and action on the same overlay; the lost overlay has role alert. The overlay content is centred both ways, below the notch on a phone. The phone bezel is color.v5.device-bezel (D-077) and the desktop frame v5 line; both turn v5 active when connected and pulse to it while connecting. Hovering an overlay card lifts its icon 2 px and turns it v5 active. Reduced motion stops the lift, and stops the pulse at v5 active. Forced colours draw the bars and the overlay in system colours. src accepts relative, http(s), blob and image data URLs; a refused or missing URL shows the label instead of the picture. The picture's alt text is the label, or Remote screen; it is grey and dimmed while lost, and dimmed while paused. The component opens no connection and enters no full-screen view: it only emits its six events, and key and pointer events from the slotted screen reach listeners set on the component. Selection follows the provider and defaults to on for content.
+
+[Example and API](../components/j3remoteframe.md) · [JSON contract](../contracts/j3remoteframe.json) · [Documentation](https://j3w1.github.io/theme/components/j3remoteframe/)
