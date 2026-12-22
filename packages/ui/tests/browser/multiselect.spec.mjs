@@ -196,6 +196,9 @@ test.describe("coarse pointer", () => {
     await trigger.tap();
     const sheet = page.locator(".j3-popover-panel[data-sheet]");
     await expect(sheet).toHaveCSS("bottom", "0px");
+    const search = sheet.locator('[data-j3-cmp="J3SearchField"]');
+    await expect(search.getByRole("textbox", { name: "Filter options" })).toBeVisible();
+    await expect(sheet.locator(".j3-select-search")).toHaveCSS("height", "42px");
     await expect(sheet.getByRole("option")).toHaveCount(80);
     const input = sheet.getByRole("textbox");
     await expect(input).not.toBeFocused();
