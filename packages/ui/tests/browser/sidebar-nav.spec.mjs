@@ -318,10 +318,10 @@ test("J3SidebarNav scroll: the list of groups scrolls through v-j3-scroll and re
   await expect.poll(async () => { const e = await edges(); return e.rowTop - e.viewTop; }).toBe(0);
 });
 
-test("J3SidebarNav memory: with a scrollKey the scroll position survives a reload; without one nothing is kept", verification({
+test("J3SidebarNav memory: with a scrollKey the scroll position and open groups survive a reload; without one nothing is kept", verification({
   component: "j3sidebarnav", category: "structure",
   states: ["restore"], variants: ["groups", "scroll-key"],
-  note: "Chromium, real component and reload (A8: memory by scrollKey only, history entry state, the same keys and memory as J3ScrollArea): with scrollKey app/sidebar the nav is scrolled to 120 and Group 2 is closed, then the page reloads at 120 with Group 2 open again, as open groups are not stored (#452); without a scrollKey the same steps leave history.state without a record and the reload shows the defaults. No manual screen reader claim.",
+  note: "Chromium, real component and reload (A8: memory by scrollKey only, history entry state, the same keys and memory as J3ScrollArea): with scrollKey app/sidebar the nav is scrolled to 120 and Group 2 is closed, then the page reloads at 120 with Group 2 still closed (#452, A177, A196), while history.state holds only the scroll key; without a scrollKey the same steps leave history.state without a record and the reload shows the defaults. No manual screen reader claim.",
 }), async ({ page }) => {
   let root = await fixture(page, "?key=app/sidebar");
   let nav = root.locator("#scroll nav");
@@ -334,7 +334,7 @@ test("J3SidebarNav memory: with a scrollKey the scroll position survives a reloa
   await page.reload();
   root = await page.evaluate(() => import("/tests/browser/sidebar-nav.ts").then(() => undefined)).then(() => page.locator("#sidebar"));
   nav = root.locator("#scroll nav");
-  await expect(group2()).toHaveAttribute("aria-expanded", "true");
+  await expect(group2()).toHaveAttribute("aria-expanded", "false");
   await expect.poll(() => nav.evaluate(el => el.scrollTop)).toBe(120);
   // Without a key: the reload shows the defaults and the revealed current item again.
   root = await fixture(page);
