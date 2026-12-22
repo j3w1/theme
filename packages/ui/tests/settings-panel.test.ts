@@ -157,6 +157,8 @@ describe("J3SettingsPanel sections", () => {
     expect(w.find("mark").text()).toBe("Local");
     expect(w.find('[aria-current="page"]').exists()).toBe(false);
     expect(w.find(".j3-settings-panel-live").text()).toBe("3 settings found");
+    await search(w, "extensions");
+    expect(titles(w)).toEqual(["Statement bridge", "Receipt helper"]);
     await search(w, "zzz");
     expect(w.find(".j3-empty-state").text()).toContain("No matching settings");
     expect(w.find(".j3-empty-state").text()).toContain("Try a different keyword.");
