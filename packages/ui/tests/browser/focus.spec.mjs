@@ -219,6 +219,7 @@ test("Focus table outlines appear only on keyboard focus, while field frames tur
   const openMenu = open.filter(({ name }) => name === "J3Menu");
   const openDialog = open.filter(({ name }) => name === "J3Dialog");
   const openDrawer = open.filter(({ name }) => name === "J3Drawer");
+  const openShortcuts = open.filter(({ name }) => name === "J3ShortcutsDialog");
   const trigger = partOf(root, "J3Popover", ".j3-popover-trigger > .j3-button");
   await tabTo(page, trigger, maxSteps);
   await page.keyboard.press("Enter");
@@ -332,6 +333,7 @@ test("Focus table outlines appear only on keyboard focus, while field frames tur
   for (const [cmpName, setter, entries] of [
     ["J3Dialog", "__setFocusDialogOpen", openDialog],
     ["J3Drawer", "__setFocusDrawerOpen", openDrawer],
+    ["J3ShortcutsDialog", "__setFocusShortcutsOpen", openShortcuts],
   ]) {
     await page.evaluate((fn) => window[fn](true), setter);
     const closeBtn = partOf(root, cmpName, "button.j3-dialog-close");
@@ -367,6 +369,8 @@ test("Focus table outlines appear only on keyboard focus, while field frames tur
     "J3Dialog .j3-dialog-body > .j3-scroll-area-viewport",
     "J3Drawer button.j3-dialog-close",
     "J3Drawer .j3-dialog-body > .j3-scroll-area-viewport",
+    "J3ShortcutsDialog button.j3-dialog-close",
+    "J3ShortcutsDialog .j3-dialog-body > .j3-scroll-area-viewport",
   ]);
 });
 

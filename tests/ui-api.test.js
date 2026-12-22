@@ -86,6 +86,7 @@ test("UI API tables and catalogue regenerate together and report drift without w
     "J3SidebarNav",
     "J3Prose",
     "J3Pagination", "J3Toolbar",
+    "J3ShortcutsDialog",
     // C4 components (C4 coordinator).
     "J3MessageList", "J3MessageBubble",
   ];
