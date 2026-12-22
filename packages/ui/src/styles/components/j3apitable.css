@@ -1,0 +1,204 @@
+/* J3ApiTable: scrollable 3-column API/contract table that stacks rows cleanly under 600 px (v1.38 docs-kit). */
+@layer j3.components {
+  .j3-api-table-rail {
+    display: block;
+    max-width: 100%;
+    min-width: 0;
+    font-family: var(--v5-type-mono);
+    line-height: var(--v5-type-leading-reading);
+  }
+
+  .j3-api-table-rail > .j3-scroll-area-viewport {
+    height: auto;
+  }
+
+  .j3-api-table-rail > .j3-scroll-area-viewport > .j3-scroll-area-content {
+    width: 100%;
+  }
+
+  .j3-api-table {
+    display: grid;
+    grid-template-columns: repeat(2, max-content) minmax(24ch, 1fr);
+    min-width: 100%;
+    width: fit-content;
+    color: var(--color-v5-text);
+    font-family: var(--v5-type-mono);
+    font-size: var(--v5-type-font-reading);
+    line-height: var(--v5-type-leading-reading);
+  }
+
+  .j3-api-table > .j3-api-table-head,
+  .j3-api-table > .j3-api-table-row {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    column-gap: 0;
+    padding-inline: 0;
+    border: 0;
+    min-width: 0;
+    align-items: stretch;
+  }
+
+  .j3-api-table > .j3-api-table-head {
+    position: relative;
+    font-size: var(--v5-type-font-caption);
+    line-height: calc(1.230769rem * 0.8125);
+    color: var(--color-v5-subtle);
+  }
+
+  .j3-api-table > .j3-api-table-head::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 1px;
+    background: var(--color-v5-structure);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .j3-api-table > .j3-api-table-head > span {
+    position: relative;
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+    padding: var(--v5-size-space-6) var(--v5-size-space-12);
+    background-color: var(--color-v5-canvas);
+  }
+
+  .j3-api-table > .j3-api-table-head > span + span::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: -1.5px;
+    top: 25%;
+    bottom: 1px;
+    width: 3px;
+    pointer-events: none;
+    --_j3-api-stop: calc(1px + var(--hair));
+    background: linear-gradient(
+      to right,
+      transparent 1px,
+      var(--color-v5-header-separator) 1px var(--_j3-api-stop),
+      transparent var(--_j3-api-stop)
+    );
+    z-index: 2;
+  }
+
+  .j3-api-table > .j3-api-table-row {
+    padding-block: 9px;
+    font-size: var(--v5-type-font-ui);
+    background-color: var(--color-v5-canvas);
+  }
+
+  .j3-api-table > .j3-api-table-row:nth-of-type(even),
+  .j3-api-table > .j3-api-table-row:nth-of-type(even) > .j3-api-table-name {
+    background-color: var(--color-v5-zebra);
+  }
+
+  .j3-api-table > .j3-api-table-row > .j3-api-table-name {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    justify-self: start;
+    align-self: center;
+    width: fit-content;
+    min-height: 0;
+    margin-inline: var(--v5-size-space-12);
+    padding: 0.1em 0.3em;
+    border: 0;
+    border-radius: 2px;
+    background-color: var(--color-v5-inline-tint);
+    box-shadow: inset 0 0 0 var(--v5-size-hair) var(--color-v5-inline-frame);
+    color: var(--color-v5-bright);
+    font-family: var(--v5-type-mono);
+    font-size: var(--v5-type-font-inline);
+    line-height: inherit;
+    white-space: nowrap;
+  }
+
+  .j3-api-table > .j3-api-table-row > .j3-api-table-type {
+    display: block;
+    align-self: center;
+    padding: var(--v5-size-space-6) var(--v5-size-space-12);
+    color: var(--color-v5-muted);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .j3-api-table > .j3-api-table-row > .j3-api-table-note {
+    display: block;
+    align-self: center;
+    padding: var(--v5-size-space-6) var(--v5-size-space-12);
+    color: var(--color-v5-rose);
+    font: inherit;
+    max-width: none;
+    min-width: 0;
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .j3-api-table > .j3-api-table-row > .j3-api-table-note:empty {
+    display: block;
+  }
+
+  @media (pointer: coarse) {
+    .j3-api-table > .j3-api-table-row > .j3-api-table-name {
+      background-color: var(--color-v5-canvas);
+    }
+  }
+
+  @media (max-width: 600px) {
+    .j3-api-table-rail > .j3-scroll-area-viewport > .j3-scroll-area-content {
+      min-width: 0;
+      width: 100%;
+    }
+
+    .j3-api-table {
+      display: block;
+      min-width: 0;
+      max-width: 100%;
+      width: 100%;
+    }
+
+    .j3-api-table > .j3-api-table-head {
+      display: none;
+    }
+
+    .j3-api-table > .j3-api-table-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--v5-size-space-4) var(--v5-size-space-12);
+      padding: var(--v5-size-space-8);
+      min-width: 0;
+      width: 100%;
+    }
+
+    .j3-api-table > .j3-api-table-row > [role="cell"] {
+      flex: 0 1 auto;
+      align-self: auto;
+      min-width: 0;
+      max-width: 100%;
+      margin: 0;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    .j3-api-table > .j3-api-table-row > .j3-api-table-name {
+      position: relative;
+      margin: 0;
+      white-space: normal;
+      display: flex;
+      align-items: center;
+    }
+
+    .j3-api-table > .j3-api-table-row > .j3-api-table-type {
+      padding: 0;
+    }
+
+    .j3-api-table > .j3-api-table-row > .j3-api-table-note {
+      flex: 1 0 100%;
+      padding: 0;
+    }
+  }
+}
