@@ -370,6 +370,13 @@ describe("J3CashFlow", () => {
     wrapper.unmount();
   });
 
+  it("packs the periods at their own width on touch, as v1.38's coarse-pointer rule does", () => {
+    const css = readFileSync(resolve(import.meta.dirname, "../src/styles/components/j3cashflow.css"), "utf8");
+    const coarse = css.slice(css.indexOf("@media (pointer: coarse)"));
+    expect(css.indexOf("@media (pointer: coarse)")).toBeGreaterThan(css.indexOf("@container (max-width: 550px)"));
+    expect(coarse).toMatch(/\.j3-cash-flow \.j3-cash-flow-bars \{\s*display: flex;\s*gap: var\(--v5-size-space-8\);/);
+  });
+
   it("uses the outflow magnitude consistently for signed and unsigned periods", async () => {
     const wrapper = mount(J3CashFlow, {
       props: { periods: [{ label: "April", in: 50, out: 20 }, { label: "May", in: 3, out: -70 }] },

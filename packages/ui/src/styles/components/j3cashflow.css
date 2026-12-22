@@ -259,6 +259,11 @@
   }
 
   @media (pointer: coarse) {
+    /* v1.38 packs the periods at their own width for touch, so the rail scrolls instead of squeezing them. */
+    .j3-cash-flow .j3-cash-flow-bars {
+      display: flex;
+      gap: var(--v5-size-space-8);
+    }
     .j3-cash-flow .j3-cash-flow-scroll > .j3-scroll-area-viewport {
       overscroll-behavior-inline: contain;
     }
