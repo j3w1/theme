@@ -191,7 +191,8 @@ function useEntry<T>(name: string | (() => string), parse: (value: unknown) => T
   }
   const left = (event: Event) => {
     const { from, navigationType } = event as Event & { from?: { key: string }; navigationType?: string };
-    arrival = navigationType;
+    // A state change on the same entry says nothing about how the document got there.
+    if (navigationType && navigationType !== "replace") arrival = navigationType;
     const key = keyOf();
     if (key && from && from.key !== navigationApi()?.currentEntry?.key) keep(window, JSON.stringify([key, from.key]));
   };

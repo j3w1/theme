@@ -6,6 +6,7 @@ import {
   type J3SidebarNavCaption, type J3SidebarNavEntry, type J3SidebarNavEvents, type J3SidebarNavGroup,
   type J3SidebarNavItem, type J3SidebarNavProps, type J3SidebarNavSlots, type J3SidebarNavValue,
 } from "../metadata/sidebar-nav";
+import { canKeepGroups, readGroups, writeGroups } from "../primitives/group-memory";
 import { useScrollMemory } from "../primitives/memory";
 import { routeLink } from "../primitives/route-link";
 import { useAreaKey } from "../primitives/scroll-keys";
@@ -83,11 +84,12 @@ const flatCurrent = computed(() => {
 });
 
 // Open groups: what the reader opened and closed, over the defaults. The current item's branch opens, also on the
-// server, so the first render and hydration agree. They last while the nav is mounted (#452 keeps them per history entry).
+// server, so the first render and hydration agree. With a scrollKey each history entry keeps its own.
 const open = reactive<Record<string, boolean>>({});
 const isOpen = (path: string) => open[path] ?? tree.value.defaults[path] ?? false;
-const openBranch = () => {
-  for (const path of active.value?.parents ?? []) open[path] = true;
+/** keep leaves groups alone that already have a state of their own. */
+const openBranch = (keep = false) => {
+  for (const path of active.value?.parents ?? []) if (!keep || !(path in open)) open[path] = true;
 };
 openBranch();
 
@@ -117,6 +119,7 @@ const routerCurrentRoute = (): {
 // J3ScrollArea and J3Panel.
 const key = useAreaKey(() => props.scrollKey ?? "", () => {
   memory.reread();
+  restoreGroups(true);
   arrive();
 });
 const memory = useScrollMemory(key, root);
@@ -154,21 +157,100 @@ function reveal() {
   view.scrollTop += Math.min(0, a.top - b.top) + Math.max(0, a.bottom - b.bottom);
 }
 
+// The key the groups were last read for, and the visit whose groups were restored with the item that was current then.
+let groupsKey = "";
+let restored: { visit: string; current?: J3SidebarNavValue } | null = null;
+
+function saveGroups() {
+  // While the key changes, what is shown still belongs to the old one.
+  if (!mounted || !groupsKey || key() !== groupsKey) return;
+  const shown = { ...open };
+  for (const path in tree.value.defaults) shown[path] = isOpen(path);
+  const now = current.value ?? restored?.current;
+  if (Object.keys(shown).length) writeGroups(groupsKey, now === undefined ? { open: shown } : { open: shown, current: now });
+}
+
+/** On a mount, a new key, Back or Forward: the groups this entry had, else the defaults with the current branch open. */
+function restoreGroups(fresh = false) {
+  groupsKey = key();
+  restored = null;
+  if (!groupsKey || !canKeepGroups()) return;
+  const stored = readGroups(groupsKey);
+  const focused = root.value?.contains(document.activeElement) ? document.activeElement as HTMLElement : null;
+  for (const path of Object.keys(open)) delete open[path];
+  if (stored) {
+    Object.assign(open, stored.open);
+    restored = { visit: visit(), current: stored.current };
+  }
+  if (!isBound() && (stored || fresh)) own.value = stored?.current;
+  openBranch(!!stored);
+  saveGroups();
+  if (focused) void nextTick(() => rescueFocus(focused));
+}
+
+/** Focus never stays on a row that a restored group hides: it goes to that group's title, or to the nav. */
+function rescueFocus(focused: HTMLElement) {
+  const view = root.value;
+  const active = document.activeElement;
+  if (!view || (active !== focused && active !== document.body)) return;
+  let hidden: Element | null = null;
+  for (let el: Element | null = focused; el && el !== view; el = el.parentElement) if (el.hasAttribute("hidden")) hidden = el;
+  if (!hidden) return;
+  const title = hidden.previousElementSibling as HTMLButtonElement | null;
+  if (title && !title.disabled) {
+    title.focus({ preventScroll: true });
+    return;
+  }
+  if (!view.hasAttribute("tabindex")) {
+    view.tabIndex = -1;
+    view.addEventListener("blur", () => view.removeAttribute("tabindex"), { once: true });
+  }
+  view.focus({ preventScroll: true });
+}
+
+const navigationEvents = () => (window as Window & { navigation?: EventTarget }).navigation;
+let pushTimer: ReturnType<typeof setTimeout> | undefined;
+/** A push starts with the groups that are shown. A new page then opens and shows the current item's branch. */
+const onEntryChange = (event: Event) => {
+  if ((event as Event & { navigationType?: string }).navigationType !== "push" || !key() || !canKeepGroups()) return;
+  restored = null;
+  saveGroups();
+  clearTimeout(pushTimer);
+  // Not in a microtask: a fragment link fires popstate right after this event, and changes nothing here.
+  pushTimer = setTimeout(() => {
+    openBranch();
+    saveGroups();
+    landed = null;
+    show();
+  });
+};
 const onPopstate = () => {
+  clearTimeout(pushTimer);
   // A fragment link is a new visit to the same page: the list stays where it is.
-  if (key() && !memory.pushed()) arrive();
+  if (!key() || memory.pushed()) return;
+  restoreGroups();
+  arrive();
 };
 onMounted(() => {
   mounted = true;
   window.addEventListener("popstate", onPopstate);
+  navigationEvents()?.addEventListener("currententrychange", onEntryChange);
+  restoreGroups();
   arrive();
 });
 onBeforeUnmount(() => {
   mounted = false;
+  clearTimeout(pushTimer);
   window.removeEventListener("popstate", onPopstate);
+  navigationEvents()?.removeEventListener("currententrychange", onEntryChange);
 });
+watch(tree, saveGroups);
 watch([current, branchKey], ([nextCurrent, nextBranch], [previous]) => {
-  openBranch();
+  // The reader's own groups stay for the item they were kept with. Any other item opens its branch.
+  const kept = restored?.visit === visit() && (nextCurrent === undefined || nextCurrent === restored.current);
+  if (!kept) restored = null;
+  openBranch(kept);
+  saveGroups();
   if (nextCurrent === previous) {
     // The branch alone changed, as when groups arrive late.
     if (nextBranch !== null && (unseen || !memory.restored.value)) show();
@@ -187,6 +269,7 @@ function toggle(path: string, button: HTMLElement) {
   // Collapsing keeps focus on the title, so it never stays on a row that is now hidden.
   if (!next) button.focus({ preventScroll: true });
   open[path] = next;
+  saveGroups();
 }
 
 function choose(item: J3SidebarNavItem) {
