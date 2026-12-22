@@ -1,5 +1,5 @@
 import { mount } from "@vue/test-utils";
-import { defineComponent, h, nextTick, ref } from "vue";
+import { defineComponent, h, KeepAlive, nextTick, ref } from "vue";
 import { afterEach, describe, expect, it } from "vitest";
 import { pushOverlayLayer } from "../src/primitives/interaction";
 import { useViewerFullscreen } from "../src/primitives/viewer";
@@ -48,6 +48,23 @@ describe("useViewerFullscreen", () => {
     expect(wrapper.attributes("data-full")).toBe("false");
     expect(document.activeElement).toBe(first);
     expect(document.documentElement.style.getPropertyValue("overflow")).toBe("");
+    wrapper.unmount();
+  });
+
+  it("leaves full screen when its KeepAlive page is hidden, so the next page scrolls and tabs", async () => {
+    const Pages = defineComponent({ props: { show: Boolean }, setup: (p) => () => h("main", [
+      h(KeepAlive, null, { default: () => (p.show ? h(Viewer) : null) }), h("button", { class: "next" }, "Next page")]) });
+    const wrapper = mount(Pages, { attachTo: document.body, props: { show: true } });
+    await wrapper.get(".first").trigger("click");
+    await nextTick();
+    expect(document.documentElement.style.getPropertyValue("overflow")).toBe("hidden");
+    await wrapper.setProps({ show: false });
+    await nextTick();
+    expect(document.documentElement.style.getPropertyValue("overflow")).toBe("");
+    wrapper.get<HTMLElement>(".next").element.focus();
+    expect(press("Tab").defaultPrevented).toBe(false);
+    await wrapper.setProps({ show: true });
+    expect(wrapper.get("section").attributes("data-full")).toBe("false");
     wrapper.unmount();
   });
 

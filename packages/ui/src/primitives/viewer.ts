@@ -1,17 +1,19 @@
-import { onMounted, watch, type Ref } from "vue";
+import { onDeactivated, onMounted, watch, type Ref } from "vue";
 import { pushOverlayLayer, returnFocus } from "./interaction";
 import { lockModalScroll, trapModalTab, unlockModalScroll } from "./modal";
 
 /**
  * In-place full screen for the document viewers (v1.38 documents.js useFocusTrap): the viewer keeps its element and
  * state while it covers the page. Tab stays inside, the page behind does not scroll, Escape leaves full screen unless a
- * popup or dialog above it is open, and closing returns focus to the control that opened it.
+ * popup or dialog above it is open, and closing returns focus to the control that opened it. A viewer hidden by
+ * KeepAlive leaves full screen, so the page shown next scrolls and tabs normally.
  */
 export function useViewerFullscreen(
   active: Readonly<Ref<boolean>>,
   root: Readonly<Ref<HTMLElement | null>>,
   exit: () => void,
 ): void {
+  onDeactivated(() => { if (active.value) exit(); });
   onMounted(() => watch([active, root], ([open, element], _, cleanup) => {
     if (!open || !element) return;
     const doc = element.ownerDocument;
