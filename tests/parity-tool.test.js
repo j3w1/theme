@@ -825,10 +825,22 @@ test("mount-boundary guard refuses undeclared keys, freezes a single-read clone,
   assert.match(buttonSrc, /setAttribute\("aria-label",\s*"Refresh"\)/);
   const labelsSrc = readFileSync(path.join(repo, "packages/ui/tests/browser/parity-labels.ts"), "utf8");
   assert.match(labelsSrc, /h\(comp,\s*assertParityProps\(componentName,\s*\{\s*\.\.\.baseProps,\s*\.\.\.specimenProps\s*\}\)/);
-  // captureV138 checks reference requests before classifying A32.4 overflow so HTTP failures are never swallowed.
+  // captureV138 inspects paint containment and checks reference requests BEFORE classifying A32.4 overflow (#267 a3.3, #520 a1.7).
   const cliSrc = readFileSync(tool, "utf8");
-  const reqBeforeCrop = cliSrc.indexOf('requestsClean("v1.38");\n    const png = await shot(page, crop(result.rect, result.viewport, "v138"));');
-  assert.ok(reqBeforeCrop >= 0, "captureV138 must check requestsClean before crop(..., 'v138')");
+  const captureV138Src = cliSrc.slice(cliSrc.indexOf("async function captureV138("), cliSrc.indexOf("export async function mountFixtureInPage("));
+  const paintIdx = captureV138Src.indexOf("inspectZeroMarginPaint(");
+  const reqIdx = captureV138Src.indexOf('requestsClean("v1.38");');
+  const firstCropIdx = captureV138Src.indexOf("crop(");
+  const firstCropBoxIdx = captureV138Src.indexOf("cropBox(");
+  assert.ok(paintIdx >= 0 && reqIdx > paintIdx && firstCropIdx > reqIdx && (firstCropBoxIdx < 0 || firstCropBoxIdx > reqIdx),
+    "captureV138 must run inspectZeroMarginPaint then requestsClean before crop/cropBox(..., 'v138')");
+  const captureKitSrc = cliSrc.slice(cliSrc.indexOf("async function captureKit("), cliSrc.indexOf("async function run("));
+  const kitPaintIdx = captureKitSrc.indexOf("inspectZeroMarginPaint(");
+  const kitReqIdx = captureKitSrc.indexOf('requestsClean("Kit");');
+  const v138DeferredIdx = captureKitSrc.indexOf('new CropOverflow("v138", v138Overflow4)');
+  const kitCropIdx = captureKitSrc.indexOf('crop(result.rect, result.viewport, "kit"');
+  assert.ok(kitPaintIdx >= 0 && kitReqIdx > kitPaintIdx && v138DeferredIdx > kitReqIdx && kitCropIdx > v138DeferredIdx,
+    "captureKit must check requestsClean and deferred v138 overflow before attempting kit crop");
   const parityDir = path.join(repo, "packages/ui/tests/parity");
   const files = readdirSync(parityDir).filter(f => f.endsWith(".mjs")).sort();
   assert.ok(files.length > 0);
@@ -855,7 +867,7 @@ test("A32.4: crops exceeding the viewport are reported as not comparable, never 
     profile: profile({ width: 412, dpr: 1, scale: 2 }),
     differences: [],
     pixels: { changed: 0 },
-    notComparable: { reason: "not comparable (crop exceeds viewport)", side: "v138", clip: { x: 0, y: 0, width: 412, height: 960 }, viewport: { width: 412, height: 900 } },
+    notComparable: new parityLib.CropOverflow("v138", parityLib.cropBox({ x: 0, y: 0, width: 412, height: 960 }, { width: 412, height: 900 }, 0)),
   };
   const ok = capture("rest", []);
   const mixed = judge([ok, nc], [], ["rest"]);
@@ -880,6 +892,37 @@ test("A32.4: crops exceeding the viewport are reported as not comparable, never 
   assert.match(md, /1 of 2 captures pass, 1 not comparable \(crop exceeds viewport\)/);
   assert.match(md, /\| not comparable \(crop exceeds viewport\) \|/);
   assert.match(md, /## Not comparable \(crop exceeds viewport\)/);
+});
+
+test("A54 errors suppress stale shift allowances and attempts even before judging", () => {
+  const shift = { property: "shift", dx: 1, dy: 0, ruling: "stale A54", pass: true };
+  for (const error of ["blocked", "", "  "]) {
+    const c = { ...capture("rest", []), error, allowed: [shift], shiftAttempts: [shift],
+      unexpected: [], status: "pass", pass: true };
+    const md = summaryMarkdown({ component: field(), options: { widths: [1440], dprs: [1], scales: [1] },
+      states: ["rest"], captures: [c], verdict: { pass: true, problems: [] } });
+    assert.doesNotMatch(md, /stale A54|crop shift|Shifted compares/);
+    assert.match(md, /Result: \*\*FAIL\*\*, 0 of 1 captures pass, 1 fail/);
+    assert.match(md, /\| – \| error: [^|]+ \| FAIL \|/);
+    assert.equal(parityLib.summarizeShiftCompares([c]).count, 0);
+    assert.equal(judge([c], [], ["rest"]).pass, false);
+    assert.ok(c.error.trim());
+  }
+});
+
+test("A32.4 checks for prior A54 results before clearing comparison data", () => {
+  const shift = { property: "shift", dx: 1, dy: 0, pass: true };
+  const overflow = { reason: parityLib.NOT_COMPARABLE_OVERFLOW, side: "v138",
+    clip: { x: 0, y: 0, width: 412, height: 960 }, viewport: { width: 412, height: 900 } };
+  for (const prior of [{ shifted: shift }, { shiftResults: { "1,0": shift } },
+    { shiftAttempts: [shift] }, { allowed: [shift] }]) {
+    const c = { state: "rest", profile: profile({ width: 412 }), differences: [], pixels: { changed: 0 },
+      notComparable: new parityLib.CropOverflow("v138", parityLib.cropBox(overflow.clip, overflow.viewport, 0)), ...prior };
+    assert.equal(judge([capture("rest", []), c], [], ["rest"]).pass, false);
+    assert.equal(c.notComparable, undefined);
+    assert.equal(c.status, "FAIL");
+    assert.match(c.error, /shift/i);
+  }
 });
 
 test("A48: fractional-DPR raster-only status enforces DPR, values/rects equality, 1%/2000 caps, report and same-Chromium delta (#267)", () => {
@@ -1623,7 +1666,7 @@ test("A54: declared 1-device-pixel shift passes at 0 changed px, 2-px shift and 
   const overflow412 = {
     state: "b",
     profile: profile({ width: 412, dpr: 1.5, scale: 2 }),
-    notComparable: { reason: parityLib.NOT_COMPARABLE_OVERFLOW, side: "v138", clip: { x: 0, y: 0, width: 412, height: 1200 }, viewport: { width: 412, height: 900 } },
+    notComparable: new parityLib.CropOverflow("v138", parityLib.cropBox({ x: 0, y: 0, width: 412, height: 1200 }, { width: 412, height: 900 }, 0)),
     differences: [],
     pixels: { changed: 0 },
   };
@@ -2807,4 +2850,793 @@ test("A126: runner-class accepted-SHA sets, passAtZero swap, third-value rejecti
   }];
   assert.throws(() => validateComponent(tempNoV138, "j3field", { strictAllowances: false }), Refusal);
   assert.throws(() => validateComponent(tempNoV138, "j3field", { strictAllowances: true }), Refusal);
+});
+
+test("A133: v138Open validation and kind='not-comparable' exemption, summary, and strict guards (#451)", () => {
+  const { notComparableFor, NOT_COMPARABLE_PREFIX } = parityLib;
+  const baseSpec = () => {
+    const spec = field();
+    spec.states = {
+      hover: { ...spec.states.help, v138Open: { trigger: "#example button", selector: "#example .j3-fly", whenHidden: true } },
+      disabled: { ...spec.states.help },
+    };
+    spec.allow = [{
+      id: "a133-touch-sheet-vs-static",
+      kind: "not-comparable",
+      reason: "not comparable: kit phone sheet vs v1.38 static specimen (A133)",
+      ruling: "Analyst A133: touch phone sheet vs v1.38 static specimen",
+      cause: "Kit opens as a bottom sheet on phones while v1.38 draws a static popup.",
+      removalTrigger: "permanent",
+      scope: { states: ["hover", "disabled"], widths: [412], touch: [true] },
+    }];
+    return spec;
+  };
+
+  // 1. Valid v138Open + kind="not-comparable" passes strict validateComponent.
+  assert.doesNotThrow(() => validateComponent(baseSpec(), "j3field", { strictAllowances: true }));
+
+  // 2. Malformed v138Open rejected.
+  for (const [label, badOpen] of [
+    ["null", null],
+    ["empty-trigger", { trigger: "   " }],
+    ["empty-selector", { trigger: "button", selector: "" }],
+    ["non-bool-whenHidden", { trigger: "button", whenHidden: "yes" }],
+    ["unknown-key", { trigger: "button", extra: true }],
+  ]) {
+    const bad = baseSpec();
+    bad.states.hover.v138Open = badOpen;
+    assert.throws(() => validateComponent(bad, "j3field", { strictAllowances: true }), Refusal, label);
+  }
+
+  // 3. Malformed kind="not-comparable" rejected (bad prefix, unbounded wildcard, empty scope, missing metadata, mixed keys, getters).
+  for (const [label, mutate] of [
+    ["missing-prefix", s => { s.allow[0].reason = "phone sheet"; }],
+    ["empty-after-prefix", s => { s.allow[0].reason = NOT_COMPARABLE_PREFIX + "   "; }],
+    ["unbounded-no-scope", s => { delete s.allow[0].scope; }],
+    ["empty-scope", s => { s.allow[0].scope = {}; }],
+    ["noop-touch-scope", s => { s.allow[0].scope = { touch: [true, false] }; }],
+    ["noop-widths-scope", s => { s.allow[0].scope = { widths: [1440, 1280, 1024, 412] }; }],
+    ["noop-all-states-scope", s => { s.allow[0].scope = { states: ["hover", "disabled"] }; }],
+    ["wildcard-state-only", s => { delete s.allow[0].scope; s.allow[0].state = "*"; }],
+    ["ruling-no-a-number", s => { s.allow[0].ruling = "no governing decision"; }],
+    ["missing-cause", s => { delete s.allow[0].cause; }],
+    ["missing-trigger", s => { delete s.allow[0].removalTrigger; }],
+    ["mixed-scope-and-scalar", s => { s.allow[0].state = "hover"; }],
+    ["mixed-pixels", s => { s.allow[0].pixels = { "w412-touch-dpr1-s1": { v138Size: "10x10", kitSize: "10x10", v138Sha256: "a".repeat(64), kitSha256: "b".repeat(64) } }; }],
+    ["reason-on-named", s => { s.allow[0].kind = "named"; }],
+  ]) {
+    const bad = baseSpec();
+    mutate(bad);
+    assert.throws(() => validateComponent(bad, "j3field", { strictAllowances: true }), Refusal, label);
+    // a2.5 / a2.6: default validateComponent (non-strict) also rejects non-restricting scopes and missing Analyst A-numbers on not-comparable.
+    if (["noop-touch-scope", "noop-widths-scope", "noop-all-states-scope", "ruling-no-a-number"].includes(label)) {
+      assert.throws(() => validateComponent(bad, "j3field"), Refusal, `default validateComponent ${label}`);
+    }
+  }
+
+  // a1.3: v138Open getter/accessor rejected by validateComponent, and notComparableFor rejects getters without invoking them.
+  {
+    const badGetter = baseSpec();
+    let triggerReads = 0;
+    const openObj = {};
+    Object.defineProperty(openObj, "trigger", {
+      enumerable: true,
+      get() { triggerReads += 1; return triggerReads <= 2 ? "#example button" : ""; },
+    });
+    badGetter.states.hover.v138Open = openObj;
+    assert.throws(() => validateComponent(badGetter, "j3field", { strictAllowances: true }), Refusal, "v138Open getter must fail");
+    assert.equal(triggerReads, 0, "validateComponent must inspect descriptors without invoking v138Open getters");
+
+    let reasonReads = 0;
+    const getterNc = {
+      id: "getter-nc",
+      kind: "not-comparable",
+      ruling: "Analyst A133: getter test",
+      cause: "Getter test",
+      removalTrigger: "permanent",
+      scope: { states: ["hover"], widths: [412], touch: [true] },
+    };
+    Object.defineProperty(getterNc, "reason", {
+      enumerable: true,
+      get() { reasonReads += 1; return "not comparable: getter"; },
+    });
+    const probeCap = { state: "hover", profile: { width: 412, touch: true, dpr: 1, scale: 1 }, differences: [], pixels: { changed: 0 } };
+    assert.equal(notComparableFor([getterNc], probeCap), null);
+    assert.equal(reasonReads, 0, "notComparableFor must reject getter entries without invoking getters");
+  }
+
+  // a1.4: judge() and notComparableFor() reject missing cause/removalTrigger, empty scope, wildcard state, or mixed scope+scalar.
+  {
+    const probeCap = { state: "hover", profile: { width: 412, touch: true, dpr: 1, scale: 1 }, differences: [], pixels: { changed: 0 } };
+    for (const [label, badEntry] of [
+      ["missing-cause", { kind: "not-comparable", reason: "not comparable: test", ruling: "Analyst A133: x", removalTrigger: "permanent", scope: { states: ["hover"] } }],
+      ["missing-trigger", { kind: "not-comparable", reason: "not comparable: test", ruling: "Analyst A133: x", cause: "x", scope: { states: ["hover"] } }],
+      ["empty-scope", { kind: "not-comparable", reason: "not comparable: test", ruling: "Analyst A133: x", cause: "x", removalTrigger: "permanent", scope: {} }],
+      ["noop-touch-scope", { kind: "not-comparable", reason: "not comparable: test", ruling: "Analyst A133: x", cause: "x", removalTrigger: "permanent", scope: { touch: [true, false] } }],
+      ["noop-dprs-scope", { kind: "not-comparable", reason: "not comparable: test", ruling: "Analyst A133: x", cause: "x", removalTrigger: "permanent", scope: { dprs: [1, 1.25, 1.5, 2] } }],
+      ["ruling-no-a-number", { kind: "not-comparable", reason: "not comparable: test", ruling: "no governing decision", cause: "x", removalTrigger: "permanent", scope: { states: ["hover"], widths: [412], touch: [true] } }],
+      ["wildcard-state-only", { kind: "not-comparable", reason: "not comparable: test", ruling: "Analyst A133: x", cause: "x", removalTrigger: "permanent", state: "*" }],
+      ["mixed-scope-scalar", { kind: "not-comparable", reason: "not comparable: test", ruling: "Analyst A133: x", cause: "x", removalTrigger: "permanent", scope: { states: ["hover"] }, touch: true }],
+    ]) {
+      assert.equal(notComparableFor([badEntry], probeCap), null, `notComparableFor must reject ${label}`);
+      const resBad = judge([{ ...probeCap }], [badEntry], ["hover"]);
+      assert.equal(resBad.pass, false, `judge must reject ${label}`);
+    }
+  }
+
+  // 4. notComparableFor matches scoped touch captures and never matches desktop captures.
+  const spec = baseSpec();
+  const touchCap = { state: "hover", profile: { width: 412, touch: true, dpr: 1, scale: 1 }, differences: [], pixels: { changed: 0 } };
+  const deskCap = {
+    state: "hover",
+    profile: { width: 1440, touch: false, dpr: 1, scale: 1 },
+    differences: [],
+    pixels: { changed: 0, v138Size: "156x30", kitSize: "156x30", v138Sha256: "a".repeat(64), kitSha256: "a".repeat(64) },
+    facts: { valuesEqual: true, rectsEqual: true, rectDifferences: [], maxChannelDelta: 0 },
+  };
+  assert.equal(notComparableFor(spec.allow, touchCap)?.id, "a133-touch-sheet-vs-static");
+  assert.equal(notComparableFor(spec.allow, deskCap), null);
+
+  // a1.6 & a2.1: declared not-comparable exclusion must NEVER mask an already-recorded capture error,
+  // even when notComparable metadata was already attached from an earlier pass (verdict, counts, and Markdown must FAIL).
+  {
+    const errCap = {
+      state: "hover",
+      profile: { width: 412, touch: true, dpr: 1, scale: 1 },
+      error: "v1.38 requests blocked or failed: http://127.0.0.1/bad (HTTP 500)",
+      notComparable: { reason: "not comparable: kit phone sheet vs v1.38 static specimen (A133)", ruling: "Analyst A133: touch phone sheet vs v1.38 static specimen" },
+      differences: [],
+      pixels: { changed: 0 },
+    };
+    const deskCopy = { ...deskCap };
+    const okNcCap = { state: "hover", profile: { width: 412, touch: true, dpr: 2, scale: 1 }, differences: [], pixels: { changed: 0 } };
+    const resErr = judge([deskCopy, okNcCap, errCap], spec.allow, ["hover"]);
+    assert.equal(resErr.pass, false);
+    assert.equal(errCap.status, "FAIL");
+    assert.equal(errCap.pass, false);
+    assert.equal(errCap.notComparable, undefined);
+    const mdErr = summaryMarkdown({
+      component: spec,
+      options: { widths: [1440, 412], dprs: [1, 2], scales: [1], touch: true },
+      states: ["hover"],
+      captures: [deskCopy, okNcCap, errCap],
+      verdict: resErr,
+      browser: "160.0.8195.19",
+    });
+    assert.match(mdErr, /Result: \*\*FAIL\*\*, 1 of 3 captures pass, 1 not comparable: kit phone sheet vs v1\.38 static specimen \(A133\), 1 fail\./);
+    assert.match(mdErr, /\| hover \| w412-touch-dpr1-s1 \| – \| – \| – \| error: v1\.38 requests blocked or failed.*\| FAIL \|/);
+    const declSection = mdErr.slice(mdErr.indexOf("## Not comparable (declared exclusions)"));
+    assert.doesNotMatch(declSection, /w412-touch-dpr1-s1/);
+  }
+
+  // 5. judge() exempts scoped capture without counting it as pass, preserves custom reason in summaryMarkdown,
+  //    separates declared exclusions from A32.4 overflow in detail sections (a1.8), and fails on zero comparable or overlapping pin.
+  const overflowCap = {
+    state: "hover",
+    profile: { width: 412, touch: false, dpr: 1, scale: 2 },
+    differences: [],
+    pixels: { changed: 0 },
+    notComparable: new parityLib.CropOverflow("v138", parityLib.cropBox({ x: -4, y: 0, width: 420, height: 100 }, { width: 412, height: 900 }, 0)),
+  };
+  const res = judge([deskCap, touchCap, overflowCap], spec.allow, ["hover"]);
+  assert.equal(res.pass, true);
+  assert.equal(deskCap.pass, true);
+  assert.equal(touchCap.pass, false);
+  assert.equal(touchCap.status, "not comparable: kit phone sheet vs v1.38 static specimen (A133)");
+  assert.equal(touchCap.notComparable.reason, "not comparable: kit phone sheet vs v1.38 static specimen (A133)");
+  const md = summaryMarkdown({
+    component: spec,
+    options: { widths: [1440, 412], dprs: [1], scales: [1, 2], touch: true },
+    states: ["hover"],
+    captures: [deskCap, touchCap, overflowCap],
+    verdict: res,
+    browser: "160.0.8195.19",
+  });
+  assert.match(md, /1 of 3 captures pass, 1 not comparable: kit phone sheet vs v1\.38 static specimen \(A133\), 1 not comparable \(crop exceeds viewport\)\./);
+  assert.match(md, /\| hover \| w412-touch-dpr1-s1 \| – \| – \| – \| – \| not comparable: kit phone sheet vs v1\.38 static specimen \(A133\) \|/);
+  assert.match(md, /## Not comparable \(crop exceeds viewport\)/);
+  assert.match(md, /\| hover \| w412-dpr1-s2 \| v138 \| 420x100 \| 412x900 \|/);
+  assert.match(md, /## Not comparable \(declared exclusions\)/);
+  assert.match(md, /\| hover \| w412-touch-dpr1-s1 \| not comparable: kit phone sheet vs v1\.38 static specimen \(A133\) \| Analyst A133: touch phone sheet vs v1\.38 static specimen \|/);
+  const overflowSection = md.slice(md.indexOf("## Not comparable (crop exceeds viewport)"), md.indexOf("## Not comparable (declared exclusions)"));
+  assert.doesNotMatch(overflowSection, /w412-touch-dpr1-s1/);
+
+  // Zero comparable captures still fails.
+  const onlyNc = [{ state: "hover", profile: { width: 412, touch: true, dpr: 1, scale: 1 }, differences: [], pixels: { changed: 0 } }];
+  const resAllNc = judge(onlyNc, spec.allow, ["hover"]);
+  assert.equal(resAllNc.pass, false);
+  assert.ok(resAllNc.problems.some(p => /Zero comparable specimens/i.test(p)));
+
+  // Overlapping pixel pin on a declared not-comparable capture still fails.
+  const withOverlapPin = [
+    ...spec.allow,
+    {
+      id: "bad-overlap-pin",
+      ruling: "Analyst A99: invalid overlap",
+      cause: "Should fail because capture is not comparable.",
+      removalTrigger: "permanent",
+      state: "hover",
+      pixels: { "w412-touch-dpr1-s1": { v138Size: "10x10", kitSize: "10x10", v138Sha256: "a".repeat(64), kitSha256: "b".repeat(64) } },
+    },
+  ];
+  const resOverlap = judge([{ ...deskCap }, { ...touchCap, notComparable: undefined }], withOverlapPin, ["hover"]);
+  assert.equal(resOverlap.pass, false);
+  assert.ok(resOverlap.problems.some(p => /Cannot pin a not-comparable capture/i.test(p)));
+});
+
+test("A141: zero-margin crop for v138Open live top-layer popover requires paint containment on both sides (#451)", () => {
+  const { cropBox, collectZeroMarginPaintSnapshot, evaluateZeroMarginPaint, isWholeDevicePixelOrigin, chooseCropMargin, MARGIN } = parityLib;
+
+  // 1. cropBox supports explicit margin=0 (exact panel box, e.g. 412x189 phone sheet on 412x915 viewport) and rejects negative/NaN.
+  const sheetRect = { x: 0, y: 726, width: 412, height: 189 };
+  const sheetViewport = { width: 412, height: 915 };
+  assert.equal(cropBox(sheetRect, sheetViewport).overflow, true);
+  assert.deepEqual(cropBox(sheetRect, sheetViewport, 0), { clip: sheetRect });
+  assert.throws(() => cropBox(sheetRect, sheetViewport, -1), RangeError);
+  assert.throws(() => cropBox(sheetRect, sheetViewport, Number.NaN), RangeError);
+
+  const cleanSnapshot = () => ({
+    popoverOpen: true,
+    backdropClear: true,
+    boxShadow: "none",
+    outlineStyle: "none",
+    filter: "none",
+    textShadow: "none",
+    beforeContent: "none",
+    afterContent: "none",
+    overflowX: "hidden",
+    overflowY: "hidden",
+    overflowClipMargin: "0px",
+    clientWidth: 410,
+    clientHeight: 187,
+    scrollWidth: 410,
+    scrollHeight: 187,
+    rect: { left: 0, top: 726, right: 412, bottom: 915 },
+    descendants: [
+      { label: "div.j3-popover-scrim", paints: false },
+      {
+        label: "button.j3-menu-item",
+        paints: true,
+        clippedByPanel: true,
+        paintedRect: { left: 12, top: 734, right: 400, bottom: 758 },
+        scrollOverflowsOutsidePanel: false,
+        boxShadow: "none",
+        outlineStyle: "none",
+        filter: "none",
+        textShadow: "none",
+        beforeContent: "none",
+        afterContent: "none",
+      },
+    ],
+  });
+
+  // 2. Clean live top-layer popover (including non-painting transparent sheet scrim) passes with exact rect & alignment.
+  const ok = evaluateZeroMarginPaint(cleanSnapshot(), { expectedRect: sheetRect, placementWhole: true });
+  assert.equal(ok.eligible, true);
+  assert.deepEqual(ok.reasons, []);
+
+  // 3. Every A141 condition failure (including a1.1, a1.2, a1.5, a2.3 regressions) makes eligible=false.
+  const failCases = [
+    ["not-popover-open", s => { s.popoverOpen = false; }],
+    ["panel-box-shadow", s => { s.boxShadow = "rgba(0, 0, 0, 0.4) 0px 2px 8px 0px"; }],
+    ["panel-outline", s => { s.outlineStyle = "solid"; }],
+    ["panel-filter-drop-shadow", s => { s.filter = "drop-shadow(0px 2px 4px rgb(0, 0, 0))"; }],
+    ["panel-text-shadow", s => { s.textShadow = "rgb(0, 0, 0) 0px 1px 2px"; }],
+    ["panel-before", s => { s.beforeContent = '""'; }],
+    ["panel-after", s => { s.afterContent = '""'; }],
+    ["panel-overflow-clip-margin", s => { s.overflowX = "clip"; s.overflowClipMargin = "8px"; }],
+    ["panel-empty-overflow-clip-margin", s => { s.overflowClipMargin = ""; }],
+    ["panel-unknown-overflowX", s => { s.overflowX = "bogus"; s.scrollWidth = 500; }],
+    ["missing-clientWidth", s => { delete s.clientWidth; s.overflowX = "visible"; s.scrollWidth = 500; }],
+    ["non-finite-scrollHeight", s => { s.scrollHeight = Number.NaN; }],
+    ["missing-overflowX", s => { delete s.overflowX; }],
+    ["fractional-rect-width", s => { s.rect = { left: 0, top: 726, right: 412.5, bottom: 915 }; }],
+    ["unclipped-panel-scroll-x", s => { s.overflowX = "visible"; s.scrollWidth = 430; }],
+    ["unclipped-panel-scroll-y", s => { s.overflowY = "visible"; s.scrollHeight = 200; }],
+    ["descendant-missing-paints", s => { delete s.descendants[1].paints; }],
+    ["descendant-missing-clippedByPanel", s => { delete s.descendants[1].clippedByPanel; }],
+    ["descendant-clipped-missing-paint-styles", s => { delete s.descendants[1].boxShadow; delete s.descendants[1].filter; }],
+    ["descendant-paints-outside", s => { s.descendants[1].paintedRect = { left: -2, top: 734, right: 400, bottom: 758 }; }],
+    ["descendant-unclipped-scroll", s => { s.descendants[1].scrollOverflowsOutsidePanel = true; }],
+    ["descendant-unclipped-shadow", s => { s.descendants[1].clippedByPanel = false; s.descendants[1].boxShadow = "rgb(0, 0, 0) 0px 2px 4px 0px"; }],
+    ["descendant-unclipped-outline", s => { s.descendants[1].clippedByPanel = false; s.descendants[1].outlineStyle = "solid"; }],
+    ["descendant-unclipped-filter", s => { s.descendants[1].clippedByPanel = false; s.descendants[1].filter = "drop-shadow(0px 2px 4px black)"; }],
+    ["descendant-unclipped-text-shadow", s => { s.descendants[1].clippedByPanel = false; s.descendants[1].textShadow = "rgb(0, 0, 0) 0px 1px 2px"; }],
+    ["descendant-unclipped-missing-filter", s => { s.descendants[1].clippedByPanel = false; delete s.descendants[1].filter; }],
+    ["descendant-unclipped-before", s => { s.descendants[1].clippedByPanel = false; s.descendants[1].beforeContent = '""'; }],
+  ];
+  for (const [label, mutate] of failCases) {
+    const snap = cleanSnapshot();
+    mutate(snap);
+    const res = evaluateZeroMarginPaint(snap, { expectedRect: sheetRect, placementWhole: true });
+    assert.equal(res.eligible, false, `expected ineligible for ${label}`);
+    assert.ok(res.reasons.length > 0, `expected reason for ${label}`);
+  }
+
+  // a1.2 / a2.3 / a2.4: omitted placementWhole, partial/missing expectedRect, rect drift, and post-input fractional device-pixel origin fail closed.
+  assert.equal(evaluateZeroMarginPaint(cleanSnapshot()).eligible, false);
+  assert.equal(evaluateZeroMarginPaint(cleanSnapshot(), { expectedRect: sheetRect }).eligible, false);
+  assert.equal(evaluateZeroMarginPaint(cleanSnapshot(), { expectedRect: { x: 0, y: 726 }, placementWhole: true }).eligible, false);
+  assert.equal(evaluateZeroMarginPaint(cleanSnapshot(), { expectedRect: sheetRect, placementWhole: false }).eligible, false);
+  assert.equal(evaluateZeroMarginPaint(cleanSnapshot(), { expectedRect: { x: 0, y: 727, width: 412, height: 189 }, placementWhole: true }).eligible, false);
+  assert.equal(isWholeDevicePixelOrigin({ x: 24, y: 400, width: 186, height: 131 }, 1.25), true);
+  assert.equal(isWholeDevicePixelOrigin({ x: 25, y: 400, width: 186, height: 131 }, 1.25), false);
+
+  // a1.1: DOM collector catches drop-shadow filter, unclipped text-shadow, overflow-clip-margin, and ordinary child of a nested top-layer popover.
+  {
+    const baseStyle = {
+      display: "block", visibility: "visible", position: "static",
+      backgroundColor: "rgba(0, 0, 0, 0)", backgroundImage: "none",
+      borderTopWidth: "0px", borderRightWidth: "0px", borderBottomWidth: "0px", borderLeftWidth: "0px",
+      boxShadow: "none", outlineStyle: "none", filter: "none", textShadow: "none",
+      overflowX: "visible", overflowY: "visible", overflowClipMargin: "0px",
+    };
+    const makeNode = (opts) => {
+      const node = {
+        localName: opts.tag ?? "div",
+        id: opts.id ?? "",
+        classList: opts.classes ?? [],
+        parentElement: opts.parent ?? null,
+        childNodes: opts.text ? [{ nodeType: 3, textContent: opts.text }] : [],
+        clientLeft: opts.clientLeft ?? 0,
+        clientTop: opts.clientTop ?? 0,
+        clientWidth: opts.clientWidth ?? (opts.rect.right - opts.rect.left),
+        clientHeight: opts.clientHeight ?? (opts.rect.bottom - opts.rect.top),
+        scrollWidth: opts.scrollWidth ?? (opts.rect.right - opts.rect.left),
+        scrollHeight: opts.scrollHeight ?? (opts.rect.bottom - opts.rect.top),
+        matches: sel => sel === ":popover-open" && Boolean(opts.popoverOpen),
+        checkVisibility: () => true,
+        getBoundingClientRect: () => ({ ...opts.rect }),
+        _style: { ...baseStyle, ...opts.style },
+        _before: opts.before ?? "none",
+        _after: opts.after ?? "none",
+        _all: [],
+        querySelectorAll: () => node._all,
+      };
+      return node;
+    };
+    const gcs = (el, pseudo) => pseudo === "::before" ? { content: el._before } : pseudo === "::after" ? { content: el._after } : el._style;
+    const env = { getComputedStyle: gcs, isHtmlElement: () => true };
+
+    // Case A: child inside nested :popover-open popover escapes outer overflow:hidden panel and paints outside.
+    const panel = makeNode({
+      tag: "div", popoverOpen: true,
+      rect: { left: 24, top: 400, right: 180, bottom: 531 },
+      style: { position: "fixed", overflowX: "hidden", overflowY: "hidden" },
+    });
+    const nestedPop = makeNode({
+      tag: "div", parent: panel, popoverOpen: true,
+      rect: { left: 160, top: 400, right: 260, bottom: 500 },
+      style: { position: "fixed", backgroundColor: "rgb(0, 0, 0)" },
+    });
+    const nestedChild = makeNode({
+      tag: "span", parent: nestedPop, text: "Submenu item",
+      rect: { left: 170, top: 410, right: 250, bottom: 430 },
+    });
+    panel._all = [nestedPop, nestedChild];
+    const expectedPanelRect = { x: 24, y: 400, width: 156, height: 131 };
+    const snapNested = collectZeroMarginPaintSnapshot(panel, env);
+    assert.equal(snapNested.descendants[1].clippedByPanel, false, "child of nested top-layer popover must not be clipped to outer panel");
+    const evalNested = evaluateZeroMarginPaint(snapNested, { expectedRect: expectedPanelRect, placementWhole: true });
+    assert.equal(evalNested.eligible, false);
+    assert.ok(evalNested.reasons.some(r => /paints outside panel border box/i.test(r)));
+
+    for (const selector of [":modal", ":fullscreen"]) {
+      nestedPop._style.position = "absolute";
+      nestedPop.matches = query => query === selector;
+      const snapshot = collectZeroMarginPaintSnapshot(panel, {
+        ...env, getComputedStyle: (el, pseudo) => pseudo === "::backdrop" ? { display: "none" } : gcs(el, pseudo),
+      });
+      assert.equal(snapshot.backdropClear, true);
+      assert.equal(snapshot.descendants[0].clippedByPanel, false, selector);
+      assert.equal(snapshot.descendants[1].clippedByPanel, false, selector);
+      assert.equal(evaluateZeroMarginPaint(snapshot, { expectedRect: expectedPanelRect, placementWhole: true }).eligible, false);
+    }
+
+    // Case B: overflow: clip with non-zero overflow-clip-margin must NOT clip child to padding box.
+    const clipPanel = makeNode({
+      tag: "div", popoverOpen: true,
+      rect: { left: 24, top: 400, right: 180, bottom: 531 },
+      style: { position: "fixed", overflowX: "clip", overflowY: "clip", overflowClipMargin: "8px" },
+    });
+    const clipChild = makeNode({
+      tag: "div", parent: clipPanel, text: "Overflow",
+      rect: { left: 24, top: 400, right: 186, bottom: 420 },
+    });
+    clipPanel._all = [clipChild];
+    const snapClipMargin = collectZeroMarginPaintSnapshot(clipPanel, env);
+    assert.equal(snapClipMargin.descendants[0].clippedByPanel, false);
+    const evalClipMargin = evaluateZeroMarginPaint(snapClipMargin, { expectedRect: expectedPanelRect, placementWhole: true });
+    assert.equal(evalClipMargin.eligible, false);
+    assert.ok(evalClipMargin.reasons.some(r => /overflow-clip-margin/i.test(r)));
+
+    // Case C: panel drop-shadow filter and unclipped descendant text-shadow are both caught.
+    const shadowPanel = makeNode({
+      tag: "div", popoverOpen: true,
+      rect: { left: 24, top: 400, right: 180, bottom: 531 },
+      style: { position: "fixed", overflowX: "visible", overflowY: "visible", filter: "drop-shadow(0px 4px 6px black)" },
+    });
+    const textChild = makeNode({
+      tag: "span", parent: shadowPanel, text: "Glow",
+      rect: { left: 30, top: 410, right: 100, bottom: 430 },
+      style: { textShadow: "rgb(255, 0, 0) 0px 0px 4px" },
+    });
+    shadowPanel._all = [textChild];
+    const snapShadow = collectZeroMarginPaintSnapshot(shadowPanel, env);
+    const evalShadow = evaluateZeroMarginPaint(snapShadow, { expectedRect: { x: 24, y: 400, width: 156, height: 131 }, placementWhole: true });
+    assert.equal(evalShadow.eligible, false);
+    assert.ok(evalShadow.reasons.some(r => /filter/i.test(r)));
+    assert.ok(evalShadow.reasons.some(r => /text-shadow/i.test(r)));
+
+    // Case D (a2.2): static overflow:hidden wrapper does NOT clip a position:absolute child whose containing block is the outer overflow:visible panel.
+    const absPanel = makeNode({
+      tag: "div", popoverOpen: true,
+      rect: { left: 10, top: 400, right: 166, bottom: 531 },
+      style: { position: "fixed", overflowX: "visible", overflowY: "visible" },
+    });
+    const staticWrap = makeNode({
+      tag: "div", parent: absPanel,
+      rect: { left: 10, top: 400, right: 166, bottom: 531 },
+      style: { position: "static", overflowX: "hidden", overflowY: "hidden" },
+    });
+    const absChild = makeNode({
+      tag: "div", parent: staticWrap, text: "Escaped",
+      rect: { left: 8, top: 410, right: 80, bottom: 430 },
+      style: { position: "absolute" },
+    });
+    absPanel._all = [staticWrap, absChild];
+    const snapAbs = collectZeroMarginPaintSnapshot(absPanel, env);
+    assert.equal(snapAbs.descendants[1].clippedByPanel, false, "static overflow:hidden wrapper must not clip position:absolute child");
+    assert.equal(evaluateZeroMarginPaint(snapAbs, { expectedRect: { x: 10, y: 400, width: 156, height: 131 }, placementWhole: true }).eligible, false);
+
+    staticWrap._style.position = "relative";
+    staticWrap._style.display = "inline";
+    const inlineSnap = collectZeroMarginPaintSnapshot(absPanel, env);
+    assert.equal(inlineSnap.descendants[1].clippedByPanel, false, "inline containing block cannot clip overflow");
+
+    staticWrap._style.position = "static";
+    staticWrap._style.display = "block";
+    const table = makeNode({ parent: staticWrap, rect: staticWrap.getBoundingClientRect(),
+      style: { position: "absolute", display: "table" } });
+    absChild.parentElement = table;
+    absChild._style.position = "static";
+    absPanel._all = [staticWrap, table, absChild];
+    const tableSnap = collectZeroMarginPaintSnapshot(absPanel, env);
+    assert.equal(tableSnap.descendants[2].clippedByPanel, false, "absolute table subtree escapes static wrapper");
+
+    // Case E (a2.3): collector must NOT synthesize harmless defaults when filter/textShadow/overflowClipMargin are missing.
+    const incompletePanel = makeNode({
+      tag: "div", popoverOpen: true,
+      rect: { left: 24, top: 400, right: 180, bottom: 531 },
+      style: { position: "fixed", overflowX: "hidden", overflowY: "hidden", filter: undefined, textShadow: undefined, overflowClipMargin: undefined },
+    });
+    incompletePanel._all = [];
+    const snapIncomplete = collectZeroMarginPaintSnapshot(incompletePanel, env);
+    assert.equal(evaluateZeroMarginPaint(snapIncomplete, { expectedRect: { x: 24, y: 400, width: 156, height: 131 }, placementWhole: true }).eligible, false);
+  }
+
+  // 4. chooseCropMargin picks 0 ONLY when openedViaTrigger AND both sides pass; otherwise MARGIN (4).
+  const fail = { eligible: false, reasons: ["panel box-shadow is 0 2px 4px black"] };
+  assert.equal(chooseCropMargin({ openedViaTrigger: true, v138ZeroMargin: ok, kitZeroMargin: ok }), 0);
+  assert.equal(chooseCropMargin({ openedViaTrigger: true, v138ZeroMargin: ok, kitZeroMargin: fail }), MARGIN);
+  assert.equal(chooseCropMargin({ openedViaTrigger: true, v138ZeroMargin: fail, kitZeroMargin: ok }), MARGIN);
+  assert.equal(chooseCropMargin({ openedViaTrigger: false, v138ZeroMargin: ok, kitZeroMargin: ok }), MARGIN);
+});
+
+test("A131(b): compareValues and valuesEqual compare sRGB colour values numerically (1/255 rounding, exact alpha) (#451)", () => {
+  const { parseCssColorToSrgb, valuesEqual } = parityLib;
+  assert.equal(typeof parseCssColorToSrgb, "function", "parseCssColorToSrgb must be exported");
+  assert.equal(typeof valuesEqual, "function", "valuesEqual must be exported");
+
+  // 1. Exact J3Checkbox invalid halo example from A131 (#219):
+  //    rgba(229, 57, 53, 0.25) === color(srgb 0.898039 0.223529 0.207843 / 0.25)
+  assert.deepEqual(parseCssColorToSrgb("rgba(229, 57, 53, 0.25)"), { r: 229, g: 57, b: 53, a: "0.25" });
+  assert.deepEqual(parseCssColorToSrgb("color(srgb 0.898039 0.223529 0.207843 / 0.25)"), { r: 229, g: 57, b: 53, a: "0.25" });
+  assert.equal(
+    valuesEqual("background-color", "rgba(229, 57, 53, 0.25)", "color(srgb 0.898039 0.223529 0.207843 / 0.25)"),
+    true,
+  );
+  assert.equal(
+    valuesEqual("color", "rgb(229, 57, 53)", "color(srgb 0.898039 0.223529 0.207843)"),
+    true,
+  );
+  assert.equal(
+    valuesEqual("border-top-color", "rgba(229, 57, 53, 1)", "color(srgb 0.898039 0.223529 0.207843 / 1)"),
+    true,
+  );
+  assert.equal(
+    valuesEqual("outline-color", "rgba(0, 0, 0, 0)", "transparent"),
+    true,
+  );
+  assert.equal(
+    valuesEqual("background-color", "color(srgb 0 0 0 / 0)", "transparent"),
+    true,
+  );
+  // Space-separated rgb() and percentage syntax; unsupported colour spaces (srgb-linear, display-p3) fail closed.
+  assert.equal(
+    valuesEqual("color", "rgb(229 57 53 / 25%)", "rgba(229, 57, 53, 0.25)"),
+    true,
+  );
+  assert.equal(parseCssColorToSrgb("color(srgb-linear 1 0 0 / 0.5)"), null);
+  assert.equal(
+    valuesEqual("color", "color(srgb-linear 1 0 0 / 0.5)", "rgba(255, 0, 0, 0.5)"),
+    false,
+  );
+
+  // 2. Embedded colours in structured box-shadow compare numerically while keeping geometry/order exact.
+  const v138Shadow = "rgba(229, 57, 53, 0.25) 0px 0px 0px 2px, inset rgba(0, 0, 0, 0.5) 0px 4px 12px 0px";
+  const kitShadow = "color(srgb 0.898039 0.223529 0.207843 / 0.25) 0px 0px 0px 2px, inset color(srgb 0 0 0 / 0.5) 0px 4px 12px 0px";
+  assert.equal(valuesEqual("box-shadow", v138Shadow, kitShadow), true);
+  // Different shadow geometry or unsupported tokens in box-shadow fail closed.
+  assert.equal(
+    valuesEqual("box-shadow", v138Shadow, kitShadow.replace("2px", "3px")),
+    false,
+  );
+  assert.equal(
+    valuesEqual("box-shadow", "paint(transparent) 0px 0px 0px 2px", "paint(TRANSPARENT) 0px 0px 0px 2px"),
+    false,
+  );
+  // a3.1 regression: box-shadow blur radius (3rd length) must be non-negative, while negative offsets (1st/2nd) and spread (4th) remain valid.
+  assert.equal(
+    valuesEqual("box-shadow", "rgb(255 0 0) 0px 0px -1px", "color(srgb 1 0 0) 0px 0px -1px"),
+    false,
+  );
+  assert.equal(
+    valuesEqual("box-shadow", "rgb(255 0 0) 0px 0px -0.5px 2px", "color(srgb 1 0 0) 0px 0px -0.5px 2px"),
+    false,
+  );
+  assert.equal(
+    valuesEqual("box-shadow", "rgb(255 0 0) -2px -3px 4px -1px", "color(srgb 1 0 0) -2px -3px 4px -1px"),
+    true,
+  );
+  // background-image stays strictly exact string (never rewrites gradients, url(), u\72l(), paint(), or relative colours).
+  assert.equal(
+    valuesEqual(
+      "background-image",
+      "linear-gradient(rgb(255, 0, 0), rgb(0, 0, 255))",
+      "linear-gradient(color(srgb 1 0 0), color(srgb 0 0 1))",
+    ),
+    false,
+  );
+  assert.equal(
+    valuesEqual(
+      "background-image",
+      'url("data:text/plain,rgba(229, 57, 53, 0.25)")',
+      'url("data:text/plain,color(srgb 0.898039 0.223529 0.207843 / 0.25)")',
+    ),
+    false,
+  );
+  assert.equal(
+    valuesEqual(
+      "background-image",
+      "url(data:text/plain,a\\)transparent)",
+      "url(data:text/plain,a\\)TRANSPARENT)",
+    ),
+    false,
+  );
+  assert.equal(
+    valuesEqual(
+      "background-image",
+      "u\\72l(data:text/plain,transparent)",
+      "u\\72l(data:text/plain,TRANSPARENT)",
+    ),
+    false,
+  );
+  assert.equal(
+    valuesEqual("background-image", "paint(transparent)", "paint(TRANSPARENT)"),
+    false,
+  );
+  assert.equal(
+    valuesEqual(
+      "background-image",
+      "linear-gradient(color(from transparent srgb r g b), rgb(255, 0, 0))",
+      "linear-gradient(color(from rgb(0 0 0 / 0) srgb r g b), rgb(255, 0, 0))",
+    ),
+    false,
+  );
+
+  // 3. Different colours (by even 1/255 channel or any alpha difference) MUST still fail.
+  assert.equal(
+    valuesEqual("background-color", "rgba(229, 57, 53, 0.25)", "color(srgb 0.894118 0.223529 0.207843 / 0.25)"), // r=228 vs 229
+    false,
+  );
+  assert.equal(
+    valuesEqual("background-color", "rgba(229, 57, 53, 0.25)", "color(srgb 0.901961 0.223529 0.207843 / 0.25)"), // r=230 vs 229
+    false,
+  );
+  assert.equal(
+    valuesEqual("background-color", "rgba(229, 57, 53, 0.25)", "color(srgb 0.898039 0.223529 0.207843 / 0.26)"), // alpha 0.25 vs 0.26
+    false,
+  );
+  assert.equal(
+    valuesEqual("background-color", "rgba(229, 57, 53, 0.25)", "color(srgb 0.898039 0.223529 0.207843 / 0.2501)"), // exact alpha required
+    false,
+  );
+  assert.equal(
+    valuesEqual("background-color", "rgba(229, 57, 53, 0)", "rgba(0, 0, 0, 0)"), // different RGB channels even at alpha 0
+    false,
+  );
+
+  // a1.4, a1.5, a2.1 & a2.2 regressions: strict CSS Syntax 3 numbers/whitespace, exact BigInt alpha/gamut, srgb-linear fail-closed.
+  assert.equal(parseCssColorToSrgb("rgb(1. 2 3)"), null);
+  assert.equal(parseCssColorToSrgb("rgb(1\u00a02 3)"), null);
+  assert.equal(valuesEqual("color", "rgb(1. 2 3)", "rgb(1 2 3)"), false);
+  assert.equal(valuesEqual("color", "rgb(1\u00a02 3)", "rgb(1 2 3)"), false);
+  assert.equal(valuesEqual("color", "rgb(229 57 53 / .7%)", "rgba(229, 57, 53, 0.007)"), true);
+  assert.equal(valuesEqual("color", "rgba(229, 57, 53, 0.50000000000000001)", "rgba(229, 57, 53, 0.5)"), false);
+  assert.equal(parseCssColorToSrgb("color(srgb 1.00000000000000001 0 0)"), null);
+  assert.equal(valuesEqual("color", "color(srgb 1.00000000000000001 0 0)", "rgb(255 0 0)"), false);
+  assert.equal(
+    valuesEqual("color", "color(srgb-linear 0.00015176349177441874 0 0)", "color(srgb-linear 0.00015176349177441875 0 0)"),
+    false,
+  );
+
+  // 4. Out-of-gamut, unsupported spaces, malformed syntax, and non-colour properties fail closed.
+  assert.equal(parseCssColorToSrgb("color(srgb 1.2 0 0)"), null);
+  assert.equal(parseCssColorToSrgb("color(srgb -0.1 0 0)"), null);
+  assert.equal(parseCssColorToSrgb("color(srgb none 0 0)"), null);
+  assert.equal(parseCssColorToSrgb("color(display-p3 1 0 0)"), null);
+  assert.equal(parseCssColorToSrgb("rgba(256, 0, 0, 1)"), null);
+  assert.equal(parseCssColorToSrgb("rgba(229, 57, 53, 1.5)"), null);
+  assert.equal(parseCssColorToSrgb("rgb(100%, 0, 0)"), null);
+  assert.equal(valuesEqual("color", "color(srgb 1.2 0 0)", "rgb(255, 0, 0)"), false);
+  assert.equal(valuesEqual("font-family", "rgba(229, 57, 53, 0.25)", "color(srgb 0.898039 0.223529 0.207843 / 0.25)"), false);
+
+  // 5. End-to-end compareValues + captureFacts.valuesEqual integration (J3Checkbox invalid scenario).
+  const v138Vals = {
+    box: {
+      "border-top-width": "1px",
+      "border-top-style": "solid",
+      "border-top-color": "rgb(229, 57, 53)",
+      "background-color": "rgba(229, 57, 53, 0.14)",
+      "box-shadow": "rgba(229, 57, 53, 0.25) 0px 0px 0px 2px",
+      "outline-style": "none",
+    },
+  };
+  const kitValsSame = {
+    box: {
+      "border-top-width": "1px",
+      "border-top-style": "solid",
+      "border-top-color": "color(srgb 0.898039 0.223529 0.207843)",
+      "background-color": "color(srgb 0.898039 0.223529 0.207843 / 0.14)",
+      "box-shadow": "color(srgb 0.898039 0.223529 0.207843 / 0.25) 0px 0px 0px 2px",
+      "outline-style": "none",
+    },
+  };
+  const diffsSame = compareValues(v138Vals, kitValsSame);
+  assert.deepEqual(diffsSame, []);
+  const factsSame = parityLib.captureFacts(diffsSame, { box: { x: 0, y: 0, width: 16, height: 16 } }, { box: { x: 0, y: 0, width: 16, height: 16 } }, { changed: 0, maxChannelDelta: 0 });
+  assert.equal(factsSame.valuesEqual, true);
+
+  const kitValsDiff = {
+    box: {
+      ...kitValsSame.box,
+      "box-shadow": "color(srgb 0.898039 0.223529 0.207843 / 0.3) 0px 0px 0px 2px",
+    },
+  };
+  const diffsDiff = compareValues(v138Vals, kitValsDiff);
+  assert.equal(diffsDiff.length, 1);
+  assert.equal(diffsDiff[0].property, "box-shadow");
+  assert.equal(diffsDiff[0].v138, v138Vals.box["box-shadow"]);
+  assert.equal(diffsDiff[0].kit, kitValsDiff.box["box-shadow"]);
+});
+
+test("A133 direct Markdown cannot promote a stale exclusion or pass over an error", () => {
+  const md = summaryMarkdown({
+    component: field(), options: { widths: [412], dprs: [1], scales: [1] }, states: ["help"],
+    captures: [{ state: "help", profile: { width: 412, dpr: 1, scale: 1 }, pass: true,
+      status: "stale", notComparable: { reason: "stale" }, error: "blocked" }],
+    verdict: { pass: true, problems: [] },
+  });
+  assert.match(md, /Result: \*\*FAIL\*\*, 0 of 1 captures pass, 1 fail/);
+  assert.match(md, /error: blocked \| FAIL \|/);
+  assert.doesNotMatch(md, /stale/);
+});
+
+test("A133 state-only scopes need a known larger component state set", () => {
+  const allow = [{ kind: "not-comparable", scope: { states: ["help"] },
+    reason: "not comparable: no reference", cause: "Missing reference", ruling: "Analyst A133", removalTrigger: "permanent" }];
+  const cap = { state: "help", profile: { width: 412, dpr: 1, scale: 1 }, differences: [], pixels: { changed: 0 } };
+  assert.equal(parityLib.notComparableFor(allow, cap), null);
+  assert.ok(judge([{ ...cap }], allow, ["help"]).problems.some(p => /Invalid allow-list/.test(p)));
+  assert.equal(parityLib.notComparableFor(allow, cap, { states: { help: {} } }), null);
+  assert.ok(parityLib.notComparableFor(allow, cap, { states: { help: {}, rest: {} } }));
+});
+
+test("A133 stale exemptions and fabricated overflow cannot mask a pixel mismatch", () => {
+  const cap = { state: "help", profile: { width: 412, dpr: 1, scale: 1 }, differences: [], pixels: { changed: 0 } };
+  for (const notComparable of [
+    { reason: "not comparable: expired", ruling: "Analyst A133" },
+    { reason: parityLib.NOT_COMPARABLE_OVERFLOW, side: "v138", clip: { x: 0, y: 0, width: 200, height: 80 }, viewport: { width: 412, height: 900 } },
+  ]) {
+    const stale = { ...cap, pixels: { changed: 3 }, notComparable };
+    assert.equal(judge([{ ...cap }, stale], [], ["help"]).pass, false);
+    assert.equal(stale.notComparable, undefined);
+  }
+});
+
+test("A141 rejects a painting popover backdrop", () => {
+  const root = { matches: () => true, getBoundingClientRect: () => ({ left: 0, top: 0, right: 20, bottom: 20 }),
+    clientWidth: 20, clientHeight: 20, scrollWidth: 20, scrollHeight: 20, querySelectorAll: () => [] };
+  const style = { boxShadow: "none", outlineStyle: "none", filter: "none", textShadow: "none",
+    overflowX: "visible", overflowY: "visible", overflowClipMargin: "0px", content: "none" };
+  const backdrop = { ...style, display: "block", backgroundColor: "black", backgroundImage: "none",
+    backdropFilter: "none", borderImageSource: "none", borderTopWidth: "0px", borderRightWidth: "0px",
+    borderBottomWidth: "0px", borderLeftWidth: "0px", content: "normal" };
+  const snapshot = parityLib.collectZeroMarginPaintSnapshot(root, {
+    getComputedStyle: (_, pseudo) => pseudo === "::backdrop" ? backdrop : style,
+  });
+  const result = parityLib.evaluateZeroMarginPaint(snapshot, { placementWhole: true, expectedRect: { x: 0, y: 0, width: 20, height: 20 } });
+  assert.equal(result.eligible, false);
+  assert.match(result.reasons.join(" "), /backdrop/);
+  backdrop.backgroundColor = "rgba(0, 0, 0, 0)";
+  const clear = parityLib.collectZeroMarginPaintSnapshot(root, {
+    getComputedStyle: (_, pseudo) => pseudo === "::backdrop" ? backdrop : style,
+  });
+  assert.equal(parityLib.evaluateZeroMarginPaint(clear, {
+    placementWhole: true, expectedRect: { x: 0, y: 0, width: 20, height: 20 },
+  }).eligible, true);
+});
+
+test("A133 blank errors override stale passes, exclusions and shift attempts", () => {
+  for (const error of ["", "   ", "blocked"]) {
+    const c = { state: "help", profile: profile({}), error, pass: true, status: "pass",
+      shiftAttempts: [{ pass: true, ruling: "stale shift" }], unexpected: [], differences: [], pixels: { changed: 0 } };
+    const md = summaryMarkdown({ component: field(), options: { widths: [412], dprs: [1], scales: [1] },
+      states: ["help"], captures: [c], verdict: { pass: true, problems: [] } });
+    assert.match(md, /Result: \*\*FAIL\*\*, 0 of 1 captures pass, 1 fail/);
+    assert.doesNotMatch(md, /stale shift/);
+    assert.equal(parityLib.summarizeShiftCompares([c]).count, 0);
+    assert.equal(judge([c], [], ["help"]).pass, false);
+    assert.ok(c.error.trim());
+  }
+});
+
+test("A133 classification never invokes live state getters or Proxy traps", () => {
+  const allow = [{ kind: "not-comparable", state: "help", reason: "not comparable: no reference",
+    cause: "No reference", ruling: "Analyst A133", removalTrigger: "permanent" }];
+  const cap = capture("help", []);
+  let reads = 0;
+  for (const spec of [
+    { get states() { reads++; return { help: {}, rest: {} }; } },
+    { states: new Proxy({}, { ownKeys() { reads++; return []; } }) },
+    new Proxy({}, { get() { reads++; return { help: {}, rest: {} }; } }),
+  ]) {
+    assert.equal(parityLib.notComparableFor(allow, cap, spec), null);
+    assert.equal(judge([{ ...cap }], allow, ["help"], { spec }).pass, false);
+    assert.equal(reads, 0);
+  }
+});
+
+test("A32.4 overflow cannot coexist with comparison evidence", () => {
+  const overflow = { reason: parityLib.NOT_COMPARABLE_OVERFLOW, side: "v138",
+    clip: { x: 0, y: 0, width: 412, height: 960 }, viewport: { width: 412, height: 900 } };
+  for (const extra of [{ pixels: { changed: 3 } }, { differences: [{}] }, { facts: {} },
+    { record: { kit: {} } }, { pixels: { changed: 0, kitSha256: "a".repeat(64) } }, { artifact: true }]) {
+    const c = { state: "rest", profile: profile({ width: 412 }), differences: [], pixels: { changed: 0 },
+      notComparable: new parityLib.CropOverflow("v138", parityLib.cropBox(overflow.clip, overflow.viewport, 0)), ...extra };
+    const images = new Map(c.artifact ? [[c, {}]] : []);
+    assert.equal(judge([capture("rest", []), c], [], ["rest"], { images }).pass, false);
+    assert.equal(c.notComparable, undefined);
+  }
+});
+
+test("A141 nested top-layer backdrops count even when the nested node has no ink", () => {
+  const nested = { matches: sel => sel === ":popover-open", localName: "div" };
+  const root = { matches: () => true, querySelectorAll: () => [nested],
+    getBoundingClientRect: () => ({ left: 0, top: 0, right: 20, bottom: 20 }) };
+  const style = { display: "block", content: "none", backgroundColor: "transparent", backgroundImage: "none",
+    boxShadow: "none", outlineStyle: "none", filter: "none", textShadow: "none" };
+  const snap = parityLib.collectZeroMarginPaintSnapshot(root, {
+    getComputedStyle: (el, pseudo) => pseudo !== "::backdrop" ? style :
+      el === root ? { display: "none" } : { ...style, backgroundColor: "black" },
+  });
+  assert.equal(snap.backdropClear, false);
+});
+
+test("A32.4 geometry copied into a capture is not a reference overflow result", () => {
+  const c = { state: "rest", profile: profile({ width: 412 }), differences: [], pixels: { changed: 0 },
+    notComparable: { reason: parityLib.NOT_COMPARABLE_OVERFLOW, side: "v138",
+      clip: { x: 0, y: 0, width: 412, height: 960 }, viewport: { width: 412, height: 900 } } };
+  assert.equal(judge([capture("rest", []), c], [], ["rest"]).pass, false);
 });

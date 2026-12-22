@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readUiStyles } from "./helpers/styles";
 import { mount } from "@vue/test-utils";
-import { createSSRApp, defineComponent, h, nextTick, onMounted, provide, ref, watch } from "vue";
+import { createSSRApp, defineComponent, h, inject, nextTick, onMounted, provide, ref, watch } from "vue";
 import { renderToString } from "@vue/server-renderer";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import UI, { J3CurrencyCoin, J3Money, J3Provider } from "../src/index";
@@ -434,6 +434,37 @@ it("a2.1: server render with masked or exported J3_PRIVACY_KEY emits zero clear 
   expect(html).not.toContain("1,240");
   expect(html).not.toContain("1,234,567");
   expect(html).not.toContain("j3-change-pill");
+});
+
+it("documents that generic fields must replace their own private SSR text and ARIA", async () => {
+  const Field = defineComponent({
+    props: { maskOnServer: Boolean },
+    setup(props) {
+      const privacy = inject(J3_PRIVACY_KEY);
+      return () => {
+        const masked = props.maskOnServer && privacy?.value;
+        return h("span", {
+          class: "j3-private-until-hydrated",
+          "aria-label": masked ? "Amount hidden" : "Amount 640",
+        }, masked ? "••••" : "640");
+      };
+    },
+  });
+  const unmasked = await renderToString(createSSRApp(Field).provide(J3_PRIVACY_KEY, ref(true)));
+  expect(unmasked).toContain('aria-label="Amount 640"');
+  expect(unmasked).toContain(">640</span>");
+
+  const masked = await renderToString(
+    createSSRApp(Field, { maskOnServer: true }).provide(J3_PRIVACY_KEY, ref(true)),
+  );
+  expect(masked).toContain('aria-label="Amount hidden"');
+  expect(masked).toContain(">••••</span>");
+  expect(masked).not.toContain("640");
+
+  const readme = readFileSync(path.join(pkgRoot, "README.md"), "utf8");
+  expect(readme.replace(/\s+/g, " ")).toContain(
+    "For generic fields, omit or replace sensitive text and ARIA labels during server rendering",
+  );
 });
 
 it("a2.1: provided J3_PRIVACY_KEY works deterministically across SSR and hydration without consulting sessionStorage", async () => {
@@ -1389,4 +1420,17 @@ it("C3-04b (#312, a8.2, a10.1): hands off pre-existing html[data-j3-privacy='1']
   } finally {
     storageMock.mockRestore();
   }
+});
+
+it("A125 (#501): J3Money keeps integer and numeric figure unbroken and moves wrap/scroll containment outside digits", () => {
+  const moneyCss = readFileSync(path.join(pkgRoot, "src/styles/components/j3money.css"), "utf8");
+  expect(moneyCss).not.toMatch(/\.j3-money-int\s*\{[^}]*white-space:\s*normal/);
+  expect(moneyCss).not.toMatch(/\.j3-money-int\s*\{[^}]*overflow-wrap:\s*anywhere/);
+  expect(moneyCss).toMatch(/\.j3-money-int\s*\{[^}]*white-space:\s*nowrap;/);
+  expect(moneyCss).toMatch(/\.j3-money-int\s*\{[^}]*overflow-wrap:\s*normal;/);
+  expect(moneyCss).toMatch(/\.j3-money-int\s*\{[^}]*word-break:\s*normal;/);
+  expect(moneyCss).toMatch(/\.j3-money-num\s*\{[^}]*flex-wrap:\s*nowrap;/);
+  expect(moneyCss).toMatch(/\.j3-money-num\s*\{[^}]*white-space:\s*nowrap;/);
+  expect(moneyCss).toMatch(/\.j3-money\s*>\s*\.j3-money-val\s*\{[^}]*max-width:\s*100%;[^}]*overflow-x:\s*auto;[^}]*overflow-y:\s*hidden;/);
+  expect(moneyCss).not.toMatch(/\.j3-money:has\(>\s*\.j3-money-code\)\s*\{[^}]*flex-wrap:\s*nowrap/);
 });

@@ -42,6 +42,10 @@
     --_j3-selection: var(--selection-inactive);
   }
 
+  [data-j3-privacy="1"] .j3-private-until-hydrated:not([data-j3-hydrated="1"]) {
+    visibility: hidden;
+  }
+
   :where(.j3-provider)::selection,
   :where(.j3-provider) ::selection {
     background-color: var(--_j3-selection);
@@ -91,6 +95,9 @@
   :where(.j3-color-field[data-j3-selectable="true"]) { user-select: text; }
   :where(.j3-color-field[data-j3-selectable="false"]) { user-select: none; }
   :where(.j3-color-field[data-j3-selectable="all"]) { user-select: all; }
+  :where(.j3-split-button[data-j3-selectable="true"]) { user-select: text; }
+  :where(.j3-split-button[data-j3-selectable="false"]) { user-select: none; }
+  :where(.j3-split-button[data-j3-selectable="all"]) { user-select: all; }
   /* C2 selectable roots (C2 coordinator): the same three rules for C2 root classes. */
   :where(:is(.j3-text, .j3-relative-time)[data-j3-selectable="true"]) { user-select: text; }
   :where(:is(.j3-text, .j3-relative-time)[data-j3-selectable="false"]) { user-select: none; }
@@ -107,6 +114,12 @@
   :where(:is(.j3-page, .j3-page-header, .j3-command-palette, .j3-tabs, .j3-app-bar, .j3-disclosure, .j3-tree)[data-j3-selectable="true"]) { user-select: text; }
   :where(:is(.j3-page, .j3-page-header, .j3-command-palette, .j3-tabs, .j3-app-bar, .j3-disclosure, .j3-tree)[data-j3-selectable="false"]) { user-select: none; }
   :where(:is(.j3-page, .j3-page-header, .j3-command-palette, .j3-tabs, .j3-app-bar, .j3-disclosure, .j3-tree)[data-j3-selectable="all"]) { user-select: all; }
+  :where(:is(.j3-panel, .j3-card)[data-j3-selectable="true"]) { user-select: text; }
+  :where(:is(.j3-panel, .j3-card)[data-j3-selectable="false"]) { user-select: none; }
+  :where(:is(.j3-panel, .j3-card)[data-j3-selectable="all"]) { user-select: all; }
+  :where(:is(.j3-dialog, .j3-drawer)[data-j3-selectable="true"]) { user-select: text; }
+  :where(:is(.j3-dialog, .j3-drawer)[data-j3-selectable="false"]) { user-select: none; }
+  :where(:is(.j3-dialog, .j3-drawer)[data-j3-selectable="all"]) { user-select: all; }
   /* C3 selectable roots (C3 coordinator): the same three rules for C3 root classes. */
   :where(:is(.j3-badge, .j3-chip, .j3-avatar, .j3-skeleton, .j3-loading-indicator, .j3-progress, .j3-route-progress, .j3-empty-state, .j3-error-state, .j3-wait-state, .j3-money, .j3-money-hero, .j3-currency-coin)[data-j3-selectable="true"]) { user-select: text; }
   :where(:is(.j3-badge, .j3-chip, .j3-avatar, .j3-skeleton, .j3-loading-indicator, .j3-progress, .j3-route-progress, .j3-empty-state, .j3-error-state, .j3-wait-state, .j3-money, .j3-money-hero, .j3-currency-coin)[data-j3-selectable="false"]) { user-select: none; }
@@ -123,9 +136,9 @@
   :where(:is(.j3-plot, .j3-chart, .j3-sparkline, .j3-treemap)[data-j3-selectable="true"]) { user-select: text; }
   :where(:is(.j3-plot, .j3-chart, .j3-sparkline, .j3-treemap)[data-j3-selectable="false"]) { user-select: none; }
   :where(:is(.j3-plot, .j3-chart, .j3-sparkline, .j3-treemap)[data-j3-selectable="all"]) { user-select: all; }
-  :where(:is(.j3-list-row, .j3-activity-row)[data-j3-selectable="true"]) { user-select: text; }
-  :where(:is(.j3-list-row, .j3-activity-row)[data-j3-selectable="false"]) { user-select: none; }
-  :where(:is(.j3-list-row, .j3-activity-row)[data-j3-selectable="all"]) { user-select: all; }
+  :where(:is(.j3-list, .j3-list-row, .j3-activity-row)[data-j3-selectable="true"]) { user-select: text; }
+  :where(:is(.j3-list, .j3-list-row, .j3-activity-row)[data-j3-selectable="false"]) { user-select: none; }
+  :where(:is(.j3-list, .j3-list-row, .j3-activity-row)[data-j3-selectable="all"]) { user-select: all; }
   :where(:is(.j3-stack-bar, .j3-gauge, .j3-latency)[data-j3-selectable="true"]) { user-select: text; }
   :where(:is(.j3-stack-bar, .j3-gauge, .j3-latency)[data-j3-selectable="false"]) { user-select: none; }
   :where(:is(.j3-stack-bar, .j3-gauge, .j3-latency)[data-j3-selectable="all"]) { user-select: all; }
@@ -135,11 +148,17 @@
   :where(:is(.j3-graph-root, .j3-node-chip)[data-j3-selectable="true"]) { user-select: text; }
   :where(:is(.j3-graph-root, .j3-node-chip)[data-j3-selectable="false"]) { user-select: none; }
   :where(:is(.j3-graph-root, .j3-node-chip)[data-j3-selectable="all"]) { user-select: all; }
+  :where(:is(.j3-fx-rate, .j3-fx-converter, .j3-time-range)[data-j3-selectable="true"]) { user-select: text; }
+  :where(:is(.j3-fx-rate, .j3-fx-converter, .j3-time-range)[data-j3-selectable="false"]) { user-select: none; }
+  :where(:is(.j3-fx-rate, .j3-fx-converter, .j3-time-range)[data-j3-selectable="all"]) { user-select: all; }
+  :where(:is(.j3-ledger, .j3-reconcile)[data-j3-selectable="true"]) { user-select: text; }
+  :where(:is(.j3-ledger, .j3-reconcile)[data-j3-selectable="false"]) { user-select: none; }
+  :where(:is(.j3-ledger, .j3-reconcile)[data-j3-selectable="all"]) { user-select: all; }
   /* C5 selectable roots (C5 coordinator): the same three rules for C5 root classes. */
   /* C5 selectable roots (C5 coordinator): the same three rules for C5 root classes. */
-  :where(:is(.j3-platform-mark, .j3-barcode-label, .j3-print-label)[data-j3-selectable="true"]) { user-select: text; }
-  :where(:is(.j3-platform-mark, .j3-barcode-label, .j3-print-label)[data-j3-selectable="false"]) { user-select: none; }
-  :where(:is(.j3-platform-mark, .j3-barcode-label, .j3-print-label)[data-j3-selectable="all"]) { user-select: all; }
+  :where(:is(.j3-platform-mark, .j3-barcode-label, .j3-print-label, .j3-doc-card, .j3-doc-gallery)[data-j3-selectable="true"]) { user-select: text; }
+  :where(:is(.j3-platform-mark, .j3-barcode-label, .j3-print-label, .j3-doc-card, .j3-doc-gallery)[data-j3-selectable="false"]) { user-select: none; }
+  :where(:is(.j3-platform-mark, .j3-barcode-label, .j3-print-label, .j3-doc-card, .j3-doc-gallery)[data-j3-selectable="all"]) { user-select: all; }
   /* C6 selectable roots (C5/C6 coordinator): the same three rules for C6 root classes. */
   :where(:is(.j3-code, .j3-diff-view, .j3-terminal, .j3-terminal--wrap, .j3-example-frame)[data-j3-selectable="true"]) { user-select: text; }
   :where(:is(.j3-code, .j3-diff-view, .j3-terminal, .j3-terminal--wrap, .j3-example-frame)[data-j3-selectable="false"]) { user-select: none; }

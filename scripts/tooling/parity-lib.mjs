@@ -26,6 +26,7 @@ export const MAX_DATA_DEPTH = 32;
 export const RASTER_ONLY_MAX_PIXELS = 2000;
 export const RASTER_ONLY_MAX_PERCENT = 1;
 export const NOT_COMPARABLE_OVERFLOW = "not comparable (crop exceeds viewport)";
+export const NOT_COMPARABLE_PREFIX = "not comparable: ";
 // What a description's kit.width gives the kit holder: the v1.38 specimen's parent content box (A15: the container width
 // is page layout, so the kit takes the same width). The specimen's own width is never given to the kit: the kit would
 // then be compared with v1.38's width instead of its own (#214 review a2.1).
@@ -399,6 +400,32 @@ export function validateComponent(spec, id, options = {}) {
     if ("scrollLayer" in state && typeof state.scrollLayer !== "boolean") {
       fail(`state ${name} scrollLayer must be a boolean`);
     }
+    // A133 (#451): optional click-the-trigger-then-capture-live-popover step on v1.38 (descriptor-snapshotted, a1.3).
+    if (Object.hasOwn(state, "v138Open")) {
+      const openDesc = Object.getOwnPropertyDescriptor(state, "v138Open");
+      if (!openDesc || !("value" in openDesc) || !openDesc.enumerable) {
+        fail(`state ${name} v138Open must be an enumerable plain data property`);
+      }
+      let openSnap;
+      try {
+        openSnap = snapshotPlainData(openDesc.value, `state ${name} v138Open`);
+      } catch (error) {
+        fail(error.message);
+      }
+      if (!plain(openSnap)) fail(`state ${name} v138Open must be a plain object`);
+      const openKeys = Object.keys(openSnap);
+      const badOpen = openKeys.filter(k => !["trigger", "selector", "whenHidden"].includes(k));
+      if (badOpen.length) fail(`state ${name} v138Open has unknown keys ${badOpen.join(", ")}`);
+      if (typeof openSnap.trigger !== "string" || !openSnap.trigger.trim()) {
+        fail(`state ${name} v138Open.trigger must be a non-empty CSS selector`);
+      }
+      if (Object.hasOwn(openSnap, "selector") && (typeof openSnap.selector !== "string" || !openSnap.selector.trim())) {
+        fail(`state ${name} v138Open.selector must be a non-empty CSS selector`);
+      }
+      if (Object.hasOwn(openSnap, "whenHidden") && typeof openSnap.whenHidden !== "boolean") {
+        fail(`state ${name} v138Open.whenHidden must be a boolean`);
+      }
+    }
   }
   const allowDesc = plain(spec) ? Object.getOwnPropertyDescriptor(spec, "allow") : null;
   if (!allowDesc) fail("allow must be a list");
@@ -461,15 +488,18 @@ export function validateComponent(spec, id, options = {}) {
     if (entry.removalTrigger === "permanent" && (typeof entry.cause !== "string" || !entry.cause.trim())) {
       fail(`allow entry "${entry.ruling}" is permanent and must include a non-empty plain-word cause`);
     }
-    if ("kind" in entry && entry.kind !== "named") {
-      fail(`allow entry "${entry.ruling}" kind must be "named" when specified`);
+    if ("kind" in entry && entry.kind !== "named" && entry.kind !== "not-comparable") {
+      fail(`allow entry "${entry.ruling}" kind must be "named" or "not-comparable" when specified`);
+    }
+    if ("reason" in entry && !isNotComparableEntry(entry)) {
+      fail(`allow entry "${entry.ruling}" reason is supported only on kind "not-comparable" entries`);
     }
     if ("count" in entry && (typeof entry.count !== "number" || !Number.isSafeInteger(entry.count) || entry.count <= 0)) {
       fail(`allow entry "${entry.ruling}" count must be a positive whole number`);
     }
     if ("scope" in entry) {
-      if (!isNamedEntry(entry)) {
-        fail(`allow entry "${entry.ruling}" scope is supported only on kind "named" entries; use state/width/dpr/scale/touch or pixels keys`);
+      if (!isNamedEntry(entry) && !isNotComparableEntry(entry)) {
+        fail(`allow entry "${entry.ruling}" scope is supported only on kind "named" or "not-comparable" entries; use state/width/dpr/scale/touch or pixels keys`);
       }
       if ("state" in entry || "width" in entry || "dpr" in entry || "scale" in entry || "touch" in entry) {
         fail(`allow entry "${entry.ruling}" mixes scope with scalar state/width/dpr/scale/touch`);
@@ -483,8 +513,8 @@ export function validateComponent(spec, id, options = {}) {
       const scopeErr = scopeProblem(scopeSnap, spec, entry);
       if (scopeErr) fail(`allow entry "${entry.ruling}" scope ${scopeErr}`);
     }
-    if (!("pixels" in entry) && !isShiftEntry(entry) && !isNamedEntry(entry) && !(typeof entry.part === "string" && entry.part && typeof entry.property === "string" && entry.property)) {
-      fail(`allow entry "${entry.ruling}" needs part and property, pixels, shift, or kind "named"`);
+    if (!("pixels" in entry) && !isShiftEntry(entry) && !isNamedEntry(entry) && !isNotComparableEntry(entry) && !(typeof entry.part === "string" && entry.part && typeof entry.property === "string" && entry.property)) {
+      fail(`allow entry "${entry.ruling}" needs part and property, pixels, shift, kind "named", or kind "not-comparable"`);
     }
     if (entry.state !== undefined && (typeof entry.state !== "string" || (entry.state !== "*" && !Object.hasOwn(spec.states, entry.state)))) {
       fail(`allow entry "${entry.ruling}" names unknown state ${entry.state}`);
@@ -513,6 +543,9 @@ export function validateComponent(spec, id, options = {}) {
       if (!("removalTrigger" in entry)) {
         fail(`allow entry "${entry.ruling}" kind "named" must include removalTrigger`);
       }
+    } else if (isNotComparableEntry(entry)) {
+      const ncErr = notComparableEntryProblem(entry, { spec });
+      if (ncErr) fail(`allow entry "${entry.ruling}" ${ncErr}`);
     } else if ("pixels" in entry) {
       if ("part" in entry || "property" in entry || "v138" in entry || "kit" in entry || "rectDelta" in entry || "shift" in entry) {
         fail(`allow entry "${entry.ruling}" mixes pixels with a value, rectDelta or shift`);
@@ -603,6 +636,7 @@ export const RUNNER_CLASS_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const ANALYST_RULING_RE = /\bA\d+(?:\.\d+|[a-z])?\b/g;
 export const extractRulings = text => [...new Set(String(text ?? "").match(ANALYST_RULING_RE) ?? [])];
 export const isNamedEntry = entry => entry?.kind === "named";
+export const isNotComparableEntry = entry => entry?.kind === "not-comparable";
 export const isRunnerClassPin = pin => plain(pin) && Object.hasOwn(pin, "byRunnerClass");
 export const isPassAtZeroPin = pin => plain(pin) && Object.keys(pin).length === 1 && pin.passAtZero === true;
 
@@ -645,7 +679,7 @@ export function runnerClassOf(releaseOrEnv) {
 }
 
 const ALLOW_KEYS = [
-  "id", "kind", "ruling", "cause", "removalTrigger", "scope", "count",
+  "id", "kind", "reason", "ruling", "cause", "removalTrigger", "scope", "count",
   "state", "width", "dpr", "scale", "touch", "part", "property", "v138", "kit", "pixels", "rectDelta", "shift",
 ];
 const SCOPE_KEYS = ["states", "widths", "dprs", "scales", "touch"];
@@ -901,6 +935,302 @@ const isZeroBorderWidth = value => value === 0 || (typeof value === "string" && 
 const isSilentBorderSide = (styles, side) =>
   isZeroBorderWidth(styles[`border-${side}-width`]) || styles[`border-${side}-style`] === "none";
 
+// A131(b) (#451): colour-bearing computed style properties compare colours numerically in sRGB
+// (channels rounded to 1/255, alpha exact) so color-mix() `color(srgb ...)` matches equivalent `rgb()`/`rgba()`.
+const COLOR_PROPERTIES = new Set([
+  "color", "background-color", "outline-color",
+  "border-top-color", "border-right-color", "border-bottom-color", "border-left-color",
+]);
+// CSS Syntax 3 whitespace is strictly U+0009, U+000A, U+000C, U+000D, U+0020 (never U+00A0 NBSP).
+const CSS_WS_RE = /[ \t\n\r\f]+/;
+const CSS_TRIM_RE = /^[ \t\n\r\f]+|[ \t\n\r\f]+$/g;
+const cssTrim = text => text.replace(CSS_TRIM_RE, "");
+// CSS Syntax 3 <number-token> requires at least one digit after any decimal point (rejects "1.").
+const CSS_NUM_PARTS_RE = /^([+-]?)(?:(\d+)(?:\.(\d+))?|\.(\d+))(?:[eE]([+-]?\d+))?$/;
+const CSS_LENGTH_RE = /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?(?:px|em|rem|ex|ch|lh|rlh|vw|vh|vi|vb|vmin|vmax|cm|mm|q|in|pc|pt)$/i;
+const CSS_ZERO_NUM_RE = /^[+-]?(?:0+(?:\.0+)?|\.0+)(?:e[+-]?\d+)?$/i;
+const CSS_ZERO_LENGTH_RE = /^[+-]?(?:0+(?:\.0+)?|\.0+)(?:e[+-]?\d+)?(?:px|em|rem|ex|ch|lh|rlh|vw|vh|vi|vb|vmin|vmax|cm|mm|q|in|pc|pt)?$/i;
+const MAX_DECIMAL_EXP = 500;
+
+/** Parses a CSS number or percentage into an exact normalized decimal { digits: BigInt, exp: number, isPct: boolean }. */
+function parseCssDecimal(token, { allowPct = true, allowNum = true } = {}) {
+  const s = cssTrim(token);
+  if (!s) return null;
+  const isPct = s.endsWith("%");
+  if (isPct && !allowPct) return null;
+  if (!isPct && !allowNum) return null;
+  const body = isPct ? s.slice(0, -1) : s;
+  const match = CSS_NUM_PARTS_RE.exec(body);
+  if (!match) return null;
+  const sign = match[1] === "-" ? -1n : 1n;
+  const intPart = match[2] ?? "0";
+  const fracPart = match[3] ?? match[4] ?? "";
+  const rawExp = match[5] ? Number(match[5]) : 0;
+  if (!Number.isSafeInteger(rawExp) || Math.abs(rawExp) > MAX_DECIMAL_EXP) return null;
+  let exp = rawExp - fracPart.length - (isPct ? 2 : 0);
+  if (Math.abs(exp) > MAX_DECIMAL_EXP) return null;
+  let digits = BigInt(intPart + fracPart);
+  if (digits === 0n) return { digits: 0n, exp: 0, isPct };
+  while (digits % 10n === 0n) {
+    digits /= 10n;
+    exp += 1;
+  }
+  return { digits: sign * digits, exp, isPct };
+}
+
+/** Exact range check 0 <= dec <= maxInt using BigInt (zero IEEE-754 rounding). */
+function decimalInRange(dec, maxInt) {
+  if (!dec || dec.digits < 0n) return false;
+  if (dec.digits === 0n) return true;
+  if (dec.exp >= 0) {
+    if (dec.exp > 30) return false;
+    return dec.digits * (10n ** BigInt(dec.exp)) <= BigInt(maxInt);
+  }
+  const scale = -dec.exp;
+  if (scale > MAX_DECIMAL_EXP) return false;
+  return dec.digits <= BigInt(maxInt) * (10n ** BigInt(scale));
+}
+
+/** Formats an exact decimal in [0, 1] into its unique canonical decimal string ("0", "1", or "0.xxx"). */
+function canonicalUnitDecimal(dec) {
+  if (dec.digits === 0n) return "0";
+  if (dec.exp === 0 && dec.digits === 1n) return "1";
+  const str = dec.digits.toString();
+  const fracLen = -dec.exp;
+  if (fracLen <= 0) return str + "0".repeat(dec.exp);
+  if (str.length > fracLen) {
+    return `${str.slice(0, str.length - fracLen)}.${str.slice(str.length - fracLen)}`;
+  }
+  return `0.${"0".repeat(fracLen - str.length)}${str}`;
+}
+
+/** Exact half-up rounding of (dec * multiplier) to a non-negative integer using BigInt. */
+function roundScaledDecimal(dec, multiplier) {
+  if (dec.digits === 0n) return 0;
+  const scaled = dec.digits * BigInt(multiplier);
+  if (dec.exp >= 0) return Number(scaled * (10n ** BigInt(dec.exp)));
+  const den = 10n ** BigInt(-dec.exp);
+  const q = scaled / den;
+  const rem = scaled % den;
+  return Number(rem * 2n >= den ? q + 1n : q);
+}
+
+function parseAlphaToken(token) {
+  const dec = parseCssDecimal(token);
+  if (!decimalInRange(dec, 1)) return null;
+  return canonicalUnitDecimal(dec);
+}
+
+function parseRgbChannel(token, { allowPct = true, allowNum = true } = {}) {
+  const dec = parseCssDecimal(token, { allowPct, allowNum });
+  if (!dec) return null;
+  if (dec.isPct) {
+    if (!decimalInRange(dec, 1)) return null;
+    return roundScaledDecimal(dec, 255);
+  }
+  if (!decimalInRange(dec, 255)) return null;
+  return roundScaledDecimal(dec, 1);
+}
+
+function parseRgbArgs(body) {
+  const trimmed = cssTrim(body);
+  if (!trimmed) return null;
+  if (trimmed.includes(",")) {
+    if (trimmed.includes("/")) return null;
+    const parts = trimmed.split(",").map(cssTrim);
+    if ((parts.length !== 3 && parts.length !== 4) || parts.some(part => !part)) return null;
+    const isPct = parts[0].endsWith("%");
+    const r = parseRgbChannel(parts[0], { allowPct: isPct, allowNum: !isPct });
+    const g = parseRgbChannel(parts[1], { allowPct: isPct, allowNum: !isPct });
+    const b = parseRgbChannel(parts[2], { allowPct: isPct, allowNum: !isPct });
+    const a = parts.length === 4 ? parseAlphaToken(parts[3]) : "1";
+    return r === null || g === null || b === null || a === null ? null : { r, g, b, a };
+  }
+  const slashParts = trimmed.split("/");
+  if (slashParts.length > 2) return null;
+  const rgbParts = cssTrim(slashParts[0]).split(CSS_WS_RE).filter(Boolean);
+  if (rgbParts.length !== 3) return null;
+  const r = parseRgbChannel(rgbParts[0]);
+  const g = parseRgbChannel(rgbParts[1]);
+  const b = parseRgbChannel(rgbParts[2]);
+  let a = "1";
+  if (slashParts.length === 2) {
+    const alphaParts = cssTrim(slashParts[1]).split(CSS_WS_RE).filter(Boolean);
+    if (alphaParts.length !== 1) return null;
+    a = parseAlphaToken(alphaParts[0]);
+  }
+  return r === null || g === null || b === null || a === null ? null : { r, g, b, a };
+}
+
+function parseColorFuncArgs(body) {
+  const trimmed = cssTrim(body);
+  if (!trimmed) return null;
+  const slashParts = trimmed.split("/");
+  if (slashParts.length > 2) return null;
+  const head = cssTrim(slashParts[0]).split(CSS_WS_RE).filter(Boolean);
+  if (head.length !== 4) return null;
+  const space = head[0].toLowerCase();
+  if (space !== "srgb") return null;
+  const decs = [parseCssDecimal(head[1]), parseCssDecimal(head[2]), parseCssDecimal(head[3])];
+  if (decs.some(d => !decimalInRange(d, 1))) return null;
+  const [r, g, b] = decs.map(dec => roundScaledDecimal(dec, 255));
+  let a = "1";
+  if (slashParts.length === 2) {
+    const alphaParts = cssTrim(slashParts[1]).split(CSS_WS_RE).filter(Boolean);
+    if (alphaParts.length !== 1) return null;
+    a = parseAlphaToken(alphaParts[0]);
+  }
+  return a === null ? null : { r, g, b, a };
+}
+
+/** Parses a CSS sRGB colour into rounded 8-bit channels and exact canonical alpha string, or null on invalid/unsupported/out-of-gamut (A131b). */
+export function parseCssColorToSrgb(raw) {
+  if (typeof raw !== "string") return null;
+  const s = cssTrim(raw);
+  if (!s) return null;
+  if (/^transparent$/i.test(s)) return { r: 0, g: 0, b: 0, a: "0" };
+  const rgbMatch = /^rgba?\(([^()]+)\)$/i.exec(s);
+  if (rgbMatch) return parseRgbArgs(rgbMatch[1]);
+  const colorMatch = /^color\(([^()]+)\)$/i.exec(s);
+  if (colorMatch) return parseColorFuncArgs(colorMatch[1]);
+  return null;
+}
+
+const srgbEqual = (a, b) => a.r === b.r && a.g === b.g && a.b === b.b && a.a === b.a;
+
+/** Splits text at top-level commas, respecting quotes, escapes, and balanced parentheses; returns null if malformed. */
+function splitTopLevelCommas(text) {
+  const parts = [];
+  let start = 0;
+  let depth = 0;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === "\\" && i + 1 < text.length) { i++; continue; }
+    if (ch === '"' || ch === "'") {
+      const quote = ch;
+      let closed = false;
+      for (i++; i < text.length; i++) {
+        if (text[i] === "\\" && i + 1 < text.length) { i++; continue; }
+        if (text[i] === quote) { closed = true; break; }
+      }
+      if (!closed) return null;
+      continue;
+    }
+    if (ch === "(") depth++;
+    else if (ch === ")") {
+      depth--;
+      if (depth < 0) return null;
+    } else if (ch === "," && depth === 0) {
+      parts.push(text.slice(start, i));
+      start = i + 1;
+    }
+  }
+  if (depth !== 0) return null;
+  parts.push(text.slice(start));
+  return parts;
+}
+
+/** Splits a CSS component value list on CSS whitespace at depth 0, keeping balanced fn(...) intact; returns null on malformed/quoted input. */
+function splitTopLevelCssTokens(text) {
+  const tokens = [];
+  let i = 0;
+  while (i < text.length) {
+    while (i < text.length && CSS_WS_RE.test(text[i])) i++;
+    if (i >= text.length) break;
+    const start = i;
+    let depth = 0;
+    while (i < text.length) {
+      const ch = text[i];
+      if (ch === '"' || ch === "'" || ch === "\\") return null;
+      if (ch === "(") depth++;
+      else if (ch === ")") {
+        depth--;
+        if (depth < 0) return null;
+      } else if (depth === 0 && CSS_WS_RE.test(ch)) {
+        break;
+      }
+      i++;
+    }
+    if (depth !== 0) return null;
+    tokens.push(text.slice(start, i));
+  }
+  return tokens;
+}
+
+/** Parses structured box-shadow values (none, or comma-separated shadows with lengths, optional inset, and at most one colour). */
+function parseBoxShadow(text) {
+  const trimmed = cssTrim(text);
+  if (!trimmed) return null;
+  if (/^none$/i.test(trimmed)) return [{ kind: "none" }];
+  const layers = splitTopLevelCommas(trimmed);
+  if (!layers || layers.some(layer => !cssTrim(layer))) return null;
+  const parsed = [];
+  for (const layer of layers) {
+    const tokens = splitTopLevelCssTokens(layer);
+    if (!tokens || tokens.length < 2 || tokens.length > 6) return null;
+    let insetCount = 0;
+    let colorCount = 0;
+    let lengthCount = 0;
+    let lengthPhase = 0; // 0 = before lengths, 1 = inside lengths, 2 = after lengths
+    const items = [];
+    for (const token of tokens) {
+      if (/^inset$/i.test(token)) {
+        if (++insetCount > 1) return null;
+        if (lengthPhase === 1) lengthPhase = 2;
+        items.push({ kind: "inset" });
+      } else if (CSS_LENGTH_RE.test(token) || CSS_ZERO_NUM_RE.test(token)) {
+        if (lengthPhase === 2) return null;
+        lengthPhase = 1;
+        if (++lengthCount > 4) return null;
+        // CSS Backgrounds 3 #shadow-blur-radius: the 3rd length (blur radius) must be non-negative;
+        // offsets (1st/2nd) and spread (4th) may be negative.
+        if (lengthCount === 3 && token.startsWith("-") && !CSS_ZERO_LENGTH_RE.test(token)) return null;
+        items.push({ kind: "length", value: token });
+      } else {
+        const color = parseCssColorToSrgb(token);
+        if (!color || ++colorCount > 1) return null;
+        if (lengthPhase === 1) lengthPhase = 2;
+        items.push({ kind: "color", r: color.r, g: color.g, b: color.b, a: color.a });
+      }
+    }
+    if (lengthCount < 2 || lengthCount > 4) return null;
+    parsed.push({ kind: "shadow", items });
+  }
+  return parsed;
+}
+
+function boxShadowEqual(a, b) {
+  const pa = parseBoxShadow(a);
+  const pb = parseBoxShadow(b);
+  if (!pa || !pb || pa.length !== pb.length) return false;
+  for (let i = 0; i < pa.length; i++) {
+    if (pa[i].kind !== pb[i].kind) return false;
+    if (pa[i].kind === "none") continue;
+    const ia = pa[i].items;
+    const ib = pb[i].items;
+    if (ia.length !== ib.length) return false;
+    for (let j = 0; j < ia.length; j++) {
+      if (ia[j].kind !== ib[j].kind) return false;
+      if (ia[j].kind === "length" && ia[j].value !== ib[j].value) return false;
+      if (ia[j].kind === "color" && !srgbEqual(ia[j], ib[j])) return false;
+    }
+  }
+  return true;
+}
+
+/** Compares two measured computed-style values, using numeric sRGB equality on colour properties and box-shadow (A131b). */
+export function valuesEqual(property, v138Value, kitValue) {
+  if (v138Value === kitValue) return true;
+  if (typeof v138Value !== "string" || typeof kitValue !== "string") return false;
+  if (COLOR_PROPERTIES.has(property)) {
+    const a = parseCssColorToSrgb(v138Value);
+    const b = parseCssColorToSrgb(kitValue);
+    return a !== null && b !== null && srgbEqual(a, b);
+  }
+  if (property === "box-shadow") return boxShadowEqual(v138Value, kitValue);
+  return false;
+}
+
 /** Property differences between the two captures, part by part. */
 export function compareValues(v138, kit, { skip = [] } = {}) {
   const differences = [];
@@ -916,7 +1246,7 @@ export function compareValues(v138, kit, { skip = [] } = {}) {
       if (borderSide && isSilentBorderSide(a, borderSide) && isSilentBorderSide(b, borderSide)) continue;
       // A part drawn in a host face proves nothing about fonts/fonts.css, so it differs even when both sides use one.
       const system = property === "font-face" && [a[property], b[property]].some(value => String(value).startsWith("system font"));
-      if (system || a[property] !== b[property]) differences.push({ part, property, v138: a[property], kit: b[property] });
+      if (system || !valuesEqual(property, a[property], b[property])) differences.push({ part, property, v138: a[property], kit: b[property] });
     }
   }
   for (const part of Object.keys(kit)) if (!v138[part] && !skip.includes(part)) differences.push({ part, property: "present", v138: "no", kit: "yes" });
@@ -936,6 +1266,140 @@ const applies = (entry, capture) => {
   }
   return true;
 };
+
+/** Shared strict validator for kind "not-comparable" allow-list entries (A133, a1.4, a2.5, a2.6). */
+function notComparableEntryProblem(entry, { spec = null } = {}) {
+  if (
+    Object.hasOwn(entry, "part") || Object.hasOwn(entry, "property") || Object.hasOwn(entry, "v138") ||
+    Object.hasOwn(entry, "kit") || Object.hasOwn(entry, "pixels") || Object.hasOwn(entry, "rectDelta") ||
+    Object.hasOwn(entry, "shift")
+  ) {
+    return 'mixes kind "not-comparable" with a value, pixels, rectDelta or shift';
+  }
+  if (typeof entry.ruling !== "string" || !extractRulings(entry.ruling).length) {
+    return 'kind "not-comparable" ruling must cite an Analyst A-number (such as A133)';
+  }
+  if (
+    typeof entry.reason !== "string" ||
+    !entry.reason.startsWith(NOT_COMPARABLE_PREFIX) ||
+    !entry.reason.slice(NOT_COMPARABLE_PREFIX.length).trim()
+  ) {
+    return `kind "not-comparable" must include a non-empty reason starting with "${NOT_COMPARABLE_PREFIX}"`;
+  }
+  if (typeof entry.cause !== "string" || !entry.cause.trim()) {
+    return 'kind "not-comparable" must include a non-empty plain-word cause';
+  }
+  const trigger = entry.removalTrigger;
+  const validTrigger = trigger === "permanent" || (typeof trigger === "number" && Number.isSafeInteger(trigger) && trigger > 0);
+  if (!validTrigger) {
+    return 'kind "not-comparable" must include removalTrigger ("permanent" or positive integer issue number)';
+  }
+  const hasScope = Object.hasOwn(entry, "scope");
+  const hasScalarFilter =
+    Object.hasOwn(entry, "state") || Object.hasOwn(entry, "width") || Object.hasOwn(entry, "dpr") ||
+    Object.hasOwn(entry, "scale") || Object.hasOwn(entry, "touch");
+  if (hasScope && hasScalarFilter) {
+    return "mixes scope with scalar state/width/dpr/scale/touch";
+  }
+  if (hasScope) {
+    if (!plain(entry.scope)) return "scope must be a plain object";
+    const scopeKeys = Object.keys(entry.scope);
+    if (!scopeKeys.length) return 'kind "not-comparable" scope must declare at least one state/profile filter';
+    const badScope = scopeKeys.filter(k => !SCOPE_KEYS.includes(k));
+    if (badScope.length) return `scope has unknown keys ${badScope.join(", ")}`;
+    const { scope } = entry;
+    if (spec) {
+      const err = scopeProblem(scope, spec, entry);
+      if (err) return `scope ${err}`;
+    } else {
+      if ("states" in scope) {
+        if (!Array.isArray(scope.states) || !scope.states.length) return "scope states must be a non-empty array";
+        const seen = new Set();
+        for (const s of scope.states) {
+          if (typeof s !== "string" || !s.trim() || s === "*") return `scope state ${String(s)} must be an explicit state name`;
+          if (seen.has(s)) return `scope duplicates state ${s}`;
+          seen.add(s);
+        }
+      }
+      if ("widths" in scope) {
+        if (!Array.isArray(scope.widths) || !scope.widths.length) return "scope widths must be a non-empty array";
+        const seen = new Set();
+        for (const w of scope.widths) {
+          if (!WIDTHS.includes(w)) return `scope width ${String(w)} must be one of ${WIDTHS.join(", ")}`;
+          if (seen.has(w)) return `scope duplicates width ${w}`;
+          seen.add(w);
+        }
+      }
+      if ("dprs" in scope) {
+        if (!Array.isArray(scope.dprs) || !scope.dprs.length) return "scope dprs must be a non-empty array";
+        const seen = new Set();
+        for (const d of scope.dprs) {
+          if (!DPRS.includes(d)) return `scope dpr ${String(d)} must be one of ${DPRS.join(", ")}`;
+          if (seen.has(d)) return `scope duplicates dpr ${d}`;
+          seen.add(d);
+        }
+      }
+      if ("scales" in scope) {
+        if (!Array.isArray(scope.scales) || !scope.scales.length) return "scope scales must be a non-empty array";
+        const seen = new Set();
+        for (const sc of scope.scales) {
+          if (!TEXT_SCALES.includes(sc)) return `scope scale ${String(sc)} must be one of ${TEXT_SCALES.join(", ")}`;
+          if (seen.has(sc)) return `scope duplicates scale ${sc}`;
+          seen.add(sc);
+        }
+      }
+      if ("touch" in scope) {
+        if (!Array.isArray(scope.touch) || !scope.touch.length) return "scope touch must be a non-empty array";
+        const seen = new Set();
+        for (const t of scope.touch) {
+          if (typeof t !== "boolean") return "scope touch values must be booleans";
+          if (seen.has(t)) return `scope duplicates touch ${t}`;
+          seen.add(t);
+        }
+        if (scope.touch.length === 1 && scope.touch[0] === true && scope.widths && scope.widths.some(w => w !== TOUCH_WIDTH)) {
+          return "scope touch [true] contradicts non-412 widths";
+        }
+      }
+    }
+    // a2.5: at least one declared dimension must actually narrow the matrix (reject default- or full-matrix no-op scopes).
+    const narrowsStates = "states" in scope && spec && scope.states.length < Object.keys(spec.states).length;
+    const narrowsWidths = "widths" in scope && !DEFAULT_WIDTHS.every(w => scope.widths.includes(w));
+    const narrowsDprs = "dprs" in scope && !DPRS.every(d => scope.dprs.includes(d));
+    const narrowsScales = "scales" in scope && !SCALES.every(sc => scope.scales.includes(sc));
+    const narrowsTouch = "touch" in scope && scope.touch.length < 2;
+    if (!narrowsStates && !narrowsWidths && !narrowsDprs && !narrowsScales && !narrowsTouch) {
+      return 'kind "not-comparable" scope does not restrict any state or profile dimension';
+    }
+    return null;
+  }
+  const hasEffectiveState = spec && Object.keys(spec.states).length > 1 && typeof entry.state === "string" && entry.state.trim() && entry.state !== "*";
+  const hasEffectiveProfile = entry.width !== undefined || entry.dpr !== undefined || entry.scale !== undefined || entry.touch !== undefined;
+  if (!hasEffectiveState && !hasEffectiveProfile) {
+    return 'kind "not-comparable" must declare an explicit non-wildcard state or profile filter';
+  }
+  if (entry.state !== undefined && (typeof entry.state !== "string" || !entry.state.trim() || (spec && entry.state !== "*" && !Object.hasOwn(spec.states, entry.state)))) {
+    return `names unknown state ${String(entry.state)}`;
+  }
+  if (entry.width !== undefined && !WIDTHS.includes(entry.width)) return `width must be one of ${WIDTHS.join(", ")}`;
+  if (entry.dpr !== undefined && !DPRS.includes(entry.dpr)) return `dpr must be one of ${DPRS.join(", ")}`;
+  if (entry.scale !== undefined && !TEXT_SCALES.includes(entry.scale)) return `scale must be one of ${TEXT_SCALES.join(", ")}`;
+  if (entry.touch !== undefined && typeof entry.touch !== "boolean") return "touch must be a boolean";
+  if (entry.touch === true && entry.width !== undefined && entry.width !== TOUCH_WIDTH) return `touch contradicts width ${entry.width}`;
+  return null;
+}
+
+/** Returns the first validated, descriptor-snapshotted kind "not-comparable" entry matching capture, or null (A133, a1.3/a1.4). */
+export function notComparableFor(allow, capture, spec = null) {
+  if (!capture || typeof capture !== "object") return null;
+  const problems = [];
+  const classified = snapshotAllowEntries(allow, problems, spec);
+  if (problems.length) return null;
+  for (const { kind, entry } of classified) {
+    if (kind !== "not-comparable" || !entry) continue;
+    if (applies(entry, capture)) return entry;
+  }
+  return null;
+}
 
 const isRectDeltaEntry = entry => "rectDelta" in entry;
 const isShiftEntry = entry => "shift" in entry;
@@ -1034,8 +1498,11 @@ function isZeroAllowedByRunnerClass(entry, capture, runnerClass) {
 }
 
 /** Computes the capture clip box with margin, separating viewport overflow (A32.4) from positioning errors. */
-export function cropBox(rect, viewport) {
-  const clip = { x: rect.x - MARGIN, y: rect.y - MARGIN, width: rect.width + 2 * MARGIN, height: rect.height + 2 * MARGIN };
+export function cropBox(rect, viewport, margin = MARGIN) {
+  if (typeof margin !== "number" || !Number.isFinite(margin) || margin < 0) {
+    throw new RangeError(`cropBox margin must be a non-negative finite number, got ${String(margin)}`);
+  }
+  const clip = { x: rect.x - margin, y: rect.y - margin, width: rect.width + 2 * margin, height: rect.height + 2 * margin };
   if (clip.width > viewport.width || clip.height > viewport.height) {
     return { overflow: true, clip, viewport, reason: NOT_COMPARABLE_OVERFLOW };
   }
@@ -1043,6 +1510,345 @@ export function cropBox(rect, viewport) {
     return { outOfBounds: true, clip, viewport };
   }
   return { clip };
+}
+
+const ZERO_MARGIN_EPS = 0.01;
+const SCREENSHOT_INT_EPS = 1e-6;
+const CSS_OVERFLOW_VALUES = new Set(["visible", "hidden", "clip", "scroll", "auto"]);
+const finiteRect = r =>
+  r && typeof r === "object" &&
+  [r.left, r.top, r.right, r.bottom].every(v => typeof v === "number" && Number.isFinite(v)) &&
+  r.right >= r.left && r.bottom >= r.top;
+const finiteBox = r =>
+  r && typeof r === "object" &&
+  [r.x, r.y, r.width, r.height].every(v => typeof v === "number" && Number.isFinite(v)) &&
+  r.width > 0 && r.height > 0;
+const isExactInteger = n => typeof n === "number" && Number.isFinite(n) && Math.abs(n - Math.round(n)) <= SCREENSHOT_INT_EPS;
+const isNonNegativeFinite = n => typeof n === "number" && Number.isFinite(n) && n >= 0;
+const isZeroClipMargin = value => value === "0px";
+
+/** True when a measured rect's origin (x, y) sits on an exact whole device pixel at dpr (a2.4). */
+export function isWholeDevicePixelOrigin(rect, dpr) {
+  if (!finiteBox(rect) || typeof dpr !== "number" || !Number.isFinite(dpr) || dpr <= 0) return false;
+  return isExactInteger(rect.x * dpr) && isExactInteger(rect.y * dpr);
+}
+
+/**
+ * Self-contained DOM collector for Analyst A141's zero-margin paint containment snapshot (a1.1, a2.2, a2.3).
+ * Runs directly in Playwright `page.evaluate(collectZeroMarginPaintSnapshot, selector)` and in Node unit tests
+ * as `collectZeroMarginPaintSnapshot(rootElement, { getComputedStyle, isHtmlElement })`.
+ */
+export function collectZeroMarginPaintSnapshot(selectorOrRoot, testEnv) {
+  const gcs = testEnv?.getComputedStyle ?? getComputedStyle;
+  const isHtml = testEnv?.isHtmlElement ?? (el => typeof HTMLElement !== "undefined" && el instanceof HTMLElement);
+  const root = typeof selectorOrRoot === "string" ? document.querySelector(selectorOrRoot) : selectorOrRoot;
+  if (!root) throw new Error(`Zero-margin paint check: ${String(selectorOrRoot)} not found`);
+  const rootStyle = gcs(root);
+  const rootBefore = gcs(root, "::before").content;
+  const rootAfter = gcs(root, "::after").content;
+  const rr = root.getBoundingClientRect();
+  const panelRect = { left: rr.left, top: rr.top, right: rr.right, bottom: rr.bottom };
+  const PAINT_TAGS = new Set([
+    "svg", "path", "circle", "ellipse", "rect", "line", "polyline", "polygon", "text", "tspan", "use", "image",
+    "img", "picture", "canvas", "video", "audio", "iframe", "embed", "object", "input", "textarea", "select",
+    "button", "hr",
+  ]);
+  const isTransparent = c => !c || c === "transparent" || c === "rgba(0, 0, 0, 0)";
+  // A transparent backdrop may still paint an image, border, shadow or filter over the page.
+  const clearBackdrop = el => {
+    const backdrop = gcs(el, "::backdrop");
+    return backdrop.display === "none" || (
+      ["transparent", "rgba(0, 0, 0, 0)"].includes(backdrop.backgroundColor) &&
+      backdrop.backgroundImage === "none" && backdrop.backdropFilter === "none" &&
+      backdrop.filter === "none" && backdrop.boxShadow === "none" && backdrop.outlineStyle === "none" &&
+      backdrop.borderImageSource === "none" && ["Top", "Right", "Bottom", "Left"].every(
+        edge => backdrop[`border${edge}Width`] === "0px") &&
+      ["none", "normal", '""'].includes(backdrop.content)
+    );
+  };
+  const isTopLayer = el => el.matches?.(":popover-open") || el.matches?.(":modal") || el.matches?.(":fullscreen");
+  let backdropClear = clearBackdrop(root);
+  const clipsToPaddingBox = (ov, clipMargin) => {
+    if (clipMargin !== "0px") return false;
+    return ov === "hidden" || ov === "clip" || ov === "auto" || ov === "scroll";
+  };
+  const establishesAbsContainingBlock = (anc, as) => {
+    if (anc === root) return true;
+    if (typeof as.position === "string" && as.position !== "static" && as.position !== "") return true;
+    if (typeof as.transform === "string" && as.transform !== "" && as.transform !== "none") return true;
+    if (typeof as.filter === "string" && as.filter !== "" && as.filter !== "none") return true;
+    if (typeof as.perspective === "string" && as.perspective !== "" && as.perspective !== "none") return true;
+    if (typeof as.backdropFilter === "string" && as.backdropFilter !== "" && as.backdropFilter !== "none") return true;
+    if (typeof as.contain === "string" && /\b(paint|layout|strict|content)\b/.test(as.contain)) return true;
+    return false;
+  };
+  const paddingBoxOf = el => {
+    const b = el.getBoundingClientRect();
+    if (isHtml(el)) {
+      return {
+        left: b.left + el.clientLeft,
+        top: b.top + el.clientTop,
+        right: b.left + el.clientLeft + el.clientWidth,
+        bottom: b.top + el.clientTop + el.clientHeight,
+      };
+    }
+    return { left: b.left, top: b.top, right: b.right, bottom: b.bottom };
+  };
+  const descendants = [];
+  for (const el of root.querySelectorAll("*")) {
+    if (isTopLayer(el)) {
+      backdropClear &&= clearBackdrop(el);
+    }
+    const style = gcs(el);
+    const beforeContent = gcs(el, "::before").content;
+    const afterContent = gcs(el, "::after").content;
+    const tag = String(el.localName ?? el.tagName ?? "").toLowerCase();
+    const classes = el.classList ? [...el.classList].slice(0, 2).map(c => `.${c}`).join("") : "";
+    const label = `${tag}${el.id ? `#${el.id}` : ""}${classes}`;
+    const checkVis = typeof el.checkVisibility === "function"
+      ? el.checkVisibility({ checkVisibilityCSS: true, checkOpacity: false })
+      : true;
+    const visible = style.display !== "none" && style.visibility !== "hidden" && checkVis;
+    if (!visible) {
+      descendants.push({ label, paints: false });
+      continue;
+    }
+    const hasDirectText = [...(el.childNodes ?? [])].some(n => n.nodeType === 3 && String(n.textContent ?? "").trim().length > 0);
+    const hasBorder = ["borderTopWidth", "borderRightWidth", "borderBottomWidth", "borderLeftWidth"]
+      .some(prop => parseFloat(style[prop]) > 0);
+    const filter = style.filter;
+    const textShadow = style.textShadow;
+    const paints = PAINT_TAGS.has(tag) || hasDirectText || !isTransparent(style.backgroundColor) ||
+      style.backgroundImage !== "none" || hasBorder || style.boxShadow !== "none" ||
+      style.outlineStyle !== "none" || filter !== "none" || textShadow !== "none" ||
+      beforeContent !== "none" || afterContent !== "none";
+    if (!paints) {
+      descendants.push({ label, paints: false });
+      continue;
+    }
+    const r = el.getBoundingClientRect();
+    let left = r.left;
+    let top = r.top;
+    let right = r.right;
+    let bottom = r.bottom;
+    // Any fixed-positioned or top-layer element at el or an intermediate ancestor strictly inside root
+    // escapes root's overflow clip (a1.1). Unknown position also fails closed.
+    let escapesRoot = typeof style.position !== "string" || !style.position;
+    if (!escapesRoot) {
+      for (let node = el; node && node !== root; node = node.parentElement) {
+        const ns = node === el ? style : gcs(node);
+        if (ns.position === "fixed" || isTopLayer(node)) {
+          escapesRoot = true;
+          break;
+        }
+      }
+    }
+    let clippedX = false;
+    let clippedY = false;
+    if (!escapesRoot) {
+      // a2.2: respect CSS containing blocks for position:absolute descendants (static wrappers between an absolute
+      // element and its containing block do not clip it).
+      let skipUntilContainingBlock = style.position === "absolute";
+      for (let anc = el.parentElement; anc; anc = anc.parentElement) {
+        const as = gcs(anc);
+        if (skipUntilContainingBlock) {
+          if (establishesAbsContainingBlock(anc, as)) {
+            skipUntilContainingBlock = false;
+          } else {
+            if (anc === root) break;
+            continue;
+          }
+        }
+        if (as.position === "absolute") skipUntilContainingBlock = true;
+        // An inline containing block can position a child without clipping it.
+        if (!["block", "inline-block", "flow-root", "flex", "inline-flex", "grid", "inline-grid"].includes(as.display)) {
+          if (anc === root) break;
+          continue;
+        }
+        const box = paddingBoxOf(anc);
+        if (clipsToPaddingBox(as.overflowX, as.overflowClipMargin)) {
+          left = Math.max(left, box.left);
+          right = Math.min(right, box.right);
+          if (box.left >= panelRect.left - 0.01 && box.right <= panelRect.right + 0.01) clippedX = true;
+        }
+        if (clipsToPaddingBox(as.overflowY, as.overflowClipMargin)) {
+          top = Math.max(top, box.top);
+          bottom = Math.min(bottom, box.bottom);
+          if (box.top >= panelRect.top - 0.01 && box.bottom <= panelRect.bottom + 0.01) clippedY = true;
+        }
+        if (anc === root) break;
+      }
+    }
+    if (right < left) right = left;
+    if (bottom < top) bottom = top;
+    let scrollOverflowsOutsidePanel = false;
+    if (isHtml(el)) {
+      if (!clipsToPaddingBox(style.overflowX, style.overflowClipMargin) && !clippedX && r.left + el.clientLeft + el.scrollWidth > panelRect.right + 0.01) {
+        scrollOverflowsOutsidePanel = true;
+      }
+      if (!clipsToPaddingBox(style.overflowY, style.overflowClipMargin) && !clippedY && r.top + el.clientTop + el.scrollHeight > panelRect.bottom + 0.01) {
+        scrollOverflowsOutsidePanel = true;
+      }
+    }
+    descendants.push({
+      label,
+      paints: true,
+      clippedByPanel: clippedX && clippedY,
+      paintedRect: { left, top, right, bottom },
+      scrollOverflowsOutsidePanel,
+      boxShadow: style.boxShadow,
+      outlineStyle: style.outlineStyle,
+      filter,
+      textShadow,
+      beforeContent,
+      afterContent,
+    });
+  }
+  return {
+    popoverOpen: typeof root.matches === "function" ? root.matches(":popover-open") : false,
+    backdropClear,
+    boxShadow: rootStyle.boxShadow,
+    outlineStyle: rootStyle.outlineStyle,
+    filter: rootStyle.filter,
+    textShadow: rootStyle.textShadow,
+    beforeContent: rootBefore,
+    afterContent: rootAfter,
+    overflowX: rootStyle.overflowX,
+    overflowY: rootStyle.overflowY,
+    overflowClipMargin: rootStyle.overflowClipMargin,
+    clientWidth: root.clientWidth,
+    clientHeight: root.clientHeight,
+    scrollWidth: root.scrollWidth,
+    scrollHeight: root.scrollHeight,
+    rect: panelRect,
+    descendants,
+  };
+}
+
+/**
+ * Evaluates Analyst A141's zero-margin crop condition on one side of a live top-layer popover opened via v138Open:
+ * requires complete finite evidence, explicit placementWhole === true, valid expectedRect matching snapshot.rect at
+ * integer CSS screenshot precision, computed box-shadow/outline/filter/text-shadow/::before/::after all none,
+ * valid CSS overflow + overflowClipMargin === "0px", no unclipped scroll overflow, and every painting descendant
+ * carrying all 6 style strings and contained inside the panel border box (a1.1, a1.2, a1.5, a2.3).
+ */
+export function evaluateZeroMarginPaint(snapshot, { expectedRect, placementWhole } = {}) {
+  const reasons = [];
+  if (!snapshot || typeof snapshot !== "object") {
+    return { eligible: false, reasons: ["missing paint snapshot"] };
+  }
+  if (placementWhole !== true) reasons.push("specimen origin is not explicitly proven whole-device-pixel aligned");
+  if (snapshot.popoverOpen !== true) reasons.push("panel is not a live :popover-open top-layer popover");
+  if (snapshot.backdropClear !== true) reasons.push("panel ::backdrop may paint outside the crop");
+  if (snapshot.boxShadow !== "none") reasons.push(`panel box-shadow is ${String(snapshot.boxShadow)}`);
+  if (snapshot.outlineStyle !== "none") reasons.push(`panel outline-style is ${String(snapshot.outlineStyle)}`);
+  if (snapshot.filter !== "none") reasons.push(`panel filter is ${String(snapshot.filter)}`);
+  if (snapshot.textShadow !== "none") reasons.push(`panel text-shadow is ${String(snapshot.textShadow)}`);
+  if (snapshot.beforeContent !== "none") reasons.push(`panel ::before has content ${String(snapshot.beforeContent)}`);
+  if (snapshot.afterContent !== "none") reasons.push(`panel ::after has content ${String(snapshot.afterContent)}`);
+  if (typeof snapshot.overflowX !== "string" || !CSS_OVERFLOW_VALUES.has(snapshot.overflowX)) {
+    reasons.push(`panel overflowX is invalid (${String(snapshot.overflowX)})`);
+  }
+  if (typeof snapshot.overflowY !== "string" || !CSS_OVERFLOW_VALUES.has(snapshot.overflowY)) {
+    reasons.push(`panel overflowY is invalid (${String(snapshot.overflowY)})`);
+  }
+  if (!isZeroClipMargin(snapshot.overflowClipMargin)) {
+    reasons.push(`panel overflow-clip-margin is ${String(snapshot.overflowClipMargin)}`);
+  }
+  if (!isNonNegativeFinite(snapshot.clientWidth) || !isNonNegativeFinite(snapshot.clientHeight) ||
+      !isNonNegativeFinite(snapshot.scrollWidth) || !isNonNegativeFinite(snapshot.scrollHeight)) {
+    reasons.push("panel client/scroll dimensions are missing or non-finite");
+  }
+  if (!finiteRect(snapshot.rect) || snapshot.rect.right <= snapshot.rect.left || snapshot.rect.bottom <= snapshot.rect.top) {
+    reasons.push("panel border rect is invalid");
+    return { eligible: false, reasons };
+  }
+  const pr = snapshot.rect;
+  if (![pr.left, pr.top, pr.right, pr.bottom].every(isExactInteger)) {
+    reasons.push(`panel border rect (${pr.left}, ${pr.top}, ${pr.right - pr.left}x${pr.bottom - pr.top}) is not integer CSS screenshot precision`);
+  }
+  if (!finiteBox(expectedRect)) {
+    reasons.push("expectedRect is missing or non-finite");
+  } else {
+    const expRight = expectedRect.x + expectedRect.width;
+    const expBottom = expectedRect.y + expectedRect.height;
+    if (
+      Math.abs(pr.left - expectedRect.x) > SCREENSHOT_INT_EPS ||
+      Math.abs(pr.top - expectedRect.y) > SCREENSHOT_INT_EPS ||
+      Math.abs(pr.right - expRight) > SCREENSHOT_INT_EPS ||
+      Math.abs(pr.bottom - expBottom) > SCREENSHOT_INT_EPS
+    ) {
+      reasons.push("panel border rect drifted between measure and paint inspection");
+    }
+  }
+  const panelClipsX = CSS_OVERFLOW_VALUES.has(snapshot.overflowX) && snapshot.overflowX !== "visible" && isZeroClipMargin(snapshot.overflowClipMargin);
+  const panelClipsY = CSS_OVERFLOW_VALUES.has(snapshot.overflowY) && snapshot.overflowY !== "visible" && isZeroClipMargin(snapshot.overflowClipMargin);
+  if (isNonNegativeFinite(snapshot.scrollWidth) && isNonNegativeFinite(snapshot.clientWidth) &&
+      !panelClipsX && snapshot.scrollWidth > snapshot.clientWidth + ZERO_MARGIN_EPS) {
+    reasons.push(`panel unclipped scrollWidth (${snapshot.scrollWidth}) exceeds clientWidth (${snapshot.clientWidth})`);
+  }
+  if (isNonNegativeFinite(snapshot.scrollHeight) && isNonNegativeFinite(snapshot.clientHeight) &&
+      !panelClipsY && snapshot.scrollHeight > snapshot.clientHeight + ZERO_MARGIN_EPS) {
+    reasons.push(`panel unclipped scrollHeight (${snapshot.scrollHeight}) exceeds clientHeight (${snapshot.clientHeight})`);
+  }
+  if (!Array.isArray(snapshot.descendants)) {
+    reasons.push("descendants list missing");
+    return { eligible: false, reasons };
+  }
+  for (const desc of snapshot.descendants) {
+    if (!desc || typeof desc !== "object") {
+      reasons.push("invalid descendant entry");
+      continue;
+    }
+    const label = typeof desc.label === "string" && desc.label ? desc.label : "descendant";
+    if (typeof desc.paints !== "boolean") {
+      reasons.push(`${label} missing paints boolean`);
+      continue;
+    }
+    if (desc.paints === false) continue;
+    if (typeof desc.clippedByPanel !== "boolean") {
+      reasons.push(`${label} missing clippedByPanel boolean`);
+      continue;
+    }
+    if (typeof desc.scrollOverflowsOutsidePanel !== "boolean") {
+      reasons.push(`${label} missing scrollOverflowsOutsidePanel boolean`);
+      continue;
+    }
+    if (!finiteRect(desc.paintedRect)) {
+      reasons.push(`${label} has invalid paintedRect`);
+      continue;
+    }
+    // a2.3: require all 6 paint style strings to be present on every painting descendant before clipping exemption.
+    for (const field of ["boxShadow", "outlineStyle", "filter", "textShadow", "beforeContent", "afterContent"]) {
+      if (typeof desc[field] !== "string" || !desc[field]) {
+        reasons.push(`${label} missing required paint style field ${field}`);
+      }
+    }
+    const r = desc.paintedRect;
+    if (
+      r.left < pr.left - ZERO_MARGIN_EPS || r.top < pr.top - ZERO_MARGIN_EPS ||
+      r.right > pr.right + ZERO_MARGIN_EPS || r.bottom > pr.bottom + ZERO_MARGIN_EPS
+    ) {
+      reasons.push(`${label} paints outside panel border box`);
+    }
+    if (desc.scrollOverflowsOutsidePanel === true) {
+      reasons.push(`${label} unclipped scroll box extends outside panel border box`);
+    }
+    if (desc.clippedByPanel !== true) {
+      if (desc.boxShadow !== "none") reasons.push(`${label} has unclipped box-shadow ${String(desc.boxShadow)}`);
+      if (desc.outlineStyle !== "none") reasons.push(`${label} has unclipped outline-style ${String(desc.outlineStyle)}`);
+      if (desc.filter !== "none") reasons.push(`${label} has unclipped filter ${String(desc.filter)}`);
+      if (desc.textShadow !== "none") reasons.push(`${label} has unclipped text-shadow ${String(desc.textShadow)}`);
+      if (desc.beforeContent !== "none") reasons.push(`${label} has unclipped ::before (${String(desc.beforeContent)})`);
+      if (desc.afterContent !== "none") reasons.push(`${label} has unclipped ::after (${String(desc.afterContent)})`);
+    }
+  }
+  return { eligible: reasons.length === 0, reasons };
+}
+
+/** Picks crop margin 0 iff a capture opened a live v138Open popover AND both sides pass A141; otherwise MARGIN (4). */
+export function chooseCropMargin({ openedViaTrigger, v138ZeroMargin, kitZeroMargin }) {
+  return openedViaTrigger === true && v138ZeroMargin?.eligible === true && kitZeroMargin?.eligible === true ? 0 : MARGIN;
 }
 
 /** Parses a positive non-zero crop size string "WxH" with safe-integer dimensions, or null. */
@@ -1124,7 +1930,7 @@ function isPlainShiftEntry(entry) {
  * scope lookup. Returns `{ kind, entry }` where `entry` is a frozen plain-data snapshot (or `null` when invalid).
  * Never invokes getters (top-level or nested) and never throws on revoked proxies or exotic objects (a4.1, a5.3).
  */
-function classifyAllowEntry(rawEntry) {
+function classifyAllowEntry(rawEntry, spec) {
   let snap;
   try {
     if (!plain(rawEntry)) return { kind: "invalid", entry: null };
@@ -1141,12 +1947,20 @@ function classifyAllowEntry(rawEntry) {
   const hasValueKeys = Object.hasOwn(snap, "part") || Object.hasOwn(snap, "property") || Object.hasOwn(snap, "v138") || Object.hasOwn(snap, "kit");
   const hasScope = Object.hasOwn(snap, "scope");
   if (hasKind) {
-    if (snap.kind !== "named" || hasPixels || hasRectDelta || hasShift || hasValueKeys) return { kind: "invalid", entry: null };
+    if ((snap.kind !== "named" && snap.kind !== "not-comparable") || hasPixels || hasRectDelta || hasShift || hasValueKeys) {
+      return { kind: "invalid", entry: null };
+    }
     if (hasScope && (!plain(snap.scope) || !Object.keys(snap.scope).every(k => SCOPE_KEYS.includes(k) && Array.isArray(snap.scope[k])))) {
       return { kind: "invalid", entry: null };
     }
+    if (snap.kind === "not-comparable") {
+      if (notComparableEntryProblem(snap, { spec }) !== null) return { kind: "invalid", entry: null };
+      return { kind: "not-comparable", entry: snap };
+    }
+    if (Object.hasOwn(snap, "reason")) return { kind: "invalid", entry: null };
     return { kind: "named", entry: snap };
   }
+  if (Object.hasOwn(snap, "reason")) return { kind: "invalid", entry: null };
   if (hasScope) return { kind: "invalid", entry: null };
   if (hasPixels) {
     if (hasRectDelta || hasShift || hasValueKeys) return { kind: "invalid", entry: null };
@@ -1173,9 +1987,20 @@ function classifyAllowEntry(rawEntry) {
  * Snapshots the allow-list array container once via guarded own-property descriptors before classifying any element,
  * rejecting Proxy containers (with zero traps invoked), sparse arrays, and non-plain arrays (a5.1, a6.1, a6.2).
  */
-function snapshotAllowEntries(allow, problems) {
+function snapshotAllowEntries(allow, problems, spec = null) {
   let len;
   let slotDescs;
+  try {
+    if (spec !== null) {
+      if (!plain(spec)) throw new Refusal("Invalid component");
+      const desc = Object.getOwnPropertyDescriptor(spec, "states");
+      if (!desc?.enumerable || !plain(desc.value)) throw new Refusal("Invalid states");
+      spec = { states: snapshotPlainData(desc.value, "states") };
+    }
+  } catch {
+    problems.push("Invalid component states");
+    return [];
+  }
   try {
     if (types.isProxy(allow) || !Array.isArray(allow) || Object.getPrototypeOf(allow) !== Array.prototype) {
       problems.push("Invalid allow-list container");
@@ -1212,7 +2037,7 @@ function snapshotAllowEntries(allow, problems) {
   const classified = [];
   for (let i = 0; i < len; i++) {
     const desc = slotDescs[i];
-    const item = desc && "value" in desc && desc.enumerable ? classifyAllowEntry(desc.value) : { kind: "invalid", entry: null };
+    const item = desc && "value" in desc && desc.enumerable ? classifyAllowEntry(desc.value, spec) : { kind: "invalid", entry: null };
     classified.push(item);
     if (item.kind === "invalid") problems.push(`Invalid allow-list entry at index ${i}`);
   }
@@ -1479,7 +2304,7 @@ function rectDeltaEvidenceProblem(item) {
  *   (3) changed pixels <= 1 % of capture AND <= 2,000 px (scrollLayer does not lift the 2,000 px cap at integer DPR).
  */
 export function isRasterOnly(capture) {
-  if (capture.error || capture.notComparable) return false;
+  if (captureFailed(capture) || capture.notComparable) return false;
   const dpr = capture.profile?.dpr;
   const fractional = isFractionalMatrixDpr(dpr);
   const integer = isIntegerMatrixDpr(dpr);
@@ -1515,6 +2340,51 @@ export function isRasterOnly(capture) {
   return capture.scrollLayer === true ? true : changed <= RASTER_ONLY_MAX_PIXELS;
 }
 
+const captureFailed = c => c.error !== undefined;
+
+// Keep the exception provenance in memory only. Serialized report metadata cannot exempt another run.
+export class CropOverflow extends Error {
+  #reference;
+  constructor(side, info) {
+    super(info.reason);
+    if (side !== "v138" || info.overflow !== true || info.reason !== NOT_COMPARABLE_OVERFLOW) {
+      throw new Error("Expected a v1.38 reference crop overflow");
+    }
+    this.#reference = true;
+    this.reason = info.reason;
+    this.side = side;
+    this.clip = Object.freeze({ ...info.clip });
+    this.viewport = Object.freeze({ ...info.viewport });
+    Object.freeze(this);
+  }
+  static isReference(value) {
+    return value !== null && typeof value === "object" && #reference in value;
+  }
+}
+
+// A32.4 aborts before comparison. Only the initial capture and reference crop geometry can exist.
+function referenceOverflow(c, images) {
+  if (!CropOverflow.isReference(c.notComparable)) return false;
+  const { reason, side, clip, viewport } = c.notComparable;
+  return reason === NOT_COMPARABLE_OVERFLOW && side === "v138" && finiteBox(clip) &&
+    [viewport?.width, viewport?.height].every(n => Number.isFinite(n) && n > 0) &&
+    viewport.width === c.profile.width && cropBox(clip, viewport, 0).overflow &&
+    Array.isArray(c.differences) && !c.differences.length && c.pixels?.changed === 0 &&
+    Object.keys(c.pixels).length === 1 && !c.facts && !c.rectDeltas && !images?.has(c) &&
+    !c.record?.kit && !c.record?.v138 && !c.pass &&
+    (!c.status || c.status === NOT_COMPARABLE_OVERFLOW);
+}
+
+// A32.4 stops before any A54 comparison. Inspect the previous results before judge resets them.
+function captureError(c) {
+  if (c.error !== undefined) return String(c.error ?? "").trim() || "Capture failed without a diagnostic";
+  if (c.notComparable && (c.shifted != null || Object.keys(c.shiftResults ?? {}).length ||
+      c.shiftAttempts?.length || c.allowed?.some(d => d.property === "shift"))) {
+    return "Reference crop overflow conflicts with earlier shift results";
+  }
+  return null;
+}
+
 /**
  * Applies the allow-list to the captures. A capture passes when every value difference and any pixel difference
  * is allowed by an entry naming its ruling, or (A48/A55.1/A59a) qualifies as fractional-DPR raster-only. Crops
@@ -1527,10 +2397,13 @@ export function judge(captures, allow, statesRun, options = {}) {
   const used = new Set();
   const usedPins = new Set();
   const problems = [];
-  const classified = snapshotAllowEntries(allow, problems);
+  const classified = snapshotAllowEntries(allow, problems, options?.spec);
   const kinds = classified.map(item => item.kind);
   const safeAllow = classified.map(item => item.entry);
   for (const capture of captures) {
+    const error = captureError(capture);
+    const overflow = capture.notComparable?.reason === NOT_COMPARABLE_OVERFLOW &&
+      !error && referenceOverflow(capture, images);
     capture.unexpected = [];
     capture.allowed = [];
     capture.rasterOnly = false;
@@ -1538,13 +2411,33 @@ export function judge(captures, allow, statesRun, options = {}) {
     capture.shifted = null;
     capture.shiftAttempts = [];
     capture.shiftResults = {};
-    if (capture.notComparable) {
-      capture.status = NOT_COMPARABLE_OVERFLOW;
+    if (error) {
+      capture.error = error;
+      delete capture.notComparable;
+      capture.status = "FAIL";
       capture.pass = false;
       continue;
     }
-    if (capture.error) {
-      capture.status = "FAIL";
+    const ncIndex = safeAllow.findIndex((entry, i) => kinds[i] === "not-comparable" && applies(entry, capture));
+    if (ncIndex >= 0) {
+      used.add(ncIndex);
+      const ncEntry = safeAllow[ncIndex];
+      capture.notComparable = {
+        reason: ncEntry.reason,
+        ...(ncEntry.id ? { id: ncEntry.id } : {}),
+        ruling: ncEntry.ruling,
+      };
+      capture.status = ncEntry.reason;
+      capture.pass = false;
+      continue;
+    }
+    if (capture.notComparable) {
+      // Only A32.4 reference overflow has independent evidence outside the current allow-list.
+      if (!overflow) {
+        delete capture.notComparable;
+        capture.error = "Unverified not-comparable capture";
+      }
+      capture.status = overflow ? NOT_COMPARABLE_OVERFLOW : "FAIL";
       capture.pass = false;
       continue;
     }
@@ -1756,14 +2649,17 @@ export function judge(captures, allow, statesRun, options = {}) {
     if (entry.state && entry.state !== "*" && !statesRun.includes(entry.state)) return false;
     if (entry.scope?.states && !entry.scope.states.some(s => statesRun.includes(s))) return false;
     if (kind === "rectDelta") {
-      return captures.some(capture => !capture.error && !capture.notComparable &&
+      return captures.some(capture => !captureFailed(capture) && !capture.notComparable &&
         isFractionalMatrixDpr(capture.profile?.dpr) && applies(entry, capture));
     }
     if (kind === "shift") {
-      return captures.some(capture => !capture.error && !capture.notComparable && applies(entry, capture));
+      return captures.some(capture => !captureFailed(capture) && !capture.notComparable && applies(entry, capture));
+    }
+    if (kind === "not-comparable") {
+      return captures.some(capture => applies(entry, capture));
     }
     if (entry.scope || (!pinned(entry, kind) && hasProfileScope(entry))) {
-      return captures.some(capture => !capture.error && !capture.notComparable && applies(entry, capture));
+      return captures.some(capture => !captureFailed(capture) && !capture.notComparable && applies(entry, capture));
     }
     return true;
   };
@@ -1782,7 +2678,7 @@ export function judge(captures, allow, statesRun, options = {}) {
           problems.push(`Cannot shift-compare a not-comparable capture: "${entry.ruling}" at ${capture.state} ${profileName(capture.profile)}`);
           continue;
         }
-        if (!capture.error && capture.pixels.changed === 0) {
+        if (!captureFailed(capture) && capture.pixels.changed === 0) {
           stale.push(entry);
           reportedStale = true;
           problems.push(`Stale allow-list entry: "${entry.ruling}" matched no difference at ${capture.state} ${profileName(capture.profile)}`);
@@ -1801,14 +2697,14 @@ export function judge(captures, allow, statesRun, options = {}) {
         problems.push(`Cannot pin a not-comparable capture: "${entry.ruling}" at ${name}`);
         continue;
       }
-      const ran = captures.some(capture => !capture.error && !capture.notComparable && profileName(capture.profile) === name && applies(entry, capture));
+      const ran = captures.some(capture => !captureFailed(capture) && !capture.notComparable && profileName(capture.profile) === name && applies(entry, capture));
       if (ran && !usedPins.has(`${index} ${name}`)) {
         stale.push(entry);
         problems.push(`Stale allow-list entry: "${entry.ruling}" matched no difference at ${name}`);
       }
     }
   });
-  const pass = problems.length === 0 && captures.every(capture => capture.pass || Boolean(capture.notComparable));
+  const pass = problems.length === 0 && captures.every(capture => !captureFailed(capture) && (capture.pass || Boolean(capture.notComparable)));
   return { pass, problems, stale };
 }
 
@@ -1927,7 +2823,7 @@ function previousSummaryProblem(parsed) {
 
 /** Summarises A48 raster-only captures per component and state, with same-Chromium delta against a previous run. */
 export function summarizeRasterOnly(captures, { componentId, browser, previous, states, matrix } = {}) {
-  const list = captures.filter(c => c.status === "raster-only");
+  const list = captures.filter(c => !captureFailed(c) && !c.notComparable && c.status === "raster-only");
   const totalChanged = list.reduce((sum, c) => sum + (c.pixels?.changed ?? 0), 0);
   let compared = false;
   let coverageChanged = null;
@@ -2101,6 +2997,7 @@ export function matrixName(options, states, allStates = states) {
 export function summarizeShiftCompares(captures) {
   const rows = [];
   for (const c of captures) {
+    if (captureFailed(c) || c.notComparable) continue;
     for (const attempt of c.shiftAttempts ?? []) {
       rows.push({
         state: c.state,
@@ -2124,15 +3021,27 @@ export function summarizeShiftCompares(captures) {
 
 /** One Markdown table for the run; its first line names the matrix run. */
 export function summaryMarkdown({ component, options, states, allStates = Object.keys(component.states ?? {}), captures, verdict, fonts, browser, previous, runnerClass, kernel }) {
-  const passCount = captures.filter(c => c.pass).length;
+  // The renderer also accepts captures directly, without a preceding judge call.
+  captures = captures.map(c => {
+    const error = captureError(c);
+    return error ? { ...c, error, allowed: [], notComparable: null, pass: false, status: "FAIL" } : c;
+  });
+  const passCount = captures.filter(c => !captureFailed(c) && !c.notComparable && c.pass).length;
   const matrix = matrixName(options, states, allStates);
   const rasterSummary = summarizeRasterOnly(captures, { componentId: component.id, browser, previous, states, matrix });
   const shiftSummary = summarizeShiftCompares(captures);
-  const notComparable = captures.filter(c => Boolean(c.notComparable));
-  const failCount = captures.filter(c => !c.pass && !c.notComparable).length;
+  const notComparable = captures.filter(c => !captureFailed(c) && Boolean(c.notComparable));
+  const failCount = captures.filter(c => captureFailed(c) || (!c.pass && !c.notComparable)).length;
   const resultParts = [`${passCount} of ${captures.length} captures pass`];
   if (rasterSummary.count) resultParts[0] += ` (${rasterSummary.count} raster-only)`;
-  if (notComparable.length) resultParts.push(`${notComparable.length} ${NOT_COMPARABLE_OVERFLOW}`);
+  if (notComparable.length) {
+    const byReason = new Map();
+    for (const c of notComparable) {
+      const reason = c.notComparable.reason ?? NOT_COMPARABLE_OVERFLOW;
+      byReason.set(reason, (byReason.get(reason) ?? 0) + 1);
+    }
+    for (const [reason, count] of byReason) resultParts.push(`${count} ${reason}`);
+  }
   if (failCount) resultParts.push(`${failCount} fail`);
   const resolvedRunnerClass = runnerClass ?? (kernel ? runnerClassOf(kernel) : null);
   const runnerLine = resolvedRunnerClass || kernel
@@ -2143,7 +3052,7 @@ export function summaryMarkdown({ component, options, states, allStates = Object
     "",
     `Route ${component.route} (v1.38 #${component.v138.hash}); kit ${component.kit.fixture}.` +
       (options.breakKitBorder ? " The kit border was deliberately widened by 1 px (--break-kit-border)." : ""),
-    `Result: **${verdict.pass ? "PASS" : "FAIL"}**, ${resultParts.join(", ")}.`,
+    `Result: **${verdict.pass && !failCount ? "PASS" : "FAIL"}**, ${resultParts.join(", ")}.`,
     ...(runnerLine ? [runnerLine] : []),
     ...(fonts ? [`Fonts: ${fonts}`] : []),
     "",
@@ -2151,11 +3060,11 @@ export function summaryMarkdown({ component, options, states, allStates = Object
     "|---|---|---|---|---|---|---|",
   ];
   for (const c of captures) {
-    if (c.notComparable) {
-      lines.push(`| ${cell(c.state)} | ${cell(profileName(c.profile))} | – | – | – | – | ${NOT_COMPARABLE_OVERFLOW} |`);
+    if (!captureFailed(c) && c.notComparable) {
+      lines.push(`| ${cell(c.state)} | ${cell(profileName(c.profile))} | – | – | – | – | ${cell(c.notComparable.reason ?? NOT_COMPARABLE_OVERFLOW)} |`);
       continue;
     }
-    const unexpected = c.error ? `error: ${c.error}` :
+    const unexpected = captureFailed(c) ? `error: ${c.error}` :
       c.unexpected.map(d => d.property === "pixels" ?
         `pixels: ${d.changed} changed (${d.v138} vs ${d.kit}${d.v138Sha256 ? `, v1.38 sha256 ${d.v138Sha256}` : ""}` +
           `${d.kitSha256 ? `, kit sha256 ${d.kitSha256}` : ""}` +
@@ -2171,14 +3080,14 @@ export function summaryMarkdown({ component, options, states, allStates = Object
       (typeof d.delta === "number" && typeof d.property === "string" && d.property.startsWith("rect.")) ?
         `${d.part} ${d.property} ${signed(d.delta)} (${d.ruling})` :
         `${d.part} ${d.property}${d.runnerClass ? ` [${d.runnerClass}]` : ""} (${d.ruling})`).join("; ");
-    const values = c.error ? "–" : c.differences.length ? `${c.differences.length} differ` : "equal";
-    const pixels = c.error ? "–" :
+    const values = captureFailed(c) ? "–" : c.differences.length ? `${c.differences.length} differ` : "equal";
+    const pixels = captureFailed(c) ? "–" :
       c.status === "raster-only" ?
         `${c.pixels.changed} changed (max channel delta ${c.pixels.maxChannelDelta}` +
           `${c.pixels.v138Sha256 ? `, v1.38 sha256 ${c.pixels.v138Sha256}` : ""}` +
           `${c.pixels.kitSha256 ? `, kit sha256 ${c.pixels.kitSha256}` : ""})` :
         c.pixels.changed ? `${c.pixels.changed} changed` : "0 changed";
-    const statusLabel = c.status ?? (c.pass ? "pass" : "FAIL");
+    const statusLabel = captureFailed(c) ? "FAIL" : c.status ?? (c.pass ? "pass" : "FAIL");
     lines.push(`| ${cell(c.state)} | ${cell(profileName(c.profile))} | ${values} | ${cell(pixels)} | ${cell(allowed) || "–"} | ${cell(unexpected) || "–"} | ${statusLabel} |`);
   }
   if (captures.length > 0 || (rasterSummary.compared && rasterSummary.previousCount > 0)) {
@@ -2230,18 +3139,38 @@ export function summaryMarkdown({ component, options, states, allStates = Object
     }
   }
   if (notComparable.length) {
-    lines.push(
-      "",
-      `## Not comparable (crop exceeds viewport)`,
-      "",
-      "These captures were not compared, never count as passes, and cannot be pinned (A32.4).",
-      "",
-      "| State | Profile | Side | Crop | Viewport |",
-      "|---|---|---|---|---|",
+    const overflowNc = notComparable.filter(c =>
+      c.notComparable.reason === NOT_COMPARABLE_OVERFLOW || (!c.notComparable.ruling && Boolean(c.notComparable.clip)),
     );
-    for (const c of notComparable) {
-      const { side, clip, viewport } = c.notComparable;
-      lines.push(`| ${cell(c.state)} | ${cell(profileName(c.profile))} | ${cell(side ?? "–")} | ${clip ? `${clip.width}x${clip.height}` : "–"} | ${viewport ? `${viewport.width}x${viewport.height}` : "–"} |`);
+    const declaredNc = notComparable.filter(c => !overflowNc.includes(c));
+    if (overflowNc.length) {
+      lines.push(
+        "",
+        `## Not comparable (crop exceeds viewport)`,
+        "",
+        "These captures were not compared, never count as passes, and cannot be pinned (A32.4).",
+        "",
+        "| State | Profile | Side | Crop | Viewport |",
+        "|---|---|---|---|---|",
+      );
+      for (const c of overflowNc) {
+        const { side, clip, viewport } = c.notComparable;
+        lines.push(`| ${cell(c.state)} | ${cell(profileName(c.profile))} | ${cell(side ?? "–")} | ${clip ? `${clip.width}x${clip.height}` : "–"} | ${viewport ? `${viewport.width}x${viewport.height}` : "–"} |`);
+      }
+    }
+    if (declaredNc.length) {
+      lines.push(
+        "",
+        `## Not comparable (declared exclusions)`,
+        "",
+        "These captures were not compared, never count as passes, and cannot be pinned (A133).",
+        "",
+        "| State | Profile | Reason | Ruling |",
+        "|---|---|---|---|",
+      );
+      for (const c of declaredNc) {
+        lines.push(`| ${cell(c.state)} | ${cell(profileName(c.profile))} | ${cell(c.notComparable.reason ?? c.status)} | ${cell(c.notComparable.ruling ?? "–")} |`);
+      }
     }
   }
   if (verdict.problems.length) lines.push("", ...verdict.problems.map(problem => `- ${problem}`));

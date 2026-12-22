@@ -21,6 +21,7 @@ import { J3Multiselect } from "../../src/index";
 import { J3InlineEdit, J3TagInput } from "../../src/index";
 import { J3DatePicker } from "../../src/index";
 import { J3ColorField } from "../../src/index";
+import { J3SplitButton } from "../../src/index";
 // C2 components: one import statement each (C2 coordinator).
 import { J3RelativeTime, J3Text } from "../../src/index";
 import { J3Breadcrumbs, J3SkipLink } from "../../src/index";
@@ -31,6 +32,8 @@ import { J3Tabs } from "../../src/index";
 import { J3AppBar } from "../../src/index";
 import { J3Disclosure, J3Tree } from "../../src/index";
 import { J3Menu } from "../../src/index";
+import { J3Card, J3Panel } from "../../src/index";
+import { J3Dialog, J3Drawer } from "../../src/index";
 // C3 components: one import statement each (C3 coordinator).
 import { J3Avatar, J3Badge, J3Chip } from "../../src/index";
 import { J3LoadingIndicator, J3Progress, J3RouteProgress, J3Skeleton } from "../../src/index";
@@ -40,16 +43,20 @@ import { J3DescriptionList, J3Stat, J3StatList } from "../../src/index";
 import { J3Board, J3Timeline } from "../../src/index";
 import { J3Alert, J3Banner, J3Toast } from "../../src/index";
 import { J3Chart, J3Sparkline } from "../../src/index";
-import { J3ActivityRow, J3ListRow } from "../../src/index";
+import { J3ActivityRow, J3List, J3ListRow } from "../../src/index";
 import { J3Gauge, J3Latency, J3StackBar } from "../../src/index";
 import { J3DataTable, J3FilterBar, J3Table } from "../../src/index";
 import { J3Graph, J3NodeChip } from "../../src/index";
+import { J3FxConverter, J3FxRate, J3TimeRange } from "../../src/index";
+import { J3Ledger, J3Reconcile } from "../../src/index";
 // C5 components: one import statement each (C5 coordinator).
 import { J3PlatformMark } from "../../src/index";
 import { J3BarcodeLabel } from "../../src/index";
+import { J3DocumentCard, J3DocumentGallery } from "../../src/index";
+import { J3FileBrowser } from "../../src/index";
 // C6 components: one import statement each (C5/C6 coordinator).
 import { J3Code, J3CodeEditor, J3Diagnostics, J3DiffView, J3EditorSearch, J3JsonViewer, J3LogViewer, J3Terminal } from "../../src/index";
-import { J3ExampleFrame } from "../../src/docs";
+import { J3DocsSearch, J3ExampleFrame, J3PageActions, J3VersionSwitch } from "../../src/docs";
 // C4 components: one import statement each (C4 coordinator).
 import { J3MessageBubble, J3MessageList } from "../../src/index";
 
@@ -63,8 +70,18 @@ const paletteItems = Array.from({ length: 24 }, (_, index) => ({
   details: `Action ${index + 1}`,
 }));
 const paletteOpen = ref(false);
+const gallerySelected = ref(["doc-w12", "doc-w15"]);
 (window as unknown as { __setFocusPaletteOpen?: (value: boolean) => void }).__setFocusPaletteOpen = (value) => {
   paletteOpen.value = value;
+};
+// C2 components (C2 coordinator): dialog and drawer focus fixture setters.
+const dialogOpen = ref(false);
+const drawerOpen = ref(false);
+(window as unknown as { __setFocusDialogOpen?: (value: boolean) => void }).__setFocusDialogOpen = (value) => {
+  dialogOpen.value = value;
+};
+(window as unknown as { __setFocusDrawerOpen?: (value: boolean) => void }).__setFocusDrawerOpen = (value) => {
+  drawerOpen.value = value;
 };
 const box = (name: string, child: unknown) => h("div", { "data-c0": name, style: "margin: 0 0 24px; width: 320px" }, [child as never]);
 
@@ -122,6 +139,7 @@ createApp(() => [
   box("J3DatePicker", h(J3DatePicker, { label: "Release date", modelValue: "2026-12-12", "onUpdate:modelValue": () => undefined })),
   // Controlled off-swatch hex keeps swatch 0 unchecked on mouse click so mouse-ring absence is verified cleanly.
   box("J3ColorField", h(J3ColorField, { label: "Accent", modelValue: "#123456", "onUpdate:modelValue": () => undefined })),
+  box("J3SplitButton", h(J3SplitButton, { label: "Sync now", options: ["From a date", "Full history"] })),
   // C2 components (C2 coordinator).
   box("J3Text", h(J3Text, { text: "Packed in Lyon" })),
   box("J3RelativeTime", h(J3RelativeTime, { time: Date.now() - 180000 })),
@@ -168,6 +186,19 @@ createApp(() => [
     ],
   })),
   box("J3Menu", h(J3Menu, { label: "Commands", items: [{ label: "Rename", value: "rename" }, { label: "Delete", value: "delete" }] })),
+  // Content taller than its height, so the browser makes the panel's scrolling content a tab stop.
+  box("J3Panel", h(J3Panel, { height: 120, label: "Log" }, () => lines)),
+  box("J3Card", h(J3Card, { href: "#shipments" }, () => "All shipments")),
+  box("J3Dialog", h(J3Dialog, {
+    open: dialogOpen.value,
+    title: "Release notes",
+    "onUpdate:open": (value: boolean) => { dialogOpen.value = value; },
+  }, () => Array.from({ length: 60 }, (_, index) => h("p", { style: "margin: 0" }, `Dialog line ${index + 1}`)))),
+  box("J3Drawer", h(J3Drawer, {
+    open: drawerOpen.value,
+    title: "Details",
+    "onUpdate:open": (value: boolean) => { drawerOpen.value = value; },
+  }, () => Array.from({ length: 80 }, (_, index) => h("p", { style: "margin: 0" }, `Drawer line ${index + 1}`)))),
   // C3 components (C3 coordinator).
   box("J3Badge", [h(J3Badge, { label: "Alerts", pressed: false }), h(J3Badge, { label: "Draft", removable: true, style: "margin-left: 16px" })]),
   box("J3Chip", [h(J3Chip, { label: "Forms", pressed: false }), h(J3Chip, { label: "Peru", removable: true, style: "margin-left: 16px" })]),
@@ -211,6 +242,7 @@ createApp(() => [
     h(J3Chart, { label: "Storage", type: "treemap", compact: true, items: [{ label: "Photos", value: 48 }] }),
     h(J3Chart, { label: "Split", type: "donut", compact: true, items: [{ label: "Photos", value: 60 }] }),
   ]),
+  box("J3List", h(J3List, { sortable: true, items: [{ id: "default", label: "Default" }] })),
   box("J3ListRow", h(J3ListRow, { title: "Order R14", meta: "18 labels · Today", value: "$84", interactive: true }, { actions: () => h("span", "Row action") })),
   box("J3ActivityRow", h(J3ActivityRow, { title: "Packing list", meta: "Last sync", time: "14:25", state: "ok", interactive: true }, { actions: () => h("span", "Activity action") })),
   box("J3Sparkline", h(J3Sparkline, { label: "Latency", items: [7, 11, 10, 6, 9, 8] })),
@@ -276,9 +308,84 @@ createApp(() => [
     state: "review",
     counts: "4 checks",
   })),
+  box("J3FxRate", h(J3FxRate, {
+    base: "USD",
+    quote: "CNY",
+    rate: 7.2485,
+    bid: 7.2473,
+    ask: 7.2497,
+    changePct: 0.42,
+    sparkline: [7.21, 7.22, 7.218, 7.232, 7.241, 7.239, 7.2485],
+  })),
+  box("J3FxConverter", h(J3FxConverter, { amount: 10000, from: "USD", to: "CNY" })),
+  box("J3TimeRange", h(J3TimeRange, { modelValue: "1M", label: "Time range" })),
+  box("J3Ledger", h(J3Ledger, {
+    height: 76,
+    items: [
+      {
+        id: "mv-focus-1",
+        day: "Today · Dec 14",
+        title: "Container deposit settlement for port clearing",
+        counterparty: "Bramblequay Freight Ltd",
+        time: "14:08",
+        kind: "out",
+        amount: 18400,
+        currency: "USD",
+        status: "matched",
+        statusLabel: "Matched · R12",
+        evidence: "Wire #W12",
+      },
+    ],
+  })),
+  box("J3Reconcile", h(J3Reconcile, {
+    left: { kind: "Wire W14", ref: "MT103-8910", title: "Tallowbox packaging transfer", party: "Alderstone Sample Bank", date: "Dec 13", amount: 4320.5, currency: "USD" },
+    right: { kind: "Receipt R14", ref: "RCPT-4421", title: "Tallowbox bank receipt", party: "East Bay Bank", date: "Dec 13", amount: 4295.5, currency: "USD" },
+    state: "partial",
+    note: "$25.00 intermediary lifting fee deducted before credit.",
+  })),
   // C5 components (C5 coordinator).
   box("J3PlatformMark", h(J3PlatformMark, { platform: "aliwangwang" })),
   box("J3BarcodeLabel", h(J3BarcodeLabel, { kind: "barcode", code: "NP00012345A", name: "Taza de cerámica roja 350 ml", category: "陶瓷杯", language: "zh" })),
+  box("J3DocumentCard", h(J3DocumentCard, {
+    id: "doc-w12",
+    type: "PDF",
+    title: "W12 · SWIFT transfer acknowledgment",
+    parties: "Alderstone Sample Bank",
+    date: "Dec 14",
+    account: "•••• 4812",
+    amount: 18400,
+    currency: "USD",
+    status: "ok",
+    statusLabel: "Matched · R12",
+    redacted: true,
+  })),
+  box("J3DocumentGallery", h(J3DocumentGallery, {
+    height: 120,
+    selected: gallerySelected.value,
+    "onUpdate:selected": () => {
+      gallerySelected.value = ["doc-w12", "doc-w15"];
+    },
+    items: [{
+      id: "doc-w12",
+      type: "PDF",
+      title: "W12 · SWIFT transfer acknowledgment",
+      parties: "Alderstone Sample Bank",
+      date: "Dec 14",
+      account: "•••• 4812",
+      amount: 18400,
+      currency: "USD",
+      status: "ok",
+      statusLabel: "Matched · R12",
+      redacted: false,
+    }],
+  })),
+  box("J3FileBrowser", h(J3FileBrowser, {
+    stack: false,
+    places: ["Downloads"],
+    items: [{ id: "tokens.css", label: "tokens.css" }, { id: "styles.css", label: "styles.css" }],
+    modelValue: "tokens.css",
+    footer: "2 items · 1 selected",
+  }, { detail: () => "tokens.css · 18 KB" })),
   // C6 components (C5/C6 coordinator).
   box("J3Code", [
     h(J3Code, {
@@ -347,6 +454,22 @@ createApp(() => [
     code: '<J3Status state="ok" label="Delivered" />',
     playground: "playground-j3status",
   }, () => h(J3Status, { state: "ok", label: "Delivered" }))),
+  box("J3DocsSearch", h(J3DocsSearch, {
+    title: "Search docs",
+    items: [{ label: "Tokens", group: "Foundations" }],
+  })),
+  box("J3VersionSwitch", h(J3VersionSwitch, {
+    label: "5.0.0",
+    options: [
+      { id: "current", label: "5.0 · current", checked: true },
+      { id: "previous", label: "4.0 · archive" },
+    ],
+  })),
+  box("J3PageActions", h(J3PageActions, {
+    text: "# Welcome",
+    editHref: "#focus-page-edit",
+    playground: "playground-j3status",
+  })),
   // C4 components (C4 coordinator).
   box("J3MessageBubble", h(J3MessageBubble, {
     sender: "Ana",

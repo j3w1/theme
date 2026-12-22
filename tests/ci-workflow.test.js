@@ -88,12 +88,25 @@ test("release runs only on v* tag pushes after proof and gate pass, with no draf
   assert.match(release.if, /github\.event_name == 'push'/);
   assert.match(release.if, /startsWith\(github\.ref, 'refs\/tags\/v'\)/);
   assert.equal(release.environment, "npm", "release must run in the npm GitHub environment");
-  assert.deepEqual(release.permissions, { contents: "write", "id-token": "write" });
+  assert.deepEqual(release.permissions, { contents: "write", "id-token": "write", issues: "read" });
 
+  const installStep = release.steps.find((s) => s.run === "pnpm install --frozen-lockfile --ignore-scripts");
+  assert.ok(installStep, "release installs frozen lockfile with --ignore-scripts");
+  const allowancesStepIndex = release.steps.findIndex((s) => s.run === "pnpm run ui:parity:allowances --no-write");
+  assert.ok(allowancesStepIndex >= 0, "release runs the A61.1 parity allowances gate before publishing");
+  assert.equal(release.steps[allowancesStepIndex].if, undefined, "parity allowances gate must not be conditionally skipped");
+  assert.equal(release.steps[allowancesStepIndex]["continue-on-error"], undefined, "parity allowances gate must fail closed");
+  assert.equal(
+    release.steps[allowancesStepIndex].env?.GH_TOKEN,
+    "${{ github.token }}",
+    "release passes GH_TOKEN to ui:parity:allowances to verify temporary trigger issue states",
+  );
   const verifyStep = release.steps.find((s) => s.run?.includes("scripts/ci/release-dry-run.mjs"));
   assert.ok(verifyStep, "release verifies the single pack, digest, and notices before publishing");
-  const publishStep = release.steps.find((s) => s.run?.includes("npm publish"));
+  const publishStepIndex = release.steps.findIndex((s) => s.run?.includes("npm publish"));
+  const publishStep = release.steps[publishStepIndex];
   assert.ok(publishStep, "release publishes the verified tarball to npm");
+  assert.ok(allowancesStepIndex < publishStepIndex, "parity allowances gate must run before npm publish");
   assert.match(publishStep.run, /--provenance/, "release publishes with npm provenance");
   assert.match(publishStep.run, /--access public/, "release publishes publicly");
 
@@ -125,7 +138,7 @@ test("ci.yml uses pnpm throughout and has no remaining npm ci or deleted site/sm
   assert.doesNotMatch(source, /\bnpm ci\b/);
   assert.doesNotMatch(source, /\btest:smoke\b/);
   assert.doesNotMatch(source, /\btest:dist\b/);
-  for (const name of ["check", "pack", "clean-install-proof", "ui-browser", "windows-port", "windows-lockscreen", "windows-install", "windows-native", "dependabot-refresh", "telegram"]) {
+  for (const name of ["check", "pack", "clean-install-proof", "ui-browser", "windows-port", "windows-lockscreen", "windows-install", "windows-native", "dependabot-refresh", "release", "telegram"]) {
     const job = workflow.jobs[name];
     assert.ok(job.steps.some((s) => s.uses?.startsWith("pnpm/action-setup@")), `${name} sets up pnpm`);
     assert.ok(job.steps.some((s) => s.run?.startsWith("pnpm install --frozen-lockfile")), `${name} installs with frozen pnpm lockfile`);

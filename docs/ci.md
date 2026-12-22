@@ -247,7 +247,12 @@ A difference passes only when an allow-list entry names its ruling and pins exac
 description is refused otherwise:
 
 - a value entry has `part`, `property` and the exact `v138` and `kit` values, optionally scoped by `state`, `width`,
-  `dpr`, `scale` or `touch`;
+  `dpr`, `scale` or `touch`. Under Analyst ruling A131(b) (`#451`), `compareValues` / `valuesEqual` compares CSS sRGB
+  colours numerically on colour properties (`color`, `background-color`, `border-*-color`, `outline-color`) and
+  structured `box-shadow` colour slots, treating `rgb()`/`rgba()`/`color(srgb ...)`/`transparent` as equal only under
+  strict CSS Syntax 3 numbers/whitespace when every RGB channel matches after exact `1/255` rounding and alpha matches
+  exactly (any channel/alpha difference, out-of-gamut value, `background-image`, or unsupported colour space fails
+  closed to exact string comparison);
 - a pixel entry has `pixels`, a non-empty plain object (never `null`) mapping each profile name it rules on (such as
   `w1440-dpr1-s1`) to that profile's exact `v138Size` and `kitSize` and the kit crop's `kitSha256`, which every pin
   needs; v1.38's `v138Sha256`, the exact `changed` count and `maxChannelDelta` are optional extra pins. A pin on
@@ -273,9 +278,20 @@ description is refused otherwise:
   compares (A54)`) and `summary.json` (`shiftedCompares`);
 - a named non-pin entry (`kind: "named"`, A61.1) declares a ruled difference that is not pixel-pinned (for example
   `j3diffview`'s A50.2 syntax pixels until `#296`) with `cause`, `removalTrigger`, and optional `scope` (only on
-  `kind: "named"` entries, never mixed with scalar `state`/`width`/`dpr`/`scale`/`touch`) / `count` and no
-  `part`/`property`/`v138`/`kit`/`pixels`/`rectDelta`/`shift`. In `judge()`, a `kind: "named"` entry never auto-passes
-  unexpected differences and never reports a false stale error.
+  `kind: "named"` or `kind: "not-comparable"` entries, never mixed with scalar `state`/`width`/`dpr`/`scale`/`touch`)
+  / `count` and no `part`/`property`/`v138`/`kit`/`pixels`/`rectDelta`/`shift`. In `judge()`, a `kind: "named"` entry
+  never auto-passes unexpected differences and never reports a false stale error;
+- a named not-comparable entry (`kind: "not-comparable"`, A133) declares an explicit scoped set of captures that cannot
+  be compared pixel-for-pixel (for example `j3menu` phone sheet vs v1.38 static `#states` specimen) with a `reason`
+  starting with `"not comparable: "`, `ruling` citing an Analyst A-number, `cause`, `removalTrigger`, and explicit
+  `scope` (or scalar filter). Both `parity.mjs` and `judge()` report matching captures under `reason` apart from passes
+  and failures (never counted as passing, exempt from failing `verdict.pass`, never pinnable/shiftable, and still
+  failing if zero comparable captures remain). A state may also declare `v138Open: { trigger, selector?, whenHidden? }`
+  so `parity.mjs` clicks/taps the live v1.38 trigger and captures its live popover when the static specimen is hidden.
+  For a live top-layer `:popover-open` popover opened via `v138Open`, `parity.mjs` uses `margin: 0` (exact panel border
+  box, A141) only when both sides satisfy the paint-containment check (computed `box-shadow: none`, `outline-style: none`,
+  no `::before`/`::after`, no unclipped scroll overflow, and no painting descendant outside the panel's border box); if
+  either side fails, both sides fall back to `MARGIN = 4`.
 
 Every committed allow entry in `packages/ui/tests/parity/*.mjs` carries A61.1 machine data: a unique kebab-case `id`,
 an Analyst A-number in `ruling`, a `removalTrigger` (positive integer GitHub issue number or `"permanent"`), a plain-word

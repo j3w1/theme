@@ -113,6 +113,6 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- J3List
+- [J3List](https://j3w1.github.io/theme/components/j3list/)
 - [J3ListRow](https://j3w1.github.io/theme/components/j3listrow/)
 - [J3VirtualList](https://j3w1.github.io/theme/components/j3virtuallist/)
