@@ -1111,6 +1111,7 @@ Import from `@j3w1/ui`.
 | `disabled` | `boolean` | No | `false` |
 | `variant` | `"primary" \| "secondary" \| "tertiary" \| "danger"` | No | `"secondary"` |
 | `icon` | `string` | No | — |
+| `searchable` | `boolean` | No | `false` |
 | `selectable` | `boolean \| "all"` | No | — |
 
 | Slot | Props |
