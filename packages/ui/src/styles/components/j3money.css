@@ -71,17 +71,18 @@
     overflow-x: auto;
     overflow-y: hidden;
   }
-  /* The scroll box clips the first character's edge too. 1 px of room before it hangs outside the start edge, where it moves
-     nothing and adds nothing to scroll to (issue 580). */
+  /* The scroll box clips the first character's edge too. --j3-money-start-room (0 by default) gives it that much room outside the
+     start edge, without moving anything. Safe only in a container with at least that much space before the amount and no reversed
+     direction; elsewhere the room would make the parent scroll (issue 580, Analyst A209). */
   .j3-money > .j3-money-val:not(.j3-money-val--masked) {
     display: inline-flex;
-    margin-inline-start: -1px;
-    max-width: calc(100% + 1px);
+    margin-inline-start: calc(-1 * var(--j3-money-start-room, 0px));
+    max-width: calc(100% + var(--j3-money-start-room, 0px));
   }
   .j3-money > .j3-money-val:not(.j3-money-val--masked)::before {
     flex: none;
     align-self: flex-start;
-    width: 1px;
+    width: var(--j3-money-start-room, 0px);
     content: "";
   }
   /* The scroll box clips the last digit's edge. Where a unit code or note follows, an elastic 1 px of the gap keeps it visible

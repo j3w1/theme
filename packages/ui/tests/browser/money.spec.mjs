@@ -125,28 +125,9 @@ test("J3Money sizes, unit code chip, masked width preservation, hero meta, and 6
   }));
   expect(tight.filter(line => !line.endsWith(" 0,0"))).toEqual([]);
   expect(tight).toHaveLength(16);
-  // #580: the scroll box also has 1 px of room before the first character. The digits stay at the root's content edge, and a
-  // column of any width keeps the scroll range it would have without the room.
-  const start = await root.evaluate(el => ["#m-row", "#m-list-code", "#m-tint"].flatMap(id => ["ltr", "rtl"].map(dir => {
-    const wrap = document.createElement("div");
-    wrap.dir = dir;
-    wrap.style.cssText = "width: 300px; overflow: auto";
-    const copy = wrap.appendChild(el.querySelector(id).cloneNode(true));
-    copy.style.paddingInline = "0";
-    el.append(wrap);
-    const val = copy.querySelector(".j3-money-val"), num = val.querySelector(".j3-money-num");
-    const side = dir === "ltr" ? "left" : "right", at = node => node.getBoundingClientRect()[side];
-    const px = n => Math.round(Math.abs(n) * 10) / 10;
-    const out = [px(at(num) - at(val)), px(at(num) - at(copy)), wrap.scrollWidth - wrap.clientWidth, wrap.scrollLeft];
-    const digits = num.getBoundingClientRect().width;
-    for (const less of [0, 10]) {
-      wrap.style.width = `${Math.ceil(digits) - less}px`;
-      out.push(val.scrollWidth - val.clientWidth, wrap.scrollWidth - wrap.clientWidth);
-    }
-    wrap.remove();
-    return `${id} ${dir} ${out}`;
-  })));
-  expect(start).toEqual(["#m-row", "#m-list-code", "#m-tint"].flatMap(id => ["ltr", "rtl"].map(dir => `${id} ${dir} 1,0,0,0,0,0,10,0`)));
+  // #580: room before the first character is off unless a container turns it on.
+  expect(await root.locator("#m-list-code").evaluate(el =>
+    el.querySelector(".j3-money-num").getBoundingClientRect().left - el.querySelector(".j3-money-val").getBoundingClientRect().left)).toBe(0);
   // The root clips nothing, so the focus ring of an amount that scrolls keeps all four sides.
   await expect(root.locator("#m-list-code")).toHaveCSS("overflow", "visible");
 
@@ -292,6 +273,50 @@ test("the shared first-paint privacy guard hides opt-in text and ARIA without mo
   });
   await expect(region.getByRole("button", { name: "April cash flow, amounts hidden", exact: true })).toBeVisible();
   expect(await region.ariaSnapshot()).not.toContain("640");
+});
+
+test("#580: containers that give an amount room before its first character move nothing and gain no scroll or tab stop", verification({
+  component: "j3money", category: "appearance",
+  states: ["inflow", "outflow"], variants: ["document-card", "asset-row", "rtl", "narrow", "text-200"],
+  note: "Chromium boxes, scroll ranges and Tab order of J3DocumentCard and J3AssetRow in unpadded scrollers, compared with the room switched off.",
+}), async ({ page }) => {
+  await page.goto("/tests/browser/harness.html");
+  await page.evaluate(() => import("/tests/browser/money-room.ts").then(() => undefined));
+  await expect(page.locator("#money-room .j3-money")).toHaveCount(24);
+  const read = () => page.locator("#money-room .room").evaluateAll(rooms => rooms.map(room => {
+    const at = room.getBoundingClientRect(), all = [room, ...room.querySelectorAll("*")];
+    const num = room.querySelector(".j3-money-num").getBoundingClientRect(), val = room.querySelector(".j3-money-val").getBoundingClientRect();
+    const start = room.dir === "ltr" ? num.left - val.left : val.right - num.right;
+    return { name: room.dataset.name, room: Math.round(start * 10) / 10,
+      scroll: all.map(el => [el.scrollWidth - el.clientWidth, el.scrollHeight - el.clientHeight]).filter((_, i) => /auto|scroll/.test(getComputedStyle(all[i]).overflow)),
+      boxes: [room, ...room.querySelectorAll(".j3-money, .j3-money-num, .j3-money-code, .j3-change-pill")].map(el => {
+        const { x, y, width, height } = el.getBoundingClientRect();
+        return [x - at.x, y - at.y, width, height].map(n => Math.round(n * 10) / 10);
+      }) };
+  }));
+  const stops = async () => {
+    await page.evaluate(() => { document.activeElement?.blur(); getSelection()?.removeAllRanges(); });
+    const seen = [];
+    for (let i = 0; i < 120; i += 1) {
+      await page.keyboard.press("Tab");
+      const name = await page.evaluate(() => document.activeElement?.closest("#money-room") && `${document.activeElement.closest(".room")?.dataset.name} ${document.activeElement.className}`);
+      if (!name || seen.includes(name)) break;
+      seen.push(name);
+    }
+    return seen;
+  };
+  for (const text of ["100%", "200%"]) {
+    await page.evaluate(size => { document.documentElement.style.fontSize = size; }, text);
+    const on = await read(), onStops = await stops();
+    await page.addStyleTag({ content: ".j3-doc-card-amount.j3-doc-card-amount, .j3-asset-row > .j3-asset-val.j3-asset-val { --j3-money-start-room: 0px !important; }" });
+    const off = await read(), offStops = await stops();
+    await page.evaluate(() => document.head.lastElementChild.remove());
+    expect(on.map(item => item.room)).toEqual(Array(24).fill(1));
+    expect(off.map(item => item.room)).toEqual(Array(24).fill(0));
+    expect(on.map(({ room, ...rest }) => rest)).toEqual(off.map(({ room, ...rest }) => rest));
+    expect(onStops.length).toBeGreaterThan(12);
+    expect(onStops).toEqual(offStops);
+  }
 });
 
 test("server-rendered J3Money and J3CurrencyCoin hydrate in Chromium with zero mismatch warnings", verification({
