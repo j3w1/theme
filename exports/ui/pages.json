@@ -7,7 +7,7 @@
   "version": "5.0.0-alpha.0",
   "counts": {
     "components": 153,
-    "shippedComponents": 118,
+    "shippedComponents": 124,
     "pages": 41,
     "total": 194
   },
@@ -174,9 +174,9 @@
         "keys": [],
         "notes": []
       },
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3apitable/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3apitable.md"
     },
     {
       "id": "j3appbar",
@@ -633,9 +633,9 @@
         "keys": [],
         "notes": []
       },
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3callout/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3callout.md"
     },
     {
       "id": "j3card",
@@ -1475,9 +1475,9 @@
         "keys": [],
         "notes": []
       },
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3docslayout/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3docslayout.md"
     },
     {
       "id": "j3docsoutline",
@@ -1503,9 +1503,9 @@
         "keys": [],
         "notes": []
       },
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3docsoutline/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3docsoutline.md"
     },
     {
       "id": "j3docssearch",
@@ -1712,9 +1712,9 @@
         "keys": [],
         "notes": []
       },
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3dosanddonts/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3dosanddonts.md"
     },
     {
       "id": "j3drawer",
@@ -3341,9 +3341,9 @@
         "keys": [],
         "notes": []
       },
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3pager/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3pager.md"
     },
     {
       "id": "j3pagination",
