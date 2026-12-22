@@ -160,7 +160,7 @@ const pixelPins = [
   {
     id: "a188-empty-raster-s1",
     ruling: "Analyst A188",
-    cause: "A188: raster only, the empty-state text; values and boxes equal. Named exception to A26.2 limit 3. Largest channel difference 67. Same count and SHAs in hosted runs 50965793931, 50965798403.",
+    cause: "A188: raster only, the top edge and folded corner of the empty-state document icon; values and boxes equal. Named exception to A26.2 limit 3. Largest channel difference 67. Same count and SHAs in hosted runs 50965793931, 50965798403.",
     removalTrigger: "permanent",
     state: "empty",
     pixels: {
