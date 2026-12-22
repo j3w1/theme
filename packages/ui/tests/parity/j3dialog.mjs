@@ -215,6 +215,26 @@ export default {
       },
     },
     {
+      id: "a178-submitting-cancel-border-and-arc-w412-dpr2-s1",
+      ruling: "A178; A87.3; A32.5 (permanent): submitting w412-dpr2-s1 (252 + 48 = 300 px, 0 unassigned; disabled Cancel top border: 252 px (x=312..431, y=191..195), own maxChannelDelta 1; busy spinner arc: 48 px (x=507..524, y=204..225), maxChannelDelta 35; values and rects equal; byte-stable over 3 hosted runs)",
+      cause: "A178: top-edge raster of the disabled Cancel at DPR 2; values and rects equal; cause not established (252 px). Skia round-mark antialiasing of the identical 12 px circular busy spinner arc at DPR 2; busyArc rects equal (48 px).",
+      removalTrigger: "permanent",
+      state: "submitting",
+      pixels: {
+        "w412-dpr2-s1": { v138Size: "616x264", kitSize: "616x264", changed: 300, v138Sha256: "819bf403dbf8a7cfce6548fafe75f42d54a16536b5ecf0397c49a40cc1b876d4", kitSha256: "f47b5460bc08305bcb5468e7c6cbf1a2c1152cb3b03c5c5e239532f711a3657e" },
+      },
+    },
+    {
+      id: "a178-submitting-cancel-border-and-arc-w412-touch-dpr2-s1",
+      ruling: "A178; A87.3; A32.5 (permanent): submitting w412-touch-dpr2-s1 (252 + 27 = 279 px, 0 unassigned; disabled Cancel top border: 252 px (x=320..439, y=191..195), own maxChannelDelta 1; busy spinner arc: 27 px (x=515..533, y=219..225), maxChannelDelta 36; values and rects equal; byte-stable over 3 hosted runs)",
+      cause: "A178: top-edge raster of the disabled Cancel at DPR 2; values and rects equal; cause not established (252 px). Skia round-mark antialiasing of the identical 12 px circular busy spinner arc at DPR 2; busyArc rects equal (27 px).",
+      removalTrigger: "permanent",
+      state: "submitting",
+      pixels: {
+        "w412-touch-dpr2-s1": { v138Size: "616x264", kitSize: "616x264", changed: 279, v138Sha256: "2464735f07ce04a829cb94e8d2943c43f4f7f5635ec83a8a34f44ef3906289a7", kitSha256: "001d35184314a2fb0aef10d181b22cc238d9b47c74f2906106db4b01ab1b3236" },
+      },
+    },
+    {
       id: "a29-submitting-title-line-fractional-dpr-pixels",
       ruling: A29_TITLE,
       cause: A29_CAUSE,
