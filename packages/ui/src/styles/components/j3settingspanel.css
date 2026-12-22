@@ -412,8 +412,7 @@
     }
     .j3-settings-panel-item--current > .j3-settings-panel-icon { color: HighlightText; }
     .j3-settings-panel-pane-head::after,
-    .j3-settings-panel-row::before,
-    .j3-settings-panel-entry::before,
+    :is(.j3-settings-panel-row + .j3-settings-panel-row, .j3-settings-panel-entry + .j3-settings-panel-entry)::before,
     .j3-settings-panel-dot { forced-color-adjust: none; background: CanvasText; }
     :is(.j3-settings-panel-item, .j3-settings-panel-back, .j3-settings-panel-foot--link):focus-visible { outline-color: Highlight; }
     .j3-settings-panel-row--off { opacity: 1; }

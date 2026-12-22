@@ -196,9 +196,14 @@ test("J3SettingsPanel keeps its states in forced colours and stops its transitio
   });
   const current = panel.locator('[aria-current="page"]');
   await expect(current).toHaveCSS("background-color", system.highlight);
-  await expect(current).toHaveCSS("transition-duration", "0s");
+  // base.css sets 0.01 ms on everything under reduced motion; the panel's own rule also drops the transition.
+  await expect(current).toHaveCSS("transition-duration", "1e-05s");
+  await expect(current).toHaveCSS("transition-property", "none");
   await expect(page.locator("#dirty .j3-settings-panel-dot")).toHaveCSS("background-color", system.text);
-  expect(await panel.locator(".j3-settings-panel-row").nth(1).evaluate(el => getComputedStyle(el, "::before").backgroundColor)).toBe(system.text);
+const line = (locator, pseudo) => locator.evaluate((el, part) => getComputedStyle(el, part).backgroundColor, pseudo);
+  expect(await line(panel.locator(".j3-settings-panel-row").nth(1), "::before"), "row line").toBe(system.text);
+  expect(await line(page.locator("#instant .j3-settings-panel-entry").nth(1), "::before"), "entry line").toBe(system.text);
+  expect(await line(panel.locator(".j3-settings-panel-pane-head"), "::after"), "title line").toBe(system.text);
 }));
 
 test("J3SettingsPanel never overflows sideways and hydrates without warnings", verification({
