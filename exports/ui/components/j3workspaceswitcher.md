@@ -40,7 +40,7 @@ Search the workspace sheet and tap the destination to switch.
 
 ## Keyboard
 
-Tab reaches the trigger. Up, Down, Enter or Space opens the list on the current workspace. Arrow keys wrap through enabled workspaces, Home and End jump to the first and last, and type-ahead moves focus by prefix; none of them switch. Enter or Space switches to the focused workspace, except that Space types into the filter while the phone sheet shows one. Escape closes the list and changes nothing. Switching or pressing Escape returns focus to the trigger. In the searchable phone sheet, printable keys move to the filter, Down moves from it to the first enabled match, and Enter switches to that match.
+Tab reaches the trigger. Up, Down, Enter or Space opens the list on the current workspace. Arrow keys wrap through enabled workspaces, Home and End jump to the first and last, and type-ahead moves focus by prefix; none of them switch. Enter or Space switches to the focused workspace, except that Space types into the filter while one is shown. Escape closes the list and changes nothing. Switching or pressing Escape returns focus to the trigger. In the searchable phone sheet, printable keys move to the filter, Down moves from it to the first enabled match, and Enter switches to that match.
 
 ## Accessibility
 
