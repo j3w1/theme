@@ -52,7 +52,8 @@ const stopScrim = (event: Event) => event.stopPropagation();
 import { computed, nextTick, onBeforeUnmount, onDeactivated, onMounted, provide, ref, useId, useTemplateRef, watch } from "vue";
 import { useSelectable } from "../config";
 import { buttonGroupKey } from "../primitives/button-row";
-import { returnFocus } from "../primitives/interaction";
+import { pushOverlayLayer, returnFocus, type OverlayLayerHandle } from "../primitives/interaction";
+import { lockModalScroll, unlockModalScroll } from "../primitives/modal";
 import J3Button from "./J3Button.vue";
 import J3ScrollArea from "./J3ScrollArea.vue";
 import {
@@ -93,12 +94,20 @@ const isOpen = computed(() => !props.disabled && (props.open ?? own.value));
 // Initializes false on server for SSR/hydration parity; switches to true client-side when opening on a coarse pointer.
 const sheet = ref(false);
 const side = ref<HoverCardSide>("below");
+// The server and the hydrating render draw an open card as an empty span: a block inside a paragraph would make the
+// HTML parser close it and move the card out of its wrapper. The content follows once mounted, before the card shows.
+const ready = ref(false);
 
 let openTimer: ReturnType<typeof setTimeout> | undefined;
 let closeTimer: ReturnType<typeof setTimeout> | undefined;
 let lastPointerType = "mouse";
 let pinned = false;
 let restoring = false;
+// Where a hovering pointer is. The card is inside the wrapper, so the wrapper alone covers a real pointer.
+let overWrap = false;
+let overCard = false;
+let layer: OverlayLayerHandle | null = null;
+let unlockPage: (() => void) | null = null;
 let waitingEscapeDoc: Document | null = null;
 let describedAnchor: HTMLElement | null = null;
 
@@ -281,7 +290,8 @@ function hide(grace = false, refocus = false) {
   if (grace) {
     closeTimer = setTimeout(() => {
       closeTimer = undefined;
-      run();
+      // Pointer or focus, whichever is still inside, keeps the card open (D-054); its own exit starts a new grace.
+      if (!overWrap && !overCard && !hasFocusInside()) run();
     }, HOVERCARD_GRACE);
   } else {
     run();
@@ -334,9 +344,8 @@ function isWithin(node: EventTarget | null): boolean {
 }
 
 function hasFocusInside(): boolean {
-  const doc = root.value?.ownerDocument;
-  const active = doc?.activeElement;
-  return Boolean(active && (root.value?.contains(active) || card.value?.contains(active)));
+  const active = (root.value?.getRootNode() as Document | ShadowRoot | undefined)?.activeElement;
+  return Boolean(active && root.value?.contains(active));
 }
 
 function onPointerDown(event: PointerEvent) {
@@ -344,20 +353,25 @@ function onPointerDown(event: PointerEvent) {
 }
 
 function onTriggerEnter(event: PointerEvent) {
-  if (canHover(event)) show(false, false);
+  if (!canHover(event)) return;
+  overWrap = true;
+  show(false, false);
 }
 
 function onTriggerLeave(event: PointerEvent) {
+  if (event.pointerType !== "touch") overWrap = false;
   if (!canHover(event)) return;
   clearTimers();
   if (isOpen.value) hide(true, false);
 }
 
-function onCardEnter() {
+function onCardEnter(event: PointerEvent) {
+  if (canHover(event)) overCard = true;
   clearTimers();
 }
 
 function onCardLeave(event: PointerEvent) {
+  if (event.pointerType !== "touch") overCard = false;
   if (canHover(event)) hide(true, false);
 }
 
@@ -374,11 +388,16 @@ function onFocusIn(event: FocusEvent) {
 }
 
 function onFocusOut(event: FocusEvent) {
-  if (!isWithin(event.relatedTarget)) hide(true, false);
+  if (isOpen.value && !isWithin(event.relatedTarget)) hide(true, false);
 }
 
 function onClickCapture(event: MouseEvent) {
-  if (isTapInput() && !isOpen.value && !props.disabled) {
+  // A tap on the trigger opens the card pinned, or pins the one hover or focus opened. While it is open, a click from
+  // the keyboard (detail 0) still acts on the trigger, and a click inside the card is the card's own.
+  const tapped = isOpen.value
+    ? !card.value?.contains(event.target as Node) && (lastPointerType !== "mouse" || (isCoarse() && event.detail > 0))
+    : isTapInput();
+  if (tapped && !props.disabled) {
     event.preventDefault();
     event.stopPropagation();
     show(true, true);
@@ -392,7 +411,9 @@ function onCardClick(event: MouseEvent) {
 }
 
 function onKeydown(event: KeyboardEvent) {
+  lastPointerType = "mouse"; // The click a key makes is not a tap.
   if (event.key !== "Escape" || event.isComposing || event.defaultPrevented || !isOpen.value) return;
+  if (layer && !layer.isTop()) return; // An overlay open above the card, such as a popover in it, takes it first.
   event.preventDefault();
   event.stopPropagation();
   hide(false, true);
@@ -410,10 +431,12 @@ watch(() => props.disabled, (disabled, was) => {
 });
 
 onMounted(() => {
-  watch([isOpen, card], ([shown, el], _, onCleanup) => {
-    if (!shown || !el) return;
+  watch([isOpen, card, ready], ([shown, el, filled], _, onCleanup) => {
+    if (!shown || !el || !filled) return;
     const doc = el.ownerDocument;
     claimExclusive(doc);
+    // The shared overlay stack: a dialog or popover that holds the card leaves Escape to it while it is on top.
+    const handle = layer = pushOverlayLayer(card, root);
     const coarseNow = isCoarse();
     if (coarseNow) {
       sheet.value = true;
@@ -434,12 +457,13 @@ onMounted(() => {
     }
 
     const onDocumentEscape = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.isComposing || event.defaultPrevented || !isOpen.value) return;
+      if (!handle.isTop() || event.key !== "Escape" || event.isComposing || event.defaultPrevented || !isOpen.value) return;
       event.preventDefault();
       event.stopPropagation();
       hide(false, hasFocusInside());
     };
     const onOutsidePointerDown = (event: PointerEvent) => {
+      if (!handle.isTop()) return;
       const path = event.composedPath();
       if (scrimEl && path.includes(scrimEl)) return;
       // Direct ::backdrop click when scrim is unavailable reports card itself outside its bounding rect.
@@ -485,6 +509,9 @@ onMounted(() => {
 
     onCleanup(() => {
       scrimEl?.removeEventListener("click", dismissScrim);
+      handle.remove();
+      layer = null;
+      overCard = false; // A removed card gets no pointerleave.
       detachDescribedBy();
       releaseExclusive(doc);
       resizeObserver?.disconnect();
@@ -494,10 +521,25 @@ onMounted(() => {
       doc.removeEventListener("keydown", onDocumentEscape);
       doc.removeEventListener("pointerdown", onOutsidePointerDown, true);
     });
-  }, { immediate: true, flush: "post" });
+  }, { flush: "post" });
+
+  // The phone sheet holds the page still, on its scrim too, as v1.38 does (html:5237).
+  watch(() => (isOpen.value && sheet.value ? card.value : null), (el, _, onCleanup) => {
+    if (!el) return;
+    const doc = el.ownerDocument;
+    lockModalScroll(doc, el);
+    unlockPage = () => unlockModalScroll(doc, el);
+    onCleanup(() => unlockPage?.());
+  }, { flush: "post" });
+
+  ready.value = true;
 });
 
-onDeactivated(() => hide(false, false));
+onDeactivated(() => {
+  overWrap = false;
+  unlockPage?.();
+  hide(false, false);
+});
 onBeforeUnmount(() => {
   clearTimers();
   detachDescribedBy();
@@ -528,7 +570,7 @@ defineExpose<J3HoverCardMethods>({
       <slot />
     </span>
     <Transition name="j3-hovercard">
-      <div
+      <span
         v-if="isOpen"
         :id="id"
         ref="card"
@@ -543,21 +585,23 @@ defineExpose<J3HoverCardMethods>({
         @focusout="onFocusOut"
         @keydown="onKeydown"
       >
-        <div v-if="sheet" class="j3-hovercard-sheet-head">
-          <strong v-if="label">{{ label }}</strong>
-          <J3Button
-            class="j3-hovercard-close"
-            variant="tertiary"
-            icon="close"
-            aria-label="Close"
-            @click="dismiss(true)"
-          />
-        </div>
-        <J3ScrollArea class="j3-hovercard-scroll" :label="panelLabel">
-          <slot name="card" :close="() => dismiss(true)" />
-        </J3ScrollArea>
-        <div v-bind="scrimAttrs" class="j3-hovercard-scrim" aria-hidden="true" />
-      </div>
+        <template v-if="ready">
+          <div v-if="sheet" class="j3-hovercard-sheet-head">
+            <strong v-if="label">{{ label }}</strong>
+            <J3Button
+              class="j3-hovercard-close"
+              variant="tertiary"
+              icon="close"
+              aria-label="Close"
+              @click="dismiss(true)"
+            />
+          </div>
+          <J3ScrollArea class="j3-hovercard-scroll" :label="panelLabel">
+            <slot name="card" :close="() => dismiss(true)" />
+          </J3ScrollArea>
+          <div v-bind="scrimAttrs" class="j3-hovercard-scrim" aria-hidden="true" />
+        </template>
+      </span>
     </Transition>
   </span>
 </template>

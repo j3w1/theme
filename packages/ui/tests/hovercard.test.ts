@@ -1,9 +1,11 @@
 import { readUiStyles } from "./helpers/styles";
 import { mount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
+import { parseFragment } from "parse5";
 import { createSSRApp, defineComponent, h, KeepAlive, nextTick, ref } from "vue";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { J3HoverCard, J3Provider } from "../src/index";
+import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
+import { J3Dialog, J3HoverCard, J3Popover, J3Provider } from "../src/index";
+import { focusRings } from "../src/metadata/focus";
 import {
   HOVERCARD_DELAY,
   HOVERCARD_GAP,
@@ -373,4 +375,230 @@ it("uses v5 colour tokens only and disables motion under both media query and pr
   expect(slice).toContain("@media (prefers-reduced-motion: reduce)");
   expect(slice).toContain(':where(.j3-provider[data-j3-motion="reduce"])');
   expect(slice).not.toMatch(/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i);
+});
+
+const key = (name: string) => new KeyboardEvent("keydown", { key: name, bubbles: true, cancelable: true });
+const tap = (el: HTMLElement) => {
+  el.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerType: "touch" }));
+  const click = new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 });
+  el.dispatchEvent(click);
+  return click;
+};
+const leave = (el: Element) => el.dispatchEvent(new PointerEvent("pointerleave", { pointerType: "mouse" }));
+const enter = (el: Element) => el.dispatchEvent(new PointerEvent("pointerenter", { pointerType: "mouse" }));
+const wait = async (ms: number) => {
+  vi.advanceTimersByTime(ms);
+  await nextTick();
+};
+
+it("stays open while focus is inside after the pointer leaves, and closes once focus leaves too (D-054)", async () => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  const wrapper = mountCard();
+  enter(wrapper.element);
+  await wait(HOVERCARD_DELAY);
+  const action = panelOf()!.querySelector<HTMLElement>(".hc-close")!;
+  enter(panelOf()!);
+  action.focus();
+  leave(panelOf()!);
+  leave(wrapper.element);
+  await wait(HOVERCARD_GRACE * 4);
+  expect(panelOf()).not.toBeNull();
+  expect(document.activeElement).toBe(action);
+
+  action.blur();
+  await wait(HOVERCARD_GRACE + 10);
+  expect(panelOf()).toBeNull();
+});
+
+it("stays open while the pointer is over the trigger or card after focus leaves, and closes once the pointer leaves too (D-054)", async () => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  const wrapper = mountCard();
+  const link = wrapper.get("a.trigger-link").element as HTMLElement;
+  link.focus();
+  await nextTick();
+  enter(wrapper.element);
+  enter(panelOf()!);
+  link.blur();
+  await wait(HOVERCARD_GRACE * 4);
+  expect(panelOf()).not.toBeNull();
+
+  // From the card straight onto the trigger: the wrapper never sees the pointer leave.
+  leave(panelOf()!);
+  await wait(HOVERCARD_GRACE * 4);
+  expect(panelOf()).not.toBeNull();
+
+  leave(wrapper.element);
+  await wait(HOVERCARD_GRACE + 10);
+  expect(panelOf()).toBeNull();
+});
+
+it("takes Escape before the dialog that owns it when focus is on another control of that dialog", async () => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  const closed = vi.fn();
+  const wrapper = mount(() => h(J3Dialog, { open: true, title: "Tokens", "onUpdate:open": closed }, () => [
+    h("button", { type: "button", class: "other" }, "Other"),
+    h(J3HoverCard, { label: "Token accent" }, { default: () => h("a", { href: "#tokens", class: "trigger-link" }, "--accent"), card: cardSlot }),
+  ]), { attachTo: document.body });
+  onTestFinished(() => wrapper.unmount());
+  await nextTick();
+  await nextTick();
+  const other = document.querySelector<HTMLElement>(".other")!;
+  other.focus();
+  enter(document.querySelector(".j3-hovercard-wrap")!);
+  await wait(HOVERCARD_DELAY);
+  expect(panelOf()).not.toBeNull();
+
+  other.dispatchEvent(key("Escape"));
+  await nextTick();
+  expect(closed).not.toHaveBeenCalled();
+  expect(panelOf()).toBeNull();
+  expect(document.activeElement).toBe(other);
+
+  // The card is off the stack, so the next Escape is the dialog's.
+  other.dispatchEvent(key("Escape"));
+  await nextTick();
+  expect(closed).toHaveBeenCalledWith(false);
+});
+
+it("leaves Escape to a popover open inside the card, then closes on the next one", async () => {
+  const wrapper = mountCard({ label: "Token accent" }, {
+    default: () => h("a", { href: "#tokens", class: "trigger-link" }, "--accent"),
+    card: () => h(J3Popover, { label: "More" }, () => h("button", { type: "button", class: "inner" }, "Copy")),
+  });
+  (wrapper.get("a.trigger-link").element as HTMLElement).focus();
+  await nextTick();
+  panelOf()!.querySelector<HTMLElement>(".j3-popover-trigger button")!.click();
+  await nextTick();
+  await nextTick();
+  const inner = document.querySelector<HTMLElement>(".inner")!;
+  inner.focus();
+  inner.dispatchEvent(key("Escape"));
+  await nextTick();
+  expect(panelOf()).not.toBeNull();
+  expect(wrapper.findComponent(J3Popover).emitted("update:open")).toEqual([[true], [false]]);
+  expect(wrapper.emitted("update:open")).toEqual([[true]]);
+
+  panelOf()!.querySelector<HTMLElement>(".j3-popover-trigger button")!.dispatchEvent(key("Escape"));
+  await nextTick();
+  expect(wrapper.emitted("update:open")).toEqual([[true], [false]]);
+});
+
+it.each(["pointer", "focus"] as const)("pins a card already open by %s when a finger taps its trigger, and leaves card clicks alone", async (by) => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  const wrapper = mountCard();
+  const link = wrapper.get("a.trigger-link").element as HTMLElement;
+  if (by === "pointer") enter(wrapper.element);
+  else link.focus();
+  await wait(HOVERCARD_DELAY);
+  expect(panelOf()).not.toBeNull();
+
+  // Twice: the tap that pins, and one more on the card it pinned.
+  for (let i = 0; i < 2; i += 1) {
+    expect(tap(link).defaultPrevented).toBe(true);
+    leave(wrapper.element);
+    link.blur();
+    await wait(HOVERCARD_GRACE * 4);
+    expect(panelOf()).not.toBeNull();
+  }
+
+  const inside = new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 });
+  const seen = vi.fn();
+  const paragraph = panelOf()!.querySelector("p")!;
+  paragraph.addEventListener("click", seen);
+  paragraph.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerType: "touch" }));
+  paragraph.dispatchEvent(inside);
+  expect(seen).toHaveBeenCalledTimes(1);
+  expect(inside.defaultPrevented).toBe(false);
+  expect(panelOf()).not.toBeNull();
+});
+
+it("keeps the trigger's own action for a mouse click and for Enter while the card is open", async () => {
+  const wrapper = mountCard();
+  const link = wrapper.get("a.trigger-link").element as HTMLElement;
+  link.focus();
+  await nextTick();
+  link.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerType: "mouse" }));
+  const mouse = new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 });
+  link.dispatchEvent(mouse);
+  expect(mouse.defaultPrevented).toBe(false);
+
+  // A finger that only scrolled from the trigger leaves no click behind; the Enter after it is not a tap.
+  link.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerType: "touch" }));
+  link.dispatchEvent(key("Enter"));
+  const enterClick = new MouseEvent("click", { bubbles: true, cancelable: true });
+  link.dispatchEvent(enterClick);
+  expect(enterClick.defaultPrevented).toBe(false);
+});
+
+it("hydrates an initially open card inside a paragraph without moving it out of the paragraph", async () => {
+  const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+  const warnings = vi.spyOn(console, "warn").mockImplementation(() => {});
+  const Page = () => h("p", { class: "inline" }, [
+    "Uses ",
+    h(J3HoverCard, { label: "Token accent", open: true }, {
+      default: () => h("a", { href: "#tokens" }, "--accent"),
+      card: () => h("p", { class: "slotted" }, "Accent colour"),
+    }),
+    " here.",
+  ]);
+  const html = await renderToString(createSSRApp(Page));
+
+  // The browser's own parsing rules (parse5): the paragraph is the only top-level node and holds the dialog.
+  type Node = { nodeName: string; attrs?: { name: string; value: string }[]; childNodes?: Node[] };
+  const fragment = parseFragment(html) as unknown as Node;
+  const find = (node: Node, test: (n: Node) => boolean): Node | undefined =>
+    test(node) ? node : node.childNodes?.map(child => find(child, test)).find(Boolean);
+  expect(fragment.childNodes!.map(node => node.nodeName)).toEqual(["p"]);
+  expect(find(fragment.childNodes![0]!, node => !!node.attrs?.some(a => a.name === "role" && a.value === "dialog"))).toBeDefined();
+
+  const host = document.body.appendChild(document.createElement("div"));
+  host.innerHTML = html;
+  const app = createSSRApp(Page);
+  app.mount(host);
+  await nextTick();
+  await nextTick();
+  expect([...errors.mock.calls, ...warnings.mock.calls].flat().filter(m => /hydrat/i.test(String(m)))).toEqual([]);
+  expect(host.children).toHaveLength(1);
+  expect(host.querySelectorAll(".j3-hovercard")).toHaveLength(1);
+  expect(panelOf()!.closest("p.inline")).not.toBeNull();
+  expect(openPopovers.has(panelOf()!)).toBe(true);
+  expect(panelOf()!.querySelector(".slotted")?.textContent).toBe("Accent colour");
+  app.unmount();
+});
+
+it("holds the page still under the phone sheet and never under the anchored card", async () => {
+  const page = document.documentElement.style;
+  const wrapper = mountCard();
+  const link = wrapper.get("a.trigger-link").element as HTMLElement;
+  link.focus();
+  await nextTick();
+  expect(panelOf()).not.toBeNull();
+  expect(page.overflow).toBe("");
+  link.dispatchEvent(key("Escape"));
+  await nextTick();
+
+  coarse = true;
+  tap(link);
+  await nextTick();
+  await nextTick();
+  expect(panelOf()!.hasAttribute("data-sheet")).toBe(true);
+  expect(page.overflow).toBe("hidden");
+  expect(document.body.style.overflow).toBe("hidden");
+  panelOf()!.querySelector<HTMLElement>(".j3-hovercard-close")!.click();
+  await nextTick();
+  expect(page.overflow).toBe("");
+  expect(document.body.style.overflow).toBe("");
+});
+
+it("lists the sheet's Close button and the scrolling viewport in the focus inventory", async () => {
+  coarse = true;
+  const wrapper = mountCard();
+  tap(wrapper.get("a.trigger-link").element as HTMLElement);
+  await nextTick();
+  await nextTick();
+  const rings = focusRings.J3HoverCard as readonly { selector: string; ring: unknown }[];
+  expect(rings.map(({ ring }) => ring)).toEqual(["J3Button", "J3ScrollArea"]);
+  const parts = rings.map(({ selector }) => [...wrapper.element.querySelectorAll(selector)]);
+  expect(parts[0]).toEqual([panelOf()!.querySelector(".j3-hovercard-close")]);
+  expect(parts[1]).toEqual([panelOf()!.querySelector(".j3-scroll-area-viewport")]);
 });

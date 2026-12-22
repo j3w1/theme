@@ -9,9 +9,9 @@ export interface J3HoverCardProps {
   label?: string;
   /** Milliseconds to wait on pointer hover before opening. */
   delay?: number;
-  /** Preferred width of the desktop card in pixels. */
+  /** Width limit in pixels before the desktop card is placed. Once placed, maxWidth alone limits it, as in v1.38. */
   width?: number;
-  /** Maximum width of the desktop card in pixels. */
+  /** Maximum width of the desktop card in pixels. The card is as wide as its content up to this. */
   maxWidth?: number;
   /** Prevents opening and closes an open card. */
   disabled?: boolean;
