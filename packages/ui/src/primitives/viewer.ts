@@ -1,0 +1,40 @@
+import { onMounted, watch, type Ref } from "vue";
+import { pushOverlayLayer, returnFocus } from "./interaction";
+import { lockModalScroll, trapModalTab, unlockModalScroll } from "./modal";
+
+/**
+ * In-place full screen for the document viewers (v1.38 documents.js useFocusTrap): the viewer keeps its element and
+ * state while it covers the page. Tab stays inside, the page behind does not scroll, Escape leaves full screen unless a
+ * popup or dialog above it is open, and closing returns focus to the control that opened it.
+ */
+export function useViewerFullscreen(
+  active: Readonly<Ref<boolean>>,
+  root: Readonly<Ref<HTMLElement | null>>,
+  exit: () => void,
+): void {
+  onMounted(() => watch([active, root], ([open, element], _, cleanup) => {
+    if (!open || !element) return;
+    const doc = element.ownerDocument;
+    const opener = doc.activeElement as HTMLElement | null;
+    const layer = pushOverlayLayer(root, undefined, true);
+    const onKeydown = (event: KeyboardEvent) => {
+      if (!layer.isTop() || event.defaultPrevented || event.isComposing) return;
+      if (event.key === "Escape") {
+        event.preventDefault();
+        exit();
+      } else {
+        trapModalTab(event, element);
+      }
+    };
+    doc.addEventListener("keydown", onKeydown);
+    lockModalScroll(doc, element);
+    if (!element.hasAttribute("tabindex")) element.setAttribute("tabindex", "-1");
+    element.focus({ preventScroll: true });
+    cleanup(() => {
+      doc.removeEventListener("keydown", onKeydown);
+      unlockModalScroll(doc, element);
+      layer.remove();
+      returnFocus(opener);
+    });
+  }, { immediate: true, flush: "post" }));
+}
