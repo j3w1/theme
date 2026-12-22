@@ -72,8 +72,11 @@
     cursor: not-allowed;
   }
   @keyframes j3-switch-turn { to { transform: rotate(1turn); } }
-  /* The same selector as the busy rule it cancels, so it wins on specificity as well as order. */
+  /* The same selectors as the rules they cancel, so they win on specificity as well as order. */
   @media (prefers-reduced-motion: reduce) {
+    .j3-switch,
+    .j3-switch .j3-switch-track,
+    .j3-switch .j3-switch-thumb { transition: none; }
     .j3-switch[aria-busy="true"] .j3-switch-thumb { animation: none; }
   }
   /* Forced colours would turn the thumb and the on track into the canvas, so on and off would look the same. The track
