@@ -1683,6 +1683,6 @@ The list names each capture (component, state, profile), its SVG child elements,
 - `color.v5.danger-fill-border` = ramp step `red-350` (`#ff6f61`): its 1 px border. Border only, never for text, links, labels or glyphs.
 - `color.v5.danger-fill-hover` = `#b72420`: its fill under the pointer, not while busy.
 
-The label and the busy arc use `color.v5.heading` (`#f4eeee`: 6.92:1 on the fill, 5.57:1 on the hover fill). Under the pointer the border is `color.v5.bright`. The border is 7.70:1 on the canvas.
+The label and the busy arc use `color.v5.heading` (`#f4eeee`: 6.92:1 on the fill, 5.57:1 on the hover fill). Under the pointer the border is `color.v5.bright`. The border is 7.70:1 on the canvas. Census v22, rows 115–117.
 
 **Status.** accepted · 2026-12-21 · owner (j3w1, decision 236 v1.38 final look, Analyst A183).
