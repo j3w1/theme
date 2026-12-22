@@ -174,7 +174,8 @@ describe("J3RemoteFrame behaviour", () => {
 
   it("uses the D-077 bezel and D-078 scrim roles and one overlay rule for every state", () => {
     const css = readUiStyles();
-    expect(css).toMatch(/\.j3-remote-frame--phone \.j3-remote-frame-device \{[^}]*border-color: var\(--color-v5-device-bezel\)/);
+    expect(css).toMatch(/\.j3-remote-frame--phone \.j3-remote-frame-device \{[^}]*--_j3-remote-edge: var\(--color-v5-device-bezel\)/);
+    expect(css).toMatch(/\.j3-remote-frame-device \{[^}]*border: 0 solid var\(--_j3-remote-edge\)/);
     expect(css).toMatch(/\.j3-remote-frame-overlay \{[^}]*background-color: var\(--color-v5-remote-scrim\)/);
     expect(css).not.toMatch(/\.j3-remote-frame--disconnected/);
   });

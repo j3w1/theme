@@ -13,7 +13,7 @@ export interface J3RemoteFrameProps {
   label?: string;
   /** Device frame around the screen: a phone bezel, a desktop frame, or none (default "none"). */
   device?: J3RemoteFrameDevice;
-  /** Current frame of the remote screen (relative path, http(s), blob, or data:image/*); an unsafe URL is not rendered. */
+  /** Current frame of the remote screen (relative path, http(s), blob, or a PNG, JPEG, WebP, GIF, AVIF or SVG data URL); an unsafe URL is not rendered. */
   src?: string;
   /** Connection quality, drawn as signal bars and a word while connected or paused. */
   quality?: J3RemoteFrameQuality;

@@ -117,7 +117,7 @@ const card = computed(() => {
           <div v-if="state === 'connecting'" class="j3-remote-frame-overlay">
             <J3LoadingIndicator class="j3-remote-frame-wait" :label="step || 'Opening the session'" :selectable="selectable" />
           </div>
-          <div v-else-if="card" class="j3-remote-frame-overlay" :role="state === 'lost' ? 'alert' : undefined">
+          <div v-else-if="card" :key="state" class="j3-remote-frame-overlay" :role="state === 'lost' ? 'alert' : undefined">
             <div class="j3-remote-frame-card">
               <!-- v1.38's 16-unit screen glyph; the view box is its ink plus half the 1.5 px stroke at 32 px. -->
               <svg

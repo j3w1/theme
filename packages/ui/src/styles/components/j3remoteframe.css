@@ -125,7 +125,8 @@
     width: 100%;
     min-width: 0;
     overflow: hidden;
-    border: 0 solid var(--color-v5-line);
+    --_j3-remote-edge: var(--color-v5-line);
+    border: 0 solid var(--_j3-remote-edge);
     background-color: var(--color-v5-canvas);
   }
 
@@ -135,7 +136,7 @@
     aspect-ratio: 9 / 19.5;
     padding: var(--v5-size-space-10);
     border-width: var(--v5-size-hair);
-    border-color: var(--color-v5-device-bezel);
+    --_j3-remote-edge: var(--color-v5-device-bezel);
     border-radius: 28px;
   }
 
@@ -148,11 +149,14 @@
 
   .j3-remote-frame--connected .j3-remote-frame-device { border-color: var(--color-v5-active); }
 
+  /* Without the pulse (reduced motion) the bezel rests at v5 active. */
   .j3-remote-frame--connecting .j3-remote-frame-device {
+    border-color: var(--color-v5-active);
     animation: j3-remote-frame-pulse var(--v5-motion-progress-slide) ease-in-out infinite;
   }
 
   @keyframes j3-remote-frame-pulse {
+    0%, 100% { border-color: var(--_j3-remote-edge); }
     50% { border-color: var(--color-v5-active); }
   }
 
@@ -357,7 +361,6 @@
 
   @media (prefers-reduced-motion: reduce) {
     .j3-remote-frame--connecting .j3-remote-frame-device {
-      border-color: var(--color-v5-active);
       animation: none;
     }
 
@@ -369,7 +372,6 @@
   }
 
   :where(.j3-provider[data-j3-motion="reduce"]) .j3-remote-frame--connecting .j3-remote-frame-device {
-    border-color: var(--color-v5-active);
     animation: none;
   }
 
