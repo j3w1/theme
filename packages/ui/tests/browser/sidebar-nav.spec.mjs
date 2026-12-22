@@ -402,3 +402,62 @@ test("J3SidebarNav marks the current row, arrows and focus with system colours w
     await expect(root.locator(`#usage .j3-sidebar-nav-title[aria-expanded="${open}"] .j3-sidebar-nav-arrow`)).toHaveCSS("background-color", arrow);
   }
 });
+
+for (const api of [true, false]) {
+  test(`J3SidebarNav memory: Back and Forward keep each page's position when the router resolves at once, Navigation API=${api}`, verification({
+    component: "j3sidebarnav", category: "structure", states: ["restore"], variants: ["groups", "scroll-key"],
+    note: "Chromium, real history entries (#452, review a27 of #491), with and without window.navigation. No screen reader claim.",
+  }), async ({ page }) => {
+    if (!api) await page.addInitScript(() => Object.defineProperty(window, "navigation", { configurable: true, value: undefined }));
+    const root = await fixture(page, "?key=app/sidebar&router&current=p0-0");
+    const nav = root.locator("#scroll nav");
+    const top = () => nav.evaluate(el => el.scrollTop);
+    const scroll = value => nav.evaluate((el, to) => new Promise(done => {
+      el.addEventListener("scroll", () => requestAnimationFrame(done), { once: true });
+      el.scrollTop = to;
+    }), value);
+    const current = value => expect(nav.locator('[aria-current="page"]')).toHaveText(value);
+    await scroll(25);
+    await page.evaluate(() => {
+      history.pushState({}, "", "?key=app/sidebar&router&current=p3-6");
+      window.sidebarCases.page.value = "p3-6";
+    });
+    await current("Page 4.7");
+    await expect.poll(top).toBeGreaterThan(100);
+    await scroll(40);
+    for (const [step, name, at] of [["back", "Page 1.1", 25], ["forward", "Page 4.7", 40], ["back", "Page 1.1", 25], ["forward", "Page 4.7", 40]]) {
+      await page.evaluate(to => history[to](), step);
+      await current(name);
+      await page.waitForTimeout(100);
+      expect(await top(), step).toBe(at);
+    }
+  });
+}
+
+test("J3SidebarNav memory: a fragment link leaves the list where it is, and Back returns to each position", verification({
+  component: "j3sidebarnav", category: "structure", states: ["restore"], variants: ["groups", "scroll-key"],
+  note: "Chromium, a real same-document fragment link outside the nav (#452, review a25 of #491). Hosts with the Navigation API.",
+}), async ({ page }) => {
+  const root = await fixture(page, "?key=app/sidebar&current=p3-6");
+  const nav = root.locator("#scroll nav");
+  const top = () => nav.evaluate(el => el.scrollTop);
+  await expect.poll(top).toBeGreaterThan(100);
+  await nav.evaluate(el => { el.scrollTop = 40; });
+  await page.waitForTimeout(100);
+  await page.evaluate(() => {
+    window.tops = [];
+    const link = document.body.appendChild(document.createElement("a"));
+    link.href = "#journey";
+    const nav = document.querySelector("#scroll nav");
+    nav.addEventListener("scroll", () => window.tops.push(nav.scrollTop));
+    link.click();
+  });
+  await page.waitForTimeout(200);
+  expect(await page.evaluate(() => [location.hash, window.tops])).toEqual(["#journey", []]);
+  await nav.evaluate(el => { el.scrollTop = 90; });
+  await page.waitForTimeout(100);
+  await page.evaluate(() => history.back());
+  await expect.poll(top).toBe(40);
+  await page.evaluate(() => history.forward());
+  await expect.poll(top).toBe(90);
+});

@@ -142,6 +142,8 @@ function useEntry<T>(name: string | (() => string), parse: (value: unknown) => T
   const keyOf = () => (typeof name === "string" ? name : name());
   // Where this caller last read or wrote, to keep what it showed there on leaving.
   let seen: { entry: unknown; owner: object; field: string } | null = null;
+  // How the document reached its entry, where the browser tells (the Navigation API).
+  let arrival: string | undefined;
   function read() {
     const key = keyOf();
     if (!mounted || !key) {
@@ -188,14 +190,17 @@ function useEntry<T>(name: string | (() => string), parse: (value: unknown) => T
     if (live !== undefined) remember(owner, field, parse(live));
   }
   const left = (event: Event) => {
-    const from = (event as Event & { from?: { key: string } }).from;
+    const { from, navigationType } = event as Event & { from?: { key: string }; navigationType?: string };
+    arrival = navigationType;
     const key = keyOf();
     if (key && from && from.key !== navigationApi()?.currentEntry?.key) keep(window, JSON.stringify([key, from.key]));
   };
   // Without the Navigation API only an entry this caller last read or wrote is known.
   const traverse = () => {
     if (!navigationApi() && seen && seen.entry !== entryId()) keep(seen.owner, seen.field);
-    read();
+    // A fragment link also fires popstate, on a new entry: what is shown stays, as after pushState.
+    if (arrival === "push") hasStored.value = false;
+    else read();
   };
   const sync = (event: Event) => {
     if ((event as CustomEvent).detail === keyOf()) read();
@@ -217,7 +222,7 @@ function useEntry<T>(name: string | (() => string), parse: (value: unknown) => T
   });
   // Only call restore after pushState. Unlike traversal it starts fresh,
   // even if a router spread the previous entry into the new one.
-  return { state: value, hasStored, save, read, restore: () => save(parse(null)) };
+  return { state: value, hasStored, pushed: () => arrival === "push", save, read, restore: () => save(parse(null)) };
 }
 
 export function useSidebarMemory(id: string, routerKey?: () => string) {
@@ -298,7 +303,7 @@ export function useScrollMemory(
       for (const type of inputs) el.removeEventListener(type, cancel);
     });
   }, { immediate: true }));
-  return Object.assign(entry.restore, { reread: entry.read, restored: entry.hasStored });
+  return Object.assign(entry.restore, { reread: entry.read, restored: entry.hasStored, pushed: entry.pushed });
 }
 
 export interface MessageScrollAnchor {

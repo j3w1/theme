@@ -125,14 +125,16 @@ let navToken = 0;
 
 // The current item still has to be shown: its row may only arrive with later groups.
 let unseen = false;
-// The page whose position was restored on arrival, until the current item follows it.
+/** This visit: the history entry's own key, or its URL in a browser without the Navigation API. */
+const visit = () => (window as Window & { navigation?: { currentEntry?: { key: string } } }).navigation?.currentEntry?.key ?? window.location.href;
+// The visit whose position was restored on arrival, until the current item follows it.
 let landed: string | null = null;
 /**
  * On a mount, a new key, Back or Forward: a remembered position wins, else the current item is shown (A142). The
  * router may set the current item only afterwards.
  */
 function arrive() {
-  landed = key() && memory.restored.value ? window.location.href : null;
+  landed = key() && memory.restored.value ? visit() : null;
   if (landed === null) show();
   else unseen = false;
 }
@@ -153,7 +155,8 @@ function reveal() {
 }
 
 const onPopstate = () => {
-  if (key()) arrive();
+  // A fragment link is a new visit to the same page: the list stays where it is.
+  if (key() && !memory.pushed()) arrive();
 };
 onMounted(() => {
   mounted = true;
@@ -174,7 +177,7 @@ watch([current, branchKey], ([nextCurrent, nextBranch], [previous]) => {
   unseen = false;
   // A model cleared while the next page loads has nothing to show yet.
   if (nextCurrent === undefined) return;
-  const returned = landed === window.location.href;
+  const returned = landed === visit();
   landed = null;
   if (!returned) show();
 });

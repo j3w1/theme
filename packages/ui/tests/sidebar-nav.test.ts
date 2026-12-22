@@ -730,3 +730,80 @@ it("does not let late groups or a cleared filter scroll over a position the nav 
     navHost.cleanup();
   }
 });
+
+// Review a27 of #491: when a restored position gives way to the current item.
+const restoredVisit = async (modelValue: string | undefined, run: (host: ReturnType<typeof stubNavigation>, view: ReturnType<typeof mount>) => Promise<void>) => {
+  const navHost = stubNavigation("visit", { "j3:scroll:app/visit": { top: 5, left: 0 } }, "/b");
+  stubLayout({ Overview: 20, Profile: 190 });
+  const view = mount(J3SidebarNav, { props: { groups, modelValue, scrollKey: "app/visit" }, attachTo: document.body });
+  try {
+    await nextTick();
+    expect(view.get("nav").element.scrollTop).toBe(5);
+    await run(navHost, view);
+  } finally {
+    view.unmount();
+    navHost.cleanup();
+  }
+};
+const topOf = (view: ReturnType<typeof mount>) => view.get("nav").element.scrollTop;
+
+it("shows the current item on a new visit to the same URL, after a page the nav does not list (#452)", async () => {
+  await restoredVisit("profile", async (navHost, view) => {
+    navHost.push({}, "unlisted", "/c");
+    await view.setProps({ modelValue: undefined });
+    navHost.push({}, "visit-again", "/b");
+    await view.setProps({ modelValue: "profile" });
+    await nextTick();
+    expect(topOf(view)).toBe(118);
+  });
+});
+
+it("keeps the restored position when the router rewrites the URL of the same entry (#452)", async () => {
+  await restoredVisit(undefined, async (navHost, view) => {
+    history.replaceState(navHost.entries[0].state, "", "/b?ready");
+    await view.setProps({ modelValue: "profile" });
+    await nextTick();
+    expect(topOf(view)).toBe(5);
+  });
+});
+
+it("ends a restored visit when an item is chosen, or when its first current item is set (#452)", async () => {
+  await restoredVisit(undefined, async (_, view) => {
+    await titleOf(view, "Settings").trigger("click");
+    await titleOf(view, "Settings").trigger("click");
+    await view.findAll(".j3-sidebar-nav-item").find(item => item.text() === "Profile")!.trigger("click");
+    await view.setProps({ modelValue: "profile" });
+    await nextTick();
+    expect(topOf(view)).toBe(118);
+  });
+  await restoredVisit(undefined, async (_, view) => {
+    await view.setProps({ modelValue: "profile" });
+    await nextTick();
+    expect(topOf(view)).toBe(5);
+    await view.setProps({ modelValue: "overview" });
+    await view.setProps({ modelValue: "profile" });
+    await nextTick();
+    expect(topOf(view)).toBe(118);
+  });
+});
+
+it("leaves the list alone on Back and Forward without a scrollKey until the current item changes (#452)", async () => {
+  const navHost = stubNavigation("plain-a", {}, "/a");
+  stubLayout({ Overview: 20, Profile: 190 });
+  const view = mount(J3SidebarNav, { props: { groups, modelValue: "overview" }, attachTo: document.body });
+  try {
+    await nextTick();
+    navHost.push({}, "plain-b", "/b");
+    view.get("nav").element.scrollTop = 60;
+    navHost.back();
+    await nextTick();
+    expect(topOf(view)).toBe(60);
+    navHost.forward();
+    await view.setProps({ modelValue: "profile" });
+    await nextTick();
+    expect(topOf(view)).toBe(118);
+  } finally {
+    view.unmount();
+    navHost.cleanup();
+  }
+});

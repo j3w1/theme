@@ -32,6 +32,9 @@ const page = ref(query.get("current") || "p3-6");
 const pick = ref<string | number>("Labels");
 (window as unknown as { sidebarCases: unknown }).sidebarCases = { page, pick };
 
+// A router that resolves at once: it listened for popstate before the nav mounted.
+if (query.has("router")) window.addEventListener("popstate", () => { page.value = new URLSearchParams(location.search).get("current") ?? "p3-6"; });
+
 const target = document.body.appendChild(document.createElement("section"));
 target.id = "sidebar";
 document.getElementById("app")?.setAttribute("hidden", "");
