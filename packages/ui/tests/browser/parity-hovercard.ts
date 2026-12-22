@@ -9,6 +9,7 @@ type Box = { x: number; y: number; width: number; height: number; top: number; l
 type ParityInput = {
   component: string;
   props: Record<string, unknown>;
+  inputs?: Record<string, unknown>;
   at: { x: number; y: number };
   scroller: Box | null;
   width?: number | null;
@@ -57,5 +58,18 @@ void nextTick(() => {
   holder.style.top = `${holder.dataset.y}px`;
   scroller.scrollTop = box.top;
   scroller.scrollLeft = box.left;
-  target.dataset.parityReady = "true";
+  if (input.inputs?.tap !== true) {
+    target.dataset.parityReady = "true";
+    return;
+  }
+  // The tap state: a finger's tap on the placed trigger, then no focus, as the tool leaves v1.38's tapped sheet.
+  const link = holder.querySelector<HTMLElement>(".j3-hovercard-trigger > a")!;
+  link.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerType: "touch" }));
+  link.click();
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    (document.activeElement as HTMLElement | null)?.blur?.();
+    target.dataset.parityReady = "true";
+  }));
 });
+
+export const parityInputs = ["tap"];

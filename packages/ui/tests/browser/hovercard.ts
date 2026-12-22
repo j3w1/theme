@@ -1,8 +1,29 @@
-import { createApp, h, ref } from "vue";
-import UI, { J3Button, J3HoverCard, J3Provider, J3Stack, J3Text } from "../../src/index";
+import { createApp, createSSRApp, h, ref } from "vue";
+import UI, { J3Button, J3Dialog, J3HoverCard, J3Provider, J3Stack, J3Text } from "../../src/index";
 
 const copyCount = ref(0);
 (window as unknown as { hcCopyCount: typeof copyCount }).hcCopyCount = copyCount;
+const dialogOpen = ref(false);
+(window as unknown as { hcDialogOpen: typeof dialogOpen }).hcDialogOpen = dialogOpen;
+
+// An initially open card in a paragraph: server HTML through the browser's own parser, then hydrated.
+const inline = () => h("p", { id: "hc-inline-p" }, [
+  "Uses ",
+  h(J3HoverCard, { id: "hc-inline", label: "Token accent", open: true }, {
+    default: () => h("a", { href: "#tokens" }, "--accent"),
+    card: () => h("p", { id: "hc-inline-text" }, "Accent colour"),
+  }),
+  " here.",
+]);
+(window as unknown as { hcHydrate: () => Promise<string[]> }).hcHydrate = async () => {
+  const { renderToString } = await import("@vue/server-renderer");
+  const host = document.body.appendChild(document.createElement("section"));
+  host.id = "hc-ssr";
+  host.innerHTML = await renderToString(createSSRApp(inline).use(UI));
+  const parsed = [...host.children].map(el => el.id);
+  createSSRApp(inline).use(UI).mount(host);
+  return parsed;
+};
 
 const target = document.body.appendChild(document.createElement("section"));
 target.id = "hovercards";
@@ -47,6 +68,16 @@ createApp(() => [
     h(J3HoverCard, { id: "hc-disabled", label: "Disabled", disabled: true }, {
       default: () => h("button", { id: "trigger-disabled", type: "button" }, "Disabled trigger"),
       card: () => h("p", "Never opens"),
+    }),
+  ]),
+  h(J3Dialog, {
+    id: "hc-dialog", open: dialogOpen.value, title: "Tokens",
+    "onUpdate:open": (value: boolean) => { dialogOpen.value = value; },
+  }, () => [
+    h("button", { id: "hc-dialog-other", type: "button" }, "Other"),
+    h(J3HoverCard, { id: "hc-dialog-card", label: "Token accent" }, {
+      default: () => h("a", { id: "trigger-dialog", href: "#tokens", style: "margin-left: 40px" }, "--accent"),
+      card: () => h("p", "Primary accent token."),
     }),
   ]),
   h("div", { style: "position: fixed; bottom: 8px; left: 20px" }, [

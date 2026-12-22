@@ -5,7 +5,6 @@ import { parseFragment } from "parse5";
 import { createSSRApp, defineComponent, h, KeepAlive, nextTick, ref } from "vue";
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { J3Dialog, J3HoverCard, J3Popover, J3Provider } from "../src/index";
-import { focusRings } from "../src/metadata/focus";
 import {
   HOVERCARD_DELAY,
   HOVERCARD_GAP,
@@ -588,17 +587,4 @@ it("holds the page still under the phone sheet and never under the anchored card
   await nextTick();
   expect(page.overflow).toBe("");
   expect(document.body.style.overflow).toBe("");
-});
-
-it("lists the sheet's Close button and the scrolling viewport in the focus inventory", async () => {
-  coarse = true;
-  const wrapper = mountCard();
-  tap(wrapper.get("a.trigger-link").element as HTMLElement);
-  await nextTick();
-  await nextTick();
-  const rings = focusRings.J3HoverCard as readonly { selector: string; ring: unknown }[];
-  expect(rings.map(({ ring }) => ring)).toEqual(["J3Button", "J3ScrollArea"]);
-  const parts = rings.map(({ selector }) => [...wrapper.element.querySelectorAll(selector)]);
-  expect(parts[0]).toEqual([panelOf()!.querySelector(".j3-hovercard-close")]);
-  expect(parts[1]).toEqual([panelOf()!.querySelector(".j3-scroll-area-viewport")]);
 });

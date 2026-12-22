@@ -1,5 +1,6 @@
 import { expect, test } from "../../../../tests/browser/evidence-fixture.mjs";
 import { verification } from "../../../../tests/browser/verification.mjs";
+import parity from "../parity/j3hovercard.mjs";
 
 const fixture = async page => {
   await page.goto("/tests/browser/harness.html");
@@ -25,6 +26,13 @@ const rect = locator => locator.evaluate(el => {
 const cardOf = (root, id) => root.locator(`#${id} .j3-hovercard`);
 // evaluateAll checks immediately without auto-waiting for a v-if card to mount.
 const isOpen = locator => locator.evaluateAll(els => els.some(el => el.matches(":popover-open")));
+
+// What each v1.38 parity part (tests/parity/j3hovercard.mjs) finds under a root, as scripts/tooling/parity.mjs looks it up.
+const parityParts = root => root.evaluate((el, parts) => Object.fromEntries(Object.entries(parts).map(([name, selector]) => [
+  name,
+  (selector === ":scope" ? [el] : [...el.querySelectorAll(selector)]).map(node =>
+    [...node.classList].find(item => /^j3-hovercard/.test(item)) ?? (node.id || node.textContent)),
+])), parity.parts);
 
 const underlay = page => page.evaluate(() => {
   const row = document.body.appendChild(document.createElement("div"));
@@ -356,4 +364,202 @@ test.describe("touch phone bottom sheet", () => {
 
     await cdp.detach();
   });
+});
+
+test("J3HoverCard desktop: pointer or focus alone keeps it open, and it takes Escape before the dialog that holds it", verification({
+  component: "j3hovercard",
+  category: "keyboard",
+  states: ["open", "closed"],
+  variants: ["desktop", "in-dialog"],
+  note: "Chromium 1440x900: a hovered card with a focused action stays open after the pointer leaves, a focused card under the pointer stays open after focus leaves, each closes once the other input leaves too; in a J3Dialog, Escape with focus on another dialog control closes only the hover-open card and the next Escape closes the dialog.",
+}), async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const root = await fixture(page);
+  const trigger = root.locator("#trigger-accent");
+  const card = cardOf(root, "hc-accent");
+
+  await trigger.hover();
+  await expect.poll(() => isOpen(card)).toBe(true);
+  await card.hover();
+  await card.locator("#hc-copy").focus();
+  await page.mouse.move(2, 2);
+  await page.waitForTimeout(500);
+  expect(await isOpen(card)).toBe(true);
+  await page.evaluate(() => document.activeElement.blur());
+  await expect(card).toHaveCount(0);
+
+  await trigger.focus();
+  await expect.poll(() => isOpen(card)).toBe(true);
+  await card.hover();
+  await page.evaluate(() => document.activeElement.blur());
+  await page.waitForTimeout(500);
+  expect(await isOpen(card)).toBe(true);
+  await page.mouse.move(2, 2);
+  await expect(card).toHaveCount(0);
+
+  await page.evaluate(() => { window.hcDialogOpen.value = true; });
+  const other = page.locator("#hc-dialog-other");
+  await expect(other).toBeVisible();
+  await other.focus();
+  await page.locator("#trigger-dialog").hover();
+  const inner = page.locator("#hc-dialog-card .j3-hovercard");
+  await expect.poll(() => isOpen(inner)).toBe(true);
+  await page.keyboard.press("Escape");
+  await expect(inner).toHaveCount(0);
+  await expect(other).toBeVisible();
+  await expect(other).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(other).toBeHidden();
+});
+
+test("J3HoverCard desktop: a finger tap pins a card that hover or focus opened", verification({
+  component: "j3hovercard",
+  category: "enhancements",
+  states: ["open"],
+  variants: ["desktop", "touch-on-fine-pointer"],
+  note: "Chromium 1440x900 with a fine primary pointer: a touch pointer tap (dispatched pointerdown, then a click) on the trigger of a hover-open and of a focus-open card does not follow the link and keeps the card open after pointer and focus leave. The tap is synthetic; Chromium cannot pair a fine primary pointer with real touch input here.",
+}), async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const root = await fixture(page);
+  const trigger = root.locator("#trigger-accent");
+  const card = cardOf(root, "hc-accent");
+  for (const open of [() => trigger.hover(), () => trigger.focus()]) {
+    await page.mouse.move(2, 2);
+    await open();
+    await expect.poll(() => isOpen(card)).toBe(true);
+    await trigger.evaluate(el => {
+      el.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerType: "touch" }));
+      el.click();
+    });
+    await page.mouse.move(2, 2);
+    await page.evaluate(() => document.activeElement?.blur());
+    await page.waitForTimeout(500);
+    expect(await isOpen(card)).toBe(true);
+    expect(await page.evaluate(() => location.hash)).toBe("");
+    await page.mouse.click(2, 2);
+    await expect(card).toHaveCount(0);
+  }
+});
+
+test("J3HoverCard server HTML for an initially open card stays in its paragraph and hydrates", verification({
+  component: "j3hovercard",
+  category: "rendering",
+  states: ["open"],
+  variants: ["ssr", "inline"],
+  note: "Chromium parses the server HTML of a controlled-open card inside a paragraph, then Vue hydrates it: one top-level paragraph, no console warning or error, and the card opens in the top layer with its slot content, still inside the paragraph.",
+}), async ({ page }) => {
+  const messages = [];
+  const root = await fixture(page);
+  await expect(root).toBeVisible();
+  page.on("console", message => { if (["warning", "error"].includes(message.type())) messages.push(message.text()); });
+  expect(await page.evaluate(() => window.hcHydrate())).toEqual(["hc-inline-p"]);
+  const card = page.locator("#hc-inline-p #hc-inline .j3-hovercard");
+  await expect.poll(() => isOpen(card)).toBe(true);
+  await expect(card.locator("#hc-inline-text")).toBeVisible();
+  expect(messages).toEqual([]);
+});
+
+test.describe("touch phone sheet scrolling and focus", () => {
+  test.use({ viewport: { width: 412, height: 900 }, hasTouch: true, isMobile: true });
+
+  test("J3HoverCard phone sheet holds the page still under a swipe on the scrim, and rings its Close button and viewport", verification({
+    component: "j3hovercard",
+    category: "keyboard",
+    states: ["open", "focus-visible"],
+    variants: ["sheet", "coarse-pointer"],
+    note: "Chromium mobile emulation (412x900, hasTouch, isMobile): the same CDP finger swipe scrolls the page while the sheet is closed and moves neither it nor the sheet when it starts on the scrim; the page scrolls again after Close. Tab draws the 1 px v5 focus ring 2 px outside Close and 3 px inside the scrolling viewport.",
+  }), async ({ page }) => {
+    const root = await fixture(page);
+    const card = cardOf(root, "hc-long");
+    const cdp = await page.context().newCDPSession(page);
+    const swipe = async () => {
+      const before = await page.evaluate(() => scrollY);
+      const points = [{ x: 200, y: 120 }, { x: 200, y: 90 }, { x: 200, y: 60 }, { x: 200, y: 20 }];
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [points[0]] });
+      for (const point of points.slice(1)) {
+        await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [point] });
+        await page.waitForTimeout(20);
+      }
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      await page.waitForTimeout(300);
+      const moved = await page.evaluate(() => scrollY) - before;
+      await page.evaluate(() => scrollTo(0, 0));
+      return moved;
+    };
+    expect(await swipe()).toBeGreaterThan(0);
+    await root.locator("#trigger-long").tap();
+    await expect.poll(() => isOpen(card)).toBe(true);
+    expect((await rect(card)).top).toBeGreaterThan(130);
+    expect(await swipe()).toBe(0);
+    expect(await isOpen(card)).toBe(true);
+
+    const ring = locator => locator.evaluate(el => {
+      const { outlineStyle, outlineWidth, outlineColor, outlineOffset } = getComputedStyle(el);
+      return { outlineStyle, outlineWidth, outlineColor, outlineOffset };
+    });
+    const focus = { outlineStyle: "solid", outlineWidth: "1px", outlineColor: await colour(root, "--color-v5-focus") };
+    const viewport = card.locator(".j3-hovercard-scroll > .j3-scroll-area-viewport");
+    await expect(viewport).toHaveAttribute("tabindex", "0");
+    await page.keyboard.press("Tab");
+    await expect(viewport).toBeFocused();
+    expect(await ring(viewport)).toEqual({ ...focus, outlineOffset: "-3px" });
+    await page.keyboard.press("Shift+Tab");
+    await expect(card.locator("button.j3-hovercard-close")).toBeFocused();
+    expect(await ring(card.locator("button.j3-hovercard-close"))).toEqual({ ...focus, outlineOffset: "2px" });
+
+    await card.locator("button.j3-hovercard-close").tap();
+    await expect(card).toHaveCount(0);
+    expect(await swipe()).toBeGreaterThan(0);
+    await cdp.detach();
+  });
+
+  test("J3HoverCard parity parts find each piece of the phone sheet once, from the wrapper and from the sheet", verification({
+    component: "j3hovercard",
+    category: "structure",
+    states: ["open"],
+    variants: ["sheet", "parity-parts"],
+    note: "Chromium mobile emulation (412x900, hasTouch, isMobile): on a tapped sheet the part selectors of tests/parity/j3hovercard.mjs match exactly one element each, with the wrapper as root (focus state, where the link part is Close) and with the sheet as root (tap state). Kit side only; it takes no v1.38 capture.",
+  }), async ({ page }) => {
+    const root = await fixture(page);
+    await root.locator("#trigger-second").tap();
+    const sheet = cardOf(root, "hc-second");
+    await expect.poll(() => isOpen(sheet)).toBe(true);
+    const content = { title: ["color.canvas"], text: ["#000000 · true black background"], link: ["j3-hovercard-close"] };
+    expect(await parityParts(root.locator("#hc-second"))).toEqual({
+      root: ["j3-hovercard-wrap"], trigger: ["j3-hovercard-trigger"], card: ["j3-hovercard"], ...content,
+    });
+    expect(await parityParts(sheet)).toEqual({
+      root: ["j3-hovercard"], trigger: ["j3-hovercard-scroll"], card: ["j3-hovercard-sheet-head"], ...content,
+    });
+  });
+});
+
+test("J3HoverCard parity parts find each piece of the anchored card once, and nothing when a focused card did not open", verification({
+  component: "j3hovercard",
+  category: "structure",
+  states: ["closed", "open"],
+  variants: ["desktop", "parity-parts"],
+  note: "Chromium 1440x900: the part selectors of tests/parity/j3hovercard.mjs match exactly one element each on a closed and on a focus-open card, and the card, title and text parts match none on a focused trigger whose card stays closed. Kit side only; it takes no v1.38 capture.",
+}), async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const root = await fixture(page);
+  const wrap = root.locator("#hc-second");
+  const trigger = "j3-hovercard-trigger";
+  expect(await parityParts(wrap)).toEqual({
+    root: ["j3-hovercard-wrap"], trigger: [trigger], link: ["trigger-second"], card: [trigger], title: [trigger], text: [trigger],
+  });
+  await root.locator("#trigger-second").focus();
+  await expect.poll(() => isOpen(cardOf(root, "hc-second"))).toBe(true);
+  expect(await parityParts(wrap)).toEqual({
+    root: ["j3-hovercard-wrap"], trigger: [trigger], link: ["trigger-second"], card: ["j3-hovercard"],
+    title: ["color.canvas"], text: ["#000000 · true black background"],
+  });
+  await root.evaluate(el => {
+    const copy = el.querySelector("#hc-second .j3-hovercard-trigger").cloneNode(true);
+    const stuck = el.appendChild(document.createElement("span"));
+    stuck.id = "stuck";
+    stuck.append(copy);
+    copy.querySelector("a").focus();
+  });
+  expect(await parityParts(root.locator("#stuck"))).toMatchObject({ card: [], title: [], text: [] });
 });
