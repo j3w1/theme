@@ -368,3 +368,37 @@ test("J3SidebarNav on a phone: under a coarse pointer the flat rows sit 4 px apa
     await context.close();
   }
 });
+
+test("J3SidebarNav marks the current row, arrows and focus with system colours when colours are forced", verification({
+  component: "j3sidebarnav", category: "appearance",
+  states: ["current", "hover", "focus-visible"], variants: ["flat", "groups"],
+  note: "Chromium forcedColors emulation: the current row is a Highlight fill with HighlightText ink, also under a pointer; disclosure arrows are ButtonText; the ring is Highlight, or HighlightText where it sits inside the fill. No manual screen reader claim.",
+}), async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  const root = await fixture(page);
+  const [fill, ink, arrow] = await root.evaluate(el => ["Highlight", "HighlightText", "ButtonText"].map(name => {
+    const probe = el.appendChild(document.createElement("i"));
+    probe.style.cssText = `forced-color-adjust: none; color: ${name}`;
+    const { color } = getComputedStyle(probe);
+    probe.remove();
+    return color;
+  }));
+  for (const [selector, offset, outline] of [["#state-active", "2px", fill], ["#journey nav[aria-label=Journey]", "-3px", ink]]) {
+    const row = root.locator(`${selector} [aria-current="page"]`);
+    const marked = async () => {
+      await expect(row).toHaveCSS("background-color", fill);
+      await expect(row).toHaveCSS("color", ink);
+    };
+    await marked();
+    await row.hover();
+    await marked();
+    await row.focus();
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Tab");
+    await expect(row).toBeFocused();
+    expect(await ring(row)).toEqual({ visible: true, style: "solid", width: "1px", color: outline, offset });
+  }
+  for (const open of ["true", "false"]) {
+    await expect(root.locator(`#usage .j3-sidebar-nav-title[aria-expanded="${open}"] .j3-sidebar-nav-arrow`)).toHaveCSS("background-color", arrow);
+  }
+});

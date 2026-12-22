@@ -484,19 +484,22 @@ it("keeps the scroll position under a scrollKey only, and never stores open grou
   }
 });
 
-it("reveals the current item when no position is remembered, and keeps a position restored on Back when the model follows", async () => {
-  const navHost = stubNavigation("reveal-a", { page: "a" }, "/a");
+/** A 100 px view over 300 px of rows, each 28 px tall at its given top. */
+function stubLayout(rowTop: Record<string, number>) {
   const proto = HTMLElement.prototype;
-  const isNav = (el: Element) => el.classList.contains("j3-sidebar-nav");
-  const rowTop: Record<string, number> = { Overview: 20, Profile: 190 };
   vi.spyOn(proto, "clientHeight", "get").mockReturnValue(100);
   vi.spyOn(proto, "scrollHeight", "get").mockReturnValue(300);
   vi.spyOn(proto, "getClientRects").mockReturnValue([{}] as unknown as DOMRectList);
   vi.spyOn(proto, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
-    if (isNav(this)) return { top: 0, bottom: 100 } as DOMRect;
+    if (this.classList.contains("j3-sidebar-nav")) return { top: 0, bottom: 100 } as DOMRect;
     const top = (rowTop[this.textContent ?? ""] ?? 0) - (this.closest(".j3-sidebar-nav")?.scrollTop ?? 0);
     return { top, bottom: top + 28 } as DOMRect;
   });
+}
+
+it("reveals the current item when no position is remembered, and keeps a position restored on Back when the model follows", async () => {
+  const navHost = stubNavigation("reveal-a", { page: "a" }, "/a");
+  stubLayout({ Overview: 20, Profile: 190 });
   try {
     const wrapper = mount(J3SidebarNav, { props: { groups, modelValue: "profile", scrollKey: "app/reveal" }, attachTo: document.body });
     const nav = wrapper.get("nav");
@@ -612,4 +615,44 @@ it.each(["location", "currentRoute"])("lets a guarded redirect's own destination
   expect(emitted).toEqual([]);
   expect(wrapper.get('[aria-current="page"]').text()).toBe("Account");
   wrapper.unmount();
+});
+
+it.each(["app/late", undefined])("reveals a new page's current item once its late groups arrive, but not over a restored position, scrollKey=%s", async (scrollKey) => {
+  const navHost = stubNavigation("late-a", { page: "a" }, "/a");
+  stubLayout({ Overview: 20, Profile: 190 });
+  try {
+    const wrapper = mount(J3SidebarNav, { props: { groups: [groups[0]], modelValue: "overview", scrollKey }, attachTo: document.body });
+    const nav = wrapper.get("nav");
+    await nextTick();
+    nav.element.scrollTop = 10;
+    await nav.trigger("scroll");
+    navHost.push({ page: "b" }, "late-b", "/b");
+    await wrapper.setProps({ modelValue: "profile" });
+    await nextTick();
+    expect(nav.element.scrollTop).toBe(10);
+    await wrapper.setProps({ groups });
+    await nextTick();
+    expect(nav.element.scrollTop).toBe(118);
+    if (scrollKey) {
+      nav.element.scrollTop = 0;
+      await nav.trigger("scroll");
+      wrapper.unmount();
+      // A remount restores the reader's position, and late groups or a model cleared while loading leave it alone.
+      const again = mount(J3SidebarNav, { props: { groups: [groups[0]], modelValue: "profile", scrollKey }, attachTo: document.body });
+      await nextTick();
+      await again.setProps({ groups });
+      await nextTick();
+      expect(again.get("nav").element.scrollTop).toBe(0);
+      navHost.back();
+      await again.setProps({ modelValue: undefined });
+      navHost.forward();
+      await again.setProps({ modelValue: undefined });
+      await again.setProps({ modelValue: "profile" });
+      await nextTick();
+      expect(again.get("nav").element.scrollTop).toBe(0);
+      again.unmount();
+    } else wrapper.unmount();
+  } finally {
+    navHost.cleanup();
+  }
 });

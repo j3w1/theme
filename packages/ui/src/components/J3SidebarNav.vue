@@ -116,7 +116,7 @@ const routerCurrentRoute = (): {
 // Only a scrollKey makes the nav remember its scroll position (A8), through the same keys and history memory as
 // J3ScrollArea and J3Panel.
 const revealFresh = () => {
-  if (key() && !memory.restored.value) void nextTick(reveal);
+  if (key() && !memory.restored.value) show();
 };
 const key = useAreaKey(() => props.scrollKey ?? "", () => {
   memory.reread();
@@ -126,12 +126,19 @@ const memory = useScrollMemory(key, root);
 let mounted = false;
 let navToken = 0;
 
+// The current item still has to be shown: its row may only arrive with later groups.
+let unseen = false;
+function show() {
+  unseen = true;
+  void nextTick(reveal);
+}
 /** Brings the current item into view by the smallest scroll, as v1.38 does for a new page or a deep link. */
 function reveal() {
   const view = root.value;
-  if (!view || view.scrollHeight <= view.clientHeight) return;
-  const row = view.querySelector<HTMLElement>('[aria-current="page"]');
-  if (!row?.getClientRects().length) return;
+  const row = view?.querySelector<HTMLElement>('[aria-current="page"]');
+  if (!unseen || !view || !row?.getClientRects().length) return;
+  unseen = false;
+  if (view.scrollHeight <= view.clientHeight) return;
   const a = row.getBoundingClientRect();
   const b = view.getBoundingClientRect();
   view.scrollTop += Math.min(0, a.top - b.top) + Math.max(0, a.bottom - b.bottom);
@@ -147,7 +154,7 @@ onMounted(() => {
   mounted = true;
   window.addEventListener("popstate", onPopstate);
   // A new page or a deep link shows its current item; a remembered position wins (A142).
-  if (!memory.restored.value) void nextTick(reveal);
+  if (!memory.restored.value) show();
 });
 onBeforeUnmount(() => {
   mounted = false;
@@ -157,13 +164,16 @@ watch([current, branchKey], ([nextCurrent], [previous]) => {
   openBranch();
   if (nextCurrent === previous) {
     // The branch alone changed, as when groups arrive late.
-    if (!memory.restored.value) void nextTick(reveal);
+    if (unseen || !memory.restored.value) show();
     return;
   }
+  unseen = false;
+  // A model cleared while the next page loads has nothing to show yet.
+  if (nextCurrent === undefined) return;
   // On Back and Forward the router updates the model after popstate: keep the position restored there.
   const returned = landed === window.location.href && memory.restored.value;
   landed = null;
-  if (!returned) void nextTick(reveal);
+  if (!returned) show();
 });
 
 function toggle(path: string, button: HTMLElement) {

@@ -187,4 +187,21 @@
   }
   .j3-sidebar-nav--groups .j3-sidebar-nav-group--nested .j3-sidebar-nav-caption { padding-inline-start: 40px; }
   .j3-sidebar-nav--groups .j3-sidebar-nav-rows > .j3-sidebar-nav-caption:first-child { margin-block: var(--v5-size-space-4); }
+
+  @media (forced-colors: active) {
+    .j3-sidebar-nav :is(.j3-sidebar-nav-title, .j3-sidebar-nav-item):focus-visible { outline-color: Highlight; }
+    /* Specific enough to outrank the hover and press rules above. */
+    .j3-sidebar-nav .j3-sidebar-nav-item.j3-sidebar-nav-item[aria-current="page"] {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+    }
+    .j3-sidebar-nav .j3-sidebar-nav-item[aria-current="page"] :is(.j3-sidebar-nav-count, [data-j3-cmp="J3Icon"]) { color: inherit; }
+    /* A grouped row's ring sits inside its Highlight fill, so it takes the ink to stay visible. */
+    .j3-sidebar-nav--groups .j3-sidebar-nav-item[aria-current="page"]:focus-visible { outline-color: HighlightText; }
+    .j3-sidebar-nav--groups .j3-sidebar-nav-group > .j3-sidebar-nav-title > .j3-sidebar-nav-arrow {
+      forced-color-adjust: none;
+      background: ButtonText;
+    }
+  }
 }
