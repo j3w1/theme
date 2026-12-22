@@ -430,6 +430,13 @@ body {
   }
 }
 
+/* Without JavaScript the Contents menu cannot open. */
+@media (scripting: none) {
+  .docs-contents-menu {
+    display: none;
+  }
+}
+
 /* Without JavaScript the drawer cannot open, so the sidebar stays on the page above the article. */
 @media (max-width: 840px) and (scripting: none) {
   .docs-shell {

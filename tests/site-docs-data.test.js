@@ -132,6 +132,11 @@ test("reading order, pager neighbors, breadcrumbs, and search items cover every 
     assert.equal(crumbs(id)[0].href, detailed.orderedRoutes.find((r) => r.id === first).fullPath, id);
     assert.equal(crumbs(id).length, 2, id);
   }
+  const trail = (id) => crumbs(id).map(({ label }) => label);
+  assert.deepEqual(trail("checklist"), ["Foundations", "Checklist"]);
+  assert.deepEqual(trail("contrast"), ["Foundations", "Accessibility", "Contrast"]);
+  assert.equal(crumbs("contrast")[1].href, detailed.orderedRoutes.find((r) => r.id === "checklist").fullPath);
+  assert.deepEqual(trail("finance-patterns"), ["Components", "Finance", "Finance patterns"]);
 
   const btnPager = buildPagerNeighbors(btn, detailed, order);
   assert.ok(btnPager.previous?.href.startsWith(detailed.siteBase));

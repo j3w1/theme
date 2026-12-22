@@ -110,6 +110,39 @@ test(
 );
 
 test(
+  "Back returns to the place on the page the reader landed on, however late its data arrives",
+  scope(["default"], "Landing page with only its small first script, whose full script is held back 300 ms."),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    let held = 0;
+    await page.route(/components_j3button_index\.md\.[^/]*(?<!\.lean)\.js$/, async (route) => {
+      held += 1;
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      await route.continue();
+    });
+    await page.goto(`${origin}components/j3button/`, { waitUntil: "networkidle" });
+    held = 0;
+    const outline = page.locator(".docs-outline");
+    await outline.getByRole("link", { name: "API", exact: true }).click();
+    await expect.poll(() => articleTop(page)).toBeGreaterThan(200);
+    await article(page).evaluate((el) => { el.scrollTop = 120; });
+    await page.waitForTimeout(100);
+    await outline.getByRole("link", { name: "States", exact: true }).click();
+    await expect.poll(() => articleTop(page)).toBeGreaterThan(200);
+    const states = await articleTop(page);
+    await page.goBack();
+    await expect(page).toHaveURL(/#api$/);
+    // Long enough for the held script, the late jump to #api and the restore after it.
+    await page.waitForTimeout(700);
+    expect(held, "the full page script was fetched on Back").toBeGreaterThan(0);
+    expect(await articleTop(page)).toBe(120);
+    await page.goForward();
+    await expect(page).toHaveURL(/#states$/);
+    await expect.poll(() => articleTop(page)).toBe(states);
+  },
+);
+
+test(
   "the focus follows a page change and Back to top to the page title",
   scope(["focus"], "Keyboard activation of the pager and Back to top. No screen reader."),
   async ({ page }) => {
@@ -194,6 +227,7 @@ test.describe("without JavaScript", () => {
       await page.setViewportSize({ width: 412, height: 900 });
       await expect(page.locator(".docs-side")).toBeVisible();
       await expect(page.locator(".docs-nav-toggle")).toBeHidden();
+      await expect(page.locator(".docs-contents-menu")).toBeHidden();
     },
   );
 });

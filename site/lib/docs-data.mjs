@@ -297,8 +297,11 @@ export function buildBreadcrumbs(route, detailed) {
   const group = buildSidebarGroups(detailed).find(({ items }) => firstLeaf(items, route.id));
   const first = group && firstLeaf(group.items);
   if (group && group.label !== route.title && byId.has(first?.id)) crumbs.push({ label: group.label, href: byId.get(first.id).fullPath });
-  if (route.subgroup && route.subgroup !== route.title) {
-    crumbs.push({ label: route.subgroup });
+  // A nested branch links to its first page, which leaves the branch out of its own trail.
+  const branch = group?.items.find((item) => item.items && firstLeaf(item.items, route.id));
+  const lead = branch && firstLeaf(branch.items);
+  if (branch && lead.id !== route.id) {
+    crumbs.push({ label: branch.label, href: byId.get(group.label === "Components" ? "components" : lead.id).fullPath });
   }
   crumbs.push({ label: route.title });
   return crumbs;

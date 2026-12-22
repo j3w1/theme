@@ -37,6 +37,7 @@ const active = ref("");
 const marker = ref({ top: 0, height: 0 });
 const positions = new Map<string, number>();
 let shown = "";
+let shownPath = route.path;
 const entryKey = () =>
   (window as { navigation?: { currentEntry?: { key: string } | null } }).navigation?.currentEntry?.key ?? "";
 
@@ -76,9 +77,18 @@ function focusTitle() {
   document.querySelector<HTMLElement>(".docs-app h1")?.focus({ preventScroll: true });
 }
 
-watch([() => route.path, () => route.hash], ([path], [previousPath]) => {
-  browse.value = false;
+// On Back and Forward the browser may jump to a #section at once. That jump is not the reader's place, so nothing
+// is saved until the page settles. VitePress skips entries without a state, and so does this.
+const pause = (event: PopStateEvent) => { if (event.state !== null) shown = ""; };
+
+// VitePress calls this after every navigation, once the page is loaded and on screen. The address changes earlier,
+// so nothing may read or apply a place before then; a load that a newer one overtook is ignored.
+function settle() {
+  if (window.location.pathname !== route.path) return;
+  const samePage = route.path === shownPath;
+  shownPath = route.path;
   shown = entryKey();
+  browse.value = false;
   const saved = positions.get(shown);
   void nextTick(() => {
     const view = article.value?.view;
@@ -89,10 +99,10 @@ watch([() => route.path, () => route.hash], ([path], [previousPath]) => {
       view.scrollTop = 0;
     }
     // VitePress itself moves the focus to a #section.
-    if (path !== previousPath && !route.hash) focusTitle();
+    if (!samePage && !route.hash) focusTitle();
     follow();
   });
-}, { flush: "post" });
+}
 
 function openSection(item: unknown) {
   const id = item && typeof item === "object" && "id" in item ? String(item.id) : "";
@@ -120,10 +130,14 @@ onMounted(() => {
   translateLegacyHash();
   window.addEventListener("hashchange", translateLegacyHash);
   shown = entryKey();
+  router.onAfterRouteChange = settle;
+  window.addEventListener("popstate", pause);
 });
 
 onBeforeUnmount(() => {
+  router.onAfterRouteChange = undefined;
   if (typeof window !== "undefined") {
+    window.removeEventListener("popstate", pause);
     window.removeEventListener("hashchange", translateLegacyHash);
   }
 });
