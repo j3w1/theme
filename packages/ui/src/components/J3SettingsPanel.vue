@@ -302,7 +302,7 @@ const rootAttrs = computed(() => (simple.value
         <div v-else-if="!query && active?.variant === 'list'" class="j3-settings-panel-entries">
           <div class="j3-settings-panel-filter">
             <J3SearchField v-model="listQuery" :label="`Filter ${listName}`" :placeholder="`Filter ${listName}`" />
-            <J3Segmented v-if="kinds.length > 1" v-model="listKind" label="Kind" :items="kinds" />
+            <J3Segmented v-if="kinds.length > 1" :model-value="listKind" label="Kind" :items="kinds" @update:model-value="listKind = String($event)" />
             <J3Button variant="tertiary" :aria-label="ascending ? 'Sort Z to A' : 'Sort A to Z'" @click="ascending = !ascending">
               <template #icon><Glyph :name="ascending ? 'down' : 'up'" :size="18" /></template>
             </J3Button>
