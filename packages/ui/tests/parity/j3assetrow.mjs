@@ -272,6 +272,68 @@ const pixelPins = [
   },
 ];
 
+const tallPixelPins = [
+  {
+    id: "a44-pill-coin-positive-s2-tall",
+    ruling: "Analyst A127 / A44 / A16",
+    cause: "At scale 2 the change pill grows with its label instead of clipping it (A44) and the money figure above it moves up by half of that growth inside the centred value cell; the fixed 32 px coin differs from v1.38's 64 px coin (A16). The row's own values and rects are equal. Measured in hosted run 50952529145.",
+    removalTrigger: "permanent",
+    state: "positive",
+    pixels: {
+      "w1440-dpr1-s2": { v138Size: "367x872", kitSize: "367x872", v138Sha256: "2717184d8c078bd8b6d9be3c70311c01869a299c78b3838842b727a6386a23d6", kitSha256: "911c3a1b4e1c6816746a9f638f7d4d21f89fde5731eef28aca73cf5a598348f0", changed: 5153, maxChannelDelta: 244 },
+      "w1440-dpr1.25-s2": { v138Size: "459x1090", kitSize: "459x1090", v138Sha256: "bc8989194c5cac4407a5b8ebdf663a461cf7792083feebeb6862465add484d4f", kitSha256: "27fa570608c5163a1021668fb4259fc1d41b64b65d8f0c97798c52ce49d19f57", changed: 7983, maxChannelDelta: 244 },
+      "w1440-dpr1.5-s2": { v138Size: "551x1308", kitSize: "551x1308", v138Sha256: "a325194fc70e6e83ed7fe4c4b29e0c075d530d240be92f3d609c5dbef024b85e", kitSha256: "96b44191649e969ee051ff39501309a85d3af6f36f41c8e634c6f7147fc45a71", changed: 11045, maxChannelDelta: 244 },
+      "w1440-dpr2-s2": { v138Size: "734x1744", kitSize: "734x1744", v138Sha256: "3983edcdcafbf81700c129d1a546e6b133987d0535e278968798186752c9060e", kitSha256: "54106396ff87d3fc00caf5f5545a40b26af0abc978794934f9445f1a383cc79e", changed: 19825, maxChannelDelta: 244 },
+      "w1280-dpr1-s2": { v138Size: "367x872", kitSize: "367x872", v138Sha256: "e47323a606b834a0bf2adf8bcb519627b47797076e165549bd90f8cb38f3fdb0", kitSha256: "37bcc44a6f5379e8a5d5bed7edc792fd08dce31a03d4a73a7555a470429fc22b", changed: 5153, maxChannelDelta: 244 },
+      "w1280-dpr1.25-s2": { v138Size: "459x1090", kitSize: "459x1090", v138Sha256: "b008add296f9df0c938736c4f89919d0d18eaf65e02c14a05f74e3aa3d3605f9", kitSha256: "d9c8fea5af4e1699e9f750c4de9a9cfb7c4e455a29abad301433e7bd364432a2", changed: 7985, maxChannelDelta: 244 },
+      "w1280-dpr1.5-s2": { v138Size: "551x1308", kitSize: "551x1308", v138Sha256: "b7ad6e85a1a015ff81d0d5e6c4c8798a2094d2762836e7c16134d94463b81cab", kitSha256: "a8afea64d9f06670791056dc11aaa4c4027cc9825204aa98dc40ac479291c079", changed: 11042, maxChannelDelta: 244 },
+      "w1280-dpr2-s2": { v138Size: "734x1744", kitSize: "734x1744", v138Sha256: "f082baca8ad8ac56ec3fc1c623cc62caf302f3ad2f539eae8f06815fc7e687b5", kitSha256: "54106396ff87d3fc00caf5f5545a40b26af0abc978794934f9445f1a383cc79e", changed: 19824, maxChannelDelta: 244 },
+      "w1024-dpr1-s2": { v138Size: "357x1152", kitSize: "357x1152", v138Sha256: "16a97abf1614df0da61fbff839b9cf4bd1b204b14474866cacc710e204c09266", kitSha256: "e8c9b26a29bca43d149228adb8c45d73f2a425460995c3c95d716593e4bbe8b0", changed: 5153, maxChannelDelta: 244 },
+      "w1024-dpr1.25-s2": { v138Size: "446x1440", kitSize: "446x1440", v138Sha256: "a73b52224a38dce681bb68058403d7a8cf7731ca3e012d10ee27435aff7ef7f2", kitSha256: "b9610852f769f78480272c6a691d8805b58bc67563bce201cb5d0aef015fcec4", changed: 7979, maxChannelDelta: 244 },
+      "w1024-dpr1.5-s2": { v138Size: "536x1728", kitSize: "536x1728", v138Sha256: "c97b1fe2dd8f42cfcddab0a1dff901c0350709562875aa64ab25b80625edff91", kitSha256: "fa36c120c3865f712d6084f5d9e36bad42b35f1cc87dbc8b204d7f3c59ad9caa", changed: 11042, maxChannelDelta: 244 },
+      "w1024-dpr2-s2": { v138Size: "714x2304", kitSize: "714x2304", v138Sha256: "43d9fbf3e2581df66921d18f0844bf3ed17e918480e401d6811b5dca626ba1e6", kitSha256: "952c8cbeac5b358216cb7e6ae45cecff8da0d48fc1b9be8c08544497a3dbe522", changed: 19829, maxChannelDelta: 244 },
+      "w412-dpr1-s2": { v138Size: "366x1152", kitSize: "366x1152", v138Sha256: "951114a1403da0d84db87cee42643352ede9f868200c862769b3c2c392ca6d0e", kitSha256: "f06c1b8b46cd67cb7a837e97c1a210cb32501afcb9cb7b03a904f0607762ce3b", changed: 5153, maxChannelDelta: 244 },
+      "w412-dpr1.25-s2": { v138Size: "458x1440", kitSize: "458x1440", v138Sha256: "ce51031436aa5c1f83d8fe773116d0b2b8fbc788d66f6d677a05236a2bad6219", kitSha256: "4c4fd6194bb11ddf9d4eff07d6d174672e9db26ef6fc38eb2993620b0a44afeb", changed: 7985, maxChannelDelta: 244 },
+      "w412-dpr1.5-s2": { v138Size: "549x1728", kitSize: "549x1728", v138Sha256: "60b02c59718a010213d1a5113e7a37d95e92e0d7867a5f8b405b2f230c536f28", kitSha256: "27101ee34f4a2dee76855b0c2af3eb11ad82c4a0c35ef3b9ead136a5c83546fc", changed: 11325, maxChannelDelta: 244 },
+      "w412-dpr2-s2": { v138Size: "732x2304", kitSize: "732x2304", v138Sha256: "6f1eac563fe3181046d5d95977bb55351fb4d470651dd42224113c79cfb2545c", kitSha256: "fd9cc3a7abc232930fdbeb730868f68e89b28d5b086bf94f124afb70f99e249b", changed: 19832, maxChannelDelta: 244 },
+    },
+  },
+  {
+    id: "a44-pill-coin-negative-selected-s2-tall",
+    ruling: "Analyst A127 / A44 / A16",
+    cause: "At scale 2 the change pill grows with its label instead of clipping it (A44) and the money figure above it moves up by half of that growth inside the centred value cell; the fixed 32 px coin differs from v1.38's 64 px coin (A16). The row's own values and rects are equal. Measured in hosted run 50952529145.",
+    removalTrigger: "permanent",
+    state: "negative-selected",
+    pixels: {
+      "w1440-dpr1-s2": { v138Size: "367x1076", kitSize: "367x1076", v138Sha256: "bc0dabcd2ca61078a7a912afa7ac928b09540a9eb11955df97d603d3a7c90729", kitSha256: "c346eca94590fe75d7484d65027f3feda111263ee9db198800c6ef23753a495d", changed: 5400, maxChannelDelta: 231 },
+      "w1440-dpr1.25-s2": { v138Size: "459x1345", kitSize: "459x1345", v138Sha256: "3cb8a700ea8aa28585a4c48b050710acf6b053a34b72ba8a43fd6e7825557239", kitSha256: "fdf9cf136161c9b28b6b38182b5fd9b8002502906749212e6ea72bcc9d3d6988", changed: 8110, maxChannelDelta: 231 },
+      "w1440-dpr1.5-s2": { v138Size: "551x1614", kitSize: "551x1614", v138Sha256: "ab9cabdbae0481f2872f7586851ebd43a0a13e793a9d9c9bd372c5ad8b3585b9", kitSha256: "192748c751bdffa4fe19e899bcd0fd929a5f8228f847f872ef32aaec32cd62ec", changed: 11477, maxChannelDelta: 231 },
+      "w1440-dpr2-s2": { v138Size: "734x2152", kitSize: "734x2152", v138Sha256: "9f66ec2d794ab7ea081f79b8e42ebf8c5d05cf2f8c3f5e618d767b85f064259b", kitSha256: "c7e9896ea545494e13392910080f996b44eaa0643d222f3a73600f9d0af66e81", changed: 20683, maxChannelDelta: 231 },
+      "w1280-dpr1-s2": { v138Size: "367x1076", kitSize: "367x1076", v138Sha256: "bc0dabcd2ca61078a7a912afa7ac928b09540a9eb11955df97d603d3a7c90729", kitSha256: "ea59b2f2c962f1391b0156698e45b81fa76e6d658126b69743068110917b1077", changed: 5400, maxChannelDelta: 231 },
+      "w1280-dpr1.25-s2": { v138Size: "459x1345", kitSize: "459x1345", v138Sha256: "9e946c5f1eedb28057faf517abd9025a3061b0a2c1386d4c72cc87b8f91b6e7d", kitSha256: "347f86de281c2b7a9a572b67ff77a37533dd64132b0fd0741401f2b33beabf96", changed: 8110, maxChannelDelta: 231 },
+      "w1280-dpr1.5-s2": { v138Size: "551x1614", kitSize: "551x1614", v138Sha256: "90d2fbbe5ae82ae5fd809c3cec423c0661dfd9c13f06470b85a561b5d99d464b", kitSha256: "c87a8f528521e1a5a11e5770552152b889cf32aaee6f1fdc1ec184c2f92f593f", changed: 11476, maxChannelDelta: 231 },
+      "w1280-dpr2-s2": { v138Size: "734x2152", kitSize: "734x2152", v138Sha256: "8576812155c582a476b58c5b10261cf955ea48ca5deb3d041ab15620fd9e8f25", kitSha256: "ee244a24afae7981c11323f636955a1757f48bc49b97f09218dbdb08a4b8211c", changed: 20683, maxChannelDelta: 231 },
+      "w412-dpr1-s2": { v138Size: "366x1076", kitSize: "366x1076", v138Sha256: "ea83aed9419fef216d402f5cb87ea57ec0345473fce89ca9cd58983079e1e929", kitSha256: "53fbcad3da85d0555794b9ef2e44c8e20c94474e27670a2a305115f8f64d926d", changed: 5400, maxChannelDelta: 231 },
+      "w412-dpr1.25-s2": { v138Size: "458x1345", kitSize: "458x1345", v138Sha256: "499829e3712f271ccc3d0798b35bd1a59e5a54b3c63d3ac86d5c4f1ce90e1148", kitSha256: "1dca55ff52cfe9cc704a30d0d19e2c6ee437694016a18aa39939ffe857fde533", changed: 8110, maxChannelDelta: 231 },
+      "w412-dpr1.5-s2": { v138Size: "549x1614", kitSize: "549x1614", v138Sha256: "61f5ede2cc5e564b424ce09dd67a94119d361769d4a0c2fc1ba666e068c3bda5", kitSha256: "9cd7e06373c56765ebf5350a687945df966e39da4cc6c80eb9ca2791b68baa87", changed: 11801, maxChannelDelta: 231 },
+      "w412-dpr2-s2": { v138Size: "732x2152", kitSize: "732x2152", v138Sha256: "fa311ae0c3d1e6ccfbdf7b6bcf0bfa56d8a469b425f9d6a2a16a9ace704156c2", kitSha256: "14b2fe3d2e6d6e42e4ed1ef6daedd3681096d9c369ddd403e1b4e628f28d5d23", changed: 20684, maxChannelDelta: 231 },
+    },
+  },
+  {
+    id: "a125-whole-number-negative-selected-w1024-s2",
+    ruling: "Analyst A125 / A127 / A44 / A16",
+    cause: "At width 1024 and scale 2 v1.38 breaks the amount inside the number (S/41,28 then 0 on the next line); the kit keeps S/41,280.00 on one line, because an integer never splits (A125). v1.38's value cell is one line taller, so the figure and the change pill sit at a different height in the centred cell. The pill also grows with its label (A44) and the fixed 32 px coin differs from v1.38's 64 px coin (A16). The row's own values and rects are equal. Measured in hosted run 50952529145.",
+    removalTrigger: "permanent",
+    state: "negative-selected",
+    pixels: {
+      "w1024-dpr1-s2": { v138Size: "357x1076", kitSize: "357x1076", v138Sha256: "93044dd8488714cd5e6887d418feb9595fe88c04139eb39fe7b557b4c4ceab19", kitSha256: "2f8648c93c86daaaddcc23a171ef60c3ef1dd0ff8139d63d4b1b78cd78000534", changed: 8996, maxChannelDelta: 231 },
+      "w1024-dpr1.25-s2": { v138Size: "446x1345", kitSize: "446x1345", v138Sha256: "93e6e1049aa7be57a50e4669c116ee974df7b669cfb7ecb4fb9c826881221a47", kitSha256: "140255fc7d2a3f17ea635d6275f416cd5549b7a53981e661971dfcf40c2d1d04", changed: 14041, maxChannelDelta: 231 },
+      "w1024-dpr1.5-s2": { v138Size: "536x1614", kitSize: "536x1614", v138Sha256: "1615c6db970a1de9e1c0d674b900c8ee0403c9cc12ce35f3c8589f8d0562af73", kitSha256: "c04174c57cd9e41c2379f2c78865e02f98e92ed54a9c58b1ae4ffe34250ab7b3", changed: 19677, maxChannelDelta: 231 },
+      "w1024-dpr2-s2": { v138Size: "714x2152", kitSize: "714x2152", v138Sha256: "c8de462f8865f5b0edc2eb14aba994bb1a0f8888f385f5dd810a3f312128668a", kitSha256: "b64a9afc2ab2a2bf8a84c0d64c0f8e40e8de325f594bd4c95c25e622743b796a", changed: 34462, maxChannelDelta: 231 },
+    },
+  },
+];
+
 export default {
   id: "j3assetrow",
   route: "/components/j3assetrow/",
@@ -342,5 +404,5 @@ export default {
       props: { loading: true },
     },
   },
-  allow: [...loadingLineHeight, ...pixelPins],
+  allow: [...loadingLineHeight, ...pixelPins, ...tallPixelPins],
 };
