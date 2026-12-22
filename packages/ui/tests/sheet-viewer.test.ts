@@ -26,7 +26,7 @@ const selection = (wrapper: VueWrapper) => (wrapper.emitted("select")!.at(-1) as
 const key = (wrapper: VueWrapper, name: string, init: Record<string, unknown> = {}) => wrapper.trigger("keydown", { key: name, ...init });
 const cell = (wrapper: VueWrapper, r: number, c: number) => wrapper.get(`tr[data-row="${r}"]`).findAll("td")[c];
 const selected = (wrapper: VueWrapper) => wrapper.findAll('td[aria-selected="true"]').map(td => td.text());
-async function press(wrapper: VueWrapper, target: { element: Element }, init: PointerEventInit = {}, end = "pointerup") {
+async function press(target: { element: Element }, init: PointerEventInit = {}, end = "pointerup") {
   const event = (type: string) => new PointerEvent(type, { bubbles: true, cancelable: true, button: 0, pointerId: 1, pointerType: "mouse", ...init });
   target.element.dispatchEvent(event("pointerdown"));
   await nextTick();
@@ -77,30 +77,30 @@ describe("J3SheetViewer", () => {
 
   it("selects by click, Shift, Ctrl or Cmd, heading, row number and corner", async () => {
     const wrapper = viewer();
-    await press(wrapper, cell(wrapper, 0, 2));
+    await press(cell(wrapper, 0, 2));
     expect(document.activeElement).toBe(wrapper.element);
     expect(selection(wrapper)).toEqual({ sheet: "Goods", row: 0, col: 2, ref: "C1", value: 14, ranges: [{ top: 0, bottom: 0, left: 2, right: 2 }] });
-    await press(wrapper, cell(wrapper, 1, 3), { shiftKey: true });
+    await press(cell(wrapper, 1, 3), { shiftKey: true });
     expect(selected(wrapper)).toEqual(["14", "420.00", "10", "615.50"]);
     expect(wrapper.get(".j3-sheet-viewer-summary").text()).toBe("Count 4Sum 1,059.5Average 264.88");
-    await press(wrapper, cell(wrapper, 2, 0), { ctrlKey: true });
+    await press(cell(wrapper, 2, 0), { ctrlKey: true });
     expect(selection(wrapper).ranges).toHaveLength(2);
     expect(selected(wrapper)).toHaveLength(5);
-    await press(wrapper, cell(wrapper, 2, 1), { metaKey: true });
+    await press(cell(wrapper, 2, 1), { metaKey: true });
     expect(selection(wrapper).ranges).toHaveLength(3);
-    await press(wrapper, wrapper.findAll("thead th")[2]);
+    await press(wrapper.findAll("thead th")[2]);
     expect(selected(wrapper)).toEqual(["Mug", "Tray", 'Bracket "L"']);
-    await press(wrapper, wrapper.findAll("tbody th")[1]);
+    await press(wrapper.findAll("tbody th")[1]);
     expect(selected(wrapper)).toEqual(["A-2", "Tray", "10", "615.50", "7.2410"]);
-    await press(wrapper, wrapper.findAll("thead th")[0]);
+    await press(wrapper.findAll("thead th")[0]);
     expect(selected(wrapper)).toHaveLength(15);
-    await press(wrapper, cell(wrapper, 0, 0), { button: 2 });
+    await press(cell(wrapper, 0, 0), { button: 2 });
     expect(selected(wrapper)).toHaveLength(15);
   });
 
   it("puts the selection back when a drag is cancelled", async () => {
     const wrapper = viewer();
-    await press(wrapper, cell(wrapper, 1, 1), {}, "pointercancel");
+    await press(cell(wrapper, 1, 1), {}, "pointercancel");
     expect(wrapper.emitted("select")).toBeUndefined();
     expect(selected(wrapper)).toEqual(["A-1"]);
   });
@@ -210,7 +210,7 @@ describe("J3SheetViewer", () => {
     // Vue ignores an event dated the same millisecond as its listener, and this clock stands still.
     vi.advanceTimersByTime(1);
     const touch = { pointerType: "touch" };
-    await press(wrapper, cell(wrapper, 1, 1), touch, "");
+    await press(cell(wrapper, 1, 1), touch, "");
     vi.advanceTimersByTime(420);
     await nextTick();
     expect(wrapper.findAll("[data-edge]")).toHaveLength(2);
@@ -218,7 +218,7 @@ describe("J3SheetViewer", () => {
     cell(wrapper, 1, 1).element.dispatchEvent(menu);
     expect(menu.defaultPrevented).toBe(true);
     cell(wrapper, 1, 1).element.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, pointerId: 1 }));
-    await press(wrapper, cell(wrapper, 0, 0), touch, "");
+    await press(cell(wrapper, 0, 0), touch, "");
     expect(wrapper.find("[data-edge]").exists()).toBe(false);
     wrapper.get("table").element.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, pointerId: 1, clientY: 20 }));
     vi.advanceTimersByTime(420);

@@ -281,7 +281,9 @@ export function useSheet({ grid, sheet, root, view, show, select }: SheetOptions
     const box = view.value;
     if (event.button !== 0 || !pressed || !line || !box || !grid.value?.rows.length || line.hasAttribute("aria-hidden")) return;
     event.preventDefault();
-    root.value?.focus({ preventScroll: true });
+    // Without focusVisible, Chromium shows the keyboard ring for focus moved by script, even on a mouse press.
+    const quiet: FocusOptions & { focusVisible: boolean } = { preventScroll: true, focusVisible: false };
+    root.value?.focus(quiet);
     leaving = false;
     const r = line.dataset.row === undefined ? -1 : Number(line.dataset.row);
     const c = pressed.cellIndex - 1;

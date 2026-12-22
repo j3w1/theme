@@ -1,5 +1,6 @@
 import { createApp, defineComponent, h, ref } from "vue";
 import UI, { J3Provider, J3SheetViewer, type J3Sheet, type J3SheetSelection } from "../../src/index";
+// @ts-expect-error The parity descriptions are plain JavaScript without types.
 import parity from "../parity/j3sheetviewer.mjs";
 
 // The inventory workbook, a 10,000-row sheet and the loading, error and empty states.

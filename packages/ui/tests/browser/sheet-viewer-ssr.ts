@@ -1,6 +1,7 @@
 import { createSSRApp, h } from "vue";
 import { renderToString } from "@vue/server-renderer";
 import UI, { J3Provider, J3SheetViewer, type J3Sheet } from "../../src/index";
+// @ts-expect-error The parity descriptions are plain JavaScript without types.
 import parity from "../parity/j3sheetviewer.mjs";
 
 const state = window as unknown as { ssrHtml: string; ssrHydrated: boolean; hydrate: () => void };

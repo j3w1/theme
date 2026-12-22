@@ -23,7 +23,7 @@ const sheet = async (page, id = "sheet-main") => {
   await root.scrollIntoViewIfNeeded();
   return {
     root,
-    view: root.locator(".j3-scroll-area-viewport"),
+    view: root.locator(".j3-sheet-viewer-scroll > .j3-scroll-area-viewport"),
     cell: (r, c) => root.locator(`tr[data-row="${r}"] td`).nth(c),
     head: c => root.locator("thead th").nth(c),
     ref: root.locator(".j3-chip"),
@@ -64,7 +64,7 @@ test("J3SheetViewer draws the v5 frame, frozen cells, hover, selection and focus
 
   const full = root.locator(".j3-sheet-viewer-full");
   await full.hover();
-  await expect(full).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(full).toHaveCSS("background-color", V5.strip);
   await full.click();
   await page.mouse.move(0, 0);
   await expect(full).toHaveCSS("background-color", V5.select);
@@ -73,8 +73,10 @@ test("J3SheetViewer draws the v5 frame, frozen cells, hover, selection and focus
   await page.locator("#before").focus();
   await page.keyboard.press("Tab");
   await expect(root).toBeFocused();
-  await expect(root).toHaveCSS("outline", `${V5.active} solid 1px`);
+  await expect(root).toHaveCSS("outline", `1px solid ${V5.active}`);
   await expect(root).toHaveCSS("outline-offset", "2px");
+  // A press on the unfocused viewer focuses it without a ring.
+  await page.evaluate(() => document.activeElement?.blur());
   await cell(1, 0).click();
   await expect(root).toBeFocused();
   await expect(root).toHaveCSS("outline-style", "none");
