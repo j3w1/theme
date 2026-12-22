@@ -254,6 +254,17 @@ export function verifyGate(needs, event, ref) {
   }
 }
 
+/** A173: a v* tag needs every site size budget to be a gate ("error"), not report-only ("warn"). */
+export function verifySizeBudgets(ref, lighthouse) {
+  if (!ref?.startsWith("refs/tags/v")) return;
+  const assertions = lighthouse?.ci?.assert?.assertions ?? {};
+  const open = ["document", "stylesheet", "script", "total"]
+    .filter((kind) => assertions[`resource-summary:${kind}:size`]?.[0] !== "error");
+  if (open.length) {
+    throw new Error(`Site size budgets are still report-only (${open.join(", ")}): set the release limits and make them "error" in lighthouserc.json (A173)`);
+  }
+}
+
 const git = (...args) => queryGit(args, { cwd: root });
 
 export function changedPaths(base, head, event = "pull_request", cwd = root) {
@@ -286,6 +297,7 @@ export function summary(p) {
 function main(argv) {
   if (argv.includes("--gate")) {
     verifyGate(JSON.parse(process.env.NEEDS), process.env.GITHUB_EVENT_NAME, process.env.GITHUB_REF);
+    verifySizeBudgets(process.env.GITHUB_REF, JSON.parse(readFileSync(path.join(root, "lighthouserc.json"), "utf8")));
     console.log("All selected proofs passed.");
     return;
   }

@@ -43,12 +43,19 @@ to proceed if `theme.json`, the packed `package.json`, `release.json`, and the
 
 ## Pre-tag release gates (A61)
 
-Before tagging `v5.0.0`, the release operator verifies all three A61 gates, and
+Before tagging `v5.0.0`, the release operator verifies all three A61 gates and the A173 size budgets, and
 the tag-only `release` workflow repeats the allowances check before publication:
 
 - **Enforced in CI (`release` job before `npm publish`):**
   `pnpm run ui:parity:allowances --no-write` passes with zero temporary parity
   allowances referencing an open trigger issue.
+- **Enforced in CI (`release-gate` on every `v*` tag, A173):** the site's
+  stylesheet, script and total size budgets are gates again. They are
+  report-only until the release candidate: set each limit to the measured size
+  plus 10%, rounded up to the next KiB, in `SPEED_BUDGETS` (`site/lib/seo.mjs`)
+  and `lighthouserc.json`, change `warn` back to `error`, and empty
+  `reportOnlySizes`. `node scripts/site-speed.mjs --budgets` prints each size
+  and its change from `site/speed-sizes.json`; `--record` updates that file.
 - **Pre-tag operator requirement:** the owner (`j3w1`) has signed
   `exports/parity/permanent-differences.md`.
 - **Pre-tag operator requirement:** the release-candidate site quality job

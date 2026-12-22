@@ -835,6 +835,23 @@ test("lighthouserc.json is valid JSON with base-aware server, sampled canonical 
   assert.ok(obs.maxTransferBytes.total > 0 && obs.maxTransferBytes.total < SPEED_BUDGETS.lighthouse.transferBytes.total);
 });
 
+test("only stylesheet, script and total sizes are report-only, in both budget files (A173)", async () => {
+  const { SPEED_BUDGETS } = await import("../site/lib/seo.mjs");
+  const { reportSizes } = await import("../scripts/site-speed.mjs");
+  const { assertions } = (await readJson("lighthouserc.json")).ci.assert;
+  const reportOnly = SPEED_BUDGETS.reportOnlySizes.map((kind) => `resource-summary:${kind}:size`);
+  for (const [key, [level]] of Object.entries(assertions)) {
+    assert.equal(level, reportOnly.includes(key) ? "warn" : "error", key);
+  }
+  assert.ok(SPEED_BUDGETS.reportOnlySizes.every((kind) => ["stylesheet", "script", "total"].includes(kind)));
+
+  const rows = [{ css: 10 }, { css: 14 }];
+  assert.deepEqual(reportSizes(rows, [["css", 12, (r) => r.css]], { css: 9 }), [
+    { metric: "css", bytes: 14, budget: 12, overBudget: true, previous: 9, change: 5 },
+  ]);
+  assert.equal(reportSizes(rows, [["css", 12, (r) => r.css]])[0].change, null, "no recorded run has no change");
+});
+
 async function allocateFreePort() {
   return new Promise((resolve, reject) => {
     const srv = net.createServer();
@@ -956,6 +973,9 @@ test("scripts/site-speed.mjs --budgets --json verifies built dist budgets determ
   assert.doesNotMatch(first.stdout, /\b[0-9a-f]{40}\b/i, "must not embed commit hashes");
 
   const parsed = JSON.parse(first.stdout);
+  for (const size of parsed.sizes) {
+    t.diagnostic(`${size.metric}: ${size.bytes}B, change ${size.change ?? "unknown"}B, limit ${size.budget}B`);
+  }
   assert.equal(parsed.ok, true, `budget violations: ${JSON.stringify(parsed.violations)}`);
   assert.deepEqual(parsed.sampledRoutes, EXPECTED_SAMPLED_ROUTES);
   assert.deepEqual(parsed.fieldINP, { status: "not_measured", value: null });
