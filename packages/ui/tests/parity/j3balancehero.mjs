@@ -17,6 +17,8 @@ export default {
   },
   parts: {
     root: ":scope",
+    // A221: the header title, whose v1.38 docs padding (A23.1) moves or lengthens the header.
+    title: ":scope > header h2",
   },
   states: {
     live: {
