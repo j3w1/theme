@@ -225,7 +225,7 @@ export interface J3AssetRowProps {
   changePct?: number;
   /** Recent series points rendered as a 68 x 22 px mini sparkline (hidden on narrow containers <= 550 px and coarse pointers). */
   sparkline?: readonly number[];
-  /** Optional 1-2 character initials shown inside a fixed 32 px circular badge instead of J3CurrencyCoin. */
+  /** Optional 1-2 character initials shown inside a circular badge (32 px at the default text size, growing with text) instead of J3CurrencyCoin. */
   initials?: string;
   /** Renders the row as an interactive button (default true); false renders a static div row. */
   interactive?: boolean;

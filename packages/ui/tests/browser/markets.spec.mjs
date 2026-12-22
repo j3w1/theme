@@ -283,18 +283,18 @@ test(
 );
 
 test(
-  "J3AssetRow matches v1.38 cascade, fixed-pixel badges, and forced-colors legibility",
+  "J3AssetRow matches v1.38 cascade, badge sizes under text scaling, and forced-colors legibility",
   verification({
     component: "j3assetrow",
     category: "appearance",
     states: ["live", "selected", "loading", "forced-colors"],
     variants: ["initials"],
-    note: "Chromium computed style, interaction, forced-colors, and fixed-pixel 32 px badge checks for J3AssetRow. Pixel parity runs via hosted parity workflow.",
+    note: "Chromium computed style, interaction, forced-colors, and badge size checks for J3AssetRow: the coin stays 32 px and the initials badge follows text scaling. Pixel parity runs via hosted parity workflow.",
   }),
   async ({ page }) => {
     const root = await fixture(page);
 
-    // J3AssetRow: fixed-pixel 32 px coin and initials badges at 200 % text scaling
+    // J3AssetRow at 200 % text scaling: the coin sprite stays 32 px; the initials badge grows with its text to 64 px
     const arPositive = root.locator("#ar-positive");
     const arSelected = root.locator("#ar-selected");
     const arInitials = root.locator("#ar-initials");
@@ -318,8 +318,8 @@ test(
     const arInitBox = await arInitials.locator(".j3-asset-initials").boundingBox();
     expect(Math.round(arCoinBox.width)).toBe(32);
     expect(Math.round(arCoinBox.height)).toBe(32);
-    expect(Math.round(arInitBox.width)).toBe(32);
-    expect(Math.round(arInitBox.height)).toBe(32);
+    expect(Math.round(arInitBox.width)).toBe(64);
+    expect(Math.round(arInitBox.height)).toBe(64);
     await expect(arInitials.locator(".j3-asset-initials")).toHaveCSS("font-size", "22px");
     await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
 

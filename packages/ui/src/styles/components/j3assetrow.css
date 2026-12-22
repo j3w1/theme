@@ -1,11 +1,11 @@
-/* J3AssetRow (C3 row 44, Finance > Markets): circular currency coin or fixed-pixel 32 px initials badge,
-   account name and code, optional mini sparkline (hidden under 550 px containers and coarse pointers), and
-   right-aligned J3Money over change pill. Values follow v1.38 final cascade (A15) with D-061 rem * 0.8125
-   typography, fixed-pixel asset badges (A16), and approved v5 roles only. */
+/* J3AssetRow (C3 row 44, Finance > Markets): fixed-pixel 32 px currency coin (A16) or an initials badge that grows
+   with text, account name and code, optional mini sparkline (hidden under 550 px containers and coarse pointers),
+   and right-aligned J3Money over change pill. Values follow v1.38 final cascade (A15) with D-061 rem * 0.8125
+   typography; the badge column and initials badge keep v1.38's 2.462rem unit (A167). Approved v5 roles only. */
 @layer j3.components {
   .j3-asset-row {
     display: grid;
-    grid-template-columns: 32px minmax(0, 1fr) auto auto;
+    grid-template-columns: calc(2.462rem * 0.8125) minmax(0, 1fr) auto auto;
     align-items: center;
     gap: var(--v5-size-space-12);
     box-sizing: border-box;
@@ -78,10 +78,9 @@
   }
 
   .j3-asset-row > .j3-asset-initials {
-    width: 32px;
-    height: 32px;
+    width: calc(2.462rem * 0.8125);
+    height: calc(2.462rem * 0.8125);
     font-size: var(--v5-type-font-caption);
-    line-height: 1;
   }
 
   .j3-asset-row > .j3-asset-info {
@@ -143,7 +142,7 @@
 
   @container (max-width: 550px) {
     .j3-asset-row {
-      grid-template-columns: 32px minmax(0, 1fr) auto;
+      grid-template-columns: calc(2.462rem * 0.8125) minmax(0, 1fr) auto;
       gap: var(--v5-size-space-12);
     }
     .j3-asset-row > .j3-asset-spark {
@@ -153,7 +152,7 @@
 
   @media (pointer: coarse) {
     .j3-asset-row {
-      grid-template-columns: 32px minmax(0, 1fr) auto;
+      grid-template-columns: calc(2.462rem * 0.8125) minmax(0, 1fr) auto;
       min-width: 0;
       max-width: 100%;
     }
