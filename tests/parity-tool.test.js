@@ -3641,6 +3641,24 @@ test("A32.4 geometry copied into a capture is not a reference overflow result", 
   assert.equal(judge([capture("rest", []), c], [], ["rest"]).pass, false);
 });
 
+test("A132: only j3graph and j3documentgallery launch with --disable-skia-runtime-opts, for both v1.38 and kit (#512)", () => {
+  const flag = "--disable-skia-runtime-opts";
+  const flagged = ["j3documentgallery", "j3graph"];
+  for (const id of flagged) assert.deepEqual(parityLib.parityBrowserArgs(id), [flag], id);
+  const others = readdirSync(path.join(parityLib.repoRoot, "packages/ui/tests/parity"))
+    .filter(name => name.endsWith(".mjs")).map(name => name.slice(0, -4)).filter(id => !flagged.includes(id));
+  for (const id of ["j3prose", "j3splitbutton", "j3nodechip"]) assert.ok(others.includes(id), id);
+  for (const id of others) assert.deepEqual(parityLib.parityBrowserArgs(id), [], id);
+  const src = readFileSync(path.join(parityLib.repoRoot, "scripts/tooling/parity.mjs"), "utf8");
+  assert.match(src, /const browserArgs = parityBrowserArgs\(component\.id\);/, "parity.mjs must choose the arguments by component");
+  assert.match(
+    src,
+    /chromium\.launch\(\{\s*headless:\s*true,\s*args:\s*browserArgs\s*\}\)/,
+    "parity.mjs must pass the chosen arguments to chromium.launch()",
+  );
+  assert.match(src, /browser: browser\.version\(\), browserArgs,/, "parity.mjs must record browserArgs in environment");
+});
+
 test("A152 records each Markdown fence, line and title rule before and after the fence modifier", async () => {
   const { proseLayout } = await import("../scripts/tooling/parity.mjs");
   let corrected = true;
