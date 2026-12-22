@@ -71,15 +71,23 @@
     overflow-x: auto;
     overflow-y: hidden;
   }
-  /* The scroll box clips the last digit's edge. Where a unit code or note follows, 1 px of the gap keeps it visible without
-     moving anything (issue 549); with nothing after it, that pixel would overflow the parent. */
+  /* The scroll box clips the last digit's edge. Where a unit code or note follows, an elastic 1 px of the gap keeps it visible
+     without moving anything; it gives way when the column is only as wide as the digits (issue 549). With nothing after the
+     amount, that pixel would overflow the parent. */
   .j3-money > .j3-money-val:not(:last-child, .j3-money-val--masked) {
-    box-sizing: border-box;
+    display: inline-flex;
     margin-inline-end: -1px;
-    padding-inline-end: 1px;
+  }
+  .j3-money > .j3-money-val:not(:last-child, .j3-money-val--masked)::after {
+    flex: 0 1 1px;
+    align-self: flex-start;
+    width: 1px;
+    min-width: 0;
+    content: "";
   }
   .j3-money > .j3-money-val > .j3-money-num {
     grid-area: 1 / 1;
+    flex: none;
     display: inline-flex;
     align-items: baseline;
     flex-wrap: nowrap;

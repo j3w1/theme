@@ -105,6 +105,26 @@ test("J3Money sizes, unit code chip, masked width preservation, hero meta, and 6
     return over;
   })));
   expect(flush).toEqual([0, 0, 0, 0, 0, 0, 0, 0]);
+  // The room is elastic: in a column that shrinks to the digits, or is a fraction wider, it gives way and nothing scrolls.
+  const tight = await root.evaluate(el => ["#m-list-code", "#m-tint"].flatMap(id => {
+    const digits = el.querySelector(`${id} .j3-money-num`).getBoundingClientRect().width;
+    return ["min-content", "table", `${digits}px`, `${digits + 0.5}px`].flatMap(width => ["ltr", "rtl"].map(dir => {
+      const wrap = document.createElement("div");
+      wrap.dir = dir;
+      wrap.innerHTML = width === "table" ? '<table style="border-collapse: collapse"><tr><td style="width: 1px; padding: 0"></td></tr></table>'
+        : `<div style="width: ${width}"></div>`;
+      const cell = wrap.querySelector("td") ?? wrap.firstChild;
+      const copy = cell.appendChild(el.querySelector(id).cloneNode(true));
+      copy.style.paddingInline = "0";
+      el.append(wrap);
+      const val = copy.querySelector(".j3-money-val");
+      const over = [val.scrollWidth - val.clientWidth, cell.scrollWidth - cell.clientWidth];
+      wrap.remove();
+      return `${id} ${width === "table" ? "table" : width === "min-content" ? width : "fixed"} ${dir} ${over}`;
+    }));
+  }));
+  expect(tight.filter(line => !line.endsWith(" 0,0"))).toEqual([]);
+  expect(tight).toHaveLength(16);
   // The root clips nothing, so the focus ring of an amount that scrolls keeps all four sides.
   await expect(root.locator("#m-list-code")).toHaveCSS("overflow", "visible");
 
