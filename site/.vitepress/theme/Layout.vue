@@ -141,7 +141,9 @@ watch(
           <img class="docs-brand-mark" :src="withBase('/favicon.svg')" alt="" width="16" height="16" />
           {{ site.title }}
         </a>
-        <J3DocsSearch class="docs-search" :items="theme.searchItems" @select="openResult" />
+        <div class="docs-search">
+          <J3DocsSearch :items="theme.searchItems" @select="openResult" />
+        </div>
       </template>
       <J3Tabs
         class="docs-tabs"

@@ -136,7 +136,7 @@ body {
 }
 
 .docs-main {
-  font-size: var(--v5-type-font-ui);
+  font-size: calc(0.923077rem * 0.8125);
   line-height: 1.5;
   max-width: 760px;
   margin: 0 auto;
