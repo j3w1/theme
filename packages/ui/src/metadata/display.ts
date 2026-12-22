@@ -179,7 +179,7 @@ export const statusMetadata = {
 type Tone = Exclude<J3StatusTone, "violet" | "bright">;
 
 /** Each state's glyph character, default word and tone (v1.38 parts.js glyphs). */
-export const STATUS_STATES = Object.freeze({
+export const STATUS_STATES = /* @__PURE__ */ Object.freeze({
   online: ["●", "Online", "ok"],
   away: ["◐", "Away", "warn"],
   busy: ["⊖", "Busy", "danger"],
@@ -203,7 +203,7 @@ type KnownState = keyof typeof STATUS_STATES;
 export type J3StatusGlyph = "ok" | "danger" | "warn" | "review" | "info" | "working" | "neutral" | "queued" | "unknown" | "absent";
 
 /** The status glyphs, 10 by 10, filled with the text colour (kit v3.2.5 sprite, sg-*). */
-export const STATUS_GLYPHS: Readonly<Record<J3StatusGlyph, { d: string; evenodd?: true }>> = Object.freeze({
+export const STATUS_GLYPHS: Readonly<Record<J3StatusGlyph, { d: string; evenodd?: true }>> = /* @__PURE__ */ Object.freeze({
   ok: { d: "M-0.19 5.78L3.88 10L10.19 1.34L8.36 0L3.64 6.48L1.44 4.21Z" },
   danger: { d: "M0 1.57L8.43 10L10 8.43L1.57 0ZM8.43 0L0 8.43L1.57 10L10 1.57Z" },
   warn: { d: "M3.9 0L6.1 0L6.1 6.3L3.9 6.3ZM3.9 7.8L6.1 7.8L6.1 10L3.9 10Z" },

@@ -114,5 +114,5 @@ Import from `@j3w1/ui`.
 ## Related
 
 - [J3FxConverter](https://j3w1.github.io/theme/components/j3fxconverter/)
-- J3AssetRow
+- [J3AssetRow](https://j3w1.github.io/theme/components/j3assetrow/)
 - J3Watchlist

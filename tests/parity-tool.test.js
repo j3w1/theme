@@ -1154,6 +1154,33 @@ test("A48: fractional-DPR raster-only status enforces DPR, values/rects equality
   }
 });
 
+test("viewportHeight gives only the named state, scale and pointer captures a taller viewport on both sides (#256)", () => {
+  const { viewportOf } = parityLib;
+  const tall = { viewportHeight: { 2: 1400 } };
+  for (const p of profiles({ widths: [1440, 1280, 1024, 412], dprs: DPRS, scales: parityLib.TEXT_SCALES, touch: true })) {
+    const usual = { width: p.width, height: p.touch ? 915 : 900 };
+    assert.deepEqual(viewportOf(p, {}), usual, profileName(p));
+    assert.deepEqual(viewportOf(p, tall), !p.touch && p.scale === 2 ? { width: p.width, height: 1400 } : usual, profileName(p));
+  }
+  // One context() helper builds the viewport for v1.38 and the kit from the same profile and state.
+  const source = readFileSync(tool, "utf8");
+  assert.equal(source.match(/await context\(browser, profile, origin, state\)/g)?.length, 2);
+  assert.equal(source.match(/viewport: viewportOf\(profile, state\)/g)?.length, 1);
+
+  const ok = field();
+  ok.states.help.viewportHeight = { 1.15: 1000, 2: 1400 };
+  validateComponent(ok, "j3field");
+  for (const [bad, message] of [
+    [1400, /must be a non-empty/], [{}, /must be a non-empty/], [{ 3: 1400 }, /scale 3 must be one of/],
+    [{ 2: 900 }, /whole number above 900/], [{ 2: 1000.5 }, /whole number above 900/], [{ 2: "1400" }, /whole number above 900/],
+    [{ 2: 4001 }, /at most 4000/],
+  ]) {
+    const spec = field();
+    spec.states.help.viewportHeight = bad;
+    assert.throws(() => validateComponent(spec, "j3field"), message, JSON.stringify(bad));
+  }
+});
+
 // Issue #356: A55.1 scrollLayer flag and #267 a5.1/a5.2/a5.3 baseline tightening (A59(1) split to its own PR).
 test("A55.1: scrollLayer: true drops the 2,000 px cap while keeping the 1 % cap and all other A48 conditions (#356)", () => {
   const mk = ({ dpr = 1.5, changed = 3112, v138Size = "800x500", kitSize = "800x500", scrollLayer, maxChannelDelta = 180 } = {}) => ({
@@ -3662,4 +3689,45 @@ test("A32.4 geometry copied into a capture is not a reference overflow result", 
     notComparable: { reason: parityLib.NOT_COMPARABLE_OVERFLOW, side: "v138",
       clip: { x: 0, y: 0, width: 412, height: 960 }, viewport: { width: 412, height: 900 } } };
   assert.equal(judge([capture("rest", []), c], [], ["rest"]).pass, false);
+});
+
+test("A132: only j3graph and j3documentgallery launch with --disable-skia-runtime-opts, for both v1.38 and kit (#512)", () => {
+  const flag = "--disable-skia-runtime-opts";
+  const flagged = ["j3documentgallery", "j3graph"];
+  for (const id of flagged) assert.deepEqual(parityLib.parityBrowserArgs(id), [flag], id);
+  const others = readdirSync(path.join(parityLib.repoRoot, "packages/ui/tests/parity"))
+    .filter(name => name.endsWith(".mjs")).map(name => name.slice(0, -4)).filter(id => !flagged.includes(id));
+  for (const id of ["j3prose", "j3splitbutton", "j3nodechip"]) assert.ok(others.includes(id), id);
+  for (const id of others) assert.deepEqual(parityLib.parityBrowserArgs(id), [], id);
+  const src = readFileSync(path.join(parityLib.repoRoot, "scripts/tooling/parity.mjs"), "utf8");
+  assert.match(src, /const browserArgs = parityBrowserArgs\(component\.id\);/, "parity.mjs must choose the arguments by component");
+  assert.match(
+    src,
+    /chromium\.launch\(\{\s*headless:\s*true,\s*args:\s*browserArgs\s*\}\)/,
+    "parity.mjs must pass the chosen arguments to chromium.launch()",
+  );
+  assert.match(src, /browser: browser\.version\(\), browserArgs,/, "parity.mjs must record browserArgs in environment");
+});
+
+test("A152 records each Markdown fence, line and title rule before and after the fence modifier", async () => {
+  const { proseLayout } = await import("../scripts/tooling/parity.mjs");
+  let corrected = true;
+  const box = (y, height) => ({ getBoundingClientRect: () => ({ x: 15, y, width: 200, height }) });
+  const fence = {
+    ...box(40, 86),
+    classList: {
+      contains: name => name === "j3-prose-code--fence" && corrected,
+      remove: () => { corrected = false; },
+      add: () => { corrected = true; },
+    },
+    querySelectorAll: selector => selector === ".j3-code-line" ? [box(70, 20), box(90, 20)] : [box(41, corrected ? 28 : 29)],
+  };
+  const root = { ...box(30, 150), querySelectorAll: selector => selector === ".j3-prose-code" ? [fence] : [box(30, 10)] };
+  const { before, after } = proseLayout(root, "kit");
+  assert.equal(corrected, true);
+  assert.deepEqual(after.fences[0].lines.map(line => line.y), [40, 60]);
+  assert.equal(after.fences[0].box.y, 10);
+  assert.equal(after.rules[0].y, 0);
+  assert.equal(before.fences[0].bars[0].height, 29);
+  assert.equal(after.fences[0].bars[0].height, 28);
 });
