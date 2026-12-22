@@ -77,8 +77,6 @@ function byId(from: Element, id: string): Element | null {
 interface Naming {
   /** The link's own cue, which is not part of the author's name. */
   skip?: Element;
-  /** Collects every label the name depends on. */
-  sources?: Map<string, LabelSource>;
   /** Inside a referenced label, which does not follow references of its own. */
   referenced?: boolean;
   /** Inside content its own markup makes invisible, which a part of it can undo. */
@@ -98,12 +96,7 @@ function labelName(el: Element | null, skip?: Element): string {
 function ownName(el: Element, how: Naming): string {
   if (el === how.skip) return "";
   const own = (name: string) => how.invisible ? "" : el.getAttribute(name)?.trim();
-  const refs = how.referenced || how.invisible ? "" : idsOf(el).map(id => {
-    const source = byId(el, id);
-    const name = labelName(source, how.skip);
-    how.sources?.set(id, { el: source, name, skip: how.skip });
-    return name;
-  }).join(" ").trim();
+  const refs = how.referenced || how.invisible ? "" : idsOf(el).map(id => labelName(byId(el, id), how.skip)).join(" ").trim();
   // An empty alternative marks a decorative image, whatever its title says.
   if (!refs && !own("aria-label") && own("alt") === "" && el.hasAttribute("alt")) return "";
   return refs || own("aria-label") || own("alt") || contentName(el, how) || own("title") || "";
@@ -115,6 +108,21 @@ function contentName(el: Element, how: Naming): string {
     const visibility = (child as HTMLElement).style?.visibility;
     return ownName(child, visibility ? { ...how, invisible: visibility !== "visible" } : how);
   }).join("").trim();
+}
+
+// The new-tab cue must never become a whole name, so it only joins content every browser names from: plain text,
+// ordinary inline elements and images with an alternative (A187). Anything else is left as the author wrote it.
+const NAMING = "span, b, strong, em, i, u, s, small, mark, code, kbd, samp, var, sub, sup, abbr, cite, q, dfn, time, ins, del, bdi, bdo, picture";
+const OWN_NAMING = "[role], [inert], [aria-label], [aria-labelledby], [contenteditable]";
+const VISIBLE = /[\p{L}\p{N}\p{P}\p{S}]/u;
+function surelyNames(el: Element, skip?: Element, invisible = false): boolean {
+  return Array.from(el.childNodes).some(child => {
+    if (child.nodeType === Node.TEXT_NODE) return !invisible && VISIBLE.test(child.textContent ?? "");
+    if (!(child instanceof HTMLElement) || child === skip || isHidden(child) || child.matches(OWN_NAMING)) return false;
+    const unseen = child.style.visibility ? child.style.visibility !== "visible" : invisible;
+    if (child.matches("img")) return !unseen && VISIBLE.test(child.getAttribute("alt") ?? "");
+    return child.matches(NAMING) && !child.shadowRoot && surelyNames(child, skip, unseen);
+  });
 }
 
 // Labels may live outside the prose. They are kept as they were when their links were described.
@@ -148,26 +156,30 @@ function watchLabels(root: HTMLElement): void {
 function describeLink(link: HTMLElement, blank: boolean): void {
   const hint = hints.get(link);
   const ids = idsOf(link).filter(id => id !== hint?.id);
-  const how: Naming = { skip: hint, sources: labelSources };
+  let sureLabel = false;
   const labels = blank ? ids.map(id => {
     const el = byId(link, id);
     const name = labelName(el, hint);
     labelSources.set(id, { el, name, skip: hint });
+    if (el && (el.getAttribute("aria-label")?.trim() || surelyNames(el, hint) || (el.matches("img") && name))) sureLabel = true;
     return name;
   }).join(" ").trim() : "";
   const current = link.getAttribute("aria-label");
   const previous = names.get(link);
   const original = previous && previous.generated === current ? previous.original : current;
-  const content = blank ? contentName(link, how) : "";
+  const authored = labels || original?.trim() || "";
+  const content = blank ? contentName(link, { skip: hint }) : "";
   const title = link.getAttribute("title")?.trim();
-  const name = labels || original?.trim() || content || title || "";
-  const cue = blank && name !== "" && !name.includes(suffix);
-  // The browser names a link holding elements better than a copied string would, so the cue joins its content.
-  const elements = cue && !labels && !original?.trim() && content !== "" && Array.from(link.children).some(child => child !== hint);
-  // Where a stylesheet hides that content the title is the name, and the cue must not take its place.
-  const rich = elements && !title;
+  const name = authored || content || title || "";
+  const uncued = blank && !name.includes(suffix);
+  const elements = Array.from(link.children).some(child => child !== hint);
+  // Elements keep the browser's own name, with the cue in their content. Beside a title the cue could take its place.
+  const rich = uncued && !authored && elements && !title && surelyNames(link, hint);
+  const labelled = uncued && labels !== "" && sureLabel;
+  // An author's aria-label, or a link of text alone (or only a title), gets a label with the cue.
+  const spoken = uncued && !labels && name !== "" && (authored !== "" || !elements);
   const refs = [...ids];
-  if (cue && (labels || rich)) {
+  if (labelled || rich) {
     const node = hint ?? link.ownerDocument.createElement("span");
     if (!hint) {
       node.id = `j3-prose-tab-${uid}-${++hintSerial}`;
@@ -177,7 +189,7 @@ function describeLink(link: HTMLElement, blank: boolean): void {
     }
     if (node.hidden !== !rich) node.hidden = !rich;
     if (link.lastChild !== node) link.append(node);
-    if (labels) refs.push(node.id);
+    if (labelled) refs.push(node.id);
   } else if (hint) {
     hint.remove();
     hints.delete(link);
@@ -189,7 +201,7 @@ function describeLink(link: HTMLElement, blank: boolean): void {
   }
 
   let next = original;
-  if (cue && !labels && !elements) {
+  if (spoken) {
     next = `${name} ${suffix}`;
     names.set(link, { original, generated: next });
   } else names.delete(link);

@@ -1147,7 +1147,7 @@ describe("rich slotted links (#548)", () => {
     view.unmount();
   });
 
-  it("never makes the cue a link's only name, and keeps a title as the name", async () => {
+  it("never makes the cue a link's only name, and leaves a decorated title as authored", async () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     const star = () => h("span", { "aria-hidden": "true" }, "★");
     const { view, all } = await links(() => [
@@ -1161,7 +1161,7 @@ describe("rich slotted links (#548)", () => {
       expect(link.attributes("aria-label")).toBeUndefined();
     }
     expect(empty.attributes("aria-labelledby")).toBe("blank-name");
-    expect(titled.attributes("aria-label")).toBe(`Titled ${cue}`);
+    expect(titled.html()).toBe('<a href="/guide" target="_blank" title="Titled"><span aria-hidden="true">★</span></a>');
     expect(error).toHaveBeenCalledTimes(3);
     view.unmount();
   });
@@ -1279,14 +1279,15 @@ describe("review a1 of #548", () => {
     ]);
     const all = view.findAll("a");
     await settle();
-    expect(all.map(a => a.attributes("aria-label"))).toEqual([`Docs ${cue}`, `Docs ${cue}`, undefined, undefined]);
+    expect(all.map(a => a.attributes("aria-label"))).toEqual([undefined, undefined, undefined, undefined]);
     expect(view.find(".j3-prose-tab-hint").exists()).toBe(false);
-    // Shown content beside a title: the browser's own name stays, without the cue.
-    display.value = "inline";
-    await vi.waitFor(() => expect(all[0].attributes("aria-label")).toBeUndefined());
-    expect(all[0].find(".j3-prose-tab-hint").exists()).toBe(false);
-    display.value = "none";
-    await vi.waitFor(() => expect(all[0].attributes("aria-label")).toBe(`Docs ${cue}`));
+    // Elements beside a title: the browser's own name stays, without the cue, shown or not.
+    for (const next of ["inline", "none"]) {
+      display.value = next;
+      await settle();
+      expect(all[0].attributes("aria-label")).toBeUndefined();
+      expect(all[0].find(".j3-prose-tab-hint").exists()).toBe(false);
+    }
     view.unmount();
   });
 
@@ -1304,7 +1305,7 @@ describe("review a1 of #548", () => {
     view.unmount();
   });
 
-  it("follows a label that content inside the link refers to (a1.3)", async () => {
+  it("leaves a link alone when only a label inside its content could name it (a1.3)", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     const view = show(() => h("a", blank, [h("span", { role: "img", "aria-labelledby": "cap" })]));
     const cap = document.createElement("span");
@@ -1312,7 +1313,8 @@ describe("review a1 of #548", () => {
     cap.textContent = "Diagram";
     for (const present of [true, false, true]) {
       if (present) document.body.append(cap); else cap.remove();
-      await vi.waitFor(() => expect(view.find(".j3-prose-tab-hint").exists()).toBe(present));
+      await settle();
+      expect(view.get("a").html()).toBe('<a href="/guide" target="_blank"><span role="img" aria-labelledby="cap"></span></a>');
     }
     cap.remove();
     view.unmount();
@@ -1426,6 +1428,51 @@ describe("review a2 of #548", () => {
     await settle();
     expect(view.find(".j3-prose-tab-hint").exists()).toBe(true);
     expect(error).not.toHaveBeenCalled();
+    view.unmount();
+  });
+});
+
+describe("where the new-tab cue goes in slotted links (A187)", () => {
+  const cue = "(opens in new tab)";
+  const cases = async (bodies: string[]) => {
+    const view = mount(() => h(J3Prose, null, () => h("div", { innerHTML: bodies.map(body => `<a href="#x" target="_blank">${body}</a>`).join("") })), { attachTo: document.body });
+    await new Promise(resolve => setTimeout(resolve, 0));
+    return { view, links: view.findAll("a") };
+  };
+
+  it("adds it once to plain text, ordinary inline elements and images with alt", async () => {
+    const bodies = ["Read the <b>guide</b>", "<code>install</code>", '<img alt="Diagram">', "<span><em>Deep</em></span>",
+      '<picture><img alt="Photo"></picture>', "<kbd>K</kbd>", '<span aria-hidden="true">★</span><img alt="Star">', "Icon <svg><title>GitHub</title></svg>"];
+    const { view, links } = await cases(bodies);
+    for (const [index, link] of links.entries()) {
+      expect(link.findAll(".j3-prose-tab-hint"), bodies[index]).toHaveLength(1);
+      expect(link.attributes("aria-label")).toBeUndefined();
+    }
+    view.unmount();
+  });
+
+  it("leaves every other link exactly as written, and reports the nameless ones", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const bodies = ['<figure><img alt="Factory"><figcaption>Our factory</figcaption></figure>', "<svg><title>GitHub</title></svg>",
+      "<svg><desc>Logo</desc></svg>", "<h3>Heading</h3>", "<div>Block</div>", '<i title="GitHub"></i>', "<article>Card</article>",
+      '<span role="img" aria-label="Chart"></span>', '<b inert="">Off</b>', '<img alt="Photo" role="presentation">', "<x-icon>Icon</x-icon>",
+      '<span aria-hidden="true">★</span>'];
+    const { view, links } = await cases(bodies);
+    for (const [index, link] of links.entries()) expect(link.element.outerHTML).toBe(`<a href="#x" target="_blank">${bodies[index]}</a>`);
+    expect(error.mock.calls.map(call => call[1])).toEqual([links.at(-1)!.element]);
+    view.unmount();
+  });
+
+  it("follows a label only while ordinary content or its own aria-label names it", async () => {
+    const view = mount(() => h(J3Prose, null, () => [
+      h("div", { id: "figure-label" }, [h("figure", "Factory")]), h("div", { id: "text-label" }, "Guide"),
+      ...["figure-label", "text-label"].map(id => h("a", { href: "#x", target: "_blank", "aria-labelledby": id }, "x")),
+    ]), { attachTo: document.body });
+    await new Promise(resolve => setTimeout(resolve, 0));
+    const [figure, text] = view.findAll("a");
+    expect(figure.element.outerHTML).toBe('<a href="#x" target="_blank" aria-labelledby="figure-label">x</a>');
+    expect(text.attributes("aria-labelledby")).toMatch(/^text-label j3-prose-tab-/);
+    expect(text.get(".j3-prose-tab-hint").text()).toBe(cue);
     view.unmount();
   });
 });

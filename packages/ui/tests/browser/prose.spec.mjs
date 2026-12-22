@@ -839,15 +839,18 @@ test("J3Prose adds the new-tab cue to the name the browser computes, without cha
       // Names the browser takes from labels inside the content (review a3).
       '<p id="cap">Sales by month</p>', link("chart", "", '<svg role="img" aria-labelledby="cap"></svg>'), link("inner", "", '<b aria-labelledby="cap">Inner</b>'),
       link("logo", "", '<svg role="img" aria-labelledby="lt ld"><title id="lt">GitHub</title><desc id="ld">Logo</desc></svg>'),
+      link("figure", "", '<figure><img alt="Factory"><figcaption>Our factory</figcaption></figure>'), link("icon-title", "", '<i title="GitHub"></i>'),
+      link("svg-desc", "", "<svg><desc>Created with Sketch.</desc><path/></svg>"), link("article", "", "<article>Card</article>"),
+      link("heading", "", "<h3>Heading</h3>"),
       link("spaced", 'id="my link"', "<b>Guide</b>"), link("twin", 'id="twin"', "<b>Guide</b>"),
     ].join(""));
   });
   const cue = "(opens in new tab)";
   const names = {
-    title: `Titled ${cue}`, decorative: "", mixed: `Read the guide ${cue}`, void: `Fallback ${cue}`,
+    title: "Titled", decorative: "", mixed: `Read the guide ${cue}`, void: `Fallback ${cue}`,
     alt: `Diagram ${cue}`, hidden: `Hidden label ${cue}`, cued: `Guide ${cue}`,
-    none: `Docs ${cue}`, svg: `Docs ${cue}`, "empty-alt": "", invisible: "", "by-cued": `x ${cue}`,
-    chart: `Sales by month ${cue}`, inner: `Sales by month ${cue}`, logo: `GitHub Logo ${cue}`, spaced: `Guide ${cue}`, twin: `Guide ${cue}`,
+    none: "Docs", svg: "Docs", "empty-alt": "", invisible: "", "by-cued": `x ${cue}`,
+    chart: "Sales by month", inner: "Sales by month", logo: "GitHub Logo", figure: "", "icon-title": "", "svg-desc": "", article: "", heading: "", spaced: `Guide ${cue}`, twin: `Guide ${cue}`,
   };
   // Chromium's own accessibility tree: Playwright's name computation differs from it on decorative images.
   const cdp = await page.context().newCDPSession(page);
@@ -879,4 +882,19 @@ test("J3Prose adds the new-tab cue to the name the browser computes, without cha
     return [before, box()];
   });
   expect(measured[0]).toEqual(measured[1]);
+  // Flush with the edge of a scroll box that contains it, across and down: the cue adds nothing to scroll (review a4).
+  const overflow = await slot.evaluate(async el => {
+    const image = style => `<img alt="Wide" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" style="${style}">`;
+    const box = (link, img) => `<div class="flush" style="position:relative;overflow:auto;width:300px"><a href="#flush" target="_blank" style="${link}">${image(img)}</a></div>`;
+    el.insertAdjacentHTML("beforeend", box("", "width:100%;height:40px") + box("display:block;height:40px", "display:block;width:100%;height:40px"));
+    await Promise.all([...el.querySelectorAll(".flush img")].map(img => img.decode()));
+    await new Promise(done => setTimeout(done, 50));
+    const extent = () => [...el.querySelectorAll(".flush")].flatMap(box => [box.scrollWidth, box.scrollHeight]);
+    const cues = el.querySelectorAll(".flush .j3-prose-tab-hint");
+    const before = extent();
+    cues.forEach(cue => cue.remove());
+    return { cues: cues.length, before, after: extent() };
+  });
+  expect(overflow.cues).toBe(2);
+  expect(overflow.before).toEqual(overflow.after);
 });
