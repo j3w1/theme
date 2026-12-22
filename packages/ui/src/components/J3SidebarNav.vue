@@ -170,12 +170,17 @@ function saveGroups() {
   if (Object.keys(shown).length) writeGroups(groupsKey, now === undefined ? { open: shown } : { open: shown, current: now });
 }
 
-/** On a mount, a new key, Back or Forward: the groups this entry had, else the defaults with the current branch open. */
+/**
+ * On a mount, a new key (both fresh), Back or Forward: the groups this entry had, else the defaults with the current
+ * branch open. Groups kept with another current item do not apply to a fresh one. After Back or Forward the router may
+ * still have to update the item, so there the watcher below decides.
+ */
 function restoreGroups(fresh = false) {
   groupsKey = key();
   restored = null;
   if (!groupsKey || !canKeepGroups()) return;
-  const stored = readGroups(groupsKey);
+  const known = readGroups(groupsKey);
+  const stored = fresh && isBound() && known?.current !== current.value ? undefined : known;
   const focused = root.value?.contains(document.activeElement) ? document.activeElement as HTMLElement : null;
   for (const path of Object.keys(open)) delete open[path];
   if (stored) {
@@ -235,7 +240,7 @@ onMounted(() => {
   mounted = true;
   window.addEventListener("popstate", onPopstate);
   navigationEvents()?.addEventListener("currententrychange", onEntryChange);
-  restoreGroups();
+  restoreGroups(true);
   arrive();
 });
 onBeforeUnmount(() => {
