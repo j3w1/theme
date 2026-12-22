@@ -46,6 +46,17 @@ export default {
       drive: "rest",
       v138: unit(1),
       kit: "#pf-sheet-viewer",
+      parts: {
+        table: "table",
+        corner: "thead th:first-child",
+        heading: "thead th:nth-child(3)",
+        "number-heading": "thead th:nth-child(5)",
+        row: "tbody tr:nth-child(2)",
+        "row-number": "tbody tr:nth-child(2) th",
+        "first-column": "tbody tr:nth-child(2) td:nth-child(2)",
+        cell: "tbody tr:nth-child(2) td:nth-child(3)",
+        number: "tbody tr:nth-child(2) td:nth-child(5)",
+      },
       props: { title: "December container goods workbook.xlsx", sheets },
     },
     loading: {
