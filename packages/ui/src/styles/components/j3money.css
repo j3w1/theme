@@ -12,8 +12,6 @@
     gap: var(--v5-size-space-4);
     min-width: 0;
     max-width: 100%;
-    /* The amount's scroll box is 1 px wider than the root on each side (issue 549); clipped here, it never overflows a parent. */
-    overflow-x: clip;
     border-radius: var(--v5-size-space-2);
     color: var(--color-v5-money-neutral);
     font-size: var(--v5-type-font-lead);
@@ -64,18 +62,21 @@
     border: 0;
   }
 
-  /* The scroll box (A125) clips at its padding edge: 1 px of room keeps a digit's edge visible beside a unit code or note, and the margin takes it back (issue 549). */
   .j3-money > .j3-money-val {
     position: relative;
     display: inline-grid;
     align-items: baseline;
-    box-sizing: content-box;
-    margin-inline: -1px;
-    padding-inline: 1px;
     min-width: 0;
     max-width: 100%;
     overflow-x: auto;
     overflow-y: hidden;
+  }
+  /* The scroll box clips the last digit's edge. Where a unit code or note follows, 1 px of the gap keeps it visible without
+     moving anything (issue 549); with nothing after it, that pixel would overflow the parent. */
+  .j3-money > .j3-money-val:not(:last-child, .j3-money-val--masked) {
+    box-sizing: border-box;
+    margin-inline-end: -1px;
+    padding-inline-end: 1px;
   }
   .j3-money > .j3-money-val > .j3-money-num {
     grid-area: 1 / 1;
@@ -86,7 +87,6 @@
     direction: ltr;
     unicode-bidi: isolate;
   }
-  .j3-money > .j3-money-val--masked { margin-inline: 0; padding-inline: 0; }
   .j3-money > .j3-money-val--masked > .j3-money-num {
     visibility: hidden;
     min-width: 0;

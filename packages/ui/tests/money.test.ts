@@ -1422,14 +1422,13 @@ it("C3-04b (#312, a8.2, a10.1): hands off pre-existing html[data-j3-privacy='1']
   }
 });
 
-it("#549: J3Money's scroll box leaves 1 px of room so it never clips the edge of a digit, without moving anything", () => {
+it("#549: a digit's edge gets 1 px of room only before a unit code or note, and the root never clips", () => {
   const moneyCss = readFileSync(path.join(pkgRoot, "src/styles/components/j3money.css"), "utf8");
-  const val = moneyCss.match(/\.j3-money\s*>\s*\.j3-money-val\s*\{([^}]*)\}/)?.[1] ?? "";
-  expect(val).toContain("box-sizing: content-box;");
-  expect(val).toContain("padding-inline: 1px;");
-  expect(val).toContain("margin-inline: -1px;");
-  expect(moneyCss).toMatch(/\.j3-money \{[^}]*overflow-x: clip;/);
-  expect(moneyCss).toContain(".j3-money > .j3-money-val--masked { margin-inline: 0; padding-inline: 0; }");
+  const room = moneyCss.match(/\.j3-money > \.j3-money-val:not\(:last-child, \.j3-money-val--masked\) \{([^}]*)\}/)?.[1] ?? "";
+  expect(room).toContain("box-sizing: border-box;");
+  expect(room).toContain("margin-inline-end: -1px;");
+  expect(room).toContain("padding-inline-end: 1px;");
+  expect(moneyCss.match(/\n  \.j3-money \{([^}]*)\}/)?.[1]).not.toContain("overflow");
 });
 
 it("A125 (#501): J3Money keeps integer and numeric figure unbroken and moves wrap/scroll containment outside digits", () => {

@@ -81,27 +81,32 @@ test("J3Money sizes, unit code chip, masked width preservation, hero meta, and 6
   await expect(root.locator("#m-hero .j3-money")).toHaveCSS("font-size", "32px");
   await expect(root.locator("#m-hero .j3-money")).toHaveCSS("line-height", "36px");
 
-  // #549: the scroll box keeps 1 px of room on each side of the digits, takes no extra space and does not scroll at normal width.
-  const room = await root.locator("#m-list-code").evaluate(el => {
-    const val = el.querySelector(".j3-money-val"), num = val.querySelector(".j3-money-num").getBoundingClientRect();
-    const box = val.getBoundingClientRect(), own = el.getBoundingClientRect();
-    return { left: num.left - box.left, right: box.right - num.right, offset: num.left - own.left, scroll: val.scrollWidth - val.clientWidth };
-  });
-  expect(room.left).toBeCloseTo(1, 1);
-  expect(room.right).toBeCloseTo(1, 1);
-  expect(room.offset).toBeCloseTo(0, 1);
-  expect(room.scroll).toBe(0);
-  // That room never reaches a parent: an amount flush with the end of an unpadded scroller adds no sideways scroll.
-  const flush = await root.evaluate(el => ["#m-row", "#m-list-code", "#m-tint", "#m-masked"].map(id => {
+  // #549: before a unit code or note the scroll box has 1 px of room after the digits, taken from the gap, so nothing moves.
+  const room = await root.evaluate(el => ["#m-list-code", "#m-tint", "#m-row"].map(id => {
+    const own = el.querySelector(id), val = own.querySelector(".j3-money-val"), next = val.nextElementSibling;
+    const box = val.getBoundingClientRect(), num = val.querySelector(".j3-money-num").getBoundingClientRect();
+    const gap = next && next.getBoundingClientRect().left - num.right - parseFloat(getComputedStyle(next).marginInlineStart);
+    return { id, after: Math.round((box.right - num.right) * 10) / 10, scroll: val.scrollWidth - val.clientWidth,
+      moved: next ? Math.round((gap - parseFloat(getComputedStyle(own).columnGap)) * 10) / 10 : 0 };
+  }));
+  expect(room).toEqual([
+    { id: "#m-list-code", after: 1, scroll: 0, moved: 0 }, { id: "#m-tint", after: 1, scroll: 0, moved: 0 },
+    { id: "#m-row", after: 0, scroll: 0, moved: 0 },
+  ]);
+  // The room never reaches a parent: an amount flush with the end of an unpadded scroller adds no sideways scroll.
+  const flush = await root.evaluate(el => ["ltr", "rtl"].flatMap(dir => ["#m-row", "#m-list-code", "#m-tint", "#m-masked"].map(id => {
     const wrap = document.createElement("div");
+    wrap.dir = dir;
     wrap.style.cssText = "width: 300px; padding: 0; overflow: auto; display: flex; justify-content: flex-end";
     wrap.append(el.querySelector(id).cloneNode(true));
     el.append(wrap);
     const over = wrap.scrollWidth - wrap.clientWidth;
     wrap.remove();
-    return [id, over];
-  }));
-  expect(flush).toEqual([["#m-row", 0], ["#m-list-code", 0], ["#m-tint", 0], ["#m-masked", 0]]);
+    return over;
+  })));
+  expect(flush).toEqual([0, 0, 0, 0, 0, 0, 0, 0]);
+  // The root clips nothing, so the focus ring of an amount that scrolls keeps all four sides.
+  await expect(root.locator("#m-list-code")).toHaveCSS("overflow", "visible");
 
   // Baseline alignment: normal-width J3Money with note keeps exact single-line baseline alignment (matches overflow:visible with zero shift).
   const baselineDelta = await root.locator("#m-tint").evaluate(el => {
