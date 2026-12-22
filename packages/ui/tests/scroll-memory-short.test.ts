@@ -70,7 +70,8 @@ it.each(cases)("%s keeps the saved place while it is too short, and shows it whe
     const view = mount(component as never, { props: { ...props, scrollKey: `short/${name}` } as never, slots: name === "J3SidebarNav" ? {} : { default: () => h("p", "Text") }, attachTo: document.body });
     await nextTick();
     await nextTick();
-    const el = [view.element as HTMLElement, ...view.element.querySelectorAll<HTMLElement>("*")].find(node => node.matches(selector))!;
+    const root = view.element as HTMLElement;
+    const el = [root, ...root.querySelectorAll<HTMLElement>("*")].find(node => node.matches(selector))!;
     const scroll = (top: number) => { el.scrollTop = top; el.dispatchEvent(new Event("scroll")); };
     const grow = async (height: number) => { content = height; el.dispatchEvent(new Event("scroll")); for (const observer of [...observers]) observer.run(); await nextTick(); };
     return { view, el, scroll, grow };
