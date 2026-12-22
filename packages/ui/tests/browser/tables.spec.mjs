@@ -629,7 +629,7 @@ test("J3DataTable settles on one row height when some amounts are empty", verifi
 
 test("J3DataTable Load more keeps its place when the new rows start windowing", verification({
   component: "j3datatable",
-  category: "interaction",
+  category: "rendering",
   states: ["load-more", "windowed"],
   variants: ["datatable-windowed", "coarse-pointer"],
   note: "Chromium with touch emulation at 412 px. No real phone.",

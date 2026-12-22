@@ -779,7 +779,7 @@ function setPage(next: number, source?: "prev" | "next"): void {
     // Load more keeps its place. When the new rows start windowing, show where they join the old ones.
     void nextTick(() => {
       scrollToIndex(shown, "center");
-      paginationNavEl.value?.scrollIntoView?.({ block: "nearest" });
+      paginationNavEl.value?.scrollIntoView?.({ block: "center" });
     });
   }
   if ((source === "prev" && clamped <= 1) || (source === "next" && clamped >= totalPages.value)) {
@@ -1005,6 +1005,7 @@ defineExpose<J3DataTableMethods>({ measure, scrollToIndex });
     <!-- Private internal pagination matching v1.38 navigation.js:331-340; removal trigger: C2-09 (#389) J3Pagination. -->
     <nav
       v-if="showPagination && isPhone"
+      ref="paginationNavEl"
       class="j3-data-table-pagination j3-data-table-pagination--more"
       aria-label="Pagination"
     >
