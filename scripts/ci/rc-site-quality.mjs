@@ -55,6 +55,8 @@ const MIME_TYPES = {
 
 // Page messages may quote markup, which staging refuses in a report.
 const plainText = (text) => String(text).replaceAll("<", "‹");
+/** A report as JSON text. No string in it, page excerpts and error messages included, can hold markup. */
+export const reportJson = (value) => JSON.stringify(value, (_key, v) => (typeof v === "string" ? plainText(v) : v), 2) + "\n";
 
 const V138_ROUTE_PATH = "/__parity/v138/index.html";
 const CLEANUP_TIMEOUT_MS = 5_000;
@@ -213,6 +215,30 @@ export async function runCoreSuiteProbes(page, route, applicableChecks, { themeV
         const r = el.getBoundingClientRect();
         return r.width > 0 && r.height > 0;
       };
+      // The kit's screen-reader text: an absolute box of 1 px, or one clipped to nothing. It is never drawn.
+      const undrawn = (el) => {
+        if (!el.checkVisibility()) return true;
+        for (let box = el; box && box !== document.body; box = box.parentElement) {
+          const s = getComputedStyle(box);
+          if (!/absolute|fixed/.test(s.position)) continue;
+          if (s.clipPath === "inset(50%)" || (s.overflowX !== "visible" && box.offsetWidth <= 1 && box.offsetHeight <= 1)) return true;
+        }
+        return false;
+      };
+      // A wrapped line's trailing space may hang past the edge, so an overflow is confirmed on the words themselves.
+      const wordEdges = (node) => {
+        let left = Infinity; let right = -Infinity;
+        for (const word of node.textContent.matchAll(/\S+/g)) {
+          const range = document.createRange();
+          range.setStart(node, word.index);
+          range.setEnd(node, word.index + word[0].length);
+          for (const r of range.getClientRects()) {
+            if (r.width <= 0.5) continue;
+            left = Math.min(left, r.left); right = Math.max(right, r.right);
+          }
+        }
+        return { left, right };
+      };
       const intersect = (a, b) => {
         const w = Math.min(a.right, b.right) - Math.max(a.left, b.left);
         const h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
@@ -230,7 +256,7 @@ export async function runCoreSuiteProbes(page, route, applicableChecks, { themeV
           const text = (node.textContent || "").trim();
           if (!text) continue;
           const el = node.parentElement;
-          if (!el || !visible(el)) continue;
+          if (!el || !visible(el) || undrawn(el)) continue;
           const rgb = parseRgb(getComputedStyle(el).color);
           const range = document.createRange();
           range.selectNodeContents(node);
@@ -241,6 +267,7 @@ export async function runCoreSuiteProbes(page, route, applicableChecks, { themeV
           for (const r of rects) {
             textRuns.push({
               el,
+              node,
               rect: { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height },
               chars: charsPerRect,
               light: isLight(rgb),
@@ -387,7 +414,8 @@ export async function runCoreSuiteProbes(page, route, applicableChecks, { themeV
               // Absolutely placed text is not laid out in the content box, so only the border bounds it.
               const minX = br.left + (left + (absolute ? 0 : px(s.paddingLeft))) * k;
               const maxX = br.right - (right + (absolute ? 0 : px(s.paddingRight))) * k;
-              const over = Math.max(run.rect.right - maxX, minX - run.rect.left);
+              const past = ({ left: l, right: r }) => Math.max(r - maxX, minX - l);
+              const over = past(run.rect) > 1 ? past(wordEdges(run.node)) : 0;
               if (over > 1) {
                 clippedOverflow.push({ tag: box.tagName.toLowerCase(), overflowPx: Number(over.toFixed(1)) });
                 break;
@@ -499,7 +527,7 @@ export async function runCoreSuiteProbes(page, route, applicableChecks, { themeV
       if (has("colour-share")) {
         const badBlue = [];
         const STATUS = ".j3-node-chip, .j3-platform-mark, .j3-status, .j3-badge, .j3-chip, [data-state], button";
-        for (const root of document.querySelectorAll(".j3-chart, .j3-stack-bar, .j3-gauge, .j3-graph")) {
+        for (const root of document.querySelectorAll(".j3-chart, .j3-plot, .j3-stack-bar, .j3-gauge, .j3-graph")) {
           if (!visible(root)) continue;
           exercised.add("colour-share");
           for (const el of root.querySelectorAll("*")) {
@@ -649,24 +677,35 @@ export async function runInteractionProbes(page, route, applicableChecks, { rema
     for (let i = 0; i < Math.min(total, MAX_SCROLLERS); i += 1) {
       for (const axis of ["y", "x"]) {
         const start = (atEnd) =>
-          run(({ i: index, axis: a, atEnd: end }) => {
+          run(({ i: index, axis: a, atEnd: toEnd }) => {
             const el = document.querySelector(`[data-rc-scroll="${index}"]`);
             const s = getComputedStyle(el);
             const max = a === "y" ? el.scrollHeight - el.clientHeight : el.scrollWidth - el.clientWidth;
             if (max <= 1 || !/auto|scroll/.test(a === "y" ? s.overflowY : s.overflowX)) return null;
             el.scrollIntoView({ block: "center" });
-            el[a === "y" ? "scrollTop" : "scrollLeft"] = end ? max : 0;
+            // Everything outside this scroller that a wheel can move, and how far it can still go each way.
+            const outer = [document.scrollingElement];
+            for (let box = el.parentElement; box && box !== document.body; box = box.parentElement) {
+              if (/auto|scroll/.test(getComputedStyle(box).overflowY)) outer.push(box);
+            }
+            const up = outer.reduce((sum, box) => sum + box.scrollTop, 0);
+            const down = outer.reduce((sum, box) => sum + box.scrollHeight - box.clientHeight, 0) - up;
+            const dir = down > 120 ? 1 : up > 120 ? -1 : 0;
+            el[a === "y" ? "scrollTop" : "scrollLeft"] = toEnd && dir >= 0 ? max : 0;
             const r = el.getBoundingClientRect();
             const x = r.left + Math.min(r.width / 2, 200);
-            const y = Math.max(r.top, 0) + Math.min(r.height / 2, 40);
-            const hit = document.elementFromPoint(x, y);
-            const root = document.scrollingElement;
-            return { x, y, max, name: String(el.className || el.tagName).slice(0, 40), own: Boolean(hit && el.contains(hit)), pageY: scrollY, room: root.scrollHeight - innerHeight - scrollY };
+            const top = Math.max(r.top, 0);
+            const height = Math.min(r.bottom, innerHeight) - top;
+            // Point at a spot this scroller owns: a scroller inside it would take the wheel first.
+            const owns = (at) => document.elementFromPoint(x, at)?.closest("[data-rc-scroll]") === el;
+            const spots = [Math.min(height / 2, 40), height / 2, height - 12].map((d) => top + d);
+            const y = spots.find(owns) ?? spots[0];
+            return { x, y, max, name: String(el.className || el.tagName).slice(0, 40), own: owns(y), dir, outerTop: up };
           }, { i, axis, atEnd });
         const at = await start(false);
         if (!at) continue;
         if (!at.own) {
-          notExercised.push({ check: "scroll-all", detail: `${at.name}: covered at the pointer` });
+          notExercised.push({ check: "scroll-all", detail: `${at.name}: covered, or filled by another scroller` });
           continue;
         }
         exercised.add("scroll-all");
@@ -677,14 +716,20 @@ export async function runInteractionProbes(page, route, applicableChecks, { rema
         }, { i, axis, min: Math.min(10, Math.floor(at.max)) });
         if (!moved) fault("scroll-all", `${at.name}: a wheel did not scroll the ${axis} axis`);
         const end = axis === "y" ? await start(true) : null;
-        if (end?.own && end.room > 120) {
-          await wheel(end, 0, 200);
-          if (!(await until((y) => scrollY >= y + 20, end.pageY))) {
-            // A scroller inside another scroller hands the wheel to that one first.
-            const nested = await run((index) => Boolean(document.querySelector(`[data-rc-scroll="${index}"]`).parentElement.closest("[data-rc-scroll]")), i);
-            if (!nested) fault("scroll-all", `${end.name}: traps the wheel at its end`);
-          }
+        if (!end) continue;
+        if (!end.own || !end.dir) {
+          notExercised.push({ check: "scroll-all", detail: `${end.name}: no room to test the hand-off at its end` });
+          continue;
         }
+        await wheel(end, 0, end.dir * 200);
+        const handedOn = await until(({ i: index, from }) => {
+          let top = document.scrollingElement.scrollTop;
+          for (let box = document.querySelector(`[data-rc-scroll="${index}"]`).parentElement; box && box !== document.body; box = box.parentElement) {
+            if (/auto|scroll/.test(getComputedStyle(box).overflowY)) top += box.scrollTop;
+          }
+          return Math.abs(top - from) >= 20;
+        }, { i, from: end.outerTop });
+        if (!handedOn) fault("scroll-all", `${end.name}: traps the wheel at its end`);
       }
     }
   }
@@ -693,7 +738,7 @@ export async function runInteractionProbes(page, route, applicableChecks, { rema
   if (has("gutter-hit")) {
     const count = await run(() => {
       const gutters = [...document.querySelectorAll(".j3-scroll-area-gutter:not(.j3-scroll-area-gutter--across)")];
-      return gutters.filter((g) => g.checkVisibility({ visibilityProperty: true })).map((g, i) => (g.dataset.rcGutter = String(i))).length;
+      return gutters.filter((g) => !g.closest("[inert]") && g.checkVisibility({ visibilityProperty: true })).map((g, i) => (g.dataset.rcGutter = String(i))).length;
     });
     metrics.gutters = count;
     if (count > MAX_SCROLLERS) notExercised.push({ check: "gutter-hit", detail: `${count - MAX_SCROLLERS} of ${count} gutters over the per-page cap` });
@@ -895,11 +940,11 @@ export async function runRcSiteQuality(options) {
               const sitePage = await withDeadline(siteCtx.newPage(), remaining(), `sitePage(${route.id},w${width})`);
               await withDeadline(sitePage.clock.setFixedTime(visualClock), remaining(), "site-clock");
               sitePage.on("pageerror", (err) => {
-                routeCoreFaults.push({ check: "regression-list", route: route.id, width, detail: `pageerror: ${plainText(err.message)}` });
+                routeCoreFaults.push({ check: "regression-list", route: route.id, width, detail: `pageerror: ${err.message}` });
               });
               sitePage.on("console", (msg) => {
                 if (msg.type() === "error") {
-                  routeCoreFaults.push({ check: "regression-list", route: route.id, width, detail: `console.error: ${plainText(msg.text())}` });
+                  routeCoreFaults.push({ check: "regression-list", route: route.id, width, detail: `console.error: ${msg.text()}` });
                 }
               });
 
@@ -1092,10 +1137,10 @@ export async function runRcSiteQuality(options) {
   };
 
   // Always write reports exclusively into the fresh outDir before staging.
-  writeExclusiveNoFollow(path.join(safe.out, "rc-site-quality-summary.json"), Buffer.from(JSON.stringify(summary, null, 2) + "\n"), 0o600);
-  writeExclusiveNoFollow(path.join(safe.out, "core-suite-report.json"), Buffer.from(JSON.stringify({ checks: CORE_SUITE_CHECKS, routes: routeResults.map(({ id, group, fullPath, checksRun, notExercised, coreFaults, metrics }) => ({ id, group, fullPath, checksRun, notExercised, coreFaults, metrics })) }, null, 2) + "\n"), 0o600);
-  writeExclusiveNoFollow(path.join(safe.out, "page-compare-report.json"), Buffer.from(JSON.stringify({ routes: routeResults.map(({ id, group, fullPath, v138Hash, pageCompare }) => ({ id, group, fullPath, v138Hash, pageCompare })) }, null, 2) + "\n"), 0o600);
-  writeExclusiveNoFollow(path.join(safe.out, "dropped-mockup-checks.json"), Buffer.from(JSON.stringify({ dropped: DROPPED_MOCKUP_ONLY }, null, 2) + "\n"), 0o600);
+  writeExclusiveNoFollow(path.join(safe.out, "rc-site-quality-summary.json"), Buffer.from(reportJson(summary)), 0o600);
+  writeExclusiveNoFollow(path.join(safe.out, "core-suite-report.json"), Buffer.from(reportJson({ checks: CORE_SUITE_CHECKS, routes: routeResults.map(({ id, group, fullPath, checksRun, notExercised, coreFaults, metrics }) => ({ id, group, fullPath, checksRun, notExercised, coreFaults, metrics })) })), 0o600);
+  writeExclusiveNoFollow(path.join(safe.out, "page-compare-report.json"), Buffer.from(reportJson({ routes: routeResults.map(({ id, group, fullPath, v138Hash, pageCompare }) => ({ id, group, fullPath, v138Hash, pageCompare })) })), 0o600);
+  writeExclusiveNoFollow(path.join(safe.out, "dropped-mockup-checks.json"), Buffer.from(reportJson({ dropped: DROPPED_MOCKUP_ONLY })), 0o600);
 
   let staged = null;
   if (safe.upload) {

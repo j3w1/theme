@@ -11,7 +11,7 @@ import { buildPageMap } from "../site/lib/page-map.mjs";
 import { judgePageCaptures } from "../site/lib/page-check.mjs";
 import { diffImages } from "../scripts/tooling/page-check.mjs";
 import { profileName } from "../scripts/tooling/parity-lib.mjs";
-import { MOTION_POPUPS, MOTION_ROOTS, runRcSiteQuality } from "../scripts/ci/rc-site-quality.mjs";
+import { MOTION_POPUPS, MOTION_ROOTS, reportJson, runRcSiteQuality } from "../scripts/ci/rc-site-quality.mjs";
 import {
   ALLOWED_WIDTHS,
   assertSafeDirs,
@@ -364,6 +364,12 @@ test("every kit class the probes select is rendered by packages/ui/src", () => {
   assert.ok(classes.size > 20, "the scan found the probe selectors");
   const missing = [...classes].filter((c) => !new RegExp(`["'\\s.\`]${c}(?![a-z0-9-])`).test(kit));
   assert.deepEqual(missing, []);
+});
+
+test("no string in a report can hold markup that staging refuses", () => {
+  const text = reportJson({ routes: [{ coreFaults: [{ detail: 'bad ink: "<html lang>"' }], problems: ["<!doctype html>"], width: 412 }] });
+  assert.doesNotMatch(text, /</);
+  assert.equal(JSON.parse(text).routes[0].width, 412);
 });
 
 test("role inks are the approved v5 text tokens", () => {

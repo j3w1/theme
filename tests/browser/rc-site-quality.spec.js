@@ -34,16 +34,30 @@ const graph = (d) =>
   `<div class="j3-graph" style="position:relative;width:400px;height:200px"><svg width="400" height="200" style="position:absolute"><path class="j3-graph-edge" fill="none" stroke="${TEXT}" d="${d}"/></svg>
   ${[[0, 0], [150, 0], [300, 0]].map(([x, y]) => `<button class="j3-node-chip" style="position:absolute;left:${x}px;top:${y}px;width:80px;height:40px">n</button>`).join("")}</div>`;
 
+const SR = "position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap";
+const light = (text) => `<div style="width:340px;color:#f4eeee">${text}</div>`;
+const plot = (paint) =>
+  `<div class="j3-plot"><div class="j3-plot-body"><svg class="j3-plot-svg" width="200" height="60"><rect width="40" height="40" fill="${paint}"/></svg></div></div>`;
+const floating = (left) =>
+  page_(`<div style="position:relative;width:900px"><p>${LONG}</p><div style="position:absolute;top:8px;left:${left}px"><button>Go</button></div></div>`);
+
 // [check, what, route, good fixture, bad fixture, expected fault]
 const CASES = [
   ["body-colour", "white body copy", "home", page_(`<p>${LONG}</p><strong>Short</strong>`), page_(`<div style="color:#fff">${LONG}</div>`), /not permitted/],
   ["body-colour", "a surface colour as long text", "home", page_(`<p>${LONG}</p>`), page_(`<p style="color:#1877ff">${LONG}</p>`), /not permitted/],
   ["overflow", "text in the padding of an outer box", "home", page_(`<div style="border:1px solid;padding:10px;width:200px"><p>ok</p></div>`), page_(`<div style="border:1px solid;padding:10px;width:200px"><div style="border:1px solid;width:260px"><span style="display:block;width:max-content;margin-left:190px">spills</span></div></div>`), /overflows/],
+  ["overflow", "drawn text where shipped hidden text passes", "j3wizard", page_(`<div style="border:1px solid;width:200px"><span class="j3-wizard-sr" style="${SR}">Step 2 of 4, current step</span>ok</div>`), page_(`<div style="border:1px solid;width:60px"><span style="white-space:nowrap">Step 2 of 4, current step</span></div>`), /overflows/],
+  ["overflow", "a long word where a hanging space passes", "home", page_(`<div style="border:1px solid;width:80px;white-space:pre-wrap">aaaaaaaaaa          bbb</div>`), page_(`<div style="border:1px solid;width:80px;white-space:pre-wrap">aaaaaaaaaaaaaaaaaaaaaaaa bbb</div>`), /overflows/],
+  ["white-mass", "more than three light rows", "home", page_(`<h2 style="color:#f4eeee">Title</h2><p>${LONG}</p>`), page_(light(`${LONG} ${LONG} ${LONG}`)), /consecutive light visual rows/],
+  ["white-mass", "a light block far below the first screen", "home", page_(`<div style="height:2400px"></div><p style="width:340px">${LONG}</p>`), page_(`<div style="height:2400px"></div>${light(LONG)}`), /window light share/],
+  ["overlay-collision", "a button in a floating wrapper over text", "home", floating(700), floating(0), /overlaps text/],
+  ["regression-list", "a retired 4.0 property inside a layer", "home", page_("ok", "@layer x{main{--j3-v5-ok:1px}}"), page_("ok", "@layer x{main{--j3-v4-old:1px}}"), /Retired 4\.0/],
   ["states", "only the frame's own toolbar button", "j3button", page_(frame('<button data-j3-cmp="J3Button">Save</button>')), page_(frame("Live example")), /No visible j3button specimen/],
   ["states", "a component known only by its class", "j3copybutton", page_(frame('<span class="j3-copy-button">Copy</span>')), page_(frame('<span data-j3-cmp="J3Icon">x</span>')), /No visible/],
   ["prose", "an 11 px J3Prose paragraph", "home", page_(`<div class="j3-prose" data-j3-cmp="J3Prose"><p>Copy</p></div>`), page_(`<div class="j3-prose" data-j3-cmp="J3Prose"><p style="font-size:11px">Copy</p></div>`), /Prose/],
   ["chip", "a rose current breadcrumb", "home", page_(`<span class="j3-breadcrumbs-current" style="color:#f4eeee">Page</span>`), page_(`<span class="j3-breadcrumbs-current">Page</span>`), /crumb-ink/],
   ["colour-share", "a blue J3StackBar segment", "home", page_(`<div class="j3-stack-bar"><span class="j3-stack-bar-seg" style="display:block;height:9px;background:${TEXT}"></span></div>`), page_(`<div class="j3-stack-bar"><span class="j3-stack-bar-seg" style="display:block;height:9px;background:#005aff"></span></div>`), /Forbidden blue/],
+  ["colour-share", "a blue mark in a full-size J3Chart plot", "home", page_(plot(TEXT)), page_(plot("#005aff")), /Forbidden blue/],
   ["graph", "an edge through a node, away from its midpoint", "j3graph", page_(graph("M80 20H150")), page_(graph("M80 20H380V190H20")), /crosses a node box/],
   ["stamp", "another version", "home", page_('<i data-theme-version="5.0.0">v</i>'), page_('<i data-theme-version="4.0.0">v</i>'), /Version stamp/],
 ];
@@ -85,11 +99,25 @@ test("scroll-all: a real wheel finds blocked, trapped and sideways scrollers", v
   expect((await act(page, sideways('s.addEventListener("wheel",e=>e.preventDefault(),{passive:false})'), "scroll-all")).faults.join()).toMatch(/x axis/);
 });
 
+test("scroll-all: near the page end it wheels up, counts outer scrollers, and reports what it could not test", verification({
+  component: "rc-site-quality", category: "structure", states: ["pass", "fail", "idle"], variants: ["scroll-all"], note: "Page end, nested scrollers and a page that cannot scroll.",
+}), async ({ page }) => {
+  const box = (inner, css = "") => `<div style="width:300px;height:120px;overflow-y:auto;${css}"><div style="height:600px">${inner}</div></div>`;
+  const atEnd = (css) => page_(`<div style="height:2000px"></div>${box("x", css)}`);
+  expect(await act(page, atEnd(""), "scroll-all")).toMatchObject({ faults: [], ran: true, notExercised: [] });
+  expect((await act(page, atEnd("overscroll-behavior:contain"), "scroll-all")).faults.join()).toMatch(/traps the wheel/);
+  const nested = (css) => page_(`<div style="width:400px;height:300px;overflow-y:auto"><div style="height:1200px">${box("x", css)}</div></div>`);
+  expect((await act(page, nested(""), "scroll-all")).faults).toEqual([]);
+  expect((await act(page, nested("overscroll-behavior:contain"), "scroll-all")).faults.join()).toMatch(/traps the wheel/);
+  expect((await act(page, page_(box("x")), "scroll-all")).notExercised.map((n) => n.detail).join()).toMatch(/no room to test/);
+});
+
 test("gutter-hit: ordinary controls pass; a covered gutter or a control inside it fails", verification({
   component: "rc-site-quality", category: "structure", states: ["pass", "fail"], variants: ["gutter-hit"], note: "Hovered J3ScrollArea gutter.",
 }), async ({ page }) => {
   expect(await act(page, area('<button style="width:200px">Row</button>'), "gutter-hit")).toMatchObject({ faults: [], ran: true });
   expect((await act(page, area('<button style="width:100%">Row</button>'), "gutter-hit")).faults.join()).toMatch(/reach into/);
+  expect(await act(page, area("ok").replace('<div class="j3-scroll-area">', '<div class="j3-scroll-area" inert>'), "gutter-hit")).toMatchObject({ faults: [], ran: false });
   const cover = '<div style="position:absolute;right:0;top:40px;width:20px;height:20px;z-index:9"></div>';
   expect((await act(page, area("ok", cover), "gutter-hit")).faults.join()).toMatch(/covered/);
 });
