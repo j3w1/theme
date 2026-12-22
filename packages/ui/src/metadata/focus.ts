@@ -451,6 +451,14 @@ export const focusRings = {
     { part: "The folder tree's one tab stop: the focused or first enabled tree item", selector: 'button.j3-tree-option[tabindex="0"]', ring: { offset: -3 } },
     { part: "The pane splitter handle (classic mode)", selector: ".j3-splitter-handle", ring: { offset: 2 } },
   ],
+  J3SheetViewer: [
+    { part: "The workbook, where spreadsheet keys work (the ring moves to -1 px in full screen)", selector: 'section.j3-sheet-viewer[tabindex="0"]', ring: { offset: 2 } },
+    { part: "The Copy selection button", selector: ".j3-sheet-viewer-actions > .j3-copy-button:nth-child(1) > button", ring: "J3Button" },
+    { part: "The Copy sheet button", selector: ".j3-sheet-viewer-actions > .j3-copy-button:nth-child(2) > button", ring: "J3Button" },
+    { part: "The Full screen button", selector: "button.j3-sheet-viewer-full", ring: "J3Button" },
+    { part: "The grid's scroll viewport (when the sheet overflows)", selector: ".j3-sheet-viewer-scroll > .j3-scroll-area-viewport", ring: "J3ScrollArea" },
+    { part: "The sheet tabs' one tab stop (when the workbook has two or more sheets)", selector: '.j3-tabs button.j3-tabs-tab[tabindex="0"]', ring: { offset: -3 } },
+  ],
   // C6 components (C5/C6 coordinator).
   // fullscreen precedes expand because focus.spec.mjs clicks entries sequentially on one expanded specimen and
   // clicking expand folds the block, hiding fullscreen; Tab order is verified independently by DOM order.

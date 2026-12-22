@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "package": {
+    "name": "@j3w1/ui",
+    "version": "5.0.0-alpha.0"
+  },
+  "version": "5.0.0-alpha.0",
+  "component": {
+    "id": "j3sheetviewer",
+    "name": "J3SheetViewer",
+    "import": "@j3w1/ui",
+    "group": "Documents and media > Viewers",
+    "props": {
+      "title": {
+        "type": "string",
+        "required": false,
+        "default": "Workbook"
+      },
+      "sheets": {
+        "type": "readonly J3Sheet[]",
+        "required": false
+      },
+      "loading": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "error": {
+        "type": "string",
+        "required": false
+      },
+      "selectable": {
+        "type": "boolean | \"all\"",
+        "required": false
+      }
+    },
+    "slots": {},
+    "events": {
+      "select": {
+        "payload": [
+          "selection: J3SheetSelection"
+        ]
+      },
+      "retry": {
+        "payload": []
+      }
+    },
+    "methods": {},
+    "tokens": [
+      "--color-v5-active",
+      "--color-v5-canvas",
+      "--color-v5-data-rule",
+      "--color-v5-focus",
+      "--color-v5-hairline",
+      "--color-v5-header-separator",
+      "--color-v5-heading",
+      "--color-v5-line",
+      "--color-v5-raised",
+      "--color-v5-rose",
+      "--color-v5-select",
+      "--color-v5-strip",
+      "--color-v5-structure",
+      "--color-v5-subtle",
+      "--color-v5-text",
+      "--font-weight-bold",
+      "--hair",
+      "--v5-size-hair",
+      "--v5-size-space-10",
+      "--v5-size-space-12",
+      "--v5-size-space-16",
+      "--v5-size-space-4",
+      "--v5-size-space-6",
+      "--v5-size-space-8",
+      "--v5-type-font-caption",
+      "--v5-type-font-ui",
+      "--v5-type-mono"
+    ],
+    "purpose": "Select cells or entire rows and columns in a read-only workbook.",
+    "usage": "Drag to select a range. Shift extends it. Hold Control or Command to add more ranges. Copy the selection into a spreadsheet.",
+    "onPhones": "Tap a cell or hold to reveal range handles. Drag a handle to extend the selection.",
+    "doAndDont": {
+      "do": [],
+      "dont": []
+    },
+    "states": [
+      "Multi-sheet workbook",
+      "Loading",
+      "Error"
+    ],
+    "related": [
+      "j3documentviewer",
+      "j3imageviewer",
+      "j3lightbox"
+    ],
+    "change": null,
+    "keyboard": "The workbook is one tab stop where spreadsheet keys work: arrow keys move the active cell and Shift extends the selection, Ctrl or Cmd with an arrow goes to the sheet's edge, Home and End go to the first and last column (with Ctrl or Cmd, the first and last cell), Enter and Shift+Enter move down and up, Tab and Shift+Tab move across cells and rows, Ctrl or Cmd+A selects the whole sheet, Ctrl or Cmd+C copies the selection, and F toggles full screen. Tab past the last cell or Shift+Tab before the first leaves the grid, and so does Escape followed by Tab. Escape first leaves full screen, else it reduces a wider selection to the active cell. The copy buttons, the Full screen button, the scroll viewport when the sheet overflows, and the J3Tabs sheet tabs are further tab stops. Keys pressed with Alt are left to the browser.",
+    "accessibility": "Shows one sheet of a workbook as a read-only table with role grid, named by the sheet, with aria-selected on every cell. The card has role group, takes focus, is named by title, and points aria-activedescendant at the active cell while that cell is drawn. A press selects a cell and a drag a block; Shift extends the selection, Ctrl or Cmd adds a block, a column heading or row number selects its column or row, and the corner selects every cell. On touch a drag scrolls, and a press held for 420 ms shows two 44 px handles that change the selection. The line above the grid shows the active cell's address and value; the line below is a polite status with the count, sum and average. Copied text is tab-separated, holds the unformatted values, starts every line at the selection's first column, and quotes a value that holds a tab, a line break or a quotation mark. The column heading, the row numbers and the first column stay in place while the sheet scrolls. Numbers align right, show 4 decimals under a heading with rate in it and 2 under one with a currency code in brackets; an empty value shows a dash. A sheet of more than 200 rows draws only the rows near the view, on one line each, and states its size with aria-rowcount and aria-rowindex. Selected cells fill color.v5.select and the active cell has a 1 px color.v5.active outline; in forced colours they use Highlight and HighlightText. Loading renders a two-line J3Skeleton, error a J3ErrorState whose button emits retry, and a workbook without sheets a J3EmptyState. The selectable prop sets text selection in the bar, the value line and the state messages; cells are selected as cells, never as text.",
+    "docsUrl": "https://j3w1.github.io/theme/components/j3sheetviewer/",
+    "markdownUrl": "https://j3w1.github.io/theme/components/j3sheetviewer.md"
+  }
+}

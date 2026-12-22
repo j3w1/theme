@@ -2206,6 +2206,23 @@ Import from `@j3w1/ui`.
 | `tab` | `tab: J3FileBrowserTab` |
 | `close-tab` | `tab: J3FileBrowserTab` |
 
+## J3SheetViewer
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `title` | `string` | No | `"Workbook"` |
+| `sheets` | `readonly J3Sheet[]` | No | — |
+| `loading` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `select` | `selection: J3SheetSelection` |
+| `retry` | — |
+
 ## J3Code
 
 Import from `@j3w1/ui`.

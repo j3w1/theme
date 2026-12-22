@@ -153,6 +153,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3DocumentCard: 19 * 1024, // measured 16894 B hosted CI 156730322038 (+10 % = 18584 B, next KiB; composes J3Card, J3Checkbox, J3Badge, J3Button, J3Icon, J3Match, J3Money, J3Status, J3Skeleton)
   J3DocumentGallery: 38 * 1024, // measured 35181 B hosted CI 156730322038 (+10 % = 38700 B, next KiB; composes J3Card, J3DocumentCard, J3SearchField, J3Select, J3Segmented, J3ScrollArea, J3Button, J3EmptyState, J3ErrorState, J3Skeleton)
   J3FileBrowser: 38 * 1024, // calibrated from hosted clean-install-proof (measured + 10 %, next KiB; composes J3Splitter, J3Tree, J3Menu, J3Tooltip, J3ScrollArea and J3EmptyState)
+  J3SheetViewer: 30 * 1024, // provisional, not measured yet: set from hosted clean-install-proof (measured + 10 %, next KiB; composes J3Card, J3ScrollArea, J3CopyButton, J3Tabs, J3Chip, J3EmptyState, J3ErrorState and J3Skeleton)
   // C6 components (C5/C6 coordinator).
   J3Code: 22 * 1024, // measured 19689 B (+10 % = 21658 B, next KiB; includes J3Button, J3Icon, J3CopyButton and J3ScrollArea)
   J3DiffView: 11 * 1024, // measured 9466 B (+10 % = 10413 B, next KiB; includes J3ScrollArea)
@@ -700,6 +701,7 @@ export default defineConfig({
       <J3DocumentCard id="doc-w12" type="PDF" title="W12 · SWIFT transfer" parties="Alderstone Bank" date="Dec 14" account="•••• 4812" :amount="18400" currency="USD" status="ok" status-label="Matched" redacted />
       <J3DocumentGallery :items="[{ id: 'doc-w12', type: 'PDF', title: 'W12 · SWIFT transfer', amount: 18400, currency: 'USD', status: 'ok' }]" :selected="['doc-w12']" :height="300" />
       <J3FileBrowser :items="[{ id: 'tokens.css', label: 'tokens.css' }]" model-value="tokens.css" footer="1 item" />
+      <J3SheetViewer title="Goods.xlsx" :sheets="[{ name: 'Goods', columns: ['SKU', 'Cartons'], rows: [['NP-101', 14], ['NP-102', 10]] }]" @select="(selection) => selection.ref" />
       <!-- C6 components (C5/C6 coordinator). -->
       <J3Code lang="ts" language="TypeScript" label="dispatch.ts" text="const pickup = { order: 'R22', boxes: 12 };" line-numbers :highlights="[1]" @copy="(value: string) => value" @error="(err: unknown) => err" />
       <J3Code inline lang="ts" text="packages/ui/src/index.ts" />
@@ -866,6 +868,7 @@ import type { J3GraphDensity, J3GraphGroup, J3GraphLink, J3GraphMethods, J3Graph
 import { registerMarks, type J3MarkInput, type J3PlatformMarkProps } from "@j3w1/ui";
 import type { J3BarcodeError, J3BarcodeLabelKind, J3BarcodeLabelMethods, J3BarcodeLabelProps, J3BarcodeLanguage, J3BarcodeSymbology } from "@j3w1/ui";
 import type { J3DocumentCardProps, J3DocumentCardView, J3DocumentGalleryBulkPayload, J3DocumentGalleryItem, J3DocumentGalleryProps } from "@j3w1/ui";
+import type { J3Sheet, J3SheetRange, J3SheetSelection, J3SheetValue, J3SheetViewerProps } from "@j3w1/ui";
 import type { J3FileBrowserEvents, J3FileBrowserProps, J3FileBrowserRow, J3FileBrowserRowKind, J3FileBrowserTimeUnit } from "@j3w1/ui";
 // C6 components: one import type statement each (C5/C6 coordinator).
 import type { J3CodeEvents, J3CodeProps, J3CodeSlots, J3CodeTab } from "@j3w1/ui";
@@ -1350,6 +1353,13 @@ export const documentGalleryProps: J3DocumentGalleryProps = { items: [documentGa
 export const badDocumentCardView: J3DocumentCardProps = { view: "table" };
 // @ts-expect-error J3DocumentGallery height is a number.
 export const badDocumentGalleryHeight: J3DocumentGalleryProps = { height: "320px" };
+export const sheetValue: J3SheetValue = 14;
+export const sheetRange: J3SheetRange = { top: 0, bottom: 1, left: 0, right: 1 };
+export const sheet: J3Sheet = { name: "Goods", columns: ["SKU", "Cartons"], rows: [["NP-101", sheetValue], ["NP-102", null]] };
+export const sheetSelection: J3SheetSelection = { sheet: "Goods", row: 0, col: 1, ref: "B1", value: sheetValue, ranges: [sheetRange] };
+export const sheetViewerProps: J3SheetViewerProps = { title: "Goods.xlsx", sheets: [sheet], loading: false, selectable: true };
+// @ts-expect-error J3SheetViewer rows are arrays of cell values.
+export const badSheetRows: J3SheetViewerProps = { sheets: [{ name: "Goods", columns: ["SKU"], rows: ["NP-101"] }] };
 export const fileBrowserKind: J3FileBrowserRowKind = "folder";
 export const fileBrowserTimeUnit: J3FileBrowserTimeUnit = "s";
 export const fileBrowserRow: J3FileBrowserRow = { id: "r1", name: "tokens.css", date: "Dec 12", time: 946684800, timeUnit: fileBrowserTimeUnit, type: "CSS", size: "4 KB", bytes: 4096, group: "Today", kind: fileBrowserKind };

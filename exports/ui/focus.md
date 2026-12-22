@@ -198,6 +198,12 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3FileBrowser | Each pinned place button (when places is set in classic mode) | 1 px solid v5 focus red, 1 px inside its edge |
 | J3FileBrowser | The folder tree's one tab stop: the focused or first enabled tree item | 1 px solid v5 focus red, 3 px inside its edge |
 | J3FileBrowser | The pane splitter handle (classic mode) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3SheetViewer | The workbook, where spreadsheet keys work (the ring moves to -1 px in full screen) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3SheetViewer | The Copy selection button | J3Button's ring |
+| J3SheetViewer | The Copy sheet button | J3Button's ring |
+| J3SheetViewer | The Full screen button | J3Button's ring |
+| J3SheetViewer | The grid's scroll viewport (when the sheet overflows) | J3ScrollArea's ring |
+| J3SheetViewer | The sheet tabs' one tab stop (when the workbook has two or more sheets) | 1 px solid v5 focus red, 3 px inside its edge |
 | J3Code | The active header tab (when tabs are provided) | 1 px solid v5 focus red, 3 px inside its edge |
 | J3Code | The wrap toggle button in the header strip | 1 px solid v5 focus red, 3 px inside its edge |
 | J3Code | The fullscreen toggle and exit button in the header strip (when not folded) | 1 px solid v5 focus red, 3 px inside its edge |

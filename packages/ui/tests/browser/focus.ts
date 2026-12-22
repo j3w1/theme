@@ -55,7 +55,7 @@ import { J3Ledger, J3Reconcile } from "../../src/index";
 // C5 components: one import statement each (C5 coordinator).
 import { J3PlatformMark } from "../../src/index";
 import { J3BarcodeLabel } from "../../src/index";
-import { J3DocumentCard, J3DocumentGallery } from "../../src/index";
+import { J3DocumentCard, J3DocumentGallery, J3SheetViewer } from "../../src/index";
 import { J3FileBrowser } from "../../src/index";
 // C6 components: one import statement each (C5/C6 coordinator).
 import { J3Code, J3CodeEditor, J3Diagnostics, J3DiffView, J3EditorSearch, J3JsonViewer, J3LogViewer, J3Terminal } from "../../src/index";
@@ -409,6 +409,11 @@ createApp(() => [
     modelValue: "tokens.css",
     footer: "2 items · 1 selected",
   }, { detail: () => "tokens.css · 18 KB" })),
+  // One long cell: Tab past the last cell leaves the grid, and the sheet still scrolls sideways.
+  box("J3SheetViewer", h(J3SheetViewer, {
+    title: "Notes.xlsx",
+    sheets: [{ name: "Notes", columns: ["Note"], rows: [["Carton four waits for its label. ".repeat(12)]] }, { name: "Rates", columns: ["Rate"], rows: [[7.2485]] }],
+  })),
   // C6 components (C5/C6 coordinator).
   box("J3Code", [
     h(J3Code, {

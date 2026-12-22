@@ -441,6 +441,11 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3SheetViewer",
+      "id": "j3sheetviewer",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3SidebarNav",
       "id": "j3sidebarnav",
       "import": "@j3w1/ui"
@@ -2563,6 +2568,24 @@
     "j3-select-trigger--ghost",
     "j3-select-value",
     "j3-selectable",
+    "j3-sheet-viewer",
+    "j3-sheet-viewer--full",
+    "j3-sheet-viewer-actions",
+    "j3-sheet-viewer-active",
+    "j3-sheet-viewer-bar",
+    "j3-sheet-viewer-cell",
+    "j3-sheet-viewer-full",
+    "j3-sheet-viewer-gap",
+    "j3-sheet-viewer-handle",
+    "j3-sheet-viewer-letter",
+    "j3-sheet-viewer-name",
+    "j3-sheet-viewer-number",
+    "j3-sheet-viewer-scroll",
+    "j3-sheet-viewer-summary",
+    "j3-sheet-viewer-table",
+    "j3-sheet-viewer-table--long",
+    "j3-sheet-viewer-title",
+    "j3-sheet-viewer-value",
     "j3-sidebar-nav",
     "j3-sidebar-nav--groups",
     "j3-sidebar-nav-arrow",

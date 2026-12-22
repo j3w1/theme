@@ -99,6 +99,10 @@ function onKeydown(event: KeyboardEvent): void {
   }
 }
 
+const rootAttrs = computed(() => ({
+  role: "group", tabindex: 0, "aria-label": props.title, "aria-activedescendant": activeId.value, onKeydown,
+}));
+
 function onContextmenu(event: Event): void {
   // The long press that shows the handles would also open the browser's menu.
   if (handles.value) event.preventDefault();
@@ -136,11 +140,7 @@ function onContextmenu(event: Event): void {
     :class="['j3-sheet-viewer', { 'j3-sheet-viewer--full': full }]"
     data-j3-cmp="J3SheetViewer"
     :selectable="resolvedSelectable"
-    role="group"
-    tabindex="0"
-    :aria-label="title"
-    :aria-activedescendant="activeId"
-    @keydown="onKeydown"
+    v-bind="rootAttrs"
   >
     <header class="j3-sheet-viewer-bar">
       <div class="j3-sheet-viewer-name">
@@ -187,7 +187,7 @@ function onContextmenu(event: Event): void {
           <tr v-if="range.start" class="j3-sheet-viewer-gap" aria-hidden="true">
             <td :colspan="grid.columns.length + 1" :style="{ height: `${range.start * rowHeight}px` }" />
           </tr>
-          <tr v-for="{ cells, r } in rows" :key="r" :data-row="r" :aria-rowindex="windowed ? r + 2 : undefined">
+          <tr v-for="{ cells, r } in rows" :key="r" v-bind="{ 'data-row': r }" :aria-rowindex="windowed ? r + 2 : undefined">
             <th scope="row">{{ numberText(r + 1) }}</th>
             <td
               v-for="(_, c) in grid.columns"
@@ -202,12 +202,12 @@ function onContextmenu(event: Event): void {
             >{{ cellText(grid, cells[c], c) }}<template v-if="handles"><span
               v-if="r === anchor.r && c === anchor.c"
               class="j3-sheet-viewer-handle"
-              data-edge="start"
+              v-bind="{ 'data-edge': 'start' }"
               aria-hidden="true"
             /><span
               v-if="r === cursor.r && c === cursor.c"
               class="j3-sheet-viewer-handle"
-              data-edge="end"
+              v-bind="{ 'data-edge': 'end' }"
               aria-hidden="true"
             /></template></td>
           </tr>
