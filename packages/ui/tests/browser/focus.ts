@@ -484,14 +484,16 @@ createApp(() => [
   box("J3Diagnostics", h(J3Diagnostics, {
     items: [{ file: "App.vue", line: 12, state: "error", message: "Missing label" }],
   })),
-  box("J3SettingsPanel", h(J3SettingsPanel, {
+  // A phone shows either the sections or the open section's rows (settings-panel.spec.mjs covers that switch).
+  // Here both stay visible at every width, so each listed part can be reached.
+  box("J3SettingsPanel", [h("style", '[data-c0="J3SettingsPanel"] .j3-settings-panel-nav { display: flex; } [data-c0="J3SettingsPanel"] .j3-settings-panel-pane { display: flex; }'), h(J3SettingsPanel, {
     unsaved: 1,
     footerLink: { label: "API keys", href: "#api-keys" },
     sections: [{ id: "privacy", label: "Privacy", rows: [
       { id: "mask", title: "Mask amounts on open", control: "switch", value: true },
       { id: "export", title: "Export audit trail", control: "button", actionLabel: "Export" },
     ] }],
-  })),
+  })]),
   box("J3ExampleFrame", h(J3ExampleFrame, {
     code: '<J3Status state="ok" label="Delivered" />',
     playground: "playground-j3status",
