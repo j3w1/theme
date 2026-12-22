@@ -1,5 +1,5 @@
 j3w1/theme implementation brief — menu
-theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-BBIvQFwGEZ7nVL/C0BeyW8llL/IxLZuG+2zdOVFNCYk=
+theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-2MHfUq22s5taXQLQa6o8nyxK8+lSh+nMxovqrqJf2u0=
 pin: https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/components/menu.json
 spec: spec/components/menu.md  site: https://j3w1.github.io/theme/reference/#c-menu
 maturity: stable  priority: R1

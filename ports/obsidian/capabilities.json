@@ -2492,6 +2492,11 @@
       "surface": "extended-content",
       "reason": "color.v5.optical-white: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
     },
+    "color.v5.document-page": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.document-page: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
     "color.v5.sky": {
       "state": "out-of-scope",
       "surface": "extended-content",

@@ -2484,6 +2484,11 @@
       "surface": "unsupported",
       "reason": "color.v5.optical-white: Outside Windows visual adapter scope; preserve host semantics."
     },
+    "color.v5.document-page": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "color.v5.document-page: Outside Windows visual adapter scope; preserve host semantics."
+    },
     "color.v5.sky": {
       "state": "unsupported",
       "surface": "unsupported",

@@ -85,6 +85,7 @@ ordered by topic.
 | D-080 | color.v5.explorer-selected-border | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look; ref-10 explicit reference, Analyst A93) |
 | D-081 | color.v5.optical-white | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look; Analyst A104) |
 | D-082 | parity tolerance: bounded SVG anti-aliasing (named captures) | accepted | 2026-12-21 | owner (j3w1, words "Allow with hard limits") |
+| D-084 | color.v5.document-page | accepted | 2026-12-21 | owner (j3w1, decision 236 v1.38 final look, Analyst A195) |
 
 ### Typography and density
 
@@ -1674,3 +1675,9 @@ These are optics of the user's own colour, not theme surfaces, so they need true
 The list names each capture (component, state, profile), its SVG child elements, its reference run and its per-side caps. A capture joins the list only by an Analyst ruling naming it, with its evidence from at least three runs. Raising a cap needs a new ruling. Anything else fails as before. D-076 and A26.2 are unchanged.
 
 **Status.** accepted · 2026-12-21 · owner (j3w1, decision 250).
+
+## D-084 color.v5.document-page
+
+**Decision.** `color.v5.document-page` = `#0d0707` (ramp step wine-100): the fill of the page sheet in J3DocumentViewer, and nothing else. Its frame stays `color.v5.line`. It is not `color.v5.strip` (D-060), which has the same value and fills header strips: a sheet of paper and a strip must be able to change separately, as D-060 already ruled for strip and hover. The viewer's search bar keeps strip. Source: `design/docs-site-v1.38.html:4339`. Census v23 row 118.
+
+**Status.** accepted · 2026-12-21 · owner (j3w1, decision 236 v1.38 final look, Analyst A195).

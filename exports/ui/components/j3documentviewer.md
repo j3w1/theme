@@ -125,6 +125,7 @@ Import from `@j3w1/ui`.
 ## Tokens
 
 - `--color-v5-data-rule`
+- `--color-v5-document-page`
 - `--color-v5-heading`
 - `--color-v5-line`
 - `--color-v5-raised`
