@@ -7,7 +7,7 @@
   "version": "5.0.0-alpha.0",
   "counts": {
     "components": 153,
-    "shippedComponents": 122,
+    "shippedComponents": 128,
     "pages": 41,
     "total": 194
   },
@@ -140,9 +140,9 @@
         "j3dosanddonts"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3apitable/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3apitable.md"
     },
     {
       "id": "j3appbar",
@@ -494,9 +494,9 @@
         "j3apitable"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3callout/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3callout.md"
     },
     {
       "id": "j3card",
@@ -1165,9 +1165,9 @@
         "j3versionswitch"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3docslayout/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3docslayout.md"
     },
     {
       "id": "j3docsoutline",
@@ -1189,9 +1189,9 @@
         "j3versionswitch"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3docsoutline/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3docsoutline.md"
     },
     {
       "id": "j3docssearch",
@@ -1318,9 +1318,9 @@
         "j3apitable"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3dosanddonts/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3dosanddonts.md"
     },
     {
       "id": "j3drawer",
@@ -2560,9 +2560,9 @@
         "j3docssearch"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3pager/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3pager.md"
     },
     {
       "id": "j3pagination",
