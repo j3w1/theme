@@ -115,12 +115,9 @@ const routerCurrentRoute = (): {
 
 // Only a scrollKey makes the nav remember its scroll position (A8), through the same keys and history memory as
 // J3ScrollArea and J3Panel.
-const revealFresh = () => {
-  if (key() && !memory.restored.value) show();
-};
 const key = useAreaKey(() => props.scrollKey ?? "", () => {
   memory.reread();
-  revealFresh();
+  arrive();
 });
 const memory = useScrollMemory(key, root);
 let mounted = false;
@@ -128,6 +125,17 @@ let navToken = 0;
 
 // The current item still has to be shown: its row may only arrive with later groups.
 let unseen = false;
+// The page whose position was restored on arrival, until the current item follows it.
+let landed: string | null = null;
+/**
+ * On a mount, a new key, Back or Forward: a remembered position wins, else the current item is shown (A142). The
+ * router may set the current item only afterwards.
+ */
+function arrive() {
+  landed = key() && memory.restored.value ? window.location.href : null;
+  if (landed === null) show();
+  else unseen = false;
+}
 function show() {
   unseen = true;
   void nextTick(reveal);
@@ -144,34 +152,29 @@ function reveal() {
   view.scrollTop += Math.min(0, a.top - b.top) + Math.max(0, a.bottom - b.bottom);
 }
 
-// Where the last Back, Forward or fragment move landed, until the current item follows it.
-let landed: string | null = null;
 const onPopstate = () => {
-  landed = window.location.href;
-  void nextTick(revealFresh);
+  if (key()) arrive();
 };
 onMounted(() => {
   mounted = true;
   window.addEventListener("popstate", onPopstate);
-  // A new page or a deep link shows its current item; a remembered position wins (A142).
-  if (!memory.restored.value) show();
+  arrive();
 });
 onBeforeUnmount(() => {
   mounted = false;
   window.removeEventListener("popstate", onPopstate);
 });
-watch([current, branchKey], ([nextCurrent], [previous]) => {
+watch([current, branchKey], ([nextCurrent, nextBranch], [previous]) => {
   openBranch();
   if (nextCurrent === previous) {
     // The branch alone changed, as when groups arrive late.
-    if (unseen || !memory.restored.value) show();
+    if (nextBranch !== null && (unseen || !memory.restored.value)) show();
     return;
   }
   unseen = false;
   // A model cleared while the next page loads has nothing to show yet.
   if (nextCurrent === undefined) return;
-  // On Back and Forward the router updates the model after popstate: keep the position restored there.
-  const returned = landed === window.location.href && memory.restored.value;
+  const returned = landed === window.location.href;
   landed = null;
   if (!returned) show();
 });
@@ -185,6 +188,7 @@ function toggle(path: string, button: HTMLElement) {
 
 function choose(item: J3SidebarNavItem) {
   const value = itemValue(item);
+  landed = null;
   if (!isBound()) own.value = value;
   emit("update:modelValue", value);
   emit("select", item);

@@ -643,8 +643,9 @@ it.each(["app/late", undefined])("reveals a new page's current item once its lat
       await again.setProps({ groups });
       await nextTick();
       expect(again.get("nav").element.scrollTop).toBe(0);
+      // Back to a, then Forward to b, where the router clears the model before it sets the page's own.
       navHost.back();
-      await again.setProps({ modelValue: undefined });
+      await again.setProps({ modelValue: "overview" });
       navHost.forward();
       await again.setProps({ modelValue: undefined });
       await again.setProps({ modelValue: "profile" });
@@ -652,6 +653,79 @@ it.each(["app/late", undefined])("reveals a new page's current item once its lat
       expect(again.get("nav").element.scrollTop).toBe(0);
       again.unmount();
     } else wrapper.unmount();
+  } finally {
+    navHost.cleanup();
+  }
+});
+
+it.each([undefined, "overview"])("keeps a restored position when the router sets the current item after mount, first value=%s", async (first) => {
+  const navHost = stubNavigation("reload", { "j3:scroll:app/reload": { top: 5, left: 0 } }, "/b");
+  stubLayout({ Overview: 20, Profile: 190 });
+  try {
+    const wrapper = mount(J3SidebarNav, { props: { groups, modelValue: first, scrollKey: "app/reload" }, attachTo: document.body });
+    const nav = wrapper.get("nav");
+    await nextTick();
+    await wrapper.setProps({ modelValue: "profile" });
+    await nextTick();
+    expect(nav.element.scrollTop).toBe(5);
+    // The next page is a new one: its current item is shown.
+    navHost.push({}, "next", "/c");
+    await wrapper.setProps({ modelValue: "overview" });
+    nav.element.scrollTop = 0;
+    await nav.trigger("scroll");
+    navHost.push({}, "after", "/d");
+    await wrapper.setProps({ modelValue: "profile" });
+    await nextTick();
+    expect(nav.element.scrollTop).toBe(118);
+    wrapper.unmount();
+  } finally {
+    navHost.cleanup();
+  }
+});
+
+it("shows the router's current item after mount when nothing was restored, even after a first reveal was saved", async () => {
+  const navHost = stubNavigation("fresh", {}, "/b");
+  stubLayout({ Overview: 150, Profile: 190 });
+  try {
+    const wrapper = mount(J3SidebarNav, { props: { groups, modelValue: "overview", scrollKey: "app/fresh" }, attachTo: document.body });
+    const nav = wrapper.get("nav");
+    await nextTick();
+    expect(nav.element.scrollTop).toBe(78);
+    await nav.trigger("scroll");
+    await wrapper.setProps({ modelValue: "profile" });
+    await nextTick();
+    expect(nav.element.scrollTop).toBe(118);
+    wrapper.unmount();
+  } finally {
+    navHost.cleanup();
+  }
+});
+
+it("does not let late groups or a cleared filter scroll over a position the nav restored or the reader chose", async () => {
+  const navHost = stubNavigation("key-late", { "j3:scroll:app/given": { top: 5, left: 0 } }, "/b");
+  stubLayout({ Overview: 20, Profile: 190 });
+  try {
+    // The key arrives after mount and restores a position before the current item's group loads.
+    const given = mount(J3SidebarNav, { props: { groups: [groups[0]], modelValue: "profile", scrollKey: undefined as string | undefined }, attachTo: document.body });
+    await nextTick();
+    await given.setProps({ scrollKey: "app/given" });
+    await nextTick();
+    await given.setProps({ groups });
+    await nextTick();
+    expect(given.get("nav").element.scrollTop).toBe(5);
+    given.unmount();
+
+    // The current item was already in view; a filter hides its group while the reader scrolls.
+    const filtered = mount(J3SidebarNav, { props: { groups, modelValue: "overview", scrollKey: "app/filter" }, attachTo: document.body });
+    const nav = filtered.get("nav");
+    await nextTick();
+    await filtered.setProps({ groups: [groups[1]] });
+    nav.element.scrollTop = 60;
+    await nav.trigger("scroll");
+    await filtered.setProps({ groups });
+    await nextTick();
+    expect(nav.element.scrollTop).toBe(60);
+    filtered.unmount();
   } finally {
     navHost.cleanup();
   }
