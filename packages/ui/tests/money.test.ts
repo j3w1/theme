@@ -1422,6 +1422,15 @@ it("C3-04b (#312, a8.2, a10.1): hands off pre-existing html[data-j3-privacy='1']
   }
 });
 
+it("#549: a digit's edge gets 1 px of room only before a unit code or note, and the root never clips", () => {
+  const moneyCss = readFileSync(path.join(pkgRoot, "src/styles/components/j3money.css"), "utf8");
+  const room = moneyCss.match(/\.j3-money > \.j3-money-val:not\(:last-child, \.j3-money-val--masked\) \{([^}]*)\}/)?.[1] ?? "";
+  expect(room).toContain("display: inline-flex;");
+  expect(room).toContain("margin-inline-end: -1px;");
+  expect(moneyCss).toMatch(/:not\(:last-child, \.j3-money-val--masked\)::after \{[^}]*flex: 0 1 1px;[^}]*min-width: 0;/);
+  expect(moneyCss.match(/\n  \.j3-money \{([^}]*)\}/)?.[1]).not.toContain("overflow");
+});
+
 it("A125 (#501): J3Money keeps integer and numeric figure unbroken and moves wrap/scroll containment outside digits", () => {
   const moneyCss = readFileSync(path.join(pkgRoot, "src/styles/components/j3money.css"), "utf8");
   expect(moneyCss).not.toMatch(/\.j3-money-int\s*\{[^}]*white-space:\s*normal/);
