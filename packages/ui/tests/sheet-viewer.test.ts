@@ -98,6 +98,20 @@ describe("J3SheetViewer", () => {
     expect(selected(wrapper)).toHaveLength(15);
   });
 
+  it("follows the one table look: lines under 6 rows, stripes on every second row from 6 (decision 195)", () => {
+    const rows = (count: number) => Array.from({ length: count }, (_, i) => [`R${i + 1}`]);
+    const look = (count: number) => {
+      const wrapper = viewer({ sheets: [{ name: "S", columns: ["A"], rows: rows(count) }] });
+      return [
+        wrapper.get("table").classes("j3-sheet-viewer-table--lines"),
+        wrapper.findAll(".j3-sheet-viewer-row--zebra").map(row => Number(row.attributes("data-row"))),
+      ];
+    };
+    expect(look(5)).toEqual([true, []]);
+    expect(look(6)).toEqual([false, [1, 3, 5]]);
+    expect(look(400)[1]).toSatisfy((striped: number[]) => striped.length > 2 && striped.every(row => row % 2 === 1));
+  });
+
   it("puts the selection back when a drag is cancelled", async () => {
     const wrapper = viewer();
     await press(cell(wrapper, 1, 1), {}, "pointercancel");

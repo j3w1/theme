@@ -1,10 +1,10 @@
 /* J3SheetViewer (C5 row 8): a read-only workbook in a J3Card with no padding. A v5 raised bar (6 / 10 px) holds the
    14 px sheet icon, the bold file name and the copy and full-screen actions; a v5 raised line names the active cell and
-   its value. The grid is 240 px high with 5 / 6 px cells, 1 px v5 hairline rules, a frozen v5 strip heading over a 1 px
-   v5 structure rule, a frozen 38 px row-number column and a frozen v5 raised first column. Selected cells take v5 select
+   its value. The grid is 240 px high with 5 / 6 px cells, a frozen v5 strip heading over a 1 px v5 structure rule, a
+   frozen 38 px row-number column and a frozen v5 raised first column. Rows follow the one table look (decision 195,
+   Analyst A195): 1 px v5 hairlines between fewer than 6 rows, v5 zebra on every second row from 6. Selected cells take v5 select
    and v5 heading; the active cell keeps a 1 px v5 active ring. A summary line and J3Tabs close the frame. Full screen
-   fixes the same element over the page on v5 canvas. Values are v1.38's own component rules, without the docs page's
-   prose table rules (A15, A23), with D-061 text sizes. */
+   fixes the same element over the page on v5 canvas, with D-061 text sizes. */
 @layer j3.components {
   .j3-card.j3-sheet-viewer {
     position: relative;
@@ -91,39 +91,51 @@
     min-width: 100%;
     border-collapse: separate;
     border-spacing: 0;
-    font: 400 var(--v5-type-font-ui) / calc(1.230769rem * 0.8125) var(--v5-type-mono);
+    font: 400 var(--v5-type-font-ui) / 1.5 var(--v5-type-mono);
     font-variant-numeric: tabular-nums;
     user-select: none;
   }
   .j3-sheet-viewer-table :is(td, th) {
     padding: 5px var(--v5-size-space-6);
     border: 0;
-    border-bottom: var(--v5-size-hair) solid var(--color-v5-hairline);
     color: var(--color-v5-text);
     text-align: left;
     vertical-align: middle;
     white-space: nowrap;
-    overflow-wrap: anywhere;
+    overflow-wrap: normal;
     /* Fingers scroll; a mouse drag selects either way. */
     touch-action: pan-x pan-y pinch-zoom;
     cursor: cell;
   }
-  .j3-sheet-viewer-table th { font-weight: var(--font-weight-bold); cursor: pointer; }
+  .j3-sheet-viewer-table th { font-size: var(--v5-type-font-caption); cursor: pointer; }
   .j3-sheet-viewer-table thead th {
     position: sticky;
     top: 0;
     z-index: 3;
-    border-bottom-color: var(--color-v5-structure);
+    border-bottom: var(--v5-size-hair) solid var(--color-v5-structure);
     background: var(--color-v5-strip);
     color: var(--color-v5-rose);
+    font-weight: var(--font-weight-bold);
   }
   .j3-sheet-viewer-table thead th + th::before {
     content: "";
     position: absolute;
-    inset: 25% auto 0 0;
-    width: var(--hair);
-    background: var(--color-v5-header-separator);
+    inset: 25% auto 1px -1.5px;
+    width: 3px;
+    background: linear-gradient(to right, transparent 1px, var(--color-v5-header-separator) 1px calc(1px + var(--hair)), transparent calc(1px + var(--hair)));
+    pointer-events: none;
   }
+  .j3-sheet-viewer-table tbody > tr { position: relative; }
+  .j3-sheet-viewer-table--lines tbody > tr:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    z-index: 2;
+    height: var(--v5-size-hair);
+    background: var(--color-v5-hairline);
+    pointer-events: none;
+  }
+  .j3-sheet-viewer-table .j3-sheet-viewer-row--zebra { background: var(--color-v5-zebra); }
   .j3-sheet-viewer-letter { margin-inline-end: var(--v5-size-space-4); color: var(--color-v5-subtle); font-size: var(--v5-type-font-caption); font-weight: 400; }
   .j3-sheet-viewer-table .j3-sheet-viewer-number { text-align: right; }
   .j3-sheet-viewer-table td.j3-sheet-viewer-number { color: var(--color-v5-heading); }
@@ -149,9 +161,7 @@
     position: sticky;
     left: var(--_j3-sheet-first);
     z-index: 2;
-    border-right: var(--v5-size-hair) solid var(--color-v5-line);
     background: var(--color-v5-raised);
-    font-weight: var(--font-weight-bold);
   }
   .j3-sheet-viewer-table thead tr > :is(:first-child, :nth-child(2)) { z-index: 4; }
 

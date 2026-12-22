@@ -161,7 +161,7 @@ function onContextmenu(event: Event): void {
     </div>
     <J3ScrollArea ref="scroller" class="j3-sheet-viewer-scroll" both :label="`${grid.name} grid`" :selectable="resolvedSelectable">
       <table
-        :class="['j3-sheet-viewer-table', { 'j3-sheet-viewer-table--long': windowed }]"
+        :class="['j3-sheet-viewer-table', { 'j3-sheet-viewer-table--long': windowed, 'j3-sheet-viewer-table--lines': grid.rows.length < 6 }]"
         :style="numbers"
         role="grid"
         aria-readonly="true"
@@ -187,7 +187,7 @@ function onContextmenu(event: Event): void {
           <tr v-if="range.start" class="j3-sheet-viewer-gap" aria-hidden="true">
             <td :colspan="grid.columns.length + 1" :style="{ height: `${range.start * rowHeight}px` }" />
           </tr>
-          <tr v-for="{ cells, r } in rows" :key="r" v-bind="{ 'data-row': r }" :aria-rowindex="windowed ? r + 2 : undefined">
+          <tr v-for="{ cells, r } in rows" :key="r" v-bind="{ 'data-row': r }" :class="{ 'j3-sheet-viewer-row--zebra': grid.rows.length > 5 && r % 2 === 1 }" :aria-rowindex="windowed ? r + 2 : undefined">
             <th scope="row">{{ numberText(r + 1) }}</th>
             <td
               v-for="(_, c) in grid.columns"
