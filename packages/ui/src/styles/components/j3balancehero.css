@@ -68,11 +68,11 @@
   }
 
   /* Analyst A200: shrink the unbroken amount to the card, down to the card-size amount; below that it scrolls
-     sideways. Half a pixel per character covers glyph advances the browser rounds to whole pixels. */
+     sideways. */
   .j3-balance-hero > .j3-balance-hero-main .j3-money--hero {
     font-size: max(
       calc(1.538462rem * 0.8125),
-      min(calc(2.461538rem * 0.8125), calc((100cqi - var(--_j3-amount-chars) * 0.5px) / var(--_j3-amount-em)))
+      min(calc(2.461538rem * 0.8125), calc(100cqi / var(--_j3-amount-em)))
     );
   }
 
