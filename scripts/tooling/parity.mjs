@@ -18,7 +18,7 @@ import {
   captureFacts, checkOutput, chooseCropMargin, collectZeroMarginPaintSnapshot, compareBackdrops, compareValues, cropBox, CropOverflow, declaredProps, driveOf, evaluateSheetPaint, evaluateZeroMarginPaint, holderWidth, isWholeDevicePixelOrigin, judge, KIT_MOTION_CSS, kitProps,
   loadComponent, loadPreviousSummary, MARGIN, matrixName, MEASURED_STYLE_PROPERTIES, NOT_COMPARABLE_OVERFLOW, notComparableFor, parityBrowserArgs, parseArgs, profileName, profiles, readReference,
   rectDeltas, Refusal, runnerClassOf, scrollerContentSize, splitInputs, fixtureInputs, REFERENCE_SHA256, repoRoot, summarizeRasterOnly,
-  summarizeShiftCompares, summaryMarkdown, targetOf, viewportOf, wholePixelShift,
+  summarizeShiftCompares, summaryMarkdown, targetOf, viewportOf, wholePixelShift, resetVisualViewport,
 } from "./parity-lib.mjs";
 
 const sha = bytes => createHash("sha256").update(bytes).digest("hex");
@@ -259,6 +259,12 @@ function crop(rect, viewport, side, margin = MARGIN, referenceSheet = null) {
 /** Collects the A141 zero-margin paint containment snapshot via parity-lib's shared DOM collector (a1.1). */
 const inspectZeroMarginPaint = (page, selector) => page.evaluate(collectZeroMarginPaintSnapshot, selector);
 
+/** The crop is measured in the layout viewport, so an offset of the visual one is cleared first, on both sides (#597). */
+async function clearVisualViewport(page) {
+  const was = await page.evaluate(resetVisualViewport, null);
+  if (was.top !== 0 || was.left !== 0) await settle(page);
+}
+
 const shot = (page, clip) => page.screenshot({ clip, animations: "disabled", caret: "hide", scale: "device" });
 
 /** Changed pixels and a diff image: changed pixels magenta over the dimmed v1.38 crop; size differences count. */
@@ -482,6 +488,7 @@ async function captureV138(browser, { origin, reference, fonts, component, state
     // Keyboard focus may scroll the page; bring the specimen back to the middle without moving focus. The scroll moves
     // in whole steps of the placement's step, so a whole-pixel specimen stays whole.
     if (how === "focus") { await centre(); await settle(page); }
+    await clearVisualViewport(page);
     const result = await measure(page, v138Selector, component.parts, fonts.families, target);
     if (state.svgSelectors) result.svgBoxes = await page.evaluate(svgBoxes, {
       root: v138Selector, selectors: state.svgSelectors, badge: state.badge, margin: MARGIN, dpr: profile.dpr,
@@ -645,6 +652,7 @@ async function captureKit(browser, {
     const how = driveOf(state, "kit");
     const target = targetOf(state, "kit");
     await drive(page, state.kit, how, component.parts[target]);
+    await clearVisualViewport(page);
     const result = await measure(page, state.kit, component.parts, fonts.families, target);
     if (state.svgSelectors) result.svgBoxes = await page.evaluate(svgBoxes, {
       root: state.kit, selectors: state.svgSelectors, badge: state.badge, margin: MARGIN, dpr: profile.dpr,
