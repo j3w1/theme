@@ -68,6 +68,7 @@ import J3Text from "./components/J3Text.vue";
 import J3RelativeTime from "./components/J3RelativeTime.vue";
 import J3SkipLink, { type J3SkipLinkProps } from "./components/J3SkipLink.vue";
 import J3Breadcrumbs, { type J3BreadcrumbItem, type J3BreadcrumbsProps, type J3BreadcrumbsSlots } from "./components/J3Breadcrumbs.vue";
+import J3Prose from "./components/J3Prose.vue";
 import J3Splitter from "./components/J3Splitter.vue";
 import J3Page from "./components/J3Page.vue";
 import J3PageHeader from "./components/J3PageHeader.vue";
@@ -200,6 +201,8 @@ export { J3RelativeTime };
 export type { J3RelativeTimeProps } from "./components/J3RelativeTime.vue";
 export { J3SkipLink, type J3SkipLinkProps };
 export { J3Breadcrumbs, type J3BreadcrumbItem, type J3BreadcrumbsProps, type J3BreadcrumbsSlots };
+export { J3Prose };
+export type { J3ProseElement, J3ProseProps } from "./components/J3Prose.vue";
 export { J3Splitter };
 export type { J3SplitterProps } from "./components/J3Splitter.vue";
 export { J3Page };
@@ -596,6 +599,7 @@ export const components: {
   readonly J3RelativeTime: typeof J3RelativeTime;
   readonly J3SkipLink: typeof J3SkipLink;
   readonly J3Breadcrumbs: typeof J3Breadcrumbs;
+  readonly J3Prose: typeof J3Prose;
   readonly J3Splitter: typeof J3Splitter;
   readonly J3Page: typeof J3Page;
   readonly J3PageHeader: typeof J3PageHeader;
@@ -712,6 +716,7 @@ export const components: {
   J3RelativeTime,
   J3SkipLink,
   J3Breadcrumbs,
+  J3Prose,
   J3Splitter,
   J3Page,
   J3PageHeader,
@@ -853,6 +858,7 @@ declare module "vue" {
     J3RelativeTime: typeof J3RelativeTime;
     J3SkipLink: typeof J3SkipLink;
     J3Breadcrumbs: typeof J3Breadcrumbs;
+    J3Prose: typeof J3Prose;
     J3Splitter: typeof J3Splitter;
     J3Page: typeof J3Page;
     J3PageHeader: typeof J3PageHeader;

@@ -108,6 +108,9 @@
   :where(.j3-menu[data-j3-selectable="true"]) { user-select: text; }
   :where(.j3-menu[data-j3-selectable="false"]) { user-select: none; }
   :where(.j3-menu[data-j3-selectable="all"]) { user-select: all; }
+  :where(.j3-prose[data-j3-selectable="true"]) { user-select: text; }
+  :where(.j3-prose[data-j3-selectable="false"]) { user-select: none; }
+  :where(.j3-prose[data-j3-selectable="all"]) { user-select: all; }
   :where(.j3-splitter[data-j3-selectable="true"]) { user-select: text; }
   :where(.j3-splitter[data-j3-selectable="false"]) { user-select: none; }
   :where(.j3-splitter[data-j3-selectable="all"]) { user-select: all; }
