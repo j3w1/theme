@@ -1,0 +1,53 @@
+import { createApp, h, ref } from "vue";
+import UI, { J3AppBar, J3Button, J3Menu, J3Provider, J3Select, J3Switch, J3Tabs } from "../../src/index";
+
+// J3AppBar's dense steps (#448): one bar with an inline menu, which steps to dense, and one without, which steps to
+// fallback-dense. The same controls stand alone under "defaults", with no hook set.
+const host = window as unknown as { setDenseWidth: (px: number) => void };
+
+document.getElementById("app")?.setAttribute("hidden", "");
+const target = document.body.appendChild(document.createElement("section"));
+target.id = "app-bar-dense-fixture";
+target.style.cssText = "padding: 24px; display: grid; gap: 20px";
+
+const width = ref(1000);
+host.setDenseWidth = (px: number) => { width.value = px; };
+const strict = ref(false);
+const environment = ref("Production");
+
+const strictSwitch = () =>
+  h(J3Switch, {
+    label: "Strict mode",
+    modelValue: strict.value,
+    "onUpdate:modelValue": (value: boolean) => { strict.value = value; },
+  });
+const environmentSelect = () =>
+  h(J3Select<string>, {
+    label: "Environment",
+    options: ["Production", "Staging"],
+    modelValue: environment.value,
+    "onUpdate:modelValue": (value: string) => { environment.value = value; },
+  });
+const tabs = () => h(J3Tabs, { label: "Sections", items: ["Work", "Logs"], modelValue: "Logs" });
+const bar = (id: string, children: () => unknown) =>
+  h("div", { "data-id": id, style: `width: ${width.value}px` }, [children() as never]);
+
+createApp(() =>
+  h(J3Provider, null, () => [
+    bar("dense", () =>
+      h(J3AppBar, { brand: "app" }, {
+        default: () => [strictSwitch(), environmentSelect(), h(J3Button, { variant: "danger" }, () => "Stop")],
+        agents: () => [
+          h(J3Menu, { label: "More", items: [{ label: "Reload", value: "reload" }] }),
+          h(J3Switch, { label: "Follow the newest entries", modelValue: true }),
+        ],
+      })),
+    bar("fallback-dense", () =>
+      h(J3AppBar, { brand: "app" }, {
+        default: () => [tabs(), environmentSelect(), h(J3Switch, { label: "Live", modelValue: true })],
+      })),
+    h("div", { "data-id": "defaults", style: "display: grid; justify-items: start; gap: 8px" }, [
+      strictSwitch(), environmentSelect(), tabs(), h(J3Button, { variant: "danger" }, () => "Stop"),
+    ]),
+  ]),
+).use(UI).mount(target);

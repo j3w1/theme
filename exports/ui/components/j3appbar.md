@@ -35,7 +35,7 @@ const loading = ref(true);
 
 ## Usage
 
-Put local actions on a page header. The place and tabs slots keep navigation readable as tools wrap.
+Put local actions on a page header. The place and tabs slots keep navigation readable as tools wrap. As the bar narrows it squeezes its controls only through their own density hooks: every step below full hides J3Select labels, dense and fallback-dense narrow J3Select triggers to 44–72 px, dense hides J3Switch labels, and fallback-dense draws J3Tabs tabs with 6 px side padding. Hidden labels still name their controls.
 
 ### Do and don't
 
@@ -98,6 +98,7 @@ Import from `@j3w1/ui`.
 - `--v5-size-hair`
 - `--v5-size-space-10`
 - `--v5-size-space-4`
+- `--v5-size-space-6`
 - `--v5-type-font-caption`
 - `--v5-type-font-panel`
 - `--v5-type-mono`

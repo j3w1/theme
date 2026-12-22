@@ -36,7 +36,7 @@ async function save(value: boolean): Promise<void> {
 
 ## Usage
 
-Keep the name stable and let the checked state communicate whether the setting is on. Space toggles it.
+Keep the name stable and let the checked state communicate whether the setting is on. Space toggles it. Density hooks for a parent short of room, each with its default when unset: `--j3-switch-min-width` (0) and `--j3-switch-justify-content` (start) size and centre the switch. `--j3-switch-label-position` (static), `--j3-switch-label-clip-path` (none), `--j3-switch-label-width` (auto), `--j3-switch-label-height` (auto) and `--j3-switch-label-overflow` (visible) hide the label from sight when set together to absolute, inset(50%), 0, 1px and hidden; it still names the switch. J3AppBar sets them at its dense step.
 
 ### Do and don't
 
@@ -92,6 +92,13 @@ Import from `@j3w1/ui`.
 - `--color-v5-primary`
 - `--color-v5-text`
 - `--color-v5-track`
+- `--j3-switch-justify-content`
+- `--j3-switch-label-clip-path`
+- `--j3-switch-label-height`
+- `--j3-switch-label-overflow`
+- `--j3-switch-label-position`
+- `--j3-switch-label-width`
+- `--j3-switch-min-width`
 - `--v5-motion-busy-turn`
 - `--v5-motion-motion-ease`
 - `--v5-motion-quick`

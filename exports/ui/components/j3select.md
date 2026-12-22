@@ -29,7 +29,7 @@ const options: J3SelectOption<number>[] = [
 
 ## Usage
 
-Down opens the list. Navigate with the arrows, commit with Enter and close without changing the selection with Escape.
+Down opens the list. Navigate with the arrows, commit with Enter and close without changing the selection with Escape. Density hooks for a parent short of room, each with its default when unset: `--j3-select-trigger-min-width` (112px, or 0 on the ghost variant), `--j3-select-trigger-max-width` (100%), `--j3-select-content-gap` (v5 space-8) and `--j3-select-value-max-width` (none) narrow the trigger, and the value ends in an ellipsis. `--j3-select-label-position` (static), `--j3-select-label-clip-path` (none), `--j3-select-label-width` (auto), `--j3-select-label-height` (auto) and `--j3-select-label-overflow` (visible) hide the label from sight when set together to absolute, inset(50%), 1px, 1px and hidden; the trigger keeps it in its name. J3AppBar sets them as it narrows, and J3Multiselect shares them.
 
 ### Do and don't
 
@@ -103,6 +103,15 @@ Import from `@j3w1/ui`.
 - `--color-v5-rose`
 - `--color-v5-selected`
 - `--color-v5-text`
+- `--j3-select-content-gap`
+- `--j3-select-label-clip-path`
+- `--j3-select-label-height`
+- `--j3-select-label-overflow`
+- `--j3-select-label-position`
+- `--j3-select-label-width`
+- `--j3-select-trigger-max-width`
+- `--j3-select-trigger-min-width`
+- `--j3-select-value-max-width`
 - `--v5-size-control-height`
 - `--v5-size-hair`
 - `--v5-size-space-16`
