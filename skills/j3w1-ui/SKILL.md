@@ -94,6 +94,8 @@ Start with the [theme index](https://raw.githubusercontent.com/j3w1/theme/v4.0.0
 - [j3table brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3table.md)
 - [j3datatable brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3datatable.md)
 - [j3filterbar brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3filterbar.md)
+- [j3graph brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3graph.md)
+- [j3nodechip brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3nodechip.md)
 - [j3fxrate brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3fxrate.md)
 - [j3fxconverter brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3fxconverter.md)
 - [j3assetrow brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3assetrow.md)
