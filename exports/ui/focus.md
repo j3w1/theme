@@ -67,6 +67,9 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3RelativeTime | The time (tabindex 0) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3SkipLink | The link, shown while it has focus | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Breadcrumbs | Each level's link, or the parent link or button on a coarse pointer | 1 px solid v5 focus red, 2 px outside its edge |
+| J3Prose | A Markdown link | 1 px solid v5 focus red, 2 px outside its edge |
+| J3Prose | A copyable inline code chip | 1 px solid v5 focus red, 2 px outside its edge |
+| J3Prose | A table's or code block's scroll area viewport, when its content scrolls (tabindex 0) | J3ScrollArea's ring |
 | J3Splitter | The divider | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Page | Its scroll area's viewport, when height is set and the content scrolls (tabindex 0) | J3ScrollArea's ring |
 | J3PageHeader | none | no focusable element of its own |
@@ -88,6 +91,8 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3Dialog | The body scroll area viewport, when the content scrolls (tabindex 0) | J3ScrollArea's ring |
 | J3Drawer | The close button (when open) | J3Button's ring |
 | J3Drawer | The body scroll area viewport, when the content scrolls (tabindex 0) | J3ScrollArea's ring |
+| J3Pagination | An enabled pagination button (Previous, page number, Next, or Show more / Load more) | 1 px solid v5 focus red, 1 px inside its edge |
+| J3Toolbar | The toolbar's one tab stop: the focused or active enabled tool button | 1 px solid v5 focus red, 1 px inside its edge |
 | J3Badge | A toggle badge (when pressed is set) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Badge | The remove button (when removable) | J3Button's ring |
 | J3Chip | A toggle chip (when pressed is set) | 1 px solid v5 focus red, 2 px outside its edge |

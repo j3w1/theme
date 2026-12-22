@@ -180,6 +180,11 @@ export const focusRings = {
   J3Breadcrumbs: [
     { part: "Each level's link, or the parent link or button on a coarse pointer", selector: ":is(a.j3-breadcrumbs-link, button.j3-breadcrumbs-parent)", ring: { offset: 2 } },
   ],
+  J3Prose: [
+    { part: "A Markdown link", selector: "a.j3-prose-link", ring: { offset: 2 } },
+    { part: "A copyable inline code chip", selector: "code[data-copy-chip]", ring: { offset: 2 } },
+    { part: "A table's or code block's scroll area viewport, when its content scrolls (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
+  ],
   J3Splitter: [
     { part: "The divider", selector: ".j3-splitter-handle", ring: { offset: 2 } },
   ],
@@ -258,6 +263,14 @@ export const focusRings = {
   J3Drawer: [
     { part: "The close button (when open)", selector: "button.j3-dialog-close", ring: "J3Button" },
     { part: "The body scroll area viewport, when the content scrolls (tabindex 0)", selector: ".j3-dialog-body > .j3-scroll-area-viewport", ring: "J3ScrollArea" },
+  ],
+  // v1.38 html:3596 (.j3-pagination .j3-btn:focus-visible, outline-offset -1px inset inside the joined strip).
+  J3Pagination: [
+    { part: "An enabled pagination button (Previous, page number, Next, or Show more / Load more)", selector: "button.j3-button:not(:disabled)", ring: { offset: -1 } },
+  ],
+  // v1.38 html:3596 (.j3-toolbar > .j3-btn:focus-visible, outline-offset -1px inset; one roving tab stop).
+  J3Toolbar: [
+    { part: "The toolbar's one tab stop: the focused or active enabled tool button", selector: 'button.j3-toolbar-item[tabindex="0"]', ring: { offset: -1 } },
   ],
   // C3 components (C3 coordinator).
   J3Badge: [

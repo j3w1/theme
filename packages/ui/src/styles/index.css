@@ -58,6 +58,9 @@
 @import "./components/j3card.css";
 @import "./components/j3dialog.css";
 @import "./components/j3drawer.css";
+@import "./components/j3prose.css";
+@import "./components/j3pagination.css";
+@import "./components/j3toolbar.css";
 /* C3 components (C3 coordinator): each in its own @layer j3.components block. */
 @import "./components/j3badge.css";
 @import "./components/j3chip.css";

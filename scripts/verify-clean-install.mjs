@@ -87,6 +87,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3RelativeTime: 6 * 1024, // measured 4838 B
   J3SkipLink: 3 * 1024, // measured 2563 B in hosted clean-install-proof (PR CI 50730312294 on 1d0089c1; +10 % = 2819.3 B, next KiB)
   J3Breadcrumbs: 9 * 1024, // measured 7911 B in hosted clean-install-proof (PR CI 50730312294 on 1d0089c1; +10 % = 8702.1 B, next KiB; includes J3Icon chevron path data and shared external-link/route-link primitives)
+  J3Prose: 28 * 1024, // measured 25850 B in hosted clean-install-proof (single import, gzip 9; 5bed366d baseline, job 156853932417; #207, +10 % = 28435 B, next KiB; composes J3Code -> J3Button, J3Icon, J3CopyButton, J3ScrollArea and J3Checkbox; +804 B A24.2 J3Checkbox in 485dc577, +100 B v5 shared primitives in 3e65cc32, +942 B a16.1 inline-copy support in d855ca14)
   J3Splitter: 3 * 1024, // measured 2471 B after v5's tree-shaking (+10 % = 2718 B, next KiB)
   J3Page: 16 * 1024, // measured 14554 B (+10 % = 16010 B, next KiB; includes J3ScrollArea for height and J3PageHeader's J3Badge -> J3Button + J3Icon)
   J3PageHeader: 10 * 1024, // measured 8516 B (+10 % = 9368 B, next KiB; count renders through J3Badge -> J3Button + J3Icon)
@@ -100,6 +101,8 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Card: 11 * 1024, // measured 9990 B in hosted clean-install-proof (job 156705224896 on fc2da4d4; +10 % = 10989.0 B, next KiB; includes J3PageHeader's J3Badge and J3Skeleton)
   J3Dialog: 20 * 1024, // measured 18466 B in hosted clean-install-proof (single import, gzip 9; exact-head run cited in the PR; +10 % = 20312.6 B, next KiB; composes J3ScrollArea, J3Button/J3Icon and shared modal primitive)
   J3Drawer: 21 * 1024, // measured 18810 B in hosted clean-install-proof (single import, gzip 9; exact-head run cited in the PR; +10 % = 20691 B, next KiB; built on J3Dialog)
+  J3Pagination: 10 * 1024, // measured 9138 B in hosted clean-install-proof (job 156890714701, +10 % = 10051.8 B, next KiB)
+  J3Toolbar: 11 * 1024, // measured 9555 B in hosted clean-install-proof (job 156890714701, +10 % = 10510.5 B, next KiB)
   // C3 components (C3 coordinator).
   J3Badge: 10 * 1024, // measured 8758 B, +10 % to the next KiB: removable badge reuses J3Button (and its J3Icon path data)
   J3Chip: 4 * 1024, // measured 3097 B
@@ -625,6 +628,8 @@ export default defineConfig({
       <J3Breadcrumbs :items="[{ label: 'Library', href: '#library' }, { label: 'Gallery', href: '#gallery' }, 'Workboard']" @select="(item) => item">
         <template #item="{ item }">{{ typeof item === "string" ? item : item.label }}</template>
       </J3Breadcrumbs>
+      <J3Prose :markdown="'## Notes\\n\\nRead [the guide](#guide) before you **print**.'" as="section" />
+      <J3Prose compact selectable="all"><p>Review the latest draft.</p></J3Prose>
       <J3Splitter :model-value="40" :min="20" :max="80" label="Resize the order list" stack @update:model-value="(value: number) => value"><template #first>Orders</template><template #second>Order 14</template></J3Splitter>
       <J3Page title="Batch review" description="5 orders awaiting sign-off" :count="5" :height="200" role="region" aria-label="Batch review">
         <template #actions><button type="button">Export</button></template>
@@ -651,6 +656,8 @@ export default defineConfig({
         <p>Navigation links</p>
         <template #footer="{ close }"><J3Button variant="tertiary" @click="close">Reset</J3Button></template>
       </J3Drawer>
+      <J3Pagination :model-value="1" :pages="5" @update:model-value="(page: number) => page" @more="() => undefined" />
+      <J3Toolbar label="Layout" model-value="List" :items="['List', { label: 'Save', value: 'save', loading: true }]" @update:model-value="(value: string | number) => value" @select="(item) => item" />
       <!-- C3 components (C3 coordinator). -->
       <J3Badge :label="24" tone="action" />
       <J3Chip label="Forms" :pressed="true" />
@@ -804,6 +811,7 @@ import type { J3TextKind, J3TextProps, J3TextTone } from "@j3w1/ui";
 import type { J3RelativeTimeProps } from "@j3w1/ui";
 import type { J3SkipLinkProps } from "@j3w1/ui";
 import type { J3BreadcrumbItem, J3Breadcrumbs, J3BreadcrumbsProps, J3BreadcrumbsSlots } from "@j3w1/ui";
+import type { J3ProseElement, J3ProseProps } from "@j3w1/ui";
 import type { J3SplitterProps } from "@j3w1/ui";
 import type { J3PageProps } from "@j3w1/ui";
 import type { J3PageHeaderLevel, J3PageHeaderProps } from "@j3w1/ui";
@@ -818,6 +826,8 @@ import type { J3PanelProps } from "@j3w1/ui";
 import type { J3CardProps } from "@j3w1/ui";
 import type { J3DialogMethods, J3DialogProps, J3DialogWidth } from "@j3w1/ui";
 import type { J3DrawerMethods, J3DrawerProps, J3DrawerSide } from "@j3w1/ui";
+import type { J3PaginationEvents, J3PaginationProps } from "@j3w1/ui";
+import type { J3ToolbarEvents, J3ToolbarItem, J3ToolbarOption, J3ToolbarProps } from "@j3w1/ui";
 // C3 components: one import type statement each (C3 coordinator).
 import type { J3BadgeProps, J3BadgeTone, J3BadgeVariant } from "@j3w1/ui";
 import type { J3ChipProps, J3ChipTone, J3ChipVariant } from "@j3w1/ui";
@@ -1069,6 +1079,12 @@ export function renderBreadcrumbsItemSlot(breadcrumbs: InstanceType<typeof J3Bre
   const misspelled = breadcrumbs.$slots.item?.({ itme: breadcrumbItems[0] });
   return [valid, misspelled];
 }
+export const proseElement: J3ProseElement = "aside";
+export const proseProps: J3ProseProps = { markdown: "# Notes", compact: true, copyable: true, as: proseElement, selectable: "all" };
+// @ts-expect-error J3Prose renders only article, section, div, aside or main.
+export const proseScript: J3ProseProps = { as: "script" };
+// @ts-expect-error J3Prose markdown is a string.
+export const proseNode: J3ProseProps = { markdown: { innerHTML: "<b>x</b>" } };
 export const splitterProps: J3SplitterProps = { modelValue: 45, min: 25, max: 70, label: "Resize order list", stack: true };
 // @ts-expect-error J3Splitter takes its share as a number of percent.
 export const splitterText: J3SplitterProps = { modelValue: "45%" };
@@ -1133,6 +1149,16 @@ export const drawerProps: J3DrawerProps = { open: false, title: "Browse docs", s
 export const badDrawerSide: J3DrawerProps = { side: "top" };
 export type DialogMethodsCheck = J3DialogMethods;
 export type DrawerMethodsCheck = J3DrawerMethods;
+export const paginationProps: J3PaginationProps = { modelValue: 2, pages: 6, more: false, selectable: false };
+// @ts-expect-error J3Pagination pages is a number.
+export const badPaginationPages: J3PaginationProps = { pages: "6" };
+export const toolbarOption: J3ToolbarOption = { label: "Save", value: "save", loading: true, icon: "save", count: 3 };
+export const toolbarItem: J3ToolbarItem = toolbarOption;
+export const toolbarProps: J3ToolbarProps = { label: "Layout", items: ["List", toolbarItem], modelValue: "List", disabled: false, selectable: false };
+// @ts-expect-error J3Toolbar disabled is a boolean.
+export const badToolbarDisabled: J3ToolbarProps = { disabled: "yes" };
+export type PaginationEventsCheck = J3PaginationEvents;
+export type ToolbarEventsCheck = J3ToolbarEvents;
 // C3 components: props checks (C3 coordinator).
 export const popoverCountProps: J3PopoverProps = { label: "Filter", count: 8 };
 export const badgeTone: J3BadgeTone = "action";

@@ -68,6 +68,7 @@ import J3Text from "./components/J3Text.vue";
 import J3RelativeTime from "./components/J3RelativeTime.vue";
 import J3SkipLink, { type J3SkipLinkProps } from "./components/J3SkipLink.vue";
 import J3Breadcrumbs, { type J3BreadcrumbItem, type J3BreadcrumbsProps, type J3BreadcrumbsSlots } from "./components/J3Breadcrumbs.vue";
+import J3Prose from "./components/J3Prose.vue";
 import J3Splitter from "./components/J3Splitter.vue";
 import J3Page from "./components/J3Page.vue";
 import J3PageHeader from "./components/J3PageHeader.vue";
@@ -81,6 +82,8 @@ import J3Panel from "./components/J3Panel.vue";
 import J3Card from "./components/J3Card.vue";
 import J3Dialog from "./components/J3Dialog.vue";
 import J3Drawer from "./components/J3Drawer.vue";
+import J3Pagination from "./components/J3Pagination.vue";
+import J3Toolbar from "./components/J3Toolbar.vue";
 // C3 components: imports (C3 coordinator).
 import J3Badge from "./components/J3Badge.vue";
 import J3Chip from "./components/J3Chip.vue";
@@ -201,6 +204,8 @@ export { J3RelativeTime };
 export type { J3RelativeTimeProps } from "./components/J3RelativeTime.vue";
 export { J3SkipLink, type J3SkipLinkProps };
 export { J3Breadcrumbs, type J3BreadcrumbItem, type J3BreadcrumbsProps, type J3BreadcrumbsSlots };
+export { J3Prose };
+export type { J3ProseElement, J3ProseProps } from "./components/J3Prose.vue";
 export { J3Splitter };
 export type { J3SplitterProps } from "./components/J3Splitter.vue";
 export { J3Page };
@@ -234,6 +239,10 @@ export { J3Dialog };
 export type { J3DialogEvents, J3DialogMethods, J3DialogProps, J3DialogSlots, J3DialogWidth } from "./components/J3Dialog.vue";
 export { J3Drawer };
 export type { J3DrawerEvents, J3DrawerMethods, J3DrawerProps, J3DrawerSide, J3DrawerSlots } from "./components/J3Drawer.vue";
+export { J3Pagination };
+export type { J3PaginationEvents, J3PaginationProps, J3PaginationSlots } from "./components/J3Pagination.vue";
+export { J3Toolbar };
+export type { J3ToolbarEvents, J3ToolbarItem, J3ToolbarOption, J3ToolbarProps, J3ToolbarSlots } from "./components/J3Toolbar.vue";
 // C3 components: one export statement each, with its types (C3 coordinator).
 export { J3Badge };
 export type { J3BadgeEvents, J3BadgeProps, J3BadgeSlots, J3BadgeTone, J3BadgeVariant } from "./components/J3Badge.vue";
@@ -604,6 +613,7 @@ export const components: {
   readonly J3RelativeTime: typeof J3RelativeTime;
   readonly J3SkipLink: typeof J3SkipLink;
   readonly J3Breadcrumbs: typeof J3Breadcrumbs;
+  readonly J3Prose: typeof J3Prose;
   readonly J3Splitter: typeof J3Splitter;
   readonly J3Page: typeof J3Page;
   readonly J3PageHeader: typeof J3PageHeader;
@@ -617,6 +627,8 @@ export const components: {
   readonly J3Card: typeof J3Card;
   readonly J3Dialog: typeof J3Dialog;
   readonly J3Drawer: typeof J3Drawer;
+  readonly J3Pagination: typeof J3Pagination;
+  readonly J3Toolbar: typeof J3Toolbar;
   // C3 components (C3 coordinator).
   readonly J3Badge: typeof J3Badge;
   readonly J3Chip: typeof J3Chip;
@@ -721,6 +733,7 @@ export const components: {
   J3RelativeTime,
   J3SkipLink,
   J3Breadcrumbs,
+  J3Prose,
   J3Splitter,
   J3Page,
   J3PageHeader,
@@ -734,6 +747,8 @@ export const components: {
   J3Card,
   J3Dialog,
   J3Drawer,
+  J3Pagination,
+  J3Toolbar,
   // C3 components (C3 coordinator).
   J3Badge,
   J3Chip,
@@ -863,6 +878,7 @@ declare module "vue" {
     J3RelativeTime: typeof J3RelativeTime;
     J3SkipLink: typeof J3SkipLink;
     J3Breadcrumbs: typeof J3Breadcrumbs;
+    J3Prose: typeof J3Prose;
     J3Splitter: typeof J3Splitter;
     J3Page: typeof J3Page;
     J3PageHeader: typeof J3PageHeader;
@@ -876,6 +892,8 @@ declare module "vue" {
     J3Card: typeof J3Card;
     J3Dialog: typeof J3Dialog;
     J3Drawer: typeof J3Drawer;
+    J3Pagination: typeof J3Pagination;
+    J3Toolbar: typeof J3Toolbar;
     // C3 components (C3 coordinator).
     J3Badge: typeof J3Badge;
     J3Chip: typeof J3Chip;

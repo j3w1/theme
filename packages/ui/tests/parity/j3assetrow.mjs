@@ -288,6 +288,7 @@ export default {
   states: {
     positive: {
       inventory: "Positive · interactive",
+      viewportHeight: { 2: 1400 },
       drive: "rest",
       v138: unit(1),
       kit,
@@ -303,6 +304,7 @@ export default {
     },
     "negative-selected": {
       inventory: "Negative · selected",
+      viewportHeight: { 2: 1400 },
       drive: "rest",
       v138: unit(2),
       kit,
