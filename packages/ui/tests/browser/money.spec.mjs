@@ -334,7 +334,7 @@ test("#598: room after the last digit, where a container turns it on, moves noth
     await page.goto("/tests/browser/harness.html");
     await page.addStyleTag({ content: `:root { font-size: ${text} !important; } .pad { --j3-money-start-room: ${room}; --j3-money-end-room: ${room}; }` });
     await page.evaluate(() => import("/tests/browser/money-end-room.ts").then(() => undefined));
-    await expect(page.locator("#money-end-room .room")).toHaveCount(96);
+    await expect(page.locator("#money-end-room .room")).toHaveCount(128);
   };
   const read = () => page.locator("#money-end-room .room").evaluateAll(rooms => rooms.map(room => {
     const at = room.getBoundingClientRect(), round = n => Math.round(n * 10) / 10;
@@ -364,9 +364,9 @@ test("#598: room after the last digit, where a container turns it on, moves noth
     const on = await read(), onStops = await stops();
     await load(text, "0px");
     const off = await read(), offStops = await stops();
-    const fits = item => /max-content|300px/.test(item.name) && !/masked/.test(item.name) && text === "100%";
-    expect(on.filter(fits).map(item => item.room)).toEqual(Array(36).fill([1, 1]));
-    expect(off.filter(fits).map(item => item.room)).toEqual(Array(36).fill([0, 0]));
+    const fits = item => item.name.endsWith("max-content") && !item.name.startsWith("masked");
+    expect(on.filter(fits).map(item => item.room)).toEqual(Array(24).fill([1, 1]));
+    expect(off.filter(fits).map(item => item.room)).toEqual(Array(24).fill([0, 0]));
     expect(on.map(({ room, ...rest }) => rest)).toEqual(off.map(({ room, ...rest }) => rest));
     expect(onStops).toEqual(offStops);
   }
