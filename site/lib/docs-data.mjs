@@ -258,6 +258,15 @@ export function buildPagerNeighbors(route, detailed, readingOrder = buildReading
   };
 }
 
+/** The first page in a sidebar branch, or the page with the given id. */
+function firstLeaf(items, id) {
+  for (const item of items) {
+    const hit = item.items ? firstLeaf(item.items, id) : item.id && (!id || item.id === id) ? item : undefined;
+    if (hit) return hit;
+  }
+  return undefined;
+}
+
 /**
  * Build J3Breadcrumbs items (ancestors with href + current page as plain label).
  * Home renders an empty trail.
@@ -284,11 +293,10 @@ export function buildBreadcrumbs(route, detailed) {
     return crumbs;
   }
 
-  const tabEntry = TOP_TABS.find((t) => t.label === route.tab) ?? TOP_TABS[0];
-  const tabRoute = byId.get(tabEntry.id);
-  if (tabRoute && tabRoute.id !== route.id) {
-    crumbs.push({ label: route.group || tabEntry.label, href: tabRoute.fullPath });
-  }
+  // A group links to its own first page, as v1.38's trail() does.
+  const group = buildSidebarGroups(detailed).find(({ items }) => firstLeaf(items, route.id));
+  const first = group && firstLeaf(group.items);
+  if (group && group.label !== route.title && byId.has(first?.id)) crumbs.push({ label: group.label, href: byId.get(first.id).fullPath });
   if (route.subgroup && route.subgroup !== route.title) {
     crumbs.push({ label: route.subgroup });
   }
@@ -317,7 +325,7 @@ export function buildSearchItems(detailed) {
         value: route.id,
         label: route.title,
         group: route.kind === "component" ? route.group : route.group || route.tab,
-        details: route.description,
+        details: route.purpose || route.description,
         tags,
         href: route.fullPath,
       };
@@ -367,53 +375,28 @@ export function buildApiTableRows(contract) {
     const defaultPart = spec.required ? "required" : formatDefaultValue(spec);
     const typeAndDefault =
       defaultPart === "—" ? typeText : `${typeText} · ${defaultPart}`;
-    const descParts = [];
-    if (spec.description) {
-      descParts.push(String(spec.description));
-    } else if (propName === "selectable") {
-      descParts.push("Inherit text selection from J3Provider or choose true, false, or all.");
-    } else if (modelProps.has(propName)) {
-      descParts.push(`Two-way binding for ${propName}.`);
-    } else if (spec.required) {
-      descParts.push(`Required ${propName} value.`);
-    } else {
-      descParts.push(`Controls ${propName}.`);
-    }
-    rows.push([displayName, typeAndDefault, descParts.join(" ")]);
+    rows.push([displayName, typeAndDefault, String(spec.description ?? "")]);
   }
 
   for (const [eventName, spec] of Object.entries(events)) {
     const payload = Array.isArray(spec.payload) && spec.payload.length
       ? `event (${spec.payload.join(", ")})`
       : "event";
-    const description = eventName.startsWith("update:")
-      ? `Emitted when ${eventName.slice("update:".length)} changes.`
-      : String(spec.description ?? `Emitted on ${eventName}.`);
-    rows.push([`@${eventName}`, payload, description]);
+    rows.push([`@${eventName}`, payload, String(spec.description ?? "")]);
   }
 
   for (const [slotName, spec] of Object.entries(slots)) {
     const slotProps = Array.isArray(spec.props) && spec.props.length
       ? `slot (${spec.props.join(", ")})`
       : "slot";
-    const description = String(
-      spec.description ??
-        (slotName === "default" ? "Main component content." : `Named ${slotName} content slot.`),
-    );
-    rows.push([`#${slotName}`, slotProps, description]);
+    rows.push([`#${slotName}`, slotProps, String(spec.description ?? "")]);
   }
 
   for (const [methodName, spec] of Object.entries(methods)) {
     const params = Array.isArray(spec.parameters) ? spec.parameters.join(", ") : "";
     const ret = spec.returns ? ` => ${spec.returns}` : "";
     const sig = `method (${params})${ret}`;
-    const description = String(
-      spec.description ??
-        (methodName === "focus"
-          ? "Focus the underlying interactive control."
-          : `Exposed ${methodName}() method.`),
-    );
-    rows.push([`${methodName}()`, sig, description]);
+    rows.push([`${methodName}()`, sig, String(spec.description ?? "")]);
   }
 
   return rows;
@@ -427,7 +410,8 @@ export function splitExampleTabs(source) {
   const text = String(source ?? "").trim();
   if (!text) return undefined;
   const scriptMatch = text.match(/<script\b[^>]*>([\s\S]*?)<\/script>/);
-  const templateMatch = text.match(/<template\b[^>]*>([\s\S]*?)<\/template>/);
+  // Slots nest their own <template>, so the page's template ends at the last closing tag.
+  const templateMatch = text.match(/^<template\b[^>]*>([\s\S]*)^<\/template>/m);
   if (!scriptMatch || !templateMatch) return undefined;
   const scriptText = scriptMatch[1].trim();
   const templateText = templateMatch[1].trim();
@@ -477,8 +461,6 @@ export function buildComponentPageModel(route, { pageText, contract, exampleSour
     }
   }
 
-  const good = text.doAndDont.do.join(" ");
-  const bad = text.doAndDont.dont.join(" ");
   const a11yKeys = Array.isArray(text.a11y?.keys) ? text.a11y.keys.map(([k, d]) => [String(k), String(d)]) : [];
   const a11yNotes = Array.isArray(text.a11y?.notes) ? text.a11y.notes.map(String) : [];
 
@@ -502,8 +484,6 @@ export function buildComponentPageModel(route, { pageText, contract, exampleSour
       doAndDont: {
         do: text.doAndDont.do,
         dont: text.doAndDont.dont,
-        good: good || text.usage,
-        bad: bad || "Keep the current state and keyboard focus visible.",
       },
       onPhones: text.onPhones,
     },

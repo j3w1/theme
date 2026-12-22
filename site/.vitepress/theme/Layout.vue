@@ -3,7 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, useTempl
 import { useData, useRoute, useRouter, withBase } from "vitepress";
 import {
   J3AppBar, J3Breadcrumbs, J3Button, J3Code, J3Drawer, J3Icon, J3Menu, J3PlatformMark, J3Popover, J3Prose,
-  J3Provider, J3ScrollArea, J3SidebarNav, J3SkipLink, J3Switch, J3Tabs,
+  J3Provider, J3ScrollArea, J3SidebarNav, J3SkipLink, J3Switch,
 } from "@j3w1/ui";
 import {
   J3DocsLayout, J3DocsOutline, J3DocsSearch, J3PageActions, J3Pager, J3VersionSwitch,
@@ -25,17 +25,20 @@ const router = useRouter();
 const docs = computed(() => (page.value as { docs?: DocsPage }).docs);
 const chrome = computed(() => docs.value?.chrome);
 const markdown = ref(false);
-watch(docs, () => { markdown.value = false; });
+watch(() => route.path, () => { markdown.value = false; });
 const settings = reactive({ motion: true, selectable: false });
 const browse = ref(false);
 
 // The article scrolls inside its own column, so the window never does: this keeps the outline marker on the
 // section in view, starts a new page at its top, and returns Back and Forward to where the reader was.
+// Places are kept per history entry; a browser without the Navigation API starts the page at its top instead.
 const article = useTemplateRef<InstanceType<typeof J3ScrollArea>>("article");
 const active = ref("");
 const marker = ref({ top: 0, height: 0 });
 const positions = new Map<string, number>();
-let returning = false;
+let shown = "";
+const entryKey = () =>
+  (window as { navigation?: { currentEntry?: { key: string } | null } }).navigation?.currentEntry?.key ?? "";
 
 function follow() {
   const view = article.value?.view;
@@ -52,29 +55,44 @@ function follow() {
 }
 
 watch([active, () => chrome.value?.routeId], () => nextTick(() => {
-  const link = document.querySelector<HTMLElement>('.docs-shell a[data-active="true"][aria-current="location"]');
+  const link = document.querySelector<HTMLElement>('.docs-outline a[data-active="true"]');
   marker.value = link ? { top: link.offsetTop, height: link.offsetHeight } : { top: 0, height: 0 };
 }));
 
-watch(() => route.path, (_path, previous) => {
-  if (previous && article.value?.view) positions.set(previous, article.value.view.scrollTop);
-  browse.value = false;
-});
-
-// VitePress scrolls to a #section one frame after the page changes, so a return to a saved place waits for it.
-watch(docs, () => nextTick(() => {
-  const view = article.value?.view;
-  const saved = returning ? positions.get(route.path) : undefined;
-  returning = false;
-  if (view && saved !== undefined) {
-    requestAnimationFrame(() => requestAnimationFrame(() => { view.scrollTop = saved; }));
-  } else if (view && !window.location.hash) {
-    view.scrollTop = 0;
-  }
+function onScroll() {
+  if (shown && article.value?.view) positions.set(shown, article.value.view.scrollTop);
   follow();
-}), { flush: "post" });
+}
 
-const markReturning = () => { returning = true; };
+// The 404 page has no article, so the listener belongs to the article on screen, not to the layout.
+watch(() => article.value?.view, (view, _previous, onCleanup) => {
+  if (!view) return;
+  view.addEventListener("scroll", onScroll, { passive: true });
+  onCleanup(() => view.removeEventListener("scroll", onScroll));
+  follow();
+}, { flush: "post" });
+
+function focusTitle() {
+  document.querySelector<HTMLElement>(".docs-app h1")?.focus({ preventScroll: true });
+}
+
+watch([() => route.path, () => route.hash], ([path], [previousPath]) => {
+  browse.value = false;
+  shown = entryKey();
+  const saved = positions.get(shown);
+  void nextTick(() => {
+    const view = article.value?.view;
+    if (view && saved !== undefined) {
+      // VitePress scrolls to a #section one frame after the change, so the saved place goes in after it.
+      requestAnimationFrame(() => requestAnimationFrame(() => { view.scrollTop = saved; }));
+    } else if (view && !route.hash) {
+      view.scrollTop = 0;
+    }
+    // VitePress itself moves the focus to a #section.
+    if (path !== previousPath && !route.hash) focusTitle();
+    follow();
+  });
+}, { flush: "post" });
 
 function openSection(item: unknown) {
   const id = item && typeof item === "object" && "id" in item ? String(item.id) : "";
@@ -83,11 +101,7 @@ function openSection(item: unknown) {
 
 function backToTop() {
   article.value?.toTop();
-}
-
-function openTab(label: string | number) {
-  const tab = theme.value.tabs.find((item: { label: string }) => item.label === label);
-  if (tab) void router.go(withBase(tab.path));
+  focusTitle();
 }
 
 function openResult(item: unknown) {
@@ -105,15 +119,12 @@ const translateLegacyHash = () => {
 onMounted(() => {
   translateLegacyHash();
   window.addEventListener("hashchange", translateLegacyHash);
-  window.addEventListener("popstate", markReturning, { capture: true });
-  article.value?.view?.addEventListener("scroll", follow, { passive: true });
-  follow();
+  shown = entryKey();
 });
 
 onBeforeUnmount(() => {
   if (typeof window !== "undefined") {
     window.removeEventListener("hashchange", translateLegacyHash);
-    window.removeEventListener("popstate", markReturning, { capture: true });
   }
 });
 
@@ -150,13 +161,14 @@ watch(
           <J3DocsSearch :items="theme.searchItems" @select="openResult" />
         </div>
       </template>
-      <J3Tabs
-        class="docs-tabs"
-        label="Primary sections"
-        :items="theme.tabs.map((tab: { label: string }) => tab.label)"
-        :model-value="chrome?.activeTab"
-        @update:model-value="openTab"
-      />
+      <nav class="docs-tabs" aria-label="Sections">
+        <a
+          v-for="tab in theme.tabs"
+          :key="tab.id"
+          :href="withBase(tab.path)"
+          :aria-current="tab.label === chrome?.activeTab ? 'page' : undefined"
+        >{{ tab.label }}</a>
+      </nav>
       <template #actions>
         <J3VersionSwitch v-if="chrome" :options="chrome.versions" :label="chrome.versions[0].id" />
         <a class="docs-github-link" href="https://github.com/j3w1/theme" aria-label="GitHub">
@@ -188,7 +200,7 @@ watch(
     </J3AppBar>
     <main v-if="page.isNotFound" id="main" class="docs-main docs-main--alone">
       <section class="docs-not-found" aria-labelledby="not-found-title">
-        <h1 id="not-found-title">Page not found</h1>
+        <h1 id="not-found-title" tabindex="-1">Page not found</h1>
         <p class="docs-not-found-copy">
           The page you requested does not exist at this address. It may have moved in the v5
           documentation or the bookmark may be out of date.
@@ -217,7 +229,7 @@ watch(
           <main id="main" class="docs-main" :data-route="page.relativePath">
             <header class="docs-page-head">
               <J3Breadcrumbs v-if="chrome.breadcrumbs.length" :items="chrome.breadcrumbs" />
-              <h1>{{ chrome.title }}</h1>
+              <h1 tabindex="-1">{{ chrome.title }}</h1>
               <p class="docs-lead">{{ 'purpose' in docs.model ? docs.model.purpose : docs.model.description }}</p>
               <J3PageActions
                 :key="chrome.routeId"
@@ -270,7 +282,12 @@ watch(
       </template>
     </J3DocsLayout>
     <J3Drawer v-if="chrome" v-model:open="browse" side="left" title="Browse docs">
-      <J3SidebarNav v-if="browse" :groups="theme.sidebarGroups" :model-value="chrome.routeId" />
+      <J3SidebarNav
+        v-if="browse"
+        :groups="theme.sidebarGroups"
+        :model-value="chrome.routeId"
+        @select="browse = false"
+      />
     </J3Drawer>
   </J3Provider>
 </template>

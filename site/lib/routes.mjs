@@ -288,6 +288,7 @@ export async function buildDetailedRoutes(inputs = {}) {
           routePath: `/components/${comp.id}/`,
           sections: COMPONENT_SECTIONS,
         }),
+        purpose: rawPurpose,
         importPath: comp.import || uiPkg.name,
       };
       if (comp.docsUrl !== entry.url) {

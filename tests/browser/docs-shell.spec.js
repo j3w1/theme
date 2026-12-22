@@ -83,6 +83,122 @@ test(
 );
 
 test(
+  "Back within one page returns to its place, and a later link to that page still opens at the top",
+  scope(["default"], "Two history entries of one page, then an ordinary link to a page visited before."),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${origin}components/j3buttongroup/`, { waitUntil: "networkidle" });
+    // Leave and return first: only then do both history entries share one loaded page.
+    await page.locator(".docs-footer a").first().dispatchEvent("click");
+    await expect(page).toHaveURL(/j3button\/$/);
+    await expect.poll(() => articleTop(page)).toBe(0);
+    await article(page).evaluate((el) => { el.scrollTop = 120; });
+    await page.waitForTimeout(100);
+    await page.locator(".docs-outline").getByRole("link", { name: "API", exact: true }).click();
+    await expect.poll(() => articleTop(page)).toBeGreaterThan(200);
+    await page.goBack();
+    await expect(page).toHaveURL(/j3button\/$/);
+    await expect.poll(() => articleTop(page)).toBe(120);
+    await page.locator(".docs-footer a").last().dispatchEvent("click");
+    await expect(page).toHaveURL(/j3buttongroup\/$/);
+    await page.locator(".docs-footer a").first().dispatchEvent("click");
+    await expect(page).toHaveURL(/j3button\/$/);
+    await expect(page.locator("h1")).toHaveText("J3Button");
+    await page.waitForTimeout(200);
+    expect(await articleTop(page)).toBe(0);
+  },
+);
+
+test(
+  "the focus follows a page change and Back to top to the page title",
+  scope(["focus"], "Keyboard activation of the pager and Back to top. No screen reader."),
+  async ({ page }) => {
+    await page.goto(`${origin}components/j3button/`, { waitUntil: "networkidle" });
+    await page.locator(".docs-footer a").last().focus();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/j3buttongroup\/$/);
+    await expect(page.locator(".docs-page-head h1")).toBeFocused();
+    await page.getByRole("button", { name: "Back to top" }).focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator(".docs-page-head h1")).toBeFocused();
+  },
+);
+
+test(
+  "the outline still follows the article after a 404 page, and ignores an outline inside an example",
+  scope(["default"], "In-site link from the 404 page, then the J3DocsOutline page's own live example."),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${origin}components/j3button/`, { waitUntil: "networkidle" });
+    // An in-site link to a missing page shows the 404 layout without a reload, which removes the article.
+    await page.locator(".docs-footer a").last().evaluate((el) => { el.setAttribute("href", "/theme/no-such-page/"); el.click(); });
+    await expect(page.locator("#not-found-title")).toBeVisible();
+    await page.goBack();
+    await expect(page.locator(".docs-page-head h1")).toHaveText("J3Button");
+    const active = page.locator('.docs-outline a[data-active="true"]');
+    await article(page).evaluate((el) => { el.scrollTop = el.scrollHeight; });
+    await expect(active).toHaveText("Related");
+
+    await page.goto(`${origin}components/j3docsoutline/`, { waitUntil: "networkidle" });
+    await article(page).evaluate((el) => { el.scrollTop = el.scrollHeight; });
+    await expect(active).toHaveText("Related");
+    const offsets = () => page.locator(".docs-outline").evaluate((outline) => {
+      const marker = outline.querySelector(".j3-docs-outline-marker").getBoundingClientRect();
+      const link = outline.querySelector('a[data-active="true"]').getBoundingClientRect();
+      return Math.round(Math.abs(marker.top - link.top));
+    });
+    await expect.poll(offsets).toBeLessThanOrEqual(1);
+  },
+);
+
+test(
+  "the folded search button shows its whole focus ring",
+  scope(["focus-visible"], "Every ancestor inside the bar leaves room for the ring at 1024 and 412 px."),
+  async ({ page }) => {
+    for (const width of [1024, 412]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`${origin}components/j3button/`, { waitUntil: "networkidle" });
+      const search = page.getByRole("button", { name: "Search docs" });
+      await page.locator(".docs-brand").focus();
+      await page.keyboard.press("Tab");
+      await expect(search).toBeFocused();
+      const clippers = await search.evaluate((button) => {
+        const { outlineStyle, outlineWidth, outlineOffset } = getComputedStyle(button);
+        const reach = outlineStyle === "none" ? NaN : parseFloat(outlineWidth) + parseFloat(outlineOffset);
+        const ring = button.getBoundingClientRect();
+        const found = Number.isFinite(reach) && reach > 0 ? [] : ["no ring"];
+        for (let el = button.parentElement; el && el !== document.body; el = el.parentElement) {
+          const box = el.getBoundingClientRect();
+          const clips = getComputedStyle(el).overflowX !== "visible";
+          if (clips && (box.left > ring.left - reach || box.right < ring.right + reach)) found.push(el.className);
+        }
+        return found;
+      });
+      expect(clippers, `${width} px`).toEqual([]);
+    }
+  },
+);
+
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+  test(
+    "the primary sections are plain links and a phone keeps the sidebar",
+    scope(["default"], "JavaScript disabled at 1440 and 412 px."),
+    async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto(`${origin}components/j3button/`);
+      const sections = page.getByRole("navigation", { name: "Sections" }).getByRole("link");
+      await expect(sections.filter({ hasText: "Components" })).toHaveAttribute("aria-current", "page");
+      await sections.filter({ hasText: "Tokens" }).click();
+      await expect(page).toHaveURL(/tokens\/$/);
+      await page.setViewportSize({ width: 412, height: 900 });
+      await expect(page.locator(".docs-side")).toBeVisible();
+      await expect(page.locator(".docs-nav-toggle")).toBeHidden();
+    },
+  );
+});
+
+test(
   "phones browse the docs in a drawer and jump through the Contents menu",
   scope(["default", "expanded"], "Drawer and Contents menu at 412 px with a fine pointer."),
   async ({ page }) => {

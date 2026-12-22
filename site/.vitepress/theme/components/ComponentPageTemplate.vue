@@ -37,8 +37,8 @@ const liveProps = computed(() =>
       <p>{{ model.usage.summary }}</p>
       <J3DosAndDonts
         v-if="model.usage.doAndDont.do.length && model.usage.doAndDont.dont.length"
-        :good="model.usage.doAndDont.good"
-        :bad="model.usage.doAndDont.bad"
+        :good="model.usage.doAndDont.do.join(' ')"
+        :bad="model.usage.doAndDont.dont.join(' ')"
       />
       <div class="docs-phone-note">
         <strong>On phones</strong>
@@ -74,7 +74,7 @@ const liveProps = computed(() =>
         </div>
         <span>{{ detail }}</span>
       </div>
-      <p v-if="!model.accessibility.keys.length">{{ model.accessibility.fallback }}</p>
+      <p v-if="!model.accessibility.keys.length && !model.accessibility.notes.length">{{ model.accessibility.fallback }}</p>
       <p v-for="note in model.accessibility.notes" :key="note">{{ note }}</p>
     </section>
 

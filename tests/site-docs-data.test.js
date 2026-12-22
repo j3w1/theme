@@ -121,6 +121,18 @@ test("reading order, pager neighbors, breadcrumbs, and search items cover every 
   assert.equal(btnCrumbs.at(-1).label, "J3Button");
   assert.equal(btnCrumbs.at(-1).href, undefined);
 
+  // v1.38 links each group to its own first page.
+  const crumbs = (id) => buildBreadcrumbs(detailed.orderedRoutes.find((r) => r.id === id), detailed);
+  for (const [id, label, first] of [
+    ["use-in-vue", "Getting started", "install"],
+    ["icons", "Foundations", "colour"],
+    ["dashboards", "Patterns", "forms"],
+  ]) {
+    assert.equal(crumbs(id)[0].label, label, id);
+    assert.equal(crumbs(id)[0].href, detailed.orderedRoutes.find((r) => r.id === first).fullPath, id);
+    assert.equal(crumbs(id).length, 2, id);
+  }
+
   const btnPager = buildPagerNeighbors(btn, detailed, order);
   assert.ok(btnPager.previous?.href.startsWith(detailed.siteBase));
   assert.ok(btnPager.next?.href.startsWith(detailed.siteBase));
@@ -147,8 +159,13 @@ test("component page models load live example source, API rows, and all seven ca
     assert.ok(model.example.source.length > 0, `${route.id}: missing packages/ui/examples/${route.title}.vue`);
     assert.ok(model.usage.summary.length > 0, `${route.id}: empty usage summary`);
     assert.ok(model.usage.onPhones.length > 0, `${route.id}: empty onPhones`);
-    assert.ok(model.usage.doAndDont.good.length > 0, `${route.id}: empty do guidance`);
-    assert.ok(model.usage.doAndDont.bad.length > 0, `${route.id}: empty don't guidance`);
+    const { source, tabs } = model.example;
+    if (tabs) {
+      const [open, close] = [source.indexOf("\n<template>"), source.lastIndexOf("</template>")];
+      assert.equal(tabs[1].text, source.slice(open + "\n<template>".length, close).trim(), `${route.id}: Template tab`);
+      const opened = tabs[1].text.match(/<template\b/g)?.length ?? 0;
+      assert.equal(tabs[1].text.match(/<\/template>/g)?.length ?? 0, opened, `${route.id}: unclosed slot template`);
+    }
     assert.ok(model.states.length > 0, `${route.id}: empty states`);
     assert.deepEqual(
       model.sections.map((s) => s.id),
@@ -168,6 +185,12 @@ test("component page models load live example source, API rows, and all seven ca
   assert.ok(rows.some(([name]) => name === "@click"));
   assert.ok(rows.some(([name]) => name === "#default"));
   assert.ok(rows.some(([name]) => name === "focus()"));
+  // Contracts carry no descriptions yet, and the site never writes its own.
+  for (const row of rows) assert.equal(row[2], "", row[0]);
+  assert.equal(
+    buildApiTableRows({ props: { label: { type: "string", description: "Names the button." } } })[0][2],
+    "Names the button.",
+  );
 
   const tabs = splitExampleTabs(data.pages.j3button.example.source);
   assert.equal(tabs?.length, 2);

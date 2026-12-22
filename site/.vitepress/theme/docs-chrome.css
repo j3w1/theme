@@ -59,6 +59,51 @@ body {
   max-width: 28vw;
 }
 
+.docs-tabs {
+  display: flex;
+  align-self: stretch;
+  min-width: 0;
+}
+
+.docs-tabs > a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 0 var(--v5-size-space-10);
+  color: var(--color-v5-rose);
+  font-size: calc(0.923077rem * 0.8125);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.docs-tabs > a:is(:hover, [aria-current="page"]) {
+  color: var(--color-v5-heading);
+}
+
+.docs-tabs > a[aria-current="page"] {
+  font-weight: 700;
+}
+
+.docs-tabs > a[aria-current="page"]::after {
+  position: absolute;
+  right: var(--v5-size-space-10);
+  bottom: 0;
+  left: var(--v5-size-space-10);
+  height: 2px;
+  background: var(--color-v5-active);
+  content: "";
+}
+
+.docs-tabs > a:focus-visible {
+  outline: 1px solid var(--color-v5-focus);
+  outline-offset: -1px;
+}
+
+/* A page change moves the focus here for the next Tab stop; the title is not a control, so it draws no ring. */
+.docs-app h1:focus {
+  outline: none;
+}
+
 .docs-github-link {
   display: inline-flex;
   align-items: center;
@@ -153,8 +198,10 @@ body {
 }
 
 .docs-main--alone {
+  max-width: none;
   width: 100%;
-  padding: var(--v5-size-space-20) 0 48px;
+  overflow: auto;
+  padding: var(--v5-size-space-20) max(var(--v5-size-space-16), calc((100% - 760px) / 2)) 48px;
 }
 
 /* Sections take the full article width; only reading text keeps its measure. */
@@ -361,7 +408,6 @@ body {
   /* Only the search glyph fits beside the tabs; its button keeps its name and shortcut. */
   .docs-search {
     width: 32px;
-    overflow: hidden;
   }
 }
 
@@ -381,5 +427,22 @@ body {
 
   .docs-main-wrap {
     padding: var(--v5-size-space-16) var(--v5-size-space-12) var(--v5-size-space-16) var(--v5-size-space-16);
+  }
+}
+
+/* Without JavaScript the drawer cannot open, so the sidebar stays on the page above the article. */
+@media (max-width: 840px) and (scripting: none) {
+  .docs-shell {
+    grid-template-rows: 40% minmax(0, 1fr);
+  }
+
+  .docs-side {
+    display: grid;
+    border-right: 0;
+    border-bottom: 1px solid var(--color-v5-line);
+  }
+
+  .docs-nav-toggle {
+    display: none;
   }
 }

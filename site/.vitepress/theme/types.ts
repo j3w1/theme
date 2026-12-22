@@ -80,8 +80,6 @@ export interface ComponentPageModel {
     doAndDont: {
       do: string[];
       dont: string[];
-      good: string;
-      bad: string;
     };
     onPhones: string;
   };

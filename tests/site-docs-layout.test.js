@@ -12,8 +12,9 @@ test("each VitePress page receives only its own chrome, template model and Markd
     assert.equal(docs.chrome.title, params.title);
     assert.ok(content.endsWith(docs.markdown));
     assert.ok(docs.markdown.length > 0);
-    if (docs.model.accessibility && !docs.model.accessibility.keys.length) {
-      assert.ok(docs.markdown.includes(docs.model.accessibility.fallback), docs.model.id);
+    if (docs.model.accessibility) {
+      const { keys, notes, fallback } = docs.model.accessibility;
+      assert.equal(docs.markdown.includes(fallback), !keys.length && !notes.length, docs.model.id);
     }
     if (params.route === "components/j3kbd/index") {
       assert.match(docs.model.example.source, /<J3Kbd/);
