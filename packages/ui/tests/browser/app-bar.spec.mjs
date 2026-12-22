@@ -728,3 +728,24 @@ test("J3Switch, J3Select and J3Tabs keep their shipped look with no density hook
     button: ["8px"],
   });
 });
+
+test("J3AppBar pads its row 6 px above and below at every step for a picker that draws its own label", verification({
+  component: "j3appbar", category: "appearance",
+  states: ["full", "dense"], variants: ["labelled-picker", "unlabelled-picker", "no-picker"],
+  note: "Chromium: v1.38 html:903 (A179) read as computed padding at full and dense, with a 36 px row around the 24 px picker at dense; rows with an unlabelled picker or none keep 0 and 34 px. Not a parity capture.",
+}), async ({ page }) => {
+  const root = await openDense(page);
+  const row = id => root.locator(`[data-id="${id}"] .j3-app-bar-row`).evaluate(el => {
+    const { paddingTop, paddingBottom } = getComputedStyle(el);
+    return { fit: el.dataset.fit, paddingTop, paddingBottom, height: el.getBoundingClientRect().height };
+  });
+  expect(await row("dense")).toMatchObject({ fit: "full", paddingTop: "6px", paddingBottom: "6px" });
+  for (const id of ["unlabelled", "no-picker"]) {
+    expect(await row(id)).toEqual({ fit: "full", paddingTop: "0px", paddingBottom: "0px", height: 34 });
+  }
+  expect(await narrowTo(page, "dense", "dense")).not.toBeNull();
+  expect(await row("dense")).toEqual({ fit: "dense", paddingTop: "6px", paddingBottom: "6px", height: 36 });
+  for (const id of ["unlabelled", "no-picker"]) {
+    expect(await row(id)).toMatchObject({ paddingTop: "0px", paddingBottom: "0px" });
+  }
+});

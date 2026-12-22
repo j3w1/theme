@@ -1285,3 +1285,13 @@ it("sets only the documented density hooks of its controls, at the fit steps v1.
   // No other hook is set. A labelled v1.38 button keeps 8 px at dense (html:1437 outranks 1125), as J3Button ships.
   expect([...block.matchAll(/(--(?:j3|density)-[\w-]+):/g)].map((match) => match[1]).sort()).toEqual([...set].sort());
 });
+
+it("pads the row at every step only for a picker that draws its own label (#448, A179)", () => {
+  const css = readUiStyles();
+  const start = css.indexOf("/* J3AppBar:");
+  const block = css.slice(start, css.indexOf("/* J3", start + 12));
+  const padded = [...block.matchAll(/^ {2}([^\n{]+) \{\s*padding-block: ([^;]+);/gm)].map((m) => [m[1], m[2]]);
+  expect(padded).toEqual([
+    [".j3-app-bar > .j3-app-bar-chrome > .j3-app-bar-row:has([data-j3-labelled])", "var(--v5-size-space-6)"],
+  ]);
+});

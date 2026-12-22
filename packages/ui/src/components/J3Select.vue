@@ -34,7 +34,8 @@ function pick(row: typeof rows.value[number], close: () => void) {
 </script>
 
 <template>
-  <div v-bind="attrs.root.value" class="j3-select" @keydown="triggerKey" @focusout="leave" data-j3-cmp="J3Select" :data-j3-selectable="String(selectable)">
+  <div v-bind="attrs.root.value" class="j3-select" @keydown="triggerKey" @focusout="leave" data-j3-cmp="J3Select" :data-j3-selectable="String(selectable)"
+    :data-j3-labelled="label && !wiring.inField ? '' : undefined">
     <span v-if="label && !wiring.inField" class="j3-select-label">{{ label }}</span>
     <J3Popover
       class="j3-select-popup" :open="open" :disabled="disabled" :label="label || 'Options'" :selectable="selectable"

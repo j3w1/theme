@@ -276,3 +276,14 @@ it("reads each density hook with the shipped value as its fallback and keeps the
   ]);
   expect(mount(J3Select, { props: { ...props, modelValue: "Lin" } }).get("button").attributes("aria-label")).toBe("Supplier Lin");
 });
+
+it("marks the root while it draws its own label, and only then (#448, A179)", () => {
+  const marker = (own: Record<string, unknown>) =>
+    mount(J3Select, { props: { ...props, ...own } }).get(".j3-select").attributes("data-j3-labelled");
+  expect(marker({ label: "Supplier" })).toBe("");
+  expect(marker({ label: undefined, "aria-label": "Supplier" })).toBeUndefined();
+  const inField = mount(J3Field, {
+    props: { label: "Supplier" }, slots: { default: () => h(J3Select, { ...props, label: "Own" }) },
+  });
+  expect(inField.get(".j3-select").attributes("data-j3-labelled")).toBeUndefined();
+});

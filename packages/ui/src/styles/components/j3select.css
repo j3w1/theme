@@ -10,7 +10,9 @@
    ellipsis. J3AppBar sets them at its dense and fallback-dense steps (v1.38 html:1121-1123).
    --j3-select-label-position (static), -clip-path (none), -width (auto), -height (auto) and -overflow (visible) hide the
    label from sight. Set all five together: absolute, inset(50%), 1px, 1px and hidden. The trigger keeps the label in its
-   accessible name. J3AppBar sets them at every step below full (v1.38 html:1115). J3Multiselect shares these rules. */
+   accessible name. J3AppBar sets them at every step below full (v1.38 html:1115). J3Multiselect shares these rules.
+   The root carries data-j3-labelled while it draws its own label (not inside J3Field), hidden from sight or not, so a parent
+   can make room for it: J3AppBar pads its row (v1.38 html:903). */
 @layer j3.components {
   .j3-select {
     display: grid;

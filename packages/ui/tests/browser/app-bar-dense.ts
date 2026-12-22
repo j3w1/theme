@@ -2,7 +2,7 @@ import { createApp, h, ref } from "vue";
 import UI, { J3AppBar, J3Button, J3Menu, J3Provider, J3Select, J3Switch, J3Tabs } from "../../src/index";
 
 // J3AppBar's dense steps (#448): one bar with an inline menu, which steps to dense, and one without, which steps to
-// fallback-dense. The same controls stand alone under "defaults", with no hook set.
+// fallback-dense. Two more hold a picker without its own label, and no picker. The same controls stand alone under "defaults", with no hook set.
 const host = window as unknown as { setDenseWidth: (px: number) => void };
 
 document.getElementById("app")?.setAttribute("hidden", "");
@@ -46,6 +46,15 @@ createApp(() =>
       h(J3AppBar, { brand: "app" }, {
         default: () => [tabs(), environmentSelect(), h(J3Switch, { label: "Live", modelValue: true })],
       })),
+    bar("unlabelled", () =>
+      h(J3AppBar, { brand: "app" }, {
+        default: () => [
+          h(J3Select<string>, { "aria-label": "Environment", options: ["Production", "Staging"], modelValue: "Production" }),
+          h(J3Switch, { label: "Strict mode", modelValue: true }),
+        ],
+      })),
+    bar("no-picker", () =>
+      h(J3AppBar, { brand: "app" }, { default: () => [h(J3Switch, { label: "Strict mode", modelValue: true })] })),
     h("div", { "data-id": "defaults", style: "display: grid; justify-items: start; gap: 8px" }, [
       strictSwitch(), environmentSelect(), tabs(), h(J3Button, { variant: "danger" }, () => "Stop"),
     ]),

@@ -12,7 +12,8 @@
    Below full the row also sets the documented density hooks of the controls inside it, with v1.38's values: every
    step hides J3Select labels; dense and fallback-dense narrow J3Select triggers to 44-72 px with a 5ch value; dense hides
    J3Switch labels in a 44 px switch; fallback-dense draws J3Tabs tabs with 6 px side padding. Hidden labels still name
-   their controls. J3Button keeps its 8 px: v1.38's 2 px dense rule (html:1125) loses to html:1437 on every labelled button. */
+   their controls. A row holding a picker that draws its own label (data-j3-labelled) gets 6 px above and below at every
+   step (v1.38 html:903). J3Button keeps its 8 px: v1.38's 2 px dense rule (html:1125) loses to html:1437 on every labelled button. */
 @layer j3.components {
   .j3-app-bar {
     position: relative;
@@ -178,6 +179,9 @@
     row-gap: var(--v5-size-space-4);
     column-gap: var(--v5-size-gap);
   }
+
+  /* v1.38 html:903, at every step: the marker says the picker draws its own label. */
+  .j3-app-bar > .j3-app-bar-chrome > .j3-app-bar-row:has([data-j3-labelled]) { padding-block: var(--v5-size-space-6); }
 
   /* v1.38 html:1115. */
   .j3-app-bar > .j3-app-bar-chrome > .j3-app-bar-row:not([data-fit="full"]) {
