@@ -263,11 +263,13 @@ test("J3Prose compact: only the root's own text is 12 / 18 px; paragraphs, items
 test("J3Prose title lines: H2 and rule draw one device pixel of v5 title line, full width as v1.38 measures", verification({
   component: "j3prose", category: "appearance",
   states: ["standard"], variants: ["markdown", "dpr-1", "dpr-1.25", "dpr-1.5", "dpr-1.75", "dpr-2", "dpr-3"],
-  note: "Chromium computed style of each ::after against v1.38's #7d1310 lines (line.title, D-058): the H2 line at its bottom across the whole H2 (576 px at 1440) and the rule across the column; 1 px tall, scaled from the bottom to one device pixel at every A29 step: 1.25 (0.8), 1.5 (0.666667), 1.75 (0.571429), 2 (0.5) and 3 dppx (0.3334, v1.38's value). Fenced code bar lines belong to J3Code. Computed transform only; the raster at a fractional DPR depends on where the line falls on the device grid.",
+  note: "Chromium computed style of each ::after against v1.38's #7d1310 lines (line.title, D-058): the H2 line at its bottom across the whole H2 (576 px at 1440) and the rule across the column; 1 px tall, scaled from the bottom to one device pixel at every A29 step: 1.25 (0.8), 1.5 (0.666667), 1.75 (0.571429), 2 (0.5) and 3 dppx (0.3334, v1.38's value). Markdown fence headers follow the same steps. Computed transform only; the raster at a fractional DPR depends on where the line falls on the device grid.",
 }), async ({ page, browser }, testInfo) => {
   const lines = async (page, scale) => {
     const root = page.locator("#prose");
     const line = await colour(root, "--color-v5-title-line");
+    const fence = root.locator("#sample .j3-prose-code > .j3-code-bar");
+    expect(await css(fence, "transform", "::after")).toBe(scale === 1 ? "none" : `matrix(1, 0, 0, ${scale}, 0, 0)`);
     const parts = [[root.locator("#sample h2"), 0], [root.locator("#parts hr"), 0]];
     for (const [part, inset] of parts) {
       const after = await part.evaluate(el => {
@@ -736,4 +738,45 @@ test("J3Prose very long hostile Markdown: 200,000-character and single-line inpu
   }
   expect(await page.evaluate(() => window.__pwned)).toBeUndefined();
   expect(errors).toEqual([]);
+});
+
+test("J3Prose slotted new-tab links retain an arrow in forced colors", verification({
+  component: "j3prose", category: "appearance", states: ["rest"], variants: ["slot", "forced-colors"],
+  note: "Checks the computed glyph and accessible name in Chromium forced colors. No native screen reader coverage.",
+}), async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  const link = (await fixture(page)).locator("#slot a");
+  await link.evaluate(el => {
+    el.className = "external";
+    el.setAttribute("target", "_blank");
+  });
+  await expect(link).toHaveAccessibleName(/\(opens in new tab\)$/);
+  expect(await css(link, "content", "::after")).toContain("↗");
+});
+
+test("J3Prose forwarded slots keep every link and its name and avoid inactive keyboard stops", verification({
+  component: "j3prose", category: "structure", states: ["rest", "updated"],
+  variants: ["slot", "forwarded", "server", "image", "code", "component"],
+  note: "Chromium checks accessible names and tab stops for the docs callout forwarding pattern. No manual screen reader claim.",
+}), async ({ page }) => {
+  const errors = [];
+  page.on("console", message => { if (message.type() === "error" && message.text().includes("[J3Prose]")) errors.push(message.text()); });
+  const slot = (await fixture(page)).locator("#forwarded");
+  const names = { guide: "Guide", image: "Installation guide", icon: "Illustration", code: "install", component: "Component guide", decorative: "", empty: "" };
+  for (const output of [slot, page.locator("#prose-server")]) {
+    await expect(output.locator("a")).toHaveCount(Object.keys(names).length);
+    for (const [id, name] of Object.entries(names)) {
+      await expect(output.locator(`a[href="#${id}"]`)).toHaveAccessibleName(name);
+    }
+  }
+  // One report per nameless link, none for the named ones.
+  expect(errors).toHaveLength(2);
+  const chip = slot.locator("#code-parent code");
+  await expect(chip).toHaveAttribute("tabindex", "0");
+  await slot.locator("#code-parent").evaluate(parent => {
+    parent.setAttribute("role", "button");
+    parent.tabIndex = 0;
+  });
+  await expect(chip).not.toHaveAttribute("tabindex");
+  await expect(chip).not.toHaveAttribute("role");
 });

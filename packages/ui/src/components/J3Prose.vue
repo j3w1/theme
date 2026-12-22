@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, shallowRef, useTemplateRef, watch } from "vue";
 import { useJ3Config, useSelectable } from "../config";
 import { PROSE_ELEMENTS, proseDefaults, type J3ProseProps } from "../metadata/prose";
 import { beginCopy, copyHold, useCopyStatus } from "../primitives/copy";
@@ -47,7 +47,7 @@ let pointerStart: [number, number] | null = null;
 let unmounted = false;
 
 const COMPONENT_BOUNDARY = ":is([data-j3-cmp], .j3-button, .j3-copy-button):not(.j3-prose-table)";
-const BLOCKED_CODE_ANCESTOR = 'pre, a, button, [role="button"], .j3-code, .j3-copy-button--field';
+const BLOCKED_CODE_ANCESTOR = 'pre, a, button, summary, label, [role="button"], [role="link"], [role="checkbox"], [role="tab"], [role="switch"], [role="radio"], [role="option"], [role^="menuitem"], [contenteditable]:not([contenteditable="false"]), .j3-code, .j3-copy-button--field';
 
 /** True when `el` is owned by this J3Prose root without crossing a nested component or inner [data-inline] boundary. */
 function owns(el: Element): boolean {
@@ -60,31 +60,109 @@ function owns(el: Element): boolean {
   return !el.matches(COMPONENT_BOUNDARY);
 }
 
-function prepare(node: Node): void {
+const suffix = "(opens in new tab)";
+const names = new WeakMap<HTMLElement, { original: string | null; generated: string }>();
+const hints = new WeakMap<HTMLElement, HTMLElement>();
+let hintSerial = 0;
+
+function describeLink(link: HTMLElement, blank: boolean): void {
+  const hint = hints.get(link);
+  const refs = link.getAttribute("aria-labelledby") ?? "";
+  const ids = refs.split(/\s+/).filter(id => id && id !== hint?.id);
   const root = host.value;
-  if (!root || node.nodeType !== 1) return;
-  const el = node as HTMLElement;
-  const codes = el.matches("code") ? [el] : Array.from(el.querySelectorAll<HTMLElement>("code"));
-  for (const chip of codes) {
-    if (!owns(chip)) continue;
-    const allow = props.copyable && !chip.parentElement?.closest(BLOCKED_CODE_ANCESTOR) && !isInlineCopyBlocked(chip);
-    if (allow) {
-      chip.tabIndex = 0;
-      chip.setAttribute("role", "button");
-      chip.dataset.copyChip = "";
-    } else if (chip.hasAttribute("data-copy-chip")) {
-      chip.removeAttribute("role");
-      chip.removeAttribute("tabindex");
+  const labelled = ids.length > 0 && root &&
+    Array.from(root.querySelectorAll("[id]")).some(el => ids.includes(el.id) && el.textContent?.trim());
+  const current = link.getAttribute("aria-label");
+  const previous = names.get(link);
+  const original = previous && previous.generated === current ? previous.original : current;
+  if (blank && labelled) {
+    const node = hint ?? link.ownerDocument.createElement("span");
+    if (!hint) {
+      node.id = `j3-prose-tab-${uid}-${++hintSerial}`;
+      node.hidden = true;
+      node.textContent = suffix;
+      hints.set(link, node);
+    }
+    if (node.parentNode !== link) link.append(node);
+    ids.push(node.id);
+  } else if (hint) {
+    hint.remove();
+    hints.delete(link);
+  }
+  const nextRefs = ids.join(" ");
+  if (refs !== nextRefs) {
+    if (nextRefs) link.setAttribute("aria-labelledby", nextRefs);
+    else link.removeAttribute("aria-labelledby");
+  }
+
+  // Only a label of plain text is copied. The browser names any other link better than its text would.
+  const label = original || (link.childElementCount ? "" : link.textContent?.trim());
+  let next = original;
+  if (blank && !labelled && label && !label.endsWith(suffix)) {
+    next = `${label} ${suffix}`;
+    names.set(link, { original, generated: next });
+  } else names.delete(link);
+  if (next === current) return;
+  if (next === null) link.removeAttribute("aria-label");
+  else link.setAttribute("aria-label", next);
+}
+
+/** Whether the browser can find a name in this node: text, an image alternative, a label or a title. */
+function hasName(node: Node): boolean {
+  if (node.nodeType === Node.TEXT_NODE) return Boolean(node.textContent?.trim());
+  if (!(node instanceof Element) || node.matches('[hidden], [aria-hidden="true"]')) return false;
+  const refs = node.getAttribute("aria-labelledby")?.split(/\s+/) ?? [];
+  return ["aria-label", "alt", "title"].some(name => node.getAttribute(name)?.trim()) ||
+    refs.some(id => id && node.ownerDocument.getElementById(id)?.textContent?.trim()) ||
+    Array.from(node.childNodes).some(hasName);
+}
+
+// Bundlers replace this expression, as they do in Vue itself. A page without a bundler has no `process`.
+declare const process: { env: { NODE_ENV?: string } };
+let development = false;
+try {
+  development = process.env.NODE_ENV !== "production";
+} catch {
+  // Without a build step, stay quiet.
+}
+const reported = new WeakSet<Element>();
+function reportNameless(link: HTMLElement): void {
+  if (reported.has(link) || !link.matches("a[href]") || !owns(link) || link.closest('[hidden], [aria-hidden="true"]') || hasName(link)) return;
+  reported.add(link);
+  console.error("[J3Prose] A slotted link has no accessible name. Give it text, an image alternative or an aria-label.", link);
+}
+
+// A code node first encountered under another component belongs to it for
+// its lifetime. Cross-owner transfers are outside the ordinary slot contract.
+const initialOwnership = new WeakMap<HTMLElement, boolean>();
+const ownedChips = new WeakSet<HTMLElement>();
+function canCopy(chip: HTMLElement): boolean {
+  return props.copyable && owns(chip) && !chip.parentElement?.closest(BLOCKED_CODE_ANCESTOR) && !isInlineCopyBlocked(chip);
+}
+
+function prepare(root: HTMLElement): void {
+  for (const chip of root.querySelectorAll<HTMLElement>("code")) {
+    if (!initialOwnership.has(chip)) initialOwnership.set(chip, owns(chip));
+    if (!initialOwnership.get(chip)) continue;
+    const managed = ownedChips.has(chip);
+    if (canCopy(chip)) {
+      if (!managed && chip.matches("[role], [tabindex], [data-copy-chip]")) continue;
+      ownedChips.add(chip);
+      if (chip.tabIndex !== 0) chip.tabIndex = 0;
+      if (chip.getAttribute("role") !== "button") chip.setAttribute("role", "button");
+      if (!chip.hasAttribute("data-copy-chip")) chip.dataset.copyChip = "";
+    } else if (managed) {
+      ownedChips.delete(chip);
+      if (chip.getAttribute("role") === "button") chip.removeAttribute("role");
+      if (chip.tabIndex === 0) chip.removeAttribute("tabindex");
       delete chip.dataset.copyChip;
       delete chip.dataset.pointerFocus;
     }
   }
-  const links = el.matches('a[target="_blank"]') ? [el] : Array.from(el.querySelectorAll<HTMLElement>('a[target="_blank"]'));
-  for (const link of links) {
-    if (!owns(link)) continue;
-    if (link.querySelector(".j3-prose-out") || link.hasAttribute("aria-label")) continue;
-    const label = link.textContent?.trim();
-    if (label) link.setAttribute("aria-label", `${label} (opens in new tab)`);
+  for (const link of root.querySelectorAll<HTMLElement>("a")) {
+    const blank = owns(link) && link.matches('a[href][target="_blank"]') && !link.querySelector(".j3-prose-out");
+    if (blank || hints.has(link) || names.has(link)) describeLink(link, blank);
+    if (development) reportNameless(link);
   }
 }
 
@@ -118,7 +196,7 @@ function onFocusOut(event: FocusEvent): void {
 
 async function onActivate(event: MouseEvent | KeyboardEvent): Promise<void> {
   const chip = (event.target as Element | null)?.closest<HTMLElement>("[data-copy-chip]");
-  if (!chip || !props.copyable || !owns(chip) || chip.parentElement?.closest(BLOCKED_CODE_ANCESTOR) || isInlineCopyBlocked(chip)) return;
+  if (!chip || !ownedChips.has(chip) || !canCopy(chip)) return;
   if (event.type === "keydown") {
     delete chip.dataset.pointerFocus;
     const keyEvent = event as KeyboardEvent;
@@ -232,24 +310,28 @@ watch(() => [props.copyable, props.markdown], () => {
   });
 });
 
-onMounted(() => {
+let observedRoot: HTMLElement | null = null;
+function bindHost(): void {
   const root = host.value;
+  if (root === observedRoot) return;
+  hostObserver?.disconnect();
+  activeCopyRequest?.abort();
+  observedRoot = root;
   if (!root) return;
   prepare(root);
   if (typeof MutationObserver !== "undefined") {
-    hostObserver = new MutationObserver((records) => {
-      for (const record of records) {
-        if (record.type === "attributes") prepare(record.target);
-        for (const child of record.addedNodes) prepare(child);
-      }
-    });
+    // A changed sibling can make an existing chip eligible or ineligible.
+    hostObserver = new MutationObserver(() => prepare(root));
     hostObserver.observe(root, {
       childList: true,
       subtree: true,
-      attributeFilter: ["data-inline", "data-copy-value", "data-value", "target", "href"],
+      characterData: true,
+      attributeFilter: ["role", "class", "contenteditable", "data-j3-cmp", "id", "data-inline", "data-copy-value", "data-value", "target", "href", "aria-label", "aria-labelledby"],
     });
   }
-});
+}
+onMounted(bindHost);
+onUpdated(bindHost);
 
 onBeforeUnmount(() => {
   unmounted = true;

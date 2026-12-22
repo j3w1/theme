@@ -1,4 +1,5 @@
-import { createApp, h, withDirectives } from "vue";
+import { createApp, createSSRApp, defineComponent, h, withDirectives } from "vue";
+import { renderToString } from "@vue/server-renderer";
 import UI, { J3Button, J3Prose, J3Provider, J3Stack, vJ3Selectable } from "../../src/index";
 import { HOSTILE, SAMPLE } from "../prose-samples";
 
@@ -26,6 +27,29 @@ const target = document.body.appendChild(document.createElement("section"));
 target.id = "prose";
 document.getElementById("app")?.setAttribute("hidden", "");
 const box = (id: string, child: unknown, style = "") => h("div", { id, style: `margin: 0 0 24px; ${style}` }, [child as never]);
+// Same ordinary slot forwarding pattern as J3Callout in the docs kit.
+const Forwarded = defineComponent({
+  setup(_, { slots }) {
+    return () => h(J3Prose, { id: "forwarded" }, () => [h("strong", "Note"), slots.default?.()]);
+  },
+});
+const PhotoLink = () => h("a", { href: "#component", target: "_blank" }, [
+  h("span", { "aria-hidden": "true" }, "★"), h("img", { alt: "Component guide" }),
+]);
+const forwardedLinks = () => h(Forwarded, null, () => [
+  h("a", { href: "#guide" }, "Guide"),
+  h("a", { href: "#image", target: "_blank" }, [h("span", { "aria-hidden": "true" }, "★"), h("img", { alt: "Installation guide" })]),
+  h("a", { href: "#icon" }, [h("img", { alt: "Illustration" })]),
+  h("a", { href: "#code", target: "_blank" }, [h("code", "install")]),
+  h(PhotoLink),
+  h("a", { href: "#decorative" }, [h("span", { "aria-hidden": "true" }, "★")]),
+  h("a", { href: "#empty" }, " "),
+  h("span", { id: "code-parent" }, [h("code", "example")]),
+]);
+// The server's markup, never hydrated, for the names a reader gets before any script runs.
+const server = document.body.appendChild(document.createElement("section"));
+server.id = "prose-server";
+server.innerHTML = await renderToString(createSSRApp(forwardedLinks));
 createApp(() => h(J3Provider, null, () => [
   box("standard-box", h(J3Prose, { id: "standard" }, () => "Review the latest draft before sending it to your supplier.")),
   box("compact-box", h(J3Prose, { id: "compact", compact: true }, () => "Review the latest draft before sending it to your supplier.")),
@@ -70,4 +94,5 @@ createApp(() => h(J3Provider, null, () => [
   // The same button outside any prose, for comparison: a J3Button root marks itself only with data-j3-selectable.
   box("button-box", h(J3Button, { id: "plain-button", variant: "primary" }, () => [h("strong", "Save"), " ", h("code", "pnpm")])),
   box("hostile-box", h(J3Prose, { id: "hostile", markdown: HOSTILE })),
+  box("forwarded-box", forwardedLinks()),
 ])).use(UI).mount(target);

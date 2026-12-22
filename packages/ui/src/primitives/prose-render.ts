@@ -41,6 +41,8 @@ function inlines(nodes: readonly J3MarkdownInline[]): VNodeChild[] {
           ? h("code", { "data-path": "" }, pathParts(node.text).flatMap((part, index) => (index ? [h("wbr"), part] : [part])))
           : h("code", node.text);
       case "link":
+        // A label of only spaces, control or invisible format characters would leave a link without a name.
+        if (!/[^\s\p{Cc}\p{Cf}]/u.test(textOf(node.children))) return null;
         return node.external
           ? h("a", {
             class: "j3-prose-link j3-prose-link--external", href: node.href, target: "_blank", rel: "noopener noreferrer",
@@ -65,7 +67,7 @@ export function renderMarkdown(list: readonly J3MarkdownBlock[], selectable?: J3
       case "rule":
         return h("hr");
       case "code":
-        return h(J3Code, { class: "j3-prose-code", lang: block.lang, text: block.text, label: block.lang, selectable });
+        return h(J3Code, { class: "j3-prose-code j3-prose-code--fence", lang: block.lang, text: block.text, label: block.lang, selectable });
       case "quote":
         return h("blockquote", renderMarkdown(block.children, selectable));
       case "callout":

@@ -7,6 +7,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { types } from "node:util";
 import { PNG } from "pngjs";
 import { parseAst } from "vite";
+import { checkSvgAA, svgCaptures } from "./parity-svg-aa.mjs";
 
 export const decodePng = bytes => PNG.sync.read(bytes);
 export const repoRoot = fileURLToPath(new URL("../../", import.meta.url));
@@ -46,6 +47,11 @@ const VALUE_ONLY_PROPERTIES = new Set([...MEASURED_STYLE_PROPERTIES, "font-face"
 // near zero, so a capture never catches a mid-transition frame, and transitionend still fires.
 export const KIT_MOTION_CSS = "@media (prefers-reduced-motion: reduce) { #parity *, #parity *::before, #parity *::after { " +
   "transition-duration: 0.01ms !important; transition-delay: 0s !important; } }";
+
+// A132: only the components whose D-082 references were confirmed in runs with this switch use it. It also changes
+// fractional-DPR text, so every other component keeps the browser its pins were recorded with.
+const SKIA_SWITCH_COMPONENTS = new Set(["j3documentgallery", "j3graph"]);
+export const parityBrowserArgs = id => SKIA_SWITCH_COMPONENTS.has(id) ? ["--disable-skia-runtime-opts"] : [];
 
 /** A refusal: the tool exits 2 and writes nothing. */
 export class Refusal extends Error {}
@@ -399,6 +405,22 @@ export function validateComponent(spec, id, options = {}) {
     // A55.1: per-specimen scroll-container layer flag (declared boolean only, never heuristic).
     if ("scrollLayer" in state && typeof state.scrollLayer !== "boolean") {
       fail(`state ${name} scrollLayer must be a boolean`);
+    }
+    // Opt-in taller pointer viewport per text scale, for a specimen that does not fit the default one.
+    if ("viewportHeight" in state) {
+      const heights = state.viewportHeight;
+      if (!plain(heights) || !Object.keys(heights).length) {
+        fail(`state ${name} viewportHeight must be a non-empty { [text scale]: px } object`);
+      }
+      data(`state ${name} viewportHeight`, heights);
+      for (const [scale, height] of Object.entries(heights)) {
+        if (!TEXT_SCALES.some(value => String(value) === scale)) {
+          fail(`state ${name} viewportHeight scale ${scale} must be one of ${TEXT_SCALES.join(", ")}`);
+        }
+        if (!Number.isInteger(height) || height <= POINTER_HEIGHT || height > MAX_POINTER_HEIGHT) {
+          fail(`state ${name} viewportHeight must be a whole number above ${POINTER_HEIGHT} and at most ${MAX_POINTER_HEIGHT} px`);
+        }
+      }
     }
     // A133 (#451): optional click-the-trigger-then-capture-live-popover step on v1.38 (descriptor-snapshotted, a1.3).
     if (Object.hasOwn(state, "v138Open")) {
@@ -1497,6 +1519,19 @@ function isZeroAllowedByRunnerClass(entry, capture, runnerClass) {
   return isPassAtZeroPin(pin.byRunnerClass[runnerClass]);
 }
 
+const POINTER_HEIGHT = 900;
+const TOUCH_HEIGHT = 915;
+const MAX_POINTER_HEIGHT = 4000;
+
+/**
+ * The viewport both sides of a capture use. A state may declare viewportHeight, { [text scale]: px }, for specimens
+ * taller than the pointer viewport at that scale; every other capture, and every touch capture, keeps the default.
+ */
+export function viewportOf(profile, state = {}) {
+  const taller = profile.touch ? undefined : state.viewportHeight?.[profile.scale];
+  return { width: profile.width, height: taller ?? (profile.touch ? TOUCH_HEIGHT : POINTER_HEIGHT) };
+}
+
 /** Computes the capture clip box with margin, separating viewport overflow (A32.4) from positioning errors. */
 export function cropBox(rect, viewport, margin = MARGIN) {
   if (typeof margin !== "number" || !Number.isFinite(margin) || margin < 0) {
@@ -2061,12 +2096,17 @@ function equalRectsEvidenceProblem(item) {
  * Resolves exact A117 #4 ruled value-only entries for a list of value differences on one capture.
  * Returns { indices, allowed } when every difference has a matching exact A-number ruled value-only entry, else null.
  */
-function resolveExactRuledValues(differences, allow, kinds, capture) {
+function resolveExactRuledValues(differences, allow, kinds, capture, ruledRects = []) {
   const indices = [];
   const allowed = [];
   for (const difference of differences) {
     if (!hasOnlyKeys(difference, DIFF_KEYS)) return null;
-    const index = allow.findIndex((entry, i) => kinds[i] === "value" && isExactRuledValueEntry(entry, difference) && applies(entry, capture));
+    const dimension = ["width", "height"].includes(difference.property) && ruledRects.some(r =>
+      r.part === difference.part && r.property === difference.property &&
+      r.v138 === difference.v138 && r.kit === difference.kit && r.delta === r.kit - r.v138);
+    const index = allow.findIndex((entry, i) => kinds[i] === "value" && applies(entry, capture) &&
+      (dimension ? /\bA124\b/.test(entry.ruling) && entry.v138 === difference.v138 &&
+        entry.kit === difference.kit && valueMatches(entry, difference) : isExactRuledValueEntry(entry, difference)));
     if (index < 0) return null;
     indices.push(index);
     allowed.push({ ...difference, ruling: allow[index].ruling });
@@ -2397,10 +2437,14 @@ export function judge(captures, allow, statesRun, options = {}) {
   const used = new Set();
   const usedPins = new Set();
   const problems = [];
-  const classified = snapshotAllowEntries(allow, problems, options?.spec);
+  const spec = options?.spec;
+  const classified = snapshotAllowEntries(allow, problems, spec);
+  // Never read a live component getter or Proxy while resolving a capture.
+  const id = plain(spec) ? Object.getOwnPropertyDescriptor(spec, "id")?.value : undefined;
   const kinds = classified.map(item => item.kind);
   const safeAllow = classified.map(item => item.entry);
   for (const capture of captures) {
+    delete capture.svgAA;
     const error = captureError(capture);
     const overflow = capture.notComparable?.reason === NOT_COMPARABLE_OVERFLOW &&
       !error && referenceOverflow(capture, images);
@@ -2451,6 +2495,35 @@ export function judge(captures, allow, statesRun, options = {}) {
       }
     }
     let committedValueIndices = matchedValues.map(m => m.index);
+    const svgKey = typeof id === "string" ? `${id}/${capture.state}/${profileName(capture.profile)}` : null;
+    const list = options.svgAA ?? svgCaptures;
+    if (svgKey && Object.hasOwn(list, svgKey)) {
+      // D-082 replaces only the pixel pin. All underlying value rulings must still match exactly.
+      try {
+        const row = list[svgKey];
+        const values = resolveExactRuledValues(capture.differences, safeAllow, kinds, capture, row.rectDeltas);
+        if (!values || capture.unexpected.length) throw new Error("D-082 unruled value difference");
+        const stats = checkSvgAA(svgKey, row, capture, images?.get(capture), runnerClass, options.readFixture);
+        if (row.replaces !== undefined) {
+          const name = profileName(capture.profile);
+          const index = safeAllow.findIndex((entry, i) => kinds[i] === "pixels" && entry.id === row.replaces &&
+            entry.state === capture.state && applies(entry, capture) && Object.hasOwn(entry.pixels ?? {}, name));
+          if (index < 0 || typeof row.replaces !== "string" || !row.replaces) throw new Error("D-082 missing superseded pin");
+          used.add(index);
+          usedPins.add(`${index} ${name}`);
+        }
+        capture.allowed = values.allowed;
+        for (const index of values.indices) used.add(index);
+        capture.svgAA = stats;
+        capture.pass = true;
+        capture.status = "svg-aa-bounded";
+      } catch (error) {
+        capture.error = error.message;
+        capture.pass = false;
+        capture.status = "FAIL";
+      }
+      continue;
+    }
     if (capture.pixels.changed === 0) {
       const zeroIndex = safeAllow.findIndex((entry, i) =>
         kinds[i] === "pixels" && entry.pixels && applies(entry, capture) && isZeroAllowedByRunnerClass(entry, capture, runnerClass));
@@ -3087,7 +3160,9 @@ export function summaryMarkdown({ component, options, states, allStates = Object
           `${c.pixels.v138Sha256 ? `, v1.38 sha256 ${c.pixels.v138Sha256}` : ""}` +
           `${c.pixels.kitSha256 ? `, kit sha256 ${c.pixels.kitSha256}` : ""})` :
         c.pixels.changed ? `${c.pixels.changed} changed` : "0 changed";
-    const statusLabel = captureFailed(c) ? "FAIL" : c.status ?? (c.pass ? "pass" : "FAIL");
+    const statusLabel = captureFailed(c) ? "FAIL" : c.status === "svg-aa-bounded" && c.svgAA ?
+      `svg-aa-bounded (kit ${c.svgAA.kit.count} px Δ${c.svgAA.kit.delta}, v1.38 ${c.svgAA.v138.count} px Δ${c.svgAA.v138.delta}, ${cell(c.svgAA.runnerClass)})` :
+      c.status ?? (c.pass ? "pass" : "FAIL");
     lines.push(`| ${cell(c.state)} | ${cell(profileName(c.profile))} | ${values} | ${cell(pixels)} | ${cell(allowed) || "–"} | ${cell(unexpected) || "–"} | ${statusLabel} |`);
   }
   if (captures.length > 0 || (rasterSummary.compared && rasterSummary.previousCount > 0)) {
@@ -3137,6 +3212,11 @@ export function summaryMarkdown({ component, options, states, allStates = Object
       const shiftedLabel = row.missingImages ? "missing" : row.sizeMismatch ? "size mismatch" : row.shiftedChanged === null ? "no overlap" : String(row.shiftedChanged);
       lines.push(`| ${cell(row.state)} | ${cell(row.profile)} | (${signed(row.dx)}, ${signed(row.dy)}) | ${row.unshiftedChanged} | ${shiftedLabel} | ${cell(row.ruling)} | ${row.pass ? "pass" : "FAIL"} |`);
     }
+  }
+  const taller = captures.filter(c => c.viewportHeight !== undefined);
+  if (taller.length) {
+    lines.push("", "## Taller viewport", "", "Both sides of these captures used the declared pointer viewport height.", "",
+      ...taller.map(c => `- ${c.state} ${profileName(c.profile)}: ${c.viewportHeight} px`));
   }
   if (notComparable.length) {
     const overflowNc = notComparable.filter(c =>
