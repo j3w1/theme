@@ -2,7 +2,7 @@
   /* Tone hooks (issue 450): a parent that owns a button's place (J3Dialog's header and footer) sets these documented custom
      properties and never restyles the button. Unset, each falls back to the shipped look written beside it.
      --j3-button-tertiary-border           a tertiary button's frame; default a 1 px transparent frame
-     --j3-button-tertiary-icon-only-color  an icon-only tertiary button's colour outside a row, hover included; default v5 text
+     --j3-button-tertiary-icon-only-color  an enabled icon-only tertiary button's text colour outside a row (a J3Icon glyph keeps v5 icon); default v5 text
      --j3-button-tertiary-press-bg         a tertiary button's fill while pressed with no pointer over it; default v5 select
      --j3-button-secondary-row-color       a secondary button's resting label in a row; default v5 text
      --j3-button-danger-bg                 a danger button's fill at rest and pressed; default none, then v5 select

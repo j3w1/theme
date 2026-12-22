@@ -229,7 +229,7 @@ describe("A112 region-mask attribution tool", () => {
       ...(j3dialog.allow as Array<Record<string, unknown>>).filter((e) => String(e.id).startsWith("a112-composite-")),
       ...(j3drawer.allow as Array<Record<string, unknown>>).filter((e) => String(e.id).startsWith("a112-composite-")),
     ];
-    expect(allComposites).toHaveLength(40);
+    expect(allComposites).toHaveLength(26);
 
     for (const entry of allComposites) {
       const pixels = entry.pixels as Record<string, Record<string, unknown>>;

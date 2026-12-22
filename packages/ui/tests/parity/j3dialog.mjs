@@ -273,7 +273,7 @@ export default {
     },
     {
       id: "a112-composite-standard-w412-touch-dpr1-25-s0-8",
-      ruling: "A112; A29; A89; A87.2: standard w412-touch-dpr1.25-s0.8 composite (343 + 523 + 6 = 872 px, 0 unassigned; A29 title line: 343 px (x=21..363, y=55..55); A89-class frame border seam phase: 523 px (x=6..379, y=103..153); A87.2 title left-bearing overhang (overflow: visible vs v1.38 overflow: hidden): 6 px (x=16..16, y=28..35); measured maxChannelDelta 31; byte-stable over 3 hosted runs)",
+      ruling: "A112; A29; A89; A87.2: standard w412-touch-dpr1.25-s0.8 composite (343 + 523 + 6 = 872 px, 0 unassigned via packages/ui/tests/parity/tools/region-mask-attribution.mjs; A29 title line: 343 px (x=21..363, y=55..55); A89-class frame border seam phase: 523 px (x=6..379, y=103..153); A87.2 title left-bearing overhang (overflow: visible vs v1.38 overflow: hidden): 6 px (x=16..16, y=28..35); measured maxChannelDelta 31; byte-stable over 3 hosted runs)",
       cause: "standard w412-touch-dpr1.25-s0.8 fractional-DPR composite (343 + 523 + 6 = 872 px, 0 unassigned): A29 title line: 343 px (x=21..363, y=55..55); A89-class frame border seam phase: 523 px (x=6..379, y=103..153); A87.2 title left-bearing overhang (overflow: visible vs v1.38 overflow: hidden): 6 px (x=16..16, y=28..35).",
       removalTrigger: 451,
       state: "standard",
