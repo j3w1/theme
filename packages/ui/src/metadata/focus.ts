@@ -379,6 +379,16 @@ export const focusRings = {
     { part: "The active quick-filter tab stop (when filters are provided)", selector: '.j3-tabs button.j3-tabs-tab[tabindex="0"]', ring: { offset: -3 } },
     { part: "The Clear button", selector: "button.j3-filter-bar-clear", ring: "J3Button" },
   ],
+  J3Graph: [
+    { part: "The Zoom out toolbar button (when controls is true)", selector: "button.j3-graph-zoom-out", ring: "J3Button" },
+    { part: "The Zoom in toolbar button (when controls is true)", selector: "button.j3-graph-zoom-in", ring: "J3Button" },
+    { part: "The Fit to view toolbar button (when controls is true)", selector: "button.j3-graph-fit", ring: "J3Button" },
+    { part: "Each routed edge group (tabindex 0; also highlights its label pill stroke)", selector: "g.j3-graph-edge-group", ring: { offset: 2 } },
+    { part: "The active node chip inside the graph plane (roving tabindex 0)", selector: 'button.j3-node-chip[tabindex="0"]', ring: { offset: -1 } },
+  ],
+  J3NodeChip: [
+    { part: "The standalone node chip button", selector: "button.j3-node-chip", ring: { offset: 2 } },
+    ],
   J3FxRate: [],
   J3FxConverter: [
     { part: "The send amount input", selector: "input.j3-fxc-amt-input", ring: { frame: ".j3-fxc-amt-box" } },
