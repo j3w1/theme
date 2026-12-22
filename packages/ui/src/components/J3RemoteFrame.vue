@@ -68,7 +68,12 @@ const root = useTemplateRef<HTMLDivElement>("root");
 watch(state, () => {
   const held = (root.value?.getRootNode() as Document | ShadowRoot | undefined)?.activeElement;
   if (!held || !root.value?.contains(held)) return;
-  void nextTick(() => { if (!held.isConnected) root.value?.querySelector<HTMLElement>(".j3-remote-frame-action button")?.focus({ preventScroll: true }); });
+  void nextTick(() => {
+    const now = (root.value?.getRootNode() as Document | ShadowRoot | undefined)?.activeElement;
+    // An app that moved focus itself keeps it.
+    if (held.isConnected || (now && now !== document.body)) return;
+    root.value?.querySelector<HTMLElement>(".j3-remote-frame-action button")?.focus({ preventScroll: true });
+  });
 });
 </script>
 

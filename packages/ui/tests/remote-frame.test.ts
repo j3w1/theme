@@ -118,8 +118,12 @@ describe("J3RemoteFrame behaviour", () => {
       await nextTick();
       expect(document.activeElement, state).toBe(press(action));
     }
-    outside.focus();
-    await wrapper.setProps({ state: "lost" });
+    const moved = wrapper.setProps({ state: "lost" });
+    void nextTick(() => outside.focus());
+    await moved;
+    await nextTick();
+    expect(document.activeElement, "focus the app moved itself").toBe(outside);
+    await wrapper.setProps({ state: "paused" });
     await nextTick();
     expect(document.activeElement).toBe(outside);
     wrapper.unmount();
