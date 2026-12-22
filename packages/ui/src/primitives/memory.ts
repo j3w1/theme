@@ -335,3 +335,18 @@ export function useMessageAnchorMemory(
     { current },
   );
 }
+
+export interface DocumentPlace {
+  page: number;
+  zoom: number;
+}
+
+/** Page and zoom of a document viewer. id is resolved on every read and write; an empty id keeps nothing. */
+export function useDocumentMemory(id: () => string, current: () => DocumentPlace | undefined, routerKey?: () => string) {
+  return useEntry<DocumentPlace | null>(
+    () => (id() ? `j3:document:${id()}` : ""),
+    (data) => (record(data) && finite(data.page) && finite(data.zoom) ? { page: data.page, zoom: data.zoom } : null),
+    routerKey,
+    { current },
+  );
+}
