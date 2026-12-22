@@ -119,7 +119,8 @@
   }
 
   .j3-doc-viewer-rail { border-inline-end: var(--v5-size-hair) solid var(--color-v5-data-rule); }
-  .j3-doc-viewer-rail > .j3-scroll-area-gutter--across { opacity: 1; visibility: visible; }
+  /* The sideways bar stays in view, on touch too, as the only sign that pages continue. */
+  .j3-doc-viewer .j3-doc-viewer-rail > .j3-scroll-area-gutter.j3-scroll-area-gutter--across { opacity: 1; visibility: visible; }
 
   .j3-doc-viewer-thumbs {
     display: grid;
@@ -143,9 +144,13 @@
   .j3-doc-viewer-thumb > .j3-button-label { display: contents; }
 
   .j3-doc-viewer-thumb-number {
-    color: var(--color-v5-bright);
     font-size: var(--v5-type-font-caption);
     font-weight: var(--font-weight-bold);
+  }
+
+  /* With a mouse v1.38 keeps the bright ink on the current page's number; touch shows the heading ink. */
+  @media (hover: hover) {
+    .j3-doc-viewer-thumb-number { color: var(--color-v5-bright); }
   }
 
   .j3-doc-viewer-thumb-label {
