@@ -29667,7 +29667,7 @@
           "group": "v5",
           "css": "#140808",
           "variable": "--color-v5-selected",
-          "description": "Theme 5.0 colour role selected aliasing ramp step wine-150 (D-048).",
+          "description": "Theme 5.0 colour role selected aliasing ramp step wine-150 (D-048); also the J3Graph endpoint highlight when an adjacent edge is hovered or focused (v1.38 literal #140a0a, A120).",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
@@ -59416,7 +59416,7 @@
           "group": "v5",
           "css": "#140808",
           "variable": "--color-v5-selected",
-          "description": "Theme 5.0 colour role selected aliasing ramp step wine-150 (D-048).",
+          "description": "Theme 5.0 colour role selected aliasing ramp step wine-150 (D-048); also the J3Graph endpoint highlight when an adjacent edge is hovered or focused (v1.38 literal #140a0a, A120).",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
@@ -87193,7 +87193,7 @@
           "group": "v5",
           "css": "#140808",
           "variable": "--color-v5-selected",
-          "description": "Theme 5.0 colour role selected aliasing ramp step wine-150 (D-048).",
+          "description": "Theme 5.0 colour role selected aliasing ramp step wine-150 (D-048); also the J3Graph endpoint highlight when an adjacent edge is hovered or focused (v1.38 literal #140a0a, A120).",
           "status": "approved",
           "deprecated": false,
           "eligibility": {

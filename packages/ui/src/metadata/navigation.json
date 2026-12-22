@@ -82,6 +82,8 @@
   { "id": "j3table", "group": "Data display > Tables", "route": "/components/j3table/" },
   { "id": "j3datatable", "group": "Data display > Tables", "route": "/components/j3datatable/" },
   { "id": "j3filterbar", "group": "Data display > Tables", "route": "/components/j3filterbar/" },
+  { "id": "j3graph", "group": "Charts > Flows and pipelines", "route": "/components/j3graph/" },
+  { "id": "j3nodechip", "group": "Charts > Flows and pipelines", "route": "/components/j3nodechip/" },
   { "id": "j3fxrate", "group": "Finance > Markets", "route": "/components/j3fxrate/" },
   { "id": "j3fxconverter", "group": "Finance > Markets", "route": "/components/j3fxconverter/" },
   { "id": "j3timerange", "group": "Finance > Markets", "route": "/components/j3timerange/" },

@@ -10,7 +10,7 @@ type ParameterLabels<Parameters> = {
   readonly [Index in keyof Parameters]: string;
 };
 
-type ParametersOf<Member> = Member extends (...args: infer Args) => unknown ? Args : never;
+type ParametersOf<Member> = Member extends (...args: infer Args) => unknown ? Args : readonly [];
 
 type SlotFields<Slots> = keyof Slots extends never ? Record<string, never> : {
   [Name in keyof Slots]-?: { props: ParameterLabels<ParametersOf<NonNullable<Slots[Name]>>> };
@@ -21,10 +21,15 @@ type EventFields<Events> = keyof Events extends never ? Record<string, never> : 
 };
 
 type MethodFields<Methods> = keyof Methods extends never ? Record<string, never> : {
-  [Name in keyof Methods]-?: {
-    parameters: ParameterLabels<ParametersOf<Methods[Name]>>;
-    returns: string;
-  };
+  [Name in keyof Methods]-?: Methods[Name] extends (...args: infer Args) => unknown
+    ? {
+        parameters: ParameterLabels<Args>;
+        returns: string;
+      }
+    : {
+        parameters: readonly [`readonly property${string}`];
+        returns: string;
+      };
 };
 
 export type ComponentMetadata<Props, Slots, Events, Methods = Record<never, never>> = {
