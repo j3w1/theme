@@ -337,6 +337,9 @@ export async function loadComponent(id, dir = path.join(repoRoot, "packages/ui/t
 
 const plain = value => value !== null && typeof value === "object" && !types.isProxy(value) && [Object.prototype, null].includes(Object.getPrototypeOf(value));
 
+/** The parts measured in one state: the component's own, which every state has, and those only this state draws. */
+export const partsOf = (component, state) => ({ ...component.parts, ...state.parts });
+
 export function validateComponent(spec, id, options = {}) {
   const strictAllowances = options?.strictAllowances === true;
   const fail = message => { throw new Refusal(`Parity description ${id}: ${message}`); };
@@ -393,12 +396,20 @@ export function validateComponent(spec, id, options = {}) {
       const clash = Object.keys(state.props).filter(key => Object.hasOwn(spec.kit.copy ?? {}, key));
       if (clash.length) fail(`state ${name} props ${clash.join(", ")} are copied from v1.38 too`);
     }
+    // Parts only this state draws. They add to the shared parts and never replace one.
+    if ("parts" in state) {
+      if (!plain(state.parts) || !Object.values(state.parts).every(part => typeof part === "string" && part)) {
+        fail(`state ${name} parts must map names to selectors`);
+      }
+      const taken = Object.keys(state.parts).filter(part => Object.hasOwn(spec.parts, part) || RESERVED_PARTS.includes(part.toLowerCase()));
+      if (taken.length) fail(`state ${name} parts ${taken.join(", ")} are already listed or reserved; rename them`);
+    }
     // A drive target is a listed part, the same on both sides or { v138, kit }.
     if ("target" in state) {
       const target = state.target;
       const named = typeof target === "string" ? [target] : plain(target) && Object.keys(target).length &&
         Object.keys(target).every(side => ["v138", "kit"].includes(side)) ? Object.values(target) : null;
-      if (!named || !named.every(part => typeof part === "string" && Object.hasOwn(spec.parts, part))) {
+      if (!named || !named.every(part => typeof part === "string" && Object.hasOwn(partsOf(spec, state), part))) {
         fail(`state ${name} target must name a listed part, or { v138, kit } parts`);
       }
     }
@@ -541,7 +552,8 @@ export function validateComponent(spec, id, options = {}) {
     if (entry.state !== undefined && (typeof entry.state !== "string" || (entry.state !== "*" && !Object.hasOwn(spec.states, entry.state)))) {
       fail(`allow entry "${entry.ruling}" names unknown state ${entry.state}`);
     }
-    if (entry.part !== undefined && (typeof entry.part !== "string" || !Object.hasOwn(spec.parts, entry.part))) {
+    const named = !entry.state || entry.state === "*" ? Object.values(spec.states) : [spec.states[entry.state]];
+    if (entry.part !== undefined && (typeof entry.part !== "string" || !named.some(state => Object.hasOwn(partsOf(spec, state), entry.part)))) {
       fail(`allow entry "${entry.ruling}" names unknown part ${entry.part}`);
     }
     if (strictAllowances) {
