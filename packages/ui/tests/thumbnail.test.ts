@@ -150,6 +150,9 @@ it("sizes the boxes in CSS from the same constants the metadata documents", () =
   const root = rule(".j3-thumbnail");
   expect(root.match(/(?:^|;)\s*width:\s*([\d.]+)px/)?.[1]).toBe(String(THUMBNAIL.width));
   expect(root.match(/aspect-ratio:\s*([^;]+);/)?.[1]).toBe(THUMBNAIL.ratio);
+  const button = rule("button.j3-thumbnail");
+  // D-061: v1.38's 1.384615rem * 0.8125 = 1.1249996875rem (not rounded 1.125rem).
+  expect(button.match(/line-height:\s*([\d.]+)rem/)?.[1]).toBe("1.1249996875");
   const fallback = rule(".j3-thumbnail--fallback");
   expect(fallback.match(/(?:^|;)\s*width:\s*([\d.]+)px/)?.[1]).toBe(String(THUMBNAIL.emptyWidth));
   // D-061: text line-heights are written in rem as v1.38's rem * 0.8125 (1.230769rem * 0.8125).

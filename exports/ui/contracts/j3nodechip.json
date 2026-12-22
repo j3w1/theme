@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 1,
+  "package": {
+    "name": "@j3w1/ui",
+    "version": "5.0.0-alpha.0"
+  },
+  "version": "5.0.0-alpha.0",
+  "component": {
+    "id": "j3nodechip",
+    "name": "J3NodeChip",
+    "import": "@j3w1/ui",
+    "group": "Charts > Flows and pipelines",
+    "props": {
+      "label": {
+        "type": "string",
+        "required": false
+      },
+      "title": {
+        "type": "string",
+        "required": false
+      },
+      "role": {
+        "type": "string",
+        "required": false
+      },
+      "state": {
+        "type": "string",
+        "required": false
+      },
+      "time": {
+        "type": "string",
+        "required": false
+      },
+      "model": {
+        "type": "string",
+        "required": false
+      },
+      "meta": {
+        "type": "string",
+        "required": false
+      },
+      "counts": {
+        "type": "string | number",
+        "required": false
+      },
+      "selected": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "density": {
+        "type": "\"default\" | \"compact\"",
+        "required": false,
+        "default": "default"
+      },
+      "color": {
+        "type": "J3GraphColorRole | string",
+        "required": false
+      },
+      "selectable": {
+        "type": "boolean | \"all\"",
+        "required": false
+      }
+    },
+    "slots": {
+      "glyph": {
+        "props": [
+          "props: J3NodeChipSlotProps"
+        ]
+      },
+      "label": {
+        "props": [
+          "props: J3NodeChipSlotProps"
+        ]
+      },
+      "title": {
+        "props": [
+          "props: J3NodeChipSlotProps"
+        ]
+      },
+      "state": {
+        "props": [
+          "props: J3NodeChipSlotProps"
+        ]
+      },
+      "time": {
+        "props": [
+          "props: J3NodeChipSlotProps"
+        ]
+      },
+      "meta": {
+        "props": [
+          "props: J3NodeChipSlotProps"
+        ]
+      },
+      "counts": {
+        "props": [
+          "props: J3NodeChipSlotProps"
+        ]
+      }
+    },
+    "events": {
+      "select": {
+        "payload": []
+      }
+    },
+    "methods": {},
+    "tokens": [
+      "--color-v5-accent",
+      "--color-v5-active",
+      "--color-v5-edge",
+      "--color-v5-focus",
+      "--color-v5-heading",
+      "--color-v5-hover",
+      "--color-v5-line",
+      "--color-v5-message-own",
+      "--color-v5-muted",
+      "--color-v5-raised",
+      "--color-v5-selected",
+      "--color-v5-surface",
+      "--color-v5-text",
+      "--v5-size-hair",
+      "--v5-size-space-4",
+      "--v5-size-space-8",
+      "--v5-type-leading-ui",
+      "--v5-type-mono"
+    ],
+    "purpose": "Identify one role, its model and its current state.",
+    "usage": "Use a stable label. Enter selects a node. The separate state glyph remains visible on a selected node.",
+    "onPhones": "Tap the node to select it. The accessible label retains the full text.",
+    "doAndDont": {
+      "do": [],
+      "dont": []
+    },
+    "states": [
+      "The component has one state; the examples above show it."
+    ],
+    "related": [
+      "j3funnel",
+      "j3graph"
+    ],
+    "change": null,
+    "a11y": {
+      "keys": [],
+      "notes": []
+    },
+    "keyboard": "The node chip is a native button (one tab stop standalone, or roving tabindex 0 inside J3Graph). Enter and Space select the node and emit select. Standalone chips draw a 1 px solid v5 focus ring 2 px outside their edge on keyboard focus only (1 px inside inside J3Graph), never after a mouse press.",
+    "accessibility": "Renders a native button with aria-pressed reflecting selected and a 1 px v5 line frame (v5 surface in default density, v5 raised in compact density; v5 accent border and hover/message-own fill with bold heading text when selected) pairing a leading decorative J3Icon (default grid), an optional 8 px circular identity colour dot (aria-hidden), bold heading title, secondary rose metadata/counts, timestamp and a J3Status chip so state never relies on colour alone. In compact density, lines truncate with ellipsis inside J3Graph and wrap cleanly standalone, while J3Tooltip opens on hover and keyboard focus showing truncated lines and full line text stays in the button's accessible name. Identity colours accept approved v5 role keys, strict single var(--color-v5-...) / var(--j3-...) references, or strictly validated app identity literals parsed purely in JavaScript: colours >= 3:1 on black colour both the 1 px frame and 8 px dot, while weaker colours keep the v5 line frame and lighten the 8 px dot to 3:1 on black. Selection follows the provider and defaults to on for content.",
+    "docsUrl": "https://j3w1.github.io/theme/components/j3nodechip/",
+    "markdownUrl": "https://j3w1.github.io/theme/components/j3nodechip.md"
+  }
+}

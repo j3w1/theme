@@ -1,0 +1,58 @@
+import { createApp, h, ref } from "vue";
+import UI, { J3Provider, J3SidebarNav, type J3SidebarNavGroup } from "../../src/index";
+
+// J3SidebarNav's states from the C2 inventory (row 11) with v1.38's own specimens (A15: outside the docs page's
+// containers): the States card's three flat lists (Active row, Hover, Disabled), the Examples list, the Usage list of
+// groups (Usage.vue) at the width its usage cell gives it (127 px inside the 8 px cell padding), a nested group as
+// on v1.38's docs sidebar (227 px), a list of groups that scrolls, and a keyboard journey. The scrolling case reads its scrollKey and current item from
+// the query, so a reload mounts the same nav.
+const usage: J3SidebarNavGroup[] = [
+  {
+    id: "Workspace", label: "Workspace", icon: "folder", items: [
+      { caption: "Reports" }, "Overview", { label: "Releases", count: 3 }, { label: "Billing", disabled: true },
+    ],
+  },
+  { id: "Settings", label: "Settings", open: false, items: ["Profile", "Members"] },
+];
+const docs: J3SidebarNavGroup[] = [{
+  id: "components", label: "Components", icon: "folder", count: 153, items: [
+    { label: "Overview", href: "#overview" },
+    { id: "layout", label: "Layout", count: 10, items: [{ caption: "Page" }, { label: "J3Page", href: "#j3page" }, { caption: "Arrange" }, { label: "J3Stack", href: "#j3stack" }] },
+    { id: "text", label: "Text and content", count: 7, items: [{ caption: "Text" }, { label: "J3Text", href: "#j3text" }] },
+  ],
+}];
+const many: J3SidebarNavGroup[] = Array.from({ length: 4 }, (_, g) => ({
+  id: `g${g}`, label: `Group ${g + 1}`, count: 12,
+  items: Array.from({ length: 12 }, (_, i) => ({ label: `Page ${g + 1}.${i + 1}`, value: `p${g}-${i}` })),
+}));
+
+const query = new URLSearchParams(location.search);
+const scrollKey = query.get("key") || undefined;
+const page = ref(query.get("current") || "p3-6");
+const pick = ref<string | number>("Labels");
+(window as unknown as { sidebarCases: unknown }).sidebarCases = { page, pick };
+
+const target = document.body.appendChild(document.createElement("section"));
+target.id = "sidebar";
+document.getElementById("app")?.setAttribute("hidden", "");
+const cell = (id: string, child: unknown, style = "") => h("div", { id, style: `padding: 8px; ${style}` }, child == null ? [] : [child as never]);
+createApp(() => h(J3Provider, null, () => [
+  h("div", { id: "states", style: "display: flex; gap: 24px; align-items: start" }, [
+    cell("state-active", h(J3SidebarNav, { label: "Views", items: [{ label: "Overview" }, "Tasks"], modelValue: "Overview" })),
+    cell("state-hover", h(J3SidebarNav, { label: "Views", items: [{ label: "Overview" }, "Tasks"], modelValue: "Tasks" })),
+    cell("state-disabled", h(J3SidebarNav, { label: "Views", items: [{ label: "Overview", disabled: true }, "Tasks"], modelValue: "Tasks" })),
+  ]),
+  cell("examples", h(J3SidebarNav, { label: "Project", items: ["Labels", "Orders", "Receipts"], modelValue: pick.value, "onUpdate:modelValue": (v: string | number) => (pick.value = v) })),
+  cell("usage", h(J3SidebarNav, { label: "Workspace", groups: usage, modelValue: "Overview" }), "width: 143px"),
+  cell("docs", h(J3SidebarNav, { label: "Pages", groups: docs, modelValue: "J3Page" }), "width: 243px"),
+  cell("scroll", h(J3SidebarNav, {
+    label: "Long", groups: many, modelValue: page.value, scrollKey, style: "height: 200px",
+    "onUpdate:modelValue": (v: string | number) => (page.value = String(v)),
+  }), "width: 240px"),
+  h("div", { id: "journey", style: "padding: 8px; width: 240px" }, [
+    h("button", { id: "before", type: "button" }, "Before"),
+    h(J3SidebarNav, { label: "Journey", groups: usage, modelValue: "Overview" }),
+    h(J3SidebarNav, { label: "Flat", items: ["One", { label: "Two", disabled: true }, { label: "Three", href: "#three" }] }),
+    h("button", { id: "after", type: "button" }, "After"),
+  ]),
+])).use(UI).mount(target);

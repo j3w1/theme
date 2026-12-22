@@ -25,6 +25,7 @@ import { J3SplitButton } from "../../src/index";
 // C2 components: one import statement each (C2 coordinator).
 import { J3RelativeTime, J3Text } from "../../src/index";
 import { J3Breadcrumbs, J3SkipLink } from "../../src/index";
+import { J3SidebarNav } from "../../src/index";
 import { J3Splitter } from "../../src/index";
 import { J3Page, J3PageHeader } from "../../src/index";
 import { J3CommandPalette } from "../../src/index";
@@ -34,6 +35,8 @@ import { J3Disclosure, J3Tree } from "../../src/index";
 import { J3Menu } from "../../src/index";
 import { J3Card, J3Panel } from "../../src/index";
 import { J3Dialog, J3Drawer } from "../../src/index";
+import { J3Prose } from "../../src/index";
+import { J3Pagination, J3Toolbar } from "../../src/index";
 // C3 components: one import statement each (C3 coordinator).
 import { J3Avatar, J3Badge, J3Chip } from "../../src/index";
 import { J3LoadingIndicator, J3Progress, J3RouteProgress, J3Skeleton } from "../../src/index";
@@ -46,12 +49,14 @@ import { J3Chart, J3Sparkline } from "../../src/index";
 import { J3ActivityRow, J3List, J3ListRow } from "../../src/index";
 import { J3Gauge, J3Latency, J3StackBar } from "../../src/index";
 import { J3DataTable, J3FilterBar, J3Table } from "../../src/index";
-import { J3FxConverter, J3FxRate, J3TimeRange } from "../../src/index";
+import { J3Graph, J3NodeChip } from "../../src/index";
+import { J3AssetRow, J3FxConverter, J3FxRate, J3TimeRange } from "../../src/index";
 import { J3Ledger, J3Reconcile } from "../../src/index";
 // C5 components: one import statement each (C5 coordinator).
 import { J3PlatformMark } from "../../src/index";
 import { J3BarcodeLabel } from "../../src/index";
 import { J3DocumentCard, J3DocumentGallery } from "../../src/index";
+import { J3FileBrowser } from "../../src/index";
 // C6 components: one import statement each (C5/C6 coordinator).
 import { J3Code, J3CodeEditor, J3Diagnostics, J3DiffView, J3EditorSearch, J3JsonViewer, J3LogViewer, J3Terminal } from "../../src/index";
 import { J3DocsSearch, J3ExampleFrame, J3PageActions, J3VersionSwitch } from "../../src/docs";
@@ -154,6 +159,12 @@ createApp(() => [
     { label: "Theme", href: "#focus-crumb-theme" },
     { label: "J3TimePicker" },
   ] })),
+  // One of each part, so every table selector names one tab stop: a flat list of one item, then one group of one item.
+  // Its title is the last part checked, since the check's press closes the group.
+  box("J3SidebarNav", [
+    h(J3SidebarNav, { label: "Views", items: ["Overview"] }),
+    h(J3SidebarNav, { label: "Pages", groups: [{ id: "docs", label: "Docs", items: [{ label: "Tokens", href: "#tokens" }] }] }),
+  ]),
   box("J3Splitter", h(J3Splitter, { modelValue: 40 }, { first: () => "Orders", second: () => "Order 14" })),
   // A page with a height and enough content that its scroll area scrolls, so the viewport is its one tab stop.
   box("J3Page", h(J3Page, { title: "Batch review", height: 120, role: "region", "aria-label": "Batch review" }, () => lines)),
@@ -197,6 +208,11 @@ createApp(() => [
     title: "Details",
     "onUpdate:open": (value: boolean) => { drawerOpen.value = value; },
   }, () => Array.from({ length: 80 }, (_, index) => h("p", { style: "margin: 0" }, `Drawer line ${index + 1}`)))),
+  // A link, an inline copyable code chip, and a table wider than the 320 px box, so the table's scroll area viewport is a tab stop.
+  box("J3Prose", h(J3Prose, { markdown: "Read [the guide](#j3prose) and run `pnpm test`.\n\n| Reference | Note |\n| --- | --- |\n| R-1 | " + "a long note that never wraps ".repeat(4).trim() + " |" })),
+  // One enabled page button: the walk names a stop by its part, so a second enabled button would read as a repeat.
+  box("J3Pagination", h(J3Pagination, { modelValue: 1, pages: 1 })),
+  box("J3Toolbar", h(J3Toolbar, { label: "Layout", modelValue: "List", items: ["List", "Grid"] })),
   // C3 components (C3 coordinator).
   box("J3Badge", [h(J3Badge, { label: "Alerts", pressed: false }), h(J3Badge, { label: "Draft", removable: true, style: "margin-left: 16px" })]),
   box("J3Chip", [h(J3Chip, { label: "Forms", pressed: false }), h(J3Chip, { label: "Peru", removable: true, style: "margin-left: 16px" })]),
@@ -288,6 +304,24 @@ createApp(() => [
     active: "All",
     label: "Find a shipment",
   })),
+  box("J3Graph", h(J3Graph, {
+    label: "Review handoffs",
+    height: 180,
+    layout: "fixed",
+    nodes: [
+      { id: "plan", label: "Planner", state: "working", x: 0, y: 20, width: 140 },
+      { id: "review", label: "Verifier", state: "review", x: 200, y: 20, width: 140 },
+    ],
+    links: [{ id: "review", from: "plan", to: "review", label: "Review" }],
+    modelValue: "plan",
+  })),
+  box("J3NodeChip", h(J3NodeChip, {
+    label: "Verifier",
+    role: "Scout",
+    model: "Neon",
+    state: "review",
+    counts: "4 checks",
+  })),
   box("J3FxRate", h(J3FxRate, {
     base: "USD",
     quote: "CNY",
@@ -299,6 +333,15 @@ createApp(() => [
   })),
   box("J3FxConverter", h(J3FxConverter, { amount: 10000, from: "USD", to: "CNY" })),
   box("J3TimeRange", h(J3TimeRange, { modelValue: "1M", label: "Time range" })),
+  box("J3AssetRow", h(J3AssetRow, {
+    code: "USD",
+    name: "US Dollar Reserve",
+    subtitle: "Alderstone Operating · USD",
+    amount: 84240.5,
+    currency: "USD",
+    changePct: 1.84,
+    sparkline: [81200, 82100, 81950, 83100, 83800, 84240.5],
+  })),
   box("J3Ledger", h(J3Ledger, {
     height: 76,
     items: [
@@ -359,6 +402,13 @@ createApp(() => [
       redacted: false,
     }],
   })),
+  box("J3FileBrowser", h(J3FileBrowser, {
+    stack: false,
+    places: ["Downloads"],
+    items: [{ id: "tokens.css", label: "tokens.css" }, { id: "styles.css", label: "styles.css" }],
+    modelValue: "tokens.css",
+    footer: "2 items · 1 selected",
+  }, { detail: () => "tokens.css · 18 KB" })),
   // C6 components (C5/C6 coordinator).
   box("J3Code", [
     h(J3Code, {

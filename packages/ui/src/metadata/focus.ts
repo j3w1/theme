@@ -180,6 +180,18 @@ export const focusRings = {
   J3Breadcrumbs: [
     { part: "Each level's link, or the parent link or button on a coarse pointer", selector: ":is(a.j3-breadcrumbs-link, button.j3-breadcrumbs-parent)", ring: { offset: 2 } },
   ],
+  // J3SidebarNav: v1.38's final cascade (A15): a flat list's row (.j3-side > button) rings 2 px outside, as J3Button;
+  // every row of a list of groups (.docnav button, a) rings 3 px inside (html body .docnav *:focus-visible).
+  J3SidebarNav: [
+    { part: "An item of a flat list (items)", selector: ".j3-sidebar-nav:not(.j3-sidebar-nav--groups) > .j3-sidebar-nav-item", ring: { offset: 2 } },
+    { part: "An item in a group", selector: ".j3-sidebar-nav-rows .j3-sidebar-nav-item", ring: { offset: -3 } },
+    { part: "A group's title, the button that opens and closes it", selector: ".j3-sidebar-nav-title", ring: { offset: -3 } },
+  ],
+  J3Prose: [
+    { part: "A Markdown link", selector: "a.j3-prose-link", ring: { offset: 2 } },
+    { part: "A copyable inline code chip", selector: "code[data-copy-chip]", ring: { offset: 2 } },
+    { part: "A table's or code block's scroll area viewport, when its content scrolls (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
+  ],
   J3Splitter: [
     { part: "The divider", selector: ".j3-splitter-handle", ring: { offset: 2 } },
   ],
@@ -258,6 +270,14 @@ export const focusRings = {
   J3Drawer: [
     { part: "The close button (when open)", selector: "button.j3-dialog-close", ring: "J3Button" },
     { part: "The body scroll area viewport, when the content scrolls (tabindex 0)", selector: ".j3-dialog-body > .j3-scroll-area-viewport", ring: "J3ScrollArea" },
+  ],
+  // v1.38 html:3596 (.j3-pagination .j3-btn:focus-visible, outline-offset -1px inset inside the joined strip).
+  J3Pagination: [
+    { part: "An enabled pagination button (Previous, page number, Next, or Show more / Load more)", selector: "button.j3-button:not(:disabled)", ring: { offset: -1 } },
+  ],
+  // v1.38 html:3596 (.j3-toolbar > .j3-btn:focus-visible, outline-offset -1px inset; one roving tab stop).
+  J3Toolbar: [
+    { part: "The toolbar's one tab stop: the focused or active enabled tool button", selector: 'button.j3-toolbar-item[tabindex="0"]', ring: { offset: -1 } },
   ],
   // C3 components (C3 coordinator).
   J3Badge: [
@@ -374,6 +394,16 @@ export const focusRings = {
     { part: "The active quick-filter tab stop (when filters are provided)", selector: '.j3-tabs button.j3-tabs-tab[tabindex="0"]', ring: { offset: -3 } },
     { part: "The Clear button", selector: "button.j3-filter-bar-clear", ring: "J3Button" },
   ],
+  J3Graph: [
+    { part: "The Zoom out toolbar button (when controls is true)", selector: "button.j3-graph-zoom-out", ring: "J3Button" },
+    { part: "The Zoom in toolbar button (when controls is true)", selector: "button.j3-graph-zoom-in", ring: "J3Button" },
+    { part: "The Fit to view toolbar button (when controls is true)", selector: "button.j3-graph-fit", ring: "J3Button" },
+    { part: "Each routed edge group (tabindex 0; also highlights its label pill stroke)", selector: "g.j3-graph-edge-group", ring: { offset: 2 } },
+    { part: "The active node chip inside the graph plane (roving tabindex 0)", selector: 'button.j3-node-chip[tabindex="0"]', ring: { offset: -1 } },
+  ],
+  J3NodeChip: [
+    { part: "The standalone node chip button", selector: "button.j3-node-chip", ring: { offset: 2 } },
+    ],
   J3FxRate: [],
   J3FxConverter: [
     { part: "The send amount input", selector: "input.j3-fxc-amt-input", ring: { frame: ".j3-fxc-amt-box" } },
@@ -384,6 +414,9 @@ export const focusRings = {
   ],
   J3TimeRange: [
     { part: "The group's one tab stop: the chosen period, else the first enabled period", selector: 'button.j3-segmented-option[tabindex="0"]', ring: { offset: -1 } },
+  ],
+  J3AssetRow: [
+    { part: "The interactive asset row button", selector: "button.j3-asset-row--interactive", ring: { offset: 2 } },
   ],
   J3Ledger: [
     { part: "Its scroll area's viewport, when height is set and the list scrolls (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
@@ -412,6 +445,11 @@ export const focusRings = {
     { part: "The gallery scroll viewport (when rows overflow)", selector: ".j3-doc-gallery-scroll > .j3-scroll-area-viewport", ring: "J3ScrollArea" },
     { part: "A rendered document card", selector: '.j3-doc-gallery-window section.j3-doc-card[tabindex="0"]', ring: { offset: 1 } },
     { part: "A rendered document card's selection checkbox", selector: ".j3-doc-gallery-window .j3-doc-card-check > .j3-checkbox > button.j3-checkbox-control", ring: { offset: 1 } },
+  ],
+  J3FileBrowser: [
+    { part: "Each pinned place button (when places is set in classic mode)", selector: ".j3-files-places > button", ring: { offset: -1 } },
+    { part: "The folder tree's one tab stop: the focused or first enabled tree item", selector: 'button.j3-tree-option[tabindex="0"]', ring: { offset: -3 } },
+    { part: "The pane splitter handle (classic mode)", selector: ".j3-splitter-handle", ring: { offset: 2 } },
   ],
   // C6 components (C5/C6 coordinator).
   // fullscreen precedes expand because focus.spec.mjs clicks entries sequentially on one expanded specimen and
