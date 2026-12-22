@@ -479,7 +479,7 @@ onBeforeUpdate(checkEditing);
 function onDocumentInput(event: Event): void {
   const body = ownTable()?.tBodies[0];
   const target = event.target as Node;
-  if (body?.contains(target)) mayHoldEdits.value = true;
+  if (body?.contains(target)) mayHoldEdits.value ||= !(target as Element).closest?.(".j3-table-empty-row");
   else if (body && target.contains(body)) checkEditing();
 }
 
@@ -556,7 +556,9 @@ function measure(): void {
   if (!windowed.value || !view) return;
   scrollOffset.value = view.scrollTop;
   const table = ownTable()!;
-  const height = (el?: Element | null) => el?.getBoundingClientRect().height ?? 0;
+  // The computed height is in the table's own pixels: a rect also has the zoom or scale of every parent in it.
+  const height = (el?: Element | null) =>
+    el ? Number.parseFloat(getComputedStyle(el).height) || el.getBoundingClientRect().height : 0;
   const rowsHeight = () => Math.max(0, ...Array.from(
     table.querySelectorAll(".j3-data-table-row:not(.j3-data-table-row--pinned)"), height,
   ));
@@ -565,7 +567,8 @@ function measure(): void {
   let row = rowsHeight();
   if (font === now.font) {
     // Every row is as tall as the tallest one seen (a money cell is taller than an empty one), so the height never flips.
-    row = Math.max(row, now.row);
+    // Differences below a twentieth of a pixel are rounding.
+    row = row - now.row > 0.05 ? row : now.row;
   } else if (now.row) {
     // The text size changed: read the rows without the height that was enforced for the old size.
     const host = table.closest<HTMLElement>(".j3-data-table-window")!;
@@ -594,13 +597,16 @@ function scrollToIndex(index: number, align: J3VirtualListAlign = "start"): void
     ownTable()?.tBodies[0]?.children[at]?.scrollIntoView({ block: align });
     return;
   }
-  const estimate = rowSize.value;
+  const size = rowSize.value;
   measure();
   setScrollTop(tableRowIndexOffset(index, align, {
     count: visibleRows.value.length, rowHeight: rowSize.value, offset: scrollOffset.value, viewport: bodyHeight.value,
   }));
-  // The spacers still have the estimated height, so go again once they have the measured one.
-  if (rowSize.value !== estimate) void nextTick(() => scrollToIndex(index, align));
+  // Rows that only now render can be taller than any before. Go again once the spacers have the new height.
+  void nextTick(() => {
+    measure();
+    if (rowSize.value !== size) void nextTick(() => scrollToIndex(index, align));
+  });
 }
 
 function rowIndexOf(target: EventTarget | null): number {
@@ -779,7 +785,7 @@ function setPage(next: number, source?: "prev" | "next"): void {
     // Load more keeps its place. When the new rows start windowing, show where they join the old ones.
     void nextTick(() => {
       scrollToIndex(shown, "center");
-      paginationNavEl.value?.scrollIntoView?.({ block: "center" });
+      scrollView()?.scrollIntoView?.({ block: "center" });
     });
   }
   if ((source === "prev" && clamped <= 1) || (source === "next" && clamped >= totalPages.value)) {
@@ -1005,7 +1011,6 @@ defineExpose<J3DataTableMethods>({ measure, scrollToIndex });
     <!-- Private internal pagination matching v1.38 navigation.js:331-340; removal trigger: C2-09 (#389) J3Pagination. -->
     <nav
       v-if="showPagination && isPhone"
-      ref="paginationNavEl"
       class="j3-data-table-pagination j3-data-table-pagination--more"
       aria-label="Pagination"
     >

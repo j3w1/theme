@@ -1315,6 +1315,37 @@ describe("J3DataTable row windowing (A57 pattern)", () => {
     }
   });
 
+  it("scrolls to the asked row when the first taller rows are at the destination", async () => {
+    layoutRows();
+    const rows = makeRows(1000).map((row, i) => ({ ...row, total: i < 500 ? "" : 12.5 }));
+    const wrapper = mount(J3DataTable, {
+      props: eligible({ rows, columns: ["id", { key: "total", label: "Total", money: true }] }) as never, attachTo: document.body,
+    });
+    try {
+      await nextTick();
+      wrapper.vm.scrollToIndex(700);
+      for (let i = 0; i < 6; i += 1) await nextTick();
+      expect(wrapper.get<HTMLElement>(".j3-scroll-area-viewport").element.scrollTop).toBe(700 * 31);
+      expect(wrapper.find('[data-row-index="700"]').exists()).toBe(true);
+    } finally {
+      wrapper.unmount();
+      vi.restoreAllMocks();
+    }
+  });
+
+  it("still windows after typing in a field of the empty state", async () => {
+    const wrapper = mount(J3DataTable, {
+      props: eligible({ rows: [] }) as never, slots: { empty: () => h("input", { class: "find" }) }, attachTo: document.body,
+    });
+    try {
+      wrapper.get(".find").element.dispatchEvent(new Event("input", { bubbles: true }));
+      await wrapper.setProps({ rows: makeRows(300) } as never);
+      expect(isWindowed(wrapper)).toBe(true);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
   it("measures the row height again when the text size changes", async () => {
     let row = 40;
     let size = "20px";

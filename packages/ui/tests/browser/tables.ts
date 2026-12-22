@@ -86,6 +86,8 @@ const windowedSort = ref<J3TableSort | undefined>(undefined);
 const editorRows = windowedRows.slice(0, 201);
 // Every second amount is empty: a row with J3Money is naturally taller than one without.
 const moneyRows: J3TableRow[] = Array.from({ length: 1000 }, (_, i) => ({ id: `M-${i}`, total: i % 2 ? "" : 12.5 }));
+const lateMoneyRows: J3TableRow[] = Array.from({ length: 1000 }, (_, i) => ({ id: `L-${i}`, total: i < 500 ? "" : 12.5 }));
+const lateTable = ref<InstanceType<typeof J3DataTable> | null>(null);
 const editorQuery = ref("W-000");
 
 const wideStickyColumns: J3TableColumn[] = [
@@ -254,6 +256,14 @@ createApp(() =>
       ]),
       h("div", { id: "datatable-money-host" }, [
         h(J3DataTable, { label: "Amounts", rowKey: "id", rows: moneyRows, columns: ["id", { key: "total", label: "Total", money: true }] }),
+      ]),
+      h("div", { id: "datatable-late-host" }, [
+        h("button", { onClick: () => { lateTable.value?.scrollToIndex(700); } }, "Go to row 700"),
+        h("button", { onClick: () => { lateTable.value?.scrollToIndex(999, "end"); } }, "Go to the end"),
+        h(J3DataTable, {
+          ref: lateTable, label: "Late amounts", rowKey: "id", rows: lateMoneyRows,
+          columns: ["id", { key: "total", label: "Total", money: true }],
+        }),
       ]),
       h("div", { id: "datatable-more-host" }, [
         h(J3DataTable, { label: "Long pages", rowKey: "id", rows: moneyRows, columns: ["id"], pageSize: 150 }),

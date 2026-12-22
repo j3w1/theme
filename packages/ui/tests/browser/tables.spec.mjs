@@ -627,14 +627,65 @@ test("J3DataTable settles on one row height when some amounts are empty", verifi
   expect(result.last.top).toBeGreaterThan(result.box.top);
 });
 
-test("J3DataTable Load more keeps its place when the new rows start windowing", verification({
+for (const [name, css] of [["zoom", "zoom: 1.25"], ["scale", "transform: scale(1.1); transform-origin: 0 0"]]) {
+  test(`J3DataTable keeps its row height inside a parent with ${name}`, verification({
+    component: "j3datatable",
+    category: "rendering",
+    states: ["windowed", "mixed-money-cells"],
+    variants: ["datatable-windowed", `parent-${name}`],
+    note: "Chromium only. Checks the enforced row height over 40 frames.",
+  }), async ({ page }) => {
+    const root = await fixture(page);
+    const heights = await root.locator("#datatable-money-host").evaluate(async (host, css) => {
+      const read = () => Number.parseFloat(host.querySelector(".j3-data-table-window").style.getPropertyValue("--_j3-table-row"));
+      const frames = async (n) => { for (let i = 0; i < n; i += 1) await new Promise(requestAnimationFrame); };
+      await frames(4);
+      const out = [read()];
+      host.style.cssText = css;
+      const view = host.querySelector(".j3-scroll-area-viewport");
+      // A new width makes the table measure again; a transform alone does not.
+      for (let i = 0; i < 4; i += 1) {
+        host.style.width = `${600 + i}px`;
+        view.scrollTop += 700;
+        await frames(10);
+        out.push(read());
+      }
+      return out;
+    }, css);
+    expect(heights[0]).toBeGreaterThan(20);
+    expect(Math.max(...heights) - heights[0]).toBeLessThan(0.1);
+  });
+}
+
+test("J3DataTable scrolls to a row when the first taller rows are at the destination", verification({
+  component: "j3datatable",
+  category: "rendering",
+  states: ["windowed", "scroll-to-index"],
+  variants: ["datatable-windowed"],
+  note: "Chromium only. Rows 0 to 499 have no amount, so their rows are lower.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const host = root.locator("#datatable-late-host");
+  const offset = (index, edge) => host.evaluate((el, [index, edge]) => {
+    const row = el.querySelector(`[data-row-index="${index}"]`)?.getBoundingClientRect();
+    const view = el.querySelector(".j3-scroll-area-viewport").getBoundingClientRect();
+    if (!row) return null;
+    return edge === "end" ? row.bottom - view.bottom : row.top - el.querySelector("thead").getBoundingClientRect().bottom;
+  }, [index, edge]);
+  await host.getByRole("button", { name: "Go to row 700" }).click();
+  await expect.poll(async () => { const at = await offset(700); return at !== null && Math.abs(at) < 2; }).toBe(true);
+  await host.getByRole("button", { name: "Go to the end" }).click();
+  await expect.poll(async () => { const at = await offset(999, "end"); return at !== null && at < 2; }).toBe(true);
+});
+
+for (const viewport of [{ width: 412, height: 800 }, { width: 800, height: 360 }]) test(`J3DataTable Load more keeps its place when the new rows start windowing (${viewport.width} by ${viewport.height})`, verification({
   component: "j3datatable",
   category: "rendering",
   states: ["load-more", "windowed"],
   variants: ["datatable-windowed", "coarse-pointer"],
-  note: "Chromium with touch emulation at 412 px. No real phone.",
+  note: "Chromium with touch emulation, portrait and landscape. No real phone.",
 }), async ({ browser }) => {
-  const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 412, height: 800 } });
+  const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport });
   try {
     const page = await context.newPage();
     const root = await fixture(page);
@@ -652,7 +703,7 @@ test("J3DataTable Load more keeps its place when the new rows start windowing", 
     await expect(host.locator("table")).toHaveAttribute("aria-rowcount", "301");
     await expect.poll(() => inView(149)).toBe(true);
     await expect.poll(() => inView(150)).toBe(true);
-    await expect(more).toBeInViewport();
+    if (viewport.height > 700) await expect(more).toBeInViewport();
     const view = host.locator(".j3-scroll-area-viewport");
     const top = await view.evaluate((el) => el.scrollTop);
     await more.tap();
