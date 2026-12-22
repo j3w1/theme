@@ -3229,7 +3229,7 @@ export function summaryMarkdown({ component, options, states, allStates = Object
       "| State | Profile | v1.38 background | Kit background | Result |", "|---|---|---|---|---|");
     for (const c of sheets) {
       lines.push(`| ${cell(c.state)} | ${cell(profileName(c.profile))} | ${cell(c.backdrop.v138["background-color"])} | ` +
-        `${cell(c.backdrop.kit["background-color"])} | ${c.backdrop.equal ? "equal" : "FAIL"} |`);
+        `${cell(c.backdrop.kit["background-color"])} | ${c.backdrop.equal ? "equal" : "differs (ruled only if listed under Allowed above)"} |`);
     }
   }
   if (captures.length > 0 || (rasterSummary.compared && rasterSummary.previousCount > 0)) {

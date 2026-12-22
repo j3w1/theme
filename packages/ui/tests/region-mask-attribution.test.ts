@@ -315,5 +315,10 @@ it("attributes A168 sheet changes only to recorded text, icon and line edges", a
   expect(run(make(), [300, 150]).unassignedCount).toBe(1);
   expect(run(make(), [200, 40]).unassignedCount).toBe(1);
   expect(run(make(layout.slice(1)), [200, 181]).ok).toBe(false);
+  // At a fractional x the sheet paints one device pixel left of the crop's origin: the field's line is at 18-19, not 20.
+  const shifted = make();
+  Object.assign(shifted, { v138: { rect: { ...rect, x: 8.40625 } }, kit: { rect: { ...rect, x: 8.40625 } } });
+  expect(run(shifted, [17, 40]).unassignedCount).toBe(0);
+  expect(run(shifted, [22, 40]).unassignedCount).toBe(1);
   expect(run(make(layout, [{ ...scrim, part: "item" }]), [200, 181]).ok).toBe(false);
 });
