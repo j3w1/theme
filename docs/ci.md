@@ -313,6 +313,10 @@ description is refused otherwise:
   and failures (never counted as passing, exempt from failing `verdict.pass`, never pinnable/shiftable, and still
   failing if zero comparable captures remain). A state may also declare `v138Open: { trigger, selector?, whenHidden? }`
   so `parity.mjs` clicks/taps the live v1.38 trigger and captures its live popover when the static specimen is hidden.
+  With `pointer: "touch"` in `v138Open` (A182), fine-pointer profiles open it with a finger-type `pointerdown` and a
+  click, both dispatched in the page, instead of a mouse click, which would follow a trigger that is a link. Touch
+  profiles still tap. The kit side then gets a window `resize` when the tool moves its holder, so a `position: fixed`
+  anchored card places itself again. Without the key nothing changes.
   For a live top-layer `:popover-open` popover opened via `v138Open`, `parity.mjs` uses `margin: 0` (exact panel border
   box, A141) only when both sides satisfy the paint-containment check (computed `box-shadow: none`, `outline-style: none`,
   no `::before`/`::after`, no unclipped scroll overflow, and no painting descendant outside the panel's border box); if
@@ -322,6 +326,16 @@ description is refused otherwise:
   capture fails. Each side's computed `::backdrop` values are compared as part `::backdrop` and listed per capture in
   `summary.md`. `values.json` records where the sheet draws text, icons and lines (`pixels.sheetLayout`), which
   `region-mask-attribution.mjs` uses to count changed pixels per element.
+
+A state may exist for one pointer type only: `pointer: { only: "touch" | "fine", ruling: "A191" }` (A191). The loader
+refuses any other key or value, and a ruling without an Analyst A-number. Without the field the state runs on every
+profile. Adding it to a state already on `v5` needs its own Analyst ruling, because it removes captures. The other
+profiles are not captured and have no folder. They get the status `not applicable`, never pass, raster-only or not
+comparable, and are listed by name with their own count: the result line reads `20 compared, 80 not applicable`, and
+`summary.md` (also printed to the console) and `summary.json` (`notApplicable`) name each one. A run in which a limited
+state compares nothing fails, unless the caller selected only the other pointer type. An allow entry or a pinned
+profile that can only match profiles its states do not apply to fails as stale, whatever profiles ran; an entry that
+also covers applicable ones stays valid.
 
 Every committed allow entry in `packages/ui/tests/parity/*.mjs` carries A61.1 machine data: a unique kebab-case `id`,
 an Analyst A-number in `ruling`, a `removalTrigger` (positive integer GitHub issue number or `"permanent"`), a plain-word

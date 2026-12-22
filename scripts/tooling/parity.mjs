@@ -17,7 +17,7 @@ import { assertVisualBrowser, assertVisualEnvironment, pixelDifference, visualCl
 import {
   captureFacts, checkOutput, chooseCropMargin, collectZeroMarginPaintSnapshot, compareBackdrops, compareValues, cropBox, CropOverflow, declaredProps, driveOf, evaluateSheetPaint, evaluateZeroMarginPaint, holderWidth, isWholeDevicePixelOrigin, judge, KIT_MOTION_CSS, kitProps,
   loadComponent, loadPreviousSummary, MARGIN, matrixName, MEASURED_STYLE_PROPERTIES, NOT_COMPARABLE_OVERFLOW, parityBrowserArgs, parseArgs, planCapture, profileName, profiles, readReference,
-  rectDeltas, Refusal, runnerClassOf, scrollerContentSize, splitInputs, fixtureInputs, REFERENCE_SHA256, repoRoot, summarizeRasterOnly,
+  rectDeltas, Refusal, runnerClassOf, scrollerContentSize, splitInputs, fixtureInputs, REFERENCE_SHA256, repoRoot, summarizeNotApplicable, summarizeRasterOnly,
   summarizeShiftCompares, summaryMarkdown, targetOf, viewportOf, wholePixelShift,
 } from "./parity-lib.mjs";
 
@@ -389,10 +389,23 @@ function requireSheetPaint(snapshot, rect, side) {
   return { paint, backdrop: snapshot.backdrop };
 }
 
-/** Opens v1.38's live trigger: a tap on touch profiles, a mouse click on the others. */
+/**
+ * Opens v1.38's live trigger: a tap on touch profiles, a mouse click on the others. With pointer: "touch" (A182) the
+ * others get a finger's pointerdown and a click made in the page, because Playwright's click presses the mouse, and
+ * v1.38 then follows a trigger that is a link instead of opening its card.
+ */
 export async function openV138Trigger(trigger, open, profile) {
   if (profile.touch) await trigger.tap();
-  else await trigger.click();
+  else if (open.pointer === "touch") {
+    await trigger.evaluate(element => {
+      const { x, y, width, height } = element.getBoundingClientRect();
+      element.dispatchEvent(new element.ownerDocument.defaultView.PointerEvent("pointerdown", {
+        bubbles: true, cancelable: true, composed: true, isPrimary: true, pointerType: "touch",
+        clientX: x + width / 2, clientY: y + height / 2,
+      }));
+      element.click();
+    });
+  } else await trigger.click();
 }
 
 async function captureV138(browser, { origin, reference, fonts, component, state, profile }) {
@@ -579,8 +592,13 @@ export async function mountFixtureInPage(page, { component, state, copy, at, scr
   }
 }
 
-/** In the page: moves the kit holder until the kit root sits at the v1.38 root's point, and returns where it landed. */
-export function placeKitRoot({ selector, at, scroller, contentSize }) {
+/**
+ * In the page: moves the kit holder until the kit root sits at the v1.38 root's point, and returns where it landed.
+ * An open anchored card is position: fixed and stays behind when its holder moves; with follow, a resize makes it
+ * place itself again before each reading of the root.
+ */
+export function placeKitRoot({ selector, at, scroller, contentSize, follow = false }) {
+  const reposition = () => { if (follow) window.dispatchEvent(new Event("resize")); };
   const root = document.querySelector(selector);
   const holder = document.getElementById("parity-at");
   if (!root || !holder) throw new Error(`Kit ${selector} is missing`);
@@ -594,12 +612,14 @@ export function placeKitRoot({ selector, at, scroller, contentSize }) {
   }
   // Correct by the measured offset from the exact numbers the fixture recorded, never from the style text,
   // which Chromium serialises to six significant digits.
+  reposition();
   const now = root.getBoundingClientRect();
   if (now.x !== at.x || now.y !== at.y) {
     holder.dataset.x = String(Number(holder.dataset.x) + at.x - now.x);
     holder.dataset.y = String(Number(holder.dataset.y) + at.y - now.y);
     holder.style.left = `${holder.dataset.x}px`;
     holder.style.top = `${holder.dataset.y}px`;
+    reposition();
   }
   const { x, y } = root.getBoundingClientRect();
   return { x, y };
@@ -638,7 +658,9 @@ async function captureKit(browser, {
     // Put the kit root exactly where the v1.38 root sits, and preserve v1.38's scrollable dimensions on #parity-content
     // even when scrollTop/scrollLeft are 0 (A59b), so both crops share the same composited scroll layer and sub-pixel phase.
     const contentSize = scroller ? scrollerContentSize(scroller) : null;
-    const placed = await page.evaluate(placeKitRoot, { selector: state.kit, at, scroller, contentSize });
+    const placed = await page.evaluate(placeKitRoot, {
+      selector: state.kit, at, scroller, contentSize, follow: state.v138Open?.pointer === "touch",
+    });
     if (Math.abs(placed.x - at.x) > 1e-3 || Math.abs(placed.y - at.y) > 1e-3) {
       throw new Error(`Kit root could not be placed at ${at.x}, ${at.y} (got ${placed.x}, ${placed.y})`);
     }
@@ -803,10 +825,14 @@ async function run(argv) {
     rmSync(cacheDir, { recursive: true, force: true });
   }
   const matrix = matrixName(options, stateNames, Object.keys(component.states));
-  const verdict = judge(captures, component.allow, stateNames, { spec: component, images: artifacts, runnerClass: environment.runnerClass });
+  const verdict = judge(captures, component.allow, stateNames, {
+    spec: component, images: artifacts, runnerClass: environment.runnerClass, profiles: profiles(options),
+  });
   const rasterOnly = summarizeRasterOnly(captures, { componentId: component.id, browser: environment.browser, previous, states: stateNames, matrix });
   const shiftedCompares = summarizeShiftCompares(captures);
+  const notApplicable = summarizeNotApplicable(captures);
   for (const capture of captures) {
+    if (capture.notApplicable) continue; // Never taken, so it has no folder.
     const dir = path.join(out, capture.state, profileName(capture.profile));
     mkdirSync(dir, { recursive: true });
     const pngs = artifacts.get(capture);
@@ -828,7 +854,7 @@ async function run(argv) {
   writeFileSync(path.join(out, "summary.md"), summary);
   writeFileSync(path.join(out, "summary.json"), JSON.stringify({
     component: component.id, environment, matrix,
-    pass: verdict.pass, problems: verdict.problems, rasterOnly, shiftedCompares,
+    pass: verdict.pass, problems: verdict.problems, rasterOnly, shiftedCompares, ...(notApplicable.count ? { notApplicable } : {}),
     captures: captures.map(({ record, ...rest }) => { void record; return rest; }),
   }, null, 2) + "\n");
   process.stdout.write(summary);
