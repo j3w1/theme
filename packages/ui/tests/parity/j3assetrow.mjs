@@ -231,9 +231,9 @@ const pixelPins = [
   },
   {
     id: "a127-coin-negative-selected-s0-8-w1024",
-    ruling: "Analyst A127 / A16",
-    cause: "J3CurrencyCoin stays a fixed 32 px sprite (A16) while v1.38 scales it as 2.462rem. 827 changed pixels lie in the coin area and 5 on the left edge of the money text; all values and rects are equal. The 5 were there before #551. Largest channel difference 210. Hosted run 50967538321.",
-    removalTrigger: "permanent",
+    ruling: "Analyst A192 / A127 / A16",
+    cause: "827 px fixed coin (A127/A16) + 5 px left edge of the amount, likely the J3Money start clip (A190.3). All values and rects are equal. Hosted run 50967538321.",
+    removalTrigger: 549,
     state: "negative-selected",
     pixels: {
       "w1024-dpr1.25-s0.8": { v138Size: "446x74", kitSize: "446x74", v138Sha256: "9bbc88265ec9036aedcf3f81376335a9c5f5a43756b34d3ed6a29e642cea81e5", kitSha256: "456cb57ba51f657d7440f0fb154077a89d2397089b76755cff9c046515e17724", changed: 832, maxChannelDelta: 210 },
