@@ -163,7 +163,7 @@ let restored: { visit: string; current?: J3SidebarNavValue } | null = null;
 
 function saveGroups() {
   // While the key changes, what is shown still belongs to the old one.
-  if (!mounted || !groupsKey || key() !== groupsKey) return;
+  if (!mounted || !groupsKey || key() !== groupsKey || props.scrollKey !== groupsKey) return;
   const shown = { ...open };
   for (const path in tree.value.defaults) shown[path] = isOpen(path);
   const now = current.value ?? restored?.current;

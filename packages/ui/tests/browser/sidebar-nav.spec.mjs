@@ -461,3 +461,53 @@ test("J3SidebarNav memory: a fragment link leaves the list where it is, and Back
   await page.evaluate(() => history.forward());
   await expect.poll(top).toBe(90);
 });
+
+// The five cases ruled for open groups (A177), against real history entries and reloads.
+for (const late of ["", "beforeunload", "pagehide"]) {
+  test(`J3SidebarNav memory: open groups survive a reload beside the app's state${late ? `, also when the app replaces it in ${late}` : ""}`, verification({
+    component: "j3sidebarnav", category: "structure",
+    states: ["restore"], variants: ["groups", "scroll-key", ...(late ? [late] : [])],
+    note: "Chromium, real component, entries and reloads (#452, A177). No manual screen reader claim.",
+  }), async ({ page }) => {
+    const open = () => page.evaluate(() => import("/tests/browser/sidebar-nav.ts").then(() => undefined));
+    const root = await fixture(page, "?key=app/groups");
+    const group2 = root.locator("#scroll .j3-sidebar-nav-title").nth(1);
+    await page.evaluate(() => {
+      history.replaceState({ ...history.state, app: "h" }, "");
+      navigation.updateCurrentEntry({ state: { ...navigation.currentEntry.getState(), app: "n" } });
+    });
+    await group2.click();
+    await expect(group2).toHaveAttribute("aria-expanded", "false");
+    expect(await page.evaluate(() => navigation.currentEntry.getState().app)).toBe("n");
+    // The app writes its own state over the entry's: the groups stay.
+    await page.evaluate(type => {
+      const write = () => history.replaceState({ app: "h2" }, "");
+      if (type) window.addEventListener(type, write);
+      else write();
+    }, late);
+    await page.reload();
+    await open();
+    await expect(group2).toHaveAttribute("aria-expanded", "false");
+    expect(await page.evaluate(() => history.state.app)).toBe("h2");
+  });
+}
+
+test("J3SidebarNav memory: a push copies no groups into its entry, and Back returns to each page's own", verification({
+  component: "j3sidebarnav", category: "structure",
+  states: ["restore"], variants: ["groups", "scroll-key"],
+  note: "Chromium, real history entries (#452, A177). No manual screen reader claim.",
+}), async ({ page }) => {
+  const root = await fixture(page, "?key=app/push");
+  const group2 = root.locator("#scroll .j3-sidebar-nav-title").nth(1);
+  await group2.click();
+  // Even with the app copying its whole history state.
+  await page.evaluate(() => { history.pushState({ ...history.state }, "", "#next"); });
+  await expect(group2).toHaveAttribute("aria-expanded", "false");
+  await group2.click();
+  await expect(group2).toHaveAttribute("aria-expanded", "true");
+  await page.goBack();
+  await expect(group2).toHaveAttribute("aria-expanded", "false");
+  await page.goForward();
+  await expect(group2).toHaveAttribute("aria-expanded", "true");
+  expect(await page.evaluate(() => Object.keys(history.state ?? {}).filter(key => key.includes("group") || key.includes("sidebar")))).toEqual([]);
+});
