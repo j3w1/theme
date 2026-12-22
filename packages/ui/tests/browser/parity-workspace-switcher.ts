@@ -56,9 +56,16 @@ void nextTick(async () => {
     await frames();
     const panel = target.querySelector<HTMLElement>(".j3-popover-panel")!;
     if (!panel.hasAttribute("data-sheet")) {
-      const now = panel.getBoundingClientRect();
-      place(Number(holder.dataset.x) + input.at.x - now.x, Number(holder.dataset.y) + input.at.y - now.y);
-      window.dispatchEvent(new Event("resize"));
+      const align = () => {
+        // The panel follows its trigger when the window reports a resize.
+        window.dispatchEvent(new Event("resize"));
+        const now = panel.getBoundingClientRect();
+        place(Number(holder.dataset.x) + input.at.x - now.x, Number(holder.dataset.y) + input.at.y - now.y);
+        window.dispatchEvent(new Event("resize"));
+      };
+      align();
+      // The tool sets the text scale on the root once this is ready, which moves the list away from input.at.
+      new MutationObserver(align).observe(document.documentElement, { attributeFilter: ["style"] });
       await frames();
     }
     // A script opened the list, so clear the keyboard focus look; the tool blurs v1.38's list too.
