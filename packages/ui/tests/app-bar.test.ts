@@ -1283,7 +1283,8 @@ it("sets only the documented density hooks of its controls, at the fit steps v1.
   const set = [selectLabel, picker, dense, tabs].flatMap((rule) => Object.keys(rule));
   for (const name of set) expect(css, name).toContain(`var(${name}, `);
   // No other hook is set. A labelled v1.38 button keeps 8 px at dense (html:1437 outranks 1125), as J3Button ships.
-  expect([...block.matchAll(/(--(?:j3|density)-[\w-]+):/g)].map((match) => match[1]).sort()).toEqual([...set].sort());
+  // The resets for overlays (`initial`) have their own test below.
+  expect([...block.matchAll(/(--(?:j3|density)-[\w-]+):(?! initial;)/g)].map((match) => match[1]).sort()).toEqual([...set].sort());
 });
 
 it("pads the row at every step only for a picker that draws its own label (#448, A179)", () => {
@@ -1292,6 +1293,22 @@ it("pads the row at every step only for a picker that draws its own label (#448,
   const block = css.slice(start, css.indexOf("/* J3", start + 12));
   const padded = [...block.matchAll(/^ {2}([^\n{]+) \{\s*padding-block: ([^;]+);/gm)].map((m) => [m[1], m[2]]);
   expect(padded).toEqual([
-    [".j3-app-bar > .j3-app-bar-chrome > .j3-app-bar-row:has([data-j3-labelled])", "var(--v5-size-space-6)"],
+    [
+      ".j3-app-bar > .j3-app-bar-chrome > .j3-app-bar-row:has([data-j3-labelled]:not(.j3-popover-panel *, .j3-dialog *))",
+      "var(--v5-size-space-6)",
+    ],
   ]);
+});
+
+it("resets every density hook it sets for a popover or dialog opened from the row (#448)", () => {
+  const css = readUiStyles();
+  const start = css.indexOf("/* J3AppBar:");
+  const block = css.slice(start, css.indexOf("/* J3", start + 12));
+  const at = block.indexOf(".j3-app-bar-row :is(.j3-popover-panel, .j3-dialog) {");
+  expect(at).toBeGreaterThan(0);
+  const body = block.slice(block.indexOf("{", at) + 1, block.indexOf("}", at));
+  const reset = [...body.matchAll(/(--j3-[a-z-]+): initial;/g)].map((m) => m[1]).sort();
+  const set = [...new Set([...block.slice(0, at).matchAll(/^ {4}(--j3-(?:select|switch|tabs)-[a-z-]+): /gm)].map((m) => m[1]))].sort();
+  expect(set).toHaveLength(17);
+  expect(reset).toEqual(set);
 });

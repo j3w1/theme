@@ -35,7 +35,7 @@ const loading = ref(true);
 
 ## Usage
 
-Put local actions on a page header. The place and tabs slots keep navigation readable as tools wrap. As the bar narrows it squeezes its controls only through their own density hooks: every step below full hides J3Select labels, dense and fallback-dense narrow J3Select triggers to 44–72 px, dense hides J3Switch labels, and fallback-dense draws J3Tabs tabs with 6 px side padding. Hidden labels still name their controls. A bar holding a J3Select or J3Multiselect that draws its own label gets 6 px above and below at every step.
+Put local actions on a page header. The place and tabs slots keep navigation readable as tools wrap. As the bar narrows it squeezes its controls only through their own density hooks: every step below full hides J3Select labels, dense and fallback-dense narrow J3Select triggers to 44–72 px, dense hides J3Switch labels, and fallback-dense draws J3Tabs tabs with 6 px side padding. Hidden labels still name their controls, and controls inside a popover or dialog opened from the bar keep their shipped look. A bar holding a J3Select or J3Multiselect that draws its own label gets 6 px above and below at every step.
 
 ### Do and don't
 

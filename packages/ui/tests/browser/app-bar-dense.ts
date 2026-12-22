@@ -1,9 +1,9 @@
 import { createApp, h, ref } from "vue";
-import UI, { J3AppBar, J3Button, J3Menu, J3Provider, J3Select, J3Switch, J3Tabs } from "../../src/index";
+import UI, { J3AppBar, J3Button, J3Menu, J3Multiselect, J3Popover, J3Provider, J3Select, J3Switch, J3Tabs } from "../../src/index";
 
 // J3AppBar's dense steps (#448): one bar with an inline menu, which steps to dense, and one without, which steps to
-// fallback-dense. Two more hold a picker without its own label, and no picker. The same controls stand alone under "defaults", with no hook set.
-const host = window as unknown as { setDenseWidth: (px: number) => void };
+// fallback-dense. "overlay" holds a filled multiselect and a popover with its own controls. Two more hold a picker without its own label, and no picker. The same controls stand alone under "defaults", with no hook set.
+const host = window as unknown as { setDenseWidth: (px: number) => void; setOverlayOpen: (open: boolean) => void };
 
 document.getElementById("app")?.setAttribute("hidden", "");
 const target = document.body.appendChild(document.createElement("section"));
@@ -12,6 +12,8 @@ target.style.cssText = "padding: 24px; display: grid; gap: 20px";
 
 const width = ref(1000);
 host.setDenseWidth = (px: number) => { width.value = px; };
+const overlayOpen = ref(false);
+host.setOverlayOpen = (open: boolean) => { overlayOpen.value = open; };
 const strict = ref(false);
 const environment = ref("Production");
 
@@ -45,6 +47,19 @@ createApp(() =>
     bar("fallback-dense", () =>
       h(J3AppBar, { brand: "app" }, {
         default: () => [tabs(), environmentSelect(), h(J3Switch, { label: "Live", modelValue: true })],
+      })),
+    bar("overlay", () =>
+      h(J3AppBar, { brand: "app" }, {
+        default: () => [
+          h(J3Multiselect<string>, { "aria-label": "Regions", options: ["Production", "Staging"], modelValue: ["Production"] }),
+          h(J3Popover, { label: "Settings", open: overlayOpen.value, "onUpdate:open": (open: boolean) => { overlayOpen.value = open; } }, {
+            default: () => [strictSwitch(), environmentSelect(), tabs()],
+          }),
+        ],
+        agents: () => [
+          h(J3Menu, { label: "More", items: [{ label: "Reload", value: "reload" }] }),
+          h(J3Switch, { label: "Follow the newest entries", modelValue: true }),
+        ],
       })),
     bar("unlabelled", () =>
       h(J3AppBar, { brand: "app" }, {

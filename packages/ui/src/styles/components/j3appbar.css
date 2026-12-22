@@ -181,7 +181,7 @@
   }
 
   /* v1.38 html:903, at every step: the marker says the picker draws its own label. */
-  .j3-app-bar > .j3-app-bar-chrome > .j3-app-bar-row:has([data-j3-labelled]) { padding-block: var(--v5-size-space-6); }
+  .j3-app-bar > .j3-app-bar-chrome > .j3-app-bar-row:has([data-j3-labelled]:not(.j3-popover-panel *, .j3-dialog *)) { padding-block: var(--v5-size-space-6); }
 
   /* v1.38 html:1115. */
   .j3-app-bar > .j3-app-bar-chrome > .j3-app-bar-row:not([data-fit="full"]) {
@@ -214,6 +214,27 @@
   /* v1.38 html:2199. */
   .j3-app-bar > .j3-app-bar-chrome > .j3-app-bar-row[data-fit="fallback-dense"] {
     --j3-tabs-tab-padding-x: var(--v5-size-space-6);
+  }
+
+  /* A popover or dialog opened from the row stays its descendant but has its own room: its controls keep their shipped look. */
+  .j3-app-bar > .j3-app-bar-chrome > .j3-app-bar-row :is(.j3-popover-panel, .j3-dialog) {
+    --j3-select-label-position: initial;
+    --j3-select-label-clip-path: initial;
+    --j3-select-label-width: initial;
+    --j3-select-label-height: initial;
+    --j3-select-label-overflow: initial;
+    --j3-select-trigger-min-width: initial;
+    --j3-select-trigger-max-width: initial;
+    --j3-select-content-gap: initial;
+    --j3-select-value-max-width: initial;
+    --j3-switch-min-width: initial;
+    --j3-switch-justify-content: initial;
+    --j3-switch-label-position: initial;
+    --j3-switch-label-clip-path: initial;
+    --j3-switch-label-width: initial;
+    --j3-switch-label-height: initial;
+    --j3-switch-label-overflow: initial;
+    --j3-tabs-tab-padding-x: initial;
   }
 
   .j3-app-bar-version-note {

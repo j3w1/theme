@@ -751,3 +751,36 @@ test("J3AppBar pads its row 6 px above and below at every step for a picker that
     expect(await row(id)).toMatchObject({ paddingTop: "0px", paddingBottom: "0px" });
   }
 });
+
+test("J3AppBar's dense step leaves a filled multiselect's frame and an opened popover's controls alone", verification({
+  component: "j3appbar", category: "appearance",
+  states: ["dense"], variants: ["filled-multiselect", "popover-in-bar"],
+  note: "Chromium: at data-fit=dense a filled J3Multiselect's frame still holds its chips and chevron, and a popover opened from the row shows its J3Select label, J3Switch label and J3Tabs padding as shipped without changing the bar's height. Not a parity capture.",
+}), async ({ page }) => {
+  const root = await openDense(page);
+  expect(await narrowTo(page, "overlay", "dense")).not.toBeNull();
+  const bar = root.locator('[data-id="overlay"]');
+  const row = bar.locator(".j3-app-bar-row");
+  const frame = await bar.locator(".j3-multiselect").evaluate(el => {
+    const box = selector => el.querySelector(selector).getBoundingClientRect();
+    const [trigger, chip, end] = [box(".j3-multiselect-trigger"), box(".j3-chip"), box(".j3-select-end")];
+    return { chipInside: chip.right <= trigger.right, chevronClear: chip.right <= end.left, wide: trigger.width > 72 };
+  });
+  expect(frame).toEqual({ chipInside: true, chevronClear: true, wide: true });
+
+  const size = () => row.evaluate(el => [getComputedStyle(el).paddingTop, el.getBoundingClientRect().height, el.dataset.fit]);
+  const closed = await size();
+  expect(closed[0]).toBe("0px");
+  await page.evaluate(() => window.setOverlayOpen(true));
+  const panel = bar.locator(".j3-popover-panel").filter({ has: page.locator(".j3-switch") });
+  await expect(panel).toBeVisible();
+  expect(await panel.evaluate(el => {
+    const css = (selector, name) => getComputedStyle(el.querySelector(selector))[name];
+    return {
+      selectLabel: css(".j3-select-label", "position"), triggerMin: css(".j3-select-trigger", "minWidth"),
+      triggerMax: css(".j3-select-trigger", "maxWidth"), switchLabel: css(".j3-switch-label", "position"),
+      switchMin: css(".j3-switch", "minWidth"), tab: css('[role="tab"]', "paddingInline"),
+    };
+  })).toEqual({ selectLabel: "static", triggerMin: "112px", triggerMax: "100%", switchLabel: "static", switchMin: "0px", tab: "8px" });
+  expect(await size()).toEqual(closed);
+});
