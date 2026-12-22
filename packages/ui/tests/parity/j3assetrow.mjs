@@ -5,6 +5,26 @@
 const unit = (n) => `#states .state-grid > .state-unit:nth-child(${n}) > .state-render > .j3-asset-row`;
 const kit = "#parity-asset-row";
 
+// A53 covers the inherited line box of the loading skeleton only; pixels and geometry stay exact.
+const loadingLineHeight = [
+  [0.8, "16.64px", "14.4px"],
+  [1, "20.8px", "18px"],
+  [1.15, "23.92px", "20.7px"],
+  [1.3, "27.04px", "23.4px"],
+  [2, "41.6px", "36px"],
+].map(([scale, v138, kit]) => ({
+  id: `a53-loading-line-height-s${String(scale).replace(".", "-")}`,
+  ruling: "Analyst A53 (permanent, A25 / D-061 / A50.1)",
+  cause: "The v1.38 #states loading skeleton inherits the docs prose line height; the kit inherits J3Provider's body line height, with 0 changed pixels.",
+  removalTrigger: "permanent",
+  state: "loading",
+  part: "root",
+  property: "line-height",
+  scale,
+  v138,
+  kit,
+}));
+
 export default {
   id: "j3assetrow",
   route: "/components/j3assetrow/",
@@ -73,5 +93,5 @@ export default {
       props: { loading: true },
     },
   },
-  allow: [],
+  allow: loadingLineHeight,
 };
