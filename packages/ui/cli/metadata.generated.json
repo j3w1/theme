@@ -536,6 +536,11 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3TextViewer",
+      "id": "j3textviewer",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3Thumbnail",
       "id": "j3thumbnail",
       "import": "@j3w1/ui"
@@ -2762,6 +2767,24 @@
     "j3-text-field-error",
     "j3-text-field-input",
     "j3-text-field-label",
+    "j3-text-viewer",
+    "j3-text-viewer--empty",
+    "j3-text-viewer--error",
+    "j3-text-viewer--fullscreen",
+    "j3-text-viewer--loading",
+    "j3-text-viewer-actions",
+    "j3-text-viewer-bar",
+    "j3-text-viewer-body",
+    "j3-text-viewer-body--windowed",
+    "j3-text-viewer-body--wrap",
+    "j3-text-viewer-count",
+    "j3-text-viewer-file",
+    "j3-text-viewer-line",
+    "j3-text-viewer-line--hit",
+    "j3-text-viewer-number",
+    "j3-text-viewer-scroll",
+    "j3-text-viewer-text",
+    "j3-text-viewer-title",
     "j3-textarea",
     "j3-textarea-box",
     "j3-textarea-box--disabled",
