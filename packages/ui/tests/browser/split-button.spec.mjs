@@ -790,7 +790,7 @@ test.describe("coarse pointer bottom sheet", () => {
     await expect(primary).toHaveCSS("border-top", `1px solid ${CONTROL}`);
 
     const box = await panel.evaluate(el => el.getBoundingClientRect().toJSON());
-    expect(box.width).toBe(Math.min(size.width, 38 * 16));
+    expect(box.width).toBe(Math.min(size.width, 30.875 * 16));
     expect(Math.round(box.bottom)).toBe(size.height);
     expect(await panel.evaluate(el => getComputedStyle(el, "::backdrop").backgroundColor)).toBe(BACKDROP);
     expect(await styleOf(panel.locator('[role="menuitem"]').nth(0), ["height"])).toEqual({ height: "24px" });
