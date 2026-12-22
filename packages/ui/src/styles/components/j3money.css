@@ -70,7 +70,9 @@
     max-width: 100%;
     overflow-x: auto;
     overflow-y: hidden;
-    /* The scroll box clips at its padding edge, so one hairline of room keeps the last glyph's edge (A165); the margin cancels it. */
+    /* The scroll box clips at its padding edge, so one hairline of room outside max-width keeps the last glyph's edge (A165);
+       the margin cancels it. */
+    box-sizing: content-box;
     padding-inline: var(--v5-size-hair);
     margin-inline: calc(-1 * var(--v5-size-hair));
   }

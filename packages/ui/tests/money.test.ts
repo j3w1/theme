@@ -1425,6 +1425,7 @@ it("C3-04b (#312, a8.2, a10.1): hands off pre-existing html[data-j3-privacy='1']
 it("A165 (#258): the J3Money scroll box leaves a hairline of paint room so it never clips the last glyph", () => {
   const moneyCss = readFileSync(path.join(pkgRoot, "src/styles/components/j3money.css"), "utf8");
   const rule = moneyCss.match(/\.j3-money\s*>\s*\.j3-money-val\s*\{[^}]*\}/)?.[0] ?? "";
+  expect(rule).toContain("box-sizing: content-box;");
   expect(rule).toContain("padding-inline: var(--v5-size-hair);");
   expect(rule).toContain("margin-inline: calc(-1 * var(--v5-size-hair));");
 });
