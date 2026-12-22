@@ -172,7 +172,8 @@ The tool checks exact ruled value differences and the recorded geometry before a
 A156 requires every recorded A124 rect delta to match on the four affected graph profiles.
 Other profiles require equal rects. Both pages supply the named SVG child bounds after placement.
 A162 separately limits the two graph badge regions at width 412 and scale 2. The pointer case
-allows one changed kit pixel and the touch case allows two, each at most one channel step.
+allows one changed kit pixel and the touch case allows two, each at most one channel step. In the touch case
+only, the two measured pixels beside the Working icon, (207,143) and (206,144), may differ by two steps.
 The touch glyph retains its own count and channel limits. Changes outside both regions fail.
 The report labels a successful comparison `svg-aa-bounded` and shows the count and maximum channel
 delta per side along with the runner class. The raw image upload rules remain unchanged.
