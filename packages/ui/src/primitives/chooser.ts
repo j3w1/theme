@@ -170,5 +170,5 @@ export function useChooser(
       focus(0);
     }
   }
-  return { open, setOpen, searchable, query, filter, list, options, rows, rowKey, hasOptions, current, chosen, highlight, triggerKey, optionKey, filterKey, leave };
+  return { open, setOpen, coarse, searchable, query, filter, list, options, rows, rowKey, hasOptions, current, chosen, highlight, triggerKey, optionKey, filterKey, leave };
 }
