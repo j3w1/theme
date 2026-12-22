@@ -184,6 +184,66 @@ test("a long chip wraps inside a narrow field at 200% text size", verification({
   expect(await field.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
 });
 
+const widthTopics = ["Releases", "Components", "Guides", "App themes"];
+const longer = "Release notes for the next version now"; // past 260 px, inside 360 px
+const longest = longer + " with every component change listed";
+async function openWidth(page, kind, options, textSize = 1) {
+  await page.goto("/tests/browser/harness.html");
+  await page.evaluate(async ([kind, options, textSize]) => {
+    if (textSize !== 1) document.documentElement.style.fontSize = 16 * textSize + "px";
+    const { renderWidth } = await import("/tests/browser/multiselect.ts");
+    renderWidth(kind, options);
+    await document.fonts.ready;
+  }, [kind, options, textSize]);
+  await page.locator("#width").click();
+  const panel = page.locator(".j3-popover-panel");
+  await expect(panel).toBeVisible();
+  return panel;
+}
+const cut = locator => locator.evaluate(el => el.scrollWidth > el.clientWidth);
+
+for (const kind of ["multiselect", "select"]) {
+  test(`the ${kind} list grows with its options up to 360 px, then ends them in an ellipsis`, verification({
+    component: "j3" + kind, category: "appearance", states: ["open"], variants: ["searchable"],
+    note: "Chromium layout of the anchored list, one option past 260 px and one past the 360 px limit (A207).",
+  }), async ({ page }) => {
+    let panel = await openWidth(page, kind, [...widthTopics, longer]);
+    const width = await panel.evaluate(el => el.getBoundingClientRect().width);
+    expect(width).toBeGreaterThan(262);
+    expect(width).toBeLessThanOrEqual(Math.min(360, page.viewportSize().width - 12));
+    expect(await cut(panel.locator(".j3-select-text").last())).toBe(false);
+    expect(await cut(panel.getByRole("option").last())).toBe(false);
+
+    panel = await openWidth(page, kind, [...widthTopics, longest]);
+    const limit = Math.min(360, page.viewportSize().width - 12);
+    expect(await panel.evaluate(el => el.getBoundingClientRect().width)).toBeCloseTo(limit, 0);
+    const text = panel.locator(".j3-select-text").last();
+    expect(await cut(text)).toBe(true);
+    await expect(text).toHaveCSS("text-overflow", "ellipsis");
+    // The text gives way, so the row itself never cuts a letter.
+    expect(await cut(panel.getByRole("option").last())).toBe(false);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
+}
+
+test("the filter's text is not cut at 200% text size", verification({
+  component: "j3multiselect", category: "reflow", states: ["open"], variants: ["searchable"],
+  note: "Chromium at a 32 px root font: the placeholder's measured width against the filter input (A207).",
+}), async ({ page }) => {
+  const panel = await openWidth(page, "multiselect", widthTopics, 2);
+  const [room, text] = await panel.locator(".j3-select-filter input").evaluate(input => {
+    const probe = document.body.appendChild(document.createElement("span"));
+    probe.style.cssText = `position:absolute;white-space:pre;font:${getComputedStyle(input).font}`;
+    probe.textContent = input.placeholder;
+    const width = probe.getBoundingClientRect().width;
+    probe.remove();
+    return [input.clientWidth, width];
+  });
+  expect(text).toBeGreaterThan(100);
+  expect(room).toBeGreaterThanOrEqual(text);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
 test.describe("coarse pointer", () => {
   test.use({ hasTouch: true, viewport: { width: 412, height: 800 } });
   test("long choices open in a searchable bottom sheet at desktop sizes", verification({

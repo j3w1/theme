@@ -1,7 +1,7 @@
 import "./multiselect.css";
 import "../../../../fonts/fonts.css";
 import { createApp, h, ref } from "vue";
-import { J3Multiselect, J3Provider, type J3SelectValue } from "../../src/index";
+import { J3Multiselect, J3Provider, J3Select, type J3SelectValue } from "../../src/index";
 
 const topics = ["Releases", "Components", "Guides", "App themes"];
 const colours = ["Red", "Rose", { label: "Mint", disabled: true }, "-", "Blue"];
@@ -26,4 +26,13 @@ export function render(golden = false) {
   createApp(() => h(J3Provider, { style: "position:absolute;inset:0;padding:16px" }, () => golden
     ? h("div", { class: "example-frame" }, [h("div", { class: "usage" }, [selected()])])
     : h("div", { style: "display:grid;gap:16px" }, [empty(), selected(), disabled(), long(), wrapped()]))).mount(host);
+}
+
+/** One picker with a short trigger, for the width of its open list (A207). */
+export function renderWidth(kind: "multiselect" | "select", options: string[]) {
+  document.getElementById("app")?.setAttribute("hidden", "");
+  const host = document.body.appendChild(document.createElement("section"));
+  createApp(() => h(J3Provider, { style: "position:absolute;inset:0;padding:16px" }, () =>
+    h("div", { style: "width:120px" }, [h(kind === "select" ? J3Select : J3Multiselect,
+      { id: "width", label: "Topics", options, searchable: true })]))).mount(host);
 }

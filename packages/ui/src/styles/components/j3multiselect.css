@@ -117,9 +117,13 @@
     align-items: center;
     gap: var(--v5-size-space-8);
   }
-  .j3-multiselect > .j3-select-popup > .j3-popover-panel:not([data-sheet]):has(.j3-select-search) {
-    width: 260.5px;
+  /* A list with a filter is at least 260.5 px wide, as in the golden picture, and that grows with the text: 82 px of
+     icon, gaps, padding and borders, the rest is text. popup.ts keeps it inside the picker limit, and a wider option
+     widens the list further (A207). The filter's input takes what is left, so it never sets the width itself. */
+  .j3-multiselect > .j3-select-popup > .j3-popover-panel:has(.j3-select-filter) {
+    --_j3-natural-width: calc(82px + 11.15625rem);
   }
+  .j3-multiselect .j3-select-filter input { width: 0; }
   .j3-multiselect .j3-select-filter {
     min-width: 0;
     flex: 1;
