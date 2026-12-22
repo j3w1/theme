@@ -206,7 +206,7 @@ driven state. Both run in the `visual.mjs` environment, with the real `fonts/fon
 `fonts/manifest.json` on both sides. Each part's fonts load and are checked with the part's own text, and a part
 whose first family is not a `fonts/fonts.css` face reads `system font (<family>)`, which is always a difference. A
 blocked or failed request, or an HTTP error, on either side fails that capture. It compares the
-computed values of the listed parts and a crop with a 4 px margin, at widths 1440, 1280, 1024 and 412 by default,
+computed values of the listed parts (`parts` for every state, and a state's own `parts` for what only it draws) and a crop with a 4 px margin, at widths 1440, 1280, 1024 and 412 by default,
 plus 1600, `--touch` at 412, `--dpr` 1, 1.25, 1.5 or 2, and `--scale` 0.8, 1, 1.15, 1.3 or 2 (the reader's text
 size; ruling A16 adds 1.15 and 1.3 to the Job C scales). The summary's first line names the widths, DPRs, touch,
 scales and states run, and says whether that is the full Job C matrix (every Job C scale, with or without 1.15 and
@@ -317,6 +317,11 @@ description is refused otherwise:
   box, A141) only when both sides satisfy the paint-containment check (computed `box-shadow: none`, `outline-style: none`,
   no `::before`/`::after`, no unclipped scroll overflow, and no painting descendant outside the panel's border box); if
   either side fails, both sides fall back to `MARGIN = 4`.
+  A live phone sheet (touch, bottom edge on the viewport's) is always cropped at exactly its border box (A168): the page
+  behind its scrim is page context. Both sides must pass the same containment check and have identical edges, or the
+  capture fails. Each side's computed `::backdrop` values are compared as part `::backdrop` and listed per capture in
+  `summary.md`. `values.json` records where the sheet draws text, icons and lines (`pixels.sheetLayout`), which
+  `region-mask-attribution.mjs` uses to count changed pixels per element.
 
 Every committed allow entry in `packages/ui/tests/parity/*.mjs` carries A61.1 machine data: a unique kebab-case `id`,
 an Analyst A-number in `ruling`, a `removalTrigger` (positive integer GitHub issue number or `"permanent"`), a plain-word

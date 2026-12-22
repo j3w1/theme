@@ -9,7 +9,7 @@ import { PNG } from "pngjs";
 import * as parityLib from "../scripts/tooling/parity-lib.mjs";
 const {
   captureFacts, checkOutput, compareValues, DPRS, holderWidth, judge, KIT_MOTION_CSS, kitProps, loadComponent, matrixName, parseArgs,
-  profileName, profiles, readReference, Refusal, REFERENCE_SHA256, summaryMarkdown, targetOf, validateComponent, fixtureInputs, splitInputs, notData, declaredProps, wholePixelShift,
+  profileName, profiles, readReference, Refusal, REFERENCE_SHA256, summaryMarkdown, partsOf, targetOf, validateComponent, fixtureInputs, splitInputs, notData, declaredProps, wholePixelShift,
   wholePixelStep,
 } = parityLib;
 
@@ -579,6 +579,24 @@ test("the kit holder reads reduced motion with near-zero transitions, and a stat
     const broken = field();
     broken.states.help.target = target;
     assert.throws(() => validateComponent(broken, "j3field"), /state help target must name a listed part/, JSON.stringify(target));
+  }
+});
+
+test("a state may list parts only it draws, for its own target and allow entries", async () => {
+  const spec = await loadComponent("j3thumbnail");
+  const [first, second] = Object.keys(spec.states);
+  const withParts = (parts, extra = {}) => ({
+    ...spec, allow: [], ...extra, states: { ...spec.states, [first]: { ...spec.states[first], parts, ...extra.state } },
+  });
+  const own = withParts({ badge: ".badge" }, { state: { target: "badge" } });
+  validateComponent(own, "j3thumbnail");
+  assert.deepEqual(partsOf(own, own.states[first]), { ...spec.parts, badge: ".badge" });
+  assert.deepEqual(partsOf(own, own.states[second]), spec.parts);
+  const entry = { id: "x", ruling: "A1", cause: "c", removalTrigger: "permanent", part: "badge", property: "color", v138: "a", kit: "b" };
+  validateComponent({ ...withParts({ badge: ".badge" }), allow: [{ ...entry, state: first }] }, "j3thumbnail");
+  assert.throws(() => validateComponent({ ...withParts({ badge: ".badge" }), allow: [{ ...entry, state: second }] }, "j3thumbnail"), /unknown part badge/);
+  for (const parts of [{ root: ".other" }, { badge: "" }, { badge: 1 }, null, ["a"]]) {
+    assert.throws(() => validateComponent(withParts(parts), "j3thumbnail"), Refusal, JSON.stringify(parts));
   }
 });
 
@@ -3089,6 +3107,94 @@ test("A133: v138Open validation and kind='not-comparable' exemption, summary, an
   const resOverlap = judge([{ ...deskCap }, { ...touchCap, notComparable: undefined }], withOverlapPin, ["hover"]);
   assert.equal(resOverlap.pass, false);
   assert.ok(resOverlap.problems.some(p => /Cannot pin a not-comparable capture/i.test(p)));
+});
+
+test("A168: live sheet crops are the exact border box on all 20 touch profiles, fractional 0.8 edges included", () => {
+  const { cropBox, profiles, MARGIN } = parityLib;
+  const viewport = { width: 412, height: 915 };
+  const matrix = profiles({ widths: [], touch: true, dprs: [1, 1.25, 1.5, 2], scales: [0.8, 1, 1.15, 1.3, 2] });
+  assert.equal(matrix.length, 20);
+  for (const profile of matrix) {
+    const x = profile.scale === 0.8 ? 8.40625 : 0;
+    const sheet = { x, y: 726, width: 412 - 2 * x, height: 189 };
+    assert.deepEqual(cropBox({ ...sheet }, viewport, 0, sheet), { clip: sheet }, parityLib.profileName(profile));
+    // No fractional drift, content clipping, detached sheet or page margin is excused.
+    for (const change of [{ x: x + 1 / 64 }, { width: sheet.width - 1 }, { y: 725 }]) {
+      assert.throws(() => cropBox({ ...sheet, ...change }, viewport, 0, sheet), /sheet/);
+    }
+    assert.throws(() => cropBox(sheet, viewport, MARGIN, sheet), /sheet/);
+  }
+  const clipped = { x: -1, y: 726, width: 412, height: 189 };
+  assert.throws(() => cropBox(clipped, viewport, 0, clipped), /sheet/);
+  const floating = { x: 0, y: 700, width: 412, height: 189 };
+  assert.throws(() => cropBox(floating, viewport, 0, floating), /sheet/);
+});
+
+test("A168: a live sheet's paint must be contained and its scrim is compared by value", () => {
+  const { evaluateSheetPaint, compareBackdrops, judge } = parityLib;
+  const rect = { x: 8.40625, y: 726, width: 395.1875, height: 189 };
+  const snapshot = (change = {}) => ({
+    popoverOpen: true, backdropClear: false, nestedBackdropsClear: true, boxShadow: "none", outlineStyle: "none",
+    filter: "none", textShadow: "none", beforeContent: "none", afterContent: "none", overflowX: "hidden",
+    overflowY: "hidden", overflowClipMargin: "0px", clientWidth: 393, clientHeight: 187, scrollWidth: 393, scrollHeight: 187,
+    rect: { left: 8.40625, top: 726, right: 403.59375, bottom: 915 }, descendants: [], ...change,
+  });
+  const ink = left => ({
+    label: "button", paints: true, clippedByPanel: true, scrollOverflowsOutsidePanel: false, boxShadow: "none",
+    outlineStyle: "none", filter: "none", textShadow: "none", beforeContent: "none", afterContent: "none",
+    paintedRect: { left, top: 740, right: 380, bottom: 760 },
+  });
+  const check = change => evaluateSheetPaint(snapshot(change), { expectedRect: rect }).eligible;
+  assert.equal(check(), true);
+  assert.equal(check({ descendants: [ink(21)] }), true);
+  for (const change of [
+    { nestedBackdropsClear: false }, { nestedBackdropsClear: undefined }, { boxShadow: "rgb(0, 0, 0) 0px 2px 4px 0px" },
+    { outlineStyle: "solid" }, { popoverOpen: false }, { rect: { left: 8.5, top: 726, right: 403.59375, bottom: 915 } },
+    // Between the rounded-out and the real edge.
+    { descendants: [ink(8.2)] }, { descendants: null }, { rect: null },
+  ]) assert.equal(check(change), false, JSON.stringify(change));
+  assert.equal(evaluateSheetPaint(null, { expectedRect: rect }).eligible, false);
+
+  const scrim = { display: "block", "background-color": "rgba(0, 0, 0, 0.6)", "background-image": "none", opacity: "1", filter: "none", "backdrop-filter": "none",
+    "box-shadow": "none", "outline-style": "none", content: "none", "border-width": "0px 0px 0px 0px", "border-image-source": "none" };
+  assert.deepEqual(compareBackdrops(scrim, { ...scrim }), []);
+  assert.equal(compareBackdrops(scrim, { ...scrim, "box-shadow": "rgb(0, 0, 0) 0px 0px 4px 0px", "border-width": "1px 0px 0px 0px" }).length, 2);
+  assert.deepEqual(compareBackdrops(scrim, { ...scrim, "background-color": "rgba(0, 0, 0, 0.65)" }),
+    [{ part: "::backdrop", property: "background-color", v138: "rgba(0, 0, 0, 0.6)", kit: "rgba(0, 0, 0, 0.65)" }]);
+  assert.equal(compareBackdrops(scrim, { ...scrim, opacity: "0.5" }).length, 1);
+  assert.equal(compareBackdrops(undefined, undefined).length, 11);
+  // An unruled scrim difference fails the capture; only the exact D-055 pair is allowed.
+  const allow = [{ ruling: "A12", removalTrigger: "permanent", cause: "D-055", id: "scrim", state: "example", touch: true,
+    part: "::backdrop", property: "background-color", v138: "rgba(0, 0, 0, 0.6)", kit: "rgba(0, 0, 0, 0.65)" }];
+  const capture = kit => ({
+    state: "example", profile: { width: 412, touch: true, dpr: 1, scale: 1 }, pixels: { changed: 0 },
+    differences: compareBackdrops(scrim, { ...scrim, "background-color": kit }),
+  });
+  assert.equal(judge([capture("rgba(0, 0, 0, 0.65)")], allow, ["example"]).pass, true);
+  assert.equal(judge([capture("rgba(0, 0, 0, 0.7)")], allow, ["example"]).pass, false);
+});
+
+test("A168: every committed sheet pin accepts its capture together with the ruled scrim, and nothing else (#524 review a3.1)", async () => {
+  const { judge, profileName, profiles } = parityLib;
+  const { default: menu } = await import("../packages/ui/tests/parity/j3menu.mjs");
+  const scrim = menu.allow.find(entry => entry.id === "a12-touch-sheet-scrim");
+  const pins = menu.allow.filter(entry => entry.id.startsWith("a168-example-"));
+  assert.equal(pins.length, 10);
+  const matrix = profiles({ widths: [], touch: true, dprs: [1.25, 1.5], scales: [0.8, 1, 1.15, 1.3, 2] });
+  for (const entry of pins) {
+    const [[name, pin]] = Object.entries(entry.pixels);
+    const profile = matrix.find(candidate => profileName(candidate) === name);
+    assert.ok(profile, name);
+    const run = ({ kit = scrim.kit, ...pixels } = {}) => judge([{
+      state: "example", profile, facts: { valuesEqual: false, rectsEqual: true },
+      pixels: { ...pin, maxChannelDelta: 233, ...pixels },
+      differences: [{ part: "::backdrop", property: "background-color", v138: scrim.v138, kit }],
+    }], [scrim, entry], ["example"]).pass;
+    assert.equal(run(), true, name);
+    for (const change of [{ kit: "rgba(0, 0, 0, 0.7)" }, { kitSha256: "0".repeat(64) }, { v138Sha256: "0".repeat(64) }, { changed: pin.changed + 1 }]) {
+      assert.equal(run(change), false, `${name} ${JSON.stringify(change)}`);
+    }
+  }
 });
 
 test("A141: zero-margin crop for v138Open live top-layer popover requires paint containment on both sides (#451)", () => {

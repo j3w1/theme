@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import type { ComponentPublicInstance } from "vue";
+import { provideField } from "./field";
+import J3SearchField from "../components/J3SearchField.vue";
 import { numberText } from "./money";
 import type { useChooser } from "./chooser";
 import type { FieldControlWiring } from "./field-control";
@@ -22,7 +25,17 @@ const props = defineProps<{
   pick: (row: Row) => void;
 }>();
 defineSlots<Pick<J3SelectSlots, "option">>();
-const { searchable, query, filter, rows, current, hasOptions, rowKey, chosen, highlight, optionKey, filterKey } = props.chooser;
+// The sheet search has its own label and id, independent of the trigger's J3Field.
+provideField(null);
+const { coarse, searchable, query, filter, rows, current, hasOptions, rowKey, chosen, highlight, optionKey, filterKey } = props.chooser;
+
+function bindSheetFilter(el: Element | ComponentPublicInstance | null) {
+  filter.value = el instanceof HTMLElement ? el.querySelector("input") : null;
+}
+
+function onSheetKey(event: KeyboardEvent) {
+  if (event.target === filter.value) filterKey(event, props.pick);
+}
 
 function onKey(event: KeyboardEvent, row: Row) {
   // Reserve Space on a multi option for native button activation, even with a filter.
@@ -33,7 +46,17 @@ function onKey(event: KeyboardEvent, row: Row) {
 
 <template>
   <div v-if="searchable" class="j3-select-search">
-    <div class="j3-select-filter">
+    <div
+      v-if="coarse" :ref="bindSheetFilter"
+      class="j3-select-sheet-filter" @keydown="onSheetKey"
+    >
+      <J3SearchField
+        v-model="query" label="Filter options" :aria-controls="listId" autocomplete="off"
+        :placeholder="multiple ? 'Filter ' + (label || 'options').toLowerCase() : undefined"
+        :count="multiple ? undefined : rows.length" :selectable="selectable"
+      />
+    </div>
+    <div v-else class="j3-select-filter">
       <J3Icon name="search" :size="multiple ? 16 : 18" />
       <input
         ref="filter" v-model="query" type="text" :placeholder="multiple ? 'Filter ' + (label || 'options').toLowerCase() : undefined"
