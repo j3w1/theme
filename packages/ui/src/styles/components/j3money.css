@@ -77,7 +77,8 @@
   .j3-money > .j3-money-val:not(.j3-money-val--masked) {
     display: inline-flex;
     margin-inline-start: calc(-1 * var(--j3-money-start-room, 0px));
-    max-width: calc(100% + var(--j3-money-start-room, 0px));
+    /* The first term keeps the box at 0 when its column has shrunk to nothing. */
+    max-width: min(100% * 99, 100% + var(--j3-money-start-room, 0px));
   }
   .j3-money > .j3-money-val:not(.j3-money-val--masked)::before {
     flex: none;

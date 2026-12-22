@@ -280,15 +280,22 @@ test("#580: containers that give an amount room before its first character move 
   states: ["inflow", "outflow"], variants: ["document-card", "asset-row", "rtl", "narrow", "text-200"],
   note: "Chromium boxes, scroll ranges and Tab order of J3DocumentCard and J3AssetRow in unpadded scrollers, compared with the room switched off.",
 }), async ({ page }) => {
-  await page.goto("/tests/browser/harness.html");
-  await page.evaluate(() => import("/tests/browser/money-room.ts").then(() => undefined));
-  await expect(page.locator("#money-room .j3-money")).toHaveCount(24);
+  // A fresh page per version: switching the styles in place can leave stale scrollbars behind.
+  const load = async (text, off) => {
+    await page.goto("/tests/browser/harness.html");
+    await page.addStyleTag({ content: `:root { font-size: ${text} !important; }${off ? " .j3-doc-card-amount.j3-doc-card-amount, .j3-asset-row > .j3-asset-val.j3-asset-val { --j3-money-start-room: 0px !important; }" : ""}` });
+    await page.evaluate(() => import("/tests/browser/money-room.ts").then(() => undefined));
+    await expect(page.locator("#money-room .j3-money")).toHaveCount(72);
+    await expect(page.locator("#money-room .j3-doc-card--list")).toHaveCount(12);
+  };
   const read = () => page.locator("#money-room .room").evaluateAll(rooms => rooms.map(room => {
     const at = room.getBoundingClientRect(), all = [room, ...room.querySelectorAll("*")];
     const num = room.querySelector(".j3-money-num").getBoundingClientRect(), val = room.querySelector(".j3-money-val").getBoundingClientRect();
     const start = room.dir === "ltr" ? num.left - val.left : val.right - num.right;
     return { name: room.dataset.name, room: Math.round(start * 10) / 10,
-      scroll: all.map(el => [el.scrollWidth - el.clientWidth, el.scrollHeight - el.clientHeight]).filter((_, i) => /auto|scroll/.test(getComputedStyle(all[i]).overflow)),
+      // An amount's own box: only whether it scrolls, since one that is 0 px wide already scrolls through all its digits.
+      scroll: all.filter(el => /auto|scroll/.test(getComputedStyle(el).overflow)).map(el => el.matches(".j3-money-val")
+        ? el.scrollWidth > el.clientWidth : [el.scrollWidth - el.clientWidth, el.scrollHeight - el.clientHeight]),
       boxes: [room, ...room.querySelectorAll(".j3-money, .j3-money-num, .j3-money-code, .j3-change-pill")].map(el => {
         const { x, y, width, height } = el.getBoundingClientRect();
         return [x - at.x, y - at.y, width, height].map(n => Math.round(n * 10) / 10);
@@ -297,7 +304,7 @@ test("#580: containers that give an amount room before its first character move 
   const stops = async () => {
     await page.evaluate(() => { document.activeElement?.blur(); getSelection()?.removeAllRanges(); });
     const seen = [];
-    for (let i = 0; i < 120; i += 1) {
+    for (let i = 0; i < 300; i += 1) {
       await page.keyboard.press("Tab");
       const name = await page.evaluate(() => document.activeElement?.closest("#money-room") && `${document.activeElement.closest(".room")?.dataset.name} ${document.activeElement.className}`);
       if (!name || seen.includes(name)) break;
@@ -306,13 +313,12 @@ test("#580: containers that give an amount room before its first character move 
     return seen;
   };
   for (const text of ["100%", "200%"]) {
-    await page.evaluate(size => { document.documentElement.style.fontSize = size; }, text);
+    await load(text, false);
     const on = await read(), onStops = await stops();
-    await page.addStyleTag({ content: ".j3-doc-card-amount.j3-doc-card-amount, .j3-asset-row > .j3-asset-val.j3-asset-val { --j3-money-start-room: 0px !important; }" });
+    await load(text, true);
     const off = await read(), offStops = await stops();
-    await page.evaluate(() => document.head.lastElementChild.remove());
-    expect(on.map(item => item.room)).toEqual(Array(24).fill(1));
-    expect(off.map(item => item.room)).toEqual(Array(24).fill(0));
+    expect(on.map(item => item.room)).toEqual(Array(72).fill(1));
+    expect(off.map(item => item.room)).toEqual(Array(72).fill(0));
     expect(on.map(({ room, ...rest }) => rest)).toEqual(off.map(({ room, ...rest }) => rest));
     expect(onStops.length).toBeGreaterThan(12);
     expect(onStops).toEqual(offStops);
