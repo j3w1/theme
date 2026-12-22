@@ -27,6 +27,11 @@ document.getElementById("app")?.setAttribute("hidden", "");
 const target = document.body.appendChild(document.createElement("section"));
 target.id = "parity";
 target.style.cssText = "position: fixed; inset: 0; margin: 0";
+// The provider's reduced-motion rule gives the link's inner spans a 0.01 ms transition of every property. The tool sets
+// the text scale after mount, so their font size would animate, and Chromium then measures the inline link by its own box
+// (11 px at scale 0.8) and not by its ink span (14.81 px), as v1.38 and a page loaded at that scale do. The paint is the same.
+const still = document.head.appendChild(document.createElement("style"));
+still.textContent = "#plk-prose > .j3-link-label, #plk-prose .j3-link-ink { transition-property: none; }";
 createApp(() => h(J3Provider, { style: "position: absolute; inset: 0" }, () => [
   h("div", { id: "parity-scroller" }, [
     h("div", { id: "parity-content" }, [
