@@ -125,7 +125,7 @@ export default {
     {
       id: "a206-folded-pixels-5",
       ruling: A206,
-      cause: "v1.38's scroll bar at rest, which J3ScrollArea hides on touch (A71 (2)+(3), decision 134): 1529 px; frame and header text edges at a fractional pixel ratio (A48, A206): 515 px; 0 px unassigned. Largest channel difference 193.",
+      cause: "v1.38's scroll bar at rest, which J3ScrollArea hides on touch (A71 (2)+(3), decision 134): 1529 px; 1 px edges at a fractional pixel ratio (A48, A206): 515 px (header divider 453 px, side borders of the 'Show all 26 lines' button 62 px); 0 px unassigned. Largest channel difference 193.",
       removalTrigger: "permanent",
       state: "folded",
       pixels: {
@@ -155,7 +155,7 @@ export default {
     {
       id: "a206-folded-pixels-8",
       ruling: A206,
-      cause: "v1.38's scroll bar at rest, which J3ScrollArea hides on touch (A71 (2)+(3), decision 134): 2137 px; frame and header text edges at a fractional pixel ratio (A48, A206): 670 px; 0 px unassigned. Largest channel difference 193.",
+      cause: "v1.38's scroll bar at rest, which J3ScrollArea hides on touch (A71 (2)+(3), decision 134): 2137 px; 1 px edges at a fractional pixel ratio (A48, A206): 670 px (header divider 542 px, left frame edge 121 px, header icon edges 7 px); 0 px unassigned. Largest channel difference 193.",
       removalTrigger: "permanent",
       state: "folded",
       pixels: {
@@ -215,7 +215,7 @@ export default {
     {
       id: "a206-rest-pixels-3",
       ruling: A206,
-      cause: "v1.38's scroll bar at rest, which J3ScrollArea hides on touch (A71 (2)+(3), decision 134): 2788 px; frame and header text edges at a fractional pixel ratio (A48, A206): 1190 px; 0 px unassigned. Largest channel difference 193.",
+      cause: "v1.38's scroll bar at rest, which J3ScrollArea hides on touch (A71 (2)+(3), decision 134): 2788 px; 1 px edges at a fractional pixel ratio (A48, A206): 1190 px (top and left frame edges 646 px, header divider 542 px, header icon edges 2 px); 0 px unassigned. Largest channel difference 193.",
       removalTrigger: "permanent",
       state: "rest",
       pixels: {
