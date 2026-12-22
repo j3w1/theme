@@ -58,7 +58,7 @@ import { J3BarcodeLabel } from "../../src/index";
 import { J3DocumentCard, J3DocumentGallery } from "../../src/index";
 import { J3FileBrowser } from "../../src/index";
 // C6 components: one import statement each (C5/C6 coordinator).
-import { J3Code, J3CodeEditor, J3Diagnostics, J3DiffView, J3EditorSearch, J3JsonViewer, J3LogViewer, J3Terminal } from "../../src/index";
+import { J3Code, J3CodeEditor, J3Diagnostics, J3DiffView, J3EditorSearch, J3JsonViewer, J3LogViewer, J3SettingsPanel, J3Terminal } from "../../src/index";
 import { J3DocsSearch, J3ExampleFrame, J3PageActions, J3VersionSwitch } from "../../src/docs";
 // C4 components: one import statement each (C4 coordinator).
 import { J3MessageBubble, J3MessageList } from "../../src/index";
@@ -472,6 +472,14 @@ createApp(() => [
   })),
   box("J3Diagnostics", h(J3Diagnostics, {
     items: [{ file: "App.vue", line: 12, state: "error", message: "Missing label" }],
+  })),
+  box("J3SettingsPanel", h(J3SettingsPanel, {
+    unsaved: 1,
+    footerLink: { label: "API keys", href: "#api-keys" },
+    sections: [{ id: "privacy", label: "Privacy", rows: [
+      { id: "mask", title: "Mask amounts on open", control: "switch", value: true },
+      { id: "export", title: "Export audit trail", control: "button", actionLabel: "Export" },
+    ] }],
   })),
   box("J3ExampleFrame", h(J3ExampleFrame, {
     code: '<J3Status state="ok" label="Delivered" />',

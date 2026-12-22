@@ -227,9 +227,16 @@ const FooterLink = () => {
   }, externalLinkChildren(h("span", label), out, LINK_CLASSES));
 };
 
+// With drafts the root takes focus when the unsaved bar goes, so it has a name.
 const rootAttrs = computed(() => (simple.value
-  ? { class: "j3-settings-panel j3-settings-panel--simple", title: props.title, "aria-label": drafts.value ? props.title || "Settings" : undefined }
+  ? {
+      class: "j3-settings-panel j3-settings-panel--simple",
+      title: props.title,
+      tabindex: drafts.value ? -1 : undefined,
+      "aria-label": drafts.value ? props.title || "Settings" : undefined,
+    }
   : {
+      tabindex: drafts.value ? -1 : undefined,
       class: ["j3-settings-panel", "j3-settings-panel--panes", {
         "j3-settings-panel--detail": detail.value, "j3-settings-panel--searching": Boolean(query.value),
       }],
@@ -243,7 +250,6 @@ const rootAttrs = computed(() => (simple.value
     :is="simple ? J3Panel : 'div'"
     ref="root"
     v-bind="rootAttrs"
-    :tabindex="drafts ? -1 : undefined"
     data-j3-cmp="J3SettingsPanel"
     :data-j3-selectable="String(resolvedSelectable)"
   >

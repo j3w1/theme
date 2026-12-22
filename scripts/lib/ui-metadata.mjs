@@ -104,6 +104,7 @@ import { editorSearchMetadata } from "../../packages/ui/src/metadata/editor-sear
 import { logViewerMetadata } from "../../packages/ui/src/metadata/log-viewer.ts";
 import { jsonViewerMetadata } from "../../packages/ui/src/metadata/json-viewer.ts";
 import { diagnosticsMetadata } from "../../packages/ui/src/metadata/diagnostics.ts";
+import { settingsPanelMetadata } from "../../packages/ui/src/metadata/settings-panel.ts";
 import { exampleFrameMetadata } from "../../packages/ui/src/metadata/example-frame.ts";
 import { docsSearchMetadata } from "../../packages/ui/src/metadata/docs-search.ts";
 import { versionSwitchMetadata } from "../../packages/ui/src/metadata/version-switch.ts";
@@ -682,6 +683,11 @@ const records = [
     accessibility: "Renders a section on v5 canvas in a 1 px v5 line frame (up to 420 px) with a Problems header showing exact error and warning counts. Each listitem wraps a native button (preserving button role and severity in its accessible name) using a 16 px / 1fr / bounded location grid with a hidden severity glyph (× in money-out, ! in gold, i in sky), a message in v5 rose that turns heading on keyboard focus (with bold gold warning prefix on warnings), and a wrapping tabular-nums file:line[:column] location in v5 subtle. When items is empty, renders a polite status region (role status, aria-live polite) with a money-in ✓ glyph and \"0 problems\". Selection follows the provider and defaults to on for content.",
   },
   {
+    name: "J3SettingsPanel", ...settingsPanelMetadata,
+    keyboard: "Tab moves through the search field, the section buttons, the footer link when its destination is safe, the open section's controls in row order and, while unsaved is above 0, Reset and Save changes. Enter or Space on a section button opens that section and clears the search; Escape in the search field clears it. On a viewport of 640 px or less, opening a section moves focus to Back, and Back returns it to the open section's button. In a list section the filter field, the kind J3Segmented, the sort button and each entry's J3Menu button come first in that order, then the Included J3Disclosure. When unsaved returns to 0 while focus is on Reset or Save changes, focus moves to the panel itself (tabindex -1, no ring).",
+    accessibility: "With sections, a group named by title (default \"Settings\") holds a navigation landmark named Settings sections, whose open section button carries aria-current page, and a region named after the open section, or Search results while searching. The nav is 196 px wide on v5 canvas in a 1 px v5 line frame; the open section's button is bold v5 heading on v5 hover. Each built-in control takes the row title as its accessible name (a button row adds it after its own text) and is described by the row's help and, while locked, its locked note. A locked row's control is disabled; a dependant row's control is disabled and the row fades to 48 % while a row it depends on has the value false. Search matches titles, help, tags, meta and section labels in every section, marks the matches through J3Match, announces the number of settings found in a status, and shows a J3EmptyState when nothing matches. Values stay with the caller: change asks for a new one and the panel shows what the props say. With unsaved unset, a status shows Saved for 1.6 seconds once the caller has taken the new value; with unsaved set, it shows Saved after Save changes once unsaved reaches 0. While unsaved is above 0, a bar shows the count in a status with Reset and Save changes, and a beforeunload handler makes the browser ask before the page is left; opening another section keeps the bar, and leaving through a router is the caller's to guard. An unsafe footer destination is refused and its label is drawn as text; a link that opens a new tab says so to screen readers. Without sections, it is J3Panel in a 1 px v5 control frame, with the default slot or J3ListRow items. In forced colours the open section's button is Highlight and the lines and the dot are CanvasText. Selection follows the provider and defaults to on for content.",
+  },
+  {
     name: "J3ExampleFrame", ...exampleFrameMetadata,
     subpath: "docs",
     keyboard: "Tab reaches the Show code / Hide code toggle button and, when playground is set, the Open in Playground anchor in source order. Enter and Space toggle the collapsible source panel and update aria-expanded; while expanded, Tab continues into the source panel's J3Code controls. The toggle draws J3Button's 1 px solid v5 focus ring 2 px outside its edge and the Playground link draws a 1 px solid v5 focus ring 2 px outside its edge, on keyboard focus only.",
@@ -726,6 +732,7 @@ const EXTRA_CSS_SELECTORS = {
   J3NodeChip: /\.j3-node-chip(?:-[\w-]+)?(?=--|[^\w-]|$)/,
   J3DocumentCard: /\.j3-doc-card(?:-[\w-]+)?(?=--|[^\w-]|$)/,
   J3DocumentGallery: /\.j3-doc-gallery(?:-[\w-]+)?(?=--|[^\w-]|$)/,
+  J3SettingsPanel: /\.j3-settings-panel(?:-[\w-]+)?(?=--|[^\w-]|$)/,
   J3FileBrowser: /\.(?:j3-files(?:-[\w-]+)?|j3-explorer|j3-ex-[\w-]+)(?=--|[^\w-]|$)/,
 };
 
