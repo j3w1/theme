@@ -1,8 +1,8 @@
-/* J3TextViewer (C5 row 9): v1.38's final cascade for .j3-text-viewer, .dv-* and .tv-* (foundations.css:1161-1174,
-   1281-1288, 1580, 1621-1623, 1654), rebuilt from tokens on J3Card's frame with no padding or gap. The bar and the text
-   sit on v5 raised, split by the 1 px v5 data-rule (D-073); a matching line has a 10 % v5 gold tint (A93). Text sizes
-   are v1.38's at the default root and follow the reader's text size (D-056, D-061); the text's own size, 12 px at
-   first, is set inline in rem. */
+/* J3TextViewer (C5 row 9): v1.38's final cascade for its text viewer (the foundations stylesheet, lines 1161-1174,
+   1281-1288, 1580, 1621-1623 and 1654), rebuilt from tokens on J3Card's frame with no padding or gap. The bar and the
+   text sit on v5 raised, split by the 1 px v5 data-rule (D-073); a matching line has a 10 % v5 gold tint (A93). Text
+   sizes are v1.38's at the default root and follow the reader's text size (D-056, D-061); the text's own size, 12 px
+   at first, is set inline in rem. */
 @layer j3.components {
   .j3-card.j3-text-viewer {
     position: relative;
