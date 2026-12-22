@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useModel, useTemplateRef, watch } from "vue";
+import { computed, nextTick, ref, useModel, useTemplateRef, watch } from "vue";
 import { useSelectable } from "../config";
 import {
   amountFieldDefaults,
@@ -30,6 +30,7 @@ defineEmits<J3AmountFieldEvents>();
 const selectable = useSelectable("content", () => props.selectable);
 const attrs = useControlAttrs();
 const input = useTemplateRef<HTMLInputElement>("input");
+const quick = useTemplateRef<HTMLElement>("quick");
 
 const amountModel = useModel(props, "modelValue");
 const curModel = useModel(props, "currency");
@@ -62,6 +63,14 @@ const quickList = computed(() => {
     occurrences.set(raw, occurrence + 1);
     return { value, key: [normalizedCurrency.value, raw, occurrence].join(":") };
   });
+});
+
+// A preset that goes away while it has focus hands focus to the amount instead of dropping it on the page.
+watch(quickList, async () => {
+  const active = document.activeElement;
+  if (!active || !quick.value?.contains(active)) return;
+  await nextTick();
+  if (!active.isConnected) input.value?.focus();
 });
 
 const hasMax = computed(() => typeof props.max === "number" && Number.isFinite(props.max) && props.max >= 0);
@@ -143,16 +152,27 @@ function onInput(event: Event): void {
     target.value = target.value.replace(/[^\d.,]/g, "");
     target.setSelectionRange(pos, pos);
   }
+  // Separators alone are not an amount: a comma is refused and a decimal point waits for its digits.
+  if (target.value && !/[\d.]/.test(target.value)) {
+    target.value = rawText.value;
+    if (previous !== undefined) target.setSelectionRange(...selection);
+    return;
+  }
   const draft = groupDraft(target, previous, backspace, 2);
   if (draft === rawText.value) return;
+  if (draft === ".") {
+    rawText.value = draft;
+    return;
+  }
   const parsed = parseCleanAmount(draft);
   if (parsed === null) {
     target.value = rawText.value;
+    if (previous !== undefined) target.setSelectionRange(...selection);
     pasteInvalid.value = true;
     return;
   }
   rawText.value = draft;
-  if (draft !== ".") pasteInvalid.value = false;
+  pasteInvalid.value = false;
   amountModel.value = parsed;
 }
 
@@ -278,7 +298,7 @@ defineExpose<J3AmountFieldMethods>({
         <span>{{ normalizedCurrency }}</span>
       </span>
     </div>
-    <div v-if="quickList.length" class="j3-amount-field-quick">
+    <div v-if="quickList.length" ref="quick" class="j3-amount-field-quick">
       <J3Button
         v-for="{ value: val, key } in quickList"
         :key="key"

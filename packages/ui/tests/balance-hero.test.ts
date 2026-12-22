@@ -754,3 +754,58 @@ describe("Amount field edit and precision boundaries", () => {
     },
   );
 });
+
+describe("Amount field focus and incomplete input", () => {
+  it.each([{ currency: "CNY" }, { quickAmounts: [10] }])("moves focus to the amount when %o removes the focused preset", async change => {
+    const field = mount(J3AmountField, { attachTo: document.body, props: { modelValue: 45, quickAmounts: [10, 25, 25.004, 100] } });
+    field.findAll<HTMLButtonElement>("button.j3-amount-field-chip")[2]!.element.focus();
+    await field.setProps(change);
+    await nextTick();
+    expect(document.activeElement === field.get("input").element).toBe(true);
+    expect(field.emitted("update:modelValue")).toBeUndefined();
+    field.unmount();
+  });
+
+  it("leaves focus alone when a currency change does not remove the focused control", async () => {
+    const field = mount(J3AmountField, { attachTo: document.body, props: { max: 50, quickAmounts: [10] } });
+    const max = field.get<HTMLButtonElement>(".j3-amount-field-max").element;
+    max.focus();
+    await field.setProps({ currency: "CNY" });
+    await nextTick();
+    expect(document.activeElement === max).toBe(true);
+    field.unmount();
+  });
+
+  it.each([[",", "45.00"], [".", "."], [",.", "."]])("does not commit %s typed over a rejected paste", async (typed, shown) => {
+    const field = mount(J3AmountField, { props: { modelValue: 45 } });
+    const input = field.get("input");
+    await input.trigger("focus");
+    await input.trigger("paste", { clipboardData: { getData: () => "abc" } });
+    input.element.setSelectionRange(0, 5);
+    await input.trigger("beforeinput", { inputType: "insertText", data: typed });
+    await input.setValue(typed);
+    expect(input.element.value).toBe(shown);
+    expect(field.emitted("update:modelValue")).toBeUndefined();
+    expect(field.find('[role="alert"]').exists()).toBe(true);
+    if (shown === ".") {
+      await input.setValue(".5");
+      expect(field.emitted("update:modelValue")).toEqual([[0.5]]);
+      expect(field.find('[role="alert"]').exists()).toBe(false);
+    }
+    field.unmount();
+  });
+
+  it("restores the amount when an incomplete decimal is left, and still commits a deliberate deletion", async () => {
+    const field = mount(J3AmountField, { props: { modelValue: 45 } });
+    const input = field.get("input");
+    await input.trigger("focus");
+    await input.setValue(".");
+    await input.trigger("blur");
+    expect(input.element.value).toBe("45.00");
+    expect(field.emitted("update:modelValue")).toBeUndefined();
+    await input.trigger("focus");
+    await input.setValue("");
+    expect(field.emitted("update:modelValue")).toEqual([[0]]);
+    field.unmount();
+  });
+});
