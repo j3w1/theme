@@ -1759,3 +1759,76 @@ it("never closes a group because the item changes, so focus stays", async () => 
     navHost.cleanup();
   }
 });
+
+// Review a3 of #585.
+it("remembers an unbound nav's choice when the drawer closes in its select handler", async () => {
+  const navHost = stubNavigation({ router: "select" });
+  try {
+    const shown = ref(true);
+    const nav = mount(() => (shown.value ? h(J3SidebarNav, { groups, scrollKey: "select/close", onSelect: () => { shown.value = !closing; } }) : null), { attachTo: document.body });
+    let closing = false;
+    const click = async (name: string) => {
+      await nav.findAll(".j3-sidebar-nav-item").find((row) => row.get(".j3-sidebar-nav-label").text() === name)!.trigger("click");
+      await settled();
+    };
+    await settled();
+    await click("Overview");
+    closing = true;
+    await click("Releases");
+    expect(nav.find("nav").exists()).toBe(false);
+    shown.value = true;
+    await settled();
+    expect(nav.get('[aria-current="page"]').text()).toContain("Releases");
+    nav.unmount();
+  } finally {
+    navHost.cleanup();
+  }
+});
+
+it("applies no record on a popstate that stays on the same entry", async () => {
+  const navHost = stubNavigation({ router: "same" }, "#profile");
+  try {
+    const nav = mount(J3SidebarNav, { props: { groups, scrollKey: "same/entry" }, attachTo: document.body });
+    await settled();
+    await nav.findAll(".j3-sidebar-nav-item").find((row) => row.text().startsWith("Overview"))!.trigger("click");
+    window.dispatchEvent(new PopStateEvent("popstate", { state: history.state }));
+    await settled();
+    expect(nav.get('[aria-current="page"]').text()).toContain("Overview");
+    nav.unmount();
+  } finally {
+    navHost.cleanup();
+  }
+});
+
+it("opens the current item's group when the record has never seen it, or when the item moves to another group", async () => {
+  const navHost = stubNavigation({ router: "late" });
+  try {
+    const extra: J3SidebarNavGroup = { id: "extra", label: "Extra", items: ["Help"] };
+    const archive = (items: string[]): J3SidebarNavGroup => ({ id: "archive", label: "Archive", open: false, items });
+    const make = (all: J3SidebarNavGroup[]) => mount(J3SidebarNav, { props: { groups: all, scrollKey: "late/group", modelValue: "2024" }, attachTo: document.body });
+    const first = make([extra]);
+    await settled();
+    first.unmount();
+    const again = make([extra]);
+    await settled();
+    await again.setProps({ groups: [extra, archive(["2024"])] });
+    await settled();
+    expect(expanded(again, "Archive")).toBe("true");
+    again.unmount();
+    // Known and closed by the reader: it stays closed until the app moves the item elsewhere.
+    const third = make([extra, archive(["2024"])]);
+    await settled();
+    await titleOf(third, "Archive").trigger("click");
+    third.unmount();
+    const other = (items: string[]): J3SidebarNavGroup => ({ id: "other", label: "Other", open: false, items });
+    const last = make([extra, archive(["2024"]), other(["2023"])]);
+    await settled();
+    expect(expanded(last, "Archive")).toBe("false");
+    await last.setProps({ groups: [extra, archive(["2022"]), other(["2023", "2024"])] });
+    await settled();
+    expect(expanded(last, "Other")).toBe("true");
+    last.unmount();
+  } finally {
+    navHost.cleanup();
+  }
+});

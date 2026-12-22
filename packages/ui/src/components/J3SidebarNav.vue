@@ -87,8 +87,9 @@ const flatCurrent = computed(() => {
 // server, so the first render and hydration agree. With a scrollKey each history entry keeps its own.
 const open = reactive<Record<string, boolean>>({});
 const isOpen = (path: string) => open[path] ?? tree.value.defaults[path] ?? false;
-const openBranch = () => {
-  for (const path of active.value?.parents ?? []) open[path] = true;
+/** unknown: only the groups that nobody has opened or closed yet. */
+const openBranch = (unknown = false) => {
+  for (const path of active.value?.parents ?? []) if (!unknown || !(path in open)) open[path] = true;
 };
 openBranch();
 
@@ -161,6 +162,9 @@ function reveal() {
 let groupsKey = "";
 /** The item the entry was left with, until another one is current. */
 let named: string | number | undefined;
+/** The entry whose groups are shown, and the current item's last known groups. */
+let shownAt = "";
+let branch: string | null = null;
 /** After Back or Forward the item is still the other page's, until the router changes it or half a second passes. */
 let waiting: ReturnType<typeof setTimeout> | undefined;
 let saveTimer: ReturnType<typeof setTimeout> | undefined;
@@ -193,6 +197,8 @@ function restoreGroups(fresh = false) {
   // The item an unbound nav has just been given still belongs to the key it leaves.
   if (fresh && saveTimer && !isBound()) saveGroups("leaving");
   groupsKey = key();
+  shownAt = visit();
+  branch = branchKey.value;
   stopWaiting();
   named = undefined;
   clearTimeout(saveTimer);
@@ -218,7 +224,7 @@ function restoreGroups(fresh = false) {
       named = undefined;
       openBranch();
     }
-  }
+  } else openBranch(true);
   saveGroups();
   if (focused) void nextTick(() => rescueFocus(focused));
 }
@@ -250,6 +256,7 @@ const onEntryChange = (event: Event) => {
   if ((event as Event & { navigationType?: string }).navigationType !== "push" || !key() || !canKeepGroups()) return;
   stopWaiting();
   named = undefined;
+  shownAt = visit();
   saveGroups();
   clearTimeout(pushTimer);
   // Not in a microtask: a fragment link fires popstate right after this event, and changes nothing here.
@@ -264,7 +271,8 @@ const onPopstate = () => {
   clearTimeout(pushTimer);
   // A fragment link is a new visit to the same page: the list stays where it is.
   if (!key() || memory.pushed()) return;
-  restoreGroups();
+  // A link to the fragment already shown fires popstate too, on the same entry.
+  if (visit() !== shownAt) restoreGroups();
   arrive();
 };
 onMounted(() => {
@@ -288,8 +296,11 @@ watch([current, branchKey], ([nextCurrent, nextBranch], [previous]) => {
     stopWaiting();
     if (nextCurrent !== named) named = undefined;
   }
+  // The app moved the item to other groups: what the reader left no longer fits.
+  if (nextCurrent === previous && nextBranch !== null && branch !== null && nextBranch !== branch) named = undefined;
+  branch = nextBranch ?? branch;
   // Also when the item's groups arrive late, what the reader left counts for the item they left.
-  if (!waiting && (named === undefined || nextCurrent !== named)) openBranch();
+  if (!waiting) openBranch(named !== undefined && nextCurrent === named);
   saveSoon();
   if (nextCurrent === previous) {
     // The branch alone changed, as when groups arrive late.
@@ -315,7 +326,12 @@ function toggle(path: string, button: HTMLElement) {
 function choose(item: J3SidebarNavItem) {
   const value = itemValue(item);
   landed = null;
-  if (!isBound()) own.value = value;
+  if (!isBound()) {
+    own.value = value;
+    // At once: a drawer can close before the watcher runs.
+    stopWaiting();
+    saveSoon();
+  }
   emit("update:modelValue", value);
   emit("select", item);
 }

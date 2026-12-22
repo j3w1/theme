@@ -675,6 +675,8 @@ test("J3SidebarNav memory: a fragment link's new entry keeps its own groups, tho
   await it.row("Page 2.1").click();
   await expect(it.row("Page 2.1")).toHaveAttribute("aria-current", "page");
   expect(new URL(page.url()).hash).toBe("#p1-0");
+  await it.reopen();
+  expect(await it.open()).toBe("1110");
   await it.title(3).click();
   await it.reopen();
   expect(await it.open()).toBe("1100");
@@ -685,12 +687,17 @@ test("J3SidebarNav memory: a fragment link's new entry keeps its own groups, tho
 });
 
 test("J3SidebarNav memory: an unbound nav comes back with the item chosen last", memory("review a2, finding 2"), async ({ page }) => {
-  const it = await journey(page, "&own");
+  let it = await journey(page, "&own");
   await it.row("Page 1.2").click();
   await it.row("Page 2.1").click();
   await it.reopen();
   await expect(it.nav.locator('[aria-current="page"]')).toHaveText("Page 2.1");
   await it.reload();
+  await expect(it.nav.locator('[aria-current="page"]')).toHaveText("Page 2.1");
+  // Review a3: a link to the fragment already in the URL fires popstate on the same entry.
+  it = await journey(page, "&own&links#p1-0");
+  await it.row("Page 2.1").click();
+  await page.waitForTimeout(700);
   await expect(it.nav.locator('[aria-current="page"]')).toHaveText("Page 2.1");
 });
 
