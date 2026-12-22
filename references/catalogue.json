@@ -99,6 +99,141 @@
       "verificationStatus": "reference-only",
       "notes": "The machine-generated predecessor of the hand-tuned Xresources palette. Not normative.",
       "license": "as in source repository"
+    },
+    {
+      "id": "d082-j3graph-default-w412-dpr1-s1-15",
+      "kind": "screenshot",
+      "title": "J3Graph default w412-dpr1-s1.15",
+      "path": "references/d082/j3graph_default_w412-dpr1-s1.15.png",
+      "verificationStatus": "reference-only",
+      "notes": "D-082 reference crop for j3graph/default/w412-dpr1-s1.15 from the pinned v1.38 specimen.",
+      "license": "All rights reserved by the repository owner. Reference only."
+    },
+    {
+      "id": "d082-j3graph-default-w412-dpr1-s1-3",
+      "kind": "screenshot",
+      "title": "J3Graph default w412-dpr1-s1.3",
+      "path": "references/d082/j3graph_default_w412-dpr1-s1.3.png",
+      "verificationStatus": "reference-only",
+      "notes": "D-082 reference crop for j3graph/default/w412-dpr1-s1.3 from the pinned v1.38 specimen.",
+      "license": "All rights reserved by the repository owner. Reference only."
+    },
+    {
+      "id": "d082-j3graph-default-w412-touch-dpr1-s1-15",
+      "kind": "screenshot",
+      "title": "J3Graph default w412-touch-dpr1-s1.15",
+      "path": "references/d082/j3graph_default_w412-touch-dpr1-s1.15.png",
+      "verificationStatus": "reference-only",
+      "notes": "D-082 reference crop for j3graph/default/w412-touch-dpr1-s1.15 from the pinned v1.38 specimen.",
+      "license": "All rights reserved by the repository owner. Reference only."
+    },
+    {
+      "id": "d082-j3graph-default-w412-touch-dpr1-s1-3",
+      "kind": "screenshot",
+      "title": "J3Graph default w412-touch-dpr1-s1.3",
+      "path": "references/d082/j3graph_default_w412-touch-dpr1-s1.3.png",
+      "verificationStatus": "reference-only",
+      "notes": "D-082 reference crop for j3graph/default/w412-touch-dpr1-s1.3 from the pinned v1.38 specimen.",
+      "license": "All rights reserved by the repository owner. Reference only."
+    },
+    {
+      "id": "d082-j3graph-default-w412-touch-dpr1-s2",
+      "kind": "screenshot",
+      "title": "J3Graph default w412-touch-dpr1-s2",
+      "path": "references/d082/j3graph_default_w412-touch-dpr1-s2.png",
+      "verificationStatus": "reference-only",
+      "notes": "D-082 reference crop for j3graph/default/w412-touch-dpr1-s2 from the pinned v1.38 specimen.",
+      "license": "All rights reserved by the repository owner. Reference only."
+    },
+    {
+      "id": "d082-j3graph-edge-hot-w1280-dpr1-s1",
+      "kind": "screenshot",
+      "title": "J3Graph edge-hot w1280-dpr1-s1",
+      "path": "references/d082/j3graph_edge-hot_w1280-dpr1-s1.png",
+      "verificationStatus": "reference-only",
+      "notes": "D-082 reference crop for j3graph/edge-hot/w1280-dpr1-s1 from the pinned v1.38 specimen.",
+      "license": "All rights reserved by the repository owner. Reference only."
+    },
+    {
+      "id": "d082-j3graph-edge-hot-w1024-dpr1-s1",
+      "kind": "screenshot",
+      "title": "J3Graph edge-hot w1024-dpr1-s1",
+      "path": "references/d082/j3graph_edge-hot_w1024-dpr1-s1.png",
+      "verificationStatus": "reference-only",
+      "notes": "D-082 reference crop for j3graph/edge-hot/w1024-dpr1-s1 from the pinned v1.38 specimen.",
+      "license": "All rights reserved by the repository owner. Reference only."
+    },
+    {
+      "id": "d082-j3graph-edge-hot-w412-dpr1-s1",
+      "kind": "screenshot",
+      "title": "J3Graph edge-hot w412-dpr1-s1",
+      "path": "references/d082/j3graph_edge-hot_w412-dpr1-s1.png",
+      "verificationStatus": "reference-only",
+      "notes": "D-082 reference crop for j3graph/edge-hot/w412-dpr1-s1 from the pinned v1.38 specimen.",
+      "license": "All rights reserved by the repository owner. Reference only."
+    },
+    {
+      "id": "d082-j3graph-edge-hot-w412-touch-dpr1-s1",
+      "kind": "screenshot",
+      "title": "J3Graph edge-hot w412-touch-dpr1-s1",
+      "path": "references/d082/j3graph_edge-hot_w412-touch-dpr1-s1.png",
+      "verificationStatus": "reference-only",
+      "notes": "D-082 reference crop for j3graph/edge-hot/w412-touch-dpr1-s1 from the pinned v1.38 specimen.",
+      "license": "All rights reserved by the repository owner. Reference only."
+    },
+    {
+      "id": "d082-j3graph-default-w412-dpr1-s2",
+      "kind": "screenshot",
+      "title": "J3Graph default w412-dpr1-s2",
+      "path": "references/d082/j3graph_default_w412-dpr1-s2.png",
+      "verificationStatus": "reference-only",
+      "notes": "D-082 reference crop for j3graph/default/w412-dpr1-s2 from the pinned v1.38 specimen.",
+      "license": "All rights reserved by the repository owner. Reference only."
+    },
+    {
+      "id": "d082-j3graph-edge-hot-w412-dpr1-s2",
+      "kind": "screenshot",
+      "title": "J3Graph edge-hot w412-dpr1-s2",
+      "path": "references/d082/j3graph_edge-hot_w412-dpr1-s2.png",
+      "verificationStatus": "reference-only",
+      "notes": "D-082 reference crop for j3graph/edge-hot/w412-dpr1-s2 from the pinned v1.38 specimen.",
+      "license": "All rights reserved by the repository owner. Reference only."
+    },
+    {
+      "id": "d082-j3documentgallery-list-view-w1440-dpr1-s1",
+      "kind": "screenshot",
+      "title": "J3DocumentGallery list-view w1440-dpr1-s1",
+      "path": "references/d082/j3documentgallery_list-view_w1440-dpr1-s1.png",
+      "verificationStatus": "reference-only",
+      "notes": "D-082 reference crop for j3documentgallery/list-view/w1440-dpr1-s1 from the pinned v1.38 specimen.",
+      "license": "All rights reserved by the repository owner. Reference only."
+    },
+    {
+      "id": "d082-j3documentgallery-list-view-w1280-dpr1-s1",
+      "kind": "screenshot",
+      "title": "J3DocumentGallery list-view w1280-dpr1-s1",
+      "path": "references/d082/j3documentgallery_list-view_w1280-dpr1-s1.png",
+      "verificationStatus": "reference-only",
+      "notes": "D-082 reference crop for j3documentgallery/list-view/w1280-dpr1-s1 from the pinned v1.38 specimen.",
+      "license": "All rights reserved by the repository owner. Reference only."
+    },
+    {
+      "id": "d082-j3documentgallery-list-view-w1440-dpr1-s1-3",
+      "kind": "screenshot",
+      "title": "J3DocumentGallery list-view w1440-dpr1-s1.3",
+      "path": "references/d082/j3documentgallery_list-view_w1440-dpr1-s1.3.png",
+      "verificationStatus": "reference-only",
+      "notes": "D-082 reference crop for j3documentgallery/list-view/w1440-dpr1-s1.3 from the pinned v1.38 specimen.",
+      "license": "All rights reserved by the repository owner. Reference only."
+    },
+    {
+      "id": "d082-j3splitbutton-primary-focus-main-w412-dpr1-s2",
+      "kind": "screenshot",
+      "title": "J3SplitButton primary-focus-main w412-dpr1-s2",
+      "path": "references/d082/j3splitbutton_primary-focus-main_w412-dpr1-s2.png",
+      "verificationStatus": "reference-only",
+      "notes": "D-082 reference crop for j3splitbutton/primary-focus-main/w412-dpr1-s2 from the pinned v1.38 specimen.",
+      "license": "All rights reserved by the repository owner. Reference only."
     }
   ]
 }

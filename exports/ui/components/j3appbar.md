@@ -105,5 +105,5 @@ Import from `@j3w1/ui`.
 ## Related
 
 - J3WorkspaceSwitcher
-- J3SidebarNav
+- [J3SidebarNav](https://j3w1.github.io/theme/components/j3sidebarnav/)
 - [J3SkipLink](https://j3w1.github.io/theme/components/j3skiplink/)

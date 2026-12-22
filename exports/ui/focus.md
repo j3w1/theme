@@ -69,6 +69,12 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3RelativeTime | The time (tabindex 0) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3SkipLink | The link, shown while it has focus | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Breadcrumbs | Each level's link, or the parent link or button on a coarse pointer | 1 px solid v5 focus red, 2 px outside its edge |
+| J3SidebarNav | An item of a flat list (items) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3SidebarNav | An item in a group | 1 px solid v5 focus red, 3 px inside its edge |
+| J3SidebarNav | A group's title, the button that opens and closes it | 1 px solid v5 focus red, 3 px inside its edge |
+| J3Prose | A Markdown link | 1 px solid v5 focus red, 2 px outside its edge |
+| J3Prose | A copyable inline code chip | 1 px solid v5 focus red, 2 px outside its edge |
+| J3Prose | A table's or code block's scroll area viewport, when its content scrolls (tabindex 0) | J3ScrollArea's ring |
 | J3Splitter | The divider | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Page | Its scroll area's viewport, when height is set and the content scrolls (tabindex 0) | J3ScrollArea's ring |
 | J3PageHeader | none | no focusable element of its own |
@@ -90,6 +96,8 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3Dialog | The body scroll area viewport, when the content scrolls (tabindex 0) | J3ScrollArea's ring |
 | J3Drawer | The close button (when open) | J3Button's ring |
 | J3Drawer | The body scroll area viewport, when the content scrolls (tabindex 0) | J3ScrollArea's ring |
+| J3Pagination | An enabled pagination button (Previous, page number, Next, or Show more / Load more) | 1 px solid v5 focus red, 1 px inside its edge |
+| J3Toolbar | The toolbar's one tab stop: the focused or active enabled tool button | 1 px solid v5 focus red, 1 px inside its edge |
 | J3Badge | A toggle badge (when pressed is set) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Badge | The remove button (when removable) | J3Button's ring |
 | J3Chip | A toggle chip (when pressed is set) | 1 px solid v5 focus red, 2 px outside its edge |
@@ -156,6 +164,12 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3FilterBar | The search input | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
 | J3FilterBar | The active quick-filter tab stop (when filters are provided) | 1 px solid v5 focus red, 3 px inside its edge |
 | J3FilterBar | The Clear button | J3Button's ring |
+| J3Graph | The Zoom out toolbar button (when controls is true) | J3Button's ring |
+| J3Graph | The Zoom in toolbar button (when controls is true) | J3Button's ring |
+| J3Graph | The Fit to view toolbar button (when controls is true) | J3Button's ring |
+| J3Graph | Each routed edge group (tabindex 0; also highlights its label pill stroke) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3Graph | The active node chip inside the graph plane (roving tabindex 0) | 1 px solid v5 focus red, 1 px inside its edge |
+| J3NodeChip | The standalone node chip button | 1 px solid v5 focus red, 2 px outside its edge |
 | J3FxRate | none | no focusable element of its own |
 | J3FxConverter | The send amount input | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
 | J3FxConverter | The source currency selector trigger | 1 px solid v5 focus red, 2 px outside its edge |
@@ -163,6 +177,7 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3FxConverter | The target currency selector trigger | 1 px solid v5 focus red, 2 px outside its edge |
 | J3FxConverter | The primary convert or refresh button | 1 px solid v5 focus red, 1 px outside its edge |
 | J3TimeRange | The group's one tab stop: the chosen period, else the first enabled period | 1 px solid v5 focus red, 1 px inside its edge |
+| J3AssetRow | The interactive asset row button | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Ledger | Its scroll area's viewport, when height is set and the list scrolls (tabindex 0) | J3ScrollArea's ring |
 | J3Ledger | Each movement row select button | 1 px solid v5 focus red, 2 px inside its edge |
 | J3Ledger | A movement's evidence link (when evidence is set) | 1 px solid v5 focus red, 2 px outside its edge |
