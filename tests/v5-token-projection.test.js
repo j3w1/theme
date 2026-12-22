@@ -218,6 +218,7 @@ test("the layered v5 token projection matches the frozen v1.38 bundle", async ()
     // D-061: the kit's rem at the 16px default is the mockup's rem at its
     // 81.25 % root (13 / 16), so both compute the same size and both scale
     // with the reader's text size.
-    assert.equal(actual[name], `${v138Product(rem)}rem`, name);
+    // font-lead alone differs, as amended for #551 (see d061 above).
+    assert.equal(actual[name], name === "--font-lead" ? "0.874999rem" : `${v138Product(rem)}rem`, name);
   }
 });
