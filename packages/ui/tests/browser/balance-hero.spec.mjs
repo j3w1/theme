@@ -228,6 +228,60 @@ test("J3QuickActions renders circular icons, emits select via click and keyboard
   await expect(sticky).toHaveCSS("border-top-color", V138.line);
 });
 
+test("J3BalanceHero shrinks the unbroken headline amount to its card at 200 % text and leaves it alone up to 130 %", verification({
+  component: "j3balancehero",
+  category: "appearance",
+  states: ["live", "masked"],
+  variants: ["372px card", "320px card", "text 80 % to 130 %", "text 200 %"],
+  note: "Chromium layout check of Analyst A200: the headline amount fits its card without sideways scroll until it reaches the card-size floor, stays on one line, keeps the same size when masked, and keeps the full hero size for ordinary amounts at 80 % to 130 % text.",
+}), async ({ page }) => {
+  await page.goto("/tests/browser/harness.html");
+  await page.evaluate(() => import("/tests/browser/balance-hero-fit.ts").then(() => undefined));
+  await expect(page.locator("#fit-320-long-masked")).toBeVisible();
+  const read = scale => page.evaluate(async scale => {
+    document.documentElement.style.fontSize = `${16 * scale}px`;
+    await document.fonts.ready;
+    return Object.fromEntries([...document.querySelectorAll("#balance-hero-fit .j3-balance-hero")].map(hero => {
+      const val = hero.querySelector(".j3-money-val");
+      const int = hero.querySelector(".j3-money-int");
+      const range = document.createRange();
+      range.selectNodeContents(int);
+      return [hero.id, {
+        size: parseFloat(getComputedStyle(hero.querySelector(".j3-balance-hero-main .j3-money--hero")).fontSize),
+        overflow: val.scrollWidth - val.clientWidth,
+        lines: new Set([...range.getClientRects()].map(rect => Math.round(rect.top))).size,
+      }];
+    }));
+  }, scale);
+
+  for (const scale of [0.8, 1, 1.15, 1.3]) {
+    const heroes = await read(scale);
+    for (const width of [372, 320]) for (const name of ["card", "negative", "short"]) {
+      expect(heroes[`fit-${width}-${name}`].size, `${width} ${name} at ${scale}`).toBeCloseTo(32 * scale, 2);
+    }
+  }
+
+  const heroes = await read(2);
+  for (const width of [372, 320]) {
+    for (const name of ["card", "negative", "short", "long"]) {
+      const shown = heroes[`fit-${width}-${name}`];
+      expect(shown.lines, `${width} ${name} lines`).toBe(1);
+      expect(shown.size, `${width} ${name} floor`).toBeGreaterThanOrEqual(39.99);
+      if (name !== "long") expect(shown.overflow, `${width} ${name} overflow`).toBeLessThanOrEqual(0);
+      expect(heroes[`fit-${width}-${name}-masked`].size, `${width} ${name} masked`).toBe(shown.size);
+    }
+    expect(heroes[`fit-${width}-short`].size).toBeCloseTo(64, 2);
+    expect(heroes[`fit-${width}-card`].size).toBeLessThan(64);
+    // Twelve digits reach the floor at 200 % text and scroll sideways there; at 100 % they fit above it.
+    expect(heroes[`fit-${width}-long`].size).toBeCloseTo(40, 2);
+  }
+  const normal = await read(1);
+  for (const width of [372, 320]) {
+    expect(normal[`fit-${width}-long`].overflow).toBeLessThanOrEqual(0);
+    expect(normal[`fit-${width}-long`].size).toBeGreaterThan(20);
+  }
+});
+
 test("C3-14 components have zero horizontal overflow at 1440 px and 412 px and pass axe-core with zero violations", verification({
   component: "j3balancehero",
   category: "axe",

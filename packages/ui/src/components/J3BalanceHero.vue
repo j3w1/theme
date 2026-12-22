@@ -7,7 +7,7 @@ import {
   type J3BalanceHeroProps,
   type J3BalanceHeroSlots,
 } from "../metadata/balance-hero";
-import { J3_PRIVACY_KEY, usePrivacyMode } from "../primitives/money";
+import { formatMoneyParts, J3_PRIVACY_KEY, movement, usePrivacyMode } from "../primitives/money";
 import J3Button from "./J3Button.vue";
 import J3ErrorState from "./J3ErrorState.vue";
 import J3Money from "./J3Money.vue";
@@ -30,6 +30,20 @@ const hasApprox = computed(
 const freshnessText = computed(() => {
   if (!props.asOf) return "";
   return props.stale ? `⚠ Stale · as of ${props.asOf}` : `As of ${props.asOf}`;
+});
+
+// Analyst A200: the CSS shrinks the headline amount to fit from its character count, with no script measuring. Hack's
+// advance is 0.60205em, the hero tracking is -0.02em of the full size, and decimals are drawn at 0.72em. A masked amount
+// keeps its digit count, so it keeps its size.
+const amountFit = computed(() => {
+  const amount = props.amount ?? 0;
+  const { sign, symbol, integer, fraction } = formatMoneyParts(amount, props.currency, undefined, movement(amount, "balance"));
+  const full = [...(sign + symbol + integer)].length;
+  const chars = full + fraction.length;
+  return {
+    "--_j3-amount-chars": String(chars),
+    "--_j3-amount-em": (0.60205 * (full + 0.72 * fraction.length) - 0.02 * chars).toFixed(4),
+  };
 });
 
 function onTogglePrivacy(): void {
@@ -103,7 +117,7 @@ function onTogglePrivacy(): void {
         />
       </template>
     </J3PageHeader>
-    <div class="j3-balance-hero-main">
+    <div class="j3-balance-hero-main" :style="amountFit">
       <J3Money
         :amount="amount"
         :currency="currency"
