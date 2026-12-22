@@ -31,6 +31,12 @@
     font-synthesis: none;
   }
 
+  /* v1.38's Chinese text (html:2384-2385, A220): line height 1.6, and small text no smaller than 13 px, its 1rem on
+     the 13 px root. In the base layer, so a component's own values win. */
+  :where(.j3-provider):lang(zh),
+  :where(.j3-provider) :lang(zh) { line-height: 1.6; }
+  :where(.j3-provider) :lang(zh):is(small, .j3-caption) { font-size: max(calc(1rem * 0.8125), 1em); }
+
   :where(.j3-provider),
   :where(.j3-provider) *,
   :where(.j3-provider) *::before,
