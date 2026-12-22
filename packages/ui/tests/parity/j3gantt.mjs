@@ -20,7 +20,7 @@ const pixelPins = [
   {
     id: "a170-error-pixels",
     ruling: OPERATIONS_ERROR_RULING,
-    cause: `${OPERATIONS_ERROR_CAUSE} Same count and SHAs in hosted runs 50965793931, 50965798403.`,
+    cause: `${OPERATIONS_ERROR_CAUSE} Same count and SHAs in hosted runs 50965793931, 50965798403, 50973064559.`,
     removalTrigger: "permanent",
     state: "error",
     pixels: {
@@ -129,7 +129,7 @@ const pixelPins = [
   {
     id: "a188-sticky-label-s1-3",
     ruling: "Analyst A188",
-    cause: "A188: in the v1.38 capture the sticky label layer paints about 1 px off after the tool's whole-pixel nudge; with sticky off, v1.38 matches the kit's shipped image exactly (run 50966499792). Largest channel difference 233. Same count and SHAs in hosted runs 50965793931, 50965798403.",
+    cause: "A188: in the v1.38 capture the sticky label layer paints about 1 px off after the tool's whole-pixel nudge; with sticky off, v1.38 matches the kit's shipped image exactly (run 50966499792). Largest channel difference 233. Same count and SHAs in hosted runs 50965793931, 50965798403, 50973064559.",
     removalTrigger: "permanent",
     state: "populated",
     pixels: {
@@ -140,7 +140,7 @@ const pixelPins = [
   {
     id: "a188-loading-raster-s0-8",
     ruling: "Analyst A188",
-    cause: "A188: raster only, the edges of the J3Skeleton bars; values and boxes equal apart from the A53 line height, which draws nothing here. Named exception to A26.2 limit 3. Largest channel difference 6. Same count and SHAs in hosted runs 50965793931, 50965798403.",
+    cause: "A188: raster only, the edges of the J3Skeleton bars; values and boxes equal apart from the A53 line height, which draws nothing here. Named exception to A26.2 limit 3. Largest channel difference 6. Same count and SHAs in hosted runs 50965793931, 50965798403, 50973064559.",
     removalTrigger: "permanent",
     state: "loading",
     pixels: {
@@ -150,7 +150,7 @@ const pixelPins = [
   {
     id: "a188-loading-raster-s2",
     ruling: "Analyst A188",
-    cause: "A188: raster only, the edges of the J3Skeleton bars; values and boxes equal apart from the A53 line height, which draws nothing here. Named exception to A26.2 limit 3. Largest channel difference 4. Same count and SHAs in hosted runs 50965793931, 50965798403.",
+    cause: "A188: raster only, the edges of the J3Skeleton bars; values and boxes equal apart from the A53 line height, which draws nothing here. Named exception to A26.2 limit 3. Largest channel difference 4. Same count and SHAs in hosted runs 50965793931, 50965798403, 50973064559.",
     removalTrigger: "permanent",
     state: "loading",
     pixels: {
@@ -160,7 +160,7 @@ const pixelPins = [
   {
     id: "a188-empty-raster-s1",
     ruling: "Analyst A188",
-    cause: "A188: raster only, the top edge and folded corner of the empty-state document icon; values and boxes equal. Named exception to A26.2 limit 3. Largest channel difference 67. Same count and SHAs in hosted runs 50965793931, 50965798403.",
+    cause: "A188: raster only, the top edge and folded corner of the empty-state document icon; values and boxes equal. Named exception to A26.2 limit 3. Largest channel difference 67. Same count and SHAs in hosted runs 50965793931, 50965798403, 50973064559.",
     removalTrigger: "permanent",
     state: "empty",
     pixels: {
