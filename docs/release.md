@@ -51,9 +51,11 @@ the tag-only `release` workflow repeats the allowances check before publication:
   allowances referencing an open trigger issue.
 - **Enforced in CI (`release-gate` on every `v*` tag, A173):** the site's
   stylesheet, script and total size budgets are gates again. They are
-  report-only until the release candidate: set each limit to the measured size
-  plus 10%, rounded up to the next KiB, in `SPEED_BUDGETS` (`site/lib/seo.mjs`)
-  and `lighthouserc.json`, change `warn` back to `error`, and empty
+  report-only until the release candidate. Set each limit to the measured size
+  plus 10%, rounded up to the next KiB: the `gzipBytes` limits in
+  `SPEED_BUDGETS` (`site/lib/seo.mjs`) from `site-speed.mjs --budgets`, and the
+  transfer limits there and in `lighthouserc.json` from `--measure`. Raw sizes
+  have no limit; never set a transfer limit from one (A176). Then change `warn` back to `error`, and empty
   `reportOnlySizes`. In `tests/site-seo.test.js`, restore the upper bounds on
   `cssGzipBytes`, `jsGzipBytes` and `totalGzipBytes`
   (`<= parsed.budgets.gzipBytes.css`, `.js` and `.total`). `node scripts/site-speed.mjs --budgets` prints each size

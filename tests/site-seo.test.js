@@ -2,10 +2,12 @@ import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
+import http from "node:http";
 import net from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
+import zlib from "node:zlib";
 import { parse } from "parse5";
 import { PNG } from "pngjs";
 import { readJson, readText, repoRoot } from "../scripts/lib/fs.mjs";
@@ -852,6 +854,49 @@ test("only stylesheet, script and total sizes are report-only, in both budget fi
   assert.equal(reportSizes(rows, [["css", 12, (r) => r.css]])[0].change, null, "no recorded run has no change");
 });
 
+test("serveTree sends gzip only when asked, with the same decoded bytes, and stays plain without the option (A176)", async (t) => {
+  const { gzipTextFiles, serveTree } = await import("../scripts/tooling/static-server.mjs");
+  const root = await fs.mkdtemp(path.join(tmpdir(), "serve-gzip-"));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const files = {
+    "index.html": ["text/html; charset=utf-8", Buffer.from("<p>gzip</p>".repeat(500))],
+    "a.css": ["text/css; charset=utf-8", Buffer.from("a{color:red}".repeat(500))],
+    "a.js": ["text/javascript; charset=utf-8", Buffer.from("let a;".repeat(500))],
+    "a.png": ["image/png", Buffer.from([1, 2, 3, 4])],
+  };
+  for (const [name, [, bytes]] of Object.entries(files)) await fs.writeFile(path.join(root, name), bytes);
+
+  const start = async (options) => {
+    const server = serveTree({ root, base: "/theme/", ...options });
+    await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+    t.after(() => server.close());
+    return (name, accept) => new Promise((resolve, reject) => {
+      http.get({
+        host: "127.0.0.1",
+        port: server.address().port,
+        path: `/theme/${name}`,
+        agent: false,
+        headers: accept ? { "accept-encoding": accept } : {},
+      }, async (res) => resolve({ headers: res.headers, body: Buffer.concat(await res.toArray()) })).once("error", reject);
+    });
+  };
+
+  const packed = await start({ gzipped: await gzipTextFiles(root) });
+  const plain = await start({});
+  for (const [name, [type, bytes]] of Object.entries(files)) {
+    const text = name !== "a.png";
+    const asked = await packed(name, "br, gzip");
+    assert.equal(asked.headers["content-type"], type);
+    assert.equal(asked.headers["content-encoding"], text ? "gzip" : undefined, name);
+    if (text) assert.ok(asked.body.length < bytes.length, `${name} must be smaller on the wire`);
+    assert.deepEqual(text ? zlib.gunzipSync(asked.body) : asked.body, bytes, name);
+    for (const res of [await packed(name), await packed(name, "gzip;q=0"), await plain(name, "gzip")]) {
+      assert.equal(res.headers["content-encoding"], undefined, name);
+      assert.deepEqual(res.body, bytes, name);
+    }
+  }
+});
+
 async function allocateFreePort() {
   return new Promise((resolve, reject) => {
     const srv = net.createServer();
@@ -974,7 +1019,7 @@ test("scripts/site-speed.mjs --budgets --json verifies built dist budgets determ
 
   const parsed = JSON.parse(first.stdout);
   for (const size of parsed.sizes) {
-    t.diagnostic(`${size.metric}: ${size.bytes}B, change ${size.change ?? "unknown"}B, limit ${size.budget}B`);
+    t.diagnostic(`${size.metric}: ${size.bytes}B, change ${size.change ?? "unknown"}B, limit ${size.budget ?? "none"}`);
   }
   assert.equal(parsed.ok, true, `budget violations: ${JSON.stringify(parsed.violations)}`);
   assert.deepEqual(parsed.sampledRoutes, EXPECTED_SAMPLED_ROUTES);

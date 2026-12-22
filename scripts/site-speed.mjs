@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import zlib from "node:zlib";
 import { parse } from "parse5";
 import { attribute, walkMarkup } from "./lib/markup.mjs";
-import { listen, send, serveTree } from "./tooling/static-server.mjs";
+import { gzipTextFiles, listen, send, serveTree } from "./tooling/static-server.mjs";
 import { buildRouteTable, SITE_BASE } from "../site/lib/routes.mjs";
 import { SAMPLED_SPEED_ROUTES, socialImageSlug, SPEED_BUDGETS } from "../site/lib/seo.mjs";
 
@@ -13,7 +13,7 @@ const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 const sizeRecordPath = path.join(rootDir, "site/speed-sizes.json");
 const isReportOnly = (kind) => SPEED_BUDGETS.reportOnlySizes.includes(kind);
 
-/** Largest value per report-only size, with its change from the recorded run (A173). */
+/** Largest value per reported size, with its change from the recorded run (A173). */
 export function reportSizes(rows, sizes, recorded = {}) {
   return sizes.map(([metric, budget, read]) => {
     const values = rows.map((row) => read(row)).filter((value) => typeof value === "number");
@@ -23,7 +23,7 @@ export function reportSizes(rows, sizes, recorded = {}) {
       metric,
       bytes,
       budget,
-      overBudget: bytes !== null && bytes > budget,
+      overBudget: bytes !== null && budget !== null && bytes > budget,
       previous,
       change: bytes === null || previous === null ? null : bytes - previous,
     };
@@ -208,10 +208,6 @@ export async function evaluateBudgets({ distDir = path.join(rootDir, "dist") } =
       ["jsGzipBytes", jsGzipBytes, SPEED_BUDGETS.gzipBytes.js, "script"],
       ["totalGzipBytes", totalGzipBytes, SPEED_BUDGETS.gzipBytes.total, "total"],
       ["socialImageBytes", socialImageBytes, SPEED_BUDGETS.gzipBytes.socialImage],
-      ["htmlRawBytes", htmlRawBytes, SPEED_BUDGETS.lighthouse.transferBytes.document],
-      ["cssRawBytes", cssRawBytes, SPEED_BUDGETS.lighthouse.transferBytes.stylesheet, "stylesheet"],
-      ["jsRawBytes", jsRawBytes, SPEED_BUDGETS.lighthouse.transferBytes.script, "script"],
-      ["totalRawBytes", totalRawBytes, SPEED_BUDGETS.lighthouse.transferBytes.total, "total"],
     ];
     for (const [metric, actual, maxAllowed, kind] of checks) {
       if (actual > maxAllowed && !isReportOnly(kind)) {
@@ -234,14 +230,16 @@ export async function evaluateBudgets({ distDir = path.join(rootDir, "dist") } =
     });
   }
 
-  const { gzipBytes, lighthouse } = SPEED_BUDGETS;
+  // Raw sizes have no limit: the transfer limits apply to what a server sends, which is gzip (A176).
+  const { gzipBytes } = SPEED_BUDGETS;
   const sizes = reportSizes(measuredRoutes, [
     ["cssGzipBytes", gzipBytes.css, (r) => r.cssGzipBytes],
     ["jsGzipBytes", gzipBytes.js, (r) => r.jsGzipBytes],
     ["totalGzipBytes", gzipBytes.total, (r) => r.totalGzipBytes],
-    ["cssRawBytes", lighthouse.transferBytes.stylesheet, (r) => r.cssRawBytes],
-    ["jsRawBytes", lighthouse.transferBytes.script, (r) => r.jsRawBytes],
-    ["totalRawBytes", lighthouse.transferBytes.total, (r) => r.totalRawBytes],
+    ["htmlRawBytes", null, (r) => r.htmlRawBytes],
+    ["cssRawBytes", null, (r) => r.cssRawBytes],
+    ["jsRawBytes", null, (r) => r.jsRawBytes],
+    ["totalRawBytes", null, (r) => r.totalRawBytes],
   ], (await readSizeRecord()).budgets);
 
   return {
@@ -306,7 +304,7 @@ export async function measureInteractionLatency({
       send(res, 404, null, "404");
     }
   };
-  const server = serveTree({ root: distDir, base: SITE_BASE, notFound });
+  const server = serveTree({ root: distDir, base: SITE_BASE, notFound, gzipped: await gzipTextFiles(distDir) });
   await listen(server, 0, "127.0.0.1", "site-speed");
   const address = server.address();
   const port = typeof address === "object" && address ? address.port : 0;
@@ -697,10 +695,10 @@ function formatTextReport(report) {
       );
     }
   }
-  lines.push("", "Sizes, report-only until the 5.0 release candidate (largest sampled page):");
+  lines.push("", "Reported sizes, not gated (largest sampled page; A173, A176):");
   for (const s of report.sizes) {
     const change = s.change === null ? "no recorded run" : `${s.change >= 0 ? "+" : ""}${s.change}B from the recorded run`;
-    lines.push(`- ${s.metric} ${s.bytes}B (${change}); limit ${s.budget}B${s.overBudget ? ", over" : ""}`);
+    lines.push(`- ${s.metric} ${s.bytes}B (${change}); ${s.budget === null ? "no limit" : `limit ${s.budget}B${s.overBudget ? ", over" : ""}`}`);
   }
   if (report.violations.length > 0) {
     lines.push("", "Violations:", ...report.violations.map((v) => `- ${v}`));
