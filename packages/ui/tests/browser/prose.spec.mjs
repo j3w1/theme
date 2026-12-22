@@ -799,7 +799,7 @@ test("J3Prose rich links keep their native names and inline code yields to an in
   await expect(slot.locator('a[href="#image"]')).toHaveAccessibleName("Installation guide");
   await expect(slot.locator('a[href="#code"]')).toHaveAccessibleName("install");
   const guide = slot.locator('a[href="#guide"]');
-  await expect(guide).toHaveAccessibleName("Read me (opens in new tab)");
+  await expect(guide).toHaveAccessibleName("Read me");
   const chip = slot.locator("#code-parent code");
   await expect(chip).toHaveAttribute("tabindex", "0");
   await slot.evaluate(el => {
@@ -808,7 +808,7 @@ test("J3Prose rich links keep their native names and inline code yields to an in
     parent.setAttribute("role", "button");
     parent.tabIndex = 0;
   });
-  await expect(guide).toHaveAccessibleName("Guide (opens in new tab)");
+  await expect(guide).toHaveAccessibleName("Guide");
   await expect(chip).not.toHaveAttribute("tabindex");
   await expect(chip).not.toHaveAttribute("role");
 });
@@ -841,15 +841,16 @@ test("J3Prose adds the new-tab cue to plain text links only and keeps every othe
       link("svg-desc", "", "<svg><desc>Created with Sketch.</desc><path/></svg>"), link("article", "", "<article>Card</article>"),
       link("heading", "", "<h3>Heading</h3>"),
       link("plain", "", "Plain"),
-      // Labels the browser does not read (review a5).
+      // Labels the browser does not read (reviews a5 and a6).
       '<details><summary>Part</summary><p id="folded">Guide</p></details><div inert><p id="held">Guide</p></div><p id="part"><span hidden>Guide</span></p>',
       link("folded", 'aria-labelledby="folded"', "Docs"), link("held", 'aria-labelledby="held"', "Docs"), link("part", 'aria-labelledby="part"', "Docs"),
+      '<div hidden="until-found"><p id="found">Guide</p></div>', link("found", 'aria-labelledby="found"', "Docs"),
       link("spaced", 'id="my link"', "<b>Guide</b>"), link("twin", 'id="twin"', "<b>Guide</b>"),
     ].join(""));
   });
   const cue = "(opens in new tab)";
   const names = {
-    plain: `Plain ${cue}`, void: `Fallback ${cue}`, hidden: `Hidden label ${cue}`, folded: `Docs ${cue}`, held: `Docs ${cue}`, part: `Docs ${cue}`,
+    plain: `Plain ${cue}`, void: "Fallback", hidden: "Hidden label", folded: "Docs", held: "Docs", part: "Docs", found: "Docs",
     title: "Titled", decorative: "", mixed: "Read the guide", alt: "Diagram", cued: `Guide ${cue}`,
     none: "Docs", svg: "Docs", "empty-alt": "", invisible: "", "by-cued": "x",
     chart: "Sales by month", inner: "Sales by month", logo: "GitHub Logo", figure: "", "icon-title": "", "svg-desc": "", article: "", heading: "Heading", spaced: "Guide", twin: "Guide",
@@ -876,9 +877,9 @@ test("J3Prose adds the new-tab cue to plain text links only and keeps every othe
   }
   await page.evaluate(() => document.body.prepend(Object.assign(document.createElement("div"), { id: "twin", textContent: "Somewhere else" })));
   await expect.poll(() => nameOf("twin")).toBe("Guide");
-  // The label is read once its part opens, and the text again when it closes.
+  // The browser reads the label once its part opens, and the text again when it closes.
   for (const [open, name] of [[true, "Guide"], [false, "Docs"]]) {
     await slot.locator("details").last().evaluate((el, value) => { el.open = value; }, open);
-    await expect.poll(() => nameOf("folded")).toBe(`${name} ${cue}`);
+    await expect.poll(() => nameOf("folded")).toBe(name);
   }
 });

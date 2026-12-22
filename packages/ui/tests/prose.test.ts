@@ -899,9 +899,8 @@ it("keeps new-tab names current and restores the author's labels", async () => {
     text.value = "New guide";
     await vi.waitFor(() => expect(plain.attributes("aria-label")).toBe("New guide (opens in new tab)"));
     expect(named.attributes("aria-label")).toBe("Guide (opens in new tab)");
-    const [source, suffix] = (referenced.attributes("aria-labelledby") ?? "").split(" ");
-    expect(source).toBe("guide-name");
-    expect(document.getElementById(suffix)?.textContent).toBe("(opens in new tab)");
+    expect(referenced.attributes("aria-labelledby")).toBe("guide-name");
+    expect(referenced.html()).not.toContain("(opens in new tab)");
     target.value = undefined;
     await vi.waitFor(() => expect(plain.attributes("aria-label")).toBeUndefined());
     expect(named.attributes("aria-label")).toBe("Guide");
@@ -1078,7 +1077,7 @@ it("does not adopt code originally managed by a nested inline owner", async () =
   } finally { view.unmount(); }
 });
 
-it("preserves native rich link names and drops dangling new-tab references (a19.1)", async () => {
+it("preserves native rich link names and leaves a dangling reference as written (a19.1)", async () => {
   const show = ref(true);
   const attrs = { href: "/guide", target: "_blank" };
   const view = mount(() => h(J3Prose, null, () => [
@@ -1092,19 +1091,16 @@ it("preserves native rich link names and drops dangling new-tab references (a19.
     const links = view.findAll("a");
     for (const link of links.slice(0, 3)) {
       expect(link.attributes("aria-label")).toBeUndefined();
-      expect(link.find(".j3-prose-tab-hint").exists()).toBe(false);
+      expect(link.find("[hidden]").exists()).toBe(false);
     }
     expect(view.get("code").attributes("tabindex")).toBeUndefined();
     show.value = false;
-    await vi.waitFor(() => expect(links[3].attributes("aria-labelledby")).toBe("guide-title"));
-    expect(links[3].attributes("aria-label")).toBe("Fallback (opens in new tab)");
-    show.value = true;
-    await vi.waitFor(() => expect(links[3].attributes("aria-labelledby")).toMatch(/^guide-title j3-prose-tab-/));
-    expect(links[3].attributes("aria-label")).toBeUndefined();
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(links[3].element.outerHTML).toBe('<a href="/guide" target="_blank" aria-labelledby="guide-title">Fallback</a>');
   } finally { view.unmount(); }
 });
 
-it("leaves a label outside the prose alone and keeps the text with the cue behind it", async () => {
+it("leaves a link named by a label outside the prose as written", async () => {
   const label = document.createElement("span");
   label.id = "outside-name";
   label.textContent = "External title";
@@ -1115,9 +1111,7 @@ it("leaves a label outside the prose alone and keeps the text with the cue behin
   try {
     const link = view.get("a");
     await new Promise(resolve => setTimeout(resolve, 0));
-    expect(link.attributes("aria-labelledby")).toBe("outside-name");
-    expect(link.find(".j3-prose-tab-hint").exists()).toBe(false);
-    expect(link.attributes("aria-label")).toBe("Guide (opens in new tab)");
+    expect(link.element.outerHTML).toBe('<a href="/guide" target="_blank" aria-labelledby="outside-name">Guide</a>');
   } finally { view.unmount(); label.remove(); }
 });
 
@@ -1142,7 +1136,7 @@ describe("rich slotted links (#548)", () => {
     ]);
     const [decorative, image, titled, empty] = all();
     for (const link of [decorative, image, empty]) {
-      expect(link.find(".j3-prose-tab-hint").exists()).toBe(false);
+      expect(link.find("[hidden]").exists()).toBe(false);
       expect(link.attributes("aria-label")).toBeUndefined();
     }
     expect(empty.attributes("aria-labelledby")).toBe("blank-name");
@@ -1158,7 +1152,7 @@ describe("rich slotted links (#548)", () => {
       h("span", { id: "cued" }, `Guide ${cue}`), h("a", { ...blank, "aria-labelledby": "cued" }, "x"),
     ]);
     for (const link of all()) {
-      expect(link.find(".j3-prose-tab-hint").exists()).toBe(false);
+      expect(link.find("[hidden]").exists()).toBe(false);
       expect(link.attributes("aria-label")).toBeUndefined();
     }
     expect(all()[2].attributes("aria-labelledby")).toBe("cued");
@@ -1246,13 +1240,13 @@ describe("review a1 of #548", () => {
     const all = view.findAll("a");
     await settle();
     expect(all.map(a => a.attributes("aria-label"))).toEqual([undefined, undefined, undefined, undefined]);
-    expect(view.find(".j3-prose-tab-hint").exists()).toBe(false);
+    expect(view.find("[hidden]").exists()).toBe(false);
     // Elements beside a title: the browser's own name stays, without the cue, shown or not.
     for (const next of ["inline", "none"]) {
       display.value = next;
       await settle();
       expect(all[0].attributes("aria-label")).toBeUndefined();
-      expect(all[0].find(".j3-prose-tab-hint").exists()).toBe(false);
+      expect(all[0].find("[hidden]").exists()).toBe(false);
     }
     view.unmount();
   });
@@ -1266,9 +1260,11 @@ describe("review a1 of #548", () => {
       h("a", { ...blank, id: "m", "aria-labelledby": "plain m" }, "More"),
     ]);
     await settle();
-    expect(view.get("h3 .j3-prose-tab-hint").text()).toBe(cue);
-    expect(view.get("#first").attributes("aria-labelledby")).toBe("t");
-    expect(view.get("#m").attributes("aria-labelledby")).toBe("plain m");
+    expect(view.get("#plain a").attributes("aria-label")).toBe(`Plain ${cue}`);
+    for (const [id, refs] of [["first", "t"], ["m", "plain m"]]) {
+      expect(view.get(`#${id}`).attributes("aria-labelledby")).toBe(refs);
+      expect(view.get(`#${id}`).attributes("aria-label")).toBeUndefined();
+    }
     view.unmount();
   });
 
@@ -1308,12 +1304,12 @@ describe("review a1 of #548", () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     const original = navigator.clipboard;
     Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
-    const view = show(() => [h("i", { id: "pkg-name" }, "Package"), h("code", ["npm i ", h("a", { ...blank, "aria-labelledby": "pkg-name" }, "pkg")])]);
+    const view = show(() => [h("i", { id: "pkg-name" }, "Package"), h("code", ["npm i ", h("a", { ...blank, "aria-labelledby": "pkg-name" }, "pkg"), " ", h("a", blank, "plain")])]);
     try {
       await settle();
-      expect(view.find(".j3-prose-tab-hint").exists()).toBe(true);
+      expect(view.findAll("a")[1].attributes("aria-label")).toBe(`plain ${cue}`);
       await view.get("code").trigger("click");
-      expect(writeText).toHaveBeenCalledWith("npm i pkg");
+      expect(writeText).toHaveBeenCalledWith("npm i pkg plain");
     } finally {
       view.unmount();
       Object.defineProperty(navigator, "clipboard", { configurable: true, value: original });
@@ -1349,7 +1345,7 @@ describe("review a2 of #548", () => {
     const view = mount(() => h(J3Prose, null, () => h("a", { ...blank, "aria-label": "Label" }, [h("b", "Guide")])), { attachTo: document.body });
     await settle();
     expect(view.get("a").attributes("aria-label")).toBe("Label (opens in new tab)");
-    expect(view.find(".j3-prose-tab-hint").exists()).toBe(false);
+    expect(view.find("[hidden]").exists()).toBe(false);
     view.unmount();
   });
 
@@ -1384,46 +1380,29 @@ describe("the new-tab cue is for links of plain text only (A187)", () => {
     view.unmount();
   });
 
-  it("leaves a label alone unless it is an ordinary element holding only text (a5)", () => {
-    const labels = [
-      '<p id="l"><span hidden>Guide</span></p>', '<p id="l"><b>Guide</b></p>', '<progress id="l">Guide</progress>', '<style id="l">Guide</style>',
-      '<select id="l"><option>Guide</option></select>', '<span id="l" role="img">Guide</span>', '<span id="l" aria-label=" ">Guide</span>', '<p id="l"> </p>',
-    ];
-    for (const label of labels) {
-      const view = mount(() => h(J3Prose, null, () => h("div", { innerHTML: `${label}<a href="#x" target="_blank" aria-labelledby="l">Docs</a>` })), { attachTo: document.body });
-      const link = view.get("a");
-      expect(link.attributes("aria-labelledby"), label).toBe("l");
-      expect(link.attributes("aria-label"), label).toBe(`Docs ${cue}`);
-      expect(link.find(".j3-prose-tab-hint").exists(), label).toBe(false);
+  it("leaves every link with aria-labelledby as written, also beside an aria-label (A201)", () => {
+    const links = [
+      '<p id="l">Guide</p>', '<div hidden="until-found"><p id="l">Guide</p></div>', '<details><summary>More</summary><p id="l">Guide</p></details>',
+      '<div inert><p id="l">Guide</p></div>', '<p id="l"> </p>', "",
+    ].flatMap(label => ["", ' aria-label="Named"'].map(name => [label, `<a href="#x" target="_blank" aria-labelledby="l"${name}>Docs</a>`]));
+    for (const [label, link] of links) {
+      const view = mount(() => h(J3Prose, null, () => h("div", { innerHTML: label + link })), { attachTo: document.body });
+      expect(view.get("a").element.outerHTML, label).toBe(link);
       view.unmount();
     }
   });
 
-  it("uses a text label inside the prose only while the browser can read it (a5)", async () => {
+  it.each([undefined, "Named"])("takes the cue back when aria-labelledby is added, and adds it when it is removed (aria-label %s)", async label => {
+    const by = ref<string | undefined>();
     const view = mount(() => h(J3Prose, null, () => [
-      h("details", [h("summary", "More"), h("p", { id: "folded" }, "Guide")]), h("div", { id: "off" }, [h("p", { id: "held" }, "Guide")]),
-      ...["folded", "held"].map(id => h("a", { href: "#x", target: "_blank", "aria-labelledby": id }, "Docs")),
+      h("p", { id: "by" }, "Guide"), h("a", { href: "#x", target: "_blank", "aria-label": label, "aria-labelledby": by.value }, "Docs"),
     ]), { attachTo: document.body });
-    const [folded, held] = view.findAll("a");
-    const details = view.get("details").element as HTMLDetailsElement;
-    const off = view.get("#off").element;
-    // Unread: the reference stays as written, and the text with the cue is the fallback.
-    const unread = (link: typeof folded, id: string) => {
-      expect(link.attributes("aria-labelledby")).toBe(id);
-      expect(link.attributes("aria-label")).toBe(`Docs ${cue}`);
-      expect(link.find(".j3-prose-tab-hint").exists()).toBe(false);
-    };
-    for (const readable of [false, true, false]) {
-      details.toggleAttribute("open", readable);
-      off.toggleAttribute("inert", !readable);
+    const link = view.get("a");
+    for (const value of [undefined, "by", undefined]) {
+      by.value = value;
       await new Promise(resolve => setTimeout(resolve, 0));
-      for (const [link, id] of [[folded, "folded"], [held, "held"]] as const) {
-        if (!readable) unread(link, id);
-        else {
-          expect(link.attributes("aria-labelledby")).toMatch(new RegExp(`^${id} j3-prose-tab-`));
-          expect(link.attributes("aria-label")).toBeUndefined();
-        }
-      }
+      expect(link.attributes("aria-label")).toBe(value ? label : `${label ?? "Docs"} ${cue}`);
+      expect(link.attributes("aria-labelledby")).toBe(value);
     }
     view.unmount();
   });

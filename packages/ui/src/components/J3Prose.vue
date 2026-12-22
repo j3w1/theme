@@ -61,11 +61,8 @@ function owns(el: Element): boolean {
 }
 
 const suffix = "(opens in new tab)";
-const HINT = "j3-prose-tab-hint";
 const names = new WeakMap<HTMLElement, { original: string | null; generated: string }>();
-const hints = new WeakMap<HTMLElement, HTMLElement>();
 const describedLinks = new Set<HTMLElement>();
-let hintSerial = 0;
 
 const idsOf = (el: Element) => (el.getAttribute("aria-labelledby") ?? "").split(/\s+/).filter(Boolean);
 
@@ -75,8 +72,6 @@ function byId(from: Element, id: string): Element | null {
 }
 
 interface Naming {
-  /** The link's own cue, which is not part of the author's name. */
-  skip?: Element;
   /** Inside a referenced label, which does not follow references of its own. */
   referenced?: boolean;
   /** Inside content its own markup makes invisible, which a part of it can undo. */
@@ -87,15 +82,14 @@ const NOT_CONTENT = 'style, script, template, noscript, [hidden], [aria-hidden="
 /** Hidden by its own markup, as v-show does. What a stylesheet hides is left to the browser. */
 const isHidden = (el: Element) => el.matches(NOT_CONTENT) || (el as HTMLElement).style?.display === "none";
 
-function labelName(el: Element | null, skip?: Element): string {
-  return el ? ownName(el, { skip, referenced: true }) : "";
+function labelName(el: Element | null): string {
+  return el ? ownName(el, { referenced: true }) : "";
 }
 
 /** The name an element has by its markup: a referenced label, a label, an image alternative, content, then a title. */
-function ownName(el: Element, how: Naming): string {
-  if (el === how.skip) return "";
+function ownName(el: Element, how: Naming = {}): string {
   const own = (name: string) => how.invisible ? "" : el.getAttribute(name)?.trim();
-  const refs = how.referenced || how.invisible ? "" : idsOf(el).map(id => labelName(byId(el, id), how.skip)).join(" ").trim();
+  const refs = how.referenced || how.invisible ? "" : idsOf(el).map(id => labelName(byId(el, id))).join(" ").trim();
   // An empty alternative marks a decorative image, whatever its title says.
   if (!refs && !own("aria-label") && own("alt") === "" && el.hasAttribute("alt")) return "";
   return refs || own("aria-label") || own("alt") || contentName(el, how) || own("title") || "";
@@ -109,63 +103,24 @@ function contentName(el: Element, how: Naming): string {
   }).join("").trim();
 }
 
-// Ordinary elements whose own text the browser reads. Anything else keeps the label as written, without the cue.
-const TEXT_LABEL = ":is(p, span, b, strong, i, em, small, code, mark, h1, h2, h3, h4, h5, h6, div, li, dt, dd, td, th, caption, figcaption, legend, label, summary):not([role], [aria-label], [aria-labelledby], [contenteditable])";
-const UNREAD = "details:not([open]) > :not(summary:first-of-type), [inert]";
-
-/** The text of a label inside this prose, empty when the browser might not read it. */
-function labelText(id: string): string {
-  const root = host.value;
-  const el = Array.from(root?.querySelectorAll("[id]") ?? []).find(item => item.id === id);
-  if (!root || !el?.matches(TEXT_LABEL) || el.childElementCount) return "";
-  const unread = el.closest(UNREAD);
-  // A closed or inert part around the whole prose hides the link as well.
-  return unread && !unread.contains(root) ? "" : el.textContent?.trim() ?? "";
-}
-
 /**
- * Adds the new-tab cue to a link of plain text, by its text, its aria-label or a text label inside this prose. A link
- * that holds elements is left as its author wrote it (Analyst A187): the browser names it better than Prose could.
+ * Adds the new-tab cue to a link of plain text, or to its aria-label. A link that holds elements (Analyst A187) or has
+ * aria-labelledby (A201) is left as its author wrote it: the browser names it better than Prose could.
  */
 function describeLink(link: HTMLElement, blank: boolean): void {
-  const hint = hints.get(link);
-  const ids = idsOf(link).filter(id => id !== hint?.id);
-  const plain = blank && !Array.from(link.children).some(child => child !== hint);
-  const labels = plain ? ids.map(labelText).join(" ") : "";
-  const cued = labels.includes(suffix);
-  const labelled = labels.trim() !== "" && !cued;
   const current = link.getAttribute("aria-label");
   const previous = names.get(link);
   const original = previous && previous.generated === current ? previous.original : current;
-  if (labelled) {
-    const node = hint ?? link.ownerDocument.createElement("span");
-    if (!hint) {
-      node.id = `j3-prose-tab-${uid}-${++hintSerial}`;
-      node.className = HINT;
-      node.hidden = true;
-      node.textContent = suffix;
-      hints.set(link, node);
-    }
-    if (node.parentNode !== link) link.append(node);
-    ids.push(node.id);
-  } else if (hint) {
-    hint.remove();
-    hints.delete(link);
-  }
-  const refs = ids.join(" ");
-  if ((link.getAttribute("aria-labelledby") ?? "") !== refs) {
-    if (refs) link.setAttribute("aria-labelledby", refs);
-    else link.removeAttribute("aria-labelledby");
-  }
-
-  const label = original?.trim() || (plain && !hints.has(link) ? link.textContent?.trim() : "");
+  const label = blank && !idsOf(link).length ? original?.trim() || (link.childElementCount ? "" : link.textContent?.trim()) : "";
   let next = original;
-  if (blank && !labelled && !cued && label && !label.includes(suffix)) {
+  if (label && !label.includes(suffix)) {
     next = `${label} ${suffix}`;
     names.set(link, { original, generated: next });
-  } else names.delete(link);
-  if (hints.has(link) || names.has(link)) describedLinks.add(link);
-  else describedLinks.delete(link);
+    describedLinks.add(link);
+  } else {
+    names.delete(link);
+    describedLinks.delete(link);
+  }
   if (next === current) return;
   if (next === null) link.removeAttribute("aria-label");
   else link.setAttribute("aria-label", next);
@@ -181,7 +136,7 @@ try {
 }
 const reported = new WeakSet<Element>();
 function reportNameless(link: HTMLElement): void {
-  if (reported.has(link) || !link.matches("a[href]") || !owns(link) || link.closest('[hidden], [aria-hidden="true"]') || ownName(link, { skip: hints.get(link) })) return;
+  if (reported.has(link) || !link.matches("a[href]") || !owns(link) || link.closest('[hidden], [aria-hidden="true"]') || ownName(link)) return;
   reported.add(link);
   console.error("[J3Prose] A slotted link has no accessible name. Give it text, an image alternative or an aria-label.", link);
 }
@@ -275,13 +230,6 @@ function onFocusOut(event: FocusEvent): void {
   if (chip) delete chip.dataset.pointerFocus;
 }
 
-/** The code as its author wrote it, without the cue of a link inside it. */
-function codeText(chip: HTMLElement): string {
-  const copy = chip.cloneNode(true) as HTMLElement;
-  for (const hint of copy.querySelectorAll(`.${HINT}`)) hint.remove();
-  return copy.textContent ?? "";
-}
-
 async function onActivate(event: MouseEvent | KeyboardEvent): Promise<void> {
   const chip = (event.target as Element | null)?.closest<HTMLElement>("[data-copy-chip]");
   if (!chip || !ownedChips.has(chip) || !canCopy(chip)) return;
@@ -300,7 +248,7 @@ async function onActivate(event: MouseEvent | KeyboardEvent): Promise<void> {
     }
   }
 
-  const value = chip.dataset.copyValue ?? chip.dataset.value ?? codeText(chip);
+  const value = chip.dataset.copyValue ?? chip.dataset.value ?? (chip.textContent ?? "");
   const anchor = anchorInlineCopy(chip, event);
   const request = beginCopy(chip);
   activeCopyRequest = request;
@@ -416,7 +364,7 @@ function bindHost(): void {
       childList: true,
       subtree: true,
       characterData: true,
-      attributeFilter: ["role", "class", "contenteditable", "data-j3-cmp", "id", "data-inline", "data-copy-value", "data-value", "target", "href", "aria-label", "aria-labelledby", "tabindex", "alt", "title", "hidden", "aria-hidden", "style", "open", "inert"],
+      attributeFilter: ["role", "class", "contenteditable", "data-j3-cmp", "id", "data-inline", "data-copy-value", "data-value", "target", "href", "aria-label", "aria-labelledby", "tabindex", "alt", "title", "hidden", "aria-hidden", "style"],
     });
   }
   settle(root);
