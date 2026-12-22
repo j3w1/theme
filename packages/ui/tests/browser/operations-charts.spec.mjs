@@ -236,6 +236,37 @@ test(
 );
 
 test(
+  "Populated operations plots keep the v1.38 phone geometry with doubled text",
+  verification({
+    component: "j3heatmap",
+    category: "rendering",
+    states: ["populated", "scale-200"],
+    variants: ["j3heatmap", "j3funnel", "j3gantt", "j3milestonetrack", "j3uptimebar"],
+    note: "Measures the 366px fine-pointer specimen at 412px, including weekday wraps, schedule and milestone columns, and single versus dense uptime rows.",
+  }),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 412, height: 900 });
+    const root = await fixture(page);
+    await root.evaluate((host) => {
+      document.documentElement.style.fontSize = "200%";
+      host.style.width = "366px";
+      host.style.padding = "0";
+    });
+    for (const [id, height] of Object.entries({ hm: 616, fn: 296, gn: 440, mt: 732 })) {
+      const plot = root.locator(`#${id}-populated`);
+      await expect(plot).toHaveCSS("width", "366px");
+      await expect(plot).toHaveCSS("height", `${height}px`);
+    }
+    await expect(root.locator("#hm-populated .j3-heatmap-row-label").first()).toHaveCSS("height", "64px");
+    const start = (selector) => root.locator(selector).first().evaluate((el) =>
+      el.getBoundingClientRect().left - el.parentElement.getBoundingClientRect().left);
+    expect(await start("#mt-populated .j3-milestone-track-stop")).toBe(await start("#gn-populated .j3-gantt-line"));
+    await expect(root.locator("#ub-populated .j3-uptime-bar-history")).toHaveCSS("display", "flex");
+    await expect(root.locator("#ub-dense .j3-uptime-bar-history")).toHaveCSS("display", "grid");
+  },
+);
+
+test(
   "J3Gantt switches to horizontal J3ScrollArea with sticky labels on coarse pointers without document overflow",
   verification({
     component: "j3gantt",
@@ -257,6 +288,10 @@ test(
       await expect(ganttScroll).toBeVisible();
       const canScroll = await ganttScroll.evaluate((el) => el.scrollWidth > el.clientWidth);
       expect(canScroll).toBe(true);
+      const indicator = page.locator("#gn-populated .j3-scroll-area-gutter--across");
+      await expect(indicator).toBeVisible();
+      await expect(indicator).toHaveCSS("opacity", "1");
+      await expect(indicator).toHaveCSS("pointer-events", "none");
       await checkPlotTips(page, 0);
       await ganttScroll.focus();
       await expect(ganttScroll).toBeFocused();
@@ -328,6 +363,37 @@ test(
       expect(distinct.size).toBe(Object.keys(states).length);
     }
     await page.emulateMedia({ forcedColors: "none" });
+  },
+);
+
+test(
+  "J3Heatmap keeps eight blank weekdays aligned with wrapped labels at 200%",
+  verification({
+    component: "j3heatmap",
+    category: "rendering",
+    states: ["hydrated", "scale-200"],
+    variants: ["activity"],
+    note: "Checks compressed weekday labels and the distance between the two plotted cells on a 412px viewport.",
+  }),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 412, height: 900 });
+    await page.goto("/tests/browser/harness.html");
+    await page.evaluate(() => import("/tests/browser/operations-charts-ssr.ts").then(() => undefined));
+    await page.evaluate(async () => {
+      window.hydrate();
+      document.documentElement.style.fontSize = "200%";
+      await document.fonts.ready;
+    });
+    const sparse = page.locator("#ssr-missing-rows .j3-heatmap-grid");
+    const span = await sparse.evaluate((grid) => {
+      const [first, last] = grid.querySelectorAll("[data-plot-index]");
+      const labels = grid.querySelector(".j3-heatmap-empty-days");
+      return {
+        distance: last.getBoundingClientRect().top - first.getBoundingClientRect().top,
+        overflow: labels.scrollWidth - labels.clientWidth,
+      };
+    });
+    expect(span).toEqual({ distance: 9 * (64 + 4), overflow: 0 });
   },
 );
 

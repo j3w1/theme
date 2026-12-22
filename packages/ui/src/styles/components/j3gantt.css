@@ -8,7 +8,7 @@
 
   .j3-gantt .j3-gantt-task {
     display: grid;
-    grid-template-columns: minmax(min(10ch, 30%), 1fr) minmax(0, 2fr) min(11ch, 30%);
+    grid-template-columns: minmax(10ch, 1fr) minmax(0, 2fr) 11ch;
     gap: var(--v5-size-space-8);
     align-items: center;
     min-height: 28px;
@@ -71,6 +71,12 @@
   @media (pointer: coarse) {
     .j3-gantt .j3-gantt-scroll > .j3-scroll-area-viewport {
       overscroll-behavior-inline: contain;
+    }
+
+    .j3-gantt .j3-gantt-scroll > .j3-scroll-area-gutter.j3-scroll-area-gutter--across {
+      visibility: visible;
+      opacity: 1;
+      pointer-events: none;
     }
 
     .j3-gantt .j3-plot-body:has(.j3-gantt-scroll) {

@@ -186,7 +186,9 @@ export default /* @__PURE__ */ defineComponent({
               if (end - r > WEEKDAYS.length) {
                 const labels = Array.from({ length: end - r }, (_, i) => WEEKDAYS[(r + i + 1) % 7]);
                 gridRows.push(h("div", { key: `row-${r}`, class: "j3-heatmap-row" }, [
-                  h("small", { class: "j3-heatmap-row-label j3-heatmap-empty-days" }, labels.join("\n")),
+                  h("small", { class: "j3-heatmap-row-label j3-heatmap-empty-days" }, [
+                    h("span", labels.join("\n")),
+                  ]),
                   h("div", { class: "j3-heatmap-cells" }),
                 ]));
                 r = end - 1;
