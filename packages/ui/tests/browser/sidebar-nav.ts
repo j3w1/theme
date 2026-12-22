@@ -27,10 +27,21 @@ const many: J3SidebarNavGroup[] = Array.from({ length: 4 }, (_, g) => ({
 }));
 
 const query = new URLSearchParams(location.search);
+// The memory cases (#452): links has native fragment links, shut starts the last group closed.
+if (query.has("links")) for (const group of many) for (const item of group.items as unknown as { href?: string; value: string }[]) item.href = `#${item.value}`;
+if (query.has("shut")) many[3].open = false;
+const shown = ref(true);
 const scrollKey = query.get("key") || undefined;
-const page = ref(query.get("current") || "p3-6");
+const page = ref<string | undefined>(query.has("late") ? undefined : query.get("current") || "p3-6");
+// The app's router names the item some time after a reload or popstate.
+const late = Number(query.get("late"));
+const route = () => { page.value = new URLSearchParams(location.search).get("current") ?? "p3-6"; };
+if (query.has("late")) {
+  setTimeout(route, late);
+  window.addEventListener("popstate", () => setTimeout(route, late));
+}
 const pick = ref<string | number>("Labels");
-(window as unknown as { sidebarCases: unknown }).sidebarCases = { page, pick };
+(window as unknown as { sidebarCases: unknown }).sidebarCases = { page, pick, shown };
 
 // A router that resolves at once: it listened for popstate before the nav mounted.
 if (query.has("router")) window.addEventListener("popstate", () => { page.value = new URLSearchParams(location.search).get("current") ?? "p3-6"; });
@@ -38,7 +49,7 @@ if (query.has("router")) window.addEventListener("popstate", () => { page.value 
 const target = document.body.appendChild(document.createElement("section"));
 target.id = "sidebar";
 document.getElementById("app")?.setAttribute("hidden", "");
-const cell = (id: string, child: unknown, style = "") => h("div", { id, style: `padding: 8px; ${style}` }, child == null ? [] : [child as never]);
+const cell = (id: string, child: unknown, style = "") => h("div", { id, style: `padding: 8px; ${style}` }, child == null || child === false ? [] : [child as never]);
 createApp(() => h(J3Provider, null, () => [
   h("div", { id: "states", style: "display: flex; gap: 24px; align-items: start" }, [
     cell("state-active", h(J3SidebarNav, { label: "Views", items: [{ label: "Overview" }, "Tasks"], modelValue: "Overview" })),
@@ -48,8 +59,8 @@ createApp(() => h(J3Provider, null, () => [
   cell("examples", h(J3SidebarNav, { label: "Project", items: ["Labels", "Orders", "Receipts"], modelValue: pick.value, "onUpdate:modelValue": (v: string | number) => (pick.value = v) })),
   cell("usage", h(J3SidebarNav, { label: "Workspace", groups: usage, modelValue: "Overview" }), "width: 143px"),
   cell("docs", h(J3SidebarNav, { label: "Pages", groups: docs, modelValue: "J3Page" }), "width: 243px"),
-  cell("scroll", h(J3SidebarNav, {
-    label: "Long", groups: many, modelValue: page.value, scrollKey, style: "height: 200px",
+  cell("scroll", shown.value && h(J3SidebarNav, {
+    label: "Long", groups: many, ...(query.has("own") ? {} : { modelValue: page.value }), scrollKey, style: "height: 200px",
     "onUpdate:modelValue": (v: string | number) => (page.value = String(v)),
   }), "width: 240px"),
   h("div", { id: "journey", style: "padding: 8px; width: 240px" }, [

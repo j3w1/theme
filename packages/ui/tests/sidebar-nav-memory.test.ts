@@ -687,7 +687,7 @@ function mockOverflowingNav(
   return { attachRowRect };
 }
 
-it("resets disclosures on Back to a snapshot-less Navigation API entry (a21 Finding 2a)", async () => {
+it("leaves the groups as they are on Back to an entry without a record (A219)", async () => {
   const f2Groups: J3SidebarNavGroup[] = [
     { id: "work", label: "Work", items: [{ label: "Queue", value: "queue" }] },
     { id: "settings", label: "Settings", items: [{ label: "Profile", value: "profile" }] },
@@ -708,7 +708,7 @@ it("resets disclosures on Back to a snapshot-less Navigation API entry (a21 Find
     navHost.back();
     await nextTick();
     await nextTick();
-    expect(titleOf(bound, "Settings").attributes("aria-expanded")).toBe("true");
+    expect(titleOf(bound, "Settings").attributes("aria-expanded")).toBe("false");
     expect(history.state).toEqual({ page: "A" });
     bound.unmount();
   } finally {
@@ -1335,10 +1335,11 @@ it("keeps the value type of numeric and string current values in history records
     expect(titleOf(asNumber, "Other").attributes("aria-expanded")).toBe("false");
     asNumber.unmount();
 
-    // String "1" must NOT match the numeric 1 snapshot: Other starts at its default (open).
+    // String "1" is another item than the kept number, so its own branch opens. The other groups stay as left (A217).
     const asString = mount(J3SidebarNav, { props: { groups: typedGroups, modelValue: "1", scrollKey: "typed/current" }, attachTo: document.body });
     await nextTick();
-    expect(titleOf(asString, "Other").attributes("aria-expanded")).toBe("true");
+    expect(titleOf(asString, "Other").attributes("aria-expanded")).toBe("false");
+    expect(titleOf(asString, "Work").attributes("aria-expanded")).toBe("true");
     asString.unmount();
   } finally {
     navHost.cleanup();
@@ -1598,7 +1599,8 @@ it.each([undefined, "/"])("applies the kept groups when the app sets the current
     await after.setProps({ modelValue: "overview" });
     await settled();
     expect(expanded(after, "Settings")).toBe("false");
-    expect(expanded(after, "Workspace")).toBe("false");
+    // Another item at the mount was the reader's page meanwhile, so the next item opens its branch (A217).
+    expect(expanded(after, "Workspace")).toBe(first === undefined ? "false" : "true");
     after.unmount();
   } finally {
     navHost.cleanup();
@@ -1611,6 +1613,7 @@ it("keeps an entry's groups through Back and Forward while the router still show
     const nav = bound("late/router", "overview");
     await settled();
     await titleOf(nav, "Workspace").trigger("click");
+    await titleOf(nav, "Settings").trigger("click");
     navHost.push({ router: "b" });
     await nav.setProps({ modelValue: "profile" });
     await settled();
@@ -1625,11 +1628,12 @@ it("keeps an entry's groups through Back and Forward while the router still show
     await nav.setProps({ modelValue: "overview" });
     await settled();
     expect(expanded(nav, "Workspace")).toBe("false");
+    expect(expanded(nav, "Settings")).toBe("false");
     nav.unmount();
     // The routed page's own nav finds the same groups.
     const routed = bound("late/router", "overview");
     await settled();
-    expect(expanded(routed, "Workspace")).toBe("false");
+    expect(expanded(routed, "Settings")).toBe("false");
     routed.unmount();
   } finally {
     navHost.cleanup();
@@ -1639,9 +1643,10 @@ it("keeps an entry's groups through Back and Forward while the router still show
 it.each([["sets", "profile"], ["clears", undefined]])("keeps the left entry's groups when the app %s the item before it navigates", async (_, next) => {
   const navHost = stubNavigation({ router: "early" });
   try {
-    const nav = bound("early/model", "overview");
+    const more = [...groups, { id: "extra", label: "Extra", items: ["Help"] }];
+    const nav = mount(J3SidebarNav, { props: { groups: more, scrollKey: "early/model", modelValue: "overview" }, attachTo: document.body });
     await settled();
-    await titleOf(nav, "Workspace").trigger("click");
+    await titleOf(nav, "Extra").trigger("click");
     await nav.setProps({ modelValue: next });
     await settled();
     navHost.push({ router: "b" });
@@ -1650,7 +1655,105 @@ it.each([["sets", "profile"], ["clears", undefined]])("keeps the left entry's gr
     navHost.back();
     await nav.setProps({ modelValue: "overview" });
     await settled();
-    expect(expanded(nav, "Workspace")).toBe("false");
+    expect(expanded(nav, "Extra")).toBe("false");
+    nav.unmount();
+  } finally {
+    navHost.cleanup();
+  }
+});
+
+// Review a2 of #585: the item changes without a new entry, or by a link that copies the entry's state.
+it("saves the groups of an entry that a fragment link started with a copy of the old one", async () => {
+  const navHost = stubNavigation({ router: "copy" });
+  try {
+    const nav = bound("copy/fragment", "overview");
+    await settled();
+    await titleOf(nav, "Settings").trigger("click");
+    const copied = navHost.own();
+    navHost.push({ router: "b" }, "#profile");
+    navHost.setOwn(copied);
+    await nav.setProps({ modelValue: "profile" });
+    await settled();
+    await titleOf(nav, "Workspace").trigger("click");
+    nav.unmount();
+    const again = bound("copy/fragment", "profile");
+    await settled();
+    expect(expanded(again, "Workspace")).toBe("false");
+    expect(expanded(again, "Settings")).toBe("true");
+    again.unmount();
+  } finally {
+    navHost.cleanup();
+  }
+});
+
+it("remembers the last choice of an unbound nav, also when it unmounts at once", async () => {
+  const navHost = stubNavigation({ router: "own" });
+  try {
+    const make = () => mount(J3SidebarNav, { props: { groups, scrollKey: "own/choice" }, attachTo: document.body });
+    const first = make();
+    await settled();
+    for (const name of ["Overview", "Releases"]) {
+      await first.findAll(".j3-sidebar-nav-item").find((row) => row.get(".j3-sidebar-nav-label").text() === name)!.trigger("click");
+    }
+    first.unmount();
+    const again = make();
+    await settled();
+    expect(again.get('[aria-current="page"]').text()).toContain("Releases");
+    again.unmount();
+  } finally {
+    navHost.cleanup();
+  }
+});
+
+it("keeps the reader's groups when the item changes in place and the drawer reopens", async () => {
+  const navHost = stubNavigation({ router: "place" });
+  try {
+    const nav = bound("in/place", "profile");
+    await settled();
+    await titleOf(nav, "Workspace").trigger("click");
+    await nav.setProps({ modelValue: "members" });
+    nav.unmount();
+    const again = bound("in/place", "members");
+    await settled();
+    expect(expanded(again, "Workspace")).toBe("false");
+    again.unmount();
+  } finally {
+    navHost.cleanup();
+  }
+});
+
+it("shows the current item after Back when both entries have the same one", async () => {
+  const navHost = stubNavigation({ router: "same" });
+  try {
+    const nav = bound("same/item", "overview");
+    await settled();
+    await nav.setProps({ modelValue: "y2024" });
+    await settled();
+    navHost.push({ router: "detail" });
+    await settled();
+    navHost.back();
+    await settled();
+    expect(expanded(nav, "Archive")).toBe("true");
+    nav.unmount();
+  } finally {
+    navHost.cleanup();
+  }
+});
+
+it("never closes a group because the item changes, so focus stays", async () => {
+  const navHost = stubNavigation({ router: "focus" });
+  try {
+    const nav = bound("focus/item", "overview");
+    await settled();
+    await titleOf(nav, "Workspace").trigger("click");
+    await nav.setProps({ modelValue: "releases" });
+    await settled();
+    const overview = nav.findAll(".j3-sidebar-nav-item").find((row) => row.text() === "Overview")!;
+    (overview.element as HTMLElement).focus();
+    await nav.setProps({ modelValue: "overview" });
+    await settled();
+    expect(expanded(nav, "Workspace")).toBe("true");
+    expect(document.activeElement).toBe(overview.element);
     nav.unmount();
   } finally {
     navHost.cleanup();

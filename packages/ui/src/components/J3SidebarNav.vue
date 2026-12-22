@@ -87,9 +87,8 @@ const flatCurrent = computed(() => {
 // server, so the first render and hydration agree. With a scrollKey each history entry keeps its own.
 const open = reactive<Record<string, boolean>>({});
 const isOpen = (path: string) => open[path] ?? tree.value.defaults[path] ?? false;
-/** keep leaves groups alone that already have a state of their own. */
-const openBranch = (keep = false) => {
-  for (const path of active.value?.parents ?? []) if (!keep || !(path in open)) open[path] = true;
+const openBranch = () => {
+  for (const path of active.value?.parents ?? []) open[path] = true;
 };
 openBranch();
 
@@ -157,43 +156,69 @@ function reveal() {
   view.scrollTop += Math.min(0, a.top - b.top) + Math.max(0, a.bottom - b.bottom);
 }
 
-// Each history entry keeps the groups it shows. A group the reader opens or closes ties them to the current item: while
-// that item is current, its branch may stay closed. What the nav opens by itself never replaces such a record, because
-// the current item can change before a page is left or after the next one is shown.
+// Each history entry keeps the groups it shows and the item that was current. Arriving with that item shows them exactly
+// as they were left; any other item opens its own branch (Analyst A217, A219).
 let groupsKey = "";
-/** The item of this entry has yet to come, so the branch it opens belongs to the entry. */
-let arriving = false;
-/** The item changed since this entry was entered: an app can change it first and push then. */
-let moved = false;
-const record = () => (groupsKey && canKeepGroups() ? readGroups(groupsKey) : undefined);
+/** The item the entry was left with, until another one is current. */
+let named: string | number | undefined;
+/** After Back or Forward the item is still the other page's, until the router changes it or half a second passes. */
+let waiting: ReturnType<typeof setTimeout> | undefined;
+let saveTimer: ReturnType<typeof setTimeout> | undefined;
 
-function saveGroups(mine = false) {
+function stopWaiting() {
+  clearTimeout(waiting);
+  waiting = undefined;
+}
+
+function saveGroups(from?: "reader" | "leaving") {
+  clearTimeout(saveTimer);
+  saveTimer = undefined;
   // While the key changes, what is shown still belongs to the old one.
-  if (!mounted || !groupsKey || key() !== groupsKey || props.scrollKey !== groupsKey) return;
-  const known = record();
-  if (!mine && isBound() && known?.current !== undefined) return;
+  if (!mounted || !groupsKey || !canKeepGroups() || (from !== "leaving" && (key() !== groupsKey || props.scrollKey !== groupsKey))) return;
+  // While waiting only the reader changes the entry, and its item stays the one it was left with.
+  if (waiting && (from !== "reader" || named === undefined)) return;
   const shown = { ...open };
   for (const path in tree.value.defaults) shown[path] = isOpen(path);
   if (!Object.keys(shown).length) return;
-  const now = mine || !isBound() ? current.value ?? known?.current : undefined;
-  writeGroups(groupsKey, now === undefined ? { open: shown } : { open: shown, current: now });
+  const item = waiting ? named : current.value ?? readGroups(groupsKey)?.current;
+  writeGroups(groupsKey, item === undefined ? { open: shown } : { open: shown, current: item });
+}
+/** A click changes the item just before its link navigates. By the next task such a change belongs to the new entry. */
+function saveSoon() {
+  saveTimer ??= setTimeout(() => saveGroups());
 }
 
-/** On a mount, a new key (both fresh), Back or Forward: the groups this entry had, else the defaults. */
+/** On a mount or a new key (both fresh), Back or Forward: the groups this entry had. */
 function restoreGroups(fresh = false) {
+  // The item an unbound nav has just been given still belongs to the key it leaves.
+  if (fresh && saveTimer && !isBound()) saveGroups("leaving");
   groupsKey = key();
+  stopWaiting();
+  named = undefined;
+  clearTimeout(saveTimer);
+  saveTimer = undefined;
   if (!groupsKey || !canKeepGroups()) return;
-  const stored = record();
+  const stored = readGroups(groupsKey);
   const focused = root.value?.contains(document.activeElement) ? document.activeElement as HTMLElement : null;
-  for (const path of Object.keys(open)) delete open[path];
-  // A fresh nav with another item starts from the defaults. The record stays, as a router may set the item later.
-  const other = fresh && isBound() && stored?.current !== current.value;
-  if (!other || stored?.current === undefined) Object.assign(open, stored?.open);
-  if (!isBound() && (stored || fresh)) own.value = stored?.current;
-  moved = false;
-  arriving = branchKey.value === null;
-  // After Back or Forward the router may still have to update the item, so the watcher below decides.
-  if (!stored || other) openBranch();
+  if (stored || fresh) {
+    for (const path of Object.keys(open)) delete open[path];
+    Object.assign(open, stored?.open);
+    if (!isBound()) own.value = stored?.current;
+  }
+  named = stored?.current;
+  if (named === undefined || named !== current.value) {
+    if (!fresh) {
+      waiting = setTimeout(() => {
+        stopWaiting();
+        named = undefined;
+        openBranch();
+        saveGroups();
+      }, 500);
+    } else if (current.value !== undefined) {
+      named = undefined;
+      openBranch();
+    }
+  }
   saveGroups();
   if (focused) void nextTick(() => rescueFocus(focused));
 }
@@ -223,8 +248,8 @@ let pushTimer: ReturnType<typeof setTimeout> | undefined;
 /** A push starts with the groups that are shown. A new page then opens and shows the current item's branch. */
 const onEntryChange = (event: Event) => {
   if ((event as Event & { navigationType?: string }).navigationType !== "push" || !key() || !canKeepGroups()) return;
-  arriving = !moved;
-  moved = false;
+  stopWaiting();
+  named = undefined;
   saveGroups();
   clearTimeout(pushTimer);
   // Not in a microtask: a fragment link fires popstate right after this event, and changes nothing here.
@@ -250,22 +275,22 @@ onMounted(() => {
   arrive();
 });
 onBeforeUnmount(() => {
+  if (saveTimer) saveGroups("leaving");
+  stopWaiting();
   mounted = false;
   clearTimeout(pushTimer);
   window.removeEventListener("popstate", onPopstate);
   navigationEvents()?.removeEventListener("currententrychange", onEntryChange);
 });
-watch(tree, () => saveGroups());
+watch(tree, saveSoon);
 watch([current, branchKey], ([nextCurrent, nextBranch], [previous]) => {
-  // The groups the reader left stay for their item. Any other item opens its branch.
-  const mine = record();
-  if (nextCurrent !== undefined && mine?.current === nextCurrent) Object.assign(open, mine.open);
-  else if (nextCurrent !== undefined || !mine) openBranch();
-  if (nextCurrent !== previous) moved = true;
-  if (arriving && nextBranch !== null) {
-    arriving = false;
-    saveGroups();
+  if (nextCurrent !== undefined && nextCurrent !== previous) {
+    stopWaiting();
+    if (nextCurrent !== named) named = undefined;
   }
+  // Also when the item's groups arrive late, what the reader left counts for the item they left.
+  if (!waiting && (named === undefined || nextCurrent !== named)) openBranch();
+  saveSoon();
   if (nextCurrent === previous) {
     // The branch alone changed, as when groups arrive late.
     if (nextBranch !== null && (unseen || !memory.restored.value)) show();
@@ -284,7 +309,7 @@ function toggle(path: string, button: HTMLElement) {
   // Collapsing keeps focus on the title, so it never stays on a row that is now hidden.
   if (!next) button.focus({ preventScroll: true });
   open[path] = next;
-  saveGroups(true);
+  saveGroups("reader");
 }
 
 function choose(item: J3SidebarNavItem) {
