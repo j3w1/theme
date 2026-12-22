@@ -25,7 +25,7 @@
         "status": "not verified",
         "reason": "No recorded real-import protocol bound to this subject."
       },
-      "subjectDigest": "sha256-s71bnRxoqg6qEFnABBV7HgTAUmjj7WhoJGEnB1vpCMg=",
+      "subjectDigest": "sha256-llpK0VwYAnpy6GXXBK6HIvnQUnRHsvFHI/1yBh2Q+1w=",
       "evidencePath": null,
       "surfaces": {
         "appearance-settings": {
@@ -738,7 +738,7 @@
         {"role":"v5.type.font-h3","nativeKeys":[],"value":"0.937499875rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-chatgpt","reason":"Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state).","source":"ports/chatgpt/mapping.json","spec":"spec/portability.md"},
         {"role":"v5.type.font-h4","nativeKeys":[],"value":"0.8125rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-chatgpt","reason":"Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state).","source":"ports/chatgpt/mapping.json","spec":"spec/portability.md"},
         {"role":"v5.type.font-inline","nativeKeys":[],"value":"0.7875001875rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-chatgpt","reason":"Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state).","source":"ports/chatgpt/mapping.json","spec":"spec/portability.md"},
-        {"role":"v5.type.font-lead","nativeKeys":[],"value":"0.8749999375rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-chatgpt","reason":"Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state).","source":"ports/chatgpt/mapping.json","spec":"spec/portability.md"},
+        {"role":"v5.type.font-lead","nativeKeys":[],"value":"0.874999rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-chatgpt","reason":"Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state).","source":"ports/chatgpt/mapping.json","spec":"spec/portability.md"},
         {"role":"v5.type.font-mono","nativeKeys":[],"value":"\"Hack Nerd Font\", \"Hack Nerd Font Mono\"","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-chatgpt","reason":"Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state).","source":"ports/chatgpt/mapping.json","spec":"spec/portability.md"},
         {"role":"v5.type.font-panel","nativeKeys":[],"value":"0.8125rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-chatgpt","reason":"Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state).","source":"ports/chatgpt/mapping.json","spec":"spec/portability.md"},
         {"role":"v5.type.font-reading","nativeKeys":[],"value":"0.8125rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-chatgpt","reason":"Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state).","source":"ports/chatgpt/mapping.json","spec":"spec/portability.md"},
@@ -783,7 +783,7 @@
         "status": "not verified",
         "reason": "No recorded real-import protocol bound to this subject."
       },
-      "subjectDigest": "sha256-vNpFOwcrTjZsKaEtz7+i4ybp3kvDTEs4Gr8lS4eWtaw=",
+      "subjectDigest": "sha256-bf1k8mQXVWAmBvI7y5BiZz7TpYv0aAq3UXsWU6avntQ=",
       "evidencePath": null,
       "surfaces": {
         "theme-roles": {
@@ -1472,7 +1472,7 @@
         {"role":"v5.type.font-h3","nativeKeys":[],"value":"0.937499875rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-claude","reason":"Not a colour; a Claude Code theme carries colours only.","source":"ports/claude-code/mapping.json","spec":"spec/portability.md"},
         {"role":"v5.type.font-h4","nativeKeys":[],"value":"0.8125rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-claude","reason":"Not a colour; a Claude Code theme carries colours only.","source":"ports/claude-code/mapping.json","spec":"spec/portability.md"},
         {"role":"v5.type.font-inline","nativeKeys":[],"value":"0.7875001875rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-claude","reason":"Not a colour; a Claude Code theme carries colours only.","source":"ports/claude-code/mapping.json","spec":"spec/portability.md"},
-        {"role":"v5.type.font-lead","nativeKeys":[],"value":"0.8749999375rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-claude","reason":"Not a colour; a Claude Code theme carries colours only.","source":"ports/claude-code/mapping.json","spec":"spec/portability.md"},
+        {"role":"v5.type.font-lead","nativeKeys":[],"value":"0.874999rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-claude","reason":"Not a colour; a Claude Code theme carries colours only.","source":"ports/claude-code/mapping.json","spec":"spec/portability.md"},
         {"role":"v5.type.font-mono","nativeKeys":[],"value":"\"Hack Nerd Font\", \"Hack Nerd Font Mono\"","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-claude","reason":"Not a colour; a Claude Code theme carries colours only.","source":"ports/claude-code/mapping.json","spec":"spec/portability.md"},
         {"role":"v5.type.font-panel","nativeKeys":[],"value":"0.8125rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-claude","reason":"Not a colour; a Claude Code theme carries colours only.","source":"ports/claude-code/mapping.json","spec":"spec/portability.md"},
         {"role":"v5.type.font-reading","nativeKeys":[],"value":"0.8125rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-claude","reason":"Not a colour; a Claude Code theme carries colours only.","source":"ports/claude-code/mapping.json","spec":"spec/portability.md"},
@@ -1516,7 +1516,7 @@
         "status": "not verified",
         "reason": "No recorded real-import protocol bound to this subject."
       },
-      "subjectDigest": "sha256-yMdGoxLmAF5nMkgO/CCCu6nXd6S+FFbH8q+vz3N4qBQ=",
+      "subjectDigest": "sha256-b/T6VDyOTDGz6q8O+flppi+SOdcu8XG+qnDEFcmBps8=",
       "evidencePath": null,
       "surfaces": {
         "theme-scopes": {
@@ -2209,7 +2209,7 @@
         {"role":"v5.type.font-h3","nativeKeys":[],"value":"0.937499875rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-codex","reason":"Not a colour; a tmTheme carries colours only.","source":"ports/codex/mapping.json","spec":"spec/portability.md"},
         {"role":"v5.type.font-h4","nativeKeys":[],"value":"0.8125rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-codex","reason":"Not a colour; a tmTheme carries colours only.","source":"ports/codex/mapping.json","spec":"spec/portability.md"},
         {"role":"v5.type.font-inline","nativeKeys":[],"value":"0.7875001875rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-codex","reason":"Not a colour; a tmTheme carries colours only.","source":"ports/codex/mapping.json","spec":"spec/portability.md"},
-        {"role":"v5.type.font-lead","nativeKeys":[],"value":"0.8749999375rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-codex","reason":"Not a colour; a tmTheme carries colours only.","source":"ports/codex/mapping.json","spec":"spec/portability.md"},
+        {"role":"v5.type.font-lead","nativeKeys":[],"value":"0.874999rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-codex","reason":"Not a colour; a tmTheme carries colours only.","source":"ports/codex/mapping.json","spec":"spec/portability.md"},
         {"role":"v5.type.font-mono","nativeKeys":[],"value":"\"Hack Nerd Font\", \"Hack Nerd Font Mono\"","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-codex","reason":"Not a colour; a tmTheme carries colours only.","source":"ports/codex/mapping.json","spec":"spec/portability.md"},
         {"role":"v5.type.font-panel","nativeKeys":[],"value":"0.8125rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-codex","reason":"Not a colour; a tmTheme carries colours only.","source":"ports/codex/mapping.json","spec":"spec/portability.md"},
         {"role":"v5.type.font-reading","nativeKeys":[],"value":"0.8125rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-codex","reason":"Not a colour; a tmTheme carries colours only.","source":"ports/codex/mapping.json","spec":"spec/portability.md"},
@@ -2250,7 +2250,7 @@
         "status": "not verified",
         "reason": "No recorded real-import protocol bound to this subject."
       },
-      "subjectDigest": "sha256-DbkYQlwqG6nlcZ8OMArayzF33YuRvics9VTzue76WOA=",
+      "subjectDigest": "sha256-m7YQm1z6kWQVOY9SKofizQrOrhVzZhtXK75tBholmZ8=",
       "evidencePath": null,
       "surfaces": {
         "terminal-colours": {
@@ -2943,7 +2943,7 @@
         {"role":"v5.type.font-h3","nativeKeys":[],"value":"0.937499875rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-terminal","reason":"Not a colour; a terminal theme file carries colours only.","source":"ports/ghostty/mapping.json","spec":"spec/portability.md"},
         {"role":"v5.type.font-h4","nativeKeys":[],"value":"0.8125rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-terminal","reason":"Not a colour; a terminal theme file carries colours only.","source":"ports/ghostty/mapping.json","spec":"spec/portability.md"},
         {"role":"v5.type.font-inline","nativeKeys":[],"value":"0.7875001875rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-terminal","reason":"Not a colour; a terminal theme file carries colours only.","source":"ports/ghostty/mapping.json","spec":"spec/portability.md"},
-        {"role":"v5.type.font-lead","nativeKeys":[],"value":"0.8749999375rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-terminal","reason":"Not a colour; a terminal theme file carries colours only.","source":"ports/ghostty/mapping.json","spec":"spec/portability.md"},
+        {"role":"v5.type.font-lead","nativeKeys":[],"value":"0.874999rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-terminal","reason":"Not a colour; a terminal theme file carries colours only.","source":"ports/ghostty/mapping.json","spec":"spec/portability.md"},
         {"role":"v5.type.font-mono","nativeKeys":[],"value":"\"Hack Nerd Font\", \"Hack Nerd Font Mono\"","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-terminal","reason":"Not a colour; a terminal theme file carries colours only.","source":"ports/ghostty/mapping.json","spec":"spec/portability.md"},
         {"role":"v5.type.font-panel","nativeKeys":[],"value":"0.8125rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-terminal","reason":"Not a colour; a terminal theme file carries colours only.","source":"ports/ghostty/mapping.json","spec":"spec/portability.md"},
         {"role":"v5.type.font-reading","nativeKeys":[],"value":"0.8125rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-terminal","reason":"Not a colour; a terminal theme file carries colours only.","source":"ports/ghostty/mapping.json","spec":"spec/portability.md"},
@@ -2984,7 +2984,7 @@
         "status": "not verified",
         "reason": "No recorded real-import protocol bound to this subject."
       },
-      "subjectDigest": "sha256-JH1HOoogruh6C42mdzmpVdKXcbah66hKh5n/iOx+Dz0=",
+      "subjectDigest": "sha256-k7gT61iAhSWLuM7Tnl4tkIBdTOtc4ewF/qlehHbVV7k=",
       "evidencePath": null,
       "surfaces": {
         "interface": {
@@ -3686,7 +3686,7 @@
         {"role":"v5.type.font-h3","nativeKeys":[],"value":"0.937499875rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"inherited","surface":"host-behavior","reason":"v5.type.font-h3: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release.","source":"ports/obsidian/mapping.json","spec":"spec/portability.md"},
         {"role":"v5.type.font-h4","nativeKeys":[],"value":"0.8125rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"inherited","surface":"host-behavior","reason":"v5.type.font-h4: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release.","source":"ports/obsidian/mapping.json","spec":"spec/portability.md"},
         {"role":"v5.type.font-inline","nativeKeys":[],"value":"0.7875001875rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"inherited","surface":"host-behavior","reason":"v5.type.font-inline: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release.","source":"ports/obsidian/mapping.json","spec":"spec/portability.md"},
-        {"role":"v5.type.font-lead","nativeKeys":[],"value":"0.8749999375rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"inherited","surface":"host-behavior","reason":"v5.type.font-lead: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release.","source":"ports/obsidian/mapping.json","spec":"spec/portability.md"},
+        {"role":"v5.type.font-lead","nativeKeys":[],"value":"0.874999rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"inherited","surface":"host-behavior","reason":"v5.type.font-lead: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release.","source":"ports/obsidian/mapping.json","spec":"spec/portability.md"},
         {"role":"v5.type.font-mono","nativeKeys":[],"value":"\"Hack Nerd Font\", \"Hack Nerd Font Mono\"","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"inherited","surface":"host-behavior","reason":"v5.type.font-mono: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release.","source":"ports/obsidian/mapping.json","spec":"spec/portability.md"},
         {"role":"v5.type.font-panel","nativeKeys":[],"value":"0.8125rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"inherited","surface":"host-behavior","reason":"v5.type.font-panel: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release.","source":"ports/obsidian/mapping.json","spec":"spec/portability.md"},
         {"role":"v5.type.font-reading","nativeKeys":[],"value":"0.8125rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"inherited","surface":"host-behavior","reason":"v5.type.font-reading: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release.","source":"ports/obsidian/mapping.json","spec":"spec/portability.md"},
@@ -3728,7 +3728,7 @@
         "status": "not verified",
         "reason": "No recorded real-import protocol bound to this subject."
       },
-      "subjectDigest": "sha256-Ym9JhXrM1P/pMDHqwROUThGVAK7TN7jEK4rvP2aLF5E=",
+      "subjectDigest": "sha256-hcrXVv0lc0NeS2GY74fGXnb1cRQtW+3fJBjAo0vZTTA=",
       "evidencePath": null,
       "surfaces": {
         "terminal-colours": {
@@ -4453,7 +4453,7 @@
         {"role":"v5.type.font-h3","nativeKeys":[],"value":"0.937499875rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-terminal","reason":"Not a mapped Orca key prior to the 5.0 release.","source":"ports/orca/mapping.json","spec":"spec/portability.md"},
         {"role":"v5.type.font-h4","nativeKeys":[],"value":"0.8125rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-terminal","reason":"Not a mapped Orca key prior to the 5.0 release.","source":"ports/orca/mapping.json","spec":"spec/portability.md"},
         {"role":"v5.type.font-inline","nativeKeys":[],"value":"0.7875001875rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-terminal","reason":"Not a mapped Orca key prior to the 5.0 release.","source":"ports/orca/mapping.json","spec":"spec/portability.md"},
-        {"role":"v5.type.font-lead","nativeKeys":[],"value":"0.8749999375rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-terminal","reason":"Not a mapped Orca key prior to the 5.0 release.","source":"ports/orca/mapping.json","spec":"spec/portability.md"},
+        {"role":"v5.type.font-lead","nativeKeys":[],"value":"0.874999rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-terminal","reason":"Not a mapped Orca key prior to the 5.0 release.","source":"ports/orca/mapping.json","spec":"spec/portability.md"},
         {"role":"v5.type.font-mono","nativeKeys":[],"value":"\"Hack Nerd Font\", \"Hack Nerd Font Mono\"","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-terminal","reason":"Not a mapped Orca key prior to the 5.0 release.","source":"ports/orca/mapping.json","spec":"spec/portability.md"},
         {"role":"v5.type.font-panel","nativeKeys":[],"value":"0.8125rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-terminal","reason":"Not a mapped Orca key prior to the 5.0 release.","source":"ports/orca/mapping.json","spec":"spec/portability.md"},
         {"role":"v5.type.font-reading","nativeKeys":[],"value":"0.8125rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-terminal","reason":"Not a mapped Orca key prior to the 5.0 release.","source":"ports/orca/mapping.json","spec":"spec/portability.md"},
@@ -4500,7 +4500,7 @@
         "status": "stale",
         "reason": "Target, mapping, capabilities, tokens or artifact bytes changed since the recorded import."
       },
-      "subjectDigest": "sha256-SSccj/umJZtePJb5QcZj+4FVf8RhfugsFUN6ELzEpao=",
+      "subjectDigest": "sha256-/sv0C8p3TnILxhNUHKlBnOOFq/sRadaOh6lKKqv8B+E=",
       "evidencePath": "ports/telegram/evidence/2026-10-06-import.json",
       "surfaces": {
         "interface": {
@@ -5210,7 +5210,7 @@
         {"role":"v5.type.font-h3","nativeKeys":[],"value":"0.937499875rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"inherited","surface":"motion","reason":"Telegram theme files cannot set geometry, font metrics, layout, motion or opacity; host settings own these.","source":"ports/telegram/mapping.json","spec":"spec/portability.md"},
         {"role":"v5.type.font-h4","nativeKeys":[],"value":"0.8125rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"inherited","surface":"motion","reason":"Telegram theme files cannot set geometry, font metrics, layout, motion or opacity; host settings own these.","source":"ports/telegram/mapping.json","spec":"spec/portability.md"},
         {"role":"v5.type.font-inline","nativeKeys":[],"value":"0.7875001875rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"inherited","surface":"motion","reason":"Telegram theme files cannot set geometry, font metrics, layout, motion or opacity; host settings own these.","source":"ports/telegram/mapping.json","spec":"spec/portability.md"},
-        {"role":"v5.type.font-lead","nativeKeys":[],"value":"0.8749999375rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"inherited","surface":"motion","reason":"Telegram theme files cannot set geometry, font metrics, layout, motion or opacity; host settings own these.","source":"ports/telegram/mapping.json","spec":"spec/portability.md"},
+        {"role":"v5.type.font-lead","nativeKeys":[],"value":"0.874999rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"inherited","surface":"motion","reason":"Telegram theme files cannot set geometry, font metrics, layout, motion or opacity; host settings own these.","source":"ports/telegram/mapping.json","spec":"spec/portability.md"},
         {"role":"v5.type.font-mono","nativeKeys":[],"value":"\"Hack Nerd Font\", \"Hack Nerd Font Mono\"","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"inherited","surface":"motion","reason":"Telegram theme files cannot set geometry, font metrics, layout, motion or opacity; host settings own these.","source":"ports/telegram/mapping.json","spec":"spec/portability.md"},
         {"role":"v5.type.font-panel","nativeKeys":[],"value":"0.8125rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"inherited","surface":"motion","reason":"Telegram theme files cannot set geometry, font metrics, layout, motion or opacity; host settings own these.","source":"ports/telegram/mapping.json","spec":"spec/portability.md"},
         {"role":"v5.type.font-reading","nativeKeys":[],"value":"0.8125rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"inherited","surface":"motion","reason":"Telegram theme files cannot set geometry, font metrics, layout, motion or opacity; host settings own these.","source":"ports/telegram/mapping.json","spec":"spec/portability.md"},
@@ -5252,7 +5252,7 @@
         "status": "not verified",
         "reason": "No recorded real-import protocol bound to this subject."
       },
-      "subjectDigest": "sha256-OaJBPHhTmzet3xXGm7ODGjVVfz2rz2FUYeHcF/VOviE=",
+      "subjectDigest": "sha256-cJshMwPbfcpWwK/X1sjMfoEYpE1Nm0mza3r+PbhKxV4=",
       "evidencePath": null,
       "surfaces": {
         "terminal-colours": {
@@ -5945,7 +5945,7 @@
         {"role":"v5.type.font-h3","nativeKeys":[],"value":"0.937499875rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-terminal","reason":"Not a colour; a terminal theme file carries colours only.","source":"ports/warp/mapping.json","spec":"spec/portability.md"},
         {"role":"v5.type.font-h4","nativeKeys":[],"value":"0.8125rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-terminal","reason":"Not a colour; a terminal theme file carries colours only.","source":"ports/warp/mapping.json","spec":"spec/portability.md"},
         {"role":"v5.type.font-inline","nativeKeys":[],"value":"0.7875001875rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-terminal","reason":"Not a colour; a terminal theme file carries colours only.","source":"ports/warp/mapping.json","spec":"spec/portability.md"},
-        {"role":"v5.type.font-lead","nativeKeys":[],"value":"0.8749999375rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-terminal","reason":"Not a colour; a terminal theme file carries colours only.","source":"ports/warp/mapping.json","spec":"spec/portability.md"},
+        {"role":"v5.type.font-lead","nativeKeys":[],"value":"0.874999rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-terminal","reason":"Not a colour; a terminal theme file carries colours only.","source":"ports/warp/mapping.json","spec":"spec/portability.md"},
         {"role":"v5.type.font-mono","nativeKeys":[],"value":"\"Hack Nerd Font\", \"Hack Nerd Font Mono\"","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-terminal","reason":"Not a colour; a terminal theme file carries colours only.","source":"ports/warp/mapping.json","spec":"spec/portability.md"},
         {"role":"v5.type.font-panel","nativeKeys":[],"value":"0.8125rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-terminal","reason":"Not a colour; a terminal theme file carries colours only.","source":"ports/warp/mapping.json","spec":"spec/portability.md"},
         {"role":"v5.type.font-reading","nativeKeys":[],"value":"0.8125rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-terminal","reason":"Not a colour; a terminal theme file carries colours only.","source":"ports/warp/mapping.json","spec":"spec/portability.md"},
@@ -5988,7 +5988,7 @@
         "status": "not verified",
         "reason": "No recorded real-import protocol bound to this subject."
       },
-      "subjectDigest": "sha256-ct/enZlgb+cbbyZkPSJzjVqhp3ZZ2b8/wAcZKAkurSA=",
+      "subjectDigest": "sha256-qxszAIOALcL0/RFDiV5Od6NMZ+YM36121KdNNSiKnK4=",
       "evidencePath": null,
       "surfaces": {
         "desktop": {
@@ -6729,7 +6729,7 @@
         {"role":"v5.type.font-h3","nativeKeys":[],"value":"0.937499875rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"unsupported","surface":"unsupported","reason":"Outside Windows visual adapter scope; preserve host semantics.","source":"ports/windows/mapping.json","spec":"spec/portability.md"},
         {"role":"v5.type.font-h4","nativeKeys":[],"value":"0.8125rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"unsupported","surface":"unsupported","reason":"Outside Windows visual adapter scope; preserve host semantics.","source":"ports/windows/mapping.json","spec":"spec/portability.md"},
         {"role":"v5.type.font-inline","nativeKeys":[],"value":"0.7875001875rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"unsupported","surface":"unsupported","reason":"Outside Windows visual adapter scope; preserve host semantics.","source":"ports/windows/mapping.json","spec":"spec/portability.md"},
-        {"role":"v5.type.font-lead","nativeKeys":[],"value":"0.8749999375rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"unsupported","surface":"unsupported","reason":"Outside Windows visual adapter scope; preserve host semantics.","source":"ports/windows/mapping.json","spec":"spec/portability.md"},
+        {"role":"v5.type.font-lead","nativeKeys":[],"value":"0.874999rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"unsupported","surface":"unsupported","reason":"Outside Windows visual adapter scope; preserve host semantics.","source":"ports/windows/mapping.json","spec":"spec/portability.md"},
         {"role":"v5.type.font-mono","nativeKeys":[],"value":"\"Hack Nerd Font\", \"Hack Nerd Font Mono\"","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"unsupported","surface":"unsupported","reason":"Outside Windows visual adapter scope; preserve host semantics.","source":"ports/windows/mapping.json","spec":"spec/portability.md"},
         {"role":"v5.type.font-panel","nativeKeys":[],"value":"0.8125rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"unsupported","surface":"unsupported","reason":"Outside Windows visual adapter scope; preserve host semantics.","source":"ports/windows/mapping.json","spec":"spec/portability.md"},
         {"role":"v5.type.font-reading","nativeKeys":[],"value":"0.8125rem","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"unsupported","surface":"unsupported","reason":"Outside Windows visual adapter scope; preserve host semantics.","source":"ports/windows/mapping.json","spec":"spec/portability.md"},
