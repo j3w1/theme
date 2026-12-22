@@ -1260,3 +1260,105 @@ describe("copy ownership of slotted code (#548)", () => {
     view.unmount();
   });
 });
+
+describe("review a1 of #548", () => {
+  const cue = "(opens in new tab)";
+  const blank = { href: "/guide", target: "_blank" };
+  const settle = () => new Promise(resolve => setTimeout(resolve, 0));
+  const star = () => h("span", { "aria-hidden": "true" }, "★");
+  const show = (children: () => unknown) => mount(() => h(J3Prose, null, children as never), { attachTo: document.body });
+
+  it("counts only content the browser renders, and follows v-show (a1.1)", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const display = ref("none");
+    const view = show(() => [
+      h("a", { ...blank, title: "Docs" }, [star(), h("span", { style: { display: display.value } }, "Shown")]),
+      h("a", { ...blank, title: "Docs" }, [h("svg", [h("style", ".a{fill:red}"), h("path")])]),
+      h("a", blank, [star(), h("span", { style: { visibility: "hidden" } }, "Docs")]),
+      h("a", blank, [h("img", { alt: "", title: "Foo" })]),
+    ]);
+    const all = view.findAll("a");
+    await settle();
+    expect(all.map(a => a.attributes("aria-label"))).toEqual([`Docs ${cue}`, `Docs ${cue}`, undefined, undefined]);
+    expect(view.find(".j3-prose-tab-hint").exists()).toBe(false);
+    display.value = "inline";
+    await vi.waitFor(() => expect(all[0].find(".j3-prose-tab-hint").exists()).toBe(true));
+    expect(all[0].attributes("aria-label")).toBeUndefined();
+    display.value = "none";
+    await vi.waitFor(() => expect(all[0].attributes("aria-label")).toBe(`Docs ${cue}`));
+    view.unmount();
+  });
+
+  it("does not add the cue to a label that already holds a cued link (a1.2)", async () => {
+    const view = show(() => [
+      h("a", { ...blank, id: "first", "aria-labelledby": "t" }, "Before"),
+      h("h3", { id: "t" }, [h("a", blank, [h("code", "x")])]),
+      h("a", { ...blank, id: "m", "aria-labelledby": "t m" }, "More"),
+    ]);
+    await settle();
+    expect(view.get("h3 .j3-prose-tab-hint").text()).toBe(cue);
+    expect(view.get("#first").attributes("aria-labelledby")).toBe("t");
+    expect(view.get("#m").attributes("aria-labelledby")).toBe("t m");
+    view.unmount();
+  });
+
+  it("follows a label that content inside the link refers to (a1.3)", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const view = show(() => h("a", blank, [h("span", { role: "img", "aria-labelledby": "cap" })]));
+    const cap = document.createElement("span");
+    cap.id = "cap";
+    cap.textContent = "Diagram";
+    for (const present of [true, false, true]) {
+      if (present) document.body.append(cap); else cap.remove();
+      await vi.waitFor(() => expect(view.find(".j3-prose-tab-hint").exists()).toBe(present));
+    }
+    cap.remove();
+    view.unmount();
+  });
+
+  it("keeps following outside labels after the element changes (a1.4)", async () => {
+    const as = ref<"div" | "section">("div");
+    const view = mount(() => h(J3Prose, { as: as.value }, () => h("a", { ...blank, "aria-labelledby": "late" }, "x")), { attachTo: document.body });
+    as.value = "section";
+    await settle();
+    const late = document.body.appendChild(document.createElement("span"));
+    late.id = "late";
+    late.textContent = "Late";
+    await vi.waitFor(() => expect(view.get("a").attributes("aria-labelledby")).toMatch(/^late j3-prose-tab-/));
+    late.remove();
+    view.unmount();
+  });
+
+  it("keeps every role and tab index the author sets, even with the value Prose used (a1.5)", async () => {
+    const attrs = ref<Record<string, unknown>>({});
+    const view = show(() => h("code", attrs.value, "go"));
+    const code = view.get("code");
+    for (const own of [{ role: "link", tabindex: "0" }, { tabindex: "0" }, { role: "button" }, { role: "note" }]) {
+      attrs.value = own;
+      await settle();
+      expect(code.attributes("data-copy-chip")).toBeUndefined();
+      expect(code.attributes("role")).toBe("role" in own ? own.role : undefined);
+      expect(code.attributes("tabindex")).toBe("tabindex" in own ? own.tabindex : undefined);
+      attrs.value = {};
+      await vi.waitFor(() => expect(code.attributes("data-copy-chip")).toBe(""));
+      expect([code.attributes("role"), code.attributes("tabindex")]).toEqual(["button", "0"]);
+    }
+    view.unmount();
+  });
+
+  it("copies code without the cue of a link inside it (a1.6)", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    const original = navigator.clipboard;
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
+    const view = show(() => h("code", ["npm i ", h("a", blank, [h("b", "pkg")])]));
+    try {
+      await settle();
+      expect(view.find(".j3-prose-tab-hint").exists()).toBe(true);
+      await view.get("code").trigger("click");
+      expect(writeText).toHaveBeenCalledWith("npm i pkg");
+    } finally {
+      view.unmount();
+      Object.defineProperty(navigator, "clipboard", { configurable: true, value: original });
+    }
+  });
+});

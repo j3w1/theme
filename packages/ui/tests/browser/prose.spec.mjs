@@ -830,15 +830,29 @@ test("J3Prose adds the new-tab cue to the name the browser computes, without cha
       link("title", 'title="Titled"', star), link("decorative", "", star), link("mixed", "", "Read the <b>guide</b>"),
       link("void", 'aria-labelledby="void-name"', "Fallback"), link("alt", 'aria-labelledby="alt-name"', "x"),
       link("hidden", 'aria-labelledby="hidden-name"', "x"), link("cued", "", "<b>Guide</b> (opens in new tab)"),
+      link("none", 'title="Docs"', `${star}<span style="display:none">Docs</span>`), link("svg", 'title="Docs"', "<svg><style>.a{fill:red}</style><path/></svg>"),
+      link("empty-alt", "", '<img alt="" title="Foo">'), link("invisible", "", '<span style="visibility:hidden">Docs</span>'),
+      '<h3 id="cued-heading"><a href="#h" target="_blank"><code>x</code></a></h3>', link("by-cued", 'aria-labelledby="cued-heading"', "More"),
+      '<style>@media (max-width: 500px) { #slot .wide { display: none } }</style>', link("responsive", 'title="Docs"', `${star}<b class="wide">Documentation</b>`),
     ].join(""));
   });
   const cue = "(opens in new tab)";
   const names = {
     title: `Titled ${cue}`, decorative: "", mixed: `Read the guide ${cue}`, void: `Fallback ${cue}`,
     alt: `Diagram ${cue}`, hidden: `Hidden label ${cue}`, cued: `Guide ${cue}`,
+    none: `Docs ${cue}`, svg: `Docs ${cue}`, "empty-alt": "", invisible: "", "by-cued": `x ${cue}`,
   };
-  for (const [id, name] of Object.entries(names)) {
-    await expect(slot.locator(`a[href="#${id}"]`)).toHaveAccessibleName(name);
+  // Chromium's own accessibility tree: Playwright's name computation differs from it on decorative images.
+  const cdp = await page.context().newCDPSession(page);
+  const nameOf = async id => {
+    const { result } = await cdp.send("Runtime.evaluate", { expression: `document.querySelector('#slot a[href="#${id}"]')` });
+    const { nodes } = await cdp.send("Accessibility.getPartialAXTree", { objectId: result.objectId, fetchRelatives: false });
+    return nodes[0].name?.value ?? "";
+  };
+  for (const [id, name] of Object.entries(names)) await expect.poll(() => nameOf(id), id).toBe(name);
+  for (const [width, name] of [[900, "Documentation"], [400, "Docs"], [900, "Documentation"]]) {
+    await page.setViewportSize({ width, height: 800 });
+    await expect.poll(() => nameOf("responsive")).toBe(`${name} ${cue}`);
   }
   const mixed = slot.locator('a[href="#mixed"]');
   const measured = await mixed.evaluate(el => {
