@@ -264,6 +264,14 @@ export const focusRings = {
     { part: "The close button (when open)", selector: "button.j3-dialog-close", ring: "J3Button" },
     { part: "The body scroll area viewport, when the content scrolls (tabindex 0)", selector: ".j3-dialog-body > .j3-scroll-area-viewport", ring: "J3ScrollArea" },
   ],
+  // v1.38 html:3596 (.j3-pagination .j3-btn:focus-visible, outline-offset -1px inset inside the joined strip).
+  J3Pagination: [
+    { part: "An enabled pagination button (Previous, page number, Next, or Show more / Load more)", selector: "button.j3-button:not(:disabled)", ring: { offset: -1 } },
+  ],
+  // v1.38 html:3596 (.j3-toolbar > .j3-btn:focus-visible, outline-offset -1px inset; one roving tab stop).
+  J3Toolbar: [
+    { part: "The toolbar's one tab stop: the focused or active enabled tool button", selector: 'button.j3-toolbar-item[tabindex="0"]', ring: { offset: -1 } },
+  ],
   // C3 components (C3 coordinator).
   J3Badge: [
     { part: "A toggle badge (when pressed is set)", selector: "button.j3-badge", ring: { offset: 2 } },
