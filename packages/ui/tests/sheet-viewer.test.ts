@@ -105,6 +105,37 @@ describe("J3SheetViewer", () => {
     expect(selected(wrapper)).toEqual(["A-1"]);
   });
 
+  it("ends a press when loading takes the grid away, so later presses still select", async () => {
+    const wrapper = viewer();
+    await press(cell(wrapper, 0, 0), {}, "");
+    await wrapper.setProps({ loading: true });
+    await wrapper.setProps({ loading: false });
+    const escape = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
+    document.body.dispatchEvent(escape);
+    expect(escape.defaultPrevented).toBe(false);
+    await press(cell(wrapper, 1, 1));
+    expect(selection(wrapper)).toMatchObject({ ref: "B2", value: "Tray" });
+    expect(selected(wrapper)).toEqual(["Tray"]);
+  });
+
+  it("ignores a second finger, so a pinch puts the first selection back", async () => {
+    const wrapper = viewer();
+    await press(cell(wrapper, 2, 1));
+    const count = wrapper.emitted("select")!.length;
+    const touch = (target: { element: Element }, type: string, pointerId: number) =>
+      target.element.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, button: 0, pointerId, pointerType: "touch" }));
+    touch(cell(wrapper, 0, 0), "pointerdown", 5);
+    touch(cell(wrapper, 1, 0), "pointerdown", 6);
+    touch(cell(wrapper, 0, 0), "pointercancel", 5);
+    touch(cell(wrapper, 1, 0), "pointercancel", 6);
+    await nextTick();
+    expect(wrapper.get(".j3-chip").text()).toBe("B3");
+    expect(selected(wrapper)).toEqual(['Bracket "L"']);
+    expect(wrapper.emitted("select")).toHaveLength(count);
+    await press(cell(wrapper, 0, 1));
+    expect(selection(wrapper).ref).toBe("B1");
+  });
+
   it("moves with spreadsheet keys and extends with Shift", async () => {
     const wrapper = viewer();
     const at = async (name: string, init = {}) => { await key(wrapper, name, init); return selection(wrapper).ref; };

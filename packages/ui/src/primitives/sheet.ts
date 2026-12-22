@@ -1,4 +1,4 @@
-import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch, type Ref } from "vue";
+import { computed, nextTick, onBeforeUnmount, onDeactivated, ref, shallowRef, watch, type Ref } from "vue";
 import type { J3SheetRange, J3SheetSelection, J3SheetValue } from "../metadata/sheet-viewer";
 import { indexOffset, virtualWindow } from "../metadata/virtual-list";
 import { useDrag } from "./drag";
@@ -213,6 +213,11 @@ export function useSheet({ grid, sheet, root, view, show, select }: SheetOptions
   const handles = ref(false);
   let timer: ReturnType<typeof setTimeout> | undefined;
   let leaving = false;
+  /** One press at a time: a second finger is a pinch, which the browser takes over. */
+  let held = false;
+  // Loading, an error or a hidden KeepAlive page takes the grid away before the press can end.
+  watch(view, element => { if (!element) capture.cancel(); });
+  onDeactivated(() => capture.cancel());
 
   const last = (): Cell => ({
     r: Math.max(0, (grid.value?.rows.length ?? 0) - 1), c: Math.max(0, (grid.value?.columns.length ?? 0) - 1),
@@ -274,6 +279,7 @@ export function useSheet({ grid, sheet, root, view, show, select }: SheetOptions
 
   /** Starts a selection from a press on the table. It listens on the table because a long sheet replaces its rows while a drag scrolls. */
   function press(event: PointerEvent): void {
+    if (held) return;
     const table = event.currentTarget as HTMLTableElement;
     const target = event.target as Element;
     const pressed = target.closest<HTMLTableCellElement>("td, th");
@@ -322,7 +328,7 @@ export function useSheet({ grid, sheet, root, view, show, select }: SheetOptions
       if (cell && row !== undefined) cursor.value = expand({ r: Number(row), c: Math.max(0, cell.cellIndex - 1) });
       if (from[0] !== box.scrollLeft || from[1] !== box.scrollTop) frame = requestAnimationFrame(follow);
     };
-    capture(event, {
+    held = capture(event, {
       move: next => {
         if (touch && !handles.value) {
           if (Math.hypot(next.clientX - event.clientX, next.clientY - event.clientY) > 8) clearTimeout(timer);
@@ -337,6 +343,7 @@ export function useSheet({ grid, sheet, root, view, show, select }: SheetOptions
         [anchor.value, cursor.value, prior.value] = before;
       },
       finish: () => {
+        held = false;
         clearTimeout(timer);
         cancelAnimationFrame(frame);
       },

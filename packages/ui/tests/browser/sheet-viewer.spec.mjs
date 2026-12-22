@@ -43,6 +43,13 @@ test("J3SheetViewer draws the v5 frame, frozen cells, hover, selection and focus
   note: "Chromium computed styles of the bar, heading, frozen column, selected and active cells, Full screen hover and pressed fill, and focus ring; geometry of the frozen parts while scrolled; centred error and empty states. No pixel comparison.",
 }), async ({ page }) => {
   const { root, view, cell, head } = await sheet(page);
+  const own = page.viewportSize();
+  for (const width of [1440, 412]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `overflow at ${width} px`).toBeLessThanOrEqual(0);
+  }
+  await page.setViewportSize(own);
+  await root.scrollIntoViewIfNeeded();
   await expect(root.locator(".j3-sheet-viewer-bar")).toHaveCSS("background-color", V5.raised);
   await expect(root.locator(".j3-sheet-viewer-bar")).toHaveCSS("border-bottom-color", V5.dataRule);
   await expect(root.locator(".j3-sheet-viewer-scroll")).toHaveCSS("height", "240px");
