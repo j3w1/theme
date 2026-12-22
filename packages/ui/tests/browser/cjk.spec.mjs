@@ -39,11 +39,12 @@ test("Chinese text draws in the J3 CJK face, 10 % wider than the system font alo
 test("A Chinese page gets v1.38's 1.6 line height and small-text minimum, and a component's own line height still wins", verification({
   component: "j3provider", category: "appearance",
   states: ["rest"], variants: ["locale zh", "locale en"],
-  note: "Chromium computed style for v1.38's :lang(zh) rules (html:2384-2385, A220) in the base layer. Its 1rem on the 13 px root is kept as calc(1rem * 0.8125), 13 px.",
+  note: "Chromium computed style for v1.38's :lang(zh) rules (html:2384-2385, A220, A228) in the base layer: the line height sits on the provider and on an element that carries lang zh itself. Its 1rem on the 13 px root is kept as calc(1rem * 0.8125), 13 px.",
 }), async ({ page }) => {
   await fixture(page);
   await expect(page.locator("#en-text")).toHaveCSS("line-height", "18px");
   await expect(page.locator("#zh-text")).toHaveCSS("line-height", "20.8px");
+  await expect(page.locator("#marked")).toHaveCSS("line-height", "20.8px");
   await expect(page.locator("#zh-small")).toHaveCSS("font-size", "13px");
   await expect(page.locator("#zh-small-body")).toHaveCSS("font-size", "13px");
   const button = page.locator("#zh-button");
@@ -56,3 +57,40 @@ test("A Chinese page gets v1.38's 1.6 line height and small-text minimum, and a 
   });
   expect(heights.zh).toBe(heights.en);
 });
+
+// A228: a Chinese page changes the line height of its free text only. Each fixture keeps its content; only the
+// provider's language changes.
+const KEEPS_HEIGHT = {
+  "button.ts": [".j3-button"],
+  "field.ts": [".j3-field"],
+  "menu.ts": [".j3-menu-item"],
+  "lists.ts": [".j3-list-row"],
+  "tables.ts": [".j3-table tr"],
+  "stats.ts": [".j3-stat-value", ".j3-money"],
+  "messages.ts": [".j3-toast"],
+  "file-browser.ts": [".j3-explorer", ".j3-ex-row", ".j3-ex-crumbs", ".j3-ex-status"],
+  "diff-terminal.ts": [".j3-diff-view", ".j3-diff-side"],
+};
+for (const [file, selectors] of Object.entries(KEEPS_HEIGHT)) {
+  test(`On a Chinese page ${selectors.join(", ")} keep their English height`, verification({
+    component: "j3provider", category: "appearance",
+    states: ["rest"], variants: ["locale zh", "locale en"],
+    note: `The ${file} fixture measured in Chromium with its provider in en and in zh-CN, same content (A228).`,
+  }), async ({ page }) => {
+    await page.goto("/tests/browser/harness.html");
+    await page.evaluate(file => import(`/tests/browser/${file}`).then(() => undefined), file);
+    if (file === "menu.ts") await page.locator(".j3-menu-trigger, .j3-menu button").first().click();
+    for (const selector of selectors) {
+      await expect(page.locator(selector).first()).toBeAttached();
+      const heights = await page.evaluate(selector => {
+        const measure = lang => {
+          for (const provider of document.querySelectorAll(".j3-provider")) provider.lang = lang;
+          return [...document.querySelectorAll(selector)].map(el => el.getBoundingClientRect().height);
+        };
+        return { en: measure("en"), zh: measure("zh-CN") };
+      }, selector);
+      expect(heights.en.some(height => height > 0), `${selector} is drawn`).toBe(true);
+      expect(heights.zh, selector).toEqual(heights.en);
+    }
+  });
+}

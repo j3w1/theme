@@ -14,6 +14,7 @@ createApp(() => [
     line("hack", "var(--v5-type-mono)"),
     line("inter", "var(--v5-type-font-sans)"),
     h("p", { id: "en-text" }, "Plain text"),
+    h("p", { id: "marked", lang: "zh" }, LINE),
   ]),
   h(J3Provider, { locale: "zh-CN" }, () => [
     h("p", { id: "zh-text" }, LINE),
