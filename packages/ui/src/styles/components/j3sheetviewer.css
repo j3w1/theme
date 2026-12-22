@@ -1,0 +1,221 @@
+/* J3SheetViewer (C5 row 8): a read-only workbook in a J3Card with no padding. A v5 raised bar (6 / 10 px) holds the
+   14 px sheet icon, the bold file name and the copy and full-screen actions; a v5 raised line names the active cell and
+   its value. The grid is 240 px high with 5 / 6 px cells, 1 px v5 hairline rules, a frozen v5 strip heading over a 1 px
+   v5 structure rule, a frozen 38 px row-number column and a frozen v5 raised first column. Selected cells take v5 select
+   and v5 heading; the active cell keeps a 1 px v5 active ring. A summary line and J3Tabs close the frame. Full screen
+   fixes the same element over the page on v5 canvas. Values are v1.38's own component rules, without the docs page's
+   prose table rules (A15, A23), with D-061 text sizes. */
+@layer j3.components {
+  .j3-card.j3-sheet-viewer {
+    position: relative;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: 0;
+    padding: 0;
+  }
+  .j3-sheet-viewer:focus:not(:focus-visible) { outline: 0; }
+  .j3-sheet-viewer:focus-visible { outline: var(--v5-size-hair) solid var(--color-v5-focus); outline-offset: 2px; }
+  .j3-card.j3-sheet-viewer--full {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    display: flex;
+    flex-direction: column;
+    border: 0;
+    background: var(--color-v5-canvas);
+  }
+  /* The ring moves inside the page's edge. */
+  .j3-sheet-viewer--full:focus-visible { outline-offset: -1px; }
+
+  .j3-sheet-viewer-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--v5-size-space-8);
+    min-width: 0;
+    padding: var(--v5-size-space-6) var(--v5-size-space-10);
+    border-bottom: var(--v5-size-hair) solid var(--color-v5-data-rule);
+    background: var(--color-v5-raised);
+  }
+  .j3-sheet-viewer-name {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--v5-size-space-8);
+    min-width: 0;
+  }
+  .j3-sheet-viewer-name > [data-j3-cmp="J3Icon"] { width: 14px; height: 14px; color: var(--color-v5-text); }
+  .j3-sheet-viewer-title {
+    min-width: 0;
+    color: var(--color-v5-heading);
+    font-size: calc(0.923077rem * 0.8125);
+    font-weight: var(--font-weight-bold);
+    overflow-wrap: anywhere;
+  }
+  .j3-sheet-viewer-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--v5-size-space-4);
+    min-width: 0;
+  }
+  .j3-sheet-viewer-actions > .j3-sheet-viewer-full[aria-pressed="true"] {
+    border-color: var(--color-v5-select);
+    background-color: var(--color-v5-select);
+    color: var(--color-v5-heading);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .j3-sheet-viewer-cell {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--v5-size-space-10);
+    padding: 5px var(--v5-size-space-10);
+    border-bottom: var(--v5-size-hair) solid var(--color-v5-data-rule);
+    background: var(--color-v5-raised);
+    font-size: var(--v5-type-font-ui);
+    overflow-wrap: anywhere;
+  }
+  .j3-sheet-viewer-value { min-width: 0; font-variant-numeric: tabular-nums; }
+
+  .j3-sheet-viewer-scroll { height: 240px; background: var(--color-v5-canvas); }
+  .j3-sheet-viewer--full > .j3-sheet-viewer-scroll { flex: 1 1 auto; height: auto; }
+  .j3-sheet-viewer-scroll > .j3-scroll-area-gutter { opacity: 1; }
+  .j3-sheet-viewer-scroll > .j3-scroll-area-viewport > .j3-scroll-area-content { min-width: 100%; padding-bottom: var(--v5-size-space-12); }
+
+  .j3-sheet-viewer-table {
+    --_j3-sheet-first: var(--_j3-sheet-numbers, 38px);
+    width: 100%;
+    min-width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font: 400 var(--v5-type-font-ui) / calc(1.230769rem * 0.8125) var(--v5-type-mono);
+    font-variant-numeric: tabular-nums;
+    user-select: none;
+  }
+  .j3-sheet-viewer-table :is(td, th) {
+    padding: 5px var(--v5-size-space-6);
+    border: 0;
+    border-bottom: var(--v5-size-hair) solid var(--color-v5-hairline);
+    color: var(--color-v5-text);
+    text-align: left;
+    vertical-align: middle;
+    white-space: nowrap;
+    overflow-wrap: anywhere;
+    /* Fingers scroll; a mouse drag selects either way. */
+    touch-action: pan-x pan-y pinch-zoom;
+    cursor: cell;
+  }
+  .j3-sheet-viewer-table th { font-weight: var(--font-weight-bold); cursor: pointer; }
+  .j3-sheet-viewer-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    border-bottom-color: var(--color-v5-structure);
+    background: var(--color-v5-strip);
+    color: var(--color-v5-rose);
+  }
+  .j3-sheet-viewer-table thead th + th::before {
+    content: "";
+    position: absolute;
+    inset: 25% auto 0 0;
+    width: var(--hair);
+    background: var(--color-v5-header-separator);
+  }
+  .j3-sheet-viewer-letter { margin-inline-end: var(--v5-size-space-4); color: var(--color-v5-subtle); font-size: var(--v5-type-font-caption); font-weight: 400; }
+  .j3-sheet-viewer-table .j3-sheet-viewer-number { text-align: right; }
+  .j3-sheet-viewer-table td.j3-sheet-viewer-number { color: var(--color-v5-heading); }
+
+  /* The second and third columns hold descriptions and wrap; phones and long sheets keep one line per row. */
+  .j3-sheet-viewer-table :is(th, td):is(:nth-child(3), :nth-child(4)):not(.j3-sheet-viewer-number) { min-width: 15ch; white-space: normal; }
+  @media (max-width: 480px) {
+    .j3-sheet-viewer-table :is(th, td):is(:nth-child(3), :nth-child(4)):not(.j3-sheet-viewer-number) { white-space: nowrap; }
+  }
+
+  .j3-sheet-viewer-table tr > :first-child {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    width: var(--_j3-sheet-first);
+    min-width: var(--_j3-sheet-first);
+    max-width: var(--_j3-sheet-first);
+    padding-inline: var(--v5-size-space-4);
+    background: var(--color-v5-strip);
+  }
+  .j3-sheet-viewer-table tbody th { color: var(--color-v5-subtle); }
+  .j3-sheet-viewer-table tr > :nth-child(2) {
+    position: sticky;
+    left: var(--_j3-sheet-first);
+    z-index: 2;
+    border-right: var(--v5-size-hair) solid var(--color-v5-line);
+    background: var(--color-v5-raised);
+    font-weight: var(--font-weight-bold);
+  }
+  .j3-sheet-viewer-table thead tr > :is(:first-child, :nth-child(2)) { z-index: 4; }
+
+  .j3-sheet-viewer-table td[aria-selected="true"] { background: var(--color-v5-select); color: var(--color-v5-heading); }
+  .j3-sheet-viewer-table td.j3-sheet-viewer-active { outline: var(--v5-size-hair) solid var(--color-v5-active); outline-offset: -1px; }
+
+  /* Touch handles at both ends of a selection, 14 px dots on a 44 px target. */
+  .j3-sheet-viewer-table tr > td:has(.j3-sheet-viewer-handle) { z-index: 4; overflow: visible; }
+  .j3-sheet-viewer-table tr > td:not(:nth-child(2)):has(.j3-sheet-viewer-handle) { position: relative; z-index: 1; }
+  .j3-sheet-viewer-handle {
+    position: absolute;
+    z-index: 6;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    touch-action: none;
+  }
+  .j3-sheet-viewer-handle::before {
+    content: "";
+    width: 14px;
+    height: 14px;
+    border: 2px solid var(--color-v5-canvas);
+    border-radius: 50%;
+    background: var(--color-v5-active);
+  }
+  .j3-sheet-viewer-handle[data-edge="start"] { top: -16px; left: -16px; }
+  .j3-sheet-viewer-handle[data-edge="end"] { right: -16px; bottom: -16px; }
+
+  /* Long sheets draw only the rows near the view, so every row keeps one line and one height. */
+  .j3-sheet-viewer-table.j3-sheet-viewer-table--long :is(th, td):nth-child(n) { white-space: nowrap; }
+  .j3-sheet-viewer-table--long tr > :nth-child(n + 2) { min-width: var(--_j3-sheet-column, 0); max-width: 44ch; overflow: hidden; text-overflow: ellipsis; }
+  .j3-sheet-viewer-table .j3-sheet-viewer-gap > td { position: static; min-width: 0; max-width: none; padding: 0; border: 0; background: none; }
+
+  .j3-sheet-viewer-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--v5-size-space-4) var(--v5-size-space-16);
+    padding: var(--v5-size-space-6) var(--v5-size-space-10);
+    background: var(--color-v5-raised);
+    color: var(--color-v5-rose);
+    font-size: var(--v5-type-font-caption);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Coarse pointers: the table takes its content's width and the first column sits 44 px in, at most 11ch wide. The
+     shadow covers the 6 px beside the row numbers, where scrolled cells would show through. */
+  @media (pointer: coarse) {
+    .j3-sheet-viewer-table { width: max-content; }
+    .j3-sheet-viewer-table tr > :nth-child(2) {
+      left: max(44px, var(--_j3-sheet-first));
+      min-width: 7ch;
+      max-width: min(32vw, 11ch);
+      box-shadow: -6px 0 0 var(--color-v5-canvas);
+      white-space: normal;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .j3-sheet-viewer:focus-visible { outline-color: Highlight; }
+    .j3-sheet-viewer-table td[aria-selected="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+    .j3-sheet-viewer-table td.j3-sheet-viewer-active { outline: 2px solid HighlightText; outline-offset: -3px; }
+    .j3-sheet-viewer-table thead th + th::before { background: CanvasText; }
+    .j3-sheet-viewer-handle::before { forced-color-adjust: none; border-color: Canvas; background: Highlight; }
+    .j3-sheet-viewer-actions > .j3-sheet-viewer-full[aria-pressed="true"] { forced-color-adjust: none; background-color: Highlight; color: HighlightText; }
+  }
+}
