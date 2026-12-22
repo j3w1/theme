@@ -93,6 +93,9 @@ const geometry = new Map([
   ]],
 ]);
 
+// j3w1 raised the limit to two steps for these two chip pixels of the touch Working badge only (oq-bfa7f217a5dec98430641fe2).
+const workingPixels = new Set(["207,143", "206,144"]);
+
 export function checkSvgAA(key, entry, c, pair, runnerClass, read = readFixture) {
   requireFact(typeof runnerClass === "string" && runnerClass.length > 0, "runner class missing");
   const { width, height, runs, reference, selectors, base, rectDeltas } = entry;
@@ -139,7 +142,7 @@ export function checkSvgAA(key, entry, c, pair, runnerClass, read = readFixture)
   const result = { kit: { count: 0, delta: 0 }, v138: { count: 0, delta: 0 }, runnerClass };
   const svgCount = { kit: 0, v138: 0 };
   const badgeCap = badge === "Working" ? 2 : badge === "Review" ? 1 : 0;
-  let badgeCount = 0;
+  let badgeCount = 0, badgeDelta = 0;
   const change = (side, i, d) => {
     if (!d) return;
     const x = i % width, y = Math.floor(i / width);
@@ -147,8 +150,10 @@ export function checkSvgAA(key, entry, c, pair, runnerClass, read = readFixture)
     if (selectors.length && boxes.some(b => !b.badge && contains(b))) {
       requireFact(++svgCount[side] <= entry[side].count && d <= entry[side].delta, side + " exceeds SVG limits");
     } else {
-      requireFact(side === "kit" && d === 1 && boxes.some(b => b.badge && contains(b)) &&
+      const step = badge === "Working" && workingPixels.has(`${x},${y}`) ? 2 : 1;
+      requireFact(side === "kit" && d <= step && boxes.some(b => b.badge && contains(b)) &&
         ++badgeCount <= badgeCap, side + " outside named SVG or badge limits");
+      badgeDelta = Math.max(badgeDelta, d);
     }
     result[side].count++;
     result[side].delta = Math.max(result[side].delta, d);
@@ -160,7 +165,7 @@ export function checkSvgAA(key, entry, c, pair, runnerClass, read = readFixture)
     change("kit", i, delta(kit.data, rgba, i));
     change("v138", i, delta(v138.data, referencePage.data, i));
   }
-  if (badge) result.badge = { count: badgeCount, delta: badgeCount ? 1 : 0 };
+  if (badge) result.badge = { count: badgeCount, delta: badgeDelta };
   requireFact(original === base && changed === c.pixels.changed &&
     Math.abs(changed - base) <= entry.kit.count + entry.v138.count + badgeCap, "difference count mismatch");
   return result;
