@@ -2,7 +2,7 @@
 // Inventory C2 row 9 draws two states in #states: Idle (no route bar) and Route navigating (2 px top progress),
 // each with brand "app" and inline J3Tabs ("Work", "Logs"). Focus on the version stamp is driven by real keyboard
 // input on the Idle specimen.
-// Dense steps: not compared yet, moved to #448 (A95); listed apart, never counted as passing. The parity report lists deferred states only once #451 lands.
+// example-dense compares the v1.38 example bar at its dense fit steps, through the controls' density hooks (#448, A95).
 import pkg from "../../package.json" with { type: "json" };
 
 const unit = n => `#states .state-unit:nth-child(${n}) > .state-render .appbar-usage > .j3-app-bar`;
@@ -507,6 +507,21 @@ export default {
       target: "version",
       v138: unit(1),
       kit,
+    },
+    "example-dense": {
+      inventory: "Example bar reaching tight, fallback and fallback-dense fit steps (Usage.vue:369)",
+      drive: "rest",
+      v138: "#example .appbar-usage > .j3-app-bar",
+      kit,
+      props: {
+        brand: "j3w1 / app",
+        tabsLabel: "App sections",
+        tabs: ["Overview", "Releases", "Settings"],
+        activeTab: "Overview",
+        statusText: "✓ 5.0.0",
+        searchAction: true,
+        routeProgress: 62,
+      },
     },
   },
   allow: buildAppBarAllow(pkg.version),
