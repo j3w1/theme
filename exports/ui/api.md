@@ -2516,6 +2516,22 @@ Import from `@j3w1/ui`.
 | `default` | — |
 | `footer` | — |
 
+## J3Prose
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `markdown` | `string` | No | — |
+| `copyable` | `boolean` | No | `true` |
+| `compact` | `boolean` | No | `false` |
+| `as` | `"article" \| "section" \| "div" \| "aside" \| "main"` | No | `"article"` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+
 ## J3MessageList
 
 Import from `@j3w1/ui`.

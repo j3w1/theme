@@ -3641,22 +3641,43 @@ test("A32.4 geometry copied into a capture is not a reference overflow result", 
   assert.equal(judge([capture("rest", []), c], [], ["rest"]).pass, false);
 });
 
-test("A132: parity browser launches with --disable-skia-runtime-opts for both v1.38 and kit (#512)", () => {
-  assert.ok(Array.isArray(parityLib.PARITY_BROWSER_ARGS), "PARITY_BROWSER_ARGS must be exported as an array");
-  assert.ok(Object.isFrozen(parityLib.PARITY_BROWSER_ARGS), "PARITY_BROWSER_ARGS must be frozen");
-  assert.ok(
-    parityLib.PARITY_BROWSER_ARGS.includes("--disable-skia-runtime-opts"),
-    "PARITY_BROWSER_ARGS must include --disable-skia-runtime-opts",
-  );
+test("A132: only components measured with --disable-skia-runtime-opts launch with it, for both v1.38 and kit (#512)", () => {
+  const flag = "--disable-skia-runtime-opts";
+  const flagged = ["j3documentgallery", "j3graph"];
+  for (const id of flagged) assert.deepEqual(parityLib.parityBrowserArgs(id), [flag], id);
+  const others = readdirSync(path.join(parityLib.repoRoot, "packages/ui/tests/parity"))
+    .filter(name => name.endsWith(".mjs")).map(name => name.slice(0, -4)).filter(id => !flagged.includes(id));
+  for (const id of ["j3prose", "j3splitbutton", "j3nodechip"]) assert.ok(others.includes(id), id);
+  for (const id of others) assert.deepEqual(parityLib.parityBrowserArgs(id), [], id);
   const src = readFileSync(path.join(parityLib.repoRoot, "scripts/tooling/parity.mjs"), "utf8");
+  assert.match(src, /const browserArgs = parityBrowserArgs\(component\.id\);/, "parity.mjs must choose the arguments by component");
   assert.match(
     src,
-    /chromium\.launch\(\{\s*headless:\s*true,\s*args:\s*\[\.\.\.PARITY_BROWSER_ARGS\]\s*\}\)/,
-    "parity.mjs must pass PARITY_BROWSER_ARGS to chromium.launch()",
+    /chromium\.launch\(\{\s*headless:\s*true,\s*args:\s*browserArgs\s*\}\)/,
+    "parity.mjs must pass the chosen arguments to chromium.launch()",
   );
-  assert.match(
-    src,
-    /browserArgs:\s*\[\.\.\.PARITY_BROWSER_ARGS\]/,
-    "parity.mjs must record browserArgs in environment",
-  );
+  assert.match(src, /browser: browser\.version\(\), browserArgs,/, "parity.mjs must record browserArgs in environment");
+});
+
+test("A152 records each Markdown fence, line and title rule before and after the fence modifier", async () => {
+  const { proseLayout } = await import("../scripts/tooling/parity.mjs");
+  let corrected = true;
+  const box = (y, height) => ({ getBoundingClientRect: () => ({ x: 15, y, width: 200, height }) });
+  const fence = {
+    ...box(40, 86),
+    classList: {
+      contains: name => name === "j3-prose-code--fence" && corrected,
+      remove: () => { corrected = false; },
+      add: () => { corrected = true; },
+    },
+    querySelectorAll: selector => selector === ".j3-code-line" ? [box(70, 20), box(90, 20)] : [box(41, corrected ? 28 : 29)],
+  };
+  const root = { ...box(30, 150), querySelectorAll: selector => selector === ".j3-prose-code" ? [fence] : [box(30, 10)] };
+  const { before, after } = proseLayout(root, "kit");
+  assert.equal(corrected, true);
+  assert.deepEqual(after.fences[0].lines.map(line => line.y), [40, 60]);
+  assert.equal(after.fences[0].box.y, 10);
+  assert.equal(after.rules[0].y, 0);
+  assert.equal(before.fences[0].bars[0].height, 29);
+  assert.equal(after.fences[0].bars[0].height, 28);
 });
