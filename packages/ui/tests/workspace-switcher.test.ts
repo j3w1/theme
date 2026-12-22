@@ -1,6 +1,5 @@
 import { mount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
-import postcss from "postcss";
 import { createSSRApp, h, nextTick, ref } from "vue";
 import { afterEach, beforeEach, expect, expectTypeOf, it, vi } from "vitest";
 import UI, { components, J3Field, J3Provider, J3WorkspaceSwitcher, type J3WorkspaceSwitcherItem, type J3WorkspaceSwitcherProps } from "../src/index";
@@ -96,7 +95,9 @@ it("skips a disabled workspace, stays closed when disabled and passes selectable
   expect(off.attributes("data-j3-selectable")).toBe("true");
   expect(off.get("button").attributes()).toMatchObject({ id: "switcher", "data-test": "x" });
   expect(off.get("button").attributes("disabled")).toBeDefined();
-  await off.get("button").trigger("keydown", { key: "ArrowDown" });
+  // Vue Test Utils sends nothing to a disabled element, so dispatch the key directly.
+  off.get("button").element.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+  await nextTick();
   expect(off.find('[role="listbox"]').exists()).toBe(false);
 });
 
@@ -144,6 +145,8 @@ it("takes a J3Field's label and help in place of its own", () => {
   expect(wrapper.find(".j3-select-label").exists()).toBe(false);
   expect(wrapper.get("button").attributes("id")).toBe(id);
   expect(wrapper.get("button").attributes("aria-labelledby")?.split(" ")).toContain(`${id}-label`);
+  const help = wrapper.get("button").attributes("aria-describedby");
+  expect(help && wrapper.get(`#${help}`).text()).toBe("Opens first");
 });
 
 it("hydrates server markup with the same trigger and no mismatch", async () => {
@@ -165,15 +168,19 @@ it("hydrates server markup with the same trigger and no mismatch", async () => {
   app.unmount();
 });
 
-it("keeps every rule of its own sheet on the switcher and out of J3Select and J3AppBar on their own", () => {
-  const css = readUiStyles();
-  const start = css.indexOf("/* J3WorkspaceSwitcher:");
-  expect(start).toBeGreaterThanOrEqual(0);
-  const next = css.indexOf("/* J3", start + 10);
-  const selectors: string[] = [];
-  postcss.parse(css.slice(start, next < 0 ? undefined : next)).walkRules(rule => { selectors.push(...rule.selectors); });
-  expect(selectors.length).toBeGreaterThan(0);
-  for (const selector of selectors) expect(selector).toContain(".j3-workspace-switcher");
+it("emits again for the current workspace, shows Choose for a missing key and keeps 1 apart from \"1\"", async () => {
+  const wrapper = mount(J3WorkspaceSwitcher, { props: { items: [{ id: 1, label: "Number" }, { id: "1", label: "Text" }], modelValue: "1" } });
+  expect(wrapper.get("button").text()).toBe("Text");
+  await wrapper.get("button").trigger("click");
+  await wrapper.findAll('[role="option"]')[1].trigger("click");
+  expect(wrapper.emitted("update:modelValue")).toEqual([["1"]]);
+  expect(wrapper.emitted("select")).toHaveLength(1);
+  await wrapper.setProps({ modelValue: "gone" });
+  expect(wrapper.get("button").text()).toBe("Choose");
+});
+
+it("has no stylesheet of its own: J3Select draws it, and J3AppBar owns the app-bar look", () => {
+  expect(readUiStyles()).not.toContain("j3-workspace-switcher");
 });
 
 it("types the model from the item keys", () => {

@@ -159,4 +159,10 @@
   .j3-select .j3-select-option small { margin-inline-start: auto; color: var(--color-v5-muted); }
   .j3-select .j3-select-keys { display: flex; margin-inline-start: auto; gap: var(--v5-size-space-4); }
   .j3-select .j3-select-divider { border-top: var(--v5-size-hair) solid var(--color-v5-line); }
+
+  /* The system's disabled ink already marks the state, so it is not faded a second time. */
+  @media (forced-colors: active) {
+    .j3-select :is(.j3-select-trigger, .j3-select-option):disabled { opacity: 1; border-color: GrayText; color: GrayText; }
+    .j3-select .j3-select-trigger:disabled .j3-select-content > * { color: GrayText; }
+  }
 }

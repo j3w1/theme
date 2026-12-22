@@ -8,7 +8,7 @@ import {
 } from "../metadata/workspace-switcher";
 import J3Select from "./J3Select.vue";
 
-// J3Select is the root, so every other attribute goes where J3Select puts it: class and style there, the rest on the trigger.
+// J3Select is the root, so attributes go where it puts them: class and style there, its own props and events to it, the rest on the trigger.
 defineOptions({ name: "J3WorkspaceSwitcher" });
 const props = withDefaults(defineProps<J3WorkspaceSwitcherProps<T>>(), workspaceSwitcherDefaults);
 const emit = defineEmits<J3WorkspaceSwitcherEvents<T>>();
