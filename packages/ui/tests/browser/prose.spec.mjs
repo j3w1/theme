@@ -763,13 +763,10 @@ test("J3Prose forwarded slots keep every link and its name and avoid inactive ke
   page.on("console", message => { if (message.type() === "error" && message.text().includes("[J3Prose]")) errors.push(message.text()); });
   const slot = (await fixture(page)).locator("#forwarded");
   const names = { guide: "Guide", image: "Installation guide", icon: "Illustration", code: "install", component: "Component guide", decorative: "", empty: "" };
-  // Mounted new-tab links carry the cue once (#548). The server's markup has the author's names.
-  const cued = ["image", "code", "component"];
   for (const output of [slot, page.locator("#prose-server")]) {
     await expect(output.locator("a")).toHaveCount(Object.keys(names).length);
     for (const [id, name] of Object.entries(names)) {
-      const expected = output === slot && cued.includes(id) ? `${name} (opens in new tab)` : name;
-      await expect(output.locator(`a[href="#${id}"]`)).toHaveAccessibleName(expected);
+      await expect(output.locator(`a[href="#${id}"]`)).toHaveAccessibleName(name);
     }
   }
   // One report per nameless link, none for the named ones.
@@ -799,8 +796,8 @@ test("J3Prose rich links keep their native names and inline code yields to an in
       '<span id="code-parent"><code>example</code></span>',
     ].join(""));
   });
-  await expect(slot.locator('a[href="#image"]')).toHaveAccessibleName("Installation guide (opens in new tab)");
-  await expect(slot.locator('a[href="#code"]')).toHaveAccessibleName("install (opens in new tab)");
+  await expect(slot.locator('a[href="#image"]')).toHaveAccessibleName("Installation guide");
+  await expect(slot.locator('a[href="#code"]')).toHaveAccessibleName("install");
   const guide = slot.locator('a[href="#guide"]');
   await expect(guide).toHaveAccessibleName("Read me (opens in new tab)");
   const chip = slot.locator("#code-parent code");
@@ -816,15 +813,16 @@ test("J3Prose rich links keep their native names and inline code yields to an in
   await expect(chip).not.toHaveAttribute("role");
 });
 
-test("J3Prose adds the new-tab cue to the name the browser computes, without changing the link's box", verification({
+test("J3Prose adds the new-tab cue to plain text links only and keeps every other name the browser computes", verification({
   component: "j3prose", category: "structure", states: ["rest", "updated"],
   variants: ["slot", "image", "title", "labelledby", "decorative"],
-  note: "Chromium accessible names, link boxes and page overflow. No screen reader claim.",
+  note: "Chromium accessible names. No screen reader claim.",
 }), async ({ page }) => {
   const slot = (await fixture(page)).locator("#slot");
   await slot.evaluate(el => {
     const star = '<span aria-hidden="true">★</span>';
-    const link = (id, attrs, body, blank = true) => `<p><a href="#${id}" ${blank ? 'target="_blank"' : ""} ${attrs}>${body}</a></p>`;
+    // A div: a block inside the link would close a paragraph and split the link in two.
+    const link = (id, attrs, body) => `<div><a href="#${id}" target="_blank" ${attrs}>${body}</a></div>`;
     el.insertAdjacentHTML("beforeend", [
       '<span id="void-name"></span><span id="alt-name"><img alt="Diagram"></span><span id="hidden-name" hidden>Hidden label</span>',
       link("title", 'title="Titled"', star), link("decorative", "", star), link("mixed", "", "Read the <b>guide</b>"),
@@ -842,15 +840,19 @@ test("J3Prose adds the new-tab cue to the name the browser computes, without cha
       link("figure", "", '<figure><img alt="Factory"><figcaption>Our factory</figcaption></figure>'), link("icon-title", "", '<i title="GitHub"></i>'),
       link("svg-desc", "", "<svg><desc>Created with Sketch.</desc><path/></svg>"), link("article", "", "<article>Card</article>"),
       link("heading", "", "<h3>Heading</h3>"),
+      link("plain", "", "Plain"),
+      // Labels the browser does not read (review a5).
+      '<details><summary>Part</summary><p id="folded">Guide</p></details><div inert><p id="held">Guide</p></div><p id="part"><span hidden>Guide</span></p>',
+      link("folded", 'aria-labelledby="folded"', "Docs"), link("held", 'aria-labelledby="held"', "Docs"), link("part", 'aria-labelledby="part"', "Docs"),
       link("spaced", 'id="my link"', "<b>Guide</b>"), link("twin", 'id="twin"', "<b>Guide</b>"),
     ].join(""));
   });
   const cue = "(opens in new tab)";
   const names = {
-    title: "Titled", decorative: "", mixed: `Read the guide ${cue}`, void: `Fallback ${cue}`,
-    alt: `Diagram ${cue}`, hidden: `Hidden label ${cue}`, cued: `Guide ${cue}`,
-    none: "Docs", svg: "Docs", "empty-alt": "", invisible: "", "by-cued": `x ${cue}`,
-    chart: "Sales by month", inner: "Sales by month", logo: "GitHub Logo", figure: "", "icon-title": "", "svg-desc": "", article: "", heading: "", spaced: `Guide ${cue}`, twin: `Guide ${cue}`,
+    plain: `Plain ${cue}`, void: `Fallback ${cue}`, hidden: `Hidden label ${cue}`, folded: `Docs ${cue}`, held: `Docs ${cue}`, part: `Docs ${cue}`,
+    title: "Titled", decorative: "", mixed: "Read the guide", alt: "Diagram", cued: `Guide ${cue}`,
+    none: "Docs", svg: "Docs", "empty-alt": "", invisible: "", "by-cued": "x",
+    chart: "Sales by month", inner: "Sales by month", logo: "GitHub Logo", figure: "", "icon-title": "", "svg-desc": "", article: "", heading: "Heading", spaced: "Guide", twin: "Guide",
   };
   // Chromium's own accessibility tree: Playwright's name computation differs from it on decorative images.
   const cdp = await page.context().newCDPSession(page);
@@ -873,28 +875,10 @@ test("J3Prose adds the new-tab cue to the name the browser computes, without cha
     await expect.poll(() => nameOf("veiled")).toBe(name);
   }
   await page.evaluate(() => document.body.prepend(Object.assign(document.createElement("div"), { id: "twin", textContent: "Somewhere else" })));
-  await expect.poll(() => nameOf("twin")).toBe(`Guide ${cue}`);
-  const mixed = slot.locator('a[href="#mixed"]');
-  const measured = await mixed.evaluate(el => {
-    const box = () => { const { width, height } = el.getBoundingClientRect(); return [width, height, document.documentElement.scrollWidth, document.documentElement.scrollHeight]; };
-    const before = box();
-    el.querySelector(".j3-prose-tab-hint").remove();
-    return [before, box()];
-  });
-  expect(measured[0]).toEqual(measured[1]);
-  // Flush with the edge of a scroll box that contains it, across and down: the cue adds nothing to scroll (review a4).
-  const overflow = await slot.evaluate(async el => {
-    const image = style => `<img alt="Wide" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" style="${style}">`;
-    const box = (link, img) => `<div class="flush" style="position:relative;overflow:auto;width:300px"><a href="#flush" target="_blank" style="${link}">${image(img)}</a></div>`;
-    el.insertAdjacentHTML("beforeend", box("", "width:100%;height:40px") + box("display:block;height:40px", "display:block;width:100%;height:40px"));
-    await Promise.all([...el.querySelectorAll(".flush img")].map(img => img.decode()));
-    await new Promise(done => setTimeout(done, 50));
-    const extent = () => [...el.querySelectorAll(".flush")].flatMap(box => [box.scrollWidth, box.scrollHeight]);
-    const cues = el.querySelectorAll(".flush .j3-prose-tab-hint");
-    const before = extent();
-    cues.forEach(cue => cue.remove());
-    return { cues: cues.length, before, after: extent() };
-  });
-  expect(overflow.cues).toBe(2);
-  expect(overflow.before).toEqual(overflow.after);
+  await expect.poll(() => nameOf("twin")).toBe("Guide");
+  // The label is read once its part opens, and the text again when it closes.
+  for (const [open, name] of [[true, "Guide"], [false, "Docs"]]) {
+    await slot.locator("details").last().evaluate((el, value) => { el.open = value; }, open);
+    await expect.poll(() => nameOf("folded")).toBe(`${name} ${cue}`);
+  }
 });

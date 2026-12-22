@@ -82,7 +82,6 @@ interface Naming {
   /** Inside content its own markup makes invisible, which a part of it can undo. */
   invisible?: boolean;
 }
-interface LabelSource { el: Element | null; name: string; skip?: Element }
 
 const NOT_CONTENT = 'style, script, template, noscript, [hidden], [aria-hidden="true"]';
 /** Hidden by its own markup, as v-show does. What a stylesheet hides is left to the browser. */
@@ -110,99 +109,59 @@ function contentName(el: Element, how: Naming): string {
   }).join("").trim();
 }
 
-// The new-tab cue must never become a whole name, so it only joins content every browser names from: plain text,
-// ordinary inline elements and images with an alternative (A187). Anything else is left as the author wrote it.
-const NAMING = "span, b, strong, em, i, u, s, small, mark, code, kbd, samp, var, sub, sup, abbr, cite, q, dfn, time, ins, del, bdi, bdo, picture";
-const OWN_NAMING = "[role], [inert], [aria-label], [aria-labelledby], [contenteditable]";
-const VISIBLE = /[\p{L}\p{N}\p{P}\p{S}]/u;
-function surelyNames(el: Element, skip?: Element, invisible = false): boolean {
-  return Array.from(el.childNodes).some(child => {
-    if (child.nodeType === Node.TEXT_NODE) return !invisible && VISIBLE.test(child.textContent ?? "");
-    if (!(child instanceof HTMLElement) || child === skip || isHidden(child) || child.matches(OWN_NAMING)) return false;
-    const unseen = child.style.visibility ? child.style.visibility !== "visible" : invisible;
-    if (child.matches("img")) return !unseen && VISIBLE.test(child.getAttribute("alt") ?? "");
-    return child.matches(NAMING) && !child.shadowRoot && surelyNames(child, skip, unseen);
-  });
+// Ordinary elements whose own text the browser reads. Anything else keeps the label as written, without the cue.
+const TEXT_LABEL = ":is(p, span, b, strong, i, em, small, code, mark, h1, h2, h3, h4, h5, h6, div, li, dt, dd, td, th, caption, figcaption, legend, label, summary):not([role], [aria-label], [aria-labelledby], [contenteditable])";
+const UNREAD = "details:not([open]) > :not(summary:first-of-type), [inert]";
+
+/** The text of a label inside this prose, empty when the browser might not read it. */
+function labelText(id: string): string {
+  const root = host.value;
+  const el = Array.from(root?.querySelectorAll("[id]") ?? []).find(item => item.id === id);
+  if (!root || !el?.matches(TEXT_LABEL) || el.childElementCount) return "";
+  const unread = el.closest(UNREAD);
+  // A closed or inert part around the whole prose hides the link as well.
+  return unread && !unread.contains(root) ? "" : el.textContent?.trim() ?? "";
 }
 
-// Labels may live outside the prose. They are kept as they were when their links were described.
-const labelSources = new Map<string, LabelSource>();
-let labelObserver: MutationObserver | undefined;
-let labelTree: Node | undefined;
-function watchLabels(root: HTMLElement): void {
-  const tree = labelSources.size ? root.getRootNode() : undefined;
-  if (tree === labelTree) return;
-  labelObserver?.disconnect();
-  labelTree = tree;
-  if (!tree || typeof MutationObserver === "undefined") return;
-  labelObserver = new MutationObserver(records => {
-    const current = host.value;
-    if (!current) return;
-    for (const [id, { el, name, skip }] of labelSources) {
-      const next = byId(current, id);
-      if (next !== el || (records.some(record => el?.contains(record.target)) && labelName(el, skip) !== name)) {
-        settle(current);
-        return;
-      }
-    }
-  });
-  labelObserver.observe(tree, {
-    subtree: true, childList: true, characterData: true,
-    attributeFilter: ["id", "aria-label", "alt", "title", "hidden", "aria-hidden", "style"],
-  });
-}
-
-/** Adds the new-tab cue to a link that has a name, and takes it away again when it no longer applies. */
+/**
+ * Adds the new-tab cue to a link of plain text, by its text, its aria-label or a text label inside this prose. A link
+ * that holds elements is left as its author wrote it (Analyst A187): the browser names it better than Prose could.
+ */
 function describeLink(link: HTMLElement, blank: boolean): void {
   const hint = hints.get(link);
   const ids = idsOf(link).filter(id => id !== hint?.id);
-  let sureLabel = false;
-  const labels = blank ? ids.map(id => {
-    const el = byId(link, id);
-    const name = labelName(el, hint);
-    labelSources.set(id, { el, name, skip: hint });
-    if (el && (el.getAttribute("aria-label")?.trim() || surelyNames(el, hint) || (el.matches("img") && name))) sureLabel = true;
-    return name;
-  }).join(" ").trim() : "";
+  const plain = blank && !Array.from(link.children).some(child => child !== hint);
+  const labels = plain ? ids.map(labelText).join(" ") : "";
+  const cued = labels.includes(suffix);
+  const labelled = labels.trim() !== "" && !cued;
   const current = link.getAttribute("aria-label");
   const previous = names.get(link);
   const original = previous && previous.generated === current ? previous.original : current;
-  const authored = labels || original?.trim() || "";
-  const content = blank ? contentName(link, { skip: hint }) : "";
-  const title = link.getAttribute("title")?.trim();
-  const name = authored || content || title || "";
-  const uncued = blank && !name.includes(suffix);
-  const elements = Array.from(link.children).some(child => child !== hint);
-  // Elements keep the browser's own name, with the cue in their content. Beside a title the cue could take its place.
-  const rich = uncued && !authored && elements && !title && surelyNames(link, hint);
-  const labelled = uncued && labels !== "" && sureLabel;
-  // An author's aria-label, or a link of text alone (or only a title), gets a label with the cue.
-  const spoken = uncued && !labels && name !== "" && (authored !== "" || !elements);
-  const refs = [...ids];
-  if (labelled || rich) {
+  if (labelled) {
     const node = hint ?? link.ownerDocument.createElement("span");
     if (!hint) {
       node.id = `j3-prose-tab-${uid}-${++hintSerial}`;
       node.className = HINT;
+      node.hidden = true;
       node.textContent = suffix;
       hints.set(link, node);
     }
-    if (node.hidden !== !rich) node.hidden = !rich;
-    if (link.lastChild !== node) link.append(node);
-    if (labelled) refs.push(node.id);
+    if (node.parentNode !== link) link.append(node);
+    ids.push(node.id);
   } else if (hint) {
     hint.remove();
     hints.delete(link);
   }
-  const labelledBy = refs.join(" ");
-  if ((link.getAttribute("aria-labelledby") ?? "") !== labelledBy) {
-    if (labelledBy) link.setAttribute("aria-labelledby", labelledBy);
+  const refs = ids.join(" ");
+  if ((link.getAttribute("aria-labelledby") ?? "") !== refs) {
+    if (refs) link.setAttribute("aria-labelledby", refs);
     else link.removeAttribute("aria-labelledby");
   }
 
+  const label = original?.trim() || (plain && !hints.has(link) ? link.textContent?.trim() : "");
   let next = original;
-  if (spoken) {
-    next = `${name} ${suffix}`;
+  if (blank && !labelled && !cued && label && !label.includes(suffix)) {
+    next = `${label} ${suffix}`;
     names.set(link, { original, generated: next });
   } else names.delete(link);
   if (hints.has(link) || names.has(link)) describedLinks.add(link);
@@ -281,13 +240,11 @@ function prepare(root: HTMLElement): void {
       if (!chip.hasAttribute("data-copy-chip")) chip.dataset.copyChip = "";
     } else if (managed) release(chip);
   }
-  labelSources.clear();
   for (const link of root.querySelectorAll<HTMLElement>("a")) {
     const blank = owns(link) && link.matches('a[href][target="_blank"]') && !link.querySelector(".j3-prose-out");
     if (blank || describedLinks.has(link)) describeLink(link, blank);
     if (development) reportNameless(link);
   }
-  watchLabels(root);
 }
 
 function dismissPopup(): void {
@@ -459,7 +416,7 @@ function bindHost(): void {
       childList: true,
       subtree: true,
       characterData: true,
-      attributeFilter: ["role", "class", "contenteditable", "data-j3-cmp", "id", "data-inline", "data-copy-value", "data-value", "target", "href", "aria-label", "aria-labelledby", "tabindex", "alt", "title", "hidden", "aria-hidden", "style"],
+      attributeFilter: ["role", "class", "contenteditable", "data-j3-cmp", "id", "data-inline", "data-copy-value", "data-value", "target", "href", "aria-label", "aria-labelledby", "tabindex", "alt", "title", "hidden", "aria-hidden", "style", "open", "inert"],
     });
   }
   settle(root);
@@ -469,7 +426,6 @@ onUpdated(bindHost);
 
 onBeforeUnmount(() => {
   unmounted = true;
-  labelObserver?.disconnect();
   hostObserver?.disconnect();
   hostObserver = null;
   activeCopyRequest?.abort();
