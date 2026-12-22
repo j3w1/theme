@@ -16,6 +16,8 @@ export default {
   },
   parts: {
     root: ":scope",
+    // Its centred initials carry the docs-prose line height (A222).
+    avatar: ":is(.j3-chat-avatar, .j3-chat-row-avatar)",
   },
   states: {
     unread: {
