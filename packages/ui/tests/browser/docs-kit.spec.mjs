@@ -1,0 +1,142 @@
+import { expect, test } from "../../../../tests/browser/evidence-fixture.mjs";
+import { verification } from "../../../../tests/browser/verification.mjs";
+
+const V5 = {
+  focus: "rgb(229, 57, 53)",
+  green: "rgb(130, 217, 160)",
+  danger: "rgb(240, 113, 120)",
+  heading: "rgb(244, 238, 238)",
+  link: "rgb(247, 63, 53)",
+};
+
+const fixture = async (page) => {
+  await page.goto("/tests/browser/harness.html");
+  await page.evaluate(() => import("/tests/browser/docs-kit.ts").then(() => undefined));
+  const root = page.locator("#docs-kit-fixture");
+  await expect(root.locator("#dk-outline a.j3-docs-outline-link").first()).toBeVisible();
+  return root;
+};
+
+test("C6-02 docs-kit base components render v5 styles, keyboard focus rings, and zero horizontal overflow", verification({
+  component: "j3docslayout,j3docsoutline,j3pager,j3apitable,j3dosanddonts,j3callout",
+  category: "keyboard",
+  states: ["default", "active-section", "tip", "error", "focus-visible", "hover"],
+  variants: ["desktop-1440", "narrow-412"],
+  note: "Chromium computed colours, J3DocsOutline keyboard Tab/Enter/click navigation, focus ring and hover underline, J3Pager link focus ring, J3ApiTable desktop 3-col grid vs 412 phone card stacking, J3DosAndDonts tone colours, J3Callout tip/error tones, and zero horizontal overflow at both 1440 and 412.",
+}), async ({ page }) => {
+  const viewport = page.viewportSize();
+  await page.setViewportSize({ width: viewport.width <= 600 ? 412 : 1440, height: viewport.height });
+  const root = await fixture(page);
+
+  // Zero horizontal overflow at current viewport (1440 on desktop project, 412 on narrow project).
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+
+  // J3DocsOutline keyboard focus ring and click navigation.
+  const firstOutlineLink = root.locator("#dk-outline a.j3-docs-outline-link").first();
+  const thirdOutlineLink = root.locator("#dk-outline a.j3-docs-outline-link").nth(2);
+  await page.evaluate(() => {
+    const anchor = document.body.insertBefore(document.createElement("span"), document.body.firstChild);
+    anchor.tabIndex = -1;
+    anchor.focus();
+    anchor.remove();
+  });
+  await page.keyboard.press("Tab");
+  await expect(firstOutlineLink).toBeFocused();
+  await expect(firstOutlineLink).toHaveCSS("outline-style", "solid");
+  await expect(firstOutlineLink).toHaveCSS("outline-color", V5.focus);
+  await expect(firstOutlineLink).toHaveCSS("outline-offset", "2px");
+
+  // Approved text-link rule: hover and focus turn only the underline full red; the ink stays link red.
+  const underline = (link) => link.evaluate((el) => getComputedStyle(el).backgroundImage);
+  const secondOutlineLink = root.locator("#dk-outline a.j3-docs-outline-link").nth(1);
+  const restUnderline = await underline(secondOutlineLink);
+  const fullUnderline = await underline(firstOutlineLink);
+  expect(fullUnderline).not.toBe(restUnderline);
+  await expect(firstOutlineLink).toHaveCSS("color", V5.link);
+  if (await page.evaluate(() => matchMedia("(hover: hover)").matches)) {
+    await secondOutlineLink.hover();
+    expect(await underline(secondOutlineLink)).toBe(fullUnderline);
+    await expect(secondOutlineLink).toHaveCSS("color", V5.link);
+  }
+
+  // Enter follows the focused section link.
+  await page.keyboard.press("Tab");
+  await expect(secondOutlineLink).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(root.locator("#dk-last-nav")).toHaveText("examples");
+
+  await thirdOutlineLink.click();
+  await expect(root.locator("#dk-last-nav")).toHaveText("api");
+  await expect(thirdOutlineLink).toHaveAttribute("aria-current", "location");
+
+  // J3DosAndDonts green/danger heading colours.
+  await expect(root.locator(".j3-dos-and-donts-do .j3-dos-and-donts-heading")).toHaveCSS("color", V5.green);
+  await expect(root.locator(".j3-dos-and-donts-dont .j3-dos-and-donts-heading")).toHaveCSS("color", V5.danger);
+
+  // J3Callout tip/error heading colours.
+  await expect(root.locator("#dk-callout-tip .j3-callout-title")).toHaveCSS("color", V5.green);
+  await expect(root.locator("#dk-callout-error .j3-callout-title")).toHaveCSS("color", V5.danger);
+
+  // J3ApiTable stacks cleanly on <=600 px viewports and renders 3-col header on desktop.
+  const width = page.viewportSize()?.width ?? 1440;
+  await expect(root.locator(".j3-api-table-name").first()).toHaveCSS("min-height", "0px");
+  if (width <= 600) {
+    await expect(root.locator(".j3-api-table-head")).toBeHidden();
+    const name = root.locator(".j3-api-table-name").first();
+    await expect(name).toHaveCSS("margin-inline-start", "0px");
+    await expect(name).toHaveCSS("margin-inline-end", "0px");
+    await expect(name).toHaveCSS("white-space", "normal");
+    const row = root.locator(".j3-api-table-row").first();
+    await expect(row).toHaveCSS("align-items", "baseline");
+    for (const cell of await row.locator('[role="cell"]').all()) {
+      await expect(cell).toHaveCSS("align-self", "auto");
+    }
+  } else {
+    await expect(root.locator(".j3-api-table-head")).toBeVisible();
+  }
+
+  const transparent = await page.evaluate(() => {
+    const sample = document.body.appendChild(document.createElement("div"));
+    sample.style.backgroundColor = "transparent";
+    const color = getComputedStyle(sample).backgroundColor;
+    sample.remove();
+    return color;
+  });
+  await expect(root.locator(".j3-pager-link").first()).toHaveCSS("background-color", transparent);
+  await expect(root.locator(".j3-dos-and-donts-do")).toHaveCSS("background-color", transparent);
+  await expect(root.locator(".j3-dos-and-donts-dont")).toHaveCSS("background-color", transparent);
+
+  // J3Pager focus ring on keyboard Tab.
+  const prevLink = root.locator("#dk-pager a.j3-pager-prev");
+  await prevLink.focus();
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Tab");
+  await expect(prevLink).toBeFocused();
+  await expect(prevLink).toHaveCSS("outline-color", V5.focus);
+  await expect(prevLink).toHaveCSS("color", V5.heading);
+});
+
+test("C6-02 docs-kit base hydrates cleanly from SSR markup with zero mismatches", verification({
+  component: "j3docslayout,j3docsoutline,j3pager,j3apitable,j3dosanddonts,j3callout",
+  category: "rendering",
+  states: ["hydrated"],
+  variants: ["default"],
+  note: "Hydrates all six C6-02 components on top of server-rendered HTML with zero console errors or Vue hydration warnings.",
+}), async ({ page }) => {
+  const warnings = [];
+  page.on("console", (msg) => {
+    if (msg.type() === "error" || msg.type() === "warning") warnings.push(msg.text());
+  });
+  page.on("pageerror", (err) => warnings.push(String(err)));
+
+  await page.goto("/tests/browser/harness.html");
+  const reused = await page.evaluate(async () => {
+    const { hydrate } = await import("/tests/browser/docs-kit-ssr.ts");
+    return hydrate();
+  });
+  expect(reused).toBe(true);
+  await expect(page.locator('#docs-kit-ssr [data-j3-cmp="J3DocsLayout"]')).toBeVisible();
+  await expect(page.locator('#docs-kit-ssr [data-j3-cmp="J3Callout"]')).toBeVisible();
+  expect(warnings).toEqual([]);
+});
