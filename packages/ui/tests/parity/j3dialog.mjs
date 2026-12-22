@@ -252,6 +252,16 @@ export default {
       },
     },
     {
+      id: "a112-composite-standard-w412-touch-dpr1-25-s0-8",
+      ruling: "A112; A29; A89; A87.2: standard w412-touch-dpr1.25-s0.8 composite (343 + 523 + 6 = 872 px, 0 unassigned; A29 title line: 343 px (x=21..363, y=55..55); A89-class frame border seam phase: 523 px (x=6..379, y=103..153); A87.2 title left-bearing overhang (overflow: visible vs v1.38 overflow: hidden): 6 px (x=16..16, y=28..35); measured maxChannelDelta 31; byte-stable over 3 hosted runs)",
+      cause: "standard w412-touch-dpr1.25-s0.8 fractional-DPR composite (343 + 523 + 6 = 872 px, 0 unassigned): A29 title line: 343 px (x=21..363, y=55..55); A89-class frame border seam phase: 523 px (x=6..379, y=103..153); A87.2 title left-bearing overhang (overflow: visible vs v1.38 overflow: hidden): 6 px (x=16..16, y=28..35).",
+      removalTrigger: 451,
+      state: "standard",
+      pixels: {
+        "w412-touch-dpr1.25-s0.8": { v138Size: "385x160", kitSize: "385x160", changed: 872, v138Sha256: "dc3b6cce7babf62bf1f14b0dbc811b50afec53d1ebb3fffaae6f70db7d9124aa", kitSha256: "13803b6664e347c8f7bdb63fac416f2388009ab09934ed95f59e475b41b600bc" },
+      },
+    },
+    {
       id: "a112-composite-submitting-w1024-dpr1-5-s1",
       ruling: "A112; A29; A89; A32.5; A54.2: submitting w1024-dpr1.5-s1 composite (400 + 2 + 27 = 429 px, 0 unassigned via packages/ui/tests/parity/tools/region-mask-attribution.mjs; A29 title line: 400 px (x=31..430, y=66..66); A89-class frame border seam phase: 2 px (x=7..454, y=142..142); A32.5 spinner arc: 27 px (x=373..388, y=172..180); measured maxChannelDelta 63; byte-stable over 4 hosted runs per A54.2). Permanent-cause composite: removed when #451 (per-cause pins / placement pass-through) lands.",
       cause: "submitting w1024-dpr1.5-s1 fractional-DPR composite (400 + 2 + 27 = 429 px, 0 unassigned): A29 title line: 400 px (x=31..430, y=66..66); A89-class frame border seam phase: 2 px (x=7..454, y=142..142); A32.5 spinner arc: 27 px (x=373..388, y=172..180). Permanent-cause composite: removed when #451 (per-cause pins / placement pass-through) lands.",
