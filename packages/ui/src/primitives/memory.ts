@@ -236,7 +236,8 @@ export function useSidebarMemory(id: string, routerKey?: () => string) {
 // A pane can be too short for the saved position: its content arrives later, or
 // shrinks. The saved position then stays, also for other entries and a remount,
 // until the reader scrolls. It is shown as soon as the pane can reach it: on
-// each frame for 1.5 s, and after that when the content changes size.
+// each frame for 1.5 s, and after that when the pane or its content changes size.
+// A hidden pane has no position; it gets the saved one when it shows again.
 // id may be a function, resolved on every read and write; an empty id keeps
 // nothing. The returned restore also carries reread, for a changed key.
 const RETRY = 1500;
@@ -247,20 +248,23 @@ export function useScrollMemory(
   onApply?: () => void,
 ) {
   let element: HTMLElement | null = null;
-  // Where the browser put the element when the memory last placed it, or cut it short.
+  // Where the element was when the memory last placed it, saved it or saw it cut short.
   let applied: Position | null = null;
   const live = (el: HTMLElement): Position => ({ top: el.scrollTop, left: el.scrollLeft });
+  const hasLayout = (el: HTMLElement) => !el.isConnected || (el.checkVisibility?.() ?? true);
   /** The position to keep: the saved one on each axis that the reader has not scrolled. */
   function resolve(el: HTMLElement) {
+    const saved = entry.state.value;
+    if (!applied || !hasLayout(el)) return { now: null, keep: saved, scrolled: false };
     const now = live(el);
     const keep = { ...now };
     let scrolled = false;
     for (const axis of ["top", "left"] as const) {
       const [size, room] = axis === "top" ? [el.scrollHeight, el.clientHeight] : [el.scrollWidth, el.clientWidth];
-      const was = applied?.[axis];
+      const was = applied[axis];
       // At an end that is nearer than the last position: the content shrank, nobody scrolled.
-      const cut = was !== undefined && size > 0 && size - room < Math.abs(was) - 1 && Math.abs(now[axis]) >= size - room - 1;
-      if (now[axis] === was || cut) keep[axis] = entry.state.value[axis];
+      const cut = size > 0 && size - room < Math.abs(was) - 1 && Math.abs(now[axis]) >= size - room - 1;
+      if (now[axis] === was || cut) keep[axis] = saved[axis];
       else scrolled = true;
     }
     return { now, keep, scrolled };
@@ -283,32 +287,31 @@ export function useScrollMemory(
       cancelAnimationFrame(frame);
       frame = 0;
     };
-    // Only while the pane is too short.
+    // The saved position is not shown yet: the pane is too short or hidden.
     let waiting = false;
-    const sizes = typeof ResizeObserver === "function" ? new ResizeObserver(() => retry()) : null;
-    const children = new MutationObserver(() => {
-      for (const child of el.children) sizes?.observe(child);
-      retry();
-    });
     const settle = () => {
       cancel();
+      if (waiting) el.style.removeProperty("overflow-anchor");
       waiting = false;
-      sizes?.disconnect();
-      children.disconnect();
     };
     const wait = () => {
+      cancel();
       if (performance.now() - started < RETRY) frame = requestAnimationFrame(retry);
-      if (waiting) return;
+      // Rows that arrive above the visible part would move the position, as if the reader had scrolled.
+      if (!waiting) el.style.setProperty("overflow-anchor", "none");
       waiting = true;
-      for (const child of el.children) sizes?.observe(child);
-      children.observe(el, { childList: true });
     };
     const apply = () => {
       cancel();
+      if (!hasLayout(el)) {
+        applied = null;
+        return wait();
+      }
       const { top, left } = entry.state.value;
       const before = live(el);
-      el.scrollTop = top;
-      el.scrollLeft = left;
+      // Writing the same position again would stop a smooth scroll.
+      if (before.top !== top) el.scrollTop = top;
+      if (before.left !== left) el.scrollLeft = left;
       // The browser can clamp either axis. Remember what it applied, so its
       // queued scroll event does not pass for the reader's.
       applied = live(el);
@@ -318,34 +321,57 @@ export function useScrollMemory(
     };
     const save = () => {
       const { now, keep, scrolled } = resolve(el);
+      if (!now) return;
       if (!scrolled) {
-        const cut = applied && (now.top !== applied.top || now.left !== applied.left);
+        const cut = now.top !== applied?.top || now.left !== applied.left;
         applied = now;
         if (cut) wait();
         return;
       }
       settle();
+      applied = now;
       entry.save(keep);
     };
     function retry() {
-      if (!waiting || !el.isConnected) return;
+      // At the start nothing can be cut short, so rows that come and go cost no layout.
+      if (!el.isConnected || (!waiting && !applied?.top && !applied?.left)) return;
+      // Hidden: the browser may bring back a position of its own when the pane shows again.
+      if (!hasLayout(el)) {
+        applied = null;
+        return wait();
+      }
       save();
       if (waiting) apply();
     }
+    // Watched all the time, to notice in the same frame that the content shrank.
+    const sizes = typeof ResizeObserver === "function" ? new ResizeObserver(retry) : null;
+    const observe = () => {
+      for (const child of el.children) sizes?.observe(child);
+    };
+    const children = new MutationObserver(() => {
+      observe();
+      retry();
+    });
     const stop = watch(entry.state, () => {
       started = performance.now();
       apply();
     }, { immediate: true, flush: "post" });
-    // A press or key can start a scroll, which a retry on the next frame would stop. A wheel or a finger is one.
-    const inputs = { pointerdown: cancel, keydown: cancel, touchstart: cancel, wheel: settle, touchmove: settle };
+    sizes?.observe(el);
+    observe();
+    // Rows can sit deeper, and can leave and come back before a frame.
+    children.observe(el, { childList: true, subtree: true });
+    // Input can start a scroll, which a retry on the next frame would stop. The scroll itself ends the wait.
+    const inputs = ["pointerdown", "keydown", "touchstart", "wheel", "touchmove"];
     el.addEventListener("scroll", save, { passive: true });
-    for (const [type, act] of Object.entries(inputs)) el.addEventListener(type, act, { passive: true });
+    for (const type of inputs) el.addEventListener(type, cancel, { passive: true });
     cleanup(() => {
       element = null;
       stop();
       settle();
+      sizes?.disconnect();
+      children.disconnect();
       el.removeEventListener("scroll", save);
-      for (const [type, act] of Object.entries(inputs)) el.removeEventListener(type, act);
+      for (const type of inputs) el.removeEventListener(type, cancel);
     });
   }, { immediate: true }));
   return Object.assign(entry.restore, { reread: entry.read, restored: entry.hasStored });
