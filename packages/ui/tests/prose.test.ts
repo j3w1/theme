@@ -1382,6 +1382,13 @@ describe("review a2 of #548", () => {
     view.unmount();
   });
 
+  it("leaves a link that holds elements and has a title as authored, without the cue (A181)", async () => {
+    const view = mount(() => h(J3Prose, null, () => h("a", { ...blank, title: "Docs" }, [h("b", "Guide")])), { attachTo: document.body });
+    await settle();
+    expect(view.get("a").html()).toBe('<a href="/guide" target="_blank" title="Docs"><b>Guide</b></a>');
+    view.unmount();
+  });
+
   it("adds the cue to an author's label on a link that holds elements", async () => {
     const view = mount(() => h(J3Prose, null, () => h("a", { ...blank, "aria-label": "Label" }, [h("b", "Guide")])), { attachTo: document.body });
     await settle();
