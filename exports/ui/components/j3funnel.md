@@ -99,5 +99,5 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- J3Graph
-- J3NodeChip
+- [J3Graph](https://j3w1.github.io/theme/components/j3graph/)
+- [J3NodeChip](https://j3w1.github.io/theme/components/j3nodechip/)

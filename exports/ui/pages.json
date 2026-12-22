@@ -7,7 +7,7 @@
   "version": "5.0.0-alpha.0",
   "counts": {
     "components": 153,
-    "shippedComponents": 116,
+    "shippedComponents": 122,
     "pages": 41,
     "total": 194
   },
@@ -196,9 +196,9 @@
         "j3watchlist"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3assetrow/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3assetrow.md"
     },
     {
       "id": "j3avatar",
@@ -1750,9 +1750,9 @@
         "j3nodechip"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3graph/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3graph.md"
     },
     {
       "id": "j3grid",
@@ -2433,9 +2433,9 @@
         "j3graph"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3nodechip/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3nodechip.md"
     },
     {
       "id": "j3numberfield",
@@ -2589,9 +2589,9 @@
         "j3toolbar"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3pagination/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3pagination.md"
     },
     {
       "id": "j3panel",
@@ -2774,9 +2774,9 @@
         "j3match"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3prose/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3prose.md"
     },
     {
       "id": "j3provider",
@@ -4003,9 +4003,9 @@
         "j3pagination"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3toolbar/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3toolbar.md"
     },
     {
       "id": "j3tooltip",

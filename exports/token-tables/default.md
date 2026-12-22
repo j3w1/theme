@@ -2,7 +2,7 @@
 
 Theme 4.0.0 · Profile `default`
 
-Source: [resolved tokens](../tokens.resolved.json) (`sha256-bz28NYewoUBi4m5CLh+Dt3kLuoctX9aGew/k20UPa/k=`).
+Source: [resolved tokens](../tokens.resolved.json) (`sha256-HT2aoq0Lyd/MYdZ39zhdmUnb0wRgh3xMjtk1rJt170c=`).
 
 Use the pinned approved default profile. Pending roles in that profile use-and-report their decision IDs; this does not approve them. Proposed profiles are preview-only and blocked for delivery. Heritage profiles are historical-only. Deprecated or heritage roles are blocked for new approved-profile mappings. Consume roles within their documented scope, never primitives. Release numbering does not approve profiles or tokens.
 
