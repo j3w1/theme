@@ -1,1 +1,501 @@
-{}
+{
+  "j3graph/default/w412-dpr1-s1.15": {
+    "width": 370,
+    "height": 700,
+    "reference": "50802116977",
+    "runs": [
+      "50770055080",
+      "50773437808",
+      "50797133056",
+      "50802116977",
+      "50802122802",
+      "50802128337",
+      "50802134052"
+    ],
+    "base": 0,
+    "kit": {
+      "count": 6,
+      "delta": 22
+    },
+    "v138": {
+      "count": 0,
+      "delta": 0
+    },
+    "selectors": [
+      ".j3-graph-plane button:first-of-type .j3-status svg"
+    ],
+    "rectDeltas": []
+  },
+  "j3graph/default/w412-dpr1-s1.3": {
+    "width": 370,
+    "height": 700,
+    "reference": "50802116977",
+    "runs": [
+      "50770055080",
+      "50773437808",
+      "50797133056",
+      "50802116977",
+      "50802122802",
+      "50802128337",
+      "50802134052"
+    ],
+    "base": 0,
+    "kit": {
+      "count": 6,
+      "delta": 13
+    },
+    "v138": {
+      "count": 0,
+      "delta": 0
+    },
+    "selectors": [
+      ".j3-graph-plane button:first-of-type .j3-status svg"
+    ],
+    "rectDeltas": [],
+    "replaces": "a124-a59b-default-w412-dpr1-working-glyph"
+  },
+  "j3graph/default/w412-touch-dpr1-s1.15": {
+    "width": 374,
+    "height": 700,
+    "reference": "50802122802",
+    "runs": [
+      "50770055080",
+      "50773437808",
+      "50797133056",
+      "50802116977",
+      "50802122802",
+      "50802128337",
+      "50802134052"
+    ],
+    "base": 0,
+    "kit": {
+      "count": 6,
+      "delta": 22
+    },
+    "v138": {
+      "count": 0,
+      "delta": 0
+    },
+    "selectors": [
+      ".j3-graph-plane button:first-of-type .j3-status svg"
+    ],
+    "rectDeltas": []
+  },
+  "j3graph/default/w412-touch-dpr1-s1.3": {
+    "width": 374,
+    "height": 700,
+    "reference": "50802116977",
+    "runs": [
+      "50770055080",
+      "50773437808",
+      "50797133056",
+      "50802116977",
+      "50802122802",
+      "50802128337",
+      "50802134052"
+    ],
+    "base": 0,
+    "kit": {
+      "count": 6,
+      "delta": 13
+    },
+    "v138": {
+      "count": 0,
+      "delta": 0
+    },
+    "selectors": [
+      ".j3-graph-plane button:first-of-type .j3-status svg"
+    ],
+    "rectDeltas": [],
+    "replaces": "a124-a59b-default-w412-dpr1-working-glyph"
+  },
+  "j3graph/default/w412-touch-dpr1-s2": {
+    "width": 374,
+    "height": 731,
+    "reference": "50802116977",
+    "runs": [
+      "50770055080",
+      "50773437808",
+      "50797133056",
+      "50802116977",
+      "50802122802",
+      "50802128337",
+      "50802134052"
+    ],
+    "base": 0,
+    "kit": {
+      "count": 4,
+      "delta": 12
+    },
+    "v138": {
+      "count": 0,
+      "delta": 0
+    },
+    "selectors": [
+      ".j3-graph-plane button:first-of-type .j3-status svg"
+    ],
+    "rectDeltas": [],
+    "badge": "Working",
+    "replaces": "a124-a59b-default-w412-dpr1-working-glyph"
+  },
+  "j3graph/edge-hot/w1280-dpr1-s1": {
+    "width": 742,
+    "height": 592,
+    "reference": "50802122802",
+    "runs": [
+      "50770055080",
+      "50773437808",
+      "50797133056",
+      "50802116977",
+      "50802122802",
+      "50802128337",
+      "50802134052"
+    ],
+    "base": 30283,
+    "kit": {
+      "count": 2,
+      "delta": 6
+    },
+    "v138": {
+      "count": 2,
+      "delta": 6
+    },
+    "selectors": [
+      "path:is(.j3-edge, .j3-graph-edge)[data-link=\"publish\"]"
+    ],
+    "rectDeltas": [],
+    "replaces": "a120-edge-hot-s1-w1280-pixels"
+  },
+  "j3graph/edge-hot/w1024-dpr1-s1": {
+    "width": 722,
+    "height": 592,
+    "reference": "50802116977",
+    "runs": [
+      "50770055080",
+      "50773437808",
+      "50797133056",
+      "50802116977",
+      "50802122802",
+      "50802128337",
+      "50802134052"
+    ],
+    "base": 30283,
+    "kit": {
+      "count": 2,
+      "delta": 6
+    },
+    "v138": {
+      "count": 2,
+      "delta": 6
+    },
+    "selectors": [
+      "path:is(.j3-edge, .j3-graph-edge)[data-link=\"publish\"]"
+    ],
+    "rectDeltas": [],
+    "replaces": "a120-edge-hot-s1-w1024-pixels"
+  },
+  "j3graph/edge-hot/w412-dpr1-s1": {
+    "width": 370,
+    "height": 700,
+    "reference": "50802116977",
+    "runs": [
+      "50770055080",
+      "50773437808",
+      "50797133056",
+      "50802116977",
+      "50802122802",
+      "50802128337",
+      "50802134052"
+    ],
+    "base": 45622,
+    "kit": {
+      "count": 2,
+      "delta": 6
+    },
+    "v138": {
+      "count": 2,
+      "delta": 8
+    },
+    "selectors": [
+      "path:is(.j3-edge, .j3-graph-edge)[data-link=\"publish\"]"
+    ],
+    "rectDeltas": [
+      {
+        "part": "edge",
+        "property": "x",
+        "v138": 189.9140625,
+        "kit": 192.25,
+        "delta": 2.3359375
+      },
+      {
+        "part": "endpointBody",
+        "property": "x",
+        "v138": 106.4140625,
+        "kit": 108.75,
+        "delta": 2.3359375
+      }
+    ],
+    "replaces": "a124-edge-hot-w412-s1-pixels"
+  },
+  "j3graph/edge-hot/w412-touch-dpr1-s1": {
+    "width": 374,
+    "height": 700,
+    "reference": "50802116977",
+    "runs": [
+      "50770055080",
+      "50773437808",
+      "50797133056",
+      "50802116977",
+      "50802122802",
+      "50802128337",
+      "50802134052"
+    ],
+    "base": 45622,
+    "kit": {
+      "count": 2,
+      "delta": 6
+    },
+    "v138": {
+      "count": 2,
+      "delta": 8
+    },
+    "selectors": [
+      "path:is(.j3-edge, .j3-graph-edge)[data-link=\"publish\"]"
+    ],
+    "rectDeltas": [
+      {
+        "part": "edge",
+        "property": "x",
+        "v138": 187.9140625,
+        "kit": 190.25,
+        "delta": 2.3359375
+      },
+      {
+        "part": "endpointBody",
+        "property": "x",
+        "v138": 104.4140625,
+        "kit": 106.75,
+        "delta": 2.3359375
+      }
+    ],
+    "replaces": "a124-edge-hot-w412-s1-pixels"
+  },
+  "j3graph/default/w412-dpr1-s2": {
+    "width": 370,
+    "height": 731,
+    "reference": "50802116977",
+    "runs": [
+      "50770055080",
+      "50773437808",
+      "50797133056",
+      "50802116977",
+      "50802122802",
+      "50802128337",
+      "50802134052"
+    ],
+    "base": 31210,
+    "kit": {
+      "count": 0,
+      "delta": 0
+    },
+    "v138": {
+      "count": 0,
+      "delta": 0
+    },
+    "selectors": [],
+    "rectDeltas": [
+      {
+        "part": "edge",
+        "property": "x",
+        "v138": 96.24791717529297,
+        "kit": 295.70416259765625,
+        "delta": 199.45624542236328
+      },
+      {
+        "part": "edge",
+        "property": "width",
+        "v138": 52.541664123535156,
+        "kit": 52.54168701171875,
+        "delta": 0.00002288818359375
+      },
+      {
+        "part": "edge",
+        "property": "height",
+        "v138": 168.13336181640625,
+        "kit": 148.73333740234375,
+        "delta": -19.4000244140625
+      },
+      {
+        "part": "endpointBody",
+        "property": "x",
+        "v138": 133.83541870117188,
+        "kit": 119.89167022705078,
+        "delta": -13.943748474121094
+      }
+    ],
+    "badge": "Review",
+    "replaces": "a124-default-s2-w412-fine-pixels"
+  },
+  "j3graph/edge-hot/w412-dpr1-s2": {
+    "width": 370,
+    "height": 731,
+    "reference": "50802116977",
+    "runs": [
+      "50770055080",
+      "50773437808",
+      "50797133056",
+      "50802116977",
+      "50802122802",
+      "50802128337",
+      "50802134052"
+    ],
+    "base": 92279,
+    "kit": {
+      "count": 2,
+      "delta": 5
+    },
+    "v138": {
+      "count": 0,
+      "delta": 0
+    },
+    "selectors": [
+      "path:is(.j3-edge, .j3-graph-edge)[data-link=\"draft\"]"
+    ],
+    "rectDeltas": [
+      {
+        "part": "edge",
+        "property": "x",
+        "v138": 96.24791717529297,
+        "kit": 295.70416259765625,
+        "delta": 199.45624542236328
+      },
+      {
+        "part": "edge",
+        "property": "width",
+        "v138": 52.541664123535156,
+        "kit": 52.54168701171875,
+        "delta": 0.00002288818359375
+      },
+      {
+        "part": "edge",
+        "property": "height",
+        "v138": 168.13336181640625,
+        "kit": 148.73333740234375,
+        "delta": -19.4000244140625
+      },
+      {
+        "part": "endpointBody",
+        "property": "x",
+        "v138": 133.83541870117188,
+        "kit": 119.89167022705078,
+        "delta": -13.943748474121094
+      }
+    ],
+    "replaces": "a124-edge-hot-s2-w412-fine-pixels"
+  },
+  "j3documentgallery/list-view/w1440-dpr1-s1": {
+    "width": 768,
+    "height": 381,
+    "reference": "50856070036",
+    "runs": [
+      "50794085473",
+      "50797474002",
+      "50799968892",
+      "50802340454",
+      "50805735684",
+      "50856070036"
+    ],
+    "base": 19,
+    "kit": {
+      "count": 19,
+      "delta": 40
+    },
+    "v138": {
+      "count": 0,
+      "delta": 0
+    },
+    "selectors": [
+      ".field.search .input-box > :first-child svg, .field.search .input-box > svg:first-child, .j3-search-field-lens svg",
+      ".dc-redact-btn svg, .j3-doc-card-redact svg"
+    ],
+    "rectDeltas": [],
+    "replaces": "a115-svg-icon-raster-phase-list-pixels"
+  },
+  "j3documentgallery/list-view/w1280-dpr1-s1": {
+    "width": 768,
+    "height": 381,
+    "reference": "50794085473",
+    "runs": [
+      "50794085473",
+      "50797474002",
+      "50799968892",
+      "50802340454",
+      "50805735684"
+    ],
+    "base": 0,
+    "kit": {
+      "count": 19,
+      "delta": 40
+    },
+    "v138": {
+      "count": 0,
+      "delta": 0
+    },
+    "selectors": [
+      ".field.search .input-box > :first-child svg, .field.search .input-box > svg:first-child, .j3-search-field-lens svg",
+      ".dc-redact-btn svg, .j3-doc-card-redact svg"
+    ],
+    "rectDeltas": [],
+    "replaces": "a115-svg-icon-raster-phase-list-pixels"
+  },
+  "j3documentgallery/list-view/w1440-dpr1-s1.3": {
+    "width": 768,
+    "height": 391,
+    "reference": "50797474002",
+    "runs": [
+      "50794085473",
+      "50797474002",
+      "50799968892",
+      "50802340454",
+      "50805735684"
+    ],
+    "base": 0,
+    "kit": {
+      "count": 45,
+      "delta": 40
+    },
+    "v138": {
+      "count": 0,
+      "delta": 0
+    },
+    "selectors": [
+      ".field.search .input-box > :first-child svg, .field.search .input-box > svg:first-child, .j3-search-field-lens svg",
+      ".dc-redact-btn svg, .j3-doc-card-redact svg"
+    ],
+    "rectDeltas": []
+  },
+  "j3splitbutton/primary-focus-main/w412-dpr1-s2": {
+    "width": 164,
+    "height": 32,
+    "reference": "50850055956",
+    "runs": [
+      "50850055956",
+      "50850063068",
+      "50850071180"
+    ],
+    "base": 608,
+    "kit": {
+      "count": 0,
+      "delta": 0
+    },
+    "v138": {
+      "count": 2,
+      "delta": 229
+    },
+    "selectors": [
+      "button[aria-haspopup=\"menu\"] svg"
+    ],
+    "rectDeltas": [],
+    "replaces": "a121-r4-focus-main-pixels"
+  }
+}
