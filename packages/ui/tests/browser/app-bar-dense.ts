@@ -43,6 +43,8 @@ const tabs = () => h(J3Tabs, { label: "Sections", items: ["Work", "Logs"], model
 const bar = (id: string, children: () => unknown) =>
   h("div", { "data-id": id, style: `width: ${width.value}px` }, [children() as never]);
 
+// The value is 5ch wide, so the kit's font must be in place before the first render on every host.
+await Promise.all([...document.fonts].filter(face => face.family.includes("Hack")).map(face => face.load()));
 createApp(() =>
   h(J3Provider, null, () => [
     bar("dense", () =>
