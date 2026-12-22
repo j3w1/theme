@@ -1,3 +1,4 @@
+import { operationsErrorHeights } from "./tools/operations-error.mjs";
 import { operationsLoading } from "./tools/operations-loading.mjs";
 
 // J3Heatmap against the pinned v1.38 docs page, for scripts/tooling/parity.mjs (docs/ci.md).
@@ -59,5 +60,5 @@ export default {
       props: { error: "Could not load the report." },
     },
   },
-  allow: operationsLoading,
+  allow: [...operationsLoading, ...operationsErrorHeights],
 };
