@@ -15,22 +15,16 @@ body {
 
 .docs-app {
   display: grid;
-  grid-template-rows: 40px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
   height: 100dvh;
   min-height: 0;
   background: var(--color-v5-canvas);
 }
 
-/* Top bar: single 40 px row matching the classic docs frame. */
-.docs-top {
-  display: flex;
-  align-items: center;
-  height: 40px;
-  padding: 0 var(--v5-size-space-12);
-  gap: var(--v5-size-space-12);
-  background: var(--color-v5-canvas);
-  border-bottom: 1px solid var(--color-v5-line);
-  min-width: 0;
+/* Top bar: one 40 px row. */
+.docs-bar {
+  min-height: 40px;
 }
 
 .docs-brand {
@@ -57,69 +51,9 @@ body {
   flex: none;
 }
 
-.docs-tabs {
-  display: flex;
-  align-items: stretch;
-  align-self: stretch;
-  gap: 0;
-  margin-left: var(--v5-size-space-8);
-  min-width: 0;
-}
-
-.docs-tabs a {
-  display: flex;
-  align-items: center;
-  height: 100%;
-  padding: 0 var(--v5-size-space-10);
-  font-size: var(--v5-type-font-ui);
-  color: var(--color-v5-rose);
-  text-decoration: none;
-  white-space: nowrap;
-  position: relative;
-}
-
-.docs-tabs a::after {
-  content: "";
-  position: absolute;
-  left: var(--v5-size-space-10);
-  right: var(--v5-size-space-10);
-  bottom: -1px;
-  height: 2px;
-  background: var(--color-v5-active);
-  transform: scaleX(0);
-  transition: transform var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
-}
-
-.docs-tabs a:hover {
-  color: var(--color-v5-heading);
-}
-
-.docs-tabs a[aria-current="page"] {
-  color: var(--color-v5-heading);
-  font-weight: 600;
-}
-
-.docs-tabs a[aria-current="page"]::after {
-  transform: scaleX(1);
-}
-
-.docs-tabs a:focus-visible {
-  outline: 1px solid var(--color-v5-focus);
-  outline-offset: -1px;
-}
-
-.docs-top-end {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: var(--v5-size-space-8);
-  min-width: 0;
-}
-
-.docs-stamp {
-  font-size: var(--v5-type-font-caption);
-  color: var(--color-v5-subtle);
-  white-space: nowrap;
+.docs-search {
+  width: 200px;
+  max-width: 28vw;
 }
 
 .docs-github-link {
@@ -169,7 +103,33 @@ body {
   color: var(--color-v5-subtle);
 }
 
-/* Main article container inside J3DocsLayout default slot. */
+/* Three columns, each scrolling on its own: 240, up to 760 of reading width, 200. */
+.docs-shell {
+  grid-template-columns: 240px minmax(0, 1fr) 200px;
+  grid-template-rows: minmax(0, 1fr);
+  align-items: stretch;
+  gap: 0;
+  min-height: 0;
+}
+
+.docs-side {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100%;
+  min-height: 0;
+  border-right: 1px solid var(--color-v5-line);
+}
+
+.docs-article,
+.docs-outline {
+  height: 100%;
+  min-height: 0;
+}
+
+.docs-outline {
+  border-left: 1px solid var(--color-v5-line);
+}
+
 .docs-main-wrap {
   padding: var(--v5-size-space-20) 32px 48px;
 }
@@ -180,8 +140,14 @@ body {
   min-width: 0;
 }
 
-.docs-main[data-wide="true"] {
-  max-width: 960px;
+.docs-main--alone {
+  width: 100%;
+  padding: var(--v5-size-space-20) 0 48px;
+}
+
+/* Sections take the full article width; only reading text keeps its measure. */
+.docs-prose {
+  max-width: none;
 }
 
 /* Page header region. */
@@ -211,17 +177,31 @@ body {
 }
 
 /* Page body sections. */
+.docs-component-body,
+.docs-page-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--v5-size-space-24);
+}
+
 .docs-section {
-  margin: var(--v5-size-space-24) 0 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--v5-size-space-12);
   scroll-margin-top: var(--v5-size-space-12);
+}
+
+.docs-section > :is(h2, p, ul) {
+  margin: 0;
+}
+
+.docs-section > :is(p, ul),
+.docs-phone-note > p {
+  max-width: var(--v5-type-measure);
 }
 
 .docs-section > h2 {
   scroll-margin-top: var(--v5-size-space-12);
-}
-
-.docs-phone-note {
-  margin-top: var(--v5-size-space-12);
 }
 
 .docs-phone-note strong {
@@ -293,34 +273,6 @@ body {
   outline-offset: var(--v5-size-space-2);
 }
 
-/* Outline extra links. */
-.docs-rail-extra {
-  display: grid;
-  gap: 0;
-  margin-top: var(--v5-size-space-12);
-  padding-top: var(--v5-size-space-8);
-  border-top: 1px solid var(--color-v5-line);
-}
-
-.docs-rail-extra a {
-  display: flex;
-  align-items: center;
-  gap: var(--v5-size-space-6);
-  min-height: var(--v5-size-control-height);
-  font-size: var(--v5-type-font-ui);
-  color: var(--color-v5-rose);
-  text-decoration: none;
-}
-
-.docs-rail-extra a:hover {
-  color: var(--color-v5-heading);
-}
-
-.docs-rail-extra a:focus-visible {
-  outline: 1px solid var(--color-v5-focus);
-  outline-offset: -1px;
-}
-
 /* Footer with J3Pager and metadata strip. */
 .docs-footer {
   display: block;
@@ -376,40 +328,37 @@ body {
   text-decoration-color: var(--color-v5-active);
 }
 
-.docs-mobile-nav {
-  padding: 0;
-}
-
 .docs-nav-toggle {
   display: none;
 }
 
-/* Responsive folds for narrow desktops, tablets, and phones. */
-@media (max-width: 1279px) {
-  .docs-stamp {
+/* Below 1200 px the outline folds into the Contents menu; below 841 px the sidebar moves to a drawer. */
+@media (max-width: 1199px) {
+  .docs-shell {
+    grid-template-columns: 240px minmax(0, 1fr);
+  }
+
+  .docs-outline {
     display: none;
   }
-}
 
-@media (max-width: 1199px) {
   .docs-contents-menu {
     display: inline-flex;
   }
 }
 
-@media (max-width: 1023px) {
-  .docs-tabs a {
-    padding: 0 var(--v5-size-space-6);
-  }
-}
-
 @media (max-width: 840px) {
-  .docs-nav-toggle {
-    display: inline-flex;
+  .docs-shell {
+    grid-template-columns: minmax(0, 1fr);
   }
 
+  .docs-side,
   .docs-tabs {
     display: none;
+  }
+
+  .docs-nav-toggle {
+    display: inline-flex;
   }
 
   .docs-main-wrap {
@@ -418,18 +367,7 @@ body {
 }
 
 @media (max-width: 600px) {
-  .docs-top {
-    gap: var(--v5-size-space-8);
-    padding: 0 var(--v5-size-space-8);
-  }
-
-  .docs-brand {
-    overflow: hidden;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .docs-tabs a::after {
-    transition: none;
+  .docs-search {
+    width: auto;
   }
 }

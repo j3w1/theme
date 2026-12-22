@@ -35,7 +35,11 @@ const liveProps = computed(() =>
       <h2>Usage</h2>
       <J3Code lang="ts" label="ts · import" :text="model.importSnippet" />
       <p>{{ model.usage.summary }}</p>
-      <J3DosAndDonts :good="model.usage.doAndDont.good" :bad="model.usage.doAndDont.bad" />
+      <J3DosAndDonts
+        v-if="model.usage.doAndDont.do.length && model.usage.doAndDont.dont.length"
+        :good="model.usage.doAndDont.good"
+        :bad="model.usage.doAndDont.bad"
+      />
       <div class="docs-phone-note">
         <strong>On phones</strong>
         <p>{{ model.usage.onPhones }}</p>
