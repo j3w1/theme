@@ -143,6 +143,7 @@
   .j3-doc-viewer-thumb > .j3-button-label { display: contents; }
 
   .j3-doc-viewer-thumb-number {
+    color: var(--color-v5-bright);
     font-size: var(--v5-type-font-caption);
     font-weight: var(--font-weight-bold);
   }

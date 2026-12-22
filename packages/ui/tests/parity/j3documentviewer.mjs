@@ -101,7 +101,7 @@ export default {
       drive: "rest",
       v138: unit(1),
       kit: "#pf-doc-viewer",
-      parts: { page: ".pdf-sheet, .j3-doc-viewer-sheet", paragraph: ":is(.pdf-sheet, .j3-doc-viewer-sheet) section p" },
+      parts: { page: ".pdf-sheet, .j3-doc-viewer-sheet", paragraph: ":is(.pdf-sheet, .j3-doc-viewer-sheet) section:nth-of-type(1) p:nth-of-type(1)" },
       props: {
         docId: "doc-w12",
         title: "W12 · Commercial settlement pack.pdf",

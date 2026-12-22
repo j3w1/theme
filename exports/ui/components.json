@@ -10309,6 +10309,7 @@
       "group": "Documents and media > Viewers",
       "import": "@j3w1/ui",
       "tokens": [
+        "--color-v5-bright",
         "--color-v5-data-rule",
         "--color-v5-document-page",
         "--color-v5-heading",
