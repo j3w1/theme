@@ -28,7 +28,7 @@ function cacheAddress(key: string, state: unknown, routerKey?: () => string) {
   return { owner: window, field: JSON.stringify([key, window.location.href, typeof state, String(state)]) };
 }
 
-// Every history write goes through one budget. Browsers limit history calls
+// Every history.state write goes through one budget. Browsers limit history calls
 // (Safari allows 100 in 30 s and throws beyond it; Chrome drops calls after 200
 // in 10 s), and the limit counts the app's own pushState too, so a scroll burst
 // must never use it up. A bucket of 50 writes refills one a second, so at most

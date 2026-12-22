@@ -1,6 +1,6 @@
 // Open groups per history entry (#452, Analyst A177). They live in this document, and in the entry's own Navigation API
 // state for a reload. A push never copies that state, and history.state and web storage stay untouched. A browser
-// without the API remembers no groups.
+// without the API remembers no groups. These writes follow a click or a navigation, so the scroll budget leaves them out.
 
 import { GROUPS } from "./memory";
 

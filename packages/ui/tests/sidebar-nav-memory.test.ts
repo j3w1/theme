@@ -1579,3 +1579,80 @@ it("keeps saved disclosure intent across a delayed-data remount in both controll
     navHost.cleanup();
   }
 });
+
+// Review a1 of #585: the groups an entry keeps stay tied to the item the reader left them with.
+const bound = (scrollKey: string, modelValue?: string) => mount(J3SidebarNav, { props: { groups, scrollKey, modelValue }, attachTo: document.body });
+const expanded = (wrapper: ReturnType<typeof mount>, label: string) => titleOf(wrapper, label).attributes("aria-expanded");
+
+it.each([undefined, "/"])("applies the kept groups when the app sets the current item only after the mount (from %s)", async (first) => {
+  const navHost = stubNavigation({ router: "late" });
+  try {
+    const before = bound("late/mount", "overview");
+    await nextTick();
+    await titleOf(before, "Settings").trigger("click");
+    await titleOf(before, "Workspace").trigger("click");
+    before.unmount();
+
+    const after = bound("late/mount", first);
+    await settled();
+    await after.setProps({ modelValue: "overview" });
+    await settled();
+    expect(expanded(after, "Settings")).toBe("false");
+    expect(expanded(after, "Workspace")).toBe("false");
+    after.unmount();
+  } finally {
+    navHost.cleanup();
+  }
+});
+
+it("keeps an entry's groups through Back and Forward while the router still shows the other page", async () => {
+  const navHost = stubNavigation({ router: "slow" });
+  try {
+    const nav = bound("late/router", "overview");
+    await settled();
+    await titleOf(nav, "Workspace").trigger("click");
+    navHost.push({ router: "b" });
+    await nav.setProps({ modelValue: "profile" });
+    await settled();
+    // Back is refused by a guard, then allowed. The model never changed in between.
+    navHost.back();
+    await settled();
+    navHost.forward();
+    await settled();
+    navHost.back();
+    await settled();
+    expect(expanded(nav, "Workspace")).toBe("false");
+    await nav.setProps({ modelValue: "overview" });
+    await settled();
+    expect(expanded(nav, "Workspace")).toBe("false");
+    nav.unmount();
+    // The routed page's own nav finds the same groups.
+    const routed = bound("late/router", "overview");
+    await settled();
+    expect(expanded(routed, "Workspace")).toBe("false");
+    routed.unmount();
+  } finally {
+    navHost.cleanup();
+  }
+});
+
+it.each([["sets", "profile"], ["clears", undefined]])("keeps the left entry's groups when the app %s the item before it navigates", async (_, next) => {
+  const navHost = stubNavigation({ router: "early" });
+  try {
+    const nav = bound("early/model", "overview");
+    await settled();
+    await titleOf(nav, "Workspace").trigger("click");
+    await nav.setProps({ modelValue: next });
+    await settled();
+    navHost.push({ router: "b" });
+    await nav.setProps({ modelValue: "profile" });
+    await settled();
+    navHost.back();
+    await nav.setProps({ modelValue: "overview" });
+    await settled();
+    expect(expanded(nav, "Workspace")).toBe("false");
+    nav.unmount();
+  } finally {
+    navHost.cleanup();
+  }
+});

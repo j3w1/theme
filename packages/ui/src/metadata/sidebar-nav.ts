@@ -62,7 +62,7 @@ export interface J3SidebarNavProps {
   label?: string;
   /** The current item's value (v-model). Left unset, the nav keeps its own current item. */
   modelValue?: J3SidebarNavValue;
-  /** Remembers the scroll position per history entry under this key, as J3ScrollArea; without one nothing is kept. */
+  /** Remembers the scroll position and the open groups per history entry under this key; without one nothing is kept. */
   scrollKey?: string;
   selectable?: J3Selectable;
 }
