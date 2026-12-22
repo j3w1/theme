@@ -91,6 +91,6 @@ Import from `@j3w1/ui/docs`.
 
 ## Related
 
-- J3DocsLayout
-- J3DocsOutline
+- [J3DocsLayout](https://j3w1.github.io/theme/components/j3docslayout/)
+- [J3DocsOutline](https://j3w1.github.io/theme/components/j3docsoutline/)
 - [J3DocsSearch](https://j3w1.github.io/theme/components/j3docssearch/)
