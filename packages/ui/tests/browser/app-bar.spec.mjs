@@ -584,7 +584,8 @@ test("J3AppBar hydrates SSR markup with zero hydration warnings and interactive 
 });
 
 // v1.38's final cascade at the dense steps, from design/docs-site-v1.38.html: a bar rendered outside the docs containers
-// (A15) with data-fit set, its controls cloned from their own docs pages (html:1115, 1121-1129, 1437, 2199). The picker
+// (A15) with data-fit set, its controls cloned from their own docs pages (html:1115, 1121-1129, 1437, 2199). v1.38's own #gallery-shell bar reads
+// data-fit="dense" from 390 px down to 320 px, and its "Auto" switch is 44 x 24 px there with the values below (A189). The picker
 // measured 61.859375 px wide there: a 5ch value (31.86 px), a 4 px gap, the 8 px chevron, 16 px padding and the frame.
 const DENSE = {
   hiddenLabel: { position: "absolute", clipPath: "inset(50%)", height: "1px" },

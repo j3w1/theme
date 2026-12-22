@@ -973,8 +973,8 @@ it("fails A84.1 parity self-check when package version loses prerelease and buil
   expect(() => build("5.0.0+build.1")).toThrow(/A84\.1 is stale/);
   expect(() => build("")).toThrow(/A84\.1 is stale/);
 
-  // A95 moved the example-dense state to #448, which adds it with no temporary #448 entries
-  expect(Object.keys(mod.default?.states ?? {})).toEqual(["idle", "route-navigating", "focus", "example-dense"]);
+  // A95: example-dense state and #448 entries are out of scope for #383
+  expect(Object.keys(mod.default?.states ?? {})).toEqual(["idle", "route-navigating", "focus"]);
 
   const entries = build("5.0.0-alpha.0");
   expect(entries.some((e) => e.removalTrigger === 448)).toBe(false);
