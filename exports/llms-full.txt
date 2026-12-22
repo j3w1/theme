@@ -11851,8 +11851,8 @@ Import from `@j3w1/ui/docs`.
 ## Related
 
 - [J3PageActions](https://j3w1.github.io/theme/components/j3pageactions/)
-- J3ApiTable
-- J3DosAndDonts
+- [J3ApiTable](https://j3w1.github.io/theme/components/j3apitable/)
+- [J3DosAndDonts](https://j3w1.github.io/theme/components/j3dosanddonts/)
 
 # @j3w1/ui 5.0.0-alpha.0 — J3DocsSearch
 
@@ -11932,8 +11932,8 @@ Import from `@j3w1/ui/docs`.
 
 ## Related
 
-- J3DocsLayout
-- J3DocsOutline
+- [J3DocsLayout](https://j3w1.github.io/theme/components/j3docslayout/)
+- [J3DocsOutline](https://j3w1.github.io/theme/components/j3docsoutline/)
 - [J3VersionSwitch](https://j3w1.github.io/theme/components/j3versionswitch/)
 
 # @j3w1/ui 5.0.0-alpha.0 — J3VersionSwitch
@@ -12029,8 +12029,8 @@ Import from `@j3w1/ui/docs`.
 
 ## Related
 
-- J3DocsLayout
-- J3DocsOutline
+- [J3DocsLayout](https://j3w1.github.io/theme/components/j3docslayout/)
+- [J3DocsOutline](https://j3w1.github.io/theme/components/j3docsoutline/)
 - [J3DocsSearch](https://j3w1.github.io/theme/components/j3docssearch/)
 
 # @j3w1/ui 5.0.0-alpha.0 — J3PageActions
@@ -12131,8 +12131,528 @@ Import from `@j3w1/ui/docs`.
 ## Related
 
 - [J3ExampleFrame](https://j3w1.github.io/theme/components/j3exampleframe/)
-- J3ApiTable
-- J3DosAndDonts
+- [J3ApiTable](https://j3w1.github.io/theme/components/j3apitable/)
+- [J3DosAndDonts](https://j3w1.github.io/theme/components/j3dosanddonts/)
+
+# @j3w1/ui 5.0.0-alpha.0 — J3DocsLayout
+
+Theme 5.0.0-alpha.0 · Docs kit > Navigation
+
+[Documentation](https://j3w1.github.io/theme/components/j3docslayout/)
+
+Keep navigation, the current article and its outline together.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { J3DocsLayout } from "@j3w1/ui/docs";
+import { J3Prose } from "@j3w1/ui";
+</script>
+
+<template>
+  <J3DocsLayout>
+    <template #navigation>Portlight</template>
+    <J3Prose as="section">
+      <h4>First shipment</h4>
+      <p>Choose a departure port.</p>
+    </J3Prose>
+    <template #outline>On this page</template>
+  </J3DocsLayout>
+</template>
+```
+
+## Usage
+
+Place the article first in reading order on small screens. Give each rail a name.
+
+### On phones
+
+Open the sidebar as a drawer. Contents replaces the right-hand outline.
+
+## States
+
+- Reading area
+
+## Keyboard
+
+The layout adds no tab stop. Its children keep their own keyboard behavior and source order.
+
+## Accessibility
+
+Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components. Arranges three regions in a CSS grid (1fr / 2.5fr / 1fr with 16 px gap, collapsing to one column with 8 px gap at 620 px and narrower): an <aside> navigation rail (falling back to "Contents"), the default article slot (falling back to a J3Prose "Guide content" block), and the outline slot (falling back to "On this page"). Setting wide only adds the j3-docs-layout--wide class for the page's own wide-example styles; the layout itself does not change. Selection follows the provider, defaults to on for content, and scopes overrides to descendants.
+
+## Focus ring
+
+It adds no focusable element of its own, so it draws no focus ring.
+
+## API
+
+Import from `@j3w1/ui/docs`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `wide` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `navigation` | — |
+| `default` | — |
+| `outline` | — |
+
+## Tokens
+
+- `--color-v5-subtle`
+- `--color-v5-text`
+- `--v5-size-space-16`
+- `--v5-size-space-6`
+- `--v5-size-space-8`
+- `--v5-type-font-panel`
+- `--v5-type-leading-reading`
+- `--v5-type-mono`
+
+## Related
+
+- [J3DocsOutline](https://j3w1.github.io/theme/components/j3docsoutline/)
+- [J3DocsSearch](https://j3w1.github.io/theme/components/j3docssearch/)
+- [J3VersionSwitch](https://j3w1.github.io/theme/components/j3versionswitch/)
+
+# @j3w1/ui 5.0.0-alpha.0 — J3DocsOutline
+
+Theme 5.0.0-alpha.0 · Docs kit > Navigation
+
+[Documentation](https://j3w1.github.io/theme/components/j3docsoutline/)
+
+Link to sections in a long article.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { J3DocsOutline } from "@j3w1/ui/docs";
+
+const items = [
+  { id: "usage", text: "Usage" },
+  { id: "examples", text: "Examples" },
+  { id: "api", text: "API" },
+];
+</script>
+
+<template>
+  <J3DocsOutline :items="items" active="usage" prefix="j3docsoutline-" />
+</template>
+```
+
+## Usage
+
+Use stable section ids and expose the active heading.
+
+### On phones
+
+The Contents menu lists article sections in a bottom sheet.
+
+## States
+
+- Active section
+
+## Keyboard
+
+Tab moves across the section links in document order. Enter follows the section anchor and emits navigate with the section id. Each link draws a 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only.
+
+## Accessibility
+
+Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components. Wraps a named <nav aria-label="On this page"> inside J3ScrollArea (label "Section navigation") with an "On this page" heading (11 px caption in v5 rose), a left-bordered section list (1 px v5 line), an optional finite-geometry active-section marker bar (2 px v5 active red, still under reduced motion), and an optional extra slot separated by a 1 px v5 line. Section links are v5 link red with a one-screen-pixel underline at 60 % that turns full red on hover and focus. The active link carries data-active="true" and aria-current="location" and looks like the others, so pass marker to show the active section. Every id links to a "#" anchor on the page; an id that is empty or holds a control character, or a javascript:, data: or vbscript: prefix, renders without a link. Under forced colours the marker uses Highlight and the underlines use LinkText. Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+- The current section link: 1 px solid v5 focus red, 2 px outside its edge.
+- Other section links: 1 px solid v5 focus red, 2 px outside its edge.
+
+## API
+
+Import from `@j3w1/ui/docs`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `items` | `readonly J3DocsOutlineItem[]` | No | — |
+| `active` | `string` | No | — |
+| `marker` | `J3DocsOutlineMarker` | No | — |
+| `prefix` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `extra` | — |
+
+| Event | Payload |
+| --- | --- |
+| `navigate` | `id: string` |
+
+## Tokens
+
+- `--color-v5-active`
+- `--color-v5-focus`
+- `--color-v5-heading`
+- `--color-v5-line`
+- `--color-v5-link`
+- `--color-v5-rose`
+- `--link-underline-width`
+- `--v5-motion-motion-ease`
+- `--v5-motion-motion-fast`
+- `--v5-size-gutter`
+- `--v5-size-hair`
+- `--v5-size-space-10`
+- `--v5-size-space-12`
+- `--v5-size-space-2`
+- `--v5-size-space-20`
+- `--v5-size-space-6`
+- `--v5-size-space-8`
+- `--v5-type-font-caption`
+- `--v5-type-font-ui`
+- `--v5-type-leading-reading`
+- `--v5-type-mono`
+
+## Related
+
+- [J3DocsLayout](https://j3w1.github.io/theme/components/j3docslayout/)
+- [J3DocsSearch](https://j3w1.github.io/theme/components/j3docssearch/)
+- [J3VersionSwitch](https://j3w1.github.io/theme/components/j3versionswitch/)
+
+# @j3w1/ui 5.0.0-alpha.0 — J3Pager
+
+Theme 5.0.0-alpha.0 · Docs kit > Navigation
+
+[Documentation](https://j3w1.github.io/theme/components/j3pager/)
+
+Move between neighbouring pages in the reading order.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { J3Pager } from "@j3w1/ui/docs";
+</script>
+
+<template>
+  <J3Pager
+    :previous="{ label: 'Getting started', id: 'build-docs-getting-started' }"
+    :next="{ label: 'Reference', id: 'build-docs-reference' }"
+  />
+</template>
+```
+
+## Usage
+
+Omit whichever destination is missing at the start or end of a guide.
+
+### On phones
+
+Previous and next destinations keep separate targets and wrap long titles.
+
+## States
+
+- First page
+- Last page
+
+## Keyboard
+
+Tab moves across the Previous and Next destination links in source order. Enter follows the link. Each link draws a 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only.
+
+## Accessibility
+
+Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components. Renders a named <nav aria-label="Previous and next page"> in a two-column 12 px grid (collapsing to one column at 600 px and narrower) with Previous aligned to the start and Next aligned to the end. Each card has a 1 px v5 line frame, no fill, 8 12 px padding, a subtle caption direction label, and a v5 text destination title. Hover and press turn the frame v5 active red and the title v5 heading; keyboard focus turns only the title v5 heading and adds the focus ring. A missing end leaves an empty grid spacer at every width. id links to a "#" anchor; href takes any destination the kit's link rule allows (http, https, mailto, anchors, queries and relative paths), and a refused one renders the card as plain text without a link. Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+- The Previous destination link: 1 px solid v5 focus red, 2 px outside its edge.
+- The Next destination link: 1 px solid v5 focus red, 2 px outside its edge.
+
+## API
+
+Import from `@j3w1/ui/docs`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `previous` | `J3PagerLink` | No | — |
+| `next` | `J3PagerLink` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+## Tokens
+
+- `--color-v5-active`
+- `--color-v5-focus`
+- `--color-v5-heading`
+- `--color-v5-line`
+- `--color-v5-subtle`
+- `--color-v5-text`
+- `--v5-motion-motion-ease`
+- `--v5-motion-motion-fast`
+- `--v5-size-hair`
+- `--v5-size-space-12`
+- `--v5-size-space-4`
+- `--v5-size-space-8`
+- `--v5-type-font-caption`
+- `--v5-type-font-panel`
+- `--v5-type-leading-reading`
+- `--v5-type-mono`
+
+## Related
+
+- [J3DocsLayout](https://j3w1.github.io/theme/components/j3docslayout/)
+- [J3DocsOutline](https://j3w1.github.io/theme/components/j3docsoutline/)
+- [J3DocsSearch](https://j3w1.github.io/theme/components/j3docssearch/)
+
+# @j3w1/ui 5.0.0-alpha.0 — J3ApiTable
+
+Theme 5.0.0-alpha.0 · Docs kit > Page content
+
+[Documentation](https://j3w1.github.io/theme/components/j3apitable/)
+
+Describe properties, defaults and emitted events.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { J3ApiTable, type J3ApiTableRow } from "@j3w1/ui/docs";
+
+const rows: readonly J3ApiTableRow[] = [
+  ["reference", "string", "Public shipment reference."],
+  ["includeStops", "boolean · true", "Include scheduled stops."],
+  ["@refresh", "event", "Request the latest estimate."],
+];
+</script>
+
+<template>
+  <J3ApiTable name="Shipment" :rows="rows" />
+</template>
+```
+
+## Usage
+
+List each public option once and explain what its value controls.
+
+### On phones
+
+Read stacked name, type and description fields on narrow screens.
+
+## States
+
+- One event
+
+## Keyboard
+
+When rows overflow horizontally, the enclosing J3ScrollArea viewport is one tab stop (1 px solid v5 focus ring 3 px inside its edge) with arrow-key horizontal scrolling. Descriptions are plain text, so the rows add no other tab stop.
+
+## Accessibility
+
+Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components. Wraps an ARIA role="table" (named "<name> API" or "<name>" when contract is true) inside a horizontal J3ScrollArea. Desktop layouts use a 3-column subgrid (the name and type columns fit their content, the description takes the rest and at least 24ch) with one-device-pixel v5 header-separator column rules, zebra striping (v5 zebra on even rows), sticky framed code names (inline tint on odd rows, or canvas on touch; zebra on even rows), a v5 muted type/default column, and plain-text J3Prose descriptions in v5 rose; below 600 px the column header hides and each row stacks into a wrapping flex card with zero horizontal overflow. Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+- Its horizontal scroll area viewport, when the table scrolls (tabindex 0): J3ScrollArea's ring.
+
+## API
+
+Import from `@j3w1/ui/docs`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `name` | `string` | No | — |
+| `rows` | `readonly J3ApiTableRow[]` | No | — |
+| `contract` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+## Tokens
+
+- `--color-v5-bright`
+- `--color-v5-canvas`
+- `--color-v5-header-separator`
+- `--color-v5-inline-frame`
+- `--color-v5-inline-tint`
+- `--color-v5-muted`
+- `--color-v5-rose`
+- `--color-v5-structure`
+- `--color-v5-subtle`
+- `--color-v5-text`
+- `--color-v5-zebra`
+- `--hair`
+- `--v5-size-hair`
+- `--v5-size-space-12`
+- `--v5-size-space-4`
+- `--v5-size-space-6`
+- `--v5-size-space-8`
+- `--v5-type-font-caption`
+- `--v5-type-font-inline`
+- `--v5-type-font-reading`
+- `--v5-type-font-ui`
+- `--v5-type-leading-reading`
+- `--v5-type-mono`
+
+## Related
+
+- [J3PageActions](https://j3w1.github.io/theme/components/j3pageactions/)
+- [J3ExampleFrame](https://j3w1.github.io/theme/components/j3exampleframe/)
+- [J3DosAndDonts](https://j3w1.github.io/theme/components/j3dosanddonts/)
+
+# @j3w1/ui 5.0.0-alpha.0 — J3DosAndDonts
+
+Theme 5.0.0-alpha.0 · Docs kit > Page content
+
+[Documentation](https://j3w1.github.io/theme/components/j3dosanddonts/)
+
+Show one useful practice and one common mistake.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { J3DosAndDonts } from "@j3w1/ui/docs";
+</script>
+
+<template>
+  <J3DosAndDonts
+    good="Give a precise ETA and the time of the last update."
+    bad="Avoid reporting an estimate as a confirmed arrival."
+  />
+</template>
+```
+
+## Usage
+
+Use specific advice that a reader can apply immediately.
+
+### On phones
+
+The pair becomes one column when both examples cannot fit side by side.
+
+## States
+
+- Paired guidance
+
+## Keyboard
+
+The layout adds no tab stop. Its children keep their own keyboard behavior and source order.
+
+## Accessibility
+
+Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components. Renders a J3Prose auto-fit two-column grid (min 295 px per card, 12 px gap, stacking cleanly on narrow screens) pairing two 1 px v5 line bordered cards with no fill and 8 px padding: "✓ Do" headed in v5 green and "× Don’t" headed in v5 danger, each paired with body copy in v5 text. Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+It adds no focusable element of its own, so it draws no focus ring.
+
+## API
+
+Import from `@j3w1/ui/docs`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `good` | `string` | No | — |
+| `bad` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+## Tokens
+
+- `--color-v5-danger`
+- `--color-v5-green`
+- `--color-v5-line`
+- `--color-v5-text`
+- `--v5-size-hair`
+- `--v5-size-space-12`
+- `--v5-size-space-6`
+- `--v5-size-space-8`
+- `--v5-type-mono`
+
+## Related
+
+- [J3PageActions](https://j3w1.github.io/theme/components/j3pageactions/)
+- [J3ExampleFrame](https://j3w1.github.io/theme/components/j3exampleframe/)
+- [J3ApiTable](https://j3w1.github.io/theme/components/j3apitable/)
+
+# @j3w1/ui 5.0.0-alpha.0 — J3Callout
+
+Theme 5.0.0-alpha.0 · Docs kit > Page content
+
+[Documentation](https://j3w1.github.io/theme/components/j3callout/)
+
+Give a note, tip, warning or error its own glyph and tone.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { J3Callout } from "@j3w1/ui/docs";
+</script>
+
+<template>
+  <J3Callout kind="tip" title="Track a shipment" text="Pin the container to receive ETA changes." />
+</template>
+```
+
+## Usage
+
+Use a warning when readers can prevent a problem. Give them the next step.
+
+### On phones
+
+The glyph and title precede a wrapping message in the reading column.
+
+## States
+
+- Tip
+- Error
+
+## Keyboard
+
+The layout adds no tab stop. Its children keep their own keyboard behavior and source order.
+
+## Accessibility
+
+Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components. Renders a J3Prose callout block (8 12 px padding, 4 px grid gap) tinted at 8 % tone over v5 canvas with a 30 % tone border, v5 rose body copy, and a bold inline-flex title pairing a 14 px J3Icon glyph with the tone label or custom title (note: sky/note, tip: green/idea, warning: gold/warning, danger and error: danger/close). Unknown kinds fall back safely to note; the default slot replaces the plain text prop. Selection follows the provider, defaults to on for content, and scopes overrides to descendants.
+
+## Focus ring
+
+It adds no focusable element of its own, so it draws no focus ring.
+
+## API
+
+Import from `@j3w1/ui/docs`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `kind` | `"note" \| "tip" \| "warning" \| "danger" \| "error"` | No | `"note"` |
+| `title` | `string` | No | — |
+| `text` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+
+## Tokens
+
+- `--color-v5-canvas`
+- `--color-v5-danger`
+- `--color-v5-gold`
+- `--color-v5-green`
+- `--color-v5-rose`
+- `--color-v5-sky`
+- `--v5-size-hair`
+- `--v5-size-space-12`
+- `--v5-size-space-4`
+- `--v5-size-space-6`
+- `--v5-size-space-8`
+- `--v5-type-font-reading`
+- `--v5-type-leading-reading`
+- `--v5-type-mono`
+
+## Related
+
+- [J3PageActions](https://j3w1.github.io/theme/components/j3pageactions/)
+- [J3ExampleFrame](https://j3w1.github.io/theme/components/j3exampleframe/)
+- [J3ApiTable](https://j3w1.github.io/theme/components/j3apitable/)
 
 # @j3w1/ui 5.0.0-alpha.0 — J3SkipLink
 
