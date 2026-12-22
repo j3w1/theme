@@ -27,7 +27,7 @@ export interface J3SettingsRow {
   control?: J3SettingsControl;
   /** The current value, owned by the caller: the panel only shows it and asks for a new one through change. */
   value?: J3SettingsValue;
-  /** The choices of a select, segmented or duration row. A duration row without them uses J3TimePicker's own list, and leaves a disabled choice out unless it is the current value. */
+  /** The choices of a select, segmented or duration row. A duration row without choices uses J3TimePicker's own list. A disabled choice of a duration row is left out, unless it is the current value. */
   options?: readonly J3SettingsOption[];
   /** Disables the control. */
   locked?: boolean;

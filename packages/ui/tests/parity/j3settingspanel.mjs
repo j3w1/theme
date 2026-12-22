@@ -41,8 +41,6 @@ export default {
       props: { unsaved: 2 },
     },
   },
-  // No pins. Known cause of a difference: in the docs page `.j3-prose h2` adds 8 px above the title of both states
-  // (docs-page scoped, A23.1), which is not a value of the component.
   allow: [
     { id: "a23-1-clean-header-height-s0-8", ...A23_1, state: "clean", scale: 0.8, part: "header", property: "height", v138: 34.71875, kit: 28 },
     { id: "a23-1-clean-header-height-s1", ...A23_1, state: "clean", scale: 1, part: "header", property: "height", v138: 39.390625, kit: 31.390625 },
