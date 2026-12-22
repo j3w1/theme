@@ -5,17 +5,13 @@
 // hover and press are driven by real input on the usage specimen (an unchecked "Wrap long lines", whose card sets no
 // value on it), and the card's own specimens are compared at rest. The parts are the root, the row's button and the
 // box; v1.38 draws the label as the button's own text, so the button carries its values.
-// What the v5 tool cannot express yet (issue #219, Dec 19): the per-state props below (checked, the error) and the
-// States card's width (kit.width) and the focus drive's target part come with P5 #214. Until then Checked, Disabled on
-// and Invalid render unchecked or valid on the kit side and differ, and Focus cannot reach :focus-visible on the root;
-// Rest, Hover, Pressed and Disabled off are expressible now. In the States card v1.38's root inherits the docs prose
-// line height (18.4 px) where its own context gives 18 px, as the kit sets; reported, not allow-listed. The invalid
-// halo is the same colour on both sides, but the kit mixes v5 active with transparent, which Chromium serialises as
-// color(srgb 0.898039 0.223529 0.207843 / 0.25) where v1.38's literal reads rgba(229, 57, 53, 0.25); reported, not
-// allow-listed. No difference is allow-listed.
+// P5 (#214) supplies the per-state props (checked, the error), the States card's width (kit.width) and the focus
+// drive's target part. The consumer id lands on the row's button (#227), so the kit root is the J3Checkbox that holds
+// it. In the States card v1.38's root inherits the docs prose line height (18.4 px) where its own context gives 18 px,
+// as the kit sets (A131(a), permanent; at text scale 2 a wrapped label also shows v1.38's centred wrap, A26.3).
 const usage = n => `#example .check-measure:nth-child(${n}) > .j3-check`;
 const unit = n => `#states .state-unit:nth-child(${n}) > .state-render > .j3-check`;
-const kit = "#parity-checkbox";
+const kit = '[data-j3-cmp="J3Checkbox"]:has(> #parity-checkbox)';
 
 export default {
   id: "j3checkbox",
@@ -45,5 +41,150 @@ export default {
       props: { error: "Confirm the checklist before publishing." },
     },
   },
-  allow: [],
+  allow: [
+    { id: "a131-disabled-off-root-line-height-s0-8", ruling: "A131(a): v1.38's States card inherits the docs prose line height (.j3-prose leak, A15/A50.1/A53/A82); the kit's own context gives the line height it sets", cause: "In the States card v1.38's checkbox row inherits the docs page's prose line height: 18.4 px on its 11.5 px text at text scale 1 (14.72 px at 0.8, 36.8 px at 2), where the kit sets 18 px (14.4 px, 36 px).", removalTrigger: "permanent", state: "disabled-off", scale: 0.8, part: "root", property: "line-height", v138: "14.72px", kit: "14.4px" },
+    { id: "a131-disabled-off-root-line-height-s1", ruling: "A131(a): v1.38's States card inherits the docs prose line height (.j3-prose leak, A15/A50.1/A53/A82); the kit's own context gives the line height it sets", cause: "In the States card v1.38's checkbox row inherits the docs page's prose line height: 18.4 px on its 11.5 px text at text scale 1 (14.72 px at 0.8, 36.8 px at 2), where the kit sets 18 px (14.4 px, 36 px).", removalTrigger: "permanent", state: "disabled-off", scale: 1, part: "root", property: "line-height", v138: "18.4px", kit: "18px" },
+    { id: "a131-disabled-off-root-line-height-s2", ruling: "A131(a): v1.38's States card inherits the docs prose line height (.j3-prose leak, A15/A50.1/A53/A82); the kit's own context gives the line height it sets", cause: "In the States card v1.38's checkbox row inherits the docs page's prose line height: 18.4 px on its 11.5 px text at text scale 1 (14.72 px at 0.8, 36.8 px at 2), where the kit sets 18 px (14.4 px, 36 px).", removalTrigger: "permanent", state: "disabled-off", scale: 2, part: "root", property: "line-height", v138: "36.8px", kit: "36px" },
+    { id: "a131-disabled-on-root-line-height-s0-8", ruling: "A131(a): v1.38's States card inherits the docs prose line height (.j3-prose leak, A15/A50.1/A53/A82); the kit's own context gives the line height it sets", cause: "In the States card v1.38's checkbox row inherits the docs page's prose line height: 18.4 px on its 11.5 px text at text scale 1 (14.72 px at 0.8, 36.8 px at 2), where the kit sets 18 px (14.4 px, 36 px).", removalTrigger: "permanent", state: "disabled-on", scale: 0.8, part: "root", property: "line-height", v138: "14.72px", kit: "14.4px" },
+    { id: "a131-disabled-on-root-line-height-s1", ruling: "A131(a): v1.38's States card inherits the docs prose line height (.j3-prose leak, A15/A50.1/A53/A82); the kit's own context gives the line height it sets", cause: "In the States card v1.38's checkbox row inherits the docs page's prose line height: 18.4 px on its 11.5 px text at text scale 1 (14.72 px at 0.8, 36.8 px at 2), where the kit sets 18 px (14.4 px, 36 px).", removalTrigger: "permanent", state: "disabled-on", scale: 1, part: "root", property: "line-height", v138: "18.4px", kit: "18px" },
+    { id: "a131-disabled-on-root-line-height-s2", ruling: "A131(a): v1.38's States card inherits the docs prose line height (.j3-prose leak, A15/A50.1/A53/A82); the kit's own context gives the line height it sets", cause: "In the States card v1.38's checkbox row inherits the docs page's prose line height: 18.4 px on its 11.5 px text at text scale 1 (14.72 px at 0.8, 36.8 px at 2), where the kit sets 18 px (14.4 px, 36 px).", removalTrigger: "permanent", state: "disabled-on", scale: 2, part: "root", property: "line-height", v138: "36.8px", kit: "36px" },
+    { id: "a131-invalid-root-height-s2-w412", ruling: "A131(a): v1.38's States card inherits the docs prose line height (.j3-prose leak, A15/A50.1/A53/A82); the kit's own context gives the line height it sets", cause: "In the States card v1.38's checkbox row inherits the docs page's prose line height: 18.4 px on its 11.5 px text at text scale 1 (14.72 px at 0.8, 36.8 px at 2), where the kit sets 18 px (14.4 px, 36 px).", removalTrigger: "permanent", state: "invalid", scale: 2, width: 412, part: "root", property: "height", v138: 101.59375, kit: 100 },
+    { id: "a131-invalid-root-height-s2-w1024", ruling: "A131(a): v1.38's States card inherits the docs prose line height (.j3-prose leak, A15/A50.1/A53/A82); the kit's own context gives the line height it sets", cause: "In the States card v1.38's checkbox row inherits the docs page's prose line height: 18.4 px on its 11.5 px text at text scale 1 (14.72 px at 0.8, 36.8 px at 2), where the kit sets 18 px (14.4 px, 36 px).", removalTrigger: "permanent", state: "invalid", scale: 2, width: 1024, part: "root", property: "height", v138: 138.390625, kit: 136 },
+    { id: "a131-invalid-root-height-s2-w1280", ruling: "A131(a): v1.38's States card inherits the docs prose line height (.j3-prose leak, A15/A50.1/A53/A82); the kit's own context gives the line height it sets", cause: "In the States card v1.38's checkbox row inherits the docs page's prose line height: 18.4 px on its 11.5 px text at text scale 1 (14.72 px at 0.8, 36.8 px at 2), where the kit sets 18 px (14.4 px, 36 px).", removalTrigger: "permanent", state: "invalid", scale: 2, width: 1280, part: "root", property: "height", v138: 138.390625, kit: 136 },
+    { id: "a131-invalid-root-height-s2-w1440", ruling: "A131(a): v1.38's States card inherits the docs prose line height (.j3-prose leak, A15/A50.1/A53/A82); the kit's own context gives the line height it sets", cause: "In the States card v1.38's checkbox row inherits the docs page's prose line height: 18.4 px on its 11.5 px text at text scale 1 (14.72 px at 0.8, 36.8 px at 2), where the kit sets 18 px (14.4 px, 36 px).", removalTrigger: "permanent", state: "invalid", scale: 2, width: 1440, part: "root", property: "height", v138: 138.390625, kit: 136 },
+    { id: "a131-invalid-root-height-s0-8-w412", ruling: "A131(a): v1.38's States card inherits the docs prose line height (.j3-prose leak, A15/A50.1/A53/A82); the kit's own context gives the line height it sets", cause: "In the States card v1.38's checkbox row inherits the docs page's prose line height: 18.4 px on its 11.5 px text at text scale 1 (14.72 px at 0.8, 36.8 px at 2), where the kit sets 18 px (14.4 px, 36 px).", removalTrigger: "permanent", state: "invalid", scale: 0.8, width: 412, part: "root", property: "height", v138: 42.71875, kit: 42.40625 },
+    { id: "a131-invalid-root-height-s1-w412", ruling: "A131(a): v1.38's States card inherits the docs prose line height (.j3-prose leak, A15/A50.1/A53/A82); the kit's own context gives the line height it sets", cause: "In the States card v1.38's checkbox row inherits the docs page's prose line height: 18.4 px on its 11.5 px text at text scale 1 (14.72 px at 0.8, 36.8 px at 2), where the kit sets 18 px (14.4 px, 36 px).", removalTrigger: "permanent", state: "invalid", scale: 1, width: 412, part: "root", property: "height", v138: 46.390625, kit: 46 },
+    { id: "a131-invalid-root-height-s0-8-w1024", ruling: "A131(a): v1.38's States card inherits the docs prose line height (.j3-prose leak, A15/A50.1/A53/A82); the kit's own context gives the line height it sets", cause: "In the States card v1.38's checkbox row inherits the docs page's prose line height: 18.4 px on its 11.5 px text at text scale 1 (14.72 px at 0.8, 36.8 px at 2), where the kit sets 18 px (14.4 px, 36 px).", removalTrigger: "permanent", state: "invalid", scale: 0.8, width: 1024, part: "root", property: "height", v138: 57.4375, kit: 56.8125 },
+    { id: "a131-invalid-root-height-s0-8-w1280", ruling: "A131(a): v1.38's States card inherits the docs prose line height (.j3-prose leak, A15/A50.1/A53/A82); the kit's own context gives the line height it sets", cause: "In the States card v1.38's checkbox row inherits the docs page's prose line height: 18.4 px on its 11.5 px text at text scale 1 (14.72 px at 0.8, 36.8 px at 2), where the kit sets 18 px (14.4 px, 36 px).", removalTrigger: "permanent", state: "invalid", scale: 0.8, width: 1280, part: "root", property: "height", v138: 57.4375, kit: 56.8125 },
+    { id: "a131-invalid-root-height-s0-8-w1440", ruling: "A131(a): v1.38's States card inherits the docs prose line height (.j3-prose leak, A15/A50.1/A53/A82); the kit's own context gives the line height it sets", cause: "In the States card v1.38's checkbox row inherits the docs page's prose line height: 18.4 px on its 11.5 px text at text scale 1 (14.72 px at 0.8, 36.8 px at 2), where the kit sets 18 px (14.4 px, 36 px).", removalTrigger: "permanent", state: "invalid", scale: 0.8, width: 1440, part: "root", property: "height", v138: 57.4375, kit: 56.8125 },
+    { id: "a131-invalid-root-height-s1-w1024", ruling: "A131(a): v1.38's States card inherits the docs prose line height (.j3-prose leak, A15/A50.1/A53/A82); the kit's own context gives the line height it sets", cause: "In the States card v1.38's checkbox row inherits the docs page's prose line height: 18.4 px on its 11.5 px text at text scale 1 (14.72 px at 0.8, 36.8 px at 2), where the kit sets 18 px (14.4 px, 36 px).", removalTrigger: "permanent", state: "invalid", scale: 1, width: 1024, part: "root", property: "height", v138: 64.78125, kit: 64 },
+    { id: "a131-invalid-root-height-s1-w1280", ruling: "A131(a): v1.38's States card inherits the docs prose line height (.j3-prose leak, A15/A50.1/A53/A82); the kit's own context gives the line height it sets", cause: "In the States card v1.38's checkbox row inherits the docs page's prose line height: 18.4 px on its 11.5 px text at text scale 1 (14.72 px at 0.8, 36.8 px at 2), where the kit sets 18 px (14.4 px, 36 px).", removalTrigger: "permanent", state: "invalid", scale: 1, width: 1280, part: "root", property: "height", v138: 64.78125, kit: 64 },
+    { id: "a131-invalid-root-height-s1-w1440", ruling: "A131(a): v1.38's States card inherits the docs prose line height (.j3-prose leak, A15/A50.1/A53/A82); the kit's own context gives the line height it sets", cause: "In the States card v1.38's checkbox row inherits the docs page's prose line height: 18.4 px on its 11.5 px text at text scale 1 (14.72 px at 0.8, 36.8 px at 2), where the kit sets 18 px (14.4 px, 36 px).", removalTrigger: "permanent", state: "invalid", scale: 1, width: 1440, part: "root", property: "height", v138: 64.78125, kit: 64 },
+    { id: "a131-invalid-root-line-height-s0-8", ruling: "A131(a): v1.38's States card inherits the docs prose line height (.j3-prose leak, A15/A50.1/A53/A82); the kit's own context gives the line height it sets", cause: "In the States card v1.38's checkbox row inherits the docs page's prose line height: 18.4 px on its 11.5 px text at text scale 1 (14.72 px at 0.8, 36.8 px at 2), where the kit sets 18 px (14.4 px, 36 px).", removalTrigger: "permanent", state: "invalid", scale: 0.8, part: "root", property: "line-height", v138: "14.72px", kit: "14.4px" },
+    { id: "a131-invalid-root-line-height-s1", ruling: "A131(a): v1.38's States card inherits the docs prose line height (.j3-prose leak, A15/A50.1/A53/A82); the kit's own context gives the line height it sets", cause: "In the States card v1.38's checkbox row inherits the docs page's prose line height: 18.4 px on its 11.5 px text at text scale 1 (14.72 px at 0.8, 36.8 px at 2), where the kit sets 18 px (14.4 px, 36 px).", removalTrigger: "permanent", state: "invalid", scale: 1, part: "root", property: "line-height", v138: "18.4px", kit: "18px" },
+    { id: "a131-invalid-root-line-height-s2", ruling: "A131(a): v1.38's States card inherits the docs prose line height (.j3-prose leak, A15/A50.1/A53/A82); the kit's own context gives the line height it sets", cause: "In the States card v1.38's checkbox row inherits the docs page's prose line height: 18.4 px on its 11.5 px text at text scale 1 (14.72 px at 0.8, 36.8 px at 2), where the kit sets 18 px (14.4 px, 36 px).", removalTrigger: "permanent", state: "invalid", scale: 2, part: "root", property: "line-height", v138: "36.8px", kit: "36px" },
+    {
+      id: "a131-disabled-off-pixels",
+      ruling: "A131(a) with A26.3: the row moves by the prose line height, and at text scale 2 v1.38 centres a wrapped label where the kit starts it",
+      cause: "Pixels differ only by the line-height shift and, where the label wraps, v1.38's centred wrap (the button's default text-align leaking, A26.3).",
+      removalTrigger: "permanent",
+      state: "disabled-off",
+      count: 11,
+      pixels: {
+        "w1024-dpr1-s2": { byRunnerClass: { aws: {"v138Size": "235x32", "kitSize": "235x32", "v138Sha256": "b6aeb3071670446a0294cab9ac5320a8d341c7b9454febf1f0ce97e96feaa9a8", "kitSha256": "889b201ed2a13cf7a7a2ba5055135caf21f4ec9e9a0321845d68f4bdc87252a6", "changed": 1115} } },
+        "w1024-dpr1.25-s2": {"v138Size": "294x40", "kitSize": "294x40", "v138Sha256": "467fb8295d8bf702a0b24b51d587e4ab9446b5323e570fa014d136e8eac0734c", "kitSha256": "8c4082e1123d01c07302fee9996309820c2cf076966c3fcac993be20f4f1d821", "changed": 1575},
+        "w1024-dpr1.5-s2": {"v138Size": "353x48", "kitSize": "353x48", "v138Sha256": "5c2ad2124a29778f4ec9e7afa22797dbc1cad4f0a03c4583d59b351bf0f11736", "kitSha256": "d029f6de8dbfdc701bba6d693217893b3d1c35c606d9f1f8b9a12bc12c1d629e", "changed": 2147},
+        "w1024-dpr2-s2": {"v138Size": "470x64", "kitSize": "470x64", "v138Sha256": "23879d6da006760718043db9b8398f1de4f243d59ffdc23cec0bffefbc2aed7e", "kitSha256": "6e7efe386f14a2d40891c33d35cd167f04296722f6d62382de864e7c2b186ab0", "changed": 3676},
+        "w1280-dpr1-s2": { byRunnerClass: { aws: {"v138Size": "242x32", "kitSize": "242x32", "v138Sha256": "782350c56cfe7e8e8e55c15f9d499c98e02243c084801935ebb90c570c53cb4b", "kitSha256": "2705fe4e3a996a4de744cfb131d4fb2bfbe4ba0f88a306306bc5d63a847d9488", "changed": 1156} } },
+        "w1280-dpr1.25-s2": {"v138Size": "303x40", "kitSize": "303x40", "v138Sha256": "e9fc3999767919e48ec383e7ddd52ef82349e3dc7855eabae68a4bcfa6387a1a", "kitSha256": "900576c739956ef0dc00ef3b5a8aaa8333ad1d886abac9cf882646de406c938a", "changed": 1647},
+        "w1280-dpr2-s2": {"v138Size": "484x64", "kitSize": "484x64", "v138Sha256": "0ee6b02287d1b697449d602afd8c841e70dc19435144386656957478e1392f54", "kitSha256": "a92e49da271c9ad9bfec8d8f0e8fa20f8e94e9e7a390c27042bfd044dd29e8ad", "changed": 3823},
+        "w1440-dpr1-s2": { byRunnerClass: { aws: {"v138Size": "242x32", "kitSize": "242x32", "v138Sha256": "782350c56cfe7e8e8e55c15f9d499c98e02243c084801935ebb90c570c53cb4b", "kitSha256": "2705fe4e3a996a4de744cfb131d4fb2bfbe4ba0f88a306306bc5d63a847d9488", "changed": 1156} } },
+        "w1440-dpr1.25-s2": {"v138Size": "303x40", "kitSize": "303x40", "v138Sha256": "e9fc3999767919e48ec383e7ddd52ef82349e3dc7855eabae68a4bcfa6387a1a", "kitSha256": "900576c739956ef0dc00ef3b5a8aaa8333ad1d886abac9cf882646de406c938a", "changed": 1647},
+        "w1440-dpr1.5-s2": {"v138Size": "363x48", "kitSize": "363x48", "v138Sha256": "9daf6a7dc184c0b96e0350d07744dbacfafca19aaa317f67d2b48abc67cc876d", "kitSha256": "9ec2aaf341855fc1a12e16a493e22509c2802c906fcab64f8eabd9337d5518a5", "changed": 2265},
+        "w1440-dpr2-s2": {"v138Size": "484x64", "kitSize": "484x64", "v138Sha256": "0ee6b02287d1b697449d602afd8c841e70dc19435144386656957478e1392f54", "kitSha256": "a92e49da271c9ad9bfec8d8f0e8fa20f8e94e9e7a390c27042bfd044dd29e8ad", "changed": 3823},
+      },
+    },
+    {
+      id: "a131-disabled-on-pixels",
+      ruling: "A131(a) with A26.3: the row moves by the prose line height, and at text scale 2 v1.38 centres a wrapped label where the kit starts it",
+      cause: "Pixels differ only by the line-height shift and, where the label wraps, v1.38's centred wrap (the button's default text-align leaking, A26.3).",
+      removalTrigger: "permanent",
+      state: "disabled-on",
+      count: 12,
+      pixels: {
+        "w1024-dpr1-s2": { byRunnerClass: { aws: {"v138Size": "235x32", "kitSize": "235x32", "v138Sha256": "e9163dcdec5e2cd8e014c721cbe1e52bf2eb46653a5380fdd1b551d624e6af40", "kitSha256": "d1e7c08a2c07be01ba9ac725daf61b7d5760a913f4e837bdee02b4753081946e", "changed": 1122} } },
+        "w1024-dpr1.25-s2": {"v138Size": "294x40", "kitSize": "294x40", "v138Sha256": "82e318b17f31d5aaf890773a439eb5c64199a4edccf96753582e3998825faeea", "kitSha256": "d8a456e33fa09c6409930aede0f4b024810aee3947922aa463f25890097ed57b", "changed": 1599},
+        "w1024-dpr1.5-s2": {"v138Size": "353x48", "kitSize": "353x48", "v138Sha256": "49e404ce6178426578e21f56ec0649905999e2305f098e6776d6763c6a077839", "kitSha256": "c35fe9ae189378ee4cf6887e6bdd524d1de5017497774650bc2f4a3e6bb1bde0", "changed": 2178},
+        "w1024-dpr2-s2": {"v138Size": "470x64", "kitSize": "470x64", "v138Sha256": "d1e15f5fd7466111fafd7b7db14ceea4e273b3624e96c29f4d45206955d44b0f", "kitSha256": "e8b154bc740f7b7a961987b812acbf39359485f706d2736ddedb2131a2b0c33a", "changed": 3695},
+        "w1280-dpr1-s2": { byRunnerClass: { aws: {"v138Size": "242x32", "kitSize": "242x32", "v138Sha256": "ddfb30ae0c5826d01a8e6cf968b6c1431a4110c8e7cd7b2b823d78c01b287651", "kitSha256": "7d4a453b891e4484e7f1bee9313d67e458dcad7c188c20bf13fb848ac9ad8716", "changed": 1143} } },
+        "w1280-dpr1.25-s2": {"v138Size": "303x40", "kitSize": "303x40", "v138Sha256": "ad183b257c14500552f745b670bfe54f8a01bb6baa28a98f01683a9be5076916", "kitSha256": "1561e27072ecc4ebb905fc899ce5a83af29a65c65f96805ebc902039db9439bd", "changed": 1617},
+        "w1280-dpr1.5-s2": {"v138Size": "363x48", "kitSize": "363x48", "v138Sha256": "4c1f593960f3f52d4b81ce338494362586de600513ee6286c2ddd4c674186065", "kitSha256": "3b5eeab97ace7f7a004cd3ea087dfc4fe3a92c854a19364f5d8efa1da29ded0e", "changed": 2261},
+        "w1280-dpr2-s2": {"v138Size": "484x64", "kitSize": "484x64", "v138Sha256": "b609433b07e84d4d4f9a5fb3223b944b77a6e37583d0937ef27ddea03c58dfc3", "kitSha256": "3f568f77249aaf3008be7657a07c8c2644571fd7c6bbc47341f492571574cf5b", "changed": 3771},
+        "w1440-dpr1-s2": { byRunnerClass: { aws: {"v138Size": "242x32", "kitSize": "242x32", "v138Sha256": "ddfb30ae0c5826d01a8e6cf968b6c1431a4110c8e7cd7b2b823d78c01b287651", "kitSha256": "7d4a453b891e4484e7f1bee9313d67e458dcad7c188c20bf13fb848ac9ad8716", "changed": 1143} } },
+        "w1440-dpr1.25-s2": {"v138Size": "303x40", "kitSize": "303x40", "v138Sha256": "ae3d2e826fc836bbfdb551b1ca358834f1bb4a3397997885a79ab4fba3dbbdd2", "kitSha256": "789eefed6d912e824057e5970f7fac6d91aa7cdf0b6262a12bc36ea8d9c66402", "changed": 1617},
+        "w1440-dpr1.5-s2": {"v138Size": "363x48", "kitSize": "363x48", "v138Sha256": "4c1f593960f3f52d4b81ce338494362586de600513ee6286c2ddd4c674186065", "kitSha256": "3b5eeab97ace7f7a004cd3ea087dfc4fe3a92c854a19364f5d8efa1da29ded0e", "changed": 2261},
+        "w1440-dpr2-s2": {"v138Size": "484x64", "kitSize": "484x64", "v138Sha256": "b609433b07e84d4d4f9a5fb3223b944b77a6e37583d0937ef27ddea03c58dfc3", "kitSha256": "3f568f77249aaf3008be7657a07c8c2644571fd7c6bbc47341f492571574cf5b", "changed": 3771},
+      },
+    },
+    {
+      id: "a137-disabled-on-w412-s2-neighbour-pixels",
+      ruling: "A137: v1.38 docs page: the neighbouring States-card unit paints inside the crop at 412 px / text scale 2 (A15 page context)",
+      cause: "Every changed pixel is the neighbouring States-card unit's paint in the crop margin below the checkbox root: w412-dpr1.25-s2 rows 36-39 below root rows 5-34; w412-touch-dpr1.25-s2 rows 37-39 below root rows 5-34; w412-touch-dpr1.5-s2 rows 42-47 below root rows 6-41. Rects are equal, the only value difference is A131(a)'s line height, and the checkbox's own pixels match. The entry drops when #451's placement-independent comparison (A133) masks neighbour paint outside the root.",
+      removalTrigger: "permanent",
+      state: "disabled-on",
+      count: 3,
+      pixels: {
+        "w412-dpr1.25-s2": {"v138Size": "343x40", "kitSize": "343x40", "v138Sha256": "d0607c8e22e78a7fc92f2827b5a8a1f422c6962089b87ba67c38f2734b92c53e", "kitSha256": "3a0ab52f86597d075653e8c9683a465b677b56dc2eb7ece9f59dd4e9b36a22eb", "changed": 56},
+        "w412-touch-dpr1.25-s2": {"v138Size": "343x40", "kitSize": "343x40", "v138Sha256": "8cddeb1f783d2bbff0bfa8f4b6df17222ff46b8d304513dbb7ffc02e06ff0bc2", "kitSha256": "3a0ab52f86597d075653e8c9683a465b677b56dc2eb7ece9f59dd4e9b36a22eb", "changed": 43},
+        "w412-touch-dpr1.5-s2": {"v138Size": "411x48", "kitSize": "411x48", "v138Sha256": "780d6809f9ccd9444712202a6a90ac817727fdaa3f539113f61ad782934b91d5", "kitSha256": "a8a3cc15fe587300b8c1a926dc77acbe18d3f73152c1519d537b5ed7e5fecd02", "changed": 96},
+      },
+    },
+    {
+      id: "a137-disabled-on-w412-s2-neighbour-edge-row-pixels",
+      ruling: "A137: v1.38 docs page: the neighbouring States-card unit paints inside the crop at 412 px / text scale 2 (A15 page context); the neighbour's glyph tops overlap the root's last device row only (one row; checkbox pixels equal)",
+      cause: "The neighbouring States-card unit's paint lies in the crop margin and in the root's last device row only: w412-dpr1-s2 row 27, 8 px (changed rows 27-31, root rows 4-27); w412-dpr1.5-s2 row 41, 11 px (changed rows 41-47, root rows 6-41); w412-dpr2-s2 row 55, 12 px (changed rows 55-63, root rows 8-55); w412-touch-dpr1-s2 row 27, 8 px (changed rows 27-31, root rows 4-27); w412-touch-dpr2-s2 row 55, 12 px (changed rows 55-63, root rows 8-55). Every changed pixel in that row is the neighbour's colour; the rows above it are equal. Rects are equal, the only value difference is A131(a)'s line height, and the checkbox's own pixels match. The entry drops when #451's placement-independent comparison (A133) excludes the neighbour's paint, including its overlap in the root's last device row.",
+      removalTrigger: "permanent",
+      state: "disabled-on",
+      count: 5,
+      pixels: {
+        "w412-dpr1-s2": { byRunnerClass: { aws: {"v138Size": "274x32", "kitSize": "274x32", "v138Sha256": "da02d1bd30bf2fc291bd31e8c399a1e28fe0fcf4227708e31fc099ae79b491fa", "kitSha256": "397fc99252616bf2e15bb377df1679146ee2d71c34d47fd4795dc98154fdbbdd", "changed": 56} } },
+        "w412-dpr1.5-s2": {"v138Size": "411x48", "kitSize": "411x48", "v138Sha256": "dba33c16057710b81419fc713ad5f97734208adb4b1d68d55bff8b3917645a03", "kitSha256": "a8a3cc15fe587300b8c1a926dc77acbe18d3f73152c1519d537b5ed7e5fecd02", "changed": 113},
+        "w412-dpr2-s2": {"v138Size": "548x64", "kitSize": "548x64", "v138Sha256": "d7715d203d4a67e4d543f4cc6f877f9e8d3dfd59fbd94d2a642d984bd72f6c51", "kitSha256": "8116ad765a288b74b82e59a4615578bc1030ab0134e90d9a49a8b1f482ae9f86", "changed": 169},
+        "w412-touch-dpr1-s2": { byRunnerClass: { aws: {"v138Size": "274x32", "kitSize": "274x32", "v138Sha256": "545f8d3fd7b52b876c2fca2a510f3b54c4a44695a30efb9c621ac2f26cedacf2", "kitSha256": "397fc99252616bf2e15bb377df1679146ee2d71c34d47fd4795dc98154fdbbdd", "changed": 56} } },
+        "w412-touch-dpr2-s2": {"v138Size": "548x64", "kitSize": "548x64", "v138Sha256": "120418031e4ffd714286002a96c9e8227f2a39b1f46318aff3936b6255e7fcdc", "kitSha256": "8116ad765a288b74b82e59a4615578bc1030ab0134e90d9a49a8b1f482ae9f86", "changed": 169},
+      },
+    },
+    {
+      id: "a131-invalid-s0-8-pixels",
+      ruling: "A131(a): v1.38's invalid root is taller by the prose line height, which moves the error text",
+      cause: "At text scale 0.8 the control and box do not move; the error text under the control sits lower by the root-height difference (42.71875 against 42.40625 px at w412, 57.4375 against 56.8125 px elsewhere), and v1.38's crop is one device row taller at DPR 1 and 1.25, two at DPR 1.5 and 2.",
+      removalTrigger: "permanent",
+      state: "invalid",
+      count: 12,
+      pixels: {
+        "w1024-dpr1-s0.8": { byRunnerClass: { aws: {"v138Size": "235x65", "kitSize": "235x64", "v138Sha256": "5d02588626a783df573c4d010fff83c6a672da4face6c323c9cd072a079e9766", "kitSha256": "c58f87e629e2d19436fce1e6c089eedd6c9c4776c0c8e552f7eb49a3de2e61e8", "changed": 455} } },
+        "w1024-dpr1.25-s0.8": {"v138Size": "294x81", "kitSize": "294x80", "v138Sha256": "b9be749e4f6902f7af784e4d3f6bab757fc4eb942b934907d32f03a84ec443da", "kitSha256": "052e68c5427743753eae087876c987770ab48a56d41d9fd4b706d9867ac4ffa6", "changed": 591},
+        "w1024-dpr1.5-s0.8": {"v138Size": "353x98", "kitSize": "353x96", "v138Sha256": "826fee747785a4ce201a6fdbd3d44b0b8539c908717ad361dfc07cad932ee1a3", "kitSha256": "154580f0fc29cce62d7916d027cbfadf6521a7922478c354335db6b0c3915e9e", "changed": 1182},
+        "w1024-dpr2-s0.8": {"v138Size": "470x130", "kitSize": "470x128", "v138Sha256": "13cd3d6eff6357cdb60cf4017dd3794f6043cd5c23507a91fb3215c823adf92b", "kitSha256": "ae311e55e371ba2f98a323cccf84a727c7a069aec75f483bed3a10f69338fab6", "changed": 1622},
+        "w1280-dpr1-s0.8": { byRunnerClass: { aws: {"v138Size": "242x65", "kitSize": "242x64", "v138Sha256": "e59c8245cd37dfe0d3e7aa419647acd469fda9585df01900317bc8c75a42a492", "kitSha256": "20387b65c15e060c25dd49c75c411509ea801f55ad0f42ecf12ea123c8e22998", "changed": 462} } },
+        "w1280-dpr1.25-s0.8": {"v138Size": "303x81", "kitSize": "303x80", "v138Sha256": "89f4ae37df0c16929918b51eef6f9a4033152a83eb9e8721aeef3c31b28918e9", "kitSha256": "7344baea855b98b714737fab4501298549b4a38905150fb5f63ad2e46a26bb7c", "changed": 600},
+        "w1280-dpr1.5-s0.8": {"v138Size": "363x98", "kitSize": "363x96", "v138Sha256": "6a998393ce262fd7d9dc11a3fc5c66a21cefcf7050dc285564f752c60fe9ada1", "kitSha256": "6cb9116c033fb49bbb42f56e62038f73991692ea7fc23d048d5eeeaa0645142b", "changed": 1202},
+        "w1280-dpr2-s0.8": {"v138Size": "484x130", "kitSize": "484x128", "v138Sha256": "92c4225a0763b0828013472ac1faf6897c900fe3142fb4073f36b8cc384f48cb", "kitSha256": "8ebac01f02457bbe48784b80d698d1ea76317b4fdff56cb30583148fe94eee86", "changed": 1650},
+        "w1440-dpr1-s0.8": { byRunnerClass: { aws: {"v138Size": "242x65", "kitSize": "242x64", "v138Sha256": "e59c8245cd37dfe0d3e7aa419647acd469fda9585df01900317bc8c75a42a492", "kitSha256": "20387b65c15e060c25dd49c75c411509ea801f55ad0f42ecf12ea123c8e22998", "changed": 462} } },
+        "w1440-dpr1.25-s0.8": {"v138Size": "303x81", "kitSize": "303x80", "v138Sha256": "89f4ae37df0c16929918b51eef6f9a4033152a83eb9e8721aeef3c31b28918e9", "kitSha256": "7344baea855b98b714737fab4501298549b4a38905150fb5f63ad2e46a26bb7c", "changed": 600},
+        "w1440-dpr1.5-s0.8": {"v138Size": "363x98", "kitSize": "363x96", "v138Sha256": "6a998393ce262fd7d9dc11a3fc5c66a21cefcf7050dc285564f752c60fe9ada1", "kitSha256": "6cb9116c033fb49bbb42f56e62038f73991692ea7fc23d048d5eeeaa0645142b", "changed": 1202},
+        "w1440-dpr2-s0.8": {"v138Size": "484x130", "kitSize": "484x128", "v138Sha256": "92c4225a0763b0828013472ac1faf6897c900fe3142fb4073f36b8cc384f48cb", "kitSha256": "8ebac01f02457bbe48784b80d698d1ea76317b4fdff56cb30583148fe94eee86", "changed": 1650},
+      },
+    },
+    {
+      id: "a131-invalid-s2-pixels",
+      ruling: "A131(a) with A26.3: the invalid root is taller by the prose line height, and at text scale 2 v1.38 centres a wrapped label where the kit starts it",
+      cause: "At text scale 2 the error text sits lower by the root-height difference and v1.38's crop is taller; where the label wraps, v1.38 centres it (the button's default text-align leaking, A26.3).",
+      removalTrigger: "permanent",
+      state: "invalid",
+      count: 20,
+      pixels: {
+        "w1024-dpr1-s2": { byRunnerClass: { aws: {"v138Size": "235x146", "kitSize": "235x144", "v138Sha256": "6f4331aff21c4e099eb3107823262f4346fa8e1689bb8ecc5bd22ad04857fffc", "kitSha256": "759d2547f8b57504ba874bae3e73d67013441bcb92287943ef047fb3d2262c90", "changed": 4704} } },
+        "w1024-dpr1.25-s2": {"v138Size": "294x183", "kitSize": "294x180", "v138Sha256": "547a128a53ddf57f1f6eefe6dfd80b6e38a95e2ebd004c1815d8ca8389005da8", "kitSha256": "ada7a306f2de330399f0bd8427ae935a8a9f6c49564dde09d7f85a6ecd991008", "changed": 6823},
+        "w1024-dpr1.5-s2": {"v138Size": "353x219", "kitSize": "353x216", "v138Sha256": "5c48ab214a64a999db24bbb4e2aefb9030669740ed20ac2681d3283f9e21f291", "kitSha256": "b41e9b0e1c173a88fa8f333001db52c51bc36a25e6b5ec9b1a61313e58432d87", "changed": 8835},
+        "w1024-dpr2-s2": {"v138Size": "470x292", "kitSize": "470x288", "v138Sha256": "fb71e38d1018d0ded0956953da0b6e4dc0f3a1f3d23a9d5f8ac349029e052f8c", "kitSha256": "b20a489b7558ed01da7b4499fcaec9ff5315fc8da7b99e042ee2d0bcc1e4809f", "changed": 10959},
+        "w1280-dpr1-s2": { byRunnerClass: { aws: {"v138Size": "242x146", "kitSize": "242x144", "v138Sha256": "c255636433e8d1b56f47b494df919f8b2abcb2aba193b84a4913ad682a435938", "kitSha256": "bab7224dbd9dca7e32d0d84fa58502861eab9defa01487552292b590aeefb12e", "changed": 4787} } },
+        "w1280-dpr1.25-s2": {"v138Size": "303x183", "kitSize": "303x180", "v138Sha256": "598870ba896f90661e454e760f4b15359e4a5be81fb6187ece6715fffe1ea25b", "kitSha256": "d35607c2d3d2142ab2429515fbcf26263def302e29cf25beba065bf752ef63df", "changed": 7054},
+        "w1280-dpr1.5-s2": {"v138Size": "363x219", "kitSize": "363x216", "v138Sha256": "f36038a6132a54f375a2dc5cf12f348bc000e42921d11574c841bf6bc734adbf", "kitSha256": "79b8b5449478f0f708b4d60fd8dcd8e9d43febe251b58b1d6555c4b8d24e8169", "changed": 9288},
+        "w1280-dpr2-s2": {"v138Size": "484x292", "kitSize": "484x288", "v138Sha256": "8d6cff72fbcdaecc7838b240d77d42cf747b28a7d625db63f13aa22be714a131", "kitSha256": "6fcde0d7209e0fd26a6f5c1f202848ab9bed38268056e0d01f50d1b4009318c3", "changed": 16034},
+        "w1440-dpr1-s2": { byRunnerClass: { aws: {"v138Size": "242x146", "kitSize": "242x144", "v138Sha256": "c255636433e8d1b56f47b494df919f8b2abcb2aba193b84a4913ad682a435938", "kitSha256": "bab7224dbd9dca7e32d0d84fa58502861eab9defa01487552292b590aeefb12e", "changed": 4787} } },
+        "w1440-dpr1.25-s2": {"v138Size": "303x183", "kitSize": "303x180", "v138Sha256": "598870ba896f90661e454e760f4b15359e4a5be81fb6187ece6715fffe1ea25b", "kitSha256": "d35607c2d3d2142ab2429515fbcf26263def302e29cf25beba065bf752ef63df", "changed": 7054},
+        "w1440-dpr1.5-s2": {"v138Size": "363x219", "kitSize": "363x216", "v138Sha256": "f36038a6132a54f375a2dc5cf12f348bc000e42921d11574c841bf6bc734adbf", "kitSha256": "79b8b5449478f0f708b4d60fd8dcd8e9d43febe251b58b1d6555c4b8d24e8169", "changed": 9288},
+        "w1440-dpr2-s2": {"v138Size": "484x292", "kitSize": "484x288", "v138Sha256": "8d6cff72fbcdaecc7838b240d77d42cf747b28a7d625db63f13aa22be714a131", "kitSha256": "6fcde0d7209e0fd26a6f5c1f202848ab9bed38268056e0d01f50d1b4009318c3", "changed": 16034},
+        "w412-dpr1-s2": { byRunnerClass: { aws: {"v138Size": "366x109", "kitSize": "366x108", "v138Sha256": "e27e98b9aaa50ac7d4e541ac43c457648b676af84113bd063d45d0f9a2dcb074", "kitSha256": "6759a529f18856b5b782898580a934da374495ad4066425da5bfb7e35e76f47b", "changed": 4053} } },
+        "w412-dpr1.25-s2": {"v138Size": "458x136", "kitSize": "458x135", "v138Sha256": "3909a0d990265c5334f0a1110f2801352a8ae899f89ebf7e908b10132f2793d9", "kitSha256": "08d632f0f1008a83c65247d35eb2dbe268f5affd7ce37ea620af2562cebc73c2", "changed": 5749},
+        "w412-dpr1.5-s2": {"v138Size": "549x164", "kitSize": "549x162", "v138Sha256": "3913c9c6fc483c6876e507a45a54883f634a0c02c416e80ffb8e76b0277c1aa9", "kitSha256": "1b02f588696c776650a38e927d1b504d0556f13bcb7357fa855eccb9a4c1a17f", "changed": 8673},
+        "w412-dpr2-s2": {"v138Size": "732x218", "kitSize": "732x216", "v138Sha256": "cfcf1e26e83623768a1c0daa518e824e8899a868fb24896b2de165b50c234819", "kitSha256": "e3d1a4245f89fe1116bd0892a9d563cc6fa26cdd7d9e0f9ccd85c73a04f80b5a", "changed": 13331},
+        "w412-touch-dpr1-s2": { byRunnerClass: { aws: {"v138Size": "370x109", "kitSize": "370x108", "v138Sha256": "1a7edeab1d0f170040a620ccbeb4247bca7cc4b51b81fab75e195b8436fb0ed7", "kitSha256": "5b9fe88d04a28a3f91808de280648f94af338a81b4d9a88141e8899aa9330321", "changed": 4065} } },
+        "w412-touch-dpr1.25-s2": {"v138Size": "463x136", "kitSize": "463x135", "v138Sha256": "7eb1270287c95a8a351cc7f99961d9f837843acb57fb5dd341cfe5e6c277a19f", "kitSha256": "00a725c39244afaddd088a72fa44e064ce2e4d4898ea6d434d3a6874b41eda68", "changed": 5773},
+        "w412-touch-dpr1.5-s2": {"v138Size": "555x164", "kitSize": "555x162", "v138Sha256": "dbd06264b878aaf612f5c38606f1ade753fa235c170c6bd5438000a41559e9c6", "kitSha256": "9086b8543300a0078526419849cda1a0c430d23e25ae4868d3677e340c27c076", "changed": 8662},
+        "w412-touch-dpr2-s2": {"v138Size": "740x218", "kitSize": "740x216", "v138Sha256": "511e48b2a9c6475c76fd11e0665fbc0b4f14dd7a50e48c242e288a2ec8a91ad4", "kitSha256": "5d0fa06660071542f53db3223542220b62deecec1010566e30fb7d3d4801a935", "changed": 13337},
+      },
+    },
+  ],
 };
