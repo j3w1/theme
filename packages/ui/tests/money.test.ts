@@ -1431,6 +1431,14 @@ it("#549: a digit's edge gets 1 px of room only before a unit code or note, and 
   expect(moneyCss.match(/\n  \.j3-money \{([^}]*)\}/)?.[1]).not.toContain("overflow");
 });
 
+it("#580: the first character's edge gets 1 px of room that no neighbour or column width sees", () => {
+  const moneyCss = readFileSync(path.join(pkgRoot, "src/styles/components/j3money.css"), "utf8");
+  const room = moneyCss.match(/\.j3-money > \.j3-money-val:not\(\.j3-money-val--masked\) \{([^}]*)\}/)?.[1] ?? "";
+  expect(room).toContain("margin-inline-start: -1px;");
+  expect(room).toContain("max-width: calc(100% + 1px);");
+  expect(moneyCss).toMatch(/\.j3-money-val:not\(\.j3-money-val--masked\)::before \{[^}]*flex: none;[^}]*width: 1px;/);
+});
+
 it("A125 (#501): J3Money keeps integer and numeric figure unbroken and moves wrap/scroll containment outside digits", () => {
   const moneyCss = readFileSync(path.join(pkgRoot, "src/styles/components/j3money.css"), "utf8");
   expect(moneyCss).not.toMatch(/\.j3-money-int\s*\{[^}]*white-space:\s*normal/);

@@ -125,6 +125,28 @@ test("J3Money sizes, unit code chip, masked width preservation, hero meta, and 6
   }));
   expect(tight.filter(line => !line.endsWith(" 0,0"))).toEqual([]);
   expect(tight).toHaveLength(16);
+  // #580: the scroll box also has 1 px of room before the first character. The digits stay at the root's content edge, and a
+  // column of any width keeps the scroll range it would have without the room.
+  const start = await root.evaluate(el => ["#m-row", "#m-list-code", "#m-tint"].flatMap(id => ["ltr", "rtl"].map(dir => {
+    const wrap = document.createElement("div");
+    wrap.dir = dir;
+    wrap.style.cssText = "width: 300px; overflow: auto";
+    const copy = wrap.appendChild(el.querySelector(id).cloneNode(true));
+    copy.style.paddingInline = "0";
+    el.append(wrap);
+    const val = copy.querySelector(".j3-money-val"), num = val.querySelector(".j3-money-num");
+    const side = dir === "ltr" ? "left" : "right", at = node => node.getBoundingClientRect()[side];
+    const px = n => Math.round(Math.abs(n) * 10) / 10;
+    const out = [px(at(num) - at(val)), px(at(num) - at(copy)), wrap.scrollWidth - wrap.clientWidth, wrap.scrollLeft];
+    const digits = num.getBoundingClientRect().width;
+    for (const less of [0, 10]) {
+      wrap.style.width = `${Math.ceil(digits) - less}px`;
+      out.push(val.scrollWidth - val.clientWidth, wrap.scrollWidth - wrap.clientWidth);
+    }
+    wrap.remove();
+    return `${id} ${dir} ${out}`;
+  })));
+  expect(start).toEqual(["#m-row", "#m-list-code", "#m-tint"].flatMap(id => ["ltr", "rtl"].map(dir => `${id} ${dir} 1,0,0,0,0,0,10,0`)));
   // The root clips nothing, so the focus ring of an amount that scrolls keeps all four sides.
   await expect(root.locator("#m-list-code")).toHaveCSS("overflow", "visible");
 
