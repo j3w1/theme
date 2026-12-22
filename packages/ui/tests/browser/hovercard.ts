@@ -1,5 +1,5 @@
 import { createApp, createSSRApp, h, ref } from "vue";
-import UI, { J3Button, J3Dialog, J3HoverCard, J3Provider, J3Stack, J3Text } from "../../src/index";
+import UI, { J3Button, J3Dialog, J3HoverCard, J3Provider, J3Stack, J3Stat, J3Text } from "../../src/index";
 
 const copyCount = ref(0);
 (window as unknown as { hcCopyCount: typeof copyCount }).hcCopyCount = copyCount;
@@ -54,6 +54,14 @@ createApp(() => [
         h(J3Text, { kind: "strong", text: "color.canvas" }),
         h(J3Text, { text: "#000000 · true black background" }),
       ]),
+    }),
+    h(J3HoverCard, { id: "hc-tones", label: "Tones" }, {
+      default: () => h("button", { id: "trigger-tones", type: "button" }, "Tones"),
+      card: () => [
+        h("strong", { id: "tone-title" }, "Plain title"),
+        h(J3Text, { id: "tone-text", kind: "strong", text: "Text tone" }),
+        h(J3Stat, { id: "tone-stat", label: "Checks", value: "3", status: "failed" }),
+      ],
     }),
     h(J3HoverCard, { id: "hc-long", label: "Long detail" }, {
       default: () => h("button", { id: "trigger-long", type: "button" }, "Long details"),

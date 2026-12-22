@@ -215,6 +215,23 @@ test("J3HoverCard desktop: anchored 6 px below or above without following pointe
   expect(await viewport.evaluate(el => el.scrollTop)).toBe(200);
 });
 
+test("J3HoverCard brightens a plain bold title and leaves the tone of a J3Text and a status J3Stat alone", verification({
+  component: "j3hovercard",
+  category: "appearance",
+  states: ["open"],
+  variants: ["tones"],
+  note: "Chromium: inside an open card a plain strong is heading ink, a strong J3Text keeps text ink and a failed J3Stat keeps its danger ink, as in v1.38.",
+}), async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const root = await fixture(page);
+  const card = cardOf(root, "hc-tones");
+  await root.locator("#trigger-tones").focus();
+  await expect.poll(() => isOpen(card)).toBe(true);
+  await expect(card.locator("#tone-title")).toHaveCSS("color", await colour(root, "--color-v5-heading"));
+  await expect(card.locator("#tone-text")).toHaveCSS("color", await colour(root, "--color-v5-text"));
+  await expect(card.locator("#tone-stat > strong")).toHaveCSS("color", await colour(root, "--color-v5-danger"));
+});
+
 test.describe("reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
   test("J3HoverCard disables enter and leave motion under prefers-reduced-motion and J3Provider motion reduce", verification({
