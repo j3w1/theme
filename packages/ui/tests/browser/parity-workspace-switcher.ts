@@ -58,16 +58,17 @@ void nextTick(async () => {
     if (!panel.hasAttribute("data-sheet")) {
       // The tool gives every element a 0.01 ms transition, so a moved panel would still report its old place.
       panel.style.transition = "none";
+      // The panel follows its trigger a frame after a resize, and the tool sets the text scale once this is ready. So
+      // look again on every frame; an aligned list is left alone.
       const align = () => {
-        // The panel follows its trigger when the window reports a resize.
-        window.dispatchEvent(new Event("resize"));
         const now = panel.getBoundingClientRect();
-        place(Number(holder.dataset.x) + input.at.x - now.x, Number(holder.dataset.y) + input.at.y - now.y);
-        window.dispatchEvent(new Event("resize"));
+        if (Math.abs(now.x - input.at.x) > 1e-3 || Math.abs(now.y - input.at.y) > 1e-3) {
+          place(Number(holder.dataset.x) + input.at.x - now.x, Number(holder.dataset.y) + input.at.y - now.y);
+          window.dispatchEvent(new Event("resize"));
+        }
+        requestAnimationFrame(align);
       };
       align();
-      // The tool sets the text scale on the root once this is ready, which moves the list away from input.at.
-      new MutationObserver(align).observe(document.documentElement, { attributeFilter: ["style"] });
       await frames();
     }
     // A script opened the list, so clear the keyboard focus look; the tool blurs v1.38's list too.
