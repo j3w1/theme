@@ -85,12 +85,14 @@ Import from `@j3w1/ui`.
 - `--color-v5-focus`
 - `--color-v5-hover`
 - `--color-v5-line`
+- `--color-v5-select`
 - `--color-v5-surface`
 - `--color-v5-text`
 - `--font-weight-regular`
 - `--v5-size-gap`
 - `--v5-size-hair`
 - `--v5-size-panel-padding`
+- `--v5-size-space-8`
 - `--v5-type-font-panel`
 
 ## Related

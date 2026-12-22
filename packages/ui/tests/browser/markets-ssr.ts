@@ -1,6 +1,12 @@
 import { createSSRApp, h, ref } from "vue";
 import { renderToString } from "vue/server-renderer";
-import UI, { J3FxConverter, J3FxRate, J3Provider, J3TimeRange } from "../../src/index";
+import UI, {
+  J3AssetRow,
+  J3FxConverter,
+  J3FxRate,
+  J3Provider,
+  J3TimeRange,
+} from "../../src/index";
 
 function buildApp() {
   const period = ref<string | number>("1M");
@@ -29,6 +35,16 @@ function buildApp() {
             modelValue: period.value,
             label: "SSR time range",
             "onUpdate:modelValue": (v: string | number) => { period.value = v; },
+          }),
+          h(J3AssetRow, {
+            id: "ssr-asset-row",
+            code: "USD",
+            name: "US Dollar Reserve",
+            subtitle: "Alderstone Operating · USD",
+            amount: 84240.5,
+            currency: "USD",
+            changePct: 1.84,
+            sparkline: [81200, 82100, 84240.5],
           }),
         ]);
     },
