@@ -40,6 +40,11 @@ const scope = (states, note) =>
   verification({ component: "page", category: "enhancements", states, variants: ["docs-shell"], note });
 const article = (page) => page.locator(".docs-article .j3-scroll-area-viewport").first();
 const articleTop = (page) => article(page).evaluate((el) => Math.round(el.scrollTop));
+// The address changes before the new page is drawn, so a step on the new page waits for its title too.
+const arrived = async (page, url, title) => {
+  await expect(page).toHaveURL(url);
+  await expect(page.locator(".docs-page-head h1")).toHaveText(title);
+};
 const windowOverflow = (page) =>
   page.evaluate(() => {
     const root = document.documentElement;
@@ -74,10 +79,10 @@ test(
     await article(page).evaluate((el) => { el.scrollTop = 150; });
     await expect.poll(() => articleTop(page)).toBe(150);
     await page.locator(".docs-footer a").last().dispatchEvent("click");
-    await expect(page).toHaveURL(/j3buttongroup\/$/);
+    await arrived(page, /j3buttongroup\/$/, "J3ButtonGroup");
     await expect.poll(() => articleTop(page)).toBe(0);
     await page.goBack();
-    await expect(page).toHaveURL(/j3button\/#api$/);
+    await arrived(page, /j3button\/#api$/, "J3Button");
     await expect.poll(() => articleTop(page)).toBe(150);
   },
 );
@@ -90,20 +95,19 @@ test(
     await page.goto(`${origin}components/j3buttongroup/`, { waitUntil: "networkidle" });
     // Leave and return first: only then do both history entries share one loaded page.
     await page.locator(".docs-footer a").first().dispatchEvent("click");
-    await expect(page).toHaveURL(/j3button\/$/);
+    await arrived(page, /j3button\/$/, "J3Button");
     await expect.poll(() => articleTop(page)).toBe(0);
     await article(page).evaluate((el) => { el.scrollTop = 120; });
     await page.waitForTimeout(100);
     await page.locator(".docs-outline").getByRole("link", { name: "API", exact: true }).click();
     await expect.poll(() => articleTop(page)).toBeGreaterThan(200);
     await page.goBack();
-    await expect(page).toHaveURL(/j3button\/$/);
+    await arrived(page, /j3button\/$/, "J3Button");
     await expect.poll(() => articleTop(page)).toBe(120);
     await page.locator(".docs-footer a").last().dispatchEvent("click");
-    await expect(page).toHaveURL(/j3buttongroup\/$/);
+    await arrived(page, /j3buttongroup\/$/, "J3ButtonGroup");
     await page.locator(".docs-footer a").first().dispatchEvent("click");
-    await expect(page).toHaveURL(/j3button\/$/);
-    await expect(page.locator("h1")).toHaveText("J3Button");
+    await arrived(page, /j3button\/$/, "J3Button");
     await page.waitForTimeout(200);
     expect(await articleTop(page)).toBe(0);
   },
@@ -149,7 +153,7 @@ test(
     await page.goto(`${origin}components/j3button/`, { waitUntil: "networkidle" });
     await page.locator(".docs-footer a").last().focus();
     await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/j3buttongroup\/$/);
+    await arrived(page, /j3buttongroup\/$/, "J3ButtonGroup");
     await expect(page.locator(".docs-page-head h1")).toBeFocused();
     await page.getByRole("button", { name: "Back to top" }).focus();
     await page.keyboard.press("Enter");
