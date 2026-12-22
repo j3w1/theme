@@ -33,6 +33,17 @@ for (const drive of ["rest", "hover"]) {
   add(`row-disabled-${drive}`, `Disabled (38%), tertiary, in a row${drive === "hover" ? ", under the pointer" : ""}`, drive, row("Unavailable"), "#pib-row-disabled");
 }
 
+// A208/A212 (A54): v1.38 paints the standalone toggle one device pixel higher than the kit in these captures only. Each
+// one reached 0 changed pixels after dy +1 in the hosted diagnostic; the tool fails any that does not.
+const wide = [1024, 1280, 1440];
+const shifted = [
+  ...["toggle-rest", "toggle-hover", "toggle-focus", "toggle-pressed"].flatMap(state => wide.map(width => [state, width, 1.5, 2, false])),
+  ...[0.8, 1].flatMap(scale => wide.map(width => ["toggle-focus", width, 1.5, scale, false])),
+  ["toggle-focus", 412, 1.5, 1, false],
+  ["toggle-focus", 412, 1.5, 2, false],
+  ["toggle-focus", 412, 1.25, 2, true],
+];
+
 export default {
   id: "j3iconbutton",
   route: "/components/j3iconbutton/",
@@ -45,5 +56,12 @@ export default {
   },
   parts: { root: ":scope" },
   states,
-  allow: [],
+  allow: shifted.map(([state, width, dpr, scale, touch]) => ({
+    id: `a54-${state}-w${width}${touch ? "-touch" : ""}-dpr${dpr}-s${scale}-shift`.replaceAll(".", "-"),
+    ruling: "Analyst A54 + A208 + A212: one-device-pixel vertical compositor shift at fractional DPR (0 changed pixels after dy +1, values and rects equal)",
+    cause: "A54: v1.38's page scroller puts the specimen one device pixel off at fractional zoom.",
+    removalTrigger: "permanent",
+    state, width, dpr, scale, touch,
+    shift: { dx: 0, dy: 1 },
+  })),
 };
