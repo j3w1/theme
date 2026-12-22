@@ -96,5 +96,5 @@ Import from `@j3w1/ui/docs`.
 ## Related
 
 - [J3ExampleFrame](https://j3w1.github.io/theme/components/j3exampleframe/)
-- J3ApiTable
-- J3DosAndDonts
+- [J3ApiTable](https://j3w1.github.io/theme/components/j3apitable/)
+- [J3DosAndDonts](https://j3w1.github.io/theme/components/j3dosanddonts/)

@@ -21,6 +21,11 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3ApiTable",
+      "id": "j3apitable",
+      "import": "@j3w1/ui/docs"
+    },
+    {
       "name": "J3AppBar",
       "id": "j3appbar",
       "import": "@j3w1/ui"
@@ -69,6 +74,11 @@
       "name": "J3ButtonGroup",
       "id": "j3buttongroup",
       "import": "@j3w1/ui"
+    },
+    {
+      "name": "J3Callout",
+      "id": "j3callout",
+      "import": "@j3w1/ui/docs"
     },
     {
       "name": "J3Card",
@@ -161,6 +171,16 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3DocsLayout",
+      "id": "j3docslayout",
+      "import": "@j3w1/ui/docs"
+    },
+    {
+      "name": "J3DocsOutline",
+      "id": "j3docsoutline",
+      "import": "@j3w1/ui/docs"
+    },
+    {
       "name": "J3DocsSearch",
       "id": "j3docssearch",
       "import": "@j3w1/ui/docs"
@@ -174,6 +194,11 @@
       "name": "J3DocumentGallery",
       "id": "j3documentgallery",
       "import": "@j3w1/ui"
+    },
+    {
+      "name": "J3DosAndDonts",
+      "id": "j3dosanddonts",
+      "import": "@j3w1/ui/docs"
     },
     {
       "name": "J3Drawer",
@@ -354,6 +379,11 @@
       "name": "J3PageHeader",
       "id": "j3pageheader",
       "import": "@j3w1/ui"
+    },
+    {
+      "name": "J3Pager",
+      "id": "j3pager",
+      "import": "@j3w1/ui/docs"
     },
     {
       "name": "J3Pagination",
@@ -1570,6 +1600,13 @@
     "j3-alert-glyph",
     "j3-alert-message",
     "j3-alert-title",
+    "j3-api-table",
+    "j3-api-table-head",
+    "j3-api-table-name",
+    "j3-api-table-note",
+    "j3-api-table-rail",
+    "j3-api-table-row",
+    "j3-api-table-type",
     "j3-app-bar",
     "j3-app-bar-brand",
     "j3-app-bar-chrome",
@@ -1670,6 +1707,12 @@
     "j3-button-group",
     "j3-button-label",
     "j3-button-text",
+    "j3-callout",
+    "j3-callout--danger",
+    "j3-callout--tip",
+    "j3-callout--warning",
+    "j3-callout-glyph",
+    "j3-callout-title",
     "j3-card",
     "j3-card--compact",
     "j3-card-footer",
@@ -1919,11 +1962,28 @@
     "j3-doc-gallery-spacer",
     "j3-doc-gallery-toolbar",
     "j3-doc-gallery-window",
+    "j3-docs-layout",
+    "j3-docs-layout-content",
+    "j3-docs-layout-nav",
+    "j3-docs-layout-outline",
+    "j3-docs-outline",
+    "j3-docs-outline-extra",
+    "j3-docs-outline-heading",
+    "j3-docs-outline-link",
+    "j3-docs-outline-marker",
+    "j3-docs-outline-nav",
+    "j3-docs-outline-toc",
     "j3-docs-search",
     "j3-docs-search-kbd",
     "j3-docs-search-label",
     "j3-docs-search-trigger",
     "j3-donut-key",
+    "j3-dos-and-donts",
+    "j3-dos-and-donts-card",
+    "j3-dos-and-donts-copy",
+    "j3-dos-and-donts-do",
+    "j3-dos-and-donts-dont",
+    "j3-dos-and-donts-heading",
     "j3-drawer",
     "j3-drawer--start",
     "j3-editor-search",
@@ -2380,6 +2440,12 @@
     "j3-page-header-description",
     "j3-page-header-text",
     "j3-page-header-title",
+    "j3-pager",
+    "j3-pager-dir",
+    "j3-pager-label",
+    "j3-pager-link",
+    "j3-pager-next",
+    "j3-pager-spacer",
     "j3-pagination",
     "j3-pagination-page",
     "j3-pagination-pages",
