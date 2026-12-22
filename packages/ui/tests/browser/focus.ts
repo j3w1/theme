@@ -56,6 +56,7 @@ import { J3Ledger, J3Reconcile } from "../../src/index";
 import { J3PlatformMark } from "../../src/index";
 import { J3BarcodeLabel } from "../../src/index";
 import { J3DocumentCard, J3DocumentGallery } from "../../src/index";
+import { J3DocumentViewer } from "../../src/index";
 import { J3FileBrowser } from "../../src/index";
 // C6 components: one import statement each (C5/C6 coordinator).
 import { J3Code, J3CodeEditor, J3Diagnostics, J3DiffView, J3EditorSearch, J3JsonViewer, J3LogViewer, J3Terminal } from "../../src/index";
@@ -409,6 +410,16 @@ createApp(() => [
     modelValue: "tokens.css",
     footer: "2 items · 1 selected",
   }, { detail: () => "tokens.css · 18 KB" })),
+  box("J3DocumentViewer", h(J3DocumentViewer, {
+    docId: "focus-doc",
+    title: "W12.pdf",
+    initialPage: 2,
+    pages: [1, 2].map((page) => ({
+      page, label: `Sheet ${page}`, header: `Sheet ${page}`,
+      blocks: [{ title: "Lines", lines: Array.from({ length: 30 }, (_, index) => `Line ${index + 1}`) }],
+    })),
+    comparePages: [{ page: 1, header: "Sheet 1, first draft" }],
+  })),
   // C6 components (C5/C6 coordinator).
   box("J3Code", [
     h(J3Code, {

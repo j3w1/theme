@@ -172,9 +172,11 @@ const earlierPage = computed(() => earlier.value[page.value - 1]);
 
 // Setting one pane's position fires its own scroll event; that echo must not move the first pane back.
 let echo: { view: HTMLElement; top: number } | null = null;
-function follow(event: Event, other: HTMLElement | null | undefined): void {
+function follow(event: Event): void {
   const from = event.target as HTMLElement;
-  if (!split.value || !other || (echo?.view === from && echo.top === from.scrollTop)) return;
+  const views = [mainView.value?.view, earlierView.value?.view];
+  const other = views[1 - views.indexOf(from)];
+  if (!views.includes(from) || !other || (echo?.view === from && echo.top === from.scrollTop)) return;
   other.scrollTop = from.scrollTop;
   echo = { view: other, top: other.scrollTop };
 }
@@ -228,6 +230,8 @@ function onKeydown(event: KeyboardEvent): void {
   event.preventDefault();
   action();
 }
+// J3Card declares neither, so they pass through to its element as one object.
+const keys: Record<string, unknown> = { tabindex: -1, onKeydown };
 </script>
 
 <template>
@@ -237,10 +241,9 @@ function onKeydown(event: KeyboardEvent): void {
     data-j3-cmp="J3DocumentViewer"
     :data-j3-selectable="String(resolvedSelectable)"
     :selectable="resolvedSelectable"
-    tabindex="-1"
     :aria-label="title || undefined"
     :aria-busy="loading || undefined"
-    @keydown="onKeydown"
+    v-bind="keys"
   >
     <J3Skeleton v-if="loading" :lines="2" label="Loading" :selectable="scopedSelection" />
     <J3ErrorState
@@ -264,7 +267,7 @@ function onKeydown(event: KeyboardEvent): void {
           <strong class="j3-doc-viewer-title">{{ title }}</strong>
           <span class="j3-doc-viewer-count" role="status">Page {{ page }} of {{ pages.length }}</span>
         </div>
-        <div class="j3-doc-viewer-tools" role="group" aria-label="Document controls">
+        <div class="j3-doc-viewer-tools" role="group" aria-label="Document controls" @pointerenter="refreshLink" @focusin="refreshLink">
           <J3Button class="j3-doc-viewer-prev" variant="tertiary" icon="left" aria-label="Previous page" :disabled="page <= 1" @click="turn(-1)" />
           <J3Button class="j3-doc-viewer-next" variant="tertiary" icon="right" aria-label="Next page" :disabled="page >= pages.length" @click="turn(1)" />
           <J3Button class="j3-doc-viewer-zoom-out" variant="tertiary" icon="zoom-out" aria-label="Zoom out" @click="motion.scale(zoom - ZOOM_STEP)" />
@@ -276,7 +279,7 @@ function onKeydown(event: KeyboardEvent): void {
           <J3Button class="j3-doc-viewer-find" variant="tertiary" icon="search" aria-label="Find text in document" :aria-pressed="searching" @click="searching = !searching" />
           <J3Button v-if="earlier.length" class="j3-doc-viewer-compare" variant="tertiary" icon="compare" aria-label="Compare versions" :aria-pressed="split" @click="compare = !compare" />
           <J3CopyButton class="j3-doc-viewer-copy-text" :text="pageLines(current).join('\n')" label="Copy page text" />
-          <J3CopyButton v-if="docId" class="j3-doc-viewer-copy-link" :text="link" label="Copy link" show-label @pointerenter="refreshLink" @focusin="refreshLink" />
+          <J3CopyButton v-if="docId" class="j3-doc-viewer-copy-link" :text="link" label="Copy link" show-label />
           <J3Button class="j3-doc-viewer-download" variant="tertiary" icon="download" aria-label="Download PDF" @click="download" />
           <J3Button class="j3-doc-viewer-print" variant="tertiary" icon="print" aria-label="Print document" @click="print" />
           <J3Button class="j3-doc-viewer-screen" variant="tertiary" :aria-pressed="full" @click="full = !full">{{ full ? "Exit" : "Full screen" }}</J3Button>
@@ -314,13 +317,11 @@ function onKeydown(event: KeyboardEvent): void {
             </J3Button>
           </div>
         </J3ScrollArea>
-        <div :class="['j3-doc-viewer-panes', { 'j3-doc-viewer-panes--split': split }]">
+        <div :class="['j3-doc-viewer-panes', { 'j3-doc-viewer-panes--split': split }]" data-j3-viewer-stage @scroll.capture="follow">
           <J3ScrollArea
             ref="mainView"
             class="j3-doc-viewer-view"
-            data-j3-viewer-stage
             label="Document page viewport"
-            @scroll.capture="follow($event, earlierView?.view)"
           >
             <div
               :class="['j3-doc-viewer-stage', { 'j3-doc-viewer-stage--pannable': zoom > 100 }]"
@@ -329,7 +330,7 @@ function onKeydown(event: KeyboardEvent): void {
               @dblclick="motion.toggle"
             >
               <DocumentSheet
-                data-j3-viewer-media
+                main
                 :page="current"
                 :query="query"
                 :version="split ? 'Current version' : undefined"
@@ -342,7 +343,6 @@ function onKeydown(event: KeyboardEvent): void {
             ref="earlierView"
             class="j3-doc-viewer-view"
             label="Comparison version viewport"
-            @scroll.capture="follow($event, mainView?.view)"
           >
             <div class="j3-doc-viewer-stage">
               <DocumentSheet

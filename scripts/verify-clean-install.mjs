@@ -152,6 +152,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3BarcodeLabel: 11 * 1024, // measured 9724 B (+10 % = 10697 B, next KiB): includes zero-dependency CODE128 auto encoder, pHYs PNG dpi writer, SVG recorder and local logo crop
   J3DocumentCard: 19 * 1024, // measured 16894 B hosted CI 156730322038 (+10 % = 18584 B, next KiB; composes J3Card, J3Checkbox, J3Badge, J3Button, J3Icon, J3Match, J3Money, J3Status, J3Skeleton)
   J3DocumentGallery: 38 * 1024, // measured 35181 B hosted CI 156730322038 (+10 % = 38700 B, next KiB; composes J3Card, J3DocumentCard, J3SearchField, J3Select, J3Segmented, J3ScrollArea, J3Button, J3EmptyState, J3ErrorState, J3Skeleton)
+  J3DocumentViewer: 48 * 1024, // provisional and unmeasured until the hosted clean-install proof reports it; composes J3Card, J3Button, J3CopyButton, J3SearchField, J3ScrollArea, J3Badge, J3Match, J3EmptyState, J3ErrorState, J3Skeleton and the shared viewer motion
   J3FileBrowser: 38 * 1024, // calibrated from hosted clean-install-proof (measured + 10 %, next KiB; composes J3Splitter, J3Tree, J3Menu, J3Tooltip, J3ScrollArea and J3EmptyState)
   // C6 components (C5/C6 coordinator).
   J3Code: 22 * 1024, // measured 19689 B (+10 % = 21658 B, next KiB; includes J3Button, J3Icon, J3CopyButton and J3ScrollArea)
@@ -699,6 +700,7 @@ export default defineConfig({
       <J3BarcodeLabel kind="barcode" code="NP00012345A" name="Taza de cerámica roja 350 ml" category="陶瓷杯" language="zh" />
       <J3DocumentCard id="doc-w12" type="PDF" title="W12 · SWIFT transfer" parties="Alderstone Bank" date="Dec 14" account="•••• 4812" :amount="18400" currency="USD" status="ok" status-label="Matched" redacted />
       <J3DocumentGallery :items="[{ id: 'doc-w12', type: 'PDF', title: 'W12 · SWIFT transfer', amount: 18400, currency: 'USD', status: 'ok' }]" :selected="['doc-w12']" :height="300" />
+      <J3DocumentViewer doc-id="doc-w12" title="W12.pdf" :pages="[{ page: 1, label: 'Cover', header: 'Settlement pack', blocks: [{ title: 'Parties', lines: ['Sender: North Pier Trading LLC'] }] }]" :initial-page="1" :initial-zoom="100" @page-change="(page: number) => page" @zoom-change="(zoom: number) => zoom" @retry="() => undefined" />
       <J3FileBrowser :items="[{ id: 'tokens.css', label: 'tokens.css' }]" model-value="tokens.css" footer="1 item" />
       <!-- C6 components (C5/C6 coordinator). -->
       <J3Code lang="ts" language="TypeScript" label="dispatch.ts" text="const pickup = { order: 'R22', boxes: 12 };" line-numbers :highlights="[1]" @copy="(value: string) => value" @error="(err: unknown) => err" />
@@ -866,6 +868,8 @@ import type { J3GraphDensity, J3GraphGroup, J3GraphLink, J3GraphMethods, J3Graph
 import { registerMarks, type J3MarkInput, type J3PlatformMarkProps } from "@j3w1/ui";
 import type { J3BarcodeError, J3BarcodeLabelKind, J3BarcodeLabelMethods, J3BarcodeLabelProps, J3BarcodeLanguage, J3BarcodeSymbology } from "@j3w1/ui";
 import type { J3DocumentCardProps, J3DocumentCardView, J3DocumentGalleryBulkPayload, J3DocumentGalleryItem, J3DocumentGalleryProps } from "@j3w1/ui";
+import type { J3DocumentViewerBlock, J3DocumentViewerEvents, J3DocumentViewerPage, J3DocumentViewerProps } from "@j3w1/ui";
+import { readPdfPages, type J3PdfReadOptions } from "@j3w1/ui/documents";
 import type { J3FileBrowserEvents, J3FileBrowserProps, J3FileBrowserRow, J3FileBrowserRowKind, J3FileBrowserTimeUnit } from "@j3w1/ui";
 // C6 components: one import type statement each (C5/C6 coordinator).
 import type { J3CodeEvents, J3CodeProps, J3CodeSlots, J3CodeTab } from "@j3w1/ui";
@@ -1350,6 +1354,14 @@ export const documentGalleryProps: J3DocumentGalleryProps = { items: [documentGa
 export const badDocumentCardView: J3DocumentCardProps = { view: "table" };
 // @ts-expect-error J3DocumentGallery height is a number.
 export const badDocumentGalleryHeight: J3DocumentGalleryProps = { height: "320px" };
+export const documentViewerBlock: J3DocumentViewerBlock = { title: "Parties", lines: ["Sender: North Pier Trading LLC"] };
+export const documentViewerPage: J3DocumentViewerPage = { page: 1, label: "Cover", header: "Settlement pack", ref: "REV 2", blocks: [documentViewerBlock], footer: "Page 1 of 1" };
+export const documentViewerProps: J3DocumentViewerProps = { docId: "doc-w12", title: "W12.pdf", pages: [documentViewerPage], comparePages: [], initialPage: 1, initialZoom: 100, loading: false, error: "" };
+export const documentViewerChange: J3DocumentViewerEvents["page-change"] = [2];
+export const pdfReadOptions: J3PdfReadOptions = { workerSrc: "/pdf.worker.min.mjs" };
+export const readPdf: (source: string) => Promise<J3DocumentViewerPage[]> = (source) => readPdfPages(source, pdfReadOptions);
+// @ts-expect-error J3DocumentViewer pages are structured pages, not a file address.
+export const badDocumentViewerPages: J3DocumentViewerProps = { pages: "/files/w12.pdf" };
 export const fileBrowserKind: J3FileBrowserRowKind = "folder";
 export const fileBrowserTimeUnit: J3FileBrowserTimeUnit = "s";
 export const fileBrowserRow: J3FileBrowserRow = { id: "r1", name: "tokens.css", date: "Dec 12", time: 946684800, timeUnit: fileBrowserTimeUnit, type: "CSS", size: "4 KB", bytes: 4096, group: "Today", kind: fileBrowserKind };

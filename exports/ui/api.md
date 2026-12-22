@@ -2206,6 +2206,28 @@ Import from `@j3w1/ui`.
 | `tab` | `tab: J3FileBrowserTab` |
 | `close-tab` | `tab: J3FileBrowserTab` |
 
+## J3DocumentViewer
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `docId` | `string` | No | — |
+| `title` | `string` | No | `"Document"` |
+| `pages` | `readonly J3DocumentViewerPage[]` | No | — |
+| `comparePages` | `readonly J3DocumentViewerPage[]` | No | — |
+| `initialPage` | `number` | No | `1` |
+| `initialZoom` | `number` | No | `100` |
+| `loading` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `page-change` | `page: number` |
+| `zoom-change` | `zoom: number` |
+| `retry` | — |
+
 ## J3Code
 
 Import from `@j3w1/ui`.
