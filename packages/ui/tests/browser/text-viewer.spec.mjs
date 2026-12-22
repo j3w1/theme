@@ -164,7 +164,10 @@ test("J3TextViewer keys, buttons and full screen work from the keyboard", verifi
   await expect(viewer).toHaveCSS("position", "relative");
   await expect(body).toHaveCSS("white-space", "pre");
 
-  await view(viewer).focus();
+  // Tab from the last control reaches the text itself, which then scrolls with the arrow and End keys.
+  await full.focus();
+  await page.keyboard.press("Tab");
+  await expect(view(viewer)).toBeFocused();
   await page.keyboard.press("End");
   await expect.poll(() => view(viewer).evaluate(el => el.scrollTop)).toBeGreaterThan(0);
   expect(await page.evaluate(() => window.errors)).toEqual([]);

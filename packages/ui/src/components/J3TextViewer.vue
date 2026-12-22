@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, onUpdated, provide, ref, shallowRef, useTemplateRef, watch } from "vue";
+import { computed, onActivated, onBeforeUnmount, onMounted, onUpdated, provide, ref, shallowRef, useTemplateRef, watch } from "vue";
 import { useSelectable } from "../config";
 import { numberText } from "../metadata/number-field";
 import {
@@ -49,8 +49,6 @@ const card = useTemplateRef<InstanceType<typeof J3Card>>("card");
 const root = computed<HTMLElement | null>(() => card.value?.$el ?? null);
 const fullscreen = ref(false);
 useViewerFullscreen(fullscreen, root, () => { fullscreen.value = false; });
-// The other states have no Exit button, so losing the text leaves full screen.
-watch(reading, (next) => { if (!next) fullscreen.value = false; });
 
 function onKeydown(event: KeyboardEvent): void {
   if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
@@ -67,7 +65,7 @@ function onKeydown(event: KeyboardEvent): void {
 }
 
 // The room kept beside a vertical bar changes the text's height, so the bar measures a frame later (as J3Tabs).
-provide(embeddedScroll, true);
+provide(embeddedScroll, "resize");
 
 // A long text draws only the lines near the viewport. Lines wrap, so their heights differ: a line counts with an
 // estimate until it is drawn and measured, and the line at the top of the viewport stays where it is meanwhile.
@@ -127,6 +125,17 @@ function readScroll(): void {
   top.value = view.scrollTop;
   atEnd = view.scrollTop + view.clientHeight >= view.scrollHeight - 1;
 }
+// The other states have no text and no Exit button: leaving the text leaves full screen, and it opens at its start again.
+watch(reading, (next) => {
+  if (next) return;
+  fullscreen.value = false;
+  top.value = 0;
+  atEnd = false;
+});
+// A detached viewport loses its offset without a scroll event.
+onActivated(() => {
+  if (area.value?.view) area.value.view.scrollTop = top.value;
+});
 function onScroll(event: Event): void {
   if (event.target === area.value?.view) readScroll();
 }

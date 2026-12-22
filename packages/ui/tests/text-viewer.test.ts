@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mount, type VueWrapper } from "@vue/test-utils";
-import { createSSRApp, h, nextTick } from "vue";
+import { createSSRApp, h, KeepAlive, nextTick } from "vue";
 import { renderToString } from "@vue/server-renderer";
 import UI, { J3Provider, J3TextViewer } from "../src/index";
 import { estimateLineHeight, findHits, foldLines, stepTextSize, textLines } from "../src/metadata/text-viewer";
@@ -196,6 +196,47 @@ describe("J3TextViewer long texts", () => {
     expect(lines()[0]!.text()).toContain(`Line ${first}`);
     await wrapper!.get("input").setValue("line 9999");
     expect(wrapper!.get(".j3-search-field-count").text()).toContain("19 results"); // 9999 to 89999 and 99990 to 99999
+  });
+});
+
+describe("J3TextViewer place in a long text", () => {
+  const long = (name: string) => Array.from({ length: 2000 }, (_, i) => `${name} ${i + 1}`).join("\n");
+  const view = () => wrapper!.get(".j3-text-viewer-scroll > .j3-scroll-area-viewport").element as HTMLElement;
+  const firstDrawn = () => Number(lines()[0]!.attributes("aria-posinset"));
+  const scroll = async (to: number) => {
+    view().scrollTop = to;
+    view().dispatchEvent(new Event("scroll"));
+    await nextTick();
+  };
+
+  it.each([
+    ["loading", { loading: true }, { loading: false }],
+    ["an error", { error: "Unable to load text file." }, { error: undefined }],
+    ["loading another file", { loading: true }, { loading: false, text: long("Other") }],
+  ])("opens at the first line again after %s", async (_, away, back) => {
+    show({ text: long("Line"), wrap: false });
+    await scroll(18_000);
+    expect(firstDrawn()).toBeGreaterThan(500);
+    await wrapper!.setProps(away);
+    await wrapper!.setProps(back);
+    await nextTick();
+    expect(firstDrawn()).toBe(1);
+    expect(view().scrollTop).toBe(0);
+  });
+
+  it("returns to the reader's place when its KeepAlive page is shown again", async () => {
+    const Page = { props: ["shown"], setup: (p: { shown: boolean }) => () =>
+      h("div", h(KeepAlive, null, { default: () => (p.shown ? h(J3TextViewer, { text: long("Line"), wrap: false }) : null) })) };
+    wrapper = mount(Page as never, { props: { shown: true } as never, attachTo: document.body });
+    await scroll(18_000);
+    const [element, line] = [view(), firstDrawn()];
+    await wrapper.setProps({ shown: false } as never);
+    // A browser drops the scroll offset of a detached element without a scroll event.
+    element.scrollTop = 0;
+    await wrapper.setProps({ shown: true } as never);
+    await nextTick();
+    expect(view().scrollTop).toBe(18_000);
+    expect(firstDrawn()).toBe(line);
   });
 });
 
