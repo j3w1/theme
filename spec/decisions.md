@@ -85,6 +85,7 @@ ordered by topic.
 | D-080 | color.v5.explorer-selected-border | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look; ref-10 explicit reference, Analyst A93) |
 | D-081 | color.v5.optical-white | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look; Analyst A104) |
 | D-082 | parity tolerance: bounded SVG anti-aliasing (named captures) | accepted | 2026-12-21 | owner (j3w1, words "Allow with hard limits") |
+| D-083 | color.v5.danger-fill, danger-fill-border, danger-fill-hover | accepted | 2026-12-21 | owner (j3w1, decision 236 v1.38 final look, Analyst A183) |
 
 ### Typography and density
 
@@ -1674,3 +1675,14 @@ These are optics of the user's own colour, not theme surfaces, so they need true
 The list names each capture (component, state, profile), its SVG child elements, its reference run and its per-side caps. A capture joins the list only by an Analyst ruling naming it, with its evidence from at least three runs. Raising a cap needs a new ruling. Anything else fails as before. D-076 and A26.2 are unchanged.
 
 **Status.** accepted · 2026-12-21 · owner (j3w1, decision 250).
+
+## D-083 color.v5.danger-fill, danger-fill-border and danger-fill-hover
+
+**Decision.** Three roles give the filled danger button in J3ConfirmDialog v1.38's exact colours:
+- `color.v5.danger-fill` = `#9e1d1a`: its fill at rest, while busy, and while pressed with no pointer over it. The value equals `color.v5.latest-count` (D-071), which stays the unread badge's own role.
+- `color.v5.danger-fill-border` = ramp step `red-350` (`#ff6f61`): its 1 px border. Border only, never for text, links, labels or glyphs.
+- `color.v5.danger-fill-hover` = `#b72420`: its fill under the pointer, not while busy.
+
+The label and the busy arc use `color.v5.heading` (`#f4eeee`: 6.92:1 on the fill, 5.57:1 on the hover fill). Under the pointer the border is `color.v5.bright`. The border is 7.70:1 on the canvas.
+
+**Status.** accepted · 2026-12-21 · owner (j3w1, decision 236 v1.38 final look, Analyst A183).

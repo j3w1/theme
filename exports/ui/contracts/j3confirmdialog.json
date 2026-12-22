@@ -87,10 +87,10 @@
     },
     "tokens": [
       "--color-v5-bright",
-      "--color-v5-control",
-      "--color-v5-danger",
-      "--color-v5-heading",
-      "--color-v5-latest-count"
+      "--color-v5-danger-fill",
+      "--color-v5-danger-fill-border",
+      "--color-v5-danger-fill-hover",
+      "--color-v5-heading"
     ],
     "purpose": "Ask for confirmation before discarding work.",
     "usage": "Put the safe action first. The parent owns completion and closes the model once the action succeeds.",
@@ -100,9 +100,7 @@
         "Use verb-specific confirm buttons (“Delete draft”) and match body copy directly to the title."
       ],
       "dont": [
-        "Don’t rely on native",
-        "window.confirm()",
-        "or mismatch title and body copy."
+        "Don’t rely on native window.confirm() or mismatch title and body copy."
       ]
     },
     "states": [

@@ -45,9 +45,7 @@ Put the safe action first. The parent owns completion and closes the model once 
 ### Do and don't
 
 - Do: Use verb-specific confirm buttons (“Delete draft”) and match body copy directly to the title.
-- Don't: Don’t rely on native
-- Don't: window.confirm()
-- Don't: or mismatch title and body copy.
+- Don't: Don’t rely on native window.confirm() or mismatch title and body copy.
 
 ### On phones
 
@@ -109,10 +107,10 @@ Import from `@j3w1/ui`.
 ## Tokens
 
 - `--color-v5-bright`
-- `--color-v5-control`
-- `--color-v5-danger`
+- `--color-v5-danger-fill`
+- `--color-v5-danger-fill-border`
+- `--color-v5-danger-fill-hover`
 - `--color-v5-heading`
-- `--color-v5-latest-count`
 
 ## Related
 

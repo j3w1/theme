@@ -1,7 +1,7 @@
 // J3ConfirmDialog against the pinned v1.38 docs page, for scripts/tooling/parity.mjs (docs/ci.md).
 // Inventory C2 row 22 (Overlays > Dialogs): Standard confirm, Danger filled confirm and Async busy confirm in #states.
 // Listed here are only the value differences that existing rulings already give J3Dialog's shared parts. The danger
-// button's colours without a v5 role and every pixel pin wait for a ruling and a hosted run, so those captures fail.
+// button has v1.38's exact colours through the D-083 roles. Pixel pins wait for a hosted run.
 import { buildA87DialogButtonEntries } from "../helpers/a87-dialog-button-guard.mjs";
 
 const stateUnit = (n) => `#states .state-grid > .state-unit:nth-child(${n}) > .state-render > .open-sample > section.inline-dialog`;

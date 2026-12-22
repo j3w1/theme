@@ -2480,6 +2480,21 @@
       "surface": "outside-claude",
       "reason": "color.v5.optical-white: accepted 5.0 colour role not mapped to a Claude Code theme key."
     },
+    "color.v5.danger-fill": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "color.v5.danger-fill: accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.danger-fill-border": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "color.v5.danger-fill-border: accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.danger-fill-hover": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "color.v5.danger-fill-hover: accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
     "color.v5.sky": {
       "state": "out-of-scope",
       "surface": "outside-claude",

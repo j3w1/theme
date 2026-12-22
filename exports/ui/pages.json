@@ -851,9 +851,7 @@
           "Use verb-specific confirm buttons (“Delete draft”) and match body copy directly to the title."
         ],
         "dont": [
-          "Don’t rely on native",
-          "window.confirm()",
-          "or mismatch title and body copy."
+          "Don’t rely on native window.confirm() or mismatch title and body copy."
         ]
       },
       "states": [

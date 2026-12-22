@@ -181,6 +181,24 @@ describe("J3ConfirmDialog (C2-15)", () => {
     expect(log).toEqual(["confirm", "confirm", "cancel", "open:false"]);
   });
 
+  it("reports one cancel when the cancel handler calls the exposed close()", async () => {
+    const open = ref(true);
+    const dialog = ref<{ close(): void } | null>(null);
+    let cancels = 0;
+    const wrapper = mount(defineComponent({
+      setup: () => () => h(J3ConfirmDialog, {
+        ref: dialog, id: "confirm", title: "Discard?", open: open.value,
+        "onUpdate:open": (value: boolean) => { open.value = value; },
+        onCancel: () => { cancels += 1; if (cancels < 5) dialog.value!.close(); },
+      }),
+    }), { attachTo: document.body, global: { plugins: [UI] } });
+    await nextTick();
+    await wrapper.findAll("footer > button")[0]!.trigger("click");
+    await nextTick();
+    expect(cancels).toBe(1);
+    expect(open.value).toBe(false);
+  });
+
   it("does not report a cancel that J3Dialog refuses because its body is busy", async () => {
     const { buttons, log } = await openDialog({}, { default: () => h("div", { "aria-busy": "true" }, "Checking") });
     await buttons()[0]!.trigger("click");
@@ -243,7 +261,7 @@ describe("J3ConfirmDialog (C2-15)", () => {
 
   it("fills only the danger confirm, from v5 roles, and keeps the busy arc readable in forced colours", () => {
     const css = readFileSync(path.resolve(__dirname, "../src/styles/components/j3confirmdialog.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
-    expect(css).toMatch(/\.j3-button--danger:not\(:disabled\) \{[^}]*background-color: var\(--color-v5-latest-count\);[^}]*color: var\(--color-v5-heading\);/s);
+    expect(css).toMatch(/\.j3-button--danger:not\(:disabled\) \{[^}]*background-color: var\(--color-v5-danger-fill\);[^}]*color: var\(--color-v5-heading\);/s);
     expect(css).toMatch(/@media \(hover: hover\)[\s\S]*:hover:not\(:disabled, \.j3-button--busy\)/);
     expect(css).toMatch(/@media \(forced-colors: active\)[\s\S]*\.j3-button-arc \{ color: ButtonText; \}/);
     expect(css).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(/i);

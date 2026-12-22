@@ -1,17 +1,16 @@
 /* J3ConfirmDialog (C2 row 22): J3Dialog with the safe action first. Only the destructive confirm has its own look: a
-   filled danger button, busy or not. The border and hover fill v1.38 gives it have no v5 role, so they take the
-   nearest ones, danger and control. */
+   filled danger button in the D-083 roles, busy or not. */
 @layer j3.components {
   .j3-confirm-dialog .j3-dialog-footer > .j3-button--danger:not(:disabled) {
-    border-color: var(--color-v5-danger);
-    background-color: var(--color-v5-latest-count);
+    border-color: var(--color-v5-danger-fill-border);
+    background-color: var(--color-v5-danger-fill);
     color: var(--color-v5-heading);
   }
 
   @media (hover: hover) {
     .j3-confirm-dialog .j3-dialog-footer > .j3-button--danger:hover:not(:disabled, .j3-button--busy) {
       border-color: var(--color-v5-bright);
-      background-color: var(--color-v5-control);
+      background-color: var(--color-v5-danger-fill-hover);
     }
   }
 

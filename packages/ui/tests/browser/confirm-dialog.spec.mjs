@@ -4,9 +4,9 @@ import { verification } from "../../../../tests/browser/verification.mjs";
 const V5 = {
   heading: "rgb(244, 238, 238)",
   bright: "rgb(255, 162, 167)",
-  danger: "rgb(240, 113, 120)",
-  latestCount: "rgb(158, 29, 26)",
-  control: "rgb(200, 26, 26)",
+  dangerFill: "rgb(158, 29, 26)",
+  dangerFillBorder: "rgb(255, 111, 97)",
+  dangerFillHover: "rgb(183, 36, 32)",
   primary: "rgb(125, 19, 16)",
   focus: "rgb(229, 57, 53)",
   backdrop: "rgba(0, 0, 0, 0.65)",
@@ -55,8 +55,8 @@ test("J3ConfirmDialog draws v1.38's three states: primary confirm, filled danger
 
   await expect(danger.confirm).toHaveText("Delete");
   for (const { confirm } of [danger, busy]) {
-    await expect(confirm).toHaveCSS("background-color", V5.latestCount);
-    await expect(confirm).toHaveCSS("border-top-color", V5.danger);
+    await expect(confirm).toHaveCSS("background-color", V5.dangerFill);
+    await expect(confirm).toHaveCSS("border-top-color", V5.dangerFillBorder);
     await expect(confirm).toHaveCSS("color", V5.heading);
   }
   const arc = busy.confirm.locator("svg.j3-button-arc");
@@ -65,10 +65,14 @@ test("J3ConfirmDialog draws v1.38's three states: primary confirm, filled danger
   expect((await busy.confirm.boundingBox()).width).toBe((await danger.confirm.boundingBox()).width);
 
   await danger.confirm.hover();
-  await expect(danger.confirm).toHaveCSS("background-color", V5.control);
+  await expect(danger.confirm).toHaveCSS("background-color", V5.dangerFillHover);
   await expect(danger.confirm).toHaveCSS("border-top-color", V5.bright);
+  await expect(danger.confirm).toHaveCSS("color", V5.heading);
   await busy.confirm.hover();
-  await expect(busy.confirm).toHaveCSS("background-color", V5.latestCount);
+  // Let any colour transition finish: a wrong hover fill would only show after it.
+  await busy.confirm.evaluate((el) => Promise.all(el.getAnimations().map((animation) => animation.finished)));
+  await expect(busy.confirm).toHaveCSS("background-color", V5.dangerFill);
+  await expect(busy.confirm).toHaveCSS("border-top-color", V5.dangerFillBorder);
 });
 
 test("J3ConfirmDialog focuses the safe action, traps Tab, returns focus and leaves completion to the parent", verification({
@@ -202,9 +206,9 @@ test("J3ConfirmDialog stays readable in forced colours, busy arc included", veri
     expect(system.ButtonText).not.toBe(system.ButtonFace);
     const paint = (locator) => locator.evaluate((el) => {
       const s = getComputedStyle(el);
-      return { color: s.color, background: s.backgroundColor };
+      return { color: s.color, background: s.backgroundColor, border: s.borderTopColor };
     });
-    expect(await paint(partsOf(root.locator("#specimen-danger")).confirm)).toEqual({ color: system.ButtonText, background: system.ButtonFace });
+    expect(await paint(partsOf(root.locator("#specimen-danger")).confirm)).toEqual({ color: system.ButtonText, background: system.ButtonFace, border: system.ButtonText });
     const arc = partsOf(root.locator("#specimen-busy")).confirm.locator("svg.j3-button-arc");
     await expect(arc).toHaveCSS("color", system.ButtonText);
 

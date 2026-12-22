@@ -96,6 +96,9 @@ Import from `@j3w1/ui`.
 - `--color-v5-canvas`
 - `--color-v5-control`
 - `--color-v5-danger`
+- `--color-v5-danger-fill`
+- `--color-v5-danger-fill-border`
+- `--color-v5-danger-fill-hover`
 - `--color-v5-disabled-border`
 - `--color-v5-focus`
 - `--color-v5-green`
@@ -103,7 +106,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-hint`
 - `--color-v5-hover`
 - `--color-v5-icon`
-- `--color-v5-latest-count`
 - `--color-v5-line`
 - `--color-v5-muted`
 - `--color-v5-on-hover`

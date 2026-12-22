@@ -36,7 +36,10 @@ function onCancel(close: () => void): void {
 }
 
 function onUpdateOpen(open: boolean): void {
-  if (cancelling) emit("cancel");
+  // Cleared first: a cancel handler may call close() itself, or throw.
+  const cancelled = cancelling;
+  cancelling = false;
+  if (cancelled) emit("cancel");
   emit("update:open", open);
 }
 
