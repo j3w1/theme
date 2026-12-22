@@ -1,0 +1,151 @@
+/* J3DocsOutline: "On this page" section outline with active-heading indicator and optional extra rail (v1.38 docs-kit). */
+@layer j3.components {
+  .j3-docs-outline {
+    display: block;
+    min-width: 0;
+    max-width: 100%;
+    color: var(--color-v5-rose);
+    font-family: var(--v5-type-mono);
+    line-height: var(--v5-type-leading-reading);
+  }
+
+  .j3-docs-outline .j3-docs-outline-nav {
+    display: block;
+    padding: var(--v5-size-space-20) var(--v5-size-space-12);
+    min-width: 0;
+  }
+
+  .j3-docs-outline .j3-docs-outline-heading {
+    margin: 0 0 var(--v5-size-space-6);
+    color: var(--color-v5-rose);
+    font-size: var(--v5-type-font-caption);
+    font-weight: 400;
+    line-height: 1.3;
+  }
+
+  .j3-docs-outline .j3-docs-outline-toc {
+    position: relative;
+    display: grid;
+    gap: 0;
+    border-inline-start: var(--v5-size-hair) solid var(--color-v5-line);
+  }
+
+  .j3-docs-outline .j3-docs-outline-marker {
+    position: absolute;
+    inset-inline-start: -1px;
+    top: 0;
+    width: 2px;
+    background-color: var(--color-v5-active);
+    pointer-events: none;
+    transition:
+      transform var(--v5-motion-motion-fast) var(--v5-motion-motion-ease),
+      height var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
+  }
+
+  .j3-docs-outline .j3-docs-outline-link {
+    display: flex;
+    align-items: center;
+    min-height: 24px;
+    padding: var(--v5-size-space-2) 0;
+    padding-inline-start: var(--v5-size-space-10);
+    border: 0;
+    background: none;
+    color: var(--color-v5-rose);
+    font-size: var(--v5-type-font-ui);
+    line-height: calc(1.230769rem * 0.8125);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    outline: 0;
+  }
+
+  .j3-docs-outline .j3-docs-outline-link[href] {
+    --_j3-outline-ink: color-mix(in srgb, var(--color-v5-link) 60%, transparent);
+    justify-self: start;
+    inline-size: fit-content;
+    color: var(--color-v5-link);
+    background-image: linear-gradient(var(--_j3-outline-ink) 0 var(--link-underline-width), transparent var(--link-underline-width));
+    background-size: calc(100% - 0.25em) 8px;
+    background-position: 0.125em calc(50% + 0.36em + 0.24em + 4px);
+    background-repeat: no-repeat;
+    background-origin: content-box;
+  }
+
+  /* Approved text-link rule: hover and focus change only the underline, to full link red. */
+  .j3-docs-outline .j3-docs-outline-link[href]:focus {
+    --_j3-outline-ink: var(--color-v5-link);
+  }
+
+  @media (hover: hover) {
+    .j3-docs-outline .j3-docs-outline-link[href]:hover {
+      --_j3-outline-ink: var(--color-v5-link);
+    }
+  }
+
+  .j3-docs-outline .j3-docs-outline-link[href]:active {
+    opacity: 0.8;
+  }
+
+  .j3-docs-outline .j3-docs-outline-link:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: 2px;
+  }
+
+  .j3-docs-outline .j3-docs-outline-extra {
+    display: grid;
+    gap: 0;
+    margin-top: var(--v5-size-space-12);
+    padding-top: var(--v5-size-space-8);
+    border-top: var(--v5-size-hair) solid var(--color-v5-line);
+  }
+
+  .j3-docs-outline .j3-docs-outline-extra a {
+    display: flex;
+    align-items: center;
+    gap: var(--v5-size-space-8);
+    min-height: 24px;
+    color: var(--color-v5-rose);
+    font-size: calc(0.923077rem * 0.8125);
+    text-decoration: none;
+    outline: 0;
+  }
+
+  @media (hover: hover) {
+    .j3-docs-outline .j3-docs-outline-extra a:hover {
+      color: var(--color-v5-heading);
+    }
+  }
+
+  .j3-docs-outline .j3-docs-outline-extra a:focus-visible {
+    color: var(--color-v5-heading);
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: 2px;
+  }
+
+  @media (pointer: coarse) {
+    .j3-docs-outline .j3-docs-outline-toc {
+      gap: var(--v5-size-space-8);
+    }
+  }
+
+  @media (pointer: fine) and (forced-colors: none) {
+    .j3-docs-outline:has(> .j3-scroll-area-gutter) .j3-docs-outline-nav {
+      margin-inline-end: var(--v5-size-gutter);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .j3-docs-outline .j3-docs-outline-marker {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .j3-docs-outline .j3-docs-outline-marker {
+      background-color: Highlight;
+    }
+
+    .j3-docs-outline .j3-docs-outline-link[href] {
+      --_j3-outline-ink: LinkText;
+    }
+  }
+}
