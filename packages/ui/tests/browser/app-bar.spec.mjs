@@ -732,19 +732,21 @@ test("J3Switch, J3Select and J3Tabs keep their shipped look with no density hook
 test("J3AppBar pads its row 6 px above and below at every step for a picker that draws its own label", verification({
   component: "j3appbar", category: "appearance",
   states: ["full", "dense"], variants: ["labelled-picker", "unlabelled-picker", "no-picker"],
-  note: "Chromium: v1.38 html:903 (A179) read as computed padding at full and dense, with a 36 px row around the 24 px picker at dense; rows with an unlabelled picker or none keep 0 and 34 px. Not a parity capture.",
+  note: "Chromium: v1.38 html:903 (A179, A185) read as computed padding at full and dense. Measured on v1.38's gallery bar: with a drawn label the row is its tallest child plus 12 px (57.25 at full, 44 around a 32 px button below); without one it keeps 0 and 34 px. Not a parity capture.",
 }), async ({ page }) => {
   const root = await openDense(page);
   const row = id => root.locator(`[data-id="${id}"] .j3-app-bar-row`).evaluate(el => {
     const { paddingTop, paddingBottom } = getComputedStyle(el);
-    return { fit: el.dataset.fit, paddingTop, paddingBottom, height: el.getBoundingClientRect().height };
+    const height = el.getBoundingClientRect().height;
+    const tallest = Math.max(...[...el.children].map(child => child.getBoundingClientRect().height));
+    return { fit: el.dataset.fit, paddingTop, paddingBottom, height, around: height - tallest };
   });
-  expect(await row("dense")).toMatchObject({ fit: "full", paddingTop: "6px", paddingBottom: "6px" });
+  expect(await row("dense")).toMatchObject({ fit: "full", paddingTop: "6px", paddingBottom: "6px", around: 12 });
   for (const id of ["unlabelled", "no-picker"]) {
-    expect(await row(id)).toEqual({ fit: "full", paddingTop: "0px", paddingBottom: "0px", height: 34 });
+    expect(await row(id)).toMatchObject({ fit: "full", paddingTop: "0px", paddingBottom: "0px", height: 34 });
   }
   expect(await narrowTo(page, "dense", "dense")).not.toBeNull();
-  expect(await row("dense")).toEqual({ fit: "dense", paddingTop: "6px", paddingBottom: "6px", height: 36 });
+  expect(await row("dense")).toMatchObject({ fit: "dense", paddingTop: "6px", paddingBottom: "6px", around: 12 });
   for (const id of ["unlabelled", "no-picker"]) {
     expect(await row(id)).toMatchObject({ paddingTop: "0px", paddingBottom: "0px" });
   }
