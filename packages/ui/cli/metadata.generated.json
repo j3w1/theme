@@ -116,6 +116,11 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3ConfirmDialog",
+      "id": "j3confirmdialog",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3CopyButton",
       "id": "j3copybutton",
       "import": "@j3w1/ui"
@@ -1789,6 +1794,7 @@
     "j3-command-palette-text--matched",
     "j3-command-palette-tick",
     "j3-command-palette-title",
+    "j3-confirm-dialog",
     "j3-copy-button",
     "j3-copy-button--copied",
     "j3-copy-button--error",
