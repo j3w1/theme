@@ -67,8 +67,9 @@
   .j3-hovercard:not(:popover-open) { display: none; }
   .j3-hovercard:popover-open { display: flex; flex-direction: column; }
 
+  /* Plain bold text is a card title; a J3Text keeps its own tone, as in v1.38. */
+  .j3-hovercard strong:not(.j3-text) { color: var(--color-v5-heading); }
   .j3-hovercard strong {
-    color: var(--color-v5-heading);
     font-size: calc(0.923077rem * 0.8125);
     overflow-wrap: normal;
     word-break: keep-all;

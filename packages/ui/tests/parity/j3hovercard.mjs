@@ -28,6 +28,8 @@ export default {
     fixture: "/tests/browser/parity-hovercard.ts",
     component: "J3HoverCard",
     props: { id: "parity-hovercard", label: "Token accent" },
+    // A15: v1.38's wrapper is an item of the docs example grid, which stretches it; the kit takes the same page layout.
+    width: "container",
   },
   // One set of parts serves every state, and each must match exactly once: a part of the card reads the trigger while
   // the card is closed and unfocused, and the tap state's root is the card itself.

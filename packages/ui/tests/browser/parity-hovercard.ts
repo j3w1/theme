@@ -51,7 +51,9 @@ void nextTick(() => {
     height: `${Math.max(0, box.top + box.height, Number.isFinite(box.scrollHeight) ? box.scrollHeight! : 0)}px`,
   });
   const holder = document.getElementById("parity-at")!;
-  holder.style.cssText = "position: absolute; display: flex; align-items: flex-start";
+  holder.style.cssText = typeof input.width === "number"
+    ? `position: absolute; display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; width: ${input.width}px`
+    : "position: absolute; display: flex; align-items: flex-start";
   holder.dataset.x = String(input.at.x - box.x + box.left);
   holder.dataset.y = String(input.at.y - box.y + box.top);
   holder.style.left = `${holder.dataset.x}px`;
