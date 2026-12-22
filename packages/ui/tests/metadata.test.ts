@@ -1,13 +1,30 @@
 import catalogue from "../../../exports/ui/components.json";
 import { describe, expect, it } from "vitest";
 import { components, DEFAULT_J3_CONFIG } from "../src/index";
-import { J3DocsSearch, J3ExampleFrame, J3PageActions, J3VersionSwitch } from "../src/docs";
+import {
+  J3ApiTable,
+  J3Callout,
+  J3DocsLayout,
+  J3DocsOutline,
+  J3DocsSearch,
+  J3DosAndDonts,
+  J3ExampleFrame,
+  J3PageActions,
+  J3Pager,
+  J3VersionSwitch,
+} from "../src/docs";
 
 const subpathComponents = {
   "@j3w1/ui/docs": {
+    J3ApiTable,
+    J3Callout,
+    J3DocsLayout,
+    J3DocsOutline,
     J3DocsSearch,
+    J3DosAndDonts,
     J3ExampleFrame,
     J3PageActions,
+    J3Pager,
     J3VersionSwitch,
   },
 } as const;
