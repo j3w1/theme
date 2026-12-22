@@ -2,21 +2,20 @@
    Resolves every shipped packages/ui/examples/<Name>.vue SFC and supplies
    safe default props for examples that declare required props. */
 
-import type { Component } from "vue";
+import { defineAsyncComponent, type Component } from "vue";
 
 interface ExampleModule {
   default: Component;
 }
 
-const modules = import.meta.glob<ExampleModule>("../../../packages/ui/examples/*.vue", {
-  eager: true,
-});
+// Each example is its own chunk, so a page downloads only the example it shows.
+const modules = import.meta.glob<ExampleModule>("../../../packages/ui/examples/*.vue");
 
 const EXAMPLE_COMPONENTS: Record<string, Component> = {};
-for (const [filePath, mod] of Object.entries(modules)) {
+for (const [filePath, load] of Object.entries(modules)) {
   const match = filePath.match(/\/([A-Za-z0-9]+)\.vue$/);
-  if (match && mod?.default) {
-    EXAMPLE_COMPONENTS[match[1]] = mod.default;
+  if (match) {
+    EXAMPLE_COMPONENTS[match[1]] = defineAsyncComponent(async () => (await load()).default);
   }
 }
 
