@@ -732,7 +732,7 @@ test("J3Switch, J3Select and J3Tabs keep their shipped look with no density hook
 test("J3AppBar pads its row 6 px above and below at every step for a picker that draws its own label", verification({
   component: "j3appbar", category: "appearance",
   states: ["full", "dense"], variants: ["labelled-picker", "unlabelled-picker", "no-picker"],
-  note: "Chromium: v1.38 html:903 (A179, A185) read as computed padding at full and dense. Measured on v1.38's gallery bar: with a drawn label the row is its tallest child plus 12 px (57.25 at full, 44 around a 32 px button below); without one it keeps 0 and 34 px. Not a parity capture.",
+  note: "Chromium: v1.38 html:903 (A179, A185) read as computed padding at full and dense. v1.38's gallery bar draws no picker label and keeps 0 and 34 px; no v1.38 page shows a drawn one, so v1.38's label element was added to that bar by hand for the measurement (A186): the row is then its tallest child plus 12 px (57.25 at full, 44 around a 32 px button below). Not a parity capture.",
 }), async ({ page }) => {
   const root = await openDense(page);
   const row = id => root.locator(`[data-id="${id}"] .j3-app-bar-row`).evaluate(el => {
