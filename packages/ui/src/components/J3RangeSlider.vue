@@ -21,12 +21,7 @@ const maxThumb = useTemplateRef<HTMLButtonElement>("maxThumb");
 const topThumb = ref<0 | 1>(1);
 const pointerFocusedThumb = ref<0 | 1 | null>(null);
 
-const wiring = useFieldControl({
-  get label() { return props.label; },
-  get disabled() { return props.disabled; },
-  get required() { return props.required; },
-  get error() { return props.error; },
-}, "J3RangeSlider");
+const wiring = useFieldControl(props, "J3RangeSlider");
 
 const model = useModel(props, "modelValue");
 const bounds = computed(() => rangeBounds(props.min, props.max));
