@@ -41,7 +41,8 @@ function inlines(nodes: readonly J3MarkdownInline[]): VNodeChild[] {
           ? h("code", { "data-path": "" }, pathParts(node.text).flatMap((part, index) => (index ? [h("wbr"), part] : [part])))
           : h("code", node.text);
       case "link":
-        if (!textOf(node.children).trim()) return null;
+        // A label of only spaces, control or invisible format characters would leave a link without a name.
+        if (!/[^\s\p{Cc}\p{Cf}]/u.test(textOf(node.children))) return null;
         return node.external
           ? h("a", {
             class: "j3-prose-link j3-prose-link--external", href: node.href, target: "_blank", rel: "noopener noreferrer",

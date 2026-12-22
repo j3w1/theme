@@ -754,16 +754,23 @@ test("J3Prose slotted new-tab links retain an arrow in forced colors", verificat
   expect(await css(link, "content", "::after")).toContain("↗");
 });
 
-test("J3Prose forwarded slots keep named text links and avoid inactive keyboard stops", verification({
+test("J3Prose forwarded slots keep every link and its name and avoid inactive keyboard stops", verification({
   component: "j3prose", category: "structure", states: ["rest", "updated"],
-  variants: ["slot", "forwarded", "plain-text-fallback"],
+  variants: ["slot", "forwarded", "server", "image", "code", "component"],
   note: "Chromium checks accessible names and tab stops for the docs callout forwarding pattern. No manual screen reader claim.",
 }), async ({ page }) => {
+  const errors = [];
+  page.on("console", message => { if (message.type() === "error" && message.text().includes("[J3Prose]")) errors.push(message.text()); });
   const slot = (await fixture(page)).locator("#forwarded");
-  await expect(slot.getByRole("link")).toHaveCount(1);
-  await expect(slot.getByRole("link")).toHaveAccessibleName("Guide");
-  await expect(slot).toContainText("Installation guide");
-  await expect(slot.locator("a")).toHaveCount(1);
+  const names = { guide: "Guide", image: "Installation guide", icon: "Illustration", code: "install", component: "Component guide", decorative: "", empty: "" };
+  for (const output of [slot, page.locator("#prose-server")]) {
+    await expect(output.locator("a")).toHaveCount(Object.keys(names).length);
+    for (const [id, name] of Object.entries(names)) {
+      await expect(output.locator(`a[href="#${id}"]`)).toHaveAccessibleName(name);
+    }
+  }
+  // One report per nameless link, none for the named ones.
+  expect(errors).toHaveLength(2);
   const chip = slot.locator("#code-parent code");
   await expect(chip).toHaveAttribute("tabindex", "0");
   await slot.locator("#code-parent").evaluate(parent => {

@@ -1,13 +1,14 @@
 import { mount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
-import { createSSRApp, defineComponent, h, ref, withDirectives } from "vue";
+import { createSSRApp, defineComponent, h, nextTick, ref, withDirectives } from "vue";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import UI, { J3Button, J3Checkbox, J3Code, J3CopyButton, J3Prose, J3Provider, J3Stack, vJ3Selectable } from "../src/index";
 import { safeUrl } from "../src/primitives/url";
+import ProseSlots from "./fixtures/ProseSlots.vue";
 import { HOSTILE, SAMPLE } from "./prose-samples";
 
 afterEach(() => vi.restoreAllMocks());
@@ -937,7 +938,7 @@ it.each(["role", "data-inline", "data-j3-cmp", "contenteditable"])("retires owne
   } finally { view.unmount(); }
 });
 
-it("renders unsupported or nameless links as text before SSR and through a forwarded default slot", async () => {
+it("keeps every slotted link as authored, direct and forwarded, and reports nameless ones in development", async () => {
   const Callout = defineComponent({
     setup(_, { slots }) {
       return () => h(J3Prose, null, () => [h("strong", "Note"), slots.default?.()]);
@@ -950,26 +951,102 @@ it("renders unsupported or nameless links as text before SSR and through a forwa
     ]),
     h("a", { href: "/icon" }, [h("img", { alt: "Illustration" })]),
     h("a", { href: "/code", target: "_blank" }, [h("code", "install")]),
+    h("a", { href: "/titled", title: "Titled" }, []),
     h("a", { href: "/empty" }, "   "),
     h("a", { href: "/hidden" }, [h("span", { hidden: true }, "Decoration")]),
     h("a", { href: "/missing", "aria-labelledby": "absent" }, []),
   ]);
-  for (const component of [J3Prose, Callout]) {
-    const render = () => h(component, null, content);
-    const html = await renderToString(createSSRApp(render));
-    const view = mount(render);
+  const hrefs = ["/guide", "/photo", "/icon", "/code", "/titled", "/empty", "/hidden", "/missing"];
+  const error = vi.spyOn(console, "error").mockImplementation(() => {});
+  try {
+    for (const component of [J3Prose, Callout]) {
+      const render = () => h(component, null, content);
+      const html = await renderToString(createSSRApp(render));
+      expect(error).not.toHaveBeenCalled();
+      const view = mount(render, { attachTo: document.body });
+      try {
+        const template = document.createElement("template");
+        template.innerHTML = html;
+        for (const root of [template.content, view.element]) {
+          const links = [...root.querySelectorAll("a")];
+          expect(links.map(a => a.getAttribute("href"))).toEqual(hrefs);
+          // The browser computes the names; Prose writes none. prose.spec.mjs asserts the computed names.
+          expect(links.map(a => a.getAttribute("aria-label"))).toEqual(hrefs.map(() => null));
+          expect(root.querySelector("[data-copy-chip]")).toBeNull();
+        }
+        view.get("p").element.append("A later change");
+        await new Promise(resolve => setTimeout(resolve, 0));
+        expect(error.mock.calls.map(call => (call[1] as Element).getAttribute("href"))).toEqual(["/empty", "/hidden", "/missing"]);
+      } finally { view.unmount(); error.mockClear(); }
+    }
+  } finally { error.mockRestore(); }
+});
+
+describe("compiled slot content (review a20)", () => {
+  const render = (props: Record<string, unknown> = {}) => h(ProseSlots, {
+    items: [{ id: 1, text: "old" }], isNew: false, label: "Text label", ...props,
+  });
+  /** The server output and the mounted page, so each case is proved in both. */
+  const both = async (check: (root: ParentNode) => void) => {
+    const template = document.createElement("template");
+    template.innerHTML = await renderToString(createSSRApp(() => render()));
+    check(template.content);
+    const view = mount(() => render(), { attachTo: document.body });
+    try { check(view.element); } finally { view.unmount(); }
+  };
+
+  it("shows new slot text after the parent replaces its data (a20.1)", async () => {
+    const items = ref([{ id: 1, text: "old" }]);
+    const view = mount(() => render({ items: items.value }));
+    items.value = [{ id: 1, text: "new" }];
+    await nextTick();
+    expect(view.get(".item").text()).toBe("new");
+    view.unmount();
+  });
+
+  it("keeps a text link that holds a comment or a v-if (a20.2)", async () => {
+    await both(root => {
+      expect(root.querySelector("#conditional")?.textContent).toBe("Guide");
+      expect(root.querySelector("#links p")?.textContent).toBe("See Guide.");
+    });
+  });
+
+  it("keeps v-text and component labels (a20.3)", async () => {
+    await both(root => {
+      expect(root.querySelector("a#v-text")?.textContent).toBe("Text label");
+      expect(root.querySelector("a#component-label")?.textContent).toBe("Component label");
+    });
+  });
+
+  it("keeps an in-page target without reporting it (a20.4)", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
     try {
-      const template = document.createElement("template");
-      template.innerHTML = html;
-      for (const root of [template.content, view.element]) {
-        expect([...root.querySelectorAll("a")].map(a => a.textContent)).toEqual(["Guide"]);
-        expect(root.textContent).toContain("Installation guide");
-        expect(root.textContent).toContain("Illustration");
-        expect(root.textContent).toContain("install");
-        expect(root.querySelector("[data-copy-chip]")).toBeNull();
+      await both(root => expect(root.querySelector("a#install")).not.toBeNull());
+      expect(error).not.toHaveBeenCalled();
+    } finally { error.mockRestore(); }
+  });
+
+  it("keeps static rich links and writes no name on them, slotted or from a component (a20.5, a20.6)", async () => {
+    await both(root => {
+      for (const id of ["photo", "component-photo"]) {
+        const link = root.querySelector(`a#${id}`);
+        expect(link?.querySelector("img")?.getAttribute("alt")).toBe("Installation guide");
+        expect(link?.hasAttribute("aria-label")).toBe(false);
       }
-    } finally { view.unmount(); }
-  }
+    });
+  });
+});
+
+it("withdraws the generated name when a text label gains an image", async () => {
+  const image = ref(false);
+  const view = mount(() => h(J3Prose, null, () => h("a", { href: "/guide", target: "_blank" }, [
+    "Guide", image.value ? h("img", { alt: "diagram" }) : null,
+  ])), { attachTo: document.body });
+  try {
+    expect(view.get("a").attributes("aria-label")).toBe("Guide (opens in new tab)");
+    image.value = true;
+    await vi.waitFor(() => expect(view.get("a").attributes("aria-label")).toBeUndefined());
+  } finally { view.unmount(); }
 });
 
 it("omits whitespace-only Markdown links, including formatted labels", async () => {
@@ -977,6 +1054,12 @@ it("omits whitespace-only Markdown links, including formatted labels", async () 
   const html = await renderToString(createSSRApp(render));
   expect(html.match(/<a /g)).toHaveLength(1);
   const view = mount(render);
+  expect(view.findAll("a").map(a => a.text())).toEqual(["Read"]);
+  view.unmount();
+});
+
+it("omits Markdown links whose label holds only invisible characters", () => {
+  const view = mount(() => h(J3Prose, { markdown: "[\u200b](/zero) [**\u2060**](https://example.com) [Read](/guide)" }));
   expect(view.findAll("a").map(a => a.text())).toEqual(["Read"]);
   view.unmount();
 });

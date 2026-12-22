@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { cloneVNode, Fragment, isVNode, Text, type VNodeChild, computed, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, shallowRef, useTemplateRef, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, shallowRef, useTemplateRef, watch } from "vue";
 import { useJ3Config, useSelectable } from "../config";
 import { PROSE_ELEMENTS, proseDefaults, type J3ProseProps } from "../metadata/prose";
 import { beginCopy, copyHold, useCopyStatus } from "../primitives/copy";
@@ -16,7 +16,7 @@ import { renderMarkdown } from "../primitives/prose-render";
 export type { J3ProseElement, J3ProseProps } from "../metadata/prose";
 
 const props = withDefaults(defineProps<J3ProseProps>(), proseDefaults);
-const slots = defineSlots<{ default?(): VNodeChild }>();
+defineSlots<{ default?(): unknown }>();
 const config = useJ3Config();
 const selectable = useSelectable("content", () => props.selectable);
 const { region, uid, announce } = useCopyStatus();
@@ -24,44 +24,6 @@ const tag = computed(() => (PROSE_ELEMENTS.includes(props.as) ? props.as : prose
 // null renders the default slot; any Markdown, even empty, renders the tree.
 const tree = computed(() => (props.markdown == null ? null : parseMarkdown(props.markdown)));
 const Markdown = () => renderMarkdown(tree.value ?? [], props.selectable);
-
-// Inspect native slot nodes before either SSR or client rendering. Components
-// own their own slots. Never invoke a child component to guess its name.
-function slotLabel(child: VNodeChild): string {
-  if (Array.isArray(child)) return child.map(slotLabel).join("");
-  if (typeof child === "string" || typeof child === "number") return String(child);
-  if (!isVNode(child)) return "";
-  const attrs = child.props;
-  if (attrs?.hidden === "" || attrs?.hidden || String(attrs?.["aria-hidden"]) === "true") return "";
-  if (child.type === "img") return String(child.props?.alt ?? "");
-  return typeof child.children === "string" || Array.isArray(child.children) ? slotLabel(child.children) : "";
-}
-
-function ordinaryLabel(child: VNodeChild, allowInline: boolean): boolean {
-  if (Array.isArray(child)) return child.every(part => ordinaryLabel(part, allowInline));
-  if (!isVNode(child)) return true;
-  if (child.type === Text) return true;
-  if (child.type === Fragment) return ordinaryLabel(child.children as VNodeChild, allowInline);
-  return allowInline && typeof child.type === "string" && ["span", "code", "em", "strong"].includes(child.type)
-    && ordinaryLabel(child.children as VNodeChild, true);
-}
-
-function safeSlot(child: VNodeChild): VNodeChild {
-  if (Array.isArray(child)) return child.map(safeSlot);
-  if (!isVNode(child) || (typeof child.type !== "string" && child.type !== Fragment)) return child;
-  if (child.type === "a") {
-    const children = child.children as VNodeChild;
-    const text = slotLabel(children).trim();
-    if (!text || !ordinaryLabel(children, child.props?.target !== "_blank")) {
-      return text || String(child.props?.["aria-label"] ?? "");
-    }
-  }
-  if (!Array.isArray(child.children)) return child;
-  const copy = cloneVNode(child);
-  copy.children = child.children.map(safeSlot);
-  return copy;
-}
-const SlotContent = () => safeSlot(slots.default?.());
 
 const host = useTemplateRef<HTMLElement>("host");
 const popupEl = ref<HTMLElement | null>(null);
@@ -85,7 +47,7 @@ let pointerStart: [number, number] | null = null;
 let unmounted = false;
 
 const COMPONENT_BOUNDARY = ":is([data-j3-cmp], .j3-button, .j3-copy-button):not(.j3-prose-table)";
-const BLOCKED_CODE_ANCESTOR = 'pre, a, button, summary, label, [role="button"], [role="link"], [role="checkbox"], [role="tab"], [role="menuitem"], [contenteditable]:not([contenteditable="false"]), .j3-code, .j3-copy-button--field';
+const BLOCKED_CODE_ANCESTOR = 'pre, a, button, summary, label, [role="button"], [role="link"], [role="checkbox"], [role="tab"], [role="switch"], [role="radio"], [role="option"], [role^="menuitem"], [contenteditable]:not([contenteditable="false"]), .j3-code, .j3-copy-button--field';
 
 /** True when `el` is owned by this J3Prose root without crossing a nested component or inner [data-inline] boundary. */
 function owns(el: Element): boolean {
@@ -133,7 +95,8 @@ function describeLink(link: HTMLElement, blank: boolean): void {
     else link.removeAttribute("aria-labelledby");
   }
 
-  const label = original || link.textContent?.trim();
+  // Only a label of plain text is copied. The browser names any other link better than its text would.
+  const label = original || (link.childElementCount ? "" : link.textContent?.trim());
   let next = original;
   if (blank && !labelled && label && !label.endsWith(suffix)) {
     next = `${label} ${suffix}`;
@@ -142,6 +105,31 @@ function describeLink(link: HTMLElement, blank: boolean): void {
   if (next === current) return;
   if (next === null) link.removeAttribute("aria-label");
   else link.setAttribute("aria-label", next);
+}
+
+/** Whether the browser can find a name in this node: text, an image alternative, a label or a title. */
+function hasName(node: Node): boolean {
+  if (node.nodeType === Node.TEXT_NODE) return Boolean(node.textContent?.trim());
+  if (!(node instanceof Element) || node.matches('[hidden], [aria-hidden="true"]')) return false;
+  const refs = node.getAttribute("aria-labelledby")?.split(/\s+/) ?? [];
+  return ["aria-label", "alt", "title"].some(name => node.getAttribute(name)?.trim()) ||
+    refs.some(id => id && node.ownerDocument.getElementById(id)?.textContent?.trim()) ||
+    Array.from(node.childNodes).some(hasName);
+}
+
+// Bundlers replace this expression, as they do in Vue itself. A page without a bundler has no `process`.
+declare const process: { env: { NODE_ENV?: string } };
+let development = false;
+try {
+  development = process.env.NODE_ENV !== "production";
+} catch {
+  // Without a build step, stay quiet.
+}
+const reported = new WeakSet<Element>();
+function reportNameless(link: HTMLElement): void {
+  if (reported.has(link) || !link.matches("a[href]") || !owns(link) || link.closest('[hidden], [aria-hidden="true"]') || hasName(link)) return;
+  reported.add(link);
+  console.error("[J3Prose] A slotted link has no accessible name. Give it text, an image alternative or an aria-label.", link);
 }
 
 // A code node first encountered under another component belongs to it for
@@ -174,6 +162,7 @@ function prepare(root: HTMLElement): void {
   for (const link of root.querySelectorAll<HTMLElement>("a")) {
     const blank = owns(link) && link.matches('a[href][target="_blank"]') && !link.querySelector(".j3-prose-out");
     if (blank || hints.has(link) || names.has(link)) describeLink(link, blank);
+    if (development) reportNameless(link);
   }
 }
 
@@ -367,7 +356,7 @@ onBeforeUnmount(() => {
     @keydown="onActivate"
   >
     <Markdown v-if="tree" />
-    <SlotContent v-else />
+    <slot v-else />
     <Teleport
       v-if="region.owners[0] === uid && region.target"
       :to="region.target"
