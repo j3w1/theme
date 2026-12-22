@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { gzipSync } from "node:zlib";
+import { readFileSync } from "node:fs";
+import { gunzipSync, gzipSync } from "node:zlib";
 import test from "node:test";
 import { PNG } from "pngjs";
 import { judge, summaryMarkdown } from "../scripts/tooling/parity-lib.mjs";
@@ -226,6 +227,41 @@ test("A162 badge changes have independent hard limits on two graph profiles only
   assert.equal(check(true, [2, 5, 0, 0]).verdict.pass, false);
   assert.equal(check(true, [0, 5, 1, 0]).verdict.pass, false);
   assert.equal(check(true, [1, 0, 0, 0], 1.15).verdict.pass, false);
+});
+
+// Kit variant be78b375, hosted runs 50937306830 and 50937306873: [x, y, channel delta] against the reference.
+test("A162 allows two shade steps only at the two measured pixels beside the touch Working icon", async () => {
+  const { checkSvgAA, svgCaptures } = await import("../scripts/tooling/parity-svg-aa.mjs");
+  const touchKey = "j3graph/default/w412-touch-dpr1-s2";
+  const entry = svgCaptures[touchKey];
+  const v138 = readFileSync(new URL("../references/d082/j3graph_default_w412-touch-dpr1-s2.png", import.meta.url));
+  const reference = gunzipSync(readFileSync(new URL(
+    "../packages/ui/tests/parity/d082/j3graph_default_w412-touch-dpr1-s2.rgba.gz", import.meta.url)));
+  const svgBoxes = [{ left: 209, top: 142, right: 222, bottom: 155 },
+    { badge: true, left: 126, top: 75, right: 274, bottom: 247 }];
+  const check = points => {
+    const data = Buffer.from(reference);
+    for (const [x, y, d] of points) {
+      const i = (y * entry.width + x) * 4;
+      data[i] += data[i] > 127 ? -d : d;
+    }
+    const size = `${entry.width}x${entry.height}`;
+    return checkSvgAA(touchKey, entry, {
+      differences: [], rectDeltas: [], facts: { valuesEqual: true, rectsEqual: true, rectDifferences: [] },
+      pixels: { changed: points.length, v138Size: size, kitSize: size }, record: { kit: { svgBoxes }, v138: { svgBoxes } },
+    }, { kit: PNG.sync.write({ width: entry.width, height: entry.height, data }), v138 }, "aws");
+  };
+  const svg = [[211, 143, 9], [212, 143, 8], [218, 143, 12], [219, 143, 2]];
+  const result = check([[207, 143, 2], [206, 144, 1], ...svg]);
+  assert.deepEqual(result.badge, { count: 2, delta: 2 });
+  assert.deepEqual(result.kit, { count: 6, delta: 12 });
+  assert.deepEqual(check([[206, 144, 1]]).badge, { count: 1, delta: 1 });
+  for (const points of [
+    [[207, 143, 3]], [[206, 144, 3]], // more than two steps
+    [[208, 143, 2]], [[207, 144, 2]], [[206, 143, 2]], // two steps on any other chip pixel
+    [[207, 143, 2], [206, 144, 1], [208, 143, 1]], // a third chip pixel
+    [[207, 143, 2], [211, 143, 13]], // the SVG limit stays 4 / 12
+  ]) assert.throws(() => check(points), /D-082 kit/, JSON.stringify(points));
 });
 
 test("D-082 registry rejects orphaned components, states and profiles", async () => {
