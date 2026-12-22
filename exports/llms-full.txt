@@ -4956,8 +4956,8 @@ Import from `@j3w1/ui`.
 ## Related
 
 - [J3Breadcrumbs](https://j3w1.github.io/theme/components/j3breadcrumbs/)
-- J3Pagination
-- J3Toolbar
+- [J3Pagination](https://j3w1.github.io/theme/components/j3pagination/)
+- [J3Toolbar](https://j3w1.github.io/theme/components/j3toolbar/)
 
 # @j3w1/ui 5.0.0-alpha.0 — J3AppBar
 
@@ -5183,7 +5183,7 @@ Import from `@j3w1/ui`.
 
 - [J3Tabs](https://j3w1.github.io/theme/components/j3tabs/)
 - [J3Breadcrumbs](https://j3w1.github.io/theme/components/j3breadcrumbs/)
-- J3Pagination
+- [J3Pagination](https://j3w1.github.io/theme/components/j3pagination/)
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Tree
 
@@ -5306,7 +5306,7 @@ Import from `@j3w1/ui`.
 
 - [J3Tabs](https://j3w1.github.io/theme/components/j3tabs/)
 - [J3Breadcrumbs](https://j3w1.github.io/theme/components/j3breadcrumbs/)
-- J3Pagination
+- [J3Pagination](https://j3w1.github.io/theme/components/j3pagination/)
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Menu
 
@@ -12219,8 +12219,8 @@ Import from `@j3w1/ui`.
 ## Related
 
 - [J3Tabs](https://j3w1.github.io/theme/components/j3tabs/)
-- J3Pagination
-- J3Toolbar
+- [J3Pagination](https://j3w1.github.io/theme/components/j3pagination/)
+- [J3Toolbar](https://j3w1.github.io/theme/components/j3toolbar/)
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Panel
 
@@ -12539,6 +12539,219 @@ Import from `@j3w1/ui`.
 - [J3Text](https://j3w1.github.io/theme/components/j3text/)
 - [J3Kbd](https://j3w1.github.io/theme/components/j3kbd/)
 - [J3Match](https://j3w1.github.io/theme/components/j3match/)
+
+# @j3w1/ui 5.0.0-alpha.0 — J3Pagination
+
+Theme 5.0.0-alpha.0 · Navigation > In the page
+
+[Documentation](https://j3w1.github.io/theme/components/j3pagination/)
+
+Move through numbered pages or append the next set of rows.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3Pagination, J3Provider } from "@j3w1/ui";
+
+const page = ref(2);
+</script>
+
+<template>
+  <J3Provider>
+    <J3Pagination v-model="page" :pages="6" />
+  </J3Provider>
+</template>
+```
+
+## Usage
+
+The model starts at one. First and last boundaries disable the corresponding action. Show more emits a request.
+
+### Do and don't
+
+- Do: Disable Prev on page 1 and Next on the final page at 38%.
+- Don't: Don’t hide disabled Prev/Next buttons — hiding shifts button positions.
+
+### On phones
+
+Load more appends the next page without replacing earlier rows.
+
+## States
+
+- At first page (Prev 38%)
+- At last page (Next 38%)
+
+## Keyboard
+
+Each enabled button (Previous, numbered pages, Next, or the append Show more / Load more button) is a native button tab stop in source order. Enter and Space activate the focused button; disabled boundary controls (Previous on page 1, Next or append on the last page) are skipped by Tab and ignore activation. When modelValue lies outside the pages, Previous or Next moves to the nearest real page.
+
+## Accessibility
+
+Renders a nav landmark (aria-label "Pagination" by default, or custom aria-label / aria-labelledby) holding Previous, the compact v1.38 page window (first page, neighbors of current, last page, separated by decorative aria-hidden ellipses), and Next inside a 1 px v5 edge frame on v5 canvas with 1 px v5 structure vertical seams between adjacent page numbers. Each page button carries aria-label="Page N" and the active page carries aria-current="page" with bold v5 heading ink on v5 select (v5 on-hover / v5 on-press, D-062). Disabled Previous and Next keep opacity 1 on the button and fade their label to 38 % so the joined frame stays intact. When more is true or on coarse pointers, it renders a single Show more / Load more J3Button. Keyboard focus draws a 1 px solid v5 focus ring 1 px inside every enabled button, never after a mouse press; under forced colours, focus rings use Highlight, and the current page uses a Highlight fill with HighlightText ink and a HighlightText ring. Selection follows the provider and defaults to off for chrome.
+
+## Focus ring
+
+- An enabled pagination button (Previous, page number, Next, or Show more / Load more): 1 px solid v5 focus red, 1 px inside its edge.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `modelValue` | `number` | No | `1` |
+| `pages` | `number` | No | `1` |
+| `more` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `page: number` |
+| `more` | — |
+
+## Tokens
+
+- `--color-v5-canvas`
+- `--color-v5-edge`
+- `--color-v5-focus`
+- `--color-v5-heading`
+- `--color-v5-hover`
+- `--color-v5-on-hover`
+- `--color-v5-on-press`
+- `--color-v5-select`
+- `--color-v5-structure`
+- `--color-v5-text`
+- `--font-weight-bold`
+- `--font-weight-regular`
+- `--radius-none`
+- `--v5-size-control-icon-gap`
+- `--v5-size-hair`
+- `--v5-size-space-8`
+- `--v5-state-disabled-opacity`
+- `--v5-type-font-panel`
+- `--v5-type-mono`
+
+## Related
+
+- [J3Tabs](https://j3w1.github.io/theme/components/j3tabs/)
+- [J3Breadcrumbs](https://j3w1.github.io/theme/components/j3breadcrumbs/)
+- [J3Toolbar](https://j3w1.github.io/theme/components/j3toolbar/)
+
+# @j3w1/ui 5.0.0-alpha.0 — J3Toolbar
+
+Theme 5.0.0-alpha.0 · Navigation > In the page
+
+[Documentation](https://j3w1.github.io/theme/components/j3toolbar/)
+
+Collect related tools in one keyboard group.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3Button, J3Cluster, J3Provider, J3Toolbar } from "@j3w1/ui";
+
+const view = ref<string | number>("List");
+const busy = ref(false);
+const items = ["List", "Grid", "Whitespace"];
+</script>
+
+<template>
+  <J3Provider>
+    <J3Cluster>
+      <J3Toolbar v-model="view" label="View tools" :items="items" />
+      <J3Button :loading="busy" @click="busy = !busy">Save</J3Button>
+    </J3Cluster>
+  </J3Provider>
+</template>
+```
+
+## Usage
+
+Use arrows to move between tools and Enter to activate. Each tool gets a full-width pressed treatment.
+
+### Do and don't
+
+- Do: Use J3Toolbar for view-local actions and J3AppBar for top-level app navigation.
+- Don't: Don’t cram more than one primary filled button into a single toolbar.
+
+### On phones
+
+Commands wrap or scroll in their own strip so the page keeps its width.
+
+## States
+
+- Default
+- Busy action (0 px shift)
+
+## Keyboard
+
+The toolbar is one tab stop: the focused, active, or first enabled tool button. ArrowRight / ArrowDown and ArrowLeft / ArrowUp move focus through enabled buttons with wrapping, skipping disabled tools, without changing selection; Home and End jump to the first and last enabled tool. Enter and Space activate the focused button unless disabled or busy (loading). Tab leaves the toolbar.
+
+## Accessibility
+
+Renders role="toolbar" (named by label or aria-label / aria-labelledby) framing native J3Button tools inside a 1 px v5 tool-frame (D-075) border, switching to 1 px v5 structure with faded 1 px vertical seams between adjacent toggle items (aria-pressed). Unselected toggle items draw v5 muted ink (lifting to v5 bright on v5 selected on hover); pressed items draw bold v5 heading ink on v5 select (v5 on-hover / v5 on-press, D-062). Disabled items fade to 38 % with cursor not-allowed and cannot be reached or activated. Busy items (loading=true) set aria-busy="true" and aria-disabled="true", turn J3Button's 12 px arc while keeping their label width (0 px horizontal shift), and block activation while busy. Keyboard focus draws a 1 px solid v5 focus ring 1 px inside the button, never after a mouse press; under forced colours, focus rings use Highlight, and pressed buttons use a Highlight fill with HighlightText ink and a HighlightText ring. Selection follows the provider and defaults to off for chrome.
+
+## Focus ring
+
+- The toolbar's one tab stop: the focused or active enabled tool button: 1 px solid v5 focus red, 1 px inside its edge.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | No | — |
+| `items` | `readonly J3ToolbarItem[]` | No | — |
+| `modelValue` | `string \| number` | No | — |
+| `disabled` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `item` | `scope: { item: J3ToolbarItem; active: boolean }` |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `value: string \| number` |
+| `select` | `item: J3ToolbarItem` |
+
+## Tokens
+
+- `--color-v5-bright`
+- `--color-v5-canvas`
+- `--color-v5-focus`
+- `--color-v5-heading`
+- `--color-v5-hover`
+- `--color-v5-muted`
+- `--color-v5-on-hover`
+- `--color-v5-on-press`
+- `--color-v5-select`
+- `--color-v5-selected`
+- `--color-v5-structure`
+- `--color-v5-text`
+- `--color-v5-tool-frame`
+- `--font-weight-bold`
+- `--font-weight-regular`
+- `--radius-none`
+- `--v5-motion-motion-regular`
+- `--v5-size-hair`
+- `--v5-size-space-4`
+- `--v5-size-space-8`
+- `--v5-state-disabled-opacity`
+- `--v5-type-font-caption`
+- `--v5-type-font-panel`
+- `--v5-type-mono`
+
+## Related
+
+- [J3Tabs](https://j3w1.github.io/theme/components/j3tabs/)
+- [J3Breadcrumbs](https://j3w1.github.io/theme/components/j3breadcrumbs/)
+- [J3Pagination](https://j3w1.github.io/theme/components/j3pagination/)
 
 # @j3w1/ui 5.0.0-alpha.0 — J3MessageList
 

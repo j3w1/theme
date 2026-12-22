@@ -351,6 +351,11 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3Pagination",
+      "id": "j3pagination",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3Panel",
       "id": "j3panel",
       "import": "@j3w1/ui"
@@ -548,6 +553,11 @@
     {
       "name": "J3ToggleButton",
       "id": "j3togglebutton",
+      "import": "@j3w1/ui"
+    },
+    {
+      "name": "J3Toolbar",
+      "id": "j3toolbar",
       "import": "@j3w1/ui"
     },
     {
@@ -2346,6 +2356,9 @@
     "j3-page-header-description",
     "j3-page-header-text",
     "j3-page-header-title",
+    "j3-pagination",
+    "j3-pagination-page",
+    "j3-pagination-pages",
     "j3-panel",
     "j3-panel--compact",
     "j3-panel-body",
@@ -2787,6 +2800,9 @@
     "j3-toast-title",
     "j3-toggle-button",
     "j3-toggle-label",
+    "j3-toolbar",
+    "j3-toolbar-count",
+    "j3-toolbar-item",
     "j3-tooltip",
     "j3-tooltip-tip",
     "j3-tree",
