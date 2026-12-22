@@ -67,6 +67,85 @@
     }
   }
 
+  /* Windowed rows (A57): a bounded scroll region, a sticky header, spacers for the rows outside the window, and
+     stripes that follow each row's logical index. Rows stay on one line so they keep one height. */
+  .j3-data-table > .j3-data-table-window > .j3-scroll-area-viewport {
+    max-height: var(--_j3-table-height);
+    scroll-padding-block-start: var(--_j3-table-header);
+    overflow-anchor: none;
+  }
+
+  .j3-data-table > .j3-data-table-window > .j3-scroll-area-viewport > .j3-scroll-area-content {
+    width: max-content;
+    min-width: 100%;
+  }
+
+  @media (forced-colors: none) {
+    .j3-data-table > .j3-data-table-window:has(> .j3-scroll-area-gutter--across) > .j3-scroll-area-viewport {
+      height: auto;
+      margin-bottom: var(--v5-size-gutter);
+      max-height: calc(var(--_j3-table-height) - var(--v5-size-gutter));
+    }
+  }
+
+  .j3-data-table-window .j3-data-table-windowed {
+    position: relative;
+  }
+
+  .j3-data-table-window .j3-data-table-windowed > thead {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    background-color: var(--color-v5-canvas);
+  }
+
+  .j3-data-table-window .j3-data-table-windowed > thead > tr > th {
+    background-color: var(--color-v5-canvas);
+  }
+
+  .j3-data-table-window .j3-data-table-windowed > thead > tr > th:first-child {
+    z-index: 2;
+  }
+
+  .j3-data-table-window .j3-table.j3-data-table-windowed > tbody > tr > td:first-child {
+    max-width: none;
+    white-space: nowrap;
+  }
+
+  .j3-data-table > .j3-data-table-window .j3-table.j3-data-table-windowed > tbody:not(.j3-table-column-set) > tr:not([aria-selected="true"]) {
+    background-color: transparent;
+  }
+
+  .j3-data-table > .j3-data-table-window .j3-table.j3-data-table-windowed > tbody:not(.j3-table-column-set) > tr:not([aria-selected="true"]) > td:first-child {
+    background-color: var(--color-v5-canvas);
+  }
+
+  .j3-data-table > .j3-data-table-window .j3-table.j3-data-table-windowed > tbody:not(.j3-table-column-set) > tr.j3-data-table-row--even:not([aria-selected="true"]),
+  .j3-data-table > .j3-data-table-window .j3-table.j3-data-table-windowed > tbody:not(.j3-table-column-set) > tr.j3-data-table-row--even:not([aria-selected="true"]) > td:first-child {
+    background-color: var(--color-v5-zebra);
+  }
+
+  .j3-data-table-window .j3-data-table-windowed .j3-data-table-spacer {
+    pointer-events: none;
+  }
+
+  .j3-data-table > .j3-data-table-window .j3-table.j3-data-table-windowed > tbody:not(.j3-table-column-set) > tr.j3-data-table-spacer > td {
+    position: static;
+    padding: 0;
+    background-color: transparent;
+  }
+
+  .j3-data-table-window .j3-data-table-windowed .j3-data-table-row--pinned {
+    position: absolute;
+    top: 0;
+    inset-inline-start: 0;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    pointer-events: none;
+  }
+
   /* Sort header controls add zero horizontal inset (Rulebook section 5 and star 291). */
   .j3-data-table .j3-table thead th > .j3-table-sort-btn {
     padding: 0;

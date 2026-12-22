@@ -1798,6 +1798,10 @@ Import from `@j3w1/ui`.
 | `query` | `string` | No | — |
 | `pageSize` | `number` | No | — |
 | `bulkLabel` | `string` | No | — |
+| `virtual` | `boolean` | No | — |
+| `height` | `number` | No | — |
+| `rowHeight` | `number` | No | — |
+| `overscan` | `number` | No | — |
 | `selectable` | `boolean \| "all"` | No | — |
 
 | Slot | Props |
@@ -1815,6 +1819,11 @@ Import from `@j3w1/ui`.
 | `update:filters` | `filters: Record<string, J3ChoiceValue>` |
 | `bulk` | `selected: J3TableRowKey[]` |
 | `retry` | — |
+
+| Method | Parameters | Returns |
+| --- | --- | --- |
+| `measure` | — | `void` |
+| `scrollToIndex` | `index: number, align?: "start" \| "center" \| "end" \| "nearest"` | `void` |
 
 ## J3FilterBar
 

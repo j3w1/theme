@@ -1306,7 +1306,7 @@ export const tableProps: J3TableProps = { columns: [tableColumn], rows: [tableRo
 export type TableEventsCheck = [J3TableEvents, J3DataTableEvents, J3FilterBarEvents];
 // @ts-expect-error J3Table showNumbers is a boolean.
 export const badTableNumbers: J3TableProps = { showNumbers: "yes" };
-export const dataTableProps: J3DataTableProps = { columns: [tableColumn], rows: [tableRow], label: "Orders", filterable: true, query: "", filters: { amount: "" }, sort: tableSort, selectRows: true, selected: ["R14"], bulkLabel: "Apply", pageSize: 10, showNumbers: false, stack: false };
+export const dataTableProps: J3DataTableProps = { columns: [tableColumn], rows: [tableRow], label: "Orders", filterable: true, query: "", filters: { amount: "" }, sort: tableSort, selectRows: true, selected: ["R14"], bulkLabel: "Apply", pageSize: 10, showNumbers: false, stack: false, rowKey: "id", virtual: true, height: 360, rowHeight: 30, overscan: 4 };
 // @ts-expect-error J3DataTable sort direction is asc or desc only.
 export const badDataTableSort: J3DataTableProps = { sort: { key: "id", direction: "up" } };
 // @ts-expect-error J3DataTable pageSize is a number.

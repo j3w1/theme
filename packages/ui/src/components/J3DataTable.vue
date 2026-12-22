@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { computed, h, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowRef, toRaw, watch, type VNode } from "vue";
+import { computed, h, nextTick, onBeforeUnmount, onBeforeUpdate, onMounted, provide, ref, shallowRef, toRaw, useAttrs, watch, type VNode } from "vue";
 import { useSelectable } from "../config";
 import { matches } from "../metadata/display";
 import {
+  computeTableWindow,
+  DATA_TABLE_WINDOW,
   dataTableDefaults,
   isTableMoneyCell,
   paginationTokens,
@@ -12,16 +14,23 @@ import {
   tableColumnKey,
   tableColumnLabel,
   tableColumnObject,
+  tableDefaults,
   tableRowId,
+  tableRowIndexOffset,
+  tableWindowOverscan,
+  tableWindowRowHeight,
   type J3DataTableBridge,
   type J3DataTableEvents,
+  type J3DataTableMethods,
   type J3DataTableProps,
   type J3DataTableSlots,
   type J3TableColumn,
   type J3TableRow,
   type J3TableRowKey,
+  type J3TableRowWindow,
   type J3TableSort,
 } from "../metadata/tables";
+import type { J3VirtualListAlign } from "../metadata/virtual-list";
 import type { J3ChoiceItem, J3ChoiceValue } from "../primitives/options";
 import { filterTableRows, formatTableCellText, tableCountText } from "../primitives/table-rules";
 import J3Button from "./J3Button.vue";
@@ -38,6 +47,7 @@ defineOptions({ name: "J3DataTable" });
 
 export type {
   J3DataTableEvents,
+  J3DataTableMethods,
   J3DataTableProps,
   J3DataTableSlots,
 } from "../metadata/tables";
@@ -51,8 +61,11 @@ interface IndexedTableRow {
 const props = withDefaults(defineProps<J3DataTableProps>(), dataTableDefaults);
 const emit = defineEmits<J3DataTableEvents>();
 const slots = defineSlots<J3DataTableSlots>();
+const attrs = useAttrs();
 
 const resolvedSelectable = useSelectable("content", () => props.selectable);
+const rowKeyName = computed(() => props.rowKey ?? tableDefaults.rowKey);
+const rootEl = ref<HTMLElement | null>(null);
 const paginationNavEl = ref<HTMLElement | null>(null);
 
 // Coarse-pointer layout switches only after mount so SSR and initial hydration markup match identically.
@@ -158,7 +171,7 @@ function buildDisplacementRemap(
 
 function recomputeRowIdentity(): void {
   const rows = sourceRows.value;
-  const rowKeyProp = props.rowKey;
+  const rowKeyProp = rowKeyName.value;
   const currentSelected = props.selected ?? [];
   const prevState = rowIdentity.value;
 
@@ -297,7 +310,7 @@ function recomputeRowIdentity(): void {
 }
 
 watch(
-  () => [props.rowKey, ...(props.rows ?? []).flatMap((row) => [row, row?.[props.rowKey]])],
+  () => [rowKeyName.value, ...(props.rows ?? []).flatMap((row) => [row, row?.[rowKeyName.value]])],
   recomputeRowIdentity,
   { immediate: true, flush: "sync" },
 );
@@ -360,6 +373,8 @@ const activeSelectedList = computed<J3TableRowKey[]>(() => {
   return out;
 });
 
+const activeSelectedSet = computed(() => new Set(activeSelectedList.value));
+
 const inlineFilters = computed(() =>
   Boolean(props.filterable && sourceColumns.value.some((col) => Boolean(tableColumnObject(col)?.filter))),
 );
@@ -412,7 +427,6 @@ watch(totalPages, (pagesCount) => {
   page.value = Math.min(Math.max(1, pagesCount), Math.max(1, page.value));
 });
 
-// Long-table row windowing (A117 / A57 pattern) is tracked in follow-up issue #481 (blocks Job F).
 const visibleEntries = computed<IndexedTableRow[]>(() => {
   if (!validPageSize.value) return processedEntries.value;
   const start = isPhone.value ? 0 : (page.value - 1) * validPageSize.value;
@@ -420,15 +434,229 @@ const visibleEntries = computed<IndexedTableRow[]>(() => {
   return processedEntries.value.slice(start, end);
 });
 
-const visibleRows = computed<J3TableRow[]>(() => visibleEntries.value.map((entry) => entry.row));
+// The arrays handed to this table's own J3Table; a table inside a slot never gets the window.
+const ownRows = new WeakSet<readonly J3TableRow[]>();
+const visibleRows = computed<J3TableRow[]>(() => {
+  const rows = visibleEntries.value.map((entry) => entry.row);
+  ownRows.add(rows);
+  return rows;
+});
 const visibleRowKeys = computed<J3TableRowKey[]>(() => visibleEntries.value.map((entry) => entry.key));
+
+// Row windowing (Analyst A57) removes rows from the DOM, so it is limited to read-only tables whose rows the
+// application identifies. When either is in doubt J3Table renders every row, as it does without windowing.
+const hasStableIds = computed(() => {
+  if (!props.rowKey) return false;
+  const seen = new Set<unknown>();
+  return visibleRows.value.every((row) => {
+    const id = row[rowKeyName.value];
+    if (id === "" || (typeof id !== "string" && !Number.isFinite(id)) || seen.has(id)) return false;
+    seen.add(id);
+    return true;
+  });
+});
+
+const ownTable = () => rootEl.value?.querySelector<HTMLTableElement>(":scope > .j3-data-table-table table.j3-table");
+
+// Custom cells, or anything that is or might be editable here. Once seen, the table keeps all its rows for good.
+const mayHoldEdits = ref(false);
+function checkEditing(): void {
+  if (mayHoldEdits.value) return;
+  const body = ownTable()?.tBodies[0] ?? rootEl.value;
+  mayHoldEdits.value = Boolean(
+    slots.cell || (attrs.contenteditable ?? attrs.contentEditable) !== undefined ||
+    (body && (
+      body.isContentEditable || body.closest("[contenteditable]") || body.getRootNode() instanceof ShadowRoot ||
+      document.designMode === "on" ||
+      body.querySelector("tr[contenteditable], tr:not(.j3-table-empty-row) > td :is([contenteditable], input, textarea, select), td[contenteditable]")
+    )),
+  );
+}
+checkEditing();
+onBeforeUpdate(checkEditing);
+
+// Typing is the last chance to notice a table that was moved into an editable place.
+function onDocumentInput(event: Event): void {
+  const body = ownTable()?.tBodies[0];
+  const target = event.target as Node;
+  if (body && (target.contains(body) || body.contains(target))) checkEditing();
+}
+
+const canWindow = computed(() =>
+  props.virtual !== false && !mayHoldEdits.value && !props.stack && !props.loading && !props.error && hasStableIds.value,
+);
+const windowed = computed(() => {
+  const count = visibleRows.value.length;
+  return canWindow.value && count > (props.virtual ? 0 : DATA_TABLE_WINDOW.threshold);
+});
+
+// Before the first measurement, and on the server, the window uses the height and rowHeight props or their defaults.
+const scrollOffset = ref(0);
+const measured = ref({ viewport: 0, header: 0, row: 0 });
+const maxHeight = computed(() => tableWindowRowHeight(props.height, DATA_TABLE_WINDOW.viewport));
+const rowSize = computed(() => measured.value.row || tableWindowRowHeight(
+  props.rowHeight, props.selectRows ? DATA_TABLE_WINDOW.selectableRowHeight : DATA_TABLE_WINDOW.rowHeight,
+));
+const bodyHeight = computed(() =>
+  Math.max(rowSize.value, (measured.value.viewport || maxHeight.value) - measured.value.header),
+);
+const windowStyle = computed(() => windowed.value
+  ? { "--_j3-table-height": `${maxHeight.value}px`, "--_j3-table-header": `${measured.value.header}px` }
+  : undefined);
+
+// The focused row, and the row keyboard navigation moves to, stay rendered while they are outside the window.
+const pinnedKeys = ref<readonly J3TableRowKey[]>([]);
+const pinnedIndexes = computed(() => pinnedKeys.value
+  .map((key) => visibleRowKeys.value.indexOf(key)).filter((index) => index >= 0).sort((a, b) => a - b));
+
+const rowWindow = computed<J3TableRowWindow | undefined>(() => {
+  if (!windowed.value) return undefined;
+  const rows = visibleRows.value;
+  const { start, end, topSpacer, bottomSpacer } = computeTableWindow({
+    count: rows.length,
+    rowHeight: rowSize.value,
+    overscan: tableWindowOverscan(props.overscan),
+    offset: scrollOffset.value,
+    // J3Table needs six rows in the DOM to draw stripes instead of dividers.
+    viewport: Math.max(bodyHeight.value, DATA_TABLE_WINDOW.zebraFrom * rowSize.value),
+  });
+  const pin = (index: number) => ({ row: rows[index]!, index, pinned: true });
+  return {
+    rows: [
+      ...pinnedIndexes.value.filter((index) => index < start).map(pin),
+      ...rows.slice(start, end).map((row, i) => ({ row, index: start + i, pinned: false })),
+      ...pinnedIndexes.value.filter((index) => index >= end).map(pin),
+    ],
+    topSpacer,
+    bottomSpacer,
+    rowCount: rows.length,
+    headerRows: inlineFilters.value ? 2 : 1,
+  };
+});
+// Runs before the changed window renders, so a table that became editable never drops a row.
+watch(rowWindow, checkEditing);
 
 const tableBridge = computed<J3DataTableBridge>(() => ({
   rows: visibleRows.value,
   rowKeys: visibleRowKeys.value,
+  windowFor: (rows) => (ownRows.has(rows) ? rowWindow.value : undefined),
 }));
 
 provide(TABLE_DATATABLE_CONTEXT_KEY, tableBridge);
+
+const scrollView = () => ownTable()?.closest<HTMLElement>(".j3-scroll-area-viewport");
+
+function measure(): void {
+  const view = scrollView();
+  if (!windowed.value || !view) return;
+  scrollOffset.value = view.scrollTop;
+  const table = ownTable()!;
+  const height = (el?: Element | null) => el?.getBoundingClientRect().height ?? 0;
+  const next = {
+    viewport: view.clientHeight,
+    header: height(table.tHead),
+    row: height(table.querySelector(".j3-data-table-row:not(.j3-data-table-row--pinned)")) || measured.value.row,
+  };
+  const now = measured.value;
+  if (next.viewport !== now.viewport || next.header !== now.header || Math.abs(next.row - now.row) >= 0.5) measured.value = next;
+}
+
+function onScroll(event: Event): void {
+  if (windowed.value && event.target === scrollView()) scrollOffset.value = (event.target as HTMLElement).scrollTop;
+}
+
+function setScrollTop(top: number): void {
+  const view = windowed.value && scrollView();
+  if (!view) return;
+  view.scrollTop = top;
+  scrollOffset.value = view.scrollTop;
+}
+
+function scrollToIndex(index: number, align: J3VirtualListAlign = "start"): void {
+  if (!windowed.value) {
+    const at = Math.min(visibleRows.value.length - 1, Math.max(0, Math.trunc(index) || 0));
+    ownTable()?.tBodies[0]?.children[at]?.scrollIntoView({ block: align });
+    return;
+  }
+  const estimate = rowSize.value;
+  measure();
+  setScrollTop(tableRowIndexOffset(index, align, {
+    count: visibleRows.value.length, rowHeight: rowSize.value, offset: scrollOffset.value, viewport: bodyHeight.value,
+  }));
+  // The spacers still have the estimated height, so go again once they have the measured one.
+  if (rowSize.value !== estimate) void nextTick(() => scrollToIndex(index, align));
+}
+
+function rowIndexOf(target: EventTarget | null): number {
+  const row = target instanceof Element ? target.closest<HTMLTableRowElement>("tbody > tr") : null;
+  if (!row || row.closest("table") !== ownTable()) return -1;
+  return Number(row.dataset.rowIndex ?? row.sectionRowIndex);
+}
+
+function onFocusin(event: FocusEvent): void {
+  const key = visibleRowKeys.value[rowIndexOf(event.target)];
+  pinnedKeys.value = key === undefined ? [] : [key];
+}
+
+function onFocusout(): void {
+  // Wait until focus has settled: moving a row in the DOM can drop its focus before it is returned below.
+  void nextTick(() => {
+    if (rowIndexOf(document.activeElement) < 0) pinnedKeys.value = [];
+  });
+}
+
+// Keep focus on the same row while it stays displayed, and in view after a sort or when windowing starts.
+let focused: HTMLElement | null = null;
+const sortOrder = computed(() => `${sortState.value?.direction} ${sortState.value?.key}`);
+watch(visibleRows, () => {
+  focused = canWindow.value && pinnedIndexes.value.length ? (document.activeElement as HTMLElement | null) : null;
+});
+watch([visibleRows, windowed, sortOrder], ([, isWindowed, order], [, wasWindowed, previousOrder]) => {
+  const el = focused;
+  focused = null;
+  if (!el || !canWindow.value) return;
+  if (el.isConnected && document.activeElement === document.body) el.focus({ preventScroll: true });
+  const index = rowIndexOf(document.activeElement);
+  if (index >= 0 && isWindowed && (!wasWindowed || order !== previousOrder)) scrollToIndex(index, "nearest");
+}, { flush: "post" });
+
+function onKeydown(event: KeyboardEvent): void {
+  const index = windowed.value ? rowIndexOf(event.target) : -1;
+  if (index < 0 || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (event.key === " " || event.key === "Enter") return scrollToIndex(index, "nearest");
+  const last = visibleRows.value.length - 1;
+  const page = Math.max(1, Math.floor(bodyHeight.value / rowSize.value));
+  const moves: Record<string, number> = {
+    ArrowDown: index + 1, ArrowUp: index - 1, PageDown: index + page, PageUp: index - page, Home: 0, End: last,
+  };
+  const wanted = moves[event.key];
+  if (wanted === undefined) return;
+  event.preventDefault();
+  const step = event.key === "Home" || wanted > index && event.key !== "End" ? 1 : -1;
+  const from = Math.min(last, Math.max(0, wanted));
+  const enabled = (start: number, by: number) => {
+    let i = start;
+    while (visibleRows.value[i]?.disabled) i += by;
+    return visibleRows.value[i] ? i : -1;
+  };
+  const target = [enabled(from, step), enabled(from, -step)].find((i) => i >= 0) ?? index;
+  pinnedKeys.value = [visibleRowKeys.value[index]!, visibleRowKeys.value[target]!];
+  scrollToIndex(target, "nearest");
+  void nextTick(() => ownTable()
+    ?.querySelector<HTMLElement>(`[data-row-index="${target}"] .j3-checkbox-control`)?.focus({ preventScroll: true }));
+}
+
+let resizeObserver: ResizeObserver | undefined;
+let editingObserver: MutationObserver | undefined;
+function observeWindow(): void {
+  resizeObserver?.disconnect();
+  if (!windowed.value) return;
+  measure();
+  if (typeof ResizeObserver !== "function") return;
+  resizeObserver = new ResizeObserver(measure);
+  for (const el of [scrollView(), ownTable(), ownTable()?.tHead]) if (el) resizeObserver.observe(el);
+}
+watch(windowed, observeWindow, { flush: "post" });
 
 onMounted(() => {
   if (typeof window !== "undefined" && typeof window.matchMedia === "function") {
@@ -436,10 +664,18 @@ onMounted(() => {
     refreshPhone();
     coarseQuery.addEventListener("change", refreshPhone);
   }
+  checkEditing();
+  editingObserver = new MutationObserver(checkEditing);
+  editingObserver.observe(document, { subtree: true, attributes: true, attributeFilter: ["contenteditable"] });
+  document.addEventListener("input", onDocumentInput, true);
+  observeWindow();
 });
 
 onBeforeUnmount(() => {
   coarseQuery?.removeEventListener("change", refreshPhone);
+  editingObserver?.disconnect();
+  document.removeEventListener("input", onDocumentInput, true);
+  resizeObserver?.disconnect();
 });
 
 const tableColumns = computed<J3TableColumn[]>(() => {
@@ -461,7 +697,7 @@ const enabledRowIds = computed<J3TableRowKey[]>(() =>
 );
 
 const selectedEnabledCount = computed(() =>
-  enabledRowIds.value.filter((id) => activeSelectedList.value.includes(id)).length,
+  enabledRowIds.value.filter((id) => activeSelectedSet.value.has(id)).length,
 );
 
 const allSelected = computed(
@@ -479,12 +715,13 @@ const showPagination = computed(() => !props.loading && !props.error && totalPag
 const pageItems = computed(() => paginationTokens(page.value, totalPages.value));
 
 function entryKeyAt(row: J3TableRow, localIndex: number): J3TableRowKey {
-  return visibleEntries.value[localIndex]?.key ?? tableRowId(row, props.rowKey, localIndex);
+  return visibleEntries.value[localIndex]?.key ?? tableRowId(row, rowKeyName.value, localIndex);
 }
 
 function setQuery(next: string): void {
   queryState.value = next;
   page.value = 1;
+  setScrollTop(0);
   emit("update:query", next);
 }
 
@@ -492,6 +729,7 @@ function setFilter(key: string, value: J3ChoiceValue): void {
   const next = { ...filtersState.value, [key]: value };
   filtersState.value = next;
   page.value = 1;
+  setScrollTop(0);
   emit("update:filters", next);
 }
 
@@ -501,14 +739,16 @@ function setSort(key: string): void {
     direction: sortState.value?.key === key && sortState.value.direction === "asc" ? "desc" : "asc",
   };
   sortState.value = next;
+  setScrollTop(0);
   emit("update:sort", next);
 }
 
 function choose(checked: boolean, keys: readonly J3TableRowKey[]): void {
   const usableKeys = keys.filter((id) => !disabledRowKeySet.value.has(id));
+  const targets = new Set(keys);
   const next = checked
     ? [...new Set([...activeSelectedList.value, ...usableKeys])]
-    : activeSelectedList.value.filter((item) => !keys.includes(item));
+    : activeSelectedList.value.filter((item) => !targets.has(item));
   lastChooseAck = checked ? { addedKeys: new Set(usableKeys), emitted: next } : null;
   emit("update:selected", next);
 }
@@ -516,6 +756,7 @@ function choose(checked: boolean, keys: readonly J3TableRowKey[]): void {
 function setPage(next: number, source?: "prev" | "next"): void {
   const clamped = Math.min(totalPages.value, Math.max(1, next));
   page.value = clamped;
+  setScrollTop(0);
   if ((source === "prev" && clamped <= 1) || (source === "next" && clamped >= totalPages.value)) {
     void nextTick(() => {
       const currentBtn = paginationNavEl.value?.querySelector<HTMLElement>(
@@ -570,13 +811,20 @@ function resolveCurrency(col: J3TableColumn, row: J3TableRow): string {
   if (typeof row.currency === "string" && row.currency) return row.currency;
   return tableColumnObject(col)?.currency || "USD";
 }
+
+defineExpose<J3DataTableMethods>({ measure, scrollToIndex });
 </script>
 
 <template>
   <div
+    ref="rootEl"
     :class="['j3-data-table', { 'j3-data-table--interactive': selectRows }]"
     data-j3-cmp="J3DataTable"
     :data-j3-selectable="String(resolvedSelectable)"
+    @scroll.capture.passive="onScroll"
+    @focusin="onFocusin"
+    @focusout="onFocusout"
+    @keydown="onKeydown"
   >
     <div class="j3-data-table-toolbar">
       <J3SearchField
@@ -615,7 +863,8 @@ function resolveCurrency(col: J3TableColumn, row: J3TableRow): string {
     </div>
 
     <J3Table
-      class="j3-data-table-table"
+      :class="['j3-data-table-table', { 'j3-data-table-window': windowed }]"
+      :style="windowStyle"
       :stack="stack"
       :columns="tableColumns"
       :column-set="columnSet"
@@ -631,7 +880,7 @@ function resolveCurrency(col: J3TableColumn, row: J3TableRow): string {
       @retry="emit('retry')"
     >
       <template v-if="inlineFilters" #filters>
-        <tr class="j3-data-table-filters">
+        <tr class="j3-data-table-filters" :aria-rowindex="windowed ? 2 : undefined">
           <th v-if="numbersState" />
           <th v-if="selectRows" />
           <th v-for="(col, colIdx) in sourceColumns" :key="`filter-${tableColumnKey(col)}-${colIdx}`">
@@ -682,7 +931,7 @@ function resolveCurrency(col: J3TableColumn, row: J3TableRow): string {
       <template #cell="{ row, column, value, index }">
         <J3Checkbox
           v-if="tableColumnKey(column) === SELECT_COLUMN_KEY"
-          :model-value="activeSelectedList.includes(entryKeyAt(row, index))"
+          :model-value="activeSelectedSet.has(entryKeyAt(row, index))"
           :disabled="Boolean(row.disabled)"
           :label="String(entryKeyAt(row, index))"
           :selectable="resolvedSelectable"
