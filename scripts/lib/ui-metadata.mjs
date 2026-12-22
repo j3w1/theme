@@ -74,6 +74,12 @@ import {
   stackBarMetadata,
 } from "../../packages/ui/src/metadata/status-charts.ts";
 import { dataTableMetadata, filterBarMetadata, tableMetadata } from "../../packages/ui/src/metadata/tables.ts";
+import {
+  GRAPH_RUNTIME_TOKENS,
+  NODE_CHIP_RUNTIME_TOKENS,
+  graphMetadata,
+  nodeChipMetadata,
+} from "../../packages/ui/src/metadata/graph.ts";
 import { fxConverterMetadata, fxRateMetadata, timeRangeMetadata } from "../../packages/ui/src/metadata/markets.ts";
 import { ledgerMetadata, reconcileMetadata } from "../../packages/ui/src/metadata/ledger.ts";
 // C5 components: metadata imports (C5 coordinator).
@@ -540,6 +546,16 @@ const records = [
     accessibility: "Combines a J3SearchField (labelled by label, default \"Search\", with optional result count), an optional J3Tabs quick-filter strip named \"Quick filters\" when filters is non-empty, default and actions slots for caller controls, and a tertiary Clear J3Button in a wrapping flex row with v5 gap spacing. Query and active filter models stay independent so filtering by text and choosing a quick filter work together without resetting each other until Clear is activated. Selection follows the provider and defaults to on for content.",
   },
   {
+    name: "J3Graph", ...graphMetadata,
+    keyboard: "Tab reaches the Zoom out, Zoom in and Fit to view toolbar buttons (when controls is true), each routed edge group (tabindex 0; focusing highlights the edge, its label pill border and connected endpoint chips), and the active node chip inside the graph plane (roving tabindex 0). ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End move focus through nodes in data order and pan off-screen nodes into view; Enter and Space select the focused node and emit update:modelValue and select; Escape clears edge hover or cancels an active pointer pan and restores the starting transform; pressing F inside an interactive graph fits the view. On keyboard focus, toolbar buttons draw J3Button's ring, routed edges draw a 1 px solid v5 focus ring 2 px outside with a focus-red pill border, and the active node chip draws a 1 px solid v5 focus ring 1 px inside its edge, never after a mouse press.",
+    accessibility: "Exposes the viewport as a named group (default \"Graph\") containing labelled region frames (supporting one level of parent nesting), an orthogonal visibility-grid SVG edge layer with 12 px frame clearance, 8 px rounded bends, distinct per-edge ports (>= 24 px apart on shared sides), 8 x 8 swept arrowheads at the end of a >= 16 px post-rounding straight final segment, black label pills on the longest straight segment, and J3NodeChip cards. External toolbars can read the exposed readonly zoom scale alongside fit(), zoomIn(), zoomOut(), focus() and pulse(). Each edge group carries role img and an accessible label naming its endpoints and label; missing-endpoint or unroutable links are skipped safely and reported via route-failed, while cyclic and self-loop links route safely without zero-length or NaN paths. Live edges and one-shot pulse(id, options) animate a slow, small comet along the exact SVG path (110 px/s with an 850 ms pause); prefers-reduced-motion: reduce, a provider with motion reduce, or [data-j3-motion=\"reduce\"] stops all comet and layout animation immediately, returns false from pulse(), and leaves live edges in v5 bright. Identity colours on nodes, regions, links and legend keys accept approved v5 role keys, strict single custom properties (var(--color-v5-...) or var(--j3-...)), or strictly validated app identity literals parsed in JavaScript with zero CSS injection; region frames meet 3:1 and labels 4.5:1 on black (lightening dark inputs and redirecting banned 5–50 degree orange/peach/salmon and 190–250 degree blue identity hues to v5 rose, while semantic Working blue on J3Status and semantic gold warning/question paint stay untouched). Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3NodeChip", ...nodeChipMetadata,
+    keyboard: "The node chip is a native button (one tab stop standalone, or roving tabindex 0 inside J3Graph). Enter and Space select the node and emit select. Standalone chips draw a 1 px solid v5 focus ring 2 px outside their edge on keyboard focus only (1 px inside inside J3Graph), never after a mouse press.",
+    accessibility: "Renders a native button with aria-pressed reflecting selected and a 1 px v5 line frame (v5 surface in default density, v5 raised in compact density; v5 accent border and hover/message-own fill with bold heading text when selected) pairing a leading decorative J3Icon (default grid), an optional 8 px circular identity colour dot (aria-hidden), bold heading title, secondary rose metadata/counts, timestamp and a J3Status chip so state never relies on colour alone. In compact density, lines truncate with ellipsis inside J3Graph and wrap cleanly standalone, while J3Tooltip opens on hover and keyboard focus showing truncated lines and full line text stays in the button's accessible name. Identity colours accept approved v5 role keys, strict single var(--color-v5-...) / var(--j3-...) references, or strictly validated app identity literals parsed purely in JavaScript: colours >= 3:1 on black colour both the 1 px frame and 8 px dot, while weaker colours keep the v5 line frame and lighten the 8 px dot to 3:1 on black. Selection follows the provider and defaults to on for content.",
+  },
+  {
     name: "J3FxRate", ...fxRateMetadata,
     keyboard: "Live, stale, loading and empty quotes add no tab stop. In the error state, the Retry button delegates to J3ErrorState's primary J3Button and draws a 1 px solid v5 focus red ring 1 px outside its edge on keyboard focus only.",
     accessibility: "Renders a currency-pair quote card on v5 canvas with a 1 px v5 control frame, overlapping fixed-pixel J3CurrencyCoin marks (24 px), tabular exchange-rate figures following comma thousands and dot decimals (never spaces in thousands) with 0.72 em fractional digits mixed 75 % into canvas, an optional directional change pill built on J3Status (unsigned percentage plus arrow), an optional inline 84 x 26 px mini sparkline (ignoring sparse holes and non-finite entries), and a bid/ask spread row in basis points over a 1 px v5 hairline. Quotes older than 15 minutes (or stale true) switch to the v5 gold stale warning with a decorative warning glyph; rate updates announce politely via an aria-live region and flash 14 % money-in or money-out over v5 raised for 600 ms unless reduced motion is active. Non-positive or non-finite rates or empty true show the centred finance empty state (clearing any prior live-region announcement and previous-rate history); loading delegates to J3Skeleton and error delegates to J3ErrorState forwarding retry. Selection follows the provider and defaults to on for content.",
@@ -672,6 +688,8 @@ const twinPath = (id) => `exports/ui/components/${id}.md`;
 
 const EXTRA_CSS_SELECTORS = {
   J3Chart: /\.(?:j3-plot(?:-[\w-]+)?|j3-axis|j3-donut-key|j3-treemap(?:-[\w-]+)?|j3-hbar(?:-[\w-]+)?)(?=--|[^\w-]|$)/,
+  J3Graph: /\.j3-graph(?:-[\w-]+)?(?=--|[^\w-]|$)/,
+  J3NodeChip: /\.j3-node-chip(?:-[\w-]+)?(?=--|[^\w-]|$)/,
   J3DocumentCard: /\.j3-doc-card(?:-[\w-]+)?(?=--|[^\w-]|$)/,
   J3DocumentGallery: /\.j3-doc-gallery(?:-[\w-]+)?(?=--|[^\w-]|$)/,
   J3FileBrowser: /\.(?:j3-files(?:-[\w-]+)?|j3-explorer|j3-ex-[\w-]+)(?=--|[^\w-]|$)/,
@@ -681,6 +699,8 @@ const RUNTIME_TOKENS = {
   J3Chart: CHART_RUNTIME_TOKENS,
   J3Sparkline: SPARKLINE_RUNTIME_TOKENS,
   J3StackBar: STACK_BAR_RUNTIME_TOKENS,
+  J3Graph: GRAPH_RUNTIME_TOKENS,
+  J3NodeChip: NODE_CHIP_RUNTIME_TOKENS,
 };
 
 const tokensUsed = (css, name) => {
@@ -762,8 +782,18 @@ const apiSection = (component) => {
     (prop) => [code(prop.type), prop.required ? "Yes" : "No", propDefault(prop)]);
   table(["Slot", "Props"], component.slots, (slot) => [parameters(slot.props)]);
   table(["Event", "Payload"], component.events, (event) => [parameters(event.payload)]);
-  table(["Method", "Parameters", "Returns"], component.methods,
+  const isReadonlyProperty = (member) =>
+    member.parameters.length === 1 && member.parameters[0].startsWith("readonly property");
+  const callableMethods = Object.fromEntries(
+    Object.entries(component.methods).filter(([, member]) => !isReadonlyProperty(member)),
+  );
+  const exposedProperties = Object.fromEntries(
+    Object.entries(component.methods).filter(([, member]) => isReadonlyProperty(member)),
+  );
+  table(["Method", "Parameters", "Returns"], callableMethods,
     (method) => [parameters(method.parameters), code(method.returns)]);
+  table(["Exposed property", "Access", "Type"], exposedProperties,
+    (prop) => [code(prop.parameters[0]), code(prop.returns)]);
   return lines.join("\n");
 };
 

@@ -129,6 +129,8 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3StackBar: 11 * 1024, // measured 9710 B (+10 % = 10681 B, next KiB; composes J3Button and J3Skeleton)
   J3Gauge: 4 * 1024, // measured 2967 B (+10 % = 3264 B, next KiB)
   J3Latency: 34 * 1024, // measured 30885 B (+10 % = 33974 B, next KiB; composes J3Gauge and J3Chart compact sparkline)
+  J3Graph: 26 * 1024, // measured 23328 B (+10 % = 25661 B, next KiB; composes J3Button, J3NodeChip, J3Status, rectilinear visibility-grid router, comet animation, pan/zoom/touch, and contrast-enforced region colours)
+  J3NodeChip: 13 * 1024, // measured 11235 B (+10 % = 12359 B, next KiB; composes J3Icon, J3Status, J3Tooltip, compact/default densities, and strict identity colour validation)
   J3FxRate: 15 * 1024, // measured 13946 B (+10 % = 15341 B, next KiB; composes J3CurrencyCoin, J3Status change pill, mini sparkline, J3Skeleton, and J3ErrorState)
   J3FxConverter: 33 * 1024, // measured 30488 B (+10 % = 33537 B, next KiB; composes J3Select, J3Button, J3CurrencyCoin, J3Money, J3Skeleton, and J3ErrorState)
   J3TimeRange: 12 * 1024, // measured 10586 B (+10 % = 11645 B, next KiB; delegates to J3Segmented with D-062 chosen hover/press tokens)
@@ -708,6 +710,8 @@ export default defineConfig({
       <J3StackBar label="Capacity" :items="[{ label: 'Photos', value: 48 }, { label: 'Logs', value: 26 }]" @select="(item) => item" />
       <J3Gauge label="Weekly compute" caption="Resets Thu 04:00" :value="73" :max="100" :marker="71" marker-label="Now · day 5 of 7" pace-warning="At this pace it runs out Wed 22:00" />
       <J3Latency label="Sync API" :value="148" :max="500" :items="[122, 135, 181, 115, 152, 142, 148]" />
+      <J3Graph label="Review handoffs" :height="280" :nodes="[{ id: 'plan', label: 'Planner', state: 'working', x: 0, y: 0 }, { id: 'review', label: 'Verifier', state: 'review', x: 300, y: 0 }]" :links="[{ id: 'r1', from: 'plan', to: 'review', label: 'Review' }]" model-value="plan" @select="(node) => node.id" />
+      <J3NodeChip label="Verifier" role="Scout" model="Neon" state="review" density="compact" :selected="false" @select="() => undefined" />
       <J3FxRate base="USD" quote="CNY" :rate="7.2485" :bid="7.2473" :ask="7.2497" :change-pct="0.42" :sparkline="[7.21, 7.22, 7.2485]" @retry="() => undefined" />
       <J3FxConverter :amount="10000" from="USD" to="CNY" :fee-pct="0.25" @convert="(payload) => payload.converted" @retry="() => undefined" />
       <J3TimeRange model-value="1M" label="Time range" @update:model-value="(value: string | number) => value" @custom="() => undefined" />
@@ -840,6 +844,7 @@ import type { J3ActivityRowProps } from "@j3w1/ui";
 import type { J3SparklineEvents, J3SparklineProps, J3SparklineType } from "@j3w1/ui";
 import type { J3GaugeItem, J3GaugeProps, J3LatencyProps, J3StackBarItem, J3StackBarProps } from "@j3w1/ui";
 import type { J3DataTableEvents, J3DataTableProps, J3FilterBarEvents, J3FilterBarProps, J3TableColumn, J3TableEvents, J3TableProps, J3TableRow, J3TableSort, J3TableSortDirection } from "@j3w1/ui";
+import type { J3GraphDensity, J3GraphGroup, J3GraphLink, J3GraphMethods, J3GraphNode, J3GraphProps, J3NodeChipProps } from "@j3w1/ui";
 // C5 components: one import type statement each (C5 coordinator).
 import { registerMarks, type J3MarkInput, type J3PlatformMarkProps } from "@j3w1/ui";
 import type { J3BarcodeError, J3BarcodeLabelKind, J3BarcodeLabelMethods, J3BarcodeLabelProps, J3BarcodeLanguage, J3BarcodeSymbology } from "@j3w1/ui";
@@ -1265,6 +1270,17 @@ export const badDataTablePageSize: J3DataTableProps = { pageSize: "10" };
 export const filterBarProps: J3FilterBarProps = { modelValue: "", label: "Find a shipment", filters: ["All", "Open", { label: "Failed", value: "failed" }], active: "All", count: 3, selectable: true };
 // @ts-expect-error J3FilterBar modelValue is a string.
 export const badFilterBarModel: J3FilterBarProps = { modelValue: 42 };
+export const graphDensity: J3GraphDensity = "compact";
+export const graphNode: J3GraphNode = { id: "plan", label: "Planner", role: "Lead", model: "Opus", state: "working", x: 0, y: 0 };
+export const graphGroup: J3GraphGroup = { id: "lead", label: "Routing", nodes: ["plan"] };
+export const graphLink: J3GraphLink = { id: "r1", from: "plan", to: "review", label: "Review", pulse: true };
+export const graphProps: J3GraphProps = { nodes: [graphNode], groups: [graphGroup], links: [graphLink], label: "Review handoffs", height: 280, density: graphDensity, layout: "fixed", controls: "external" };
+export type GraphMethodsCheck = J3GraphMethods;
+// @ts-expect-error J3Graph density is default or compact only.
+export const badGraphDensity: J3GraphProps = { density: "spacious" };
+export const nodeChipProps: J3NodeChipProps = { label: "Verifier", role: "Scout", model: "Neon", state: "review", counts: "4 checks", selected: true, density: graphDensity, color: "accent" };
+// @ts-expect-error J3NodeChip density is default or compact only.
+export const badNodeChipDensity: J3NodeChipProps = { density: "wide" };
 // C5 components: props checks (C5 coordinator).
 export const platformMarkProps: J3PlatformMarkProps = { platform: "aliwangwang", name: "telegram", size: 20, brand: true, selectable: false };
 export const markInput: J3MarkInput = { svg: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/></svg>', color: "#ffa2a7" };
@@ -1551,6 +1567,13 @@ async function verifyComponentBudgets(dir, stylesGzip = null) {
     const codeText = code.toString("utf8");
     assert.doesNotMatch(codeText, /\bfrom\s*["']@j3w1\/ui/, `${name} must be bundled, not re-imported`);
     assert.doesNotMatch(codeText, /node_modules|^\s+(?:const|let|var|function|return|import|export)\b/m, `${name} must be measured fully minified, without comments or indentation`);
+    if (name === "J3TextField") {
+      assert.doesNotMatch(
+        codeText,
+        /M-0\.19 5\.78L3\.88|Preview unavailable|zebraFrom:|shortInset:|new Intl\.NumberFormat\(/,
+        "J3TextField must not retain status glyphs, thumbnail, list or scroll settings, or numeric formatters (#536)",
+      );
+    }
     if (name === "J3Icon" || name === "J3Cluster") {
       assert.doesNotMatch(
         codeText,

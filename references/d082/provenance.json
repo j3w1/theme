@@ -188,7 +188,7 @@
     "width": 768,
     "height": 381,
     "redactions": [],
-    "caption": "j3documentgallery/list-view/w1440-dpr1-s1 from docs-site-v1.38.html. Component crop only. Reference run 50802340454. v1.38 SHA-256 612e82e6d7f3b55faa8105d7bd9f892ca6b5d9dca5d0eb7e61df53f25cdc5eda. Kit SHA-256 612e82e6d7f3b55faa8105d7bd9f892ca6b5d9dca5d0eb7e61df53f25cdc5eda. Measured runs 50794085473, 50797474002, 50799968892, 50802340454, 50805735684.",
+    "caption": "j3documentgallery/list-view/w1440-dpr1-s1 from docs-site-v1.38.html. Component crop only. Reference run 50856070036. v1.38 SHA-256 612e82e6d7f3b55faa8105d7bd9f892ca6b5d9dca5d0eb7e61df53f25cdc5eda. Kit SHA-256 020debf252888e17686d0e039ac41ff204aa038dd5150daa5b384210c80a7434. Measured runs 50794085473, 50797474002, 50799968892, 50802340454, 50805735684, 50856070036.",
     "notProofOf": "Browser support or a successful parity comparison."
   },
   {
