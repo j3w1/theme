@@ -513,6 +513,48 @@ test.describe("touch phone sheet scrolling and focus", () => {
     await cdp.detach();
   });
 
+  test("J3HoverCard phone sheet: keyboard focus opens the same sheet as a tap", verification({
+    component: "j3hovercard",
+    category: "keyboard",
+    states: ["open"],
+    variants: ["sheet", "coarse-pointer"],
+    note: "Chromium mobile emulation (412x900, hasTouch, isMobile): Tab to the trigger opens the sheet a tap opens, with the same box, markup, frame, backdrop and focus on Close. Parity compares the tapped sheet only (Analyst A210), so this covers the focused one.",
+  }), async ({ page }) => {
+    const root = await fixture(page);
+    const trigger = root.locator("#trigger-second");
+    const card = cardOf(root, "hc-second");
+    const sheet = async () => {
+      await expect.poll(() => isOpen(card)).toBe(true);
+      await expect(card.locator("button.j3-hovercard-close")).toBeFocused();
+      await card.evaluate(el => Promise.all(el.getAnimations({ subtree: true }).map(animation => animation.finished)));
+      return card.evaluate(el => {
+        const { x, y, width, height } = el.getBoundingClientRect();
+        const { borderTopColor, borderTopWidth, backgroundColor, color, fontSize, lineHeight } = getComputedStyle(el);
+        return {
+          box: { x, y, width, height }, text: el.innerText, sheet: el.hasAttribute("data-sheet"),
+          tags: [...el.querySelectorAll("*")].map(node => `${node.localName}.${node.getAttribute("class")}`),
+          style: { borderTopColor, borderTopWidth, backgroundColor, color, fontSize, lineHeight },
+          backdrop: getComputedStyle(el, "::backdrop").backgroundColor,
+        };
+      });
+    };
+    await trigger.tap();
+    const tapped = await sheet();
+    expect(tapped.sheet).toBe(true);
+    await card.locator("button.j3-hovercard-close").tap();
+    await expect(card).toHaveCount(0);
+
+    // A real Tab press, from the focusable element just before the trigger.
+    await trigger.evaluate(el => {
+      const before = document.createElement("button");
+      before.textContent = "before";
+      el.closest(".j3-hovercard-wrap").before(before);
+      before.focus();
+    });
+    await page.keyboard.press("Tab");
+    expect(await sheet()).toEqual(tapped);
+  });
+
   test("J3HoverCard parity parts find each piece of the phone sheet once, from the wrapper and from the sheet", verification({
     component: "j3hovercard",
     category: "structure",

@@ -2,7 +2,7 @@
 
 Generated from `packages/ui/tests/parity/*.mjs` for `@j3w1/ui` `5.0.0-alpha.0` (A61.1).
 
-Permanent entries: **1098** across **61** components. Temporary issue-triggered allowances are excluded and block release until their trigger issues close.
+Permanent entries: **1099** across **62** components. Temporary issue-triggered allowances are excluded and block release until their trigger issues close.
 
 | Entry | Component | Ruling | Plain difference | Scope | Count | Paired before / after |
 |---|---|---|---|---|---|---|
@@ -632,6 +632,7 @@ Permanent entries: **1098** across **61** components. Temporary issue-triggered 
 | `j3graph/a124-edge-hot-s2-w412-fine-edge-width` | J3Graph | A124, A87 | A124: v1.38 routing.js emits stubs under its 16 px final run at 200% text | states: edge-hot; w 412; all DPRs; s 2; pointer | 4 | value pin (`edge.width`: `52.541664123535156` -> `52.54168701171875`) |
 | `j3graph/a124-edge-hot-s2-w412-fine-pixels` | J3Graph | A124, A87 | A124: v1.38 routing.js emits stubs under its 16 px final run at 200% text | states: edge-hot; w 412; all DPRs; s 2; pointer | 4 | `edge-hot/w412-dpr1-s2` · v1.38 `e2756e65dc0b6368d476465ffa4a325732ce3bfb0d814f27ff38263c321d3d58` · kit `5a60175ea5544f8037b3dd14776b0c16391c1826391eee3a93f38b861b37f08f` |
 | `j3graph/a124-edge-hot-w412-s1-pixels` | J3Graph | A124, A87, A126 | A124: v1.38 graph.js:460 keeps the pre-font fitPlane width (A126: AWS 50770055080 vs Azure 50773437808 on DPR 1) | states: edge-hot; w 412; all DPRs; s 1; pointer+touch | 8 | `edge-hot/w412-dpr1-s1` · aws: v1.38 `65929ce299f7a7b33d7f246d6f0565555271e9cf0837a4f4becb0e3058bbbcb1` · kit `a4bdb35c1876e7c9254f7feb805303d937c15e1cd3b5a8b3e807f0696e0f89bf` / azure: v1.38 `65929ce299f7a7b33d7f246d6f0565555271e9cf0837a4f4becb0e3058bbbcb1` · kit `392a1329ecc0a511c1e9062369d347fbca5b00957c57b568a2f5ffbca63dfdea` |
+| `j3hovercard/a12-tap-sheet-scrim` | J3HoverCard | A12, A168 | v1.38's phone sheet carries its own #0009 (60 %) backdrop; D-055 gives every scrim the one v5 backdrop role, rgb(0 0 0 / 65%). | states: tap; all widths; all DPRs; all scales; touch | 20 | value pin (`::backdrop.background-color`: `rgba(0, 0, 0, 0.6)` -> `rgba(0, 0, 0, 0.65)`) |
 | `j3inlineedit/a63b-trigger-line-height-s0-8` | J3InlineEdit | A63 | J3Button tertiary keeps its 22 px line-height at scale 1 while v1.38's ghost inline-edit trigger inherits body 18 px (A63(b)). | states: read, read-hover, read-focus, disabled, disabled-hover; all widths; all DPRs; s 0.8; pointer+touch | 120 | value pin (`trigger.line-height`: `14.4px` -> `17.6px`) |
 | `j3inlineedit/a63b-trigger-line-height-s1` | J3InlineEdit | A63 | J3Button tertiary keeps its 22 px line-height at scale 1 while v1.38's ghost inline-edit trigger inherits body 18 px (A63(b)). | states: read, read-hover, read-focus, disabled, disabled-hover; all widths; all DPRs; s 1; pointer+touch | 120 | value pin (`trigger.line-height`: `18px` -> `22px`) |
 | `j3inlineedit/a63b-trigger-line-height-s1-15` | J3InlineEdit | A63 | J3Button tertiary keeps its 22 px line-height at scale 1 while v1.38's ghost inline-edit trigger inherits body 18 px (A63(b)). | states: read, read-hover, read-focus, disabled, disabled-hover; all widths; all DPRs; s 1.15; pointer+touch | 120 | value pin (`trigger.line-height`: `20.7px` -> `25.3px`) |
