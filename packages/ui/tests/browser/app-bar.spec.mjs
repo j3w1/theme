@@ -742,6 +742,7 @@ test("J3AppBar pads its row 6 px above and below at every step for a picker that
     return { fit: el.dataset.fit, paddingTop, paddingBottom, height, around: height - tallest };
   });
   expect(await row("dense")).toMatchObject({ fit: "full", paddingTop: "6px", paddingBottom: "6px", around: 12 });
+  expect(await row("in-dialog")).toMatchObject({ paddingTop: "6px", paddingBottom: "6px", around: 12 });
   for (const id of ["unlabelled", "no-picker"]) {
     expect(await row(id)).toMatchObject({ fit: "full", paddingTop: "0px", paddingBottom: "0px", height: 34 });
   }

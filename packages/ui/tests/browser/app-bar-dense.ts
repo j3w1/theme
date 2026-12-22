@@ -1,5 +1,5 @@
-import { createApp, h, ref } from "vue";
-import UI, { J3AppBar, J3Button, J3Menu, J3Multiselect, J3Popover, J3Provider, J3Select, J3Switch, J3Tabs } from "../../src/index";
+import { createApp, defineComponent, h, provide, ref } from "vue";
+import UI, { J3AppBar, J3Button, J3Dialog, J3Menu, J3Multiselect, J3Popover, J3Provider, J3Select, J3Switch, J3Tabs } from "../../src/index";
 
 // J3AppBar's dense steps (#448): one bar with an inline menu, which steps to dense, and one without, which steps to
 // fallback-dense. "overlay" holds a filled multiselect and a popover with its own controls. Two more hold a picker without its own label, and no picker. The same controls stand alone under "defaults", with no hook set.
@@ -9,6 +9,14 @@ document.getElementById("app")?.setAttribute("hidden", "");
 const target = document.body.appendChild(document.createElement("section"));
 target.id = "app-bar-dense-fixture";
 target.style.cssText = "padding: 24px; display: grid; gap: 20px";
+
+// An inline J3Dialog, as the docs draw it, so the page stays usable around it.
+const Specimen = defineComponent({
+  setup(_, { slots }) {
+    provide("j3-specimen", true);
+    return () => slots.default?.();
+  },
+});
 
 const width = ref(1000);
 host.setDenseWidth = (px: number) => { width.value = px; };
@@ -61,6 +69,11 @@ createApp(() =>
           h(J3Switch, { label: "Follow the newest entries", modelValue: true }),
         ],
       })),
+    bar("in-dialog", () =>
+      h(Specimen, null, () =>
+        h(J3Dialog, { open: true, title: "Bar in a dialog" }, {
+          default: () => [h(J3AppBar, { brand: "app" }, { default: () => [environmentSelect()] })],
+        }))),
     bar("unlabelled", () =>
       h(J3AppBar, { brand: "app" }, {
         default: () => [

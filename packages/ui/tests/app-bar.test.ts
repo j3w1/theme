@@ -1294,7 +1294,7 @@ it("pads the row at every step only for a picker that draws its own label (#448,
   const padded = [...block.matchAll(/^ {2}([^\n{]+) \{\s*padding-block: ([^;]+);/gm)].map((m) => [m[1], m[2]]);
   expect(padded).toEqual([
     [
-      ".j3-app-bar > .j3-app-bar-chrome > .j3-app-bar-row:has([data-j3-labelled]:not(.j3-popover-panel *, .j3-dialog *))",
+      ".j3-app-bar > .j3-app-bar-chrome > .j3-app-bar-row:has([data-j3-labelled]:not(.j3-app-bar-row .j3-popover-panel *, .j3-app-bar-row .j3-dialog *))",
       "var(--v5-size-space-6)",
     ],
   ]);
@@ -1304,7 +1304,7 @@ it("resets every density hook it sets for a popover or dialog opened from the ro
   const css = readUiStyles();
   const start = css.indexOf("/* J3AppBar:");
   const block = css.slice(start, css.indexOf("/* J3", start + 12));
-  const at = block.indexOf(".j3-app-bar-row :is(.j3-popover-panel, .j3-dialog) {");
+  const at = block.indexOf('.j3-app-bar-row:not([data-fit="full"]) :is(.j3-popover-panel, .j3-dialog) {');
   expect(at).toBeGreaterThan(0);
   const body = block.slice(block.indexOf("{", at) + 1, block.indexOf("}", at));
   const reset = [...body.matchAll(/(--j3-[a-z-]+): initial;/g)].map((m) => m[1]).sort();

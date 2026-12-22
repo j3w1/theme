@@ -13,7 +13,7 @@
    step hides J3Select labels; dense and fallback-dense narrow J3Select triggers to 44-72 px with a 5ch value; dense hides
    J3Switch labels in a 44 px switch; fallback-dense draws J3Tabs tabs with 6 px side padding. Hidden labels still name
    their controls. A row holding a picker that draws its own label (data-j3-labelled) gets 6 px above and below at every
-   step (v1.38 html:903). J3Button keeps its 8 px: v1.38's 2 px dense rule (html:1125) loses to html:1437 on every labelled button. */
+   step (v1.38 html:903), wherever the bar itself sits. J3Button keeps its 8 px: v1.38's 2 px dense rule (html:1125) loses to html:1437 on every labelled button. */
 @layer j3.components {
   .j3-app-bar {
     position: relative;
@@ -181,7 +181,7 @@
   }
 
   /* v1.38 html:903, at every step: the marker says the picker draws its own label. */
-  .j3-app-bar > .j3-app-bar-chrome > .j3-app-bar-row:has([data-j3-labelled]:not(.j3-popover-panel *, .j3-dialog *)) { padding-block: var(--v5-size-space-6); }
+  .j3-app-bar > .j3-app-bar-chrome > .j3-app-bar-row:has([data-j3-labelled]:not(.j3-app-bar-row .j3-popover-panel *, .j3-app-bar-row .j3-dialog *)) { padding-block: var(--v5-size-space-6); }
 
   /* v1.38 html:1115. */
   .j3-app-bar > .j3-app-bar-chrome > .j3-app-bar-row:not([data-fit="full"]) {
@@ -217,7 +217,7 @@
   }
 
   /* A popover or dialog opened from the row stays its descendant but has its own room: its controls keep their shipped look. */
-  .j3-app-bar > .j3-app-bar-chrome > .j3-app-bar-row :is(.j3-popover-panel, .j3-dialog) {
+  .j3-app-bar > .j3-app-bar-chrome > .j3-app-bar-row:not([data-fit="full"]) :is(.j3-popover-panel, .j3-dialog) {
     --j3-select-label-position: initial;
     --j3-select-label-clip-path: initial;
     --j3-select-label-width: initial;
