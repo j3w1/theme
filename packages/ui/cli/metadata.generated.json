@@ -441,6 +441,11 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3ShortcutsDialog",
+      "id": "j3shortcutsdialog",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3SidebarNav",
       "id": "j3sidebarnav",
       "import": "@j3w1/ui"
@@ -2563,6 +2568,10 @@
     "j3-select-trigger--ghost",
     "j3-select-value",
     "j3-selectable",
+    "j3-shortcuts-dialog",
+    "j3-shortcuts-dialog-keys",
+    "j3-shortcuts-dialog-label",
+    "j3-shortcuts-dialog-row",
     "j3-sidebar-nav",
     "j3-sidebar-nav--groups",
     "j3-sidebar-nav-arrow",
