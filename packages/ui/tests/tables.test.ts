@@ -1,5 +1,5 @@
 import { mount } from "@vue/test-utils";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createSSRApp, defineComponent, h, nextTick, reactive, ref } from "vue";
 import { renderToString } from "@vue/server-renderer";
 import UI, {
@@ -1272,6 +1272,149 @@ describe("J3DataTable row windowing (A57 pattern)", () => {
     } finally {
       wrapper.unmount();
       editor.remove();
+    }
+  });
+
+  // Lays rows out like Chromium: 31 px with money, 30 px without, and never below the height the table enforces.
+  function layoutRows(): void {
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      let height = 0;
+      if (this.matches("thead")) height = 30;
+      if (this.matches(".j3-data-table-row")) {
+        const enforced = this.closest<HTMLElement>(".j3-data-table-window")?.style.getPropertyValue("--_j3-table-row");
+        height = Math.max(this.querySelector(".j3-money") ? 31 : 30, Number.parseFloat(enforced || "0"));
+      }
+      return { height, width: 100, top: 0, left: 0, right: 100, bottom: height, x: 0, y: 0, toJSON: () => ({}) } as DOMRect;
+    });
+  }
+
+  it("settles on one row height when only some rows hold money", async () => {
+    layoutRows();
+    const rows = makeRows(1000).map((row, i) => ({ ...row, total: i % 2 ? "" : 12.5 }));
+    const wrapper = mount(J3DataTable, {
+      props: eligible({ rows, columns: ["id", { key: "total", label: "Total", money: true }] }) as never, attachTo: document.body,
+    });
+    const state = () => [...wrapper.findAll("tbody tr").map((row) => row.attributes("data-row-index")), wrapper.get("tbody").html().match(/height: [\d.]+px/g)].join();
+    try {
+      expect(wrapper.findAll("tbody .j3-money").length).toBeGreaterThan(0);
+      for (const index of [0, 1, 250, 501, 502, 777, 999]) {
+        wrapper.vm.scrollToIndex(index);
+        for (let i = 0; i < 4; i += 1) { wrapper.vm.measure(); await nextTick(); }
+        const settled = state();
+        for (let i = 0; i < 4; i += 1) {
+          wrapper.vm.measure();
+          await nextTick();
+          expect(state()).toBe(settled);
+        }
+        const heights = wrapper.findAll<HTMLElement>(".j3-data-table-row").map((row) => row.element.getBoundingClientRect().height);
+        expect(new Set(heights)).toEqual(new Set([31]));
+      }
+    } finally {
+      wrapper.unmount();
+      vi.restoreAllMocks();
+    }
+  });
+
+  it("measures the row height again when the text size changes", async () => {
+    let row = 40;
+    let size = "20px";
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      const enforced = this.closest<HTMLElement>(".j3-data-table-window")?.style.getPropertyValue("--_j3-table-row");
+      const height = this.matches(".j3-data-table-row") ? Math.max(row, Number.parseFloat(enforced || "0")) : 0;
+      return { height, width: 0, top: 0, left: 0, right: 0, bottom: height, x: 0, y: 0, toJSON: () => ({}) } as DOMRect;
+    });
+    const real = window.getComputedStyle.bind(window);
+    vi.spyOn(window, "getComputedStyle").mockImplementation((el, pseudo) => {
+      const style = real(el, pseudo);
+      return el.matches("table") ? new Proxy(style, { get: (target, key) => (key === "fontSize" ? size : Reflect.get(target, key)) }) : style;
+    });
+    const wrapper = mount(J3DataTable, { props: eligible({ rows: makeRows(1000) }), attachTo: document.body });
+    const enforced = () => wrapper.get<HTMLElement>(".j3-data-table-window").element.style.getPropertyValue("--_j3-table-row");
+    try {
+      await nextTick();
+      expect(enforced()).toBe("40px");
+      row = 30;
+      wrapper.vm.measure();
+      await nextTick();
+      expect(enforced()).toBe("40px");
+      size = "15px";
+      wrapper.vm.measure();
+      await nextTick();
+      expect(enforced()).toBe("30px");
+    } finally {
+      wrapper.unmount();
+      vi.restoreAllMocks();
+    }
+  });
+
+  it("goes back to the first row on a new page with a fine pointer", async () => {
+    const wrapper = mount(J3DataTable, { props: eligible({ rows: makeRows(1000), pageSize: 250 }), attachTo: document.body });
+    try {
+      const view = wrapper.get<HTMLElement>(".j3-scroll-area-viewport").element;
+      wrapper.vm.scrollToIndex(200);
+      expect(view.scrollTop).toBeGreaterThan(0);
+      await wrapper.get('.j3-data-table-page-btn[aria-label="Page 2"], .j3-data-table-page-btn:not([aria-current]):not([disabled])').trigger("click");
+      expect(view.scrollTop).toBe(0);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  describe("Load more on a coarse pointer", () => {
+    const real = window.matchMedia;
+    beforeEach(() => {
+      window.matchMedia = ((query: string) => ({
+        matches: query.includes("coarse"), media: query, onchange: null, addEventListener: () => {}, removeEventListener: () => {},
+        addListener: () => {}, removeListener: () => {}, dispatchEvent: () => false,
+      })) as unknown as typeof window.matchMedia;
+    });
+    afterEach(() => { window.matchMedia = real; });
+
+    it("keeps the position in a windowed table", async () => {
+      const wrapper = mount(J3DataTable, { props: eligible({ rows: makeRows(1000), pageSize: 250 }), attachTo: document.body });
+      try {
+        await nextTick();
+        const view = wrapper.get<HTMLElement>(".j3-scroll-area-viewport").element;
+        wrapper.vm.scrollToIndex(240);
+        const top = view.scrollTop;
+        expect(top).toBeGreaterThan(0);
+        await wrapper.get(".j3-data-table-page-more").trigger("click");
+        expect(view.scrollTop).toBe(top);
+        expect(wrapper.get("table").attributes("aria-rowcount")).toBe("501");
+        expect(wrapper.find('[data-row-index="240"]').exists()).toBe(true);
+      } finally {
+        wrapper.unmount();
+      }
+    });
+
+    it("shows the last old and first new row when the new rows start windowing", async () => {
+      const wrapper = mount(J3DataTable, { props: eligible({ rows: makeRows(1000), pageSize: 150, virtual: undefined }), attachTo: document.body });
+      try {
+        await nextTick();
+        expect(isWindowed(wrapper)).toBe(false);
+        await wrapper.get(".j3-data-table-page-more").trigger("click");
+        await nextTick();
+        await nextTick();
+        expect(isWindowed(wrapper)).toBe(true);
+        for (const index of [149, 150]) expect(wrapper.find(`[data-row-index="${index}"]`).exists()).toBe(true);
+      } finally {
+        wrapper.unmount();
+      }
+    });
+  });
+
+  it("treats input from inside a row as editing, even from a custom element", async () => {
+    const wrapper = mount(J3DataTable, { props: eligible({ rows: makeRows(1000) }), attachTo: document.body });
+    try {
+      const field = document.createElement("x-field");
+      wrapper.get("tbody td").element.append(field);
+      field.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
+      wrapper.vm.scrollToIndex(900);
+      await nextTick();
+      expect(field.isConnected).toBe(true);
+      expect(isWindowed(wrapper)).toBe(false);
+    } finally {
+      wrapper.unmount();
     }
   });
 

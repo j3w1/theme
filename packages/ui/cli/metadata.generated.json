@@ -1822,6 +1822,7 @@
     "j3-data-table-page-numbers",
     "j3-data-table-pagination",
     "j3-data-table-pagination--more",
+    "j3-data-table-row",
     "j3-data-table-row--even",
     "j3-data-table-row--pinned",
     "j3-data-table-spacer",

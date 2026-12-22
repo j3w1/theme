@@ -84,6 +84,8 @@ const windowedRows: J3TableRow[] = Array.from({ length: 10_000 }, (_, i) => ({
 const windowedSelected = ref<Array<string | number>>([]);
 const windowedSort = ref<J3TableSort | undefined>(undefined);
 const editorRows = windowedRows.slice(0, 201);
+// Every second amount is empty: a row with J3Money is naturally taller than one without.
+const moneyRows: J3TableRow[] = Array.from({ length: 1000 }, (_, i) => ({ id: `M-${i}`, total: i % 2 ? "" : 12.5 }));
 const editorQuery = ref("W-000");
 
 const wideStickyColumns: J3TableColumn[] = [
@@ -249,6 +251,12 @@ createApp(() =>
       ]),
       h("div", { id: "datatable-measured-host" }, [
         h("button", { onClick: () => { windowedSort.value = { key: "id", direction: "desc" }; } }, "Reverse orders"),
+      ]),
+      h("div", { id: "datatable-money-host" }, [
+        h(J3DataTable, { label: "Amounts", rowKey: "id", rows: moneyRows, columns: ["id", { key: "total", label: "Total", money: true }] }),
+      ]),
+      h("div", { id: "datatable-more-host" }, [
+        h(J3DataTable, { label: "Long pages", rowKey: "id", rows: moneyRows, columns: ["id"], pageSize: 150 }),
       ]),
       h("div", { id: "datatable-editor-host" }, [
         h("button", { onClick: () => { editorQuery.value = editorQuery.value ? "" : "W-000"; } }, "Toggle query"),

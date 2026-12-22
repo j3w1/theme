@@ -1784,7 +1784,7 @@ Import from `@j3w1/ui`.
 | `columns` | `readonly J3TableColumn[]` | No | — |
 | `columnSet` | `readonly J3TableRow[]` | No | — |
 | `rows` | `readonly J3TableRow[]` | No | — |
-| `rowKey` | `string` | No | `"id"` |
+| `rowKey` | `string` | No | — |
 | `label` | `string` | No | — |
 | `empty` | `string` | No | — |
 | `loading` | `boolean` | No | `false` |

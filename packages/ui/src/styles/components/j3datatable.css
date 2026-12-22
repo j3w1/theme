@@ -125,6 +125,11 @@
     background-color: var(--color-v5-zebra);
   }
 
+  /* The tallest row measured so far; a table row treats height as its minimum. */
+  .j3-data-table-window .j3-data-table-windowed .j3-data-table-row {
+    height: var(--_j3-table-row);
+  }
+
   .j3-data-table-window .j3-data-table-windowed .j3-data-table-spacer {
     pointer-events: none;
   }

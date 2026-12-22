@@ -479,7 +479,8 @@ onBeforeUpdate(checkEditing);
 function onDocumentInput(event: Event): void {
   const body = ownTable()?.tBodies[0];
   const target = event.target as Node;
-  if (body && (target.contains(body) || body.contains(target))) checkEditing();
+  if (body?.contains(target)) mayHoldEdits.value = true;
+  else if (body && target.contains(body)) checkEditing();
 }
 
 const canWindow = computed(() =>
@@ -492,7 +493,7 @@ const windowed = computed(() => {
 
 // Before the first measurement, and on the server, the window uses the height and rowHeight props or their defaults.
 const scrollOffset = ref(0);
-const measured = ref({ viewport: 0, header: 0, row: 0 });
+const measured = ref({ viewport: 0, header: 0, row: 0, font: "" });
 const maxHeight = computed(() => tableWindowRowHeight(props.height, DATA_TABLE_WINDOW.viewport));
 const rowSize = computed(() => measured.value.row || tableWindowRowHeight(
   props.rowHeight, props.selectRows ? DATA_TABLE_WINDOW.selectableRowHeight : DATA_TABLE_WINDOW.rowHeight,
@@ -501,7 +502,11 @@ const bodyHeight = computed(() =>
   Math.max(rowSize.value, (measured.value.viewport || maxHeight.value) - measured.value.header),
 );
 const windowStyle = computed(() => windowed.value
-  ? { "--_j3-table-height": `${maxHeight.value}px`, "--_j3-table-header": `${measured.value.header}px` }
+  ? {
+    "--_j3-table-height": `${maxHeight.value}px`,
+    "--_j3-table-header": `${measured.value.header}px`,
+    "--_j3-table-row": measured.value.row ? `${measured.value.row}px` : undefined,
+  }
   : undefined);
 
 // The focused row, and the row keyboard navigation moves to, stay rendered while they are outside the window.
@@ -552,13 +557,24 @@ function measure(): void {
   scrollOffset.value = view.scrollTop;
   const table = ownTable()!;
   const height = (el?: Element | null) => el?.getBoundingClientRect().height ?? 0;
-  const next = {
-    viewport: view.clientHeight,
-    header: height(table.tHead),
-    row: height(table.querySelector(".j3-data-table-row:not(.j3-data-table-row--pinned)")) || measured.value.row,
-  };
+  const rowsHeight = () => Math.max(0, ...Array.from(
+    table.querySelectorAll(".j3-data-table-row:not(.j3-data-table-row--pinned)"), height,
+  ));
   const now = measured.value;
-  if (next.viewport !== now.viewport || next.header !== now.header || Math.abs(next.row - now.row) >= 0.5) measured.value = next;
+  const font = getComputedStyle(table).fontSize;
+  let row = rowsHeight();
+  if (font === now.font) {
+    // Every row is as tall as the tallest one seen (a money cell is taller than an empty one), so the height never flips.
+    row = Math.max(row, now.row);
+  } else if (now.row) {
+    // The text size changed: read the rows without the height that was enforced for the old size.
+    const host = table.closest<HTMLElement>(".j3-data-table-window")!;
+    host.style.removeProperty("--_j3-table-row");
+    row = rowsHeight();
+    host.style.setProperty("--_j3-table-row", `${now.row}px`);
+  }
+  const next = { viewport: view.clientHeight, header: height(table.tHead), row, font };
+  if (next.viewport !== now.viewport || next.header !== now.header || next.row !== now.row || font !== now.font) measured.value = next;
 }
 
 function onScroll(event: Event): void {
@@ -755,8 +771,17 @@ function choose(checked: boolean, keys: readonly J3TableRowKey[]): void {
 
 function setPage(next: number, source?: "prev" | "next"): void {
   const clamped = Math.min(totalPages.value, Math.max(1, next));
+  const shown = visibleRows.value.length;
+  const wasWindowed = windowed.value;
   page.value = clamped;
-  setScrollTop(0);
+  if (!isPhone.value) setScrollTop(0);
+  else if (!wasWindowed && windowed.value) {
+    // Load more keeps its place. When the new rows start windowing, show where they join the old ones.
+    void nextTick(() => {
+      scrollToIndex(shown, "center");
+      paginationNavEl.value?.scrollIntoView?.({ block: "nearest" });
+    });
+  }
   if ((source === "prev" && clamped <= 1) || (source === "next" && clamped >= totalPages.value)) {
     void nextTick(() => {
       const currentBtn = paginationNavEl.value?.querySelector<HTMLElement>(

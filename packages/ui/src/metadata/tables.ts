@@ -239,7 +239,7 @@ export const dataTableMetadata = {
     columns: { required: false, type: "readonly J3TableColumn[]" },
     columnSet: { required: false, type: "readonly J3TableRow[]" },
     rows: { required: false, type: "readonly J3TableRow[]" },
-    rowKey: { required: false, type: "string", default: tableDefaults.rowKey },
+    rowKey: { required: false, type: "string" },
     label: { required: false, type: "string" },
     empty: { required: false, type: "string" },
     loading: { required: false, type: "boolean", default: dataTableDefaults.loading },

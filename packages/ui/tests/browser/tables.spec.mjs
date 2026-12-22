@@ -586,6 +586,83 @@ test("J3DataTable keeps checkbox focus visible on controlled sort", verification
   })).toBe(true);
 });
 
+test("J3DataTable settles on one row height when some amounts are empty", verification({
+  component: "j3datatable",
+  category: "rendering",
+  states: ["windowed", "mixed-money-cells"],
+  variants: ["datatable-windowed"],
+  note: "Chromium only. Checks that an idle windowed table stops measuring and that the last row can be reached.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const table = root.locator("#datatable-money-host");
+  await table.scrollIntoViewIfNeeded();
+  const result = await table.evaluate(async (host) => {
+    const view = host.querySelector(".j3-scroll-area-viewport");
+    const frames = async (n) => { for (let i = 0; i < n; i += 1) await new Promise(requestAnimationFrame); };
+    const heights = () => [...host.querySelectorAll(".j3-data-table-row")].map((row) => row.getBoundingClientRect().height);
+    const out = [];
+    for (const share of [0, 0.25, 0.5013, 0.777, 1]) {
+      view.scrollTop = share * (view.scrollHeight - view.clientHeight);
+      await frames(6);
+      let changes = 0;
+      const observer = new MutationObserver((list) => { changes += list.length; });
+      observer.observe(host, { subtree: true, childList: true, attributes: true });
+      await frames(12);
+      observer.disconnect();
+      const all = heights();
+      out.push({ share, changes, spread: Math.max(...all) - Math.min(...all), height: Math.max(...all) });
+    }
+    view.scrollTop = view.scrollHeight;
+    await frames(6);
+    const last = host.querySelector('[data-row-index="999"]')?.getBoundingClientRect();
+    const box = view.getBoundingClientRect();
+    return { out, last: last && { bottom: last.bottom, top: last.top }, box: { bottom: box.bottom, top: box.top } };
+  });
+  for (const at of result.out) {
+    expect(at.changes, `idle changes at ${at.share}`).toBe(0);
+    expect(at.spread, `row heights at ${at.share}`).toBeLessThan(0.02);
+    expect(at.height, `row height at ${at.share}`).toBeLessThan(34);
+  }
+  expect(result.last.bottom).toBeLessThanOrEqual(result.box.bottom + 1);
+  expect(result.last.top).toBeGreaterThan(result.box.top);
+});
+
+test("J3DataTable Load more keeps its place when the new rows start windowing", verification({
+  component: "j3datatable",
+  category: "interaction",
+  states: ["load-more", "windowed"],
+  variants: ["datatable-windowed", "coarse-pointer"],
+  note: "Chromium with touch emulation at 412 px. No real phone.",
+}), async ({ browser }) => {
+  const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 412, height: 800 } });
+  try {
+    const page = await context.newPage();
+    const root = await fixture(page);
+    const host = root.locator("#datatable-more-host");
+    const inView = (index) => host.evaluate((el, index) => {
+      const row = el.querySelectorAll("tbody > tr:not([aria-hidden])");
+      const target = el.querySelector(`[data-row-index="${index}"]`) ?? (el.querySelector("[data-row-index]") ? null : row[index]);
+      if (!target) return false;
+      const rect = target.getBoundingClientRect();
+      const view = el.querySelector(".j3-scroll-area-viewport").getBoundingClientRect();
+      return rect.top >= Math.max(0, view.top) && rect.bottom <= Math.min(innerHeight, view.bottom);
+    }, index);
+    const more = host.getByRole("button", { name: "Load more" });
+    await more.tap();
+    await expect(host.locator("table")).toHaveAttribute("aria-rowcount", "301");
+    await expect.poll(() => inView(149)).toBe(true);
+    await expect.poll(() => inView(150)).toBe(true);
+    await expect(more).toBeInViewport();
+    const view = host.locator(".j3-scroll-area-viewport");
+    const top = await view.evaluate((el) => el.scrollTop);
+    await more.tap();
+    await expect(host.locator("table")).toHaveAttribute("aria-rowcount", "451");
+    expect(await view.evaluate((el) => el.scrollTop)).toBe(top);
+  } finally {
+    await context.close();
+  }
+});
+
 test("J3DataTable renders every row of a table with editable cells across the windowing threshold", verification({
   component: "j3datatable",
   category: "keyboard",
