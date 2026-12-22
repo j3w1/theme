@@ -81,7 +81,7 @@
   .j3-sheet-viewer-value { min-width: 0; font-variant-numeric: tabular-nums; }
 
   .j3-sheet-viewer-scroll { height: 240px; background: var(--color-v5-canvas); }
-  .j3-sheet-viewer--full > .j3-sheet-viewer-scroll { flex: 1 1 auto; height: auto; }
+  .j3-sheet-viewer--full > .j3-sheet-viewer-scroll { flex: 1 1 auto; height: auto; min-height: 0; }
   .j3-sheet-viewer-scroll > .j3-scroll-area-gutter { opacity: 1; }
   .j3-sheet-viewer-scroll > .j3-scroll-area-viewport > .j3-scroll-area-content { min-width: 100%; padding-bottom: var(--v5-size-space-12); }
 
