@@ -809,3 +809,10 @@ describe("Amount field focus and incomplete input", () => {
     field.unmount();
   });
 });
+
+describe("Finance action buttons that size to their text", () => {
+  it.each([".j3-quick-actions-btn", ".j3-amount-field-max"])("%s keeps v1.38's 18 px text line (A193)", selector => {
+    const rule = readUiStyles().split("}").find(block => block.split("{")[0].trim().endsWith(selector) && /height: auto/.test(block));
+    expect(rule).toMatch(/line-height: calc\(1\.384615rem \* 0\.8125\);/);
+  });
+});

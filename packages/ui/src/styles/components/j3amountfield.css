@@ -38,6 +38,7 @@
 
   .j3-amount-field .j3-amount-field-max {
     height: auto;
+    line-height: calc(1.384615rem * 0.8125);
     min-width: 0;
     white-space: normal;
   }
