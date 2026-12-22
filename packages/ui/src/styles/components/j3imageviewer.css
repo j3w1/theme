@@ -1,4 +1,4 @@
-/* J3ImageViewer (C5 row 6): the v1.38 image viewer (foundations.css .iv-* and .dv-*, renovation.css 10-17) on J3Card.
+/* J3ImageViewer (C5 row 6): the v1.38 image viewer (its foundations and renovation stylesheets) on J3Card.
    A raised toolbar, a stage that clips the picture, an optional 220 px details panel and a thumbnail strip, split by
    1 px v5 data-rule lines. Text is v1.38 rem * 0.8125 (D-061); lengths stay px (A16). Two translucent fills are approved
    mixes (A93): the hovered or keyboard-focused stage arrow (v5 hover, 85 %) and the minimap frame (v5 accent, 22 %). */

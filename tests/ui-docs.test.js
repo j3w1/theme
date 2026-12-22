@@ -85,6 +85,7 @@ const names = [
   "J3CodeEditor", "J3EditorSearch",
   "J3LogViewer", "J3JsonViewer", "J3Diagnostics", "J3ExampleFrame",
   "J3DocsSearch", "J3VersionSwitch", "J3PageActions",
+  "J3DocsLayout", "J3DocsOutline", "J3Pager", "J3ApiTable", "J3DosAndDonts", "J3Callout",
   // C2 components (C2 coordinator), appended.
   "J3SkipLink", "J3Breadcrumbs",
   "J3Panel", "J3Card",
@@ -263,6 +264,12 @@ const requiredTokens = {
   J3DocsSearch: ["--v5-size-control-padding", "--v5-size-control-icon-gap"], // C6 row 3
   J3VersionSwitch: ["--v5-size-space-6", "--v5-size-hair", "--color-v5-line", "--color-v5-bright", "--color-v5-structure", "--color-v5-text", "--v5-type-font-caption"], // C6 row 4
   J3PageActions: ["--v5-size-space-8", "--v5-size-control-icon-gap", "--v5-size-hair", "--color-v5-line", "--color-v5-canvas", "--color-v5-text", "--v5-type-mono", "--v5-type-font-ui", "--v5-type-font-caption", "--font-weight-regular", "--v5-motion-motion-fast", "--v5-motion-motion-ease", "--color-v5-heading", "--color-v5-green", "--color-v5-active", "--color-v5-focus", "--v5-size-link-icon-gap"], // C6 row 6
+  J3DocsLayout: ["--v5-size-space-16", "--v5-size-space-8", "--v5-size-space-6", "--color-v5-text", "--color-v5-subtle", "--v5-type-mono", "--v5-type-font-panel", "--v5-type-leading-reading"], // C6 row 1
+  J3DocsOutline: ["--color-v5-rose", "--color-v5-line", "--color-v5-active", "--color-v5-heading", "--color-v5-link", "--color-v5-focus", "--v5-size-hair", "--v5-size-space-2", "--v5-size-space-10", "--v5-size-space-20", "--v5-type-leading-reading", "--v5-size-space-6", "--v5-size-space-8", "--v5-size-space-12", "--v5-type-mono", "--v5-type-font-caption", "--v5-type-font-ui", "--v5-motion-motion-fast", "--v5-motion-motion-ease"], // C6 row 2
+  J3Pager: ["--color-v5-line", "--color-v5-text", "--color-v5-subtle", "--color-v5-active", "--color-v5-heading", "--color-v5-focus", "--v5-size-hair", "--v5-size-space-4", "--v5-size-space-8", "--v5-size-space-12", "--v5-type-mono", "--v5-type-font-panel", "--v5-type-font-caption", "--v5-type-leading-reading", "--v5-motion-motion-fast", "--v5-motion-motion-ease"], // C6 row 5
+  J3ApiTable: ["--color-v5-text", "--color-v5-canvas", "--color-v5-structure", "--color-v5-inline-tint", "--v5-type-font-ui", "--v5-type-font-caption", "--color-v5-subtle", "--color-v5-header-separator", "--color-v5-zebra", "--color-v5-inline-frame", "--color-v5-bright", "--v5-type-font-reading", "--v5-type-leading-reading", "--color-v5-muted", "--color-v5-rose", "--v5-size-hair", "--v5-size-space-4", "--v5-size-space-6", "--v5-size-space-8", "--v5-size-space-12", "--v5-type-mono", "--v5-type-font-inline"], // C6 row 8
+  J3DosAndDonts: ["--color-v5-line", "--color-v5-green", "--color-v5-danger", "--color-v5-text", "--v5-size-hair", "--v5-size-space-6", "--v5-size-space-8", "--v5-size-space-12", "--v5-type-mono"], // C6 row 9
+  J3Callout: ["--color-v5-sky", "--color-v5-green", "--color-v5-gold", "--color-v5-danger", "--color-v5-canvas", "--color-v5-rose", "--v5-size-hair", "--v5-size-space-4", "--v5-size-space-8", "--v5-size-space-12", "--v5-type-mono", "--v5-type-font-reading", "--v5-type-leading-reading", "--v5-size-space-6"], // C6 row 10
   // C2 components (C2 coordinator), appended.
   J3SkipLink: ["--v5-size-space-4", "--v5-size-space-10", "--v5-size-control-height", "--v5-size-hair", "--v5-size-link-icon-gap", "--color-v5-heading", "--color-v5-primary", "--color-v5-control", "--color-v5-focus", "--color-v5-message-own", "--v5-type-mono", "--v5-motion-quick"], // C2 row 12
   J3Breadcrumbs: ["--v5-size-space-4", "--v5-size-space-8", "--v5-size-hair", "--v5-size-link-icon-gap", "--color-v5-muted", "--color-v5-link", "--color-v5-heading", "--color-v5-focus", "--v5-type-font-caption", "--v5-type-font-ui", "--v5-type-mono", "--v5-size-control-height", "--hair"], // C2 row 14
@@ -350,7 +357,7 @@ test("catalogue and Markdown twins share the public API, examples and usage note
     const url = `${manifest.site.url}components/${item.name.toLowerCase()}/`;
     assert.equal(item.docsUrl, url);
     assert.equal(item.markdownUrl, url.slice(0, -1) + ".md");
-    assert.equal(item.import, ["J3ExampleFrame", "J3DocsSearch", "J3VersionSwitch", "J3PageActions"].includes(item.name) ? `${pkg.name}/docs` : pkg.name);
+    assert.equal(item.import, ["J3ExampleFrame", "J3DocsSearch", "J3VersionSwitch", "J3PageActions", "J3DocsLayout", "J3DocsOutline", "J3Pager", "J3ApiTable", "J3DosAndDonts", "J3Callout"].includes(item.name) ? `${pkg.name}/docs` : pkg.name);
     assertTokens(item.name, item.tokens);
     assert.ok(item.tokens.every((token) => !token.startsWith("--_")));
     assert.ok(item.keyboard && item.accessibility && item.purpose && item.usage && item.onPhones && item.states.length > 0);
@@ -459,6 +466,7 @@ test("the focus table covers every shipped component in it and only them", async
     "J3CodeEditor", "J3EditorSearch",
     "J3LogViewer", "J3JsonViewer", "J3Diagnostics", "J3ExampleFrame",
     "J3DocsSearch", "J3VersionSwitch", "J3PageActions",
+    "J3DocsLayout", "J3DocsOutline", "J3Pager", "J3ApiTable", "J3DosAndDonts", "J3Callout",
   ];
   const listed = [...c0, ...c1, ...c2, ...c3, ...c4, ...c5, ...c6].sort();
   assert.deepEqual(Object.keys(focusRings).sort(), listed);

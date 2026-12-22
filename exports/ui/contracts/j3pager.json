@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "package": {
+    "name": "@j3w1/ui",
+    "version": "5.0.0-alpha.0"
+  },
+  "version": "5.0.0-alpha.0",
+  "component": {
+    "id": "j3pager",
+    "name": "J3Pager",
+    "import": "@j3w1/ui/docs",
+    "group": "Docs kit > Navigation",
+    "props": {
+      "previous": {
+        "type": "J3PagerLink",
+        "required": false
+      },
+      "next": {
+        "type": "J3PagerLink",
+        "required": false
+      },
+      "selectable": {
+        "type": "boolean | \"all\"",
+        "required": false
+      }
+    },
+    "slots": {},
+    "events": {},
+    "methods": {},
+    "tokens": [
+      "--color-v5-active",
+      "--color-v5-focus",
+      "--color-v5-heading",
+      "--color-v5-line",
+      "--color-v5-subtle",
+      "--color-v5-text",
+      "--v5-motion-motion-ease",
+      "--v5-motion-motion-fast",
+      "--v5-size-hair",
+      "--v5-size-space-12",
+      "--v5-size-space-4",
+      "--v5-size-space-8",
+      "--v5-type-font-caption",
+      "--v5-type-font-panel",
+      "--v5-type-leading-reading",
+      "--v5-type-mono"
+    ],
+    "purpose": "Move between neighbouring pages in the reading order.",
+    "usage": "Omit whichever destination is missing at the start or end of a guide.",
+    "onPhones": "Previous and next destinations keep separate targets and wrap long titles.",
+    "doAndDont": {
+      "do": [],
+      "dont": []
+    },
+    "states": [
+      "First page",
+      "Last page"
+    ],
+    "related": [
+      "j3docslayout",
+      "j3docsoutline",
+      "j3docssearch"
+    ],
+    "change": null,
+    "keyboard": "Tab moves across the Previous and Next destination links in source order. Enter follows the link. Each link draws a 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only.",
+    "accessibility": "Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components. Renders a named <nav aria-label=\"Previous and next page\"> in a two-column 12 px grid (collapsing to one column at 600 px and narrower) with Previous aligned to the start and Next aligned to the end. Each card has a 1 px v5 line frame, no fill, 8 12 px padding, a subtle caption direction label, and a v5 text destination title. Hover and press turn the frame v5 active red and the title v5 heading; keyboard focus turns only the title v5 heading and adds the focus ring. A missing end leaves an empty grid spacer at every width. id links to a \"#\" anchor; href takes any destination the kit's link rule allows (http, https, mailto, anchors, queries and relative paths), and a refused one renders the card as plain text without a link. Selection follows the provider and defaults to on for content.",
+    "docsUrl": "https://j3w1.github.io/theme/components/j3pager/",
+    "markdownUrl": "https://j3w1.github.io/theme/components/j3pager.md"
+  }
+}
