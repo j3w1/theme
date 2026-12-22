@@ -329,7 +329,8 @@ export function summarizeCaptures(summaryJson) {
   let other = 0;
   for (const cap of captures) {
     const status = String(cap?.status ?? "");
-    if (status === "pass" || status === "allowed" || status === "shifted") passed += 1;
+    if (status === "pass" || status === "allowed" || status === "shifted" ||
+        (status === "svg-aa-bounded" && cap.pass === true)) passed += 1;
     else if (status === "raster-only") rasterOnly += 1;
     else if (status.startsWith("not comparable")) notComparable += 1;
     else if (status === "FAIL" || cap?.pass === false) failed += 1;
