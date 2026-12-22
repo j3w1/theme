@@ -37,7 +37,9 @@ const groups = () => [
 document.getElementById("app")?.setAttribute("hidden", "");
 const target = document.body.appendChild(document.createElement("section"));
 target.id = "parity";
-target.style.cssText = "position: fixed; inset: 0; margin: 0";
+// Absolute, not fixed: no ancestor of the v1.38 specimen is fixed, and under a fixed one Chromium rasterised the copied
+// scroller a fraction of a pixel to the left at 412 px and DPR 1.25.
+target.style.cssText = "position: absolute; inset: 0; margin: 0";
 createApp(() => h(J3Provider, { style: "position: absolute; inset: 0" }, () => [
   h("div", { id: "parity-scroller" }, [
     h("div", { id: "parity-content" }, [
