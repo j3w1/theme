@@ -71,6 +71,11 @@ export default {
       v138: unit(5),
       kit,
       props: { state: "disconnected", label: "Office PC", device: "desktop" },
+      parts: {
+        chip: ":scope > :nth-child(1) > :nth-child(1) > :first-child",
+        overlay: ":is(.j3-remote-overlay, .j3-remote-frame-overlay)",
+        connect: ":is(.j3-remote-overlay, .j3-remote-frame-overlay) button",
+      },
     },
   },
   allow: [],
