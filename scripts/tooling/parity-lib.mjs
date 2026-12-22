@@ -2031,6 +2031,10 @@ export const hasWholeTop = rect => isExactInteger(rect.y);
  */
 export const sheetTopRow = (top, dpr) => Math.ceil(Math.round(top) * dpr);
 
+/** A215: what the crop of a live sheet leaves out above its first row, named per capture; null when nothing is. */
+export const sheetCropNote = (top, dpr) => !isExactInteger(top) && !Number.isInteger(Math.round(top) * dpr) ?
+  "1 mixed row above the crop left out" : null;
+
 const opaqueRgb = color => /^rgb\((\d+), (\d+), (\d+)\)$/.exec(color ?? "")?.slice(1).map(Number) ?? null;
 
 /**
@@ -3428,6 +3432,8 @@ export function summaryMarkdown({ component, options, states, allStates = Object
       lines.push(`| ${cell(c.state)} | ${cell(profileName(c.profile))} | ${cell(c.backdrop.v138["background-color"])} | ` +
         `${cell(c.backdrop.kit["background-color"])} | ${c.backdrop.equal ? "equal" : "differs (ruled only if listed under Allowed above)"} |`);
     }
+    const cut = sheets.filter(c => c.cropNote);
+    if (cut.length) lines.push("", ...cut.map(c => `- ${cell(c.state)} ${profileName(c.profile)}: ${cell(c.cropNote)}`));
   }
   if (captures.length > 0 || (rasterSummary.compared && rasterSummary.previousCount > 0)) {
     const idLabel = component.id ?? component.kit.component;

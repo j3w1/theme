@@ -17,7 +17,7 @@ import { assertVisualBrowser, assertVisualEnvironment, pixelDifference, visualCl
 import {
   captureFacts, checkOutput, chooseCropMargin, collectZeroMarginPaintSnapshot, compareBackdrops, compareValues, cropBox, CropOverflow, cropSheetRows, declaredProps, driveOf, evaluateSheetPaint, evaluateZeroMarginPaint, hasWholeTop, holderWidth, isWholeDevicePixelOrigin, judge, KIT_MOTION_CSS, kitProps,
   loadComponent, loadPreviousSummary, MARGIN, matrixName, MEASURED_STYLE_PROPERTIES, NOT_COMPARABLE_OVERFLOW, parityBrowserArgs, parseArgs, planCapture, profileName, profiles, readReference,
-  rectDeltas, Refusal, runnerClassOf, scrollerContentSize, splitInputs, fixtureInputs, REFERENCE_SHA256, repoRoot, summarizeNotApplicable, summarizeRasterOnly,
+  rectDeltas, Refusal, runnerClassOf, scrollerContentSize, sheetCropNote, splitInputs, fixtureInputs, REFERENCE_SHA256, repoRoot, summarizeNotApplicable, summarizeRasterOnly,
   summarizeShiftCompares, summaryMarkdown, targetOf, viewportOf, wholePixelShift,
 } from "./parity-lib.mjs";
 
@@ -814,6 +814,8 @@ async function run(argv) {
             const scrim = compareBackdrops(v138.sheet.backdrop, kit.sheet.backdrop);
             capture.backdrop = { v138: v138.sheet.backdrop, kit: kit.sheet.backdrop, equal: scrim.length === 0 };
             capture.differences.push(...scrim);
+            const cropNote = sheetCropNote(v138.rect.y, profile.dpr);
+            if (cropNote) capture.cropNote = cropNote;
           }
           capture.pixels = {
             changed: diff.changed, maxChannelDelta: diff.maxChannelDelta, v138Size: diff.v138Size, kitSize: diff.kitSize,

@@ -315,8 +315,9 @@ description is refused otherwise:
   so `parity.mjs` clicks/taps the live v1.38 trigger and captures its live popover when the static specimen is hidden.
   With `pointer: "touch"` in `v138Open` (A182), fine-pointer profiles open it with a finger-type `pointerdown` and a
   click, both dispatched in the page, instead of a mouse click, which would follow a trigger that is a link. Touch
-  profiles still tap. The kit side then gets a window `resize` when the tool moves its holder, so a `position: fixed`
-  anchored card places itself again. Without the key nothing changes.
+  profiles still tap. The kit side then gets a window `resize` before it is first measured and again when the tool
+  moves its holder, with its unfinished animations finished around each, so a `position: fixed` anchored card places
+  itself again. Without the key nothing changes.
   For a live top-layer `:popover-open` popover opened via `v138Open`, `parity.mjs` uses `margin: 0` (exact panel border
   box, A141) only when both sides satisfy the paint-containment check (computed `box-shadow: none`, `outline-style: none`,
   no `::before`/`::after`, no unclipped scroll overflow, and no painting descendant outside the panel's border box); if
@@ -328,7 +329,10 @@ description is refused otherwise:
   the bottom is on the screen's edge. The crop then starts at the device pixel row the edge is drawn on (820.1875 is
   820 at DPR 1, 807.59375 is 808 at DPR 1 and 1616 at DPR 2), or at the first row wholly inside the sheet when the
   edge falls between two rows. On both sides that first row must be the sheet's top border and the row above must not,
-  or the capture fails. `values.json` records where the sheet draws text, icons and lines (`pixels.sheetLayout`), which
+  or the capture fails. Where the border covers only part of that row (DPR 1.25), it must be the exact mix of border and
+  fill, to the whole shade below or above. The outer ceil(DPR) + 1 pixels at each end are not read by this check, but
+  they are still compared. `summary.md` and `summary.json` (`cropNote`) name each capture with "1 mixed row above the
+  crop left out" (A215). `values.json` records where the sheet draws text, icons and lines (`pixels.sheetLayout`), which
   `region-mask-attribution.mjs` uses to count changed pixels per element.
 
 A state may exist for one pointer type only: `pointer: { only: "touch" | "fine", ruling: "A191" }` (A191). The loader

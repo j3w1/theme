@@ -194,7 +194,7 @@ function notApplicableProblem(capture) {
   if (capture.status !== "not applicable" || !limit) return "status and notApplicable disagree";
   if (!["touch", "fine"].includes(limit.only) || !/\bA\d+/.test(String(limit.ruling ?? ""))) return "needs only (touch or fine) and its Analyst ruling";
   if ((capture.profile?.touch ? "touch" : "fine") === limit.only) return "names a profile its state applies to";
-  if (capture.pass === true || capture.rasterOnly === true || capture.notComparable || capture.facts || capture.pixels?.changed) return "carries a comparison result";
+  if (capture.pass === true || capture.rasterOnly === true || capture.notComparable || capture.facts || capture.error || capture.differences?.length || capture.pixels?.changed) return "carries a comparison result";
   return null;
 }
 

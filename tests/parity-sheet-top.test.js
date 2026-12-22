@@ -76,6 +76,38 @@ test("A210: a border missed by one pixel fails, above or below, also where the b
   }
 });
 
+test("A210: the row check takes a mix only at its two whole neighbours, and reads every pixel inside the corners", () => {
+  const mix = (a, b, part, add = 0) => a.map((value, i) => Math.floor(value * part + b[i] * (1 - part)) + add);
+  const drawn = add => screen({ edge: 0, lines: 0, height: 1144, row: (x, y) => y < 1002 ? PAGE : y === 1002 ? mix(BORDER, PAGE, 0.5) :
+    y === 1003 ? mix(BORDER, FILL, 0.75, add) : FILL });
+  const at = { top: 802.1875, dpr: 1.25, border };
+  assert.doesNotThrow(() => cropSheetRows(drawn(0), at));
+  assert.throws(() => cropSheetRows(drawn(2), at), /top border/);
+  // At DPR 1 only the outer two pixels on each side are free.
+  const spot = column => screen({ edge: 820, height: 915, row: (x, y) => y === 820 && x === column ? FILL : null });
+  for (const column of [1, 38]) assert.doesNotThrow(() => cropSheetRows(spot(column), { top: 820.1875, dpr: 1, border }));
+  for (const column of [2, 37]) assert.throws(() => cropSheetRows(spot(column), { top: 820.1875, dpr: 1, border }), /top border/);
+});
+
+test("A215: a capture names the mixed row its crop leaves out, and only then", () => {
+  const { sheetCropNote, summaryMarkdown } = parityLib;
+  const note = "1 mixed row above the crop left out";
+  assert.equal(sheetCropNote(802.1875, 1.25), note);
+  assert.equal(sheetCropNote(807.59375, 1.5), null);
+  for (const [top, dpr] of [[820.1875, 1], [807.59375, 2], [820.1875, 1.25], [821, 1.25]]) assert.equal(sheetCropNote(top, dpr), null, `${top} at ${dpr}`);
+  const backdrop = { v138: { "background-color": "rgba(0, 0, 0, 0.6)" }, kit: { "background-color": "rgba(0, 0, 0, 0.6)" }, equal: true };
+  const capture = (scale, cropNote) => ({
+    state: "tap", inventory: "Tap", profile: { width: 412, touch: true, dpr: 1.25, scale }, differences: [], allowed: [], unexpected: [],
+    pixels: { changed: 0 }, backdrop, ...(cropNote ? { cropNote } : {}), pass: true, status: "pass",
+  });
+  const text = summaryMarkdown({
+    component: { id: "j3x", v138: { hash: "j3x" }, kit: { component: "J3X" }, states: { tap: {} }, allow: [] },
+    options: { widths: [412], dprs: [1.25], scales: [1, 1.3], touch: true }, states: ["tap"],
+    captures: [capture(1), capture(1.3, note)], verdict: { pass: true, problems: [], stale: [] }, fonts: { version: "0" }, browser: "Chromium 0",
+  });
+  assert.deepEqual(text.split("\n").filter(line => line.includes(note)), [`- tap w412-touch-dpr1.25-s1.3: ${note}`]);
+});
+
 const rect = { x: 8.40625, y: 820.1875, width: 395.1875, height: 94.8125 };
 const snapshot = (change = {}) => ({
   popoverOpen: true, backdropClear: false, nestedBackdropsClear: true, boxShadow: "none", outlineStyle: "none",

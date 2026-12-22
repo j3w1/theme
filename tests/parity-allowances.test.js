@@ -1026,3 +1026,18 @@ test("A126: parity-allowances normalizes, renders, and verifies byRunnerClass pi
     rmSync(tmp, { recursive: true, force: true });
   }
 });
+
+test("A191: an entry counts only the profiles its states' pointer limits leave", async () => {
+  const { normalizeEntry } = await import(libPath);
+  const state = only => ({ inventory: "x", drive: "rest", ...(only ? { pointer: { only, ruling: "A191" } } : {}) });
+  const spec = { id: "j3x", kit: { component: "J3X" }, states: { rest: state(), tap: state("touch"), anchored: state("fine") } };
+  const count = entry => {
+    const { scope, count } = normalizeEntry(spec, { id: "a1-x", ruling: "Analyst A1", removalTrigger: "permanent", part: "root", property: "color", v138: "a", kit: "b", ...entry }, "x.mjs");
+    return [scope.states.join(), scope.widths.length, scope.touch.join(), count];
+  };
+  assert.deepEqual(count({ state: "rest" }), ["rest", 5, "false,true", 120]);
+  assert.deepEqual(count({ state: "tap" }), ["tap", 1, "true", 20]);
+  assert.deepEqual(count({ state: "anchored" }), ["anchored", 5, "false", 100]);
+  assert.deepEqual(count({}), ["rest,tap,anchored", 5, "false,true", 240]);
+  assert.deepEqual(count({ touch: true }), ["rest,tap", 5, "true", 40]);
+});

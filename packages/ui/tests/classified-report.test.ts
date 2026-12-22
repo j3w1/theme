@@ -286,6 +286,7 @@ describe("classified-report.mjs (A91(2) / A99)", () => {
       for (const edit of [
         { pass: true }, { rasterOnly: true }, { status: "pass", pass: true }, { status: "raster-only" }, { notApplicable: undefined },
         { notApplicable: { only: "touch" } }, { notApplicable: { only: "fine", ruling: "A191" } }, { pixels: { changed: 4 } },
+        { error: "failed" }, { differences: [{ part: "root", property: "color", v138: "a", kit: "b" }] },
       ]) {
         const bad = classify(edit);
         expect(bad.ok, JSON.stringify(edit)).toBe(false);
