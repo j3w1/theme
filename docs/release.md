@@ -54,7 +54,9 @@ the tag-only `release` workflow repeats the allowances check before publication:
   report-only until the release candidate: set each limit to the measured size
   plus 10%, rounded up to the next KiB, in `SPEED_BUDGETS` (`site/lib/seo.mjs`)
   and `lighthouserc.json`, change `warn` back to `error`, and empty
-  `reportOnlySizes`. `node scripts/site-speed.mjs --budgets` prints each size
+  `reportOnlySizes`. In `tests/site-seo.test.js`, restore the upper bounds on
+  `cssGzipBytes`, `jsGzipBytes` and `totalGzipBytes`
+  (`<= parsed.budgets.gzipBytes.css`, `.js` and `.total`). `node scripts/site-speed.mjs --budgets` prints each size
   and its change from `site/speed-sizes.json`; `--record` updates that file.
 - **Pre-tag operator requirement:** the owner (`j3w1`) has signed
   `exports/parity/permanent-differences.md`.
