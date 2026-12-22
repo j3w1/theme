@@ -19,7 +19,7 @@ const sections: J3SidebarNavGroup[] = [
 
 <template>
   <div>
-    <!-- Groups: give the nav a height to scroll it; scrollKey keeps its place and open groups per history entry. -->
+    <!-- Groups: give the nav a height to scroll it; scrollKey keeps its place per history entry. -->
     <J3SidebarNav v-model="page" label="Workspace" :groups="sections" scroll-key="workspace/sidebar" style="height: 240px" />
     <!-- A flat list of views. -->
     <J3SidebarNav v-model="view" label="Project" :items="['Labels', 'Orders', 'Receipts']" />

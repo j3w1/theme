@@ -141,7 +141,7 @@ export const rangeSliderMetadata = {
   },
 } satisfies ComponentMetadata<J3RangeSliderProps, Record<never, never>, J3RangeSliderEvents, J3RangeSliderMethods>;
 
-const numberFormatter = new Intl.NumberFormat("en-US", { maximumFractionDigits: 15 });
+const numberFormatter = /* @__PURE__ */ new Intl.NumberFormat("en-US", { maximumFractionDigits: 15 });
 
 export function rangeBounds(min: number, max: number): [number, number] {
   const low = Number.isFinite(min) ? min : 0;

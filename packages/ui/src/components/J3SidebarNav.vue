@@ -6,7 +6,7 @@ import {
   type J3SidebarNavCaption, type J3SidebarNavEntry, type J3SidebarNavEvents, type J3SidebarNavGroup,
   type J3SidebarNavItem, type J3SidebarNavProps, type J3SidebarNavSlots, type J3SidebarNavValue,
 } from "../metadata/sidebar-nav";
-import { useSidebarScrollMemory } from "../primitives/memory";
+import { useScrollMemory } from "../primitives/memory";
 import { routeLink } from "../primitives/route-link";
 import { useAreaKey } from "../primitives/scroll-keys";
 import { vJ3Scroll } from "../scroll";
@@ -75,7 +75,7 @@ const tree = computed(() => {
   return { nodes: walk(props.groups ?? [], []), defaults, paths };
 });
 const active = computed(() => (current.value == null ? undefined : tree.value.paths.get(current.value)));
-const branchKey = computed(() => (active.value ? active.value.parents.join("\0") : ""));
+const branchKey = computed(() => (active.value ? active.value.parents.join("\0") : null));
 // Flat items use the same first-match policy as grouped items so repeated destinations never mark two rows current.
 const flatCurrent = computed(() => {
   if (props.groups || current.value == null) return -1;
@@ -83,12 +83,9 @@ const flatCurrent = computed(() => {
 });
 
 // Open groups: what the reader opened and closed, over the defaults. The current item's branch opens, also on the
-// server, so the first render and hydration agree.
+// server, so the first render and hydration agree. They last while the nav is mounted (#452 keeps them per history entry).
 const open = reactive<Record<string, boolean>>({});
 const isOpen = (path: string) => open[path] ?? tree.value.defaults[path] ?? false;
-const resetOpen = () => {
-  for (const path of Object.keys(open)) delete open[path];
-};
 const openBranch = () => {
   for (const path of active.value?.parents ?? []) open[path] = true;
 };
@@ -116,172 +113,18 @@ const routerCurrentRoute = (): {
   return route && typeof route === "object" ? { router, route } : null;
 };
 
-// Memory by scrollKey only (A8): on hosts with the Navigation API, keeps scroll position and open groups
-// per history entry under that key. Without the Navigation API or without a scrollKey, nothing is kept.
-const currentStored = (): J3SidebarNavValue | null => (current.value == null ? null : current.value);
-let displayedCurrent: J3SidebarNavValue | null = currentStored();
-let mounted = false;
-let skipNextCurrent = false;
-let navToken = 0;
-let pendingPushKey: string | null = null;
-let freshTraverseEntry = false;
-let sawGroups = Object.keys(tree.value.defaults).length > 0;
-// Kept while a restored snapshot waits for late-arriving groups (e.g. delayed async remount with groups: [] or partial groups).
-let pendingRestore: Set<string> | null = null;
-// Tracks the last state object we wrote or applied so the state watcher ignores self-writes and redundant mount flushes.
-let ownSavedState: { groups: readonly string[]; current: J3SidebarNavValue | null; top: number } | null = null;
-let lastAppliedState: { groups: readonly string[]; current: J3SidebarNavValue | null; top: number } | null = null;
-
-// Read the stable group path from the old DOM. Vue may reassign sequential
-// aria-controls IDs and disable or reorder titles during this same render.
-const closingPath = ref<string | null>(null);
-function rescueFocusFromClosedDisclosure() {
-  const view = root.value;
-  const focused = view?.ownerDocument.activeElement;
-  if (!view || !focused || !view.contains(focused)) return;
-  let rows = focused.closest<HTMLElement>(".j3-sidebar-nav-rows");
-  while (rows && view.contains(rows)) {
-    const path = rows.dataset.groupPath;
-    if (path && !isOpen(path)) closingPath.value = path;
-    rows = rows.parentElement?.closest<HTMLElement>(".j3-sidebar-nav-rows") ?? null;
-  }
-}
-watch(closingPath, path => {
-  const view = root.value;
-  if (!path || !view) return;
-  closingPath.value = null;
-  if (isOpen(path)) return;
-  const rows = Array.from(view.querySelectorAll<HTMLElement>(".j3-sidebar-nav-rows"))
-    .find(el => el.dataset.groupPath === path);
-  const title = rows?.previousElementSibling;
-  const target = title instanceof HTMLButtonElement && !title.disabled && !title.closest("[hidden]") ? title : view;
-  target.focus({ preventScroll: true });
-}, { flush: "post" });
-
-function resetToFresh(clearUnbound: boolean) {
-  pendingRestore = null;
-  if (clearUnbound && !isBound() && own.value !== undefined) {
-    skipNextCurrent = true;
-    own.value = undefined;
-  }
-  resetOpen();
-  displayedCurrent = currentStored();
-  openBranch();
-  rescueFocusFromClosedDisclosure();
-}
-
+// Only a scrollKey makes the nav remember its scroll position (A8), through the same keys and history memory as
+// J3ScrollArea and J3Panel.
+const revealFresh = () => {
+  if (key() && !memory.restored.value) void nextTick(reveal);
+};
 const key = useAreaKey(() => props.scrollKey ?? "", () => {
-  pendingPushKey = null;
-  freshTraverseEntry = false;
-  scrollMemory.reread();
-  if (!restore(true)) {
-    resetToFresh(true);
-    remember();
-    lastAppliedState = groupMemory.state.value;
-    void nextTick(reveal);
-  }
-}, () => {
-  if (pendingPushKey && pendingPushKey === scrollMemory.navKey()) {
-    pendingPushKey = null;
-    pendingRestore = null;
-    displayedCurrent = currentStored();
-    openBranch();
-    remember();
-  }
-  scrollMemory.save();
+  memory.reread();
+  revealFresh();
 });
-
-function currentSidebar(forCurrent: J3SidebarNavValue | null = displayedCurrent, ensureActiveBranch = false) {
-  const defaults = tree.value.defaults;
-  // A grouped sidebar whose async groups have not loaded yet has no disclosure state to snapshot.
-  if (props.groups && !Object.keys(defaults).length && !pendingRestore) return undefined;
-  const groups = Object.keys(defaults).filter(isOpen);
-  if (ensureActiveBranch) {
-    for (const path of active.value?.parents ?? []) {
-      if (!groups.includes(path)) groups.push(path);
-    }
-  }
-  if (pendingRestore) {
-    for (const path of pendingRestore) {
-      if (!(path in defaults)) groups.push(path);
-    }
-  }
-  return { groups, current: forCurrent, top: 0 };
-}
-
-function onPushEntry(navKey: string, fragment: boolean) {
-  // A fragment push emits popstate after currententrychange. Commit the
-  // displayed branch now and cancel the queued page-push expansion.
-  if (fragment && currentStored() === displayedCurrent) {
-    pendingPushKey = null;
-    remember();
-    return;
-  }
-  pendingPushKey = navKey;
-  freshTraverseEntry = false;
-  queueMicrotask(() => {
-    void nextTick(() => {
-      if (!mounted || pendingPushKey !== navKey || scrollMemory.navKey() !== navKey) return;
-      pendingPushKey = null;
-      pendingRestore = null;
-      displayedCurrent = currentStored();
-      openBranch();
-      remember();
-      void nextTick(reveal);
-    });
-  });
-}
-
-const scrollMemory = useSidebarScrollMemory(key, root, (ensureActiveBranch) => currentSidebar(displayedCurrent, ensureActiveBranch), onPushEntry);
-const groupMemory = scrollMemory.sidebar;
-
-function applyPendingRestore() {
-  if (!pendingRestore) return;
-  for (const path of Object.keys(tree.value.defaults)) {
-    if (!(path in open)) open[path] = pendingRestore.has(path);
-  }
-  rescueFocusFromClosedDisclosure();
-}
-
-function remember() {
-  if (!mounted || !key() || key() !== props.scrollKey) return;
-  displayedCurrent = currentStored();
-  const snap = currentSidebar(displayedCurrent);
-  if (!snap) return;
-  groupMemory.save(snap);
-  ownSavedState = groupMemory.state.value;
-  lastAppliedState = ownSavedState;
-}
-
-/**
- * Applies a stored history snapshot for this entry when valid, returning whether one applied.
- * In controlled mode, the stored current (preserving string vs number type, and allowing null) must match the bound
- * model. In uncontrolled mode, a snapshot coming from history restores both the saved current item and disclosures.
- */
-function restore(fromHistory: boolean): boolean {
-  if (!key() || !groupMemory.stored.value) return false;
-  const saved = groupMemory.state.value;
-  if (isBound()) {
-    if (saved.current !== currentStored()) return false;
-  } else if (fromHistory) {
-    const next = saved.current ?? undefined;
-    if (own.value !== next) {
-      skipNextCurrent = true;
-      own.value = next;
-    }
-  } else if (saved.current !== currentStored()) {
-    return false;
-  }
-  resetOpen();
-  const savedSet = new Set(saved.groups);
-  const paths = Object.keys(tree.value.defaults);
-  for (const path of paths) open[path] = savedSet.has(path);
-  pendingRestore = savedSet;
-  displayedCurrent = currentStored();
-  lastAppliedState = saved;
-  rescueFocusFromClosedDisclosure();
-  return true;
-}
+const memory = useScrollMemory(key, root);
+let mounted = false;
+let navToken = 0;
 
 /** Brings the current item into view by the smallest scroll, as v1.38 does for a new page or a deep link. */
 function reveal() {
@@ -294,109 +137,45 @@ function reveal() {
   view.scrollTop += Math.min(0, a.top - b.top) + Math.max(0, a.bottom - b.bottom);
 }
 
+// Where the last Back, Forward or fragment move landed, until the current item follows it.
+let landed: string | null = null;
+const onPopstate = () => {
+  landed = window.location.href;
+  void nextTick(revealFresh);
+};
 onMounted(() => {
   mounted = true;
-  if (!restore(true)) {
-    pendingRestore = null;
-    displayedCurrent = currentStored();
-    openBranch();
-    void nextTick(reveal);
-    remember();
-    lastAppliedState = groupMemory.state.value;
-  }
+  window.addEventListener("popstate", onPopstate);
+  // A new page or a deep link shows its current item; a remembered position wins (A142).
+  if (!memory.restored.value) void nextTick(reveal);
 });
 onBeforeUnmount(() => {
   mounted = false;
-  pendingPushKey = null;
+  window.removeEventListener("popstate", onPopstate);
 });
-// Back, Forward, a reload or a new key read the entry's record again.
-watch(() => groupMemory.state.value, (next) => {
-  if (next === ownSavedState || next === lastAppliedState || !key()) return;
-  pendingPushKey = null;
-  if (!restore(true)) {
-    const noSnapshot = !groupMemory.stored.value;
-    freshTraverseEntry = noSnapshot;
-    resetToFresh(noSnapshot);
-    lastAppliedState = next;
-    if (noSnapshot) void nextTick(reveal);
-  } else {
-    freshTraverseEntry = false;
-  }
-});
-// Late-arriving groups inherit restored disclosure intent or establish the first loaded snapshot once groups arrive.
-watch(tree, (next, previous) => {
-  const loaded = Object.keys(tree.value.defaults).length > 0;
-  if (pendingRestore) {
-    applyPendingRestore();
-  } else if (!sawGroups && loaded && currentStored() === displayedCurrent) {
-    openBranch();
-    remember();
-    void nextTick(reveal);
-  } else if (currentStored() === displayedCurrent && !pendingPushKey
-    && Object.keys(next.defaults).some(path => !(path in previous.defaults))) {
-    // A partial first load is not a decision to collapse newly arriving groups.
-    remember();
-  }
-  sawGroups = loaded;
-});
-watch([current, branchKey], ([nextCurrent, nextBranch], [prevCurrent, prevBranch]) => {
-  if (skipNextCurrent) {
-    skipNextCurrent = false;
+watch([current, branchKey], ([nextCurrent], [previous]) => {
+  openBranch();
+  if (nextCurrent === previous) {
+    // The branch alone changed, as when groups arrive late.
+    if (!memory.restored.value) void nextTick(reveal);
     return;
   }
-  if (nextCurrent !== prevCurrent) {
-    pendingPushKey = null;
-    // Reconcile the entry's history snapshot with the updated model before opening, revealing or writing:
-    // on Back/Forward the router may update modelValue after popstate.
-    if (isBound() && key()) {
-      groupMemory.read();
-      if (restore(false)) {
-        freshTraverseEntry = false;
-        return;
-      }
-    }
-    pendingRestore = null;
-    if (freshTraverseEntry) {
-      freshTraverseEntry = false;
-      resetOpen();
-    }
-    displayedCurrent = currentStored();
-    openBranch();
-    rescueFocusFromClosedDisclosure();
-    remember();
-    void nextTick(reveal);
-  } else if (nextBranch !== prevBranch) {
-    if (pendingRestore) {
-      applyPendingRestore();
-      return;
-    }
-    // Open only when the active item's branch actually changed (e.g. newly available data), not on an equal rerender.
-    openBranch();
-    remember();
-    void nextTick(reveal);
-  }
+  // On Back and Forward the router updates the model after popstate: keep the position restored there.
+  const returned = landed === window.location.href && memory.restored.value;
+  landed = null;
+  if (!returned) void nextTick(reveal);
 });
 
 function toggle(path: string, button: HTMLElement) {
-  pendingPushKey = null;
-  freshTraverseEntry = false;
   const next = !isOpen(path);
   // Collapsing keeps focus on the title, so it never stays on a row that is now hidden.
   if (!next) button.focus({ preventScroll: true });
-  if (pendingRestore) {
-    if (next) pendingRestore.add(path);
-    else pendingRestore.delete(path);
-  }
   open[path] = next;
-  remember();
 }
 
 function choose(item: J3SidebarNavItem) {
   const value = itemValue(item);
-  if (!isBound()) {
-    skipNextCurrent = false;
-    own.value = value;
-  }
+  if (!isBound()) own.value = value;
   emit("update:modelValue", value);
   emit("select", item);
 }
@@ -463,8 +242,8 @@ function leaf(item: J3SidebarNavItem, isCurrent: boolean, grouped: boolean, path
       const beforeCurrent = current.value;
       const clickedValue = itemValue(item);
       const navigation = link?.onClick?.(event);
-      // Keep the source entry's snapshot intact until a guarded/async router navigation commits, and reconcile
-      // with the committed destination and route-derived model so a guarded redirect never overwrites them.
+      // Wait until a guarded or async router navigation commits, and reconcile with the committed destination and
+      // the route-derived model so a guarded redirect never overwrites them.
       if (navigation && typeof (navigation as PromiseLike<unknown>).then === "function") {
         const token = ++navToken;
         void Promise.resolve(navigation).then(async (failure) => {
@@ -539,7 +318,6 @@ function draw(nodes: Node[]): VNode[] {
       ]),
       h("div", {
         id: node.dom,
-        "data-group-path": node.path,
         class: "j3-sidebar-nav-rows",
         hidden: !opened,
         // Escape inside an enabled group collapses it and returns focus to its title. A disabled group stays inert
@@ -563,7 +341,6 @@ const Rows = () => (props.groups
 <template>
   <nav
     ref="root"
-    tabindex="-1"
     v-j3-scroll
     :class="['j3-sidebar-nav', { 'j3-sidebar-nav--groups': groups }]"
     data-j3-cmp="J3SidebarNav"

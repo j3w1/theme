@@ -83,7 +83,7 @@ export const numberFieldMetadata = {
 
 // v1.38's display of a number (numbers.js numberText): en-US grouping, a true minus sign, never "−0". Input
 // validation stays machine-readable: the typed text is read back with the commas removed and − as -.
-const grouped = new Intl.NumberFormat("en-US", { maximumSignificantDigits: 21 });
+const grouped = /* @__PURE__ */ new Intl.NumberFormat("en-US", { maximumSignificantDigits: 21 });
 export function numberText(value: number): string {
   if (!Number.isFinite(value)) return String(value);
   return grouped.format(value || 0).replace(/^-/, "−");
