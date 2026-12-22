@@ -86,6 +86,7 @@ const names = [
   // C2 components (C2 coordinator), appended.
   "J3SkipLink", "J3Breadcrumbs",
   "J3Panel", "J3Card",
+  "J3SidebarNav",
   "J3Prose",
   "J3Pagination", "J3Toolbar",
   // C4 components (C4 coordinator).
@@ -263,6 +264,7 @@ const requiredTokens = {
   J3Breadcrumbs: ["--v5-size-space-4", "--v5-size-space-8", "--v5-size-hair", "--v5-size-link-icon-gap", "--color-v5-muted", "--color-v5-link", "--color-v5-heading", "--color-v5-focus", "--v5-type-font-caption", "--v5-type-font-ui", "--v5-type-mono", "--v5-size-control-height", "--hair"], // C2 row 14
   J3Panel: ["--v5-size-gap", "--v5-size-panel-padding", "--v5-size-hair", "--color-v5-line", "--color-v5-canvas", "--color-v5-focus"], // C2 row 3
   J3Card: ["--v5-size-gap", "--v5-size-panel-padding", "--v5-size-hair", "--color-v5-control", "--color-v5-surface", "--color-v5-hover", "--color-v5-edge", "--color-v5-focus", "--color-v5-line", "--color-v5-text", "--v5-type-font-panel", "--font-weight-regular"], // C2 row 5
+  J3SidebarNav: ["--v5-size-hair", "--color-v5-track", "--color-v5-canvas", "--color-v5-text", "--color-v5-rose", "--color-v5-heading", "--color-v5-hover", "--color-v5-subtle", "--color-v5-muted", "--color-v5-active", "--color-v5-focus", "--v5-state-disabled-opacity", "--v5-type-font-panel", "--v5-type-font-ui", "--v5-type-font-caption", "--v5-type-mono", "--v5-motion-motion-fast"], // C2 row 11
   J3Prose: ["--color-v5-text", "--color-v5-bright", "--color-v5-heading", "--color-v5-subtle", "--color-v5-link", "--color-v5-primary", "--color-v5-inline-tint", "--color-v5-inline-frame", "--color-v5-focus", "--measure", "--v5-type-font-reading", "--v5-type-leading-reading", "--color-v5-title-line"], // C2 row 7
   J3Pagination: ["--radius-none", "--color-v5-text", "--font-weight-regular", "--v5-type-font-panel", "--v5-type-mono", "--v5-size-hair", "--color-v5-edge", "--color-v5-canvas", "--v5-size-control-icon-gap", "--v5-size-space-8", "--v5-state-disabled-opacity", "--color-v5-structure", "--color-v5-select", "--color-v5-heading", "--font-weight-bold", "--color-v5-hover", "--color-v5-on-hover", "--color-v5-on-press", "--color-v5-focus"], // C2 row 15
   J3Toolbar: ["--v5-size-hair", "--color-v5-tool-frame", "--radius-none", "--color-v5-canvas", "--color-v5-text", "--font-weight-regular", "--v5-type-font-panel", "--v5-type-mono", "--color-v5-structure", "--v5-size-space-4", "--v5-size-space-8", "--color-v5-muted", "--color-v5-select", "--color-v5-heading", "--font-weight-bold", "--v5-state-disabled-opacity", "--color-v5-hover", "--v5-motion-motion-regular", "--color-v5-selected", "--color-v5-bright", "--color-v5-on-hover", "--color-v5-on-press", "--color-v5-focus", "--v5-type-font-caption"], // C2 row 16
@@ -407,6 +409,7 @@ test("the focus table covers every shipped component in it and only them", async
     "J3Tabs",
     "J3AppBar",
     "J3SkipLink", "J3Breadcrumbs",
+    "J3SidebarNav",
     "J3Disclosure", "J3Tree",
     "J3Menu",
     "J3Panel", "J3Card",

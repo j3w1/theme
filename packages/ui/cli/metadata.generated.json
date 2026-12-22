@@ -441,6 +441,11 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3SidebarNav",
+      "id": "j3sidebarnav",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3Skeleton",
       "id": "j3skeleton",
       "import": "@j3w1/ui"
@@ -2558,6 +2563,19 @@
     "j3-select-trigger--ghost",
     "j3-select-value",
     "j3-selectable",
+    "j3-sidebar-nav",
+    "j3-sidebar-nav--groups",
+    "j3-sidebar-nav-arrow",
+    "j3-sidebar-nav-caption",
+    "j3-sidebar-nav-count",
+    "j3-sidebar-nav-group",
+    "j3-sidebar-nav-group--nested",
+    "j3-sidebar-nav-group--open",
+    "j3-sidebar-nav-item",
+    "j3-sidebar-nav-label",
+    "j3-sidebar-nav-meta",
+    "j3-sidebar-nav-rows",
+    "j3-sidebar-nav-title",
     "j3-skeleton",
     "j3-skeleton--avatar",
     "j3-skeleton-avatar",
