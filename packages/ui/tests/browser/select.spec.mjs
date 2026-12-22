@@ -161,10 +161,20 @@ test.describe("coarse pointer", () => {
     const sheet = page.locator(".j3-popover-panel[data-sheet]");
     await expect(sheet).toBeVisible();
     await expect(sheet).toHaveCSS("bottom", "0px");
+    const search = sheet.locator('[data-j3-cmp="J3SearchField"]');
+    await expect(search.getByRole("textbox", { name: "Filter options" })).toBeVisible();
     await expect(sheet.getByRole("option")).toHaveCount(80);
     await expect(sheet.getByRole("option").first()).toHaveCSS("height", "24px");
     const filter = sheet.getByRole("textbox", { name: "Filter options" });
     await expect(filter).not.toBeFocused();
+    const searchWrap = sheet.locator(".j3-select-search");
+    expect(Math.round((await searchWrap.boundingBox()).height)).toBe(42);
+    // D-061 / A145: 30.875 rem cap narrows a 412 px sheet to 395.2 px at 0.8 text scale (12.8 px root).
+    await page.evaluate(() => { document.documentElement.style.fontSize = "12.8px"; });
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    expect((await sheet.boundingBox()).width).toBeCloseTo(30.875 * 12.8, 1);
+    await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     await filter.fill("79");
     await sheet.getByRole("option", { name: "Branch 79" }).tap();
     await expect(trigger).toHaveText("Branch 79");

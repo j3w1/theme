@@ -794,7 +794,7 @@ describe("J3Menu", () => {
     expect(dangerFocusColor).toBe("var(--color-v5-danger)");
   });
 
-  it("A133/A145: J3Menu parity declares v138Open on example, drops the A55.3 exclusion, and records both touch not-comparable groups", async () => {
+  it("A133/A145: J3Menu parity declares v138Open on example, drops the A55.3 exclusion, and compares the live touch example while excluding only static states", async () => {
     const parityHref = pathToFileURL(path.join(pkgRoot, "tests/parity/j3menu.mjs")).href;
     const paritySpec = ((await import(/* @vite-ignore */ parityHref)) as {
       default: {
@@ -810,21 +810,16 @@ describe("J3Menu", () => {
     expect(ncStatic?.removalTrigger).toBe("permanent");
     expect(ncStatic?.scope).toEqual({ states: ["hover", "disabled"], widths: [412], touch: [true] });
 
-    const ncFollowup = paritySpec.allow.find(e => e.id === "a145-example-touch-sheet-followup");
-    expect(ncFollowup?.kind).toBe("not-comparable");
-    expect(ncFollowup?.reason).toBe("not comparable: kit sheet lacks v1.38's phone filter field and width (A145), follow-up #517");
-    expect(ncFollowup?.removalTrigger).toBe(517);
-    expect(ncFollowup?.scope).toEqual({ states: ["example"], widths: [412], touch: [true] });
+    expect(paritySpec.allow.some(e => e.id === "a145-example-touch-sheet-followup")).toBe(false);
 
     const exclusions = JSON.parse(readFileSync(path.join(pkgRoot, "tests/parity/j3menu-exclusions.json"), "utf8"));
     expect(exclusions.component).toBe("j3menu");
-    expect(exclusions.totalNonMatrixComparable).toBe(60);
+    expect(exclusions.totalNonMatrixComparable).toBe(40);
     expect(exclusions.countedAsPassing).toBe(0);
     expect(exclusions.groups.map((g: { id: string; status: string; count: number; removalTrigger: string | number; countedAsPassing: boolean }) => ({
       id: g.id, status: g.status, count: g.count, removalTrigger: g.removalTrigger, countedAsPassing: g.countedAsPassing,
     }))).toEqual([
       { id: "a133-touch-sheet-vs-static", status: "not comparable", count: 40, removalTrigger: "permanent", countedAsPassing: false },
-      { id: "a145-example-touch-sheet-followup", status: "not comparable", count: 20, removalTrigger: 517, countedAsPassing: false },
     ]);
   });
 
@@ -1057,5 +1052,160 @@ describe("J3Menu", () => {
 
     wrapper.unmount();
     outside.remove();
+  });
+
+  it("activates the filtered link once, preserves slot naming and reopens at the unfiltered end", async () => {
+    const wrapper = mount(J3Menu, {
+      props: { label: "Commands", items: [{ label: "First", href: "#first" }, "Last"], searchable: true },
+      slots: { item: '<template #item="{ item }">Go to {{ item.label }}</template>' },
+      attachTo: document.body,
+    });
+    const trigger = wrapper.get("button.j3-button");
+    await trigger.trigger("click");
+    const input = wrapper.get(".j3-menu-search input");
+    await input.setValue("First");
+    const link = wrapper.get('a[role="menuitem"]');
+    expect(link.attributes("aria-label")).toBeUndefined();
+    expect(link.text()).toBe("Go to First");
+    const click = vi.fn((event: Event) => event.preventDefault());
+    link.element.addEventListener("click", click);
+    await input.trigger("keydown", { key: "Enter" });
+    expect(click).toHaveBeenCalledOnce();
+    expect(wrapper.emitted("select")).toHaveLength(1);
+    await trigger.trigger("keydown", { key: "ArrowUp" });
+    await nextTick();
+    expect(wrapper.get('[role="menuitem"][tabindex="0"]').text()).toBe("Go to Last");
+    const commands = wrapper.findAll('[role="menuitem"]');
+    expect(document.activeElement).toBe(commands[1].element);
+    await commands[1].trigger("keydown", { key: "ArrowDown" });
+    await nextTick();
+    expect(document.activeElement).toBe(commands[0].element);
+    wrapper.unmount();
+  });
+
+  it("keeps the menu filter independent of an enclosing field", async () => {
+    const wrapper = mount(defineComponent({
+      template: '<J3Field label="Outer" required><J3Menu label="Commands" :items="[1, 2].map(String)" searchable /></J3Field>',
+    }), { global: { plugins: [UI] }, attachTo: document.body });
+    await wrapper.get("button.j3-button").trigger("click");
+    const input = wrapper.get(".j3-menu-search input");
+    const label = wrapper.get(".j3-menu-search label");
+    expect(label.text()).toBe("Filter options");
+    expect(label.attributes("for")).toBe(input.attributes("id"));
+    expect(input.attributes("required")).toBeUndefined();
+    wrapper.unmount();
+  });
+
+  it("keeps duplicate-value rows stable and drops menu controls when filtering leaves no commands", async () => {
+    const wrapper = mount(J3Menu, {
+      props: {
+        label: "Actions", searchable: true,
+        items: [{ label: "First", value: "same" }, { label: "Second", value: "same" }],
+      },
+      attachTo: document.body,
+    });
+    const trigger = wrapper.get("button.j3-button");
+    await trigger.trigger("click");
+    const input = wrapper.get(".j3-menu-search input");
+    const second = wrapper.findAll('[role="menuitem"]')[1].element;
+    await input.setValue("Second");
+    expect(wrapper.get('[role="menuitem"]').element).toBe(second);
+    await input.setValue("missing");
+    expect(trigger.attributes("aria-controls")).toBeUndefined();
+    expect(input.attributes("aria-controls")).toBeUndefined();
+    expect(wrapper.get('.j3-menu-empty[role="status"]').text()).toBe("No matches");
+    await input.setValue("");
+    expect(trigger.attributes("aria-controls")).toBe(wrapper.get('[role="menu"]').attributes("id"));
+    wrapper.unmount();
+  });
+
+  it("A145: shows the Filter options search bar on coarse-pointer sheets when items.length >= 5 without auto-focusing the input, and omits it below 5", async () => {
+    vi.stubGlobal("matchMedia", (q: string) => ({
+      matches: q === "(pointer: coarse)",
+      addEventListener() {},
+      removeEventListener() {},
+    }));
+    const longMenu = mount(J3Menu, {
+      props: { label: "File", items: SAMPLE },
+      attachTo: document.body,
+    });
+    await longMenu.find("button.j3-button").trigger("click");
+    await nextTick();
+    const input = longMenu.find<HTMLInputElement>('.j3-menu-search input[type="text"]');
+    expect(input.exists()).toBe(true);
+    expect(longMenu.find(".j3-menu-search label").text()).toBe("Filter options");
+    expect(longMenu.find('.j3-menu-search .j3-search-field-count span[aria-hidden="true"]').text()).toBe("6");
+    expect(document.activeElement).not.toBe(input.element);
+    expect(document.activeElement).toBe(longMenu.get('[role="menuitem"]').element);
+
+    // Filtering removes dividers, updates count, highlights matches, handles empty state, ArrowDown and Enter.
+    await input.setValue("dup");
+    expect(longMenu.findAll('[role="menuitem"]')).toHaveLength(1);
+    expect(longMenu.findAll('[role="separator"]')).toHaveLength(0);
+    expect(longMenu.find("mark.j3-match").text()).toBe("Dup");
+    expect(longMenu.find('.j3-menu-search .j3-search-field-count span[aria-hidden="true"]').text()).toBe("1");
+
+    await input.setValue("zzz");
+    expect(longMenu.find('[role="menu"]').exists()).toBe(false);
+    expect(longMenu.get(".j3-menu-empty").text()).toBe("No matches");
+    const enterEmpty = input.element.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", cancelable: true, bubbles: true }));
+    expect(enterEmpty).toBe(false);
+    expect(longMenu.emitted("select")).toBeUndefined();
+
+    await input.setValue("new");
+    await input.trigger("keydown", { key: "ArrowDown" });
+    await nextTick();
+    expect(document.activeElement).toBe(longMenu.get('[role="menuitem"]').element);
+
+    await input.trigger("keydown", { key: "Enter" });
+    expect(longMenu.emitted("select")?.[0]?.[0]).toMatchObject({ label: "New file", value: "new" });
+    expect(longMenu.find('[role="menu"]').exists()).toBe(false);
+    longMenu.unmount();
+
+    const shortMenu = mount(J3Menu, {
+      props: { label: "Short", items: ["One", "-", "Two", "Three"] },
+      attachTo: document.body,
+    });
+    await shortMenu.find("button.j3-button").trigger("click");
+    await nextTick();
+    expect(shortMenu.find(".j3-menu-search").exists()).toBe(false);
+    shortMenu.unmount();
+  });
+
+  it("A145: supports searchable prop on desktop, resets query on reopen, keeps Tab inside panel open, and converts sheet width to 30.875rem", async () => {
+    const wrapper = mount(J3Menu, {
+      props: { label: "Commands", items: ["Alpha", "Beta", "Gamma"], searchable: true },
+      attachTo: document.body,
+    });
+    await wrapper.find("button.j3-button").trigger("click");
+    await nextTick();
+    const input = wrapper.get<HTMLInputElement>('.j3-menu-search input[type="text"]');
+    expect(document.activeElement).toBe(input.element);
+    await input.setValue("bet");
+    expect(wrapper.findAll('[role="menuitem"]')).toHaveLength(1);
+
+    // Tabbing from filter input to a menuitem inside the same panel keeps the menu open.
+    const item = wrapper.get('[role="menuitem"]');
+    await input.trigger("keydown", { key: "Tab" });
+    await input.trigger("focusout", { relatedTarget: item.element });
+    await new Promise(resolve => setTimeout(resolve, 10));
+    expect(wrapper.find('[role="menu"]').exists()).toBe(true);
+
+    // First Escape clears the query while keeping the menu open; closing and reopening resets query.
+    await input.trigger("keydown", { key: "Escape" });
+    expect(input.element.value).toBe("");
+    expect(wrapper.findAll('[role="menuitem"]')).toHaveLength(3);
+
+    await wrapper.find("button.j3-button").trigger("click");
+    await wrapper.find("button.j3-button").trigger("click");
+    expect(wrapper.get<HTMLInputElement>('.j3-menu-search input[type="text"]').element.value).toBe("");
+    wrapper.unmount();
+
+    const popoverCss = readFileSync(path.join(pkgRoot, "src/styles/components/j3popover.css"), "utf8");
+    const tagInputCss = readFileSync(path.join(pkgRoot, "src/styles/components/j3taginput.css"), "utf8");
+    expect(popoverCss).toContain("width: min(100%, 30.875rem);");
+    expect(popoverCss).not.toContain("38rem");
+    expect(tagInputCss).toContain("width: min(100%, 30.875rem);");
+    expect(tagInputCss).not.toContain("38rem");
   });
 });
