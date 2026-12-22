@@ -56,18 +56,6 @@
     text-decoration: none;
     overflow-wrap: anywhere;
     outline: 0;
-    transition: color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
-  }
-
-  @media (hover: hover) {
-    .j3-docs-outline .j3-docs-outline-link:hover {
-      color: var(--color-v5-heading);
-    }
-  }
-
-  .j3-docs-outline .j3-docs-outline-link:active,
-  .j3-docs-outline .j3-docs-outline-link[data-active="true"] {
-    color: var(--color-v5-heading);
   }
 
   .j3-docs-outline .j3-docs-outline-link[href] {
@@ -82,12 +70,22 @@
     background-origin: content-box;
   }
 
-  .j3-docs-outline .j3-docs-outline-link:focus {
+  /* Approved text-link rule: hover and focus change only the underline, to full link red. */
+  .j3-docs-outline .j3-docs-outline-link[href]:focus {
     --_j3-outline-ink: var(--color-v5-link);
   }
 
+  @media (hover: hover) {
+    .j3-docs-outline .j3-docs-outline-link[href]:hover {
+      --_j3-outline-ink: var(--color-v5-link);
+    }
+  }
+
+  .j3-docs-outline .j3-docs-outline-link[href]:active {
+    opacity: 0.8;
+  }
+
   .j3-docs-outline .j3-docs-outline-link:focus-visible {
-    color: var(--color-v5-heading);
     outline: var(--v5-size-hair) solid var(--color-v5-focus);
     outline-offset: 2px;
   }
@@ -136,9 +134,18 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .j3-docs-outline .j3-docs-outline-marker,
-    .j3-docs-outline .j3-docs-outline-link {
+    .j3-docs-outline .j3-docs-outline-marker {
       transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .j3-docs-outline .j3-docs-outline-marker {
+      background-color: Highlight;
+    }
+
+    .j3-docs-outline .j3-docs-outline-link[href] {
+      --_j3-outline-ink: LinkText;
     }
   }
 }

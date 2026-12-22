@@ -2,7 +2,7 @@ import type { J3Selectable } from "../config";
 import type { ComponentMetadata } from "./component";
 
 export interface J3DocsLayoutProps {
-  /** Expands the reading area to wide-example mode. */
+  /** Adds the j3-docs-layout--wide class for the page's own wide-example styles; the layout itself does not change. */
   wide?: boolean;
   /** Controls text selection on the layout content and descendants. */
   selectable?: J3Selectable;
@@ -101,9 +101,9 @@ export const docsOutlineMetadata = {
 } satisfies ComponentMetadata<J3DocsOutlineProps, J3DocsOutlineSlots, J3DocsOutlineEvents>;
 
 export interface J3PagerLink {
-  /** Destination anchor slug or relative/HTTP(S) URL. */
+  /** Destination section id on this page (with or without a leading "#"); always links to a "#" anchor. */
   id?: string;
-  /** Explicit destination URL (overrides id when provided). */
+  /** Destination URL, checked by the kit's link rule (http, https, mailto, anchors, queries and relative paths); used instead of id when not empty. */
   href?: string;
   /** Visible destination page title. */
   label: string;
@@ -234,28 +234,9 @@ export const calloutMetadata = {
 
 const CONTROL_CHARS = /[\u0000-\u001f\u007f-\u009f]/;
 
-/**
- * Resolves a safe docs anchor or relative/HTTP(S) link href.
- * Rejects control chars, protocol-relative network paths (//, \\), and non-HTTP(S) schemes.
- * Bare slugs normalize to "#<slug>" to match v1.38's anchor links.
- */
-export function resolveDocsLinkHref(raw: string | undefined): string | undefined {
-  if (typeof raw !== "string" || CONTROL_CHARS.test(raw)) return undefined;
-  const trimmed = raw.trim();
-  if (!trimmed || /^[/\\]{2}/.test(trimmed)) return undefined;
-  if (trimmed.startsWith("#")) {
-    return trimmed.length > 1 ? trimmed : undefined;
-  }
-  if (trimmed.startsWith("/") || trimmed.startsWith("./") || trimmed.startsWith("../")) {
-    return trimmed;
-  }
-  if (/^[a-zA-Z][a-zA-Z\d+\-.]*:/.test(trimmed)) {
-    try {
-      const parsed = new URL(trimmed);
-      return parsed.protocol === "http:" || parsed.protocol === "https:" ? trimmed : undefined;
-    } catch {
-      return undefined;
-    }
-  }
-  return `#${trimmed}`;
+/** The in-page link for a section id: always a "#" fragment, as in v1.38, so an id is never read as a URL. */
+export function sectionHref(id: string | undefined): string | undefined {
+  if (typeof id !== "string" || CONTROL_CHARS.test(id)) return undefined;
+  const fragment = id.trim().replace(/^#/, "");
+  return fragment ? `#${fragment}` : undefined;
 }

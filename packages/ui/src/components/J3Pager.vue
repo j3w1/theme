@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, inject, provide } from "vue";
 import { J3_CONFIG_KEY, resolveConfig, selectionKey, useJ3Config, useSelectable, type J3Selectable } from "../config";
-import { pagerDefaults, resolveDocsLinkHref, type J3PagerLink, type J3PagerProps } from "../metadata/docs-kit";
+import { pagerDefaults, sectionHref, type J3PagerLink, type J3PagerProps } from "../metadata/docs-kit";
+import { safeUrl } from "../primitives/url";
 
 defineOptions({ name: "J3Pager" });
 
@@ -25,7 +26,7 @@ const resolvedSelectable = useSelectable("content", () => props.selectable);
 
 function resolveLink(link: J3PagerLink | undefined): { href: string | undefined; label: string } | null {
   if (!link || !link.label) return null;
-  const href = resolveDocsLinkHref(link.href ?? link.id);
+  const href = link.href ? safeUrl(link.href) ?? undefined : sectionHref(link.id);
   return { href, label: link.label };
 }
 

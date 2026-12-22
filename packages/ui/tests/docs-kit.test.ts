@@ -74,9 +74,20 @@ describe("C6-02 docs-kit base (@j3w1/ui/docs)", () => {
     await links[1].trigger("click");
     expect(wrapper.emitted("navigate")).toEqual([["examples"]]);
 
-    // Unsafe scheme without prefix is stripped from href.
+    // An id is only ever a fragment, never a URL: the component adds the leading "#".
     await wrapper.setProps({ prefix: "" });
-    expect(wrapper.findAll("a.j3-docs-outline-link")[3].attributes("href")).toBeUndefined();
+    expect(wrapper.findAll("a.j3-docs-outline-link")[3].attributes("href")).toBe("#javascript:alert(1)");
+    await wrapper.setProps({ items: [{ id: "update:open" }, { id: "/api" }, { id: "#usage" }, { id: "" }, { id: "a\u0000b" }] });
+    const hrefs = () => wrapper.findAll("a.j3-docs-outline-link").map((link) => link.attributes("href"));
+    expect(hrefs()).toEqual(["#update:open", "#/api", "#usage", undefined, undefined]);
+    await wrapper.setProps({ prefix: "p-" });
+    expect(hrefs().slice(0, 2)).toEqual(["#p-update:open", "#p-/api"]);
+
+    // An unsafe prefix gives no href at all.
+    for (const prefix of ["javascript:", " JavaScript:", "#javascript:", "data:", "vbscript:", "\u0001x"]) {
+      await wrapper.setProps({ prefix });
+      expect(hrefs(), prefix).toEqual([undefined, undefined, undefined, undefined, undefined]);
+    }
 
     // Non-finite marker values omit the marker cleanly.
     await wrapper.setProps({ marker: { top: Number.NaN, height: 24 } });
@@ -104,6 +115,23 @@ describe("C6-02 docs-kit base (@j3w1/ui/docs)", () => {
     expect(first.find(".j3-pager-spacer").exists()).toBe(true);
     expect(first.get("a.j3-pager-next").text()).toContain("Reference");
     first.unmount();
+
+    const last = mount(J3Pager, {
+      props: { previous: { label: "Getting started", id: "update:open" } },
+      global: { plugins: [UI] },
+    });
+    expect(last.get("a.j3-pager-prev").attributes("href")).toBe("#update:open");
+    expect(last.find(".j3-pager-next").exists()).toBe(false);
+    expect(last.find(".j3-pager-spacer").exists()).toBe(true);
+
+    // href follows the kit's link rule; an empty href falls back to id.
+    for (const href of ["guide/start.html", "guide.md", "?v=5", "/api", "../up", "#x", "https://example.com/x"]) {
+      await last.setProps({ previous: { label: "Link", href, id: "unused" } });
+      expect(last.get("a.j3-pager-prev").attributes("href")).toBe(href);
+    }
+    await last.setProps({ previous: { label: "Link", href: "", id: "x" } });
+    expect(last.get("a.j3-pager-prev").attributes("href")).toBe("#x");
+    last.unmount();
 
     const unsafe = mount(J3Pager, {
       props: {
@@ -182,6 +210,8 @@ describe("C6-02 docs-kit base (@j3w1/ui/docs)", () => {
     await wrapper.setProps({ kind: "unknown" as never });
     expect(wrapper.classes()).toContain("j3-callout--note");
     expect(wrapper.get(".j3-callout-title").text()).toContain("Note");
+    await wrapper.setProps({ kind: "toString" as never });
+    expect(wrapper.classes()).toContain("j3-callout--note");
     wrapper.unmount();
 
     const slotted = mount(J3Callout, {

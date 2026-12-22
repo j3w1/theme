@@ -3,7 +3,7 @@ import { computed, inject, provide } from "vue";
 import { J3_CONFIG_KEY, resolveConfig, selectionKey, useJ3Config, useSelectable, type J3Selectable } from "../config";
 import {
   docsOutlineDefaults,
-  resolveDocsLinkHref,
+  sectionHref,
   type J3DocsOutlineEvents,
   type J3DocsOutlineItem,
   type J3DocsOutlineProps,
@@ -50,9 +50,13 @@ const markerStyle = computed<Record<string, string> | null>(() => {
   };
 });
 
+// A script-like prefix gives no link at all. Other colons are ordinary id text ("update:open").
+const UNSAFE_PREFIX = /^[\s#]*(?:javascript|data|vbscript):/i;
+
 function itemHref(item: J3DocsOutlineItem): string | undefined {
   const prefix = typeof props.prefix === "string" ? props.prefix : "";
-  return resolveDocsLinkHref(`${prefix}${item.id}`);
+  if (UNSAFE_PREFIX.test(prefix)) return undefined;
+  return sectionHref(`${prefix}${item.id}`);
 }
 
 function itemLabel(item: J3DocsOutlineItem): string {

@@ -34,7 +34,7 @@ const KIND_META: Record<J3CalloutKind, { tone: "note" | "tip" | "warning" | "dan
   error: { tone: "danger", icon: "close", title: "Error" },
 };
 
-const meta = computed(() => KIND_META[props.kind] ?? KIND_META.note);
+const meta = computed(() => Object.hasOwn(KIND_META, props.kind) ? KIND_META[props.kind] : KIND_META.note);
 const calloutAttrs = computed<Record<string, unknown>>(() => ({
   "data-j3-cmp": "J3Callout",
   "data-kind": meta.value.tone,

@@ -6,6 +6,7 @@ const V5 = {
   green: "rgb(130, 217, 160)",
   danger: "rgb(240, 113, 120)",
   heading: "rgb(244, 238, 238)",
+  link: "rgb(247, 63, 53)",
 };
 
 const fixture = async (page) => {
@@ -19,9 +20,9 @@ const fixture = async (page) => {
 test("C6-02 docs-kit base components render v5 styles, keyboard focus rings, and zero horizontal overflow", verification({
   component: "j3docslayout,j3docsoutline,j3pager,j3apitable,j3dosanddonts,j3callout",
   category: "keyboard",
-  states: ["default", "active-section", "tip", "error", "focus-visible"],
+  states: ["default", "active-section", "tip", "error", "focus-visible", "hover"],
   variants: ["desktop-1440", "narrow-412"],
-  note: "Chromium computed colours, J3DocsOutline keyboard Tab/click navigation and focus ring, J3Pager link focus ring, J3ApiTable desktop 3-col grid vs 412 phone card stacking, J3DosAndDonts tone colours, J3Callout tip/error tones, and zero horizontal overflow at both 1440 and 412.",
+  note: "Chromium computed colours, J3DocsOutline keyboard Tab/Enter/click navigation, focus ring and hover underline, J3Pager link focus ring, J3ApiTable desktop 3-col grid vs 412 phone card stacking, J3DosAndDonts tone colours, J3Callout tip/error tones, and zero horizontal overflow at both 1440 and 412.",
 }), async ({ page }) => {
   const viewport = page.viewportSize();
   await page.setViewportSize({ width: viewport.width <= 600 ? 412 : 1440, height: viewport.height });
@@ -45,6 +46,25 @@ test("C6-02 docs-kit base components render v5 styles, keyboard focus rings, and
   await expect(firstOutlineLink).toHaveCSS("outline-style", "solid");
   await expect(firstOutlineLink).toHaveCSS("outline-color", V5.focus);
   await expect(firstOutlineLink).toHaveCSS("outline-offset", "2px");
+
+  // Approved text-link rule: hover and focus turn only the underline full red; the ink stays link red.
+  const underline = (link) => link.evaluate((el) => getComputedStyle(el).backgroundImage);
+  const secondOutlineLink = root.locator("#dk-outline a.j3-docs-outline-link").nth(1);
+  const restUnderline = await underline(secondOutlineLink);
+  const fullUnderline = await underline(firstOutlineLink);
+  expect(fullUnderline).not.toBe(restUnderline);
+  await expect(firstOutlineLink).toHaveCSS("color", V5.link);
+  if (await page.evaluate(() => matchMedia("(hover: hover)").matches)) {
+    await secondOutlineLink.hover();
+    expect(await underline(secondOutlineLink)).toBe(fullUnderline);
+    await expect(secondOutlineLink).toHaveCSS("color", V5.link);
+  }
+
+  // Enter follows the focused section link.
+  await page.keyboard.press("Tab");
+  await expect(secondOutlineLink).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(root.locator("#dk-last-nav")).toHaveText("examples");
 
   await thirdOutlineLink.click();
   await expect(root.locator("#dk-last-nav")).toHaveText("api");
