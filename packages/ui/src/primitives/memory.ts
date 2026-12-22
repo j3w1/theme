@@ -232,8 +232,10 @@ export function useSidebarMemory(id: string, routerKey?: () => string) {
 }
 
 // onApply lets a caller tell that scroll event apart from one the reader caused.
-// Content can arrive after mount, so a position the element cannot reach yet
-// is retried each frame for up to 1.5 s, until the reader scrolls or presses.
+// A pane can be too short for the saved position: its content arrives later, or
+// shrinks. The saved position then stays, also for other entries and a remount,
+// until the reader scrolls. It is shown as soon as the pane can reach it: on
+// each frame for 1.5 s, and after that when the content changes size.
 // id may be a function, resolved on every read and write; an empty id keeps
 // nothing. The returned restore also carries reread, for a changed key.
 const RETRY = 1500;
@@ -244,7 +246,25 @@ export function useScrollMemory(
   onApply?: () => void,
 ) {
   let element: HTMLElement | null = null;
-  const shown = () => (element?.isConnected ? { top: element.scrollTop, left: element.scrollLeft } : undefined);
+  // Where the browser put the element when the memory last placed it, or cut it short.
+  let applied: Position | null = null;
+  const live = (el: HTMLElement): Position => ({ top: el.scrollTop, left: el.scrollLeft });
+  /** The position to keep: the saved one on each axis that the reader has not scrolled. */
+  function resolve(el: HTMLElement) {
+    const now = live(el);
+    const keep = { ...now };
+    let scrolled = false;
+    for (const axis of ["top", "left"] as const) {
+      const [size, room] = axis === "top" ? [el.scrollHeight, el.clientHeight] : [el.scrollWidth, el.clientWidth];
+      const was = applied?.[axis];
+      // At an end that is nearer than the last position: the content shrank, nobody scrolled.
+      const cut = was !== undefined && size > 0 && size - room < Math.abs(was) - 1 && Math.abs(now[axis]) >= size - room - 1;
+      if (now[axis] === was || cut) keep[axis] = entry.state.value[axis];
+      else scrolled = true;
+    }
+    return { now, keep, scrolled };
+  }
+  const shown = () => (element?.isConnected ? resolve(element).keep : undefined);
   const entry = useEntry<Position>(typeof id === "string" ? `j3:scroll:${id}` : () => (id() ? `j3:scroll:${id()}` : ""), (data) => ({
     top: record(data) && finite(data.top) ? data.top : 0,
     left: record(data) && finite(data.left) ? data.left : 0,
@@ -255,47 +275,76 @@ export function useScrollMemory(
     element = next ?? null;
     if (!next) return;
     const el = next;
-    let applied: Position;
+    applied = null;
     let frame = 0;
+    let started = 0;
     const cancel = () => {
       cancelAnimationFrame(frame);
       frame = 0;
     };
-    const stop = watch(entry.state, ({ top, left }) => {
+    // Only while the pane is too short.
+    let waiting = false;
+    const sizes = typeof ResizeObserver === "function" ? new ResizeObserver(() => retry()) : null;
+    const children = new MutationObserver(() => {
+      for (const child of el.children) sizes?.observe(child);
+      retry();
+    });
+    const settle = () => {
       cancel();
-      const started = performance.now();
-      const apply = () => {
-        frame = 0;
-        const before = { top: el.scrollTop, left: el.scrollLeft };
-        el.scrollTop = top;
-        el.scrollLeft = left;
-        // A smaller pane can clamp either axis. Remember what the browser
-        // applied so its queued scroll event cannot overwrite the shared value.
-        applied = { top: el.scrollTop, left: el.scrollLeft };
-        if (applied.top !== before.top || applied.left !== before.left) onApply?.();
-        const reached = Math.abs(applied.top - top) < 2 && Math.abs(applied.left - left) < 2;
-        if (!reached && el.isConnected && performance.now() - started < RETRY) frame = requestAnimationFrame(() => el.isConnected && apply());
-      };
+      waiting = false;
+      sizes?.disconnect();
+      children.disconnect();
+    };
+    const wait = () => {
+      if (performance.now() - started < RETRY) frame = requestAnimationFrame(retry);
+      if (waiting) return;
+      waiting = true;
+      for (const child of el.children) sizes?.observe(child);
+      children.observe(el, { childList: true });
+    };
+    const apply = () => {
+      cancel();
+      const { top, left } = entry.state.value;
+      const before = live(el);
+      el.scrollTop = top;
+      el.scrollLeft = left;
+      // The browser can clamp either axis. Remember what it applied, so its
+      // queued scroll event does not pass for the reader's.
+      applied = live(el);
+      if (applied.top !== before.top || applied.left !== before.left) onApply?.();
+      if (Math.abs(applied.top - top) < 2 && Math.abs(applied.left - left) < 2) settle();
+      else wait();
+    };
+    const save = () => {
+      const { now, keep, scrolled } = resolve(el);
+      if (!scrolled) {
+        const cut = applied && (now.top !== applied.top || now.left !== applied.left);
+        applied = now;
+        if (cut) wait();
+        return;
+      }
+      settle();
+      entry.save(keep);
+    };
+    function retry() {
+      if (!waiting || !el.isConnected) return;
+      save();
+      if (waiting) apply();
+    }
+    const stop = watch(entry.state, () => {
+      started = performance.now();
       apply();
     }, { immediate: true, flush: "post" });
-    const save = () => {
-      const { scrollTop: top, scrollLeft: left } = el;
-      if (top === applied.top && left === applied.left) return;
-      cancel();
-      entry.save({
-        top: top === applied.top ? entry.state.value.top : top,
-        left: left === applied.left ? entry.state.value.left : left,
-      });
-    };
-    const inputs = ["wheel", "pointerdown", "keydown", "touchstart"] as const;
+    // A press or key can start a scroll, which a retry on the next frame would stop. A wheel or a finger is one.
+    const inputs = { pointerdown: cancel, keydown: cancel, touchstart: cancel, wheel: settle, touchmove: settle };
     el.addEventListener("scroll", save, { passive: true });
-    for (const type of inputs) el.addEventListener(type, cancel, { passive: true });
+    for (const [type, act] of Object.entries(inputs)) el.addEventListener(type, act, { passive: true });
     cleanup(() => {
       element = null;
       stop();
-      cancel();
+      settle();
       el.removeEventListener("scroll", save);
-      for (const type of inputs) el.removeEventListener(type, cancel);
+      for (const [type, act] of Object.entries(inputs)) el.removeEventListener(type, act);
     });
   }, { immediate: true }));
   return Object.assign(entry.restore, { reread: entry.read, restored: entry.hasStored });
