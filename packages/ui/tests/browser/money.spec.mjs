@@ -81,6 +81,17 @@ test("J3Money sizes, unit code chip, masked width preservation, hero meta, and 6
   await expect(root.locator("#m-hero .j3-money")).toHaveCSS("font-size", "32px");
   await expect(root.locator("#m-hero .j3-money")).toHaveCSS("line-height", "36px");
 
+  // #549: the scroll box keeps 1 px of room on each side of the digits, takes no extra space and does not scroll at normal width.
+  const room = await root.locator("#m-list-code").evaluate(el => {
+    const val = el.querySelector(".j3-money-val"), num = val.querySelector(".j3-money-num").getBoundingClientRect();
+    const box = val.getBoundingClientRect(), own = el.getBoundingClientRect();
+    return { left: num.left - box.left, right: box.right - num.right, offset: num.left - own.left, scroll: val.scrollWidth - val.clientWidth };
+  });
+  expect(room.left).toBeCloseTo(1, 1);
+  expect(room.right).toBeCloseTo(1, 1);
+  expect(room.offset).toBeCloseTo(0, 1);
+  expect(room.scroll).toBe(0);
+
   // Baseline alignment: normal-width J3Money with note keeps exact single-line baseline alignment (matches overflow:visible with zero shift).
   const baselineDelta = await root.locator("#m-tint").evaluate(el => {
     const val = el.querySelector(".j3-money-val");

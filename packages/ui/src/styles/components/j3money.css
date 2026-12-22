@@ -62,10 +62,14 @@
     border: 0;
   }
 
+  /* The scroll box (A125) clips at its padding edge: 1 px of room keeps a digit's edge visible, and the margin takes it back (#549). */
   .j3-money > .j3-money-val {
     position: relative;
     display: inline-grid;
     align-items: baseline;
+    box-sizing: content-box;
+    margin-inline: -1px;
+    padding-inline: 1px;
     min-width: 0;
     max-width: 100%;
     overflow-x: auto;
