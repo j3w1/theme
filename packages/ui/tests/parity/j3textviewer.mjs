@@ -39,8 +39,8 @@ export default {
       kit: "#pf-text-viewer",
       parts: {
         body: ".tv-body, .j3-text-viewer-body",
-        "line-number": ".tv-ln, .j3-text-viewer-number",
-        line: ".tv-txt, .j3-text-viewer-text",
+        "line-number": ":is(.tv-line, .j3-text-viewer-line):first-child > :is(.tv-ln, .j3-text-viewer-number)",
+        line: ":is(.tv-line, .j3-text-viewer-line):first-child > :is(.tv-txt, .j3-text-viewer-text)",
       },
       props: { title: "tallowbox-payment-instruction.txt", text },
     },

@@ -31,8 +31,12 @@ const button = (viewer, name) => viewer.getByRole("button", { name, exact: true 
 const view = viewer => viewer.locator(".j3-text-viewer-scroll > .j3-scroll-area-viewport");
 const pageOverflow = page => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
-/** The first line under the viewport's top edge, how far it sits below that edge, and whether lines fill the view. */
-const reading = viewer => view(viewer).evaluate((el) => {
+/**
+ * The first line under the viewport's top edge, how far it sits below that edge, and whether lines fill the view, in a
+ * painted frame: between a resize and its paint the lines already have the new width but not their new place.
+ */
+const reading = viewer => view(viewer).evaluate(async (el) => {
+  await new Promise(done => requestAnimationFrame(() => setTimeout(done)));
   const box = el.getBoundingClientRect();
   const drawn = [...el.querySelectorAll(".j3-text-viewer-line")].map(line => [line, line.getBoundingClientRect()]);
   const [line, rect] = drawn.find(([, item]) => item.bottom > box.top + 1);
