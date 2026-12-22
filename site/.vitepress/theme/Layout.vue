@@ -78,28 +78,37 @@ function focusTitle() {
 }
 
 // On Back and Forward the browser may jump to a #section at once. That jump is not the reader's place, so nothing
-// is saved until the page settles. VitePress skips entries without a state, and so does this.
-const pause = (event: PopStateEvent) => { if (event.state !== null) shown = ""; };
+// is saved until the page settles. VitePress never settles an entry without a state, which is what typing a #section
+// in the address bar makes, so that one settles here.
+function onPopState(event: PopStateEvent) {
+  if (event.state === null) settle(window.location.href);
+  else shown = "";
+}
 
 // VitePress calls this after every navigation, once the page is loaded and on screen. The address changes earlier,
 // so nothing may read or apply a place before then; a load that a newer one overtook is ignored.
-function settle() {
-  if (window.location.pathname !== route.path) return;
+function settle(to: string) {
+  if (new URL(to, window.location.origin).pathname !== route.path) return;
   const samePage = route.path === shownPath;
+  // The same entry means a link to where the reader already is: it goes to its target, not back to their place.
+  const entry = entryKey();
+  const sameEntry = shown !== "" && shown === entry;
   shownPath = route.path;
-  shown = entryKey();
+  shown = entry;
   browse.value = false;
-  const saved = positions.get(shown);
+  const saved = sameEntry ? undefined : positions.get(entry);
+  const { hash } = window.location;
   void nextTick(() => {
     const view = article.value?.view;
     if (view && saved !== undefined) {
-      // VitePress scrolls to a #section one frame after the change, so the saved place goes in after it.
-      requestAnimationFrame(() => requestAnimationFrame(() => { view.scrollTop = saved; }));
-    } else if (view && !route.hash) {
+      // VitePress scrolls to a #section one frame after the change, so the saved place goes in after it,
+      // unless the reader has moved on by then.
+      requestAnimationFrame(() => requestAnimationFrame(() => { if (shown === entry) view.scrollTop = saved; }));
+    } else if (view && !hash) {
       view.scrollTop = 0;
     }
     // VitePress itself moves the focus to a #section.
-    if (!samePage && !route.hash) focusTitle();
+    if (!samePage && !hash) focusTitle();
     follow();
   });
 }
@@ -131,13 +140,13 @@ onMounted(() => {
   window.addEventListener("hashchange", translateLegacyHash);
   shown = entryKey();
   router.onAfterRouteChange = settle;
-  window.addEventListener("popstate", pause);
+  window.addEventListener("popstate", onPopState);
 });
 
 onBeforeUnmount(() => {
   router.onAfterRouteChange = undefined;
   if (typeof window !== "undefined") {
-    window.removeEventListener("popstate", pause);
+    window.removeEventListener("popstate", onPopState);
     window.removeEventListener("hashchange", translateLegacyHash);
   }
 });

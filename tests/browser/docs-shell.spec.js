@@ -147,6 +147,55 @@ test(
 );
 
 test(
+  "a link to the section already in the address goes there again",
+  scope(["default"], "The same outline link used twice with a scroll between, at 1440 px."),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${origin}components/j3button/`, { waitUntil: "networkidle" });
+    const link = page.locator(".docs-outline").getByRole("link", { name: "API", exact: true });
+    await link.click();
+    await expect.poll(() => articleTop(page)).toBeGreaterThan(200);
+    const section = await articleTop(page);
+    await article(page).evaluate((el) => { el.scrollTop = 120; });
+    await page.waitForTimeout(100);
+    await link.click();
+    // Past the two frames in which a saved place would be put back.
+    await page.waitForTimeout(300);
+    expect(await articleTop(page)).toBe(section);
+  },
+);
+
+test(
+  "a #section typed in the address bar and an index.html address keep their places too",
+  scope(["default"], "location.hash stands in for typing. Then Back to a landing address ending in index.html."),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const scrollArticle = async (top) => {
+      await article(page).evaluate((el, value) => { el.scrollTop = value; }, top);
+      await page.waitForTimeout(100);
+    };
+    await page.goto(`${origin}components/j3button/`, { waitUntil: "networkidle" });
+    await scrollArticle(120);
+    await page.evaluate(() => { window.location.hash = "states"; });
+    await expect.poll(() => articleTop(page)).toBeGreaterThan(200);
+    await scrollArticle(300);
+    await page.goBack();
+    await expect.poll(() => articleTop(page)).toBe(120);
+    await page.goForward();
+    await expect.poll(() => articleTop(page)).toBe(300);
+
+    await page.goto(`${origin}components/j3button/index.html`, { waitUntil: "networkidle" });
+    await scrollArticle(120);
+    await page.locator(".docs-footer a").last().dispatchEvent("click");
+    await arrived(page, /j3buttongroup\/$/, "J3ButtonGroup");
+    await scrollArticle(200);
+    await page.goBack();
+    await expect(page.locator(".docs-page-head h1")).toHaveText("J3Button");
+    await expect.poll(() => articleTop(page)).toBe(120);
+  },
+);
+
+test(
   "the focus follows a page change and Back to top to the page title",
   scope(["focus"], "Keyboard activation of the pager and Back to top. No screen reader."),
   async ({ page }) => {
