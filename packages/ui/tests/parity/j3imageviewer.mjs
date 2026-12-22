@@ -125,9 +125,13 @@ export default {
     { id: "a35-2-error-root-height-w1440-s1-3", ...A35_2, state: "error", width: 1440, scale: 1.3, part: "root", property: "height", v138: 111.40625, kit: 135.40625 },
     { id: "a35-2-error-root-height-w1440-s2", ...A35_2, state: "error", width: 1440, scale: 2, part: "root", property: "height", v138: 138, kit: 162 },
     { id: "missing-shortcuts-gallery-root-height-w412-tfalse-s0-8", ...MISSING_SHORTCUTS, state: "gallery", width: 412, touch: false, scale: 0.8, part: "root", property: "height", v138: 602.40625, kit: 574.40625 },
+    { id: "missing-shortcuts-gallery-bar-height-w412-tfalse-s0-8", ...MISSING_SHORTCUTS, state: "gallery", width: 412, touch: false, scale: 0.8, part: "bar", property: "height", v138: 95.40625, kit: 67.40625 },
     { id: "missing-shortcuts-gallery-root-height-w412-ttrue-s0-8", ...MISSING_SHORTCUTS, state: "gallery", width: 412, touch: true, scale: 0.8, part: "root", property: "height", v138: 565.21875, kit: 537.21875 },
+    { id: "missing-shortcuts-gallery-bar-height-w412-ttrue-s0-8", ...MISSING_SHORTCUTS, state: "gallery", width: 412, touch: true, scale: 0.8, part: "bar", property: "height", v138: 95.40625, kit: 67.40625 },
     { id: "missing-shortcuts-gallery-root-height-w1280-tfalse-s1-15", ...MISSING_SHORTCUTS, state: "gallery", width: 1280, touch: false, scale: 1.15, part: "root", property: "height", v138: 514.109375, kit: 485.40625 },
+    { id: "missing-shortcuts-gallery-bar-height-w1280-tfalse-s1-15", ...MISSING_SHORTCUTS, state: "gallery", width: 1280, touch: false, scale: 1.15, part: "bar", property: "height", v138: 73.703125, kit: 45 },
     { id: "missing-shortcuts-gallery-root-height-w1440-tfalse-s1-15", ...MISSING_SHORTCUTS, state: "gallery", width: 1440, touch: false, scale: 1.15, part: "root", property: "height", v138: 514.109375, kit: 485.40625 },
+    { id: "missing-shortcuts-gallery-bar-height-w1440-tfalse-s1-15", ...MISSING_SHORTCUTS, state: "gallery", width: 1440, touch: false, scale: 1.15, part: "bar", property: "height", v138: 73.703125, kit: 45 },
     { id: "a35-2-error-pixels", ...A35_2, state: "error", pixels: {
       "w1024-dpr1-s0.8": { v138Size: "748x100", kitSize: "748x124", v138Sha256: "90925fdcc1ed0415020dbcdd80c05ce3c13cc2a5d9c027a608b54950b87a2b77", kitSha256: "6f70317b5e26e9ffdacb2896223a799f8eb480291918b38fea2bea148a85cc52" },
       "w1024-dpr1-s1": { v138Size: "748x108", kitSize: "748x132", v138Sha256: "5387bfb817841bb01f1c7d26ea59544697462b7946a1798d7839d2d103f2030d", kitSha256: "a79a9fbeac14fd9a38e633eee6783e6b7b466bc2525d62301718228f2eea8313" },

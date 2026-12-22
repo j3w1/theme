@@ -110,6 +110,13 @@ describe("Image viewer review corrections", () => {
     expect(w.find('[aria-label="Next image"]').exists()).toBe(false);
     expect(document.activeElement).toBe(w.get(".j3-image-viewer-stage").element);
     await w.setProps({ items: ITEMS });
+    w.get<HTMLElement>('[aria-label="Next image"]').element.focus();
+    const moved = w.setProps({ items: [ITEMS[1]!] });
+    void nextTick(() => outside.focus());
+    await moved;
+    await nextTick();
+    expect(document.activeElement, "focus the app moved itself").toBe(outside);
+    await w.setProps({ items: ITEMS });
     outside.focus();
     await w.setProps({ items: [ITEMS[1]!] });
     await nextTick();

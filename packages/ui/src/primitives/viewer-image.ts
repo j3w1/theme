@@ -22,7 +22,12 @@ export function useStageFocus(stage: Readonly<Ref<HTMLElement | null>>, viewer: 
   watch(picture, () => {
     const held = (stage.value?.getRootNode() as Document | ShadowRoot | undefined)?.activeElement;
     if (!held || !viewer.value?.contains(held)) return;
-    void nextTick(() => { if (!held.isConnected || held.matches(":disabled")) stage.value?.focus({ preventScroll: true }); });
+    void nextTick(() => {
+      const now = (stage.value?.getRootNode() as Document | ShadowRoot | undefined)?.activeElement;
+      // An app that moved focus itself keeps it.
+      if (now && now !== document.body && now !== held) return;
+      if (!held.isConnected || held.matches(":disabled")) stage.value?.focus({ preventScroll: true });
+    });
   });
 }
 
