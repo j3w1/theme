@@ -1,0 +1,134 @@
+# @j3w1/ui 5.0.0-alpha.0 — J3DocumentGallery
+
+Theme 5.0.0-alpha.0 · Documents and media > Files
+
+[Documentation](https://j3w1.github.io/theme/components/j3documentgallery/)
+
+Browse, filter and multi-select hundreds of documents in grid or list view using virtual scrolling and lazy thumbnails.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3DocumentGallery, type J3DocumentCardView, type J3DocumentGalleryItem } from "@j3w1/ui";
+
+const selected = ref<string[]>(["doc-w12"]);
+const view = ref<J3DocumentCardView>("grid");
+const items: readonly J3DocumentGalleryItem[] = [
+  {
+    id: "doc-w12",
+    type: "PDF",
+    title: "W12 · SWIFT transfer acknowledgment",
+    parties: "Alderstone Sample Bank · Bramblequay Freight Ltd",
+    date: "Dec 14",
+    account: "•••• 4812",
+    amount: 18400,
+    currency: "USD",
+    status: "ok",
+    statusLabel: "Matched · R12",
+    redacted: true,
+  },
+  {
+    id: "doc-w15",
+    type: "PDF",
+    title: "W15 · Customs prepayment debit advice",
+    parties: "Alderstone Sample Bank · Larkspur Port Clearing",
+    date: "Dec 14",
+    account: "•••• 4812",
+    amount: 9200,
+    currency: "USD",
+    status: "waiting",
+    statusLabel: "Awaiting receipt",
+    redacted: true,
+  },
+];
+</script>
+
+<template>
+  <J3DocumentGallery
+    v-model:selected="selected"
+    v-model:view="view"
+    :items="items"
+    :height="320"
+  />
+</template>
+```
+
+## Usage
+
+Arrow keys move across cards, Space toggles selection and Enter opens the focused document. Virtual windowing keeps 500+ cards responsive inside J3ScrollArea.
+
+### On phones
+
+The virtual grid uses fewer columns. Selection actions wrap as whole controls.
+
+## States
+
+- Grid view · multi-select
+- List view
+- Loading
+- Error
+
+## Keyboard
+
+Tab moves across the filter J3SearchField, Type and Status J3Select triggers, grid/list J3Segmented control, any active bulk selection actions (Compare selected and Clear), the J3ScrollArea viewport when rows overflow, and the rendered document cards. Inside the gallery grid, ArrowLeft, ArrowRight, ArrowUp and ArrowDown move focus across cards while scrolling the viewport; Enter opens the focused document and Space toggles selection.
+
+## Accessibility
+
+Wraps a toolbar (J3SearchField with live match count, Type and Status J3Select filters, and grid/list J3Segmented switcher), an optional polite bulk-action bar (role status showing the selected count, Compare selected disabled until two or more records are chosen, and Clear), a virtualized J3ScrollArea window (border color.v5.data-rule on color.v5.raised with always-visible scrollbar gutter and ResizeObserver column/row calculation supporting 500+ documents), a J3EmptyState when no documents match, and a footer summary inside J3Card. Loading renders a two-line J3Skeleton and error renders J3ErrorState with a Retry button emitting retry. Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+- The filter search input: no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer.
+- The Type filter trigger: 1 px solid v5 focus red, 2 px outside its edge.
+- The Status filter trigger: 1 px solid v5 focus red, 2 px outside its edge.
+- The layout segmented control's one tab stop: 1 px solid v5 focus red, 1 px inside its edge.
+- The Compare selected button (when two or more documents are selected): J3Button's ring.
+- The Clear selection button (when one or more documents are selected): J3Button's ring.
+- The gallery scroll viewport (when rows overflow): J3ScrollArea's ring.
+- A rendered document card: 1 px solid v5 focus red, 1 px outside its edge.
+- A rendered document card's selection checkbox: 1 px solid v5 focus red, 1 px outside its edge.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `items` | `readonly J3DocumentGalleryItem[]` | No | — |
+| `selected` | `readonly string[]` | No | — |
+| `view` | `"grid" \| "list"` | No | `"grid"` |
+| `height` | `number` | No | `420` |
+| `label` | `string` | No | `"Document gallery"` |
+| `loading` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:selected` | `ids: string[]` |
+| `update:view` | `view: J3DocumentCardView` |
+| `open` | `item: J3DocumentGalleryItem` |
+| `bulk` | `payload: J3DocumentGalleryBulkPayload` |
+| `retry` | — |
+
+## Tokens
+
+- `--color-v5-data-rule`
+- `--color-v5-heading`
+- `--color-v5-line`
+- `--color-v5-raised`
+- `--color-v5-subtle`
+- `--v5-size-gutter`
+- `--v5-size-hair`
+- `--v5-size-space-10`
+- `--v5-size-space-6`
+- `--v5-size-space-8`
+- `--v5-type-font-caption`
+
+## Related
+
+- [J3FileBrowser](https://j3w1.github.io/theme/components/j3filebrowser/)
+- [J3DocumentCard](https://j3w1.github.io/theme/components/j3documentcard/)
+- [J3Thumbnail](https://j3w1.github.io/theme/components/j3thumbnail/)

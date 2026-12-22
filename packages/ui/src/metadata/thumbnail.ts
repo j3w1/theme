@@ -27,9 +27,9 @@ export interface J3ThumbnailEvents {
 }
 
 /** Geometry and words from the frozen v1.38 J3Thumbnail and its stylesheet; none of these is a colour. */
-export const THUMBNAIL = Object.freeze({
-  /** Width of the image box, in pixels. */
-  width: 72,
+export const THUMBNAIL = /* @__PURE__ */ Object.freeze({
+  /** Width of the image box, in pixels: v1.38's final cascade on .j3-thumb (A15, census v5 row 91); max-width 100 %. */
+  width: 160,
   /** Aspect ratio of every box, as CSS writes it. */
   ratio: "4 / 3",
   /** Width of the fallback box (empty, failed or loading), in pixels. */
