@@ -45,20 +45,20 @@ const ALLOWED_IMAGE_NAMES = new Set(["site.png", "diff.png"]);
 
 // A61.2 every-version core mockup suite adapted to /theme/.../ site routes.
 export const CORE_SUITE_CHECKS = Object.freeze([
-  { id: "white-mass", source: "white-mass-check.mjs", scope: "all-routes", description: "No more than 3 consecutive light rendered text rows; <= 35% light chars per 240x240 px window across full page height (h1-h6 and example captions exempt from window share)." },
-  { id: "body-colour", source: "body-colour-check.mjs", scope: "all-routes", description: "Visible body and control text (including input/textarea values) stays on approved token hexes from tokens/*.tokens.json." },
-  { id: "overflow", source: "overflow-check.mjs", scope: "all-routes", description: "No document horizontal overflow > 1 px and no text run overflowing its framed/clipped ancestor content box by > 1 px." },
+  { id: "white-mass", source: "white-mass-check.mjs", scope: "all-routes", description: "No more than 3 consecutive light rendered text rows; <= 35% light chars per 240x240 px window across full page height (h1-h6 and figure captions exempt from window share)." },
+  { id: "body-colour", source: "body-colour-check.mjs", scope: "all-routes", description: "Visible text over 40 characters uses a body ink (links their own); shorter text, headings, states, syntax and field values use an approved token hex, never pure white or black." },
+  { id: "overflow", source: "overflow-check.mjs", scope: "all-routes", description: "No document horizontal overflow > 1 px and no text run past the content box of any framed or clipped ancestor by > 1 px." },
   { id: "overlay-collision", source: "overlay-collision-check.mjs", scope: "all-routes", description: "No control inside a fixed, sticky, or absolute floating ancestor overlaps visible main text by >= 2x2 px." },
-  { id: "scroll-all", source: "scroll-all-check.mjs", scope: "all-routes", description: "In-page overflow auto/scroll containers with scrollable overflow advance scrollTop when scrolled." },
-  { id: "gutter-hit", source: "gutter-hit-check.mjs", scope: "all-routes", description: "Vertical .j3-scroll gutter columns are unobstructed by unrelated elements and interactive controls do not intrude into the gutter." },
-  { id: "states", source: "states-check.mjs", scope: "component-routes", description: "Every component page renders visible live [data-j3-cmp] specimens with zero pageerror." },
-  { id: "prose", source: "prose-check.mjs", scope: "all-routes", description: ".j3-prose reading paragraphs stay on approved reading scale (12-18 px) and non-pure-white ink while live components keep their own scale." },
-  { id: "chip", source: "chip-check.mjs", scope: "all-routes", description: "Visible .j3-chip elements keep approved token ink and current breadcrumbs stay on approved light ink." },
-  { id: "colour-share", source: "colour-share.mjs", scope: "all-routes", description: "No saturated blue (hue 190-250 deg, s >= 0.35) in SVG or HTML chart/graph/sparkline/gauge/meter/treemap/funnel/heatmap series marks (exempting #8ac4ff status/working)." },
-  { id: "graph", source: "graph-check.mjs", scope: "graph-routes", description: "Graph routes have 0 edge segments crossing interior of node boxes (1 px inset, R07) in screen CTM coordinates." },
-  { id: "motion", source: "motion-check.mjs", scope: "motion-routes", description: "Listed interactive component roots and descendants (.j3-switch, .j3-checkbox, .j3-radio, .j3-select, .j3-menu, .j3-disclosure, .j3-tooltip) disable long (> 50 ms) transitions/animations under prefers-reduced-motion: reduce." },
-  { id: "copy", source: "copy-check.mjs", scope: "all-routes", description: "At most one .j3-copy-button-live / .j3-copy-live live region per mounted Vue app and at most one speaking; copy buttons are enabled/focusable." },
-  { id: "stamp", source: "stamp-check.mjs", scope: "all-routes", description: "Built site carries no stale v1.38-bad stamp and matches theme.json version wherever [data-theme-version] is rendered." },
+  { id: "scroll-all", source: "scroll-all-check.mjs", scope: "all-routes", description: "Up to 12 in-page scrollers per route scroll under a real wheel on each scrollable axis and hand the wheel on at their end (first width only)." },
+  { id: "gutter-hit", source: "gutter-hit-check.mjs", scope: "all-routes", description: "Up to 12 vertical .j3-scroll-area-gutter columns per route (J3ScrollArea and v-j3-scroll) show on hover, are uncovered, and hold no control (first width only)." },
+  { id: "states", source: "states-check.mjs", scope: "component-routes", description: "Every component page shows a visible specimen of its own component in an example frame, with zero pageerror. The state list needs D2's page template." },
+  { id: "prose", source: "prose-check.mjs", scope: "all-routes", description: "J3Prose paragraphs keep the 12-18 px reading scale and a body ink while nested components keep their own." },
+  { id: "chip", source: "chip-check.mjs", scope: "all-routes", description: "Visible .j3-chip text keeps an approved token ink and the current breadcrumb uses the heading ink." },
+  { id: "colour-share", source: "colour-share.mjs", scope: "all-routes", description: "No saturated blue (hue 190-250 deg, s >= 0.35) in chart, sparkline, treemap, stacked bar, gauge or graph paint (exempting #8ac4ff and status parts)." },
+  { id: "graph", source: "graph-check.mjs", scope: "graph-routes", description: "J3Graph renders nodes and no edge, sampled every 2 units along its length, runs through a node box (1 px inset, R07)." },
+  { id: "motion", source: "motion-check.mjs", scope: "motion-routes", description: "Listed components, and the select, menu, tooltip and dialog popups they open, run no transition or animation > 50 ms under prefers-reduced-motion: reduce (first width only)." },
+  { id: "copy", source: "copy-check.mjs", scope: "all-routes", description: "Enabled copy buttons are focusable, one press is announced by exactly one live region, and there is at most one copy region per mounted Vue app (first width only)." },
+  { id: "stamp", source: "stamp-check.mjs", scope: "all-routes", description: "No stale v1.38-bad stamp, and any rendered [data-theme-version] matches theme.json." },
   { id: "regression-list", source: "regression-list-check.mjs", scope: "all-routes", description: "Zero pageerror, zero console.error, and zero retired 4.0-only CSS custom properties in active stylesheets." },
 ]);
 
@@ -90,6 +90,13 @@ export const DROPPED_MOCKUP_ONLY = Object.freeze([
     reason: "Hardcoded shots-v1.38/ writes are replaced by out-of-repo $RUNNER_TEMP staging and GitHub Actions artifact upload.",
   },
 ]);
+
+/** v5 inks by role: text, secondary and subtle body copy, headings and the current crumb, links. */
+export const ROLE_INKS = Object.freeze({
+  bodyInks: Object.freeze(["#e99499", "#d4868b", "#bd787d"]),
+  headingInk: "#f4eeee",
+  linkInk: "#f73f35",
+});
 
 /** Load approved token hex colours from tokens/primitives.tokens.json and tokens/semantic.tokens.json. */
 export function loadApprovedTokenHexes(repoDir = REPO_ROOT) {
@@ -576,6 +583,12 @@ export function summarizeRcQuality({
     if (routeCoreFaults === 0 && pcPassed) pagesPassed += 1;
   }
 
+  // Routes where a check found nothing, or only part of its targets, to test. Reported, never counted as a pass.
+  const notExercised = {};
+  for (const r of routeResults) {
+    for (const check of new Set((r.notExercised ?? []).map((item) => item.check))) notExercised[check] = (notExercised[check] ?? 0) + 1;
+  }
+
   const missingRoutes = expectedIds.filter((id) => !seenIds.has(id));
   const plannedCount = expectedIds.length;
   const pass =
@@ -604,6 +617,7 @@ export function summarizeRcQuality({
     unexpectedRoutes,
     coreChecksTotal: CORE_SUITE_CHECKS.length,
     coreFaults,
+    notExercised,
     pageCompareFailures,
     allowedDifferences,
     staleAllowances,

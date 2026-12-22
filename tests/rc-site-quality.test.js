@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
@@ -10,6 +10,8 @@ import { parse as parseYaml } from "yaml";
 import { buildPageMap } from "../site/lib/page-map.mjs";
 import { judgePageCaptures } from "../site/lib/page-check.mjs";
 import { diffImages } from "../scripts/tooling/page-check.mjs";
+import { profileName } from "../scripts/tooling/parity-lib.mjs";
+import { MOTION_POPUPS, MOTION_ROOTS, runRcSiteQuality } from "../scripts/ci/rc-site-quality.mjs";
 import {
   ALLOWED_WIDTHS,
   assertSafeDirs,
@@ -24,6 +26,7 @@ import {
   partitionRouteGroups,
   REFERENCE_FILENAME,
   REPO_ROOT,
+  ROLE_INKS,
   selectPlannedGroups,
   stageRcQualityArtifacts,
   summarizeRcQuality,
@@ -345,5 +348,87 @@ test("rc-site-quality CLI --list-groups --json and --dry-run --json both succeed
     assert.equal(parsed.pageCount, expectedCount);
     assert.equal(parsed.coreChecks.length, 15);
     assert.ok(parsed.droppedMockupOnly.length >= 5);
+  }
+});
+
+test("every kit class the probes select is rendered by packages/ui/src", () => {
+  const read = (dir) =>
+    readdirSync(dir, { withFileTypes: true, recursive: true })
+      .filter((e) => e.isFile() && /\.(vue|ts)$/.test(e.name))
+      .map((e) => readFileSync(path.join(e.parentPath, e.name), "utf8"))
+      .join("\n");
+  const kit = read(path.join(REPO_ROOT, "packages/ui/src"));
+  const runner = readFileSync(path.join(REPO_ROOT, "scripts/ci/rc-site-quality.mjs"), "utf8");
+  const probes = runner.slice(runner.indexOf("export async function runCoreSuiteProbes"), runner.indexOf("export async function runRcSiteQuality"));
+  const classes = new Set([...`${probes} ${MOTION_ROOTS} ${JSON.stringify(MOTION_POPUPS)}`.matchAll(/\.(j3-[a-z][a-z0-9-]*)/g)].map((m) => m[1]));
+  assert.ok(classes.size > 20, "the scan found the probe selectors");
+  const missing = [...classes].filter((c) => !new RegExp(`["'\\s.\`]${c}(?![a-z0-9-])`).test(kit));
+  assert.deepEqual(missing, []);
+});
+
+test("role inks are the approved v5 text tokens", () => {
+  const css = readFileSync(path.join(REPO_ROOT, "exports/tokens.css"), "utf8");
+  const ink = (name) => css.match(new RegExp(`--color-v5-${name}:\\s*(#[0-9a-f]{6})`))?.[1];
+  assert.deepEqual(ROLE_INKS.bodyInks, [ink("text"), ink("muted"), ink("subtle")]);
+  assert.equal(ROLE_INKS.headingInk, ink("heading"));
+  assert.equal(ROLE_INKS.linkInk, ink("link"));
+});
+
+test("a declared allowance passes the real judge and is counted; without it the same capture fails", async () => {
+  const homeRoute = (await buildPageMap()).routes.find((r) => r.id === "home");
+  const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
+  const rects = { root: { x: 0, y: 0, width: 1440, height: 900 } };
+  const cap = () =>
+    buildMappedPageCapture({
+      profile: { width: 1440, dpr: 1, scale: 1, touch: false },
+      v138Values: { root: { color: "rgb(244, 238, 238)" } },
+      siteValues: { root: { color: "rgb(200, 26, 26)" } },
+      v138Rects: rects,
+      siteRects: rects,
+      diff: diffImages(PNG_BLACK, PNG_RED, { PNG }),
+      v138Sha256: sha(PNG_BLACK),
+      kitSha256: sha(PNG_RED),
+    });
+  const failed = judgePageCaptures({ routeEntry: homeRoute, captures: [cap()], statesRun: ["page"] });
+  assert.equal(failed.pass, false);
+  const { v138Size, kitSize, v138Sha256, kitSha256, changed } = cap().pixels;
+  const entry = { scope: "home", ruling: "A61.1", removalTrigger: "permanent", width: 1440 };
+  const allow = [
+    { ...entry, id: "home-ink", part: "root", property: "color", v138: "rgb(244, 238, 238)", kit: "rgb(200, 26, 26)" },
+    { ...entry, id: "home-pixels", pixels: { [profileName(cap().profile)]: { v138Size, kitSize, v138Sha256, kitSha256, changed } } },
+  ];
+  const verdict = judgePageCaptures({ routeEntry: homeRoute, captures: [cap()], allow, statesRun: ["page"] });
+  assert.equal(verdict.pass, true, JSON.stringify(verdict.problems));
+  const summary = summarizeRcQuality({
+    groups: [{ id: "docs", routes: [homeRoute] }],
+    plannedRoutes: [homeRoute],
+    routeResults: [{ id: "home", coreFaults: [], notExercised: [{ check: "graph" }, { check: "graph" }], pageCompare: verdict }],
+    elapsedMs: 1000,
+    maxMinutes: 30,
+  });
+  assert.equal(summary.pass, true);
+  assert.ok(summary.allowedDifferences > 0);
+  assert.deepEqual(summary.notExercised, { graph: 1 }, "counted once per route");
+});
+
+test("a run that cannot start, or runs out of time, still writes a failing report", async () => {
+  const root = mkdtempSync(path.join(os.tmpdir(), "j3w1-rcq-start-"));
+  try {
+    mkdirSync(path.join(root, "ref"));
+    const v138Path = path.join(root, "ref", REFERENCE_FILENAME);
+    writeFileSync(v138Path, "not the reference");
+    const options = (out) => ({ ...parseRcQualityArgs(["--routes", "home"]), distDir: root, v138Path, outDir: path.join(root, out) });
+    const { exitCode, payload } = await runRcSiteQuality(options("out"));
+    assert.equal(exitCode, 1);
+    assert.match(payload.summary.startupError, /SHA-256 mismatch/);
+    assert.deepEqual(payload.summary.missingRoutes, ["home"]);
+    assert.equal(readdirSync(path.join(root, "out")).length, 4);
+    await assert.rejects(runRcSiteQuality(options("out")), /must be empty/);
+
+    const late = await runRcSiteQuality({ ...options("late"), maxMinutes: -1 });
+    assert.equal(late.payload.summary.timedOut, true);
+    assert.equal(late.exitCode, 1);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
   }
 });

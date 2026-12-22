@@ -41,7 +41,7 @@ const PROPERTIES = [
 
 const REACHED = { hover: "hover", pressed: "active", focus: "focus-visible" };
 
-const KIT_MOTION_CSS_INLINE =
+export const KIT_MOTION_CSS_INLINE =
   "@media (prefers-reduced-motion: reduce) { #parity *, #parity *::before, #parity *::after, main *, main *::before, main *::after { " +
   "transition-duration: 0.01ms !important; transition-delay: 0s !important; } }";
 
@@ -442,7 +442,7 @@ function serveFont(fonts, route, relative, served, blocked) {
   return route.fulfill({ contentType: file.type, body: file.bytes });
 }
 
-function watchRequests(ctx, blocked) {
+export function watchRequests(ctx, blocked) {
   const failed = [];
   ctx.on("requestfailed", (req) => failed.push(`${req.url()} (${req.failure()?.errorText ?? "failed"})`));
   ctx.on("response", (res) => {
@@ -533,7 +533,7 @@ async function settle(page, remaining, withDeadline) {
   );
 }
 
-async function prepare(page, scale, remaining, withDeadline) {
+export async function prepare(page, scale, remaining, withDeadline) {
   const faces = await withDeadline(
     page.evaluate(async (textScale) => {
       const loaded = await document.fonts.load('400 16px "Hack Nerd Font"');

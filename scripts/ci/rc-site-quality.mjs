@@ -17,7 +17,8 @@ import { pathToFileURL } from "node:url";
 import { PNG } from "pngjs";
 import { buildPageMap } from "../../site/lib/page-map.mjs";
 import { judgePageCaptures, stitchVerticalPngs, withDeadline } from "../../site/lib/page-check.mjs";
-import { captureFullScrollablePng, diffImages, measurePageLandmarks } from "../tooling/page-check.mjs";
+import { captureFullScrollablePng, diffImages, KIT_MOTION_CSS_INLINE, measurePageLandmarks, prepare, watchRequests } from "../tooling/page-check.mjs";
+import { assertVisualBrowser, assertVisualEnvironment, visualClock, visualOptions } from "./visual.mjs";
 import {
   assertNoSymlinks,
   assertSafeDirs,
@@ -32,6 +33,7 @@ import {
   readRegularNoFollow,
   REFERENCE_SHA256,
   REPO_ROOT,
+  ROLE_INKS,
   selectPlannedGroups,
   stageRcQualityArtifacts,
   summarizeRcQuality,
@@ -50,6 +52,9 @@ const MIME_TYPES = {
   ".woff": "font/woff",
   ".txt": "text/plain; charset=utf-8",
 };
+
+// Page messages may quote markup, which staging refuses in a report.
+const plainText = (text) => String(text).replaceAll("<", "‹");
 
 const V138_ROUTE_PATH = "/__parity/v138/index.html";
 const CLEANUP_TIMEOUT_MS = 5_000;
@@ -165,14 +170,17 @@ async function restrictContextOrigin(ctx, allowedOrigin, remaining) {
 }
 
 // Run all applicable A61.2 core-suite assertions on the ALREADY-LOADED site page.
-async function runCoreSuiteProbes(page, route, applicableChecks, { themeVersion, paletteHexes, remaining }) {
+export async function runCoreSuiteProbes(page, route, applicableChecks, { themeVersion, paletteHexes, remaining }) {
   const checkList = applicableChecks.map((c) => c.id);
   return withDeadline(
-    page.evaluate(({ routeId, checks, expectedVersion, approvedHexes }) => {
+    page.evaluate(({ routeId, checks, expectedVersion, approvedHexes, bodyInks, headingInk, linkInk }) => {
       const faults = [];
       const metrics = {};
+      // A check counts as run only once it has found something to check on this page.
+      const exercised = new Set();
       const has = (id) => checks.includes(id);
       const paletteSet = new Set(approvedHexes);
+      const bodySet = new Set(bodyInks);
 
       const parseRgb = (cssColor) => {
         const s = String(cssColor || "").trim();
@@ -228,7 +236,7 @@ async function runCoreSuiteProbes(page, route, applicableChecks, { themeVersion,
           range.selectNodeContents(node);
           const rects = [...range.getClientRects()].filter((r) => r.width > 0.5 && r.height > 0.5);
           if (!rects.length) continue;
-          const isExemptHeading = Boolean(el.closest("h1, h2, h3, h4, h5, h6, figcaption, .j3-example-caption"));
+          const isExemptHeading = Boolean(el.closest("h1, h2, h3, h4, h5, h6, figcaption"));
           const charsPerRect = Math.max(1, Math.round(text.length / rects.length));
           for (const r of rects) {
             textRuns.push({
@@ -244,6 +252,7 @@ async function runCoreSuiteProbes(page, route, applicableChecks, { themeVersion,
 
       // 1. white-mass: <= 3 consecutive light visual rows AND <= 35% light chars in any 240x240 px window across full page height.
       if (has("white-mass") && textRuns.length) {
+        exercised.add("white-mass");
         const sorted = [...textRuns].sort((a, b) => a.rect.top - b.rect.top || a.rect.left - b.rect.left);
         const lines = [];
         for (const run of sorted) {
@@ -323,58 +332,68 @@ async function runCoreSuiteProbes(page, route, applicableChecks, { themeVersion,
         }
       }
 
-      // 2. body-colour: every visible text element & value-bearing input/textarea uses an approved token colour.
+      // 2. body-colour: text over 40 characters uses a body ink; every other text uses an approved, non-white token colour.
       if (has("body-colour")) {
         const offPalette = [];
-        for (const el of mainEl.querySelectorAll("p, li, td, th, label, button, a, span, code, h1, h2, h3, h4, input, textarea")) {
-          if (!visible(el)) continue;
-          const isField = el.tagName === "INPUT" || el.tagName === "TEXTAREA";
+        const SYNTAX = "pre, code, .j3-code-editor, .j3-terminal, .j3-diff-view, .j3-log-viewer, .j3-json-viewer";
+        const BLOCK = "p, li, dd, dt, blockquote, td, th, article, section, aside, ul, ol";
+        for (const el of mainEl.querySelectorAll("*")) {
+          if (el.closest("svg, script, style, option") || !visible(el)) continue;
+          const isField = el.matches("input:not([type=hidden]), textarea, select");
           const ownText = isField
             ? String(el.value || "").trim()
             : [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join("").trim();
           if (!ownText) continue;
+          exercised.add("body-colour");
           const rgb = parseRgb(getComputedStyle(el).color);
           if (!rgb) continue;
-          if (rgb.unparsed) {
-            offPalette.push({ tag: el.tagName.toLowerCase(), raw: rgb.unparsed, text: ownText.slice(0, 30) });
-            continue;
-          }
-          const hex = toHex(rgb);
-          if (!paletteSet.has(hex)) {
-            offPalette.push({ tag: el.tagName.toLowerCase(), hex, text: ownText.slice(0, 30) });
-          }
+          const hex = rgb.unparsed ?? toHex(rgb);
+          const heading = Boolean(el.closest("h1, h2, h3, h4, h5, h6"));
+          // As in the mockup check, a state colour must sit on the text element itself; a wrapper never exempts prose.
+          const state = !el.matches(BLOCK) && el.matches("[role=alert], [role=status], [data-state], .j3-status, .j3-status *");
+          const long = ownText.length > 40 && !isField && !heading && !state && !el.closest(SYNTAX);
+          const link = el.closest("a[href]") && hex === linkInk;
+          const ok = long ? bodySet.has(hex) || link : paletteSet.has(hex) && hex !== "#ffffff" && hex !== "#000000";
+          if (!ok) offPalette.push({ tag: el.tagName.toLowerCase(), hex, text: ownText.slice(0, 30) });
         }
         metrics.offPaletteTextCount = offPalette.length;
         if (offPalette.length) {
-          faults.push({ check: "body-colour", route: routeId, detail: `Off-palette text colour: ${JSON.stringify(offPalette.slice(0, 3))}` });
+          faults.push({ check: "body-colour", route: routeId, detail: `Text colour not permitted for its role: ${JSON.stringify(offPalette.slice(0, 3))}` });
         }
       }
 
       // 3. overflow: viewport horizontal overflow AND framed/clipped element text overflow > 1 px.
       if (has("overflow")) {
+        exercised.add("overflow");
         const docOverflow = document.documentElement.scrollWidth - window.innerWidth;
         metrics.horizontalOverflowPx = docOverflow;
         if (docOverflow > 1) {
           faults.push({ check: "overflow", route: routeId, detail: `Document horizontal overflow ${docOverflow}px` });
         }
         const clippedOverflow = [];
+        const px = (v) => parseFloat(v) || 0;
         for (const run of textRuns) {
-          let box = run.el;
-          while (box && box !== document.body) {
+          if (run.el.closest("svg")) continue;
+          let absolute = false;
+          for (let box = run.el; box && box !== document.body; box = box.parentElement) {
             const s = getComputedStyle(box);
-            const hasFrame = s.overflowX === "hidden" || s.overflowX === "clip" || parseFloat(s.borderRightWidth) > 0;
-            if (hasFrame) {
-              const scrolls = box.scrollWidth > box.clientWidth + 1 && (s.overflowX === "auto" || s.overflowX === "scroll");
-              const ellipses = s.textOverflow === "ellipsis";
-              if (!scrolls && !ellipses) {
-                const br = box.getBoundingClientRect();
-                if (run.rect.right > br.right + 1.5 || run.rect.left < br.left - 1.5) {
-                  clippedOverflow.push({ tag: box.tagName.toLowerCase(), overflowPx: Number((run.rect.right - br.right).toFixed(1)) });
-                }
+            if (/auto|scroll/.test(s.overflowX) && box.scrollWidth > box.clientWidth + 1) break;
+            if (s.overflowX !== "visible" && s.textOverflow === "ellipsis") break;
+            const left = px(s.borderLeftWidth); const right = px(s.borderRightWidth);
+            const inlineWrap = s.display === "inline" && box.getClientRects().length > 1;
+            if ((left > 0 || right > 0 || s.overflowX !== "visible") && !inlineWrap) {
+              const br = box.getBoundingClientRect();
+              const k = box.offsetWidth ? br.width / box.offsetWidth : 1;
+              // Absolutely placed text is not laid out in the content box, so only the border bounds it.
+              const minX = br.left + (left + (absolute ? 0 : px(s.paddingLeft))) * k;
+              const maxX = br.right - (right + (absolute ? 0 : px(s.paddingRight))) * k;
+              const over = Math.max(run.rect.right - maxX, minX - run.rect.left);
+              if (over > 1) {
+                clippedOverflow.push({ tag: box.tagName.toLowerCase(), overflowPx: Number(over.toFixed(1)) });
+                break;
               }
-              break;
             }
-            box = box.parentElement;
+            if (/absolute|fixed/.test(s.position)) absolute = true;
           }
         }
         metrics.boxOverflowCount = clippedOverflow.length;
@@ -400,6 +419,7 @@ async function runCoreSuiteProbes(page, route, applicableChecks, { themeVersion,
           if (el.closest("[popover]:popover-open, dialog[open], [role='dialog'], [role='menu'], [role='listbox']")) return false;
           return hasFloatingAncestor(el);
         });
+        if (floaters.length) exercised.add("overlay-collision");
         for (const f of floaters) {
           const fr = f.getBoundingClientRect();
           for (const run of textRuns) {
@@ -417,75 +437,36 @@ async function runCoreSuiteProbes(page, route, applicableChecks, { themeVersion,
         }
       }
 
-      // 5. scroll-all: visible in-page overflow auto/scroll containers with overflow must advance scrollTop.
-      if (has("scroll-all")) {
-        const stuck = [];
-        for (const el of mainEl.querySelectorAll("*")) {
-          if (!visible(el)) continue;
-          const s = getComputedStyle(el);
-          if ((s.overflowY === "auto" || s.overflowY === "scroll") && el.scrollHeight > el.clientHeight + 4) {
-            const before = el.scrollTop;
-            el.scrollTop = Math.min(20, el.scrollHeight - el.clientHeight);
-            const after = el.scrollTop;
-            el.scrollTop = before;
-            if (after === before) stuck.push(el.className || el.tagName.toLowerCase());
-          }
-        }
-        metrics.stuckScrollers = stuck.length;
-        if (stuck.length) {
-          faults.push({ check: "scroll-all", route: routeId, detail: `Scrollable container refused scrollTop advance: ${stuck.slice(0, 3).join(", ")}` });
-        }
-      }
+      // 5 scroll-all, 6 gutter-hit, 12 motion popups and 13 copy need real input: see runInteractionProbes().
 
-      // 6. gutter-hit: vertical .j3-scroll gutter column must not be covered or intruded on by interactive controls.
-      if (has("gutter-hit")) {
-        const gutterFaults = [];
-        for (const area of document.querySelectorAll(".j3-scroll")) {
-          if (!visible(area) || area.scrollHeight <= area.clientHeight + 2) continue;
-          const overlay = area.nextElementSibling?.classList.contains("j3-scroll-overlay") ? area.nextElementSibling : null;
-          if (!overlay || !visible(overlay)) continue;
-          const gr = overlay.getBoundingClientRect();
-          const midX = gr.left + gr.width / 2;
-          const midY = gr.top + gr.height / 2;
-          if (midX >= 0 && midX < window.innerWidth && midY >= 0 && midY < window.innerHeight) {
-            const hit = document.elementFromPoint(midX, midY);
-            if (hit && !overlay.contains(hit) && !area.contains(hit)) {
-              gutterFaults.push({ kind: "cover", hit: hit.tagName.toLowerCase() });
-            }
-          }
-          for (const ctrl of area.querySelectorAll("a[href], button, input, select, textarea")) {
-            if (!visible(ctrl)) continue;
-            const cr = ctrl.getBoundingClientRect();
-            if (cr.right > gr.left + 1 && cr.bottom > gr.top && cr.top < gr.bottom) {
-              gutterFaults.push({ kind: "reserve", ctrl: ctrl.tagName.toLowerCase() });
-            }
-          }
-        }
-        metrics.gutterFaults = gutterFaults.length;
-        if (gutterFaults.length) {
-          faults.push({ check: "gutter-hit", route: routeId, detail: `Scroll gutter fault: ${JSON.stringify(gutterFaults.slice(0, 3))}` });
-        }
-      }
-
-      // 7. states: component pages must render visible [data-j3-cmp] specimens.
+      // 7. states: the page renders a visible specimen of its OWN component inside an example frame.
       if (has("states")) {
-        const liveSpecs = [...mainEl.querySelectorAll("[data-j3-cmp]")].filter(visible).length;
-        metrics.liveSpecimens = liveSpecs;
-        if (liveSpecs === 0) {
-          faults.push({ check: "states", route: routeId, detail: "Component page rendered zero visible [data-j3-cmp] specimens" });
+        exercised.add("states");
+        const isOwn = (el) =>
+          el.dataset.j3Cmp?.toLowerCase() === routeId || [...el.classList].some((c) => c.replaceAll("-", "") === routeId);
+        const scope = routeId === "j3exampleframe" ? "" : ".j3-example-frame ";
+        const own = [...mainEl.querySelectorAll(`${scope}[data-j3-cmp], ${scope}[class*='j3-']`)]
+          // The frame's own toolbar and source panel hold a J3Button, J3Icon and J3Code on every page.
+          .filter((el) => visible(el) && isOwn(el) && (routeId === "j3exampleframe" || !el.closest(".j3-example-frame-bar, .j3-example-frame-code")));
+        metrics.liveSpecimens = own.length;
+        if (own.length === 0) {
+          faults.push({ check: "states", route: routeId, detail: `No visible ${routeId} specimen inside an example frame` });
         }
       }
 
-      // 8. prose: .j3-prose reading paragraphs stay on approved reading scale (12-18 px) and non-pure-white ink.
+      // 8. prose: J3Prose paragraphs keep the 12-18 px reading scale and a body ink; components nested in prose keep their own.
       if (has("prose")) {
         const proseFaults = [];
         for (const p of mainEl.querySelectorAll(".j3-prose p")) {
-          if (!visible(p) || p.closest("[data-j3-cmp], .j3-example-frame")) continue;
+          const owner = p.parentElement.closest("[data-j3-cmp], .j3-example-frame, .j3-prose");
+          if (!visible(p) || !owner?.classList.contains("j3-prose")) continue;
+          exercised.add("prose");
           const s = getComputedStyle(p);
           const px = parseFloat(s.fontSize);
           const rgb = parseRgb(s.color);
-          if (px < 11 || px > 20) proseFaults.push({ kind: "size", px });
-          if (rgb && !rgb.unparsed && toHex(rgb) === "#ffffff") proseFaults.push({ kind: "pure-white" });
+          const hex = rgb && (rgb.unparsed ?? toHex(rgb));
+          if (px < 12 || px > 18) proseFaults.push({ kind: "size", px });
+          if (!bodySet.has(hex)) proseFaults.push({ kind: "ink", hex });
         }
         metrics.proseFaults = proseFaults.length;
         if (proseFaults.length) {
@@ -493,18 +474,20 @@ async function runCoreSuiteProbes(page, route, applicableChecks, { themeVersion,
         }
       }
 
-      // 9. chip: visible .j3-chip and current breadcrumb text stay on approved token colours.
+      // 9. chip: visible .j3-chip text stays on token colours and the current breadcrumb uses the light heading ink.
       if (has("chip")) {
         const chipFaults = [];
-        for (const chip of mainEl.querySelectorAll(".j3-chip")) {
-          if (!visible(chip)) continue;
-          const rgb = parseRgb(getComputedStyle(chip).color);
-          if (rgb && !rgb.unparsed && !paletteSet.has(toHex(rgb))) chipFaults.push({ kind: "chip-ink", hex: toHex(rgb) });
+        const inkOf = (el) => {
+          const rgb = parseRgb(getComputedStyle(el).color);
+          return rgb && (rgb.unparsed ?? toHex(rgb));
+        };
+        for (const chip of [...mainEl.querySelectorAll(".j3-chip")].filter(visible)) {
+          exercised.add("chip");
+          if (!paletteSet.has(inkOf(chip))) chipFaults.push({ kind: "chip-ink", hex: inkOf(chip) });
         }
-        for (const crumb of document.querySelectorAll("[aria-current='page']")) {
-          if (!visible(crumb)) continue;
-          const rgb = parseRgb(getComputedStyle(crumb).color);
-          if (rgb && !rgb.unparsed && !paletteSet.has(toHex(rgb))) chipFaults.push({ kind: "crumb-ink", hex: toHex(rgb) });
+        for (const crumb of [...document.querySelectorAll(".j3-breadcrumbs-current")].filter(visible)) {
+          exercised.add("chip");
+          if (inkOf(crumb) !== headingInk) chipFaults.push({ kind: "crumb-ink", hex: inkOf(crumb) });
         }
         metrics.chipFaults = chipFaults.length;
         if (chipFaults.length) {
@@ -512,25 +495,25 @@ async function runCoreSuiteProbes(page, route, applicableChecks, { themeVersion,
         }
       }
 
-      // 10. colour-share: no saturated blue (hue 190-250 deg, s >= 0.35) in SVG or HTML data-viz series marks (exempting #8ac4ff).
+      // 10. colour-share: no saturated blue (hue 190-250 deg, s >= 0.35) in any chart or graph paint (exempting #8ac4ff and status parts).
       if (has("colour-share")) {
         const badBlue = [];
-        const checkPaint = (el, props) => {
-          const s = getComputedStyle(el);
-          for (const prop of props) {
-            const rgb = parseRgb(s[prop]);
-            if (!rgb || rgb.unparsed) continue;
-            if (rgb.r === 138 && rgb.g === 196 && rgb.b === 255) continue;
-            const { h, s: sat } = rgbToHue(rgb);
-            if (h >= 190 && h <= 250 && sat >= 0.35) badBlue.push({ prop, hex: toHex(rgb), h });
+        const STATUS = ".j3-node-chip, .j3-platform-mark, .j3-status, .j3-badge, .j3-chip, [data-state], button";
+        for (const root of document.querySelectorAll(".j3-chart, .j3-stack-bar, .j3-gauge, .j3-graph")) {
+          if (!visible(root)) continue;
+          exercised.add("colour-share");
+          for (const el of root.querySelectorAll("*")) {
+            const status = el.closest(STATUS);
+            if ((status && root.contains(status) && status !== root) || !visible(el)) continue;
+            const s = getComputedStyle(el);
+            const svg = el.namespaceURI === "http://www.w3.org/2000/svg";
+            for (const prop of svg ? ["fill", "stroke"] : ["backgroundColor"]) {
+              const rgb = parseRgb(s[prop]);
+              if (!rgb || rgb.unparsed || toHex(rgb) === "#8ac4ff") continue;
+              const { h, s: sat } = rgbToHue(rgb);
+              if (h >= 190 && h <= 250 && sat >= 0.35) badBlue.push({ prop, hex: toHex(rgb), h });
+            }
           }
-        };
-        const svgViz = ".j3-chart svg *, .j3-graph svg *, .j3-gauge svg *, .j3-sparkline svg *, .j3-meter svg *, .j3-treemap svg *, .j3-funnel svg *, .j3-heatmap svg *";
-        for (const el of document.querySelectorAll(svgViz)) {
-          if (/^(path|rect|circle|ellipse|polygon|polyline|line)$/i.test(el.tagName)) checkPaint(el, ["fill", "stroke"]);
-        }
-        for (const el of document.querySelectorAll(".j3-gauge-fill, .j3-meter-fill, .j3-bar-fill, .j3-treemap-cell, .j3-heatmap-cell")) {
-          if (visible(el)) checkPaint(el, ["backgroundColor", "borderColor"]);
         }
         metrics.badBlueCount = badBlue.length;
         if (badBlue.length) {
@@ -538,78 +521,41 @@ async function runCoreSuiteProbes(page, route, applicableChecks, { themeVersion,
         }
       }
 
-      // 11. graph: verify SVG graph renders nodes and edge midpoints (via getScreenCTM) do not cross node interiors (R07).
+      // 11. graph: J3Graph renders nodes and no edge runs through a node box, sampled along the whole edge (R07).
       if (has("graph")) {
         const graphs = [...document.querySelectorAll(".j3-graph")].filter(visible);
         metrics.graphs = graphs.length;
+        if (graphs.length) exercised.add("graph");
         for (const g of graphs) {
-          const nodes = [...g.querySelectorAll(".j3-graph-node, [data-node-id]")].filter(visible);
-          const edges = [...g.querySelectorAll("path[data-edge], .j3-graph-edge")];
-          if (nodes.length === 0) {
+          const boxes = [...g.querySelectorAll(".j3-node-chip")].filter(visible).map((n) => n.getBoundingClientRect());
+          if (boxes.length === 0) {
             faults.push({ check: "graph", route: routeId, detail: "Visible .j3-graph has zero rendered nodes" });
           }
-          for (const edge of edges) {
-            if (typeof edge.getTotalLength !== "function" || typeof edge.getScreenCTM !== "function") continue;
+          for (const edge of g.querySelectorAll("path.j3-graph-edge")) {
             const len = edge.getTotalLength();
             const ctm = edge.getScreenCTM();
             if (!(len > 0) || !ctm) continue;
-            const pt = edge.getPointAtLength(len / 2);
-            const px = ctm.a * pt.x + ctm.c * pt.y + ctm.e;
-            const py = ctm.b * pt.x + ctm.d * pt.y + ctm.f;
-            for (const n of nodes) {
-              const nr = n.getBoundingClientRect();
-              if (px > nr.left + 1 && px < nr.right - 1 && py > nr.top + 1 && py < nr.bottom - 1) {
-                faults.push({ check: "graph", route: routeId, detail: "Graph edge midpoint crosses interior of node box (R07)" });
-                break;
-              }
+            let crosses = false;
+            for (let at = 0; at <= len && !crosses; at += 2) {
+              const pt = edge.getPointAtLength(at);
+              const x = ctm.a * pt.x + ctm.c * pt.y + ctm.e;
+              const y = ctm.b * pt.x + ctm.d * pt.y + ctm.f;
+              crosses = boxes.some((b) => x > b.left + 1 && x < b.right - 1 && y > b.top + 1 && y < b.bottom - 1);
             }
+            if (crosses) faults.push({ check: "graph", route: routeId, detail: `Graph edge ${edge.dataset.link ?? ""} crosses a node box (R07)` });
           }
         }
       }
 
-      // 12. motion: under prefers-reduced-motion: reduce, listed interactive component roots & descendants must not run > 50 ms.
-      if (has("motion")) {
-        const longMotion = [];
-        const sel = ".j3-switch, .j3-switch *, .j3-checkbox, .j3-checkbox *, .j3-radio, .j3-radio *, .j3-select, .j3-select *, .j3-menu, .j3-menu *, .j3-disclosure, .j3-disclosure *, .j3-tooltip";
-        for (const el of document.querySelectorAll(sel)) {
-          if (!visible(el)) continue;
-          const s = getComputedStyle(el);
-          for (const durStr of [s.transitionDuration, s.animationDuration]) {
-            for (const part of String(durStr || "").split(",")) {
-              const trimmed = part.trim();
-              const ms = trimmed.endsWith("ms") ? parseFloat(trimmed) : trimmed.endsWith("s") ? parseFloat(trimmed) * 1000 : 0;
-              if (ms > 50) longMotion.push({ tag: el.tagName.toLowerCase(), dur: trimmed });
-            }
-          }
-        }
-        metrics.longReducedMotionCount = longMotion.length;
-        if (longMotion.length) {
-          faults.push({ check: "motion", route: routeId, detail: `Long duration under prefers-reduced-motion: ${JSON.stringify(longMotion.slice(0, 3))}` });
-        }
-      }
-
-      // 13. copy: <= 1 .j3-copy-button-live / .j3-copy-live per mounted Vue app, <= 1 speaking.
-      if (has("copy")) {
-        const regions = [...document.querySelectorAll(".j3-copy-button-live, .j3-copy-live")];
-        const apps = [...document.querySelectorAll("[data-v-app]")].filter((x) => x.__vue_app__).length;
-        const speaking = regions.filter((el) => /Copied/.test(el.textContent || "")).length;
-        if (apps > 0 && regions.length > apps) {
-          faults.push({ check: "copy", route: routeId, detail: `${regions.length} copy live regions for ${apps} mounted Vue apps` });
-        }
-        if (speaking > 1) {
-          faults.push({ check: "copy", route: routeId, detail: `${speaking} copy live regions speaking simultaneously` });
-        }
-      }
-
-      // 14. stamp: no v1.38-bad stamp; [data-theme-version] matches theme.json version when present.
+      // 14. stamp: no v1.38-bad stamp; a rendered [data-theme-version] matches theme.json.
       if (has("stamp")) {
-        const bodyText = document.body?.textContent || "";
-        if (bodyText.includes("v1.38-bad")) {
+        if ((document.body?.textContent || "").includes("v1.38-bad")) {
           faults.push({ check: "stamp", route: routeId, detail: "Stale v1.38-bad stamp found in rendered page" });
         }
         for (const el of document.querySelectorAll("[data-theme-version]")) {
+          exercised.add("stamp");
           const v = el.getAttribute("data-theme-version");
-          if (v && v !== expectedVersion) {
+          if (v !== expectedVersion) {
             faults.push({ check: "stamp", route: routeId, detail: `Version stamp ${v} !== expected ${expectedVersion}` });
           }
         }
@@ -617,6 +563,7 @@ async function runCoreSuiteProbes(page, route, applicableChecks, { themeVersion,
 
       // 15. regression-list: no retired --j3-v4-* custom properties in active stylesheets.
       if (has("regression-list")) {
+        exercised.add("regression-list");
         const retired = [];
         for (const sheet of document.styleSheets) {
           let rules;
@@ -630,11 +577,219 @@ async function runCoreSuiteProbes(page, route, applicableChecks, { themeVersion,
         }
       }
 
-      return { faults, metrics };
-    }, { routeId: route.id, checks: checkList, expectedVersion: themeVersion, approvedHexes: paletteHexes }),
+      return { faults, metrics, exercised: [...exercised] };
+    }, { routeId: route.id, checks: checkList, expectedVersion: themeVersion, approvedHexes: paletteHexes, ...ROLE_INKS }),
     remaining(),
     `core-suite(${route.id})`,
   );
+}
+
+// Longest transition or animation on the visible matches of a selector, their descendants and pseudo-elements.
+function measureLongMotion(page, selector, remaining) {
+  return withDeadline(
+    page.evaluate((sel) => {
+      const roots = [...document.querySelectorAll(sel)].filter((el) => el.checkVisibility({ visibilityProperty: true }));
+      const long = [];
+      for (const el of roots.flatMap((root) => [root, ...root.querySelectorAll("*")])) {
+        for (const pseudo of [null, "::before", "::after"]) {
+          const s = getComputedStyle(el, pseudo);
+          for (const part of `${s.transitionDuration},${s.animationName === "none" ? "0s" : s.animationDuration}`.split(",")) {
+            const ms = parseFloat(part) * (part.trim().endsWith("ms") ? 1 : 1000);
+            if (ms > 50) long.push({ tag: el.tagName.toLowerCase(), cls: String(el.getAttribute("class") ?? "").slice(0, 40), dur: part.trim() });
+          }
+        }
+      }
+      return { found: roots.length, long };
+    }, selector),
+    remaining(),
+    "measure-motion",
+  );
+}
+
+// Popups the motion routes open: [how, trigger, popup].
+export const MOTION_POPUPS = Object.freeze({
+  j3select: ["click", ".j3-select-trigger:enabled", ".j3-popover-panel"],
+  j3menu: ["click", ".j3-menu button:enabled", ".j3-popover-panel"],
+  j3tooltip: ["hover", ".j3-tooltip", ".j3-tooltip-tip"],
+  j3dialog: ["click", ".j3-example-frame button:enabled:not(.j3-example-frame-bar *, .j3-example-frame-code *)", ".j3-dialog:not(.j3-dialog--inline)"],
+});
+export const MOTION_ROOTS = ".j3-switch, .j3-checkbox, .j3-radio, .j3-select, .j3-menu, .j3-disclosure, .j3-tooltip, .j3-dialog";
+const MAX_SCROLLERS = 12;
+
+// The checks that need a real wheel, pointer or click. They change the page, so they run after the P5 capture.
+export async function runInteractionProbes(page, route, applicableChecks, { remaining }) {
+  const has = (id) => applicableChecks.some((c) => c.id === id);
+  const faults = [];
+  const metrics = {};
+  const exercised = new Set();
+  const notExercised = [];
+  const fault = (check, detail) => faults.push({ check, route: route.id, detail });
+  const run = (fn, arg) => withDeadline(page.evaluate(fn, arg), remaining(), `interaction(${route.id})`);
+  const until = (fn, arg) =>
+    withDeadline(page.waitForFunction(fn, arg, { timeout: 1000, polling: 50 }).then(() => true, () => false), remaining(), `interaction-wait(${route.id})`);
+  const wheel = async (at, dx, dy) => {
+    await withDeadline(page.mouse.move(at.x, at.y), remaining(), "mouse.move");
+    await withDeadline(page.mouse.wheel(dx, dy), remaining(), "mouse.wheel");
+  };
+
+  // 5. scroll-all: a wheel over each scroller moves it on both of its axes, and at its end the page moves on.
+  if (has("scroll-all")) {
+    const total = await run(() => {
+      let n = 0;
+      for (const el of (document.querySelector("main") ?? document.body).querySelectorAll("*")) {
+        const s = getComputedStyle(el);
+        if (!/auto|scroll/.test(`${s.overflowX} ${s.overflowY}`) || el.offsetHeight < 40 || el.offsetWidth < 60) continue;
+        if (!el.checkVisibility({ visibilityProperty: true }) || el.closest("dialog, [popover], [inert], [aria-hidden=true]")) continue;
+        if (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1) el.dataset.rcScroll = String(n++);
+      }
+      return n;
+    });
+    metrics.scrollers = total;
+    if (total > MAX_SCROLLERS) notExercised.push({ check: "scroll-all", detail: `${total - MAX_SCROLLERS} of ${total} scrollers over the per-page cap` });
+    for (let i = 0; i < Math.min(total, MAX_SCROLLERS); i += 1) {
+      for (const axis of ["y", "x"]) {
+        const start = (atEnd) =>
+          run(({ i: index, axis: a, atEnd: end }) => {
+            const el = document.querySelector(`[data-rc-scroll="${index}"]`);
+            const s = getComputedStyle(el);
+            const max = a === "y" ? el.scrollHeight - el.clientHeight : el.scrollWidth - el.clientWidth;
+            if (max <= 1 || !/auto|scroll/.test(a === "y" ? s.overflowY : s.overflowX)) return null;
+            el.scrollIntoView({ block: "center" });
+            el[a === "y" ? "scrollTop" : "scrollLeft"] = end ? max : 0;
+            const r = el.getBoundingClientRect();
+            const x = r.left + Math.min(r.width / 2, 200);
+            const y = Math.max(r.top, 0) + Math.min(r.height / 2, 40);
+            const hit = document.elementFromPoint(x, y);
+            const root = document.scrollingElement;
+            return { x, y, max, name: String(el.className || el.tagName).slice(0, 40), own: Boolean(hit && el.contains(hit)), pageY: scrollY, room: root.scrollHeight - innerHeight - scrollY };
+          }, { i, axis, atEnd });
+        const at = await start(false);
+        if (!at) continue;
+        if (!at.own) {
+          notExercised.push({ check: "scroll-all", detail: `${at.name}: covered at the pointer` });
+          continue;
+        }
+        exercised.add("scroll-all");
+        await wheel(at, axis === "x" ? 100 : 0, axis === "y" ? 100 : 0);
+        const moved = await until(({ i: index, axis: a, min }) => {
+          const el = document.querySelector(`[data-rc-scroll="${index}"]`);
+          return el[a === "y" ? "scrollTop" : "scrollLeft"] >= min;
+        }, { i, axis, min: Math.min(10, Math.floor(at.max)) });
+        if (!moved) fault("scroll-all", `${at.name}: a wheel did not scroll the ${axis} axis`);
+        const end = axis === "y" ? await start(true) : null;
+        if (end?.own && end.room > 120) {
+          await wheel(end, 0, 200);
+          if (!(await until((y) => scrollY >= y + 20, end.pageY))) {
+            // A scroller inside another scroller hands the wheel to that one first.
+            const nested = await run((index) => Boolean(document.querySelector(`[data-rc-scroll="${index}"]`).parentElement.closest("[data-rc-scroll]")), i);
+            if (!nested) fault("scroll-all", `${end.name}: traps the wheel at its end`);
+          }
+        }
+      }
+    }
+  }
+
+  // 6. gutter-hit: hovering a scroll area shows its vertical gutter, nothing covers it and no control reaches into it.
+  if (has("gutter-hit")) {
+    const count = await run(() => {
+      const gutters = [...document.querySelectorAll(".j3-scroll-area-gutter:not(.j3-scroll-area-gutter--across)")];
+      return gutters.filter((g) => g.checkVisibility({ visibilityProperty: true })).map((g, i) => (g.dataset.rcGutter = String(i))).length;
+    });
+    metrics.gutters = count;
+    if (count > MAX_SCROLLERS) notExercised.push({ check: "gutter-hit", detail: `${count - MAX_SCROLLERS} of ${count} gutters over the per-page cap` });
+    for (let i = 0; i < Math.min(count, MAX_SCROLLERS); i += 1) {
+      const at = await run((index) => {
+        const g = document.querySelector(`[data-rc-gutter="${index}"]`);
+        if (!g) return null;
+        const host = g.parentElement;
+        const view = host.classList.contains("j3-scroll-overlay") ? host.previousElementSibling : host.querySelector(":scope > .j3-scroll-area-viewport");
+        if (!view) return null;
+        view.dataset.rcView = String(index);
+        view.scrollIntoView({ block: "center" });
+        const r = view.getBoundingClientRect();
+        return r.width < 24 || r.height < 24 ? null : { x: r.left + Math.min(24, r.width / 4), y: (Math.max(r.top, 0) + Math.min(r.bottom, innerHeight)) / 2 };
+      }, i);
+      if (!at) continue;
+      exercised.add("gutter-hit");
+      await withDeadline(page.mouse.move(at.x, at.y), remaining(), "mouse.move");
+      if (!(await until((index) => document.querySelector(`[data-rc-gutter="${index}"]`)?.classList.contains("j3-scroll-area-gutter--shown"), i))) {
+        fault("gutter-hit", "Hovering the area did not show its gutter");
+        continue;
+      }
+      const found = await run((index) => {
+        const g = document.querySelector(`[data-rc-gutter="${index}"]`);
+        const view = document.querySelector(`[data-rc-view="${index}"]`);
+        const gr = g.getBoundingClientRect();
+        const top = Math.max(gr.top, 0);
+        const bottom = Math.min(gr.bottom, innerHeight);
+        const reserve = [];
+        const cover = [];
+        for (const ctrl of view.querySelectorAll("a[href], button, input, select, textarea, summary, [role=option], [role=menuitem], [role=treeitem]")) {
+          const r = ctrl.getBoundingClientRect();
+          if (!r.width || !ctrl.checkVisibility({ visibilityProperty: true }) || Math.min(r.bottom, bottom) - Math.max(r.top, top) < 2) continue;
+          let clipped = false;
+          for (let box = ctrl.parentElement; box && box !== view; box = box.parentElement) {
+            if (getComputedStyle(box).overflowX !== "visible" && box.getBoundingClientRect().right <= gr.left + 0.5) clipped = true;
+          }
+          if (!clipped && r.right > gr.left + 0.5 && r.left < gr.right) reserve.push(ctrl.tagName.toLowerCase());
+        }
+        for (let y = top + 2; y < bottom - 1; y += 4) {
+          for (const x of [gr.left + 0.5, gr.left + gr.width / 2, gr.right - 1]) {
+            const hit = document.elementFromPoint(x, y);
+            if (hit && !g.contains(hit)) cover.push(`${hit.tagName.toLowerCase()} at ${Math.round(x)},${Math.round(y)}`);
+          }
+        }
+        return { reserve: reserve.slice(0, 3), cover: cover.slice(0, 3) };
+      }, i);
+      if (found.reserve.length) fault("gutter-hit", `Controls reach into the scroll gutter: ${found.reserve.join(", ")}`);
+      if (found.cover.length) fault("gutter-hit", `Scroll gutter covered by ${found.cover.join("; ")}`);
+    }
+  }
+
+  // 12. motion: under reduced motion no listed component, or popup it opens, runs longer than 50 ms.
+  if (has("motion")) {
+    const report = (where, { found, long }) => {
+      if (found) exercised.add("motion");
+      if (long.length) fault("motion", `Long duration under prefers-reduced-motion (${where}): ${JSON.stringify(long.slice(0, 3))}`);
+      return found;
+    };
+    report("at rest", await measureLongMotion(page, MOTION_ROOTS, remaining));
+    const popup = MOTION_POPUPS[route.id];
+    if (popup) {
+      const [how, trigger, panel] = popup;
+      const target = page.locator(`main ${trigger}`).filter({ visible: true }).first();
+      const opened = (await withDeadline(target.count(), remaining(), "popup-trigger")) > 0 &&
+        (await withDeadline(target[how]({ timeout: 1000 }).then(() => page.locator(panel).filter({ visible: true }).first().waitFor({ timeout: 1500 })).then(() => true, () => false), remaining(), "popup-open"));
+      if (!opened || !report("popup", await measureLongMotion(page, panel, remaining))) {
+        notExercised.push({ check: "motion", detail: `${route.id}: its popup did not open` });
+      }
+      await withDeadline(page.keyboard.press("Escape"), remaining(), "popup-close");
+    }
+    if ((await measureLongMotion(page, "[aria-busy=true]", remaining)).found === 0) {
+      notExercised.push({ check: "motion", detail: "No busy state on this page" });
+    }
+  }
+
+  // 13. copy: enabled copy buttons take keyboard focus, one press is announced once, one live region per mounted app.
+  if (has("copy")) {
+    const button = page.locator(".j3-copy-button button:enabled").filter({ visible: true }).first();
+    if ((await withDeadline(button.count(), remaining(), "copy-button")) > 0) {
+      exercised.add("copy");
+      const unfocusable = await run(() => [...document.querySelectorAll(".j3-copy-button button:enabled")].filter((b) => b.tabIndex < 0).length);
+      if (unfocusable) fault("copy", `${unfocusable} enabled copy buttons are not focusable`);
+      await withDeadline(button.click({ timeout: 2000 }).catch((err) => fault("copy", `Copy button could not be pressed: ${String(err.message).split("\n")[0]}`)), remaining(), "copy-click");
+      const speaking = () => [...document.querySelectorAll(".j3-copy-button-live, .j3-code-live")].filter((el) => /Copied/.test(el.textContent || "")).length;
+      await until(() => [...document.querySelectorAll(".j3-copy-button-live")].some((el) => /Copied/.test(el.textContent || "")));
+      const said = await run(speaking);
+      if (said !== 1) fault("copy", `One copy was announced by ${said} live regions`);
+      const { regions, apps } = await run(() => ({
+        regions: document.querySelectorAll(".j3-copy-button-live").length,
+        apps: [...document.querySelectorAll("[data-v-app]")].filter((x) => x.__vue_app__).length,
+      }));
+      if (apps > 0 && regions > apps) fault("copy", `${regions} copy live regions for ${apps} mounted Vue apps`);
+    }
+  }
+  return { faults, metrics, exercised: [...exercised], notExercised };
 }
 
 export async function runRcSiteQuality(options) {
@@ -702,6 +857,8 @@ export async function runRcSiteQuality(options) {
     siteSrv = await startCandidateServer(options.distDir, remaining);
     refSrv = await startReferenceServer(v138Bytes, remaining);
     browser = await withDeadline(chromium.launch(), remaining(), "chromium.launch");
+    assertVisualBrowser(browser);
+    const { browserName: _browserName, headless: _headless, ...contextOptions } = visualOptions;
 
     for (const group of selectedGroups) {
       if (remaining() <= 0) { timedOut = true; break; }
@@ -711,6 +868,13 @@ export async function runRcSiteQuality(options) {
         const routeCoreFaults = [];
         const routeMetrics = {};
         const pageCaptures = [];
+        const exercised = new Set();
+        const notExercised = [];
+        const checksRun = () => applicable.map((c) => c.id).filter((id) => exercised.has(id));
+        const checksIdle = () => [
+          ...applicable.filter((c) => !exercised.has(c.id)).map((c) => ({ check: c.id, detail: "Nothing to check on this page" })),
+          ...notExercised,
+        ];
 
         try {
           for (const width of options.widths) {
@@ -718,24 +882,24 @@ export async function runRcSiteQuality(options) {
             const isTouch = width === 412;
             const profile = { width, dpr: 1, scale: 1, touch: isTouch };
             const ctxOpts = {
-              viewport: { width, height: 900 },
-              deviceScaleFactor: 1,
+              ...contextOptions,
+              viewport: { width, height: isTouch ? 915 : 900 },
               hasTouch: isTouch,
               isMobile: isTouch,
-              colorScheme: "dark",
-              reducedMotion: "reduce",
               serviceWorkers: "block",
             };
             const siteCtx = await withDeadline(browser.newContext(ctxOpts), remaining(), `siteCtx(${route.id},w${width})`);
             try {
               await restrictContextOrigin(siteCtx, siteSrv.baseUrl, remaining);
+              const siteRequestsClean = watchRequests(siteCtx, []);
               const sitePage = await withDeadline(siteCtx.newPage(), remaining(), `sitePage(${route.id},w${width})`);
+              await withDeadline(sitePage.clock.setFixedTime(visualClock), remaining(), "site-clock");
               sitePage.on("pageerror", (err) => {
-                routeCoreFaults.push({ check: "regression-list", route: route.id, width, detail: `pageerror: ${err.message}` });
+                routeCoreFaults.push({ check: "regression-list", route: route.id, width, detail: `pageerror: ${plainText(err.message)}` });
               });
               sitePage.on("console", (msg) => {
                 if (msg.type() === "error") {
-                  routeCoreFaults.push({ check: "regression-list", route: route.id, width, detail: `console.error: ${msg.text()}` });
+                  routeCoreFaults.push({ check: "regression-list", route: route.id, width, detail: `console.error: ${plainText(msg.text())}` });
                 }
               });
 
@@ -754,11 +918,28 @@ export async function runRcSiteQuality(options) {
                 // 1. Core mockup suite probes on the ALREADY-LOADED site page.
                 const probe = await runCoreSuiteProbes(sitePage, route, applicable, { themeVersion, paletteHexes, remaining });
                 for (const f of probe.faults) routeCoreFaults.push({ ...f, width });
+                for (const id of probe.exercised) exercised.add(id);
                 routeMetrics[`w${width}`] = probe.metrics;
+                // The interaction checks change the page, so they run once per route, after its first capture.
+                const interact = async () => {
+                  if (width !== options.widths[0]) return;
+                  await withDeadline(siteCtx.grantPermissions(["clipboard-read", "clipboard-write"]), remaining(), "clipboard");
+                  const acted = await runInteractionProbes(sitePage, route, applicable, { remaining });
+                  for (const f of acted.faults) routeCoreFaults.push({ ...f, width });
+                  for (const id of acted.exercised) exercised.add(id);
+                  for (const item of acted.notExercised) notExercised.push({ ...item, width });
+                  Object.assign(routeMetrics[`w${width}`], acted.metrics);
+                };
+                if (route.status !== "mapped" || !route.v138Hash) await interact();
 
                 // 2. P5 page compare capture on the EXACT SAME loaded site page vs isolated v1.38 reference server.
                 if (route.status === "mapped" && route.v138Hash) {
                   const siteRoot = "main, #main";
+                  // P5's preparation: the kit fonts, reduced motion, fixed environment and settled animations.
+                  await withDeadline(sitePage.addStyleTag({ url: "/__parity/fonts/fonts.css" }), remaining(), "site-fonts-css");
+                  const motionTag = await withDeadline(sitePage.addStyleTag({ content: KIT_MOTION_CSS_INLINE }), remaining(), "site-motion-css");
+                  await withDeadline(assertVisualEnvironment(sitePage, visualOptions), remaining(), "site-env");
+                  await prepare(sitePage, 1, remaining, withDeadline);
                   const siteLandmarks = await measurePageLandmarks(sitePage, siteRoot, fontFamilies, remaining, withDeadline);
                   if (!siteLandmarks.found) throw new Error(`Missing site content landmark for ${route.fullPath}`);
                   const siteShot = await captureFullScrollablePng(sitePage, {
@@ -769,6 +950,10 @@ export async function runRcSiteQuality(options) {
                     stitchVerticalPngs,
                     PNG,
                   });
+                  siteRequestsClean("site");
+                  // P5's override would hide a long transition from the motion check.
+                  await withDeadline(motionTag.evaluate((el) => el.remove()), remaining(), "site-motion-css-off");
+                  await interact();
                   if (!siteShot.belowFoldCovered || siteShot.coverageError) {
                     pageCaptures.push({ state: "page", profile, error: siteShot.coverageError || "Site capture truncated below fold" });
                     continue;
@@ -777,7 +962,9 @@ export async function runRcSiteQuality(options) {
                   try {
                     const refRoot = `main[data-page="${route.v138Hash}"]`;
                     await restrictContextOrigin(refCtx, refSrv.baseUrl, remaining);
+                    const refRequestsClean = watchRequests(refCtx, []);
                     const refPage = await withDeadline(refCtx.newPage(), remaining(), `refPage(${route.id},w${width})`);
+                    await withDeadline(refPage.clock.setFixedTime(visualClock), remaining(), "ref-clock");
                     await withDeadline(
                       refPage.goto(`${refSrv.baseUrl}${V138_ROUTE_PATH}#${route.v138Hash}`, { waitUntil: "networkidle" }),
                       remaining(),
@@ -788,7 +975,8 @@ export async function runRcSiteQuality(options) {
                       remaining(),
                       `refVisible(${route.v138Hash},w${width})`,
                     );
-                    await withDeadline(refPage.evaluate(() => document.fonts?.ready), remaining(), `refFonts(${route.id},w${width})`);
+                    await withDeadline(assertVisualEnvironment(refPage, visualOptions), remaining(), "ref-env");
+                    await prepare(refPage, 1, remaining, withDeadline);
                     const refLandmarks = await measurePageLandmarks(refPage, refRoot, fontFamilies, remaining, withDeadline);
                     if (!refLandmarks.found) throw new Error(`Missing v1.38 content landmark for ${route.v138Hash}`);
                     const refShot = await captureFullScrollablePng(refPage, {
@@ -799,6 +987,7 @@ export async function runRcSiteQuality(options) {
                       stitchVerticalPngs,
                       PNG,
                     });
+                    refRequestsClean("v1.38");
                     if (!refShot.belowFoldCovered || refShot.coverageError) {
                       pageCaptures.push({ state: "page", profile, error: refShot.coverageError || "v1.38 capture truncated below fold" });
                       continue;
@@ -846,7 +1035,8 @@ export async function runRcSiteQuality(options) {
             id: route.id,
             fullPath: route.fullPath,
             v138Hash: route.v138Hash,
-            checksRun: applicable.map((c) => c.id),
+            checksRun: checksRun(),
+            notExercised: checksIdle(),
             coreFaults: routeCoreFaults,
             metrics: routeMetrics,
             pageCompare,
@@ -859,7 +1049,8 @@ export async function runRcSiteQuality(options) {
             id: route.id,
             fullPath: route.fullPath,
             v138Hash: route.v138Hash,
-            checksRun: applicable.map((c) => c.id),
+            checksRun: checksRun(),
+            notExercised: checksIdle(),
             coreFaults: [...routeCoreFaults, { check: "regression-list", route: route.id, detail: String(err?.message ?? err) }],
             metrics: routeMetrics,
             pageCompare: {
@@ -902,7 +1093,7 @@ export async function runRcSiteQuality(options) {
 
   // Always write reports exclusively into the fresh outDir before staging.
   writeExclusiveNoFollow(path.join(safe.out, "rc-site-quality-summary.json"), Buffer.from(JSON.stringify(summary, null, 2) + "\n"), 0o600);
-  writeExclusiveNoFollow(path.join(safe.out, "core-suite-report.json"), Buffer.from(JSON.stringify({ checks: CORE_SUITE_CHECKS, routes: routeResults.map(({ id, group, fullPath, checksRun, coreFaults, metrics }) => ({ id, group, fullPath, checksRun, coreFaults, metrics })) }, null, 2) + "\n"), 0o600);
+  writeExclusiveNoFollow(path.join(safe.out, "core-suite-report.json"), Buffer.from(JSON.stringify({ checks: CORE_SUITE_CHECKS, routes: routeResults.map(({ id, group, fullPath, checksRun, notExercised, coreFaults, metrics }) => ({ id, group, fullPath, checksRun, notExercised, coreFaults, metrics })) }, null, 2) + "\n"), 0o600);
   writeExclusiveNoFollow(path.join(safe.out, "page-compare-report.json"), Buffer.from(JSON.stringify({ routes: routeResults.map(({ id, group, fullPath, v138Hash, pageCompare }) => ({ id, group, fullPath, v138Hash, pageCompare })) }, null, 2) + "\n"), 0o600);
   writeExclusiveNoFollow(path.join(safe.out, "dropped-mockup-checks.json"), Buffer.from(JSON.stringify({ dropped: DROPPED_MOCKUP_ONLY }, null, 2) + "\n"), 0o600);
 

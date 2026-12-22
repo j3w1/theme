@@ -6,7 +6,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
   testDir: "./tests/browser",
-  testMatch: ["windows-markdown.spec.js", "windows-search.spec.js", "site-speed.spec.js"],
+  testMatch: ["windows-markdown.spec.js", "windows-search.spec.js", "site-speed.spec.js", "rc-site-quality.spec.js"],
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: 0,

@@ -57,7 +57,17 @@ the tag-only `release` workflow repeats the allowances check before publication:
 - Confirm the RC workflow's temporary `pull_request` trigger is gone and
   its `workflow_dispatch` inputs are unchanged.
 
-The RC workflow uploads candidate page images, diffs, and reports. In a
+Start the job on the release candidate with
+`gh workflow run rc-site-quality.yml --repo j3w1/theme --ref v5`. The workflow
+is not on `main`; GitHub registered it from its first pull request run and
+accepted a dispatch by branch (run 50964594635). If GitHub ever answers that
+the workflow was not found, register it on `main` with a placeholder, as
+`parity.yml` does.
+
+The RC workflow uploads candidate page images, diffs, and reports. The v1.38
+half of each pair is private and stays out of this public repository, so a
+paired set comes from a private run. The summary lists, per check, the routes
+where it found nothing to test (`notExercised`); read it before sign-off. In a
 private run, use `--private-images` with an output directory under the task's
 private evidence path to save paired captures for review. The runner refuses
 to combine that flag with `--upload-dir`.
