@@ -130,11 +130,14 @@ body {
   border-left: 1px solid var(--color-v5-line);
 }
 
+/* The scrollbar gutter fills the rest of the 32 px (16 px on phones) on the right. */
 .docs-main-wrap {
-  padding: var(--v5-size-space-20) 32px 48px;
+  padding: var(--v5-size-space-20) var(--v5-size-space-12) 48px 32px;
 }
 
 .docs-main {
+  font-size: var(--v5-type-font-ui);
+  line-height: 1.5;
   max-width: 760px;
   margin: 0 auto;
   min-width: 0;
@@ -152,7 +155,7 @@ body {
 
 /* Page header region. */
 .docs-page-head {
-  margin: 0 0 var(--v5-size-space-16);
+  margin: 0 0 32px;
 }
 
 .docs-page-head h1 {
@@ -181,7 +184,7 @@ body {
 .docs-page-body {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--v5-size-space-24);
+  gap: 32px;
 }
 
 .docs-section {
@@ -345,6 +348,12 @@ body {
   .docs-contents-menu {
     display: inline-flex;
   }
+
+  /* Only the search glyph fits beside the tabs; its button keeps its name and shortcut. */
+  .docs-search {
+    width: 32px;
+    overflow: hidden;
+  }
 }
 
 @media (max-width: 840px) {
@@ -362,12 +371,6 @@ body {
   }
 
   .docs-main-wrap {
-    padding: var(--v5-size-space-16);
-  }
-}
-
-@media (max-width: 600px) {
-  .docs-search {
-    width: auto;
+    padding: var(--v5-size-space-16) var(--v5-size-space-12) var(--v5-size-space-16) var(--v5-size-space-16);
   }
 }
