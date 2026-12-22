@@ -302,3 +302,86 @@ describe("Composer interaction boundaries", () => {
     } finally { vi.unstubAllGlobals(); }
   });
 });
+
+describe("Composer drafts and locks", () => {
+  function lazyComposer(initial: Record<string, unknown> = {}) {
+    const text = ref(""), extra = ref<Record<string, unknown>>(initial), sent: string[] = [];
+    const wrapper = mount(defineComponent({
+      setup: () => () => h(J3Composer, {
+        modelValue: text.value, modelModifiers: { lazy: true }, ...extra.value,
+        "onUpdate:modelValue": (next: string) => { text.value = next; },
+        onSend: (value: string) => { sent.push(value); text.value = ""; },
+      }),
+    }));
+    return { wrapper, text, extra, sent, area: wrapper.get("textarea") };
+  }
+
+  it("sends the same text again after a lazy caller cleared the first one", async () => {
+    const { wrapper, text, sent, area } = lazyComposer();
+    area.element.value = "OK";
+    await area.trigger("input");
+    await area.trigger("keydown", { key: "Enter" });
+    await nextTick();
+    text.value = "OK";
+    await nextTick();
+    expect(wrapper.get(".j3-composer-send").attributes("disabled")).toBeUndefined();
+    await area.trigger("keydown", { key: "Enter" });
+    expect(sent).toEqual(["OK", "OK"]);
+    wrapper.unmount();
+  });
+
+  it.each(["readonly", "loading", "disabled"])("keeps a typed lazy draft through a blur while %s and commits it once unlocked", async flag => {
+    const { wrapper, text, extra, area } = lazyComposer();
+    area.element.value = "unsent";
+    await area.trigger("input");
+    extra.value = { [flag]: true };
+    await nextTick();
+    await area.trigger("change");
+    area.element.dispatchEvent(new FocusEvent("blur"));
+    await nextTick();
+    expect(area.element.value).toBe("unsent");
+    expect(text.value).toBe("");
+    extra.value = {};
+    await nextTick();
+    area.element.dispatchEvent(new FocusEvent("blur"));
+    await nextTick();
+    expect(text.value).toBe("unsent");
+    expect(area.element.value).toBe("unsent");
+    wrapper.unmount();
+  });
+
+  it("emits one update when a lazy edit is left normally", async () => {
+    const wrapper = mount(J3Composer, { props: { modelValue: "", modelModifiers: { lazy: true } } });
+    const area = wrapper.get("textarea");
+    area.element.value = "note";
+    await area.trigger("input");
+    await area.trigger("change");
+    await area.trigger("blur");
+    expect(wrapper.emitted("update:modelValue")).toEqual([["note"]]);
+    wrapper.unmount();
+  });
+
+  it("ignores a held Enter on the primary button", async () => {
+    const wrapper = mount(J3Composer, { props: { modelValue: "hi" } });
+    const button = wrapper.get(".j3-composer-send").element;
+    const press = (repeat: boolean, key = "Enter") => {
+      const event = new KeyboardEvent("keydown", { key, repeat, bubbles: true, cancelable: true });
+      button.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    expect(press(false)).toBe(false);
+    expect(press(true)).toBe(true);
+    expect(press(true, "Tab")).toBe(false);
+    wrapper.unmount();
+  });
+
+  it.each(["disabled", "readonly", "loading"])("disables a slotted submit button when %s", async flag => {
+    const wrapper = mount(J3Composer, { props: { [flag]: true }, slots: { actions: () => h("button", { id: "extra", type: "submit" }) } });
+    const button = wrapper.get("#extra").element;
+    expect(button.matches(":disabled")).toBe(true);
+    await wrapper.setProps({ [flag]: false });
+    expect(button.matches(":disabled")).toBe(false);
+    expect(button.closest("fieldset")?.getAttribute("role")).toBe("presentation");
+    wrapper.unmount();
+  });
+});

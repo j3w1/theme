@@ -95,15 +95,33 @@ onBeforeUnmount(() => resize?.disconnect());
 const composing = ref(false);
 const submitted = ref<string>();
 let submitting = false;
+// An edit under a lazy model that no change event has committed yet.
+let uncommitted = false;
 const lockedActions = computed(() => isLocked.value || props.loading);
 watch(model, next => {
+  uncommitted = false;
   if (next !== submitted.value) submitted.value = undefined;
 });
 
 function edit(event: Event): void {
   if (lockedActions.value) return;
   submitted.value = undefined;
+  uncommitted = Boolean(props.modelModifiers?.lazy);
   onInput(event);
+}
+
+function commit(event: Event): void {
+  if (lockedActions.value) return;
+  uncommitted = false;
+  onChange(event);
+}
+
+function leave(): void {
+  // A lock that arrives mid-edit keeps the typed text; the next unlocked blur commits it.
+  if (uncommitted && lockedActions.value) return;
+  if (uncommitted) model.value = normalize(value.value);
+  uncommitted = false;
+  resetDraft();
 }
 
 function send(): void {
@@ -113,9 +131,14 @@ function send(): void {
   submitting = true;
   submitted.value = current;
   if (props.modelModifiers?.lazy) model.value = current;
+  uncommitted = false;
   resetDraft();
   emit("send", current);
-  void nextTick(() => { submitting = false; });
+  void nextTick(() => {
+    submitting = false;
+    // A caller that clears a lazy draft at once leaves the model unchanged, so its watcher never runs.
+    if (normalize(value.value) !== current) submitted.value = undefined;
+  });
 }
 
 function onPrimaryClick(): void {
@@ -134,6 +157,11 @@ function onKeydown(event: KeyboardEvent): void {
     event.preventDefault();
     if (!event.repeat) send();
   }
+}
+
+/** A held Enter sends once: its repeats would press the record button that replaces Send. */
+function onPrimaryKeydown(event: KeyboardEvent): void {
+  if (event.repeat && event.key === "Enter") event.preventDefault();
 }
 
 const stateAttr = computed<Record<string, string>>(() => {
@@ -179,14 +207,15 @@ defineExpose({ focus: () => area.value?.focus() });
             @input="edit"
             @compositionstart="composing = true"
             @compositionend="composing = false"
-            @change="!lockedActions && onChange($event)"
-            @blur="resetDraft"
+            @change="commit"
+            @blur="leave"
             @keydown="onKeydown"
           />
         </J3ScrollArea>
-        <span v-if="$slots.actions" class="j3-composer-actions" :inert="lockedActions || undefined">
+        <!-- A disabled fieldset also stops a slotted submit button from taking a form's implicit Enter. -->
+        <fieldset v-if="$slots.actions" class="j3-composer-actions" role="presentation" :disabled="lockedActions" :inert="lockedActions || undefined">
           <slot name="actions" />
-        </span>
+        </fieldset>
         <J3Button
           v-if="attach"
           variant="tertiary"
@@ -215,6 +244,7 @@ defineExpose({ focus: () => area.value?.focus() });
         :loading="loading"
         :disabled="isLocked || (!voice && !isTyping) || (!loading && !showMic && submitted === normalize(value))"
         @click="onPrimaryClick"
+        @keydown="onPrimaryKeydown"
       >
         <template v-if="showMic" #icon><component :is="voiceIcon" /></template>
       </J3Button>
