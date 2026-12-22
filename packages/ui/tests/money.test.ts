@@ -1440,6 +1440,14 @@ it("#580: room before the first character is off by default and only padded cont
   expect(users).toEqual(["j3assetrow.css", "j3documentcard.css"]);
 });
 
+it("#598: room after the last digit is off by default and no container on v5 turns it on yet", () => {
+  const dir = path.join(pkgRoot, "src/styles/components");
+  const moneyCss = readFileSync(path.join(dir, "j3money.css"), "utf8");
+  const room = moneyCss.match(/\.j3-money > \.j3-money-val:last-child:not\(\.j3-money-val--masked\) \{([^}]*)\}/)?.[1] ?? "";
+  expect(room).toContain("margin-inline-end: calc(-1 * var(--j3-money-end-room, 0px));");
+  expect(readdirSync(dir).filter(file => /--j3-money-end-room:/.test(readFileSync(path.join(dir, file), "utf8")))).toEqual([]);
+});
+
 it("A125 (#501): J3Money keeps integer and numeric figure unbroken and moves wrap/scroll containment outside digits", () => {
   const moneyCss = readFileSync(path.join(pkgRoot, "src/styles/components/j3money.css"), "utf8");
   expect(moneyCss).not.toMatch(/\.j3-money-int\s*\{[^}]*white-space:\s*normal/);

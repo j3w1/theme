@@ -325,6 +325,53 @@ test("#580: containers that give an amount room before its first character move 
   }
 });
 
+test("#598: room after the last digit, where a container turns it on, moves nothing and gains no scroll or tab stop", verification({
+  component: "j3money", category: "appearance",
+  states: ["inflow", "outflow", "masked"], variants: ["wrapped-totals", "rtl", "narrow", "text-200"],
+  note: "Chromium boxes, scroll ranges and Tab order of amounts with nothing after them in a container with 1 px of space, compared with the room switched off.",
+}), async ({ page }) => {
+  const load = async (text, room) => {
+    await page.goto("/tests/browser/harness.html");
+    await page.addStyleTag({ content: `:root { font-size: ${text} !important; } .pad { --j3-money-start-room: ${room}; --j3-money-end-room: ${room}; }` });
+    await page.evaluate(() => import("/tests/browser/money-end-room.ts").then(() => undefined));
+    await expect(page.locator("#money-end-room .room")).toHaveCount(96);
+  };
+  const read = () => page.locator("#money-end-room .room").evaluateAll(rooms => rooms.map(room => {
+    const at = room.getBoundingClientRect(), round = n => Math.round(n * 10) / 10;
+    const num = room.querySelector(".j3-money-num").getBoundingClientRect(), val = room.querySelector(".j3-money-val").getBoundingClientRect();
+    return { name: room.dataset.name, room: [round(num.left - val.left), round(val.right - num.right)],
+      // An amount's own box: only whether it scrolls, since one that is 0 px wide already scrolls through all its digits.
+      scroll: [room, ...room.querySelectorAll("*")].filter(el => /auto|scroll/.test(getComputedStyle(el).overflow)).map(el => el.matches(".j3-money-val")
+        ? el.scrollWidth > el.clientWidth : [el.scrollWidth - el.clientWidth, el.scrollHeight - el.clientHeight]),
+      boxes: [room, ...room.querySelectorAll(".j3-money, .j3-money-num, .j3-money-mask")].map(el => {
+        const { x, y, width, height } = el.getBoundingClientRect();
+        return [x - at.x, y - at.y, width, height].map(round);
+      }) };
+  }));
+  const stops = async () => {
+    const seen = [];
+    for (let i = 0; i < 300; i += 1) {
+      await page.keyboard.press("Tab");
+      const name = await page.evaluate(() => document.activeElement?.closest("#money-end-room")
+        && `${[...document.querySelectorAll("#money-end-room *")].indexOf(document.activeElement)} ${document.activeElement.className}`);
+      if (!name || seen.includes(name)) break;
+      seen.push(name);
+    }
+    return seen;
+  };
+  for (const text of ["100%", "200%"]) {
+    await load(text, "1px");
+    const on = await read(), onStops = await stops();
+    await load(text, "0px");
+    const off = await read(), offStops = await stops();
+    const fits = item => /max-content|300px/.test(item.name) && !/masked/.test(item.name) && text === "100%";
+    expect(on.filter(fits).map(item => item.room)).toEqual(Array(36).fill([1, 1]));
+    expect(off.filter(fits).map(item => item.room)).toEqual(Array(36).fill([0, 0]));
+    expect(on.map(({ room, ...rest }) => rest)).toEqual(off.map(({ room, ...rest }) => rest));
+    expect(onStops).toEqual(offStops);
+  }
+});
+
 test("server-rendered J3Money and J3CurrencyCoin hydrate in Chromium with zero mismatch warnings", verification({
   component: "j3money", category: "rendering",
   states: ["inflow", "hero", "pair"], variants: ["ssr", "hydration"],
