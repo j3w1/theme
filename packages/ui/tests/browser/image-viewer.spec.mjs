@@ -29,7 +29,7 @@ const middle = async (locator) => {
 };
 
 test("J3ImageViewer draws the v1.38 gallery on v5 roles, with hover and keyboard focus on its controls", verification({
-  component: "j3imageviewer", category: "visual",
+  component: "j3imageviewer", category: "appearance",
   states: ["gallery", "hover", "focus-visible", "pressed", "disabled"], variants: ["fine-pointer"],
   note: "Chromium computed styles for the bar, stage, strip, arrows, pressed tools and thumbnails, at rest, hovered and keyboard-focused.",
 }), async ({ page }) => {
@@ -81,7 +81,7 @@ test("J3ImageViewer draws the v1.38 gallery on v5 roles, with hover and keyboard
 });
 
 test("J3ImageViewer zooms around the pointer, pans 1:1 and frames the view in the minimap", verification({
-  component: "j3imageviewer", category: "interaction",
+  component: "j3imageviewer", category: "structure",
   states: ["zoomed", "panned", "minimap", "own-size"], variants: ["wheel", "double-click", "drag"],
   note: "Chromium with reduced motion, so a drag ends where the pointer ends. Checks that the picture point under the wheel stays put within 1 px, that a drag moves the picture by the pointer's distance, and the minimap frame.",
 }), async ({ browser }) => {
@@ -223,7 +223,7 @@ test("J3Lightbox is a modal: focus, arrows, zoom, Escape and its round steps", v
 });
 
 test("J3ImageViewer and J3Lightbox respond to touch, reduced motion and forced colours", verification({
-  component: "j3imageviewer", category: "adaptation",
+  component: "j3imageviewer", category: "appearance",
   states: ["coarse", "reduced-motion", "forced-colors"], variants: ["media-query", "provider"],
   note: "Chromium with a touch context, prefers-reduced-motion, the provider's motion=reduce, and forced colours. Forced colours check the outline style and width as well as its colour.",
 }), async ({ browser }) => {
@@ -252,8 +252,8 @@ test("J3ImageViewer and J3Lightbox respond to touch, reduced motion and forced c
   const still = async (page) => {
     await page.locator("#gallery .j3-image-viewer-thumb").nth(1).click();
     await expect(page.locator("#gallery .j3-image-viewer-image")).toHaveCount(1);
-    expect(await css(page.locator("#gallery .j3-image-viewer-image"), "transition-duration")).toEqual(["0s"]);
-    expect(await css(page.locator("#gallery .j3-image-viewer-nav--next"), "transition-duration")).toEqual(["0s"]);
+    expect(await css(page.locator("#gallery .j3-image-viewer-image"), "transition-property")).toEqual(["none"]);
+    expect(await css(page.locator("#gallery .j3-image-viewer-nav--next"), "transition-property")).toEqual(["none"]);
     expect(await page.evaluate(() => document.getAnimations().filter((a) => a.effect.target.closest(".j3-image-viewer-stage")).length)).toBe(0);
   };
   await withPage(browser, { reducedMotion: "reduce" }, still);

@@ -7,7 +7,7 @@ import {
   type J3LightboxSlots,
 } from "../metadata/lightbox";
 import { numberText } from "../primitives/money";
-import { useImagePreload, useViewerImage } from "../primitives/viewer-image";
+import { MEDIA, STAGE, useImagePreload, useViewerImage } from "../primitives/viewer-image";
 import { useViewerMotion } from "../primitives/viewer-motion";
 import J3Button from "./J3Button.vue";
 import J3Dialog from "./J3Dialog.vue";
@@ -33,6 +33,8 @@ const heading = computed(() => props.title || "Image preview");
 const name = computed(() => props.alt || props.title || "Image");
 const { src, fail } = useViewerImage(() => props.src);
 
+// The dialog focuses the part with this mark when it opens.
+const FIRST = { "data-initial": "" };
 const view = useTemplateRef<HTMLDivElement>("view");
 const zoom = ref(props.zoomed ? 2 : 1);
 const pan = ref({ x: 0, y: 0 });
@@ -110,7 +112,7 @@ function onKeydown(event: KeyboardEvent): void {
     :selectable="selectable"
     @update:open="emit('update:open', $event)"
   >
-    <div ref="view" class="j3-lightbox-view" data-initial tabindex="0" role="group" :aria-label="name" @keydown="onKeydown">
+    <div ref="view" class="j3-lightbox-view" v-bind="FIRST" tabindex="0" role="group" :aria-label="name" @keydown="onKeydown">
       <J3Button
         v-if="total"
         class="j3-lightbox-step j3-lightbox-step--previous"
@@ -124,7 +126,7 @@ function onKeydown(event: KeyboardEvent): void {
       <div
         v-else
         :class="['j3-lightbox-stage', { 'j3-lightbox-stage--zoomed': isZoomed }]"
-        data-j3-viewer-stage
+        v-bind="STAGE"
         @wheel="motion.wheel"
         @dblclick="motion.toggle"
         @pointerdown="motion.down"
@@ -134,7 +136,7 @@ function onKeydown(event: KeyboardEvent): void {
             v-if="src"
             :key="src"
             class="j3-lightbox-image"
-            data-j3-viewer-media
+            v-bind="MEDIA"
             :src="src"
             :alt="alt || title || ''"
             draggable="false"

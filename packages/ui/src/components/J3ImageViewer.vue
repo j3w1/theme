@@ -11,7 +11,7 @@ import {
 import { safeThumbSrc } from "../primitives/document-surface";
 import { numberText } from "../primitives/money";
 import { useViewerFullscreen } from "../primitives/viewer";
-import { useImagePreload, useViewerImage } from "../primitives/viewer-image";
+import { MEDIA, STAGE, useImagePreload, useViewerImage } from "../primitives/viewer-image";
 import { useViewerMotion } from "../primitives/viewer-motion";
 import J3Button from "./J3Button.vue";
 import J3Card from "./J3Card.vue";
@@ -118,6 +118,9 @@ function onKeydown(event: KeyboardEvent): void {
   run();
 }
 
+// J3Card passes these to its section.
+const rootAttrs = computed(() => ({ tabindex: 0, "aria-label": current.value?.title || "Image viewer", onKeydown }));
+
 /** True at the image's own size, when that differs from fit. */
 const atOwnSize = () => zoom.value !== 1 && Math.abs(zoom.value - motion.actual()) < 0.01;
 
@@ -181,9 +184,7 @@ onBeforeUnmount(() => sizes?.disconnect());
     :class="['j3-image-viewer', { 'j3-image-viewer--fullscreen': fullscreen }]"
     data-j3-cmp="J3ImageViewer"
     :selectable="selectable"
-    tabindex="0"
-    :aria-label="current.title || 'Image viewer'"
-    @keydown="onKeydown"
+    v-bind="rootAttrs"
   >
     <header class="j3-image-viewer-bar">
       <div class="j3-image-viewer-heading">
@@ -212,7 +213,7 @@ onBeforeUnmount(() => sizes?.disconnect());
       <div
         ref="stage"
         :class="['j3-image-viewer-stage', { 'j3-image-viewer-stage--zoomed': zoom > 1 }]"
-        data-j3-viewer-stage
+        v-bind="STAGE"
         tabindex="0"
         role="group"
         aria-label="Image canvas"
@@ -234,7 +235,7 @@ onBeforeUnmount(() => sizes?.disconnect());
             v-if="src"
             :key="pictureKey"
             class="j3-image-viewer-image"
-            data-j3-viewer-media
+            v-bind="MEDIA"
             :src="src"
             :alt="current.alt || title"
             draggable="false"
@@ -267,7 +268,7 @@ onBeforeUnmount(() => sizes?.disconnect());
         </dl>
       </aside>
     </div>
-    <J3ScrollArea v-if="items.length > 1" class="j3-image-viewer-strip" label="Image thumbnails" small :selectable="selectable">
+    <J3ScrollArea v-if="items.length > 1" class="j3-image-viewer-strip" label="Image thumbnails" :selectable="selectable">
       <div class="j3-image-viewer-strip-items">
         <J3Button
           v-for="(item, at) in items"
