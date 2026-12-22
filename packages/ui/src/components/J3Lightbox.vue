@@ -53,7 +53,7 @@ watch(() => props.src, () => {
 });
 watch(() => props.zoomed, (on) => { if (Boolean(on) !== isZoomed.value) motion.scale(on ? 2 : 1); });
 watch(isZoomed, (on) => { if (on !== Boolean(props.zoomed)) emit("update:zoomed", on); });
-useStageFocus(view, () => [index.value, total.value]);
+useStageFocus(view, view, () => [index.value, total.value]);
 useImagePreload(() => (props.open && Array.isArray(props.preload) ? props.preload : []));
 
 /** Only what works here: a persistent lightbox ignores Escape, and a caller's own content does not zoom. */

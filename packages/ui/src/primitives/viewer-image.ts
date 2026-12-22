@@ -17,12 +17,12 @@ export function useViewerImage(raw: () => unknown): { src: Readonly<Ref<string |
   return { src, fail };
 }
 
-/** A focused button that another picture turns off would drop keyboard focus, so the stage takes it. */
-export function useStageFocus(stage: Readonly<Ref<HTMLElement | null>>, picture: () => unknown): void {
+/** A focused control of the viewer that another picture turns off or removes would drop keyboard focus, so the stage takes it. */
+export function useStageFocus(stage: Readonly<Ref<HTMLElement | null>>, viewer: Readonly<Ref<HTMLElement | null>>, picture: () => unknown): void {
   watch(picture, () => {
     const held = (stage.value?.getRootNode() as Document | ShadowRoot | undefined)?.activeElement;
-    if (!held) return;
-    void nextTick(() => { if (held.isConnected && held.matches(":disabled")) stage.value?.focus({ preventScroll: true }); });
+    if (!held || !viewer.value?.contains(held)) return;
+    void nextTick(() => { if (!held.isConnected || held.matches(":disabled")) stage.value?.focus({ preventScroll: true }); });
   });
 }
 

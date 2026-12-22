@@ -175,7 +175,7 @@ export default {
     { id: "a48-edge-zoomed-pixels", ...A48_EDGE, state: "zoomed", pixels: {
       "w1440-dpr1.25-s1.3": { v138Size: "360x310", kitSize: "360x310", v138Sha256: "e1804dbf21b62cb9ce827697aff5ade097894054302f6a73dbd317d0078c8181", kitSha256: "6ec1dcb9fe6787214e8a7ac1a41bcd25558f357e6c3d84e4f09cc5bd58075de6" },
     } },
-    { id: "a87-1-zoomed-pixels", ...A87_1, state: "zoomed", pixels: {
+    { id: "a87-3-zoomed-pixels", ...A87_1, ruling: "A87(3), A195 B5: edges of the close glyph's tips; looked at again when #450 lands", cause: "The tips of the close glyph differ by a few pixels at DPR 2; every other capture with the same close button values has none.", state: "zoomed", pixels: {
       "w1440-dpr2-s0.8": { v138Size: "576x484", kitSize: "576x484", v138Sha256: "f28ee17ff905f8348739c6843ecf72986362d8f34db80a4cb30db37f10f1f0f0", kitSha256: "f5cae6a2d1198661bd9cb3d676cb4daab3ad076fcdc9cb2cc841884eb1bf3505" },
       "w1440-dpr2-s1.3": { v138Size: "576x496", kitSize: "576x496", v138Sha256: "44e54ba53341170606f52539ed9f238c34c75caf73ff9f4f96482f9dec584dac", kitSha256: "75a12c786c1fd2983bce67293049bf5bb30dac01a4b83e21a0815ff47aff492a" },
       "w412-dpr2-s0.8": { v138Size: "576x468", kitSize: "576x468", v138Sha256: "0df5eb3141aa21a72ec94f21628ea801fef82fd2dd57aea0d5fcd53dddc86b0b", kitSha256: "aae1e87d40346d2954cf2b142b29ca0bdf4a97d969084fec572fe2fe2dbef9d4" },

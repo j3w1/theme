@@ -75,7 +75,7 @@ watch(pictureKey, () => {
   zoom.value = 1;
   rotation.value = 0;
 });
-useStageFocus(stage, () => [pictureKey.value, items.value.length]);
+useStageFocus(stage, root, () => [pictureKey.value, items.value.length]);
 useImagePreload(() => [items.value[index.value - 1]?.src, items.value[index.value + 1]?.src]);
 useViewerFullscreen(fullscreen, root, () => { fullscreen.value = false; });
 // Without a stage there is nothing to show full screen or to pan.

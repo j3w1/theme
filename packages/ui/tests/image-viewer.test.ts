@@ -100,6 +100,30 @@ describe("Image viewer review corrections", () => {
     expect(props.index).toBe(2);
     expect(document.activeElement).toBe(wrapper.get(".j3-lightbox-view").element);
   });
+
+  it("hands focus on when the focused step disappears, and leaves focus outside alone", async () => {
+    const outside = document.body.appendChild(document.createElement("button"));
+    const w = viewer({ modelValue: 1 });
+    w.get<HTMLElement>('[aria-label="Next image"]').element.focus();
+    await w.setProps({ items: [ITEMS[1]!], modelValue: 0 });
+    await nextTick();
+    expect(w.find('[aria-label="Next image"]').exists()).toBe(false);
+    expect(document.activeElement).toBe(w.get(".j3-image-viewer-stage").element);
+    await w.setProps({ items: ITEMS });
+    outside.focus();
+    await w.setProps({ items: [ITEMS[1]!] });
+    await nextTick();
+    expect(document.activeElement).toBe(outside);
+    w.unmount();
+
+    const props = reactive({ open: true, src: ITEMS[0]!.src, index: 1, total: 3 });
+    wrapper = mount({ setup() { provide("j3-specimen", true); return () => h(J3Lightbox, { ...props }); } }, { attachTo: document.body, global: { plugins: [UI], stubs: { transition: true } } });
+    wrapper.get<HTMLElement>('[aria-label="Next image"]').element.focus();
+    props.total = 0;
+    await nextTick();
+    await nextTick();
+    expect(document.activeElement).toBe(wrapper.get(".j3-lightbox-view").element);
+  });
 });
 
 describe("J3ImageViewer states", () => {
