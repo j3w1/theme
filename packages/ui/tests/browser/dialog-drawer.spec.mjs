@@ -897,7 +897,7 @@ test("J3Dialog and J3Drawer satisfy a7 findings 4-8 in Chromium: form-scoped rad
 
 test("J3Dialog and J3Drawer close and footer buttons take v1.38's tones through J3Button's hooks at rest, hover, pressed, focus and disabled (#450)", verification({
   component: "j3dialog",
-  category: "visual",
+  category: "appearance",
   states: ["default", "hover", "active", "focus-visible", "disabled"],
   variants: ["j3dialog", "j3drawer", "standalone-j3button"],
   note: "Chromium computed values against v1.38 html:1310, 1314 and 1315 on forced pseudo-states: frameless bright Close, bright Cancel in its row, canvas-filled danger; a standalone J3Button keeps its own look and the close button keeps its frame under forced colours.",
