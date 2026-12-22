@@ -5,7 +5,14 @@ import { mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createSSRApp, h, nextTick, ref } from "vue";
 import { renderToString } from "vue/server-renderer";
-import { J3FxConverter, J3FxRate, J3Provider, J3TimeRange } from "../src/index";
+import {
+  J3AssetRow,
+  J3FxConverter,
+  J3FxRate,
+  J3Provider,
+  J3TimeRange,
+  usePrivacyMode,
+} from "../src/index";
 
 const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -816,25 +823,143 @@ describe("J3TimeRange", () => {
   });
 });
 
-describe("C3-15 static source invariants", () => {
+describe("C3-15 & C3-16 static source invariants", () => {
   it("contains zero module-scope side-effecting allocations and zero raw colour literals", () => {
     for (const rel of [
       "src/metadata/markets.ts",
       "src/components/J3FxRate.vue",
       "src/components/J3FxConverter.vue",
       "src/components/J3TimeRange.vue",
+      "src/components/J3AssetRow.vue",
     ]) {
       const src = readFileSync(path.join(pkgRoot, rel), "utf8");
       expect(src).not.toMatch(/new\s+(?:Map|Set|WeakMap|Intl\.)/);
       expect(src).not.toMatch(/default:\s*\w+Defaults\./);
+      expect(src).not.toMatch(/Math\.(?:min|max)\(\s*\.\.\./);
     }
     for (const rel of [
       "src/styles/components/j3fxrate.css",
       "src/styles/components/j3fxconverter.css",
       "src/styles/components/j3timerange.css",
+      "src/styles/components/j3assetrow.css",
     ]) {
       const css = readFileSync(path.join(pkgRoot, rel), "utf8");
       expect(css).not.toMatch(/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i);
     }
+  });
+});
+
+describe("J3AssetRow", () => {
+  afterEach(() => {
+    usePrivacyMode().set(false);
+  });
+
+  it("gives the press fill precedence over hover for an unselected interactive row", () => {
+    const css = readFileSync(path.join(pkgRoot, "src/styles/components/j3assetrow.css"), "utf8");
+    const hover = css.indexOf(".j3-asset-row--interactive:hover:not(:disabled)");
+    const press = css.indexOf(".j3-asset-row--interactive:active:not(:disabled)");
+    expect(hover).toBeGreaterThan(-1);
+    expect(press).toBeGreaterThan(hover);
+    expect(css.slice(press).split("}")[0]).toContain("var(--color-v5-select)");
+  });
+
+  it("uses the D-061 caption size inside the fixed initials badge", () => {
+    const css = readFileSync(path.join(pkgRoot, "src/styles/components/j3assetrow.css"), "utf8");
+    const badge = css.match(/\.j3-asset-row > \.j3-asset-initials \{([^}]*)\}/)?.[1];
+    expect(badge).toContain("font-size: var(--v5-type-font-caption)");
+  });
+
+  it("renders interactive coin row, emits select payload, and reflects selected aria-pressed", async () => {
+    const wrapper = mount(J3AssetRow, {
+      props: {
+        code: "USD",
+        name: "US Dollar Reserve",
+        subtitle: "Alderstone Operating · USD",
+        amount: 84240.5,
+        currency: "USD",
+        changePct: 1.84,
+        sparkline: [81200, 82100, 81950, 83100, 83800, 84240.5],
+        selected: true,
+      },
+    });
+    expect(wrapper.element.tagName).toBe("BUTTON");
+    expect(wrapper.attributes("type")).toBe("button");
+    expect(wrapper.attributes("aria-pressed")).toBe("true");
+    expect(wrapper.attributes("data-j3-cmp")).toBe("J3AssetRow");
+    expect(wrapper.find(".j3-asset-name").text()).toBe("US Dollar Reserve");
+    expect(wrapper.find(".j3-asset-code").text()).toBe("Alderstone Operating · USD");
+    expect(wrapper.find(".j3-currency-coin").exists()).toBe(true);
+    expect(wrapper.find("svg.j3-mini-spark").exists()).toBe(true);
+    expect(wrapper.find(".j3-change-pill").text()).toContain("1.84%");
+
+    await wrapper.trigger("click");
+    expect(wrapper.emitted("select")).toEqual([[{ code: "USD", name: "US Dollar Reserve", amount: 84240.5 }]]);
+  });
+
+  it("supports initials fallback, static non-interactive div mode, and loading skeleton", () => {
+    const initRow = mount(J3AssetRow, {
+      props: {
+        code: "TR",
+        name: "Treasury Sweep",
+        initials: "ts-extra",
+        amount: Number.NaN,
+        currency: "USD",
+        interactive: false,
+      },
+    });
+    expect(initRow.element.tagName).toBe("DIV");
+    expect(initRow.attributes("aria-pressed")).toBeUndefined();
+    expect(initRow.find(".j3-asset-initials").text()).toBe("TS");
+    expect(initRow.find(".j3-asset-code").text()).toBe("TR");
+    expect(initRow.text()).toContain("$0.00");
+
+    const loadingRow = mount(J3AssetRow, { props: { loading: true } });
+    expect(loadingRow.attributes("aria-busy")).toBe("true");
+    expect(loadingRow.find(".j3-skeleton").exists()).toBe(true);
+  });
+
+  it("skips sparse sparkline holes, masks amount under privacy mode, and protects internal root attrs", async () => {
+    const sparse: number[] = [];
+    sparse[0] = 100;
+    sparse[3] = Number.NaN;
+    sparse[5] = 110;
+
+    const wrapper = mount(J3AssetRow, {
+      props: {
+        code: "USD",
+        name: "Reserve",
+        amount: 5000,
+        sparkline: sparse,
+        selected: false,
+      },
+      attrs: {
+        "DATA-J3-CMP": "Fake",
+        "ARIA-PRESSED": "true",
+        "data-testid": "asset-row-safe",
+      },
+    });
+    expect(wrapper.attributes("data-j3-cmp")).toBe("J3AssetRow");
+    expect(wrapper.attributes("aria-pressed")).toBe("false");
+    expect(wrapper.attributes("data-testid")).toBe("asset-row-safe");
+    expect(wrapper.find("svg.j3-mini-spark").exists()).toBe(true);
+
+    usePrivacyMode().set(true);
+    await nextTick();
+    expect(wrapper.find(".j3-money-mask").text()).toBe("••••");
+  });
+
+  it("renders SSR cleanly for J3AssetRow and keeps the stylesheet free of blue tokens (star 314)", async () => {
+    const app = createSSRApp({
+      render: () =>
+        h(J3Provider, null, () => [
+          h(J3AssetRow, { code: "USD", name: "US Dollar Reserve", amount: 84240.5, changePct: 1.84, sparkline: [1, 2, 3] }),
+        ]),
+    });
+    const html = await renderToString(app);
+    expect(html).toContain('data-j3-cmp="J3AssetRow"');
+    expect(html).not.toMatch(/NaN|Infinity/);
+
+    const css = readFileSync(path.join(pkgRoot, "src/styles/components/j3assetrow.css"), "utf8");
+    expect(css).not.toMatch(/--color-v5-sky|--color-status-info/i);
   });
 });

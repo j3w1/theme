@@ -1,0 +1,225 @@
+/* J3AssetRow (C3 row 44, Finance > Markets): fixed-pixel 32 px currency coin (A16) or an initials badge that grows
+   with text, account name and code, optional mini sparkline (hidden under 550 px containers and coarse pointers),
+   and right-aligned J3Money over change pill. Values follow v1.38 final cascade (A15) with D-061 rem * 0.8125
+   typography; the badge column and initials badge keep v1.38's 2.462rem unit (A167). Approved v5 roles only. */
+@layer j3.components {
+  .j3-asset-row {
+    display: grid;
+    grid-template-columns: calc(2.462rem * 0.8125) minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: var(--v5-size-space-12);
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    height: auto;
+    padding: var(--v5-size-space-8) var(--v5-size-space-4);
+    text-align: left;
+    white-space: normal;
+    border: 0;
+    border-radius: 0;
+    background-color: transparent;
+    box-shadow: none;
+    color: var(--color-v5-text);
+    font-family: var(--v5-type-mono);
+    font-size: var(--v5-type-font-panel);
+    font-weight: 400;
+    line-height: calc(1.384615rem * 0.8125);
+    letter-spacing: normal;
+    text-decoration-line: none;
+  }
+
+  .j3-asset-row--interactive {
+    appearance: none;
+    margin: 0;
+    border: var(--v5-size-hair) solid transparent;
+    color: var(--color-v5-bright);
+    font-size: var(--v5-type-font-ui);
+    cursor: pointer;
+    outline: 0;
+    transition:
+      background-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease),
+      border-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease),
+      color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
+  }
+
+  .j3-asset-row--selected {
+    background-color: var(--color-v5-hover);
+  }
+
+  @media (hover: hover) {
+    .j3-asset-row--interactive:hover:not(:disabled) {
+      background-color: var(--color-v5-hover);
+      color: var(--color-v5-heading);
+    }
+    .j3-asset-row--interactive.j3-asset-row--selected:hover:not(:disabled) {
+      background-color: var(--color-v5-on-hover);
+      color: var(--color-v5-heading);
+    }
+  }
+
+  .j3-asset-row--interactive:active:not(:disabled) {
+    background-color: var(--color-v5-select);
+  }
+
+  .j3-asset-row--interactive.j3-asset-row--selected:active:not(:disabled) {
+    background-color: var(--color-v5-on-press);
+    color: var(--color-v5-heading);
+  }
+
+  .j3-asset-row--interactive:focus:not(:focus-visible) {
+    outline: 0;
+  }
+
+  .j3-asset-row--interactive:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+
+  .j3-asset-row > .j3-asset-initials {
+    width: calc(2.462rem * 0.8125);
+    height: calc(2.462rem * 0.8125);
+    font-size: var(--v5-type-font-caption);
+  }
+
+  .j3-asset-row > .j3-asset-info {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--v5-size-space-2);
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .j3-asset-row .j3-asset-name {
+    color: var(--color-v5-heading);
+    font-size: calc(0.961538rem * 0.8125);
+    line-height: calc(1.230769rem * 0.8125);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  .j3-asset-row .j3-asset-code {
+    color: var(--color-v5-subtle);
+    font-size: var(--v5-type-font-caption);
+    line-height: calc(1.076923rem * 0.8125);
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  .j3-asset-row > .j3-asset-spark {
+    display: flex;
+    align-items: center;
+    align-self: center;
+  }
+
+  .j3-asset-row > .j3-asset-val {
+    grid-column: -2;
+    display: grid;
+    justify-items: end;
+    gap: var(--v5-size-space-2);
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .j3-asset-row > .j3-asset-val > .j3-change-pill {
+    width: auto;
+    max-width: 100%;
+    min-width: 0;
+    height: auto;
+    min-height: 16px;
+    white-space: normal;
+    flex-wrap: wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .j3-asset-row > .j3-asset-val > .j3-change-pill .j3-change-pill-text {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  @container (max-width: 550px) {
+    .j3-asset-row {
+      grid-template-columns: calc(2.462rem * 0.8125) minmax(0, 1fr) auto;
+      gap: var(--v5-size-space-12);
+    }
+    .j3-asset-row > .j3-asset-spark {
+      display: none;
+    }
+  }
+
+  @media (pointer: coarse) {
+    .j3-asset-row {
+      grid-template-columns: calc(2.462rem * 0.8125) minmax(0, 1fr) auto;
+      min-width: 0;
+      max-width: 100%;
+    }
+    .j3-asset-row > .j3-asset-spark {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .j3-asset-row--interactive {
+      transition: none;
+    }
+  }
+
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-asset-row--interactive {
+    transition: none;
+  }
+
+  @media (forced-colors: active) {
+    .j3-asset-row {
+      background-color: Canvas;
+      color: CanvasText;
+    }
+    .j3-asset-row .j3-asset-name,
+    .j3-asset-row .j3-asset-code {
+      color: CanvasText;
+    }
+    .j3-asset-row--interactive,
+    .j3-asset-row--interactive:hover:not(:disabled),
+    .j3-asset-row--interactive:active:not(:disabled) {
+      background-color: Canvas;
+      color: CanvasText;
+      border-color: transparent;
+    }
+    .j3-asset-row.j3-asset-row--selected,
+    .j3-asset-row--interactive.j3-asset-row--selected,
+    .j3-asset-row--interactive.j3-asset-row--selected:hover:not(:disabled),
+    .j3-asset-row--interactive.j3-asset-row--selected:active:not(:disabled) {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      color: HighlightText;
+      border-color: Highlight;
+    }
+    .j3-asset-row.j3-asset-row--selected .j3-asset-name,
+    .j3-asset-row.j3-asset-row--selected .j3-asset-code,
+    .j3-asset-row.j3-asset-row--selected .j3-money,
+    .j3-asset-row.j3-asset-row--selected .j3-money-dec {
+      forced-color-adjust: none;
+      color: HighlightText;
+    }
+    .j3-asset-row--interactive:focus-visible {
+      outline-color: Highlight;
+    }
+    .j3-asset-row > .j3-asset-initials {
+      border-color: CanvasText;
+      background-color: Canvas;
+      color: CanvasText;
+    }
+    .j3-asset-row .j3-mini-spark path:first-child {
+      fill: CanvasText;
+      fill-opacity: 0.14;
+    }
+    .j3-asset-row .j3-mini-spark path:nth-child(2) {
+      stroke: CanvasText;
+    }
+    .j3-asset-row .j3-mini-spark circle {
+      fill: CanvasText;
+    }
+  }
+}

@@ -408,6 +408,9 @@ export const focusRings = {
   J3TimeRange: [
     { part: "The group's one tab stop: the chosen period, else the first enabled period", selector: 'button.j3-segmented-option[tabindex="0"]', ring: { offset: -1 } },
   ],
+  J3AssetRow: [
+    { part: "The interactive asset row button", selector: "button.j3-asset-row--interactive", ring: { offset: 2 } },
+  ],
   J3Ledger: [
     { part: "Its scroll area's viewport, when height is set and the list scrolls (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
     { part: "Each movement row select button", selector: "button.j3-ledger-select", ring: { offset: -2 } },

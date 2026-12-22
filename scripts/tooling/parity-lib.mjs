@@ -406,6 +406,22 @@ export function validateComponent(spec, id, options = {}) {
     if ("scrollLayer" in state && typeof state.scrollLayer !== "boolean") {
       fail(`state ${name} scrollLayer must be a boolean`);
     }
+    // Opt-in taller pointer viewport per text scale, for a specimen that does not fit the default one.
+    if ("viewportHeight" in state) {
+      const heights = state.viewportHeight;
+      if (!plain(heights) || !Object.keys(heights).length) {
+        fail(`state ${name} viewportHeight must be a non-empty { [text scale]: px } object`);
+      }
+      data(`state ${name} viewportHeight`, heights);
+      for (const [scale, height] of Object.entries(heights)) {
+        if (!TEXT_SCALES.some(value => String(value) === scale)) {
+          fail(`state ${name} viewportHeight scale ${scale} must be one of ${TEXT_SCALES.join(", ")}`);
+        }
+        if (!Number.isInteger(height) || height <= POINTER_HEIGHT || height > MAX_POINTER_HEIGHT) {
+          fail(`state ${name} viewportHeight must be a whole number above ${POINTER_HEIGHT} and at most ${MAX_POINTER_HEIGHT} px`);
+        }
+      }
+    }
     // A133 (#451): optional click-the-trigger-then-capture-live-popover step on v1.38 (descriptor-snapshotted, a1.3).
     if (Object.hasOwn(state, "v138Open")) {
       const openDesc = Object.getOwnPropertyDescriptor(state, "v138Open");
@@ -1501,6 +1517,19 @@ function isZeroAllowedByRunnerClass(entry, capture, runnerClass) {
   const pin = entry.pixels[profileName(capture.profile)];
   if (!isRunnerClassPin(pin) || !Object.hasOwn(pin.byRunnerClass, runnerClass)) return false;
   return isPassAtZeroPin(pin.byRunnerClass[runnerClass]);
+}
+
+const POINTER_HEIGHT = 900;
+const TOUCH_HEIGHT = 915;
+const MAX_POINTER_HEIGHT = 4000;
+
+/**
+ * The viewport both sides of a capture use. A state may declare viewportHeight, { [text scale]: px }, for specimens
+ * taller than the pointer viewport at that scale; every other capture, and every touch capture, keeps the default.
+ */
+export function viewportOf(profile, state = {}) {
+  const taller = profile.touch ? undefined : state.viewportHeight?.[profile.scale];
+  return { width: profile.width, height: taller ?? (profile.touch ? TOUCH_HEIGHT : POINTER_HEIGHT) };
 }
 
 /** Computes the capture clip box with margin, separating viewport overflow (A32.4) from positioning errors. */
@@ -3183,6 +3212,11 @@ export function summaryMarkdown({ component, options, states, allStates = Object
       const shiftedLabel = row.missingImages ? "missing" : row.sizeMismatch ? "size mismatch" : row.shiftedChanged === null ? "no overlap" : String(row.shiftedChanged);
       lines.push(`| ${cell(row.state)} | ${cell(row.profile)} | (${signed(row.dx)}, ${signed(row.dy)}) | ${row.unshiftedChanged} | ${shiftedLabel} | ${cell(row.ruling)} | ${row.pass ? "pass" : "FAIL"} |`);
     }
+  }
+  const taller = captures.filter(c => c.viewportHeight !== undefined);
+  if (taller.length) {
+    lines.push("", "## Taller viewport", "", "Both sides of these captures used the declared pointer viewport height.", "",
+      ...taller.map(c => `- ${c.state} ${profileName(c.profile)}: ${c.viewportHeight} px`));
   }
   if (notComparable.length) {
     const overflowNc = notComparable.filter(c =>
