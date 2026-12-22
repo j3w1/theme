@@ -135,13 +135,15 @@
     user-select: text;
   }
   .j3-select .j3-select-search + [role="listbox"] > .j3-select-option { scroll-margin-top: 42px; }
+  /* The last row's hanging letters end with the list, so they never make it scroll. */
+  .j3-select .j3-popover-panel [role="listbox"] { overflow: clip; }
   .j3-select .j3-select-option {
     width: 100%;
     padding: var(--v5-size-space-4) var(--v5-size-space-8);
     gap: var(--v5-size-space-4);
     text-align: start;
     white-space: nowrap;
-    /* Sideways only: large text hangs a pixel below its 24 px row, and must not lose it. */
+    /* Sideways only: large text hangs a pixel below its 24 px row, into the next one. */
     overflow: clip visible;
     line-height: 0.9999998125rem;
   }

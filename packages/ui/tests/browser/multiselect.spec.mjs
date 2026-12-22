@@ -249,6 +249,9 @@ test("the filter's text is not cut at 200% text size", verification({
     return line.top + line.height / 2 - (box.top + box.height / 2);
   });
   expect(Math.abs(off)).toBeLessThanOrEqual(1);
+  // Four short rows fit, so letters that hang below a row must not make the list scroll.
+  const scroll = await panel.locator(".j3-scroll-area-viewport").evaluate(el => el.scrollHeight - el.clientHeight);
+  expect(scroll).toBe(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
