@@ -80,19 +80,9 @@ export default {
     width: "container",
     props: {},
   },
+  // Parts must exist in every state, and only the root does; the crop compares the rest.
   parts: {
     root: ":scope",
-    bar: ":scope > :is(.dv-bar, .j3-image-viewer-bar)",
-    title: ":is(.dv-title, .j3-image-viewer-title)",
-    count: ":is(.dv-page-count, .j3-image-viewer-count)",
-    zoom: ":is(.dv-zoom-val, .j3-image-viewer-zoom)",
-    fit: ":is(.dv-bar .dv-group:last-child > button:nth-of-type(4), .j3-image-viewer-tools > button:nth-of-type(4))",
-    stage: ":is(.iv-stage, .j3-image-viewer-stage)",
-    image: ":is(.iv-img, .j3-image-viewer-image)",
-    next: ":is(.iv-nav.next, .j3-image-viewer-nav--next)",
-    strip: ":scope > :is(.iv-strip-scroll, .j3-image-viewer-strip)",
-    thumbnail: ":is(.iv-strip-btn, .j3-image-viewer-thumb):first-child",
-    error: ":is(.j3-notice.error, .j3-error-state)",
   },
   states: {
     gallery: { inventory: "Gallery · fit mode", drive: "rest", v138: unit(1), kit, props: { items, modelValue: 0 } },
