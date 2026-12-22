@@ -164,6 +164,17 @@ describe("useViewerMotion", () => {
     expect(pan.value.x).toBe(edge);
   });
 
+  it("leaves the picture where it was let go with reduced motion", () => {
+    const { stage, pan, motion } = setup();
+    motion.scale(2);
+    still = true;
+    fire(stage, "pointerdown", 200, 150, { t: 1000 });
+    for (let step = 1; step <= 3; step += 1) fire(stage, "pointermove", 200 - step * 10, 150, { t: 1000 + step * 10 });
+    fire(stage, "pointerup", 170, 150, { t: 1031 });
+    expect(frames).toEqual([]);
+    expect(pan.value).toEqual({ x: -30, y: 0 });
+  });
+
   it("keeps what is under the pointer in place while it zooms, and stays between 25 % and 800 %", () => {
     const { pan, zoom, motion } = setup();
     motion.scale(2, { clientX: 300, clientY: 150 });
