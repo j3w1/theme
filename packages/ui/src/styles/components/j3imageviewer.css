@@ -81,6 +81,8 @@
     min-width: 0;
   }
 
+  .j3-image-viewer :is(.j3-image-viewer-tool, .j3-image-viewer-thumb) { line-height: calc(1.384615rem * 0.8125); }
+
   /* J3Button's own hover rule outranks this one, so a pressed tool still answers the pointer, as in v1.38. */
   .j3-image-viewer :is(.j3-image-viewer-tool, .j3-image-viewer-thumb)[aria-pressed="true"] {
     background-color: var(--color-v5-select);

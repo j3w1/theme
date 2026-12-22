@@ -41,7 +41,8 @@ test("J3ImageViewer draws the v1.38 gallery on v5 roles, with hover and keyboard
   expect(await css(root, "padding-top", "row-gap", "background-color")).toEqual(["0px", "0px", V5.canvas]);
   expect(await css(root.locator(".j3-image-viewer-bar"), "background-color", "border-bottom-color", "padding-left")).toEqual([V5.raised, V5.rule, "10px"]);
   expect(await css(stage, "background-color", "touch-action", "cursor")).toEqual([V5.raised, "pan-y", "auto"]);
-  expect((await stage.boundingBox()).height).toBe(370);
+  const { height } = page.viewportSize();
+  expect((await stage.boundingBox()).height).toBeCloseTo(Math.max(280, Math.min(370, height * 0.42)), 0);
   expect(await css(root.locator(".j3-image-viewer-strip"), "background-color", "border-top-color")).toEqual([V5.raised, V5.rule]);
 
   await page.mouse.move(2, 2);
@@ -84,7 +85,8 @@ test("J3ImageViewer zooms around the pointer, pans 1:1 and frames the view in th
   states: ["zoomed", "panned", "minimap", "own-size"], variants: ["wheel", "double-click", "drag"],
   note: "Chromium with reduced motion, so a drag ends where the pointer ends. Checks that the picture point under the wheel stays put within 1 px, that a drag moves the picture by the pointer's distance, and the minimap frame.",
 }), async ({ browser }) => {
-  await withPage(browser, { reducedMotion: "reduce" }, async (page) => {
+  // Narrow enough that the zoomed picture is wider than the stage, so it can pan both ways.
+  await withPage(browser, { reducedMotion: "reduce", viewport: { width: 700, height: 900 } }, async (page) => {
     const stage = page.locator("#gallery .j3-image-viewer-stage");
     const image = page.locator("#gallery .j3-image-viewer-image");
     const { box } = await middle(stage);
@@ -98,7 +100,8 @@ test("J3ImageViewer zooms around the pointer, pans 1:1 and frames the view in th
     // At fit the page keeps a downward scroll.
     await page.mouse.wheel(0, 100);
     await expect(zoomValue(page)).toHaveText("100%");
-    await page.evaluate(() => scrollTo(0, 0));
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
+    await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
     for (const value of ["125%", "150%", "175%", "200%"]) {
       await page.mouse.wheel(0, -100);
       await expect(zoomValue(page)).toHaveText(value);
@@ -153,13 +156,15 @@ test("J3ImageViewer keyboard journey, full screen and details", verification({
   await page.keyboard.press("ArrowLeft");
   await page.keyboard.press("ArrowLeft");
   await page.keyboard.press("i");
-  await expect(root.locator(".j3-image-viewer-info")).toHaveCSS("width", "220px");
+  const viewport = page.viewportSize();
+  const stageWidth = (await stage.boundingBox()).width;
+  await expect(root.locator(".j3-image-viewer-info")).toHaveCSS("width", viewport.width > 640 ? "220px" : `${stageWidth}px`);
   await page.keyboard.press("r");
   await expect(root.locator(".j3-image-viewer-image").last()).toHaveAttribute("style", /rotate\(90deg\)/);
 
   await page.keyboard.press("f");
   await expect(root).toBeFocused();
-  expect(await root.boundingBox()).toEqual({ x: 0, y: 0, width: 1280, height: 720 });
+  expect(await root.boundingBox()).toEqual({ x: 0, y: 0, ...viewport });
   await expect(tool(page, "Exit")).toHaveAttribute("aria-pressed", "true");
   await page.keyboard.press("Shift+Tab");
   await expect(root.locator(".j3-image-viewer-thumb").last()).toBeFocused();
@@ -237,6 +242,7 @@ test("J3ImageViewer and J3Lightbox respond to touch, reduced motion and forced c
       send("pointermove", -40);
       send("pointermove", -90);
       send("pointerup", -90);
+      delete el.setPointerCapture;
     }, at);
     await expect(page.locator("#shown")).toHaveText("1");
     await page.touchscreen.tap(at.x, at.y);
