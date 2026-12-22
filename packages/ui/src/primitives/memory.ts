@@ -118,7 +118,8 @@ function schedule(urgent: boolean) {
     window.addEventListener("beforeunload", leaving);
     timer = setTimeout(() => {
       timer = undefined;
-      schedule(false);
+      // A test environment can remove its document while this waits (#521); there is no history left to write to.
+      if (typeof window !== "undefined") schedule(false);
     }, Math.max(0, refilled + REFILL - now));
   }
 }
