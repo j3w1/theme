@@ -47,6 +47,9 @@ export default {
       v138: unit(1),
       kit: "#pf-sheet-viewer",
       parts: {
+        bar: ".dv-bar, .j3-sheet-viewer-bar",
+        "copy-selection-icon": ":is(.dv-bar button[aria-label='Copy selection'], .j3-sheet-viewer-bar button[aria-label='Copy selection']) svg",
+        "copy-sheet-icon": ":is(.dv-bar button[aria-label='Copy sheet'], .j3-sheet-viewer-bar button[aria-label='Copy sheet']) svg",
         table: "table",
         corner: "thead th:first-child",
         heading: "thead th:nth-child(3)",
