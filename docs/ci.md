@@ -320,7 +320,7 @@ description is refused otherwise:
   A live phone sheet (touch, bottom edge on the viewport's) is always cropped at exactly its border box (A168): the page
   behind its scrim is page context. Both sides must pass the same containment check and have identical edges, or the
   capture fails. Each side's computed `::backdrop` values are compared as part `::backdrop` and listed per capture in
-  `summary.md`. `values.json` records where the sheet draws text, icons and lines (`pixels.sheetLayout`), which
+  `summary.md`. `values.json` records where the sheet draws text, icons, lines and a selected row (`pixels.sheetLayout`), which
   `region-mask-attribution.mjs` uses to count changed pixels per element.
 
 Every committed allow entry in `packages/ui/tests/parity/*.mjs` carries A61.1 machine data: a unique kebab-case `id`,
