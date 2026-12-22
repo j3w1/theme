@@ -125,6 +125,7 @@ import J3NodeChip from "./components/J3NodeChip.vue";
 import J3FxRate from "./components/J3FxRate.vue";
 import J3FxConverter from "./components/J3FxConverter.vue";
 import J3TimeRange from "./components/J3TimeRange.vue";
+import J3AssetRow from "./components/J3AssetRow.vue";
 import J3Ledger from "./components/J3Ledger.vue";
 import J3Reconcile from "./components/J3Reconcile.vue";
 // C5 components: imports (C5 coordinator).
@@ -421,6 +422,13 @@ export type {
   J3TimeRangeProps,
   J3TimeRangeSlots,
 } from "./components/J3TimeRange.vue";
+export { J3AssetRow };
+export type {
+  J3AssetRowEvents,
+  J3AssetRowProps,
+  J3AssetRowSelectPayload,
+  J3AssetRowSlots,
+} from "./components/J3AssetRow.vue";
 export { J3Ledger };
 export type { J3LedgerEvents, J3LedgerItem, J3LedgerProps, J3LedgerStatus } from "./components/J3Ledger.vue";
 export { J3Reconcile };
@@ -667,6 +675,7 @@ export const components: {
   readonly J3FxRate: typeof J3FxRate;
   readonly J3FxConverter: typeof J3FxConverter;
   readonly J3TimeRange: typeof J3TimeRange;
+  readonly J3AssetRow: typeof J3AssetRow;
   readonly J3Ledger: typeof J3Ledger;
   readonly J3Reconcile: typeof J3Reconcile;
   // C5 components (C5 coordinator).
@@ -787,6 +796,7 @@ export const components: {
   J3FxRate,
   J3FxConverter,
   J3TimeRange,
+  J3AssetRow,
   J3Ledger,
   J3Reconcile,
   // C5 components (C5 coordinator).
@@ -932,6 +942,7 @@ declare module "vue" {
     J3FxRate: typeof J3FxRate;
     J3FxConverter: typeof J3FxConverter;
     J3TimeRange: typeof J3TimeRange;
+    J3AssetRow: typeof J3AssetRow;
     J3Ledger: typeof J3Ledger;
     J3Reconcile: typeof J3Reconcile;
     // C5 components (C5 coordinator).

@@ -84,7 +84,12 @@ import {
   graphMetadata,
   nodeChipMetadata,
 } from "../../packages/ui/src/metadata/graph.ts";
-import { fxConverterMetadata, fxRateMetadata, timeRangeMetadata } from "../../packages/ui/src/metadata/markets.ts";
+import {
+  assetRowMetadata,
+  fxConverterMetadata,
+  fxRateMetadata,
+  timeRangeMetadata,
+} from "../../packages/ui/src/metadata/markets.ts";
 import { ledgerMetadata, reconcileMetadata } from "../../packages/ui/src/metadata/ledger.ts";
 // C5 components: metadata imports (C5 coordinator).
 import { platformMarkMetadata } from "../../packages/ui/src/metadata/marks.ts";
@@ -593,6 +598,11 @@ const records = [
     name: "J3TimeRange", ...timeRangeMetadata,
     keyboard: "The group is one tab stop: the chosen period, else the first enabled period. ArrowLeft, ArrowRight, ArrowUp and ArrowDown move selection and focus together, wrapping at either end; Home and End choose the first and last enabled period. Disabled periods and disabled groups are skipped. Keyboard focus draws a 1 px solid v5 focus ring 1 px inside the period segment, never after a mouse press.",
     accessibility: "Compact segmented time-period radio group delegating to J3Segmented with standard finance defaults (1D, 7D, 1M, 3M, 6M, YTD, 1Y, All, Custom) or custom string, number, and option objects (supporting per-option disabled state, skipping sparse holes, and deduplicating options by value using the first-occurrence rule). Choosing Custom emits both update:modelValue and custom. Chosen period hover uses color.v5.on-hover and chosen press uses color.v5.on-press on both the sliding thumb and pre-thumb fallback; under forced-colors: active, enabled chosen periods force Highlight/HighlightText over hover, active, and selected states while disabled chosen periods render at full opacity in GrayText on Canvas with a 1 px GrayText border so disabled selection stays legible. Wraps into balanced rows on narrow widths and scrolls sideways on coarse pointers. Selection follows the provider and defaults to off for chrome.",
+  },
+  {
+    name: "J3AssetRow", ...assetRowMetadata,
+    keyboard: "When interactive is true (default), the row is one native button tab stop: Enter or Space activates it and emits select with { code, name, amount }, drawing a 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only. When interactive is false or loading is true, the row adds no tab stop.",
+    accessibility: "Displays one account or market instrument in a four-column aligned grid: a fixed-pixel 32 px J3CurrencyCoin (or, when initials is set, a circular initials badge that is 32 px at the default text size and grows with text scaling, as its column does), wrapping account name and subtitle/code, an optional 68 x 22 px inline mini sparkline (hidden in containers at or below 550 px and on coarse pointers so values never crowd), and a right-aligned tabular J3Money figure over an optional unsigned directional change pill built on J3Status. Interactive rows expose aria-pressed reflecting selected, fill with color.v5.hover when selected or hovered under hover pointers, color.v5.on-hover / color.v5.on-press when hovered or pressed while selected (D-062), and color.v5.select when pressed. Respects usePrivacyMode masking through J3Money; loading renders an avatar J3Skeleton with aria-busy; forced-colors mode highlights selected rows in Highlight/HighlightText. Selection follows the provider and defaults to on for content.",
   },
   {
     name: "J3Ledger", ...ledgerMetadata,

@@ -70,7 +70,7 @@ const names = [
   "J3StackBar", "J3Gauge", "J3Latency",
   "J3Table", "J3DataTable", "J3FilterBar",
   "J3Graph", "J3NodeChip",
-  "J3FxRate", "J3FxConverter", "J3TimeRange",
+  "J3FxRate", "J3FxConverter", "J3AssetRow", "J3TimeRange",
   "J3Ledger", "J3Reconcile",
   // C5 components (C5 coordinator).
   "J3PlatformMark",
@@ -225,6 +225,13 @@ const requiredTokens = {
     "--v5-size-gap", "--v5-size-hair", "--v5-size-space-12", "--v5-type-font-panel", "--v5-type-font-ui", "--v5-type-font-caption", "--v5-type-mono",
     "--v5-motion-motion-fast", "--v5-motion-motion-ease",
   ], // C3 row 43
+  J3AssetRow: [
+    "--color-v5-text", "--color-v5-bright", "--color-v5-heading", "--color-v5-subtle",
+    "--color-v5-hover", "--color-v5-select", "--color-v5-on-hover", "--color-v5-on-press", "--color-v5-focus",
+    "--v5-size-hair", "--v5-size-space-2", "--v5-size-space-4", "--v5-size-space-8", "--v5-size-space-12",
+    "--v5-type-mono", "--v5-type-font-panel", "--v5-type-font-ui", "--v5-type-font-caption",
+    "--v5-motion-motion-fast", "--v5-motion-motion-ease",
+  ], // C3 row 44
   J3TimeRange: [
     "--color-v5-structure", "--color-v5-canvas", "--color-v5-text", "--color-v5-muted", "--color-v5-heading",
     "--color-v5-select", "--color-v5-selected", "--color-v5-bright", "--color-v5-on-hover", "--color-v5-on-press",
@@ -425,7 +432,7 @@ test("the focus table covers every shipped component in it and only them", async
     "J3StackBar", "J3Gauge", "J3Latency",
     "J3Table", "J3DataTable", "J3FilterBar",
     "J3Graph", "J3NodeChip",
-    "J3FxRate", "J3FxConverter", "J3TimeRange",
+    "J3FxRate", "J3FxConverter", "J3AssetRow", "J3TimeRange",
     "J3Ledger", "J3Reconcile",
   ];
   const c4 = [

@@ -175,6 +175,7 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3FxConverter | The target currency selector trigger | 1 px solid v5 focus red, 2 px outside its edge |
 | J3FxConverter | The primary convert or refresh button | 1 px solid v5 focus red, 1 px outside its edge |
 | J3TimeRange | The group's one tab stop: the chosen period, else the first enabled period | 1 px solid v5 focus red, 1 px inside its edge |
+| J3AssetRow | The interactive asset row button | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Ledger | Its scroll area's viewport, when height is set and the list scrolls (tabindex 0) | J3ScrollArea's ring |
 | J3Ledger | Each movement row select button | 1 px solid v5 focus red, 2 px inside its edge |
 | J3Ledger | A movement's evidence link (when evidence is set) | 1 px solid v5 focus red, 2 px outside its edge |
