@@ -8,7 +8,7 @@
 
   .j3-milestone-track .j3-milestone-track-row {
     display: grid;
-    grid-template-columns: min(10ch, 34%) minmax(0, 1fr) auto;
+    grid-template-columns: 10ch minmax(0, 1fr) auto;
     gap: var(--v5-size-space-8);
     align-items: center;
     min-height: 38px;

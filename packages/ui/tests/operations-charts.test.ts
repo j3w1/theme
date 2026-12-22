@@ -11,6 +11,7 @@ import UI, {
   J3Heatmap,
   J3MilestoneTrack,
   J3Provider,
+  J3ScrollArea,
   J3UptimeBar,
   type J3FunnelItem,
   type J3GanttItem,
@@ -577,17 +578,85 @@ describe("J3Heatmap", () => {
 // Happy DOM does not lay out grids or emulate forced colours. Check the rules
 // matching the rendered parts here, then measure them in the browser fixture.
 describe("Operations chart style contracts", () => {
-  function declarations(sheet: string, part: Element, media = "") {
+  function declarations(sheet: string, part: Element, media = "", container?: string) {
     const css = readFileSync(join(import.meta.dirname, "../src/styles/components", sheet + ".css"), "utf8");
     const values: Record<string, string> = {};
     postcss.parse(css).walkRules((rule) => {
       const parent = rule.parent;
       const query = parent?.type === "atrule" && parent.name === "media" ? parent.params : "";
+      const size = parent?.type === "atrule" && parent.name === "container" ? parent.params : "";
+      if (container !== undefined && size !== container) return;
       if (query !== media || !part.matches(rule.selector)) return;
       rule.walkDecls((decl) => { values[decl.prop] = decl.value; });
     });
     return values;
   }
+
+  it("keeps the activity axis and wrapping weekday column on the same 28px track at 200%", () => {
+    const plot = mount(J3Heatmap, { props: { items: HEATMAP_ACTIVITY } });
+    const styles = (part: string) => declarations("j3heatmap", plot.get(".j3-heatmap-" + part).element);
+    expect(styles("grid")["--_j3-heatmap-label-width"]).toBe("28px");
+    expect(styles("row")["grid-template-columns"]).toBe("var(--_j3-heatmap-label-width) minmax(0, 1fr)");
+    expect(styles("axis")["margin-inline-start"]).toBe("calc(var(--_j3-heatmap-label-width) + var(--v5-size-space-8))");
+    expect(styles("row-label")["overflow-wrap"]).toBe("anywhere");
+  });
+
+  it("allows the compressed blank weekdays to wrap inside the same track", () => {
+    const items = new Array<number>(10);
+    items[0] = 1;
+    items[9] = 2;
+    const days = mount(J3Heatmap, { props: { items, columns: 1 } }).get(".j3-heatmap-empty-days");
+    expect(declarations("j3heatmap", days.element)["white-space"]).toBe("pre-line");
+  });
+
+  it("reserves the stage, count and share widths above the compact funnel breakpoint", () => {
+    const row = mount(J3Funnel, { props: { items: CARGO } }).get(".j3-funnel-step");
+    expect(declarations("j3funnel", row.element, "", "")["grid-template-columns"])
+      .toBe("minmax(9ch, 1fr) minmax(0, 2fr) 6ch 7ch");
+  });
+
+  it("keeps a ten-character task and eleven-character range on the fine-pointer schedule", () => {
+    const row = mount(J3Gantt, { props: { items: SCHEDULE } }).get(".j3-gantt-task");
+    expect(declarations("j3gantt", row.element, "", "")["grid-template-columns"])
+      .toBe("minmax(10ch, 1fr) minmax(0, 2fr) 11ch");
+  });
+
+  it("shows the overflowing touch schedule's horizontal indicator before any interaction", async () => {
+    const media = vi.spyOn(window, "matchMedia").mockImplementation((query) =>
+      ({ matches: query === "(pointer: coarse)", media: query }) as MediaQueryList);
+    const gantt = mount(J3Gantt, { props: { items: SCHEDULE } });
+    try {
+      await nextTick();
+      const viewport = gantt.get(".j3-scroll-area-viewport").element;
+      Object.defineProperties(viewport, { clientWidth: { value: 362 }, scrollWidth: { value: 500 } });
+      gantt.getComponent(J3ScrollArea).vm.measure();
+      await nextTick();
+      const gutter = gantt.get(".j3-scroll-area-gutter--across");
+      expect(gutter.classes()).not.toContain("j3-scroll-area-gutter--shown");
+      expect(declarations("j3gantt", gutter.element, "(pointer: coarse)")).toMatchObject({
+        visibility: "visible", opacity: "1", "pointer-events": "none",
+      });
+    } finally {
+      gantt.unmount();
+      media.mockRestore();
+    }
+  });
+
+  it("starts milestone stop text after the full ten-character status column", () => {
+    const row = mount(J3MilestoneTrack, { props: { items: STOPS } }).get(".j3-milestone-track-row");
+    expect(declarations("j3milestonetrack", row.element, "", "")["grid-template-columns"])
+      .toBe("10ch minmax(0, 1fr) auto");
+  });
+
+  it("distributes a single uptime strip with flex and leaves dense histories on the grid", () => {
+    const history = (count: number) => mount(J3UptimeBar, {
+      props: { items: Array.from({ length: count }, (_, i) => HEALTH[i % HEALTH.length]!) },
+    }).get(".j3-uptime-bar-history").element;
+    const strip = history(36);
+    expect(declarations("j3uptimebar", strip)).toMatchObject({ display: "flex", height: "36px" });
+    expect(declarations("j3uptimebar", strip.firstElementChild!).flex).toBe("1");
+    expect(declarations("j3uptimebar", history(288))).toMatchObject({ display: "grid", "grid-auto-rows": "36px" });
+  });
 
   it("reserves a full week between Apr 7 and Apr 15 without enlarging the weekday header", () => {
     const items = Array.from({ length: 21 }, (_, i) => ({ label: `Apr ${i + 1}`, day: i + 1, value: i }));

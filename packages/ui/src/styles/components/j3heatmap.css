@@ -1,7 +1,7 @@
 /* J3Heatmap (C3 row 18): hour-by-weekday activity grid and weekday calendar on approved v5 roles (A15, D-061). */
 @layer j3.components {
   .j3-heatmap .j3-heatmap-grid {
-    --_j3-heatmap-label-width: max(28px, 3ch);
+    --_j3-heatmap-label-width: 28px;
     --_j3-heatmap-cell-height: clamp(13px, 3cqi, 23px);
     display: grid;
     gap: var(--v5-size-space-4);
@@ -29,9 +29,18 @@
   }
 
   .j3-heatmap .j3-heatmap-empty-days {
-    white-space: pre;
+    container-type: inline-size;
+    white-space: pre-line;
     line-height: calc(max(1lh, var(--_j3-heatmap-cell-height)) + var(--v5-size-space-4));
     margin-block: calc(var(--v5-size-space-4) / -2);
+  }
+
+  /* A wrapped weekday shares its row gap between two lines, even in a long blank run. */
+  @container (width < 3ch) {
+    .j3-heatmap .j3-heatmap-empty-days > span {
+      display: block;
+      line-height: calc(1lh - var(--v5-size-space-2));
+    }
   }
 
   .j3-heatmap .j3-heatmap-cells {

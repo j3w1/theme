@@ -8,7 +8,7 @@
 
   .j3-funnel .j3-funnel-step {
     display: grid;
-    grid-template-columns: minmax(min(9ch, 30%), 1fr) minmax(0, 2fr) min(6ch, 22%) min(7ch, 24%);
+    grid-template-columns: minmax(9ch, 1fr) minmax(0, 2fr) 6ch 7ch;
     gap: var(--v5-size-space-8);
     align-items: center;
     min-height: 28px;
