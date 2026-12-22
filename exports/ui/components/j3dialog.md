@@ -102,6 +102,7 @@ Import from `@j3w1/ui`.
 - `--v5-motion-motion-ease`
 - `--v5-motion-motion-fast`
 - `--v5-motion-motion-regular`
+- `--v5-size-space-10`
 - `--v5-size-space-12`
 - `--v5-size-space-16`
 - `--v5-size-space-8`

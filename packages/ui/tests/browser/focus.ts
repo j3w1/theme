@@ -1,4 +1,4 @@
-import { createApp, h, nextTick, ref } from "vue";
+import { createApp, defineComponent, h, nextTick, provide, ref } from "vue";
 import UI, {
   J3Button, J3Cluster, J3Grid, J3Icon, J3Kbd, J3Match, J3Popover, J3Provider, J3ScrollArea, J3Stack, J3Status,
   J3Thumbnail, J3Tooltip, J3VirtualList,
@@ -57,6 +57,7 @@ import { J3PlatformMark } from "../../src/index";
 import { J3BarcodeLabel } from "../../src/index";
 import { J3DocumentCard, J3DocumentGallery } from "../../src/index";
 import { J3FileBrowser } from "../../src/index";
+import { J3ImageViewer, J3Lightbox } from "../../src/index";
 // C6 components: one import statement each (C5/C6 coordinator).
 import { J3Code, J3CodeEditor, J3Diagnostics, J3DiffView, J3EditorSearch, J3JsonViewer, J3LogViewer, J3Terminal } from "../../src/index";
 import { J3DocsSearch, J3ExampleFrame, J3PageActions, J3VersionSwitch } from "../../src/docs";
@@ -86,6 +87,11 @@ const drawerOpen = ref(false);
 (window as unknown as { __setFocusDrawerOpen?: (value: boolean) => void }).__setFocusDrawerOpen = (value) => {
   drawerOpen.value = value;
 };
+// C5 components (C5 coordinator): the lightbox shown inline, as the docs show it.
+const LightboxSpecimen = defineComponent(() => {
+  provide("j3-specimen", true);
+  return () => h(J3Lightbox, { open: true, title: "Parcel preview", alt: "Parcel outline", src: image, index: 1, total: 3 });
+});
 const box = (name: string, child: unknown) => h("div", { "data-c0": name, style: "margin: 0 0 24px; width: 320px" }, [child as never]);
 
 const target = document.body.appendChild(document.createElement("section"));
@@ -409,6 +415,15 @@ createApp(() => [
     modelValue: "tokens.css",
     footer: "2 items · 1 selected",
   }, { detail: () => "tokens.css · 18 KB" })),
+  // Both bodies are held short so their scroll areas scroll and become tab stops.
+  box("J3ImageViewer", [
+    h("style", "#focus-rings .j3-image-viewer-strip, #focus-rings .j3-lightbox .j3-dialog-body { height: 80px; }"),
+    h(J3ImageViewer, {
+      modelValue: 1,
+      items: ["Front", "Side", "Back"].map(title => ({ title, src: image, meta: { Format: "SVG" } })),
+    }),
+  ]),
+  box("J3Lightbox", h(LightboxSpecimen)),
   // C6 components (C5/C6 coordinator).
   box("J3Code", [
     h(J3Code, {
