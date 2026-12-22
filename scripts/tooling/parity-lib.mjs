@@ -48,7 +48,7 @@ const VALUE_ONLY_PROPERTIES = new Set([...MEASURED_STYLE_PROPERTIES, "font-face"
 export const KIT_MOTION_CSS = "@media (prefers-reduced-motion: reduce) { #parity *, #parity *::before, #parity *::after { " +
   "transition-duration: 0.01ms !important; transition-delay: 0s !important; } }";
 
-// A132: only the components whose D-082 references were measured with this switch use it. It also changes
+// A132: only the components whose D-082 references were confirmed in runs with this switch use it. It also changes
 // fractional-DPR text, so every other component keeps the browser its pins were recorded with.
 const SKIA_SWITCH_COMPONENTS = new Set(["j3documentgallery", "j3graph"]);
 export const parityBrowserArgs = id => SKIA_SWITCH_COMPONENTS.has(id) ? ["--disable-skia-runtime-opts"] : [];
