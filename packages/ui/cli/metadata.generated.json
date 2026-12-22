@@ -599,6 +599,11 @@
       "name": "J3Wizard",
       "id": "j3wizard",
       "import": "@j3w1/ui"
+    },
+    {
+      "name": "J3WorkspaceSwitcher",
+      "id": "j3workspaceswitcher",
+      "import": "@j3w1/ui"
     }
   ],
   "nativeControls": [
@@ -2881,6 +2886,7 @@
     "j3-wizard-sr",
     "j3-wizard-step",
     "j3-wizard-step--done",
-    "j3-wizard-steps"
+    "j3-wizard-steps",
+    "j3-workspace-switcher"
   ]
 }

@@ -79,6 +79,7 @@ import J3PageHeader from "./components/J3PageHeader.vue";
 import J3CommandPalette from "./components/J3CommandPalette.vue";
 import J3Tabs from "./components/J3Tabs.vue";
 import J3AppBar from "./components/J3AppBar.vue";
+import WorkspaceSwitcher from "./components/J3WorkspaceSwitcher.vue";
 import J3Disclosure from "./components/J3Disclosure.vue";
 import J3Tree from "./components/J3Tree.vue";
 import J3Menu from "./components/J3Menu.vue";
@@ -233,6 +234,15 @@ export type { J3TabsEvents, J3TabsItem, J3TabsOption, J3TabsProps, J3TabsSlots }
 export { J3AppBar };
 export { J3_APP_BAR_VERSION_KEY } from "./metadata/app-bar";
 export type { J3AppBarFit, J3AppBarProps, J3AppBarSlots, J3AppBarVersionContext } from "./components/J3AppBar.vue";
+// Generic, as J3Select: the runtime options stay visible to catalogue readers.
+export const J3WorkspaceSwitcher = WorkspaceSwitcher as typeof WorkspaceSwitcher & Pick<import("vue").ComponentOptions, "props" | "emits">;
+export type {
+  J3WorkspaceSwitcherEvents,
+  J3WorkspaceSwitcherItem,
+  J3WorkspaceSwitcherProps,
+  J3WorkspaceSwitcherSlots,
+  J3WorkspaceSwitcherValue,
+} from "./metadata/workspace-switcher";
 export { J3Disclosure };
 export type { J3DisclosureEvents, J3DisclosureProps, J3DisclosureSlots, J3DisclosureVariant } from "./components/J3Disclosure.vue";
 export { J3Tree };
@@ -629,6 +639,7 @@ export const components: {
   readonly J3CommandPalette: typeof J3CommandPalette;
   readonly J3Tabs: typeof J3Tabs;
   readonly J3AppBar: typeof J3AppBar;
+  readonly J3WorkspaceSwitcher: typeof J3WorkspaceSwitcher;
   readonly J3Disclosure: typeof J3Disclosure;
   readonly J3Tree: typeof J3Tree;
   readonly J3Menu: typeof J3Menu;
@@ -750,6 +761,7 @@ export const components: {
   J3CommandPalette,
   J3Tabs,
   J3AppBar,
+  J3WorkspaceSwitcher,
   J3Disclosure,
   J3Tree,
   J3Menu,
@@ -896,6 +908,7 @@ declare module "vue" {
     J3CommandPalette: typeof J3CommandPalette;
     J3Tabs: typeof J3Tabs;
     J3AppBar: typeof J3AppBar;
+    J3WorkspaceSwitcher: typeof J3WorkspaceSwitcher;
     J3Disclosure: typeof J3Disclosure;
     J3Tree: typeof J3Tree;
     J3Menu: typeof J3Menu;

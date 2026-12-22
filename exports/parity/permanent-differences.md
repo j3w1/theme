@@ -2,7 +2,7 @@
 
 Generated from `packages/ui/tests/parity/*.mjs` for `@j3w1/ui` `5.0.0-alpha.0` (A61.1).
 
-Permanent entries: **1056** across **59** components. Temporary issue-triggered allowances are excluded and block release until their trigger issues close.
+Permanent entries: **1057** across **60** components. Temporary issue-triggered allowances are excluded and block release until their trigger issues close.
 
 | Entry | Component | Ruling | Plain difference | Scope | Count | Paired before / after |
 |---|---|---|---|---|---|---|
@@ -1062,3 +1062,4 @@ Permanent entries: **1056** across **59** components. Temporary issue-triggered 
 | `j3wizard/a65-back-label-shift-s0-8-busy` | J3Wizard | A65, A63 | At scale 0.8, J3Button tertiary's 17.6 px line height vs v1.38 ghost's 14.4 px shifts Back's label 1 px vertically inside the 24 px button (A63(b)/A65). | states: busy; w 412/1024/1280/1440; all DPRs; s 0.8; pointer+touch | 17 | `busy/w1024-dpr1-s0.8` · v1.38 `07ce0dd99ac3f4eb1ebf38203d831888def5b71bc0b520877d3dde1a499c2f5e` · kit `3e83f81db48eb8f3d6ecc5acc17eddfdf3bec1a2dd81dbc2e92647dedff79e8e` |
 | `j3wizard/a65-back-label-shift-s0-8-final` | J3Wizard | A65, A63 | At scale 0.8, J3Button tertiary's 17.6 px line height vs v1.38 ghost's 14.4 px shifts Back's label 1 px vertically inside the 24 px button (A63(b)/A65). | states: final; w 412/1024/1280/1440; all DPRs; s 0.8; pointer+touch | 18 | `final/w1024-dpr1-s0.8` · v1.38 `d3b1b65bca817ce1507c35130a46779dfbfa246cf63cf81e39089eb67d80807c` · kit `8dc0db927f2d0a700c8a7bc633cd01b2ac522ce1f99c3d5458fba3aa6e4f66b0` |
 | `j3wizard/a65-back-label-shift-s0-8-first` | J3Wizard | A65, A63 | At scale 0.8, J3Button tertiary's 17.6 px line height vs v1.38 ghost's 14.4 px shifts Back's label 1 px vertically inside the 24 px button (A63(b)/A65). | states: first; w 412/1024/1280/1440; all DPRs; s 0.8; pointer+touch | 17 | `first/w1024-dpr1-s0.8` · v1.38 `0c04e978e67c400a4baf7378b0508f45331e13e93fb5d3896b66b6a67a30415b` · kit `cef18f5d0a8df9c4cf0af0a66fbf288969d92a590058e260f49dceb9a0584c72` |
+| `j3workspaceswitcher/a70-1-trigger-hover-fill` | J3WorkspaceSwitcher | A70.1 | The v1.38 picker inherits a row hover fill. The select keeps its canvas fill and the same active border. | states: hover; all widths; all DPRs; all scales; pointer | 100 | value pin (`current.background-color`: `rgb(13, 7, 7)` -> `rgb(0, 0, 0)`) |

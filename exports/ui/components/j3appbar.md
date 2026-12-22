@@ -98,12 +98,13 @@ Import from `@j3w1/ui`.
 - `--v5-size-hair`
 - `--v5-size-space-10`
 - `--v5-size-space-4`
+- `--v5-size-space-6`
 - `--v5-type-font-caption`
 - `--v5-type-font-panel`
 - `--v5-type-mono`
 
 ## Related
 
-- J3WorkspaceSwitcher
+- [J3WorkspaceSwitcher](https://j3w1.github.io/theme/components/j3workspaceswitcher/)
 - [J3SidebarNav](https://j3w1.github.io/theme/components/j3sidebarnav/)
 - [J3SkipLink](https://j3w1.github.io/theme/components/j3skiplink/)

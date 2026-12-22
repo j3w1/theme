@@ -242,6 +242,10 @@ export const focusRings = {
       ring: "J3Button",
     },
   ],
+  // v1.38 html:1454 on the select field it is built from; the open list's options draw J3Select's own ring.
+  J3WorkspaceSwitcher: [
+    { part: "The listbox trigger", selector: ".j3-select-trigger", ring: { offset: 2 } },
+  ],
   // v1.38 html:4677/4703 (.j3-fold-btn:focus-visible, outline-offset -1px !important), measured on J3Disclosure under Tab.
   J3Disclosure: [
     { part: "The disclosure trigger button", selector: "button.j3-disclosure-trigger", ring: { offset: -1 } },
