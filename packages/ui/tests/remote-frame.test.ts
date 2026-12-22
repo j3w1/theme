@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mount } from "@vue/test-utils";
-import { createSSRApp, h } from "vue";
+import { createSSRApp, h, nextTick } from "vue";
 import { renderToString } from "@vue/server-renderer";
 import UI, { J3Provider, J3RemoteFrame, components, type J3RemoteFrameProps } from "../src/index";
 import { readUiStyles } from "./helpers/styles";
@@ -106,6 +106,24 @@ describe("J3RemoteFrame behaviour", () => {
     expect(safe().attributes()).toHaveProperty("inert");
     await wrapper.setProps({ state: "disconnected" });
     expect(safe().exists()).toBe(false);
+  });
+
+  it("hands focus to the new state's action when the focused control goes away, and leaves focus outside alone", async () => {
+    const outside = document.body.appendChild(document.createElement("button"));
+    const wrapper = mount(J3RemoteFrame, { props: { state: "connected", label: "Pixel 8" } as J3RemoteFrameProps, attachTo: document.body, global: { plugins: [UI] } });
+    const press = (name: string) => wrapper.findAll("button").find((button) => button.text() === name)!.element;
+    press("Pause").focus();
+    for (const [state, action] of [["paused", "Resume"], ["lost", "Reconnect"], ["disconnected", "Connect"]] as const) {
+      await wrapper.setProps({ state });
+      await nextTick();
+      expect(document.activeElement, state).toBe(press(action));
+    }
+    outside.focus();
+    await wrapper.setProps({ state: "lost" });
+    await nextTick();
+    expect(document.activeElement).toBe(outside);
+    wrapper.unmount();
+    outside.remove();
   });
 
   it("replaces the toolbar through the actions slot in every state", () => {

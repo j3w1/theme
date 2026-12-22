@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, nextTick, useTemplateRef, watch } from "vue";
 import { useSelectable } from "../config";
 import {
   REMOTE_FRAME_QUALITY,
@@ -62,10 +62,19 @@ const card = computed(() => {
   }
   return null;
 });
+
+// Another state replaces the toolbar and the card, so a focused control in them would drop keyboard focus; the new action takes it.
+const root = useTemplateRef<HTMLDivElement>("root");
+watch(state, () => {
+  const held = (root.value?.getRootNode() as Document | ShadowRoot | undefined)?.activeElement;
+  if (!held || !root.value?.contains(held)) return;
+  void nextTick(() => { if (!held.isConnected) root.value?.querySelector<HTMLElement>(".j3-remote-frame-action button")?.focus({ preventScroll: true }); });
+});
 </script>
 
 <template>
   <div
+    ref="root"
     :class="['j3-remote-frame', `j3-remote-frame--${device}`, `j3-remote-frame--${state}`]"
     :role="label ? 'group' : undefined"
     :aria-label="label || undefined"

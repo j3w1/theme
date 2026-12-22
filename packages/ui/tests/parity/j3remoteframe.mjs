@@ -16,7 +16,7 @@ const phoneScreen = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(
 // PINS START: exact differences, generated from a hosted report
 const A82 = {
   ruling: "A82: v1.38's States card inherits the docs page's prose line height; the kit keeps the line height the component sets",
-  cause: "The docs page's 1.6 line height reaches the frame in v1.38, so its title, chip and figures are taller and the bar and frame grow with them (A15, A82).",
+  cause: "The docs page's 1.6 line height reaches the frame in v1.38, so its title and figures are taller and the bar and frame grow with them (A15, A82).",
   removalTrigger: "permanent",
 };
 const A174 = {
