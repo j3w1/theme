@@ -16,7 +16,7 @@
   .j3-text-viewer[tabindex]:focus:not(:focus-visible) { outline: 0; }
   .j3-text-viewer[tabindex]:focus-visible { outline: var(--v5-size-hair) solid var(--color-v5-focus); outline-offset: 2px; }
 
-  .j3-card.j3-text-viewer--fullscreen {
+  .j3-text-viewer.j3-text-viewer--fullscreen {
     position: fixed;
     inset: 0;
     z-index: 1200;

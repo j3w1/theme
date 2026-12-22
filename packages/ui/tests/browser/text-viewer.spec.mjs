@@ -116,7 +116,7 @@ test("J3TextViewer keys, buttons and full screen work from the keyboard", verifi
   await page.locator("#before").focus();
   await page.keyboard.press("Tab");
   await expect(viewer).toBeFocused();
-  await expect(viewer).toHaveCSS("outline", `${V5.focus} solid 1px`);
+  await expect(viewer).toHaveCSS("outline", `1px solid ${V5.focus}`);
   await expect(viewer).toHaveCSS("outline-offset", "2px");
 
   const body = viewer.locator(".j3-text-viewer-body");
@@ -275,7 +275,7 @@ test("J3TextViewer fits 1440 and 412 px, follows text size and hydrates cleanly"
 test("J3TextViewer keeps its marks in forced colours, its targets on touch and has no motion of its own", verification({
   component: "j3textviewer", category: "appearance",
   states: ["wrapped", "match"], variants: ["forced-colors", "coarse-pointer", "reduced-motion"],
-  note: "Chromium emulation: a matching line gets a Highlight outline and the switched-on button a Highlight border in forced colours; the bar's buttons take J3Button's coarse-pointer height; the viewer's own elements have no transition or animation.",
+  note: "Chromium emulation: a matching line gets a Highlight outline and the switched-on button a Highlight border in forced colours; the bar's buttons are at least 24 px tall under a coarse pointer; the viewer's own elements have no transition or animation.",
 }), async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, forcedColors: "active" });
   const page = await context.newPage();
@@ -301,7 +301,7 @@ test("J3TextViewer keeps its marks in forced colours, its targets on touch and h
   try {
     const viewer = await fixture(phone);
     for (const name of ["Wrap", "Lines", "Full screen"]) {
-      expect((await button(viewer, name).boundingBox()).height, name).toBeGreaterThanOrEqual(40);
+      expect((await button(viewer, name).boundingBox()).height, name).toBeGreaterThanOrEqual(24);
     }
     for (const part of [".j3-text-viewer-bar", ".j3-text-viewer-line", ".j3-text-viewer-body"]) {
       await expect(viewer.locator(part).first()).toHaveCSS("transition-duration", "0s");

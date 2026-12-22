@@ -8,7 +8,7 @@ import { foldText, foldWords } from "./display.ts";
 export interface J3TextViewerProps {
   /** File name in the bar and the viewer's accessible name (default "Text file"). */
   title?: string;
-  /** The text to read. Lines split on LF, CRLF or CR; an empty text shows the empty card. */
+  /** The text to read. Lines split on LF, CRLF or CR; a missing or empty text shows the empty card. */
   text?: string;
   /** Show line numbers (default true). The Lines button switches them, and a later change of the prop applies too. */
   lineNumbers?: boolean;
@@ -30,7 +30,7 @@ export interface J3TextViewerSlots {}
 
 export const textViewerDefaults = {
   title: "Text file",
-  text: "",
+  text: undefined,
   lineNumbers: true,
   wrap: true,
   loading: false,
@@ -41,7 +41,7 @@ export const textViewerDefaults = {
 export const textViewerMetadata = {
   props: {
     title: { required: false, type: "string", default: textViewerDefaults.title },
-    text: { required: false, type: "string", default: textViewerDefaults.text },
+    text: { required: false, type: "string" },
     lineNumbers: { required: false, type: "boolean", default: textViewerDefaults.lineNumbers },
     wrap: { required: false, type: "boolean", default: textViewerDefaults.wrap },
     loading: { required: false, type: "boolean", default: textViewerDefaults.loading },

@@ -107,9 +107,12 @@ watch(offsets, (next, previous) => {
   const count = previous.length - 1;
   const index = Math.min(findFirstRowEndingAfter(previous, count, at), lines.value.length - 1);
   const atEnd = count === lines.value.length && at + height.value >= previous[count]! + TEXT_VIEWER.padding - 1;
+  const into = at - previous[index]!;
+  const tall = next[index + 1]! - next[index]!;
+  // A line that is now shorter than the part scrolled past keeps its last row in view.
   view.scrollTop = atEnd
     ? view.scrollHeight
-    : next[index]! + Math.min(at - previous[index]!, next[index + 1]! - next[index]!) + TEXT_VIEWER.padding;
+    : next[index]! + (into < tall ? into : Math.max(0, tall - row.value)) + TEXT_VIEWER.padding;
   top.value = view.scrollTop;
 }, { flush: "post" });
 
@@ -146,6 +149,10 @@ function measure(): void {
   }
   if (changed) offsets.value = buildRowOffsets(heights);
 }
+
+// Attributes for the root elements of J3Card and J3ScrollArea, which are not props of theirs.
+const rootAttrs = { tabindex: 0, onKeydown };
+const areaAttrs = { onScrollCapturePassive: onScroll };
 
 let observer: ResizeObserver | undefined;
 onMounted(() => {
@@ -193,10 +200,9 @@ onBeforeUnmount(() => observer?.disconnect());
     ref="card"
     :class="['j3-text-viewer', { 'j3-text-viewer--fullscreen': fullscreen }]"
     data-j3-cmp="J3TextViewer"
-    tabindex="0"
+    v-bind="rootAttrs"
     :aria-label="name"
     :selectable="resolvedSelectable"
-    @keydown="onKeydown"
   >
     <header class="j3-text-viewer-bar">
       <div class="j3-text-viewer-file">
@@ -218,7 +224,7 @@ onBeforeUnmount(() => observer?.disconnect());
       :label="`${name} text`"
       :both="!wrapped"
       :selectable="selectable"
-      @scroll.capture.passive="onScroll"
+      v-bind="areaAttrs"
     >
       <div
         ref="body"
