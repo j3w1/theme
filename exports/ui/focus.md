@@ -67,6 +67,9 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3RelativeTime | The time (tabindex 0) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3SkipLink | The link, shown while it has focus | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Breadcrumbs | Each level's link, or the parent link or button on a coarse pointer | 1 px solid v5 focus red, 2 px outside its edge |
+| J3Prose | A Markdown link | 1 px solid v5 focus red, 2 px outside its edge |
+| J3Prose | A copyable inline code chip | 1 px solid v5 focus red, 2 px outside its edge |
+| J3Prose | A table's or code block's scroll area viewport, when its content scrolls (tabindex 0) | J3ScrollArea's ring |
 | J3Splitter | The divider | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Page | Its scroll area's viewport, when height is set and the content scrolls (tabindex 0) | J3ScrollArea's ring |
 | J3PageHeader | none | no focusable element of its own |
@@ -156,6 +159,12 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3FilterBar | The search input | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
 | J3FilterBar | The active quick-filter tab stop (when filters are provided) | 1 px solid v5 focus red, 3 px inside its edge |
 | J3FilterBar | The Clear button | J3Button's ring |
+| J3Graph | The Zoom out toolbar button (when controls is true) | J3Button's ring |
+| J3Graph | The Zoom in toolbar button (when controls is true) | J3Button's ring |
+| J3Graph | The Fit to view toolbar button (when controls is true) | J3Button's ring |
+| J3Graph | Each routed edge group (tabindex 0; also highlights its label pill stroke) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3Graph | The active node chip inside the graph plane (roving tabindex 0) | 1 px solid v5 focus red, 1 px inside its edge |
+| J3NodeChip | The standalone node chip button | 1 px solid v5 focus red, 2 px outside its edge |
 | J3FxRate | none | no focusable element of its own |
 | J3FxConverter | The send amount input | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
 | J3FxConverter | The source currency selector trigger | 1 px solid v5 focus red, 2 px outside its edge |

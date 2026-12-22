@@ -83,6 +83,6 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- J3Prose
+- [J3Prose](https://j3w1.github.io/theme/components/j3prose/)
 - [J3Kbd](https://j3w1.github.io/theme/components/j3kbd/)
 - [J3Match](https://j3w1.github.io/theme/components/j3match/)

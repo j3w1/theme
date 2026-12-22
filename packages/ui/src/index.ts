@@ -68,6 +68,7 @@ import J3Text from "./components/J3Text.vue";
 import J3RelativeTime from "./components/J3RelativeTime.vue";
 import J3SkipLink, { type J3SkipLinkProps } from "./components/J3SkipLink.vue";
 import J3Breadcrumbs, { type J3BreadcrumbItem, type J3BreadcrumbsProps, type J3BreadcrumbsSlots } from "./components/J3Breadcrumbs.vue";
+import J3Prose from "./components/J3Prose.vue";
 import J3Splitter from "./components/J3Splitter.vue";
 import J3Page from "./components/J3Page.vue";
 import J3PageHeader from "./components/J3PageHeader.vue";
@@ -115,6 +116,8 @@ import J3Latency from "./components/J3Latency.vue";
 import J3Table from "./components/J3Table.vue";
 import J3DataTable from "./components/J3DataTable.vue";
 import J3FilterBar from "./components/J3FilterBar.vue";
+import J3Graph from "./components/J3Graph.vue";
+import J3NodeChip from "./components/J3NodeChip.vue";
 import J3FxRate from "./components/J3FxRate.vue";
 import J3FxConverter from "./components/J3FxConverter.vue";
 import J3TimeRange from "./components/J3TimeRange.vue";
@@ -200,6 +203,8 @@ export { J3RelativeTime };
 export type { J3RelativeTimeProps } from "./components/J3RelativeTime.vue";
 export { J3SkipLink, type J3SkipLinkProps };
 export { J3Breadcrumbs, type J3BreadcrumbItem, type J3BreadcrumbsProps, type J3BreadcrumbsSlots };
+export { J3Prose };
+export type { J3ProseElement, J3ProseProps } from "./components/J3Prose.vue";
 export { J3Splitter };
 export type { J3SplitterProps } from "./components/J3Splitter.vue";
 export { J3Page };
@@ -358,6 +363,37 @@ export { J3DataTable };
 export type { J3DataTableEvents, J3DataTableProps, J3DataTableSlots } from "./components/J3DataTable.vue";
 export { J3FilterBar };
 export type { J3FilterBarEvents, J3FilterBarProps, J3FilterBarSlots } from "./components/J3FilterBar.vue";
+export { J3Graph };
+export type {
+  J3GraphColorRole,
+  J3GraphControls,
+  J3GraphDensity,
+  J3GraphEvents,
+  J3GraphGroup,
+  J3GraphLayout,
+  J3GraphLayoutFn,
+  J3GraphLayoutInput,
+  J3GraphLayoutPlacement,
+  J3GraphLayoutResult,
+  J3GraphLegendItem,
+  J3GraphLegendSlotProps,
+  J3GraphLink,
+  J3GraphMethods,
+  J3GraphNode,
+  J3GraphNodeId,
+  J3GraphProps,
+  J3GraphPulseKind,
+  J3GraphPulseOptions,
+  J3GraphSlotProps,
+  J3GraphSlots,
+} from "./components/J3Graph.vue";
+export { J3NodeChip };
+export type {
+  J3NodeChipEvents,
+  J3NodeChipProps,
+  J3NodeChipSlotProps,
+  J3NodeChipSlots,
+} from "./components/J3NodeChip.vue";
 export { J3FxRate };
 export type {
   J3FxRateEvents,
@@ -569,6 +605,7 @@ export const components: {
   readonly J3RelativeTime: typeof J3RelativeTime;
   readonly J3SkipLink: typeof J3SkipLink;
   readonly J3Breadcrumbs: typeof J3Breadcrumbs;
+  readonly J3Prose: typeof J3Prose;
   readonly J3Splitter: typeof J3Splitter;
   readonly J3Page: typeof J3Page;
   readonly J3PageHeader: typeof J3PageHeader;
@@ -616,6 +653,8 @@ export const components: {
   readonly J3Table: typeof J3Table;
   readonly J3DataTable: typeof J3DataTable;
   readonly J3FilterBar: typeof J3FilterBar;
+  readonly J3Graph: typeof J3Graph;
+  readonly J3NodeChip: typeof J3NodeChip;
   readonly J3FxRate: typeof J3FxRate;
   readonly J3FxConverter: typeof J3FxConverter;
   readonly J3TimeRange: typeof J3TimeRange;
@@ -685,6 +724,7 @@ export const components: {
   J3RelativeTime,
   J3SkipLink,
   J3Breadcrumbs,
+  J3Prose,
   J3Splitter,
   J3Page,
   J3PageHeader,
@@ -732,6 +772,8 @@ export const components: {
   J3Table,
   J3DataTable,
   J3FilterBar,
+  J3Graph,
+  J3NodeChip,
   J3FxRate,
   J3FxConverter,
   J3TimeRange,
@@ -826,6 +868,7 @@ declare module "vue" {
     J3RelativeTime: typeof J3RelativeTime;
     J3SkipLink: typeof J3SkipLink;
     J3Breadcrumbs: typeof J3Breadcrumbs;
+    J3Prose: typeof J3Prose;
     J3Splitter: typeof J3Splitter;
     J3Page: typeof J3Page;
     J3PageHeader: typeof J3PageHeader;
@@ -873,6 +916,8 @@ declare module "vue" {
     J3Table: typeof J3Table;
     J3DataTable: typeof J3DataTable;
     J3FilterBar: typeof J3FilterBar;
+    J3Graph: typeof J3Graph;
+    J3NodeChip: typeof J3NodeChip;
     J3FxRate: typeof J3FxRate;
     J3FxConverter: typeof J3FxConverter;
     J3TimeRange: typeof J3TimeRange;

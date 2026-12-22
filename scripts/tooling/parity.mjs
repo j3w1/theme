@@ -305,6 +305,48 @@ async function context(browser, profile, origin) {
   return result;
 }
 
+// A152: measure layout separately from A29 pseudo-element paint. Run only
+// after the screenshot. The reference did not change. In the kit, removing
+// just the fence modifier reconstructs the pre-correction title rule.
+export function proseLayout(root, side) {
+  const kit = side === "kit";
+  const fences = [...root.querySelectorAll(kit ? ".j3-prose-code" : ".source")];
+  const read = () => {
+    const origin = root.getBoundingClientRect();
+    const rect = el => {
+      const { x, y, width, height } = el.getBoundingClientRect();
+      return { x: x - origin.x, y: y - origin.y, width, height };
+    };
+    const boxes = (el, selector) => [...el.querySelectorAll(selector)].map(rect);
+    const result = {
+      rules: boxes(root, "h2, h3[data-rule], hr"),
+      fences: fences.map(el => ({
+        box: rect(el),
+        bars: boxes(el, kit ? ".j3-code-bar" : ".source-bar"),
+        lines: boxes(el, kit ? ".j3-code-line" : ".code-line"),
+      })),
+    };
+    if (!result.fences.length || result.fences.some(f => !f.bars.length || !f.lines.length)) {
+      throw new Error("Missing Markdown fence, header or code line in " + side);
+    }
+    return result;
+  };
+  const after = read();
+  if (!kit) return { before: after, after };
+  const modifier = "j3-prose-code--fence";
+  const changed = fences.filter(el => el.classList.contains(modifier));
+  try {
+    for (const el of changed) el.classList.remove(modifier);
+    return { before: read(), after };
+  } finally {
+    for (const el of changed) el.classList.add(modifier);
+  }
+}
+
+const markdownLayout = (page, component, state, side) =>
+  component.id === "j3prose" && state === component.states.markdown
+    ? page.$eval(state[side], proseLayout, side) : undefined;
+
 async function captureV138(browser, { origin, reference, fonts, component, state, profile }) {
   const ctx = await context(browser, profile, origin);
   const blocked = [];
@@ -443,7 +485,7 @@ async function captureV138(browser, { origin, reference, fonts, component, state
     }
     requestsClean("v1.38");
     return {
-      ...result, png, png0, openedViaTrigger, ...(zeroMargin ? { zeroMargin } : {}), overflow4, outOfBounds4,
+      ...result, prose: await markdownLayout(page, component, state, "v138"), png, png0, openedViaTrigger, ...(zeroMargin ? { zeroMargin } : {}), overflow4, outOfBounds4,
       copy, scroller, root, placement, ...(widths ? { widths } : {}), blocked, fonts: [...served].sort(),
     };
   } finally {
@@ -580,7 +622,7 @@ async function captureKit(browser, {
     }
     const png = await shot(page, crop(result.rect, result.viewport, "kit", cropMargin));
     requestsClean("Kit");
-    return { ...result, png, cropMargin, ...(zeroMargin ? { zeroMargin } : {}), root, holder: { ...holder, given: width }, blocked, fonts: [...served].sort() };
+    return { ...result, prose: await markdownLayout(page, component, state, "kit"), png, cropMargin, ...(zeroMargin ? { zeroMargin } : {}), root, holder: { ...holder, given: width }, blocked, fonts: [...served].sort() };
   } finally {
     await ctx.close();
   }
@@ -665,6 +707,7 @@ async function run(argv) {
           capture.pixels = {
             changed: diff.changed, maxChannelDelta: diff.maxChannelDelta, v138Size: diff.v138Size, kitSize: diff.kitSize,
             v138Sha256: sha(v138Png), kitSha256: sha(kit.png),
+            ...(kit.prose ? { proseLayout: { v138: v138.prose, kit: kit.prose } } : {}),
           };
           capture.facts = captureFacts(capture.differences, v138.rects, kit.rects, capture.pixels);
           capture.rectDeltas = rectDeltas(v138.rects, kit.rects);

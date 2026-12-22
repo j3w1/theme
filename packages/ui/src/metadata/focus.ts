@@ -180,6 +180,11 @@ export const focusRings = {
   J3Breadcrumbs: [
     { part: "Each level's link, or the parent link or button on a coarse pointer", selector: ":is(a.j3-breadcrumbs-link, button.j3-breadcrumbs-parent)", ring: { offset: 2 } },
   ],
+  J3Prose: [
+    { part: "A Markdown link", selector: "a.j3-prose-link", ring: { offset: 2 } },
+    { part: "A copyable inline code chip", selector: "code[data-copy-chip]", ring: { offset: 2 } },
+    { part: "A table's or code block's scroll area viewport, when its content scrolls (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
+  ],
   J3Splitter: [
     { part: "The divider", selector: ".j3-splitter-handle", ring: { offset: 2 } },
   ],
@@ -382,6 +387,16 @@ export const focusRings = {
     { part: "The active quick-filter tab stop (when filters are provided)", selector: '.j3-tabs button.j3-tabs-tab[tabindex="0"]', ring: { offset: -3 } },
     { part: "The Clear button", selector: "button.j3-filter-bar-clear", ring: "J3Button" },
   ],
+  J3Graph: [
+    { part: "The Zoom out toolbar button (when controls is true)", selector: "button.j3-graph-zoom-out", ring: "J3Button" },
+    { part: "The Zoom in toolbar button (when controls is true)", selector: "button.j3-graph-zoom-in", ring: "J3Button" },
+    { part: "The Fit to view toolbar button (when controls is true)", selector: "button.j3-graph-fit", ring: "J3Button" },
+    { part: "Each routed edge group (tabindex 0; also highlights its label pill stroke)", selector: "g.j3-graph-edge-group", ring: { offset: 2 } },
+    { part: "The active node chip inside the graph plane (roving tabindex 0)", selector: 'button.j3-node-chip[tabindex="0"]', ring: { offset: -1 } },
+  ],
+  J3NodeChip: [
+    { part: "The standalone node chip button", selector: "button.j3-node-chip", ring: { offset: 2 } },
+    ],
   J3FxRate: [],
   J3FxConverter: [
     { part: "The send amount input", selector: "input.j3-fxc-amt-input", ring: { frame: ".j3-fxc-amt-box" } },

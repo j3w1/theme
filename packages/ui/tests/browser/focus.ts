@@ -34,6 +34,7 @@ import { J3Disclosure, J3Tree } from "../../src/index";
 import { J3Menu } from "../../src/index";
 import { J3Card, J3Panel } from "../../src/index";
 import { J3Dialog, J3Drawer } from "../../src/index";
+import { J3Prose } from "../../src/index";
 import { J3Pagination, J3Toolbar } from "../../src/index";
 // C3 components: one import statement each (C3 coordinator).
 import { J3Avatar, J3Badge, J3Chip } from "../../src/index";
@@ -47,6 +48,7 @@ import { J3Chart, J3Sparkline } from "../../src/index";
 import { J3ActivityRow, J3List, J3ListRow } from "../../src/index";
 import { J3Gauge, J3Latency, J3StackBar } from "../../src/index";
 import { J3DataTable, J3FilterBar, J3Table } from "../../src/index";
+import { J3Graph, J3NodeChip } from "../../src/index";
 import { J3FxConverter, J3FxRate, J3TimeRange } from "../../src/index";
 import { J3Ledger, J3Reconcile } from "../../src/index";
 // C5 components: one import statement each (C5 coordinator).
@@ -199,6 +201,8 @@ createApp(() => [
     title: "Details",
     "onUpdate:open": (value: boolean) => { drawerOpen.value = value; },
   }, () => Array.from({ length: 80 }, (_, index) => h("p", { style: "margin: 0" }, `Drawer line ${index + 1}`)))),
+  // A link, an inline copyable code chip, and a table wider than the 320 px box, so the table's scroll area viewport is a tab stop.
+  box("J3Prose", h(J3Prose, { markdown: "Read [the guide](#j3prose) and run `pnpm test`.\n\n| Reference | Note |\n| --- | --- |\n| R-1 | " + "a long note that never wraps ".repeat(4).trim() + " |" })),
   // One enabled page button: the walk names a stop by its part, so a second enabled button would read as a repeat.
   box("J3Pagination", h(J3Pagination, { modelValue: 1, pages: 1 })),
   box("J3Toolbar", h(J3Toolbar, { label: "Layout", modelValue: "List", items: ["List", "Grid"] })),
@@ -292,6 +296,24 @@ createApp(() => [
     filters: ["All", "Open", "Failed"],
     active: "All",
     label: "Find a shipment",
+  })),
+  box("J3Graph", h(J3Graph, {
+    label: "Review handoffs",
+    height: 180,
+    layout: "fixed",
+    nodes: [
+      { id: "plan", label: "Planner", state: "working", x: 0, y: 20, width: 140 },
+      { id: "review", label: "Verifier", state: "review", x: 200, y: 20, width: 140 },
+    ],
+    links: [{ id: "review", from: "plan", to: "review", label: "Review" }],
+    modelValue: "plan",
+  })),
+  box("J3NodeChip", h(J3NodeChip, {
+    label: "Verifier",
+    role: "Scout",
+    model: "Neon",
+    state: "review",
+    counts: "4 checks",
   })),
   box("J3FxRate", h(J3FxRate, {
     base: "USD",
