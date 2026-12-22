@@ -158,6 +158,15 @@ test("J3Composer computes pill geometry, 170 px grow cap, review state tones, ke
   await expect(root.locator("#cmp-disabled .j3-composer-textarea")).toHaveCSS("opacity", "0.38");
   await expect(root.locator("#cmp-disabled .j3-composer-send")).toHaveCSS("opacity", "0.45");
 
+  // Sending: v1.38 keeps the pill actions at full strength, and they take no pointer
+  const sendingAttach = root.locator("#cmp-sending .j3-composer-attach");
+  await expect(sendingAttach).toHaveCSS("opacity", "1");
+  await sendingAttach.scrollIntoViewIfNeeded();
+  expect(await sendingAttach.evaluate(el => {
+    const r = el.getBoundingClientRect();
+    return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+  })).toBe(false);
+
   // Grow cap at 170 px inside J3ScrollArea viewport with vertical overflow
   const overflowMetrics = await root.locator("#cmp-overflow .j3-composer-input > .j3-scroll-area-viewport").evaluate(el => {
     const s = getComputedStyle(el);

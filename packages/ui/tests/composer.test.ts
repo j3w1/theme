@@ -275,6 +275,18 @@ describe("Composer interaction boundaries", () => {
     wrapper.unmount();
   });
 
+  it("blocks the built-in actions while sending without fading them", async () => {
+    const wrapper = mount(J3Composer, { props: { loading: true } });
+    for (const name of ["emoji", "attach"]) {
+      const button = wrapper.get(`.j3-composer-${name}`);
+      expect(button.attributes("disabled")).toBeUndefined();
+      expect(button.element.hasAttribute("inert")).toBe(true);
+    }
+    await wrapper.setProps({ loading: false, readonly: true });
+    expect(wrapper.get(".j3-composer-attach").attributes("disabled")).toBeDefined();
+    wrapper.unmount();
+  });
+
   it("embeds the scroll viewport outside the tab order", () => {
     const wrapper = mount(J3Composer, { props: { modelValue: "long\n".repeat(50) } });
     expect(wrapper.get(".j3-scroll-area-viewport").attributes("tabindex")).toBe("-1");

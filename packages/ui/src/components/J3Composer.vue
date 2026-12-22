@@ -97,6 +97,7 @@ const submitted = ref<string>();
 let submitting = false;
 // An edit under a lazy model that no change event has committed yet.
 let uncommitted = false;
+// While sending, the built-in actions turn inert instead of disabled: v1.38 keeps them at full strength.
 const lockedActions = computed(() => isLocked.value || props.loading);
 watch(model, next => {
   uncommitted = false;
@@ -188,7 +189,8 @@ defineExpose({ focus: () => area.value?.focus() });
           variant="tertiary"
           icon="emoji"
           class="j3-composer-pill-btn j3-composer-emoji"
-          :disabled="lockedActions"
+          :disabled="isLocked"
+          :inert="loading || undefined"
           aria-label="Emoji"
           @click="emit('emoji')"
         />
@@ -221,7 +223,8 @@ defineExpose({ focus: () => area.value?.focus() });
           variant="tertiary"
           icon="paperclip"
           class="j3-composer-pill-btn j3-composer-attach"
-          :disabled="lockedActions"
+          :disabled="isLocked"
+          :inert="loading || undefined"
           aria-label="Attach file"
           @click="emit('attach')"
         />
@@ -230,7 +233,8 @@ defineExpose({ focus: () => area.value?.focus() });
           variant="tertiary"
           icon="camera"
           class="j3-composer-pill-btn j3-composer-camera"
-          :disabled="lockedActions"
+          :disabled="isLocked"
+          :inert="loading || undefined"
           aria-label="Camera"
           @click="emit('camera')"
         />
