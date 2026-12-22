@@ -6,7 +6,7 @@ export interface J3ImageViewerItem {
   readonly id?: string;
   /** Heading in the toolbar and label in the thumbnail strip. */
   readonly title?: string;
-  /** Image address: relative path, http(s), blob: or data:image/*. Anything else is refused. */
+  /** Image address: relative path, http(s), blob:, or a PNG, JPEG, WebP, GIF, AVIF or SVG data URL. Anything else is refused. */
   readonly src?: string;
   /** Text alternative (falls back to title). */
   readonly alt?: string;

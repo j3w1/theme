@@ -47,6 +47,61 @@ const size = (el: Element, width: number, height: number, natural?: number) => {
   }
 };
 
+describe("Image viewer review corrections", () => {
+  it.each(["viewer", "lightbox"])("keeps the %s's picture when the one already left fails late", async (kind) => {
+    const w = kind === "viewer" ? viewer() : lightbox({ src: ITEMS[0]!.src });
+    const image = kind === "viewer" ? ".j3-image-viewer-image" : ".j3-lightbox-image";
+    const late = w.get(image).element;
+    if (kind === "viewer") await key(w, "ArrowRight");
+    else {
+      w.unmount();
+      const props = reactive({ open: true, src: ITEMS[0]!.src });
+      wrapper = mount({ setup() { provide("j3-specimen", true); return () => h(J3Lightbox, { ...props }); } }, { attachTo: document.body, global: { plugins: [UI], stubs: { transition: true } } });
+      const left = wrapper.get(image).element;
+      props.src = ITEMS[1]!.src;
+      await nextTick();
+      left.dispatchEvent(new Event("error"));
+      await nextTick();
+      expect(wrapper.get(image).attributes("src")).toBe(ITEMS[1]!.src);
+      await wrapper.get(image).trigger("error");
+      expect(wrapper.find(image).exists()).toBe(false);
+      return;
+    }
+    late.dispatchEvent(new Event("error"));
+    await nextTick();
+    expect(w.get(image).attributes("src")).toBe(ITEMS[1]!.src);
+    await w.get(image).trigger("error");
+    expect(w.find(image).exists()).toBe(false);
+  });
+
+  it("hands focus to the stage when a key turns off the focused button", async () => {
+    const w = viewer({ modelValue: 1 });
+    const stage = w.get(".j3-image-viewer-stage").element;
+    const next = w.get<HTMLElement>('[aria-label="Next image"]');
+    next.element.focus();
+    await next.trigger("keydown", { key: "ArrowRight" });
+    await nextTick();
+    expect(document.activeElement).toBe(stage);
+    await w.setProps({ modelValue: 0 });
+    const info = tool(w, "Info");
+    (info.element as HTMLElement).focus();
+    await info.trigger("keydown", { key: "ArrowRight" });
+    await nextTick();
+    expect(document.activeElement).toBe(stage);
+  });
+
+  it("hands focus to the lightbox view when a key turns off the focused step", async () => {
+    const props = reactive({ open: true, src: ITEMS[1]!.src, index: 1, total: 3, onNext: () => { props.index += 1; } });
+    wrapper = mount({ setup() { provide("j3-specimen", true); return () => h(J3Lightbox, { ...props }); } }, { attachTo: document.body, global: { plugins: [UI], stubs: { transition: true } } });
+    const next = wrapper.get<HTMLElement>('[aria-label="Next image"]');
+    next.element.focus();
+    await next.trigger("keydown", { key: "ArrowRight" });
+    await nextTick();
+    expect(props.index).toBe(2);
+    expect(document.activeElement).toBe(wrapper.get(".j3-lightbox-view").element);
+  });
+});
+
 describe("J3ImageViewer states", () => {
   it("shows the gallery at fit with its toolbar, stage and thumbnails", () => {
     const w = viewer();

@@ -7,7 +7,7 @@ import {
   type J3LightboxSlots,
 } from "../metadata/lightbox";
 import { numberText } from "../primitives/money";
-import { MEDIA, STAGE, useImagePreload, useViewerImage } from "../primitives/viewer-image";
+import { MEDIA, STAGE, useImagePreload, useStageFocus, useViewerImage } from "../primitives/viewer-image";
 import { useViewerMotion } from "../primitives/viewer-motion";
 import J3Button from "./J3Button.vue";
 import J3Dialog from "./J3Dialog.vue";
@@ -53,6 +53,7 @@ watch(() => props.src, () => {
 });
 watch(() => props.zoomed, (on) => { if (Boolean(on) !== isZoomed.value) motion.scale(on ? 2 : 1); });
 watch(isZoomed, (on) => { if (on !== Boolean(props.zoomed)) emit("update:zoomed", on); });
+useStageFocus(view, () => [index.value, total.value]);
 useImagePreload(() => (props.open && Array.isArray(props.preload) ? props.preload : []));
 
 /** Only what works here: a persistent lightbox ignores Escape, and a caller's own content does not zoom. */

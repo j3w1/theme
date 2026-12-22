@@ -11,7 +11,7 @@ import {
 import { safeThumbSrc } from "../primitives/document-surface";
 import { numberText } from "../primitives/money";
 import { useViewerFullscreen } from "../primitives/viewer";
-import { MEDIA, STAGE, useImagePreload, useViewerImage } from "../primitives/viewer-image";
+import { MEDIA, STAGE, useImagePreload, useStageFocus, useViewerImage } from "../primitives/viewer-image";
 import { useViewerMotion } from "../primitives/viewer-motion";
 import J3Button from "./J3Button.vue";
 import J3Card from "./J3Card.vue";
@@ -75,6 +75,7 @@ watch(pictureKey, () => {
   zoom.value = 1;
   rotation.value = 0;
 });
+useStageFocus(stage, () => [pictureKey.value, items.value.length]);
 useImagePreload(() => [items.value[index.value - 1]?.src, items.value[index.value + 1]?.src]);
 useViewerFullscreen(fullscreen, root, () => { fullscreen.value = false; });
 // Without a stage there is nothing to show full screen or to pan.

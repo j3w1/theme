@@ -7,7 +7,7 @@ export interface J3LightboxProps {
   open?: boolean;
   /** Dialog heading (defaults to "Image preview"). */
   title?: string;
-  /** Image address: relative path, http(s), blob: or data:image/*. Anything else is refused. */
+  /** Image address: relative path, http(s), blob:, or a PNG, JPEG, WebP, GIF, AVIF or SVG data URL. Anything else is refused. */
   src?: string;
   /** Text alternative, also shown as the caption (falls back to title). */
   alt?: string;
