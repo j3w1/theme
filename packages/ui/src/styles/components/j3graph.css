@@ -1,0 +1,333 @@
+@layer j3.components {
+  /* J3Graph (C3 row 20): v1.38 final computed cascade (A15) with D-061 rem sizing. */
+  .j3-graph-root {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .j3-graph-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--v5-size-space-8);
+    min-width: 0;
+    max-width: 100%;
+    font-size: max(calc(0.923077rem * 0.8125), 1em);
+    line-height: var(--v5-type-leading-ui);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .j3-graph-zoom-output {
+    min-width: 5ch;
+    text-align: center;
+    color: var(--color-v5-rose);
+  }
+
+  .j3-graph-controls .j3-button,
+  .j3-graph-controls .j3-button-label {
+    font-size: calc(0.923077rem * 0.8125);
+  }
+
+  .j3-graph {
+    position: relative;
+    overflow: clip;
+    touch-action: pan-y;
+    min-width: 0;
+    max-width: 100%;
+    background: var(--color-v5-canvas);
+    border: 0;
+    cursor: grab;
+  }
+
+  .j3-graph:active:not(.j3-graph--static) {
+    cursor: grabbing;
+  }
+
+  .j3-graph--zoomed {
+    touch-action: none;
+  }
+
+  .j3-graph--static,
+  .j3-graph--static.j3-graph--zoomed {
+    touch-action: auto;
+    cursor: default;
+  }
+
+  .j3-graph-plane {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: 0 0;
+  }
+
+  .j3-graph-svg {
+    position: absolute;
+    overflow: visible;
+    pointer-events: auto;
+    z-index: 2;
+  }
+
+  .j3-graph-region {
+    position: absolute;
+    box-sizing: border-box;
+    background: var(--color-v5-canvas);
+    border: var(--v5-size-hair) solid var(--color-v5-line);
+    color: var(--color-v5-muted);
+    padding: 5px 9px;
+    font-size: calc(0.923077rem * 0.8125);
+    line-height: calc(1.384615rem * 0.8125);
+  }
+
+  .j3-graph-region > span {
+    position: relative;
+    z-index: 1;
+    background: var(--color-v5-canvas);
+  }
+
+  .j3-graph--compact .j3-graph-region {
+    padding: 3px 8px;
+    color: var(--color-v5-bright);
+    background: var(--color-v5-surface);
+    border-color: var(--color-v5-line);
+    font-size: calc(0.923077rem * 0.8125);
+    line-height: calc(1.230769rem * 0.8125);
+  }
+
+  .j3-graph--compact .j3-graph-region > span {
+    background: var(--color-v5-surface);
+  }
+
+  .j3-graph-region--has-color {
+    border-color: var(--_j3-region-frame);
+  }
+
+  .j3-graph-region--has-color > span {
+    color: var(--_j3-region-ink);
+  }
+
+  .j3-graph-plane .j3-node-chip {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: max(var(--_j3-node-width), var(--_j3-node-hit));
+    height: auto;
+    min-height: var(--_j3-node-hit);
+    max-width: none;
+  }
+
+  .j3-graph-plane .j3-node-chip-body {
+    min-height: 60px;
+  }
+
+  .j3-graph-plane .j3-node-chip--compact .j3-node-chip-body {
+    min-height: 44px;
+  }
+
+  .j3-graph-plane .j3-node-chip .j3-status {
+    white-space: nowrap;
+  }
+
+  .j3-graph-plane .j3-node-chip:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: -1px;
+  }
+
+  .j3-graph .j3-node-chip--compact .j3-node-chip-line {
+    overflow: hidden;
+  }
+
+  .j3-graph .j3-node-chip--compact .j3-node-chip-ink {
+    width: auto;
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  .j3-graph .j3-node-chip--compact .j3-node-chip-ink > :is(.j3-node-chip-meta-text, strong) {
+    min-width: 0;
+    flex: 0 1 auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .j3-graph .j3-node-chip--compact .j3-node-chip-ink > :not(.j3-node-chip-meta-text, strong) {
+    flex: none;
+  }
+
+  .j3-graph .j3-node-chip[aria-pressed="true"] .j3-node-chip-body {
+    background: var(--color-v5-hover);
+    border-color: var(--color-v5-accent);
+  }
+
+  .j3-graph .j3-node-chip:not(.j3-node-chip--dim) strong {
+    color: var(--color-v5-heading);
+  }
+
+  .j3-graph .j3-node-chip--dim .j3-node-chip-body,
+  .j3-graph .j3-node-chip--dim .j3-node-chip-body * {
+    color: var(--color-v5-edge);
+    border-color: var(--color-v5-edge);
+  }
+
+  .j3-graph .j3-node-chip--dim .j3-node-chip-dot {
+    background: var(--color-v5-edge);
+  }
+
+  .j3-graph .j3-node-chip.j3-node-chip--edge-hot .j3-node-chip-body,
+  .j3-graph .j3-node-chip.j3-node-chip--edge-hot[aria-pressed="true"] .j3-node-chip-body,
+  .j3-graph .j3-node-chip.j3-node-chip--edge-hot.j3-node-chip--dim .j3-node-chip-body,
+  .j3-graph .j3-node-chip.j3-node-chip--edge-hot .j3-node-chip-body.j3-node-chip-body--has-color {
+    /* Analyst A120: edge-hot fill mapped to --color-v5-selected (matches v1.38 foundations stylesheet line 1304 !important background across all edge-hot nodes including selected [aria-pressed="true"]). */
+    background: var(--color-v5-selected);
+  }
+
+  .j3-graph .j3-node-chip.j3-node-chip--edge-hot:not([aria-pressed="true"]) .j3-node-chip-body,
+  .j3-graph .j3-node-chip.j3-node-chip--edge-hot.j3-node-chip--dim:not([aria-pressed="true"]) .j3-node-chip-body,
+  .j3-graph .j3-node-chip.j3-node-chip--edge-hot:not([aria-pressed="true"]) .j3-node-chip-body.j3-node-chip-body--has-color {
+    /* Selected [aria-pressed="true"] keeps v1.38 foundations stylesheet line 1309 accent border; unselected edge-hot nodes use heading border. */
+    border-color: var(--color-v5-heading);
+  }
+
+  .j3-graph-edge-group {
+    cursor: pointer;
+    outline: none;
+    pointer-events: all;
+  }
+
+  .j3-graph-edge-group:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: 2px;
+  }
+
+  .j3-graph-edge-group:focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  .j3-graph-edge-hit {
+    pointer-events: stroke;
+  }
+
+  .j3-graph-edge {
+    transition: stroke var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
+  }
+
+  .j3-graph-edge-group:focus-visible .j3-graph-edge-pill {
+    stroke: var(--color-v5-focus);
+    stroke-width: 1.5;
+  }
+
+  .j3-graph-edge-group--hot .j3-graph-edge-pill {
+    fill: var(--color-v5-hover);
+  }
+
+  .j3-graph-edge-label text {
+    font-family: var(--v5-type-mono);
+    font-size: calc(0.846154rem * 0.8125);
+    font-weight: 700;
+    pointer-events: none;
+  }
+
+  .j3-graph-legend {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--v5-size-space-8);
+    min-width: 0;
+    max-width: 100%;
+    font-size: max(calc(0.923077rem * 0.8125), 1em);
+  }
+
+  .j3-graph-legend small {
+    font-size: calc(0.923077rem * 0.8125);
+  }
+
+  .j3-graph-legend .j3-status {
+    font-size: calc(0.923077rem * 0.8125);
+  }
+
+  .j3-graph-key {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--v5-size-space-8);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .j3-graph-key > i {
+    flex: none;
+    width: 12px;
+    height: 0;
+    border-top: 3px solid;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .j3-graph-edge {
+      transition: none;
+    }
+
+    .j3-graph-comet {
+      display: none;
+    }
+  }
+
+  :where([data-j3-motion="reduce"]) .j3-graph-edge {
+    transition: none;
+  }
+
+  :where([data-j3-motion="reduce"]) .j3-graph-comet {
+    display: none;
+  }
+
+  @media (forced-colors: active) {
+    .j3-graph,
+    .j3-graph-region {
+      border-color: CanvasText;
+      background: Canvas;
+      color: CanvasText;
+    }
+
+    .j3-graph-region > span {
+      background: Canvas;
+      color: CanvasText;
+    }
+
+    .j3-graph .j3-node-chip[aria-pressed="true"] .j3-node-chip-body,
+    .j3-graph .j3-node-chip.j3-node-chip--edge-hot .j3-node-chip-body,
+    .j3-graph .j3-node-chip.j3-node-chip--edge-hot[aria-pressed="true"] .j3-node-chip-body,
+    .j3-graph .j3-node-chip.j3-node-chip--edge-hot.j3-node-chip--dim .j3-node-chip-body,
+    .j3-graph .j3-node-chip.j3-node-chip--edge-hot .j3-node-chip-body.j3-node-chip-body--has-color {
+      border-color: Highlight;
+      background: Canvas;
+      color: Highlight;
+    }
+
+    .j3-graph-edge {
+      stroke: CanvasText;
+    }
+
+    .j3-graph-svg marker path {
+      fill: CanvasText;
+    }
+
+    .j3-graph-edge-group--hot .j3-graph-edge,
+    .j3-graph-edge-group:focus-visible .j3-graph-edge {
+      stroke: Highlight;
+    }
+
+    .j3-graph-edge-group:focus-visible {
+      outline-color: Highlight;
+    }
+
+    .j3-graph-edge-pill {
+      fill: Canvas;
+      stroke: CanvasText;
+    }
+
+    .j3-graph-edge-group:focus-visible .j3-graph-edge-pill {
+      stroke: Highlight;
+    }
+
+    .j3-graph-edge-label text {
+      fill: CanvasText;
+    }
+  }
+}

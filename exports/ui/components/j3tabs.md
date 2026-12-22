@@ -108,5 +108,5 @@ Import from `@j3w1/ui`.
 ## Related
 
 - [J3Breadcrumbs](https://j3w1.github.io/theme/components/j3breadcrumbs/)
-- J3Pagination
-- J3Toolbar
+- [J3Pagination](https://j3w1.github.io/theme/components/j3pagination/)
+- [J3Toolbar](https://j3w1.github.io/theme/components/j3toolbar/)
