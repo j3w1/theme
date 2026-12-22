@@ -1425,6 +1425,25 @@ export function notComparableFor(allow, capture, spec = null) {
   return null;
 }
 
+/**
+ * The capture the tool starts from for one state and profile. One with a status is never taken: the browser is not
+ * opened for it and judge() reports it apart.
+ */
+export function planCapture(component, name, profile) {
+  const state = component.states[name];
+  const capture = {
+    state: name, inventory: state.inventory, profile, differences: [], pixels: { changed: 0 },
+    ...(state.scrollLayer === true ? { scrollLayer: true } : {}),
+    ...(!profile.touch && state.viewportHeight?.[profile.scale] ? { viewportHeight: state.viewportHeight[profile.scale] } : {}),
+  };
+  const excluded = notComparableFor(component.allow, capture, component);
+  if (excluded) {
+    capture.status = excluded.reason;
+    capture.notComparable = { reason: excluded.reason, ...(excluded.id ? { id: excluded.id } : {}), ruling: excluded.ruling };
+  }
+  return capture;
+}
+
 const isRectDeltaEntry = entry => "rectDelta" in entry;
 const isShiftEntry = entry => "shift" in entry;
 
