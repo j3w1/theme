@@ -125,6 +125,30 @@ it("shares a status across buttons, ignores a stale completion and hands off own
   await nextTick();
   expect(live()?.textContent).toBe("Copied");
   wrapper.unmount();
+  // The message was filled 16 ms ago, so it stays until it has had its second (#403).
+  await vi.advanceTimersByTimeAsync(900);
+  expect(live()?.textContent).toBe("Copied");
+  await vi.advanceTimersByTimeAsync(100);
+  expect(live()).toBeNull();
+});
+
+it("keeps one region through a copy, the last button's leaving and a new button's arrival (#403)", async () => {
+  clipboard();
+  const shown = ref(true);
+  const wrapper = mount(() => shown.value ? h(J3CopyButton, { text: "once" }) : null, { attachTo: document.body });
+  const node = live();
+  await wrapper.get("button").trigger("click");
+  await vi.advanceTimersByTimeAsync(100);
+  shown.value = false;
+  await nextTick();
+  expect(live()).toBe(node);
+  expect(node?.textContent).toBe("Copied");
+  await vi.advanceTimersByTimeAsync(500);
+  shown.value = true;
+  await vi.advanceTimersByTimeAsync(2000);
+  expect(live()).toBe(node);
+  // Nothing is being read any more, so the region goes with its last button.
+  wrapper.unmount();
   expect(live()).toBeNull();
 });
 

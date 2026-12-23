@@ -1,49 +1,36 @@
-import { getCurrentInstance, onBeforeUnmount, onMounted, reactive, shallowReactive, type AppContext } from "vue";
+import { getCurrentInstance, onBeforeUnmount, onMounted, type AppContext } from "vue";
 import { topModal } from "./interaction";
 
-// v1.38 copy-live.js: one mounted owner per app. The next button takes over with the same text.
-// Register only on mount so the server and the hydrating client both start without a Teleport.
-function createRegion() {
-  return shallowReactive({
-    owners: reactive<number[]>([]), target: null as Element | null, message: "", pending: "", frame: 0,
-    stopTracking: undefined as (() => void) | undefined,
-    /** Says the message when the last button left before the message was filled in. */
-    standing: undefined as HTMLElement | undefined,
-    reading: undefined as ReturnType<typeof setTimeout> | undefined,
-  });
+// v1.38 copy-live.js: one polite live region per app, shared by J3CopyButton, J3Code and J3Prose. No component draws it,
+// so a message outlives the button that caused it (#403). It exists from the first mount, so its text changes in place,
+// and goes once the last user has left and the last message has had time to be read.
+interface Region {
+  users: number;
+  node?: HTMLElement;
+  frame: number;
+  /** Runs from an announcement until its message has had time to be read. */
+  reading?: ReturnType<typeof setTimeout>;
+  stopTracking?: () => void;
 }
-type Region = ReturnType<typeof createRegion>;
-/** Time a screen reader gets to pick up a message that no button renders. */
 const READ_MS = 1000;
+const regions = new WeakMap<AppContext, Region>();
 
-function fill(region: Region, message: string) {
-  // Clearing and refilling in separate frames makes consecutive identical results audible.
-  cancelAnimationFrame(region.frame);
-  region.message = "";
-  region.pending = message;
-  region.frame = requestAnimationFrame(() => {
-    region.frame = 0;
-    region.message = message;
-    if (!region.standing) return;
-    region.standing.textContent = message;
-    region.reading = setTimeout(() => { clear(region); }, READ_MS);
-  });
+function drawRegion(doc: Document) {
+  const node = doc.createElement("div");
+  node.className = "j3-copy-button-live";
+  node.setAttribute("role", "status");
+  node.setAttribute("aria-live", "polite");
+  node.setAttribute("aria-atomic", "true");
+  return doc.body.appendChild(node);
 }
-function dropStanding(region: Region) {
-  clearTimeout(region.reading);
-  region.standing?.remove();
-  region.standing = undefined;
-}
-function clear(region: Region) {
-  cancelAnimationFrame(region.frame);
-  region.frame = 0;
-  dropStanding(region);
+
+function clearUnused(region: Region) {
+  if (region.users || region.reading !== undefined) return;
   region.stopTracking?.();
   region.stopTracking = undefined;
-  region.message = "";
-  region.target = null;
+  region.node?.remove();
+  region.node = undefined;
 }
-const regions = new WeakMap<AppContext, Region>();
 
 const activeOverlay = ":is(dialog:modal, [popover]:popover-open)";
 
@@ -60,8 +47,8 @@ function trackTarget(region: Region, source: HTMLElement) {
     region.stopTracking = undefined;
     // With no enclosing overlay left, a modal opened beside the source's may still block the page around it.
     const target = overlays.find(el => el.isConnected && el.matches(activeOverlay)) ?? topModal(doc);
-    region.target = target ?? doc.body;
-    if (region.standing) region.target.append(region.standing);
+    const parent = target ?? doc.body;
+    if (region.node && region.node.parentNode !== parent) parent.append(region.node);
     if (!target) return;
     overlays.splice(0, overlays.indexOf(target) + 1);
 
@@ -86,34 +73,34 @@ function trackTarget(region: Region, source: HTMLElement) {
 }
 
 export function useCopyStatus() {
-  const { appContext, uid } = getCurrentInstance()!;
-  const region = regions.get(appContext) ?? createRegion();
+  const { appContext } = getCurrentInstance()!;
+  const region = regions.get(appContext) ?? { users: 0, frame: 0 };
   regions.set(appContext, region);
   onMounted(() => {
-    region.target ??= document.body;
-    region.owners.push(uid);
-    // This button renders the region again, with the same text.
-    dropStanding(region);
+    region.users++;
+    region.node ??= drawRegion(document);
   });
   onBeforeUnmount(() => {
-    const index = region.owners.indexOf(uid);
-    if (index >= 0) region.owners.splice(index, 1);
-    if (region.owners.length) return;
-    if (!region.frame || !region.target) { clear(region); return; }
-    // The region would go with this button before its message is filled in, so one of our own says it.
-    const standing = region.target.ownerDocument.createElement("div");
-    standing.className = "j3-copy-button-live";
-    for (const [name, value] of [["role", "status"], ["aria-live", "polite"], ["aria-atomic", "true"]]) standing.setAttribute(name, value);
-    region.standing = standing;
-    region.target.append(standing);
-    fill(region, region.pending);
+    region.users--;
+    clearUnused(region);
   });
 
   function announce(source: HTMLElement, message: string) {
     trackTarget(region, source);
-    fill(region, message);
+    cancelAnimationFrame(region.frame);
+    clearTimeout(region.reading);
+    // Clearing and refilling in separate frames makes consecutive identical results audible.
+    if (region.node) region.node.textContent = "";
+    const finish = () => { region.reading = undefined; clearUnused(region); };
+    region.reading = setTimeout(finish, READ_MS);
+    region.frame = requestAnimationFrame(() => {
+      if (region.node) region.node.textContent = message;
+      // A page in the background can hold the frame back; the time to read starts with the text.
+      clearTimeout(region.reading);
+      region.reading = setTimeout(finish, READ_MS);
+    });
   }
-  return { region, uid, announce };
+  return { announce };
 }
 
 // v1.38 copy-popup.js: only the most recent request in a document may change feedback.

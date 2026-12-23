@@ -41,7 +41,7 @@ it("renders its default slot in an article with the content selection default", 
   expect(wrapper.attributes("data-j3-cmp")).toBe("J3Prose");
   expect(wrapper.attributes("data-j3-selectable")).toBe("true");
   expect(wrapper.attributes("data-inline")).toBe("true");
-  expect(wrapper.element.innerHTML).toBe("<p>Review the latest draft.</p><!--v-if--><!--v-if-->");
+  expect(wrapper.element.innerHTML).toBe("<p>Review the latest draft.</p><!--v-if-->");
 });
 
 it("sets compact, a closed list of outer elements and selectable", async () => {
