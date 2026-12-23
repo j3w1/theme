@@ -7,7 +7,7 @@
   "version": "5.0.0-alpha.0",
   "counts": {
     "components": 153,
-    "shippedComponents": 134,
+    "shippedComponents": 127,
     "pages": 41,
     "total": 194
   },
@@ -89,9 +89,9 @@
         "j3cashflow"
       ],
       "change": null,
-      "shipped": true,
-      "docsUrl": "https://j3w1.github.io/theme/components/j3allocationsplit/",
-      "markdownUrl": "https://j3w1.github.io/theme/components/j3allocationsplit.md"
+      "shipped": false,
+      "docsUrl": null,
+      "markdownUrl": null
     },
     {
       "id": "j3amountfield",
@@ -407,9 +407,9 @@
         "j3pnlcalendar"
       ],
       "change": null,
-      "shipped": true,
-      "docsUrl": "https://j3w1.github.io/theme/components/j3budget/",
-      "markdownUrl": "https://j3w1.github.io/theme/components/j3budget.md"
+      "shipped": false,
+      "docsUrl": null,
+      "markdownUrl": null
     },
     {
       "id": "j3button",
@@ -550,9 +550,9 @@
         "j3allocationsplit"
       ],
       "change": null,
-      "shipped": true,
-      "docsUrl": "https://j3w1.github.io/theme/components/j3cashflow/",
-      "markdownUrl": "https://j3w1.github.io/theme/components/j3cashflow.md"
+      "shipped": false,
+      "docsUrl": null,
+      "markdownUrl": null
     },
     {
       "id": "j3chart",
@@ -1622,9 +1622,9 @@
         "j3nodechip"
       ],
       "change": null,
-      "shipped": true,
-      "docsUrl": "https://j3w1.github.io/theme/components/j3funnel/",
-      "markdownUrl": "https://j3w1.github.io/theme/components/j3funnel.md"
+      "shipped": false,
+      "docsUrl": null,
+      "markdownUrl": null
     },
     {
       "id": "j3fxconverter",
@@ -1701,9 +1701,9 @@
         "j3milestonetrack"
       ],
       "change": null,
-      "shipped": true,
-      "docsUrl": "https://j3w1.github.io/theme/components/j3gantt/",
-      "markdownUrl": "https://j3w1.github.io/theme/components/j3gantt.md"
+      "shipped": false,
+      "docsUrl": null,
+      "markdownUrl": null
     },
     {
       "id": "j3gauge",
@@ -1797,9 +1797,9 @@
         "j3stackbar"
       ],
       "change": null,
-      "shipped": true,
-      "docsUrl": "https://j3w1.github.io/theme/components/j3heatmap/",
-      "markdownUrl": "https://j3w1.github.io/theme/components/j3heatmap.md"
+      "shipped": false,
+      "docsUrl": null,
+      "markdownUrl": null
     },
     {
       "id": "j3hovercard",
@@ -1820,9 +1820,9 @@
         "j3popover"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3hovercard/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3hovercard.md"
     },
     {
       "id": "j3icon",
@@ -2349,9 +2349,9 @@
         "j3gantt"
       ],
       "change": null,
-      "shipped": true,
-      "docsUrl": "https://j3w1.github.io/theme/components/j3milestonetrack/",
-      "markdownUrl": "https://j3w1.github.io/theme/components/j3milestonetrack.md"
+      "shipped": false,
+      "docsUrl": null,
+      "markdownUrl": null
     },
     {
       "id": "j3money",
@@ -2659,9 +2659,9 @@
         "j3budget"
       ],
       "change": null,
-      "shipped": true,
-      "docsUrl": "https://j3w1.github.io/theme/components/j3pnlcalendar/",
-      "markdownUrl": "https://j3w1.github.io/theme/components/j3pnlcalendar.md"
+      "shipped": false,
+      "docsUrl": null,
+      "markdownUrl": null
     },
     {
       "id": "j3popover",
@@ -3787,7 +3787,7 @@
       "name": "J3TextViewer",
       "group": "Documents and media > Viewers",
       "purpose": "Read plain-text notices, payment instructions and transcripts with line numbers, wrap toggle, J3Match search and full-screen focus trap.",
-      "usage": "Press W to toggle wrapping, + or − to resize text, F for full screen and ? for keyboard shortcuts.",
+      "usage": "Press W to toggle wrapping, + or − to resize text and F for full screen.",
       "onPhones": "Wrap long lines for reading or swipe the text area to inspect unwrapped lines.",
       "doAndDont": {
         "do": [],
@@ -3805,9 +3805,9 @@
         "j3lightbox"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3textviewer/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3textviewer.md"
     },
     {
       "id": "j3thumbnail",
@@ -4086,9 +4086,9 @@
         "j3latency"
       ],
       "change": null,
-      "shipped": true,
-      "docsUrl": "https://j3w1.github.io/theme/components/j3uptimebar/",
-      "markdownUrl": "https://j3w1.github.io/theme/components/j3uptimebar.md"
+      "shipped": false,
+      "docsUrl": null,
+      "markdownUrl": null
     },
     {
       "id": "j3versionswitch",

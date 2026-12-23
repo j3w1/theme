@@ -279,6 +279,11 @@ export const focusRings = {
   J3Toolbar: [
     { part: "The toolbar's one tab stop: the focused or active enabled tool button", selector: 'button.j3-toolbar-item[tabindex="0"]', ring: { offset: -1 } },
   ],
+  // The wrapper adds no tab stop. Close is drawn only on the coarse-pointer bottom sheet.
+  J3HoverCard: [
+    { part: "The close button (on the phone sheet, when open)", selector: "button.j3-hovercard-close", ring: "J3Button" },
+    { part: "The card's scroll area viewport, when open and its content scrolls (tabindex 0)", selector: ".j3-hovercard-scroll > .j3-scroll-area-viewport", ring: "J3ScrollArea" },
+  ],
   // Closed, J3ShortcutsDialog adds no tab stop. Open, it has J3Dialog's two and no other: the rows and keys are text.
   J3ShortcutsDialog: [
     { part: "The close button (when open)", selector: "button.j3-dialog-close", ring: "J3Button" },

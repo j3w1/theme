@@ -152,6 +152,7 @@ Reuse shipped components, layouts, sidebars and tokens as they are. Extend only 
 - [J3Prose](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3prose.md)
 - [J3Pagination](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3pagination.md)
 - [J3Toolbar](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3toolbar.md)
+- [J3HoverCard](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3hovercard.md)
 - [J3ShortcutsDialog](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3shortcutsdialog.md)
 - [J3MessageList](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3messagelist.md)
 - [J3MessageBubble](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3messagebubble.md)

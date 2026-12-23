@@ -88,6 +88,7 @@ import J3Dialog from "./components/J3Dialog.vue";
 import J3Drawer from "./components/J3Drawer.vue";
 import J3Pagination from "./components/J3Pagination.vue";
 import J3Toolbar from "./components/J3Toolbar.vue";
+import J3HoverCard from "./components/J3HoverCard.vue";
 import J3ShortcutsDialog from "./components/J3ShortcutsDialog.vue";
 // C3 components: imports (C3 coordinator).
 import J3Badge from "./components/J3Badge.vue";
@@ -263,6 +264,13 @@ export { J3Pagination };
 export type { J3PaginationEvents, J3PaginationProps, J3PaginationSlots } from "./components/J3Pagination.vue";
 export { J3Toolbar };
 export type { J3ToolbarEvents, J3ToolbarItem, J3ToolbarOption, J3ToolbarProps, J3ToolbarSlots } from "./components/J3Toolbar.vue";
+export { J3HoverCard };
+export type {
+  J3HoverCardEvents,
+  J3HoverCardMethods,
+  J3HoverCardProps,
+  J3HoverCardSlots,
+} from "./components/J3HoverCard.vue";
 export { J3ShortcutsDialog };
 export type { J3Shortcut, J3ShortcutsDialogEvents, J3ShortcutsDialogProps } from "./components/J3ShortcutsDialog.vue";
 // C3 components: one export statement each, with its types (C3 coordinator).
@@ -719,6 +727,7 @@ export const components: {
   readonly J3Drawer: typeof J3Drawer;
   readonly J3Pagination: typeof J3Pagination;
   readonly J3Toolbar: typeof J3Toolbar;
+  readonly J3HoverCard: typeof J3HoverCard;
   readonly J3ShortcutsDialog: typeof J3ShortcutsDialog;
   // C3 components (C3 coordinator).
   readonly J3Badge: typeof J3Badge;
@@ -852,6 +861,7 @@ export const components: {
   J3Drawer,
   J3Pagination,
   J3Toolbar,
+  J3HoverCard,
   J3ShortcutsDialog,
   // C3 components (C3 coordinator).
   J3Badge,
@@ -1010,6 +1020,7 @@ declare module "vue" {
     J3Drawer: typeof J3Drawer;
     J3Pagination: typeof J3Pagination;
     J3Toolbar: typeof J3Toolbar;
+    J3HoverCard: typeof J3HoverCard;
     J3ShortcutsDialog: typeof J3ShortcutsDialog;
     // C3 components (C3 coordinator).
     J3Badge: typeof J3Badge;
