@@ -58,7 +58,7 @@ export interface MatchRun {
 }
 
 // Accents and case fold away, and final sigma folds to sigma, so a word matches in any of its forms.
-const fold = (value: string) => value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/ς/g, "σ");
+export const foldText = (value: string) => value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/ς/g, "σ");
 
 // User-perceived characters, so a mark never splits a letter from its accents and, where Intl.Segmenter
 // exists (every current browser and Node), never splits an emoji sequence; the fallback keeps accents only.
@@ -87,12 +87,12 @@ function indices(text: string, word: string, fuzzy: boolean): number[] {
   return hits;
 }
 
-const words = (query: string) => fold(query).split(/\s+/).filter(Boolean);
+export const foldWords = (query: string) => foldText(query).split(/\s+/).filter(Boolean);
 
 /** Whether every query word occurs in text, ignoring accents and case (fuzzy also allows letters in order). */
 export function matches(text: string | number, query: string | undefined, fuzzy = false): boolean {
-  const base = fold(String(text));
-  return words(query ?? "").every((word) => indices(base, word, fuzzy).length > 0);
+  const base = foldText(String(text));
+  return foldWords(query ?? "").every((word) => indices(base, word, fuzzy).length > 0);
 }
 
 /**
@@ -107,12 +107,12 @@ export function matchRuns(value: string | number | null | undefined, query: stri
   const owner: number[] = [];
   let base = "";
   parts.forEach((part, i) => {
-    const folded = fold(part);
+    const folded = foldText(part);
     base += folded;
     for (let j = 0; j < folded.length; j++) owner.push(i);
   });
   const marked = new Set<number>();
-  for (const word of words(query)) for (const i of indices(base, word, true)) marked.add(owner[i]!);
+  for (const word of foldWords(query)) for (const i of indices(base, word, true)) marked.add(owner[i]!);
   if (!marked.size) return [{ text: original, marked: false }];
   const runs: MatchRun[] = [];
   parts.forEach((part, i) => {
