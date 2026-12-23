@@ -1,8 +1,12 @@
 import { createHash } from "node:crypto";
+import { globSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { mount } from "@vue/test-utils";
 import { computed, defineComponent, h, ref, withDirectives } from "vue";
 import { expect, it } from "vitest";
 import UI, { J3Icon, J3Provider, useJ3Config, useSelectable, vJ3Selectable } from "../src/index";
+import { STATUS_GLYPHS } from "../src/metadata/display";
 
 it("renders decorative icons in currentColor with density sizing, brand class and explicit pixel overrides", async () => {
   const wrapper = mount(J3Icon, { props: { name: "incoming" } });
@@ -115,4 +119,76 @@ it("emits the same selection class and attribute as server rendering", () => {
   }));
   expect(wrapper.element.outerHTML).toBe('<code class="j3-selectable" data-j3-selectable="all">123</code>');
   wrapper.unmount();
+});
+
+// Every name in v1.38's second icon table (ui.js art), fixed here so a lost name fails (#656, A270).
+const V138_ART = (
+  "agents attach auto box cal card cert chat china clock close closed contact copy delivered down file github globe hand " +
+  "image inbox kbd key layers lock map merge merged more pback phome phone play plus precents prev refresh screen search " +
+  "send sharp steps stop sys term up usage voice work zoom " +
+  "rm-diamond rm-grid rm-lens rm-lines rm-pencil rm-star rm-target rm-tools " +
+  "sg-absent sg-danger sg-fallback sg-info sg-loading sg-neutral sg-ok sg-queued sg-review sg-silent sg-unknown sg-warn sg-working"
+).split(" ");
+
+const withMarks = { global: { plugins: [UI] } };
+const draws = (name: string) => {
+  const wrapper = mount(J3Icon, { props: { name }, ...withMarks });
+  const drawn = wrapper.find("path, circle, rect, img, use").exists();
+  wrapper.unmount();
+  return drawn;
+};
+
+it("draws every icon name of v1.38's second table", () => {
+  expect(new Set(V138_ART).size).toBe(72);
+  expect(V138_ART.filter(name => !draws(name))).toEqual([]);
+});
+
+it("draws each v1.38 family in its own box and paint", () => {
+  const svg = (name: string) => {
+    const wrapper = mount(J3Icon, { props: { name } });
+    const node = wrapper.get("svg");
+    expect(wrapper.classes()).toEqual(["j3-icon"]);
+    // .j3-icon-glyph sets the kit's 1.8 stroke, which would replace these icons' own.
+    expect(node.classes()).toEqual([]);
+    return node;
+  };
+  const line = svg("globe");
+  expect(line.attributes()).toMatchObject({
+    viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", "stroke-width": "1.35", "stroke-linecap": "round", "stroke-linejoin": "round",
+  });
+  expect(line.get("circle").attributes()).toEqual({ cx: "8", cy: "8", r: "5.5" });
+  expect(svg("agents").get("g").attributes("transform")).toBe("translate(0 0.5)");
+  expect(svg("agents").findAll("g > circle, g > path")).toHaveLength(2);
+  expect(svg("term").get("rect").attributes()).toEqual({ x: "2", y: "3", width: "12", height: "10" });
+  expect(svg("merged").findAll('circle[fill="currentColor"]')).toHaveLength(3);
+  expect(svg("rm-star").attributes()).toMatchObject({ viewBox: "0 0 10 11", fill: "currentColor", stroke: "none" });
+  expect(svg("sg-fallback").attributes()).toMatchObject({ viewBox: "0 0 10 10", fill: "currentColor", stroke: "none" });
+  const working = svg("sg-working").get("path");
+  expect(working.attributes()).toEqual({ d: STATUS_GLYPHS.working.d, "fill-rule": "evenodd" });
+});
+
+it("keeps the kit's drawing for a name in both tables, and an app's own icon before either", () => {
+  const kit = mount(J3Icon, { props: { name: "close" } });
+  expect(kit.get("svg").attributes("viewBox")).toBe("0 0 24 24");
+  const own = mount(J3Icon, {
+    props: { name: "globe" },
+    global: { plugins: [[UI, { icons: { globe: () => h("svg", { "data-source": "app" }) } }]] },
+  });
+  expect(own.get("svg").attributes("data-source")).toBe("app");
+  for (const name of ["rm-", "sg-", "rm-constructor", "sg-toString", "sg-nothing"]) {
+    expect(mount(J3Icon, { props: { name } }).find(".j3-icon").exists(), name).toBe(false);
+  }
+});
+
+it("draws every icon name written in the kit's components, examples, demos and page text", () => {
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
+  // icon="…", icon: "…" and J3Icon's name, also inside JSON strings.
+  const literal = /(?<![\w:.-])(?:"icon"|'icon'|icon)\s*[:=]\s*\\?["']([^"'\\]+)|<J3Icon\b[^>]*?\sname=\\?["']([^"'\\]+)|h\(J3Icon,\s*\{[^}]*?\bname:\s*["']([^"']+)/g;
+  const files = globSync(["packages/ui/src/**/*.{vue,ts,json}", "packages/ui/examples/**/*.vue", "spec/components/*.html"], { cwd: root })
+    // J3QuickActions draws its own finance icons ("add", "request"), not J3Icon's.
+    .filter(file => !file.endsWith("balance-hero.ts"));
+  const used = files.flatMap(file => [...readFileSync(path.join(root, file), "utf8").matchAll(literal)]
+    .map(match => ({ file, name: (match[1] ?? match[2] ?? match[3])! })));
+  expect(used.length).toBeGreaterThan(50);
+  expect(used.filter(({ name }) => !draws(name))).toEqual([]);
 });

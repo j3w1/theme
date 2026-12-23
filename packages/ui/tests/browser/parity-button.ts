@@ -5,9 +5,8 @@ import { assertParityProps } from "./parity-guard";
 // The kit side of J3Button's v1.38 parity description (tests/parity/j3button.mjs); no spec imports it. It rebuilds
 // the v1.38 page's own button specimens in their own contexts (A15): the Variants, Busy and Disabled rows of
 // #examples (each a cluster with 8 px gaps, so every button is in a row, A18 B1), the standalone "With an icon"
-// button, and the standalone primary of the States card. Labels and icons are the v1.38 specimens' own; the
-// icon-only buttons' refresh glyph (16-unit box, stroke 1.35) is not in the kit's set, so it is registered as a
-// custom icon. The tool places the compared button at the v1.38 specimen's viewport point; the groups sit far
+// button, and the standalone primary of the States card. Labels and icons are the v1.38 specimens' own.
+// The tool places the compared button at the v1.38 specimen's viewport point; the groups sit far
 // enough apart that no other button enters its crop, and they never wrap, so moving the holder moves every button
 // with it. Geometry follows tests/browser/parity.ts.
 type Box = { x: number; y: number; width: number; height: number; top: number; left: number };
@@ -16,11 +15,6 @@ const input = (window as unknown as { parityInput: ParityInput }).parityInput;
 const componentName = input.component;
 if (componentName !== "J3Button") throw new Error(`parity-button.ts renders J3Button, not ${componentName}`);
 const baseProps = assertParityProps(componentName, input.props ?? {});
-
-const refresh = () => h("svg", {
-  viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", "stroke-width": "1.35", "stroke-linejoin": "round",
-  "stroke-linecap": "round", "aria-hidden": "true", focusable: "false",
-}, [h("path", { d: "M13 8a5 5 0 1 1-1.6-3.7M13 2.5v3h-3" })]);
 
 const button = (id: string, props: Record<string, unknown>, label?: string) => {
   const checked = assertParityProps(componentName, { ...baseProps, ...props, id: `pb-${id}` });
@@ -62,7 +56,7 @@ createApp(() => h(J3Provider, { style: "position: absolute; inset: 0" }, () => [
       h("div", { id: "parity-at" }, [h("div", { style: "display: grid; gap: 64px; justify-items: start; width: max-content" }, groups())]),
     ]),
   ]),
-])).use(UI, { icons: { refresh } }).mount(target);
+])).use(UI).mount(target);
 // Preserve accessible names on the icon-only specimens without passing undeclared attrs through the mount guard (#267).
 document.getElementById("pb-busy-icon")?.setAttribute("aria-label", "Refreshing");
 document.getElementById("pb-disabled-icon")?.setAttribute("aria-label", "Refresh");

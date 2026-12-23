@@ -384,7 +384,7 @@
       "events": {},
       "methods": {},
       "keyboard": "The decorative icon adds no tab stop. Put the accessible name on the control.",
-      "accessibility": "Pair symbols with visible text. The icon is hidden from assistive technology. Size follows density unless specified in pixels. The icon draws in currentColor: the element that holds it supplies the colour role, and brand adds only the j3-icon-brand class. Selection follows the provider and defaults to off for chrome.",
+      "accessibility": "Pair symbols with visible text. The icon is hidden from assistive technology. Size follows density unless specified in pixels. The icon draws in currentColor: the element that holds it supplies the colour role, and brand adds only the j3-icon-brand class. v1.38's 16-unit icons (inbox, globe, more) keep their own 1.35 stroke, and its role marks (rm-) and status glyphs (sg-) are filled. An unknown name draws nothing. Selection follows the provider and defaults to off for chrome.",
       "purpose": "Use a familiar symbol at a consistent optical size.",
       "usage": "Icons are decorative. For an action, use a named J3IconButton. Browse all available symbols on the Icons page.",
       "onPhones": "Keep the icon next to its label when a group wraps.",
