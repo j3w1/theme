@@ -49,4 +49,33 @@ describe("static data table draft ownership", () => {
       expect(selection.getRangeAt(0).startContainer === text).toBe(true);
     } finally { selection.removeAllRanges(); table.unmount(); }
   });
+
+  it("keeps a draft when its column is renamed or another column joins before it", async () => {
+    const table = mount(J3DataTable, {
+      props: { rows: [{ id: "a", price: 5, name: "A" }], columns: [{ key: "price", label: "Net" }] },
+      slots: { cell: () => h("input") },
+    });
+    try {
+      const editor = table.get<HTMLInputElement>("tbody input");
+      await editor.setValue("Unsubmitted");
+      await table.setProps({ columns: ["name", { key: "price", label: "Total" }] });
+      expect(table.get('td[data-column="Total"] input').element === editor.element).toBe(true);
+    } finally { table.unmount(); }
+  });
+
+  it("still updates the highlight of cells nobody edited in an editable table", async () => {
+    const table = mount(J3DataTable, {
+      attachTo: document.body,
+      attrs: { contenteditable: "true" },
+      props: { rows: [{ id: 1, name: "Original" }, { id: 2, name: "Origin" }], columns: ["name"], query: "Origin" },
+    });
+    try {
+      table.findAll("tbody mark")[0]!.element.appendChild(document.createElement("br"));
+      await table.setProps({ query: "Orig" });
+      expect(table.findAll("tbody mark").map((mark) => mark.text())).toEqual(["Origin", "Orig"]);
+      await table.setProps({ query: "" });
+      expect(table.findAll("tbody mark")).toHaveLength(1);
+      expect(table.findAll("tbody td").map((cell) => cell.text())).toEqual(["Original", "Origin"]);
+    } finally { table.unmount(); }
+  });
 });

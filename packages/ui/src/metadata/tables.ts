@@ -382,6 +382,18 @@ export function tableColumnKey(column: J3TableColumn): string {
   return String(column ?? "");
 }
 
+/** Render keys that follow a column when it moves. The label only tells apart columns that share a field. */
+export function tableColumnRenderKeys(columns: readonly J3TableColumn[]): string[] {
+  const keys = columns.map(tableColumnKey);
+  const seen = new Map<string, number>();
+  return columns.map((column, i) => {
+    const id = JSON.stringify(keys.indexOf(keys[i]!) === keys.lastIndexOf(keys[i]!) ? [keys[i]] : [keys[i], tableColumnLabel(column)]);
+    const nth = seen.get(id) ?? 0;
+    seen.set(id, nth + 1);
+    return `${id}${nth}`;
+  });
+}
+
 export function tableColumnWidth(column: J3TableColumn): { width: string } | undefined {
   const width = tableColumnObject(column)?.width;
   if (width == null || width === "") return undefined;

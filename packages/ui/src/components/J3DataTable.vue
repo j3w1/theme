@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, h, nextTick, onBeforeUnmount, onBeforeUpdate, onMounted, provide, ref, shallowRef, toRaw, useAttrs, watch, type VNode } from "vue";
+import { computed, defineComponent, h, nextTick, onBeforeUnmount, onBeforeUpdate, onMounted, onUpdated, provide, ref, shallowRef, toRaw, useAttrs, watch, type VNode } from "vue";
 import { useSelectable } from "../config";
 import { matches } from "../metadata/display";
 import {
@@ -14,6 +14,7 @@ import {
   tableColumnKey,
   tableColumnLabel,
   tableColumnObject,
+  tableColumnRenderKeys,
   tableDefaults,
   tableRowId,
   tableRowIndexOffset,
@@ -124,6 +125,7 @@ watch(
 );
 
 const sourceColumns = computed<readonly J3TableColumn[]>(() => props.columns ?? []);
+const columnRenderKeys = computed(() => tableColumnRenderKeys(sourceColumns.value));
 const sourceRows = computed<readonly J3TableRow[]>(() => props.rows ?? []);
 const selectedList = computed<readonly J3TableRowKey[]>(() => props.selected ?? []);
 
@@ -838,6 +840,27 @@ function createHighlight(query: string): (value: unknown) => VNode {
   };
 }
 
+// A highlighted cell that someone edited in place stays exactly as they left it, whatever the search does next.
+const highlighted = ref(false);
+watch(() => sourceColumns.value.some((col) => cellQuery(col)), (on) => { highlighted.value ||= on; }, { immediate: true });
+const CellMatch = defineComponent({
+  props: { text: { type: String, required: true }, query: { type: String, required: true } },
+  setup(cell) {
+    const match = shallowRef<{ $el: HTMLElement } | null>(null);
+    let drawn = "";
+    let shown = { text: cell.text, query: cell.query };
+    const remember = () => { drawn = match.value!.$el.innerHTML; };
+    onMounted(remember);
+    onUpdated(() => { if (shown.text === cell.text && shown.query === cell.query) remember(); });
+    return () => {
+      const next = { text: cell.text, query: cell.query };
+      const el = match.value?.$el;
+      if (!mayHoldEdits.value || !el || (el.isConnected && el.innerHTML === drawn)) shown = next;
+      return h(J3Match, { ...shown, ref: match, selectable: resolvedSelectable.value });
+    };
+  },
+});
+
 function resolveCurrency(col: J3TableColumn, row: J3TableRow): string {
   if (typeof row.currency === "string" && row.currency) return row.currency;
   return tableColumnObject(col)?.currency || "USD";
@@ -914,7 +937,7 @@ defineExpose<J3DataTableMethods>({ measure, scrollToIndex });
         <tr class="j3-data-table-filters" :aria-rowindex="windowed ? 2 : undefined">
           <th v-if="numbersState" />
           <th v-if="selectRows" />
-          <th v-for="(col, colIdx) in sourceColumns" :key="`filter-${tableColumnKey(col)}-${colIdx}`">
+          <th v-for="(col, colIdx) in sourceColumns" :key="columnRenderKeys[colIdx]">
             <J3Select
               v-if="isColumnFilterOptions(col)"
               :model-value="filtersState[tableColumnKey(col)] ?? ''"
@@ -994,11 +1017,10 @@ defineExpose<J3DataTableMethods>({ measure, scrollToIndex });
           :kind="resolveTableMoneyKind(column, row)"
           :selectable="resolvedSelectable"
         />
-        <J3Match
-          v-else-if="cellQuery(column)"
+        <CellMatch
+          v-else-if="cellQuery(column) || (highlighted && mayHoldEdits)"
           :text="formatTableCellText(value)"
           :query="cellQuery(column)"
-          :selectable="resolvedSelectable"
         />
         <template v-else>{{ formatTableCellText(value) }}</template>
       </template>
