@@ -13,7 +13,7 @@ const props = withDefaults(defineProps<J3ScrollAreaProps>(), scrollAreaDefaults)
 defineSlots<{ default?(): unknown }>();
 const selectable = useSelectable("content", () => props.selectable);
 const config = useJ3Config();
-const embedded = inject(embeddedScroll, false);
+const embedded = inject<boolean | "resize">(embeddedScroll, false);
 const view = useTemplateRef<HTMLDivElement>("view");
 const content = useTemplateRef<HTMLDivElement>("content");
 
@@ -23,7 +23,7 @@ const bar = useScrollBar({
   both: () => props.both,
   reduce: () => config.value.motion === "reduce",
   observe: () => [content.value],
-  deferResize: embedded,
+  deferResize: Boolean(embedded),
   measured: () => reserve(),
 });
 const { tracks, small, inside } = bar;
@@ -79,7 +79,7 @@ defineExpose({ view, measure: bar.measure, toTop: bar.toTop, restored: memory.re
     <div
       ref="view"
       class="j3-scroll-area-viewport"
-      :tabindex="embedded ? -1 : tracks.length ? 0 : undefined"
+      :tabindex="embedded === true ? -1 : tracks.length ? 0 : undefined"
       :role="label ? 'region' : undefined"
       :aria-label="label"
       @scroll.passive="bar.onScroll"

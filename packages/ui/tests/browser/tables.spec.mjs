@@ -382,3 +382,369 @@ test("J3Table, J3DataTable and J3FilterBar reflow at 1440, 412 and 320 px and 20
     }
   }
 });
+
+test("J3DataTable hydrates a bounded server-rendered window with zero mismatch warnings", verification({
+  component: "j3datatable",
+  category: "rendering",
+  states: ["hydrated", "windowed"],
+  variants: ["datatable-windowed"],
+  note: "Chromium hydrates a 500-row windowed J3DataTable from renderToString markup and scrolls it. No screen reader verification.",
+}), async ({ page }) => {
+  const warnings = [];
+  page.on("console", (msg) => {
+    if (msg.type() === "warning" || msg.type() === "error") warnings.push(msg.text());
+  });
+  page.on("pageerror", (err) => warnings.push(err.message));
+  await page.goto("/tests/browser/harness.html");
+  await page.evaluate(() => import("/tests/browser/tables-ssr.ts").then(() => undefined));
+  const host = page.locator("#tables-ssr-windowed");
+  await expect(host.locator(".j3-data-table-window")).toBeVisible();
+  const count = await host.locator("tbody tr.j3-data-table-row").count();
+  expect(count).toBeGreaterThan(0);
+  expect(count).toBeLessThan(40);
+  await page.evaluate(() => window.hydrate());
+  expect(warnings.filter((line) => /hydrat|mismatch|error/i.test(line))).toEqual([]);
+  await host.locator(".j3-scroll-area-viewport").evaluate((el) => { el.scrollTop = el.scrollHeight; });
+  await expect(host.locator('tr[data-row-index="499"]')).toContainText("Lot 500");
+});
+
+test("J3DataTable windows 10,000 rows with bounded DOM, sticky thead, logical zebra, cross-window selection, keyboard nav and zero overflow", verification({
+  component: "j3datatable",
+  category: "rendering",
+  states: ["windowed-10000", "sticky-header", "selected-across-window", "keyboard-nav", "reflow"],
+  variants: ["datatable-windowed"],
+  note: "Chromium A57 table-row windowing on a 10,000-row J3DataTable: bounded tbody tr count (< 80), sticky thead remaining visible during vertical scroll, updating aria-rowindex and logical zebra parity without flicker, selection preserved across top and row ~5,000, keyboard navigation (ArrowDown/ArrowUp/PageDown/PageUp/End/Home) and pinned focus across scroll, plus zero horizontal document overflow at 1440 px and 412 px. No manual screen reader claim.",
+}), async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const root = await fixture(page);
+  const host = root.locator("#datatable-windowed-host");
+  const table = host.locator("table.j3-data-table-windowed");
+  const viewport = host.locator(".j3-data-table-window > .j3-scroll-area-viewport");
+  const thead = table.locator("thead");
+
+  await expect(table).toBeVisible();
+  await expect(table).toHaveAttribute("aria-rowcount", "10001");
+
+  // 1. Strictly bounded tbody tr count (including any spacers): < 80, NOT 10,000.
+  const initialTrCount = await table.locator("tbody > tr").count();
+  expect(initialTrCount).toBeGreaterThan(5);
+  expect(initialTrCount).toBeLessThan(80);
+
+  const zebraColor = await resolvedColor(page, "var(--color-v5-zebra)");
+  const canvasColor = await resolvedColor(page, "var(--color-v5-canvas)");
+  const selectedColor = await resolvedColor(page, "var(--color-v5-selected)");
+
+  // Select rows 0 and 1 near the top.
+  const row0 = table.locator('tbody tr.j3-data-table-row[data-row-index="0"]');
+  const row1 = table.locator('tbody tr.j3-data-table-row[data-row-index="1"]');
+  await expect(row0).toHaveAttribute("aria-rowindex", "2");
+  await expect(row1).toHaveAttribute("aria-rowindex", "3");
+  await expect(row1).toHaveCSS("background-color", zebraColor);
+
+  await row0.locator("button.j3-checkbox-control").click();
+  await row1.locator("button.j3-checkbox-control").click();
+  await expect(row0).toHaveAttribute("aria-selected", "true");
+  await expect(row1).toHaveAttribute("aria-selected", "true");
+  await expect(row1).toHaveCSS("background-color", selectedColor);
+  await expect(host.locator(".j3-data-table-bulk-count")).toHaveText("2 selected items");
+
+  // 2. Scroll down to row ~5,000 and verify bounded DOM, updated aria-rowindex/text, sticky thead, and zebra parity.
+  const rowHeight = await row0.evaluate((el) => el.getBoundingClientRect().height);
+  expect(rowHeight).toBeGreaterThan(20);
+  await viewport.evaluate((el, top) => {
+    el.scrollTop = top;
+    el.dispatchEvent(new Event("scroll"));
+  }, Math.round(4999 * rowHeight));
+
+  const row5000 = table.locator('tbody tr.j3-data-table-row[data-row-index="4999"]');
+  await expect(row5000).toBeVisible();
+  await expect(row5000).toHaveAttribute("aria-rowindex", "5001");
+  await expect(row5000).toContainText("W-05000");
+
+  const midTrCount = await table.locator("tbody > tr").count();
+  expect(midTrCount).toBeGreaterThan(5);
+  expect(midTrCount).toBeLessThan(80);
+
+  // Sticky thead stays pinned at the top of the scroll viewport and visible.
+  await expect(thead).toBeVisible();
+  const stickyMetrics = await page.evaluate(() => {
+    const vp = document.querySelector("#datatable-windowed-host .j3-data-table-window > .j3-scroll-area-viewport");
+    const th = document.querySelector("#datatable-windowed-host table.j3-data-table-windowed thead");
+    if (!vp || !th) return null;
+    return {
+      scrollTop: vp.scrollTop,
+      vpTop: vp.getBoundingClientRect().top,
+      headTop: th.getBoundingClientRect().top,
+      headHeight: th.getBoundingClientRect().height,
+    };
+  });
+  expect(stickyMetrics).not.toBeNull();
+  expect(stickyMetrics.scrollTop).toBeGreaterThan(50_000);
+  expect(Math.abs(stickyMetrics.headTop - stickyMetrics.vpTop)).toBeLessThanOrEqual(1.5);
+  expect(stickyMetrics.headHeight).toBeGreaterThan(20);
+
+  // Move pointer away from the table so hover fill does not mask rest zebra/canvas colours after scrolling.
+  await page.mouse.move(0, 0);
+
+  // Logical zebra parity: index 4999 (odd -> even zebra row) vs index 5000 (even -> canvas row).
+  const row5001 = table.locator('tbody tr.j3-data-table-row[data-row-index="5000"]');
+  await expect(row5000).toHaveCSS("background-color", zebraColor);
+  await expect(row5001).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(row5001.locator("td").first()).toHaveCSS("background-color", canvasColor);
+
+  // 3. Select row 5,000, scroll back to top, and verify ALL 3 selections remain intact.
+  await row5000.locator("button.j3-checkbox-control").click();
+  await expect(row5000).toHaveAttribute("aria-selected", "true");
+  await expect(host.locator(".j3-data-table-bulk-count")).toHaveText("3 selected items");
+
+  await viewport.evaluate((el) => {
+    el.scrollTop = 0;
+    el.dispatchEvent(new Event("scroll"));
+  });
+  await expect(row0).toBeVisible();
+  await expect(row0).toHaveAttribute("aria-selected", "true");
+  await expect(row0.locator("button.j3-checkbox-control")).toHaveAttribute("aria-checked", "true");
+  await expect(row1).toHaveAttribute("aria-selected", "true");
+  await expect(row1.locator("button.j3-checkbox-control")).toHaveAttribute("aria-checked", "true");
+  await expect(host.locator(".j3-data-table-bulk-count")).toHaveText("3 selected items");
+
+  // 4. Keyboard navigation across the 10,000-row window: focus row 0 checkbox, ArrowDown -> row 1,
+  //    ArrowDown skips disabled row 2 -> row 3, End -> row 9,999, Home -> row 0.
+  const row0Check = row0.locator("button.j3-checkbox-control");
+  await row0Check.focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(row1.locator("button.j3-checkbox-control")).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  const row3 = table.locator('tbody tr.j3-data-table-row[data-row-index="3"]');
+  await expect(row3.locator("button.j3-checkbox-control")).toBeFocused();
+
+  const initialEnd = await table.locator("tr[data-row-index]").last().evaluate((el) => Number(el.dataset.rowIndex));
+  const focusedIndex = () => table.locator("tbody tr:has(button.j3-checkbox-control:focus)")
+    .evaluate((el) => Number(el.dataset.rowIndex));
+  await page.keyboard.press("PageDown");
+  const firstPage = await focusedIndex();
+  expect(firstPage).toBeGreaterThan(3);
+  await page.keyboard.press("PageDown");
+  expect(await focusedIndex()).toBeGreaterThan(initialEnd);
+  await page.keyboard.press("PageUp");
+  expect(await focusedIndex()).toBe(firstPage);
+  await page.keyboard.press("ArrowUp");
+  expect(await focusedIndex()).toBe(firstPage - 1);
+
+  await page.keyboard.press("End");
+  const lastRow = table.locator('tbody tr.j3-data-table-row[data-row-index="9999"]');
+  await expect(lastRow).toBeVisible();
+  await expect(lastRow).toHaveAttribute("aria-rowindex", "10001");
+  await expect(lastRow.locator("button.j3-checkbox-control")).toBeFocused();
+
+  await page.keyboard.press("Home");
+  await expect(row0Check).toBeFocused();
+
+  // Scrolling a focused row out of view keeps focus pinned inside the table (never drops to body).
+  await viewport.evaluate((el, top) => {
+    el.scrollTop = top;
+    el.dispatchEvent(new Event("scroll"));
+  }, Math.round(4999 * rowHeight));
+  await expect(row5000).toBeVisible();
+  const activeInTable = await page.evaluate(() => {
+    const t = document.querySelector("#datatable-windowed-host table.j3-data-table-windowed");
+    const active = document.activeElement;
+    return Boolean(t && active && active !== document.body && t.contains(active));
+  });
+  expect(activeInTable).toBe(true);
+
+  // 5. Zero horizontal document overflow at 1440 px and 412 px.
+  for (const width of [1440, 412]) {
+    await page.setViewportSize({ width, height: 900 });
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow, `windowed J3DataTable document overflow at ${width}px`).toBeLessThanOrEqual(0);
+  }
+});
+
+test("J3DataTable keeps checkbox focus visible on controlled sort", verification({
+  component: "j3datatable",
+  category: "rendering",
+  states: ["controlled-sort", "row-focus"],
+  variants: ["datatable-windowed"],
+  note: "Chromium checks the focused checkbox against the sticky header and viewport after a controlled sort. No screen reader verification.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const measured = root.locator("#datatable-measured-host");
+  const orders = root.locator("#datatable-windowed-host");
+  const check = orders.locator("tbody").getByRole("checkbox", { name: "W-00001", exact: true });
+  await expect(check).toHaveAccessibleName("W-00001");
+  await check.focus();
+  // A parent prop change must leave keyboard focus on the original order.
+  await measured.getByText("Reverse orders").evaluate((el) => el.click());
+  await expect(check).toBeFocused();
+  await expect(orders.locator('tr[data-row-index="9999"]')).toContainText("W-00001");
+  expect(await check.evaluate((el) => {
+    const view = el.closest(".j3-scroll-area-viewport");
+    const rect = el.getBoundingClientRect();
+    return rect.top >= view.querySelector("thead").getBoundingClientRect().bottom &&
+      rect.bottom <= view.getBoundingClientRect().bottom;
+  })).toBe(true);
+});
+
+test("J3DataTable settles on one row height when some amounts are empty", verification({
+  component: "j3datatable",
+  category: "rendering",
+  states: ["windowed", "mixed-money-cells"],
+  variants: ["datatable-windowed"],
+  note: "Chromium only. Checks that an idle windowed table stops measuring and that the last row can be reached.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const table = root.locator("#datatable-money-host");
+  await table.scrollIntoViewIfNeeded();
+  const result = await table.evaluate(async (host) => {
+    const view = host.querySelector(".j3-scroll-area-viewport");
+    const frames = async (n) => { for (let i = 0; i < n; i += 1) await new Promise(requestAnimationFrame); };
+    const heights = () => [...host.querySelectorAll(".j3-data-table-row")].map((row) => row.getBoundingClientRect().height);
+    const out = [];
+    for (const share of [0, 0.25, 0.5013, 0.777, 1]) {
+      view.scrollTop = share * (view.scrollHeight - view.clientHeight);
+      await frames(6);
+      let changes = 0;
+      const observer = new MutationObserver((list) => { changes += list.length; });
+      observer.observe(host, { subtree: true, childList: true, attributes: true });
+      await frames(12);
+      observer.disconnect();
+      const all = heights();
+      out.push({ share, changes, spread: Math.max(...all) - Math.min(...all), height: Math.max(...all) });
+    }
+    view.scrollTop = view.scrollHeight;
+    await frames(6);
+    const last = host.querySelector('[data-row-index="999"]')?.getBoundingClientRect();
+    const box = view.getBoundingClientRect();
+    return { out, last: last && { bottom: last.bottom, top: last.top }, box: { bottom: box.bottom, top: box.top } };
+  });
+  for (const at of result.out) {
+    expect(at.changes, `idle changes at ${at.share}`).toBe(0);
+    expect(at.spread, `row heights at ${at.share}`).toBeLessThan(0.02);
+    expect(at.height, `row height at ${at.share}`).toBeLessThan(34);
+  }
+  expect(result.last.bottom).toBeLessThanOrEqual(result.box.bottom + 1);
+  expect(result.last.top).toBeGreaterThan(result.box.top);
+});
+
+for (const [name, css] of [["zoom", "zoom: 1.25"], ["scale", "transform: scale(1.1); transform-origin: 0 0"]]) {
+  test(`J3DataTable keeps its row height inside a parent with ${name}`, verification({
+    component: "j3datatable",
+    category: "rendering",
+    states: ["windowed", "mixed-money-cells"],
+    variants: ["datatable-windowed", `parent-${name}`],
+    note: "Chromium only. Checks the enforced row height over 40 frames.",
+  }), async ({ page }) => {
+    const root = await fixture(page);
+    const heights = await root.locator("#datatable-money-host").evaluate(async (host, css) => {
+      const read = () => Number.parseFloat(host.querySelector(".j3-data-table-window").style.getPropertyValue("--_j3-table-row"));
+      const frames = async (n) => { for (let i = 0; i < n; i += 1) await new Promise(requestAnimationFrame); };
+      await frames(4);
+      const out = [read()];
+      host.style.cssText = css;
+      const view = host.querySelector(".j3-scroll-area-viewport");
+      // A new width makes the table measure again; a transform alone does not.
+      for (let i = 0; i < 4; i += 1) {
+        host.style.width = `${600 + i}px`;
+        view.scrollTop += 700;
+        await frames(10);
+        out.push(read());
+      }
+      return out;
+    }, css);
+    expect(heights[0]).toBeGreaterThan(20);
+    expect(Math.max(...heights) - heights[0]).toBeLessThan(0.1);
+  });
+}
+
+test("J3DataTable scrolls to a row when the first taller rows are at the destination", verification({
+  component: "j3datatable",
+  category: "rendering",
+  states: ["windowed", "scroll-to-index"],
+  variants: ["datatable-windowed"],
+  note: "Chromium only. Rows 0 to 499 have no amount, so their rows are lower.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const host = root.locator("#datatable-late-host");
+  const offset = (index, edge) => host.evaluate((el, [index, edge]) => {
+    const row = el.querySelector(`[data-row-index="${index}"]`)?.getBoundingClientRect();
+    const view = el.querySelector(".j3-scroll-area-viewport").getBoundingClientRect();
+    if (!row) return null;
+    return edge === "end" ? row.bottom - view.bottom : row.top - el.querySelector("thead").getBoundingClientRect().bottom;
+  }, [index, edge]);
+  await host.getByRole("button", { name: "Go to row 700" }).click();
+  await expect.poll(async () => { const at = await offset(700); return at !== null && Math.abs(at) < 2; }).toBe(true);
+  await host.getByRole("button", { name: "Go to the end" }).click();
+  await expect.poll(async () => { const at = await offset(999, "end"); return at !== null && at < 2; }).toBe(true);
+});
+
+for (const viewport of [{ width: 412, height: 800 }, { width: 800, height: 360 }]) test(`J3DataTable Load more keeps its place when the new rows start windowing (${viewport.width} by ${viewport.height})`, verification({
+  component: "j3datatable",
+  category: "rendering",
+  states: ["load-more", "windowed"],
+  variants: ["datatable-windowed", "coarse-pointer"],
+  note: "Chromium with touch emulation, portrait and landscape. No real phone.",
+}), async ({ browser }) => {
+  const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport });
+  try {
+    const page = await context.newPage();
+    const root = await fixture(page);
+    const host = root.locator("#datatable-more-host");
+    const inView = (index) => host.evaluate((el, index) => {
+      const row = el.querySelectorAll("tbody > tr:not([aria-hidden])");
+      const target = el.querySelector(`[data-row-index="${index}"]`) ?? (el.querySelector("[data-row-index]") ? null : row[index]);
+      if (!target) return false;
+      const rect = target.getBoundingClientRect();
+      const view = el.querySelector(".j3-scroll-area-viewport").getBoundingClientRect();
+      return rect.top >= Math.max(0, view.top) && rect.bottom <= Math.min(innerHeight, view.bottom);
+    }, index);
+    const more = host.getByRole("button", { name: "Load more" });
+    await more.tap();
+    await expect(host.locator("table")).toHaveAttribute("aria-rowcount", "301");
+    await expect.poll(() => inView(149)).toBe(true);
+    await expect.poll(() => inView(150)).toBe(true);
+    if (viewport.height > 700) await expect(more).toBeInViewport();
+    const view = host.locator(".j3-scroll-area-viewport");
+    const top = await view.evaluate((el) => el.scrollTop);
+    await more.tap();
+    await expect(host.locator("table")).toHaveAttribute("aria-rowcount", "451");
+    expect(await view.evaluate((el) => el.scrollTop)).toBe(top);
+  } finally {
+    await context.close();
+  }
+});
+
+test("J3DataTable renders every row of a table with editable cells across the windowing threshold", verification({
+  component: "j3datatable",
+  category: "keyboard",
+  states: ["controlled-filter", "contenteditable", "row-selection"],
+  variants: ["datatable-static"],
+  note: "Chromium checks that a table with an editable cell slot is never windowed: every row and the same editing host are present on both sides of the threshold. No screen reader verification.",
+}), async ({ page }) => {
+  const host = (await fixture(page)).locator("#datatable-editor-host");
+  const toggle = host.getByRole("button", { name: "Toggle query" });
+  const editor = host.locator('tbody [contenteditable="true"]').first();
+  await editor.fill("Draft with changes");
+  const original = await editor.evaluateHandle((el) => {
+    getSelection().setBaseAndExtent(el.firstChild, 2, el.firstChild, 7);
+    return el;
+  });
+  await toggle.evaluate((el) => el.click());
+  await expect(host.locator("tbody tr")).toHaveCount(201);
+  await expect(host.locator(".j3-data-table-window")).toHaveCount(0);
+  await expect(editor).toHaveText("Draft with changes");
+  expect(await original.evaluate((el) => {
+    const selection = getSelection();
+    return el.isConnected && document.activeElement === el &&
+      selection.anchorNode === el.firstChild && selection.focusNode === el.firstChild &&
+      selection.anchorOffset === 2 && selection.focusOffset === 7;
+  })).toBe(true);
+  await expect(editor).toBeFocused();
+  await page.keyboard.press("End");
+  await expect(editor).toBeFocused();
+  const check = host.locator("tbody").getByRole("checkbox", { name: "W-00001", exact: true });
+  await check.focus();
+  await toggle.evaluate((el) => el.click());
+  await expect(host.locator("tbody tr")).toHaveCount(99);
+  await expect(check).toBeFocused();
+});
