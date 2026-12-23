@@ -49,12 +49,15 @@ const triggerDisabled = computed(() => Boolean(props.disabled || props.loading))
 const isOpen = computed(() => !triggerDisabled.value && (props.open !== undefined ? props.open : internalOpen.value));
 const mainVariant = computed<J3ButtonVariant>(() => (props.variant === "outline" ? "secondary" : props.variant));
 const resolvedIcon = computed(() => props.icon || (props.iconOnly && !slots.icon ? "play" : undefined));
-// Up to 16 characters fit the 290 px container of #495 beside another action, so only a longer label gives up its
-// full width to its neighbours.
+// Up to 16 Latin characters fit the 290 px container of #495 beside another action at the default text size, so only a
+// longer label gives up its full width to its neighbours. Wider scripts, such as Chinese, can still overflow below that.
 const isLong = computed(() => !props.iconOnly && (props.label?.length ?? 0) > 16);
 const mainAriaLabel = computed(() => props.label || "Run action");
 
-const rootDataAttrs = computed<Record<string, string>>(() => ({ "data-variant": props.variant }));
+const rootDataAttrs = computed<Record<string, string>>(() => ({
+  "data-variant": props.variant,
+  ...(isLong.value ? { "data-j3-long": "" } : {}),
+}));
 
 function toMenuEntry(option: J3SplitButtonOption): J3MenuEntry {
   if (option === "-") return { divider: true };
@@ -131,7 +134,6 @@ function onMenuSelect(item: J3MenuItem): void {
     ]"
     data-j3-cmp="J3SplitButton"
     v-bind="rootDataAttrs"
-    :data-j3-long="isLong ? '' : undefined"
     :data-j3-selectable="String(selectable)"
     :data-j3-motion="config.motion === 'reduce' ? 'reduce' : undefined"
   >

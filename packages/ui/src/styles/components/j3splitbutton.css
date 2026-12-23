@@ -45,8 +45,8 @@
   }
 
   /* A long label must not hold a flex row, a grid track or a J3Stack open at its full width: the main track can go
-     down to 0 and the frame keeps 8rem, which holds an icon, the first letters and the trigger, and is less than any
-     long label needs, so it never widens the frame. */
+     down to 0 and the frame keeps 8rem, which holds an icon, the first letters and the trigger. In the kit's font that
+     is less than a long Latin label needs; a label that draws narrower leaves a small strip after the trigger. */
   .j3-split-button[data-j3-long] {
     display: inline-grid;
     grid-template-columns: minmax(0, max-content) auto;
