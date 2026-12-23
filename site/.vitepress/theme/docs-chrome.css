@@ -210,8 +210,17 @@ body {
 }
 
 /* Page header region. */
+/* The container name lets J3PageActions fold its extra actions into a menu when the column is narrow. */
 .docs-page-head {
+  container: page-actions / inline-size;
   margin: 0 0 32px;
+}
+
+/* Touch screens have no room for the picker; the sidebar's foot names the version. */
+@media (pointer: coarse) {
+  .docs-version {
+    display: none;
+  }
 }
 
 .docs-page-head h1 {

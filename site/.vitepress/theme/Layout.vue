@@ -60,8 +60,12 @@ watch([active, () => chrome.value?.routeId], () => nextTick(() => {
   marker.value = link ? { top: link.offsetTop, height: link.offsetHeight } : { top: 0, height: 0 };
 }));
 
-function onScroll() {
+function keepPlace() {
   if (shown && article.value?.view) positions.set(shown, article.value.view.scrollTop);
+}
+
+function onScroll() {
+  keepPlace();
   follow();
 }
 
@@ -156,11 +160,14 @@ onMounted(() => {
   translateLegacyHash();
   window.addEventListener("hashchange", translateLegacyHash);
   shown = entryKey();
+  // A scroll event comes a frame after the scroll, so a link followed within that frame would keep an older place.
+  router.onBeforeRouteChange = keepPlace;
   router.onAfterRouteChange = settle;
   window.addEventListener("popstate", onPopState);
 });
 
 onBeforeUnmount(() => {
+  router.onBeforeRouteChange = undefined;
   router.onAfterRouteChange = undefined;
   if (typeof window !== "undefined") {
     window.removeEventListener("popstate", onPopState);
@@ -210,7 +217,7 @@ watch(
         >{{ tab.label }}</a>
       </nav>
       <template #actions>
-        <J3VersionSwitch v-if="chrome" :options="chrome.versions" :label="chrome.versions[0].id" />
+        <J3VersionSwitch v-if="chrome" class="docs-version" :options="chrome.versions" :label="chrome.versions[0].id" />
         <a class="docs-github-link" href="https://github.com/j3w1/theme" aria-label="GitHub">
           <J3PlatformMark platform="github" :size="14" />
         </a>

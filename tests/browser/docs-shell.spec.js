@@ -88,6 +88,24 @@ test(
 );
 
 test(
+  "Back returns to the last place even when a link is followed before the scroll event",
+  scope(["default"], "A scroll and a pager link in one task, so no frame passes between them."),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${origin}components/j3button/#api`, { waitUntil: "networkidle" });
+    await expect.poll(() => articleTop(page)).toBeGreaterThan(200);
+    await article(page).evaluate((el) => {
+      el.scrollTop = 150;
+      [...document.querySelectorAll(".docs-footer a")].at(-1).click();
+    });
+    await arrived(page, /j3buttongroup\/$/, "J3ButtonGroup");
+    await page.goBack();
+    await arrived(page, /j3button\/#api$/, "J3Button");
+    await expect.poll(() => articleTop(page)).toBe(150);
+  },
+);
+
+test(
   "Back within one page returns to its place, and a later link to that page still opens at the top",
   scope(["default"], "Two history entries of one page, then an ordinary link to a page visited before."),
   async ({ page }) => {
@@ -310,6 +328,33 @@ test(
     await arrived(page, /j3buttongroup\/#no-such-section$/, "J3ButtonGroup");
     await expect.poll(() => articleTop(page)).toBe(0);
     await expect(page.locator(".docs-page-head h1")).toBeFocused();
+  },
+);
+
+test(
+  "a narrow page head folds the extra page actions, and a touch screen has no version picker",
+  scope(["default"], "J3Badge at 1440 and 412 px with a mouse, then at 412 px as a touch phone."),
+  async ({ page, browser }) => {
+    const url = `${origin}components/j3badge/`;
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(url, { waitUntil: "networkidle" });
+    const head = page.locator(".docs-page-head");
+    await expect(head.getByRole("link", { name: /Edit on GitHub/ })).toBeVisible();
+    await expect(head.locator(".j3-page-actions-more")).toBeHidden();
+    await expect(page.locator(".docs-version")).toBeVisible();
+    await page.setViewportSize({ width: 412, height: 915 });
+    await expect(head.getByRole("link", { name: /Edit on GitHub/ })).toBeHidden();
+    await expect(head.locator(".j3-page-actions-more")).toBeVisible();
+
+    const phone = await browser.newContext({ viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true });
+    try {
+      const touch = await phone.newPage();
+      await touch.goto(url, { waitUntil: "networkidle" });
+      await expect(touch.locator(".docs-page-head h1")).toBeVisible();
+      await expect(touch.locator(".docs-version")).toBeHidden();
+    } finally {
+      await phone.close();
+    }
   },
 );
 
