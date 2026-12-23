@@ -431,6 +431,8 @@ jobs:
           path: .cache/packages
       - name: Verify single pack, digest, notices, version alignment, and main reachability
         run: node scripts/ci/release-dry-run.mjs --tag "${GITHUB_REF_NAME}" ${{ vars.NPM_PUBLISH_DRY_RUN == 'true' && '--dry-run' || '' }}
+      - name: Verify the tagged commit carries the full digest ledger
+        run: node scripts/generate.mjs --check --release --only=digests
       - name: Verify parity allowances gate (A61.1)
         env:
           GH_TOKEN: ${{ github.token }}

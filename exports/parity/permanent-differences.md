@@ -2,7 +2,7 @@
 
 Generated from `packages/ui/tests/parity/*.mjs` for `@j3w1/ui` `5.0.0-alpha.0` (A61.1).
 
-Permanent entries: **1448** across **71** components. Temporary issue-triggered allowances are excluded and block release until their trigger issues close.
+Temporary issue-triggered allowances are excluded and block release until their trigger issues close.
 
 | Entry | Component | Ruling | Plain difference | Scope | Count | Paired before / after |
 |---|---|---|---|---|---|---|

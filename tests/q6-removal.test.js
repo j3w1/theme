@@ -4,6 +4,7 @@ import path from "node:path";
 import test from "node:test";
 import { readJson, repoRoot } from "../scripts/lib/fs.mjs";
 import { safeKitPath } from "../schemas/safe-path.mjs";
+import { digestLedger } from "../scripts/lib/digest-ledger.mjs";
 import { GENERATORS } from "../scripts/lib/generators.mjs";
 import { VALIDATORS } from "../scripts/lib/validators.mjs";
 
@@ -49,7 +50,7 @@ test("Q6 unhooks form-builder and task-kit from inventory, coverage, digests, va
   const coverage = await readJson("exports/coverage.json");
   assert.equal(Object.hasOwn(coverage.components, "form-builder"), false);
 
-  const digests = await readJson("exports/digests.json");
+  const digests = await digestLedger(await readJson("theme.json"), { release: true });
   const strayDigests = Object.keys(digests.files).filter((file) =>
     file.startsWith("exports/forms/")
     || file.startsWith("exports/patterns/")
