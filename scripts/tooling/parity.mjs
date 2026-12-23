@@ -215,13 +215,15 @@ export async function drive(page, selector, how, partSelector = ":scope", hoverP
  * paint and makes no new containing block or stacking context. The kit root is then placed at the same whole-pixel
  * point, so the same content cannot rasterise differently by sub-pixel position. When no such ancestor exists, or the
  * specimen does not land exactly, the shift is undone and the capture keeps the fractional point, recorded as such.
+ * The exact offset is kept on the host for a second placement: Chromium serialises lengths to six significant digits,
+ * and adding to 1.82812 instead of 1.828125 lands 1/64 px off.
  */
-async function wholePixel(page, selector, dpr) {
+async function wholePixel(page, selector, dpr, options) {
   const before = await page.evaluate(selector => {
     const { x, y } = document.querySelector(selector).getBoundingClientRect();
     return { x, y };
   }, selector);
-  const { dx, dy, step } = wholePixelShift(before, dpr);
+  const { dx, dy, step } = wholePixelShift(before, dpr, options);
   return page.evaluate(({ selector, dx, dy, step, before }) => {
     const node = document.querySelector(selector);
     const nodeStyle = getComputedStyle(node);
@@ -243,6 +245,7 @@ async function wholePixel(page, selector, dpr) {
     const style = getComputedStyle(host);
     const old = { top: host.style.top, left: host.style.left };
     const size = node.getBoundingClientRect();
+    let moved = null;
     if (fixedFloating) {
       // Use exact viewport rect minus margins (not getComputedStyle top/left, which Chromium truncates to 6 sig figs).
       const marginTop = parseFloat(style.marginTop) || 0;
@@ -250,20 +253,26 @@ async function wholePixel(page, selector, dpr) {
       host.style.top = `${before.y + effDy - marginTop}px`;
       host.style.left = `${before.x + effDx - marginLeft}px`;
     } else {
-      const topPx = parseFloat(style.top);
-      const leftPx = parseFloat(style.left);
+      const topPx = host.parityOffset?.top ?? parseFloat(style.top);
+      const leftPx = host.parityOffset?.left ?? parseFloat(style.left);
       if (!Number.isFinite(topPx) || !Number.isFinite(leftPx)) {
         return { ...result, to: before, whole: false, reason: "host top/left is not numeric" };
       }
       host.style.top = `${topPx + effDy}px`;
       host.style.left = `${leftPx + effDx}px`;
+      moved = { top: topPx + effDy, left: leftPx + effDx };
     }
     const after = node.getBoundingClientRect();
     const name = `${host.localName}${host.id ? `#${host.id}` : ""}${[...host.classList].map(item => `.${item}`).join("")}`;
     if (after.x !== before.x + effDx || after.y !== before.y + effDy || after.width !== size.width || after.height !== size.height) {
       Object.assign(host.style, old);
+      if (host.parityOffset) {
+        host.style.top = `${host.parityOffset.top}px`;
+        host.style.left = `${host.parityOffset.left}px`;
+      }
       return { ...result, to: before, whole: false, reason: `shifting ${name} did not land the specimen exactly` };
     }
+    if (moved) host.parityOffset = moved;
     return { ...result, to: { x: after.x, y: after.y }, whole: true, shifted: { host: name, dx: effDx, dy: effDy } };
   }, { selector, dx, dy, step, before });
 }
@@ -507,7 +516,8 @@ async function captureV138(browser, { origin, reference, fonts, component, state
       await Promise.all([...matches[0].querySelectorAll("img")].map(image => image.decode()));
     }, v138Selector);
     await centre();
-    let placement = await wholePixel(page, v138Selector, profile.dpr);
+    const neverRight = profile.touch && driveOf(state, "v138") === "focus";
+    let placement = await wholePixel(page, v138Selector, profile.dpr, { neverRight });
     // The width of the specimen's parent content box, which kit.width "container" gives the kit (A15), and the
     // specimen's own margin box, recorded only: it is never given to the kit (#214 review a2.1).
     const widths = component.kit.width ? await page.evaluate(selector => {
@@ -537,8 +547,10 @@ async function captureV138(browser, { origin, reference, fonts, component, state
     // off the whole device pixel, so measure and place it again (A175).
     if (how === "focus") {
       await centre();
-      placement = placementAfterFocus(placement, await wholePixel(page, v138Selector, profile.dpr));
+      placement = placementAfterFocus(placement, await wholePixel(page, v138Selector, profile.dpr, { neverRight }));
       await settle(page);
+      const pan = await page.evaluate(() => ({ x: visualViewport.offsetLeft, y: visualViewport.offsetTop }));
+      if (pan.x || pan.y) throw new Error(`v1.38 visual viewport panned by ${pan.x}, ${pan.y} on focus, which no element rect shows`);
     }
     const result = await measure(page, v138Selector, partsOf(component, state), fonts.families, target);
     if (state.svgSelectors) result.svgBoxes = await page.evaluate(svgBoxes, {

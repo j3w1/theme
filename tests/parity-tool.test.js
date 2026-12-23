@@ -619,7 +619,9 @@ test("whole-pixel placement moves a point to a whole device pixel by a step layo
 test("a focused specimen that left the whole device pixel is placed again, or the capture fails (#557, A175)", () => {
   const whole = { from: { x: 40, y: 457.5 }, step: 2, to: { x: 40, y: 458 }, whole: true, shifted: { host: "div", dx: 0, dy: 0.5 } };
   const still = { from: whole.to, step: 2, to: whole.to, whole: true, shifted: null };
-  assert.equal(placementAfterFocus(whole, still), whole);
+  assert.deepEqual(placementAfterFocus(whole, still), whole);
+  // Focus can scroll it from one whole device pixel to another: the recorded place follows.
+  assert.deepEqual(placementAfterFocus(whole, { ...still, from: { x: 40, y: 456 }, to: { x: 40, y: 456 } }), { ...whole, to: { x: 40, y: 456 } });
 
   const moved = { from: { x: 40, y: 457 }, step: 2, to: { x: 40, y: 458 }, whole: true, shifted: { host: "div", dx: 0, dy: 1 } };
   assert.deepEqual(placementAfterFocus(whole, moved), { ...whole, afterFocus: { from: moved.from, shifted: moved.shifted } });
@@ -630,6 +632,13 @@ test("a focused specimen that left the whole device pixel is placed again, or th
   const never = { ...lost, reason: "host top/left is not numeric" };
   assert.equal(placementAfterFocus(never, lost), never);
   assert.equal("reason" in placementAfterFocus(never, moved), false);
+});
+
+test("a focused specimen on a touch page is never placed to the right, which would widen the page (#557, A175)", () => {
+  assert.deepEqual(wholePixelShift({ x: 25, y: 468.203125 }, 1.5), { dx: 1, dy: -0.203125, step: 2 });
+  assert.deepEqual(wholePixelShift({ x: 25, y: 468.203125 }, 1.5, { neverRight: true }), { dx: -1, dy: -0.203125, step: 2 });
+  assert.deepEqual(wholePixelShift({ x: 346, y: 463.984375 }, 1.25, { neverRight: true }), { dx: -2, dy: 0.015625, step: 4 });
+  assert.deepEqual(wholePixelShift({ x: 24, y: 472 }, 1.25, { neverRight: true }), { dx: 0, dy: 0, step: 4 });
 });
 
 test("--scale also takes A16's 1.15 and 1.3, which add to the Job C matrix and may be pinned (#214)", async () => {

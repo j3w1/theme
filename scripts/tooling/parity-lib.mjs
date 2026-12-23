@@ -930,11 +930,15 @@ export function wholePixelStep(dpr) {
   throw new Error(`No whole-pixel step at DPR ${dpr}`);
 }
 
-/** The shift that puts a point at the nearest whole device pixel, in steps layout holds exactly. */
-export function wholePixelShift({ x, y }, dpr) {
+/**
+ * The shift that puts a point at the nearest whole device pixel, in steps layout holds exactly. With neverRight the
+ * point never moves right: on a touch page that widens the layout viewport past the screen, and keyboard focus can then
+ * pan the visual viewport, which no element rect shows (A175).
+ */
+export function wholePixelShift({ x, y }, dpr, { neverRight = false } = {}) {
   const step = wholePixelStep(dpr);
-  const align = value => Math.round(value / step) * step;
-  return { dx: align(x) - x, dy: align(y) - y, step };
+  const align = (value, round) => round(value / step) * step;
+  return { dx: align(x, neverRight ? Math.floor : Math.round) - x, dy: align(y, Math.round) - y, step };
 }
 
 /**
@@ -946,7 +950,7 @@ export function placementAfterFocus(placement, again) {
   if (placement.whole && !again.whole) {
     throw new Error(`v1.38 specimen left the whole device pixel after focus and could not be placed again: ${again.from.x}, ${again.from.y} (${again.reason})`);
   }
-  if (!again.shifted) return placement;
+  if (!again.shifted) return placement.whole ? { ...placement, to: again.to } : placement;
   const { reason: _solved, ...placed } = placement;
   return { ...placed, to: again.to, whole: again.whole, afterFocus: { from: again.from, shifted: again.shifted } };
 }
