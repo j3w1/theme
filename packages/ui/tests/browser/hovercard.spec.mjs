@@ -271,7 +271,7 @@ test("J3HoverCard's trigger link keeps a LinkText underline under the pointer an
   category: "appearance",
   states: ["closed", "open"],
   variants: ["forced-colours"],
-  note: "Chromium forcedColors: active emulation with a real pointer and real focus: the underline strip's ink is the system LinkText at rest, on hover and on focus, not v5 link. No Windows High Contrast run.",
+  note: "Chromium forcedColors: active emulation with a real pointer and real focus: the link has a real underline in the system LinkText at rest, on hover and on focus, because forced colours drop the gradient strip. No Windows High Contrast run.",
 }), async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   const root = await fixture(page);
@@ -279,13 +279,17 @@ test("J3HoverCard's trigger link keeps a LinkText underline under the pointer an
   const system = await linkText(page);
   expect(system, "LinkText differs from v5 link").not.toBe(await colour(root, "--color-v5-link"));
   const link = root.locator("#trigger-accent");
-  const underline = () => link.evaluate(el => getComputedStyle(el).backgroundImage);
-  expect(await underline(), "at rest").toContain(system);
+  const underline = () => link.evaluate(el => {
+    const { textDecorationLine: line, textDecorationColor: color, backgroundImage: image } = getComputedStyle(el);
+    return { line, color, image };
+  });
+  const expected = { line: "underline", color: system, image: "none" };
+  expect(await underline(), "at rest").toEqual(expected);
   await link.hover();
-  expect(await underline(), "hover").toContain(system);
+  expect(await underline(), "hover").toEqual(expected);
   await page.mouse.move(0, 0);
   await link.focus();
-  expect(await underline(), "focus").toContain(system);
+  expect(await underline(), "focus").toEqual(expected);
 });
 
 test.describe("reduced motion", () => {
