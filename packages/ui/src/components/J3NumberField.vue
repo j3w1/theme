@@ -31,7 +31,6 @@ const configurationError = computed(() => {
 });
 const point = (text: string, steps: number | "end" = 0) =>
   configurationError.value ? undefined : gridPoint(props.min, props.max, props.step, text, steps);
-const hi = computed(() => point(numberText(props.max), "end"));
 const draft = ref(numberText(value.value));
 const problem = ref(false);
 const read = computed(() => point(draft.value));
@@ -99,6 +98,11 @@ function set(next: number | undefined) {
   syncNative();
   model.value = next;
 }
+// A stepper is available exactly when one step in its direction changes the value that way.
+function canStep(direction: number) {
+  const next = point(numberText(value.value), direction);
+  return !locked.value && next !== undefined && direction * (next - value.value) > 0;
+}
 function adjust(direction: number, large = false) {
   set(point(numberText(value.value), direction * (large ? 10 : 1)));
 }
@@ -114,7 +118,7 @@ function key(event: KeyboardEvent) {
   if (event.key === "Enter") { validate(); return; }
   const steps = STEPS[event.key];
   if (event.key === "Home") set(props.min);
-  else if (event.key === "End") set(hi.value);
+  else if (event.key === "End") set(point(numberText(props.max), "end"));
   else if (steps) adjust(steps, event.shiftKey && Math.abs(steps) === 1);
   else return;
   event.preventDefault();
@@ -139,7 +143,7 @@ function hold(event: PointerEvent, direction: number) {
   const tick = () => {
     repeated = true;
     adjust(direction, event.shiftKey);
-    if (!locked.value && (direction > 0 ? value.value < (hi.value ?? props.min) : value.value > props.min)) timer = setTimeout(tick, 80);
+    if (canStep(direction)) timer = setTimeout(tick, 80);
   };
   stop();
   timer = setTimeout(tick, 400);
@@ -151,8 +155,8 @@ function press(event: MouseEvent, direction: number) {
 onUnmounted(stop);
 
 const steppers = computed(() => [
-  { direction: -1, icon: "minus", verb: "Decrease", part: "decrease", off: locked.value || value.value <= props.min },
-  { direction: 1, icon: "plus", verb: "Increase", part: "increase", off: locked.value || value.value >= (hi.value ?? props.min) },
+  { direction: -1, icon: "minus", verb: "Decrease", part: "decrease", off: !canStep(-1) },
+  { direction: 1, icon: "plus", verb: "Increase", part: "increase", off: !canStep(1) },
 ]);
 
 defineExpose({ focus: () => input.value?.focus(), increment: () => adjust(1), decrement: () => adjust(-1) });

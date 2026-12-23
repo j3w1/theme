@@ -1,0 +1,420 @@
+/* J3SettingsPanel (C6 row 19): v1.38's final computed cascade, measured in Chromium on the j3settingspanel page (A15).
+   Two panes: a 196 px navigation and the open section on the canvas in a 1 px v5 line frame, at least 360 px high. The
+   navigation has the search, a bold rose heading with a count, subtle upper-case captions and 28 px items; the current item is heading 700 on
+   the v5 hover lift. A row is a heading title, a small framed tag and subtle help, with its control centred at the end, over
+   a 1 px v5 data rule from the second row on; a dependant row starts 36 px in and fades to 48 % while its parent is off.
+   At 640 px and narrower the navigation is the first screen and a section opens as its own, with Back.
+   Simple: J3Panel in a v5 control red frame. The unsaved bar sits at the bottom of either, over a 1 px v5 line. */
+@layer j3.components {
+  .j3-settings-panel--panes {
+    display: grid;
+    grid-template-columns: 196px minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 360px;
+    border: var(--v5-size-hair) solid var(--color-v5-line);
+    background: var(--color-v5-canvas);
+    color: var(--color-v5-rose);
+    font: 400 calc(0.923077rem * 0.8125) / calc(1.384615rem * 0.8125) var(--v5-type-mono);
+  }
+  .j3-settings-panel:focus { outline: 0; }
+  .j3-settings-panel-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Navigation. */
+  .j3-settings-panel-nav {
+    display: flex;
+    flex-direction: column;
+    gap: var(--v5-size-space-8);
+    min-width: 0;
+    padding: var(--v5-size-space-12) var(--v5-size-space-8);
+    border-inline-end: var(--v5-size-hair) solid var(--color-v5-data-rule);
+  }
+  .j3-settings-panel-list {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .j3-settings-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--v5-size-space-8);
+    padding: var(--v5-size-space-4) var(--v5-size-space-8);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+  .j3-settings-panel-head > small {
+    font-size: var(--v5-type-font-caption);
+    line-height: calc(1.230769rem * 0.8125);
+  }
+  .j3-settings-panel-caption {
+    margin: var(--v5-size-space-16) 0 var(--v5-size-space-4);
+    padding: 0 var(--v5-size-space-8);
+    color: var(--color-v5-subtle);
+    font-size: calc(0.769231rem * 0.8125);
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+  .j3-settings-panel-item {
+    display: flex;
+    align-items: center;
+    gap: var(--v5-size-space-8);
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: var(--v5-size-space-6) var(--v5-size-space-8);
+    padding-inline-start: var(--v5-size-space-16);
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--color-v5-rose);
+    font: 400 var(--v5-type-font-ui) / 1.4 var(--v5-type-mono);
+    text-align: start;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    transition: background-color var(--v5-motion-quick), color var(--v5-motion-quick);
+  }
+  .j3-settings-panel-icon {
+    display: grid;
+    flex: none;
+    width: 16px;
+    height: 16px;
+    color: var(--color-v5-rose);
+  }
+  .j3-settings-panel-item--current {
+    background: var(--color-v5-hover);
+    color: var(--color-v5-heading);
+    font-weight: 700;
+  }
+  .j3-settings-panel-item--current > .j3-settings-panel-icon { color: var(--color-v5-heading); }
+  .j3-settings-panel-foot {
+    display: flex;
+    align-items: center;
+    gap: var(--v5-size-space-4);
+    margin-top: auto;
+    padding: var(--v5-size-space-8) var(--v5-size-space-10) var(--v5-size-space-2);
+    color: var(--color-v5-subtle);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    transition: color var(--v5-motion-quick);
+  }
+  .j3-settings-panel-foot--link:active { opacity: 0.8; }
+  .j3-settings-panel-arrow { flex: none; width: 1em; height: 1em; }
+  @media (hover: hover) {
+    .j3-settings-panel-item:hover {
+      background: var(--color-v5-hover);
+      color: var(--color-v5-heading);
+    }
+    .j3-settings-panel-foot--link:hover { color: var(--color-v5-heading); }
+  }
+
+  /* The open section. */
+  .j3-settings-panel-pane {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: var(--v5-size-space-12) var(--v5-size-space-16);
+  }
+  .j3-settings-panel-pane-head {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--v5-size-space-10);
+    min-width: 0;
+    margin-bottom: var(--v5-size-space-8);
+    padding-bottom: var(--v5-size-space-8);
+  }
+  /* The title line, one device pixel at every A29 step, as J3PageHeader draws it (D-058). */
+  .j3-settings-panel-pane-head::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 1px;
+    background: var(--color-v5-title-line);
+    pointer-events: none;
+    transform-origin: center bottom;
+  }
+  @media (min-resolution: 1.25dppx) { .j3-settings-panel-pane-head::after { transform: scaleY(calc(1 / 1.25)); } }
+  @media (min-resolution: 1.5dppx) { .j3-settings-panel-pane-head::after { transform: scaleY(calc(1 / 1.5)); } }
+  @media (min-resolution: 1.75dppx) { .j3-settings-panel-pane-head::after { transform: scaleY(calc(1 / 1.75)); } }
+  @media (min-resolution: 2dppx) { .j3-settings-panel-pane-head::after { transform: scaleY(0.5); } }
+  @media (min-resolution: 3dppx) { .j3-settings-panel-pane-head::after { transform: scaleY(0.3334); } }
+  .j3-settings-panel-title {
+    min-width: 0;
+    margin: 0;
+    color: var(--color-v5-heading);
+    font-size: var(--v5-type-font-h3);
+    font-weight: 700;
+    line-height: var(--v5-type-leading-heading);
+    overflow-wrap: anywhere;
+  }
+  .j3-settings-panel-back {
+    display: none;
+    flex: none;
+    align-items: center;
+    gap: var(--v5-size-space-4);
+    margin: 0;
+    padding: var(--v5-size-space-4) var(--v5-size-space-8);
+    border: var(--v5-size-hair) solid var(--color-v5-line);
+    border-radius: 4px;
+    background: none;
+    color: var(--color-v5-rose);
+    font: inherit;
+    cursor: pointer;
+  }
+  .j3-settings-panel-live { flex: none; margin-inline-start: auto; }
+  .j3-settings-panel-saved {
+    display: block;
+    padding: var(--v5-size-space-2) var(--v5-size-space-6);
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--color-v5-status-ok) 12%, transparent);
+    color: var(--color-v5-status-ok);
+    font-size: var(--v5-type-font-caption);
+    font-weight: 700;
+  }
+  :is(.j3-settings-panel-item, .j3-settings-panel-back, .j3-settings-panel-foot--link):focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: 2px;
+  }
+
+  .j3-settings-panel-row,
+  .j3-settings-panel-entry {
+    position: relative;
+    display: grid;
+    align-items: center;
+    min-width: 0;
+    padding: var(--v5-size-space-10) 0;
+  }
+  .j3-settings-panel-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--v5-size-space-16);
+  }
+  :is(.j3-settings-panel-row + .j3-settings-panel-row, .j3-settings-panel-entry + .j3-settings-panel-entry)::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1px;
+    background: var(--color-v5-data-rule);
+    pointer-events: none;
+  }
+  .j3-settings-panel-row--child { padding-inline-start: 36px; }
+  .j3-settings-panel-row + .j3-settings-panel-row--child::before { inset-inline-start: 36px; }
+  .j3-settings-panel-row--off { opacity: 0.48; }
+  .j3-settings-panel-info {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+  .j3-settings-panel-row-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--v5-size-space-8);
+    min-width: 0;
+  }
+  .j3-settings-panel-row-title {
+    min-width: 0;
+    color: var(--color-v5-heading);
+    font-weight: 700;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+  .j3-settings-panel-tag {
+    padding: 1px var(--v5-size-space-6);
+    border: var(--v5-size-hair) solid var(--color-v5-line);
+    border-radius: 3px;
+    background: var(--color-v5-raised);
+    color: var(--color-v5-subtle);
+    font-size: calc(0.807692rem * 0.8125);
+    line-height: 1.2;
+  }
+  .j3-settings-panel-hit {
+    margin-inline-start: auto;
+    color: var(--color-v5-subtle);
+    font-size: var(--v5-type-font-caption);
+  }
+  .j3-settings-panel-help {
+    max-width: 56ch;
+    margin: 0;
+    color: var(--color-v5-subtle);
+    font-size: var(--v5-type-font-ui);
+    line-height: calc(1.230769rem * 0.8125);
+    overflow-wrap: anywhere;
+  }
+  .j3-settings-panel-note {
+    margin-top: var(--v5-size-space-2);
+    color: var(--color-v5-muted);
+    font-size: var(--v5-type-font-caption);
+    line-height: 1.35;
+  }
+  .j3-settings-panel-control {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    min-width: 0;
+  }
+  /* The row's title is on screen, so a control in a row shows no label of its own; it keeps it as its name. */
+  .j3-settings-panel :is(.j3-settings-panel-control, .j3-list-row) :is(.j3-switch-label, .j3-checkbox-label, .j3-text-field-label, .j3-number-field-label, .j3-select-label, .j3-time-picker-label, .j3-radio-group-legend) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .j3-settings-panel-control > .j3-settings-panel-text { width: 168px; max-width: 100%; }
+  /* The quiet select: no frame until hovered or open. */
+  .j3-settings-panel-control .j3-select .j3-select-trigger--ghost { min-width: 112px; }
+  .j3-settings-panel-control .j3-select .j3-select-trigger--ghost[aria-expanded="true"] { border-color: var(--color-v5-active); }
+
+  /* A list section. */
+  .j3-settings-panel-entries {
+    display: flex;
+    flex-direction: column;
+    gap: var(--v5-size-space-12);
+    min-width: 0;
+  }
+  .j3-settings-panel-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--v5-size-space-8);
+  }
+  .j3-settings-panel-filter > .j3-search-field { flex: 1 1 160px; }
+  .j3-settings-panel-entry {
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+    gap: var(--v5-size-space-12);
+  }
+  .j3-settings-panel-tile {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: 32px;
+    height: 32px;
+    border: var(--v5-size-hair) solid var(--color-v5-line);
+    border-radius: 6px;
+    background: var(--color-v5-raised);
+    color: var(--color-v5-rose);
+  }
+  .j3-settings-panel-entry-info {
+    display: flex;
+    flex-direction: column;
+    gap: var(--v5-size-space-2);
+    min-width: 0;
+  }
+  .j3-settings-panel-meta {
+    color: var(--color-v5-subtle);
+    font-size: var(--v5-type-font-ui);
+    line-height: calc(1.230769rem * 0.8125);
+    overflow-wrap: anywhere;
+  }
+
+  /* The simple panel: J3Panel in the control red frame, with J3ListRow rows. */
+  .j3-panel.j3-settings-panel--simple {
+    gap: 0;
+    padding: var(--v5-size-space-12) 14px;
+    border-color: var(--color-v5-control);
+    color: var(--color-v5-text);
+    font: 400 var(--v5-type-font-panel) / calc(1.384615rem * 0.8125) var(--v5-type-mono);
+  }
+  .j3-settings-panel--simple > .j3-list-row {
+    justify-content: space-between;
+    gap: var(--v5-size-space-8) var(--v5-size-space-16);
+    padding: var(--v5-size-space-10) 0;
+    border-bottom-color: var(--color-v5-track);
+  }
+  .j3-settings-panel--simple > .j3-list-row > .j3-row-content { min-width: min(148px, 100%); }
+
+  /* Unsaved changes. */
+  .j3-settings-panel-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--v5-size-space-8);
+    padding: var(--v5-size-space-8);
+    border-top: var(--v5-size-hair) solid var(--color-v5-line);
+    font-size: var(--v5-type-font-panel);
+  }
+  .j3-settings-panel--panes > .j3-settings-panel-bar { grid-column: 1 / -1; }
+  .j3-settings-panel--simple > .j3-settings-panel-bar { margin: var(--v5-size-space-8) calc(-1 * var(--v5-size-space-8)) calc(-1 * var(--v5-size-space-8)); }
+  .j3-settings-panel-count {
+    display: flex;
+    align-items: center;
+    gap: var(--v5-size-space-8);
+    margin-inline-end: auto;
+    color: var(--color-v5-rose);
+  }
+  .j3-settings-panel-dot {
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--color-v5-gold);
+  }
+
+  @media (max-width: 640px) {
+    .j3-settings-panel--panes { grid-template-columns: minmax(0, 1fr); }
+    .j3-settings-panel-nav { border-inline-end: 0; }
+    .j3-settings-panel-pane { display: none; padding: var(--v5-size-space-12); }
+    .j3-settings-panel--detail:not(.j3-settings-panel--searching) > .j3-settings-panel-nav { display: none; }
+    :is(.j3-settings-panel--detail, .j3-settings-panel--searching) > .j3-settings-panel-pane { display: flex; }
+    .j3-settings-panel--detail:not(.j3-settings-panel--searching) .j3-settings-panel-back { display: inline-flex; }
+    /* While searching, the field stays above its results. */
+    .j3-settings-panel--searching { grid-template-rows: auto minmax(0, 1fr) auto; }
+    .j3-settings-panel--searching > .j3-settings-panel-nav > :is(.j3-settings-panel-list, .j3-settings-panel-foot) { display: none; }
+    .j3-settings-panel-row { grid-template-columns: minmax(0, 1fr); gap: var(--v5-size-space-8); }
+    .j3-settings-panel-control { justify-content: flex-start; }
+  }
+  @media (max-width: 540px) {
+    .j3-settings-panel--simple > .j3-list-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: start;
+    }
+  }
+
+  @media (pointer: coarse) {
+    .j3-settings-panel-item,
+    .j3-settings-panel-back,
+    .j3-settings-panel-foot--link { touch-action: manipulation; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .j3-settings-panel-item,
+    .j3-settings-panel-foot { transition: none; }
+  }
+  :where(.j3-provider[data-j3-motion="reduce"]) :is(.j3-settings-panel-item, .j3-settings-panel-foot) { transition: none; }
+
+  /* Forced colours drop the fills and the drawn lines, so the current item, the lines and the dot take system colours. */
+  @media (forced-colors: active) {
+    .j3-settings-panel-item--current,
+    .j3-settings-panel-item--current:hover {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+    }
+    .j3-settings-panel-item--current > .j3-settings-panel-icon { color: HighlightText; }
+    .j3-settings-panel-pane-head::after,
+    :is(.j3-settings-panel-row + .j3-settings-panel-row, .j3-settings-panel-entry + .j3-settings-panel-entry)::before,
+    .j3-settings-panel-dot { forced-color-adjust: none; background: CanvasText; }
+    :is(.j3-settings-panel-item, .j3-settings-panel-back, .j3-settings-panel-foot--link):focus-visible { outline-color: Highlight; }
+    .j3-settings-panel-row--off { opacity: 1; }
+  }
+}
