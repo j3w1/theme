@@ -47,7 +47,7 @@ function onSelect(selection: J3SheetSelection): void {
 
 ## Usage
 
-Drag to select a range. Shift extends it. Hold Control or Command to add more ranges. Copy the selection into a spreadsheet.
+Drag to select a range. Shift extends it. Hold Control or Command to add more ranges. Copy the selection into a spreadsheet. Press ? for keyboard shortcuts.
 
 ### On phones
 
@@ -61,7 +61,7 @@ Tap a cell or hold to reveal range handles. Drag a handle to extend the selectio
 
 ## Keyboard
 
-The workbook is one tab stop where spreadsheet keys work: arrow keys move the active cell and Shift extends the selection, Ctrl or Cmd with an arrow goes to the sheet's edge, Home and End go to the first and last column (with Ctrl or Cmd, the first and last cell), Enter and Shift+Enter move down and up, Tab and Shift+Tab move across cells and rows, Ctrl or Cmd+A selects the whole sheet, Ctrl or Cmd+C copies the selection, and F toggles full screen. Tab past the last cell or Shift+Tab before the first leaves the grid, and so does Escape followed by Tab once full screen is left. Escape first leaves full screen, else it reduces a wider selection to the active cell. The copy buttons, the Full screen button, the scroll viewport when the sheet overflows, and the J3Tabs sheet tabs are further tab stops. Keys pressed with Alt are left to the browser.
+The workbook is one tab stop where spreadsheet keys work: arrow keys move the active cell and Shift extends the selection, Ctrl or Cmd with an arrow goes to the sheet's edge, Home and End go to the first and last column (with Ctrl or Cmd, the first and last cell), Enter and Shift+Enter move down and up, Tab and Shift+Tab move across cells and rows, Ctrl or Cmd+A selects the whole sheet, Ctrl or Cmd+C copies the selection, F toggles full screen, and ? opens or closes the shortcuts sheet, a J3ShortcutsDialog that closes with Escape too and returns focus; while it is open the other keys do nothing. Tab past the last cell or Shift+Tab before the first leaves the grid, and so does Escape followed by Tab once full screen is left. Escape first leaves full screen, else it reduces a wider selection to the active cell. The copy buttons, the ? (Keyboard shortcuts) button, the Full screen button, the scroll viewport when the sheet overflows, and the J3Tabs sheet tabs are further tab stops. Keys pressed with Alt are left to the browser.
 
 ## Accessibility
 
@@ -72,6 +72,7 @@ Shows one sheet of a workbook as a read-only table with role grid, named by the 
 - The workbook, where spreadsheet keys work (the ring moves to -1 px in full screen): 1 px solid v5 focus red, 2 px outside its edge.
 - The Copy selection button: J3Button's ring.
 - The Copy sheet button: J3Button's ring.
+- The ? button, which opens the shortcuts sheet: J3Button's ring.
 - The Full screen button: J3Button's ring.
 - The grid's scroll viewport (when the sheet overflows): J3ScrollArea's ring.
 - The sheet tabs' one tab stop (when the workbook has two or more sheets): 1 px solid v5 focus red, 3 px inside its edge.

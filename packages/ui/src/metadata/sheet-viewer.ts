@@ -1,5 +1,6 @@
 import type { J3Selectable } from "../config";
 import type { ComponentMetadata } from "./component";
+import type { J3Shortcut } from "./shortcuts-dialog.ts";
 
 /** One cell value. Numbers are right-aligned and counted in the sum and average; null and undefined show a dash. */
 export type J3SheetValue = string | number | boolean | null | undefined;
@@ -56,6 +57,17 @@ export interface J3SheetViewerEvents {
 }
 
 export interface J3SheetViewerSlots {}
+
+/** v1.38's rows of the "?" sheet. */
+export const SHEET_VIEWER_SHORTCUTS: readonly J3Shortcut[] = [
+  { label: "Move cell selection", keys: ["↑", "↓", "←", "→"] },
+  { label: "Extend a selection", keys: ["Shift", "→"] },
+  { label: "Move across or down", keys: ["Tab", "Enter"] },
+  { label: "Select all cells", keys: ["Ctrl", "A"] },
+  { label: "Copy selection as TSV", keys: ["Ctrl", "C"] },
+  { label: "Toggle full screen", keys: ["F"] },
+  { label: "Show keyboard shortcuts", keys: ["?"] },
+];
 
 export const sheetViewerDefaults = {
   title: "Workbook",

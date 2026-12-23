@@ -149,6 +149,58 @@ test("J3SheetViewer selects by mouse and keyboard, copies tab-separated text and
   await expect(root.locator("tbody tr")).toHaveCount(3);
 });
 
+test("J3SheetViewer opens its shortcuts sheet in the page and in full screen", verification({
+  component, category: "keyboard",
+  states: ["shortcuts", "full-screen"], variants: ["default"],
+  note: "Chromium: the ? button and key open the sheet, ? and Escape close it and focus returns; the grid stays still behind it; in full screen Escape closes only the sheet first. At both sizes and at 200 % text the sheet stays inside the page.",
+}), async ({ page }) => {
+  const { root, ref } = await sheet(page);
+  const dialog = page.getByRole("dialog", { name: "Keyboard shortcuts" });
+  const help = root.getByRole("button", { name: "Keyboard shortcuts" });
+  await help.focus();
+  await page.keyboard.press("Enter");
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator(".j3-shortcuts-dialog-row")).toHaveCount(7);
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Control+a");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(help).toBeFocused();
+  await expect(ref).toHaveText("A1");
+  await expect(root.locator('td[aria-selected="true"]')).toHaveCount(1);
+
+  await root.focus();
+  await page.keyboard.press("f");
+  await page.keyboard.press("?");
+  await expect(dialog).toBeVisible();
+  // The sheet draws above the full-screen viewer and keeps Tab inside itself.
+  expect(await dialog.evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    return el.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+  })).toBe(true);
+  for (let step = 0; step < 3; step += 1) {
+    await page.keyboard.press("Tab");
+    expect(await dialog.evaluate(el => el.contains(document.activeElement))).toBe(true);
+  }
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(root).toHaveClass(/--full/);
+  await expect(root).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(root).not.toHaveClass(/--full/);
+
+  await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+  await root.focus();
+  await page.keyboard.press("?");
+  await expect(dialog).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  const box = await dialog.boundingBox();
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize().width);
+  await page.keyboard.press("?");
+  await expect(dialog).toBeHidden();
+});
+
 test("J3SheetViewer keeps a 10,000-row sheet light while scrolling and dragging past its edge", verification({
   component, category: "rendering",
   states: ["long-sheet", "drag-scroll"], variants: ["10000-rows"],

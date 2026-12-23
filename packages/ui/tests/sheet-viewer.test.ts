@@ -227,6 +227,66 @@ describe("J3SheetViewer", () => {
     expect(wrapper.classes()).toContain("j3-sheet-viewer--full");
   });
 
+  const help = (wrapper: VueWrapper) => wrapper.get<HTMLDialogElement>("dialog.j3-shortcuts-dialog");
+  const send = async (target: Element, name: string, init: KeyboardEventInit = {}) => {
+    const event = new KeyboardEvent("keydown", { key: name, bubbles: true, cancelable: true, ...init });
+    target.dispatchEvent(event);
+    await nextTick();
+    return event.defaultPrevented;
+  };
+
+  it("opens the shortcuts sheet from its button and with ?, and closes it with ? and Close", async () => {
+    const wrapper = viewer();
+    const button = wrapper.get<HTMLElement>("button.j3-sheet-viewer-help");
+    expect(button.text()).toBe("?");
+    expect(button.attributes()).toMatchObject({ "aria-label": "Keyboard shortcuts", "aria-haspopup": "dialog", "aria-keyshortcuts": "?" });
+    expect(help(wrapper).find(".j3-dialog-content").exists()).toBe(false);
+    button.element.focus();
+    await button.trigger("click");
+    await vi.waitFor(() => expect(help(wrapper).element.contains(document.activeElement)).toBe(true));
+    expect(help(wrapper).findAll(".j3-shortcuts-dialog-row").map(row => [
+      row.get(".j3-shortcuts-dialog-label").text(), ...row.findAll("kbd").map(item => item.text()),
+    ])).toEqual([
+      ["Move cell selection", "↑", "↓", "←", "→"], ["Extend a selection", "Shift", "→"], ["Move across or down", "Tab", "Enter"],
+      ["Select all cells", "Ctrl", "A"], ["Copy selection as TSV", "Ctrl", "C"], ["Toggle full screen", "F"], ["Show keyboard shortcuts", "?"],
+    ]);
+    expect(await send(document.activeElement!, "?")).toBe(true);
+    await vi.waitFor(() => expect(help(wrapper).element.open).toBe(false));
+    expect(document.activeElement).toBe(button.element);
+    expect(await send(wrapper.element, "?", { ctrlKey: true })).toBe(false);
+    expect(await send(wrapper.element, "?", { shiftKey: true })).toBe(true);
+    await vi.waitFor(() => expect(help(wrapper).element.open).toBe(true));
+    await send(document.activeElement!, "?", { repeat: true });
+    expect(help(wrapper).element.open).toBe(true);
+    await help(wrapper).get(".j3-dialog-close").trigger("click");
+    await vi.waitFor(() => expect(help(wrapper).element.open).toBe(false));
+  });
+
+  it("keeps the grid still behind the shortcuts sheet", async () => {
+    const wrapper = viewer();
+    await send(wrapper.element, "?");
+    await vi.waitFor(() => expect(help(wrapper).element.contains(document.activeElement)).toBe(true));
+    for (const [name, init] of [["ArrowDown"], ["End"], ["Enter"], ["f"], ["a", { ctrlKey: true }], ["c", { ctrlKey: true }]] as [string, KeyboardEventInit?][]) {
+      expect(await send(document.activeElement!, name, init), name).toBe(false);
+    }
+    expect(wrapper.get(".j3-chip").text()).toBe("A1");
+    expect(selected(wrapper)).toEqual(["A-1"]);
+    expect(wrapper.emitted("select")).toBeUndefined();
+    expect(wrapper.classes()).not.toContain("j3-sheet-viewer--full");
+  });
+
+  it("does not bring the shortcuts sheet back when the grid goes away and returns", async () => {
+    for (const gone of [{ loading: true }, { error: "Failed" }, { sheets: [] }]) {
+      const wrapper = viewer();
+      await send(wrapper.element, "?");
+      await vi.waitFor(() => expect(help(wrapper).element.open).toBe(true));
+      await wrapper.setProps(gone);
+      await wrapper.setProps({ loading: false, error: undefined, sheets: [goods, second] });
+      expect(help(wrapper).find(".j3-dialog-content").exists()).toBe(false);
+      expect(document.documentElement.style.getPropertyValue("overflow")).toBe("");
+    }
+  });
+
   it("switches sheets from the tabs, back at A1, and keeps the selection when the same sheet refreshes", async () => {
     const wrapper = viewer({ sheets: [goods, { ...goods, rows: [["B-1"]] }, second] });
     await key(wrapper, "ArrowDown");

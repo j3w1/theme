@@ -2830,7 +2830,7 @@
       "name": "J3SheetViewer",
       "group": "Documents and media > Viewers",
       "purpose": "Select cells or entire rows and columns in a read-only workbook.",
-      "usage": "Drag to select a range. Shift extends it. Hold Control or Command to add more ranges. Copy the selection into a spreadsheet.",
+      "usage": "Drag to select a range. Shift extends it. Hold Control or Command to add more ranges. Copy the selection into a spreadsheet. Press ? for keyboard shortcuts.",
       "onPhones": "Tap a cell or hold to reveal range handles. Drag a handle to extend the selection.",
       "doAndDont": {
         "do": [],

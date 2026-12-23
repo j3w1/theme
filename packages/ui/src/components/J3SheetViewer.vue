@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, useId, useTemplateRef } from "vue";
+import { computed, nextTick, ref, useId, useTemplateRef, watch } from "vue";
 import { useSelectable } from "../config";
 import {
+  SHEET_VIEWER_SHORTCUTS,
   sheetViewerDefaults,
   type J3SheetViewerEvents,
   type J3SheetViewerProps,
@@ -18,6 +19,7 @@ import J3EmptyState from "./J3EmptyState.vue";
 import J3ErrorState from "./J3ErrorState.vue";
 import J3Icon from "./J3Icon.vue";
 import J3ScrollArea from "./J3ScrollArea.vue";
+import J3ShortcutsDialog from "./J3ShortcutsDialog.vue";
 import J3Skeleton from "./J3Skeleton.vue";
 import J3Tabs from "./J3Tabs.vue";
 
@@ -78,6 +80,9 @@ const activeId = computed(() => {
 
 const full = ref(false);
 useViewerFullscreen(full, root, () => { full.value = false; });
+const help = ref(false);
+// The other states have no grid and no sheet of shortcuts, which must not come back with the grid.
+watch(() => !props.loading && !props.error && Boolean(grid.value), (shown) => { if (!shown) help.value = false; });
 
 function choose(next: string | number): void {
   chosen.value = Number(next);
@@ -87,6 +92,8 @@ function choose(next: string | number): void {
 function onKeydown(event: KeyboardEvent): void {
   // In full screen Escape belongs to the shared full-screen helper.
   if (event.defaultPrevented || (full.value && event.key === "Escape")) return;
+  // The shortcuts sheet sits inside the viewer, so its keys arrive here too: only ? acts, and closes it.
+  if (help.value && event.key !== "?") return;
   if (key(event) || event.altKey || (event.target as Element).closest("input, textarea, [role=tablist]")) return;
   const name = event.key.toLowerCase();
   const mod = event.ctrlKey || event.metaKey;
@@ -96,6 +103,9 @@ function onKeydown(event: KeyboardEvent): void {
   } else if (!mod && name === "f") {
     event.preventDefault();
     full.value = !full.value;
+  } else if (!mod && name === "?") {
+    event.preventDefault();
+    if (!event.repeat) help.value = !help.value;
   }
 }
 
@@ -150,6 +160,7 @@ function onContextmenu(event: Event): void {
       <div class="j3-sheet-viewer-actions">
         <J3CopyButton ref="copy" label="Copy selection" :text="text" :disabled="!text" show-label />
         <J3CopyButton label="Copy sheet" :text="allText" show-label />
+        <J3Button class="j3-sheet-viewer-help" variant="tertiary" aria-label="Keyboard shortcuts" aria-haspopup="dialog" aria-keyshortcuts="?" @click="help = true">?</J3Button>
         <J3Button class="j3-sheet-viewer-full" variant="tertiary" :aria-pressed="full" @click="full = !full">
           {{ full ? "Exit" : "Full screen" }}
         </J3Button>
@@ -221,5 +232,6 @@ function onContextmenu(event: Event): void {
       <span v-for="part in summary" :key="part">{{ part }}</span>
     </div>
     <J3Tabs v-if="tabs.length > 1" label="Workbook sheets" :items="tabs" :model-value="index" @update:model-value="choose" />
+    <J3ShortcutsDialog v-model:open="help" :items="SHEET_VIEWER_SHORTCUTS" :selectable="selectable" />
   </J3Card>
 </template>
