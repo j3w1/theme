@@ -283,10 +283,15 @@ function crop(rect, viewport, side, margin = MARGIN, referenceSheet = null) {
 /** Collects the A141 zero-margin paint containment snapshot via parity-lib's shared DOM collector (a1.1). */
 const inspectZeroMarginPaint = (page, selector) => page.evaluate(collectZeroMarginPaintSnapshot, selector);
 
-/** The crop is measured in the layout viewport, so an offset of the visual one is cleared first, on both sides (#597). */
+/**
+ * The crop is measured in the layout viewport, so an offset of the visual one is cleared first, on both sides (#597).
+ * Returns the cleared offset for values.json, or null when there was none.
+ */
 async function clearVisualViewport(page) {
   const was = await page.evaluate(resetVisualViewport, null);
-  if (was.top !== 0 || was.left !== 0) await settle(page);
+  if (was.top === 0 && was.left === 0) return null;
+  await settle(page);
+  return was;
 }
 
 const shot = (page, clip) => page.screenshot({ clip, animations: "disabled", caret: "hide", scale: "device" });
@@ -543,7 +548,7 @@ async function captureV138(browser, { origin, reference, fonts, component, state
     // Keyboard focus may scroll the page; bring the specimen back to the middle without moving focus. The scroll moves
     // in whole steps of the placement's step, so a whole-pixel specimen stays whole.
     if (how === "focus") { await centre(); await settle(page); }
-    await clearVisualViewport(page);
+    const visualOffset = await clearVisualViewport(page);
     const result = await measure(page, v138Selector, partsOf(component, state), fonts.families, target);
     if (state.svgSelectors) result.svgBoxes = await page.evaluate(svgBoxes, {
       root: v138Selector, selectors: state.svgSelectors, badge: state.badge, margin: MARGIN, dpr: profile.dpr,
@@ -600,7 +605,7 @@ async function captureV138(browser, { origin, reference, fonts, component, state
     }
     requestsClean("v1.38");
     return {
-      ...result, ...(hoverPoint ? { hoverPoint } : {}), prose: await markdownLayout(page, component, state, "v138"), png, png0, openedViaTrigger, referenceSheet, ...(sheet ? { sheet } : {}), ...(zeroMargin ? { zeroMargin } : {}), overflow4, outOfBounds4,
+      ...result, ...(hoverPoint ? { hoverPoint } : {}), ...(visualOffset ? { visualOffset } : {}), prose: await markdownLayout(page, component, state, "v138"), png, png0, openedViaTrigger, referenceSheet, ...(sheet ? { sheet } : {}), ...(zeroMargin ? { zeroMargin } : {}), overflow4, outOfBounds4,
       copy, scroller, root, placement, ...(widths ? { widths } : {}), blocked, fonts: [...served].sort(),
     };
   } finally {
@@ -730,7 +735,7 @@ async function captureKit(browser, {
     const how = driveOf(state, "kit");
     const target = targetOf(state, "kit");
     const hoverPoint = await drive(page, state.kit, how, partsOf(component, state)[target], state.hoverPoint);
-    await clearVisualViewport(page);
+    const visualOffset = await clearVisualViewport(page);
     const result = await measure(page, state.kit, partsOf(component, state), fonts.families, target);
     if (state.svgSelectors) result.svgBoxes = await page.evaluate(svgBoxes, {
       root: state.kit, selectors: state.svgSelectors, badge: state.badge, margin: MARGIN, dpr: profile.dpr,
@@ -767,7 +772,7 @@ async function captureKit(browser, {
     const png = sheet ? await shotSheet(page, state.kit, clip, result.viewport, profile.dpr) : await shot(page, clip);
     if (sheet) sheet.layout = await page.$eval(state.kit, sheetLayout);
     requestsClean("Kit");
-    return { ...result, ...(hoverPoint ? { hoverPoint } : {}), prose: await markdownLayout(page, component, state, "kit"), png, cropMargin, ...(sheet ? { sheet } : {}), ...(zeroMargin ? { zeroMargin } : {}), root, holder: { ...holder, given: width }, blocked, fonts: [...served].sort() };
+    return { ...result, ...(hoverPoint ? { hoverPoint } : {}), ...(visualOffset ? { visualOffset } : {}), prose: await markdownLayout(page, component, state, "kit"), png, cropMargin, ...(sheet ? { sheet } : {}), ...(zeroMargin ? { zeroMargin } : {}), root, holder: { ...holder, given: width }, blocked, fonts: [...served].sort() };
   } finally {
     await ctx.close();
   }

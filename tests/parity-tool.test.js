@@ -3846,13 +3846,15 @@ test("a visual viewport offset is cleared before a capture is measured, and one 
 test("both sides clear the visual viewport offset after the drive and before measuring (#597)", () => {
   const source = readFileSync(new URL("../scripts/tooling/parity.mjs", import.meta.url), "utf8");
   for (const [from, drive, measure] of [
-    ["async function captureV138", "await drive(page, v138Selector, how", "const result = await measure("],
+    // v1.38's centring after focus scrolls again, so the offset is cleared after it.
+    ["async function captureV138", 'if (how === "focus") { await centre();', "const result = await measure("],
     ["async function captureKit", "await drive(page, state.kit, how", "const result = await measure("],
   ]) {
     const body = source.slice(source.indexOf(from));
     const driven = body.indexOf(drive);
     const measured = body.indexOf(measure, driven);
     assert.ok(driven > 0 && measured > driven, from);
-    assert.match(body.slice(driven, measured), /await clearVisualViewport\(page\)/, from);
+    assert.match(body.slice(driven, measured), /const visualOffset = await clearVisualViewport\(page\)/, from);
+    assert.match(body.slice(measured, body.indexOf("\nasync function", measured)), /visualOffset \? \{ visualOffset \}/, `${from} records the offset`);
   }
 });
