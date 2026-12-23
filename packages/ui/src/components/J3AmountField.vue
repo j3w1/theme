@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, useModel, useTemplateRef, watch } from "vue";
+import { computed, onBeforeUpdate, onUpdated, ref, useModel, useTemplateRef, watch } from "vue";
 import { useSelectable } from "../config";
 import {
   amountFieldDefaults,
@@ -30,7 +30,7 @@ defineEmits<J3AmountFieldEvents>();
 const selectable = useSelectable("content", () => props.selectable);
 const attrs = useControlAttrs();
 const input = useTemplateRef<HTMLInputElement>("input");
-const quick = useTemplateRef<HTMLElement>("quick");
+const root = useTemplateRef<HTMLElement>("root");
 
 const amountModel = useModel(props, "modelValue");
 const curModel = useModel(props, "currency");
@@ -65,12 +65,15 @@ const quickList = computed(() => {
   });
 });
 
-// A preset that goes away while it has focus hands focus to the amount instead of dropping it on the page.
-watch(quickList, async () => {
+// A control that goes away while it has focus hands focus to the amount instead of dropping it on the page.
+let focusedBefore: Element | null = null;
+onBeforeUpdate(() => {
   const active = document.activeElement;
-  if (!active || !quick.value?.contains(active)) return;
-  await nextTick();
-  if (!active.isConnected) input.value?.focus();
+  focusedBefore = active && root.value?.contains(active) ? active : null;
+});
+onUpdated(() => {
+  if (focusedBefore && !focusedBefore.isConnected) input.value?.focus();
+  focusedBefore = null;
 });
 
 const hasMax = computed(() => typeof props.max === "number" && Number.isFinite(props.max) && props.max >= 0);
@@ -118,8 +121,8 @@ const rawText = ref("");
 watch(
   safeModelValue,
   next => {
-    if (focused.value && parseCleanAmount(rawText.value) === next) return;
     pasteInvalid.value = false;
+    if (focused.value && parseCleanAmount(rawText.value) === next) return;
     rawText.value = next ? formatGrouped(next) : "";
   },
   { immediate: true },
@@ -127,14 +130,17 @@ watch(
 
 let before: string | undefined;
 let eraseBack = false;
-let deleting = false;
+let erasing = false;
+let typed: string | undefined;
 let selection: [number, number] = [0, 0];
 
 function onBeforeinput(event: InputEvent): void {
   const target = event.target as HTMLInputElement;
   before = target.value;
   selection = [target.selectionStart ?? 0, target.selectionEnd ?? 0];
-  deleting = event.inputType.startsWith("delete");
+  // Undo can erase digits too.
+  erasing = /^(?:delete|history)/.test(event.inputType ?? "");
+  typed = event.data ?? undefined;
   eraseBack = event.inputType === "deleteContentBackward" && target.selectionStart === target.selectionEnd;
 }
 
@@ -142,11 +148,15 @@ function onInput(event: Event): void {
   const target = event.target as HTMLInputElement;
   const previous = before;
   const backspace = eraseBack;
-  const deleted = deleting;
+  const erased = erasing;
+  const text = typed;
   before = undefined;
   eraseBack = false;
-  deleting = false;
-  if (locked.value || /\..*\./.test(target.value) || (pasteInvalid.value && /[^\d.,]/.test(target.value))) {
+  erasing = false;
+  typed = undefined;
+  // Typing nothing an amount can hold changes nothing, even over selected digits.
+  const refused = Boolean(text) && !/[\d.,]/.test(text!);
+  if (locked.value || refused || /\..*\./.test(target.value) || (pasteInvalid.value && /[^\d.,]/.test(target.value))) {
     target.value = rawText.value;
     if (previous !== undefined) target.setSelectionRange(...selection);
     return;
@@ -164,8 +174,8 @@ function onInput(event: Event): void {
   }
   const draft = groupDraft(target, previous, backspace, 2);
   if (draft === rawText.value) return;
-  // A deletion that leaves only the point erased the amount, so it commits 0 below.
-  if (draft === "." && !deleted) {
+  // An edit that erases all but the point erased the amount, so it commits 0 below.
+  if (draft === "." && !erased) {
     rawText.value = draft;
     return;
   }
@@ -184,7 +194,19 @@ function onInput(event: Event): void {
 function onPaste(event: ClipboardEvent): void {
   event.preventDefault();
   if (locked.value) return;
-  const clip = event.clipboardData?.getData("text") ?? "";
+  replaceAmount(event.clipboardData?.getData("text") ?? "");
+}
+
+function onDrop(event: DragEvent): void {
+  const text = event.dataTransfer?.getData("text");
+  if (locked.value || !text) return;
+  event.preventDefault();
+  input.value?.focus();
+  replaceAmount(text);
+}
+
+// Pasted and dropped text replaces the whole amount or, when it is not an amount, changes nothing.
+function replaceAmount(clip: string): void {
   const parsed = parseAmountPaste(clip, symbols.value);
   pasteInvalid.value = parsed === null;
   if (parsed === null) return;
@@ -239,6 +261,7 @@ defineExpose<J3AmountFieldMethods>({
   </div>
   <div
     v-else
+    ref="root"
     :class="[
       'j3-amount-field',
       {
@@ -285,6 +308,7 @@ defineExpose<J3AmountFieldMethods>({
         @beforeinput="onBeforeinput"
         @input="onInput"
         @paste="onPaste"
+        @drop="onDrop"
         @focus="onFocus"
         @blur="onBlur"
       />
@@ -303,7 +327,7 @@ defineExpose<J3AmountFieldMethods>({
         <span>{{ normalizedCurrency }}</span>
       </span>
     </div>
-    <div v-if="quickList.length" ref="quick" class="j3-amount-field-quick">
+    <div v-if="quickList.length" class="j3-amount-field-quick">
       <J3Button
         v-for="{ value: val, key } in quickList"
         :key="key"

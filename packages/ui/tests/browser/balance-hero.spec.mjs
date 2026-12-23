@@ -141,6 +141,37 @@ test("J3AmountField renders all four inventory states, groups live digits, clean
   await expect(input).toHaveValue("1.01");
   expect(await page.evaluate(() => window.getEditableAmount())).toBe(1.01);
 
+  // Dragging real text onto the field runs the same check as a paste (#617).
+  await page.evaluate(() => {
+    const source = document.createElement("div");
+    source.id = "af-drag-source";
+    source.draggable = true;
+    source.textContent = "drag";
+    source.style.cssText = "position: fixed; top: 0; left: 0; z-index: 9999; padding: 8px;";
+    source.addEventListener("dragstart", event => event.dataTransfer.setData("text/plain", source.dataset.amount));
+    document.body.append(source);
+  });
+  const dragText = async text => {
+    await page.evaluate(value => { document.querySelector("#af-drag-source").dataset.amount = value; }, text);
+    await page.locator("#af-drag-source").dragTo(input);
+  };
+  await dragText("1.234,56");
+  await expect(input).toHaveValue("1.01");
+  await expect(editRoot.getByRole("alert")).toContainText("Use digits like 1,234.56");
+  expect(await page.evaluate(() => window.getEditableAmount())).toBe(1.01);
+  await dragText("$1,234.56");
+  await expect(input).toHaveValue("1,234.56");
+  await expect(editRoot.getByRole("alert")).toHaveCount(0);
+  expect(await page.evaluate(() => window.getEditableAmount())).toBe(1234.56);
+  await page.evaluate(() => document.querySelector("#af-drag-source").remove());
+
+  // Undoing real typing never leaves an amount bound that the field does not show (#617).
+  await input.fill("");
+  await input.pressSequentially(".5");
+  await page.keyboard.press("ControlOrMeta+z");
+  const undone = await input.inputValue();
+  expect(await page.evaluate(() => window.getEditableAmount())).toBe(Number(undone === "." ? 0 : undone.replaceAll(",", "")));
+
   // Clicking a quick chip sets the value and activates aria-pressed styling.
   const chip10k = editRoot.locator("button.j3-amount-field-chip").nth(1);
   await chip10k.click();

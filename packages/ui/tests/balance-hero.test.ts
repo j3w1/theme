@@ -840,6 +840,96 @@ describe("Amount field focus and incomplete input", () => {
   });
 });
 
+describe("Amount field input family (#617)", () => {
+  type Edit = { type: string; value: string; data?: string } | { paste: string } | { drop: string } | { reset: number };
+  // shown, amount and alert are read right after the edits, blurred after leaving the field.
+  it.each<{ name: string; start: number; edits: Edit[]; shown: string; amount: number; alert?: boolean; blurred: string }>([
+    { name: "a typed point waits", start: 45, edits: [{ type: "insertText", data: ".", value: "." }], shown: ".", amount: 45, blurred: "45.00" },
+    { name: "a typed comma is refused", start: 45, edits: [{ type: "insertText", data: ",", value: "," }], shown: "45.00", amount: 45, blurred: "45.00" },
+    { name: "0. is zero", start: 45, edits: [{ type: "insertText", data: "0", value: "0" }, { type: "insertText", data: ".", value: "0." }], shown: "0.", amount: 0, blurred: "" },
+    { name: "deleting everything is zero", start: 45, edits: [{ type: "deleteByCut", value: "" }], shown: "", amount: 0, blurred: "" },
+    { name: "a letter over the whole amount is refused", start: 45, edits: [{ type: "insertText", data: "x", value: "x" }], shown: "45.00", amount: 45, blurred: "45.00" },
+    { name: "a letter over the digits is refused", start: 1250, edits: [{ type: "insertText", data: "x", value: "x.00" }, { type: "deleteByCut", value: "1,250." }, { type: "insertText", data: "x", value: "x." }], shown: "1,250.", amount: 1250, blurred: "1,250.00" },
+    { name: "a digit still replaces the amount", start: 45, edits: [{ type: "insertText", data: "7", value: "7" }], shown: "7", amount: 7, blurred: "7.00" },
+    { name: "undo to a lone point is zero", start: 45, edits: [{ type: "insertText", data: ".", value: "." }, { type: "insertText", data: "5", value: ".5" }, { type: "historyUndo", value: "." }], shown: ".", amount: 0, blurred: "" },
+    { name: "a valid paste replaces the amount", start: 45, edits: [{ paste: "$1,234.56" }], shown: "1,234.56", amount: 1234.56, blurred: "1,234.56" },
+    { name: "an invalid paste changes nothing", start: 45, edits: [{ paste: "1.234,56" }], shown: "45.00", amount: 45, alert: true, blurred: "45.00" },
+    { name: "a valid drop replaces the amount", start: 45, edits: [{ drop: "$1,234.56" }], shown: "1,234.56", amount: 1234.56, blurred: "1,234.56" },
+    { name: "an invalid drop changes nothing", start: 45, edits: [{ drop: "1.234,56" }], shown: "45.00", amount: 45, alert: true, blurred: "45.00" },
+    { name: "a parent reset clears the alert beside a lone point", start: 45, edits: [{ paste: "abc" }, { type: "insertText", data: ".", value: "." }, { reset: 0 }], shown: ".", amount: 0, blurred: "" },
+  ])("$name", async ({ start, edits, shown, amount, alert = false, blurred }) => {
+    const field = mount(J3AmountField, {
+      attachTo: document.body,
+      props: { modelValue: start, "onUpdate:modelValue": (modelValue: number) => field.setProps({ modelValue }) },
+    });
+    const input = field.get("input");
+    input.element.focus();
+    for (const edit of edits) {
+      if ("paste" in edit) await input.trigger("paste", { clipboardData: { getData: () => edit.paste } });
+      else if ("drop" in edit) await input.trigger("drop", { dataTransfer: { getData: () => edit.drop } });
+      else if ("reset" in edit) await field.setProps({ modelValue: edit.reset });
+      else {
+        // Every edit here acts on a selection, so nothing is a single backspace after a comma.
+        input.element.setSelectionRange(0, input.element.value.length);
+        await input.trigger("beforeinput", { inputType: edit.type, data: edit.data ?? null });
+        await input.setValue(edit.value);
+      }
+    }
+    expect(input.element.value).toBe(shown);
+    expect(field.props("modelValue")).toBe(amount);
+    expect(field.find('[role="alert"]').exists()).toBe(alert);
+    input.element.blur();
+    await nextTick();
+    expect(input.element.value).toBe(blurred);
+    expect(field.props("modelValue")).toBe(amount);
+    field.unmount();
+  });
+
+  it("leaves a drop to the browser when the field is locked or no text is dropped", async () => {
+    const field = mount(J3AmountField, { props: { modelValue: 45, readonly: true } });
+    const drop = (text: string) => {
+      const event = new Event("drop", { bubbles: true, cancelable: true });
+      Object.defineProperty(event, "dataTransfer", { value: { getData: () => text } });
+      field.get("input").element.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    expect(drop("12")).toBe(false);
+    await field.setProps({ readonly: false });
+    expect(drop("")).toBe(false);
+    expect(field.emitted("update:modelValue")).toBeUndefined();
+    expect(drop("12")).toBe(true);
+    expect(field.emitted("update:modelValue")).toEqual([[12]]);
+    field.unmount();
+  });
+
+  it("accepts a scripted beforeinput event that has no inputType", async () => {
+    const field = mount(J3AmountField, { props: { modelValue: 45 } });
+    const input = field.get("input").element;
+    const event = new Event("beforeinput", { bubbles: true });
+    expect("inputType" in event).toBe(false);
+    input.dispatchEvent(event);
+    input.value = "12";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    expect(field.emitted("update:modelValue")).toEqual([[12]]);
+    field.unmount();
+  });
+
+  it.each([
+    [".j3-amount-field-max", { max: undefined }],
+    [".j3-amount-field-cur .j3-select-trigger", { currencies: ["USD"] }],
+  ])("moves focus to the amount when the focused %s is removed", async (selector, change) => {
+    const field = mount(J3AmountField, {
+      attachTo: document.body, props: { modelValue: 45, max: 50, currencies: ["USD", "CNY"] },
+    });
+    const control = field.get<HTMLElement>(selector).element;
+    control.focus();
+    expect(document.activeElement === control).toBe(true);
+    await field.setProps(change);
+    expect(document.activeElement === field.get("input").element).toBe(true);
+    field.unmount();
+  });
+});
+
 describe("Finance action buttons that size to their text", () => {
   it.each([".j3-quick-actions-btn", ".j3-amount-field-max"])("%s keeps v1.38's 18 px text line (A193)", selector => {
     const rule = readUiStyles().split("}").find(block => block.split("{")[0].trim().endsWith(selector) && /height: auto/.test(block));
