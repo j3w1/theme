@@ -57,7 +57,12 @@ export const KIT_MOTION_CSS = "@media (prefers-reduced-motion: reduce) { #parity
 const SKIA_SWITCH_COMPONENTS = new Set([
   "j3documentgallery", "j3funnel", "j3gantt", "j3graph", "j3heatmap", "j3milestonetrack", "j3uptimebar",
 ]);
-export const parityBrowserArgs = id => SKIA_SWITCH_COMPONENTS.has(id) ? ["--disable-skia-runtime-opts"] : [];
+// A264: partial repaint moved short lines at the sheet's frozen cells between runs.
+const FULL_RASTER_COMPONENTS = new Set(["j3sheetviewer"]);
+export const parityBrowserArgs = id => [
+  ...(SKIA_SWITCH_COMPONENTS.has(id) ? ["--disable-skia-runtime-opts"] : []),
+  ...(FULL_RASTER_COMPONENTS.has(id) ? ["--disable-partial-raster"] : []),
+];
 
 /** A refusal: the tool exits 2 and writes nothing. */
 export class Refusal extends Error {}

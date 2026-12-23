@@ -3783,7 +3783,10 @@ test("A132/A170: only j3graph, j3documentgallery and the five operations charts 
   const others = readdirSync(path.join(parityLib.repoRoot, "packages/ui/tests/parity"))
     .filter(name => name.endsWith(".mjs")).map(name => name.slice(0, -4)).filter(id => !flagged.includes(id));
   for (const id of ["j3prose", "j3splitbutton", "j3nodechip"]) assert.ok(others.includes(id), id);
-  for (const id of others) assert.deepEqual(parityLib.parityBrowserArgs(id), [], id);
+  // A264: the sheet viewer draws without partial repaint instead.
+  const fullRaster = ["j3sheetviewer"];
+  for (const id of fullRaster) assert.ok(others.includes(id), id);
+  for (const id of others) assert.deepEqual(parityLib.parityBrowserArgs(id), fullRaster.includes(id) ? ["--disable-partial-raster"] : [], id);
   const src = readFileSync(path.join(parityLib.repoRoot, "scripts/tooling/parity.mjs"), "utf8");
   assert.match(src, /const browserArgs = parityBrowserArgs\(component\.id\);/, "parity.mjs must choose the arguments by component");
   assert.match(
