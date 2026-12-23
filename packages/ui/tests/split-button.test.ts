@@ -80,6 +80,22 @@ it("falls back to Run action aria-label when label is omitted and supports outli
   expect(danger.findAll("button")[0].classes()).toContain("j3-button--danger");
 });
 
+it("puts the label text in its own box beside the icon and keeps the full accessible name", () => {
+  const label = "Synchronise every account, ledger and statement";
+  const labelled = mount(J3SplitButton, { props: { label, icon: "rotate" } });
+  const main = labelled.get("button.j3-split-button-main");
+  expect(main.attributes("aria-label")).toBe(label);
+  expect(main.get(".j3-button-label > .j3-button-text").text()).toBe(label);
+  expect(main.find(".j3-button-label > .j3-icon").exists()).toBe(true);
+
+  const iconOnly = mount(J3SplitButton, { props: { label, icon: "rotate", iconOnly: true } });
+  expect(iconOnly.find(".j3-button-text").exists()).toBe(false);
+
+  // Without a label there is no empty box, which would add the icon gap.
+  const unlabelled = mount(J3SplitButton, { props: { icon: "rotate" } });
+  expect(unlabelled.find(".j3-button-text").exists()).toBe(false);
+});
+
 it("emits click from the main half only when enabled and not loading", async () => {
   const wrapper = mount(J3SplitButton, { props: { label: "Sync now" } });
   const [main, trigger] = wrapper.findAll("button");

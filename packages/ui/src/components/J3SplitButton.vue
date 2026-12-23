@@ -141,7 +141,7 @@ function onMenuSelect(item: J3MenuItem): void {
       @click="onMainClick"
     >
       <template v-if="$slots.icon" #icon><slot name="icon" /></template>
-      <template v-if="!iconOnly" #default>{{ label }}</template>
+      <template v-if="!iconOnly" #default><span v-if="label" class="j3-button-text">{{ label }}</span></template>
     </J3Button>
     <MenuPlacementScope>
       <J3Menu

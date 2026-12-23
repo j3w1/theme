@@ -18,6 +18,24 @@ if (scenario === "reduce") {
     h(J3SplitButton, { id: "comf-outline", label: "Study", variant: "outline", options: ["Study new"] }),
     h(J3SplitButton, { id: "comf-danger", label: "Delete", variant: "danger", options: ["Archive"] }),
   ])).mount(target);
+} else if (scenario === "narrow") {
+  const label = "Synchronise every account, ledger and statement from the first day";
+  const cases = {
+    primary: { variant: "primary" },
+    outline: { variant: "outline" },
+    danger: { variant: "danger" },
+    icon: { variant: "primary", icon: "rotate" },
+    slot: { variant: "outline" },
+    loading: { variant: "primary", icon: "rotate", loading: true },
+    "icon-only": { variant: "outline", icon: "rotate", iconOnly: true },
+  } as const;
+  createApp(() => h(J3Provider, { style: "padding:16px; display:grid; gap:12px; justify-items:start" }, () =>
+    Object.entries(cases).map(([id, props]) => h("div", { style: "width:290px", "data-narrow": id }, h(
+      J3SplitButton,
+      { id: `narrow-${id}`, label, options: ["From a date"], ...props },
+      id === "slot" ? { icon: () => h("span", { class: "slot-glyph", style: "width:16px; height:16px; overflow:hidden" }) } : {},
+    ))),
+  )).mount(target);
 } else if (scenario === "menu") {
   const selected = ref<string[]>([]);
   const controlledOpen = ref(false);
