@@ -614,6 +614,38 @@ test("J3SplitButton opens J3Menu on click/ArrowDown/ArrowUp, selects options, cl
   await expect(page.locator('#menu-loading [role="menu"]')).toHaveCount(0);
 });
 
+test("focus landing on the main half after a disabled-row press or a lost focus closes the menu (#513)", verification({
+  component: "j3splitbutton",
+  category: "keyboard",
+  variants: ["primary"],
+  states: ["menu-open"],
+  note: "Chromium: a press on the disabled row keeps the menu open, then focus on the main half closes it. Chromium gives that press's focus to the panel's scroll viewport, so a second pass scripts the blur to nothing that the menu must also survive. No screen-reader check.",
+}), async ({ page }) => {
+  await fixture(page, "menu");
+  const root = page.locator("#menu-primary");
+  const main = root.locator("button.j3-split-button-main");
+  const trigger = root.locator("button.j3-split-button-trigger");
+  const menu = root.locator('[role="menu"]');
+
+  for (const lost of [false, true]) {
+    await trigger.focus();
+    await page.keyboard.press("ArrowDown");
+    await expect(menu.locator('[role="menuitem"]').nth(0)).toBeFocused();
+    await menu.locator('[role="menuitem"]').nth(3).click({ force: true });
+    if (lost) {
+      await page.evaluate(() => document.activeElement.blur());
+      expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true);
+    }
+    await expect(menu).toBeVisible();
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+
+    await main.focus();
+    await expect(trigger, lost ? "after a lost focus" : "after the press").toHaveAttribute("aria-expanded", "false");
+    await expect(menu).toHaveCount(0);
+    await expect(main).toBeFocused();
+  }
+});
+
 test("A121 R5: menu-open split button frame and J3Menu cascade values match v1.38", verification({
   component: "j3splitbutton",
   category: "appearance",
