@@ -112,4 +112,4 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- J3Heatmap
+- [J3Heatmap](https://j3w1.github.io/theme/components/j3heatmap/)

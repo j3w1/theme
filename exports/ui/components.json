@@ -7450,6 +7450,7 @@
         "--color-v5-hairline",
         "--color-v5-header-separator",
         "--color-v5-heading",
+        "--color-v5-hover",
         "--color-v5-line",
         "--color-v5-money-in",
         "--color-v5-money-label",
@@ -7697,12 +7698,14 @@
         "--color-v5-line",
         "--color-v5-muted",
         "--color-v5-text",
+        "--color-v5-track",
         "--v5-motion-motion-ease",
         "--v5-motion-motion-fast",
         "--v5-size-gap",
         "--v5-size-hair",
         "--v5-size-space-10",
         "--v5-size-space-12",
+        "--v5-size-space-16",
         "--v5-size-space-2",
         "--v5-size-space-4",
         "--v5-size-space-8",
@@ -8211,6 +8214,493 @@
       "markdownUrl": "https://j3w1.github.io/theme/components/j3latency.md"
     },
     {
+      "name": "J3Heatmap",
+      "props": {
+        "label": {
+          "required": false,
+          "type": "string"
+        },
+        "items": {
+          "required": false,
+          "type": "readonly J3HeatmapItem[]"
+        },
+        "columns": {
+          "required": false,
+          "type": "number",
+          "default": 24
+        },
+        "rowNames": {
+          "required": false,
+          "type": "readonly string[]"
+        },
+        "offset": {
+          "required": false,
+          "type": "number"
+        },
+        "calendar": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "masked": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "loading": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "error": {
+          "required": false,
+          "type": "string"
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {},
+      "events": {
+        "select": {
+          "payload": [
+            "item: J3HeatmapItem",
+            "index: number"
+          ]
+        },
+        "retry": {
+          "payload": []
+        }
+      },
+      "methods": {},
+      "keyboard": "Tab reaches the View as table toggle button (a tertiary J3Button with a 1 px focus ring offset 2 px outward) and the interactive heatmap surface (role slider, drawing a 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only). ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End step across plotted cells, announcing each reading in the polite aria-live tooltip; Enter and Space emit select with the active item and its original index; Escape clears the active readout or cancels a pointer drag. Switching to View as table replaces the heatmap with an accessible J3Table.",
+      "accessibility": "Renders an hour-by-weekday activity grid (default 24 columns in column-major order with Mon–Sun row labels and a Low–High gradient scale) or, with calendar true, a 7-column Sun–Sat calendar grid supporting leading blank offset days, positive/negative colour-mix intensity fills on approved v5 roles (money-in, money-out, rose, track, canvas), and masked mode hiding values behind ••••. Under forced colours, cells switch to distinct cross-hatch patterns and borders so intensity never relies on colour alone. Loading delegates to J3Skeleton, error delegates to J3ErrorState with Retry forwarding retry, and empty datasets delegate to J3EmptyState. Selection follows the provider and defaults to on for content.",
+      "purpose": "Compare activity by hour and weekday.",
+      "usage": "Read the time on the top axis. Inspect a square for its exact count.",
+      "onPhones": "Tap a cell for its count, or read the same data in the table.",
+      "doAndDont": {
+        "do": [],
+        "dont": []
+      },
+      "states": [
+        "Loading",
+        "Empty",
+        "Error"
+      ],
+      "related": [
+        "j3stackbar"
+      ],
+      "change": null,
+      "id": "j3heatmap",
+      "group": "Charts > Comparisons",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-canvas",
+        "--color-v5-focus",
+        "--color-v5-hairline",
+        "--color-v5-header-separator",
+        "--color-v5-heading",
+        "--color-v5-hover",
+        "--color-v5-line",
+        "--color-v5-money-in",
+        "--color-v5-money-out",
+        "--color-v5-muted",
+        "--color-v5-rose",
+        "--color-v5-structure",
+        "--color-v5-subtle",
+        "--color-v5-text",
+        "--color-v5-track",
+        "--font-weight-bold",
+        "--font-weight-regular",
+        "--v5-size-control-height",
+        "--v5-size-hair",
+        "--v5-size-space-12",
+        "--v5-size-space-16",
+        "--v5-size-space-2",
+        "--v5-size-space-4",
+        "--v5-size-space-8",
+        "--v5-type-font-caption",
+        "--v5-type-font-panel",
+        "--v5-type-font-ui",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3heatmap/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3heatmap.md"
+    },
+    {
+      "name": "J3Funnel",
+      "props": {
+        "label": {
+          "required": false,
+          "type": "string"
+        },
+        "items": {
+          "required": false,
+          "type": "readonly J3FunnelItem[]"
+        },
+        "loading": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "error": {
+          "required": false,
+          "type": "string"
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {},
+      "events": {
+        "select": {
+          "payload": [
+            "item: J3FunnelItem",
+            "index: number"
+          ]
+        },
+        "retry": {
+          "payload": []
+        }
+      },
+      "methods": {},
+      "keyboard": "Tab reaches the View as table toggle button (a tertiary J3Button with a 1 px focus ring offset 2 px outward) and the interactive funnel surface (role slider, drawing a 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only). ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End step across stages, announcing stage name, count and conversion share in the polite aria-live tooltip; Enter and Space emit select with the active stage item and its original index; Escape clears the active readout or cancels a pointer drag. Switching to View as table replaces the funnel with an accessible J3Table.",
+      "accessibility": "Displays centred stage bars scaled against the first stage's cohort count alongside tabular stage totals in v5 heading and conversion percentages in v5 subtle, with each percentage based on the first stage in both the live readout and accessible table. Active stages lift onto v5 hover and highlight their bar in v5 money-in (Highlight under forced colours). Loading delegates to J3Skeleton, error delegates to J3ErrorState with Retry forwarding retry, and empty datasets delegate to J3EmptyState. Selection follows the provider and defaults to on for content.",
+      "purpose": "Follow a cohort through successive order stages.",
+      "usage": "Use the same starting group for every stage. Each percentage compares with the first count.",
+      "onPhones": "Tap a stage for its count and share. The label remains beside the bar.",
+      "doAndDont": {
+        "do": [],
+        "dont": []
+      },
+      "states": [
+        "Loading",
+        "Empty",
+        "Error"
+      ],
+      "related": [
+        "j3graph",
+        "j3nodechip"
+      ],
+      "change": null,
+      "id": "j3funnel",
+      "group": "Charts > Flows and pipelines",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-canvas",
+        "--color-v5-focus",
+        "--color-v5-hairline",
+        "--color-v5-header-separator",
+        "--color-v5-heading",
+        "--color-v5-hover",
+        "--color-v5-line",
+        "--color-v5-money-in",
+        "--color-v5-muted",
+        "--color-v5-rose",
+        "--color-v5-structure",
+        "--color-v5-subtle",
+        "--color-v5-text",
+        "--color-v5-track",
+        "--font-weight-bold",
+        "--font-weight-regular",
+        "--v5-size-control-height",
+        "--v5-size-hair",
+        "--v5-size-space-12",
+        "--v5-size-space-16",
+        "--v5-size-space-4",
+        "--v5-size-space-8",
+        "--v5-type-font-caption",
+        "--v5-type-font-panel",
+        "--v5-type-font-ui",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3funnel/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3funnel.md"
+    },
+    {
+      "name": "J3Gantt",
+      "props": {
+        "label": {
+          "required": false,
+          "type": "string"
+        },
+        "items": {
+          "required": false,
+          "type": "readonly J3GanttItem[]"
+        },
+        "max": {
+          "required": false,
+          "type": "number"
+        },
+        "today": {
+          "required": false,
+          "type": "number"
+        },
+        "loading": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "error": {
+          "required": false,
+          "type": "string"
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {},
+      "events": {
+        "select": {
+          "payload": [
+            "item: J3GanttItem",
+            "index: number"
+          ]
+        },
+        "retry": {
+          "payload": []
+        }
+      },
+      "methods": {},
+      "keyboard": "Tab reaches the View as table toggle button (a tertiary J3Button with a 1 px focus ring offset 2 px outward) and the interactive schedule surface (role slider, drawing a 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only). ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End step across tasks, announcing label, window and completion in the polite aria-live tooltip; Enter and Space emit select with the active task and its original index; Escape clears the active readout or cancels a pointer drag. On coarse pointers, the schedule wraps in a horizontal J3ScrollArea whose viewport is keyboard-scrollable with a 3 px inset focus ring while task labels stay pinned sticky at the start edge.",
+      "accessibility": "Plots tasks along one shared schedule scale (explicit max or O(n) maximum task end) with v5 rose planned windows, v5 money-in completion fills, an optional v5 heading today marker edged in v5 canvas, a Complete/Planned/Today legend key, and a View as table toggle exposing tasks in J3Table. Inverted start/end pairs normalise safely and completion ratios clamp to 0–100 %. Under forced colours, tracks, planned bars, completion fills and the today line remain distinct in system colours. Loading delegates to J3Skeleton, error delegates to J3ErrorState with Retry forwarding retry, and empty datasets delegate to J3EmptyState. Selection follows the provider and defaults to on for content.",
+      "purpose": "Compare production, loading and shipping windows.",
+      "usage": "Use one scale for every task and mark today once.",
+      "onPhones": "Swipe the schedule horizontally. Sticky task labels keep each bar identifiable.",
+      "doAndDont": {
+        "do": [],
+        "dont": []
+      },
+      "states": [
+        "Loading",
+        "Empty",
+        "Error"
+      ],
+      "related": [
+        "j3milestonetrack"
+      ],
+      "change": null,
+      "id": "j3gantt",
+      "group": "Charts > Schedules",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-canvas",
+        "--color-v5-focus",
+        "--color-v5-hairline",
+        "--color-v5-header-separator",
+        "--color-v5-heading",
+        "--color-v5-hover",
+        "--color-v5-line",
+        "--color-v5-money-in",
+        "--color-v5-muted",
+        "--color-v5-rose",
+        "--color-v5-structure",
+        "--color-v5-subtle",
+        "--color-v5-text",
+        "--color-v5-track",
+        "--font-weight-bold",
+        "--font-weight-regular",
+        "--v5-size-control-height",
+        "--v5-size-hair",
+        "--v5-size-space-12",
+        "--v5-size-space-16",
+        "--v5-size-space-4",
+        "--v5-size-space-8",
+        "--v5-type-font-caption",
+        "--v5-type-font-panel",
+        "--v5-type-font-ui",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3gantt/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3gantt.md"
+    },
+    {
+      "name": "J3MilestoneTrack",
+      "props": {
+        "label": {
+          "required": false,
+          "type": "string"
+        },
+        "items": {
+          "required": false,
+          "type": "readonly J3MilestoneTrackItem[]"
+        },
+        "loading": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "error": {
+          "required": false,
+          "type": "string"
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {},
+      "events": {
+        "select": {
+          "payload": [
+            "item: J3MilestoneTrackItem",
+            "index: number"
+          ]
+        },
+        "retry": {
+          "payload": []
+        }
+      },
+      "methods": {},
+      "keyboard": "Tab reaches the View as table toggle button (a tertiary J3Button with a 1 px focus ring offset 2 px outward) and the interactive milestone track surface (role slider, drawing a 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only). ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End step across stops, announcing stop name, arrival or ETA, planned date and delay in the polite aria-live tooltip; Enter and Space emit select with the active stop and its original index; Escape clears the active readout or cancels a pointer drag. Switching to View as table replaces the rows with an accessible J3Table.",
+      "accessibility": "Lists shipment stops with a plain J3Status glyph and word (Arrived when actual is set, else ETA), bold v5 heading stop name, planned date in v5 subtle, actual or ETA date, and signed delay counts in v5 money-out so schedule slippage never relies on colour alone. Narrow containers below 280 px reflow the status chip cleanly onto its own row without horizontal overflow. Loading delegates to J3Skeleton, error delegates to J3ErrorState with Retry forwarding retry, and empty datasets delegate to J3EmptyState. Selection follows the provider and defaults to on for content.",
+      "purpose": "Trace a shipment from supplier pickup to delivery.",
+      "usage": "Keep the planned date beside the actual date or ETA. Include the delay in days.",
+      "onPhones": "Tap a stop to compare the planned date with arrival or delay.",
+      "doAndDont": {
+        "do": [],
+        "dont": []
+      },
+      "states": [
+        "Loading",
+        "Empty",
+        "Error"
+      ],
+      "related": [
+        "j3gantt"
+      ],
+      "change": null,
+      "id": "j3milestonetrack",
+      "group": "Charts > Schedules",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-canvas",
+        "--color-v5-focus",
+        "--color-v5-hairline",
+        "--color-v5-header-separator",
+        "--color-v5-heading",
+        "--color-v5-hover",
+        "--color-v5-line",
+        "--color-v5-money-out",
+        "--color-v5-muted",
+        "--color-v5-rose",
+        "--color-v5-structure",
+        "--color-v5-subtle",
+        "--color-v5-text",
+        "--font-weight-bold",
+        "--font-weight-regular",
+        "--v5-size-control-height",
+        "--v5-size-hair",
+        "--v5-size-space-12",
+        "--v5-size-space-16",
+        "--v5-size-space-4",
+        "--v5-size-space-8",
+        "--v5-type-font-caption",
+        "--v5-type-font-panel",
+        "--v5-type-font-ui",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3milestonetrack/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3milestonetrack.md"
+    },
+    {
+      "name": "J3UptimeBar",
+      "props": {
+        "label": {
+          "required": false,
+          "type": "string"
+        },
+        "items": {
+          "required": false,
+          "type": "readonly J3UptimeBarItem[]"
+        },
+        "loading": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "error": {
+          "required": false,
+          "type": "string"
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {},
+      "events": {
+        "select": {
+          "payload": [
+            "item: J3UptimeBarItem",
+            "index: number"
+          ]
+        },
+        "retry": {
+          "payload": []
+        }
+      },
+      "methods": {},
+      "keyboard": "Tab reaches the View as table toggle button (a tertiary J3Button with a 1 px focus ring offset 2 px outward) and the interactive uptime history surface (role slider, drawing a 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only). ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End step across checks, announcing check label, state and response time in the polite aria-live tooltip; Enter and Space emit select with the active check and its original index; Escape clears the active readout or cancels a pointer drag. Switching to View as table replaces the bars with an accessible J3Table.",
+      "accessibility": "Shows chronological service checks as variable-height bars (100 % height in v5 money-in for up, 70 % in v5 violet for degraded, 40 % in v5 money-out for down, and v5 line for unknown) paired with a dynamic state legend, first/last window labels and overall healthy percentage so status never relies on colour alone. Under forced colours, each state uses distinct fill, hatch, border width and dotted border styling. Loading delegates to J3Skeleton, error delegates to J3ErrorState with Retry forwarding retry, and empty datasets delegate to J3EmptyState. Selection follows the provider and defaults to on for content.",
+      "purpose": "Scan recent service checks for interruptions.",
+      "usage": "Keep checks in time order and use View as table for exact response times.",
+      "onPhones": "Tap a check for status and response time. The table gives a larger reading surface.",
+      "doAndDont": {
+        "do": [],
+        "dont": []
+      },
+      "states": [
+        "Loading",
+        "Empty",
+        "Error"
+      ],
+      "related": [
+        "j3gauge",
+        "j3latency"
+      ],
+      "change": null,
+      "id": "j3uptimebar",
+      "group": "Charts > Status",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-canvas",
+        "--color-v5-focus",
+        "--color-v5-hairline",
+        "--color-v5-header-separator",
+        "--color-v5-heading",
+        "--color-v5-hover",
+        "--color-v5-line",
+        "--color-v5-money-in",
+        "--color-v5-money-out",
+        "--color-v5-muted",
+        "--color-v5-rose",
+        "--color-v5-structure",
+        "--color-v5-subtle",
+        "--color-v5-text",
+        "--color-v5-track",
+        "--color-v5-violet",
+        "--font-weight-bold",
+        "--font-weight-regular",
+        "--v5-size-control-height",
+        "--v5-size-hair",
+        "--v5-size-space-12",
+        "--v5-size-space-16",
+        "--v5-size-space-2",
+        "--v5-size-space-4",
+        "--v5-size-space-8",
+        "--v5-type-font-caption",
+        "--v5-type-font-panel",
+        "--v5-type-font-ui",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3uptimebar/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3uptimebar.md"
+    },
+    {
       "name": "J3Table",
       "props": {
         "stack": {
@@ -8377,8 +8867,7 @@
         },
         "rowKey": {
           "required": false,
-          "type": "string",
-          "default": "id"
+          "type": "string"
         },
         "label": {
           "required": false,
@@ -8436,6 +8925,22 @@
           "required": false,
           "type": "string"
         },
+        "virtual": {
+          "required": false,
+          "type": "boolean"
+        },
+        "height": {
+          "required": false,
+          "type": "number"
+        },
+        "rowHeight": {
+          "required": false,
+          "type": "number"
+        },
+        "overscan": {
+          "required": false,
+          "type": "number"
+        },
         "selectable": {
           "required": false,
           "type": "boolean | \"all\""
@@ -8489,9 +8994,21 @@
           "payload": []
         }
       },
-      "methods": {},
-      "keyboard": "Tab moves in source order through the toolbar J3SearchField (when filterable without inline column filters), the Show numbers J3Switch, any actions-slot controls, bulk-bar actions (Apply and Clear selection when enabled rows are selected), the horizontal J3ScrollArea viewport when columns overflow, the header select-all J3Checkbox and sortable column header buttons (Enter and Space toggle ascending/descending order and update aria-sort), inline column filters (when columns declare filter), enabled row checkboxes and any interactive controls supplied through the cell slot, and the private internal pagination buttons (Previous, page numbers and Next on fine pointers, or Load more on coarse pointers when pageSize produces more than one page; focus stays on the activated page button across window shifts and moves to the current page when Previous or Next disables). Controls inside the table draw a 1 px solid v5 focus ring 3 px inside their edge; pagination buttons draw a 1 px solid v5 focus ring 1 px inside their edge. Disabled rows and their checkboxes are skipped.",
-      "accessibility": "Composes J3Table with client-side searching, inline per-column filtering (J3Select with strict option value matching for option arrays, J3TextField for text filters), Show numbers toggle, sortable headers (arrow ↑/↓ placed on the side away from the alignment edge: left of numeric headers, right of text headers, with zero horizontal inset), match highlighting via J3Match (preserving original spelling and accent/case-insensitive word matching), multi-row selection with stable source row identity, an indeterminate header checkbox targeting only enabled filtered rows, a bulk bar reporting the pluralized active enabled selected count with Apply and Clear selection actions (excluding disabled rows while preserving enabled selections hidden by filters), and client-side pagination through a private internal nav (not exported; removal trigger C2-09 #389 J3Pagination; switches to Load more on coarse pointers; long-table row windowing is tracked in #481). Selectable or clickable non-disabled rows lift to v5 hover fill and v5 heading text under hover pointers (A114); plain read-only rows and disabled rows (row.disabled true, aria-disabled=\"true\", disabled checkboxes, A31) keep their rest look under the pointer. Selection follows the provider and defaults to on for content.",
+      "methods": {
+        "measure": {
+          "parameters": [],
+          "returns": "void"
+        },
+        "scrollToIndex": {
+          "parameters": [
+            "index: number",
+            "align?: \"start\" | \"center\" | \"end\" | \"nearest\""
+          ],
+          "returns": "void"
+        }
+      },
+      "keyboard": "Tab moves in source order through the toolbar J3SearchField (when filterable without inline column filters), the Show numbers J3Switch, any actions-slot controls, bulk-bar actions (Apply and Clear selection when enabled rows are selected), the J3ScrollArea viewport when it scrolls, the header select-all J3Checkbox and sortable column header buttons (Enter and Space toggle ascending/descending order and update aria-sort), inline column filters (when columns declare filter), enabled row checkboxes and any interactive controls supplied through the cell slot, and the private internal pagination buttons (Previous, page numbers and Next on fine pointers, or Load more on coarse pointers when pageSize produces more than one page; focus stays on the activated page button across window shifts and moves to the current page when Previous or Next disables). In a windowed table ArrowUp, ArrowDown, PageUp, PageDown, Home and End on a row checkbox move focus through all displayed rows, skipping disabled rows. A focused row stays rendered while it is scrolled out of view, and comes back into view after a sort. Controls inside the table draw a 1 px solid v5 focus ring 3 px inside their edge; pagination buttons draw a 1 px solid v5 focus ring 1 px inside their edge. Disabled rows and their checkboxes are skipped.",
+      "accessibility": "Composes J3Table with client-side searching, inline per-column filtering (J3Select with strict option value matching for option arrays, J3TextField for text filters), Show numbers toggle, sortable headers (arrow ↑/↓ placed on the side away from the alignment edge: left of numeric headers, right of text headers, with zero horizontal inset), match highlighting via J3Match (preserving original spelling and accent/case-insensitive word matching), multi-row selection with stable source row identity, an indeterminate header checkbox targeting only enabled filtered rows, a bulk bar reporting the pluralized active enabled selected count with Apply and Clear selection actions (excluding disabled rows while preserving enabled selections hidden by filters), and client-side pagination through a private internal nav (not exported; removal trigger C2-09 #389 J3Pagination; switches to Load more on coarse pointers). A table with more than 200 displayed rows renders only the rows in view plus 4 on each side (overscan), in a scroll region up to 360 px high (height) with a sticky header, spacer rows, stripes by logical row, aria-rowcount and aria-rowindex; virtual=true windows shorter tables and virtual=false turns windowing off. Only read-only tables with stable row IDs are windowed: set rowKey explicitly, even for \"id\", and give every displayed row a unique, non-empty string or finite number. A table renders all its rows, even with virtual=true, when rowKey is not set, when an ID is missing, non-finite or duplicated, when it uses the cell slot or the stacked layout, and when it, a cell or an ancestor has a contenteditable attribute, the document is in design mode, or it sits in a shadow root. A table that gains one of these while mounted switches to all rows; after a cell slot or editable content it stays that way. A table that is moved into an editable element or a shadow root switches at the next input, scroll or update. Windowed rows keep one height, the tallest measured so far, and their cells stay on one line; rowHeight is the estimate used on the server and until a row is measured. On coarse pointers Load more keeps the scroll position. Browser find, select all and printing only reach rendered rows. measure() reads the geometry again and scrollToIndex() brings a displayed row to the start (default), center, end or nearest edge. Selectable or clickable non-disabled rows lift to v5 hover fill and v5 heading text under hover pointers (A114); plain read-only rows and disabled rows (row.disabled true, aria-disabled=\"true\", disabled checkboxes, A31) keep their rest look under the pointer. Selection follows the provider and defaults to on for content.",
       "purpose": "Sort, filter and select multiple records before applying an action.",
       "usage": "Keep ids stable across sorting. The header checkbox targets the filtered set. Listen for bulk before changing records.",
       "onPhones": "Use stacked rows to compare fields within one record. The table view supports horizontal scrolling.",
@@ -8500,7 +9017,7 @@
           "Use J3DataTable whenever rows can be sorted, filtered or selected."
         ],
         "dont": [
-          "Don’t render 10,000 DOM rows without enabling virtual mode."
+          "Don’t count on virtual mode for a table with custom cells, editable content, a stacked layout or no explicit row-key: it renders every row. Paginate it instead."
         ]
       },
       "states": [
@@ -8527,8 +9044,10 @@
         "--color-v5-select",
         "--color-v5-structure",
         "--color-v5-text",
+        "--color-v5-zebra",
         "--v5-size-control-height",
         "--v5-size-gap",
+        "--v5-size-gutter",
         "--v5-size-hair",
         "--v5-size-space-20",
         "--v5-size-space-4",
@@ -9680,6 +10199,413 @@
       "markdownUrl": "https://j3w1.github.io/theme/components/j3reconcile.md"
     },
     {
+      "name": "J3AllocationSplit",
+      "props": {
+        "title": {
+          "required": false,
+          "type": "string",
+          "default": "Allocation"
+        },
+        "currency": {
+          "required": false,
+          "type": "string",
+          "default": "USD"
+        },
+        "items": {
+          "required": false,
+          "type": "readonly J3AllocationSplitItem[]"
+        },
+        "loading": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "error": {
+          "required": false,
+          "type": "string"
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {},
+      "events": {
+        "select": {
+          "payload": [
+            "item: J3AllocationSplitItem"
+          ]
+        },
+        "retry": {
+          "payload": []
+        }
+      },
+      "methods": {},
+      "keyboard": "Tab reaches the View as table toggle button (J3Button's 2 px focus ring) and each category row button (1 px solid v5 focus ring 2 px outside its edge). ArrowUp, ArrowDown, ArrowLeft, ArrowRight, Home and End move focus across category rows with wrapping, highlighting the matching proportional bar segment; Enter and Space emit select with the focused item.",
+      "accessibility": "Renders a framed allocation card on v5 canvas with a 1 px v5 control border, total J3Money header, a proportional bar on color.v5.track (A122(3)) with role img naming the breakdown count, and a role list of listitem-wrapped category row buttons showing dot, label, share percentage, and J3Money figure. Segment and dot colours accept only the six approved v1.38 role names (money-in, gold, violet, rose, accent, heading, also the default cycle order; no blue) and fall back to the cycle order for any other string so zero CSS colour injection is possible. Each allocation uses one currency (A150): mismatched items keep their own units, show an em dash for the total with the accessible name Mixed currencies, and trigger one development warning. Bar widths and shares use absolute magnitudes while totals and rows preserve signed amounts. View as table toggles to a semantic J3Table. Browser privacy masks figures and table amount cells. To omit the clear figures from HTTP markup, provide a request-scoped J3_PRIVACY_KEY set to true and use the same value for hydration. Loading renders a four-line J3Skeleton with aria-busy; error delegates to J3ErrorState with Retry; empty or all-zero items render the hairline empty state on color.v5.data-rule (D-073). Selection follows the provider and defaults to on for content.",
+      "purpose": "Break one total amount into proportional segments paired with a right-aligned tabular breakdown list.",
+      "usage": "Hovering or selecting a row highlights its segment. An empty split renders a 1 px hairline track with 0 and a short caption.",
+      "onPhones": "Tap a category row to inspect a segment or read the complete table.",
+      "doAndDont": {
+        "do": [],
+        "dont": []
+      },
+      "states": [
+        "Populated",
+        "Loading",
+        "Empty",
+        "Error"
+      ],
+      "related": [
+        "j3ledger",
+        "j3reconcile",
+        "j3cashflow"
+      ],
+      "change": null,
+      "id": "j3allocationsplit",
+      "group": "Finance > Ledger",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-accent",
+        "--color-v5-bright",
+        "--color-v5-canvas",
+        "--color-v5-control",
+        "--color-v5-data-rule",
+        "--color-v5-focus",
+        "--color-v5-gold",
+        "--color-v5-heading",
+        "--color-v5-hover",
+        "--color-v5-money-in",
+        "--color-v5-money-label",
+        "--color-v5-rose",
+        "--color-v5-select",
+        "--color-v5-subtle",
+        "--color-v5-text",
+        "--color-v5-track",
+        "--color-v5-violet",
+        "--v5-motion-motion-ease",
+        "--v5-motion-motion-fast",
+        "--v5-size-control-height",
+        "--v5-size-gap",
+        "--v5-size-hair",
+        "--v5-size-panel-padding",
+        "--v5-size-space-10",
+        "--v5-size-space-12",
+        "--v5-size-space-2",
+        "--v5-size-space-4",
+        "--v5-size-space-6",
+        "--v5-size-space-8",
+        "--v5-type-font-caption",
+        "--v5-type-font-panel",
+        "--v5-type-font-ui",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3allocationsplit/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3allocationsplit.md"
+    },
+    {
+      "name": "J3CashFlow",
+      "props": {
+        "title": {
+          "required": false,
+          "type": "string",
+          "default": "Cash flow"
+        },
+        "currency": {
+          "required": false,
+          "type": "string",
+          "default": "USD"
+        },
+        "periods": {
+          "required": false,
+          "type": "readonly J3CashFlowPeriod[]"
+        },
+        "loading": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "error": {
+          "required": false,
+          "type": "string"
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {},
+      "events": {
+        "select": {
+          "payload": [
+            "period: J3CashFlowPeriod"
+          ]
+        },
+        "retry": {
+          "payload": []
+        }
+      },
+      "methods": {},
+      "keyboard": "Tab reaches the View as table toggle button (J3Button's 2 px focus ring) and each period column button (1 px solid v5 focus ring 2 px outside its edge). Focusing a period opens the polite status readout below the chart; ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End move focus across periods with wrapping, and Enter or Space emits select with the period.",
+      "accessibility": "Compares incoming (color.v5.money-in) and outgoing (color.v5.money-out) bars on color.v5.hairline tracks inside a framed v5 canvas card with baseline-aligned In, Out, and Net J3Money totals. Each period button sits inside a listitem wrapper in a named role list and uses a coarse-pointer horizontal J3ScrollArea rail when pointer: coarse is active. Each chart uses one currency (A150): mismatched periods keep their original units and the aggregate displays an em dash named Mixed currencies with one development warning. Incoming and outgoing fields give direction, and their magnitudes are used consistently in bars, totals, period labels, and the semantic J3Table. Browser privacy masks amounts, and the shared first-paint guard hides clear period labels before hydration. Provide a request-scoped J3_PRIVACY_KEY set to true to omit clear financial values from HTTP markup and use the same value for hydration. Loading renders a three-line J3Skeleton with aria-busy; error delegates to J3ErrorState with Retry; empty periods render the centred finance empty state on color.v5.data-rule (D-073). Selection follows the provider and defaults to on for content.",
+      "purpose": "Compare incoming and outgoing totals per period using green and red bars on quiet dark tracks.",
+      "usage": "Keep in green and out red with zero blue. Selecting a period inspects its exact inflow and outflow.",
+      "onPhones": "Tap a period for inflow and outflow. The table shows exact totals.",
+      "doAndDont": {
+        "do": [],
+        "dont": []
+      },
+      "states": [
+        "Six periods",
+        "Loading",
+        "Empty",
+        "Error"
+      ],
+      "related": [
+        "j3ledger",
+        "j3reconcile",
+        "j3allocationsplit"
+      ],
+      "change": null,
+      "id": "j3cashflow",
+      "group": "Finance > Ledger",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-canvas",
+        "--color-v5-control",
+        "--color-v5-data-rule",
+        "--color-v5-focus",
+        "--color-v5-hairline",
+        "--color-v5-heading",
+        "--color-v5-hover",
+        "--color-v5-money-in",
+        "--color-v5-money-label",
+        "--color-v5-money-out",
+        "--color-v5-rose",
+        "--color-v5-select",
+        "--color-v5-subtle",
+        "--color-v5-text",
+        "--v5-motion-motion-ease",
+        "--v5-motion-motion-fast",
+        "--v5-motion-motion-regular",
+        "--v5-size-control-height",
+        "--v5-size-gap",
+        "--v5-size-hair",
+        "--v5-size-panel-padding",
+        "--v5-size-space-10",
+        "--v5-size-space-12",
+        "--v5-size-space-20",
+        "--v5-size-space-4",
+        "--v5-size-space-6",
+        "--v5-size-space-8",
+        "--v5-type-font-caption",
+        "--v5-type-font-panel",
+        "--v5-type-font-ui",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3cashflow/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3cashflow.md"
+    },
+    {
+      "name": "J3Budget",
+      "props": {
+        "label": {
+          "required": false,
+          "type": "string",
+          "default": "Monthly logistics budget"
+        },
+        "spent": {
+          "required": false,
+          "type": "number",
+          "default": 0
+        },
+        "limit": {
+          "required": false,
+          "type": "number",
+          "default": 1000
+        },
+        "currency": {
+          "required": false,
+          "type": "string",
+          "default": "USD"
+        },
+        "variant": {
+          "required": false,
+          "type": "\"bar\" | \"ring\" | \"both\"",
+          "default": "both"
+        },
+        "period": {
+          "required": false,
+          "type": "string",
+          "default": "Dec 2026 · day 14 of 31"
+        },
+        "pacePct": {
+          "required": false,
+          "type": "number"
+        },
+        "loading": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {},
+      "events": {},
+      "methods": {},
+      "keyboard": "Adds no focusable element or tab stop of its own.",
+      "accessibility": "Tracks spending against a limit inside a framed v5 canvas card with a J3Status pill (On track in color.v5.money-in, Near limit in color.v5.gold, or Over budget in color.v5.accent), a circular 84 x 84 px SVG ring (track in color.v5.track, aria-hidden) paired with tabular percentage text, and/or a role meter bar on color.v5.track with an optional pacePct marker in color.v5.heading framed by a 1 px color.v5.canvas border. Spent and limit use the same instance currency (A150). Spent, limit, and remaining/over figures render through J3Money. Privacy masks amounts and uses a percentage meter (0–100). The meter value stays within its range while its accessible value text gives actual usage. The shared first-paint guard hides the clear meter before hydration. Provide a request-scoped J3_PRIVACY_KEY set to true to omit clear amounts from HTTP markup and use the same value for hydration. Loading renders a three-line J3Skeleton with aria-busy; non-positive limits render the centred finance empty state on color.v5.data-rule (D-073). Selection follows the provider and defaults to on for content.",
+      "purpose": "Track spending against a limit as a progress bar and ring with On track, Near limit and Over budget states.",
+      "usage": "Pass pacePct to mark expected spend-to-date on the bar. Colours stay within green, gold and theme red.",
+      "onPhones": "The ring and spending bar stack when space is tight.",
+      "doAndDont": {
+        "do": [],
+        "dont": []
+      },
+      "states": [
+        "On track · bar + ring",
+        "Near limit · bar",
+        "Over budget · ring",
+        "Loading"
+      ],
+      "related": [
+        "j3pnlcalendar"
+      ],
+      "change": null,
+      "id": "j3budget",
+      "group": "Finance > Planning",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-accent",
+        "--color-v5-canvas",
+        "--color-v5-control",
+        "--color-v5-data-rule",
+        "--color-v5-gold",
+        "--color-v5-heading",
+        "--color-v5-money-in",
+        "--color-v5-money-label",
+        "--color-v5-subtle",
+        "--color-v5-text",
+        "--color-v5-track",
+        "--v5-motion-motion-ease",
+        "--v5-motion-motion-slow",
+        "--v5-size-gap",
+        "--v5-size-hair",
+        "--v5-size-panel-padding",
+        "--v5-size-space-10",
+        "--v5-size-space-16",
+        "--v5-size-space-2",
+        "--v5-size-space-20",
+        "--v5-size-space-4",
+        "--v5-size-space-6",
+        "--v5-size-space-8",
+        "--v5-type-font-caption",
+        "--v5-type-font-panel",
+        "--v5-type-font-ui",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3budget/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3budget.md"
+    },
+    {
+      "name": "J3PnLCalendar",
+      "props": {
+        "month": {
+          "required": false,
+          "type": "string",
+          "default": "Dec 2026"
+        },
+        "currency": {
+          "required": false,
+          "type": "string",
+          "default": "USD"
+        },
+        "days": {
+          "required": false,
+          "type": "readonly J3PnLDay[]"
+        },
+        "startOffset": {
+          "required": false,
+          "type": "number",
+          "default": 2
+        },
+        "loading": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {},
+      "events": {
+        "select": {
+          "payload": [
+            "day: J3PnLDay"
+          ]
+        }
+      },
+      "methods": {},
+      "keyboard": "Tab reaches the View as table toggle button (J3Button's 2 px focus ring) and the interactive calendar heat-map slider (role slider, 1 px solid v5 focus ring 2 px outside its edge). ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End move across trading days updating the tooltip and aria-valuetext; Enter or Space selects the active day, emits select, and updates the status detail bar below the grid.",
+      "accessibility": "Displays a framed monthly P&L heat map with a baseline-aligned Month net J3Money header, a 7-column Sun–Sat grid respecting startOffset, and a View as table toggle backed by J3Table. Gain days mix color.v5.money-in into color.v5.canvas, loss days mix color.v5.money-out into color.v5.canvas (capped at 32 % per A150 and decision 193 so loss text retains at least 4.5:1 AA contrast at the peak), and zero-activity days stay on color.v5.track; selecting a day reveals a polite status detail row over a color.v5.hairline divider. Each calendar uses one currency (A150): mismatched days keep their own units and the month net displays an em dash named Mixed currencies with one development warning. Missing days leave blank slots, and only observed days can be selected. Browser privacy hides amounts from the calendar and its accessible labels, with the shared first-paint guard covering the clear slider before hydration. Provide a request-scoped J3_PRIVACY_KEY set to true to omit clear financial values from HTTP markup and use the same value for hydration. Loading renders a two-line J3Skeleton with aria-busy; empty days render the centred finance empty state on color.v5.data-rule (D-073). Selection follows the provider and defaults to on for content.",
+      "purpose": "Map daily profit and loss across a month with green gain cells, red loss cells and neutral flat days.",
+      "usage": "Selecting any day shows its exact signed figure below the grid. Zero-activity days remain neutral dark.",
+      "onPhones": "Tap a day to inspect the exact result or switch to the list of values.",
+      "doAndDont": {
+        "do": [],
+        "dont": []
+      },
+      "states": [
+        "Monthly heat map",
+        "Loading",
+        "Empty"
+      ],
+      "related": [
+        "j3budget"
+      ],
+      "change": null,
+      "id": "j3pnlcalendar",
+      "group": "Finance > Planning",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-canvas",
+        "--color-v5-control",
+        "--color-v5-data-rule",
+        "--color-v5-focus",
+        "--color-v5-hairline",
+        "--color-v5-heading",
+        "--color-v5-line",
+        "--color-v5-money-in",
+        "--color-v5-money-label",
+        "--color-v5-money-out",
+        "--color-v5-rose",
+        "--color-v5-subtle",
+        "--color-v5-text",
+        "--color-v5-track",
+        "--v5-size-control-height",
+        "--v5-size-gap",
+        "--v5-size-hair",
+        "--v5-size-panel-padding",
+        "--v5-size-space-10",
+        "--v5-size-space-2",
+        "--v5-size-space-20",
+        "--v5-size-space-4",
+        "--v5-size-space-6",
+        "--v5-size-space-8",
+        "--v5-type-font-caption",
+        "--v5-type-font-panel",
+        "--v5-type-font-ui",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3pnlcalendar/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3pnlcalendar.md"
+    },
+    {
       "name": "J3PlatformMark",
       "props": {
         "platform": {
@@ -10359,6 +11285,97 @@
       ],
       "docsUrl": "https://j3w1.github.io/theme/components/j3filebrowser/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3filebrowser.md"
+    },
+    {
+      "name": "J3TextViewer",
+      "props": {
+        "title": {
+          "required": false,
+          "type": "string",
+          "default": "Text file"
+        },
+        "text": {
+          "required": false,
+          "type": "string"
+        },
+        "lineNumbers": {
+          "required": false,
+          "type": "boolean",
+          "default": true
+        },
+        "wrap": {
+          "required": false,
+          "type": "boolean",
+          "default": true
+        },
+        "loading": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "error": {
+          "required": false,
+          "type": "string"
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {},
+      "events": {
+        "retry": {
+          "payload": []
+        }
+      },
+      "methods": {},
+      "keyboard": "The viewer is a tab stop. While it or a control inside it other than the search input has focus, W switches wrapping, + (or =) and - change the text size by 1 px from 10 to 18 px, and F opens or leaves full screen; keys pressed with Ctrl, Alt or Meta stay with the browser. Tab then moves through the Find in text input, its clear button while it holds a query, the Wrap, Lines, Copy text and Full screen buttons, and the text's scroll viewport when the text overflows, where the arrow keys, Page Up, Page Down, Home and End scroll. In full screen Tab stays inside the viewer, Escape leaves it, and focus returns to where it was. There is no shortcuts sheet yet.",
+      "accessibility": "A J3Card section, named by title while text is shown, with no padding: a header bar on v5 raised with a 1 px v5 data-rule under it, then a 240 px J3ScrollArea on v5 raised named after the title. The bar holds a 14 px file icon, the bold title, the line count, a J3SearchField, and tertiary J3Buttons for Wrap and Full screen (aria-pressed, filled v5 select while on), Lines (No lines while the numbers are hidden) and a J3CopyButton that copies the whole text. The text is mono in v5 text colour, 12 px at first and set in rem, so it follows the reader's text size; line numbers are v5 subtle, hidden from assistive technology and left out of a selection. Wrapped lines keep their spaces and blank lines keep their height; unwrapped text scrolls both ways. A query marks its words with J3Match in every line that holds all of them, across case and accents, tints those lines with 10 % v5 gold and shows how many lines match; text is always rendered as text, never as HTML. A text of more than 500 lines draws only the lines near the viewport: it becomes a list whose items carry aria-setsize and aria-posinset, and the browser's own find and select-all reach only the drawn lines, while the search field and Copy text cover the whole text. loading shows a four-line J3Skeleton, error a J3ErrorState whose Retry button emits retry, and a missing or empty text a J3EmptyState, each centred in a taller frame; loading wins over error and error over the text. Full screen covers the page at z-index 1200 without the frame. The keyboard focus ring is 1 px v5 focus red, 2 px outside the edge and 1 px inside it in full screen. In forced colours a matching line gets a 1 px Highlight outline and a switched-on button a Highlight border. The viewer adds no motion of its own. Selection follows the provider and defaults to on for content.",
+      "purpose": "Read plain-text notices, payment instructions and transcripts with line numbers, wrap toggle, J3Match search and full-screen focus trap.",
+      "usage": "Press W to toggle wrapping, + or − to resize text and F for full screen.",
+      "onPhones": "Wrap long lines for reading or swipe the text area to inspect unwrapped lines.",
+      "doAndDont": {
+        "do": [],
+        "dont": []
+      },
+      "states": [
+        "Wrapped with line numbers",
+        "Loading",
+        "Empty",
+        "Error"
+      ],
+      "related": [
+        "j3documentviewer",
+        "j3imageviewer",
+        "j3lightbox"
+      ],
+      "change": null,
+      "id": "j3textviewer",
+      "group": "Documents and media > Viewers",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-canvas",
+        "--color-v5-data-rule",
+        "--color-v5-focus",
+        "--color-v5-gold",
+        "--color-v5-heading",
+        "--color-v5-raised",
+        "--color-v5-select",
+        "--color-v5-subtle",
+        "--color-v5-text",
+        "--font-weight-bold",
+        "--v5-size-gap",
+        "--v5-size-gutter",
+        "--v5-size-hair",
+        "--v5-size-space-10",
+        "--v5-size-space-12",
+        "--v5-size-space-4",
+        "--v5-size-space-6",
+        "--v5-type-font-caption",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3textviewer/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3textviewer.md"
     },
     {
       "name": "J3Code",
@@ -11257,6 +12274,133 @@
       ],
       "docsUrl": "https://j3w1.github.io/theme/components/j3diagnostics/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3diagnostics.md"
+    },
+    {
+      "name": "J3SettingsPanel",
+      "props": {
+        "title": {
+          "required": false,
+          "type": "string"
+        },
+        "items": {
+          "required": false,
+          "type": "readonly J3SettingsItem[]"
+        },
+        "sections": {
+          "required": false,
+          "type": "readonly J3SettingsSection[]"
+        },
+        "activeSection": {
+          "required": false,
+          "type": "string"
+        },
+        "footerLink": {
+          "required": false,
+          "type": "J3SettingsFooterLink"
+        },
+        "unsaved": {
+          "required": false,
+          "type": "number"
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {
+        "default": {
+          "props": []
+        },
+        "control": {
+          "props": [
+            "scope: { item: J3SettingsRow | J3SettingsItem }"
+          ]
+        }
+      },
+      "events": {
+        "update:activeSection": {
+          "payload": [
+            "id: string"
+          ]
+        },
+        "change": {
+          "payload": [
+            "change: J3SettingsChange"
+          ]
+        },
+        "action": {
+          "payload": [
+            "row: J3SettingsAction"
+          ]
+        },
+        "save": {
+          "payload": []
+        },
+        "reset": {
+          "payload": []
+        }
+      },
+      "methods": {},
+      "keyboard": "Tab moves through the search field, the section buttons, the footer link when its destination is safe, the open section's controls in row order and, while unsaved is above 0, Reset and Save changes. Enter or Space on a section button opens that section and clears the search; Escape in the search field clears it. On a viewport of 640 px or less, opening a section moves focus to Back, and Back returns it to the open section's button. In a list section the filter field, the kind J3Segmented, the sort button and each entry's J3Menu button come first in that order, then the Included J3Disclosure. When unsaved returns to 0 while focus is on Reset or Save changes, focus moves to the panel itself (tabindex -1, no ring).",
+      "accessibility": "With sections, a group named by title (default \"Settings\") holds a navigation landmark named Settings sections, whose open section button carries aria-current page, and a region named after the open section, or Search results while searching. The nav is 196 px wide on v5 canvas in a 1 px v5 line frame; the open section's button is bold v5 heading on v5 hover. Each built-in control takes the row title as its accessible name (a button row adds it after its own text) and is described by the row's help and, while locked, its locked note. A locked row's control is disabled; a dependant row's control is disabled and the row fades to 48 % while a row it depends on has the value false. Search matches titles, help, tags, meta and section labels in every section, marks the matches through J3Match, announces the number of settings found in a status, and shows a J3EmptyState when nothing matches. Values stay with the caller: change asks for a new one and the panel shows what the props say. With sections, a status in the pane header shows Saved for 1.6 seconds: with unsaved unset, once the caller has taken the new value; with unsaved set, after Save changes once unsaved reaches 0. In both forms, while unsaved is above 0, a bar shows the count in a status with Reset and Save changes, and a beforeunload handler makes the browser ask before the page is left; opening another section keeps the bar, a panel hidden by KeepAlive does not ask until it is shown again, and leaving through a router is the caller's to guard. A duration row leaves a disabled choice out unless it is the current value, and is disabled when every choice is. An unsafe footer destination is refused and its label is drawn as text; a link that opens a new tab says so to screen readers. Without sections, it is J3Panel in a 1 px v5 control frame, with the default slot or J3ListRow items. In forced colours the open section's button is Highlight and the lines and the dot are CanvasText. Selection follows the provider and defaults to on for content.",
+      "purpose": "Organise settings into a two-pane searchable panel or a compact list of rows.",
+      "usage": "Pass sections for grouped navigation, cross-section search highlights, dependant rows, locked rows and plugin lists; changes apply immediately.",
+      "onPhones": "Choose a section, adjust its controls and use Back to return to navigation.",
+      "doAndDont": {
+        "do": [
+          "Keep each setting row scannable with one control on the right and concise help underneath."
+        ],
+        "dont": [
+          "Don’t mix instant-apply switches with Save-button fields in the same group without clear feedback."
+        ]
+      },
+      "states": [
+        "Clean",
+        "Dirty (unsaved)"
+      ],
+      "related": [
+        "components"
+      ],
+      "change": null,
+      "id": "j3settingspanel",
+      "group": "Developer tools > Settings",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-active",
+        "--color-v5-canvas",
+        "--color-v5-control",
+        "--color-v5-data-rule",
+        "--color-v5-focus",
+        "--color-v5-gold",
+        "--color-v5-heading",
+        "--color-v5-hover",
+        "--color-v5-line",
+        "--color-v5-muted",
+        "--color-v5-raised",
+        "--color-v5-rose",
+        "--color-v5-status-ok",
+        "--color-v5-subtle",
+        "--color-v5-text",
+        "--color-v5-title-line",
+        "--color-v5-track",
+        "--v5-motion-quick",
+        "--v5-size-hair",
+        "--v5-size-space-10",
+        "--v5-size-space-12",
+        "--v5-size-space-16",
+        "--v5-size-space-2",
+        "--v5-size-space-4",
+        "--v5-size-space-6",
+        "--v5-size-space-8",
+        "--v5-type-font-caption",
+        "--v5-type-font-h3",
+        "--v5-type-font-panel",
+        "--v5-type-font-ui",
+        "--v5-type-leading-heading",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3settingspanel/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3settingspanel.md"
     },
     {
       "name": "J3ExampleFrame",
@@ -12229,11 +13373,16 @@
       "import": "@j3w1/ui",
       "tokens": [
         "--color-v5-canvas",
+        "--color-v5-control",
         "--color-v5-focus",
         "--color-v5-line",
+        "--color-v5-text",
         "--v5-size-gap",
         "--v5-size-hair",
-        "--v5-size-panel-padding"
+        "--v5-size-panel-padding",
+        "--v5-size-space-12",
+        "--v5-type-font-panel",
+        "--v5-type-mono"
       ],
       "docsUrl": "https://j3w1.github.io/theme/components/j3panel/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3panel.md"
@@ -12474,7 +13623,7 @@
       "events": {},
       "methods": {},
       "keyboard": "The prose adds no tab stop of its own. Tab reaches each link, copyable inline code chip (Enter or Space copies; copyable defaults to true, chips inside links stay navigational), readonly J3Checkbox task item, fenced J3Code toolbar action (wrap, expand/fullscreen, copy), and any table or code block whose content is wider than the column in reading order; arrow keys scroll focused viewports.",
-      "accessibility": "Renders reading text in one document style: its default slot, or the markdown prop through the kit's own reader. It styles only its own content: a component placed inside it keeps its own headings, parts and margins. Every Markdown link has a name. Slotted links stay as authored: Prose never removes a name, but it cannot give one to a link written without text, an image alternative or a label, and it logs an error for such a link in development. Prose does not take over inline code owned by a nested component. That reader knows a fixed subset (headings, paragraphs, bold, italic, inline code, links, lists, task lists, fenced code with a language label, quotes, callouts written \"> [!warning] Title\", tables and rules) and has no third-party parser. Raw HTML in Markdown stays text, and every piece of the input becomes a text node, never markup. A link is kept only when its destination passes the kit's link rule: http and https with a host, mailto, #anchors, ?queries and relative paths, in any letter case; anything else (javascript, data, vbscript, file and every other scheme, //host, or a control character inside the destination) renders the label as plain text. Spaces and control characters at a destination's edge are trimmed first. A destination may hold balanced parentheses up to 3 deep; unbalanced ones leave the text as written. External links open in a new tab with rel noopener noreferrer, carry a thin ↗ drawn at 70 % in a 1em box, and add \"(opens in new tab)\" to their accessible name. Quotes and callouts nest at most 8 deep, the reader takes time in proportion to the input, and it never throws: on any failure it shows the text as plain paragraphs. Body text is v5 text at 13 px with a 1.6 line height, at most --measure wide (72 ch, 80 ch above 1440 px viewports); bold keeps the body colour at 700, italic is v5 bright, headings are v5 heading and bold at 22, 18, 15 and 13 px with a 1.3 line height, and H5 and H6 keep v1.38's browser sizes, 0.83 and 0.67 em, with the inherited line height; an H2 has a one-device-pixel v5 title line 8 px under its text, the full column wide, as does a rule. Paragraphs and blocks are 12 px apart, list items 6 px, and list markers are v5 subtle inside the text column. Links (Markdown links, plain slotted links, and slotted a.external[href]) are v5 link red with a one-screen-pixel underline at 60 % that turns full red on hover and focus; target=\"_blank\" links carry the external arrow, and those with a plain text label or an author's label add \"(opens in new tab)\" to their accessible name (links holding images, code or other elements keep their own name without it); on coarse pointers or viewports up to 800 px, paragraph and list links drop their 0.2 em block padding to 0, wrap anywhere, and move the underline ink to 0.125 em calc(100% + 7px); keyboard focus draws the 1 px solid v5 focus ring 2 px outside the link, never after a mouse press. Inline code is a v5 bright chip at 12.6 px on the inline tint with a 1 px inset inline frame, sized to its text in flex and grid layouts; when copyable is true (default), standalone chips expose role button and tabindex 0, copy on click/Enter/Space (drag still selects) with the top-layer Copied / Copy failed popup and polite live status announcement, and draw the 1 px solid v5 focus ring 2 px outside on keyboard focus, while chips inside links stay navigational. Slotted pre/code blocks take the framed v1.38 wrapping block look. A quote has a 4 px v5 primary bar. Tables scroll sideways in a J3ScrollArea named \"Markdown table\", in 11.5 px ui text with v5 subtle 11 px headers, one 1 px v5 structure header line, one-device-pixel v5 header separators, 1 px v5 hairlines between rows of short tables and v5 zebra rows from 6 rows, the first column kept in view. On touch the table viewport contains inline overscroll and that column wraps between min(12ch, 38vw) and min(28ch, 40vw) when there are other columns. Callouts note, tip, success, warning and error tint and frame the canvas with their ink at 8 % and 30 % and set the title in it. Fenced code renders through J3Code with its language label, wrap, fullscreen and copy toolbar, horizontal scroll area and optional Shiki syntax colours when @j3w1/ui/code is loaded. A task item renders a readonly J3Checkbox (checked for [x], unchecked for [ ]) at full strength so it stays focusable and readable for assistive technology without being changeable. compact sets the root's own text to 12 / 18 px with 6 px padding for notes in cards, while paragraphs, list items and quotes keep the reading size, as in v1.38. Compact keeps v1.38’s 0.923077rem size and 1.384615rem line height, each multiplied by 0.8125 (D-061). as picks the outer element from article (default), section, div, aside and main. Selection follows the provider and defaults to on for content.",
+      "accessibility": "Renders reading text in one document style: its default slot, or the markdown prop through the kit's own reader. It styles only its own content: a component placed inside it keeps its own headings, parts and margins. Every Markdown link has a name. Slotted links stay as authored: Prose never removes a name, but it cannot give one to a link written without text, an image alternative or a label, and it logs an error for such a link in development. Prose does not take over inline code owned by a nested component, yields when the author gives a chip its own role or tab index and keeps those attributes, and leaves nothing behind on content that moves out of it. That reader knows a fixed subset (headings, paragraphs, bold, italic, inline code, links, lists, task lists, fenced code with a language label, quotes, callouts written \"> [!warning] Title\", tables and rules) and has no third-party parser. Raw HTML in Markdown stays text, and every piece of the input becomes a text node, never markup. A link is kept only when its destination passes the kit's link rule: http and https with a host, mailto, #anchors, ?queries and relative paths, in any letter case; anything else (javascript, data, vbscript, file and every other scheme, //host, or a control character inside the destination) renders the label as plain text. Spaces and control characters at a destination's edge are trimmed first. A destination may hold balanced parentheses up to 3 deep; unbalanced ones leave the text as written. External links open in a new tab with rel noopener noreferrer, carry a thin ↗ drawn at 70 % in a 1em box, and add \"(opens in new tab)\" to their accessible name. Quotes and callouts nest at most 8 deep, the reader takes time in proportion to the input, and it never throws: on any failure it shows the text as plain paragraphs. Body text is v5 text at 13 px with a 1.6 line height, at most --measure wide (72 ch, 80 ch above 1440 px viewports); bold keeps the body colour at 700, italic is v5 bright, headings are v5 heading and bold at 22, 18, 15 and 13 px with a 1.3 line height, and H5 and H6 keep v1.38's browser sizes, 0.83 and 0.67 em, with the inherited line height; an H2 has a one-device-pixel v5 title line 8 px under its text, the full column wide, as does a rule. Paragraphs and blocks are 12 px apart, list items 6 px, and list markers are v5 subtle inside the text column. Links (Markdown links, plain slotted links, and slotted a.external[href]) are v5 link red with a one-screen-pixel underline at 60 % that turns full red on hover and focus; target=\"_blank\" links carry the external arrow. In a slot, the spoken \"(opens in new tab)\" is added to a link that holds plain text only, or that has an aria-label. A new-tab link that holds elements, such as code, bold or an image, is otherwise read exactly as you wrote it. To get the cue there, give the link an aria-label. A link named with aria-labelledby is read exactly as you wrote it. To include the cue, add the words to the element it points to; on coarse pointers or viewports up to 800 px, paragraph and list links drop their 0.2 em block padding to 0, wrap anywhere, and move the underline ink to 0.125 em calc(100% + 7px); keyboard focus draws the 1 px solid v5 focus ring 2 px outside the link, never after a mouse press. Inline code is a v5 bright chip at 12.6 px on the inline tint with a 1 px inset inline frame, sized to its text in flex and grid layouts; when copyable is true (default), standalone chips expose role button and tabindex 0, copy on click/Enter/Space (drag still selects) with the top-layer Copied / Copy failed popup and polite live status announcement, and draw the 1 px solid v5 focus ring 2 px outside on keyboard focus, while chips inside links stay navigational. Slotted pre/code blocks take the framed v1.38 wrapping block look. A quote has a 4 px v5 primary bar. Tables scroll sideways in a J3ScrollArea named \"Markdown table\", in 11.5 px ui text with v5 subtle 11 px headers, one 1 px v5 structure header line, one-device-pixel v5 header separators, 1 px v5 hairlines between rows of short tables and v5 zebra rows from 6 rows, the first column kept in view. On touch the table viewport contains inline overscroll and that column wraps between min(12ch, 38vw) and min(28ch, 40vw) when there are other columns. Callouts note, tip, success, warning and error tint and frame the canvas with their ink at 8 % and 30 % and set the title in it. Fenced code renders through J3Code with its language label, wrap, fullscreen and copy toolbar, horizontal scroll area and optional Shiki syntax colours when @j3w1/ui/code is loaded. A task item renders a readonly J3Checkbox (checked for [x], unchecked for [ ]) at full strength so it stays focusable and readable for assistive technology without being changeable. compact sets the root's own text to 12 / 18 px with 6 px padding for notes in cards, while paragraphs, list items and quotes keep the reading size, as in v1.38. Compact keeps v1.38’s 0.923077rem size and 1.384615rem line height, each multiplied by 0.8125 (D-061). as picks the outer element from article (default), section, div, aside and main. Selection follows the provider and defaults to on for content.",
       "purpose": "Render reading text in the j3w1 document style: guides, notes, changelogs and Markdown.",
       "usage": "Pass content in the default slot or supply Markdown. Raw HTML appears as text. Code blocks keep their own copy button.",
       "onPhones": "Keep headings, list markers and body text inside the same reading column.",

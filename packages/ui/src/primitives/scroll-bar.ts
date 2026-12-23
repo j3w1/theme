@@ -1,7 +1,10 @@
 import { computed, onBeforeUnmount, onMounted, reactive, ref, type Ref } from "vue";
 import { SCROLL, scrollTrack, type ScrollTrack } from "../metadata/scroll-area";
 
-/** Embedded controls with their own keyboard navigation supply the scroll area's Tab stop. */
+/**
+ * Embedded controls with their own keyboard navigation supply the scroll area's Tab stop (true). "resize" keeps the
+ * area's own Tab stop and only measures its content a frame later, for content whose height follows the bar's room.
+ */
 export const embeddedScroll = Symbol("j3-embedded-scroll");
 
 export interface ScrollBarOptions {

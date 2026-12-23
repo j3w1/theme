@@ -3,6 +3,8 @@
    D-066 role, and lazy syntax colours mapped onto v5 syntax roles. */
 @layer j3.components {
   .j3-diff-view {
+    /* Its own copy of the page's 18 px line height, so a Chinese page's 1.6 stays out (A228). */
+    line-height: calc(1.384615rem * 0.8125);
     --j3-code-background: transparent;
     --j3-code-foreground: var(--color-v5-syntax-plain);
     --j3-code-token-constant: var(--color-v5-syntax-number);

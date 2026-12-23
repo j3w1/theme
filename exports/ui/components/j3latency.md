@@ -70,4 +70,4 @@ Import from `@j3w1/ui`.
 ## Related
 
 - [J3Gauge](https://j3w1.github.io/theme/components/j3gauge/)
-- J3UptimeBar
+- [J3UptimeBar](https://j3w1.github.io/theme/components/j3uptimebar/)

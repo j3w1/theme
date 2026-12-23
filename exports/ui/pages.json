@@ -7,7 +7,7 @@
   "version": "5.0.0-alpha.0",
   "counts": {
     "components": 153,
-    "shippedComponents": 126,
+    "shippedComponents": 137,
     "pages": 41,
     "total": 194
   },
@@ -89,9 +89,9 @@
         "j3cashflow"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3allocationsplit/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3allocationsplit.md"
     },
     {
       "id": "j3amountfield",
@@ -407,9 +407,9 @@
         "j3pnlcalendar"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3budget/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3budget.md"
     },
     {
       "id": "j3button",
@@ -550,9 +550,9 @@
         "j3allocationsplit"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3cashflow/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3cashflow.md"
     },
     {
       "id": "j3chart",
@@ -946,7 +946,7 @@
           "Use J3DataTable whenever rows can be sorted, filtered or selected."
         ],
         "dont": [
-          "Don’t render 10,000 DOM rows without enabling virtual mode."
+          "Don’t count on virtual mode for a table with custom cells, editable content, a stacked layout or no explicit row-key: it renders every row. Paginate it instead."
         ]
       },
       "states": [
@@ -1620,9 +1620,9 @@
         "j3nodechip"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3funnel/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3funnel.md"
     },
     {
       "id": "j3fxconverter",
@@ -1699,9 +1699,9 @@
         "j3milestonetrack"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3gantt/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3gantt.md"
     },
     {
       "id": "j3gauge",
@@ -1795,9 +1795,9 @@
         "j3stackbar"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3heatmap/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3heatmap.md"
     },
     {
       "id": "j3hovercard",
@@ -2347,9 +2347,9 @@
         "j3gantt"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3milestonetrack/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3milestonetrack.md"
     },
     {
       "id": "j3money",
@@ -2657,9 +2657,9 @@
         "j3budget"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3pnlcalendar/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3pnlcalendar.md"
     },
     {
       "id": "j3popover",
@@ -3175,9 +3175,9 @@
         "components"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3settingspanel/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3settingspanel.md"
     },
     {
       "id": "j3sheetviewer",
@@ -3785,7 +3785,7 @@
       "name": "J3TextViewer",
       "group": "Documents and media > Viewers",
       "purpose": "Read plain-text notices, payment instructions and transcripts with line numbers, wrap toggle, J3Match search and full-screen focus trap.",
-      "usage": "Press W to toggle wrapping, + or − to resize text, F for full screen and ? for keyboard shortcuts.",
+      "usage": "Press W to toggle wrapping, + or − to resize text and F for full screen.",
       "onPhones": "Wrap long lines for reading or swipe the text area to inspect unwrapped lines.",
       "doAndDont": {
         "do": [],
@@ -3803,9 +3803,9 @@
         "j3lightbox"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3textviewer/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3textviewer.md"
     },
     {
       "id": "j3thumbnail",
@@ -4084,9 +4084,9 @@
         "j3latency"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3uptimebar/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3uptimebar.md"
     },
     {
       "id": "j3versionswitch",
