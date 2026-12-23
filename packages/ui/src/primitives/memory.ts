@@ -245,13 +245,7 @@ export function useScrollMemory(
   onApply?: () => void,
 ) {
   let element: HTMLElement | null = null;
-  // The pane is too short, or has no box, for the place stored under its key (#582). Only then this memory waits for it
-  // to grow, and leaving keeps the stored place, unless the reader scrolls first.
-  let short = false;
-  const shown = () => {
-    if (!element?.isConnected) return undefined;
-    return short ? entry.state.value : { top: element.scrollTop, left: element.scrollLeft };
-  };
+  const shown = () => (element?.isConnected ? { top: element.scrollTop, left: element.scrollLeft } : undefined);
   const entry = useEntry<Position>(typeof id === "string" ? `j3:scroll:${id}` : () => (id() ? `j3:scroll:${id()}` : ""), (data) => ({
     top: record(data) && finite(data.top) ? data.top : 0,
     left: record(data) && finite(data.left) ? data.left : 0,
@@ -264,80 +258,31 @@ export function useScrollMemory(
     const el = next;
     let applied: Position;
     let frame = 0;
-    let boxed = true;
-    let anchor = "";
     const cancel = () => {
       cancelAnimationFrame(frame);
       frame = 0;
     };
-    const grown = () => {
-      if (!short || !el.isConnected) return;
-      if (!entry.hasStored.value) wait(false);
-      // A scroll in the same task as the growth has not reported itself yet.
-      save();
-      if (short) place();
-    };
-    const sizes = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(grown);
-    const observe = () => {
-      sizes?.disconnect();
-      for (const box of [el, ...el.children]) sizes?.observe(box);
-    };
-    const rows = new MutationObserver(() => {
-      observe();
-      grown();
-    });
-    const wait = (next: boolean) => {
-      if (short === next) return;
-      short = next;
-      if (next) {
-        // Rows that load above what is visible must not move the pane.
-        anchor = el.style.overflowAnchor;
-        el.style.overflowAnchor = "none";
-        observe();
-        rows.observe(el, { childList: true, subtree: true });
-      } else {
-        el.style.overflowAnchor = anchor;
-        sizes?.disconnect();
-        rows.disconnect();
-      }
-    };
-    /** Shows the stored place as far as the pane reaches. */
-    const place = () => {
-      const { top, left } = entry.state.value;
-      const before = { top: el.scrollTop, left: el.scrollLeft };
-      el.scrollTop = top;
-      el.scrollLeft = left;
-      // A smaller pane can clamp either axis. Remember what the browser
-      // applied so its queued scroll event cannot overwrite the shared value.
-      applied = { top: el.scrollTop, left: el.scrollLeft };
-      boxed = !el.isConnected || el.getClientRects().length > 0;
-      if (applied.top !== before.top || applied.left !== before.left) onApply?.();
-      const reached = Math.abs(applied.top - top) < 2 && Math.abs(applied.left - left) < 2;
-      wait(!reached && entry.hasStored.value);
-      return reached;
-    };
-    const stop = watch(entry.state, () => {
+    const stop = watch(entry.state, ({ top, left }) => {
       cancel();
       const started = performance.now();
       const apply = () => {
         frame = 0;
-        if (!place() && el.isConnected && performance.now() - started < RETRY) frame = requestAnimationFrame(() => el.isConnected && apply());
+        const before = { top: el.scrollTop, left: el.scrollLeft };
+        el.scrollTop = top;
+        el.scrollLeft = left;
+        // A smaller pane can clamp either axis. Remember what the browser
+        // applied so its queued scroll event cannot overwrite the shared value.
+        applied = { top: el.scrollTop, left: el.scrollLeft };
+        if (applied.top !== before.top || applied.left !== before.left) onApply?.();
+        const reached = Math.abs(applied.top - top) < 2 && Math.abs(applied.left - left) < 2;
+        if (!reached && el.isConnected && performance.now() - started < RETRY) frame = requestAnimationFrame(() => el.isConnected && apply());
       };
       apply();
     }, { immediate: true, flush: "post" });
     const save = () => {
       const { scrollTop: top, scrollLeft: left } = el;
       if (top === applied.top && left === applied.left) return;
-      // The browser moved the pane: it had no box, or its content shrank further.
-      const cut = el.scrollHeight > 0 && top <= applied.top && left <= applied.left
-        && (top === applied.top || top >= el.scrollHeight - el.clientHeight - 1)
-        && (left === applied.left || left >= el.scrollWidth - el.clientWidth - 1);
-      if (short && (!boxed || cut)) {
-        place();
-        return;
-      }
       cancel();
-      wait(false);
       entry.save({
         top: top === applied.top ? entry.state.value.top : top,
         left: left === applied.left ? entry.state.value.left : left,
@@ -351,10 +296,6 @@ export function useScrollMemory(
       stop();
       cancel();
       el.removeEventListener("scroll", save);
-      // Leaving after this still keeps the stored place: only the observers and the inline style go.
-      const kept = short;
-      wait(false);
-      short = kept;
       for (const type of inputs) el.removeEventListener(type, cancel);
     });
   }, { immediate: true }));
