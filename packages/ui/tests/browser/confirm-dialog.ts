@@ -9,6 +9,15 @@ export const STATES: State[] = [
   { id: "busy", danger: true, loading: true, title: "Delete draft?", message: "Removes the draft permanently.", confirm: "Delete" },
 ];
 
+/** Live only: a message longer than the screen, and labels too wide to share a line at twice the text size. */
+const LONG: State = {
+  id: "long",
+  danger: true,
+  title: "Delete every unpublished draft?",
+  message: Array.from({ length: 60 }, (_, index) => `Draft ${index + 1} is removed permanently.`).join(" "),
+  confirm: "Delete all my drafts",
+};
+
 const SpecimenBox = defineComponent({
   setup(_, { slots }) {
     provide("j3-specimen", true);
@@ -56,6 +65,6 @@ document.getElementById("app")?.setAttribute("hidden", "");
 createApp(() =>
   h(J3Provider, null, () => [
     h(SpecimenBox, null, () => STATES.map((state) => h(J3ConfirmDialog, { ...state, id: `specimen-${state.id}`, open: true }))),
-    h("div", { style: "margin-top: 24px" }, STATES.map((state) => h("div", h(Live, { state })))),
+    h("div", { style: "margin-top: 24px" }, [...STATES, LONG].map((state) => h("div", h(Live, { state })))),
   ]),
 ).use(UI).mount(target);

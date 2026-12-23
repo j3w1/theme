@@ -186,6 +186,67 @@ test("J3ConfirmDialog stays compact on a phone, with both actions inside the fra
   }
 });
 
+test("J3ConfirmDialog keeps a long message, stacked buttons and Close usable at 412 px and twice the text size", verification({
+  component: "j3confirmdialog",
+  category: "reflow",
+  states: ["danger", "long-message"],
+  variants: ["live-modal", "narrow-412", "phone-412-touch", "text-scale-2"],
+  note: "Chromium live modal at 412 px with a 32 px root, with a mouse and with touch: title, Close and both stacked buttons stay unclipped inside the frame, the stacked footer keeps its space above and below (A262), the long body scrolls to its end, and Close closes the dialog.",
+}), async ({ browser }) => {
+  for (const touch of [false, true]) {
+    const context = await browser.newContext({ hasTouch: touch, isMobile: touch, viewport: { width: 412, height: 740 } });
+    try {
+      const page = await context.newPage();
+      const root = await fixture(page);
+      await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+      const dialog = await open(page, root, "long");
+      await dialog.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((animation) => animation.finished)));
+      const read = () => dialog.evaluate((el) => {
+        const box = (node) => { const { left, top, right, bottom } = node.getBoundingClientRect(); return { left, top, right, bottom }; };
+        const [cancel, confirm] = el.querySelectorAll("footer > button");
+        const viewport = el.querySelector(".j3-dialog-body > .j3-scroll-area-viewport");
+        const texts = [el.querySelector("h3"), ...el.querySelectorAll("footer .j3-button-label")];
+        return {
+          frame: box(el), footer: box(el.querySelector("footer")), cancel: box(cancel), confirm: box(confirm), viewport: box(viewport),
+          parts: [el.querySelector("h3"), el.querySelector("button.j3-dialog-close"), cancel, confirm].map(box),
+          clipped: texts.filter((node) => node.scrollWidth > node.clientWidth + 1).map((node) => node.textContent),
+          overflow: viewport.scrollHeight - viewport.clientHeight,
+          left: viewport.scrollHeight - viewport.clientHeight - viewport.scrollTop,
+        };
+      });
+      const start = await read();
+      const label = touch ? "touch" : "mouse";
+      expect(start.frame.left, label).toBeGreaterThanOrEqual(0);
+      expect(start.frame.right, label).toBeLessThanOrEqual(412);
+      expect(start.frame.top, label).toBeGreaterThanOrEqual(0);
+      expect(start.frame.bottom, label).toBeLessThanOrEqual(740);
+      for (const part of start.parts) {
+        expect(part.left, label).toBeGreaterThanOrEqual(start.frame.left);
+        expect(part.right, label).toBeLessThanOrEqual(start.frame.right);
+        expect(part.top, label).toBeGreaterThanOrEqual(start.frame.top);
+        expect(part.bottom, label).toBeLessThanOrEqual(start.frame.bottom);
+      }
+      expect(start.clipped, label).toEqual([]);
+      expect(start.confirm.top - start.cancel.bottom, `${label}: the buttons stack`).toBeCloseTo(8, 1);
+      // The phone layout keeps its own 4 px footer padding.
+      const space = touch ? 4 : 8;
+      expect(start.cancel.top - start.footer.top, label).toBeCloseTo(space, 1);
+      expect(start.footer.bottom - start.confirm.bottom, label).toBeCloseTo(space, 1);
+
+      expect(start.overflow, `${label}: the long body scrolls`).toBeGreaterThan(100);
+      await dialog.locator(".j3-dialog-body > .j3-scroll-area-viewport").evaluate((el) => { el.scrollTop = el.scrollHeight; });
+      const end = await read();
+      expect(end.left, label).toBeLessThanOrEqual(1);
+      expect(end.viewport.bottom, label).toBeLessThanOrEqual(end.footer.top + 0.5);
+      expect(end.footer, label).toEqual(start.footer);
+      await partsOf(dialog).close.click();
+      await expect(dialog).toBeHidden();
+    } finally {
+      await context.close();
+    }
+  }
+});
+
 test("J3ConfirmDialog stays readable in forced colours, busy arc included", verification({
   component: "j3confirmdialog",
   category: "appearance",
