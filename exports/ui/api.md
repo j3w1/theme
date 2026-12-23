@@ -2184,6 +2184,80 @@ Import from `@j3w1/ui`.
 | `resolve` | — |
 | `retry` | — |
 
+## J3BalanceHero
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | No | `"Total balance"` |
+| `amount` | `number` | No | `0` |
+| `currency` | `string` | No | `"USD"` |
+| `approxAmount` | `number` | No | — |
+| `approxCurrency` | `string` | No | — |
+| `change` | `J3MoneyChange` | No | — |
+| `sparkline` | `readonly number[]` | No | — |
+| `asOf` | `string` | No | — |
+| `stale` | `boolean` | No | `false` |
+| `loading` | `boolean` | No | `false` |
+| `empty` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `actions` | — |
+
+| Event | Payload |
+| --- | --- |
+| `retry` | — |
+| `privacy` | `masked: boolean` |
+
+## J3AmountField
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `modelValue` | `number` | No | `0` |
+| `currency` | `string` | No | `"USD"` |
+| `currencies` | `readonly string[]` | No | — |
+| `label` | `string` | No | `"Amount"` |
+| `hint` | `string` | No | — |
+| `error` | `string` | No | — |
+| `max` | `number` | No | — |
+| `quickAmounts` | `readonly number[]` | No | — |
+| `disabled` | `boolean` | No | `false` |
+| `readonly` | `boolean` | No | `false` |
+| `required` | `boolean` | No | `false` |
+| `loading` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `value: number` |
+| `update:currency` | `currency: string` |
+
+| Method | Parameters | Returns |
+| --- | --- | --- |
+| `focus` | — | `void` |
+
+## J3QuickActions
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `items` | `readonly J3QuickActionItem[]` | No | — |
+| `stickyMobile` | `boolean` | No | `false` |
+| `disabled` | `boolean` | No | `false` |
+| `label` | `string` | No | `"Quick actions"` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `select` | `item: J3QuickActionItem` |
+
 ## J3AllocationSplit
 
 Import from `@j3w1/ui`.
@@ -2932,6 +3006,34 @@ Import from `@j3w1/ui`.
 | --- | --- |
 | `update:modelValue` | `value: string \| number` |
 | `select` | `item: J3ToolbarItem` |
+
+## J3HoverCard
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | No | — |
+| `delay` | `number` | No | `300` |
+| `width` | `number` | No | `300` |
+| `maxWidth` | `number` | No | `420` |
+| `disabled` | `boolean` | No | `false` |
+| `open` | `boolean` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+| `card` | `scope: { close: () => void }` |
+
+| Event | Payload |
+| --- | --- |
+| `update:open` | `open: boolean` |
+
+| Method | Parameters | Returns |
+| --- | --- | --- |
+| `show` | — | `void` |
+| `hide` | — | `void` |
 
 ## J3ShortcutsDialog
 

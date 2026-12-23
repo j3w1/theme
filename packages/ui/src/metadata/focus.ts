@@ -279,6 +279,11 @@ export const focusRings = {
   J3Toolbar: [
     { part: "The toolbar's one tab stop: the focused or active enabled tool button", selector: 'button.j3-toolbar-item[tabindex="0"]', ring: { offset: -1 } },
   ],
+  // The wrapper adds no tab stop. Close is drawn only on the coarse-pointer bottom sheet.
+  J3HoverCard: [
+    { part: "The close button (on the phone sheet, when open)", selector: "button.j3-hovercard-close", ring: "J3Button" },
+    { part: "The card's scroll area viewport, when open and its content scrolls (tabindex 0)", selector: ".j3-hovercard-scroll > .j3-scroll-area-viewport", ring: "J3ScrollArea" },
+  ],
   // Closed, J3ShortcutsDialog adds no tab stop. Open, it has J3Dialog's two and no other: the rows and keys are text.
   J3ShortcutsDialog: [
     { part: "The close button (when open)", selector: "button.j3-dialog-close", ring: "J3Button" },
@@ -458,6 +463,18 @@ export const focusRings = {
   J3Reconcile: [
     { part: "Secondary or tertiary action button (Resolve, Unlink)", selector: ".j3-reconcile-actions > button.j3-button:not(.j3-button--primary)", ring: "J3Button" },
     { part: "Primary action button (Confirm match, Find match)", selector: ".j3-reconcile-actions > button.j3-button--primary", ring: { offset: 1 } },
+  ],
+  J3BalanceHero: [
+    { part: "The session privacy toggle button (in the live state)", selector: "button.j3-balance-hero-eye", ring: "J3Button" },
+  ],
+  J3AmountField: [
+    { part: "The Max shortcut button (when max is set)", selector: "button.j3-amount-field-max", ring: "J3Button" },
+    { part: "The amount input", selector: "input.j3-amount-field-input", ring: { frame: ".j3-amount-field-box" } },
+    { part: "The currency selector trigger (when multiple currencies are configured)", selector: ".j3-amount-field-cur .j3-select-trigger", ring: { offset: 2 } },
+    { part: "Each quick-amount preset button (when quickAmounts is set)", selector: "button.j3-amount-field-chip", ring: "J3Button" },
+  ],
+  J3QuickActions: [
+    { part: "Each enabled circular action button", selector: "button.j3-quick-actions-btn:not(:disabled)", ring: "J3Button" },
   ],
   // Interactive chart parts precede j3-plot-toggle because focus.spec.mjs clicks entries sequentially on one specimen
   // and clicking j3-plot-toggle switches to table view; Tab order is verified independently by DOM order.
