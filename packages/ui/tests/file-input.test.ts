@@ -242,21 +242,35 @@ function fileInputStyleProblems(own: string, rest: string): string[] {
   // Blank the layer block, so what is left keeps its line numbers.
   outside(source.slice(0, open) + source.slice(open, close).replace(/[^\n]/g, " ") + source.slice(close), "j3fileinput.css");
   let tracks = 0;
-  for (const [, prelude, body] of source.slice(open + 1, close).matchAll(/([^{};]+)\{([^{}]*)\}/g)) {
-    const selector = prelude.trim();
-    for (const declaration of body.split(";")) {
-      const colon = declaration.indexOf(":");
-      const name = declaration.slice(0, colon).trim().toLowerCase(), value = declaration.slice(colon + 1).trim();
-      if (colon < 0) continue;
-      if (SPACING.test(name)) {
-        const literals = (value.match(LENGTH) ?? []).filter(length => parseFloat(length) !== 0);
-        if (literals.length) problems.push(`${selector} { ${name}: ${value} }: literal ${literals.join(", ")}`);
-      }
-      if (/\.j3-file-input-bar$/.test(selector) && /^(?:(?:min|max)-)?(?:height|block-size)$/.test(name)) {
-        tracks++;
-        if (name !== "height" || value !== "var(--v5-size-progress-height)") problems.push(`${selector} { ${name}: ${value} }: not the progress token`);
-      }
+  // Read every declaration with its full selector, also beside or inside a nested rule.
+  const selectors: string[] = [];
+  let text = "";
+  const declaration = () => {
+    const colon = text.indexOf(":");
+    const name = text.slice(0, colon).trim().toLowerCase(), value = text.slice(colon + 1).trim();
+    const selector = selectors.at(-1) ?? "";
+    text = "";
+    if (colon < 0) return;
+    if (SPACING.test(name) || name.startsWith("--")) {
+      const literals = (value.match(LENGTH) ?? []).filter(length => parseFloat(length) !== 0);
+      if (literals.length) problems.push(`${selector} { ${name}: ${value} }: literal ${literals.join(", ")}`);
     }
+    // The bar itself is styled: its class is in the last compound of any selector in the list.
+    const bar = selector.split(/,(?![^(]*\))/).some(part => /\.j3-file-input-bar(?![\w-])[^\s>+~]*$/.test(part.trim()));
+    if (bar && /^(?:(?:min|max)-)?(?:height|block-size)$/.test(name)) {
+      tracks++;
+      if (name !== "height" || value !== "var(--v5-size-progress-height)") problems.push(`${selector} { ${name}: ${value} }: not the progress token`);
+    }
+  };
+  for (const char of source.slice(open + 1, close)) {
+    if (char === "{") {
+      const prelude = text.trim(), parent = selectors.at(-1) ?? "";
+      selectors.push(prelude.startsWith("@") || !parent ? (prelude.startsWith("@") ? parent : prelude)
+        : prelude.includes("&") ? prelude.replaceAll("&", parent) : `${parent} ${prelude}`);
+      text = "";
+    } else if (char === ";") declaration();
+    else if (char === "}") { declaration(); selectors.pop(); }
+    else text += char;
   }
   if (!tracks) problems.push("no progress track height");
   return problems;
@@ -281,6 +295,10 @@ it("the J3FileInput style guard rejects each known bypass (#362)", () => {
     ["the component marker in another stylesheet", own, marker, /^the other styles.*outside its layer block/],
     ["a rem indent", own.replace(indent, "2.75rem"), "", /literal 2\.75rem/],
     ["a var() fallback", own.replace(indent, "var(--row-indent, 44px)"), "", /literal 44px/],
+    ["a literal beside a nested rule", own.replace(indent, "8px 0; i { color: inherit; }"), "", /literal 8px/],
+    ["a literal in a custom property", own.replace(track, `--indent: 44px; ${track}`), "", /--indent: 44px.*literal 44px/],
+    ["a track height on a state", own.replace(track, `${track} &:hover { height: 3px; }`), "", /bar:hover \{ height: 3px.*not the progress token/],
+    ["a track height in a selector list", own.replace(/\n\}\s*$/, "\n  .j3-file-input .j3-file-input-bar, .j3-file-input .j3-file-input-line { height: 3px; }\n}\n"), "", /height: 3px.*not the progress token/],
     ["a second track height", own.replace(track, `${track}\n    height: 3px;`), "", /height: 3px.*not the progress token/],
   ];
   for (const [name, css, rest, reason] of bypasses) {

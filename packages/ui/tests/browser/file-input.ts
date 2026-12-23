@@ -43,7 +43,10 @@ export function mountForm(external = false) {
     },
   });
   createApp(() => h(J3Provider, null, () => [
-    h("form", { id: "owner", onSubmit(event: SubmitEvent) {
+    h("form", { id: "owner", onReset() {
+      // An app that answers a reset with its default files.
+      if (host.hasAttribute("data-restore")) selection.value = [new File([], "default.txt")];
+    }, onSubmit(event: SubmitEvent) {
       event.preventDefault();
       const form = event.target as HTMLFormElement;
       form.dataset.submitted = names(form);

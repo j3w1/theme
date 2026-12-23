@@ -356,6 +356,40 @@ for (const external of [false, true]) {
     expect(await names()).toEqual(["parent.txt"]);
     await expect(root.getByRole("listitem")).toHaveCount(1);
 
+    // Later work in the same task: an accepted drop after a rejected one, then a cancelled reset after the drop.
+    await area.evaluate((el, [bad, good]) => {
+      const form = document.getElementById("owner");
+      const drop = data => el.dispatchEvent(new DragEvent("drop", { dataTransfer: data, bubbles: true, cancelable: true }));
+      form.reset();
+      drop(bad);
+      drop(good);
+      form.addEventListener("reset", event => event.preventDefault(), { once: true });
+      form.reset();
+    }, await page.evaluateHandle(([bad, good]) => [bad, good].map(name => {
+      const data = new DataTransfer();
+      data.items.add(new File(["sample"], name));
+      return data;
+    }), ["bad.md", "good.txt"]));
+    await settle(page);
+    expect(await names()).toEqual(["good.txt"]);
+    await expect(root.getByRole("listitem")).toHaveCount(1);
+
+    // A scripted event resets nothing.
+    await form.evaluate(el => el.dispatchEvent(new Event("reset", { bubbles: true })));
+    await settle(page);
+    expect(await names()).toEqual(["good.txt"]);
+
+    // The page answers the reset with its own files, on a real click and from a script.
+    await root.evaluate(el => el.setAttribute("data-restore", ""));
+    for (const reset of [() => root.getByRole("button", { name: "Reset" }).click(), () => form.evaluate(el => el.reset())]) {
+      await reset();
+      await settle(page);
+      await expect(root.getByRole("listitem")).toHaveCount(1);
+      expect(await names()).toEqual(["default.txt"]);
+      expect(await submittedFiles(form)).toEqual(["default.txt"]);
+    }
+    await root.evaluate(el => el.removeAttribute("data-restore"));
+
     // A parent that declines the drop after the reset does not get the cleared file back.
     await root.evaluate(el => el.setAttribute("data-ignore", ""));
     expect(await resetThenDrop("declined.txt")).toBe("declined.txt");
