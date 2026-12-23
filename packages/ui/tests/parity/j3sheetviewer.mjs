@@ -84,6 +84,8 @@ export default {
         bar: ".dv-bar, .j3-sheet-viewer-bar",
         "copy-selection-icon": ":is(.dv-bar button[aria-label='Copy selection'], .j3-sheet-viewer-bar button[aria-label='Copy selection']) svg",
         "copy-sheet-icon": ":is(.dv-bar button[aria-label='Copy sheet'], .j3-sheet-viewer-bar button[aria-label='Copy sheet']) svg",
+        help: ":is(.dv-bar, .j3-sheet-viewer-bar) button[aria-label='Keyboard shortcuts']",
+        screen: ".dv-bar > .dv-group:nth-child(2) > :last-child, .j3-sheet-viewer-full",
         table: "table",
         corner: "thead th:first-child",
         heading: "thead th:nth-child(3)",

@@ -46,7 +46,8 @@
   }
   .j3-sheet-viewer-name {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
+    /* v1.38's bars keep a third column for a count. It is empty here, but its gap decides where a long name wraps. */
+    grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
     gap: var(--v5-size-space-8);
     min-width: 0;
