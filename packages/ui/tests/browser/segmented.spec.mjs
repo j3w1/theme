@@ -323,6 +323,105 @@ test("J3Segmented follows inherited direction at constant width", verification({
   await aligned(group);
 });
 
+test("J3Segmented's thumb follows an automatic direction at constant width (#277)", verification({
+  component: "j3segmented", category: "reflow", states: ["chosen"], variants: ["dir-auto", "rtl", "ltr"],
+  note: "Chromium offset boxes: text before the group turns an inherited dir=auto both ways, also after dir changes to auto while mounted.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const group = at(root, "wrapped");
+  const narrow = root.locator("#narrow");
+  await narrow.evaluate(el => { el.style.width = "450px"; el.prepend(document.createTextNode("Latin")); });
+  await expect(group).not.toHaveClass(/j3-segmented--wrapped/);
+  await narrow.evaluate(el => { el.dir = "auto"; });
+  await aligned(group);
+  const width = await group.evaluate(el => el.clientWidth);
+  const start = await offsetBox(group, 2);
+  for (const [text, direction] of [["\u05e9\u05dc\u05d5\u05dd", "rtl"], ["Latin", "ltr"]]) {
+    await narrow.evaluate((el, text) => { el.firstChild.data = text; }, text);
+    await expect(group).toHaveCSS("direction", direction);
+    expect(await group.evaluate(el => el.clientWidth)).toBe(width);
+    if (direction === "rtl") expect((await offsetBox(group, 2)).x).not.toBe(start.x);
+    await aligned(group);
+  }
+});
+
+test("J3Segmented's thumb follows a segment that changes size at constant width (#277)", verification({
+  component: "j3segmented", category: "reflow", states: ["chosen"], variants: ["four-options"],
+  note: "Chromium offset boxes: one segment's padding grows inside a track of fixed width, which moves the chosen segment.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const group = at(root, "wrapped");
+  await root.locator("#narrow").evaluate(el => { el.style.width = "450px"; });
+  await expect(group).not.toHaveClass(/j3-segmented--wrapped/);
+  await group.evaluate(el => { el.style.width = "440px"; });
+  await aligned(group);
+  const before = await offsetBox(group, 2);
+  await group.locator("button").first().evaluate(el => { el.style.paddingInline = "24px"; });
+  expect((await offsetBox(group, 2)).x).not.toBe(before.x);
+  await aligned(group);
+});
+
+test("J3Segmented switches between rows and rail with the pointer, keeping focus and the choice (#277)", verification({
+  component: "j3segmented", category: "keyboard", states: ["chosen", "focus-visible", "wrapped"], variants: ["coarse-pointer", "four-options"],
+  note: "Chromium: CDP touch emulation turned on and off on the mounted page, as a 2-in-1 device does. A real Tab focuses the chosen segment first. A group without focus takes none. Not a real device.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const group = at(root, "journey");
+  const two = group.getByRole("radio", { name: "Two" });
+  const wrapped = at(root, "wrapped");
+  await page.locator("#before").focus();
+  await page.keyboard.press("Tab");
+  await expect(two).toBeFocused();
+  const cdp = await page.context().newCDPSession(page);
+  for (const coarse of [true, false]) {
+    await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: coarse });
+    await expect.poll(() => page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(coarse);
+    await expect(root.locator(".j3-segmented-rail:has([data-id='journey'])")).toHaveCount(coarse ? 1 : 0);
+    await expect(two).toBeFocused();
+    await expect(two).toHaveAttribute("aria-checked", "true");
+    await expect.poll(() => wrapped.locator("button").evaluateAll(list => new Set(list.map(el => el.offsetTop)).size)).toBe(coarse ? 1 : 2);
+    await aligned(wrapped);
+  }
+  await page.keyboard.press("ArrowRight");
+  await expect(group.getByRole("radio", { name: "Four" })).toBeFocused();
+  await page.evaluate(() => document.activeElement.blur());
+  await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: true });
+  await expect(root.locator(".j3-segmented-rail:has([data-id='journey'])")).toHaveCount(1);
+  expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true);
+});
+
+test("J3Segmented recovers only the focus its own patch displaced (#277)", verification({
+  component: "j3segmented", category: "keyboard", states: ["focus-visible"], variants: ["options-change", "iframe"],
+  note: "Chromium: the focused segment is removed (recovered), the page blurs a segment the patch left alone (kept blurred), and the page around an iframe takes focus right after the patch (kept there).",
+}), async ({ page }) => {
+  await fixture(page);
+  const patch = (frame, next, after) => frame.evaluate(async ([next, after]) => {
+    const root = document.querySelector("#patched [role=radiogroup]");
+    root.querySelector("button").focus();
+    await window.patch(next, () => {
+      if (after === "blur") document.activeElement.blur();
+      if (after === "leave") window.parent.document.getElementById("outside").focus();
+    });
+    return document.activeElement === document.body ? "body" : document.activeElement.textContent;
+  }, [next, after]);
+  const mount = frame => frame.evaluate(async () => { window.patch = (await import("/tests/browser/segmented.ts")).mountPatched(); });
+  await mount(page);
+  expect.soft(await patch(page, ["Two", "Three", "Four"])).toBe("Two");
+  expect.soft(await patch(page, ["Two", "Four", "Three"], "blur")).toBe("body");
+
+  await page.evaluate(() => {
+    document.body.insertAdjacentHTML("afterbegin", '<input id="outside" aria-label="Outside"><iframe name="inner" src="/tests/browser/harness.html"></iframe>');
+  });
+  await expect.poll(() => page.frame("inner")?.url()).toContain("harness.html");
+  const frame = page.frame("inner");
+  await frame.waitForLoadState();
+  await mount(frame);
+  // The frame's own focus is still recovered while the frame has it.
+  expect.soft(await patch(frame, ["Two", "Three", "Four"])).toBe("Two");
+  expect.soft(await patch(frame, ["Three", "Four"], "leave")).toBe("body");
+  await expect(page.locator("#outside")).toBeFocused();
+});
+
 test("J3Segmented selection moves immediately under reduced motion", verification({
   component: "j3segmented", category: "motion", states: ["chosen"], variants: ["reduced-motion"],
   note: "Chromium media emulation, thumb transition property and destination after changing the selection.",
