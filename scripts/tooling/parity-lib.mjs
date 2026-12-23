@@ -53,7 +53,10 @@ export const KIT_MOTION_CSS = "@media (prefers-reduced-motion: reduce) { #parity
 
 // A132: only the components whose D-082 references were confirmed in runs with this switch use it. It also changes
 // fractional-DPR text, so every other component keeps the browser its pins were recorded with.
-const SKIA_SWITCH_COMPONENTS = new Set(["j3documentgallery", "j3graph"]);
+// A170: the five operations charts take their first pins from runs with the switch.
+const SKIA_SWITCH_COMPONENTS = new Set([
+  "j3documentgallery", "j3funnel", "j3gantt", "j3graph", "j3heatmap", "j3milestonetrack", "j3uptimebar",
+]);
 export const parityBrowserArgs = id => SKIA_SWITCH_COMPONENTS.has(id) ? ["--disable-skia-runtime-opts"] : [];
 
 /** A refusal: the tool exits 2 and writes nothing. */
@@ -340,6 +343,9 @@ export async function loadComponent(id, dir = path.join(repoRoot, "packages/ui/t
 
 const plain = value => value !== null && typeof value === "object" && !types.isProxy(value) && [Object.prototype, null].includes(Object.getPrototypeOf(value));
 
+/** The parts measured in one state: the component's own, which every state has, and those only this state draws. */
+export const partsOf = (component, state) => ({ ...component.parts, ...state.parts });
+
 export function validateComponent(spec, id, options = {}) {
   const strictAllowances = options?.strictAllowances === true;
   const fail = message => { throw new Refusal(`Parity description ${id}: ${message}`); };
@@ -396,13 +402,28 @@ export function validateComponent(spec, id, options = {}) {
       const clash = Object.keys(state.props).filter(key => Object.hasOwn(spec.kit.copy ?? {}, key));
       if (clash.length) fail(`state ${name} props ${clash.join(", ")} are copied from v1.38 too`);
     }
+    // Parts only this state draws. They add to the shared parts and never replace one.
+    if ("parts" in state) {
+      if (!plain(state.parts) || !Object.values(state.parts).every(part => typeof part === "string" && part)) {
+        fail(`state ${name} parts must map names to selectors`);
+      }
+      const taken = Object.keys(state.parts).filter(part => Object.hasOwn(spec.parts, part) || RESERVED_PARTS.includes(part.toLowerCase()));
+      if (taken.length) fail(`state ${name} parts ${taken.join(", ")} are already listed or reserved; rename them`);
+    }
     // A drive target is a listed part, the same on both sides or { v138, kit }.
     if ("target" in state) {
       const target = state.target;
       const named = typeof target === "string" ? [target] : plain(target) && Object.keys(target).length &&
         Object.keys(target).every(side => ["v138", "kit"].includes(side)) ? Object.values(target) : null;
-      if (!named || !named.every(part => typeof part === "string" && Object.hasOwn(spec.parts, part))) {
+      if (!named || !named.every(part => typeof part === "string" && Object.hasOwn(partsOf(spec, state), part))) {
         fail(`state ${name} target must name a listed part, or { v138, kit } parts`);
+      }
+    }
+    // A213: point the mouse at the target's first line, for a link that wraps so its box centre misses the text.
+    if (Object.hasOwn(state, "hoverPoint")) {
+      if (state.hoverPoint !== "first-line") fail(`state ${name} hoverPoint must be "first-line" when specified`);
+      if (!["v138", "kit"].some(side => ["hover", "pressed"].includes(driveOf(state, side)))) {
+        fail(`state ${name} hoverPoint needs a hover or pressed drive`);
       }
     }
     // A55.1: per-specimen scroll-container layer flag (declared boolean only, never heuristic).
@@ -552,9 +573,11 @@ export function validateComponent(spec, id, options = {}) {
     if (entry.state !== undefined && (typeof entry.state !== "string" || (entry.state !== "*" && !Object.hasOwn(spec.states, entry.state)))) {
       fail(`allow entry "${entry.ruling}" names unknown state ${entry.state}`);
     }
+    const named = !entry.state || entry.state === "*" ? Object.values(spec.states) : [spec.states[entry.state]];
     // "::backdrop" is a live sheet's scrim (A168), which is compared by value and is not a measured part.
     const scrim = entry.part === "::backdrop" && Object.values(spec.states).some(state => state?.v138Open);
-    if (entry.part !== undefined && !scrim && (typeof entry.part !== "string" || !Object.hasOwn(spec.parts, entry.part))) {
+    if (entry.part !== undefined && !scrim &&
+        (typeof entry.part !== "string" || !named.some(state => Object.hasOwn(partsOf(spec, state), entry.part)))) {
       fail(`allow entry "${entry.ruling}" names unknown part ${entry.part}`);
     }
     if (strictAllowances) {

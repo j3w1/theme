@@ -1412,10 +1412,10 @@
       "font-lead": {
         "$type": "dimension",
         "$value": {
-          "value": 0.8749999375,
+          "value": 0.874999,
           "unit": "rem"
         },
-        "$description": "Theme 5.0 typography dimension font-lead (D-049; rem per D-056; v1.38 1.076923rem times 0.8125 per D-061).",
+        "$description": "Theme 5.0 typography dimension font-lead (D-049; rem per D-056; v1.38 1.076923rem on its 81.25 % root, kept as 0.874999rem so it rasters the same at every text scale; D-061 as amended for #551).",
         "$extensions": {
           "io.github.j3w1.theme": {
             "status": "approved",

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { parse as parseYaml } from "yaml";
+import { plan, verifyGate } from "../scripts/ci/select.mjs";
 
 const source = readFileSync(".github/workflows/ci.yml", "utf8");
 const workflow = parseYaml(source);
@@ -78,6 +79,16 @@ test("ci.yml keeps all required port and ops jobs listed and wired into release-
     assert.ok(gateNeeds.includes(job), `release-gate must require ${job}`);
   }
   assert.ok(!gateNeeds.includes("dependabot-refresh"), "dependabot-refresh must never gate release-gate");
+});
+
+test("only linux-windows-port puts its scratch directories in memory; the Windows port jobs stay on the runner's disk", () => {
+  const withTmpdir = Object.entries(workflow.jobs).filter(([, job]) => job.env?.TMPDIR || job.steps?.some((s) => s.env?.TMPDIR));
+  assert.deepEqual(withTmpdir.map(([name]) => name), ["linux-windows-port"]);
+  assert.deepEqual(workflow.jobs["linux-windows-port"].env, { TMPDIR: "/dev/shm" });
+  for (const name of ["windows-port", "windows-lockscreen"]) {
+    const step = workflow.jobs[name].steps.find((s) => s.run?.includes("tests/windows-port.test.js"));
+    assert.deepEqual(step.env, { TEMP: "${{ runner.temp }}", TMP: "${{ runner.temp }}" });
+  }
 });
 
 test("release runs only on v* tag pushes after proof and gate pass, with no draft releases and no write perms on PRs", () => {
@@ -210,6 +221,37 @@ test("only the cumulative pull request run publishes the required check name", (
   );
 });
 
+test("ui-browser runs every Playwright shard as its own job and the gate needs them all", () => {
+  const job = workflow.jobs["ui-browser"];
+  const shards = job.strategy.matrix.shard;
+  assert.ok(shards.length > 1);
+  // Shards are 1..N and N is the number of matrix jobs, so no part of the suite can go missing.
+  assert.deepEqual(job.strategy, { "fail-fast": false, matrix: { shard: shards.map((_, i) => i + 1) } });
+  assert.equal(job["timeout-minutes"], 15);
+  const ui = job.steps.filter((s) => s.run?.includes("test:browser:ui"));
+  assert.deepEqual(ui.map((s) => [s.run, s.if]), [["pnpm run test:browser:ui --shard=${{ matrix.shard }}/${{ strategy.job-total }}", undefined]]);
+  const ports = job.steps.filter((s) => s.run?.includes("test:browser:ports"));
+  assert.deepEqual(ports.map((s) => [s.run, s.if]), [["pnpm run test:browser:ports", "matrix.shard == 1"]]);
+  // A matrix job reports success to the gate only when every shard succeeds, unless a failure is tolerated.
+  assert.equal(job["continue-on-error"], undefined);
+  assert.ok(job.steps.every((s) => s["continue-on-error"] === undefined));
+  assert.ok(workflow.jobs["release-gate"].needs.includes("ui-browser"));
+  const upload = job.steps.find((s) => s.uses?.startsWith("actions/upload-artifact@"));
+  assert.ok(upload.with.name.includes("${{ matrix.shard }}"), "each shard uploads its own failure artifact");
+});
+
+for (const result of ["failure", "cancelled", "skipped", undefined]) {
+  test(`release-gate refuses ui-browser when its shards report ${result ?? "no result"}`, () => {
+    const p = plan({ registry: JSON.parse(readFileSync("scripts/ci/proofs.json", "utf8")), event: "pull_request", paths: ["docs/ci.md"] });
+    const needs = Object.fromEntries(workflow.jobs["release-gate"].needs.map((name) => [name, { result: p.proofs.includes(name) ? "success" : "skipped" }]));
+    needs.select.outputs = { ports: JSON.stringify(p.ports), proofs: JSON.stringify(p.proofs), windows: JSON.stringify(p.windows) };
+    verifyGate(needs, "pull_request");
+    if (result) needs["ui-browser"].result = result;
+    else delete needs["ui-browser"];
+    assert.throws(() => verifyGate(needs, "pull_request"), /ui-browser expected success|missing job results/);
+  });
+}
+
 test("hosted UI browser checks keep the renderer image and its recorded identity fixed", () => {
   const job = workflow.jobs["ui-browser"];
   const version = JSON.parse(readFileSync("package.json", "utf8")).devDependencies["@playwright/test"];
@@ -217,4 +259,16 @@ test("hosted UI browser checks keep the renderer image and its recorded identity
   assert.match(job.container.image.split(":")[2], /^[a-f0-9]{64}$/);
   assert.equal(job.env.VISUAL_RUNNER_IMAGE, job.container.image);
   assert.equal(job.steps.find(step => step.uses === "./.github/actions/playwright").with["system-deps"], "false");
+});
+
+test("ui-browser copies the Noto font rule under a name fontconfig loads, before it installs the font", () => {
+  const { proofs } = JSON.parse(readFileSync("scripts/ci/proofs.json", "utf8"));
+  const step = workflow.jobs["ui-browser"].steps.find((s) => s.run?.includes("fonts-noto-cjk")).run;
+  for (const command of [step, proofs["ui-browser"]]) {
+    const copy = command.match(/cp (scripts\/ci\/(\S+)) \/etc\/fonts\/conf\.d\//);
+    assert.ok(copy, "the rule is copied into conf.d");
+    assert.match(copy[2], /^\d.*\.conf$/, "fontconfig skips conf.d names that do not start with a digit");
+    assert.match(readFileSync(copy[1], "utf8"), /<match target="scan">/);
+    assert.ok(copy.index < command.indexOf("apt-get install"), "copied before the install builds the font cache");
+  }
 });
