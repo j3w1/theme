@@ -694,11 +694,73 @@ test("J3SidebarNav memory: an unbound nav comes back with the item chosen last",
   await expect(it.nav.locator('[aria-current="page"]')).toHaveText("Page 2.1");
   await it.reload();
   await expect(it.nav.locator('[aria-current="page"]')).toHaveText("Page 2.1");
-  // Review a3: a link to the fragment already in the URL fires popstate on the same entry.
-  it = await journey(page, "&own&links#p1-0");
+});
+
+test("J3SidebarNav memory: an unbound nav keeps the last choice when its drawer closes on select", memory("review a3, finding 1"), async ({ page }) => {
+  for (const query of ["&own", "&own&links"]) {
+    const it = await journey(page, query);
+    await it.title(4).click();
+    await it.row("Page 1.2").click();
+    await page.waitForTimeout(50);
+    await it.set("close", true);
+    await it.row("Page 2.1").click();
+    await expect(it.nav).toHaveCount(0);
+    await it.set("shown", true);
+    await expect(it.nav.locator('[aria-current="page"]')).toHaveText("Page 2.1");
+    expect(await it.open()).toBe("1110");
+    await it.reload();
+    await expect(it.nav.locator('[aria-current="page"]')).toHaveText("Page 2.1");
+    expect(await it.open()).toBe("1110");
+  }
+});
+
+test("J3SidebarNav memory: a link to a place on the same page is not taken for Back", memory("review a3, finding 2; A234"), async ({ page }) => {
+  // The fragment already in the URL: Chromium replaces the entry and still fires popstate.
+  let it = await journey(page, "&own&links#p1-0");
   await it.row("Page 2.1").click();
+  await expect(it.nav.locator('[aria-current="page"]')).toHaveText("Page 2.1");
   await page.waitForTimeout(700);
   await expect(it.nav.locator('[aria-current="page"]')).toHaveText("Page 2.1");
+  // A closed group, the current one included, stays closed through an outline link, also when clicked twice.
+  it = await journey(page, "");
+  await it.title(1).click();
+  await it.title(3).click();
+  await page.evaluate(() => {
+    const link = document.body.appendChild(document.createElement("a"));
+    link.href = "#journey";
+    link.id = "outline";
+    link.textContent = "Outline";
+  });
+  for (let n = 0; n < 2; n++) {
+    await page.evaluate(() => document.getElementById("outline").click());
+    await page.waitForTimeout(700);
+    expect(new URL(page.url()).hash).toBe("#journey");
+    expect(await it.open()).toBe("0101");
+  }
+});
+
+test("J3SidebarNav memory: the current item is never hidden in a group that came late or that it moved to", memory("review a3, finding 3; A234"), async ({ page }) => {
+  const query = "&shut&few";
+  // The last group is closed by default and arrives after the reload; the record has never seen it.
+  let it = await journey(page, query, "p3-0");
+  await it.reload();
+  await page.waitForTimeout(700);
+  await page.evaluate(() => window.sidebarCases.all());
+  await expect(it.row("Page 4.1")).toBeVisible();
+  // Closed by the reader and known: as left, also when it arrives late.
+  await it.title(4).click();
+  await it.reload();
+  await page.evaluate(() => window.sidebarCases.all());
+  await page.waitForTimeout(700);
+  expect(await it.open()).toBe("1110");
+  // After a reload the item sits in another group, which the record knows as closed.
+  it = await journey(page, "&shut");
+  await it.title(2).click();
+  expect(await it.open()).toBe("1010");
+  await page.evaluate(() => history.replaceState(history.state, "", `${location.href}&moved`));
+  await it.reload();
+  await expect(it.row("Page 1.1")).toBeVisible();
+  expect(await it.open()).toBe("1011");
 });
 
 test("J3SidebarNav memory: an item that changes without a new entry keeps the reader's groups and opens its own", memory("review a2, findings 3, 4 and 5"), async ({ page }) => {

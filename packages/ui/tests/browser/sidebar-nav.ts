@@ -30,7 +30,11 @@ const query = new URLSearchParams(location.search);
 // The memory cases (#452): links has native fragment links, shut starts the last group closed.
 if (query.has("links")) for (const group of many) for (const item of group.items as unknown as { href?: string; value: string }[]) item.href = `#${item.value}`;
 if (query.has("shut")) many[3].open = false;
+// moved puts the first item into the last group, few starts without the other groups.
+if (query.has("moved")) (many[3].items as unknown[]).push((many[0].items as unknown[]).shift());
+const groups = ref(query.has("few") ? many.slice(0, 1) : many);
 const shown = ref(true);
+const close = ref(false);
 const scrollKey = query.get("key") || undefined;
 const page = ref<string | undefined>(query.has("late") ? undefined : query.get("current") || "p3-6");
 // The app's router names the item some time after a reload or popstate.
@@ -41,7 +45,7 @@ if (query.has("late")) {
   window.addEventListener("popstate", () => setTimeout(route, late));
 }
 const pick = ref<string | number>("Labels");
-(window as unknown as { sidebarCases: unknown }).sidebarCases = { page, pick, shown };
+(window as unknown as { sidebarCases: unknown }).sidebarCases = { page, pick, shown, all: () => { groups.value = many; }, close };
 
 // A router that resolves at once: it listened for popstate before the nav mounted.
 if (query.has("router")) window.addEventListener("popstate", () => { page.value = new URLSearchParams(location.search).get("current") ?? "p3-6"; });
@@ -60,8 +64,10 @@ createApp(() => h(J3Provider, null, () => [
   cell("usage", h(J3SidebarNav, { label: "Workspace", groups: usage, modelValue: "Overview" }), "width: 143px"),
   cell("docs", h(J3SidebarNav, { label: "Pages", groups: docs, modelValue: "J3Page" }), "width: 243px"),
   cell("scroll", shown.value && h(J3SidebarNav, {
-    label: "Long", groups: many, ...(query.has("own") ? {} : { modelValue: page.value }), scrollKey, style: "height: 200px",
+    label: "Long", groups: groups.value, ...(query.has("own") ? {} : { modelValue: page.value }), scrollKey, style: "height: 200px",
     "onUpdate:modelValue": (v: string | number) => (page.value = String(v)),
+    // A phone drawer closes as soon as the reader chooses.
+    onSelect: () => { if (close.value) shown.value = false; },
   }), "width: 240px"),
   h("div", { id: "journey", style: "padding: 8px; width: 240px" }, [
     h("button", { id: "before", type: "button" }, "Before"),

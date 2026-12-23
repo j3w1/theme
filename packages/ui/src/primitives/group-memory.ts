@@ -10,6 +10,8 @@ export interface GroupSnapshot {
   open: Record<string, boolean>;
   /** The current item then. */
   current?: string | number;
+  /** The path of the group that item was in, once known; empty outside a group. */
+  at?: string;
 }
 interface Entry { key: string; getState(): unknown }
 type Navigation = EventTarget & { currentEntry?: Entry | null; updateCurrentEntry(options: { state: unknown }): void };
@@ -26,8 +28,9 @@ function navigationApi(): (Navigation & { currentEntry: Entry }) | null {
 function parse(value: unknown): GroupSnapshot | undefined {
   if (!record(value) || !record(value.open)) return undefined;
   const open = Object.fromEntries(Object.entries(value.open).filter((pair): pair is [string, boolean] => typeof pair[1] === "boolean"));
-  const { current } = value;
-  return typeof current === "string" || typeof current === "number" ? { open, current } : { open };
+  const { current, at } = value;
+  if (typeof current !== "string" && typeof current !== "number") return { open };
+  return typeof at === "string" ? { open, current, at } : { open, current };
 }
 
 const kept = new Map<string, Record<string, GroupSnapshot>>();

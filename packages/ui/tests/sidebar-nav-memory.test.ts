@@ -1154,7 +1154,7 @@ it("keeps the groups across a reload beside the app's own entry state, also afte
     host.setOwn({ app: { draft: 1 } });
     const first = await pageOf("a177/reload");
     await titleOf(first, "Settings").trigger("click");
-    expect(host.own()).toEqual({ app: { draft: 1 }, "j3:groups": { "a177/reload": { open: { "/workspace": true, "/workspace/archive": false, "/settings": false }, current: "overview" } } });
+    expect(host.own()).toEqual({ app: { draft: 1 }, "j3:groups": { "a177/reload": { open: { "/workspace": true, "/workspace/archive": false, "/settings": false }, current: "overview", at: "/workspace" } } });
     history.replaceState({ page: "A2" }, "");
     expect(Object.keys(host.own() as object)).toEqual(["j3:groups"]);
     expect(history.state).toEqual({ page: "A2" });
@@ -1827,7 +1827,30 @@ it("opens the current item's group when the record has never seen it, or when th
     await last.setProps({ groups: [extra, archive(["2022"]), other(["2023", "2024"])] });
     await settled();
     expect(expanded(last, "Other")).toBe("true");
+    // Moved while the nav was away, into a group the record knows as closed (A234).
+    await titleOf(last, "Other").trigger("click");
     last.unmount();
+    const moved = make([extra, archive(["2024"]), other(["2023"])]);
+    await settled();
+    expect([expanded(moved, "Archive"), expanded(moved, "Other")]).toEqual(["true", "false"]);
+    moved.unmount();
+  } finally {
+    navHost.cleanup();
+  }
+});
+
+it("keeps the record when the app empties the groups just before the drawer closes", async () => {
+  const navHost = stubNavigation({ router: "empty" });
+  try {
+    const make = (all: J3SidebarNavGroup[]) => mount(J3SidebarNav, { props: { groups: all, scrollKey: "empty/close", modelValue: "overview" }, attachTo: document.body });
+    const nav = make(groups);
+    await settled();
+    const before = JSON.stringify(navHost.own());
+    expect(before).toContain('"current":"overview"');
+    await nav.setProps({ groups: [], modelValue: "other" });
+    nav.unmount();
+    await settled();
+    expect(JSON.stringify(navHost.own())).toBe(before);
   } finally {
     navHost.cleanup();
   }

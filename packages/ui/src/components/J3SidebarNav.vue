@@ -87,9 +87,8 @@ const flatCurrent = computed(() => {
 // server, so the first render and hydration agree. With a scrollKey each history entry keeps its own.
 const open = reactive<Record<string, boolean>>({});
 const isOpen = (path: string) => open[path] ?? tree.value.defaults[path] ?? false;
-/** unknown: only the groups that nobody has opened or closed yet. */
-const openBranch = (unknown = false) => {
-  for (const path of active.value?.parents ?? []) if (!unknown || !(path in open)) open[path] = true;
+const openBranch = () => {
+  for (const path of active.value?.parents ?? []) open[path] = true;
 };
 openBranch();
 
@@ -160,14 +159,23 @@ function reveal() {
 // Each history entry keeps the groups it shows and the item that was current. Arriving with that item shows them exactly
 // as they were left; any other item opens its own branch (Analyst A217, A219).
 let groupsKey = "";
-/** The item the entry was left with, until another one is current. */
+/** The item the entry was left with and its group, until another item or the same one in another group is current. */
 let named: string | number | undefined;
-/** The entry whose groups are shown, and the current item's last known groups. */
+let namedAt: string | undefined;
+/** The entry whose groups are shown. */
 let shownAt = "";
-let branch: string | null = null;
 /** After Back or Forward the item is still the other page's, until the router changes it or half a second passes. */
 let waiting: ReturnType<typeof setTimeout> | undefined;
 let saveTimer: ReturnType<typeof setTimeout> | undefined;
+
+/** The current item's group, known once its row is there. */
+const at = () => (active.value ? active.value.parents.at(-1) ?? "" : undefined);
+/** What the reader left counts only for the item they left, in the group it was in. */
+function followItem() {
+  if (named !== undefined && named === current.value && (!active.value || at() === namedAt)) return;
+  named = undefined;
+  openBranch();
+}
 
 function stopWaiting() {
   clearTimeout(waiting);
@@ -181,11 +189,15 @@ function saveGroups(from?: "reader" | "leaving") {
   if (!mounted || !groupsKey || !canKeepGroups() || (from !== "leaving" && (key() !== groupsKey || props.scrollKey !== groupsKey))) return;
   // While waiting only the reader changes the entry, and its item stays the one it was left with.
   if (waiting && (from !== "reader" || named === undefined)) return;
+  const paths = Object.keys(tree.value.defaults);
+  // Without groups there is nothing to keep, and what is kept stays.
+  if (!paths.length) return;
   const shown = { ...open };
-  for (const path in tree.value.defaults) shown[path] = isOpen(path);
-  if (!Object.keys(shown).length) return;
-  const item = waiting ? named : current.value ?? readGroups(groupsKey)?.current;
-  writeGroups(groupsKey, item === undefined ? { open: shown } : { open: shown, current: item });
+  for (const path of paths) shown[path] = isOpen(path);
+  const stored = readGroups(groupsKey);
+  const item = waiting ? named : current.value ?? stored?.current;
+  const group = (waiting ? undefined : at()) ?? (item === stored?.current ? stored?.at : undefined);
+  writeGroups(groupsKey, { open: shown, ...(item !== undefined && { current: item }), ...(group !== undefined && { at: group }) });
 }
 /** A click changes the item just before its link navigates. By the next task such a change belongs to the new entry. */
 function saveSoon() {
@@ -198,7 +210,6 @@ function restoreGroups(fresh = false) {
   if (fresh && saveTimer && !isBound()) saveGroups("leaving");
   groupsKey = key();
   shownAt = visit();
-  branch = branchKey.value;
   stopWaiting();
   named = undefined;
   clearTimeout(saveTimer);
@@ -212,19 +223,15 @@ function restoreGroups(fresh = false) {
     if (!isBound()) own.value = stored?.current;
   }
   named = stored?.current;
-  if (named === undefined || named !== current.value) {
-    if (!fresh) {
-      waiting = setTimeout(() => {
-        stopWaiting();
-        named = undefined;
-        openBranch();
-        saveGroups();
-      }, 500);
-    } else if (current.value !== undefined) {
+  namedAt = stored?.at;
+  if (!fresh && (named === undefined || named !== current.value)) {
+    waiting = setTimeout(() => {
+      stopWaiting();
       named = undefined;
       openBranch();
-    }
-  } else openBranch(true);
+      saveGroups();
+    }, 500);
+  } else if (current.value !== undefined) followItem();
   saveGroups();
   if (focused) void nextTick(() => rescueFocus(focused));
 }
@@ -292,15 +299,9 @@ onBeforeUnmount(() => {
 });
 watch(tree, saveSoon);
 watch([current, branchKey], ([nextCurrent, nextBranch], [previous]) => {
-  if (nextCurrent !== undefined && nextCurrent !== previous) {
-    stopWaiting();
-    if (nextCurrent !== named) named = undefined;
-  }
-  // The app moved the item to other groups: what the reader left no longer fits.
-  if (nextCurrent === previous && nextBranch !== null && branch !== null && nextBranch !== branch) named = undefined;
-  branch = nextBranch ?? branch;
-  // Also when the item's groups arrive late, what the reader left counts for the item they left.
-  if (!waiting) openBranch(named !== undefined && nextCurrent === named);
+  if (nextCurrent !== undefined && nextCurrent !== previous) stopWaiting();
+  // Also when the item or its groups arrive late.
+  if (!waiting && nextCurrent !== undefined) followItem();
   saveSoon();
   if (nextCurrent === previous) {
     // The branch alone changed, as when groups arrive late.
