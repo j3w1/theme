@@ -314,6 +314,27 @@ test(
 );
 
 test(
+  "a component page shows its anatomy, live examples and states, and API descriptions beside long types",
+  scope(["default"], "J3Badge at 1440 px; its tone prop lists more values than fit on one line."),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${origin}components/j3badge/`, { waitUntil: "networkidle" });
+    await expect(page.locator("#usage").getByRole("heading", { name: "Anatomy" })).toBeVisible();
+    await expect(page.locator("#usage .docs-anatomy-list li")).toHaveCount(1);
+    for (const id of ["example", "examples", "states"]) {
+      await expect(page.locator(`#${id} [data-j3-cmp="J3Badge"]`), id).toHaveText(["ok", "warning", "error", "info"]);
+    }
+    const table = page.getByRole("table", { name: "J3Badge API" });
+    await expect(table.getByText("Semantic colour treatment.")).toBeVisible();
+    // The table fits its column, so no description is scrolled out of view.
+    expect(await table.evaluate((el) => {
+      const rail = el.closest(".j3-scroll-area-viewport");
+      return rail.scrollWidth - rail.clientWidth;
+    })).toBeLessThanOrEqual(0);
+  },
+);
+
+test(
   "the focus follows a page change and Back to top to the page title",
   scope(["focus"], "Keyboard activation of the pager and Back to top. No screen reader."),
   async ({ page }) => {
