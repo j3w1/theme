@@ -402,3 +402,31 @@ test("J3SidebarNav marks the current row, arrows and focus with system colours w
     await expect(root.locator(`#usage .j3-sidebar-nav-title[aria-expanded="${open}"] .j3-sidebar-nav-arrow`)).toHaveCSS("background-color", arrow);
   }
 });
+
+test("J3SidebarNav memory: a scroll write keeps the app's Navigation API state, also through a reload", verification({
+  component: "j3sidebarnav", category: "structure",
+  states: ["restore"], variants: ["groups", "scroll-key", "app-state"],
+  note: "Chromium, real history and reloads (#452, A199), also with the scroll and the reload in one task. Firefox and WebKit not run.",
+}), async ({ page }) => {
+  const open = () => page.evaluate(() => import("/tests/browser/sidebar-nav.ts").then(() => undefined));
+  const root = await fixture(page, "?key=app/state");
+  const nav = root.locator("#scroll nav");
+  const app = () => page.evaluate(() => navigation.currentEntry.getState());
+  const top = () => nav.evaluate(el => el.scrollTop);
+  const kept = () => page.evaluate(() => history.state?.["j3:scroll:app/state"]?.top);
+  await page.evaluate(() => navigation.updateCurrentEntry({ state: { app: "n" } }));
+  await nav.evaluate(el => { el.scrollTop = 200; });
+  await expect.poll(kept).toBe(200);
+  expect(await app()).toEqual({ app: "n" });
+  await page.reload();
+  await open();
+  await expect.poll(top).toBe(200);
+  expect(await app()).toEqual({ app: "n" });
+  await Promise.all([page.waitForEvent("load"), nav.evaluate(el => {
+    for (let to = 201; to <= 300; to++) { el.scrollTop = to; el.dispatchEvent(new Event("scroll")); }
+    location.reload();
+  })]);
+  await open();
+  await expect.poll(top).toBe(300);
+  expect(await app()).toEqual({ app: "n" });
+});
