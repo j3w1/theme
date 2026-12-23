@@ -3,6 +3,7 @@ import { renderToString } from "@vue/server-renderer";
 import { createApp, createSSRApp, defineComponent, h, mergeProps, nextTick, onMounted, ref, watch } from "vue";
 import { afterEach, expect, it, vi } from "vitest";
 import UI, { J3Field, J3Fieldset, J3NumberField } from "../src/index";
+import { gridPoint, numberText } from "../src/metadata/number-field";
 import { readUiStyles } from "./helpers/styles";
 
 afterEach(() => {
@@ -291,6 +292,51 @@ it("steps and validates decimals on the same grid, including the last reachable 
   await key(wrapper, "Enter");
   expect(emitted(wrapper)).toEqual([0.3, 0.9, 0.7]);
   expect(wrapper.find("[role=alert]").exists()).toBe(false);
+});
+
+// #326: on a step of 3 the exact last points above 2 ** 53 are odd or fall between two representable numbers.
+it("reaches the last representable grid point and skips the unrepresentable ones on the way", async () => {
+  const last = 9_999_999_999_999_996;
+  const wrapper = field({ min: 0, max: 1e16, step: 3, modelValue: 0 });
+  const [decrease, increase] = wrapper.findAll("button");
+  expect(increase.element.disabled).toBe(false);
+  await increase.trigger("click");
+  await key(wrapper, "End");
+  expect(emitted(wrapper)).toEqual([3, last]);
+  expect(increase.element.disabled).toBe(true);
+  await key(wrapper, "ArrowUp");
+  expect(emitted(wrapper)).toHaveLength(2);
+  // …993 has no exact number, so one step down is …990, and one step up from there is …996 again.
+  await decrease.trigger("click");
+  expect(emitted(wrapper)[2]).toBe(last - 6);
+  expect(increase.element.disabled).toBe(false);
+  await increase.trigger("click");
+  expect(emitted(wrapper)[3]).toBe(last);
+  await key(wrapper, "PageDown");
+  await key(wrapper, "PageUp");
+  expect(emitted(wrapper).slice(4)).toEqual([last - 30, last]);
+  await key(wrapper, "Home");
+  expect(emitted(wrapper).at(-1)).toBe(0);
+  expect(decrease.element.disabled).toBe(true);
+});
+
+it("reaches representable endpoints below zero, in fractions and across a huge range", () => {
+  // Down from a value past the end, and up from below the start.
+  expect(gridPoint(-1e16, 0, 3, "0", "end")).toBe(-1);
+  expect(gridPoint(-1e16, 0, 3, "-10000000000000000", 1)).toBe(-9_999_999_999_999_994);
+  expect(gridPoint(0, 900_719_925_474_100, 0.3, "0", "end")).toBe(900_719_925_474_099.9);
+  // A step far below the spacing of the numbers near the end is found in a few tries, not one step at a time.
+  const huge = gridPoint(0, 1e300, 3, "0", "end")!;
+  expect(huge).toBeGreaterThan(9.99999999999999e299);
+  expect(huge).toBeLessThan(1e300);
+  expect(BigInt(numberText(huge).replaceAll(",", "")) % 3n).toBe(0n);
+  // Every step lands on the grid and moves the way it was asked to.
+  for (const start of [9_007_199_254_740_990, 9_007_199_254_740_996, 9_007_199_254_741_002]) {
+    const up = gridPoint(0, 1e16, 3, String(start), 1)!, down = gridPoint(0, 1e16, 3, String(start), -1)!;
+    expect(up).toBeGreaterThan(start);
+    expect(down).toBeLessThan(start);
+    expect([BigInt(up) % 3n, BigInt(down) % 3n]).toEqual([0n, 0n]);
+  }
 });
 
 it("preserves negative fractions, grouping and a step written in exponential notation", async () => {
