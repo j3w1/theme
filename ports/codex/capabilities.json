@@ -2484,6 +2484,11 @@
       "surface": "outside-codex",
       "reason": "color.v5.optical-white: accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
     },
+    "color.v5.busy-ring": {
+      "state": "out-of-scope",
+      "surface": "outside-codex",
+      "reason": "color.v5.busy-ring: accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
+    },
     "color.v5.sky": {
       "state": "out-of-scope",
       "surface": "outside-codex",
