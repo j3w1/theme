@@ -62,6 +62,7 @@
 @import "./components/j3prose.css";
 @import "./components/j3pagination.css";
 @import "./components/j3toolbar.css";
+@import "./components/j3hovercard.css";
 @import "./components/j3shortcutsdialog.css";
 /* C3 components (C3 coordinator): each in its own @layer j3.components block. */
 @import "./components/j3badge.css";
@@ -103,6 +104,9 @@
 @import "./components/j3assetrow.css";
 @import "./components/j3ledger.css";
 @import "./components/j3reconcile.css";
+@import "./components/j3balancehero.css";
+@import "./components/j3amountfield.css";
+@import "./components/j3quickactions.css";
 @import "./components/j3allocationsplit.css";
 @import "./components/j3cashflow.css";
 @import "./components/j3budget.css";

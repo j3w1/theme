@@ -426,6 +426,13 @@ export function validateComponent(spec, id, options = {}) {
         fail(`state ${name} target must name a listed part, or { v138, kit } parts`);
       }
     }
+    // A213: point the mouse at the target's first line, for a link that wraps so its box centre misses the text.
+    if (Object.hasOwn(state, "hoverPoint")) {
+      if (state.hoverPoint !== "first-line") fail(`state ${name} hoverPoint must be "first-line" when specified`);
+      if (!["v138", "kit"].some(side => ["hover", "pressed"].includes(driveOf(state, side)))) {
+        fail(`state ${name} hoverPoint needs a hover or pressed drive`);
+      }
+    }
     // A55.1: per-specimen scroll-container layer flag (declared boolean only, never heuristic).
     if ("scrollLayer" in state && typeof state.scrollLayer !== "boolean") {
       fail(`state ${name} scrollLayer must be a boolean`);

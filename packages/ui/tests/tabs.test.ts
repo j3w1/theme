@@ -385,3 +385,8 @@ it("uses approved v5 CSS tokens with zero literal colours in j3tabs.css", () => 
   expect(css).toContain(".j3-tabs-ink");
   expect(css).not.toMatch(/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i);
 });
+
+it("reads the tab side padding hook with the shipped 8 px as its fallback (#448)", () => {
+  const tab = readUiStyles().match(/\n  \.j3-tabs \.j3-tabs-tab \{([^}]*)\}/)?.[1] ?? "";
+  expect(tab).toContain("padding: 0 var(--j3-tabs-tab-padding-x, var(--v5-size-space-8));");
+});

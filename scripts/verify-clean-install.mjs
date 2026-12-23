@@ -104,6 +104,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Drawer: 21 * 1024, // measured 18810 B in hosted clean-install-proof (single import, gzip 9; exact-head run cited in the PR; +10 % = 20691 B, next KiB; built on J3Dialog)
   J3Pagination: 10 * 1024, // measured 9138 B in hosted clean-install-proof (job 156890714701, +10 % = 10051.8 B, next KiB)
   J3Toolbar: 11 * 1024, // measured 9555 B in hosted clean-install-proof (job 156890714701, +10 % = 10510.5 B, next KiB)
+  J3HoverCard: 19 * 1024, // measured 16748 B locally (+10 % = 18423 B; J3Drawer measures 1175 B more hosted than locally; composes J3ScrollArea and J3Button for sheet close)
   J3ShortcutsDialog: 21 * 1024, // measured 17649 B locally, where J3Drawer measures 17634 B (18810 B hosted), so it takes the same budget; J3Dialog plus J3Kbd rows
   // C3 components (C3 coordinator).
   J3Badge: 10 * 1024, // measured 8758 B, +10 % to the next KiB: removable badge reuses J3Button (and its J3Icon path data)
@@ -147,6 +148,9 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3TimeRange: 12 * 1024, // measured 10586 B (+10 % = 11645 B, next KiB; delegates to J3Segmented with D-062 chosen hover/press tokens)
   J3Ledger: 24 * 1024, // measured 21573 B (+10 % = 23731 B, next KiB; composes J3ScrollArea, J3Money, J3Status, J3Skeleton, J3ErrorState, J3Icon and row-url)
   J3Reconcile: 18 * 1024, // measured 16023 B (+10 % = 17626 B, next KiB; composes J3Money, J3Status, J3Chip, J3Button, J3Skeleton and J3ErrorState)
+  J3BalanceHero: 17 * 1024, // measured 15556 B (+10 % = 17112 B, next KiB; composes J3PageHeader, J3Button, J3Money, J3Skeleton and J3ErrorState)
+  J3AmountField: 27 * 1024, // measured 25047 B (+10 % = 27552 B, next KiB; composes J3Select, J3CurrencyCoin, J3Button, J3Skeleton and J3NumberField groupDraft)
+  J3QuickActions: 10 * 1024, // measured 9008 B (+10 % = 9909 B, next KiB; composes J3Button and finIcon)
   J3AllocationSplit: 26 * 1024, // measured 23304 B (+10 % = 25635 B, next KiB; composes J3Table, J3Button, J3Money, J3Skeleton and J3ErrorState)
   J3CashFlow: 26 * 1024, // measured 23621 B (+10 % = 25984 B, next KiB; composes J3Table, J3ScrollArea, J3Button, J3Money, J3Skeleton and J3ErrorState)
   J3Budget: 9 * 1024, // measured 7793 B (+10 % = 8573 B, next KiB; composes J3Money, J3Status and J3Skeleton)
@@ -689,6 +693,7 @@ export default defineConfig({
       </J3Drawer>
       <J3Pagination :model-value="1" :pages="5" @update:model-value="(page: number) => page" @more="() => undefined" />
       <J3Toolbar label="Layout" model-value="List" :items="['List', { label: 'Save', value: 'save', loading: true }]" @update:model-value="(value: string | number) => value" @select="(item) => item" />
+      <J3HoverCard label="Token accent" :delay="300" :width="300" :max-width="420" :open="false" @update:open="(open: boolean) => open"><a href="#tokens">--accent</a><template #card="{ close }"><button type="button" @click="close">Close</button></template></J3HoverCard>
       <J3ShortcutsDialog :open="false" title="Shortcuts" width="sm" :persistent="false" :items="[{ label: 'Save', keys: ['Ctrl', 'S'] }]" @update:open="(open: boolean) => open" />
       <!-- C3 components (C3 coordinator). -->
       <J3Badge :label="24" tone="action" />
@@ -762,6 +767,9 @@ export default defineConfig({
       <J3FxRate base="USD" quote="CNY" :rate="7.2485" :bid="7.2473" :ask="7.2497" :change-pct="0.42" :sparkline="[7.21, 7.22, 7.2485]" @retry="() => undefined" />
       <J3FxConverter :amount="10000" from="USD" to="CNY" :fee-pct="0.25" @convert="(payload) => payload.converted" @retry="() => undefined" />
       <J3TimeRange model-value="1M" label="Time range" @update:model-value="(value: string | number) => value" @custom="() => undefined" />
+      <J3BalanceHero label="Treasury balance" :amount="126480.5" currency="USD" :approx-amount="916793.9" approx-currency="CNY" :change="{ pct: 2.4, amount: 2960 }" :sparkline="[118200, 126480.5]" as-of="14:02" @privacy="(masked: boolean) => masked" @retry="() => undefined" />
+      <J3AmountField :model-value="12500" currency="USD" label="Transfer amount" :max="50000" :quick-amounts="[2500, 10000]" @update:model-value="(value: number) => value" @update:currency="(code: string) => code" />
+      <J3QuickActions sticky-mobile @select="(item) => item.id" />
       <J3AllocationSplit title="December settlement split" currency="USD" :items="[{ id: 'goods', label: 'Inventory goods', amount: 64200, color: 'money-in' }]" @select="(item) => item.label" @retry="() => undefined" />
       <J3CashFlow title="6-month cash flow" currency="USD" :periods="[{ label: 'Dec', in: 53400, out: 32700 }]" @select="(period) => period.label" @retry="() => undefined" />
       <J3Budget label="Monthly freight budget" :spent="13200" :limit="26000" currency="USD" :pace-pct="55" />
@@ -893,6 +901,7 @@ import type { J3DialogMethods, J3DialogProps, J3DialogWidth } from "@j3w1/ui";
 import type { J3DrawerMethods, J3DrawerProps, J3DrawerSide } from "@j3w1/ui";
 import type { J3PaginationEvents, J3PaginationProps } from "@j3w1/ui";
 import type { J3ToolbarEvents, J3ToolbarItem, J3ToolbarOption, J3ToolbarProps } from "@j3w1/ui";
+import type { J3HoverCardEvents, J3HoverCardMethods, J3HoverCardProps, J3HoverCardSlots } from "@j3w1/ui";
 import type { J3Shortcut, J3ShortcutsDialogEvents, J3ShortcutsDialogProps } from "@j3w1/ui";
 // C3 components: one import type statement each (C3 coordinator).
 import type { J3BadgeProps, J3BadgeTone, J3BadgeVariant } from "@j3w1/ui";
@@ -939,6 +948,9 @@ import type {
   J3UptimeBarState,
 } from "@j3w1/ui";
 import type { J3DataTableEvents, J3DataTableProps, J3FilterBarEvents, J3FilterBarProps, J3TableColumn, J3TableEvents, J3TableProps, J3TableRow, J3TableSort, J3TableSortDirection } from "@j3w1/ui";
+import type { J3BalanceHeroEvents, J3BalanceHeroProps, J3BalanceHeroSlots } from "@j3w1/ui";
+import type { J3AmountFieldEvents, J3AmountFieldMethods, J3AmountFieldProps } from "@j3w1/ui";
+import type { J3QuickActionItem, J3QuickActionsEvents, J3QuickActionsProps, J3QuickActionTone } from "@j3w1/ui";
 import type { J3GraphDensity, J3GraphGroup, J3GraphLink, J3GraphMethods, J3GraphNode, J3GraphProps, J3NodeChipProps } from "@j3w1/ui";
 // C5 components: one import type statement each (C5 coordinator).
 import { registerMarks, type J3MarkInput, type J3PlatformMarkProps } from "@j3w1/ui";
@@ -1274,6 +1286,12 @@ export const toolbarProps: J3ToolbarProps = { label: "Layout", items: ["List", t
 export const badToolbarDisabled: J3ToolbarProps = { disabled: "yes" };
 export type PaginationEventsCheck = J3PaginationEvents;
 export type ToolbarEventsCheck = J3ToolbarEvents;
+export const hoverCardProps: J3HoverCardProps = { label: "Token accent", delay: 300, width: 300, maxWidth: 420, disabled: false, open: false, selectable: true };
+export const hoverCardEvents: J3HoverCardEvents = { "update:open": [true] };
+export const hoverCardSlots: J3HoverCardSlots = {};
+export const hoverCardMethods: J3HoverCardMethods = { show() {}, hide() {} };
+// @ts-expect-error J3HoverCard delay is a number.
+export const hoverCardDelay: J3HoverCardProps = { delay: "300ms" };
 export const shortcut: J3Shortcut = { label: "Save", keys: ["Ctrl", "S"] };
 export const shortcutsDialogProps: J3ShortcutsDialogProps = { open: false, title: "Shortcuts", items: [shortcut], width: "sm", persistent: false, selectable: true };
 // @ts-expect-error J3ShortcutsDialog lists one entry per key, not one string.
@@ -1297,6 +1315,20 @@ export const j3ListProps: J3ListProps = { items: [{ id: "1", label: "Default" }]
 export const j3ListReorder: J3ListReorderPayload = { from: 0, to: 1, items: [] };
 export const j3ListRowProps: J3ListRowProps = { title: "Order R14", meta: "Today", value: "$84", interactive: true, href: "/orders/14" };
 export const j3ActivityRowProps: J3ActivityRowProps = { title: "Sync", time: "14:25", state: "failed", unread: true };
+export const balanceHeroProps: J3BalanceHeroProps = { label: "Treasury balance", amount: 126480.5, currency: "USD", approxAmount: 916793.9, approxCurrency: "CNY", change: { pct: 2.4, amount: 2960 }, sparkline: [118200, 126480.5], asOf: "14:02", stale: false, loading: false, empty: false, error: "" };
+export type BalanceHeroCheck = [J3BalanceHeroEvents, J3BalanceHeroSlots];
+// @ts-expect-error J3BalanceHero amount is a number.
+export const badBalanceHeroAmount: J3BalanceHeroProps = { amount: "126480.50" };
+export const amountFieldProps: J3AmountFieldProps = { modelValue: 12500, currency: "USD", currencies: ["USD", "CNY"], label: "Transfer amount", hint: "Same-day", error: "", max: 50000, quickAmounts: [2500, 10000], disabled: false, readonly: false, required: false, loading: false };
+export type AmountFieldCheck = [J3AmountFieldEvents, J3AmountFieldMethods];
+// @ts-expect-error J3AmountField modelValue is a number.
+export const badAmountFieldValue: J3AmountFieldProps = { modelValue: "12500" };
+export const quickActionTone: J3QuickActionTone = "in";
+export const quickActionItem: J3QuickActionItem = { id: "add", label: "Add", icon: "add", tone: quickActionTone, primary: false, disabled: false };
+export const quickActionsProps: J3QuickActionsProps = { items: [quickActionItem], stickyMobile: true, disabled: false, label: "Quick actions" };
+export type QuickActionsCheck = J3QuickActionsEvents;
+// @ts-expect-error J3QuickActionItem tone is a closed list.
+export const badQuickActionTone: J3QuickActionItem = { id: "x", label: "Bad", tone: "blue" };
 // @ts-expect-error J3Avatar presence values are a closed list.
 export const avatarIdle: J3AvatarProps = { presence: "idle" };
 export const skeletonProps: J3SkeletonProps = { lines: 4, avatar: true, label: "Loading", selectable: false };
@@ -1761,6 +1793,7 @@ async function verifyComponentBudgets(dir, stylesGzip = null) {
   ].join("\n"));
   mkdirSync(path.join(dir, "budget"), { recursive: true });
   const sizes = {};
+  const overBudget = [];
   for (const [name, budget] of Object.entries(COMPONENT_GZIP_BUDGET_BYTES)) {
     const subpath = SUBPATH_EXPORTS[name];
     const specifier = subpath ? `@j3w1/ui/${subpath}` : "@j3w1/ui";
@@ -1798,9 +1831,15 @@ async function verifyComponentBudgets(dir, stylesGzip = null) {
       );
     }
     sizes[name] = gzipSync(code, { level: 9 }).length;
-    assertComponentBudget(name, sizes[name], budget);
+    // Measure every component before failing, so one run names all that are over.
+    try {
+      assertComponentBudget(name, sizes[name], budget);
+    } catch (error) {
+      overBudget.push(error.message);
+    }
   }
   console.log(`Component sizes (single named import, Vue external, gzip level 9): ${JSON.stringify(sizes)}`);
+  assert.equal(overBudget.length, 0, overBudget.join("\n"));
   if (typeof stylesGzip === "number" && Number.isFinite(stylesGzip)) {
     console.log(formatSingleImportTotalReport(stylesGzip, sizes));
   }
