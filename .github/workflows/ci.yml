@@ -135,6 +135,8 @@ jobs:
     if: contains(fromJSON(needs.select.outputs.proofs), 'linux-windows-port')
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # Many small synced writes can outlast the 30-second child limit on a slow hosted disk (#546).
+    env: { TMPDIR: /dev/shm }
     steps: *shard
 
   pack:
