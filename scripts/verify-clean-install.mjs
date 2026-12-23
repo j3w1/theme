@@ -134,6 +134,11 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3StackBar: 11 * 1024, // measured 9710 B (+10 % = 10681 B, next KiB; composes J3Button and J3Skeleton)
   J3Gauge: 4 * 1024, // measured 2967 B (+10 % = 3264 B, next KiB)
   J3Latency: 34 * 1024, // measured 30885 B (+10 % = 33974 B, next KiB; composes J3Gauge and J3Chart compact sparkline)
+  J3Heatmap: 28 * 1024, // measured 25890 B (+10 % = 28479 B, next KiB; composes useOperationsPlot -> J3Table, J3Button, J3Skeleton, J3EmptyState, J3ErrorState)
+  J3Funnel: 28 * 1024, // measured 25313 B (+10 % = 27845 B, next KiB; composes useOperationsPlot -> J3Table, J3Button, J3Skeleton, J3EmptyState, J3ErrorState)
+  J3Gantt: 28 * 1024, // measured 25621 B (+10 % = 28184 B, next KiB; composes useOperationsPlot -> J3Table, J3ScrollArea, J3Button, J3Skeleton, J3EmptyState, J3ErrorState)
+  J3MilestoneTrack: 28 * 1024, // measured 25352 B (+10 % = 27888 B, next KiB; composes useOperationsPlot -> J3Table, J3Status, J3Button, J3Skeleton, J3EmptyState, J3ErrorState)
+  J3UptimeBar: 28 * 1024, // measured 25404 B (+10 % = 27945 B, next KiB; composes useOperationsPlot -> J3Table, J3Button, J3Skeleton, J3EmptyState, J3ErrorState)
   J3Graph: 26 * 1024, // measured 23328 B (+10 % = 25661 B, next KiB; composes J3Button, J3NodeChip, J3Status, rectilinear visibility-grid router, comet animation, pan/zoom/touch, and contrast-enforced region colours)
   J3NodeChip: 13 * 1024, // measured 11235 B (+10 % = 12359 B, next KiB; composes J3Icon, J3Status, J3Tooltip, compact/default densities, and strict identity colour validation)
   J3FxRate: 15 * 1024, // measured 13946 B (+10 % = 15341 B, next KiB; composes J3CurrencyCoin, J3Status change pill, mini sparkline, J3Skeleton, and J3ErrorState)
@@ -737,6 +742,11 @@ export default defineConfig({
       <J3StackBar label="Capacity" :items="[{ label: 'Photos', value: 48 }, { label: 'Logs', value: 26 }]" @select="(item) => item" />
       <J3Gauge label="Weekly compute" caption="Resets Thu 04:00" :value="73" :max="100" :marker="71" marker-label="Now · day 5 of 7" pace-warning="At this pace it runs out Wed 22:00" />
       <J3Latency label="Sync API" :value="148" :max="500" :items="[122, 135, 181, 115, 152, 142, 148]" />
+      <J3Heatmap label="Deploys by hour" :items="[{ label: 'Mon 00:00', value: 4 }, { label: 'Tue 00:00', value: 9 }]" :columns="2" @select="(_item, index: number) => index" @retry="() => undefined" />
+      <J3Funnel label="Order pipeline" :items="[{ label: 'Quoted', value: 240 }, { label: 'Delivered', value: 84 }]" @select="(item) => item.label" @retry="() => undefined" />
+      <J3Gantt label="April schedule" :items="[{ label: 'Production', start: 3, end: 14, progress: 0.85, range: 'Apr 4–14' }]" :today="13" :max="30" @select="(item) => item.label" @retry="() => undefined" />
+      <J3MilestoneTrack label="Container route" :items="[{ label: 'Factory · Shenzhen', planned: 'Apr 04', actual: 'Apr 04', state: 'ok' }]" @select="(item) => item.label" @retry="() => undefined" />
+      <J3UptimeBar label="Dispatch API" :items="[{ label: 'Check #1', state: 'up', value: 120 }, { label: 'Check #2', state: 'degraded', value: 410 }]" @select="(item) => item.label" @retry="() => undefined" />
       <J3Graph label="Review handoffs" :height="280" :nodes="[{ id: 'plan', label: 'Planner', state: 'working', x: 0, y: 0 }, { id: 'review', label: 'Verifier', state: 'review', x: 300, y: 0 }]" :links="[{ id: 'r1', from: 'plan', to: 'review', label: 'Review' }]" model-value="plan" @select="(node) => node.id" />
       <J3NodeChip label="Verifier" role="Scout" model="Neon" state="review" density="compact" :selected="false" @select="() => undefined" />
       <J3FxRate base="USD" quote="CNY" :rate="7.2485" :bid="7.2473" :ask="7.2497" :change-pct="0.42" :sparkline="[7.21, 7.22, 7.2485]" @retry="() => undefined" />
@@ -894,6 +904,24 @@ import type { J3ListRowProps } from "@j3w1/ui";
 import type { J3ActivityRowProps } from "@j3w1/ui";
 import type { J3SparklineEvents, J3SparklineProps, J3SparklineType } from "@j3w1/ui";
 import type { J3GaugeItem, J3GaugeProps, J3LatencyProps, J3StackBarItem, J3StackBarProps } from "@j3w1/ui";
+import type {
+  J3FunnelEvents,
+  J3FunnelItem,
+  J3FunnelProps,
+  J3GanttEvents,
+  J3GanttItem,
+  J3GanttProps,
+  J3HeatmapEvents,
+  J3HeatmapItem,
+  J3HeatmapProps,
+  J3MilestoneTrackEvents,
+  J3MilestoneTrackItem,
+  J3MilestoneTrackProps,
+  J3UptimeBarEvents,
+  J3UptimeBarItem,
+  J3UptimeBarProps,
+  J3UptimeBarState,
+} from "@j3w1/ui";
 import type { J3DataTableEvents, J3DataTableProps, J3FilterBarEvents, J3FilterBarProps, J3TableColumn, J3TableEvents, J3TableProps, J3TableRow, J3TableSort, J3TableSortDirection } from "@j3w1/ui";
 import type { J3GraphDensity, J3GraphGroup, J3GraphLink, J3GraphMethods, J3GraphNode, J3GraphProps, J3NodeChipProps } from "@j3w1/ui";
 // C5 components: one import type statement each (C5 coordinator).
@@ -1353,6 +1381,32 @@ export const badGaugeMax: J3GaugeProps = { max: "100%" };
 export const latencyProps: J3LatencyProps = { label: "Sync API", value: 148, max: 500, items: [122, 135, 181], selectable: false };
 // @ts-expect-error J3Latency max is a number.
 export const badLatencyMax: J3LatencyProps = { max: "500ms" };
+export const heatmapItem: J3HeatmapItem = { label: "Mon 09:00", value: 12, day: 1 };
+export const heatmapProps: J3HeatmapProps = { label: "Deploys", items: [heatmapItem, 4], columns: 24, rowNames: ["Mon"], offset: 1, calendar: false, masked: false, loading: false, error: "", selectable: true };
+export type HeatmapEventsCheck = J3HeatmapEvents;
+// @ts-expect-error J3Heatmap columns is a number.
+export const badHeatmapColumns: J3HeatmapProps = { columns: "24" };
+export const funnelItem: J3FunnelItem = { label: "Quoted", value: 240 };
+export const funnelProps: J3FunnelProps = { label: "Order pipeline", items: [funnelItem], loading: false, error: "", selectable: true };
+export type FunnelEventsCheck = J3FunnelEvents;
+// @ts-expect-error J3Funnel loading is a boolean.
+export const badFunnelLoading: J3FunnelProps = { loading: "yes" };
+export const ganttItem: J3GanttItem = { label: "Production", start: 3, end: 14, progress: 0.85, range: "Apr 4–14" };
+export const ganttProps: J3GanttProps = { label: "April schedule", items: [ganttItem], max: 30, today: 13, loading: false, error: "", selectable: true };
+export type GanttEventsCheck = J3GanttEvents;
+// @ts-expect-error J3Gantt today is a number.
+export const badGanttToday: J3GanttProps = { today: "Apr 13" };
+export const milestoneItem: J3MilestoneTrackItem = { label: "Factory · Shenzhen", planned: "Apr 04", actual: "Apr 04", delay: 0, state: "ok" };
+export const milestoneTrackProps: J3MilestoneTrackProps = { label: "Container route", items: [milestoneItem], loading: false, error: "", selectable: true };
+export type MilestoneTrackEventsCheck = J3MilestoneTrackEvents;
+// @ts-expect-error J3MilestoneTrack loading is a boolean.
+export const badMilestoneLoading: J3MilestoneTrackProps = { loading: "yes" };
+export const uptimeState: J3UptimeBarState = "degraded";
+export const uptimeItem: J3UptimeBarItem = { label: "Check #1", state: uptimeState, value: 120 };
+export const uptimeBarProps: J3UptimeBarProps = { label: "Dispatch API", items: [uptimeItem], loading: false, error: "", selectable: true };
+export type UptimeBarEventsCheck = J3UptimeBarEvents;
+// @ts-expect-error J3UptimeBar loading is a boolean.
+export const badUptimeLoading: J3UptimeBarProps = { loading: "yes" };
 export const tableSortDirection: J3TableSortDirection = "desc";
 export const tableSort: J3TableSort = { key: "id", direction: tableSortDirection };
 export const tableColumn: J3TableColumn = { key: "amount", label: "Amount", numeric: true, money: true, filter: "text", sortable: true, fill: false };

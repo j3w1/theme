@@ -150,6 +150,17 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3StackBar | Each legend segment button (populated) | J3Button's ring |
 | J3Gauge | none | no focusable element of its own |
 | J3Latency | The recent-samples sparkline surface (when items contains at least one finite sample) | 1 px solid v5 focus red, 2 px inside its edge |
+| J3Heatmap | The interactive heatmap surface (role slider) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3Heatmap | The View as table toggle button | J3Button's ring |
+| J3Funnel | The interactive funnel surface (role slider) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3Funnel | The View as table toggle button | J3Button's ring |
+| J3Gantt | The interactive schedule surface (role slider) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3Gantt | The horizontal schedule scroll viewport on coarse pointers (tabindex 0) | 1 px solid v5 focus red, 3 px inside its edge |
+| J3Gantt | The View as table toggle button | J3Button's ring |
+| J3MilestoneTrack | The interactive milestone track surface (role slider) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3MilestoneTrack | The View as table toggle button | J3Button's ring |
+| J3UptimeBar | The interactive uptime history surface (role slider) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3UptimeBar | The View as table toggle button | J3Button's ring |
 | J3Table | Its horizontal scroll area viewport, when columns overflow (tabindex 0) | J3ScrollArea's ring |
 | J3DataTable | The toolbar search input (when filterable without inline column filters) | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
 | J3DataTable | The Show numbers switch | 1 px solid v5 focus red, 2 px outside its edge |
