@@ -3,10 +3,12 @@ import { expect, test } from "../../../../tests/browser/evidence-fixture.mjs";
 import { verification } from "../../../../tests/browser/verification.mjs";
 import { drive } from "../../../../scripts/tooling/parity.mjs";
 
-// The link starts late on line 1 and ends early on line 2, so the middle of its whole box lies between the lines.
-const WRAPPED = `<p style="width:220px;margin:40px;font:16px/40px monospace">See the <a id="link" href="#x">release notes page</a> now.</p>`;
+// The link starts 120 px into line 1 and ends early on line 2, so the middle of its whole box lies between the lines.
+// The spacer and the forced break keep it on two lines whatever font the machine has.
+const WRAPPED = `<p style="margin:40px;font:16px/40px monospace"><span style="display:inline-block;width:120px"></span><a id="link" href="#x">release notes<br>page</a> now.</p>`;
 const matches = (page, pseudo) => page.locator("#link").evaluate((link, pseudo) => link.matches(pseudo), pseudo);
-const lines = page => page.locator("#link").evaluate(link => [...link.getClientRects()].map(({ x, y, width, height }) => ({ x, y, width, height })));
+// The link's drawn line boxes; the forced break itself is an empty one.
+const lines = page => page.locator("#link").evaluate(link => [...link.getClientRects()].filter(({ width }) => width > 0).map(({ x, y, width, height }) => ({ x, y, width, height })));
 
 test("the first-line point reaches a wrapped link that its box centre misses", verification({
   component: "j3link", category: "structure", states: ["hover", "pressed"], variants: ["wrapped"],
