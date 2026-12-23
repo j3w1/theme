@@ -51,49 +51,32 @@ is built from `packages/ui/src/` by `pnpm --filter @j3w1/ui build`.
 CI rules and the v5 check pipeline live in `docs/ci.md` (`scripts/ci/proofs.json`
 and `scripts/ci/select.mjs`). Every push, pull request and `workflow_dispatch`
 runs the core checks and selects applicable port jobs. Tags run all nine
-ports. `release-gate` is the required check. Inspect the CI plan before you push:
+ports. `release-gate` is the required check.
 
-```
-node scripts/ci/select.mjs --event pull_request --base origin/v5 --head HEAD
-```
+Checks run only on GitHub's hosted CI, never on the shared development host
+(decision by j3w1, 2026-12-24):
 
-Heavy tests run on GitHub; run only the quick checks locally (owner decision,
-card `oq-43c4a5d4`, Telegram update 250261403):
-
-1. **Locally (quick checks only):** `pnpm run generate` (after any source
-   change; `pnpm run check` only reports drift), `pnpm run validate`,
-   `pnpm run check`, `pnpm test` (unit), `pnpm --filter @j3w1/ui build`,
-   `pnpm --filter @j3w1/ui typecheck`, `pnpm --filter @j3w1/ui test` (and
-   `npm run build && npm run test:dist` plus one `test:smoke` where applicable).
-   **No local `test:all`, no parallel Playwright or parity runs.**
-2. **Hosted (full suite & parity):** the full browser suite (`test:browser:ui`,
-   `test:browser:ports`, `ui:pack` + `ui:proof`, and Windows jobs) runs hosted
-   on the pull request (CI selection) or by `workflow_dispatch` on the branch
-   when the change needs the whole matrix. A job is done only when the hosted
-   gate (`release-gate` on pull requests, `release-gate (non-PR)` on
-   `workflow_dispatch` / push runs) is green on the exact head. Run the P5
-   v1.38 parity matrix hosted via `.github/workflows/parity.yml`
-   (`workflow_dispatch`, inputs `components`, `ref`, `scales`; never
-   a required gate) and download its artifacts (`parity-report.json`,
-   `summary.json`, per-capture `diff.png`, `allowances.json`) with
-   `gh run download` instead of running parity locally.
-3. **Local browser debugging:** run a local browser test only to debug one
-   failing spec, niced and with one worker (`nice -n 10 ... --workers=1`).
+1. **On the host:** run only the generator, once per change that needs it, and
+   commit what it writes: `nice -n 15 node scripts/generate.mjs`. Run no test,
+   typecheck, build, lint, `validate` or `check` there, not even for one file.
+2. **On GitHub:** push, and CI selects and runs the checks. Put several small
+   fixes in one push. Use `workflow_dispatch` on the branch when the change
+   needs the whole matrix. Read the result before you ask for a merge: a job is
+   done only when the hosted gate (`release-gate` on pull requests,
+   `release-gate (non-PR)` on `workflow_dispatch` / push runs) is green on the
+   exact head.
+3. **Parity:** run the P5 v1.38 matrix with `.github/workflows/parity.yml`
+   (`workflow_dispatch`, inputs `components`, `ref`, `scales`; never a required
+   gate). Download its artifacts (`parity-report.json`, `summary.json`,
+   per-capture `diff.png`, `allowances.json`) with `gh run download`.
 4. **Unrelated hosted failures:** on a hosted failure in code the change does
    not touch, re-run the failed jobs once; a second failure means diagnose. No
    gate, tolerance or test is weakened, and the evidence rules in "Execution
    evidence" are unchanged.
 
-`pnpm run test:all` (`npm run test:all`) remains the defined whole-suite
-command in `package.json` for the retained Linux suites (source validation,
-drift check, `@j3w1/ui` build/typecheck/unit tests, root unit and port tests
-including the density contract, package pack + clean-install proof, and the
-`@j3w1/ui` and site-independent Windows port Playwright suites), while hosted
-CI (PR selection and `workflow_dispatch`) executes those suites as separate
-jobs rather than locally on the dev box; the 4 `windows-*` jobs run on
-`windows-latest` in CI. The old 4.0 Astro site build, `tests/dist/*.test.js`,
-and site-dependent `tests/browser/` specs are explicitly deferred until Job 4
-replaces the site (`docs/ci.md`).
+`docs/ci.md` lists what each job runs. The old 4.0 Astro site build,
+`tests/dist/*.test.js` and site-dependent `tests/browser/` specs are deferred
+until Job 4 replaces the site.
 
 On v5, the active Playwright suites (`test:browser:ui` and `test:browser:ports`)
 use the `list` reporter and do not write `test-results/evidence.json` while the
@@ -172,10 +155,9 @@ This summarises the rules above and in `README.md`; it adds none.
   request, delivered as a Pod objective with `pod deliver`. Theme 5.0 work
   targets `v5`.
 - The CI pipeline and deferred 4.0 site suites are documented in `docs/ci.md`
-  (`scripts/ci/select.mjs`, `scripts/ci/proofs.json`). Run quick checks locally
-  before you push; heavy browser suites and the whole-suite matrix run as
-  hosted CI jobs on GitHub (PR selection or `workflow_dispatch`; do not run
-  `pnpm run test:all` locally). `release-gate` on the exact PR head (or
+  (`scripts/ci/select.mjs`, `scripts/ci/proofs.json`). All checks run as hosted
+  CI jobs on GitHub (PR selection or `workflow_dispatch`), none on the
+  development host. `release-gate` on the exact PR head (or
   `release-gate (non-PR)` on `workflow_dispatch` / push) is the required gate.
   Active v5 Playwright runs do not write `test-results/evidence.json` while the
   4.0 site-wide suite is deferred until Job 4.

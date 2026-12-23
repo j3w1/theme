@@ -106,6 +106,9 @@ Windows jobs. The registry in `scripts/ci/proofs.json`
 records each command. The `conditional` list gives possible jobs by event
 and ref. Runtime checks still decide publication and Dependabot eligibility.
 
+Checks run on GitHub, never on the shared development host; see `AGENTS.md`,
+The check loop. The commands below are for another computer.
+
 To run a single shard after generation and a UI build, use
 `REQUIRE_UI_DIST=1 node scripts/ci/shards.mjs linux-core` with its job name.
 The local default selects all ports. Set `PORTS='["warp"]'` to reproduce a
@@ -115,19 +118,16 @@ passes fail. The file partition test compares full coverage to the root glob.
 
 `pnpm run test:all` remains the defined whole-suite command in `package.json`
 for the active Linux suites, while hosted CI (PR selection and
-`workflow_dispatch`) runs those suites as separate jobs (do not run `test:all`
-or parallel Playwright suites locally; see `AGENTS.md`). The four native runner
-jobs require `windows-latest`. Local unit runs can skip platform-specific tests
+`workflow_dispatch`) runs those suites as separate jobs. The four native runner
+jobs require `windows-latest`. Unit runs outside CI can skip platform-specific tests
 or tests requiring PowerShell. Check the reported skip counts.
 
 ## Visual harness self-test
 
-`node --test tests/ci-visual.test.js` exercises the exact RGBA and geometry
+`tests/ci-visual.test.js` exercises the exact RGBA and geometry
 comparison in [visual.mjs](../scripts/ci/visual.mjs). The synthetic Playwright
-fixtures run hosted in `ui-browser`; to debug a single failing spec locally,
-run `nice -n 10 pnpm --filter @j3w1/ui exec playwright test visual.spec.mjs --workers=1`
-with the same Playwright Chromium installed by `ui-browser`. This exercises
-only the harness. Activate each ported check with its batch.
+fixtures run hosted in `ui-browser`. They exercise only the harness. Activate
+each ported check with its batch.
 
 The desktop and narrow projects each render a reference and an independent
 matching specimen. Deliberate one-pixel changes, shifted boxes, missing
