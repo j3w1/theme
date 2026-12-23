@@ -128,8 +128,10 @@ export default {
       kit: "#pf-doc-viewer",
       parts: {
         bar: ".dv-bar, .j3-doc-viewer-bar",
+        "previous-icon": ":is(.dv-bar button[aria-label='Previous page'], .j3-doc-viewer-bar button[aria-label='Previous page']) svg",
         "copy-text-icon": ":is(.dv-bar button[aria-label='Copy page text'], .j3-doc-viewer-bar button[aria-label='Copy page text']) svg",
         "copy-link-icon": ":is(.dv-bar button[aria-label='Copy link'], .j3-doc-viewer-bar button[aria-label='Copy link']) svg",
+        "current-number": ".dv-thumb-btn[aria-current] .dv-thumb-num, .j3-doc-viewer-thumb[aria-current] .j3-doc-viewer-thumb-number",
         page: ".pdf-sheet, .j3-doc-viewer-sheet",
         paragraph: ":is(.pdf-sheet, .j3-doc-viewer-sheet) section:nth-of-type(1) p:nth-of-type(1)",
       },

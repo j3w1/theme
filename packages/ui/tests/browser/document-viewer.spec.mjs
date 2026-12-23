@@ -184,6 +184,42 @@ test("J3DocumentViewer zooms around the pointer, pans with it and keeps its plac
   await expect(zoom).toHaveText("150%");
 });
 
+test("J3DocumentViewer page numbers change ink at 720 px, with a mouse or touch, and follow the highlight in forced colours", verification({
+  component, category: "appearance",
+  states: ["rest", "forced-colors"], variants: ["wide", "narrow"],
+  note: "Chromium computed colours at 721 and 720 px with a mouse and with an emulated coarse pointer; v1.38 switches on width alone.",
+}), async ({ browser }) => {
+  const inks = async (options) => {
+    const context = await browser.newContext(options);
+    const page = await context.newPage();
+    try {
+      const viewer = await fixture(page);
+      await page.mouse.move(0, 0);
+      return await viewer.locator(".j3-doc-viewer-thumb-number").evaluateAll((numbers) => numbers.map((number) => {
+        const button = number.closest("button");
+        // The fills and inks ease in, so the end state is read.
+        for (const animation of button.getAnimations({ subtree: true })) animation.finish();
+        const probe = document.body.appendChild(document.createElement("i"));
+        probe.style.color = "var(--color-v5-bright)";
+        const bright = getComputedStyle(probe).color;
+        probe.remove();
+        const ink = getComputedStyle(number).color;
+        return { current: button.getAttribute("aria-pressed") === "true", bright: ink === bright, button: ink === getComputedStyle(button).color };
+      }));
+    } finally { await context.close(); }
+  };
+  for (const touch of [false, true]) {
+    const wide = await inks({ viewport: { width: 721, height: 900 }, hasTouch: touch, isMobile: touch });
+    expect(wide.length).toBeGreaterThan(1);
+    expect(wide.every(({ bright }) => bright), `721 px, touch ${touch}`).toBe(true);
+    const narrow = await inks({ viewport: { width: 720, height: 900 }, hasTouch: touch, isMobile: touch });
+    expect(narrow.every(({ button }) => button), `720 px, touch ${touch}`).toBe(true);
+    expect(narrow.find(({ current }) => current).bright, `720 px current page, touch ${touch}`).toBe(false);
+  }
+  const forced = await inks({ viewport: { width: 1280, height: 800 }, forcedColors: "active" });
+  expect(forced.find(({ current }) => current).button, "the current number uses the highlight's own text colour").toBe(true);
+});
+
 test("J3DocumentViewer fits 1440 px and 412 px, touch, forced colours and server rendering", verification({
   component, category: "reflow",
   states: ["desktop-1440", "mobile-412", "coarse-pointer", "forced-colors", "ssr-hydrate"], variants: ["single", "split", "fullscreen"],

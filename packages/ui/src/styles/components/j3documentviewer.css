@@ -144,13 +144,9 @@
   .j3-doc-viewer-thumb > .j3-button-label { display: contents; }
 
   .j3-doc-viewer-thumb-number {
+    color: var(--color-v5-bright);
     font-size: var(--v5-type-font-caption);
     font-weight: var(--font-weight-bold);
-  }
-
-  /* With a mouse v1.38 keeps the bright ink on the current page's number; touch shows the heading ink. */
-  @media (hover: hover) {
-    .j3-doc-viewer-thumb-number { color: var(--color-v5-bright); }
   }
 
   .j3-doc-viewer-thumb-label {
@@ -285,6 +281,9 @@
 
     .j3-doc-viewer-thumbs { display: flex; }
 
+    /* v1.38 draws page numbers bright above this width and in the thumbnail's own ink below it. */
+    .j3-doc-viewer-thumb-number { color: inherit; }
+
     .j3-doc-viewer-panes--split {
       grid-template-columns: minmax(0, 1fr);
       grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
@@ -314,6 +313,6 @@
       forced-color-adjust: none;
     }
 
-    .j3-doc-viewer-thumbs > .j3-button[aria-pressed="true"] .j3-doc-viewer-thumb-label { color: inherit; }
+    .j3-doc-viewer-thumbs > .j3-button[aria-pressed="true"] :is(.j3-doc-viewer-thumb-number, .j3-doc-viewer-thumb-label) { color: inherit; }
   }
 }
