@@ -33,7 +33,7 @@
     outline: var(--v5-size-hair) solid var(--color-v5-focus);
     outline-offset: 2px;
   }
-  /* A247, A250: a one-line row stays 24 px at every text scale (as in j3checkbox.css); a label that does not fit wraps
+  /* A247, A250: a one-line row stays 24 px at every text scale, as J3Checkbox does; a label that does not fit wraps
      and grows the row instead of running out as v1.38's nowrap does (WCAG 1.4.10). */
   .j3-switch .j3-switch-label {
     min-width: 0;
