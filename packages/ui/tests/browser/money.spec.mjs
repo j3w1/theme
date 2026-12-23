@@ -450,10 +450,12 @@ test("#598: J3CashFlow's totals stay inside a card narrower than they are, with 
     const round = n => Math.round(n * 10) / 10, card = room.querySelector(".j3-cash-flow"), head = room.querySelector(".j3-cash-flow-head").getBoundingClientRect();
     return { name: room.dataset.name, content: round(head.width),
       totals: [...room.querySelectorAll(".j3-cash-flow-tot")].map(tot => {
-        const box = tot.getBoundingClientRect(), range = document.createRange();
+        const range = document.createRange();
         range.selectNodeContents(tot.querySelector("small"));
         return { lines: new Set([...range.getClientRects()].map(rect => Math.round(rect.top))).size,
-          inside: box.left >= head.left - 0.1 && box.right <= head.right + 0.1 };
+          // The total, its label and its amount stay inside the card; only a unit code may stick out.
+          inside: [tot, tot.querySelector("small"), tot.querySelector(".j3-money")].map(el => el.getBoundingClientRect()).every(rect => rect.left >= head.left - 0.1 && rect.right <= head.right + 0.1),
+          codeTooWide: [...tot.querySelectorAll(".j3-money-code")].some(code => tot.querySelector("small").getBoundingClientRect().width + parseFloat(getComputedStyle(tot).columnGap) + code.scrollWidth > head.width) };
       }),
       scroll: [room.scrollWidth - room.clientWidth, card.scrollWidth - card.clientWidth],
       boxes: [...room.querySelectorAll(".j3-cash-flow-tot, .j3-cash-flow-tot > small, .j3-money, .j3-money-num, .j3-money-code")].map(el => {
@@ -468,8 +470,10 @@ test("#598: J3CashFlow's totals stay inside a card narrower than they are, with 
     const on = await read();
     expect(on.map(item => item.content)).toEqual([64, 80, 91, 480, 64, 80, 91, 480]);
     expect(on.filter(item => item.totals.length !== 3 || item.totals.some(tot => tot.lines !== 1 || !tot.inside)).map(({ name, totals }) => ({ name, totals }))).toEqual([]);
-    // One known exception, the same without the room: at 64 px and 200 % text the net total's unit code is wider than what its label leaves.
-    expect(on.filter(item => item.scroll.some(Boolean)).map(item => item.name)).toEqual(text === "200%" ? ["ltr 64", "rtl 64"] : []);
+    // One accepted exception (Analyst A269): at 64 px and 200 % text the net total's label, gap and unit code are wider than the card.
+    const scrolling = on.filter(item => item.scroll.some(Boolean));
+    expect(scrolling.map(item => item.name)).toEqual(text === "200%" ? ["ltr 64", "rtl 64"] : []);
+    expect(scrolling.filter(item => !item.totals[2].codeTooWide)).toEqual([]);
     expect(on).toEqual(off);
     const stops = [];
     for (let i = 0; i < 100; i += 1) {
