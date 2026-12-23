@@ -1743,6 +1743,98 @@ Import from `@j3w1/ui`.
 | `items` | `readonly J3ChartItem[]` | No | — |
 | `selectable` | `boolean \| "all"` | No | — |
 
+## J3Heatmap
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | No | — |
+| `items` | `readonly J3HeatmapItem[]` | No | — |
+| `columns` | `number` | No | `24` |
+| `rowNames` | `readonly string[]` | No | — |
+| `offset` | `number` | No | — |
+| `calendar` | `boolean` | No | `false` |
+| `masked` | `boolean` | No | `false` |
+| `loading` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `select` | `item: J3HeatmapItem, index: number` |
+| `retry` | — |
+
+## J3Funnel
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | No | — |
+| `items` | `readonly J3FunnelItem[]` | No | — |
+| `loading` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `select` | `item: J3FunnelItem, index: number` |
+| `retry` | — |
+
+## J3Gantt
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | No | — |
+| `items` | `readonly J3GanttItem[]` | No | — |
+| `max` | `number` | No | — |
+| `today` | `number` | No | — |
+| `loading` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `select` | `item: J3GanttItem, index: number` |
+| `retry` | — |
+
+## J3MilestoneTrack
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | No | — |
+| `items` | `readonly J3MilestoneTrackItem[]` | No | — |
+| `loading` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `select` | `item: J3MilestoneTrackItem, index: number` |
+| `retry` | — |
+
+## J3UptimeBar
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | No | — |
+| `items` | `readonly J3UptimeBarItem[]` | No | — |
+| `loading` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `select` | `item: J3UptimeBarItem, index: number` |
+| `retry` | — |
+
 ## J3Table
 
 Import from `@j3w1/ui`.
@@ -1785,7 +1877,7 @@ Import from `@j3w1/ui`.
 | `columns` | `readonly J3TableColumn[]` | No | — |
 | `columnSet` | `readonly J3TableRow[]` | No | — |
 | `rows` | `readonly J3TableRow[]` | No | — |
-| `rowKey` | `string` | No | `"id"` |
+| `rowKey` | `string` | No | — |
 | `label` | `string` | No | — |
 | `empty` | `string` | No | — |
 | `loading` | `boolean` | No | `false` |
@@ -1799,6 +1891,10 @@ Import from `@j3w1/ui`.
 | `query` | `string` | No | — |
 | `pageSize` | `number` | No | — |
 | `bulkLabel` | `string` | No | — |
+| `virtual` | `boolean` | No | — |
+| `height` | `number` | No | — |
+| `rowHeight` | `number` | No | — |
+| `overscan` | `number` | No | — |
 | `selectable` | `boolean \| "all"` | No | — |
 
 | Slot | Props |
@@ -1816,6 +1912,11 @@ Import from `@j3w1/ui`.
 | `update:filters` | `filters: Record<string, J3ChoiceValue>` |
 | `bulk` | `selected: J3TableRowKey[]` |
 | `retry` | — |
+
+| Method | Parameters | Returns |
+| --- | --- | --- |
+| `measure` | — | `void` |
+| `scrollToIndex` | `index: number, align?: "start" \| "center" \| "end" \| "nearest"` | `void` |
 
 ## J3FilterBar
 
@@ -2061,6 +2162,75 @@ Import from `@j3w1/ui`.
 | `resolve` | — |
 | `retry` | — |
 
+## J3AllocationSplit
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `title` | `string` | No | `"Allocation"` |
+| `currency` | `string` | No | `"USD"` |
+| `items` | `readonly J3AllocationSplitItem[]` | No | — |
+| `loading` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `select` | `item: J3AllocationSplitItem` |
+| `retry` | — |
+
+## J3CashFlow
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `title` | `string` | No | `"Cash flow"` |
+| `currency` | `string` | No | `"USD"` |
+| `periods` | `readonly J3CashFlowPeriod[]` | No | — |
+| `loading` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `select` | `period: J3CashFlowPeriod` |
+| `retry` | — |
+
+## J3Budget
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | No | `"Monthly logistics budget"` |
+| `spent` | `number` | No | `0` |
+| `limit` | `number` | No | `1000` |
+| `currency` | `string` | No | `"USD"` |
+| `variant` | `"bar" \| "ring" \| "both"` | No | `"both"` |
+| `period` | `string` | No | `"Dec 2026 · day 14 of 31"` |
+| `pacePct` | `number` | No | — |
+| `loading` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+## J3PnLCalendar
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `month` | `string` | No | `"Dec 2026"` |
+| `currency` | `string` | No | `"USD"` |
+| `days` | `readonly J3PnLDay[]` | No | — |
+| `startOffset` | `number` | No | `2` |
+| `loading` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `select` | `day: J3PnLDay` |
+
 ## J3PlatformMark
 
 Import from `@j3w1/ui`.
@@ -2239,6 +2409,24 @@ Import from `@j3w1/ui`.
 | `rotate` | — |
 | `keyboard` | — |
 
+## J3TextViewer
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `title` | `string` | No | `"Text file"` |
+| `text` | `string` | No | — |
+| `lineNumbers` | `boolean` | No | `true` |
+| `wrap` | `boolean` | No | `true` |
+| `loading` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `retry` | — |
+
 ## J3Code
 
 Import from `@j3w1/ui`.
@@ -2412,6 +2600,33 @@ Import from `@j3w1/ui`.
 | Event | Payload |
 | --- | --- |
 | `select` | `item: J3DiagnosticItem` |
+
+## J3SettingsPanel
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `title` | `string` | No | — |
+| `items` | `readonly J3SettingsItem[]` | No | — |
+| `sections` | `readonly J3SettingsSection[]` | No | — |
+| `activeSection` | `string` | No | — |
+| `footerLink` | `J3SettingsFooterLink` | No | — |
+| `unsaved` | `number` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+| `control` | `scope: { item: J3SettingsRow \| J3SettingsItem }` |
+
+| Event | Payload |
+| --- | --- |
+| `update:activeSection` | `id: string` |
+| `change` | `change: J3SettingsChange` |
+| `action` | `row: J3SettingsAction` |
+| `save` | — |
+| `reset` | — |
 
 ## J3ExampleFrame
 

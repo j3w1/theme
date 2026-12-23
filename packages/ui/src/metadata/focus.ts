@@ -377,6 +377,29 @@ export const focusRings = {
   J3Latency: [
     { part: "The recent-samples sparkline surface (when items contains at least one finite sample)", selector: "figure.j3-chart > svg.j3-point", ring: { offset: -2 } },
   ],
+  // Slider precedes toggle because focus.spec.mjs clicks closed parts sequentially on one specimen and clicking
+  // View as table unmounts the slider surface; DOM Tab order puts View as table before the slider.
+  J3Heatmap: [
+    { part: "The interactive heatmap surface (role slider)", selector: '.j3-plot-body[role="slider"]', ring: { offset: 2 } },
+    { part: "The View as table toggle button", selector: "button.j3-plot-toggle", ring: "J3Button" },
+  ],
+  J3Funnel: [
+    { part: "The interactive funnel surface (role slider)", selector: '.j3-plot-body[role="slider"]', ring: { offset: 2 } },
+    { part: "The View as table toggle button", selector: "button.j3-plot-toggle", ring: "J3Button" },
+  ],
+  J3Gantt: [
+    { part: "The interactive schedule surface (role slider)", selector: '.j3-plot-body[role="slider"]', ring: { offset: 2 } },
+    { part: "The horizontal schedule scroll viewport on coarse pointers (tabindex 0)", selector: ".j3-gantt-scroll > .j3-scroll-area-viewport", ring: { offset: -3 }, coarse: true },
+    { part: "The View as table toggle button", selector: "button.j3-plot-toggle", ring: "J3Button" },
+  ],
+  J3MilestoneTrack: [
+    { part: "The interactive milestone track surface (role slider)", selector: '.j3-plot-body[role="slider"]', ring: { offset: 2 } },
+    { part: "The View as table toggle button", selector: "button.j3-plot-toggle", ring: "J3Button" },
+  ],
+  J3UptimeBar: [
+    { part: "The interactive uptime history surface (role slider)", selector: '.j3-plot-body[role="slider"]', ring: { offset: 2 } },
+    { part: "The View as table toggle button", selector: "button.j3-plot-toggle", ring: "J3Button" },
+  ],
   J3Table: [
     { part: "Its horizontal scroll area viewport, when columns overflow (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
   ],
@@ -432,6 +455,21 @@ export const focusRings = {
     { part: "Secondary or tertiary action button (Resolve, Unlink)", selector: ".j3-reconcile-actions > button.j3-button:not(.j3-button--primary)", ring: "J3Button" },
     { part: "Primary action button (Confirm match, Find match)", selector: ".j3-reconcile-actions > button.j3-button--primary", ring: { offset: 1 } },
   ],
+  // Interactive chart parts precede j3-plot-toggle because focus.spec.mjs clicks entries sequentially on one specimen
+  // and clicking j3-plot-toggle switches to table view; Tab order is verified independently by DOM order.
+  J3AllocationSplit: [
+    { part: "Each category row button", selector: "button.j3-allocation-split-row", ring: { offset: 2 } },
+    { part: "The View as table toggle button", selector: "button.j3-plot-toggle", ring: "J3Button" },
+  ],
+  J3CashFlow: [
+    { part: "Each period column button", selector: "button.j3-cash-flow-col", ring: { offset: 2 } },
+    { part: "The View as table toggle button", selector: "button.j3-plot-toggle", ring: "J3Button" },
+  ],
+  J3Budget: [],
+  J3PnLCalendar: [
+    { part: "The calendar heat-map slider surface (role slider)", selector: '.j3-plot-body[role="slider"]', ring: { offset: 2 } },
+    { part: "The View as table toggle button", selector: "button.j3-plot-toggle", ring: "J3Button" },
+  ],
   // C5 components (C5 coordinator).
   J3PlatformMark: [],
   J3BarcodeLabel: [],
@@ -462,6 +500,15 @@ export const focusRings = {
     { part: "The Full screen button (while connected)", selector: '.j3-remote-frame-tools > button[aria-label="Full screen"]', ring: "J3Button" },
     { part: "The Pause button (while connected)", selector: '.j3-remote-frame-tools > button:last-child', ring: "J3Button" },
     { part: "Connect, Reconnect or Resume on the screen (its frame clears while the ring shows)", selector: ".j3-remote-frame-action > button.j3-button", ring: { offset: 1 } },
+  ],
+  J3TextViewer: [
+    { part: "The viewer, whose keys work while it or a control inside it has focus (the ring moves 1 px inside the edge in full screen)", selector: 'section.j3-text-viewer[tabindex="0"]', ring: { offset: 2 } },
+    { part: "The Find in text input", selector: ".j3-text-viewer-actions .j3-text-field-input", ring: { frame: ".j3-text-field-box" } },
+    { part: "The Wrap button", selector: "button.j3-text-viewer-wrap", ring: "J3Button" },
+    { part: "The Lines button", selector: "button.j3-text-viewer-numbers", ring: "J3Button" },
+    { part: "The Copy text button", selector: ".j3-text-viewer-actions > .j3-copy-button > button.j3-button", ring: "J3Button" },
+    { part: "The Full screen button (Exit in full screen)", selector: "button.j3-text-viewer-screen", ring: "J3Button" },
+    { part: "The text's scroll viewport (when the text overflows)", selector: ".j3-text-viewer-scroll > .j3-scroll-area-viewport", ring: "J3ScrollArea" },
   ],
   // C6 components (C5/C6 coordinator).
   // fullscreen precedes expand because focus.spec.mjs clicks entries sequentially on one expanded specimen and
@@ -512,6 +559,15 @@ export const focusRings = {
   ],
   J3Diagnostics: [
     { part: "Each diagnostic row button", selector: "button.j3-diagnostics-row", ring: { offset: -1 } },
+  ],
+  J3SettingsPanel: [
+    { part: "The settings search input", selector: ".j3-settings-panel-nav .j3-text-field-input", ring: { frame: ".j3-text-field-box" } },
+    { part: "Each section button", selector: "button.j3-settings-panel-item", ring: { offset: 2 } },
+    { part: "The footer link (when its destination is safe)", selector: "a.j3-settings-panel-foot--link", ring: { offset: 2 } },
+    { part: "A switch row's J3Switch", selector: ".j3-settings-panel-control > button.j3-switch", ring: { offset: 2 } },
+    { part: "A button row's J3Button", selector: ".j3-settings-panel-control > button.j3-button", ring: "J3Button" },
+    { part: "The Reset button (while changes are unsaved)", selector: ".j3-settings-panel-bar > button.j3-button--tertiary", ring: "J3Button" },
+    { part: "The Save changes button (while changes are unsaved)", selector: ".j3-settings-panel-bar > button.j3-button--primary", ring: { offset: 1 } },
   ],
   J3ExampleFrame: [
     { part: "The Show code / Hide code toggle button", selector: "button.j3-example-frame-toggle", ring: "J3Button" },

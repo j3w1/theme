@@ -71,11 +71,16 @@ Import from `@j3w1/ui`.
 ## Tokens
 
 - `--color-v5-canvas`
+- `--color-v5-control`
 - `--color-v5-focus`
 - `--color-v5-line`
+- `--color-v5-text`
 - `--v5-size-gap`
 - `--v5-size-hair`
 - `--v5-size-panel-padding`
+- `--v5-size-space-12`
+- `--v5-type-font-panel`
+- `--v5-type-mono`
 
 ## Related
 

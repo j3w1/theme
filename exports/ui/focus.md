@@ -150,6 +150,17 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3StackBar | Each legend segment button (populated) | J3Button's ring |
 | J3Gauge | none | no focusable element of its own |
 | J3Latency | The recent-samples sparkline surface (when items contains at least one finite sample) | 1 px solid v5 focus red, 2 px inside its edge |
+| J3Heatmap | The interactive heatmap surface (role slider) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3Heatmap | The View as table toggle button | J3Button's ring |
+| J3Funnel | The interactive funnel surface (role slider) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3Funnel | The View as table toggle button | J3Button's ring |
+| J3Gantt | The interactive schedule surface (role slider) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3Gantt | The horizontal schedule scroll viewport on coarse pointers (tabindex 0) | 1 px solid v5 focus red, 3 px inside its edge |
+| J3Gantt | The View as table toggle button | J3Button's ring |
+| J3MilestoneTrack | The interactive milestone track surface (role slider) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3MilestoneTrack | The View as table toggle button | J3Button's ring |
+| J3UptimeBar | The interactive uptime history surface (role slider) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3UptimeBar | The View as table toggle button | J3Button's ring |
 | J3Table | Its horizontal scroll area viewport, when columns overflow (tabindex 0) | J3ScrollArea's ring |
 | J3DataTable | The toolbar search input (when filterable without inline column filters) | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
 | J3DataTable | The Show numbers switch | 1 px solid v5 focus red, 2 px outside its edge |
@@ -183,6 +194,13 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3Ledger | A movement's evidence link (when evidence is set) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Reconcile | Secondary or tertiary action button (Resolve, Unlink) | J3Button's ring |
 | J3Reconcile | Primary action button (Confirm match, Find match) | 1 px solid v5 focus red, 1 px outside its edge |
+| J3AllocationSplit | Each category row button | 1 px solid v5 focus red, 2 px outside its edge |
+| J3AllocationSplit | The View as table toggle button | J3Button's ring |
+| J3CashFlow | Each period column button | 1 px solid v5 focus red, 2 px outside its edge |
+| J3CashFlow | The View as table toggle button | J3Button's ring |
+| J3Budget | none | no focusable element of its own |
+| J3PnLCalendar | The calendar heat-map slider surface (role slider) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3PnLCalendar | The View as table toggle button | J3Button's ring |
 | J3PlatformMark | none | no focusable element of its own |
 | J3BarcodeLabel | none | no focusable element of its own |
 | J3DocumentCard | The document card | 1 px solid v5 focus red, 1 px outside its edge |
@@ -205,6 +223,13 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3RemoteFrame | The Full screen button (while connected) | J3Button's ring |
 | J3RemoteFrame | The Pause button (while connected) | J3Button's ring |
 | J3RemoteFrame | Connect, Reconnect or Resume on the screen (its frame clears while the ring shows) | 1 px solid v5 focus red, 1 px outside its edge |
+| J3TextViewer | The viewer, whose keys work while it or a control inside it has focus (the ring moves 1 px inside the edge in full screen) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3TextViewer | The Find in text input | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
+| J3TextViewer | The Wrap button | J3Button's ring |
+| J3TextViewer | The Lines button | J3Button's ring |
+| J3TextViewer | The Copy text button | J3Button's ring |
+| J3TextViewer | The Full screen button (Exit in full screen) | J3Button's ring |
+| J3TextViewer | The text's scroll viewport (when the text overflows) | J3ScrollArea's ring |
 | J3Code | The active header tab (when tabs are provided) | 1 px solid v5 focus red, 3 px inside its edge |
 | J3Code | The wrap toggle button in the header strip | 1 px solid v5 focus red, 3 px inside its edge |
 | J3Code | The fullscreen toggle and exit button in the header strip (when not folded) | 1 px solid v5 focus red, 3 px inside its edge |
@@ -236,6 +261,13 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3JsonViewer | The active tree row (roving tabindex 0) | 1 px solid v5 focus red, 1 px inside its edge |
 | J3JsonViewer | The Copy button (when copyable) | J3Button's ring |
 | J3Diagnostics | Each diagnostic row button | 1 px solid v5 focus red, 1 px inside its edge |
+| J3SettingsPanel | The settings search input | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
+| J3SettingsPanel | Each section button | 1 px solid v5 focus red, 2 px outside its edge |
+| J3SettingsPanel | The footer link (when its destination is safe) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3SettingsPanel | A switch row's J3Switch | 1 px solid v5 focus red, 2 px outside its edge |
+| J3SettingsPanel | A button row's J3Button | J3Button's ring |
+| J3SettingsPanel | The Reset button (while changes are unsaved) | J3Button's ring |
+| J3SettingsPanel | The Save changes button (while changes are unsaved) | 1 px solid v5 focus red, 1 px outside its edge |
 | J3ExampleFrame | The Show code / Hide code toggle button | J3Button's ring |
 | J3ExampleFrame | The Open in Playground link (when playground is set) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3DocsSearch | The Search trigger button (opens J3CommandPalette) | J3Button's ring |
