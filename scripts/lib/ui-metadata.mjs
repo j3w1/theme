@@ -100,6 +100,7 @@ import {
   assetRowMetadata,
   fxConverterMetadata,
   fxRateMetadata,
+  priceChartMetadata,
   timeRangeMetadata,
 } from "../../packages/ui/src/metadata/markets.ts";
 import { ledgerMetadata, reconcileMetadata } from "../../packages/ui/src/metadata/ledger.ts";
@@ -664,6 +665,11 @@ const records = [
     name: "J3AssetRow", ...assetRowMetadata,
     keyboard: "When interactive is true (default), the row is one native button tab stop: Enter or Space activates it and emits select with { code, name, amount }, drawing a 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only. When interactive is false or loading is true, the row adds no tab stop.",
     accessibility: "Displays one account or market instrument in a four-column aligned grid: a fixed-pixel 32 px J3CurrencyCoin (or, when initials is set, a circular initials badge that is 32 px at the default text size and grows with text scaling, as its column does), wrapping account name and subtitle/code, an optional 68 x 22 px inline mini sparkline (hidden in containers at or below 550 px and on coarse pointers so values never crowd), and a right-aligned tabular J3Money figure over an optional unsigned directional change pill built on J3Status. Interactive rows expose aria-pressed reflecting selected, fill with color.v5.hover when selected or hovered under hover pointers, color.v5.on-hover / color.v5.on-press when hovered or pressed while selected (D-062), and color.v5.select when pressed. Respects usePrivacyMode masking through J3Money; loading renders an avatar J3Skeleton with aria-busy; forced-colors mode highlights selected rows in Highlight/HighlightText. Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3PriceChart", ...priceChartMetadata,
+    keyboard: "Tab moves through the View as table / View as chart J3Button toggle (1 px focus ring offset 2 px outward), the interactive price chart slider (role slider; ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End scrub observations with a 1 px focus ring offset 2 px outward; in candlestick mode Enter or Space emits select for the focused candle), and the embedded J3TimeRange radio group in area mode (1 px inset focus ring). Pressing Escape during a pointer drag cancels the scrub and restores the prior index. In the error state, the J3ErrorState Retry button is reachable by Tab.",
+    accessibility: "Framed portfolio and market price chart card on v5 canvas with a 1 px v5 control border, container-type inline-size, and zero blue series tokens (decision 314). Supports area mode (green color.v5.money-in above the dashed color.v5.structure baseline and red color.v5.money-out below it, soft area fade, right-side tabular axis ticks over color.v5.data-rule gridlines, hover and pointer-drag crosshair with live J3Money header and change pill, plus embedded J3TimeRange) and candlestick mode (OHLC range candles with Higher close / Lower close legend, interactive slider, and tooltip). The chart reserves at least a third of its width for the series. It shortens price labels or omits labels that cannot fit. View as table shows a semantic HTML table without those abbreviations. Candlestick prices display four decimal places. Area prices display up to 15 decimal places. Respects usePrivacyMode masking across the live J3Money header, change pill, axis ticks, slider aria-valuetext, candlestick canvas, and table values. Uses O(n) range calculation, skips sparse holes and non-finite points, resets hover and drag state when the title, points array, mode, range or currency changes. Change the title to identify a new instrument when reusing the same points array. It renders the centred finance empty state when fewer than two finite points are present, delegates loading to J3Skeleton with aria-busy, and delegates error to J3ErrorState forwarding retry. Selection follows the provider and defaults to on for content.",
   },
   {
     name: "J3Ledger", ...ledgerMetadata,

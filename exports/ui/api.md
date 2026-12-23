@@ -2119,6 +2119,33 @@ Import from `@j3w1/ui`.
 | `update:modelValue` | `value: string \| number` |
 | `custom` | — |
 
+## J3PriceChart
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `title` | `string` | No | `"Portfolio value"` |
+| `mode` | `"area" \| "candlestick"` | No | `"area"` |
+| `currency` | `string` | No | `"USD"` |
+| `points` | `readonly J3PriceChartPoint[]` | No | — |
+| `baseline` | `number` | No | — |
+| `range` | `string \| number` | No | `"1M"` |
+| `ranges` | `readonly J3SegmentedItem[]` | No | — |
+| `asOf` | `string` | No | `"14:02"` |
+| `source` | `string` | No | — |
+| `stale` | `boolean` | No | `false` |
+| `height` | `number` | No | `180` |
+| `loading` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:range` | `value: string \| number` |
+| `select` | `point: J3PriceChartSelectPayload` |
+| `retry` | — |
+
 ## J3Ledger
 
 Import from `@j3w1/ui`.

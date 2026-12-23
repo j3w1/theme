@@ -4,12 +4,14 @@ import UI, {
   J3AssetRow,
   J3FxConverter,
   J3FxRate,
+  J3PriceChart,
   J3Provider,
   J3TimeRange,
 } from "../../src/index";
 
 function buildApp() {
   const period = ref<string | number>("1M");
+  const pcRange = ref<string | number>("1M");
   return createSSRApp({
     setup() {
       return () =>
@@ -45,6 +47,19 @@ function buildApp() {
             currency: "USD",
             changePct: 1.84,
             sparkline: [81200, 82100, 84240.5],
+          }),
+          h(J3PriceChart, {
+            id: "ssr-price-chart",
+            title: "Treasury net value",
+            currency: "USD",
+            points: [
+              { label: "Nov 15", value: 118200 },
+              { label: "Nov 19", value: 119450 },
+              { label: "Dec 14", value: 126480 },
+            ],
+            baseline: 119000,
+            range: pcRange.value,
+            "onUpdate:range": (v: string | number) => { pcRange.value = v; },
           }),
         ]);
     },
