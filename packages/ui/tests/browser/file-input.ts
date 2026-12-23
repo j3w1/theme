@@ -23,6 +23,7 @@ createApp(() => h(J3Provider, null, () => [
 ])).use(UI).mount(target);
 
 // Exercise a controlled picker in its form and with an explicit, separate form owner.
+const defaultFile = new File([], "default.txt");
 export function mountForm(external = false) {
   const host = document.body.appendChild(document.createElement("section"));
   host.id = "upload";
@@ -44,8 +45,8 @@ export function mountForm(external = false) {
   });
   createApp(() => h(J3Provider, null, () => [
     h("form", { id: "owner", onReset() {
-      // An app that answers a reset with its default files.
-      if (host.hasAttribute("data-restore")) selection.value = [new File([], "default.txt")];
+      // An app that answers a reset with a new array of its default files, the same file every time.
+      if (host.hasAttribute("data-restore")) selection.value = [defaultFile];
     }, onSubmit(event: SubmitEvent) {
       event.preventDefault();
       const form = event.target as HTMLFormElement;

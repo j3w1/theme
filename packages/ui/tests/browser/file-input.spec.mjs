@@ -380,10 +380,20 @@ for (const external of [false, true]) {
     expect(await names()).toEqual(["good.txt"]);
 
     // The page answers the reset with its own files, on a real click and from a script.
+    // The second and third resets find the default file already shown.
+    const click = () => root.getByRole("button", { name: "Reset" }).click();
     await root.evaluate(el => el.setAttribute("data-restore", ""));
-    for (const reset of [() => root.getByRole("button", { name: "Reset" }).click(), () => form.evaluate(el => el.reset())]) {
+    for (const reset of [click, click, () => form.evaluate(el => el.reset())]) {
+      await area.evaluate((el, data) => el.dispatchEvent(new DragEvent("drop", { dataTransfer: data, bubbles: true, cancelable: true })),
+        await page.evaluateHandle(() => {
+          const data = new DataTransfer();
+          data.items.add(new File(["sample"], "bad.md"));
+          return data;
+        }));
+      await expect(root.getByRole("alert")).toContainText("bad.md");
       await reset();
       await settle(page);
+      await expect(root.getByRole("alert")).toHaveCount(0);
       await expect(root.getByRole("listitem")).toHaveCount(1);
       expect(await names()).toEqual(["default.txt"]);
       expect(await submittedFiles(form)).toEqual(["default.txt"]);

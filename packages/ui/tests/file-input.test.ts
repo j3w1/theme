@@ -222,7 +222,15 @@ it("uses no px text sizes or line heights in file input rules (A16, D-061)", () 
 // A60: the block is the @layer in the component's own stylesheet; the rest of the cascade carries no J3FileInput selector.
 const FILE_INPUT = /j3-file-input|data-j3-cmp\s*[~|^$*]?=\s*["']?J3FileInput/g;
 const LENGTH = /(?<![\w.-])[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?(?:[a-z]+|%)/gi;
+const CSS_LENGTH = /^[-+.\de]+?(?:px|r?em|r?ex|r?cap|r?ch|r?ic|r?lh|[sld]?v(?:w|h|i|b|min|max)|cq(?:w|h|i|b|min|max)|cm|mm|q|in|pc|pt)$/i;
 const SPACING = /^(?:padding|margin|gap|row-gap|column-gap|inset)(?:-[a-z-]+)?$/;
+/** The selector with the commas and combinators inside brackets, parentheses and strings blanked out, so what is left splits it. */
+function flatten(selector: string): string {
+  const mask = (part: string) => part.replace(/[\s>+~,()]/g, "!");
+  let flat = selector.replace(/"[^"]*"|'[^']*'/g, mask), before;
+  do { before = flat; flat = flat.replace(/\([^()]*\)/g, mask); } while (flat !== before);
+  return flat.replace(/\[[^\]]*\]/g, mask);
+}
 function fileInputStyleProblems(own: string, rest: string): string[] {
   const blank = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, comment => comment.replace(/[^\n]/g, " "));
   const problems: string[] = [];
@@ -252,11 +260,12 @@ function fileInputStyleProblems(own: string, rest: string): string[] {
     text = "";
     if (colon < 0) return;
     if (SPACING.test(name) || name.startsWith("--")) {
-      const literals = (value.match(LENGTH) ?? []).filter(length => parseFloat(length) !== 0);
+      // A custom property may hold a time or a share; only a length can be a hidden spacing.
+      const literals = (value.match(LENGTH) ?? []).filter(length => parseFloat(length) !== 0 && (!name.startsWith("--") || CSS_LENGTH.test(length)));
       if (literals.length) problems.push(`${selector} { ${name}: ${value} }: literal ${literals.join(", ")}`);
     }
     // The bar itself is styled: its class is in the last compound of any selector in the list.
-    const bar = selector.split(/,(?![^(]*\))/).some(part => /\.j3-file-input-bar(?![\w-])[^\s>+~]*$/.test(part.trim()));
+    const bar = flatten(selector).split(",").some(part => /\.j3-file-input-bar(?![\w-])[^\s>+~]*$/.test(part.trim()));
     if (bar && /^(?:(?:min|max)-)?(?:height|block-size)$/.test(name)) {
       tracks++;
       if (name !== "height" || value !== "var(--v5-size-progress-height)") problems.push(`${selector} { ${name}: ${value} }: not the progress token`);
@@ -298,9 +307,14 @@ it("the J3FileInput style guard rejects each known bypass (#362)", () => {
     ["a literal beside a nested rule", own.replace(indent, "8px 0; i { color: inherit; }"), "", /literal 8px/],
     ["a literal in a custom property", own.replace(track, `--indent: 44px; ${track}`), "", /--indent: 44px.*literal 44px/],
     ["a track height on a state", own.replace(track, `${track} &:hover { height: 3px; }`), "", /bar:hover \{ height: 3px.*not the progress token/],
+    ...[":is(:hover, :focus-within)", ":not(:is(.a, .b) > i)", ":has(> i)", ":nth-child(2n + 1)", '[data-x="a > b"]'].map((state): [string, string, string, RegExp] =>
+      [`a track height on ${state}`, own.replace(track, `${track} &${state} { height: 3px; }`), "", /height: 3px.*not the progress token/]),
+    ["a track height through :is()", own.replace(/\n\}\s*$/, "\n  .j3-file-input :is(.j3-file-input-line, .j3-file-input-bar) { height: 3px; }\n}\n"), "", /height: 3px.*not the progress token/],
     ["a track height in a selector list", own.replace(/\n\}\s*$/, "\n  .j3-file-input .j3-file-input-bar, .j3-file-input .j3-file-input-line { height: 3px; }\n}\n"), "", /height: 3px.*not the progress token/],
     ["a second track height", own.replace(track, `${track}\n    height: 3px;`), "", /height: 3px.*not the progress token/],
   ];
+  // Times, shares and the bar's own children are not findings.
+  expect(fileInputStyleProblems(own.replace(track, `--delay: 200ms; --fill: 100%; ${track} & > i { height: 3px; }`), "")).toEqual([]);
   for (const [name, css, rest, reason] of bypasses) {
     expect(css + rest, name).not.toBe(own);
     const problems = fileInputStyleProblems(css, rest);
