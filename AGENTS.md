@@ -43,7 +43,7 @@ Generated, never edited by hand: `exports/`, `schemas/json/`,
 `site/src/styles/tokens.generated.css`, the port files under `ports/*/dist/`,
 `ports/orca/install/specimen.json`, and the marker blocks in `README.md`,
 `agents/consume.md` and the port guides. Edit their sources and run
-`pnpm run generate`. Built (gitignored, never committed): `packages/ui/dist/`
+`nice -n 15 node scripts/generate.mjs`. Built (gitignored, never committed): `packages/ui/dist/`
 is built from `packages/ui/src/` by `pnpm --filter @j3w1/ui build`.
 
 ## The check loop

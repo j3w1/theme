@@ -96,6 +96,9 @@ None of these jobs contributes to the gate.
 
 ## Local inspection
 
+Checks run on GitHub, never on the shared development host; see `AGENTS.md`,
+The check loop. The commands in this section are for another computer.
+
 ```sh
 node scripts/ci/select.mjs --event pull_request --base origin/v5 --head HEAD
 ```
@@ -105,9 +108,6 @@ selected IDs and required jobs. The `windows` flag covers all four native
 Windows jobs. The registry in `scripts/ci/proofs.json`
 records each command. The `conditional` list gives possible jobs by event
 and ref. Runtime checks still decide publication and Dependabot eligibility.
-
-Checks run on GitHub, never on the shared development host; see `AGENTS.md`,
-The check loop. The commands below are for another computer.
 
 To run a single shard after generation and a UI build, use
 `REQUIRE_UI_DIST=1 node scripts/ci/shards.mjs linux-core` with its job name.
@@ -146,6 +146,10 @@ rejects mismatches before reading pixels. Update the image digest and Chromium
 version together when upgrading Playwright.
 
 ## v1.38 parity tool
+
+On the shared development host, run parity only through the hosted
+`.github/workflows/parity.yml`. The commands below are for CI or another
+computer.
 
 `pnpm run ui:parity --v138 <docs-site-v1.38.html> --out <directory> --component <id>` compares one component
 with the pinned v1.38 docs page, which it refuses unless the file's SHA-256 is
